@@ -16,15 +16,14 @@
     "online": "Trực tuyến",
     "offline": "Ngoại tuyến",
     "unknown": "Trạng thái không xác định",
-    "liveCards": "Thẻ trực tiếp",
-    "liveCardsHint": "Thống kê và các thẻ khác đọc từ host.",
-    "showLiveCards": "Hiển thị thẻ trực tiếp",
     "containers": "Container",
     "noContainers": "Không có container",
-    "showContainers": "Hiển thị container",
     "openDocker": "Mở Docker",
+    "kernel": "Nhân",
+    "tools": "Công cụ",
     "move": "Di chuyển vào thư mục",
     "addTag": "Thêm thẻ",
+    "importExport": "Nhập / Xuất",
     "saveFailed": "Không thể lưu thay đổi host",
     "deleteSelected": "Xóa {{count}} host đã chọn?",
     "name": "Tên",
@@ -42,7 +41,11 @@
     "import": "Nhập",
     "empty": "Chưa có host nào",
     "noMatch": "Không có host phù hợp",
-    "selected": "Đã chọn ({{count}})"
+    "selected": "Đã chọn ({{count}})",
+    "liveCards": "Thẻ trực tiếp",
+    "liveCardsHint": "Thống kê và các thẻ khác đọc từ host.",
+    "showLiveCards": "Hiển thị thẻ trực tiếp",
+    "showContainers": "Hiển thị container"
   },
   "connection": {
     "retryingIn": "Thử lại sau {{seconds}}s ({{attempt}}/{{max}})",
@@ -52,9 +55,12 @@
     "failed": "Không thể kết nối",
     "failedRetrying": "Kết nối thất bại, đang thử lại",
     "retryNow": "Thử lại ngay",
-    "log": "Nhật ký",
     "logEmpty": "Chưa có nhật ký nào",
-    "copyLog": "Sao chép nhật ký"
+    "copyLog": "Sao chép nhật ký",
+    "retry": "Thử lại",
+    "cancel": "Hủy",
+    "editHost": "Chỉnh sửa máy chủ",
+    "log": "Nhật ký"
   },
   "credentials": {
     "folders": "Thư mục",
@@ -200,12 +206,14 @@
       "key": "Khóa",
       "certificate": "Chứng chỉ"
     },
-    "deployNewKey": "Khóa máy chủ chưa được tin cậy. Kết nối với máy chủ một lần để xác minh, sau đó thử lại."
+    "deployNewKey": "Khóa máy chủ chưa được tin cậy. Kết nối với máy chủ một lần để xác minh, sau đó thử lại.",
+    "sectionGeneral": "Chung"
   },
   "versionCheck": {
     "updateLinkLabel": "Có bản cập nhật mới. Xem ghi chú phát hành trên GitHub"
   },
   "common": {
+    "actions": "Hành động",
     "showPassword": "Hiển thị mật khẩu",
     "hidePassword": "Ẩn mật khẩu",
     "scrollTabsLeft": "Cuộn tab sang trái",
@@ -267,7 +275,8 @@
     "selectRow": "Chọn hàng",
     "resizeColumn": "Điều chỉnh kích thước cột",
     "next": "Tiếp theo",
-    "previous": "Trước đó"
+    "previous": "Trước đó",
+    "logout": "Đăng xuất"
   },
   "firstRun": {
     "label": "Chạy lần đầu",
@@ -341,7 +350,8 @@
     "manage": "Quản lý",
     "plugins": "Plugin",
     "moveUp": "Di chuyển lên",
-    "moveDown": "Di chuyển xuống"
+    "moveDown": "Di chuyển xuống",
+    "theme": "Giao diện"
   },
   "hosts": {
     "hosts": "Máy chủ",
@@ -639,8 +649,6 @@
     "customizeSidebarDescription": "Chọn cách hiển thị và hoạt động của danh sách host.",
     "customizeDensityTitle": "Mật độ",
     "customizeBehaviorTitle": "Hành vi",
-    "connectBarTitle": "Thanh kết nối",
-    "connectBarDesc": "Chọn hành động nào hiển thị dưới dạng nút trên host. Mọi hành động vẫn nằm trong menu của host.",
     "customizeSortHint": "Thứ tự sắp xếp và nhóm nằm trong menu sắp xếp và nhóm trên thanh công cụ.",
     "densityComfortableDesc": "Nhiều chi tiết hơn cho mỗi host: địa chỉ, thẻ và mức sử dụng tài nguyên.",
     "densityCompactDesc": "Một dòng cho mỗi host, phù hợp với danh sách dài.",
@@ -650,12 +658,6 @@
     "displayDensityCompact": "Gọn gàng",
     "displayShowTags": "Hiển thị thẻ",
     "displayTrayOnClick": "Mở hành động khi nhấp (thay vì di chuột)",
-    "actionsVisibility": "Hiển thị hành động host",
-    "actionsVisibilityDesc": "Chọn thời điểm mở rộng hành động host. Chọn nhấp để khôi phục hành vi nhấp để mở rộng trước đó.",
-    "actionsAlways": "Luôn hiển thị",
-    "actionsOnly": "Chỉ kết nối, phần còn lại khi nhấp",
-    "actionsHover": "Hiển thị khi di chuột",
-    "actionsClick": "Nhấp để mở rộng/thu gọn",
     "openOnDoubleClick": "Mở khi nhấp đúp",
     "openOnDoubleClickDesc": "Yêu cầu nhấp đúp để mở phiên host thay vì nhấp đơn",
     "closeOnOpen": "Ẩn thanh bên sau khi mở",
@@ -871,12 +873,6 @@
     "arrangeUnlockedSwitchedToManual": "Đã chuyển sang sắp xếp thủ công để thứ tự của bạn được giữ nguyên",
     "dragToRearrange": "Kéo để sắp xếp lại",
     "arrangeUnlocked": "Mở khóa kéo để sắp xếp lại",
-    "webUiBindHostUnreachable": "Trình duyệt của bạn không thể truy cập 127.0.0.1 trên máy đang chạy Termix, vì vậy điểm cuối này sẽ không tải. Sử dụng địa chỉ mà máy đó phản hồi, chẳng hạn như 0.0.0.0.",
-    "webUiBindHostSharesSessionCookie": "Từ trình duyệt này, đường chuyển tiếp sẽ được truy cập tại cùng tên máy chủ mà Termix được phục vụ, vì vậy dịch vụ được chuyển tiếp sẽ nhận phiên Termix của bạn. Cookie bỏ qua cổng. Điểm cuối này sẽ từ chối mở ở đây; nó hoạt động từ ứng dụng máy tính để bàn Termix, hoặc khi Termix được mở tại localhost.",
-    "webUiErrorLabelRequired": "Điểm cuối {{row}} cần một nhãn.",
-    "webUiErrorLabelDuplicate": "Mỗi điểm cuối cần một tên khác nhau.",
-    "webUiErrorPortRange": "Điểm cuối {{row}} cần một cổng từ 1 đến 65535.",
-    "webUiErrorPathInvalid": "Điểm cuối {{row}} có đường dẫn không hợp lệ. Hãy sử dụng đường dẫn dạng /admin.",
     "copyViewUrlAction": "Sao chép liên kết {{name}}",
     "filterAuthAgent": "SSH Agent",
     "authTypeNeedsPlugin": "Máy chủ này sử dụng {{type}}, cần {{plugin}}. Nó bị tắt trên máy chủ này.",
@@ -900,7 +896,21 @@
       "title": "Mở {{name}}?",
       "description": "Một liên kết yêu cầu Termix kết nối đến máy chủ này.",
       "confirm": "Kết nối"
-    }
+    },
+    "connectBarTitle": "Thanh kết nối",
+    "connectBarDesc": "Chọn hành động nào hiển thị dưới dạng nút trên host. Mọi hành động vẫn nằm trong menu của host.",
+    "actionsVisibility": "Hiển thị hành động host",
+    "actionsVisibilityDesc": "Chọn thời điểm mở rộng hành động host. Chọn nhấp để khôi phục hành vi nhấp để mở rộng trước đó.",
+    "actionsAlways": "Luôn hiển thị",
+    "actionsOnly": "Chỉ kết nối, phần còn lại khi nhấp",
+    "actionsHover": "Hiển thị khi di chuột",
+    "actionsClick": "Nhấp để mở rộng/thu gọn",
+    "webUiBindHostUnreachable": "Trình duyệt của bạn không thể truy cập 127.0.0.1 trên máy đang chạy Termix, vì vậy điểm cuối này sẽ không tải. Sử dụng địa chỉ mà máy đó phản hồi, chẳng hạn như 0.0.0.0.",
+    "webUiBindHostSharesSessionCookie": "Từ trình duyệt này, đường chuyển tiếp sẽ được truy cập tại cùng tên máy chủ mà Termix được phục vụ, vì vậy dịch vụ được chuyển tiếp sẽ nhận phiên Termix của bạn. Cookie bỏ qua cổng. Điểm cuối này sẽ từ chối mở ở đây; nó hoạt động từ ứng dụng máy tính để bàn Termix, hoặc khi Termix được mở tại localhost.",
+    "webUiErrorLabelRequired": "Điểm cuối {{row}} cần một nhãn.",
+    "webUiErrorLabelDuplicate": "Mỗi điểm cuối cần một tên khác nhau.",
+    "webUiErrorPortRange": "Điểm cuối {{row}} cần một cổng từ 1 đến 65535.",
+    "webUiErrorPathInvalid": "Điểm cuối {{row}} có đường dẫn không hợp lệ. Hãy sử dụng đường dẫn dạng /admin."
   },
   "splitScreen": {
     "title": "Chia màn hình",
@@ -1148,9 +1158,9 @@
     "enterPassword": "Nhập mật khẩu của bạn",
     "credentialName": "ví dụ: Khóa SSH Sản xuất",
     "hostAddress": "10.0.0.1 hoặc example.com",
-    "hostName": "ví dụ: Máy chủ Web Sản xuất",
     "optionalDetails": "Chi tiết tùy chọn...",
-    "sshUsername": "ví dụ: root hoặc deploy"
+    "sshUsername": "ví dụ: root hoặc deploy",
+    "hostName": "ví dụ: Máy chủ Web Sản xuất"
   },
   "dashboard": {
     "updateAvailable": "Có bản cập nhật",
@@ -1194,14 +1204,18 @@
       "remove": "Xóa"
     },
     "fleet": {
+      "version": "Phiên bản",
+      "uptime": "Thời gian hoạt động",
+      "database": "Cơ sở dữ liệu",
+      "error": "Lỗi",
       "online": "Trực tuyến",
       "offline": "Ngoại tuyến",
-      "cpuHot": "Điểm nóng CPU",
-      "memoryHot": "Điểm nóng bộ nhớ",
-      "calm": "Không có cái nào trên 75%",
       "up": "Hoạt động {{time}}",
       "databaseOk": "Cơ sở dữ liệu ổn định",
-      "databaseError": "Lỗi cơ sở dữ liệu"
+      "databaseError": "Lỗi cơ sở dữ liệu",
+      "cpuHot": "Điểm nóng CPU",
+      "memoryHot": "Điểm nóng bộ nhớ",
+      "calm": "Không có cái nào trên 75%"
     }
   },
   "dashboardTab": {
@@ -1217,14 +1231,9 @@
     "noHostsConfigured": "Chưa cấu hình máy chủ nào"
   },
   "admin": {
-    "usersCount_other": "{{count}} người dùng",
-    "rolesCount_other": "{{count}} vai trò",
-    "apiKeysCount_other": "{{count}} khóa",
-    "sessionsActive_other": "{{count}} phiên đang hoạt động",
     "hostsCount_other": "{{count}} máy chủ",
     "credentialsCount_other": "{{count}} thông tin đăng nhập",
     "rolePermissions": {
-      "count_other": "{{count}} quyền",
       "groups": {
         "hosts": "Máy chủ",
         "credentials": "Thông tin đăng nhập",
@@ -1235,7 +1244,8 @@
       "pluginDisabled": "Plugin bị vô hiệu hóa",
       "save": "Lưu",
       "saveError": "Không thể lưu quyền vai trò",
-      "saved": "Đã lưu quyền vai trò"
+      "saved": "Đã lưu quyền vai trò",
+      "count_other": "{{count}} quyền"
     },
     "credentialStorageOff": "Việc lưu mật khẩu và khóa đã bị tắt trên máy chủ này. Để trống và Termix sẽ yêu cầu khi bạn kết nối.",
     "hostTags": "Thẻ máy chủ được định nghĩa trước",
@@ -1272,14 +1282,12 @@
     "allowRegistrationDesc": "Cho phép người dùng mới tự đăng ký bằng tên người dùng và mật khẩu",
     "apiKeyDeleteFailed": "Không thể xóa khóa API",
     "apiKeyNoExpiry": "Không hết hạn",
-    "apiKeysDocsLink": "Xem tài liệu",
     "approveUser": "Phê duyệt",
     "assignRoleFailed": "Không thể gán vai trò",
     "auditLogClearFilters": "Xóa bộ lọc",
     "auditLogEmpty": "Không tìm thấy mục nhật ký kiểm toán nào",
     "auditLogFailed": "Thất bại",
     "auditLogFilterAction": "Hành động",
-    "auditLogFilterAll": "Tất cả",
     "auditLogFilterFrom": "Từ",
     "auditLogFilterResourceType": "Loại tài nguyên",
     "auditLogFilterStatus": "Trạng thái",
@@ -1392,7 +1400,6 @@
     "logLevel": "Cấp độ nhật ký",
     "logLevelUpdateFailed": "Không thể cập nhật mức độ nhật ký",
     "manageApiKeys": "Khóa API",
-    "manageEditorBack": "Quay lại dữ liệu của {{username}}",
     "manageTabAccess": "Quyền truy cập",
     "manageTabAccount": "Tài khoản",
     "manageTabCredentials": "Thông tin đăng nhập",
@@ -1469,7 +1476,6 @@
     "signupApproval": "Phê duyệt tài khoản SSO mới",
     "signupApprovalDesc": "Người dùng đăng nhập qua SSO hoặc LDAP lần đầu sẽ phải chờ quản trị viên phê duyệt tài khoản.",
     "sslCertExpiresAt": "Hết hạn {{date}}",
-    "sslDocsLink": "Xem tài liệu SSL",
     "sslIssuer": "Do {{issuer}} cấp",
     "sslManualCert": "Chứng chỉ (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1508,7 +1514,11 @@
     "userStatusPending": "Đang chờ phê duyệt",
     "youBadge": "BẠN",
     "accessCount_other": "{{count}} lượt chia sẻ",
+    "apiKeysCount_other": "{{count}} khóa",
     "inviteExpiresIn_other": "Hết hạn sau {{count}} ngày",
+    "rolesCount_other": "{{count}} vai trò",
+    "sessionsActive_other": "{{count}} phiên đang hoạt động",
+    "usersCount_other": "{{count}} người dùng",
     "authTypeLocal": "Cục bộ",
     "authTypeDual": "Xác thực kép",
     "apiKeyScopeActionsRead": "Thao tác, chỉ đọc",
@@ -1524,7 +1534,11 @@
     "inviteState_used": "Đã dùng hết",
     "accessKind_host": "Máy chủ",
     "accessKind_folder": "Thư mục",
-    "accessKind_credential": "Thông tin đăng nhập"
+    "accessKind_credential": "Thông tin đăng nhập",
+    "apiKeysDocsLink": "Xem tài liệu",
+    "auditLogFilterAll": "Tất cả",
+    "manageEditorBack": "Quay lại dữ liệu của {{username}}",
+    "sslDocsLink": "Xem tài liệu SSL"
   },
   "newUi": {
     "sidebar": {
@@ -1589,7 +1603,6 @@
     },
     "import": "Nhập",
     "export": "Xuất",
-    "reset": "Đặt lại",
     "resetAll": "Đặt lại tất cả",
     "range": "{{use}} (từ {{min}} đến {{max}})",
     "lowContrast": "{{fg}} trên {{bg}} khó đọc (tỷ lệ {{ratio}} so với 1, cần 4.5)",
@@ -1668,7 +1681,11 @@
       "line-height": "Chiều cao dòng",
       "shadow-menu": "Menu, cửa sổ bật lên và công cụ mô tả",
       "shadow-dialog": "Hộp thoại"
-    }
+    },
+    "theme": "Giao diện",
+    "preview": "Xem trước",
+    "changed": "Đã thay đổi",
+    "reset": "Đặt lại"
   },
   "plugins": {
     "capabilities": {
@@ -2218,8 +2235,6 @@
         "stopsWhenIdle": "Dừng khi chờ rảnh"
       },
       "afterUpdate": {
-        "intro": "Termix {{version}} đi kèm với các plugin. Phiên bản này không đi kèm plugin nào. Những plugin bạn đã dùng sẽ tự động quay lại, phần còn lại sẽ tắt. Không có gì bị xóa.",
-        "introNoVersion": "Các phiên bản Termix cũ hơn đi kèm với các plugin. Phiên bản này không đi kèm plugin nào. Những plugin bạn đã dùng sẽ tự động quay lại, phần còn lại sẽ tắt. Không có gì bị xóa.",
         "failed": "Không thể quay lại",
         "failedHint": "Hãy thử lại sau khi khắc phục nguyên nhân bên dưới.",
         "waiting": "Đang quay lại",
@@ -2244,7 +2259,9 @@
         "fileUsing": "Đang sử dụng {{name}} từ thư mục dữ liệu.",
         "pickFile": "Chọn tệp",
         "fileTaken_other": "Tệp có {{count}} plugin. Đang khôi phục những plugin đang chờ xử lý.",
-        "fileFailed": "Không thể sử dụng tệp: {{error}}"
+        "fileFailed": "Không thể sử dụng tệp: {{error}}",
+        "intro": "Termix {{version}} đi kèm với các plugin. Phiên bản này không đi kèm plugin nào. Những plugin bạn đã dùng sẽ tự động quay lại, phần còn lại sẽ tắt. Không có gì bị xóa.",
+        "introNoVersion": "Các phiên bản Termix cũ hơn đi kèm với các plugin. Phiên bản này không đi kèm plugin nào. Những plugin bạn đã dùng sẽ tự động quay lại, phần còn lại sẽ tắt. Không có gì bị xóa."
       },
       "unmaintained": {
         "explain": "Đội ngũ Termix không còn phát triển các plugin này nữa. Chúng vẫn có thể cài đặt và chạy, nhưng sẽ không nhận được tính năng mới. Một ai đó từ cộng đồng có thể tiếp quản chúng.",
@@ -2269,6 +2286,9 @@
     "framesBlockedHelp": "Cách khắc phục",
     "framesFailed_other": "{{count}} plugin không thể tải, nên các phần của chúng bị ẩn: {{names}}",
     "framesFailedReload": "Tải lại"
+  },
+  "communityThemes": {
+    "applied": "Đã áp dụng"
   },
   "settings": {
     "secretSet": "Đã đặt",
@@ -2463,12 +2483,12 @@
       "confirmTabCloseHint": "Hỏi trước khi đóng tab terminal",
       "showTabNumbers": "Hiển thị số tab",
       "showTabNumbersHint": "Hiển thị một số trên mỗi tab để giúp phân biệt chúng",
-      "firstDashboard": "Bảng điều khiển",
       "firstLastTabs": "Khôi phục các tab đang mở",
       "firstPage": "Trang đầu tiên",
       "firstPageHint": "Chọn nội dung mở ra sau khi đăng nhập.",
       "tabs": "Tab",
-      "window": "Cửa sổ"
+      "window": "Cửa sổ",
+      "firstDashboard": "Bảng điều khiển"
     },
     "sync": {
       "manage": "Quản lý đồng bộ",
@@ -2492,12 +2512,9 @@
       "appNameHint": "Tên hiển thị trên trang đăng nhập.",
       "brandingSaved": "Đã lưu thương hiệu",
       "colors": "Màu sắc",
-      "copy": "Tạo bản sao",
-      "copyFrom": "Sao chép từ",
       "copyName": "Bản sao của {{name}}",
       "deleteOwnConfirm": "Xóa {{name}}?",
       "edit": "Chỉnh sửa",
-      "editorHint": "Sao chép một chủ đề để chỉnh sửa màu sắc và kích thước của nó.",
       "fontSize": "Cỡ chữ",
       "forEveryone": "Cho mọi người",
       "imported": "Đã nhập {{name}}",
@@ -2528,7 +2545,11 @@
       "fontSm": "Nhỏ",
       "fontMd": "Trung bình",
       "fontLg": "Lớn",
-      "fontXl": "Rất lớn"
+      "fontXl": "Rất lớn",
+      "replace": "Thay thế",
+      "copy": "Tạo bản sao",
+      "copyFrom": "Sao chép từ",
+      "editorHint": "Sao chép một chủ đề để chỉnh sửa màu sắc và kích thước của nó."
     },
     "hosts": {
       "tags": "Hiển thị thẻ máy chủ",
@@ -2578,7 +2599,9 @@
     },
     "login": {
       "passkeys": "Passkey",
-      "sso": "Đăng nhập một lần"
+      "sso": "Đăng nhập một lần",
+      "sessions": "Phiên làm việc",
+      "twoStep": "Đăng nhập hai bước"
     },
     "place": {
       "about": "Giới thiệu và chẩn đoán",
@@ -2616,7 +2639,9 @@
     "results": "Kết quả tìm kiếm",
     "saveFailed": "Không thể lưu thay đổi.",
     "security": {
-      "server": "Máy chủ"
+      "server": "Máy chủ",
+      "cancelChange": "Hủy thay đổi này?",
+      "adminWaitForced": "Đã đặt trên máy chủ với {{name}}."
     },
     "terminal": {
       "remoteDesktop": "Màn hình từ xa",
@@ -2705,7 +2730,8 @@
       "next": "Tiếp",
       "page": "Trang {{page}}",
       "pageOf": "Trang {{page}} trong tổng số {{pages}}"
-    }
+    },
+    "view": "Xem"
   },
   "fields": {
     "secretSaved": "Đã lưu. Nhập để thay thế."
@@ -2716,10 +2742,16 @@
     "credentialCount_other": "{{count}} thông tin đăng nhập",
     "ipFamilyDesc": "Loại địa chỉ nào được sử dụng khi tên máy chủ có cả địa chỉ IPv4 và IPv6. Không áp dụng khi đi qua máy chủ trung gian hoặc proxy.",
     "ipFamilyLabel": "Phiên bản IP",
-    "moreOptions": "Tùy chọn khác",
     "proxyPathTarget": "đích",
     "cannotBeUndone": "Thao tác này không thể hoàn tác.",
-    "hostCopyName": "{{name}} (bản sao)"
+    "hostCopyName": "{{name}} (bản sao)",
+    "errorAddressRequired": "Bắt buộc phải có địa chỉ.",
+    "errorPortRange": "Sử dụng cổng từ 1 đến 65535.",
+    "ipFamilyPreferIpv4": "Ưu tiên IPv4",
+    "ipFamilyPreferIpv6": "Ưu tiên IPv6",
+    "ipFamilyIpv4": "Chỉ IPv4",
+    "ipFamilyIpv6": "Chỉ IPv6",
+    "moreOptions": "Tùy chọn khác"
   },
   "rbac": {
     "roles": {
@@ -2996,10 +3028,8 @@
         "cloudflareTunnelClientSecretDesc": "Tiêu đề CF-Access-Client-Secret tùy chọn cho xác thực Cloudflare Access.",
         "clipboardHttpWarning": "Không thể đọc clipboard. Một số trình duyệt hạn chế truy cập clipboard khi không dùng HTTPS. Hãy thử Ctrl+V, hoặc chạy Termix qua HTTPS.",
         "connecting": "Đang kết nối...",
-        "connectionLost": "Mất kết nối",
         "requestAccess": "Yêu cầu quyền truy cập",
         "verifyAccess": "Xác minh",
-        "editHost": "Chỉnh sửa host",
         "connectionRejected": "Kết nối bị máy chủ từ chối. Vui lòng kiểm tra thông tin xác thực và cấu hình mạng của bạn.",
         "connectionTimeout": "Hết thời gian kết nối",
         "hostKeyRejected": "Xác minh khóa máy chủ SSH bị từ chối. Đã hủy kết nối.",
@@ -3085,9 +3115,6 @@
           "connect": "Kết nối",
           "cancelled": "Không cung cấp tên người dùng"
         },
-        "connectingTo": "Đang kết nối đến {{target}}",
-        "connectionFailed": "Không thể kết nối",
-        "log": "Nhật ký",
         "pasteLinesTitle": "Dán nhiều dòng?",
         "pasteLinesHint": "Shell này có thể thực thi từng dòng ngay khi được dán.",
         "zoomIn": "Tăng kích thước phông chữ",
@@ -3097,7 +3124,12 @@
         "find": "Tìm kiếm",
         "alt": "Alt",
         "powershell": "PowerShell",
-        "wsl": "WSL"
+        "wsl": "WSL",
+        "connectionLost": "Mất kết nối",
+        "editHost": "Chỉnh sửa host",
+        "connectingTo": "Đang kết nối đến {{target}}",
+        "connectionFailed": "Không thể kết nối",
+        "log": "Nhật ký"
       },
       "terminalToolbar": {
         "detachTmux": "Tách tmux",
@@ -3111,6 +3143,8 @@
         "tools": "Công cụ"
       },
       "history": {
+        "host": "Máy chủ",
+        "pickHost": "Chọn một máy chủ",
         "noTerminalSelected": "Chưa chọn terminal nào",
         "noTerminalSelectedHint": "Mở một tab terminal SSH để xem lịch sử lệnh của nó",
         "searchPlaceholder": "Tìm kiếm lịch sử...",
@@ -3732,7 +3766,8 @@
         },
         "seconds": "giây",
         "search": "Tìm kiếm macro",
-        "settingsTitle": "Cài đặt macro"
+        "settingsTitle": "Cài đặt macro",
+        "details": "Chi tiết"
       },
       "errors": {
         "remoteServerRequired": "Yêu cầu máy chủ từ xa. Kết nối máy chủ từ xa trong Cài đặt để sử dụng loại kết nối này."
@@ -4396,13 +4431,18 @@
       },
       "sftpTransfer": {
         "title": "SFTP",
+        "move": "Di chuyển",
+        "copy": "Sao chép",
+        "moveTo": "Di chuyển đến {{name}}",
+        "sendLabel": "Gửi đến {{name}}",
+        "hosts": "Máy chủ",
+        "actionFailed": "Hành động thất bại",
+        "destinationInsideSource": "Đích không thể nằm trong đường dẫn nguồn đã chọn.",
         "description": "Chuyển tệp giữa hai máy chủ SSH.",
         "sourceServer": "Máy chủ nguồn",
         "destinationServer": "Máy chủ đích",
         "selectHost": "Chọn máy chủ",
         "noHostSelected": "Chưa chọn máy chủ nào",
-        "move": "Di chuyển",
-        "copy": "Sao chép",
         "upload": "Tải lên",
         "itemsSelected_other": "{{count}} mục đã chọn",
         "ready": "Sẵn sàng",
@@ -4425,14 +4465,12 @@
         "save": "Lưu",
         "folderCreated": "Đã tạo thư mục",
         "itemRenamed": "Đã đổi tên mục",
-        "actionFailed": "Hành động thất bại",
         "itemsDeleted_other": "{{count}} mục đã xóa",
         "deleteFailed": "Xóa thất bại",
         "permissionsUpdated": "Đã cập nhật quyền",
         "noRemoteSessionConnected": "Không có phiên từ xa nào được kết nối",
         "failedToListFiles": "Không thể liệt kê tệp",
-        "failedToRefresh": "Không thể làm mới",
-        "destinationInsideSource": "Đích không thể nằm trong đường dẫn nguồn đã chọn."
+        "failedToRefresh": "Không thể làm mới"
       },
       "hosts": {
         "fileManager": "Trình quản lý tệp",
@@ -4682,7 +4720,6 @@
           "fnToggle": "Phím chức năng",
           "zoomIn": "Phóng to",
           "zoomOut": "Thu nhỏ",
-          "resetZoom": "Đặt lại mức phóng to/thu nhỏ",
           "fitToScreen": "Vừa màn hình",
           "switchToTrackpad": "Chuyển sang chế độ touchpad (kéo để di chuyển con trỏ, chạm để nhấp)",
           "switchToTouch": "Chuyển sang chế độ cảm ứng (chạm trực tiếp vào nơi bạn muốn nhấp)",
@@ -4705,7 +4742,8 @@
             "paste": "Dán",
             "viewOnly": "Chỉ xem",
             "keys": "Phím",
-            "monitors": "Màn hình"
+            "monitors": "Màn hình",
+            "share": "Thư mục chia sẻ"
           },
           "hints": {
             "files": "Hiển thị khi ổ RDP đã bật",
@@ -4740,7 +4778,9 @@
           "choicesReconnect": "Thay đổi các tùy chọn này sẽ ngắt kết nối phiên làm việc",
           "fullScreen": "Toàn màn hình",
           "exitFullScreen": "Thoát toàn màn hình",
-          "monitor": "Màn hình {{number}}"
+          "disconnect": "Ngắt kết nối",
+          "monitor": "Màn hình {{number}}",
+          "resetZoom": "Đặt lại mức phóng to/thu nhỏ"
         },
         "disabled": "Màn hình từ xa đang bị tắt. Quản trị viên có thể bật tính năng này trong Cài đặt.",
         "rustdesk": {
@@ -4779,7 +4819,6 @@
           "remoteApp": "RemoteApp",
           "clipboard": "Bảng tạm",
           "sessionRecording": "Ghi lại phiên làm việc",
-          "wakeOnLan": "Wake-on-LAN",
           "vncSettings": "Cài đặt VNC",
           "terminalSettings": "Cài đặt terminal",
           "rdpPort": "Cổng RDP",
@@ -4819,10 +4858,6 @@
           "workingDirectory": "Thư mục làm việc",
           "arguments": "Tham số",
           "normalizeLineEndings": "Chuẩn hóa ký tự xuống dòng",
-          "macAddress": "Địa chỉ MAC",
-          "broadcastAddress": "Địa chỉ Broadcast",
-          "udpPort": "Cổng UDP",
-          "waitTimeS": "Thời gian chờ (giây)",
           "driveName": "Tên ổ đĩa",
           "ignoreCertificate": "Bỏ qua chứng chỉ",
           "ignoreCertificateDesc": "Cho phép kết nối đến các host có chứng chỉ tự ký",
@@ -4864,8 +4899,6 @@
           "enableTouchDesc": "Bật chuyển tiếp đầu vào cảm ứng | Chỉ hoạt động với guacd bên ngoài",
           "consoleSession": "Phiên Console",
           "consoleSessionDesc": "Kết nối đến console (phiên 0) thay vì tạo phiên mới",
-          "sendWolPacket": "Gửi gói WOL",
-          "sendWolPacketDesc": "Gửi gói tin magic để đánh thức host này trước khi kết nối",
           "disableCopy": "Tắt sao chép",
           "disableCopyDesc": "Ngăn chặn sao chép văn bản từ phiên làm việc từ xa",
           "disablePaste": "Tắt dán",
@@ -4920,7 +4953,14 @@
           "ardPort": "Cổng ARD",
           "ardPassword": "Mật khẩu macOS",
           "ardUsername": "Tên người dùng macOS",
-          "ardLeaveBlank": "Để trống nếu chỉ dùng mật khẩu VNC"
+          "ardLeaveBlank": "Để trống nếu chỉ dùng mật khẩu VNC",
+          "wakeOnLan": "Wake-on-LAN",
+          "macAddress": "Địa chỉ MAC",
+          "broadcastAddress": "Địa chỉ Broadcast",
+          "udpPort": "Cổng UDP",
+          "waitTimeS": "Thời gian chờ (giây)",
+          "sendWolPacket": "Gửi gói WOL",
+          "sendWolPacketDesc": "Gửi gói tin magic để đánh thức host này trước khi kết nối"
         },
         "remoteDesktop": "Màn hình từ xa",
         "tabRdp": "RDP",
@@ -5353,6 +5393,7 @@
         "loadingStats": "Đang tải thống kê...",
         "errorLoadingStats": "Lỗi khi tải thống kê",
         "noStatsAvailable": "Không có thống kê nào khả dụng",
+        "usage": "Sử dụng",
         "cpuUsage": "Sử dụng CPU",
         "current": "Hiện tại",
         "memoryUsage": "Sử dụng bộ nhớ",
@@ -5510,6 +5551,7 @@
         "updates": {
           "badge": "Cập nhật",
           "update": "Cập nhật container",
+          "updateAll": "Cập nhật tất cả",
           "check": "Kiểm tra cập nhật",
           "available": "Có {{count}} bản cập nhật. Kiểm tra lại",
           "found": "{{count}} hình ảnh có bản cập nhật",
@@ -6136,7 +6178,12 @@
           "skipped": "Bỏ qua"
         }
       },
-      "runsInTerminals_other": "Chạy trong {{count}} terminal đã chọn"
+      "runsInTerminals_other": "Chạy trong {{count}} terminal đã chọn",
+      "shareTo": "Người dùng và vai trò",
+      "picker": {
+        "selectAll": "Chọn tất cả",
+        "noMatches": "Không có host nào khớp"
+      }
     },
     "tunnels": {
       "hosts": {
@@ -6374,6 +6421,7 @@
         "notConfiguredHint": "Quản trị viên cần thiết lập máy chủ X cho các chương trình X11 trong Cài đặt, phần Đường hầm (Tunnels), ví dụ: localhost:0 với VcXsrv hoặc XQuartz đang chạy cùng ứng dụng desktop.",
         "host": "Máy chủ",
         "pickHost": "Chọn một máy chủ",
+        "command": "Lệnh",
         "commandPlaceholder": "Một chương trình, ví dụ: xclock hoặc virt-manager",
         "start": "Khởi động",
         "stop": "Dừng",
@@ -6810,6 +6858,8 @@
           "showFailedLogins": "Hiển thị đăng nhập thất bại",
           "defaults": "Đặt lại cài đặt hiển thị",
           "sizeHint": "Chiều rộng tính bằng cột lưới, tối đa 12. Để trống chiều cao để tự động vừa với nội dung.",
+          "size": "Kích thước",
+          "display": "Hiển thị",
           "widthColumns": "Chiều rộng theo cột",
           "height": "Chiều cao theo px",
           "auto": "Tự động",
@@ -7008,9 +7058,21 @@
         },
         "hostPage": {
           "totp": "Mở Chỉ số máy chủ một lần để đăng nhập vào máy chủ này.",
-          "failed": "Không thể đọc chỉ số từ máy chủ này."
+          "failed": "Không thể đọc chỉ số từ máy chủ này.",
+          "memory": "Bộ nhớ",
+          "disk": "Đĩa",
+          "network": "Mạng",
+          "uptime": "Thời gian hoạt động",
+          "system": "Hệ thống",
+          "processes": "Quá trình",
+          "temperature": "Nhiệt độ",
+          "load": "Tải {{load}}"
         },
-        "timeRange": "Khoảng thời gian"
+        "timeRange": "Khoảng thời gian",
+        "process": {
+          "copied": "Đã sao chép",
+          "send": "Gửi"
+        }
       },
       "metricsHistory": {
         "download": "RX",
@@ -7236,6 +7298,7 @@
         "menuItem": "Sao lưu lên kho lưu trữ đối tượng",
         "title": "Sao lưu host lên kho lưu trữ đối tượng",
         "loadFailed": "Không thể tải thiết lập sao lưu",
+        "retry": "Thử lại",
         "needsStorage": "Cài đặt và bật plugin Kho lưu trữ đối tượng, sau đó thêm thông tin đăng nhập ở đó để sao lưu host của bạn vào một bucket.",
         "noAccounts": "Hãy thêm thông tin đăng nhập S3 hoặc kho lưu trữ đối tượng khác trong plugin Kho lưu trữ đối tượng trước.",
         "where": "Nơi lưu trữ",
@@ -7296,6 +7359,7 @@
           "securecrt": "Trong SecureCRT, sử dụng Tools, Export Settings và chọn tệp XML, hoặc chọn thư mục Config/Sessions của bạn.",
           "mremoteng": "Chọn tệp confCons.xml từ thư mục mRemoteNG trong AppData. Các mật khẩu đã lưu cũng sẽ được nhập cùng."
         },
+        "files": "Tệp",
         "pickFiles": "Chọn tệp",
         "pickFolder": "Chọn thư mục",
         "filesPicked_other": "{{count}} tệp",
@@ -7324,11 +7388,11 @@
         "file": "Tệp",
         "pick": "Chọn tệp",
         "importing": "Đang nhập...",
-        "cancel": "Hủy",
         "moreErrors_other": "và {{count}} vấn đề khác",
         "jsonHint": "Chọn một tệp JSON của Termix. Các máy chủ bạn đã có, với cùng địa chỉ, cổng và tên người dùng, sẽ bị bỏ qua. Tối đa 100 máy chủ cùng lúc.",
         "jsonOverwriteHint": "Chọn một tệp JSON của Termix. Các máy chủ bạn đã có, với cùng địa chỉ, cổng và tên người dùng, sẽ được cập nhật. Tối đa 100 máy chủ cùng lúc.",
-        "sshHint": "Chọn một tệp cấu hình OpenSSH. Mỗi mục Host sẽ trở thành một máy chủ."
+        "sshHint": "Chọn một tệp cấu hình OpenSSH. Mỗi mục Host sẽ trở thành một máy chủ.",
+        "cancel": "Hủy"
       }
     },
     "sso": {
@@ -7892,6 +7956,7 @@
         "connected": "Đã kết nối",
         "disconnected": "Đã ngắt kết nối",
         "reconnect": "Kết nối lại",
+        "show": "Hiển thị",
         "sectionOpen": "Đang mở",
         "sectionBackground": "Nền",
         "backgroundDesc": "Phiên làm việc sẽ tồn tại trong {{minutes}} phút sau khi ngắt kết nối và có thể được kết nối lại.",
@@ -8024,13 +8089,9 @@
       "newUi": {
         "sidebar": {
           "quickConnect": {
-            "where": "Nơi nào",
-            "who": "Ai",
-            "hostLabel": "Máy chủ",
             "hostPlaceholder": "192.168.1.1 hoặc example.com",
             "portLabel": "Cổng",
             "usernamePlaceholder": "tên người dùng",
-            "authLabel": "Xác thực",
             "passwordLabel": "Mật khẩu",
             "passwordPlaceholder": "mật khẩu",
             "privateKeyLabel": "Khóa riêng",
@@ -8043,7 +8104,11 @@
             "connectToAction": "Kết nối đến {{name}}",
             "sshProtocol": "SSH",
             "noTarget": "Không có thành phần nào được cài đặt có thể kết nối với loại máy chủ này",
-            "loadingTargets": "Đang tải cách kết nối..."
+            "loadingTargets": "Đang tải cách kết nối...",
+            "where": "Nơi nào",
+            "who": "Ai",
+            "hostLabel": "Máy chủ",
+            "authLabel": "Xác thực"
           },
           "keybindings": {
             "description": "Gán phím cho các hành động trong terminal và ứng dụng, hoặc thay đổi phím tắt có sẵn.",
@@ -8412,7 +8477,6 @@
         "clearChoice": "Xóa",
         "proxyPathTarget": "đích",
         "hostCopyName": "{{name}} (bản sao)",
-        "moreOptions": "Tùy chọn khác",
         "moreOptionsHint": "Proxy, máy chủ trung gian, port knocking, keepalive, kiểm tra trạng thái và công tắc bật/tắt cho từng ứng dụng. Hầu hết máy chủ không cần những tùy chọn này.",
         "folderAndTags": "Thư mục, thẻ và ghi chú",
         "ipFamilyLabel": "Phiên bản IP",
@@ -8420,7 +8484,8 @@
         "ipFamilyPreferIpv6": "Ưu tiên IPv6",
         "ipFamilyIpv4": "Chỉ IPv4",
         "ipFamilyIpv6": "Chỉ IPv6",
-        "ipFamilyDesc": "Địa chỉ nào sẽ được sử dụng khi tên host có cả địa chỉ IPv4 và IPv6. Không áp dụng khi sử dụng jump host hoặc proxy."
+        "ipFamilyDesc": "Địa chỉ nào sẽ được sử dụng khi tên host có cả địa chỉ IPv4 và IPv6. Không áp dụng khi sử dụng jump host hoặc proxy.",
+        "moreOptions": "Tùy chọn khác"
       },
       "permissions": {
         "branding": {
@@ -8457,7 +8522,6 @@
         "modeDesc": "Nơi các nút công cụ như Docker, Files và các công cụ khác mở ra. Trang máy chủ giữ mọi công cụ cho một máy chủ trong một tab. Với Chỉ trang máy chủ, các hàng máy chủ không có nút kết nối và một cú nhấp chuột sẽ mở trang của máy chủ.",
         "modeTab": "Tab riêng",
         "modePage": "Trang chủ của host",
-        "rowButtons": "Nút trên dòng host",
         "modeOnly": "Chỉ trang chủ của host",
         "clickOpens": "Công cụ để mở",
         "hostClickSettings": "Nhấp vào host",
@@ -8467,16 +8531,69 @@
         "clickOpensDesc": "Hành động khi nhấp vào một host. Chọn tùy chọn khác cho một host cụ thể từ menu của nó.",
         "clickAuto": "Cách kết nối đầu tiên",
         "useDefaultNamed": "Mặc định ({{name}})",
-        "useDefaultButtons": "Sử dụng các nút mặc định",
-        "perHostHint": "Để thay đổi cho một host cụ thể, hãy sử dụng tùy chọn Nút trên dòng host trong menu của nó.",
         "moreTools": "Công cụ khác",
-        "more": "Thêm"
+        "more": "Thêm",
+        "rowButtons": "Nút trên dòng host",
+        "useDefaultButtons": "Sử dụng các nút mặc định",
+        "perHostHint": "Để thay đổi cho một host cụ thể, hãy sử dụng tùy chọn Nút trên dòng host trong menu của nó."
       }
     },
     "classic-themes": {
       "plugin": {
         "name": "Giao diện cổ điển",
         "description": "Giao diện Tối và Sáng theo hệ thống, cùng các tệp giao diện để bạn tùy chỉnh màu sắc."
+      }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Nhà cung cấp đám mây"
+      },
+      "permissions": {
+        "view": {
+          "title": "Xem tài khoản đám mây"
+        },
+        "manage": {
+          "title": "Quản lý tài khoản đám mây"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "ID khóa truy cập",
+        "secretAccessKey": "Khóa truy cập bí mật",
+        "service": "Dịch vụ",
+        "tenantId": "ID Tenant",
+        "clientId": "ID Client",
+        "clientSecret": "Bí mật Client",
+        "subscriptionId": "ID Đăng ký",
+        "serviceAccount": "Khóa tài khoản dịch vụ (JSON)",
+        "token": "Mã thông báo API",
+        "tenancyId": "OCID Tenancy",
+        "userId": "OCID Người dùng",
+        "fingerprint": "Dấu vân tay khóa API",
+        "privateKey": "Khóa riêng (PEM)",
+        "secretKey": "Khóa bí mật",
+        "address": "Địa chỉ sử dụng"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 và Lightsail"
+      },
+      "addresses": {
+        "public-first": "Công khai, nếu không thì riêng tư",
+        "public": "Chỉ công khai",
+        "private": "Chỉ riêng tư"
       }
     },
     "homepage": {
@@ -8826,7 +8943,8 @@
         "headscale": "Headscale"
       },
       "fields": {
-        "apiKey": "Khóa API"
+        "apiKey": "Khóa API",
+        "address": "Địa chỉ sử dụng"
       }
     },
     "opkssh": {
@@ -8911,8 +9029,9 @@
         "provisioner": "Tên nhà cung cấp OIDC",
         "requireUsername": "Yêu cầu tên người dùng của host trong chứng chỉ",
         "requireUsernameHint": "Tắt tùy chọn này khi CA của bạn đưa các principal khác vào chứng chỉ và server ánh xạ chúng thành tên đăng nhập, ví dụ: với AuthorizedPrincipalsFile.",
-        "required": "Bắt buộc",
-        "server": "Máy chủ"
+        "server": "Máy chủ",
+        "editTitle": "Chỉnh sửa {{name}}",
+        "required": "Bắt buộc"
       },
       "hosts": {},
       "dialog": {
@@ -9097,7 +9216,14 @@
         "unlockedAs": "Đã mở khóa với {{email}} cho đến {{until}}",
         "retry": "Đã mở khóa. Kết nối lại với máy chủ.",
         "none": "Không có kho mật khẩu nào để mở khóa",
-        "noneHint": "Yêu cầu quản trị viên thêm nguồn Bitwarden hoặc Vaultwarden nơi mỗi người dùng đăng nhập riêng."
+        "noneHint": "Yêu cầu quản trị viên thêm nguồn Bitwarden hoặc Vaultwarden nơi mỗi người dùng đăng nhập riêng.",
+        "failed": "Đăng nhập thất bại"
+      },
+      "name": "Tên",
+      "editTitle": "Chỉnh sửa {{name}}",
+      "editor": {
+        "password": "Mật khẩu",
+        "passphrase": "Mật khẩu khóa (Tùy chọn)"
       },
       "kdbxUrlLabel": "Địa chỉ tệp",
       "awsEndpointLabel": "Điểm cuối",
@@ -9144,6 +9270,9 @@
         "roleMap": "Vai trò nhóm",
         "roleMapDesc": "Một dòng cho mỗi nhóm:vai trò. Nhóm có thể là cn hoặc DN đầy đủ. Người dùng sẽ có vai trò khi đăng nhập nếu họ thuộc nhóm đó, và mất vai trò khi rời khỏi nhóm. Cần chỉ định cơ sở tìm kiếm nhóm."
       },
+      "test": {
+        "connect": "Không thể kết nối"
+      },
       "plugin": {
         "name": "LDAP",
         "description": "Đăng nhập bằng tên người dùng và mật khẩu LDAP hoặc Active Directory của bạn."
@@ -9163,12 +9292,16 @@
             "label": "Cho phép ghi nhớ thiết bị",
             "description": "Tắt sẽ ẩn tùy chọn 'Ghi nhớ' khi đăng nhập và bỏ qua các thiết bị đã ghi nhớ trước đó, buộc phải nhập yếu tố xác thực thứ hai mỗi lần đăng nhập."
           },
+          "newDeviceNotice": {
+            "label": "Cảnh báo khi có thiết bị mới",
+            "description": "Gửi cảnh báo cho người dùng khi ai đó đăng nhập vào tài khoản của họ từ một thiết bị chưa từng được ghi nhận trước đó. Mỗi người dùng có thể tự tắt tính năng này."
+          },
           "secondFactor": {
+            "label": "Yêu cầu đăng nhập hai bước",
             "description": "Người dùng chưa cấu hình phải thiết lập sau khi đăng nhập trước khi có thể sử dụng Termix. Đăng nhập bằng Passkey với mã PIN hoặc vân tay cũng được chấp nhận.",
             "off": "Tắt",
             "newDevice": "Trên thiết bị mới",
-            "always": "Mỗi lần đăng nhập",
-            "label": "Yêu cầu đăng nhập hai bước"
+            "always": "Mỗi lần đăng nhập"
           },
           "connectFactor": {
             "label": "Yêu cầu xác thực hai yếu tố trước khi kết nối",
@@ -9184,6 +9317,12 @@
         "host": {
           "requireConnectFactor": {
             "label": "Yêu cầu xác thực hai yếu tố trước khi kết nối"
+          }
+        },
+        "user": {
+          "newDeviceNotice": {
+            "label": "Cảnh báo tôi khi có thiết bị mới",
+            "description": "Nhận cảnh báo khi ai đó đăng nhập vào tài khoản của bạn từ một thiết bị chưa từng được ghi nhận trước đó."
           }
         }
       }
@@ -9223,7 +9362,53 @@
       },
       "forwarding": {
         "token": "Token Bearer",
-        "alertHint": "Gửi cảnh báo cho quản trị viên khi bộ thu thập ngừng chấp nhận mục nhập, và gửi lại khi nó hoạt động trở lại."
+        "alertHint": "Gửi cảnh báo cho quản trị viên khi bộ thu thập ngừng chấp nhận mục nhập, và gửi lại khi nó hoạt động trở lại.",
+        "on": "Bật"
+      }
+    },
+    "web-endpoint": {
+      "settings": {
+        "admin": {
+          "allowServerTargets": {
+            "label": "Cho phép Termix kết nối trực tiếp đến các host"
+          }
+        }
+      },
+      "tab": {
+        "noHost": "Chưa chọn máy chủ",
+        "editHost": "Chỉnh sửa máy chủ",
+        "back": "Quay lại",
+        "reload": "Tải lại",
+        "requestAccess": "Yêu cầu quyền truy cập",
+        "verifyAccess": "Xác minh danh tính"
+      },
+      "refused": {
+        "hostKeyNew": "Khóa SSH của máy chủ này chưa được tin cậy. Hãy mở một cửa sổ terminal kết nối đến máy chủ này một lần để xác minh và tin cậy khóa, sau đó thử lại ở đây.",
+        "hostKeyChanged": "Khóa SSH của máy chủ này đã thay đổi. Hãy mở một terminal kết nối đến máy chủ để kiểm tra và chấp nhận khóa mới, sau đó thử lại ở đây."
+      },
+      "signIn": {
+        "username": "Tên đăng nhập",
+        "password": "Mật khẩu"
+      },
+      "form": {
+        "name": "Tên",
+        "port": "Cổng",
+        "path": "Đường dẫn",
+        "routes": {
+          "auto": "Tự động"
+        }
+      }
+    },
+    "serial": {
+      "connection": "Kết nối",
+      "connect": "Kết nối",
+      "port": "Cổng",
+      "refreshPorts": "Làm mới cổng",
+      "parity": {
+        "none": "Không có"
+      },
+      "flowControl": {
+        "none": "Không có"
       }
     },
     "session-recording": {
@@ -9231,7 +9416,35 @@
         "name": "Ghi lại phiên làm việc"
       },
       "live": {
-        "on": "Đang ghi"
+        "on": "Đang ghi",
+        "requiredHint": "Quản trị viên đã yêu cầu ghi lại phiên trên máy chủ này"
+      },
+      "list": {
+        "title": "Bản ghi",
+        "host": "Máy chủ",
+        "type": "Loại",
+        "started": "Bắt đầu",
+        "size": "Kích thước",
+        "everyone": "Mọi người",
+        "onHold": "Đang tạm giữ",
+        "holdOn": "Tạm giữ",
+        "holdOff": "Hủy tạm giữ",
+        "delete": "Xóa",
+        "retry": "Thử lại"
+      },
+      "player": {
+        "pause": "Tạm dừng",
+        "copied": "Đã sao chép",
+        "copyLink": "Sao chép Liên kết",
+        "linkCopied": "Đã sao chép liên kết",
+        "verify": "Kiểm tra thay đổi"
+      },
+      "access": {
+        "time": "Thời gian"
+      },
+      "export": {
+        "title": "Xuất",
+        "text": "Văn bản"
       },
       "permissions": {
         "view": {
@@ -9280,56 +9493,35 @@
         }
       }
     },
-    "cloud-providers": {
-      "plugin": {
-        "name": "Nhà cung cấp đám mây"
+    "proxmox": {
+      "console": "Bảng điều khiển",
+      "refresh": "Làm mới",
+      "retry": "Thử lại",
+      "columns": {
+        "name": "Tên",
+        "type": "Loại",
+        "state": "Trạng thái",
+        "node": "Nút",
+        "host": "Máy chủ"
+      },
+      "state": {
+        "running": "Đang chạy",
+        "stopped": "Đã dừng",
+        "paused": "Đã tạm dừng",
+        "working": "Đang xử lý"
+      },
+      "actions": {
+        "start": "Bắt đầu",
+        "shutdown": "Tắt máy"
+      },
+      "import": {
+        "menuItem": "Nhập từ Proxmox"
       },
       "permissions": {
-        "view": {
-          "title": "Xem tài khoản đám mây"
-        },
-        "manage": {
-          "title": "Quản lý tài khoản đám mây"
+        "guests": {
+          "title": "Quản lý khách ảo Proxmox",
+          "description": "Khởi động, dừng và khởi động lại máy ảo và container trên các nút Proxmox mà bạn có quyền chỉnh sửa."
         }
-      },
-      "providers": {
-        "aws": "Amazon Web Services",
-        "azure": "Microsoft Azure",
-        "gcp": "Google Cloud",
-        "digitalocean": "DigitalOcean",
-        "hetzner": "Hetzner Cloud",
-        "linode": "Linode (Akamai)",
-        "vultr": "Vultr",
-        "oracle": "Oracle Cloud",
-        "scaleway": "Scaleway",
-        "upcloud": "UpCloud"
-      },
-      "fields": {
-        "accessKeyId": "ID khóa truy cập",
-        "secretAccessKey": "Khóa truy cập bí mật",
-        "service": "Dịch vụ",
-        "tenantId": "ID Tenant",
-        "clientId": "ID Client",
-        "clientSecret": "Bí mật Client",
-        "subscriptionId": "ID Đăng ký",
-        "serviceAccount": "Khóa tài khoản dịch vụ (JSON)",
-        "token": "Mã thông báo API",
-        "tenancyId": "OCID Tenancy",
-        "userId": "OCID Người dùng",
-        "fingerprint": "Dấu vân tay khóa API",
-        "privateKey": "Khóa riêng (PEM)",
-        "secretKey": "Khóa bí mật",
-        "address": "Địa chỉ sử dụng"
-      },
-      "services": {
-        "ec2": "EC2",
-        "lightsail": "Lightsail",
-        "both": "EC2 và Lightsail"
-      },
-      "addresses": {
-        "public-first": "Công khai, nếu không thì riêng tư",
-        "public": "Chỉ công khai",
-        "private": "Chỉ riêng tư"
       }
     },
     "session-sharing": {
@@ -9345,11 +9537,14 @@
       },
       "dialog": {
         "title": "Chia sẻ phiên làm việc",
+        "password": "Mật khẩu",
+        "optional": "Tùy chọn",
         "create": "Tạo liên kết",
         "failed": "Không thể tạo chia sẻ",
         "link": "Liên kết",
         "someone": "Người dùng",
         "copied": "Đã sao chép liên kết vào clipboard",
+        "copyFailed": "Không thể sao chép liên kết",
         "current": "Các chia sẻ đang hoạt động",
         "endFailed": "Không thể thu hồi quyền chia sẻ"
       },
@@ -9395,7 +9590,24 @@
         "staging": "Let's Encrypt (staging)",
         "custom": "Danh mục ACME tùy chỉnh"
       },
-      "directory": "URL danh mục ACME"
+      "directory": "URL danh mục ACME",
+      "turnOff": "Tắt"
+    },
+    "wake-on-lan": {
+      "wake": "Bật nguồn",
+      "form": {
+        "server": "Máy chủ Termix"
+      },
+      "settings": {
+        "host": {
+          "macAddress": {
+            "label": "Địa chỉ MAC"
+          },
+          "broadcastAddress": {
+            "label": "Địa chỉ broadcast"
+          }
+        }
+      }
     }
   },
   "jobs": {
@@ -9499,7 +9711,6 @@
     "duplicateTab": "Nhân bản tab",
     "pin": "Ghim vào thanh bên",
     "unpin": "Bỏ ghim",
-    "morePages": "Thêm trang",
     "pluginPages": "Trang plugin",
     "findAnything": "Tìm kiếm",
     "addHost": "Máy chủ mới",
@@ -9510,7 +9721,7 @@
     "hostMenu": "Menu máy chủ",
     "connected": "đã kết nối",
     "disconnected": "đã ngắt kết nối",
-    "connectedSince": "Đã kết nối từ {{time}}",
+    "address": "Địa chỉ",
     "copyAddress": "Sao chép địa chỉ",
     "reconnect": "Kết nối lại",
     "disconnect": "Ngắt kết nối",
@@ -9542,24 +9753,18 @@
       "placement": "Vị trí",
       "tabBar": "Thanh tab",
       "tabBarDesc": "Hiển thị các trang và máy chủ đang mở ở phía trên.",
+      "preview": "Xem trước",
       "toolRow": "Công cụ máy chủ",
       "toolRowDesc": "Đặt công cụ phía trên hoặc bên cạnh máy chủ đang hoạt động.",
-      "toolRowTop": "Hàng trên cùng",
-      "toolRowLeft": "Danh sách bên trái",
       "sidebarSide": "Vị trí thanh bên",
       "sidebarSideDesc": "Chọn bên nào chứa cây máy chủ.",
       "left": "Trái",
       "right": "Phải",
-      "pageList": "Trang",
-      "pageListDesc": "Chọn cách hiển thị các trang phía trên danh sách máy chủ.",
-      "pageListList": "Danh sách trang",
-      "pageListButton": "Nút thêm trang",
       "firstTool": "Công cụ đầu tiên",
       "firstToolDesc": "Chọn công cụ mở ra khi bạn chọn một máy chủ.",
       "firstToolDefault": "Mặc định của máy chủ",
       "show": "Hiển thị",
       "pinnedPages": "Trang đã ghim",
-      "pinnedPagesDesc": "Hiển thị các trang bạn đã ghim.",
       "openInTree": "Mở mục",
       "openInTreeDesc": "Đánh dấu máy chủ đang mở và liệt kê các trang đang mở.",
       "bottomBar": "Thanh dưới cùng",
@@ -9570,12 +9775,22 @@
       "pluginBadgesDesc": "Hiển thị chỉ báo plugin trên dòng máy chủ.",
       "hostMenuButton": "Nút menu máy chủ",
       "hostMenuButtonDesc": "Một nút trên mỗi dòng máy chủ mở cùng menu như khi nhấp chuột phải.",
-      "phoneNote": "Điện thoại sử dụng danh sách máy chủ toàn màn hình."
+      "phoneNote": "Điện thoại sử dụng danh sách máy chủ toàn màn hình.",
+      "toolRowTop": "Hàng trên cùng",
+      "toolRowLeft": "Danh sách bên trái",
+      "pageList": "Trang",
+      "pageListDesc": "Chọn cách hiển thị các trang phía trên danh sách máy chủ.",
+      "pageListList": "Danh sách trang",
+      "pageListButton": "Nút thêm trang",
+      "pinnedPagesDesc": "Hiển thị các trang bạn đã ghim."
     },
     "delayMs": "{{ms}} ms",
-    "delay": "Trì hoãn {{ms}} ms",
     "updateReady": "Cập nhật sẵn sàng",
-    "whatsNew": "Có gì mới"
+    "whatsNew": "Có gì mới",
+    "sync": "Đồng bộ",
+    "morePages": "Thêm trang",
+    "connectedSince": "Đã kết nối từ {{time}}",
+    "delay": "Trì hoãn {{ms}} ms"
   },
   "hostTools": {
     "connectFromDesktop": "Kết nối từ (máy tính để bàn)",
@@ -9598,13 +9813,10 @@
     "defaultsFor": "Mặc định cho",
     "discard": "Bỏ thay đổi",
     "fixErrors_other": "Sửa {{count}} lỗi để lưu",
-    "hasErrors": "Có lỗi",
     "hostGone": "Máy chủ này không còn tồn tại",
     "jumpNumber": "Máy chủ nhảy {{number}}",
     "keyFromFile": "Tải từ tệp",
-    "nameOptional": "Tên (tùy chọn)",
     "otherMethods": "Phương thức khác",
-    "parts": "Cài đặt máy chủ",
     "passwordOptional": "Mật khẩu (tùy chọn)",
     "path": "Đường dẫn",
     "port": "Cổng",
@@ -9613,8 +9825,6 @@
     "removeTag": "Xóa thẻ {{tag}}",
     "saveAndConnect": "Lưu và kết nối",
     "shareHost": "Chia sẻ máy chủ",
-    "type": "Loại",
-    "types": "Loại kết nối",
     "variableName": "Tên",
     "variableValue": "Giá trị",
     "test": {
@@ -9641,7 +9851,13 @@
       "tunnels": "Đường hầm",
       "network": "Máy chủ trung gian và proxy",
       "sharing": "Chia sẻ"
-    }
+    },
+    "pinToTop": "Ghim lên đầu",
+    "hasErrors": "Có lỗi",
+    "nameOptional": "Tên (tùy chọn)",
+    "parts": "Cài đặt máy chủ",
+    "type": "Loại",
+    "types": "Loại kết nối"
   },
   "sharing": {
     "deviceLogin": {
@@ -9651,6 +9867,27 @@
   },
   "uiFont": {
     "label": "Phông chữ giao diện",
-    "hint": "Thay đổi phông chữ của giao diện ứng dụng. Hồ sơ terminal giữ nguyên cài đặt phông chữ riêng của chúng."
+    "hint": "Thay đổi phông chữ của giao diện ứng dụng. Hồ sơ terminal giữ nguyên cài đặt phông chữ riêng của chúng.",
+    "custom": "Tùy chỉnh"
+  },
+  "hostSources": {
+    "name": "Tên",
+    "type": "Loại",
+    "pickHost": "Chọn một máy chủ",
+    "hosts": "Máy chủ",
+    "status": "Trạng thái",
+    "syncing": "Đang đồng bộ",
+    "never": "Chưa đồng bộ",
+    "syncNow": "Đồng bộ ngay",
+    "source": "Nguồn",
+    "editTitle": "Chỉnh sửa {{name}}",
+    "login": "Đăng nhập",
+    "sync": "Đồng bộ",
+    "gone": {
+      "keep": "Giữ lại host",
+      "delete": "Xóa host"
+    },
+    "willLink": "Liên kết đến {{name}}",
+    "noMatch": "Không tìm thấy kết quả phù hợp"
   }
 }

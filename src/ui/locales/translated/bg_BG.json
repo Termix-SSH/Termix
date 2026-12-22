@@ -16,15 +16,14 @@
     "online": "На линия",
     "offline": "Извън линия",
     "unknown": "Статусът е неизвестен",
-    "liveCards": "Карти в реално време",
-    "liveCardsHint": "Статистики и други карти, които четат от хоста.",
-    "showLiveCards": "Показване на карти в реално време",
     "containers": "Контейнери",
     "noContainers": "Няма контейнери",
-    "showContainers": "Показване на контейнери",
     "openDocker": "Отваряне на Docker",
+    "kernel": "Ядро",
+    "tools": "Инструменти",
     "move": "Преместване в папка",
     "addTag": "Добавяне на етикет",
+    "importExport": "Импорт / Експорт",
     "saveFailed": "Неуспешно запазване на промените в хоста",
     "deleteSelected": "Изтриване на {{count}} избрани хоста?",
     "name": "Име",
@@ -42,7 +41,11 @@
     "import": "Импортиране",
     "empty": "Все още няма хостове",
     "noMatch": "Няма съвпадащи хостове",
-    "selected": "Избрани ({{count}})"
+    "selected": "Избрани ({{count}})",
+    "liveCards": "Карти в реално време",
+    "liveCardsHint": "Статистики и други карти, които четат от хоста.",
+    "showLiveCards": "Показване на карти в реално време",
+    "showContainers": "Показване на контейнери"
   },
   "connection": {
     "retryingIn": "Повторен опит след {{seconds}}с ({{attempt}}/{{max}})",
@@ -52,9 +55,12 @@
     "failed": "Неуспешно свързване",
     "failedRetrying": "Свързването не бе успешно, опитва се отново",
     "retryNow": "Опитай отново сега",
-    "log": "Дневник",
     "logEmpty": "Все още няма записи в дневника",
-    "copyLog": "Копиране на дневника"
+    "copyLog": "Копиране на дневника",
+    "retry": "Опитай отново",
+    "cancel": "Отказ",
+    "editHost": "Редактирай хост",
+    "log": "Дневник"
   },
   "credentials": {
     "folders": "Папки",
@@ -202,12 +208,14 @@
       "key": "Ключ",
       "certificate": "Сертификат"
     },
-    "deployNewKey": "Ключът на хоста все още не е доверен. Свържете се с хоста веднъж, за да го проверите, и опитайте отново."
+    "deployNewKey": "Ключът на хоста все още не е доверен. Свържете се с хоста веднъж, за да го проверите, и опитайте отново.",
+    "sectionGeneral": "Общи"
   },
   "versionCheck": {
     "updateLinkLabel": "Налична е актуализация. Отворете бележките към версията в GitHub"
   },
   "common": {
+    "actions": "Действия",
     "showPassword": "Покажи парола",
     "hidePassword": "Скрий парола",
     "scrollTabsLeft": "Превъртете табове наляво",
@@ -269,7 +277,8 @@
     "selectRow": "Избор на ред",
     "resizeColumn": "Промяна на размера на колоната",
     "next": "Напред",
-    "previous": "Предишен"
+    "previous": "Предишен",
+    "logout": "Изход"
   },
   "firstRun": {
     "label": "Първо стартиране",
@@ -346,7 +355,8 @@
     "manage": "Управление",
     "plugins": "Добавки",
     "moveUp": "Премести нагоре",
-    "moveDown": "Премести надолу"
+    "moveDown": "Премести надолу",
+    "theme": "Тема"
   },
   "hosts": {
     "hosts": "Хостове",
@@ -647,8 +657,6 @@
     "customizeSidebarDescription": "Изберете как изглежда и се държи списъкът с хостове.",
     "customizeDensityTitle": "Плътност",
     "customizeBehaviorTitle": "Поведение",
-    "connectBarTitle": "Лента за свързване",
-    "connectBarDesc": "Изберете кои действия се показват като бутони при хост. Всяко действие остава в менюто на хоста.",
     "customizeSortHint": "Поредността на сортиране и групирането се намират в менюта за сортиране и групиране в инструменталната лента.",
     "densityComfortableDesc": "По-много детайли за всеки хост: адрес, етикети и използване на ресурси.",
     "densityCompactDesc": "Един ред за всеки хост, подходящ за по-дълги списъци.",
@@ -658,12 +666,6 @@
     "displayDensityCompact": "Компактна",
     "displayShowTags": "Показване на етикети",
     "displayTrayOnClick": "Отваряне на действията при кликване (вместо при посочване)",
-    "actionsVisibility": "Показване на действията за хост",
-    "actionsVisibilityDesc": "Изберете кога да се разгъват действията за хост. Изберете кликване, за да възстановите предишното поведение с разгъване при кликване.",
-    "actionsAlways": "Винаги видими",
-    "actionsOnly": "Само свързване, останалите при кликване",
-    "actionsHover": "Показване при посочване",
-    "actionsClick": "Кликване за разгъване/свиване",
     "openOnDoubleClick": "Отваряне при двойно кликване",
     "openOnDoubleClickDesc": "Изискване на двойно кликване за отваряне на сесия на хост вместо едно кликване",
     "closeOnOpen": "Скрий страничната лента след отваряне",
@@ -885,12 +887,6 @@
     "arrangeUnlockedSwitchedToManual": "Превключено на ръчно сортиране, за да се запази вашият ред",
     "dragToRearrange": "Плъзнете за пренареждане",
     "arrangeUnlocked": "Отключи плъзгане за пренареждане",
-    "webUiBindHostUnreachable": "Вашият браузър не може да достигне до 127.0.0.1 на машината, която изпълнява Termix, затова този крайна точка няма да се зареди. Използвайте адрес, на който тази машина отговаря, например 0.0.0.0.",
-    "webUiBindHostSharesSessionCookie": "От този браузър препращането би било достъпно на същия хостнейм, от който се сервира Termix, така че тунелираният сервис би получил сесията ви на Termix. Бисквитките игнорират порта. Тази крайна точка ще откаже да се отвори тук; работи от десктоп приложението на Termix или когато Termix се отвори на localhost.",
-    "webUiErrorLabelRequired": "Крайната точка {{row}} изисква етикет.",
-    "webUiErrorLabelDuplicate": "Всяка крайна точка трябва да има уникално име.",
-    "webUiErrorPortRange": "Крайната точка {{row}} изисква порт между 1 и 65535.",
-    "webUiErrorPathInvalid": "Крайната точка {{row}} има невалиден път. Използвайте път като /admin.",
     "copyViewUrlAction": "Копирай връзка за {{name}}",
     "filterAuthAgent": "SSH Agent",
     "authTypeNeedsPlugin": "Този хост използва {{type}}, което изисква {{plugin}}. То е изключено на този сървър.",
@@ -914,7 +910,21 @@
       "title": "Отваряне на {{name}}?",
       "description": "Връзка поиска от Termix да се свърже с този хост.",
       "confirm": "Свързване"
-    }
+    },
+    "connectBarTitle": "Лента за свързване",
+    "connectBarDesc": "Изберете кои действия се показват като бутони при хост. Всяко действие остава в менюто на хоста.",
+    "actionsVisibility": "Показване на действията за хост",
+    "actionsVisibilityDesc": "Изберете кога да се разгъват действията за хост. Изберете кликване, за да възстановите предишното поведение с разгъване при кликване.",
+    "actionsAlways": "Винаги видими",
+    "actionsOnly": "Само свързване, останалите при кликване",
+    "actionsHover": "Показване при посочване",
+    "actionsClick": "Кликване за разгъване/свиване",
+    "webUiBindHostUnreachable": "Вашият браузър не може да достигне до 127.0.0.1 на машината, която изпълнява Termix, затова този крайна точка няма да се зареди. Използвайте адрес, на който тази машина отговаря, например 0.0.0.0.",
+    "webUiBindHostSharesSessionCookie": "От този браузър препращането би било достъпно на същия хостнейм, от който се сервира Termix, така че тунелираният сервис би получил сесията ви на Termix. Бисквитките игнорират порта. Тази крайна точка ще откаже да се отвори тук; работи от десктоп приложението на Termix или когато Termix се отвори на localhost.",
+    "webUiErrorLabelRequired": "Крайната точка {{row}} изисква етикет.",
+    "webUiErrorLabelDuplicate": "Всяка крайна точка трябва да има уникално име.",
+    "webUiErrorPortRange": "Крайната точка {{row}} изисква порт между 1 и 65535.",
+    "webUiErrorPathInvalid": "Крайната точка {{row}} има невалиден път. Използвайте път като /admin."
   },
   "splitScreen": {
     "title": "Разделен екран",
@@ -1164,9 +1174,9 @@
     "enterPassword": "Въведете вашата парола",
     "credentialName": "напр. Production SSH Key",
     "hostAddress": "10.0.0.1 или example.com",
-    "hostName": "напр. Web Server Production",
     "optionalDetails": "Допълнителни детайли...",
-    "sshUsername": "напр. root или deploy"
+    "sshUsername": "напр. root или deploy",
+    "hostName": "напр. Web Server Production"
   },
   "dashboard": {
     "updateAvailable": "Налична актуализация",
@@ -1210,14 +1220,18 @@
       "remove": "Премахване"
     },
     "fleet": {
+      "version": "Версия",
+      "uptime": "Време на работа",
+      "database": "База данни",
+      "error": "Грешка",
       "online": "Онлайн",
       "offline": "Офлайн",
-      "cpuHot": "Прегряващи се процесори",
-      "memoryHot": "Претоварена памет",
-      "calm": "Няма над 75%",
       "up": "Работи от {{time}}",
       "databaseOk": "Базата данни е наред",
-      "databaseError": "Грешка в базата данни"
+      "databaseError": "Грешка в базата данни",
+      "cpuHot": "Прегряващи се процесори",
+      "memoryHot": "Претоварена памет",
+      "calm": "Няма над 75%"
     }
   },
   "dashboardTab": {
@@ -1235,20 +1249,15 @@
   },
   "admin": {
     "usersCount_one": "{{count}} потребител",
-    "usersCount_other": "{{count}} потребителя",
     "rolesCount_one": "{{count}} роля",
-    "rolesCount_other": "{{count}} роли",
     "apiKeysCount_one": "{{count}} ключ",
-    "apiKeysCount_other": "{{count}} ключа",
     "sessionsActive_one": "{{count}} активен",
-    "sessionsActive_other": "{{count}} активни",
     "hostsCount_one": "{{count}} хост",
     "hostsCount_other": "{{count}} хоста",
     "credentialsCount_one": "{{count}} идентификационни данни",
     "credentialsCount_other": "{{count}} идентификационни данни",
     "rolePermissions": {
       "count_one": "{{count}} разрешение",
-      "count_other": "{{count}} разрешения",
       "groups": {
         "hosts": "Хостове",
         "credentials": "Идентификационни данни",
@@ -1259,7 +1268,8 @@
       "pluginDisabled": "Плъгинът е деактивиран",
       "save": "Запазване",
       "saveError": "Грешка при запазване на разрешенията на ролята",
-      "saved": "Разрешенията на ролята са запазени"
+      "saved": "Разрешенията на ролята са запазени",
+      "count_other": "{{count}} разрешения"
     },
     "credentialStorageOff": "Запазването на пароли и ключове е изключено на този сървър. Оставете ги празни и Termix ще попита при свързване.",
     "hostTags": "Предварително определени етикети за хостове",
@@ -1296,14 +1306,12 @@
     "allowRegistrationDesc": "Позволете на новите потребители да се регистрират сами с потребителско име и парола",
     "apiKeyDeleteFailed": "Грешка при изтриване на API ключ",
     "apiKeyNoExpiry": "Без изтичане",
-    "apiKeysDocsLink": "Преглед на документацията",
     "approveUser": "Одобри",
     "assignRoleFailed": "Грешка при присвояване на ролята",
     "auditLogClearFilters": "Изчистване на филтрите",
     "auditLogEmpty": "Не са намерени записи в аудитния дневник",
     "auditLogFailed": "Неуспешно",
     "auditLogFilterAction": "Действие",
-    "auditLogFilterAll": "Всички",
     "auditLogFilterFrom": "От",
     "auditLogFilterResourceType": "Вид ресурс",
     "auditLogFilterStatus": "Статус",
@@ -1416,7 +1424,6 @@
     "logLevel": "Ниво на логване",
     "logLevelUpdateFailed": "Грешка при актуализиране на нивото на логовете",
     "manageApiKeys": "API ключове",
-    "manageEditorBack": "Назад към данните на {{username}}",
     "manageTabAccess": "Достъп",
     "manageTabAccount": "Акаунт",
     "manageTabCredentials": "Удостоверения",
@@ -1493,7 +1500,6 @@
     "signupApproval": "Одобрение на нови SSO акаунти",
     "signupApprovalDesc": "Потребител, влизащ за първи път чрез SSO или LDAP, чака одобрение от администратор.",
     "sslCertExpiresAt": "Изтича на {{date}}",
-    "sslDocsLink": "Преглед на документацията за SSL",
     "sslIssuer": "Издаден от {{issuer}}",
     "sslManualCert": "Сертификат (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1533,8 +1539,12 @@
     "youBadge": "ВИЕ",
     "accessCount_one": "{{count}} споделен ресурс",
     "accessCount_other": "{{count}} споделени ресурса",
+    "apiKeysCount_other": "{{count}} ключа",
     "inviteExpiresIn_one": "Изтича след {{count}} ден",
     "inviteExpiresIn_other": "Изтича след {{count}} дни",
+    "rolesCount_other": "{{count}} роли",
+    "sessionsActive_other": "{{count}} активни",
+    "usersCount_other": "{{count}} потребителя",
     "authTypeLocal": "Локална",
     "authTypeDual": "Двойна автентикация",
     "apiKeyScopeActionsRead": "Действия, само за четене",
@@ -1550,7 +1560,11 @@
     "inviteState_used": "Изчерпана",
     "accessKind_host": "Хост",
     "accessKind_folder": "Папка",
-    "accessKind_credential": "Удостоверение"
+    "accessKind_credential": "Удостоверение",
+    "apiKeysDocsLink": "Преглед на документацията",
+    "auditLogFilterAll": "Всички",
+    "manageEditorBack": "Назад към данните на {{username}}",
+    "sslDocsLink": "Преглед на документацията за SSL"
   },
   "newUi": {
     "sidebar": {
@@ -1615,7 +1629,6 @@
     },
     "import": "Импортиране",
     "export": "Експортиране",
-    "reset": "Нулиране",
     "resetAll": "Нулиране на всички",
     "range": "{{use}} (от {{min}} до {{max}})",
     "lowContrast": "{{fg}} върху {{bg}} е трудно четимо (съотношение {{ratio}} към 1, необходимо е 4.5)",
@@ -1694,7 +1707,11 @@
       "line-height": "Височина на реда",
       "shadow-menu": "Менюта, изскачащи прозорци и подсказки",
       "shadow-dialog": "Диалози"
-    }
+    },
+    "theme": "Тема",
+    "preview": "Преглед",
+    "changed": "Променено",
+    "reset": "Нулиране"
   },
   "plugins": {
     "capabilities": {
@@ -2269,8 +2286,6 @@
         "stopsWhenIdle": "Спира при неактивност"
       },
       "afterUpdate": {
-        "intro": "Termix {{version}} идваше с плъгини. Тази версия не съдържа такива. Използваните от вас ще се върнат автоматично, останалите ще останат изключени. Нищо не е изтрито.",
-        "introNoVersion": "По-старите версии на Termix идваха с плъгини. Тази версия не съдържа такива. Използваните от вас ще се върнат автоматично, останалите ще останат изключени. Нищо не е изтрито.",
         "failed": "Не може да се върне",
         "failedHint": "Опитайте отново, след като причината по-долу бъде отстранена.",
         "waiting": "Връща се",
@@ -2296,7 +2311,9 @@
         "pickFile": "Избери файл",
         "fileTaken_one": "Файлът съдържа {{count}} плъгин. Връща се това, което чака.",
         "fileTaken_other": "Файлът съдържа {{count}} плъгина. Връща се това, което чака.",
-        "fileFailed": "Не може да се използва файлът: {{error}}"
+        "fileFailed": "Не може да се използва файлът: {{error}}",
+        "intro": "Termix {{version}} идваше с плъгини. Тази версия не съдържа такива. Използваните от вас ще се върнат автоматично, останалите ще останат изключени. Нищо не е изтрито.",
+        "introNoVersion": "По-старите версии на Termix идваха с плъгини. Тази версия не съдържа такива. Използваните от вас ще се върнат автоматично, останалите ще останат изключени. Нищо не е изтрито."
       },
       "unmaintained": {
         "explain": "Екипът на Termix вече не работи по тези плъгини. Те все още се инсталират и работят, но няма да получават нови функции. Някой от общността може да поеме поддръжката на един от тях.",
@@ -2322,6 +2339,9 @@
     "framesFailed_one": "{{names}} не можа да се зареди, затова неговите части са скрити",
     "framesFailed_other": "{{count}} плъгина не можаха да се заредят, затова техните части са скрити: {{names}}",
     "framesFailedReload": "Презареждане"
+  },
+  "communityThemes": {
+    "applied": "Приложено"
   },
   "settings": {
     "secretSet": "Зададени",
@@ -2516,12 +2536,12 @@
       "confirmTabCloseHint": "Питайте преди затваряне на табловете на терминала",
       "showTabNumbers": "Показване на номера на табловете",
       "showTabNumbersHint": "Показване на номер на всяко табло за по-лесно разпознаване",
-      "firstDashboard": "Табло",
       "firstLastTabs": "Възстановяване на отворените табло",
       "firstPage": "Първа страница",
       "firstPageHint": "Изберете какво се отваря след вписване.",
       "tabs": "Табло",
-      "window": "Прозорец"
+      "window": "Прозорец",
+      "firstDashboard": "Табло"
     },
     "sync": {
       "manage": "Управление на синхронизацията",
@@ -2545,12 +2565,9 @@
       "appNameHint": "Името, показано на страницата за вписване.",
       "brandingSaved": "Брандингът е запазен",
       "colors": "Цветове",
-      "copy": "Направи копие",
-      "copyFrom": "Копирай от",
       "copyName": "Копие на {{name}}",
       "deleteOwnConfirm": "Да се изтрие ли {{name}}?",
       "edit": "Редактиране",
-      "editorHint": "Копирайте тема, за да редактирате цветовете и размерите ѝ.",
       "fontSize": "Размер на шрифта",
       "forEveryone": "За всички",
       "imported": "Импортирано {{name}}",
@@ -2581,7 +2598,11 @@
       "fontSm": "Малък",
       "fontMd": "Среден",
       "fontLg": "Голям",
-      "fontXl": "Много голям"
+      "fontXl": "Много голям",
+      "replace": "Замени",
+      "copy": "Направи копие",
+      "copyFrom": "Копирай от",
+      "editorHint": "Копирайте тема, за да редактирате цветовете и размерите ѝ."
     },
     "hosts": {
       "tags": "Показване на етикети на хостове",
@@ -2631,7 +2652,9 @@
     },
     "login": {
       "passkeys": "Пароли-ключове",
-      "sso": "Единично вписване"
+      "sso": "Единично вписване",
+      "sessions": "Сесии",
+      "twoStep": "Двустепенно вписване"
     },
     "place": {
       "about": "Относно и диагностика",
@@ -2669,7 +2692,9 @@
     "results": "Резултати от търсенето",
     "saveFailed": "Промените не могат да бъдат запазени.",
     "security": {
-      "server": "Сървър"
+      "server": "Сървър",
+      "cancelChange": "Отмени тази промяна?",
+      "adminWaitForced": "Зададено на сървъра с {{name}}."
     },
     "terminal": {
       "remoteDesktop": "Отдалечен работен плот",
@@ -2762,7 +2787,8 @@
       "next": "Следваща",
       "page": "Страница {{page}}",
       "pageOf": "Страница {{page}} от {{pages}}"
-    }
+    },
+    "view": "Изглед"
   },
   "fields": {
     "secretSaved": "Запазено. Въведете ново, за да го замените."
@@ -2776,10 +2802,16 @@
     "credentialCount_other": "{{count}} удостоверения",
     "ipFamilyDesc": "Кой адрес да се използва, когато името на сървъра има както IPv4, така и IPv6 адреси. Не се използва при преминаване през междинен сървър или прокси.",
     "ipFamilyLabel": "Версия на IP",
-    "moreOptions": "Още опции",
     "proxyPathTarget": "цел",
     "cannotBeUndone": "Това действие не може да бъде отменено.",
-    "hostCopyName": "{{name}} (копия)"
+    "hostCopyName": "{{name}} (копия)",
+    "errorAddressRequired": "Адресът е задължителен.",
+    "errorPortRange": "Използвайте порт между 1 и 65535.",
+    "ipFamilyPreferIpv4": "Предпочитане на IPv4",
+    "ipFamilyPreferIpv6": "Предпочитане на IPv6",
+    "ipFamilyIpv4": "Само IPv4",
+    "ipFamilyIpv6": "Само IPv6",
+    "moreOptions": "Още опции"
   },
   "rbac": {
     "roles": {
@@ -3056,10 +3088,8 @@
         "cloudflareTunnelClientSecretDesc": "Незадължителна CF-Access-Client-Secret заглавка за автентикация чрез Cloudflare Access.",
         "clipboardHttpWarning": "Неуспешно четене на клипборда. Някои браузъри ограничават достъпа до клипборда извън HTTPS. Опитайте с Ctrl+V или сервирайте Termix чрез HTTPS.",
         "connecting": "Свързване...",
-        "connectionLost": "Връзката е прекъсната",
         "requestAccess": "Заявяване на достъп",
         "verifyAccess": "Потвърждаване",
-        "editHost": "Редактиране на хост",
         "connectionRejected": "Връзката е отхвърлена от сървъра. Моля, проверете удостоверяването и мрежовата конфигурация.",
         "connectionTimeout": "Времето за връзка изтече",
         "hostKeyRejected": "Проверката на SSH ключа на хоста е отхвърлена. Връзката е отменена.",
@@ -3147,9 +3177,6 @@
           "connect": "Свързване",
           "cancelled": "Не е въведено потребителско име"
         },
-        "connectingTo": "Свързване с {{target}}",
-        "connectionFailed": "Неуспешно свързване",
-        "log": "Дневник",
         "pasteLinesTitle": "Поставяне на множество редове?",
         "pasteLinesHint": "Този шел може да изпълни всеки ред веднага след поставянето му.",
         "zoomIn": "Увеличаване на размера на шрифта",
@@ -3159,7 +3186,12 @@
         "find": "Търсене",
         "alt": "Alt",
         "powershell": "PowerShell",
-        "wsl": "WSL"
+        "wsl": "WSL",
+        "connectionLost": "Връзката е прекъсната",
+        "editHost": "Редактиране на хост",
+        "connectingTo": "Свързване с {{target}}",
+        "connectionFailed": "Неуспешно свързване",
+        "log": "Дневник"
       },
       "terminalToolbar": {
         "detachTmux": "Отделяне на tmux",
@@ -3173,6 +3205,8 @@
         "tools": "Инструменти"
       },
       "history": {
+        "host": "Хост",
+        "pickHost": "Изберете хост",
         "noTerminalSelected": "Не е избран терминал",
         "noTerminalSelectedHint": "Отворете SSH терминален раздел, за да видите историята на командите му",
         "searchPlaceholder": "Търсене в историята...",
@@ -3796,7 +3830,8 @@
         },
         "seconds": "секунди",
         "search": "Търси макроси",
-        "settingsTitle": "Настройки на макросите"
+        "settingsTitle": "Настройки на макросите",
+        "details": "Подробности"
       },
       "errors": {
         "remoteServerRequired": "Изисква се отдалечен сървър. Свържете отдалечен сървър в Настройките, за да използвате този тип връзка."
@@ -4501,13 +4536,18 @@
       },
       "sftpTransfer": {
         "title": "SFTP",
+        "move": "Преместване",
+        "copy": "Копиране",
+        "moveTo": "Премести в {{name}}",
+        "sendLabel": "Изпрати до {{name}}",
+        "hosts": "Хостове",
+        "actionFailed": "Действието е неуспешно",
+        "destinationInsideSource": "Дестинацията не може да бъде вътре в избрания изходен път.",
         "description": "Прехвърляне на файлове между два SSH хоста.",
         "sourceServer": "Изходен сървър",
         "destinationServer": "Дестинационен сървър",
         "selectHost": "Избор на хост",
         "noHostSelected": "Не е избран хост",
-        "move": "Преместване",
-        "copy": "Копиране",
         "upload": "Качване",
         "itemsSelected_one": "Избран е {{count}} елемент",
         "itemsSelected_other": "Избрани са {{count}} елемента",
@@ -4532,15 +4572,13 @@
         "save": "Запазване",
         "folderCreated": "Папката е създадена",
         "itemRenamed": "Елементът е преименуван",
-        "actionFailed": "Действието е неуспешно",
         "itemsDeleted_one": "Изтрит е {{count}} елемент",
         "itemsDeleted_other": "Изтрити са {{count}} елемента",
         "deleteFailed": "Изтриването е неуспешно",
         "permissionsUpdated": "Разрешенията са актуализирани",
         "noRemoteSessionConnected": "Няма свързана отдалечена сесия",
         "failedToListFiles": "Неуспешно изброяване на файлове",
-        "failedToRefresh": "Неуспешно опресняване",
-        "destinationInsideSource": "Дестинацията не може да бъде вътре в избрания изходен път."
+        "failedToRefresh": "Неуспешно опресняване"
       },
       "hosts": {
         "fileManager": "Файлов мениджър",
@@ -4794,7 +4832,6 @@
           "fnToggle": "Функционални клавиши",
           "zoomIn": "Увеличаване",
           "zoomOut": "Намали мащаба",
-          "resetZoom": "Нулирай мащаба",
           "fitToScreen": "Подреди по екрана",
           "switchToTrackpad": "Превключи на режим на тъчпад (плъзни за преместване на курсора, докосни за клик)",
           "switchToTouch": "Превключи на тъч режим (докосни директно там, където искате да кликнете)",
@@ -4817,7 +4854,8 @@
             "paste": "Поставяне",
             "viewOnly": "Само за преглед",
             "keys": "Клавиши",
-            "monitors": "Монитори"
+            "monitors": "Монитори",
+            "share": "Споделяне"
           },
           "hints": {
             "files": "Показва се, когато RDP дискът е включен",
@@ -4852,7 +4890,9 @@
           "choicesReconnect": "Промяната на тези опции прекъсва сесията",
           "fullScreen": "Цял екран",
           "exitFullScreen": "Изход от цял екран",
-          "monitor": "Монитор {{number}}"
+          "disconnect": "Разкачване",
+          "monitor": "Монитор {{number}}",
+          "resetZoom": "Нулирай мащаба"
         },
         "disabled": "Remote Desktop е изключен. Администратор може да го включи в Настройките.",
         "rustdesk": {
@@ -4891,7 +4931,6 @@
           "remoteApp": "RemoteApp",
           "clipboard": "Буфер за обмен",
           "sessionRecording": "Запис на сесия",
-          "wakeOnLan": "Wake-on-LAN",
           "vncSettings": "Настройки на VNC",
           "terminalSettings": "Настройки на терминала",
           "rdpPort": "Порт за RDP",
@@ -4931,10 +4970,6 @@
           "workingDirectory": "Работна директория",
           "arguments": "Аргументи",
           "normalizeLineEndings": "Нормализиране на край на ред",
-          "macAddress": "MAC адрес",
-          "broadcastAddress": "Бродкаст адрес",
-          "udpPort": "UDP порт",
-          "waitTimeS": "Време за изчакване (с)",
           "driveName": "Име на диска",
           "ignoreCertificate": "Игнориране на сертификат",
           "ignoreCertificateDesc": "Позволяване на връзки към хостове със самоподписани сертификати",
@@ -4976,8 +5011,6 @@
           "enableTouchDesc": "Включване на пренасочване на докосване | Само с външен guacd",
           "consoleSession": "Конзолна сесия",
           "consoleSessionDesc": "Връзка с конзолата (сесия 0) вместо нова сесия",
-          "sendWolPacket": "Изпращане на WOL пакет",
-          "sendWolPacketDesc": "Изпращане на магически пакет за събуждане на този хост преди свързване",
           "disableCopy": "Деактивиране на копиране",
           "disableCopyDesc": "Предотвратяване на копиране на текст от отдалечената сесия",
           "disablePaste": "Деактивиране на поставяне",
@@ -5032,7 +5065,14 @@
           "ardPort": "ARD порт",
           "ardPassword": "macOS парола",
           "ardUsername": "macOS потребителско име",
-          "ardLeaveBlank": "Оставете празно за парола само за VNC"
+          "ardLeaveBlank": "Оставете празно за парола само за VNC",
+          "wakeOnLan": "Wake-on-LAN",
+          "macAddress": "MAC адрес",
+          "broadcastAddress": "Бродкаст адрес",
+          "udpPort": "UDP порт",
+          "waitTimeS": "Време за изчакване (с)",
+          "sendWolPacket": "Изпращане на WOL пакет",
+          "sendWolPacketDesc": "Изпращане на магически пакет за събуждане на този хост преди свързване"
         },
         "remoteDesktop": "Отдалечен работен плот",
         "tabRdp": "RDP",
@@ -5466,6 +5506,7 @@
         "loadingStats": "Зареждане на статистиката...",
         "errorLoadingStats": "Грешка при зареждане на статистиката",
         "noStatsAvailable": "Няма налична статистика",
+        "usage": "Използване",
         "cpuUsage": "Използване на CPU",
         "current": "Текущо",
         "memoryUsage": "Използване на памет",
@@ -5623,6 +5664,7 @@
         "updates": {
           "badge": "Актуализация",
           "update": "Актуализиране на контейнера",
+          "updateAll": "Актуализация на всички",
           "check": "Проверка за актуализации",
           "available": "Има {{count}} налични актуализации. Проверете отново",
           "found": "{{count}} образа имат актуализации",
@@ -6259,7 +6301,12 @@
         }
       },
       "runsInTerminals_one": "Изпълнява се в {{count}} избран терминал",
-      "runsInTerminals_other": "Изпълнява се в {{count}} избрани терминала"
+      "runsInTerminals_other": "Изпълнява се в {{count}} избрани терминала",
+      "shareTo": "Потребители и роли",
+      "picker": {
+        "selectAll": "Избор на всички",
+        "noMatches": "Няма съвпадащи хостове"
+      }
     },
     "tunnels": {
       "hosts": {
@@ -6498,6 +6545,7 @@
         "notConfiguredHint": "Администраторът задава X сървъра за X11 програмите в Настройки, Тунели, например localhost:0 с VcXsrv или XQuartz, работещи до десктоп приложението.",
         "host": "Хост",
         "pickHost": "Изберете хост",
+        "command": "Команда",
         "commandPlaceholder": "Програма, като xclock или virt-manager",
         "start": "Старт",
         "stop": "Спри",
@@ -6938,6 +6986,8 @@
           "showFailedLogins": "Показване на неуспешни влизания",
           "defaults": "Нулиране на настройките за представяне",
           "sizeHint": "Ширината е в колони от мрежата, общо 12. Оставете височината празна, за да се побере съдържанието.",
+          "size": "Размер",
+          "display": "Изглед",
           "widthColumns": "Ширина в колони",
           "height": "Височина в px",
           "auto": "Автоматично",
@@ -7136,9 +7186,21 @@
         },
         "hostPage": {
           "totp": "Отворете Метрики на хоста веднъж, за да влезете в този хост.",
-          "failed": "Не може да се прочетат метриките от този хост."
+          "failed": "Не може да се прочетат метриките от този хост.",
+          "memory": "Памет",
+          "disk": "Диск",
+          "network": "Мрежа",
+          "uptime": "Време на работа",
+          "system": "Система",
+          "processes": "Процеси",
+          "temperature": "Температура",
+          "load": "Натоварване {{load}}"
         },
-        "timeRange": "Времеви интервал"
+        "timeRange": "Времеви интервал",
+        "process": {
+          "copied": "Копирано",
+          "send": "Изпрати"
+        }
       },
       "metricsHistory": {
         "download": "RX",
@@ -7365,6 +7427,7 @@
         "menuItem": "Архивиране в обектно хранилище",
         "title": "Архивиране на хостове в обектно хранилище",
         "loadFailed": "Неуспешно зареждане на настройките за архивиране",
+        "retry": "Опитай отново",
         "needsStorage": "Инсталирайте и активирайте плъгина за обектно хранилище и добавете вход там, за да архивирате хостовете си в кофа.",
         "noAccounts": "Първо добавете вход за S3 или друго обектно хранилище в плъгина за обектно хранилище.",
         "where": "Къде",
@@ -7426,6 +7489,7 @@
           "securecrt": "В SecureCRT използвайте Tools, Export Settings и изберете XML файла, или изберете папката Config/Sessions.",
           "mremoteng": "Изберете confCons.xml от папката mRemoteNG в AppData. Запазените пароли също ще бъдат импортирани."
         },
+        "files": "Файлове",
         "pickFiles": "Изберете файлове",
         "pickFolder": "Изберете папка",
         "filesPicked_one": "{{count}} файл",
@@ -7460,12 +7524,12 @@
         "file": "Файл",
         "pick": "Избор на файл",
         "importing": "Импортиране...",
-        "cancel": "Отказ",
         "moreErrors_one": "и още {{count}} проблем",
         "moreErrors_other": "и още {{count}} проблема",
         "jsonHint": "Изберете Termix JSON файл. Хостовете, които вече имате, с еднакъв адрес, порт и потребителско име, се пропускават. До 100 хоста наведнъж.",
         "jsonOverwriteHint": "Изберете Termix JSON файл. Хостовете, които вече имате, с еднакъв адрес, порт и потребителско име, се актуализират. До 100 хоста наведнъж.",
-        "sshHint": "Изберете OpenSSH конфигурационен файл. Всеки запис Host става хост."
+        "sshHint": "Изберете OpenSSH конфигурационен файл. Всеки запис Host става хост.",
+        "cancel": "Отказ"
       }
     },
     "sso": {
@@ -8035,6 +8099,7 @@
         "connected": "Свързан",
         "disconnected": "Разкачен",
         "reconnect": "Повторно свързване",
+        "show": "Показване",
         "sectionOpen": "Отворени",
         "sectionBackground": "В фонов режим",
         "backgroundDesc": "Сесиите се запазват за {{minutes}} минути след разкачване и могат да бъдат възстановени.",
@@ -8167,13 +8232,9 @@
       "newUi": {
         "sidebar": {
           "quickConnect": {
-            "where": "Къде",
-            "who": "Кой",
-            "hostLabel": "Хост",
             "hostPlaceholder": "192.168.1.1 или example.com",
             "portLabel": "Порт",
             "usernamePlaceholder": "потребителско име",
-            "authLabel": "Удостоверяване",
             "passwordLabel": "Парола",
             "passwordPlaceholder": "парола",
             "privateKeyLabel": "Частен ключ",
@@ -8186,7 +8247,11 @@
             "connectToAction": "Свързване с {{name}}",
             "sshProtocol": "SSH",
             "noTarget": "Нищо инсталирано не може да се свърже с този тип хост",
-            "loadingTargets": "Зареждане на начини за свързване..."
+            "loadingTargets": "Зареждане на начини за свързване...",
+            "where": "Къде",
+            "who": "Кой",
+            "hostLabel": "Хост",
+            "authLabel": "Удостоверяване"
           },
           "keybindings": {
             "description": "Свържете клавиши с действия в терминала и приложението, или променете вградените комбинации.",
@@ -8325,7 +8390,6 @@
             "apiKeyCreatedWarning": "Ключът е създаден. Копирайте го сега, няма да бъде показан отново.",
             "copyApiKey": "Копиране на API ключ",
             "copiedToClipboard": "Копирано в клипборда",
-            "apiKeyCount_one": "{{count}} ключ",
             "apiKeyCount_other": "{{count}} ключа",
             "newKey": "Нов ключ",
             "noApiKeys": "Все още няма API ключове.",
@@ -8386,7 +8450,8 @@
             "profileSaveFailed": "Не може да се запази",
             "keepWebLogins": "Запазване на влизанията в уеб страници след рестарт",
             "keepWebLoginsDesc": "Уеб страниците, показвани в приложението, остават влезени след рестарт на Termix, докато сайтът не прекрати сесията. Излизането от Termix ги изчиства. Бисквитките са криптирани, а другите данни от сайтовете се съхраняват в папката с данни на приложението.",
-            "keepWebLoginsUnavailable": "Това устройство няма защитено хранилище, затова влизанията в уеб страници се запазват само докато Termix е отворен."
+            "keepWebLoginsUnavailable": "Това устройство няма защитено хранилище, затова влизанията в уеб страници се запазват само докато Termix е отворен.",
+            "apiKeyCount_one": "{{count}} ключ"
           }
         }
       },
@@ -8556,7 +8621,6 @@
         "clearChoice": "Изчистване",
         "proxyPathTarget": "цел",
         "hostCopyName": "{{name}} (копия)",
-        "moreOptions": "Още опции",
         "moreOptionsHint": "Прокси, междинни хостове, port knocking, keepalive, проверки на статуса и превключвател за всяко приложение. Повечето хостове не ги нуждаят.",
         "folderAndTags": "Папка, тагове и бележки",
         "ipFamilyLabel": "Версия на IP",
@@ -8564,7 +8628,8 @@
         "ipFamilyPreferIpv6": "Предпочитане на IPv6",
         "ipFamilyIpv4": "Само IPv4",
         "ipFamilyIpv6": "Само IPv6",
-        "ipFamilyDesc": "Кой адрес да се използва, когато името на хоста има както IPv4, така и IPv6 адреси. Не се използва при връзка чрез междинен хост или прокси."
+        "ipFamilyDesc": "Кой адрес да се използва, когато името на хоста има както IPv4, така и IPv6 адреси. Не се използва при връзка чрез междинен хост или прокси.",
+        "moreOptions": "Още опции"
       },
       "permissions": {
         "branding": {
@@ -8601,7 +8666,6 @@
         "modeDesc": "Къде се отварят бутоните за Docker, Файлове и други инструменти. Страницата на хоста съдържа всеки инструмент за хост в един раздел. При опцията „Само страница на хост“, редовете на хостовете нямат бутони за свързване и кликването отваря страницата на хоста.",
         "modeTab": "Собствен раздел",
         "modePage": "Страница на хоста",
-        "rowButtons": "Бутони в редовете на хостовете",
         "modeOnly": "Само страницата на хоста",
         "clickOpens": "Инструмент за отваряне",
         "hostClickSettings": "Кликване върху хост",
@@ -8611,16 +8675,69 @@
         "clickOpensDesc": "Какво се изпълнява при клик върху хост. Изберете друго за конкретен хост от неговото меню.",
         "clickAuto": "Първият начин за свързване",
         "useDefaultNamed": "По подразбиране ({{name}})",
-        "useDefaultButtons": "Използвай бутоните по подразбиране",
-        "perHostHint": "За да ги промените за конкретен хост, използвайте Бутони в редовете на хостовете в неговото меню.",
         "moreTools": "Още инструменти",
-        "more": "Още"
+        "more": "Още",
+        "rowButtons": "Бутони в редовете на хостовете",
+        "useDefaultButtons": "Използвай бутоните по подразбиране",
+        "perHostHint": "За да ги промените за конкретен хост, използвайте Бутони в редовете на хостовете в неговото меню."
       }
     },
     "classic-themes": {
       "plugin": {
         "name": "Класически теми",
         "description": "Тъмна и светла тема, които следват системата, плюс файлове за теми за вашите собствени цветове."
+      }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Cloud Providers"
+      },
+      "permissions": {
+        "view": {
+          "title": "Преглед на облачни акаунти"
+        },
+        "manage": {
+          "title": "Управление на облачни акаунти"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Access key ID",
+        "secretAccessKey": "Secret access key",
+        "service": "Услуга",
+        "tenantId": "Tenant ID",
+        "clientId": "Client ID",
+        "clientSecret": "Client secret",
+        "subscriptionId": "Subscription ID",
+        "serviceAccount": "Service account key (JSON)",
+        "token": "API token",
+        "tenancyId": "Tenancy OCID",
+        "userId": "User OCID",
+        "fingerprint": "API key fingerprint",
+        "privateKey": "Private key (PEM)",
+        "secretKey": "Secret key",
+        "address": "Адрес за използване"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 и Lightsail"
+      },
+      "addresses": {
+        "public-first": "Публичен, иначе частен",
+        "public": "Само публичен",
+        "private": "Само частен"
       }
     },
     "homepage": {
@@ -8970,7 +9087,8 @@
         "headscale": "Headscale"
       },
       "fields": {
-        "apiKey": "API ключ"
+        "apiKey": "API ключ",
+        "address": "Адрес за използване"
       }
     },
     "opkssh": {
@@ -9055,8 +9173,9 @@
         "provisioner": "Име на OIDC провайдера",
         "requireUsername": "Изискване на потребителското име на хоста в сертификата",
         "requireUsernameHint": "Изключете тази опция, ако вашият център за издаване на сертификати (CA) добавя други принципиали в сертификата, а сървърът ги картографира към името за влизане, например чрез AuthorizedPrincipalsFile.",
-        "required": "Задължителни",
-        "server": "Сървър"
+        "server": "Сървър",
+        "editTitle": "Редактиране на {{name}}",
+        "required": "Задължителни"
       },
       "hosts": {},
       "dialog": {
@@ -9241,7 +9360,14 @@
         "unlockedAs": "Отключен като {{email}} до {{until}}",
         "retry": "Отключен. Свържете се отново с хоста.",
         "none": "Няма Vault за отключване",
-        "noneHint": "Попитайте администратор да добави източник Bitwarden или Vaultwarden, където всеки потребител влиза поотделно."
+        "noneHint": "Попитайте администратор да добави източник Bitwarden или Vaultwarden, където всеки потребител влиза поотделно.",
+        "failed": "Грешка при влизане"
+      },
+      "name": "Име",
+      "editTitle": "Редактиране на {{name}}",
+      "editor": {
+        "password": "Парола",
+        "passphrase": "Парола за ключ (по избор)"
       },
       "kdbxUrlLabel": "Адрес на файл",
       "awsEndpointLabel": "Крайна точка",
@@ -9288,6 +9414,9 @@
         "roleMap": "Роли за групи",
         "roleMapDesc": "Една група:роля на ред. Групата може да бъде нейният cn или пълен DN. Потребителите получават ролята при влизане, докато са в групата, и я губят, щом напуснат. Изисква се база за търсене на групи."
       },
+      "test": {
+        "connect": "Неуспешно свързване"
+      },
       "plugin": {
         "name": "LDAP",
         "description": "Влезте с потребителското име и паролата си от LDAP или Active Directory."
@@ -9307,12 +9436,16 @@
             "label": "Разрешаване на „Запомни ме“",
             "description": "Изключването скрива опцията „Запомни ме“ при влизане и игнорира устройствата, запомнени по-рано, така че при всяко влизане се изисква вторият фактор."
           },
+          "newDeviceNotice": {
+            "label": "Известие при ново устройство",
+            "description": "Изпращайте известие на потребителите, когато някой се влезе в акаунта им от устройство, което не е виждано преди. Всеки потребител може да го изключи за себе си."
+          },
           "secondFactor": {
+            "label": "Изискване на двустепенно влизане",
             "description": "Потребителите, които нямат такъв, трябва да го конфигурират след влизане, преди да могат да използват Termix. Влизането с passkey чрез PIN или отпечатък от пръст се брои.",
             "off": "Изключено",
             "newDevice": "На ново устройство",
-            "always": "При всяко влизане",
-            "label": "Изискване на двустепенно влизане"
+            "always": "При всяко влизане"
           },
           "connectFactor": {
             "label": "Заявяване на втори фактор преди свързване",
@@ -9328,6 +9461,12 @@
         "host": {
           "requireConnectFactor": {
             "label": "Заявяване на втори фактор преди свързване"
+          }
+        },
+        "user": {
+          "newDeviceNotice": {
+            "label": "Известявай ме при ново устройство",
+            "description": "Получавайте известие, когато някой се влезе в акаунта ви от устройство, което не е виждано преди."
           }
         }
       }
@@ -9367,7 +9506,53 @@
       },
       "forwarding": {
         "token": "Bearer токен",
-        "alertHint": "Изпращане на известие до администраторите, когато колекторът спре да приема записи, и отново, когато започне да работи."
+        "alertHint": "Изпращане на известие до администраторите, когато колекторът спре да приема записи, и отново, когато започне да работи.",
+        "on": "Включено"
+      }
+    },
+    "web-endpoint": {
+      "settings": {
+        "admin": {
+          "allowServerTargets": {
+            "label": "Позволи на Termix да достига до хостовете директно"
+          }
+        }
+      },
+      "tab": {
+        "noHost": "Не е избран хост",
+        "editHost": "Редактирай хост",
+        "back": "Назад",
+        "reload": "Презареди",
+        "requestAccess": "Заявяване на достъп",
+        "verifyAccess": "Потвърдете самоличността си"
+      },
+      "refused": {
+        "hostKeyNew": "SSH ключът на този хост все още не е доверен. Отворете терминал към този хост, за да проверите и доверите ключа, след което опитайте отново тук.",
+        "hostKeyChanged": "SSH ключът на този хост се е променил. Отворете терминал към този хост, за да проверите и приемете новия ключ, след което опитайте отново тук."
+      },
+      "signIn": {
+        "username": "Потребителско име",
+        "password": "Парола"
+      },
+      "form": {
+        "name": "Име",
+        "port": "Порт",
+        "path": "Път",
+        "routes": {
+          "auto": "Автоматично"
+        }
+      }
+    },
+    "serial": {
+      "connection": "Връзка",
+      "connect": "Свържи",
+      "port": "Порт",
+      "refreshPorts": "Опресняване на портовете",
+      "parity": {
+        "none": "Няма"
+      },
+      "flowControl": {
+        "none": "Няма"
       }
     },
     "session-recording": {
@@ -9375,7 +9560,38 @@
         "name": "Запис на сесии"
       },
       "live": {
-        "on": "Записване"
+        "on": "Записване",
+        "requiredHint": "Администраторът е наложил задължително записване на този хост"
+      },
+      "list": {
+        "title": "Записи",
+        "host": "Хост",
+        "type": "Вид",
+        "started": "Стартирано",
+        "size": "Размер",
+        "everyone": "За всички",
+        "onHold": "На изчакване",
+        "holdOn": "Поставяне на изчакване",
+        "holdOff": "Премахване от изчакване",
+        "delete": "Изтрий",
+        "retry": "Опитай отново"
+      },
+      "type": {
+        "serial": "Сериен"
+      },
+      "player": {
+        "pause": "Пауза",
+        "copied": "Копирано",
+        "copyLink": "Копиране на връзка",
+        "linkCopied": "Връзката е копирана",
+        "verify": "Проверка за промени"
+      },
+      "access": {
+        "time": "Кога"
+      },
+      "export": {
+        "title": "Експортиране",
+        "text": "Текст"
       },
       "permissions": {
         "view": {
@@ -9424,56 +9640,35 @@
         }
       }
     },
-    "cloud-providers": {
-      "plugin": {
-        "name": "Cloud Providers"
+    "proxmox": {
+      "console": "Конзола",
+      "refresh": "Опресни",
+      "retry": "Опитай отново",
+      "columns": {
+        "name": "Име",
+        "type": "Вид",
+        "state": "Състояние",
+        "node": "Възел",
+        "host": "Хост"
+      },
+      "state": {
+        "running": "Работеща",
+        "stopped": "Спрен",
+        "paused": "Паузиран",
+        "working": "Работи"
+      },
+      "actions": {
+        "start": "Старт",
+        "shutdown": "Изключване"
+      },
+      "import": {
+        "menuItem": "Импортиране от Proxmox"
       },
       "permissions": {
-        "view": {
-          "title": "Преглед на облачни акаунти"
-        },
-        "manage": {
-          "title": "Управление на облачни акаунти"
+        "guests": {
+          "title": "Управление на Proxmox гости",
+          "description": "Стартиране, спиране и рестартиране на виртуални машини и контейнери на Proxmox възли, които можете да редактирате."
         }
-      },
-      "providers": {
-        "aws": "Amazon Web Services",
-        "azure": "Microsoft Azure",
-        "gcp": "Google Cloud",
-        "digitalocean": "DigitalOcean",
-        "hetzner": "Hetzner Cloud",
-        "linode": "Linode (Akamai)",
-        "vultr": "Vultr",
-        "oracle": "Oracle Cloud",
-        "scaleway": "Scaleway",
-        "upcloud": "UpCloud"
-      },
-      "fields": {
-        "accessKeyId": "Access key ID",
-        "secretAccessKey": "Secret access key",
-        "service": "Услуга",
-        "tenantId": "Tenant ID",
-        "clientId": "Client ID",
-        "clientSecret": "Client secret",
-        "subscriptionId": "Subscription ID",
-        "serviceAccount": "Service account key (JSON)",
-        "token": "API token",
-        "tenancyId": "Tenancy OCID",
-        "userId": "User OCID",
-        "fingerprint": "API key fingerprint",
-        "privateKey": "Private key (PEM)",
-        "secretKey": "Secret key",
-        "address": "Адрес за използване"
-      },
-      "services": {
-        "ec2": "EC2",
-        "lightsail": "Lightsail",
-        "both": "EC2 и Lightsail"
-      },
-      "addresses": {
-        "public-first": "Публичен, иначе частен",
-        "public": "Само публичен",
-        "private": "Само частен"
       }
     },
     "session-sharing": {
@@ -9489,11 +9684,14 @@
       },
       "dialog": {
         "title": "Сподели сесия",
+        "password": "Парола",
+        "optional": "По желание",
         "create": "Създай връзка",
         "failed": "Грешка при създаване на споделяне",
         "link": "Връзка",
         "someone": "Потребител",
         "copied": "Връзката е копирана в клипборда",
+        "copyFailed": "Не може да се копира връзката",
         "current": "Активни споделяния",
         "endFailed": "Грешка при отмяна на споделянето"
       },
@@ -9539,7 +9737,24 @@
         "staging": "Let's Encrypt (staging)",
         "custom": "Персонализиран ACME директорий"
       },
-      "directory": "URL адрес на ACME директорий"
+      "directory": "URL адрес на ACME директорий",
+      "turnOff": "Изключване"
+    },
+    "wake-on-lan": {
+      "wake": "Запалване",
+      "form": {
+        "server": "Сървърът на Termix"
+      },
+      "settings": {
+        "host": {
+          "macAddress": {
+            "label": "MAC адрес"
+          },
+          "broadcastAddress": {
+            "label": "Бродкаст адрес"
+          }
+        }
+      }
     }
   },
   "jobs": {
@@ -9654,7 +9869,6 @@
     "duplicateTab": "Дублирай раздела",
     "pin": "Закачи в страничната лента",
     "unpin": "Откачи",
-    "morePages": "Още страници",
     "pluginPages": "Страници на плъгини",
     "findAnything": "Търсене на всичко",
     "addHost": "Нов хост",
@@ -9665,7 +9879,7 @@
     "hostMenu": "Меню на хоста",
     "connected": "свързан",
     "disconnected": "несвързан",
-    "connectedSince": "Свързан от {{time}}",
+    "address": "Адрес",
     "copyAddress": "Копирай адреса",
     "reconnect": "Повторно свързване",
     "disconnect": "Разкачи",
@@ -9701,24 +9915,18 @@
       "placement": "Позициониране",
       "tabBar": "Лента с раздели",
       "tabBarDesc": "Показване на отворените страници и хостове в горната част.",
+      "preview": "Преглед",
       "toolRow": "Инструменти за хостове",
       "toolRowDesc": "Поставете инструментите над или до активния хост.",
-      "toolRowTop": "Горен ред",
-      "toolRowLeft": "Ляв списък",
       "sidebarSide": "Позиция на страничната лента",
       "sidebarSideDesc": "Изберете коя страна да съдържа дървото с хостовете.",
       "left": "Ляво",
       "right": "Дясно",
-      "pageList": "Страници",
-      "pageListDesc": "Изберете как да се появяват страниците над хостовете.",
-      "pageListList": "Списък със страници",
-      "pageListButton": "Бутон за още страници",
       "firstTool": "Първи инструмент",
       "firstToolDesc": "Изберете какво да се отваря при избор на хост.",
       "firstToolDefault": "По подразбиране за хоста",
       "show": "Видимост",
       "pinnedPages": "Закрепени страници",
-      "pinnedPagesDesc": "Показване на страниците, които сте закрепили.",
       "openInTree": "Отворени елементи",
       "openInTreeDesc": "Маркиране на отворените хостове и изброяване на отворените страници.",
       "bottomBar": "Долна лента",
@@ -9729,12 +9937,22 @@
       "pluginBadgesDesc": "Показване на индикатори за плъгини в редовете с хостове.",
       "hostMenuButton": "Бутон за меню на хоста",
       "hostMenuButtonDesc": "Бутон във всеки ред с хост, който отваря същото меню като десен клик.",
-      "phoneNote": "Телефоните използват списък с хостове на цял екран."
+      "phoneNote": "Телефоните използват списък с хостове на цял екран.",
+      "toolRowTop": "Горен ред",
+      "toolRowLeft": "Ляв списък",
+      "pageList": "Страници",
+      "pageListDesc": "Изберете как да се появяват страниците над хостовете.",
+      "pageListList": "Списък със страници",
+      "pageListButton": "Бутон за още страници",
+      "pinnedPagesDesc": "Показване на страниците, които сте закрепили."
     },
     "delayMs": "{{ms}} ms",
-    "delay": "Забавяне {{ms}} ms",
     "updateReady": "Актуализацията е готова",
-    "whatsNew": "Какво е ново"
+    "whatsNew": "Какво е ново",
+    "sync": "Синхронизиране",
+    "morePages": "Още страници",
+    "connectedSince": "Свързан от {{time}}",
+    "delay": "Забавяне {{ms}} ms"
   },
   "hostTools": {
     "connectFromDesktop": "Свързване от (десктоп)",
@@ -9758,13 +9976,10 @@
     "discard": "Отхвърляне",
     "fixErrors_one": "Поправете {{count}} проблем, за да запазите",
     "fixErrors_other": "Поправете {{count}} проблема, за да запазите",
-    "hasErrors": "Има проблеми",
     "hostGone": "Този хост вече не съществува",
     "jumpNumber": "Промежъчен хост {{number}}",
     "keyFromFile": "Зареждане от файл",
-    "nameOptional": "Име (по желание)",
     "otherMethods": "Други методи",
-    "parts": "Настройки на хоста",
     "passwordOptional": "Парола (по желание)",
     "path": "Път",
     "port": "Порт",
@@ -9773,8 +9988,6 @@
     "removeTag": "Премахни етикет {{tag}}",
     "saveAndConnect": "Запази и свържи",
     "shareHost": "Сподели хост",
-    "type": "Тип",
-    "types": "Видове връзка",
     "variableName": "Име",
     "variableValue": "Стойност",
     "test": {
@@ -9801,7 +10014,13 @@
       "tunnels": "Тунели",
       "network": "Междинни хостове и прокси",
       "sharing": "Споделяне"
-    }
+    },
+    "pinToTop": "Закачи в началото",
+    "hasErrors": "Има проблеми",
+    "nameOptional": "Име (по желание)",
+    "parts": "Настройки на хоста",
+    "type": "Тип",
+    "types": "Видове връзка"
   },
   "sharing": {
     "deviceLogin": {
@@ -9811,6 +10030,27 @@
   },
   "uiFont": {
     "label": "Шрифт на интерфейса",
-    "hint": "Променя шрифта на интерфейса на приложението. Профилите на терминала запазват собствените си настройки за шрифт."
+    "hint": "Променя шрифта на интерфейса на приложението. Профилите на терминала запазват собствените си настройки за шрифт.",
+    "custom": "Персонализирано"
+  },
+  "hostSources": {
+    "name": "Име",
+    "type": "Вид",
+    "pickHost": "Изберете хост",
+    "hosts": "Хостове",
+    "status": "Статус",
+    "syncing": "Синхронизиране",
+    "never": "Все още не е синхронизирано",
+    "syncNow": "Синхронизиране сега",
+    "source": "Източник",
+    "editTitle": "Редактиране на {{name}}",
+    "login": "Вход",
+    "sync": "Синхронизиране",
+    "gone": {
+      "keep": "Запази хоста",
+      "delete": "Изтрий хоста"
+    },
+    "willLink": "Връзки към {{name}}",
+    "noMatch": "Няма съвпадения"
   }
 }

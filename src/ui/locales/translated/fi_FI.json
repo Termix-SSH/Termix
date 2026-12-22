@@ -16,15 +16,14 @@
     "online": "Yhdistetty",
     "offline": "Ei yhdistetty",
     "unknown": "Tila tuntematon",
-    "liveCards": "Reaaliaikakortit",
-    "liveCardsHint": "Tilastot ja muut kortit, jotka lukevat tietoja isännältä.",
-    "showLiveCards": "Näytä reaaliaikakortit",
     "containers": "Kontit",
     "noContainers": "Ei kontteja",
-    "showContainers": "Näytä kontit",
     "openDocker": "Avaa Docker",
+    "kernel": "Ydin",
+    "tools": "Työkalut",
     "move": "Siirrä kansioon",
     "addTag": "Lisää tunniste",
+    "importExport": "Tuo / Vie",
     "saveFailed": "Isännän muutoksia ei voitu tallentaa",
     "deleteSelected": "Haluatko poistaa {{count}} valittua isäntää?",
     "name": "Nimi",
@@ -42,7 +41,11 @@
     "import": "Tuo",
     "empty": "Ei vielä isäntiä",
     "noMatch": "Ei vastaavia isäntiä",
-    "selected": "Valittu ({{count}})"
+    "selected": "Valittu ({{count}})",
+    "liveCards": "Reaaliaikakortit",
+    "liveCardsHint": "Tilastot ja muut kortit, jotka lukevat tietoja isännältä.",
+    "showLiveCards": "Näytä reaaliaikakortit",
+    "showContainers": "Näytä kontit"
   },
   "connection": {
     "retryingIn": "Yritetään uudelleen {{seconds}} s kuluttua ({{attempt}}/{{max}})",
@@ -52,9 +55,12 @@
     "failed": "Yhteyttä ei voitu muodostaa",
     "failedRetrying": "Yhteys epäonnistui, yritetään uudelleen",
     "retryNow": "Yritä uudelleen nyt",
-    "log": "Loki",
     "logEmpty": "Lokiin ei ole vielä kirjattu mitään",
-    "copyLog": "Kopioi loki"
+    "copyLog": "Kopioi loki",
+    "retry": "Yritä uudelleen",
+    "cancel": "Peruuta",
+    "editHost": "Muokkaa isäntää",
+    "log": "Loki"
   },
   "credentials": {
     "folders": "Kansiot",
@@ -202,12 +208,14 @@
       "key": "Avain",
       "certificate": "Varmenne"
     },
-    "deployNewKey": "Isännän avainta ei vielä luoteta. Yhdistä isäntään kerran varmistaaksesi sen, ja yritä uudelleen."
+    "deployNewKey": "Isännän avainta ei vielä luoteta. Yhdistä isäntään kerran varmistaaksesi sen, ja yritä uudelleen.",
+    "sectionGeneral": "Yleiset"
   },
   "versionCheck": {
     "updateLinkLabel": "Päivitys saatavilla. Avaa julkaisutiedot GitHubissa"
   },
   "common": {
+    "actions": "Toiminnot",
     "showPassword": "Näytä salasana",
     "hidePassword": "Piilota salasana",
     "scrollTabsLeft": "Vieritä välilehtiä vasemmalle",
@@ -269,7 +277,8 @@
     "selectRow": "Valitse rivi",
     "resizeColumn": "Muuta sarakkeen kokoa",
     "next": "Seuraava",
-    "previous": "Edellinen"
+    "previous": "Edellinen",
+    "logout": "Kirjaudu ulos"
   },
   "firstRun": {
     "label": "Ensimmäinen käynnistys",
@@ -346,7 +355,8 @@
     "manage": "Hallinnoi",
     "plugins": "Liitännäiset",
     "moveUp": "Siirrä ylös",
-    "moveDown": "Siirrä alas"
+    "moveDown": "Siirrä alas",
+    "theme": "Teema"
   },
   "hosts": {
     "hosts": "Isännät",
@@ -647,8 +657,6 @@
     "customizeSidebarDescription": "Valitse, miltä isäntälista näyttää ja miten se toimii.",
     "customizeDensityTitle": "Tiheys",
     "customizeBehaviorTitle": "Toiminta",
-    "connectBarTitle": "Yhteyspalkki",
-    "connectBarDesc": "Valitse, mitkä toiminnot näkyvät painikkeina isännässä. Kaikki toiminnot pysyvät isännän valikossa.",
     "customizeSortHint": "Järjestys ja ryhmittely löytyvät työkalurivin lajitus- ja ryhmittelyvalikoista.",
     "densityComfortableDesc": "Enemmän tietoja isäntää kohden: osoite, tunnisteet ja resurssien käyttö.",
     "densityCompactDesc": "Yksi rivi isäntää kohden pidempiä listoja varten.",
@@ -658,12 +666,6 @@
     "displayDensityCompact": "Kompakti",
     "displayShowTags": "Näytä tunnisteet",
     "displayTrayOnClick": "Avaa toiminnot napsauttamalla (sen sijaan, että ne näkyisivät hiiren vierityksellä)",
-    "actionsVisibility": "Isäntätoimintojen näyttö",
-    "actionsVisibilityDesc": "Valitse, milloin isäntätoiminnot laajenevat. Valitse napsautus palauttaaksesi aiemman napsauttamalla laajentavan toiminnan.",
-    "actionsAlways": "Aina näkyvissä",
-    "actionsOnly": "Vain yhteys, muut napsauttamalla",
-    "actionsHover": "Näytä hiiren vierityksellä",
-    "actionsClick": "Laajenna/tiivistä napsauttamalla",
     "openOnDoubleClick": "Avaa kaksoisnapsauttamalla",
     "openOnDoubleClickDesc": "Vaadi kaksoisnapsautus isäntäistunnon avaamiseen yksittäisen napsautuksen sijaan",
     "closeOnOpen": "Piilota sivupalkki avaamisen jälkeen",
@@ -885,12 +887,6 @@
     "arrangeUnlockedSwitchedToManual": "Siirrytty manuaaliseen järjestykseen, jotta asettamasi järjestys säilyy",
     "dragToRearrange": "Vedä järjestääksesi uudelleen",
     "arrangeUnlocked": "Avaa lukitus vedon avulla uudelleenjärjestelyyn",
-    "webUiBindHostUnreachable": "Selaimesi ei pääse yhteyteen osoitteeseen 127.0.0.1 Termiä ajavalla koneella, joten tämä päätepiste ei lataudu. Käytä osoitetta, johon kone vastaa, kuten 0.0.0.0.",
-    "webUiBindHostSharesSessionCookie": "Tästä selaimesta eteenpäin ohjattava palvelu olisi saavutettavissa samassa isäntänimessä, josta Termix palvelee, joten tunneloitunut palvelu saisi Termix-istuntosi. Evästeet eivät huomioi porttia. Tämä päätepiste kieltäytyy avaamasta täällä; se toimii Termix-työpöytäsovelluksessa tai kun Termix avataan localhost-osoitteesta.",
-    "webUiErrorLabelRequired": "Päätepisteen {{row}} tarvitsee nimen.",
-    "webUiErrorLabelDuplicate": "Jokaisen päätepisteen tarvitsee eri nimen.",
-    "webUiErrorPortRange": "Päätepisteen {{row}} tarvitsee portin väliltä 1–65535.",
-    "webUiErrorPathInvalid": "Päätepisteen {{row}} polku on virheellinen. Käytä polkua kuten /admin.",
     "copyViewUrlAction": "Kopioi {{name}}-linkki",
     "filterAuthAgent": "SSH-palvelin",
     "authTypeNeedsPlugin": "Tämä isäntäkone käyttää {{type}}-tyyppiä, joka vaatii {{plugin}}-lisäosan. Se on poistettu käytöstä tällä palvelimella.",
@@ -914,7 +910,21 @@
       "title": "Avataanko {{name}}?",
       "description": "Linkki pyysi Termixiä yhdistämään tähän isäntään.",
       "confirm": "Yhdistä"
-    }
+    },
+    "connectBarTitle": "Yhteyspalkki",
+    "connectBarDesc": "Valitse, mitkä toiminnot näkyvät painikkeina isännässä. Kaikki toiminnot pysyvät isännän valikossa.",
+    "actionsVisibility": "Isäntätoimintojen näyttö",
+    "actionsVisibilityDesc": "Valitse, milloin isäntätoiminnot laajenevat. Valitse napsautus palauttaaksesi aiemman napsauttamalla laajentavan toiminnan.",
+    "actionsAlways": "Aina näkyvissä",
+    "actionsOnly": "Vain yhteys, muut napsauttamalla",
+    "actionsHover": "Näytä hiiren vierityksellä",
+    "actionsClick": "Laajenna/tiivistä napsauttamalla",
+    "webUiBindHostUnreachable": "Selaimesi ei pääse yhteyteen osoitteeseen 127.0.0.1 Termiä ajavalla koneella, joten tämä päätepiste ei lataudu. Käytä osoitetta, johon kone vastaa, kuten 0.0.0.0.",
+    "webUiBindHostSharesSessionCookie": "Tästä selaimesta eteenpäin ohjattava palvelu olisi saavutettavissa samassa isäntänimessä, josta Termix palvelee, joten tunneloitunut palvelu saisi Termix-istuntosi. Evästeet eivät huomioi porttia. Tämä päätepiste kieltäytyy avaamasta täällä; se toimii Termix-työpöytäsovelluksessa tai kun Termix avataan localhost-osoitteesta.",
+    "webUiErrorLabelRequired": "Päätepisteen {{row}} tarvitsee nimen.",
+    "webUiErrorLabelDuplicate": "Jokaisen päätepisteen tarvitsee eri nimen.",
+    "webUiErrorPortRange": "Päätepisteen {{row}} tarvitsee portin väliltä 1–65535.",
+    "webUiErrorPathInvalid": "Päätepisteen {{row}} polku on virheellinen. Käytä polkua kuten /admin."
   },
   "splitScreen": {
     "title": "Jaettu näyttö",
@@ -1164,9 +1174,9 @@
     "enterPassword": "Syötä salasanasi",
     "credentialName": "esim. Tuotannon SSH-avain",
     "hostAddress": "10.0.0.1 tai example.com",
-    "hostName": "esim. Verkkopalvelin Tuotanto",
     "optionalDetails": "Valinnaiset tiedot...",
-    "sshUsername": "esim. root tai deploy"
+    "sshUsername": "esim. root tai deploy",
+    "hostName": "esim. Verkkopalvelin Tuotanto"
   },
   "dashboard": {
     "updateAvailable": "Päivitys saatavilla",
@@ -1210,14 +1220,18 @@
       "remove": "Poista"
     },
     "fleet": {
+      "version": "Versio",
+      "uptime": "Käyttöaika",
+      "database": "Tietokanta",
+      "error": "Virhe",
       "online": "Yhteydessä",
       "offline": "Ei yhteyttä",
-      "cpuHot": "Keskustilan kuormitus",
-      "memoryHot": "Muistin kuormitus",
-      "calm": "Ei yli 75 %",
       "up": "Yhteydessä {{time}}",
       "databaseOk": "Tietokanta kunnossa",
-      "databaseError": "Tietokantavirhe"
+      "databaseError": "Tietokantavirhe",
+      "cpuHot": "Keskustilan kuormitus",
+      "memoryHot": "Muistin kuormitus",
+      "calm": "Ei yli 75 %"
     }
   },
   "dashboardTab": {
@@ -1235,20 +1249,15 @@
   },
   "admin": {
     "usersCount_one": "{{count}} käyttäjä",
-    "usersCount_other": "{{count}} käyttäjää",
     "rolesCount_one": "{{count}} rooli",
-    "rolesCount_other": "{{count}} roolia",
     "apiKeysCount_one": "{{count}} avain",
-    "apiKeysCount_other": "{{count}} avainta",
     "sessionsActive_one": "{{count}} aktiivinen",
-    "sessionsActive_other": "{{count}} aktiivista",
     "hostsCount_one": "{{count}} isäntä",
     "hostsCount_other": "{{count}} isäntää",
     "credentialsCount_one": "{{count}} tunnistetieto",
     "credentialsCount_other": "{{count}} tunnistetietoa",
     "rolePermissions": {
       "count_one": "{{count}} oikeus",
-      "count_other": "{{count}} oikeutta",
       "groups": {
         "hosts": "Isännät",
         "credentials": "Kirjautumistiedot",
@@ -1259,7 +1268,8 @@
       "pluginDisabled": "Liitännäinen poistettu käytöstä",
       "save": "Tallenna",
       "saveError": "Roolin oikeuksien tallennus epäonnistui",
-      "saved": "Roolin oikeudet tallennettu"
+      "saved": "Roolin oikeudet tallennettu",
+      "count_other": "{{count}} oikeutta"
     },
     "credentialStorageOff": "Salasanojen ja avainten tallennus on poissa käytöstä tässä palvelimessa. Jätä ne tyhjiksi, niin Termix kysyy ne yhdistettäessä.",
     "hostTags": "Esiasetetut isäntätagit",
@@ -1296,14 +1306,12 @@
     "allowRegistrationDesc": "Anna uusien käyttäjien rekisteröityä itse käyttäjänimellä ja salasanalla",
     "apiKeyDeleteFailed": "API-avaimen poistaminen epäonnistui",
     "apiKeyNoExpiry": "Ei vanhenemisaikaa",
-    "apiKeysDocsLink": "Näytä dokumentaatio",
     "approveUser": "Hyväksy",
     "assignRoleFailed": "Roolin myöntäminen epäonnistui",
     "auditLogClearFilters": "Tyhjennä suodattimet",
     "auditLogEmpty": "Tarkastuslokimerkintöjä ei löytynyt",
     "auditLogFailed": "Epäonnistui",
     "auditLogFilterAction": "Toiminto",
-    "auditLogFilterAll": "Kaikki",
     "auditLogFilterFrom": "Alkaen",
     "auditLogFilterResourceType": "Resurssityyppi",
     "auditLogFilterStatus": "Tila",
@@ -1416,7 +1424,6 @@
     "logLevel": "Lokitason asetus",
     "logLevelUpdateFailed": "Lokitasoasetuksen päivittäminen epäonnistui",
     "manageApiKeys": "API-avaimet",
-    "manageEditorBack": "Takaisin käyttäjän {{username}} tietoihin",
     "manageTabAccess": "Pääsy",
     "manageTabAccount": "Tili",
     "manageTabCredentials": "Kirjautumistiedot",
@@ -1493,7 +1500,6 @@
     "signupApproval": "Hyväksy uudet SSO-tilit",
     "signupApprovalDesc": "Kun joku kirjautuu ensimmäistä kertaa SSO:n tai LDAP:n kautta, hän odottaa, kunnes ylläpitäjä hyväksyy tilin.",
     "sslCertExpiresAt": "Vanhenee {{date}}",
-    "sslDocsLink": "Näytä SSL-dokumentaatio",
     "sslIssuer": "Myöntäjä: {{issuer}}",
     "sslManualCert": "Varmenne (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1533,8 +1539,12 @@
     "youBadge": "SINÄ",
     "accessCount_one": "{{count}} jakaminen",
     "accessCount_other": "{{count}} jakamista",
+    "apiKeysCount_other": "{{count}} avainta",
     "inviteExpiresIn_one": "Vanhenee {{count}} päivän kuluttua",
     "inviteExpiresIn_other": "Vanhenee {{count}} päivän kuluttua",
+    "rolesCount_other": "{{count}} roolia",
+    "sessionsActive_other": "{{count}} aktiivista",
+    "usersCount_other": "{{count}} käyttäjää",
     "authTypeLocal": "Paikallinen",
     "authTypeDual": "Kaksivaiheinen tunnistautuminen",
     "apiKeyScopeActionsRead": "Toiminnot, vain lukuoikeus",
@@ -1550,7 +1560,11 @@
     "inviteState_used": "Käytetty loppuun",
     "accessKind_host": "Isäntä",
     "accessKind_folder": "Kansio",
-    "accessKind_credential": "Kirjautumistiedot"
+    "accessKind_credential": "Kirjautumistiedot",
+    "apiKeysDocsLink": "Näytä dokumentaatio",
+    "auditLogFilterAll": "Kaikki",
+    "manageEditorBack": "Takaisin käyttäjän {{username}} tietoihin",
+    "sslDocsLink": "Näytä SSL-dokumentaatio"
   },
   "newUi": {
     "sidebar": {
@@ -1615,7 +1629,6 @@
     },
     "import": "Tuo",
     "export": "Vie",
-    "reset": "Palauta",
     "resetAll": "Palauta kaikki",
     "range": "{{use}} ({{min}}–{{max}})",
     "lowContrast": "{{fg}} väriä {{bg}}-taustalla on vaikea lukea ({{ratio}}:1, vaaditaan 4,5)",
@@ -1694,7 +1707,11 @@
       "line-height": "Riviväli",
       "shadow-menu": "Valikot, ponnahdusikkunat ja työkaluvihjeet",
       "shadow-dialog": "Valintaikkunat"
-    }
+    },
+    "theme": "Teema",
+    "preview": "Esikatselu",
+    "changed": "Muutettu",
+    "reset": "Palauta"
   },
   "plugins": {
     "capabilities": {
@@ -2269,8 +2286,6 @@
         "stopsWhenIdle": "Lopettaa toimettomuuden yhteydessä"
       },
       "afterUpdate": {
-        "intro": "Termix {{version}} sisälsi lisäosia. Tämä versio ei sisällä niitä. Käyttämäsi lisäosat palaavat automaattisesti, muut pysyvät pois päältä. Mitään ei poistettu.",
-        "introNoVersion": "Vanhemmat Termix-versiot sisälsivät lisäosia. Tämä versio ei sisällä niitä. Käyttämäsi lisäosat palaavat automaattisesti, muut pysyvät pois päältä. Mitään ei poistettu.",
         "failed": "Palauttaminen epäonnistui",
         "failedHint": "Yritä uudelleen, kun alla oleva syy on korjattu.",
         "waiting": "Palautetaan",
@@ -2296,7 +2311,9 @@
         "pickFile": "Valitse tiedosto",
         "fileTaken_one": "Tiedostossa on {{count}} lisäosa. Palautetaan odottavat.",
         "fileTaken_other": "Tiedostossa on {{count}} lisäosaa. Palautetaan odottavat.",
-        "fileFailed": "Tiedoston käyttö epäonnistui: {{error}}"
+        "fileFailed": "Tiedoston käyttö epäonnistui: {{error}}",
+        "intro": "Termix {{version}} sisälsi lisäosia. Tämä versio ei sisällä niitä. Käyttämäsi lisäosat palaavat automaattisesti, muut pysyvät pois päältä. Mitään ei poistettu.",
+        "introNoVersion": "Vanhemmat Termix-versiot sisälsivät lisäosia. Tämä versio ei sisällä niitä. Käyttämäsi lisäosat palaavat automaattisesti, muut pysyvät pois päältä. Mitään ei poistettu."
       },
       "unmaintained": {
         "explain": "Termix-tiimi ei enää kehitä näitä lisäosia. Ne asennuvat ja toimivat edelleen, mutta eivät saa uusia ominaisuuksia. Joku yhteisöstä voi ottaa yhden niistä ylläpidettäväkseen.",
@@ -2322,6 +2339,9 @@
     "framesFailed_one": "{{names}} ei voinut ladata, joten sen osat on piilotettu",
     "framesFailed_other": "{{count}} lisäosaa ei voinut ladata, joten niiden osat on piilotettu: {{names}}",
     "framesFailedReload": "Lataa uudelleen"
+  },
+  "communityThemes": {
+    "applied": "Käytössä"
   },
   "settings": {
     "secretSet": "Asetettu",
@@ -2516,12 +2536,12 @@
       "confirmTabCloseHint": "Kysy vahvistus ennen terminaalin välilehtien sulkemista",
       "showTabNumbers": "Näytä välilehtien numerot",
       "showTabNumbersHint": "Näytä numero jokaisella välilehdellä niiden erottamiseksi toisistaan",
-      "firstDashboard": "Kojelauta",
       "firstLastTabs": "Palauta avoimet välilehdet",
       "firstPage": "Ensimmäinen sivu",
       "firstPageHint": "Valitse, mikä avautuu kirjautumisen jälkeen.",
       "tabs": "Välilehdet",
-      "window": "Ikkuna"
+      "window": "Ikkuna",
+      "firstDashboard": "Kojelauta"
     },
     "sync": {
       "manage": "Synkronoinnin hallinta",
@@ -2545,12 +2565,9 @@
       "appNameHint": "Nimi, joka näkyy kirjautumissivulla.",
       "brandingSaved": "Brändäys tallennettu",
       "colors": "Värit",
-      "copy": "Luo kopio",
-      "copyFrom": "Kopioi lähteestä",
       "copyName": "Kopio kohteesta {{name}}",
       "deleteOwnConfirm": "Poistetaanko {{name}}?",
       "edit": "Muokkaa",
-      "editorHint": "Kopioi teema muokataksesi sen värejä ja kokoja.",
       "fontSize": "Fonttikoko",
       "forEveryone": "Kaikille",
       "imported": "Tuotu {{name}}",
@@ -2581,7 +2598,11 @@
       "fontSm": "Pieni",
       "fontMd": "Keskikokoinen",
       "fontLg": "Suuri",
-      "fontXl": "Erittäin suuri"
+      "fontXl": "Erittäin suuri",
+      "replace": "Korvaa",
+      "copy": "Luo kopio",
+      "copyFrom": "Kopioi lähteestä",
+      "editorHint": "Kopioi teema muokataksesi sen värejä ja kokoja."
     },
     "hosts": {
       "tags": "Näytä isäntäpalvelinten tunnisteet",
@@ -2631,7 +2652,9 @@
     },
     "login": {
       "passkeys": "Passkeyt",
-      "sso": "Yksittäinen kirjautuminen"
+      "sso": "Yksittäinen kirjautuminen",
+      "sessions": "Sessiot",
+      "twoStep": "Kaksivaiheinen kirjautuminen"
     },
     "place": {
       "about": "Tietoja ja vianetsintä",
@@ -2669,7 +2692,9 @@
     "results": "Hakutulokset",
     "saveFailed": "Muutoksia ei voitu tallentaa.",
     "security": {
-      "server": "Palvelin"
+      "server": "Palvelin",
+      "cancelChange": "Peruutetaanko tämä muutos?",
+      "adminWaitForced": "Määritetty palvelimella nimellä {{name}}."
     },
     "terminal": {
       "remoteDesktop": "Etätyöpöytä",
@@ -2762,7 +2787,8 @@
       "next": "Seuraava",
       "page": "Sivu {{page}}",
       "pageOf": "Sivu {{page}} / {{pages}}"
-    }
+    },
+    "view": "Näkymä"
   },
   "fields": {
     "secretSaved": "Tallennettu. Kirjoita korvataksesi sen."
@@ -2776,10 +2802,16 @@
     "credentialCount_other": "{{count}} kirjautumistietoa",
     "ipFamilyDesc": "Mikä osoite käytetään, kun isäntänimellä on sekä IPv4- että IPv6-osoitteet. Ei käytetävässä välittäjäisännän tai välityspalvelimen kautta.",
     "ipFamilyLabel": "IP-versio",
-    "moreOptions": "Lisäasetukset",
     "proxyPathTarget": "kohde",
     "cannotBeUndone": "Tätä ei voi peruuttaa.",
-    "hostCopyName": "{{name}} (kopio)"
+    "hostCopyName": "{{name}} (kopio)",
+    "errorAddressRequired": "Osoite on pakollinen.",
+    "errorPortRange": "Käytä porttia välillä 1–65535.",
+    "ipFamilyPreferIpv4": "Suosi IPv4:tä",
+    "ipFamilyPreferIpv6": "Suosi IPv6:ta",
+    "ipFamilyIpv4": "Vain IPv4",
+    "ipFamilyIpv6": "Vain IPv6",
+    "moreOptions": "Lisäasetukset"
   },
   "rbac": {
     "roles": {
@@ -3056,10 +3088,8 @@
         "cloudflareTunnelClientSecretDesc": "Valinnainen CF-Access-Client-Secret-otsake Cloudflare Access -todennusta varten.",
         "clipboardHttpWarning": "Leikepöydän lukeminen epäonnistui. Jotkin selaimet rajoittavat leikepöydän käyttöä HTTPS:n ulkopuolella. Kokeile Ctrl+V-näppäinyhdistelmää tai käytä Termixiä HTTPS-yhteydellä.",
         "connecting": "Yhdistetään...",
-        "connectionLost": "Yhteys katkesi",
         "requestAccess": "Pyydä pääsyä",
         "verifyAccess": "Vahvista",
-        "editHost": "Muokkaa isäntää",
         "connectionRejected": "Palvelin hylkäsi yhteyden. Tarkista tunnistautumistiedot ja verkkokokoonpano.",
         "connectionTimeout": "Yhteyden aikakatkaisu",
         "hostKeyRejected": "SSH-palvelimen avaimen varmistus epäonnistui. Yhteys peruutettu.",
@@ -3147,9 +3177,6 @@
           "connect": "Yhdistä",
           "cancelled": "Käyttäjänimeä ei annettu"
         },
-        "connectingTo": "Yhdistetään kohteeseen {{target}}",
-        "connectionFailed": "Yhteys epäonnistui",
-        "log": "Loki",
         "pasteLinesTitle": "Liitätkö useita rivejä?",
         "pasteLinesHint": "Tämä komentorivi saattaa suorittaa jokaisen rivin heti, kun se liitetään.",
         "zoomIn": "Suurenna fonttikokoa",
@@ -3159,7 +3186,12 @@
         "find": "Etsi",
         "alt": "Alt",
         "powershell": "PowerShell",
-        "wsl": "WSL"
+        "wsl": "WSL",
+        "connectionLost": "Yhteys katkesi",
+        "editHost": "Muokkaa isäntää",
+        "connectingTo": "Yhdistetään kohteeseen {{target}}",
+        "connectionFailed": "Yhteys epäonnistui",
+        "log": "Loki"
       },
       "terminalToolbar": {
         "detachTmux": "Irrota tmux",
@@ -3173,6 +3205,8 @@
         "tools": "Työkalut"
       },
       "history": {
+        "host": "Isäntä",
+        "pickHost": "Valitse isäntäkonemeka",
         "noTerminalSelected": "Päätettä ei valittu",
         "noTerminalSelectedHint": "Avaa SSH-päätteen välilehti nähdäksesi sen komentohistorian",
         "searchPlaceholder": "Hae historiasta...",
@@ -3796,7 +3830,8 @@
         },
         "seconds": "sekuntia",
         "search": "Hae makroja",
-        "settingsTitle": "Makroasetukset"
+        "settingsTitle": "Makroasetukset",
+        "details": "Tiedot"
       },
       "errors": {
         "remoteServerRequired": "Etäpalvelin vaaditaan. Yhdistä etäpalvelin Asetukset-valikosta käyttääksesi tätä yhteydentyyppiä."
@@ -4501,13 +4536,18 @@
       },
       "sftpTransfer": {
         "title": "SFTP",
+        "move": "Siirrä",
+        "copy": "Kopioi",
+        "moveTo": "Siirrä kohteeseen {{name}}",
+        "sendLabel": "Lähetä kohteeseen {{name}}",
+        "hosts": "Isännät",
+        "actionFailed": "Toiminto epäonnistui",
+        "destinationInsideSource": "Kohde ei voi olla valitun lähtöpolun sisällä.",
         "description": "Siirrä tiedostoja kahden SSH-palvelimen välillä.",
         "sourceServer": "Lähtöpalvelin",
         "destinationServer": "Kohdepalvelin",
         "selectHost": "Valitse isäntä",
         "noHostSelected": "Isäntää ei ole valittu",
-        "move": "Siirrä",
-        "copy": "Kopioi",
         "upload": "Lataa",
         "itemsSelected_one": "{{count}} kohde valittu",
         "itemsSelected_other": "{{count}} kohdetta valittu",
@@ -4532,15 +4572,13 @@
         "save": "Tallenna",
         "folderCreated": "Kansio luotu",
         "itemRenamed": "Kohde nimetty uudelleen",
-        "actionFailed": "Toiminto epäonnistui",
         "itemsDeleted_one": "{{count}} kohde poistettu",
         "itemsDeleted_other": "{{count}} kohdetta poistettu",
         "deleteFailed": "Poisto epäonnistui",
         "permissionsUpdated": "Oikeudet päivitetty",
         "noRemoteSessionConnected": "Etäistuntoa ei ole yhdistetty",
         "failedToListFiles": "Tiedostojen listaus epäonnistui",
-        "failedToRefresh": "Päivitys epäonnistui",
-        "destinationInsideSource": "Kohde ei voi olla valitun lähtöpolun sisällä."
+        "failedToRefresh": "Päivitys epäonnistui"
       },
       "hosts": {
         "fileManager": "Tiedostonhallinta",
@@ -4794,7 +4832,6 @@
           "fnToggle": "Toimintonäppäimet",
           "zoomIn": "Zoomaa lähemmäs",
           "zoomOut": "Piennä",
-          "resetZoom": "Palauta zoomaus",
           "fitToScreen": "Sovita näytölle",
           "switchToTrackpad": "Vaihda kosketuslevymoodiin (raahaa siirtääksesi kursoria, napauta klikataksesi)",
           "switchToTouch": "Vaihda kosketusmoodiin (napauta suoraan kohtaan, johon haluat klikata)",
@@ -4817,7 +4854,8 @@
             "paste": "Liitä",
             "viewOnly": "Vain katselu",
             "keys": "Näppäimet",
-            "monitors": "Näytöt"
+            "monitors": "Näytöt",
+            "share": "Jakoresurssi"
           },
           "hints": {
             "files": "Näytetään, kun RDP-levy on käytössä",
@@ -4852,7 +4890,9 @@
           "choicesReconnect": "Näiden muuttaminen muodostaa yhteyden uudelleen",
           "fullScreen": "Koko näyttö",
           "exitFullScreen": "Poistu koko näytöstä",
-          "monitor": "Näyttö {{number}}"
+          "disconnect": "Katkaise yhteys",
+          "monitor": "Näyttö {{number}}",
+          "resetZoom": "Palauta zoomaus"
         },
         "disabled": "Etätyöpöytä on poissa käytöstä. Ylläpitäjä voi ottaa sen käyttöön Asetuksista.",
         "rustdesk": {
@@ -4891,7 +4931,6 @@
           "remoteApp": "RemoteApp",
           "clipboard": "Leikepöytä",
           "sessionRecording": "Istunnon tallennus",
-          "wakeOnLan": "Wake-on-LAN",
           "vncSettings": "VNC-asetukset",
           "terminalSettings": "Pääteasetukset",
           "rdpPort": "RDP-portti",
@@ -4931,10 +4970,6 @@
           "workingDirectory": "Työhakemisto",
           "arguments": "Argumentit",
           "normalizeLineEndings": "Normalisoi rivinvaihdot",
-          "macAddress": "MAC-osoite",
-          "broadcastAddress": "Lähetysohite",
-          "udpPort": "UDP-portti",
-          "waitTimeS": "Odotusaika (s)",
           "driveName": "Aseman nimi",
           "ignoreCertificate": "Ohita varmenne",
           "ignoreCertificateDesc": "Salli yhteydet itse allekirjoitetuilla varmennella varustettuihin isäntiin",
@@ -4976,8 +5011,6 @@
           "enableTouchDesc": "Ota kosketustulon ohjaus käyttöön | Vain ulkoisen guacd:n kanssa",
           "consoleSession": "Konsoliistunto",
           "consoleSessionDesc": "Yhdistä konsoliin (istunto 0) uuden istunnon sijaan",
-          "sendWolPacket": "Lähetä WOL-paketti",
-          "sendWolPacketDesc": "Lähetä taikapaketti herättämään tämä isäntä ennen yhteyden muodostamista",
           "disableCopy": "Poista kopiointi käytöstä",
           "disableCopyDesc": "Estä tekstin kopiointi etäistunnosta",
           "disablePaste": "Poista liimaus käytöstä",
@@ -5032,7 +5065,14 @@
           "ardPort": "ARD-portti",
           "ardPassword": "macOS-salasana",
           "ardUsername": "macOS-käyttäjätunnus",
-          "ardLeaveBlank": "Jätä tyhjäksi, jos käytät vain VNC-salasanaa"
+          "ardLeaveBlank": "Jätä tyhjäksi, jos käytät vain VNC-salasanaa",
+          "wakeOnLan": "Wake-on-LAN",
+          "macAddress": "MAC-osoite",
+          "broadcastAddress": "Lähetysohite",
+          "udpPort": "UDP-portti",
+          "waitTimeS": "Odotusaika (s)",
+          "sendWolPacket": "Lähetä WOL-paketti",
+          "sendWolPacketDesc": "Lähetä taikapaketti herättämään tämä isäntä ennen yhteyden muodostamista"
         },
         "remoteDesktop": "Etätyöpöytä",
         "tabRdp": "RDP",
@@ -5466,6 +5506,7 @@
         "loadingStats": "Ladataan tilastoja...",
         "errorLoadingStats": "Virhe tilastojen lataamisessa",
         "noStatsAvailable": "Tilastoja ei saatavilla",
+        "usage": "Käyttö",
         "cpuUsage": "Käyttöjärjestelmän käyttö",
         "current": "Nykyinen",
         "memoryUsage": "Muistin käyttö",
@@ -5623,6 +5664,7 @@
         "updates": {
           "badge": "Päivitys",
           "update": "Päivitä kontti",
+          "updateAll": "Päivitä kaikki",
           "check": "Tarkista päivitykset",
           "available": "{{count}} päivitystä saatavilla. Tarkista uudelleen",
           "found": "{{count}} kuvalla on päivityksiä",
@@ -6259,7 +6301,12 @@
         }
       },
       "runsInTerminals_one": "Suorittaa {{count}} valitussa pääteikkunassa",
-      "runsInTerminals_other": "Suorittaa {{count}} valitussa pääteikkunassa"
+      "runsInTerminals_other": "Suorittaa {{count}} valitussa pääteikkunassa",
+      "shareTo": "Käyttäjät ja roolit",
+      "picker": {
+        "selectAll": "Valitse kaikki",
+        "noMatches": "Ei vastaavia isäntiä"
+      }
     },
     "tunnels": {
       "hosts": {
@@ -6498,6 +6545,7 @@
         "notConfiguredHint": "Ylläpitäjän on määritettävä X-palvelin X11-ohjelmille Asetukset → Tunnelit -kohdassa, esimerkiksi localhost:0, kun VcXsrv tai XQuartz on käynnissä työpöytäsovelluksen vieressä.",
         "host": "Isäntä",
         "pickHost": "Valitse isäntä",
+        "command": "Komento",
         "commandPlaceholder": "Ohjelma, kuten xclock tai virt-manager",
         "start": "Käynnistä",
         "stop": "Pysäytä",
@@ -6938,6 +6986,8 @@
           "showFailedLogins": "Näytä epäonnistuneet kirjautumiset",
           "defaults": "Palauta esitysasetaukset",
           "sizeHint": "Leveys on ruudukon sarakkeina, yhteensä 12. Jätä korkeus tyhjäksi, jotta se sopii sisällön mukaan.",
+          "size": "Koko",
+          "display": "Näyttö",
           "widthColumns": "Leveys sarakkeina",
           "height": "Korkeus pikseleinä",
           "auto": "Automaattinen",
@@ -7136,9 +7186,21 @@
         },
         "hostPage": {
           "totp": "Avaa Isäntien mittarointi kerran kirjautuaksesi tähän isäntään.",
-          "failed": "Mittarointitietoja ei voitu lukea tästä isännästä."
+          "failed": "Mittarointitietoja ei voitu lukea tästä isännästä.",
+          "memory": "Muisti",
+          "disk": "Levy",
+          "network": "Verkko",
+          "uptime": "Käyttöaika",
+          "system": "Järjestelmä",
+          "processes": "Prosessit",
+          "temperature": "Lämpötila",
+          "load": "Lataa {{load}}"
         },
-        "timeRange": "Aikaväli"
+        "timeRange": "Aikaväli",
+        "process": {
+          "copied": "Kopioitu",
+          "send": "Lähetä"
+        }
       },
       "metricsHistory": {
         "download": "RX",
@@ -7365,6 +7427,7 @@
         "menuItem": "Varmuuskopioi objektivarastoon",
         "title": "Varmuuskopioi isännät objektivarastoon",
         "loadFailed": "Varmuuskopiointiasetuksia ei voitu ladata",
+        "retry": "Yritä uudelleen",
         "needsStorage": "Asenna ja ota käyttöön Objektivarasto-lisäosa ja lisää sinne kirjautumistiedot, jotta voit varmuuskopioida isäntäsi säiliöön.",
         "noAccounts": "Lisää ensin S3- tai muu objektivarastotili Objektivarasto-lisäosaan.",
         "where": "Mihin",
@@ -7426,6 +7489,7 @@
           "securecrt": "SecureCRT:ssä käytä Tools, Export Settings ja valitse XML-tiedosto, tai valitse Config/Sessions-kansiosi.",
           "mremoteng": "Valitse confCons.xml mRemoteNG:n kansioista AppDatasta. Tallennetut salasanat tulevat mukaan."
         },
+        "files": "Tiedostot",
         "pickFiles": "Valitse tiedostot",
         "pickFolder": "Valitse kansio",
         "filesPicked_one": "{{count}} tiedosto",
@@ -7460,12 +7524,12 @@
         "file": "Tiedosto",
         "pick": "Valitse tiedosto",
         "importing": "Tuodaan...",
-        "cancel": "Peruuta",
         "moreErrors_one": "ja {{count}} muu ongelma",
         "moreErrors_other": "ja {{count}} muuta ongelmaa",
         "jsonHint": "Valitse Termixin JSON-tiedosto. Isännät, joilla on sama osoite, portti ja käyttäjänimi kuin jo omistamillasi, ohitetaan. Kerralla enintään 100 isäntää.",
         "jsonOverwriteHint": "Valitse Termixin JSON-tiedosto. Isännät, joilla on sama osoite, portti ja käyttäjänimi kuin jo omistamillasi, päivitetään. Kerralla enintään 100 isäntää.",
-        "sshHint": "Valitse OpenSSH:n asetustiedosto. Jokainen Host-määritelmä muunnetaan isännäksi."
+        "sshHint": "Valitse OpenSSH:n asetustiedosto. Jokainen Host-määritelmä muunnetaan isännäksi.",
+        "cancel": "Peruuta"
       }
     },
     "sso": {
@@ -8035,6 +8099,7 @@
         "connected": "Yhteydessä",
         "disconnected": "Yhteys katkennut",
         "reconnect": "Uudelleenyhdistä",
+        "show": "Näytä",
         "sectionOpen": "Avoinna",
         "sectionBackground": "Taustalla",
         "backgroundDesc": "Istunnot säilyvät {{minutes}} minuuttia yhteyden katkeamisen jälkeen, ja niihin voidaan muodostaa yhteys uudelleen.",
@@ -8167,13 +8232,9 @@
       "newUi": {
         "sidebar": {
           "quickConnect": {
-            "where": "Mihin",
-            "who": "Kuka",
-            "hostLabel": "Isäntä",
             "hostPlaceholder": "192.168.1.1 tai example.com",
             "portLabel": "Portti",
             "usernamePlaceholder": "käyttäjänimi",
-            "authLabel": "Todennus",
             "passwordLabel": "Salasana",
             "passwordPlaceholder": "salasana",
             "privateKeyLabel": "Yksityinen avain",
@@ -8186,7 +8247,11 @@
             "connectToAction": "Yhdistä kohteeseen {{name}}",
             "sshProtocol": "SSH",
             "noTarget": "Mitään asennettua ei voi yhdistää tähän isäntätyyppiin",
-            "loadingTargets": "Ladataan yhteystapoja..."
+            "loadingTargets": "Ladataan yhteystapoja...",
+            "where": "Mihin",
+            "who": "Kuka",
+            "hostLabel": "Isäntä",
+            "authLabel": "Todennus"
           },
           "keybindings": {
             "description": "Määritä näppäimet toiminnille terminaali- ja sovellusnäkymässä tai muuta sisäänrakennettuja pikanäppäimiä.",
@@ -8325,7 +8390,6 @@
             "apiKeyCreatedWarning": "Avain luotu. Kopioi se nyt, sillä sitä ei näytetä enää uudelleen.",
             "copyApiKey": "Kopioi API-avain",
             "copiedToClipboard": "Kopioitu leikepöydälle",
-            "apiKeyCount_one": "{{count}} avain",
             "apiKeyCount_other": "{{count}} avainta",
             "newKey": "Uusi avain",
             "noApiKeys": "Ei vielä API-avaimia.",
@@ -8386,7 +8450,8 @@
             "profileSaveFailed": "Tallennus epäonnistui",
             "keepWebLogins": "Säilytä verkkosivujen kirjautumistiedot uudelleenkäynnistyksen jälkeen",
             "keepWebLoginsDesc": "Sovelluksessa näkyvät verkkosivut pysyvät kirjautuneina Termixin uudelleenkäynnistyksen jälkeen, kunnes sivusto päättää istunnon. Termixistä kirjautuminen ulos tyhjentää ne. Evästeet salataan, ja muu sivustotieto säilytetään sovelluksen tiedostojen kansiossa.",
-            "keepWebLoginsUnavailable": "Tällä laitteella ei ole suojattua tallennustilaa, joten verkkosivujen kirjautumistiedot säilyvät vain Termixin sulkemiseen asti."
+            "keepWebLoginsUnavailable": "Tällä laitteella ei ole suojattua tallennustilaa, joten verkkosivujen kirjautumistiedot säilyvät vain Termixin sulkemiseen asti.",
+            "apiKeyCount_one": "{{count}} avain"
           }
         }
       },
@@ -8556,7 +8621,6 @@
         "clearChoice": "Tyhjennä",
         "proxyPathTarget": "kohde",
         "hostCopyName": "{{name}} (kopio)",
-        "moreOptions": "Lisää vaihtoehtoja",
         "moreOptionsHint": "Välityspalvelin, välittäjänä toimivat isäntäkonemiehet, port knocking, keepalive, tilan tarkistukset ja kytkin jokaiselle sovellukselle. Useimmat isäntäkonemiehet eivät tarvitse näitä.",
         "folderAndTags": "Kansio, tunnisteet ja muistiinpanot",
         "ipFamilyLabel": "IP-versio",
@@ -8564,7 +8628,8 @@
         "ipFamilyPreferIpv6": "Suosi IPv6:ta",
         "ipFamilyIpv4": "Vain IPv4",
         "ipFamilyIpv6": "Vain IPv6",
-        "ipFamilyDesc": "Mikä osoite käytetään, kun isäntänimellä on sekä IPv4- että IPv6-osoitteet. Ei käytetävässä välityspalvelimen tai välityspalvelimen kautta."
+        "ipFamilyDesc": "Mikä osoite käytetään, kun isäntänimellä on sekä IPv4- että IPv6-osoitteet. Ei käytetävässä välityspalvelimen tai välityspalvelimen kautta.",
+        "moreOptions": "Lisää vaihtoehtoja"
       },
       "permissions": {
         "branding": {
@@ -8601,7 +8666,6 @@
         "modeDesc": "Missä Docker, Tiedostot ja muut työkalupainikkeet avautuvat. Isäntäsivu pitää kaikki isännän työkalut yhdessä välilehdessä. Vaihtoehdossa Vain isäntäsivu isäntäriveillä ei ole yhdistämispainikkeita, ja klikkaus avaa isännän sivun.",
         "modeTab": "Oma välilehti",
         "modePage": "Isäntäsivu",
-        "rowButtons": "Painikkeet isäntäriveillä",
         "modeOnly": "Vain isäntäsivu",
         "clickOpens": "Työkalu avaamiseen",
         "hostClickSettings": "Isännän napsauttaminen",
@@ -8611,16 +8675,69 @@
         "clickOpensDesc": "Mikä toiminto isännän napsautus suorittaa. Voit valita toisen vaihtoehdon yhdelle isännälle sen valikosta.",
         "clickAuto": "Ensimmäinen yhteysmenetelmä",
         "useDefaultNamed": "Oletus ({{name}})",
-        "useDefaultButtons": "Käytä oletuspainikkeita",
-        "perHostHint": "Muuta niitä yhdelle isännälle käyttämällä Isäntäriveiden painikkeet -asetusta sen valikosta.",
         "moreTools": "Lisää työkaluja",
-        "more": "Lisää"
+        "more": "Lisää",
+        "rowButtons": "Painikkeet isäntäriveillä",
+        "useDefaultButtons": "Käytä oletuspainikkeita",
+        "perHostHint": "Muuta niitä yhdelle isännälle käyttämällä Isäntäriveiden painikkeet -asetusta sen valikosta."
       }
     },
     "classic-themes": {
       "plugin": {
         "name": "Klassiset teemat",
         "description": "Tumma ja vaalea teema, jotka seuraavat järjestelmää, sekä teematieostoja omia värejäsi varten."
+      }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Pilvipalveluntarjoajat"
+      },
+      "permissions": {
+        "view": {
+          "title": "Näe pilvitilit"
+        },
+        "manage": {
+          "title": "Hallinnoi pilvitilejä"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Pääsyavaimen tunniste",
+        "secretAccessKey": "Salainen pääsyavain",
+        "service": "Palvelu",
+        "tenantId": "Maksajan tunnus",
+        "clientId": "Asiakastunnus",
+        "clientSecret": "Asiakassalaisuus",
+        "subscriptionId": "Tilauksen tunnus",
+        "serviceAccount": "Palvelutilin avain (JSON)",
+        "token": "API-tunniste",
+        "tenancyId": "Maksajan OCID",
+        "userId": "Käyttäjän OCID",
+        "fingerprint": "API-avaimen sormenjälki",
+        "privateKey": "Yksityinen avain (PEM)",
+        "secretKey": "Salainen avain",
+        "address": "Käytettävä osoite"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 ja Lightsail"
+      },
+      "addresses": {
+        "public-first": "Julkinen, muuten yksityinen",
+        "public": "Vain julkinen",
+        "private": "Vain yksityinen"
       }
     },
     "homepage": {
@@ -8970,7 +9087,8 @@
         "headscale": "Headscale"
       },
       "fields": {
-        "apiKey": "API-avain"
+        "apiKey": "API-avain",
+        "address": "Käytettävä osoite"
       }
     },
     "opkssh": {
@@ -9055,8 +9173,9 @@
         "provisioner": "OIDC-provisionerin nimi",
         "requireUsername": "Vaadi isäntäkäyttäjänimi sertifikaattiin",
         "requireUsernameHint": "Kytke pois päältä, jos CA-sertifikaattisi sisältää muita päämääriä ja palvelin kartoittaa ne kirjautumisnimeksi, esimerkiksi AuthorizedPrincipalsFile:n avulla.",
-        "required": "Vaadittu",
-        "server": "Palvelin"
+        "server": "Palvelin",
+        "editTitle": "Muokkaa kohdetta {{name}}",
+        "required": "Vaadittu"
       },
       "hosts": {},
       "dialog": {
@@ -9241,7 +9360,14 @@
         "unlockedAs": "Avattu lukitus käyttäjänä {{email}} asti {{until}}",
         "retry": "Lukitus avattu. Yhdistä isäntään uudelleen.",
         "none": "Ei salvasa, jonka lukitus avattaisiin",
-        "noneHint": "Pyydä ylläpitäjää lisäämään Bitwarden- tai Vaultwarden-lähde, jossa jokainen käyttäjä kirjautuu sisään."
+        "noneHint": "Pyydä ylläpitäjää lisäämään Bitwarden- tai Vaultwarden-lähde, jossa jokainen käyttäjä kirjautuu sisään.",
+        "failed": "Kirjautuminen epäonnistui"
+      },
+      "name": "Nimi",
+      "editTitle": "Muokkaa kohdetta {{name}}",
+      "editor": {
+        "password": "Salasana",
+        "passphrase": "Avaimen salasanake (Valinnainen)"
       },
       "kdbxUrlLabel": "Tiedoston osoite",
       "awsEndpointLabel": "Päätepiste",
@@ -9288,6 +9414,9 @@
         "roleMap": "Ryhmäroolit",
         "roleMapDesc": "Yksi ryhmä:rooli per rivi. Ryhmä voi olla sen cn tai täydellinen DN. Käyttäjät saavat roolin kirjautuessaan, kun he ovat ryhmässä, ja menettävät sen poistuessaan ryhmästä. Vaatii ryhmähakemisen perustan."
       },
+      "test": {
+        "connect": "Yhteyttä ei voitu muodostaa"
+      },
       "plugin": {
         "name": "LDAP",
         "description": "Kirjaudu sisään LDAP- tai Active Directory-käyttäjätunnuksella ja salasanalla."
@@ -9307,12 +9436,16 @@
             "label": "Salli \"Muista minut\"",
             "description": "Kun muista-laite on pois päältä, kirjautumisessa ei näytä \"Muista minut\"-vaihtoehtoa ja aiemmin muistetuilla laitteilla kirjautuminen vaatii aina toisen todennustavan."
           },
+          "newDeviceNotice": {
+            "label": "Ilmoitus uudesta laitteesta",
+            "description": "Lähetä käyttäjille ilmoitus, kun joku kirjautuu heidän tililleen laitteelta, jota järjestelmä ei ole aiemmin nähnyt. Kukin käyttäjä voi sammuttaa tämän ilmoituksen itselleen."
+          },
           "secondFactor": {
+            "label": "Vaadi kaksivaiheinen kirjautuminen",
             "description": "Käyttäjien, joilla ei ole toista todennustapaa, on määritettävä se kirjautumisen jälkeen ennen Termixin käyttöä. PIN-koodilla tai sormenjäljellä tehty passkey-kirjautuminen kelpaa.",
             "off": "Pois päältä",
             "newDevice": "Uudella laitteella",
-            "always": "Jokaisella kirjautumisella",
-            "label": "Vaadi kaksivaiheinen kirjautuminen"
+            "always": "Jokaisella kirjautumisella"
           },
           "connectFactor": {
             "label": "Pyydä toinen todennustapa ennen yhteyden muodostamista",
@@ -9328,6 +9461,12 @@
         "host": {
           "requireConnectFactor": {
             "label": "Pyydä toinen todennustapa ennen yhteyden muodostamista"
+          }
+        },
+        "user": {
+          "newDeviceNotice": {
+            "label": "Ilmoita minulle uudesta laitteesta",
+            "description": "Saat ilmoituksen, kun joku kirjautuu tilillesi laitteelta, jota järjestelmä ei ole aiemmin nähnyt."
           }
         }
       }
@@ -9367,7 +9506,53 @@
       },
       "forwarding": {
         "token": "Bearer-token",
-        "alertHint": "Lähetä ilmoitus ylläpitäjille, kun kerääjä lopettaa merkintöjen vastaanottamisen, ja uudelleen, kun se toimii jälleen."
+        "alertHint": "Lähetä ilmoitus ylläpitäjille, kun kerääjä lopettaa merkintöjen vastaanottamisen, ja uudelleen, kun se toimii jälleen.",
+        "on": "Päällä"
+      }
+    },
+    "web-endpoint": {
+      "settings": {
+        "admin": {
+          "allowServerTargets": {
+            "label": "Salli Termixin yhdistää isäntiin suoraan"
+          }
+        }
+      },
+      "tab": {
+        "noHost": "Palainta ei valittu",
+        "editHost": "Muokkaa isäntää",
+        "back": "Takaisin",
+        "reload": "Lataa uudelleen",
+        "requestAccess": "Pyydä pääsyä",
+        "verifyAccess": "Vahvista henkilöllisyytesi"
+      },
+      "refused": {
+        "hostKeyNew": "Tämän palvelimen SSH-avainta ei ole vielä luotettu. Avaa tähän palvelimeen yhdistävä terminaali kerran, varmista avain ja luota siihen, ja yritä sitten uudelleen.",
+        "hostKeyChanged": "Tämän isäntälaitteen SSH-avain on muuttunut. Avaa isäntälaitteeseen päätteen yhteys, tarkista ja hyväksy uusi avain, ja yritä uudelleen täällä."
+      },
+      "signIn": {
+        "username": "Käyttäjänimi",
+        "password": "Salasana"
+      },
+      "form": {
+        "name": "Nimi",
+        "port": "Portti",
+        "path": "Polku",
+        "routes": {
+          "auto": "Automaattinen"
+        }
+      }
+    },
+    "serial": {
+      "connection": "Yhteys",
+      "connect": "Yhdistä",
+      "port": "Portti",
+      "refreshPorts": "Päivitä portit",
+      "parity": {
+        "none": "Ei mitään"
+      },
+      "flowControl": {
+        "none": "Ei mitään"
       }
     },
     "session-recording": {
@@ -9375,7 +9560,38 @@
         "name": "Istunnon tallennus"
       },
       "live": {
-        "on": "Nauhoitus"
+        "on": "Nauhoitus",
+        "requiredHint": "Ylläpitäjä on vaatinut tallennuksen tälle palvelimelle"
+      },
+      "list": {
+        "title": "Nauhoitukset",
+        "host": "Isäntä",
+        "type": "Tyyppi",
+        "started": "Aloitettu",
+        "size": "Koko",
+        "everyone": "Kaikki",
+        "onHold": "Pannaattuna",
+        "holdOn": "Aseta pannaattuna",
+        "holdOff": "Poista pannaus",
+        "delete": "Poista",
+        "retry": "Yritä uudelleen"
+      },
+      "type": {
+        "serial": "Sarja"
+      },
+      "player": {
+        "pause": "Keskeytä",
+        "copied": "Kopioitu",
+        "copyLink": "Kopioi linkki",
+        "linkCopied": "Linkki kopioitu",
+        "verify": "Tarkista muutokset"
+      },
+      "access": {
+        "time": "Aika"
+      },
+      "export": {
+        "title": "Vie",
+        "text": "Teksti"
       },
       "permissions": {
         "view": {
@@ -9424,56 +9640,36 @@
         }
       }
     },
-    "cloud-providers": {
-      "plugin": {
-        "name": "Pilvipalveluntarjoajat"
+    "proxmox": {
+      "console": "Konsoli",
+      "refresh": "Päivitä",
+      "retry": "Yritä uudelleen",
+      "columns": {
+        "name": "Nimi",
+        "id": "Tunniste",
+        "type": "Tyyppi",
+        "state": "Tila",
+        "node": "Solmu",
+        "host": "Isäntä"
+      },
+      "state": {
+        "running": "Käynnissä",
+        "stopped": "Pysäytetty",
+        "paused": "Keskeytetty",
+        "working": "Käynnissä"
+      },
+      "actions": {
+        "start": "Käynnistä",
+        "shutdown": "Sammuta"
+      },
+      "import": {
+        "menuItem": "Tuo Proxmoxista"
       },
       "permissions": {
-        "view": {
-          "title": "Näe pilvitilit"
-        },
-        "manage": {
-          "title": "Hallinnoi pilvitilejä"
+        "guests": {
+          "title": "Hallitse Proxmox-vieraita",
+          "description": "Käynnistä, pysäytä ja käynnistä uudelleen virtuaalikoneet ja kontit niillä Proxmox-solmuilla, joita voit muokata."
         }
-      },
-      "providers": {
-        "aws": "Amazon Web Services",
-        "azure": "Microsoft Azure",
-        "gcp": "Google Cloud",
-        "digitalocean": "DigitalOcean",
-        "hetzner": "Hetzner Cloud",
-        "linode": "Linode (Akamai)",
-        "vultr": "Vultr",
-        "oracle": "Oracle Cloud",
-        "scaleway": "Scaleway",
-        "upcloud": "UpCloud"
-      },
-      "fields": {
-        "accessKeyId": "Pääsyavaimen tunniste",
-        "secretAccessKey": "Salainen pääsyavain",
-        "service": "Palvelu",
-        "tenantId": "Maksajan tunnus",
-        "clientId": "Asiakastunnus",
-        "clientSecret": "Asiakassalaisuus",
-        "subscriptionId": "Tilauksen tunnus",
-        "serviceAccount": "Palvelutilin avain (JSON)",
-        "token": "API-tunniste",
-        "tenancyId": "Maksajan OCID",
-        "userId": "Käyttäjän OCID",
-        "fingerprint": "API-avaimen sormenjälki",
-        "privateKey": "Yksityinen avain (PEM)",
-        "secretKey": "Salainen avain",
-        "address": "Käytettävä osoite"
-      },
-      "services": {
-        "ec2": "EC2",
-        "lightsail": "Lightsail",
-        "both": "EC2 ja Lightsail"
-      },
-      "addresses": {
-        "public-first": "Julkinen, muuten yksityinen",
-        "public": "Vain julkinen",
-        "private": "Vain yksityinen"
       }
     },
     "session-sharing": {
@@ -9489,11 +9685,14 @@
       },
       "dialog": {
         "title": "Jaa istunto",
+        "password": "Salasana",
+        "optional": "Valinnainen",
         "create": "Luo linkki",
         "failed": "Jakamisen luonti epäonnistui",
         "link": "Linkki",
         "someone": "Käyttäjä",
         "copied": "Linkki kopioitu leikepöydälle",
+        "copyFailed": "Linkkiä ei voitu kopioida",
         "current": "Aktiiviset jakamiset",
         "endFailed": "Jakamisen peruutus epäonnistui"
       },
@@ -9539,7 +9738,24 @@
         "staging": "Let's Encrypt (testiympäristö)",
         "custom": "Mukautettu ACME-hakemisto"
       },
-      "directory": "ACME-hakemiston URL-osoite"
+      "directory": "ACME-hakemiston URL-osoite",
+      "turnOff": "Ota pois käytöstä"
+    },
+    "wake-on-lan": {
+      "wake": "Herätä",
+      "form": {
+        "server": "Termix-palvelin"
+      },
+      "settings": {
+        "host": {
+          "macAddress": {
+            "label": "MAC-osoite"
+          },
+          "broadcastAddress": {
+            "label": "Lähetysohjeistettu osoite"
+          }
+        }
+      }
     }
   },
   "jobs": {
@@ -9654,7 +9870,6 @@
     "duplicateTab": "Monista välilehti",
     "pin": "Kiinnitä sivupalkkiin",
     "unpin": "Irrota kiinnitys",
-    "morePages": "Lisää sivuja",
     "pluginPages": "Liitännäissivut",
     "findAnything": "Etsi mitä tahansa",
     "addHost": "Uusi isäntäpalvelin",
@@ -9665,7 +9880,7 @@
     "hostMenu": "Isäntäpalvelimen valikko",
     "connected": "yhteydessä",
     "disconnected": "katkaistu",
-    "connectedSince": "Yhteydessä {{time}} lähtien",
+    "address": "Osoite",
     "copyAddress": "Kopioi osoite",
     "reconnect": "Yhdistä uudelleen",
     "disconnect": "Katkaise yhteys",
@@ -9701,24 +9916,18 @@
       "placement": "Sijoitus",
       "tabBar": "Välilehtipalkki",
       "tabBarDesc": "Näytä avoimet sivut ja isäntäpalvelimet yläreunassa.",
+      "preview": "Esikatselu",
       "toolRow": "Isäntätyökalut",
       "toolRowDesc": "Sijoita työkalut aktiivisen isäntäpalvelimen ylä- tai vieressä.",
-      "toolRowTop": "Ylärivi",
-      "toolRowLeft": "Vasemmanpuoleinen lista",
       "sidebarSide": "Sivupalkin sijainti",
       "sidebarSideDesc": "Valitse, kummalla puolella isäntäpalvelinten puurakenne näkyy.",
       "left": "Vasen",
       "right": "Oikea",
-      "pageList": "Sivut",
-      "pageListDesc": "Valitse, miten sivut näkyvät isäntäpalvelinten yläpuolella.",
-      "pageListList": "Sivulistaus",
-      "pageListButton": "Lisää-sivuja-painike",
       "firstTool": "Ensimmäinen työkalu",
       "firstToolDesc": "Valitse, mikä avautuu isäntäpalvelinta valittaessa.",
       "firstToolDefault": "Isäntäpalvelimen oletus",
       "show": "Näkyvyys",
       "pinnedPages": "Kiinnitetyt sivut",
-      "pinnedPagesDesc": "Näytä kiinnittämäsi sivut.",
       "openInTree": "Avoimet kohteet",
       "openInTreeDesc": "Merkitse avoimet isäntäpalvelimet ja listaa avoimet sivut.",
       "bottomBar": "Alapalkki",
@@ -9729,12 +9938,22 @@
       "pluginBadgesDesc": "Näytä liitännäisilmaisin isäntäpalvelimiriveillä.",
       "hostMenuButton": "Isäntävalikon painike",
       "hostMenuButtonDesc": "Painike jokaisella isäntäpalvelimirivillä, joka avaa saman valikon kuin hiiren oikea painike.",
-      "phoneNote": "Puhelimissa käytetään koko näytön isäntäpalvelinlistaa."
+      "phoneNote": "Puhelimissa käytetään koko näytön isäntäpalvelinlistaa.",
+      "toolRowTop": "Ylärivi",
+      "toolRowLeft": "Vasemmanpuoleinen lista",
+      "pageList": "Sivut",
+      "pageListDesc": "Valitse, miten sivut näkyvät isäntäpalvelinten yläpuolella.",
+      "pageListList": "Sivulistaus",
+      "pageListButton": "Lisää-sivuja-painike",
+      "pinnedPagesDesc": "Näytä kiinnittämäsi sivut."
     },
     "delayMs": "{{ms}} ms",
-    "delay": "Viive {{ms}} ms",
     "updateReady": "Päivitys valmis",
-    "whatsNew": "Mitä uutta"
+    "whatsNew": "Mitä uutta",
+    "sync": "Synkronointi",
+    "morePages": "Lisää sivuja",
+    "connectedSince": "Yhteydessä {{time}} lähtien",
+    "delay": "Viive {{ms}} ms"
   },
   "hostTools": {
     "connectFromDesktop": "Yhdistä (työpöytä)",
@@ -9758,13 +9977,10 @@
     "discard": "Hylkää",
     "fixErrors_one": "Korjaa {{count}} ongelma tallentaaksesi",
     "fixErrors_other": "Korjaa {{count}} ongelmaa tallentaaksesi",
-    "hasErrors": "Sisältää ongelmia",
     "hostGone": "Tätä isäntäpalvelinta ei enää ole olemassa",
     "jumpNumber": "Väli-isäntäpalvelin {{number}}",
     "keyFromFile": "Lataa tiedostosta",
-    "nameOptional": "Nimi (valinnainen)",
     "otherMethods": "Muut menetelmät",
-    "parts": "Isäntäpalvelimen asetukset",
     "passwordOptional": "Salasana (valinnainen)",
     "path": "Polku",
     "port": "Portti",
@@ -9773,8 +9989,6 @@
     "removeTag": "Poista tunniste {{tag}}",
     "saveAndConnect": "Tallenna ja yhdistä",
     "shareHost": "Jaa isäntä",
-    "type": "Tyyppi",
-    "types": "Yhteyden tyypit",
     "variableName": "Nimi",
     "variableValue": "Arvo",
     "test": {
@@ -9801,7 +10015,13 @@
       "tunnels": "Tunnelit",
       "network": "Välityspalvelimet ja välityspalvelin",
       "sharing": "Jakaminen"
-    }
+    },
+    "pinToTop": "Kiinnitä yläosaan",
+    "hasErrors": "Sisältää ongelmia",
+    "nameOptional": "Nimi (valinnainen)",
+    "parts": "Isäntäpalvelimen asetukset",
+    "type": "Tyyppi",
+    "types": "Yhteyden tyypit"
   },
   "sharing": {
     "deviceLogin": {
@@ -9811,6 +10031,27 @@
   },
   "uiFont": {
     "label": "Käyttöliittymän fontti",
-    "hint": "Vaihtaa sovelluksen käyttöliittymän fonttia. Terminaaliprofiilit säilyttävät omat fonttiasetuksensa."
+    "hint": "Vaihtaa sovelluksen käyttöliittymän fonttia. Terminaaliprofiilit säilyttävät omat fonttiasetuksensa.",
+    "custom": "Mukautettu"
+  },
+  "hostSources": {
+    "name": "Nimi",
+    "type": "Tyyppi",
+    "pickHost": "Valitse isäntäkonemeka",
+    "hosts": "Isännät",
+    "status": "Tila",
+    "syncing": "Synkronoidaan",
+    "never": "Ei vielä synkronoitu",
+    "syncNow": "Synkronoi nyt",
+    "source": "Lähde",
+    "editTitle": "Muokkaa kohdetta {{name}}",
+    "login": "Kirjaudu sisään",
+    "sync": "Synkronointi",
+    "gone": {
+      "keep": "Säilytä isäntä",
+      "delete": "Poista isäntä"
+    },
+    "willLink": "Linkit kohteeseen {{name}}",
+    "noMatch": "Ei osumia"
   }
 }

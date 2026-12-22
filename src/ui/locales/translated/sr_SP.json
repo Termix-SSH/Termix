@@ -16,15 +16,14 @@
     "online": "На мрежи",
     "offline": "Иван мреже",
     "unknown": "Статус непознат",
-    "liveCards": "Картице уживо",
-    "liveCardsHint": "Статистике и друге картице које читају са хоста.",
-    "showLiveCards": "Прикажи картице уживо",
     "containers": "Контејнери",
     "noContainers": "Нема контејнера",
-    "showContainers": "Прикажи контејнере",
     "openDocker": "Отвори Docker",
+    "kernel": "Језгро",
+    "tools": "Алати",
     "move": "Премести у фасциклу",
     "addTag": "Додај ознаку",
+    "importExport": "Увоз / Извоз",
     "saveFailed": "Није могуће сачувати промене хоста",
     "deleteSelected": "Обрисати {{count}} изабраних хостова?",
     "name": "Име",
@@ -42,7 +41,11 @@
     "import": "Увоз",
     "empty": "Још нема хостова",
     "noMatch": "Нема поклопних хостова",
-    "selected": "Изабрано ({{count}})"
+    "selected": "Изабрано ({{count}})",
+    "liveCards": "Картице уживо",
+    "liveCardsHint": "Статистике и друге картице које читају са хоста.",
+    "showLiveCards": "Прикажи картице уживо",
+    "showContainers": "Прикажи контејнере"
   },
   "connection": {
     "retryingIn": "Понован за {{seconds}}с ({{attempt}}/{{max}})",
@@ -52,9 +55,12 @@
     "failed": "Није могуће успоставити везу",
     "failedRetrying": "Веза није успостављена, покушава се поново",
     "retryNow": "Покушај поново сада",
-    "log": "Лог",
     "logEmpty": "Још ништа није забележено",
-    "copyLog": "Копирај лог"
+    "copyLog": "Копирај лог",
+    "retry": "Покушај поново",
+    "cancel": "Откажи",
+    "editHost": "Уреди хост",
+    "log": "Лог"
   },
   "credentials": {
     "folders": "Фасцикле",
@@ -174,7 +180,6 @@
     "columnUsedBy": "Користи",
     "copyPublicKey": "Копирај јавни кључ",
     "deleteSelected_one": "Обрисати {{count}} акредитив?",
-    "deleteSelected_few": "Обрисати {{count}} акредитива?",
     "deleteSelected_other": "Обрисати {{count}} акредитива?",
     "deployTitle": "Постави јавни кључ на хост",
     "deployHost": "Хост",
@@ -188,7 +193,6 @@
     "emptyHint": "Још нема акредитива. Додајте један да се пријавите на много хостова са истом лозинком или кључем.",
     "noMatch": "Ништа се не поклапа",
     "hostCount_one": "{{count}} хост",
-    "hostCount_few": "{{count}} хоста",
     "hostCount_other": "{{count}} хостова",
     "keyKind": "Врста кључа",
     "loadFailed": "Није могуће учитати акредитиве",
@@ -204,12 +208,16 @@
       "key": "Кључ",
       "certificate": "Сертификат"
     },
-    "deployNewKey": "Кључ хоста још није поверљив. Повежите се са хостом једном да бисте га проверили, па покушајте поново."
+    "deployNewKey": "Кључ хоста још није поверљив. Повежите се са хостом једном да бисте га проверили, па покушајте поново.",
+    "sectionGeneral": "Опште",
+    "deleteSelected_few": "Обрисати {{count}} акредитива?",
+    "hostCount_few": "{{count}} хоста"
   },
   "versionCheck": {
     "updateLinkLabel": "Доступно ажурирање. Отворите белешке о издању на GitHub-у"
   },
   "common": {
+    "actions": "Акције",
     "showPassword": "Прикажи лозинку",
     "hidePassword": "Сакриј лозинку",
     "scrollTabsLeft": "Помери табове лево",
@@ -271,7 +279,8 @@
     "selectRow": "Изабери ред",
     "resizeColumn": "Промени величину колоне",
     "next": "Следеће",
-    "previous": "Претходно"
+    "previous": "Претходно",
+    "logout": "Одјави се"
   },
   "firstRun": {
     "label": "Прво покретање",
@@ -335,23 +344,24 @@
     "connections": "Везе",
     "reconnectDisconnectedTerminals": "Повези све прекинуте терминале",
     "reconnectingTerminals_one": "Повезивање {{count}} терминала",
-    "reconnectingTerminals_few": "Повезивање {{count}} терминала",
     "reconnectingTerminals_other": "Повезивање {{count}} терминала",
     "noDisconnectedTerminals": "Нема прекинутих терминала спремно за поновно повезивање",
     "reconnectTerminalsFailed_one": "Није могуће покренути поновно повезивање {{count}} терминала",
-    "reconnectTerminalsFailed_few": "Није могуће покренути поновно повезивање {{count}} терминала",
     "reconnectTerminalsFailed_other": "Није могуће покренути поновно повезивање {{count}} терминала",
     "fullscreenUnsupported": "Цео екран није подржан у овом прегледачу",
     "fullscreenFailed": "Није могуће укључити/искључити цео екран",
     "confirmCloseHost": "Затвори {{host}}?",
     "hiddenCount_one": "{{count}} сакривено",
-    "hiddenCount_few": "{{count}} сакривена",
     "hiddenCount_other": "{{count}} сакривено",
     "settings": "Подешавања",
     "manage": "Управљај",
     "plugins": "Прилози",
     "moveUp": "Помери нагоре",
-    "moveDown": "Помери надоле"
+    "moveDown": "Помери надоле",
+    "theme": "Тема",
+    "reconnectingTerminals_few": "Повезивање {{count}} терминала",
+    "reconnectTerminalsFailed_few": "Није могуће покренути поновно повезивање {{count}} терминала",
+    "hiddenCount_few": "{{count}} сакривена"
   },
   "hosts": {
     "hosts": "Хостови",
@@ -403,7 +413,6 @@
     "keepEditing": "Настави уређивање",
     "discardChanges": "Одбаци промене",
     "movedToFolder_one": "Премештен {{count}} хост у \"{{folder}}\"",
-    "movedToFolder_few": "Премештено {{count}} хостова у \"{{folder}}\"",
     "movedToFolder_other": "Премештено {{count}} хостова у \"{{folder}}\"",
     "editHostTooltip": "Уреди хост",
     "behavior": "Понашање",
@@ -604,7 +613,6 @@
     "expandSubHosts": "Прошири подхостове",
     "cannotNestUnderDescendant": "Не можете угнездити хост испод сопственог подхоста",
     "movedToParent_one": "Премештен {{count}} хост испод \"{{parent}}\"",
-    "movedToParent_few": "Премештено {{count}} хостова испод \"{{parent}}\"",
     "movedToParent_other": "Премештено {{count}} хостова испод \"{{parent}}\"",
     "newFolder": "Нови фолдер",
     "createFolderTitle": "Креирај фолдер",
@@ -634,7 +642,6 @@
     "failedToSaveFolder": "Није могуће сачувати фасциклу",
     "folderDeleted": "Обрисана фасцикла „{{name}}“",
     "deleteFolderConfirm_one": "Избрисати \"{{name}}\" и његов {{count}} хост? Ово се не може поништити.",
-    "deleteFolderConfirm_few": "Избрисати \"{{name}}\" и његових {{count}} хостова? Ово се не може поништити.",
     "deleteFolderConfirm_other": "Избрисати \"{{name}}\" и његових {{count}} хостова? Ово се не може поништити.",
     "failedToMoveHosts": "Није могуће померити хостове",
     "managedBanner": "Овај хост управља {{plugin}}. Измени га тамо. И даље га можеш закачити и преуредити.",
@@ -655,8 +662,6 @@
     "customizeSidebarDescription": "Изаберите како ће изгледати и функционисати листа хостова.",
     "customizeDensityTitle": "Густина",
     "customizeBehaviorTitle": "Понашање",
-    "connectBarTitle": "Трака за повезивање",
-    "connectBarDesc": "Изаберите које радње ће бити приказане као дугмад на хосту. Свака радња остаје у менију хоста.",
     "customizeSortHint": "Редослед сортирања и груписања налази се у менијима за сортирање и груписање у траци са алаткама.",
     "densityComfortableDesc": "Више детаља по хосту: адреса, ознаке и употреба ресурса.",
     "densityCompactDesc": "Један ред по хосту, за дуже листе.",
@@ -666,12 +671,6 @@
     "displayDensityCompact": "Компактно",
     "displayShowTags": "Прикажи ознаке",
     "displayTrayOnClick": "Отвори радње кликом (уместо преко)",
-    "actionsVisibility": "Приказ радњи хоста",
-    "actionsVisibilityDesc": "Изаберите када се радње хоста проширују. Изаберите клик да вратите претходно понашање кликом за проширење.",
-    "actionsAlways": "Увек видљиво",
-    "actionsOnly": "Само повезивање, остало кликом",
-    "actionsHover": "Прикажи преко",
-    "actionsClick": "Клик за проширење/скупљање",
     "openOnDoubleClick": "Отвори двоструким кликом",
     "openOnDoubleClickDesc": "Захтевајте двоструки клик за отварање сесије хоста уместо једног клика",
     "closeOnOpen": "Сакри бочну траку након отварања",
@@ -712,7 +711,6 @@
     "deleteCredentialConfirm": "Обрисати акредитив „{{name}}”?",
     "deletedCredential": "Обрисан {{name}}",
     "deleteHostsConfirm_one": "Избрисати {{count}} хост? Ово се не може поништити.",
-    "deleteHostsConfirm_few": "Избрисати {{count}} хостова? Ово се не може поништити.",
     "deleteHostsConfirm_other": "Избрисати {{count}} хостова? Ово се не може поништити.",
     "movedToRoot": "Премештено у корен",
     "addTagsPlaceholder": "Додај ознаке...",
@@ -758,22 +756,18 @@
     "failedToDeleteCredential2": "Неуспешно брисање акредитива",
     "noFolderOption": "(Без фолдера)",
     "nSelected_one": "{{count}} изабрано",
-    "nSelected_few": "{{count}} изабрана",
     "nSelected_other": "{{count}} изабрано",
     "featuresMenu": "Плугини",
     "moveMenu": "Помери",
     "connectSelected": "Повези се",
     "cancelSelection": "Откажи",
     "deletedCount_one": "Избрисан {{count}} хост",
-    "deletedCount_few": "Избрисано {{count}} хостова",
     "deletedCount_other": "Избрисано {{count}} хостова",
     "failedToDeleteCount_one": "Неуспешно брисање {{count}} хоста",
-    "failedToDeleteCount_few": "Неуспешно брисање {{count}} хостова",
     "failedToDeleteCount_other": "Неуспешно брисање {{count}} хостова",
     "duplicatedHost": "Дуплирано „{{name}}“",
     "failedToDuplicateHost": "Неуспешно дуплирање хоста",
     "updatedCount_one": "Ажуриран {{count}} хост",
-    "updatedCount_few": "Ажурирано {{count}} хостова",
     "updatedCount_other": "Ажурирано {{count}} хостова",
     "friendlyNameLabel": "Пријатељски назив",
     "descriptionLabel": "Опис",
@@ -815,7 +809,6 @@
     "shareFolder": "Дели фасциклу",
     "shareFolderTitle": "Дели фасциклу: {{name}}",
     "folderSharedSuccessfully_one": "Подељен {{count}} хост у фасцикли",
-    "folderSharedSuccessfully_few": "Подељено {{count}} хостова у фасцикли",
     "folderSharedSuccessfully_other": "Подељено {{count}} хостова у фасцикли",
     "failedToShareFolder": "Неуспешно дељење фасцикле",
     "sharing": {
@@ -899,12 +892,6 @@
     "arrangeUnlockedSwitchedToManual": "Пребацено на ручно сортирање да би ваш редослед остао непромењен",
     "dragToRearrange": "Превуците за преуређивање",
     "arrangeUnlocked": "Откључајте превлачење за преуређивање",
-    "webUiBindHostUnreachable": "Ваш прегледач не може да достигне 127.0.0.1 на машини која покрену Termix, па овај крајњи тачка неће учитати. Користите адресу на коју та машина одговара, као што је 0.0.0.0.",
-    "webUiBindHostSharesSessionCookie": "Из овог прегледача, пресмеравање би се достигло на истом hostname-у са којег се Termix сервира, па би тунелована услуга примала вашу Termix сесију. Колакови игноришу порт. Ова крајња тачка ће одбити да се отвори овде; ради из Termix десктоп апликације или када се Termix отвори на localhost.",
-    "webUiErrorLabelRequired": "Крајња тачка {{row}} захтева ознаку.",
-    "webUiErrorLabelDuplicate": "Свака крајња тачка мора имати различито име.",
-    "webUiErrorPortRange": "Крајња тачка {{row}} захтева порт између 1 и 65535.",
-    "webUiErrorPathInvalid": "Крајња тачка {{row}} има неважећу путању. Користите путању као /admin.",
     "copyViewUrlAction": "Копирај везу за {{name}}",
     "filterAuthAgent": "SSH Агент",
     "authTypeNeedsPlugin": "Овај хост користи {{type}}, што захтева {{plugin}}. Искључено је на овом серверу.",
@@ -928,7 +915,30 @@
       "title": "Отворити {{name}}?",
       "description": "Веза је затражила да се Termix повеже на овог хоста.",
       "confirm": "Повези се"
-    }
+    },
+    "movedToFolder_few": "Премештено {{count}} хостова у \"{{folder}}\"",
+    "movedToParent_few": "Премештено {{count}} хостова испод \"{{parent}}\"",
+    "deleteFolderConfirm_few": "Избрисати \"{{name}}\" и његових {{count}} хостова? Ово се не може поништити.",
+    "connectBarTitle": "Трака за повезивање",
+    "connectBarDesc": "Изаберите које радње ће бити приказане као дугмад на хосту. Свака радња остаје у менију хоста.",
+    "actionsVisibility": "Приказ радњи хоста",
+    "actionsVisibilityDesc": "Изаберите када се радње хоста проширују. Изаберите клик да вратите претходно понашање кликом за проширење.",
+    "actionsAlways": "Увек видљиво",
+    "actionsOnly": "Само повезивање, остало кликом",
+    "actionsHover": "Прикажи преко",
+    "actionsClick": "Клик за проширење/скупљање",
+    "deleteHostsConfirm_few": "Избрисати {{count}} хостова? Ово се не може поништити.",
+    "nSelected_few": "{{count}} изабрана",
+    "deletedCount_few": "Избрисано {{count}} хостова",
+    "failedToDeleteCount_few": "Неуспешно брисање {{count}} хостова",
+    "updatedCount_few": "Ажурирано {{count}} хостова",
+    "folderSharedSuccessfully_few": "Подељено {{count}} хостова у фасцикли",
+    "webUiBindHostUnreachable": "Ваш прегледач не може да достигне 127.0.0.1 на машини која покрену Termix, па овај крајњи тачка неће учитати. Користите адресу на коју та машина одговара, као што је 0.0.0.0.",
+    "webUiBindHostSharesSessionCookie": "Из овог прегледача, пресмеравање би се достигло на истом hostname-у са којег се Termix сервира, па би тунелована услуга примала вашу Termix сесију. Колакови игноришу порт. Ова крајња тачка ће одбити да се отвори овде; ради из Termix десктоп апликације или када се Termix отвори на localhost.",
+    "webUiErrorLabelRequired": "Крајња тачка {{row}} захтева ознаку.",
+    "webUiErrorLabelDuplicate": "Свака крајња тачка мора имати различито име.",
+    "webUiErrorPortRange": "Крајња тачка {{row}} захтева порт између 1 и 65535.",
+    "webUiErrorPathInvalid": "Крајња тачка {{row}} има неважећу путању. Користите путању као /admin."
   },
   "splitScreen": {
     "title": "Подељен екран",
@@ -957,7 +967,6 @@
     "layouts": "Распоређивања",
     "applyLayout": "Промени распоред",
     "maxPanes_one": "Пodela може да садржи до {{count}} панела",
-    "maxPanes_few": "Пodela може да садржи до {{count}} панела",
     "maxPanes_other": "Пodela може да садржи до {{count}} панела",
     "dropSplit": "Остави у подељени екран",
     "dropHere": "Остави да се прикаже овде",
@@ -974,7 +983,8 @@
       "grid4": "Мрежа од четири",
       "grid5": "Три преко два",
       "grid6": "Мрежа од шест"
-    }
+    },
+    "maxPanes_few": "Пodela може да садржи до {{count}} панела"
   },
   "sshAuth": {
     "totpRequired": "Потребна је двофакторска аутентификација",
@@ -1087,9 +1097,9 @@
       "stepExpired": "Ова пријава је трајала предуго. Почните поново.",
       "tooMany": "Превише покушаја. Саčekajte тренутак и покушајте поново.",
       "tooManyWait_one": "Превише покушаја. Покушајте поново за {{count}} минут.",
-      "tooManyWait_few": "Превише покушаја. Покушајте поново за {{count}} минута.",
       "tooManyWait_other": "Превише покушаја. Покушајте поново за {{count}} минута.",
-      "noServer": "Не могу да стигнем до сервера. Проверите везу."
+      "noServer": "Не могу да стигнем до сервера. Проверите везу.",
+      "tooManyWait_few": "Превише покушаја. Покушајте поново за {{count}} минута."
     },
     "server": {
       "starting": "Termix се покреће",
@@ -1180,9 +1190,9 @@
     "enterPassword": "Унесите своју лозинку",
     "credentialName": "нпр. Производни SSH кључ",
     "hostAddress": "10.0.0.1 или example.com",
-    "hostName": "нпр. Веб сервер производња",
     "optionalDetails": "Опционе детаље...",
-    "sshUsername": "нпр. root или deploy"
+    "sshUsername": "нпр. root или deploy",
+    "hostName": "нпр. Веб сервер производња"
   },
   "dashboard": {
     "updateAvailable": "Доступно ажурирање",
@@ -1226,20 +1236,23 @@
       "remove": "Уклони"
     },
     "fleet": {
+      "version": "Верзија",
+      "uptime": "Време рада",
+      "database": "База података",
+      "error": "Грешка",
       "online": "Онлајн",
       "offline": "Офлајн",
-      "cpuHot": "Прегрејане CPU јединице",
-      "memoryHot": "Прегрејана меморија",
-      "calm": "Ништа изнад 75%",
       "up": "Активно {{time}}",
       "databaseOk": "База података је у реду",
-      "databaseError": "Грешка базе података"
+      "databaseError": "Грешка базе података",
+      "cpuHot": "Прегрејане CPU јединице",
+      "memoryHot": "Прегрејана меморија",
+      "calm": "Ништа изнад 75%"
     }
   },
   "dashboardTab": {
     "stable": "СТАБИЛНО",
     "hostCount_one": "{{count}} хост",
-    "hostCount_few": "{{count}} хоста",
     "hostCount_other": "{{count}} хостова",
     "clearActivityConfirm": "Очистити вашу недавну активност?",
     "clear": "Очисти",
@@ -1248,31 +1261,20 @@
     "resetConfirm": "Ресетовати таблу на подразумевани распоред?",
     "help": "Помоћ",
     "dropHere": "Још нема картица. Додајте их преко опције Уреди.",
-    "noHostsConfigured": "Није конфигурисан ниједан хост"
+    "noHostsConfigured": "Није конфигурисан ниједан хост",
+    "hostCount_few": "{{count}} хоста"
   },
   "admin": {
     "usersCount_one": "{{count}} корисник",
-    "usersCount_few": "{{count}} корисника",
-    "usersCount_other": "{{count}} корисника",
     "rolesCount_one": "{{count}} улога",
-    "rolesCount_few": "{{count}} улоге",
-    "rolesCount_other": "{{count}} улога",
     "apiKeysCount_one": "{{count}} кључ",
-    "apiKeysCount_few": "{{count}} кључа",
-    "apiKeysCount_other": "{{count}} кључева",
     "sessionsActive_one": "{{count}} активан",
-    "sessionsActive_few": "{{count}} активна",
-    "sessionsActive_other": "{{count}} активних",
     "hostsCount_one": "{{count}} хост",
-    "hostsCount_few": "{{count}} хостова",
     "hostsCount_other": "{{count}} хостова",
     "credentialsCount_one": "{{count}} акредитив",
-    "credentialsCount_few": "{{count}} акредитива",
     "credentialsCount_other": "{{count}} акредитива",
     "rolePermissions": {
       "count_one": "{{count}} дозвола",
-      "count_few": "{{count}} дозволе",
-      "count_other": "{{count}} дозвола",
       "groups": {
         "hosts": "Хостови",
         "credentials": "Акредитиви",
@@ -1283,7 +1285,9 @@
       "pluginDisabled": "Прикључак је онемогућен",
       "save": "Сачувај",
       "saveError": "Неуспешно чување дозвола улоге",
-      "saved": "Дозволе улоге су сачуване"
+      "saved": "Дозволе улоге су сачуване",
+      "count_other": "{{count}} дозвола",
+      "count_few": "{{count}} дозволе"
     },
     "credentialStorageOff": "Сачување лозинки и кључева је искључено на овом серверу. Оставите их празним, а Termix ће вас питати при повезивању.",
     "hostTags": "Унапред дефинисани ознаке хостова",
@@ -1320,14 +1324,12 @@
     "allowRegistrationDesc": "Дозволи новим корисницима да се сами региструју помоћу корисничког имена и лозинке",
     "apiKeyDeleteFailed": "Неуспешно брисање API кључа",
     "apiKeyNoExpiry": "Без истека",
-    "apiKeysDocsLink": "Погледај документацију",
     "approveUser": "Одобри",
     "assignRoleFailed": "Неуспешно додељивање улоге",
     "auditLogClearFilters": "Очисти филтере",
     "auditLogEmpty": "Није пронађена ниједна ставка у аудитном дневнику",
     "auditLogFailed": "Није успело",
     "auditLogFilterAction": "Акција",
-    "auditLogFilterAll": "Све",
     "auditLogFilterFrom": "Од",
     "auditLogFilterResourceType": "Врста ресурса",
     "auditLogFilterStatus": "Статус",
@@ -1440,7 +1442,6 @@
     "logLevel": "Ниво дневника",
     "logLevelUpdateFailed": "Ажурирање нивоа бележења није успело",
     "manageApiKeys": "API кључеви",
-    "manageEditorBack": "Назад на податке корисника {{username}}",
     "manageTabAccess": "Приступ",
     "manageTabAccount": "Налог",
     "manageTabCredentials": "Акредитиви",
@@ -1517,7 +1518,6 @@
     "signupApproval": "Одобри нове SSO налоге",
     "signupApprovalDesc": "Особа која се први пут пријављује преко SSO или LDAP чека док администратор не одобри налог.",
     "sslCertExpiresAt": "Истиче {{date}}",
-    "sslDocsLink": "Погледај SSL документацију",
     "sslIssuer": "Издао {{issuer}}",
     "sslManualCert": "Сертификат (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1556,11 +1556,13 @@
     "userStatusPending": "Чека одобрење",
     "youBadge": "ВИ",
     "accessCount_one": "{{count}} дељење",
-    "accessCount_few": "{{count}} дељења",
     "accessCount_other": "{{count}} дељења",
+    "apiKeysCount_other": "{{count}} кључева",
     "inviteExpiresIn_one": "Истиче за {{count}} дан",
-    "inviteExpiresIn_few": "Истиче за {{count}} дана",
     "inviteExpiresIn_other": "Истиче за {{count}} дана",
+    "rolesCount_other": "{{count}} улога",
+    "sessionsActive_other": "{{count}} активних",
+    "usersCount_other": "{{count}} корисника",
     "authTypeLocal": "Локална",
     "authTypeDual": "Двострука аутентификација",
     "apiKeyScopeActionsRead": "Радње, само читање",
@@ -1576,7 +1578,19 @@
     "inviteState_used": "Искоришћено",
     "accessKind_host": "Домаћин",
     "accessKind_folder": "Фасцикла",
-    "accessKind_credential": "Акредитив"
+    "accessKind_credential": "Акредитив",
+    "usersCount_few": "{{count}} корисника",
+    "rolesCount_few": "{{count}} улоге",
+    "apiKeysCount_few": "{{count}} кључа",
+    "sessionsActive_few": "{{count}} активна",
+    "hostsCount_few": "{{count}} хостова",
+    "credentialsCount_few": "{{count}} акредитива",
+    "apiKeysDocsLink": "Погледај документацију",
+    "auditLogFilterAll": "Све",
+    "manageEditorBack": "Назад на податке корисника {{username}}",
+    "sslDocsLink": "Погледај SSL документацију",
+    "accessCount_few": "{{count}} дељења",
+    "inviteExpiresIn_few": "Истиче за {{count}} дана"
   },
   "newUi": {
     "sidebar": {
@@ -1641,7 +1655,6 @@
     },
     "import": "Увези",
     "export": "Извези",
-    "reset": "Ресетуј",
     "resetAll": "Ресетуј све",
     "range": "{{use}} (од {{min}} до {{max}})",
     "lowContrast": "{{fg}} на {{bg}} је тешко читљиво ({{ratio}}:1, потребно 4.5)",
@@ -1720,7 +1733,11 @@
       "line-height": "Висина линије",
       "shadow-menu": "Менији, искачући прозори и савети",
       "shadow-dialog": "Дијалози"
-    }
+    },
+    "theme": "Тема",
+    "preview": "Преглед",
+    "changed": "Измењено",
+    "reset": "Ресетуј"
   },
   "plugins": {
     "capabilities": {
@@ -1978,38 +1995,38 @@
       },
       "contributes": {
         "tabs_one": "{{count}} картица",
-        "tabs_few": "{{count}} картице",
         "tabs_other": "{{count}} картица",
         "panels_one": "{{count}} панел",
-        "panels_few": "{{count}} панела",
         "panels_other": "{{count}} панела",
         "dashboardCards_one": "{{count}} картица на табели",
-        "dashboardCards_few": "{{count}} картице на табели",
         "dashboardCards_other": "{{count}} картица на табели",
         "actions_one": "{{count}} акција",
-        "actions_few": "{{count}} акције",
         "actions_other": "{{count}} акција",
         "protocols_one": "{{count}} тип везе",
-        "protocols_few": "{{count}} типа везе",
         "protocols_other": "{{count}} типова везе",
         "auth_one": "{{count}} метод пријаве",
-        "auth_few": "{{count}} метода пријаве",
         "auth_other": "{{count}} метода пријаве",
         "settings_one": "Подешавања",
-        "settings_few": "Подешавања",
         "settings_other": "Подешавања",
         "hostCapability_one": "Подешавања хоста",
-        "hostCapability_few": "Подешавања хоста",
         "hostCapability_other": "Подешавања хоста",
         "permissions_one": "{{count}} дозвола улоге",
-        "permissions_few": "{{count}} дозволе улоге",
         "permissions_other": "{{count}} дозвола улоге",
         "keybindingActions_one": "{{count}} пречица",
-        "keybindingActions_few": "{{count}} пречице",
         "keybindingActions_other": "{{count}} пречица",
         "syncEntities_one": "Синхронизација десктопа",
-        "syncEntities_few": "Синхронизација десктопа",
-        "syncEntities_other": "Синхронизација десктопа"
+        "syncEntities_other": "Синхронизација десктопа",
+        "tabs_few": "{{count}} картице",
+        "panels_few": "{{count}} панела",
+        "dashboardCards_few": "{{count}} картице на табели",
+        "actions_few": "{{count}} акције",
+        "protocols_few": "{{count}} типа везе",
+        "auth_few": "{{count}} метода пријаве",
+        "settings_few": "Подешавања",
+        "hostCapability_few": "Подешавања хоста",
+        "permissions_few": "{{count}} дозволе улоге",
+        "keybindingActions_few": "{{count}} пречице",
+        "syncEntities_few": "Синхронизација десктопа"
       },
       "consent": {
         "enableTitle": "Омогући {{name}}?",
@@ -2048,16 +2065,16 @@
         "installedNotRunning": "{{name}} је инсталиран, али се није могао покренути. Отворите га да видите зашто.",
         "updated": "{{name}} је ажуриран на {{version}}",
         "updatedMany_one": "{{count}} додат је ажуриран",
-        "updatedMany_few": "{{count}} додатка су ажурирана",
         "updatedMany_other": "{{count}} додатака је ажурирано",
         "needsReview_one": "1 прикључак тражи нове дозволе. Прегледајте га да бисте га ажурирали.",
-        "needsReview_few": "{{count}} прикључка траже нове дозволе. Прегледајте сваки да бисте их ажурирали.",
         "needsReview_other": "{{count}} прикључака тражи нове дозволе. Прегледајте сваки да бисте их ажурирали.",
         "uninstalled": "{{name}} је деинсталиран",
         "dataDeleted": "Подаци за {{name}} су обрисани",
         "failedToStart": "{{name}} се није могао покренути. Отворите га да видите зашто.",
         "held": "{{name}} чека {{minutes}} минута пре него што промена ступи на снагу, како би други администратори могли да је виде",
-        "switched": "Пребацено {{name}}"
+        "switched": "Пребацено {{name}}",
+        "updatedMany_few": "{{count}} додатка су ажурирана",
+        "needsReview_few": "{{count}} прикључка траже нове дозволе. Прегледајте сваки да бисте их ажурирали."
       },
       "errors": {
         "generic": "Нешто је пошло по злу",
@@ -2088,17 +2105,17 @@
         "settings": "Подешавања",
         "files": "Фајлови",
         "rows_one": "{{count}} ред",
-        "rows_few": "{{count}} реда",
         "rows_other": "{{count}} редова",
         "secrets_one": "{{count}} тајна",
-        "secrets_few": "{{count}} тајне",
         "secrets_other": "{{count}} тајни",
         "migrations_one": "{{count}} миграција примењена",
-        "migrations_few": "{{count}} миграције примењене",
         "migrations_other": "{{count}} миграција примењено",
         "grants_one": "{{count}} могућност додељена",
-        "grants_few": "{{count}} могућности додељене",
-        "grants_other": "{{count}} могућности додељено"
+        "grants_other": "{{count}} могућности додељено",
+        "rows_few": "{{count}} реда",
+        "secrets_few": "{{count}} тајне",
+        "migrations_few": "{{count}} миграције примењене",
+        "grants_few": "{{count}} могућности додељене"
       },
       "install": "Инсталирај",
       "uninstall": "Деинсталирај",
@@ -2122,13 +2139,13 @@
       "pinnedTo": "Зафиксовано на {{version}}",
       "legacy": {
         "notice_one": "1 плугин је направљен за старију верзију Termix-а и остаје искључен док се не ажурира: {{names}}.",
-        "notice_few": "{{count}} плугина су направљена за старију верзију Termix-а и остају искључена док се не ажурирају: {{names}}.",
         "notice_other": "{{count}} плугина је направљено за старију верзију Termix-а и остаје искључено док се не ажурирају: {{names}}.",
         "why": "Направљени су за плугин API 1, који је радио унутар сервера. Termix сада покреће сваки плугин у сопственом процесу, па сваки треба верзију за плугин API 2. Ажурирајте званичне овде, а од аутора заједничког плугина затражите нову верзију.",
         "guide": "Како плугини прелазе на API 2",
         "update_one": "Ажурирај га сада",
-        "update_few": "Ажурирај све {{count}} сада",
-        "update_other": "Ажурирај све {{count}} сада"
+        "update_other": "Ажурирај све {{count}} сада",
+        "notice_few": "{{count}} плугина су направљена за старију верзију Termix-а и остају искључена док се не ажурирају: {{names}}.",
+        "update_few": "Ажурирај све {{count}} сада"
       },
       "provenance": {
         "verified": "Изградња проверена",
@@ -2138,9 +2155,9 @@
       },
       "updateCheck": {
         "notice_one": "Termix {{version}} је доступан. 1 плугин ће остати искључен док га не ажурирате: {{names}}.",
-        "notice_few": "Termix {{version}} је доступан. {{count}} плугина ће остати искључена док их не ажурирате: {{names}}.",
         "notice_other": "Termix {{version}} је доступан. {{count}} плугина ће остати искључено док их не ажурирате: {{names}}.",
-        "needs": "{{name}} (потребан Termix {{range}})"
+        "needs": "{{name}} (потребан Termix {{range}})",
+        "notice_few": "Termix {{version}} је доступан. {{count}} плугина ће остати искључена док их не ажурирате: {{names}}."
       },
       "version": "Верзија",
       "versionPickHint": "Инсталирајте старију верзију уместо најновије. Остаје на тој верзији док је не одфиксујете.",
@@ -2193,7 +2210,6 @@
         "customWarning": "Додаци из овог регистра нису прегледани од стране Termix тима. Само власник регистра одлучује шта се налази у њему. Свако преузимање мора бити потписано кључем изнад.",
         "keyFingerprint": "Кључ {{keyId}}",
         "pluginCount_one": "{{count}} додатак",
-        "pluginCount_few": "{{count}} додатка",
         "pluginCount_other": "{{count}} додатака",
         "officialName": "Званични",
         "communityName": "Заједница",
@@ -2216,15 +2232,14 @@
         "unreachable": "Није могуће прочитати: {{error}}",
         "filter": "Регистар",
         "allRegistries": "Сви регистри",
-        "browseHint": "Укључите заједничке додате или додајте сопствени регистар у картици Регистри."
+        "browseHint": "Укључите заједничке додате или додајте сопствени регистар у картици Регистри.",
+        "pluginCount_few": "{{count}} додатка"
       },
       "upToDate": "Све је ажурирано.",
       "lastChecked": "Последњи пут проверено {{time}}",
       "updatesReady_one": "{{count}} ажурирање спремно.",
-      "updatesReady_few": "{{count}} ажурирања спремна.",
       "updatesReady_other": "{{count}} ажурирања спремно.",
       "updatesNeedReview_one": "Још {{count}} чека вашу ревизију.",
-      "updatesNeedReview_few": "Још {{count}} чекају вашу ревизију.",
       "updatesNeedReview_other": "Још {{count}} чекају вашу ревизију.",
       "updateAsksMore": "Ово ажурирање тражи више приступа, па чека на вас.",
       "checkRegistry": "Провери плугине и ажурирања",
@@ -2243,9 +2258,9 @@
       },
       "count": {
         "downloads_one": "{{formatted}} преузимање",
-        "downloads_few": "{{formatted}} преузимања",
         "downloads_other": "{{formatted}} преузимања",
-        "downloadsHint": "Кoliko пута је издање преузето. Ово није број инсталација."
+        "downloadsHint": "Кoliko пута је издање преузето. Ово није број инсталација.",
+        "downloads_few": "{{formatted}} преузимања"
       },
       "unverified": "Неверификовано",
       "unverifiedHint": "Инсталирано из датотеке. Termix га није проверио нити потписао.",
@@ -2289,12 +2304,12 @@
         "category": "Категорија",
         "allCategories": "Све категорије",
         "results_one": "{{count}} прикључак",
-        "results_few": "{{count}} прикључка",
         "results_other": "{{count}} прикључака",
         "remove": "Уклони филтер {{name}}",
         "clear": "Обриши филтере",
         "button": "Филтери",
-        "buttonCount": "Филтери ({{count}})"
+        "buttonCount": "Филтери ({{count}})",
+        "results_few": "{{count}} прикључка"
       },
       "pager": {
         "range": "{{from}}-{{to}} од {{total}}",
@@ -2320,8 +2335,6 @@
         "stopsWhenIdle": "Зауставља се када је неактивно"
       },
       "afterUpdate": {
-        "intro": "Termix {{version}} је дошао са прикључцима. Ова верзија их не садржи. Они које сте користили се враћају сами, остали остају искључени. Ништа није обрисано.",
-        "introNoVersion": "Старије верзије Termix-а су дошле са прикључцима. Ова верзија их не садржи. Они које сте користили се враћају сами, остали остају искључени. Ништа није обрисано.",
         "failed": "Није могуће вратити",
         "failedHint": "Покушајте поново када се разлог испод поправи.",
         "waiting": "Враћа се",
@@ -2346,9 +2359,11 @@
         "fileUsing": "Користи се {{name}} из фасцикле са подацима.",
         "pickFile": "Изаберите датотеку",
         "fileTaken_one": "Датотека има {{count}} прикључак. Враћа се оно што чека.",
-        "fileTaken_few": "Датотека има {{count}} прикључка. Враћа се оно што чека.",
         "fileTaken_other": "Датотека има {{count}} прикључака. Враћа се оно што чека.",
-        "fileFailed": "Није могуће користити датотеку: {{error}}"
+        "fileFailed": "Није могуће користити датотеку: {{error}}",
+        "intro": "Termix {{version}} је дошао са прикључцима. Ова верзија их не садржи. Они које сте користили се враћају сами, остали остају искључени. Ништа није обрисано.",
+        "introNoVersion": "Старије верзије Termix-а су дошле са прикључцима. Ова верзија их не садржи. Они које сте користили се враћају сами, остали остају искључени. Ништа није обрисано.",
+        "fileTaken_few": "Датотека има {{count}} прикључка. Враћа се оно што чека."
       },
       "unmaintained": {
         "explain": "Тим Termix-а више не ради на овим прикључцима. И даље се инсталирају и раде, али не добијају нове функције. Неко из заједнице може да преузме један.",
@@ -2361,7 +2376,9 @@
         "notice": "Напомена из регистра"
       },
       "communityOff": "Прикључци заједнице су искључени.",
-      "communityTurnOn": "Укључи"
+      "communityTurnOn": "Укључи",
+      "updatesReady_few": "{{count}} ажурирања спремна.",
+      "updatesNeedReview_few": "Још {{count}} чекају вашу ревизију."
     },
     "firstLoad": {
       "title": "Припрема плугина",
@@ -2372,9 +2389,12 @@
     "framesBlocked": "Прикључци не могу да учитају своје датотеке. Вероватно их блокира пријавни прокси испред Termix-а.",
     "framesBlockedHelp": "Како поправити",
     "framesFailed_one": "{{names}} се није могао учитати, па су његови делови скривени",
-    "framesFailed_few": "{{count}} прикључка се нису могла учитати, па су њихови делови скривени: {{names}}",
     "framesFailed_other": "{{count}} прикључака се није могло учитати, па су њихови делови скривени: {{names}}",
-    "framesFailedReload": "Освежи"
+    "framesFailedReload": "Освежи",
+    "framesFailed_few": "{{count}} прикључка се нису могла учитати, па су њихови делови скривени: {{names}}"
+  },
+  "communityThemes": {
+    "applied": "Примењено"
   },
   "settings": {
     "secretSet": "Постављено",
@@ -2569,12 +2589,12 @@
       "confirmTabCloseHint": "Питај пре затварања картица терминала",
       "showTabNumbers": "Прикажи бројеве картица",
       "showTabNumbersHint": "Прикажи број на свакој картици како би се лакше разликовале",
-      "firstDashboard": "Контролна табла",
       "firstLastTabs": "Врати отворене картице",
       "firstPage": "Прва страница",
       "firstPageHint": "Изаберите шта се отвара након пријаве.",
       "tabs": "Картице",
-      "window": "Прозор"
+      "window": "Прозор",
+      "firstDashboard": "Контролна табла"
     },
     "sync": {
       "manage": "Управљајте синхронизацијом",
@@ -2598,12 +2618,9 @@
       "appNameHint": "Име приказано на страници за пријаву.",
       "brandingSaved": "Брендирање сачувано",
       "colors": "Боје",
-      "copy": "Направи копију",
-      "copyFrom": "Копирај из",
       "copyName": "Копија од {{name}}",
       "deleteOwnConfirm": "Обрисати {{name}}?",
       "edit": "Уреди",
-      "editorHint": "Копирај тему да бисте уредили њене боје и величине.",
       "fontSize": "Величина фонта",
       "forEveryone": "За све",
       "imported": "Увезен {{name}}",
@@ -2634,7 +2651,11 @@
       "fontSm": "Мало",
       "fontMd": "Средње",
       "fontLg": "Велико",
-      "fontXl": "Веома велико"
+      "fontXl": "Веома велико",
+      "replace": "Замени",
+      "copy": "Направи копију",
+      "copyFrom": "Копирај из",
+      "editorHint": "Копирај тему да бисте уредили њене боје и величине."
     },
     "hosts": {
       "tags": "Прикажи ознаке хостова",
@@ -2684,7 +2705,9 @@
     },
     "login": {
       "passkeys": "Лозинке-кључеви",
-      "sso": "Једноставно пријављивање"
+      "sso": "Једноставно пријављивање",
+      "sessions": "Сесије",
+      "twoStep": "Пријава у два корака"
     },
     "place": {
       "about": "О апликацији и дијагностика",
@@ -2722,7 +2745,9 @@
     "results": "Резултати претраге",
     "saveFailed": "Није могуће сачувати промене.",
     "security": {
-      "server": "Сервер"
+      "server": "Сервер",
+      "cancelChange": "Отказати ову промену?",
+      "adminWaitForced": "Подешено на серверу са {{name}}."
     },
     "terminal": {
       "remoteDesktop": "Даљинска радна површина",
@@ -2777,16 +2802,12 @@
     "clearTitle": "Подешено на овом нивоу. Кликните да обришете и користите {{source}} уместо тога",
     "inheritedTitle": "Праћи подразумевану вредност из {{source}}",
     "saved_one": "Подразумеване вредности сачуване. {{count}} хост је ажуриран.",
-    "saved_few": "Подразумеване вредности сачуване. {{count}} хостова је ажурирано.",
     "saved_other": "Подразумеване вредности сачуване. {{count}} хостова је ажурирано.",
     "appliedToHosts_one": "{{count}} хост је ажуриран са новим подразумеваним вредностима.",
-    "appliedToHosts_few": "{{count}} хостова је ажурирано са новим подразумеваним вредностима.",
     "appliedToHosts_other": "{{count}} хостова је ажурирано са новим подразумеваним вредностима.",
     "confirmChanges_one": "{{count}} хост прати ове подразумеване вредности и биће промењен.",
-    "confirmChanges_few": "{{count}} хостова прати ове подразумеване вредности и биће промењени.",
     "confirmChanges_other": "{{count}} хостова прати ове подразумеване вредности и биће промењени.",
     "resetDone_one": "{{count}} хост сада користи подразумеване вредности.",
-    "resetDone_few": "{{count}} хоста сада користе подразумеване вредности.",
     "resetDone_other": "{{count}} хостова сада користи подразумеване вредности.",
     "clear": "Очисти",
     "reset": "Ресетуј",
@@ -2801,7 +2822,11 @@
     "saveFailed": "Није могуће сачувати подразумеване вредности",
     "titleAdmin": "Подразумеване вредности за хостове на серверу",
     "titleUser": "Моје подразумеване вредности за хостове",
-    "editServerDefaults": "Уреди подразумеване вредности сервера"
+    "editServerDefaults": "Уреди подразумеване вредности сервера",
+    "saved_few": "Подразумеване вредности сачуване. {{count}} хостова је ажурирано.",
+    "appliedToHosts_few": "{{count}} хостова је ажурирано са новим подразумеваним вредностима.",
+    "confirmChanges_few": "{{count}} хостова прати ове подразумеване вредности и биће промењени.",
+    "resetDone_few": "{{count}} хоста сада користе подразумеване вредности."
   },
   "panel": {
     "clearSearch": "Обриши претрагу",
@@ -2819,27 +2844,34 @@
       "next": "Следећа",
       "page": "Страна {{page}}",
       "pageOf": "Страна {{page}} од {{pages}}"
-    }
+    },
+    "view": "Приказ"
   },
   "fields": {
     "secretSaved": "Сачувано. Унесите да бисте га заменили."
   },
   "manage": {
     "needsAttention_one": "Једна ствар захтева пажњу.",
-    "needsAttention_few": "{{count}} ствари захтевају пажњу.",
     "needsAttention_other": "{{count}} ствари захтева пажњу.",
     "hostCount_one": "{{count}} хост",
-    "hostCount_few": "{{count}} хоста",
     "hostCount_other": "{{count}} хостова",
     "credentialCount_one": "{{count}} акредитив",
-    "credentialCount_few": "{{count}} акредитива",
     "credentialCount_other": "{{count}} акредитива",
     "ipFamilyDesc": "Коју адресу да се користи када име хоста има и IPv4 и IPv6 адресе. Не користи се кроз скок-хост или прокси.",
     "ipFamilyLabel": "ИП верзија",
-    "moreOptions": "Више опција",
     "proxyPathTarget": "мета",
     "cannotBeUndone": "Ово се не може поништити.",
-    "hostCopyName": "{{name}} (копија)"
+    "hostCopyName": "{{name}} (копија)",
+    "errorAddressRequired": "Адреса је обавезна.",
+    "errorPortRange": "Користите порт између 1 и 65535.",
+    "ipFamilyPreferIpv4": "Preferiraj IPv4",
+    "ipFamilyPreferIpv6": "Preferiraj IPv6",
+    "ipFamilyIpv4": "Samo IPv4",
+    "ipFamilyIpv6": "Samo IPv6",
+    "needsAttention_few": "{{count}} ствари захтевају пажњу.",
+    "hostCount_few": "{{count}} хоста",
+    "credentialCount_few": "{{count}} акредитива",
+    "moreOptions": "Више опција"
   },
   "rbac": {
     "roles": {
@@ -3116,10 +3148,8 @@
         "cloudflareTunnelClientSecretDesc": "Опциони CF-Access-Client-Secret заглавље за Cloudflare Access аутентификацију.",
         "clipboardHttpWarning": "Није могуће прочитати клипборд. Неки прегледачи ограничавају приступ клипборду ван HTTPS-а. Пробајте Ctrl+V или покрените Termix преко HTTPS-а.",
         "connecting": "Повезивање...",
-        "connectionLost": "Веза је прекинута",
         "requestAccess": "Затражи приступ",
         "verifyAccess": "Потврди",
-        "editHost": "Измени хост",
         "connectionRejected": "Веза је одбијена од стране сервера. Проверите аутентификацију и мрежну конфигурацију.",
         "connectionTimeout": "Истекло време повезивања",
         "hostKeyRejected": "Верификација SSH кључа домаћина је одбијена. Веза је отказана.",
@@ -3146,7 +3176,6 @@
         "sessionTakenOver": "Ова сесија је отворена у другом прозору или картици.",
         "tmuxAttached": "Прикључени клијенти",
         "tmuxAttachedCount_one": "{{count}} прикључен",
-        "tmuxAttachedCount_few": "{{count}} прикључена",
         "tmuxAttachedCount_other": "{{count}} прикључених",
         "tmuxCopyHint": "Прилагодите избор и притисните Enter да копирате у клипборд",
         "tmuxCreateNew": "Покрени нову сесију",
@@ -3162,7 +3191,6 @@
         "tmuxTimeMinutes": "{{count}} мин",
         "tmuxUnavailable": "tmux није инсталиран на удаљеном хосту, враћање на стандардни шел",
         "tmuxWindowCount_one": "{{count}} прозор",
-        "tmuxWindowCount_few": "{{count}} прозора",
         "tmuxWindowCount_other": "{{count}} прозора",
         "tmuxWindows": "Прозори",
         "unknownError": "Дошло је до непознате грешке",
@@ -3209,9 +3237,6 @@
           "connect": "Повези се",
           "cancelled": "Није дат кориснички назив"
         },
-        "connectingTo": "Повезивање са {{target}}",
-        "connectionFailed": "Није могуће успоставити везу",
-        "log": "Лог",
         "pasteLinesTitle": "Налепити више линија?",
         "pasteLinesHint": "Ова шкољка може покренути сваку линију чим се налепи.",
         "zoomIn": "Повећај величину фонта",
@@ -3221,7 +3246,14 @@
         "find": "Пронађи",
         "alt": "Alt",
         "powershell": "PowerShell",
-        "wsl": "WSL"
+        "wsl": "WSL",
+        "connectionLost": "Веза је прекинута",
+        "editHost": "Измени хост",
+        "tmuxAttachedCount_few": "{{count}} прикључена",
+        "tmuxWindowCount_few": "{{count}} прозора",
+        "connectingTo": "Повезивање са {{target}}",
+        "connectionFailed": "Није могуће успоставити везу",
+        "log": "Лог"
       },
       "terminalToolbar": {
         "detachTmux": "Одвоји tmux",
@@ -3235,6 +3267,8 @@
         "tools": "Алати"
       },
       "history": {
+        "host": "Домаћин",
+        "pickHost": "Изаберите хост",
         "noTerminalSelected": "Није изабран терминал",
         "noTerminalSelectedHint": "Отворите SSH терминал табу да бисте видели историју команди",
         "searchPlaceholder": "Претражи историју...",
@@ -3243,13 +3277,13 @@
         "trackingDisabled": "Праћење историје је онемогућено",
         "trackingDisabledHint": "Укључите Историју команди у SSH терминал табу овог хоста.",
         "commandCount_one": "{{count}} команда",
-        "commandCount_few": "{{count}} команде",
         "commandCount_other": "{{count}} команди",
         "deleteConfirm": "Уклонити ову команду из историје?",
         "clearAllConfirm": "Да ли желите да обришете целу историју команди за овог хоста?",
         "clearFailed": "Није могуће обрисати историју",
         "deleteFailed": "Није могуће уклонити команду",
-        "settingsTitle": "Подешавања историје"
+        "settingsTitle": "Подешавања историје",
+        "commandCount_few": "{{count}} команде"
       },
       "terminalPanels": {
         "settingsTitle": "Панели"
@@ -3777,7 +3811,6 @@
         "create": "Нови макро",
         "noMatches": "Нема макроа који одговарају.",
         "stepCount_one": "{{count}} корак",
-        "stepCount_few": "{{count}} корака",
         "stepCount_other": "{{count}} корака",
         "back": "Назад на макроје",
         "name": "Назив",
@@ -3860,7 +3893,9 @@
         },
         "seconds": "секунди",
         "search": "Претражи макрое",
-        "settingsTitle": "Подешавања макроа"
+        "settingsTitle": "Подешавања макроа",
+        "details": "Детаљи",
+        "stepCount_few": "{{count}} корака"
       },
       "errors": {
         "remoteServerRequired": "Потребан је удаљени сервер. Повежите удаљени сервер у Подешавањима да бисте користили овај тип везе."
@@ -3887,14 +3922,12 @@
           "pause": "Паузирај",
           "resume": "Настави",
           "members_one": "{{count}} терминал",
-          "members_few": "{{count}} терминала",
           "members_other": "{{count}} терминала",
           "allOpen": "Сви отворени",
           "thisSplit": "Ова подела",
           "sameFolder": "Иста фасцикла",
           "offline": "Искључен",
           "offlineCount_one": "{{count}} искључен",
-          "offlineCount_few": "{{count}} искључена",
           "offlineCount_other": "{{count}} искључених",
           "openMore": "Отворите још један терминал да бисте емитовали у њега",
           "compose": "Састави",
@@ -3902,20 +3935,22 @@
           "send": "Пошаљи",
           "pressEnter": "Притисните Enter",
           "skipped_one": "Прескочен {{count}} терминал који је искључен или тражи лозинку",
-          "skipped_few": "Прескочена {{count}} терминала која су искључена или траже лозинку",
-          "skipped_other": "Прескочено {{count}} терминала која су искључена или траже лозинку"
+          "skipped_other": "Прескочено {{count}} терминала која су искључена или траже лозинку",
+          "members_few": "{{count}} терминала",
+          "offlineCount_few": "{{count}} искључена",
+          "skipped_few": "Прескочена {{count}} терминала која су искључена или траже лозинку"
         },
         "fill": {
           "label": "Попуни лозинку",
           "done_one": "Попуњена лозинка у {{count}} терминалу",
-          "done_few": "Попуњена лозинка у {{count}} терминала",
           "done_other": "Попуњена лозинка у {{count}} терминала",
           "noPassword_one": "Нема сачуване лозинке за {{count}} терминал",
-          "noPassword_few": "Нема сачуване лозинке за {{count}} терминала",
           "noPassword_other": "Нема сачуване лозинке за {{count}} терминала",
           "notAsking_one": "{{count}} терминал не тражи лозинку",
-          "notAsking_few": "{{count}} терминала не траже лозинку",
-          "notAsking_other": "{{count}} терминала не траже лозинку"
+          "notAsking_other": "{{count}} терминала не траже лозинку",
+          "done_few": "Попуњена лозинка у {{count}} терминала",
+          "noPassword_few": "Нема сачуване лозинке за {{count}} терминала",
+          "notAsking_few": "{{count}} терминала не траже лозинку"
         },
         "find": {
           "all": "Пронађи у свим терминалима",
@@ -3936,7 +3971,6 @@
           "delete": "Обриши правило",
           "describeMatch": "Подудара се са {{pattern}}",
           "describeQuiet_one": "Тихо {{count}} секунду",
-          "describeQuiet_few": "Тихо {{count}} секунде",
           "describeQuiet_other": "Тихо {{count}} секунди",
           "describeActivity": "Нови излаз у позадини",
           "nameRequired": "Дајте правилу име",
@@ -3946,8 +3980,9 @@
           "fired": "{{rule}} на {{host}}",
           "saveFailed": "Није могуће сачувати правила за праћење",
           "active_one": "{{count}} правило праћења укључено",
-          "active_few": "{{count}} правила праћења укључена",
-          "active_other": "{{count}} правила праћења укључено"
+          "active_other": "{{count}} правила праћења укључено",
+          "describeQuiet_few": "Тихо {{count}} секунде",
+          "active_few": "{{count}} правила праћења укључена"
         },
         "output": {
           "save": "Сачувај излаз",
@@ -4144,13 +4179,11 @@
         "archiveExtractedSuccessfully": "{{name}} је успешно извучен",
         "extractFailed": "Извлачење није успело",
         "extractProgressCount_one": "{{count}} фајл",
-        "extractProgressCount_few": "{{count}} фајла",
         "extractProgressCount_other": "{{count}} фајлова",
         "extractProgressOf": "Извучено {{extracted}} од {{total}} фајлова",
         "compressFile": "Компресуј датотеку",
         "compressFiles": "Компресуј датотеке",
         "compressFilesDesc_one": "Компресуј {{count}} ставку у архиву",
-        "compressFilesDesc_few": "Компресуј {{count}} ставки у архиву",
         "compressFilesDesc_other": "Компресуј {{count}} ставки у архиву",
         "archiveReadError": "Није могуће прочитати овај архивски фајл",
         "archiveEmpty": "Ова архива је празна",
@@ -4161,7 +4194,6 @@
         "andMoreFiles": "и још {{count}}...",
         "compress": "Компресуј",
         "compressingFiles_one": "Компресује се {{count}} ставка у {{name}}...",
-        "compressingFiles_few": "Компресују се {{count}} ставке у {{name}}...",
         "compressingFiles_other": "Компресује се {{count}} ставки у {{name}}...",
         "filesCompressedSuccessfully": "{{name}} је успешно креиран",
         "compressFailed": "Компресија није успела",
@@ -4182,10 +4214,8 @@
         "fileUploadedSuccessfully": "Датотека „{{name}}“ је успешно послата",
         "failedToUploadFile": "Неуспешно слање датотеке",
         "uploadingFolderFiles_one": "Отпрема се {{count}} фајл...",
-        "uploadingFolderFiles_few": "Отпремају се {{count}} фајла...",
         "uploadingFolderFiles_other": "Отпрема се {{count}} фајлова...",
         "uploadedFolderFiles_one": "Успешно отпремљен {{count}} фајл",
-        "uploadedFolderFiles_few": "Успешно отпремљена {{count}} фајла",
         "uploadedFolderFiles_other": "Успешно отпремљено {{count}} фајлова",
         "uploadedFolderPartial": "Послато {{uploaded}} датотека, {{failed}} неуспешно",
         "fileDownloadedSuccessfully": "Датотека „{{name}}“ је успешно преузета",
@@ -4197,7 +4227,6 @@
         "operationFailed": "Операција {{operation}} није успела за {{name}}: {{error}}",
         "failedToResolveSymlink": "Неуспешно разрешавање симболичке везе",
         "itemsDeletedSuccessfully_one": "{{count}} ставка је успешно обрисана",
-        "itemsDeletedSuccessfully_few": "{{count}} ставке су успешно обрисане",
         "itemsDeletedSuccessfully_other": "{{count}} ставки је успешно обрисано",
         "failedToDeleteItems": "Неуспешно брисање ставки",
         "sudoPasswordRequired": "Потребна је администраторска лозинка",
@@ -4218,10 +4247,8 @@
         "localRevealInFileManager": "Прикажи у системском менаџеру фајлова",
         "localCannotOpenFolder": "Не могу да отворим фасциклу",
         "localItemCount_one": "{{count}} ставка",
-        "localItemCount_few": "{{count}} ставке",
         "localItemCount_other": "{{count}} ставки",
         "localSelectedCount_one": "{{count}} изабрано",
-        "localSelectedCount_few": "{{count}} изабрано",
         "localSelectedCount_other": "{{count}} изабрано",
         "back": "Назад",
         "forward": "Напред",
@@ -4240,33 +4267,26 @@
         "localDownloadFailed": "Преузимање није успело",
         "localDownloadPartial": "Преузето {{done}} фајл(ова), {{failed}} неуспешно",
         "localReplaceExistingPrompt_one": "{{count}} ставка већ постоји у овој фасцикли. Да ли желите да је замените?",
-        "localReplaceExistingPrompt_few": "{{count}} ставке већ постоје у овој фасцикли. Да ли желите да их замените?",
         "localReplaceExistingPrompt_other": "{{count}} ставки већ постоји у овој фасцикли. Да ли желите да их замените?",
         "localReplace": "Замени",
         "localSkipExisting": "Прескочи",
         "localSkippedExisting_one": "Прескочена {{count}} постојећа ставка",
-        "localSkippedExisting_few": "Прескочене {{count}} постојеће ставке",
         "localSkippedExisting_other": "Прескочено {{count}} постојећих ставки",
         "localUnsafeNamesSkipped_one": "Прескочена {{count}} ставка чије име не може да се користи на овом рачунару",
-        "localUnsafeNamesSkipped_few": "Прескочене {{count}} ставке чија имена не могу да се користе на овом рачунару",
         "localUnsafeNamesSkipped_other": "Прескочено {{count}} ставки чија имена не могу да се користе на овом рачунару",
         "localOpen": "Отвори",
         "localOpenFolder": "Отвори фасциклу",
         "localUploadToRemote": "Отпреми на сервер",
         "localUploadToRemoteMany_one": "Отпреми {{count}} ставку на сервер",
-        "localUploadToRemoteMany_few": "Отпреми {{count}} ставке на сервер",
         "localUploadToRemoteMany_other": "Отпреми {{count}} ставки на сервер",
         "localMoveToTrash": "Премести у Кору",
         "localMoveToTrashMany_one": "Премести {{count}} ставку у Кору",
-        "localMoveToTrashMany_few": "Премести {{count}} ставке у Кору",
         "localMoveToTrashMany_other": "Премести {{count}} ставки у Кору",
         "localTrashConfirmSingle": "Да ли желите да преместите „{{name}}“ у Кору?",
         "localTrashConfirmFolder": "Да ли желите да преместите фасциклу „{{name}}“ и сву њену садржину у Кору?",
         "localTrashConfirmMany_one": "Преместити {{count}} ставку у Кору?",
-        "localTrashConfirmMany_few": "Преместити {{count}} ставке у Кору?",
         "localTrashConfirmMany_other": "Преместити {{count}} ставки у Кору?",
         "localTrashed_one": "Премештена {{count}} ставка у Кору",
-        "localTrashed_few": "Премештене {{count}} ставке у Кору",
         "localTrashed_other": "Премештено {{count}} ставки у Кору",
         "localTrashFailed": "Не могу да преместим у Кору",
         "localRenameFailed": "Преименовање није успело",
@@ -4300,26 +4320,19 @@
         "properties": "Својства",
         "refresh": "Освежи",
         "downloadFiles_one": "Преузми {{count}} фајл у прегледач",
-        "downloadFiles_few": "Преузми {{count}} фајла у прегледач",
         "downloadFiles_other": "Преузми {{count}} фајлова у прегледач",
         "copyFiles_one": "Копирај {{count}} ставку",
-        "copyFiles_few": "Копирај {{count}} ставке",
         "copyFiles_other": "Копирај {{count}} ставки",
         "cutFiles_one": "Исеци {{count}} ставку",
-        "cutFiles_few": "Исеци {{count}} ставке",
         "cutFiles_other": "Исеци {{count}} ставки",
         "deleteFiles_one": "Обриши {{count}} ставку",
-        "deleteFiles_few": "Обриши {{count}} ставке",
         "deleteFiles_other": "Обриши {{count}} ставки",
         "filesCopiedToClipboard_one": "{{count}} ставка је копирана у клипборд",
-        "filesCopiedToClipboard_few": "{{count}} ставке су копиране у клипборд",
         "filesCopiedToClipboard_other": "{{count}} ставки је копирано у клипборд",
         "filesCutToClipboard_one": "{{count}} ставка је исечена у клипборд",
-        "filesCutToClipboard_few": "{{count}} ставке су исечене у клипборд",
         "filesCutToClipboard_other": "{{count}} ставки је исечено у клипборд",
         "pathCopiedToClipboard": "Путања копирана у клипборд",
         "pathsCopiedToClipboard_one": "{{count}} путања је копирана у клипборд",
-        "pathsCopiedToClipboard_few": "{{count}} путање су копиране у клипборд",
         "pathsCopiedToClipboard_other": "{{count}} путања је копирано у клипборд",
         "failedToCopyPath": "Копирање путање у клипборд није успело",
         "copyFolderLink": "Копирај линк до фасцикле",
@@ -4327,7 +4340,6 @@
         "folderLinkCopied": "Линк до фасцикле копиран у клипборд",
         "failedToCopyFolderLink": "Копирање линка до фасцикле није успело",
         "movedItems_one": "Премештена {{count}} ставка",
-        "movedItems_few": "Премештене {{count}} ставке",
         "movedItems_other": "Премештено {{count}} ставки",
         "itemRenamedSuccessfully": "{{type}} успешно преименован",
         "failedToRenameItem": "Преименовање ставке није успело",
@@ -4350,15 +4362,12 @@
         "failedToSaveFile": "Чување фајла није успело",
         "confirmDeleteSingleItem": "Обрисати „{{name}}“?",
         "confirmDeleteMultipleItems_one": "Обрисати {{count}} ставку?",
-        "confirmDeleteMultipleItems_few": "Обрисати {{count}} ставке?",
         "confirmDeleteMultipleItems_other": "Обрисати {{count}} ставки?",
         "confirmDeleteMultipleItemsWithFolders_one": "Обрисати {{count}} ставку? Ово укључује фолдер и његов садржај.",
-        "confirmDeleteMultipleItemsWithFolders_few": "Обрисати {{count}} ставке? Ово укључује фолдере и њихов садржај.",
         "confirmDeleteMultipleItemsWithFolders_other": "Обрисати {{count}} ставки? Ово укључује фолдере и њихов садржај.",
         "confirmDeleteFolder": "Обрисати фолдер „{{name}}“ и цео његов садржај?",
         "moveToTrashWarning": "Иде у Termix Канти и може се вратити док не истекне период задржавања.",
         "itemsMovedToTrash_one": "{{count}} ставка је премештена у Кору",
-        "itemsMovedToTrash_few": "{{count}} ставке су премештене у Кору",
         "itemsMovedToTrash_other": "{{count}} ставки је премештено у Кору",
         "deletingItems": "Брише се: {{done}} / {{total}}. Сачекајте да се заврши пре лепљења или слања.",
         "movingToTrash": "Премешта се у Кору: {{done}} / {{total}}. Сачекајте да се заврши пре лепљења или слања.",
@@ -4413,12 +4422,10 @@
         "pasteFailed": "Неуспешно лепљење",
         "noUndoableActions": "Нема радњи које се могу поништити",
         "undoCopySuccess_one": "Опозвана операција копирања: Обрисан {{count}} копиран фајл",
-        "undoCopySuccess_few": "Опозвана операција копирања: Обрисана {{count}} копирана фајла",
         "undoCopySuccess_other": "Опозвана операција копирања: Обрисано {{count}} копираних фајлова",
         "undoCopyFailedDelete": "Поништавање неуспешно: нису могле да се избришу копијирани датотеке",
         "undoCopyFailedNoInfo": "Поништавање неуспешно: нису пронађени подаци о копијираним датотекама",
         "undoMoveSuccess_one": "Опозвана операција померања: Премештен {{count}} фајл назад на оригиналну локацију",
-        "undoMoveSuccess_few": "Опозвана операција померања: Премештена {{count}} фајла назад на оригиналну локацију",
         "undoMoveSuccess_other": "Опозвана операција померања: Премештено {{count}} фајлова назад на оригиналну локацију",
         "undoMoveFailedMove": "Поништавање неуспешно: нису могле да се врате померене датотеке",
         "undoMoveFailedNoInfo": "Поништавање неуспешно: нису пронађени подаци о помереним датотекама",
@@ -4469,7 +4476,6 @@
         "shortcutAddedSuccessfully": "Пречица за фолдер „{{name}}“ је успешно додата",
         "addShortcutFailed": "Неуспешно додавање пречице",
         "operationCompleted_one": "{{operation}} {{count}} ставке",
-        "operationCompleted_few": "{{operation}} {{count}} ставки",
         "operationCompleted_other": "{{operation}} {{count}} ставки",
         "downloadFileSuccess": "Фајл {{name}} је успешно преузет",
         "downloadFileFailed": "Преузимање није успело",
@@ -4478,7 +4484,6 @@
         "moveTo": "Премести у {{name}}",
         "diffCompareWith": "Упореди разлике са {{name}}",
         "dragOutsideToDownload_one": "Превуците изван прозора за преузимање ({{count}} фајл)",
-        "dragOutsideToDownload_few": "Превуците изван прозора за преузимање ({{count}} фајла)",
         "dragOutsideToDownload_other": "Превуците изван прозора за преузимање ({{count}} фајлова)",
         "newFolderDefault": "НовиФолдер",
         "newFileDefault": "НовиФајл.txt",
@@ -4550,14 +4555,12 @@
         "loadingPage": "Учитавање странице...",
         "cancel": "Откажи",
         "copiedItems_one": "Копирано {{count}} ставку",
-        "copiedItems_few": "Копирано {{count}} ставке",
         "copiedItems_other": "Копирано {{count}} ставки",
         "deleteCopiedFileFailed": "Не могу да обришем копију од {{name}}: {{error}}",
         "moveBackFileFailed": "Не могу да вратим {{name}} на место: {{error}}",
         "terminal": "Терминал: {{host}} ({{path}})",
         "dragToDesktop": "Превлачење {{name}} на радну површину",
         "dragFilesToDesktop_one": "Превлачење {{count}} фајла на радну површину",
-        "dragFilesToDesktop_few": "Превлачење {{count}} фајла на радну површину",
         "dragFilesToDesktop_other": "Превлачење {{count}} фајлова на радну површину",
         "folderDragUnsupported": "Превлачење фолдера на радну површину још није подржано",
         "saveToDesktopFailed": "Спавање није успело: {{error}}",
@@ -4568,7 +4571,6 @@
         "savedToDownloads": "Ваш прегледач ће је сачувати у фасцикли Downloads",
         "savedFile": "Сачувано {{name}}",
         "savedFilesZip_one": "Сачувано {{count}} датотеку у zip архиви",
-        "savedFilesZip_few": "Сачувано {{count}} датотеке у zip архиви",
         "savedFilesZip_other": "Сачувано {{count}} датотека у zip архиви",
         "dropFileTooLarge": "{{name}} је превелика. Лимит је {{size}} MB.",
         "dropFileTypeNotAllowed": "{{name}} је тип датотеке који није дозвољен овде",
@@ -4602,17 +4604,55 @@
           "ftp": "FTP",
           "webdav": "WebDAV",
           "smb": "SMB"
-        }
+        },
+        "extractProgressCount_few": "{{count}} фајла",
+        "compressFilesDesc_few": "Компресуј {{count}} ставки у архиву",
+        "compressingFiles_few": "Компресују се {{count}} ставке у {{name}}...",
+        "uploadingFolderFiles_few": "Отпремају се {{count}} фајла...",
+        "uploadedFolderFiles_few": "Успешно отпремљена {{count}} фајла",
+        "itemsDeletedSuccessfully_few": "{{count}} ставке су успешно обрисане",
+        "localItemCount_few": "{{count}} ставке",
+        "localSelectedCount_few": "{{count}} изабрано",
+        "localReplaceExistingPrompt_few": "{{count}} ставке већ постоје у овој фасцикли. Да ли желите да их замените?",
+        "localSkippedExisting_few": "Прескочене {{count}} постојеће ставке",
+        "localUnsafeNamesSkipped_few": "Прескочене {{count}} ставке чија имена не могу да се користе на овом рачунару",
+        "localUploadToRemoteMany_few": "Отпреми {{count}} ставке на сервер",
+        "localMoveToTrashMany_few": "Премести {{count}} ставке у Кору",
+        "localTrashConfirmMany_few": "Преместити {{count}} ставке у Кору?",
+        "localTrashed_few": "Премештене {{count}} ставке у Кору",
+        "downloadFiles_few": "Преузми {{count}} фајла у прегледач",
+        "copyFiles_few": "Копирај {{count}} ставке",
+        "cutFiles_few": "Исеци {{count}} ставке",
+        "deleteFiles_few": "Обриши {{count}} ставке",
+        "filesCopiedToClipboard_few": "{{count}} ставке су копиране у клипборд",
+        "filesCutToClipboard_few": "{{count}} ставке су исечене у клипборд",
+        "pathsCopiedToClipboard_few": "{{count}} путање су копиране у клипборд",
+        "movedItems_few": "Премештене {{count}} ставке",
+        "confirmDeleteMultipleItems_few": "Обрисати {{count}} ставке?",
+        "confirmDeleteMultipleItemsWithFolders_few": "Обрисати {{count}} ставке? Ово укључује фолдере и њихов садржај.",
+        "itemsMovedToTrash_few": "{{count}} ставке су премештене у Кору",
+        "undoCopySuccess_few": "Опозвана операција копирања: Обрисана {{count}} копирана фајла",
+        "undoMoveSuccess_few": "Опозвана операција померања: Премештена {{count}} фајла назад на оригиналну локацију",
+        "operationCompleted_few": "{{operation}} {{count}} ставки",
+        "dragOutsideToDownload_few": "Превуците изван прозора за преузимање ({{count}} фајла)",
+        "copiedItems_few": "Копирано {{count}} ставке",
+        "dragFilesToDesktop_few": "Превлачење {{count}} фајла на радну површину",
+        "savedFilesZip_few": "Сачувано {{count}} датотеке у zip архиви"
       },
       "sftpTransfer": {
         "title": "SFTP",
+        "move": "Премести",
+        "copy": "Копирај",
+        "moveTo": "Премести у {{name}}",
+        "sendLabel": "Пошаљи у {{name}}",
+        "hosts": "Хостови",
+        "actionFailed": "Акција није успела",
+        "destinationInsideSource": "Одредиште не може бити унутар изабраног изворног пута.",
         "description": "Преносите фајлове између два SSH хоста.",
         "sourceServer": "Изворни сервер",
         "destinationServer": "Одредишни сервер",
         "selectHost": "Изаберите хост",
         "noHostSelected": "Ниједан хост није изабран",
-        "move": "Премести",
-        "copy": "Копирај",
         "upload": "Отпреми",
         "itemsSelected_one": "Изабран је {{count}} ставка",
         "itemsSelected_few": "Изабрано је {{count}} ставки",
@@ -4639,7 +4679,6 @@
         "save": "Сачувај",
         "folderCreated": "Фолдер је направљен",
         "itemRenamed": "Ставка је преименована",
-        "actionFailed": "Акција није успела",
         "itemsDeleted_one": "Избрисана је {{count}} ставка",
         "itemsDeleted_few": "Избрисано је {{count}} ставки",
         "itemsDeleted_other": "Избрисано је {{count}} ставки",
@@ -4647,8 +4686,7 @@
         "permissionsUpdated": "Дозволе су ажуриране",
         "noRemoteSessionConnected": "Ниједна удаљена сесија није повезана",
         "failedToListFiles": "Неуспешно набрајање фајлова",
-        "failedToRefresh": "Неуспешно освежавање",
-        "destinationInsideSource": "Одредиште не може бити унутар изабраног изворног пута."
+        "failedToRefresh": "Неуспешно освежавање"
       },
       "hosts": {
         "fileManager": "Менаџер фајлова",
@@ -4675,7 +4713,6 @@
         "confirmMove": "Премести",
         "copyFolderToHost": "Копирај фолдер на хост…",
         "copyItemsToHost_one": "Копирање {{count}} ставке на хост…",
-        "copyItemsToHost_few": "Копирање {{count}} ставки на хост…",
         "copyItemsToHost_other": "Копирање {{count}} ставки на хост…",
         "copyToHost": "Копирај на хост…",
         "destinationPath": "Путања одредишта",
@@ -4687,7 +4724,6 @@
         "hostDisconnected": "Није повезано",
         "hostReady": "Спремно",
         "itemsSummary_one": "{{count}} ставка",
-        "itemsSummary_few": "{{count}} ставке",
         "itemsSummary_other": "{{count}} ставки",
         "jumpHostLimitation": "Оба хоста морају бити доступна са Termix сервера. Директна рута између хостова није подржана.",
         "methodAuto": "Аутоматски",
@@ -4724,7 +4760,6 @@
         "metricsVerify": "SHA-256 верификовано: {{duration}}",
         "moveFolderToHost": "Премести фолдер на хост…",
         "moveItemsToHost_one": "Померање {{count}} ставке на хост…",
-        "moveItemsToHost_few": "Померање {{count}} ставки на хост…",
         "moveItemsToHost_other": "Померање {{count}} ставки на хост…",
         "moveToHost": "Премести на хост…",
         "noHostsConnected": "Нема других доступних хостова за Фил Менеджер.",
@@ -4732,7 +4767,6 @@
         "parallelSegmentsHint": "Велики фајлови се деле на делове од 256 MB. Више трака користи посебне везе (као да започињете више преноса) за већи укупан пропусни опсег.",
         "parallelSegmentsLabel": "Паралелне траке преноса",
         "parallelSegmentsOption_one": "{{count}} трака",
-        "parallelSegmentsOption_few": "{{count}} траке",
         "parallelSegmentsOption_other": "{{count}} трака",
         "progressBenchmarking": "Изабери најбржу руту преноса…",
         "progressBytes": "{{transferred}} / {{total}}",
@@ -4761,7 +4795,11 @@
         "transferSuccess": "Пренос завршен",
         "metricsHopSourceRead": "Извор → сервер: {{throughput}}",
         "metricsHopDestSftpWrite": "Сервер → одредиште (SFTP): {{throughput}}",
-        "metricsHopDestLocalWrite": "Сервер → одредиште (локално): {{throughput}}"
+        "metricsHopDestLocalWrite": "Сервер → одредиште (локално): {{throughput}}",
+        "copyItemsToHost_few": "Копирање {{count}} ставки на хост…",
+        "itemsSummary_few": "{{count}} ставке",
+        "moveItemsToHost_few": "Померање {{count}} ставки на хост…",
+        "parallelSegmentsOption_few": "{{count}} траке"
       },
       "plugin": {
         "name": "Фајл менаџер",
@@ -4906,7 +4944,6 @@
           "fnToggle": "Функционални тастери",
           "zoomIn": "Увећај",
           "zoomOut": "Умањи",
-          "resetZoom": "Ресетуј зум",
           "fitToScreen": "Прилагоди екрану",
           "switchToTrackpad": "Пређи на режим тачпада (превуци за померање курсора, тапни за клик)",
           "switchToTouch": "Пређи на додирни режим (тапни директно где желите да кликнете)",
@@ -4929,7 +4966,8 @@
             "paste": "Налепи",
             "viewOnly": "Само за преглед",
             "keys": "Тастери",
-            "monitors": "Монитори"
+            "monitors": "Монитори",
+            "share": "Дељена mappa"
           },
           "hints": {
             "files": "Појављује се када је RDP диск укључен",
@@ -4964,7 +5002,9 @@
           "choicesReconnect": "Промена ових опција поново повезује сесију",
           "fullScreen": "Цео екран",
           "exitFullScreen": "Напусти цео екран",
-          "monitor": "Монитор {{number}}"
+          "disconnect": "Прекини везу",
+          "monitor": "Монитор {{number}}",
+          "resetZoom": "Ресетуј зум"
         },
         "disabled": "Ремот десктоп је искључен. Администратор га може укључити у Подешавањима.",
         "rustdesk": {
@@ -5003,7 +5043,6 @@
           "remoteApp": "RemoteApp",
           "clipboard": "Клипборд",
           "sessionRecording": "Снимање сесије",
-          "wakeOnLan": "Wake-on-LAN",
           "vncSettings": "VNC подешавања",
           "terminalSettings": "Подешавања терминала",
           "rdpPort": "RDP порт",
@@ -5043,10 +5082,6 @@
           "workingDirectory": "Радни директоријум",
           "arguments": "Аргументи",
           "normalizeLineEndings": "Нормализуј крајеве линија",
-          "macAddress": "MAC адреса",
-          "broadcastAddress": "Broadcast адреса",
-          "udpPort": "UDP порт",
-          "waitTimeS": "Време чекања (с)",
           "driveName": "Назив диска",
           "ignoreCertificate": "Занемари сертификат",
           "ignoreCertificateDesc": "Дозволи везе са хостовима који имају само-потписане сертификате",
@@ -5088,8 +5123,6 @@
           "enableTouchDesc": "Omogući prosleđivanje dodira | Samo sa eksternim guacd-om",
           "consoleSession": "Конзолска сесија",
           "consoleSessionDesc": "Повези се на конзолу (сесија 0) уместо на нову сесију",
-          "sendWolPacket": "Пошаљи WOL пакет",
-          "sendWolPacketDesc": "Пошаљи магични пакет да буди овај хост пре повезивања",
           "disableCopy": "Онемогући копирање",
           "disableCopyDesc": "Спречи копирање текста из удаљене сесије",
           "disablePaste": "Онемогући лепљење",
@@ -5144,7 +5177,14 @@
           "ardPort": "ARD port",
           "ardPassword": "macOS лозинка",
           "ardUsername": "macOS корисничко име",
-          "ardLeaveBlank": "Оставите празно за само VNC лозинку"
+          "ardLeaveBlank": "Оставите празно за само VNC лозинку",
+          "wakeOnLan": "Wake-on-LAN",
+          "macAddress": "MAC адреса",
+          "broadcastAddress": "Broadcast адреса",
+          "udpPort": "UDP порт",
+          "waitTimeS": "Време чекања (с)",
+          "sendWolPacket": "Пошаљи WOL пакет",
+          "sendWolPacketDesc": "Пошаљи магични пакет да буди овај хост пре повезивања"
         },
         "remoteDesktop": "Удаљена радна површина",
         "tabRdp": "RDP",
@@ -5553,7 +5593,6 @@
         "logsDownloaded": "Logovi su uspešno preuzeti",
         "copyLogs": "Kopiraj logove",
         "logsCopied_one": "Kopirana {{count}} linija",
-        "logsCopied_few": "Kopirano {{count}} linija",
         "logsCopied_other": "Kopirano {{count}} linija",
         "failedToCopyLogs": "Kopiranje logova nije uspelo",
         "last50": "Poslednjih 50",
@@ -5579,6 +5618,7 @@
         "loadingStats": "Учитавање статистике...",
         "errorLoadingStats": "Грешка при учитавању статистике",
         "noStatsAvailable": "Нема доступне статистике",
+        "usage": "Коришћење",
         "cpuUsage": "Коришћење CPU-а",
         "current": "Тренутно",
         "memoryUsage": "Коришћење меморије",
@@ -5736,6 +5776,7 @@
         "updates": {
           "badge": "Ажурирање",
           "update": "Ажурирај контејнер",
+          "updateAll": "Ажурирај све",
           "check": "Провери за ажурирања",
           "available": "Доступно {{count}} ажурирања. Провери поново",
           "found": "{{count}} слика имају ажурирања",
@@ -5806,7 +5847,6 @@
         "follow": "Прати",
         "lastLines": "Последњих {{count}} линија",
         "lineCount_one": "{{count}} линија",
-        "lineCount_few": "{{count}} линије",
         "lineCount_other": "{{count}} линија",
         "linesShown": "{{shown}} од {{total}} линија",
         "unavailable": {
@@ -5833,7 +5873,9 @@
             "title": "Docker је искључен за овај хост",
             "hint": "Укључите Docker у подешавањима за Docker на хосту."
           }
-        }
+        },
+        "logsCopied_few": "Kopirano {{count}} linija",
+        "lineCount_few": "{{count}} линије"
       },
       "nav": {
         "docker": "Docker"
@@ -5923,8 +5965,8 @@
         "summary": "{{running}} од {{total}} контејнера ради",
         "counts": "{{running}} ради | {{stopped}} заустављено",
         "unhealthy_one": "{{count}} нездрав",
-        "unhealthy_few": "{{count}} нездрава",
-        "unhealthy_other": "{{count}} нездравих"
+        "unhealthy_other": "{{count}} нездравих",
+        "unhealthy_few": "{{count}} нездрава"
       },
       "operations": {
         "list": {
@@ -6125,15 +6167,12 @@
       "confirmRunMessage": "Извршити „{{name}}“?",
       "confirmRunButton": "Изврши",
       "runSuccess_one": "Извршен \"{{name}}\" на {{count}} терминалу",
-      "runSuccess_few": "Извршен \"{{name}}\" на {{count}} терминала",
       "runSuccess_other": "Извршен \"{{name}}\" на {{count}} терминала",
       "pasteSuccess_one": "Налепљен \"{{name}}\" у {{count}} терминал",
-      "pasteSuccess_few": "Налепљен \"{{name}}\" у {{count}} терминала",
       "pasteSuccess_other": "Налепљен \"{{name}}\" у {{count}} терминала",
       "admin": {
         "tabTitle": "Исечци",
         "count_one": "{{count}} фрагмент",
-        "count_few": "{{count}} фрагмента",
         "count_other": "{{count}} фрагмената",
         "add": "Додај исечак",
         "reload": "Освежи",
@@ -6148,7 +6187,8 @@
         "saved": "Исечак је сачуван",
         "saveFailed": "Чување исечка није успело",
         "saving": "Чување...",
-        "save": "Сачувај"
+        "save": "Сачувај",
+        "count_few": "{{count}} фрагмента"
       },
       "settingsTitle": "Подешавања исечака",
       "typeCommandHint": "Извршава се у активном терминалу.",
@@ -6218,7 +6258,6 @@
       "executionSuccess": "Успешно",
       "executionFailed": "Неуспешно",
       "directRunSuccess_one": "Извршен \"{{name}}\" на {{count}} хосту",
-      "directRunSuccess_few": "Извршен \"{{name}}\" на {{count}} хоста",
       "directRunSuccess_other": "Извршен \"{{name}}\" на {{count}} хостова",
       "directRunPartialFail": "„{{name}}“ није успело на неким хостовима",
       "reorderFailed": "Преуређивање фрагмената није успело",
@@ -6233,7 +6272,6 @@
       "shareWithCount": "Дели са {{count}}",
       "shareFolderHint": "Дели сваки фрагмент у овој фасцикли. Фрагменти додати касније се не деле аутоматски.",
       "shareFolderSummary_one": "Подијељен {{count}} фрагмент у овој фасцикли",
-      "shareFolderSummary_few": "Подијељено {{count}} фрагмената у овој фасцикли",
       "shareFolderSummary_other": "Подијељено {{count}} фрагмената у овој фасцикли",
       "grantedBy": "Дозволио",
       "expired": "Истекло",
@@ -6336,7 +6374,6 @@
       "runOnHosts": "Покрени на хостовима",
       "runOnHostsTitle": "Покрени {{name}} на хостовима",
       "runOnHostsStart_one": "Покрени на {{count}} хосту",
-      "runOnHostsStart_few": "Покрени на {{count}} хоста",
       "runOnHostsStart_other": "Покрени на {{count}} хостова",
       "runOnHostsHint": "Покреће се преко SSH-а на сваком хосту, без терминала. Резултати се приказују у делу Извршења.",
       "moveUp": "Помери горе",
@@ -6381,8 +6418,18 @@
         }
       },
       "runsInTerminals_one": "Покрива у {{count}} изабраном терминалу",
-      "runsInTerminals_few": "Покрива у {{count}} изабрана терминала",
-      "runsInTerminals_other": "Покрива у {{count}} изабраних терминала"
+      "runsInTerminals_other": "Покрива у {{count}} изабраних терминала",
+      "shareTo": "Корисници и улоге",
+      "picker": {
+        "selectAll": "Изабери све",
+        "noMatches": "Ниједан хост не одговара"
+      },
+      "runSuccess_few": "Извршен \"{{name}}\" на {{count}} терминала",
+      "pasteSuccess_few": "Налепљен \"{{name}}\" у {{count}} терминала",
+      "directRunSuccess_few": "Извршен \"{{name}}\" на {{count}} хоста",
+      "shareFolderSummary_few": "Подијељено {{count}} фрагмената у овој фасцикли",
+      "runOnHostsStart_few": "Покрени на {{count}} хоста",
+      "runsInTerminals_few": "Покрива у {{count}} изабрана терминала"
     },
     "tunnels": {
       "hosts": {
@@ -6428,7 +6475,6 @@
       },
       "profile": {
         "c2sCurrentLocalConfig_one": "{{count}} локални клијентски тунел је конфигурисан на овом рачунару.",
-        "c2sCurrentLocalConfig_few": "{{count}} локална клијентска тунела су конфигурисана на овом рачунару.",
         "c2sCurrentLocalConfig_other": "{{count}} локалних клијентских тунела је конфигурисано на овом рачунару.",
         "c2sLoadPreset": "Учитај",
         "c2sNoPresetSelected": "Није изабран пресет",
@@ -6446,7 +6492,8 @@
         "c2sTunnelPresetsUnavailable": "Пресети за клијентске тунеле су доступни само у десктоп клијенту.",
         "c2sPresetRenameError": "Преименовање пресета није успело",
         "c2sPresetDeleteError": "Брисање пресета није успело",
-        "c2sPresetDeleteConfirm": "Обрисати пресет {{name}}?"
+        "c2sPresetDeleteConfirm": "Обрисати пресет {{name}}?",
+        "c2sCurrentLocalConfig_few": "{{count}} локална клијентска тунела су конфигурисана на овом рачунару."
       },
       "tunnels": {
         "filterAll": "Сви",
@@ -6622,6 +6669,7 @@
         "notConfiguredHint": "Администратор подешава X сервер за X11 програме у Подешавањима, Тунели, на пример localhost:0 са VcXsrv или XQuartz који ради поред десктоп апликације.",
         "host": "Домаћин",
         "pickHost": "Изаберите домаћина",
+        "command": "Команда",
         "commandPlaceholder": "Програм, на пример xclock или virt-manager",
         "start": "Покрени",
         "stop": "Заустави",
@@ -6705,8 +6753,8 @@
         "renameSet": "Преименуј",
         "noSets": "Нема сачуваних сетова",
         "setCount_one": "{{count}} тунел",
-        "setCount_few": "{{count}} тунела",
-        "setCount_other": "{{count}} тунела"
+        "setCount_other": "{{count}} тунела",
+        "setCount_few": "{{count}} тунела"
       }
     },
     "alerts": {
@@ -6795,7 +6843,6 @@
         "viewInInbox": "Прикажи у пријемнику",
         "close": "Затвори",
         "deliveryFailed_one": "{{count}} канал није успео",
-        "deliveryFailed_few": "{{count}} канала нису успела",
         "deliveryFailed_other": "{{count}} канала није успело",
         "markRead": "Означи као прочитано",
         "markUnread": "Означи као непрочитано",
@@ -6803,7 +6850,6 @@
         "delete": "Обриши",
         "clearRead": "Обриши прочитане аларме",
         "cleared_one": "Обрисан {{count}} аларм",
-        "cleared_few": "Обрисано {{count}} аларма",
         "cleared_other": "Обрисано {{count}} аларма",
         "filterAll": "Сви",
         "filterUnread": "Непрочитано",
@@ -6815,7 +6861,9 @@
         "deleteConfirm": "Обрисати аларм {{title}}?",
         "clearReadConfirm": "Избрисати сва прочитана обавештења?",
         "search": "Претрага обавештења",
-        "noMatches": "Нема обавештења која одговарају вашој претрази."
+        "noMatches": "Нема обавештења која одговарају вашој претрази.",
+        "deliveryFailed_few": "{{count}} канала нису успела",
+        "cleared_few": "Обрисано {{count}} аларма"
       },
       "channels": {
         "intro": "Канали су места где обавештења могу да оду изван Termix-а. Правила доставе одређују која обавештења их користе.",
@@ -6980,7 +7028,6 @@
         "connecting": "Повезивање...",
         "connectionFailed": "Неуспешно повезивање са сервером",
         "cpuCores_one": "{{count}} језгро",
-        "cpuCores_few": "{{count}} језгра",
         "cpuCores_other": "{{count}} језгара",
         "cpuUsage": "Коришћење CPU-а",
         "memoryUsage": "Коришћење меморије",
@@ -7066,6 +7113,8 @@
           "showFailedLogins": "Прикажи неуспеле пријаве",
           "defaults": "Ресетуј подешавања приказа",
           "sizeHint": "Ширина је у колонама мреже, од 12. Остави висину празну да би се прилагодила садржају.",
+          "size": "Величина",
+          "display": "Приказ",
           "widthColumns": "Ширина у колонама",
           "height": "Висина у пикселима",
           "auto": "Аутоматски",
@@ -7264,9 +7313,22 @@
         },
         "hostPage": {
           "totp": "Отворите Метрике хоста једном да бисте се пријавили на овај хост.",
-          "failed": "Није могуће прочитати метрике са овог хоста."
+          "failed": "Није могуће прочитати метрике са овог хоста.",
+          "memory": "Меморија",
+          "disk": "Диск",
+          "network": "Мрежа",
+          "uptime": "Време рада",
+          "system": "Систем",
+          "processes": "Процеси",
+          "temperature": "Температура",
+          "load": "Оптерећење {{load}}"
         },
-        "timeRange": "Временски распон"
+        "timeRange": "Временски распон",
+        "process": {
+          "copied": "Копирано",
+          "send": "Пошаљи"
+        },
+        "cpuCores_few": "{{count}} језгра"
       },
       "metricsHistory": {
         "download": "RX",
@@ -7463,7 +7525,6 @@
           "groupAdvanced": "Напредна конфигурација",
           "preview": "Преглед",
           "moreHosts_one": "... још {{count}} хост",
-          "moreHosts_few": "... још {{count}} хоста",
           "moreHosts_other": "... још {{count}} хостова",
           "summary": "{{selected}} од {{total}} хостова",
           "credentialsIncluded": "повлашћења су укључена",
@@ -7472,7 +7533,8 @@
           "cancel": "Откажи",
           "confirm": "Извези",
           "fetchFailed": "Неуспешно учитавање хостова за извоз",
-          "bulkButton": "Извези"
+          "bulkButton": "Извези",
+          "moreHosts_few": "... још {{count}} хоста"
         },
         "importNoHosts": "Ниједан хост није пронађен у датотеци",
         "importTooMany": "Можете увезети највише {{max}} хостова одједном",
@@ -7494,6 +7556,7 @@
         "menuItem": "Направи резервну копију у објектну складишну јединицу",
         "title": "Направи резервну копију хостова у објектну складишну јединицу",
         "loadFailed": "Није могуће учитати подешавања за резервну копију",
+        "retry": "Покушај поново",
         "needsStorage": "Инсталирајте и укључите додатак за објектно складиштење и додајте пријаву тамо да бисте направили резервну копију својих хостова у кошу.",
         "noAccounts": "Прво додајте S3 или другу пријаву за објектно складиштење у додатку за објектно складиштење.",
         "where": "Где",
@@ -7520,7 +7583,6 @@
         "runNow": "Направи резервну копију сада",
         "running": "Изrada резервне копије",
         "done_one": "Направљена резервна копија {{count}} хоста",
-        "done_few": "Направљена резервна копија {{count}} хоста",
         "done_other": "Направљена резервна копија {{count}} хостова",
         "runFailed": "Резервна копија није успела",
         "noFiles": "Још нема резервних копија.",
@@ -7533,7 +7595,8 @@
         "restored": "Обновљено: {{added}} додато, {{updated}} ажурирано, {{failed}} неуспешно",
         "restoreFailed": "Није могуће обновити резервну копију",
         "lastGood": "Последња резервна копија {{when}}",
-        "lastFailed": "Последња резервна копија није успела {{when}}"
+        "lastFailed": "Последња резервна копија није успела {{when}}",
+        "done_few": "Направљена резервна копија {{count}} хоста"
       },
       "appImport": {
         "menuItem": "Увези из друге апликације...",
@@ -7556,27 +7619,24 @@
           "securecrt": "У SecureCRT-у, користите Tools, Export Settings и изаберите XML датотеку, или изаберите вашу Config/Sessions фасциклу.",
           "mremoteng": "Изаберите confCons.xml из mRemoteNG фасцикле у AppData. Сачуване лозинке се такође увозе."
         },
+        "files": "Фајлови",
         "pickFiles": "Изаберите датотеке",
         "pickFolder": "Изаберите фасциклу",
         "filesPicked_one": "{{count}} фајл",
-        "filesPicked_few": "{{count}} фајла",
         "filesPicked_other": "{{count}} фајлова",
         "masterPassword": "Главна лозинка",
         "masterPasswordHint": "Овај фајл је заштићен главном лозинком. Користи се само за читање фајла.",
         "unlock": "Отвори",
         "readFailed": "Није могуће прочитати фајл",
         "found_one": "Пронађен {{count}} хост у {{app}}",
-        "found_few": "Пронађена {{count}} хоста у {{app}}",
         "found_other": "Пронађено {{count}} хостова у {{app}}",
         "defaultUsername": "Корисничко име за хостове који га немају",
         "defaultUsernameHint_one": "{{count}} SSH хост нема корисничко име, а SSH хостовима је потребно.",
-        "defaultUsernameHint_few": "{{count}} SSH хоста немају корисничко име, а SSH хостовима је потребно.",
         "defaultUsernameHint_other": "{{count}} SSH хостова немају корисничко име, а SSH хостовима је потребно.",
         "overwrite": "Ажурирај постојеће хостове",
         "overwriteHint": "Хост са истом адресом, портом и корисничким именом ће бити ажуриран уместо прескочен.",
         "withPassword": "лозинка",
         "notImported_one": "{{count}} унос је изостављен",
-        "notImported_few": "{{count}} уноса су изостављена",
         "notImported_other": "{{count}} уноса је изостављено",
         "skip": {
           "noHost": "Нема адресе",
@@ -7585,24 +7645,28 @@
           "invalid": "Није могуће прочитати"
         },
         "errors_one": "{{count}} хост није успео",
-        "errors_few": "{{count}} хоста нису успела",
         "errors_other": "{{count}} хостова није успело",
         "import": "Увези",
         "importCount_one": "Увези {{count}} хост",
-        "importCount_few": "Увези {{count}} хоста",
-        "importCount_other": "Увези {{count}} хостова"
+        "importCount_other": "Увези {{count}} хостова",
+        "filesPicked_few": "{{count}} фајла",
+        "found_few": "Пронађена {{count}} хоста у {{app}}",
+        "defaultUsernameHint_few": "{{count}} SSH хоста немају корисничко име, а SSH хостовима је потребно.",
+        "notImported_few": "{{count}} уноса су изостављена",
+        "errors_few": "{{count}} хоста нису успела",
+        "importCount_few": "Увези {{count}} хоста"
       },
       "fileImport": {
         "file": "Фајл",
         "pick": "Изабери фајл",
         "importing": "Увоз...",
-        "cancel": "Откажи",
         "moreErrors_one": "и још {{count}} проблем",
-        "moreErrors_few": "и још {{count}} проблема",
         "moreErrors_other": "и још {{count}} проблема",
         "jsonHint": "Изаберите Termix JSON фајл. Хостове које већ имате, са истом адресом, портом и корисничким именом, прескачу се. До 100 хостова одједном.",
         "jsonOverwriteHint": "Изаберите Termix JSON фајл. Хостове које већ имате, са истом адресом, портом и корисничким именом, ажурирају се. До 100 хостова одједном.",
-        "sshHint": "Изаберите OpenSSH конфигурациони фајл. Сваки Host унос постаје хост."
+        "sshHint": "Изаберите OpenSSH конфигурациони фајл. Сваки Host унос постаје хост.",
+        "cancel": "Откажи",
+        "moreErrors_few": "и још {{count}} проблема"
       }
     },
     "sso": {
@@ -7821,7 +7885,6 @@
         "emptyTitle": "Нема удаљених локација",
         "empty": "Додајте други Termix сервер и његови SSH хостови ће се појавити у вашој листи хостова.",
         "hostCount_one": "{{count}} хост",
-        "hostCount_few": "{{count}} хоста",
         "hostCount_other": "{{count}} хостова",
         "status": {
           "pending": "Проверавање",
@@ -7846,7 +7909,8 @@
         "shareWith": "Дели хостове са",
         "shareHint": "Улоге које могу да виде и отворе. Подразумевано само ви.",
         "noRoles": "Нема улога за избор.",
-        "remoteStatus": "Статус на локацији: {{status}}"
+        "remoteStatus": "Статус на локацији: {{status}}",
+        "hostCount_few": "{{count}} хоста"
       },
       "sync": {
         "server": "Termix сервер",
@@ -7931,13 +7995,10 @@
           "signInFailed": "Није могуће пријавити се у прокси за пријаву"
         },
         "minutesAgo_one": "пре {{count}} минута",
-        "minutesAgo_few": "пре {{count}} минута",
         "minutesAgo_other": "пре {{count}} минута",
         "hoursAgo_one": "пре {{count}} сата",
-        "hoursAgo_few": "пре {{count}} сати",
         "hoursAgo_other": "пре {{count}} сати",
         "pending_one": "{{count}} промена чека на синхронизацију",
-        "pending_few": "{{count}} промене чекају на синхронизацију",
         "pending_other": "{{count}} промена чека на синхронизацију",
         "problems": {
           "invalidUrl": "Ово не личи на веб адресу.",
@@ -7969,17 +8030,17 @@
           "back": "Назад",
           "mergeTitle": "Додај у мој налог",
           "mergeBody_one": "Ставка на овом уређају ће бити додата у ваш налог. Ставке које ваш налог већ има остају непромењене на серверу.",
-          "mergeBody_few": "{{count}} ставки на овом уређају ће бити додате у ваш налог. Ставке које ваш налог већ има остају непромењене на серверу.",
           "mergeBody_other": "{{count}} ставки на овом уређају ће бити додате у ваш налог. Ставке које ваш налог већ има остају непромењене на серверу.",
           "replaceTitle": "Замени са мојим налогом",
           "replaceBody_one": "Ставка на овом уређају ће бити уклоњена, а овај уређај ће преузети све из вашег налога. Хостови који су сачувани само на овом уређају остају.",
-          "replaceBody_few": "{{count}} ставки на овом уређају ће бити уклоњене, а овај уређај ће преузети све из вашег налога. Хостови који су сачувани само на овом уређају остају.",
           "replaceBody_other": "{{count}} ставки на овом уређају ће бити уклоњене, а овај уређај ће преузети све из вашег налога. Хостови који су сачувани само на овом уређају остају.",
           "link": "Повези",
           "linking": "Повезивање и покретање прве синхронизације...",
           "linked": "Повезано. Ваши подаци се сада синхронизују.",
           "signedInAgain": "Пријављено. Синхронизација се поново покреће.",
-          "modeLabel": "Подаци већ постоје на овом уређају"
+          "modeLabel": "Подаци већ постоје на овом уређају",
+          "mergeBody_few": "{{count}} ставки на овом уређају ће бити додате у ваш налог. Ставке које ваш налог већ има остају непромењене на серверу.",
+          "replaceBody_few": "{{count}} ставки на овом уређају ће бити уклоњене, а овај уређај ће преузети све из вашег налога. Хостови који су сачувани само на овом уређају остају."
         },
         "entities": {
           "hosts": "Хостови",
@@ -8002,7 +8063,10 @@
           "homepageLayouts": "Распореде почетне странице",
           "accountProfile": "Профил налога"
         },
-        "navTitle": "Синхронизација"
+        "navTitle": "Синхронизација",
+        "minutesAgo_few": "пре {{count}} минута",
+        "hoursAgo_few": "пре {{count}} сати",
+        "pending_few": "{{count}} промене чекају на синхронизацију"
       },
       "onboarding": {
         "desktopTitle": "Како желите да користите Termix?",
@@ -8178,6 +8242,7 @@
         "connected": "Повезан",
         "disconnected": "Прекинуто",
         "reconnect": "Поново повези",
+        "show": "Прикажи",
         "sectionOpen": "Отворено",
         "sectionBackground": "Позадина",
         "backgroundDesc": "Сесије трају {{minutes}} минута након прекида и могу се поново покренути.",
@@ -8310,13 +8375,9 @@
       "newUi": {
         "sidebar": {
           "quickConnect": {
-            "where": "Где",
-            "who": "Ко",
-            "hostLabel": "Хост",
             "hostPlaceholder": "192.168.1.1 или example.com",
             "portLabel": "Порт",
             "usernamePlaceholder": "корисничко име",
-            "authLabel": "Аутентификација",
             "passwordLabel": "Лозинка",
             "passwordPlaceholder": "лозинка",
             "privateKeyLabel": "Приватни кључ",
@@ -8329,7 +8390,11 @@
             "connectToAction": "Повежи се са {{name}}",
             "sshProtocol": "SSH",
             "noTarget": "Ништа инсталирано не може да се повеже са овим типом хоста",
-            "loadingTargets": "Учитавање начина повезивања..."
+            "loadingTargets": "Учитавање начина повезивања...",
+            "where": "Где",
+            "who": "Ко",
+            "hostLabel": "Хост",
+            "authLabel": "Аутентификација"
           },
           "keybindings": {
             "description": "Повезите тастере са акцијама у терминалу и апликацији, или промените уграђене пречице.",
@@ -8468,8 +8533,6 @@
             "apiKeyCreatedWarning": "Кључ је креиран. Копирајте га сада, јер се више неће приказивати.",
             "copyApiKey": "Копирај API кључ",
             "copiedToClipboard": "Копирано у оставу",
-            "apiKeyCount_one": "{{count}} кључ",
-            "apiKeyCount_few": "{{count}} кључева",
             "apiKeyCount_other": "{{count}} кључева",
             "newKey": "Нови кључ",
             "noApiKeys": "Још нема API кључева.",
@@ -8530,7 +8593,9 @@
             "profileSaveFailed": "Није могуће сачувати",
             "keepWebLogins": "Zadrži prijave na veb stranicama nakon ponovnog pokretanja",
             "keepWebLoginsDesc": "Veb stranice prikazane u aplikaciji ostaju prijavljene nakon ponovnog pokretanja Termix-a, dok sajt ne završi sesiju. Odjava iz Termix-a ih briše. Kolačići su šifrovani, a ostali podaci sajtova čuvaju se u folderu sa podacima aplikacije.",
-            "keepWebLoginsUnavailable": "Ovaj uređaj nema zaštićeno skladište, pa se prijave na veb stranicama čuvaju samo dok Termix ne bude zatvoren."
+            "keepWebLoginsUnavailable": "Ovaj uređaj nema zaštićeno skladište, pa se prijave na veb stranicama čuvaju samo dok Termix ne bude zatvoren.",
+            "apiKeyCount_one": "{{count}} кључ",
+            "apiKeyCount_few": "{{count}} кључева"
           }
         }
       },
@@ -8700,7 +8765,6 @@
         "clearChoice": "Обриши",
         "proxyPathTarget": "мета",
         "hostCopyName": "{{name}} (копија)",
-        "moreOptions": "Више опција",
         "moreOptionsHint": "Прокси, скочни хостови, куцање на порт, одржавање везе, провере стања и укључивање или искључивање за сваку апликацију. Већина хостова им не треба.",
         "folderAndTags": "Фолдер, ознаке и белешке",
         "ipFamilyLabel": "IP verzija",
@@ -8708,7 +8772,8 @@
         "ipFamilyPreferIpv6": "Preferiraj IPv6",
         "ipFamilyIpv4": "Samo IPv4",
         "ipFamilyIpv6": "Samo IPv6",
-        "ipFamilyDesc": "Koju adresu koristiti kada ime hosta ima i IPv4 i IPv6 adrese. Ne koristi se preko skakačkog hosta ili proksija."
+        "ipFamilyDesc": "Koju adresu koristiti kada ime hosta ima i IPv4 i IPv6 adrese. Ne koristi se preko skakačkog hosta ili proksija.",
+        "moreOptions": "Више опција"
       },
       "permissions": {
         "branding": {
@@ -8745,7 +8810,6 @@
         "modeDesc": "Где се отварају дугмад за Docker, Датотеке и друге алате. Страница хоста држи све алате за хост у једној картици. Са само страницом хоста, редови хоста немају дугмад за повезивање, а клик отвара страницу хоста.",
         "modeTab": "Свој картић",
         "modePage": "Страница хоста",
-        "rowButtons": "Дугмад на редовима хостова",
         "modeOnly": "Само страница хоста",
         "clickOpens": "Алат за отварање",
         "hostClickSettings": "Klik na host",
@@ -8755,16 +8819,69 @@
         "clickOpensDesc": "Шта клик на хост покреће. За један хост изаберите нешто друго из његовог менија.",
         "clickAuto": "Први начин повезивања",
         "useDefaultNamed": "Подразумевано ({{name}})",
-        "useDefaultButtons": "Користи подразумевана дугмад",
-        "perHostHint": "Да бисте их променили за један хост, користите опцију Дугмад на редовима хостова у његовом менију.",
         "moreTools": "Више алатки",
-        "more": "Више"
+        "more": "Више",
+        "rowButtons": "Дугмад на редовима хостова",
+        "useDefaultButtons": "Користи подразумевана дугмад",
+        "perHostHint": "Да бисте их променили за један хост, користите опцију Дугмад на редовима хостова у његовом менију."
       }
     },
     "classic-themes": {
       "plugin": {
         "name": "Класичне теме",
         "description": "Тамне и светле теме које прате систем, плус датотеке тема за ваше сопствене боје."
+      }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Cloud Providers"
+      },
+      "permissions": {
+        "view": {
+          "title": "Види cloud налоге"
+        },
+        "manage": {
+          "title": "Управљај cloud налозима"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "ID приступног кључа",
+        "secretAccessKey": "Тајни приступни кључ",
+        "service": "Услуга",
+        "tenantId": "ИД закупца",
+        "clientId": "ИД клијента",
+        "clientSecret": "Тајна клијента",
+        "subscriptionId": "ИД претплате",
+        "serviceAccount": "Кључ налога за услуге (JSON)",
+        "token": "API жетон",
+        "tenancyId": "ИД закупца (OCID)",
+        "userId": "ИД корисника (OCID)",
+        "fingerprint": "Отисак API кључа",
+        "privateKey": "Приватни кључ (PEM)",
+        "secretKey": "Тајни кључ",
+        "address": "Адреса за коришћење"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 и Lightsail"
+      },
+      "addresses": {
+        "public-first": "Јавно, иначе приватно",
+        "public": "Само јавно",
+        "private": "Само приватно"
       }
     },
     "homepage": {
@@ -9114,7 +9231,8 @@
         "headscale": "Headscale"
       },
       "fields": {
-        "apiKey": "API кључ"
+        "apiKey": "API кључ",
+        "address": "Адреса за коришћење"
       }
     },
     "opkssh": {
@@ -9199,8 +9317,9 @@
         "provisioner": "Назив OIDC провајдера",
         "requireUsername": "Захтевајте корисничко име домаћина у сертификату",
         "requireUsernameHint": "Искључите када ваша CA ставља друге принципе у сертификат, а сервер их мапира на име за пријаву, на пример са AuthorizedPrincipalsFile.",
-        "required": "Обавезно",
-        "server": "Сервер"
+        "server": "Сервер",
+        "editTitle": "Уреди {{name}}",
+        "required": "Обавезно"
       },
       "hosts": {},
       "dialog": {
@@ -9385,7 +9504,14 @@
         "unlockedAs": "Откључано као {{email}} до {{until}}",
         "retry": "Откључано. Повезите се са хостом поново.",
         "none": "Нема складишта за откључавање",
-        "noneHint": "Питајте администратора да дода Bitwarden или Vaultwarden извор где се сваки корисник пријављује."
+        "noneHint": "Питајте администратора да дода Bitwarden или Vaultwarden извор где се сваки корисник пријављује.",
+        "failed": "Пријављивање није успело"
+      },
+      "name": "Име",
+      "editTitle": "Уреди {{name}}",
+      "editor": {
+        "password": "Лозинка",
+        "passphrase": "Лозинка за кључ (опционо)"
       },
       "kdbxUrlLabel": "Адреса фајла",
       "awsEndpointLabel": "Крајња тачка",
@@ -9432,6 +9558,9 @@
         "roleMap": "Улоге група",
         "roleMapDesc": "Једна група:улога по линији. Група може бити њен cn или пуни DN. Корисници добијају улогу пријавом док су у групи, а губе је чим напусте. Потребна је база за претрагу група."
       },
+      "test": {
+        "connect": "Није могуће успоставити везу"
+      },
       "plugin": {
         "name": "LDAP",
         "description": "Пријавите се помоћу корисничког имена и лозинке из LDAP или Active Directory."
@@ -9451,12 +9580,16 @@
             "label": "Дозволи „Запамти ме“",
             "description": "Искључено сакрива опцију „Запамти ме“ при пријави и игнорише раније запамћене уређаје, тако да свака пријава тражи други фактор."
           },
+          "newDeviceNotice": {
+            "label": "Обавести о новом уређају",
+            "description": "Пошаљите обавештење корисницима када се неко пријави на њихов налог са уређаја који раније није виђен. Свако може да искључи ову опцију за себе."
+          },
           "secondFactor": {
+            "label": "Захтевај двостепено пријављивање",
             "description": "Корисници који немају други фактор морају га поставити након пријаве, пре него што могу да користе Termix. Пријава помоћу passkey-а са PIN-ом или отиском прста се рачуна.",
             "off": "Искључено",
             "newDevice": "На новом уређају",
-            "always": "При свакој пријави",
-            "label": "Захтевај двостепено пријављивање"
+            "always": "При свакој пријави"
           },
           "connectFactor": {
             "label": "Затражи други фактор пре повезивања",
@@ -9472,6 +9605,12 @@
         "host": {
           "requireConnectFactor": {
             "label": "Затражи други фактор пре повезивања"
+          }
+        },
+        "user": {
+          "newDeviceNotice": {
+            "label": "Обавести ме о новом уређају",
+            "description": "Примите обавештење када се неко пријави на ваш налог са уређаја који раније није виђен."
           }
         }
       }
@@ -9511,7 +9650,53 @@
       },
       "forwarding": {
         "token": "Bearer токен",
-        "alertHint": "Пошаљи обавештење администраторима када прикупљач престане да прима уносе, и поново када поново ради."
+        "alertHint": "Пошаљи обавештење администраторима када прикупљач престане да прима уносе, и поново када поново ради.",
+        "on": "Укључено"
+      }
+    },
+    "web-endpoint": {
+      "settings": {
+        "admin": {
+          "allowServerTargets": {
+            "label": "Дозволи Термиксу да директно допре до домаћина"
+          }
+        }
+      },
+      "tab": {
+        "noHost": "Није изабран домаћин",
+        "editHost": "Уреди хост",
+        "back": "Назад",
+        "reload": "Поновно учитавање",
+        "requestAccess": "Затражи приступ",
+        "verifyAccess": "Потврдите да сте ви"
+      },
+      "refused": {
+        "hostKeyNew": "SSH кључ овог хоста још увек није верификован. Отворите терминал за овај хост једном да бисте га проверили и доделили поверење, а затим покушајте поново.",
+        "hostKeyChanged": "SSH кључ овог хоста се променио. Отворите терминал за овај хост да бисте проверили и прихватили нови кључ, а затим покушајте поново."
+      },
+      "signIn": {
+        "username": "Корисничко име",
+        "password": "Лозинка"
+      },
+      "form": {
+        "name": "Име",
+        "port": "Порт",
+        "path": "Путања",
+        "routes": {
+          "auto": "Аутоматски"
+        }
+      }
+    },
+    "serial": {
+      "connection": "Веза",
+      "connect": "Повези се",
+      "port": "Порт",
+      "refreshPorts": "Освежи портове",
+      "parity": {
+        "none": "Ништа"
+      },
+      "flowControl": {
+        "none": "Ништа"
       }
     },
     "session-recording": {
@@ -9519,7 +9704,38 @@
         "name": "Снимање сесија"
       },
       "live": {
-        "on": "Снимање"
+        "on": "Снимање",
+        "requiredHint": "Администратор је поставио снимање као обавезно на овом хосту"
+      },
+      "list": {
+        "title": "Снимци",
+        "host": "Домаћин",
+        "type": "Врста",
+        "started": "Покренуто",
+        "size": "Величина",
+        "everyone": "Све",
+        "onHold": "На чекању",
+        "holdOn": "Стави на чекање",
+        "holdOff": "Уклони са чекања",
+        "delete": "Обриши",
+        "retry": "Покушај поново"
+      },
+      "type": {
+        "serial": "Серијал"
+      },
+      "player": {
+        "pause": "Паузирај",
+        "copied": "Копирано",
+        "copyLink": "Копирај везу",
+        "linkCopied": "Линк је копиран",
+        "verify": "Провера промена"
+      },
+      "access": {
+        "time": "Када"
+      },
+      "export": {
+        "title": "Извоз",
+        "text": "Текст"
       },
       "permissions": {
         "view": {
@@ -9568,56 +9784,36 @@
         }
       }
     },
-    "cloud-providers": {
-      "plugin": {
-        "name": "Cloud Providers"
+    "proxmox": {
+      "console": "Конзола",
+      "refresh": "Освежи",
+      "retry": "Покушај поново",
+      "columns": {
+        "name": "Име",
+        "id": "ИД",
+        "type": "Врста",
+        "state": "Стање",
+        "node": "Чвор",
+        "host": "Домаћин"
+      },
+      "state": {
+        "running": "Покренуто",
+        "stopped": "Заустављено",
+        "paused": "Паузирано",
+        "working": "Ради"
+      },
+      "actions": {
+        "start": "Покрени",
+        "shutdown": "Искључи"
+      },
+      "import": {
+        "menuItem": "Увоз из Proxmox-а"
       },
       "permissions": {
-        "view": {
-          "title": "Види cloud налоге"
-        },
-        "manage": {
-          "title": "Управљај cloud налозима"
+        "guests": {
+          "title": "Управљајте Proxmox гостима",
+          "description": "Покретајте, заустављајте и покрећите VM-ове и контејнере на Proxmox чворевима које можете да уређујете."
         }
-      },
-      "providers": {
-        "aws": "Amazon Web Services",
-        "azure": "Microsoft Azure",
-        "gcp": "Google Cloud",
-        "digitalocean": "DigitalOcean",
-        "hetzner": "Hetzner Cloud",
-        "linode": "Linode (Akamai)",
-        "vultr": "Vultr",
-        "oracle": "Oracle Cloud",
-        "scaleway": "Scaleway",
-        "upcloud": "UpCloud"
-      },
-      "fields": {
-        "accessKeyId": "ID приступног кључа",
-        "secretAccessKey": "Тајни приступни кључ",
-        "service": "Услуга",
-        "tenantId": "ИД закупца",
-        "clientId": "ИД клијента",
-        "clientSecret": "Тајна клијента",
-        "subscriptionId": "ИД претплате",
-        "serviceAccount": "Кључ налога за услуге (JSON)",
-        "token": "API жетон",
-        "tenancyId": "ИД закупца (OCID)",
-        "userId": "ИД корисника (OCID)",
-        "fingerprint": "Отисак API кључа",
-        "privateKey": "Приватни кључ (PEM)",
-        "secretKey": "Тајни кључ",
-        "address": "Адреса за коришћење"
-      },
-      "services": {
-        "ec2": "EC2",
-        "lightsail": "Lightsail",
-        "both": "EC2 и Lightsail"
-      },
-      "addresses": {
-        "public-first": "Јавно, иначе приватно",
-        "public": "Само јавно",
-        "private": "Само приватно"
       }
     },
     "session-sharing": {
@@ -9633,11 +9829,14 @@
       },
       "dialog": {
         "title": "Дељење сесије",
+        "password": "Лозинка",
+        "optional": "Опционо",
         "create": "Направи линк",
         "failed": "Неуспешно креирање дељења",
         "link": "Линк",
         "someone": "Корисник",
         "copied": "Линк је копиран у клипборд",
+        "copyFailed": "Није могуће копирати везу",
         "current": "Активна дељења",
         "endFailed": "Неуспешно поништавање дељења"
       },
@@ -9683,7 +9882,24 @@
         "staging": "Let's Encrypt (staging)",
         "custom": "Прилагођена ACME директоријум"
       },
-      "directory": "ACME URL директоријума"
+      "directory": "ACME URL директоријума",
+      "turnOff": "Искључи"
+    },
+    "wake-on-lan": {
+      "wake": "Убуди",
+      "form": {
+        "server": "Termix сервер"
+      },
+      "settings": {
+        "host": {
+          "macAddress": {
+            "label": "MAC адреса"
+          },
+          "broadcastAddress": {
+            "label": "Бродкаст адреса"
+          }
+        }
+      }
     }
   },
   "jobs": {
@@ -9694,18 +9910,14 @@
       "copying": "Копирање {{name}}",
       "moving": "Премештање {{name}}",
       "copyingItems_one": "Копирање {{count}} ставке",
-      "copyingItems_few": "Копирање {{count}} ставки",
       "copyingItems_other": "Копирање {{count}} ставки",
       "movingItems_one": "Премештање {{count}} ставке",
-      "movingItems_few": "Премештање {{count}} ставки",
       "movingItems_other": "Премештање {{count}} ставки",
       "uploading": "Отпремање {{name}}",
       "uploadingItems_one": "Отпремање {{count}} датотеке",
-      "uploadingItems_few": "Отпремање {{count}} датотека",
       "uploadingItems_other": "Отпремање {{count}} датотека",
       "downloading": "Преузимање {{name}}",
       "downloadingItems_one": "Преузимање {{count}} датотеке",
-      "downloadingItems_few": "Преузимање {{count}} датотека",
       "downloadingItems_other": "Преузимање {{count}} датотека",
       "action": "{{name}}",
       "hidden": "Посао на хосту који више немате",
@@ -9723,7 +9935,6 @@
         "destroy": "Уклањање {{name}}"
       },
       "snippetRun_one": "Извршавање {{name}} на {{count}} хосту",
-      "snippetRun_few": "Извршавање {{name}} на {{count}} хостова",
       "snippetRun_other": "Извршавање {{name}} на {{count}} хостова",
       "hostImport": "Увоз хостова",
       "exportHosts": "Припрема извоза хостова",
@@ -9732,13 +9943,17 @@
       "firstSync": "Прва синхронизација",
       "pluginInstall": "Инсталирање додатка",
       "pluginUpdate": "Ажурирање додатака",
-      "desktopUpdate": "Преузимање Termix {{version}}"
+      "desktopUpdate": "Преузимање Termix {{version}}",
+      "copyingItems_few": "Копирање {{count}} ставки",
+      "movingItems_few": "Премештање {{count}} ставки",
+      "uploadingItems_few": "Отпремање {{count}} датотека",
+      "downloadingItems_few": "Преузимање {{count}} датотека",
+      "snippetRun_few": "Извршавање {{name}} на {{count}} хостова"
     },
     "detail": {
       "deleteFailed": "Неке датотеке нису могле да се уклоне",
       "restarted": "Заустављено јер је Termix покренут поново",
       "partial_one": "{{count}} ставка није могла да се копира",
-      "partial_few": "{{count}} ставке нису могле да се копирају",
       "partial_other": "{{count}} ставки није могло да се копира",
       "copyFailed": "Копирање није успело",
       "partialLeft": "Заустављено. Неке копиране датотеке су још увек у одредишту",
@@ -9752,27 +9967,28 @@
       "withSpeed": "{{amount}} | {{speed}}/с",
       "withLeft": "{{amount}} | {{left}}",
       "dockerFailed": "Docker наредба није успела",
-      "snippetRunFailed": "Неуспех на {{failed}} од {{total}} хостова"
+      "snippetRunFailed": "Неуспех на {{failed}} од {{total}} хостова",
+      "partial_few": "{{count}} ставке нису могле да се копирају"
     },
     "left": {
       "seconds_one": "Преостало је {{count}} секунда",
-      "seconds_few": "Преостало је {{count}} секунде",
       "seconds_other": "Преостало је {{count}} секунди",
       "minutes_one": "Преостало је {{count}} минута",
-      "minutes_few": "Преостало је {{count}} минуте",
       "minutes_other": "Преостало је {{count}} минута",
       "hours_one": "Преостало је {{count}} сат",
-      "hours_few": "Преостало је {{count}} сата",
-      "hours_other": "Преостало је {{count}} сати"
+      "hours_other": "Преостало је {{count}} сати",
+      "seconds_few": "Преостало је {{count}} секунде",
+      "minutes_few": "Преостало је {{count}} минуте",
+      "hours_few": "Преостало је {{count}} сата"
     },
     "bar": {
       "running_one": "{{count}} задатак",
-      "running_few": "{{count}} задатка",
       "running_other": "{{count}} задатака",
       "failed_one": "{{count}} задатак неуспешан",
-      "failed_few": "{{count}} задатка неуспешна",
       "failed_other": "{{count}} задатака неуспешно",
-      "done": "Завршено"
+      "done": "Завршено",
+      "running_few": "{{count}} задатка",
+      "failed_few": "{{count}} задатка неуспешна"
     },
     "panel": {
       "title": "Задаци",
@@ -9809,7 +10025,6 @@
     "duplicateTab": "Дуплирај картицу",
     "pin": "Закачи за бочну траку",
     "unpin": "Откачи",
-    "morePages": "Више страница",
     "pluginPages": "Странице додатака",
     "findAnything": "Пронађи било шта",
     "addHost": "Нови хост",
@@ -9820,7 +10035,7 @@
     "hostMenu": "Мени хоста",
     "connected": "повезан",
     "disconnected": "одповезан",
-    "connectedSince": "Повезан од {{time}}",
+    "address": "Адреса",
     "copyAddress": "Копирај адресу",
     "reconnect": "Поново повези",
     "disconnect": "Одповези",
@@ -9841,17 +10056,13 @@
       "nothing": "Нема резултата за „{{query}}“"
     },
     "hosts_one": "{{count}} хост",
-    "hosts_few": "{{count}} хоста",
     "hosts_other": "{{count}} хостова",
     "offline_one": ", {{count}} ван мреже",
-    "offline_few": ", {{count}} ван мреже",
     "offline_other": ", {{count}} ван мреже",
     "connections_one": "{{count}} повезани хост",
-    "connections_few": "{{count}} повезана хоста",
     "connections_other": "{{count}} повезаних хостова",
     "connectionsTitle": "Отворене везе",
     "tunnels_one": "{{count}} активан тунел",
-    "tunnels_few": "{{count}} активна тунела",
     "tunnels_other": "{{count}} активних тунела",
     "layout": {
       "title": "Распоред",
@@ -9860,24 +10071,18 @@
       "placement": "Позиционирање",
       "tabBar": "Лента картица",
       "tabBarDesc": "Прикажи отворене странице и хостове на врху.",
+      "preview": "Преглед",
       "toolRow": "Алати за хостове",
       "toolRowDesc": "Поставите алате изнад или поред активног хоста.",
-      "toolRowTop": "Горњи ред",
-      "toolRowLeft": "Лева листа",
       "sidebarSide": "Позиција бочне траке",
       "sidebarSideDesc": "Изаберите коју страну држи стабло хостова.",
       "left": "Лево",
       "right": "Десно",
-      "pageList": "Странице",
-      "pageListDesc": "Изаберите како се странице приказују изнад хостова.",
-      "pageListList": "Листа страница",
-      "pageListButton": "Дугме за више страница",
       "firstTool": "Први алат",
       "firstToolDesc": "Изаберите шта се отвара када изаберете хост.",
       "firstToolDefault": "Подразумевано за хост",
       "show": "Видљивост",
       "pinnedPages": "Закачене странице",
-      "pinnedPagesDesc": "Прикажи странице које сте закачили.",
       "openInTree": "Отворени ставке",
       "openInTreeDesc": "Означи отворене хостове и наведи отворене странице.",
       "bottomBar": "Доња лента",
@@ -9888,12 +10093,26 @@
       "pluginBadgesDesc": "Прикажи индикаторе додатака на редовима хостова.",
       "hostMenuButton": "Дугме за мени хоста",
       "hostMenuButtonDesc": "Дугме на сваком реду хоста које отвара исти мени као десни клик.",
-      "phoneNote": "Телефони користе листу хостова у целом екрану."
+      "phoneNote": "Телефони користе листу хостова у целом екрану.",
+      "toolRowTop": "Горњи ред",
+      "toolRowLeft": "Лева листа",
+      "pageList": "Странице",
+      "pageListDesc": "Изаберите како се странице приказују изнад хостова.",
+      "pageListList": "Листа страница",
+      "pageListButton": "Дугме за више страница",
+      "pinnedPagesDesc": "Прикажи странице које сте закачили."
     },
     "delayMs": "{{ms}} ms",
-    "delay": "Одлагање {{ms}} ms",
     "updateReady": "Ажурирање је спремно",
-    "whatsNew": "Шта је ново"
+    "whatsNew": "Шта је ново",
+    "sync": "Синхронизација",
+    "morePages": "Више страница",
+    "connectedSince": "Повезан од {{time}}",
+    "hosts_few": "{{count}} хоста",
+    "offline_few": ", {{count}} ван мреже",
+    "connections_few": "{{count}} повезана хоста",
+    "tunnels_few": "{{count}} активна тунела",
+    "delay": "Одлагање {{ms}} ms"
   },
   "hostTools": {
     "connectFromDesktop": "Повези се са (рачног стола)",
@@ -9916,15 +10135,11 @@
     "defaultsFor": "Подразумевано за",
     "discard": "Одбаци",
     "fixErrors_one": "Поправите {{count}} проблем да сачувате",
-    "fixErrors_few": "Поправите {{count}} проблема да сачувате",
     "fixErrors_other": "Поправите {{count}} проблема да сачувате",
-    "hasErrors": "Има проблема",
     "hostGone": "Овај хост више не постоји",
     "jumpNumber": "Скочни хост {{number}}",
     "keyFromFile": "Учитај из датотеке",
-    "nameOptional": "Име (опционо)",
     "otherMethods": "Други методи",
-    "parts": "Подешавања хоста",
     "passwordOptional": "Лозинка (опционо)",
     "path": "Путања",
     "port": "Порт",
@@ -9933,8 +10148,6 @@
     "removeTag": "Уклони ознаку {{tag}}",
     "saveAndConnect": "Сачувај и повези",
     "shareHost": "Дели хост",
-    "type": "Тип",
-    "types": "Типови везе",
     "variableName": "Назив",
     "variableValue": "Вредност",
     "test": {
@@ -9961,7 +10174,14 @@
       "tunnels": "Тунели",
       "network": "Скок хостови и прокси",
       "sharing": "Дељење"
-    }
+    },
+    "pinToTop": "Закачи на врх",
+    "fixErrors_few": "Поправите {{count}} проблема да сачувате",
+    "hasErrors": "Има проблема",
+    "nameOptional": "Име (опционо)",
+    "parts": "Подешавања хоста",
+    "type": "Тип",
+    "types": "Типови везе"
   },
   "sharing": {
     "deviceLogin": {
@@ -9971,6 +10191,27 @@
   },
   "uiFont": {
     "label": "Фонт интерфејса",
-    "hint": "Менја фонт интерфејса апликације. Профили терминала задржавају сопствена подешавања фонта."
+    "hint": "Менја фонт интерфејса апликације. Профили терминала задржавају сопствена подешавања фонта.",
+    "custom": "Прилагођено"
+  },
+  "hostSources": {
+    "name": "Име",
+    "type": "Врста",
+    "pickHost": "Изаберите хост",
+    "hosts": "Хостови",
+    "status": "Статус",
+    "syncing": "Синхронизација",
+    "never": "Још увек није синхронизовано",
+    "syncNow": "Синхронизуј сада",
+    "source": "Извор",
+    "editTitle": "Уреди {{name}}",
+    "login": "Пријава",
+    "sync": "Синхронизација",
+    "gone": {
+      "keep": "Задржи хост",
+      "delete": "Обриши хост"
+    },
+    "willLink": "Везе ка {{name}}",
+    "noMatch": "Ништа се не поклапа"
   }
 }

@@ -16,15 +16,12 @@
     "online": "Online",
     "offline": "Offline",
     "unknown": "Status onbekend",
-    "liveCards": "Live-kaarten",
-    "liveCardsHint": "Statistieken en andere kaarten die gegevens van de host lezen.",
-    "showLiveCards": "Toon live-kaarten",
     "containers": "Containers",
     "noContainers": "Geen containers",
-    "showContainers": "Toon containers",
     "openDocker": "Open Docker",
     "move": "Verplaats naar map",
     "addTag": "Label toevoegen",
+    "importExport": "Importeren / Exporteren",
     "saveFailed": "Kon wijzigingen in host niet opslaan",
     "deleteSelected": "Geselecteerde {{count}} hosts verwijderen?",
     "name": "Naam",
@@ -42,7 +39,11 @@
     "import": "Importeren",
     "empty": "Nog geen hosts",
     "noMatch": "Geen overeenkomende hosts",
-    "selected": "Geselecteerd ({{count}})"
+    "selected": "Geselecteerd ({{count}})",
+    "liveCards": "Live-kaarten",
+    "liveCardsHint": "Statistieken en andere kaarten die gegevens van de host lezen.",
+    "showLiveCards": "Toon live-kaarten",
+    "showContainers": "Toon containers"
   },
   "connection": {
     "retryingIn": "Opnieuw proberen over {{seconds}}s ({{attempt}}/{{max}})",
@@ -52,9 +53,12 @@
     "failed": "Verbinding maken mislukt",
     "failedRetrying": "Verbinding mislukt, opnieuw proberen",
     "retryNow": "Nu opnieuw proberen",
-    "log": "Logboek",
     "logEmpty": "Nog niets gelogd",
-    "copyLog": "Logboek kopiëren"
+    "copyLog": "Logboek kopiëren",
+    "retry": "Opnieuw proberen",
+    "cancel": "Annuleren",
+    "editHost": "Host bewerken",
+    "log": "Logboek"
   },
   "credentials": {
     "folders": "Mappen",
@@ -202,12 +206,14 @@
       "key": "Sleutel",
       "certificate": "Certificaat"
     },
-    "deployNewKey": "De hostsleutel is nog niet vertrouwd. Maak verbinding met de host om deze te controleren en probeer het opnieuw."
+    "deployNewKey": "De hostsleutel is nog niet vertrouwd. Maak verbinding met de host om deze te controleren en probeer het opnieuw.",
+    "sectionGeneral": "Algemeen"
   },
   "versionCheck": {
     "updateLinkLabel": "Update beschikbaar. Open de release notes op GitHub"
   },
   "common": {
+    "actions": "Acties",
     "showPassword": "Toon wachtwoord",
     "hidePassword": "Verberg wachtwoord",
     "scrollTabsLeft": "Tabbladen naar links scrollen",
@@ -269,7 +275,8 @@
     "selectRow": "Rij selecteren",
     "resizeColumn": "Kolombreedte aanpassen",
     "next": "Volgende",
-    "previous": "Vorige"
+    "previous": "Vorige",
+    "logout": "Afmelden"
   },
   "firstRun": {
     "label": "Eerste keer starten",
@@ -346,7 +353,8 @@
     "manage": "Beheren",
     "plugins": "Plugins",
     "moveUp": "Omhoog verplaatsen",
-    "moveDown": "Omlaag verplaatsen"
+    "moveDown": "Omlaag verplaatsen",
+    "theme": "Thema"
   },
   "hosts": {
     "hosts": "Hosts",
@@ -647,8 +655,6 @@
     "customizeSidebarDescription": "Kies hoe de hostlijst eruitziet en zich gedraagt.",
     "customizeDensityTitle": "Dichtheid",
     "customizeBehaviorTitle": "Gedrag",
-    "connectBarTitle": "Verbindingsbalk",
-    "connectBarDesc": "Kies welke acties als knoppen op een host worden weergegeven. Elke actie blijft beschikbaar in het menu van de host.",
     "customizeSortHint": "Sorteervolgorde en groepering vind je in de sorteer- en groeperingsmenu's in de werkbalk.",
     "densityComfortableDesc": "Meer details per host: adres, labels en resourcegebruik.",
     "densityCompactDesc": "Eén regel per host, voor langere lijsten.",
@@ -658,12 +664,6 @@
     "displayDensityCompact": "Compact",
     "displayShowTags": "Labels tonen",
     "displayTrayOnClick": "Acties openen bij klikken (in plaats van bij hover)",
-    "actionsVisibility": "Weergave van hostacties",
-    "actionsVisibilityDesc": "Kies wanneer hostacties worden uitgevouwen. Selecteer klikken om het eerdere klik-om-uit-te-vouwen-gedrag te herstellen.",
-    "actionsAlways": "Altijd zichtbaar",
-    "actionsOnly": "Alleen verbinden, rest bij klikken",
-    "actionsHover": "Tonen bij hover",
-    "actionsClick": "Klikken om uit te vouwen/inklappen",
     "openOnDoubleClick": "Openen bij dubbelklik",
     "openOnDoubleClickDesc": "Vereis een dubbelklik om een hostsessie te openen in plaats van een enkele klik",
     "closeOnOpen": "Verberg zijbalk na openen",
@@ -885,12 +885,6 @@
     "arrangeUnlockedSwitchedToManual": "Overschakeld naar handmatig sorteren zodat je volgorde behouden blijft",
     "dragToRearrange": "Slepen om opnieuw te rangschikken",
     "arrangeUnlocked": "Ontgrendelen om te slepen en opnieuw te rangschikken",
-    "webUiBindHostUnreachable": "Je browser kan geen verbinding maken met 127.0.0.1 op de machine waarop Termix draait, dus dit eindpunt wordt niet geladen. Gebruik een adres waarop die machine luistert, zoals 0.0.0.0.",
-    "webUiBindHostSharesSessionCookie": "Vanuit deze browser zou de doorsturing bereikt worden via dezelfde hostnaam als waar Termix vanaf wordt geserveerd, dus de getunneld service zou je Termix-sessie ontvangen. Cookies negeren de poort. Dit eindpunt weigert hier te openen; het werkt vanuit de Termix-desktopapp, of wanneer Termix op localhost wordt geopend.",
-    "webUiErrorLabelRequired": "Eindpunt {{row}} heeft een label nodig.",
-    "webUiErrorLabelDuplicate": "Elk eindpunt moet een unieke naam hebben.",
-    "webUiErrorPortRange": "Eindpunt {{row}} heeft een poort nodig tussen 1 en 65535.",
-    "webUiErrorPathInvalid": "Eindpunt {{row}} heeft een ongeldige pad. Gebruik een pad zoals /admin.",
     "copyViewUrlAction": "Kopieer {{name}}-link",
     "filterAuthAgent": "SSH-agent",
     "authTypeNeedsPlugin": "Deze host gebruikt {{type}}, wat {{plugin}} vereist. Dit is uitgeschakeld op deze server.",
@@ -914,7 +908,21 @@
       "title": "Open {{name}}?",
       "description": "Een link vroeg Termix om verbinding te maken met deze host.",
       "confirm": "Verbinden"
-    }
+    },
+    "connectBarTitle": "Verbindingsbalk",
+    "connectBarDesc": "Kies welke acties als knoppen op een host worden weergegeven. Elke actie blijft beschikbaar in het menu van de host.",
+    "actionsVisibility": "Weergave van hostacties",
+    "actionsVisibilityDesc": "Kies wanneer hostacties worden uitgevouwen. Selecteer klikken om het eerdere klik-om-uit-te-vouwen-gedrag te herstellen.",
+    "actionsAlways": "Altijd zichtbaar",
+    "actionsOnly": "Alleen verbinden, rest bij klikken",
+    "actionsHover": "Tonen bij hover",
+    "actionsClick": "Klikken om uit te vouwen/inklappen",
+    "webUiBindHostUnreachable": "Je browser kan geen verbinding maken met 127.0.0.1 op de machine waarop Termix draait, dus dit eindpunt wordt niet geladen. Gebruik een adres waarop die machine luistert, zoals 0.0.0.0.",
+    "webUiBindHostSharesSessionCookie": "Vanuit deze browser zou de doorsturing bereikt worden via dezelfde hostnaam als waar Termix vanaf wordt geserveerd, dus de getunneld service zou je Termix-sessie ontvangen. Cookies negeren de poort. Dit eindpunt weigert hier te openen; het werkt vanuit de Termix-desktopapp, of wanneer Termix op localhost wordt geopend.",
+    "webUiErrorLabelRequired": "Eindpunt {{row}} heeft een label nodig.",
+    "webUiErrorLabelDuplicate": "Elk eindpunt moet een unieke naam hebben.",
+    "webUiErrorPortRange": "Eindpunt {{row}} heeft een poort nodig tussen 1 en 65535.",
+    "webUiErrorPathInvalid": "Eindpunt {{row}} heeft een ongeldige pad. Gebruik een pad zoals /admin."
   },
   "splitScreen": {
     "title": "Gesplitst scherm",
@@ -1164,9 +1172,9 @@
     "enterPassword": "Voer uw wachtwoord in",
     "credentialName": "bijv. Productie SSH-sleutel",
     "hostAddress": "10.0.0.1 of example.com",
-    "hostName": "bijv. Webserver Productie",
     "optionalDetails": "Optionele details...",
-    "sshUsername": "bijv. root of deploy"
+    "sshUsername": "bijv. root of deploy",
+    "hostName": "bijv. Webserver Productie"
   },
   "dashboard": {
     "updateAvailable": "Update beschikbaar",
@@ -1210,14 +1218,16 @@
       "remove": "Verwijderen"
     },
     "fleet": {
+      "version": "Versie",
+      "error": "Fout",
       "online": "Online",
       "offline": "Offline",
-      "cpuHot": "CPU-fokpunten",
-      "memoryHot": "Geheugenfokpunten",
-      "calm": "Geen boven de 75%",
       "up": "Boven {{time}}",
       "databaseOk": "Database oké",
-      "databaseError": "Databasefout"
+      "databaseError": "Databasefout",
+      "cpuHot": "CPU-fokpunten",
+      "memoryHot": "Geheugenfokpunten",
+      "calm": "Geen boven de 75%"
     }
   },
   "dashboardTab": {
@@ -1235,20 +1245,15 @@
   },
   "admin": {
     "usersCount_one": "{{count}} gebruiker",
-    "usersCount_other": "{{count}} gebruikers",
     "rolesCount_one": "{{count}} rol",
-    "rolesCount_other": "{{count}} rollen",
     "apiKeysCount_one": "{{count}} sleutel",
-    "apiKeysCount_other": "{{count}} sleutels",
     "sessionsActive_one": "{{count}} actief",
-    "sessionsActive_other": "{{count}} actief",
     "hostsCount_one": "{{count}} host",
     "hostsCount_other": "{{count}} hosts",
     "credentialsCount_one": "{{count}} referentie",
     "credentialsCount_other": "{{count}} referenties",
     "rolePermissions": {
       "count_one": "{{count}} machtiging",
-      "count_other": "{{count}} machtigingen",
       "groups": {
         "hosts": "Hosts",
         "credentials": "Referenties",
@@ -1259,7 +1264,8 @@
       "pluginDisabled": "Plug-in uitgeschakeld",
       "save": "Opslaan",
       "saveError": "Opslaan van rolmachtigingen mislukt",
-      "saved": "Rolmachtigingen opgeslagen"
+      "saved": "Rolmachtigingen opgeslagen",
+      "count_other": "{{count}} machtigingen"
     },
     "credentialStorageOff": "Het opslaan van wachtwoorden en sleutels is op deze server uitgeschakeld. Laat ze leeg en Termix vraagt om deze bij het maken van verbinding.",
     "hostTags": "Vooraf gedefinieerde hosttags",
@@ -1296,14 +1302,12 @@
     "allowRegistrationDesc": "Laat nieuwe gebruikers zich zelf registreren met een gebruikersnaam en wachtwoord",
     "apiKeyDeleteFailed": "Verwijderen van API-sleutel mislukt",
     "apiKeyNoExpiry": "Geen vervaldatum",
-    "apiKeysDocsLink": "Documentatie bekijken",
     "approveUser": "Goedkeuren",
     "assignRoleFailed": "Rol toewijzen mislukt",
     "auditLogClearFilters": "Filters wissen",
     "auditLogEmpty": "Geen auditlogboekitems gevonden",
     "auditLogFailed": "Mislukt",
     "auditLogFilterAction": "Actie",
-    "auditLogFilterAll": "Alles",
     "auditLogFilterFrom": "Vanaf",
     "auditLogFilterResourceType": "Bronstype",
     "auditLogFilterStatus": "Status",
@@ -1416,7 +1420,6 @@
     "logLevel": "Logniveau",
     "logLevelUpdateFailed": "Logniveau bijwerken mislukt",
     "manageApiKeys": "API-sleutels",
-    "manageEditorBack": "Terug naar gegevens van {{username}}",
     "manageTabAccess": "Toegang",
     "manageTabAccount": "Account",
     "manageTabCredentials": "Aanmeldgegevens",
@@ -1493,7 +1496,6 @@
     "signupApproval": "Nieuwe SSO-accounts goedkeuren",
     "signupApprovalDesc": "Iemand die zich voor het eerst aanmeldt via SSO of LDAP, moet wachten tot een beheerder het account goedkeurt.",
     "sslCertExpiresAt": "Verloopt op {{date}}",
-    "sslDocsLink": "SSL-documentatie bekijken",
     "sslIssuer": "Uitgegeven door {{issuer}}",
     "sslManualCert": "Certificaat (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1533,8 +1535,12 @@
     "youBadge": "JOU",
     "accessCount_one": "{{count}} gedeelde item",
     "accessCount_other": "{{count}} gedeelde items",
+    "apiKeysCount_other": "{{count}} sleutels",
     "inviteExpiresIn_one": "Verloopt over {{count}} dag",
     "inviteExpiresIn_other": "Verloopt over {{count}} dagen",
+    "rolesCount_other": "{{count}} rollen",
+    "sessionsActive_other": "{{count}} actief",
+    "usersCount_other": "{{count}} gebruikers",
     "authTypeLocal": "Lokaal",
     "authTypeDual": "Dubbele authenticatie",
     "apiKeyScopeActionsRead": "Acties, alleen-lezen",
@@ -1550,7 +1556,11 @@
     "inviteState_used": "Opgebruikt",
     "accessKind_host": "Host",
     "accessKind_folder": "Map",
-    "accessKind_credential": "Inloggegevens"
+    "accessKind_credential": "Inloggegevens",
+    "apiKeysDocsLink": "Documentatie bekijken",
+    "auditLogFilterAll": "Alles",
+    "manageEditorBack": "Terug naar gegevens van {{username}}",
+    "sslDocsLink": "SSL-documentatie bekijken"
   },
   "newUi": {
     "sidebar": {
@@ -1615,7 +1625,6 @@
     },
     "import": "Importeren",
     "export": "Exporteren",
-    "reset": "Herstellen",
     "resetAll": "Alles herstellen",
     "range": "{{use}} (van {{min}} tot {{max}})",
     "lowContrast": "{{fg}} op {{bg}} is moeilijk leesbaar (verhouding {{ratio}} op 1, vereist 4,5)",
@@ -1694,7 +1703,11 @@
       "line-height": "Regelafstand",
       "shadow-menu": "Menu's, popovers en tooltips",
       "shadow-dialog": "Dialoogvensters"
-    }
+    },
+    "theme": "Thema",
+    "preview": "Voorbeeld",
+    "changed": "Gewijzigd",
+    "reset": "Herstellen"
   },
   "plugins": {
     "capabilities": {
@@ -2269,8 +2282,6 @@
         "stopsWhenIdle": "Stopt bij inactiviteit"
       },
       "afterUpdate": {
-        "intro": "Termix {{version}} werd geleverd met plugins. Deze versie bevat er geen. De plugins die je gebruikte, keren automatisch terug, de rest blijft uit. Er is niets verwijderd.",
-        "introNoVersion": "Oudere versies van Termix werden geleverd met plugins. Deze versie bevat er geen. De plugins die je gebruikte, keren automatisch terug, de rest blijft uit. Er is niets verwijderd.",
         "failed": "Kon niet terugkeren",
         "failedHint": "Probeer het opnieuw zodra het onderstaande probleem is opgelost.",
         "waiting": "Keert terug",
@@ -2296,7 +2307,9 @@
         "pickFile": "Bestand kiezen",
         "fileTaken_one": "Het bestand bevat {{count}} plugin. Breng wat wacht terug.",
         "fileTaken_other": "Het bestand bevat {{count}} plugins. Breng wat wacht terug.",
-        "fileFailed": "Kon het bestand niet gebruiken: {{error}}"
+        "fileFailed": "Kon het bestand niet gebruiken: {{error}}",
+        "intro": "Termix {{version}} werd geleverd met plugins. Deze versie bevat er geen. De plugins die je gebruikte, keren automatisch terug, de rest blijft uit. Er is niets verwijderd.",
+        "introNoVersion": "Oudere versies van Termix werden geleverd met plugins. Deze versie bevat er geen. De plugins die je gebruikte, keren automatisch terug, de rest blijft uit. Er is niets verwijderd."
       },
       "unmaintained": {
         "explain": "Het Termix-team werkt niet meer aan deze plugins. Ze worden nog steeds geïnstalleerd en uitgevoerd, maar krijgen geen nieuwe functies. Iemand uit de community kan er een overnemen.",
@@ -2322,6 +2335,9 @@
     "framesFailed_one": "{{names}} kon niet worden geladen, dus zijn onderdelen zijn verborgen",
     "framesFailed_other": "{{count}} plugins konden niet worden geladen, dus hun onderdelen zijn verborgen: {{names}}",
     "framesFailedReload": "Herladen"
+  },
+  "communityThemes": {
+    "applied": "Toegepast"
   },
   "settings": {
     "secretSet": "Ingesteld",
@@ -2516,12 +2532,12 @@
       "confirmTabCloseHint": "Vraag om bevestiging voordat terminaltabbladen worden gesloten",
       "showTabNumbers": "Tabbladnummers tonen",
       "showTabNumbersHint": "Toon een nummer op elk tabblad om ze beter van elkaar te onderscheiden",
-      "firstDashboard": "Dashboard",
       "firstLastTabs": "Open tabbladen herstellen",
       "firstPage": "Startpagina",
       "firstPageHint": "Kies wat er na inloggen wordt geopend.",
       "tabs": "Tabbladen",
-      "window": "Venster"
+      "window": "Venster",
+      "firstDashboard": "Dashboard"
     },
     "sync": {
       "manage": "Synchronisatie beheren",
@@ -2545,12 +2561,9 @@
       "appNameHint": "De naam die op de inlogpagina wordt getoond.",
       "brandingSaved": "Branding opgeslagen",
       "colors": "Kleuren",
-      "copy": "Kopie maken",
-      "copyFrom": "Kopiëren van",
       "copyName": "Kopie van {{name}}",
       "deleteOwnConfirm": "{{name}} verwijderen?",
       "edit": "Bewerken",
-      "editorHint": "Kopieer een thema om de kleuren en maten aan te passen.",
       "fontSize": "Lettergrootte",
       "forEveryone": "Voor iedereen",
       "imported": "{{name}} geïmporteerd",
@@ -2581,7 +2594,11 @@
       "fontSm": "Klein",
       "fontMd": "Middel",
       "fontLg": "Groot",
-      "fontXl": "Extra groot"
+      "fontXl": "Extra groot",
+      "replace": "Vervangen",
+      "copy": "Kopie maken",
+      "copyFrom": "Kopiëren van",
+      "editorHint": "Kopieer een thema om de kleuren en maten aan te passen."
     },
     "hosts": {
       "tags": "Hostlabels tonen",
@@ -2631,7 +2648,9 @@
     },
     "login": {
       "passkeys": "Passkeys",
-      "sso": "Single sign-on"
+      "sso": "Single sign-on",
+      "sessions": "Sessies",
+      "twoStep": "Tweestapslogin"
     },
     "place": {
       "about": "Over en diagnostiek",
@@ -2669,7 +2688,9 @@
     "results": "Zoekresultaten",
     "saveFailed": "Wijzigingen konden niet worden opgeslagen.",
     "security": {
-      "server": "Server"
+      "server": "Server",
+      "cancelChange": "Deze wijziging annuleren?",
+      "adminWaitForced": "Ingesteld op de server met {{name}}."
     },
     "terminal": {
       "remoteDesktop": "Bureaublad op afstand",
@@ -2762,7 +2783,8 @@
       "next": "Volgende",
       "page": "Pagina {{page}}",
       "pageOf": "Pagina {{page}} van {{pages}}"
-    }
+    },
+    "view": "Weergave"
   },
   "fields": {
     "secretSaved": "Opgeslagen. Typ om het te vervangen."
@@ -2776,10 +2798,16 @@
     "credentialCount_other": "{{count}} inloggegevens",
     "ipFamilyDesc": "Welk adres moet worden gebruikt wanneer de hostnaam zowel IPv4- als IPv6-adressen heeft. Wordt niet gebruikt via een jump host of proxy.",
     "ipFamilyLabel": "IP-versie",
-    "moreOptions": "Meer opties",
     "proxyPathTarget": "doel",
     "cannotBeUndone": "Dit kan niet ongedaan worden gemaakt.",
-    "hostCopyName": "{{name}} (kopie)"
+    "hostCopyName": "{{name}} (kopie)",
+    "errorAddressRequired": "Een adres is vereist.",
+    "errorPortRange": "Gebruik een poort tussen 1 en 65535.",
+    "ipFamilyPreferIpv4": "Voorkeur voor IPv4",
+    "ipFamilyPreferIpv6": "Voorkeur voor IPv6",
+    "ipFamilyIpv4": "Alleen IPv4",
+    "ipFamilyIpv6": "Alleen IPv6",
+    "moreOptions": "Meer opties"
   },
   "rbac": {
     "roles": {
@@ -3056,10 +3084,8 @@
         "cloudflareTunnelClientSecretDesc": "Optionele CF-Access-Client-Secret-header voor Cloudflare Access-authenticatie.",
         "clipboardHttpWarning": "Kon het klembord niet lezen. Sommige browsers beperken de toegang tot het klembord buiten HTTPS. Probeer Ctrl+V, of serveer Termix via HTTPS.",
         "connecting": "Verbinden...",
-        "connectionLost": "Verbinding verbroken",
         "requestAccess": "Toegang aanvragen",
         "verifyAccess": "Verifiëren",
-        "editHost": "Host bewerken",
         "connectionRejected": "Verbinding geweigerd door de server. Controleer uw authenticatie en netwerkconfiguratie.",
         "connectionTimeout": "Verbindingstijd verstreken",
         "hostKeyRejected": "SSH-hostsleutelverificatie geweigerd. Verbinding geannuleerd.",
@@ -3147,9 +3173,6 @@
           "connect": "Verbinden",
           "cancelled": "Er is geen gebruikersnaam opgegeven"
         },
-        "connectingTo": "Verbinding maken met {{target}}",
-        "connectionFailed": "Verbinding maken mislukt",
-        "log": "Logboek",
         "pasteLinesTitle": "Meerdere regels plakken?",
         "pasteLinesHint": "Deze shell kan elke regel direct uitvoeren zodra deze wordt geplakt.",
         "zoomIn": "Lettergrootte vergroten",
@@ -3159,7 +3182,12 @@
         "find": "Zoeken",
         "alt": "Alt",
         "powershell": "PowerShell",
-        "wsl": "WSL"
+        "wsl": "WSL",
+        "connectionLost": "Verbinding verbroken",
+        "editHost": "Host bewerken",
+        "connectingTo": "Verbinding maken met {{target}}",
+        "connectionFailed": "Verbinding maken mislukt",
+        "log": "Logboek"
       },
       "terminalToolbar": {
         "detachTmux": "tmux loskoppelen",
@@ -3173,6 +3201,7 @@
         "tools": "Tools"
       },
       "history": {
+        "pickHost": "Kies een host",
         "noTerminalSelected": "Geen terminal geselecteerd",
         "noTerminalSelectedHint": "Open een SSH-terminaltab om de opdrachtgeschiedenis te bekijken",
         "searchPlaceholder": "Zoeken in geschiedenis...",
@@ -4501,13 +4530,17 @@
       },
       "sftpTransfer": {
         "title": "SFTP",
+        "move": "Verplaatsen",
+        "copy": "Kopiëren",
+        "moveTo": "Verplaatsen naar {{name}}",
+        "sendLabel": "Verzenden naar {{name}}",
+        "actionFailed": "Actie mislukt",
+        "destinationInsideSource": "De bestemming kan niet binnen het geselecteerde bronpad liggen.",
         "description": "Bestanden overzetten tussen twee SSH-hosts.",
         "sourceServer": "Bronserver",
         "destinationServer": "Doelserver",
         "selectHost": "Host selecteren",
         "noHostSelected": "Geen host geselecteerd",
-        "move": "Verplaatsen",
-        "copy": "Kopiëren",
         "upload": "Uploaden",
         "itemsSelected_one": "{{count}} item geselecteerd",
         "itemsSelected_other": "{{count}} items geselecteerd",
@@ -4532,15 +4565,13 @@
         "save": "Opslaan",
         "folderCreated": "Map aangemaakt",
         "itemRenamed": "Item hernoemd",
-        "actionFailed": "Actie mislukt",
         "itemsDeleted_one": "{{count}} item verwijderd",
         "itemsDeleted_other": "{{count}} items verwijderd",
         "deleteFailed": "Verwijderen mislukt",
         "permissionsUpdated": "Machtigingen bijgewerkt",
         "noRemoteSessionConnected": "Geen externe sessie verbonden",
         "failedToListFiles": "Bestandenlijst ophalen mislukt",
-        "failedToRefresh": "Verversen mislukt",
-        "destinationInsideSource": "De bestemming kan niet binnen het geselecteerde bronpad liggen."
+        "failedToRefresh": "Verversen mislukt"
       },
       "hosts": {
         "fileManager": "Bestandsbeheer",
@@ -4794,7 +4825,6 @@
           "fnToggle": "Functietoetsen",
           "zoomIn": "Inzoomen",
           "zoomOut": "Uitzoomen",
-          "resetZoom": "Zoom resetten",
           "fitToScreen": "Passend op scherm",
           "switchToTrackpad": "Overschakelen naar trackpadmodus (slepen om cursor te verplaatsen, tikken om te klikken)",
           "switchToTouch": "Overschakelen naar touchmodus (tik direct waar je wilt klikken)",
@@ -4817,7 +4847,8 @@
             "paste": "Plakken",
             "viewOnly": "Alleen bekijken",
             "keys": "Toetsen",
-            "monitors": "Monitors"
+            "monitors": "Monitors",
+            "share": "Delen"
           },
           "hints": {
             "files": "Wordt weergegeven zodra het RDP-station is ingeschakeld",
@@ -4852,7 +4883,9 @@
           "choicesReconnect": "Het wijzigen hiervan herstart de sessie",
           "fullScreen": "Volledig scherm",
           "exitFullScreen": "Volledig scherm verlaten",
-          "monitor": "Monitor {{number}}"
+          "disconnect": "Verbinding verbreken",
+          "monitor": "Monitor {{number}}",
+          "resetZoom": "Zoom resetten"
         },
         "disabled": "Remote Desktop is uitgeschakeld. Een beheerder kan het inschakelen in Instellingen.",
         "rustdesk": {
@@ -4891,7 +4924,6 @@
           "remoteApp": "RemoteApp",
           "clipboard": "Klembord",
           "sessionRecording": "Sessieopname",
-          "wakeOnLan": "Wake-on-LAN",
           "vncSettings": "VNC-instellingen",
           "terminalSettings": "Terminalinstellingen",
           "rdpPort": "RDP-poort",
@@ -4931,10 +4963,6 @@
           "workingDirectory": "Werkmap",
           "arguments": "Argumenten",
           "normalizeLineEndings": "Regel-einden normaliseren",
-          "macAddress": "MAC-adres",
-          "broadcastAddress": "Broadcastadres",
-          "udpPort": "UDP-poort",
-          "waitTimeS": "Wachttijd (s)",
           "driveName": "Schijfname",
           "ignoreCertificate": "Certificaat negeren",
           "ignoreCertificateDesc": "Sta verbindingen toe met hosts die zelfondertekende certificaten hebben",
@@ -4976,8 +5004,6 @@
           "enableTouchDesc": "Doorsturen van aanraakinvoer inschakelen | Alleen met een externe guacd",
           "consoleSession": "Console-sessie",
           "consoleSessionDesc": "Verbind met de console (sessie 0) in plaats van een nieuwe sessie",
-          "sendWolPacket": "WOL-pakket verzenden",
-          "sendWolPacketDesc": "Verzend een magic packet om deze host wakker te maken voordat er verbinding wordt gemaakt",
           "disableCopy": "Kopiëren uitschakelen",
           "disableCopyDesc": "Voorkom het kopiëren van tekst vanuit de externe sessie",
           "disablePaste": "Plakken uitschakelen",
@@ -5032,7 +5058,14 @@
           "ardPort": "ARD-poort",
           "ardPassword": "macOS-wachtwoord",
           "ardUsername": "macOS-gebruikersnaam",
-          "ardLeaveBlank": "Laat leeg voor een wachtwoord dat alleen voor VNC geldt"
+          "ardLeaveBlank": "Laat leeg voor een wachtwoord dat alleen voor VNC geldt",
+          "wakeOnLan": "Wake-on-LAN",
+          "macAddress": "MAC-adres",
+          "broadcastAddress": "Broadcastadres",
+          "udpPort": "UDP-poort",
+          "waitTimeS": "Wachttijd (s)",
+          "sendWolPacket": "WOL-pakket verzenden",
+          "sendWolPacketDesc": "Verzend een magic packet om deze host wakker te maken voordat er verbinding wordt gemaakt"
         },
         "remoteDesktop": "Extern bureaublad",
         "tabRdp": "RDP",
@@ -5466,6 +5499,7 @@
         "loadingStats": "Statistieken laden...",
         "errorLoadingStats": "Fout bij het laden van statistieken",
         "noStatsAvailable": "Geen statistieken beschikbaar",
+        "usage": "Gebruik",
         "cpuUsage": "CPU-gebruik",
         "current": "Huidig",
         "memoryUsage": "Geheugengebruik",
@@ -5623,6 +5657,7 @@
         "updates": {
           "badge": "Update",
           "update": "Container bijwerken",
+          "updateAll": "Alles bijwerken",
           "check": "Controleren op updates",
           "available": "{{count}} updates beschikbaar. Opnieuw controleren",
           "found": "{{count}} beelden hebben updates",
@@ -6259,7 +6294,12 @@
         }
       },
       "runsInTerminals_one": "Wordt uitgevoerd in {{count}} geselecteerd terminalvenster",
-      "runsInTerminals_other": "Wordt uitgevoerd in {{count}} geselecteerde terminalvensters"
+      "runsInTerminals_other": "Wordt uitgevoerd in {{count}} geselecteerde terminalvensters",
+      "shareTo": "Gebruikers en rollen",
+      "picker": {
+        "selectAll": "Alles selecteren",
+        "noMatches": "Geen overeenkomende hosts"
+      }
     },
     "tunnels": {
       "hosts": {
@@ -6498,6 +6538,7 @@
         "notConfiguredHint": "Een beheerder stelt de X-server voor X11-programma's in via Instellingen > Tunnels, bijvoorbeeld localhost:0 met VcXsrv of XQuartz die naast de desktop-app draait.",
         "host": "Host",
         "pickHost": "Kies een host",
+        "command": "Opdracht",
         "commandPlaceholder": "Een programma, zoals xclock of virt-manager",
         "start": "Starten",
         "stop": "Stoppen",
@@ -6938,6 +6979,8 @@
           "showFailedLogins": "Mislukte inlogpogingen tonen",
           "defaults": "Weergave-instellingen resetten",
           "sizeHint": "De breedte is in rasterkolommen, uit 12. Laat de hoogte leeg om deze aan de inhoud aan te passen.",
+          "size": "Grootte",
+          "display": "Weergave",
           "widthColumns": "Breedte in kolommen",
           "height": "Hoogte in px",
           "auto": "Automatisch",
@@ -7136,9 +7179,20 @@
         },
         "hostPage": {
           "totp": "Open Hostmetrieken één keer om in te loggen op deze host.",
-          "failed": "Kon geen metrieken lezen van deze host."
+          "failed": "Kon geen metrieken lezen van deze host.",
+          "memory": "Geheugen",
+          "disk": "Schijf",
+          "network": "Netwerk",
+          "system": "Systeem",
+          "processes": "Processen",
+          "temperature": "Temperatuur",
+          "load": "Belasting {{load}}"
         },
-        "timeRange": "Tijdsbereik"
+        "timeRange": "Tijdsbereik",
+        "process": {
+          "copied": "Gekopieerd",
+          "send": "Verzenden"
+        }
       },
       "metricsHistory": {
         "download": "RX",
@@ -7365,6 +7419,7 @@
         "menuItem": "Back-uppen naar objectopslag",
         "title": "Back-up hosts naar objectopslag",
         "loadFailed": "Kon de back-upconfiguratie niet laden",
+        "retry": "Opnieuw proberen",
         "needsStorage": "Installeer en schakel de Objectopslag-plugin in en voeg daar een inloggegevens toe om je hosts naar een bucket te back-uppen.",
         "noAccounts": "Voeg eerst een S3- of andere objectopslag-inloggegevens toe in de Objectopslag-plugin.",
         "where": "Waar",
@@ -7426,6 +7481,7 @@
           "securecrt": "In SecureCRT, gebruik Hulpmiddelen, Instellingen exporteren en kies het XML-bestand, of kies je Config/Sessions-map.",
           "mremoteng": "Kies confCons.xml uit de mRemoteNG-map in AppData. Opgeslagen wachtwoorden worden meegeleverd."
         },
+        "files": "Bestanden",
         "pickFiles": "Bestanden kiezen",
         "pickFolder": "Map kiezen",
         "filesPicked_one": "{{count}} bestand",
@@ -7460,12 +7516,12 @@
         "file": "Bestand",
         "pick": "Bestand kiezen",
         "importing": "Aan het importeren...",
-        "cancel": "Annuleren",
         "moreErrors_one": "en {{count}} ander probleem",
         "moreErrors_other": "en {{count}} andere problemen",
         "jsonHint": "Kies een Termix JSON-bestand. Hosts die je al hebt met hetzelfde adres, poort en gebruikersnaam worden overgeslagen. Maximaal 100 hosts tegelijk.",
         "jsonOverwriteHint": "Kies een Termix JSON-bestand. Hosts die je al hebt met hetzelfde adres, poort en gebruikersnaam worden bijgewerkt. Maximaal 100 hosts tegelijk.",
-        "sshHint": "Kies een OpenSSH-configuratiebestand. Elke Host-regel wordt een host."
+        "sshHint": "Kies een OpenSSH-configuratiebestand. Elke Host-regel wordt een host.",
+        "cancel": "Annuleren"
       }
     },
     "sso": {
@@ -8035,6 +8091,7 @@
         "connected": "Verbonden",
         "disconnected": "Verbroken",
         "reconnect": "Opnieuw verbinden",
+        "show": "Weergeven",
         "sectionOpen": "Open",
         "sectionBackground": "Achtergrond",
         "backgroundDesc": "Sessies blijven {{minutes}} minuten na het verbreken bestaan en kunnen opnieuw worden verbonden.",
@@ -8167,13 +8224,9 @@
       "newUi": {
         "sidebar": {
           "quickConnect": {
-            "where": "Waar",
-            "who": "Wie",
-            "hostLabel": "Host",
             "hostPlaceholder": "192.168.1.1 of example.com",
             "portLabel": "Poort",
             "usernamePlaceholder": "gebruikersnaam",
-            "authLabel": "Authenticatie",
             "passwordLabel": "Wachtwoord",
             "passwordPlaceholder": "wachtwoord",
             "privateKeyLabel": "Privésleutel",
@@ -8186,7 +8239,11 @@
             "connectToAction": "Verbinden met {{name}}",
             "sshProtocol": "SSH",
             "noTarget": "Er is niets geïnstalleerd dat kan verbinden met dit type host",
-            "loadingTargets": "Verbindingsmogelijkheden laden..."
+            "loadingTargets": "Verbindingsmogelijkheden laden...",
+            "where": "Waar",
+            "who": "Wie",
+            "hostLabel": "Host",
+            "authLabel": "Authenticatie"
           },
           "keybindings": {
             "description": "Koppel toetsen aan acties in de terminal en de app, of wijzig de ingebouwde sneltoetsen.",
@@ -8325,7 +8382,6 @@
             "apiKeyCreatedWarning": "Sleutel aangemaakt. Kopieer deze nu, hij wordt niet meer getoond.",
             "copyApiKey": "API-sleutel kopiëren",
             "copiedToClipboard": "Gekopieerd naar klembord",
-            "apiKeyCount_one": "{{count}} sleutel",
             "apiKeyCount_other": "{{count}} sleutels",
             "newKey": "Nieuwe sleutel",
             "noApiKeys": "Nog geen API-sleutels.",
@@ -8386,7 +8442,8 @@
             "profileSaveFailed": "Opslaan mislukt",
             "keepWebLogins": "Inloggegevens van webpagina's behouden na herstart",
             "keepWebLoginsDesc": "Webpagina's in de app blijven ingelogd na een herstart van Termix, totdat de website de sessie beëindigt. Uitloggen bij Termix verwijdert deze. Cookies zijn versleuteld, andere gegevens van de website worden opgeslagen in de gegevensmap van de app.",
-            "keepWebLoginsUnavailable": "Dit apparaat heeft geen beveiligde opslag, dus inloggegevens van webpagina's worden alleen bewaard totdat Termix wordt afgesloten."
+            "keepWebLoginsUnavailable": "Dit apparaat heeft geen beveiligde opslag, dus inloggegevens van webpagina's worden alleen bewaard totdat Termix wordt afgesloten.",
+            "apiKeyCount_one": "{{count}} sleutel"
           }
         }
       },
@@ -8556,7 +8613,6 @@
         "clearChoice": "Wissen",
         "proxyPathTarget": "doel",
         "hostCopyName": "{{name}} (kopie)",
-        "moreOptions": "Meer opties",
         "moreOptionsHint": "Proxy, springhosts, port knocking, keepalive, statuscontroles en de aan/uit-schakelaar voor elke app. De meeste hosts hebben dit niet nodig.",
         "folderAndTags": "Map, labels en notities",
         "ipFamilyLabel": "IP-versie",
@@ -8564,7 +8620,8 @@
         "ipFamilyPreferIpv6": "Voorkeur voor IPv6",
         "ipFamilyIpv4": "Alleen IPv4",
         "ipFamilyIpv6": "Alleen IPv6",
-        "ipFamilyDesc": "Welk adres moet worden gebruikt als de hostnaam zowel IPv4- als IPv6-adressen heeft. Wordt niet gebruikt via een jump host of proxy."
+        "ipFamilyDesc": "Welk adres moet worden gebruikt als de hostnaam zowel IPv4- als IPv6-adressen heeft. Wordt niet gebruikt via een jump host of proxy.",
+        "moreOptions": "Meer opties"
       },
       "permissions": {
         "branding": {
@@ -8601,7 +8658,6 @@
         "modeDesc": "Waar Docker, Bestanden en andere hulpprogrammaknoppen openen. De hostpagina houdt elk hulpprogramma voor een host in één tabblad. Met Alleen de hostpagina hebben hostregels geen verbindingsknoppen en opent een klik de pagina van de host.",
         "modeTab": "Een eigen tabblad",
         "modePage": "De hostpagina",
-        "rowButtons": "Knoppen op hostrijen",
         "modeOnly": "Alleen de hostpagina",
         "clickOpens": "Te openen tool",
         "hostClickSettings": "Klikken op een host",
@@ -8611,16 +8667,69 @@
         "clickOpensDesc": "Wat er gebeurt bij een klik op een host. Kies voor één host iets anders via het menu.",
         "clickAuto": "De eerste verbindingsoptie",
         "useDefaultNamed": "Standaard ({{name}})",
-        "useDefaultButtons": "Gebruik de standaardknoppen",
-        "perHostHint": "Om dit voor één host aan te passen, gebruik je 'Knoppen op hostrijen' in het menu.",
         "moreTools": "Meer hulpmiddelen",
-        "more": "Meer"
+        "more": "Meer",
+        "rowButtons": "Knoppen op hostrijen",
+        "useDefaultButtons": "Gebruik de standaardknoppen",
+        "perHostHint": "Om dit voor één host aan te passen, gebruik je 'Knoppen op hostrijen' in het menu."
       }
     },
     "classic-themes": {
       "plugin": {
         "name": "Klassieke thema's",
         "description": "Donkere en lichte thema's die het systeem volgen, plus themabestanden voor je eigen kleuren."
+      }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Cloudproviders"
+      },
+      "permissions": {
+        "view": {
+          "title": "Cloudaccounts bekijken"
+        },
+        "manage": {
+          "title": "Cloudaccounts beheren"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Toegangssleutel-ID",
+        "secretAccessKey": "Geheime toegangssleutel",
+        "service": "Service",
+        "tenantId": "Tenant-ID",
+        "clientId": "Client-ID",
+        "clientSecret": "Clientgeheim",
+        "subscriptionId": "Abonnements-ID",
+        "serviceAccount": "Sleutel serviceaccount (JSON)",
+        "token": "API-token",
+        "tenancyId": "Tenancy-OCID",
+        "userId": "Gebruikers-OCID",
+        "fingerprint": "API-sleutelvingerafdruk",
+        "privateKey": "Privésleutel (PEM)",
+        "secretKey": "Geheime sleutel",
+        "address": "Adres om te gebruiken"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 en Lightsail"
+      },
+      "addresses": {
+        "public-first": "Openbaar, anders privé",
+        "public": "Alleen openbaar",
+        "private": "Alleen privé"
       }
     },
     "homepage": {
@@ -8970,7 +9079,8 @@
         "headscale": "Headscale"
       },
       "fields": {
-        "apiKey": "API-sleutel"
+        "apiKey": "API-sleutel",
+        "address": "Adres om te gebruiken"
       }
     },
     "opkssh": {
@@ -9055,6 +9165,7 @@
         "provisioner": "Naam van OIDC-provisioner",
         "requireUsername": "Vereis de gebruikersnaam van de host in het certificaat",
         "requireUsernameHint": "Schakel dit uit als uw CA andere principals in het certificaat plaatst en de server deze toewijst aan de inlognaam, bijvoorbeeld met AuthorizedPrincipalsFile.",
+        "editTitle": "Bewerk {{name}}",
         "required": "Verplicht"
       },
       "hosts": {},
@@ -9240,7 +9351,14 @@
         "unlockedAs": "Ontgrendeld als {{email}} tot {{until}}",
         "retry": "Ontgrendeld. Verbind opnieuw met de host.",
         "none": "Geen vault om te ontgrendelen",
-        "noneHint": "Vraag een beheerder om een Bitwarden- of Vaultwarden-bron toe te voegen waar elke gebruiker zich aanmeldt."
+        "noneHint": "Vraag een beheerder om een Bitwarden- of Vaultwarden-bron toe te voegen waar elke gebruiker zich aanmeldt.",
+        "failed": "Inloggen mislukt"
+      },
+      "name": "Naam",
+      "editTitle": "Bewerk {{name}}",
+      "editor": {
+        "password": "Wachtwoord",
+        "passphrase": "Sleutelwachtwoord (optioneel)"
       },
       "kdbxUrlLabel": "Bestandsadres",
       "awsEndpointLabel": "Eindpunt",
@@ -9287,6 +9405,9 @@
         "roleMap": "Groepsrollen",
         "roleMapDesc": "Eén groep:rol per regel. De groep kan de cn of volledige DN zijn. Gebruikers krijgen de rol bij het inloggen zolang ze lid zijn van de groep, en verliezen deze zodra ze de groep verlaten. Vereist een groepzoekbasis."
       },
+      "test": {
+        "connect": "Verbinding maken mislukt"
+      },
       "plugin": {
         "name": "LDAP",
         "description": "Log in met je LDAP- of Active Directory-gebruikersnaam en wachtwoord."
@@ -9306,12 +9427,16 @@
             "label": "'Onthoud mij' toestaan",
             "description": "Uit verbergt 'Onthoud mij' bij het inloggen en negeert eerder onthouden apparaten, zodat bij elke inlogpoging om de tweede factor wordt gevraagd."
           },
+          "newDeviceNotice": {
+            "label": "Waarschuwing bij nieuw apparaat",
+            "description": "Stuur gebruikers een waarschuwing wanneer iemand zich aanmeldt bij hun account vanaf een apparaat dat nog niet eerder is gezien. Iedereen kan dit zelf uitschakelen."
+          },
           "secondFactor": {
+            "label": "Tweestapsaanmelden vereisen",
             "description": "Gebruikers zonder tweede factor moeten er een instellen na het inloggen, voordat ze Termix kunnen gebruiken. Een inlog met een passkey met PIN of vingerafdruk telt mee.",
             "off": "Uit",
             "newDevice": "Op een nieuw apparaat",
-            "always": "Bij elke inlogpoging",
-            "label": "Tweestapsaanmelden vereisen"
+            "always": "Bij elke inlogpoging"
           },
           "connectFactor": {
             "label": "Vraag om een tweede factor voor het verbinden",
@@ -9327,6 +9452,12 @@
         "host": {
           "requireConnectFactor": {
             "label": "Vraag om een tweede factor voor het verbinden"
+          }
+        },
+        "user": {
+          "newDeviceNotice": {
+            "label": "Waarschuw mij bij nieuw apparaat",
+            "description": "Ontvang een waarschuwing wanneer iemand zich aanmeldt bij uw account vanaf een apparaat dat nog niet eerder is gezien."
           }
         }
       }
@@ -9366,7 +9497,53 @@
       },
       "forwarding": {
         "token": "Bearertoken",
-        "alertHint": "Stuur een waarschuwing naar beheerders wanneer de collector het accepteren van items stopt, en opnieuw wanneer het weer werkt."
+        "alertHint": "Stuur een waarschuwing naar beheerders wanneer de collector het accepteren van items stopt, en opnieuw wanneer het weer werkt.",
+        "on": "Aan"
+      }
+    },
+    "web-endpoint": {
+      "settings": {
+        "admin": {
+          "allowServerTargets": {
+            "label": "Sta Termix toe om hosts direct te bereiken"
+          }
+        }
+      },
+      "tab": {
+        "noHost": "Geen host geselecteerd",
+        "editHost": "Host bewerken",
+        "back": "Terug",
+        "reload": "Herladen",
+        "requestAccess": "Toegang aanvragen",
+        "verifyAccess": "Verifieer dat jij het bent"
+      },
+      "refused": {
+        "hostKeyNew": "De SSH-sleutel van deze host is nog niet vertrouwd. Open eenmaal een terminalverbinding met deze host om deze te controleren en te vertrouwen, en probeer het daarna opnieuw hier.",
+        "hostKeyChanged": "De SSH-sleutel van deze host is gewijzigd. Open een terminal naar deze host om de nieuwe sleutel te controleren en te accepteren, en probeer het hier opnieuw."
+      },
+      "signIn": {
+        "username": "Gebruikersnaam",
+        "password": "Wachtwoord"
+      },
+      "form": {
+        "name": "Naam",
+        "port": "Poort",
+        "path": "Pad",
+        "routes": {
+          "auto": "Automatisch"
+        }
+      }
+    },
+    "serial": {
+      "connection": "Verbinding",
+      "connect": "Verbinden",
+      "port": "Poort",
+      "refreshPorts": "Poorten vernieuwen",
+      "parity": {
+        "none": "Geen"
+      },
+      "flowControl": {
+        "none": "Geen"
       }
     },
     "session-recording": {
@@ -9374,7 +9551,33 @@
         "name": "Sessieopname"
       },
       "live": {
-        "on": "Opname"
+        "on": "Opname",
+        "requiredHint": "Een beheerder heeft opnemen verplicht gesteld op deze host"
+      },
+      "list": {
+        "title": "Opnames",
+        "started": "Gestart",
+        "size": "Grootte",
+        "everyone": "Iedereen",
+        "onHold": "Op wachtstand",
+        "holdOn": "Op wachtstand zetten",
+        "holdOff": "Van wachtstand halen",
+        "delete": "Verwijderen",
+        "retry": "Opnieuw proberen"
+      },
+      "player": {
+        "pause": "Pauzeren",
+        "copied": "Gekopieerd",
+        "copyLink": "Link kopiëren",
+        "linkCopied": "Link gekopieerd",
+        "verify": "Controleren op wijzigingen"
+      },
+      "access": {
+        "time": "Wanneer"
+      },
+      "export": {
+        "title": "Exporteren",
+        "text": "Tekst"
       },
       "permissions": {
         "view": {
@@ -9423,56 +9626,32 @@
         }
       }
     },
-    "cloud-providers": {
-      "plugin": {
-        "name": "Cloudproviders"
+    "proxmox": {
+      "refresh": "Vernieuwen",
+      "retry": "Opnieuw proberen",
+      "columns": {
+        "name": "Naam",
+        "state": "Status",
+        "node": "Knooppunt"
+      },
+      "state": {
+        "running": "Actief",
+        "stopped": "Gestopt",
+        "paused": "Gepauzeerd",
+        "working": "Bezig"
+      },
+      "actions": {
+        "start": "Starten",
+        "shutdown": "Afsluiten"
+      },
+      "import": {
+        "menuItem": "Importeren uit Proxmox"
       },
       "permissions": {
-        "view": {
-          "title": "Cloudaccounts bekijken"
-        },
-        "manage": {
-          "title": "Cloudaccounts beheren"
+        "guests": {
+          "title": "Proxmox-gasten beheren",
+          "description": "Start, stop en herstart VM's en containers op Proxmox-nodes die je kunt bewerken."
         }
-      },
-      "providers": {
-        "aws": "Amazon Web Services",
-        "azure": "Microsoft Azure",
-        "gcp": "Google Cloud",
-        "digitalocean": "DigitalOcean",
-        "hetzner": "Hetzner Cloud",
-        "linode": "Linode (Akamai)",
-        "vultr": "Vultr",
-        "oracle": "Oracle Cloud",
-        "scaleway": "Scaleway",
-        "upcloud": "UpCloud"
-      },
-      "fields": {
-        "accessKeyId": "Toegangssleutel-ID",
-        "secretAccessKey": "Geheime toegangssleutel",
-        "service": "Service",
-        "tenantId": "Tenant-ID",
-        "clientId": "Client-ID",
-        "clientSecret": "Clientgeheim",
-        "subscriptionId": "Abonnements-ID",
-        "serviceAccount": "Sleutel serviceaccount (JSON)",
-        "token": "API-token",
-        "tenancyId": "Tenancy-OCID",
-        "userId": "Gebruikers-OCID",
-        "fingerprint": "API-sleutelvingerafdruk",
-        "privateKey": "Privésleutel (PEM)",
-        "secretKey": "Geheime sleutel",
-        "address": "Adres om te gebruiken"
-      },
-      "services": {
-        "ec2": "EC2",
-        "lightsail": "Lightsail",
-        "both": "EC2 en Lightsail"
-      },
-      "addresses": {
-        "public-first": "Openbaar, anders privé",
-        "public": "Alleen openbaar",
-        "private": "Alleen privé"
       }
     },
     "session-sharing": {
@@ -9488,11 +9667,14 @@
       },
       "dialog": {
         "title": "Sessie delen",
+        "password": "Wachtwoord",
+        "optional": "Optioneel",
         "create": "Koppeling maken",
         "failed": "Delen is mislukt",
         "link": "Koppeling",
         "someone": "Gebruiker",
         "copied": "Koppeling naar klembord gekopieerd",
+        "copyFailed": "Kon de link niet kopiëren",
         "current": "Actieve delen",
         "endFailed": "Intrekken van delen is mislukt"
       },
@@ -9538,7 +9720,24 @@
         "staging": "Let's Encrypt (staging)",
         "custom": "Aangepaste ACME-directory"
       },
-      "directory": "ACME-directory-URL"
+      "directory": "ACME-directory-URL",
+      "turnOff": "Uitschakelen"
+    },
+    "wake-on-lan": {
+      "wake": "Opstarten",
+      "form": {
+        "server": "De Termix-server"
+      },
+      "settings": {
+        "host": {
+          "macAddress": {
+            "label": "MAC-adres"
+          },
+          "broadcastAddress": {
+            "label": "Broadcastadres"
+          }
+        }
+      }
     }
   },
   "jobs": {
@@ -9653,7 +9852,6 @@
     "duplicateTab": "Tabblad dupliceren",
     "pin": "Vastmaken aan zijbalk",
     "unpin": "Losmaken",
-    "morePages": "Meer pagina's",
     "pluginPages": "Pluginpagina's",
     "findAnything": "Zoeken",
     "addHost": "Nieuwe host",
@@ -9664,7 +9862,7 @@
     "hostMenu": "Hostmenu",
     "connected": "verbonden",
     "disconnected": "verbinding verbroken",
-    "connectedSince": "Verbonden sinds {{time}}",
+    "address": "Adres",
     "copyAddress": "Adres kopiëren",
     "reconnect": "Opnieuw verbinden",
     "disconnect": "Verbinding verbreken",
@@ -9700,24 +9898,18 @@
       "placement": "Plaatsing",
       "tabBar": "Tabbalk",
       "tabBarDesc": "Toon geopende pagina's en hosts bovenaan.",
+      "preview": "Voorbeeld",
       "toolRow": "Host-hulpmiddelen",
       "toolRowDesc": "Plaats hulpmiddelen boven of naast de actieve host.",
-      "toolRowTop": "Bovenste rij",
-      "toolRowLeft": "Linkerlijst",
       "sidebarSide": "Positie zijbalk",
       "sidebarSideDesc": "Kies aan welke kant de hostboom staat.",
       "left": "Links",
       "right": "Rechts",
-      "pageList": "Pagina's",
-      "pageListDesc": "Kies hoe pagina's boven de hosts verschijnen.",
-      "pageListList": "Paginalijst",
-      "pageListButton": "Knop Meer pagina's",
       "firstTool": "Eerste hulpmiddel",
       "firstToolDesc": "Kies wat er opent als je een host selecteert.",
       "firstToolDefault": "Hoststandaard",
       "show": "Zichtbaarheid",
       "pinnedPages": "Vastgemaakte pagina's",
-      "pinnedPagesDesc": "Toon de pagina's die je hebt vastgemaakt.",
       "openInTree": "Geopende items",
       "openInTreeDesc": "Markeer geopende hosts en toon geopende pagina's.",
       "bottomBar": "Onderste balk",
@@ -9728,12 +9920,22 @@
       "pluginBadgesDesc": "Toon plugin-indicatoren op hostregels.",
       "hostMenuButton": "Hostmenuknop",
       "hostMenuButtonDesc": "Een knop op elke hostregel die hetzelfde menu opent als een rechtermuisklik.",
-      "phoneNote": "Telefoons gebruiken de volledige schermhostlijst."
+      "phoneNote": "Telefoons gebruiken de volledige schermhostlijst.",
+      "toolRowTop": "Bovenste rij",
+      "toolRowLeft": "Linkerlijst",
+      "pageList": "Pagina's",
+      "pageListDesc": "Kies hoe pagina's boven de hosts verschijnen.",
+      "pageListList": "Paginalijst",
+      "pageListButton": "Knop Meer pagina's",
+      "pinnedPagesDesc": "Toon de pagina's die je hebt vastgemaakt."
     },
     "delayMs": "{{ms}} ms",
-    "delay": "Vertraging {{ms}} ms",
     "updateReady": "Update klaar",
-    "whatsNew": "Wat is er nieuw"
+    "whatsNew": "Wat is er nieuw",
+    "sync": "Synchroniseren",
+    "morePages": "Meer pagina's",
+    "connectedSince": "Verbonden sinds {{time}}",
+    "delay": "Vertraging {{ms}} ms"
   },
   "hostTools": {
     "connectFromDesktop": "Verbinden vanaf (bureaublad)",
@@ -9757,13 +9959,10 @@
     "discard": "Verwijderen",
     "fixErrors_one": "Los {{count}} probleem op om op te slaan",
     "fixErrors_other": "Los {{count}} problemen op om op te slaan",
-    "hasErrors": "Bevat problemen",
     "hostGone": "Deze host bestaat niet meer",
     "jumpNumber": "Jump host {{number}}",
     "keyFromFile": "Laden uit bestand",
-    "nameOptional": "Naam (optioneel)",
     "otherMethods": "Andere methoden",
-    "parts": "Hostinstellingen",
     "passwordOptional": "Wachtwoord (optioneel)",
     "path": "Pad",
     "port": "Poort",
@@ -9772,8 +9971,6 @@
     "removeTag": "Verwijder label {{tag}}",
     "saveAndConnect": "Opslaan en verbinden",
     "shareHost": "Host delen",
-    "type": "Type",
-    "types": "Verbindingstypen",
     "variableName": "Naam",
     "variableValue": "Waarde",
     "test": {
@@ -9800,7 +9997,13 @@
       "tunnels": "Tunnels",
       "network": "Jump hosts en proxy",
       "sharing": "Delen"
-    }
+    },
+    "pinToTop": "Vastmaken bovenaan",
+    "hasErrors": "Bevat problemen",
+    "nameOptional": "Naam (optioneel)",
+    "parts": "Hostinstellingen",
+    "type": "Type",
+    "types": "Verbindingstypen"
   },
   "sharing": {
     "deviceLogin": {
@@ -9810,6 +10013,24 @@
   },
   "uiFont": {
     "label": "Interfacelettertype",
-    "hint": "Wijzigt het lettertype van de applicatie-interface. Terminalprofielen behouden hun eigen lettertype-instellingen."
+    "hint": "Wijzigt het lettertype van de applicatie-interface. Terminalprofielen behouden hun eigen lettertype-instellingen.",
+    "custom": "Aangepast"
+  },
+  "hostSources": {
+    "name": "Naam",
+    "pickHost": "Kies een host",
+    "syncing": "Synchroniseren",
+    "never": "Nog niet gesynchroniseerd",
+    "syncNow": "Nu synchroniseren",
+    "source": "Bron",
+    "editTitle": "Bewerk {{name}}",
+    "login": "Inloggen",
+    "sync": "Synchroniseren",
+    "gone": {
+      "keep": "Host behouden",
+      "delete": "Host verwijderen"
+    },
+    "willLink": "Koppelingen naar {{name}}",
+    "noMatch": "Niets komt overeen"
   }
 }

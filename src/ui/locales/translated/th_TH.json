@@ -16,15 +16,14 @@
     "online": "ออนไลน์",
     "offline": "ออฟไลน์",
     "unknown": "สถานะไม่ทราบ",
-    "liveCards": "การ์ดแบบเรียลไทม์",
-    "liveCardsHint": "สถิติและการ์ดอื่นๆ ที่อ่านข้อมูลจากโฮสต์",
-    "showLiveCards": "แสดงการ์ดแบบเรียลไทม์",
     "containers": "คอนเทนเนอร์",
     "noContainers": "ไม่มีคอนเทนเนอร์",
-    "showContainers": "แสดงคอนเทนเนอร์",
     "openDocker": "เปิด Docker",
+    "kernel": "เคอร์เนล",
+    "tools": "เครื่องมือ",
     "move": "ย้ายไปยังโฟลเดอร์",
     "addTag": "เพิ่มแท็ก",
+    "importExport": "นำเข้า / ส่งออก",
     "saveFailed": "ไม่สามารถบันทึกการเปลี่ยนแปลงของโฮสต์ได้",
     "deleteSelected": "ต้องการลบโฮสต์ที่เลือก {{count}} ตัวหรือไม่?",
     "name": "ชื่อ",
@@ -42,7 +41,11 @@
     "import": "นำเข้า",
     "empty": "ยังไม่มีโฮสต์",
     "noMatch": "ไม่พบโฮสต์ที่ตรงกัน",
-    "selected": "เลือกแล้ว ({{count}})"
+    "selected": "เลือกแล้ว ({{count}})",
+    "liveCards": "การ์ดแบบเรียลไทม์",
+    "liveCardsHint": "สถิติและการ์ดอื่นๆ ที่อ่านข้อมูลจากโฮสต์",
+    "showLiveCards": "แสดงการ์ดแบบเรียลไทม์",
+    "showContainers": "แสดงคอนเทนเนอร์"
   },
   "connection": {
     "retryingIn": "กำลังลองเชื่อมต่ออีกครั้งใน {{seconds}} วินาที ({{attempt}}/{{max}})",
@@ -52,9 +55,12 @@
     "failed": "ไม่สามารถเชื่อมต่อได้",
     "failedRetrying": "การเชื่อมต่อล้มเหลว กำลังลองอีกครั้ง",
     "retryNow": "ลองอีกครั้งตอนนี้",
-    "log": "บันทึก",
     "logEmpty": "ยังไม่มีบันทึก",
-    "copyLog": "คัดลอกบันทึก"
+    "copyLog": "คัดลอกบันทึก",
+    "retry": "ลองอีกครั้ง",
+    "cancel": "ยกเลิก",
+    "editHost": "แก้ไขโฮสต์",
+    "log": "บันทึก"
   },
   "credentials": {
     "folders": "โฟลเดอร์",
@@ -200,12 +206,14 @@
       "key": "คีย์",
       "certificate": "ใบรับรอง"
     },
-    "deployNewKey": "คีย์ของโฮสต์ยังไม่ได้รับการไว้วางใจ เชื่อมต่อกับโฮสต์หนึ่งครั้งเพื่อตรวจสอบ แล้วลองอีกครั้ง"
+    "deployNewKey": "คีย์ของโฮสต์ยังไม่ได้รับการไว้วางใจ เชื่อมต่อกับโฮสต์หนึ่งครั้งเพื่อตรวจสอบ แล้วลองอีกครั้ง",
+    "sectionGeneral": "ทั่วไป"
   },
   "versionCheck": {
     "updateLinkLabel": "มีอัปเดตพร้อมใช้งาน เปิดบันทึกการเปลี่ยนแปลงบน GitHub"
   },
   "common": {
+    "actions": "การดำเนินการ",
     "showPassword": "แสดงรหัสผ่าน",
     "hidePassword": "ซ่อนรหัสผ่าน",
     "scrollTabsLeft": "เลื่อนแท็บไปทางซ้าย",
@@ -267,7 +275,8 @@
     "selectRow": "เลือกแถว",
     "resizeColumn": "ปรับขนาดคอลัมน์",
     "next": "ถัดไป",
-    "previous": "ก่อนหน้า"
+    "previous": "ก่อนหน้า",
+    "logout": "ออกจากระบบ"
   },
   "firstRun": {
     "label": "การใช้งานครั้งแรก",
@@ -341,7 +350,8 @@
     "manage": "จัดการ",
     "plugins": "ปลั๊กอิน",
     "moveUp": "เลื่อนขึ้น",
-    "moveDown": "เลื่อนลง"
+    "moveDown": "เลื่อนลง",
+    "theme": "ธีม"
   },
   "hosts": {
     "hosts": "โฮสต์",
@@ -639,8 +649,6 @@
     "customizeSidebarDescription": "เลือกลักษณะและการใช้งานของรายการโฮสต์",
     "customizeDensityTitle": "ความหนาแน่น",
     "customizeBehaviorTitle": "พฤติกรรม",
-    "connectBarTitle": "แถบเชื่อมต่อ",
-    "connectBarDesc": "เลือกการกระทำที่จะแสดงเป็นปุ่มบนโฮสต์ การกระทำทั้งหมดยังคงอยู่ในเมนูของโฮสต์",
     "customizeSortHint": "ลำดับการเรียงและกลุ่มอยู่ในเมนูเรียงและกลุ่มในแถบเครื่องมือ",
     "densityComfortableDesc": "รายละเอียดมากขึ้นต่อโฮสต์: ที่อยู่ แท็ก และการใช้ทรัพยากร",
     "densityCompactDesc": "หนึ่งบรรทัดต่อโฮสต์ สำหรับรายการที่ยาวขึ้น",
@@ -650,12 +658,6 @@
     "displayDensityCompact": "กะทัดรัด",
     "displayShowTags": "แสดงแท็ก",
     "displayTrayOnClick": "เปิดการกระทำเมื่อคลิก (แทนที่จะเป็นเมื่อวางเมาส์)",
-    "actionsVisibility": "การแสดงผลการกระทำของโฮสต์",
-    "actionsVisibilityDesc": "เลือกเมื่อการกระทำของโฮสต์จะขยาย เลือกคลิกเพื่อคืนค่าการคลิกเพื่อขยายแบบเดิม",
-    "actionsAlways": "แสดงตลอดเวลา",
-    "actionsOnly": "แสดงเฉพาะการเชื่อมต่อ ส่วนที่เหลือแสดงเมื่อคลิก",
-    "actionsHover": "แสดงเมื่อวางเมาส์",
-    "actionsClick": "คลิกเพื่อขยาย/ยุบ",
     "openOnDoubleClick": "เปิดเมื่อดับเบิลคลิก",
     "openOnDoubleClickDesc": "ต้องการดับเบิลคลิกเพื่อเปิดเซสชันโฮสต์แทนการคลิกเดียว",
     "closeOnOpen": "ซ่อนแถบด้านข้างหลังจากเปิด",
@@ -871,12 +873,6 @@
     "arrangeUnlockedSwitchedToManual": "สลับเป็นเรียงลำดับแบบแมนนวลเพื่อให้ลำดับของคุณคงอยู่",
     "dragToRearrange": "ลากเพื่อจัดเรียงใหม่",
     "arrangeUnlocked": "ปลดล็อกการลากเพื่อจัดเรียงใหม่",
-    "webUiBindHostUnreachable": "เบราว์เซอร์ของคุณไม่สามารถเข้าถึง 127.0.0.1 บนเครื่องที่รัน Termix ได้ ดังนั้นจุดสิ้นสุดนี้จะไม่โหลด ใช้ที่อยู่เครื่องตอบกลับ เช่น 0.0.0.0",
-    "webUiBindHostSharesSessionCookie": "จากเบราว์เซอร์นี้ การส่งต่อจะเข้าถึงได้ที่ชื่อโฮสต์เดียวกับที่ Termix ให้บริการ ดังนั้นบริการที่ส่งต่อจะรับเซสชัน Termix ของคุณ ค็อกกี้ไม่สนใจพอร์ต จุดสิ้นสุดนี้จะปฏิเสธการเปิดที่นี่; ใช้งานได้จากแอปเดสก์ท็อป Termix หรือเมื่อเปิด Termix ที่ localhost",
-    "webUiErrorLabelRequired": "จุดสิ้นสุด {{row}} ต้องการป้ายชื่อ",
-    "webUiErrorLabelDuplicate": "แต่ละจุดสิ้นสุดต้องมีชื่อต่างกัน",
-    "webUiErrorPortRange": "จุดสิ้นสุด {{row}} ต้องการพอร์ตระหว่าง 1 ถึง 65535",
-    "webUiErrorPathInvalid": "จุดสิ้นสุด {{row}} มีเส้นทางไม่ถูกต้อง ใช้เส้นทางเช่น /admin",
     "copyViewUrlAction": "คัดลอกลิงก์ {{name}}",
     "filterAuthAgent": "SSH Agent",
     "authTypeNeedsPlugin": "โฮสต์นี้ใช้ {{type}} ซึ่งต้องการ {{plugin}} ถูกปิดใช้งานบนเซิร์ฟเวอร์นี้",
@@ -900,7 +896,21 @@
       "title": "เปิด {{name}} หรือไม่?",
       "description": "ลิงก์นี้ขอให้ Termix เชื่อมต่อกับโฮสต์นี้",
       "confirm": "เชื่อมต่อ"
-    }
+    },
+    "connectBarTitle": "แถบเชื่อมต่อ",
+    "connectBarDesc": "เลือกการกระทำที่จะแสดงเป็นปุ่มบนโฮสต์ การกระทำทั้งหมดยังคงอยู่ในเมนูของโฮสต์",
+    "actionsVisibility": "การแสดงผลการกระทำของโฮสต์",
+    "actionsVisibilityDesc": "เลือกเมื่อการกระทำของโฮสต์จะขยาย เลือกคลิกเพื่อคืนค่าการคลิกเพื่อขยายแบบเดิม",
+    "actionsAlways": "แสดงตลอดเวลา",
+    "actionsOnly": "แสดงเฉพาะการเชื่อมต่อ ส่วนที่เหลือแสดงเมื่อคลิก",
+    "actionsHover": "แสดงเมื่อวางเมาส์",
+    "actionsClick": "คลิกเพื่อขยาย/ยุบ",
+    "webUiBindHostUnreachable": "เบราว์เซอร์ของคุณไม่สามารถเข้าถึง 127.0.0.1 บนเครื่องที่รัน Termix ได้ ดังนั้นจุดสิ้นสุดนี้จะไม่โหลด ใช้ที่อยู่เครื่องตอบกลับ เช่น 0.0.0.0",
+    "webUiBindHostSharesSessionCookie": "จากเบราว์เซอร์นี้ การส่งต่อจะเข้าถึงได้ที่ชื่อโฮสต์เดียวกับที่ Termix ให้บริการ ดังนั้นบริการที่ส่งต่อจะรับเซสชัน Termix ของคุณ ค็อกกี้ไม่สนใจพอร์ต จุดสิ้นสุดนี้จะปฏิเสธการเปิดที่นี่; ใช้งานได้จากแอปเดสก์ท็อป Termix หรือเมื่อเปิด Termix ที่ localhost",
+    "webUiErrorLabelRequired": "จุดสิ้นสุด {{row}} ต้องการป้ายชื่อ",
+    "webUiErrorLabelDuplicate": "แต่ละจุดสิ้นสุดต้องมีชื่อต่างกัน",
+    "webUiErrorPortRange": "จุดสิ้นสุด {{row}} ต้องการพอร์ตระหว่าง 1 ถึง 65535",
+    "webUiErrorPathInvalid": "จุดสิ้นสุด {{row}} มีเส้นทางไม่ถูกต้อง ใช้เส้นทางเช่น /admin"
   },
   "splitScreen": {
     "title": "แบ่งหน้าจอ",
@@ -1148,9 +1158,9 @@
     "enterPassword": "กรอกรหัสผ่านของคุณ",
     "credentialName": "เช่น คีย์ SSH สำหรับระบบผลิต",
     "hostAddress": "10.0.0.1 หรือ example.com",
-    "hostName": "เช่น เซิร์ฟเวอร์เว็บระบบผลิต",
     "optionalDetails": "รายละเอียดเพิ่มเติม (ไม่บังคับ)...",
-    "sshUsername": "เช่น root หรือ deploy"
+    "sshUsername": "เช่น root หรือ deploy",
+    "hostName": "เช่น เซิร์ฟเวอร์เว็บระบบผลิต"
   },
   "dashboard": {
     "updateAvailable": "มีอัปเดตใหม่",
@@ -1194,14 +1204,18 @@
       "remove": "ลบ"
     },
     "fleet": {
+      "version": "เวอร์ชัน",
+      "uptime": "เวลาทำงานต่อเนื่อง",
+      "database": "ฐานข้อมูล",
+      "error": "ข้อผิดพลาด",
       "online": "ออนไลน์",
       "offline": "ออฟไลน์",
-      "cpuHot": "จุดร้อนของ CPU",
-      "memoryHot": "จุดร้อนของหน่วยความจำ",
-      "calm": "ไม่มีเกิน 75%",
       "up": "ออนไลน์ {{time}}",
       "databaseOk": "ฐานข้อมูลปกติ",
-      "databaseError": "ฐานข้อมูลเกิดข้อผิดพลาด"
+      "databaseError": "ฐานข้อมูลเกิดข้อผิดพลาด",
+      "cpuHot": "จุดร้อนของ CPU",
+      "memoryHot": "จุดร้อนของหน่วยความจำ",
+      "calm": "ไม่มีเกิน 75%"
     }
   },
   "dashboardTab": {
@@ -1217,14 +1231,9 @@
     "noHostsConfigured": "ไม่ได้กำหนดค่าโฮสต์"
   },
   "admin": {
-    "usersCount_other": "ผู้ใช้ {{count}} คน",
-    "rolesCount_other": "บทบาท {{count}} บทบาท",
-    "apiKeysCount_other": "คีย์ {{count}} คีย์",
-    "sessionsActive_other": "ใช้งานอยู่ {{count}} รายการ",
     "hostsCount_other": "โฮสต์ {{count}} ตัว",
     "credentialsCount_other": "ข้อมูลเข้าสู่ระบบ {{count}} รายการ",
     "rolePermissions": {
-      "count_other": "สิทธิ์ {{count}} รายการ",
       "groups": {
         "hosts": "โฮสต์",
         "credentials": "ข้อมูลการเข้าสู่ระบบ",
@@ -1235,7 +1244,8 @@
       "pluginDisabled": "ปลั๊กอินถูกปิดใช้งาน",
       "save": "บันทึก",
       "saveError": "บันทึกสิทธิ์ของบทบาทไม่สำเร็จ",
-      "saved": "บันทึกสิทธิ์ของบทบาทเรียบร้อยแล้ว"
+      "saved": "บันทึกสิทธิ์ของบทบาทเรียบร้อยแล้ว",
+      "count_other": "สิทธิ์ {{count}} รายการ"
     },
     "credentialStorageOff": "การบันทึกรหัสผ่านและคีย์ถูกปิดใช้งานบนเซิร์ฟเวอร์นี้ ทิ้งไว้ว่างเปล่า Termix จะขอข้อมูลเมื่อคุณเชื่อมต่อ",
     "hostTags": "แท็กโฮสต์ที่กำหนดไว้ล่วงหน้า",
@@ -1272,14 +1282,12 @@
     "allowRegistrationDesc": "อนุญาตให้ผู้ใช้ใหม่ลงทะเบียนด้วยตนเองโดยใช้ชื่อผู้ใช้และรหัสผ่าน",
     "apiKeyDeleteFailed": "ลบคีย์ API ไม่สำเร็จ",
     "apiKeyNoExpiry": "ไม่หมดอายุ",
-    "apiKeysDocsLink": "ดูเอกสาร",
     "approveUser": "อนุมัติ",
     "assignRoleFailed": "มอบหมายบทบาทไม่สำเร็จ",
     "auditLogClearFilters": "ล้างตัวกรอง",
     "auditLogEmpty": "ไม่พบรายการบันทึกการตรวจสอบ",
     "auditLogFailed": "ไม่สำเร็จ",
     "auditLogFilterAction": "การกระทำ",
-    "auditLogFilterAll": "ทั้งหมด",
     "auditLogFilterFrom": "ตั้งแต่",
     "auditLogFilterResourceType": "ประเภททรัพยากร",
     "auditLogFilterStatus": "สถานะ",
@@ -1392,7 +1400,6 @@
     "logLevel": "ระดับบันทึก",
     "logLevelUpdateFailed": "ไม่สามารถอัปเดตระดับบันทึกได้",
     "manageApiKeys": "คีย์ API",
-    "manageEditorBack": "กลับไปยังข้อมูลของ {{username}}",
     "manageTabAccess": "การเข้าถึง",
     "manageTabAccount": "บัญชี",
     "manageTabCredentials": "ข้อมูลรับรอง",
@@ -1469,7 +1476,6 @@
     "signupApproval": "อนุมัติบัญชี SSO ใหม่",
     "signupApprovalDesc": "ผู้ที่เข้าสู่ระบบผ่าน SSO หรือ LDAP เป็นครั้งแรกจะต้องรอให้ผู้ดูแลระบบอนุมัติบัญชีก่อน",
     "sslCertExpiresAt": "หมดอายุ {{date}}",
-    "sslDocsLink": "ดูเอกสาร SSL",
     "sslIssuer": "ออกโดย {{issuer}}",
     "sslManualCert": "ใบรับรอง (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1508,7 +1514,11 @@
     "userStatusPending": "รอการอนุมัติ",
     "youBadge": "คุณ",
     "accessCount_other": "{{count}} รายการที่แชร์",
+    "apiKeysCount_other": "คีย์ {{count}} คีย์",
     "inviteExpiresIn_other": "หมดอายุใน {{count}} วัน",
+    "rolesCount_other": "บทบาท {{count}} บทบาท",
+    "sessionsActive_other": "ใช้งานอยู่ {{count}} รายการ",
+    "usersCount_other": "ผู้ใช้ {{count}} คน",
     "authTypeLocal": "ภายใน",
     "authTypeDual": "การยืนยันสองขั้นตอน",
     "apiKeyScopeActionsRead": "การดำเนินการ, อ่านอย่างเดียว",
@@ -1524,7 +1534,11 @@
     "inviteState_used": "ใช้หมดแล้ว",
     "accessKind_host": "โฮสต์",
     "accessKind_folder": "โฟลเดอร์",
-    "accessKind_credential": "ข้อมูลเข้าสู่ระบบ"
+    "accessKind_credential": "ข้อมูลเข้าสู่ระบบ",
+    "apiKeysDocsLink": "ดูเอกสาร",
+    "auditLogFilterAll": "ทั้งหมด",
+    "manageEditorBack": "กลับไปยังข้อมูลของ {{username}}",
+    "sslDocsLink": "ดูเอกสาร SSL"
   },
   "newUi": {
     "sidebar": {
@@ -1589,7 +1603,6 @@
     },
     "import": "นำเข้า",
     "export": "ส่งออก",
-    "reset": "รีเซ็ต",
     "resetAll": "รีเซ็ตทั้งหมด",
     "range": "{{use}} ({{min}} ถึง {{max}})",
     "lowContrast": "{{fg}} บน {{bg}} อ่านยาก (อัตราส่วน {{ratio}} ต่อ 1 ต้องการ 4.5)",
@@ -1668,7 +1681,11 @@
       "line-height": "ความสูงของบรรทัด",
       "shadow-menu": "เมนู, ป๊อปโอเวอร์ และเครื่องมือแสดงคำอธิบาย",
       "shadow-dialog": "กล่องโต้ตอบ"
-    }
+    },
+    "theme": "ธีม",
+    "preview": "ตัวอย่าง",
+    "changed": "เปลี่ยนแปลง",
+    "reset": "รีเซ็ต"
   },
   "plugins": {
     "capabilities": {
@@ -2218,8 +2235,6 @@
         "stopsWhenIdle": "หยุดเมื่อไม่ใช้งาน"
       },
       "afterUpdate": {
-        "intro": "Termix {{version}} มาพร้อมปลั๊กอิน รุ่นนี้ไม่รวมปลั๊กอินใดๆ ปลั๊กอินที่คุณเคยใช้จะกลับมาเอง ส่วนที่เหลือจะปิดอยู่ ไม่มีอะไรถูกลบ",
-        "introNoVersion": "Termix รุ่นเก่ามาพร้อมปลั๊กอิน รุ่นนี้ไม่รวมปลั๊กอินใดๆ ปลั๊กอินที่คุณเคยใช้จะกลับมาเอง ส่วนที่เหลือจะปิดอยู่ ไม่มีอะไรถูกลบ",
         "failed": "ไม่สามารถกลับมาได้",
         "failedHint": "ลองอีกครั้งเมื่อแก้ไขสาเหตุด้านล่างแล้ว",
         "waiting": "กำลังกลับมา",
@@ -2244,7 +2259,9 @@
         "fileUsing": "กำลังใช้ {{name}} จากโฟลเดอร์ข้อมูล",
         "pickFile": "เลือกไฟล์",
         "fileTaken_other": "ไฟล์มีปลั๊กอิน {{count}} รายการ กำลังนำสิ่งที่รออยู่กลับมา",
-        "fileFailed": "ไม่สามารถใช้ไฟล์ได้: {{error}}"
+        "fileFailed": "ไม่สามารถใช้ไฟล์ได้: {{error}}",
+        "intro": "Termix {{version}} มาพร้อมปลั๊กอิน รุ่นนี้ไม่รวมปลั๊กอินใดๆ ปลั๊กอินที่คุณเคยใช้จะกลับมาเอง ส่วนที่เหลือจะปิดอยู่ ไม่มีอะไรถูกลบ",
+        "introNoVersion": "Termix รุ่นเก่ามาพร้อมปลั๊กอิน รุ่นนี้ไม่รวมปลั๊กอินใดๆ ปลั๊กอินที่คุณเคยใช้จะกลับมาเอง ส่วนที่เหลือจะปิดอยู่ ไม่มีอะไรถูกลบ"
       },
       "unmaintained": {
         "explain": "ทีม Termix ไม่ทำงานบนปลั๊กอินเหล่านี้แล้ว ยังคงติดตั้งและใช้งานได้ แต่จะไม่ได้รับฟีเจอร์ใหม่ ใครสักคนจากชุมชนอาจรับช่วงดูแล",
@@ -2269,6 +2286,9 @@
     "framesBlockedHelp": "วิธีแก้ไข",
     "framesFailed_other": "ไม่สามารถโหลดปลั๊กอิน {{count}} รายการได้ จึงซ่อนส่วนประกอบของปลั๊กอินเหล่านี้: {{names}}",
     "framesFailedReload": "รีโหลด"
+  },
+  "communityThemes": {
+    "applied": "ดำเนินการแล้ว"
   },
   "settings": {
     "secretSet": "ตั้งค่าแล้ว",
@@ -2463,12 +2483,12 @@
       "confirmTabCloseHint": "ถามก่อนปิดแท็บเทอร์มินัล",
       "showTabNumbers": "แสดงหมายเลขแท็บ",
       "showTabNumbersHint": "แสดงหมายเลขบนแต่ละแท็บเพื่อช่วยแยกแยะ",
-      "firstDashboard": "แดชบอร์ด",
       "firstLastTabs": "กู้คืนแท็บที่เปิดอยู่",
       "firstPage": "หน้าแรก",
       "firstPageHint": "เลือกสิ่งที่เปิดขึ้นหลังเข้าสู่ระบบ",
       "tabs": "แท็บ",
-      "window": "หน้าต่าง"
+      "window": "หน้าต่าง",
+      "firstDashboard": "แดชบอร์ด"
     },
     "sync": {
       "manage": "จัดการการซิงค์",
@@ -2492,12 +2512,9 @@
       "appNameHint": "ชื่อที่แสดงบนหน้าเข้าสู่ระบบ",
       "brandingSaved": "บันทึกแบรนด์แล้ว",
       "colors": "สี",
-      "copy": "สร้างสำเนา",
-      "copyFrom": "คัดลอกจาก",
       "copyName": "สำเนาของ {{name}}",
       "deleteOwnConfirm": "ลบ {{name}} หรือไม่?",
       "edit": "แก้ไข",
-      "editorHint": "คัดลอกธีมเพื่อแก้ไขสีและขนาด",
       "fontSize": "ขนาดฟอนต์",
       "forEveryone": "สำหรับทุกคน",
       "imported": "นำเข้า {{name}} แล้ว",
@@ -2528,7 +2545,11 @@
       "fontSm": "เล็ก",
       "fontMd": "กลาง",
       "fontLg": "ใหญ่",
-      "fontXl": "ใหญ่มาก"
+      "fontXl": "ใหญ่มาก",
+      "replace": "แทนที่",
+      "copy": "สร้างสำเนา",
+      "copyFrom": "คัดลอกจาก",
+      "editorHint": "คัดลอกธีมเพื่อแก้ไขสีและขนาด"
     },
     "hosts": {
       "tags": "แสดงแท็กโฮสต์",
@@ -2578,7 +2599,9 @@
     },
     "login": {
       "passkeys": "พาสคีย์",
-      "sso": "การเข้าสู่ระบบแบบรวมศูนย์"
+      "sso": "การเข้าสู่ระบบแบบรวมศูนย์",
+      "sessions": "เซสชัน",
+      "twoStep": "การเข้าสู่ระบบสองขั้นตอน"
     },
     "place": {
       "about": "เกี่ยวกับและการวินิจฉัย",
@@ -2616,7 +2639,9 @@
     "results": "ผลการค้นหา",
     "saveFailed": "ไม่สามารถบันทึกการเปลี่ยนแปลงได้",
     "security": {
-      "server": "เซิร์ฟเวอร์"
+      "server": "เซิร์ฟเวอร์",
+      "cancelChange": "ต้องการยกเลิกการเปลี่ยนแปลงนี้หรือไม่",
+      "adminWaitForced": "ตั้งค่าบนเซิร์ฟเวอร์ด้วย {{name}}"
     },
     "terminal": {
       "remoteDesktop": "เดสก์ท็อปรีโมต",
@@ -2705,7 +2730,8 @@
       "next": "ถัดไป",
       "page": "หน้า {{page}}",
       "pageOf": "หน้า {{page}} จาก {{pages}}"
-    }
+    },
+    "view": "มุมมอง"
   },
   "fields": {
     "secretSaved": "บันทึกแล้ว พิมพ์เพื่อแทนที่"
@@ -2716,10 +2742,16 @@
     "credentialCount_other": "ข้อมูลรับรอง {{count}} รายการ",
     "ipFamilyDesc": "ระบุว่าจะใช้ที่อยู่ใดเมื่อชื่อโฮสต์มีทั้งที่อยู่ IPv4 และ IPv6 ไม่ถูกใช้เมื่อเชื่อมต่อผ่านจัมพ์โฮสต์หรือพร็อกซี",
     "ipFamilyLabel": "เวอร์ชัน IP",
-    "moreOptions": "ตัวเลือกเพิ่มเติม",
     "proxyPathTarget": "เป้าหมาย",
     "cannotBeUndone": "ไม่สามารถยกเลิกการดำเนินการนี้ได้",
-    "hostCopyName": "{{name}} (สำเนา)"
+    "hostCopyName": "{{name}} (สำเนา)",
+    "errorAddressRequired": "จำเป็นต้องระบุที่อยู่",
+    "errorPortRange": "ใช้พอร์ตระหว่าง 1 ถึง 65535",
+    "ipFamilyPreferIpv4": "ใช้ IPv4 เป็นหลัก",
+    "ipFamilyPreferIpv6": "ใช้ IPv6 เป็นหลัก",
+    "ipFamilyIpv4": "ใช้เฉพาะ IPv4",
+    "ipFamilyIpv6": "ใช้เฉพาะ IPv6",
+    "moreOptions": "ตัวเลือกเพิ่มเติม"
   },
   "rbac": {
     "roles": {
@@ -2996,10 +3028,8 @@
         "cloudflareTunnelClientSecretDesc": "ส่วนหัว CF-Access-Client-Secret แบบไม่บังคับสำหรับการตรวจสอบสิทธิ์ Cloudflare Access",
         "clipboardHttpWarning": "ไม่สามารถอ่านคลิปบอร์ดได้ บางเบราว์เซอร์จำกัดการเข้าถึงคลิปบอร์ดนอก HTTPS ลองใช้ Ctrl+V แทน หรือให้บริการ Termix ผ่าน HTTPS",
         "connecting": "กำลังเชื่อมต่อ...",
-        "connectionLost": "การเชื่อมต่อขาด",
         "requestAccess": "ร้องขอสิทธิ์เข้าถึง",
         "verifyAccess": "ยืนยัน",
-        "editHost": "แก้ไขโฮสต์",
         "connectionRejected": "เซิร์ฟเวอร์ปฏิเสธการเชื่อมต่อ โปรดตรวจสอบการยืนยันตัวตนและการตั้งค่าเครือข่ายของคุณ",
         "connectionTimeout": "การเชื่อมต่อหมดเวลา",
         "hostKeyRejected": "การตรวจสอบคีย์โฮสต์ SSH ถูกปฏิเสธ ยกเลิกการเชื่อมต่อ",
@@ -3085,9 +3115,6 @@
           "connect": "เชื่อมต่อ",
           "cancelled": "ไม่ได้ระบุชื่อผู้ใช้"
         },
-        "connectingTo": "กำลังเชื่อมต่อกับ {{target}}",
-        "connectionFailed": "ไม่สามารถเชื่อมต่อได้",
-        "log": "บันทึกกิจกรรม",
         "pasteLinesTitle": "วางหลายบรรทัด?",
         "pasteLinesHint": "เชลล์นี้อาจทำงานแต่ละบรรทัดทันทีที่วาง",
         "zoomIn": "เพิ่มขนาดฟอนต์",
@@ -3097,7 +3124,12 @@
         "find": "ค้นหา",
         "alt": "Alt",
         "powershell": "PowerShell",
-        "wsl": "WSL"
+        "wsl": "WSL",
+        "connectionLost": "การเชื่อมต่อขาด",
+        "editHost": "แก้ไขโฮสต์",
+        "connectingTo": "กำลังเชื่อมต่อกับ {{target}}",
+        "connectionFailed": "ไม่สามารถเชื่อมต่อได้",
+        "log": "บันทึกกิจกรรม"
       },
       "terminalToolbar": {
         "detachTmux": "ยกเลิกการแนบ tmux",
@@ -3111,6 +3143,8 @@
         "tools": "เครื่องมือ"
       },
       "history": {
+        "host": "โฮสต์",
+        "pickHost": "เลือกโฮสต์",
         "noTerminalSelected": "ไม่ได้เลือกเทอร์มินัล",
         "noTerminalSelectedHint": "เปิดแท็บเทอร์มินัล SSH เพื่อดูประวัติคำสั่ง",
         "searchPlaceholder": "ค้นหาประวัติ...",
@@ -3732,7 +3766,8 @@
         },
         "seconds": "วินาที",
         "search": "ค้นหาแมโคร",
-        "settingsTitle": "การตั้งค่าแมโคร"
+        "settingsTitle": "การตั้งค่าแมโคร",
+        "details": "รายละเอียด"
       },
       "errors": {
         "remoteServerRequired": "จำเป็นต้องมีเซิร์ฟเวอร์ระยะไกล เชื่อมต่อเซิร์ฟเวอร์ระยะไกลในการตั้งค่าเพื่อใช้ประเภทการเชื่อมต่อนี้"
@@ -4396,13 +4431,18 @@
       },
       "sftpTransfer": {
         "title": "SFTP",
+        "move": "ย้าย",
+        "copy": "คัดลอก",
+        "moveTo": "ย้ายไปยัง {{name}}",
+        "sendLabel": "ส่งไปยัง {{name}}",
+        "hosts": "โฮสต์",
+        "actionFailed": "การดำเนินการล้มเหลว",
+        "destinationInsideSource": "ปลายทางไม่สามารถอยู่ภายในเส้นทางต้นทางที่เลือกได้",
         "description": "ถ่ายโอนไฟล์ระหว่างโฮสต์ SSH สองตัว",
         "sourceServer": "เซิร์ฟเวอร์ต้นทาง",
         "destinationServer": "เซิร์ฟเวอร์ปลายทาง",
         "selectHost": "เลือกโฮสต์",
         "noHostSelected": "ไม่ได้เลือกโฮสต์",
-        "move": "ย้าย",
-        "copy": "คัดลอก",
         "upload": "อัปโหลด",
         "itemsSelected_other": "เลือก {{count}} รายการแล้ว",
         "ready": "พร้อมใช้งาน",
@@ -4425,14 +4465,12 @@
         "save": "บันทึก",
         "folderCreated": "สร้างโฟลเดอร์แล้ว",
         "itemRenamed": "เปลี่ยนชื่อรายการแล้ว",
-        "actionFailed": "การดำเนินการล้มเหลว",
         "itemsDeleted_other": "ลบ {{count}} รายการแล้ว",
         "deleteFailed": "การลบล้มเหลว",
         "permissionsUpdated": "อัปเดตสิทธิ์แล้ว",
         "noRemoteSessionConnected": "ไม่มีการเชื่อมต่อเซสชันระยะไกล",
         "failedToListFiles": "ไม่สามารถแสดงรายการไฟล์ได้",
-        "failedToRefresh": "ไม่สามารถรีเฟรชได้",
-        "destinationInsideSource": "ปลายทางไม่สามารถอยู่ภายในเส้นทางต้นทางที่เลือกได้"
+        "failedToRefresh": "ไม่สามารถรีเฟรชได้"
       },
       "hosts": {
         "fileManager": "ตัวจัดการไฟล์",
@@ -4682,7 +4720,6 @@
           "fnToggle": "ปุ่มฟังก์ชัน",
           "zoomIn": "ซูมเข้า",
           "zoomOut": "ซูมออก",
-          "resetZoom": "รีเซ็ตการซูม",
           "fitToScreen": "พอดีกับหน้าจอ",
           "switchToTrackpad": "สลับเป็นโหมดแทร็กแพด (ลากเพื่อเลื่อนเคอร์เซอร์ แตะเพื่อคลิก)",
           "switchToTouch": "สลับเป็นโหมดสัมผัส (แตะตรงตำแหน่งที่ต้องการคลิก)",
@@ -4705,7 +4742,8 @@
             "paste": "วาง",
             "viewOnly": "ดูเท่านั้น",
             "keys": "ปุ่มพิเศษ",
-            "monitors": "หน้าจอ"
+            "monitors": "หน้าจอ",
+            "share": "แชร์"
           },
           "hints": {
             "files": "แสดงเมื่อเปิดไดรฟ์ RDP แล้ว",
@@ -4740,7 +4778,9 @@
           "choicesReconnect": "การเปลี่ยนแปลงเหล่านี้จะเชื่อมต่อเซสชันใหม่",
           "fullScreen": "เต็มหน้าจอ",
           "exitFullScreen": "ออกจากโหมดเต็มหน้าจอ",
-          "monitor": "หน้าจอที่ {{number}}"
+          "disconnect": "ตัดการเชื่อมต่อ",
+          "monitor": "หน้าจอที่ {{number}}",
+          "resetZoom": "รีเซ็ตการซูม"
         },
         "disabled": "Remote Desktop ถูกปิดใช้งาน ผู้ดูแลระบบสามารถเปิดใช้งานได้ในส่วนการตั้งค่า",
         "rustdesk": {
@@ -4779,7 +4819,6 @@
           "remoteApp": "RemoteApp",
           "clipboard": "คลิปบอร์ด",
           "sessionRecording": "การบันทึกเซสชัน",
-          "wakeOnLan": "Wake-on-LAN",
           "vncSettings": "การตั้งค่า VNC",
           "terminalSettings": "การตั้งค่าเทอร์มินัล",
           "rdpPort": "พอร์ต RDP",
@@ -4819,10 +4858,6 @@
           "workingDirectory": "ไดเรกทอรีทำงาน",
           "arguments": "อาร์กิวเมนต์",
           "normalizeLineEndings": "ปรับบรรทัดให้มาตรฐาน",
-          "macAddress": "ที่อยู่ MAC",
-          "broadcastAddress": "ที่อยู่ Broadcast",
-          "udpPort": "พอร์ต UDP",
-          "waitTimeS": "เวลาในการรอ (วิ.)",
           "driveName": "ชื่อไดรฟ์",
           "ignoreCertificate": "ละเว้นใบรับรอง",
           "ignoreCertificateDesc": "อนุญาตการเชื่อมต่อกับโฮสต์ที่ใช้ใบรับรองที่ลงนามด้วยตนเอง",
@@ -4864,8 +4899,6 @@
           "enableTouchDesc": "เปิดใช้งานการส่งต่ออินพุตแบบสัมผัส | ใช้ได้เฉพาะกับ guacd ภายนอกเท่านั้น",
           "consoleSession": "เซสชันคอนโซล",
           "consoleSessionDesc": "เชื่อมต่อกับคอนโซล (เซสชัน 0) แทนที่จะเป็นเซสชันใหม่",
-          "sendWolPacket": "ส่งแพ็กเก็ต WOL",
-          "sendWolPacketDesc": "ส่งแพ็กเก็ตเวทมนตร์เพื่อปลุกโฮสต์นี้ก่อนเชื่อมต่อ",
           "disableCopy": "ปิดใช้งานการคัดลอก",
           "disableCopyDesc": "ป้องกันการคัดลอกข้อความจากเซสชันระยะไกล",
           "disablePaste": "ปิดใช้งานการวาง",
@@ -4920,7 +4953,14 @@
           "ardPort": "พอร์ต ARD",
           "ardPassword": "รหัสผ่าน macOS",
           "ardUsername": "ชื่อผู้ใช้ macOS",
-          "ardLeaveBlank": "เว้นว่างไว้หากต้องการใช้เฉพาะรหัสผ่าน VNC"
+          "ardLeaveBlank": "เว้นว่างไว้หากต้องการใช้เฉพาะรหัสผ่าน VNC",
+          "wakeOnLan": "Wake-on-LAN",
+          "macAddress": "ที่อยู่ MAC",
+          "broadcastAddress": "ที่อยู่ Broadcast",
+          "udpPort": "พอร์ต UDP",
+          "waitTimeS": "เวลาในการรอ (วิ.)",
+          "sendWolPacket": "ส่งแพ็กเก็ต WOL",
+          "sendWolPacketDesc": "ส่งแพ็กเก็ตเวทมนตร์เพื่อปลุกโฮสต์นี้ก่อนเชื่อมต่อ"
         },
         "remoteDesktop": "เดสก์ท็อประยะไกล",
         "tabRdp": "RDP",
@@ -5353,6 +5393,7 @@
         "loadingStats": "กำลังโหลดสถิติ...",
         "errorLoadingStats": "เกิดข้อผิดพลาดขณะโหลดสถิติ",
         "noStatsAvailable": "ไม่มีสถิติให้แสดง",
+        "usage": "การใช้งาน",
         "cpuUsage": "การใช้งาน CPU",
         "current": "ปัจจุบัน",
         "memoryUsage": "การใช้งานหน่วยความจำ",
@@ -5510,6 +5551,7 @@
         "updates": {
           "badge": "อัปเดต",
           "update": "อัปเดตคอนเทนเนอร์",
+          "updateAll": "อัปเดตทั้งหมด",
           "check": "ตรวจสอบการอัปเดต",
           "available": "มี {{count}} การอัปเดตพร้อมใช้งาน ตรวจสอบอีกครั้ง",
           "found": "ภาพ {{count}} รายการมีการอัปเดต",
@@ -6136,7 +6178,12 @@
           "skipped": "ข้าม"
         }
       },
-      "runsInTerminals_other": "ทำงานในเทอร์มินัลที่เลือก {{count}} รายการ"
+      "runsInTerminals_other": "ทำงานในเทอร์มินัลที่เลือก {{count}} รายการ",
+      "shareTo": "ผู้ใช้และบทบาท",
+      "picker": {
+        "selectAll": "เลือกทั้งหมด",
+        "noMatches": "ไม่มีโฮสต์ที่ตรงกัน"
+      }
     },
     "tunnels": {
       "hosts": {
@@ -6374,6 +6421,7 @@
         "notConfiguredHint": "ผู้ดูแลระบบตั้งค่าเซิร์ฟเวอร์ X สำหรับโปรแกรม X11 ในส่วนการตั้งค่า > ทันเนล เช่น localhost:0 โดยให้ VcXsrv หรือ XQuartz ทำงานอยู่ถัดจากแอปเดสก์ท็อป",
         "host": "โฮสต์",
         "pickHost": "เลือกโฮสต์",
+        "command": "คำสั่ง",
         "commandPlaceholder": "ชื่อโปรแกรม เช่น xclock หรือ virt-manager",
         "start": "เริ่ม",
         "stop": "หยุด",
@@ -6810,6 +6858,8 @@
           "showFailedLogins": "แสดงการเข้าสู่ระบบที่ล้มเหลว",
           "defaults": "รีเซ็ตการตั้งค่าการแสดงผล",
           "sizeHint": "ความกว้างระบุเป็นจำนวนคอลัมน์ในตาราง (จากทั้งหมด 12 คอลัมน์) ปล่อยความสูงว่างไว้เพื่อปรับให้พอดีกับเนื้อหา",
+          "size": "ขนาด",
+          "display": "การแสดงผล",
           "widthColumns": "ความกว้างเป็นคอลัมน์",
           "height": "ความสูงเป็นพิกเซล",
           "auto": "อัตโนมัติ",
@@ -7008,9 +7058,21 @@
         },
         "hostPage": {
           "totp": "เปิดตัวชี้วัดโฮสต์หนึ่งครั้งเพื่อเข้าสู่ระบบโฮสต์นี้",
-          "failed": "ไม่สามารถอ่านตัวชี้วัดจากโฮสต์นี้ได้"
+          "failed": "ไม่สามารถอ่านตัวชี้วัดจากโฮสต์นี้ได้",
+          "memory": "หน่วยความจำ",
+          "disk": "ดิสก์",
+          "network": "เครือข่าย",
+          "uptime": "เวลาทำงานต่อเนื่อง",
+          "system": "ระบบ",
+          "processes": "กระบวนการ",
+          "temperature": "อุณหภูมิ",
+          "load": "โหลด {{load}}"
         },
-        "timeRange": "ช่วงเวลาที่แสดง"
+        "timeRange": "ช่วงเวลาที่แสดง",
+        "process": {
+          "copied": "คัดลอกแล้ว",
+          "send": "ส่ง"
+        }
       },
       "metricsHistory": {
         "download": "RX",
@@ -7236,6 +7298,7 @@
         "menuItem": "สำรองข้อมูลไปยัง object storage",
         "title": "สำรองโฮสต์ไปยัง object storage",
         "loadFailed": "ไม่สามารถโหลดการตั้งค่าการสำรองข้อมูลได้",
+        "retry": "ลองอีกครั้ง",
         "needsStorage": "ติดตั้งและเปิดใช้งานปลั๊กอิน Object Storage แล้วเพิ่มการเข้าสู่ระบบที่นั่นเพื่อสำรองโฮสต์ของคุณไปยัง bucket",
         "noAccounts": "เพิ่มการเข้าสู่ระบบ S3 หรือ object storage อื่นๆ ในปลั๊กอิน Object Storage ก่อน",
         "where": "ตำแหน่ง",
@@ -7296,6 +7359,7 @@
           "securecrt": "ใน SecureCRT ใช้ Tools, Export Settings และเลือกไฟล์ XML หรือเลือกโฟลเดอร์ Config/Sessions ของคุณ",
           "mremoteng": "เลือกไฟล์ confCons.xml จากโฟลเดอร์ mRemoteNG ใน AppData รหัสผ่านที่บันทึกไว้จะถูกนำเข้ามาด้วย"
         },
+        "files": "ไฟล์",
         "pickFiles": "เลือกไฟล์",
         "pickFolder": "เลือกโฟลเดอร์",
         "filesPicked_other": "{{count}} ไฟล์",
@@ -7324,11 +7388,11 @@
         "file": "ไฟล์",
         "pick": "เลือกไฟล์",
         "importing": "กำลังนำเข้า...",
-        "cancel": "ยกเลิก",
         "moreErrors_other": "และอีก {{count}} ปัญหา",
         "jsonHint": "เลือกไฟล์ JSON ของ Termix โฮสต์ที่คุณมีอยู่แล้วที่มีที่อยู่ พอร์ต และชื่อผู้ใช้เหมือนกันจะถูกข้าม นำเข้าได้สูงสุด 100 โฮสต์ในครั้งเดียว",
         "jsonOverwriteHint": "เลือกไฟล์ JSON ของ Termix โฮสต์ที่คุณมีอยู่แล้วที่มีที่อยู่ พอร์ต และชื่อผู้ใช้เหมือนกันจะถูกอัปเดต นำเข้าได้สูงสุด 100 โฮสต์ในครั้งเดียว",
-        "sshHint": "เลือกไฟล์กำหนดค่า OpenSSH แต่ละรายการ Host จะกลายเป็นโฮสต์หนึ่งตัว"
+        "sshHint": "เลือกไฟล์กำหนดค่า OpenSSH แต่ละรายการ Host จะกลายเป็นโฮสต์หนึ่งตัว",
+        "cancel": "ยกเลิก"
       }
     },
     "sso": {
@@ -7892,6 +7956,7 @@
         "connected": "เชื่อมต่อแล้ว",
         "disconnected": "ตัดการเชื่อมต่อ",
         "reconnect": "เชื่อมต่อใหม่",
+        "show": "แสดง",
         "sectionOpen": "เปิดใช้งาน",
         "sectionBackground": "พื้นหลัง",
         "backgroundDesc": "เซสชันจะคงอยู่เป็นเวลา {{minutes}} นาทีหลังจากตัดการเชื่อมต่อและสามารถเชื่อมต่อใหม่ได้",
@@ -8024,13 +8089,9 @@
       "newUi": {
         "sidebar": {
           "quickConnect": {
-            "where": "ที่ใด",
-            "who": "ใคร",
-            "hostLabel": "โฮสต์",
             "hostPlaceholder": "192.168.1.1 หรือ example.com",
             "portLabel": "พอร์ต",
             "usernamePlaceholder": "ชื่อผู้ใช้",
-            "authLabel": "การยืนยันตัวตน",
             "passwordLabel": "รหัสผ่าน",
             "passwordPlaceholder": "รหัสผ่าน",
             "privateKeyLabel": "คีย์ส่วนตัว",
@@ -8043,7 +8104,11 @@
             "connectToAction": "เชื่อมต่อกับ {{name}}",
             "sshProtocol": "SSH",
             "noTarget": "ไม่มีโปรแกรมที่ติดตั้งอยู่สามารถเชื่อมต่อกับประเภทโฮสต์นี้ได้",
-            "loadingTargets": "กำลังโหลดวิธีเชื่อมต่อ..."
+            "loadingTargets": "กำลังโหลดวิธีเชื่อมต่อ...",
+            "where": "ที่ใด",
+            "who": "ใคร",
+            "hostLabel": "โฮสต์",
+            "authLabel": "การยืนยันตัวตน"
           },
           "keybindings": {
             "description": "ผูกคีย์กับแอ็กชันในเทอร์มินัลและแอปพลิเคชัน หรือเปลี่ยนทางลัดที่มีอยู่แล้ว",
@@ -8412,7 +8477,6 @@
         "clearChoice": "ล้าง",
         "proxyPathTarget": "เป้าหมาย",
         "hostCopyName": "{{name}} (สำเนา)",
-        "moreOptions": "ตัวเลือกเพิ่มเติม",
         "moreOptionsHint": "พร็อกซี, เจมป์โฮสต์, พอร์ตกน็อกกิ้ง, คีปอะไลฟ, การตรวจสอบสถานะ และสวิตช์เปิด/ปิดสำหรับแต่ละแอป โฮสต์ส่วนใหญ่ไม่จำเป็นต้องใช้",
         "folderAndTags": "โฟลเดอร์, แท็ก และบันทึกย่อ",
         "ipFamilyLabel": "เวอร์ชัน IP",
@@ -8420,7 +8484,8 @@
         "ipFamilyPreferIpv6": "ใช้ IPv6 เป็นหลัก",
         "ipFamilyIpv4": "ใช้เฉพาะ IPv4",
         "ipFamilyIpv6": "ใช้เฉพาะ IPv6",
-        "ipFamilyDesc": "เลือกที่อยู่ที่จะใช้เมื่อชื่อโฮสต์มีทั้งที่อยู่ IPv4 และ IPv6 ไม่ถูกใช้เมื่อเชื่อมผ่าน jump host หรือพร็อกซี"
+        "ipFamilyDesc": "เลือกที่อยู่ที่จะใช้เมื่อชื่อโฮสต์มีทั้งที่อยู่ IPv4 และ IPv6 ไม่ถูกใช้เมื่อเชื่อมผ่าน jump host หรือพร็อกซี",
+        "moreOptions": "ตัวเลือกเพิ่มเติม"
       },
       "permissions": {
         "branding": {
@@ -8457,7 +8522,6 @@
         "modeDesc": "ตำแหน่งที่ปุ่ม Docker, ไฟล์ และเครื่องมืออื่นๆ เปิด หน้าโฮสต์จะเก็บเครื่องมือทั้งหมดสำหรับโฮสต์ไว้ในแท็บเดียว หากเลือกเฉพาะหน้าโฮสต์ แถวโฮสต์จะไม่มีปุ่มเชื่อมต่อ และการคลิกจะเปิดหน้าโฮสต์",
         "modeTab": "แท็บแยกต่างหาก",
         "modePage": "หน้าโฮสต์",
-        "rowButtons": "ปุ่มในแถวโฮสต์",
         "modeOnly": "เฉพาะหน้าโฮสต์",
         "clickOpens": "เครื่องมือที่จะเปิด",
         "hostClickSettings": "เมื่อคลิกที่โฮสต์",
@@ -8467,16 +8531,69 @@
         "clickOpensDesc": "สิ่งที่เกิดขึ้นเมื่อคลิกที่โฮสต์ เลือกตัวเลือกอื่นสำหรับโฮสต์ใดโฮสต์หนึ่งได้จากเมนูของมัน",
         "clickAuto": "วิธีการเชื่อมต่อแรก",
         "useDefaultNamed": "ค่าเริ่มต้น ({{name}})",
-        "useDefaultButtons": "ใช้ปุ่มค่าเริ่มต้น",
-        "perHostHint": "หากต้องการเปลี่ยนสำหรับโฮสต์ใดโฮสต์หนึ่ง ให้ใช้ ปุ่มในแถวโฮสต์ ในเมนูของมัน",
         "moreTools": "เครื่องมือเพิ่มเติม",
-        "more": "เพิ่มเติม"
+        "more": "เพิ่มเติม",
+        "rowButtons": "ปุ่มในแถวโฮสต์",
+        "useDefaultButtons": "ใช้ปุ่มค่าเริ่มต้น",
+        "perHostHint": "หากต้องการเปลี่ยนสำหรับโฮสต์ใดโฮสต์หนึ่ง ให้ใช้ ปุ่มในแถวโฮสต์ ในเมนูของมัน"
       }
     },
     "classic-themes": {
       "plugin": {
         "name": "ธีมคลาสสิก",
         "description": "ธีมมืดและสว่างที่ปรับตามระบบ รวมถึงไฟล์ธีมสำหรับสีที่คุณกำหนดเอง"
+      }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Cloud Providers"
+      },
+      "permissions": {
+        "view": {
+          "title": "ดูบัญชีคลาวด์"
+        },
+        "manage": {
+          "title": "จัดการบัญชีคลาวด์"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Access key ID",
+        "secretAccessKey": "Secret access key",
+        "service": "Service",
+        "tenantId": "Tenant ID",
+        "clientId": "Client ID",
+        "clientSecret": "Client secret",
+        "subscriptionId": "Subscription ID",
+        "serviceAccount": "Service account key (JSON)",
+        "token": "API token",
+        "tenancyId": "Tenancy OCID",
+        "userId": "User OCID",
+        "fingerprint": "ลายนิ้วมือคีย์ API",
+        "privateKey": "คีย์ส่วนตัว (PEM)",
+        "secretKey": "คีย์ลับ",
+        "address": "ที่อยู่ที่จะใช้"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 และ Lightsail"
+      },
+      "addresses": {
+        "public-first": "สาธารณะ หรือส่วนตัว",
+        "public": "เฉพาะสาธารณะ",
+        "private": "เฉพาะส่วนตัว"
       }
     },
     "homepage": {
@@ -8826,7 +8943,8 @@
         "headscale": "Headscale"
       },
       "fields": {
-        "apiKey": "คีย์ API"
+        "apiKey": "คีย์ API",
+        "address": "ที่อยู่ที่จะใช้"
       }
     },
     "opkssh": {
@@ -8911,8 +9029,9 @@
         "provisioner": "ชื่อ OIDC provisioner",
         "requireUsername": "กำหนดให้ชื่อผู้ใช้ของโฮสต์อยู่ในใบรับรอง",
         "requireUsernameHint": "ปิดใช้งานเมื่อ CA ของคุณใส่ principal อื่นๆ ไว้ในใบรับรอง และเซิร์ฟเวอร์แมปไปยังชื่อผู้ใช้ เช่น ผ่าน AuthorizedPrincipalsFile",
-        "required": "จำเป็น",
-        "server": "เซิร์ฟเวอร์"
+        "server": "เซิร์ฟเวอร์",
+        "editTitle": "แก้ไข {{name}}",
+        "required": "จำเป็น"
       },
       "hosts": {},
       "dialog": {
@@ -9097,7 +9216,14 @@
         "unlockedAs": "ปลดล็อกเป็น {{email}} จนกว่าจะถึง {{until}}",
         "retry": "ปลดล็อกแล้ว เชื่อมต่อโฮสต์อีกครั้ง",
         "none": "ไม่มี vault ให้ปลดล็อก",
-        "noneHint": "ติดต่อผู้ดูแลระบบเพื่อเพิ่มแหล่งข้อมูล Bitwarden หรือ Vaultwarden ที่ผู้ใช้แต่ละคนเข้าสู่ระบบ"
+        "noneHint": "ติดต่อผู้ดูแลระบบเพื่อเพิ่มแหล่งข้อมูล Bitwarden หรือ Vaultwarden ที่ผู้ใช้แต่ละคนเข้าสู่ระบบ",
+        "failed": "เข้าสู่ระบบไม่สำเร็จ"
+      },
+      "name": "ชื่อ",
+      "editTitle": "แก้ไข {{name}}",
+      "editor": {
+        "password": "รหัสผ่าน",
+        "passphrase": "วลีผ่านของกุญแจ (ไม่บังคับ)"
       },
       "kdbxUrlLabel": "ที่อยู่ไฟล์",
       "awsEndpointLabel": "Endpoint",
@@ -9144,6 +9270,9 @@
         "roleMap": "บทบาทของกลุ่ม",
         "roleMapDesc": "หนึ่งกลุ่ม:บทบาทต่อหนึ่งบรรทัด กลุ่มสามารถเป็น cn หรือ DN เต็มได้ ผู้ใช้จะได้รับบทบาทเมื่อเข้าสู่ระบบขณะอยู่ในกลุ่ม และจะสูญเสียบทบาทเมื่อออกจากกลุ่ม ต้องมีการตั้งค่าฐานการค้นหากลุ่ม"
       },
+      "test": {
+        "connect": "ไม่สามารถเชื่อมต่อได้"
+      },
       "plugin": {
         "name": "LDAP",
         "description": "เข้าสู่ระบบด้วยชื่อผู้ใช้และรหัสผ่าน LDAP หรือ Active Directory ของคุณ"
@@ -9163,12 +9292,16 @@
             "label": "อนุญาตให้จำฉันไว้",
             "description": "การปิดจะซ่อนตัวเลือกจำฉันไว้ในการเข้าสู่ระบบ และเพิกเฉยต่ออุปกรณ์ที่จำไว้ก่อนหน้านี้ ทำให้ทุกการเข้าสู่ระบบต้องขอปัจจัยยืนยันตัวตนแบบสองขั้นตอน"
           },
+          "newDeviceNotice": {
+            "label": "แจ้งเตือนเมื่อพบอุปกรณ์ใหม่",
+            "description": "ส่งการแจ้งเตือนไปยังผู้ใช้เมื่อมีใครเข้าสู่ระบบบัญชีของพวกเขาจากอุปกรณ์ที่ไม่เคยเห็นมาก่อน แต่ละคนสามารถปิดการแจ้งเตือนนี้ได้ด้วยตนเอง"
+          },
           "secondFactor": {
+            "label": "บังคับใช้การเข้าสู่ระบบสองขั้นตอน",
             "description": "ผู้ใช้ที่ไม่มีปัจจัยยืนยันตัวตนแบบสองขั้นตอนจะต้องตั้งค่าหลังจากเข้าสู่ระบบ ก่อนที่จะสามารถใช้ Termix ได้ การเข้าสู่ระบบด้วย Passkey พร้อม PIN หรือลายนิ้วมือถือว่าผ่าน",
             "off": "ปิด",
             "newDevice": "บนอุปกรณ์ใหม่",
-            "always": "ทุกครั้งที่เข้าสู่ระบบ",
-            "label": "บังคับใช้การเข้าสู่ระบบสองขั้นตอน"
+            "always": "ทุกครั้งที่เข้าสู่ระบบ"
           },
           "connectFactor": {
             "label": "ขอปัจจัยยืนยันตัวตนครั้งที่สองก่อนเชื่อมต่อ",
@@ -9184,6 +9317,12 @@
         "host": {
           "requireConnectFactor": {
             "label": "ขอปัจจัยยืนยันตัวตนครั้งที่สองก่อนเชื่อมต่อ"
+          }
+        },
+        "user": {
+          "newDeviceNotice": {
+            "label": "แจ้งเตือนฉันเมื่อพบอุปกรณ์ใหม่",
+            "description": "รับแจ้งเตือนเมื่อมีใครเข้าสู่ระบบบัญชีของคุณจากอุปกรณ์ที่ไม่เคยเห็นมาก่อน"
           }
         }
       }
@@ -9223,7 +9362,53 @@
       },
       "forwarding": {
         "token": "โทเค็น Bearer",
-        "alertHint": "ส่งการแจ้งเตือนไปยังผู้ดูแลระบบเมื่อตัวรวบรวมหยุดรับข้อมูล และส่งอีกครั้งเมื่อกลับมาทำงานปกติ"
+        "alertHint": "ส่งการแจ้งเตือนไปยังผู้ดูแลระบบเมื่อตัวรวบรวมหยุดรับข้อมูล และส่งอีกครั้งเมื่อกลับมาทำงานปกติ",
+        "on": "เปิด"
+      }
+    },
+    "web-endpoint": {
+      "settings": {
+        "admin": {
+          "allowServerTargets": {
+            "label": "อนุญาตให้ Termix เข้าถึงโฮสต์โดยตรง"
+          }
+        }
+      },
+      "tab": {
+        "noHost": "ไม่ได้เลือกโฮสต์",
+        "editHost": "แก้ไขโฮสต์",
+        "back": "ย้อนกลับ",
+        "reload": "โหลดใหม่",
+        "requestAccess": "ร้องขอสิทธิ์เข้าถึง",
+        "verifyAccess": "ยืนยันตัวตน"
+      },
+      "refused": {
+        "hostKeyNew": "ยังไม่ได้ไว้วางใจคีย์ SSH ของโฮสต์นี้ โปรดเปิดเทอร์มินัลไปยังโฮสต์นี้หนึ่งครั้งเพื่อตรวจสอบและไว้วางใจ จากนั้นลองอีกครั้งที่นี่",
+        "hostKeyChanged": "คีย์ SSH ของโฮสต์นี้มีการเปลี่ยนแปลง กรุณาเปิดเทอร์มินัลไปยังโฮสต์นี้เพื่อตรวจสอบและยอมรับคีย์ใหม่ จากนั้นลองอีกครั้งที่นี่"
+      },
+      "signIn": {
+        "username": "ชื่อผู้ใช้",
+        "password": "รหัสผ่าน"
+      },
+      "form": {
+        "name": "ชื่อ",
+        "port": "พอร์ต",
+        "path": "พาธ",
+        "routes": {
+          "auto": "อัตโนมัติ"
+        }
+      }
+    },
+    "serial": {
+      "connection": "การเชื่อมต่อ",
+      "connect": "เชื่อมต่อ",
+      "port": "พอร์ต",
+      "refreshPorts": "รีเฟรชพอร์ต",
+      "parity": {
+        "none": "ไม่มี"
+      },
+      "flowControl": {
+        "none": "ไม่มี"
       }
     },
     "session-recording": {
@@ -9231,7 +9416,35 @@
         "name": "การบันทึกเซสชัน"
       },
       "live": {
-        "on": "กำลังบันทึก"
+        "on": "กำลังบันทึก",
+        "requiredHint": "ผู้ดูแลระบบกำหนดให้ต้องบันทึกหน้าจอสำหรับโฮสต์นี้"
+      },
+      "list": {
+        "title": "การบันทึก",
+        "host": "โฮสต์",
+        "type": "ประเภท",
+        "started": "เริ่มต้นเมื่อ",
+        "size": "ขนาด",
+        "everyone": "ทุกคน",
+        "onHold": "กำลังรอ",
+        "holdOn": "วางไว้ชั่วคราว",
+        "holdOff": "ยกเลิกการรอ",
+        "delete": "ลบ",
+        "retry": "ลองอีกครั้ง"
+      },
+      "player": {
+        "pause": "หยุดชั่วคราว",
+        "copied": "คัดลอกแล้ว",
+        "copyLink": "คัดลอกลิงก์",
+        "linkCopied": "คัดลอกลิงก์แล้ว",
+        "verify": "ตรวจสอบการเปลี่ยนแปลง"
+      },
+      "access": {
+        "time": "เมื่อไหร่"
+      },
+      "export": {
+        "title": "ส่งออก",
+        "text": "ข้อความ"
       },
       "permissions": {
         "view": {
@@ -9280,56 +9493,35 @@
         }
       }
     },
-    "cloud-providers": {
-      "plugin": {
-        "name": "Cloud Providers"
+    "proxmox": {
+      "console": "คอนโซล",
+      "refresh": "รีเฟรช",
+      "retry": "ลองอีกครั้ง",
+      "columns": {
+        "name": "ชื่อ",
+        "id": "รหัส (ID)",
+        "type": "ประเภท",
+        "state": "สถานะ",
+        "host": "โฮสต์"
+      },
+      "state": {
+        "running": "กำลังทำงาน",
+        "stopped": "หยุดทำงาน",
+        "paused": "หยุดชั่วคราว",
+        "working": "กำลังทำงาน"
+      },
+      "actions": {
+        "start": "เริ่ม",
+        "shutdown": "ปิดเครื่อง"
+      },
+      "import": {
+        "menuItem": "นำเข้าจาก Proxmox"
       },
       "permissions": {
-        "view": {
-          "title": "ดูบัญชีคลาวด์"
-        },
-        "manage": {
-          "title": "จัดการบัญชีคลาวด์"
+        "guests": {
+          "title": "จัดการ Proxmox guests",
+          "description": "เริ่ม หยุด และรีบูต VMs และ containers บน Proxmox nodes ที่คุณสามารถแก้ไขได้"
         }
-      },
-      "providers": {
-        "aws": "Amazon Web Services",
-        "azure": "Microsoft Azure",
-        "gcp": "Google Cloud",
-        "digitalocean": "DigitalOcean",
-        "hetzner": "Hetzner Cloud",
-        "linode": "Linode (Akamai)",
-        "vultr": "Vultr",
-        "oracle": "Oracle Cloud",
-        "scaleway": "Scaleway",
-        "upcloud": "UpCloud"
-      },
-      "fields": {
-        "accessKeyId": "Access key ID",
-        "secretAccessKey": "Secret access key",
-        "service": "Service",
-        "tenantId": "Tenant ID",
-        "clientId": "Client ID",
-        "clientSecret": "Client secret",
-        "subscriptionId": "Subscription ID",
-        "serviceAccount": "Service account key (JSON)",
-        "token": "API token",
-        "tenancyId": "Tenancy OCID",
-        "userId": "User OCID",
-        "fingerprint": "ลายนิ้วมือคีย์ API",
-        "privateKey": "คีย์ส่วนตัว (PEM)",
-        "secretKey": "คีย์ลับ",
-        "address": "ที่อยู่ที่จะใช้"
-      },
-      "services": {
-        "ec2": "EC2",
-        "lightsail": "Lightsail",
-        "both": "EC2 และ Lightsail"
-      },
-      "addresses": {
-        "public-first": "สาธารณะ หรือส่วนตัว",
-        "public": "เฉพาะสาธารณะ",
-        "private": "เฉพาะส่วนตัว"
       }
     },
     "session-sharing": {
@@ -9345,11 +9537,14 @@
       },
       "dialog": {
         "title": "แชร์เซสชัน",
+        "password": "รหัสผ่าน",
+        "optional": "ไม่บังคับ",
         "create": "สร้างลิงก์",
         "failed": "สร้างการแชร์ไม่สำเร็จ",
         "link": "ลิงก์",
         "someone": "ผู้ใช้",
         "copied": "คัดลอกลิงก์ไปยังคลิปบอร์ดแล้ว",
+        "copyFailed": "ไม่สามารถคัดลอกลิงก์ได้",
         "current": "การแชร์ที่ใช้งานอยู่",
         "endFailed": "เพิกถอนการแชร์ไม่สำเร็จ"
       },
@@ -9395,7 +9590,24 @@
         "staging": "Let's Encrypt (staging)",
         "custom": "ไดเรกทอรี ACME แบบกำหนดเอง"
       },
-      "directory": "URL ไดเรกทอรี ACME"
+      "directory": "URL ไดเรกทอรี ACME",
+      "turnOff": "ปิดใช้งาน"
+    },
+    "wake-on-lan": {
+      "wake": "ปลุก",
+      "form": {
+        "server": "เซิร์ฟเวอร์ Termix"
+      },
+      "settings": {
+        "host": {
+          "macAddress": {
+            "label": "ที่อยู่ MAC"
+          },
+          "broadcastAddress": {
+            "label": "ที่อยู่บรอดแคสต์"
+          }
+        }
+      }
     }
   },
   "jobs": {
@@ -9499,7 +9711,6 @@
     "duplicateTab": "คัดลอกแท็บ",
     "pin": "ปักหมุดที่แถบด้านข้าง",
     "unpin": "ยกเลิกการปักหมุด",
-    "morePages": "หน้าเพิ่มเติม",
     "pluginPages": "หน้าปลั๊กอิน",
     "findAnything": "ค้นหาสิ่งใดก็ได้",
     "addHost": "โฮสต์ใหม่",
@@ -9510,7 +9721,7 @@
     "hostMenu": "เมนูโฮสต์",
     "connected": "เชื่อมต่อแล้ว",
     "disconnected": "ยกเลิกการเชื่อมต่อแล้ว",
-    "connectedSince": "เชื่อมต่อตั้งแต่ {{time}}",
+    "address": "ที่อยู่",
     "copyAddress": "คัดลอกที่อยู่",
     "reconnect": "เชื่อมต่อใหม่",
     "disconnect": "ยกเลิกการเชื่อมต่อ",
@@ -9542,24 +9753,18 @@
       "placement": "ตำแหน่ง",
       "tabBar": "แถบแท็บ",
       "tabBarDesc": "แสดงหน้าที่เปิดอยู่และโฮสต์ไว้ด้านบน",
+      "preview": "ตัวอย่าง",
       "toolRow": "เครื่องมือโฮสต์",
       "toolRowDesc": "วางเครื่องมือไว้เหนือหรือข้างๆ โฮสต์ที่ใช้งานอยู่",
-      "toolRowTop": "แถวบน",
-      "toolRowLeft": "รายการด้านซ้าย",
       "sidebarSide": "ตำแหน่งแถบด้านข้าง",
       "sidebarSideDesc": "เลือกด้านที่จะแสดงต้นไม้โฮสต์",
       "left": "ซ้าย",
       "right": "ขวา",
-      "pageList": "หน้า",
-      "pageListDesc": "เลือกวิธีแสดงหน้าเหนือโฮสต์",
-      "pageListList": "รายการหน้า",
-      "pageListButton": "ปุ่มหน้าเพิ่มเติม",
       "firstTool": "เครื่องมือแรก",
       "firstToolDesc": "เลือกสิ่งที่เปิดขึ้นเมื่อเลือกโฮสต์",
       "firstToolDefault": "ค่าเริ่มต้นของโฮสต์",
       "show": "การแสดงผล",
       "pinnedPages": "หน้าที่ปักหมุด",
-      "pinnedPagesDesc": "แสดงหน้าที่คุณปักหมุดไว้",
       "openInTree": "รายการที่เปิดอยู่",
       "openInTreeDesc": "ทำเครื่องหมายโฮสต์ที่เปิดอยู่และแสดงรายการหน้าที่เปิดอยู่",
       "bottomBar": "แถบล่าง",
@@ -9570,12 +9775,22 @@
       "pluginBadgesDesc": "แสดงตัวบ่งชี้ปลั๊กอินในแถวโฮสต์",
       "hostMenuButton": "ปุ่มเมนูโฮสต์",
       "hostMenuButtonDesc": "ปุ่มบนแต่ละแถวโฮสต์ที่เปิดเมนูเดียวกับคลิกขวา",
-      "phoneNote": "โทรศัพท์ใช้รายการโฮสต์เต็มหน้าจอ"
+      "phoneNote": "โทรศัพท์ใช้รายการโฮสต์เต็มหน้าจอ",
+      "toolRowTop": "แถวบน",
+      "toolRowLeft": "รายการด้านซ้าย",
+      "pageList": "หน้า",
+      "pageListDesc": "เลือกวิธีแสดงหน้าเหนือโฮสต์",
+      "pageListList": "รายการหน้า",
+      "pageListButton": "ปุ่มหน้าเพิ่มเติม",
+      "pinnedPagesDesc": "แสดงหน้าที่คุณปักหมุดไว้"
     },
     "delayMs": "{{ms}} มล.",
-    "delay": "หน่วงเวลา {{ms}} มล.",
     "updateReady": "พร้อมอัปเดต",
-    "whatsNew": "มีอะไรใหม่"
+    "whatsNew": "มีอะไรใหม่",
+    "sync": "ซิงค์",
+    "morePages": "หน้าเพิ่มเติม",
+    "connectedSince": "เชื่อมต่อตั้งแต่ {{time}}",
+    "delay": "หน่วงเวลา {{ms}} มล."
   },
   "hostTools": {
     "connectFromDesktop": "เชื่อมต่อจาก (เดสก์ท็อป)",
@@ -9598,13 +9813,10 @@
     "defaultsFor": "ค่าเริ่มต้นสำหรับ",
     "discard": "ยกเลิก",
     "fixErrors_other": "แก้ไขปัญหา {{count}} รายการเพื่อบันทึก",
-    "hasErrors": "มีปัญหา",
     "hostGone": "โฮสต์นี้ไม่มีอยู่อีกต่อไป",
     "jumpNumber": "โฮสต์ข้าม {{number}}",
     "keyFromFile": "โหลดจากไฟล์",
-    "nameOptional": "ชื่อ (ไม่บังคับ)",
     "otherMethods": "วิธีอื่นๆ",
-    "parts": "การตั้งค่าโฮสต์",
     "passwordOptional": "รหัสผ่าน (ไม่บังคับ)",
     "path": "เส้นทาง",
     "port": "พอร์ต",
@@ -9613,8 +9825,6 @@
     "removeTag": "ลบแท็ก {{tag}}",
     "saveAndConnect": "บันทึกและเชื่อมต่อ",
     "shareHost": "แชร์โฮสต์",
-    "type": "ประเภท",
-    "types": "ประเภทการเชื่อมต่อ",
     "variableName": "ชื่อ",
     "variableValue": "ค่า",
     "test": {
@@ -9641,7 +9851,13 @@
       "tunnels": "อุโมงค์",
       "network": "จัมพ์โฮสต์และพร็อกซี",
       "sharing": "การแชร์"
-    }
+    },
+    "pinToTop": "ปักหมุดไว้ด้านบน",
+    "hasErrors": "มีปัญหา",
+    "nameOptional": "ชื่อ (ไม่บังคับ)",
+    "parts": "การตั้งค่าโฮสต์",
+    "type": "ประเภท",
+    "types": "ประเภทการเชื่อมต่อ"
   },
   "sharing": {
     "deviceLogin": {
@@ -9651,6 +9867,27 @@
   },
   "uiFont": {
     "label": "ฟอนต์ส่วนติดต่อ",
-    "hint": "เปลี่ยนฟอนต์ส่วนติดต่อของแอปพลิเคชัน โปรไฟล์เทอร์มินัลจะยังคงใช้การตั้งค่าฟอนต์ของตัวเอง"
+    "hint": "เปลี่ยนฟอนต์ส่วนติดต่อของแอปพลิเคชัน โปรไฟล์เทอร์มินัลจะยังคงใช้การตั้งค่าฟอนต์ของตัวเอง",
+    "custom": "กำหนดเอง"
+  },
+  "hostSources": {
+    "name": "ชื่อ",
+    "type": "ประเภท",
+    "pickHost": "เลือกโฮสต์",
+    "hosts": "โฮสต์",
+    "status": "สถานะ",
+    "syncing": "กำลังซิงค์",
+    "never": "ยังไม่ได้ซิงค์",
+    "syncNow": "ซิงค์ตอนนี้",
+    "source": "แหล่งที่มา",
+    "editTitle": "แก้ไข {{name}}",
+    "login": "เข้าสู่ระบบ",
+    "sync": "ซิงค์",
+    "gone": {
+      "keep": "เก็บโฮสต์ไว้",
+      "delete": "ลบโฮสต์"
+    },
+    "willLink": "ลิงก์ไปยัง {{name}}",
+    "noMatch": "ไม่พบผลลัพธ์ที่ตรงกัน"
   }
 }

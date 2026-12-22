@@ -16,15 +16,13 @@
     "online": "Online",
     "offline": "Offline",
     "unknown": "Status ukendt",
-    "liveCards": "Live-kort",
-    "liveCardsHint": "Statistik og andre kort, der læser data fra værten.",
-    "showLiveCards": "Vis live-kort",
     "containers": "Containere",
     "noContainers": "Ingen containere",
-    "showContainers": "Vis containere",
     "openDocker": "Åbn Docker",
+    "tools": "Værktøjer",
     "move": "Flyt til mappe",
     "addTag": "Tilføj mærke",
+    "importExport": "Importér / Eksportér",
     "saveFailed": "Kunne ikke gemme ændringer for værten",
     "deleteSelected": "Slet {{count}} valgte værter?",
     "name": "Navn",
@@ -42,7 +40,11 @@
     "import": "Importer",
     "empty": "Ingen værter endnu",
     "noMatch": "Ingen matchende værter",
-    "selected": "Valgt ({{count}})"
+    "selected": "Valgt ({{count}})",
+    "liveCards": "Live-kort",
+    "liveCardsHint": "Statistik og andre kort, der læser data fra værten.",
+    "showLiveCards": "Vis live-kort",
+    "showContainers": "Vis containere"
   },
   "connection": {
     "retryingIn": "Genforsøger om {{seconds}}s ({{attempt}}/{{max}})",
@@ -52,9 +54,12 @@
     "failed": "Kunne ikke oprette forbindelse",
     "failedRetrying": "Forbindelsen mislykkedes, prøver igen",
     "retryNow": "Prøv igen nu",
-    "log": "Log",
     "logEmpty": "Intet logget endnu",
-    "copyLog": "Kopiér log"
+    "copyLog": "Kopiér log",
+    "retry": "Prøv igen",
+    "cancel": "Annuller",
+    "editHost": "Rediger vært",
+    "log": "Log"
   },
   "credentials": {
     "folders": "Mapper",
@@ -202,12 +207,14 @@
       "key": "Nøgle",
       "certificate": "Certifikat"
     },
-    "deployNewKey": "Værtens nøgle er endnu ikke stillet tillid til. Forbind til værten én gang for at kontrollere den, og prøv derefter igen."
+    "deployNewKey": "Værtens nøgle er endnu ikke stillet tillid til. Forbind til værten én gang for at kontrollere den, og prøv derefter igen.",
+    "sectionGeneral": "Generelt"
   },
   "versionCheck": {
     "updateLinkLabel": "Opdatering tilgængelig. Åbn udgivelsesnoterne på GitHub"
   },
   "common": {
+    "actions": "Handlinger",
     "showPassword": "Vis adgangskode",
     "hidePassword": "Skjul adgangskode",
     "scrollTabsLeft": "Rul faner til venstre",
@@ -269,7 +276,8 @@
     "selectRow": "Vælg række",
     "resizeColumn": "Ændr størrelse på kolonne",
     "next": "Næste",
-    "previous": "Forrige"
+    "previous": "Forrige",
+    "logout": "Log ud"
   },
   "firstRun": {
     "label": "Første gang",
@@ -346,7 +354,8 @@
     "manage": "Administrer",
     "plugins": "Plugins",
     "moveUp": "Flyt op",
-    "moveDown": "Flyt ned"
+    "moveDown": "Flyt ned",
+    "theme": "Tema"
   },
   "hosts": {
     "hosts": "Værter",
@@ -647,8 +656,6 @@
     "customizeSidebarDescription": "Vælg, hvordan listen over værter ser ud og opfører sig.",
     "customizeDensityTitle": "Tæthed",
     "customizeBehaviorTitle": "Opførsel",
-    "connectBarTitle": "Forbindelseslinje",
-    "connectBarDesc": "Vælg, hvilke handlinger der vises som knapper på en vært. Alle handlinger forbliver i værtens menu.",
     "customizeSortHint": "Sorteringsrækkefølge og gruppering findes i sorterings- og grupperingsmenuerne i værktøjslinjen.",
     "densityComfortableDesc": "Mere detaljer pr. vært: adresse, mærker og ressourceforbrug.",
     "densityCompactDesc": "Én linje pr. vært, til længere lister.",
@@ -658,12 +665,6 @@
     "displayDensityCompact": "Kompakt",
     "displayShowTags": "Vis mærker",
     "displayTrayOnClick": "Åbn handlinger ved klik (i stedet for ved hover)",
-    "actionsVisibility": "Visning af værtshandlinger",
-    "actionsVisibilityDesc": "Vælg, hvornår værtshandlinger udvides. Vælg klik for at gendanne den tidligere klik-til-at-udvide-opførsel.",
-    "actionsAlways": "Altid synlig",
-    "actionsOnly": "Kun forbindelse, resten ved klik",
-    "actionsHover": "Vis ved hover",
-    "actionsClick": "Klik for at udvide/skjule",
     "openOnDoubleClick": "Åbn ved dobbeltklik",
     "openOnDoubleClickDesc": "Kræv et dobbeltklik for at åbne en værtssession i stedet for et enkelt klik",
     "closeOnOpen": "Skjul sidebjælken efter åbning",
@@ -885,12 +886,6 @@
     "arrangeUnlockedSwitchedToManual": "Skiftet til manuel sortering, så din rækkefølge bevares",
     "dragToRearrange": "Træk for at omarrangere",
     "arrangeUnlocked": "Lås op for træk og omarrangering",
-    "webUiBindHostUnreachable": "Din browser kan ikke nå 127.0.0.1 på maskinen, der kører Termix, så denne endepunkt vil ikke indlæses. Brug en adresse, som maskinen svarer på, f.eks. 0.0.0.0.",
-    "webUiBindHostSharesSessionCookie": "Fra denne browser ville viderestillingen blive nået på samme værtsnavn, som Termix serveres fra, så den tunnelerede tjeneste ville modtage din Termix-session. Cookies ignorerer porten. Dette endepunkt vil nægte at åbne her; det fungerer fra Termix-skrivebordsappen, eller når Termix åbnes på localhost.",
-    "webUiErrorLabelRequired": "Endepunkt {{row}} skal have et navn.",
-    "webUiErrorLabelDuplicate": "Hvert endepunkt skal have et unikt navn.",
-    "webUiErrorPortRange": "Endepunkt {{row}} skal have en port mellem 1 og 65535.",
-    "webUiErrorPathInvalid": "Endepunkt {{row}} har en ugyldig sti. Brug en sti som /admin.",
     "copyViewUrlAction": "Kopiér {{name}}-link",
     "filterAuthAgent": "SSH Agent",
     "authTypeNeedsPlugin": "Denne vært bruger {{type}}, hvilket kræver {{plugin}}. Det er slået fra på denne server.",
@@ -914,7 +909,21 @@
       "title": "Åbn {{name}}?",
       "description": "Et link badede Termix om at oprette forbindelse til denne vært.",
       "confirm": "Opret forbindelse"
-    }
+    },
+    "connectBarTitle": "Forbindelseslinje",
+    "connectBarDesc": "Vælg, hvilke handlinger der vises som knapper på en vært. Alle handlinger forbliver i værtens menu.",
+    "actionsVisibility": "Visning af værtshandlinger",
+    "actionsVisibilityDesc": "Vælg, hvornår værtshandlinger udvides. Vælg klik for at gendanne den tidligere klik-til-at-udvide-opførsel.",
+    "actionsAlways": "Altid synlig",
+    "actionsOnly": "Kun forbindelse, resten ved klik",
+    "actionsHover": "Vis ved hover",
+    "actionsClick": "Klik for at udvide/skjule",
+    "webUiBindHostUnreachable": "Din browser kan ikke nå 127.0.0.1 på maskinen, der kører Termix, så denne endepunkt vil ikke indlæses. Brug en adresse, som maskinen svarer på, f.eks. 0.0.0.0.",
+    "webUiBindHostSharesSessionCookie": "Fra denne browser ville viderestillingen blive nået på samme værtsnavn, som Termix serveres fra, så den tunnelerede tjeneste ville modtage din Termix-session. Cookies ignorerer porten. Dette endepunkt vil nægte at åbne her; det fungerer fra Termix-skrivebordsappen, eller når Termix åbnes på localhost.",
+    "webUiErrorLabelRequired": "Endepunkt {{row}} skal have et navn.",
+    "webUiErrorLabelDuplicate": "Hvert endepunkt skal have et unikt navn.",
+    "webUiErrorPortRange": "Endepunkt {{row}} skal have en port mellem 1 og 65535.",
+    "webUiErrorPathInvalid": "Endepunkt {{row}} har en ugyldig sti. Brug en sti som /admin."
   },
   "splitScreen": {
     "title": "Delt skærm",
@@ -1164,9 +1173,9 @@
     "enterPassword": "Indtast din adgangskode",
     "credentialName": "f.eks. Produktion SSH-nøgle",
     "hostAddress": "10.0.0.1 eller example.com",
-    "hostName": "f.eks. Webserver Produktion",
     "optionalDetails": "Valgfrie detaljer...",
-    "sshUsername": "f.eks. root eller deploy"
+    "sshUsername": "f.eks. root eller deploy",
+    "hostName": "f.eks. Webserver Produktion"
   },
   "dashboard": {
     "updateAvailable": "Opdatering tilgængelig",
@@ -1210,14 +1219,16 @@
       "remove": "Fjern"
     },
     "fleet": {
+      "uptime": "Oppetid",
+      "error": "Fejl",
       "online": "Online",
       "offline": "Offline",
-      "cpuHot": "CPU-varmepletter",
-      "memoryHot": "Hukommelsesvarmepletter",
-      "calm": "Ingen over 75 %",
       "up": "Oppe i {{time}}",
       "databaseOk": "Database ok",
-      "databaseError": "Databasefejl"
+      "databaseError": "Databasefejl",
+      "cpuHot": "CPU-varmepletter",
+      "memoryHot": "Hukommelsesvarmepletter",
+      "calm": "Ingen over 75 %"
     }
   },
   "dashboardTab": {
@@ -1235,20 +1246,15 @@
   },
   "admin": {
     "usersCount_one": "{{count}} bruger",
-    "usersCount_other": "{{count}} brugere",
     "rolesCount_one": "{{count}} rolle",
-    "rolesCount_other": "{{count}} roller",
     "apiKeysCount_one": "{{count}} nøgle",
-    "apiKeysCount_other": "{{count}} nøgler",
     "sessionsActive_one": "{{count}} aktiv",
-    "sessionsActive_other": "{{count}} aktive",
     "hostsCount_one": "{{count}} vært",
     "hostsCount_other": "{{count}} værter",
     "credentialsCount_one": "{{count}} legitimationsoplysning",
     "credentialsCount_other": "{{count}} legitimationsoplysninger",
     "rolePermissions": {
       "count_one": "{{count}} tilladelse",
-      "count_other": "{{count}} tilladelser",
       "groups": {
         "hosts": "Værter",
         "credentials": "Legitimationsoplysninger",
@@ -1259,7 +1265,8 @@
       "pluginDisabled": "Plugin deaktiveret",
       "save": "Gem",
       "saveError": "Kunne ikke gemme rolle tilladelser",
-      "saved": "Rolle tilladelser gemt"
+      "saved": "Rolle tilladelser gemt",
+      "count_other": "{{count}} tilladelser"
     },
     "credentialStorageOff": "Gemning af adgangskoder og nøgler er slået fra på denne server. Lad dem være tomme, og Termix spørger, når du forbinder.",
     "hostTags": "Foruddefinerede værtstag",
@@ -1296,14 +1303,12 @@
     "allowRegistrationDesc": "Lad nye brugere registrere sig selv med et brugernavn og en adgangskode",
     "apiKeyDeleteFailed": "Kunne ikke slette API-nøgle",
     "apiKeyNoExpiry": "Ingen udløb",
-    "apiKeysDocsLink": "Se dokumentation",
     "approveUser": "Godkend",
     "assignRoleFailed": "Kunne ikke tildele rolle",
     "auditLogClearFilters": "Ryd filtre",
     "auditLogEmpty": "Ingen poster i revisionsloggen fundet",
     "auditLogFailed": "Mislykkedes",
     "auditLogFilterAction": "Handling",
-    "auditLogFilterAll": "Alle",
     "auditLogFilterFrom": "Fra",
     "auditLogFilterResourceType": "Resstype",
     "auditLogFilterStatus": "Status",
@@ -1416,7 +1421,6 @@
     "logLevel": "Logniveau",
     "logLevelUpdateFailed": "Kunne ikke opdatere logniveau",
     "manageApiKeys": "API-nøgler",
-    "manageEditorBack": "Tilbage til {{username}}'s data",
     "manageTabAccess": "Adgang",
     "manageTabAccount": "Konto",
     "manageTabCredentials": "Legitimationsoplysninger",
@@ -1493,7 +1497,6 @@
     "signupApproval": "Godkend nye SSO-konti",
     "signupApprovalDesc": "Når nogen logger ind via SSO eller LDAP for første gang, skal en administrator godkende kontoen, før den kan bruges.",
     "sslCertExpiresAt": "Udløber {{date}}",
-    "sslDocsLink": "Se SSL-dokumentation",
     "sslIssuer": "Udstedt af {{issuer}}",
     "sslManualCert": "Certifikat (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1533,8 +1536,12 @@
     "youBadge": "DIG",
     "accessCount_one": "{{count}} deling",
     "accessCount_other": "{{count}} delinger",
+    "apiKeysCount_other": "{{count}} nøgler",
     "inviteExpiresIn_one": "Udløber om {{count}} dag",
     "inviteExpiresIn_other": "Udløber om {{count}} dage",
+    "rolesCount_other": "{{count}} roller",
+    "sessionsActive_other": "{{count}} aktive",
+    "usersCount_other": "{{count}} brugere",
     "authTypeLocal": "Lokal",
     "authTypeDual": "Dobbelt godkendelse",
     "apiKeyScopeActionsRead": "Handlinger, kun læse",
@@ -1550,7 +1557,11 @@
     "inviteState_used": "Brugt op",
     "accessKind_host": "Vært",
     "accessKind_folder": "Mappe",
-    "accessKind_credential": "Legitimationsoplysninger"
+    "accessKind_credential": "Legitimationsoplysninger",
+    "apiKeysDocsLink": "Se dokumentation",
+    "auditLogFilterAll": "Alle",
+    "manageEditorBack": "Tilbage til {{username}}'s data",
+    "sslDocsLink": "Se SSL-dokumentation"
   },
   "newUi": {
     "sidebar": {
@@ -1615,7 +1626,6 @@
     },
     "import": "Importer",
     "export": "Eksporter",
-    "reset": "Nulstil",
     "resetAll": "Nulstil alle",
     "range": "{{use}} ({{min}} til {{max}})",
     "lowContrast": "{{fg}} på {{bg}} er svær at læse ({{ratio}} til 1, kræver 4,5)",
@@ -1694,7 +1704,11 @@
       "line-height": "Linjehøjde",
       "shadow-menu": "Menuer, popovers og værktøjstip",
       "shadow-dialog": "Dialoger"
-    }
+    },
+    "theme": "Tema",
+    "preview": "Forhåndsvisning",
+    "changed": "Ændret",
+    "reset": "Nulstil"
   },
   "plugins": {
     "capabilities": {
@@ -2269,8 +2283,6 @@
         "stopsWhenIdle": "Stopper, når den er inaktiv"
       },
       "afterUpdate": {
-        "intro": "Termix {{version}} kom med plugins. Denne version indeholder ingen. De, du brugte, vender tilbage af sig selv, resten forbliver slukket. Intet blev slettet.",
-        "introNoVersion": "Ældre versioner af Termix kom med plugins. Denne version indeholder ingen. De, du brugte, vender tilbage af sig selv, resten forbliver slukket. Intet blev slettet.",
         "failed": "Kunne ikke vende tilbage",
         "failedHint": "Prøv igen, når årsagen nedenfor er rettet.",
         "waiting": "Vender tilbage",
@@ -2296,7 +2308,9 @@
         "pickFile": "Vælg fil",
         "fileTaken_one": "Filen har {{count}} plugin. Henter det, der venter.",
         "fileTaken_other": "Filen har {{count}} plugins. Henter dem, der venter.",
-        "fileFailed": "Kunne ikke bruge filen: {{error}}"
+        "fileFailed": "Kunne ikke bruge filen: {{error}}",
+        "intro": "Termix {{version}} kom med plugins. Denne version indeholder ingen. De, du brugte, vender tilbage af sig selv, resten forbliver slukket. Intet blev slettet.",
+        "introNoVersion": "Ældre versioner af Termix kom med plugins. Denne version indeholder ingen. De, du brugte, vender tilbage af sig selv, resten forbliver slukket. Intet blev slettet."
       },
       "unmaintained": {
         "explain": "Termix-teamet arbejder ikke længere på disse plugins. De kan stadig installeres og køre, men får ingen nye funktioner. Nogen fra communityet kan overtage et af dem.",
@@ -2322,6 +2336,9 @@
     "framesFailed_one": "{{names}} kunne ikke indlæses, så dens dele er skjult",
     "framesFailed_other": "{{count}} plugins kunne ikke indlæses, så deres dele er skjult: {{names}}",
     "framesFailedReload": "Genindlæs"
+  },
+  "communityThemes": {
+    "applied": "Anvendt"
   },
   "settings": {
     "secretSet": "Indstillet",
@@ -2516,12 +2533,12 @@
       "confirmTabCloseHint": "Spørg, før terminalfaner lukkes",
       "showTabNumbers": "Vis fanenumre",
       "showTabNumbersHint": "Vis et nummer på hver fane for at gøre det nemmere at skelne dem",
-      "firstDashboard": "Dashboard",
       "firstLastTabs": "Gendan åbne faner",
       "firstPage": "Første side",
       "firstPageHint": "Vælg, hvad der åbnes efter login.",
       "tabs": "Faner",
-      "window": "Vindue"
+      "window": "Vindue",
+      "firstDashboard": "Dashboard"
     },
     "sync": {
       "manage": "Administrer synkronisering",
@@ -2545,12 +2562,9 @@
       "appNameHint": "Navnet vist på login-siden.",
       "brandingSaved": "Branding gemt",
       "colors": "Farver",
-      "copy": "Opret en kopi",
-      "copyFrom": "Kopier fra",
       "copyName": "Kopi af {{name}}",
       "deleteOwnConfirm": "Slet {{name}}?",
       "edit": "Rediger",
-      "editorHint": "Kopier et tema for at redigere dets farver og størrelser.",
       "fontSize": "Skriftstørrelse",
       "forEveryone": "For alle",
       "imported": "Importeret {{name}}",
@@ -2581,7 +2595,11 @@
       "fontSm": "Lille",
       "fontMd": "Mellem",
       "fontLg": "Stor",
-      "fontXl": "Ekstra stor"
+      "fontXl": "Ekstra stor",
+      "replace": "Erstat",
+      "copy": "Opret en kopi",
+      "copyFrom": "Kopier fra",
+      "editorHint": "Kopier et tema for at redigere dets farver og størrelser."
     },
     "hosts": {
       "tags": "Vis værtnøgleord",
@@ -2631,7 +2649,9 @@
     },
     "login": {
       "passkeys": "Passkeys",
-      "sso": "Single sign-on"
+      "sso": "Single sign-on",
+      "sessions": "Sessioner",
+      "twoStep": "To-trins login"
     },
     "place": {
       "about": "Om og diagnostik",
@@ -2669,7 +2689,9 @@
     "results": "Søgeresultater",
     "saveFailed": "Kunne ikke gemme ændringerne.",
     "security": {
-      "server": "Server"
+      "server": "Server",
+      "cancelChange": "Annuller denne ændring?",
+      "adminWaitForced": "Indstillet på serveren med {{name}}."
     },
     "terminal": {
       "remoteDesktop": "Fjernskrivebord",
@@ -2762,7 +2784,8 @@
       "next": "Næste",
       "page": "Side {{page}}",
       "pageOf": "Side {{page}} af {{pages}}"
-    }
+    },
+    "view": "Vis"
   },
   "fields": {
     "secretSaved": "Gemt. Skriv for at erstatte det."
@@ -2776,10 +2799,16 @@
     "credentialCount_other": "{{count}} legitimationsoplysninger",
     "ipFamilyDesc": "Hvilken adresse der skal bruges, når værtsnavnet har både IPv4- og IPv6-adresser. Bruges ikke gennem en jump host eller proxy.",
     "ipFamilyLabel": "IP-version",
-    "moreOptions": "Flere muligheder",
     "proxyPathTarget": "mål",
     "cannotBeUndone": "Dette kan ikke fortrydes.",
-    "hostCopyName": "{{name}} (kopie)"
+    "hostCopyName": "{{name}} (kopie)",
+    "errorAddressRequired": "En adresse er påkrævet.",
+    "errorPortRange": "Brug en port mellem 1 og 65535.",
+    "ipFamilyPreferIpv4": "Foretræk IPv4",
+    "ipFamilyPreferIpv6": "Foretræk IPv6",
+    "ipFamilyIpv4": "Kun IPv4",
+    "ipFamilyIpv6": "Kun IPv6",
+    "moreOptions": "Flere muligheder"
   },
   "rbac": {
     "roles": {
@@ -3056,10 +3085,8 @@
         "cloudflareTunnelClientSecretDesc": "Valgfri CF-Access-Client-Secret-header til Cloudflare Access-autentificering.",
         "clipboardHttpWarning": "Kunne ikke læse udklipsholderen. Nogle browsere begrænser adgang til udklipsholderen uden for HTTPS. Prøv Ctrl+V i stedet, eller kør Termix over HTTPS.",
         "connecting": "Forbinder...",
-        "connectionLost": "Forbindelse tabt",
         "requestAccess": "Anmod om adgang",
         "verifyAccess": "Bekræft",
-        "editHost": "Rediger vært",
         "connectionRejected": "Forbindelse afvist af serveren. Tjek venligst din godkendelse og netværkskonfiguration.",
         "connectionTimeout": "Forbindelsestid udløbet",
         "hostKeyRejected": "SSH-værtnøgleverifikation afvist. Forbindelse annulleret.",
@@ -3147,9 +3174,6 @@
           "connect": "Forbind",
           "cancelled": "Intet brugernavn blev angivet"
         },
-        "connectingTo": "Forbinder til {{target}}",
-        "connectionFailed": "Kunne ikke oprette forbindelse",
-        "log": "Log",
         "pasteLinesTitle": "Indsæt flere linjer?",
         "pasteLinesHint": "Denne shell kan køre hver linje, så snart den indsættes.",
         "zoomIn": "Øg skriftstørrelse",
@@ -3159,7 +3183,12 @@
         "find": "Find",
         "alt": "Alt",
         "powershell": "PowerShell",
-        "wsl": "WSL"
+        "wsl": "WSL",
+        "connectionLost": "Forbindelse tabt",
+        "editHost": "Rediger vært",
+        "connectingTo": "Forbinder til {{target}}",
+        "connectionFailed": "Kunne ikke oprette forbindelse",
+        "log": "Log"
       },
       "terminalToolbar": {
         "detachTmux": "Afbryd tmux",
@@ -3173,6 +3202,8 @@
         "tools": "Værktøjer"
       },
       "history": {
+        "host": "Vært",
+        "pickHost": "Vælg en vært",
         "noTerminalSelected": "Ingen terminal valgt",
         "noTerminalSelectedHint": "Åbn en SSH-terminalfane for at se kommandohistorikken",
         "searchPlaceholder": "Søg i historik...",
@@ -3796,7 +3827,8 @@
         },
         "seconds": "sekunder",
         "search": "Søg i makroer",
-        "settingsTitle": "Makroindstillinger"
+        "settingsTitle": "Makroindstillinger",
+        "details": "Detaljer"
       },
       "errors": {
         "remoteServerRequired": "Fjernserver kræves. Tilslut en fjernserver i Indstillinger for at bruge denne type forbindelse."
@@ -4501,13 +4533,18 @@
       },
       "sftpTransfer": {
         "title": "SFTP",
+        "move": "Flyt",
+        "copy": "Kopier",
+        "moveTo": "Flyt til {{name}}",
+        "sendLabel": "Send til {{name}}",
+        "hosts": "Værter",
+        "actionFailed": "Handling mislykkedes",
+        "destinationInsideSource": "Målet kan ikke være inde i den valgte kildesti.",
         "description": "Overfør filer mellem to SSH-værter.",
         "sourceServer": "Kildeserver",
         "destinationServer": "Målserver",
         "selectHost": "Vælg vært",
         "noHostSelected": "Ingen vært valgt",
-        "move": "Flyt",
-        "copy": "Kopier",
         "upload": "Upload",
         "itemsSelected_one": "{{count}} element valgt",
         "itemsSelected_other": "{{count}} elementer valgt",
@@ -4532,15 +4569,13 @@
         "save": "Gem",
         "folderCreated": "Mappe oprettet",
         "itemRenamed": "Element omdøbt",
-        "actionFailed": "Handling mislykkedes",
         "itemsDeleted_one": "{{count}} element slettet",
         "itemsDeleted_other": "{{count}} elementer slettet",
         "deleteFailed": "Sletning mislykkedes",
         "permissionsUpdated": "Tilladelser opdateret",
         "noRemoteSessionConnected": "Ingen fjernsession forbundet",
         "failedToListFiles": "Kunne ikke liste filer",
-        "failedToRefresh": "Kunne ikke opdatere",
-        "destinationInsideSource": "Målet kan ikke være inde i den valgte kildesti."
+        "failedToRefresh": "Kunne ikke opdatere"
       },
       "hosts": {
         "fileManager": "Filhåndtering",
@@ -4794,7 +4829,6 @@
           "fnToggle": "Funktionstaster",
           "zoomIn": "Zoom ind",
           "zoomOut": "Zoom ud",
-          "resetZoom": "Nulstil zoom",
           "fitToScreen": "Tilpas til skærm",
           "switchToTrackpad": "Skift til touchpad-tilstand (træk for at flytte markøren, tryk for at klikke)",
           "switchToTouch": "Skift til touch-tilstand (tryk direkte, hvor du vil klikke)",
@@ -4817,7 +4851,8 @@
             "paste": "Indsæt",
             "viewOnly": "Kun visning",
             "keys": "Taster",
-            "monitors": "Skærme"
+            "monitors": "Skærme",
+            "share": "Del"
           },
           "hints": {
             "files": "Vises, når RDP-drevet er aktiveret",
@@ -4852,7 +4887,9 @@
           "choicesReconnect": "Ændring af disse genopretter forbindelsen til sessionen",
           "fullScreen": "Fuld skærm",
           "exitFullScreen": "Forlad fuld skærm",
-          "monitor": "Skærm {{number}}"
+          "disconnect": "Afbryd forbindelse",
+          "monitor": "Skærm {{number}}",
+          "resetZoom": "Nulstil zoom"
         },
         "disabled": "Remote Desktop er slået fra. En administrator kan slå det til i Indstillinger.",
         "rustdesk": {
@@ -4891,7 +4928,6 @@
           "remoteApp": "RemoteApp",
           "clipboard": "Udklipsholder",
           "sessionRecording": "Sessionsoptagelse",
-          "wakeOnLan": "Wake-on-LAN",
           "vncSettings": "VNC-indstillinger",
           "terminalSettings": "Terminalindstillinger",
           "rdpPort": "RDP-port",
@@ -4931,10 +4967,6 @@
           "workingDirectory": "Arbejdsmappe",
           "arguments": "Argumenter",
           "normalizeLineEndings": "Normaliser linjeskift",
-          "macAddress": "MAC-adresse",
-          "broadcastAddress": "Broadcast-adresse",
-          "udpPort": "UDP-port",
-          "waitTimeS": "Ventetid (s)",
           "driveName": "Drevnavn",
           "ignoreCertificate": "Ignorer certifikat",
           "ignoreCertificateDesc": "Tillad forbindelser til værter med selvsignerede certifikater",
@@ -4976,8 +5008,6 @@
           "enableTouchDesc": "Aktivér videresendelse af touch-input | Kun med en ekstern guacd",
           "consoleSession": "Konsol-session",
           "consoleSessionDesc": "Forbind til konsollen (session 0) i stedet for en ny session",
-          "sendWolPacket": "Send WOL-pakke",
-          "sendWolPacketDesc": "Send en magic packet for at vække denne vært, før der oprettes forbindelse",
           "disableCopy": "Deaktiver kopiering",
           "disableCopyDesc": "Forhindre kopiering af tekst fra den fjernsession",
           "disablePaste": "Deaktiver indsætning",
@@ -5032,7 +5062,14 @@
           "ardPort": "ARD-port",
           "ardPassword": "macOS-adgangskode",
           "ardUsername": "macOS-brugernavn",
-          "ardLeaveBlank": "Lad være udfyldt for kun at bruge en VNC-adgangskode"
+          "ardLeaveBlank": "Lad være udfyldt for kun at bruge en VNC-adgangskode",
+          "wakeOnLan": "Wake-on-LAN",
+          "macAddress": "MAC-adresse",
+          "broadcastAddress": "Broadcast-adresse",
+          "udpPort": "UDP-port",
+          "waitTimeS": "Ventetid (s)",
+          "sendWolPacket": "Send WOL-pakke",
+          "sendWolPacketDesc": "Send en magic packet for at vække denne vært, før der oprettes forbindelse"
         },
         "remoteDesktop": "Fjernskrivebord",
         "tabRdp": "RDP",
@@ -5466,6 +5503,7 @@
         "loadingStats": "Indlæser statistik...",
         "errorLoadingStats": "Fejl ved indlæsning af statistik",
         "noStatsAvailable": "Ingen statistik tilgængelig",
+        "usage": "Forbrug",
         "cpuUsage": "CPU-forbrug",
         "current": "Nuværende",
         "memoryUsage": "Hukommelsesforbrug",
@@ -5623,6 +5661,7 @@
         "updates": {
           "badge": "Opdatering",
           "update": "Opdater container",
+          "updateAll": "Opdater alle",
           "check": "Tjek efter opdateringer",
           "available": "{{count}} opdateringer tilgængelige. Tjek igen",
           "found": "{{count}} billeder har opdateringer",
@@ -6259,7 +6298,12 @@
         }
       },
       "runsInTerminals_one": "Kører i {{count}} valgt terminal",
-      "runsInTerminals_other": "Kører i {{count}} valgte terminaler"
+      "runsInTerminals_other": "Kører i {{count}} valgte terminaler",
+      "shareTo": "Brugere og roller",
+      "picker": {
+        "selectAll": "Vælg alle",
+        "noMatches": "Ingen værter matcher"
+      }
     },
     "tunnels": {
       "hosts": {
@@ -6498,6 +6542,7 @@
         "notConfiguredHint": "En administrator indstiller X-serveren til X11-programmer i Indstillinger, Tunnels, f.eks. localhost:0 med VcXsrv eller XQuartz kørende ved siden af desktop-appen.",
         "host": "Vært",
         "pickHost": "Vælg en vært",
+        "command": "Kommando",
         "commandPlaceholder": "Et program, f.eks. xclock eller virt-manager",
         "start": "Start",
         "stop": "Stop",
@@ -6938,6 +6983,8 @@
           "showFailedLogins": "Vis mislykkede logins",
           "defaults": "Nulstil visningsindstillinger",
           "sizeHint": "Bredde angives i gitterkolonner ud af 12. Lad højden være tom for at tilpasse indholdet.",
+          "size": "Størrelse",
+          "display": "Visning",
           "widthColumns": "Bredde i kolonner",
           "height": "Højde i px",
           "auto": "Automatisk",
@@ -7136,9 +7183,18 @@
         },
         "hostPage": {
           "totp": "Åbn Værtmetrik én gang for at logge ind på denne vært.",
-          "failed": "Kunne ikke læse metrik fra denne vært."
+          "failed": "Kunne ikke læse metrik fra denne vært.",
+          "memory": "Hukommelse",
+          "network": "Netværk",
+          "uptime": "Oppetid",
+          "processes": "Processer",
+          "temperature": "Temperatur",
+          "load": "Indlæs {{load}}"
         },
-        "timeRange": "Tidsinterval"
+        "timeRange": "Tidsinterval",
+        "process": {
+          "copied": "Kopieret"
+        }
       },
       "metricsHistory": {
         "download": "RX",
@@ -7365,6 +7421,7 @@
         "menuItem": "Sikkerhedskopiér til objekt-lagring",
         "title": "Sikkerhedskopiér værter til objekt-lagring",
         "loadFailed": "Kunne ikke indlæse sikkerhedskopikonfigurationen",
+        "retry": "Prøv igen",
         "needsStorage": "Installer og aktiver plugin'et til objekt-lagring, og tilføj en login der for at sikkerhedskopiere dine værter til en bucket.",
         "noAccounts": "Tilføj først en S3- eller anden objekt-lagringslogin i plugin'et til objekt-lagring.",
         "where": "Hvor",
@@ -7426,6 +7483,7 @@
           "securecrt": "I SecureCRT bruger du Tools, Export Settings og vælger XML-filen, eller vælger din Config/Sessions-mappe.",
           "mremoteng": "Vælg confCons.xml fra mRemoteNG-mappen i AppData. Gemte adgangskoder følger med."
         },
+        "files": "Filer",
         "pickFiles": "Vælg filer",
         "pickFolder": "Vælg mappe",
         "filesPicked_one": "{{count}} fil",
@@ -7460,12 +7518,12 @@
         "file": "Fil",
         "pick": "Vælg fil",
         "importing": "Importerer...",
-        "cancel": "Annuller",
         "moreErrors_one": "og {{count}} mere problem",
         "moreErrors_other": "og {{count}} flere problemer",
         "jsonHint": "Vælg en Termix JSON-fil. Værter, du allerede har med samme adresse, port og brugernavn, springes over. Op til 100 værter ad gangen.",
         "jsonOverwriteHint": "Vælg en Termix JSON-fil. Værter, du allerede har med samme adresse, port og brugernavn, opdateres. Op til 100 værter ad gangen.",
-        "sshHint": "Vælg en OpenSSH-konfigurationsfil. Hver Host-post bliver til en vært."
+        "sshHint": "Vælg en OpenSSH-konfigurationsfil. Hver Host-post bliver til en vært.",
+        "cancel": "Annuller"
       }
     },
     "sso": {
@@ -8035,6 +8093,7 @@
         "connected": "Forbundet",
         "disconnected": "Afbundet",
         "reconnect": "Forbind igen",
+        "show": "Vis",
         "sectionOpen": "Åben",
         "sectionBackground": "Baggrund",
         "backgroundDesc": "Sessioner bevares i {{minutes}} minutter efter afbinding og kan genforbindes.",
@@ -8167,13 +8226,9 @@
       "newUi": {
         "sidebar": {
           "quickConnect": {
-            "where": "Hvor",
-            "who": "Hvem",
-            "hostLabel": "Vært",
             "hostPlaceholder": "192.168.1.1 eller example.com",
             "portLabel": "Port",
             "usernamePlaceholder": "brugernavn",
-            "authLabel": "Godkendelse",
             "passwordLabel": "Adgangskode",
             "passwordPlaceholder": "adgangskode",
             "privateKeyLabel": "Privat nøgle",
@@ -8186,7 +8241,11 @@
             "connectToAction": "Forbind til {{name}}",
             "sshProtocol": "SSH",
             "noTarget": "Intet installeret kan forbinde til denne type vært",
-            "loadingTargets": "Indlæser forbindelsesmuligheder..."
+            "loadingTargets": "Indlæser forbindelsesmuligheder...",
+            "where": "Hvor",
+            "who": "Hvem",
+            "hostLabel": "Vært",
+            "authLabel": "Godkendelse"
           },
           "keybindings": {
             "description": "Tilknyt taster til handlinger i terminalen og appen, eller ændr de indbyggede genveje.",
@@ -8325,7 +8384,6 @@
             "apiKeyCreatedWarning": "Nøgle oprettet. Kopier den nu, den vises ikke igen.",
             "copyApiKey": "Kopiér API-nøgle",
             "copiedToClipboard": "Kopieret til udklipsholder",
-            "apiKeyCount_one": "{{count}} nøgle",
             "apiKeyCount_other": "{{count}} nøgler",
             "newKey": "Ny nøgle",
             "noApiKeys": "Ingen API-nøgler endnu.",
@@ -8386,7 +8444,8 @@
             "profileSaveFailed": "Kunne ikke gemme",
             "keepWebLogins": "Behold login til websider efter genstart",
             "keepWebLoginsDesc": "Websider vist i appen forbliver logget ind, efter Termix genstarter, indtil siden afslutter sessionen. Log ud af Termix for at rydde dem. Cookies er krypteret, og andre sitedata gemmes i appens data-mappe.",
-            "keepWebLoginsUnavailable": "Denne enhed har ikke beskyttet lager, så login til websider kun beholdes, indtil Termix lukkes."
+            "keepWebLoginsUnavailable": "Denne enhed har ikke beskyttet lager, så login til websider kun beholdes, indtil Termix lukkes.",
+            "apiKeyCount_one": "{{count}} nøgle"
           }
         }
       },
@@ -8556,7 +8615,6 @@
         "clearChoice": "Ryd",
         "proxyPathTarget": "mål",
         "hostCopyName": "{{name}} (kopie)",
-        "moreOptions": "Flere indstillinger",
         "moreOptionsHint": "Proxy, jump hosts, port knocking, keepalive, statuskontroller og tænd/sluk-knappen for hver app. De fleste hosts har ikke brug for dem.",
         "folderAndTags": "Mappe, tags og noter",
         "ipFamilyLabel": "IP-version",
@@ -8564,7 +8622,8 @@
         "ipFamilyPreferIpv6": "Foretræk IPv6",
         "ipFamilyIpv4": "Kun IPv4",
         "ipFamilyIpv6": "Kun IPv6",
-        "ipFamilyDesc": "Hvilken adresse der skal bruges, når værtsnavnet har både IPv4- og IPv6-adresser. Bruges ikke gennem en jump host eller proxy."
+        "ipFamilyDesc": "Hvilken adresse der skal bruges, når værtsnavnet har både IPv4- og IPv6-adresser. Bruges ikke gennem en jump host eller proxy.",
+        "moreOptions": "Flere indstillinger"
       },
       "permissions": {
         "branding": {
@@ -8601,7 +8660,6 @@
         "modeDesc": "Hvor Docker, Filer og andre værktøjsknapper åbner. Værtsiden holder alle værktøjer til en vært i én fane. Med 'Kun værtsiden' har værtsrækker ingen forbindelsesknap, og et klik åbner værtens side.",
         "modeTab": "I deres egen fane",
         "modePage": "På værtsiden",
-        "rowButtons": "Knapper på værtsrækker",
         "modeOnly": "Kun værtsiden",
         "clickOpens": "Værktøj at åbne",
         "hostClickSettings": "Klik på en vært",
@@ -8611,16 +8669,69 @@
         "clickOpensDesc": "Hvad et klik på en vært udfører. Vælg noget andet for én enkelt vært fra dens menu.",
         "clickAuto": "Den første måde at oprette forbindelse på",
         "useDefaultNamed": "Standard ({{name}})",
-        "useDefaultButtons": "Brug standardknapperne",
-        "perHostHint": "For at ændre dem for én enkelt vært, skal du bruge 'Knapper på værtsrækker' i dens menu.",
         "moreTools": "Flere værktøjer",
-        "more": "Mere"
+        "more": "Mere",
+        "rowButtons": "Knapper på værtsrækker",
+        "useDefaultButtons": "Brug standardknapperne",
+        "perHostHint": "For at ændre dem for én enkelt vært, skal du bruge 'Knapper på værtsrækker' i dens menu."
       }
     },
     "classic-themes": {
       "plugin": {
         "name": "Klassiske temaer",
         "description": "Mørke og lyse temaer, der følger systemet, plus temafiler til dine egne farver."
+      }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Skyudbydere"
+      },
+      "permissions": {
+        "view": {
+          "title": "Se cloud-konti"
+        },
+        "manage": {
+          "title": "Administrer cloud-konti"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Adgangsnøgle-ID",
+        "secretAccessKey": "Hemmelig adgangsnøgle",
+        "service": "Tjeneste",
+        "tenantId": "Tenant-ID",
+        "clientId": "Klient-ID",
+        "clientSecret": "Klienthemmelighed",
+        "subscriptionId": "Abonnements-ID",
+        "serviceAccount": "Nøgle til tjenestekonto (JSON)",
+        "token": "API-token",
+        "tenancyId": "Tenancy OCID",
+        "userId": "Bruger OCID",
+        "fingerprint": "API-nøgle fingeraftryk",
+        "privateKey": "Privat nøgle (PEM)",
+        "secretKey": "Hemmelig nøgle",
+        "address": "Adresse at bruge"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 og Lightsail"
+      },
+      "addresses": {
+        "public-first": "Offentlig, ellers privat",
+        "public": "Kun offentlig",
+        "private": "Kun privat"
       }
     },
     "homepage": {
@@ -8970,7 +9081,8 @@
         "headscale": "Headscale"
       },
       "fields": {
-        "apiKey": "API-nøgle"
+        "apiKey": "API-nøgle",
+        "address": "Adresse at bruge"
       }
     },
     "opkssh": {
@@ -9055,6 +9167,7 @@
         "provisioner": "OIDC-provisionerens navn",
         "requireUsername": "Kræv, at værtens brugernavn er med i certifikatet",
         "requireUsernameHint": "Slå fra, hvis din CA placerer andre principaller i certifikatet, og serveren kortlægger dem til loginnavnet, f.eks. med AuthorizedPrincipalsFile.",
+        "editTitle": "Rediger {{name}}",
         "required": "Påkrævet"
       },
       "hosts": {},
@@ -9240,7 +9353,14 @@
         "unlockedAs": "Låst op som {{email}} indtil {{until}}",
         "retry": "Låst op. Opret forbindelse til værten igen.",
         "none": "Ingen vault at låse op",
-        "noneHint": "Bed en administrator om at tilføje en Bitwarden- eller Vaultwarden-kilde, hvor hver bruger logger ind."
+        "noneHint": "Bed en administrator om at tilføje en Bitwarden- eller Vaultwarden-kilde, hvor hver bruger logger ind.",
+        "failed": "Login mislykkedes"
+      },
+      "name": "Navn",
+      "editTitle": "Rediger {{name}}",
+      "editor": {
+        "password": "Adgangskode",
+        "passphrase": "Nøglen adgangskode (valgfrit)"
       },
       "kdbxUrlLabel": "Filadresse",
       "awsEndpointLabel": "Endpoint",
@@ -9287,6 +9407,9 @@
         "roleMap": "Grupperoller",
         "roleMapDesc": "Én gruppe:rolle pr. linje. Gruppen kan være dens cn eller fulde DN. Brugere får rollen ved login, mens de er i gruppen, og mister den, når de forlader den. Kræver en gruppesøgebase."
       },
+      "test": {
+        "connect": "Kunne ikke oprette forbindelse"
+      },
       "plugin": {
         "name": "LDAP",
         "description": "Log ind med dit LDAP- eller Active Directory-brugernavn og adgangskode."
@@ -9306,12 +9429,16 @@
             "label": "Tillad husk mig",
             "description": "Deaktiveret skjuler 'Husk mig' ved login og ignorerer tidligere huskede enheder, så hvert login beder om den anden faktor."
           },
+          "newDeviceNotice": {
+            "label": "Advarsel ved ny enhed",
+            "description": "Send brugere en advarsel, når nogen logger ind på deres konto fra en enhed, der ikke er set før. Hver bruger kan slå det fra for sig selv."
+          },
           "secondFactor": {
+            "label": "Kræv to-trins login",
             "description": "Personer uden en anden faktor skal opsætte en efter login, før de kan bruge Termix. Login med en passkey med PIN eller fingeraftryk tæller.",
             "off": "Deaktiveret",
             "newDevice": "På en ny enhed",
-            "always": "Ved hvert login",
-            "label": "Kræv to-trins login"
+            "always": "Ved hvert login"
           },
           "connectFactor": {
             "label": "Bed om en anden faktor før forbindelse",
@@ -9327,6 +9454,12 @@
         "host": {
           "requireConnectFactor": {
             "label": "Bed om en anden faktor før forbindelse"
+          }
+        },
+        "user": {
+          "newDeviceNotice": {
+            "label": "Advar mig ved ny enhed",
+            "description": "Modtag en advarsel, når nogen logger ind på din konto fra en enhed, der ikke er set før."
           }
         }
       }
@@ -9366,7 +9499,51 @@
       },
       "forwarding": {
         "token": "Bearer-token",
-        "alertHint": "Send en advarsel til administratorer, når indsamleren stopper med at acceptere indlæg, og igen, når den fungerer."
+        "alertHint": "Send en advarsel til administratorer, når indsamleren stopper med at acceptere indlæg, og igen, når den fungerer.",
+        "on": "Tændt"
+      }
+    },
+    "web-endpoint": {
+      "settings": {
+        "admin": {
+          "allowServerTargets": {
+            "label": "Lad Termix nå værter direkte"
+          }
+        }
+      },
+      "tab": {
+        "noHost": "Ingen vært valgt",
+        "editHost": "Rediger vært",
+        "back": "Tilbage",
+        "reload": "Genindlæs",
+        "requestAccess": "Anmod om adgang",
+        "verifyAccess": "Bekræft, at det er dig"
+      },
+      "refused": {
+        "hostKeyNew": "Denne værts SSH-nøgle er ikke stillet tillid til endnu. Åbn en terminal til denne vært én gang for at kontrollere og stole på den, og prøv derefter igen her.",
+        "hostKeyChanged": "Denne værts SSH-nøgle er ændret. Åbn en terminal til denne vært for at kontrollere og acceptere den nye nøgle, og prøv derefter igen her."
+      },
+      "signIn": {
+        "username": "Brugernavn",
+        "password": "Adgangskode"
+      },
+      "form": {
+        "name": "Navn",
+        "path": "Sti",
+        "routes": {
+          "auto": "Automatisk"
+        }
+      }
+    },
+    "serial": {
+      "connection": "Forbindelse",
+      "connect": "Forbind",
+      "refreshPorts": "Opdater porte",
+      "parity": {
+        "none": "Ingen"
+      },
+      "flowControl": {
+        "none": "Ingen"
       }
     },
     "session-recording": {
@@ -9374,7 +9551,33 @@
         "name": "Sessionsoptagelse"
       },
       "live": {
-        "on": "Optager"
+        "on": "Optager",
+        "requiredHint": "En administrator har gjort optagelse påkrævet på denne vært"
+      },
+      "list": {
+        "title": "Optagelser",
+        "host": "Vært",
+        "started": "Startet",
+        "size": "Størrelse",
+        "everyone": "Alle",
+        "onHold": "På pause",
+        "holdOn": "Sæt på pause",
+        "holdOff": "Fjern fra pause",
+        "delete": "Slet",
+        "retry": "Prøv igen"
+      },
+      "player": {
+        "copied": "Kopieret",
+        "copyLink": "Kopiér link",
+        "linkCopied": "Link kopieret",
+        "verify": "Tjek for ændringer"
+      },
+      "access": {
+        "time": "Hvornår"
+      },
+      "export": {
+        "title": "Eksportér",
+        "text": "Tekst"
       },
       "permissions": {
         "view": {
@@ -9423,56 +9626,32 @@
         }
       }
     },
-    "cloud-providers": {
-      "plugin": {
-        "name": "Skyudbydere"
+    "proxmox": {
+      "console": "Konsol",
+      "refresh": "Opdater",
+      "retry": "Prøv igen",
+      "columns": {
+        "name": "Navn",
+        "state": "Status",
+        "host": "Vært"
+      },
+      "state": {
+        "running": "Kører",
+        "stopped": "Stopet",
+        "paused": "Sat på pause",
+        "working": "Arbejder"
+      },
+      "actions": {
+        "shutdown": "Sluk"
+      },
+      "import": {
+        "menuItem": "Importer fra Proxmox"
       },
       "permissions": {
-        "view": {
-          "title": "Se cloud-konti"
-        },
-        "manage": {
-          "title": "Administrer cloud-konti"
+        "guests": {
+          "title": "Administrer Proxmox-gæster",
+          "description": "Start, stop og genstart VM'er og containere på Proxmox-noder, du kan redigere."
         }
-      },
-      "providers": {
-        "aws": "Amazon Web Services",
-        "azure": "Microsoft Azure",
-        "gcp": "Google Cloud",
-        "digitalocean": "DigitalOcean",
-        "hetzner": "Hetzner Cloud",
-        "linode": "Linode (Akamai)",
-        "vultr": "Vultr",
-        "oracle": "Oracle Cloud",
-        "scaleway": "Scaleway",
-        "upcloud": "UpCloud"
-      },
-      "fields": {
-        "accessKeyId": "Adgangsnøgle-ID",
-        "secretAccessKey": "Hemmelig adgangsnøgle",
-        "service": "Tjeneste",
-        "tenantId": "Tenant-ID",
-        "clientId": "Klient-ID",
-        "clientSecret": "Klienthemmelighed",
-        "subscriptionId": "Abonnements-ID",
-        "serviceAccount": "Nøgle til tjenestekonto (JSON)",
-        "token": "API-token",
-        "tenancyId": "Tenancy OCID",
-        "userId": "Bruger OCID",
-        "fingerprint": "API-nøgle fingeraftryk",
-        "privateKey": "Privat nøgle (PEM)",
-        "secretKey": "Hemmelig nøgle",
-        "address": "Adresse at bruge"
-      },
-      "services": {
-        "ec2": "EC2",
-        "lightsail": "Lightsail",
-        "both": "EC2 og Lightsail"
-      },
-      "addresses": {
-        "public-first": "Offentlig, ellers privat",
-        "public": "Kun offentlig",
-        "private": "Kun privat"
       }
     },
     "session-sharing": {
@@ -9488,11 +9667,14 @@
       },
       "dialog": {
         "title": "Del session",
+        "password": "Adgangskode",
+        "optional": "Valgfrit",
         "create": "Opret link",
         "failed": "Kunne ikke oprette deling",
         "link": "Link",
         "someone": "Bruger",
         "copied": "Link kopieret til udklipsholderen",
+        "copyFailed": "Kunne ikke kopiere linket",
         "current": "Aktive delinger",
         "endFailed": "Kunne ikke tilbagekalde deling"
       },
@@ -9538,7 +9720,24 @@
         "staging": "Let's Encrypt (staging)",
         "custom": "Tilpasset ACME-katalog"
       },
-      "directory": "ACME-katalog-URL"
+      "directory": "ACME-katalog-URL",
+      "turnOff": "Sluk"
+    },
+    "wake-on-lan": {
+      "wake": "Væk",
+      "form": {
+        "server": "Termix-serveren"
+      },
+      "settings": {
+        "host": {
+          "macAddress": {
+            "label": "MAC-adresse"
+          },
+          "broadcastAddress": {
+            "label": "Broadcast-adresse"
+          }
+        }
+      }
     }
   },
   "jobs": {
@@ -9653,7 +9852,6 @@
     "duplicateTab": "Duplikér fane",
     "pin": "Fastgør til sidebjælken",
     "unpin": "Frigør",
-    "morePages": "Flere sider",
     "pluginPages": "Plugin-sider",
     "findAnything": "Find noget",
     "addHost": "Ny vært",
@@ -9664,7 +9862,7 @@
     "hostMenu": "Værtmenu",
     "connected": "forbundet",
     "disconnected": "frakoblet",
-    "connectedSince": "Forbundet siden {{time}}",
+    "address": "Adresse",
     "copyAddress": "Kopiér adresse",
     "reconnect": "Genopret forbindelse",
     "disconnect": "Afbryd forbindelse",
@@ -9700,24 +9898,18 @@
       "placement": "Placering",
       "tabBar": "Faner",
       "tabBarDesc": "Vis åbne sider og værter øverst.",
+      "preview": "Forhåndsvisning",
       "toolRow": "Værktøjer til værter",
       "toolRowDesc": "Placer værktøjer over eller ved siden af den aktive vært.",
-      "toolRowTop": "Øverste række",
-      "toolRowLeft": "Venstre liste",
       "sidebarSide": "Position af sidebjælke",
       "sidebarSideDesc": "Vælg, hvilken side der indeholder værtstræet.",
       "left": "Venstre",
       "right": "Højre",
-      "pageList": "Sider",
-      "pageListDesc": "Vælg, hvordan sider vises over værterne.",
-      "pageListList": "Sidelisten",
-      "pageListButton": "Knappen Flere sider",
       "firstTool": "Første værktøj",
       "firstToolDesc": "Vælg, hvad der åbnes, når du vælger en vært.",
       "firstToolDefault": "Værtens standard",
       "show": "Synlighed",
       "pinnedPages": "Fastgjorte sider",
-      "pinnedPagesDesc": "Vis de sider, du har fastgjort.",
       "openInTree": "Åbne elementer",
       "openInTreeDesc": "Marker åbne værter og list åbnede sider.",
       "bottomBar": "Nederste bjælke",
@@ -9728,12 +9920,22 @@
       "pluginBadgesDesc": "Vis plugin-indikatorer på værtlinjer.",
       "hostMenuButton": "Knappen Værtmenu",
       "hostMenuButtonDesc": "En knap på hver værtlinje, der åbner den samme menu som højreklik.",
-      "phoneNote": "Telefoner bruger den fulde skærm med værtliste."
+      "phoneNote": "Telefoner bruger den fulde skærm med værtliste.",
+      "toolRowTop": "Øverste række",
+      "toolRowLeft": "Venstre liste",
+      "pageList": "Sider",
+      "pageListDesc": "Vælg, hvordan sider vises over værterne.",
+      "pageListList": "Sidelisten",
+      "pageListButton": "Knappen Flere sider",
+      "pinnedPagesDesc": "Vis de sider, du har fastgjort."
     },
     "delayMs": "{{ms}} ms",
-    "delay": "Forsink {{ms}} ms",
     "updateReady": "Opdatering klar",
-    "whatsNew": "Hvad er nyt"
+    "whatsNew": "Hvad er nyt",
+    "sync": "Synkronisering",
+    "morePages": "Flere sider",
+    "connectedSince": "Forbundet siden {{time}}",
+    "delay": "Forsink {{ms}} ms"
   },
   "hostTools": {
     "connectFromDesktop": "Forbind fra (skrivebord)",
@@ -9757,13 +9959,10 @@
     "discard": "Kassér",
     "fixErrors_one": "Ret {{count}} problem for at gemme",
     "fixErrors_other": "Ret {{count}} problemer for at gemme",
-    "hasErrors": "Har problemer",
     "hostGone": "Denne vært eksisterer ikke længere",
     "jumpNumber": "Jump-vært {{number}}",
     "keyFromFile": "Indlæs fra fil",
-    "nameOptional": "Navn (valgfrit)",
     "otherMethods": "Andre metoder",
-    "parts": "Værtindstillinger",
     "passwordOptional": "Adgangskode (valgfrit)",
     "path": "Sti",
     "port": "Port",
@@ -9772,8 +9971,6 @@
     "removeTag": "Fjern mærke {{tag}}",
     "saveAndConnect": "Gem og opret forbindelse",
     "shareHost": "Del vært",
-    "type": "Type",
-    "types": "Forbindelsestyper",
     "variableName": "Navn",
     "variableValue": "Værdi",
     "test": {
@@ -9800,7 +9997,13 @@
       "tunnels": "Tunneler",
       "network": "Spring-værter og proxy",
       "sharing": "Deling"
-    }
+    },
+    "pinToTop": "Fastgør øverst",
+    "hasErrors": "Har problemer",
+    "nameOptional": "Navn (valgfrit)",
+    "parts": "Værtindstillinger",
+    "type": "Type",
+    "types": "Forbindelsestyper"
   },
   "sharing": {
     "deviceLogin": {
@@ -9810,6 +10013,25 @@
   },
   "uiFont": {
     "label": "Grænsefladeskrifttype",
-    "hint": "Skifter skrifttypen i applikationens grænseflade. Terminalprofiler beholder deres egne skrifttypeindstillinger."
+    "hint": "Skifter skrifttypen i applikationens grænseflade. Terminalprofiler beholder deres egne skrifttypeindstillinger.",
+    "custom": "Brugerdefineret"
+  },
+  "hostSources": {
+    "name": "Navn",
+    "pickHost": "Vælg en vært",
+    "hosts": "Værter",
+    "syncing": "Synkroniserer",
+    "never": "Ikke synkroniseret endnu",
+    "syncNow": "Synkroniser nu",
+    "source": "Kilde",
+    "editTitle": "Rediger {{name}}",
+    "login": "Log ind",
+    "sync": "Synkronisering",
+    "gone": {
+      "keep": "Behold værten",
+      "delete": "Slet værten"
+    },
+    "willLink": "Links til {{name}}",
+    "noMatch": "Intet matcher"
   }
 }

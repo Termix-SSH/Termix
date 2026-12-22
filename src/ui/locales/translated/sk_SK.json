@@ -16,15 +16,14 @@
     "online": "Online",
     "offline": "Offline",
     "unknown": "Stav neznámy",
-    "liveCards": "Živé karty",
-    "liveCardsHint": "Štatistiky a ďalšie karty, ktoré čítajú údaje z hosta.",
-    "showLiveCards": "Zobraziť živé karty",
     "containers": "Kontajnery",
     "noContainers": "Žiadne kontajnery",
-    "showContainers": "Zobraziť kontajnery",
     "openDocker": "Otvoriť Docker",
+    "kernel": "Jadro",
+    "tools": "Nástroje",
     "move": "Presunúť do priečinka",
     "addTag": "Pridať štítok",
+    "importExport": "Import / Export",
     "saveFailed": "Zmeny hosta sa nepodarilo uložiť",
     "deleteSelected": "Vymazať {{count}} vybraných hostov?",
     "name": "Názov",
@@ -42,7 +41,11 @@
     "import": "Importovať",
     "empty": "Zatiaľ žiadni hostia",
     "noMatch": "Žiadne zhodujúce sa hosty",
-    "selected": "Vybrané ({{count}})"
+    "selected": "Vybrané ({{count}})",
+    "liveCards": "Živé karty",
+    "liveCardsHint": "Štatistiky a ďalšie karty, ktoré čítajú údaje z hosta.",
+    "showLiveCards": "Zobraziť živé karty",
+    "showContainers": "Zobraziť kontajnery"
   },
   "connection": {
     "retryingIn": "Opakujem o {{seconds}} s ({{attempt}}/{{max}})",
@@ -52,9 +55,12 @@
     "failed": "Nepodarilo sa pripojiť",
     "failedRetrying": "Pripojenie zlyhalo, skúšam znova",
     "retryNow": "Skúsiť znova",
-    "log": "Protokol",
     "logEmpty": "Zatiaľ nič nezaznamenané",
-    "copyLog": "Kopírovať protokol"
+    "copyLog": "Kopírovať protokol",
+    "retry": "Skúsiť znova",
+    "cancel": "Zrušiť",
+    "editHost": "Upraviť hostiteľa",
+    "log": "Protokol"
   },
   "credentials": {
     "folders": "Priečinky",
@@ -174,8 +180,6 @@
     "columnUsedBy": "Používané",
     "copyPublicKey": "Kopírovať verejný kľúč",
     "deleteSelected_one": "Vymazať {{count}} poverenie?",
-    "deleteSelected_few": "Vymazať {{count}} poverenia?",
-    "deleteSelected_many": "Vymazať {{count}} poverení?",
     "deleteSelected_other": "Vymazať {{count}} poverení?",
     "deployTitle": "Umiestniť verejný kľúč na hosta",
     "deployHost": "Host",
@@ -189,8 +193,6 @@
     "emptyHint": "Zatiaľ žiadne poverenia. Pridajte jedno, aby ste sa mohli prihlásiť na viacero hostov s rovnakým heslom alebo kľúčom.",
     "noMatch": "Nič sa nenašlo",
     "hostCount_one": "{{count}} host",
-    "hostCount_few": "{{count}} hosty",
-    "hostCount_many": "{{count}} hostov",
     "hostCount_other": "{{count}} hostov",
     "keyKind": "Typ kľúča",
     "loadFailed": "Poverenia sa nepodarilo načítať",
@@ -206,12 +208,18 @@
       "key": "Kľúč",
       "certificate": "Certifikát"
     },
-    "deployNewKey": "Kľúč hosta zatiaľ nie je dôveryhodný. Spojte sa s hostom raz, aby ste ho overili, a potom to skúste znova."
+    "deployNewKey": "Kľúč hosta zatiaľ nie je dôveryhodný. Spojte sa s hostom raz, aby ste ho overili, a potom to skúste znova.",
+    "sectionGeneral": "Všeobecné",
+    "deleteSelected_few": "Vymazať {{count}} poverenia?",
+    "deleteSelected_many": "Vymazať {{count}} poverení?",
+    "hostCount_few": "{{count}} hosty",
+    "hostCount_many": "{{count}} hostov"
   },
   "versionCheck": {
     "updateLinkLabel": "Je k dispozícii aktualizácia. Otvoriť poznámky k vydaniu na GitHub"
   },
   "common": {
+    "actions": "Akcie",
     "showPassword": "Zobraziť heslo",
     "hidePassword": "Skryť heslo",
     "scrollTabsLeft": "Posunúť karty doľava",
@@ -273,7 +281,8 @@
     "selectRow": "Vybrať riadok",
     "resizeColumn": "Zmeniť veľkosť stĺpca",
     "next": "Ďalej",
-    "previous": "Predchádzajúce"
+    "previous": "Predchádzajúce",
+    "logout": "Odhlásiť sa"
   },
   "firstRun": {
     "label": "Prvý spustenie",
@@ -337,26 +346,27 @@
     "connections": "Pripojenia",
     "reconnectDisconnectedTerminals": "Znova pripojiť všetky odpojené terminály",
     "reconnectingTerminals_one": "Znova pripájam {{count}} terminál",
-    "reconnectingTerminals_few": "Znova pripájam {{count}} terminály",
-    "reconnectingTerminals_many": "Znova pripájam {{count}} terminálu",
     "reconnectingTerminals_other": "Znova pripájam {{count}} terminálu",
     "noDisconnectedTerminals": "Žiadne odpojené terminály nie sú pripravené na znovupripojenie",
     "reconnectTerminalsFailed_one": "Nepodarilo sa spustiť znovupripojenie {{count}} terminálu",
-    "reconnectTerminalsFailed_few": "Nepodarilo sa spustiť znovupripojenie {{count}} terminálov",
-    "reconnectTerminalsFailed_many": "Nepodarilo sa spustiť znovupripojenie {{count}} terminálu",
     "reconnectTerminalsFailed_other": "Nepodarilo sa spustiť znovupripojenie {{count}} terminálu",
     "fullscreenUnsupported": "Tento prehliadač nepodporuje režim na celú obrazovku",
     "fullscreenFailed": "Nepodarilo sa prepnúť režim na celú obrazovku",
     "confirmCloseHost": "Zavrieť {{host}}?",
     "hiddenCount_one": "{{count}} skrytý",
-    "hiddenCount_few": "{{count}} skryté",
-    "hiddenCount_many": "{{count}} skrytých",
     "hiddenCount_other": "{{count}} skrytých",
     "settings": "Nastavenia",
     "manage": "Spravovať",
     "plugins": "Pluginy",
     "moveUp": "Posunúť hore",
-    "moveDown": "Posunúť dole"
+    "moveDown": "Posunúť dole",
+    "theme": "Téma",
+    "reconnectingTerminals_few": "Znova pripájam {{count}} terminály",
+    "reconnectingTerminals_many": "Znova pripájam {{count}} terminálu",
+    "reconnectTerminalsFailed_few": "Nepodarilo sa spustiť znovupripojenie {{count}} terminálov",
+    "reconnectTerminalsFailed_many": "Nepodarilo sa spustiť znovupripojenie {{count}} terminálu",
+    "hiddenCount_few": "{{count}} skryté",
+    "hiddenCount_many": "{{count}} skrytých"
   },
   "hosts": {
     "hosts": "Hostitelia",
@@ -408,8 +418,6 @@
     "keepEditing": "Pokračovať v úprave",
     "discardChanges": "Zahodiť zmeny",
     "movedToFolder_one": "Presunutý {{count}} host do \"{{folder}}\"",
-    "movedToFolder_few": "Presunuté {{count}} hosty do \"{{folder}}\"",
-    "movedToFolder_many": "Presunutých {{count}} hostov do \"{{folder}}\"",
     "movedToFolder_other": "Presunutých {{count}} hostov do \"{{folder}}\"",
     "editHostTooltip": "Upraviť hostiteľa",
     "behavior": "Správanie",
@@ -610,8 +618,6 @@
     "expandSubHosts": "Rozbaliť podhostiteľov",
     "cannotNestUnderDescendant": "Nemožno vložiť hostiteľa pod jeho vlastného podhostiteľa",
     "movedToParent_one": "Presunutý {{count}} host pod \"{{parent}}\"",
-    "movedToParent_few": "Presunuté {{count}} hosty pod \"{{parent}}\"",
-    "movedToParent_many": "Presunutých {{count}} hostov pod \"{{parent}}\"",
     "movedToParent_other": "Presunutých {{count}} hostov pod \"{{parent}}\"",
     "newFolder": "Nový priečinok",
     "createFolderTitle": "Vytvoriť priečinok",
@@ -641,8 +647,6 @@
     "failedToSaveFolder": "Nepodarilo sa uložiť priečinok",
     "folderDeleted": "Priečinok „{{name}}“ bol odstránený",
     "deleteFolderConfirm_one": "Odstrániť \"{{name}}\" a jeho {{count}} host? Túto akciu nie je možné vrátiť späť.",
-    "deleteFolderConfirm_few": "Odstrániť \"{{name}}\" a jeho {{count}} hosty? Túto akciu nie je možné vrátiť späť.",
-    "deleteFolderConfirm_many": "Odstrániť \"{{name}}\" a jeho {{count}} hostov? Túto akciu nie je možné vrátiť späť.",
     "deleteFolderConfirm_other": "Odstrániť \"{{name}}\" a jeho {{count}} hostov? Túto akciu nie je možné vrátiť späť.",
     "failedToMoveHosts": "Nepodarilo sa presunúť hostiteľské servery",
     "managedBanner": "Tento hostiteľ je spravovaný rozšírením {{plugin}}. Zmeňte ho tam. Stále ho môžete pripnúť a zmeniť jeho poradie.",
@@ -663,8 +667,6 @@
     "customizeSidebarDescription": "Vyberte si, ako bude vyzerať a správať sa zoznam hostiteľských serverov.",
     "customizeDensityTitle": "Hustota",
     "customizeBehaviorTitle": "Správanie",
-    "connectBarTitle": "Pás pripojenia",
-    "connectBarDesc": "Vyberte, ktoré akcie sa zobrazia ako tlačidlá pri hostiteľskom serveri. Každá akcia zostane v ponuke hostiteľského servera.",
     "customizeSortHint": "Poradie zoradenia a zoskupovanie sa nachádzajú v ponukách zoradenia a zoskupovania na paneli nástrojov.",
     "densityComfortableDesc": "Viac detailov pre každý hostiteľský server: adresa, štítky a využitie zdrojov.",
     "densityCompactDesc": "Jeden riadok na hostiteľský server, vhodné pre dlhšie zoznamy.",
@@ -674,12 +676,6 @@
     "displayDensityCompact": "Kompaktné",
     "displayShowTags": "Zobraziť štítky",
     "displayTrayOnClick": "Otvoriť akcie kliknutím (namiesto prejazdenia myšou)",
-    "actionsVisibility": "Zobrazenie akcií hostiteľa",
-    "actionsVisibilityDesc": "Vyberte, kedy sa rozbalia akcie hostiteľa. Pre obnovenie pôvodného správania kliknutím na rozbalenie vyberte možnosť kliknutie.",
-    "actionsAlways": "Vždy viditeľné",
-    "actionsOnly": "Len pripojenie, ostatné po kliknutí",
-    "actionsHover": "Zobraziť pri prejazdení myšou",
-    "actionsClick": "Kliknutím rozbaľovať/zbaliť",
     "openOnDoubleClick": "Otvoriť dvojklikom",
     "openOnDoubleClickDesc": "Na otvorenie relácie hostiteľa vyžadovať dvojklik namiesto jednokliku",
     "closeOnOpen": "Skryť bočný panel po otvorení",
@@ -720,8 +716,6 @@
     "deleteCredentialConfirm": "Odstrániť poverenie „{{name}}“?",
     "deletedCredential": "Odstránené {{name}}",
     "deleteHostsConfirm_one": "Odstrániť {{count}} host? Túto akciu nie je možné vrátiť späť.",
-    "deleteHostsConfirm_few": "Odstrániť {{count}} hosty? Túto akciu nie je možné vrátiť späť.",
-    "deleteHostsConfirm_many": "Odstrániť {{count}} hostov? Túto akciu nie je možné vrátiť späť.",
     "deleteHostsConfirm_other": "Odstrániť {{count}} hostov? Túto akciu nie je možné vrátiť späť.",
     "movedToRoot": "Presunutý do koreňa",
     "addTagsPlaceholder": "Pridať štítky...",
@@ -767,26 +761,18 @@
     "failedToDeleteCredential2": "Nepodarilo sa odstrániť poverenie",
     "noFolderOption": "(Žiadna priečinok)",
     "nSelected_one": "{{count}} vybraný",
-    "nSelected_few": "{{count}} vybrané",
-    "nSelected_many": "{{count}} vybraných",
     "nSelected_other": "{{count}} vybraných",
     "featuresMenu": "Pluginy",
     "moveMenu": "Presunúť",
     "connectSelected": "Pripojiť",
     "cancelSelection": "Zrušiť",
     "deletedCount_one": "Odstránený {{count}} host",
-    "deletedCount_few": "Odstránené {{count}} hosty",
-    "deletedCount_many": "Odstránených {{count}} hostov",
     "deletedCount_other": "Odstránených {{count}} hostov",
     "failedToDeleteCount_one": "Nepodarilo sa odstrániť {{count}} host",
-    "failedToDeleteCount_few": "Nepodarilo sa odstrániť {{count}} hosty",
-    "failedToDeleteCount_many": "Nepodarilo sa odstrániť {{count}} hostov",
     "failedToDeleteCount_other": "Nepodarilo sa odstrániť {{count}} hostov",
     "duplicatedHost": "Duplikát \"{{name}}\"",
     "failedToDuplicateHost": "Nepodarilo sa duplikovať hosta",
     "updatedCount_one": "Aktualizovaný {{count}} host",
-    "updatedCount_few": "Aktualizované {{count}} hosty",
-    "updatedCount_many": "Aktualizovaných {{count}} hostov",
     "updatedCount_other": "Aktualizovaných {{count}} hostov",
     "friendlyNameLabel": "Pohodlný názov",
     "descriptionLabel": "Popis",
@@ -828,8 +814,6 @@
     "shareFolder": "Zdieľať priečinok",
     "shareFolderTitle": "Zdieľať priečinok: {{name}}",
     "folderSharedSuccessfully_one": "Zdieľaný {{count}} host v priečinku",
-    "folderSharedSuccessfully_few": "Zdieľané {{count}} hosty v priečinku",
-    "folderSharedSuccessfully_many": "Zdieľaných {{count}} hostov v priečinku",
     "folderSharedSuccessfully_other": "Zdieľaných {{count}} hostov v priečinku",
     "failedToShareFolder": "Nepodarilo sa zdieľať priečinok",
     "sharing": {
@@ -913,12 +897,6 @@
     "arrangeUnlockedSwitchedToManual": "Prepnuté na manuálne triedenie, aby sa zachoval váš poradie",
     "dragToRearrange": "Ťahaním preusporiadajte",
     "arrangeUnlocked": "Odomknúť ťahanie pre preusporiadanie",
-    "webUiBindHostUnreachable": "Váš prehliadač nedokáže dosiahnuť adresu 127.0.0.1 na počítači, na ktorom beží Termix, takže tento koncový bod sa nenačíta. Použite adresu, na ktorú tento počítač reaguje, napríklad 0.0.0.0.",
-    "webUiBindHostSharesSessionCookie": "Z tohto prehliadača by sa k preposlaniu dalo pristúpiť na rovnakom názve hostiteľa, z ktorého je Termix poskytovaný, takže tunelovaná služba by dostala vašu reláciu Termix. Cookies ignorujú port. Tento koncový bod sa tu odmietne otvoriť; funguje z desktopovej aplikácie Termix alebo keď je Termix otvorený na localhost.",
-    "webUiErrorLabelRequired": "Koncový bod {{row}} potrebuje názov.",
-    "webUiErrorLabelDuplicate": "Každý koncový bod potrebuje iný názov.",
-    "webUiErrorPortRange": "Koncový bod {{row}} potrebuje port medzi 1 a 65535.",
-    "webUiErrorPathInvalid": "Koncový bod {{row}} má neplatnú cestu. Použite cestu ako /admin.",
     "copyViewUrlAction": "Kopírovať odkaz {{name}}",
     "filterAuthAgent": "SSH Agent",
     "authTypeNeedsPlugin": "Tento hostiteľ používa {{type}}, čo vyžaduje {{plugin}}. Je vypnutý na tomto serveri.",
@@ -942,7 +920,39 @@
       "title": "Otvoriť {{name}}?",
       "description": "Odkaz požiadal Termix o pripojenie k tomuto hostiteľovi.",
       "confirm": "Pripojiť"
-    }
+    },
+    "movedToFolder_few": "Presunuté {{count}} hosty do \"{{folder}}\"",
+    "movedToFolder_many": "Presunutých {{count}} hostov do \"{{folder}}\"",
+    "movedToParent_few": "Presunuté {{count}} hosty pod \"{{parent}}\"",
+    "movedToParent_many": "Presunutých {{count}} hostov pod \"{{parent}}\"",
+    "deleteFolderConfirm_few": "Odstrániť \"{{name}}\" a jeho {{count}} hosty? Túto akciu nie je možné vrátiť späť.",
+    "deleteFolderConfirm_many": "Odstrániť \"{{name}}\" a jeho {{count}} hostov? Túto akciu nie je možné vrátiť späť.",
+    "connectBarTitle": "Pás pripojenia",
+    "connectBarDesc": "Vyberte, ktoré akcie sa zobrazia ako tlačidlá pri hostiteľskom serveri. Každá akcia zostane v ponuke hostiteľského servera.",
+    "actionsVisibility": "Zobrazenie akcií hostiteľa",
+    "actionsVisibilityDesc": "Vyberte, kedy sa rozbalia akcie hostiteľa. Pre obnovenie pôvodného správania kliknutím na rozbalenie vyberte možnosť kliknutie.",
+    "actionsAlways": "Vždy viditeľné",
+    "actionsOnly": "Len pripojenie, ostatné po kliknutí",
+    "actionsHover": "Zobraziť pri prejazdení myšou",
+    "actionsClick": "Kliknutím rozbaľovať/zbaliť",
+    "deleteHostsConfirm_few": "Odstrániť {{count}} hosty? Túto akciu nie je možné vrátiť späť.",
+    "deleteHostsConfirm_many": "Odstrániť {{count}} hostov? Túto akciu nie je možné vrátiť späť.",
+    "nSelected_few": "{{count}} vybrané",
+    "nSelected_many": "{{count}} vybraných",
+    "deletedCount_few": "Odstránené {{count}} hosty",
+    "deletedCount_many": "Odstránených {{count}} hostov",
+    "failedToDeleteCount_few": "Nepodarilo sa odstrániť {{count}} hosty",
+    "failedToDeleteCount_many": "Nepodarilo sa odstrániť {{count}} hostov",
+    "updatedCount_few": "Aktualizované {{count}} hosty",
+    "updatedCount_many": "Aktualizovaných {{count}} hostov",
+    "folderSharedSuccessfully_few": "Zdieľané {{count}} hosty v priečinku",
+    "folderSharedSuccessfully_many": "Zdieľaných {{count}} hostov v priečinku",
+    "webUiBindHostUnreachable": "Váš prehliadač nedokáže dosiahnuť adresu 127.0.0.1 na počítači, na ktorom beží Termix, takže tento koncový bod sa nenačíta. Použite adresu, na ktorú tento počítač reaguje, napríklad 0.0.0.0.",
+    "webUiBindHostSharesSessionCookie": "Z tohto prehliadača by sa k preposlaniu dalo pristúpiť na rovnakom názve hostiteľa, z ktorého je Termix poskytovaný, takže tunelovaná služba by dostala vašu reláciu Termix. Cookies ignorujú port. Tento koncový bod sa tu odmietne otvoriť; funguje z desktopovej aplikácie Termix alebo keď je Termix otvorený na localhost.",
+    "webUiErrorLabelRequired": "Koncový bod {{row}} potrebuje názov.",
+    "webUiErrorLabelDuplicate": "Každý koncový bod potrebuje iný názov.",
+    "webUiErrorPortRange": "Koncový bod {{row}} potrebuje port medzi 1 a 65535.",
+    "webUiErrorPathInvalid": "Koncový bod {{row}} má neplatnú cestu. Použite cestu ako /admin."
   },
   "splitScreen": {
     "title": "Rozdelená obrazovka",
@@ -971,8 +981,6 @@
     "layouts": "Rozloženia",
     "applyLayout": "Zmeniť rozloženie",
     "maxPanes_one": "Rozdelenie môže obsahovať až {{count}} panel",
-    "maxPanes_few": "Rozdelenie môže obsahovať až {{count}} panely",
-    "maxPanes_many": "Rozdelenie môže obsahovať až {{count}} panelov",
     "maxPanes_other": "Rozdelenie môže obsahovať až {{count}} panelov",
     "dropSplit": "Pretiahnuť do rozdelenia",
     "dropHere": "Pretiahnuť pre zobrazenie tu",
@@ -989,7 +997,9 @@
       "grid4": "Mriežka štyroch",
       "grid5": "Tri nad dvoma",
       "grid6": "Mriežka šiestich"
-    }
+    },
+    "maxPanes_few": "Rozdelenie môže obsahovať až {{count}} panely",
+    "maxPanes_many": "Rozdelenie môže obsahovať až {{count}} panelov"
   },
   "sshAuth": {
     "totpRequired": "Vyžaduje sa dvojfaktorové overenie",
@@ -1102,10 +1112,10 @@
       "stepExpired": "Toto prihlásenie trvalo príliš dlho. Začnite znova.",
       "tooMany": "Príliš veľa pokusov. Počkajte chvíľu a skúste to znova.",
       "tooManyWait_one": "Príliš veľa pokusov. Skúste to znova o {{count}} minútu.",
-      "tooManyWait_few": "Príliš veľa pokusov. Skúste to znova o {{count}} minúty.",
-      "tooManyWait_many": "Príliš veľa pokusov. Skúste to znova o {{count}} minút.",
       "tooManyWait_other": "Príliš veľa pokusov. Skúste to znova o {{count}} minút.",
-      "noServer": "Server nie je dostupný. Skontrolujte svoje pripojenie."
+      "noServer": "Server nie je dostupný. Skontrolujte svoje pripojenie.",
+      "tooManyWait_few": "Príliš veľa pokusov. Skúste to znova o {{count}} minúty.",
+      "tooManyWait_many": "Príliš veľa pokusov. Skúste to znova o {{count}} minút."
     },
     "server": {
       "starting": "Termix sa spúšťa",
@@ -1196,9 +1206,9 @@
     "enterPassword": "Zadajte svoje heslo",
     "credentialName": "napr. Produkčný SSH kľúč",
     "hostAddress": "10.0.0.1 alebo example.com",
-    "hostName": "napr. Webový server Produkcia",
     "optionalDetails": "Voliteľné podrobnosti...",
-    "sshUsername": "napr. root alebo deploy"
+    "sshUsername": "napr. root alebo deploy",
+    "hostName": "napr. Webový server Produkcia"
   },
   "dashboard": {
     "updateAvailable": "Dostupná aktualizácia",
@@ -1242,21 +1252,23 @@
       "remove": "Odstrániť"
     },
     "fleet": {
+      "version": "Verzia",
+      "uptime": "Doba prevádzky",
+      "database": "Databáza",
+      "error": "Chyba",
       "online": "Online",
       "offline": "Offline",
-      "cpuHot": "Teplé miesta CPU",
-      "memoryHot": "Teplé miesta pamäte",
-      "calm": "Žiadne nad 75 %",
       "up": "Aktívne {{time}}",
       "databaseOk": "Databáza v poriadku",
-      "databaseError": "Chyba databázy"
+      "databaseError": "Chyba databázy",
+      "cpuHot": "Teplé miesta CPU",
+      "memoryHot": "Teplé miesta pamäte",
+      "calm": "Žiadne nad 75 %"
     }
   },
   "dashboardTab": {
     "stable": "STABILNÁ",
     "hostCount_one": "{{count}} host",
-    "hostCount_few": "{{count}} hosty",
-    "hostCount_many": "{{count}} hostov",
     "hostCount_other": "{{count}} hostov",
     "clearActivityConfirm": "Vymazať vašu nedávnu aktivitu?",
     "clear": "Vymazať",
@@ -1265,38 +1277,21 @@
     "resetConfirm": "Obnoviť dashboard na predvolaný rozloženie?",
     "help": "Pomoc",
     "dropHere": "Zatiaľ žiadne karty. Pridajte ich cez Upraviť.",
-    "noHostsConfigured": "Nie sú nakonfigurovaní žiadni hostia"
+    "noHostsConfigured": "Nie sú nakonfigurovaní žiadni hostia",
+    "hostCount_few": "{{count}} hosty",
+    "hostCount_many": "{{count}} hostov"
   },
   "admin": {
     "usersCount_one": "{{count}} používateľ",
-    "usersCount_few": "{{count}} používatelia",
-    "usersCount_many": "{{count}} používateľov",
-    "usersCount_other": "{{count}} používateľov",
     "rolesCount_one": "{{count}} rola",
-    "rolesCount_few": "{{count}} roly",
-    "rolesCount_many": "{{count}} rolí",
-    "rolesCount_other": "{{count}} rolí",
     "apiKeysCount_one": "{{count}} kľúč",
-    "apiKeysCount_few": "{{count}} kľúče",
-    "apiKeysCount_many": "{{count}} kľúčov",
-    "apiKeysCount_other": "{{count}} kľúčov",
     "sessionsActive_one": "{{count}} aktívny",
-    "sessionsActive_few": "{{count}} aktívne",
-    "sessionsActive_many": "{{count}} aktívnych",
-    "sessionsActive_other": "{{count}} aktívnych",
     "hostsCount_one": "{{count}} hostiteľ",
-    "hostsCount_few": "{{count}} hostitelia",
-    "hostsCount_many": "{{count}} hostiteľov",
     "hostsCount_other": "{{count}} hostiteľov",
     "credentialsCount_one": "{{count}} poverenie",
-    "credentialsCount_few": "{{count}} poverenia",
-    "credentialsCount_many": "{{count}} poverení",
     "credentialsCount_other": "{{count}} poverení",
     "rolePermissions": {
       "count_one": "{{count}} povolenie",
-      "count_few": "{{count}} povolenia",
-      "count_many": "{{count}} povolení",
-      "count_other": "{{count}} povolení",
       "groups": {
         "hosts": "Hostia",
         "credentials": "Poverenia",
@@ -1307,7 +1302,10 @@
       "pluginDisabled": "Plugin je deaktivovaný",
       "save": "Uložiť",
       "saveError": "Nepodarilo sa uložiť oprávnenia role",
-      "saved": "Oprávnenia role uložené"
+      "saved": "Oprávnenia role uložené",
+      "count_other": "{{count}} povolení",
+      "count_few": "{{count}} povolenia",
+      "count_many": "{{count}} povolení"
     },
     "credentialStorageOff": "Ukladanie hesiel a kľúčov je na tomto serveri vypnuté. Nechajte ich prázdne a Termix sa opýta pri pripojení.",
     "hostTags": "Preddefinované značky hostiteľov",
@@ -1344,14 +1342,12 @@
     "allowRegistrationDesc": "Umožniť novým používateľom samostatnú registráciu pomocou používateľského mena a hesla",
     "apiKeyDeleteFailed": "Nepodarilo sa odstrániť API kľúč",
     "apiKeyNoExpiry": "Bez expirácie",
-    "apiKeysDocsLink": "Zobraziť dokumentáciu",
     "approveUser": "Schváliť",
     "assignRoleFailed": "Nepodarilo sa priradiť rolu",
     "auditLogClearFilters": "Vymazať filtre",
     "auditLogEmpty": "Nenašli sa žiadne záznamy auditného logu",
     "auditLogFailed": "Zlyhanie",
     "auditLogFilterAction": "Akcia",
-    "auditLogFilterAll": "Všetky",
     "auditLogFilterFrom": "Od",
     "auditLogFilterResourceType": "Typ zdroja",
     "auditLogFilterStatus": "Stav",
@@ -1464,7 +1460,6 @@
     "logLevel": "Úroveň logovania",
     "logLevelUpdateFailed": "Aktualizácia úrovne protokolovania zlyhala",
     "manageApiKeys": "Kľúče API",
-    "manageEditorBack": "Späť na údaje používateľa {{username}}",
     "manageTabAccess": "Prístup",
     "manageTabAccount": "Účet",
     "manageTabCredentials": "Prihlasovacie údaje",
@@ -1541,7 +1536,6 @@
     "signupApproval": "Schvaľovať nové účty SSO",
     "signupApprovalDesc": "Používateľ, ktorý sa prvýkrát prihlási cez SSO alebo LDAP, čaká, kým administrátor účet schváli.",
     "sslCertExpiresAt": "Vyprší {{date}}",
-    "sslDocsLink": "Zobraziť dokumentáciu SSL",
     "sslIssuer": "Vydal {{issuer}}",
     "sslManualCert": "Certifikát (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1580,13 +1574,13 @@
     "userStatusPending": "Čaká na schválenie",
     "youBadge": "VY",
     "accessCount_one": "{{count}} zdieľanie",
-    "accessCount_few": "{{count}} zdieľania",
-    "accessCount_many": "{{count}} zdieľaní",
     "accessCount_other": "{{count}} zdieľaní",
+    "apiKeysCount_other": "{{count}} kľúčov",
     "inviteExpiresIn_one": "Končí za {{count}} deň",
-    "inviteExpiresIn_few": "Končí za {{count}} dni",
-    "inviteExpiresIn_many": "Končí za {{count}} dní",
     "inviteExpiresIn_other": "Končí za {{count}} dní",
+    "rolesCount_other": "{{count}} rolí",
+    "sessionsActive_other": "{{count}} aktívnych",
+    "usersCount_other": "{{count}} používateľov",
     "authTypeLocal": "Lokálne",
     "authTypeDual": "Duálne overenie",
     "apiKeyScopeActionsRead": "Akcie, len čítanie",
@@ -1602,7 +1596,27 @@
     "inviteState_used": "Využité",
     "accessKind_host": "Hostiteľ",
     "accessKind_folder": "Priečinok",
-    "accessKind_credential": "Poverenie"
+    "accessKind_credential": "Poverenie",
+    "usersCount_few": "{{count}} používatelia",
+    "usersCount_many": "{{count}} používateľov",
+    "rolesCount_few": "{{count}} roly",
+    "rolesCount_many": "{{count}} rolí",
+    "apiKeysCount_few": "{{count}} kľúče",
+    "apiKeysCount_many": "{{count}} kľúčov",
+    "sessionsActive_few": "{{count}} aktívne",
+    "sessionsActive_many": "{{count}} aktívnych",
+    "hostsCount_few": "{{count}} hostitelia",
+    "hostsCount_many": "{{count}} hostiteľov",
+    "credentialsCount_few": "{{count}} poverenia",
+    "credentialsCount_many": "{{count}} poverení",
+    "apiKeysDocsLink": "Zobraziť dokumentáciu",
+    "auditLogFilterAll": "Všetky",
+    "manageEditorBack": "Späť na údaje používateľa {{username}}",
+    "sslDocsLink": "Zobraziť dokumentáciu SSL",
+    "accessCount_few": "{{count}} zdieľania",
+    "accessCount_many": "{{count}} zdieľaní",
+    "inviteExpiresIn_few": "Končí za {{count}} dni",
+    "inviteExpiresIn_many": "Končí za {{count}} dní"
   },
   "newUi": {
     "sidebar": {
@@ -1667,7 +1681,6 @@
     },
     "import": "Importovať",
     "export": "Exportovať",
-    "reset": "Obnoviť",
     "resetAll": "Obnoviť všetko",
     "range": "{{use}} ({{min}} až {{max}})",
     "lowContrast": "{{fg}} na {{bg}} je ťažko čitateľné ({{ratio}} ku 1, potrebné 4,5)",
@@ -1746,7 +1759,11 @@
       "line-height": "Výška riadku",
       "shadow-menu": "Menu, kontextové okná a popisky",
       "shadow-dialog": "Dialógy"
-    }
+    },
+    "theme": "Téma",
+    "preview": "Náhľad",
+    "changed": "Zmenené",
+    "reset": "Obnoviť"
   },
   "plugins": {
     "capabilities": {
@@ -2004,49 +2021,49 @@
       },
       "contributes": {
         "tabs_one": "{{count}} karta",
-        "tabs_few": "{{count}} karty",
-        "tabs_many": "{{count}} kariet",
         "tabs_other": "{{count}} kariet",
         "panels_one": "{{count}} panel",
-        "panels_few": "{{count}} panely",
-        "panels_many": "{{count}} panelov",
         "panels_other": "{{count}} panelov",
         "dashboardCards_one": "{{count}} karta na dashboardi",
-        "dashboardCards_few": "{{count}} karty na dashboardi",
-        "dashboardCards_many": "{{count}} kariet na dashboardi",
         "dashboardCards_other": "{{count}} kariet na dashboardi",
         "actions_one": "{{count}} akcia",
-        "actions_few": "{{count}} akcie",
-        "actions_many": "{{count}} akcií",
         "actions_other": "{{count}} akcií",
         "protocols_one": "{{count}} typ pripojenia",
-        "protocols_few": "{{count}} typy pripojenia",
-        "protocols_many": "{{count}} typov pripojenia",
         "protocols_other": "{{count}} typov pripojenia",
         "auth_one": "{{count}} metóda prihlásenia",
-        "auth_few": "{{count}} metódy prihlásenia",
-        "auth_many": "{{count}} metód prihlásenia",
         "auth_other": "{{count}} metód prihlásenia",
         "settings_one": "Nastavenia",
-        "settings_few": "Nastavenia",
-        "settings_many": "Nastavenia",
         "settings_other": "Nastavenia",
         "hostCapability_one": "Nastavenia hostiteľa",
-        "hostCapability_few": "Nastavenia hostiteľa",
-        "hostCapability_many": "Nastavenia hostiteľa",
         "hostCapability_other": "Nastavenia hostiteľa",
         "permissions_one": "{{count}} povolenie role",
-        "permissions_few": "{{count}} povolenia role",
-        "permissions_many": "{{count}} povolení role",
         "permissions_other": "{{count}} povolení role",
         "keybindingActions_one": "{{count}} klávesová skratka",
-        "keybindingActions_few": "{{count}} klávesové skratky",
-        "keybindingActions_many": "{{count}} klávesových skratiek",
         "keybindingActions_other": "{{count}} klávesových skratiek",
         "syncEntities_one": "Synchronizácia pracovnej plochy",
+        "syncEntities_other": "Synchronizácia pracovnej plochy",
+        "tabs_few": "{{count}} karty",
+        "tabs_many": "{{count}} kariet",
+        "panels_few": "{{count}} panely",
+        "panels_many": "{{count}} panelov",
+        "dashboardCards_few": "{{count}} karty na dashboardi",
+        "dashboardCards_many": "{{count}} kariet na dashboardi",
+        "actions_few": "{{count}} akcie",
+        "actions_many": "{{count}} akcií",
+        "protocols_few": "{{count}} typy pripojenia",
+        "protocols_many": "{{count}} typov pripojenia",
+        "auth_few": "{{count}} metódy prihlásenia",
+        "auth_many": "{{count}} metód prihlásenia",
+        "settings_few": "Nastavenia",
+        "settings_many": "Nastavenia",
+        "hostCapability_few": "Nastavenia hostiteľa",
+        "hostCapability_many": "Nastavenia hostiteľa",
+        "permissions_few": "{{count}} povolenia role",
+        "permissions_many": "{{count}} povolení role",
+        "keybindingActions_few": "{{count}} klávesové skratky",
+        "keybindingActions_many": "{{count}} klávesových skratiek",
         "syncEntities_few": "Synchronizácia pracovnej plochy",
-        "syncEntities_many": "Synchronizácia pracovnej plochy",
-        "syncEntities_other": "Synchronizácia pracovnej plochy"
+        "syncEntities_many": "Synchronizácia pracovnej plochy"
       },
       "consent": {
         "enableTitle": "Povoliť {{name}}?",
@@ -2085,18 +2102,18 @@
         "installedNotRunning": "{{name}} nainštalovaný, ale nepodarilo sa ho spustiť. Otvorte ho a zistite dôvod.",
         "updated": "{{name}} aktualizovaný na verziu {{version}}",
         "updatedMany_one": "{{count}} plugin aktualizovaný",
-        "updatedMany_few": "{{count}} pluginy aktualizované",
-        "updatedMany_many": "{{count}} pluginov aktualizovaných",
         "updatedMany_other": "{{count}} plugin aktualizovaný",
         "needsReview_one": "1 plugin vyžaduje nové oprávnenia. Skontrolujte ho pre aktualizáciu.",
-        "needsReview_few": "{{count}} pluginov vyžaduje nové oprávnenia. Skontrolujte každý z nich pre aktualizáciu.",
-        "needsReview_many": "{{count}} pluginov vyžaduje nové oprávnenia. Skontrolujte každý z nich pre aktualizáciu.",
         "needsReview_other": "{{count}} pluginov vyžaduje nové oprávnenia. Skontrolujte každý z nich pre aktualizáciu.",
         "uninstalled": "{{name}} odinštalovaný",
         "dataDeleted": "Údaje pre {{name}} vymazané",
         "failedToStart": "{{name}} sa nepodarilo spustiť. Otvorte ho a zistite dôvod.",
         "held": "{{name}} čaká {{minutes}} minút, kým sa zmena prejaví, aby to mohli vidieť aj ostatní administrátori",
-        "switched": "Prepnuté {{name}}"
+        "switched": "Prepnuté {{name}}",
+        "updatedMany_few": "{{count}} pluginy aktualizované",
+        "updatedMany_many": "{{count}} pluginov aktualizovaných",
+        "needsReview_few": "{{count}} pluginov vyžaduje nové oprávnenia. Skontrolujte každý z nich pre aktualizáciu.",
+        "needsReview_many": "{{count}} pluginov vyžaduje nové oprávnenia. Skontrolujte každý z nich pre aktualizáciu."
       },
       "errors": {
         "generic": "Niečo sa pokazilo",
@@ -2127,21 +2144,21 @@
         "settings": "Nastavenia",
         "files": "Súbory",
         "rows_one": "{{count}} riadok",
-        "rows_few": "{{count}} riadky",
-        "rows_many": "{{count}} riadkov",
         "rows_other": "{{count}} riadok",
         "secrets_one": "{{count}} tajný kľúč",
-        "secrets_few": "{{count}} tajné kľúče",
-        "secrets_many": "{{count}} tajných kľúčov",
         "secrets_other": "{{count}} tajný kľúč",
         "migrations_one": "{{count}} migrácia aplikovaná",
-        "migrations_few": "{{count}} migrácie aplikované",
-        "migrations_many": "{{count}} migrácií aplikovaných",
         "migrations_other": "{{count}} migrácia aplikovaná",
         "grants_one": "{{count}} oprávnenie udelené",
+        "grants_other": "{{count}} oprávnenie udelené",
+        "rows_few": "{{count}} riadky",
+        "rows_many": "{{count}} riadkov",
+        "secrets_few": "{{count}} tajné kľúče",
+        "secrets_many": "{{count}} tajných kľúčov",
+        "migrations_few": "{{count}} migrácie aplikované",
+        "migrations_many": "{{count}} migrácií aplikovaných",
         "grants_few": "{{count}} oprávnenia udelené",
-        "grants_many": "{{count}} oprávnení udelených",
-        "grants_other": "{{count}} oprávnenie udelené"
+        "grants_many": "{{count}} oprávnení udelených"
       },
       "install": "Inštalovať",
       "uninstall": "Odinštalovať",
@@ -2165,15 +2182,15 @@
       "pinnedTo": "Pripnuté na verziu {{version}}",
       "legacy": {
         "notice_one": "1 plugin bol vytvorený pre staršiu verziu Termixu a zostáva vypnutý, kým nebude aktualizovaný: {{names}}.",
-        "notice_few": "{{count}} pluginov bolo vytvorených pre staršiu verziu Termixu a zostávajú vypnuté, kým nebudú aktualizované: {{names}}.",
-        "notice_many": "{{count}} pluginov bolo vytvorených pre staršiu verziu Termixu a zostávajú vypnuté, kým nebudú aktualizované: {{names}}.",
         "notice_other": "{{count}} pluginov bolo vytvorených pre staršiu verziu Termixu a zostávajú vypnuté, kým nebudú aktualizované: {{names}}.",
         "why": "Boli vytvorené pre plugin API 1, ktoré bežalo vo vnútri servera. Termix teraz spúšťa každý plugin vo vlastnom procese, takže každý potrebuje verziu pre plugin API 2. Aktualizujte oficiálne pluginy tu a požiadajte autora komunitného pluginu o novú verziu.",
         "guide": "Ako presunúť pluginy na API 2",
         "update_one": "Aktualizovať teraz",
+        "update_other": "Aktualizovať všetkých {{count}} teraz",
+        "notice_few": "{{count}} pluginov bolo vytvorených pre staršiu verziu Termixu a zostávajú vypnuté, kým nebudú aktualizované: {{names}}.",
+        "notice_many": "{{count}} pluginov bolo vytvorených pre staršiu verziu Termixu a zostávajú vypnuté, kým nebudú aktualizované: {{names}}.",
         "update_few": "Aktualizovať všetkých {{count}} teraz",
-        "update_many": "Aktualizovať všetkých {{count}} teraz",
-        "update_other": "Aktualizovať všetkých {{count}} teraz"
+        "update_many": "Aktualizovať všetkých {{count}} teraz"
       },
       "provenance": {
         "verified": "Build overený",
@@ -2183,10 +2200,10 @@
       },
       "updateCheck": {
         "notice_one": "Termix {{version}} je vonku. 1 plugin zostane vypnutý, kým ho neaktualizujete: {{names}}.",
-        "notice_few": "Termix {{version}} je vonku. {{count}} pluginov zostane vypnutých, kým ich neaktualizujete: {{names}}.",
-        "notice_many": "Termix {{version}} je vonku. {{count}} pluginov zostane vypnutých, kým ich neaktualizujete: {{names}}.",
         "notice_other": "Termix {{version}} je vonku. {{count}} pluginov zostane vypnutých, kým ich neaktualizujete: {{names}}.",
-        "needs": "{{name}} (vyžaduje Termix {{range}})"
+        "needs": "{{name}} (vyžaduje Termix {{range}})",
+        "notice_few": "Termix {{version}} je vonku. {{count}} pluginov zostane vypnutých, kým ich neaktualizujete: {{names}}.",
+        "notice_many": "Termix {{version}} je vonku. {{count}} pluginov zostane vypnutých, kým ich neaktualizujete: {{names}}."
       },
       "version": "Verzia",
       "versionPickHint": "Nainštalujte staršiu verziu namiesto najnovšej. Zostane na tejto verzii, kým ju neodpnete.",
@@ -2239,8 +2256,6 @@
         "customWarning": "Pluginy z tejto registratúry nie sú overované tímom Termix. Iba vlastník registratúry rozhoduje o jej obsahu. Každé sťahovanie musí byť podpísané vyššie uvedeným kľúčom.",
         "keyFingerprint": "Kľúč {{keyId}}",
         "pluginCount_one": "{{count}} plugin",
-        "pluginCount_few": "{{count}} pluginy",
-        "pluginCount_many": "{{count}} pluginov",
         "pluginCount_other": "{{count}} pluginov",
         "officialName": "Oficiálna",
         "communityName": "Komunitná",
@@ -2263,17 +2278,15 @@
         "unreachable": "Nepodarilo sa ho prečítať: {{error}}",
         "filter": "Registr",
         "allRegistries": "Všetky registry",
-        "browseHint": "Zapnite komunitné pluginy alebo pridajte vlastný registr v karte Registry."
+        "browseHint": "Zapnite komunitné pluginy alebo pridajte vlastný registr v karte Registry.",
+        "pluginCount_few": "{{count}} pluginy",
+        "pluginCount_many": "{{count}} pluginov"
       },
       "upToDate": "Všetko je aktuálne.",
       "lastChecked": "Posledná kontrola {{time}}",
       "updatesReady_one": "{{count}} aktualizácia pripravená.",
-      "updatesReady_few": "{{count}} aktualizácie pripravené.",
-      "updatesReady_many": "{{count}} aktualizácií pripravených.",
       "updatesReady_other": "{{count}} aktualizácie pripravené.",
       "updatesNeedReview_one": "{{count}} ďalšia vyžaduje najprv vašu kontrolu.",
-      "updatesNeedReview_few": "{{count}} ďalšie vyžadujú najprv vašu kontrolu.",
-      "updatesNeedReview_many": "{{count}} ďalších vyžaduje najprv vašu kontrolu.",
       "updatesNeedReview_other": "{{count}} ďalšie vyžadujú najprv vašu kontrolu.",
       "updateAsksMore": "Táto aktualizácia vyžaduje viac oprávnení, preto čaká na vás.",
       "checkRegistry": "Skontrolovať pluginy a aktualizácie",
@@ -2292,10 +2305,10 @@
       },
       "count": {
         "downloads_one": "{{formatted}} stiahnutie",
-        "downloads_few": "{{formatted}} stiahnutia",
-        "downloads_many": "{{formatted}} stiahnutí",
         "downloads_other": "{{formatted}} stiahnutia",
-        "downloadsHint": "Počet stiahnutí vydania. Toto nie je počet inštalácií."
+        "downloadsHint": "Počet stiahnutí vydania. Toto nie je počet inštalácií.",
+        "downloads_few": "{{formatted}} stiahnutia",
+        "downloads_many": "{{formatted}} stiahnutí"
       },
       "unverified": "Nepotvrdený",
       "unverifiedHint": "Inštalovaný z súboru. Termix ho neoveril ani nepodpísal.",
@@ -2339,13 +2352,13 @@
         "category": "Kategória",
         "allCategories": "Všetky kategórie",
         "results_one": "{{count}} plugin",
-        "results_few": "{{count}} pluginy",
-        "results_many": "{{count}} pluginov",
         "results_other": "{{count}} pluginov",
         "remove": "Odstrániť filter {{name}}",
         "clear": "Vymazať filtre",
         "button": "Filtre",
-        "buttonCount": "Filtre ({{count}})"
+        "buttonCount": "Filtre ({{count}})",
+        "results_few": "{{count}} pluginy",
+        "results_many": "{{count}} pluginov"
       },
       "pager": {
         "range": "{{from}}-{{to}} z {{total}}",
@@ -2371,8 +2384,6 @@
         "stopsWhenIdle": "Zastaví sa pri nečinnosti"
       },
       "afterUpdate": {
-        "intro": "Termix {{version}} obsahoval pluginy. Táto verzia žiadne neobsahuje. Tie, ktoré ste používali, sa vrátia samy, ostatné zostanú vypnuté. Nič sa neskonzumovalo.",
-        "introNoVersion": "Staršie verzie Termix obsahovali pluginy. Táto verzia žiadne neobsahuje. Tie, ktoré ste používali, sa vrátia samy, ostatné zostanú vypnuté. Nič sa neskonzumovalo.",
         "failed": "Nepodarilo sa vrátiť",
         "failedHint": "Skúste to znova, až sa opraví dôvod uvedený nižšie.",
         "waiting": "Vracia sa",
@@ -2397,10 +2408,12 @@
         "fileUsing": "Používa sa {{name}} z priečinka s dátami.",
         "pickFile": "Vybrať súbor",
         "fileTaken_one": "Súbor obsahuje {{count}} plugin. Vraciam sa k čakajúcim.",
-        "fileTaken_few": "Súbor obsahuje {{count}} pluginov. Vraciam sa k čakajúcim.",
-        "fileTaken_many": "Súbor obsahuje {{count}} pluginov. Vraciam sa k čakajúcim.",
         "fileTaken_other": "Súbor obsahuje {{count}} pluginov. Vraciam sa k čakajúcim.",
-        "fileFailed": "Nepodarilo sa použiť súbor: {{error}}"
+        "fileFailed": "Nepodarilo sa použiť súbor: {{error}}",
+        "intro": "Termix {{version}} obsahoval pluginy. Táto verzia žiadne neobsahuje. Tie, ktoré ste používali, sa vrátia samy, ostatné zostanú vypnuté. Nič sa neskonzumovalo.",
+        "introNoVersion": "Staršie verzie Termix obsahovali pluginy. Táto verzia žiadne neobsahuje. Tie, ktoré ste používali, sa vrátia samy, ostatné zostanú vypnuté. Nič sa neskonzumovalo.",
+        "fileTaken_few": "Súbor obsahuje {{count}} pluginov. Vraciam sa k čakajúcim.",
+        "fileTaken_many": "Súbor obsahuje {{count}} pluginov. Vraciam sa k čakajúcim."
       },
       "unmaintained": {
         "explain": "Tím Termix na týchto pluginoch už nepracuje. Stále sa dajú nainštalovať a spustiť, ale nedostávajú nové funkcie. Niekto z komunity ich môže prevziať.",
@@ -2413,7 +2426,11 @@
         "notice": "Poznámka z registrácie"
       },
       "communityOff": "Komunitné pluginy sú vypnuté.",
-      "communityTurnOn": "Zapnúť"
+      "communityTurnOn": "Zapnúť",
+      "updatesReady_few": "{{count}} aktualizácie pripravené.",
+      "updatesReady_many": "{{count}} aktualizácií pripravených.",
+      "updatesNeedReview_few": "{{count}} ďalšie vyžadujú najprv vašu kontrolu.",
+      "updatesNeedReview_many": "{{count}} ďalších vyžaduje najprv vašu kontrolu."
     },
     "firstLoad": {
       "title": "Príprava pluginov",
@@ -2424,10 +2441,13 @@
     "framesBlocked": "Pluginy nemôžu načítať svoje súbory. Pravdepodobne ich blokuje prihlasovací proxy pred Termixom.",
     "framesBlockedHelp": "Ako opraviť",
     "framesFailed_one": "{{names}} sa nepodarilo načítať, preto sú jeho časti skryté",
-    "framesFailed_few": "{{count}} pluginov sa nepodarilo načítať, preto sú ich časti skryté: {{names}}",
-    "framesFailed_many": "{{count}} pluginov sa nepodarilo načítať, preto sú ich časti skryté: {{names}}",
     "framesFailed_other": "{{count}} pluginov sa nepodarilo načítať, preto sú ich časti skryté: {{names}}",
-    "framesFailedReload": "Obnoviť"
+    "framesFailedReload": "Obnoviť",
+    "framesFailed_few": "{{count}} pluginov sa nepodarilo načítať, preto sú ich časti skryté: {{names}}",
+    "framesFailed_many": "{{count}} pluginov sa nepodarilo načítať, preto sú ich časti skryté: {{names}}"
+  },
+  "communityThemes": {
+    "applied": "Aplikované"
   },
   "settings": {
     "secretSet": "Nastavené",
@@ -2622,12 +2642,12 @@
       "confirmTabCloseHint": "Opýtať sa pred zatvorením kariet terminálu",
       "showTabNumbers": "Zobraziť čísla kariet",
       "showTabNumbersHint": "Zobraziť číslo na každej karte pre ľahšiu identifikáciu",
-      "firstDashboard": "Prehľad",
       "firstLastTabs": "Obnoviť otvorené karty",
       "firstPage": "Úvodná stránka",
       "firstPageHint": "Vyberte, čo sa otvorí po prihlásení.",
       "tabs": "Karty",
-      "window": "Okno"
+      "window": "Okno",
+      "firstDashboard": "Prehľad"
     },
     "sync": {
       "manage": "Spravovať synchronizáciu",
@@ -2651,12 +2671,9 @@
       "appNameHint": "Názov zobrazený na prihlasovacej stránke.",
       "brandingSaved": "Branding uložený",
       "colors": "Farby",
-      "copy": "Vytvoriť kópiu",
-      "copyFrom": "Kopírovať z",
       "copyName": "Kópia {{name}}",
       "deleteOwnConfirm": "Odstrániť {{name}}?",
       "edit": "Upraviť",
-      "editorHint": "Skopírujte tému na úpravu jej farieb a veľkostí.",
       "fontSize": "Veľkosť písma",
       "forEveryone": "Pre všetkých",
       "imported": "Importované {{name}}",
@@ -2687,7 +2704,11 @@
       "fontSm": "Malé",
       "fontMd": "Stredné",
       "fontLg": "Veľké",
-      "fontXl": "Veľmi veľké"
+      "fontXl": "Veľmi veľké",
+      "replace": "Nahradiť",
+      "copy": "Vytvoriť kópiu",
+      "copyFrom": "Kopírovať z",
+      "editorHint": "Skopírujte tému na úpravu jej farieb a veľkostí."
     },
     "hosts": {
       "tags": "Zobraziť štítky hostiteľov",
@@ -2737,7 +2758,9 @@
     },
     "login": {
       "passkeys": "Passkey",
-      "sso": "Jednotné prihlásenie"
+      "sso": "Jednotné prihlásenie",
+      "sessions": "Relácie",
+      "twoStep": "Dvojfázové prihlásenie"
     },
     "place": {
       "about": "O aplikácii a diagnostika",
@@ -2775,7 +2798,9 @@
     "results": "Výsledky vyhľadávania",
     "saveFailed": "Zmeny sa nepodarilo uložiť.",
     "security": {
-      "server": "Server"
+      "server": "Server",
+      "cancelChange": "Zrušiť túto zmenu?",
+      "adminWaitForced": "Nastavené na serveri s {{name}}."
     },
     "terminal": {
       "remoteDesktop": "Vzdialená plocha",
@@ -2830,20 +2855,12 @@
     "clearTitle": "Nastavené na tejto úrovni. Kliknutím to vymažete a použijete {{source}}",
     "inheritedTitle": "Nasleduje predvolenú hodnotu z {{source}}",
     "saved_one": "Predvolené hodnoty uložené. {{count}} host bol aktualizovaný.",
-    "saved_few": "Predvolené hodnoty uložené. {{count}} hostov bolo aktualizovaných.",
-    "saved_many": "Predvolené hodnoty uložené. {{count}} hostov bolo aktualizovaných.",
     "saved_other": "Predvolené hodnoty uložené. {{count}} hostov bolo aktualizovaných.",
     "appliedToHosts_one": "{{count}} host bol aktualizovaný s novými predvolenými hodnotami.",
-    "appliedToHosts_few": "{{count}} hostov bolo aktualizovaných s novými predvolenými hodnotami.",
-    "appliedToHosts_many": "{{count}} hostov bolo aktualizovaných s novými predvolenými hodnotami.",
     "appliedToHosts_other": "{{count}} hostov bolo aktualizovaných s novými predvolenými hodnotami.",
     "confirmChanges_one": "{{count}} host nasleduje tieto predvolené hodnoty a zmení sa.",
-    "confirmChanges_few": "{{count}} hostov nasleduje tieto predvolené hodnoty a zmenia sa.",
-    "confirmChanges_many": "{{count}} hostov nasleduje tieto predvolené hodnoty a zmenia sa.",
     "confirmChanges_other": "{{count}} hostov nasleduje tieto predvolené hodnoty a zmenia sa.",
     "resetDone_one": "{{count}} host teraz používa svoje predvolené hodnoty.",
-    "resetDone_few": "{{count}} hosty teraz používajú svoje predvolené hodnoty.",
-    "resetDone_many": "{{count}} hostov teraz používa svoje predvolené hodnoty.",
     "resetDone_other": "{{count}} hostov teraz používa svoje predvolené hodnoty.",
     "clear": "Vymazať",
     "reset": "Obnoviť",
@@ -2858,7 +2875,15 @@
     "saveFailed": "Nepodarilo sa uložiť predvolené hodnoty",
     "titleAdmin": "Predvolené hodnoty hostiteľa servera",
     "titleUser": "Moje predvolené hodnoty hostiteľa",
-    "editServerDefaults": "Upraviť predvolené hodnoty servera"
+    "editServerDefaults": "Upraviť predvolené hodnoty servera",
+    "saved_few": "Predvolené hodnoty uložené. {{count}} hostov bolo aktualizovaných.",
+    "saved_many": "Predvolené hodnoty uložené. {{count}} hostov bolo aktualizovaných.",
+    "appliedToHosts_few": "{{count}} hostov bolo aktualizovaných s novými predvolenými hodnotami.",
+    "appliedToHosts_many": "{{count}} hostov bolo aktualizovaných s novými predvolenými hodnotami.",
+    "confirmChanges_few": "{{count}} hostov nasleduje tieto predvolené hodnoty a zmenia sa.",
+    "confirmChanges_many": "{{count}} hostov nasleduje tieto predvolené hodnoty a zmenia sa.",
+    "resetDone_few": "{{count}} hosty teraz používajú svoje predvolené hodnoty.",
+    "resetDone_many": "{{count}} hostov teraz používa svoje predvolené hodnoty."
   },
   "panel": {
     "clearSearch": "Vymazať vyhľadávanie",
@@ -2876,30 +2901,37 @@
       "next": "Nasledujúca",
       "page": "Strana {{page}}",
       "pageOf": "Strana {{page}} z {{pages}}"
-    }
+    },
+    "view": "Zobrazenie"
   },
   "fields": {
     "secretSaved": "Uložené. Pre nahradenie zadajte novú hodnotu."
   },
   "manage": {
     "needsAttention_one": "Jedna vec vyžaduje pozornosť.",
-    "needsAttention_few": "{{count}} veci vyžadujú pozornosť.",
-    "needsAttention_many": "{{count}} vecí vyžaduje pozornosť.",
     "needsAttention_other": "{{count}} vecí vyžaduje pozornosť.",
     "hostCount_one": "{{count}} host",
-    "hostCount_few": "{{count}} hosty",
-    "hostCount_many": "{{count}} hostov",
     "hostCount_other": "{{count}} hostov",
     "credentialCount_one": "{{count}} poverenie",
-    "credentialCount_few": "{{count}} poverenia",
-    "credentialCount_many": "{{count}} poverení",
     "credentialCount_other": "{{count}} poverení",
     "ipFamilyDesc": "Ktorú adresu použiť, keď má názov hostiteľa adresy IPv4 aj IPv6. Nepoužíva sa cez preskakovací hostiteľ alebo proxy.",
     "ipFamilyLabel": "Verzia IP",
-    "moreOptions": "Viac možností",
     "proxyPathTarget": "cieľ",
     "cannotBeUndone": "Tento krok nemožno vrátiť späť.",
-    "hostCopyName": "{{name}} (kópia)"
+    "hostCopyName": "{{name}} (kópia)",
+    "errorAddressRequired": "Adresa je povinná.",
+    "errorPortRange": "Použite port v rozsahu od 1 do 65535.",
+    "ipFamilyPreferIpv4": "Preferovať IPv4",
+    "ipFamilyPreferIpv6": "Preferovať IPv6",
+    "ipFamilyIpv4": "Len IPv4",
+    "ipFamilyIpv6": "Len IPv6",
+    "needsAttention_few": "{{count}} veci vyžadujú pozornosť.",
+    "needsAttention_many": "{{count}} vecí vyžaduje pozornosť.",
+    "hostCount_few": "{{count}} hosty",
+    "hostCount_many": "{{count}} hostov",
+    "credentialCount_few": "{{count}} poverenia",
+    "credentialCount_many": "{{count}} poverení",
+    "moreOptions": "Viac možností"
   },
   "rbac": {
     "roles": {
@@ -3176,10 +3208,8 @@
         "cloudflareTunnelClientSecretDesc": "Voliteľná hlavička CF-Access-Client-Secret pre autentifikáciu Cloudflare Access.",
         "clipboardHttpWarning": "Nepodarilo sa čítať zo schránky. Niektoré prehliadače obmedzujú prístup k schránke mimo HTTPS. Skúste použiť Ctrl+V alebo spustite Termix cez HTTPS.",
         "connecting": "Pripájanie...",
-        "connectionLost": "Stratené spojenie",
         "requestAccess": "Požiadať o prístup",
         "verifyAccess": "Overiť",
-        "editHost": "Upraviť host",
         "connectionRejected": "Spojenie bolo serverom zamietnuté. Skontrolujte svoje prihlasovacie údaje a sieťovú konfiguráciu.",
         "connectionTimeout": "Časový limit spojenia vypršal",
         "hostKeyRejected": "Overenie SSH kľúča hostiteľa bolo zamietnuté. Spojenie bolo zrušené.",
@@ -3206,8 +3236,6 @@
         "sessionTakenOver": "Táto relácia bola otvorená v inom okne alebo karte.",
         "tmuxAttached": "Pripojení klienti",
         "tmuxAttachedCount_one": "{{count}} pripojený",
-        "tmuxAttachedCount_few": "{{count}} pripojené",
-        "tmuxAttachedCount_many": "{{count}} pripojených",
         "tmuxAttachedCount_other": "{{count}} pripojených",
         "tmuxCopyHint": "Upravte výber a stlačte Enter na skopírovanie do schránky",
         "tmuxCreateNew": "Spustiť novú reláciu",
@@ -3223,8 +3251,6 @@
         "tmuxTimeMinutes": "{{count}} min",
         "tmuxUnavailable": "tmux nie je nainštalovaný na vzdialenom hostiteľovi, prepíname na štandardný shell",
         "tmuxWindowCount_one": "{{count}} okno",
-        "tmuxWindowCount_few": "{{count}} okná",
-        "tmuxWindowCount_many": "{{count}} okien",
         "tmuxWindowCount_other": "{{count}} okien",
         "tmuxWindows": "Okná",
         "unknownError": "Vyskytla sa neznáma chyba",
@@ -3271,9 +3297,6 @@
           "connect": "Pripojiť",
           "cancelled": "Nezadalo sa žiadne používateľské meno"
         },
-        "connectingTo": "Pripájanie k {{target}}",
-        "connectionFailed": "Nepodarilo sa pripojiť",
-        "log": "Protokol",
         "pasteLinesTitle": "Vložiť viac riadkov?",
         "pasteLinesHint": "Tento shell môže spustiť každý riadok hneď po vložení.",
         "zoomIn": "Zväčšiť veľkosť písma",
@@ -3283,7 +3306,16 @@
         "find": "Nájsť",
         "alt": "Alt",
         "powershell": "PowerShell",
-        "wsl": "WSL"
+        "wsl": "WSL",
+        "connectionLost": "Stratené spojenie",
+        "editHost": "Upraviť host",
+        "tmuxAttachedCount_few": "{{count}} pripojené",
+        "tmuxAttachedCount_many": "{{count}} pripojených",
+        "tmuxWindowCount_few": "{{count}} okná",
+        "tmuxWindowCount_many": "{{count}} okien",
+        "connectingTo": "Pripájanie k {{target}}",
+        "connectionFailed": "Nepodarilo sa pripojiť",
+        "log": "Protokol"
       },
       "terminalToolbar": {
         "detachTmux": "Odpojiť tmux",
@@ -3297,6 +3329,8 @@
         "tools": "Nástroje"
       },
       "history": {
+        "host": "Hostiteľ",
+        "pickHost": "Vyberte hostiteľa",
         "noTerminalSelected": "Nie je vybraný žiadny terminál",
         "noTerminalSelectedHint": "Otvorte kartu SSH terminálu na zobrazenie histórie príkazov",
         "searchPlaceholder": "Hľadať v histórii...",
@@ -3305,14 +3339,14 @@
         "trackingDisabled": "Sledovanie histórie je vypnuté",
         "trackingDisabledHint": "Zapnite históriu príkazov na karte SSH terminálu tohto hostiteľa.",
         "commandCount_one": "{{count}} príkaz",
-        "commandCount_few": "{{count}} príkazy",
-        "commandCount_many": "{{count}} príkazov",
         "commandCount_other": "{{count}} príkazov",
         "deleteConfirm": "Odstrániť tento príkaz z histórie?",
         "clearAllConfirm": "Vymazať celú históriu príkazov pre tohoto hostiteľa?",
         "clearFailed": "Nepodarilo sa vymazať históriu",
         "deleteFailed": "Nepodarilo sa odstrániť príkaz",
-        "settingsTitle": "Nastavenia histórie"
+        "settingsTitle": "Nastavenia histórie",
+        "commandCount_few": "{{count}} príkazy",
+        "commandCount_many": "{{count}} príkazov"
       },
       "terminalPanels": {
         "settingsTitle": "Panely"
@@ -3840,8 +3874,6 @@
         "create": "Nové makro",
         "noMatches": "Žiadne makrá nevyhovujú.",
         "stepCount_one": "{{count}} krok",
-        "stepCount_few": "{{count}} kroky",
-        "stepCount_many": "{{count}} krokov",
         "stepCount_other": "{{count}} krokov",
         "back": "Späť na makrá",
         "name": "Názov",
@@ -3924,7 +3956,10 @@
         },
         "seconds": "sekúnd",
         "search": "Hľadať makrá",
-        "settingsTitle": "Nastavenia makier"
+        "settingsTitle": "Nastavenia makier",
+        "details": "Podrobnosti",
+        "stepCount_few": "{{count}} kroky",
+        "stepCount_many": "{{count}} krokov"
       },
       "errors": {
         "remoteServerRequired": "Vyžaduje sa vzdialený server. Pripojte vzdialený server v Nastaveniach, aby ste mohli použiť tento typ pripojenia."
@@ -3951,16 +3986,12 @@
           "pause": "Pozastaviť",
           "resume": "Pokračovať",
           "members_one": "{{count}} terminál",
-          "members_few": "{{count}} terminály",
-          "members_many": "{{count}} terminálov",
           "members_other": "{{count}} terminálov",
           "allOpen": "Všetky otvorené",
           "thisSplit": "Toto rozdelenie",
           "sameFolder": "Rovnaký priečinok",
           "offline": "Offline",
           "offlineCount_one": "{{count}} offline",
-          "offlineCount_few": "{{count}} offline",
-          "offlineCount_many": "{{count}} offline",
           "offlineCount_other": "{{count}} offline",
           "openMore": "Otvorte ďalší terminál pre vysielanie do neho",
           "compose": "Skladať",
@@ -3968,24 +3999,28 @@
           "send": "Odoslať",
           "pressEnter": "Stlačte Enter",
           "skipped_one": "Preskočený {{count}} terminál, ktorý je offline alebo sa pýta na heslo",
+          "skipped_other": "Preskočených {{count}} terminálov, ktoré sú offline alebo sa pýtajú na heslo",
+          "members_few": "{{count}} terminály",
+          "members_many": "{{count}} terminálov",
+          "offlineCount_few": "{{count}} offline",
+          "offlineCount_many": "{{count}} offline",
           "skipped_few": "Preskočené {{count}} terminály, ktoré sú offline alebo sa pýtajú na heslo",
-          "skipped_many": "Preskočených {{count}} terminálov, ktoré sú offline alebo sa pýtajú na heslo",
-          "skipped_other": "Preskočených {{count}} terminálov, ktoré sú offline alebo sa pýtajú na heslo"
+          "skipped_many": "Preskočených {{count}} terminálov, ktoré sú offline alebo sa pýtajú na heslo"
         },
         "fill": {
           "label": "Doplň heslo",
           "done_one": "Heslo bolo doplnené v {{count}} termináli",
-          "done_few": "Heslo bolo doplnené v {{count}} termináloch",
-          "done_many": "Heslo bolo doplnené v {{count}} termináloch",
           "done_other": "Heslo bolo doplnené v {{count}} termináloch",
           "noPassword_one": "Žiadne uložené heslo pre {{count}} terminál",
-          "noPassword_few": "Žiadne uložené heslo pre {{count}} terminály",
-          "noPassword_many": "Žiadne uložené heslo pre {{count}} terminálov",
           "noPassword_other": "Žiadne uložené heslo pre {{count}} terminálov",
           "notAsking_one": "{{count}} terminál sa nepýta na heslo",
+          "notAsking_other": "{{count}} terminálov sa nepýta na heslo",
+          "done_few": "Heslo bolo doplnené v {{count}} termináloch",
+          "done_many": "Heslo bolo doplnené v {{count}} termináloch",
+          "noPassword_few": "Žiadne uložené heslo pre {{count}} terminály",
+          "noPassword_many": "Žiadne uložené heslo pre {{count}} terminálov",
           "notAsking_few": "{{count}} terminály sa nepýtajú na heslo",
-          "notAsking_many": "{{count}} terminálov sa nepýta na heslo",
-          "notAsking_other": "{{count}} terminálov sa nepýta na heslo"
+          "notAsking_many": "{{count}} terminálov sa nepýta na heslo"
         },
         "find": {
           "all": "Hľadať vo všetkých termináloch",
@@ -4006,8 +4041,6 @@
           "delete": "Odstrániť pravidlo",
           "describeMatch": "Zodpovedá {{pattern}}",
           "describeQuiet_one": "Ticho po dobu {{count}} sekundy",
-          "describeQuiet_few": "Ticho po dobu {{count}} sekúnd",
-          "describeQuiet_many": "Ticho po dobu {{count}} sekúnd",
           "describeQuiet_other": "Ticho po dobu {{count}} sekúnd",
           "describeActivity": "Nový výstup na pozadí",
           "nameRequired": "Pravidlu zadajte názov",
@@ -4017,9 +4050,11 @@
           "fired": "{{rule}} na {{host}}",
           "saveFailed": "Nepodarilo sa uložiť pravidlá sledovania",
           "active_one": "{{count}} pravidlo sledovania zapnuté",
+          "active_other": "{{count}} pravidiel sledovania zapnutých",
+          "describeQuiet_few": "Ticho po dobu {{count}} sekúnd",
+          "describeQuiet_many": "Ticho po dobu {{count}} sekúnd",
           "active_few": "{{count}} pravidlá sledovania zapnuté",
-          "active_many": "{{count}} pravidiel sledovania zapnutých",
-          "active_other": "{{count}} pravidiel sledovania zapnutých"
+          "active_many": "{{count}} pravidiel sledovania zapnutých"
         },
         "output": {
           "save": "Uložiť výstup",
@@ -4216,15 +4251,11 @@
         "archiveExtractedSuccessfully": "{{name}} úspešne rozbalený",
         "extractFailed": "Rozbaľovanie zlyhalo",
         "extractProgressCount_one": "{{count}} súbor",
-        "extractProgressCount_few": "{{count}} súbory",
-        "extractProgressCount_many": "{{count}} súborov",
         "extractProgressCount_other": "{{count}} súborov",
         "extractProgressOf": "{{extracted}} z {{total}} súborov",
         "compressFile": "Komprimovať súbor",
         "compressFiles": "Komprimovať súbory",
         "compressFilesDesc_one": "Komprimovať {{count}} položku do archívu",
-        "compressFilesDesc_few": "Komprimovať {{count}} položky do archívu",
-        "compressFilesDesc_many": "Komprimovať {{count}} položiek do archívu",
         "compressFilesDesc_other": "Komprimovať {{count}} položiek do archívu",
         "archiveReadError": "Nepodarilo sa prečítať tento archív",
         "archiveEmpty": "Tento archív je prázdny",
@@ -4235,8 +4266,6 @@
         "andMoreFiles": "a {{count}} ďalších...",
         "compress": "Komprimovať",
         "compressingFiles_one": "Komprimuje sa {{count}} položka do {{name}}...",
-        "compressingFiles_few": "Komprimujú sa {{count}} položky do {{name}}...",
-        "compressingFiles_many": "Komprimuje sa {{count}} položiek do {{name}}...",
         "compressingFiles_other": "Komprimuje sa {{count}} položiek do {{name}}...",
         "filesCompressedSuccessfully": "{{name}} úspešne vytvorený",
         "compressFailed": "Kompresia zlyhala",
@@ -4257,12 +4286,8 @@
         "fileUploadedSuccessfully": "Súbor \"{{name}}\" úspešne nahraný",
         "failedToUploadFile": "Nahratie súboru zlyhalo",
         "uploadingFolderFiles_one": "Nahráva sa {{count}} súbor...",
-        "uploadingFolderFiles_few": "Nahrávajú sa {{count}} súbory...",
-        "uploadingFolderFiles_many": "Nahráva sa {{count}} súborov...",
         "uploadingFolderFiles_other": "Nahráva sa {{count}} súborov...",
         "uploadedFolderFiles_one": "Úspešne nahraný {{count}} súbor",
-        "uploadedFolderFiles_few": "Úspešne nahrané {{count}} súbory",
-        "uploadedFolderFiles_many": "Úspešne nahraných {{count}} súborov",
         "uploadedFolderFiles_other": "Úspešne nahraných {{count}} súborov",
         "uploadedFolderPartial": "Nahraných {{uploaded}} súborov, {{failed}} zlyhalo",
         "fileDownloadedSuccessfully": "Súbor \"{{name}}\" úspešne stiahnutý",
@@ -4274,8 +4299,6 @@
         "operationFailed": "Operácia {{operation}} pre {{name}} zlyhala: {{error}}",
         "failedToResolveSymlink": "Nepodarilo sa vyriešiť symbolický odkaz",
         "itemsDeletedSuccessfully_one": "Úspešne vymazaná {{count}} položka",
-        "itemsDeletedSuccessfully_few": "Úspešne vymazané {{count}} položky",
-        "itemsDeletedSuccessfully_many": "Úspešne vymazaných {{count}} položiek",
         "itemsDeletedSuccessfully_other": "Úspešne vymazaných {{count}} položiek",
         "failedToDeleteItems": "Nepodarilo sa odstrániť položky",
         "sudoPasswordRequired": "Vyžaduje sa heslo administrátora",
@@ -4296,12 +4319,8 @@
         "localRevealInFileManager": "Zobraziť v systémovom správcovi súborov",
         "localCannotOpenFolder": "Nepodarilo sa otvoriť priečinok",
         "localItemCount_one": "{{count}} položka",
-        "localItemCount_few": "{{count}} položky",
-        "localItemCount_many": "{{count}} položiek",
         "localItemCount_other": "{{count}} položiek",
         "localSelectedCount_one": "{{count}} vybraná",
-        "localSelectedCount_few": "{{count}} vybrané",
-        "localSelectedCount_many": "{{count}} vybraných",
         "localSelectedCount_other": "{{count}} vybraných",
         "back": "Späť",
         "forward": "Dopredu",
@@ -4320,40 +4339,26 @@
         "localDownloadFailed": "Sťahovanie zlyhalo",
         "localDownloadPartial": "Stiahnutých {{done}} súborov, {{failed}} zlyhalo",
         "localReplaceExistingPrompt_one": "{{count}} položka už v tejto priečinku existuje. Nahradiť ju?",
-        "localReplaceExistingPrompt_few": "{{count}} položky už v tomto priečinku existujú. Nahradiť ich?",
-        "localReplaceExistingPrompt_many": "{{count}} položiek už v tomto priečinku existuje. Nahradiť ich?",
         "localReplaceExistingPrompt_other": "{{count}} položiek už v tomto priečinku existuje. Nahradiť ich?",
         "localReplace": "Nahradiť",
         "localSkipExisting": "Preskočiť",
         "localSkippedExisting_one": "Preskočená {{count}} existujúca položka",
-        "localSkippedExisting_few": "Preskočené {{count}} existujúce položky",
-        "localSkippedExisting_many": "Preskočených {{count}} existujúcich položiek",
         "localSkippedExisting_other": "Preskočených {{count}} existujúcich položiek",
         "localUnsafeNamesSkipped_one": "Preskočená {{count}} položka, ktorej názov sa na tomto počítači nedá použiť",
-        "localUnsafeNamesSkipped_few": "Preskočené {{count}} položky, ktorých názvy sa na tomto počítači nedajú použiť",
-        "localUnsafeNamesSkipped_many": "Preskočených {{count}} položiek, ktorých názvy sa na tomto počítači nedajú použiť",
         "localUnsafeNamesSkipped_other": "Preskočených {{count}} položiek, ktorých názvy sa na tomto počítači nedajú použiť",
         "localOpen": "Otvoriť",
         "localOpenFolder": "Otvoriť priečinok",
         "localUploadToRemote": "Nahrať na server",
         "localUploadToRemoteMany_one": "Nahrať {{count}} položku na server",
-        "localUploadToRemoteMany_few": "Nahrať {{count}} položky na server",
-        "localUploadToRemoteMany_many": "Nahrať {{count}} položiek na server",
         "localUploadToRemoteMany_other": "Nahrať {{count}} položiek na server",
         "localMoveToTrash": "Presunúť do Kôša",
         "localMoveToTrashMany_one": "Presunúť {{count}} položku do Kôša",
-        "localMoveToTrashMany_few": "Presunúť {{count}} položky do Kôša",
-        "localMoveToTrashMany_many": "Presunúť {{count}} položiek do Kôša",
         "localMoveToTrashMany_other": "Presunúť {{count}} položiek do Kôša",
         "localTrashConfirmSingle": "Presunúť \"{{name}}\" do Kôša?",
         "localTrashConfirmFolder": "Presunúť priečinok \"{{name}}\" a všetok jeho obsah do Kôša?",
         "localTrashConfirmMany_one": "Presunúť {{count}} položku do Kôša?",
-        "localTrashConfirmMany_few": "Presunúť {{count}} položky do Kôša?",
-        "localTrashConfirmMany_many": "Presunúť {{count}} položiek do Kôša?",
         "localTrashConfirmMany_other": "Presunúť {{count}} položiek do Kôša?",
         "localTrashed_one": "Presunutá {{count}} položka do Kôša",
-        "localTrashed_few": "Presunuté {{count}} položky do Kôša",
-        "localTrashed_many": "Presunutých {{count}} položiek do Kôša",
         "localTrashed_other": "Presunutých {{count}} položiek do Kôša",
         "localTrashFailed": "Nepodarilo sa presunúť do Kôša",
         "localRenameFailed": "Premenovanie zlyhalo",
@@ -4387,33 +4392,19 @@
         "properties": "Vlastnosti",
         "refresh": "Obnoviť",
         "downloadFiles_one": "Stiahnuť {{count}} súbor do prehliadača",
-        "downloadFiles_few": "Stiahnuť {{count}} súbory do prehliadača",
-        "downloadFiles_many": "Stiahnuť {{count}} súborov do prehliadača",
         "downloadFiles_other": "Stiahnuť {{count}} súborov do prehliadača",
         "copyFiles_one": "Kopírovať {{count}} položku",
-        "copyFiles_few": "Kopírovať {{count}} položky",
-        "copyFiles_many": "Kopírovať {{count}} položiek",
         "copyFiles_other": "Kopírovať {{count}} položiek",
         "cutFiles_one": "Vystrihnúť {{count}} položku",
-        "cutFiles_few": "Vystrihnúť {{count}} položky",
-        "cutFiles_many": "Vystrihnúť {{count}} položiek",
         "cutFiles_other": "Vystrihnúť {{count}} položiek",
         "deleteFiles_one": "Vymazať {{count}} položku",
-        "deleteFiles_few": "Vymazať {{count}} položky",
-        "deleteFiles_many": "Vymazať {{count}} položiek",
         "deleteFiles_other": "Vymazať {{count}} položiek",
         "filesCopiedToClipboard_one": "{{count}} položka skopírovaná do schránky",
-        "filesCopiedToClipboard_few": "{{count}} položky skopírované do schránky",
-        "filesCopiedToClipboard_many": "{{count}} položiek skopírovaných do schránky",
         "filesCopiedToClipboard_other": "{{count}} položiek skopírovaných do schránky",
         "filesCutToClipboard_one": "{{count}} položka vystrihnutá do schránky",
-        "filesCutToClipboard_few": "{{count}} položky vystrihnuté do schránky",
-        "filesCutToClipboard_many": "{{count}} položiek vystrihnutých do schránky",
         "filesCutToClipboard_other": "{{count}} položiek vystrihnutých do schránky",
         "pathCopiedToClipboard": "Cesta skopírovaná do schránky",
         "pathsCopiedToClipboard_one": "{{count}} cesta skopírovaná do schránky",
-        "pathsCopiedToClipboard_few": "{{count}} cesty skopírované do schránky",
-        "pathsCopiedToClipboard_many": "{{count}} ciest skopírovaných do schránky",
         "pathsCopiedToClipboard_other": "{{count}} ciest skopírovaných do schránky",
         "failedToCopyPath": "Nepodarilo sa skopírovať cestu do schránky",
         "copyFolderLink": "Kopírovať odkaz na priečinok",
@@ -4421,8 +4412,6 @@
         "folderLinkCopied": "Odkaz na priečinok skopírovaný do schránky",
         "failedToCopyFolderLink": "Nepodarilo sa skopírovať odkaz na priečinok",
         "movedItems_one": "Presunutá {{count}} položka",
-        "movedItems_few": "Presunuté {{count}} položky",
-        "movedItems_many": "Presunutých {{count}} položiek",
         "movedItems_other": "Presunutých {{count}} položiek",
         "itemRenamedSuccessfully": "{{type}} úspešne premenované",
         "failedToRenameItem": "Nepodarilo sa premenovať položku",
@@ -4445,18 +4434,12 @@
         "failedToSaveFile": "Nepodarilo sa uložiť súbor",
         "confirmDeleteSingleItem": "Odstrániť \"{{name}}\"?",
         "confirmDeleteMultipleItems_one": "Odstrániť {{count}} položku?",
-        "confirmDeleteMultipleItems_few": "Odstrániť {{count}} položky?",
-        "confirmDeleteMultipleItems_many": "Odstrániť {{count}} položiek?",
         "confirmDeleteMultipleItems_other": "Odstrániť {{count}} položiek?",
         "confirmDeleteMultipleItemsWithFolders_one": "Odstrániť {{count}} položku? Toto zahŕňa adresár a jeho obsah.",
-        "confirmDeleteMultipleItemsWithFolders_few": "Odstrániť {{count}} položky? Toto zahŕňa adresáre a ich obsah.",
-        "confirmDeleteMultipleItemsWithFolders_many": "Odstrániť {{count}} položiek? Toto zahŕňa adresáre a ich obsah.",
         "confirmDeleteMultipleItemsWithFolders_other": "Odstrániť {{count}} položiek? Toto zahŕňa adresáre a ich obsah.",
         "confirmDeleteFolder": "Odstrániť adresár \"{{name}}\" a všetok jeho obsah?",
         "moveToTrashWarning": "Presunie sa do Kôša Termix a môže byť obnovený, kým neuplynie doba uchovávania.",
         "itemsMovedToTrash_one": "{{count}} položka presunutá do Kôša",
-        "itemsMovedToTrash_few": "{{count}} položky presunuté do Kôša",
-        "itemsMovedToTrash_many": "{{count}} položiek presunutých do Kôša",
         "itemsMovedToTrash_other": "{{count}} položiek presunutých do Kôša",
         "deletingItems": "Mazanie: {{done}} / {{total}}. Počkajte, kým sa dokončí, skôr než niečo vložíte alebo nahrajete.",
         "movingToTrash": "Presúvanie do Kôša: {{done}} / {{total}}. Počkajte, kým sa dokončí, skôr než niečo vložíte alebo nahrajete.",
@@ -4511,14 +4494,10 @@
         "pasteFailed": "Vloženie zlyhalo",
         "noUndoableActions": "Žiadne vratné akcie",
         "undoCopySuccess_one": "Spätná operácia kopírovania: Vymazaný {{count}} skopírovaný súbor",
-        "undoCopySuccess_few": "Spätná operácia kopírovania: Vymazané {{count}} skopírované súbory",
-        "undoCopySuccess_many": "Spätná operácia kopírovania: Vymazaných {{count}} skopírovaných súborov",
         "undoCopySuccess_other": "Spätná operácia kopírovania: Vymazaných {{count}} skopírovaných súborov",
         "undoCopyFailedDelete": "Vrátenie zlyhalo: Nepodarilo sa odstrániť žiadne skopírované súbory",
         "undoCopyFailedNoInfo": "Vrátenie zlyhalo: Nepodarilo sa nájsť informácie o skopírovaných súboroch",
         "undoMoveSuccess_one": "Spätná operácia presunu: Presunutý {{count}} súbor späť na pôvodné miesto",
-        "undoMoveSuccess_few": "Spätná operácia presunu: Presunuté {{count}} súbory späť na pôvodné miesto",
-        "undoMoveSuccess_many": "Spätná operácia presunu: Presunutých {{count}} súborov späť na pôvodné miesto",
         "undoMoveSuccess_other": "Spätná operácia presunu: Presunutých {{count}} súborov späť na pôvodné miesto",
         "undoMoveFailedMove": "Vrátenie zlyhalo: Nepodarilo sa presunúť žiadne súbory späť",
         "undoMoveFailedNoInfo": "Vrátenie zlyhalo: Nepodarilo sa nájsť informácie o presunutých súboroch",
@@ -4569,8 +4548,6 @@
         "shortcutAddedSuccessfully": "Skratka priečinka „{{name}}“ bola úspešne pridaná",
         "addShortcutFailed": "Nepodarilo sa pridať skratku",
         "operationCompleted_one": "{{operation}} {{count}} položka",
-        "operationCompleted_few": "{{operation}} {{count}} položky",
-        "operationCompleted_many": "{{operation}} {{count}} položiek",
         "operationCompleted_other": "{{operation}} {{count}} položiek",
         "downloadFileSuccess": "Súbor {{name}} bol úspešne stiahnutý",
         "downloadFileFailed": "Sťahovanie zlyhalo",
@@ -4579,8 +4556,6 @@
         "moveTo": "Presunúť do {{name}}",
         "diffCompareWith": "Porovnať rozdiely s {{name}}",
         "dragOutsideToDownload_one": "Ťahajte mimo okno na stiahnutie ({{count}} súbor)",
-        "dragOutsideToDownload_few": "Ťahajte mimo okno na stiahnutie ({{count}} súbory)",
-        "dragOutsideToDownload_many": "Ťahajte mimo okno na stiahnutie ({{count}} súborov)",
         "dragOutsideToDownload_other": "Ťahajte mimo okno na stiahnutie ({{count}} súborov)",
         "newFolderDefault": "NovýPriečinok",
         "newFileDefault": "NovýSúbor.txt",
@@ -4652,16 +4627,12 @@
         "loadingPage": "Načítavanie stránky...",
         "cancel": "Zrušiť",
         "copiedItems_one": "Skopírovaná {{count}} položka",
-        "copiedItems_few": "Skopírované {{count}} položky",
-        "copiedItems_many": "Skopírovaných {{count}} položiek",
         "copiedItems_other": "Skopírovaných {{count}} položiek",
         "deleteCopiedFileFailed": "Nepodarilo sa vymazať kópiu {{name}}: {{error}}",
         "moveBackFileFailed": "Nepodarilo sa vrátiť {{name}} späť: {{error}}",
         "terminal": "Terminál: {{host}} ({{path}})",
         "dragToDesktop": "Ťahanie {{name}} na plochu",
         "dragFilesToDesktop_one": "Ťahanie {{count}} súboru na plochu",
-        "dragFilesToDesktop_few": "Ťahanie {{count}} súborov na plochu",
-        "dragFilesToDesktop_many": "Ťahanie {{count}} súborov na plochu",
         "dragFilesToDesktop_other": "Ťahanie {{count}} súborov na plochu",
         "folderDragUnsupported": "Ťahanie priečinkov na plochu zatiaľ nie je podporované",
         "saveToDesktopFailed": "Uloženie zlyhalo: {{error}}",
@@ -4672,8 +4643,6 @@
         "savedToDownloads": "Váš prehliadač uloží súbor do priečinka Stiahnuté",
         "savedFile": "Uložené {{name}}",
         "savedFilesZip_one": "Uložený {{count}} súbor do zip archívu",
-        "savedFilesZip_few": "Uložené {{count}} súbory do zip archívu",
-        "savedFilesZip_many": "Uložených {{count}} súborov do zip archívu",
         "savedFilesZip_other": "Uložených {{count}} súborov do zip archívu",
         "dropFileTooLarge": "{{name}} je príliš veľký. Limit je {{size}} MB.",
         "dropFileTypeNotAllowed": "{{name}} je typ súboru, ktorý tu nie je povolený",
@@ -4707,17 +4676,88 @@
           "ftp": "FTP",
           "webdav": "WebDAV",
           "smb": "SMB"
-        }
+        },
+        "extractProgressCount_few": "{{count}} súbory",
+        "extractProgressCount_many": "{{count}} súborov",
+        "compressFilesDesc_few": "Komprimovať {{count}} položky do archívu",
+        "compressFilesDesc_many": "Komprimovať {{count}} položiek do archívu",
+        "compressingFiles_few": "Komprimujú sa {{count}} položky do {{name}}...",
+        "compressingFiles_many": "Komprimuje sa {{count}} položiek do {{name}}...",
+        "uploadingFolderFiles_few": "Nahrávajú sa {{count}} súbory...",
+        "uploadingFolderFiles_many": "Nahráva sa {{count}} súborov...",
+        "uploadedFolderFiles_few": "Úspešne nahrané {{count}} súbory",
+        "uploadedFolderFiles_many": "Úspešne nahraných {{count}} súborov",
+        "itemsDeletedSuccessfully_few": "Úspešne vymazané {{count}} položky",
+        "itemsDeletedSuccessfully_many": "Úspešne vymazaných {{count}} položiek",
+        "localItemCount_few": "{{count}} položky",
+        "localItemCount_many": "{{count}} položiek",
+        "localSelectedCount_few": "{{count}} vybrané",
+        "localSelectedCount_many": "{{count}} vybraných",
+        "localReplaceExistingPrompt_few": "{{count}} položky už v tomto priečinku existujú. Nahradiť ich?",
+        "localReplaceExistingPrompt_many": "{{count}} položiek už v tomto priečinku existuje. Nahradiť ich?",
+        "localSkippedExisting_few": "Preskočené {{count}} existujúce položky",
+        "localSkippedExisting_many": "Preskočených {{count}} existujúcich položiek",
+        "localUnsafeNamesSkipped_few": "Preskočené {{count}} položky, ktorých názvy sa na tomto počítači nedajú použiť",
+        "localUnsafeNamesSkipped_many": "Preskočených {{count}} položiek, ktorých názvy sa na tomto počítači nedajú použiť",
+        "localUploadToRemoteMany_few": "Nahrať {{count}} položky na server",
+        "localUploadToRemoteMany_many": "Nahrať {{count}} položiek na server",
+        "localMoveToTrashMany_few": "Presunúť {{count}} položky do Kôša",
+        "localMoveToTrashMany_many": "Presunúť {{count}} položiek do Kôša",
+        "localTrashConfirmMany_few": "Presunúť {{count}} položky do Kôša?",
+        "localTrashConfirmMany_many": "Presunúť {{count}} položiek do Kôša?",
+        "localTrashed_few": "Presunuté {{count}} položky do Kôša",
+        "localTrashed_many": "Presunutých {{count}} položiek do Kôša",
+        "downloadFiles_few": "Stiahnuť {{count}} súbory do prehliadača",
+        "downloadFiles_many": "Stiahnuť {{count}} súborov do prehliadača",
+        "copyFiles_few": "Kopírovať {{count}} položky",
+        "copyFiles_many": "Kopírovať {{count}} položiek",
+        "cutFiles_few": "Vystrihnúť {{count}} položky",
+        "cutFiles_many": "Vystrihnúť {{count}} položiek",
+        "deleteFiles_few": "Vymazať {{count}} položky",
+        "deleteFiles_many": "Vymazať {{count}} položiek",
+        "filesCopiedToClipboard_few": "{{count}} položky skopírované do schránky",
+        "filesCopiedToClipboard_many": "{{count}} položiek skopírovaných do schránky",
+        "filesCutToClipboard_few": "{{count}} položky vystrihnuté do schránky",
+        "filesCutToClipboard_many": "{{count}} položiek vystrihnutých do schránky",
+        "pathsCopiedToClipboard_few": "{{count}} cesty skopírované do schránky",
+        "pathsCopiedToClipboard_many": "{{count}} ciest skopírovaných do schránky",
+        "movedItems_few": "Presunuté {{count}} položky",
+        "movedItems_many": "Presunutých {{count}} položiek",
+        "confirmDeleteMultipleItems_few": "Odstrániť {{count}} položky?",
+        "confirmDeleteMultipleItems_many": "Odstrániť {{count}} položiek?",
+        "confirmDeleteMultipleItemsWithFolders_few": "Odstrániť {{count}} položky? Toto zahŕňa adresáre a ich obsah.",
+        "confirmDeleteMultipleItemsWithFolders_many": "Odstrániť {{count}} položiek? Toto zahŕňa adresáre a ich obsah.",
+        "itemsMovedToTrash_few": "{{count}} položky presunuté do Kôša",
+        "itemsMovedToTrash_many": "{{count}} položiek presunutých do Kôša",
+        "undoCopySuccess_few": "Spätná operácia kopírovania: Vymazané {{count}} skopírované súbory",
+        "undoCopySuccess_many": "Spätná operácia kopírovania: Vymazaných {{count}} skopírovaných súborov",
+        "undoMoveSuccess_few": "Spätná operácia presunu: Presunuté {{count}} súbory späť na pôvodné miesto",
+        "undoMoveSuccess_many": "Spätná operácia presunu: Presunutých {{count}} súborov späť na pôvodné miesto",
+        "operationCompleted_few": "{{operation}} {{count}} položky",
+        "operationCompleted_many": "{{operation}} {{count}} položiek",
+        "dragOutsideToDownload_few": "Ťahajte mimo okno na stiahnutie ({{count}} súbory)",
+        "dragOutsideToDownload_many": "Ťahajte mimo okno na stiahnutie ({{count}} súborov)",
+        "copiedItems_few": "Skopírované {{count}} položky",
+        "copiedItems_many": "Skopírovaných {{count}} položiek",
+        "dragFilesToDesktop_few": "Ťahanie {{count}} súborov na plochu",
+        "dragFilesToDesktop_many": "Ťahanie {{count}} súborov na plochu",
+        "savedFilesZip_few": "Uložené {{count}} súbory do zip archívu",
+        "savedFilesZip_many": "Uložených {{count}} súborov do zip archívu"
       },
       "sftpTransfer": {
         "title": "SFTP",
+        "move": "Presunúť",
+        "copy": "Kopírovať",
+        "moveTo": "Presunúť do {{name}}",
+        "sendLabel": "Odoslať do {{name}}",
+        "hosts": "Hostitelia",
+        "actionFailed": "Akcia zlyhala",
+        "destinationInsideSource": "Cieľ nemôže byť vnútri vybranej zdrojovej cesty.",
         "description": "Prenos súborov medzi dvoma SSH hostiteľmi.",
         "sourceServer": "Zdrojový server",
         "destinationServer": "Cieľový server",
         "selectHost": "Vybrať hostiteľa",
         "noHostSelected": "Nie je vybraný žiadny hostiteľ",
-        "move": "Presunúť",
-        "copy": "Kopírovať",
         "upload": "Nahrať",
         "itemsSelected_one": "{{count}} vybraná položka",
         "itemsSelected_few": "{{count}} vybrané položky",
@@ -4746,7 +4786,6 @@
         "save": "Uložiť",
         "folderCreated": "Adresár vytvorený",
         "itemRenamed": "Položka premenovaná",
-        "actionFailed": "Akcia zlyhala",
         "itemsDeleted_one": "{{count}} položka odstránená",
         "itemsDeleted_few": "{{count}} položky odstránené",
         "itemsDeleted_many": "{{count}} položka odstránená",
@@ -4755,8 +4794,7 @@
         "permissionsUpdated": "Oprávnenia aktualizované",
         "noRemoteSessionConnected": "Nie je pripojená žiadna vzdialená relácia",
         "failedToListFiles": "Zoznamovanie súborov zlyhalo",
-        "failedToRefresh": "Obnovovanie zlyhalo",
-        "destinationInsideSource": "Cieľ nemôže byť vnútri vybranej zdrojovej cesty."
+        "failedToRefresh": "Obnovovanie zlyhalo"
       },
       "hosts": {
         "fileManager": "Správca súborov",
@@ -4783,8 +4821,6 @@
         "confirmMove": "Presunúť",
         "copyFolderToHost": "Kopírovať priečinok na hostiteľa…",
         "copyItemsToHost_one": "Kopírovanie {{count}} položky na hostiteľa…",
-        "copyItemsToHost_few": "Kopírovanie {{count}} položiek na hostiteľa…",
-        "copyItemsToHost_many": "Kopírovanie {{count}} položiek na hostiteľa…",
         "copyItemsToHost_other": "Kopírovanie {{count}} položiek na hostiteľa…",
         "copyToHost": "Kopírovať na hostiteľa…",
         "destinationPath": "Cieľová cesta",
@@ -4796,8 +4832,6 @@
         "hostDisconnected": "Nie je pripojené",
         "hostReady": "Pripravené",
         "itemsSummary_one": "{{count}} položka",
-        "itemsSummary_few": "{{count}} položky",
-        "itemsSummary_many": "{{count}} položiek",
         "itemsSummary_other": "{{count}} položiek",
         "jumpHostLimitation": "Oba hostitelia musia byť dostupné z servera Termix. Priame smerovanie medzi hostiteľmi nie je podporované.",
         "methodAuto": "Automaticky",
@@ -4834,8 +4868,6 @@
         "metricsVerify": "Overené SHA-256: {{duration}}",
         "moveFolderToHost": "Presunúť priečinok na hostiteľa…",
         "moveItemsToHost_one": "Presúvanie {{count}} položky na hostiteľa…",
-        "moveItemsToHost_few": "Presúvanie {{count}} položiek na hostiteľa…",
-        "moveItemsToHost_many": "Presúvanie {{count}} položiek na hostiteľa…",
         "moveItemsToHost_other": "Presúvanie {{count}} položiek na hostiteľa…",
         "moveToHost": "Presunúť na hostiteľa…",
         "noHostsConnected": "Nie sú dostupné žiadne iné hostitelia so Správcu súborov.",
@@ -4843,8 +4875,6 @@
         "parallelSegmentsHint": "Veľké súbory sa rozdelia na časti o veľkosti 256 MB. Viacero pruhov používa samostatné pripojenia (ako keby ste spustili niekoľko prenosov) pre vyšší celkový priepustnosť.",
         "parallelSegmentsLabel": "Paralelné prenosové pruhy",
         "parallelSegmentsOption_one": "{{count}} pruh",
-        "parallelSegmentsOption_few": "{{count}} pruhy",
-        "parallelSegmentsOption_many": "{{count}} pruhov",
         "parallelSegmentsOption_other": "{{count}} pruhov",
         "progressBenchmarking": "Výber najrýchlejšej prenosovej trasy…",
         "progressBytes": "{{transferred}} / {{total}}",
@@ -4873,7 +4903,15 @@
         "transferSuccess": "Prenos dokončený",
         "metricsHopSourceRead": "Zdroj → server: {{throughput}}",
         "metricsHopDestSftpWrite": "Server → cieľ (SFTP): {{throughput}}",
-        "metricsHopDestLocalWrite": "Server → cieľ (lokálne): {{throughput}}"
+        "metricsHopDestLocalWrite": "Server → cieľ (lokálne): {{throughput}}",
+        "copyItemsToHost_few": "Kopírovanie {{count}} položiek na hostiteľa…",
+        "copyItemsToHost_many": "Kopírovanie {{count}} položiek na hostiteľa…",
+        "itemsSummary_few": "{{count}} položky",
+        "itemsSummary_many": "{{count}} položiek",
+        "moveItemsToHost_few": "Presúvanie {{count}} položiek na hostiteľa…",
+        "moveItemsToHost_many": "Presúvanie {{count}} položiek na hostiteľa…",
+        "parallelSegmentsOption_few": "{{count}} pruhy",
+        "parallelSegmentsOption_many": "{{count}} pruhov"
       },
       "plugin": {
         "name": "Správca súborov",
@@ -5018,7 +5056,6 @@
           "fnToggle": "Funkčné klávesy",
           "zoomIn": "Priblížiť",
           "zoomOut": "Oddialiť",
-          "resetZoom": "Obnoviť priblíženie",
           "fitToScreen": "Prispôsobiť obrazovke",
           "switchToTrackpad": "Prepnúť na režim touchpadu (presúvanie kurzora ťahaním, kliknutie ťuknutím)",
           "switchToTouch": "Prepnúť na dotykový režim (kliknutie priamym ťuknutím na cieľ)",
@@ -5041,7 +5078,8 @@
             "paste": "Vložiť",
             "viewOnly": "Iba na zobrazenie",
             "keys": "Klávesy",
-            "monitors": "Monitory"
+            "monitors": "Monitory",
+            "share": "Zdieľaný adresár"
           },
           "hints": {
             "files": "Zobrazí sa po zapnutí RDP jednotky",
@@ -5076,7 +5114,9 @@
           "choicesReconnect": "Zmena týchto nastavení znova pripojí reláciu",
           "fullScreen": "Celá obrazovka",
           "exitFullScreen": "Opustiť celú obrazovku",
-          "monitor": "Monitor {{number}}"
+          "disconnect": "Odpojiť",
+          "monitor": "Monitor {{number}}",
+          "resetZoom": "Obnoviť priblíženie"
         },
         "disabled": "Vzdialená plocha je vypnutá. Správca ju môže zapnúť v Nastaveniach.",
         "rustdesk": {
@@ -5115,7 +5155,6 @@
           "remoteApp": "RemoteApp",
           "clipboard": "Schránka",
           "sessionRecording": "Záznam relácie",
-          "wakeOnLan": "Wake-on-LAN",
           "vncSettings": "Nastavenia VNC",
           "terminalSettings": "Nastavenia terminálu",
           "rdpPort": "Port RDP",
@@ -5155,10 +5194,6 @@
           "workingDirectory": "Pracovný adresár",
           "arguments": "Argumenty",
           "normalizeLineEndings": "Normalizovať konce riadkov",
-          "macAddress": "MAC adresa",
-          "broadcastAddress": "Vysielacia adresa",
-          "udpPort": "UDP port",
-          "waitTimeS": "Čakacia doba (s)",
           "driveName": "Názov jednotky",
           "ignoreCertificate": "Ignorovať certifikát",
           "ignoreCertificateDesc": "Povoliť pripojenie k hostiteľom s vlastnými certifikátmi",
@@ -5200,8 +5235,6 @@
           "enableTouchDesc": "Povoliť presmerovanie dotykového vstupu | Iba s externým guacd",
           "consoleSession": "Konzolová relácia",
           "consoleSessionDesc": "Pripojiť sa ku konzole (relácia 0) namiesto novej relácie",
-          "sendWolPacket": "Poslať WOL paket",
-          "sendWolPacketDesc": "Poslať magický paket na prebudenie tohto hostiteľa pred pripojením",
           "disableCopy": "Zakázať kopírovanie",
           "disableCopyDesc": "Zakázať kopírovanie textu zo vzdialenej relácie",
           "disablePaste": "Zakázať vkladanie",
@@ -5256,7 +5289,14 @@
           "ardPort": "ARD Port",
           "ardPassword": "Heslo macOS",
           "ardUsername": "Meno používateľa macOS",
-          "ardLeaveBlank": "Nechajte prázdne pre heslo iba pre VNC"
+          "ardLeaveBlank": "Nechajte prázdne pre heslo iba pre VNC",
+          "wakeOnLan": "Wake-on-LAN",
+          "macAddress": "MAC adresa",
+          "broadcastAddress": "Vysielacia adresa",
+          "udpPort": "UDP port",
+          "waitTimeS": "Čakacia doba (s)",
+          "sendWolPacket": "Poslať WOL paket",
+          "sendWolPacketDesc": "Poslať magický paket na prebudenie tohto hostiteľa pred pripojením"
         },
         "remoteDesktop": "Vzdialená plocha",
         "tabRdp": "RDP",
@@ -5665,8 +5705,6 @@
         "logsDownloaded": "Záznamy boli úspešne stiahnuté",
         "copyLogs": "Kopírovať záznamy",
         "logsCopied_one": "Skopírovaný {{count}} riadok",
-        "logsCopied_few": "Skopírované {{count}} riadky",
-        "logsCopied_many": "Skopírovaných {{count}} riadkov",
         "logsCopied_other": "Skopírovaných {{count}} riadkov",
         "failedToCopyLogs": "Nepodarilo sa skopírovať záznamy",
         "last50": "Posledných 50",
@@ -5692,6 +5730,7 @@
         "loadingStats": "Načítavajú sa štatistiky...",
         "errorLoadingStats": "Chyba pri načítavaní štatistík",
         "noStatsAvailable": "Nie sú dostupné žiadne štatistiky",
+        "usage": "Využitie",
         "cpuUsage": "Využitie CPU",
         "current": "Aktuálne",
         "memoryUsage": "Využitie pamäte",
@@ -5849,6 +5888,7 @@
         "updates": {
           "badge": "Aktualizácia",
           "update": "Aktualizovať kontajner",
+          "updateAll": "Aktualizovať všetky",
           "check": "Skontrolovať aktualizácie",
           "available": "Dostupných {{count}} aktualizácií. Skontrolovať znova",
           "found": "{{count}} obrazov má aktualizácie",
@@ -5919,8 +5959,6 @@
         "follow": "Sledovať",
         "lastLines": "Posledných {{count}} riadkov",
         "lineCount_one": "{{count}} riadok",
-        "lineCount_few": "{{count}} riadky",
-        "lineCount_many": "{{count}} riadkov",
         "lineCount_other": "{{count}} riadkov",
         "linesShown": "{{shown}} z {{total}} riadkov",
         "unavailable": {
@@ -5947,7 +5985,11 @@
             "title": "Docker je pre tohoto hostiteľa vypnutý",
             "hint": "Zapnite Docker v nastaveniach Dockeru hostiteľa."
           }
-        }
+        },
+        "logsCopied_few": "Skopírované {{count}} riadky",
+        "logsCopied_many": "Skopírovaných {{count}} riadkov",
+        "lineCount_few": "{{count}} riadky",
+        "lineCount_many": "{{count}} riadkov"
       },
       "nav": {
         "docker": "Docker"
@@ -6037,9 +6079,9 @@
         "summary": "{{running}} z {{total}} kontajnerov beží",
         "counts": "{{running}} beží | {{stopped}} zastavené",
         "unhealthy_one": "{{count}} nefunkčný",
+        "unhealthy_other": "{{count}} nefunkčných",
         "unhealthy_few": "{{count}} nefunkčné",
-        "unhealthy_many": "{{count}} nefunkčných",
-        "unhealthy_other": "{{count}} nefunkčných"
+        "unhealthy_many": "{{count}} nefunkčných"
       },
       "operations": {
         "list": {
@@ -6240,18 +6282,12 @@
       "confirmRunMessage": "Spustiť „{{name}}“?",
       "confirmRunButton": "Spustiť",
       "runSuccess_one": "Spustený \"{{name}}\" na {{count}} termináli",
-      "runSuccess_few": "Spustený \"{{name}}\" na {{count}} termináloch",
-      "runSuccess_many": "Spustený \"{{name}}\" na {{count}} termináloch",
       "runSuccess_other": "Spustený \"{{name}}\" na {{count}} termináloch",
       "pasteSuccess_one": "Vložený \"{{name}}\" do {{count}} terminálu",
-      "pasteSuccess_few": "Vložený \"{{name}}\" do {{count}} terminálov",
-      "pasteSuccess_many": "Vložený \"{{name}}\" do {{count}} terminálov",
       "pasteSuccess_other": "Vložený \"{{name}}\" do {{count}} terminálov",
       "admin": {
         "tabTitle": "Útržky",
         "count_one": "{{count}} snippet",
-        "count_few": "{{count}} snippetov",
-        "count_many": "{{count}} snippetov",
         "count_other": "{{count}} snippetov",
         "add": "Pridať útržok",
         "reload": "Obnoviť",
@@ -6266,7 +6302,9 @@
         "saved": "Útržok bol uložený",
         "saveFailed": "Nepodarilo sa uložiť útržok",
         "saving": "Ukladá sa...",
-        "save": "Uložiť"
+        "save": "Uložiť",
+        "count_few": "{{count}} snippetov",
+        "count_many": "{{count}} snippetov"
       },
       "settingsTitle": "Nastavenia útržkov",
       "typeCommandHint": "Spustí sa v aktívnom termináli.",
@@ -6336,8 +6374,6 @@
       "executionSuccess": "Úspech",
       "executionFailed": "Zlyhanie",
       "directRunSuccess_one": "Spustený \"{{name}}\" na {{count}} hostovi",
-      "directRunSuccess_few": "Spustený \"{{name}}\" na {{count}} hostoch",
-      "directRunSuccess_many": "Spustený \"{{name}}\" na {{count}} hostoch",
       "directRunSuccess_other": "Spustený \"{{name}}\" na {{count}} hostoch",
       "directRunPartialFail": "\"{{name}}\" zlyhal na niektorých hostiteľských serveroch",
       "reorderFailed": "Nepodarilo sa zoradiť útržky",
@@ -6352,8 +6388,6 @@
       "shareWithCount": "Zdieľať s {{count}}",
       "shareFolderHint": "Zdieľa každý útržok v tomto priečinku. Útržky pridané neskôr sa nezdieľajú automaticky.",
       "shareFolderSummary_one": "Zdieľaný {{count}} snippet v tejto priečinku",
-      "shareFolderSummary_few": "Zdieľaných {{count}} snippetov v tomto priečinku",
-      "shareFolderSummary_many": "Zdieľaných {{count}} snippetov v tomto priečinku",
       "shareFolderSummary_other": "Zdieľaných {{count}} snippetov v tomto priečinku",
       "grantedBy": "Udelené od",
       "expired": "Vypršal",
@@ -6456,8 +6490,6 @@
       "runOnHosts": "Spustiť na hostiteľoch",
       "runOnHostsTitle": "Spustiť {{name}} na hostiteľoch",
       "runOnHostsStart_one": "Spustiť na {{count}} hostiteľovi",
-      "runOnHostsStart_few": "Spustiť na {{count}} hostiteľoch",
-      "runOnHostsStart_many": "Spustiť na {{count}} hostiteľoch",
       "runOnHostsStart_other": "Spustiť na {{count}} hostiteľoch",
       "runOnHostsHint": "Spustí sa cez SSH na každom hostiteľovi bez terminálu. Výsledky sa zobrazia v sekcii Spustenia.",
       "moveUp": "Posunúť hore",
@@ -6503,9 +6535,24 @@
         }
       },
       "runsInTerminals_one": "Spustí sa v {{count}} vybranom termináli",
+      "runsInTerminals_other": "Spustí sa v {{count}} vybraných termináloch",
+      "shareTo": "Používatelia a role",
+      "picker": {
+        "selectAll": "Vybrať všetko",
+        "noMatches": "Žiadny hostiteľ nezodpovedá"
+      },
+      "runSuccess_few": "Spustený \"{{name}}\" na {{count}} termináloch",
+      "runSuccess_many": "Spustený \"{{name}}\" na {{count}} termináloch",
+      "pasteSuccess_few": "Vložený \"{{name}}\" do {{count}} terminálov",
+      "pasteSuccess_many": "Vložený \"{{name}}\" do {{count}} terminálov",
+      "directRunSuccess_few": "Spustený \"{{name}}\" na {{count}} hostoch",
+      "directRunSuccess_many": "Spustený \"{{name}}\" na {{count}} hostoch",
+      "shareFolderSummary_few": "Zdieľaných {{count}} snippetov v tomto priečinku",
+      "shareFolderSummary_many": "Zdieľaných {{count}} snippetov v tomto priečinku",
+      "runOnHostsStart_few": "Spustiť na {{count}} hostiteľoch",
+      "runOnHostsStart_many": "Spustiť na {{count}} hostiteľoch",
       "runsInTerminals_few": "Spustí sa v {{count}} vybraných termináloch",
-      "runsInTerminals_many": "Spustí sa v {{count}} vybraných termináloch",
-      "runsInTerminals_other": "Spustí sa v {{count}} vybraných termináloch"
+      "runsInTerminals_many": "Spustí sa v {{count}} vybraných termináloch"
     },
     "tunnels": {
       "hosts": {
@@ -6551,8 +6598,6 @@
       },
       "profile": {
         "c2sCurrentLocalConfig_one": "{{count}} lokálny tunel klienta nakonfigurovaný na tomto počítači.",
-        "c2sCurrentLocalConfig_few": "{{count}} lokálne tunely klienta nakonfigurované na tomto počítači.",
-        "c2sCurrentLocalConfig_many": "{{count}} lokálnych tunelov klienta nakonfigurovaných na tomto počítači.",
         "c2sCurrentLocalConfig_other": "{{count}} lokálnych tunelov klienta nakonfigurovaných na tomto počítači.",
         "c2sLoadPreset": "Načítať",
         "c2sNoPresetSelected": "Nie je vybraný žiadny predvolený profil",
@@ -6570,7 +6615,9 @@
         "c2sTunnelPresetsUnavailable": "Predvolené profily tunelov klienta sú dostupné len v desktopovom klientovi.",
         "c2sPresetRenameError": "Nepodarilo sa premenovať predvolený profil",
         "c2sPresetDeleteError": "Nepodarilo sa odstrániť predvolený profil",
-        "c2sPresetDeleteConfirm": "Odstrániť predvolený profil {{name}}?"
+        "c2sPresetDeleteConfirm": "Odstrániť predvolený profil {{name}}?",
+        "c2sCurrentLocalConfig_few": "{{count}} lokálne tunely klienta nakonfigurované na tomto počítači.",
+        "c2sCurrentLocalConfig_many": "{{count}} lokálnych tunelov klienta nakonfigurovaných na tomto počítači."
       },
       "tunnels": {
         "filterAll": "Všetky",
@@ -6746,6 +6793,7 @@
         "notConfiguredHint": "Správca nastaví X server pre X11 programy v Nastaveniach, Tunely, napríklad localhost:0 s bežiacim VcXsrv alebo XQuartz vedľa desktopovej aplikácie.",
         "host": "Hostiteľ",
         "pickHost": "Vyberte hostiteľa",
+        "command": "Príkaz",
         "commandPlaceholder": "Program, napríklad xclock alebo virt-manager",
         "start": "Spustiť",
         "stop": "Zastaviť",
@@ -6829,9 +6877,9 @@
         "renameSet": "Premenovať",
         "noSets": "Žiadne uložené sady",
         "setCount_one": "{{count}} tunel",
+        "setCount_other": "{{count}} tunelov",
         "setCount_few": "{{count}} tunely",
-        "setCount_many": "{{count}} tunelov",
-        "setCount_other": "{{count}} tunelov"
+        "setCount_many": "{{count}} tunelov"
       }
     },
     "alerts": {
@@ -6920,8 +6968,6 @@
         "viewInInbox": "Zobraziť v schránke",
         "close": "Zavrieť",
         "deliveryFailed_one": "{{count}} kanál zlyhal",
-        "deliveryFailed_few": "{{count}} kanály zlyhali",
-        "deliveryFailed_many": "{{count}} kanálov zlyhalo",
         "deliveryFailed_other": "{{count}} kanálov zlyhalo",
         "markRead": "Označiť ako prečítané",
         "markUnread": "Označiť ako neprečítané",
@@ -6929,8 +6975,6 @@
         "delete": "Odstrániť",
         "clearRead": "Odstrániť prečítané upozornenia",
         "cleared_one": "Odstránené {{count}} upozornenie",
-        "cleared_few": "Odstránené {{count}} upozornenia",
-        "cleared_many": "Odstránených {{count}} upozornení",
         "cleared_other": "Odstránených {{count}} upozornení",
         "filterAll": "Všetky",
         "filterUnread": "Neprečítané",
@@ -6942,7 +6986,11 @@
         "deleteConfirm": "Odstrániť upozornenie {{title}}?",
         "clearReadConfirm": "Vymazať všetky prečítané upozornenia?",
         "search": "Hľadať upozornenia",
-        "noMatches": "Žiadne upozornenia nevyhovujú vášmu vyhľadávaniu."
+        "noMatches": "Žiadne upozornenia nevyhovujú vášmu vyhľadávaniu.",
+        "deliveryFailed_few": "{{count}} kanály zlyhali",
+        "deliveryFailed_many": "{{count}} kanálov zlyhalo",
+        "cleared_few": "Odstránené {{count}} upozornenia",
+        "cleared_many": "Odstránených {{count}} upozornení"
       },
       "channels": {
         "intro": "Kanály sú miestom, kam môžu upozornenia smerovať mimo Termix. Pravidlá doručenia určujú, ktoré upozornenia ich používajú.",
@@ -7107,8 +7155,6 @@
         "connecting": "Pripájanie...",
         "connectionFailed": "Nepodarilo sa pripojiť k serveru",
         "cpuCores_one": "{{count}} jadro",
-        "cpuCores_few": "{{count}} jadrá",
-        "cpuCores_many": "{{count}} jadier",
         "cpuCores_other": "{{count}} jadier",
         "cpuUsage": "Využitie CPU",
         "memoryUsage": "Využitie pamäte",
@@ -7194,6 +7240,8 @@
           "showFailedLogins": "Zobraziť neúspešné prihlásenia",
           "defaults": "Obnoviť nastavenia zobrazenia",
           "sizeHint": "Šírka je v stĺpcoch mriežky z celkových 12. Výšku nechajte prázdnu, aby sa prispôsobila obsahu.",
+          "size": "Veľkosť",
+          "display": "Zobrazenie",
           "widthColumns": "Šírka v stĺpcoch",
           "height": "Výška v px",
           "auto": "Automaticky",
@@ -7392,9 +7440,22 @@
         },
         "hostPage": {
           "totp": "Otvorte Metriky hostiteľa raz, aby ste sa prihlásili na tento hostiteľ.",
-          "failed": "Nepodarilo sa čítať metriky z tohto hostiteľa."
+          "failed": "Nepodarilo sa čítať metriky z tohto hostiteľa.",
+          "memory": "Pamäť",
+          "network": "Sieť",
+          "uptime": "Doba prevádzky",
+          "system": "Systém",
+          "processes": "Procesy",
+          "temperature": "Teplota",
+          "load": "Načítať {{load}}"
         },
-        "timeRange": "Časové obdobie"
+        "timeRange": "Časové obdobie",
+        "process": {
+          "copied": "Skopírované",
+          "send": "Odoslať"
+        },
+        "cpuCores_few": "{{count}} jadrá",
+        "cpuCores_many": "{{count}} jadier"
       },
       "metricsHistory": {
         "download": "RX",
@@ -7591,8 +7652,6 @@
           "groupAdvanced": "Rozšírená konfigurácia",
           "preview": "Náhľad",
           "moreHosts_one": "... {{count}} ďalší host",
-          "moreHosts_few": "... {{count}} ďalší hostia",
-          "moreHosts_many": "... {{count}} ďalších hostov",
           "moreHosts_other": "... {{count}} ďalších hostov",
           "summary": "{{selected}} z {{total}} hostov",
           "credentialsIncluded": "prihlasovacie údaje sú zahrnuté",
@@ -7601,7 +7660,9 @@
           "cancel": "Zrušiť",
           "confirm": "Exportovať",
           "fetchFailed": "Nepodarilo sa načítať hostov na export",
-          "bulkButton": "Exportovať"
+          "bulkButton": "Exportovať",
+          "moreHosts_few": "... {{count}} ďalší hostia",
+          "moreHosts_many": "... {{count}} ďalších hostov"
         },
         "importNoHosts": "V súbore sa nenašli žiadni hostia",
         "importTooMany": "Naraz môžete importovať až {{max}} hostov",
@@ -7623,6 +7684,7 @@
         "menuItem": "Zálohovať do objektového úložiska",
         "title": "Zálohovať hostov do objektového úložiska",
         "loadFailed": "Nepodarilo sa načítať nastavenia zálohy",
+        "retry": "Skúsiť znova",
         "needsStorage": "Nainštalujte a aktivujte plugin Objektové úložisko a pridajte tam prihlasovacie údaje, aby ste mohli zálohovať svojich hostov do kontajnera.",
         "noAccounts": "Najprv pridajte prihlasovacie údaje pre S3 alebo iné objektové úložisko v pluginu Objektové úložisko.",
         "where": "Kde",
@@ -7649,8 +7711,6 @@
         "runNow": "Zálohovať teraz",
         "running": "Zálohuje sa",
         "done_one": "Zálohovaný {{count}} host",
-        "done_few": "Zálohovaných {{count}} hostov",
-        "done_many": "Zálohovaných {{count}} hostov",
         "done_other": "Zálohovaných {{count}} hostov",
         "runFailed": "Záloha zlyhala",
         "noFiles": "Zatiaľ žiadne zálohy.",
@@ -7663,7 +7723,9 @@
         "restored": "Obnovené: {{added}} pridaných, {{updated}} aktualizovaných, {{failed}} zlyhaných",
         "restoreFailed": "Nepodarilo sa obnoviť zálohu",
         "lastGood": "Posledná záloha {{when}}",
-        "lastFailed": "Posledná záloha zlyhala {{when}}"
+        "lastFailed": "Posledná záloha zlyhala {{when}}",
+        "done_few": "Zálohovaných {{count}} hostov",
+        "done_many": "Zálohovaných {{count}} hostov"
       },
       "appImport": {
         "menuItem": "Importovať z inej aplikácie...",
@@ -7686,31 +7748,24 @@
           "securecrt": "V SecureCRT použite Tools, Export Settings a vyberte XML súbor, alebo vyberte váš adresár Config/Sessions.",
           "mremoteng": "Vyberte confCons.xml z adresára mRemoteNG v AppData. Uložené heslá sa preniesu tiež."
         },
+        "files": "Súbory",
         "pickFiles": "Vyberte súbory",
         "pickFolder": "Vyberte adresár",
         "filesPicked_one": "{{count}} súbor",
-        "filesPicked_few": "{{count}} súbory",
-        "filesPicked_many": "{{count}} súborov",
         "filesPicked_other": "{{count}} súborov",
         "masterPassword": "Hlavné heslo",
         "masterPasswordHint": "Tento súbor je chránený hlavným heslom. Používa sa len na čítanie súboru.",
         "unlock": "Otvoriť",
         "readFailed": "Nepodarilo sa prečítať súbor",
         "found_one": "V {{app}} nájdený {{count}} hostiteľ",
-        "found_few": "V {{app}} nájdené {{count}} hostiteľov",
-        "found_many": "V {{app}} nájdených {{count}} hostiteľov",
         "found_other": "V {{app}} nájdených {{count}} hostiteľov",
         "defaultUsername": "Meno pre hostiteľov bez neho",
         "defaultUsernameHint_one": "{{count}} SSH hostiteľ nemá meno, ale SSH hostitelia ho potrebujú.",
-        "defaultUsernameHint_few": "{{count}} SSH hostitelia nemajú meno, ale SSH hostitelia ho potrebujú.",
-        "defaultUsernameHint_many": "{{count}} SSH hostiteľov nemá meno, ale SSH hostitelia ho potrebujú.",
         "defaultUsernameHint_other": "{{count}} SSH hostiteľov nemá meno, ale SSH hostitelia ho potrebujú.",
         "overwrite": "Aktualizovať existujúcich hostiteľov",
         "overwriteHint": "Hostiteľ s rovnakou adresou, portom a menom sa aktualizuje namiesto toho, aby sa preskočil.",
         "withPassword": "heslo",
         "notImported_one": "{{count}} záznam vynechaný",
-        "notImported_few": "{{count}} záznamy vynechané",
-        "notImported_many": "{{count}} záznamov vynechaných",
         "notImported_other": "{{count}} záznamov vynechaných",
         "skip": {
           "noHost": "Žiadna adresa",
@@ -7719,27 +7774,35 @@
           "invalid": "Nedalo sa prečítať"
         },
         "errors_one": "{{count}} hostiteľ zlyhal",
-        "errors_few": "{{count}} hostitelia zlyhali",
-        "errors_many": "{{count}} hostiteľov zlyhalo",
         "errors_other": "{{count}} hostiteľov zlyhalo",
         "import": "Importovať",
         "importCount_one": "Importovať {{count}} hostiteľa",
+        "importCount_other": "Importovať {{count}} hostiteľov",
+        "filesPicked_few": "{{count}} súbory",
+        "filesPicked_many": "{{count}} súborov",
+        "found_few": "V {{app}} nájdené {{count}} hostiteľov",
+        "found_many": "V {{app}} nájdených {{count}} hostiteľov",
+        "defaultUsernameHint_few": "{{count}} SSH hostitelia nemajú meno, ale SSH hostitelia ho potrebujú.",
+        "defaultUsernameHint_many": "{{count}} SSH hostiteľov nemá meno, ale SSH hostitelia ho potrebujú.",
+        "notImported_few": "{{count}} záznamy vynechané",
+        "notImported_many": "{{count}} záznamov vynechaných",
+        "errors_few": "{{count}} hostitelia zlyhali",
+        "errors_many": "{{count}} hostiteľov zlyhalo",
         "importCount_few": "Importovať {{count}} hostiteľov",
-        "importCount_many": "Importovať {{count}} hostiteľov",
-        "importCount_other": "Importovať {{count}} hostiteľov"
+        "importCount_many": "Importovať {{count}} hostiteľov"
       },
       "fileImport": {
         "file": "Súbor",
         "pick": "Vybrať súbor",
         "importing": "Importuje sa...",
-        "cancel": "Zrušiť",
         "moreErrors_one": "a {{count}} ďalší problém",
-        "moreErrors_few": "a {{count}} ďalšie problémy",
-        "moreErrors_many": "a {{count}} ďalších problémov",
         "moreErrors_other": "a {{count}} ďalších problémov",
         "jsonHint": "Vyberte Termix JSON súbor. Hostitelia, ktorých už máte a majú rovnakú adresu, port a meno, sa preskočia. Naraz až 100 hostiteľov.",
         "jsonOverwriteHint": "Vyberte Termix JSON súbor. Hostitelia, ktorých už máte a majú rovnakú adresu, port a meno, sa aktualizujú. Naraz až 100 hostiteľov.",
-        "sshHint": "Vyberte konfiguračný súbor OpenSSH. Každý záznam Host sa stane hostiteľom."
+        "sshHint": "Vyberte konfiguračný súbor OpenSSH. Každý záznam Host sa stane hostiteľom.",
+        "cancel": "Zrušiť",
+        "moreErrors_few": "a {{count}} ďalšie problémy",
+        "moreErrors_many": "a {{count}} ďalších problémov"
       }
     },
     "sso": {
@@ -7958,8 +8021,6 @@
         "emptyTitle": "Žiadne vzdialené lokality",
         "empty": "Pridajte ďalší server Termix a jeho SSH hosty sa zobrazia vo vašom zozname hostov.",
         "hostCount_one": "{{count}} host",
-        "hostCount_few": "{{count}} hosty",
-        "hostCount_many": "{{count}} hostov",
         "hostCount_other": "{{count}} hostov",
         "status": {
           "pending": "Kontrola",
@@ -7984,7 +8045,9 @@
         "shareWith": "Zdieľať hosty s",
         "shareHint": "Roly, ktoré ich môžu vidieť a otvárať. Predvolene len vy.",
         "noRoles": "Žiadne roly na výber.",
-        "remoteStatus": "Stav na lokalite: {{status}}"
+        "remoteStatus": "Stav na lokalite: {{status}}",
+        "hostCount_few": "{{count}} hosty",
+        "hostCount_many": "{{count}} hostov"
       },
       "sync": {
         "server": "Server Termix",
@@ -8069,16 +8132,10 @@
           "signInFailed": "Nepodarilo sa prihlásiť do prihlasovacieho proxy"
         },
         "minutesAgo_one": "pred {{count}} minútou",
-        "minutesAgo_few": "pred {{count}} minútami",
-        "minutesAgo_many": "pred {{count}} minútami",
         "minutesAgo_other": "pred {{count}} minútami",
         "hoursAgo_one": "pred {{count}} hodinou",
-        "hoursAgo_few": "pred {{count}} hodinami",
-        "hoursAgo_many": "pred {{count}} hodinami",
         "hoursAgo_other": "pred {{count}} hodinami",
         "pending_one": "{{count}} zmena čaká na synchronizáciu",
-        "pending_few": "{{count}} zmeny čakajú na synchronizáciu",
-        "pending_many": "{{count}} zmien čaká na synchronizáciu",
         "pending_other": "{{count}} zmeny čakajú na synchronizáciu",
         "problems": {
           "invalidUrl": "To nevyzerá ako webová adresa.",
@@ -8110,19 +8167,19 @@
           "back": "Späť",
           "mergeTitle": "Pridať do môjho účtu",
           "mergeBody_one": "Položka na tomto zariadení sa pridá do vášho účtu. Položky, ktoré váš účet už obsahuje, zostanú na serveru nezmenené.",
-          "mergeBody_few": "{{count}} položiek na tomto zariadení sa pridá do vášho účtu. Položky, ktoré váš účet už obsahuje, zostanú na serveri nezmenené.",
-          "mergeBody_many": "{{count}} položiek na tomto zariadení sa pridá do vášho účtu. Položky, ktoré váš účet už obsahuje, zostanú na serveri nezmenené.",
           "mergeBody_other": "{{count}} položiek na tomto zariadení sa pridá do vášho účtu. Položky, ktoré váš účet už obsahuje, zostanú na serveri nezmenené.",
           "replaceTitle": "Nahradiť mojím účtom",
           "replaceBody_one": "Položka na tomto zariadení sa odstráni a toto zariadenie prevezme všetko z vášho účtu. Hostitelia uložené len na tomto zariadení zostanú.",
-          "replaceBody_few": "{{count}} položiek na tomto zariadení sa odstráni a toto zariadenie prevezme všetko z vášho účtu. Hostitelia uložené len na tomto zariadení zostanú.",
-          "replaceBody_many": "{{count}} položiek na tomto zariadení sa odstráni a toto zariadenie prevezme všetko z vášho účtu. Hostitelia uložené len na tomto zariadení zostanú.",
           "replaceBody_other": "{{count}} položiek na tomto zariadení sa odstráni a toto zariadenie prevezme všetko z vášho účtu. Hostitelia uložené len na tomto zariadení zostanú.",
           "link": "Prepojiť",
           "linking": "Prepojenie a spúšťanie prvej synchronizácie...",
           "linked": "Prepojené. Vaše údaje sa teraz synchronizujú.",
           "signedInAgain": "Prihlásené. Synchronizácia beží znova.",
-          "modeLabel": "Údaje už na tomto zariadení"
+          "modeLabel": "Údaje už na tomto zariadení",
+          "mergeBody_few": "{{count}} položiek na tomto zariadení sa pridá do vášho účtu. Položky, ktoré váš účet už obsahuje, zostanú na serveri nezmenené.",
+          "mergeBody_many": "{{count}} položiek na tomto zariadení sa pridá do vášho účtu. Položky, ktoré váš účet už obsahuje, zostanú na serveri nezmenené.",
+          "replaceBody_few": "{{count}} položiek na tomto zariadení sa odstráni a toto zariadenie prevezme všetko z vášho účtu. Hostitelia uložené len na tomto zariadení zostanú.",
+          "replaceBody_many": "{{count}} položiek na tomto zariadení sa odstráni a toto zariadenie prevezme všetko z vášho účtu. Hostitelia uložené len na tomto zariadení zostanú."
         },
         "entities": {
           "hosts": "Hostitelia",
@@ -8145,7 +8202,13 @@
           "homepageLayouts": "Rozloženia domovskej stránky",
           "accountProfile": "Profil účtu"
         },
-        "navTitle": "Synchronizácia"
+        "navTitle": "Synchronizácia",
+        "minutesAgo_few": "pred {{count}} minútami",
+        "minutesAgo_many": "pred {{count}} minútami",
+        "hoursAgo_few": "pred {{count}} hodinami",
+        "hoursAgo_many": "pred {{count}} hodinami",
+        "pending_few": "{{count}} zmeny čakajú na synchronizáciu",
+        "pending_many": "{{count}} zmien čaká na synchronizáciu"
       },
       "onboarding": {
         "desktopTitle": "Ako chcete používať Termix?",
@@ -8321,6 +8384,7 @@
         "connected": "Pripojené",
         "disconnected": "Odpojené",
         "reconnect": "Znova pripojiť",
+        "show": "Zobraziť",
         "sectionOpen": "Otvorené",
         "sectionBackground": "Na pozadí",
         "backgroundDesc": "Relácie pretrvajú {{minutes}} minút po odpojení a je možné sa znova pripojiť.",
@@ -8453,13 +8517,9 @@
       "newUi": {
         "sidebar": {
           "quickConnect": {
-            "where": "Kde",
-            "who": "Kto",
-            "hostLabel": "Hostiteľ",
             "hostPlaceholder": "192.168.1.1 alebo example.com",
             "portLabel": "Port",
             "usernamePlaceholder": "meno_používateľa",
-            "authLabel": "Overenie",
             "passwordLabel": "Heslo",
             "passwordPlaceholder": "heslo",
             "privateKeyLabel": "Súkromný kľúč",
@@ -8472,7 +8532,11 @@
             "connectToAction": "Pripojiť sa k {{name}}",
             "sshProtocol": "SSH",
             "noTarget": "Nič nainštalované sa nedokáže pripojiť k tomuto typu hostiteľa",
-            "loadingTargets": "Načítavajú sa spôsoby pripojenia..."
+            "loadingTargets": "Načítavajú sa spôsoby pripojenia...",
+            "where": "Kde",
+            "who": "Kto",
+            "hostLabel": "Hostiteľ",
+            "authLabel": "Overenie"
           },
           "keybindings": {
             "description": "Priradiť klávesy k akciám v termináli a aplikácii alebo zmeniť vstavané skratky.",
@@ -8611,9 +8675,6 @@
             "apiKeyCreatedWarning": "Kľúč vytvorený. Skopírujte ho teraz, znova sa nezobrazí.",
             "copyApiKey": "Kopírovať API kľúč",
             "copiedToClipboard": "Skopírované do schránky",
-            "apiKeyCount_one": "{{count}} kľúč",
-            "apiKeyCount_few": "{{count}} kľúče",
-            "apiKeyCount_many": "{{count}} kľúčov",
             "apiKeyCount_other": "{{count}} kľúčov",
             "newKey": "Nový kľúč",
             "noApiKeys": "Zatiaľ žiadne API kľúče.",
@@ -8674,7 +8735,10 @@
             "profileSaveFailed": "Uloženie sa nepodarilo",
             "keepWebLogins": "Zachovať prihlásenia na webových stránkach po reštarte",
             "keepWebLoginsDesc": "Webové stránky zobrazené v aplikácii zostanú prihlásené po reštarte Termixu, kým stránka neskončí reláciu. Odhlásenie z Termixu ich vymaže. Cookies sú šifrované, ostatné údaje stránok sú uložené v dátovom priečinku aplikácie.",
-            "keepWebLoginsUnavailable": "Toto zariadenie nemá chránené úložisko, takže prihlásenia na webových stránkach sa zachovávajú len do zatvorenia Termixu."
+            "keepWebLoginsUnavailable": "Toto zariadenie nemá chránené úložisko, takže prihlásenia na webových stránkach sa zachovávajú len do zatvorenia Termixu.",
+            "apiKeyCount_one": "{{count}} kľúč",
+            "apiKeyCount_few": "{{count}} kľúče",
+            "apiKeyCount_many": "{{count}} kľúčov"
           }
         }
       },
@@ -8844,7 +8908,6 @@
         "clearChoice": "Vymazať",
         "proxyPathTarget": "cieľ",
         "hostCopyName": "{{name}} (kópia)",
-        "moreOptions": "Viac možností",
         "moreOptionsHint": "Proxy, preskočové hostiteľské servery, port knocking, keepalive, kontroly stavu a prepínač zapnúť/vypnúť pre každú aplikáciu. Väčšina hostiteľských serverov ich nepotrebuje.",
         "folderAndTags": "Priečinok, značky a poznámky",
         "ipFamilyLabel": "Verzia IP",
@@ -8852,7 +8915,8 @@
         "ipFamilyPreferIpv6": "Preferovať IPv6",
         "ipFamilyIpv4": "Len IPv4",
         "ipFamilyIpv6": "Len IPv6",
-        "ipFamilyDesc": "Ktorú adresu použiť, keď má názov hostiteľa obe adresy IPv4 a IPv6. Nepoužíva sa cez jump hosta alebo proxy."
+        "ipFamilyDesc": "Ktorú adresu použiť, keď má názov hostiteľa obe adresy IPv4 a IPv6. Nepoužíva sa cez jump hosta alebo proxy.",
+        "moreOptions": "Viac možností"
       },
       "permissions": {
         "branding": {
@@ -8889,7 +8953,6 @@
         "modeDesc": "Kde sa otvárajú tlačidlá nástrojov ako Docker, Súbory a ďalšie. Stránka hostiteľa obsahuje všetky nástroje pre hostiteľa v jednej karte. Pri možnosti Len stránka hostiteľa nemajú riadky hostiteľov tlačidlá na pripojenie a kliknutím sa otvorí stránka hostiteľa.",
         "modeTab": "Vlastná karta",
         "modePage": "Stránka hostiteľa",
-        "rowButtons": "Tlačidlá v riadkoch hostiteľov",
         "modeOnly": "Len stránka hostiteľa",
         "clickOpens": "Nástroj na otvorenie",
         "hostClickSettings": "Kliknutie na hostiteľa",
@@ -8899,16 +8962,69 @@
         "clickOpensDesc": "Čo spustí kliknutie na hostiteľa. Pre konkrétny hostiteľ si môžete zvoliť inú možnosť v jeho ponuke.",
         "clickAuto": "Prvý spôsob pripojenia",
         "useDefaultNamed": "Predvolené ({{name}})",
-        "useDefaultButtons": "Použiť predvolené tlačidlá",
-        "perHostHint": "Ak ich chcete zmeniť pre jeden hostiteľ, použite možnosť Tlačidlá v riadkoch hostiteľov v jeho ponuke.",
         "moreTools": "Viac nástrojov",
-        "more": "Viac"
+        "more": "Viac",
+        "rowButtons": "Tlačidlá v riadkoch hostiteľov",
+        "useDefaultButtons": "Použiť predvolené tlačidlá",
+        "perHostHint": "Ak ich chcete zmeniť pre jeden hostiteľ, použite možnosť Tlačidlá v riadkoch hostiteľov v jeho ponuke."
       }
     },
     "classic-themes": {
       "plugin": {
         "name": "Klasické témy",
         "description": "Témy Tmavá a Svetlá, ktoré sa prispôsobujú systému, plus súbory tém pre vlastné farby."
+      }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Cloud poskytovatelia"
+      },
+      "permissions": {
+        "view": {
+          "title": "Zobraziť cloudové účty"
+        },
+        "manage": {
+          "title": "Spravovať cloudové účty"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "ID prístupového kľúča",
+        "secretAccessKey": "Tajný prístupový kľúč",
+        "service": "Služba",
+        "tenantId": "ID prenajímateľa",
+        "clientId": "ID klienta",
+        "clientSecret": "Tajný kľúč klienta",
+        "subscriptionId": "ID predplatného",
+        "serviceAccount": "Kľúč služby (JSON)",
+        "token": "API token",
+        "tenancyId": "OCID prenajímateľa",
+        "userId": "OCID používateľa",
+        "fingerprint": "Odtlačok API kľúča",
+        "privateKey": "Súkromný kľúč (PEM)",
+        "secretKey": "Tajný kľúč",
+        "address": "Adresa na použitie"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 a Lightsail"
+      },
+      "addresses": {
+        "public-first": "Verejné, inak súkromné",
+        "public": "Len verejné",
+        "private": "Len súkromné"
       }
     },
     "homepage": {
@@ -9258,7 +9374,8 @@
         "headscale": "Headscale"
       },
       "fields": {
-        "apiKey": "API kľúč"
+        "apiKey": "API kľúč",
+        "address": "Adresa na použitie"
       }
     },
     "opkssh": {
@@ -9343,6 +9460,7 @@
         "provisioner": "Názov OIDC provisionera",
         "requireUsername": "Vyžadovať používateľské meno hostiteľa v certifikáte",
         "requireUsernameHint": "Vypnite, ak vaša CA umiestňuje iné subjekty do certifikátu a server ich mapuje na prihlasovacie meno, napríklad pomocou AuthorizedPrincipalsFile.",
+        "editTitle": "Upraviť {{name}}",
         "required": "Povinné"
       },
       "hosts": {},
@@ -9528,7 +9646,14 @@
         "unlockedAs": "Odomknuté ako {{email}} do {{until}}",
         "retry": "Odomknuté. Opäť sa pripojte k hostiteľovi.",
         "none": "Žiadny vault na odomknutie",
-        "noneHint": "Požiadajte administrátora, aby pridal zdroj Bitwarden alebo Vaultwarden, kde sa každý používateľ prihlási."
+        "noneHint": "Požiadajte administrátora, aby pridal zdroj Bitwarden alebo Vaultwarden, kde sa každý používateľ prihlási.",
+        "failed": "Prihlásenie zlyhalo"
+      },
+      "name": "Názov",
+      "editTitle": "Upraviť {{name}}",
+      "editor": {
+        "password": "Heslo",
+        "passphrase": "Heslo kľúča (voliteľné)"
       },
       "kdbxUrlLabel": "Adresa súboru",
       "awsEndpointLabel": "Koncový bod",
@@ -9575,6 +9700,9 @@
         "roleMap": "Roly skupín",
         "roleMapDesc": "Jedna skupina:rola na riadok. Skupina môže byť jej cn alebo úplné DN. Používatelia získajú rolu pri prihlásení, kým sú v skupine, a stratia ju, ak ju opustia. Vyžaduje sa základ pre vyhľadávanie skupín."
       },
+      "test": {
+        "connect": "Nepodarilo sa pripojiť"
+      },
       "plugin": {
         "name": "LDAP",
         "description": "Prihláste sa pomocou svojho používateľského mena a hesla z LDAP alebo Active Directory."
@@ -9594,12 +9722,16 @@
             "label": "Povoliť možnosť Zapamätať si ma",
             "description": "Vypnutie skryje možnosť Zapamätať si ma pri prihlásení a ignoruje predtým zapamätané zariadenia, takže pri každom prihlásení sa bude vyžadovať druhý faktor."
           },
+          "newDeviceNotice": {
+            "label": "Upozornenie pri novom zariadení",
+            "description": "Pošlite používateľom upozornenie, keď sa niekdo prihlási do ich účtu zo zariadenia, ktoré systém ešte nevidel. Každý používateľ si to môže vypnúť sám."
+          },
           "secondFactor": {
+            "label": "Vyžadovať dvojstupňové prihlásenie",
             "description": "Používatelia, ktorí ho nemajú, si ho musia nastaviť po prihlásení, skôr než budú môcť používať Termix. Prihlásenie pomocou passkey s PINom alebo odtlačkom prsta sa počíta.",
             "off": "Vypnuté",
             "newDevice": "Na novom zariadení",
-            "always": "Pri každom prihlásení",
-            "label": "Vyžadovať dvojstupňové prihlásenie"
+            "always": "Pri každom prihlásení"
           },
           "connectFactor": {
             "label": "Vyžiadať druhý faktor pred pripojením",
@@ -9615,6 +9747,12 @@
         "host": {
           "requireConnectFactor": {
             "label": "Vyžiadať druhý faktor pred pripojením"
+          }
+        },
+        "user": {
+          "newDeviceNotice": {
+            "label": "Upozorni ma pri novom zariadení",
+            "description": "Dostanete upozornenie, keď sa niekdo prihlási do vášho účtu zo zariadenia, ktoré systém ešte nevidel."
           }
         }
       }
@@ -9654,7 +9792,51 @@
       },
       "forwarding": {
         "token": "Bearer token",
-        "alertHint": "Odoslať upozornenie správcovi, keď zberač prestane prijímať záznamy, a znova, keď bude opäť fungovať."
+        "alertHint": "Odoslať upozornenie správcovi, keď zberač prestane prijímať záznamy, a znova, keď bude opäť fungovať.",
+        "on": "Zapnuté"
+      }
+    },
+    "web-endpoint": {
+      "settings": {
+        "admin": {
+          "allowServerTargets": {
+            "label": "Povoliť Termixu priamy prístup k hostiteľom"
+          }
+        }
+      },
+      "tab": {
+        "noHost": "Nie je vybraný žiadny hostiteľ",
+        "editHost": "Upraviť hostiteľa",
+        "back": "Späť",
+        "reload": "Načítať znova",
+        "requestAccess": "Požiadať o prístup",
+        "verifyAccess": "Overte, že ste vy"
+      },
+      "refused": {
+        "hostKeyNew": "SSH kľúč tohto hostiteľa zatiaľ nie je overený. Otvorte terminál pre tento hostiteľ, overte a dôverujte mu, potom to skúste znova.",
+        "hostKeyChanged": "SSH kľúč tohto hostiteľa sa zmenil. Otvorte terminál pre tento hostiteľ, overte a prijmite nový kľúč a potom to skúste znova."
+      },
+      "signIn": {
+        "username": "Meno používateľa",
+        "password": "Heslo"
+      },
+      "form": {
+        "name": "Názov",
+        "path": "Cesta",
+        "routes": {
+          "auto": "Automaticky"
+        }
+      }
+    },
+    "serial": {
+      "connection": "Pripojenie",
+      "connect": "Pripojiť",
+      "refreshPorts": "Obnoviť porty",
+      "parity": {
+        "none": "Žiadne"
+      },
+      "flowControl": {
+        "none": "Žiadne"
       }
     },
     "session-recording": {
@@ -9662,7 +9844,34 @@
         "name": "Nahrávanie relácií"
       },
       "live": {
-        "on": "Nahrávanie"
+        "on": "Nahrávanie",
+        "requiredHint": "Správca na tomto hostiteľovi nastavil povinné nahrávanie"
+      },
+      "list": {
+        "title": "Nahrávky",
+        "host": "Hostiteľ",
+        "type": "Typ",
+        "started": "Spustené",
+        "size": "Veľkosť",
+        "everyone": "Všetkých",
+        "onHold": "Pozastavené",
+        "holdOn": "Pozastaviť",
+        "holdOff": "Zrušiť pozastavenie",
+        "delete": "Odstrániť",
+        "retry": "Skúsiť znova"
+      },
+      "type": {
+        "serial": "Sériový"
+      },
+      "player": {
+        "pause": "Pozastaviť",
+        "copied": "Skopírované",
+        "copyLink": "Kopírovať odkaz",
+        "linkCopied": "Odkaz skopírovaný",
+        "verify": "Skontrolovať zmeny"
+      },
+      "access": {
+        "time": "Kedy"
       },
       "permissions": {
         "view": {
@@ -9711,56 +9920,35 @@
         }
       }
     },
-    "cloud-providers": {
-      "plugin": {
-        "name": "Cloud poskytovatelia"
+    "proxmox": {
+      "console": "Konzola",
+      "refresh": "Obnoviť",
+      "retry": "Skúsiť znova",
+      "columns": {
+        "name": "Názov",
+        "type": "Typ",
+        "state": "Stav",
+        "node": "Uzol",
+        "host": "Hostiteľ"
+      },
+      "state": {
+        "running": "Beží",
+        "stopped": "Zastavené",
+        "paused": "Pozastavené",
+        "working": "Spracováva sa"
+      },
+      "actions": {
+        "start": "Spustiť",
+        "shutdown": "Vypnúť"
+      },
+      "import": {
+        "menuItem": "Import z Proxmox"
       },
       "permissions": {
-        "view": {
-          "title": "Zobraziť cloudové účty"
-        },
-        "manage": {
-          "title": "Spravovať cloudové účty"
+        "guests": {
+          "title": "Spravovať hostia Proxmox",
+          "description": "Spúšťanie, zastavovanie a reštartovanie virtuálnych strojov a kontajnerov na uzloch Proxmox, ktoré môžete upravovať."
         }
-      },
-      "providers": {
-        "aws": "Amazon Web Services",
-        "azure": "Microsoft Azure",
-        "gcp": "Google Cloud",
-        "digitalocean": "DigitalOcean",
-        "hetzner": "Hetzner Cloud",
-        "linode": "Linode (Akamai)",
-        "vultr": "Vultr",
-        "oracle": "Oracle Cloud",
-        "scaleway": "Scaleway",
-        "upcloud": "UpCloud"
-      },
-      "fields": {
-        "accessKeyId": "ID prístupového kľúča",
-        "secretAccessKey": "Tajný prístupový kľúč",
-        "service": "Služba",
-        "tenantId": "ID prenajímateľa",
-        "clientId": "ID klienta",
-        "clientSecret": "Tajný kľúč klienta",
-        "subscriptionId": "ID predplatného",
-        "serviceAccount": "Kľúč služby (JSON)",
-        "token": "API token",
-        "tenancyId": "OCID prenajímateľa",
-        "userId": "OCID používateľa",
-        "fingerprint": "Odtlačok API kľúča",
-        "privateKey": "Súkromný kľúč (PEM)",
-        "secretKey": "Tajný kľúč",
-        "address": "Adresa na použitie"
-      },
-      "services": {
-        "ec2": "EC2",
-        "lightsail": "Lightsail",
-        "both": "EC2 a Lightsail"
-      },
-      "addresses": {
-        "public-first": "Verejné, inak súkromné",
-        "public": "Len verejné",
-        "private": "Len súkromné"
       }
     },
     "session-sharing": {
@@ -9776,11 +9964,14 @@
       },
       "dialog": {
         "title": "Zdieľať reláciu",
+        "password": "Heslo",
+        "optional": "Voliteľné",
         "create": "Vytvoriť odkaz",
         "failed": "Nepodarilo sa vytvoriť zdieľanie",
         "link": "Odkaz",
         "someone": "Používateľ",
         "copied": "Odkaz skopírovaný do schránky",
+        "copyFailed": "Nepodarilo sa skopírovať odkaz",
         "current": "Aktívne zdieľania",
         "endFailed": "Nepodarilo sa zrušiť zdieľanie"
       },
@@ -9826,7 +10017,24 @@
         "staging": "Let's Encrypt (staging)",
         "custom": "Vlastný adresár ACME"
       },
-      "directory": "URL adresára ACME"
+      "directory": "URL adresára ACME",
+      "turnOff": "Vypnúť"
+    },
+    "wake-on-lan": {
+      "wake": "Prebudiť",
+      "form": {
+        "server": "Server Termix"
+      },
+      "settings": {
+        "host": {
+          "macAddress": {
+            "label": "MAC adresa"
+          },
+          "broadcastAddress": {
+            "label": "Vysielacia adresa"
+          }
+        }
+      }
     }
   },
   "jobs": {
@@ -9837,22 +10045,14 @@
       "copying": "Kopírovanie {{name}}",
       "moving": "Presúvanie {{name}}",
       "copyingItems_one": "Kopírovanie {{count}} položky",
-      "copyingItems_few": "Kopírovanie {{count}} položiek",
-      "copyingItems_many": "Kopírovanie {{count}} položiek",
       "copyingItems_other": "Kopírovanie {{count}} položiek",
       "movingItems_one": "Presúvanie {{count}} položky",
-      "movingItems_few": "Presúvanie {{count}} položiek",
-      "movingItems_many": "Presúvanie {{count}} položiek",
       "movingItems_other": "Presúvanie {{count}} položiek",
       "uploading": "Nahrávanie {{name}}",
       "uploadingItems_one": "Nahrávanie {{count}} súboru",
-      "uploadingItems_few": "Nahrávanie {{count}} súborov",
-      "uploadingItems_many": "Nahrávanie {{count}} súborov",
       "uploadingItems_other": "Nahrávanie {{count}} súborov",
       "downloading": "Sťahovanie {{name}}",
       "downloadingItems_one": "Sťahovanie {{count}} súboru",
-      "downloadingItems_few": "Sťahovanie {{count}} súborov",
-      "downloadingItems_many": "Sťahovanie {{count}} súborov",
       "downloadingItems_other": "Sťahovanie {{count}} súborov",
       "action": "{{name}}",
       "hidden": "Úloha na hostiteľovi, ktorý už nemáte",
@@ -9870,8 +10070,6 @@
         "destroy": "Odstraňovanie {{name}}"
       },
       "snippetRun_one": "Spúšťanie {{name}} na {{count}} hostiteľovi",
-      "snippetRun_few": "Spúšťanie {{name}} na {{count}} hostiteľoch",
-      "snippetRun_many": "Spúšťanie {{name}} na {{count}} hostiteľoch",
       "snippetRun_other": "Spúšťanie {{name}} na {{count}} hostiteľoch",
       "hostImport": "Importovanie hostiteľov",
       "exportHosts": "Príprava exportu hostiteľov",
@@ -9880,14 +10078,22 @@
       "firstSync": "Prvá synchronizácia",
       "pluginInstall": "Inštalácia pluginu",
       "pluginUpdate": "Aktualizácia pluginov",
-      "desktopUpdate": "Sťahovanie Termix {{version}}"
+      "desktopUpdate": "Sťahovanie Termix {{version}}",
+      "copyingItems_few": "Kopírovanie {{count}} položiek",
+      "copyingItems_many": "Kopírovanie {{count}} položiek",
+      "movingItems_few": "Presúvanie {{count}} položiek",
+      "movingItems_many": "Presúvanie {{count}} položiek",
+      "uploadingItems_few": "Nahrávanie {{count}} súborov",
+      "uploadingItems_many": "Nahrávanie {{count}} súborov",
+      "downloadingItems_few": "Sťahovanie {{count}} súborov",
+      "downloadingItems_many": "Sťahovanie {{count}} súborov",
+      "snippetRun_few": "Spúšťanie {{name}} na {{count}} hostiteľoch",
+      "snippetRun_many": "Spúšťanie {{name}} na {{count}} hostiteľoch"
     },
     "detail": {
       "deleteFailed": "Niektoré súbory sa nepodarilo odstrániť",
       "restarted": "Zastavené kvôli reštartu Termix",
       "partial_one": "{{count}} položku sa nepodarilo skopírovať",
-      "partial_few": "{{count}} položky sa nepodarilo skopírovať",
-      "partial_many": "{{count}} položiek sa nepodarilo skopírovať",
       "partial_other": "{{count}} položiek sa nepodarilo skopírovať",
       "copyFailed": "Kopírovanie zlyhalo",
       "partialLeft": "Zastavené. Niektoré skopírované súbory sú stále v cieľovom umiestnení",
@@ -9901,32 +10107,34 @@
       "withSpeed": "{{amount}} | {{speed}}/s",
       "withLeft": "{{amount}} | {{left}}",
       "dockerFailed": "Príkaz Docker zlyhal",
-      "snippetRunFailed": "Zlyhalo na {{failed}} z {{total}} hostov"
+      "snippetRunFailed": "Zlyhalo na {{failed}} z {{total}} hostov",
+      "partial_few": "{{count}} položky sa nepodarilo skopírovať",
+      "partial_many": "{{count}} položiek sa nepodarilo skopírovať"
     },
     "left": {
       "seconds_one": "{{count}} sekunda zostáva",
-      "seconds_few": "{{count}} sekundy zostávajú",
-      "seconds_many": "{{count}} sekúnd zostáva",
       "seconds_other": "{{count}} sekúnd zostáva",
       "minutes_one": "{{count}} minúta zostáva",
-      "minutes_few": "{{count}} minúty zostávajú",
-      "minutes_many": "{{count}} minút zostáva",
       "minutes_other": "{{count}} minút zostáva",
       "hours_one": "{{count}} hodina zostáva",
+      "hours_other": "{{count}} hodín zostáva",
+      "seconds_few": "{{count}} sekundy zostávajú",
+      "seconds_many": "{{count}} sekúnd zostáva",
+      "minutes_few": "{{count}} minúty zostávajú",
+      "minutes_many": "{{count}} minút zostáva",
       "hours_few": "{{count}} hodiny zostávajú",
-      "hours_many": "{{count}} hodín zostáva",
-      "hours_other": "{{count}} hodín zostáva"
+      "hours_many": "{{count}} hodín zostáva"
     },
     "bar": {
       "running_one": "{{count}} úloha",
-      "running_few": "{{count}} úlohy",
-      "running_many": "{{count}} úloh",
       "running_other": "{{count}} úloh",
       "failed_one": "{{count}} úloha zlyhala",
-      "failed_few": "{{count}} úlohy zlyhali",
-      "failed_many": "{{count}} úloh zlyhalo",
       "failed_other": "{{count}} úloh zlyhalo",
-      "done": "Hotovo"
+      "done": "Hotovo",
+      "running_few": "{{count}} úlohy",
+      "running_many": "{{count}} úloh",
+      "failed_few": "{{count}} úlohy zlyhali",
+      "failed_many": "{{count}} úloh zlyhalo"
     },
     "panel": {
       "title": "Úlohy",
@@ -9963,7 +10171,6 @@
     "duplicateTab": "Duplikovať kartu",
     "pin": "Pripnúť na bočný panel",
     "unpin": "Odopnúť",
-    "morePages": "Viac stránok",
     "pluginPages": "Stránky pluginov",
     "findAnything": "Nájsť čokoľvek",
     "addHost": "Nový host",
@@ -9974,7 +10181,7 @@
     "hostMenu": "Menu hosta",
     "connected": "pripojený",
     "disconnected": "odpojený",
-    "connectedSince": "Pripojené od {{time}}",
+    "address": "Adresa",
     "copyAddress": "Kopírovať adresu",
     "reconnect": "Znova pripojiť",
     "disconnect": "Odpojiť",
@@ -9995,21 +10202,13 @@
       "nothing": "Žiadne výsledky pre \"{{query}}\""
     },
     "hosts_one": "{{count}} hostiteľ",
-    "hosts_few": "{{count}} hostitelia",
-    "hosts_many": "{{count}} hostiteľov",
     "hosts_other": "{{count}} hostiteľov",
     "offline_one": ", {{count}} offline",
-    "offline_few": ", {{count}} offline",
-    "offline_many": ", {{count}} offline",
     "offline_other": ", {{count}} offline",
     "connections_one": "{{count}} pripojený hostiteľ",
-    "connections_few": "{{count}} pripojení hostitelia",
-    "connections_many": "{{count}} pripojených hostiteľov",
     "connections_other": "{{count}} pripojených hostiteľov",
     "connectionsTitle": "Otvorené pripojenia",
     "tunnels_one": "{{count}} aktívny tunel",
-    "tunnels_few": "{{count}} aktívne tunely",
-    "tunnels_many": "{{count}} aktívnych tunelov",
     "tunnels_other": "{{count}} aktívnych tunelov",
     "layout": {
       "title": "Rozloženie",
@@ -10018,24 +10217,18 @@
       "placement": "Umiestnenie",
       "tabBar": "Panel kariet",
       "tabBarDesc": "Zobraziť otvorené stránky a hostiteľov v hornej časti.",
+      "preview": "Náhľad",
       "toolRow": "Nástroje hostiteľa",
       "toolRowDesc": "Umiestnite nástroje nad alebo vedľa aktívneho hostiteľa.",
-      "toolRowTop": "Horný riadok",
-      "toolRowLeft": "Ľavý zoznam",
       "sidebarSide": "Poloha bočného panela",
       "sidebarSideDesc": "Vyberte, na ktorej strane sa bude nachádzať strom hostiteľov.",
       "left": "Ľavá",
       "right": "Pravá",
-      "pageList": "Stránky",
-      "pageListDesc": "Vyberte, ako sa budú stránky zobrazovať nad hostiteľmi.",
-      "pageListList": "Zoznam stránok",
-      "pageListButton": "Tlačidlo Viac stránok",
       "firstTool": "Prvý nástroj",
       "firstToolDesc": "Vyberte, čo sa otvorí po výbere hostiteľa.",
       "firstToolDefault": "Predvolené nastavenie hostiteľa",
       "show": "Viditeľnosť",
       "pinnedPages": "Pripnuté stránky",
-      "pinnedPagesDesc": "Zobraziť stránky, ktoré ste pripnuli.",
       "openInTree": "Otvorené položky",
       "openInTreeDesc": "Označiť otvorených hostiteľov a zoznam otvorených stránok.",
       "bottomBar": "Spodný panel",
@@ -10046,12 +10239,30 @@
       "pluginBadgesDesc": "Zobraziť indikátory pluginov na riadkoch hostiteľov.",
       "hostMenuButton": "Tlačidlo ponuky hostiteľa",
       "hostMenuButtonDesc": "Tlačidlo na každom riadku hostiteľa, ktoré otvorí rovnakú ponuku ako kliknutie pravým tlačidlom.",
-      "phoneNote": "Telefóny používajú zoznam hostiteľov na celú obrazovku."
+      "phoneNote": "Telefóny používajú zoznam hostiteľov na celú obrazovku.",
+      "toolRowTop": "Horný riadok",
+      "toolRowLeft": "Ľavý zoznam",
+      "pageList": "Stránky",
+      "pageListDesc": "Vyberte, ako sa budú stránky zobrazovať nad hostiteľmi.",
+      "pageListList": "Zoznam stránok",
+      "pageListButton": "Tlačidlo Viac stránok",
+      "pinnedPagesDesc": "Zobraziť stránky, ktoré ste pripnuli."
     },
     "delayMs": "{{ms}} ms",
-    "delay": "Oneskorenie {{ms}} ms",
     "updateReady": "Aktualizácia pripravená",
-    "whatsNew": "Čo je nové"
+    "whatsNew": "Čo je nové",
+    "sync": "Synchronizácia",
+    "morePages": "Viac stránok",
+    "connectedSince": "Pripojené od {{time}}",
+    "hosts_few": "{{count}} hostitelia",
+    "hosts_many": "{{count}} hostiteľov",
+    "offline_few": ", {{count}} offline",
+    "offline_many": ", {{count}} offline",
+    "connections_few": "{{count}} pripojení hostitelia",
+    "connections_many": "{{count}} pripojených hostiteľov",
+    "tunnels_few": "{{count}} aktívne tunely",
+    "tunnels_many": "{{count}} aktívnych tunelov",
+    "delay": "Oneskorenie {{ms}} ms"
   },
   "hostTools": {
     "connectFromDesktop": "Pripojiť z (desktopu)",
@@ -10074,16 +10285,11 @@
     "defaultsFor": "Predvolené hodnoty pre",
     "discard": "Zahodiť",
     "fixErrors_one": "Opravte {{count}} problém na uloženie",
-    "fixErrors_few": "Opravte {{count}} problémy na uloženie",
-    "fixErrors_many": "Opravte {{count}} problémov na uloženie",
     "fixErrors_other": "Opravte {{count}} problémov na uloženie",
-    "hasErrors": "Má problémy",
     "hostGone": "Tento hostiteľ už neexistuje",
     "jumpNumber": "Preskočiť hostiteľa {{number}}",
     "keyFromFile": "Načítať zo súboru",
-    "nameOptional": "Názov (voliteľné)",
     "otherMethods": "Iné metódy",
-    "parts": "Nastavenia hostiteľa",
     "passwordOptional": "Heslo (voliteľné)",
     "path": "Cesta",
     "port": "Port",
@@ -10092,8 +10298,6 @@
     "removeTag": "Odstrániť značku {{tag}}",
     "saveAndConnect": "Uložiť a pripojiť",
     "shareHost": "Zdieľať hostiteľa",
-    "type": "Typ",
-    "types": "Typy pripojení",
     "variableName": "Názov",
     "variableValue": "Hodnota",
     "test": {
@@ -10120,7 +10324,15 @@
       "tunnels": "Tunely",
       "network": "Preskakovacie hostitelia a proxy",
       "sharing": "Zdieľanie"
-    }
+    },
+    "pinToTop": "Pripnúť na vrch",
+    "fixErrors_few": "Opravte {{count}} problémy na uloženie",
+    "fixErrors_many": "Opravte {{count}} problémov na uloženie",
+    "hasErrors": "Má problémy",
+    "nameOptional": "Názov (voliteľné)",
+    "parts": "Nastavenia hostiteľa",
+    "type": "Typ",
+    "types": "Typy pripojení"
   },
   "sharing": {
     "deviceLogin": {
@@ -10130,6 +10342,27 @@
   },
   "uiFont": {
     "label": "Písmo rozhrania",
-    "hint": "Zmení písmo používateľského rozhrania aplikácie. Profily terminálu si zachovávajú vlastné nastavenia písma."
+    "hint": "Zmení písmo používateľského rozhrania aplikácie. Profily terminálu si zachovávajú vlastné nastavenia písma.",
+    "custom": "Vlastné"
+  },
+  "hostSources": {
+    "name": "Názov",
+    "type": "Typ",
+    "pickHost": "Vyberte hostiteľa",
+    "hosts": "Hostitelia",
+    "status": "Stav",
+    "syncing": "Synchronizácia",
+    "never": "Zatiaľ nesynchronizované",
+    "syncNow": "Synchronizovať teraz",
+    "source": "Zdroj",
+    "editTitle": "Upraviť {{name}}",
+    "login": "Prihlásiť sa",
+    "sync": "Synchronizácia",
+    "gone": {
+      "keep": "Zachovať hostiteľa",
+      "delete": "Odstrániť hostiteľa"
+    },
+    "willLink": "Odkazy na {{name}}",
+    "noMatch": "Nič sa nenašlo"
   }
 }

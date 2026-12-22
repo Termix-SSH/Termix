@@ -16,15 +16,14 @@
     "online": "Ühendatud",
     "offline": "Ühendatud pole",
     "unknown": "Olek on teadmata",
-    "liveCards": "Reaalajas kaardid",
-    "liveCardsHint": "Statistika ja muud kaardid, mis loevad andmeid hostilt.",
-    "showLiveCards": "Kuva reaalajas kaardid",
     "containers": "Konteinerid",
     "noContainers": "Konteinereid pole",
-    "showContainers": "Kuva konteinerid",
     "openDocker": "Ava Docker",
+    "kernel": "Tuum",
+    "tools": "Tööriistad",
     "move": "Liiguta kausta",
     "addTag": "Lisa silt",
+    "importExport": "Impordi / Ekspordi",
     "saveFailed": "Hosti muudatusi ei õnnestunud salvestada",
     "deleteSelected": "Kas kustutada {{count}} valitud host?",
     "name": "Nimi",
@@ -42,7 +41,11 @@
     "import": "Impordi",
     "empty": "Hoste veel pole",
     "noMatch": "Sobivaid hoste ei leitud",
-    "selected": "Valitud ({{count}})"
+    "selected": "Valitud ({{count}})",
+    "liveCards": "Reaalajas kaardid",
+    "liveCardsHint": "Statistika ja muud kaardid, mis loevad andmeid hostilt.",
+    "showLiveCards": "Kuva reaalajas kaardid",
+    "showContainers": "Kuva konteinerid"
   },
   "connection": {
     "retryingIn": "Uuesti ühendamine {{seconds}}s pärast ({{attempt}}/{{max}})",
@@ -52,9 +55,12 @@
     "failed": "Ühenduse loomine ebaõnnestus",
     "failedRetrying": "Ühenduse loomine ebaõnnestus, proovin uuesti",
     "retryNow": "Proovi uuesti",
-    "log": "Logi",
     "logEmpty": "Logi on tühi",
-    "copyLog": "Kopeeri logi"
+    "copyLog": "Kopeeri logi",
+    "retry": "Proovi uuesti",
+    "cancel": "Tühista",
+    "editHost": "Muuda peremeesmärki",
+    "log": "Logi"
   },
   "credentials": {
     "folders": "Kaustad",
@@ -202,12 +208,14 @@
       "key": "Võti",
       "certificate": "Sertifikaat"
     },
-    "deployNewKey": "Hosti võtit ei usaldata veel. Ühenduge hostiga üks kord, et seda kontrollida, ja proovige uuesti."
+    "deployNewKey": "Hosti võtit ei usaldata veel. Ühenduge hostiga üks kord, et seda kontrollida, ja proovige uuesti.",
+    "sectionGeneral": "Üldine"
   },
   "versionCheck": {
     "updateLinkLabel": "Uuendus saadaval. Ava GitHubil väljalaske märkmed"
   },
   "common": {
+    "actions": "Tegevused",
     "showPassword": "Näita parooli",
     "hidePassword": "Peida parool",
     "scrollTabsLeft": "Kerige vahekaardid vasakule",
@@ -269,7 +277,8 @@
     "selectRow": "Vali rida",
     "resizeColumn": "Muuda veeru suurust",
     "next": "Järgmine",
-    "previous": "Eelmine"
+    "previous": "Eelmine",
+    "logout": "Logi välja"
   },
   "firstRun": {
     "label": "Esimene käivitamine",
@@ -346,7 +355,8 @@
     "manage": "Halda",
     "plugins": "Pistikprogrammid",
     "moveUp": "Liiguta üles",
-    "moveDown": "Liiguta alla"
+    "moveDown": "Liiguta alla",
+    "theme": "Teema"
   },
   "hosts": {
     "hosts": "Peremeesmärgid",
@@ -647,8 +657,6 @@
     "customizeSidebarDescription": "Vali, kuidas hostide loend välja näeb ja käitub.",
     "customizeDensityTitle": "Tihedus",
     "customizeBehaviorTitle": "Käitumine",
-    "connectBarTitle": "Ühenduse riba",
-    "connectBarDesc": "Vali, millised tegevused kuvatakse hosti nupudena. Kõik tegevused jäävad hosti menüüsse.",
     "customizeSortHint": "Sortimisjärjekord ja rühmitamine asuvad tööriistariba sortimis- ja rühmitusmenüüdes.",
     "densityComfortableDesc": "Rohkem detaile hosti kohta: aadress, sillid ja ressursi kasutus.",
     "densityCompactDesc": "Üks rida hosti kohta, pikemate loendite jaoks.",
@@ -658,12 +666,6 @@
     "displayDensityCompact": "Kompaktne",
     "displayShowTags": "Kuva sillid",
     "displayTrayOnClick": "Ava tegevused klõpsuga (mitte hõljutamisega)",
-    "actionsVisibility": "Hosti tegevuste kuvamine",
-    "actionsVisibilityDesc": "Vali, millal hosti tegevused avanevad. Vali klõps, et taastada varasem klõpsuga avamise käitumine.",
-    "actionsAlways": "Alati nähtav",
-    "actionsOnly": "Ainult ühendamine, ülejäänud klõpsuga",
-    "actionsHover": "Kuva hõljutamisel",
-    "actionsClick": "Klõpsa avamiseks/kokku kerimiseks",
     "openOnDoubleClick": "Ava topeltklõpsuga",
     "openOnDoubleClickDesc": "Nõua hosti sessiooni avamiseks topeltklõpsu ühe klõpsu asemel",
     "closeOnOpen": "Peida külgriba pärast avamist",
@@ -885,12 +887,6 @@
     "arrangeUnlockedSwitchedToManual": "Lülituti käsitsi sortimisele, et sinu järjekord säiliks",
     "dragToRearrange": "Lohtle ümberpaigutamiseks",
     "arrangeUnlocked": "Lukusta lahti lohtlemiseks ümberpaigutamiseks",
-    "webUiBindHostUnreachable": "Sinu brauser ei saa jõuda aadressile 127.0.0.1 masinal, kus Termix töötab, seetõttu see lõpp-punkt ei lae. Kasuta aadressi, millele see masin vastab, näiteks 0.0.0.0.",
-    "webUiBindHostSharesSessionCookie": "Sellest brauserist oleks edasiandmine saadaval samal hostinimel, kust Termix serveeritakse, seega saaks tunneldatud teenus sinu Termixi sessiooni. Küpsised ignoreerivad porti. See lõpp-punkt keeldub siin avamast; see töötab Termixi lauaarvuti rakenduses või kui Termix avatakse localhostist.",
-    "webUiErrorLabelRequired": "Lõpp-punkt {{row}} vajab silti.",
-    "webUiErrorLabelDuplicate": "Igal lõpp-punktil peab olema erinev nimi.",
-    "webUiErrorPortRange": "Lõpp-punkt {{row}} vajab porti vahemikus 1–65535.",
-    "webUiErrorPathInvalid": "Lõpp-punkt {{row}} sisaldab kehtetut teed. Kasuta teed nagu /admin.",
     "copyViewUrlAction": "Kopeeri {{name}} link",
     "filterAuthAgent": "SSH Agent",
     "authTypeNeedsPlugin": "See host kasutab {{type}}-i, mis vajab {{plugin}}-i. See on sellel serveril välja lülitatud.",
@@ -914,7 +910,21 @@
       "title": "Avada {{name}}?",
       "description": "Ühenduslink palus Termixil sellele hostiga ühendust võtta.",
       "confirm": "Ühendu"
-    }
+    },
+    "connectBarTitle": "Ühenduse riba",
+    "connectBarDesc": "Vali, millised tegevused kuvatakse hosti nupudena. Kõik tegevused jäävad hosti menüüsse.",
+    "actionsVisibility": "Hosti tegevuste kuvamine",
+    "actionsVisibilityDesc": "Vali, millal hosti tegevused avanevad. Vali klõps, et taastada varasem klõpsuga avamise käitumine.",
+    "actionsAlways": "Alati nähtav",
+    "actionsOnly": "Ainult ühendamine, ülejäänud klõpsuga",
+    "actionsHover": "Kuva hõljutamisel",
+    "actionsClick": "Klõpsa avamiseks/kokku kerimiseks",
+    "webUiBindHostUnreachable": "Sinu brauser ei saa jõuda aadressile 127.0.0.1 masinal, kus Termix töötab, seetõttu see lõpp-punkt ei lae. Kasuta aadressi, millele see masin vastab, näiteks 0.0.0.0.",
+    "webUiBindHostSharesSessionCookie": "Sellest brauserist oleks edasiandmine saadaval samal hostinimel, kust Termix serveeritakse, seega saaks tunneldatud teenus sinu Termixi sessiooni. Küpsised ignoreerivad porti. See lõpp-punkt keeldub siin avamast; see töötab Termixi lauaarvuti rakenduses või kui Termix avatakse localhostist.",
+    "webUiErrorLabelRequired": "Lõpp-punkt {{row}} vajab silti.",
+    "webUiErrorLabelDuplicate": "Igal lõpp-punktil peab olema erinev nimi.",
+    "webUiErrorPortRange": "Lõpp-punkt {{row}} vajab porti vahemikus 1–65535.",
+    "webUiErrorPathInvalid": "Lõpp-punkt {{row}} sisaldab kehtetut teed. Kasuta teed nagu /admin."
   },
   "splitScreen": {
     "title": "Jagatud ekraan",
@@ -1164,9 +1174,9 @@
     "enterPassword": "Sisesta oma salasõna",
     "credentialName": "nt. Tootmise SSH võti",
     "hostAddress": "10.0.0.1 või example.com",
-    "hostName": "nt. Veebiserver Tootmine",
     "optionalDetails": "Valikulised üksikasjad...",
-    "sshUsername": "nt root või deploy"
+    "sshUsername": "nt root või deploy",
+    "hostName": "nt. Veebiserver Tootmine"
   },
   "dashboard": {
     "updateAvailable": "Uuendus saadaval",
@@ -1210,14 +1220,18 @@
       "remove": "Eemalda"
     },
     "fleet": {
+      "version": "Versioon",
+      "uptime": "Ühendusaja pikkus",
+      "database": "Andmebaas",
+      "error": "Viga",
       "online": "Ühendatud",
       "offline": "Ühendatud",
-      "cpuHot": "CPU kuumad kohad",
-      "memoryHot": "Mälu kuumad kohad",
-      "calm": "Ühtegi üle 75%",
       "up": "Ühendatud {{time}}",
       "databaseOk": "Andmebaas töötab",
-      "databaseError": "Andmebaasi viga"
+      "databaseError": "Andmebaasi viga",
+      "cpuHot": "CPU kuumad kohad",
+      "memoryHot": "Mälu kuumad kohad",
+      "calm": "Ühtegi üle 75%"
     }
   },
   "dashboardTab": {
@@ -1235,20 +1249,15 @@
   },
   "admin": {
     "usersCount_one": "{{count}} kasutaja",
-    "usersCount_other": "{{count}} kasutajat",
     "rolesCount_one": "{{count}} roll",
-    "rolesCount_other": "{{count}} rolli",
     "apiKeysCount_one": "{{count}} võti",
-    "apiKeysCount_other": "{{count}} võtit",
     "sessionsActive_one": "{{count}} aktiivne",
-    "sessionsActive_other": "{{count}} aktiivset",
     "hostsCount_one": "{{count}} host",
     "hostsCount_other": "{{count}} hosti",
     "credentialsCount_one": "{{count}} sisselogimisandme komplekt",
     "credentialsCount_other": "{{count}} sisselogimisandme komplekti",
     "rolePermissions": {
       "count_one": "{{count}} luba",
-      "count_other": "{{count}} luba",
       "groups": {
         "hosts": "Hostid",
         "credentials": "Sisselogimisandmed",
@@ -1259,7 +1268,8 @@
       "pluginDisabled": "Pistikprogramm keelatud",
       "save": "Salvesta",
       "saveError": "Rolli õiguste salvestamine ebaõnnestus",
-      "saved": "Rolli õigused salvestatud"
+      "saved": "Rolli õigused salvestatud",
+      "count_other": "{{count}} luba"
     },
     "credentialStorageOff": "Sellel serveril on paroolide ja võtmete salvestamine väljalülitatud. Jäta need tühjaks ja Termix küsib need ühendumisel.",
     "hostTags": "Eelmääratud hosti sildid",
@@ -1296,14 +1306,12 @@
     "allowRegistrationDesc": "Luba uutel kasutajatel endal kasutajanime ja parooliga registreeruda",
     "apiKeyDeleteFailed": "API-võtme kustutamine ebaõnnestus",
     "apiKeyNoExpiry": "Ei aegu",
-    "apiKeysDocsLink": "Vaata dokumentatsiooni",
     "approveUser": "Kinnita",
     "assignRoleFailed": "Rolli määramine ebaõnnestus",
     "auditLogClearFilters": "Tühjenda filtrid",
     "auditLogEmpty": "Auditilogi kirjeid ei leitud",
     "auditLogFailed": "Ebaõnnestunud",
     "auditLogFilterAction": "Tegevus",
-    "auditLogFilterAll": "Kõik",
     "auditLogFilterFrom": "Alates",
     "auditLogFilterResourceType": "Ressursi tüüp",
     "auditLogFilterStatus": "Olek",
@@ -1416,7 +1424,6 @@
     "logLevel": "Logitase",
     "logLevelUpdateFailed": "Logitase uuendamine ebaõnnestus",
     "manageApiKeys": "API-klahvid",
-    "manageEditorBack": "Tagasi {{username}} andmete juurde",
     "manageTabAccess": "Juurdepääs",
     "manageTabAccount": "Konto",
     "manageTabCredentials": "Logimisandmed",
@@ -1493,7 +1500,6 @@
     "signupApproval": "Kinnita uued SSO-kontod",
     "signupApprovalDesc": "Kui keegi logib esimest korda sisse SSO või LDAP kaudu, peab haldur konto kinnitama.",
     "sslCertExpiresAt": "Aegub {{date}}",
-    "sslDocsLink": "Vaata SSL-dokumentatsiooni",
     "sslIssuer": "Välja andnud {{issuer}}",
     "sslManualCert": "Sertifikaat (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1533,8 +1539,12 @@
     "youBadge": "SINA",
     "accessCount_one": "{{count}} jagamine",
     "accessCount_other": "{{count}} jagamist",
+    "apiKeysCount_other": "{{count}} võtit",
     "inviteExpiresIn_one": "Aegub {{count}} päeva pärast",
     "inviteExpiresIn_other": "Aegub {{count}} päeva pärast",
+    "rolesCount_other": "{{count}} rolli",
+    "sessionsActive_other": "{{count}} aktiivset",
+    "usersCount_other": "{{count}} kasutajat",
     "authTypeLocal": "Kohalik",
     "authTypeDual": "Kaheastmeline autentimine",
     "apiKeyScopeActionsRead": "Toimingud, ainult lugemine",
@@ -1550,7 +1560,11 @@
     "inviteState_used": "Kasutatud ära",
     "accessKind_host": "Host",
     "accessKind_folder": "Kaust",
-    "accessKind_credential": "Logimisandmed"
+    "accessKind_credential": "Logimisandmed",
+    "apiKeysDocsLink": "Vaata dokumentatsiooni",
+    "auditLogFilterAll": "Kõik",
+    "manageEditorBack": "Tagasi {{username}} andmete juurde",
+    "sslDocsLink": "Vaata SSL-dokumentatsiooni"
   },
   "newUi": {
     "sidebar": {
@@ -1615,7 +1629,6 @@
     },
     "import": "Impordi",
     "export": "Ekspordi",
-    "reset": "Lähtesta",
     "resetAll": "Lähtesta kõik",
     "range": "{{use}} ({{min}} kuni {{max}})",
     "lowContrast": "{{fg}} taustal {{bg}} on raske loetav ({{ratio}}:1, vaja 4.5)",
@@ -1694,7 +1707,11 @@
       "line-height": "Rea kõrgus",
       "shadow-menu": "Menüüd, hüpikud ja tööriistavihjed",
       "shadow-dialog": "Dialoogid"
-    }
+    },
+    "theme": "Teema",
+    "preview": "Eelvaade",
+    "changed": "Muudetud",
+    "reset": "Lähtesta"
   },
   "plugins": {
     "capabilities": {
@@ -2269,8 +2286,6 @@
         "stopsWhenIdle": "Peatub ootel olekus"
       },
       "afterUpdate": {
-        "intro": "Termix {{version}} tuli koos lisamoodulitega. See versioon ei sisalda ühtegi. Teie kasutatud moodulid taastuvad automaatselt, ülejäänud jäävad välja lülitatuks. Midagi ei kustutatud.",
-        "introNoVersion": "Varem versioonid Termixist tulid koos lisamoodulitega. See versioon ei sisalda ühtegi. Teie kasutatud moodulid taastuvad automaatselt, ülejäänud jäävad välja lülitatuks. Midagi ei kustutatud.",
         "failed": "Taastamine ei õnnestunud",
         "failedHint": "Proovige uuesti, kui allpool toodud põhjus on lahendatud.",
         "waiting": "Taastamine käimas",
@@ -2296,7 +2311,9 @@
         "pickFile": "Vali fail",
         "fileTaken_one": "Failis on {{count}} lisamoodul. Taastatakse ootavad.",
         "fileTaken_other": "Failis on {{count}} lisamoodulit. Taastatakse ootavad.",
-        "fileFailed": "Faili kasutamine ei õnnestunud: {{error}}"
+        "fileFailed": "Faili kasutamine ei õnnestunud: {{error}}",
+        "intro": "Termix {{version}} tuli koos lisamoodulitega. See versioon ei sisalda ühtegi. Teie kasutatud moodulid taastuvad automaatselt, ülejäänud jäävad välja lülitatuks. Midagi ei kustutatud.",
+        "introNoVersion": "Varem versioonid Termixist tulid koos lisamoodulitega. See versioon ei sisalda ühtegi. Teie kasutatud moodulid taastuvad automaatselt, ülejäänud jäävad välja lülitatuks. Midagi ei kustutatud."
       },
       "unmaintained": {
         "explain": "Termixi meeskond ei tööta nendega lisamoodulitega enam. Need paigaldatakse ja töötavad endiselt, kuid uusi funktsioone ei lisata. Keegi kogukonnast võib ühe neist üle võtta.",
@@ -2322,6 +2339,9 @@
     "framesFailed_one": "{{names}} ei saanud laadida, seega on selle osad peidetud",
     "framesFailed_other": "{{count}} pistikut ei saanud laadida, seega on nende osad peidetud: {{names}}",
     "framesFailedReload": "Laadi uuesti"
+  },
+  "communityThemes": {
+    "applied": "Rakendatud"
   },
   "settings": {
     "secretSet": "Määratud",
@@ -2516,12 +2536,12 @@
       "confirmTabCloseHint": "Küsi kinnitust enne terminaali vahekaartide sulgemist",
       "showTabNumbers": "Kuva vahekaartide numbrid",
       "showTabNumbersHint": "Kuva iga vahekaardi peal number, et neid lihtsamini eristada",
-      "firstDashboard": "Juhtpaneel",
       "firstLastTabs": "Taasta avatud vahekaardid",
       "firstPage": "Esimene lehekülg",
       "firstPageHint": "Vali, mis avaneb pärast sisselogimist.",
       "tabs": "Vahekaardid",
-      "window": "Aken"
+      "window": "Aken",
+      "firstDashboard": "Juhtpaneel"
     },
     "sync": {
       "manage": "Sünkroonimise haldamine",
@@ -2545,12 +2565,9 @@
       "appNameHint": "Nimi, mida kuvatakse sisselogimislehel.",
       "brandingSaved": "Bränding salvestatud",
       "colors": "Värvid",
-      "copy": "Loo koopia",
-      "copyFrom": "Kopeeri allikast",
       "copyName": "{{name}} koopia",
       "deleteOwnConfirm": "Kustuta {{name}}?",
       "edit": "Muuda",
-      "editorHint": "Kopeeri teema, et muuta selle värve ja suurusi.",
       "fontSize": "Fondi suurus",
       "forEveryone": "Kõigile",
       "imported": "Imporditud {{name}}",
@@ -2581,7 +2598,11 @@
       "fontSm": "Väike",
       "fontMd": "Keskmine",
       "fontLg": "Suur",
-      "fontXl": "Väga suur"
+      "fontXl": "Väga suur",
+      "replace": "Asenda",
+      "copy": "Loo koopia",
+      "copyFrom": "Kopeeri allikast",
+      "editorHint": "Kopeeri teema, et muuta selle värve ja suurusi."
     },
     "hosts": {
       "tags": "Kuva hostide sildid",
@@ -2631,7 +2652,9 @@
     },
     "login": {
       "passkeys": "Passkeyd",
-      "sso": "Üksik sisselogimine"
+      "sso": "Üksik sisselogimine",
+      "sessions": "Sessioonid",
+      "twoStep": "Kaheastmeline sisselogimine"
     },
     "place": {
       "about": "Teave ja diagnostika",
@@ -2669,7 +2692,9 @@
     "results": "Otsingutulemused",
     "saveFailed": "Muudatusi ei õnnestunud salvestada.",
     "security": {
-      "server": "Server"
+      "server": "Server",
+      "cancelChange": "Tühista see muudatus?",
+      "adminWaitForced": "Määratud serveris koos {{name}}."
     },
     "terminal": {
       "remoteDesktop": "Kaugtöölaud",
@@ -2762,7 +2787,8 @@
       "next": "Järgmine",
       "page": "Lehekülg {{page}}",
       "pageOf": "Lehekülg {{page}} / {{pages}}"
-    }
+    },
+    "view": "Vaade"
   },
   "fields": {
     "secretSaved": "Salvestatud. Tüüpi, et asendada."
@@ -2776,10 +2802,16 @@
     "credentialCount_other": "{{count}} tunnust",
     "ipFamilyDesc": "Millist aadressi kasutada, kui hostinimele on määratud nii IPv4- kui ka IPv6-aadress. Ei kasutata vahehosti või proksy kaudu.",
     "ipFamilyLabel": "IP-versioon",
-    "moreOptions": "Rohkem valikuid",
     "proxyPathTarget": "sihtmärk",
     "cannotBeUndone": "Seda ei saa tagasi võtta.",
-    "hostCopyName": "{{name}} (koopia)"
+    "hostCopyName": "{{name}} (koopia)",
+    "errorAddressRequired": "Aadress on kohustuslik.",
+    "errorPortRange": "Kasuta porti vahemikus 1–65535.",
+    "ipFamilyPreferIpv4": "Eelista IPv4",
+    "ipFamilyPreferIpv6": "Eelista IPv6",
+    "ipFamilyIpv4": "Ainult IPv4",
+    "ipFamilyIpv6": "Ainult IPv6",
+    "moreOptions": "Rohkem valikuid"
   },
   "rbac": {
     "roles": {
@@ -3056,10 +3088,8 @@
         "cloudflareTunnelClientSecretDesc": "Valikuline CF-Access-Client-Secret päis Cloudflare Access autentimiseks.",
         "clipboardHttpWarning": "Lõikelaua lugemine ei õnnestunud. Mõned brauserid piiravad lõikelaua kasutamist väljaspool HTTPS-i. Proovi Ctrl+V või kasuta Termixit HTTPS-i kaudu.",
         "connecting": "Ühendamine...",
-        "connectionLost": "Ühendus katkes",
         "requestAccess": "Taotle ligipääsu",
         "verifyAccess": "Kinnita",
-        "editHost": "Muuda hosti",
         "connectionRejected": "Server lükkas ühenduse tagasi. Palun kontrolli autentimist ja võrgu seadeid.",
         "connectionTimeout": "Ühenduse aegumine",
         "hostKeyRejected": "SSH hosti võtme kontroll ebaõnnestus. Ühendus tühistatud.",
@@ -3147,9 +3177,6 @@
           "connect": "Ühendu",
           "cancelled": "Kasutajat ei antud"
         },
-        "connectingTo": "Ühenduse loomine sihtmärgiga {{target}}",
-        "connectionFailed": "Ühenduse loomine ebaõnnestus",
-        "log": "Logi",
         "pasteLinesTitle": "Kas kleepida mitu rida?",
         "pasteLinesHint": "See käsurea keskkond võib kleepimisel iga rea kohe käivitada.",
         "zoomIn": "Suurenda fondi suurust",
@@ -3159,7 +3186,12 @@
         "find": "Otsi",
         "alt": "Alt",
         "powershell": "PowerShell",
-        "wsl": "WSL"
+        "wsl": "WSL",
+        "connectionLost": "Ühendus katkes",
+        "editHost": "Muuda hosti",
+        "connectingTo": "Ühenduse loomine sihtmärgiga {{target}}",
+        "connectionFailed": "Ühenduse loomine ebaõnnestus",
+        "log": "Logi"
       },
       "terminalToolbar": {
         "detachTmux": "tmuxist lahku",
@@ -3173,6 +3205,8 @@
         "tools": "Tööriistad"
       },
       "history": {
+        "host": "Peremeesmasin",
+        "pickHost": "Vali host",
         "noTerminalSelected": "Terminali ei ole valitud",
         "noTerminalSelectedHint": "Ava SSH terminali vahekaart, et näha selle käsu ajalugu",
         "searchPlaceholder": "Otsi ajaloost...",
@@ -3796,7 +3830,8 @@
         },
         "seconds": "sekundit",
         "search": "Otsi makrosid",
-        "settingsTitle": "Makro seaded"
+        "settingsTitle": "Makro seaded",
+        "details": "Üksikasjad"
       },
       "errors": {
         "remoteServerRequired": "Nõutav on kaugserver. Ühenda seadetes kaugserver, et kasutada seda ühenduse tüüpi."
@@ -4501,13 +4536,18 @@
       },
       "sftpTransfer": {
         "title": "SFTP",
+        "move": "Liiguta",
+        "copy": "Kopeeri",
+        "moveTo": "Liiguta kausta {{name}}",
+        "sendLabel": "Saada {{name}}",
+        "hosts": "Hostid",
+        "actionFailed": "Tegevus ebaõnnestus",
+        "destinationInsideSource": "Sihtkoht ei saa asuda valitud lähtepäringu sees.",
         "description": "Failide ülekandmine kahe SSH-majutija vahel.",
         "sourceServer": "Allikaserver",
         "destinationServer": "Sihtserver",
         "selectHost": "Vali majutija",
         "noHostSelected": "Majutijat ei ole valitud",
-        "move": "Liiguta",
-        "copy": "Kopeeri",
         "upload": "Laadi üles",
         "itemsSelected_one": "{{count}} üksus valitud",
         "itemsSelected_other": "{{count}} üksust valitud",
@@ -4532,15 +4572,13 @@
         "save": "Salvesta",
         "folderCreated": "Kaust loodud",
         "itemRenamed": "Üksus ümber nimetatud",
-        "actionFailed": "Tegevus ebaõnnestus",
         "itemsDeleted_one": "{{count}} üksus kustutatud",
         "itemsDeleted_other": "{{count}} üksust kustutatud",
         "deleteFailed": "Kustutamine ebaõnnestus",
         "permissionsUpdated": "Õigused uuendatud",
         "noRemoteSessionConnected": "Ühendust pole kaugseansiga",
         "failedToListFiles": "Failide loetelu kuvamine ebaõnnestus",
-        "failedToRefresh": "Värskendamine ebaõnnestus",
-        "destinationInsideSource": "Sihtkoht ei saa asuda valitud lähtepäringu sees."
+        "failedToRefresh": "Värskendamine ebaõnnestus"
       },
       "hosts": {
         "fileManager": "Failihaldur",
@@ -4794,7 +4832,6 @@
           "fnToggle": "Funktsiooniklahvid",
           "zoomIn": "Suurenda",
           "zoomOut": "Vähenda",
-          "resetZoom": "Lähtesta suurus",
           "fitToScreen": "Mahuta ekraanile",
           "switchToTrackpad": "Lülita puuteplaadi režiimile (lohi kursori liigutamiseks, koputa klõpsamiseks)",
           "switchToTouch": "Lülita puuterežiimile (koputa otse kohale, kuhu soovid klõpsata)",
@@ -4817,7 +4854,8 @@
             "paste": "Kleebi",
             "viewOnly": "Ainult vaatamine",
             "keys": "Klahvid",
-            "monitors": "Monitorid"
+            "monitors": "Monitorid",
+            "share": "Jagamine"
           },
           "hints": {
             "files": "Näidatakse, kui RDP draiv on sisse lülitatud",
@@ -4852,7 +4890,9 @@
           "choicesReconnect": "Nende muutmine ühendab sessiooni uuesti",
           "fullScreen": "Täisekraan",
           "exitFullScreen": "Välju täisekraanist",
-          "monitor": "Monitor {{number}}"
+          "disconnect": "Katkesta ühendus",
+          "monitor": "Monitor {{number}}",
+          "resetZoom": "Lähtesta suurus"
         },
         "disabled": "Kaugtöölaud on väljas lülitatud. Haldaja saab selle Sätted menüüst sisse lülitada.",
         "rustdesk": {
@@ -4891,7 +4931,6 @@
           "remoteApp": "RemoteApp",
           "clipboard": "Lõikelaud",
           "sessionRecording": "Seansi salvestamine",
-          "wakeOnLan": "Wake-on-LAN",
           "vncSettings": "VNC sätted",
           "terminalSettings": "Terminali sätted",
           "rdpPort": "RDP port",
@@ -4931,10 +4970,6 @@
           "workingDirectory": "Töökaust",
           "arguments": "Argumendid",
           "normalizeLineEndings": "Normaliseeri reavahetused",
-          "macAddress": "MAC-aadress",
-          "broadcastAddress": "Laialeviiaadress",
-          "udpPort": "UDP-port",
-          "waitTimeS": "Ooteaeg (s)",
           "driveName": "Ketta nimi",
           "ignoreCertificate": "Eira sertifikaati",
           "ignoreCertificateDesc": "Luba ühendused hostidega, millel on isesertifitseeritud sertifikaadid",
@@ -4976,8 +5011,6 @@
           "enableTouchDesc": "Luba puutetundliku sisendi edastamine | Ainult väliste guacd-serveritega",
           "consoleSession": "Konsoolseanss",
           "consoleSessionDesc": "Ühendu konsooliga (seanss 0) asemel uue seansiga",
-          "sendWolPacket": "Saada WOL-pakett",
-          "sendWolPacketDesc": "Saada maagipakett selle hosti ärkamiseks enne ühendumist",
           "disableCopy": "Keela kopeerimine",
           "disableCopyDesc": "Ära luba teksti kopeerimist kaugseansist",
           "disablePaste": "Keela kleebimine",
@@ -5032,7 +5065,14 @@
           "ardPort": "ARD-port",
           "ardPassword": "macOS-i parool",
           "ardUsername": "macOS kasutajanimi",
-          "ardLeaveBlank": "Jäta tühjaks, kui kasutad ainult VNC-parooli"
+          "ardLeaveBlank": "Jäta tühjaks, kui kasutad ainult VNC-parooli",
+          "wakeOnLan": "Wake-on-LAN",
+          "macAddress": "MAC-aadress",
+          "broadcastAddress": "Laialeviiaadress",
+          "udpPort": "UDP-port",
+          "waitTimeS": "Ooteaeg (s)",
+          "sendWolPacket": "Saada WOL-pakett",
+          "sendWolPacketDesc": "Saada maagipakett selle hosti ärkamiseks enne ühendumist"
         },
         "remoteDesktop": "Kaugtöölaud",
         "tabRdp": "RDP",
@@ -5466,6 +5506,7 @@
         "loadingStats": "Statistika laadimine...",
         "errorLoadingStats": "Viga statistika laadimisel",
         "noStatsAvailable": "Statistikat ei ole saadaval",
+        "usage": "Kasutus",
         "cpuUsage": "CPU kasutus",
         "current": "Praegune",
         "memoryUsage": "Mälu kasutus",
@@ -5623,6 +5664,7 @@
         "updates": {
           "badge": "Uuendus",
           "update": "Uuenda konteinerit",
+          "updateAll": "Uuenda kõiki",
           "check": "Kontrolli uuendusi",
           "available": "Uuendusi on saadaval {{count}}. Kontrolli uuesti",
           "found": "Uuendusi on {{count}} pildil",
@@ -6259,7 +6301,12 @@
         }
       },
       "runsInTerminals_one": "Käivitab {{count}} valitud terminaalis",
-      "runsInTerminals_other": "Käivitab {{count}} valitud terminalis"
+      "runsInTerminals_other": "Käivitab {{count}} valitud terminalis",
+      "shareTo": "Kasutajad ja rollid",
+      "picker": {
+        "selectAll": "Vali kõik",
+        "noMatches": "Ühtegi hosti ei leitud"
+      }
     },
     "tunnels": {
       "hosts": {
@@ -6498,6 +6545,7 @@
         "notConfiguredHint": "Haldaja määrab X11-programmide X-teenuri seadetes jaotises Tunnelid, näiteks localhost:0, kui lauaarvuti rakenduse kõrval käib VcXsrv või XQuartz.",
         "host": "Host",
         "pickHost": "Vali host",
+        "command": "Käsk",
         "commandPlaceholder": "Programm, näiteks xclock või virt-manager",
         "start": "Käivita",
         "stop": "Peata",
@@ -6938,6 +6986,8 @@
           "showFailedLogins": "Kuva ebaõnnestunud sisselogimised",
           "defaults": "Lähtesta esituse seaded",
           "sizeHint": "Laius on võrgustiku veergudes, kokku 12. Jäta kõrgus tühjaks, et mahutaks sisu.",
+          "size": "Suurus",
+          "display": "Kuvamine",
           "widthColumns": "Laius veergudes",
           "height": "Kõrgus px",
           "auto": "Automaatne",
@@ -7136,9 +7186,22 @@
         },
         "hostPage": {
           "totp": "Ava Serveri meetrikad üks kord, et sellele serverile sisse logida.",
-          "failed": "Ei õnnestunud lugeda meetrikaid sellelt serverilt."
+          "failed": "Ei õnnestunud lugeda meetrikaid sellelt serverilt.",
+          "cpu": "Protsessor",
+          "memory": "Mälu",
+          "disk": "Ketas",
+          "network": "Võrk",
+          "uptime": "Ühendusaja pikkus",
+          "system": "Süsteem",
+          "processes": "Protsessid",
+          "temperature": "Temperatuur",
+          "load": "Koormus {{load}}"
         },
-        "timeRange": "Ajavahemik"
+        "timeRange": "Ajavahemik",
+        "process": {
+          "copied": "Kopeeritud",
+          "send": "Saada"
+        }
       },
       "metricsHistory": {
         "download": "RX",
@@ -7365,6 +7428,7 @@
         "menuItem": "Varunda objektide salvestusruumi",
         "title": "Varunda hostid objektide salvestusruumi",
         "loadFailed": "Varunduse seadistust ei õnnestunud laadida",
+        "retry": "Proovi uuesti",
         "needsStorage": "Varunda oma hostid ämbrisse, paigaldades ja sisselülitades Objektide salvestusruumi plugin ja lisades sinna sisselogimisandmed.",
         "noAccounts": "Lisa esmalt S3 või muu objektide salvestusruumi sisselogimisandmed Objektide salvestusruumi pluginasse.",
         "where": "Kus",
@@ -7426,6 +7490,7 @@
           "securecrt": "SecureCRTs kasuta Tööriistad, Ekspordi seaded ja vali XML-fail või vali oma Config/Sessions kaust.",
           "mremoteng": "Vali mRemoteNG kausta AppData-st fail confCons.xml. Salvestatud paroolid kaasnevad."
         },
+        "files": "Failid",
         "pickFiles": "Vali failid",
         "pickFolder": "Vali kaust",
         "filesPicked_one": "{{count}} fail",
@@ -7460,12 +7525,12 @@
         "file": "Fail",
         "pick": "Vali fail",
         "importing": "Importimine...",
-        "cancel": "Tühista",
         "moreErrors_one": "ja {{count}} teine probleem",
         "moreErrors_other": "ja {{count}} teist probleemi",
         "jsonHint": "Vali Termixi JSON-fail. Peremeesmasinad, mis sul juba on ja millel on sama aadress, port ja kasutajanimi, jäetakse vahele. Korraga kuni 100 peremeesmasinat.",
         "jsonOverwriteHint": "Vali Termixi JSON-fail. Peremeesmasinad, mis sul juba on ja millel on sama aadress, port ja kasutajanimi, uuendatakse. Korraga kuni 100 peremeesmasinat.",
-        "sshHint": "Vali OpenSSH konfiguratsioonifail. Iga Host-kirje muutub peremeesmasinaks."
+        "sshHint": "Vali OpenSSH konfiguratsioonifail. Iga Host-kirje muutub peremeesmasinaks.",
+        "cancel": "Tühista"
       }
     },
     "sso": {
@@ -8035,6 +8100,7 @@
         "connected": "Ühendatud",
         "disconnected": "Ühendus katkenud",
         "reconnect": "Ühenda uuesti",
+        "show": "Kuva",
         "sectionOpen": "Avatud",
         "sectionBackground": "Taustal",
         "backgroundDesc": "Seansid püsivad {{minutes}} minutit pärast ühenduse katkemist ja neile saab uuesti ühenduda.",
@@ -8167,13 +8233,9 @@
       "newUi": {
         "sidebar": {
           "quickConnect": {
-            "where": "Kus",
-            "who": "Kes",
-            "hostLabel": "Peremeesarvuti",
             "hostPlaceholder": "192.168.1.1 või example.com",
             "portLabel": "Port",
             "usernamePlaceholder": "kasutajanimi",
-            "authLabel": "Autentimine",
             "passwordLabel": "Parool",
             "passwordPlaceholder": "parool",
             "privateKeyLabel": "Privaatvõti",
@@ -8186,7 +8248,11 @@
             "connectToAction": "Ühendu {{name}}-ga",
             "sshProtocol": "SSH",
             "noTarget": "Ühtegi paigaldatud teenust ei saa selle peremeesarvuti tüübiga ühenduda",
-            "loadingTargets": "Ühendusviiside laadimine..."
+            "loadingTargets": "Ühendusviiside laadimine...",
+            "where": "Kus",
+            "who": "Kes",
+            "hostLabel": "Peremeesarvuti",
+            "authLabel": "Autentimine"
           },
           "keybindings": {
             "description": "Seosta klahvid tegevustega terminaalil ja rakenduses või muuda sisseehitatud otseteid.",
@@ -8325,7 +8391,6 @@
             "apiKeyCreatedWarning": "Võti on loodud. Kopeeri see kohe, sest seda enam ei näidata.",
             "copyApiKey": "Kopeeri API-võti",
             "copiedToClipboard": "Kopeeritud lõikelauale",
-            "apiKeyCount_one": "{{count}} võti",
             "apiKeyCount_other": "{{count}} võtit",
             "newKey": "Uus võti",
             "noApiKeys": "API-võtmeid pole veel.",
@@ -8386,7 +8451,8 @@
             "profileSaveFailed": "Salvestamine ebaõnnestus",
             "keepWebLogins": "Säilita veebilehtede sisselogimised taaskäivitamise järel",
             "keepWebLoginsDesc": "Rakenduses kuvatavad veebilehed jäävad Termixi taaskäivitamisel sisse logitud, kuni sait sessiooni lõpetab. Termixist väljumine kustutab need. Küpsised on krüpteeritud, muu saidiandmed hoitakse rakenduse andmekaustas.",
-            "keepWebLoginsUnavailable": "Sellel seadmel puudub kaitstud salvestusruum, seega säilitatakse veebilehtede sisselogimised ainult seni, kuni Termix sulgub."
+            "keepWebLoginsUnavailable": "Sellel seadmel puudub kaitstud salvestusruum, seega säilitatakse veebilehtede sisselogimised ainult seni, kuni Termix sulgub.",
+            "apiKeyCount_one": "{{count}} võti"
           }
         }
       },
@@ -8556,7 +8622,6 @@
         "clearChoice": "Tühjenda",
         "proxyPathTarget": "sihtmärk",
         "hostCopyName": "{{name}} (koopia)",
-        "moreOptions": "Rohkem valikuid",
         "moreOptionsHint": "Proksid, hüppemasinad, porti koputamine, ühenduse hoidmine, olekukontrollid ja iga rakenduse sisse- või väljalülitus. Enamik masinaid neid ei vaja.",
         "folderAndTags": "Kaust, sildid ja märkmed",
         "ipFamilyLabel": "IP-versioon",
@@ -8564,7 +8629,8 @@
         "ipFamilyPreferIpv6": "Eelista IPv6",
         "ipFamilyIpv4": "Ainult IPv4",
         "ipFamilyIpv6": "Ainult IPv6",
-        "ipFamilyDesc": "Millist aadressi kasutada, kui hostinimele on määratud nii IPv4- kui ka IPv6-aadressid. Ei kasutata hüppemasina ega proksy kaudu."
+        "ipFamilyDesc": "Millist aadressi kasutada, kui hostinimele on määratud nii IPv4- kui ka IPv6-aadressid. Ei kasutata hüppemasina ega proksy kaudu.",
+        "moreOptions": "Rohkem valikuid"
       },
       "permissions": {
         "branding": {
@@ -8601,7 +8667,6 @@
         "modeDesc": "Kus Docker, Failid ja muud tööriistanupud avanevad. Peremeesmasina lehekülg hoiab kõiki peremeesmasina tööriistu ühes vahekaardis. Kui valida ainult peremeesmasina lehekülg, siis peremeesmasina reades ei ole ühendusnuppe ja klõpsamine avab peremeesmasina lehekülje.",
         "modeTab": "Oma vaheleht",
         "modePage": "Peremeesmasina leht",
-        "rowButtons": "Nupud peremeesmasina ridadel",
         "modeOnly": "Ainult peremeesmasina leht",
         "clickOpens": "Avatav tööriist",
         "hostClickSettings": "Hosti klõpsamine",
@@ -8611,16 +8676,69 @@
         "clickOpensDesc": "Mida peremeesmasina klõps käivitab. Ühe peremeesmasina jaoks saate valida midagi muud selle menüüst.",
         "clickAuto": "Esimene ühenduse loomise viis",
         "useDefaultNamed": "Vaikimisi ({{name}})",
-        "useDefaultButtons": "Kasuta vaikimisi nuppe",
-        "perHostHint": "Ühe peremeesmasina jaoks muutmiseks kasutage selle menüüs valikut Nupud peremeesmasina ridadel.",
         "moreTools": "Rohkem tööriistu",
-        "more": "Rohkem"
+        "more": "Rohkem",
+        "rowButtons": "Nupud peremeesmasina ridadel",
+        "useDefaultButtons": "Kasuta vaikimisi nuppe",
+        "perHostHint": "Ühe peremeesmasina jaoks muutmiseks kasutage selle menüüs valikut Nupud peremeesmasina ridadel."
       }
     },
     "classic-themes": {
       "plugin": {
         "name": "Klassikalised teemad",
         "description": "Tume ja heledad teemad, mis järgivad süsteemi, ning oma värvidel põhinevad teemafailid."
+      }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Pilvepakkujad"
+      },
+      "permissions": {
+        "view": {
+          "title": "Pilvekontode vaatamine"
+        },
+        "manage": {
+          "title": "Pilvekontode haldamine"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Juurdepääsuvõtme ID",
+        "secretAccessKey": "Salajane juurdepääsuvõti",
+        "service": "Teenuse nimi",
+        "tenantId": "Müüja ID",
+        "clientId": "Kliendi ID",
+        "clientSecret": "Kliendi saladus",
+        "subscriptionId": "Tellimuse ID",
+        "serviceAccount": "Teenuskontoga võti (JSON)",
+        "token": "API token",
+        "tenancyId": "Müüja OCID",
+        "userId": "Kasutaja OCID",
+        "fingerprint": "API- võtme sõrmejälg",
+        "privateKey": "Privaatvõti (PEM)",
+        "secretKey": "Salavõti",
+        "address": "Kasutatav aadress"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 ja Lightsail"
+      },
+      "addresses": {
+        "public-first": "Avalik, muidu privaatne",
+        "public": "Ainult avalik",
+        "private": "Ainult privaatne"
       }
     },
     "homepage": {
@@ -8970,7 +9088,8 @@
         "headscale": "Headscale"
       },
       "fields": {
-        "apiKey": "API- võti"
+        "apiKey": "API- võti",
+        "address": "Kasutatav aadress"
       }
     },
     "opkssh": {
@@ -9055,6 +9174,7 @@
         "provisioner": "OIDC-provisioneri nimi",
         "requireUsername": "Nõua, et sertifikaat sisaldaks hosti kasutajatunnust",
         "requireUsernameHint": "Lülita välja, kui teie CA lisab sertifikaati teisi põhimõtteid ja server kaardistab need sisselogimise nimele, näiteks kasutades AuthorizedPrincipalsFile.",
+        "editTitle": "Muuda {{name}}",
         "required": "Nõutud"
       },
       "hosts": {},
@@ -9240,7 +9360,14 @@
         "unlockedAs": "Avatud kasutajana {{email}} kuni {{until}}",
         "retry": "Lukustuse avamine õnnestus. Ühenduge hostiga uuesti.",
         "none": "Avatavat salvestusruumi pole",
-        "noneHint": "Paluge administraatoril lisada Bitwardeni või Vaultwardeni allikas, kuhu iga kasutaja sisselogib."
+        "noneHint": "Paluge administraatoril lisada Bitwardeni või Vaultwardeni allikas, kuhu iga kasutaja sisselogib.",
+        "failed": "Sisselogimine ebaõnnestus"
+      },
+      "name": "Nimi",
+      "editTitle": "Muuda {{name}}",
+      "editor": {
+        "password": "Parool",
+        "passphrase": "Võtme parool (valikuline)"
       },
       "kdbxUrlLabel": "Faili aadress",
       "awsEndpointLabel": "Lõpp-punkt",
@@ -9287,6 +9414,9 @@
         "roleMap": "Grupi rollid",
         "roleMapDesc": "Üks rida rühma:roll. Rühm võib olla selle cn või täielik DN. Kasutajad saavad rolli sisselogimisel, kui nad on rühmas, ja kaotavad selle, kui nad lahkuvad. Nõuab rühma otsingu baasi."
       },
+      "test": {
+        "connect": "Ühenduse loomine ebaõnnestus"
+      },
       "plugin": {
         "name": "LDAP",
         "description": "Logi sisse oma LDAP või Active Directory kasutajanime ja parooliga."
@@ -9306,12 +9436,16 @@
             "label": "Luba mäletan mind",
             "description": "Kui see on väljas, peidetakse sisselogimisel „Mäleta mind“ ja eiratakse varem mäletatud seadmeid, seega küsitakse teist autentimistegurit iga sisselogimise korral."
           },
+          "newDeviceNotice": {
+            "label": "Teavita uuest seadmest",
+            "description": "Saada inimestele teavitus, kui keegi logib nende kontole seadmelt, mida süsteem varem pole näinud. Iga kasutaja saab selle teavituse endale ise välja lülitada."
+          },
           "secondFactor": {
+            "label": "Nõuda kaheastmelist sisselogimist",
             "description": "Kasutajad, kellel seda pole, peavad selle seadistama pärast sisselogimist, enne kui saavad Termixit kasutada. Passkey-põhine sisselogimine PIN-koodi või sõrmejäljega loeb.",
             "off": "Väljas",
             "newDevice": "Uuel seadmel",
-            "always": "Iga sisselogimise korral",
-            "label": "Nõuda kaheastmelist sisselogimist"
+            "always": "Iga sisselogimise korral"
           },
           "connectFactor": {
             "label": "Küsi teist autentimisetappi enne ühendumist",
@@ -9327,6 +9461,12 @@
         "host": {
           "requireConnectFactor": {
             "label": "Küsi teist autentimisetappi enne ühendumist"
+          }
+        },
+        "user": {
+          "newDeviceNotice": {
+            "label": "Teavita mind uuest seadmest",
+            "description": "Saada teavitus, kui keegi logib sinu kontole seadmelt, mida süsteem varem pole näinud."
           }
         }
       }
@@ -9366,7 +9506,51 @@
       },
       "forwarding": {
         "token": "Bearer-token",
-        "alertHint": "Saada halduritele teavitus, kui koguja lõpetab kirjade vastuvõtmise, ja uuesti, kui see jälle töötab."
+        "alertHint": "Saada halduritele teavitus, kui koguja lõpetab kirjade vastuvõtmise, ja uuesti, kui see jälle töötab.",
+        "on": "Sees"
+      }
+    },
+    "web-endpoint": {
+      "settings": {
+        "admin": {
+          "allowServerTargets": {
+            "label": "Luba Termixil hostidele otse ligi pääseda"
+          }
+        }
+      },
+      "tab": {
+        "noHost": "Hosti ei ole valitud",
+        "editHost": "Muuda peremeesmärki",
+        "back": "Tagasi",
+        "reload": "Laadi uuesti",
+        "requestAccess": "Taotle ligipääsu",
+        "verifyAccess": "Kinnita, et sa oled sina"
+      },
+      "refused": {
+        "hostKeyNew": "Selle hosti SSH- võtit ei usaldata veel. Ava selle hostiga ühendus terminalis, et kontrollida ja usaldada võtit, ning proovi seejärel uuesti.",
+        "hostKeyChanged": "Selle hosti SSH- võti on muutunud. Ava selle hosti jaoks terminal, et kontrollida ja aktsepteerida uus võti, ning proovi seejärel uuesti."
+      },
+      "signIn": {
+        "username": "Kasutajanimi",
+        "password": "Parool"
+      },
+      "form": {
+        "name": "Nimi",
+        "path": "Asukoht",
+        "routes": {
+          "auto": "Automaatne"
+        }
+      }
+    },
+    "serial": {
+      "connection": "Ühendus",
+      "connect": "Ühendu",
+      "refreshPorts": "Värskenda porte",
+      "parity": {
+        "none": "Puudub"
+      },
+      "flowControl": {
+        "none": "Puudub"
       }
     },
     "session-recording": {
@@ -9374,7 +9558,38 @@
         "name": "Istungite salvestamine"
       },
       "live": {
-        "on": "Salvestamine"
+        "on": "Salvestamine",
+        "requiredHint": "Haldur on sellel hostil salvestamise kohustuslikuks määranud"
+      },
+      "list": {
+        "title": "Salvestised",
+        "host": "Peremeesmasin",
+        "type": "Tüüp",
+        "started": "Käivitatud",
+        "size": "Suurus",
+        "everyone": "Kõigile",
+        "onHold": "Ootel",
+        "holdOn": "Pane ootele",
+        "holdOff": "Eemalda ootel olek",
+        "delete": "Kustuta",
+        "retry": "Proovi uuesti"
+      },
+      "type": {
+        "serial": "Jada"
+      },
+      "player": {
+        "pause": "Peata",
+        "copied": "Kopeeritud",
+        "copyLink": "Kopeeri link",
+        "linkCopied": "Link kopeeritud",
+        "verify": "Kontrolli muutusi"
+      },
+      "access": {
+        "time": "Kui"
+      },
+      "export": {
+        "title": "Eksport",
+        "text": "Tekst"
       },
       "permissions": {
         "view": {
@@ -9423,56 +9638,35 @@
         }
       }
     },
-    "cloud-providers": {
-      "plugin": {
-        "name": "Pilvepakkujad"
+    "proxmox": {
+      "console": "Konsool",
+      "refresh": "Värskenda",
+      "retry": "Proovi uuesti",
+      "columns": {
+        "name": "Nimi",
+        "type": "Tüüp",
+        "state": "Olek",
+        "node": "Sõlm",
+        "host": "Peremeesmasin"
+      },
+      "state": {
+        "running": "Käimas",
+        "stopped": "Peatatud",
+        "paused": "Pausil",
+        "working": "Töötab"
+      },
+      "actions": {
+        "start": "Käivita",
+        "shutdown": "Lülita välja"
+      },
+      "import": {
+        "menuItem": "Impordi Proxmox-ist"
       },
       "permissions": {
-        "view": {
-          "title": "Pilvekontode vaatamine"
-        },
-        "manage": {
-          "title": "Pilvekontode haldamine"
+        "guests": {
+          "title": "Proxmoxi külaliste haldamine",
+          "description": "Käivita, peata ja taaskäivita virtuaalmasinad ja konteinerid Proxmoxi sõlmedel, mida saate muuta."
         }
-      },
-      "providers": {
-        "aws": "Amazon Web Services",
-        "azure": "Microsoft Azure",
-        "gcp": "Google Cloud",
-        "digitalocean": "DigitalOcean",
-        "hetzner": "Hetzner Cloud",
-        "linode": "Linode (Akamai)",
-        "vultr": "Vultr",
-        "oracle": "Oracle Cloud",
-        "scaleway": "Scaleway",
-        "upcloud": "UpCloud"
-      },
-      "fields": {
-        "accessKeyId": "Juurdepääsuvõtme ID",
-        "secretAccessKey": "Salajane juurdepääsuvõti",
-        "service": "Teenuse nimi",
-        "tenantId": "Müüja ID",
-        "clientId": "Kliendi ID",
-        "clientSecret": "Kliendi saladus",
-        "subscriptionId": "Tellimuse ID",
-        "serviceAccount": "Teenuskontoga võti (JSON)",
-        "token": "API token",
-        "tenancyId": "Müüja OCID",
-        "userId": "Kasutaja OCID",
-        "fingerprint": "API- võtme sõrmejälg",
-        "privateKey": "Privaatvõti (PEM)",
-        "secretKey": "Salavõti",
-        "address": "Kasutatav aadress"
-      },
-      "services": {
-        "ec2": "EC2",
-        "lightsail": "Lightsail",
-        "both": "EC2 ja Lightsail"
-      },
-      "addresses": {
-        "public-first": "Avalik, muidu privaatne",
-        "public": "Ainult avalik",
-        "private": "Ainult privaatne"
       }
     },
     "session-sharing": {
@@ -9488,11 +9682,14 @@
       },
       "dialog": {
         "title": "Jaga sessiooni",
+        "password": "Parool",
+        "optional": "Valikuline",
         "create": "Loo link",
         "failed": "Jagamise loomine ebaõnnestus",
         "link": "Link",
         "someone": "Kasutaja",
         "copied": "Link kopeeritud lõikelauale",
+        "copyFailed": "Linki ei õnnestunud kopeerida",
         "current": "Aktiivsed jagamised",
         "endFailed": "Jagamise tühistamine ebaõnnestus"
       },
@@ -9538,7 +9735,24 @@
         "staging": "Let's Encrypt (testkeskkond)",
         "custom": "Kohandatud ACME-kataloog"
       },
-      "directory": "ACME-kataloogi URL"
+      "directory": "ACME-kataloogi URL",
+      "turnOff": "Lülita välja"
+    },
+    "wake-on-lan": {
+      "wake": "Käivita",
+      "form": {
+        "server": "Termixi server"
+      },
+      "settings": {
+        "host": {
+          "macAddress": {
+            "label": "MAC-aadress"
+          },
+          "broadcastAddress": {
+            "label": "Laialeviiaadress"
+          }
+        }
+      }
     }
   },
   "jobs": {
@@ -9653,7 +9867,6 @@
     "duplicateTab": "Kloonige vahekaart",
     "pin": "Kinnita külgribale",
     "unpin": "Eemalda kinnitamine",
-    "morePages": "Rohkem lehti",
     "pluginPages": "Päriste lehed",
     "findAnything": "Otsi midagi",
     "addHost": "Uus peremees",
@@ -9664,7 +9877,7 @@
     "hostMenu": "Peremehe menüü",
     "connected": "ühendatud",
     "disconnected": "ühendus katkenud",
-    "connectedSince": "Ühendatud alates {{time}}",
+    "address": "Aadress",
     "copyAddress": "Kopeeri aadress",
     "reconnect": "Ühenda uuesti",
     "disconnect": "Katkesta ühendus",
@@ -9700,24 +9913,18 @@
       "placement": "Asukoht",
       "tabBar": "Vahekaubariba",
       "tabBarDesc": "Kuva avatud leheküljed ja hostid üleval pool.",
+      "preview": "Eelvaade",
       "toolRow": "Hosti tööriistad",
       "toolRowDesc": "Paiguta tööriistad aktiivse hosti kohale või kõrvale.",
-      "toolRowTop": "Ülemine rida",
-      "toolRowLeft": "Vasak nimekiri",
       "sidebarSide": "Külgriba asukoht",
       "sidebarSideDesc": "Valige, millisel küljel hostipuud kuvatakse.",
       "left": "Vasakul",
       "right": "Paremal",
-      "pageList": "Leheküljed",
-      "pageListDesc": "Valige, kuidas leheküljed hostide kohal kuvatakse.",
-      "pageListList": "Lehekülgede nimekiri",
-      "pageListButton": "Nupp „Rohkem lehekülgi”",
       "firstTool": "Esimene tööriist",
       "firstToolDesc": "Valige, mis avatakse hosti valimisel.",
       "firstToolDefault": "Hosti vaikeväärtus",
       "show": "Nähtavus",
       "pinnedPages": "Kinnitatud leheküljed",
-      "pinnedPagesDesc": "Kuva kinnitatud leheküljed.",
       "openInTree": "Avatud üksused",
       "openInTreeDesc": "Tähistage avatud hoste ja loetlege avatud leheküljed.",
       "bottomBar": "Alariba",
@@ -9728,12 +9935,22 @@
       "pluginBadgesDesc": "Kuva pistikprogrammide näitajad hostiridadel.",
       "hostMenuButton": "Hostimenüü nupp",
       "hostMenuButtonDesc": "Nupp igal hostiridal, mis avab sama menüü kui paremklõps.",
-      "phoneNote": "Telefonid kasutavad täisekraanilist hostide nimekirja."
+      "phoneNote": "Telefonid kasutavad täisekraanilist hostide nimekirja.",
+      "toolRowTop": "Ülemine rida",
+      "toolRowLeft": "Vasak nimekiri",
+      "pageList": "Leheküljed",
+      "pageListDesc": "Valige, kuidas leheküljed hostide kohal kuvatakse.",
+      "pageListList": "Lehekülgede nimekiri",
+      "pageListButton": "Nupp „Rohkem lehekülgi”",
+      "pinnedPagesDesc": "Kuva kinnitatud leheküljed."
     },
     "delayMs": "{{ms}} ms",
-    "delay": "Viivitus {{ms}} ms",
     "updateReady": "Uuendus on valmis",
-    "whatsNew": "Mis on uut"
+    "whatsNew": "Mis on uut",
+    "sync": "Sünkroonimine",
+    "morePages": "Rohkem lehti",
+    "connectedSince": "Ühendatud alates {{time}}",
+    "delay": "Viivitus {{ms}} ms"
   },
   "hostTools": {
     "connectFromDesktop": "Ühenda (töölaualt)",
@@ -9757,13 +9974,10 @@
     "discard": "Loobu",
     "fixErrors_one": "Parandage {{count}} viga, et salvestada",
     "fixErrors_other": "Parandage {{count}} viga, et salvestada",
-    "hasErrors": "Sisaldab vigu",
     "hostGone": "Seda hosti ei eksisteeri enam",
     "jumpNumber": "Hüppeshost {{number}}",
     "keyFromFile": "Laadi failist",
-    "nameOptional": "Nimi (valikuline)",
     "otherMethods": "Muud meetodid",
-    "parts": "Hosti seaded",
     "passwordOptional": "Parool (valikuline)",
     "path": "Asukohateekond",
     "port": "Port",
@@ -9772,8 +9986,6 @@
     "removeTag": "Eemalda silt {{tag}}",
     "saveAndConnect": "Salvesta ja ühendu",
     "shareHost": "Jaga hosti",
-    "type": "Tüüp",
-    "types": "Ühenduse tüübid",
     "variableName": "Nimi",
     "variableValue": "Väärtus",
     "test": {
@@ -9800,7 +10012,13 @@
       "tunnels": "Tunnelid",
       "network": "Hüppeshostid ja proksy",
       "sharing": "Jagamine"
-    }
+    },
+    "pinToTop": "Kinnita ülaossa",
+    "hasErrors": "Sisaldab vigu",
+    "nameOptional": "Nimi (valikuline)",
+    "parts": "Hosti seaded",
+    "type": "Tüüp",
+    "types": "Ühenduse tüübid"
   },
   "sharing": {
     "deviceLogin": {
@@ -9810,6 +10028,27 @@
   },
   "uiFont": {
     "label": "Liidese font",
-    "hint": "Muudab rakenduse liidese fondi. Terminaali profiilid säilitavad omaenda fondi seaded."
+    "hint": "Muudab rakenduse liidese fondi. Terminaali profiilid säilitavad omaenda fondi seaded.",
+    "custom": "Kohandatud"
+  },
+  "hostSources": {
+    "name": "Nimi",
+    "type": "Tüüp",
+    "pickHost": "Vali host",
+    "hosts": "Hostid",
+    "status": "Olek",
+    "syncing": "Sünkroonimine",
+    "never": "Pole veel sünkroonitud",
+    "syncNow": "Sünkrooni nüüd",
+    "source": "Allikas",
+    "editTitle": "Muuda {{name}}",
+    "login": "Logi sisse",
+    "sync": "Sünkroonimine",
+    "gone": {
+      "keep": "Hoia host",
+      "delete": "Kustuta host"
+    },
+    "willLink": "Lingid asjale {{name}}",
+    "noMatch": "Ühtegi sobivat tulemust ei leitud"
   }
 }

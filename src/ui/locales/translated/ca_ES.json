@@ -16,15 +16,14 @@
     "online": "En línia",
     "offline": "Fora de línia",
     "unknown": "Estat desconegut",
-    "liveCards": "Targetes en directe",
-    "liveCardsHint": "Estadístiques i altres targetes que llegeixen de l'amfitrió.",
-    "showLiveCards": "Mostra targetes en directe",
     "containers": "Contenidors",
     "noContainers": "Cap contenidor",
-    "showContainers": "Mostra contenidors",
     "openDocker": "Obre Docker",
+    "kernel": "Nucli",
+    "tools": "Eines",
     "move": "Mou a la carpeta",
     "addTag": "Afegeix etiqueta",
+    "importExport": "Importa / Exporta",
     "saveFailed": "No s'han pogut desar els canvis de l'amfitrió",
     "deleteSelected": "Vols suprimir {{count}} amfitrions seleccionats?",
     "name": "Nom",
@@ -42,7 +41,11 @@
     "import": "Importa",
     "empty": "Encara no hi ha amfitrions",
     "noMatch": "Cap amfitrió coincideix",
-    "selected": "Seleccionats ({{count}})"
+    "selected": "Seleccionats ({{count}})",
+    "liveCards": "Targetes en directe",
+    "liveCardsHint": "Estadístiques i altres targetes que llegeixen de l'amfitrió.",
+    "showLiveCards": "Mostra targetes en directe",
+    "showContainers": "Mostra contenidors"
   },
   "connection": {
     "retryingIn": "Reintentant en {{seconds}}s ({{attempt}}/{{max}})",
@@ -52,9 +55,12 @@
     "failed": "No s'ha pogut connectar",
     "failedRetrying": "La connexió ha fallat, tornant-ho a provar",
     "retryNow": "Tornar-ho a provar ara",
-    "log": "Registre",
     "logEmpty": "Encara no s'ha registrat res",
-    "copyLog": "Copia el registre"
+    "copyLog": "Copia el registre",
+    "retry": "Tornar-ho a provar",
+    "cancel": "Cancel·la",
+    "editHost": "Editar amfitrió",
+    "log": "Registre"
   },
   "credentials": {
     "folders": "Carpetes",
@@ -174,7 +180,6 @@
     "columnUsedBy": "Utilitzat per",
     "copyPublicKey": "Copia la clau pública",
     "deleteSelected_one": "Vols suprimir {{count}} credencial?",
-    "deleteSelected_many": "Vols suprimir {{count}} credencials?",
     "deleteSelected_other": "Vols suprimir {{count}} credencials?",
     "deployTitle": "Col·loca la clau pública en un amfitrió",
     "deployHost": "Amfitrió",
@@ -188,7 +193,6 @@
     "emptyHint": "Encara no hi ha credencials. Afege'n una per iniciar sessió en diversos amfitrions amb la mateixa contrasenya o clau.",
     "noMatch": "Cap resultat coincideix",
     "hostCount_one": "{{count}} amfitrió",
-    "hostCount_many": "{{count}} amfitrions",
     "hostCount_other": "{{count}} amfitrions",
     "keyKind": "Tipus de clau",
     "loadFailed": "No s'han pogut carregar les credencials",
@@ -204,12 +208,15 @@
       "key": "Clau",
       "certificate": "Certificat"
     },
-    "deployNewKey": "La clau de l'amfitrió encara no és de confiança. Connecta't a l'amfitrió una vegada per verificar-la i torna-ho a provar."
+    "deployNewKey": "La clau de l'amfitrió encara no és de confiança. Connecta't a l'amfitrió una vegada per verificar-la i torna-ho a provar.",
+    "deleteSelected_many": "Vols suprimir {{count}} credencials?",
+    "hostCount_many": "{{count}} amfitrions"
   },
   "versionCheck": {
     "updateLinkLabel": "Hi ha una actualització disponible. Obre les notes de la versió a GitHub"
   },
   "common": {
+    "actions": "Accions",
     "showPassword": "Mostra la contrasenya",
     "hidePassword": "Amaga la contrasenya",
     "scrollTabsLeft": "Desplaça les pestanes a l'esquerra",
@@ -271,7 +278,8 @@
     "selectRow": "Selecciona la fila",
     "resizeColumn": "Redimensiona la columna",
     "next": "Següent",
-    "previous": "Anterior"
+    "previous": "Anterior",
+    "logout": "Tanca sessió"
   },
   "firstRun": {
     "label": "Primera execució",
@@ -335,23 +343,24 @@
     "connections": "Connexions",
     "reconnectDisconnectedTerminals": "Tornar a connectar tots els terminals desconnectats",
     "reconnectingTerminals_one": "Tornant a connectar {{count}} terminal",
-    "reconnectingTerminals_many": "Tornant a connectar {{count}} terminals",
     "reconnectingTerminals_other": "Tornant a connectar {{count}} terminals",
     "noDisconnectedTerminals": "No hi ha terminals desconnectats llestos per tornar a connectar",
     "reconnectTerminalsFailed_one": "No s'ha pogut iniciar la reconexió de {{count}} terminal",
-    "reconnectTerminalsFailed_many": "No s'ha pogut iniciar la reconexió de {{count}} terminals",
     "reconnectTerminalsFailed_other": "No s'ha pogut iniciar la reconexió de {{count}} terminals",
     "fullscreenUnsupported": "Aquest navegador no admet la pantalla completa",
     "fullscreenFailed": "No s'ha pogut alternar la pantalla completa",
     "confirmCloseHost": "Tancar {{host}}?",
     "hiddenCount_one": "{{count}} amagat",
-    "hiddenCount_many": "{{count}} amagats",
     "hiddenCount_other": "{{count}} amagats",
     "settings": "Configuració",
     "manage": "Gestionar",
     "plugins": "Complements",
     "moveUp": "Moure amunt",
-    "moveDown": "Moure avall"
+    "moveDown": "Moure avall",
+    "theme": "Tema",
+    "reconnectingTerminals_many": "Tornant a connectar {{count}} terminals",
+    "reconnectTerminalsFailed_many": "No s'ha pogut iniciar la reconexió de {{count}} terminals",
+    "hiddenCount_many": "{{count}} amagats"
   },
   "hosts": {
     "hosts": "Amfitrions",
@@ -403,7 +412,6 @@
     "keepEditing": "Continuar editant",
     "discardChanges": "Descartar canvis",
     "movedToFolder_one": "S'ha mogut {{count}} amfitrió a «{{folder}}»",
-    "movedToFolder_many": "S'han mogut {{count}} amfitrions a «{{folder}}»",
     "movedToFolder_other": "S'ha mogut {{count}} amfitrió a «{{folder}}»",
     "editHostTooltip": "Editar amfitrió",
     "behavior": "Comportament",
@@ -604,7 +612,6 @@
     "expandSubHosts": "Expandeix subhosts",
     "cannotNestUnderDescendant": "No es pot anidar un host sota el seu propi subhost",
     "movedToParent_one": "S'ha mogut {{count}} amfitrió sota «{{parent}}»",
-    "movedToParent_many": "S'han mogut {{count}} amfitrions sota «{{parent}}»",
     "movedToParent_other": "S'ha mogut {{count}} amfitrió sota «{{parent}}»",
     "newFolder": "Carpeta nova",
     "createFolderTitle": "Crea carpeta",
@@ -634,7 +641,6 @@
     "failedToSaveFolder": "No s'ha pogut desar la carpeta",
     "folderDeleted": "Carpeta «{{name}}» suprimida",
     "deleteFolderConfirm_one": "Voleu suprimir «{{name}}» i el seu {{count}} amfitrió? Aquesta acció no es pot desfer.",
-    "deleteFolderConfirm_many": "Voleu suprimir «{{name}}» i els seus {{count}} amfitrions? Aquesta acció no es pot desfer.",
     "deleteFolderConfirm_other": "Voleu suprimir «{{name}}» i el seu {{count}} amfitrió? Aquesta acció no es pot desfer.",
     "failedToMoveHosts": "No s'han pogut moure els amfitrions",
     "managedBanner": "Aquest host està gestionat per {{plugin}}. Fes-hi els canvis allà. Encara pots fixar-lo i reordenar-lo.",
@@ -655,8 +661,6 @@
     "customizeSidebarDescription": "Tria com es veu i es comporta la llista d'amfitrions.",
     "customizeDensityTitle": "Densitat",
     "customizeBehaviorTitle": "Comportament",
-    "connectBarTitle": "Barra de connexió",
-    "connectBarDesc": "Tria quines accions es mostren com a botons en un amfitrió. Totes les accions es mantenen al menú de l'amfitrió.",
     "customizeSortHint": "L'ordre d'ordenació i l'agrupació es troben als menús d'ordenació i agrupació de la barra d'eines.",
     "densityComfortableDesc": "Més detalls per amfitrió: adreça, etiquetes i ús de recursos.",
     "densityCompactDesc": "Una línia per amfitrió, per a llistes més llargues.",
@@ -666,12 +670,6 @@
     "displayDensityCompact": "Compacta",
     "displayShowTags": "Mostra les etiquetes",
     "displayTrayOnClick": "Obre les accions en fer clic (en lloc de passar el cursor per sobre)",
-    "actionsVisibility": "Visualització d'accions d'amfitrió",
-    "actionsVisibilityDesc": "Tria quan s'expandeixen les accions de l'amfitrió. Selecciona «clic» per restaurar el comportament anterior d'expansió amb un clic.",
-    "actionsAlways": "Sempre visible",
-    "actionsOnly": "Només connexió, la resta amb clic",
-    "actionsHover": "Mostra en passar el cursor",
-    "actionsClick": "Fes clic per expandir/reduir",
     "openOnDoubleClick": "Obre en fer doble clic",
     "openOnDoubleClickDesc": "Requereix un doble clic per obrir una sessió d'amfitrió en lloc d'un sol clic",
     "closeOnOpen": "Amaga la barra lateral en obrir",
@@ -712,7 +710,6 @@
     "deleteCredentialConfirm": "Vols eliminar la credencial «{{name}}»?",
     "deletedCredential": "S'ha eliminat {{name}}",
     "deleteHostsConfirm_one": "Voleu suprimir {{count}} amfitrió? Aquesta acció no es pot desfer.",
-    "deleteHostsConfirm_many": "Voleu suprimir {{count}} amfitrions? Aquesta acció no es pot desfer.",
     "deleteHostsConfirm_other": "Voleu suprimir {{count}} amfitrió? Aquesta acció no es pot desfer.",
     "movedToRoot": "S'ha mogut a l'arrel",
     "addTagsPlaceholder": "Afegeix etiquetes...",
@@ -758,22 +755,18 @@
     "failedToDeleteCredential2": "No s'ha pogut eliminar la credencial",
     "noFolderOption": "(Sense carpeta)",
     "nSelected_one": "{{count}} seleccionat",
-    "nSelected_many": "{{count}} seleccionats",
     "nSelected_other": "{{count}} seleccionats",
     "featuresMenu": "Plugins",
     "moveMenu": "Mou",
     "connectSelected": "Connecta",
     "cancelSelection": "Cancel·la",
     "deletedCount_one": "S'ha suprimit {{count}} amfitrió",
-    "deletedCount_many": "S'han suprimit {{count}} amfitrions",
     "deletedCount_other": "S'ha suprimit {{count}} amfitrió",
     "failedToDeleteCount_one": "No s'ha pogut suprimir {{count}} amfitrió",
-    "failedToDeleteCount_many": "No s'han pogut suprimir {{count}} amfitrions",
     "failedToDeleteCount_other": "No s'ha pogut suprimir {{count}} amfitrió",
     "duplicatedHost": "\"{{name}}\" duplicat",
     "failedToDuplicateHost": "No s'ha pogut duplicar l'host",
     "updatedCount_one": "S'ha actualitzat {{count}} amfitrió",
-    "updatedCount_many": "S'han actualitzat {{count}} amfitrions",
     "updatedCount_other": "S'ha actualitzat {{count}} amfitrió",
     "friendlyNameLabel": "Nom amigable",
     "descriptionLabel": "Descripció",
@@ -815,7 +808,6 @@
     "shareFolder": "Comparteix la carpeta",
     "shareFolderTitle": "Comparteix la carpeta: {{name}}",
     "folderSharedSuccessfully_one": "S'ha compartit {{count}} amfitrió a la carpeta",
-    "folderSharedSuccessfully_many": "S'han compartit {{count}} amfitrions a la carpeta",
     "folderSharedSuccessfully_other": "S'ha compartit {{count}} amfitrió a la carpeta",
     "failedToShareFolder": "No s'ha pogut compartir la carpeta",
     "sharing": {
@@ -899,12 +891,6 @@
     "arrangeUnlockedSwitchedToManual": "S'ha canviat a l'ordenació manual perquè la vostra ordre es mantingui",
     "dragToRearrange": "Arrossegueu per reordenar",
     "arrangeUnlocked": "Desbloquejar l'arrossegament per reordenar",
-    "webUiBindHostUnreachable": "El vostre navegador no pot arribar a 127.0.0.1 a la màquina on s'executa Termix, per tant, aquest punt d'accés no es carregarà. Utilitzeu una adreça que aquesta màquina respongui, com ara 0.0.0.0.",
-    "webUiBindHostSharesSessionCookie": "Des d'aquest navegador, la reenviada s'assoliria al mateix nom d'amfitrió des d'on es serveix Termix, de manera que el servei reenviat rebria la vostra sessió de Termix. Les galetes ignoren el port. Aquest punt d'accés es negarà a obrir-se aquí; funciona des de l'aplicació d'escriptori de Termix o quan Termix s'obre a localhost.",
-    "webUiErrorLabelRequired": "El punt d'accés {{row}} necessita una etiqueta.",
-    "webUiErrorLabelDuplicate": "Cada punt d'accés necessita un nom diferent.",
-    "webUiErrorPortRange": "El punt d'accés {{row}} necessita un port entre 1 i 65535.",
-    "webUiErrorPathInvalid": "El punt d'accés {{row}} té una ruta no vàlida. Utilitzeu una ruta com /admin.",
     "copyViewUrlAction": "Copiar l'enllaç de {{name}}",
     "filterAuthAgent": "Agent SSH",
     "authTypeNeedsPlugin": "Aquest host utilitza {{type}}, que necessita {{plugin}}. Està desactivat en aquest servidor.",
@@ -928,7 +914,30 @@
       "title": "Obrir {{name}}?",
       "description": "Un enllaç ha demanat a Termix que es connecti a aquest host.",
       "confirm": "Connectar"
-    }
+    },
+    "movedToFolder_many": "S'han mogut {{count}} amfitrions a «{{folder}}»",
+    "movedToParent_many": "S'han mogut {{count}} amfitrions sota «{{parent}}»",
+    "deleteFolderConfirm_many": "Voleu suprimir «{{name}}» i els seus {{count}} amfitrions? Aquesta acció no es pot desfer.",
+    "connectBarTitle": "Barra de connexió",
+    "connectBarDesc": "Tria quines accions es mostren com a botons en un amfitrió. Totes les accions es mantenen al menú de l'amfitrió.",
+    "actionsVisibility": "Visualització d'accions d'amfitrió",
+    "actionsVisibilityDesc": "Tria quan s'expandeixen les accions de l'amfitrió. Selecciona «clic» per restaurar el comportament anterior d'expansió amb un clic.",
+    "actionsAlways": "Sempre visible",
+    "actionsOnly": "Només connexió, la resta amb clic",
+    "actionsHover": "Mostra en passar el cursor",
+    "actionsClick": "Fes clic per expandir/reduir",
+    "deleteHostsConfirm_many": "Voleu suprimir {{count}} amfitrions? Aquesta acció no es pot desfer.",
+    "nSelected_many": "{{count}} seleccionats",
+    "deletedCount_many": "S'han suprimit {{count}} amfitrions",
+    "failedToDeleteCount_many": "No s'han pogut suprimir {{count}} amfitrions",
+    "updatedCount_many": "S'han actualitzat {{count}} amfitrions",
+    "folderSharedSuccessfully_many": "S'han compartit {{count}} amfitrions a la carpeta",
+    "webUiBindHostUnreachable": "El vostre navegador no pot arribar a 127.0.0.1 a la màquina on s'executa Termix, per tant, aquest punt d'accés no es carregarà. Utilitzeu una adreça que aquesta màquina respongui, com ara 0.0.0.0.",
+    "webUiBindHostSharesSessionCookie": "Des d'aquest navegador, la reenviada s'assoliria al mateix nom d'amfitrió des d'on es serveix Termix, de manera que el servei reenviat rebria la vostra sessió de Termix. Les galetes ignoren el port. Aquest punt d'accés es negarà a obrir-se aquí; funciona des de l'aplicació d'escriptori de Termix o quan Termix s'obre a localhost.",
+    "webUiErrorLabelRequired": "El punt d'accés {{row}} necessita una etiqueta.",
+    "webUiErrorLabelDuplicate": "Cada punt d'accés necessita un nom diferent.",
+    "webUiErrorPortRange": "El punt d'accés {{row}} necessita un port entre 1 i 65535.",
+    "webUiErrorPathInvalid": "El punt d'accés {{row}} té una ruta no vàlida. Utilitzeu una ruta com /admin."
   },
   "splitScreen": {
     "title": "Pantalla dividida",
@@ -957,7 +966,6 @@
     "layouts": "Disposicions",
     "applyLayout": "Canvia la disposició",
     "maxPanes_one": "Una divisió pot contenir fins a {{count}} panell",
-    "maxPanes_many": "Una divisió pot contenir fins a {{count}} panells",
     "maxPanes_other": "Una divisió pot contenir fins a {{count}} panell",
     "dropSplit": "Deixa anar per dividir",
     "dropHere": "Deixa anar per mostrar aquí",
@@ -974,7 +982,8 @@
       "grid4": "Graella de quatre",
       "grid5": "Tres sobre dos",
       "grid6": "Graella de sis"
-    }
+    },
+    "maxPanes_many": "Una divisió pot contenir fins a {{count}} panells"
   },
   "sshAuth": {
     "totpRequired": "S'requereix autenticació de dos factors",
@@ -1087,9 +1096,9 @@
       "stepExpired": "Aquest inici de sessió ha trigat massa. Torna a començar.",
       "tooMany": "Massa intents. Espera un moment i torna-ho a provar.",
       "tooManyWait_one": "Massa intents. Torna-ho a provar d'aquí a {{count}} minut.",
-      "tooManyWait_many": "Massa intents. Torna-ho a provar d'aquí a {{count}} minuts.",
       "tooManyWait_other": "Massa intents. Torna-ho a provar d'aquí a {{count}} minuts.",
-      "noServer": "No es pot accedir al servidor. Comprova la connexió."
+      "noServer": "No es pot accedir al servidor. Comprova la connexió.",
+      "tooManyWait_many": "Massa intents. Torna-ho a provar d'aquí a {{count}} minuts."
     },
     "server": {
       "starting": "Termix s'està iniciant",
@@ -1180,9 +1189,9 @@
     "enterPassword": "Introdueix la teva contrasenya",
     "credentialName": "p. ex. Clau SSH de producció",
     "hostAddress": "10.0.0.1 o example.com",
-    "hostName": "p. ex. Servidor web de producció",
     "optionalDetails": "Detalls opcionals...",
-    "sshUsername": "p. ex., root o deploy"
+    "sshUsername": "p. ex., root o deploy",
+    "hostName": "p. ex. Servidor web de producció"
   },
   "dashboard": {
     "updateAvailable": "Actualització disponible",
@@ -1226,20 +1235,22 @@
       "remove": "Eliminar"
     },
     "fleet": {
+      "version": "Versió",
+      "uptime": "Temps actiu",
+      "database": "Base de dades",
       "online": "En línia",
       "offline": "Fora de línia",
-      "cpuHot": "Punts calents de CPU",
-      "memoryHot": "Punts calents de memòria",
-      "calm": "Cap per sobre del 75%",
       "up": "Actiu {{time}}",
       "databaseOk": "Base de dades correcta",
-      "databaseError": "Error de base de dades"
+      "databaseError": "Error de base de dades",
+      "cpuHot": "Punts calents de CPU",
+      "memoryHot": "Punts calents de memòria",
+      "calm": "Cap per sobre del 75%"
     }
   },
   "dashboardTab": {
     "stable": "ESTABLE",
     "hostCount_one": "{{count}} host",
-    "hostCount_many": "{{count}} hosts",
     "hostCount_other": "{{count}} hosts",
     "clearActivityConfirm": "Vols esborrar l'activitat recent?",
     "clear": "Esborra",
@@ -1248,31 +1259,20 @@
     "resetConfirm": "Vols restablir el tauler al disseny predeterminat?",
     "help": "Ajuda",
     "dropHere": "Encara no hi ha targetes. Afegeix-ne algunes amb Edita.",
-    "noHostsConfigured": "Cap servidor configurat"
+    "noHostsConfigured": "Cap servidor configurat",
+    "hostCount_many": "{{count}} hosts"
   },
   "admin": {
     "usersCount_one": "{{count}} usuari",
-    "usersCount_many": "{{count}} usuaris",
-    "usersCount_other": "{{count}} usuaris",
     "rolesCount_one": "{{count}} rol",
-    "rolesCount_many": "{{count}} rols",
-    "rolesCount_other": "{{count}} rols",
     "apiKeysCount_one": "{{count}} clau",
-    "apiKeysCount_many": "{{count}} claus",
-    "apiKeysCount_other": "{{count}} claus",
     "sessionsActive_one": "{{count}} actiu",
-    "sessionsActive_many": "{{count}} actius",
-    "sessionsActive_other": "{{count}} actius",
     "hostsCount_one": "{{count}} amfitrió",
-    "hostsCount_many": "{{count}} amfitrions",
     "hostsCount_other": "{{count}} amfitrió",
     "credentialsCount_one": "{{count}} credencial",
-    "credentialsCount_many": "{{count}} credencials",
     "credentialsCount_other": "{{count}} credencial",
     "rolePermissions": {
       "count_one": "{{count}} permís",
-      "count_many": "{{count}} permisos",
-      "count_other": "{{count}} permisos",
       "groups": {
         "hosts": "Amfitrions",
         "credentials": "Credencials",
@@ -1283,7 +1283,9 @@
       "pluginDisabled": "Complement desactivat",
       "save": "Desa",
       "saveError": "No s'han pogut desar els permisos del rol",
-      "saved": "Permisos del rol desats"
+      "saved": "Permisos del rol desats",
+      "count_other": "{{count}} permisos",
+      "count_many": "{{count}} permisos"
     },
     "credentialStorageOff": "El desament de contrasenyes i claus està desactivat en aquest servidor. Deixa-les buides i Termix et demanarà les credencials quan et connectis.",
     "hostTags": "Etiquetes d'amfitrió predefinides",
@@ -1320,14 +1322,12 @@
     "allowRegistrationDesc": "Permetre que els nous usuaris es registrin ells mateixos amb un nom d'usuari i una contrasenya",
     "apiKeyDeleteFailed": "No s'ha pogut eliminar la clau API",
     "apiKeyNoExpiry": "Sense caducitat",
-    "apiKeysDocsLink": "Veure la documentació",
     "approveUser": "Aprova",
     "assignRoleFailed": "No s'ha pogut assignar el rol",
     "auditLogClearFilters": "Esborra els filtres",
     "auditLogEmpty": "No s'han trobat entrades al registre d'auditoria",
     "auditLogFailed": "Ha fallat",
     "auditLogFilterAction": "Acció",
-    "auditLogFilterAll": "Tots",
     "auditLogFilterFrom": "Des de",
     "auditLogFilterResourceType": "Tipus de recurs",
     "auditLogFilterStatus": "Estat",
@@ -1440,7 +1440,6 @@
     "logLevel": "Nivell de registre",
     "logLevelUpdateFailed": "No s'ha pogut actualitzar el nivell de registre",
     "manageApiKeys": "Claus API",
-    "manageEditorBack": "Tornar a les dades de {{username}}",
     "manageTabAccess": "Accés",
     "manageTabAccount": "Compte",
     "manageTabCredentials": "Credencials",
@@ -1517,7 +1516,6 @@
     "signupApproval": "Aprovar els nous comptes SSO",
     "signupApprovalDesc": "Quan algú s'identifica per primera vegada mitjançant SSO o LDAP, ha d'esperar que un administrador aprovi el compte.",
     "sslCertExpiresAt": "Caduca el {{date}}",
-    "sslDocsLink": "Veure la documentació d'SSL",
     "sslIssuer": "Emitit per {{issuer}}",
     "sslManualCert": "Certificat (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1556,11 +1554,13 @@
     "userStatusPending": "Pendent d'aprovació",
     "youBadge": "TU",
     "accessCount_one": "{{count}} compartició",
-    "accessCount_many": "{{count}} comparticions",
     "accessCount_other": "{{count}} comparticions",
+    "apiKeysCount_other": "{{count}} claus",
     "inviteExpiresIn_one": "Expira en {{count}} dia",
-    "inviteExpiresIn_many": "Expira en {{count}} dies",
     "inviteExpiresIn_other": "Expira en {{count}} dies",
+    "rolesCount_other": "{{count}} rols",
+    "sessionsActive_other": "{{count}} actius",
+    "usersCount_other": "{{count}} usuaris",
     "authTypeLocal": "Local",
     "authTypeDual": "Autenticació dual",
     "apiKeyScopeActionsRead": "Accions, només lectura",
@@ -1576,7 +1576,19 @@
     "inviteState_used": "Esgotat",
     "accessKind_host": "Amfitrió",
     "accessKind_folder": "Carpeta",
-    "accessKind_credential": "Credencial"
+    "accessKind_credential": "Credencial",
+    "usersCount_many": "{{count}} usuaris",
+    "rolesCount_many": "{{count}} rols",
+    "apiKeysCount_many": "{{count}} claus",
+    "sessionsActive_many": "{{count}} actius",
+    "hostsCount_many": "{{count}} amfitrions",
+    "credentialsCount_many": "{{count}} credencials",
+    "apiKeysDocsLink": "Veure la documentació",
+    "auditLogFilterAll": "Tots",
+    "manageEditorBack": "Tornar a les dades de {{username}}",
+    "sslDocsLink": "Veure la documentació d'SSL",
+    "accessCount_many": "{{count}} comparticions",
+    "inviteExpiresIn_many": "Expira en {{count}} dies"
   },
   "newUi": {
     "sidebar": {
@@ -1641,7 +1653,6 @@
     },
     "import": "Importar",
     "export": "Exportar",
-    "reset": "Restablir",
     "resetAll": "Restablir tot",
     "range": "{{use}} (de {{min}} a {{max}})",
     "lowContrast": "{{fg}} sobre {{bg}} és difícil de llegir ({{ratio}} a 1, cal 4,5)",
@@ -1720,7 +1731,11 @@
       "line-height": "Alçada de línia",
       "shadow-menu": "Menús, finestres emergents i indicatius",
       "shadow-dialog": "Diàlegs"
-    }
+    },
+    "theme": "Tema",
+    "preview": "Vista prèvia",
+    "changed": "Canviat",
+    "reset": "Restablir"
   },
   "plugins": {
     "capabilities": {
@@ -1978,38 +1993,38 @@
       },
       "contributes": {
         "tabs_one": "{{count}} pestanya",
-        "tabs_many": "{{count}} pestanyes",
         "tabs_other": "{{count}} pestanyes",
         "panels_one": "{{count}} panell",
-        "panels_many": "{{count}} panells",
         "panels_other": "{{count}} panells",
         "dashboardCards_one": "{{count}} targeta del tauler de control",
-        "dashboardCards_many": "{{count}} targetes del tauler de control",
         "dashboardCards_other": "{{count}} targetes del tauler de control",
         "actions_one": "{{count}} acció",
-        "actions_many": "{{count}} accions",
         "actions_other": "{{count}} accions",
         "protocols_one": "{{count}} tipus de connexió",
-        "protocols_many": "{{count}} tipus de connexió",
         "protocols_other": "{{count}} tipus de connexió",
         "auth_one": "{{count}} mètode d'inici de sessió",
-        "auth_many": "{{count}} mètodes d'inici de sessió",
         "auth_other": "{{count}} mètodes d'inici de sessió",
         "settings_one": "Configuració",
-        "settings_many": "Configuració",
         "settings_other": "Configuració",
         "hostCapability_one": "Configuració de l'host",
-        "hostCapability_many": "Configuració de l'host",
         "hostCapability_other": "Configuració de l'host",
         "permissions_one": "{{count}} permís de rol",
-        "permissions_many": "{{count}} permisos de rol",
         "permissions_other": "{{count}} permisos de rol",
         "keybindingActions_one": "{{count}} drecera",
-        "keybindingActions_many": "{{count}} dreceres",
         "keybindingActions_other": "{{count}} dreceres",
         "syncEntities_one": "Sincronització d'escriptori",
-        "syncEntities_many": "Sincronització d'escriptori",
-        "syncEntities_other": "Sincronització d'escriptori"
+        "syncEntities_other": "Sincronització d'escriptori",
+        "tabs_many": "{{count}} pestanyes",
+        "panels_many": "{{count}} panells",
+        "dashboardCards_many": "{{count}} targetes del tauler de control",
+        "actions_many": "{{count}} accions",
+        "protocols_many": "{{count}} tipus de connexió",
+        "auth_many": "{{count}} mètodes d'inici de sessió",
+        "settings_many": "Configuració",
+        "hostCapability_many": "Configuració de l'host",
+        "permissions_many": "{{count}} permisos de rol",
+        "keybindingActions_many": "{{count}} dreceres",
+        "syncEntities_many": "Sincronització d'escriptori"
       },
       "consent": {
         "enableTitle": "Vols habilitar {{name}}?",
@@ -2048,16 +2063,16 @@
         "installedNotRunning": "{{name}} instal·lat però no s'ha pogut iniciar. Obre'l per veure per què.",
         "updated": "{{name}} actualitzat a {{version}}",
         "updatedMany_one": "{{count}} complement actualitzat",
-        "updatedMany_many": "{{count}} complements actualitzats",
         "updatedMany_other": "{{count}} complements actualitzats",
         "needsReview_one": "1 complement demana nous permisos. Revisa'l per actualitzar-lo.",
-        "needsReview_many": "{{count}} complements demanen nous permisos. Revisa'ls un per un per actualitzar-los.",
         "needsReview_other": "{{count}} complements demanen nous permisos. Revisa'ls un per un per actualitzar-los.",
         "uninstalled": "{{name}} desinstal·lat",
         "dataDeleted": "Dades de {{name}} eliminades",
         "failedToStart": "{{name}} no s'ha pogut iniciar. Obre'l per veure per què.",
         "held": "{{name}} espera {{minutes}} minuts abans que s'apliqui el canvi, perquè els altres administradors el puguin veure",
-        "switched": "S'ha canviat {{name}}"
+        "switched": "S'ha canviat {{name}}",
+        "updatedMany_many": "{{count}} complements actualitzats",
+        "needsReview_many": "{{count}} complements demanen nous permisos. Revisa'ls un per un per actualitzar-los."
       },
       "errors": {
         "generic": "Alguna cosa ha anat malament",
@@ -2088,17 +2103,17 @@
         "settings": "Configuració",
         "files": "Fitxers",
         "rows_one": "{{count}} fila",
-        "rows_many": "{{count}} files",
         "rows_other": "{{count}} files",
         "secrets_one": "{{count}} secret",
-        "secrets_many": "{{count}} secrets",
         "secrets_other": "{{count}} secrets",
         "migrations_one": "{{count}} migració aplicada",
-        "migrations_many": "{{count}} migracions aplicades",
         "migrations_other": "{{count}} migracions aplicades",
         "grants_one": "{{count}} capacitat concedida",
-        "grants_many": "{{count}} capacitats concedides",
-        "grants_other": "{{count}} capacitats concedides"
+        "grants_other": "{{count}} capacitats concedides",
+        "rows_many": "{{count}} files",
+        "secrets_many": "{{count}} secrets",
+        "migrations_many": "{{count}} migracions aplicades",
+        "grants_many": "{{count}} capacitats concedides"
       },
       "install": "Instal·la",
       "uninstall": "Desinstal·la",
@@ -2122,13 +2137,13 @@
       "pinnedTo": "Fixat a la versió {{version}}",
       "legacy": {
         "notice_one": "1 connector es va fer per a una versió anterior de Termix i romandrà desactivat fins que s'actualitzi: {{names}}.",
-        "notice_many": "{{count}} connectors es van fer per a una versió anterior de Termix i romandran desactivats fins que s'actualitzin: {{names}}.",
         "notice_other": "{{count}} connectors es van fer per a una versió anterior de Termix i romandran desactivats fins que s'actualitzin: {{names}}.",
         "why": "Es van fer per a l'API de connectors 1, que s'executava dins del servidor. Ara Termix executa cada connector en el seu propi procés, per la qual cosa cal una versió feta per a l'API de connectors 2. Actualitza els oficials aquí i demana a l'autor d'un connector de la comunitat que en faciliti una.",
         "guide": "Com moure els connectors a l'API 2",
         "update_one": "Actualitza-ho ara",
-        "update_many": "Actualitza-ho tot ara",
-        "update_other": "Actualitza-ho tot ara ({{count}})"
+        "update_other": "Actualitza-ho tot ara ({{count}})",
+        "notice_many": "{{count}} connectors es van fer per a una versió anterior de Termix i romandran desactivats fins que s'actualitzin: {{names}}.",
+        "update_many": "Actualitza-ho tot ara"
       },
       "provenance": {
         "verified": "Compilació verificada",
@@ -2138,9 +2153,9 @@
       },
       "updateCheck": {
         "notice_one": "Termix {{version}} ja està disponible. 1 connector romandrà desactivat fins que l'actualitzis: {{names}}.",
-        "notice_many": "Termix {{version}} ja està disponible. {{count}} connectors romandran desactivats fins que els actualitzis: {{names}}.",
         "notice_other": "Termix {{version}} ja està disponible. {{count}} connectors romandran desactivats fins que els actualitzis: {{names}}.",
-        "needs": "{{name}} (requereix Termix {{range}})"
+        "needs": "{{name}} (requereix Termix {{range}})",
+        "notice_many": "Termix {{version}} ja està disponible. {{count}} connectors romandran desactivats fins que els actualitzis: {{names}}."
       },
       "version": "Versió",
       "versionPickHint": "Instal·la una versió anterior en lloc de la més recent. Es mantindrà en aquesta versió fins que la desfixis.",
@@ -2193,7 +2208,6 @@
         "customWarning": "Els complements d'aquest registre no són revisats per l'equip de Termix. Només el propietari del registre decideix què hi ha. Cada descàrrega ha d'estar signada amb la clau anterior.",
         "keyFingerprint": "Clau {{keyId}}",
         "pluginCount_one": "{{count}} complement",
-        "pluginCount_many": "{{count}} complements",
         "pluginCount_other": "{{count}} complements",
         "officialName": "Oficial",
         "communityName": "Comunitat",
@@ -2216,15 +2230,14 @@
         "unreachable": "No s'ha pogut llegir: {{error}}",
         "filter": "Registre",
         "allRegistries": "Tots els registres",
-        "browseHint": "Activa els connectors de la comunitat o afegeix el teu propi registre a la pestanya Registres."
+        "browseHint": "Activa els connectors de la comunitat o afegeix el teu propi registre a la pestanya Registres.",
+        "pluginCount_many": "{{count}} complements"
       },
       "upToDate": "Tot està actualitzat.",
       "lastChecked": "Última comprovació: {{time}}",
       "updatesReady_one": "{{count}} actualització disponible.",
-      "updatesReady_many": "{{count}} actualitzacions disponibles.",
       "updatesReady_other": "{{count}} actualitzacions disponibles.",
       "updatesNeedReview_one": "{{count}} més necessita la teva revisió primer.",
-      "updatesNeedReview_many": "{{count}} més necessiten la teva revisió primer.",
       "updatesNeedReview_other": "{{count}} més necessiten la teva revisió primer.",
       "updateAsksMore": "Aquesta actualització demana més permisos, així que espera la teva aprovació.",
       "checkRegistry": "Comprovar complements i actualitzacions",
@@ -2243,9 +2256,9 @@
       },
       "count": {
         "downloads_one": "{{formatted}} descàrrega",
-        "downloads_many": "{{formatted}} descàrregues",
         "downloads_other": "{{formatted}} descàrregues",
-        "downloadsHint": "Quant de temps s'ha descarregat una versió. Això no és el nombre d'instal·lacions."
+        "downloadsHint": "Quant de temps s'ha descarregat una versió. Això no és el nombre d'instal·lacions.",
+        "downloads_many": "{{formatted}} descàrregues"
       },
       "unverified": "No verificat",
       "unverifiedHint": "Instal·lat des d'un fitxer. Termix no l'ha verificat ni signat.",
@@ -2289,12 +2302,12 @@
         "category": "Categoria",
         "allCategories": "Totes les categories",
         "results_one": "{{count}} complement",
-        "results_many": "{{count}} complements",
         "results_other": "{{count}} complements",
         "remove": "Eliminar el filtre {{name}}",
         "clear": "Esborrar filtres",
         "button": "Filtres",
-        "buttonCount": "Filtres ({{count}})"
+        "buttonCount": "Filtres ({{count}})",
+        "results_many": "{{count}} complements"
       },
       "pager": {
         "range": "{{from}}-{{to}} de {{total}}",
@@ -2320,8 +2333,6 @@
         "stopsWhenIdle": "S'atura quan està inactiu"
       },
       "afterUpdate": {
-        "intro": "Termix {{version}} venia amb complements. Aquesta versió no en porta cap. Els que utilitzaves tornaran automàticament, la resta romandrà desactivada. Res s'ha eliminat.",
-        "introNoVersion": "Les versions anteriors de Termix venien amb complements. Aquesta versió no en porta cap. Els que utilitzaves tornaran automàticament, la resta romandrà desactivada. Res s'ha eliminat.",
         "failed": "No s'ha pogut restaurar",
         "failedHint": "Torna-ho a provar un cop es resolgui la causa que es mostra a continuació.",
         "waiting": "Restaurant",
@@ -2346,9 +2357,11 @@
         "fileUsing": "S'està utilitzant {{name}} de la carpeta de dades.",
         "pickFile": "Selecciona un fitxer",
         "fileTaken_one": "El fitxer conté {{count}} complement. S'estan restaurant els que estan en espera.",
-        "fileTaken_many": "El fitxer conté {{count}} complements. S'estan restaurant els que estan en espera.",
         "fileTaken_other": "El fitxer conté {{count}} complements. S'estan restaurant els que estan en espera.",
-        "fileFailed": "No s'ha pogut utilitzar el fitxer: {{error}}"
+        "fileFailed": "No s'ha pogut utilitzar el fitxer: {{error}}",
+        "intro": "Termix {{version}} venia amb complements. Aquesta versió no en porta cap. Els que utilitzaves tornaran automàticament, la resta romandrà desactivada. Res s'ha eliminat.",
+        "introNoVersion": "Les versions anteriors de Termix venien amb complements. Aquesta versió no en porta cap. Els que utilitzaves tornaran automàticament, la resta romandrà desactivada. Res s'ha eliminat.",
+        "fileTaken_many": "El fitxer conté {{count}} complements. S'estan restaurant els que estan en espera."
       },
       "unmaintained": {
         "explain": "L'equip de Termix ja no treballa en aquests complements. Encara s'instal·len i s'executen, però no rebran noves funcionalitats. Algú de la comunitat pot assumir-ne el control.",
@@ -2361,7 +2374,9 @@
         "notice": "Nota del registre"
       },
       "communityOff": "Els complements de la comunitat estan desactivats.",
-      "communityTurnOn": "Activa"
+      "communityTurnOn": "Activa",
+      "updatesReady_many": "{{count}} actualitzacions disponibles.",
+      "updatesNeedReview_many": "{{count}} més necessiten la teva revisió primer."
     },
     "firstLoad": {
       "title": "Preparant els connectors",
@@ -2372,9 +2387,12 @@
     "framesBlocked": "Els complements no poden carregar els seus fitxers. És probable que un proxy d'inici de sessió davant de Termix els estigui bloquejant.",
     "framesBlockedHelp": "Com solucionar-ho",
     "framesFailed_one": "{{names}} no s'ha pogut carregar, per la qual cosa les seves parts estan ocultes",
-    "framesFailed_many": "{{count}} complements no s'han pogut carregar, per la qual cosa les seves parts estan ocultes: {{names}}",
     "framesFailed_other": "{{count}} complements no s'han pogut carregar, per la qual cosa les seves parts estan ocultes: {{names}}",
-    "framesFailedReload": "Recarregar"
+    "framesFailedReload": "Recarregar",
+    "framesFailed_many": "{{count}} complements no s'han pogut carregar, per la qual cosa les seves parts estan ocultes: {{names}}"
+  },
+  "communityThemes": {
+    "applied": "Aplicat"
   },
   "settings": {
     "secretSet": "Establert",
@@ -2569,12 +2587,12 @@
       "confirmTabCloseHint": "Demana confirmació abans de tancar les pestanyes del terminal",
       "showTabNumbers": "Mostra els números de les pestanyes",
       "showTabNumbersHint": "Mostra un número a cada pestanya per ajudar a distingir-les",
-      "firstDashboard": "Tauler de control",
       "firstLastTabs": "Restaura les pestanyes obertes",
       "firstPage": "Primera pàgina",
       "firstPageHint": "Tria què s'obre després d'iniciar la sessió.",
       "tabs": "Pestanyes",
-      "window": "Finestra"
+      "window": "Finestra",
+      "firstDashboard": "Tauler de control"
     },
     "sync": {
       "manage": "Gestionar la sincronització",
@@ -2598,12 +2616,9 @@
       "appNameHint": "El nom que es mostra a la pàgina d'inici de sessió.",
       "brandingSaved": "Marca desada",
       "colors": "Colors",
-      "copy": "Fes una còpia",
-      "copyFrom": "Copia de",
       "copyName": "Còpia de {{name}}",
       "deleteOwnConfirm": "Vols suprimir {{name}}?",
       "edit": "Edita",
-      "editorHint": "Copia un tema per editar-ne els colors i les mides.",
       "fontSize": "Mida de la font",
       "forEveryone": "Per a tothom",
       "imported": "S'ha importat {{name}}",
@@ -2634,7 +2649,11 @@
       "fontSm": "Petit",
       "fontMd": "Mitjà",
       "fontLg": "Gran",
-      "fontXl": "Molt gran"
+      "fontXl": "Molt gran",
+      "replace": "Substituir",
+      "copy": "Fes una còpia",
+      "copyFrom": "Copia de",
+      "editorHint": "Copia un tema per editar-ne els colors i les mides."
     },
     "hosts": {
       "tags": "Mostra les etiquetes dels amfitrions",
@@ -2684,7 +2703,8 @@
     },
     "login": {
       "passkeys": "Passkeys",
-      "sso": "Inici de sessió únic"
+      "sso": "Inici de sessió únic",
+      "twoStep": "Inici de sessió en dos passos"
     },
     "place": {
       "about": "Quant a i diagnòstic",
@@ -2722,7 +2742,9 @@
     "results": "Resultats de la cerca",
     "saveFailed": "No s'han pogut desar els canvis.",
     "security": {
-      "server": "Servidor"
+      "server": "Servidor",
+      "cancelChange": "Vols cancel·lar aquest canvi?",
+      "adminWaitForced": "Establert al servidor amb {{name}}."
     },
     "terminal": {
       "remoteDesktop": "Escriptori remot",
@@ -2777,16 +2799,12 @@
     "clearTitle": "Establert a aquest nivell. Feu clic per esborrar-lo i utilitzar {{source}} en el seu lloc",
     "inheritedTitle": "Segueix el valor predeterminat de {{source}}",
     "saved_one": "Valors predeterminats desats. S'ha actualitzat {{count}} amfitrió.",
-    "saved_many": "Valors predeterminats desats. S'han actualitzat {{count}} amfitrions.",
     "saved_other": "Valors predeterminats desats. S'han actualitzat {{count}} amfitrions.",
     "appliedToHosts_one": "{{count}} amfitrió s'ha actualitzat amb els valors predeterminats nous.",
-    "appliedToHosts_many": "{{count}} amfitrions s'han actualitzat amb els valors predeterminats nous.",
     "appliedToHosts_other": "{{count}} amfitrions s'han actualitzat amb els valors predeterminats nous.",
     "confirmChanges_one": "{{count}} amfitrió segueix aquests valors predeterminats i canviarà.",
-    "confirmChanges_many": "{{count}} amfitrions segueixen aquests valors predeterminats i canviaran.",
     "confirmChanges_other": "{{count}} amfitrions segueixen aquests valors predeterminats i canviaran.",
     "resetDone_one": "{{count}} host ara utilitza els seus valors predeterminats.",
-    "resetDone_many": "{{count}} hosts ara utilitzen els seus valors predeterminats.",
     "resetDone_other": "{{count}} hosts ara utilitzen els seus valors predeterminats.",
     "clear": "Esborrar",
     "reset": "Restablir",
@@ -2801,7 +2819,11 @@
     "saveFailed": "No s'han pogut desar els valors predeterminats",
     "titleAdmin": "Valors predeterminats dels amfitrions del servidor",
     "titleUser": "Els meus valors predeterminats d'amfitrió",
-    "editServerDefaults": "Edita els valors predeterminats del servidor"
+    "editServerDefaults": "Edita els valors predeterminats del servidor",
+    "saved_many": "Valors predeterminats desats. S'han actualitzat {{count}} amfitrions.",
+    "appliedToHosts_many": "{{count}} amfitrions s'han actualitzat amb els valors predeterminats nous.",
+    "confirmChanges_many": "{{count}} amfitrions segueixen aquests valors predeterminats i canviaran.",
+    "resetDone_many": "{{count}} hosts ara utilitzen els seus valors predeterminats."
   },
   "panel": {
     "clearSearch": "Esborra la cerca",
@@ -2819,27 +2841,34 @@
       "next": "Següent",
       "page": "Pàgina {{page}}",
       "pageOf": "Pàgina {{page}} de {{pages}}"
-    }
+    },
+    "view": "Vista"
   },
   "fields": {
     "secretSaved": "Desat. Escriu per substituir-lo."
   },
   "manage": {
     "needsAttention_one": "Una cosa necessita atenció.",
-    "needsAttention_many": "{{count}} coses necessiten atenció.",
     "needsAttention_other": "{{count}} coses necessiten atenció.",
     "hostCount_one": "{{count}} host",
-    "hostCount_many": "{{count}} hosts",
     "hostCount_other": "{{count}} hosts",
     "credentialCount_one": "{{count}} credencial",
-    "credentialCount_many": "{{count}} credencials",
     "credentialCount_other": "{{count}} credencials",
     "ipFamilyDesc": "Quina adreça utilitzar quan el nom de l'amfitrió té adreces IPv4 i IPv6. No s'utilitza a través d'un amfitrió de salt o d'un servidor intermediari.",
     "ipFamilyLabel": "Versió d'IP",
-    "moreOptions": "Més opcions",
     "proxyPathTarget": "objectiu",
     "cannotBeUndone": "Això no es pot desfer.",
-    "hostCopyName": "{{name}} (còpia)"
+    "hostCopyName": "{{name}} (còpia)",
+    "errorAddressRequired": "Cal proporcionar una adreça.",
+    "errorPortRange": "Utilitza un port entre 1 i 65535.",
+    "ipFamilyPreferIpv4": "Preferir IPv4",
+    "ipFamilyPreferIpv6": "Preferir IPv6",
+    "ipFamilyIpv4": "Només IPv4",
+    "ipFamilyIpv6": "Només IPv6",
+    "needsAttention_many": "{{count}} coses necessiten atenció.",
+    "hostCount_many": "{{count}} hosts",
+    "credentialCount_many": "{{count}} credencials",
+    "moreOptions": "Més opcions"
   },
   "rbac": {
     "roles": {
@@ -3116,10 +3145,8 @@
         "cloudflareTunnelClientSecretDesc": "Capçalera opcional CF-Access-Client-Secret per a l'autenticació de Cloudflare Access.",
         "clipboardHttpWarning": "No s'ha pogut llegir el porta-retalls. Alguns navegadors restringeixen l'accés al porta-retalls fora d'HTTPS. Proveu Ctrl+V en el seu lloc, o feu servir Termix a través d'HTTPS.",
         "connecting": "Connectant...",
-        "connectionLost": "Connexió perduda",
         "requestAccess": "Sol·licitar accés",
         "verifyAccess": "Verificar",
-        "editHost": "Edita l'amfitrió",
         "connectionRejected": "Connexió rebutjada pel servidor. Comproveu l'autenticació i la configuració de la xarxa.",
         "connectionTimeout": "Temps d'espera de la connexió esgotat",
         "hostKeyRejected": "Verificació de la clau d'amfitrió SSH rebutjada. Connexió cancel·lada.",
@@ -3146,7 +3173,6 @@
         "sessionTakenOver": "Aquesta sessió s'ha obert en una altra finestra o pestanya.",
         "tmuxAttached": "Clients connectats",
         "tmuxAttachedCount_one": "{{count}} adjunt",
-        "tmuxAttachedCount_many": "{{count}} adjunts",
         "tmuxAttachedCount_other": "{{count}} adjunts",
         "tmuxCopyHint": "Ajusteu la selecció i premeu Retorn per copiar al porta-retalls",
         "tmuxCreateNew": "Inicia una sessió nova",
@@ -3162,7 +3188,6 @@
         "tmuxTimeMinutes": "{{count}}m enrere",
         "tmuxUnavailable": "El tmux no està instal·lat a l'amfitrió remot; es torna a la shell estàndard",
         "tmuxWindowCount_one": "{{count}} finestra",
-        "tmuxWindowCount_many": "{{count}} finestres",
         "tmuxWindowCount_other": "{{count}} finestres",
         "tmuxWindows": "Finestres",
         "unknownError": "S'ha produït un error desconegut",
@@ -3209,9 +3234,6 @@
           "connect": "Connecta",
           "cancelled": "No s'ha proporcionat cap nom d'usuari"
         },
-        "connectingTo": "Connectant a {{target}}",
-        "connectionFailed": "No s'ha pogut connectar",
-        "log": "Registre",
         "pasteLinesTitle": "Voleu enganxar diverses línies?",
         "pasteLinesHint": "Aquest shell pot executar cada línia tan bon punt s'enganxa.",
         "zoomIn": "Augmenta la mida de la lletra",
@@ -3221,7 +3243,14 @@
         "find": "Cerca",
         "alt": "Alt",
         "powershell": "PowerShell",
-        "wsl": "WSL"
+        "wsl": "WSL",
+        "connectionLost": "Connexió perduda",
+        "editHost": "Edita l'amfitrió",
+        "tmuxAttachedCount_many": "{{count}} adjunts",
+        "tmuxWindowCount_many": "{{count}} finestres",
+        "connectingTo": "Connectant a {{target}}",
+        "connectionFailed": "No s'ha pogut connectar",
+        "log": "Registre"
       },
       "terminalToolbar": {
         "detachTmux": "Desenganxar tmux",
@@ -3235,6 +3264,8 @@
         "tools": "Eines"
       },
       "history": {
+        "host": "Amfitrió",
+        "pickHost": "Tria un amfitrió",
         "noTerminalSelected": "Cap terminal seleccionat",
         "noTerminalSelectedHint": "Obriu una pestanya del terminal SSH per veure'n l'historial d'ordres",
         "searchPlaceholder": "Cerca a l'historial...",
@@ -3243,13 +3274,13 @@
         "trackingDisabled": "El seguiment de l'historial està desactivat",
         "trackingDisabledHint": "Activeu l'Historial d'ordres a la pestanya del terminal SSH d'aquest amfitrió.",
         "commandCount_one": "{{count}} ordre",
-        "commandCount_many": "{{count}} ordres",
         "commandCount_other": "{{count}} ordres",
         "deleteConfirm": "Voleu eliminar aquesta ordre de l'historial?",
         "clearAllConfirm": "Voleu esborrar tot l'historial d'ordres d'aquest host?",
         "clearFailed": "No s'ha pogut esborrar l'historial",
         "deleteFailed": "No s'ha pogut eliminar l'ordre",
-        "settingsTitle": "Configuració de l'historial"
+        "settingsTitle": "Configuració de l'historial",
+        "commandCount_many": "{{count}} ordres"
       },
       "terminalPanels": {
         "settingsTitle": "Panells"
@@ -3777,7 +3808,6 @@
         "create": "Nova macro",
         "noMatches": "Cap macro coincideix.",
         "stepCount_one": "{{count}} pas",
-        "stepCount_many": "{{count}} passos",
         "stepCount_other": "{{count}} passos",
         "back": "Torna a les macros",
         "name": "Nom",
@@ -3860,7 +3890,9 @@
         },
         "seconds": "segons",
         "search": "Cercar macros",
-        "settingsTitle": "Configuració de macros"
+        "settingsTitle": "Configuració de macros",
+        "details": "Detalls",
+        "stepCount_many": "{{count}} passos"
       },
       "errors": {
         "remoteServerRequired": "Cal un servidor remot. Connecta un servidor remot a Configuració per utilitzar aquest tipus de connexió."
@@ -3887,14 +3919,12 @@
           "pause": "Pausa",
           "resume": "Reprèn",
           "members_one": "{{count}} terminal",
-          "members_many": "{{count}} terminals",
           "members_other": "{{count}} terminals",
           "allOpen": "Tots oberts",
           "thisSplit": "Aquesta divisió",
           "sameFolder": "Mateixa carpeta",
           "offline": "Desconnectat",
           "offlineCount_one": "{{count}} desconnectat",
-          "offlineCount_many": "{{count}} desconnectats",
           "offlineCount_other": "{{count}} desconnectats",
           "openMore": "Obre un altre terminal per difondre-hi",
           "compose": "Compon",
@@ -3902,20 +3932,22 @@
           "send": "Envia",
           "pressEnter": "Prem Enter",
           "skipped_one": "S'ha omès {{count}} terminal que està desconnectat o demanant una contrasenya",
-          "skipped_many": "S'han omès {{count}} terminals que estan desconnectats o demanant una contrasenya",
-          "skipped_other": "S'han omès {{count}} terminals que estan desconnectats o demanant una contrasenya"
+          "skipped_other": "S'han omès {{count}} terminals que estan desconnectats o demanant una contrasenya",
+          "members_many": "{{count}} terminals",
+          "offlineCount_many": "{{count}} desconnectats",
+          "skipped_many": "S'han omès {{count}} terminals que estan desconnectats o demanant una contrasenya"
         },
         "fill": {
           "label": "Omplir la contrasenya",
           "done_one": "S'ha omplert la contrasenya a {{count}} terminal",
-          "done_many": "S'ha omplert la contrasenya a {{count}} terminals",
           "done_other": "S'ha omplert la contrasenya a {{count}} terminals",
           "noPassword_one": "No hi ha cap contrasenya desada per a {{count}} terminal",
-          "noPassword_many": "No hi ha cap contrasenya desada per a {{count}} terminals",
           "noPassword_other": "No hi ha cap contrasenya desada per a {{count}} terminals",
           "notAsking_one": "{{count}} terminal no demana una contrasenya",
-          "notAsking_many": "{{count}} terminals no demanen una contrasenya",
-          "notAsking_other": "{{count}} terminals no demanen una contrasenya"
+          "notAsking_other": "{{count}} terminals no demanen una contrasenya",
+          "done_many": "S'ha omplert la contrasenya a {{count}} terminals",
+          "noPassword_many": "No hi ha cap contrasenya desada per a {{count}} terminals",
+          "notAsking_many": "{{count}} terminals no demanen una contrasenya"
         },
         "find": {
           "all": "Cerca en tots els terminals",
@@ -3936,7 +3968,6 @@
           "delete": "Suprimeix la regla",
           "describeMatch": "Coincideix amb {{pattern}}",
           "describeQuiet_one": "Silenci durant {{count}} segon",
-          "describeQuiet_many": "Silenci durant {{count}} segons",
           "describeQuiet_other": "Silenci durant {{count}} segons",
           "describeActivity": "Nova sortida en segon pla",
           "nameRequired": "Dona un nom a la regla",
@@ -3946,8 +3977,9 @@
           "fired": "{{rule}} a {{host}}",
           "saveFailed": "No s'han pogut desar les regles de vigilància",
           "active_one": "{{count}} regla de vigilància activada",
-          "active_many": "{{count}} regles de vigilància activades",
-          "active_other": "{{count}} regles de vigilància activades"
+          "active_other": "{{count}} regles de vigilància activades",
+          "describeQuiet_many": "Silenci durant {{count}} segons",
+          "active_many": "{{count}} regles de vigilància activades"
         },
         "output": {
           "save": "Desa la sortida",
@@ -4144,13 +4176,11 @@
         "archiveExtractedSuccessfully": "{{name}} extret correctament",
         "extractFailed": "Ha fallat l'extracció",
         "extractProgressCount_one": "{{count}} fitxer",
-        "extractProgressCount_many": "{{count}} fitxers",
         "extractProgressCount_other": "{{count}} fitxers",
         "extractProgressOf": "{{extracted}} de {{total}} fitxers",
         "compressFile": "Comprimeix el fitxer",
         "compressFiles": "Comprimeix els fitxers",
         "compressFilesDesc_one": "Comprimeix {{count}} element en un arxiu",
-        "compressFilesDesc_many": "Comprimeix {{count}} elements en un arxiu",
         "compressFilesDesc_other": "Comprimeix {{count}} elements en un arxiu",
         "archiveReadError": "No s'ha pogut llegir aquest arxiu comprimit",
         "archiveEmpty": "Aquest arxiu comprimit és buit",
@@ -4161,7 +4191,6 @@
         "andMoreFiles": "i {{count}} més...",
         "compress": "Comprimeix",
         "compressingFiles_one": "S'està comprimint {{count}} element a {{name}}...",
-        "compressingFiles_many": "S'estan comprimint {{count}} elements a {{name}}...",
         "compressingFiles_other": "S'estan comprimint {{count}} elements a {{name}}...",
         "filesCompressedSuccessfully": "{{name}} creat correctament",
         "compressFailed": "Ha fallat la compressió",
@@ -4182,10 +4211,8 @@
         "fileUploadedSuccessfully": "Fitxer «{{name}}» pujat correctament",
         "failedToUploadFile": "Ha fallat la pujada del fitxer",
         "uploadingFolderFiles_one": "S'està pujant {{count}} fitxer...",
-        "uploadingFolderFiles_many": "S'estan pujant {{count}} fitxers...",
         "uploadingFolderFiles_other": "S'estan pujant {{count}} fitxers...",
         "uploadedFolderFiles_one": "S'ha pujat {{count}} fitxer correctament",
-        "uploadedFolderFiles_many": "S'han pujat {{count}} fitxers correctament",
         "uploadedFolderFiles_other": "S'han pujat {{count}} fitxers correctament",
         "uploadedFolderPartial": "{{uploaded}} fitxer(s) pujats, {{failed}} han fallat",
         "fileDownloadedSuccessfully": "Fitxer «{{name}}» baixat correctament",
@@ -4197,7 +4224,6 @@
         "operationFailed": "L'operació {{operation}} ha fallat per a {{name}}: {{error}}",
         "failedToResolveSymlink": "No s'ha pogut resoldre l'enllace simbòlic",
         "itemsDeletedSuccessfully_one": "{{count}} element s'ha eliminat correctament",
-        "itemsDeletedSuccessfully_many": "{{count}} elements s'han eliminat correctament",
         "itemsDeletedSuccessfully_other": "{{count}} elements s'han eliminat correctament",
         "failedToDeleteItems": "No s'han pogut suprimir els elements",
         "sudoPasswordRequired": "Cal la contrasenya d'administrador",
@@ -4218,10 +4244,8 @@
         "localRevealInFileManager": "Mostra al gestor de fitxers del sistema",
         "localCannotOpenFolder": "No es pot obrir la carpeta",
         "localItemCount_one": "{{count}} element",
-        "localItemCount_many": "{{count}} elements",
         "localItemCount_other": "{{count}} elements",
         "localSelectedCount_one": "{{count}} seleccionat",
-        "localSelectedCount_many": "{{count}} seleccionats",
         "localSelectedCount_other": "{{count}} seleccionats",
         "back": "Enrere",
         "forward": "Endavant",
@@ -4240,33 +4264,26 @@
         "localDownloadFailed": "La descàrrega ha fallat",
         "localDownloadPartial": "S'han descarregat {{done}} fitxer(s), {{failed}} han fallat",
         "localReplaceExistingPrompt_one": "{{count}} element ja existeix en aquesta carpeta. Vols substituir-lo?",
-        "localReplaceExistingPrompt_many": "{{count}} elements ja existeixen en aquesta carpeta. Vols substituir-los?",
         "localReplaceExistingPrompt_other": "{{count}} elements ja existeixen en aquesta carpeta. Vols substituir-los?",
         "localReplace": "Substitueix",
         "localSkipExisting": "Omet",
         "localSkippedExisting_one": "S'ha omès {{count}} element existent",
-        "localSkippedExisting_many": "S'han omès {{count}} elements existents",
         "localSkippedExisting_other": "S'han omès {{count}} elements existents",
         "localUnsafeNamesSkipped_one": "S'ha omès {{count}} element el nom del qual no es pot utilitzar en aquest ordinador",
-        "localUnsafeNamesSkipped_many": "S'han omès {{count}} elements els noms dels quals no es poden utilitzar en aquest ordinador",
         "localUnsafeNamesSkipped_other": "S'han omès {{count}} elements els noms dels quals no es poden utilitzar en aquest ordinador",
         "localOpen": "Obre",
         "localOpenFolder": "Obre la carpeta",
         "localUploadToRemote": "Puja al servidor",
         "localUploadToRemoteMany_one": "Puja {{count}} element al servidor",
-        "localUploadToRemoteMany_many": "Puja {{count}} elements al servidor",
         "localUploadToRemoteMany_other": "Puja {{count}} elements al servidor",
         "localMoveToTrash": "Mou a la paperera",
         "localMoveToTrashMany_one": "Mou {{count}} element a la Paperera",
-        "localMoveToTrashMany_many": "Mou {{count}} elements a la Paperera",
         "localMoveToTrashMany_other": "Mou {{count}} elements a la Paperera",
         "localTrashConfirmSingle": "Voleu moure «{{name}}» a la paperera?",
         "localTrashConfirmFolder": "Voleu moure la carpeta «{{name}}» i tot el seu contingut a la paperera?",
         "localTrashConfirmMany_one": "Vols moure {{count}} element a la Paperera?",
-        "localTrashConfirmMany_many": "Vols moure {{count}} elements a la Paperera?",
         "localTrashConfirmMany_other": "Vols moure {{count}} elements a la Paperera?",
         "localTrashed_one": "S'ha mogut {{count}} element a la Paperera",
-        "localTrashed_many": "S'han mogut {{count}} elements a la Paperera",
         "localTrashed_other": "S'han mogut {{count}} elements a la Paperera",
         "localTrashFailed": "No s'ha pogut moure a la paperera",
         "localRenameFailed": "El canvi de nom ha fallat",
@@ -4300,26 +4317,19 @@
         "properties": "Propietats",
         "refresh": "Actualitza",
         "downloadFiles_one": "Descarrega {{count}} fitxer al navegador",
-        "downloadFiles_many": "Descarrega {{count}} fitxers al navegador",
         "downloadFiles_other": "Descarrega {{count}} fitxers al navegador",
         "copyFiles_one": "Copia {{count}} element",
-        "copyFiles_many": "Copia {{count}} elements",
         "copyFiles_other": "Copia {{count}} elements",
         "cutFiles_one": "Talla {{count}} element",
-        "cutFiles_many": "Talla {{count}} elements",
         "cutFiles_other": "Talla {{count}} elements",
         "deleteFiles_one": "Elimina {{count}} element",
-        "deleteFiles_many": "Elimina {{count}} elements",
         "deleteFiles_other": "Elimina {{count}} elements",
         "filesCopiedToClipboard_one": "{{count}} element s'ha copiat al porta-retalls",
-        "filesCopiedToClipboard_many": "{{count}} elements s'han copiat al porta-retalls",
         "filesCopiedToClipboard_other": "{{count}} elements s'han copiat al porta-retalls",
         "filesCutToClipboard_one": "{{count}} element s'ha tallat al porta-retalls",
-        "filesCutToClipboard_many": "{{count}} elements s'han tallat al porta-retalls",
         "filesCutToClipboard_other": "{{count}} elements s'han tallat al porta-retalls",
         "pathCopiedToClipboard": "Ruta copiada al porta-retalls",
         "pathsCopiedToClipboard_one": "{{count}} ruta s'ha copiat al porta-retalls",
-        "pathsCopiedToClipboard_many": "{{count}} rutes s'han copiat al porta-retalls",
         "pathsCopiedToClipboard_other": "{{count}} rutes s'han copiat al porta-retalls",
         "failedToCopyPath": "No s'ha pogut copiar la ruta al porta-retalls",
         "copyFolderLink": "Copia l'enllaç a la carpeta",
@@ -4327,7 +4337,6 @@
         "folderLinkCopied": "Enllaç de la carpeta copiat al porta-retalls",
         "failedToCopyFolderLink": "No s'ha pogut copiar l'enllaç de la carpeta",
         "movedItems_one": "S'ha mogut {{count}} element",
-        "movedItems_many": "S'han mogut {{count}} elements",
         "movedItems_other": "S'han mogut {{count}} elements",
         "itemRenamedSuccessfully": "{{type}} reanomenat correctament",
         "failedToRenameItem": "No s'ha pogut reanomenar l'element",
@@ -4350,15 +4359,12 @@
         "failedToSaveFile": "No s'ha pogut desar el fitxer",
         "confirmDeleteSingleItem": "Voleu suprimir «{{name}}»?",
         "confirmDeleteMultipleItems_one": "Voleu suprimir {{count}} element?",
-        "confirmDeleteMultipleItems_many": "Voleu suprimir {{count}} elements?",
         "confirmDeleteMultipleItems_other": "Voleu suprimir {{count}} elements?",
         "confirmDeleteMultipleItemsWithFolders_one": "Voleu suprimir {{count}} element? Això inclou una carpeta i el seu contingut.",
-        "confirmDeleteMultipleItemsWithFolders_many": "Voleu suprimir {{count}} elements? Això inclou carpetes i el seu contingut.",
         "confirmDeleteMultipleItemsWithFolders_other": "Voleu suprimir {{count}} elements? Això inclou carpetes i el seu contingut.",
         "confirmDeleteFolder": "Voleu suprimir la carpeta «{{name}}» i tot el seu contingut?",
         "moveToTrashWarning": "Va a la Paperera de Termix i es pot restaurar fins que acabi el període de retenció.",
         "itemsMovedToTrash_one": "{{count}} element s'ha mogut a la Paperera",
-        "itemsMovedToTrash_many": "{{count}} elements s'han mogut a la Paperera",
         "itemsMovedToTrash_other": "{{count}} elements s'han mogut a la Paperera",
         "deletingItems": "Esborrant: {{done}} / {{total}}. Espereu que acabi abans d'enganxar o pujar fitxers.",
         "movingToTrash": "Movent a la paperera: {{done}} / {{total}}. Espereu que acabi abans d'enganxar o pujar fitxers.",
@@ -4413,12 +4419,10 @@
         "pasteFailed": "L'enganxat ha fallat",
         "noUndoableActions": "No hi ha accions que es puguin desfer",
         "undoCopySuccess_one": "S'ha desfet l'operació de còpia: S'ha eliminat {{count}} fitxer copiat",
-        "undoCopySuccess_many": "S'ha desfet l'operació de còpia: S'han eliminat {{count}} fitxers copiats",
         "undoCopySuccess_other": "S'ha desfet l'operació de còpia: S'han eliminat {{count}} fitxers copiats",
         "undoCopyFailedDelete": "No s'ha pogut desfer: no s'han pogut eliminar cap dels fitxers copiats",
         "undoCopyFailedNoInfo": "No s'ha pogut desfer: no s'ha pogut trobar la informació dels fitxers copiats",
         "undoMoveSuccess_one": "S'ha desfet l'operació de moviment: S'ha mogut {{count}} fitxer de nou a la ubicació original",
-        "undoMoveSuccess_many": "S'ha desfet l'operació de moviment: S'han mogut {{count}} fitxers de nou a la ubicació original",
         "undoMoveSuccess_other": "S'ha desfet l'operació de moviment: S'han mogut {{count}} fitxers de nou a la ubicació original",
         "undoMoveFailedMove": "No s'ha pogut desfer: no s'han pogut moure cap fitxer de nou",
         "undoMoveFailedNoInfo": "No s'ha pogut desfer: no s'ha pogut trobar la informació dels fitxers moguts",
@@ -4469,7 +4473,6 @@
         "shortcutAddedSuccessfully": "Drecera de carpeta «{{name}}» afegida correctament",
         "addShortcutFailed": "No s'ha pogut afegir la drecera",
         "operationCompleted_one": "{{operation}} {{count}} element",
-        "operationCompleted_many": "{{operation}} {{count}} elements",
         "operationCompleted_other": "{{operation}} {{count}} elements",
         "downloadFileSuccess": "Fitxer {{name}} descarregat correctament",
         "downloadFileFailed": "Ha fallat la descàrrega",
@@ -4478,7 +4481,6 @@
         "moveTo": "Mou a {{name}}",
         "diffCompareWith": "Compara diferències amb {{name}}",
         "dragOutsideToDownload_one": "Arrossega fora de la finestra per descarregar ({{count}} fitxer)",
-        "dragOutsideToDownload_many": "Arrossega fora de la finestra per descarregar ({{count}} fitxers)",
         "dragOutsideToDownload_other": "Arrossega fora de la finestra per descarregar ({{count}} fitxers)",
         "newFolderDefault": "NovaCarpeta",
         "newFileDefault": "NouFitxer.txt",
@@ -4550,14 +4552,12 @@
         "loadingPage": "Carregant la pàgina...",
         "cancel": "Cancel·la",
         "copiedItems_one": "S'ha copiat {{count}} element",
-        "copiedItems_many": "S'han copiat {{count}} elements",
         "copiedItems_other": "S'han copiat {{count}} elements",
         "deleteCopiedFileFailed": "No s'ha pogut suprimir la còpia de {{name}}: {{error}}",
         "moveBackFileFailed": "No s'ha pogut tornar a moure {{name}}: {{error}}",
         "terminal": "Terminal: {{host}} ({{path}})",
         "dragToDesktop": "Arrossegant {{name}} a l'escriptori",
         "dragFilesToDesktop_one": "S'està arrossegant {{count}} fitxer a l'escriptori",
-        "dragFilesToDesktop_many": "S'estan arrossegant {{count}} fitxers a l'escriptori",
         "dragFilesToDesktop_other": "S'estan arrossegant {{count}} fitxers a l'escriptori",
         "folderDragUnsupported": "Encara no es pot arrossegar carpetes a l'escriptori",
         "saveToDesktopFailed": "Ha fallat el desament: {{error}}",
@@ -4568,7 +4568,6 @@
         "savedToDownloads": "El navegador ho desa a la carpeta Descàrregues",
         "savedFile": "S'ha desat {{name}}",
         "savedFilesZip_one": "S'ha desat {{count}} fitxer en un zip",
-        "savedFilesZip_many": "S'han desat {{count}} fitxers en un zip",
         "savedFilesZip_other": "S'han desat {{count}} fitxers en un zip",
         "dropFileTooLarge": "{{name}} és massa gran. El límit és {{size}} MB.",
         "dropFileTypeNotAllowed": "{{name}} és un tipus de fitxer no permès aquí",
@@ -4602,17 +4601,55 @@
           "ftp": "FTP",
           "webdav": "WebDAV",
           "smb": "SMB"
-        }
+        },
+        "extractProgressCount_many": "{{count}} fitxers",
+        "compressFilesDesc_many": "Comprimeix {{count}} elements en un arxiu",
+        "compressingFiles_many": "S'estan comprimint {{count}} elements a {{name}}...",
+        "uploadingFolderFiles_many": "S'estan pujant {{count}} fitxers...",
+        "uploadedFolderFiles_many": "S'han pujat {{count}} fitxers correctament",
+        "itemsDeletedSuccessfully_many": "{{count}} elements s'han eliminat correctament",
+        "localItemCount_many": "{{count}} elements",
+        "localSelectedCount_many": "{{count}} seleccionats",
+        "localReplaceExistingPrompt_many": "{{count}} elements ja existeixen en aquesta carpeta. Vols substituir-los?",
+        "localSkippedExisting_many": "S'han omès {{count}} elements existents",
+        "localUnsafeNamesSkipped_many": "S'han omès {{count}} elements els noms dels quals no es poden utilitzar en aquest ordinador",
+        "localUploadToRemoteMany_many": "Puja {{count}} elements al servidor",
+        "localMoveToTrashMany_many": "Mou {{count}} elements a la Paperera",
+        "localTrashConfirmMany_many": "Vols moure {{count}} elements a la Paperera?",
+        "localTrashed_many": "S'han mogut {{count}} elements a la Paperera",
+        "downloadFiles_many": "Descarrega {{count}} fitxers al navegador",
+        "copyFiles_many": "Copia {{count}} elements",
+        "cutFiles_many": "Talla {{count}} elements",
+        "deleteFiles_many": "Elimina {{count}} elements",
+        "filesCopiedToClipboard_many": "{{count}} elements s'han copiat al porta-retalls",
+        "filesCutToClipboard_many": "{{count}} elements s'han tallat al porta-retalls",
+        "pathsCopiedToClipboard_many": "{{count}} rutes s'han copiat al porta-retalls",
+        "movedItems_many": "S'han mogut {{count}} elements",
+        "confirmDeleteMultipleItems_many": "Voleu suprimir {{count}} elements?",
+        "confirmDeleteMultipleItemsWithFolders_many": "Voleu suprimir {{count}} elements? Això inclou carpetes i el seu contingut.",
+        "itemsMovedToTrash_many": "{{count}} elements s'han mogut a la Paperera",
+        "undoCopySuccess_many": "S'ha desfet l'operació de còpia: S'han eliminat {{count}} fitxers copiats",
+        "undoMoveSuccess_many": "S'ha desfet l'operació de moviment: S'han mogut {{count}} fitxers de nou a la ubicació original",
+        "operationCompleted_many": "{{operation}} {{count}} elements",
+        "dragOutsideToDownload_many": "Arrossega fora de la finestra per descarregar ({{count}} fitxers)",
+        "copiedItems_many": "S'han copiat {{count}} elements",
+        "dragFilesToDesktop_many": "S'estan arrossegant {{count}} fitxers a l'escriptori",
+        "savedFilesZip_many": "S'han desat {{count}} fitxers en un zip"
       },
       "sftpTransfer": {
         "title": "SFTP",
+        "move": "Moure",
+        "copy": "Copiar",
+        "moveTo": "Mou a {{name}}",
+        "sendLabel": "Enviar a {{name}}",
+        "hosts": "Amfitrions",
+        "actionFailed": "Acció fallida",
+        "destinationInsideSource": "El destí no pot estar dins de la ruta d'origen seleccionada.",
         "description": "Transfereix fitxers entre dos amfitrions SSH.",
         "sourceServer": "Servidor d'origen",
         "destinationServer": "Servidor de destí",
         "selectHost": "Selecciona un amfitrió",
         "noHostSelected": "Cap amfitrió seleccionat",
-        "move": "Moure",
-        "copy": "Copiar",
         "upload": "Pujar",
         "itemsSelected_one": "{{count}} element seleccionat",
         "itemsSelected_many": "{{count}} elements seleccionats",
@@ -4639,7 +4676,6 @@
         "save": "Desar",
         "folderCreated": "Carpeta creada",
         "itemRenamed": "Element reanomenat",
-        "actionFailed": "Acció fallida",
         "itemsDeleted_one": "{{count}} element suprimit",
         "itemsDeleted_many": "{{count}} elements suprimits",
         "itemsDeleted_other": "{{count}} elements suprimits",
@@ -4647,8 +4683,7 @@
         "permissionsUpdated": "Permisos actualitzats",
         "noRemoteSessionConnected": "Cap sessió remota connectada",
         "failedToListFiles": "No s'han pogut llistar els fitxers",
-        "failedToRefresh": "No s'ha pogut actualitzar",
-        "destinationInsideSource": "El destí no pot estar dins de la ruta d'origen seleccionada."
+        "failedToRefresh": "No s'ha pogut actualitzar"
       },
       "hosts": {
         "fileManager": "Gestor de fitxers",
@@ -4675,7 +4710,6 @@
         "confirmMove": "Mou",
         "copyFolderToHost": "Copia la carpeta a l'amfitrió…",
         "copyItemsToHost_one": "Copia {{count}} element a l'amfitrió…",
-        "copyItemsToHost_many": "Copia {{count}} elements a l'amfitrió…",
         "copyItemsToHost_other": "Copia {{count}} elements a l'amfitrió…",
         "copyToHost": "Copia a l'amfitrió…",
         "destinationPath": "Camí de destinació",
@@ -4687,7 +4721,6 @@
         "hostDisconnected": "No connectat",
         "hostReady": "Llest",
         "itemsSummary_one": "{{count}} element",
-        "itemsSummary_many": "{{count}} elements",
         "itemsSummary_other": "{{count}} elements",
         "jumpHostLimitation": "Tots dos amfitrions han de ser accessibles des del servidor Termix. No es pren suport per a l'encaminament directe d'amfitrió a amfitrió.",
         "methodAuto": "Automàtic",
@@ -4724,7 +4757,6 @@
         "metricsVerify": "Verificat SHA-256: {{duration}}",
         "moveFolderToHost": "Mou la carpeta a l'amfitrió…",
         "moveItemsToHost_one": "Mou {{count}} element a l'amfitrió…",
-        "moveItemsToHost_many": "Mou {{count}} elements a l'amfitrió…",
         "moveItemsToHost_other": "Mou {{count}} elements a l'amfitrió…",
         "moveToHost": "Mou a l'amfitrió…",
         "noHostsConnected": "No hi ha altres amfitrions de gestor de fitxers disponibles.",
@@ -4732,7 +4764,6 @@
         "parallelSegmentsHint": "Els fitxers grans es divideixen en fragments de 256 MB. Les múltiples vies utilitzen connexions separades (com si s'iniciessin diverses transferències) per a un rendiment total més alt.",
         "parallelSegmentsLabel": "Vies de transferència paral·leles",
         "parallelSegmentsOption_one": "{{count}} carril",
-        "parallelSegmentsOption_many": "{{count}} carrils",
         "parallelSegmentsOption_other": "{{count}} carrils",
         "progressBenchmarking": "Seleccionant la ruta de transferència més ràpida…",
         "progressBytes": "{{transferred}} / {{total}}",
@@ -4761,7 +4792,11 @@
         "transferSuccess": "Transferència completada",
         "metricsHopSourceRead": "Origen → servidor: {{throughput}}",
         "metricsHopDestSftpWrite": "Servidor → dest (SFTP): {{throughput}}",
-        "metricsHopDestLocalWrite": "Servidor → dest (local): {{throughput}}"
+        "metricsHopDestLocalWrite": "Servidor → dest (local): {{throughput}}",
+        "copyItemsToHost_many": "Copia {{count}} elements a l'amfitrió…",
+        "itemsSummary_many": "{{count}} elements",
+        "moveItemsToHost_many": "Mou {{count}} elements a l'amfitrió…",
+        "parallelSegmentsOption_many": "{{count}} carrils"
       },
       "plugin": {
         "name": "Gestor de fitxers",
@@ -4906,7 +4941,6 @@
           "fnToggle": "Teques de funció",
           "zoomIn": "Amplia",
           "zoomOut": "Allunya",
-          "resetZoom": "Restableix el zoom",
           "fitToScreen": "Ajusta a la pantalla",
           "switchToTrackpad": "Canvia al mode de trackpad (arrossega per moure el cursor, fes clic per fer clic)",
           "switchToTouch": "Canvia al mode tàctil (toca directament on vulguis fer clic)",
@@ -4929,7 +4963,8 @@
             "paste": "Enganxa",
             "viewOnly": "Només visualització",
             "keys": "Claus",
-            "monitors": "Monitors"
+            "monitors": "Monitors",
+            "share": "Recurs compartit"
           },
           "hints": {
             "files": "Es mostra un cop s'activa la unitat RDP",
@@ -4964,7 +4999,9 @@
           "choicesReconnect": "Canviar això torna a connectar la sessió",
           "fullScreen": "Pantalla completa",
           "exitFullScreen": "Sortir de la pantalla completa",
-          "monitor": "Monitor {{number}}"
+          "disconnect": "Desconnectar",
+          "monitor": "Monitor {{number}}",
+          "resetZoom": "Restableix el zoom"
         },
         "disabled": "L'escriptori remot està desactivat. Un administrador el pot activar a Configuració.",
         "rustdesk": {
@@ -5003,7 +5040,6 @@
           "remoteApp": "RemoteApp",
           "clipboard": "Portapapers",
           "sessionRecording": "Enregistrament de sessió",
-          "wakeOnLan": "Wake-on-LAN",
           "vncSettings": "Configuració VNC",
           "terminalSettings": "Configuració del terminal",
           "rdpPort": "Port RDP",
@@ -5043,10 +5079,6 @@
           "workingDirectory": "Directori de treball",
           "arguments": "Arguments",
           "normalizeLineEndings": "Normalitzar els final de línia",
-          "macAddress": "Adreça MAC",
-          "broadcastAddress": "Adreça de difusió",
-          "udpPort": "Port UDP",
-          "waitTimeS": "Temps d'espera (s)",
           "driveName": "Nom de la unitat",
           "ignoreCertificate": "Ignorar el certificat",
           "ignoreCertificateDesc": "Permet connexions a amfitrions amb certificats autofirmats",
@@ -5088,8 +5120,6 @@
           "enableTouchDesc": "Activa l'encaminament d'entrada tàctil | Només amb un guacd extern",
           "consoleSession": "Sessió de consola",
           "consoleSessionDesc": "Connectar-se a la consola (sessió 0) en lloc d'una sessió nova",
-          "sendWolPacket": "Enviar paquet WOL",
-          "sendWolPacketDesc": "Enviar un paquet màgic per despertar aquest amfitrió abans de connectar-se",
           "disableCopy": "Desactivar la còpia",
           "disableCopyDesc": "Impedir copiar text des de la sessió remota",
           "disablePaste": "Desactivar l'enganxat",
@@ -5144,7 +5174,14 @@
           "ardPort": "Port ARD",
           "ardPassword": "Contrasenya de macOS",
           "ardUsername": "Nom d'usuari de macOS",
-          "ardLeaveBlank": "Deixa-ho en blanc per utilitzar només una contrasenya VNC"
+          "ardLeaveBlank": "Deixa-ho en blanc per utilitzar només una contrasenya VNC",
+          "wakeOnLan": "Wake-on-LAN",
+          "macAddress": "Adreça MAC",
+          "broadcastAddress": "Adreça de difusió",
+          "udpPort": "Port UDP",
+          "waitTimeS": "Temps d'espera (s)",
+          "sendWolPacket": "Enviar paquet WOL",
+          "sendWolPacketDesc": "Enviar un paquet màgic per despertar aquest amfitrió abans de connectar-se"
         },
         "remoteDesktop": "Escriptori remot",
         "tabRdp": "RDP",
@@ -5553,7 +5590,6 @@
         "logsDownloaded": "Els registres s'han descarregat correctament",
         "copyLogs": "Copia els registres",
         "logsCopied_one": "S'ha copiat {{count}} línia",
-        "logsCopied_many": "S'han copiat {{count}} línies",
         "logsCopied_other": "S'han copiat {{count}} línies",
         "failedToCopyLogs": "No s'han pogut copiar els registres",
         "last50": "Últims 50",
@@ -5579,6 +5615,7 @@
         "loadingStats": "Carregant estadístiques...",
         "errorLoadingStats": "Error en carregar les estadístiques",
         "noStatsAvailable": "No hi ha estadístiques disponibles",
+        "usage": "Ús",
         "cpuUsage": "Ús de la CPU",
         "current": "Actual",
         "memoryUsage": "Ús de la memòria",
@@ -5736,6 +5773,7 @@
         "updates": {
           "badge": "Actualització",
           "update": "Actualitza el contenidor",
+          "updateAll": "Actualitza-ho tot",
           "check": "Comprova si hi ha actualitzacions",
           "available": "{{count}} actualitzacions disponibles. Comprova-ho de nou",
           "found": "{{count}} imatges tenen actualitzacions",
@@ -5806,7 +5844,6 @@
         "follow": "Segueix",
         "lastLines": "Últimes {{count}} línies",
         "lineCount_one": "{{count}} línia",
-        "lineCount_many": "{{count}} línies",
         "lineCount_other": "{{count}} línies",
         "linesShown": "{{shown}} de {{total}} línies",
         "unavailable": {
@@ -5833,7 +5870,9 @@
             "title": "Docker està desactivat per a aquest amfitrió",
             "hint": "Activa Docker a la configuració de Docker de l'amfitrió."
           }
-        }
+        },
+        "logsCopied_many": "S'han copiat {{count}} línies",
+        "lineCount_many": "{{count}} línies"
       },
       "nav": {
         "docker": "Docker"
@@ -5923,8 +5962,8 @@
         "summary": "{{running}} de {{total}} contenidors en execució",
         "counts": "{{running}} en execució | {{stopped}} aturats",
         "unhealthy_one": "{{count}} no saludable",
-        "unhealthy_many": "{{count}} no saludables",
-        "unhealthy_other": "{{count}} no saludables"
+        "unhealthy_other": "{{count}} no saludables",
+        "unhealthy_many": "{{count}} no saludables"
       },
       "operations": {
         "list": {
@@ -6125,15 +6164,12 @@
       "confirmRunMessage": "Vols executar «{{name}}»?",
       "confirmRunButton": "Executa",
       "runSuccess_one": "S'ha executat «{{name}}» a {{count}} terminal",
-      "runSuccess_many": "S'ha executat «{{name}}» a {{count}} terminals",
       "runSuccess_other": "S'ha executat «{{name}}» a {{count}} terminals",
       "pasteSuccess_one": "S'ha enganxat «{{name}}» a {{count}} terminal",
-      "pasteSuccess_many": "S'ha enganxat «{{name}}» a {{count}} terminals",
       "pasteSuccess_other": "S'ha enganxat «{{name}}» a {{count}} terminals",
       "admin": {
         "tabTitle": "Fragments",
         "count_one": "{{count}} fragment",
-        "count_many": "{{count}} fragments",
         "count_other": "{{count}} fragments",
         "add": "Afegeix un fragment",
         "reload": "Recarrega",
@@ -6148,7 +6184,8 @@
         "saved": "Fragment desat",
         "saveFailed": "No s'ha pogut desar el fragment",
         "saving": "S'està desant...",
-        "save": "Desa"
+        "save": "Desa",
+        "count_many": "{{count}} fragments"
       },
       "settingsTitle": "Configuració dels fragments",
       "typeCommandHint": "S'executa al terminal actiu.",
@@ -6218,7 +6255,6 @@
       "executionSuccess": "Èxit",
       "executionFailed": "Ha fallat",
       "directRunSuccess_one": "S'ha executat «{{name}}» a {{count}} amfitrió",
-      "directRunSuccess_many": "S'ha executat «{{name}}» a {{count}} amfitrions",
       "directRunSuccess_other": "S'ha executat «{{name}}» a {{count}} amfitrions",
       "directRunPartialFail": "«{{name}}» ha fallat en alguns hosts",
       "reorderFailed": "No s'han pogut reordenar els fragments",
@@ -6233,7 +6269,6 @@
       "shareWithCount": "Compartir amb {{count}}",
       "shareFolderHint": "Comparteix tots els fragments d'aquesta carpeta. Els fragments afegits més tard no es comparteixen automàticament.",
       "shareFolderSummary_one": "{{count}} fragment compartit en aquesta carpeta",
-      "shareFolderSummary_many": "{{count}} fragments compartits en aquesta carpeta",
       "shareFolderSummary_other": "{{count}} fragments compartits en aquesta carpeta",
       "grantedBy": "Concedit per",
       "expired": "Caducat",
@@ -6336,7 +6371,6 @@
       "runOnHosts": "Executa en amfitrions",
       "runOnHostsTitle": "Executa {{name}} en amfitrions",
       "runOnHostsStart_one": "Executa en {{count}} amfitrió",
-      "runOnHostsStart_many": "Executa en {{count}} amfitrions",
       "runOnHostsStart_other": "Executa en {{count}} amfitrions",
       "runOnHostsHint": "S'executa per SSH en cada amfitrió, sense terminal. Els resultats es mostren a Execucions.",
       "moveUp": "Mou amunt",
@@ -6381,8 +6415,18 @@
         }
       },
       "runsInTerminals_one": "S'executa a {{count}} terminal seleccionada",
-      "runsInTerminals_many": "S'executa a {{count}} terminals seleccionades",
-      "runsInTerminals_other": "S'executa a {{count}} terminals seleccionades"
+      "runsInTerminals_other": "S'executa a {{count}} terminals seleccionades",
+      "shareTo": "Usuaris i rols",
+      "picker": {
+        "selectAll": "Selecciona-ho tot",
+        "noMatches": "Cap host no coincideix"
+      },
+      "runSuccess_many": "S'ha executat «{{name}}» a {{count}} terminals",
+      "pasteSuccess_many": "S'ha enganxat «{{name}}» a {{count}} terminals",
+      "directRunSuccess_many": "S'ha executat «{{name}}» a {{count}} amfitrions",
+      "shareFolderSummary_many": "{{count}} fragments compartits en aquesta carpeta",
+      "runOnHostsStart_many": "Executa en {{count}} amfitrions",
+      "runsInTerminals_many": "S'executa a {{count}} terminals seleccionades"
     },
     "tunnels": {
       "hosts": {
@@ -6428,7 +6472,6 @@
       },
       "profile": {
         "c2sCurrentLocalConfig_one": "{{count}} túnel de client local configurat en aquest escriptori.",
-        "c2sCurrentLocalConfig_many": "{{count}} túnels de client local configurats en aquest escriptori.",
         "c2sCurrentLocalConfig_other": "{{count}} túnels de client local configurats en aquest escriptori.",
         "c2sLoadPreset": "Carrega",
         "c2sNoPresetSelected": "No s'ha seleccionat cap preset",
@@ -6446,7 +6489,8 @@
         "c2sTunnelPresetsUnavailable": "Els presets de túnel de client només estan disponibles al client d'escriptori.",
         "c2sPresetRenameError": "No s'ha pogut reanomenar el preset",
         "c2sPresetDeleteError": "No s'ha pogut eliminar el preset",
-        "c2sPresetDeleteConfirm": "Vols eliminar el preset {{name}}?"
+        "c2sPresetDeleteConfirm": "Vols eliminar el preset {{name}}?",
+        "c2sCurrentLocalConfig_many": "{{count}} túnels de client local configurats en aquest escriptori."
       },
       "tunnels": {
         "filterAll": "Tots",
@@ -6622,6 +6666,7 @@
         "notConfiguredHint": "Un administrador configura el servidor X per a programes X11 a Configuració, Tunnels, com ara localhost:0 amb VcXsrv o XQuartz executant-se al costat de l'aplicació d'escriptori.",
         "host": "Amfitrió",
         "pickHost": "Tria un amfitrió",
+        "command": "Ordre",
         "commandPlaceholder": "Un programa, com xclock o virt-manager",
         "start": "Inicia",
         "stop": "Atura",
@@ -6705,8 +6750,8 @@
         "renameSet": "Canviar el nom",
         "noSets": "No hi ha conjunts desats",
         "setCount_one": "{{count}} túnel",
-        "setCount_many": "{{count}} túnels",
-        "setCount_other": "{{count}} túnels"
+        "setCount_other": "{{count}} túnels",
+        "setCount_many": "{{count}} túnels"
       }
     },
     "alerts": {
@@ -6795,7 +6840,6 @@
         "viewInInbox": "Veure a la bústia",
         "close": "Tancar",
         "deliveryFailed_one": "{{count}} canal ha fallat",
-        "deliveryFailed_many": "{{count}} canals han fallat",
         "deliveryFailed_other": "{{count}} canals han fallat",
         "markRead": "Marcar com a llegit",
         "markUnread": "Marcar com a no llegit",
@@ -6803,7 +6847,6 @@
         "delete": "Eliminar",
         "clearRead": "Eliminar alertes llegides",
         "cleared_one": "S'ha eliminat {{count}} alerta",
-        "cleared_many": "S'han eliminat {{count}} alertes",
         "cleared_other": "S'han eliminat {{count}} alertes",
         "filterAll": "Totes",
         "filterUnread": "No llegides",
@@ -6815,7 +6858,9 @@
         "deleteConfirm": "Vols eliminar l'alerta {{title}}?",
         "clearReadConfirm": "Vols suprimir totes les alertes llegides?",
         "search": "Cerca alertes",
-        "noMatches": "Cap alerta no coincideix amb la teva cerca."
+        "noMatches": "Cap alerta no coincideix amb la teva cerca.",
+        "deliveryFailed_many": "{{count}} canals han fallat",
+        "cleared_many": "S'han eliminat {{count}} alertes"
       },
       "channels": {
         "intro": "Els canals són on van les alertes fora de Termix. Les regles d'enviament decideixen quines alertes els utilitzen.",
@@ -6980,7 +7025,6 @@
         "connecting": "Connectant...",
         "connectionFailed": "No s'ha pogut connectar al servidor",
         "cpuCores_one": "{{count}} nucli",
-        "cpuCores_many": "{{count}} nuclis",
         "cpuCores_other": "{{count}} nuclis",
         "cpuUsage": "Ús de la CPU",
         "memoryUsage": "Ús de la memòria",
@@ -7066,6 +7110,8 @@
           "showFailedLogins": "Mostra els inicis de sessió fallits",
           "defaults": "Restableix la configuració de presentació",
           "sizeHint": "L'amplada es mesura en columnes de la graella, d'un total de 12. Deixa l'alçada buida per ajustar-se al contingut.",
+          "size": "Mida",
+          "display": "Visualització",
           "widthColumns": "Amplada en columnes",
           "height": "Alçada en px",
           "auto": "Automàtic",
@@ -7264,9 +7310,22 @@
         },
         "hostPage": {
           "totp": "Obre Mètriques de l'amfitrió una vegada per iniciar sessió en aquest amfitrió.",
-          "failed": "No s'han pogut llegir les mètriques d'aquest amfitrió."
+          "failed": "No s'han pogut llegir les mètriques d'aquest amfitrió.",
+          "memory": "Memòria",
+          "disk": "Disc",
+          "network": "Xarxa",
+          "uptime": "Temps actiu",
+          "system": "Sistema",
+          "processes": "Processos",
+          "temperature": "Temperatura",
+          "load": "Càrrega {{load}}"
         },
-        "timeRange": "Interval de temps"
+        "timeRange": "Interval de temps",
+        "process": {
+          "copied": "Copiat",
+          "send": "Envia"
+        },
+        "cpuCores_many": "{{count}} nuclis"
       },
       "metricsHistory": {
         "download": "RX",
@@ -7463,7 +7522,6 @@
           "groupAdvanced": "Configuració avançada",
           "preview": "Vista prèvia",
           "moreHosts_one": "... {{count}} host més",
-          "moreHosts_many": "... {{count}} hosts més",
           "moreHosts_other": "... {{count}} hosts més",
           "summary": "{{selected}} de {{total}} amfitrions",
           "credentialsIncluded": "credencials incloses",
@@ -7472,7 +7530,8 @@
           "cancel": "Cancel·la",
           "confirm": "Exporta",
           "fetchFailed": "No s'han pogut carregar els amfitrions per a l'exportació",
-          "bulkButton": "Exportar"
+          "bulkButton": "Exportar",
+          "moreHosts_many": "... {{count}} hosts més"
         },
         "importNoHosts": "No s'han trobat amfitrions al fitxer",
         "importTooMany": "Pots importar fins a {{max}} servidors alhora",
@@ -7494,6 +7553,7 @@
         "menuItem": "Fer còpia de seguretat a l'emmagatzematge d'objectes",
         "title": "Fer còpia de seguretat dels amfitrions a l'emmagatzematge d'objectes",
         "loadFailed": "No s'ha pogut carregar la configuració de la còpia de seguretat",
+        "retry": "Torna-ho a provar",
         "needsStorage": "Instal·la i activa el complement d'Emmagatzematge d'objectes i afegeix-hi un inici de sessió per fer còpies de seguretat dels teus amfitrions en un dipòsit.",
         "noAccounts": "Afegeix primer un inici de sessió d'S3 o un altre emmagatzematge d'objectes al complement d'Emmagatzematge d'objectes.",
         "where": "On",
@@ -7520,7 +7580,6 @@
         "runNow": "Fer còpia de seguretat ara",
         "running": "Fent còpia de seguretat",
         "done_one": "S'ha fet còpia de seguretat de {{count}} amfitrió",
-        "done_many": "S'han fet còpies de seguretat de {{count}} amfitrions",
         "done_other": "S'han fet còpies de seguretat de {{count}} amfitrions",
         "runFailed": "La còpia de seguretat ha fallat",
         "noFiles": "Encara no hi ha còpies de seguretat.",
@@ -7533,7 +7592,8 @@
         "restored": "Restaurat: {{added}} afegits, {{updated}} actualitzats, {{failed}} fallits",
         "restoreFailed": "No s'ha pogut restaurar la còpia de seguretat",
         "lastGood": "Última còpia de seguretat {{when}}",
-        "lastFailed": "L'última còpia de seguretat va fallar {{when}}"
+        "lastFailed": "L'última còpia de seguretat va fallar {{when}}",
+        "done_many": "S'han fet còpies de seguretat de {{count}} amfitrions"
       },
       "appImport": {
         "menuItem": "Importa des d'una altra aplicació...",
@@ -7556,27 +7616,24 @@
           "securecrt": "A SecureCRT, utilitza Eines, Exporta configuració i tria el fitxer XML, o tria la teva carpeta Config/Sessions.",
           "mremoteng": "Tria confCons.xml de la carpeta mRemoteNG a AppData. Les contrasenyes desades s'inclouen."
         },
+        "files": "Fitxers",
         "pickFiles": "Tria fitxers",
         "pickFolder": "Tria carpeta",
         "filesPicked_one": "{{count}} fitxer",
-        "filesPicked_many": "{{count}} fitxers",
         "filesPicked_other": "{{count}} fitxers",
         "masterPassword": "Contrasenya mestra",
         "masterPasswordHint": "Aquest fitxer està protegit amb una contrasenya mestra. Només s'utilitza per llegir el fitxer.",
         "unlock": "Obrir",
         "readFailed": "No s'ha pogut llegir el fitxer",
         "found_one": "{{count}} amfitrió trobat a {{app}}",
-        "found_many": "{{count}} amfitrions trobats a {{app}}",
         "found_other": "{{count}} amfitrions trobats a {{app}}",
         "defaultUsername": "Nom d'usuari per als amfitrions que no en tenen",
         "defaultUsernameHint_one": "{{count}} amfitrió SSH no té nom d'usuari, i els amfitrions SSH en necessiten un.",
-        "defaultUsernameHint_many": "{{count}} amfitrions SSH no tenen nom d'usuari, i els amfitrions SSH en necessiten un.",
         "defaultUsernameHint_other": "{{count}} amfitrions SSH no tenen nom d'usuari, i els amfitrions SSH en necessiten un.",
         "overwrite": "Actualitzar els amfitrions existents",
         "overwriteHint": "Un amfitrió amb la mateixa adreça, port i nom d'usuari s'actualitza en lloc de saltar-lo.",
         "withPassword": "contrasenya",
         "notImported_one": "{{count}} entrada exclosa",
-        "notImported_many": "{{count}} entrades excloses",
         "notImported_other": "{{count}} entrades excloses",
         "skip": {
           "noHost": "Sense adreça",
@@ -7585,24 +7642,28 @@
           "invalid": "No s'ha pogut llegir"
         },
         "errors_one": "{{count}} amfitrió ha fallat",
-        "errors_many": "{{count}} amfitrions han fallat",
         "errors_other": "{{count}} amfitrions han fallat",
         "import": "Importar",
         "importCount_one": "Importar {{count}} amfitrió",
-        "importCount_many": "Importar {{count}} amfitrions",
-        "importCount_other": "Importar {{count}} amfitrions"
+        "importCount_other": "Importar {{count}} amfitrions",
+        "filesPicked_many": "{{count}} fitxers",
+        "found_many": "{{count}} amfitrions trobats a {{app}}",
+        "defaultUsernameHint_many": "{{count}} amfitrions SSH no tenen nom d'usuari, i els amfitrions SSH en necessiten un.",
+        "notImported_many": "{{count}} entrades excloses",
+        "errors_many": "{{count}} amfitrions han fallat",
+        "importCount_many": "Importar {{count}} amfitrions"
       },
       "fileImport": {
         "file": "Fitxer",
         "pick": "Tria un fitxer",
         "importing": "S'està important...",
-        "cancel": "Cancel·la",
         "moreErrors_one": "i {{count}} problema més",
-        "moreErrors_many": "i {{count}} problemes més",
         "moreErrors_other": "i {{count}} problemes més",
         "jsonHint": "Tria un fitxer JSON de Termix. Els amfitrions que ja tens, amb la mateixa adreça, port i nom d'usuari, es salten. Fins a 100 amfitrions alhora.",
         "jsonOverwriteHint": "Tria un fitxer JSON de Termix. Els amfitrions que ja tens, amb la mateixa adreça, port i nom d'usuari, s'actualitzen. Fins a 100 amfitrions alhora.",
-        "sshHint": "Tria un fitxer de configuració d'OpenSSH. Cada entrada Host es converteix en un amfitrió."
+        "sshHint": "Tria un fitxer de configuració d'OpenSSH. Cada entrada Host es converteix en un amfitrió.",
+        "cancel": "Cancel·la",
+        "moreErrors_many": "i {{count}} problemes més"
       }
     },
     "sso": {
@@ -7821,7 +7882,6 @@
         "emptyTitle": "No hi ha llocs remots",
         "empty": "Afegeix un altre servidor Termix i els seus amfitrions SSH apareixeran a la llista d'amfitrions.",
         "hostCount_one": "{{count}} amfitrió",
-        "hostCount_many": "{{count}} amfitrions",
         "hostCount_other": "{{count}} amfitrions",
         "status": {
           "pending": "Comprovant",
@@ -7846,7 +7906,8 @@
         "shareWith": "Comparteix els amfitrions amb",
         "shareHint": "Rols que poden veure i obrir-los. Per defecte, només tu.",
         "noRoles": "No hi ha cap rol per seleccionar.",
-        "remoteStatus": "Estat al lloc: {{status}}"
+        "remoteStatus": "Estat al lloc: {{status}}",
+        "hostCount_many": "{{count}} amfitrions"
       },
       "sync": {
         "server": "Servidor de Termix",
@@ -7931,13 +7992,10 @@
           "signInFailed": "No s'ha pogut iniciar sessió al proxy d'autenticació"
         },
         "minutesAgo_one": "Fa {{count}} minut",
-        "minutesAgo_many": "Fa {{count}} minuts",
         "minutesAgo_other": "Fa {{count}} minuts",
         "hoursAgo_one": "Fa {{count}} hora",
-        "hoursAgo_many": "Fa {{count}} hores",
         "hoursAgo_other": "Fa {{count}} hores",
         "pending_one": "{{count}} canvi pendent de sincronitzar",
-        "pending_many": "{{count}} canvis pendents de sincronitzar",
         "pending_other": "{{count}} canvis pendents de sincronitzar",
         "problems": {
           "invalidUrl": "Això no sembla una adreça web.",
@@ -7969,17 +8027,17 @@
           "back": "Enrere",
           "mergeTitle": "Afegeix-ho al meu compte",
           "mergeBody_one": "L'element d'aquest dispositiu s'afegeix al teu compte. Els elements que ja té el teu compte es mantenen tal com estan al servidor.",
-          "mergeBody_many": "Els {{count}} elements d'aquest dispositiu s'afegeixen al teu compte. Els elements que ja té el teu compte es mantenen tal com estan al servidor.",
           "mergeBody_other": "Els {{count}} elements d'aquest dispositiu s'afegeixen al teu compte. Els elements que ja té el teu compte es mantenen tal com estan al servidor.",
           "replaceTitle": "Substitueix-ho pel meu compte",
           "replaceBody_one": "L'element d'aquest dispositiu s'elimina i aquest dispositiu pren tot del teu compte. Només es mantenen els amfitrions que es guarden únicament en aquest dispositiu.",
-          "replaceBody_many": "Els {{count}} elements d'aquest dispositiu s'eliminen i aquest dispositiu pren tot del teu compte. Només es mantenen els amfitrions que es guarden únicament en aquest dispositiu.",
           "replaceBody_other": "Els {{count}} elements d'aquest dispositiu s'eliminen i aquest dispositiu pren tot del teu compte. Només es mantenen els amfitrions que es guarden únicament en aquest dispositiu.",
           "link": "Vincula",
           "linking": "S'està enllaçant i executant la primera sincronització...",
           "linked": "Enllaçat. Les teves dades s'estan sincronitzant ara.",
           "signedInAgain": "S'ha iniciat la sessió. La sincronització s'ha tornat a executar.",
-          "modeLabel": "Dades ja existents en aquest dispositiu"
+          "modeLabel": "Dades ja existents en aquest dispositiu",
+          "mergeBody_many": "Els {{count}} elements d'aquest dispositiu s'afegeixen al teu compte. Els elements que ja té el teu compte es mantenen tal com estan al servidor.",
+          "replaceBody_many": "Els {{count}} elements d'aquest dispositiu s'eliminen i aquest dispositiu pren tot del teu compte. Només es mantenen els amfitrions que es guarden únicament en aquest dispositiu."
         },
         "entities": {
           "hosts": "Amfitrions",
@@ -8002,7 +8060,10 @@
           "homepageLayouts": "Disposicions de la pàgina d'inici",
           "accountProfile": "Perfil del compte"
         },
-        "navTitle": "Sincronització"
+        "navTitle": "Sincronització",
+        "minutesAgo_many": "Fa {{count}} minuts",
+        "hoursAgo_many": "Fa {{count}} hores",
+        "pending_many": "{{count}} canvis pendents de sincronitzar"
       },
       "onboarding": {
         "desktopTitle": "Com vols utilitzar Termix?",
@@ -8178,6 +8239,7 @@
         "connected": "Connectat",
         "disconnected": "Desconnectat",
         "reconnect": "Torna a connectar",
+        "show": "Mostrar",
         "sectionOpen": "Obert",
         "sectionBackground": "Segon pla",
         "backgroundDesc": "Les sessions es mantenen actives durant {{minutes}} minuts després de la desconnexió i es poden tornar a connectar.",
@@ -8310,13 +8372,9 @@
       "newUi": {
         "sidebar": {
           "quickConnect": {
-            "where": "On",
-            "who": "Qui",
-            "hostLabel": "Host",
             "hostPlaceholder": "192.168.1.1 o example.com",
             "portLabel": "Port",
             "usernamePlaceholder": "nom d'usuari",
-            "authLabel": "Autenticació",
             "passwordLabel": "Contrasenya",
             "passwordPlaceholder": "contrasenya",
             "privateKeyLabel": "Clau privada",
@@ -8329,7 +8387,11 @@
             "connectToAction": "Connectar a {{name}}",
             "sshProtocol": "SSH",
             "noTarget": "Cap programa instal·lat pot connectar-se a aquest tipus de host",
-            "loadingTargets": "S'estan carregant les maneres de connectar-se..."
+            "loadingTargets": "S'estan carregant les maneres de connectar-se...",
+            "where": "On",
+            "who": "Qui",
+            "hostLabel": "Host",
+            "authLabel": "Autenticació"
           },
           "keybindings": {
             "description": "Associeu tecles a accions al terminal i a l'aplicació, o canvieu els dreceres integrades.",
@@ -8468,8 +8530,6 @@
             "apiKeyCreatedWarning": "Clau creada. Copieu-la ara, no es mostrarà de nou.",
             "copyApiKey": "Copia la clau API",
             "copiedToClipboard": "Copiat al porta-retalls",
-            "apiKeyCount_one": "{{count}} clau",
-            "apiKeyCount_many": "{{count}} claus",
             "apiKeyCount_other": "{{count}} claus",
             "newKey": "Clau nova",
             "noApiKeys": "Encara no hi ha claus API.",
@@ -8530,7 +8590,9 @@
             "profileSaveFailed": "No s'ha pogut desar",
             "keepWebLogins": "Conservar les sessions iniciades de les pàgines web després de reiniciar",
             "keepWebLoginsDesc": "Les pàgines web mostrades a l'aplicació es mantenen iniciades després que Termix es reiniciï, fins que el lloc tanca la sessió. Tancar la sessió de Termix les elimina. Les galetes estan xifrades; la resta de dades dels llocs es conserven a la carpeta de dades de l'aplicació.",
-            "keepWebLoginsUnavailable": "Aquest dispositiu no disposa d'emmagatzematge protegit, per tant, les sessions iniciades de les pàgines web es conserven només fins que es tanca Termix."
+            "keepWebLoginsUnavailable": "Aquest dispositiu no disposa d'emmagatzematge protegit, per tant, les sessions iniciades de les pàgines web es conserven només fins que es tanca Termix.",
+            "apiKeyCount_one": "{{count}} clau",
+            "apiKeyCount_many": "{{count}} claus"
           }
         }
       },
@@ -8700,7 +8762,6 @@
         "clearChoice": "Esborra",
         "proxyPathTarget": "objectiu",
         "hostCopyName": "{{name}} (còpia)",
-        "moreOptions": "Més opcions",
         "moreOptionsHint": "Proxy, hosts de salt, port knocking, keepalive, comprovacions d'estat i l'opció d'activar o desactivar cada aplicació. La majoria d'hosts no en necessiten.",
         "folderAndTags": "Carpeta, etiquetes i notes",
         "ipFamilyLabel": "Versió d'IP",
@@ -8708,7 +8769,8 @@
         "ipFamilyPreferIpv6": "Preferir IPv6",
         "ipFamilyIpv4": "Només IPv4",
         "ipFamilyIpv6": "Només IPv6",
-        "ipFamilyDesc": "Quina adreça utilitzar quan el nom de l'amfitrió té adreces IPv4 i IPv6. No s'utilitza a través d'un amfitrió de salt o d'un servidor intermediari."
+        "ipFamilyDesc": "Quina adreça utilitzar quan el nom de l'amfitrió té adreces IPv4 i IPv6. No s'utilitza a través d'un amfitrió de salt o d'un servidor intermediari.",
+        "moreOptions": "Més opcions"
       },
       "permissions": {
         "branding": {
@@ -8745,7 +8807,6 @@
         "modeDesc": "On s'obren els botons de Docker, Fitxers i altres eines. La pàgina de l'amfitrió manté totes les eines d'un amfitrió en una sola pestanya. Amb Només la pàgina de l'amfitrió, les files d'amfitrió no tenen botons de connexió i un clic obre la pàgina de l'amfitrió.",
         "modeTab": "La seva pròpia pestanya",
         "modePage": "La pàgina de l'amfitrió",
-        "rowButtons": "Botons a les files d'amfitrions",
         "modeOnly": "Només la pàgina de l'amfitrió",
         "clickOpens": "Eina per obrir",
         "hostClickSettings": "En fer clic en un amfitrió",
@@ -8755,16 +8816,69 @@
         "clickOpensDesc": "Què executa un clic en un amfitrió. Trieu alguna altra opció per a un amfitrió des del seu menú.",
         "clickAuto": "La primera manera de connectar-se",
         "useDefaultNamed": "Predeterminat ({{name}})",
-        "useDefaultButtons": "Utilitza els botons predeterminats",
-        "perHostHint": "Per canviar-los per a un amfitrió, utilitzeu Botons a les files d'amfitrions al seu menú.",
         "moreTools": "Més eines",
-        "more": "Més"
+        "more": "Més",
+        "rowButtons": "Botons a les files d'amfitrions",
+        "useDefaultButtons": "Utilitza els botons predeterminats",
+        "perHostHint": "Per canviar-los per a un amfitrió, utilitzeu Botons a les files d'amfitrions al seu menú."
       }
     },
     "classic-themes": {
       "plugin": {
         "name": "Temes clàssics",
         "description": "Temes fosc i clar que segueixen el sistema, a més de fitxers de tema per als teus propis colors."
+      }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Proveïdors de núvol"
+      },
+      "permissions": {
+        "view": {
+          "title": "Veure comptes de núvol"
+        },
+        "manage": {
+          "title": "Gestionar comptes de núvol"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "ID de la clau d'accés",
+        "secretAccessKey": "Clau d'accés secreta",
+        "service": "Servei",
+        "tenantId": "ID de l'inquilí",
+        "clientId": "ID del client",
+        "clientSecret": "Secret del client",
+        "subscriptionId": "ID de la subscripció",
+        "serviceAccount": "Clau del compte de servei (JSON)",
+        "token": "Token de l'API",
+        "tenancyId": "OCID de la tenència",
+        "userId": "OCID de l'usuari",
+        "fingerprint": "Petjada digital de la clau de l'API",
+        "privateKey": "Clau privada (PEM)",
+        "secretKey": "Clau secreta",
+        "address": "Adreça a utilitzar"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 i Lightsail"
+      },
+      "addresses": {
+        "public-first": "Públic, altrament privat",
+        "public": "Només públic",
+        "private": "Només privat"
       }
     },
     "homepage": {
@@ -9114,7 +9228,8 @@
         "headscale": "Headscale"
       },
       "fields": {
-        "apiKey": "Clau API"
+        "apiKey": "Clau API",
+        "address": "Adreça a utilitzar"
       }
     },
     "opkssh": {
@@ -9199,8 +9314,9 @@
         "provisioner": "Nom del proveïdor OIDC",
         "requireUsername": "Requerir el nom d'usuari de l'amfitrió al certificat",
         "requireUsernameHint": "Desactiva-ho quan la teva CA inclogui altres principals al certificat i el servidor els associï al nom d'usuari, per exemple amb AuthorizedPrincipalsFile.",
-        "required": "Obligatori",
-        "server": "Servidor"
+        "server": "Servidor",
+        "editTitle": "Edita {{name}}",
+        "required": "Obligatori"
       },
       "hosts": {},
       "dialog": {
@@ -9385,7 +9501,14 @@
         "unlockedAs": "Desbloquejat com a {{email}} fins a {{until}}",
         "retry": "Desbloquejat. Connecta't de nou a l'amfitrió.",
         "none": "No hi ha cap magatzem per desbloquejar",
-        "noneHint": "Demana a un administrador que afegeixi una font de Bitwarden o Vaultwarden on cada usuari s'hi autentiqui."
+        "noneHint": "Demana a un administrador que afegeixi una font de Bitwarden o Vaultwarden on cada usuari s'hi autentiqui.",
+        "failed": "Ha fallat l'inici de sessió"
+      },
+      "name": "Nom",
+      "editTitle": "Edita {{name}}",
+      "editor": {
+        "password": "Contrasenya",
+        "passphrase": "Frase de pas de la clau (opcional)"
       },
       "kdbxUrlLabel": "Adreça del fitxer",
       "awsEndpointLabel": "Punt d'accés",
@@ -9432,6 +9555,9 @@
         "roleMap": "Rols de grup",
         "roleMapDesc": "Un grup:rol per línia. El grup pot ser el seu cn o el DN complet. Els usuaris reben el rol en iniciar sessió mentre són al grup i el perden en sortir-ne. Requereix una base de cerca de grups."
       },
+      "test": {
+        "connect": "No s'ha pogut connectar"
+      },
       "plugin": {
         "name": "LDAP",
         "description": "Inicieu sessió amb el vostre nom d'usuari i contrasenya d'LDAP o Active Directory."
@@ -9451,12 +9577,16 @@
             "label": "Permet «Recorda'm»",
             "description": "Desactivat amaga l'opció «Recorda'm» en iniciar sessió i ignora els dispositius recordats prèviament, de manera que cada inici de sessió demanarà el segon factor."
           },
+          "newDeviceNotice": {
+            "label": "Avís en iniciar sessió des d'un dispositiu nou",
+            "description": "Envia una alerta als usuaris quan algú iniciï sessió al seu compte des d'un dispositiu que no s'ha vist abans. Cada usuari pot desactivar aquesta opció per si mateix."
+          },
           "secondFactor": {
+            "label": "Exigir inici de sessió en dos passos",
             "description": "Les persones que no en tinguin un hauran de configurar-ne un després d'iniciar sessió, abans de poder utilitzar Termix. Un inici de sessió amb passkey mitjançant un PIN o empremta digital també és vàlid.",
             "off": "Desactivat",
             "newDevice": "En un dispositiu nou",
-            "always": "En cada inici de sessió",
-            "label": "Exigir inici de sessió en dos passos"
+            "always": "En cada inici de sessió"
           },
           "connectFactor": {
             "label": "Sol·licitar un segon factor abans de connectar",
@@ -9472,6 +9602,12 @@
         "host": {
           "requireConnectFactor": {
             "label": "Sol·licitar un segon factor abans de connectar"
+          }
+        },
+        "user": {
+          "newDeviceNotice": {
+            "label": "Avisa'm en iniciar sessió des d'un dispositiu nou",
+            "description": "Rep una alerta quan algú iniciï sessió al teu compte des d'un dispositiu que no s'ha vist abans."
           }
         }
       }
@@ -9511,7 +9647,51 @@
       },
       "forwarding": {
         "token": "Token Bearer",
-        "alertHint": "Envia una alerta als administradors quan el col·lector deixi d'acceptar entrades i de nou quan torni a funcionar."
+        "alertHint": "Envia una alerta als administradors quan el col·lector deixi d'acceptar entrades i de nou quan torni a funcionar.",
+        "on": "Activat"
+      }
+    },
+    "web-endpoint": {
+      "settings": {
+        "admin": {
+          "allowServerTargets": {
+            "label": "Permetre que Termix accedeixi directament als amfitrions"
+          }
+        }
+      },
+      "tab": {
+        "noHost": "Cap amfitrió seleccionat",
+        "editHost": "Editar amfitrió",
+        "back": "Enrere",
+        "reload": "Recarrega",
+        "requestAccess": "Sol·licitar accés",
+        "verifyAccess": "Verifica que ets tu"
+      },
+      "refused": {
+        "hostKeyNew": "La clau SSH d'aquest host encara no és de confiança. Obre un terminal amb aquest host una vegada per verificar-lo i confiar-hi, i torna-ho a provar aquí.",
+        "hostKeyChanged": "La clau SSH d'aquest amfitrió ha canviat. Obriu un terminal connectat a aquest amfitrió per verificar i acceptar la nova clau, i torneu-ho a provar aquí."
+      },
+      "signIn": {
+        "username": "Nom d'usuari",
+        "password": "Contrasenya"
+      },
+      "form": {
+        "name": "Nom",
+        "path": "Ruta",
+        "routes": {
+          "auto": "Automàtic"
+        }
+      }
+    },
+    "serial": {
+      "connection": "Connexió",
+      "connect": "Connecta",
+      "refreshPorts": "Actualitzar ports",
+      "parity": {
+        "none": "Cap"
+      },
+      "flowControl": {
+        "none": "Cap"
       }
     },
     "session-recording": {
@@ -9519,7 +9699,37 @@
         "name": "Enregistrament de sessió"
       },
       "live": {
-        "on": "Enregistrament"
+        "on": "Enregistrament",
+        "requiredHint": "Un administrador ha fet que la gravació sigui obligatòria en aquest host"
+      },
+      "list": {
+        "title": "Gravacions",
+        "host": "Amfitrió",
+        "type": "Tipus",
+        "started": "Iniciat",
+        "size": "Mida",
+        "everyone": "Tothom",
+        "onHold": "En espera",
+        "holdOn": "Posar en espera",
+        "holdOff": "Treure de l'espera",
+        "delete": "Suprimeix",
+        "retry": "Torna-ho a provar"
+      },
+      "type": {
+        "serial": "Sèrie"
+      },
+      "player": {
+        "pause": "Pausa",
+        "copied": "Copiat",
+        "copyLink": "Copia l'enllaç",
+        "linkCopied": "Enllaç copiat",
+        "verify": "Comprovar canvis"
+      },
+      "access": {
+        "time": "Quan"
+      },
+      "export": {
+        "title": "Exportar"
       },
       "permissions": {
         "view": {
@@ -9568,56 +9778,34 @@
         }
       }
     },
-    "cloud-providers": {
-      "plugin": {
-        "name": "Proveïdors de núvol"
+    "proxmox": {
+      "console": "Consola",
+      "refresh": "Actualitza",
+      "retry": "Torna-ho a provar",
+      "columns": {
+        "name": "Nom",
+        "type": "Tipus",
+        "state": "Estat",
+        "host": "Amfitrió"
+      },
+      "state": {
+        "running": "En execució",
+        "stopped": "Aturada",
+        "paused": "En pausa",
+        "working": "En curs"
+      },
+      "actions": {
+        "start": "Iniciar",
+        "shutdown": "Apagar"
+      },
+      "import": {
+        "menuItem": "Importa des de Proxmox"
       },
       "permissions": {
-        "view": {
-          "title": "Veure comptes de núvol"
-        },
-        "manage": {
-          "title": "Gestionar comptes de núvol"
+        "guests": {
+          "title": "Gestionar convidats de Proxmox",
+          "description": "Inicia, atura i reinicia màquines virtuals i contenidors als nodes de Proxmox que puguis editar."
         }
-      },
-      "providers": {
-        "aws": "Amazon Web Services",
-        "azure": "Microsoft Azure",
-        "gcp": "Google Cloud",
-        "digitalocean": "DigitalOcean",
-        "hetzner": "Hetzner Cloud",
-        "linode": "Linode (Akamai)",
-        "vultr": "Vultr",
-        "oracle": "Oracle Cloud",
-        "scaleway": "Scaleway",
-        "upcloud": "UpCloud"
-      },
-      "fields": {
-        "accessKeyId": "ID de la clau d'accés",
-        "secretAccessKey": "Clau d'accés secreta",
-        "service": "Servei",
-        "tenantId": "ID de l'inquilí",
-        "clientId": "ID del client",
-        "clientSecret": "Secret del client",
-        "subscriptionId": "ID de la subscripció",
-        "serviceAccount": "Clau del compte de servei (JSON)",
-        "token": "Token de l'API",
-        "tenancyId": "OCID de la tenència",
-        "userId": "OCID de l'usuari",
-        "fingerprint": "Petjada digital de la clau de l'API",
-        "privateKey": "Clau privada (PEM)",
-        "secretKey": "Clau secreta",
-        "address": "Adreça a utilitzar"
-      },
-      "services": {
-        "ec2": "EC2",
-        "lightsail": "Lightsail",
-        "both": "EC2 i Lightsail"
-      },
-      "addresses": {
-        "public-first": "Públic, altrament privat",
-        "public": "Només públic",
-        "private": "Només privat"
       }
     },
     "session-sharing": {
@@ -9633,11 +9821,14 @@
       },
       "dialog": {
         "title": "Compartir sessió",
+        "password": "Contrasenya",
+        "optional": "Opcional",
         "create": "Crear enllaç",
         "failed": "No s'ha pogut crear la compartició",
         "link": "Enllaç",
         "someone": "Usuari",
         "copied": "Enllaç copiat al porta-retalls",
+        "copyFailed": "No s'ha pogut copiar l'enllaç",
         "current": "Comparticions actives",
         "endFailed": "No s'ha pogut revocar la compartició"
       },
@@ -9683,7 +9874,24 @@
         "staging": "Let's Encrypt (proves)",
         "custom": "Directori ACME personalitzat"
       },
-      "directory": "URL del directori ACME"
+      "directory": "URL del directori ACME",
+      "turnOff": "Desactiva"
+    },
+    "wake-on-lan": {
+      "wake": "Encendre",
+      "form": {
+        "server": "El servidor Termix"
+      },
+      "settings": {
+        "host": {
+          "macAddress": {
+            "label": "Adreça MAC"
+          },
+          "broadcastAddress": {
+            "label": "Adreça de difusió"
+          }
+        }
+      }
     }
   },
   "jobs": {
@@ -9694,18 +9902,14 @@
       "copying": "Copiant {{name}}",
       "moving": "Movent {{name}}",
       "copyingItems_one": "Copiant {{count}} element",
-      "copyingItems_many": "Copiant {{count}} elements",
       "copyingItems_other": "Copiant {{count}} elements",
       "movingItems_one": "Movent {{count}} element",
-      "movingItems_many": "Movent {{count}} elements",
       "movingItems_other": "Movent {{count}} elements",
       "uploading": "Pujant {{name}}",
       "uploadingItems_one": "Pujant {{count}} fitxer",
-      "uploadingItems_many": "Pujant {{count}} fitxers",
       "uploadingItems_other": "Pujant {{count}} fitxers",
       "downloading": "Descarregant {{name}}",
       "downloadingItems_one": "Descarregant {{count}} fitxer",
-      "downloadingItems_many": "Descarregant {{count}} fitxers",
       "downloadingItems_other": "Descarregant {{count}} fitxers",
       "action": "{{name}}",
       "hidden": "Una tasca en un host que ja no tens",
@@ -9723,7 +9927,6 @@
         "destroy": "Eliminant {{name}}"
       },
       "snippetRun_one": "Executant {{name}} en {{count}} host",
-      "snippetRun_many": "Executant {{name}} en {{count}} hosts",
       "snippetRun_other": "Executant {{name}} en {{count}} hosts",
       "hostImport": "Important hosts",
       "exportHosts": "Preparant una exportació d'hosts",
@@ -9732,13 +9935,17 @@
       "firstSync": "Sincronitzant per primera vegada",
       "pluginInstall": "Instal·lant un complement",
       "pluginUpdate": "Actualitzant complements",
-      "desktopUpdate": "Descarregant Termix {{version}}"
+      "desktopUpdate": "Descarregant Termix {{version}}",
+      "copyingItems_many": "Copiant {{count}} elements",
+      "movingItems_many": "Movent {{count}} elements",
+      "uploadingItems_many": "Pujant {{count}} fitxers",
+      "downloadingItems_many": "Descarregant {{count}} fitxers",
+      "snippetRun_many": "Executant {{name}} en {{count}} hosts"
     },
     "detail": {
       "deleteFailed": "Alguns fitxers no s'han pogut eliminar",
       "restarted": "Aturat perquè Termix s'ha reiniciat",
       "partial_one": "{{count}} element no s'ha pogut copiar",
-      "partial_many": "{{count}} elements no s'han pogut copiar",
       "partial_other": "{{count}} elements no s'han pogut copiar",
       "copyFailed": "La còpia ha fallat",
       "partialLeft": "Aturat. Alguns fitxers copiats encara es troben al destí",
@@ -9752,27 +9959,28 @@
       "withSpeed": "{{amount}} | {{speed}}/s",
       "withLeft": "{{amount}} | {{left}}",
       "dockerFailed": "L'ordre de Docker ha fallat",
-      "snippetRunFailed": "Ha fallat en {{failed}} de {{total}} amfitrions"
+      "snippetRunFailed": "Ha fallat en {{failed}} de {{total}} amfitrions",
+      "partial_many": "{{count}} elements no s'han pogut copiar"
     },
     "left": {
       "seconds_one": "{{count}} segon restant",
-      "seconds_many": "{{count}} segons restants",
       "seconds_other": "{{count}} segons restants",
       "minutes_one": "{{count}} minut restant",
-      "minutes_many": "{{count}} minuts restants",
       "minutes_other": "{{count}} minuts restants",
       "hours_one": "{{count}} hora restant",
-      "hours_many": "{{count}} hores restants",
-      "hours_other": "{{count}} hores restants"
+      "hours_other": "{{count}} hores restants",
+      "seconds_many": "{{count}} segons restants",
+      "minutes_many": "{{count}} minuts restants",
+      "hours_many": "{{count}} hores restants"
     },
     "bar": {
       "running_one": "{{count}} tasca",
-      "running_many": "{{count}} tasques",
       "running_other": "{{count}} tasques",
       "failed_one": "{{count}} tasca ha fallat",
-      "failed_many": "{{count}} tasques han fallat",
       "failed_other": "{{count}} tasques han fallat",
-      "done": "Fet"
+      "done": "Fet",
+      "running_many": "{{count}} tasques",
+      "failed_many": "{{count}} tasques han fallat"
     },
     "panel": {
       "title": "Tasques",
@@ -9809,7 +10017,6 @@
     "duplicateTab": "Duplica la pestanya",
     "pin": "Fixa a la barra lateral",
     "unpin": "Desfixa",
-    "morePages": "Més pàgines",
     "pluginPages": "Pàgines del complement",
     "findAnything": "Cerca qualsevol cosa",
     "addHost": "Amfitrió nou",
@@ -9820,7 +10027,7 @@
     "hostMenu": "Menú de l'amfitrió",
     "connected": "connectat",
     "disconnected": "desconnectat",
-    "connectedSince": "Connectat des de les {{time}}",
+    "address": "Adreça",
     "copyAddress": "Copia l'adreça",
     "reconnect": "Torna a connectar",
     "disconnect": "Desconnecta",
@@ -9841,17 +10048,13 @@
       "nothing": "No s'han trobat resultats per a «{{query}}»"
     },
     "hosts_one": "{{count}} amfitrió",
-    "hosts_many": "{{count}} amfitrions",
     "hosts_other": "{{count}} amfitrions",
     "offline_one": ", {{count}} fora de línia",
-    "offline_many": ", {{count}} fora de línia",
     "offline_other": ", {{count}} fora de línia",
     "connections_one": "{{count}} amfitrió connectat",
-    "connections_many": "{{count}} amfitrions connectats",
     "connections_other": "{{count}} amfitrions connectats",
     "connectionsTitle": "Connexions obertes",
     "tunnels_one": "{{count}} túnel actiu",
-    "tunnels_many": "{{count}} túnels actius",
     "tunnels_other": "{{count}} túnels actius",
     "layout": {
       "title": "Disposició",
@@ -9860,24 +10063,18 @@
       "placement": "Col·locació",
       "tabBar": "Barra de pestanyes",
       "tabBarDesc": "Mostra les pàgines i els amfitrions oberts a la part superior.",
+      "preview": "Vista prèvia",
       "toolRow": "Eines de l'amfitrió",
       "toolRowDesc": "Col·loca les eines per sobre o al costat de l'amfitrió actiu.",
-      "toolRowTop": "Fila superior",
-      "toolRowLeft": "Llista esquerra",
       "sidebarSide": "Posició de la barra lateral",
       "sidebarSideDesc": "Tria quin costat conté l'arbre d'amfitrions.",
       "left": "Esquerra",
       "right": "Dreta",
-      "pageList": "Pàgines",
-      "pageListDesc": "Tria com apareixen les pàgines per sobre dels amfitrions.",
-      "pageListList": "Llista de pàgines",
-      "pageListButton": "Botó «Més pàgines»",
       "firstTool": "Primera eina",
       "firstToolDesc": "Tria què s'obre en seleccionar un amfitrió.",
       "firstToolDefault": "Valor predeterminat de l'amfitrió",
       "show": "Visibilitat",
       "pinnedPages": "Pàgines fixades",
-      "pinnedPagesDesc": "Mostra les pàgines que has fixat.",
       "openInTree": "Elements oberts",
       "openInTreeDesc": "Marca els amfitrions oberts i llista les pàgines obertes.",
       "bottomBar": "Barra inferior",
@@ -9888,12 +10085,26 @@
       "pluginBadgesDesc": "Mostra indicadors de connectors a les files dels amfitrions.",
       "hostMenuButton": "Botó del menú de l'amfitrió",
       "hostMenuButtonDesc": "Un botó a cada fila d'amfitrió que obre el mateix menú que el clic dret.",
-      "phoneNote": "Els telèfons utilitzen la llista d'amfitrions a pantalla completa."
+      "phoneNote": "Els telèfons utilitzen la llista d'amfitrions a pantalla completa.",
+      "toolRowTop": "Fila superior",
+      "toolRowLeft": "Llista esquerra",
+      "pageList": "Pàgines",
+      "pageListDesc": "Tria com apareixen les pàgines per sobre dels amfitrions.",
+      "pageListList": "Llista de pàgines",
+      "pageListButton": "Botó «Més pàgines»",
+      "pinnedPagesDesc": "Mostra les pàgines que has fixat."
     },
     "delayMs": "{{ms}} ms",
-    "delay": "Retard de {{ms}} ms",
     "updateReady": "Actualització llesta",
-    "whatsNew": "Què hi ha de nou"
+    "whatsNew": "Què hi ha de nou",
+    "sync": "Sincronització",
+    "morePages": "Més pàgines",
+    "connectedSince": "Connectat des de les {{time}}",
+    "hosts_many": "{{count}} amfitrions",
+    "offline_many": ", {{count}} fora de línia",
+    "connections_many": "{{count}} amfitrions connectats",
+    "tunnels_many": "{{count}} túnels actius",
+    "delay": "Retard de {{ms}} ms"
   },
   "hostTools": {
     "connectFromDesktop": "Connectar des de (escriptori)",
@@ -9916,15 +10127,11 @@
     "defaultsFor": "Valors predeterminats per a",
     "discard": "Descarta",
     "fixErrors_one": "Corregeix {{count}} problema per desar",
-    "fixErrors_many": "Corregeix {{count}} problemes per desar",
     "fixErrors_other": "Corregeix {{count}} problemes per desar",
-    "hasErrors": "Té problemes",
     "hostGone": "Aquest amfitrió ja no existeix",
     "jumpNumber": "Amfitrió de salt {{number}}",
     "keyFromFile": "Carrega des d'un fitxer",
-    "nameOptional": "Nom (opcional)",
     "otherMethods": "Altres mètodes",
-    "parts": "Configuració de l'amfitrió",
     "passwordOptional": "Contrasenya (opcional)",
     "path": "Camí",
     "port": "Port",
@@ -9933,8 +10140,6 @@
     "removeTag": "Elimina l'etiqueta {{tag}}",
     "saveAndConnect": "Desa i connecta",
     "shareHost": "Comparteix l'amfitrió",
-    "type": "Tipus",
-    "types": "Tipus de connexió",
     "variableName": "Nom",
     "variableValue": "Valor",
     "test": {
@@ -9961,7 +10166,14 @@
       "tunnels": "Túneles",
       "network": "Amfitrions de salt i proxy",
       "sharing": "Compartició"
-    }
+    },
+    "pinToTop": "Fixa a la part superior",
+    "fixErrors_many": "Corregeix {{count}} problemes per desar",
+    "hasErrors": "Té problemes",
+    "nameOptional": "Nom (opcional)",
+    "parts": "Configuració de l'amfitrió",
+    "type": "Tipus",
+    "types": "Tipus de connexió"
   },
   "sharing": {
     "deviceLogin": {
@@ -9971,6 +10183,27 @@
   },
   "uiFont": {
     "label": "Font de la interfície",
-    "hint": "Canvia la font de la interfície de l'aplicació. Els perfils de terminal conserven la seva pròpia configuració de font."
+    "hint": "Canvia la font de la interfície de l'aplicació. Els perfils de terminal conserven la seva pròpia configuració de font.",
+    "custom": "Personalitzat"
+  },
+  "hostSources": {
+    "name": "Nom",
+    "type": "Tipus",
+    "pickHost": "Tria un amfitrió",
+    "hosts": "Amfitrions",
+    "status": "Estat",
+    "syncing": "Sincronitzant",
+    "never": "Encara no s'ha sincronitzat",
+    "syncNow": "Sincronitza ara",
+    "source": "Origen",
+    "editTitle": "Edita {{name}}",
+    "login": "Inicia sessió",
+    "sync": "Sincronització",
+    "gone": {
+      "keep": "Conservar l'amfitrió",
+      "delete": "Suprimir l'amfitrió"
+    },
+    "willLink": "Enllaços a {{name}}",
+    "noMatch": "Cap resultat coincideix"
   }
 }

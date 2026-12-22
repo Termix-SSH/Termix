@@ -16,15 +16,14 @@
     "online": "Σε σύνδεση",
     "offline": "Εκτός σύνδεσης",
     "unknown": "Άγνωστη κατάσταση",
-    "liveCards": "Ζωντανές κάρτες",
-    "liveCardsHint": "Στατιστικά και άλλες κάρτες που διαβάζουν δεδομένα από τον υπολογιστή.",
-    "showLiveCards": "Εμφάνιση ζωντανών καρτών",
     "containers": "Δοχεία",
     "noContainers": "Δεν υπάρχουν δοχεία",
-    "showContainers": "Εμφάνιση δοχείων",
     "openDocker": "Άνοιγμα Docker",
+    "kernel": "Πυρήνας",
+    "tools": "Εργαλεία",
     "move": "Μετακίνηση σε φάκελο",
     "addTag": "Προσθήκη ετικέτας",
+    "importExport": "Εισαγωγή / Εξαγωγή",
     "saveFailed": "Αδυναμία αποθήκευσης των αλλαγών στον υπολογιστή",
     "deleteSelected": "Διαγραφή {{count}} επιλεγμένων υπολογιστών;",
     "name": "Όνομα",
@@ -42,7 +41,11 @@
     "import": "Εισαγωγή",
     "empty": "Δεν υπάρχουν ακόμη υπολογιστές",
     "noMatch": "Δεν βρέθηκαν αντίστοιχοι υπολογιστές",
-    "selected": "Επιλεγμένα ({{count}})"
+    "selected": "Επιλεγμένα ({{count}})",
+    "liveCards": "Ζωντανές κάρτες",
+    "liveCardsHint": "Στατιστικά και άλλες κάρτες που διαβάζουν δεδομένα από τον υπολογιστή.",
+    "showLiveCards": "Εμφάνιση ζωντανών καρτών",
+    "showContainers": "Εμφάνιση δοχείων"
   },
   "connection": {
     "retryingIn": "Επανάληψη σε {{seconds}}δ ({{attempt}}/{{max}})",
@@ -52,9 +55,12 @@
     "failed": "Αδυναμία σύνδεσης",
     "failedRetrying": "Αποτυχία σύνδεσης, προσπάθεια επανάληψης",
     "retryNow": "Επανάληψη τώρα",
-    "log": "Καταγραφή",
     "logEmpty": "Δεν έχει καταγραφεί κάτι ακόμη",
-    "copyLog": "Αντιγραφή καταγραφής"
+    "copyLog": "Αντιγραφή καταγραφής",
+    "retry": "Επανάληψη",
+    "cancel": "Ακύρωση",
+    "editHost": "Επεξεργασία Host",
+    "log": "Καταγραφή"
   },
   "credentials": {
     "folders": "Φάκελοι",
@@ -202,12 +208,14 @@
       "key": "Κλειδί",
       "certificate": "Πιστοποιητικό"
     },
-    "deployNewKey": "Το κλειδί του host δεν εμπιστεύεται ακόμη. Συνδεθείτε στον host μία φορά για να το ελέγξετε και προσπαθήστε ξανά."
+    "deployNewKey": "Το κλειδί του host δεν εμπιστεύεται ακόμη. Συνδεθείτε στον host μία φορά για να το ελέγξετε και προσπαθήστε ξανά.",
+    "sectionGeneral": "Γενικά"
   },
   "versionCheck": {
     "updateLinkLabel": "Διαθέσιμη ενημέρωση. Άνοιγμα των σημειώσεων έκδοσης στο GitHub"
   },
   "common": {
+    "actions": "Ενέργειες",
     "showPassword": "Εμφάνιση κωδικού",
     "hidePassword": "Απόκρυψη κωδικού",
     "scrollTabsLeft": "Μετακίνηση καρτελών αριστερά",
@@ -269,7 +277,8 @@
     "selectRow": "Επιλογή γραμμής",
     "resizeColumn": "Αλλαγή μεγέθους στήλης",
     "next": "Επόμενο",
-    "previous": "Προηγούμενο"
+    "previous": "Προηγούμενο",
+    "logout": "Αποσύνδεση"
   },
   "firstRun": {
     "label": "Πρώτη εκκίνηση",
@@ -346,7 +355,8 @@
     "manage": "Διαχείριση",
     "plugins": "Πρόσθετα",
     "moveUp": "Μετακίνηση επάνω",
-    "moveDown": "Μετακίνηση κάτω"
+    "moveDown": "Μετακίνηση κάτω",
+    "theme": "Θέμα"
   },
   "hosts": {
     "hosts": "Hosts",
@@ -647,8 +657,6 @@
     "customizeSidebarDescription": "Επιλέξτε πώς θα φαίνεται και θα συμπεριφέρεται η λίστα hosts.",
     "customizeDensityTitle": "Πυκνότητα",
     "customizeBehaviorTitle": "Συμπεριφορά",
-    "connectBarTitle": "Μπάρα σύνδεσης",
-    "connectBarDesc": "Επιλέξτε ποιες ενέργειες εμφανίζονται ως κουμπιά σε έναν host. Κάθε ενέργεια παραμένει στο μενού του host.",
     "customizeSortHint": "Η σειρά ταξινόμησης και η ομαδοποίηση βρίσκονται στα μενού ταξινόμησης και ομαδοποίησης στη γραμμή εργαλείων.",
     "densityComfortableDesc": "Περισσότερες λεπτομέρειες ανά host: διεύθυνση, ετικέτες και χρήση πόρων.",
     "densityCompactDesc": "Μία γραμμή ανά host, για μεγαλύτερες λίστες.",
@@ -658,12 +666,6 @@
     "displayDensityCompact": "Συμπαγής",
     "displayShowTags": "Εμφάνιση ετικετών",
     "displayTrayOnClick": "Άνοιγμα ενεργειών με κλικ (αντί για hover)",
-    "actionsVisibility": "Εμφάνιση ενεργειών host",
-    "actionsVisibilityDesc": "Επιλέξτε πότε θα αναπτύσσονται οι ενέργειες του host. Επιλέξτε κλικ για να επαναφέρετε την παλαιότερη συμπεριφορά κλικ-για-ανάπτυξη.",
-    "actionsAlways": "Πάντα ορατές",
-    "actionsOnly": "Μόνο σύνδεση, υπόλοιπα με κλικ",
-    "actionsHover": "Εμφάνιση με hover",
-    "actionsClick": "Κλικ για ανάπτυξη/σύμπτυξη",
     "openOnDoubleClick": "Άνοιγμα με διπλό κλικ",
     "openOnDoubleClickDesc": "Απαιτείται διπλό κλικ για να ανοίξει μια συνεδρία host αντί για μονό κλικ",
     "closeOnOpen": "Απόκρυψη πλευρικής γραμμής μετά το άνοιγμα",
@@ -885,12 +887,6 @@
     "arrangeUnlockedSwitchedToManual": "Μετάβαση σε χειροκίνητη ταξινόμηση ώστε η σειρά σας να παραμείνει",
     "dragToRearrange": "Σύρετε για αναδιάταξη",
     "arrangeUnlocked": "Ξεκλείδωμα σύρσης για αναδιάταξη",
-    "webUiBindHostUnreachable": "Ο περιηγητής σας δεν μπορεί να φτάσει το 127.0.0.1 στη μηχανή που εκτελεί το Termix, επομένως αυτό το τελικό σημείο δεν θα φορτώσει. Χρησιμοποιήστε μια διεύθυνση στην οποία απαντά αυτή η μηχανή, όπως το 0.0.0.0.",
-    "webUiBindHostSharesSessionCookie": "Από αυτόν τον περιηγητή, η προώθηση θα ήταν προσβάσιμη στο ίδιο όνομα υπολογιστή από το οποίο εξυπηρετείται το Termix, οπότε η υπηρεσία μέσω τούνελ θα λάμβανε τη συνεδρία Termix. Τα cookies αγνοούν τη θύρα. Αυτό το τελικό σημείο θα αρνηθεί να ανοίξει εδώ· λειτουργεί από την εφαρμογή επιφάνειας εργασίας Termix ή όταν το Termix ανοίγει στο localhost.",
-    "webUiErrorLabelRequired": "Το τελικό σημείο {{row}} χρειάζεται ετικέτα.",
-    "webUiErrorLabelDuplicate": "Κάθε τελικό σημείο χρειάζεται διαφορετικό όνομα.",
-    "webUiErrorPortRange": "Το τελικό σημείο {{row}} χρειάζεται θύρα μεταξύ 1 και 65535.",
-    "webUiErrorPathInvalid": "Το τελικό σημείο {{row}} έχει μη έγκυρη διαδρομή. Χρησιμοποιήστε μια διαδρομή όπως /admin.",
     "copyViewUrlAction": "Αντιγραφή συνδέσμου {{name}}",
     "filterAuthAgent": "SSH Agent",
     "authTypeNeedsPlugin": "Αυτός ο υπολογιστής χρησιμοποιεί {{type}}, το οποίο χρειάζεται {{plugin}}. Είναι απενεργοποιημένο σε αυτόν τον διακομιστή.",
@@ -914,7 +910,21 @@
       "title": "Άνοιγμα του {{name}};",
       "description": "Ένας σύνδεσμος ζήτησε από το Termix να συνδεθεί σε αυτόν τον υπολογιστή.",
       "confirm": "Σύνδεση"
-    }
+    },
+    "connectBarTitle": "Μπάρα σύνδεσης",
+    "connectBarDesc": "Επιλέξτε ποιες ενέργειες εμφανίζονται ως κουμπιά σε έναν host. Κάθε ενέργεια παραμένει στο μενού του host.",
+    "actionsVisibility": "Εμφάνιση ενεργειών host",
+    "actionsVisibilityDesc": "Επιλέξτε πότε θα αναπτύσσονται οι ενέργειες του host. Επιλέξτε κλικ για να επαναφέρετε την παλαιότερη συμπεριφορά κλικ-για-ανάπτυξη.",
+    "actionsAlways": "Πάντα ορατές",
+    "actionsOnly": "Μόνο σύνδεση, υπόλοιπα με κλικ",
+    "actionsHover": "Εμφάνιση με hover",
+    "actionsClick": "Κλικ για ανάπτυξη/σύμπτυξη",
+    "webUiBindHostUnreachable": "Ο περιηγητής σας δεν μπορεί να φτάσει το 127.0.0.1 στη μηχανή που εκτελεί το Termix, επομένως αυτό το τελικό σημείο δεν θα φορτώσει. Χρησιμοποιήστε μια διεύθυνση στην οποία απαντά αυτή η μηχανή, όπως το 0.0.0.0.",
+    "webUiBindHostSharesSessionCookie": "Από αυτόν τον περιηγητή, η προώθηση θα ήταν προσβάσιμη στο ίδιο όνομα υπολογιστή από το οποίο εξυπηρετείται το Termix, οπότε η υπηρεσία μέσω τούνελ θα λάμβανε τη συνεδρία Termix. Τα cookies αγνοούν τη θύρα. Αυτό το τελικό σημείο θα αρνηθεί να ανοίξει εδώ· λειτουργεί από την εφαρμογή επιφάνειας εργασίας Termix ή όταν το Termix ανοίγει στο localhost.",
+    "webUiErrorLabelRequired": "Το τελικό σημείο {{row}} χρειάζεται ετικέτα.",
+    "webUiErrorLabelDuplicate": "Κάθε τελικό σημείο χρειάζεται διαφορετικό όνομα.",
+    "webUiErrorPortRange": "Το τελικό σημείο {{row}} χρειάζεται θύρα μεταξύ 1 και 65535.",
+    "webUiErrorPathInvalid": "Το τελικό σημείο {{row}} έχει μη έγκυρη διαδρομή. Χρησιμοποιήστε μια διαδρομή όπως /admin."
   },
   "splitScreen": {
     "title": "Διαίρεση οθόνης",
@@ -1164,9 +1174,9 @@
     "enterPassword": "Εισάγετε τον κωδικό πρόσβασής σας",
     "credentialName": "π.χ. Production SSH Key",
     "hostAddress": "10.0.0.1 ή example.com",
-    "hostName": "π.χ. Web Server Production",
     "optionalDetails": "Προαιρετικές λεπτομέρειες...",
-    "sshUsername": "π.χ. root ή deploy"
+    "sshUsername": "π.χ. root ή deploy",
+    "hostName": "π.χ. Web Server Production"
   },
   "dashboard": {
     "updateAvailable": "Διαθέσιμη Ενημέρωση",
@@ -1210,14 +1220,18 @@
       "remove": "Αφαίρεση"
     },
     "fleet": {
+      "version": "Έκδοση",
+      "uptime": "Χρόνος Λειτουργίας",
+      "database": "Βάση Δεδομένων",
+      "error": "Σφάλμα",
       "online": "Σε σύνδεση",
       "offline": "Εκτός σύνδεσης",
-      "cpuHot": "Ζεστά σημεία CPU",
-      "memoryHot": "Ζεστά σημεία μνήμης",
-      "calm": "Κανένα πάνω από 75%",
       "up": "Ενεργός για {{time}}",
       "databaseOk": "Η βάση δεδομένων λειτουργεί σωστά",
-      "databaseError": "Σφάλμα βάσης δεδομένων"
+      "databaseError": "Σφάλμα βάσης δεδομένων",
+      "cpuHot": "Ζεστά σημεία CPU",
+      "memoryHot": "Ζεστά σημεία μνήμης",
+      "calm": "Κανένα πάνω από 75%"
     }
   },
   "dashboardTab": {
@@ -1235,20 +1249,15 @@
   },
   "admin": {
     "usersCount_one": "{{count}} χρήστης",
-    "usersCount_other": "{{count}} χρήστες",
     "rolesCount_one": "{{count}} ρόλος",
-    "rolesCount_other": "{{count}} ρόλοι",
     "apiKeysCount_one": "{{count}} κλειδί",
-    "apiKeysCount_other": "{{count}} κλειδιά",
     "sessionsActive_one": "{{count}} ενεργό",
-    "sessionsActive_other": "{{count}} ενεργά",
     "hostsCount_one": "{{count}} host",
     "hostsCount_other": "{{count}} hosts",
     "credentialsCount_one": "{{count}} στοιχείο πιστοποίησης",
     "credentialsCount_other": "{{count}} στοιχεία πιστοποίησης",
     "rolePermissions": {
       "count_one": "{{count}} άδεια",
-      "count_other": "{{count}} άδειες",
       "groups": {
         "hosts": "Hosts",
         "credentials": "Διαπιστευτήρια",
@@ -1259,7 +1268,8 @@
       "pluginDisabled": "Το πρόσθετο είναι απενεργοποιημένο",
       "save": "Αποθήκευση",
       "saveError": "Αποτυχία αποθήκευσης των δικαιωμάτων του ρόλου",
-      "saved": "Τα δικαιώματα του ρόλου αποθηκεύτηκαν"
+      "saved": "Τα δικαιώματα του ρόλου αποθηκεύτηκαν",
+      "count_other": "{{count}} άδειες"
     },
     "credentialStorageOff": "Η αποθήκευση κωδικών πρόσβασης και κλειδιών είναι απενεργοποιημένη σε αυτόν τον server. Αφήστε τα κενά και το Termix θα σας ζητήσει στοιχεία κατά τη σύνδεση.",
     "hostTags": "Προκαθορισμένες ετικέτες host",
@@ -1296,14 +1306,12 @@
     "allowRegistrationDesc": "Επιτρέψτε σε νέους χρήστες να εγγραφούν μόνοι τους με όνομα χρήστη και κωδικό πρόσβασης",
     "apiKeyDeleteFailed": "Αποτυχία διαγραφής κλειδιού API",
     "apiKeyNoExpiry": "Χωρίς λήξη",
-    "apiKeysDocsLink": "Προβολή τεκμηρίωσης",
     "approveUser": "Έγκριση",
     "assignRoleFailed": "Αποτυχία ανάθεσης ρόλου",
     "auditLogClearFilters": "Εκκαθάριση Φίλτρων",
     "auditLogEmpty": "Δεν βρέθηκαν καταχωρίσεις καταγραφής ελέγχου",
     "auditLogFailed": "Αποτυχία",
     "auditLogFilterAction": "Ενέργεια",
-    "auditLogFilterAll": "Όλα",
     "auditLogFilterFrom": "Από",
     "auditLogFilterResourceType": "Τύπος Πόρου",
     "auditLogFilterStatus": "Κατάσταση",
@@ -1416,7 +1424,6 @@
     "logLevel": "Επίπεδο Καταγραφής",
     "logLevelUpdateFailed": "Αποτυχία ενημέρωσης επιπέδου καταγραφής",
     "manageApiKeys": "Κλειδιά API",
-    "manageEditorBack": "Επιστροφή στα δεδομένα του {{username}}",
     "manageTabAccess": "Πρόσβαση",
     "manageTabAccount": "Λογαριασμός",
     "manageTabCredentials": "Στοιχεία πρόσβασης",
@@ -1493,7 +1500,6 @@
     "signupApproval": "Έγκριση νέων λογαριασμών SSO",
     "signupApprovalDesc": "Όταν κάποιος συνδεθεί μέσω SSO ή LDAP για πρώτη φορά, περιμένει μέχρι ένας διαχειριστής να εγκρίνει τον λογαριασμό.",
     "sslCertExpiresAt": "Λήγει {{date}}",
-    "sslDocsLink": "Προβολή τεκμηρίωσης SSL",
     "sslIssuer": "Εκδόθηκε από τον {{issuer}}",
     "sslManualCert": "Πιστοποιητικό (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1533,8 +1539,12 @@
     "youBadge": "ΕΣΑΣ",
     "accessCount_one": "{{count}} κοινή χρήση",
     "accessCount_other": "{{count}} κοινές χρήσεις",
+    "apiKeysCount_other": "{{count}} κλειδιά",
     "inviteExpiresIn_one": "Λήγει σε {{count}} ημέρα",
     "inviteExpiresIn_other": "Λήγει σε {{count}} ημέρες",
+    "rolesCount_other": "{{count}} ρόλοι",
+    "sessionsActive_other": "{{count}} ενεργά",
+    "usersCount_other": "{{count}} χρήστες",
     "authTypeLocal": "Τοπική",
     "authTypeDual": "Διπλή Επαλήθευση",
     "apiKeyScopeActionsRead": "Ενέργειες, μόνο για ανάγνωση",
@@ -1550,7 +1560,11 @@
     "inviteState_used": "Αντλήθηκε",
     "accessKind_host": "Κεντρικός υπολογιστής",
     "accessKind_folder": "Φάκελος",
-    "accessKind_credential": "Στοιχεία πρόσβασης"
+    "accessKind_credential": "Στοιχεία πρόσβασης",
+    "apiKeysDocsLink": "Προβολή τεκμηρίωσης",
+    "auditLogFilterAll": "Όλα",
+    "manageEditorBack": "Επιστροφή στα δεδομένα του {{username}}",
+    "sslDocsLink": "Προβολή τεκμηρίωσης SSL"
   },
   "newUi": {
     "sidebar": {
@@ -1615,7 +1629,6 @@
     },
     "import": "Εισαγωγή",
     "export": "Εξαγωγή",
-    "reset": "Επαναφορά",
     "resetAll": "Επαναφορά όλων",
     "range": "{{use}} (από {{min}} έως {{max}})",
     "lowContrast": "Το {{fg}} στο {{bg}} είναι δύσκολο να διαβαστεί ({{ratio}} προς 1, απαιτούνται 4,5)",
@@ -1694,7 +1707,11 @@
       "line-height": "Ύψος γραμμής",
       "shadow-menu": "Μενού, αναδυόμενα παράθυρα και υποδείξεις",
       "shadow-dialog": "Διαλόγοι"
-    }
+    },
+    "theme": "Θέμα",
+    "preview": "Προεπισκόπηση",
+    "changed": "Αλλάχτηκε",
+    "reset": "Επαναφορά"
   },
   "plugins": {
     "capabilities": {
@@ -2269,8 +2286,6 @@
         "stopsWhenIdle": "Διακόπτεται όταν είναι αδρανές"
       },
       "afterUpdate": {
-        "intro": "Το Termix {{version}} περιελάμβανε πρόσθετα. Αυτή η έκδοση δεν περιλαμβάνει κανένα. Αυτά που χρησιμοποιούσατε θα επιστρέψουν μόνοι τους, τα υπόλοιπα θα παραμείνουν απενεργοποιημένα. Τίποτα δεν διαγράφηκε.",
-        "introNoVersion": "Παλαιότερες εκδόσεις του Termix περιελάμβαναν πρόσθετα. Αυτή η έκδοση δεν περιλαμβάνει κανένα. Αυτά που χρησιμοποιούσατε θα επιστρέψουν μόνοι τους, τα υπόλοιπα θα παραμείνουν απενεργοποιημένα. Τίποτα δεν διαγράφηκε.",
         "failed": "Αδυναμία επιστροφής",
         "failedHint": "Δοκιμάστε ξανά μόλις διορθωθεί ο λόγος που αναφέρεται παρακάτω.",
         "waiting": "Επιστροφή σε εξέλιξη",
@@ -2296,7 +2311,9 @@
         "pickFile": "Επιλογή αρχείου",
         "fileTaken_one": "Το αρχείο έχει {{count}} πρόσθετο. Επαναφορά όσων περιμένουν.",
         "fileTaken_other": "Το αρχείο έχει {{count}} πρόσθετα. Επαναφορά όσων περιμένουν.",
-        "fileFailed": "Αδυναμία χρήσης του αρχείου: {{error}}"
+        "fileFailed": "Αδυναμία χρήσης του αρχείου: {{error}}",
+        "intro": "Το Termix {{version}} περιελάμβανε πρόσθετα. Αυτή η έκδοση δεν περιλαμβάνει κανένα. Αυτά που χρησιμοποιούσατε θα επιστρέψουν μόνοι τους, τα υπόλοιπα θα παραμείνουν απενεργοποιημένα. Τίποτα δεν διαγράφηκε.",
+        "introNoVersion": "Παλαιότερες εκδόσεις του Termix περιελάμβαναν πρόσθετα. Αυτή η έκδοση δεν περιλαμβάνει κανένα. Αυτά που χρησιμοποιούσατε θα επιστρέψουν μόνοι τους, τα υπόλοιπα θα παραμείνουν απενεργοποιημένα. Τίποτα δεν διαγράφηκε."
       },
       "unmaintained": {
         "explain": "Η ομάδα του Termix δεν εργάζεται πλέον σε αυτά τα πρόσθετα. Εγκαθίστανται και εκτελούνται κανονικά, αλλά δεν λαμβάνουν νέες λειτουργίες. Κάποιος από την κοινότητα μπορεί να αναλάβει ένα από αυτά.",
@@ -2322,6 +2339,9 @@
     "framesFailed_one": "Το {{names}} δεν μπόρεσε να φορτώσει, οπότε τα στοιχεία του είναι κρυφά",
     "framesFailed_other": "{{count}} πρόσθετα δεν μπόρεσαν να φορτώσουν, οπότε τα στοιχεία τους είναι κρυφά: {{names}}",
     "framesFailedReload": "Ανανέωση"
+  },
+  "communityThemes": {
+    "applied": "Εφαρμόστηκε"
   },
   "settings": {
     "secretSet": "Ορισμένο",
@@ -2516,12 +2536,12 @@
       "confirmTabCloseHint": "Ρωτήστε πριν κλείσετε γραμμίδες τερματικού",
       "showTabNumbers": "Εμφάνιση Αριθμών Γραμμίδων",
       "showTabNumbersHint": "Εμφάνιση ενός αριθμού σε κάθε γραμμίδα για να βοηθά στην διάκρισή τους",
-      "firstDashboard": "Πίνακας ελέγχου",
       "firstLastTabs": "Επαναφορά ανοιχτών καρτελών",
       "firstPage": "Πρώτη σελίδα",
       "firstPageHint": "Επιλέξτε τι ανοίγει μετά τη σύνδεση.",
       "tabs": "Καρτέλες",
-      "window": "Παράθυρο"
+      "window": "Παράθυρο",
+      "firstDashboard": "Πίνακας ελέγχου"
     },
     "sync": {
       "manage": "Διαχείριση συγχρονισμού",
@@ -2545,12 +2565,9 @@
       "appNameHint": "Το όνομα που εμφανίζεται στη σελίδα σύνδεσης.",
       "brandingSaved": "Η ταυτότητα εμπορικού σήματος αποθηκεύτηκε",
       "colors": "Χρώματα",
-      "copy": "Δημιουργία αντιγράφου",
-      "copyFrom": "Αντιγραφή από",
       "copyName": "Αντίγραφο του {{name}}",
       "deleteOwnConfirm": "Διαγραφή του {{name}};",
       "edit": "Επεξεργασία",
-      "editorHint": "Αντιγράψτε ένα θέμα για να επεξεργαστείτε τα χρώματα και τα μεγέθη του.",
       "fontSize": "Μέγεθος γραμματοσειράς",
       "forEveryone": "Για όλους",
       "imported": "Εισήχθη το {{name}}",
@@ -2581,7 +2598,11 @@
       "fontSm": "Μικρό",
       "fontMd": "Μέτριο",
       "fontLg": "Μεγάλο",
-      "fontXl": "Εξαιρετικά μεγάλο"
+      "fontXl": "Εξαιρετικά μεγάλο",
+      "replace": "Αντικατάσταση",
+      "copy": "Δημιουργία αντιγράφου",
+      "copyFrom": "Αντιγραφή από",
+      "editorHint": "Αντιγράψτε ένα θέμα για να επεξεργαστείτε τα χρώματα και τα μεγέθη του."
     },
     "hosts": {
       "tags": "Εμφάνιση Ετικετών Host",
@@ -2631,7 +2652,9 @@
     },
     "login": {
       "passkeys": "Πρόσβαση με κλειδιά",
-      "sso": "Μοναδική σύνδεση"
+      "sso": "Μοναδική σύνδεση",
+      "sessions": "Συνεδρίες",
+      "twoStep": "Σύνδεση δύο βημάτων"
     },
     "place": {
       "about": "Πληροφορίες και διαγνωστικά",
@@ -2669,7 +2692,9 @@
     "results": "Αποτελέσματα αναζήτησης",
     "saveFailed": "Αδυναμία αποθήκευσης των αλλαγών.",
     "security": {
-      "server": "Διακομιστής"
+      "server": "Διακομιστής",
+      "cancelChange": "Ακύρωση αυτής της αλλαγής;",
+      "adminWaitForced": "Ορίστηκε στον διακομιστή με το {{name}}."
     },
     "terminal": {
       "remoteDesktop": "Απομακρυσμένη επιφάνεια εργασίας",
@@ -2762,7 +2787,8 @@
       "next": "Επόμενο",
       "page": "Σελίδα {{page}}",
       "pageOf": "Σελίδα {{page}} από {{pages}}"
-    }
+    },
+    "view": "Προβολή"
   },
   "fields": {
     "secretSaved": "Αποθηκεύτηκε. Πληκτρολογήστε για να το αντικαταστήσετε."
@@ -2776,10 +2802,16 @@
     "credentialCount_other": "{{count}} στοιχεία ταυτότητας",
     "ipFamilyDesc": "Ποια διεύθυνση να χρησιμοποιηθεί όταν το όνομα του host έχει τόσο διευθύνσεις IPv4 όσο και IPv6. Δεν χρησιμοποιείται μέσω jump host ή proxy.",
     "ipFamilyLabel": "Έκδοση IP",
-    "moreOptions": "Περισσότερες επιλογές",
     "proxyPathTarget": "στόχος",
     "cannotBeUndone": "Αυτό δεν μπορεί να αναιρεθεί.",
-    "hostCopyName": "{{name}} (αντίγραφο)"
+    "hostCopyName": "{{name}} (αντίγραφο)",
+    "errorAddressRequired": "Απαιτείται μια διεύθυνση.",
+    "errorPortRange": "Χρησιμοποιήστε μια θύρα μεταξύ 1 και 65535.",
+    "ipFamilyPreferIpv4": "Προτίμηση IPv4",
+    "ipFamilyPreferIpv6": "Προτίμηση IPv6",
+    "ipFamilyIpv4": "Μόνο IPv4",
+    "ipFamilyIpv6": "Μόνο IPv6",
+    "moreOptions": "Περισσότερες επιλογές"
   },
   "rbac": {
     "roles": {
@@ -3056,10 +3088,8 @@
         "cloudflareTunnelClientSecretDesc": "Προαιρετική κεφαλίδα CF-Access-Client-Secret για την ταυτοποίηση Cloudflare Access.",
         "clipboardHttpWarning": "Αδυναμία ανάγνωσης του clipboard. Ορισμένοι browsers περιορίζουν την πρόσβαση στο clipboard εκτός HTTPS. Δοκιμάστε το Ctrl+V αντί για αυτό, ή εξυπηρετήστε το Termix μέσω HTTPS.",
         "connecting": "Σύνδεση...",
-        "connectionLost": "Η σύνδεση χάθηκε",
         "requestAccess": "Αίτηση πρόσβασης",
         "verifyAccess": "Επαλήθευση",
-        "editHost": "Επεξεργασία host",
         "connectionRejected": "Η σύνδεση απορρίφθηκε από τον διακομιστή. Ελέγξτε τις ρυθμίσεις ελέγχου ταυτότητας και δικτύου.",
         "connectionTimeout": "Λήξη χρόνου σύνδεσης",
         "hostKeyRejected": "Απορρίφθηκε η επαλήθευση του κλειδιού διακομιστή SSH. Η σύνδεση ακυρώθηκε.",
@@ -3147,9 +3177,6 @@
           "connect": "Σύνδεση",
           "cancelled": "Δεν δόθηκε όνομα χρήστη"
         },
-        "connectingTo": "Σύνδεση με {{target}}",
-        "connectionFailed": "Αδυναμία σύνδεσης",
-        "log": "Καταγραφή",
         "pasteLinesTitle": "Επικόλληση πολλαπλών γραμμών;",
         "pasteLinesHint": "Αυτό το shell μπορεί να εκτελέσει κάθε γραμμή αμέσως μόλις επικολληθεί.",
         "zoomIn": "Αύξηση μεγέθους γραμματοσειράς",
@@ -3159,7 +3186,12 @@
         "find": "Εύρεση",
         "alt": "Alt",
         "powershell": "PowerShell",
-        "wsl": "WSL"
+        "wsl": "WSL",
+        "connectionLost": "Η σύνδεση χάθηκε",
+        "editHost": "Επεξεργασία host",
+        "connectingTo": "Σύνδεση με {{target}}",
+        "connectionFailed": "Αδυναμία σύνδεσης",
+        "log": "Καταγραφή"
       },
       "terminalToolbar": {
         "detachTmux": "Αποσύνδεση tmux",
@@ -3173,6 +3205,8 @@
         "tools": "Εργαλεία"
       },
       "history": {
+        "host": "Κόμβος",
+        "pickHost": "Επιλέξτε ένα host",
         "noTerminalSelected": "Δεν έχει επιλεγεί τερματικό",
         "noTerminalSelectedHint": "Ανοίξτε μια καρτέλα τερματικού SSH για να δείτε το ιστορικό εντολών της",
         "searchPlaceholder": "Αναζήτηση στο ιστορικό...",
@@ -3796,7 +3830,8 @@
         },
         "seconds": "δευτερόλεπτα",
         "search": "Αναζήτηση μακροεντολών",
-        "settingsTitle": "Ρυθμίσεις μακροεντολών"
+        "settingsTitle": "Ρυθμίσεις μακροεντολών",
+        "details": "Λεπτομέρειες"
       },
       "errors": {
         "remoteServerRequired": "Απαιτείται απομακρυσμένος διακομιστής. Συνδέστε έναν απομακρυσμένο διακομιστή στις Ρυθμίσεις για να χρησιμοποιήσετε αυτόν τον τύπο σύνδεσης."
@@ -4501,13 +4536,18 @@
       },
       "sftpTransfer": {
         "title": "SFTP",
+        "move": "Μετακίνηση",
+        "copy": "Αντιγραφή",
+        "moveTo": "Μετακίνηση στο {{name}}",
+        "sendLabel": "Αποστολή στο {{name}}",
+        "hosts": "Διακομιστές",
+        "actionFailed": "Η ενέργεια απέτυχε",
+        "destinationInsideSource": "Ο προορισμός δεν μπορεί να βρίσκεται μέσα στην επιλεγμένη διαδρομή πηγής.",
         "description": "Μεταφορά αρχείων μεταξύ δύο SSH hosts.",
         "sourceServer": "Πηγή Server",
         "destinationServer": "Προορισμός Server",
         "selectHost": "Επιλογή host",
         "noHostSelected": "Δεν έχει επιλεγεί host",
-        "move": "Μετακίνηση",
-        "copy": "Αντιγραφή",
         "upload": "Ανέβασμα",
         "itemsSelected_one": "{{count}} στοιχείο επιλεγμένο",
         "itemsSelected_other": "{{count}} στοιχεία επιλεγμένα",
@@ -4532,15 +4572,13 @@
         "save": "Αποθήκευση",
         "folderCreated": "Ο φάκελος δημιουργήθηκε",
         "itemRenamed": "Το στοιχείο μετονομάστηκε",
-        "actionFailed": "Η ενέργεια απέτυχε",
         "itemsDeleted_one": "{{count}} στοιχείο διαγράφηκε",
         "itemsDeleted_other": "{{count}} στοιχεία διαγράφηκαν",
         "deleteFailed": "Η διαγραφή απέτυχε",
         "permissionsUpdated": "Οι εξουσιοδοτήσεις ενημερώθηκαν",
         "noRemoteSessionConnected": "Δεν υπάρχει συνδεδεμένη απομακρυσμένη συνεδρία",
         "failedToListFiles": "Αποτυχία λίσταρσης αρχείων",
-        "failedToRefresh": "Αποτυχία ανανέωσης",
-        "destinationInsideSource": "Ο προορισμός δεν μπορεί να βρίσκεται μέσα στην επιλεγμένη διαδρομή πηγής."
+        "failedToRefresh": "Αποτυχία ανανέωσης"
       },
       "hosts": {
         "fileManager": "Διαχείριση Αρχείων",
@@ -4794,7 +4832,6 @@
           "fnToggle": "Λειτουργικά πλήκτρα",
           "zoomIn": "Μεγέθυνση",
           "zoomOut": "Σμίκρυνση",
-          "resetZoom": "Επαναφορά ζουμ",
           "fitToScreen": "Προσαρμογή στην οθόνη",
           "switchToTrackpad": "Εναλλαγή σε λειτουργία trackpad (σύρετε για κίνηση του δρομέα, πατήστε για κλικ)",
           "switchToTouch": "Εναλλαγή σε λειτουργία αφής (πατήστε απευθείας εκεί που θέλετε να κάνετε κλικ)",
@@ -4817,7 +4854,8 @@
             "paste": "Επικόλληση",
             "viewOnly": "Μόνο προβολή",
             "keys": "Πλήκτρα",
-            "monitors": "Οθόνες"
+            "monitors": "Οθόνες",
+            "share": "Κοινόχρηστο"
           },
           "hints": {
             "files": "Εμφανίζεται μόλις ενεργοποιηθεί ο δίσκος RDP",
@@ -4852,7 +4890,9 @@
           "choicesReconnect": "Η αλλαγή αυτών επανασυνδέει τη συνεδρία",
           "fullScreen": "Πλήρης οθόνη",
           "exitFullScreen": "Έξοδος από πλήρη οθόνη",
-          "monitor": "Οθόνη {{number}}"
+          "disconnect": "Αποσύνδεση",
+          "monitor": "Οθόνη {{number}}",
+          "resetZoom": "Επαναφορά ζουμ"
         },
         "disabled": "Το Remote Desktop είναι απενεργοποιημένο. Ένας διαχειριστής μπορεί να το ενεργοποιήσει στις Ρυθμίσεις.",
         "rustdesk": {
@@ -4891,7 +4931,6 @@
           "remoteApp": "RemoteApp",
           "clipboard": "Πρόχειρο",
           "sessionRecording": "Εγγραφή συνεδρίας",
-          "wakeOnLan": "Wake-on-LAN",
           "vncSettings": "Ρυθμίσεις VNC",
           "terminalSettings": "Ρυθμίσεις τερματικού",
           "rdpPort": "Θύρα RDP",
@@ -4931,10 +4970,6 @@
           "workingDirectory": "Ενεργός Κατάλογος",
           "arguments": "Ορίσματα",
           "normalizeLineEndings": "Ομογενοποίηση Τελειωμάτων Γραμμής",
-          "macAddress": "Διεύθυνση MAC",
-          "broadcastAddress": "Διεύθυνση Broadcast",
-          "udpPort": "Θύρα UDP",
-          "waitTimeS": "Χρόνος Αναμονής (δλ.)",
           "driveName": "Όνομα Μονάδας",
           "ignoreCertificate": "Αγνόηση Πιστοποιητικού",
           "ignoreCertificateDesc": "Επιτρέψτε συνδέσεις σε hosts με αυτουπογεγραμμένα πιστοποιητικά",
@@ -4976,8 +5011,6 @@
           "enableTouchDesc": "Ενεργοποίηση προώθησης αφής | Μόνο με εξωτερικό guacd",
           "consoleSession": "Συνεδρία Κονσόλας",
           "consoleSessionDesc": "Σύνδεση στην κονσόλα (συνεδρία 0) αντί για νέα συνεδρία",
-          "sendWolPacket": "Αποστολή Πακέτου WOL",
-          "sendWolPacketDesc": "Αποστολή μαγικού πακέτου για αφύπνιση αυτού του host πριν τη σύνδεση",
           "disableCopy": "Απενεργοποίηση Αντιγραφής",
           "disableCopyDesc": "Αποτροπή αντιγραφής κειμένου από την απομακρυσμένη συνεδρία",
           "disablePaste": "Απενεργοποίηση Επικόλλησης",
@@ -5032,7 +5065,14 @@
           "ardPort": "Θύρα ARD",
           "ardPassword": "Κωδικός πρόσβασης macOS",
           "ardUsername": "Όνομα χρήστη macOS",
-          "ardLeaveBlank": "Αφήστε κενό για κωδικό πρόσβασης μόνο VNC"
+          "ardLeaveBlank": "Αφήστε κενό για κωδικό πρόσβασης μόνο VNC",
+          "wakeOnLan": "Wake-on-LAN",
+          "macAddress": "Διεύθυνση MAC",
+          "broadcastAddress": "Διεύθυνση Broadcast",
+          "udpPort": "Θύρα UDP",
+          "waitTimeS": "Χρόνος Αναμονής (δλ.)",
+          "sendWolPacket": "Αποστολή Πακέτου WOL",
+          "sendWolPacketDesc": "Αποστολή μαγικού πακέτου για αφύπνιση αυτού του host πριν τη σύνδεση"
         },
         "remoteDesktop": "Απομακρυσμένη οθόνη",
         "tabRdp": "RDP",
@@ -5466,6 +5506,7 @@
         "loadingStats": "Φόρτωση στατιστικών δεδομένων...",
         "errorLoadingStats": "Σφάλμα κατά τη φόρτωση των στατιστικών δεδομένων",
         "noStatsAvailable": "Δεν υπάρχουν διαθέσιμα στατιστικά δεδομένα",
+        "usage": "Χρήση",
         "cpuUsage": "Χρήση CPU",
         "current": "Τρέχον",
         "memoryUsage": "Χρήση μνήμης",
@@ -5623,6 +5664,7 @@
         "updates": {
           "badge": "Ενημέρωση",
           "update": "Ενημέρωση container",
+          "updateAll": "Ενημέρωση όλων",
           "check": "Έλεγχος για ενημερώσεις",
           "available": "{{count}} ενημερώσεις διαθέσιμες. Έλεγχος ξανά",
           "found": "{{count}} εικόνες έχουν ενημερώσεις",
@@ -6259,7 +6301,12 @@
         }
       },
       "runsInTerminals_one": "Εκτελείται σε {{count}} επιλεγμένο τερματικό",
-      "runsInTerminals_other": "Εκτελείται σε {{count}} επιλεγμένα τερματικά"
+      "runsInTerminals_other": "Εκτελείται σε {{count}} επιλεγμένα τερματικά",
+      "shareTo": "Χρήστες και ρόλοι",
+      "picker": {
+        "selectAll": "Επιλογή όλων",
+        "noMatches": "Κανένας υπολογιστής δεν ταιριάζει"
+      }
     },
     "tunnels": {
       "hosts": {
@@ -6498,6 +6545,7 @@
         "notConfiguredHint": "Ένας διαχειριστής ορίζει τον διακομιστή X για προγράμματα X11 στις Ρυθμίσεις, Σήραγγες, όπως localhost:0 με VcXsrv ή XQuartz που τρέχουν δίπλα στην εφαρμογή επιφάνειας εργασίας.",
         "host": "Κεντρικός υπολογιστής",
         "pickHost": "Επιλέξτε έναν κεντρικό υπολογιστή",
+        "command": "Εντολή",
         "commandPlaceholder": "Ένα πρόγραμμα, όπως το xclock ή το virt-manager",
         "start": "Έναρξη",
         "stop": "Διακοπή",
@@ -6938,6 +6986,8 @@
           "showFailedLogins": "Εμφάνιση αποτυχημένων συνδέσεων",
           "defaults": "Επαναφορά ρυθμίσεων παρουσίασης",
           "sizeHint": "Το πλάτος μετριέται σε στήλες πλέγματος, από 12. Αφήστε το ύψος κενό για να ταιριάζει στο περιεχόμενο.",
+          "size": "Μέγεθος",
+          "display": "Εμφάνιση",
           "widthColumns": "Πλάτος σε στήλες",
           "height": "Ύψος σε px",
           "auto": "Αυτόματο",
@@ -7136,9 +7186,21 @@
         },
         "hostPage": {
           "totp": "Ανοίξτε τις Μετρικές Ξενιστή μία φορά για να συνδεθείτε σε αυτόν τον ξενιστή.",
-          "failed": "Αδυναμία ανάγνωσης μετρικών από αυτόν τον ξενιστή."
+          "failed": "Αδυναμία ανάγνωσης μετρικών από αυτόν τον ξενιστή.",
+          "memory": "Μνήμη",
+          "disk": "Δίσκος",
+          "network": "Δίκτυο",
+          "uptime": "Χρόνος Λειτουργίας",
+          "system": "Σύστημα",
+          "processes": "Διεργασίες",
+          "temperature": "Θερμοκρασία",
+          "load": "Φόρτωση {{load}}"
         },
-        "timeRange": "Χρονικό διάστημα"
+        "timeRange": "Χρονικό διάστημα",
+        "process": {
+          "copied": "Αντιγράφηκε",
+          "send": "Αποστολή"
+        }
       },
       "metricsHistory": {
         "download": "RX",
@@ -7365,6 +7427,7 @@
         "menuItem": "Αντίγραφο ασφαλείας σε αποθήκευση αντικειμένων",
         "title": "Αντίγραφο ασφαλείας hosts σε αποθήκευση αντικειμένων",
         "loadFailed": "Αδυναμία φόρτωσης της ρύθμισης αντιγράφου ασφαλείας",
+        "retry": "Δοκιμή ξανά",
         "needsStorage": "Εγκαταστήστε και ενεργοποιήστε το πρόσθετο Object Storage και προσθέστε μια σύνδεση εκεί για να δημιουργήσετε αντίγραφα ασφαλείας των hosts σας σε ένα bucket.",
         "noAccounts": "Προσθέστε πρώτα μια σύνδεση S3 ή άλλης αποθήκευσης αντικειμένων στο πρόσθετο Object Storage.",
         "where": "Πού",
@@ -7426,6 +7489,7 @@
           "securecrt": "Στο SecureCRT, χρησιμοποιήστε Tools, Export Settings και επιλέξτε το αρχείο XML, ή επιλέξτε τον φάκελο Config/Sessions.",
           "mremoteng": "Επιλέξτε το confCons.xml από τον φάκελο mRemoteNG στο AppData. Οι αποθηκευμένοι κωδικοί συνοδεύονται."
         },
+        "files": "Αρχεία",
         "pickFiles": "Επιλογή αρχείων",
         "pickFolder": "Επιλογή φακέλου",
         "filesPicked_one": "{{count}} αρχείο",
@@ -7460,12 +7524,12 @@
         "file": "Αρχείο",
         "pick": "Επιλογή αρχείου",
         "importing": "Εισαγωγή...",
-        "cancel": "Ακύρωση",
         "moreErrors_one": "και {{count}} ακόμη πρόβλημα",
         "moreErrors_other": "και {{count}} ακόμη προβλήματα",
         "jsonHint": "Επιλέξτε ένα αρχείο JSON του Termix. Οι υπολογιστές που ήδη έχετε, με την ίδια διεύθυνση, θύρα και όνομα χρήστη, παραλείπονται. Μέχρι 100 υπολογιστές ταυτόχρονα.",
         "jsonOverwriteHint": "Επιλέξτε ένα αρχείο JSON του Termix. Οι υπολογιστές που ήδη έχετε, με την ίδια διεύθυνση, θύρα και όνομα χρήστη, ενημερώνονται. Μέχρι 100 υπολογιστές ταυτόχρονα.",
-        "sshHint": "Επιλέξτε ένα αρχείο ρυθμίσεων OpenSSH. Κάθε εγγραφή Host γίνεται ένας υπολογιστής."
+        "sshHint": "Επιλέξτε ένα αρχείο ρυθμίσεων OpenSSH. Κάθε εγγραφή Host γίνεται ένας υπολογιστής.",
+        "cancel": "Ακύρωση"
       }
     },
     "sso": {
@@ -8035,6 +8099,7 @@
         "connected": "Συνδεδεμένος",
         "disconnected": "Αποσυνδεδεμένος",
         "reconnect": "Επανασύνδεση",
+        "show": "Εμφάνιση",
         "sectionOpen": "Ανοιχτά",
         "sectionBackground": "Υπόβαθρο",
         "backgroundDesc": "Οι συνεδρίες διατηρούνται για {{minutes}} λεπτά μετά την αποσύνδεση και μπορούν να επανασυνδεθούν.",
@@ -8167,13 +8232,9 @@
       "newUi": {
         "sidebar": {
           "quickConnect": {
-            "where": "Πού",
-            "who": "Ποιος",
-            "hostLabel": "Host",
             "hostPlaceholder": "192.168.1.1 ή example.com",
             "portLabel": "Θύρα",
             "usernamePlaceholder": "όνομα χρήστη",
-            "authLabel": "Επαλήθευση",
             "passwordLabel": "Κωδικός",
             "passwordPlaceholder": "κωδικός",
             "privateKeyLabel": "Ιδιωτικό κλειδί",
@@ -8186,7 +8247,11 @@
             "connectToAction": "Σύνδεση στο {{name}}",
             "sshProtocol": "SSH",
             "noTarget": "Τίποτα από τα εγκατεστημένα δεν μπορεί να συνδεθεί σε αυτόν τον τύπο host",
-            "loadingTargets": "Φόρτωση τρόπων σύνδεσης..."
+            "loadingTargets": "Φόρτωση τρόπων σύνδεσης...",
+            "where": "Πού",
+            "who": "Ποιος",
+            "hostLabel": "Host",
+            "authLabel": "Επαλήθευση"
           },
           "keybindings": {
             "description": "Σύνδεση πλήκτρων με ενέργειες στον terminal και την εφαρμογή, ή αλλαγή των ενσωματωμένων συντομεύσεων.",
@@ -8325,7 +8390,6 @@
             "apiKeyCreatedWarning": "Δημιουργήθηκε κλειδί. Αντιγράψτε το τώρα, δεν θα εμφανιστεί ξανά.",
             "copyApiKey": "Αντιγραφή κλειδιού API",
             "copiedToClipboard": "Αντιγράφηκε στο πρόχειρο",
-            "apiKeyCount_one": "{{count}} κλειδί",
             "apiKeyCount_other": "{{count}} κλειδιά",
             "newKey": "Νέο Κλειδί",
             "noApiKeys": "Δεν υπάρχουν ακόμη κλειδιά API.",
@@ -8386,7 +8450,8 @@
             "profileSaveFailed": "Αποτυχία αποθήκευσης",
             "keepWebLogins": "Διατήρηση συνδέσεων σε ιστοσελίδες μετά την επανεκκίνηση",
             "keepWebLoginsDesc": "Οι ιστοσελίδες που εμφανίζονται στην εφαρμογή παραμένουν συνδεδεμένες μετά την επανεκκίνηση του Termix, μέχρι η ιστοσελίδα να λήξει τη συνεδρία. Η αποσύνδεση από το Termix τις καθαρίζει. Τα cookies είναι κρυπτογραφημένα, ενώ τα άλλα δεδομένα των ιστοσελίδων διατηρούνται στον φάκελο δεδομένων της εφαρμογής.",
-            "keepWebLoginsUnavailable": "Αυτή η συσκευή δεν διαθέτει προστατευμένη αποθήκευση, επομένως οι συνδέσεις σε ιστοσελίδες διατηρούνται μόνο μέχρι να κλείσει το Termix."
+            "keepWebLoginsUnavailable": "Αυτή η συσκευή δεν διαθέτει προστατευμένη αποθήκευση, επομένως οι συνδέσεις σε ιστοσελίδες διατηρούνται μόνο μέχρι να κλείσει το Termix.",
+            "apiKeyCount_one": "{{count}} κλειδί"
           }
         }
       },
@@ -8556,7 +8621,6 @@
         "clearChoice": "Εκκαθάριση",
         "proxyPathTarget": "στόχος",
         "hostCopyName": "{{name}} (αντίγραφο)",
-        "moreOptions": "Περισσότερες επιλογές",
         "moreOptionsHint": "Αντιπρόξυ, ενδιάμεσοι εξυπηρετητές, port knocking, keepalive, έλεγχοι κατάστασης και ο διακόπτης ενεργοποίησης/απενεργοποίησης για κάθε εφαρμογή. Οι περισσότεροι εξυπηρετητές δεν τις χρειάζονται.",
         "folderAndTags": "Φάκελος, ετικέτες και σημειώσεις",
         "ipFamilyLabel": "Έκδοση IP",
@@ -8564,7 +8628,8 @@
         "ipFamilyPreferIpv6": "Προτίμηση IPv6",
         "ipFamilyIpv4": "Μόνο IPv4",
         "ipFamilyIpv6": "Μόνο IPv6",
-        "ipFamilyDesc": "Ποια διεύθυνση να χρησιμοποιηθεί όταν το όνομα του host διαθέτει τόσο διευθύνσεις IPv4 όσο και IPv6. Δεν χρησιμοποιείται μέσω jump host ή proxy."
+        "ipFamilyDesc": "Ποια διεύθυνση να χρησιμοποιηθεί όταν το όνομα του host διαθέτει τόσο διευθύνσεις IPv4 όσο και IPv6. Δεν χρησιμοποιείται μέσω jump host ή proxy.",
+        "moreOptions": "Περισσότερες επιλογές"
       },
       "permissions": {
         "branding": {
@@ -8601,7 +8666,6 @@
         "modeDesc": "Πού ανοίγουν τα κουμπιά Docker, Files και άλλων εργαλείων. Η σελίδα υποδοχέα κρατάει κάθε εργαλείο για έναν υποδοχέα σε μία καρτέλα. Με Μόνο τη σελίδα υποδοχέα, οι γραμμές υποδοχέα δεν έχουν κουμπιά σύνδεσης και ένα κλικ ανοίγει τη σελίδα του υποδοχέα.",
         "modeTab": "Δικό τους καρτέλα",
         "modePage": "Η σελίδα του host",
-        "rowButtons": "Κουμπιά στις γραμμές των hosts",
         "modeOnly": "Μόνο η σελίδα του host",
         "clickOpens": "Εργαλείο για άνοιγμα",
         "hostClickSettings": "Κλικ σε host",
@@ -8611,16 +8675,69 @@
         "clickOpensDesc": "Τι εκτελείται με ένα κλικ σε έναν host. Επιλέξτε κάτι διαφορετικό για έναν host από το μενού του.",
         "clickAuto": "Ο πρώτος τρόπος σύνδεσης",
         "useDefaultNamed": "Προεπιλογή ({{name}})",
-        "useDefaultButtons": "Χρήση των προεπιλεγμένων κουμπιών",
-        "perHostHint": "Για να τα αλλάξετε για έναν host, χρησιμοποιήστε τα Κουμπιά στις γραμμές των hosts στο μενού του.",
         "moreTools": "Περισσότερα εργαλεία",
-        "more": "Περισσότερα"
+        "more": "Περισσότερα",
+        "rowButtons": "Κουμπιά στις γραμμές των hosts",
+        "useDefaultButtons": "Χρήση των προεπιλεγμένων κουμπιών",
+        "perHostHint": "Για να τα αλλάξετε για έναν host, χρησιμοποιήστε τα Κουμπιά στις γραμμές των hosts στο μενού του."
       }
     },
     "classic-themes": {
       "plugin": {
         "name": "Κλασικά Θέματα",
         "description": "Σκοτεινά και Φωτεινά θέματα που ακολουθούν το σύστημα, καθώς και αρχεία θεμάτων για τα δικά σας χρώματα."
+      }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Πάροχοι Cloud"
+      },
+      "permissions": {
+        "view": {
+          "title": "Προβολή λογαριασμών cloud"
+        },
+        "manage": {
+          "title": "Διαχείριση λογαριασμών cloud"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Αναγνωριστικό κλειδιού πρόσβασης",
+        "secretAccessKey": "Μυστικό κλειδί πρόσβασης",
+        "service": "Υπηρεσία",
+        "tenantId": "Αναγνωριστικό ενοικιαστή",
+        "clientId": "Αναγνωριστικό πελάτη",
+        "clientSecret": "Μυστικό πελάτη",
+        "subscriptionId": "Αναγνωριστικό συνδρομής",
+        "serviceAccount": "Κλειδί λογαριασμού υπηρεσίας (JSON)",
+        "token": "Διακριτικό API",
+        "tenancyId": "OCID ενοικίασης",
+        "userId": "OCID χρήστη",
+        "fingerprint": "API key fingerprint",
+        "privateKey": "Ιδιωτικό κλειδί (PEM)",
+        "secretKey": "Μυστικό κλειδί",
+        "address": "Διεύθυνση χρήσης"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 και Lightsail"
+      },
+      "addresses": {
+        "public-first": "Δημόσιο, αλλιώς ιδιωτικό",
+        "public": "Μόνο δημόσιο",
+        "private": "Μόνο ιδιωτικό"
       }
     },
     "homepage": {
@@ -8970,7 +9087,8 @@
         "headscale": "Headscale"
       },
       "fields": {
-        "apiKey": "Κλειδί API"
+        "apiKey": "Κλειδί API",
+        "address": "Διεύθυνση χρήσης"
       }
     },
     "opkssh": {
@@ -9055,8 +9173,9 @@
         "provisioner": "Όνομα OIDC provisioner",
         "requireUsername": "Απαιτείται το όνομα χρήστη του host στο πιστοποιητικό",
         "requireUsernameHint": "Απενεργοποιήστε όταν η CA σας τοποθετεί άλλες αρχές στο πιστοποιητικό και ο διακομιστής τις αντιστοιχεί στο όνομα σύνδεσης, για παράδειγμα με το AuthorizedPrincipalsFile.",
-        "required": "Απαιτούμενο",
-        "server": "Διακομιστής"
+        "server": "Διακομιστής",
+        "editTitle": "Επεξεργασία {{name}}",
+        "required": "Απαιτούμενο"
       },
       "hosts": {},
       "dialog": {
@@ -9241,7 +9360,14 @@
         "unlockedAs": "Ξεκλειδωμένο ως {{email}} μέχρι {{until}}",
         "retry": "Ξεκλειδωμένο. Συνδεθείτε ξανά στον host.",
         "none": "Δεν υπάρχει vault για ξεκλείδωμα",
-        "noneHint": "Ζητήστε από έναν διαχειριστή να προσθέσει μια πηγή Bitwarden ή Vaultwarden όπου κάθε χρήστης συνδέεται."
+        "noneHint": "Ζητήστε από έναν διαχειριστή να προσθέσει μια πηγή Bitwarden ή Vaultwarden όπου κάθε χρήστης συνδέεται.",
+        "failed": "Αποτυχία σύνδεσης"
+      },
+      "name": "Όνομα",
+      "editTitle": "Επεξεργασία {{name}}",
+      "editor": {
+        "password": "Κωδικός πρόσβασης",
+        "passphrase": "Κωδικός Πρόσβασης Κλειδιού (Προαιρετικό)"
       },
       "kdbxUrlLabel": "Διεύθυνση αρχείου",
       "awsEndpointLabel": "Endpoint",
@@ -9288,6 +9414,9 @@
         "roleMap": "Ρόλοι ομάδας",
         "roleMapDesc": "Μία ομάδα:ρόλος ανά γραμμή. Η ομάδα μπορεί να είναι το cn ή η πλήρης DN της. Οι χρήστες αποκτούν τον ρόλο κατά την είσοδο ενώ ανήκουν στην ομάδα και τον χάνουν μόλις την εγκαταλείψουν. Απαιτείται βάση αναζήτησης ομάδας."
       },
+      "test": {
+        "connect": "Αδυναμία σύνδεσης"
+      },
       "plugin": {
         "name": "LDAP",
         "description": "Συνδεθείτε με το όνομα χρήστη και τον κωδικό πρόσβασης LDAP ή Active Directory."
@@ -9307,12 +9436,16 @@
             "label": "Επιτρέπεται η επιλογή «Θυμήσου με»",
             "description": "Η επιλογή «Απενεργοποιημένο» κρύβει την επιλογή «Θυμήσου με» κατά την είσοδο και αγνοεί τις συσκευές που έχουν αποθηκευτεί προηγουμένως, οπότε κάθε είσοδος ζητά τον δεύτερο παράγοντα."
           },
+          "newDeviceNotice": {
+            "label": "Ειδοποίηση για νέα συσκευή",
+            "description": "Στείλτε ειδοποίηση στους χρήστες όταν κάποιος συνδεθεί στον λογαριασμό τους από μια συσκευή που δεν έχει δει πριν. Κάθε χρήστης μπορεί να το απενεργοποιήσει για τον εαυτό του."
+          },
           "secondFactor": {
+            "label": "Απαιτείται σύνδεση δύο βημάτων",
             "description": "Οι χρήστες που δεν έχουν ρυθμίσει δεύτερο παράγοντα πρέπει να το κάνουν μετά την είσοδό τους, πριν μπορέσουν να χρησιμοποιήσουν το Termix. Η είσοδος με passkey χρησιμοποιώντας PIN ή δακτυλικό αποτύπωμα μετράει.",
             "off": "Απενεργοποιημένο",
             "newDevice": "Σε νέα συσκευή",
-            "always": "Κατά κάθε είσοδο",
-            "label": "Απαιτείται σύνδεση δύο βημάτων"
+            "always": "Κατά κάθε είσοδο"
           },
           "connectFactor": {
             "label": "Αίτημα δεύτερου παράγοντα πριν τη σύνδεση",
@@ -9328,6 +9461,12 @@
         "host": {
           "requireConnectFactor": {
             "label": "Αίτημα δεύτερου παράγοντα πριν τη σύνδεση"
+          }
+        },
+        "user": {
+          "newDeviceNotice": {
+            "label": "Ειδοποίησέ με για νέα συσκευή",
+            "description": "Λάβετε ειδοποίηση όταν κάποιος συνδεθεί στον λογαριασμό σας από μια συσκευή που δεν έχει δει πριν."
           }
         }
       }
@@ -9367,7 +9506,53 @@
       },
       "forwarding": {
         "token": "Φορέας διακριτικού",
-        "alertHint": "Αποστολή ειδοποίησης στους διαχειριστές όταν ο συλλέκτης σταματήσει να δέχεται καταχωρίσεις, και ξανά όταν λειτουργήσει κανονικά."
+        "alertHint": "Αποστολή ειδοποίησης στους διαχειριστές όταν ο συλλέκτης σταματήσει να δέχεται καταχωρίσεις, και ξανά όταν λειτουργήσει κανονικά.",
+        "on": "Ενεργό"
+      }
+    },
+    "web-endpoint": {
+      "settings": {
+        "admin": {
+          "allowServerTargets": {
+            "label": "Επιτρέψτε στο Termix να φτάνει απευθείας στους υποδοχείς"
+          }
+        }
+      },
+      "tab": {
+        "noHost": "Δεν έχει επιλεγεί διακομιστής",
+        "editHost": "Επεξεργασία Host",
+        "back": "Πίσω",
+        "reload": "Επαναφόρτωση",
+        "requestAccess": "Αίτηση πρόσβασης",
+        "verifyAccess": "Επαληθεύστε την ταυτότητά σας"
+      },
+      "refused": {
+        "hostKeyNew": "Το SSH κλειδί αυτού του υπολογιστή δεν εμπιστεύεται ακόμη. Ανοίξτε έναν τερματικό σε αυτόν τον υπολογιστή μία φορά για να τον ελέγξετε και να τον εμπιστευτείτε, και στη συνέχεια προσπαθήστε ξανά εδώ.",
+        "hostKeyChanged": "Το SSH κλειδί αυτού του host έχει αλλάξει. Ανοίξτε ένα τερματικό σε αυτόν τον host για να ελέγξετε και να αποδεχτείτε το νέο κλειδί, και στη συνέχεια προσπαθήστε ξανά εδώ."
+      },
+      "signIn": {
+        "username": "Όνομα χρήστη",
+        "password": "Κωδικός πρόσβασης"
+      },
+      "form": {
+        "name": "Όνομα",
+        "port": "Θύρα",
+        "path": "Διαδρομή",
+        "routes": {
+          "auto": "Αυτόματη"
+        }
+      }
+    },
+    "serial": {
+      "connection": "Σύνδεση",
+      "connect": "Σύνδεση",
+      "port": "Θύρα",
+      "refreshPorts": "Ανανέωση θυρών",
+      "parity": {
+        "none": "Κανένα"
+      },
+      "flowControl": {
+        "none": "Κανένα"
       }
     },
     "session-recording": {
@@ -9375,7 +9560,38 @@
         "name": "Εγγραφή Συνεδρίας"
       },
       "live": {
-        "on": "Εγγραφή"
+        "on": "Εγγραφή",
+        "requiredHint": "Ένας διαχειριστής έχει καθορίσει την εγγραφή ως υποχρεωτική σε αυτόν τον υπολογιστή"
+      },
+      "list": {
+        "title": "Ηχογραφήσεις",
+        "host": "Κόμβος",
+        "type": "Τύπος",
+        "started": "Έναρξη",
+        "size": "Μέγεθος",
+        "everyone": "Όλους",
+        "onHold": "Σε αναμονή",
+        "holdOn": "Τέθηκε σε αναμονή",
+        "holdOff": "Αφέθηκε από την αναμονή",
+        "delete": "Διαγραφή",
+        "retry": "Δοκιμή ξανά"
+      },
+      "type": {
+        "serial": "Σειριακή"
+      },
+      "player": {
+        "pause": "Παύση",
+        "copied": "Αντιγράφηκε",
+        "copyLink": "Αντιγραφή Συνδέσμου",
+        "linkCopied": "Ο σύνδεσμος αντιγράφηκε",
+        "verify": "Έλεγχος για αλλαγές"
+      },
+      "access": {
+        "time": "Πότε"
+      },
+      "export": {
+        "title": "Εξαγωγή",
+        "text": "Κείμενο"
       },
       "permissions": {
         "view": {
@@ -9424,56 +9640,35 @@
         }
       }
     },
-    "cloud-providers": {
-      "plugin": {
-        "name": "Πάροχοι Cloud"
+    "proxmox": {
+      "console": "Κονσόλα",
+      "refresh": "Ανανέωση",
+      "retry": "Δοκιμή ξανά",
+      "columns": {
+        "name": "Όνομα",
+        "type": "Τύπος",
+        "state": "Κατάσταση",
+        "node": "Κόμβος",
+        "host": "Κόμβος"
+      },
+      "state": {
+        "running": "Εν ενεργεία",
+        "stopped": "Σταματημένο",
+        "paused": "Σε παύση",
+        "working": "Εν ενεργεία"
+      },
+      "actions": {
+        "start": "Έναρξη",
+        "shutdown": "Κλείσιμο"
+      },
+      "import": {
+        "menuItem": "Εισαγωγή από Proxmox"
       },
       "permissions": {
-        "view": {
-          "title": "Προβολή λογαριασμών cloud"
-        },
-        "manage": {
-          "title": "Διαχείριση λογαριασμών cloud"
+        "guests": {
+          "title": "Διαχείριση επισκεπτών Proxmox",
+          "description": "Έναρξη, διακοπή και επανεκκίνηση εικονικών μηχανών και δοχείων σε κόμβους Proxmox που μπορείτε να επεξεργαστείτε."
         }
-      },
-      "providers": {
-        "aws": "Amazon Web Services",
-        "azure": "Microsoft Azure",
-        "gcp": "Google Cloud",
-        "digitalocean": "DigitalOcean",
-        "hetzner": "Hetzner Cloud",
-        "linode": "Linode (Akamai)",
-        "vultr": "Vultr",
-        "oracle": "Oracle Cloud",
-        "scaleway": "Scaleway",
-        "upcloud": "UpCloud"
-      },
-      "fields": {
-        "accessKeyId": "Αναγνωριστικό κλειδιού πρόσβασης",
-        "secretAccessKey": "Μυστικό κλειδί πρόσβασης",
-        "service": "Υπηρεσία",
-        "tenantId": "Αναγνωριστικό ενοικιαστή",
-        "clientId": "Αναγνωριστικό πελάτη",
-        "clientSecret": "Μυστικό πελάτη",
-        "subscriptionId": "Αναγνωριστικό συνδρομής",
-        "serviceAccount": "Κλειδί λογαριασμού υπηρεσίας (JSON)",
-        "token": "Διακριτικό API",
-        "tenancyId": "OCID ενοικίασης",
-        "userId": "OCID χρήστη",
-        "fingerprint": "API key fingerprint",
-        "privateKey": "Ιδιωτικό κλειδί (PEM)",
-        "secretKey": "Μυστικό κλειδί",
-        "address": "Διεύθυνση χρήσης"
-      },
-      "services": {
-        "ec2": "EC2",
-        "lightsail": "Lightsail",
-        "both": "EC2 και Lightsail"
-      },
-      "addresses": {
-        "public-first": "Δημόσιο, αλλιώς ιδιωτικό",
-        "public": "Μόνο δημόσιο",
-        "private": "Μόνο ιδιωτικό"
       }
     },
     "session-sharing": {
@@ -9489,11 +9684,14 @@
       },
       "dialog": {
         "title": "Κοινοποίηση συνεδρίας",
+        "password": "Κωδικός πρόσβασης",
+        "optional": "Προαιρετικό",
         "create": "Δημιουργία συνδέσμου",
         "failed": "Αποτυχία δημιουργίας κοινοποίησης",
         "link": "Σύνδεσμος",
         "someone": "Χρήστης",
         "copied": "Ο σύνδεσμος αντιγράφηκε στο πρόχειρο",
+        "copyFailed": "Αδυναμία αντιγραφής του συνδέσμου",
         "current": "Ενεργές κοινοποιήσεις",
         "endFailed": "Αποτυχία ανάκλησης κοινοποίησης"
       },
@@ -9539,7 +9737,24 @@
         "staging": "Let's Encrypt (staging)",
         "custom": "Προσαρμοσμένο κατάλογο ACME"
       },
-      "directory": "URL καταλόγου ACME"
+      "directory": "URL καταλόγου ACME",
+      "turnOff": "Απενεργοποίηση"
+    },
+    "wake-on-lan": {
+      "wake": "Ξύπνημα",
+      "form": {
+        "server": "Ο server του Termix"
+      },
+      "settings": {
+        "host": {
+          "macAddress": {
+            "label": "Διεύθυνση MAC"
+          },
+          "broadcastAddress": {
+            "label": "Διεύθυνση broadcast"
+          }
+        }
+      }
     }
   },
   "jobs": {
@@ -9654,7 +9869,6 @@
     "duplicateTab": "Αντιγραφή καρτέλας",
     "pin": "Στερέωση στη πλευρική γραμμή",
     "unpin": "Αποστερέωση",
-    "morePages": "Περισσότερες σελίδες",
     "pluginPages": "Σελίδες προσθέτων",
     "findAnything": "Εύρεση οτιδήποτε",
     "addHost": "Νέος host",
@@ -9665,7 +9879,7 @@
     "hostMenu": "Μενού host",
     "connected": "συνδεδεμένος",
     "disconnected": "αποσυνδεδεμένος",
-    "connectedSince": "Συνδεδεμένος από τις {{time}}",
+    "address": "Διεύθυνση",
     "copyAddress": "Αντιγραφή διεύθυνσης",
     "reconnect": "Επανασύνδεση",
     "disconnect": "Αποσύνδεση",
@@ -9701,24 +9915,18 @@
       "placement": "Τοποθέτηση",
       "tabBar": "Γραμμή καρτελών",
       "tabBarDesc": "Εμφάνιση ανοιχτών σελίδων και hosts στην κορυφή.",
+      "preview": "Προεπισκόπηση",
       "toolRow": "Εργαλεία host",
       "toolRowDesc": "Τοποθέτηση εργαλείων πάνω ή δίπλα στο ενεργό host.",
-      "toolRowTop": "Κορυφαία γραμμή",
-      "toolRowLeft": "Αριστερή λίστα",
       "sidebarSide": "Θέση πλευρικής μπάρας",
       "sidebarSideDesc": "Επιλέξτε ποια πλευρά θα περιέχει το δέντρο hosts.",
       "left": "Αριστερά",
       "right": "Δεξιά",
-      "pageList": "Σελίδες",
-      "pageListDesc": "Επιλέξτε πώς εμφανίζονται οι σελίδες πάνω από τα hosts.",
-      "pageListList": "Λίστα σελίδων",
-      "pageListButton": "Κουμπί περισσότερες σελίδες",
       "firstTool": "Πρώτο εργαλείο",
       "firstToolDesc": "Επιλέξτε τι ανοίγει όταν επιλέγετε ένα host.",
       "firstToolDefault": "Προεπιλογή host",
       "show": "Ορατότητα",
       "pinnedPages": "Στερεωμένες σελίδες",
-      "pinnedPagesDesc": "Εμφάνιση των σελίδων που έχετε στερεώσει.",
       "openInTree": "Ανοιχτά στοιχεία",
       "openInTreeDesc": "Σημείωση ανοιχτών hosts και λίστα ανοιχτών σελίδων.",
       "bottomBar": "Κάτω μπάρα",
@@ -9729,12 +9937,22 @@
       "pluginBadgesDesc": "Εμφάνιση δεικτών επεκτάσεων στις γραμμές hosts.",
       "hostMenuButton": "Κουμπί μενού host",
       "hostMenuButtonDesc": "Ένα κουμπί σε κάθε γραμμή host που ανοίγει το ίδιο μενού με το δεξί κλικ.",
-      "phoneNote": "Τα τηλέφωνα χρησιμοποιούν τη λίστα hosts σε πλήρη οθόνη."
+      "phoneNote": "Τα τηλέφωνα χρησιμοποιούν τη λίστα hosts σε πλήρη οθόνη.",
+      "toolRowTop": "Κορυφαία γραμμή",
+      "toolRowLeft": "Αριστερή λίστα",
+      "pageList": "Σελίδες",
+      "pageListDesc": "Επιλέξτε πώς εμφανίζονται οι σελίδες πάνω από τα hosts.",
+      "pageListList": "Λίστα σελίδων",
+      "pageListButton": "Κουμπί περισσότερες σελίδες",
+      "pinnedPagesDesc": "Εμφάνιση των σελίδων που έχετε στερεώσει."
     },
     "delayMs": "{{ms}} ms",
-    "delay": "Καθυστέρηση {{ms}} ms",
     "updateReady": "Έτοιμη ενημέρωση",
-    "whatsNew": "Τι νέο υπάρχει"
+    "whatsNew": "Τι νέο υπάρχει",
+    "sync": "Συγχρονισμός",
+    "morePages": "Περισσότερες σελίδες",
+    "connectedSince": "Συνδεδεμένος από τις {{time}}",
+    "delay": "Καθυστέρηση {{ms}} ms"
   },
   "hostTools": {
     "connectFromDesktop": "Σύνδεση από (επιφάνεια εργασίας)",
@@ -9758,13 +9976,10 @@
     "discard": "Απόρριψη",
     "fixErrors_one": "Διορθώστε {{count}} πρόβλημα για αποθήκευση",
     "fixErrors_other": "Διορθώστε {{count}} προβλήματα για αποθήκευση",
-    "hasErrors": "Έχει προβλήματα",
     "hostGone": "Αυτό το host δεν υπάρχει πλέον",
     "jumpNumber": "Jump host {{number}}",
     "keyFromFile": "Φόρτωση από αρχείο",
-    "nameOptional": "Όνομα (προαιρετικό)",
     "otherMethods": "Άλλες μέθοδοι",
-    "parts": "Ρυθμίσεις host",
     "passwordOptional": "Κωδικός πρόσβασης (προαιρετικό)",
     "path": "Διαδρομή",
     "port": "Θύρα",
@@ -9773,8 +9988,6 @@
     "removeTag": "Αφαίρεση ετικέτας {{tag}}",
     "saveAndConnect": "Αποθήκευση και σύνδεση",
     "shareHost": "Κοινοποίηση host",
-    "type": "Τύπος",
-    "types": "Τύποι σύνδεσης",
     "variableName": "Όνομα",
     "variableValue": "Τιμή",
     "test": {
@@ -9801,7 +10014,13 @@
       "tunnels": "Σήραγγες",
       "network": "Jump hosts και proxy",
       "sharing": "Κοινοποίηση"
-    }
+    },
+    "pinToTop": "Καρφίτσωμα στην Κορυφή",
+    "hasErrors": "Έχει προβλήματα",
+    "nameOptional": "Όνομα (προαιρετικό)",
+    "parts": "Ρυθμίσεις host",
+    "type": "Τύπος",
+    "types": "Τύποι σύνδεσης"
   },
   "sharing": {
     "deviceLogin": {
@@ -9811,6 +10030,27 @@
   },
   "uiFont": {
     "label": "Γραμματοσειρά Διεπαφής",
-    "hint": "Αλλάζει τη γραμματοσειρά της διεπαφής της εφαρμογής. Τα προφίλ τερματικού διατηρούν τις δικές τους ρυθμίσεις γραμματοσειράς."
+    "hint": "Αλλάζει τη γραμματοσειρά της διεπαφής της εφαρμογής. Τα προφίλ τερματικού διατηρούν τις δικές τους ρυθμίσεις γραμματοσειράς.",
+    "custom": "Προσαρμοσμένο"
+  },
+  "hostSources": {
+    "name": "Όνομα",
+    "type": "Τύπος",
+    "pickHost": "Επιλέξτε ένα host",
+    "hosts": "Διακομιστές",
+    "status": "Κατάσταση",
+    "syncing": "Συγχρονισμός",
+    "never": "Δεν έχει συγχρονιστεί ακόμη",
+    "syncNow": "Συγχρονισμός τώρα",
+    "source": "Πηγή",
+    "editTitle": "Επεξεργασία {{name}}",
+    "login": "Σύνδεση",
+    "sync": "Συγχρονισμός",
+    "gone": {
+      "keep": "Διατήρηση του host",
+      "delete": "Διαγραφή του host"
+    },
+    "willLink": "Σύνδεσμοι προς το {{name}}",
+    "noMatch": "Κανένα αποτέλεσμα"
   }
 }

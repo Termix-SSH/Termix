@@ -16,15 +16,13 @@
     "online": "Online",
     "offline": "Offline",
     "unknown": "Status unbekannt",
-    "liveCards": "Live-Karten",
-    "liveCardsHint": "Statistiken und andere Karten, die Daten vom Host lesen.",
-    "showLiveCards": "Live-Karten anzeigen",
     "containers": "Container",
     "noContainers": "Keine Container",
-    "showContainers": "Container anzeigen",
     "openDocker": "Docker öffnen",
+    "tools": "Werkzeuge",
     "move": "In Ordner verschieben",
     "addTag": "Tag hinzufügen",
+    "importExport": "Importieren / Exportieren",
     "saveFailed": "Host-Änderungen konnten nicht gespeichert werden",
     "deleteSelected": "{{count}} ausgewählte Hosts löschen?",
     "name": "Name",
@@ -42,7 +40,11 @@
     "import": "Importieren",
     "empty": "Noch keine Hosts",
     "noMatch": "Keine passenden Hosts",
-    "selected": "Ausgewählt ({{count}})"
+    "selected": "Ausgewählt ({{count}})",
+    "liveCards": "Live-Karten",
+    "liveCardsHint": "Statistiken und andere Karten, die Daten vom Host lesen.",
+    "showLiveCards": "Live-Karten anzeigen",
+    "showContainers": "Container anzeigen"
   },
   "connection": {
     "retryingIn": "Wiederholung in {{seconds}}s ({{attempt}}/{{max}})",
@@ -52,9 +54,12 @@
     "failed": "Verbindung fehlgeschlagen",
     "failedRetrying": "Verbindung fehlgeschlagen, versuche es erneut",
     "retryNow": "Jetzt wiederholen",
-    "log": "Protokoll",
     "logEmpty": "Noch nichts protokolliert",
-    "copyLog": "Protokoll kopieren"
+    "copyLog": "Protokoll kopieren",
+    "retry": "Wiederholen",
+    "cancel": "Abbrechen",
+    "editHost": "Host bearbeiten",
+    "log": "Protokoll"
   },
   "credentials": {
     "folders": "Ordner",
@@ -202,12 +207,14 @@
       "key": "Schlüssel",
       "certificate": "Zertifikat"
     },
-    "deployNewKey": "Der Host-Schlüssel ist noch nicht vertrauenswürdig. Verbinde dich einmal mit dem Host, um ihn zu überprüfen, und versuche es dann erneut."
+    "deployNewKey": "Der Host-Schlüssel ist noch nicht vertrauenswürdig. Verbinde dich einmal mit dem Host, um ihn zu überprüfen, und versuche es dann erneut.",
+    "sectionGeneral": "Allgemein"
   },
   "versionCheck": {
     "updateLinkLabel": "Update verfügbar. Öffnen Sie die Versionshinweise auf GitHub"
   },
   "common": {
+    "actions": "Aktionen",
     "showPassword": "Passwort anzeigen",
     "hidePassword": "Passwort ausblenden",
     "scrollTabsLeft": "Tabs nach links scrollen",
@@ -269,7 +276,8 @@
     "selectRow": "Zeile auswählen",
     "resizeColumn": "Spalte anpassen",
     "next": "Weiter",
-    "previous": "Zurück"
+    "previous": "Zurück",
+    "logout": "Abmelden"
   },
   "firstRun": {
     "label": "Erster Start",
@@ -346,7 +354,8 @@
     "manage": "Verwalten",
     "plugins": "Plugins",
     "moveUp": "Nach oben verschieben",
-    "moveDown": "Nach unten verschieben"
+    "moveDown": "Nach unten verschieben",
+    "theme": "Design"
   },
   "hosts": {
     "hosts": "Hosts",
@@ -647,8 +656,6 @@
     "customizeSidebarDescription": "Wählen Sie aus, wie die Host-Liste aussieht und sich verhält.",
     "customizeDensityTitle": "Dichte",
     "customizeBehaviorTitle": "Verhalten",
-    "connectBarTitle": "Verbindungsleiste",
-    "connectBarDesc": "Wählen Sie aus, welche Aktionen als Schaltflächen bei einem Host angezeigt werden. Jede Aktion bleibt im Menü des Hosts verfügbar.",
     "customizeSortHint": "Sortierreihenfolge und Gruppierung finden Sie in den Sortier- und Gruppierungsmenüs in der Symbolleiste.",
     "densityComfortableDesc": "Mehr Details pro Host: Adresse, Tags und Ressourcennutzung.",
     "densityCompactDesc": "Eine Zeile pro Host, für längere Listen.",
@@ -658,12 +665,6 @@
     "displayDensityCompact": "Kompakt",
     "displayShowTags": "Tags anzeigen",
     "displayTrayOnClick": "Aktionen beim Klicken öffnen (statt beim Hovern)",
-    "actionsVisibility": "Anzeige der Host-Aktionen",
-    "actionsVisibilityDesc": "Wählen Sie aus, wann Host-Aktionen erweitert werden. Wählen Sie „Klicken“, um das frühere Verhalten zum Erweitern per Klick wiederherzustellen.",
-    "actionsAlways": "Immer sichtbar",
-    "actionsOnly": "Nur Verbinden, Rest beim Klicken",
-    "actionsHover": "Beim Hovern anzeigen",
-    "actionsClick": "Zum Erweitern/Zuklappen klicken",
     "openOnDoubleClick": "Beim Doppelklick öffnen",
     "openOnDoubleClickDesc": "Erfordert einen Doppelklick zum Öffnen einer Host-Sitzung statt eines einzelnen Klicks",
     "closeOnOpen": "Seitenleiste nach dem Öffnen ausblenden",
@@ -885,12 +886,6 @@
     "arrangeUnlockedSwitchedToManual": "Auf manuelle Sortierung umgestellt, damit Ihre Reihenfolge beibehalten wird",
     "dragToRearrange": "Zum Neuordnen ziehen",
     "arrangeUnlocked": "Ziehen zum Neuordnen entsperren",
-    "webUiBindHostUnreachable": "Ihr Browser kann 127.0.0.1 auf dem Computer, auf dem Termix läuft, nicht erreichen, daher wird dieser Endpunkt nicht geladen. Verwenden Sie eine Adresse, auf die dieser Computer reagiert, z. B. 0.0.0.0.",
-    "webUiBindHostSharesSessionCookie": "Von diesem Browser aus würde der Forward unter demselben Hostnamen erreicht werden, unter dem Termix bereitgestellt wird, sodass der getunnelte Dienst Ihre Termix-Sitzung erhalten würde. Cookies ignorieren den Port. Dieser Endpunkt verweigert das Öffnen hier; er funktioniert in der Termix-Desktop-App oder wenn Termix unter localhost geöffnet wird.",
-    "webUiErrorLabelRequired": "Endpunkt {{row}} benötigt eine Bezeichnung.",
-    "webUiErrorLabelDuplicate": "Jeder Endpunkt benötigt einen eindeutigen Namen.",
-    "webUiErrorPortRange": "Endpunkt {{row}} benötigt einen Port zwischen 1 und 65535.",
-    "webUiErrorPathInvalid": "Endpunkt {{row}} hat einen ungültigen Pfad. Verwenden Sie einen Pfad wie /admin.",
     "copyViewUrlAction": "{{name}}-Link kopieren",
     "filterAuthAgent": "SSH-Agent",
     "authTypeNeedsPlugin": "Dieser Host verwendet {{type}}, was {{plugin}} erfordert. Es ist auf diesem Server deaktiviert.",
@@ -914,7 +909,21 @@
       "title": "Möchten Sie {{name}} öffnen?",
       "description": "Ein Link hat Termix aufgefordert, eine Verbindung zu diesem Host herzustellen.",
       "confirm": "Verbinden"
-    }
+    },
+    "connectBarTitle": "Verbindungsleiste",
+    "connectBarDesc": "Wählen Sie aus, welche Aktionen als Schaltflächen bei einem Host angezeigt werden. Jede Aktion bleibt im Menü des Hosts verfügbar.",
+    "actionsVisibility": "Anzeige der Host-Aktionen",
+    "actionsVisibilityDesc": "Wählen Sie aus, wann Host-Aktionen erweitert werden. Wählen Sie „Klicken“, um das frühere Verhalten zum Erweitern per Klick wiederherzustellen.",
+    "actionsAlways": "Immer sichtbar",
+    "actionsOnly": "Nur Verbinden, Rest beim Klicken",
+    "actionsHover": "Beim Hovern anzeigen",
+    "actionsClick": "Zum Erweitern/Zuklappen klicken",
+    "webUiBindHostUnreachable": "Ihr Browser kann 127.0.0.1 auf dem Computer, auf dem Termix läuft, nicht erreichen, daher wird dieser Endpunkt nicht geladen. Verwenden Sie eine Adresse, auf die dieser Computer reagiert, z. B. 0.0.0.0.",
+    "webUiBindHostSharesSessionCookie": "Von diesem Browser aus würde der Forward unter demselben Hostnamen erreicht werden, unter dem Termix bereitgestellt wird, sodass der getunnelte Dienst Ihre Termix-Sitzung erhalten würde. Cookies ignorieren den Port. Dieser Endpunkt verweigert das Öffnen hier; er funktioniert in der Termix-Desktop-App oder wenn Termix unter localhost geöffnet wird.",
+    "webUiErrorLabelRequired": "Endpunkt {{row}} benötigt eine Bezeichnung.",
+    "webUiErrorLabelDuplicate": "Jeder Endpunkt benötigt einen eindeutigen Namen.",
+    "webUiErrorPortRange": "Endpunkt {{row}} benötigt einen Port zwischen 1 und 65535.",
+    "webUiErrorPathInvalid": "Endpunkt {{row}} hat einen ungültigen Pfad. Verwenden Sie einen Pfad wie /admin."
   },
   "splitScreen": {
     "title": "Geteilter Bildschirm",
@@ -1164,9 +1173,9 @@
     "enterPassword": "Geben Sie Ihr Passwort ein",
     "credentialName": "z. B. Produktions-SSH-Schlüssel",
     "hostAddress": "10.0.0.1 oder example.com",
-    "hostName": "z. B. Webserver Produktion",
     "optionalDetails": "Optionale Details...",
-    "sshUsername": "z. B. root oder deploy"
+    "sshUsername": "z. B. root oder deploy",
+    "hostName": "z. B. Webserver Produktion"
   },
   "dashboard": {
     "updateAvailable": "Update verfügbar",
@@ -1210,14 +1219,17 @@
       "remove": "Entfernen"
     },
     "fleet": {
+      "uptime": "Betriebszeit",
+      "database": "Datenbank",
+      "error": "Fehler",
       "online": "Online",
       "offline": "Offline",
-      "cpuHot": "CPU-Hotspots",
-      "memoryHot": "Speicher-Hotspots",
-      "calm": "Keine über 75 %",
       "up": "Laufend seit {{time}}",
       "databaseOk": "Datenbank in Ordnung",
-      "databaseError": "Datenbankfehler"
+      "databaseError": "Datenbankfehler",
+      "cpuHot": "CPU-Hotspots",
+      "memoryHot": "Speicher-Hotspots",
+      "calm": "Keine über 75 %"
     }
   },
   "dashboardTab": {
@@ -1235,20 +1247,15 @@
   },
   "admin": {
     "usersCount_one": "{{count}} Benutzer",
-    "usersCount_other": "{{count}} Benutzer",
     "rolesCount_one": "{{count}} Rolle",
-    "rolesCount_other": "{{count}} Rollen",
     "apiKeysCount_one": "{{count}} Schlüssel",
-    "apiKeysCount_other": "{{count}} Schlüssel",
     "sessionsActive_one": "{{count}} aktiv",
-    "sessionsActive_other": "{{count}} aktiv",
     "hostsCount_one": "{{count}} Host",
     "hostsCount_other": "{{count}} Hosts",
     "credentialsCount_one": "{{count}} Anmeldeinformation",
     "credentialsCount_other": "{{count}} Anmeldeinformationen",
     "rolePermissions": {
       "count_one": "{{count}} Berechtigung",
-      "count_other": "{{count}} Berechtigungen",
       "groups": {
         "hosts": "Hosts",
         "credentials": "Anmeldeinformationen",
@@ -1259,7 +1266,8 @@
       "pluginDisabled": "Plugin deaktiviert",
       "save": "Speichern",
       "saveError": "Rollenberechtigungen konnten nicht gespeichert werden",
-      "saved": "Rollenberechtigungen gespeichert"
+      "saved": "Rollenberechtigungen gespeichert",
+      "count_other": "{{count}} Berechtigungen"
     },
     "credentialStorageOff": "Das Speichern von Passwörtern und Schlüsseln ist auf diesem Server deaktiviert. Lassen Sie sie leer, und Termix fragt beim Verbinden nach.",
     "hostTags": "Vordefinierte Host-Tags",
@@ -1296,14 +1304,12 @@
     "allowRegistrationDesc": "Neue Benutzer können sich selbst mit einem Benutzernamen und Passwort registrieren",
     "apiKeyDeleteFailed": "API-Schlüssel konnte nicht gelöscht werden",
     "apiKeyNoExpiry": "Kein Ablaufdatum",
-    "apiKeysDocsLink": "Dokumentation anzeigen",
     "approveUser": "Freigeben",
     "assignRoleFailed": "Rolle konnte nicht zugewiesen werden",
     "auditLogClearFilters": "Filter löschen",
     "auditLogEmpty": "Keine Audit-Protokolleinträge gefunden",
     "auditLogFailed": "Fehlgeschlagen",
     "auditLogFilterAction": "Aktion",
-    "auditLogFilterAll": "Alle",
     "auditLogFilterFrom": "Von",
     "auditLogFilterResourceType": "Ressourcentyp",
     "auditLogFilterStatus": "Status",
@@ -1416,7 +1422,6 @@
     "logLevel": "Protokollebene",
     "logLevelUpdateFailed": "Aktualisierung des Protokollniveaus fehlgeschlagen",
     "manageApiKeys": "API-Schlüssel",
-    "manageEditorBack": "Zurück zu {{username}}s Daten",
     "manageTabAccess": "Zugriff",
     "manageTabAccount": "Konto",
     "manageTabCredentials": "Anmeldeinformationen",
@@ -1493,7 +1498,6 @@
     "signupApproval": "Neue SSO-Konten genehmigen",
     "signupApprovalDesc": "Wenn sich jemand zum ersten Mal über SSO oder LDAP anmeldet, muss das Konto zunächst von einem Administrator genehmigt werden.",
     "sslCertExpiresAt": "Läuft am {{date}} ab",
-    "sslDocsLink": "SSL-Dokumentation anzeigen",
     "sslIssuer": "Ausgestellt von {{issuer}}",
     "sslManualCert": "Zertifikat (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1533,8 +1537,12 @@
     "youBadge": "SIE",
     "accessCount_one": "{{count}} Freigabe",
     "accessCount_other": "{{count}} Freigaben",
+    "apiKeysCount_other": "{{count}} Schlüssel",
     "inviteExpiresIn_one": "Läuft in {{count}} Tag ab",
     "inviteExpiresIn_other": "Läuft in {{count}} Tagen ab",
+    "rolesCount_other": "{{count}} Rollen",
+    "sessionsActive_other": "{{count}} aktiv",
+    "usersCount_other": "{{count}} Benutzer",
     "authTypeLocal": "Lokal",
     "authTypeDual": "Zweifaktor-Auth",
     "apiKeyScopeActionsRead": "Aktionen, nur Lesezugriff",
@@ -1550,7 +1558,11 @@
     "inviteState_used": "Aufgebraucht",
     "accessKind_host": "Host",
     "accessKind_folder": "Ordner",
-    "accessKind_credential": "Anmeldeinformationen"
+    "accessKind_credential": "Anmeldeinformationen",
+    "apiKeysDocsLink": "Dokumentation anzeigen",
+    "auditLogFilterAll": "Alle",
+    "manageEditorBack": "Zurück zu {{username}}s Daten",
+    "sslDocsLink": "SSL-Dokumentation anzeigen"
   },
   "newUi": {
     "sidebar": {
@@ -1615,7 +1627,6 @@
     },
     "import": "Importieren",
     "export": "Exportieren",
-    "reset": "Zurücksetzen",
     "resetAll": "Alles zurücksetzen",
     "range": "{{use}} ({{min}} bis {{max}})",
     "lowContrast": "{{fg}} auf {{bg}} ist schwer lesbar ({{ratio}} zu 1, benötigt 4,5)",
@@ -1694,7 +1705,11 @@
       "line-height": "Zeilenhöhe",
       "shadow-menu": "Menüs, Popovers und Tooltips",
       "shadow-dialog": "Dialoge"
-    }
+    },
+    "theme": "Design",
+    "preview": "Vorschau",
+    "changed": "Geändert",
+    "reset": "Zurücksetzen"
   },
   "plugins": {
     "capabilities": {
@@ -2269,8 +2284,6 @@
         "stopsWhenIdle": "Stoppt bei Inaktivität"
       },
       "afterUpdate": {
-        "intro": "Termix {{version}} wurde mit Plugins ausgeliefert. Diese Version enthält keine. Die von dir verwendeten Plugins kehren automatisch zurück, der Rest bleibt deaktiviert. Es wurde nichts gelöscht.",
-        "introNoVersion": "Ältere Versionen von Termix wurden mit Plugins ausgeliefert. Diese Version enthält keine. Die von dir verwendeten Plugins kehren automatisch zurück, der Rest bleibt deaktiviert. Es wurde nichts gelöscht.",
         "failed": "Konnte nicht zurückkehren",
         "failedHint": "Wiederholen, sobald der unten genannte Grund behoben ist.",
         "waiting": "Kehrt zurück",
@@ -2296,7 +2309,9 @@
         "pickFile": "Datei auswählen",
         "fileTaken_one": "Die Datei enthält {{count}} Plugin. Die wartenden werden wiederhergestellt.",
         "fileTaken_other": "Die Datei enthält {{count}} Plugins. Die wartenden werden wiederhergestellt.",
-        "fileFailed": "Die Datei konnte nicht verwendet werden: {{error}}"
+        "fileFailed": "Die Datei konnte nicht verwendet werden: {{error}}",
+        "intro": "Termix {{version}} wurde mit Plugins ausgeliefert. Diese Version enthält keine. Die von dir verwendeten Plugins kehren automatisch zurück, der Rest bleibt deaktiviert. Es wurde nichts gelöscht.",
+        "introNoVersion": "Ältere Versionen von Termix wurden mit Plugins ausgeliefert. Diese Version enthält keine. Die von dir verwendeten Plugins kehren automatisch zurück, der Rest bleibt deaktiviert. Es wurde nichts gelöscht."
       },
       "unmaintained": {
         "explain": "Das Termix-Team arbeitet nicht mehr an diesen Plugins. Sie lassen sich weiterhin installieren und ausführen, erhalten aber keine neuen Funktionen. Jemand aus der Community könnte eines übernehmen.",
@@ -2322,6 +2337,9 @@
     "framesFailed_one": "{{names}} konnte nicht geladen werden, daher sind seine Elemente ausgeblendet",
     "framesFailed_other": "{{count}} Plugins konnten nicht geladen werden, daher sind ihre Elemente ausgeblendet: {{names}}",
     "framesFailedReload": "Neu laden"
+  },
+  "communityThemes": {
+    "applied": "Angewendet"
   },
   "settings": {
     "secretSet": "Gesetzt",
@@ -2516,12 +2534,12 @@
       "confirmTabCloseHint": "Vor dem Schließen von Terminal-Tabs nachfragen",
       "showTabNumbers": "Tab-Nummern anzeigen",
       "showTabNumbersHint": "Zeigt eine Nummer auf jedem Tab an, um sie besser unterscheiden zu können",
-      "firstDashboard": "Dashboard",
       "firstLastTabs": "Geöffnete Tabs wiederherstellen",
       "firstPage": "Erste Seite",
       "firstPageHint": "Wählen Sie aus, was nach der Anmeldung geöffnet wird.",
       "tabs": "Tabs",
-      "window": "Fenster"
+      "window": "Fenster",
+      "firstDashboard": "Dashboard"
     },
     "sync": {
       "manage": "Synchronisierung verwalten",
@@ -2545,12 +2563,9 @@
       "appNameHint": "Der Name, der auf der Anmeldeseite angezeigt wird.",
       "brandingSaved": "Branding gespeichert",
       "colors": "Farben",
-      "copy": "Kopie erstellen",
-      "copyFrom": "Kopieren von",
       "copyName": "Kopie von {{name}}",
       "deleteOwnConfirm": "{{name}} löschen?",
       "edit": "Bearbeiten",
-      "editorHint": "Kopieren Sie ein Thema, um Farben und Größen zu bearbeiten.",
       "fontSize": "Schriftgröße",
       "forEveryone": "Für alle",
       "imported": "{{name}} importiert",
@@ -2581,7 +2596,11 @@
       "fontSm": "Klein",
       "fontMd": "Mittel",
       "fontLg": "Groß",
-      "fontXl": "Sehr groß"
+      "fontXl": "Sehr groß",
+      "replace": "Ersetzen",
+      "copy": "Kopie erstellen",
+      "copyFrom": "Kopieren von",
+      "editorHint": "Kopieren Sie ein Thema, um Farben und Größen zu bearbeiten."
     },
     "hosts": {
       "tags": "Host-Tags anzeigen",
@@ -2631,7 +2650,9 @@
     },
     "login": {
       "passkeys": "Passkeys",
-      "sso": "Single Sign-On"
+      "sso": "Single Sign-On",
+      "sessions": "Sitzungen",
+      "twoStep": "Zweistufige Anmeldung"
     },
     "place": {
       "about": "Über und Diagnose",
@@ -2669,7 +2690,9 @@
     "results": "Suchergebnisse",
     "saveFailed": "Änderungen konnten nicht gespeichert werden.",
     "security": {
-      "server": "Server"
+      "server": "Server",
+      "cancelChange": "Diese Änderung abbrechen?",
+      "adminWaitForced": "Auf dem Server mit {{name}} festgelegt."
     },
     "terminal": {
       "remoteDesktop": "Remotedesktop",
@@ -2762,7 +2785,8 @@
       "next": "Weiter",
       "page": "Seite {{page}}",
       "pageOf": "Seite {{page}} von {{pages}}"
-    }
+    },
+    "view": "Ansicht"
   },
   "fields": {
     "secretSaved": "Gespeichert. Tippen, um es zu ersetzen."
@@ -2776,10 +2800,16 @@
     "credentialCount_other": "{{count}} Anmeldeinformationen",
     "ipFamilyDesc": "Welche Adresse verwendet werden soll, wenn der Hostname sowohl IPv4- als auch IPv6-Adressen hat. Wird nicht über einen Jump-Host oder Proxy verwendet.",
     "ipFamilyLabel": "IP-Version",
-    "moreOptions": "Weitere Optionen",
     "proxyPathTarget": "Ziel",
     "cannotBeUndone": "Dies kann nicht rückgängig gemacht werden.",
-    "hostCopyName": "{{name}} (Kopie)"
+    "hostCopyName": "{{name}} (Kopie)",
+    "errorAddressRequired": "Eine Adresse ist erforderlich.",
+    "errorPortRange": "Verwenden Sie einen Port zwischen 1 und 65535.",
+    "ipFamilyPreferIpv4": "IPv4 bevorzugen",
+    "ipFamilyPreferIpv6": "IPv6 bevorzugen",
+    "ipFamilyIpv4": "Nur IPv4",
+    "ipFamilyIpv6": "Nur IPv6",
+    "moreOptions": "Weitere Optionen"
   },
   "rbac": {
     "roles": {
@@ -3056,10 +3086,8 @@
         "cloudflareTunnelClientSecretDesc": "Optionaler CF-Access-Client-Secret-Header für die Cloudflare Access-Authentifizierung.",
         "clipboardHttpWarning": "Die Zwischenablage konnte nicht gelesen werden. Einige Browser schränken den Zugriff auf die Zwischenablage außerhalb von HTTPS ein. Versuchen Sie stattdessen Strg+V oder stellen Sie Termix über HTTPS bereit.",
         "connecting": "Verbindung wird hergestellt...",
-        "connectionLost": "Verbindung unterbrochen",
         "requestAccess": "Zugriff anfordern",
         "verifyAccess": "Überprüfen",
-        "editHost": "Host bearbeiten",
         "connectionRejected": "Verbindung vom Server abgelehnt. Bitte überprüfe deine Authentifizierungsdaten und Netzwerk-Konfiguration.",
         "connectionTimeout": "Verbindungszeitüberschreitung",
         "hostKeyRejected": "SSH-Host-Schlüssel-Verifizierung fehlgeschlagen. Verbindung abgebrochen.",
@@ -3147,9 +3175,6 @@
           "connect": "Verbinden",
           "cancelled": "Kein Benutzername angegeben"
         },
-        "connectingTo": "Verbindung zu {{target}} wird hergestellt",
-        "connectionFailed": "Verbindung fehlgeschlagen",
-        "log": "Protokoll",
         "pasteLinesTitle": "Mehrere Zeilen einfügen?",
         "pasteLinesHint": "Diese Shell könnte jede Zeile sofort ausführen, sobald sie eingefügt wird.",
         "zoomIn": "Schriftgröße vergrößern",
@@ -3159,7 +3184,12 @@
         "find": "Suchen",
         "alt": "Alt",
         "powershell": "PowerShell",
-        "wsl": "WSL"
+        "wsl": "WSL",
+        "connectionLost": "Verbindung unterbrochen",
+        "editHost": "Host bearbeiten",
+        "connectingTo": "Verbindung zu {{target}} wird hergestellt",
+        "connectionFailed": "Verbindung fehlgeschlagen",
+        "log": "Protokoll"
       },
       "terminalToolbar": {
         "detachTmux": "tmux trennen",
@@ -3173,6 +3203,7 @@
         "tools": "Werkzeuge"
       },
       "history": {
+        "pickHost": "Host auswählen",
         "noTerminalSelected": "Kein Terminal ausgewählt",
         "noTerminalSelectedHint": "Öffnen Sie einen SSH-Terminal-Tab, um den Befehlsverlauf anzuzeigen",
         "searchPlaceholder": "Verlauf durchsuchen...",
@@ -4501,13 +4532,17 @@
       },
       "sftpTransfer": {
         "title": "SFTP",
+        "move": "Verschieben",
+        "copy": "Kopieren",
+        "moveTo": "Nach {{name}} verschieben",
+        "sendLabel": "An {{name}} senden",
+        "actionFailed": "Aktion fehlgeschlagen",
+        "destinationInsideSource": "Das Ziel kann sich nicht innerhalb des ausgewählten Quellpfads befinden.",
         "description": "Dateien zwischen zwei SSH-Hosts übertragen.",
         "sourceServer": "Quellserver",
         "destinationServer": "Zielserver",
         "selectHost": "Host auswählen",
         "noHostSelected": "Kein Host ausgewählt",
-        "move": "Verschieben",
-        "copy": "Kopieren",
         "upload": "Hochladen",
         "itemsSelected_one": "{{count}} Element ausgewählt",
         "itemsSelected_other": "{{count}} Elemente ausgewählt",
@@ -4532,15 +4567,13 @@
         "save": "Speichern",
         "folderCreated": "Ordner erstellt",
         "itemRenamed": "Element umbenannt",
-        "actionFailed": "Aktion fehlgeschlagen",
         "itemsDeleted_one": "{{count}} Element gelöscht",
         "itemsDeleted_other": "{{count}} Elemente gelöscht",
         "deleteFailed": "Löschen fehlgeschlagen",
         "permissionsUpdated": "Berechtigungen aktualisiert",
         "noRemoteSessionConnected": "Keine Remote-Sitzung verbunden",
         "failedToListFiles": "Dateiliste konnte nicht abgerufen werden",
-        "failedToRefresh": "Aktualisierung fehlgeschlagen",
-        "destinationInsideSource": "Das Ziel kann sich nicht innerhalb des ausgewählten Quellpfads befinden."
+        "failedToRefresh": "Aktualisierung fehlgeschlagen"
       },
       "hosts": {
         "fileManager": "Dateimanager",
@@ -4794,7 +4827,6 @@
           "fnToggle": "Funktionstasten",
           "zoomIn": "Vergrößern",
           "zoomOut": "Verkleinern",
-          "resetZoom": "Zoom zurücksetzen",
           "fitToScreen": "An Bildschirm anpassen",
           "switchToTrackpad": "Zum Trackpad-Modus wechseln (Ziehen zum Bewegen des Cursors, Tippen zum Klicken)",
           "switchToTouch": "Zum Touch-Modus wechseln (direkt tippen, wo Sie klicken möchten)",
@@ -4817,7 +4849,8 @@
             "paste": "Einfügen",
             "viewOnly": "Nur anzeigen",
             "keys": "Tasten",
-            "monitors": "Monitore"
+            "monitors": "Monitore",
+            "share": "Freigabe"
           },
           "hints": {
             "files": "Wird angezeigt, sobald das RDP-Laufwerk aktiv ist",
@@ -4852,7 +4885,9 @@
           "choicesReconnect": "Änderungen führen zu einer erneuten Verbindung der Sitzung",
           "fullScreen": "Vollbild",
           "exitFullScreen": "Vollbild beenden",
-          "monitor": "Monitor {{number}}"
+          "disconnect": "Trennen",
+          "monitor": "Monitor {{number}}",
+          "resetZoom": "Zoom zurücksetzen"
         },
         "disabled": "Remote Desktop ist deaktiviert. Ein Administrator kann es in den Einstellungen aktivieren.",
         "rustdesk": {
@@ -4891,7 +4926,6 @@
           "remoteApp": "RemoteApp",
           "clipboard": "Zwischenablage",
           "sessionRecording": "Sitzungsaufzeichnung",
-          "wakeOnLan": "Wake-on-LAN",
           "vncSettings": "VNC-Einstellungen",
           "terminalSettings": "Terminal-Einstellungen",
           "rdpPort": "RDP-Port",
@@ -4931,10 +4965,6 @@
           "workingDirectory": "Arbeitsverzeichnis",
           "arguments": "Argumente",
           "normalizeLineEndings": "Zeilenenden normalisieren",
-          "macAddress": "MAC-Adresse",
-          "broadcastAddress": "Broadcast-Adresse",
-          "udpPort": "UDP-Port",
-          "waitTimeS": "Wartezeit (s)",
           "driveName": "Laufwerksname",
           "ignoreCertificate": "Zertifikat ignorieren",
           "ignoreCertificateDesc": "Verbindungen zu Hosts mit selbstsignierten Zertifikaten zulassen",
@@ -4976,8 +5006,6 @@
           "enableTouchDesc": "Weiterleitung von Touch-Eingaben aktivieren | Nur mit externem guacd",
           "consoleSession": "Konsolensitzung",
           "consoleSessionDesc": "Mit der Konsole (Sitzung 0) statt einer neuen Sitzung verbinden",
-          "sendWolPacket": "WOL-Paket senden",
-          "sendWolPacketDesc": "Magic Packet senden, um diesen Host vor der Verbindung aufzuwecken",
           "disableCopy": "Kopieren deaktivieren",
           "disableCopyDesc": "Kopieren von Text aus der Remote-Sitzung verhindern",
           "disablePaste": "Einfügen deaktivieren",
@@ -5032,7 +5060,14 @@
           "ardPort": "ARD-Port",
           "ardPassword": "macOS-Passwort",
           "ardUsername": "macOS-Benutzername",
-          "ardLeaveBlank": "Leer lassen, wenn nur ein VNC-Passwort verwendet werden soll"
+          "ardLeaveBlank": "Leer lassen, wenn nur ein VNC-Passwort verwendet werden soll",
+          "wakeOnLan": "Wake-on-LAN",
+          "macAddress": "MAC-Adresse",
+          "broadcastAddress": "Broadcast-Adresse",
+          "udpPort": "UDP-Port",
+          "waitTimeS": "Wartezeit (s)",
+          "sendWolPacket": "WOL-Paket senden",
+          "sendWolPacketDesc": "Magic Packet senden, um diesen Host vor der Verbindung aufzuwecken"
         },
         "remoteDesktop": "Remotedesktop",
         "tabRdp": "RDP",
@@ -5466,6 +5501,7 @@
         "loadingStats": "Statistiken werden geladen...",
         "errorLoadingStats": "Fehler beim Laden der Statistiken",
         "noStatsAvailable": "Keine Statistiken verfügbar",
+        "usage": "Nutzung",
         "cpuUsage": "CPU-Auslastung",
         "current": "Aktuell",
         "memoryUsage": "Speicherauslastung",
@@ -5623,6 +5659,7 @@
         "updates": {
           "badge": "Aktualisierung",
           "update": "Container aktualisieren",
+          "updateAll": "Alle aktualisieren",
           "check": "Nach Updates suchen",
           "available": "{{count}} Updates verfügbar. Erneut prüfen",
           "found": "{{count}} Images haben Updates",
@@ -6259,7 +6296,12 @@
         }
       },
       "runsInTerminals_one": "Wird in {{count}} ausgewähltem Terminal ausgeführt",
-      "runsInTerminals_other": "Wird in {{count}} ausgewählten Terminals ausgeführt"
+      "runsInTerminals_other": "Wird in {{count}} ausgewählten Terminals ausgeführt",
+      "shareTo": "Benutzer und Rollen",
+      "picker": {
+        "selectAll": "Alles auswählen",
+        "noMatches": "Keine passenden Hosts"
+      }
     },
     "tunnels": {
       "hosts": {
@@ -6498,6 +6540,7 @@
         "notConfiguredHint": "Ein Administrator konfiguriert den X-Server für X11-Programme in den Einstellungen unter Tunneln, z. B. localhost:0, wobei VcXsrv oder XQuartz neben der Desktop-App ausgeführt wird.",
         "host": "Host",
         "pickHost": "Host auswählen",
+        "command": "Befehl",
         "commandPlaceholder": "Ein Programm, z. B. xclock oder virt-manager",
         "start": "Starten",
         "stop": "Stoppen",
@@ -6938,6 +6981,8 @@
           "showFailedLogins": "Fehlgeschlagene Anmeldeversuche anzeigen",
           "defaults": "Darstellungseinstellungen zurücksetzen",
           "sizeHint": "Die Breite wird in Raster-Spalten angegeben (von 12). Lassen Sie die Höhe leer, damit sie sich dem Inhalt anpasst.",
+          "size": "Größe",
+          "display": "Anzeige",
           "widthColumns": "Breite in Spalten",
           "height": "Höhe in px",
           "auto": "Automatisch",
@@ -7136,9 +7181,20 @@
         },
         "hostPage": {
           "totp": "Öffne Host-Metriken einmal, um dich bei diesem Host anzumelden.",
-          "failed": "Metriken von diesem Host konnten nicht gelesen werden."
+          "failed": "Metriken von diesem Host konnten nicht gelesen werden.",
+          "memory": "Arbeitsspeicher",
+          "disk": "Festplatte",
+          "network": "Netzwerk",
+          "uptime": "Betriebszeit",
+          "processes": "Prozesse",
+          "temperature": "Temperatur",
+          "load": "Last: {{load}}"
         },
-        "timeRange": "Zeitraum"
+        "timeRange": "Zeitraum",
+        "process": {
+          "copied": "Kopiert",
+          "send": "Senden"
+        }
       },
       "metricsHistory": {
         "download": "RX",
@@ -7365,6 +7421,7 @@
         "menuItem": "In Objektspeicher sichern",
         "title": "Hosts in Objektspeicher sichern",
         "loadFailed": "Die Sicherungskonfiguration konnte nicht geladen werden",
+        "retry": "Erneut versuchen",
         "needsStorage": "Installiere und aktiviere das Objektspeicher-Plugin und füge dort eine Anmeldung hinzu, um deine Hosts in einen Bucket zu sichern.",
         "noAccounts": "Füge zuerst eine S3- oder andere Objektspeicher-Anmeldung im Objektspeicher-Plugin hinzu.",
         "where": "Wo",
@@ -7426,6 +7483,7 @@
           "securecrt": "Verwende in SecureCRT „Tools, Export Settings“ und wähle die XML-Datei, oder wähle deinen Config/Sessions-Ordner.",
           "mremoteng": "Wähle confCons.xml aus dem mRemoteNG-Ordner in AppData. Gespeicherte Passwörter werden mit übernommen."
         },
+        "files": "Dateien",
         "pickFiles": "Dateien auswählen",
         "pickFolder": "Ordner auswählen",
         "filesPicked_one": "{{count}} Datei",
@@ -7460,12 +7518,12 @@
         "file": "Datei",
         "pick": "Datei auswählen",
         "importing": "Importiere...",
-        "cancel": "Abbrechen",
         "moreErrors_one": "und {{count}} weiteres Problem",
         "moreErrors_other": "und {{count}} weitere Probleme",
         "jsonHint": "Wählen Sie eine Termix-JSON-Datei aus. Hosts, die Sie bereits mit derselben Adresse, demselben Port und demselben Benutzernamen haben, werden übersprungen. Bis zu 100 Hosts auf einmal.",
         "jsonOverwriteHint": "Wählen Sie eine Termix-JSON-Datei aus. Hosts, die Sie bereits mit derselben Adresse, demselben Port und demselben Benutzernamen haben, werden aktualisiert. Bis zu 100 Hosts auf einmal.",
-        "sshHint": "Wählen Sie eine OpenSSH-Konfigurationsdatei aus. Jeder Host-Eintrag wird zu einem Host."
+        "sshHint": "Wählen Sie eine OpenSSH-Konfigurationsdatei aus. Jeder Host-Eintrag wird zu einem Host.",
+        "cancel": "Abbrechen"
       }
     },
     "sso": {
@@ -8035,6 +8093,7 @@
         "connected": "Verbunden",
         "disconnected": "Getrennt",
         "reconnect": "Erneut verbinden",
+        "show": "Anzeigen",
         "sectionOpen": "Offen",
         "sectionBackground": "Hintergrund",
         "backgroundDesc": "Sitzungen bleiben {{minutes}} Minuten nach der Trennung erhalten und können erneut verbunden werden.",
@@ -8167,13 +8226,9 @@
       "newUi": {
         "sidebar": {
           "quickConnect": {
-            "where": "Wo",
-            "who": "Wer",
-            "hostLabel": "Host",
             "hostPlaceholder": "192.168.1.1 oder example.com",
             "portLabel": "Port",
             "usernamePlaceholder": "Benutzername",
-            "authLabel": "Auth",
             "passwordLabel": "Passwort",
             "passwordPlaceholder": "Passwort",
             "privateKeyLabel": "Privater Schlüssel",
@@ -8186,7 +8241,11 @@
             "connectToAction": "Mit {{name}} verbinden",
             "sshProtocol": "SSH",
             "noTarget": "Nichts Installiertes kann mit diesem Host-Typ verbinden",
-            "loadingTargets": "Verbindungsmöglichkeiten werden geladen..."
+            "loadingTargets": "Verbindungsmöglichkeiten werden geladen...",
+            "where": "Wo",
+            "who": "Wer",
+            "hostLabel": "Host",
+            "authLabel": "Auth"
           },
           "keybindings": {
             "description": "Tasten an Aktionen im Terminal und in der App binden oder die integrierten Tastenkürzel ändern.",
@@ -8325,7 +8384,6 @@
             "apiKeyCreatedWarning": "Schlüssel erstellt. Kopieren Sie ihn jetzt, er wird nicht noch einmal angezeigt.",
             "copyApiKey": "API-Schlüssel kopieren",
             "copiedToClipboard": "In die Zwischenablage kopiert",
-            "apiKeyCount_one": "{{count}} Schlüssel",
             "apiKeyCount_other": "{{count}} Schlüssel",
             "newKey": "Neuer Schlüssel",
             "noApiKeys": "Noch keine API-Schlüssel vorhanden.",
@@ -8386,7 +8444,8 @@
             "profileSaveFailed": "Speichern fehlgeschlagen",
             "keepWebLogins": "Web-Anmeldungen nach Neustart beibehalten",
             "keepWebLoginsDesc": "Im App angezeigte Webseiten bleiben nach einem Neustart von Termix angemeldet, bis die Sitzung auf der Website endet. Das Abmelden von Termix löscht diese. Cookies werden verschlüsselt, andere Website-Daten bleiben im App-Datenordner.",
-            "keepWebLoginsUnavailable": "Dieses Gerät verfügt über keinen geschützten Speicher, daher werden Web-Anmeldungen nur bis zum Schließen von Termix beibehalten."
+            "keepWebLoginsUnavailable": "Dieses Gerät verfügt über keinen geschützten Speicher, daher werden Web-Anmeldungen nur bis zum Schließen von Termix beibehalten.",
+            "apiKeyCount_one": "{{count}} Schlüssel"
           }
         }
       },
@@ -8556,7 +8615,6 @@
         "clearChoice": "Löschen",
         "proxyPathTarget": "Ziel",
         "hostCopyName": "{{name}} (Kopie)",
-        "moreOptions": "Weitere Optionen",
         "moreOptionsHint": "Proxy, Jump-Hosts, Port Knocking, Keepalive, Statusprüfungen und der Ein-/Ausschalter für jede App. Die meisten Hosts benötigen diese nicht.",
         "folderAndTags": "Ordner, Tags und Notizen",
         "ipFamilyLabel": "IP-Version",
@@ -8564,7 +8622,8 @@
         "ipFamilyPreferIpv6": "IPv6 bevorzugen",
         "ipFamilyIpv4": "Nur IPv4",
         "ipFamilyIpv6": "Nur IPv6",
-        "ipFamilyDesc": "Welche Adresse verwendet werden soll, wenn der Hostname sowohl IPv4- als auch IPv6-Adressen hat. Wird nicht über einen Jump-Host oder Proxy verwendet."
+        "ipFamilyDesc": "Welche Adresse verwendet werden soll, wenn der Hostname sowohl IPv4- als auch IPv6-Adressen hat. Wird nicht über einen Jump-Host oder Proxy verwendet.",
+        "moreOptions": "Weitere Optionen"
       },
       "permissions": {
         "branding": {
@@ -8601,7 +8660,6 @@
         "modeDesc": "Wo Docker, Dateien und andere Werkzeug-Buttons sich öffnen. Die Host-Seite fasst alle Werkzeuge für einen Host in einem Tab zusammen. Bei „Nur Host-Seite“ haben Host-Zeilen keine Verbindungs-Buttons und ein Klick öffnet die Seite des Hosts.",
         "modeTab": "Eigener Tab",
         "modePage": "Die Host-Seite",
-        "rowButtons": "Schaltflächen in Host-Zeilen",
         "modeOnly": "Nur die Host-Seite",
         "clickOpens": "Zu öffnendes Tool",
         "hostClickSettings": "Klick auf einen Host",
@@ -8611,16 +8669,69 @@
         "clickOpensDesc": "Was ein Klick auf einen Host ausführt. Wählen Sie für einen einzelnen Host im Menü eine andere Option.",
         "clickAuto": "Die erste Verbindungsmethode",
         "useDefaultNamed": "Standard ({{name}})",
-        "useDefaultButtons": "Standard-Schaltflächen verwenden",
-        "perHostHint": "Um sie für einen einzelnen Host zu ändern, verwenden Sie im Menü die Option „Schaltflächen in Host-Zeilen“.",
         "moreTools": "Weitere Tools",
-        "more": "Mehr"
+        "more": "Mehr",
+        "rowButtons": "Schaltflächen in Host-Zeilen",
+        "useDefaultButtons": "Standard-Schaltflächen verwenden",
+        "perHostHint": "Um sie für einen einzelnen Host zu ändern, verwenden Sie im Menü die Option „Schaltflächen in Host-Zeilen“."
       }
     },
     "classic-themes": {
       "plugin": {
         "name": "Klassische Designs",
         "description": "Dunkle und helle Themen, die dem System folgen, sowie Themendateien für Ihre eigenen Farben."
+      }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Cloud-Anbieter"
+      },
+      "permissions": {
+        "view": {
+          "title": "Cloud-Konten anzeigen"
+        },
+        "manage": {
+          "title": "Cloud-Konten verwalten"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Access Key ID",
+        "secretAccessKey": "Geheimer Zugriffsschlüssel",
+        "service": "Dienst",
+        "tenantId": "Mandanten-ID",
+        "clientId": "Client-ID",
+        "clientSecret": "Client-Geheimnis",
+        "subscriptionId": "Abonnement-ID",
+        "serviceAccount": "Dienstkontoschlüssel (JSON)",
+        "token": "API-Token",
+        "tenancyId": "Tenancy-OCID",
+        "userId": "Benutzer-OCID",
+        "fingerprint": "API-Schlüssel-Fingerabdruck",
+        "privateKey": "Privater Schlüssel (PEM)",
+        "secretKey": "Geheimer Schlüssel",
+        "address": "Zu verwendende Adresse"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 und Lightsail"
+      },
+      "addresses": {
+        "public-first": "Öffentlich, sonst privat",
+        "public": "Nur öffentlich",
+        "private": "Nur privat"
       }
     },
     "homepage": {
@@ -8970,7 +9081,8 @@
         "headscale": "Headscale"
       },
       "fields": {
-        "apiKey": "API-Schlüssel"
+        "apiKey": "API-Schlüssel",
+        "address": "Zu verwendende Adresse"
       }
     },
     "opkssh": {
@@ -9055,6 +9167,7 @@
         "provisioner": "Name des OIDC-Provisioners",
         "requireUsername": "Benutzernamen des Hosts im Zertifikat erforderlich machen",
         "requireUsernameHint": "Deaktivieren Sie diese Option, wenn Ihre CA andere Prinzipalien im Zertifikat speichert und der Server diese auf den Anmeldenamen abbildet, z. B. mit AuthorizedPrincipalsFile.",
+        "editTitle": "{{name}} bearbeiten",
         "required": "Erforderlich"
       },
       "hosts": {},
@@ -9240,7 +9353,14 @@
         "unlockedAs": "Entsperrt als {{email}} bis {{until}}",
         "retry": "Entsperrt. Verbinden Sie sich erneut mit dem Host.",
         "none": "Kein Vault zum Entsperren",
-        "noneHint": "Bitten Sie einen Administrator, eine Bitwarden- oder Vaultwarden-Quelle hinzuzufügen, bei der sich jeder Benutzer einzeln anmeldet."
+        "noneHint": "Bitten Sie einen Administrator, eine Bitwarden- oder Vaultwarden-Quelle hinzuzufügen, bei der sich jeder Benutzer einzeln anmeldet.",
+        "failed": "Anmeldung fehlgeschlagen"
+      },
+      "name": "Anzeigename",
+      "editTitle": "{{name}} bearbeiten",
+      "editor": {
+        "password": "Passwort",
+        "passphrase": "Schlüssel-Passphrase (Optional)"
       },
       "kdbxUrlLabel": "Dateiadresse",
       "awsEndpointLabel": "Endpunkt",
@@ -9287,6 +9407,9 @@
         "roleMap": "Gruppenrollen",
         "roleMapDesc": "Eine Gruppe:Rolle pro Zeile. Die Gruppe kann ihr cn oder die vollständige DN sein. Benutzer erhalten die Rolle bei der Anmeldung, solange sie in der Gruppe sind, und verlieren sie, sobald sie diese verlassen. Erfordert eine Gruppensuchbasis."
       },
+      "test": {
+        "connect": "Verbindung fehlgeschlagen"
+      },
       "plugin": {
         "name": "LDAP",
         "description": "Melden Sie sich mit Ihrem LDAP- oder Active Directory-Benutzernamen und Passwort an."
@@ -9306,12 +9429,16 @@
             "label": "„Angemeldet bleiben“ erlauben",
             "description": "Deaktiviert blendet die Option „Gerät merken“ beim Anmelden aus und ignoriert zuvor gemerkte Geräte, sodass bei jeder Anmeldung nach dem zweiten Faktor gefragt wird."
           },
+          "newDeviceNotice": {
+            "label": "Benachrichtigung bei neuer Geräteanmeldung",
+            "description": "Benachrichtige Benutzer, wenn sich jemand mit ihrem Konto von einem bisher unbekannten Gerät anmeldet. Jeder Benutzer kann diese Funktion individuell deaktivieren."
+          },
           "secondFactor": {
+            "label": "Zwei-Faktor-Authentifizierung erforderlich",
             "description": "Personen ohne zweiten Faktor müssen diesen nach der Anmeldung einrichten, bevor sie Termix nutzen können. Eine Anmeldung mit einem Passkey über PIN oder Fingerabdruck zählt als zweiter Faktor.",
             "off": "Aus",
             "newDevice": "Auf einem neuen Gerät",
-            "always": "Bei jeder Anmeldung",
-            "label": "Zwei-Faktor-Authentifizierung erforderlich"
+            "always": "Bei jeder Anmeldung"
           },
           "connectFactor": {
             "label": "Vor der Verbindung nach einem zweiten Faktor fragen",
@@ -9327,6 +9454,12 @@
         "host": {
           "requireConnectFactor": {
             "label": "Vor der Verbindung nach einem zweiten Faktor fragen"
+          }
+        },
+        "user": {
+          "newDeviceNotice": {
+            "label": "Benachrichtige mich bei neuer Geräteanmeldung",
+            "description": "Erhalte eine Benachrichtigung, wenn sich jemand mit deinem Konto von einem bisher unbekannten Gerät anmeldet."
           }
         }
       }
@@ -9366,7 +9499,51 @@
       },
       "forwarding": {
         "token": "Bearer-Token",
-        "alertHint": "Sende eine Benachrichtigung an Administratoren, wenn der Collector keine Einträge mehr annimmt, und erneut, wenn er wieder funktioniert."
+        "alertHint": "Sende eine Benachrichtigung an Administratoren, wenn der Collector keine Einträge mehr annimmt, und erneut, wenn er wieder funktioniert.",
+        "on": "Ein"
+      }
+    },
+    "web-endpoint": {
+      "settings": {
+        "admin": {
+          "allowServerTargets": {
+            "label": "Termix den direkten Zugriff auf Hosts erlauben"
+          }
+        }
+      },
+      "tab": {
+        "noHost": "Kein Host ausgewählt",
+        "editHost": "Host bearbeiten",
+        "back": "Zurück",
+        "reload": "Neu laden",
+        "requestAccess": "Zugriff anfordern",
+        "verifyAccess": "Bestätige deine Identität"
+      },
+      "refused": {
+        "hostKeyNew": "Der SSH-Schlüssel dieses Hosts ist noch nicht vertrauenswürdig. Öffnen Sie einmal ein Terminal zu diesem Host, um ihn zu überprüfen und zu vertrauen, und versuchen Sie es dann hier erneut.",
+        "hostKeyChanged": "Der SSH-Schlüssel dieses Hosts hat sich geändert. Öffnen Sie ein Terminal für diesen Host, um den neuen Schlüssel zu überprüfen und zu akzeptieren, und versuchen Sie es dann hier erneut."
+      },
+      "signIn": {
+        "username": "Benutzername",
+        "password": "Passwort"
+      },
+      "form": {
+        "name": "Anzeigename",
+        "path": "Pfad",
+        "routes": {
+          "auto": "Automatisch"
+        }
+      }
+    },
+    "serial": {
+      "connection": "Verbindung",
+      "connect": "Verbinden",
+      "refreshPorts": "Ports aktualisieren",
+      "parity": {
+        "none": "Keine"
+      },
+      "flowControl": {
+        "none": "Keine"
       }
     },
     "session-recording": {
@@ -9374,7 +9551,32 @@
         "name": "Sitzungsaufzeichnung"
       },
       "live": {
-        "on": "Aufnahme"
+        "on": "Aufnahme",
+        "requiredHint": "Ein Administrator hat die Aufzeichnung für diesen Host als obligatorisch festgelegt"
+      },
+      "list": {
+        "title": "Aufzeichnungen",
+        "type": "Typ",
+        "started": "Gestartet",
+        "size": "Größe",
+        "everyone": "Alle",
+        "onHold": "Vorübergehend geschützt",
+        "holdOn": "Vorübergehend schützen",
+        "holdOff": "Schutz aufheben",
+        "delete": "Löschen",
+        "retry": "Erneut versuchen"
+      },
+      "player": {
+        "copied": "Kopiert",
+        "copyLink": "Link kopieren",
+        "linkCopied": "Link kopiert",
+        "verify": "Auf Änderungen prüfen"
+      },
+      "access": {
+        "time": "Wann"
+      },
+      "export": {
+        "title": "Exportieren"
       },
       "permissions": {
         "view": {
@@ -9423,56 +9625,34 @@
         }
       }
     },
-    "cloud-providers": {
-      "plugin": {
-        "name": "Cloud-Anbieter"
+    "proxmox": {
+      "console": "Konsole",
+      "refresh": "Aktualisieren",
+      "retry": "Erneut versuchen",
+      "columns": {
+        "name": "Anzeigename",
+        "type": "Typ",
+        "state": "Status",
+        "node": "Knoten"
+      },
+      "state": {
+        "running": "Aktiv",
+        "stopped": "Gestoppt",
+        "paused": "Pausiert",
+        "working": "Wird verarbeitet"
+      },
+      "actions": {
+        "start": "Starten",
+        "shutdown": "Herunterfahren"
+      },
+      "import": {
+        "menuItem": "Aus Proxmox importieren"
       },
       "permissions": {
-        "view": {
-          "title": "Cloud-Konten anzeigen"
-        },
-        "manage": {
-          "title": "Cloud-Konten verwalten"
+        "guests": {
+          "title": "Proxmox-Gäste verwalten",
+          "description": "Starte, stoppe und starte VMs und Container auf Proxmox-Knoten neu, die du bearbeiten kannst."
         }
-      },
-      "providers": {
-        "aws": "Amazon Web Services",
-        "azure": "Microsoft Azure",
-        "gcp": "Google Cloud",
-        "digitalocean": "DigitalOcean",
-        "hetzner": "Hetzner Cloud",
-        "linode": "Linode (Akamai)",
-        "vultr": "Vultr",
-        "oracle": "Oracle Cloud",
-        "scaleway": "Scaleway",
-        "upcloud": "UpCloud"
-      },
-      "fields": {
-        "accessKeyId": "Access Key ID",
-        "secretAccessKey": "Geheimer Zugriffsschlüssel",
-        "service": "Dienst",
-        "tenantId": "Mandanten-ID",
-        "clientId": "Client-ID",
-        "clientSecret": "Client-Geheimnis",
-        "subscriptionId": "Abonnement-ID",
-        "serviceAccount": "Dienstkontoschlüssel (JSON)",
-        "token": "API-Token",
-        "tenancyId": "Tenancy-OCID",
-        "userId": "Benutzer-OCID",
-        "fingerprint": "API-Schlüssel-Fingerabdruck",
-        "privateKey": "Privater Schlüssel (PEM)",
-        "secretKey": "Geheimer Schlüssel",
-        "address": "Zu verwendende Adresse"
-      },
-      "services": {
-        "ec2": "EC2",
-        "lightsail": "Lightsail",
-        "both": "EC2 und Lightsail"
-      },
-      "addresses": {
-        "public-first": "Öffentlich, sonst privat",
-        "public": "Nur öffentlich",
-        "private": "Nur privat"
       }
     },
     "session-sharing": {
@@ -9488,11 +9668,13 @@
       },
       "dialog": {
         "title": "Sitzung teilen",
+        "password": "Passwort",
         "create": "Link erstellen",
         "failed": "Fehler beim Erstellen der Freigabe",
         "link": "Link",
         "someone": "Benutzer",
         "copied": "Link in die Zwischenablage kopiert",
+        "copyFailed": "Link konnte nicht kopiert werden",
         "current": "Aktive Freigaben",
         "endFailed": "Fehler beim Widerrufen der Freigabe"
       },
@@ -9538,7 +9720,24 @@
         "staging": "Let's Encrypt (Staging)",
         "custom": "Benutzerdefiniertes ACME-Verzeichnis"
       },
-      "directory": "ACME-Verzeichnis-URL"
+      "directory": "ACME-Verzeichnis-URL",
+      "turnOff": "Deaktivieren"
+    },
+    "wake-on-lan": {
+      "wake": "Starten",
+      "form": {
+        "server": "Der Termix-Server"
+      },
+      "settings": {
+        "host": {
+          "macAddress": {
+            "label": "MAC-Adresse"
+          },
+          "broadcastAddress": {
+            "label": "Broadcast-Adresse"
+          }
+        }
+      }
     }
   },
   "jobs": {
@@ -9653,7 +9852,6 @@
     "duplicateTab": "Tab duplizieren",
     "pin": "An Seitenleiste anheften",
     "unpin": "Loslösen",
-    "morePages": "Weitere Seiten",
     "pluginPages": "Plugin-Seiten",
     "findAnything": "Alles suchen",
     "addHost": "Neuer Host",
@@ -9664,7 +9862,7 @@
     "hostMenu": "Host-Menü",
     "connected": "verbunden",
     "disconnected": "getrennt",
-    "connectedSince": "Verbunden seit {{time}}",
+    "address": "Adresse",
     "copyAddress": "Adresse kopieren",
     "reconnect": "Erneut verbinden",
     "disconnect": "Verbindung trennen",
@@ -9700,24 +9898,18 @@
       "placement": "Positionierung",
       "tabBar": "Tab-Leiste",
       "tabBarDesc": "Zeigt offene Seiten und Hosts oben an.",
+      "preview": "Vorschau",
       "toolRow": "Host-Werkzeuge",
       "toolRowDesc": "Platzieren Sie Werkzeuge über oder neben dem aktiven Host.",
-      "toolRowTop": "Obere Reihe",
-      "toolRowLeft": "Linke Liste",
       "sidebarSide": "Seitenleistenposition",
       "sidebarSideDesc": "Wählen Sie, auf welcher Seite der Host-Baum angezeigt wird.",
       "left": "Links",
       "right": "Rechts",
-      "pageList": "Seiten",
-      "pageListDesc": "Wählen Sie aus, wie Seiten über den Hosts angezeigt werden.",
-      "pageListList": "Seitenliste",
-      "pageListButton": "Schaltfläche „Weitere Seiten“",
       "firstTool": "Erstes Werkzeug",
       "firstToolDesc": "Wählen Sie aus, was beim Auswählen eines Hosts geöffnet wird.",
       "firstToolDefault": "Host-Standard",
       "show": "Sichtbarkeit",
       "pinnedPages": "Angeheftete Seiten",
-      "pinnedPagesDesc": "Zeigt die angehefteten Seiten an.",
       "openInTree": "Offene Elemente",
       "openInTreeDesc": "Markiert offene Hosts und listet offene Seiten auf.",
       "bottomBar": "Untere Leiste",
@@ -9728,12 +9920,22 @@
       "pluginBadgesDesc": "Zeigt Plugin-Indikatoren in den Host-Zeilen an.",
       "hostMenuButton": "Host-Menü-Schaltfläche",
       "hostMenuButtonDesc": "Eine Schaltfläche in jeder Host-Zeile, die das gleiche Menü öffnet wie ein Rechtsklick.",
-      "phoneNote": "Telefone verwenden die Host-Liste im Vollbildmodus."
+      "phoneNote": "Telefone verwenden die Host-Liste im Vollbildmodus.",
+      "toolRowTop": "Obere Reihe",
+      "toolRowLeft": "Linke Liste",
+      "pageList": "Seiten",
+      "pageListDesc": "Wählen Sie aus, wie Seiten über den Hosts angezeigt werden.",
+      "pageListList": "Seitenliste",
+      "pageListButton": "Schaltfläche „Weitere Seiten“",
+      "pinnedPagesDesc": "Zeigt die angehefteten Seiten an."
     },
     "delayMs": "{{ms}} ms",
-    "delay": "Verzögerung {{ms}} ms",
     "updateReady": "Update bereit",
-    "whatsNew": "Was ist neu"
+    "whatsNew": "Was ist neu",
+    "sync": "Synchronisierung",
+    "morePages": "Weitere Seiten",
+    "connectedSince": "Verbunden seit {{time}}",
+    "delay": "Verzögerung {{ms}} ms"
   },
   "hostTools": {
     "connectFromDesktop": "Verbinden von (Desktop)",
@@ -9757,13 +9959,10 @@
     "discard": "Verwerfen",
     "fixErrors_one": "Beheben Sie {{count}} Problem, um zu speichern",
     "fixErrors_other": "Beheben Sie {{count}} Probleme, um zu speichern",
-    "hasErrors": "Hat Probleme",
     "hostGone": "Dieser Host existiert nicht mehr",
     "jumpNumber": "Jump-Host {{number}}",
     "keyFromFile": "Aus Datei laden",
-    "nameOptional": "Name (optional)",
     "otherMethods": "Andere Methoden",
-    "parts": "Host-Einstellungen",
     "passwordOptional": "Passwort (optional)",
     "path": "Pfad",
     "port": "Port",
@@ -9772,8 +9971,6 @@
     "removeTag": "Tag {{tag}} entfernen",
     "saveAndConnect": "Speichern und verbinden",
     "shareHost": "Host teilen",
-    "type": "Typ",
-    "types": "Verbindungstypen",
     "variableName": "Name",
     "variableValue": "Wert",
     "test": {
@@ -9800,7 +9997,13 @@
       "tunnels": "Tunnel",
       "network": "Jump-Hosts und Proxy",
       "sharing": "Freigabe"
-    }
+    },
+    "pinToTop": "Oben anheften",
+    "hasErrors": "Hat Probleme",
+    "nameOptional": "Name (optional)",
+    "parts": "Host-Einstellungen",
+    "type": "Typ",
+    "types": "Verbindungstypen"
   },
   "sharing": {
     "deviceLogin": {
@@ -9810,6 +10013,25 @@
   },
   "uiFont": {
     "label": "Schriftart der Oberfläche",
-    "hint": "Ändert die Schriftart der Anwendungsoberfläche. Terminalprofile behalten ihre eigenen Schriftarteinstellungen."
+    "hint": "Ändert die Schriftart der Anwendungsoberfläche. Terminalprofile behalten ihre eigenen Schriftarteinstellungen.",
+    "custom": "Benutzerdefiniert"
+  },
+  "hostSources": {
+    "name": "Anzeigename",
+    "type": "Typ",
+    "pickHost": "Host auswählen",
+    "syncing": "Synchronisiere",
+    "never": "Noch nicht synchronisiert",
+    "syncNow": "Jetzt synchronisieren",
+    "source": "Quelle",
+    "editTitle": "{{name}} bearbeiten",
+    "login": "Anmelden",
+    "sync": "Synchronisierung",
+    "gone": {
+      "keep": "Host behalten",
+      "delete": "Host löschen"
+    },
+    "willLink": "Links zu {{name}}",
+    "noMatch": "Keine Übereinstimmung"
   }
 }

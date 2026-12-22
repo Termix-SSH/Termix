@@ -16,15 +16,14 @@
     "online": "Онлайн",
     "offline": "Офлайн",
     "unknown": "Статус невідомий",
-    "liveCards": "Живі картки",
-    "liveCardsHint": "Статистика та інші картки, що отримують дані з хоста.",
-    "showLiveCards": "Показати живі картки",
     "containers": "Контейнери",
     "noContainers": "Контейнерів немає",
-    "showContainers": "Показати контейнери",
     "openDocker": "Відкрити Docker",
+    "kernel": "Ядро",
+    "tools": "Інструменти",
     "move": "Перемістити в папку",
     "addTag": "Додати мітку",
+    "importExport": "Імпорт / Експорт",
     "saveFailed": "Не вдалося зберегти зміни хоста",
     "deleteSelected": "Видалити {{count}} вибраних хостів?",
     "name": "Назва",
@@ -42,7 +41,11 @@
     "import": "Імпорт",
     "empty": "Хостів ще немає",
     "noMatch": "Не знайдено відповідних хостів",
-    "selected": "Вибрано ({{count}})"
+    "selected": "Вибрано ({{count}})",
+    "liveCards": "Живі картки",
+    "liveCardsHint": "Статистика та інші картки, що отримують дані з хоста.",
+    "showLiveCards": "Показати живі картки",
+    "showContainers": "Показати контейнери"
   },
   "connection": {
     "retryingIn": "Повторна спроба через {{seconds}} с ({{attempt}}/{{max}})",
@@ -52,9 +55,12 @@
     "failed": "Не вдалося підключитися",
     "failedRetrying": "Підключення не вдалося, повторна спроба",
     "retryNow": "Спробувати знову",
-    "log": "Журнал",
     "logEmpty": "Журнал порожній",
-    "copyLog": "Копіювати журнал"
+    "copyLog": "Копіювати журнал",
+    "retry": "Повторити",
+    "cancel": "Скасувати",
+    "editHost": "Редагувати хост",
+    "log": "Журнал"
   },
   "credentials": {
     "folders": "Теки",
@@ -174,8 +180,6 @@
     "columnUsedBy": "Використовується",
     "copyPublicKey": "Копіювати відкритий ключ",
     "deleteSelected_one": "Видалити {{count}} облікові дані?",
-    "deleteSelected_few": "Видалити {{count}} облікові дані?",
-    "deleteSelected_many": "Видалити {{count}} облікових даних?",
     "deleteSelected_other": "Видалити {{count}} облікових даних?",
     "deployTitle": "Розгорнути відкритий ключ на хості",
     "deployHost": "Хост",
@@ -189,8 +193,6 @@
     "emptyHint": "Ще немає облікових даних. Додайте один, щоб входити на багато хостів з одним паролем або ключем.",
     "noMatch": "Нічого не знайдено",
     "hostCount_one": "{{count}} хост",
-    "hostCount_few": "{{count}} хости",
-    "hostCount_many": "{{count}} хостів",
     "hostCount_other": "{{count}} хостів",
     "keyKind": "Тип ключа",
     "loadFailed": "Не вдалося завантажити облікові дані",
@@ -206,12 +208,18 @@
       "key": "Ключ",
       "certificate": "Сертифікат"
     },
-    "deployNewKey": "Ключ хоста ще не довірений. Підключіться до хоста один раз, щоб перевірити його, а потім спробуйте знову."
+    "deployNewKey": "Ключ хоста ще не довірений. Підключіться до хоста один раз, щоб перевірити його, а потім спробуйте знову.",
+    "sectionGeneral": "Загальні",
+    "deleteSelected_few": "Видалити {{count}} облікові дані?",
+    "deleteSelected_many": "Видалити {{count}} облікових даних?",
+    "hostCount_few": "{{count}} хости",
+    "hostCount_many": "{{count}} хостів"
   },
   "versionCheck": {
     "updateLinkLabel": "Доступне оновлення. Відкрити примітки до випуску на GitHub"
   },
   "common": {
+    "actions": "Дії",
     "showPassword": "Показати пароль",
     "hidePassword": "Сховати пароль",
     "scrollTabsLeft": "Прокрутити вкладки вліво",
@@ -273,7 +281,8 @@
     "selectRow": "Вибрати рядок",
     "resizeColumn": "Змінити розмір стовпця",
     "next": "Далі",
-    "previous": "Назад"
+    "previous": "Назад",
+    "logout": "Вийти"
   },
   "firstRun": {
     "label": "Перший запуск",
@@ -337,26 +346,27 @@
     "connections": "З'єднання",
     "reconnectDisconnectedTerminals": "Підключити всі відключені термінали",
     "reconnectingTerminals_one": "Підключення {{count}} термінала",
-    "reconnectingTerminals_few": "Підключення {{count}} терміналів",
-    "reconnectingTerminals_many": "Підключення {{count}} терміналів",
     "reconnectingTerminals_other": "Підключення {{count}} терміналів",
     "noDisconnectedTerminals": "Немає відключених терміналів, готових до підключення",
     "reconnectTerminalsFailed_one": "Не вдалося запустити підключення {{count}} термінала",
-    "reconnectTerminalsFailed_few": "Не вдалося запустити підключення {{count}} терміналів",
-    "reconnectTerminalsFailed_many": "Не вдалося запустити підключення {{count}} терміналів",
     "reconnectTerminalsFailed_other": "Не вдалося запустити підключення {{count}} терміналів",
     "fullscreenUnsupported": "Повноекранний режим не підтримується цим браузером",
     "fullscreenFailed": "Не вдалося перемкнути повноекранний режим",
     "confirmCloseHost": "Закрити {{host}}?",
     "hiddenCount_one": "{{count}} приховано",
-    "hiddenCount_few": "{{count}} приховано",
-    "hiddenCount_many": "{{count}} приховано",
     "hiddenCount_other": "{{count}} приховано",
     "settings": "Налаштування",
     "manage": "Керування",
     "plugins": "Плагіни",
     "moveUp": "Перемістити вгору",
-    "moveDown": "Перемістити вниз"
+    "moveDown": "Перемістити вниз",
+    "theme": "Тема",
+    "reconnectingTerminals_few": "Підключення {{count}} терміналів",
+    "reconnectingTerminals_many": "Підключення {{count}} терміналів",
+    "reconnectTerminalsFailed_few": "Не вдалося запустити підключення {{count}} терміналів",
+    "reconnectTerminalsFailed_many": "Не вдалося запустити підключення {{count}} терміналів",
+    "hiddenCount_few": "{{count}} приховано",
+    "hiddenCount_many": "{{count}} приховано"
   },
   "hosts": {
     "hosts": "Хости",
@@ -408,8 +418,6 @@
     "keepEditing": "Продовжити редагування",
     "discardChanges": "Відмінити зміни",
     "movedToFolder_one": "Переміщено {{count}} хост до «{{folder}}»",
-    "movedToFolder_few": "Переміщено {{count}} хости до «{{folder}}»",
-    "movedToFolder_many": "Переміщено {{count}} хостів до «{{folder}}»",
     "movedToFolder_other": "Переміщено {{count}} хоста до «{{folder}}»",
     "editHostTooltip": "Редагувати хост",
     "behavior": "Поведінка",
@@ -610,8 +618,6 @@
     "expandSubHosts": "Розгорнути підхости",
     "cannotNestUnderDescendant": "Не можна вкладати хост у його власний підхост",
     "movedToParent_one": "Переміщено {{count}} хост під «{{parent}}»",
-    "movedToParent_few": "Переміщено {{count}} хости під «{{parent}}»",
-    "movedToParent_many": "Переміщено {{count}} хостів під «{{parent}}»",
     "movedToParent_other": "Переміщено {{count}} хоста під «{{parent}}»",
     "newFolder": "Нова папка",
     "createFolderTitle": "Створити папку",
@@ -641,8 +647,6 @@
     "failedToSaveFolder": "Не вдалося зберегти папку",
     "folderDeleted": "Папку \"{{name}}\" видалено",
     "deleteFolderConfirm_one": "Видалити «{{name}}» та його {{count}} хост? Цю дію неможливо скасувати.",
-    "deleteFolderConfirm_few": "Видалити «{{name}}» та його {{count}} хости? Цю дію неможливо скасувати.",
-    "deleteFolderConfirm_many": "Видалити «{{name}}» та його {{count}} хостів? Цю дію неможливо скасувати.",
     "deleteFolderConfirm_other": "Видалити «{{name}}» та його {{count}} хоста? Цю дію неможливо скасувати.",
     "failedToMoveHosts": "Не вдалося перемістити хости",
     "managedBanner": "Цей хост керується через {{plugin}}. Змінюйте його там. Ви все ще можете закріпити його або змінити порядок.",
@@ -663,8 +667,6 @@
     "customizeSidebarDescription": "Оберіть, як має виглядати та поводитися список хостів.",
     "customizeDensityTitle": "Щільність",
     "customizeBehaviorTitle": "Поведінка",
-    "connectBarTitle": "Панель підключення",
-    "connectBarDesc": "Оберіть, які дії відображатимуться як кнопки для хоста. Кожна дія залишається в меню хоста.",
     "customizeSortHint": "Порядок сортування та групування налаштовуються в меню сортування та групування на панелі інструментів.",
     "densityComfortableDesc": "Більше деталей для кожного хоста: адреса, мітки та використання ресурсів.",
     "densityCompactDesc": "Один рядок на хост, для довших списків.",
@@ -674,12 +676,6 @@
     "displayDensityCompact": "Компактна",
     "displayShowTags": "Показувати мітки",
     "displayTrayOnClick": "Відкривати дії за кліком (замість наведення)",
-    "actionsVisibility": "Відображення дій хоста",
-    "actionsVisibilityDesc": "Оберіть, коли розгортаються дії хоста. Оберіть «Клік», щоб повернути попередню поведінку розгортання за кліком.",
-    "actionsAlways": "Завжди видно",
-    "actionsOnly": "Тільки підключення, решта за кліком",
-    "actionsHover": "Показувати при наведенні",
-    "actionsClick": "Клік для розгортання/згортання",
     "openOnDoubleClick": "Відкривати за подвійним кліком",
     "openOnDoubleClickDesc": "Вимагати подвійний клік для відкриття сесії хоста замість одинарного",
     "closeOnOpen": "Сховати бічну панель після відкриття",
@@ -720,8 +716,6 @@
     "deleteCredentialConfirm": "Видалити облікові дані «{{name}}»?",
     "deletedCredential": "Видалено {{name}}",
     "deleteHostsConfirm_one": "Видалити {{count}} хост? Цю дію неможливо скасувати.",
-    "deleteHostsConfirm_few": "Видалити {{count}} хости? Цю дію неможливо скасувати.",
-    "deleteHostsConfirm_many": "Видалити {{count}} хостів? Цю дію неможливо скасувати.",
     "deleteHostsConfirm_other": "Видалити {{count}} хоста? Цю дію неможливо скасувати.",
     "movedToRoot": "Переміщено в корінь",
     "addTagsPlaceholder": "Додати теги...",
@@ -767,26 +761,18 @@
     "failedToDeleteCredential2": "Не вдалося видалити облікові дані",
     "noFolderOption": "(Без папки)",
     "nSelected_one": "{{count}} вибрано",
-    "nSelected_few": "{{count}} вибрано",
-    "nSelected_many": "{{count}} вибрано",
     "nSelected_other": "{{count}} вибрано",
     "featuresMenu": "Плагіни",
     "moveMenu": "Перемістити",
     "connectSelected": "Підключитися",
     "cancelSelection": "Скасувати",
     "deletedCount_one": "Видалено {{count}} хост",
-    "deletedCount_few": "Видалено {{count}} хости",
-    "deletedCount_many": "Видалено {{count}} хостів",
     "deletedCount_other": "Видалено {{count}} хоста",
     "failedToDeleteCount_one": "Не вдалося видалити {{count}} хост",
-    "failedToDeleteCount_few": "Не вдалося видалити {{count}} хости",
-    "failedToDeleteCount_many": "Не вдалося видалити {{count}} хостів",
     "failedToDeleteCount_other": "Не вдалося видалити {{count}} хоста",
     "duplicatedHost": "Дубльовано «{{name}}»",
     "failedToDuplicateHost": "Не вдалося дублювати хост",
     "updatedCount_one": "Оновлено {{count}} хост",
-    "updatedCount_few": "Оновлено {{count}} хости",
-    "updatedCount_many": "Оновлено {{count}} хостів",
     "updatedCount_other": "Оновлено {{count}} хоста",
     "friendlyNameLabel": "Зручна назва",
     "descriptionLabel": "Опис",
@@ -828,8 +814,6 @@
     "shareFolder": "Поділитися папкою",
     "shareFolderTitle": "Поділитися папкою: {{name}}",
     "folderSharedSuccessfully_one": "Поділено {{count}} хост у папці",
-    "folderSharedSuccessfully_few": "Поділено {{count}} хости у папці",
-    "folderSharedSuccessfully_many": "Поділено {{count}} хостів у папці",
     "folderSharedSuccessfully_other": "Поділено {{count}} хоста у папці",
     "failedToShareFolder": "Не вдалося поділитися папкою",
     "sharing": {
@@ -913,12 +897,6 @@
     "arrangeUnlockedSwitchedToManual": "Перейдено до ручного сортування, щоб ваш порядок зберігався",
     "dragToRearrange": "Перетягніть, щоб переставити",
     "arrangeUnlocked": "Розблокувати перетягування для зміни порядку",
-    "webUiBindHostUnreachable": "Ваш браузер не може досягти 127.0.0.1 на машині, де працює Termix, тому цей кінцевий пункт не завантажиться. Використовуйте адресу, на яку відповідає ця машина, наприклад 0.0.0.0.",
-    "webUiBindHostSharesSessionCookie": "З цього браузера форвард буде доступний за тим самим іменем хоста, з якого обслуговується Termix, тому тунельована служба отримає вашу сесію Termix. Файли cookie ігнорують порт. Цей кінцевий пункт відмовиться відкритися тут; він працює з десктопного додатка Termix або коли Termix відкрито за localhost.",
-    "webUiErrorLabelRequired": "Кінцевому пункту {{row}} потрібна мітка.",
-    "webUiErrorLabelDuplicate": "Кожен кінцевий пункт повинен мати унікальну назву.",
-    "webUiErrorPortRange": "Кінцевому пункту {{row}} потрібен порт від 1 до 65535.",
-    "webUiErrorPathInvalid": "Кінцевий пункт {{row}} має недійсний шлях. Використовуйте шлях на кшталт /admin.",
     "copyViewUrlAction": "Копіювати посилання на {{name}}",
     "filterAuthAgent": "SSH Agent",
     "authTypeNeedsPlugin": "Цей хост використовує {{type}}, для якого потрібен {{plugin}}. Він вимкнений на цьому сервері.",
@@ -942,7 +920,39 @@
       "title": "Відкрити {{name}}?",
       "description": "Посилання попросило Termix підключитися до цього хоста.",
       "confirm": "Підключитися"
-    }
+    },
+    "movedToFolder_few": "Переміщено {{count}} хости до «{{folder}}»",
+    "movedToFolder_many": "Переміщено {{count}} хостів до «{{folder}}»",
+    "movedToParent_few": "Переміщено {{count}} хости під «{{parent}}»",
+    "movedToParent_many": "Переміщено {{count}} хостів під «{{parent}}»",
+    "deleteFolderConfirm_few": "Видалити «{{name}}» та його {{count}} хости? Цю дію неможливо скасувати.",
+    "deleteFolderConfirm_many": "Видалити «{{name}}» та його {{count}} хостів? Цю дію неможливо скасувати.",
+    "connectBarTitle": "Панель підключення",
+    "connectBarDesc": "Оберіть, які дії відображатимуться як кнопки для хоста. Кожна дія залишається в меню хоста.",
+    "actionsVisibility": "Відображення дій хоста",
+    "actionsVisibilityDesc": "Оберіть, коли розгортаються дії хоста. Оберіть «Клік», щоб повернути попередню поведінку розгортання за кліком.",
+    "actionsAlways": "Завжди видно",
+    "actionsOnly": "Тільки підключення, решта за кліком",
+    "actionsHover": "Показувати при наведенні",
+    "actionsClick": "Клік для розгортання/згортання",
+    "deleteHostsConfirm_few": "Видалити {{count}} хости? Цю дію неможливо скасувати.",
+    "deleteHostsConfirm_many": "Видалити {{count}} хостів? Цю дію неможливо скасувати.",
+    "nSelected_few": "{{count}} вибрано",
+    "nSelected_many": "{{count}} вибрано",
+    "deletedCount_few": "Видалено {{count}} хости",
+    "deletedCount_many": "Видалено {{count}} хостів",
+    "failedToDeleteCount_few": "Не вдалося видалити {{count}} хости",
+    "failedToDeleteCount_many": "Не вдалося видалити {{count}} хостів",
+    "updatedCount_few": "Оновлено {{count}} хости",
+    "updatedCount_many": "Оновлено {{count}} хостів",
+    "folderSharedSuccessfully_few": "Поділено {{count}} хости у папці",
+    "folderSharedSuccessfully_many": "Поділено {{count}} хостів у папці",
+    "webUiBindHostUnreachable": "Ваш браузер не може досягти 127.0.0.1 на машині, де працює Termix, тому цей кінцевий пункт не завантажиться. Використовуйте адресу, на яку відповідає ця машина, наприклад 0.0.0.0.",
+    "webUiBindHostSharesSessionCookie": "З цього браузера форвард буде доступний за тим самим іменем хоста, з якого обслуговується Termix, тому тунельована служба отримає вашу сесію Termix. Файли cookie ігнорують порт. Цей кінцевий пункт відмовиться відкритися тут; він працює з десктопного додатка Termix або коли Termix відкрито за localhost.",
+    "webUiErrorLabelRequired": "Кінцевому пункту {{row}} потрібна мітка.",
+    "webUiErrorLabelDuplicate": "Кожен кінцевий пункт повинен мати унікальну назву.",
+    "webUiErrorPortRange": "Кінцевому пункту {{row}} потрібен порт від 1 до 65535.",
+    "webUiErrorPathInvalid": "Кінцевий пункт {{row}} має недійсний шлях. Використовуйте шлях на кшталт /admin."
   },
   "splitScreen": {
     "title": "Розділений екран",
@@ -971,8 +981,6 @@
     "layouts": "Розташування",
     "applyLayout": "Змінити розташування",
     "maxPanes_one": "Розділ може містити до {{count}} панелі",
-    "maxPanes_few": "Розділ може містити до {{count}} панелі",
-    "maxPanes_many": "Розділ може містити до {{count}} панелей",
     "maxPanes_other": "Розділ може містити до {{count}} панелі",
     "dropSplit": "Перетягнути в розділ",
     "dropHere": "Перетягнути, щоб показати тут",
@@ -989,7 +997,9 @@
       "grid4": "Сітка з чотирьох",
       "grid5": "Три над двома",
       "grid6": "Сітка з шести"
-    }
+    },
+    "maxPanes_few": "Розділ може містити до {{count}} панелі",
+    "maxPanes_many": "Розділ може містити до {{count}} панелей"
   },
   "sshAuth": {
     "totpRequired": "Потрібна двофакторна автентифікація",
@@ -1102,10 +1112,10 @@
       "stepExpired": "Вхід зайняв занадто багато часу. Почніть знову.",
       "tooMany": "Занадто багато спроб. Зачекайте трохи і спробуйте знову.",
       "tooManyWait_one": "Занадто багато спроб. Спробуйте знову через {{count}} хвилину.",
-      "tooManyWait_few": "Занадто багато спроб. Спробуйте знову через {{count}} хвилини.",
-      "tooManyWait_many": "Занадто багато спроб. Спробуйте знову через {{count}} хвилин.",
       "tooManyWait_other": "Занадто багато спроб. Спробуйте знову через {{count}} хвилин.",
-      "noServer": "Не вдається підключитися до сервера. Перевірте з'єднання."
+      "noServer": "Не вдається підключитися до сервера. Перевірте з'єднання.",
+      "tooManyWait_few": "Занадто багато спроб. Спробуйте знову через {{count}} хвилини.",
+      "tooManyWait_many": "Занадто багато спроб. Спробуйте знову через {{count}} хвилин."
     },
     "server": {
       "starting": "Termix запускається",
@@ -1196,9 +1206,9 @@
     "enterPassword": "Введіть свій пароль",
     "credentialName": "напр. Production SSH Key",
     "hostAddress": "10.0.0.1 або example.com",
-    "hostName": "напр. Web Server Production",
     "optionalDetails": "Додаткові деталі...",
-    "sshUsername": "напр., root або deploy"
+    "sshUsername": "напр., root або deploy",
+    "hostName": "напр. Web Server Production"
   },
   "dashboard": {
     "updateAvailable": "Доступне оновлення",
@@ -1242,21 +1252,23 @@
       "remove": "Видалити"
     },
     "fleet": {
+      "version": "Версія",
+      "uptime": "Час роботи",
+      "database": "База даних",
+      "error": "Помилка",
       "online": "Онлайн",
       "offline": "Офлайн",
-      "cpuHot": "Перегрітий процесор",
-      "memoryHot": "Переповнена пам'ять",
-      "calm": "Жодного понад 75%",
       "up": "Працює {{time}}",
       "databaseOk": "База даних працює",
-      "databaseError": "Помилка бази даних"
+      "databaseError": "Помилка бази даних",
+      "cpuHot": "Перегрітий процесор",
+      "memoryHot": "Переповнена пам'ять",
+      "calm": "Жодного понад 75%"
     }
   },
   "dashboardTab": {
     "stable": "СТАБІЛЬНА",
     "hostCount_one": "{{count}} хост",
-    "hostCount_few": "{{count}} хости",
-    "hostCount_many": "{{count}} хостів",
     "hostCount_other": "{{count}} хоста",
     "clearActivityConfirm": "Очистити вашу недавню активність?",
     "clear": "Очистити",
@@ -1265,38 +1277,21 @@
     "resetConfirm": "Скинути панель керування до типового вигляду?",
     "help": "Довідка",
     "dropHere": "Ще немає карток. Додайте їх у режимі редагування.",
-    "noHostsConfigured": "Хости не налаштовано"
+    "noHostsConfigured": "Хости не налаштовано",
+    "hostCount_few": "{{count}} хости",
+    "hostCount_many": "{{count}} хостів"
   },
   "admin": {
     "usersCount_one": "{{count}} користувач",
-    "usersCount_few": "{{count}} користувачі",
-    "usersCount_many": "{{count}} користувачів",
-    "usersCount_other": "{{count}} користувачів",
     "rolesCount_one": "{{count}} роль",
-    "rolesCount_few": "{{count}} ролі",
-    "rolesCount_many": "{{count}} ролей",
-    "rolesCount_other": "{{count}} ролей",
     "apiKeysCount_one": "{{count}} ключ",
-    "apiKeysCount_few": "{{count}} ключі",
-    "apiKeysCount_many": "{{count}} ключів",
-    "apiKeysCount_other": "{{count}} ключів",
     "sessionsActive_one": "{{count}} активний",
-    "sessionsActive_few": "{{count}} активні",
-    "sessionsActive_many": "{{count}} активних",
-    "sessionsActive_other": "{{count}} активних",
     "hostsCount_one": "{{count}} хост",
-    "hostsCount_few": "{{count}} хости",
-    "hostsCount_many": "{{count}} хостів",
     "hostsCount_other": "{{count}} хоста",
     "credentialsCount_one": "{{count}} облікові дані",
-    "credentialsCount_few": "{{count}} облікові дані",
-    "credentialsCount_many": "{{count}} облікових даних",
     "credentialsCount_other": "{{count}} облікових даних",
     "rolePermissions": {
       "count_one": "{{count}} дозвіл",
-      "count_few": "{{count}} дозволи",
-      "count_many": "{{count}} дозволів",
-      "count_other": "{{count}} дозволів",
       "groups": {
         "hosts": "Хости",
         "credentials": "Облікові дані",
@@ -1307,7 +1302,10 @@
       "pluginDisabled": "Плагін вимкнено",
       "save": "Зберегти",
       "saveError": "Не вдалося зберегти дозволи ролі",
-      "saved": "Дозволи ролі збережено"
+      "saved": "Дозволи ролі збережено",
+      "count_other": "{{count}} дозволів",
+      "count_few": "{{count}} дозволи",
+      "count_many": "{{count}} дозволів"
     },
     "credentialStorageOff": "Збереження паролів та ключів вимкнено на цьому сервері. Залиште поля порожніми, і Termix запитає їх під час підключення.",
     "hostTags": "Попередньо визначені мітки хостів",
@@ -1344,14 +1342,12 @@
     "allowRegistrationDesc": "Дозволити новим користувачам самостійно реєструватися за допомогою імені користувача та пароля",
     "apiKeyDeleteFailed": "Не вдалося видалити ключ API",
     "apiKeyNoExpiry": "Без терміну дії",
-    "apiKeysDocsLink": "Переглянути документацію",
     "approveUser": "Затвердити",
     "assignRoleFailed": "Не вдалося призначити роль",
     "auditLogClearFilters": "Очистити фільтри",
     "auditLogEmpty": "Записів журналу аудиту не знайдено",
     "auditLogFailed": "Невдача",
     "auditLogFilterAction": "Дія",
-    "auditLogFilterAll": "Усі",
     "auditLogFilterFrom": "З",
     "auditLogFilterResourceType": "Тип ресурсу",
     "auditLogFilterStatus": "Статус",
@@ -1464,7 +1460,6 @@
     "logLevel": "Рівень логування",
     "logLevelUpdateFailed": "Не вдалося оновити рівень логів",
     "manageApiKeys": "Ключі API",
-    "manageEditorBack": "Назад до даних {{username}}",
     "manageTabAccess": "Доступ",
     "manageTabAccount": "Акаунт",
     "manageTabCredentials": "Облікові дані",
@@ -1541,7 +1536,6 @@
     "signupApproval": "Підтверджувати нові облікові записи SSO",
     "signupApprovalDesc": "Користувач, який вперше входить через SSO або LDAP, чекає, поки адміністратор підтвердить обліковий запис.",
     "sslCertExpiresAt": "Закінчується {{date}}",
-    "sslDocsLink": "Переглянути документацію SSL",
     "sslIssuer": "Видано {{issuer}}",
     "sslManualCert": "Сертифікат (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1580,13 +1574,13 @@
     "userStatusPending": "Очікує затвердження",
     "youBadge": "ВИ",
     "accessCount_one": "{{count}} спільний доступ",
-    "accessCount_few": "{{count}} спільні доступи",
-    "accessCount_many": "{{count}} спільних доступів",
     "accessCount_other": "{{count}} спільних доступів",
+    "apiKeysCount_other": "{{count}} ключів",
     "inviteExpiresIn_one": "Діє ще {{count}} день",
-    "inviteExpiresIn_few": "Діє ще {{count}} дні",
-    "inviteExpiresIn_many": "Діє ще {{count}} днів",
     "inviteExpiresIn_other": "Діє ще {{count}} днів",
+    "rolesCount_other": "{{count}} ролей",
+    "sessionsActive_other": "{{count}} активних",
+    "usersCount_other": "{{count}} користувачів",
     "authTypeLocal": "Локальна",
     "authTypeDual": "Подвійна автентифікація",
     "apiKeyScopeActionsRead": "Дії, тільки читання",
@@ -1602,7 +1596,27 @@
     "inviteState_used": "Вичерпано",
     "accessKind_host": "Хост",
     "accessKind_folder": "Тека",
-    "accessKind_credential": "Облікові дані"
+    "accessKind_credential": "Облікові дані",
+    "usersCount_few": "{{count}} користувачі",
+    "usersCount_many": "{{count}} користувачів",
+    "rolesCount_few": "{{count}} ролі",
+    "rolesCount_many": "{{count}} ролей",
+    "apiKeysCount_few": "{{count}} ключі",
+    "apiKeysCount_many": "{{count}} ключів",
+    "sessionsActive_few": "{{count}} активні",
+    "sessionsActive_many": "{{count}} активних",
+    "hostsCount_few": "{{count}} хости",
+    "hostsCount_many": "{{count}} хостів",
+    "credentialsCount_few": "{{count}} облікові дані",
+    "credentialsCount_many": "{{count}} облікових даних",
+    "apiKeysDocsLink": "Переглянути документацію",
+    "auditLogFilterAll": "Усі",
+    "manageEditorBack": "Назад до даних {{username}}",
+    "sslDocsLink": "Переглянути документацію SSL",
+    "accessCount_few": "{{count}} спільні доступи",
+    "accessCount_many": "{{count}} спільних доступів",
+    "inviteExpiresIn_few": "Діє ще {{count}} дні",
+    "inviteExpiresIn_many": "Діє ще {{count}} днів"
   },
   "newUi": {
     "sidebar": {
@@ -1667,7 +1681,6 @@
     },
     "import": "Імпортувати",
     "export": "Експортувати",
-    "reset": "Скинути",
     "resetAll": "Скинути все",
     "range": "{{use}} (від {{min}} до {{max}})",
     "lowContrast": "{{fg}} на {{bg}} важко читати ({{ratio}} до 1, потрібно 4.5)",
@@ -1746,7 +1759,11 @@
       "line-height": "Висота рядка",
       "shadow-menu": "Меню, спливаючі вікна та підказки",
       "shadow-dialog": "Діалогові вікна"
-    }
+    },
+    "theme": "Тема",
+    "preview": "Попередній перегляд",
+    "changed": "Змінено",
+    "reset": "Скинути"
   },
   "plugins": {
     "capabilities": {
@@ -2004,49 +2021,49 @@
       },
       "contributes": {
         "tabs_one": "{{count}} вкладка",
-        "tabs_few": "{{count}} вкладки",
-        "tabs_many": "{{count}} вкладок",
         "tabs_other": "{{count}} вкладок",
         "panels_one": "{{count}} панель",
-        "panels_few": "{{count}} панелі",
-        "panels_many": "{{count}} панелей",
         "panels_other": "{{count}} панелей",
         "dashboardCards_one": "{{count}} картка панелі",
-        "dashboardCards_few": "{{count}} картки панелі",
-        "dashboardCards_many": "{{count}} карток панелі",
         "dashboardCards_other": "{{count}} карток панелі",
         "actions_one": "{{count}} дія",
-        "actions_few": "{{count}} дії",
-        "actions_many": "{{count}} дій",
         "actions_other": "{{count}} дій",
         "protocols_one": "{{count}} тип підключення",
-        "protocols_few": "{{count}} типи підключення",
-        "protocols_many": "{{count}} типів підключення",
         "protocols_other": "{{count}} типів підключення",
         "auth_one": "{{count}} метод входу",
-        "auth_few": "{{count}} методи входу",
-        "auth_many": "{{count}} методів входу",
         "auth_other": "{{count}} методів входу",
         "settings_one": "Налаштування",
-        "settings_few": "Налаштування",
-        "settings_many": "Налаштування",
         "settings_other": "Налаштування",
         "hostCapability_one": "Налаштування хоста",
-        "hostCapability_few": "Налаштування хоста",
-        "hostCapability_many": "Налаштування хоста",
         "hostCapability_other": "Налаштування хоста",
         "permissions_one": "{{count}} дозвіл ролі",
-        "permissions_few": "{{count}} дозволи ролі",
-        "permissions_many": "{{count}} дозволів ролі",
         "permissions_other": "{{count}} дозволів ролі",
         "keybindingActions_one": "{{count}} скорочення",
-        "keybindingActions_few": "{{count}} скорочення",
-        "keybindingActions_many": "{{count}} скорочень",
         "keybindingActions_other": "{{count}} скорочень",
         "syncEntities_one": "Синхронізація з робочим столом",
+        "syncEntities_other": "Синхронізація з робочим столом",
+        "tabs_few": "{{count}} вкладки",
+        "tabs_many": "{{count}} вкладок",
+        "panels_few": "{{count}} панелі",
+        "panels_many": "{{count}} панелей",
+        "dashboardCards_few": "{{count}} картки панелі",
+        "dashboardCards_many": "{{count}} карток панелі",
+        "actions_few": "{{count}} дії",
+        "actions_many": "{{count}} дій",
+        "protocols_few": "{{count}} типи підключення",
+        "protocols_many": "{{count}} типів підключення",
+        "auth_few": "{{count}} методи входу",
+        "auth_many": "{{count}} методів входу",
+        "settings_few": "Налаштування",
+        "settings_many": "Налаштування",
+        "hostCapability_few": "Налаштування хоста",
+        "hostCapability_many": "Налаштування хоста",
+        "permissions_few": "{{count}} дозволи ролі",
+        "permissions_many": "{{count}} дозволів ролі",
+        "keybindingActions_few": "{{count}} скорочення",
+        "keybindingActions_many": "{{count}} скорочень",
         "syncEntities_few": "Синхронізація з робочим столом",
-        "syncEntities_many": "Синхронізація з робочим столом",
-        "syncEntities_other": "Синхронізація з робочим столом"
+        "syncEntities_many": "Синхронізація з робочим столом"
       },
       "consent": {
         "enableTitle": "Увімкнути {{name}}?",
@@ -2085,18 +2102,18 @@
         "installedNotRunning": "{{name}} встановлено, але не вдалося запустити. Відкрийте його, щоб дізнатися причину.",
         "updated": "{{name}} оновлено до {{version}}",
         "updatedMany_one": "{{count}} плагін оновлено",
-        "updatedMany_few": "{{count}} плагіни оновлено",
-        "updatedMany_many": "{{count}} плагінів оновлено",
         "updatedMany_other": "{{count}} плагінів оновлено",
         "needsReview_one": "1 плагін запитує нові дозволи. Перегляньте його, щоб оновити.",
-        "needsReview_few": "{{count}} плагіни запитують нові дозволи. Перегляньте кожен, щоб оновити.",
-        "needsReview_many": "{{count}} плагінів запитує нові дозволи. Перегляньте кожен, щоб оновити.",
         "needsReview_other": "{{count}} плагінів запитує нові дозволи. Перегляньте кожен, щоб оновити.",
         "uninstalled": "{{name}} видалено",
         "dataDeleted": "Дані для {{name}} видалено",
         "failedToStart": "Не вдалося запустити {{name}}. Відкрийте його, щоб дізнатися причину.",
         "held": "{{name}} чекає {{minutes}} хвилин, перш ніж зміни набудуть чинності, щоб інші адміністратори могли їх побачити",
-        "switched": "Перемкнуто {{name}}"
+        "switched": "Перемкнуто {{name}}",
+        "updatedMany_few": "{{count}} плагіни оновлено",
+        "updatedMany_many": "{{count}} плагінів оновлено",
+        "needsReview_few": "{{count}} плагіни запитують нові дозволи. Перегляньте кожен, щоб оновити.",
+        "needsReview_many": "{{count}} плагінів запитує нові дозволи. Перегляньте кожен, щоб оновити."
       },
       "errors": {
         "generic": "Щось пішло не так",
@@ -2127,21 +2144,21 @@
         "settings": "Налаштування",
         "files": "Файли",
         "rows_one": "{{count}} рядок",
-        "rows_few": "{{count}} рядки",
-        "rows_many": "{{count}} рядків",
         "rows_other": "{{count}} рядків",
         "secrets_one": "{{count}} секрет",
-        "secrets_few": "{{count}} секрети",
-        "secrets_many": "{{count}} секретів",
         "secrets_other": "{{count}} секретів",
         "migrations_one": "{{count}} міграція застосована",
-        "migrations_few": "{{count}} міграції застосовано",
-        "migrations_many": "{{count}} міграцій застосовано",
         "migrations_other": "{{count}} міграцій застосовано",
         "grants_one": "{{count}} можливість надана",
+        "grants_other": "{{count}} можливостей надано",
+        "rows_few": "{{count}} рядки",
+        "rows_many": "{{count}} рядків",
+        "secrets_few": "{{count}} секрети",
+        "secrets_many": "{{count}} секретів",
+        "migrations_few": "{{count}} міграції застосовано",
+        "migrations_many": "{{count}} міграцій застосовано",
         "grants_few": "{{count}} можливості надано",
-        "grants_many": "{{count}} можливостей надано",
-        "grants_other": "{{count}} можливостей надано"
+        "grants_many": "{{count}} можливостей надано"
       },
       "install": "Встановити",
       "uninstall": "Видалити",
@@ -2165,15 +2182,15 @@
       "pinnedTo": "Зафіксовано на версії {{version}}",
       "legacy": {
         "notice_one": "1 плагін створено для старої версії Termix і залишається вимкненим, доки його не оновлено: {{names}}.",
-        "notice_few": "{{count}} плагіни створено для старої версії Termix і залишаються вимкненими, доки їх не оновлено: {{names}}.",
-        "notice_many": "{{count}} плагінів створено для старої версії Termix і залишаються вимкненими, доки їх не оновлено: {{names}}.",
         "notice_other": "{{count}} плагінів створено для старої версії Termix і залишаються вимкненими, доки їх не оновлено: {{names}}.",
         "why": "Вони створені для плагінного API 1, який працював всередині сервера. Зараз Termix запускає кожен плагін у власному процесі, тому кожному потрібна версія для плагінного API 2. Оновіть офіційні плагіни тут, а для спільнотних зверніться до їхніх авторів.",
         "guide": "Як плагіни переходять на API 2",
         "update_one": "Оновити зараз",
+        "update_other": "Оновити всі {{count}} зараз",
+        "notice_few": "{{count}} плагіни створено для старої версії Termix і залишаються вимкненими, доки їх не оновлено: {{names}}.",
+        "notice_many": "{{count}} плагінів створено для старої версії Termix і залишаються вимкненими, доки їх не оновлено: {{names}}.",
         "update_few": "Оновити всі {{count}} зараз",
-        "update_many": "Оновити всі {{count}} зараз",
-        "update_other": "Оновити всі {{count}} зараз"
+        "update_many": "Оновити всі {{count}} зараз"
       },
       "provenance": {
         "verified": "Збірку перевірено",
@@ -2183,10 +2200,10 @@
       },
       "updateCheck": {
         "notice_one": "Вийшла Termix {{version}}. 1 плагін залишиться вимкненим, доки ви його не оновите: {{names}}.",
-        "notice_few": "Вийшла Termix {{version}}. {{count}} плагіни залишаться вимкненими, доки ви їх не оновите: {{names}}.",
-        "notice_many": "Вийшла Termix {{version}}. {{count}} плагінів залишаться вимкненими, доки ви їх не оновите: {{names}}.",
         "notice_other": "Вийшла Termix {{version}}. {{count}} плагінів залишаться вимкненими, доки ви їх не оновите: {{names}}.",
-        "needs": "{{name}} (потрібна Termix {{range}})"
+        "needs": "{{name}} (потрібна Termix {{range}})",
+        "notice_few": "Вийшла Termix {{version}}. {{count}} плагіни залишаться вимкненими, доки ви їх не оновите: {{names}}.",
+        "notice_many": "Вийшла Termix {{version}}. {{count}} плагінів залишаться вимкненими, доки ви їх не оновите: {{names}}."
       },
       "version": "Версія",
       "versionPickHint": "Встановіть старішу версію замість найновішої. Вона залишатиметься фіксованою, доки ви не знімете фіксацію.",
@@ -2239,8 +2256,6 @@
         "customWarning": "Плагіни з цього реєстру не перевіряються командою Termix. Тільки власник реєстру вирішує, що в ньому міститься. Кожне завантаження має бути підписано ключем вище.",
         "keyFingerprint": "Ключ {{keyId}}",
         "pluginCount_one": "{{count}} плагін",
-        "pluginCount_few": "{{count}} плагіни",
-        "pluginCount_many": "{{count}} плагінів",
         "pluginCount_other": "{{count}} плагінів",
         "officialName": "Офіційний",
         "communityName": "Спільноти",
@@ -2263,17 +2278,15 @@
         "unreachable": "Не вдалося прочитати: {{error}}",
         "filter": "Реєстр",
         "allRegistries": "Усі реєстри",
-        "browseHint": "Увімкніть плагіни спільноти або додайте власний реєстр на вкладці «Реєстри»."
+        "browseHint": "Увімкніть плагіни спільноти або додайте власний реєстр на вкладці «Реєстри».",
+        "pluginCount_few": "{{count}} плагіни",
+        "pluginCount_many": "{{count}} плагінів"
       },
       "upToDate": "Все оновлено.",
       "lastChecked": "Остання перевірка: {{time}}",
       "updatesReady_one": "Готове {{count}} оновлення.",
-      "updatesReady_few": "Готові {{count}} оновлення.",
-      "updatesReady_many": "Готово {{count}} оновлень.",
       "updatesReady_other": "Готово {{count}} оновлень.",
       "updatesNeedReview_one": "Ще {{count}} потребує вашого перегляду.",
-      "updatesNeedReview_few": "Ще {{count}} потребують вашого перегляду.",
-      "updatesNeedReview_many": "Ще {{count}} потребують вашого перегляду.",
       "updatesNeedReview_other": "Ще {{count}} потребують вашого перегляду.",
       "updateAsksMore": "Це оновлення вимагає більшого доступу, тому воно чекає на вас.",
       "checkRegistry": "Перевірити наявність плагінів та оновлень",
@@ -2292,10 +2305,10 @@
       },
       "count": {
         "downloads_one": "{{formatted}} завантаження",
-        "downloads_few": "{{formatted}} завантаження",
-        "downloads_many": "{{formatted}} завантажень",
         "downloads_other": "{{formatted}} завантажень",
-        "downloadsHint": "Кількість завантажень релізу. Це не кількість встановлень."
+        "downloadsHint": "Кількість завантажень релізу. Це не кількість встановлень.",
+        "downloads_few": "{{formatted}} завантаження",
+        "downloads_many": "{{formatted}} завантажень"
       },
       "unverified": "Неперевірений",
       "unverifiedHint": "Встановлено з файлу. Termix не перевіряв і не підписував його.",
@@ -2339,13 +2352,13 @@
         "category": "Категорія",
         "allCategories": "Усі категорії",
         "results_one": "{{count}} плагін",
-        "results_few": "{{count}} плагіни",
-        "results_many": "{{count}} плагінів",
         "results_other": "{{count}} плагінів",
         "remove": "Видалити фільтр {{name}}",
         "clear": "Очистити фільтри",
         "button": "Фільтри",
-        "buttonCount": "Фільтри ({{count}})"
+        "buttonCount": "Фільтри ({{count}})",
+        "results_few": "{{count}} плагіни",
+        "results_many": "{{count}} плагінів"
       },
       "pager": {
         "range": "{{from}}–{{to}} з {{total}}",
@@ -2371,8 +2384,6 @@
         "stopsWhenIdle": "Зупиняється під час бездіяльності"
       },
       "afterUpdate": {
-        "intro": "Termix {{version}} постачався з плагінами. Ця версія не містить жодного. Ті, що ви використовували, повернуться самі, решта залишаться вимкненими. Нічого не було видалено.",
-        "introNoVersion": "Старіші версії Termix постачалися з плагінами. Ця версія не містить жодного. Ті, що ви використовували, повернуться самі, решта залишаться вимкненими. Нічого не було видалено.",
         "failed": "Не вдалося повернути",
         "failedHint": "Спробуйте ще раз, коли причина, вказана нижче, буде усунута.",
         "waiting": "Повертається",
@@ -2397,10 +2408,12 @@
         "fileUsing": "Використовується {{name}} з папки даних.",
         "pickFile": "Вибрати файл",
         "fileTaken_one": "У файлі {{count}} плагін. Повертаємо те, що чекає.",
-        "fileTaken_few": "У файлі {{count}} плагіни. Повертаємо те, що чекає.",
-        "fileTaken_many": "У файлі {{count}} плагінів. Повертаємо те, що чекає.",
         "fileTaken_other": "У файлі {{count}} плагінів. Повертаємо те, що чекає.",
-        "fileFailed": "Не вдалося використати файл: {{error}}"
+        "fileFailed": "Не вдалося використати файл: {{error}}",
+        "intro": "Termix {{version}} постачався з плагінами. Ця версія не містить жодного. Ті, що ви використовували, повернуться самі, решта залишаться вимкненими. Нічого не було видалено.",
+        "introNoVersion": "Старіші версії Termix постачалися з плагінами. Ця версія не містить жодного. Ті, що ви використовували, повернуться самі, решта залишаться вимкненими. Нічого не було видалено.",
+        "fileTaken_few": "У файлі {{count}} плагіни. Повертаємо те, що чекає.",
+        "fileTaken_many": "У файлі {{count}} плагінів. Повертаємо те, що чекає."
       },
       "unmaintained": {
         "explain": "Команда Termix більше не працює над цими плагінами. Вони досі встановлюються та працюють, але нових функцій не отримають. Хтось із спільноти може взяти один із них під свою опіку.",
@@ -2413,7 +2426,11 @@
         "notice": "Примітка від реєстру"
       },
       "communityOff": "Спільнотні плагіни вимкнено.",
-      "communityTurnOn": "Увімкнути"
+      "communityTurnOn": "Увімкнути",
+      "updatesReady_few": "Готові {{count}} оновлення.",
+      "updatesReady_many": "Готово {{count}} оновлень.",
+      "updatesNeedReview_few": "Ще {{count}} потребують вашого перегляду.",
+      "updatesNeedReview_many": "Ще {{count}} потребують вашого перегляду."
     },
     "firstLoad": {
       "title": "Підготовка плагінів",
@@ -2424,10 +2441,13 @@
     "framesBlocked": "Плагіни не можуть завантажити свої файли. Швидше за все, проксі-сервер входу перед Termix блокує їх.",
     "framesBlockedHelp": "Як виправити",
     "framesFailed_one": "{{names}} не вдалося завантажити, тому його елементи приховано",
-    "framesFailed_few": "{{count}} плагінів не вдалося завантажити, тому їхні елементи приховано: {{names}}",
-    "framesFailed_many": "{{count}} плагінів не вдалося завантажити, тому їхні елементи приховано: {{names}}",
     "framesFailed_other": "{{count}} плагінів не вдалося завантажити, тому їхні елементи приховано: {{names}}",
-    "framesFailedReload": "Перезавантажити"
+    "framesFailedReload": "Перезавантажити",
+    "framesFailed_few": "{{count}} плагінів не вдалося завантажити, тому їхні елементи приховано: {{names}}",
+    "framesFailed_many": "{{count}} плагінів не вдалося завантажити, тому їхні елементи приховано: {{names}}"
+  },
+  "communityThemes": {
+    "applied": "Застосовано"
   },
   "settings": {
     "secretSet": "Встановлено",
@@ -2622,12 +2642,12 @@
       "confirmTabCloseHint": "Запитувати підтвердження перед закриттям вкладок терміналу",
       "showTabNumbers": "Показувати номери вкладок",
       "showTabNumbersHint": "Відображати номер на кожній вкладці для легшого розрізнення",
-      "firstDashboard": "Панель керування",
       "firstLastTabs": "Відновлювати відкриті вкладки",
       "firstPage": "Перша сторінка",
       "firstPageHint": "Оберіть, що відкриватиметься після входу.",
       "tabs": "Вкладки",
-      "window": "Вікно"
+      "window": "Вікно",
+      "firstDashboard": "Панель керування"
     },
     "sync": {
       "manage": "Керування синхронізацією",
@@ -2651,12 +2671,9 @@
       "appNameHint": "Назва, що відображається на сторінці входу.",
       "brandingSaved": "Брендинг збережено",
       "colors": "Кольори",
-      "copy": "Створити копію",
-      "copyFrom": "Копіювати з",
       "copyName": "Копія «{{name}}»",
       "deleteOwnConfirm": "Видалити «{{name}}»?",
       "edit": "Редагувати",
-      "editorHint": "Скопіюйте тему, щоб редагувати її кольори та розміри.",
       "fontSize": "Розмір шрифту",
       "forEveryone": "Для всіх",
       "imported": "Імпортовано {{name}}",
@@ -2687,7 +2704,11 @@
       "fontSm": "Малий",
       "fontMd": "Середній",
       "fontLg": "Великий",
-      "fontXl": "Дуже великий"
+      "fontXl": "Дуже великий",
+      "replace": "Замінити",
+      "copy": "Створити копію",
+      "copyFrom": "Копіювати з",
+      "editorHint": "Скопіюйте тему, щоб редагувати її кольори та розміри."
     },
     "hosts": {
       "tags": "Показувати теги хостів",
@@ -2737,7 +2758,9 @@
     },
     "login": {
       "passkeys": "Passkey",
-      "sso": "Єдиний вхід"
+      "sso": "Єдиний вхід",
+      "sessions": "Сесії",
+      "twoStep": "Двоетапний вхід"
     },
     "place": {
       "about": "Про програму та діагностика",
@@ -2775,7 +2798,9 @@
     "results": "Результати пошуку",
     "saveFailed": "Не вдалося зберегти зміни.",
     "security": {
-      "server": "Сервер"
+      "server": "Сервер",
+      "cancelChange": "Скасувати цю зміну?",
+      "adminWaitForced": "Встановлено на сервері з {{name}}."
     },
     "terminal": {
       "remoteDesktop": "Віддалений робочий стіл",
@@ -2830,20 +2855,12 @@
     "clearTitle": "Встановлено на цьому рівні. Натисніть, щоб очистити та використовувати {{source}} замість цього",
     "inheritedTitle": "Використовує значення за замовчуванням із {{source}}",
     "saved_one": "Значення за замовчуванням збережено. Оновлено {{count}} хост.",
-    "saved_few": "Значення за замовчуванням збережено. Оновлено {{count}} хости.",
-    "saved_many": "Значення за замовчуванням збережено. Оновлено {{count}} хостів.",
     "saved_other": "Значення за замовчуванням збережено. Оновлено {{count}} хостів.",
     "appliedToHosts_one": "{{count}} хост оновлено новими значеннями за замовчуванням.",
-    "appliedToHosts_few": "{{count}} хости оновлено новими значеннями за замовчуванням.",
-    "appliedToHosts_many": "{{count}} хостів оновлено новими значеннями за замовчуванням.",
     "appliedToHosts_other": "{{count}} хостів оновлено новими значеннями за замовчуванням.",
     "confirmChanges_one": "{{count}} хост використовує ці значення за замовчуванням і буде змінено.",
-    "confirmChanges_few": "{{count}} хости використовують ці значення за замовчуванням і будуть змінено.",
-    "confirmChanges_many": "{{count}} хостів використовують ці значення за замовчуванням і будуть змінено.",
     "confirmChanges_other": "{{count}} хостів використовують ці значення за замовчуванням і будуть змінено.",
     "resetDone_one": "{{count}} хост тепер використовує значення за замовчуванням.",
-    "resetDone_few": "{{count}} хости тепер використовують значення за замовчуванням.",
-    "resetDone_many": "{{count}} хостів тепер використовують значення за замовчуванням.",
     "resetDone_other": "{{count}} хоста тепер використовують значення за замовчуванням.",
     "clear": "Очистити",
     "reset": "Скинути",
@@ -2858,7 +2875,15 @@
     "saveFailed": "Не вдалося зберегти значення за замовчуванням",
     "titleAdmin": "Значення за замовчуванням для хостів на сервері",
     "titleUser": "Мої значення за замовчуванням для хостів",
-    "editServerDefaults": "Редагувати значення за замовчуванням сервера"
+    "editServerDefaults": "Редагувати значення за замовчуванням сервера",
+    "saved_few": "Значення за замовчуванням збережено. Оновлено {{count}} хости.",
+    "saved_many": "Значення за замовчуванням збережено. Оновлено {{count}} хостів.",
+    "appliedToHosts_few": "{{count}} хости оновлено новими значеннями за замовчуванням.",
+    "appliedToHosts_many": "{{count}} хостів оновлено новими значеннями за замовчуванням.",
+    "confirmChanges_few": "{{count}} хости використовують ці значення за замовчуванням і будуть змінено.",
+    "confirmChanges_many": "{{count}} хостів використовують ці значення за замовчуванням і будуть змінено.",
+    "resetDone_few": "{{count}} хости тепер використовують значення за замовчуванням.",
+    "resetDone_many": "{{count}} хостів тепер використовують значення за замовчуванням."
   },
   "panel": {
     "clearSearch": "Очистити пошук",
@@ -2876,30 +2901,37 @@
       "next": "Далі",
       "page": "Сторінка {{page}}",
       "pageOf": "Сторінка {{page}} з {{pages}}"
-    }
+    },
+    "view": "Вигляд"
   },
   "fields": {
     "secretSaved": "Збережено. Введіть текст, щоб замінити його."
   },
   "manage": {
     "needsAttention_one": "Одна річ потребує уваги.",
-    "needsAttention_few": "{{count}} речі потребують уваги.",
-    "needsAttention_many": "{{count}} речей потребують уваги.",
     "needsAttention_other": "{{count}} речей потребує уваги.",
     "hostCount_one": "{{count}} хост",
-    "hostCount_few": "{{count}} хости",
-    "hostCount_many": "{{count}} хостів",
     "hostCount_other": "{{count}} хоста",
     "credentialCount_one": "{{count}} облікові дані",
-    "credentialCount_few": "{{count}} облікові дані",
-    "credentialCount_many": "{{count}} облікових даних",
     "credentialCount_other": "{{count}} облікових даних",
     "ipFamilyDesc": "Яку адресу використовувати, якщо ім'я хоста має як IPv4, так і IPv6 адреси. Не використовується при підключенні через проміжний хост або проксі.",
     "ipFamilyLabel": "Версія IP",
-    "moreOptions": "Більше опцій",
     "proxyPathTarget": "ціль",
     "cannotBeUndone": "Цю дію неможливо скасувати.",
-    "hostCopyName": "{{name}} (копія)"
+    "hostCopyName": "{{name}} (копія)",
+    "errorAddressRequired": "Необхідно вказати адресу.",
+    "errorPortRange": "Використовуйте порт від 1 до 65535.",
+    "ipFamilyPreferIpv4": "Надавати перевагу IPv4",
+    "ipFamilyPreferIpv6": "Надавати перевагу IPv6",
+    "ipFamilyIpv4": "Лише IPv4",
+    "ipFamilyIpv6": "Лише IPv6",
+    "needsAttention_few": "{{count}} речі потребують уваги.",
+    "needsAttention_many": "{{count}} речей потребують уваги.",
+    "hostCount_few": "{{count}} хости",
+    "hostCount_many": "{{count}} хостів",
+    "credentialCount_few": "{{count}} облікові дані",
+    "credentialCount_many": "{{count}} облікових даних",
+    "moreOptions": "Більше опцій"
   },
   "rbac": {
     "roles": {
@@ -3176,10 +3208,8 @@
         "cloudflareTunnelClientSecretDesc": "Необов'язковий заголовок CF-Access-Client-Secret для автентифікації Cloudflare Access.",
         "clipboardHttpWarning": "Не вдалося прочитати буфер обміну. Деякі браузери обмежують доступ до буфера обміну поза HTTPS. Спробуйте Ctrl+V або запустіть Termix через HTTPS.",
         "connecting": "Підключення...",
-        "connectionLost": "З'єднання втрачено",
         "requestAccess": "Запитати доступ",
         "verifyAccess": "Підтвердити",
-        "editHost": "Редагувати хост",
         "connectionRejected": "З'єднання відхилено сервером. Перевірте дані автентифікації та мережеві налаштування.",
         "connectionTimeout": "Тайм-аут з'єднання",
         "hostKeyRejected": "Перевірку ключа хоста SSH відхилено. З'єднання скасовано.",
@@ -3206,8 +3236,6 @@
         "sessionTakenOver": "Цю сесію відкрито в іншому вікні або вкладці.",
         "tmuxAttached": "Підключені клієнти",
         "tmuxAttachedCount_one": "{{count}} підключений",
-        "tmuxAttachedCount_few": "{{count}} підключених",
-        "tmuxAttachedCount_many": "{{count}} підключених",
         "tmuxAttachedCount_other": "{{count}} підключених",
         "tmuxCopyHint": "Виділіть текст і натисніть Enter, щоб скопіювати в буфер обміну",
         "tmuxCreateNew": "Створити нову сесію",
@@ -3223,8 +3251,6 @@
         "tmuxTimeMinutes": "{{count}} хв тому",
         "tmuxUnavailable": "tmux не встановлено на віддаленому хості, використовується стандартний оболонка",
         "tmuxWindowCount_one": "{{count}} вікно",
-        "tmuxWindowCount_few": "{{count}} вікна",
-        "tmuxWindowCount_many": "{{count}} вікон",
         "tmuxWindowCount_other": "{{count}} вікон",
         "tmuxWindows": "Вікна",
         "unknownError": "Сталася невідома помилка",
@@ -3271,9 +3297,6 @@
           "connect": "Підключитися",
           "cancelled": "Ім'я користувача не вказано"
         },
-        "connectingTo": "Підключення до {{target}}",
-        "connectionFailed": "Не вдалося підключитися",
-        "log": "Журнал",
         "pasteLinesTitle": "Вставити кілька рядків?",
         "pasteLinesHint": "Цей оболонка може виконувати кожен рядок одразу після вставки.",
         "zoomIn": "Збільшити розмір шрифту",
@@ -3283,7 +3306,16 @@
         "find": "Знайти",
         "alt": "Alt",
         "powershell": "PowerShell",
-        "wsl": "WSL"
+        "wsl": "WSL",
+        "connectionLost": "З'єднання втрачено",
+        "editHost": "Редагувати хост",
+        "tmuxAttachedCount_few": "{{count}} підключених",
+        "tmuxAttachedCount_many": "{{count}} підключених",
+        "tmuxWindowCount_few": "{{count}} вікна",
+        "tmuxWindowCount_many": "{{count}} вікон",
+        "connectingTo": "Підключення до {{target}}",
+        "connectionFailed": "Не вдалося підключитися",
+        "log": "Журнал"
       },
       "terminalToolbar": {
         "detachTmux": "Від'єднати tmux",
@@ -3297,6 +3329,8 @@
         "tools": "Інструменти"
       },
       "history": {
+        "host": "Хост",
+        "pickHost": "Оберіть хост",
         "noTerminalSelected": "Термінал не обрано",
         "noTerminalSelectedHint": "Відкрийте вкладку SSH-терміналу, щоб переглянути історію команд",
         "searchPlaceholder": "Пошук в історії...",
@@ -3305,14 +3339,14 @@
         "trackingDisabled": "Відстеження історії вимкнено",
         "trackingDisabledHint": "Увімкніть Історію команд у вкладці SSH-терміналу цього хоста.",
         "commandCount_one": "{{count}} команда",
-        "commandCount_few": "{{count}} команди",
-        "commandCount_many": "{{count}} команд",
         "commandCount_other": "{{count}} команд",
         "deleteConfirm": "Видалити цю команду з історії?",
         "clearAllConfirm": "Очистити всю історію команд для цього хоста?",
         "clearFailed": "Не вдалося очистити історію",
         "deleteFailed": "Не вдалося видалити команду",
-        "settingsTitle": "Налаштування історії"
+        "settingsTitle": "Налаштування історії",
+        "commandCount_few": "{{count}} команди",
+        "commandCount_many": "{{count}} команд"
       },
       "terminalPanels": {
         "settingsTitle": "Панелі"
@@ -3840,8 +3874,6 @@
         "create": "Новий макрос",
         "noMatches": "Не знайдено відповідних макросів.",
         "stepCount_one": "{{count}} крок",
-        "stepCount_few": "{{count}} кроки",
-        "stepCount_many": "{{count}} кроків",
         "stepCount_other": "{{count}} кроків",
         "back": "Назад до макросів",
         "name": "Назва",
@@ -3924,7 +3956,10 @@
         },
         "seconds": "секунд",
         "search": "Пошук макросів",
-        "settingsTitle": "Налаштування макросів"
+        "settingsTitle": "Налаштування макросів",
+        "details": "Деталі",
+        "stepCount_few": "{{count}} кроки",
+        "stepCount_many": "{{count}} кроків"
       },
       "errors": {
         "remoteServerRequired": "Потрібен віддалений сервер. Підключіть віддалений сервер у Налаштуваннях, щоб використовувати цей тип підключення."
@@ -3951,16 +3986,12 @@
           "pause": "Призупинити",
           "resume": "Відновити",
           "members_one": "{{count}} термінал",
-          "members_few": "{{count}} термінали",
-          "members_many": "{{count}} терміналів",
           "members_other": "{{count}} терміналів",
           "allOpen": "Всі відкриті",
           "thisSplit": "Цей розділ",
           "sameFolder": "Та сама папка",
           "offline": "Не в мережі",
           "offlineCount_one": "{{count}} не в мережі",
-          "offlineCount_few": "{{count}} не в мережі",
-          "offlineCount_many": "{{count}} не в мережі",
           "offlineCount_other": "{{count}} не в мережі",
           "openMore": "Відкрийте інший термінал, щоб транслювати до нього",
           "compose": "Скласти",
@@ -3968,24 +3999,28 @@
           "send": "Надіслати",
           "pressEnter": "Натисніть Enter",
           "skipped_one": "Пропущено {{count}} термінал, який не в мережі або запитує пароль",
+          "skipped_other": "Пропущено {{count}} терміналів, які не в мережі або запитують пароль",
+          "members_few": "{{count}} термінали",
+          "members_many": "{{count}} терміналів",
+          "offlineCount_few": "{{count}} не в мережі",
+          "offlineCount_many": "{{count}} не в мережі",
           "skipped_few": "Пропущено {{count}} термінали, які не в мережі або запитують пароль",
-          "skipped_many": "Пропущено {{count}} терміналів, які не в мережі або запитують пароль",
-          "skipped_other": "Пропущено {{count}} терміналів, які не в мережі або запитують пароль"
+          "skipped_many": "Пропущено {{count}} терміналів, які не в мережі або запитують пароль"
         },
         "fill": {
           "label": "Заповнити пароль",
           "done_one": "Пароль заповнено в {{count}} терміналі",
-          "done_few": "Пароль заповнено в {{count}} терміналах",
-          "done_many": "Пароль заповнено в {{count}} терміналах",
           "done_other": "Пароль заповнено в {{count}} терміналах",
           "noPassword_one": "Немає збереженого пароля для {{count}} терміналу",
-          "noPassword_few": "Немає збереженого пароля для {{count}} терміналів",
-          "noPassword_many": "Немає збереженого пароля для {{count}} терміналів",
           "noPassword_other": "Немає збереженого пароля для {{count}} терміналів",
           "notAsking_one": "{{count}} термінал не запитує пароль",
+          "notAsking_other": "{{count}} терміналів не запитує пароль",
+          "done_few": "Пароль заповнено в {{count}} терміналах",
+          "done_many": "Пароль заповнено в {{count}} терміналах",
+          "noPassword_few": "Немає збереженого пароля для {{count}} терміналів",
+          "noPassword_many": "Немає збереженого пароля для {{count}} терміналів",
           "notAsking_few": "{{count}} термінали не запитують пароль",
-          "notAsking_many": "{{count}} терміналів не запитує пароль",
-          "notAsking_other": "{{count}} терміналів не запитує пароль"
+          "notAsking_many": "{{count}} терміналів не запитує пароль"
         },
         "find": {
           "all": "Знайти в усіх терміналах",
@@ -4006,8 +4041,6 @@
           "delete": "Видалити правило",
           "describeMatch": "Збігається з {{pattern}}",
           "describeQuiet_one": "Тиша протягом {{count}} секунди",
-          "describeQuiet_few": "Тиша протягом {{count}} секунд",
-          "describeQuiet_many": "Тиша протягом {{count}} секунд",
           "describeQuiet_other": "Тиша протягом {{count}} секунд",
           "describeActivity": "Новий вивід у фоновому режимі",
           "nameRequired": "Дайте правилу назву",
@@ -4017,9 +4050,11 @@
           "fired": "{{rule}} на {{host}}",
           "saveFailed": "Не вдалося зберегти правила спостереження",
           "active_one": "{{count}} правило спостереження увімкнено",
+          "active_other": "{{count}} правил спостереження увімкнено",
+          "describeQuiet_few": "Тиша протягом {{count}} секунд",
+          "describeQuiet_many": "Тиша протягом {{count}} секунд",
           "active_few": "{{count}} правила спостереження увімкнено",
-          "active_many": "{{count}} правил спостереження увімкнено",
-          "active_other": "{{count}} правил спостереження увімкнено"
+          "active_many": "{{count}} правил спостереження увімкнено"
         },
         "output": {
           "save": "Зберегти вивід",
@@ -4216,15 +4251,11 @@
         "archiveExtractedSuccessfully": "{{name}} успішно розпаковано",
         "extractFailed": "Помилка розпакування",
         "extractProgressCount_one": "{{count}} файл",
-        "extractProgressCount_few": "{{count}} файли",
-        "extractProgressCount_many": "{{count}} файлів",
         "extractProgressCount_other": "{{count}} файлів",
         "extractProgressOf": "{{extracted}} з {{total}} файлів",
         "compressFile": "Стиснути файл",
         "compressFiles": "Стиснути файли",
         "compressFilesDesc_one": "Стиснути {{count}} елемент в архів",
-        "compressFilesDesc_few": "Стиснути {{count}} елементи в архів",
-        "compressFilesDesc_many": "Стиснути {{count}} елементів в архів",
         "compressFilesDesc_other": "Стиснути {{count}} елементів в архів",
         "archiveReadError": "Не вдалося прочитати цей архів",
         "archiveEmpty": "Цей архів порожній",
@@ -4235,8 +4266,6 @@
         "andMoreFiles": "та ще {{count}}...",
         "compress": "Стиснути",
         "compressingFiles_one": "Стискаємо {{count}} елемент в {{name}}...",
-        "compressingFiles_few": "Стискаємо {{count}} елементи в {{name}}...",
-        "compressingFiles_many": "Стискаємо {{count}} елементів в {{name}}...",
         "compressingFiles_other": "Стискаємо {{count}} елементів в {{name}}...",
         "filesCompressedSuccessfully": "{{name}} успішно створено",
         "compressFailed": "Помилка стиснення",
@@ -4257,12 +4286,8 @@
         "fileUploadedSuccessfully": "Файл \"{{name}}\" успішно завантажено",
         "failedToUploadFile": "Не вдалося завантажити файл",
         "uploadingFolderFiles_one": "Завантажуємо {{count}} файл...",
-        "uploadingFolderFiles_few": "Завантажуємо {{count}} файли...",
-        "uploadingFolderFiles_many": "Завантажуємо {{count}} файлів...",
         "uploadingFolderFiles_other": "Завантажуємо {{count}} файлів...",
         "uploadedFolderFiles_one": "Успішно завантажено {{count}} файл",
-        "uploadedFolderFiles_few": "Успішно завантажено {{count}} файли",
-        "uploadedFolderFiles_many": "Успішно завантажено {{count}} файлів",
         "uploadedFolderFiles_other": "Успішно завантажено {{count}} файлів",
         "uploadedFolderPartial": "Завантажено {{uploaded}} файлів, {{failed}} не вдалося",
         "fileDownloadedSuccessfully": "Файл \"{{name}}\" успішно завантажено",
@@ -4274,8 +4299,6 @@
         "operationFailed": "Не вдалося виконати операцію {{operation}} для {{name}}: {{error}}",
         "failedToResolveSymlink": "Не вдалося визначити ціль символьного посилання",
         "itemsDeletedSuccessfully_one": "Успішно видалено {{count}} елемент",
-        "itemsDeletedSuccessfully_few": "Успішно видалено {{count}} елементи",
-        "itemsDeletedSuccessfully_many": "Успішно видалено {{count}} елементів",
         "itemsDeletedSuccessfully_other": "Успішно видалено {{count}} елементів",
         "failedToDeleteItems": "Не вдалося видалити елементи",
         "sudoPasswordRequired": "Потрібен пароль адміністратора",
@@ -4296,12 +4319,8 @@
         "localRevealInFileManager": "Показати у файловому менеджері системи",
         "localCannotOpenFolder": "Не вдалося відкрити папку",
         "localItemCount_one": "{{count}} елемент",
-        "localItemCount_few": "{{count}} елементи",
-        "localItemCount_many": "{{count}} елементів",
         "localItemCount_other": "{{count}} елементів",
         "localSelectedCount_one": "{{count}} вибрано",
-        "localSelectedCount_few": "{{count}} вибрано",
-        "localSelectedCount_many": "{{count}} вибрано",
         "localSelectedCount_other": "{{count}} вибрано",
         "back": "Назад",
         "forward": "Вперед",
@@ -4320,40 +4339,26 @@
         "localDownloadFailed": "Не вдалося скачати",
         "localDownloadPartial": "Скачано {{done}} файлів, {{failed}} не вдалося",
         "localReplaceExistingPrompt_one": "{{count}} елемент вже існує в цій папці. Замінити його?",
-        "localReplaceExistingPrompt_few": "{{count}} елементи вже існують в цій папці. Замінити їх?",
-        "localReplaceExistingPrompt_many": "{{count}} елементів вже існують в цій папці. Замінити їх?",
         "localReplaceExistingPrompt_other": "{{count}} елементів вже існують в цій папці. Замінити їх?",
         "localReplace": "Замінити",
         "localSkipExisting": "Пропустити",
         "localSkippedExisting_one": "Пропущено {{count}} існуючий елемент",
-        "localSkippedExisting_few": "Пропущено {{count}} існуючі елементи",
-        "localSkippedExisting_many": "Пропущено {{count}} існуючих елементів",
         "localSkippedExisting_other": "Пропущено {{count}} існуючих елементів",
         "localUnsafeNamesSkipped_one": "Пропущено {{count}} елемент, назва якого не може використовуватися на цьому комп'ютері",
-        "localUnsafeNamesSkipped_few": "Пропущено {{count}} елементи, назви яких не можуть використовуватися на цьому комп'ютері",
-        "localUnsafeNamesSkipped_many": "Пропущено {{count}} елементів, назви яких не можуть використовуватися на цьому комп'ютері",
         "localUnsafeNamesSkipped_other": "Пропущено {{count}} елементів, назви яких не можуть використовуватися на цьому комп'ютері",
         "localOpen": "Відкрити",
         "localOpenFolder": "Відкрити папку",
         "localUploadToRemote": "Завантажити на сервер",
         "localUploadToRemoteMany_one": "Завантажити {{count}} елемент на сервер",
-        "localUploadToRemoteMany_few": "Завантажити {{count}} елементи на сервер",
-        "localUploadToRemoteMany_many": "Завантажити {{count}} елементів на сервер",
         "localUploadToRemoteMany_other": "Завантажити {{count}} елементів на сервер",
         "localMoveToTrash": "Перемістити в кошик",
         "localMoveToTrashMany_one": "Перемістити {{count}} елемент у Кошик",
-        "localMoveToTrashMany_few": "Перемістити {{count}} елементи у Кошик",
-        "localMoveToTrashMany_many": "Перемістити {{count}} елементів у Кошик",
         "localMoveToTrashMany_other": "Перемістити {{count}} елементів у Кошик",
         "localTrashConfirmSingle": "Перемістити «{{name}}» у кошик?",
         "localTrashConfirmFolder": "Перемістити папку «{{name}}» та весь її вміст у кошик?",
         "localTrashConfirmMany_one": "Перемістити {{count}} елемент у Кошик?",
-        "localTrashConfirmMany_few": "Перемістити {{count}} елементи у Кошик?",
-        "localTrashConfirmMany_many": "Перемістити {{count}} елементів у Кошик?",
         "localTrashConfirmMany_other": "Перемістити {{count}} елементів у Кошик?",
         "localTrashed_one": "Переміщено {{count}} елемент у Кошик",
-        "localTrashed_few": "Переміщено {{count}} елементи у Кошик",
-        "localTrashed_many": "Переміщено {{count}} елементів у Кошик",
         "localTrashed_other": "Переміщено {{count}} елементів у Кошик",
         "localTrashFailed": "Не вдалося перемістити в кошик",
         "localRenameFailed": "Не вдалося перейменувати",
@@ -4387,33 +4392,19 @@
         "properties": "Властивості",
         "refresh": "Оновити",
         "downloadFiles_one": "Завантажити {{count}} файл у Браузер",
-        "downloadFiles_few": "Завантажити {{count}} файли у Браузер",
-        "downloadFiles_many": "Завантажити {{count}} файлів у Браузер",
         "downloadFiles_other": "Завантажити {{count}} файлів у Браузер",
         "copyFiles_one": "Копіювати {{count}} елемент",
-        "copyFiles_few": "Копіювати {{count}} елементи",
-        "copyFiles_many": "Копіювати {{count}} елементів",
         "copyFiles_other": "Копіювати {{count}} елементів",
         "cutFiles_one": "Вирізати {{count}} елемент",
-        "cutFiles_few": "Вирізати {{count}} елементи",
-        "cutFiles_many": "Вирізати {{count}} елементів",
         "cutFiles_other": "Вирізати {{count}} елементів",
         "deleteFiles_one": "Видалити {{count}} елемент",
-        "deleteFiles_few": "Видалити {{count}} елементи",
-        "deleteFiles_many": "Видалити {{count}} елементів",
         "deleteFiles_other": "Видалити {{count}} елементів",
         "filesCopiedToClipboard_one": "{{count}} елемент скопійовано в буфер обміну",
-        "filesCopiedToClipboard_few": "{{count}} елементи скопійовано в буфер обміну",
-        "filesCopiedToClipboard_many": "{{count}} елементів скопійовано в буфер обміну",
         "filesCopiedToClipboard_other": "{{count}} елементів скопійовано в буфер обміну",
         "filesCutToClipboard_one": "{{count}} елемент вирізано в буфер обміну",
-        "filesCutToClipboard_few": "{{count}} елементи вирізано в буфер обміну",
-        "filesCutToClipboard_many": "{{count}} елементів вирізано в буфер обміну",
         "filesCutToClipboard_other": "{{count}} елементів вирізано в буфер обміну",
         "pathCopiedToClipboard": "Шлях скопійовано в буфер обміну",
         "pathsCopiedToClipboard_one": "{{count}} шлях скопійовано в буфер обміну",
-        "pathsCopiedToClipboard_few": "{{count}} шляхи скопійовано в буфер обміну",
-        "pathsCopiedToClipboard_many": "{{count}} шляхів скопійовано в буфер обміну",
         "pathsCopiedToClipboard_other": "{{count}} шляхів скопійовано в буфер обміну",
         "failedToCopyPath": "Не вдалося скопіювати шлях у буфер обміну",
         "copyFolderLink": "Копіювати посилання на папку",
@@ -4421,8 +4412,6 @@
         "folderLinkCopied": "Посилання на папку скопійовано в буфер обміну",
         "failedToCopyFolderLink": "Не вдалося скопіювати посилання на папку",
         "movedItems_one": "Переміщено {{count}} елемент",
-        "movedItems_few": "Переміщено {{count}} елементи",
-        "movedItems_many": "Переміщено {{count}} елементів",
         "movedItems_other": "Переміщено {{count}} елементів",
         "itemRenamedSuccessfully": "{{type}} успішно перейменовано",
         "failedToRenameItem": "Не вдалося перейменувати елемент",
@@ -4445,18 +4434,12 @@
         "failedToSaveFile": "Не вдалося зберегти файл",
         "confirmDeleteSingleItem": "Видалити \"{{name}}\"?",
         "confirmDeleteMultipleItems_one": "Видалити {{count}} елемент?",
-        "confirmDeleteMultipleItems_few": "Видалити {{count}} елементи?",
-        "confirmDeleteMultipleItems_many": "Видалити {{count}} елементів?",
         "confirmDeleteMultipleItems_other": "Видалити {{count}} елементів?",
         "confirmDeleteMultipleItemsWithFolders_one": "Видалити {{count}} елемент? Це включає папку та її вміст.",
-        "confirmDeleteMultipleItemsWithFolders_few": "Видалити {{count}} елементи? Це включає папки та їх вміст.",
-        "confirmDeleteMultipleItemsWithFolders_many": "Видалити {{count}} елементів? Це включає папки та їх вміст.",
         "confirmDeleteMultipleItemsWithFolders_other": "Видалити {{count}} елементів? Це включає папки та їх вміст.",
         "confirmDeleteFolder": "Видалити папку \"{{name}}\" та весь її вміст?",
         "moveToTrashWarning": "Він потрапить у Кошик Termix і може бути відновлений, доки не закінчиться період зберігання.",
         "itemsMovedToTrash_one": "{{count}} елемент переміщено у Кошик",
-        "itemsMovedToTrash_few": "{{count}} елементи переміщено у Кошик",
-        "itemsMovedToTrash_many": "{{count}} елементів переміщено у Кошик",
         "itemsMovedToTrash_other": "{{count}} елементів переміщено у Кошик",
         "deletingItems": "Видалення: {{done}} / {{total}}. Зачекайте завершення перед вставкою або завантаженням.",
         "movingToTrash": "Переміщення в кошик: {{done}} / {{total}}. Зачекайте завершення перед вставкою або завантаженням.",
@@ -4511,14 +4494,10 @@
         "pasteFailed": "Не вдалося вставити",
         "noUndoableActions": "Немає дій, які можна скасувати",
         "undoCopySuccess_one": "Скасовано копіювання: видалено {{count}} скопійований файл",
-        "undoCopySuccess_few": "Скасовано копіювання: видалено {{count}} скопійовані файли",
-        "undoCopySuccess_many": "Скасовано копіювання: видалено {{count}} скопійованих файлів",
         "undoCopySuccess_other": "Скасовано копіювання: видалено {{count}} скопійованих файлів",
         "undoCopyFailedDelete": "Скасування не вдалося: не вдалося видалити жодного скопійованого файлу",
         "undoCopyFailedNoInfo": "Скасування не вдалося: не вдалося знайти інформацію про скопійовані файли",
         "undoMoveSuccess_one": "Скасовано переміщення: переміщено {{count}} файл назад у початкове місце",
-        "undoMoveSuccess_few": "Скасовано переміщення: переміщено {{count}} файли назад у початкове місце",
-        "undoMoveSuccess_many": "Скасовано переміщення: переміщено {{count}} файлів назад у початкове місце",
         "undoMoveSuccess_other": "Скасовано переміщення: переміщено {{count}} файлів назад у початкове місце",
         "undoMoveFailedMove": "Скасування не вдалося: не вдалося перемістити жоден файл назад",
         "undoMoveFailedNoInfo": "Скасування не вдалося: не вдалося знайти інформацію про переміщені файли",
@@ -4569,8 +4548,6 @@
         "shortcutAddedSuccessfully": "Ярлик до папки «{{name}}» успішно додано",
         "addShortcutFailed": "Не вдалося додати ярлик",
         "operationCompleted_one": "{{operation}} {{count}} елемент",
-        "operationCompleted_few": "{{operation}} {{count}} елементи",
-        "operationCompleted_many": "{{operation}} {{count}} елементів",
         "operationCompleted_other": "{{operation}} {{count}} елементів",
         "downloadFileSuccess": "Файл «{{name}}» успішно завантажено",
         "downloadFileFailed": "Не вдалося завантажити",
@@ -4579,8 +4556,6 @@
         "moveTo": "Перемістити до «{{name}}»",
         "diffCompareWith": "Порівняння змін з «{{name}}»",
         "dragOutsideToDownload_one": "Перетягніть за межі вікна для завантаження ({{count}} файл)",
-        "dragOutsideToDownload_few": "Перетягніть за межі вікна для завантаження ({{count}} файли)",
-        "dragOutsideToDownload_many": "Перетягніть за межі вікна для завантаження ({{count}} файлів)",
         "dragOutsideToDownload_other": "Перетягніть за межі вікна для завантаження ({{count}} файлів)",
         "newFolderDefault": "НоваПапка",
         "newFileDefault": "НовийФайл.txt",
@@ -4652,16 +4627,12 @@
         "loadingPage": "Завантаження сторінки...",
         "cancel": "Скасувати",
         "copiedItems_one": "Скопійовано {{count}} елемент",
-        "copiedItems_few": "Скопійовано {{count}} елементи",
-        "copiedItems_many": "Скопійовано {{count}} елементів",
         "copiedItems_other": "Скопійовано {{count}} елементів",
         "deleteCopiedFileFailed": "Не вдалося видалити копію {{name}}: {{error}}",
         "moveBackFileFailed": "Не вдалося повернути {{name}} назад: {{error}}",
         "terminal": "Термінал: {{host}} ({{path}})",
         "dragToDesktop": "Перетягування {{name}} на робочий стіл",
         "dragFilesToDesktop_one": "Перетягування {{count}} файлу на робочий стіл",
-        "dragFilesToDesktop_few": "Перетягування {{count}} файлів на робочий стіл",
-        "dragFilesToDesktop_many": "Перетягування {{count}} файлів на робочий стіл",
         "dragFilesToDesktop_other": "Перетягування {{count}} файлів на робочий стіл",
         "folderDragUnsupported": "Перетягування папок на робочий стіл поки не підтримується",
         "saveToDesktopFailed": "Не вдалося зберегти: {{error}}",
@@ -4672,8 +4643,6 @@
         "savedToDownloads": "Ваш браузер збереже його в теці «Завантаження»",
         "savedFile": "Збережено {{name}}",
         "savedFilesZip_one": "Збережено {{count}} файл у zip-архіві",
-        "savedFilesZip_few": "Збережено {{count}} файли в zip-архіві",
-        "savedFilesZip_many": "Збережено {{count}} файлів у zip-архіві",
         "savedFilesZip_other": "Збережено {{count}} файлів у zip-архіві",
         "dropFileTooLarge": "{{name}} занадто великий. Ліміт становить {{size}} МБ.",
         "dropFileTypeNotAllowed": "{{name}} — це тип файлу, який тут не підтримується",
@@ -4707,17 +4676,88 @@
           "ftp": "FTP",
           "webdav": "WebDAV",
           "smb": "SMB"
-        }
+        },
+        "extractProgressCount_few": "{{count}} файли",
+        "extractProgressCount_many": "{{count}} файлів",
+        "compressFilesDesc_few": "Стиснути {{count}} елементи в архів",
+        "compressFilesDesc_many": "Стиснути {{count}} елементів в архів",
+        "compressingFiles_few": "Стискаємо {{count}} елементи в {{name}}...",
+        "compressingFiles_many": "Стискаємо {{count}} елементів в {{name}}...",
+        "uploadingFolderFiles_few": "Завантажуємо {{count}} файли...",
+        "uploadingFolderFiles_many": "Завантажуємо {{count}} файлів...",
+        "uploadedFolderFiles_few": "Успішно завантажено {{count}} файли",
+        "uploadedFolderFiles_many": "Успішно завантажено {{count}} файлів",
+        "itemsDeletedSuccessfully_few": "Успішно видалено {{count}} елементи",
+        "itemsDeletedSuccessfully_many": "Успішно видалено {{count}} елементів",
+        "localItemCount_few": "{{count}} елементи",
+        "localItemCount_many": "{{count}} елементів",
+        "localSelectedCount_few": "{{count}} вибрано",
+        "localSelectedCount_many": "{{count}} вибрано",
+        "localReplaceExistingPrompt_few": "{{count}} елементи вже існують в цій папці. Замінити їх?",
+        "localReplaceExistingPrompt_many": "{{count}} елементів вже існують в цій папці. Замінити їх?",
+        "localSkippedExisting_few": "Пропущено {{count}} існуючі елементи",
+        "localSkippedExisting_many": "Пропущено {{count}} існуючих елементів",
+        "localUnsafeNamesSkipped_few": "Пропущено {{count}} елементи, назви яких не можуть використовуватися на цьому комп'ютері",
+        "localUnsafeNamesSkipped_many": "Пропущено {{count}} елементів, назви яких не можуть використовуватися на цьому комп'ютері",
+        "localUploadToRemoteMany_few": "Завантажити {{count}} елементи на сервер",
+        "localUploadToRemoteMany_many": "Завантажити {{count}} елементів на сервер",
+        "localMoveToTrashMany_few": "Перемістити {{count}} елементи у Кошик",
+        "localMoveToTrashMany_many": "Перемістити {{count}} елементів у Кошик",
+        "localTrashConfirmMany_few": "Перемістити {{count}} елементи у Кошик?",
+        "localTrashConfirmMany_many": "Перемістити {{count}} елементів у Кошик?",
+        "localTrashed_few": "Переміщено {{count}} елементи у Кошик",
+        "localTrashed_many": "Переміщено {{count}} елементів у Кошик",
+        "downloadFiles_few": "Завантажити {{count}} файли у Браузер",
+        "downloadFiles_many": "Завантажити {{count}} файлів у Браузер",
+        "copyFiles_few": "Копіювати {{count}} елементи",
+        "copyFiles_many": "Копіювати {{count}} елементів",
+        "cutFiles_few": "Вирізати {{count}} елементи",
+        "cutFiles_many": "Вирізати {{count}} елементів",
+        "deleteFiles_few": "Видалити {{count}} елементи",
+        "deleteFiles_many": "Видалити {{count}} елементів",
+        "filesCopiedToClipboard_few": "{{count}} елементи скопійовано в буфер обміну",
+        "filesCopiedToClipboard_many": "{{count}} елементів скопійовано в буфер обміну",
+        "filesCutToClipboard_few": "{{count}} елементи вирізано в буфер обміну",
+        "filesCutToClipboard_many": "{{count}} елементів вирізано в буфер обміну",
+        "pathsCopiedToClipboard_few": "{{count}} шляхи скопійовано в буфер обміну",
+        "pathsCopiedToClipboard_many": "{{count}} шляхів скопійовано в буфер обміну",
+        "movedItems_few": "Переміщено {{count}} елементи",
+        "movedItems_many": "Переміщено {{count}} елементів",
+        "confirmDeleteMultipleItems_few": "Видалити {{count}} елементи?",
+        "confirmDeleteMultipleItems_many": "Видалити {{count}} елементів?",
+        "confirmDeleteMultipleItemsWithFolders_few": "Видалити {{count}} елементи? Це включає папки та їх вміст.",
+        "confirmDeleteMultipleItemsWithFolders_many": "Видалити {{count}} елементів? Це включає папки та їх вміст.",
+        "itemsMovedToTrash_few": "{{count}} елементи переміщено у Кошик",
+        "itemsMovedToTrash_many": "{{count}} елементів переміщено у Кошик",
+        "undoCopySuccess_few": "Скасовано копіювання: видалено {{count}} скопійовані файли",
+        "undoCopySuccess_many": "Скасовано копіювання: видалено {{count}} скопійованих файлів",
+        "undoMoveSuccess_few": "Скасовано переміщення: переміщено {{count}} файли назад у початкове місце",
+        "undoMoveSuccess_many": "Скасовано переміщення: переміщено {{count}} файлів назад у початкове місце",
+        "operationCompleted_few": "{{operation}} {{count}} елементи",
+        "operationCompleted_many": "{{operation}} {{count}} елементів",
+        "dragOutsideToDownload_few": "Перетягніть за межі вікна для завантаження ({{count}} файли)",
+        "dragOutsideToDownload_many": "Перетягніть за межі вікна для завантаження ({{count}} файлів)",
+        "copiedItems_few": "Скопійовано {{count}} елементи",
+        "copiedItems_many": "Скопійовано {{count}} елементів",
+        "dragFilesToDesktop_few": "Перетягування {{count}} файлів на робочий стіл",
+        "dragFilesToDesktop_many": "Перетягування {{count}} файлів на робочий стіл",
+        "savedFilesZip_few": "Збережено {{count}} файли в zip-архіві",
+        "savedFilesZip_many": "Збережено {{count}} файлів у zip-архіві"
       },
       "sftpTransfer": {
         "title": "SFTP",
+        "move": "Перемістити",
+        "copy": "Копіювати",
+        "moveTo": "Перемістити до «{{name}}»",
+        "sendLabel": "Надіслати до {{name}}",
+        "hosts": "Хости",
+        "actionFailed": "Дію не вдалося виконати",
+        "destinationInsideSource": "Цільовий шлях не може знаходитися всередині обраного вихідного шляху.",
         "description": "Передавайте файли між двома SSH-хостами.",
         "sourceServer": "Вихідний сервер",
         "destinationServer": "Цільовий сервер",
         "selectHost": "Оберіть хост",
         "noHostSelected": "Хост не обрано",
-        "move": "Перемістити",
-        "copy": "Копіювати",
         "upload": "Завантажити",
         "itemsSelected_one": "Вибрано {{count}} елемент",
         "itemsSelected_few": "Вибрано {{count}} елементи",
@@ -4746,7 +4786,6 @@
         "save": "Зберегти",
         "folderCreated": "Теку створено",
         "itemRenamed": "Елемент перейменовано",
-        "actionFailed": "Дію не вдалося виконати",
         "itemsDeleted_one": "Видалено {{count}} елемент",
         "itemsDeleted_few": "Видалено {{count}} елементи",
         "itemsDeleted_many": "Видалено {{count}} елементів",
@@ -4755,8 +4794,7 @@
         "permissionsUpdated": "Дозволи оновлено",
         "noRemoteSessionConnected": "Віддалений сеанс не підключено",
         "failedToListFiles": "Не вдалося отримати список файлів",
-        "failedToRefresh": "Не вдалося оновити",
-        "destinationInsideSource": "Цільовий шлях не може знаходитися всередині обраного вихідного шляху."
+        "failedToRefresh": "Не вдалося оновити"
       },
       "hosts": {
         "fileManager": "Файловий менеджер",
@@ -4783,8 +4821,6 @@
         "confirmMove": "Перемістити",
         "copyFolderToHost": "Копіювати теку на хост…",
         "copyItemsToHost_one": "Копіювання {{count}} елементу на хост…",
-        "copyItemsToHost_few": "Копіювання {{count}} елементів на хост…",
-        "copyItemsToHost_many": "Копіювання {{count}} елементів на хост…",
         "copyItemsToHost_other": "Копіювання {{count}} елементів на хост…",
         "copyToHost": "Копіювати на хост…",
         "destinationPath": "Шлях призначення",
@@ -4796,8 +4832,6 @@
         "hostDisconnected": "Не підключено",
         "hostReady": "Готово",
         "itemsSummary_one": "{{count}} елемент",
-        "itemsSummary_few": "{{count}} елементи",
-        "itemsSummary_many": "{{count}} елементів",
         "itemsSummary_other": "{{count}} елементів",
         "jumpHostLimitation": "Обидва хости мають бути доступні з сервера Termix. Прямий маршрутизація між хостами не підтримується.",
         "methodAuto": "Авто",
@@ -4834,8 +4868,6 @@
         "metricsVerify": "Перевірено SHA-256: {{duration}}",
         "moveFolderToHost": "Перемістити теку на хост…",
         "moveItemsToHost_one": "Переміщення {{count}} елементу на хост…",
-        "moveItemsToHost_few": "Переміщення {{count}} елементів на хост…",
-        "moveItemsToHost_many": "Переміщення {{count}} елементів на хост…",
         "moveItemsToHost_other": "Переміщення {{count}} елементів на хост…",
         "moveToHost": "Перемістити на хост…",
         "noHostsConnected": "Інші хости файлового менеджера недоступні.",
@@ -4843,8 +4875,6 @@
         "parallelSegmentsHint": "Великі файли розбиваються на шматки по 256 МБ. Кілька потоків використовують окремі з’єднання (якби ви запустили кілька передач одночасно) для більшої загальної пропускної здатності.",
         "parallelSegmentsLabel": "Паралельні потоки передачі",
         "parallelSegmentsOption_one": "{{count}} смуга",
-        "parallelSegmentsOption_few": "{{count}} смуги",
-        "parallelSegmentsOption_many": "{{count}} смуг",
         "parallelSegmentsOption_other": "{{count}} смуг",
         "progressBenchmarking": "Вибір найшвидшого маршруту передачі…",
         "progressBytes": "{{transferred}} / {{total}}",
@@ -4873,7 +4903,15 @@
         "transferSuccess": "Перенесення завершено",
         "metricsHopSourceRead": "Джерело → сервер: {{throughput}}",
         "metricsHopDestSftpWrite": "Сервер → призначення (SFTP): {{throughput}}",
-        "metricsHopDestLocalWrite": "Сервер → призначення (локально): {{throughput}}"
+        "metricsHopDestLocalWrite": "Сервер → призначення (локально): {{throughput}}",
+        "copyItemsToHost_few": "Копіювання {{count}} елементів на хост…",
+        "copyItemsToHost_many": "Копіювання {{count}} елементів на хост…",
+        "itemsSummary_few": "{{count}} елементи",
+        "itemsSummary_many": "{{count}} елементів",
+        "moveItemsToHost_few": "Переміщення {{count}} елементів на хост…",
+        "moveItemsToHost_many": "Переміщення {{count}} елементів на хост…",
+        "parallelSegmentsOption_few": "{{count}} смуги",
+        "parallelSegmentsOption_many": "{{count}} смуг"
       },
       "plugin": {
         "name": "Файловий менеджер",
@@ -5018,7 +5056,6 @@
           "fnToggle": "Функціональні клавіші",
           "zoomIn": "Збільшити масштаб",
           "zoomOut": "Зменшити масштаб",
-          "resetZoom": "Скинути масштаб",
           "fitToScreen": "Підігнати до екрана",
           "switchToTrackpad": "Перемкнути на режим тачпада (перетягуйте для переміщення курсора, торкайтеся для кліку)",
           "switchToTouch": "Перемкнути на режим дотику (торкайтеся безпосередньо там, де хочете клікнути)",
@@ -5041,7 +5078,8 @@
             "paste": "Вставити",
             "viewOnly": "Тільки перегляд",
             "keys": "Клавіші",
-            "monitors": "Монітори"
+            "monitors": "Монітори",
+            "share": "Ресурс"
           },
           "hints": {
             "files": "З'являється, коли увімкнено диск RDP",
@@ -5076,7 +5114,9 @@
           "choicesReconnect": "Зміна цих параметрів перепідключає сесію",
           "fullScreen": "Повноекранний режим",
           "exitFullScreen": "Вийти з повноекранного режиму",
-          "monitor": "Монітор {{number}}"
+          "disconnect": "Від'єднатися",
+          "monitor": "Монітор {{number}}",
+          "resetZoom": "Скинути масштаб"
         },
         "disabled": "Віддалений робочий стіл вимкнено. Адміністратор може увімкнути його в Налаштуваннях.",
         "rustdesk": {
@@ -5115,7 +5155,6 @@
           "remoteApp": "RemoteApp",
           "clipboard": "Буфер обміну",
           "sessionRecording": "Запис сесії",
-          "wakeOnLan": "Wake-on-LAN",
           "vncSettings": "Налаштування VNC",
           "terminalSettings": "Налаштування терміналу",
           "rdpPort": "Порт RDP",
@@ -5155,10 +5194,6 @@
           "workingDirectory": "Робоча директорія",
           "arguments": "Аргументи",
           "normalizeLineEndings": "Нормалізувати розриви рядків",
-          "macAddress": "MAC-адреса",
-          "broadcastAddress": "Адреса широкого мовлення",
-          "udpPort": "UDP-порт",
-          "waitTimeS": "Час очікування (с)",
           "driveName": "Назва диска",
           "ignoreCertificate": "Ігнорувати сертифікат",
           "ignoreCertificateDesc": "Дозволити підключення до хостів із самопідписаними сертифікатами",
@@ -5200,8 +5235,6 @@
           "enableTouchDesc": "Увімкнути передачу сенсорного введення | Тільки зі зовнішнім guacd",
           "consoleSession": "Консольна сесія",
           "consoleSessionDesc": "Підключатися до консолі (сесія 0) замість нової сесії",
-          "sendWolPacket": "Надіслати пакет WOL",
-          "sendWolPacketDesc": "Надіслати магічний пакет для пробудження цього хоста перед підключенням",
           "disableCopy": "Вимкнути копіювання",
           "disableCopyDesc": "Заборонити копіювання тексту з віддаленої сесії",
           "disablePaste": "Вимкнути вставку",
@@ -5256,7 +5289,14 @@
           "ardPort": "Порт ARD",
           "ardPassword": "Пароль macOS",
           "ardUsername": "Ім'я користувача macOS",
-          "ardLeaveBlank": "Залиште порожнім, якщо використовується лише пароль VNC"
+          "ardLeaveBlank": "Залиште порожнім, якщо використовується лише пароль VNC",
+          "wakeOnLan": "Wake-on-LAN",
+          "macAddress": "MAC-адреса",
+          "broadcastAddress": "Адреса широкого мовлення",
+          "udpPort": "UDP-порт",
+          "waitTimeS": "Час очікування (с)",
+          "sendWolPacket": "Надіслати пакет WOL",
+          "sendWolPacketDesc": "Надіслати магічний пакет для пробудження цього хоста перед підключенням"
         },
         "remoteDesktop": "Віддалений робочий стіл",
         "tabRdp": "RDP",
@@ -5665,8 +5705,6 @@
         "logsDownloaded": "Журнали успішно завантажено",
         "copyLogs": "Копіювати журнали",
         "logsCopied_one": "Скопійовано {{count}} рядок",
-        "logsCopied_few": "Скопійовано {{count}} рядки",
-        "logsCopied_many": "Скопійовано {{count}} рядків",
         "logsCopied_other": "Скопійовано {{count}} рядків",
         "failedToCopyLogs": "Не вдалося скопіювати журнали",
         "last50": "Останні 50",
@@ -5692,6 +5730,7 @@
         "loadingStats": "Завантаження статистики...",
         "errorLoadingStats": "Помилка завантаження статистики",
         "noStatsAvailable": "Статистика недоступна",
+        "usage": "Використання",
         "cpuUsage": "Використання CPU",
         "current": "Поточне",
         "memoryUsage": "Використання пам'яті",
@@ -5849,6 +5888,7 @@
         "updates": {
           "badge": "Оновлення",
           "update": "Оновити контейнер",
+          "updateAll": "Оновити все",
           "check": "Перевірити наявність оновлень",
           "available": "Доступно {{count}} оновлень. Перевірити знову",
           "found": "Оновлення доступні для {{count}} образів",
@@ -5919,8 +5959,6 @@
         "follow": "Слідкувати",
         "lastLines": "Останні {{count}} рядків",
         "lineCount_one": "{{count}} рядок",
-        "lineCount_few": "{{count}} рядки",
-        "lineCount_many": "{{count}} рядків",
         "lineCount_other": "{{count}} рядків",
         "linesShown": "{{shown}} з {{total}} рядків",
         "unavailable": {
@@ -5947,7 +5985,11 @@
             "title": "Docker вимкнено для цього хоста",
             "hint": "Увімкніть Docker у налаштуваннях Docker хоста."
           }
-        }
+        },
+        "logsCopied_few": "Скопійовано {{count}} рядки",
+        "logsCopied_many": "Скопійовано {{count}} рядків",
+        "lineCount_few": "{{count}} рядки",
+        "lineCount_many": "{{count}} рядків"
       },
       "nav": {
         "docker": "Docker"
@@ -6037,9 +6079,9 @@
         "summary": "{{running}} з {{total}} контейнерів працюють",
         "counts": "{{running}} працюють | {{stopped}} зупинені",
         "unhealthy_one": "{{count}} непрацюючий",
+        "unhealthy_other": "{{count}} непрацюючих",
         "unhealthy_few": "{{count}} непрацюючих",
-        "unhealthy_many": "{{count}} непрацюючих",
-        "unhealthy_other": "{{count}} непрацюючих"
+        "unhealthy_many": "{{count}} непрацюючих"
       },
       "operations": {
         "list": {
@@ -6240,18 +6282,12 @@
       "confirmRunMessage": "Виконати «{{name}}»?",
       "confirmRunButton": "Виконати",
       "runSuccess_one": "Виконано «{{name}}» у {{count}} терміналі",
-      "runSuccess_few": "Виконано «{{name}}» у {{count}} терміналах",
-      "runSuccess_many": "Виконано «{{name}}» у {{count}} терміналах",
       "runSuccess_other": "Виконано «{{name}}» у {{count}} терміналах",
       "pasteSuccess_one": "Вставлено «{{name}}» у {{count}} термінал",
-      "pasteSuccess_few": "Вставлено «{{name}}» у {{count}} термінали",
-      "pasteSuccess_many": "Вставлено «{{name}}» у {{count}} терміналів",
       "pasteSuccess_other": "Вставлено «{{name}}» у {{count}} терміналів",
       "admin": {
         "tabTitle": "Уривки",
         "count_one": "{{count}} фрагмент",
-        "count_few": "{{count}} фрагменти",
-        "count_many": "{{count}} фрагментів",
         "count_other": "{{count}} фрагментів",
         "add": "Додати уривок",
         "reload": "Оновити",
@@ -6266,7 +6302,9 @@
         "saved": "Уривок збережено",
         "saveFailed": "Не вдалося зберегти уривок",
         "saving": "Збереження...",
-        "save": "Зберегти"
+        "save": "Зберегти",
+        "count_few": "{{count}} фрагменти",
+        "count_many": "{{count}} фрагментів"
       },
       "settingsTitle": "Налаштування уривків",
       "typeCommandHint": "Виконується в активному терміналі.",
@@ -6336,8 +6374,6 @@
       "executionSuccess": "Успішно",
       "executionFailed": "Не вдалося",
       "directRunSuccess_one": "Виконано «{{name}}» на {{count}} хості",
-      "directRunSuccess_few": "Виконано «{{name}}» на {{count}} хостах",
-      "directRunSuccess_many": "Виконано «{{name}}» на {{count}} хостах",
       "directRunSuccess_other": "Виконано «{{name}}» на {{count}} хостах",
       "directRunPartialFail": "«{{name}}» не вдалося запустити на деяких хостах",
       "reorderFailed": "Не вдалося змінити порядок фрагментів",
@@ -6352,8 +6388,6 @@
       "shareWithCount": "Поділитися з {{count}}",
       "shareFolderHint": "Дозволяє доступ до кожного фрагмента в цій папці. Фрагменти, додані пізніше, не діляться автоматично.",
       "shareFolderSummary_one": "Поділено {{count}} фрагмент у цій папці",
-      "shareFolderSummary_few": "Поділено {{count}} фрагменти у цій папці",
-      "shareFolderSummary_many": "Поділено {{count}} фрагментів у цій папці",
       "shareFolderSummary_other": "Поділено {{count}} фрагментів у цій папці",
       "grantedBy": "Надано доступ",
       "expired": "Термін дії минув",
@@ -6456,8 +6490,6 @@
       "runOnHosts": "Запустити на хостах",
       "runOnHostsTitle": "Запустити {{name}} на хостах",
       "runOnHostsStart_one": "Запустити на {{count}} хості",
-      "runOnHostsStart_few": "Запустити на {{count}} хостах",
-      "runOnHostsStart_many": "Запустити на {{count}} хостах",
       "runOnHostsStart_other": "Запустити на {{count}} хостах",
       "runOnHostsHint": "Виконується через SSH на кожному хості без терміналу. Результати відображаються в розділі Запуски.",
       "moveUp": "Перемістити вгору",
@@ -6503,9 +6535,24 @@
         }
       },
       "runsInTerminals_one": "Запускається в {{count}} обраному терміналі",
+      "runsInTerminals_other": "Запускається в {{count}} обраних терміналах",
+      "shareTo": "Користувачі та ролі",
+      "picker": {
+        "selectAll": "Вибрати все",
+        "noMatches": "Немає відповідних хостів"
+      },
+      "runSuccess_few": "Виконано «{{name}}» у {{count}} терміналах",
+      "runSuccess_many": "Виконано «{{name}}» у {{count}} терміналах",
+      "pasteSuccess_few": "Вставлено «{{name}}» у {{count}} термінали",
+      "pasteSuccess_many": "Вставлено «{{name}}» у {{count}} терміналів",
+      "directRunSuccess_few": "Виконано «{{name}}» на {{count}} хостах",
+      "directRunSuccess_many": "Виконано «{{name}}» на {{count}} хостах",
+      "shareFolderSummary_few": "Поділено {{count}} фрагменти у цій папці",
+      "shareFolderSummary_many": "Поділено {{count}} фрагментів у цій папці",
+      "runOnHostsStart_few": "Запустити на {{count}} хостах",
+      "runOnHostsStart_many": "Запустити на {{count}} хостах",
       "runsInTerminals_few": "Запускається в {{count}} обраних терміналах",
-      "runsInTerminals_many": "Запускається в {{count}} обраних терміналах",
-      "runsInTerminals_other": "Запускається в {{count}} обраних терміналах"
+      "runsInTerminals_many": "Запускається в {{count}} обраних терміналах"
     },
     "tunnels": {
       "hosts": {
@@ -6551,8 +6598,6 @@
       },
       "profile": {
         "c2sCurrentLocalConfig_one": "{{count}} локальний клієнтський тунель налаштовано на цьому робочому столі.",
-        "c2sCurrentLocalConfig_few": "{{count}} локальних клієнтських тунелів налаштовано на цьому робочому столі.",
-        "c2sCurrentLocalConfig_many": "{{count}} локальних клієнтських тунелів налаштовано на цьому робочому столі.",
         "c2sCurrentLocalConfig_other": "{{count}} локальних клієнтських тунелів налаштовано на цьому робочому столі.",
         "c2sLoadPreset": "Завантажити",
         "c2sNoPresetSelected": "Пресет не обрано",
@@ -6570,7 +6615,9 @@
         "c2sTunnelPresetsUnavailable": "Пресети клієнтських тунелів доступні лише в десктопному клієнті.",
         "c2sPresetRenameError": "Не вдалося перейменувати пресет",
         "c2sPresetDeleteError": "Не вдалося видалити пресет",
-        "c2sPresetDeleteConfirm": "Видалити пресет {{name}}?"
+        "c2sPresetDeleteConfirm": "Видалити пресет {{name}}?",
+        "c2sCurrentLocalConfig_few": "{{count}} локальних клієнтських тунелів налаштовано на цьому робочому столі.",
+        "c2sCurrentLocalConfig_many": "{{count}} локальних клієнтських тунелів налаштовано на цьому робочому столі."
       },
       "tunnels": {
         "filterAll": "Усі",
@@ -6746,6 +6793,7 @@
         "notConfiguredHint": "Адміністратор налаштовує X-сервер для програм X11 у Налаштуваннях, Тунелі, наприклад localhost:0 з VcXsrv або XQuartz, що працюють поруч із десктопною програмою.",
         "host": "Хост",
         "pickHost": "Оберіть хост",
+        "command": "Команда",
         "commandPlaceholder": "Програма, наприклад xclock або virt-manager",
         "start": "Запустити",
         "stop": "Зупинити",
@@ -6829,9 +6877,9 @@
         "renameSet": "Перейменувати",
         "noSets": "Немає збережених наборів",
         "setCount_one": "{{count}} тунель",
+        "setCount_other": "{{count}} тунелів",
         "setCount_few": "{{count}} тунелі",
-        "setCount_many": "{{count}} тунелів",
-        "setCount_other": "{{count}} тунелів"
+        "setCount_many": "{{count}} тунелів"
       }
     },
     "alerts": {
@@ -6920,8 +6968,6 @@
         "viewInInbox": "Переглянути у скриньці",
         "close": "Закрити",
         "deliveryFailed_one": "{{count}} канал не працює",
-        "deliveryFailed_few": "{{count}} канали не працюють",
-        "deliveryFailed_many": "{{count}} каналів не працює",
         "deliveryFailed_other": "{{count}} каналів не працює",
         "markRead": "Позначити як прочитане",
         "markUnread": "Позначити як непрочитане",
@@ -6929,8 +6975,6 @@
         "delete": "Видалити",
         "clearRead": "Видалити прочитані сповіщення",
         "cleared_one": "Видалено {{count}} сповіщення",
-        "cleared_few": "Видалено {{count}} сповіщення",
-        "cleared_many": "Видалено {{count}} сповіщень",
         "cleared_other": "Видалено {{count}} сповіщень",
         "filterAll": "Усі",
         "filterUnread": "Непрочитані",
@@ -6942,7 +6986,11 @@
         "deleteConfirm": "Видалити сповіщення «{{title}}»?",
         "clearReadConfirm": "Видалити всі прочитані сповіщення?",
         "search": "Пошук сповіщень",
-        "noMatches": "Не знайдено сповіщень, що відповідають пошуку."
+        "noMatches": "Не знайдено сповіщень, що відповідають пошуку.",
+        "deliveryFailed_few": "{{count}} канали не працюють",
+        "deliveryFailed_many": "{{count}} каналів не працює",
+        "cleared_few": "Видалено {{count}} сповіщення",
+        "cleared_many": "Видалено {{count}} сповіщень"
       },
       "channels": {
         "intro": "Канали — це місця, куди сповіщення можуть надходити за межі Termix. Правила доставки визначають, які сповіщення використовують ці канали.",
@@ -7107,8 +7155,6 @@
         "connecting": "Підключення...",
         "connectionFailed": "Не вдалося підключитися до сервера",
         "cpuCores_one": "{{count}} ядро",
-        "cpuCores_few": "{{count}} ядра",
-        "cpuCores_many": "{{count}} ядер",
         "cpuCores_other": "{{count}} ядер",
         "cpuUsage": "Завантаження CPU",
         "memoryUsage": "Використання пам'яті",
@@ -7194,6 +7240,8 @@
           "showFailedLogins": "Показувати невдалі спроби входу",
           "defaults": "Скинути налаштування відображення",
           "sizeHint": "Ширина вказується в колонках сітки (з 12). Залиште висоту порожньою, щоб вона підлаштовувалася під вміст.",
+          "size": "Розмір",
+          "display": "Відображення",
           "widthColumns": "Ширина в колонках",
           "height": "Висота в пікселях",
           "auto": "Автоматично",
@@ -7392,9 +7440,23 @@
         },
         "hostPage": {
           "totp": "Відкрийте Метрики хоста один раз, щоб увійти на цей хост.",
-          "failed": "Не вдалося прочитати метрики з цього хоста."
+          "failed": "Не вдалося прочитати метрики з цього хоста.",
+          "memory": "Пам'ять",
+          "disk": "Диск",
+          "network": "Мережа",
+          "uptime": "Час роботи",
+          "system": "Система",
+          "processes": "Процеси",
+          "temperature": "Температура",
+          "load": "Навантаження: {{load}}"
         },
-        "timeRange": "Період часу"
+        "timeRange": "Період часу",
+        "process": {
+          "copied": "Скопійовано",
+          "send": "Надіслати"
+        },
+        "cpuCores_few": "{{count}} ядра",
+        "cpuCores_many": "{{count}} ядер"
       },
       "metricsHistory": {
         "download": "RX",
@@ -7591,8 +7653,6 @@
           "groupAdvanced": "Розширена конфігурація",
           "preview": "Попередній перегляд",
           "moreHosts_one": "... ще {{count}} хост",
-          "moreHosts_few": "... ще {{count}} хости",
-          "moreHosts_many": "... ще {{count}} хостів",
           "moreHosts_other": "... ще {{count}} хостів",
           "summary": "{{selected}} з {{total}} хостів",
           "credentialsIncluded": "включено облікові дані",
@@ -7601,7 +7661,9 @@
           "cancel": "Скасувати",
           "confirm": "Експорт",
           "fetchFailed": "Не вдалося завантажити хости для експорту",
-          "bulkButton": "Експорт"
+          "bulkButton": "Експорт",
+          "moreHosts_few": "... ще {{count}} хости",
+          "moreHosts_many": "... ще {{count}} хостів"
         },
         "importNoHosts": "У файлі не знайдено хостів",
         "importTooMany": "Можна імпортувати не більше {{max}} хостів одночасно",
@@ -7623,6 +7685,7 @@
         "menuItem": "Резервне копіювання в об'єктне сховище",
         "title": "Резервне копіювання хостів в об'єктне сховище",
         "loadFailed": "Не вдалося завантажити налаштування резервного копіювання",
+        "retry": "Спробувати знову",
         "needsStorage": "Встановіть і увімкніть плагін Object Storage, а також додайте там обліковий запис, щоб резервно копіювати хости в бакет.",
         "noAccounts": "Спочатку додайте обліковий запис S3 або іншого об'єктного сховища в плагіні Object Storage.",
         "where": "Де",
@@ -7649,8 +7712,6 @@
         "runNow": "Резервне копіювання зараз",
         "running": "Виконується резервне копіювання",
         "done_one": "Збережено {{count}} хост",
-        "done_few": "Збережено {{count}} хости",
-        "done_many": "Збережено {{count}} хостів",
         "done_other": "Збережено {{count}} хостів",
         "runFailed": "Резервне копіювання не вдалося",
         "noFiles": "Ще немає резервних копій.",
@@ -7663,7 +7724,9 @@
         "restored": "Відновлено: {{added}} додано, {{updated}} оновлено, {{failed}} не вдалося",
         "restoreFailed": "Не вдалося відновити резервну копію",
         "lastGood": "Остання резервна копія: {{when}}",
-        "lastFailed": "Остання резервна копія не вдалася: {{when}}"
+        "lastFailed": "Остання резервна копія не вдалася: {{when}}",
+        "done_few": "Збережено {{count}} хости",
+        "done_many": "Збережено {{count}} хостів"
       },
       "appImport": {
         "menuItem": "Імпорт з іншої програми...",
@@ -7686,31 +7749,24 @@
           "securecrt": "У SecureCRT використовуйте Tools, Export Settings і оберіть XML-файл, або оберіть теку Config/Sessions.",
           "mremoteng": "Оберіть файл confCons.xml з теки mRemoteNG у AppData. Збережені паролі також імпортуватимуться."
         },
+        "files": "Файли",
         "pickFiles": "Обрати файли",
         "pickFolder": "Обрати теку",
         "filesPicked_one": "{{count}} файл",
-        "filesPicked_few": "{{count}} файли",
-        "filesPicked_many": "{{count}} файлів",
         "filesPicked_other": "{{count}} файлів",
         "masterPassword": "Головний пароль",
         "masterPasswordHint": "Цей файл захищено головним паролем. Він використовується лише для читання файлу.",
         "unlock": "Відкрити",
         "readFailed": "Не вдалося прочитати файл",
         "found_one": "Знайдено {{count}} хост у {{app}}",
-        "found_few": "Знайдено {{count}} хости у {{app}}",
-        "found_many": "Знайдено {{count}} хостів у {{app}}",
         "found_other": "Знайдено {{count}} хостів у {{app}}",
         "defaultUsername": "Ім'я користувача для хостів без нього",
         "defaultUsernameHint_one": "У {{count}} SSH-хоста немає імені користувача, а SSH-хости потребують його.",
-        "defaultUsernameHint_few": "У {{count}} SSH-хостів немає імені користувача, а SSH-хости потребують його.",
-        "defaultUsernameHint_many": "У {{count}} SSH-хостів немає імені користувача, а SSH-хости потребують його.",
         "defaultUsernameHint_other": "У {{count}} SSH-хостів немає імені користувача, а SSH-хости потребують його.",
         "overwrite": "Оновити існуючі хости",
         "overwriteHint": "Хост з тією ж адресою, портом та іменем користувача буде оновлено, а не пропущено.",
         "withPassword": "пароль",
         "notImported_one": "{{count}} запис пропущено",
-        "notImported_few": "{{count}} записи пропущено",
-        "notImported_many": "{{count}} записів пропущено",
         "notImported_other": "{{count}} записів пропущено",
         "skip": {
           "noHost": "Немає адреси",
@@ -7719,27 +7775,35 @@
           "invalid": "Не вдалося прочитати"
         },
         "errors_one": "Не вдалося імпортувати {{count}} хост",
-        "errors_few": "Не вдалося імпортувати {{count}} хости",
-        "errors_many": "Не вдалося імпортувати {{count}} хостів",
         "errors_other": "Не вдалося імпортувати {{count}} хостів",
         "import": "Імпортувати",
         "importCount_one": "Імпортувати {{count}} хост",
+        "importCount_other": "Імпортувати {{count}} хостів",
+        "filesPicked_few": "{{count}} файли",
+        "filesPicked_many": "{{count}} файлів",
+        "found_few": "Знайдено {{count}} хости у {{app}}",
+        "found_many": "Знайдено {{count}} хостів у {{app}}",
+        "defaultUsernameHint_few": "У {{count}} SSH-хостів немає імені користувача, а SSH-хости потребують його.",
+        "defaultUsernameHint_many": "У {{count}} SSH-хостів немає імені користувача, а SSH-хости потребують його.",
+        "notImported_few": "{{count}} записи пропущено",
+        "notImported_many": "{{count}} записів пропущено",
+        "errors_few": "Не вдалося імпортувати {{count}} хости",
+        "errors_many": "Не вдалося імпортувати {{count}} хостів",
         "importCount_few": "Імпортувати {{count}} хости",
-        "importCount_many": "Імпортувати {{count}} хостів",
-        "importCount_other": "Імпортувати {{count}} хостів"
+        "importCount_many": "Імпортувати {{count}} хостів"
       },
       "fileImport": {
         "file": "Файл",
         "pick": "Обрати файл",
         "importing": "Імпортування...",
-        "cancel": "Скасувати",
         "moreErrors_one": "та ще {{count}} проблема",
-        "moreErrors_few": "та ще {{count}} проблеми",
-        "moreErrors_many": "та ще {{count}} проблем",
         "moreErrors_other": "та ще {{count}} проблем",
         "jsonHint": "Оберіть файл JSON Termix. Хости, які вже є у вас, з тією ж адресою, портом та іменем користувача, будуть пропущені. До 100 хостів одночасно.",
         "jsonOverwriteHint": "Оберіть файл JSON Termix. Хости, які вже є у вас, з тією ж адресою, портом та іменем користувача, будуть оновлені. До 100 хостів одночасно.",
-        "sshHint": "Оберіть файл конфігурації OpenSSH. Кожен запис Host стане хостом."
+        "sshHint": "Оберіть файл конфігурації OpenSSH. Кожен запис Host стане хостом.",
+        "cancel": "Скасувати",
+        "moreErrors_few": "та ще {{count}} проблеми",
+        "moreErrors_many": "та ще {{count}} проблем"
       }
     },
     "sso": {
@@ -7958,8 +8022,6 @@
         "emptyTitle": "Немає віддалених сайтів",
         "empty": "Додайте інший сервер Termix, і його SSH-хости з'являться у вашому списку хостів.",
         "hostCount_one": "{{count}} хост",
-        "hostCount_few": "{{count}} хости",
-        "hostCount_many": "{{count}} хостів",
         "hostCount_other": "{{count}} хостів",
         "status": {
           "pending": "Перевірка",
@@ -7984,7 +8046,9 @@
         "shareWith": "Поділитися хостами з",
         "shareHint": "Ролі, які можуть їх бачити та відкривати. За замовчуванням лише ви.",
         "noRoles": "Немає ролей для вибору.",
-        "remoteStatus": "Статус на сайті: {{status}}"
+        "remoteStatus": "Статус на сайті: {{status}}",
+        "hostCount_few": "{{count}} хости",
+        "hostCount_many": "{{count}} хостів"
       },
       "sync": {
         "server": "Сервер Termix",
@@ -8069,16 +8133,10 @@
           "signInFailed": "Не вдалося увійти до проксі-сервера автентифікації"
         },
         "minutesAgo_one": "{{count}} хвилину тому",
-        "minutesAgo_few": "{{count}} хвилини тому",
-        "minutesAgo_many": "{{count}} хвилин тому",
         "minutesAgo_other": "{{count}} хвилин тому",
         "hoursAgo_one": "{{count}} годину тому",
-        "hoursAgo_few": "{{count}} години тому",
-        "hoursAgo_many": "{{count}} годин тому",
         "hoursAgo_other": "{{count}} годин тому",
         "pending_one": "{{count}} зміна очікує синхронізації",
-        "pending_few": "{{count}} зміни очікують синхронізації",
-        "pending_many": "{{count}} змін очікують синхронізації",
         "pending_other": "{{count}} змін очікують синхронізації",
         "problems": {
           "invalidUrl": "Це не схоже на веб-адресу.",
@@ -8110,19 +8168,19 @@
           "back": "Назад",
           "mergeTitle": "Додати до мого облікового запису",
           "mergeBody_one": "Елемент на цьому пристрої буде додано до вашого облікового запису. Елементи, які вже є у вашому обліковому записі, залишаться на сервері без змін.",
-          "mergeBody_few": "{{count}} елементи на цьому пристрої будуть додані до вашого облікового запису. Елементи, які вже є у вашому обліковому записі, залишаться на сервері без змін.",
-          "mergeBody_many": "{{count}} елементів на цьому пристрої будуть додані до вашого облікового запису. Елементи, які вже є у вашому обліковому записі, залишаться на сервері без змін.",
           "mergeBody_other": "{{count}} елементів на цьому пристрої будуть додані до вашого облікового запису. Елементи, які вже є у вашому обліковому записі, залишаться на сервері без змін.",
           "replaceTitle": "Замінити даними з мого облікового запису",
           "replaceBody_one": "Елемент на цьому пристрої буде видалено, і пристрій завантажить усі дані з вашого облікового запису. Хости, збережені лише на цьому пристрої, залишаться.",
-          "replaceBody_few": "{{count}} елементи на цьому пристрої будуть видалені, і пристрій завантажить усі дані з вашого облікового запису. Хости, збережені лише на цьому пристрої, залишаться.",
-          "replaceBody_many": "{{count}} елементів на цьому пристрої будуть видалені, і пристрій завантажить усі дані з вашого облікового запису. Хости, збережені лише на цьому пристрої, залишаться.",
           "replaceBody_other": "{{count}} елементів на цьому пристрої будуть видалені, і пристрій завантажить усі дані з вашого облікового запису. Хости, збережені лише на цьому пристрої, залишаться.",
           "link": "Зв’язати",
           "linking": "Зв’язуємо та запускаємо першу синхронізацію...",
           "linked": "Зв’язано. Ваші дані синхронізуються.",
           "signedInAgain": "Увійдено. Синхронізація відновлена.",
-          "modeLabel": "Дані вже є на цьому пристрої"
+          "modeLabel": "Дані вже є на цьому пристрої",
+          "mergeBody_few": "{{count}} елементи на цьому пристрої будуть додані до вашого облікового запису. Елементи, які вже є у вашому обліковому записі, залишаться на сервері без змін.",
+          "mergeBody_many": "{{count}} елементів на цьому пристрої будуть додані до вашого облікового запису. Елементи, які вже є у вашому обліковому записі, залишаться на сервері без змін.",
+          "replaceBody_few": "{{count}} елементи на цьому пристрої будуть видалені, і пристрій завантажить усі дані з вашого облікового запису. Хости, збережені лише на цьому пристрої, залишаться.",
+          "replaceBody_many": "{{count}} елементів на цьому пристрої будуть видалені, і пристрій завантажить усі дані з вашого облікового запису. Хости, збережені лише на цьому пристрої, залишаться."
         },
         "entities": {
           "hosts": "Хости",
@@ -8145,7 +8203,13 @@
           "homepageLayouts": "Макети головної сторінки",
           "accountProfile": "Профіль облікового запису"
         },
-        "navTitle": "Синхронізація"
+        "navTitle": "Синхронізація",
+        "minutesAgo_few": "{{count}} хвилини тому",
+        "minutesAgo_many": "{{count}} хвилин тому",
+        "hoursAgo_few": "{{count}} години тому",
+        "hoursAgo_many": "{{count}} годин тому",
+        "pending_few": "{{count}} зміни очікують синхронізації",
+        "pending_many": "{{count}} змін очікують синхронізації"
       },
       "onboarding": {
         "desktopTitle": "Як ви хочете використовувати Termix?",
@@ -8321,6 +8385,7 @@
         "connected": "Підключено",
         "disconnected": "Відключено",
         "reconnect": "Перепідключитися",
+        "show": "Показати",
         "sectionOpen": "Відкриті",
         "sectionBackground": "Фонові",
         "backgroundDesc": "Сесії зберігаються протягом {{minutes}} хвилин після відключення і можуть бути відновлені.",
@@ -8453,13 +8518,9 @@
       "newUi": {
         "sidebar": {
           "quickConnect": {
-            "where": "Куди",
-            "who": "Хто",
-            "hostLabel": "Хост",
             "hostPlaceholder": "192.168.1.1 або example.com",
             "portLabel": "Порт",
             "usernamePlaceholder": "ім'я користувача",
-            "authLabel": "Автентифікація",
             "passwordLabel": "Пароль",
             "passwordPlaceholder": "пароль",
             "privateKeyLabel": "Приватний ключ",
@@ -8472,7 +8533,11 @@
             "connectToAction": "Підключитися до {{name}}",
             "sshProtocol": "SSH",
             "noTarget": "Жодна встановлена програма не може підключатися до цього типу хоста",
-            "loadingTargets": "Завантаження способів підключення..."
+            "loadingTargets": "Завантаження способів підключення...",
+            "where": "Куди",
+            "who": "Хто",
+            "hostLabel": "Хост",
+            "authLabel": "Автентифікація"
           },
           "keybindings": {
             "description": "Прив'яжіть клавіші до дій у терміналі та додатку або змініть вбудовані скорочення.",
@@ -8611,9 +8676,6 @@
             "apiKeyCreatedWarning": "Ключ створено. Скопіюйте його зараз, оскільки він більше не буде відображатися.",
             "copyApiKey": "Копіювати API-ключ",
             "copiedToClipboard": "Скопійовано в буфер обміну",
-            "apiKeyCount_one": "{{count}} ключ",
-            "apiKeyCount_few": "{{count}} ключі",
-            "apiKeyCount_many": "{{count}} ключів",
             "apiKeyCount_other": "{{count}} ключів",
             "newKey": "Новий ключ",
             "noApiKeys": "Ще немає API-ключів.",
@@ -8674,7 +8736,10 @@
             "profileSaveFailed": "Не вдалося зберегти",
             "keepWebLogins": "Зберігати входи на вебсторінках після перезапуску",
             "keepWebLoginsDesc": "Вебсторінки, відображені в додатку, залишаються авторизованими після перезапуску Termix, доки сайт не завершить сесію. Вихід з Termix очищає їх. Файли cookie шифруються, інші дані сайтів зберігаються в папці даних додатка.",
-            "keepWebLoginsUnavailable": "Цей пристрій не має захищеного сховища, тому входи на вебсторінки зберігаються лише до закриття Termix."
+            "keepWebLoginsUnavailable": "Цей пристрій не має захищеного сховища, тому входи на вебсторінки зберігаються лише до закриття Termix.",
+            "apiKeyCount_one": "{{count}} ключ",
+            "apiKeyCount_few": "{{count}} ключі",
+            "apiKeyCount_many": "{{count}} ключів"
           }
         }
       },
@@ -8844,7 +8909,6 @@
         "clearChoice": "Очистити",
         "proxyPathTarget": "ціль",
         "hostCopyName": "{{name}} (копія)",
-        "moreOptions": "Більше опцій",
         "moreOptionsHint": "Проксі, проміжні хости, port knocking, keepalive, перевірки статусу та перемикачі увімкнення/вимкнення для кожної програми. Більшість хостів не потребують цих налаштувань.",
         "folderAndTags": "Тека, теги та нотатки",
         "ipFamilyLabel": "Версія IP",
@@ -8852,7 +8916,8 @@
         "ipFamilyPreferIpv6": "Надавати перевагу IPv6",
         "ipFamilyIpv4": "Лише IPv4",
         "ipFamilyIpv6": "Лише IPv6",
-        "ipFamilyDesc": "Яку адресу використовувати, коли ім'я хоста має як IPv4, так і IPv6 адреси. Не використовується через проміжний хост або проксі."
+        "ipFamilyDesc": "Яку адресу використовувати, коли ім'я хоста має як IPv4, так і IPv6 адреси. Не використовується через проміжний хост або проксі.",
+        "moreOptions": "Більше опцій"
       },
       "permissions": {
         "branding": {
@@ -8889,7 +8954,6 @@
         "modeDesc": "Де відкриваються кнопки Docker, Файли та інших інструментів. Сторінка хоста зберігає всі інструменти для хоста в одній вкладці. З опцією Тільки сторінка хоста, рядки хостів не мають кнопок підключення, а натискання відкриває сторінку хоста.",
         "modeTab": "Відокремлена вкладка",
         "modePage": "Сторінка хоста",
-        "rowButtons": "Кнопки на рядках хостів",
         "modeOnly": "Тільки сторінка хоста",
         "clickOpens": "Інструмент для відкриття",
         "hostClickSettings": "Натискання на хост",
@@ -8899,16 +8963,69 @@
         "clickOpensDesc": "Що запускається при кліку на хост. Для окремого хоста можна вибрати інше з його меню.",
         "clickAuto": "Перший спосіб підключення",
         "useDefaultNamed": "За замовчуванням ({{name}})",
-        "useDefaultButtons": "Використовувати кнопки за замовчуванням",
-        "perHostHint": "Щоб змінити це для окремого хоста, скористайтеся пунктом «Кнопки на рядках хостів» у його меню.",
         "moreTools": "Більше інструментів",
-        "more": "Більше"
+        "more": "Більше",
+        "rowButtons": "Кнопки на рядках хостів",
+        "useDefaultButtons": "Використовувати кнопки за замовчуванням",
+        "perHostHint": "Щоб змінити це для окремого хоста, скористайтеся пунктом «Кнопки на рядках хостів» у його меню."
       }
     },
     "classic-themes": {
       "plugin": {
         "name": "Класичні теми",
         "description": "Темна та світла теми, що відповідають системним, а також файли тем для ваших власних кольорів."
+      }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Cloud Providers"
+      },
+      "permissions": {
+        "view": {
+          "title": "Перегляд хмарних облікових записів"
+        },
+        "manage": {
+          "title": "Управління хмарними обліковими записами"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Ідентифікатор ключа доступу",
+        "secretAccessKey": "Таємний ключ доступу",
+        "service": "Сервіс",
+        "tenantId": "Ідентифікатор орендаря",
+        "clientId": "Ідентифікатор клієнта",
+        "clientSecret": "Секретний ключ клієнта",
+        "subscriptionId": "Ідентифікатор підписки",
+        "serviceAccount": "Ключ облікового запису сервісу (JSON)",
+        "token": "API-токен",
+        "tenancyId": "OCID оренди",
+        "userId": "OCID користувача",
+        "fingerprint": "Відбиток API-ключа",
+        "privateKey": "Приватний ключ (PEM)",
+        "secretKey": "Секретний ключ",
+        "address": "Адреса для використання"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 і Lightsail"
+      },
+      "addresses": {
+        "public-first": "Публічний, інакше приватний",
+        "public": "Тільки публічний",
+        "private": "Тільки приватний"
       }
     },
     "homepage": {
@@ -9258,7 +9375,8 @@
         "headscale": "Headscale"
       },
       "fields": {
-        "apiKey": "Ключ API"
+        "apiKey": "Ключ API",
+        "address": "Адреса для використання"
       }
     },
     "opkssh": {
@@ -9343,8 +9461,9 @@
         "provisioner": "Назва постачальника OIDC",
         "requireUsername": "Вимагати ім’я користувача хоста в сертифікаті",
         "requireUsernameHint": "Вимкніть, якщо ваш центр сертифікації додає інші принципи в сертифікат, а сервер відображає їх у ім’я входу, наприклад, за допомогою AuthorizedPrincipalsFile.",
-        "required": "Обов'язково",
-        "server": "Сервер"
+        "server": "Сервер",
+        "editTitle": "Редагувати {{name}}",
+        "required": "Обов'язково"
       },
       "hosts": {},
       "dialog": {
@@ -9529,7 +9648,14 @@
         "unlockedAs": "Розблоковано як {{email}} до {{until}}",
         "retry": "Розблоковано. Підключіться до хоста знову.",
         "none": "Немає сховища для розблокування",
-        "noneHint": "Зверніться до адміністратора, щоб додати джерело Bitwarden або Vaultwarden, де кожен користувач входить окремо."
+        "noneHint": "Зверніться до адміністратора, щоб додати джерело Bitwarden або Vaultwarden, де кожен користувач входить окремо.",
+        "failed": "Не вдалося увійти"
+      },
+      "name": "Назва",
+      "editTitle": "Редагувати {{name}}",
+      "editor": {
+        "password": "Пароль",
+        "passphrase": "Гасло ключа (необов'язково)"
       },
       "kdbxUrlLabel": "Адреса файлу",
       "awsEndpointLabel": "Кінцева точка",
@@ -9576,6 +9702,9 @@
         "roleMap": "Ролі груп",
         "roleMapDesc": "Одна група:роль на рядок. Група може бути вказана як cn або повний DN. Користувачі отримують роль під час входу, поки перебувають у групі, і втрачають її після виходу. Потрібна база пошуку груп."
       },
+      "test": {
+        "connect": "Не вдалося підключитися"
+      },
       "plugin": {
         "name": "LDAP",
         "description": "Увійдіть за допомогою імені користувача та пароля LDAP або Active Directory."
@@ -9595,12 +9724,16 @@
             "label": "Дозволити «Запам’ятати мене»",
             "description": "Якщо вимкнено, опція «Запам’ятати мене» приховується під час входу, а раніше запам’ятовані пристрої ігноруються, тому при кожному вході вимагатиметься другий фактор."
           },
+          "newDeviceNotice": {
+            "label": "Сповіщення про новий пристрій",
+            "description": "Надсилати сповіщення користувачам, коли хтось входить у їхній обліковий запис з пристрою, який раніше не фіксувався. Кожен користувач може вимкнути це сповіщення для себе."
+          },
           "secondFactor": {
+            "label": "Вимагати двоетапний вхід",
             "description": "Користувачі без налаштованого другого фактора мають налаштувати його після входу, перш ніж зможуть користуватися Termix. Вхід за допомогою Passkey з PIN-кодом або відбитком пальця також підходить.",
             "off": "Вимкнено",
             "newDevice": "На новому пристрої",
-            "always": "При кожному вході",
-            "label": "Вимагати двоетапний вхід"
+            "always": "При кожному вході"
           },
           "connectFactor": {
             "label": "Запитувати другий фактор перед підключенням",
@@ -9616,6 +9749,12 @@
         "host": {
           "requireConnectFactor": {
             "label": "Запитувати другий фактор перед підключенням"
+          }
+        },
+        "user": {
+          "newDeviceNotice": {
+            "label": "Сповіщати мене про новий пристрій",
+            "description": "Отримувати сповіщення, коли хтось входить у ваш обліковий запис з пристрою, який раніше не фіксувався."
           }
         }
       }
@@ -9655,7 +9794,53 @@
       },
       "forwarding": {
         "token": "Токен Bearer",
-        "alertHint": "Надсилати сповіщення адміністраторам, коли колектор перестає приймати записи, а також коли він знову працює."
+        "alertHint": "Надсилати сповіщення адміністраторам, коли колектор перестає приймати записи, а також коли він знову працює.",
+        "on": "Увімкнено"
+      }
+    },
+    "web-endpoint": {
+      "settings": {
+        "admin": {
+          "allowServerTargets": {
+            "label": "Дозволити Termix безпосередньо звертатися до хостів"
+          }
+        }
+      },
+      "tab": {
+        "noHost": "Хост не вибрано",
+        "editHost": "Редагувати хост",
+        "back": "Назад",
+        "reload": "Перезавантажити",
+        "requestAccess": "Запитати доступ",
+        "verifyAccess": "Підтвердьте свою особу"
+      },
+      "refused": {
+        "hostKeyNew": "SSH-ключ цього хоста ще не довірений. Відкрийте термінал для цього хоста один раз, щоб перевірити та довірити його, а потім спробуйте ще раз тут.",
+        "hostKeyChanged": "Відбиток SSH цього хоста змінився. Відкрийте термінал для цього хоста, щоб перевірити та прийняти новий ключ, а потім спробуйте ще раз."
+      },
+      "signIn": {
+        "username": "Ім’я користувача",
+        "password": "Пароль"
+      },
+      "form": {
+        "name": "Назва",
+        "port": "Порт",
+        "path": "Шлях",
+        "routes": {
+          "auto": "Автоматично"
+        }
+      }
+    },
+    "serial": {
+      "connection": "З'єднання",
+      "connect": "Підключитися",
+      "port": "Порт",
+      "refreshPorts": "Оновити порти",
+      "parity": {
+        "none": "Немає"
+      },
+      "flowControl": {
+        "none": "Немає"
       }
     },
     "session-recording": {
@@ -9663,7 +9848,38 @@
         "name": "Запис сесій"
       },
       "live": {
-        "on": "Запис"
+        "on": "Запис",
+        "requiredHint": "Адміністратор встановив обов'язкове записування для цього хоста"
+      },
+      "list": {
+        "title": "Записи",
+        "host": "Хост",
+        "type": "Тип",
+        "started": "Початок",
+        "size": "Розмір",
+        "everyone": "Для всіх",
+        "onHold": "Призупинено",
+        "holdOn": "Призупинити",
+        "holdOff": "Зняти призупинення",
+        "delete": "Видалити",
+        "retry": "Спробувати знову"
+      },
+      "type": {
+        "serial": "Серіальний"
+      },
+      "player": {
+        "pause": "Призупинити",
+        "copied": "Скопійовано",
+        "copyLink": "Копіювати посилання",
+        "linkCopied": "Посилання скопійовано",
+        "verify": "Перевірити на зміни"
+      },
+      "access": {
+        "time": "Коли"
+      },
+      "export": {
+        "title": "Експорт",
+        "text": "Текст"
       },
       "permissions": {
         "view": {
@@ -9712,56 +9928,35 @@
         }
       }
     },
-    "cloud-providers": {
-      "plugin": {
-        "name": "Cloud Providers"
+    "proxmox": {
+      "console": "Консоль",
+      "refresh": "Оновити",
+      "retry": "Спробувати знову",
+      "columns": {
+        "name": "Назва",
+        "type": "Тип",
+        "state": "Стан",
+        "node": "Вузол",
+        "host": "Хост"
+      },
+      "state": {
+        "running": "Запущено",
+        "stopped": "Зупинено",
+        "paused": "Призупинено",
+        "working": "Працює"
+      },
+      "actions": {
+        "start": "Запустити",
+        "shutdown": "Вимкнути"
+      },
+      "import": {
+        "menuItem": "Імпорт з Proxmox"
       },
       "permissions": {
-        "view": {
-          "title": "Перегляд хмарних облікових записів"
-        },
-        "manage": {
-          "title": "Управління хмарними обліковими записами"
+        "guests": {
+          "title": "Керування гостями Proxmox",
+          "description": "Запуск, зупинка та перезавантаження віртуальних машин і контейнерів на вузлах Proxmox, які ви можете редагувати."
         }
-      },
-      "providers": {
-        "aws": "Amazon Web Services",
-        "azure": "Microsoft Azure",
-        "gcp": "Google Cloud",
-        "digitalocean": "DigitalOcean",
-        "hetzner": "Hetzner Cloud",
-        "linode": "Linode (Akamai)",
-        "vultr": "Vultr",
-        "oracle": "Oracle Cloud",
-        "scaleway": "Scaleway",
-        "upcloud": "UpCloud"
-      },
-      "fields": {
-        "accessKeyId": "Ідентифікатор ключа доступу",
-        "secretAccessKey": "Таємний ключ доступу",
-        "service": "Сервіс",
-        "tenantId": "Ідентифікатор орендаря",
-        "clientId": "Ідентифікатор клієнта",
-        "clientSecret": "Секретний ключ клієнта",
-        "subscriptionId": "Ідентифікатор підписки",
-        "serviceAccount": "Ключ облікового запису сервісу (JSON)",
-        "token": "API-токен",
-        "tenancyId": "OCID оренди",
-        "userId": "OCID користувача",
-        "fingerprint": "Відбиток API-ключа",
-        "privateKey": "Приватний ключ (PEM)",
-        "secretKey": "Секретний ключ",
-        "address": "Адреса для використання"
-      },
-      "services": {
-        "ec2": "EC2",
-        "lightsail": "Lightsail",
-        "both": "EC2 і Lightsail"
-      },
-      "addresses": {
-        "public-first": "Публічний, інакше приватний",
-        "public": "Тільки публічний",
-        "private": "Тільки приватний"
       }
     },
     "session-sharing": {
@@ -9777,11 +9972,14 @@
       },
       "dialog": {
         "title": "Спільний доступ до сесії",
+        "password": "Пароль",
+        "optional": "Необов’язково",
         "create": "Створити посилання",
         "failed": "Не вдалося надати спільний доступ",
         "link": "Посилання",
         "someone": "Користувач",
         "copied": "Посилання скопійовано в буфер обміну",
+        "copyFailed": "Не вдалося скопіювати посилання",
         "current": "Активні спільні доступи",
         "endFailed": "Не вдалося відкликати спільний доступ"
       },
@@ -9827,7 +10025,24 @@
         "staging": "Let's Encrypt (тестовий)",
         "custom": "Власний каталог ACME"
       },
-      "directory": "URL-адреса каталогу ACME"
+      "directory": "URL-адреса каталогу ACME",
+      "turnOff": "Вимкнути"
+    },
+    "wake-on-lan": {
+      "wake": "Пробудити",
+      "form": {
+        "server": "Сервер Termix"
+      },
+      "settings": {
+        "host": {
+          "macAddress": {
+            "label": "MAC-адреса"
+          },
+          "broadcastAddress": {
+            "label": "Адреса широкомовного мовлення"
+          }
+        }
+      }
     }
   },
   "jobs": {
@@ -9838,22 +10053,14 @@
       "copying": "Копіювання {{name}}",
       "moving": "Переміщення {{name}}",
       "copyingItems_one": "Копіювання {{count}} елемента",
-      "copyingItems_few": "Копіювання {{count}} елементів",
-      "copyingItems_many": "Копіювання {{count}} елементів",
       "copyingItems_other": "Копіювання {{count}} елементів",
       "movingItems_one": "Переміщення {{count}} елемента",
-      "movingItems_few": "Переміщення {{count}} елементів",
-      "movingItems_many": "Переміщення {{count}} елементів",
       "movingItems_other": "Переміщення {{count}} елементів",
       "uploading": "Завантаження {{name}}",
       "uploadingItems_one": "Завантаження {{count}} файлу",
-      "uploadingItems_few": "Завантаження {{count}} файлів",
-      "uploadingItems_many": "Завантаження {{count}} файлів",
       "uploadingItems_other": "Завантаження {{count}} файлів",
       "downloading": "Завантаження {{name}}",
       "downloadingItems_one": "Завантаження {{count}} файлу",
-      "downloadingItems_few": "Завантаження {{count}} файлів",
-      "downloadingItems_many": "Завантаження {{count}} файлів",
       "downloadingItems_other": "Завантаження {{count}} файлів",
       "action": "{{name}}",
       "hidden": "Завдання на хості, якого більше немає",
@@ -9871,8 +10078,6 @@
         "destroy": "Видалення {{name}}"
       },
       "snippetRun_one": "Виконання {{name}} на {{count}} хості",
-      "snippetRun_few": "Виконання {{name}} на {{count}} хостах",
-      "snippetRun_many": "Виконання {{name}} на {{count}} хостах",
       "snippetRun_other": "Виконання {{name}} на {{count}} хостах",
       "hostImport": "Імпорт хостів",
       "exportHosts": "Підготовка експорту хостів",
@@ -9881,14 +10086,22 @@
       "firstSync": "Перша синхронізація",
       "pluginInstall": "Встановлення плагіна",
       "pluginUpdate": "Оновлення плагінів",
-      "desktopUpdate": "Завантаження Termix {{version}}"
+      "desktopUpdate": "Завантаження Termix {{version}}",
+      "copyingItems_few": "Копіювання {{count}} елементів",
+      "copyingItems_many": "Копіювання {{count}} елементів",
+      "movingItems_few": "Переміщення {{count}} елементів",
+      "movingItems_many": "Переміщення {{count}} елементів",
+      "uploadingItems_few": "Завантаження {{count}} файлів",
+      "uploadingItems_many": "Завантаження {{count}} файлів",
+      "downloadingItems_few": "Завантаження {{count}} файлів",
+      "downloadingItems_many": "Завантаження {{count}} файлів",
+      "snippetRun_few": "Виконання {{name}} на {{count}} хостах",
+      "snippetRun_many": "Виконання {{name}} на {{count}} хостах"
     },
     "detail": {
       "deleteFailed": "Деякі файли не вдалося видалити",
       "restarted": "Зупинено через перезапуск Termix",
       "partial_one": "Не вдалося скопіювати {{count}} елемент",
-      "partial_few": "Не вдалося скопіювати {{count}} елементи",
-      "partial_many": "Не вдалося скопіювати {{count}} елементів",
       "partial_other": "Не вдалося скопіювати {{count}} елементів",
       "copyFailed": "Копіювання не вдалося",
       "partialLeft": "Зупинено. Деякі скопійовані файли все ще знаходяться в місці призначення",
@@ -9902,32 +10115,34 @@
       "withSpeed": "{{amount}} | {{speed}}/с",
       "withLeft": "{{amount}} | {{left}}",
       "dockerFailed": "Команда Docker не виконалася",
-      "snippetRunFailed": "Не вдалося виконати на {{failed}} з {{total}} хостів"
+      "snippetRunFailed": "Не вдалося виконати на {{failed}} з {{total}} хостів",
+      "partial_few": "Не вдалося скопіювати {{count}} елементи",
+      "partial_many": "Не вдалося скопіювати {{count}} елементів"
     },
     "left": {
       "seconds_one": "{{count}} секунда залишилася",
-      "seconds_few": "{{count}} секунди залишилося",
-      "seconds_many": "{{count}} секунд залишилося",
       "seconds_other": "{{count}} секунд залишилося",
       "minutes_one": "{{count}} хвилина залишилася",
-      "minutes_few": "{{count}} хвилини залишилося",
-      "minutes_many": "{{count}} хвилин залишилося",
       "minutes_other": "{{count}} хвилин залишилося",
       "hours_one": "{{count}} година залишилася",
+      "hours_other": "{{count}} годин залишилося",
+      "seconds_few": "{{count}} секунди залишилося",
+      "seconds_many": "{{count}} секунд залишилося",
+      "minutes_few": "{{count}} хвилини залишилося",
+      "minutes_many": "{{count}} хвилин залишилося",
       "hours_few": "{{count}} години залишилося",
-      "hours_many": "{{count}} годин залишилося",
-      "hours_other": "{{count}} годин залишилося"
+      "hours_many": "{{count}} годин залишилося"
     },
     "bar": {
       "running_one": "{{count}} завдання",
-      "running_few": "{{count}} завдання",
-      "running_many": "{{count}} завдань",
       "running_other": "{{count}} завдань",
       "failed_one": "{{count}} завдання не вдалося",
-      "failed_few": "{{count}} завдання не вдалося",
-      "failed_many": "{{count}} завдань не вдалося",
       "failed_other": "{{count}} завдань не вдалося",
-      "done": "Готово"
+      "done": "Готово",
+      "running_few": "{{count}} завдання",
+      "running_many": "{{count}} завдань",
+      "failed_few": "{{count}} завдання не вдалося",
+      "failed_many": "{{count}} завдань не вдалося"
     },
     "panel": {
       "title": "Завдання",
@@ -9964,7 +10179,6 @@
     "duplicateTab": "Дублювати вкладку",
     "pin": "Закріпити на бічній панелі",
     "unpin": "Відкріпити",
-    "morePages": "Більше сторінок",
     "pluginPages": "Сторінки плагінів",
     "findAnything": "Знайти будь-що",
     "addHost": "Новий хост",
@@ -9975,7 +10189,7 @@
     "hostMenu": "Меню хоста",
     "connected": "підключено",
     "disconnected": "відключено",
-    "connectedSince": "Підключено з {{time}}",
+    "address": "Адреса",
     "copyAddress": "Копіювати адресу",
     "reconnect": "Підключитися знову",
     "disconnect": "Відключитися",
@@ -9996,21 +10210,13 @@
       "nothing": "Не знайдено збігів для «{{query}}»"
     },
     "hosts_one": "{{count}} хост",
-    "hosts_few": "{{count}} хости",
-    "hosts_many": "{{count}} хостів",
     "hosts_other": "{{count}} хостів",
     "offline_one": ", {{count}} офлайн",
-    "offline_few": ", {{count}} офлайн",
-    "offline_many": ", {{count}} офлайн",
     "offline_other": ", {{count}} офлайн",
     "connections_one": "{{count}} підключений хост",
-    "connections_few": "{{count}} підключених хости",
-    "connections_many": "{{count}} підключених хостів",
     "connections_other": "{{count}} підключених хостів",
     "connectionsTitle": "Активні з’єднання",
     "tunnels_one": "{{count}} активний тунель",
-    "tunnels_few": "{{count}} активних тунелі",
-    "tunnels_many": "{{count}} активних тунелів",
     "tunnels_other": "{{count}} активних тунелів",
     "layout": {
       "title": "Макет",
@@ -10019,24 +10225,18 @@
       "placement": "Розташування",
       "tabBar": "Панель вкладок",
       "tabBarDesc": "Показувати відкриті сторінки та хости вгорі.",
+      "preview": "Попередній перегляд",
       "toolRow": "Інструменти хоста",
       "toolRowDesc": "Розмістити інструменти над активним хостом або поруч із ним.",
-      "toolRowTop": "Верхній рядок",
-      "toolRowLeft": "Лівий список",
       "sidebarSide": "Позиція бічної панелі",
       "sidebarSideDesc": "Оберіть, з якого боку буде дерево хостів.",
       "left": "Зліва",
       "right": "Справа",
-      "pageList": "Сторінки",
-      "pageListDesc": "Оберіть, як відображатимуться сторінки над хостами.",
-      "pageListList": "Список сторінок",
-      "pageListButton": "Кнопка «Більше сторінок»",
       "firstTool": "Перший інструмент",
       "firstToolDesc": "Оберіть, що відкриватиметься при виборі хоста.",
       "firstToolDefault": "Типовий для хоста",
       "show": "Видимість",
       "pinnedPages": "Закріплені сторінки",
-      "pinnedPagesDesc": "Показувати сторінки, які ви закріпили.",
       "openInTree": "Відкриті елементи",
       "openInTreeDesc": "Позначати відкриті хости та перелічувати відкриті сторінки.",
       "bottomBar": "Нижня панель",
@@ -10047,12 +10247,30 @@
       "pluginBadgesDesc": "Показувати індикатори плагінів на рядках хостів.",
       "hostMenuButton": "Кнопка меню хоста",
       "hostMenuButtonDesc": "Кнопка на кожному рядку хоста, яка відкриває те саме меню, що й правий клік.",
-      "phoneNote": "На телефонах використовується повноекранний список хостів."
+      "phoneNote": "На телефонах використовується повноекранний список хостів.",
+      "toolRowTop": "Верхній рядок",
+      "toolRowLeft": "Лівий список",
+      "pageList": "Сторінки",
+      "pageListDesc": "Оберіть, як відображатимуться сторінки над хостами.",
+      "pageListList": "Список сторінок",
+      "pageListButton": "Кнопка «Більше сторінок»",
+      "pinnedPagesDesc": "Показувати сторінки, які ви закріпили."
     },
     "delayMs": "{{ms}} мс",
-    "delay": "Затримка {{ms}} мс",
     "updateReady": "Оновлення готове",
-    "whatsNew": "Що нового"
+    "whatsNew": "Що нового",
+    "sync": "Синхронізація",
+    "morePages": "Більше сторінок",
+    "connectedSince": "Підключено з {{time}}",
+    "hosts_few": "{{count}} хости",
+    "hosts_many": "{{count}} хостів",
+    "offline_few": ", {{count}} офлайн",
+    "offline_many": ", {{count}} офлайн",
+    "connections_few": "{{count}} підключених хости",
+    "connections_many": "{{count}} підключених хостів",
+    "tunnels_few": "{{count}} активних тунелі",
+    "tunnels_many": "{{count}} активних тунелів",
+    "delay": "Затримка {{ms}} мс"
   },
   "hostTools": {
     "connectFromDesktop": "Підключитися з (робочого столу)",
@@ -10075,16 +10293,11 @@
     "defaultsFor": "Типові налаштування для",
     "discard": "Скасувати",
     "fixErrors_one": "Виправте {{count}} проблему, щоб зберегти",
-    "fixErrors_few": "Виправте {{count}} проблеми, щоб зберегти",
-    "fixErrors_many": "Виправте {{count}} проблем, щоб зберегти",
     "fixErrors_other": "Виправте {{count}} проблем, щоб зберегти",
-    "hasErrors": "Є проблеми",
     "hostGone": "Цей хост більше не існує",
     "jumpNumber": "Проміжний хост {{number}}",
     "keyFromFile": "Завантажити з файлу",
-    "nameOptional": "Назва (необов’язково)",
     "otherMethods": "Інші методи",
-    "parts": "Налаштування хоста",
     "passwordOptional": "Пароль (необов'язково)",
     "path": "Шлях",
     "port": "Порт",
@@ -10093,8 +10306,6 @@
     "removeTag": "Видалити мітку {{tag}}",
     "saveAndConnect": "Зберегти та підключитися",
     "shareHost": "Поділитися хостом",
-    "type": "Тип",
-    "types": "Типи підключення",
     "variableName": "Назва",
     "variableValue": "Значення",
     "test": {
@@ -10121,7 +10332,15 @@
       "tunnels": "Тунелі",
       "network": "Проміжні хости та проксі",
       "sharing": "Спільний доступ"
-    }
+    },
+    "pinToTop": "Закріпити зверху",
+    "fixErrors_few": "Виправте {{count}} проблеми, щоб зберегти",
+    "fixErrors_many": "Виправте {{count}} проблем, щоб зберегти",
+    "hasErrors": "Є проблеми",
+    "nameOptional": "Назва (необов’язково)",
+    "parts": "Налаштування хоста",
+    "type": "Тип",
+    "types": "Типи підключення"
   },
   "sharing": {
     "deviceLogin": {
@@ -10131,6 +10350,27 @@
   },
   "uiFont": {
     "label": "Шрифт інтерфейсу",
-    "hint": "Змінює шрифт інтерфейсу програми. Профілі терміналу зберігають власні налаштування шрифту."
+    "hint": "Змінює шрифт інтерфейсу програми. Профілі терміналу зберігають власні налаштування шрифту.",
+    "custom": "Власний"
+  },
+  "hostSources": {
+    "name": "Назва",
+    "type": "Тип",
+    "pickHost": "Оберіть хост",
+    "hosts": "Хости",
+    "status": "Статус",
+    "syncing": "Синхронізація",
+    "never": "Ще не синхронізовано",
+    "syncNow": "Синхронізувати зараз",
+    "source": "Джерело",
+    "editTitle": "Редагувати {{name}}",
+    "login": "Увійти",
+    "sync": "Синхронізація",
+    "gone": {
+      "keep": "Залишити хост",
+      "delete": "Видалити хост"
+    },
+    "willLink": "Посилання на {{name}}",
+    "noMatch": "Нічого не знайдено"
   }
 }

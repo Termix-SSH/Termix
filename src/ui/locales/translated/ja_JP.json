@@ -16,15 +16,14 @@
     "online": "オンライン",
     "offline": "オフライン",
     "unknown": "ステータス不明",
-    "liveCards": "ライブカード",
-    "liveCardsHint": "ホストから読み取る統計情報やその他のカード。",
-    "showLiveCards": "ライブカードを表示",
     "containers": "コンテナ",
     "noContainers": "コンテナがありません",
-    "showContainers": "コンテナを表示",
     "openDocker": "Docker を開く",
+    "kernel": "カーネル",
+    "tools": "ツール",
     "move": "フォルダに移動",
     "addTag": "タグを追加",
+    "importExport": "インポート / エクスポート",
     "saveFailed": "ホストの変更を保存できませんでした",
     "deleteSelected": "選択した {{count}} 個のホストを削除しますか？",
     "name": "名前",
@@ -42,7 +41,11 @@
     "import": "インポート",
     "empty": "まだホストがありません",
     "noMatch": "一致するホストがありません",
-    "selected": "選択済み ({{count}})"
+    "selected": "選択済み ({{count}})",
+    "liveCards": "ライブカード",
+    "liveCardsHint": "ホストから読み取る統計情報やその他のカード。",
+    "showLiveCards": "ライブカードを表示",
+    "showContainers": "コンテナを表示"
   },
   "connection": {
     "retryingIn": "{{seconds}}秒後に再試行中 ({{attempt}}/{{max}})",
@@ -52,9 +55,12 @@
     "failed": "接続できませんでした",
     "failedRetrying": "接続に失敗しました。再試行します",
     "retryNow": "今すぐ再試行",
-    "log": "ログ",
     "logEmpty": "まだログはありません",
-    "copyLog": "ログをコピー"
+    "copyLog": "ログをコピー",
+    "retry": "再試行",
+    "cancel": "キャンセル",
+    "editHost": "ホストを編集",
+    "log": "ログ"
   },
   "credentials": {
     "folders": "フォルダ",
@@ -200,12 +206,14 @@
       "key": "鍵",
       "certificate": "証明書"
     },
-    "deployNewKey": "ホストの鍵はまだ信頼されていません。一度ホストに接続して確認し、もう一度お試しください。"
+    "deployNewKey": "ホストの鍵はまだ信頼されていません。一度ホストに接続して確認し、もう一度お試しください。",
+    "sectionGeneral": "一般"
   },
   "versionCheck": {
     "updateLinkLabel": "アップデートが利用可能です。GitHub でリリースノートを開く"
   },
   "common": {
+    "actions": "アクション",
     "showPassword": "パスワードを表示",
     "hidePassword": "パスワードを非表示",
     "scrollTabsLeft": "タブを左にスクロール",
@@ -267,7 +275,8 @@
     "selectRow": "行を選択",
     "resizeColumn": "列のサイズを変更",
     "next": "次へ",
-    "previous": "前へ"
+    "previous": "前へ",
+    "logout": "サインアウト"
   },
   "firstRun": {
     "label": "初回起動",
@@ -341,7 +350,8 @@
     "manage": "管理",
     "plugins": "プラグイン",
     "moveUp": "上に移動",
-    "moveDown": "下に移動"
+    "moveDown": "下に移動",
+    "theme": "テーマ"
   },
   "hosts": {
     "hosts": "ホスト",
@@ -639,8 +649,6 @@
     "customizeSidebarDescription": "ホストリストの外観と動作を選択します。",
     "customizeDensityTitle": "密度",
     "customizeBehaviorTitle": "動作",
-    "connectBarTitle": "接続バー",
-    "connectBarDesc": "ホスト上のボタンとして表示するアクションを選択します。すべてのアクションはホストのメニューに残ります。",
     "customizeSortHint": "並べ替え順序とグループ化は、ツールバーの並べ替えとグループ化メニューで設定します。",
     "densityComfortableDesc": "ホストごとに詳細を表示：アドレス、タグ、リソース使用量。",
     "densityCompactDesc": "ホストごとに1行で表示し、長いリストに適しています。",
@@ -650,12 +658,6 @@
     "displayDensityCompact": "コンパクト",
     "displayShowTags": "タグを表示",
     "displayTrayOnClick": "クリックでアクションを開く（ホバーの代わりに）",
-    "actionsVisibility": "ホストアクションの表示",
-    "actionsVisibilityDesc": "ホストアクションの展開タイミングを選択します。クリックを選択すると、以前のクリックで展開する動作に戻ります。",
-    "actionsAlways": "常に表示",
-    "actionsOnly": "接続のみ、他はクリックで",
-    "actionsHover": "ホバーで表示",
-    "actionsClick": "クリックで展開/折りたたみ",
     "openOnDoubleClick": "ダブルクリックで開く",
     "openOnDoubleClickDesc": "シングルクリックの代わりに、ホストセッションを開くためにダブルクリックを必要とします",
     "closeOnOpen": "開いた後にサイドバーを隠す",
@@ -871,12 +873,6 @@
     "arrangeUnlockedSwitchedToManual": "順序を保持するため、手動ソートに切り替えました",
     "dragToRearrange": "ドラッグして並べ替え",
     "arrangeUnlocked": "ドラッグによる並べ替えを解除",
-    "webUiBindHostUnreachable": "Termix を実行しているマシン上の 127.0.0.1 にブラウザからアクセスできないため、このエンドポイントは読み込まれません。0.0.0.0 のように、そのマシンが応答するアドレスを使用してください。",
-    "webUiBindHostSharesSessionCookie": "このブラウザからは、フォワード先が Termix と同じホスト名でアクセスされるため、トンネル経由のサービスに Termix のセッションが送信されます。Cookie はポートを無視します。このエンドポイントはここで開くことを拒否します。Termix デスクトップアプリから、または localhost で Termix を開いた場合に機能します。",
-    "webUiErrorLabelRequired": "エンドポイント {{row}} にはラベルが必要です。",
-    "webUiErrorLabelDuplicate": "各エンドポイントには異なる名前が必要です。",
-    "webUiErrorPortRange": "エンドポイント {{row}} には 1 から 65535 の間のポート番号が必要です。",
-    "webUiErrorPathInvalid": "エンドポイント {{row}} のパスが無効です。/admin のようなパスを使用してください。",
     "copyViewUrlAction": "{{name}} のリンクをコピー",
     "filterAuthAgent": "SSH エージェント",
     "authTypeNeedsPlugin": "このホストは {{type}} を使用していますが、これは {{plugin}} が必要です。このサーバーでは無効になっています。",
@@ -900,7 +896,21 @@
       "title": "「{{name}}」を開きますか？",
       "description": "リンクから、このホストへの接続を Termix に要求しました。",
       "confirm": "接続"
-    }
+    },
+    "connectBarTitle": "接続バー",
+    "connectBarDesc": "ホスト上のボタンとして表示するアクションを選択します。すべてのアクションはホストのメニューに残ります。",
+    "actionsVisibility": "ホストアクションの表示",
+    "actionsVisibilityDesc": "ホストアクションの展開タイミングを選択します。クリックを選択すると、以前のクリックで展開する動作に戻ります。",
+    "actionsAlways": "常に表示",
+    "actionsOnly": "接続のみ、他はクリックで",
+    "actionsHover": "ホバーで表示",
+    "actionsClick": "クリックで展開/折りたたみ",
+    "webUiBindHostUnreachable": "Termix を実行しているマシン上の 127.0.0.1 にブラウザからアクセスできないため、このエンドポイントは読み込まれません。0.0.0.0 のように、そのマシンが応答するアドレスを使用してください。",
+    "webUiBindHostSharesSessionCookie": "このブラウザからは、フォワード先が Termix と同じホスト名でアクセスされるため、トンネル経由のサービスに Termix のセッションが送信されます。Cookie はポートを無視します。このエンドポイントはここで開くことを拒否します。Termix デスクトップアプリから、または localhost で Termix を開いた場合に機能します。",
+    "webUiErrorLabelRequired": "エンドポイント {{row}} にはラベルが必要です。",
+    "webUiErrorLabelDuplicate": "各エンドポイントには異なる名前が必要です。",
+    "webUiErrorPortRange": "エンドポイント {{row}} には 1 から 65535 の間のポート番号が必要です。",
+    "webUiErrorPathInvalid": "エンドポイント {{row}} のパスが無効です。/admin のようなパスを使用してください。"
   },
   "splitScreen": {
     "title": "分割画面",
@@ -1148,9 +1158,9 @@
     "enterPassword": "パスワードを入力してください",
     "credentialName": "例: 本番環境 SSH 鍵",
     "hostAddress": "10.0.0.1 または example.com",
-    "hostName": "例: Web サーバー 本番環境",
     "optionalDetails": "任意の詳細...",
-    "sshUsername": "例: root または deploy"
+    "sshUsername": "例: root または deploy",
+    "hostName": "例: Web サーバー 本番環境"
   },
   "dashboard": {
     "updateAvailable": "アップデート利用可能",
@@ -1194,14 +1204,18 @@
       "remove": "削除"
     },
     "fleet": {
+      "version": "バージョン",
+      "uptime": "稼働時間",
+      "database": "データベース",
+      "error": "エラー",
       "online": "オンライン",
       "offline": "オフライン",
-      "cpuHot": "CPU ホットスポット",
-      "memoryHot": "メモリ ホットスポット",
-      "calm": "75% 超えなし",
       "up": "{{time}} 稼働中",
       "databaseOk": "データベース正常",
-      "databaseError": "データベースエラー"
+      "databaseError": "データベースエラー",
+      "cpuHot": "CPU ホットスポット",
+      "memoryHot": "メモリ ホットスポット",
+      "calm": "75% 超えなし"
     }
   },
   "dashboardTab": {
@@ -1217,14 +1231,9 @@
     "noHostsConfigured": "設定されたホストはありません"
   },
   "admin": {
-    "usersCount_other": "{{count}} 人のユーザー",
-    "rolesCount_other": "{{count}} 個のロール",
-    "apiKeysCount_other": "{{count}} 個のキー",
-    "sessionsActive_other": "{{count}} 件アクティブ",
     "hostsCount_other": "{{count}} 台のホスト",
     "credentialsCount_other": "{{count}} 個の認証情報",
     "rolePermissions": {
-      "count_other": "{{count}} 個の権限",
       "groups": {
         "hosts": "ホスト",
         "credentials": "認証情報",
@@ -1235,7 +1244,8 @@
       "pluginDisabled": "プラグインが無効です",
       "save": "保存",
       "saveError": "ロールの権限の保存に失敗しました",
-      "saved": "ロールの権限を保存しました"
+      "saved": "ロールの権限を保存しました",
+      "count_other": "{{count}} 個の権限"
     },
     "credentialStorageOff": "このサーバーではパスワードとキーの保存が無効になっています。空欄のままにすると、接続時に Termix が求めます。",
     "hostTags": "事前定義されたホストタグ",
@@ -1272,14 +1282,12 @@
     "allowRegistrationDesc": "ユーザー名とパスワードで新規ユーザーが自分で登録できるようにします",
     "apiKeyDeleteFailed": "API キーの削除に失敗しました",
     "apiKeyNoExpiry": "期限なし",
-    "apiKeysDocsLink": "ドキュメントを表示",
     "approveUser": "承認する",
     "assignRoleFailed": "ロールの割り当てに失敗しました",
     "auditLogClearFilters": "フィルターをクリア",
     "auditLogEmpty": "監査ログのエントリが見つかりません",
     "auditLogFailed": "失敗",
     "auditLogFilterAction": "アクション",
-    "auditLogFilterAll": "すべて",
     "auditLogFilterFrom": "開始日",
     "auditLogFilterResourceType": "リソースタイプ",
     "auditLogFilterStatus": "ステータス",
@@ -1392,7 +1400,6 @@
     "logLevel": "ログレベル",
     "logLevelUpdateFailed": "ログレベルの更新に失敗しました",
     "manageApiKeys": "API キー",
-    "manageEditorBack": "{{username}} のデータに戻る",
     "manageTabAccess": "アクセス",
     "manageTabAccount": "アカウント",
     "manageTabCredentials": "認証情報",
@@ -1469,7 +1476,6 @@
     "signupApproval": "新しい SSO アカウントを承認する",
     "signupApprovalDesc": "SSO または LDAP を介して初めてサインインしたユーザーは、管理者がアカウントを承認するまで待機します。",
     "sslCertExpiresAt": "{{date}} に期限切れ",
-    "sslDocsLink": "SSL ドキュメントを表示",
     "sslIssuer": "発行者: {{issuer}}",
     "sslManualCert": "証明書 (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1508,7 +1514,11 @@
     "userStatusPending": "承認待ち",
     "youBadge": "自分",
     "accessCount_other": "{{count}} 件の共有",
+    "apiKeysCount_other": "{{count}} 個のキー",
     "inviteExpiresIn_other": "{{count}}日後に期限切れ",
+    "rolesCount_other": "{{count}} 個のロール",
+    "sessionsActive_other": "{{count}} 件アクティブ",
+    "usersCount_other": "{{count}} 人のユーザー",
     "authTypeLocal": "ローカル",
     "authTypeDual": "デュアル認証",
     "apiKeyScopeActionsRead": "アクション、読み取り専用",
@@ -1524,7 +1534,11 @@
     "inviteState_used": "使用済み",
     "accessKind_host": "ホスト",
     "accessKind_folder": "フォルダ",
-    "accessKind_credential": "認証情報"
+    "accessKind_credential": "認証情報",
+    "apiKeysDocsLink": "ドキュメントを表示",
+    "auditLogFilterAll": "すべて",
+    "manageEditorBack": "{{username}} のデータに戻る",
+    "sslDocsLink": "SSL ドキュメントを表示"
   },
   "newUi": {
     "sidebar": {
@@ -1589,7 +1603,6 @@
     },
     "import": "インポート",
     "export": "エクスポート",
-    "reset": "リセット",
     "resetAll": "すべてリセット",
     "range": "{{use}}（{{min}} 〜 {{max}}）",
     "lowContrast": "{{bg}} 上の {{fg}} は読み取りにくい（{{ratio}}:1、4.5 が必要）",
@@ -1668,7 +1681,11 @@
       "line-height": "行の高さ",
       "shadow-menu": "メニュー、ポップオーバー、ツールチップ",
       "shadow-dialog": "ダイアログ"
-    }
+    },
+    "theme": "テーマ",
+    "preview": "プレビュー",
+    "changed": "変更",
+    "reset": "リセット"
   },
   "plugins": {
     "capabilities": {
@@ -2218,8 +2235,6 @@
         "stopsWhenIdle": "アイドル時に停止"
       },
       "afterUpdate": {
-        "intro": "Termix {{version}} にはプラグインが同梱されていましたが、このバージョンでは同梱されていません。以前使用していたプラグインは自動的に復元され、それ以外はオフのままになります。データは削除されていません。",
-        "introNoVersion": "以前のバージョンの Termix にはプラグインが同梱されていましたが、このバージョンでは同梱されていません。以前使用していたプラグインは自動的に復元され、それ以外はオフのままになります。データは削除されていません。",
         "failed": "復元に失敗しました",
         "failedHint": "以下の原因が解消されたら再試行してください。",
         "waiting": "復元中",
@@ -2244,7 +2259,9 @@
         "fileUsing": "データフォルダから {{name}} を使用しています。",
         "pickFile": "ファイルを選択",
         "fileTaken_other": "ファイルには {{count}} 個のプラグインが含まれています。保留中のものを復元しています。",
-        "fileFailed": "ファイルの使用に失敗しました: {{error}}"
+        "fileFailed": "ファイルの使用に失敗しました: {{error}}",
+        "intro": "Termix {{version}} にはプラグインが同梱されていましたが、このバージョンでは同梱されていません。以前使用していたプラグインは自動的に復元され、それ以外はオフのままになります。データは削除されていません。",
+        "introNoVersion": "以前のバージョンの Termix にはプラグインが同梱されていましたが、このバージョンでは同梱されていません。以前使用していたプラグインは自動的に復元され、それ以外はオフのままになります。データは削除されていません。"
       },
       "unmaintained": {
         "explain": "Termix チームはこれらのプラグインの開発を終了しました。引き続きインストール・実行可能ですが、新機能は追加されません。コミュニティの誰かが管理を引き継ぐ可能性があります。",
@@ -2269,6 +2286,9 @@
     "framesBlockedHelp": "修正方法",
     "framesFailed_other": "{{count}}個のプラグインがロードできなかったため、その要素は非表示になっています：{{names}}",
     "framesFailedReload": "再読み込み"
+  },
+  "communityThemes": {
+    "applied": "適用済み"
   },
   "settings": {
     "secretSet": "設定済み",
@@ -2463,12 +2483,12 @@
       "confirmTabCloseHint": "ターミナルタブを閉じる前に確認します",
       "showTabNumbers": "タブ番号を表示",
       "showTabNumbersHint": "各タブに番号を表示して、区別しやすくします",
-      "firstDashboard": "ダッシュボード",
       "firstLastTabs": "開いていたタブを復元",
       "firstPage": "最初のページ",
       "firstPageHint": "サインイン後に開くページを選択します。",
       "tabs": "タブ",
-      "window": "ウィンドウ"
+      "window": "ウィンドウ",
+      "firstDashboard": "ダッシュボード"
     },
     "sync": {
       "manage": "同期の管理",
@@ -2492,12 +2512,9 @@
       "appNameHint": "サインインページに表示される名前です。",
       "brandingSaved": "ブランディングが保存されました",
       "colors": "カラー",
-      "copy": "コピーを作成",
-      "copyFrom": "コピー元",
       "copyName": "{{name}} のコピー",
       "deleteOwnConfirm": "{{name}} を削除しますか？",
       "edit": "編集",
-      "editorHint": "テーマをコピーして、カラーやサイズを編集します。",
       "fontSize": "フォントサイズ",
       "forEveryone": "全員向け",
       "imported": "{{name}} をインポートしました",
@@ -2528,7 +2545,11 @@
       "fontSm": "小さい",
       "fontMd": "中",
       "fontLg": "大きい",
-      "fontXl": "非常に大きい"
+      "fontXl": "非常に大きい",
+      "replace": "置換",
+      "copy": "コピーを作成",
+      "copyFrom": "コピー元",
+      "editorHint": "テーマをコピーして、カラーやサイズを編集します。"
     },
     "hosts": {
       "tags": "ホストタグを表示",
@@ -2578,7 +2599,9 @@
     },
     "login": {
       "passkeys": "Passkey",
-      "sso": "シングルサインオン"
+      "sso": "シングルサインオン",
+      "sessions": "セッション",
+      "twoStep": "二段階ログイン"
     },
     "place": {
       "about": "概要と診断",
@@ -2616,7 +2639,9 @@
     "results": "検索結果",
     "saveFailed": "変更を保存できませんでした。",
     "security": {
-      "server": "サーバー"
+      "server": "サーバー",
+      "cancelChange": "この変更をキャンセルしますか？",
+      "adminWaitForced": "{{name}}でサーバーに設定済み"
     },
     "terminal": {
       "remoteDesktop": "リモートデスクトップ",
@@ -2705,7 +2730,8 @@
       "next": "次へ",
       "page": "{{page}}ページ目",
       "pageOf": "{{pages}}ページ中{{page}}ページ目"
-    }
+    },
+    "view": "表示"
   },
   "fields": {
     "secretSaved": "保存しました。入力して置き換えてください。"
@@ -2716,10 +2742,16 @@
     "credentialCount_other": "{{count}} 件の認証情報",
     "ipFamilyDesc": "ホスト名にIPv4とIPv6の両方のアドレスがある場合、どちらのアドレスを使用するか指定します。ジャンプホストまたはプロキシ経由では使用されません。",
     "ipFamilyLabel": "IP バージョン",
-    "moreOptions": "その他のオプション",
     "proxyPathTarget": "ターゲット",
     "cannotBeUndone": "この操作は元に戻せません。",
-    "hostCopyName": "{{name}} (コピー)"
+    "hostCopyName": "{{name}} (コピー)",
+    "errorAddressRequired": "アドレスが必要です。",
+    "errorPortRange": "1 から 65535 の間のポートを使用してください。",
+    "ipFamilyPreferIpv4": "IPv4 を優先",
+    "ipFamilyPreferIpv6": "IPv6 を優先",
+    "ipFamilyIpv4": "IPv4 のみ",
+    "ipFamilyIpv6": "IPv6 のみ",
+    "moreOptions": "その他のオプション"
   },
   "rbac": {
     "roles": {
@@ -2996,10 +3028,8 @@
         "cloudflareTunnelClientSecretDesc": "Cloudflare Access 認証用のオプションの CF-Access-Client-Secret ヘッダー。",
         "clipboardHttpWarning": "クリップボードを読み取れませんでした。一部のブラウザでは、HTTPS 以外でのクリップボードアクセスが制限されています。代わりに Ctrl+V を試すか、Termix を HTTPS で提供してください。",
         "connecting": "接続中...",
-        "connectionLost": "接続が切断されました",
         "requestAccess": "アクセスをリクエスト",
         "verifyAccess": "確認",
-        "editHost": "ホストを編集",
         "connectionRejected": "サーバーによって接続が拒否されました。認証とネットワーク設定を確認してください。",
         "connectionTimeout": "接続タイムアウト",
         "hostKeyRejected": "SSH ホストキーの検証が拒否されました。接続がキャンセルされました。",
@@ -3085,9 +3115,6 @@
           "connect": "接続",
           "cancelled": "ユーザー名が指定されませんでした"
         },
-        "connectingTo": "{{target}} に接続中",
-        "connectionFailed": "接続できませんでした",
-        "log": "ログ",
         "pasteLinesTitle": "複数行を貼り付けますか？",
         "pasteLinesHint": "このシェルでは、貼り付けた各行がすぐに実行される可能性があります。",
         "zoomIn": "フォントサイズを拡大",
@@ -3097,7 +3124,12 @@
         "find": "検索",
         "alt": "Alt",
         "powershell": "PowerShell",
-        "wsl": "WSL"
+        "wsl": "WSL",
+        "connectionLost": "接続が切断されました",
+        "editHost": "ホストを編集",
+        "connectingTo": "{{target}} に接続中",
+        "connectionFailed": "接続できませんでした",
+        "log": "ログ"
       },
       "terminalToolbar": {
         "detachTmux": "tmuxをデタッチ",
@@ -3111,6 +3143,8 @@
         "tools": "ツール"
       },
       "history": {
+        "host": "ホスト",
+        "pickHost": "ホストを選択",
         "noTerminalSelected": "ターミナルが選択されていません",
         "noTerminalSelectedHint": "コマンド履歴を表示するには、SSHターミナルタブを開いてください",
         "searchPlaceholder": "履歴を検索...",
@@ -3732,7 +3766,8 @@
         },
         "seconds": "秒",
         "search": "マクロを検索",
-        "settingsTitle": "マクロの設定"
+        "settingsTitle": "マクロの設定",
+        "details": "詳細"
       },
       "errors": {
         "remoteServerRequired": "リモートサーバーが必要です。この接続タイプを使用するには、設定でリモートサーバーを接続してください。"
@@ -4396,13 +4431,18 @@
       },
       "sftpTransfer": {
         "title": "SFTP",
+        "move": "移動",
+        "copy": "コピー",
+        "moveTo": "{{name}} に移動",
+        "sendLabel": "{{name}} に送信",
+        "hosts": "ホスト",
+        "actionFailed": "操作に失敗しました",
+        "destinationInsideSource": "宛先は選択した送信元パス内には設定できません。",
         "description": "2つのSSHホスト間でファイルを転送します。",
         "sourceServer": "送信元サーバー",
         "destinationServer": "送信先サーバー",
         "selectHost": "ホストを選択",
         "noHostSelected": "ホストが選択されていません",
-        "move": "移動",
-        "copy": "コピー",
         "upload": "アップロード",
         "itemsSelected_other": "{{count}} 件のアイテムを選択中",
         "ready": "準備完了",
@@ -4425,14 +4465,12 @@
         "save": "保存",
         "folderCreated": "フォルダが作成されました",
         "itemRenamed": "アイテムの名前が変更されました",
-        "actionFailed": "操作に失敗しました",
         "itemsDeleted_other": "{{count}} 件のアイテムを削除しました",
         "deleteFailed": "削除に失敗しました",
         "permissionsUpdated": "権限が更新されました",
         "noRemoteSessionConnected": "リモートセッションが接続されていません",
         "failedToListFiles": "ファイルの一覧表示に失敗しました",
-        "failedToRefresh": "更新に失敗しました",
-        "destinationInsideSource": "宛先は選択した送信元パス内には設定できません。"
+        "failedToRefresh": "更新に失敗しました"
       },
       "hosts": {
         "fileManager": "ファイルマネージャー",
@@ -4682,7 +4720,6 @@
           "fnToggle": "ファンクションキー",
           "zoomIn": "拡大",
           "zoomOut": "ズームアウト",
-          "resetZoom": "ズームをリセット",
           "fitToScreen": "画面に合わせる",
           "switchToTrackpad": "トラックパッドモードに切り替え（ドラッグでカーソル移動、タップでクリック）",
           "switchToTouch": "タッチモードに切り替え（クリックしたい場所を直接タップ）",
@@ -4705,7 +4742,8 @@
             "paste": "貼り付け",
             "viewOnly": "閲覧のみ",
             "keys": "キー",
-            "monitors": "モニター"
+            "monitors": "モニター",
+            "share": "シェア"
           },
           "hints": {
             "files": "RDP ドライブが有効になると表示されます",
@@ -4740,7 +4778,9 @@
           "choicesReconnect": "これらの設定を変更すると、セッションが再接続されます",
           "fullScreen": "全画面表示",
           "exitFullScreen": "全画面表示を終了",
-          "monitor": "モニター {{number}}"
+          "disconnect": "切断",
+          "monitor": "モニター {{number}}",
+          "resetZoom": "ズームをリセット"
         },
         "disabled": "リモートデスクトップは無効化されています。管理者が設定で有効化できます。",
         "rustdesk": {
@@ -4779,7 +4819,6 @@
           "remoteApp": "RemoteApp",
           "clipboard": "クリップボード",
           "sessionRecording": "セッション録画",
-          "wakeOnLan": "Wake-on-LAN",
           "vncSettings": "VNC 設定",
           "terminalSettings": "ターミナル設定",
           "rdpPort": "RDP ポート",
@@ -4819,10 +4858,6 @@
           "workingDirectory": "作業ディレクトリ",
           "arguments": "引数",
           "normalizeLineEndings": "改行コードの正規化",
-          "macAddress": "MAC アドレス",
-          "broadcastAddress": "ブロードキャストアドレス",
-          "udpPort": "UDP ポート",
-          "waitTimeS": "待機時間 (秒)",
           "driveName": "ドライブ名",
           "ignoreCertificate": "証明書を無視する",
           "ignoreCertificateDesc": "自己署名証明書を持つホストへの接続を許可する",
@@ -4864,8 +4899,6 @@
           "enableTouchDesc": "タッチ入力フォワーディングを有効にします | 外部 guacd のみ",
           "consoleSession": "コンソールセッション",
           "consoleSessionDesc": "新しいセッションではなく、コンソール（セッション 0）に接続する",
-          "sendWolPacket": "WOL パケットを送信する",
-          "sendWolPacketDesc": "接続前にこのホストを起動するためのマジックパケットを送信する",
           "disableCopy": "コピーを無効にする",
           "disableCopyDesc": "リモートセッションからのテキストコピーを防止する",
           "disablePaste": "貼り付けを無効にする",
@@ -4920,7 +4953,14 @@
           "ardPort": "ARD ポート",
           "ardPassword": "macOS パスワード",
           "ardUsername": "macOS ユーザー名",
-          "ardLeaveBlank": "VNC 専用パスワードの場合は空白のままにしてください"
+          "ardLeaveBlank": "VNC 専用パスワードの場合は空白のままにしてください",
+          "wakeOnLan": "Wake-on-LAN",
+          "macAddress": "MAC アドレス",
+          "broadcastAddress": "ブロードキャストアドレス",
+          "udpPort": "UDP ポート",
+          "waitTimeS": "待機時間 (秒)",
+          "sendWolPacket": "WOL パケットを送信する",
+          "sendWolPacketDesc": "接続前にこのホストを起動するためのマジックパケットを送信する"
         },
         "remoteDesktop": "リモートデスクトップ",
         "tabRdp": "RDP",
@@ -5353,6 +5393,7 @@
         "loadingStats": "統計情報を読み込んでいます...",
         "errorLoadingStats": "統計情報の読み込み中にエラーが発生しました",
         "noStatsAvailable": "統計情報はありません",
+        "usage": "使用量",
         "cpuUsage": "CPU 使用率",
         "current": "現在",
         "memoryUsage": "メモリ使用量",
@@ -5510,6 +5551,7 @@
         "updates": {
           "badge": "更新",
           "update": "コンテナを更新",
+          "updateAll": "すべて更新",
           "check": "更新を確認",
           "available": "{{count}} 件の更新があります。再確認",
           "found": "{{count}} 件のイメージに更新があります",
@@ -6136,7 +6178,12 @@
           "skipped": "スキップ済み"
         }
       },
-      "runsInTerminals_other": "{{count}} 個の選択されたターミナルで実行"
+      "runsInTerminals_other": "{{count}} 個の選択されたターミナルで実行",
+      "shareTo": "ユーザーとロール",
+      "picker": {
+        "selectAll": "すべて選択",
+        "noMatches": "一致するホストがありません"
+      }
     },
     "tunnels": {
       "hosts": {
@@ -6374,6 +6421,7 @@
         "notConfiguredHint": "管理者は、設定の「トンネル」で X11 プログラム用の X サーバーを設定します（例：デスクトップアプリと同じコンピューターで VcXsrv や XQuartz を実行している場合の localhost:0）。",
         "host": "ホスト",
         "pickHost": "ホストを選択",
+        "command": "コマンド",
         "commandPlaceholder": "プログラム（例：xclock や virt-manager）",
         "start": "起動",
         "stop": "停止",
@@ -6810,6 +6858,8 @@
           "showFailedLogins": "ログイン失敗を表示",
           "defaults": "表示設定をリセット",
           "sizeHint": "幅は12カラム中のグリッドカラム数で指定します。高さは空白のままにすると内容に自動調整されます。",
+          "size": "サイズ",
+          "display": "表示",
           "widthColumns": "幅（カラム数）",
           "height": "高さ（px）",
           "auto": "自動",
@@ -7008,9 +7058,21 @@
         },
         "hostPage": {
           "totp": "このホストにサインインするには、ホストメトリクスを一度開いてください。",
-          "failed": "このホストからメトリクスを読み取れませんでした。"
+          "failed": "このホストからメトリクスを読み取れませんでした。",
+          "memory": "メモリ",
+          "disk": "ディスク",
+          "network": "ネットワーク",
+          "uptime": "稼働時間",
+          "system": "システム",
+          "processes": "プロセス",
+          "temperature": "温度",
+          "load": "{{load}} を読み込む"
         },
-        "timeRange": "時間範囲"
+        "timeRange": "時間範囲",
+        "process": {
+          "copied": "コピーしました",
+          "send": "送信"
+        }
       },
       "metricsHistory": {
         "download": "受信",
@@ -7236,6 +7298,7 @@
         "menuItem": "オブジェクトストレージにバックアップ",
         "title": "ホストをオブジェクトストレージにバックアップ",
         "loadFailed": "バックアップ設定を読み込めませんでした",
+        "retry": "再試行",
         "needsStorage": "ホストをバケットにバックアップするには、オブジェクトストレージプラグインをインストールして有効化し、そこにログイン情報を追加してください。",
         "noAccounts": "まず、オブジェクトストレージプラグインに S3 またはその他のオブジェクトストレージのログイン情報を追加してください。",
         "where": "保存先",
@@ -7296,6 +7359,7 @@
           "securecrt": "SecureCRT で、Tools > Export Settings を使用して XML ファイルを選択するか、Config/Sessions フォルダを選択してください。",
           "mremoteng": "AppData 内の mRemoteNG フォルダから confCons.xml ファイルを選択してください。保存されたパスワードも一緒にインポートされます。"
         },
+        "files": "ファイル",
         "pickFiles": "ファイルを選択",
         "pickFolder": "フォルダを選択",
         "filesPicked_other": "{{count}} ファイル",
@@ -7324,11 +7388,11 @@
         "file": "ファイル",
         "pick": "ファイルを選択",
         "importing": "インポート中...",
-        "cancel": "キャンセル",
         "moreErrors_other": "および {{count}} 件のその他の問題",
         "jsonHint": "Termix JSON ファイルを選択してください。同じアドレス、ポート、ユーザー名を持つ既存のホストはスキップされます。一度に最大 100 台のホストまで対応しています。",
         "jsonOverwriteHint": "Termix JSON ファイルを選択してください。同じアドレス、ポート、ユーザー名を持つ既存のホストは更新されます。一度に最大 100 台のホストまで対応しています。",
-        "sshHint": "OpenSSH 設定ファイルを選択してください。各 Host エントリがホストとしてインポートされます。"
+        "sshHint": "OpenSSH 設定ファイルを選択してください。各 Host エントリがホストとしてインポートされます。",
+        "cancel": "キャンセル"
       }
     },
     "sso": {
@@ -7892,6 +7956,7 @@
         "connected": "接続済み",
         "disconnected": "切断済み",
         "reconnect": "再接続",
+        "show": "表示",
         "sectionOpen": "オープン",
         "sectionBackground": "バックグラウンド",
         "backgroundDesc": "セッションは切断後 {{minutes}} 分間保持され、再接続できます。",
@@ -8024,13 +8089,9 @@
       "newUi": {
         "sidebar": {
           "quickConnect": {
-            "where": "接続先",
-            "who": "ユーザー",
-            "hostLabel": "ホスト",
             "hostPlaceholder": "192.168.1.1 または example.com",
             "portLabel": "ポート",
             "usernamePlaceholder": "ユーザー名",
-            "authLabel": "認証",
             "passwordLabel": "パスワード",
             "passwordPlaceholder": "パスワード",
             "privateKeyLabel": "秘密鍵",
@@ -8043,7 +8104,11 @@
             "connectToAction": "{{name}} に接続",
             "sshProtocol": "SSH",
             "noTarget": "このホストタイプに接続できるものがインストールされていません",
-            "loadingTargets": "接続方法を読み込み中..."
+            "loadingTargets": "接続方法を読み込み中...",
+            "where": "接続先",
+            "who": "ユーザー",
+            "hostLabel": "ホスト",
+            "authLabel": "認証"
           },
           "keybindings": {
             "description": "ターミナルやアプリ内のアクションにキーを割り当てるか、組み込みのショートカットを変更します。",
@@ -8412,7 +8477,6 @@
         "clearChoice": "クリア",
         "proxyPathTarget": "ターゲット",
         "hostCopyName": "{{name}} (コピー)",
-        "moreOptions": "その他のオプション",
         "moreOptionsHint": "プロキシ、ジャンプホスト、ポートノッキング、キープアライブ、ステータスチェック、および各アプリのオン/オフスイッチ。ほとんどのホストでは必要ありません。",
         "folderAndTags": "フォルダ、タグ、メモ",
         "ipFamilyLabel": "IP バージョン",
@@ -8420,7 +8484,8 @@
         "ipFamilyPreferIpv6": "IPv6 を優先",
         "ipFamilyIpv4": "IPv4 のみ",
         "ipFamilyIpv6": "IPv6 のみ",
-        "ipFamilyDesc": "ホスト名に IPv4 と IPv6 の両方のアドレスがある場合、どちらのアドレスを使用するかを指定します。ジャンプホストまたはプロキシ経由では使用されません。"
+        "ipFamilyDesc": "ホスト名に IPv4 と IPv6 の両方のアドレスがある場合、どちらのアドレスを使用するかを指定します。ジャンプホストまたはプロキシ経由では使用されません。",
+        "moreOptions": "その他のオプション"
       },
       "permissions": {
         "branding": {
@@ -8457,7 +8522,6 @@
         "modeDesc": "Docker、ファイル、その他のツールボタンが開く場所。ホストページは、ホストのすべてのツールを1つのタブに保持します。「ホストページのみ」の場合、ホスト行には接続ボタンがなく、クリックでホストのページが開きます。",
         "modeTab": "独自のタブ",
         "modePage": "ホストページ",
-        "rowButtons": "ホスト行のボタン",
         "modeOnly": "ホストページのみ",
         "clickOpens": "開くツール",
         "hostClickSettings": "ホストをクリックしたとき",
@@ -8467,16 +8531,69 @@
         "clickOpensDesc": "ホストをクリックしたときの動作。1つのホストについては、そのメニューから別のものを選択できます。",
         "clickAuto": "最初の接続方法",
         "useDefaultNamed": "デフォルト ({{name}})",
-        "useDefaultButtons": "デフォルトのボタンを使用",
-        "perHostHint": "1つのホストについて変更するには、そのメニューの「ホスト行のボタン」を使用してください。",
         "moreTools": "その他のツール",
-        "more": "もっと"
+        "more": "もっと",
+        "rowButtons": "ホスト行のボタン",
+        "useDefaultButtons": "デフォルトのボタンを使用",
+        "perHostHint": "1つのホストについて変更するには、そのメニューの「ホスト行のボタン」を使用してください。"
       }
     },
     "classic-themes": {
       "plugin": {
         "name": "クラシックテーマ",
         "description": "システム設定に従うダークテーマとライトテーマ、および独自の色を設定するためのテーマファイルを提供します。"
+      }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Cloud Providers"
+      },
+      "permissions": {
+        "view": {
+          "title": "クラウドアカウントの表示"
+        },
+        "manage": {
+          "title": "クラウドアカウントの管理"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "アクセスキーID",
+        "secretAccessKey": "シークレットアクセスキー",
+        "service": "サービス",
+        "tenantId": "テナント ID",
+        "clientId": "クライアント ID",
+        "clientSecret": "クライアントシークレット",
+        "subscriptionId": "サブスクリプション ID",
+        "serviceAccount": "サービスアカウントキー (JSON)",
+        "token": "API トークン",
+        "tenancyId": "テナンシー OCID",
+        "userId": "ユーザー OCID",
+        "fingerprint": "API キーのフィンガープリント",
+        "privateKey": "秘密鍵 (PEM)",
+        "secretKey": "シークレットキー",
+        "address": "使用するアドレス"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 と Lightsail"
+      },
+      "addresses": {
+        "public-first": "公開、次にプライベート",
+        "public": "公開のみ",
+        "private": "プライベートのみ"
       }
     },
     "homepage": {
@@ -8826,7 +8943,8 @@
         "headscale": "Headscale"
       },
       "fields": {
-        "apiKey": "API キー"
+        "apiKey": "API キー",
+        "address": "使用するアドレス"
       }
     },
     "opkssh": {
@@ -8911,8 +9029,9 @@
         "provisioner": "OIDC プロビジョナー名",
         "requireUsername": "証明書にホストのユーザー名を必須にする",
         "requireUsernameHint": "CA が証明書に他のプリンシパルを含め、サーバーがそれらをログイン名にマッピングする場合（AuthorizedPrincipalsFile などを使用する場合）には、これをオフにしてください。",
-        "required": "必須",
-        "server": "サーバー"
+        "server": "サーバー",
+        "editTitle": "{{name}} を編集",
+        "required": "必須"
       },
       "hosts": {},
       "dialog": {
@@ -9097,7 +9216,14 @@
         "unlockedAs": "{{email}} として {{until}} までロック解除済み",
         "retry": "ロック解除済み。ホストに再接続してください。",
         "none": "ロック解除する Vault が見つかりません",
-        "noneHint": "管理者に連絡して、各ユーザーがサインインする Bitwarden または Vaultwarden ソースを追加してください。"
+        "noneHint": "管理者に連絡して、各ユーザーがサインインする Bitwarden または Vaultwarden ソースを追加してください。",
+        "failed": "ログインに失敗しました"
+      },
+      "name": "名前",
+      "editTitle": "{{name}} を編集",
+      "editor": {
+        "password": "パスワード",
+        "passphrase": "キーのパスフレーズ（オプション）"
       },
       "kdbxUrlLabel": "ファイルのアドレス",
       "awsEndpointLabel": "エンドポイント",
@@ -9144,6 +9270,9 @@
         "roleMap": "グループの役割",
         "roleMapDesc": "1行に1つのグループ:ロール。グループはcnまたは完全なDNで指定できます。ユーザーはサインイン時にグループに所属している間はそのロールを取得し、グループから離脱するとロールを失います。グループ検索ベースが必要です。"
       },
+      "test": {
+        "connect": "接続できませんでした"
+      },
       "plugin": {
         "name": "LDAP",
         "description": "LDAP または Active Directory のユーザー名とパスワードでサインインします。"
@@ -9163,12 +9292,16 @@
             "label": "「ログイン状態を保持」を許可する",
             "description": "オフにすると、ログイン時の「このデバイスを記憶する」オプションを非表示にし、以前に記憶されたデバイスを無視します。そのため、すべてのログインで2要素認証が求められます。"
           },
+          "newDeviceNotice": {
+            "label": "新しいデバイスでアラート",
+            "description": "以前に使用されたことのないデバイスからアカウントにサインインした際に、ユーザーにアラートを送信します。各ユーザーは自分自身でこれをオフにできます。"
+          },
           "secondFactor": {
+            "label": "二段階認証を必須にする",
             "description": "設定していないユーザーは、Termix を使用する前にサインイン後に設定する必要があります。PIN または指紋を使用した Passkey サインインも有効です。",
             "off": "オフ",
             "newDevice": "新しいデバイスでのみ",
-            "always": "すべてのログイン時",
-            "label": "二段階認証を必須にする"
+            "always": "すべてのログイン時"
           },
           "connectFactor": {
             "label": "接続前に2要素認証を要求する",
@@ -9184,6 +9317,12 @@
         "host": {
           "requireConnectFactor": {
             "label": "接続前に2要素認証を要求する"
+          }
+        },
+        "user": {
+          "newDeviceNotice": {
+            "label": "新しいデバイスで私にアラートを送る",
+            "description": "以前に使用されたことのないデバイスからあなたのアカウントにサインインした際に、アラートを受信します。"
           }
         }
       }
@@ -9223,7 +9362,53 @@
       },
       "forwarding": {
         "token": "Bearer トークン",
-        "alertHint": "コレクターがエントリの受け付けを停止した場合、および正常に動作し始めた場合に、管理者にアラートを送信します。"
+        "alertHint": "コレクターがエントリの受け付けを停止した場合、および正常に動作し始めた場合に、管理者にアラートを送信します。",
+        "on": "オン"
+      }
+    },
+    "web-endpoint": {
+      "settings": {
+        "admin": {
+          "allowServerTargets": {
+            "label": "Termix がホストに直接アクセスできるようにする"
+          }
+        }
+      },
+      "tab": {
+        "noHost": "ホストが選択されていません",
+        "editHost": "ホストを編集",
+        "back": "戻る",
+        "reload": "再読み込み",
+        "requestAccess": "アクセスをリクエスト",
+        "verifyAccess": "本人確認"
+      },
+      "refused": {
+        "hostKeyNew": "このホストの SSH キーはまだ信頼されていません。まずターミナルでこのホストに接続してキーを確認・信頼し、再度お試しください。",
+        "hostKeyChanged": "このホストの SSH キーが変更されました。このホストにターミナルを開いて新しいキーを確認し、受け入れた後、ここで再試行してください。"
+      },
+      "signIn": {
+        "username": "ユーザー名",
+        "password": "パスワード"
+      },
+      "form": {
+        "name": "名前",
+        "port": "ポート",
+        "path": "パス",
+        "routes": {
+          "auto": "自動"
+        }
+      }
+    },
+    "serial": {
+      "connection": "接続",
+      "connect": "接続",
+      "port": "ポート",
+      "refreshPorts": "ポートを更新",
+      "parity": {
+        "none": "なし"
+      },
+      "flowControl": {
+        "none": "なし"
       }
     },
     "session-recording": {
@@ -9231,7 +9416,38 @@
         "name": "セッション録画"
       },
       "live": {
-        "on": "録画中"
+        "on": "録画中",
+        "requiredHint": "管理者がこのホストで録画を必須に設定しています"
+      },
+      "list": {
+        "title": "録画",
+        "host": "ホスト",
+        "type": "タイプ",
+        "started": "開始時刻",
+        "size": "サイズ",
+        "everyone": "全員",
+        "onHold": "保留中",
+        "holdOn": "保留にする",
+        "holdOff": "保留を解除する",
+        "delete": "削除",
+        "retry": "再試行"
+      },
+      "type": {
+        "serial": "シリアル"
+      },
+      "player": {
+        "pause": "一時停止",
+        "copied": "コピーしました",
+        "copyLink": "リンクをコピー",
+        "linkCopied": "リンクをコピーしました",
+        "verify": "変更を確認"
+      },
+      "access": {
+        "time": "時刻"
+      },
+      "export": {
+        "title": "エクスポート",
+        "text": "テキスト"
       },
       "permissions": {
         "view": {
@@ -9280,56 +9496,35 @@
         }
       }
     },
-    "cloud-providers": {
-      "plugin": {
-        "name": "Cloud Providers"
+    "proxmox": {
+      "console": "コンソール",
+      "refresh": "更新",
+      "retry": "再試行",
+      "columns": {
+        "name": "名前",
+        "type": "タイプ",
+        "state": "状態",
+        "node": "ノード",
+        "host": "ホスト"
+      },
+      "state": {
+        "running": "実行中",
+        "stopped": "停止中",
+        "paused": "一時停止中",
+        "working": "処理中"
+      },
+      "actions": {
+        "start": "開始",
+        "shutdown": "シャットダウン"
+      },
+      "import": {
+        "menuItem": "Proxmox からインポート"
       },
       "permissions": {
-        "view": {
-          "title": "クラウドアカウントの表示"
-        },
-        "manage": {
-          "title": "クラウドアカウントの管理"
+        "guests": {
+          "title": "Proxmox ゲストの管理",
+          "description": "編集可能な Proxmox ノード上の VM およびコンテナの起動、停止、再起動を行います。"
         }
-      },
-      "providers": {
-        "aws": "Amazon Web Services",
-        "azure": "Microsoft Azure",
-        "gcp": "Google Cloud",
-        "digitalocean": "DigitalOcean",
-        "hetzner": "Hetzner Cloud",
-        "linode": "Linode (Akamai)",
-        "vultr": "Vultr",
-        "oracle": "Oracle Cloud",
-        "scaleway": "Scaleway",
-        "upcloud": "UpCloud"
-      },
-      "fields": {
-        "accessKeyId": "アクセスキーID",
-        "secretAccessKey": "シークレットアクセスキー",
-        "service": "サービス",
-        "tenantId": "テナント ID",
-        "clientId": "クライアント ID",
-        "clientSecret": "クライアントシークレット",
-        "subscriptionId": "サブスクリプション ID",
-        "serviceAccount": "サービスアカウントキー (JSON)",
-        "token": "API トークン",
-        "tenancyId": "テナンシー OCID",
-        "userId": "ユーザー OCID",
-        "fingerprint": "API キーのフィンガープリント",
-        "privateKey": "秘密鍵 (PEM)",
-        "secretKey": "シークレットキー",
-        "address": "使用するアドレス"
-      },
-      "services": {
-        "ec2": "EC2",
-        "lightsail": "Lightsail",
-        "both": "EC2 と Lightsail"
-      },
-      "addresses": {
-        "public-first": "公開、次にプライベート",
-        "public": "公開のみ",
-        "private": "プライベートのみ"
       }
     },
     "session-sharing": {
@@ -9345,11 +9540,14 @@
       },
       "dialog": {
         "title": "セッションの共有",
+        "password": "パスワード",
+        "optional": "オプション",
         "create": "リンクを作成",
         "failed": "共有の作成に失敗しました",
         "link": "リンク",
         "someone": "ユーザー",
         "copied": "リンクがクリップボードにコピーされました",
+        "copyFailed": "リンクをコピーできませんでした",
         "current": "アクティブな共有",
         "endFailed": "共有の取り消しに失敗しました"
       },
@@ -9395,7 +9593,24 @@
         "staging": "Let's Encrypt (ステージング)",
         "custom": "カスタム ACME ディレクトリ"
       },
-      "directory": "ACME ディレクトリ URL"
+      "directory": "ACME ディレクトリ URL",
+      "turnOff": "オフにする"
+    },
+    "wake-on-lan": {
+      "wake": "起動",
+      "form": {
+        "server": "Termix サーバー"
+      },
+      "settings": {
+        "host": {
+          "macAddress": {
+            "label": "MAC アドレス"
+          },
+          "broadcastAddress": {
+            "label": "ブロードキャストアドレス"
+          }
+        }
+      }
     }
   },
   "jobs": {
@@ -9499,7 +9714,6 @@
     "duplicateTab": "タブを複製",
     "pin": "サイドバーにピン留め",
     "unpin": "ピン留め解除",
-    "morePages": "その他のページ",
     "pluginPages": "プラグインページ",
     "findAnything": "何でも検索",
     "addHost": "新しいホスト",
@@ -9510,7 +9724,7 @@
     "hostMenu": "ホストメニュー",
     "connected": "接続済み",
     "disconnected": "切断済み",
-    "connectedSince": "{{time}} から接続中",
+    "address": "アドレス",
     "copyAddress": "アドレスをコピー",
     "reconnect": "再接続",
     "disconnect": "切断",
@@ -9542,24 +9756,18 @@
       "placement": "配置",
       "tabBar": "タブバー",
       "tabBarDesc": "上部に開いているページとホストを表示します。",
+      "preview": "プレビュー",
       "toolRow": "ホストツール",
       "toolRowDesc": "アクティブなホストの上部または横にツールを配置します。",
-      "toolRowTop": "上部の行",
-      "toolRowLeft": "左側のリスト",
       "sidebarSide": "サイドバーの位置",
       "sidebarSideDesc": "ホストツリーを表示する側を選択します。",
       "left": "左",
       "right": "右",
-      "pageList": "ページ",
-      "pageListDesc": "ホストの上部にページを表示する方法を選択します。",
-      "pageListList": "ページリスト",
-      "pageListButton": "その他のページボタン",
       "firstTool": "最初のツール",
       "firstToolDesc": "ホストを選択したときに開くツールを選択します。",
       "firstToolDefault": "ホストのデフォルト",
       "show": "表示設定",
       "pinnedPages": "ピン留めされたページ",
-      "pinnedPagesDesc": "ピン留めしたページを表示します。",
       "openInTree": "開いている項目",
       "openInTreeDesc": "接続中のホストをマークし、開いているページをリスト表示します。",
       "bottomBar": "下部バー",
@@ -9570,12 +9778,22 @@
       "pluginBadgesDesc": "ホスト行にプラグインのインジケーターを表示します。",
       "hostMenuButton": "ホストメニューボタン",
       "hostMenuButtonDesc": "各ホスト行に配置され、右クリックと同じメニューを開くボタンです。",
-      "phoneNote": "スマートフォンでは、フルスクリーンのホストリストを使用します。"
+      "phoneNote": "スマートフォンでは、フルスクリーンのホストリストを使用します。",
+      "toolRowTop": "上部の行",
+      "toolRowLeft": "左側のリスト",
+      "pageList": "ページ",
+      "pageListDesc": "ホストの上部にページを表示する方法を選択します。",
+      "pageListList": "ページリスト",
+      "pageListButton": "その他のページボタン",
+      "pinnedPagesDesc": "ピン留めしたページを表示します。"
     },
     "delayMs": "{{ms}} ms",
-    "delay": "{{ms}} ms 遅延",
     "updateReady": "アップデート準備完了",
-    "whatsNew": "新機能"
+    "whatsNew": "新機能",
+    "sync": "同期",
+    "morePages": "その他のページ",
+    "connectedSince": "{{time}} から接続中",
+    "delay": "{{ms}} ms 遅延"
   },
   "hostTools": {
     "connectFromDesktop": "(デスクトップから) 接続",
@@ -9598,13 +9816,10 @@
     "defaultsFor": "デフォルト設定対象",
     "discard": "破棄",
     "fixErrors_other": "保存するには {{count}} 個の問題を修正してください",
-    "hasErrors": "問題あり",
     "hostGone": "このホストは存在しません",
     "jumpNumber": "ジャンプホスト {{number}}",
     "keyFromFile": "ファイルから読み込む",
-    "nameOptional": "名前（オプション）",
     "otherMethods": "その他の方法",
-    "parts": "ホスト設定",
     "passwordOptional": "パスワード（オプション）",
     "path": "パス",
     "port": "ポート",
@@ -9613,8 +9828,6 @@
     "removeTag": "タグ「{{tag}}」を削除",
     "saveAndConnect": "保存して接続",
     "shareHost": "ホストを共有",
-    "type": "種類",
-    "types": "接続の種類",
     "variableName": "名前",
     "variableValue": "値",
     "test": {
@@ -9641,7 +9854,13 @@
       "tunnels": "トンネル",
       "network": "ジャンプホストとプロキシ",
       "sharing": "共有"
-    }
+    },
+    "pinToTop": "トップにピン留め",
+    "hasErrors": "問題あり",
+    "nameOptional": "名前（オプション）",
+    "parts": "ホスト設定",
+    "type": "種類",
+    "types": "接続の種類"
   },
   "sharing": {
     "deviceLogin": {
@@ -9651,6 +9870,27 @@
   },
   "uiFont": {
     "label": "インターフェースフォント",
-    "hint": "アプリケーションのインターフェースフォントを変更します。ターミナルプロファイルは独自のフォント設定を保持します。"
+    "hint": "アプリケーションのインターフェースフォントを変更します。ターミナルプロファイルは独自のフォント設定を保持します。",
+    "custom": "カスタム"
+  },
+  "hostSources": {
+    "name": "名前",
+    "type": "タイプ",
+    "pickHost": "ホストを選択",
+    "hosts": "ホスト",
+    "status": "ステータス",
+    "syncing": "同期中",
+    "never": "まだ同期されていません",
+    "syncNow": "今すぐ同期",
+    "source": "ソース",
+    "editTitle": "{{name}} を編集",
+    "login": "ログイン",
+    "sync": "同期",
+    "gone": {
+      "keep": "ホストを保持",
+      "delete": "ホストを削除"
+    },
+    "willLink": "{{name}} へのリンク",
+    "noMatch": "一致するものはありません"
   }
 }

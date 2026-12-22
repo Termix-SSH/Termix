@@ -16,15 +16,14 @@
     "online": "Dalam talian",
     "offline": "Luar talian",
     "unknown": "Status tidak diketahui",
-    "liveCards": "Kad langsung",
-    "liveCardsHint": "Statistik dan kad lain yang dibaca dari hos.",
-    "showLiveCards": "Paparkan kad langsung",
     "containers": "Kontena",
     "noContainers": "Tiada kontena",
-    "showContainers": "Paparkan kontena",
     "openDocker": "Buka Docker",
+    "kernel": "Teras",
+    "tools": "Alat",
     "move": "Pindahkan ke folder",
     "addTag": "Tambah tag",
+    "importExport": "Import / Eksport",
     "saveFailed": "Gagal menyimpan perubahan hos",
     "deleteSelected": "Padam {{count}} hos yang dipilih?",
     "name": "Nama",
@@ -42,7 +41,11 @@
     "import": "Import",
     "empty": "Belum ada hos",
     "noMatch": "Tiada hos yang sepadan",
-    "selected": "Dipilih ({{count}})"
+    "selected": "Dipilih ({{count}})",
+    "liveCards": "Kad langsung",
+    "liveCardsHint": "Statistik dan kad lain yang dibaca dari hos.",
+    "showLiveCards": "Paparkan kad langsung",
+    "showContainers": "Paparkan kontena"
   },
   "connection": {
     "retryingIn": "Mencuba semula dalam {{seconds}}s ({{attempt}}/{{max}})",
@@ -52,9 +55,12 @@
     "failed": "Tidak dapat menyambung",
     "failedRetrying": "Sambungan gagal, cuba lagi",
     "retryNow": "Cuba sekarang",
-    "log": "Log",
     "logEmpty": "Belum ada log",
-    "copyLog": "Salin log"
+    "copyLog": "Salin log",
+    "retry": "Cuba Lagi",
+    "cancel": "Batal",
+    "editHost": "Sunting Hos",
+    "log": "Log"
   },
   "credentials": {
     "folders": "Folder",
@@ -200,12 +206,14 @@
       "key": "Kunci",
       "certificate": "Sijil"
     },
-    "deployNewKey": "Kunci hos belum dipercayai. Sambung ke hos sekali untuk menyemaknya, kemudian cuba lagi."
+    "deployNewKey": "Kunci hos belum dipercayai. Sambung ke hos sekali untuk menyemaknya, kemudian cuba lagi.",
+    "sectionGeneral": "Umum"
   },
   "versionCheck": {
     "updateLinkLabel": "Kemas kini tersedia. Buka nota keluaran di GitHub"
   },
   "common": {
+    "actions": "Tindakan",
     "showPassword": "Paparkan kata laluan",
     "hidePassword": "Sembunyikan kata laluan",
     "scrollTabsLeft": "Skrol tab ke kiri",
@@ -267,7 +275,8 @@
     "selectRow": "Pilih baris",
     "resizeColumn": "Ubah saiz lajur",
     "next": "Seterusnya",
-    "previous": "Sebelumnya"
+    "previous": "Sebelumnya",
+    "logout": "Log keluar"
   },
   "firstRun": {
     "label": "Jalankan pertama kali",
@@ -341,7 +350,8 @@
     "manage": "Urus",
     "plugins": "Plugin",
     "moveUp": "Gerakkan ke atas",
-    "moveDown": "Gerakkan ke bawah"
+    "moveDown": "Gerakkan ke bawah",
+    "theme": "Tema"
   },
   "hosts": {
     "hosts": "Hos",
@@ -639,8 +649,6 @@
     "customizeSidebarDescription": "Pilih bagaimana senarai hos kelihatan dan berkelakuan.",
     "customizeDensityTitle": "Ketumpatan",
     "customizeBehaviorTitle": "Kelakuan",
-    "connectBarTitle": "Bar sambung",
-    "connectBarDesc": "Pilih tindakan mana yang dipaparkan sebagai butang pada hos. Setiap tindakan kekal dalam menu hos.",
     "customizeSortHint": "Susunan dan pengelompokan terdapat dalam menu susun dan kumpulkan di bar alat.",
     "densityComfortableDesc": "Lebih banyak butiran setiap hos: alamat, tag, dan penggunaan sumber.",
     "densityCompactDesc": "Satu baris setiap hos, untuk senarai yang lebih panjang.",
@@ -650,12 +658,6 @@
     "displayDensityCompact": "Padat",
     "displayShowTags": "Paparkan tag",
     "displayTrayOnClick": "Buka tindakan dengan klik (bukan semasa larat)",
-    "actionsVisibility": "Paparan tindakan hos",
-    "actionsVisibilityDesc": "Pilih bila tindakan hos dikembangkan. Pilih klik untuk memulihkan kelakuan klik-untuk-kembangkan yang lama.",
-    "actionsAlways": "Sentiasa kelihatan",
-    "actionsOnly": "Sambung sahaja, selebihnya dengan klik",
-    "actionsHover": "Paparkan semasa larat",
-    "actionsClick": "Klik untuk kembangkan/runtuhkan",
     "openOnDoubleClick": "Buka dengan dwiklik",
     "openOnDoubleClickDesc": "Perlukan dwiklik untuk membuka sesi hos, bukan klik tunggal",
     "closeOnOpen": "Sembunyikan bar sisi selepas dibuka",
@@ -871,12 +873,6 @@
     "arrangeUnlockedSwitchedToManual": "Beralih ke susunan manual supaya susunan anda kekal",
     "dragToRearrange": "Seret untuk menyusun semula",
     "arrangeUnlocked": "Buka kunci seret untuk menyusun semula",
-    "webUiBindHostUnreachable": "Pelayar anda tidak dapat mencapai 127.0.0.1 pada mesin yang menjalankan Termix, jadi hujung ini tidak akan dimuatkan. Gunakan alamat yang dijawab oleh mesin tersebut, seperti 0.0.0.0.",
-    "webUiBindHostSharesSessionCookie": "Dari pelayar ini, terowong akan dicapai pada nama hos yang sama di mana Termix dilayan, jadi perkhidmatan terowong akan menerima sesi Termix anda. Kuki mengabaikan port. Hujung ini akan menolak untuk dibuka di sini; ia berfungsi dari aplikasi desktop Termix, atau apabila Termix dibuka di localhost.",
-    "webUiErrorLabelRequired": "Hujung {{row}} memerlukan label.",
-    "webUiErrorLabelDuplicate": "Setiap hujung memerlukan nama yang berbeza.",
-    "webUiErrorPortRange": "Hujung {{row}} memerlukan port antara 1 dan 65535.",
-    "webUiErrorPathInvalid": "Hujung {{row}} mempunyai laluan yang tidak sah. Gunakan laluan seperti /admin.",
     "copyViewUrlAction": "Salin pautan {{name}}",
     "filterAuthAgent": "Ejen SSH",
     "authTypeNeedsPlugin": "Hos ini menggunakan {{type}}, yang memerlukan {{plugin}}. Ia dimatikan pada pelayan ini.",
@@ -900,7 +896,21 @@
       "title": "Buka {{name}}?",
       "description": "Pautan meminta Termix untuk menyambung ke hos ini.",
       "confirm": "Sambung"
-    }
+    },
+    "connectBarTitle": "Bar sambung",
+    "connectBarDesc": "Pilih tindakan mana yang dipaparkan sebagai butang pada hos. Setiap tindakan kekal dalam menu hos.",
+    "actionsVisibility": "Paparan tindakan hos",
+    "actionsVisibilityDesc": "Pilih bila tindakan hos dikembangkan. Pilih klik untuk memulihkan kelakuan klik-untuk-kembangkan yang lama.",
+    "actionsAlways": "Sentiasa kelihatan",
+    "actionsOnly": "Sambung sahaja, selebihnya dengan klik",
+    "actionsHover": "Paparkan semasa larat",
+    "actionsClick": "Klik untuk kembangkan/runtuhkan",
+    "webUiBindHostUnreachable": "Pelayar anda tidak dapat mencapai 127.0.0.1 pada mesin yang menjalankan Termix, jadi hujung ini tidak akan dimuatkan. Gunakan alamat yang dijawab oleh mesin tersebut, seperti 0.0.0.0.",
+    "webUiBindHostSharesSessionCookie": "Dari pelayar ini, terowong akan dicapai pada nama hos yang sama di mana Termix dilayan, jadi perkhidmatan terowong akan menerima sesi Termix anda. Kuki mengabaikan port. Hujung ini akan menolak untuk dibuka di sini; ia berfungsi dari aplikasi desktop Termix, atau apabila Termix dibuka di localhost.",
+    "webUiErrorLabelRequired": "Hujung {{row}} memerlukan label.",
+    "webUiErrorLabelDuplicate": "Setiap hujung memerlukan nama yang berbeza.",
+    "webUiErrorPortRange": "Hujung {{row}} memerlukan port antara 1 dan 65535.",
+    "webUiErrorPathInvalid": "Hujung {{row}} mempunyai laluan yang tidak sah. Gunakan laluan seperti /admin."
   },
   "splitScreen": {
     "title": "Skrin terbahagi",
@@ -1148,9 +1158,9 @@
     "enterPassword": "Masukkan kata laluan anda",
     "credentialName": "cth. Kunci SSH Pengeluaran",
     "hostAddress": "10.0.0.1 atau example.com",
-    "hostName": "cth. Pelayan Web Pengeluaran",
     "optionalDetails": "Butiran pilihan...",
-    "sshUsername": "cth. root atau deploy"
+    "sshUsername": "cth. root atau deploy",
+    "hostName": "cth. Pelayan Web Pengeluaran"
   },
   "dashboard": {
     "updateAvailable": "Kemas Kini Tersedia",
@@ -1194,14 +1204,18 @@
       "remove": "Buang"
     },
     "fleet": {
+      "version": "Versi",
+      "uptime": "Masa Aktif",
+      "database": "Pangkalan Data",
+      "error": "Ralat",
       "online": "Dalam talian",
       "offline": "Luar talian",
-      "cpuHot": "Titik panas CPU",
-      "memoryHot": "Titik panas memori",
-      "calm": "Tiada melebihi 75%",
       "up": "Beroperasi {{time}}",
       "databaseOk": "Pangkalan data baik",
-      "databaseError": "Ralat pangkalan data"
+      "databaseError": "Ralat pangkalan data",
+      "cpuHot": "Titik panas CPU",
+      "memoryHot": "Titik panas memori",
+      "calm": "Tiada melebihi 75%"
     }
   },
   "dashboardTab": {
@@ -1217,14 +1231,9 @@
     "noHostsConfigured": "Tiada hosten dikonfigurasi"
   },
   "admin": {
-    "usersCount_other": "{{count}} pengguna",
-    "rolesCount_other": "{{count}} peranan",
-    "apiKeysCount_other": "{{count}} kunci",
-    "sessionsActive_other": "{{count}} aktif",
     "hostsCount_other": "{{count}} hos",
     "credentialsCount_other": "{{count}} kelayakan",
     "rolePermissions": {
-      "count_other": "{{count}} kebenaran",
       "groups": {
         "hosts": "Hos",
         "credentials": "Kelayakan",
@@ -1235,7 +1244,8 @@
       "pluginDisabled": "Plugin dilumpuhkan",
       "save": "Simpan",
       "saveError": "Gagal menyimpan kebenaran peranan",
-      "saved": "Kebenaran peranan disimpan"
+      "saved": "Kebenaran peranan disimpan",
+      "count_other": "{{count}} kebenaran"
     },
     "credentialStorageOff": "Penyimpanan kata laluan dan kunci dimatikan pada pelayan ini. Kosongkan dan Termix akan meminta apabila anda menyambung.",
     "hostTags": "Tag hos yang ditakrifkan terlebih dahulu",
@@ -1272,14 +1282,12 @@
     "allowRegistrationDesc": "Benarkan pengguna baharu mendaftar sendiri dengan nama pengguna dan kata laluan",
     "apiKeyDeleteFailed": "Gagal memadam kunci API",
     "apiKeyNoExpiry": "Tiada tamat tempoh",
-    "apiKeysDocsLink": "Lihat dokumentasi",
     "approveUser": "Luluskan",
     "assignRoleFailed": "Gagal menetapkan peranan",
     "auditLogClearFilters": "Kosongkan Penapis",
     "auditLogEmpty": "Tiada entri log audit ditemui",
     "auditLogFailed": "Gagal",
     "auditLogFilterAction": "Tindakan",
-    "auditLogFilterAll": "Semua",
     "auditLogFilterFrom": "Dari",
     "auditLogFilterResourceType": "Jenis Sumber",
     "auditLogFilterStatus": "Status",
@@ -1392,7 +1400,6 @@
     "logLevel": "Aras Log",
     "logLevelUpdateFailed": "Gagal mengemas kini tahap log",
     "manageApiKeys": "Kunci API",
-    "manageEditorBack": "Kembali ke data {{username}}",
     "manageTabAccess": "Akses",
     "manageTabAccount": "Akaun",
     "manageTabCredentials": "Kelayakan",
@@ -1469,7 +1476,6 @@
     "signupApproval": "Kelulusan akaun SSO baharu",
     "signupApprovalDesc": "Seseorang yang log masuk melalui SSO atau LDAP untuk pertama kali akan menunggu sehingga admin meluluskan akaun tersebut.",
     "sslCertExpiresAt": "Tamat tempoh {{date}}",
-    "sslDocsLink": "Lihat dokumen SSL",
     "sslIssuer": "Diterbitkan oleh {{issuer}}",
     "sslManualCert": "Sijil (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1508,7 +1514,11 @@
     "userStatusPending": "Menunggu kelulusan",
     "youBadge": "ANDA",
     "accessCount_other": "{{count}} perkongsian",
+    "apiKeysCount_other": "{{count}} kunci",
     "inviteExpiresIn_other": "Tamat dalam {{count}} hari",
+    "rolesCount_other": "{{count}} peranan",
+    "sessionsActive_other": "{{count}} aktif",
+    "usersCount_other": "{{count}} pengguna",
     "authTypeLocal": "Tempatan",
     "authTypeDual": "Pengesahan Dua",
     "apiKeyScopeActionsRead": "Tindakan, baca sahaja",
@@ -1524,7 +1534,11 @@
     "inviteState_used": "Habis digunakan",
     "accessKind_host": "Hos",
     "accessKind_folder": "Folder",
-    "accessKind_credential": "Kelayakan"
+    "accessKind_credential": "Kelayakan",
+    "apiKeysDocsLink": "Lihat dokumentasi",
+    "auditLogFilterAll": "Semua",
+    "manageEditorBack": "Kembali ke data {{username}}",
+    "sslDocsLink": "Lihat dokumen SSL"
   },
   "newUi": {
     "sidebar": {
@@ -1589,7 +1603,6 @@
     },
     "import": "Import",
     "export": "Eksport",
-    "reset": "Set semula",
     "resetAll": "Set semula semua",
     "range": "{{use}} ({{min}} hingga {{max}})",
     "lowContrast": "{{fg}} pada {{bg}} sukar dibaca ({{ratio}} kepada 1, memerlukan 4.5)",
@@ -1668,7 +1681,11 @@
       "line-height": "Ketinggian baris",
       "shadow-menu": "Menu, popover dan alat tip",
       "shadow-dialog": "Dialog"
-    }
+    },
+    "theme": "Tema",
+    "preview": "Pratonton",
+    "changed": "Diubah",
+    "reset": "Set semula"
   },
   "plugins": {
     "capabilities": {
@@ -2218,8 +2235,6 @@
         "stopsWhenIdle": "Berhenti apabila rehat"
       },
       "afterUpdate": {
-        "intro": "Termix {{version}} datang dengan plugin. Versi ini tidak menyertakan mana-mana. Yang anda gunakan akan kembali sendiri, selebihnya kekal dimatikan. Tiada apa-apa yang dipadam.",
-        "introNoVersion": "Versi Termix yang lebih lama datang dengan plugin. Versi ini tidak menyertakan mana-mana. Yang anda gunakan akan kembali sendiri, selebihnya kekal dimatikan. Tiada apa-apa yang dipadam.",
         "failed": "Tidak dapat kembali",
         "failedHint": "Cuba semula setelah sebab di bawah diperbetulkan.",
         "waiting": "Sedang kembali",
@@ -2244,7 +2259,9 @@
         "fileUsing": "Menggunakan {{name}} daripada folder data.",
         "pickFile": "Pilih fail",
         "fileTaken_other": "Fail ini mempunyai {{count}} plugin. Mengembalikan yang sedang menunggu.",
-        "fileFailed": "Tidak dapat menggunakan fail: {{error}}"
+        "fileFailed": "Tidak dapat menggunakan fail: {{error}}",
+        "intro": "Termix {{version}} datang dengan plugin. Versi ini tidak menyertakan mana-mana. Yang anda gunakan akan kembali sendiri, selebihnya kekal dimatikan. Tiada apa-apa yang dipadam.",
+        "introNoVersion": "Versi Termix yang lebih lama datang dengan plugin. Versi ini tidak menyertakan mana-mana. Yang anda gunakan akan kembali sendiri, selebihnya kekal dimatikan. Tiada apa-apa yang dipadam."
       },
       "unmaintained": {
         "explain": "Pasukan Termix tidak lagi bekerja pada plugin ini. Mereka masih dipasang dan berjalan, tetapi tidak menerima ciri baharu. Seseorang daripada komuniti mungkin mengambil alih salah satunya.",
@@ -2269,6 +2286,9 @@
     "framesBlockedHelp": "Cara membetulkan",
     "framesFailed_other": "{{count}} plugin tidak dapat dimuat, jadi bahagiannya disembunyikan: {{names}}",
     "framesFailedReload": "Muat semula"
+  },
+  "communityThemes": {
+    "applied": "Diterapkan"
   },
   "settings": {
     "secretSet": "Tetapkan",
@@ -2463,12 +2483,12 @@
       "confirmTabCloseHint": "Tanya sebelum menutup tab terminal",
       "showTabNumbers": "Paparkan Nombor Tab",
       "showTabNumbersHint": "Paparkan nombor pada setiap tab untuk membantu membezakan mereka",
-      "firstDashboard": "Papan pemuka",
       "firstLastTabs": "Pulihkan tab terbuka",
       "firstPage": "Halaman pertama",
       "firstPageHint": "Pilih apa yang dibuka selepas log masuk.",
       "tabs": "Tab",
-      "window": "Tetingkap"
+      "window": "Tetingkap",
+      "firstDashboard": "Papan pemuka"
     },
     "sync": {
       "manage": "Urus serentak",
@@ -2492,12 +2512,9 @@
       "appNameHint": "Nama yang dipaparkan pada halaman log masuk.",
       "brandingSaved": "Penjenamaan disimpan",
       "colors": "Warna",
-      "copy": "Buat salinan",
-      "copyFrom": "Salin dari",
       "copyName": "Salinan {{name}}",
       "deleteOwnConfirm": "Padam {{name}}?",
       "edit": "Sunting",
-      "editorHint": "Salin tema untuk menyunting warna dan saiznya.",
       "fontSize": "Saiz fon",
       "forEveryone": "Untuk semua orang",
       "imported": "{{name}} diimport",
@@ -2528,7 +2545,11 @@
       "fontSm": "Kecil",
       "fontMd": "Sederhana",
       "fontLg": "Besar",
-      "fontXl": "Sangat besar"
+      "fontXl": "Sangat besar",
+      "replace": "Ganti",
+      "copy": "Buat salinan",
+      "copyFrom": "Salin dari",
+      "editorHint": "Salin tema untuk menyunting warna dan saiznya."
     },
     "hosts": {
       "tags": "Paparkan Tag Hos",
@@ -2578,7 +2599,9 @@
     },
     "login": {
       "passkeys": "Kunci laluan",
-      "sso": "Log masuk tunggal"
+      "sso": "Log masuk tunggal",
+      "sessions": "Sesi",
+      "twoStep": "Log masuk dua langkah"
     },
     "place": {
       "about": "Mengenai dan diagnostik",
@@ -2616,7 +2639,9 @@
     "results": "Hasil carian",
     "saveFailed": "Tidak dapat menyimpan perubahan.",
     "security": {
-      "server": "Pelayan"
+      "server": "Pelayan",
+      "cancelChange": "Batalkan perubahan ini?",
+      "adminWaitForced": "Ditetapkan pada pelayan dengan {{name}}."
     },
     "terminal": {
       "remoteDesktop": "Meja jauh",
@@ -2705,7 +2730,8 @@
       "next": "Seterusnya",
       "page": "Halaman {{page}}",
       "pageOf": "Halaman {{page}} daripada {{pages}}"
-    }
+    },
+    "view": "Paparan"
   },
   "fields": {
     "secretSaved": "Disimpan. Taip untuk menggantikannya."
@@ -2716,10 +2742,16 @@
     "credentialCount_other": "{{count}} kelayakan",
     "ipFamilyDesc": "Alamat mana yang hendak digunakan apabila nama hos mempunyai kedua-dua alamat IPv4 dan IPv6. Tidak digunakan melalui hos lompat atau proksi.",
     "ipFamilyLabel": "Versi IP",
-    "moreOptions": "Lebih banyak pilihan",
     "proxyPathTarget": "sasaran",
     "cannotBeUndone": "Ini tidak boleh dibatalkan.",
-    "hostCopyName": "{{name}} (salinan)"
+    "hostCopyName": "{{name}} (salinan)",
+    "errorAddressRequired": "Alamat diperlukan.",
+    "errorPortRange": "Gunakan port antara 1 dan 65535.",
+    "ipFamilyPreferIpv4": "Utamakan IPv4",
+    "ipFamilyPreferIpv6": "Utamakan IPv6",
+    "ipFamilyIpv4": "IPv4 sahaja",
+    "ipFamilyIpv6": "IPv6 sahaja",
+    "moreOptions": "Lebih banyak pilihan"
   },
   "rbac": {
     "roles": {
@@ -2996,10 +3028,8 @@
         "cloudflareTunnelClientSecretDesc": "Pilihan CF-Access-Client-Secret header untuk pengesahan Cloudflare Access.",
         "clipboardHttpWarning": "Tidak dapat membaca papan klip. Sesetengah pelayar mengehadkan akses papan klip di luar HTTPS. Cuba Ctrl+V sebagai gantinya, atau layan Termix melalui HTTPS.",
         "connecting": "Menyambung...",
-        "connectionLost": "Sambungan terputus",
         "requestAccess": "Minta akses",
         "verifyAccess": "Pengesahan",
-        "editHost": "Sunting hos",
         "connectionRejected": "Sambungan ditolak oleh pelayan. Sila semak pengesahan dan konfigurasi rangkaian anda.",
         "connectionTimeout": "Had masa sambungan tercapai",
         "hostKeyRejected": "Pengesahan kekunci hos SSH ditolak. Sambungan dibatalkan.",
@@ -3085,9 +3115,6 @@
           "connect": "Sambung",
           "cancelled": "Tiada nama pengguna diberikan"
         },
-        "connectingTo": "Sedang menyambung ke {{target}}",
-        "connectionFailed": "Tidak dapat menyambung",
-        "log": "Log",
         "pasteLinesTitle": "Tampal beberapa baris?",
         "pasteLinesHint": "Shell ini mungkin akan menjalankan setiap baris sebaik sahaja ia ditampal.",
         "zoomIn": "Perbesar saiz fon",
@@ -3097,7 +3124,12 @@
         "find": "Cari",
         "alt": "Alt",
         "powershell": "PowerShell",
-        "wsl": "WSL"
+        "wsl": "WSL",
+        "connectionLost": "Sambungan terputus",
+        "editHost": "Sunting hos",
+        "connectingTo": "Sedang menyambung ke {{target}}",
+        "connectionFailed": "Tidak dapat menyambung",
+        "log": "Log"
       },
       "terminalToolbar": {
         "detachTmux": "Lepaskan tmux",
@@ -3111,6 +3143,8 @@
         "tools": "Alat"
       },
       "history": {
+        "host": "Hos",
+        "pickHost": "Pilih hos",
         "noTerminalSelected": "Tiada terminal dipilih",
         "noTerminalSelectedHint": "Buka tab terminal SSH untuk melihat sejarah perintahnya",
         "searchPlaceholder": "Cari sejarah...",
@@ -3732,7 +3766,8 @@
         },
         "seconds": "saat",
         "search": "Cari makro",
-        "settingsTitle": "Tetapan makro"
+        "settingsTitle": "Tetapan makro",
+        "details": "Butiran"
       },
       "errors": {
         "remoteServerRequired": "Pelayan jauh diperlukan. Sambungkan pelayan jauh dalam Tetapan untuk menggunakan jenis sambungan ini."
@@ -4396,13 +4431,18 @@
       },
       "sftpTransfer": {
         "title": "SFTP",
+        "move": "Pindah",
+        "copy": "Salin",
+        "moveTo": "Pindah ke {{name}}",
+        "sendLabel": "Hantar ke {{name}}",
+        "hosts": "Hos",
+        "actionFailed": "Tindakan gagal",
+        "destinationInsideSource": "Destinasi tidak boleh berada di dalam laluan sumber yang dipilih.",
         "description": "Memindahkan fail antara dua hos SSH.",
         "sourceServer": "Pelayan Sumber",
         "destinationServer": "Pelayan Destinasi",
         "selectHost": "Pilih hos",
         "noHostSelected": "Tiada hos dipilih",
-        "move": "Pindah",
-        "copy": "Salin",
         "upload": "Muat Naik",
         "itemsSelected_other": "{{count}} item dipilih",
         "ready": "Sedia",
@@ -4425,14 +4465,12 @@
         "save": "Simpan",
         "folderCreated": "Folder dicipta",
         "itemRenamed": "Item dinamakan semula",
-        "actionFailed": "Tindakan gagal",
         "itemsDeleted_other": "{{count}} item dipadam",
         "deleteFailed": "Padaman gagal",
         "permissionsUpdated": "Kebenaran dikemas kini",
         "noRemoteSessionConnected": "Tiada sesi jauh disambungkan",
         "failedToListFiles": "Gagal menyenaraikan fail",
-        "failedToRefresh": "Gagal memuat semula",
-        "destinationInsideSource": "Destinasi tidak boleh berada di dalam laluan sumber yang dipilih."
+        "failedToRefresh": "Gagal memuat semula"
       },
       "hosts": {
         "fileManager": "Pengurus Fail",
@@ -4682,7 +4720,6 @@
           "fnToggle": "Kunci Fungsi",
           "zoomIn": "Zum masuk",
           "zoomOut": "Zum keluar",
-          "resetZoom": "Set semula zum",
           "fitToScreen": "Muat ke skrin",
           "switchToTrackpad": "Tukar ke mod trackpad (seret untuk menggerakkan kursor, ketuk untuk klik)",
           "switchToTouch": "Tukar ke mod sentuh (ketuk terus di tempat yang ingin diklik)",
@@ -4705,7 +4742,8 @@
             "paste": "Tampal",
             "viewOnly": "Lihat sahaja",
             "keys": "Kekunci",
-            "monitors": "Monitor"
+            "monitors": "Monitor",
+            "share": "Kongsi"
           },
           "hints": {
             "files": "Muncul sekali pemacu RDP dihidupkan",
@@ -4740,7 +4778,9 @@
           "choicesReconnect": "Menukar ini akan menyambung semula sesi",
           "fullScreen": "Skrin penuh",
           "exitFullScreen": "Keluar dari skrin penuh",
-          "monitor": "Monitor {{number}}"
+          "disconnect": "Putuskan Sambungan",
+          "monitor": "Monitor {{number}}",
+          "resetZoom": "Set semula zum"
         },
         "disabled": "Remote Desktop dimatikan. Admin boleh menghidupkannya dalam Tetapan.",
         "rustdesk": {
@@ -4779,7 +4819,6 @@
           "remoteApp": "RemoteApp",
           "clipboard": "Papan klip",
           "sessionRecording": "Rakaman Sesi",
-          "wakeOnLan": "Wake-on-LAN",
           "vncSettings": "Tetapan VNC",
           "terminalSettings": "Tetapan Terminal",
           "rdpPort": "Port RDP",
@@ -4819,10 +4858,6 @@
           "workingDirectory": "Direktori Kerja",
           "arguments": "Argumen",
           "normalizeLineEndings": "Normalisasi Hujung Baris",
-          "macAddress": "Alamat MAC",
-          "broadcastAddress": "Alamat Siaran",
-          "udpPort": "Port UDP",
-          "waitTimeS": "Masa Tunggu (s)",
           "driveName": "Nama Pemacu",
           "ignoreCertificate": "Abaikan Sijil",
           "ignoreCertificateDesc": "Benarkan sambungan ke hos dengan sijil tandatangan sendiri",
@@ -4864,8 +4899,6 @@
           "enableTouchDesc": "Dayakan penghantaran input sentuh | Hanya dengan guacd luaran",
           "consoleSession": "Sesi Konsol",
           "consoleSessionDesc": "Sambung ke konsol (sesi 0) bukannya sesi baru",
-          "sendWolPacket": "Hantar Pakej WOL",
-          "sendWolPacketDesc": "Hantar pakej ajaib untuk menghidupkan hos ini sebelum menyambung",
           "disableCopy": "Lumpuhkan Salin",
           "disableCopyDesc": "Cegah menyalin teks dari sesi jauh",
           "disablePaste": "Lumpuhkan Tampal",
@@ -4920,7 +4953,14 @@
           "ardPort": "Port ARD",
           "ardPassword": "Kata Laluan macOS",
           "ardUsername": "Nama Pengguna macOS",
-          "ardLeaveBlank": "Biarkan kosong untuk kata laluan VNC sahaja"
+          "ardLeaveBlank": "Biarkan kosong untuk kata laluan VNC sahaja",
+          "wakeOnLan": "Wake-on-LAN",
+          "macAddress": "Alamat MAC",
+          "broadcastAddress": "Alamat Siaran",
+          "udpPort": "Port UDP",
+          "waitTimeS": "Masa Tunggu (s)",
+          "sendWolPacket": "Hantar Pakej WOL",
+          "sendWolPacketDesc": "Hantar pakej ajaib untuk menghidupkan hos ini sebelum menyambung"
         },
         "remoteDesktop": "Meja Kerja Jauh",
         "tabRdp": "RDP",
@@ -5353,6 +5393,7 @@
         "loadingStats": "Memuatkan statistik...",
         "errorLoadingStats": "Ralat memuatkan statistik",
         "noStatsAvailable": "Tiada statistik tersedia",
+        "usage": "Penggunaan",
         "cpuUsage": "Penggunaan CPU",
         "current": "Semasa",
         "memoryUsage": "Penggunaan Memori",
@@ -5510,6 +5551,7 @@
         "updates": {
           "badge": "Kemas kini",
           "update": "Kemas kini bekas",
+          "updateAll": "Kemas kini semua",
           "check": "Semak kemas kini",
           "available": "{{count}} kemas kini tersedia. Semak semula",
           "found": "{{count}} imej mempunyai kemas kini",
@@ -6136,7 +6178,12 @@
           "skipped": "Dilangkau"
         }
       },
-      "runsInTerminals_other": "Dijalankan dalam {{count}} terminal yang dipilih"
+      "runsInTerminals_other": "Dijalankan dalam {{count}} terminal yang dipilih",
+      "shareTo": "Pengguna dan peranan",
+      "picker": {
+        "selectAll": "Pilih semua",
+        "noMatches": "Tiada host sepadan"
+      }
     },
     "tunnels": {
       "hosts": {
@@ -6374,6 +6421,7 @@
         "notConfiguredHint": "Admin menetapkan pelayan X untuk program X11 dalam Tetapan, Terowong, seperti localhost:0 dengan VcXsrv atau XQuartz yang berjalan bersebelahan dengan aplikasi desktop.",
         "host": "Hos",
         "pickHost": "Pilih hos",
+        "command": "Arahan",
         "commandPlaceholder": "Sebuah program, seperti xclock atau virt-manager",
         "start": "Mula",
         "stop": "Hentikan",
@@ -6810,6 +6858,8 @@
           "showFailedLogins": "Paparkan log masuk gagal",
           "defaults": "Set semula tetapan paparan",
           "sizeHint": "Lebar adalah dalam lajur grid, daripada 12. Biarkan tinggi kosong untuk menyesuaikan kandungan.",
+          "size": "Saiz",
+          "display": "Paparan",
           "widthColumns": "Lebar dalam lajur",
           "height": "Tinggi dalam px",
           "auto": "Automatik",
@@ -7008,9 +7058,21 @@
         },
         "hostPage": {
           "totp": "Buka Metrik Hosten sekali untuk log masuk ke hos ini.",
-          "failed": "Tidak dapat membaca metrik dari hos ini."
+          "failed": "Tidak dapat membaca metrik dari hos ini.",
+          "memory": "Memori",
+          "disk": "Cakera",
+          "network": "Rangkaian",
+          "uptime": "Masa Aktif",
+          "system": "Sistem",
+          "processes": "Proses",
+          "temperature": "Suhu",
+          "load": "Muat {{load}}"
         },
-        "timeRange": "Julat masa"
+        "timeRange": "Julat masa",
+        "process": {
+          "copied": "Disalin",
+          "send": "Hantar"
+        }
       },
       "metricsHistory": {
         "download": "RX",
@@ -7236,6 +7298,7 @@
         "menuItem": "Sandarkan ke storan objek",
         "title": "Sandarkan hos ke storan objek",
         "loadFailed": "Tidak dapat memuatkan tetapan sandaran",
+        "retry": "Cuba lagi",
         "needsStorage": "Pasang dan hidupkan plugin Storan Objek, kemudian tambah log masuk di sana untuk menyandarkan hos anda ke baldi.",
         "noAccounts": "Tambah log masuk S3 atau storan objek lain dalam plugin Storan Objek terlebih dahulu.",
         "where": "Di mana",
@@ -7296,6 +7359,7 @@
           "securecrt": "Dalam SecureCRT, gunakan Tools, Export Settings dan pilih fail XML, atau pilih folder Config/Sessions anda.",
           "mremoteng": "Pilih confCons.xml dari folder mRemoteNG dalam AppData. Kata laluan yang disimpan akan disertakan."
         },
+        "files": "Fail",
         "pickFiles": "Pilih fail",
         "pickFolder": "Pilih folder",
         "filesPicked_other": "{{count}} fail",
@@ -7324,11 +7388,11 @@
         "file": "Fail",
         "pick": "Pilih fail",
         "importing": "Mengimport...",
-        "cancel": "Batal",
         "moreErrors_other": "dan {{count}} masalah lain",
         "jsonHint": "Pilih fail JSON Termix. Hos yang sudah anda miliki, dengan alamat, port dan nama pengguna yang sama, akan dilangkau. Sehingga 100 hos pada satu masa.",
         "jsonOverwriteHint": "Pilih fail JSON Termix. Hos yang sudah anda miliki, dengan alamat, port dan nama pengguna yang sama, akan dikemas kini. Sehingga 100 hos pada satu masa.",
-        "sshHint": "Pilih fail konfigurasi OpenSSH. Setiap entri Host menjadi satu hos."
+        "sshHint": "Pilih fail konfigurasi OpenSSH. Setiap entri Host menjadi satu hos.",
+        "cancel": "Batal"
       }
     },
     "sso": {
@@ -7892,6 +7956,7 @@
         "connected": "Bersambung",
         "disconnected": "Putus sambungan",
         "reconnect": "Sambung semula",
+        "show": "Paparan",
         "sectionOpen": "Buka",
         "sectionBackground": "Latar belakang",
         "backgroundDesc": "Sesi kekal selama {{minutes}} minit selepas putus sambungan dan boleh disambung semula.",
@@ -8024,13 +8089,9 @@
       "newUi": {
         "sidebar": {
           "quickConnect": {
-            "where": "Di mana",
-            "who": "Siapa",
-            "hostLabel": "Hos",
             "hostPlaceholder": "192.168.1.1 atau example.com",
             "portLabel": "Port",
             "usernamePlaceholder": "nama pengguna",
-            "authLabel": "Pengesahan",
             "passwordLabel": "Kata laluan",
             "passwordPlaceholder": "kata laluan",
             "privateKeyLabel": "Kunci Peribadi",
@@ -8043,7 +8104,11 @@
             "connectToAction": "Sambung ke {{name}}",
             "sshProtocol": "SSH",
             "noTarget": "Tiada yang dipasang boleh menyambung ke jenis hos ini",
-            "loadingTargets": "Memuatkan cara untuk menyambung..."
+            "loadingTargets": "Memuatkan cara untuk menyambung...",
+            "where": "Di mana",
+            "who": "Siapa",
+            "hostLabel": "Hos",
+            "authLabel": "Pengesahan"
           },
           "keybindings": {
             "description": "Ikat kekunci kepada tindakan dalam terminal dan aplikasi, atau ubah pintasan terbina dalam.",
@@ -8412,7 +8477,6 @@
         "clearChoice": "Kosongkan",
         "proxyPathTarget": "sasaran",
         "hostCopyName": "{{name}} (salinan)",
-        "moreOptions": "Lebih pilihan",
         "moreOptionsHint": "Proksi, hos loncat, port knocking, keepalive, semakan status dan suis hidup atau mati untuk setiap aplikasi. Kebanyakan hos tidak memerlukannya.",
         "folderAndTags": "Folder, tag dan nota",
         "ipFamilyLabel": "Versi IP",
@@ -8420,7 +8484,8 @@
         "ipFamilyPreferIpv6": "Utamakan IPv6",
         "ipFamilyIpv4": "IPv4 sahaja",
         "ipFamilyIpv6": "IPv6 sahaja",
-        "ipFamilyDesc": "Alamat yang hendak digunakan apabila nama hos mempunyai kedua-dua alamat IPv4 dan IPv6. Tidak digunakan melalui hos loncatan atau proksi."
+        "ipFamilyDesc": "Alamat yang hendak digunakan apabila nama hos mempunyai kedua-dua alamat IPv4 dan IPv6. Tidak digunakan melalui hos loncatan atau proksi.",
+        "moreOptions": "Lebih pilihan"
       },
       "permissions": {
         "branding": {
@@ -8457,7 +8522,6 @@
         "modeDesc": "Di mana butang Docker, Fail dan alat lain dibuka. Halaman hos mengekalkan setiap alat untuk hos dalam satu tab. Dengan Hanya halaman hos, baris hos tiada butang sambung dan klik membuka halaman hos.",
         "modeTab": "Tab tersendiri",
         "modePage": "Halaman hos",
-        "rowButtons": "Butang pada baris hos",
         "modeOnly": "Hanya halaman hos",
         "clickOpens": "Alat untuk dibuka",
         "hostClickSettings": "Mengklik hos",
@@ -8467,16 +8531,69 @@
         "clickOpensDesc": "Apa yang berlaku apabila hos diklik. Pilih pilihan lain untuk satu hos dari menunya.",
         "clickAuto": "Cara pertama untuk menyambung",
         "useDefaultNamed": "Lalai ({{name}})",
-        "useDefaultButtons": "Gunakan butang lalai",
-        "perHostHint": "Untuk mengubahnya bagi satu hos, gunakan Butang pada baris hos dalam menunya.",
         "moreTools": "Lebih alat",
-        "more": "Lebih"
+        "more": "Lebih",
+        "rowButtons": "Butang pada baris hos",
+        "useDefaultButtons": "Gunakan butang lalai",
+        "perHostHint": "Untuk mengubahnya bagi satu hos, gunakan Butang pada baris hos dalam menunya."
       }
     },
     "classic-themes": {
       "plugin": {
         "name": "Tema Klasik",
         "description": "Tema Gelap dan Terang yang mengikuti sistem, serta fail tema untuk warna anda sendiri."
+      }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Pembekal Awan"
+      },
+      "permissions": {
+        "view": {
+          "title": "Lihat akaun awan"
+        },
+        "manage": {
+          "title": "Urus akaun awan"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "ID kunci akses",
+        "secretAccessKey": "Kunci akses rahsia",
+        "service": "Perkhidmatan",
+        "tenantId": "ID Penyewa",
+        "clientId": "ID Pelanggan",
+        "clientSecret": "Rahsia pelanggan",
+        "subscriptionId": "ID Langganan",
+        "serviceAccount": "Kunci akaun perkhidmatan (JSON)",
+        "token": "Token API",
+        "tenancyId": "OCID Tenancy",
+        "userId": "OCID Pengguna",
+        "fingerprint": "Cap jari kunci API",
+        "privateKey": "Kunci peribadi (PEM)",
+        "secretKey": "Kunci rahsia",
+        "address": "Alamat untuk digunakan"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 dan Lightsail"
+      },
+      "addresses": {
+        "public-first": "Awam, jika tidak peribadi",
+        "public": "Awam sahaja",
+        "private": "Peribadi sahaja"
       }
     },
     "homepage": {
@@ -8826,7 +8943,8 @@
         "headscale": "Headscale"
       },
       "fields": {
-        "apiKey": "Kunci API"
+        "apiKey": "Kunci API",
+        "address": "Alamat untuk digunakan"
       }
     },
     "opkssh": {
@@ -8911,8 +9029,9 @@
         "provisioner": "Nama penyediaan OIDC",
         "requireUsername": "Wajibkan nama pengguna hos dalam sijil",
         "requireUsernameHint": "Matikan jika CA anda memasukkan prinsipal lain dalam sijil dan pelayan memetakannya kepada nama log masuk, contohnya dengan AuthorizedPrincipalsFile.",
-        "required": "Wajib",
-        "server": "Pelayan"
+        "server": "Pelayan",
+        "editTitle": "Sunting {{name}}",
+        "required": "Wajib"
       },
       "hosts": {},
       "dialog": {
@@ -9097,7 +9216,14 @@
         "unlockedAs": "Dibuka kunci sebagai {{email}} sehingga {{until}}",
         "retry": "Dibuka kunci. Sambung ke hos sekali lagi.",
         "none": "Tiada bekas untuk dibuka kunci",
-        "noneHint": "Minta pentadbir menambah sumber Bitwarden atau Vaultwarden di mana setiap pengguna log masuk."
+        "noneHint": "Minta pentadbir menambah sumber Bitwarden atau Vaultwarden di mana setiap pengguna log masuk.",
+        "failed": "Log masuk gagal"
+      },
+      "name": "Nama",
+      "editTitle": "Sunting {{name}}",
+      "editor": {
+        "password": "Kata laluan",
+        "passphrase": "Frasa Laluan Kunci (Pilihan)"
       },
       "kdbxUrlLabel": "Alamat fail",
       "awsEndpointLabel": "Hujung",
@@ -9144,6 +9270,9 @@
         "roleMap": "Peranan kumpulan",
         "roleMapDesc": "Satu kumpulan:peranan setiap baris. Kumpulan boleh menjadi cn atau DN penuh. Pengguna mendapat peranan semasa log masuk apabila mereka berada dalam kumpulan, dan kehilangannya apabila mereka keluar. Memerlukan asas carian kumpulan."
       },
+      "test": {
+        "connect": "Tidak dapat menyambung"
+      },
       "plugin": {
         "name": "LDAP",
         "description": "Log masuk dengan nama pengguna dan kata laluan LDAP atau Active Directory anda."
@@ -9163,12 +9292,16 @@
             "label": "Benarkan ingat saya",
             "description": "Mati menyembunyikan 'Ingat saya' semasa log masuk dan mengabaikan peranti yang diingati sebelum ini, jadi setiap log masuk akan meminta faktor kedua."
           },
+          "newDeviceNotice": {
+            "label": "Amaran pada peranti baharu",
+            "description": "Hantar amaran kepada pengguna apabila seseorang log masuk ke akaun mereka dari peranti yang belum pernah dilihat sebelum ini. Setiap pengguna boleh mematikannya sendiri."
+          },
           "secondFactor": {
+            "label": "Wajibkan log masuk dua langkah",
             "description": "Pengguna yang belum mempunyai faktor kedua mesti mengaturnya selepas log masuk, sebelum mereka boleh menggunakan Termix. Log masuk menggunakan passkey dengan PIN atau cap jari juga dikira sah.",
             "off": "Mati",
             "newDevice": "Pada peranti baharu",
-            "always": "Setiap kali log masuk",
-            "label": "Wajibkan log masuk dua langkah"
+            "always": "Setiap kali log masuk"
           },
           "connectFactor": {
             "label": "Minta faktor kedua sebelum menyambung",
@@ -9184,6 +9317,12 @@
         "host": {
           "requireConnectFactor": {
             "label": "Minta faktor kedua sebelum menyambung"
+          }
+        },
+        "user": {
+          "newDeviceNotice": {
+            "label": "Amaran saya pada peranti baharu",
+            "description": "Terima amaran apabila seseorang log masuk ke akaun anda dari peranti yang belum pernah dilihat sebelum ini."
           }
         }
       }
@@ -9223,7 +9362,51 @@
       },
       "forwarding": {
         "token": "Token Bearer",
-        "alertHint": "Hantar amaran kepada pentadbir apabila pengumpul berhenti menerima entri, dan sekali lagi apabila ia berfungsi."
+        "alertHint": "Hantar amaran kepada pentadbir apabila pengumpul berhenti menerima entri, dan sekali lagi apabila ia berfungsi.",
+        "on": "Hidup"
+      }
+    },
+    "web-endpoint": {
+      "settings": {
+        "admin": {
+          "allowServerTargets": {
+            "label": "Benarkan Termix menghubungi hos secara langsung"
+          }
+        }
+      },
+      "tab": {
+        "noHost": "Tiada hos dipilih",
+        "editHost": "Sunting Hos",
+        "back": "Kembali",
+        "reload": "Muat semula",
+        "requestAccess": "Minta akses",
+        "verifyAccess": "Sahkan identiti anda"
+      },
+      "refused": {
+        "hostKeyNew": "Kunci SSH hos ini belum dipercayai. Buka terminal ke hos ini sekali untuk memeriksa dan mempercayainya, kemudian cuba lagi di sini.",
+        "hostKeyChanged": "Kunci SSH hos ini telah berubah. Buka terminal ke hos ini untuk memeriksa dan menerima kunci baharu, kemudian cuba lagi di sini."
+      },
+      "signIn": {
+        "username": "Nama pengguna",
+        "password": "Kata laluan"
+      },
+      "form": {
+        "name": "Nama",
+        "path": "Laluan",
+        "routes": {
+          "auto": "Automatik"
+        }
+      }
+    },
+    "serial": {
+      "connection": "Sambungan",
+      "connect": "Sambung",
+      "refreshPorts": "Muat semula port",
+      "parity": {
+        "none": "Tiada"
+      },
+      "flowControl": {
+        "none": "Tiada"
       }
     },
     "session-recording": {
@@ -9231,7 +9414,35 @@
         "name": "Rakaman Sesian"
       },
       "live": {
-        "on": "Rakaman"
+        "on": "Rakaman",
+        "requiredHint": "Pentadbir telah menetapkan rakaman sebagai wajib pada hos ini"
+      },
+      "list": {
+        "title": "Rakaman",
+        "host": "Hos",
+        "type": "Jenis",
+        "started": "Dimulakan",
+        "size": "Saiz",
+        "everyone": "Semua orang",
+        "onHold": "Ditahan",
+        "holdOn": "Tahan",
+        "holdOff": "Lepaskan tahan",
+        "delete": "Padam",
+        "retry": "Cuba lagi"
+      },
+      "player": {
+        "pause": "Jeda",
+        "copied": "Disalin",
+        "copyLink": "Salin Pautan",
+        "linkCopied": "Pautan disalin",
+        "verify": "Semak perubahan"
+      },
+      "access": {
+        "time": "Bila"
+      },
+      "export": {
+        "title": "Eksport",
+        "text": "Teks"
       },
       "permissions": {
         "view": {
@@ -9280,56 +9491,35 @@
         }
       }
     },
-    "cloud-providers": {
-      "plugin": {
-        "name": "Pembekal Awan"
+    "proxmox": {
+      "console": "Konsol",
+      "refresh": "Muat semula",
+      "retry": "Cuba lagi",
+      "columns": {
+        "name": "Nama",
+        "type": "Jenis",
+        "state": "Status",
+        "node": "Nod",
+        "host": "Hos"
+      },
+      "state": {
+        "running": "Berjalan",
+        "stopped": "Berhenti",
+        "paused": "Jeda",
+        "working": "Sedang bekerja"
+      },
+      "actions": {
+        "start": "Mula",
+        "shutdown": "Matikan"
+      },
+      "import": {
+        "menuItem": "Import dari Proxmox"
       },
       "permissions": {
-        "view": {
-          "title": "Lihat akaun awan"
-        },
-        "manage": {
-          "title": "Urus akaun awan"
+        "guests": {
+          "title": "Urus tetamu Proxmox",
+          "description": "Mula, hentikan dan mulakan semula VM dan kontena pada nod Proxmox yang boleh anda sunting."
         }
-      },
-      "providers": {
-        "aws": "Amazon Web Services",
-        "azure": "Microsoft Azure",
-        "gcp": "Google Cloud",
-        "digitalocean": "DigitalOcean",
-        "hetzner": "Hetzner Cloud",
-        "linode": "Linode (Akamai)",
-        "vultr": "Vultr",
-        "oracle": "Oracle Cloud",
-        "scaleway": "Scaleway",
-        "upcloud": "UpCloud"
-      },
-      "fields": {
-        "accessKeyId": "ID kunci akses",
-        "secretAccessKey": "Kunci akses rahsia",
-        "service": "Perkhidmatan",
-        "tenantId": "ID Penyewa",
-        "clientId": "ID Pelanggan",
-        "clientSecret": "Rahsia pelanggan",
-        "subscriptionId": "ID Langganan",
-        "serviceAccount": "Kunci akaun perkhidmatan (JSON)",
-        "token": "Token API",
-        "tenancyId": "OCID Tenancy",
-        "userId": "OCID Pengguna",
-        "fingerprint": "Cap jari kunci API",
-        "privateKey": "Kunci peribadi (PEM)",
-        "secretKey": "Kunci rahsia",
-        "address": "Alamat untuk digunakan"
-      },
-      "services": {
-        "ec2": "EC2",
-        "lightsail": "Lightsail",
-        "both": "EC2 dan Lightsail"
-      },
-      "addresses": {
-        "public-first": "Awam, jika tidak peribadi",
-        "public": "Awam sahaja",
-        "private": "Peribadi sahaja"
       }
     },
     "session-sharing": {
@@ -9345,11 +9535,14 @@
       },
       "dialog": {
         "title": "Kongsi sesi",
+        "password": "Kata laluan",
+        "optional": "Pilihan",
         "create": "Cipta pautan",
         "failed": "Gagal mencipta perkongsian",
         "link": "Pautan",
         "someone": "Pengguna",
         "copied": "Pautan disalin ke papan klip",
+        "copyFailed": "Tidak dapat menyalin pautan",
         "current": "Perkongsian aktif",
         "endFailed": "Gagal menarik balik perkongsian"
       },
@@ -9395,7 +9588,24 @@
         "staging": "Let's Encrypt (pengujian)",
         "custom": "Direktori ACME tersuai"
       },
-      "directory": "URL direktori ACME"
+      "directory": "URL direktori ACME",
+      "turnOff": "Matikan"
+    },
+    "wake-on-lan": {
+      "wake": "Hidupkan",
+      "form": {
+        "server": "Pelayan Termix"
+      },
+      "settings": {
+        "host": {
+          "macAddress": {
+            "label": "Alamat MAC"
+          },
+          "broadcastAddress": {
+            "label": "Alamat siaran"
+          }
+        }
+      }
     }
   },
   "jobs": {
@@ -9499,7 +9709,6 @@
     "duplicateTab": "Duplikat tab",
     "pin": "Pin ke bar sisi",
     "unpin": "Nyahpin",
-    "morePages": "Lebih banyak halaman",
     "pluginPages": "Halaman plugin",
     "findAnything": "Cari apa sahaja",
     "addHost": "Hos baru",
@@ -9510,7 +9719,7 @@
     "hostMenu": "Menu hos",
     "connected": "bersambung",
     "disconnected": "putus sambungan",
-    "connectedSince": "Bersambung sejak {{time}}",
+    "address": "Alamat",
     "copyAddress": "Salin alamat",
     "reconnect": "Sambung semula",
     "disconnect": "Putuskan sambungan",
@@ -9542,24 +9751,18 @@
       "placement": "Penempatan",
       "tabBar": "Bar tab",
       "tabBarDesc": "Paparkan halaman dan hos yang dibuka di bahagian atas.",
+      "preview": "Pratonton",
       "toolRow": "Alat hos",
       "toolRowDesc": "Letakkan alat di atas atau di sebelah hos aktif.",
-      "toolRowTop": "Baris atas",
-      "toolRowLeft": "Senarai kiri",
       "sidebarSide": "Kedudukan bar sisi",
       "sidebarSideDesc": "Pilih sisi mana yang memegang pokok hos.",
       "left": "Kiri",
       "right": "Kanan",
-      "pageList": "Halaman",
-      "pageListDesc": "Pilih bagaimana halaman muncul di atas hos.",
-      "pageListList": "Senarai halaman",
-      "pageListButton": "Butang lebih banyak halaman",
       "firstTool": "Alat pertama",
       "firstToolDesc": "Pilih apa yang dibuka apabila anda memilih hos.",
       "firstToolDefault": "Lalai hos",
       "show": "Kelihatan",
       "pinnedPages": "Halaman disemat",
-      "pinnedPagesDesc": "Paparkan halaman yang anda sematkan.",
       "openInTree": "Item dibuka",
       "openInTreeDesc": "Tandakan hos yang dibuka dan senaraikan halaman yang dibuka.",
       "bottomBar": "Bar bawah",
@@ -9570,12 +9773,22 @@
       "pluginBadgesDesc": "Paparkan penunjuk plugin pada baris hos.",
       "hostMenuButton": "Butang menu hos",
       "hostMenuButtonDesc": "Butang pada setiap baris hos yang membuka menu yang sama seperti klik kanan.",
-      "phoneNote": "Telefon menggunakan senarai hos skrin penuh."
+      "phoneNote": "Telefon menggunakan senarai hos skrin penuh.",
+      "toolRowTop": "Baris atas",
+      "toolRowLeft": "Senarai kiri",
+      "pageList": "Halaman",
+      "pageListDesc": "Pilih bagaimana halaman muncul di atas hos.",
+      "pageListList": "Senarai halaman",
+      "pageListButton": "Butang lebih banyak halaman",
+      "pinnedPagesDesc": "Paparkan halaman yang anda sematkan."
     },
     "delayMs": "{{ms}} ms",
-    "delay": "Kelewatan {{ms}} ms",
     "updateReady": "Kemas kini sedia",
-    "whatsNew": "Apa yang baru"
+    "whatsNew": "Apa yang baru",
+    "sync": "Serentak",
+    "morePages": "Lebih banyak halaman",
+    "connectedSince": "Bersambung sejak {{time}}",
+    "delay": "Kelewatan {{ms}} ms"
   },
   "hostTools": {
     "connectFromDesktop": "Sambung dari (desktop)",
@@ -9598,13 +9811,10 @@
     "defaultsFor": "Lalai untuk",
     "discard": "Buang",
     "fixErrors_other": "Betulkan {{count}} masalah untuk menyimpan",
-    "hasErrors": "Ada masalah",
     "hostGone": "Hos ini tidak lagi wujud",
     "jumpNumber": "Hos lompat {{number}}",
     "keyFromFile": "Muat dari fail",
-    "nameOptional": "Nama (pilihan)",
     "otherMethods": "Kaedah lain",
-    "parts": "Tetapan hos",
     "passwordOptional": "Kata laluan (pilihan)",
     "path": "Laluan",
     "port": "Port",
@@ -9613,8 +9823,6 @@
     "removeTag": "Buang tag {{tag}}",
     "saveAndConnect": "Simpan dan sambung",
     "shareHost": "Kongsi hos",
-    "type": "Jenis",
-    "types": "Jenis sambungan",
     "variableName": "Nama",
     "variableValue": "Nilai",
     "test": {
@@ -9641,7 +9849,13 @@
       "tunnels": "Terowong",
       "network": "Hos lompat dan proksi",
       "sharing": "Perkongsian"
-    }
+    },
+    "pinToTop": "Pin ke Atas",
+    "hasErrors": "Ada masalah",
+    "nameOptional": "Nama (pilihan)",
+    "parts": "Tetapan hos",
+    "type": "Jenis",
+    "types": "Jenis sambungan"
   },
   "sharing": {
     "deviceLogin": {
@@ -9651,6 +9865,26 @@
   },
   "uiFont": {
     "label": "Fon Antara Muka",
-    "hint": "Menukar fon antara muka aplikasi. Profil terminal mengekalkan tetapan fon mereka sendiri."
+    "hint": "Menukar fon antara muka aplikasi. Profil terminal mengekalkan tetapan fon mereka sendiri.",
+    "custom": "Tersuai"
+  },
+  "hostSources": {
+    "name": "Nama",
+    "type": "Jenis",
+    "pickHost": "Pilih hos",
+    "hosts": "Hos",
+    "syncing": "Menyegerakkan",
+    "never": "Belum disegerakan",
+    "syncNow": "Segerakkan sekarang",
+    "source": "Sumber",
+    "editTitle": "Sunting {{name}}",
+    "login": "Log masuk",
+    "sync": "Serentak",
+    "gone": {
+      "keep": "Kekalkan hos",
+      "delete": "Padam hos"
+    },
+    "willLink": "Pautan ke {{name}}",
+    "noMatch": "Tiada padanan"
   }
 }
