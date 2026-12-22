@@ -133,17 +133,9 @@ export function HostKeyVerificationDialog({
       <div className="flex flex-col gap-3">
         {changed ? (
           <>
-            <div className="flex items-start gap-3">
-              <AlertIcon className="size-icon text-error shrink-0 mt-1" />
-              <div>
-                <p className="text-normal font-strong text-error">
-                  {t("hostKey.securityWarning")}
-                </p>
-                <p className="text-small text-error mt-1">
-                  {t("hostKey.keyChangedDescription")}
-                </p>
-              </div>
-            </div>
+            <p className="text-small text-error">
+              {t("hostKey.keyChangedDescription")}
+            </p>
             <FingerprintRow
               label={t("hostKey.previousKey")}
               value={oldPrint}
@@ -159,17 +151,9 @@ export function HostKeyVerificationDialog({
           </>
         ) : (
           <>
-            <div className="flex items-start gap-3">
-              <ShieldCheckIcon className="size-icon text-accent shrink-0 mt-1" />
-              <div>
-                <p className="text-normal font-strong">
-                  {t("hostKey.firstConnectionTitle")}
-                </p>
-                <p className="text-small text-fg-dim mt-1">
-                  {t("hostKey.firstConnectionDescription")}
-                </p>
-              </div>
-            </div>
+            <p className="text-small text-fg-dim">
+              {t("hostKey.firstConnectionDescription")}
+            </p>
             <FingerprintRow
               label={t("hostKey.fingerprint")}
               value={newPrint}
