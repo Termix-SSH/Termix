@@ -33,6 +33,8 @@ export function AccessList({
       open
       onOpenChange={(open) => !open && onClose()}
       title={t("player.access")}
+      bare
+      scroll={false}
     >
       <Table
         columns={[
