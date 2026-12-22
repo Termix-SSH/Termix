@@ -7522,7 +7522,6 @@
         }
       },
       "providers": {
-        "docsLink": "Vizualizare documentație",
         "none": "Niciun furnizor SSO nu este configurat.",
         "add": "Adăugare furnizor",
         "edit": "Editare furnizor",
@@ -7534,19 +7533,15 @@
         "type": "Tip furnizor",
         "enabled": "Activat",
         "enabledDesc": "Afișează un buton de autentificare pentru acest furnizor pe ecranul de login.",
-        "dialogDesc": "Conectați un furnizor de identitate pentru ca utilizatorii să se poată autentifica prin el.",
         "sectionGeneral": "General",
         "sectionCredentials": "Client",
         "sectionClaims": "Claims",
         "sectionAccess": "Acces",
-        "save": "Salvare furnizor",
-        "saving": "Se salvează...",
         "saved": "Salvat",
         "saveFailed": "Salvarea a eșuat",
         "deleted": "Șters",
         "deleteFailed": "Ștergerea a eșuat",
         "loadFailed": "Încărcarea furnizorilor SSO a eșuat",
-        "cancel": "Anulare",
         "copy": "Copiere",
         "copied": "Copiat",
         "redirectUri": "URI de redirecționare",
@@ -9296,6 +9291,51 @@
       "awsEndpointLabel": "Endpoint",
       "vaultUrlLabel": "URL Seif",
       "filePick": "Alege fișier"
+    },
+    "ldap": {
+      "loginWithLdap": "Autentificare cu LDAP",
+      "username": "Nume utilizator LDAP",
+      "password": "Parolă LDAP",
+      "permissions": {
+        "manage": {
+          "title": "Gestionarea directoarelor LDAP",
+          "description": "Adăugați, modificați și eliminați directoarele LDAP pe care utilizatorii le pot folosi pentru autentificare."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Directorul companiei",
+        "sectionConnection": "Conexiune",
+        "saved": "Salvat",
+        "saveFailed": "Salvarea a eșuat"
+      },
+      "form": {
+        "name": "Nume afișat",
+        "server": "Gazdă LDAP",
+        "bindDn": "Bind DN",
+        "bindPassword": "Parolă Bind",
+        "userSearchBase": "Bază de căutare utilizatori",
+        "adminGroup": "Grup administratori",
+        "groupSearchBase": "Bază de căutare grupuri",
+        "userSearchFilter": "Filtru de căutare utilizatori",
+        "usernameAttribute": "Atribut nume utilizator",
+        "allowedUsers": "Utilizatori autorizați"
+      },
+      "fields": {
+        "port": "Port",
+        "secretKeep": "O parolă este salvată. Lasă acest câmp gol pentru a o păstra.",
+        "tlsSkipVerify": "Omitere verificare certificat",
+        "tlsSkipVerifyDesc": "Acceptă orice certificat afișat de server. Folosește această opțiune doar pentru un director de testare, deoarece orice intermediar ar putea citi parolele.",
+        "tlsCaCert": "Certificat CA",
+        "tlsCaCertDesc": "Lipește certificatul PEM care a semnat certificatul directorului tău, dacă nu provine de la o autoritate de certificare publică.",
+        "defaultRoles": "Roluri implicite",
+        "defaultRolesDesc": "Rolurile Termix pe care fiecare utilizator din acest director le primește la autentificare. Separați numele cu virgule.",
+        "roleMap": "Roluri de grup",
+        "roleMapDesc": "Un singur grup:rol pe linie. Grupul poate fi cn-ul său sau DN-ul complet. Utilizatorii primesc rolul la autentificare în timp ce se află în grup și îl pierd odată ce părăsesc grupul. Este necesară o bază de căutare a grupurilor."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "Autentifică-te cu numele de utilizator și parola LDAP sau Active Directory."
+      }
     }
   },
   "jobs": {

@@ -7522,7 +7522,6 @@
         }
       },
       "providers": {
-        "docsLink": "Visualitza la documentació",
         "none": "No hi ha cap proveïdor SSO configurat.",
         "add": "Afegeix un proveïdor",
         "edit": "Edita el proveïdor",
@@ -7534,19 +7533,15 @@
         "type": "Tipus de proveïdor",
         "enabled": "Habilitat",
         "enabledDesc": "Mostra un botó d'inici de sessió per a aquest proveïdor a la pantalla d'inici de sessió.",
-        "dialogDesc": "Connecta un proveïdor d'identitat perquè els usuaris puguin iniciar sessió amb ell.",
         "sectionGeneral": "General",
         "sectionCredentials": "Client",
         "sectionClaims": "Claims",
         "sectionAccess": "Accés",
-        "save": "Desa el proveïdor",
-        "saving": "S'està desant...",
         "saved": "Desat",
         "saveFailed": "No s'ha pogut desar",
         "deleted": "Eliminat",
         "deleteFailed": "No s'ha pogut eliminar",
         "loadFailed": "No s'han pogut carregar els proveïdors SSO",
-        "cancel": "Cancel·la",
         "copy": "Copia",
         "copied": "Copiat",
         "redirectUri": "URI de redirecció",
@@ -9297,6 +9292,51 @@
       "awsEndpointLabel": "Punt d'accés",
       "vaultUrlLabel": "URL del magatzem",
       "filePick": "Tria fitxer"
+    },
+    "ldap": {
+      "loginWithLdap": "Inicia sessió amb LDAP",
+      "username": "Nom d'usuari LDAP",
+      "password": "Contrasenya LDAP",
+      "permissions": {
+        "manage": {
+          "title": "Gestiona els directoris LDAP",
+          "description": "Afegeix, modifica i elimina els directoris LDAP amb què les persones poden iniciar sessió."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Directori de l'empresa",
+        "sectionConnection": "Connexió",
+        "saved": "S'ha desat",
+        "saveFailed": "No s'ha pogut desar"
+      },
+      "form": {
+        "name": "Nom per mostrar",
+        "server": "Amfitrió LDAP",
+        "bindDn": "DN d'enllaç",
+        "bindPassword": "Contrasenya d'enllaç",
+        "userSearchBase": "Base de cerca d'usuaris",
+        "adminGroup": "Grup d'administradors",
+        "groupSearchBase": "Base de cerca de grups",
+        "userSearchFilter": "Filtre de cerca d'usuaris",
+        "usernameAttribute": "Atribut del nom d'usuari",
+        "allowedUsers": "Usuaris permesos"
+      },
+      "fields": {
+        "port": "Port",
+        "secretKeep": "S'ha desat una contrasenya. Deixa-ho buit per mantenir-la.",
+        "tlsSkipVerify": "Omet la verificació del certificat",
+        "tlsSkipVerifyDesc": "Accepta qualsevol certificat que mostri el servidor. Utilitza-ho només per a un directori de prova, ja que qualsevol persona interposada podria llegir les contrasenyes.",
+        "tlsCaCert": "Certificat de l'AC",
+        "tlsCaCertDesc": "Enganxa el certificat PEM que ha signat el certificat del teu directori si no prové d'una AC pública.",
+        "defaultRoles": "Rols predeterminats",
+        "defaultRolesDesc": "Els rols de Termix que rep cada usuari d'aquest directori en iniciar sessió. Separeu els noms amb comes.",
+        "roleMap": "Rols de grup",
+        "roleMapDesc": "Un grup:rol per línia. El grup pot ser el seu cn o el DN complet. Els usuaris reben el rol en iniciar sessió mentre són al grup i el perden en sortir-ne. Requereix una base de cerca de grups."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "Inicieu sessió amb el vostre nom d'usuari i contrasenya d'LDAP o Active Directory."
+      }
     }
   },
   "jobs": {

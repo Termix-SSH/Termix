@@ -115,6 +115,20 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
         "1001b127681212efc99ac73ffbac5876c3c640d489b6d233371592715d8bc9a8",
     },
   },
+  ldap: {
+    sqlite: {
+      "0001_create_providers":
+        "70e912fdf7c9dea27505c98331ee2bfe48700174d2f91ac2d517ba3db042c035",
+    },
+    postgres: {
+      "0001_create_providers":
+        "b0bec959cb272f44b608d5f3d6d1e92780d76bb116c57fd500b7ad384050e895",
+    },
+    mysql: {
+      "0001_create_providers":
+        "670f18b00d40e74fdbc65d8f867d1034105f615480e13205f90720b6965d3812",
+    },
+  },
   opkssh: {
     sqlite: {
       "0001_adopt_opkssh_tokens":

@@ -4,6 +4,7 @@ import { Button } from "@/components/button";
 import { ListBadge } from "@/components/list";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { usePluginApi, useTranslation } from "@/app-api";
+import { ldapApi } from "../ldap/ldap-api";
 import { createSsoApi, type SsoLink } from "./sso-api";
 
 function errorCode(error: unknown): string | undefined {
@@ -11,13 +12,19 @@ function errorCode(error: unknown): string | undefined {
     ?.code;
 }
 
-/** Settings > Security: link or unlink the user's single sign-on accounts. */
+/**
+ * Link or unlink the user's single sign-on accounts, and see the LDAP
+ * directories they sign in with. Those are linked by signing in with them.
+ */
 export function LinkedAccounts() {
   const { t } = useTranslation();
   const confirm = useConfirm();
   const pluginApi = usePluginApi();
   const api = useMemo(() => createSsoApi(pluginApi), [pluginApi]);
   const [links, setLinks] = useState<SsoLink[]>([]);
+  const [directories, setDirectories] = useState<
+    { id: string; label: string }[]
+  >([]);
   const [allowed, setAllowed] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -34,6 +41,7 @@ export function LinkedAccounts() {
   }
 
   useEffect(() => {
+    ldapApi.links().then(setDirectories, () => {});
     load().catch(() => {});
     // Coming back from the provider's tab refreshes the list.
     const onFocus = () => void load().catch(() => {});
@@ -79,13 +87,15 @@ export function LinkedAccounts() {
     }
   }
 
-  if (links.length === 0) return null;
+  if (links.length === 0 && directories.length === 0) return null;
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-small text-fg-dim">
-        {t(allowed ? "links.description" : "links.turnedOff")}
-      </p>
+      {links.length > 0 && (
+        <p className="text-small text-fg-dim">
+          {t(allowed ? "links.description" : "links.turnedOff")}
+        </p>
+      )}
       {links.map((entry) => (
         <div key={entry.id} className="flex items-center gap-2">
           <span className="min-w-0 flex-1 truncate text-small">
@@ -111,6 +121,14 @@ export function LinkedAccounts() {
               </Button>
             )
           )}
+        </div>
+      ))}
+      {directories.map((entry) => (
+        <div key={`ldap-${entry.id}`} className="flex items-center gap-2">
+          <span className="min-w-0 flex-1 truncate text-small">
+            {entry.label}
+          </span>
+          <ListBadge>{t("links.linkedBadge")}</ListBadge>
         </div>
       ))}
     </div>

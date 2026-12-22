@@ -7659,7 +7659,6 @@
         }
       },
       "providers": {
-        "docsLink": "Peržiūrėti dokumentaciją",
         "none": "Nėra sukonfigūruota SSO tiekėjų.",
         "add": "Pridėti tiekėją",
         "edit": "Redaguoti tiekėją",
@@ -7671,19 +7670,15 @@
         "type": "Tiekėjo tipas",
         "enabled": "Įjungta",
         "enabledDesc": "Prisijungimo lange rodyti šio tiekėjo prisijungimo mygtuką.",
-        "dialogDesc": "Prijunkite tapatybės tiekėją, kad naudotojai galėtų juo prisijungti.",
         "sectionGeneral": "Bendra",
         "sectionCredentials": "Klientas",
         "sectionClaims": "Pretendijos",
         "sectionAccess": "Prieiga",
-        "save": "Išsaugoti tiekėją",
-        "saving": "Išsaugoma...",
         "saved": "Išsaugota",
         "saveFailed": "Nepavyko išsaugoti",
         "deleted": "Pašalinta",
         "deleteFailed": "Nepavyko pašalinti",
         "loadFailed": "Nepavyko įkelti SSO tiekėjų",
-        "cancel": "Atšaukti",
         "copy": "Kopijuoti",
         "copied": "Nukopijuota",
         "redirectUri": "Peradresavimo URI",
@@ -9441,6 +9436,51 @@
       "awsEndpointLabel": "Galinis taškas",
       "vaultUrlLabel": "Saugyklos URL",
       "filePick": "Pasirinkti failą"
+    },
+    "ldap": {
+      "loginWithLdap": "Prisijungti su LDAP",
+      "username": "LDAP vartotojo vardas",
+      "password": "LDAP slaptažodis",
+      "permissions": {
+        "manage": {
+          "title": "Tvarkyti LDAP katalogus",
+          "description": "Pridėkite, pakeiskite ir pašalinkite LDAP katalogus, kuriais žmonės gali prisijungti."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Įmonės katalogas",
+        "sectionConnection": "Ryšys",
+        "saved": "Išsaugota",
+        "saveFailed": "Nepavyko išsaugoti"
+      },
+      "form": {
+        "name": "Rodomas pavadinimas",
+        "server": "LDAP serveris",
+        "bindDn": "Bind DN",
+        "bindPassword": "Bind slaptažodis",
+        "userSearchBase": "Vartotojų paieškos bazė",
+        "adminGroup": "Administratorių grupė",
+        "groupSearchBase": "Grupių paieškos bazė",
+        "userSearchFilter": "Vartotojų paieškos filtras",
+        "usernameAttribute": "Vartotojo vardo atributas",
+        "allowedUsers": "Leisti vartotojams"
+      },
+      "fields": {
+        "port": "Prievadas",
+        "secretKeep": "Slaptažodis išsaugotas. Palikite tuščią, kad jį išlaikytumėte.",
+        "tlsSkipVerify": "Praleisti sertifikato patikrinimą",
+        "tlsSkipVerifyDesc": "Priimti bet kokį serverio rodomą sertifikatą. Naudokite tai tik testiniam katalogui, nes bet kas tarpininkaujantis galėtų perskaityti slaptažodžius.",
+        "tlsCaCert": "CA sertifikatas",
+        "tlsCaCertDesc": "Įklijuokite PEM sertifikatą, pasirašiusį jūsų katalogo sertifikatą, jei jis nėra iš viešos CA.",
+        "defaultRoles": "Numatytosios rolės",
+        "defaultRolesDesc": "Termix vaidmenys, kuriuos gauna kiekvienas prisijungiantis vartotojas iš šios katalogo. Vardus atskirkite kableliais.",
+        "roleMap": "Grupės vaidmenys",
+        "roleMapDesc": "Viena grupė:rolė eilutėje. Grupė gali būti jos cn arba pilnas DN. Vartotojai gauna rolę prisijungimo metu, kol jie yra grupėje, ir praranda ją palikę grupę. Reikalinga grupės paieškos bazė."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "Prisijunkite naudodami savo LDAP arba „Active Directory“ vartotojo vardą ir slaptažodį."
+      }
     }
   },
   "jobs": {

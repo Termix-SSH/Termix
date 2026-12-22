@@ -7659,7 +7659,6 @@
         }
       },
       "providers": {
-        "docsLink": "Zobacz dokumentację",
         "none": "Nie skonfigurowano żadnych dostawców SSO.",
         "add": "Dodaj dostawcę",
         "edit": "Edytuj dostawcę",
@@ -7671,19 +7670,15 @@
         "type": "Typ dostawcy",
         "enabled": "Włączony",
         "enabledDesc": "Wyświetl przycisk logowania dla tego dostawcy na ekranie logowania.",
-        "dialogDesc": "Połącz dostawcę tożsamości, aby użytkownicy mogli się nim logować.",
         "sectionGeneral": "Ogólne",
         "sectionCredentials": "Klient",
         "sectionClaims": "Claimy",
         "sectionAccess": "Dostęp",
-        "save": "Zapisz dostawcę",
-        "saving": "Zapisywanie...",
         "saved": "Zapisano",
         "saveFailed": "Nie udało się zapisać",
         "deleted": "Usunięto",
         "deleteFailed": "Nie udało się usunąć",
         "loadFailed": "Nie udało się załadować dostawców SSO",
-        "cancel": "Anuluj",
         "copy": "Kopiuj",
         "copied": "Skopiowano",
         "redirectUri": "URI przekierowania",
@@ -9441,6 +9436,51 @@
       "awsEndpointLabel": "Punkt końcowy",
       "vaultUrlLabel": "URL Vault",
       "filePick": "Wybierz plik"
+    },
+    "ldap": {
+      "loginWithLdap": "Zaloguj się przez LDAP",
+      "username": "Nazwa użytkownika LDAP",
+      "password": "Hasło LDAP",
+      "permissions": {
+        "manage": {
+          "title": "Zarządzaj katalogami LDAP",
+          "description": "Dodawaj, zmieniaj i usuwaj katalogi LDAP, którymi użytkownicy mogą się logować."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Katalog firmy",
+        "sectionConnection": "Połączenie",
+        "saved": "Zapisano",
+        "saveFailed": "Nie udało się zapisać"
+      },
+      "form": {
+        "name": "Nazwa wyświetlana",
+        "server": "Host LDAP",
+        "bindDn": "Bind DN",
+        "bindPassword": "Hasło Bind",
+        "userSearchBase": "Baza wyszukiwania użytkowników",
+        "adminGroup": "Grupa administratorów",
+        "groupSearchBase": "Baza wyszukiwania grup",
+        "userSearchFilter": "Filtr wyszukiwania użytkowników",
+        "usernameAttribute": "Atrybut nazwy użytkownika",
+        "allowedUsers": "Dozwoleni użytkownicy"
+      },
+      "fields": {
+        "port": "Port",
+        "secretKeep": "Hasło zostało zapisane. Pozostaw to pole puste, aby je zachować.",
+        "tlsSkipVerify": "Pomiń weryfikację certyfikatu",
+        "tlsSkipVerifyDesc": "Akceptuj każdy certyfikat pokazany przez serwer. Używaj tego tylko dla katalogu testowego, ponieważ każdy pośrednik mógłby odczytać hasła.",
+        "tlsCaCert": "Certyfikat CA",
+        "tlsCaCertDesc": "Wklej certyfikat PEM, który podpisał certyfikat Twojego katalogu, jeśli nie pochodzi on z publicznego CA.",
+        "defaultRoles": "Domyślne role",
+        "defaultRolesDesc": "Role Termix, które każdy użytkownik z tego katalogu otrzymuje po zalogowaniu. Oddziel nazwy przecinkami.",
+        "roleMap": "Role grup",
+        "roleMapDesc": "Jedna para grupa:rola na linię. Grupa może być podana jako jej cn lub pełny DN. Użytkownicy otrzymują rolę podczas logowania, gdy znajdują się w grupie, i tracą ją po wyjściu z niej. Wymaga bazy wyszukiwania grup."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "Zaloguj się, używając nazwy użytkownika i hasła z LDAP lub Active Directory."
+      }
     }
   },
   "jobs": {

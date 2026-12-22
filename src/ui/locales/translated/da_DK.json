@@ -7385,7 +7385,6 @@
         }
       },
       "providers": {
-        "docsLink": "Se dokumentation",
         "none": "Ingen SSO-leverandører er konfigureret.",
         "add": "Tilføj leverandør",
         "edit": "Rediger leverandør",
@@ -7397,19 +7396,15 @@
         "type": "Leverandørtype",
         "enabled": "Aktiveret",
         "enabledDesc": "Vis en log ind-knap for denne leverandør på login-skærmen.",
-        "dialogDesc": "Forbind en identitetsleverandør, så brugere kan logge ind med den.",
         "sectionGeneral": "Generelt",
         "sectionCredentials": "Klient",
         "sectionClaims": "Claims",
         "sectionAccess": "Adgang",
-        "save": "Gem leverandør",
-        "saving": "Gemmer...",
         "saved": "Gemt",
         "saveFailed": "Kunne ikke gemme",
         "deleted": "Slettet",
         "deleteFailed": "Kunne ikke slette",
         "loadFailed": "Kunne ikke indlæse SSO-leverandører",
-        "cancel": "Annuller",
         "copy": "Kopier",
         "copied": "Kopieret",
         "redirectUri": "Omdirigerings-URI",
@@ -9152,6 +9147,51 @@
       "awsEndpointLabel": "Endpoint",
       "vaultUrlLabel": "Vault-URL",
       "filePick": "Vælg fil"
+    },
+    "ldap": {
+      "loginWithLdap": "Log ind med LDAP",
+      "username": "LDAP-brugernavn",
+      "password": "LDAP-adgangskode",
+      "permissions": {
+        "manage": {
+          "title": "Administrer LDAP-kataloger",
+          "description": "Tilføj, ændr og fjern de LDAP-kataloger, folk kan logge ind med."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Virksomhedskatalog",
+        "sectionConnection": "Forbindelse",
+        "saved": "Gemt",
+        "saveFailed": "Kunne ikke gemme"
+      },
+      "form": {
+        "name": "Visningsnavn",
+        "server": "LDAP-vært",
+        "bindDn": "Bind DN",
+        "bindPassword": "Bind-adgangskode",
+        "userSearchBase": "Bruger-søgebase",
+        "adminGroup": "Administratorgruppe",
+        "groupSearchBase": "Gruppe-søgebase",
+        "userSearchFilter": "Bruger-søgefilter",
+        "usernameAttribute": "Brugernavnsattribut",
+        "allowedUsers": "Tilladte brugere"
+      },
+      "fields": {
+        "port": "Port",
+        "secretKeep": "En adgangskode er gemt. Lad dette felt være tomt for at beholde den.",
+        "tlsSkipVerify": "Spring certifikatkontrol over",
+        "tlsSkipVerifyDesc": "Accepter ethvert certifikat, serveren viser. Brug kun dette til et testkatalog, da alle i mellemledet kan læse adgangskoderne.",
+        "tlsCaCert": "CA-certifikat",
+        "tlsCaCertDesc": "Indsæt det PEM-certifikat, der har underskrevet dit katalogcertifikat, hvis det ikke er fra en offentlig CA.",
+        "defaultRoles": "Standardroller",
+        "defaultRolesDesc": "Termix-roller, som alle brugere fra denne mappe får, når de logger ind. Adskil navne med kommaer.",
+        "roleMap": "Grupperoller",
+        "roleMapDesc": "Én gruppe:rolle pr. linje. Gruppen kan være dens cn eller fulde DN. Brugere får rollen ved login, mens de er i gruppen, og mister den, når de forlader den. Kræver en gruppesøgebase."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "Log ind med dit LDAP- eller Active Directory-brugernavn og adgangskode."
+      }
     }
   },
   "jobs": {

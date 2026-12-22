@@ -7522,7 +7522,6 @@
         }
       },
       "providers": {
-        "docsLink": "Ver documentação",
         "none": "Nenhum provedor de SSO configurado.",
         "add": "Adicionar Provedor",
         "edit": "Editar Provedor",
@@ -7534,19 +7533,15 @@
         "type": "Tipo de Provedor",
         "enabled": "Habilitado",
         "enabledDesc": "Mostrar um botão de entrada para este provedor na tela de login.",
-        "dialogDesc": "Conecte um provedor de identidade para que os usuários possam entrar usando-o.",
         "sectionGeneral": "Geral",
         "sectionCredentials": "Cliente",
         "sectionClaims": "Claims",
         "sectionAccess": "Acesso",
-        "save": "Salvar Provedor",
-        "saving": "Salvando...",
         "saved": "Salvo",
         "saveFailed": "Falha ao salvar",
         "deleted": "Excluído",
         "deleteFailed": "Falha ao excluir",
         "loadFailed": "Falha ao carregar provedores de SSO",
-        "cancel": "Cancelar",
         "copy": "Copiar",
         "copied": "Copiado",
         "redirectUri": "URI de Redirecionamento",
@@ -9297,6 +9292,51 @@
       "awsEndpointLabel": "Endpoint",
       "vaultUrlLabel": "URL do cofre",
       "filePick": "Selecionar arquivo"
+    },
+    "ldap": {
+      "loginWithLdap": "Entrar com LDAP",
+      "username": "Nome de usuário LDAP",
+      "password": "Senha LDAP",
+      "permissions": {
+        "manage": {
+          "title": "Gerenciar diretórios LDAP",
+          "description": "Adicionar, alterar e remover os diretórios LDAP que as pessoas podem usar para entrar."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Diretório da empresa",
+        "sectionConnection": "Conexão",
+        "saved": "Salvo",
+        "saveFailed": "Falha ao salvar"
+      },
+      "form": {
+        "name": "Nome para exibição",
+        "server": "Host LDAP",
+        "bindDn": "Bind DN",
+        "bindPassword": "Senha de Bind",
+        "userSearchBase": "Base de busca de usuários",
+        "adminGroup": "Grupo de administradores",
+        "groupSearchBase": "Base de busca de grupos",
+        "userSearchFilter": "Filtro de busca de usuários",
+        "usernameAttribute": "Atributo de nome de usuário",
+        "allowedUsers": "Usuários permitidos"
+      },
+      "fields": {
+        "port": "Porta",
+        "secretKeep": "Uma senha está salva. Deixe este campo vazio para mantê-la.",
+        "tlsSkipVerify": "Ignorar verificação de certificado",
+        "tlsSkipVerifyDesc": "Aceitar qualquer certificado exibido pelo servidor. Use isso apenas para um diretório de teste, pois qualquer pessoa no caminho pode ler as senhas.",
+        "tlsCaCert": "Certificado CA",
+        "tlsCaCertDesc": "Cole o certificado PEM que assinou o certificado do seu diretório, se ele não for de uma CA pública.",
+        "defaultRoles": "Funções padrão",
+        "defaultRolesDesc": "Funções do Termix que cada usuário deste diretório recebe ao fazer login. Separe os nomes com vírgulas.",
+        "roleMap": "Funções de grupo",
+        "roleMapDesc": "Um grupo:função por linha. O grupo pode ser seu cn ou DN completo. Os usuários recebem a função ao fazer login enquanto estão no grupo e a perdem ao sair. Requer uma base de pesquisa de grupo."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "Faça login com seu nome de usuário e senha do LDAP ou Active Directory."
+      }
     }
   },
   "jobs": {

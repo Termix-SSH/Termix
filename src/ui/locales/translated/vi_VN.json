@@ -7248,7 +7248,6 @@
         }
       },
       "providers": {
-        "docsLink": "Xem tài liệu",
         "none": "Chưa cấu hình nhà cung cấp SSO nào.",
         "add": "Thêm nhà cung cấp",
         "edit": "Chỉnh sửa nhà cung cấp",
@@ -7260,19 +7259,15 @@
         "type": "Loại nhà cung cấp",
         "enabled": "Đã bật",
         "enabledDesc": "Hiển thị nút đăng nhập cho nhà cung cấp này trên màn hình đăng nhập.",
-        "dialogDesc": "Kết nối nhà cung cấp danh tính để người dùng có thể đăng nhập bằng nó.",
         "sectionGeneral": "Chung",
         "sectionCredentials": "Khách hàng",
         "sectionClaims": "Claims",
         "sectionAccess": "Truy cập",
-        "save": "Lưu nhà cung cấp",
-        "saving": "Đang lưu...",
         "saved": "Đã lưu",
         "saveFailed": "Lưu không thành công",
         "deleted": "Đã xóa",
         "deleteFailed": "Xóa không thành công",
         "loadFailed": "Tải nhà cung cấp SSO không thành công",
-        "cancel": "Hủy",
         "copy": "Sao chép",
         "copied": "Đã sao chép",
         "redirectUri": "URI chuyển hướng",
@@ -9009,6 +9004,51 @@
       "awsEndpointLabel": "Điểm cuối",
       "vaultUrlLabel": "URL kho mật khẩu",
       "filePick": "Chọn tệp"
+    },
+    "ldap": {
+      "loginWithLdap": "Đăng nhập bằng LDAP",
+      "username": "Tên người dùng LDAP",
+      "password": "Mật khẩu LDAP",
+      "permissions": {
+        "manage": {
+          "title": "Quản lý danh mục LDAP",
+          "description": "Thêm, thay đổi và xóa các danh mục LDAP mà người dùng có thể dùng để đăng nhập."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Danh mục công ty",
+        "sectionConnection": "Kết nối",
+        "saved": "Đã lưu",
+        "saveFailed": "Lưu không thành công"
+      },
+      "form": {
+        "name": "Tên hiển thị",
+        "server": "Máy chủ LDAP",
+        "bindDn": "Bind DN",
+        "bindPassword": "Mật khẩu Bind",
+        "userSearchBase": "Cơ sở tìm kiếm người dùng",
+        "adminGroup": "Nhóm quản trị viên",
+        "groupSearchBase": "Cơ sở tìm kiếm nhóm",
+        "userSearchFilter": "Bộ lọc tìm kiếm người dùng",
+        "usernameAttribute": "Thuộc tính tên người dùng",
+        "allowedUsers": "Người dùng được phép"
+      },
+      "fields": {
+        "port": "Cổng",
+        "secretKeep": "Mật khẩu đã được lưu. Để trống trường này để giữ nguyên mật khẩu hiện tại.",
+        "tlsSkipVerify": "Bỏ qua kiểm tra chứng chỉ",
+        "tlsSkipVerifyDesc": "Chấp nhận bất kỳ chứng chỉ nào máy chủ cung cấp. Chỉ dùng tùy chọn này cho danh mục thử nghiệm, vì bất kỳ ai ở giữa đều có thể đọc được mật khẩu.",
+        "tlsCaCert": "Chứng chỉ CA",
+        "tlsCaCertDesc": "Dán chứng chỉ PEM đã ký cho chứng chỉ của danh mục nếu nó không đến từ CA công cộng.",
+        "defaultRoles": "Vai trò mặc định",
+        "defaultRolesDesc": "Các vai trò Termix mà mọi người dùng từ danh mục này sẽ có khi đăng nhập. Tách các tên bằng dấu phẩy.",
+        "roleMap": "Vai trò nhóm",
+        "roleMapDesc": "Một dòng cho mỗi nhóm:vai trò. Nhóm có thể là cn hoặc DN đầy đủ. Người dùng sẽ có vai trò khi đăng nhập nếu họ thuộc nhóm đó, và mất vai trò khi rời khỏi nhóm. Cần chỉ định cơ sở tìm kiếm nhóm."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "Đăng nhập bằng tên người dùng và mật khẩu LDAP hoặc Active Directory của bạn."
+      }
     }
   },
   "jobs": {

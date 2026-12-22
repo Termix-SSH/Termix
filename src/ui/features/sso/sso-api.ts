@@ -37,6 +37,14 @@ export interface SsoProviderInput {
   config?: Record<string, unknown>;
 }
 
+export function errorMessage(error: unknown, fallback: string): string {
+  const err = error as {
+    response?: { data?: { error?: string } };
+    message?: string;
+  };
+  return err.response?.data?.error || err.message || fallback;
+}
+
 /** Paths are relative to /plugin-api/sso/. */
 export function createSsoApi(api: PluginApiClient) {
   return {

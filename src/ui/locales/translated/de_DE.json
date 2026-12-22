@@ -7385,7 +7385,6 @@
         }
       },
       "providers": {
-        "docsLink": "Dokumentation anzeigen",
         "none": "Keine SSO-Anbieter konfiguriert.",
         "add": "Anbieter hinzufügen",
         "edit": "Anbieter bearbeiten",
@@ -7397,19 +7396,15 @@
         "type": "Anbietertyp",
         "enabled": "Aktiviert",
         "enabledDesc": "Zeigt einen Anmeldebutton für diesen Anbieter auf der Anmeldeseite an.",
-        "dialogDesc": "Verbinden Sie einen Identitätsanbieter, damit sich Benutzer damit anmelden können.",
         "sectionGeneral": "Allgemein",
         "sectionCredentials": "Client",
         "sectionClaims": "Claims",
         "sectionAccess": "Zugriff",
-        "save": "Anbieter speichern",
-        "saving": "Wird gespeichert...",
         "saved": "Gespeichert",
         "saveFailed": "Speichern fehlgeschlagen",
         "deleted": "Gelöscht",
         "deleteFailed": "Löschen fehlgeschlagen",
         "loadFailed": "SSO-Anbieter konnten nicht geladen werden",
-        "cancel": "Abbrechen",
         "copy": "Kopieren",
         "copied": "Kopiert",
         "redirectUri": "Weiterleitungs-URI",
@@ -9152,6 +9147,51 @@
       "awsEndpointLabel": "Endpunkt",
       "vaultUrlLabel": "Vault-URL",
       "filePick": "Datei auswählen"
+    },
+    "ldap": {
+      "loginWithLdap": "Mit LDAP anmelden",
+      "username": "LDAP-Benutzername",
+      "password": "LDAP-Passwort",
+      "permissions": {
+        "manage": {
+          "title": "LDAP-Verzeichnisse verwalten",
+          "description": "Fügen Sie die LDAP-Verzeichnisse hinzu, ändern oder entfernen Sie sie, damit sich Benutzer damit anmelden können."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Firmenverzeichnis",
+        "sectionConnection": "Verbindung",
+        "saved": "Gespeichert",
+        "saveFailed": "Speichern fehlgeschlagen"
+      },
+      "form": {
+        "name": "Anzeigename",
+        "server": "LDAP-Host",
+        "bindDn": "Bind-DN",
+        "bindPassword": "Bind-Passwort",
+        "userSearchBase": "Basis für Benutzersuche",
+        "adminGroup": "Admin-Gruppe",
+        "groupSearchBase": "Basis für Gruppensuche",
+        "userSearchFilter": "Filter für Benutzersuche",
+        "usernameAttribute": "Attribut für Benutzernamen",
+        "allowedUsers": "Erlaubte Benutzer"
+      },
+      "fields": {
+        "port": "Port",
+        "secretKeep": "Ein Passwort ist gespeichert. Lassen Sie dieses Feld leer, um es beizubehalten.",
+        "tlsSkipVerify": "Zertifikatsprüfung überspringen",
+        "tlsSkipVerifyDesc": "Jedes vom Server angezeigte Zertifikat akzeptieren. Nur für Testverzeichnisse verwenden, da jeder im Netzwerk die Passwörter mitlesen könnte.",
+        "tlsCaCert": "CA-Zertifikat",
+        "tlsCaCertDesc": "Fügen Sie das PEM-Zertifikat ein, das das Zertifikat Ihres Verzeichnisses signiert hat, falls es nicht von einer öffentlichen CA stammt.",
+        "defaultRoles": "Standardrollen",
+        "defaultRolesDesc": "Termix-Rollen, die jeder Benutzer aus diesem Verzeichnis beim Anmelden erhält. Trennen Sie die Namen mit Kommas.",
+        "roleMap": "Gruppenrollen",
+        "roleMapDesc": "Eine Gruppe:Rolle pro Zeile. Die Gruppe kann ihr cn oder die vollständige DN sein. Benutzer erhalten die Rolle bei der Anmeldung, solange sie in der Gruppe sind, und verlieren sie, sobald sie diese verlassen. Erfordert eine Gruppensuchbasis."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "Melden Sie sich mit Ihrem LDAP- oder Active Directory-Benutzernamen und Passwort an."
+      }
     }
   },
   "jobs": {

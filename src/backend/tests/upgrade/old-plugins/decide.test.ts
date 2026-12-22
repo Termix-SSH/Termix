@@ -330,12 +330,12 @@ describe("decideOldPlugins", () => {
 
   it("puts login plugins in the first group", async () => {
     h.plugins = [
-      plugin("ldap", { contributes: { auth: { loginMethods: ["ldap"] } } }),
+      plugin("radius", { contributes: { auth: { loginMethods: ["radius"] } } }),
     ];
     h.settings.set("x", "y");
-    h.tables.set("ldap", [{ name: "p_ldap_providers", rows: 1 }]);
+    h.tables.set("radius", [{ name: "p_radius_servers", rows: 1 }]);
     const record = (await decideOldPlugins([]))!;
-    expect(record.plugins.ldap.group).toBe(0);
+    expect(record.plugins.radius.group).toBe(0);
   });
 
   it("counts hosts that log in through a plugin and changed defaults", async () => {

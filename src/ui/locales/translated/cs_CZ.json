@@ -7659,7 +7659,6 @@
         }
       },
       "providers": {
-        "docsLink": "Zobrazit dokumentaci",
         "none": "Nejsou nakonfigurováni žádní poskytovatelé SSO.",
         "add": "Přidat poskytovatele",
         "edit": "Upravit poskytovatele",
@@ -7671,19 +7670,15 @@
         "type": "Typ poskytovatele",
         "enabled": "Povoleno",
         "enabledDesc": "Zobrazit tlačítko pro přihlášení tímto poskytovatelem na přihlašovací obrazovce.",
-        "dialogDesc": "Připojte poskytovatele identity, aby se uživatelé mohli přihlašovat pomocí něj.",
         "sectionGeneral": "Obecné",
         "sectionCredentials": "Klient",
         "sectionClaims": "Claims",
         "sectionAccess": "Přístup",
-        "save": "Uložit poskytovatele",
-        "saving": "Ukládání...",
         "saved": "Uloženo",
         "saveFailed": "Uložení se nezdařilo",
         "deleted": "Smazáno",
         "deleteFailed": "Smazání se nezdařilo",
         "loadFailed": "Načtení poskytovatelů SSO se nezdařilo",
-        "cancel": "Zrušit",
         "copy": "Kopírovat",
         "copied": "Zkopírováno",
         "redirectUri": "URI pro přesměrování",
@@ -9440,6 +9435,51 @@
       "awsEndpointLabel": "Koncový bod",
       "vaultUrlLabel": "URL trezoru",
       "filePick": "Vybrat soubor"
+    },
+    "ldap": {
+      "loginWithLdap": "Přihlásit se pomocí LDAP",
+      "username": "LDAP uživatelské jméno",
+      "password": "LDAP heslo",
+      "permissions": {
+        "manage": {
+          "title": "Spravovat adresáře LDAP",
+          "description": "Přidávejte, měňte a odebírejte adresáře LDAP, kterými se mohou uživatelé přihlašovat."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Firemní adresář",
+        "sectionConnection": "Připojení",
+        "saved": "Uloženo",
+        "saveFailed": "Uložení se nezdařilo"
+      },
+      "form": {
+        "name": "Zobrazovaný název",
+        "server": "LDAP hostitel",
+        "bindDn": "Bind DN",
+        "bindPassword": "Bind heslo",
+        "userSearchBase": "Základ pro vyhledávání uživatelů",
+        "adminGroup": "Skupina administrátorů",
+        "groupSearchBase": "Základ pro vyhledávání skupin",
+        "userSearchFilter": "Filtr pro vyhledávání uživatelů",
+        "usernameAttribute": "Atribut uživatelského jména",
+        "allowedUsers": "Povolení uživatelé"
+      },
+      "fields": {
+        "port": "Port",
+        "secretKeep": "Heslo je uloženo. Nechte toto pole prázdné, pokud ho chcete zachovat.",
+        "tlsSkipVerify": "Přeskočit kontrolu certifikátu",
+        "tlsSkipVerifyDesc": "Přijmout jakýkoli certifikát, který server zobrazí. Používejte pouze pro testovací adresář, protože kdokoli mezi vámi a serverem by mohl číst hesla.",
+        "tlsCaCert": "CA certifikát",
+        "tlsCaCertDesc": "Vložte PEM certifikát, který podepsal certifikát vašeho adresáře, pokud není od veřejné certifikační autority.",
+        "defaultRoles": "Výchozí role",
+        "defaultRolesDesc": "Role v Termixu, které získá každý uživatel z tohoto adresáře při přihlášení. Oddělte názvy čárkami.",
+        "roleMap": "Role skupin",
+        "roleMapDesc": "Jedna skupina:role na řádek. Skupina může být její cn nebo plné DN. Uživatelé získají roli při přihlášení, pokud jsou ve skupině, a ztratí ji, jakmile ji opustí. Vyžaduje základnu pro vyhledávání skupin."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "Přihlaste se pomocí svého uživatelského jména a hesla z LDAP nebo Active Directory."
+      }
     }
   },
   "jobs": {

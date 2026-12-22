@@ -7522,7 +7522,6 @@
         }
       },
       "providers": {
-        "docsLink": "Visualizza documentazione",
         "none": "Nessun provider SSO configurato.",
         "add": "Aggiungi provider",
         "edit": "Modifica provider",
@@ -7534,19 +7533,15 @@
         "type": "Tipo di provider",
         "enabled": "Abilitato",
         "enabledDesc": "Mostra un pulsante di accesso per questo provider nella schermata di login.",
-        "dialogDesc": "Collega un provider di identità in modo che gli utenti possano accedere con esso.",
         "sectionGeneral": "Generale",
         "sectionCredentials": "Client",
         "sectionClaims": "Claims",
         "sectionAccess": "Accesso",
-        "save": "Salva provider",
-        "saving": "Salvataggio...",
         "saved": "Salvato",
         "saveFailed": "Salvataggio non riuscito",
         "deleted": "Eliminato",
         "deleteFailed": "Eliminazione non riuscita",
         "loadFailed": "Caricamento provider SSO non riuscito",
-        "cancel": "Annulla",
         "copy": "Copia",
         "copied": "Copiato",
         "redirectUri": "URI di reindirizzamento",
@@ -9296,6 +9291,51 @@
       "awsEndpointLabel": "Endpoint",
       "vaultUrlLabel": "URL vault",
       "filePick": "Scegli file"
+    },
+    "ldap": {
+      "loginWithLdap": "Accedi con LDAP",
+      "username": "Nome utente LDAP",
+      "password": "Password LDAP",
+      "permissions": {
+        "manage": {
+          "title": "Gestisci directory LDAP",
+          "description": "Aggiungi, modifica e rimuovi le directory LDAP con cui gli utenti possono accedere."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Directory aziendale",
+        "sectionConnection": "Connessione",
+        "saved": "Salvato",
+        "saveFailed": "Salvataggio non riuscito"
+      },
+      "form": {
+        "name": "Nome visualizzato",
+        "server": "Host LDAP",
+        "bindDn": "Bind DN",
+        "bindPassword": "Password di bind",
+        "userSearchBase": "Base di ricerca utenti",
+        "adminGroup": "Gruppo amministratori",
+        "groupSearchBase": "Base di ricerca gruppi",
+        "userSearchFilter": "Filtro di ricerca utenti",
+        "usernameAttribute": "Attributo nome utente",
+        "allowedUsers": "Utenti consentiti"
+      },
+      "fields": {
+        "port": "Porta",
+        "secretKeep": "Una password è salvata. Lascia vuoto per mantenerla.",
+        "tlsSkipVerify": "Ignora verifica certificato",
+        "tlsSkipVerifyDesc": "Accetta qualsiasi certificato mostrato dal server. Usa questa opzione solo per una directory di test, poiché chiunque tra te e il server potrebbe leggere le password.",
+        "tlsCaCert": "Certificato CA",
+        "tlsCaCertDesc": "Incolla il certificato PEM che ha firmato il certificato della tua directory, se non proviene da un'autorità di certificazione pubblica.",
+        "defaultRoles": "Ruoli predefiniti",
+        "defaultRolesDesc": "Ruoli Termix che ogni utente di questo directory riceve quando effettua l'accesso. Separa i nomi con le virgole.",
+        "roleMap": "Ruoli dei gruppi",
+        "roleMapDesc": "Un gruppo:ruolo per riga. Il gruppo può essere il suo cn o il DN completo. Gli utenti ottengono il ruolo durante l'accesso mentre sono nel gruppo e lo perdono una volta che ne escono. È necessaria una base di ricerca dei gruppi."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "Accedi con il tuo nome utente e password LDAP o Active Directory."
+      }
     }
   },
   "jobs": {

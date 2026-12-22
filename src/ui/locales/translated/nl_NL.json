@@ -7385,7 +7385,6 @@
         }
       },
       "providers": {
-        "docsLink": "Documentatie bekijken",
         "none": "Geen SSO-aanbieders geconfigureerd.",
         "add": "Aanbieder toevoegen",
         "edit": "Aanbieder bewerken",
@@ -7397,19 +7396,15 @@
         "type": "Type aanbieder",
         "enabled": "Ingeschakeld",
         "enabledDesc": "Toon een inlogknop voor deze aanbieder op het inlogscherm.",
-        "dialogDesc": "Koppel een identiteitsaanbieder zodat gebruikers ermee kunnen inloggen.",
         "sectionGeneral": "Algemeen",
         "sectionCredentials": "Client",
         "sectionClaims": "Claims",
         "sectionAccess": "Toegang",
-        "save": "Aanbieder opslaan",
-        "saving": "Opslaan...",
         "saved": "Opgeslagen",
         "saveFailed": "Opslaan mislukt",
         "deleted": "Verwijderd",
         "deleteFailed": "Verwijderen mislukt",
         "loadFailed": "SSO-aanbieders laden mislukt",
-        "cancel": "Annuleren",
         "copy": "Kopiëren",
         "copied": "Gekopieerd",
         "redirectUri": "Redirect-URI",
@@ -9152,6 +9147,51 @@
       "awsEndpointLabel": "Eindpunt",
       "vaultUrlLabel": "Vault-URL",
       "filePick": "Bestand kiezen"
+    },
+    "ldap": {
+      "loginWithLdap": "Inloggen met LDAP",
+      "username": "LDAP-gebruikersnaam",
+      "password": "LDAP-wachtwoord",
+      "permissions": {
+        "manage": {
+          "title": "LDAP-mappen beheren",
+          "description": "Voeg LDAP-mappen toe, wijzig ze of verwijder ze, zodat gebruikers ermee kunnen inloggen."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Bedrijfsmap",
+        "sectionConnection": "Verbinding",
+        "saved": "Opgeslagen",
+        "saveFailed": "Opslaan mislukt"
+      },
+      "form": {
+        "name": "Weergavenaam",
+        "server": "LDAP-host",
+        "bindDn": "Bind-DN",
+        "bindPassword": "Bind-wachtwoord",
+        "userSearchBase": "Zoekbasis voor gebruikers",
+        "adminGroup": "Beheergroep",
+        "groupSearchBase": "Zoekbasis voor groepen",
+        "userSearchFilter": "Zoekfilter voor gebruikers",
+        "usernameAttribute": "Attribuut voor gebruikersnaam",
+        "allowedUsers": "Toegestane gebruikers"
+      },
+      "fields": {
+        "port": "Poort",
+        "secretKeep": "Er is een wachtwoord opgeslagen. Laat dit leeg om het te behouden.",
+        "tlsSkipVerify": "Certificaatcontrole overslaan",
+        "tlsSkipVerifyDesc": "Accepteer elk certificaat dat de server toont. Gebruik dit alleen voor een testmap, omdat iedereen tussenin de wachtwoorden kan lezen.",
+        "tlsCaCert": "CA-certificaat",
+        "tlsCaCertDesc": "Plak het PEM-certificaat dat het certificaat van je map heeft ondertekend, als het niet van een openbare CA is.",
+        "defaultRoles": "Standaardrollen",
+        "defaultRolesDesc": "De Termix-rollen die elke gebruiker uit deze directory krijgt bij het inloggen. Scheid namen door komma’s.",
+        "roleMap": "Groepsrollen",
+        "roleMapDesc": "Eén groep:rol per regel. De groep kan de cn of volledige DN zijn. Gebruikers krijgen de rol bij het inloggen zolang ze lid zijn van de groep, en verliezen deze zodra ze de groep verlaten. Vereist een groepzoekbasis."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "Log in met je LDAP- of Active Directory-gebruikersnaam en wachtwoord."
+      }
     }
   },
   "jobs": {

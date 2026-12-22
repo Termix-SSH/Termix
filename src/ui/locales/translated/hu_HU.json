@@ -7385,7 +7385,6 @@
         }
       },
       "providers": {
-        "docsLink": "Dokumentáció megtekintése",
         "none": "Nincs konfigurált SSO szolgáltató.",
         "add": "Szolgáltató hozzáadása",
         "edit": "Szolgáltató szerkesztése",
@@ -7397,19 +7396,15 @@
         "type": "Szolgáltató típusa",
         "enabled": "Engedélyezve",
         "enabledDesc": "Bejelentkezési gomb megjelenítése ehhez a szolgáltatóhoz a belépési képernyőn.",
-        "dialogDesc": "Csatlakoztasson egy identitásszolgáltatót, hogy a felhasználók bejelentkezhessenek vele.",
         "sectionGeneral": "Általános",
         "sectionCredentials": "Kliens",
         "sectionClaims": "Claimek",
         "sectionAccess": "Hozzáférés",
-        "save": "Szolgáltató mentése",
-        "saving": "Mentés...",
         "saved": "Mentve",
         "saveFailed": "A mentés sikertelen",
         "deleted": "Törölve",
         "deleteFailed": "A törlés sikertelen",
         "loadFailed": "Az SSO szolgáltatók betöltése sikertelen",
-        "cancel": "Mégse",
         "copy": "Másolás",
         "copied": "Másolva",
         "redirectUri": "Átirányítási URI",
@@ -9153,6 +9148,51 @@
       "awsEndpointLabel": "Végpont",
       "vaultUrlLabel": "Tárhely URL-je",
       "filePick": "Fájl kiválasztása"
+    },
+    "ldap": {
+      "loginWithLdap": "Bejelentkezés LDAP segítségével",
+      "username": "LDAP felhasználónév",
+      "password": "LDAP jelszó",
+      "permissions": {
+        "manage": {
+          "title": "LDAP-könyvtárak kezelése",
+          "description": "Adja hozzá, módosítsa vagy távolítsa el azokat az LDAP-könyvtárakat, amelyekkel a felhasználók bejelentkezhetnek."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Céges könyvtár",
+        "sectionConnection": "Kapcsolat",
+        "saved": "Mentve",
+        "saveFailed": "A mentés sikertelen"
+      },
+      "form": {
+        "name": "Megjelenítési név",
+        "server": "LDAP hoszt",
+        "bindDn": "Bind DN",
+        "bindPassword": "Bind jelszó",
+        "userSearchBase": "Felhasználó-keresés alapja",
+        "adminGroup": "Adminisztrátor csoport",
+        "groupSearchBase": "Csoport-keresés alapja",
+        "userSearchFilter": "Felhasználó-keresés szűrője",
+        "usernameAttribute": "Felhasználónév attribútum",
+        "allowedUsers": "Engedélyezett felhasználók"
+      },
+      "fields": {
+        "port": "Port",
+        "secretKeep": "Egy jelszó van mentve. Hagyja üresen, ha meg akarja tartani.",
+        "tlsSkipVerify": "Tanúsítványellenőrzés kihagyása",
+        "tlsSkipVerifyDesc": "Elfogadja a szerver által mutatott bármilyen tanúsítványt. Csak tesztelési könyvtár esetén használja ezt, mivel bárki az út során elolvashatja a jelszavakat.",
+        "tlsCaCert": "CA-tanúsítvány",
+        "tlsCaCertDesc": "Illessze be a PEM tanúsítványt, amely aláírta a könyvtár tanúsítványát, ha az nem nyilvános CA-tól származik.",
+        "defaultRoles": "Alapértelmezett szerepkörök",
+        "defaultRolesDesc": "A Termix-szerepkörök, amelyeket a felhasználók automatikusan megkapnak belépéskor, ha ebből az könyvtárból származnak. A neveket vesszővel válaszd el.",
+        "roleMap": "Csoport szerepkörök",
+        "roleMapDesc": "Egy csoport:szerep soronként. A csoport lehet a cn vagy a teljes DN. A felhasználók bejelentkezéskor kapják meg a szerepet, amíg a csoport tagjai, és elveszítik, amikor kilépnek. Szükséges egy csoportkeresési alap."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "Jelentkezzen be LDAP- vagy Active Directory-felhasználónevével és jelszavával."
+      }
     }
   },
   "jobs": {

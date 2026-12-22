@@ -7248,7 +7248,6 @@
         }
       },
       "providers": {
-        "docsLink": "查看文档",
         "none": "未配置任何 SSO 提供商。",
         "add": "添加提供商",
         "edit": "编辑提供商",
@@ -7260,19 +7259,15 @@
         "type": "提供商类型",
         "enabled": "已启用",
         "enabledDesc": "在登录页面上显示此提供商的登录按钮。",
-        "dialogDesc": "连接身份提供商，以便用户可以使用它登录。",
         "sectionGeneral": "常规",
         "sectionCredentials": "客户端",
         "sectionClaims": "声明",
         "sectionAccess": "访问权限",
-        "save": "保存提供商",
-        "saving": "保存中...",
         "saved": "已保存",
         "saveFailed": "保存失败",
         "deleted": "已删除",
         "deleteFailed": "删除失败",
         "loadFailed": "加载 SSO 提供商失败",
-        "cancel": "取消",
         "copy": "复制",
         "copied": "已复制",
         "redirectUri": "重定向 URI",
@@ -9009,6 +9004,51 @@
       "awsEndpointLabel": "端点",
       "vaultUrlLabel": "保险库 URL",
       "filePick": "选择文件"
+    },
+    "ldap": {
+      "loginWithLdap": "使用 LDAP 登录",
+      "username": "LDAP 用户名",
+      "password": "LDAP 密码",
+      "permissions": {
+        "manage": {
+          "title": "管理 LDAP 目录",
+          "description": "添加、修改和删除用户可用于登录的 LDAP 目录。"
+        }
+      },
+      "providers": {
+        "namePlaceholder": "公司目录",
+        "sectionConnection": "连接",
+        "saved": "已保存",
+        "saveFailed": "保存失败"
+      },
+      "form": {
+        "name": "显示名称",
+        "server": "LDAP 主机",
+        "bindDn": "绑定 DN",
+        "bindPassword": "绑定密码",
+        "userSearchBase": "用户搜索基准",
+        "adminGroup": "管理员组",
+        "groupSearchBase": "组搜索基准",
+        "userSearchFilter": "用户搜索过滤器",
+        "usernameAttribute": "用户名属性",
+        "allowedUsers": "允许的用户"
+      },
+      "fields": {
+        "port": "端口",
+        "secretKeep": "密码已保存。留空以保留现有密码。",
+        "tlsSkipVerify": "跳过证书检查",
+        "tlsSkipVerifyDesc": "接受服务器提供的任何证书。仅对测试目录使用此选项，因为中间人可能会读取密码。",
+        "tlsCaCert": "CA 证书",
+        "tlsCaCertDesc": "如果目录证书不是由公共 CA 签发的，请粘贴签署该证书的 PEM 证书。",
+        "defaultRoles": "默认角色",
+        "defaultRolesDesc": "来自此目录的用户登录时获得的 Termix 角色。角色名称之间用逗号分隔。",
+        "roleMap": "组角色",
+        "roleMapDesc": "每行一个 组:角色。组可以是其 cn 或完整 DN。用户在组内时登录会获得该角色，离开组后则失去该角色。需要设置组搜索基准。"
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "使用 LDAP 或 Active Directory 用户名和密码登录。"
+      }
     }
   },
   "jobs": {

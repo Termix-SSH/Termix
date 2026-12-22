@@ -7385,7 +7385,6 @@
         }
       },
       "providers": {
-        "docsLink": "Bekyk dokumentasie",
         "none": "Geen SSO-lewerders is geïmplementeer nie.",
         "add": "Voeg lewerder by",
         "edit": "Wysig lewerder",
@@ -7397,19 +7396,15 @@
         "type": "Lewerder-tipe",
         "enabled": "Geaktiveer",
         "enabledDesc": "Wys 'n aanmeldknoppie vir hierdie lewerder op die aanmeldskerm.",
-        "dialogDesc": "Koppel 'n identiteitslewerder sodat gebruikers daarmee kan aanmeld.",
         "sectionGeneral": "Algemeen",
         "sectionCredentials": "Kliënt",
         "sectionClaims": "Aansprake",
         "sectionAccess": "Toegang",
-        "save": "Stoor lewerder",
-        "saving": "Stoor tans...",
         "saved": "Gestoor",
         "saveFailed": "Kon nie stoor nie",
         "deleted": "Verwyder",
         "deleteFailed": "Kon nie verwyder nie",
         "loadFailed": "Kon nie SSO-lewerders laai nie",
-        "cancel": "Kanselleer",
         "copy": "Kopieer",
         "copied": "Gekopieer",
         "redirectUri": "Herlei-URI",
@@ -9153,6 +9148,51 @@
       "awsEndpointLabel": "Eindpunt",
       "vaultUrlLabel": "Kluis-URL",
       "filePick": "Kies lêer"
+    },
+    "ldap": {
+      "loginWithLdap": "Teken aan met LDAP",
+      "username": "LDAP-gebruikersnaam",
+      "password": "LDAP-wagwoord",
+      "permissions": {
+        "manage": {
+          "title": "Bestuur LDAP-gidse",
+          "description": "Voeg, verander en verwyder die LDAP-gidse waarmee mense kan aanmeld."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Maatskappygids",
+        "sectionConnection": "Verbinding",
+        "saved": "Stoor",
+        "saveFailed": "Kon nie stoor nie"
+      },
+      "form": {
+        "name": "Vertoonnaam",
+        "server": "LDAP-bedienaar",
+        "bindDn": "Bind DN",
+        "bindPassword": "Bind-wagwoord",
+        "userSearchBase": "Gebruikersopsoekbasis",
+        "adminGroup": "Admin-groep",
+        "groupSearchBase": "Groepopsoekbasis",
+        "userSearchFilter": "Gebruikersopsoekfilter",
+        "usernameAttribute": "Gebruikersnaam-attribuut",
+        "allowedUsers": "Toegelaat gebruikers"
+      },
+      "fields": {
+        "port": "Poort",
+        "secretKeep": "'n Wagwoord is gestoor. Laat dit leeg om dit te behou.",
+        "tlsSkipVerify": "Slaan sertifikaatkontrole oor",
+        "tlsSkipVerifyDesc": "Aanvaar enige sertifikaat wat die bedienaar wys. Gebruik slegs vir 'n toetsgids, aangesien enigiemand in die middel die wagwoorde kan lees.",
+        "tlsCaCert": "CA-sertifikaat",
+        "tlsCaCertDesc": "Plak die PEM-sertifikaat wat jou gids se sertifikaat geteken het, as dit nie van 'n openbare CA is nie.",
+        "defaultRoles": "Verstekrolle",
+        "defaultRolesDesc": "Termix-rolle wat elke gebruiker uit hierdie gids kry wanneer hulle aanmeld. Skei name met kommas.",
+        "roleMap": "Groeperolle",
+        "roleMapDesc": "Een groep:rol per lyn. Die groep kan sy cn of volle DN wees. Gebruikers kry die rol tydens aanmelding terwyl hulle in die groep is, en verloor dit sodra hulle verlaat. Vereis 'n groepsoekbasis."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "Meld aan met jou LDAP- of Active Directory-gebruikersnaam en wagwoord."
+      }
     }
   },
   "jobs": {

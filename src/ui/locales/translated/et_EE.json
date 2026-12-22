@@ -7385,7 +7385,6 @@
         }
       },
       "providers": {
-        "docsLink": "Vaata dokumentatsiooni",
         "none": "SSO-pakkujaid pole konfigureeritud.",
         "add": "Lisa pakkuja",
         "edit": "Muuda pakkuja",
@@ -7397,19 +7396,15 @@
         "type": "Pakkuja tüüp",
         "enabled": "Lubatud",
         "enabledDesc": "Kuva selle pakkuja sisselogimisnupp sisselogimise ekraanil.",
-        "dialogDesc": "Ühenda identiteedipakkuja, et kasutajad saaksid sellega sisse logida.",
         "sectionGeneral": "Üldine",
         "sectionCredentials": "Klient",
         "sectionClaims": "Nõuded",
         "sectionAccess": "Juurdepääs",
-        "save": "Salvesta pakkuja",
-        "saving": "Salvestamine...",
         "saved": "Salvestatud",
         "saveFailed": "Salvestamine ebaõnnestus",
         "deleted": "Kustutatud",
         "deleteFailed": "Kustutamine ebaõnnestus",
         "loadFailed": "SSO-pakkujate laadimine ebaõnnestus",
-        "cancel": "Tühista",
         "copy": "Kopeeri",
         "copied": "Kopeeritud",
         "redirectUri": "Ümbersuunamise URI",
@@ -9152,6 +9147,51 @@
       "awsEndpointLabel": "Lõpp-punkt",
       "vaultUrlLabel": "Vaulti URL",
       "filePick": "Vali fail"
+    },
+    "ldap": {
+      "loginWithLdap": "Logi sisse läbi LDAP",
+      "username": "LDAP kasutajanimi",
+      "password": "LDAP parool",
+      "permissions": {
+        "manage": {
+          "title": "LDAP-kataloogide haldamine",
+          "description": "Lisa, muuda ja eemalda LDAP-kataloogid, mille kaudu kasutajad sisse logida saavad."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Ettevõtte kataloog",
+        "sectionConnection": "Ühendus",
+        "saved": "Salvestatud",
+        "saveFailed": "Salvestamine ebaõnnestus"
+      },
+      "form": {
+        "name": "Kuvamine nimi",
+        "server": "LDAP peremeesmasin",
+        "bindDn": "Bind DN",
+        "bindPassword": "Bind parool",
+        "userSearchBase": "Kasutaja otsingu baas",
+        "adminGroup": "Administraatorite rühm",
+        "groupSearchBase": "Rühma otsingu baas",
+        "userSearchFilter": "Kasutaja otsingu filter",
+        "usernameAttribute": "Kasutajanime atribuut",
+        "allowedUsers": "Lubatud kasutajad"
+      },
+      "fields": {
+        "port": "Port",
+        "secretKeep": "Parool on salvestatud. Jäta see tühjaks, et see säilitada.",
+        "tlsSkipVerify": "Jäta sertifikaadi kontroll vahele",
+        "tlsSkipVerifyDesc": "Nõustu serveri poolt esitatud mis tahes sertifikaadiga. Kasuta seda ainult testkataloogi puhul, kuna keskmehetõrke rünnaku korral saaks keegi paroolide lugemist jälgida.",
+        "tlsCaCert": "CA sertifikaat",
+        "tlsCaCertDesc": "Kui kataloogi sertifikaati ei ole allkirjastanud avalik CA, kopeeri siia selle sertifikaati allkirjastanud PEM-sertifikaat.",
+        "defaultRoles": "Vaikimisi rollid",
+        "defaultRolesDesc": "Termixi rollid, mida iga selle kataloogi kasutaja sisselogimisel saab. Eralda nimed koma abil.",
+        "roleMap": "Grupi rollid",
+        "roleMapDesc": "Üks rida rühma:roll. Rühm võib olla selle cn või täielik DN. Kasutajad saavad rolli sisselogimisel, kui nad on rühmas, ja kaotavad selle, kui nad lahkuvad. Nõuab rühma otsingu baasi."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "Logi sisse oma LDAP või Active Directory kasutajanime ja parooliga."
+      }
     }
   },
   "jobs": {

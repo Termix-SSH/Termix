@@ -7659,7 +7659,6 @@
         }
       },
       "providers": {
-        "docsLink": "Zobraziť dokumentáciu",
         "none": "Nie sú nakonfigurovaní žiadni poskytovatelia SSO.",
         "add": "Pridať poskytovateľa",
         "edit": "Upraviť poskytovateľa",
@@ -7671,19 +7670,15 @@
         "type": "Typ poskytovateľa",
         "enabled": "Povolené",
         "enabledDesc": "Zobraziť tlačidlo na prihlásenie pre tohto poskytovateľa na prihlasovacej obrazovke.",
-        "dialogDesc": "Pripojte poskytovateľa identity, aby sa používatelia mohli prihlásiť cez neho.",
         "sectionGeneral": "Všeobecné",
         "sectionCredentials": "Klient",
         "sectionClaims": "Claims",
         "sectionAccess": "Prístup",
-        "save": "Uložiť poskytovateľa",
-        "saving": "Ukladá sa...",
         "saved": "Uložené",
         "saveFailed": "Uloženie zlyhalo",
         "deleted": "Odstránené",
         "deleteFailed": "Odstránenie zlyhalo",
         "loadFailed": "Načítanie poskytovateľov SSO zlyhalo",
-        "cancel": "Zrušiť",
         "copy": "Kopírovať",
         "copied": "Skopírované",
         "redirectUri": "URI presmerovania",
@@ -9440,6 +9435,51 @@
       "awsEndpointLabel": "Koncový bod",
       "vaultUrlLabel": "URL vaultu",
       "filePick": "Vybrať súbor"
+    },
+    "ldap": {
+      "loginWithLdap": "Prihlásiť sa pomocou LDAP",
+      "username": "LDAP používateľské meno",
+      "password": "LDAP heslo",
+      "permissions": {
+        "manage": {
+          "title": "Spravovať LDAP adresáre",
+          "description": "Pridávajte, meníte a odstraňujte LDAP adresáre, pomocou ktorých sa môžu používatelia prihlásiť."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Firemný adresár",
+        "sectionConnection": "Pripojenie",
+        "saved": "Uložené",
+        "saveFailed": "Uloženie zlyhalo"
+      },
+      "form": {
+        "name": "Zobrazované meno",
+        "server": "LDAP hostiteľ",
+        "bindDn": "Bind DN",
+        "bindPassword": "Bind heslo",
+        "userSearchBase": "Základ vyhľadávania používateľov",
+        "adminGroup": "Skupina administrátorov",
+        "groupSearchBase": "Základ vyhľadávania skupín",
+        "userSearchFilter": "Filter vyhľadávania používateľov",
+        "usernameAttribute": "Atribút používateľského mena",
+        "allowedUsers": "Povolení používatelia"
+      },
+      "fields": {
+        "port": "Port",
+        "secretKeep": "Heslo je uložené. Nechajte toto pole prázdne, aby ste ho zachovali.",
+        "tlsSkipVerify": "Preskočiť overenie certifikátu",
+        "tlsSkipVerifyDesc": "Prijať akýkoľvek certifikát, ktorý server zobrazí. Používajte to len pre testovací adresár, pretože ktokoľvek medzi vami by mohol čítať heslá.",
+        "tlsCaCert": "CA certifikát",
+        "tlsCaCertDesc": "Vložte PEM certifikát, ktorý podpísal certifikát vášho adresára, ak nie je od verejnej CA.",
+        "defaultRoles": "Predvolené role",
+        "defaultRolesDesc": "Termix role, ktoré získa každý používateľ z tohto adresára pri prihlásení. Mená oddelte čiarkami.",
+        "roleMap": "Roly skupín",
+        "roleMapDesc": "Jedna skupina:rola na riadok. Skupina môže byť jej cn alebo úplné DN. Používatelia získajú rolu pri prihlásení, kým sú v skupine, a stratia ju, ak ju opustia. Vyžaduje sa základ pre vyhľadávanie skupín."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "Prihláste sa pomocou svojho používateľského mena a hesla z LDAP alebo Active Directory."
+      }
     }
   },
   "jobs": {

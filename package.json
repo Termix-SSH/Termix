@@ -92,6 +92,7 @@
     "jpeg-js": "^0.4.4",
     "jsonwebtoken": "^9.0.3",
     "kdbxweb": "^2.1.1",
+    "ldapts": "^9.3.6",
     "multer": "^2.5.0",
     "mysql2": "^3.24.6",
     "nanoid": "^6.0.2",

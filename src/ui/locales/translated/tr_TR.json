@@ -7385,7 +7385,6 @@
         }
       },
       "providers": {
-        "docsLink": "Dokümanları görüntüle",
         "none": "Hiçbir SSO sağlayıcısı yapılandırılmadı.",
         "add": "Sağlayıcı Ekle",
         "edit": "Sağlayıcıyı Düzenle",
@@ -7397,19 +7396,15 @@
         "type": "Sağlayıcı Türü",
         "enabled": "Etkin",
         "enabledDesc": "Giriş ekranında bu sağlayıcı için bir giriş butonu göster.",
-        "dialogDesc": "Kullanıcıların giriş yapabilmesi için bir kimlik sağlayıcısı bağla.",
         "sectionGeneral": "Genel",
         "sectionCredentials": "İstemci",
         "sectionClaims": "İddialar",
         "sectionAccess": "Erişim",
-        "save": "Sağlayıcıyı Kaydet",
-        "saving": "Kaydediliyor...",
         "saved": "Kaydedildi",
         "saveFailed": "Kaydetme başarısız oldu",
         "deleted": "Silindi",
         "deleteFailed": "Silme başarısız oldu",
         "loadFailed": "SSO sağlayıcıları yüklenemedi",
-        "cancel": "İptal",
         "copy": "Kopyala",
         "copied": "Kopyalandı",
         "redirectUri": "Yönlendirme URI'si",
@@ -9153,6 +9148,51 @@
       "awsEndpointLabel": "Uç nokta",
       "vaultUrlLabel": "Kasa URL'si",
       "filePick": "Dosya seç"
+    },
+    "ldap": {
+      "loginWithLdap": "LDAP ile giriş yap",
+      "username": "LDAP Kullanıcı Adı",
+      "password": "LDAP Şifresi",
+      "permissions": {
+        "manage": {
+          "title": "LDAP dizinlerini yönet",
+          "description": "Kullanıcıların giriş yapabildiği LDAP dizinlerini ekle, değiştir ve kaldır."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Şirket dizini",
+        "sectionConnection": "Bağlantı",
+        "saved": "Kaydedildi",
+        "saveFailed": "Kaydetme başarısız oldu"
+      },
+      "form": {
+        "name": "Görüntüleme Adı",
+        "server": "LDAP Sunucusu",
+        "bindDn": "Bağlantı DN'si",
+        "bindPassword": "Bağlantı Şifresi",
+        "userSearchBase": "Kullanıcı Arama Temeli",
+        "adminGroup": "Yönetici Grubu",
+        "groupSearchBase": "Grup Arama Temeli",
+        "userSearchFilter": "Kullanıcı Arama Filtresi",
+        "usernameAttribute": "Kullanıcı Adı Özelliği",
+        "allowedUsers": "İzin Verilen Kullanıcılar"
+      },
+      "fields": {
+        "port": "Port",
+        "secretKeep": "Bir şifre kaydedildi. Korumak için bu alanı boş bırakın.",
+        "tlsSkipVerify": "Sertifika kontrolünü atla",
+        "tlsSkipVerifyDesc": "Sunucunun gösterdiği herhangi bir sertifikayı kabul et. Bu seçeneği yalnızca test dizinleri için kullanın, çünkü aradaki herkes şifreleri okuyabilir.",
+        "tlsCaCert": "CA sertifikası",
+        "tlsCaCertDesc": "Dizin sertifikanızın bir genel CA tarafından imzalanmadığı durumda, onu imzalayan PEM sertifikasını yapıştırın.",
+        "defaultRoles": "Varsayılan roller",
+        "defaultRolesDesc": "Bu dizinden giriş yapan her kullanıcının Termix'te aldığı roller. İsimleri virgülle ayırın.",
+        "roleMap": "Grup rolleri",
+        "roleMapDesc": "Her satırda bir grup:rol. Grup, cn veya tam DN olabilir. Kullanıcılar grupta olduklarında girişte rolü alır, gruptan çıkınca kaybeder. Bir grup arama tabanı gerektirir."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "LDAP veya Active Directory kullanıcı adınız ve şifrenizle giriş yapın."
+      }
     }
   },
   "jobs": {

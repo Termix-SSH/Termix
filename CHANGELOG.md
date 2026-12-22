@@ -55,6 +55,7 @@
 - Quick Connect looks like the host form, with Connection and Authentication cards and its connect buttons on top
 - Host metrics can send a process TERM, KILL, HUP, INT, STOP or CONT from its row menu, after asking first
 - A Secret manager choice on hosts and credentials, with sources added under Credentials and items picked from a list
+- LDAP and Active Directory sign in on every install, set up in the same list as single sign-on under Server, Login. A test says whether the connection, TLS, the bind or the search failed, and StartTLS and your own CA certificate are supported. Existing directories and linked accounts keep working
 - SSH certificate login for HashiCorp Vault, OpenBao and step-ca on every install, with the certificate authority picked by a profile
 - Secret managers on every install: a password, key or username can be a reference that 1Password, Bitwarden, Vaultwarden, HashiCorp Vault, OpenBao, Infisical, KeePass, AWS Secrets Manager, Azure Key Vault or Google Cloud Secret Manager answers when you connect
 

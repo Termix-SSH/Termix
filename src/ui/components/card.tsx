@@ -22,6 +22,11 @@ export function useInCard(): boolean {
   return React.useContext(CardContext) !== null;
 }
 
+/** For a page opened from inside a card, whose own cards draw their boxes. */
+export function OutsideCard({ children }: { children: React.ReactNode }) {
+  return <CardContext.Provider value={null}>{children}</CardContext.Provider>;
+}
+
 /** True inside a flush Card, so a list there draws no box of its own. */
 export function useFlushCard(): boolean {
   return React.useContext(CardContext)?.flush ?? false;

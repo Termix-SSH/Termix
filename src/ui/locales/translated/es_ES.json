@@ -7522,7 +7522,6 @@
         }
       },
       "providers": {
-        "docsLink": "Ver documentación",
         "none": "No hay proveedores de SSO configurados.",
         "add": "Añadir proveedor",
         "edit": "Editar proveedor",
@@ -7534,19 +7533,15 @@
         "type": "Tipo de proveedor",
         "enabled": "Habilitado",
         "enabledDesc": "Mostrar un botón de inicio de sesión para este proveedor en la pantalla de acceso.",
-        "dialogDesc": "Conecta un proveedor de identidad para que los usuarios puedan iniciar sesión con él.",
         "sectionGeneral": "General",
         "sectionCredentials": "Cliente",
         "sectionClaims": "Claims",
         "sectionAccess": "Acceso",
-        "save": "Guardar proveedor",
-        "saving": "Guardando...",
         "saved": "Guardado",
         "saveFailed": "Error al guardar",
         "deleted": "Eliminado",
         "deleteFailed": "Error al eliminar",
         "loadFailed": "Error al cargar los proveedores de SSO",
-        "cancel": "Cancelar",
         "copy": "Copiar",
         "copied": "Copiado",
         "redirectUri": "URI de redirección",
@@ -9297,6 +9292,51 @@
       "awsEndpointLabel": "Punto de conexión",
       "vaultUrlLabel": "URL de la bóveda",
       "filePick": "Seleccionar archivo"
+    },
+    "ldap": {
+      "loginWithLdap": "Iniciar sesión con LDAP",
+      "username": "Nombre de usuario de LDAP",
+      "password": "Contraseña de LDAP",
+      "permissions": {
+        "manage": {
+          "title": "Administrar directorios LDAP",
+          "description": "Añadir, modificar y eliminar los directorios LDAP con los que las personas pueden iniciar sesión."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Directorio de la empresa",
+        "sectionConnection": "Conexión",
+        "saved": "Guardado",
+        "saveFailed": "Error al guardar"
+      },
+      "form": {
+        "name": "Nombre para mostrar",
+        "server": "Host de LDAP",
+        "bindDn": "DN de enlace",
+        "bindPassword": "Contraseña de enlace",
+        "userSearchBase": "Base de búsqueda de usuarios",
+        "adminGroup": "Grupo de administradores",
+        "groupSearchBase": "Base de búsqueda de grupos",
+        "userSearchFilter": "Filtro de búsqueda de usuarios",
+        "usernameAttribute": "Atributo de nombre de usuario",
+        "allowedUsers": "Usuarios permitidos"
+      },
+      "fields": {
+        "port": "Puerto",
+        "secretKeep": "Se ha guardado una contraseña. Déjalo vacío para conservarla.",
+        "tlsSkipVerify": "Omitir verificación de certificado",
+        "tlsSkipVerifyDesc": "Aceptar cualquier certificado que muestre el servidor. Úsalo solo para un directorio de prueba, ya que cualquiera en el medio podría leer las contraseñas.",
+        "tlsCaCert": "Certificado de CA",
+        "tlsCaCertDesc": "Pega el certificado PEM que firmó el certificado de tu directorio si no proviene de una CA pública.",
+        "defaultRoles": "Roles predeterminados",
+        "defaultRolesDesc": "Los roles de Termix que recibe cada usuario de este directorio al iniciar sesión. Separa los nombres con comas.",
+        "roleMap": "Roles de grupo",
+        "roleMapDesc": "Un grupo:rol por línea. El grupo puede ser su cn o su DN completo. Los usuarios obtienen el rol al iniciar sesión mientras pertenecen al grupo y lo pierden al salir. Requiere una base de búsqueda de grupos."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "Inicia sesión con tu nombre de usuario y contraseña de LDAP o Active Directory."
+      }
     }
   },
   "jobs": {

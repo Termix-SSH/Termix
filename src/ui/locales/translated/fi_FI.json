@@ -7385,7 +7385,6 @@
         }
       },
       "providers": {
-        "docsLink": "Näytä dokumentaatio",
         "none": "SSO-palveluita ei ole määritetty.",
         "add": "Lisää palvelu",
         "edit": "Muokkaa palvelua",
@@ -7397,19 +7396,15 @@
         "type": "Palvelun tyyppi",
         "enabled": "Käytössä",
         "enabledDesc": "Näytä kirjautumisnappi tälle palvelulle kirjautumisnäytössä.",
-        "dialogDesc": "Yhdistä identiteettipalvelu, jotta käyttäjät voivat kirjautua sisään sillä.",
         "sectionGeneral": "Yleiset",
         "sectionCredentials": "Asiakas",
         "sectionClaims": "Väitteet",
         "sectionAccess": "Pääsy",
-        "save": "Tallenna palvelu",
-        "saving": "Tallennetaan...",
         "saved": "Tallennettu",
         "saveFailed": "Tallennus epäonnistui",
         "deleted": "Poistettu",
         "deleteFailed": "Poisto epäonnistui",
         "loadFailed": "SSO-palveluiden lataus epäonnistui",
-        "cancel": "Peruuta",
         "copy": "Kopioi",
         "copied": "Kopioitu",
         "redirectUri": "Uudelleenohjaus-URI",
@@ -9153,6 +9148,51 @@
       "awsEndpointLabel": "Päätepiste",
       "vaultUrlLabel": "Salvan URL",
       "filePick": "Valitse tiedosto"
+    },
+    "ldap": {
+      "loginWithLdap": "Kirjaudu sisään LDAP:lla",
+      "username": "LDAP-käyttäjätunnus",
+      "password": "LDAP-salasana",
+      "permissions": {
+        "manage": {
+          "title": "Hallitse LDAP-hakemistoja",
+          "description": "Lisää, muokkaa ja poista LDAP-hakemistoja, joilla käyttäjät voivat kirjautua sisään."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Yrityshakemisto",
+        "sectionConnection": "Yhteys",
+        "saved": "Tallennettu",
+        "saveFailed": "Tallennus epäonnistui"
+      },
+      "form": {
+        "name": "Näyttönimi",
+        "server": "LDAP-palvelin",
+        "bindDn": "Bind DN",
+        "bindPassword": "Bind-salasana",
+        "userSearchBase": "Käyttäjien hakujuuri",
+        "adminGroup": "Ylläpitäjäryhmä",
+        "groupSearchBase": "Ryhmien hakujuuri",
+        "userSearchFilter": "Käyttäjien haku suodatin",
+        "usernameAttribute": "Käyttäjätunnuksen attribuutti",
+        "allowedUsers": "Sallitut käyttäjät"
+      },
+      "fields": {
+        "port": "Portti",
+        "secretKeep": "Salasana on tallennettu. Jätä tämä tyhjäksi säilyttääksesi sen.",
+        "tlsSkipVerify": "Ohita varmenteen tarkistus",
+        "tlsSkipVerifyDesc": "Hyväksy palvelimen näyttämä varmenteesta riippumatta. Käytä tätä vain testihakemistossa, koska välikäyttäjä voi lukea salasanat.",
+        "tlsCaCert": "CA-varmenne",
+        "tlsCaCertDesc": "Liitä PEM-varmenne, joka on allekirjoittanut hakemistosi varmenteen, jos se ei ole julkiselta CA:ltä.",
+        "defaultRoles": "Oletusroolit",
+        "defaultRolesDesc": "Termix-roolit, jotka jokainen tämän hakemiston käyttäjä saa kirjautuessaan. Erota nimet pilkuilla.",
+        "roleMap": "Ryhmäroolit",
+        "roleMapDesc": "Yksi ryhmä:rooli per rivi. Ryhmä voi olla sen cn tai täydellinen DN. Käyttäjät saavat roolin kirjautuessaan, kun he ovat ryhmässä, ja menettävät sen poistuessaan ryhmästä. Vaatii ryhmähakemisen perustan."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "Kirjaudu sisään LDAP- tai Active Directory-käyttäjätunnuksella ja salasanalla."
+      }
     }
   },
   "jobs": {

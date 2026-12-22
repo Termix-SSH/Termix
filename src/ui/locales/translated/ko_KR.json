@@ -7248,7 +7248,6 @@
         }
       },
       "providers": {
-        "docsLink": "문서 보기",
         "none": "구성된 SSO 공급자가 없습니다.",
         "add": "공급자 추가",
         "edit": "공급자 수정",
@@ -7260,19 +7259,15 @@
         "type": "공급자 유형",
         "enabled": "활성화됨",
         "enabledDesc": "로그인 화면에 이 공급자의 로그인 버튼을 표시합니다.",
-        "dialogDesc": "사용자가 로그인할 수 있도록 인증 공급자를 연결합니다.",
         "sectionGeneral": "일반",
         "sectionCredentials": "클라이언트",
         "sectionClaims": "클레임",
         "sectionAccess": "접근",
-        "save": "공급자 저장",
-        "saving": "저장 중...",
         "saved": "저장됨",
         "saveFailed": "저장 실패",
         "deleted": "삭제됨",
         "deleteFailed": "삭제 실패",
         "loadFailed": "SSO 공급자 로드 실패",
-        "cancel": "취소",
         "copy": "복사",
         "copied": "복사됨",
         "redirectUri": "리디렉션 URI",
@@ -9009,6 +9004,51 @@
       "awsEndpointLabel": "엔드포인트",
       "vaultUrlLabel": "Vault URL",
       "filePick": "파일 선택"
+    },
+    "ldap": {
+      "loginWithLdap": "LDAP로 로그인",
+      "username": "LDAP 사용자 이름",
+      "password": "LDAP 비밀번호",
+      "permissions": {
+        "manage": {
+          "title": "LDAP 디렉토리 관리",
+          "description": "사용자가 로그인할 수 있는 LDAP 디렉토리를 추가, 변경 및 제거합니다."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "회사 디렉토리",
+        "sectionConnection": "연결",
+        "saved": "저장됨",
+        "saveFailed": "저장에 실패했습니다"
+      },
+      "form": {
+        "name": "표시 이름",
+        "server": "LDAP 호스트",
+        "bindDn": "바인딩 DN",
+        "bindPassword": "바인딩 비밀번호",
+        "userSearchBase": "사용자 검색 기본 경로",
+        "adminGroup": "관리자 그룹",
+        "groupSearchBase": "그룹 검색 기본 경로",
+        "userSearchFilter": "사용자 검색 필터",
+        "usernameAttribute": "사용자 이름 속성",
+        "allowedUsers": "허용된 사용자"
+      },
+      "fields": {
+        "port": "포트",
+        "secretKeep": "비밀번호가 저장되어 있습니다. 유지하려면 비워두세요.",
+        "tlsSkipVerify": "인증서 확인 건너뛰기",
+        "tlsSkipVerifyDesc": "서버가 제공하는 모든 인증서를 허용합니다. 중간자가 비밀번호를 읽을 수 있으므로 테스트 디렉토리에서만 사용하세요.",
+        "tlsCaCert": "CA 인증서",
+        "tlsCaCertDesc": "디렉토리 인증서가 공개 CA에서 발급되지 않은 경우, 해당 인증서에 서명한 PEM 인증서를 붙여넣으세요.",
+        "defaultRoles": "기본 역할",
+        "defaultRolesDesc": "이 디렉토리의 사용자가 로그인할 때 Termix에서 부여하는 기본 역할입니다. 이름은 쉼표로 구분하세요.",
+        "roleMap": "그룹 역할",
+        "roleMapDesc": "한 줄에 그룹:역할 하나씩 작성합니다. 그룹은 cn 또는 전체 DN일 수 있습니다. 사용자는 로그인 시 해당 그룹에 속해 있으면 역할을 부여받으며, 그룹을 떠날 때 역할을 잃습니다. 그룹 검색 베이스가 필요합니다."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "LDAP 또는 Active Directory 사용자 이름과 비밀번호로 로그인합니다."
+      }
     }
   },
   "jobs": {

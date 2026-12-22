@@ -7522,7 +7522,6 @@
         }
       },
       "providers": {
-        "docsLink": "Apskatīt dokumentāciju",
         "none": "Nav konfigurēti SSO pakalpojumu sniedzēji.",
         "add": "Pievienot pakalpojumu sniedzēju",
         "edit": "Rediģēt pakalpojumu sniedzēju",
@@ -7534,19 +7533,15 @@
         "type": "Pakalpojumu sniedzēja tips",
         "enabled": "Iespējots",
         "enabledDesc": "Rādīt pieteikšanās pogu šim pakalpojumu sniedzējam pieteikšanās ekrānā.",
-        "dialogDesc": "Sasaistiet identitātes pakalpojumu sniedzēju, lai lietotāji varētu pieteikties, izmantojot to.",
         "sectionGeneral": "Vispārīgi",
         "sectionCredentials": "Klients",
         "sectionClaims": "Pretendijas",
         "sectionAccess": "Piekļuve",
-        "save": "Saglabāt pakalpojumu sniedzēju",
-        "saving": "Saglabā...",
         "saved": "Saglabāts",
         "saveFailed": "Neizdevās saglabāt",
         "deleted": "Dzēsts",
         "deleteFailed": "Neizdevās dzēst",
         "loadFailed": "Neizdevās ielādēt SSO pakalpojumu sniedzējus",
-        "cancel": "Atcelt",
         "copy": "Kopēt",
         "copied": "Kopēts",
         "redirectUri": "Pārvirzīšanas URI",
@@ -9297,6 +9292,51 @@
       "awsEndpointLabel": "Galapunkts",
       "vaultUrlLabel": "Kartes URL",
       "filePick": "Izvēlieties failu"
+    },
+    "ldap": {
+      "loginWithLdap": "Pieteikties ar LDAP",
+      "username": "LDAP lietotājvārds",
+      "password": "LDAP parole",
+      "permissions": {
+        "manage": {
+          "title": "Pārvaldīt LDAP katalogus",
+          "description": "Pievienot, mainīt un noņemt LDAP katalogus, ar kuriem lietotāji var pieteikties."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Uzņēmuma katalogs",
+        "sectionConnection": "Savienojums",
+        "saved": "Saglabāts",
+        "saveFailed": "Neizdevās saglabāt"
+      },
+      "form": {
+        "name": "Attēlojamais nosaukums",
+        "server": "LDAP resursdators",
+        "bindDn": "Sasaistes DN",
+        "bindPassword": "Sasaistes parole",
+        "userSearchBase": "Lietotāju meklēšanas bāze",
+        "adminGroup": "Administratoru grupa",
+        "groupSearchBase": "Grupu meklēšanas bāze",
+        "userSearchFilter": "Lietotāju meklēšanas filtrs",
+        "usernameAttribute": "Lietotājvārda atribūts",
+        "allowedUsers": "Atļautie lietotāji"
+      },
+      "fields": {
+        "port": "Ports",
+        "secretKeep": "Parole ir saglabāta. Atstājiet tukšu, lai to saglabātu.",
+        "tlsSkipVerify": "Izlaist sertifikāta pārbaudi",
+        "tlsSkipVerifyDesc": "Pieņemt jebkuru sertifikātu, ko parāda servers. Izmantojiet to tikai testēšanas katalogam, jo jebkurš starpnieks varētu nolasīt paroles.",
+        "tlsCaCert": "CA sertifikāts",
+        "tlsCaCertDesc": "Ielīmējiet PEM sertifikātu, kas parakstīja jūsu kataloga sertifikātu, ja tas nav no publiskas CA.",
+        "defaultRoles": "Standarta lomas",
+        "defaultRolesDesc": "Termix lomas, kuras saņem katrs lietotājs no šīs adresesgrāmatas, pierakstoties. Nosaukumus atdaliet ar komatiem.",
+        "roleMap": "Grupu lomas",
+        "roleMapDesc": "Viena grupa:loma katrā rindā. Grupa var būt tās cn vai pilns DN. Lietotāji iegūst lomu pieteikšanās brīdī, kamēr viņi atrodas grupā, un zaudē to, tiklīdz to atstāj. Nepieciešama grupas meklēšanas bāze."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "Pieslēdzieties, izmantojot savu LDAP vai Active Directory lietotājvārdu un paroli."
+      }
     }
   },
   "jobs": {

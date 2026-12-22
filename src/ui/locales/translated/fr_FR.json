@@ -7522,7 +7522,6 @@
         }
       },
       "providers": {
-        "docsLink": "Voir la documentation",
         "none": "Aucun fournisseur SSO configuré.",
         "add": "Ajouter un fournisseur",
         "edit": "Modifier le fournisseur",
@@ -7534,19 +7533,15 @@
         "type": "Type de fournisseur",
         "enabled": "Activé",
         "enabledDesc": "Afficher un bouton de connexion pour ce fournisseur sur l'écran de connexion.",
-        "dialogDesc": "Connectez un fournisseur d'identité pour permettre aux utilisateurs de se connecter avec celui-ci.",
         "sectionGeneral": "Général",
         "sectionCredentials": "Client",
         "sectionClaims": "Assertions",
         "sectionAccess": "Accès",
-        "save": "Enregistrer le fournisseur",
-        "saving": "Enregistrement...",
         "saved": "Enregistré",
         "saveFailed": "Échec de l'enregistrement",
         "deleted": "Supprimé",
         "deleteFailed": "Échec de la suppression",
         "loadFailed": "Échec du chargement des fournisseurs SSO",
-        "cancel": "Annuler",
         "copy": "Copier",
         "copied": "Copié",
         "redirectUri": "URI de redirection",
@@ -9297,6 +9292,51 @@
       "awsEndpointLabel": "Point de terminaison",
       "vaultUrlLabel": "URL du coffre-fort",
       "filePick": "Sélectionner un fichier"
+    },
+    "ldap": {
+      "loginWithLdap": "Se connecter avec LDAP",
+      "username": "Nom d'utilisateur LDAP",
+      "password": "Mot de passe LDAP",
+      "permissions": {
+        "manage": {
+          "title": "Gérer les annuaires LDAP",
+          "description": "Ajouter, modifier et supprimer les annuaires LDAP avec lesquels les utilisateurs peuvent se connecter."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Annuaire de l'entreprise",
+        "sectionConnection": "Connexion",
+        "saved": "Enregistré",
+        "saveFailed": "Échec de l'enregistrement"
+      },
+      "form": {
+        "name": "Nom affiché",
+        "server": "Hôte LDAP",
+        "bindDn": "DN de liaison",
+        "bindPassword": "Mot de passe de liaison",
+        "userSearchBase": "Base de recherche d'utilisateurs",
+        "adminGroup": "Groupe d'administrateurs",
+        "groupSearchBase": "Base de recherche de groupes",
+        "userSearchFilter": "Filtre de recherche d'utilisateurs",
+        "usernameAttribute": "Attribut de nom d'utilisateur",
+        "allowedUsers": "Utilisateurs autorisés"
+      },
+      "fields": {
+        "port": "Port",
+        "secretKeep": "Un mot de passe est enregistré. Laissez ce champ vide pour le conserver.",
+        "tlsSkipVerify": "Ignorer la vérification du certificat",
+        "tlsSkipVerifyDesc": "Accepter tout certificat présenté par le serveur. À utiliser uniquement pour un annuaire de test, car toute personne intermédiaire pourrait lire les mots de passe.",
+        "tlsCaCert": "Certificat CA",
+        "tlsCaCertDesc": "Collez le certificat PEM qui a signé le certificat de votre annuaire s'il ne provient pas d'une autorité de certification publique.",
+        "defaultRoles": "Rôles par défaut",
+        "defaultRolesDesc": "Rôles Termix attribués à chaque utilisateur de ce répertoire lors de la connexion. Séparez les noms par des virgules.",
+        "roleMap": "Rôles de groupe",
+        "roleMapDesc": "Une ligne par groupe:rôle. Le groupe peut être son cn ou son DN complet. Les utilisateurs obtiennent le rôle lors de la connexion tant qu'ils font partie du groupe, et le perdent dès qu'ils en sortent. Nécessite une base de recherche de groupe."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "Connectez-vous avec votre nom d'utilisateur et votre mot de passe LDAP ou Active Directory."
+      }
     }
   },
   "jobs": {

@@ -133,7 +133,7 @@ describe(`${manifest.id} activate`, () => {
     fireEvent.change(screen.getByPlaceholderText("your-client-id"), {
       target: { value: "termix" },
     });
-    fireEvent.click(screen.getByText(locales.providers.save));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(post).toHaveBeenCalled());
     const [path, body] = post.mock.calls[0] as unknown as [
       string,
@@ -163,11 +163,11 @@ describe(`${manifest.id} activate`, () => {
       api: { get, put } as never,
     });
     rendered.renderSettingsComponent("providers");
-    fireEvent.click(await screen.findByTitle(locales.providers.edit));
+    fireEvent.click(await screen.findByLabelText(locales.providers.edit));
     fireEvent.change(await screen.findByDisplayValue("admins"), {
       target: { value: "" },
     });
-    fireEvent.click(screen.getByText(locales.providers.save));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(put).toHaveBeenCalled());
     const [path, body] = put.mock.calls[0] as unknown as [
       string,
@@ -197,11 +197,11 @@ describe(`${manifest.id} activate`, () => {
       api: { get, put } as never,
     });
     rendered.renderSettingsComponent("providers");
-    fireEvent.click(await screen.findByTitle(locales.providers.edit));
+    fireEvent.click(await screen.findByLabelText(locales.providers.edit));
     fireEvent.change(await screen.findByDisplayValue(/a@x.test/), {
       target: { value: "a@x.test" },
     });
-    fireEvent.click(screen.getByText(locales.providers.save));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(put).toHaveBeenCalled());
     const [, body] = put.mock.calls[0] as unknown as [
       string,

@@ -7248,7 +7248,6 @@
         }
       },
       "providers": {
-        "docsLink": "ドキュメントを表示",
         "none": "SSO プロバイダが設定されていません。",
         "add": "プロバイダを追加",
         "edit": "プロバイダを編集",
@@ -7260,19 +7259,15 @@
         "type": "プロバイダの種類",
         "enabled": "有効",
         "enabledDesc": "ログイン画面にこのプロバイダのサインインボタンを表示します。",
-        "dialogDesc": "アイデンティティプロバイダを接続し、ユーザーがそれを使ってサインインできるようにします。",
         "sectionGeneral": "一般",
         "sectionCredentials": "クライアント",
         "sectionClaims": "クレーム",
         "sectionAccess": "アクセス",
-        "save": "プロバイダを保存",
-        "saving": "保存中...",
         "saved": "保存しました",
         "saveFailed": "保存に失敗しました",
         "deleted": "削除しました",
         "deleteFailed": "削除に失敗しました",
         "loadFailed": "SSO プロバイダの読み込みに失敗しました",
-        "cancel": "キャンセル",
         "copy": "コピー",
         "copied": "コピーしました",
         "redirectUri": "リダイレクト URI",
@@ -9009,6 +9004,51 @@
       "awsEndpointLabel": "エンドポイント",
       "vaultUrlLabel": "Vault URL",
       "filePick": "ファイルを選択"
+    },
+    "ldap": {
+      "loginWithLdap": "LDAP でサインイン",
+      "username": "LDAP ユーザー名",
+      "password": "LDAP パスワード",
+      "permissions": {
+        "manage": {
+          "title": "LDAP ディレクトリの管理",
+          "description": "ユーザーがサインインに使用できる LDAP ディレクトリを追加、変更、削除します。"
+        }
+      },
+      "providers": {
+        "namePlaceholder": "会社のディレクトリ",
+        "sectionConnection": "接続",
+        "saved": "保存しました",
+        "saveFailed": "保存に失敗しました"
+      },
+      "form": {
+        "name": "表示名",
+        "server": "LDAP ホスト",
+        "bindDn": "バインド DN",
+        "bindPassword": "バインドパスワード",
+        "userSearchBase": "ユーザー検索ベース",
+        "adminGroup": "管理者グループ",
+        "groupSearchBase": "グループ検索ベース",
+        "userSearchFilter": "ユーザー検索フィルター",
+        "usernameAttribute": "ユーザー名属性",
+        "allowedUsers": "許可されたユーザー"
+      },
+      "fields": {
+        "port": "ポート",
+        "secretKeep": "パスワードが保存されています。そのまま維持する場合は空のままにしてください。",
+        "tlsSkipVerify": "証明書チェックをスキップ",
+        "tlsSkipVerifyDesc": "サーバーが表示するすべての証明書を許可します。中間者がパスワードを読み取れる可能性があるため、テスト用のディレクトリでのみ使用してください。",
+        "tlsCaCert": "CA 証明書",
+        "tlsCaCertDesc": "ディレクトリの証明書が公開 CA から発行されていない場合は、署名した PEM 証明書を貼り付けてください。",
+        "defaultRoles": "デフォルトのロール",
+        "defaultRolesDesc": "このディレクトリからサインインするすべてのユーザーに Termix で割り当てられるロール。名前はカンマで区切ってください。",
+        "roleMap": "グループの役割",
+        "roleMapDesc": "1行に1つのグループ:ロール。グループはcnまたは完全なDNで指定できます。ユーザーはサインイン時にグループに所属している間はそのロールを取得し、グループから離脱するとロールを失います。グループ検索ベースが必要です。"
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "LDAP または Active Directory のユーザー名とパスワードでサインインします。"
+      }
     }
   },
   "jobs": {

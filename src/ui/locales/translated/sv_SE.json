@@ -7385,7 +7385,6 @@
         }
       },
       "providers": {
-        "docsLink": "Visa dokumentation",
         "none": "Inga SSO-leverantörer är konfigurerade.",
         "add": "Lägg till leverantör",
         "edit": "Redigera leverantör",
@@ -7397,19 +7396,15 @@
         "type": "Leverantörstyp",
         "enabled": "Aktiverad",
         "enabledDesc": "Visa en inloggningsknapp för denna leverantör på inloggningsskärmen.",
-        "dialogDesc": "Anslut en identitetsleverantör så att användare kan logga in med den.",
         "sectionGeneral": "Allmänt",
         "sectionCredentials": "Klient",
         "sectionClaims": "Claims",
         "sectionAccess": "Åtkomst",
-        "save": "Spara leverantör",
-        "saving": "Sparar...",
         "saved": "Sparad",
         "saveFailed": "Kunde inte spara",
         "deleted": "Borttagen",
         "deleteFailed": "Kunde inte ta bort",
         "loadFailed": "Kunde inte ladda SSO-leverantörer",
-        "cancel": "Avbryt",
         "copy": "Kopiera",
         "copied": "Kopierad",
         "redirectUri": "Omdirigerings-URI",
@@ -9152,6 +9147,51 @@
       "awsEndpointLabel": "Slutpunkt",
       "vaultUrlLabel": "Valv-URL",
       "filePick": "Välj fil"
+    },
+    "ldap": {
+      "loginWithLdap": "Logga in med LDAP",
+      "username": "LDAP-användarnamn",
+      "password": "LDAP-lösenord",
+      "permissions": {
+        "manage": {
+          "title": "Hantera LDAP-kataloger",
+          "description": "Lägg till, ändra och ta bort de LDAP-kataloger som användare kan logga in med."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Företagets katalog",
+        "sectionConnection": "Anslutning",
+        "saved": "Sparad",
+        "saveFailed": "Misslyckades med att spara"
+      },
+      "form": {
+        "name": "Visningsnamn",
+        "server": "LDAP-värd",
+        "bindDn": "Bindnings-DN",
+        "bindPassword": "Bindningslösenord",
+        "userSearchBase": "Bas för användarsökning",
+        "adminGroup": "Administratörsgrupp",
+        "groupSearchBase": "Bas för gruppssökning",
+        "userSearchFilter": "Filter för användarsökning",
+        "usernameAttribute": "Attribut för användarnamn",
+        "allowedUsers": "Tillåtna användare"
+      },
+      "fields": {
+        "port": "Port",
+        "secretKeep": "Ett lösenord är sparat. Lämna detta tomt för att behålla det.",
+        "tlsSkipVerify": "Hoppa över certifikatkontroll",
+        "tlsSkipVerifyDesc": "Acceptera vilket certifikat som helst som servern visar. Använd detta endast för en testkatalog, eftersom vem som helst i mellanledet kan läsa lösenorden.",
+        "tlsCaCert": "CA-certifikat",
+        "tlsCaCertDesc": "Klistra in PEM-certifikatet som signerade din katalogs certifikat om det inte kommer från en offentlig CA.",
+        "defaultRoles": "Standardroller",
+        "defaultRolesDesc": "Termix-roller som varje användare från denna katalog får vid inloggning. Separera namn med kommatecken.",
+        "roleMap": "Grupproller",
+        "roleMapDesc": "En grupp:roll per rad. Gruppen kan anges som dess cn eller fullständiga DN. Användare får rollen vid inloggning medan de är med i gruppen och förlorar den när de lämnar. Kräver en sökbas för grupper."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "Logga in med ditt LDAP- eller Active Directory-användarnamn och lösenord."
+      }
     }
   },
   "jobs": {

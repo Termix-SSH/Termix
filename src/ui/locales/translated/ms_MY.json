@@ -7248,7 +7248,6 @@
         }
       },
       "providers": {
-        "docsLink": "Lihat dokumentasi",
         "none": "Tiada penyedia SSO dikonfigurasi.",
         "add": "Tambah Penyedia",
         "edit": "Sunting Penyedia",
@@ -7260,19 +7259,15 @@
         "type": "Jenis Penyedia",
         "enabled": "Dilayakan",
         "enabledDesc": "Paparkan butang log masuk untuk penyedia ini pada skrin log masuk.",
-        "dialogDesc": "Sambungkan penyedia identiti supaya pengguna boleh log masuk dengannya.",
         "sectionGeneral": "Umum",
         "sectionCredentials": "Pelanggan",
         "sectionClaims": "Tuntutan",
         "sectionAccess": "Akses",
-        "save": "Simpan Penyedia",
-        "saving": "Menyimpan...",
         "saved": "Disimpan",
         "saveFailed": "Gagal menyimpan",
         "deleted": "Dibuang",
         "deleteFailed": "Gagal membuang",
         "loadFailed": "Gagal memuatkan penyedia SSO",
-        "cancel": "Batal",
         "copy": "Salin",
         "copied": "Disalin",
         "redirectUri": "URI Pengalihan",
@@ -9009,6 +9004,51 @@
       "awsEndpointLabel": "Hujung",
       "vaultUrlLabel": "URL bekas",
       "filePick": "Pilih fail"
+    },
+    "ldap": {
+      "loginWithLdap": "Log masuk dengan LDAP",
+      "username": "Nama Pengguna LDAP",
+      "password": "Kata Laluan LDAP",
+      "permissions": {
+        "manage": {
+          "title": "Urus direktori LDAP",
+          "description": "Tambah, ubah, dan alihkan direktori LDAP yang boleh digunakan oleh pengguna untuk log masuk."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Direktori syarikat",
+        "sectionConnection": "Sambungan",
+        "saved": "Disimpan",
+        "saveFailed": "Gagal menyimpan"
+      },
+      "form": {
+        "name": "Nama Paparan",
+        "server": "Hos LDAP",
+        "bindDn": "Bind DN",
+        "bindPassword": "Kata Laluan Bind",
+        "userSearchBase": "Asas Carian Pengguna",
+        "adminGroup": "Kumpulan Admin",
+        "groupSearchBase": "Asas Carian Kumpulan",
+        "userSearchFilter": "Penapis Carian Pengguna",
+        "usernameAttribute": "Atribut Nama Pengguna",
+        "allowedUsers": "Pengguna Dibenarkan"
+      },
+      "fields": {
+        "port": "Port",
+        "secretKeep": "Kata laluan disimpan. Kosongkan medan ini untuk mengekalkannya.",
+        "tlsSkipVerify": "Langkau semakan sijil",
+        "tlsSkipVerifyDesc": "Terima mana-mana sijil yang dipaparkan oleh pelayan. Hanya gunakan ini untuk direktori ujian, kerana sesiapa sahaja di antara boleh membaca kata laluan.",
+        "tlsCaCert": "Sijil CA",
+        "tlsCaCertDesc": "Tampal sijil PEM yang menandatangani sijil direktori anda jika ia bukan daripada CA awam.",
+        "defaultRoles": "Peranan lalai",
+        "defaultRolesDesc": "Peranan Termix yang diterima oleh setiap pengguna dari direktori ini apabila mereka log masuk. Pisahkan nama dengan koma.",
+        "roleMap": "Peranan kumpulan",
+        "roleMapDesc": "Satu kumpulan:peranan setiap baris. Kumpulan boleh menjadi cn atau DN penuh. Pengguna mendapat peranan semasa log masuk apabila mereka berada dalam kumpulan, dan kehilangannya apabila mereka keluar. Memerlukan asas carian kumpulan."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "Log masuk dengan nama pengguna dan kata laluan LDAP atau Active Directory anda."
+      }
     }
   },
   "jobs": {

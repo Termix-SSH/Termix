@@ -3852,6 +3852,30 @@
       "access": "user",
       "permission": "sso.manage"
     },
+    "GET /plugin-api/ldap/links": {
+      "access": "user"
+    },
+    "GET /plugin-api/ldap/providers": {
+      "access": "user",
+      "permission": "ldap.manage"
+    },
+    "POST /plugin-api/ldap/providers": {
+      "access": "user",
+      "permission": "ldap.manage"
+    },
+    "POST /plugin-api/ldap/providers/test": {
+      "access": "user",
+      "permission": "ldap.manage"
+    },
+    "DELETE /plugin-api/ldap/providers/:id": {
+      "access": "user",
+      "permission": "ldap.manage",
+      "destructive": true
+    },
+    "PUT /plugin-api/ldap/providers/:id": {
+      "access": "user",
+      "permission": "ldap.manage"
+    },
     "GET /plugin-api/sync/accounts": {
       "access": "user",
       "allowed": "any",

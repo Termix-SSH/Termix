@@ -7522,7 +7522,6 @@
         }
       },
       "providers": {
-        "docsLink": "Pregled dokumentacije",
         "none": "Nema konfiguriranih SSO pružatelja.",
         "add": "Dodaj pružatelja",
         "edit": "Uredi pružatelja",
@@ -7534,19 +7533,15 @@
         "type": "Vrsta pružatelja",
         "enabled": "Omogućeno",
         "enabledDesc": "Prikaži gumb za prijavu za ovog pružatelja na ekranu za prijavu.",
-        "dialogDesc": "Povežite pružatelja identiteta kako bi se korisnici mogli prijaviti putem njega.",
         "sectionGeneral": "Općenito",
         "sectionCredentials": "Klijent",
         "sectionClaims": "Claims",
         "sectionAccess": "Pristup",
-        "save": "Spremi pružatelja",
-        "saving": "Spremanje...",
         "saved": "Spremljeno",
         "saveFailed": "Spremanje nije uspjelo",
         "deleted": "Izbrisano",
         "deleteFailed": "Brisanje nije uspjelo",
         "loadFailed": "Učitavanje SSO pružatelja nije uspjelo",
-        "cancel": "Otkaži",
         "copy": "Kopiraj",
         "copied": "Kopirano",
         "redirectUri": "URI za preusmjeravanje",
@@ -9297,6 +9292,51 @@
       "awsEndpointLabel": "Krajnja točka",
       "vaultUrlLabel": "URL sigurnosnog spremnika",
       "filePick": "Odaberi datoteku"
+    },
+    "ldap": {
+      "loginWithLdap": "Prijava putem LDAP-a",
+      "username": "LDAP korisničko ime",
+      "password": "LDAP lozinka",
+      "permissions": {
+        "manage": {
+          "title": "Upravljanje LDAP imenicama",
+          "description": "Dodajte, promijenite i uklonite LDAP imenice kojima se korisnici mogu prijaviti."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Imenica tvrtke",
+        "sectionConnection": "Veza",
+        "saved": "Spremljeno",
+        "saveFailed": "Spremanje nije uspjelo"
+      },
+      "form": {
+        "name": "Naziv za prikaz",
+        "server": "LDAP poslužitelj",
+        "bindDn": "Bind DN",
+        "bindPassword": "Bind lozinka",
+        "userSearchBase": "Baza za pretraživanje korisnika",
+        "adminGroup": "Admin grupa",
+        "groupSearchBase": "Baza za pretraživanje grupa",
+        "userSearchFilter": "Filter za pretraživanje korisnika",
+        "usernameAttribute": "Atribut korisničkog imena",
+        "allowedUsers": "Dopušteni korisnici"
+      },
+      "fields": {
+        "port": "Port",
+        "secretKeep": "Lozinka je spremljena. Ostavite ovo prazno da je zadržite.",
+        "tlsSkipVerify": "Preskoči provjeru certifikata",
+        "tlsSkipVerifyDesc": "Prihvati bilo koji certifikat koji poslužitelj pokaže. Koristite ovo samo za testnu imenicu, jer bi bilo tko između mogao pročitati lozinke.",
+        "tlsCaCert": "CA certifikat",
+        "tlsCaCertDesc": "Zalijepite PEM certifikat koji je potpisao certifikat vaše imenice ako nije iz javne CA.",
+        "defaultRoles": "Zadane uloge",
+        "defaultRolesDesc": "Termix uloge koje svaki korisnik iz ovog imenika dobiva pri prijavi. Imena odvojite zarezima.",
+        "roleMap": "Uloge grupa",
+        "roleMapDesc": "Jedna grupa:uloga po retku. Grupa može biti njezin cn ili puni DN. Korisnici dobivaju ulogu pri prijavi dok su u grupi, a gube je čim napuste grupu. Potrebna je baza za pretraživanje grupa."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "Prijavite se svojim LDAP ili Active Directory korisničkim imenom i lozinkom."
+      }
     }
   },
   "jobs": {

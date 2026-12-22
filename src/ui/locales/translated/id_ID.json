@@ -7248,7 +7248,6 @@
         }
       },
       "providers": {
-        "docsLink": "Lihat dokumentasi",
         "none": "Tidak ada penyedia SSO yang dikonfigurasi.",
         "add": "Tambahkan Penyedia",
         "edit": "Edit Penyedia",
@@ -7260,19 +7259,15 @@
         "type": "Jenis Penyedia",
         "enabled": "Diaktifkan",
         "enabledDesc": "Tampilkan tombol masuk untuk penyedia ini di layar login.",
-        "dialogDesc": "Hubungkan penyedia identitas agar pengguna dapat masuk dengannya.",
         "sectionGeneral": "Umum",
         "sectionCredentials": "Klien",
         "sectionClaims": "Klaim",
         "sectionAccess": "Akses",
-        "save": "Simpan Penyedia",
-        "saving": "Menyimpan...",
         "saved": "Tersimpan",
         "saveFailed": "Gagal menyimpan",
         "deleted": "Dihapus",
         "deleteFailed": "Gagal menghapus",
         "loadFailed": "Gagal memuat penyedia SSO",
-        "cancel": "Batal",
         "copy": "Salin",
         "copied": "Tersalin",
         "redirectUri": "URI Pengalihan",
@@ -9008,6 +9003,51 @@
       "awsEndpointLabel": "Endpoint",
       "vaultUrlLabel": "URL Vault",
       "filePick": "Pilih file"
+    },
+    "ldap": {
+      "loginWithLdap": "Masuk dengan LDAP",
+      "username": "Nama Pengguna LDAP",
+      "password": "Kata Sandi LDAP",
+      "permissions": {
+        "manage": {
+          "title": "Kelola direktori LDAP",
+          "description": "Tambah, ubah, dan hapus direktori LDAP yang dapat digunakan pengguna untuk masuk."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Direktori perusahaan",
+        "sectionConnection": "Koneksi",
+        "saved": "Tersimpan",
+        "saveFailed": "Gagal menyimpan"
+      },
+      "form": {
+        "name": "Nama Tampilan",
+        "server": "Host LDAP",
+        "bindDn": "Bind DN",
+        "bindPassword": "Kata Sandi Bind",
+        "userSearchBase": "Basis Pencarian Pengguna",
+        "adminGroup": "Grup Admin",
+        "groupSearchBase": "Basis Pencarian Grup",
+        "userSearchFilter": "Filter Pencarian Pengguna",
+        "usernameAttribute": "Atribut Nama Pengguna",
+        "allowedUsers": "Pengguna yang Diizinkan"
+      },
+      "fields": {
+        "port": "Port",
+        "secretKeep": "Kata sandi telah disimpan. Kosongkan ini untuk mempertahankannya.",
+        "tlsSkipVerify": "Lewati pemeriksaan sertifikat",
+        "tlsSkipVerifyDesc": "Terima sertifikat apa pun yang ditampilkan server. Hanya gunakan ini untuk direktori uji, karena siapa pun di antara bisa membaca kata sandi.",
+        "tlsCaCert": "Sertifikat CA",
+        "tlsCaCertDesc": "Tempelkan sertifikat PEM yang menandatangani sertifikat direktori Anda jika bukan dari CA publik.",
+        "defaultRoles": "Peran default",
+        "defaultRolesDesc": "Peran Termix yang diterima setiap pengguna dari direktori ini saat mereka masuk. Pisahkan nama dengan koma.",
+        "roleMap": "Peran grup",
+        "roleMapDesc": "Satu grup:peran per baris. Grup dapat berupa cn atau DN lengkap. Pengguna mendapatkan peran saat masuk jika mereka berada dalam grup, dan kehilangannya setelah keluar. Memerlukan basis pencarian grup."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "Masuk dengan nama pengguna dan kata sandi LDAP atau Active Directory Anda."
+      }
     }
   },
   "jobs": {

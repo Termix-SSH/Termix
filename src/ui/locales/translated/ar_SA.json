@@ -7933,7 +7933,6 @@
         }
       },
       "providers": {
-        "docsLink": "عرض التوثيق",
         "none": "لم يتم تكوين أي مزودي SSO.",
         "add": "إضافة مزود",
         "edit": "تعديل المزود",
@@ -7945,19 +7944,15 @@
         "type": "نوع المزود",
         "enabled": "مفعّل",
         "enabledDesc": "إظهار زر تسجيل الدخول لهذا المزود في شاشة تسجيل الدخول.",
-        "dialogDesc": "اربط مزود هوية لتمكين المستخدمين من تسجيل الدخول عبره.",
         "sectionGeneral": "عام",
         "sectionCredentials": "العميل",
         "sectionClaims": "المطالبات",
         "sectionAccess": "الوصول",
-        "save": "حفظ المزود",
-        "saving": "جارٍ الحفظ...",
         "saved": "تم الحفظ",
         "saveFailed": "فشل الحفظ",
         "deleted": "تم الحذف",
         "deleteFailed": "فشل الحذف",
         "loadFailed": "فشل تحميل مزودي SSO",
-        "cancel": "إلغاء",
         "copy": "نسخ",
         "copied": "تم النسخ",
         "redirectUri": "عنوان إعادة التوجيه URI",
@@ -9729,6 +9724,51 @@
       "awsEndpointLabel": "نقطة النهاية",
       "vaultUrlLabel": "عنوان URL للخزنة",
       "filePick": "اختر ملفاً"
+    },
+    "ldap": {
+      "loginWithLdap": "تسجيل الدخول باستخدام LDAP",
+      "username": "اسم مستخدم LDAP",
+      "password": "كلمة مرور LDAP",
+      "permissions": {
+        "manage": {
+          "title": "إدارة دلائل LDAP",
+          "description": "إضافة وتغيير وإزالة دلائل LDAP التي يمكن للمستخدمين تسجيل الدخول بها."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "دليل الشركة",
+        "sectionConnection": "الاتصال",
+        "saved": "تم الحفظ",
+        "saveFailed": "فشل الحفظ"
+      },
+      "form": {
+        "name": "الاسم المعروض",
+        "server": "مضيف LDAP",
+        "bindDn": "اسم الربط (Bind DN)",
+        "bindPassword": "كلمة مرور الربط",
+        "userSearchBase": "قاعدة بحث المستخدمين",
+        "adminGroup": "مجموعة المسؤولين",
+        "groupSearchBase": "قاعدة بحث المجموعات",
+        "userSearchFilter": "فلتر بحث المستخدمين",
+        "usernameAttribute": "سمة اسم المستخدم",
+        "allowedUsers": "المستخدمون المسموحون"
+      },
+      "fields": {
+        "port": "المنفذ",
+        "secretKeep": "تم حفظ كلمة المرور. اترك هذا الحقل فارغًا للإبقاء عليها.",
+        "tlsSkipVerify": "تخطي التحقق من الشهادة",
+        "tlsSkipVerifyDesc": "قبول أي شهادة يعرضها الخادم. استخدم هذا فقط لدليل اختبار، لأن أي طرف وسيط قد يتمكن من قراءة كلمات المرور.",
+        "tlsCaCert": "شهادة CA",
+        "tlsCaCertDesc": "الصق شهادة PEM التي وقّعت شهادة دليلك إذا لم تكن صادرة عن جهة اعتماد عامة.",
+        "defaultRoles": "الأدوار الافتراضية",
+        "defaultRolesDesc": "أدوار Termix التي يحصل عليها كل مستخدم من هذا الدليل عند تسجيل الدخول. افصل بين الأسماء بفاصلة.",
+        "roleMap": "أدوار المجموعات",
+        "roleMapDesc": "مجموعة:دور في كل سطر. يمكن أن تكون المجموعة هي cn أو DN الكامل. يحصل المستخدمون على الدور عند تسجيل الدخول طالما أنهم في المجموعة، ويفقدونه بمجرد مغادرتها. يتطلب قاعدة بحث للمجموعات."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "سجّل الدخول باستخدام اسم المستخدم وكلمة المرور من LDAP أو Active Directory."
+      }
     }
   },
   "jobs": {

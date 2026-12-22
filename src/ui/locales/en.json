@@ -7597,7 +7597,6 @@
         }
       },
       "providers": {
-        "docsLink": "View docs",
         "none": "No SSO providers configured.",
         "add": "Add provider",
         "edit": "Edit provider",
@@ -7609,19 +7608,15 @@
         "type": "Provider type",
         "enabled": "Enabled",
         "enabledDesc": "Show a sign in button for this provider on the login screen.",
-        "dialogDesc": "Connect an identity provider so users can sign in with it.",
         "sectionGeneral": "General",
         "sectionCredentials": "Client",
         "sectionClaims": "Claims",
         "sectionAccess": "Access",
-        "save": "Save provider",
-        "saving": "Saving...",
         "saved": "Saved",
         "saveFailed": "Failed to save",
         "deleted": "Deleted",
         "deleteFailed": "Failed to delete",
         "loadFailed": "Failed to load SSO providers",
-        "cancel": "Cancel",
         "copy": "Copy",
         "copied": "Copied",
         "redirectUri": "Redirect URI",
@@ -7720,6 +7715,10 @@
         "silentLoginDefault": {
           "label": "Sign in with SSO automatically",
           "description": "Send visitors straight to the first SSO provider instead of showing the login form. The OIDC_SILENT_LOGIN_DEFAULT environment variable overrides this."
+        },
+        "providers": {
+          "label": "Sign-in providers",
+          "description": "OpenID Connect, SAML, GitHub, Google, LDAP and Active Directory."
         }
       },
       "plugin": {
@@ -9422,6 +9421,78 @@
       "vaultUrlLabel": "Vault URL",
       "filePick": "Pick file",
       "fileTooLarge": "This file is too large. The limit is 1 MB."
+    },
+    "ldap": {
+      "loginWithLdap": "Sign in with LDAP",
+      "username": "LDAP username",
+      "password": "LDAP password",
+      "permissions": {
+        "manage": {
+          "title": "Manage LDAP directories",
+          "description": "Add, change and remove the LDAP directories people can sign in with."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "Company directory",
+        "sectionConnection": "Connection",
+        "saved": "Saved",
+        "saveFailed": "Failed to save",
+        "ssoOff": "Single sign-on is off. LDAP directories still work, each has its own switch."
+      },
+      "form": {
+        "name": "Display name",
+        "nameHint": "Shown on the sign in button.",
+        "server": "LDAP server",
+        "security": "Encryption",
+        "securityNone": "None",
+        "securityNoneHint": "Passwords go over the network in plain text. Use this only on a network you trust.",
+        "bindDn": "Bind DN",
+        "bindDnHint": "The account Termix uses to look people up. Read access is enough.",
+        "bindPassword": "Bind password",
+        "sectionPeople": "People and groups",
+        "userSearchBase": "User search base",
+        "userSearchBaseHint": "Where in the directory to look for people.",
+        "adminGroup": "Admin group",
+        "adminGroupHint": "Members are Termix admins, by group name or full DN. When set, it decides who is an admin at every sign in.",
+        "groupSearchBase": "Group search base",
+        "groupSearchBaseHint": "Where in the directory to look for groups. Only needed for an admin group or group roles.",
+        "userSearchFilter": "User search filter",
+        "userSearchFilterHint": "{{placeholder}} becomes the name typed on the login page.",
+        "usernameAttribute": "Username attribute",
+        "usernameAttributeHint": "Its value becomes the Termix username.",
+        "groupFilter": "Group filter",
+        "groupFilterHint": "Finds the groups a person is in. {{placeholder}} becomes their DN.",
+        "allowedUsers": "Allowed users",
+        "allowedUsersHint": "One username per line. Leave empty to let in everyone the user search finds.",
+        "needed": "Fill this in",
+        "groupBaseNeeded": "Needed to look up groups",
+        "required": "Fill in the marked fields"
+      },
+      "fields": {
+        "port": "Port",
+        "secretKeep": "A password is saved. Leave this empty to keep it.",
+        "tlsSkipVerify": "Skip certificate check",
+        "tlsSkipVerifyDesc": "Accept any certificate the server shows. Only use this for a test directory, since anyone in between could read the passwords.",
+        "tlsCaCert": "CA certificate",
+        "tlsCaCertDesc": "Paste the PEM certificate that signed your directory's certificate if it is not from a public CA.",
+        "defaultRoles": "Default roles",
+        "defaultRolesDesc": "Termix roles every user from this directory gets when they sign in. Separate names with commas.",
+        "roleMap": "Group roles",
+        "roleMapDesc": "One group:role per line. The group can be its cn or full DN. Users get the role at sign in while they are in the group, and lose it once they leave. Needs a group search base."
+      },
+      "test": {
+        "button": "Test connection",
+        "passed": "Connected and found users",
+        "failed": "Could not run the test",
+        "connect": "Could not connect",
+        "tls": "The secure connection failed",
+        "bind": "Could not sign in with the bind DN",
+        "search": "The search failed"
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "Sign in with your LDAP or Active Directory username and password."
+      }
     }
   },
   "jobs": {

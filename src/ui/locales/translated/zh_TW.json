@@ -7248,7 +7248,6 @@
         }
       },
       "providers": {
-        "docsLink": "查看說明文件",
         "none": "未設定任何 SSO 提供者。",
         "add": "新增提供者",
         "edit": "編輯提供者",
@@ -7260,19 +7259,15 @@
         "type": "提供者類型",
         "enabled": "已啟用",
         "enabledDesc": "在登入畫面顯示此提供者的登入按鈕。",
-        "dialogDesc": "連接身分提供者，讓使用者可以透過它登入。",
         "sectionGeneral": "一般",
         "sectionCredentials": "用戶端",
         "sectionClaims": "宣告",
         "sectionAccess": "存取",
-        "save": "儲存提供者",
-        "saving": "儲存中...",
         "saved": "已儲存",
         "saveFailed": "儲存失敗",
         "deleted": "已刪除",
         "deleteFailed": "刪除失敗",
         "loadFailed": "載入 SSO 提供者失敗",
-        "cancel": "取消",
         "copy": "複製",
         "copied": "已複製",
         "redirectUri": "重新導向 URI",
@@ -9009,6 +9004,51 @@
       "awsEndpointLabel": "端點",
       "vaultUrlLabel": "金鑰庫 URL",
       "filePick": "選取檔案"
+    },
+    "ldap": {
+      "loginWithLdap": "使用 LDAP 登入",
+      "username": "LDAP 使用者名稱",
+      "password": "LDAP 密碼",
+      "permissions": {
+        "manage": {
+          "title": "管理 LDAP 目錄",
+          "description": "新增、變更或移除使用者可登入的 LDAP 目錄。"
+        }
+      },
+      "providers": {
+        "namePlaceholder": "公司目錄",
+        "sectionConnection": "連線",
+        "saved": "已儲存",
+        "saveFailed": "儲存失敗"
+      },
+      "form": {
+        "name": "顯示名稱",
+        "server": "LDAP 主機",
+        "bindDn": "Bind DN",
+        "bindPassword": "Bind 密碼",
+        "userSearchBase": "使用者搜尋基底",
+        "adminGroup": "管理員群組",
+        "groupSearchBase": "群組搜尋基底",
+        "userSearchFilter": "使用者搜尋篩選器",
+        "usernameAttribute": "使用者名稱屬性",
+        "allowedUsers": "允許的使用者"
+      },
+      "fields": {
+        "port": "連接埠",
+        "secretKeep": "密碼已儲存。留空即可保留現有密碼。",
+        "tlsSkipVerify": "跳過憑證檢查",
+        "tlsSkipVerifyDesc": "接受伺服器顯示的任何憑證。僅建議用於測試目錄，因為中間人可能會讀取密碼。",
+        "tlsCaCert": "CA 憑證",
+        "tlsCaCertDesc": "如果目錄憑證不是來自公開 CA，請貼上簽署該憑證的 PEM 憑證。",
+        "defaultRoles": "預設角色",
+        "defaultRolesDesc": "來自此目錄的使用者在登入時獲得的 Termix 角色。請以逗號分隔名稱。",
+        "roleMap": "群組角色",
+        "roleMapDesc": "每行一個 群組:角色。群組可以是其 cn 或完整 DN。使用者在群組中時，於登入時獲得該角色；離開群組後則失去該角色。需要設定群組搜尋基底。"
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "使用 LDAP 或 Active Directory 使用者名稱和密碼登入。"
+      }
     }
   },
   "jobs": {

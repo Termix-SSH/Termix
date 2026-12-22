@@ -7522,7 +7522,6 @@
         }
       },
       "providers": {
-        "docsLink": "צפה בתיעוד",
         "none": "לא הוגדרו ספקי SSO.",
         "add": "הוסף ספק",
         "edit": "ערוך ספק",
@@ -7534,19 +7533,15 @@
         "type": "סוג ספק",
         "enabled": "מופעל",
         "enabledDesc": "הצג כפתור התחברות לספק הזה במסך ההתחברות.",
-        "dialogDesc": "חבר ספק זהות כדי שמשתמשים יוכלו להתחבר באמצעותו.",
         "sectionGeneral": "כללי",
         "sectionCredentials": "לקוח",
         "sectionClaims": "טענות (Claims)",
         "sectionAccess": "גישה",
-        "save": "שמור ספק",
-        "saving": "שומר...",
         "saved": "נשמר",
         "saveFailed": "השמירה נכשלה",
         "deleted": "נמחק",
         "deleteFailed": "המחיקה נכשלה",
         "loadFailed": "טעינת ספקי ה-SSSO נכשלה",
-        "cancel": "ביטול",
         "copy": "העתק",
         "copied": "הועתק",
         "redirectUri": "כתובת הפניה (Redirect URI)",
@@ -9297,6 +9292,51 @@
       "awsEndpointLabel": "נקודת קצה",
       "vaultUrlLabel": "כתובת הארון",
       "filePick": "בחר קובץ"
+    },
+    "ldap": {
+      "loginWithLdap": "התחבר באמצעות LDAP",
+      "username": "שם משתמש ב-LDAP",
+      "password": "סיסמה ב-LDAP",
+      "permissions": {
+        "manage": {
+          "title": "ניהול ספריי LDAP",
+          "description": "הוסף, שנה והסר את ספריי ה-LDAP שאיתם אנשים יכולים להתחבר."
+        }
+      },
+      "providers": {
+        "namePlaceholder": "ספריית החברה",
+        "sectionConnection": "חיבור",
+        "saved": "נשמר",
+        "saveFailed": "השמירה נכשלה"
+      },
+      "form": {
+        "name": "שם לתצוגה",
+        "server": "מארח LDAP",
+        "bindDn": "Bind DN",
+        "bindPassword": "סיסמת Bind",
+        "userSearchBase": "בסיס חיפוש משתמשים",
+        "adminGroup": "קבוצת מנהלים",
+        "groupSearchBase": "בסיס חיפוש קבוצות",
+        "userSearchFilter": "מסנן חיפוש משתמשים",
+        "usernameAttribute": "אטריביוט שם משתמש",
+        "allowedUsers": "משתמשים מורשים"
+      },
+      "fields": {
+        "port": "פורט",
+        "secretKeep": "סיסמה נשמרה. השאר ריק כדי לשמור אותה.",
+        "tlsSkipVerify": "דלג על בדיקת תעודה",
+        "tlsSkipVerifyDesc": "קבל כל תעודה שהשרת מציג. השתמש בזה רק לספריית בדיקה, מכיוון שכל אחד בדרך יכול לקרוא את הסיסמאות.",
+        "tlsCaCert": "תעודת CA",
+        "tlsCaCertDesc": "הדבק את תעודת ה-PEM שחתמה על תעודת הספרייה שלך אם היא לא מגיעה מ-CA ציבורי.",
+        "defaultRoles": "תפקידים ברירת מחדל",
+        "defaultRolesDesc": "תפקידי Termix שכל משתמש מהמקור הזה מקבל כשהוא נכנס. הפרד בין שמות באמצעות פסיקים.",
+        "roleMap": "תפקידי קבוצות",
+        "roleMapDesc": "קבוצה:תפקיד בשורה אחת. הקבוצה יכולה להיות ה-cn שלה או ה-DN המלא. משתמשים מקבלים את התפקיד בהתחברות כל עוד הם נמצאים בקבוצה, ומאבדים אותו ברגע שהם עוזבים. דורש בסיס חיפוש קבוצות."
+      },
+      "plugin": {
+        "name": "LDAP",
+        "description": "התחבר באמצעות שם המשתמש והסיסמה שלך מ-LDAP או Active Directory."
+      }
     }
   },
   "jobs": {

@@ -25,15 +25,26 @@ export function FormActionRow({
   className?: string;
 }) {
   return (
-    <ActionRow data-slot="form-action-row" className={className} end={end}>
+    <ActionRow
+      data-slot="form-action-row"
+      // On a phone the status gets its own line, or the buttons push it out.
+      className={cn(
+        !!status &&
+          "max-sm:h-auto max-sm:min-h-action-row max-sm:flex-wrap max-sm:pt-1",
+        className,
+      )}
+      end={end}
+    >
       {title && (
-        <h1 className="min-w-0 truncate px-1 text-normal font-strong text-fg">
+        <h1 className="min-w-0 truncate px-1 text-normal font-strong text-fg max-sm:flex-1 max-sm:basis-0">
           {title}
         </h1>
       )}
       {actions}
       {status && (
-        <div className="flex min-w-0 items-center gap-2 pl-1">{status}</div>
+        <div className="flex min-w-0 items-center gap-2 pl-1 max-sm:order-last max-sm:basis-full max-sm:pb-1">
+          {status}
+        </div>
       )}
     </ActionRow>
   );
