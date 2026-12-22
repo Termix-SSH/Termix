@@ -299,6 +299,8 @@
 - Clicking an image in Files zooms in on that spot inside its pane, and clicking again fits it back
 - Logins, two-step codes, uploads and rz and sz transfers use fewer outside libraries. Everyone stays signed in and authenticator apps keep working
 - A file from sz can be up to 2 GB, and big ones use much less browser memory
+- SMB shares that require signing or encryption open now. Termix speaks SMB 2.1 to 3.1.1, copies several times faster, and shows every share as a folder when the share is left empty
+- Each FTP, WebDAV and SMB connection runs by itself with a memory limit, so a problem with one server ends only that connection and says why. A folder with more than 100,000 items is not opened
 
 ### Fixed
 
@@ -358,6 +360,8 @@
 - Cancelling an sz download in the terminal stops it on the host too, and the rest of the file no longer fills the terminal
 - rz takes big files without holding all of them in browser memory
 - On a phone, the close button of an open file in Files stays on the screen
+- Big files downloaded from an SMB share could miss the end
+- An empty file could not be uploaded over FTPS to some servers
 
 ### Removed
 

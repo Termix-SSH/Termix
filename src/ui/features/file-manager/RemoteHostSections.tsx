@@ -226,6 +226,7 @@ export function SmbHostSection(props: HostEditorSectionProps) {
               value={String(mine.smbShare ?? "")}
               onChange={(e) => setSetting("smbShare", e.target.value)}
             />
+            <p className="text-small text-fg-dim">{t("smb.shareHint")}</p>
           </Field>
           <Field label={t("smb.domain")}>
             <Input

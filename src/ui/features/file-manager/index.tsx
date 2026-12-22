@@ -274,7 +274,9 @@ export function activate(app: TermixApp): void {
     order: 72,
     quickConnect: {
       showDomain: true,
-      fields: [{ key: "share", labelKey: "smb.share", required: true }],
+      fields: [
+        { key: "share", labelKey: "smb.share", hintKey: "smb.shareHint" },
+      ],
     },
   });
 

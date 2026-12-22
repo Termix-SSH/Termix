@@ -95,7 +95,6 @@
     "mysql2": "^3.27.0",
     "nanoid": "^6.0.2",
     "node-pty": "^1.1.0",
-    "node-smb2": "^1.3.5",
     "nodemailer": "^10.6.3",
     "opentype.js": "^2.0.1",
     "opus-decoder": "^0.7.12",
