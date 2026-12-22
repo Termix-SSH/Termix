@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import { BeakerIcon, ServerIcon, type Icon } from "@/components/icons";
 import { FOLDER_ICON_MAP, IconGridPicker } from "@/components/folder-style";
 import { OsLogo } from "@/components/os-logo";
-import { OS_LOGO_PATHS } from "@/components/os-logo-paths";
+import { OS_LOGO_IDS } from "@/components/os-logo-ids";
 
 const FOLDER_ONLY = new Set(["folder", "folder-open", "folder-git"]);
 
@@ -16,19 +16,16 @@ const GLYPHS: Record<string, Icon> = {
   "server-crash": ServerIcon,
 };
 
-const OS_IDS = Object.keys(OS_LOGO_PATHS);
 const GLYPH_IDS = Object.keys(GLYPHS).filter(
   (id, i, ids) => ids.findIndex((other) => GLYPHS[other] === GLYPHS[id]) === i,
 );
 
 /** Every icon a user can pick for a host: OS logos first, then glyphs. */
-export const HOST_ICON_IDS: readonly string[] = [...OS_IDS, ...GLYPH_IDS];
+export const HOST_ICON_IDS: readonly string[] = [...OS_LOGO_IDS, ...GLYPH_IDS];
 
 /** Whether a saved host icon name is one we can draw. */
 export function isHostIcon(id: string | null | undefined): id is string {
-  return (
-    !!id && (Object.hasOwn(OS_LOGO_PATHS, id) || Object.hasOwn(GLYPHS, id))
-  );
+  return !!id && (OS_LOGO_IDS.includes(id) || Object.hasOwn(GLYPHS, id));
 }
 
 /** A host icon picked by the user: an OS logo or a glyph, in the text color. */
@@ -41,7 +38,7 @@ export function HostIconEl({
   label?: string;
   className?: string;
 }) {
-  if (Object.hasOwn(OS_LOGO_PATHS, icon)) {
+  if (OS_LOGO_IDS.includes(icon)) {
     return <OsLogo id={icon} label={label} className={className} />;
   }
   const Glyph = Object.hasOwn(GLYPHS, icon) ? GLYPHS[icon] : undefined;
