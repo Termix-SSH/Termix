@@ -3,16 +3,8 @@ import type { RemoteLogin } from "./types.js";
 /** What the server and a file worker say to each other. */
 
 /** Calls with a plain answer. File data has its own messages. */
-export const CALLS = [
-  "home",
-  "list",
-  "size",
-  "mkdir",
-  "remove",
-  "rename",
-  "ping",
-] as const;
-export type Call = (typeof CALLS)[number];
+export type Call =
+  "home" | "list" | "size" | "mkdir" | "remove" | "rename" | "ping";
 
 /** File bytes one side may have sent that the other has not used yet. */
 export const WINDOW_BYTES = 4 * 1024 * 1024;

@@ -327,7 +327,7 @@ function createClient(
 }
 
 /** Drops the first n bytes of a stream. */
-export function skipBytes(n: number): Transform {
+function skipBytes(n: number): Transform {
   let left = n;
   return new Transform({
     transform(chunk: Buffer, _encoding, done) {
