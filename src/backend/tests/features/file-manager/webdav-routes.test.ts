@@ -1,17 +1,27 @@
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import express from "express";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createMockCtx } from "../../../plugins/sdk/testing.js";
 import type { PluginProtocolTarget } from "../../../plugins/sdk/backend.js";
 import { registerRemoteRoutes } from "../../../features/file-manager/remote-fs/routes.js";
 import {
   cleanBase,
   encodePath,
+  MultistatusReader,
   parseMultistatus,
   webdavProtocol,
 } from "../../../features/file-manager/remote-fs/webdav.js";
+import { RemoteStopError } from "../../../features/file-manager/remote-fs/limits.js";
 import { manifest } from "./helpers.js";
+
+vi.mock(
+  "../../../features/file-manager/remote-fs/start-worker.js",
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    startRemoteWorker: (await import("./remote-worker.js")).startBundledWorker,
+  }),
+);
 
 /** A small WebDAV server over a Map, enough for the routes. */
 function fakeDav(base: string) {
@@ -224,7 +234,12 @@ describe("webdav parsing", () => {
   it("reads hostile answers in linear time", () => {
     const fast = (xml: string) => {
       const start = performance.now();
-      parseMultistatus(xml, "/dav");
+      try {
+        parseMultistatus(xml, "/dav");
+      } catch (error) {
+        // Refusing it is just as good, as long as it is quick.
+        expect(error).toBeInstanceOf(RemoteStopError);
+      }
       return performance.now() - start;
     };
     expect(fast("<d:response ".repeat(200_000))).toBeLessThan(1000);
@@ -232,6 +247,22 @@ describe("webdav parsing", () => {
       fast("<d:response>" + "<d:href>".repeat(200_000) + "</d:response>"),
     ).toBeLessThan(1000);
     expect(fast("<".repeat(500_000))).toBeLessThan(1000);
+  });
+
+  it("reads the same rows however the answer is cut up", () => {
+    const xml =
+      '<d:multistatus xmlns:d="DAV:"><d:response><d:href>/dav/a%20&amp;b.txt</d:href><d:propstat><d:prop>' +
+      "<d:getcontentlength>12</d:getcontentlength><d:getlastmodified>Fri, 20 Nov 2026 10:00:00 GMT</d:getlastmodified>" +
+      "</d:prop></d:propstat></d:response></d:multistatus>";
+    const whole = parseMultistatus(xml, "/dav");
+    expect(whole).toMatchObject([{ path: "/a &b.txt", size: 12 }]);
+    for (const size of [1, 2, 7, 50]) {
+      const reader = new MultistatusReader("/dav");
+      for (let at = 0; at < xml.length; at += size) {
+        reader.feed(xml.slice(at, at + size));
+      }
+      expect(reader.entries).toEqual(whole);
+    }
   });
 
   it("skips empty and self closing elements and unrelated tags", () => {

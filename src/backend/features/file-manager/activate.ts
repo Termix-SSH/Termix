@@ -47,7 +47,7 @@ import {
   friendlyExtractError,
   registerExtractProgressRoutes,
 } from "./extract-archive.js";
-import { registerFtpRoutes } from "./ftp-routes.js";
+import { ftpProtocol } from "./remote-fs/ftp.js";
 import { registerRemoteRoutes } from "./remote-fs/routes.js";
 import { webdavProtocol } from "./remote-fs/webdav.js";
 import { smbProtocol } from "./remote-fs/smb.js";
@@ -1792,7 +1792,7 @@ export async function activate(ctx: PluginContext) {
     scheduleSessionCleanup,
     verifySessionOwnership,
   });
-  registerFtpRoutes(app, ctx);
+  registerRemoteRoutes(app, ctx, ftpProtocol);
   registerRemoteRoutes(app, ctx, webdavProtocol);
   registerRemoteRoutes(app, ctx, smbProtocol);
   registerBookmarkRoutes(app, ctx, {

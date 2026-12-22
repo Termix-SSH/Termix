@@ -1,7 +1,10 @@
 import { isUtf8 } from "node:buffer";
 import { PassThrough, Readable } from "node:stream";
 import type { Express, Request, Response } from "express";
-import type { PluginContext } from "../../../plugins/sdk/backend.js";
+import type {
+  PluginContext,
+  PluginProtocolTarget,
+} from "../../../plugins/sdk/backend.js";
 import { detectBinary, getMimeType } from "../utils.js";
 import { contentDisposition } from "../download-routes.js";
 import {
@@ -9,11 +12,14 @@ import {
   type StreamedFile,
 } from "../../../http/streamed-upload.js";
 import { typedAddress } from "../../../hosts/typed-address.js";
+import { RemoteStopError } from "./limits.js";
+import { openRemote } from "./remote.js";
 import {
   joinPath,
   message,
   parentOf,
   type RemoteFs,
+  type RemoteLogin,
   type RemoteProtocol,
 } from "./types.js";
 
@@ -151,6 +157,8 @@ export function registerRemoteRoutes<S>(
    *       200: { description: Connected. }
    *       400: { description: Missing or invalid parameters, or a Quick Connect address that may not be reached. }
    *       401: { description: Authentication required. }
+   *       422: { description: Refused by a limit in Termix, or the server took too long. The error says which. }
+   *       502: { description: The server refused the connection or the login. }
    */
   app.post(at("/connect"), async (req, res) => {
     const userId = ctx.currentActor();
@@ -196,9 +204,9 @@ export function registerRemoteRoutes<S>(
     let fs: RemoteFs;
     try {
       const settings = await protocol.readSettings(ctx, Number(hostId));
-      fs = await protocol.connect(target, settings);
-    } catch {
-      return res.status(502).json({});
+      fs = await openRemote(protocol.id, loginOf(target), settings);
+    } catch (error) {
+      return refuse(res, error, 502);
     }
 
     sessions[sessionId] = {
@@ -271,9 +279,9 @@ export function registerRemoteRoutes<S>(
         validPort ? port : null,
         bare,
       );
-      fs = await protocol.connect(target, settings);
-    } catch {
-      return res.status(502).json({});
+      fs = await openRemote(protocol.id, loginOf(target), settings);
+    } catch (error) {
+      return refuse(res, error, 502);
     }
     sessions[sessionId] = {
       fs,
@@ -337,8 +345,8 @@ export function registerRemoteRoutes<S>(
         return { path: dir, files: await fs.list(dir) };
       });
       res.json(files);
-    } catch {
-      res.status(500).json({});
+    } catch (error) {
+      refuse(res, error);
     }
   });
 
@@ -356,8 +364,8 @@ export function registerRemoteRoutes<S>(
         return path;
       });
       res.json({ resolvedPath: resolved });
-    } catch {
-      res.status(500).json({});
+    } catch (error) {
+      refuse(res, error);
     }
   });
 
@@ -402,7 +410,7 @@ export function registerRemoteRoutes<S>(
       const text = message(error, "Could not read file");
       if (/550|404|not found|no such/i.test(text))
         res.status(404).json({ error: text });
-      else res.status(500).json({});
+      else refuse(res, error);
     }
   });
 
@@ -425,8 +433,8 @@ export function registerRemoteRoutes<S>(
         Buffer.from(content, encoding === "base64" ? "base64" : "utf8"),
       );
       res.json({ message: "File written successfully", path });
-    } catch {
-      res.status(500).json({});
+    } catch (error) {
+      refuse(res, error);
     }
   });
 
@@ -446,8 +454,8 @@ export function registerRemoteRoutes<S>(
         message: "File created successfully",
         path: joinPath(path, fileName),
       });
-    } catch {
-      res.status(500).json({});
+    } catch (error) {
+      refuse(res, error);
     }
   });
 
@@ -463,8 +471,8 @@ export function registerRemoteRoutes<S>(
       const full = joinPath(path, folderName);
       await run(found.session, (fs) => fs.mkdir(full));
       res.json({ message: "Folder created successfully", path: full });
-    } catch {
-      res.status(500).json({});
+    } catch (error) {
+      refuse(res, error);
     }
   });
 
@@ -476,8 +484,8 @@ export function registerRemoteRoutes<S>(
     try {
       await run(found.session, (fs) => fs.remove(path, isDirectory === true));
       res.json({ message: "Item deleted successfully", path });
-    } catch {
-      res.status(500).json({});
+    } catch (error) {
+      refuse(res, error);
     }
   });
 
@@ -537,8 +545,8 @@ export function registerRemoteRoutes<S>(
     try {
       await run(found.session, (fs) => fs.rename(oldPath, newPath));
       res.json({ message: "Item renamed successfully", oldPath, newPath });
-    } catch {
-      res.status(500).json({});
+    } catch (error) {
+      refuse(res, error);
     }
   }
 
@@ -576,8 +584,8 @@ export function registerRemoteRoutes<S>(
         mimeType: getMimeType(fileName),
         path,
       });
-    } catch {
-      res.status(500).json({});
+    } catch (error) {
+      refuse(res, error);
     }
   });
 
@@ -625,7 +633,7 @@ export function registerRemoteRoutes<S>(
       });
     } catch (error) {
       if (!res.headersSent) {
-        res.status(500).json({});
+        refuse(res, error);
       } else {
         res.destroy();
         close(found.sessionId);
@@ -684,7 +692,10 @@ export function registerRemoteRoutes<S>(
           if (!failed)
             res.json({ message: "File uploaded successfully", path: remote });
         },
-        (error) => fail(500, message(error, "Upload failed")),
+        (error) =>
+          error instanceof RemoteStopError
+            ? fail(422, error.message)
+            : fail(500, message(error, "Upload failed")),
       );
     };
     req.on("aborted", () => close(activeSession));
@@ -693,6 +704,27 @@ export function registerRemoteRoutes<S>(
       else if (!handled) fail(400, "No file was sent");
     });
   });
+}
+
+/**
+ * Says why it failed only in our own words (a limit, a server that took too
+ * long). What a server or library said stays out of the answer.
+ */
+function refuse(res: Response, error: unknown, status: 500 | 502 = 500) {
+  if (error instanceof RemoteStopError) {
+    return res.status(422).json({ error: error.message });
+  }
+  return res.status(status).json({});
+}
+
+function loginOf(target: PluginProtocolTarget): RemoteLogin {
+  const { authType, username, password } = target.auth;
+  const none = authType === "none";
+  return {
+    host: target.host.ip,
+    username: none ? "" : (username ?? ""),
+    password: none ? "" : (password ?? ""),
+  };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -2,6 +2,13 @@ import http from "node:http";
 import https from "node:https";
 import { pipeline } from "node:stream/promises";
 import { Transform, type Readable, type Writable } from "node:stream";
+import { StringDecoder } from "node:string_decoder";
+import {
+  checkEntries,
+  LIMITS,
+  RemoteStopError,
+  tooManyEntries,
+} from "./limits.js";
 import {
   joinPath,
   parentOf,
@@ -22,8 +29,10 @@ interface WebdavSettings {
 }
 
 const TIMEOUT_MS = 30_000;
-/** Largest answer read as text, like a listing of a big folder. */
-const MAX_TEXT_BYTES = 64 * 1024 * 1024;
+/** More of an answer nobody reads than this drops the connection. */
+const MAX_IGNORED_BYTES = 64 * 1024;
+/** A path or date in a listing, and the longest tag. */
+const MAX_FIELD_CHARS = 64 * 1024;
 
 /** "/a b/c" -> "/a%20b/c", one segment at a time. */
 export function encodePath(path: string): string {
@@ -69,52 +78,85 @@ const NAME = /^(\/?)(?:[\w-]+:)?([\w-]+)/;
 const READ_TEXT = new Set(["href", "getcontentlength", "getlastmodified"]);
 
 /**
- * Reads a PROPFIND multistatus answer in one pass over its tags, so a
- * hostile server cannot make it slow with unclosed elements.
+ * Reads a PROPFIND multistatus answer in one pass over its tags as it comes
+ * in, so a hostile server cannot make it slow or fill the memory.
  */
-export function parseMultistatus(xml: string, basePath: string): DavEntry[] {
-  const out: DavEntry[] = [];
-  let current: { text: Map<string, string>; collection: boolean } | null = null;
-  let reading: { name: string; from: number } | null = null;
-  let at = 0;
-  for (;;) {
-    const open = xml.indexOf("<", at);
-    if (open < 0) break;
-    const close = xml.indexOf(">", open + 1);
-    if (close < 0) break;
-    at = close + 1;
-    const found = NAME.exec(xml.slice(open + 1, Math.min(close, open + 200)));
-    if (!found) continue;
+export class MultistatusReader {
+  readonly entries: DavEntry[] = [];
+  private rest = "";
+  private current: { text: Map<string, string>; collection: boolean } | null =
+    null;
+  private reading: { name: string; text: string } | null = null;
+
+  constructor(private readonly basePath: string) {}
+
+  feed(chunk: string): void {
+    const xml = this.rest + chunk;
+    let at = 0;
+    for (;;) {
+      const open = xml.indexOf("<", at);
+      const text = xml.slice(at, open < 0 ? undefined : open);
+      if (this.reading) this.reading.text += text;
+      at = open < 0 ? xml.length : open;
+      if ((this.reading?.text.length ?? 0) > MAX_FIELD_CHARS) throw badDav();
+      if (open < 0) break;
+      const close = xml.indexOf(">", open + 1);
+      if (close < 0) break;
+      this.tag(
+        xml.slice(open + 1, Math.min(close, open + 200)),
+        xml[close - 1],
+      );
+      at = close + 1;
+    }
+    this.rest = xml.slice(at);
+    if (this.rest.length > MAX_FIELD_CHARS) throw badDav();
+  }
+
+  private tag(tag: string, last: string): void {
+    const found = NAME.exec(tag);
+    if (!found) return;
     const ending = found[1] === "/";
     const name = found[2].toLowerCase();
     if (name === "response") {
-      if (!ending) current = { text: new Map(), collection: false };
-      else if (current) {
-        const entry = toEntry(current.text, current.collection, basePath);
-        if (entry) out.push(entry);
-        current = null;
+      if (!ending) this.current = { text: new Map(), collection: false };
+      else if (this.current) {
+        const { text, collection } = this.current;
+        const entry = toEntry(text, collection, this.basePath);
+        if (entry) this.entries.push(entry);
+        checkEntries(this.entries.length);
+        this.current = null;
       }
-      reading = null;
-      continue;
+      this.reading = null;
+      return;
     }
-    if (!current) continue;
+    if (!this.current) return;
     if (ending) {
-      if (reading?.name === name) {
-        if (!current.text.has(name))
-          current.text.set(name, xmlText(xml.slice(reading.from, open).trim()));
-        reading = null;
+      if (this.reading?.name === name) {
+        this.current.text.set(name, xmlText(this.reading.text.trim()));
+        this.reading = null;
       }
     } else if (name === "collection") {
-      current.collection = true;
+      this.current.collection = true;
     } else if (
       READ_TEXT.has(name) &&
-      !current.text.has(name) &&
-      xml[close - 1] !== "/"
+      !this.current.text.has(name) &&
+      last !== "/"
     ) {
-      reading = { name, from: close + 1 };
+      this.reading = { name, text: "" };
     }
   }
-  return out;
+}
+
+function badDav(): RemoteStopError {
+  return new RemoteStopError(
+    "The WebDAV server sent an answer that makes no sense, so it was not read",
+  );
+}
+
+export function parseMultistatus(xml: string, basePath: string): DavEntry[] {
+  const reader = new MultistatusReader(basePath);
+  reader.feed(xml);
+  return reader.entries;
 }
 
 function toEntry(
@@ -128,13 +170,16 @@ function toEntry(
   if (basePath && path.startsWith(basePath)) path = path.slice(basePath.length);
   if (!path.startsWith("/")) path = `/${path}`;
   if (path.length > 1) path = trimEnd(path);
-  const length = text.get("getcontentlength") ?? null;
+  const length = Number(text.get("getcontentlength") || Number.NaN);
   const modified = text.get("getlastmodified");
   const date = modified ? new Date(modified) : null;
   return {
     path,
     isDirectory,
-    size: !isDirectory && length !== null ? Number(length) : undefined,
+    size:
+      !isDirectory && Number.isSafeInteger(length) && length >= 0
+        ? length
+        : undefined,
     modified: date && !Number.isNaN(date.getTime()) ? date : null,
   };
 }
@@ -167,8 +212,10 @@ interface DavClient {
       sink?: Writable;
       /** Bytes to drop when the server sent the whole file, not the range. */
       skip?: number;
+      /** Gets the text of a listing as it comes in. */
+      onText?: (text: string) => void;
     },
-  ): Promise<{ status: number; text: string }>;
+  ): Promise<{ status: number }>;
   /** The full URL of a path, for the Destination header. */
   url(path: string): string;
   close(): void;
@@ -244,19 +291,25 @@ function createClient(
               (skip > 0
                 ? pipeline(res, skipBytes(skip), options.sink)
                 : pipeline(res, options.sink)
-              ).then(() => resolve({ status, text: "" }), reject);
+              ).then(() => resolve({ status }), reject);
               return;
             }
-            const chunks: Buffer[] = [];
+            const onText = status === 207 ? options.onText : undefined;
+            const limit = onText ? LIMITS.listingBytes : MAX_IGNORED_BYTES;
+            const decoder = new StringDecoder("utf8");
             let bytes = 0;
             res.on("data", (chunk: Buffer) => {
               bytes += chunk.length;
-              if (bytes <= MAX_TEXT_BYTES) chunks.push(chunk);
-              else res.destroy(new Error("The WebDAV server sent too much"));
+              try {
+                if (bytes > limit) throw tooManyEntries();
+                onText?.(decoder.write(chunk));
+              } catch (error) {
+                if (onText) reject(error);
+                else resolve({ status });
+                res.destroy();
+              }
             });
-            res.on("end", () =>
-              resolve({ status, text: Buffer.concat(chunks).toString("utf8") }),
-            );
+            res.on("end", () => resolve({ status }));
             res.on("error", reject);
           },
         );
@@ -316,15 +369,17 @@ const PROPFIND_BODY =
 
 function webdavFs(client: DavClient, basePath: string): RemoteFs {
   const propfind = async (path: string, depth: "0" | "1") => {
+    const reader = new MultistatusReader(basePath);
     const res = await client.request("PROPFIND", path, {
       headers: {
         Depth: depth,
         "Content-Type": "application/xml; charset=utf-8",
       },
       body: PROPFIND_BODY,
+      onText: (text) => reader.feed(text),
     });
     if (res.status !== 207) throw fail(res.status, `read ${path}`);
-    return parseMultistatus(res.text, basePath);
+    return reader.entries;
   };
 
   const mkdirOne = async (path: string) => {
@@ -429,15 +484,11 @@ export const webdavProtocol: RemoteProtocol<WebdavSettings> = {
     };
   },
   port: (settings) => settings.port,
-  async connect(target, settings) {
-    const login =
-      target.auth.authType === "none"
-        ? { username: "", password: "" }
-        : { username: target.auth.username, password: target.auth.password };
+  async open(login, settings) {
     const client = createClient(
-      target.host.ip,
-      login.username ?? "",
-      login.password ?? "",
+      login.host,
+      login.username,
+      login.password,
       settings,
     );
     const fs = webdavFs(client, settings.basePath);

@@ -1,14 +1,15 @@
-import type { Express } from "express";
+import { once } from "node:events";
+import { Readable } from "node:stream";
+import type { TLSSocket } from "node:tls";
 import type { Client as FtpClient, FileInfo } from "basic-ftp";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
-import { parseLsDateToTimestamp } from "./utils.js";
-import { registerRemoteRoutes } from "./remote-fs/routes.js";
+import { parseLsDateToTimestamp } from "../utils.js";
+import { checkEntries, LIMITS, tooManyEntries } from "./limits.js";
 import {
   joinPath,
   type RemoteFs,
   type RemoteItem,
   type RemoteProtocol,
-} from "./remote-fs/types.js";
+} from "./types.js";
 
 type FtpSecure = "none" | "explicit" | "implicit";
 
@@ -59,6 +60,17 @@ export function toItem(info: FileInfo, dir: string): RemoteItem {
   };
 }
 
+/**
+ * basic-ftp starts sending while the TLS handshake still runs, and an empty
+ * file would then close the connection in the middle of it.
+ */
+async function* afterHandshake(client: FtpClient, source: Readable) {
+  const socket = client.ftp.dataSocket as
+    (TLSSocket & { secureConnecting?: boolean }) | undefined;
+  if (socket?.secureConnecting) await once(socket, "secureConnect");
+  yield* source;
+}
+
 function ftpFs(client: FtpClient): RemoteFs {
   return {
     get closed() {
@@ -69,16 +81,33 @@ function ftpFs(client: FtpClient): RemoteFs {
     ping: async () => {
       await client.pwd();
     },
-    list: async (dir) =>
-      (await client.list(dir))
+    list: async (dir) => {
+      let rows: FileInfo[];
+      try {
+        rows = await client.list(dir);
+      } catch (error) {
+        // basic-ftp's own words for a listing over maxListingBytes.
+        if (/Maximum bytes exceeded/.test(String(error))) {
+          throw tooManyEntries();
+        }
+        throw error;
+      }
+      checkEntries(rows.length);
+      return rows
         .filter((i) => i.name !== "." && i.name !== "..")
-        .map((i) => toItem(i, dir)),
+        .map((i) => toItem(i, dir));
+    },
     downloadTo: async (sink, path, start) => {
       await client.downloadTo(sink, path, start);
     },
     size: (path) => client.size(path),
     uploadFrom: async (source, path) => {
-      await client.uploadFrom(source, path);
+      await client.uploadFrom(
+        client.ftp.hasTLS
+          ? Readable.from(afterHandshake(client, source), { objectMode: false })
+          : source,
+        path,
+      );
     },
     mkdir: async (path) => {
       const here = await client.pwd();
@@ -124,19 +153,18 @@ export const ftpProtocol: RemoteProtocol<FtpSettings> = {
     };
   },
   port: (settings) => settings.port,
-  async connect(target, settings) {
-    const login =
-      target.auth.authType === "none"
-        ? { username: "anonymous", password: "anonymous@" }
-        : { username: target.auth.username, password: target.auth.password };
+  async open(login, settings) {
     const { Client } = await import("basic-ftp");
-    const client = new Client(30_000);
+    const client = new Client(30_000, {
+      allowSeparateTransferHost: false,
+      maxListingBytes: LIMITS.listingBytes,
+    });
     try {
       await client.access({
-        host: target.host.ip,
+        host: login.host,
         port: settings.port,
         user: login.username || "anonymous",
-        password: login.password,
+        password: login.username ? login.password : "anonymous@",
         secure:
           settings.secure === "none"
             ? false
@@ -160,7 +188,3 @@ export const ftpProtocol: RemoteProtocol<FtpSettings> = {
     return ftpFs(client);
   },
 };
-
-export function registerFtpRoutes(app: Express, ctx: PluginContext): void {
-  registerRemoteRoutes(app, ctx, ftpProtocol);
-}

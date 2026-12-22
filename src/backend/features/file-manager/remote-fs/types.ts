@@ -1,8 +1,5 @@
 import type { Readable, Writable } from "node:stream";
-import type {
-  PluginContext,
-  PluginProtocolTarget,
-} from "../../../plugins/sdk/backend.js";
+import type { PluginContext } from "../../../plugins/sdk/backend.js";
 
 /** One row of a listing, in the shape the File Manager shows. */
 export interface RemoteItem {
@@ -40,6 +37,14 @@ export interface RemoteFs {
   ping(): Promise<void>;
 }
 
+/** Where to connect and as whom. No username means no login. */
+export interface RemoteLogin {
+  /** What to dial. For Quick Connect the address that was checked. */
+  host: string;
+  username: string;
+  password: string;
+}
+
 /** Everything the shared routes need to know about one protocol. */
 export interface RemoteProtocol<S = unknown> {
   /** Route prefix and the id in manifest contributes.protocols. */
@@ -57,7 +62,8 @@ export interface RemoteProtocol<S = unknown> {
     serverName: string,
   ): S;
   port(settings: S): number;
-  connect(target: PluginProtocolTarget, settings: S): Promise<RemoteFs>;
+  /** Connects and logs in. Runs in the worker, so S must be plain data. */
+  open(login: RemoteLogin, settings: S): Promise<RemoteFs>;
 }
 
 export function joinPath(dir: string, name: string): string {
