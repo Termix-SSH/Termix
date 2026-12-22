@@ -651,6 +651,7 @@ export async function activate(ctx: PluginContext) {
     let resolvedSocks5Username = socks5Username;
     let resolvedSocks5Password = socks5Password;
     let resolvedSocks5ProxyChain = socks5ProxyChain;
+    let resolvedPortKnockSequence: unknown;
 
     const resolveFrom = async () => {
       const resolvedHost = (await ctx.ssh.resolveHost(hostId, {
@@ -695,6 +696,7 @@ export async function activate(ctx: PluginContext) {
         resolvedSocks5Password = resolvedHost.socks5Password;
         resolvedSocks5ProxyChain = resolvedHost.socks5ProxyChain;
       }
+      resolvedPortKnockSequence = resolvedHost.portKnockSequence;
       if (
         (!resolvedJumpHosts || resolvedJumpHosts.length === 0) &&
         resolvedHost.jumpHosts &&
@@ -806,6 +808,7 @@ export async function activate(ctx: PluginContext) {
       socks5Username: resolvedSocks5Username,
       socks5Password: resolvedSocks5Password,
       socks5ProxyChain: resolvedSocks5ProxyChain,
+      portKnockSequence: resolvedPortKnockSequence,
     } as PluginSshHost;
 
     const ssh = pluginSsh();

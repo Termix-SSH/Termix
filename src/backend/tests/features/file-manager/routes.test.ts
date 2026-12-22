@@ -117,3 +117,46 @@ describe("connecting to a host with a connect rule", () => {
     });
   });
 });
+
+describe("connecting to a host with port knocking", () => {
+  it("passes the saved knock sequence on to the connection", async () => {
+    await server.close();
+    const knocks = [
+      { port: 7101, protocol: "tcp" },
+      { port: 7102, protocol: "tcp" },
+    ];
+    server = await startServer({
+      sshHosts: [
+        {
+          id: 8,
+          userId: "user-1",
+          name: "eight",
+          ip: "10.0.0.8",
+          port: 2203,
+          username: "root",
+          authType: "password",
+          password: "pw",
+          portKnockSequence: knocks,
+        } as never,
+      ],
+    });
+    const prepare = vi.fn(async () => ({
+      config: {},
+      outcome: { status: "error", code: "failed", message: "stop here" },
+    }));
+    Object.assign(server.mock.ctx.ssh, { prepare });
+    await server.request("POST", "/connect", {
+      body: {
+        sessionId: "s2",
+        hostId: 8,
+        ip: "10.0.0.8",
+        port: 2203,
+        username: "root",
+      },
+    });
+    expect(prepare).toHaveBeenCalledWith(
+      expect.objectContaining({ portKnockSequence: knocks }),
+      expect.anything(),
+    );
+  });
+});
