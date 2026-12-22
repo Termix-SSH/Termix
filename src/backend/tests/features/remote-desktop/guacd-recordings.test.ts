@@ -145,10 +145,11 @@ describe("recordings an external guacd writes", () => {
     for (const full of [false, true]) {
       const end = vi.fn();
       const wanted = recording({ required: true, path: `${full}.guac` });
+      // Written first: the check runs right after begin on a slow machine.
+      if (full) fs.writeFileSync(path.join(dir, wanted.path), "x");
       const recordings = make();
       await recordings.begin(wanted, end);
       if (full) {
-        fs.writeFileSync(path.join(dir, wanted.path), "x");
         await new Promise((resolve) => setTimeout(resolve, 40));
         expect(end).not.toHaveBeenCalled();
         fake.free = 0;
