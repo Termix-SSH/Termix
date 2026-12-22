@@ -38,7 +38,7 @@ on:
         default: ""
         type: string
       beta-ref:
-        description: "Beta only: build from this dev branch commit instead of the tip (optional)"
+        description: "Beta only: build from this dev branch or beta-snapshot commit instead of the tip (optional)"
         required: false
         default: ""
         type: string
@@ -166,9 +166,14 @@ jobs:
           SHA=$(gh api "repos/$GITHUB_REPOSITORY/branches/$DEV_BRANCH" -q .commit.sha)
           if [ -n "$BETA_REF" ]; then
             PICK=$(gh api "repos/$GITHUB_REPOSITORY/commits/$BETA_REF" -q .sha)
-            STATUS=$(gh api "repos/$GITHUB_REPOSITORY/compare/$PICK...$SHA" -q .status)
-            if [ "$STATUS" != "ahead" ] && [ "$STATUS" != "identical" ]; then
-              echo "$BETA_REF is not on $DEV_BRANCH."
+            # A dev branch commit, or the translated snapshot from an earlier beta run.
+            onto() {
+              local st
+              st=$(gh api "repos/$GITHUB_REPOSITORY/compare/$PICK...$1" -q .status 2>/dev/null || true)
+              [ "$st" = "ahead" ] || [ "$st" = "identical" ]
+            }
+            if ! onto "$SHA" && ! onto beta-snapshot; then
+              echo "$BETA_REF is not on $DEV_BRANCH or beta-snapshot."
               exit 1
             fi
             SHA="$PICK"
