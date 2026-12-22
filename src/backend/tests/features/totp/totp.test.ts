@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import speakeasy from "speakeasy";
 
 vi.mock("../../../utils/system-crypto.js", () =>
   import("../../fixtures/feature-harness.js").then((m) => m.mockSystemCrypto),
@@ -30,6 +29,7 @@ import {
 import { getSecondFactor } from "../../../auth/registry.js";
 import { manifest } from "../../../features/totp/manifest.js";
 import { migrations } from "../../../features/totp/migrations.js";
+import { base32Decode, hotp } from "../../../utils/totp.js";
 import {
   generateBackupCode,
   normalizeCode,
@@ -61,11 +61,7 @@ afterEach(async () => {
 
 // Each step is accepted once, so tests that need several codes take later ones.
 const codeFor = (secret: string, step = 0) =>
-  speakeasy.totp({
-    secret,
-    encoding: "base32",
-    time: Math.floor(Date.now() / 1000) + step * 30,
-  });
+  hotp(base32Decode(secret), Math.floor(Date.now() / 30_000) + step);
 
 async function enrol(target: TestServer, user = "user-1") {
   const setup = await target.request("POST", "/setup", { user, body: {} });

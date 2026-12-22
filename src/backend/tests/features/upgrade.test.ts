@@ -5,7 +5,7 @@
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import speakeasy from "speakeasy";
+import { base32Decode, hotp } from "../../utils/totp.js";
 import { splitStatements } from "../../plugins/sdk/ddl.js";
 
 vi.mock("../../utils/system-crypto.js", () =>
@@ -602,7 +602,8 @@ afterEach(async () => {
 
 describe("data the plugins wrote", () => {
   it("signs in with a TOTP code set up under the plugin", async () => {
-    const secret = speakeasy.generateSecret({ length: 20 }).base32;
+    // A secret speakeasy made, which the plugin used.
+    const secret = "NNEFCKTPFFWD4UDOM4WHIRB2JM6EKYTUGU5FEVTMOQ3W6M2MIVXA";
     const sealed = await sealForPlugin("totp", secret);
     server = await startFeature({
       manifest: totpManifest,
@@ -620,7 +621,7 @@ describe("data the plugins wrote", () => {
     expect(server.applied).toEqual([]);
     const factor = getSecondFactor("totp", "totp")!;
     expect(await factor.isEnrolled("user-1")).toBe(true);
-    const code = speakeasy.totp({ secret, encoding: "base32" });
+    const code = hotp(base32Decode(secret), Math.floor(Date.now() / 30_000));
     expect(await factor.verify("user-1", { totp_code: code })).toBe(true);
     expect((await server.request("GET", "/status")).body).toEqual({
       enabled: true,

@@ -1,9 +1,9 @@
 import type { Request, Response, Router } from "express";
 import { eq } from "drizzle-orm";
-import speakeasy from "speakeasy";
 import { LoginMethodError } from "../../auth/types.js";
 import { users } from "../../database/db/schema.js";
 import { getActor } from "../../plugins/actor.js";
+import { otpauthUrl } from "../../utils/totp.js";
 import type { FeatureAuth } from "../auth.js";
 import type { FeatureContext } from "../types.js";
 import { FACTOR_ID, normalizeCode, type TotpService } from "./totp.js";
@@ -126,20 +126,18 @@ export function registerTotpRoutes(
         if (!secret) {
           return res.status(409).json({ error: "TOTP secret is unavailable" });
         }
-        const url = speakeasy.otpauthURL({
-          secret,
-          label,
-          encoding: "base32",
-        });
         return res.json({
           secret,
-          qr_code: await QRCode.toDataURL(url),
+          qr_code: await QRCode.toDataURL(otpauthUrl(secret, label)),
           additional: true,
         });
       }
 
-      const { secret, otpauthUrl } = await totp.startSetup(userId, label);
-      res.json({ secret, qr_code: await QRCode.toDataURL(otpauthUrl) });
+      const setup = await totp.startSetup(userId, label);
+      res.json({
+        secret: setup.secret,
+        qr_code: await QRCode.toDataURL(setup.otpauthUrl),
+      });
     } catch (error) {
       fail(res, "Failed to setup TOTP", error);
     }
