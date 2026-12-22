@@ -1,14 +1,6 @@
-// zmodem.js ships no types.
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore
-import ZmodemModule from "zmodem.js/src/zmodem_browser";
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-const Zmodem = ZmodemModule as any;
-type ZSession = any;
-type ZDetection = any;
-type ZSentry = any;
-/* eslint-enable @typescript-eslint/no-explicit-any */
+import { saveFile } from "@/lib/save-file";
+import { CANCEL, detectStart, ZFrame } from "./zmodem-frames";
+import { ReceiveSession, SendSession } from "./zmodem-session";
 
 export type ZmodemState =
   | { phase: "idle" }
@@ -26,7 +18,12 @@ interface ZmodemIo {
   send: (message: { type: string; data?: string }) => void;
   /** Writes bytes that are not part of a transfer to the terminal. */
   write: (bytes: Uint8Array) => void;
+  /** Bytes the socket still has to send. */
+  waiting?: () => number;
 }
+
+/** An upload waits while the socket holds more than this. */
+const MAX_WAITING = 4 * 1024 * 1024;
 
 export function bytesToBase64(bytes: ArrayLike<number>): string {
   let binary = "";
@@ -46,6 +43,58 @@ export function base64ToBytes(data: string): Uint8Array {
   return bytes;
 }
 
+const QUIET_MS = 300;
+const MAX_DRAIN_MS = 10_000;
+const TAIL_SIZE = 1024;
+
+/** The readable end of leftover file bytes: the prompt after the junk. */
+function readableTail(bytes: Uint8Array): Uint8Array {
+  const plain = (byte: number) =>
+    (byte >= 0x20 && byte < 0x7f) ||
+    [0x07, 0x09, 0x0a, 0x0d, 0x1b].includes(byte);
+  let start = bytes.length;
+  while (start > 0 && plain(bytes[start - 1])) start--;
+  return bytes.slice(start);
+}
+
+/**
+ * Swallows the file bytes that were already on their way when a download was
+ * cancelled, until the host is quiet.
+ */
+class Drain {
+  private tail = new Uint8Array(0);
+  private quiet?: ReturnType<typeof setTimeout>;
+  private readonly limit: ReturnType<typeof setTimeout>;
+
+  constructor(private readonly done: (tail: Uint8Array) => void) {
+    this.limit = setTimeout(() => this.finish(), MAX_DRAIN_MS);
+    this.wait();
+  }
+
+  take(bytes: Uint8Array): void {
+    const both = new Uint8Array(this.tail.length + bytes.length);
+    both.set(this.tail);
+    both.set(bytes, this.tail.length);
+    this.tail = both.slice(-TAIL_SIZE);
+    this.wait();
+  }
+
+  stop(): void {
+    clearTimeout(this.quiet);
+    clearTimeout(this.limit);
+  }
+
+  private wait(): void {
+    clearTimeout(this.quiet);
+    this.quiet = setTimeout(() => this.finish(), QUIET_MS);
+  }
+
+  private finish(): void {
+    this.stop();
+    this.done(readableTail(this.tail));
+  }
+}
+
 /**
  * Runs rz and sz transfers for one terminal. The server sends "zdata" while
  * the shell talks ZMODEM; this answers with "zinput" and says "zend" once the
@@ -53,8 +102,10 @@ export function base64ToBytes(data: string): Uint8Array {
  */
 export class ZmodemController {
   private io: ZmodemIo | null = null;
-  private sentry: ZSentry | null = null;
-  private session: ZSession | null = null;
+  private session: ReceiveSession | SendSession | null = null;
+  /** The start of a header that came in pieces. */
+  private held = new Uint8Array(0);
+  private drain: Drain | null = null;
 
   constructor(private readonly onState: (state: ZmodemState) => void) {}
 
@@ -62,58 +113,60 @@ export class ZmodemController {
   attach(io: ZmodemIo): void {
     this.reset();
     this.io = io;
-    this.sentry = new Zmodem.Sentry({
-      to_terminal: (octets: number[]) =>
-        this.io?.write(Uint8Array.from(octets)),
-      sender: (octets: number[]) =>
-        this.io?.send({ type: "zinput", data: bytesToBase64(octets) }),
-      on_retract: () => this.finish(),
-      on_detect: (detection: ZDetection) => this.start(detection),
-    });
   }
 
   /** Bytes from a "zdata" frame. */
   feed(data: string): void {
-    if (!this.sentry) return;
+    const { io } = this;
+    if (!io) return;
     try {
-      this.sentry.consume(base64ToBytes(data));
+      const bytes = base64ToBytes(data);
+      if (this.drain) this.drain.take(bytes);
+      else if (this.session) this.session.consume(bytes);
+      else this.detect(io, bytes);
     } catch {
       this.abort();
-      return;
     }
-    // A false start (output that only looked like ZMODEM) goes back to text.
-    if (!this.session) this.io?.send({ type: "zend" });
   }
 
   /** Sends the picked files to the host's rz. */
   sendFiles(files: File[]): void {
     const session = this.session;
-    if (!session || session.type !== "send") return;
+    if (!(session instanceof SendSession)) return;
     if (files.length === 0) {
       this.closeSend(session);
       return;
     }
     const total = files.reduce((sum, file) => sum + file.size, 0);
-    let done = 0;
-    this.onState({ phase: "sending", name: files[0].name, done, total });
-    void Zmodem.Browser.send_files(session, files, {
-      on_progress: (file: File, _xfer: unknown, piece: Uint8Array) => {
-        done += piece.length;
-        this.onState({ phase: "sending", name: file.name, done, total });
-      },
-    })
+    const show = (name: string, done: number) => {
+      if (this.session !== session) return;
+      this.onState({ phase: "sending", name, done, total });
+    };
+    let before = 0;
+    let current = files[0];
+    show(current.name, 0);
+    void session
+      .sendFiles(files, (file, done) => {
+        if (file !== current) before += current.size;
+        current = file;
+        show(file.name, before + done);
+      })
       .then(() => this.closeSend(session))
-      .catch(() => this.abort());
+      .catch(() => session.abort());
   }
 
   /** Stops the transfer and tells the host. */
   abort(): void {
-    try {
-      this.session?.abort();
-    } catch {
-      // already over
+    const { io, session } = this;
+    if (io && session instanceof ReceiveSession) {
+      this.drain = new Drain((tail) => {
+        this.drain = null;
+        if (tail.length > 0) io.write(tail);
+        io.send({ type: "zend" });
+      });
     }
-    this.finish();
+    if (session) session.abort();
+    else this.finish(false);
   }
 
   dispose(): void {
@@ -121,57 +174,81 @@ export class ZmodemController {
     this.io = null;
   }
 
-  private closeSend(session: ZSession): void {
+  private closeSend(session: SendSession): void {
     // rz answers the close; give up waiting after a few seconds.
-    const timer = setTimeout(() => {
-      if (this.session === session) this.finish();
-    }, 5000);
-    Promise.resolve()
-      .then(() => session.close())
+    const timer = setTimeout(() => session.abort(), 5000);
+    void session
+      .close()
       .catch(() => undefined)
-      .finally(() => {
-        clearTimeout(timer);
-        if (this.session === session) this.finish();
-      });
+      .finally(() => clearTimeout(timer));
   }
 
-  private start(detection: ZDetection): void {
-    const session: ZSession = detection.confirm();
-    this.session = session;
-    session.on("session_end", () => this.finish());
-    if (session.type === "send") {
+  private detect(io: ZmodemIo, fresh: Uint8Array): void {
+    const bytes = new Uint8Array(this.held.length + fresh.length);
+    bytes.set(this.held);
+    bytes.set(fresh, this.held.length);
+    this.held = new Uint8Array(0);
+
+    const found = detectStart(bytes);
+    if (found.kind === "partial") {
+      this.held = bytes;
+      return;
+    }
+    if (found.kind === "text") {
+      // Output that only looked like ZMODEM goes back to being text.
+      io.write(bytes);
+      io.send({ type: "zend" });
+      return;
+    }
+    if (found.before.length > 0) io.write(found.before);
+    this.start(io, found.header);
+  }
+
+  private start(io: ZmodemIo, header: { type: number; value: Uint8Array }) {
+    const sessionIo = {
+      send: (bytes: Uint8Array) =>
+        io.send({ type: "zinput", data: bytesToBase64(bytes) }),
+      write: io.write,
+      onEnd: () => this.finish(true),
+      ready: async () => {
+        while ((io.waiting?.() ?? 0) > MAX_WAITING && this.io === io) {
+          await new Promise((resolve) => setTimeout(resolve, 20));
+        }
+      },
+    };
+    if (header.type === ZFrame.RINIT) {
+      try {
+        this.session = new SendSession(sessionIo, header);
+      } catch {
+        // This rz can't take what we send.
+        sessionIo.send(CANCEL);
+        this.finish(true);
+        return;
+      }
       this.onState({ phase: "choose" });
       return;
     }
-    session.on("offer", (offer: ZSession) => {
-      const details = offer.get_details() as { name: string; size?: number };
-      const total = details.size ?? 0;
-      let done = 0;
-      this.onState({ phase: "receiving", name: details.name, done, total });
-      offer.on("input", (payload: Uint8Array) => {
-        done += payload.length;
-        this.onState({ phase: "receiving", name: details.name, done, total });
-      });
-      offer
-        .accept()
-        .then((packets: Uint8Array[]) =>
-          Zmodem.Browser.save_to_disk(packets, details.name),
-        )
-        .catch(() => undefined);
+    this.session = new ReceiveSession(sessionIo, {
+      progress: (name, done, total) =>
+        this.onState({ phase: "receiving", name, done, total }),
+      file: (content, name) => saveFile(name, content),
     });
-    session.start();
   }
 
-  private finish(): void {
-    const wasActive = this.session !== null;
+  private finish(wasActive: boolean): void {
     this.session = null;
+    this.held = new Uint8Array(0);
     this.onState({ phase: "idle" });
-    if (wasActive) this.io?.send({ type: "zend" });
+    if (wasActive && !this.drain) this.io?.send({ type: "zend" });
   }
 
+  /** Drops the transfer without a word, since the socket is gone. */
   private reset(): void {
+    this.session?.drop();
+    this.drain?.stop();
+    this.drain = null;
     this.session = null;
-    this.sentry = null;
+    this.held = new Uint8Array(0);
     this.onState({ phase: "idle" });
   }
 }
