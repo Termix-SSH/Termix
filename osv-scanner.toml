@@ -1,0 +1,4 @@
+[[IgnoredVulns]]
+id = "GHSA-rwwr-mcmf-whxp"
+ignoreUntil = 2027-04-01
+reason = "plist is only used by electron-builder at build time, on the Info.plist files we write. electron-builder needs plist 3."
