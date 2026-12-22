@@ -13,8 +13,7 @@ import {
 } from "@/components/icons";
 import { toast } from "sonner";
 import type { TerminalHandle } from "./terminal-types";
-import { ToolsMenuItems } from "../terminal-tools/ToolsMenu";
-import { buildToolEntries } from "../terminal-tools/tool-entries";
+import { SessionTools } from "../terminal-tools/ToolsMenu";
 import { Pane } from "@/components/pane";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/button";
@@ -347,13 +346,10 @@ export function MobileTerminalKeyboard({
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="start">
-            <ToolsMenuItems
-              entries={buildToolEntries(t, {
-                sessionId,
-                hostName,
-                handle: () => terminalRef.current,
-              })}
-              sendKeyLabel={t("terminalTools.keys.title")}
+            <SessionTools
+              sessionId={sessionId}
+              hostName={hostName}
+              handle={() => terminalRef.current}
             />
           </DropdownMenuContent>
         </DropdownMenu>
