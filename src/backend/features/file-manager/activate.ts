@@ -72,6 +72,7 @@ import {
   hostKeyRefusalText,
   isHostKeyRefusal,
 } from "../shared/host-key-refusal.js";
+import { accessRefusalBody } from "../../hosts/connect-policy.js";
 import { escapeSingleQuoted } from "../../../types/shell-quote.js";
 
 const TRANSFER_PROFILES_KEY = "transfer-profiles";
@@ -813,6 +814,8 @@ export async function activate(ctx: PluginContext) {
       profile: "session",
       client,
       serverHostId,
+      // Someone opened the files themselves, so connect rules may ask.
+      interactive: true,
       log: (level, message) =>
         connectionLogs.push(createConnectionLog(level, "sftp_auth", message)),
     });
@@ -836,6 +839,10 @@ export async function activate(ctx: PluginContext) {
       connectionLogs.push(
         createConnectionLog("error", "sftp_auth", outcome.message),
       );
+      const refusal = accessRefusalBody(outcome);
+      if (refusal) {
+        return res.status(403).json({ ...refusal, connectionLogs });
+      }
       if (outcome.status === "interaction-required") {
         return res.status(401).json({
           error: outcome.message,

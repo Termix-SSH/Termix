@@ -1095,7 +1095,10 @@
     "secondFactorText": "Bevis, at det er dig, med din anden faktor.",
     "secondFactorChoice": "Anden faktor",
     "recoveryCodeHint": "Har du mistet din enhed? Indtast en gendannelseskode i stedet.",
-    "resetCodeSent": "Hvis kontoen findes, er en nulstillingskode nu i serverloggen."
+    "resetCodeSent": "Hvis kontoen findes, er en nulstillingskode nu i serverloggen.",
+    "idle": {
+      "signOut": "Log ud"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Bekræft SSH-værtnøgle",
@@ -2934,17 +2937,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "To-faktor-login med en kode fra en autentifikator-app, med backup-koder."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "Personer uden en anden faktor skal opsætte en efter login, før de kan bruge Termix. Login med en passkey med PIN eller fingeraftryk tæller.",
-            "off": "Deaktiveret",
-            "newDevice": "På en ny enhed",
-            "always": "Ved hvert login",
-            "label": "Kræv to-trins login"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9191,6 +9183,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "Log ind med dit LDAP- eller Active Directory-brugernavn og adgangskode."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "Login-sikkerhed"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "Log ud efter inaktivitetsminutter",
+            "description": "Log brugere ud efter dette antal minutter uden aktivitet. Serveren afslutter også sessionen, så et kopieret token holder op med at virke. 0 slår det fra."
+          },
+          "rememberDevice": {
+            "label": "Tillad husk mig",
+            "description": "Deaktiveret skjuler 'Husk mig' ved login og ignorerer tidligere huskede enheder, så hvert login beder om den anden faktor."
+          },
+          "secondFactor": {
+            "description": "Personer uden en anden faktor skal opsætte en efter login, før de kan bruge Termix. Login med en passkey med PIN eller fingeraftryk tæller.",
+            "off": "Deaktiveret",
+            "newDevice": "På en ny enhed",
+            "always": "Ved hvert login",
+            "label": "Kræv to-trins login"
+          },
+          "connectFactor": {
+            "label": "Bed om en anden faktor før forbindelse",
+            "off": "Fra",
+            "marked": "Værter markeret til det",
+            "all": "Alle værter"
+          },
+          "connectFactorMinutes": {
+            "label": "Minutter før næste forespørgsel",
+            "description": "Efter indtastning kan en bruger forbinde til enhver vært i denne periode. Log ud for at afslutte tidligere."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "Bed om en anden faktor før forbindelse"
+          }
+        }
       }
     }
   },

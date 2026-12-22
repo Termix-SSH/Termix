@@ -1111,7 +1111,10 @@
     "secondFactorText": "Dokažite da ste vi pomoću drugog faktora.",
     "secondFactorChoice": "Drugi faktor",
     "recoveryCodeHint": "Izgubili uređaj? Umjesto toga unesite kod za oporavak.",
-    "resetCodeSent": "Ako račun postoji, kod za resetiranje sada se nalazi u dnevniku poslužitelja."
+    "resetCodeSent": "Ako račun postoji, kod za resetiranje sada se nalazi u dnevniku poslužitelja.",
+    "idle": {
+      "signOut": "Odjava"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Potvrdi SSH ključ domaćina",
@@ -2994,17 +2997,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "Dvofaktorska prijava s kodom iz aplikacije za autentifikaciju, uz rezervne kodove."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "Osobe koje ga nemaju moraju ga postaviti nakon prijave, prije nego što mogu koristiti Termix. Prijava putem passkeyja s PIN-om ili otiskom prsta se računa.",
-            "off": "Isključeno",
-            "newDevice": "Na novom uređaju",
-            "always": "Pri svakoj prijavi",
-            "label": "Zahtijevaj dvostupanjsku prijavu"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9336,6 +9328,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "Prijavite se svojim LDAP ili Active Directory korisničkim imenom i lozinkom."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "Sigurnost prijave"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "Odjava nakon neaktivnosti (min)",
+            "description": "Odjavite korisnike nakon ovog broja minuta neaktivnosti. Poslužitelj također završava sesiju, pa kopirani token prestaje raditi. Vrijednost 0 isključuje ovu opciju."
+          },
+          "rememberDevice": {
+            "label": "Dopusti opciju 'Zapamti me'",
+            "description": "Isključeno skriva opciju \"Zapamti me\" pri prijavi i ignorira prethodno zapamćene uređaje, pa se pri svakoj prijavi traži drugi faktor."
+          },
+          "secondFactor": {
+            "description": "Osobe koje ga nemaju moraju ga postaviti nakon prijave, prije nego što mogu koristiti Termix. Prijava putem passkeyja s PIN-om ili otiskom prsta se računa.",
+            "off": "Isključeno",
+            "newDevice": "Na novom uređaju",
+            "always": "Pri svakoj prijavi",
+            "label": "Zahtijevaj dvostupanjsku prijavu"
+          },
+          "connectFactor": {
+            "label": "Zatraži drugi faktor prije povezivanja",
+            "off": "Isključeno",
+            "marked": "Samo označeni hostovi",
+            "all": "Svi hostovi"
+          },
+          "connectFactorMinutes": {
+            "label": "Minuta prije ponovnog zahtjeva",
+            "description": "Nakon unosa, korisnik se može povezati s bilo kojim hostom tijekom ovog razdoblja. Odjava prekinuta taj period."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "Zatraži drugi faktor prije povezivanja"
+          }
+        }
       }
     }
   },

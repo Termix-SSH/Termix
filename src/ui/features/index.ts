@@ -13,6 +13,7 @@ const FEATURE_FRONTENDS: Record<string, () => Promise<FrontendModule>> = {
   "file-manager": () => import("./file-manager"),
   homepage: () => import("./homepage"),
   ldap: () => import("./ldap"),
+  "login-security": () => import("./login-security"),
   snippets: () => import("./snippets"),
   "ssh-terminal": () => import("./ssh-terminal"),
   "step-ca": () => import("./step-ca"),

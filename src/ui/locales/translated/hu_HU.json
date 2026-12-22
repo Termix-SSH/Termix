@@ -1095,7 +1095,10 @@
     "secondFactorText": "Bizonyítsd meg, hogy te vagy, a második faktoroddal.",
     "secondFactorChoice": "Második faktor",
     "recoveryCodeHint": "Elvesztetted az eszközöd? Írd be helyette a helyreállítási kódot.",
-    "resetCodeSent": "Ha a fiók létezik, egy visszaállítási kód most a szerver naplójában van."
+    "resetCodeSent": "Ha a fiók létezik, egy visszaállítási kód most a szerver naplójában van.",
+    "idle": {
+      "signOut": "Kijelentkezés"
+    }
   },
   "hostKey": {
     "verifyNewHost": "SSH gazdagépi kulcs ellenőrzése",
@@ -2934,17 +2937,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "Kétfaktoros bejelentkezés egy hitelesítő alkalmazásból származó kóddal, biztonsági másolati kódokkal."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "Azoknak, akiknek nincs beállítva, bejelentkezés után, a Termix használata előtt be kell állítaniuk. A PIN-kóddal vagy ujjlenyomattal történő passkeyes bejelentkezés is megfelel.",
-            "off": "Ki",
-            "newDevice": "Új eszközön",
-            "always": "Minden bejelentkezéskor",
-            "label": "Kétlépcsős bejelentkezés megkövetelése"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9192,6 +9184,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "Jelentkezzen be LDAP- vagy Active Directory-felhasználónevével és jelszavával."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "Bejelentkezési biztonság"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "Kijelentkezés inaktivitás utáni percek száma",
+            "description": "Ennyi perc inaktivitás után a rendszer kijelentkezteti a felhasználókat. A szerver is lezárja a munkamenetet, így a másolt tokenek érvényét vesztik. A 0 érték kikapcsolja ezt a funkciót."
+          },
+          "rememberDevice": {
+            "label": "Az „Emlékezz rám” engedélyezése",
+            "description": "Ha ki van kapcsolva, a „Megjegyzés” opció elrejtődik a bejelentkezéskor, és a korábban megjegyzett eszközök figyelmen kívül hagyásra kerülnek, így minden bejelentkezéskor meg kell adni a második hitelesítési tényezőt."
+          },
+          "secondFactor": {
+            "description": "Azoknak, akiknek nincs beállítva, bejelentkezés után, a Termix használata előtt be kell állítaniuk. A PIN-kóddal vagy ujjlenyomattal történő passkeyes bejelentkezés is megfelel.",
+            "off": "Ki",
+            "newDevice": "Új eszközön",
+            "always": "Minden bejelentkezéskor",
+            "label": "Kétlépcsős bejelentkezés megkövetelése"
+          },
+          "connectFactor": {
+            "label": "Második hitelesítési tényező kérése csatlakozás előtt",
+            "off": "Ki",
+            "marked": "Csak a jelölt gazdagépeknél",
+            "all": "Minden gazdagépnél"
+          },
+          "connectFactorMinutes": {
+            "label": "Perc a következő kérésig",
+            "description": "A megadás után ennyi ideig csatlakozhat a felhasználó bármely gazdagéphez. A kijelentkezés ezt az időt lezárja."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "Második hitelesítési tényező kérése csatlakozás előtt"
+          }
+        }
       }
     }
   },

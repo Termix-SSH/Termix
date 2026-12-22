@@ -1079,7 +1079,10 @@
     "secondFactorText": "請使用您的第二因素驗證身分。",
     "secondFactorChoice": "第二因素",
     "recoveryCodeHint": "遺失裝置？請改為輸入復原碼。",
-    "resetCodeSent": "如果該帳戶存在，重設碼現在已記錄在伺服器日誌中。"
+    "resetCodeSent": "如果該帳戶存在，重設碼現在已記錄在伺服器日誌中。",
+    "idle": {
+      "signOut": "登出"
+    }
   },
   "hostKey": {
     "verifyNewHost": "驗證 SSH 主機金鑰",
@@ -2874,17 +2877,6 @@
       "plugin": {
         "name": "TOTP 兩步驟驗證",
         "description": "使用驗證器應用程式中的驗證碼進行兩步驟驗證登入，並提供備用碼。"
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "未設定第二因素的使用者必須在登入後、使用 Termix 之前完成設定。使用 PIN 碼或指紋透過 Passkey 登入也視為已通過驗證。",
-            "off": "關閉",
-            "newDevice": "在新裝置上",
-            "always": "每次登入時",
-            "label": "要求兩步驟登入"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9048,6 +9040,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "使用 LDAP 或 Active Directory 使用者名稱和密碼登入。"
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "登入安全性"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "閒置後自動登出的分鐘數",
+            "description": "使用者閒置超過此分鐘數後將自動登出。伺服器也會終止工作階段，因此複製的權杖將失效。設為 0 可關閉此功能。"
+          },
+          "rememberDevice": {
+            "label": "允許「記住我」",
+            "description": "關閉時，登入畫面將隱藏「記住裝置」選項，並忽略先前已記住的裝置，因此每次登入都需要進行第二因素驗證。"
+          },
+          "secondFactor": {
+            "description": "未設定第二因素的使用者必須在登入後、使用 Termix 之前完成設定。使用 PIN 碼或指紋透過 Passkey 登入也視為已通過驗證。",
+            "off": "關閉",
+            "newDevice": "在新裝置上",
+            "always": "每次登入時",
+            "label": "要求兩步驟登入"
+          },
+          "connectFactor": {
+            "label": "連線前要求第二重驗證",
+            "off": "關閉",
+            "marked": "僅限已標記的主機",
+            "all": "所有主機"
+          },
+          "connectFactorMinutes": {
+            "label": "再次要求前的分鐘數",
+            "description": "輸入後，使用者可在這段時間內連線至任何主機。登出會提前終止此狀態。"
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "連線前要求第二重驗證"
+          }
+        }
       }
     }
   },

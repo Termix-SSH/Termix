@@ -14,6 +14,7 @@ import { ShellLayout } from "@/shell/ShellLayout";
 import { ShellControllerProvider } from "@/shell/controller/ShellControllerProvider";
 import { FrameStateSync } from "@/plugin-host/frames/FrameStateSync";
 import { StepUpPromptHost } from "@/auth/StepUpPrompt";
+import { IdleSignOut } from "@/auth/IdleSignOut";
 
 /**
  * The signed-in app: the shell's state, the shell itself, every tab's
@@ -38,6 +39,7 @@ export function ShellRoot({
         <FirstRun />
         <SafeModeNotice />
         <StepUpPromptHost />
+        <IdleSignOut onSignOut={() => onLogout({ manual: true })} />
         <BetaFeedbackAsk />
         {isElectron() && <DesktopUpdateToasts />}
         {isElectron() && <DesktopTrayNotice />}

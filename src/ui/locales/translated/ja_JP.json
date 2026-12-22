@@ -1079,7 +1079,10 @@
     "secondFactorText": "二段階認証で本人確認を行ってください。",
     "secondFactorChoice": "二段階認証",
     "recoveryCodeHint": "デバイスが見つからない場合は、代わりにリカバリーコードを入力してください。",
-    "resetCodeSent": "アカウントが存在する場合、リセットコードがサーバーログに記録されています。"
+    "resetCodeSent": "アカウントが存在する場合、リセットコードがサーバーログに記録されています。",
+    "idle": {
+      "signOut": "サインアウト"
+    }
   },
   "hostKey": {
     "verifyNewHost": "SSH ホストキーを確認",
@@ -2874,17 +2877,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "認証アプリのコードを使用した2要素認証サインイン。バックアップコードも利用可能。"
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "設定していないユーザーは、Termix を使用する前にサインイン後に設定する必要があります。PIN または指紋を使用した Passkey サインインも有効です。",
-            "off": "オフ",
-            "newDevice": "新しいデバイスでのみ",
-            "always": "すべてのログイン時",
-            "label": "二段階認証を必須にする"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9048,6 +9040,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "LDAP または Active Directory のユーザー名とパスワードでサインインします。"
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "ログインセキュリティ"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "アイドル状態後にログアウトするまでの時間（分）",
+            "description": "この時間（分）操作がない場合、ユーザーをログアウトします。サーバー側でもセッションが終了するため、コピーしたトークンは無効になります。0 に設定すると無効化されます。"
+          },
+          "rememberDevice": {
+            "label": "「ログイン状態を保持」を許可する",
+            "description": "オフにすると、ログイン時の「このデバイスを記憶する」オプションを非表示にし、以前に記憶されたデバイスを無視します。そのため、すべてのログインで2要素認証が求められます。"
+          },
+          "secondFactor": {
+            "description": "設定していないユーザーは、Termix を使用する前にサインイン後に設定する必要があります。PIN または指紋を使用した Passkey サインインも有効です。",
+            "off": "オフ",
+            "newDevice": "新しいデバイスでのみ",
+            "always": "すべてのログイン時",
+            "label": "二段階認証を必須にする"
+          },
+          "connectFactor": {
+            "label": "接続前に2要素認証を要求する",
+            "off": "オフ",
+            "marked": "対象にマークされたホスト",
+            "all": "すべてのホスト"
+          },
+          "connectFactorMinutes": {
+            "label": "再要求までの時間（分）",
+            "description": "入力後、この間隔内であれば任意のホストに接続できます。サインアウトすると早期に終了します。"
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "接続前に2要素認証を要求する"
+          }
+        }
       }
     }
   },

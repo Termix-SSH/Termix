@@ -4,8 +4,6 @@ import { enrollments } from "./tables.js";
 import { createEnrollmentRepository } from "./repository.js";
 import { createTotpService, FACTOR_ID, normalizeCode } from "./totp.js";
 import { registerTotpRoutes } from "./routes.js";
-import { RULE_KEY, decideRule, readRule } from "./rule.js";
-import { isSecondFactorAfterExternalLoginEnabled } from "../../auth/core-auth.js";
 
 export function start(ctx: FeatureContext): void {
   const auth = createFeatureAuth(ctx);
@@ -37,15 +35,6 @@ export function start(ctx: FeatureContext): void {
       return result;
     },
     reset: (userId) => totp.remove(userId),
-  });
-
-  auth.providePolicy({
-    evaluate: async (input) =>
-      decideRule(
-        readRule(await ctx.settings.get(RULE_KEY)),
-        input,
-        isSecondFactorAfterExternalLoginEnabled(),
-      ),
   });
 
   registerTotpRoutes(ctx.http.router(), ctx, auth, totp);

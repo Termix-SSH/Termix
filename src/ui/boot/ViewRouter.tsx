@@ -4,7 +4,8 @@ import { isElectron } from "@/lib/electron";
 import { isEmbeddedAuthFrame } from "@/lib/embedded-frame";
 import { rememberViewLink } from "@/lib/view-link-resume";
 import { appReadyPromise } from "@/api/client";
-import { getCurrentToken, getUserInfo } from "@/api/auth-api";
+import { getCurrentToken, getUserInfo, logoutUser } from "@/api/auth-api";
+import { IdleSignOut } from "@/auth/IdleSignOut";
 import { LoadingState } from "@/components/loading-state";
 import { Pane } from "@/components/pane";
 import { Spinner } from "@/components/spinner";
@@ -148,6 +149,13 @@ function FullscreenAppGate({ renderApp }: { renderApp: () => ReactNode }) {
     <ServerStatusProvider isAuthenticated>
       <StandaloneFrameState />
       <FullscreenApp />
+      <IdleSignOut
+        onSignOut={() =>
+          void logoutUser()
+            .catch(() => {})
+            .then(() => window.location.reload())
+        }
+      />
     </ServerStatusProvider>
   );
 }

@@ -1095,7 +1095,10 @@
     "secondFactorText": "Bekreft at det er deg med din andre faktor.",
     "secondFactorChoice": "Andre faktor",
     "recoveryCodeHint": "Har du mistet enheten din? Skriv inn en gjenopprettingskode i stedet.",
-    "resetCodeSent": "Hvis kontoen eksisterer, er en tilbakestillingskode nå i serverloggen."
+    "resetCodeSent": "Hvis kontoen eksisterer, er en tilbakestillingskode nå i serverloggen.",
+    "idle": {
+      "signOut": "Logg ut"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Verifiser SSH-vertsnøkkel",
@@ -2934,17 +2937,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "To-faktor-innlogging med en kode fra en autentiseringsapp, med sikkerhetskoder."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "Personer uten andre faktor må sette den opp etter innlogging, før de kan bruke Termix. Innlogging med passnøkkel med PIN-kode eller fingeravtrykk teller.",
-            "off": "Av",
-            "newDevice": "På en ny enhet",
-            "always": "Ved hver innlogging",
-            "label": "Krev totrinns pålogging"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9191,6 +9183,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "Logg inn med brukernavnet og passordet ditt fra LDAP eller Active Directory."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "Innloggingsikkerhet"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "Logg ut etter inaktivitet (minutter)",
+            "description": "Logg ut brukere etter dette antall minutter uten aktivitet. Serveren avslutter også økten, så et kopiert token slutter å fungere. 0 skruer det av."
+          },
+          "rememberDevice": {
+            "label": "Tillat «Husk meg»",
+            "description": "Når «Husk meg» er deaktivert, skjules alternativet ved innlogging, og tidligere huskede enheter ignoreres. Da må du oppgi andre faktor ved hver innlogging."
+          },
+          "secondFactor": {
+            "description": "Personer uten andre faktor må sette den opp etter innlogging, før de kan bruke Termix. Innlogging med passnøkkel med PIN-kode eller fingeravtrykk teller.",
+            "off": "Av",
+            "newDevice": "På en ny enhet",
+            "always": "Ved hver innlogging",
+            "label": "Krev totrinns pålogging"
+          },
+          "connectFactor": {
+            "label": "Be om en annen autentiseringsfaktor før tilkobling",
+            "off": "Av",
+            "marked": "Kun merkede vertsmaskiner",
+            "all": "Alle vertsmaskiner"
+          },
+          "connectFactorMinutes": {
+            "label": "Minutter før neste forespørsel",
+            "description": "Etter at faktoren er oppgitt, kan brukeren koble til enhver vertsmaskin i denne perioden. Å logge ut avslutter perioden tidligere."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "Be om en annen autentiseringsfaktor før tilkobling"
+          }
+        }
       }
     }
   },

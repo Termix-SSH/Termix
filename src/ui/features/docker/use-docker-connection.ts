@@ -60,6 +60,7 @@ export function useDockerConnection({
     "no_keyboard" | "auth_failed" | "timeout" | null
   >(null);
   const [askPassphrase, setAskPassphrase] = React.useState(false);
+  const [askFactor, setAskFactor] = React.useState(false);
   const triedPassphrase = React.useRef(false);
   const [retryCount, setRetryCount] = React.useState(0);
   const loggedActivity = React.useRef(false);
@@ -141,6 +142,10 @@ export function useDockerConnection({
       setAskPassphrase(true);
       return;
     }
+    if (result.status === "verify_required") {
+      setAskFactor(true);
+      return;
+    }
     if (result.status === "auth_required") {
       setAuth(result.reason === "no_keyboard" ? "no_keyboard" : "auth_failed");
       return;
@@ -215,7 +220,7 @@ export function useDockerConnection({
 
   const retry = useConnectionRetry({
     connect: reconnect,
-    enabled: enabled && !prompt && !auth && !askPassphrase,
+    enabled: enabled && !prompt && !auth && !askPassphrase && !askFactor,
     autoStart: false,
   });
   retryRef.current = retry;
@@ -242,6 +247,7 @@ export function useDockerConnection({
     setPrompt(null);
     setAuth(null);
     setAskPassphrase(false);
+    setAskFactor(false);
     setConnecting(false);
     if (sid) docker.disconnect(sid).catch(() => {});
     onGiveUp();
@@ -257,6 +263,11 @@ export function useDockerConnection({
     prompt,
     auth,
     askPassphrase,
+    askFactor,
+    factorVerified: () => {
+      setAskFactor(false);
+      reconnect();
+    },
     cancel,
     submitTotp: (code: string) =>
       code

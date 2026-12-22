@@ -61,6 +61,7 @@ export function searchItems(
     for (const placed of place.fields ?? []) {
       if (placed.scope === "admin" && !viewer.isAdmin) continue;
       for (const field of fieldsOf(byId.get(placed.feature), placed.scope)) {
+        if (placed.only && !placed.only.includes(field.key)) continue;
         if (field.type === "custom" && !field.labelKey) continue;
         items.push({
           place: place.id,

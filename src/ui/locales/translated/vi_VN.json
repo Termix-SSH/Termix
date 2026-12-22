@@ -1079,7 +1079,10 @@
     "secondFactorText": "Chứng minh danh tính của bạn bằng yếu tố xác thực thứ hai.",
     "secondFactorChoice": "Yếu tố xác thực thứ hai",
     "recoveryCodeHint": "Mất thiết bị? Nhập mã khôi phục thay thế.",
-    "resetCodeSent": "Nếu tài khoản tồn tại, mã đặt lại hiện đã có trong nhật ký máy chủ."
+    "resetCodeSent": "Nếu tài khoản tồn tại, mã đặt lại hiện đã có trong nhật ký máy chủ.",
+    "idle": {
+      "signOut": "Đăng xuất"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Xác minh khóa máy chủ SSH",
@@ -2874,17 +2877,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "Đăng nhập xác thực hai yếu tố bằng mã từ ứng dụng xác thực, kèm theo mã dự phòng."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "Người dùng chưa cấu hình phải thiết lập sau khi đăng nhập trước khi có thể sử dụng Termix. Đăng nhập bằng Passkey với mã PIN hoặc vân tay cũng được chấp nhận.",
-            "off": "Tắt",
-            "newDevice": "Trên thiết bị mới",
-            "always": "Mỗi lần đăng nhập",
-            "label": "Yêu cầu đăng nhập hai bước"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9048,6 +9040,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "Đăng nhập bằng tên người dùng và mật khẩu LDAP hoặc Active Directory của bạn."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "Bảo mật đăng nhập"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "Đăng xuất sau khi không hoạt động (phút)",
+            "description": "Đăng xuất người dùng sau số phút không hoạt động này. Máy chủ cũng sẽ kết thúc phiên, khiến mã token đã sao chép không còn hoạt động. Đặt 0 để tắt tính năng này."
+          },
+          "rememberDevice": {
+            "label": "Cho phép ghi nhớ thiết bị",
+            "description": "Tắt sẽ ẩn tùy chọn 'Ghi nhớ' khi đăng nhập và bỏ qua các thiết bị đã ghi nhớ trước đó, buộc phải nhập yếu tố xác thực thứ hai mỗi lần đăng nhập."
+          },
+          "secondFactor": {
+            "description": "Người dùng chưa cấu hình phải thiết lập sau khi đăng nhập trước khi có thể sử dụng Termix. Đăng nhập bằng Passkey với mã PIN hoặc vân tay cũng được chấp nhận.",
+            "off": "Tắt",
+            "newDevice": "Trên thiết bị mới",
+            "always": "Mỗi lần đăng nhập",
+            "label": "Yêu cầu đăng nhập hai bước"
+          },
+          "connectFactor": {
+            "label": "Yêu cầu xác thực hai yếu tố trước khi kết nối",
+            "off": "Tắt",
+            "marked": "Chỉ các máy chủ được đánh dấu",
+            "all": "Tất cả máy chủ"
+          },
+          "connectFactorMinutes": {
+            "label": "Số phút trước khi yêu cầu lại",
+            "description": "Sau khi nhập, người dùng có thể kết nối đến bất kỳ máy chủ nào trong khoảng thời gian này. Đăng xuất sẽ làm hết hạn sớm."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "Yêu cầu xác thực hai yếu tố trước khi kết nối"
+          }
+        }
       }
     }
   },

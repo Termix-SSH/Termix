@@ -180,6 +180,49 @@ describe("admin wait", () => {
     expect(h.alerts.at(-1)).toMatchObject({ audience: { userId: "alice" } });
   });
 
+  it("applies right away when another admin approves", async () => {
+    await turnOn();
+    await hold();
+    const [{ id }] = await holds.listHolds();
+    h.alerts = [];
+    expect(await holds.approveHold(id, "bob", request)).toBe("applied");
+    expect(applied).toEqual([
+      { payload: { userId: "carol" }, requester: "alice" },
+    ]);
+    expect((await holds.listHolds())[0]).toMatchObject({
+      status: "applied",
+      decidedBy: "bob",
+    });
+    expect(h.audits.map((entry) => entry.action)).toContain(
+      "admin_hold_approved",
+    );
+    expect(h.alerts).toHaveLength(1);
+    // Neither the timer nor a second click applies it again.
+    expect(await holds.runDueHolds(later(61))).toBe(0);
+    expect(await holds.approveHold(id, "bob")).toBe("not_pending");
+    expect(applied).toHaveLength(1);
+  });
+
+  it("never lets the admin who asked approve it", async () => {
+    await turnOn();
+    await hold();
+    const [{ id }] = await holds.listHolds();
+    expect(await holds.approveHold(id, "alice")).toBe("own");
+    expect(await holds.approveHold("missing", "bob")).toBe("not_found");
+    expect(applied).toHaveLength(0);
+    expect((await holds.listHolds())[0].status).toBe("pending");
+  });
+
+  it("reports an approved change that could not apply", async () => {
+    await turnOn();
+    await hold();
+    await setAdmins(["bob"]);
+    const [{ id }] = await holds.listHolds();
+    expect(await holds.approveHold(id, "bob")).toBe("failed");
+    expect(applied).toHaveLength(0);
+    expect((await holds.listHolds())[0].status).toBe("failed");
+  });
+
   it("drops the change when the admin who asked lost admin", async () => {
     await turnOn(30);
     await hold();

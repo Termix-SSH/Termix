@@ -1111,7 +1111,10 @@
     "secondFactorText": "Demuestra que eres tú con tu segundo factor.",
     "secondFactorChoice": "Segundo factor",
     "recoveryCodeHint": "¿Has perdido tu dispositivo? Introduce un código de recuperación en su lugar.",
-    "resetCodeSent": "Si la cuenta existe, un código de restablecimiento se ha registrado en el registro del servidor."
+    "resetCodeSent": "Si la cuenta existe, un código de restablecimiento se ha registrado en el registro del servidor.",
+    "idle": {
+      "signOut": "Cerrar sesión"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Verificar clave de host SSH",
@@ -2994,17 +2997,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "Inicio de sesión con dos factores mediante un código de una aplicación de autenticación, con códigos de respaldo."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "Las personas que no tengan uno configurado deberán establecerlo después de iniciar sesión, antes de poder usar Termix. Un inicio de sesión con passkey mediante PIN o huella digital también es válido.",
-            "off": "Desactivado",
-            "newDevice": "En un dispositivo nuevo",
-            "always": "En cada inicio de sesión",
-            "label": "Requerir inicio de sesión en dos pasos"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9336,6 +9328,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "Inicia sesión con tu nombre de usuario y contraseña de LDAP o Active Directory."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "Seguridad de inicio de sesión"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "Cerrar sesión tras minutos de inactividad",
+            "description": "Cerrar la sesión de los usuarios tras este número de minutos sin actividad. El servidor también finaliza la sesión, por lo que un token copiado deja de funcionar. 0 lo desactiva."
+          },
+          "rememberDevice": {
+            "label": "Permitir «Recordarme»",
+            "description": "Si está desactivado, se oculta la opción «Recordarme» en el inicio de sesión y se ignoran los dispositivos recordados anteriormente, por lo que cada inicio de sesión solicitará el segundo factor."
+          },
+          "secondFactor": {
+            "description": "Las personas que no tengan uno configurado deberán establecerlo después de iniciar sesión, antes de poder usar Termix. Un inicio de sesión con passkey mediante PIN o huella digital también es válido.",
+            "off": "Desactivado",
+            "newDevice": "En un dispositivo nuevo",
+            "always": "En cada inicio de sesión",
+            "label": "Requerir inicio de sesión en dos pasos"
+          },
+          "connectFactor": {
+            "label": "Solicitar un segundo factor antes de conectar",
+            "off": "Desactivado",
+            "marked": "Solo en hosts marcados",
+            "all": "Todos los hosts"
+          },
+          "connectFactorMinutes": {
+            "label": "Minutos antes de volver a solicitarlo",
+            "description": "Tras introducirlo, el usuario puede conectarse a cualquier host durante este tiempo. Cerrar sesión lo finaliza antes."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "Solicitar un segundo factor antes de conectar"
+          }
+        }
       }
     }
   },

@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { ConnectionLogProvider } from "@/ssh/connection-log/ConnectionLogContext";
 import { PassphraseDialog } from "@/ssh/dialogs/PassphraseDialog";
 
+import { ConnectVerifyPrompt } from "@/auth/StepUpPrompt";
 import { AskUsernamePrompt } from "./AskUsernamePrompt";
 import { FileManagerContextMenu } from "./FileManagerContextMenu.tsx";
 import { FileManagerDialogs } from "./FileManagerDialogs.tsx";
@@ -112,6 +113,8 @@ function FileManagerContent(props: FileManagerProps) {
     totpRequired,
     browserSignInRequired,
     showAuthDialog,
+    askFactor,
+    setAskFactor,
     showPassphraseDialog,
     sshSessionId,
     isReconnecting,
@@ -290,6 +293,7 @@ function FileManagerContent(props: FileManagerProps) {
     totpRequired ||
     browserSignInRequired ||
     showAuthDialog ||
+    askFactor ||
     showPassphraseDialog;
   if (currentHost && !sshSessionId && !awaitingPrompt) {
     return (
@@ -778,6 +782,19 @@ function FileManagerContent(props: FileManagerProps) {
         }
         handleSudoPasswordSubmit={handleSudoPasswordSubmit}
       />
+      {askFactor && (
+        <ConnectVerifyPrompt
+          backgroundColor="var(--tmx-content)"
+          onVerified={() => {
+            setAskFactor(false);
+            void initializeSSHConnection();
+          }}
+          onCancel={() => {
+            setAskFactor(false);
+            if (!sshSessionId) handleAuthDialogCancel();
+          }}
+        />
+      )}
       {currentHost && (
         <AskUsernamePrompt
           open={askingUsername}

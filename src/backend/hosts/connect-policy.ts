@@ -13,6 +13,7 @@ import type {
   PluginConnectPolicyProvider,
 } from "../plugins/sdk/backend.js";
 import { pluginLogger } from "../utils/logger.js";
+import { loginRulesRunning } from "../auth/policy.js";
 import { stepUpAt } from "../auth/step-up.js";
 
 interface Entry {
@@ -67,6 +68,22 @@ export class ConnectPolicyError extends Error {
       pluginId: this.result.pluginId,
     };
   }
+}
+
+/** The same body for a connect outcome, null when no policy refused it. */
+export function accessRefusalBody(
+  outcome: unknown,
+): { error: string; code: string; requestTab: string | null } | null {
+  const refused = (outcome ?? {}) as Record<string, unknown>;
+  if (refused.code !== "access-required" && refused.code !== "access-denied")
+    return null;
+  return {
+    error: String(refused.message ?? ""),
+    code: refused.code,
+    requestTab:
+      typeof refused.requestTab === "string" ? refused.requestTab : null,
+    ...(refused.requestKind === "verify" ? { requestKind: "verify" } : {}),
+  };
 }
 
 export function provideConnectPolicy(
@@ -128,6 +145,8 @@ export async function probeAllowedHostIds(
   return allowed;
 }
 
+const UNCHECKED = "Access to this host can't be checked right now";
+
 const RANK = { allow: 0, request: 1, deny: 2 } as const;
 
 function plainTab(value: unknown): string | null {
@@ -155,7 +174,7 @@ export async function evaluateConnectPolicy(
       });
       decision = {
         decision: "deny",
-        reason: "Access to this host can't be checked right now",
+        reason: UNCHECKED,
       };
     }
     const kind =
@@ -213,8 +232,17 @@ async function auditRefusal(
 export async function assertConnectAllowed(
   input: PluginConnectPolicyInput,
 ): Promise<void> {
-  if (providers.size === 0) return;
-  const result = await evaluateConnectPolicy(input);
+  // Only a person's own connect is ever asked for a second factor.
+  const checked = !input.interactive || (await loginRulesRunning());
+  if (checked && providers.size === 0) return;
+  const result: ConnectPolicyResult = checked
+    ? await evaluateConnectPolicy(input)
+    : {
+        decision: "deny",
+        reason: UNCHECKED,
+        pluginId: "login-security",
+        requestTab: null,
+      };
   if (result.decision === "allow") return;
   await auditRefusal(input, result).catch(() => {});
   throw new ConnectPolicyError(result);

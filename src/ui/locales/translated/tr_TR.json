@@ -1095,7 +1095,10 @@
     "secondFactorText": "İkinci faktörünüzle kimliğinizi doğrulayın.",
     "secondFactorChoice": "İkinci faktör",
     "recoveryCodeHint": "Cihazınızı mı kaybettiniz? Bunun yerine bir kurtarma kodu girin.",
-    "resetCodeSent": "Hesap varsa, sıfırlama kodu artık sunucu günlüğünde."
+    "resetCodeSent": "Hesap varsa, sıfırlama kodu artık sunucu günlüğünde.",
+    "idle": {
+      "signOut": "Çıkış yap"
+    }
   },
   "hostKey": {
     "verifyNewHost": "SSH Sunucu Anahtarını Doğrula",
@@ -2934,17 +2937,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "Kimlik doğrulayıcı uygulamasından gelen bir kodla iki faktörlü giriş, yedek kodlarla."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "Olmayanlar giriş yaptıktan sonra, Termix'i kullanmadan önce bir tane kurmak zorundadır. PIN veya parmak izi ile passkey girişi de sayılır.",
-            "off": "Kapalı",
-            "newDevice": "Yeni bir cihazda",
-            "always": "Her girişte",
-            "label": "İki adımlı giriş zorunlu olsun"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9192,6 +9184,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "LDAP veya Active Directory kullanıcı adınız ve şifrenizle giriş yapın."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "Giriş Güvenliği"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "Hareketsizlikten sonra çıkış yap",
+            "description": "Bu kadar dakika hareketsiz kalındığında kullanıcıları çıkış yap. Sunucu da oturumu sonlandırır, böylece kopyalanmış bir jeton çalışmayı bırakır. 0 kapatır."
+          },
+          "rememberDevice": {
+            "label": "Beni hatırla seçeneğine izin ver",
+            "description": "Kapalıyken girişte beni hatırla gizlenir ve daha önce hatırlanan cihazlar göz ardı edilir, böylece her girişte ikinci faktör istenir."
+          },
+          "secondFactor": {
+            "description": "Olmayanlar giriş yaptıktan sonra, Termix'i kullanmadan önce bir tane kurmak zorundadır. PIN veya parmak izi ile passkey girişi de sayılır.",
+            "off": "Kapalı",
+            "newDevice": "Yeni bir cihazda",
+            "always": "Her girişte",
+            "label": "İki adımlı giriş zorunlu olsun"
+          },
+          "connectFactor": {
+            "label": "Bağlanmadan önce ikinci doğrulama adımını iste",
+            "off": "Kapalı",
+            "marked": "İşaretli ana makineler",
+            "all": "Tüm ana makineler"
+          },
+          "connectFactorMinutes": {
+            "label": "Yeniden istenmeden önceki süre (dakika)",
+            "description": "Girdikten sonra, kullanıcı bu süre boyunca herhangi bir ana makineye bağlanabilir. Oturumu kapatmak bu süreyi erken sonlandırır."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "Bağlanmadan önce ikinci doğrulama adımını iste"
+          }
+        }
       }
     }
   },

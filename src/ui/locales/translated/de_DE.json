@@ -1095,7 +1095,10 @@
     "secondFactorText": "Bestätige deine Identität mit deinem zweiten Faktor.",
     "secondFactorChoice": "Zweiter Faktor",
     "recoveryCodeHint": "Gerät verloren? Gib stattdessen einen Wiederherstellungscode ein.",
-    "resetCodeSent": "Falls das Konto existiert, befindet sich ein Zurücksetzungscode nun im Server-Protokoll."
+    "resetCodeSent": "Falls das Konto existiert, befindet sich ein Zurücksetzungscode nun im Server-Protokoll.",
+    "idle": {
+      "signOut": "Abmelden"
+    }
   },
   "hostKey": {
     "verifyNewHost": "SSH-Host-Schlüssel überprüfen",
@@ -2934,17 +2937,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "Zwei-Faktor-Anmeldung mit einem Code aus einer Authenticator-App, inklusive Backup-Codes."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "Personen ohne zweiten Faktor müssen diesen nach der Anmeldung einrichten, bevor sie Termix nutzen können. Eine Anmeldung mit einem Passkey über PIN oder Fingerabdruck zählt als zweiter Faktor.",
-            "off": "Aus",
-            "newDevice": "Auf einem neuen Gerät",
-            "always": "Bei jeder Anmeldung",
-            "label": "Zwei-Faktor-Authentifizierung erforderlich"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9191,6 +9183,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "Melden Sie sich mit Ihrem LDAP- oder Active Directory-Benutzernamen und Passwort an."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "Anmelde-Sicherheit"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "Abmelden nach Inaktivität (Minuten)",
+            "description": "Benutzer werden nach dieser Anzahl inaktiver Minuten abgemeldet. Der Server beendet die Sitzung ebenfalls, sodass kopierte Tokens ungültig werden. 0 schaltet dies aus."
+          },
+          "rememberDevice": {
+            "label": "„Angemeldet bleiben“ erlauben",
+            "description": "Deaktiviert blendet die Option „Gerät merken“ beim Anmelden aus und ignoriert zuvor gemerkte Geräte, sodass bei jeder Anmeldung nach dem zweiten Faktor gefragt wird."
+          },
+          "secondFactor": {
+            "description": "Personen ohne zweiten Faktor müssen diesen nach der Anmeldung einrichten, bevor sie Termix nutzen können. Eine Anmeldung mit einem Passkey über PIN oder Fingerabdruck zählt als zweiter Faktor.",
+            "off": "Aus",
+            "newDevice": "Auf einem neuen Gerät",
+            "always": "Bei jeder Anmeldung",
+            "label": "Zwei-Faktor-Authentifizierung erforderlich"
+          },
+          "connectFactor": {
+            "label": "Vor der Verbindung nach einem zweiten Faktor fragen",
+            "off": "Aus",
+            "marked": "Nur markierte Hosts",
+            "all": "Alle Hosts"
+          },
+          "connectFactorMinutes": {
+            "label": "Minuten bis zur nächsten Abfrage",
+            "description": "Nach der Eingabe kann sich eine Person für diese Dauer mit jedem Host verbinden. Das Abmelden beendet dies vorzeitig."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "Vor der Verbindung nach einem zweiten Faktor fragen"
+          }
+        }
       }
     }
   },

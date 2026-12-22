@@ -28,7 +28,10 @@
 - A menu button at the end of each host row opens the same menu as right click. Layout settings can hide it
 - The bottom bar shows the host in front with its delay, file transfers, jobs, tunnels, open connections and when an update is ready. Sessions left running from before a reload show when they started
 - The plugin SDK lists everything plugins can rely on, and nothing on that list is removed or changed without 6 months notice
-- Admins can require two-step login for everyone. People without a second factor set one up right after they sign in. Single sign-on logins are included only when second factors run after external logins
+- Admins can require two-step login for everyone, at every login or only on a new device. People without a second factor set one up right after they sign in. Single sign-on logins are included only when second factors run after external logins
+- Login rules on every install, in Settings under Login: sign out after idle time, end remembered sessions too, turn off remember me, an alert for a sign-in from a new device, and a second factor before connecting to marked hosts or every host. Rules saved in the Login Security plugin keep applying, and where it had its own session length the shorter one is used
+- The second factor check before connecting shows inside the terminal, remote desktop, files or Docker tab, and one answer lets every waiting tab go on
+- Settings under Security can make risky admin changes wait, and lists waiting changes to approve or cancel
 - Plugins that were on before the update and hold data come back by themselves from the official registry, signed and with the same permissions. Sign in plugins come first, and the login page says when one is still coming back
 - After an update, Installed on the Plugins page lists what moved into Termix, what came back, what stayed off with a Turn on button, and what could not come back with the reason and Retry
 - Servers without internet can bring old plugins back with the termix-old-plugins.tar file from the release, put in the data folder or picked in Installed on the Plugins page

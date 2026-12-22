@@ -83,6 +83,14 @@ describe("plugin state before a feature was built in", () => {
     expect(await pluginWasOff("sso")).toBe(false);
   });
 
+  it("counts a plugin that failed or was blocked as on", async () => {
+    row("sso", "failed");
+    row("ldap", "blocked");
+    await registerLoadedPlugins([builtin("sso"), builtin("ldap")]);
+    expect(await pluginWasOff("sso")).toBe(false);
+    expect(await pluginWasOff("ldap")).toBe(false);
+  });
+
   it("marks only once, so a later restart does not undo the admin's choice", async () => {
     row("sso", "disabled");
     await registerLoadedPlugins([builtin("sso")]);

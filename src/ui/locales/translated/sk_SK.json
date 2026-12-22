@@ -1127,7 +1127,10 @@
     "secondFactorText": "Potvrďte svoju identitu pomocou druhého faktora.",
     "secondFactorChoice": "Druhý faktor",
     "recoveryCodeHint": "Stratili ste zariadenie? Namiesto toho zadajte obnovovací kód.",
-    "resetCodeSent": "Ak účet existuje, resetovací kód sa teraz nachádza v logu servera."
+    "resetCodeSent": "Ak účet existuje, resetovací kód sa teraz nachádza v logu servera.",
+    "idle": {
+      "signOut": "Odhlásiť sa"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Overiť kľúč hostiteľa SSH",
@@ -3054,17 +3057,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "Dvojfaktorové prihlásenie pomocou kódu z aplikácie pre overovanie, vrátane záložných kódov."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "Používatelia, ktorí ho nemajú, si ho musia nastaviť po prihlásení, skôr než budú môcť používať Termix. Prihlásenie pomocou passkey s PINom alebo odtlačkom prsta sa počíta.",
-            "off": "Vypnuté",
-            "newDevice": "Na novom zariadení",
-            "always": "Pri každom prihlásení",
-            "label": "Vyžadovať dvojstupňové prihlásenie"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9479,6 +9471,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "Prihláste sa pomocou svojho používateľského mena a hesla z LDAP alebo Active Directory."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "Bezpečnosť prihlásenia"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "Odhlásiť po nečinnosti (minúty)",
+            "description": "Odhlásiť používateľov po tomto počte minút bez aktivity. Server ukončí aj reláciu, takže skopírovaný token prestane fungovať. Hodnota 0 túto funkciu vypne."
+          },
+          "rememberDevice": {
+            "label": "Povoliť možnosť Zapamätať si ma",
+            "description": "Vypnutie skryje možnosť Zapamätať si ma pri prihlásení a ignoruje predtým zapamätané zariadenia, takže pri každom prihlásení sa bude vyžadovať druhý faktor."
+          },
+          "secondFactor": {
+            "description": "Používatelia, ktorí ho nemajú, si ho musia nastaviť po prihlásení, skôr než budú môcť používať Termix. Prihlásenie pomocou passkey s PINom alebo odtlačkom prsta sa počíta.",
+            "off": "Vypnuté",
+            "newDevice": "Na novom zariadení",
+            "always": "Pri každom prihlásení",
+            "label": "Vyžadovať dvojstupňové prihlásenie"
+          },
+          "connectFactor": {
+            "label": "Vyžiadať druhý faktor pred pripojením",
+            "off": "Vypnuté",
+            "marked": "Hostitelia označení pre toto",
+            "all": "Každý hostiteľ"
+          },
+          "connectFactorMinutes": {
+            "label": "Minúty pred opätovným vyžiadaním",
+            "description": "Po zadaní sa môže používateľ pripojiť k akémukoľvek hostiteľovi po túto dobu. Odhlásenie ukončí túto dobu skôr."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "Vyžiadať druhý faktor pred pripojením"
+          }
+        }
       }
     }
   },

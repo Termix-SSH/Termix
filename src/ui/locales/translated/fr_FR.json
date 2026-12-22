@@ -1111,7 +1111,10 @@
     "secondFactorText": "Prouvez votre identité avec votre deuxième facteur.",
     "secondFactorChoice": "Deuxième facteur",
     "recoveryCodeHint": "Vous avez perdu votre appareil ? Entrez un code de récupération à la place.",
-    "resetCodeSent": "Si le compte existe, un code de réinitialisation est maintenant dans le journal du serveur."
+    "resetCodeSent": "Si le compte existe, un code de réinitialisation est maintenant dans le journal du serveur.",
+    "idle": {
+      "signOut": "Se déconnecter"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Vérifier la clé hôte SSH",
@@ -2994,17 +2997,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "Connexion à deux facteurs avec un code depuis une application d'authentification, avec des codes de secours."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "Les personnes qui n'en ont pas doivent en configurer un après s'être connectées, avant de pouvoir utiliser Termix. Une connexion par passkey avec un code PIN ou une empreinte digitale est prise en compte.",
-            "off": "Désactivé",
-            "newDevice": "Sur un nouvel appareil",
-            "always": "À chaque connexion",
-            "label": "Exiger une connexion en deux étapes"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9336,6 +9328,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "Connectez-vous avec votre nom d'utilisateur et votre mot de passe LDAP ou Active Directory."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "Sécurité de connexion"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "Déconnexion après inactivité (minutes)",
+            "description": "Déconnecte les utilisateurs après ce nombre de minutes sans activité. Le serveur met également fin à la session, donc un jeton copié cesse de fonctionner. 0 désactive cette option."
+          },
+          "rememberDevice": {
+            "label": "Autoriser « Se souvenir de moi »",
+            "description": "Désactivé masque l'option « Se souvenir de moi » lors de la connexion et ignore les appareils mémorisés précédemment, de sorte que chaque connexion demande le deuxième facteur."
+          },
+          "secondFactor": {
+            "description": "Les personnes qui n'en ont pas doivent en configurer un après s'être connectées, avant de pouvoir utiliser Termix. Une connexion par passkey avec un code PIN ou une empreinte digitale est prise en compte.",
+            "off": "Désactivé",
+            "newDevice": "Sur un nouvel appareil",
+            "always": "À chaque connexion",
+            "label": "Exiger une connexion en deux étapes"
+          },
+          "connectFactor": {
+            "label": "Demander un deuxième facteur avant de se connecter",
+            "off": "Désactivé",
+            "marked": "Hôtes marqués à cet effet",
+            "all": "Tous les hôtes"
+          },
+          "connectFactorMinutes": {
+            "label": "Minutes avant de redemander",
+            "description": "Après la saisie, l'utilisateur peut se connecter à n'importe quel hôte pendant cette durée. La déconnexion met fin à cette période."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "Demander un deuxième facteur avant de se connecter"
+          }
+        }
       }
     }
   },

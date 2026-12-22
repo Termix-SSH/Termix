@@ -81,12 +81,8 @@ jobs:
       - name: Build backend
         run: npm run build:backend
 
-      # The seed needs the login-security plugin running, built from source.
-      - name: Build the seed plugins
-        run: node scripts/authz/stage-deps.mjs --seed node_modules/.cache/authz-seed
-
       - name: Authorization matrix
-        run: npm run test:authz -- --local-plugins node_modules/.cache/authz-seed
+        run: npm run test:authz
 
   database-dialects:
     name: Postgres and MySQL

@@ -31,14 +31,18 @@ export function isNativeAppRequest(req: Request): boolean {
   );
 }
 
-/** Cookie lifetime: 30 days when remembered, else session_timeout_hours. */
-async function sessionCookieMaxAge(rememberMe: boolean): Promise<number> {
-  if (rememberMe) return THIRTY_DAYS_MS;
+/** The admin's session length, 24 hours unless changed. */
+export async function sessionTimeoutHours(): Promise<number> {
   const value = await createCurrentSettingsRepository().get(
     "session_timeout_hours",
   );
-  const hours = value ? parseInt(value, 10) || 24 : 24;
-  return hours * 60 * 60 * 1000;
+  return value ? parseInt(value, 10) || 24 : 24;
+}
+
+/** Cookie lifetime: 30 days when remembered, else session_timeout_hours. */
+async function sessionCookieMaxAge(rememberMe: boolean): Promise<number> {
+  if (rememberMe) return THIRTY_DAYS_MS;
+  return (await sessionTimeoutHours()) * 60 * 60 * 1000;
 }
 
 export async function syncSharedCredentialsForUserRoles(

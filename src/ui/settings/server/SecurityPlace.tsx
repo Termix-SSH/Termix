@@ -10,8 +10,9 @@ import {
 } from "@/api/user-management-api";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useSettings } from "../context";
-import { Block, Muted, PlaceBody, ServerSwitch } from "../parts";
+import { Advanced, Block, Muted, PlaceBody, ServerSwitch } from "../parts";
 import { PlaceFields } from "../PlaceFields";
+import { AdminWaitMinutes, WaitingChanges } from "./AdminWait";
 import { AuditLog } from "./AuditLog";
 import { Sessions } from "./Sessions";
 import { ServerApiKeys } from "./ServerApiKeys";
@@ -60,6 +61,7 @@ export default function SecurityPlace() {
 
   return (
     <PlaceBody>
+      {isAdmin && userId && <WaitingChanges userId={userId} />}
       {(isAdmin || has("admin.audit.view")) && <AuditLog />}
       {(isAdmin || has("admin.sessions.manage")) && <Sessions />}
       {isAdmin && (
@@ -85,6 +87,9 @@ export default function SecurityPlace() {
               load={() => getCredentialStorage().then((state) => state.enabled)}
               save={(on) => updateCredentialStorage(on)}
             />
+            <Advanced>
+              <AdminWaitMinutes />
+            </Advanced>
           </Block>
           <PlaceFields place="security" />
         </>

@@ -142,6 +142,7 @@ export function useFilesState({
   const [browserSignInCode, setBrowserSignInCode] = useState<string>("");
   const [browserSignInLabel, setBrowserSignInLabel] = useState<string>("");
   const [showAuthDialog, setShowAuthDialog] = useState(false);
+  const [askFactor, setAskFactor] = useState(false);
   const [authDialogReason, setAuthDialogReason] = useState<
     "no_keyboard" | "auth_failed" | "timeout"
   >("no_keyboard");
@@ -332,6 +333,8 @@ export function useFilesState({
     totpRequired,
     browserSignInRequired,
     showAuthDialog,
+    askFactor,
+    setAskFactor,
     showPassphraseDialog,
     hostKeyChanged,
     isVisible,

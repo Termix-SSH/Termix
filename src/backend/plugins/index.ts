@@ -52,6 +52,22 @@ function pluginStarting(pluginId: string): boolean {
   );
 }
 
+const LOGIN_RULES = "login-security";
+
+/**
+ * Whether the built-in login rules are in place, waiting for a server that is
+ * still starting. Safe mode lets an admin in to repair a server where they
+ * can't start.
+ */
+export async function loginRulesStarted(): Promise<boolean> {
+  const active = () => loader?.get(LOGIN_RULES)?.state === "active";
+  const deadline = Date.now() + STARTUP_WAIT_MS;
+  while (!active() && !startupDone && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  return active() || safeModeOn();
+}
+
 export function getPluginRuntime(): { loader: PluginLoader } {
   if (!loader) {
     loader = new PluginLoader({
@@ -183,7 +199,8 @@ async function seedPlugins(
     if (
       plugin.source === "builtin" &&
       (existing
-        ? existing.source !== "builtin" && existing.state !== "enabled"
+        ? existing.source !== "builtin" &&
+          !startablePluginIds([existing]).has(existing.id)
         : !fresh) &&
       getBuiltInFeature(plugin.id)?.keepsPluginOff
     ) {

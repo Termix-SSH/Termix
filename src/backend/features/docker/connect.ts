@@ -28,6 +28,7 @@ import {
   hostKeyRefusalText,
   isHostKeyRefusal,
 } from "../shared/host-key-refusal.js";
+import { accessRefusalBody } from "../../hosts/connect-policy.js";
 
 const WINDOWS_CHECK_MS = 5000;
 
@@ -353,6 +354,15 @@ export async function startConnect(
           pending.emit({
             status: 200,
             body: { status: "passphrase_required", connectionLogs: logs },
+          });
+          return;
+        }
+        const refusal = accessRefusalBody(outcome);
+        if (refusal) {
+          logs.push(connectionLog("error", "docker_auth", message));
+          pending.emit({
+            status: 403,
+            body: { ...refusal, connectionLogs: logs },
           });
           return;
         }

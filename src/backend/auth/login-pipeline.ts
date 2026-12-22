@@ -37,6 +37,7 @@ import {
   SECOND_FACTOR_SETUP,
   evaluateAuthPolicy,
   hasAuthPolicies,
+  requireLoginRules,
 } from "./policy.js";
 import {
   getLoginMethod,
@@ -342,6 +343,7 @@ export async function runLogin(
     `${context.methodId}_role_shared_credentials`,
   );
 
+  await requireLoginRules();
   // A login policy may want a factor where core would skip it, so it always
   // sees the full picture.
   const runFactors = shouldRunSecondFactors(context.methodId);

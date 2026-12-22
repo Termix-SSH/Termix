@@ -323,6 +323,13 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
       await provisionLocalDesktopUserIfNeeded();
     }
 
+    // The local desktop app has no login to guard.
+    if (process.env.ELECTRON_EMBEDDED !== "true") {
+      const { setLoginRulesCheck } = await import("./auth/policy.js");
+      const { loginRulesStarted } = await import("./plugins/index.js");
+      setLoginRulesCheck(loginRulesStarted);
+    }
+
     const { serverReady } = await import("./database/database.js");
     httpServerLoaded = true;
     await serverReady;

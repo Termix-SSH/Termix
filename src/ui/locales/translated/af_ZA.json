@@ -1095,7 +1095,10 @@
     "secondFactorText": "Bewys dit is jy met jou tweede faktor.",
     "secondFactorChoice": "Tweede faktor",
     "recoveryCodeHint": "Verloor jou toestel? Voer 'n herstel kode in plaas daarvan.",
-    "resetCodeSent": "As die rekening bestaan, is 'n herstel kode nou in die bediener log."
+    "resetCodeSent": "As die rekening bestaan, is 'n herstel kode nou in die bediener log.",
+    "idle": {
+      "signOut": "Teken uit"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Verifieer SSH-gasheersleutel",
@@ -2934,17 +2937,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "Tweefaktor-aanmelding met 'n kode van 'n autentikator-toepassing, met rugsteunkodes."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "Mense sonder een moet een opstel nadat hulle aangemeld het, voordat hulle Termix kan gebruik. 'n Aanmelding met 'n passkey met 'n PIN of vingerafdruk tel ook.",
-            "off": "Af",
-            "newDevice": "Op 'n nuwe toestel",
-            "always": "By elke aanmelding",
-            "label": "Vereis twee-stap aanmelding"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9192,6 +9184,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "Meld aan met jou LDAP- of Active Directory-gebruikersnaam en wagwoord."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "Aanmeldingsveiligheid"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "Meld af na inaktiwiteit (minute)",
+            "description": "Meld mense af na hierdie aantal minute sonder aktiviteit. Die bediener beëindig ook die sessie, dus werk 'n gekopieerde token nie meer nie. 0 skakel dit af."
+          },
+          "rememberDevice": {
+            "label": "Laat 'onthou my' toe",
+            "description": "Af verberg die \"Onthou my\"-opsie by aanmelding en ignoreer vooraf onthoude toestelle, sodat elke aanmelding vir die tweede faktor vra."
+          },
+          "secondFactor": {
+            "description": "Mense sonder een moet een opstel nadat hulle aangemeld het, voordat hulle Termix kan gebruik. 'n Aanmelding met 'n passkey met 'n PIN of vingerafdruk tel ook.",
+            "off": "Af",
+            "newDevice": "Op 'n nuwe toestel",
+            "always": "By elke aanmelding",
+            "label": "Vereis twee-stap aanmelding"
+          },
+          "connectFactor": {
+            "label": "Vra vir 'n tweede faktor voordat jy verbind",
+            "off": "Af",
+            "marked": "Gasheërs wat daarvoor gemerk is",
+            "all": "Elke gasheer"
+          },
+          "connectFactorMinutes": {
+            "label": "Minute voordat daar weer gevra word",
+            "description": "Nadat jy dit ingevoer het, kan 'n persoon vir hierdie tydperk met enige gasheer verbind. Uitlog eindig dit vroeg."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "Vra vir 'n tweede faktor voordat jy verbind"
+          }
+        }
       }
     }
   },

@@ -1127,7 +1127,10 @@
     "secondFactorText": "Potwierdź swoją tożsamość za pomocą drugiego czynnika uwierzytelniającego.",
     "secondFactorChoice": "Drugi czynnik uwierzytelniający",
     "recoveryCodeHint": "Utracono urządzenie? Wprowadź zamiast tego kod odzyskiwania.",
-    "resetCodeSent": "Jeśli konto istnieje, kod resetowania został zapisany w logu serwera."
+    "resetCodeSent": "Jeśli konto istnieje, kod resetowania został zapisany w logu serwera.",
+    "idle": {
+      "signOut": "Wyloguj się"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Zweryfikuj klucz hosta SSH",
@@ -3054,17 +3057,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "Logowanie dwuetapowe za pomocą kodu z aplikacji uwierzytelniającej, z kodami awaryjnymi."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "Osoby, które go nie mają, muszą go skonfigurować po zalogowaniu, zanim będą mogły korzystać z Termix. Zalogowanie się za pomocą klucza dostępu z PIN-em lub odciskiem palca jest uznawane za spełnienie tego wymogu.",
-            "off": "Wyłączone",
-            "newDevice": "Na nowym urządzeniu",
-            "always": "Przy każdym logowaniu",
-            "label": "Wymagaj logowania dwuetapowego"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9480,6 +9472,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "Zaloguj się, używając nazwy użytkownika i hasła z LDAP lub Active Directory."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "Bezpieczeństwo logowania"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "Wyloguj po bezczynności (minuty)",
+            "description": "Wyloguj użytkowników po podanej liczbie minut bezczynności. Serwer również kończy sesję, więc skopiowany token przestaje działać. Wartość 0 wyłącza tę opcję."
+          },
+          "rememberDevice": {
+            "label": "Zezwól na opcję „Zapamiętaj mnie”",
+            "description": "Wyłączenie ukrywa opcję „Zapamiętaj mnie” przy logowaniu i ignoruje wcześniej zapamiętane urządzenia, więc przy każdym logowaniu wymagane jest podanie drugiego czynnika uwierzytelniającego."
+          },
+          "secondFactor": {
+            "description": "Osoby, które go nie mają, muszą go skonfigurować po zalogowaniu, zanim będą mogły korzystać z Termix. Zalogowanie się za pomocą klucza dostępu z PIN-em lub odciskiem palca jest uznawane za spełnienie tego wymogu.",
+            "off": "Wyłączone",
+            "newDevice": "Na nowym urządzeniu",
+            "always": "Przy każdym logowaniu",
+            "label": "Wymagaj logowania dwuetapowego"
+          },
+          "connectFactor": {
+            "label": "Wymagaj drugiego czynnika uwierzytelniania przed połączeniem",
+            "off": "Wyłączone",
+            "marked": "Tylko oznaczone hosty",
+            "all": "Wszystkie hosty"
+          },
+          "connectFactorMinutes": {
+            "label": "Minuty do ponownego pytania",
+            "description": "Po podaniu drugiego czynnika użytkownik może łączyć się z dowolnym hostem przez ten czas. Wylogowanie kończy go wcześniej."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "Wymagaj drugiego czynnika uwierzytelniania przed połączeniem"
+          }
+        }
       }
     }
   },

@@ -1095,7 +1095,10 @@
     "secondFactorText": "Bewijs dat jij het bent met je tweede factor.",
     "secondFactorChoice": "Tweede factor",
     "recoveryCodeHint": "Je apparaat kwijt? Voer in plaats daarvan een herstelcode in.",
-    "resetCodeSent": "Als het account bestaat, staat er nu een resetcode in het serverlogboek."
+    "resetCodeSent": "Als het account bestaat, staat er nu een resetcode in het serverlogboek.",
+    "idle": {
+      "signOut": "Uitloggen"
+    }
   },
   "hostKey": {
     "verifyNewHost": "SSH-hostsleutel verifiëren",
@@ -2934,17 +2937,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "Tweestapsverificatie met een code uit een authenticator-app, inclusief back-upcodes."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "Gebruikers zonder tweede factor moeten er een instellen na het inloggen, voordat ze Termix kunnen gebruiken. Een inlog met een passkey met PIN of vingerafdruk telt mee.",
-            "off": "Uit",
-            "newDevice": "Op een nieuw apparaat",
-            "always": "Bij elke inlogpoging",
-            "label": "Tweestapsaanmelden vereisen"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9191,6 +9183,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "Log in met je LDAP- of Active Directory-gebruikersnaam en wachtwoord."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "Inlogbeveiliging"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "Uitloggen na inactiviteit (minuten)",
+            "description": "Log gebruikers uit na dit aantal minuten zonder activiteit. De server beëindigt de sessie ook, waardoor een gekopieerde token niet meer werkt. Stel dit op 0 om deze functie uit te schakelen."
+          },
+          "rememberDevice": {
+            "label": "'Onthoud mij' toestaan",
+            "description": "Uit verbergt 'Onthoud mij' bij het inloggen en negeert eerder onthouden apparaten, zodat bij elke inlogpoging om de tweede factor wordt gevraagd."
+          },
+          "secondFactor": {
+            "description": "Gebruikers zonder tweede factor moeten er een instellen na het inloggen, voordat ze Termix kunnen gebruiken. Een inlog met een passkey met PIN of vingerafdruk telt mee.",
+            "off": "Uit",
+            "newDevice": "Op een nieuw apparaat",
+            "always": "Bij elke inlogpoging",
+            "label": "Tweestapsaanmelden vereisen"
+          },
+          "connectFactor": {
+            "label": "Vraag om een tweede factor voor het verbinden",
+            "off": "Uit",
+            "marked": "Alleen gemarkeerde hosts",
+            "all": "Alle hosts"
+          },
+          "connectFactorMinutes": {
+            "label": "Minuten voordat er opnieuw om wordt gevraagd",
+            "description": "Na het invoeren kan een gebruiker gedurende deze tijd met elke host verbinden. Uitloggen beëindigt dit eerder."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "Vraag om een tweede factor voor het verbinden"
+          }
+        }
       }
     }
   },

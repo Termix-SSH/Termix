@@ -1079,7 +1079,10 @@
     "secondFactorText": "Buktikan ia adalah anda dengan faktor kedua anda.",
     "secondFactorChoice": "Faktor kedua",
     "recoveryCodeHint": "Hilang peranti anda? Masukkan kod pemulihan sebagai gantinya.",
-    "resetCodeSent": "Jika akaun wujud, kod reset kini ada dalam log pelayan."
+    "resetCodeSent": "Jika akaun wujud, kod reset kini ada dalam log pelayan.",
+    "idle": {
+      "signOut": "Log keluar"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Pengesahan Kunci Hoster SSH",
@@ -2874,17 +2877,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "Log masuk dua faktor dengan kod daripada aplikasi pengesah, beserta kod sandaran."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "Pengguna yang belum mempunyai faktor kedua mesti mengaturnya selepas log masuk, sebelum mereka boleh menggunakan Termix. Log masuk menggunakan passkey dengan PIN atau cap jari juga dikira sah.",
-            "off": "Mati",
-            "newDevice": "Pada peranti baharu",
-            "always": "Setiap kali log masuk",
-            "label": "Wajibkan log masuk dua langkah"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9048,6 +9040,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "Log masuk dengan nama pengguna dan kata laluan LDAP atau Active Directory anda."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "Keselamatan Log Masuk"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "Log keluar selepas minit tidak aktif",
+            "description": "Log keluar pengguna selepas bilangan minit ini tanpa aktiviti. Pelayan juga akan menamatkan sesi, jadi token yang disalin akan berhenti berfungsi. 0 untuk mematikan."
+          },
+          "rememberDevice": {
+            "label": "Benarkan ingat saya",
+            "description": "Mati menyembunyikan 'Ingat saya' semasa log masuk dan mengabaikan peranti yang diingati sebelum ini, jadi setiap log masuk akan meminta faktor kedua."
+          },
+          "secondFactor": {
+            "description": "Pengguna yang belum mempunyai faktor kedua mesti mengaturnya selepas log masuk, sebelum mereka boleh menggunakan Termix. Log masuk menggunakan passkey dengan PIN atau cap jari juga dikira sah.",
+            "off": "Mati",
+            "newDevice": "Pada peranti baharu",
+            "always": "Setiap kali log masuk",
+            "label": "Wajibkan log masuk dua langkah"
+          },
+          "connectFactor": {
+            "label": "Minta faktor kedua sebelum menyambung",
+            "off": "Mati",
+            "marked": "Hos yang ditandakan untuknya",
+            "all": "Setiap hos"
+          },
+          "connectFactorMinutes": {
+            "label": "Minit sebelum meminta semula",
+            "description": "Selepas memasukkannya, seseorang boleh menyambung ke mana-mana hos untuk tempoh ini. Log keluar akan mengakhirinya lebih awal."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "Minta faktor kedua sebelum menyambung"
+          }
+        }
       }
     }
   },

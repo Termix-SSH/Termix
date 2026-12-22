@@ -63,6 +63,7 @@ import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import { Pane } from "@/components/pane";
 import { Button } from "@/components/button";
 import { ShieldIcon } from "@/components/icons";
+import { ConnectVerifyPrompt, asksForFactor } from "@/auth/StepUpPrompt";
 import { RemoteLoginPrompt, type PromptedLogin } from "./RemoteLoginPrompt.tsx";
 import { useSessionFullscreen } from "./use-session-fullscreen.ts";
 
@@ -603,8 +604,22 @@ const GuacamoleAppInner = React.forwardRef<
   }
 
   if (error || !token) {
+    const askFactor = asksForFactor({
+      requestTab: accessTab,
+      requestKind: accessVerify ? "verify" : undefined,
+    });
     return (
       <Pane className="relative h-full w-full">
+        {askFactor && (
+          <ConnectVerifyPrompt
+            onVerified={() => {
+              setAccessTab(null);
+              handleReconnect();
+            }}
+            // Empty keeps it from trying again on its own.
+            onCancel={() => setAccessTab("")}
+          />
+        )}
         <ConnectionScreen
           status={error ? "error" : "connecting"}
           host={hostName}

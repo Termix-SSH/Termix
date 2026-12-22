@@ -7,6 +7,7 @@ import { ToolStatus } from "@/shell/frame/ToolStatus";
 import { ConnectionLogProvider } from "@/ssh/connection-log/ConnectionLogContext";
 import { BrowserSignInDialog } from "@/ssh/dialogs/BrowserSignInDialog";
 import { PassphraseDialog } from "@/ssh/dialogs/PassphraseDialog";
+import { ConnectVerifyPrompt } from "@/auth/StepUpPrompt";
 import { SSHAuthDialog } from "@/ssh/dialogs/SSHAuthDialog";
 import { TOTPDialog } from "@/ssh/dialogs/TOTPDialog";
 import { useDockerApi } from "./docker-api";
@@ -106,6 +107,12 @@ function Prompts({
         onCancel={connection.cancel}
         hostInfo={hostInfo}
       />
+      {connection.askFactor && (
+        <ConnectVerifyPrompt
+          onVerified={connection.factorVerified}
+          onCancel={connection.cancel}
+        />
+      )}
       <SSHAuthDialog
         isOpen={connection.auth !== null}
         reason={connection.auth ?? "no_keyboard"}

@@ -29,7 +29,19 @@ import { hasUserAdminApi, requireUserAdminApi } from "../user-admin-api";
 import { NewApiKeyForm } from "./NewApiKeyForm";
 import { YourData } from "./YourData";
 import { Sessions } from "../server/Sessions";
-import { Advanced, Block, Muted, PlaceBody, SettingRow } from "../parts";
+import {
+  Advanced,
+  Block,
+  Muted,
+  PlaceBody,
+  ServerSwitch,
+  SettingRow,
+} from "../parts";
+import {
+  getPluginUserSettings,
+  updatePluginUserSettings,
+} from "@/api/plugins-api";
+import { getLoginRules } from "@/api/login-security-api";
 import { PlaceFields } from "../PlaceFields";
 import { useSettings } from "../context";
 
@@ -394,6 +406,35 @@ function DeleteAccount() {
   );
 }
 
+/** Turns off the alert for yourself. Only there while the server sends it. */
+function NewDeviceAlert() {
+  const { t } = useTranslation();
+  const [sent, setSent] = React.useState(false);
+  React.useEffect(() => {
+    getLoginRules()
+      .then((rules) => setSent(rules?.newDeviceNotice === true))
+      .catch(() => {});
+  }, []);
+  if (!sent) return null;
+  const label = "features.login-security.settings.user.newDeviceNotice";
+  return (
+    <ServerSwitch
+      id="account.newDevice"
+      label={t(`${label}.label`)}
+      hint={t(`${label}.description`)}
+      fallback
+      load={() =>
+        getPluginUserSettings("login-security").then(
+          (values) => values.newDeviceNotice !== false,
+        )
+      }
+      save={(on) =>
+        updatePluginUserSettings("login-security", { newDeviceNotice: on })
+      }
+    />
+  );
+}
+
 /** Settings > Account. */
 export default function AccountPlace() {
   const { t } = useTranslation();
@@ -425,6 +466,7 @@ export default function AccountPlace() {
         <Block title={t("settings.account.access")}>
           <ApiKeys info={info} />
           <Advanced>
+            <NewDeviceAlert />
             <Sessions userId={info.userId} />
           </Advanced>
         </Block>

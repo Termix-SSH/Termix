@@ -1111,7 +1111,10 @@
     "secondFactorText": "Demonstrează că ești tu folosind al doilea factor de autentificare.",
     "secondFactorChoice": "Al doilea factor",
     "recoveryCodeHint": "Ai pierdut dispozitivul? Introdu un cod de recuperare în schimb.",
-    "resetCodeSent": "Dacă contul există, un cod de resetare este acum în jurnalul serverului."
+    "resetCodeSent": "Dacă contul există, un cod de resetare este acum în jurnalul serverului.",
+    "idle": {
+      "signOut": "Deconectare"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Verifică cheia gazdă SSH",
@@ -2994,17 +2997,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "Autentificare cu doi factori folosind un cod dintr-o aplicație de autentificare, cu coduri de rezervă."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "Utilizatorii care nu au unul configurat trebuie să îl seteze după autentificare, înainte de a putea folosi Termix. Autentificarea cu o cheie de acces (passkey) folosind un PIN sau amprentă este acceptată.",
-            "off": "Dezactivat",
-            "newDevice": "Pe un dispozitiv nou",
-            "always": "La fiecare autentificare",
-            "label": "Cere autentificare în doi pași"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9335,6 +9327,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "Autentifică-te cu numele de utilizator și parola LDAP sau Active Directory."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "Securitatea autentificării"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "Deconectare după minute de inactivitate",
+            "description": "Deconectați utilizatorii după acest număr de minute fără activitate. Serverul încheie și sesiunea, astfel încât un token copiat nu mai funcționează. 0 dezactivează această opțiune."
+          },
+          "rememberDevice": {
+            "label": "Permite opțiunea „Ține-mă minte”",
+            "description": "Dezactivat ascunde opțiunea „Ține-mă minte” la autentificare și ignoră dispozitivele reținute anterior, astfel încât fiecare autentificare va solicita al doilea factor."
+          },
+          "secondFactor": {
+            "description": "Utilizatorii care nu au unul configurat trebuie să îl seteze după autentificare, înainte de a putea folosi Termix. Autentificarea cu o cheie de acces (passkey) folosind un PIN sau amprentă este acceptată.",
+            "off": "Dezactivat",
+            "newDevice": "Pe un dispozitiv nou",
+            "always": "La fiecare autentificare",
+            "label": "Cere autentificare în doi pași"
+          },
+          "connectFactor": {
+            "label": "Solicită un al doilea factor înainte de conectare",
+            "off": "Dezactivat",
+            "marked": "Gazde marcate pentru aceasta",
+            "all": "Toate gazdele"
+          },
+          "connectFactorMinutes": {
+            "label": "Minute înainte de a solicita din nou",
+            "description": "După introducere, un utilizator se poate conecta la orice gazdă pentru această perioadă. Deconectarea încheie sesiunea mai devreme."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "Solicită un al doilea factor înainte de conectare"
+          }
+        }
       }
     }
   },

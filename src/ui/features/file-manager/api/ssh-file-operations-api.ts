@@ -1,3 +1,4 @@
+import { asksForFactor } from "@/auth/StepUpPrompt";
 import { resolveConnectionOrigin } from "@/lib/connection-origin";
 import { createFrontendLogger } from "@/lib/frontend-logger";
 import axios from "axios";
@@ -38,6 +39,8 @@ type ApiConnectionLog = {
 
 type ConnectErrorResponse = {
   error?: string;
+  requestTab?: string | null;
+  requestKind?: string;
   message?: string;
   connectionLogs?: ApiConnectionLog[];
   requires_totp?: boolean;
@@ -174,6 +177,14 @@ export async function connectSSH(
     );
     return response.data;
   } catch (error: unknown) {
+    if (
+      axios.isAxiosError<ConnectErrorResponse>(error) &&
+      asksForFactor(error.response?.data ?? {})
+    ) {
+      throw Object.assign(new Error(error.response?.data?.error), {
+        asksForFactor: true,
+      });
+    }
     if (
       axios.isAxiosError<ConnectErrorResponse>(error) &&
       error.response?.data?.connectionLogs
@@ -745,6 +756,9 @@ export async function ensureSSHSessionForHost(
 
     return { state: "ready", sessionId };
   } catch (err) {
+    // The files view asks for it.
+    if ((err as { asksForFactor?: boolean }).asksForFactor)
+      return { state: "auth_required", sessionId };
     const message = getErrorMessage(err, "Connection failed");
     return { state: "error", error: message };
   }

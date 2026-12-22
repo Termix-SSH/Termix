@@ -1111,7 +1111,10 @@
     "secondFactorText": "Pierādiet, ka esat jūs, izmantojot otro faktoru.",
     "secondFactorChoice": "Otrais faktors",
     "recoveryCodeHint": "Zaudējāt ierīci? Ievadiet atjaunošanas kodu.",
-    "resetCodeSent": "Ja konts eksistē, atiestatīšanas kods tagad ir servera žurnālā."
+    "resetCodeSent": "Ja konts eksistē, atiestatīšanas kods tagad ir servera žurnālā.",
+    "idle": {
+      "signOut": "Izrakstīties"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Verificēt SSH mezgla atslēgu",
@@ -2994,17 +2997,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "Divu faktoru pieteikšanās ar kodu no autentifikatora lietotnes, ar rezerves kodiem."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "Lietotājiem, kuriem tas nav iestatīts, būs jāiestata otrais faktors pēc pieteikšanās, pirms varēs izmantot Termix. Pieteikšanās ar Passkey, izmantojot PIN kodu vai pirkstu nospiedumu, tiek uzskatīta par derīgu.",
-            "off": "Izslēgts",
-            "newDevice": "Jaunā ierīcē",
-            "always": "Katru pieteikšanos",
-            "label": "Prasīt divu soļu pieteikšanos"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9336,6 +9328,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "Pieslēdzieties, izmantojot savu LDAP vai Active Directory lietotājvārdu un paroli."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "Pieslēgšanās drošība"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "Atteikties pēc neaktivitātes minūtēm",
+            "description": "Atteikties no lietotājiem pēc šāda daudzuma minūšu neaktivitātes. Serveris arī beidz sesiju, tāpēc nokopētais žetons vairs nestrādā. 0 izslēdz šo funkciju."
+          },
+          "rememberDevice": {
+            "label": "Atļaut \"Atcerēties mani\"",
+            "description": "Izslēdzot, pieteikšanās laikā tiek slēpta opcija “Atcerēties mani” un tiek ignorēti iepriekš atcerētie ierīces, tāpēc katru pieteikšanos tiek prasīts otrais autentifikācijas faktors."
+          },
+          "secondFactor": {
+            "description": "Lietotājiem, kuriem tas nav iestatīts, būs jāiestata otrais faktors pēc pieteikšanās, pirms varēs izmantot Termix. Pieteikšanās ar Passkey, izmantojot PIN kodu vai pirkstu nospiedumu, tiek uzskatīta par derīgu.",
+            "off": "Izslēgts",
+            "newDevice": "Jaunā ierīcē",
+            "always": "Katru pieteikšanos",
+            "label": "Prasīt divu soļu pieteikšanos"
+          },
+          "connectFactor": {
+            "label": "Pirms savienojuma izveides prasīt otro autentifikācijas faktoru",
+            "off": "Izslēgts",
+            "marked": "Atzīmētajiem resursdatoriem",
+            "all": "Visiem resursdatoriem"
+          },
+          "connectFactorMinutes": {
+            "label": "Minūtes pirms nākamās pieprasīšanas",
+            "description": "Pēc ievadīšanas lietotājs var izveidot savienojumu ar jebkuru resursdatoru šajā laikā. Izrakstoties, šis periods beidzas agrāk."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "Pirms savienojuma izveides prasīt otro autentifikācijas faktoru"
+          }
+        }
       }
     }
   },

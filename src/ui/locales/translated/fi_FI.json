@@ -1095,7 +1095,10 @@
     "secondFactorText": "Varmista henkilöllisyytesi toisella todennustavalla.",
     "secondFactorChoice": "Toinen todennustapa",
     "recoveryCodeHint": "Menetit laitteesi? Syötä palautuskoodi sen sijaan.",
-    "resetCodeSent": "Jos tili on olemassa, palautuskoodi on nyt palvelinlokissa."
+    "resetCodeSent": "Jos tili on olemassa, palautuskoodi on nyt palvelinlokissa.",
+    "idle": {
+      "signOut": "Kirjaudu ulos"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Vahvista SSH-palvelimen avain",
@@ -2934,17 +2937,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "Kaksivaiheinen kirjautuminen todennussovelluksen koodilla ja varakoodien avulla."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "Käyttäjien, joilla ei ole toista todennustapaa, on määritettävä se kirjautumisen jälkeen ennen Termixin käyttöä. PIN-koodilla tai sormenjäljellä tehty passkey-kirjautuminen kelpaa.",
-            "off": "Pois päältä",
-            "newDevice": "Uudella laitteella",
-            "always": "Jokaisella kirjautumisella",
-            "label": "Vaadi kaksivaiheinen kirjautuminen"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9192,6 +9184,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "Kirjaudu sisään LDAP- tai Active Directory-käyttäjätunnuksella ja salasanalla."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "Kirjautumisturvallisuus"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "Kirjaudu ulos, kun ei toimintaa minuutteja",
+            "description": "Kirjaa käyttäjät ulos tämän määrän minuuttien toimettomuuden jälkeen. Palvelin päättää istunnon myös, joten kopioitu tunnus lakkaa toimimasta. Arvo 0 poistaa toiminnon käytöstä."
+          },
+          "rememberDevice": {
+            "label": "Salli \"Muista minut\"",
+            "description": "Kun muista-laite on pois päältä, kirjautumisessa ei näytä \"Muista minut\"-vaihtoehtoa ja aiemmin muistetuilla laitteilla kirjautuminen vaatii aina toisen todennustavan."
+          },
+          "secondFactor": {
+            "description": "Käyttäjien, joilla ei ole toista todennustapaa, on määritettävä se kirjautumisen jälkeen ennen Termixin käyttöä. PIN-koodilla tai sormenjäljellä tehty passkey-kirjautuminen kelpaa.",
+            "off": "Pois päältä",
+            "newDevice": "Uudella laitteella",
+            "always": "Jokaisella kirjautumisella",
+            "label": "Vaadi kaksivaiheinen kirjautuminen"
+          },
+          "connectFactor": {
+            "label": "Pyydä toinen todennustapa ennen yhteyden muodostamista",
+            "off": "Pois päältä",
+            "marked": "Isännät, joille se on merkitty",
+            "all": "Jokainen isäntä"
+          },
+          "connectFactorMinutes": {
+            "label": "Minuutteja ennen seuraavaa kyselyä",
+            "description": "Syöttämisen jälkeen käyttäjä voi muodostaa yhteyden mihin tahansa isäntään tämän ajan. Kirjautuminen ulos lopettaa sen ennenaikaisesti."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "Pyydä toinen todennustapa ennen yhteyden muodostamista"
+          }
+        }
       }
     }
   },

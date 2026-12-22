@@ -73,6 +73,29 @@ describe("docker routes", () => {
     expect(response.body.code).toBe("DOCKER_DISABLED");
   });
 
+  it("passes on that a connect waits for the second factor", async () => {
+    server = await startServer();
+    server.mock.ctx.ssh.connect = (async () => {
+      throw Object.assign(new Error("Verify first"), {
+        outcome: {
+          status: "error",
+          code: "access-required",
+          message: "Verify first",
+          requestTab: "connect-verify",
+          requestKind: "verify",
+        },
+      });
+    }) as never;
+    const response = await connect(server);
+    expect(response.status).toBe(403);
+    expect(response.body).toMatchObject({
+      error: "Verify first",
+      code: "access-required",
+      requestTab: "connect-verify",
+      requestKind: "verify",
+    });
+  });
+
   it("answers 404 for a host the user cannot reach", async () => {
     server = await startServer();
     expect((await connect(server, "s1", 99)).status).toBe(404);

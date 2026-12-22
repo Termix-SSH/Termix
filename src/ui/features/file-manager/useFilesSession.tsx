@@ -36,6 +36,8 @@ export function useFilesSession(
     totpRequired,
     browserSignInRequired,
     showAuthDialog,
+    askFactor,
+    setAskFactor,
     showPassphraseDialog,
     hostKeyChanged,
     isVisible,
@@ -150,6 +152,7 @@ export function useFilesSession(
       !totpRequired &&
       !browserSignInRequired &&
       !showAuthDialog &&
+      !askFactor &&
       !showPassphraseDialog &&
       !hostKeyChanged,
     autoStart: false,
@@ -310,6 +313,10 @@ export function useFilesSession(
     } catch (error: unknown) {
       const sshError = error as SSHConnectionError;
 
+      if (sshError.asksForFactor) {
+        setAskFactor(true);
+        return;
+      }
       if (sshError.connectionLogs) {
         sshError.connectionLogs.forEach((log) => {
           addLog({
@@ -405,6 +412,9 @@ export function useFilesSession(
         socks5Password: currentHost.socks5Password,
         socks5ProxyChain: currentHost.socks5ProxyChain,
         quickLogin: currentHost.quickConnectLogin,
+      }).catch((error: SSHConnectionError) => {
+        if (error.asksForFactor) setAskFactor(true);
+        throw error;
       });
     }
   }

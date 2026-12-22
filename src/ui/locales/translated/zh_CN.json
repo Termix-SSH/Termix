@@ -1079,7 +1079,10 @@
     "secondFactorText": "请使用您的第二因素验证身份。",
     "secondFactorChoice": "第二因素",
     "recoveryCodeHint": "丢失了设备？请输入恢复码。",
-    "resetCodeSent": "如果账户存在，重置码现已记录在服务器日志中。"
+    "resetCodeSent": "如果账户存在，重置码现已记录在服务器日志中。",
+    "idle": {
+      "signOut": "退出登录"
+    }
   },
   "hostKey": {
     "verifyNewHost": "验证 SSH 主机密钥",
@@ -2874,17 +2877,6 @@
       "plugin": {
         "name": "TOTP 两步验证",
         "description": "使用身份验证器应用中的验证码进行两步验证登录，并提供备用码。"
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "未设置第二因素的用户必须在登录后、使用 Termix 之前完成设置。使用 PIN 码或指纹进行 Passkey 登录也符合要求。",
-            "off": "关闭",
-            "newDevice": "在新设备上",
-            "always": "每次登录时",
-            "label": "要求两步登录"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9048,6 +9040,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "使用 LDAP 或 Active Directory 用户名和密码登录。"
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "登录安全"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "空闲分钟后退出登录",
+            "description": "在用户无活动超过指定分钟后将其退出登录。服务器也会结束会话，因此复制的令牌将失效。设置为 0 可关闭此功能。"
+          },
+          "rememberDevice": {
+            "label": "允许记住我",
+            "description": "关闭后，登录时将隐藏“记住我”选项，并忽略之前已记住的设备，因此每次登录都需要验证第二因素。"
+          },
+          "secondFactor": {
+            "description": "未设置第二因素的用户必须在登录后、使用 Termix 之前完成设置。使用 PIN 码或指纹进行 Passkey 登录也符合要求。",
+            "off": "关闭",
+            "newDevice": "在新设备上",
+            "always": "每次登录时",
+            "label": "要求两步登录"
+          },
+          "connectFactor": {
+            "label": "连接前要求二次验证",
+            "off": "关闭",
+            "marked": "仅标记的主机",
+            "all": "所有主机"
+          },
+          "connectFactorMinutes": {
+            "label": "再次要求前的分钟数",
+            "description": "输入后，用户可以在这段时间内连接任何主机。注销会提前结束此状态。"
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "连接前要求二次验证"
+          }
+        }
       }
     }
   },

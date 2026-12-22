@@ -56,6 +56,8 @@ export interface PlacedFields {
   scope: "user" | "admin";
   /** Field keys that go under Advanced. */
   advanced?: string[];
+  /** Only these keys, when the feature is split over more blocks. */
+  only?: string[];
   /** The heading above them, when the place has more than one block. */
   headingKey?: string;
   docs?: DocsPage;
@@ -120,8 +122,10 @@ export const PLACES: PlaceDef[] = [
     docs: "account",
     entries: entries(
       "account",
-      "profile password twoStep passkeys linkedLogins sessions! apiKeys yourData deleteAccount",
+      "profile password twoStep passkeys linkedLogins newDevice! sessions! apiKeys yourData deleteAccount",
       {
+        newDevice:
+          "features.login-security.settings.user.newDeviceNotice.label|features.login-security.settings.user.newDeviceNotice.description",
         yourData: "settings.account.exportImport",
         sessions: "admin.sectionSessions",
       },
@@ -329,7 +333,7 @@ export const PLACES: PlaceDef[] = [
     docs: "adminGeneral",
     entries: entries(
       "login",
-      "registration passwordLogin autoCreate approveNew secondFactorExternal passwordReset! sessionLength!",
+      "registration passwordLogin autoCreate approveNew passwordReset! sessionLength! secondFactorExternal!",
       {
         registration: "admin.allowRegistration|admin.allowRegistrationDesc",
         passwordLogin: "admin.allowPasswordLogin|admin.allowPasswordLoginDesc",
@@ -343,7 +347,25 @@ export const PLACES: PlaceDef[] = [
       },
     ),
     fields: [
-      { feature: "totp", scope: "admin" },
+      {
+        feature: "login-security",
+        scope: "admin",
+        headingKey: "settings.login.sessions",
+        only: [
+          "idleTimeoutMinutes",
+          "rememberDevice",
+          "limitRemembered",
+          "newDeviceNotice",
+        ],
+        advanced: ["rememberDevice", "limitRemembered", "newDeviceNotice"],
+      },
+      {
+        feature: "login-security",
+        scope: "admin",
+        headingKey: "settings.login.twoStep",
+        only: ["secondFactor", "connectFactor", "connectFactorMinutes"],
+        advanced: ["connectFactor", "connectFactorMinutes"],
+      },
       {
         feature: "sso",
         scope: "admin",
@@ -380,7 +402,7 @@ export const PLACES: PlaceDef[] = [
     docs: "auditLog",
     entries: entries(
       "security",
-      "auditLog sessions apiKeys@ tls@ forceHttps@ trustHostKeys@ credentialStorage@",
+      "auditLog sessions apiKeys@ tls@ forceHttps@ trustHostKeys@ credentialStorage@ adminWait@!",
       {
         auditLog: "admin.sectionAuditLog",
         sessions: "admin.sectionSessions",

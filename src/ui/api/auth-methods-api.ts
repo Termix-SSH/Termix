@@ -235,18 +235,26 @@ export async function challengeSecondFactor(
   return response.data?.challenge ?? null;
 }
 
+/** Which server a second factor is proven to: this one unless given. */
+type StepUpApi = Pick<typeof authApi, "get" | "post">;
+
 /** The second factors the signed in user can prove. */
-export async function listStepUpFactors(): Promise<SecondFactorRef[]> {
+export async function listStepUpFactors(
+  api: StepUpApi = authApi,
+): Promise<SecondFactorRef[]> {
   try {
-    const response = await authApi.get("/users/auth/step-up/factors");
+    const response = await api.get("/users/auth/step-up/factors");
     return response.data?.factors ?? [];
   } catch (error) {
     throw handleApiError(error, "list second factors");
   }
 }
 
-export async function challengeStepUp(factorId: string): Promise<unknown> {
-  const response = await authApi.post(
+export async function challengeStepUp(
+  factorId: string,
+  api: StepUpApi = authApi,
+): Promise<unknown> {
+  const response = await api.post(
     `/users/auth/step-up/${encodeURIComponent(factorId)}/challenge`,
     {},
   );
@@ -257,9 +265,10 @@ export async function challengeStepUp(factorId: string): Promise<unknown> {
 export async function verifyStepUp(
   factorId: string,
   body: Record<string, unknown>,
+  api: StepUpApi = authApi,
 ): Promise<void> {
   try {
-    await authApi.post(
+    await api.post(
       `/users/auth/step-up/${encodeURIComponent(factorId)}/verify`,
       body,
     );

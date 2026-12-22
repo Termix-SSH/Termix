@@ -160,15 +160,6 @@ export default function LoginPlace() {
             }
           />
         )}
-        <ServerSwitch
-          id="login.secondFactorExternal"
-          label={t("admin.secondFactorAfterExternalLogin")}
-          hint={t("admin.secondFactorAfterExternalLoginDesc")}
-          load={() =>
-            getSecondFactorAfterExternalLogin().then((answer) => answer.enabled)
-          }
-          save={(on) => updateSecondFactorAfterExternalLogin(on)}
-        />
         <Advanced>
           <ServerSwitch
             id="login.passwordReset"
@@ -178,10 +169,29 @@ export default function LoginPlace() {
             load={() => getPasswordResetAllowed()}
             save={(on) => updatePasswordResetAllowed(on)}
           />
-          <SessionLength />
         </Advanced>
       </Block>
-      <PlaceFields place="login" />
+      <PlaceFields
+        place="login"
+        extras={{
+          "settings.login.sessions": { advanced: <SessionLength /> },
+          "settings.login.twoStep": {
+            advanced: (
+              <ServerSwitch
+                id="login.secondFactorExternal"
+                label={t("admin.secondFactorAfterExternalLogin")}
+                hint={t("admin.secondFactorAfterExternalLoginDesc")}
+                load={() =>
+                  getSecondFactorAfterExternalLogin().then(
+                    (answer) => answer.enabled,
+                  )
+                }
+                save={(on) => updateSecondFactorAfterExternalLogin(on)}
+              />
+            ),
+          },
+        }}
+      />
     </PlaceBody>
   );
 }

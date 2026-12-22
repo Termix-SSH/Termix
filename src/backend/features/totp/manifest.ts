@@ -19,7 +19,6 @@ export const manifest: PluginManifest = {
     "Works with any authenticator app",
     "Backup codes in case you lose your phone",
     "More than one device",
-    "An admin rule that requires two-step login for everyone",
   ],
   engine: {
     termix: ">=26.11.2-0",
@@ -30,38 +29,12 @@ export const manifest: PluginManifest = {
     "secrets:own",
     "network:serve",
     "auth:provide",
-    "auth:policy",
     "ui:surface",
     "db:core-refs",
   ],
   contributes: {
     auth: {
       secondFactors: ["totp"],
-    },
-    settings: {
-      admin: [
-        {
-          key: "requireSecondFactor",
-          type: "select",
-          labelKey: "settings.admin.requireSecondFactor.label",
-          descriptionKey: "settings.admin.requireSecondFactor.description",
-          default: "off",
-          options: [
-            {
-              value: "off",
-              labelKey: "settings.admin.requireSecondFactor.off",
-            },
-            {
-              value: "new-device",
-              labelKey: "settings.admin.requireSecondFactor.newDevice",
-            },
-            {
-              value: "always",
-              labelKey: "settings.admin.requireSecondFactor.always",
-            },
-          ],
-        },
-      ],
     },
   },
   platforms: ["linux", "win32", "darwin"],

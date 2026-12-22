@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
 import { pluginName } from "@/lib/plugin-i18n";
 import { Block, Muted, PlaceLoading } from "./parts";
-import { FeatureFields } from "./FeatureFields";
+import { FeatureFields, type ExtraRows } from "./FeatureFields";
 import { getPlace } from "./places";
 import { useSettings } from "./context";
 
@@ -10,9 +10,12 @@ import { useSettings } from "./context";
 export function PlaceFields({
   place,
   standalone = false,
+  extras = {},
 }: {
   place: string;
   standalone?: boolean;
+  /** Core rows drawn inside a feature's block, by its heading key. */
+  extras?: Record<string, ExtraRows>;
 }) {
   const { t } = useTranslation();
   const { viewer } = useSettings();
@@ -42,10 +45,12 @@ export function PlaceFields({
         if (!plugin) return null;
         return (
           <FeatureFields
-            key={`${fields.feature}:${fields.scope}`}
+            key={`${fields.feature}:${fields.scope}:${fields.headingKey ?? ""}`}
             plugin={plugin}
             scope={fields.scope}
             advanced={fields.advanced}
+            only={fields.only}
+            extra={fields.headingKey ? extras[fields.headingKey] : undefined}
             help={fields.docs}
             title={
               fields.headingKey

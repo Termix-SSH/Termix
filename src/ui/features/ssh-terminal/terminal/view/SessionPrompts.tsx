@@ -5,6 +5,7 @@ import { PassphraseDialog } from "@/ssh/dialogs/PassphraseDialog";
 import { BrowserSignInDialog } from "@/ssh/dialogs/BrowserSignInDialog";
 import { BrowserCheckDialog } from "@/ssh/dialogs/BrowserCheckDialog";
 import { HostKeyVerificationDialog } from "@/ssh/dialogs/HostKeyVerificationDialog";
+import { ConnectVerifyPrompt, asksForFactor } from "@/auth/StepUpPrompt";
 import { PanePrompt } from "@/components/surface/surface-scope";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
@@ -228,6 +229,10 @@ export function SessionPrompts({
     browserCheck: s.browserCheck,
     hostKey: s.hostKey,
     tmuxPicker: s.tmuxPicker,
+    verify: asksForFactor({
+      requestTab: s.accessRequestTab,
+      requestKind: s.accessRequestVerify ? "verify" : undefined,
+    }),
   }));
   const hc = session.props.hostConfig;
   const hostInfo = {
@@ -245,6 +250,16 @@ export function SessionPrompts({
 
   return (
     <>
+      {st.verify && (
+        <ConnectVerifyPrompt
+          backgroundColor={backgroundColor}
+          onVerified={() => {
+            session.set({ accessRequestTab: null });
+            session.reconnect();
+          }}
+          onCancel={() => session.set({ accessRequestTab: null })}
+        />
+      )}
       {st.mfa && (
         <TOTPDialog
           isOpen={!!st.mfa}

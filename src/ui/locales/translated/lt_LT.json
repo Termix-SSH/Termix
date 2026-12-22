@@ -1127,7 +1127,10 @@
     "secondFactorText": "Patvirtinkite, kad tai esate jūs, naudodami antrąjį patvirtinimo veiksnį.",
     "secondFactorChoice": "Antrasis patvirtinimo veiksnys",
     "recoveryCodeHint": "Pralošte įrenginį? Vietoj to įveskite atkūrimo kodą.",
-    "resetCodeSent": "Jei paskyra egzistuoja, atstatymo kodas dabar yra serverio žurnale."
+    "resetCodeSent": "Jei paskyra egzistuoja, atstatymo kodas dabar yra serverio žurnale.",
+    "idle": {
+      "signOut": "Atsijungti"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Patvirtinti SSH serverio raktą",
@@ -3054,17 +3057,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "Dvejų faktorių prisijungimas su autentifikatoriaus programėlės kodu ir atsarginiais kodais."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "Naudotojai, neturintys antrojo patvirtinimo veiksnio, turi jį sukonfigūruoti prisijungę, prieš galėdami naudoti Termix. Prisijungimas su prisijungimo raktu naudojant PIN kodą arba pirštų atspaudą taip pat tinka.",
-            "off": "Išjungta",
-            "newDevice": "Naujam įrenginiui",
-            "always": "Kiekvieną kartą prisijungiant",
-            "label": "Reikalauti dviejų žingsnių prisijungimo"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9480,6 +9472,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "Prisijunkite naudodami savo LDAP arba „Active Directory“ vartotojo vardą ir slaptažodį."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "Prisijungimo saugumas"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "Atsijungti po neaktyvumo minučių",
+            "description": "Atsijunkite vartotojus po nurodytų minučių neaktyvumo. Serveris taip pat baigia sesiją, todėl nukopijuotas žetonas nustoja veikti. 0 išjungia šią funkciją."
+          },
+          "rememberDevice": {
+            "label": "Leisti „Prisiminti mane“",
+            "description": "Išjungus slėpiama „Prisiminti mane“ parinktis prisijungimo metu ir ignoruojami anksčiau prisiminti įrenginiai, todėl kiekvieną kartą prisijungiant bus prašoma pateikti antrąjį patvirtinimo veiksnį."
+          },
+          "secondFactor": {
+            "description": "Naudotojai, neturintys antrojo patvirtinimo veiksnio, turi jį sukonfigūruoti prisijungę, prieš galėdami naudoti Termix. Prisijungimas su prisijungimo raktu naudojant PIN kodą arba pirštų atspaudą taip pat tinka.",
+            "off": "Išjungta",
+            "newDevice": "Naujam įrenginiui",
+            "always": "Kiekvieną kartą prisijungiant",
+            "label": "Reikalauti dviejų žingsnių prisijungimo"
+          },
+          "connectFactor": {
+            "label": "Prieš jungiantis reikalauti antrojo patvirtinimo",
+            "off": "Išjungta",
+            "marked": "Tam pažymėti serveriai",
+            "all": "Visi serveriai"
+          },
+          "connectFactorMinutes": {
+            "label": "Minutės iki pakartotinio prašymo",
+            "description": "Įvedus antrąjį patvirtinimą, vartotojas gali jungtis prie bet kurio serverio nurodytą laiką. Prisijungimo pabaiga šį laiką sustabdo anksčiau."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "Prieš jungiantis reikalauti antrojo patvirtinimo"
+          }
+        }
       }
     }
   },

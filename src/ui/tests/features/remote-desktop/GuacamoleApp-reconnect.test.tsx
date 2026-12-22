@@ -180,3 +180,23 @@ describe("Disconnect from the toolbar", () => {
     expect(await screen.findByTestId("display")).toBeTruthy();
   });
 });
+
+describe("second factor before connecting", () => {
+  it("asks in the session, and Cancel stops trying", async () => {
+    state.token.mockRejectedValueOnce(
+      Object.assign(new Error("Verify first"), {
+        code: "access-required",
+        requestTab: "connect-verify",
+        requestKind: "verify",
+      }),
+    );
+    render(<GuacamoleApp hostId="1" protocol="rdp" />);
+    expect(await screen.findByText("auth.stepUp.connect")).toBeTruthy();
+    fireEvent.click(screen.getByText("common.cancel"));
+    await waitFor(() =>
+      expect(screen.queryByText("auth.stepUp.connect")).toBeNull(),
+    );
+    expect(state.token).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("disconnected")).toBeTruthy();
+  });
+});

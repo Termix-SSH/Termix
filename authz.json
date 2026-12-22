@@ -1676,6 +1676,10 @@
     "GET /users/admin-holds": {
       "access": "admin"
     },
+    "POST /users/admin-holds/:holdId/approve": {
+      "access": "admin",
+      "destructive": true
+    },
     "POST /users/admin-holds/:holdId/cancel": {
       "access": "admin",
       "destructive": true
@@ -3851,6 +3855,12 @@
     "POST /plugin-api/sso/providers/saml-metadata": {
       "access": "user",
       "permission": "sso.manage"
+    },
+    "GET /plugin-api/login-security/policy": {
+      "access": "user"
+    },
+    "POST /plugin-api/login-security/activity": {
+      "access": "user"
     },
     "GET /plugin-api/ldap/links": {
       "access": "user"

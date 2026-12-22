@@ -213,6 +213,44 @@ export interface AdminHold {
   error: string | null;
 }
 
+export async function getAdminHoldSettings(): Promise<AdminHoldSettings> {
+  try {
+    return (await authApi.get("/users/admin-holds/settings")).data;
+  } catch (error) {
+    throw handleApiError(error, "read the admin wait");
+  }
+}
+
+/** Turning it off or shortening it can wait too, and then answers a ticket. */
+export async function setAdminHoldMinutes(minutes: number): Promise<unknown> {
+  try {
+    return (await authApi.put("/users/admin-holds/settings", { minutes })).data;
+  } catch (error) {
+    throw handleApiError(error, "save the admin wait");
+  }
+}
+
+export async function getAdminHolds(): Promise<AdminHold[]> {
+  try {
+    return (await authApi.get("/users/admin-holds")).data?.holds ?? [];
+  } catch (error) {
+    throw handleApiError(error, "list waiting admin changes");
+  }
+}
+
+async function decideAdminHold(id: string, answer: "approve" | "cancel") {
+  try {
+    await authApi.post(
+      `/users/admin-holds/${encodeURIComponent(id)}/${answer}`,
+    );
+  } catch (error) {
+    throw handleApiError(error, `${answer} an admin change`);
+  }
+}
+
+export const approveAdminHold = (id: string) => decideAdminHold(id, "approve");
+export const cancelAdminHold = (id: string) => decideAdminHold(id, "cancel");
+
 export async function makeUserAdmin(
   userId: string,
 ): Promise<Record<string, unknown>> {

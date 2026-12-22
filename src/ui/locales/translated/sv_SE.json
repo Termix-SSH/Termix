@@ -1095,7 +1095,10 @@
     "secondFactorText": "Verifiera att det är du med din andra faktor.",
     "secondFactorChoice": "Andra faktor",
     "recoveryCodeHint": "Tappat bort din enhet? Ange en återställningskod istället.",
-    "resetCodeSent": "Om kontot finns skickas nu en återställningskod till serverloggen."
+    "resetCodeSent": "Om kontot finns skickas nu en återställningskod till serverloggen.",
+    "idle": {
+      "signOut": "Logga ut"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Verifiera SSH-värdnyckel",
@@ -2934,17 +2937,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "Tvåfaktorsinloggning med en kod från en autentiseringsapp, med säkerhetskoder."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "Användare utan andra faktorn måste konfigurera en efter inloggning innan de kan använda Termix. Inloggning med passkey med PIN eller fingeravtryck räknas.",
-            "off": "Av",
-            "newDevice": "På en ny enhet",
-            "always": "Vid varje inloggning",
-            "label": "Kräv tvåstegsloggning"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9191,6 +9183,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "Logga in med ditt LDAP- eller Active Directory-användarnamn och lösenord."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "Inloggnings säkerhet"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "Logga ut efter inaktivitet (minuter)",
+            "description": "Logga ut användare efter detta antal minuter utan aktivitet. Servern avslutar också sessionen, så en kopierad token slutar fungera. 0 stänger av detta."
+          },
+          "rememberDevice": {
+            "label": "Tillåt \"Kom ihåg mig\"",
+            "description": "När detta är avstängt döljs \"Kom ihåg mig\" vid inloggning och tidigare kom ihågda enheter ignoreras, så varje inloggning kräver andra faktorn."
+          },
+          "secondFactor": {
+            "description": "Användare utan andra faktorn måste konfigurera en efter inloggning innan de kan använda Termix. Inloggning med passkey med PIN eller fingeravtryck räknas.",
+            "off": "Av",
+            "newDevice": "På en ny enhet",
+            "always": "Vid varje inloggning",
+            "label": "Kräv tvåstegsloggning"
+          },
+          "connectFactor": {
+            "label": "Be om en andra faktor innan anslutning",
+            "off": "Av",
+            "marked": "Värdar markerade för detta",
+            "all": "Alla värdar"
+          },
+          "connectFactorMinutes": {
+            "label": "Minuter innan fråga igen",
+            "description": "Efter att ha angivit den kan en person ansluta till vilken värd som helst under denna tid. Utloggning avslutar det tidigare."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "Be om en andra faktor innan anslutning"
+          }
+        }
       }
     }
   },

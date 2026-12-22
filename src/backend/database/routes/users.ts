@@ -80,6 +80,7 @@ import {
   ADMIN_HOLD_ENV,
   HoldSettingLocked,
   MAX_HOLD_MINUTES,
+  approveHold,
   cancelHold,
   getHoldSettings,
   holdIfNeeded,
@@ -1855,6 +1856,63 @@ router.post(
     } catch (err) {
       authLogger.error("Failed to cancel an admin change", err);
       res.status(500).json({ error: "Failed to cancel the change" });
+    }
+  },
+);
+
+/**
+ * @openapi
+ * /users/admin-holds/{holdId}/approve:
+ *   post:
+ *     summary: Approve a waiting admin change (admin only)
+ *     description: Applies the change right away instead of after the wait. The admin who asked for it can't approve it.
+ *     tags:
+ *       - Users
+ *     parameters:
+ *       - in: path
+ *         name: holdId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Applied.
+ *       403:
+ *         description: Not authorized, or this is your own change.
+ *       404:
+ *         description: No such change.
+ *       409:
+ *         description: Already applied or cancelled, or it could not be applied.
+ */
+router.post(
+  "/admin-holds/:holdId/approve",
+  authenticateJWT,
+  async (req, res) => {
+    const userId = (req as AuthenticatedRequest).userId;
+    try {
+      if (!(await requireCurrentAdmin(userId))) {
+        return res.status(403).json({ error: "Not authorized" });
+      }
+      const outcome = await approveHold(String(req.params.holdId), userId, req);
+      switch (outcome) {
+        case "applied":
+          return res.json({ applied: true });
+        case "own":
+          return res
+            .status(403)
+            .json({ error: "Another admin has to approve this change" });
+        case "not_found":
+          return res.status(404).json({ error: "Change not found" });
+        case "not_pending":
+          return res.status(409).json({ error: "This change is not waiting" });
+        default:
+          return res
+            .status(409)
+            .json({ error: "The change could not be applied" });
+      }
+    } catch (err) {
+      authLogger.error("Failed to approve an admin change", err);
+      res.status(500).json({ error: "Failed to approve the change" });
     }
   },
 );

@@ -12,6 +12,7 @@ import { DefaultsOnly, HostOnly } from "@/lib/host-defaults-context";
 import { useDesktopLinked } from "@/lib/linked-server";
 import type { Host } from "@/types/ui-types";
 import type { HostFormState } from "../use-host-form";
+import { ConnectFactorSwitch } from "../connect-factor";
 import { Choice, DefaultLabel, SwitchField, TagEditor } from "../fields";
 
 function TagsField({ state, hosts }: { state: HostFormState; hosts: Host[] }) {
@@ -215,6 +216,8 @@ export function ExtrasSection({
           checked={form.pin}
           onChange={(on) => setField("pin", on)}
         />
+        {/* With SSH on it sits with the other sign in options. */}
+        {!protocols.enableSsh && <ConnectFactorSwitch state={state} />}
         {linked && (
           <SwitchField
             label={t("hosts.localOnly")}

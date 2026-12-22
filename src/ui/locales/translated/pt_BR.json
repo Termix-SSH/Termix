@@ -1111,7 +1111,10 @@
     "secondFactorText": "Comprove sua identidade usando seu segundo fator.",
     "secondFactorChoice": "Segundo fator",
     "recoveryCodeHint": "Perdeu seu dispositivo? Insira um código de recuperação.",
-    "resetCodeSent": "Se a conta existir, um código de redefinição foi registrado no log do servidor."
+    "resetCodeSent": "Se a conta existir, um código de redefinição foi registrado no log do servidor.",
+    "idle": {
+      "signOut": "Sair"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Verificar Chave do Host SSH",
@@ -2994,17 +2997,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "Login com dois fatores usando um código de um aplicativo autenticador, com códigos de backup."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "Usuários sem um segundo fator devem configurá-lo após o login, antes de poderem usar o Termix. O login com passkey usando PIN ou impressão digital é válido.",
-            "off": "Desativado",
-            "newDevice": "Em um novo dispositivo",
-            "always": "Em cada login",
-            "label": "Exigir login em duas etapas"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9336,6 +9328,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "Faça login com seu nome de usuário e senha do LDAP ou Active Directory."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "Segurança de login"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "Encerrar sessão após minutos de inatividade",
+            "description": "Encerra a sessão das pessoas após esse número de minutos sem atividade. O servidor também encerra a sessão, então um token copiado para de funcionar. 0 desativa essa opção."
+          },
+          "rememberDevice": {
+            "label": "Permitir \"Lembrar-me\"",
+            "description": "Desativado oculta a opção \"Lembrar-me\" no login e ignora dispositivos lembrados anteriormente, portanto, cada login solicitará o segundo fator."
+          },
+          "secondFactor": {
+            "description": "Usuários sem um segundo fator devem configurá-lo após o login, antes de poderem usar o Termix. O login com passkey usando PIN ou impressão digital é válido.",
+            "off": "Desativado",
+            "newDevice": "Em um novo dispositivo",
+            "always": "Em cada login",
+            "label": "Exigir login em duas etapas"
+          },
+          "connectFactor": {
+            "label": "Solicitar um segundo fator antes de conectar",
+            "off": "Desativado",
+            "marked": "Hosts marcados para isso",
+            "all": "Todos os hosts"
+          },
+          "connectFactorMinutes": {
+            "label": "Minutos antes de solicitar novamente",
+            "description": "Após a inserção, o usuário pode se conectar a qualquer host por esse período. Fazer logout encerra o período antecipadamente."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "Solicitar um segundo fator antes de conectar"
+          }
+        }
       }
     }
   },

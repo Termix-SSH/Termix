@@ -1079,7 +1079,10 @@
     "secondFactorText": "2차 인증 요소를 사용하여 본인임을 증명하세요.",
     "secondFactorChoice": "2차 인증",
     "recoveryCodeHint": "장치를 분실했나요? 대신 복구 코드를 입력하세요.",
-    "resetCodeSent": "계정이 존재하면 리셋 코드가 현재 서버 로그에 있습니다."
+    "resetCodeSent": "계정이 존재하면 리셋 코드가 현재 서버 로그에 있습니다.",
+    "idle": {
+      "signOut": "로그아웃"
+    }
   },
   "hostKey": {
     "verifyNewHost": "SSH 호스트 키 확인",
@@ -2874,17 +2877,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "인증 앱의 코드와 백업 코드를 사용한 2단계 인증 로그인."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "두 번째 인증 요소가 없는 사용자는 Termix를 사용하기 전에 로그인 후 설정해야 합니다. PIN 또는 지문으로 인증하는 패스키 로그인은 해당됩니다.",
-            "off": "끄기",
-            "newDevice": "새 기기에서",
-            "always": "모든 로그인 시",
-            "label": "2단계 로그인 필수"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9048,6 +9040,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "LDAP 또는 Active Directory 사용자 이름과 비밀번호로 로그인합니다."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "로그인 보안"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "비활성 시간 후 자동 로그아웃",
+            "description": "이 기간 동안 활동이 없으면 사용자를 로그아웃합니다. 서버도 세션을 종료하므로 복사된 토큰은 더 이상 작동하지 않습니다. 0으로 설정하면 비활성화됩니다."
+          },
+          "rememberDevice": {
+            "label": "기억하기 허용",
+            "description": "끄기 설정은 로그인 시 '기억하기' 옵션을 숨기고 이전에 기억된 기기를 무시하므로, 모든 로그인 시 두 번째 인증 요소를 요청합니다."
+          },
+          "secondFactor": {
+            "description": "두 번째 인증 요소가 없는 사용자는 Termix를 사용하기 전에 로그인 후 설정해야 합니다. PIN 또는 지문으로 인증하는 패스키 로그인은 해당됩니다.",
+            "off": "끄기",
+            "newDevice": "새 기기에서",
+            "always": "모든 로그인 시",
+            "label": "2단계 로그인 필수"
+          },
+          "connectFactor": {
+            "label": "연결 전 두 번째 인증 요구하고",
+            "off": "사용 안 함",
+            "marked": "대상 호스트만",
+            "all": "모든 호스트"
+          },
+          "connectFactorMinutes": {
+            "label": "다시 요청하기 전까지의 시간(분)",
+            "description": "입력 후 이 시간 동안 모든 호스트에 연결할 수 있습니다. 로그아웃하면 이 시간이 조기 종료됩니다."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "연결 전 두 번째 인증 요구하고"
+          }
+        }
       }
     }
   },

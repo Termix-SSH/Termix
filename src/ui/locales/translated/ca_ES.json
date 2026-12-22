@@ -1111,7 +1111,10 @@
     "secondFactorText": "Demostren que ets tu amb el teu segon factor.",
     "secondFactorChoice": "Segon factor",
     "recoveryCodeHint": "Has perdut el dispositiu? Introdueix un codi de recuperació en el seu lloc.",
-    "resetCodeSent": "Si el compte existeix, ara hi ha un codi de restabliment al registre del servidor."
+    "resetCodeSent": "Si el compte existeix, ara hi ha un codi de restabliment al registre del servidor.",
+    "idle": {
+      "signOut": "Tanca la sessió"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Verifica la clau d'amfitrió SSH",
@@ -2994,17 +2997,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "Inici de sessió amb autenticació de dos factors mitjançant un codi d'una aplicació d'autenticació, amb còdigs de reserva."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "Les persones que no en tinguin un hauran de configurar-ne un després d'iniciar sessió, abans de poder utilitzar Termix. Un inici de sessió amb passkey mitjançant un PIN o empremta digital també és vàlid.",
-            "off": "Desactivat",
-            "newDevice": "En un dispositiu nou",
-            "always": "En cada inici de sessió",
-            "label": "Exigir inici de sessió en dos passos"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9336,6 +9328,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "Inicieu sessió amb el vostre nom d'usuari i contrasenya d'LDAP o Active Directory."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "Seguretat d'inici de sessió"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "Tanca la sessió després de minuts d'inactivitat",
+            "description": "Tanca la sessió dels usuaris després d'aquest nombre de minuts sense activitat. El servidor també finalitza la sessió, de manera que un testimoni copiat deixa de funcionar. 0 desactiva aquesta opció."
+          },
+          "rememberDevice": {
+            "label": "Permet «Recorda'm»",
+            "description": "Desactivat amaga l'opció «Recorda'm» en iniciar sessió i ignora els dispositius recordats prèviament, de manera que cada inici de sessió demanarà el segon factor."
+          },
+          "secondFactor": {
+            "description": "Les persones que no en tinguin un hauran de configurar-ne un després d'iniciar sessió, abans de poder utilitzar Termix. Un inici de sessió amb passkey mitjançant un PIN o empremta digital també és vàlid.",
+            "off": "Desactivat",
+            "newDevice": "En un dispositiu nou",
+            "always": "En cada inici de sessió",
+            "label": "Exigir inici de sessió en dos passos"
+          },
+          "connectFactor": {
+            "label": "Sol·licitar un segon factor abans de connectar",
+            "off": "Desactivat",
+            "marked": "Amfitrions marcats per a això",
+            "all": "Tots els amfitrions"
+          },
+          "connectFactorMinutes": {
+            "label": "Minuts abans de tornar a sol·licitar-ho",
+            "description": "Després d'introduir-lo, una persona pot connectar-se a qualsevol amfitrió durant aquest temps. Tancar la sessió ho finalitza abans."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "Sol·licitar un segon factor abans de connectar"
+          }
+        }
       }
     }
   },

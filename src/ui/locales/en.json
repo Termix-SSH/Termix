@@ -1054,7 +1054,8 @@
       "title": "Verify it's you",
       "description": "Prove your second factor to go on.",
       "noFactor": "You have no second factor set up. Add one in Settings, then try again.",
-      "failed": "That did not work. Try again."
+      "failed": "That did not work. Try again.",
+      "connect": "Prove your second factor to connect to this host."
     },
     "tagline": "Connect to and manage your servers from web, desktop and phone.",
     "loginTitle": "Welcome back",
@@ -1148,7 +1149,13 @@
     "secondFactorText": "Prove it is you with your second factor.",
     "secondFactorChoice": "Second factor",
     "recoveryCodeHint": "Lost your device? Enter a recovery code instead.",
-    "resetCodeSent": "If the account exists, a reset code is now in the server log."
+    "resetCodeSent": "If the account exists, a reset code is now in the server log.",
+    "idle": {
+      "title": "Are you still there?",
+      "body": "You are signed out in {{seconds}} seconds because nothing happened for a while.",
+      "signOut": "Sign out",
+      "stay": "Stay signed in"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Verify SSH host key",
@@ -2760,7 +2767,9 @@
     },
     "login": {
       "passkeys": "Passkeys",
-      "sso": "Single sign-on"
+      "sso": "Single sign-on",
+      "sessions": "Sessions",
+      "twoStep": "Two-step login"
     },
     "place": {
       "about": "About and diagnostics",
@@ -2799,7 +2808,17 @@
     "saveFailed": "Could not save changes.",
     "security": {
       "dashboardAccess": "Dashboard widget network access",
-      "server": "Server"
+      "server": "Server",
+      "waiting": "Waiting changes",
+      "waitingMeta": "Asked by {{name}} | applies {{time}}",
+      "approve": "Approve",
+      "approveChange": "Apply this change now?",
+      "cancelChange": "Cancel this change?",
+      "cancelChangeButton": "Cancel change",
+      "adminWait": "Wait before risky admin changes, in minutes",
+      "adminWaitHint": "A new admin, turning off password login and similar changes wait this long. The other admins get an alert and can approve or cancel. 0 turns it off. Needs two or more admins.",
+      "adminWaitForced": "Set on the server with {{name}}.",
+      "adminWaitSaved": "Saved"
     },
     "terminal": {
       "remoteDesktop": "Remote desktop",
@@ -3071,17 +3090,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "Two-factor sign in with a code from an authenticator app, with backup codes."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "People without one must set one up after they sign in, before they can use Termix. A passkey sign in with a PIN or fingerprint counts.",
-            "off": "Off",
-            "newDevice": "On a new device",
-            "always": "At every login",
-            "label": "Require two-step login"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9492,6 +9500,62 @@
       "plugin": {
         "name": "LDAP",
         "description": "Sign in with your LDAP or Active Directory username and password."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "Login Security",
+        "description": "Sign people out when idle, turn off remember me and require two-step login."
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "Sign out after idle minutes",
+            "description": "Sign people out after this many minutes without activity. The server ends the session too, so a copied token stops working. 0 turns it off."
+          },
+          "rememberDevice": {
+            "label": "Allow remember me",
+            "description": "Off hides remember me at login and ignores devices remembered before, so every login asks for the second factor."
+          },
+          "limitRemembered": {
+            "label": "End remembered sessions too",
+            "description": "Off lets people who tick remember me stay signed in for 30 days. On ends their sessions after the session timeout too."
+          },
+          "newDeviceNotice": {
+            "label": "Alert on a new device",
+            "description": "Send people an alert when someone signs in to their account from a device it has not seen before. Each person can turn it off for themselves."
+          },
+          "secondFactor": {
+            "label": "Require two-step login",
+            "description": "People without one must set one up after they sign in, before they can use Termix. A passkey sign in with a PIN or fingerprint counts.",
+            "off": "Off",
+            "newDevice": "On a new device",
+            "always": "At every login"
+          },
+          "connectFactor": {
+            "label": "Ask for a second factor before connecting",
+            "description": "People enter their second factor when they open a terminal, remote desktop, files or Docker on a host. Metrics and other background work are not asked.",
+            "off": "Off",
+            "marked": "Hosts marked for it",
+            "all": "Every host"
+          },
+          "connectFactorMinutes": {
+            "label": "Minutes before asking again",
+            "description": "After entering it, a person can connect to any host for this long. Signing out ends it early."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "Ask for a second factor before connecting",
+            "description": "People enter their second factor before they connect to this host."
+          }
+        },
+        "user": {
+          "newDeviceNotice": {
+            "label": "Alert me on a new device",
+            "description": "Get an alert when someone signs in to your account from a device not seen before."
+          }
+        }
       }
     }
   },

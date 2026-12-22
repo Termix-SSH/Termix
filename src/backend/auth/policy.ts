@@ -19,6 +19,21 @@ import { LoginMethodError } from "./types.js";
 /** sessions.restriction of a session that may only set up a second factor. */
 export const SECOND_FACTOR_SETUP = "second-factor-setup";
 
+let rulesRunning: () => Promise<boolean> = async () => true;
+
+/**
+ * The server takes requests before its features have started. This says, after
+ * waiting for them, whether the built-in login rules are in place, so nobody
+ * signs in or connects around them.
+ */
+export function setLoginRulesCheck(check: () => Promise<boolean>): void {
+  rulesRunning = check;
+}
+
+export function loginRulesRunning(): Promise<boolean> {
+  return rulesRunning();
+}
+
 interface Entry {
   pluginId: string;
   provider: PluginAuthPolicyProvider;
@@ -40,6 +55,7 @@ export function provideAuthPolicy(
 /** Test seam. */
 export function clearAuthPolicies(): void {
   providers.clear();
+  rulesRunning = async () => true;
 }
 
 export function hasAuthPolicies(): boolean {
@@ -87,9 +103,26 @@ function merge(policy: AuthPolicy, next: PluginAuthPolicyDecision): AuthPolicy {
   };
 }
 
+const unavailable = () =>
+  new LoginMethodError(
+    "Sign in is not available right now. Contact an admin.",
+    503,
+    "auth_policy_unavailable",
+  );
+
+/** Waits for the built-in login rules and refuses the login without them. */
+export async function requireLoginRules(): Promise<void> {
+  if (await rulesRunning()) return;
+  authLogger.warn("The login rules did not start, refusing the login", {
+    operation: "auth_policy",
+  });
+  throw unavailable();
+}
+
 export async function evaluateAuthPolicy(
   input: PluginAuthPolicyInput,
 ): Promise<AuthPolicy> {
+  await requireLoginRules();
   let policy = NO_POLICY;
   for (const entry of providers.values()) {
     let decision: PluginAuthPolicyDecision;
@@ -101,11 +134,7 @@ export async function evaluateAuthPolicy(
         pluginId: entry.pluginId,
         error: error instanceof Error ? error.message : String(error),
       });
-      throw new LoginMethodError(
-        "Sign in is not available right now. Contact an admin.",
-        503,
-        "auth_policy_unavailable",
-      );
+      throw unavailable();
     }
     policy = merge(policy, decision);
   }

@@ -1095,7 +1095,10 @@
     "secondFactorText": "Kinnitage oma identiteet teise teguri abil.",
     "secondFactorChoice": "Teine tegur",
     "recoveryCodeHint": "Kas seade on kadunud? Sisestage selle asemel taastekood.",
-    "resetCodeSent": "Kui konto eksisteerib, on lähtestuskood nüüd serveri logis."
+    "resetCodeSent": "Kui konto eksisteerib, on lähtestuskood nüüd serveri logis.",
+    "idle": {
+      "signOut": "Logi välja"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Kinnita SSH hosti võti",
@@ -2934,17 +2937,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "Kaheastmeline sisselogimine autentimusrakenduse koodiga koos varukoodidega."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "Kasutajad, kellel seda pole, peavad selle seadistama pärast sisselogimist, enne kui saavad Termixit kasutada. Passkey-põhine sisselogimine PIN-koodi või sõrmejäljega loeb.",
-            "off": "Väljas",
-            "newDevice": "Uuel seadmel",
-            "always": "Iga sisselogimise korral",
-            "label": "Nõuda kaheastmelist sisselogimist"
-          }
-        }
       }
     },
     "webauthn": {
@@ -9191,6 +9183,45 @@
       "plugin": {
         "name": "LDAP",
         "description": "Logi sisse oma LDAP või Active Directory kasutajanime ja parooliga."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "Sisselogimise turvalisus"
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "Logi välja pärast inaktiivsust minutites",
+            "description": "Logi inimesed välja pärast seda arvu minuteid ilma tegevuseta. Server lõpetab ka seansi, nii et koopia token lakkab töötamast. 0 lülitab selle välja."
+          },
+          "rememberDevice": {
+            "label": "Luba mäletan mind",
+            "description": "Kui see on väljas, peidetakse sisselogimisel „Mäleta mind“ ja eiratakse varem mäletatud seadmeid, seega küsitakse teist autentimistegurit iga sisselogimise korral."
+          },
+          "secondFactor": {
+            "description": "Kasutajad, kellel seda pole, peavad selle seadistama pärast sisselogimist, enne kui saavad Termixit kasutada. Passkey-põhine sisselogimine PIN-koodi või sõrmejäljega loeb.",
+            "off": "Väljas",
+            "newDevice": "Uuel seadmel",
+            "always": "Iga sisselogimise korral",
+            "label": "Nõuda kaheastmelist sisselogimist"
+          },
+          "connectFactor": {
+            "label": "Küsi teist autentimisetappi enne ühendumist",
+            "off": "Väljas",
+            "marked": "Märgistatud hostidel",
+            "all": "Kõigil hostidel"
+          },
+          "connectFactorMinutes": {
+            "label": "Minutit enne uuesti küsimist",
+            "description": "Pärast sisestamist saab kasutaja selles ajavahemikus ühenduda mis tahes hostiga. Seansi lõpetamine katkestab selle ennetähtaegselt."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "Küsi teist autentimisetappi enne ühendumist"
+          }
+        }
       }
     }
   },

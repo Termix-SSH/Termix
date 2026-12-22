@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { usePluginApi, type PluginApiClient } from "@/app-api";
+import { asksForFactor } from "@/auth/StepUpPrompt";
 import { type ConnectionStage } from "@/types/connection-log";
 import type {
   DockerContainer,
@@ -98,9 +99,20 @@ function createDockerApi(api: PluginApiClient) {
         userProvidedKeyPassword?: string;
       },
     ) =>
-      call<ConnectResult>("connect to Docker", () =>
-        api.post("/ssh/connect", { sessionId, hostId, ...credentials }),
-      ),
+      call<ConnectResult>("connect to Docker", async () => {
+        try {
+          return await api.post("/ssh/connect", {
+            sessionId,
+            hostId,
+            ...credentials,
+          });
+        } catch (error) {
+          const refusal = (error as { response?: { data?: object } })?.response
+            ?.data;
+          if (!asksForFactor(refusal ?? {})) throw error;
+          return { data: { status: "verify_required" } };
+        }
+      }),
 
     answerTotp: (sessionId: string, totpCode: string) =>
       call<ConnectResult>("verify the code", () =>

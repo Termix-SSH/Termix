@@ -35,6 +35,7 @@ import type { Host } from "@/types/ui-types";
 import type { PluginSettingsField } from "../../../../backend/plugins/sdk/manifest";
 import type { HostAuthType } from "../host-form-data";
 import type { HostFormState } from "../use-host-form";
+import { ConnectFactorSwitch } from "../connect-factor";
 import { Choice, Field, SwitchField } from "../fields";
 import {
   toCredentialOption,
@@ -720,6 +721,7 @@ export function LoginSection({
               />
             </HostOnly>
           )}
+          <ConnectFactorSwitch state={state} />
           <HostOnly>
             <FormRow
               label={t("hosts.sudoPasswordLabel")}
