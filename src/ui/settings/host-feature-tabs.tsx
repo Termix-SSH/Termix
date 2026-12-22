@@ -178,6 +178,10 @@ export function syncHostFeatureTabs(plugins: PluginSummary[]): string[] {
       label: plugin.name,
       // Nothing but the plugin's host settings, so it works for defaults too.
       defaults: coveredByOwn ? "only" : true,
+      switchOnly:
+        host.enableKey && !hasVisibleFields(host.fields)
+          ? `${plugin.id}.${host.enableKey}`
+          : undefined,
       icon: icon
         ? ({ className }: { className?: string }) => (
             <PluginIcon name={icon} className={className} />

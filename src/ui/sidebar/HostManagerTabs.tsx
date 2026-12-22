@@ -52,6 +52,8 @@ export interface HostEditorSectionDef {
   defaults?: boolean | "only";
   /** Also shown in the simple host editor. */
   simple?: boolean;
+  /** "pluginId.key" of its only setting, a switch the Tools card may show. */
+  switchOnly?: string;
   component: ComponentType<HostEditorSectionRenderProps>;
 }
 

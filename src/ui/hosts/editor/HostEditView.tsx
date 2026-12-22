@@ -396,6 +396,8 @@ function HostEditBody({
                   switches.has("tunnels.enableTunnel")
                 )
                   return [];
+                if (section.switchOnly && switches.has(section.switchOnly))
+                  return [];
                 return [
                   renderSection(section, { advanced: true, rest: inMain }),
                 ];

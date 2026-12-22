@@ -196,6 +196,34 @@ describe("syncHostFeatureTabs", () => {
     );
   });
 
+  it("marks a tab whose only setting is its switch", () => {
+    const proxmox = plugin({
+      id: "proxmox",
+      contributes: {
+        settings: {
+          host: {
+            enableKey: "enableProxmox",
+            fields: [
+              {
+                key: "proxmoxConfig",
+                type: "json",
+                labelKey: "g",
+                hidden: true,
+              },
+            ],
+          },
+        },
+      },
+    } as Partial<PluginSummary>);
+    syncHostFeatureTabs([proxmox, plugin()]);
+    expect(getHostEditorSection(hostFeatureTabId("proxmox"))?.switchOnly).toBe(
+      "proxmox.enableProxmox",
+    );
+    expect(
+      getHostEditorSection(hostFeatureTabId("docker"))?.switchOnly,
+    ).toBeUndefined();
+  });
+
   it("registers nothing for a plugin whose host fields are all hidden", () => {
     const own = plugin({
       contributes: {
