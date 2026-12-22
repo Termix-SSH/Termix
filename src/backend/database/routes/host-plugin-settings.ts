@@ -47,13 +47,16 @@ export async function touchHost(hostId: number): Promise<void> {
   }
 }
 
-/** Enabled plugins that declare host-scope settings, with their manifests. */
+/**
+ * Enabled plugins that declare host-scope settings, with their manifests. One
+ * that is still starting counts: it may read its hosts' settings right there.
+ */
 export function hostSettingsPlugins(): PluginManifest[] {
   try {
     const { loader } = getPluginRuntime();
     return loader
       .list()
-      .filter((plugin) => plugin.state === "active")
+      .filter(({ state }) => state === "active" || state === "activating")
       .map((plugin) => plugin.manifest)
       .filter(
         (manifest): manifest is PluginManifest =>

@@ -122,6 +122,28 @@ beforeEach(() => {
 });
 
 describe("loadHostPluginSettings", () => {
+  it("has the settings of a feature that is still starting", async () => {
+    loaded.push({ id: "docker", manifest: DOCKER, state: "activating" });
+    loaded.push({
+      id: "off",
+      manifest: { ...DOCKER, id: "off" },
+      state: "disabled",
+    });
+    rows.push({
+      pluginId: "docker",
+      scope: "host",
+      scopeId: "1",
+      key: "enableDocker",
+      value: "true",
+      encrypted: false,
+    });
+
+    const settings = (await loadHostPluginSettings([1])).get(1);
+
+    expect(settings?.docker.enableDocker).toBe(true);
+    expect(settings).not.toHaveProperty("off");
+  });
+
   it("returns nothing when no plugin declares host settings", async () => {
     loaded.push({
       id: "other",

@@ -18,7 +18,7 @@ import { findUsableCredential } from "../../hosts/usable-credential.js";
 import { scopeOf } from "./source.js";
 import { asObject, claimOf, guestLinkOf } from "./guest-link.js";
 
-const DONE_KEY = "sources-adopted";
+const DONE_KEY = "nodes-adopted";
 const OLD_INTERVAL_MINUTES = 15;
 
 const text = (value: unknown) =>
