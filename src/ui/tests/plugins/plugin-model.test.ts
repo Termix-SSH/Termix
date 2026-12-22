@@ -3,7 +3,6 @@ import type { PluginSummary, RegistryPluginEntry } from "@/api/plugins-api";
 import {
   betaFeedbackUrl,
   betaToTry,
-  isPrerelease,
   categoriesOf,
   describeContributions,
   formatBytes,
@@ -531,12 +530,6 @@ describe("youtubeEmbedUrl", () => {
 });
 
 describe("betas", () => {
-  it("knows a prerelease", () => {
-    expect(isPrerelease("1.2.0-beta.1")).toBe(true);
-    expect(isPrerelease("1.2.0")).toBe(false);
-    expect(isPrerelease(null)).toBe(false);
-  });
-
   it("offers a beta only when newer than what is installed on stable", () => {
     const base = {
       installed: true,

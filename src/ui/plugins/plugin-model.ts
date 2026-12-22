@@ -26,6 +26,7 @@ import {
   describeEnvironment,
   normalizeGitHubRepo,
 } from "@/lib/issue-url";
+import { isPrerelease } from "@/lib/prerelease";
 
 export type PluginStatus =
   | "running"
@@ -104,12 +105,6 @@ export interface PluginEntry {
 
 export type PluginSource =
   "bundled" | "official" | "community" | "custom" | "unverified";
-
-export function isPrerelease(version: string | null | undefined): boolean {
-  return Boolean(
-    version && semver.valid(version) && semver.prerelease(version),
-  );
-}
 
 /** A beta newer than what is installed, worth offering with "Try beta". */
 export function betaToTry(
