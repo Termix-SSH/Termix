@@ -9707,6 +9707,58 @@
           "description": "Palikite peržiūros, atsisiuntimo ir trynimo mygtukus po kiekvienu žurnalu matomus. Išjunkite, kad jie būtų rodomi tik užvedus pelę."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Cloud Providers"
+      },
+      "permissions": {
+        "view": {
+          "title": "Peržiūrėti debesijos paskyras"
+        },
+        "manage": {
+          "title": "Tvarkyti debesijos paskyras"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Prieigos rakšo ID",
+        "secretAccessKey": "Slaptasis prieigos raktas",
+        "service": "Paslauga",
+        "tenantId": "Namo ID",
+        "clientId": "Kliento ID",
+        "clientSecret": "Kliento slaptažodis",
+        "subscriptionId": "Prenumeratos ID",
+        "serviceAccount": "Paslaugos paskyros raktas (JSON)",
+        "token": "API žetonas",
+        "tenancyId": "Namo OCID",
+        "userId": "Naudotojo OCID",
+        "fingerprint": "API rakšto pirštų atspaudas",
+        "privateKey": "Privatus raktas (PEM)",
+        "secretKey": "Slaptasis raktas",
+        "address": "Adresas"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 ir Lightsail"
+      },
+      "addresses": {
+        "public-first": "Viešas, kitaip privatus",
+        "public": "Tik viešas",
+        "private": "Tik privatus"
+      }
     }
   },
   "jobs": {

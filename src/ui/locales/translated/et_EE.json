@@ -9418,6 +9418,58 @@
           "description": "Hoia iga päeviku all nähtavatel vaatamise, alla laadimise ja kustutamise nupud. Lülita välja, et näidata neid ainult hiirekursori peale viimisel."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Pilvepakkujad"
+      },
+      "permissions": {
+        "view": {
+          "title": "Pilvekontode vaatamine"
+        },
+        "manage": {
+          "title": "Pilvekontode haldamine"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Juurdepääsuvõtme ID",
+        "secretAccessKey": "Salajane juurdepääsuvõti",
+        "service": "Teenuse nimi",
+        "tenantId": "Müüja ID",
+        "clientId": "Kliendi ID",
+        "clientSecret": "Kliendi saladus",
+        "subscriptionId": "Tellimuse ID",
+        "serviceAccount": "Teenuskontoga võti (JSON)",
+        "token": "API token",
+        "tenancyId": "Müüja OCID",
+        "userId": "Kasutaja OCID",
+        "fingerprint": "API- võtme sõrmejälg",
+        "privateKey": "Privaatvõti (PEM)",
+        "secretKey": "Salavõti",
+        "address": "Kasutatav aadress"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 ja Lightsail"
+      },
+      "addresses": {
+        "public-first": "Avalik, muidu privaatne",
+        "public": "Ainult avalik",
+        "private": "Ainult privaatne"
+      }
     }
   },
   "jobs": {

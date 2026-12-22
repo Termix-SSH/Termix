@@ -64,7 +64,10 @@ vi.mock("@/hooks/useSshAuthProviders", () => ({
   }),
 }));
 vi.mock("@/hosts/editor/use-credential-options", () => ({
-  useCredentialOptions: () => [{ id: "5", name: "key", username: "root" }],
+  useCredentialOptions: () => [
+    { id: "5", name: "key", username: "root" },
+    { id: "6", name: "nameless", username: "" },
+  ],
 }));
 vi.mock("@/hosts/editor/use-folder-options", () => ({
   useFolderOptions: () => ({ folderPaths: [], folderMeta: new Map() }),
@@ -127,6 +130,7 @@ import type { SourcesRequest } from "@/hosts/sources/source-request";
 const fake: SourceTypeInfo = {
   id: "fake",
   nameKey: "fake.name",
+  defaultUsername: "ec2-user",
   parentLabelKey: "fake.region",
   fields: [
     { key: "url", kind: "text", labelKey: "fake.url", required: true },
@@ -134,9 +138,37 @@ const fake: SourceTypeInfo = {
     { key: "extra", kind: "switch", labelKey: "fake.extra", advanced: true },
   ],
 };
+const cloud: SourceTypeInfo = {
+  id: "cloud",
+  nameKey: "cloud.name",
+  defaultUsername: "ec2-user",
+  parentLabelKey: null,
+  fields: [
+    {
+      key: "key",
+      kind: "secret",
+      multiline: true,
+      labelKey: "cloud.key",
+      hintKey: "cloud.keyHint",
+      required: true,
+    },
+    {
+      key: "service",
+      kind: "select",
+      labelKey: "cloud.service",
+      required: true,
+      default: "ec2",
+      options: [
+        { value: "ec2", labelKey: "ec2" },
+        { value: "both", labelKey: "both" },
+      ],
+    },
+  ],
+};
 const viaHost: SourceTypeInfo = {
   id: "via",
   nameKey: "via.name",
+  defaultUsername: "root",
   parentLabelKey: null,
   fields: [
     { key: "hostId", kind: "host", labelKey: "via.host", required: true },
@@ -366,6 +398,52 @@ describe("adding one", () => {
     type("hostSources.login", "tailscale");
     type("hosts.username", "ops");
     expect(screen.queryByLabelText("hosts.credential")).toBeNull();
+  });
+
+  it("takes a key file as text and starts a choice on its default", async () => {
+    m.types.mockResolvedValue([cloud]);
+    await add();
+    expect(screen.getByText("cloud.keyHint")).toBeTruthy();
+    expect(
+      (screen.getByLabelText("cloud.service") as HTMLSelectElement).value,
+    ).toBe("ec2");
+    const read = () =>
+      screen.getByRole("button", {
+        name: "hostSources.read",
+      }) as HTMLButtonElement;
+    expect(read().disabled).toBe(true);
+    fireEvent.change(document.querySelector("textarea")!, {
+      target: { value: "line one\nline two" },
+    });
+    expect(read().disabled).toBe(false);
+    fireEvent.click(read());
+    await waitFor(() =>
+      expect(m.preview).toHaveBeenCalledWith(
+        expect.objectContaining({ config: { key: "line one\nline two" } }),
+      ),
+    );
+  });
+
+  it("asks for a login name when the credential has none", async () => {
+    m.types.mockResolvedValue([cloud]);
+    await add();
+    fireEvent.change(document.querySelector("textarea")!, {
+      target: { value: "key" },
+    });
+    type("hostSources.name", "Prod");
+    type("hosts.credential", "5");
+    expect(screen.queryByLabelText("hosts.username")).toBeNull();
+    type("hosts.credential", "6");
+    expect(
+      (screen.getByLabelText("hosts.username") as HTMLInputElement).placeholder,
+    ).toBe("ec2-user");
+    fireEvent.click(screen.getByText("common.save"));
+    await waitFor(() =>
+      expect(m.save).toHaveBeenCalledWith(
+        null,
+        expect.objectContaining({ credentialId: 6, username: "ec2-user" }),
+      ),
+    );
   });
 
   it("drops what it found when a field changes", async () => {

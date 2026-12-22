@@ -9419,6 +9419,58 @@
           "description": "प्रत्येक लॉग के नीचे देखें, डाउनलोड और हटाएं बटन दिखाई देने रखें। उन्हें केवल होवर करने पर दिखाने के लिए बंद करें।"
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Cloud Providers"
+      },
+      "permissions": {
+        "view": {
+          "title": "Cloud खातों को देखें"
+        },
+        "manage": {
+          "title": "Cloud खातों का प्रबंधन करें"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Access key ID",
+        "secretAccessKey": "Secret access key",
+        "service": "सेवा",
+        "tenantId": "टेनेंट ID",
+        "clientId": "क्लाइंट ID",
+        "clientSecret": "क्लाइंट सीक्रेट",
+        "subscriptionId": "सब्सक्रिप्शन ID",
+        "serviceAccount": "सेवा खाता कुंजी (JSON)",
+        "token": "API टोकन",
+        "tenancyId": "टेनेंसी OCID",
+        "userId": "उपयोगकर्ता OCID",
+        "fingerprint": "API key fingerprint",
+        "privateKey": "Private key (PEM)",
+        "secretKey": "Secret key",
+        "address": "उपयोग करने का पता"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 and Lightsail"
+      },
+      "addresses": {
+        "public-first": "सार्वजनिक, अन्यथा निजी",
+        "public": "केवल सार्वजनिक",
+        "private": "केवल निजी"
+      }
     }
   },
   "jobs": {

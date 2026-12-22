@@ -9275,6 +9275,58 @@
           "description": "คงปุ่มดู ดาวน์โหลด และลบไว้ใต้แต่ละบันทึกให้มองเห็นได้ตลอดเวลา ปิดการใช้งานเพื่อแสดงปุ่มเฉพาะเมื่อวางเมาส์เหนือเท่านั้น"
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Cloud Providers"
+      },
+      "permissions": {
+        "view": {
+          "title": "ดูบัญชีคลาวด์"
+        },
+        "manage": {
+          "title": "จัดการบัญชีคลาวด์"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Access key ID",
+        "secretAccessKey": "Secret access key",
+        "service": "Service",
+        "tenantId": "Tenant ID",
+        "clientId": "Client ID",
+        "clientSecret": "Client secret",
+        "subscriptionId": "Subscription ID",
+        "serviceAccount": "Service account key (JSON)",
+        "token": "API token",
+        "tenancyId": "Tenancy OCID",
+        "userId": "User OCID",
+        "fingerprint": "ลายนิ้วมือคีย์ API",
+        "privateKey": "คีย์ส่วนตัว (PEM)",
+        "secretKey": "คีย์ลับ",
+        "address": "ที่อยู่ที่จะใช้"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 และ Lightsail"
+      },
+      "addresses": {
+        "public-first": "สาธารณะ หรือส่วนตัว",
+        "public": "เฉพาะสาธารณะ",
+        "private": "เฉพาะส่วนตัว"
+      }
     }
   },
   "jobs": {

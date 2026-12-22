@@ -9563,6 +9563,58 @@
           "description": "Задржите дугмад за преглед, преузимање и брисање испод сваког записа видљивим. Искључите да би се приказивала само при прелазу мишем."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Cloud Providers"
+      },
+      "permissions": {
+        "view": {
+          "title": "Види cloud налоге"
+        },
+        "manage": {
+          "title": "Управљај cloud налозима"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "ID приступног кључа",
+        "secretAccessKey": "Тајни приступни кључ",
+        "service": "Услуга",
+        "tenantId": "ИД закупца",
+        "clientId": "ИД клијента",
+        "clientSecret": "Тајна клијента",
+        "subscriptionId": "ИД претплате",
+        "serviceAccount": "Кључ налога за услуге (JSON)",
+        "token": "API жетон",
+        "tenancyId": "ИД закупца (OCID)",
+        "userId": "ИД корисника (OCID)",
+        "fingerprint": "Отисак API кључа",
+        "privateKey": "Приватни кључ (PEM)",
+        "secretKey": "Тајни кључ",
+        "address": "Адреса за коришћење"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 и Lightsail"
+      },
+      "addresses": {
+        "public-first": "Јавно, иначе приватно",
+        "public": "Само јавно",
+        "private": "Само приватно"
+      }
     }
   },
   "jobs": {

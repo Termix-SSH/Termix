@@ -9274,6 +9274,58 @@
           "description": "Jaga agar tombol lihat, unduh, dan hapus di bawah setiap log tetap terlihat. Matikan untuk menampilkannya hanya saat kursor diarahkan."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Penyedia Cloud"
+      },
+      "permissions": {
+        "view": {
+          "title": "Lihat akun cloud"
+        },
+        "manage": {
+          "title": "Kelola akun cloud"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "ID kunci akses",
+        "secretAccessKey": "Kunci akses rahasia",
+        "service": "Layanan",
+        "tenantId": "ID Penyewa",
+        "clientId": "ID Klien",
+        "clientSecret": "Rahasia Klien",
+        "subscriptionId": "ID Langganan",
+        "serviceAccount": "Kunci akun layanan (JSON)",
+        "token": "Token API",
+        "tenancyId": "OCID Tenancy",
+        "userId": "OCID Pengguna",
+        "fingerprint": "Sidik jari kunci API",
+        "privateKey": "Kunci privat (PEM)",
+        "secretKey": "Kunci rahasia",
+        "address": "Alamat yang digunakan"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 dan Lightsail"
+      },
+      "addresses": {
+        "public-first": "Publik, jika tidak maka privat",
+        "public": "Hanya publik",
+        "private": "Hanya privat"
+      }
     }
   },
   "jobs": {

@@ -8864,6 +8864,100 @@
         "description": "Dark and Light themes that follow the system, plus theme files for your own colors."
       }
     },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Cloud Providers",
+        "description": "Import hosts from AWS, Azure, Google Cloud, DigitalOcean, Hetzner and other clouds, and keep them in sync."
+      },
+      "permissions": {
+        "view": {
+          "title": "See cloud accounts",
+          "description": "Kept from the Cloud Providers plugin. Everyone sees only their own sources now."
+        },
+        "manage": {
+          "title": "Manage cloud accounts",
+          "description": "Add cloud accounts as host sources, import their machines and sync them."
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Access key ID",
+        "secretAccessKey": "Secret access key",
+        "sessionToken": "Session token",
+        "regions": "Regions",
+        "service": "Service",
+        "tenantId": "Tenant ID",
+        "clientId": "Client ID",
+        "clientSecret": "Client secret",
+        "subscriptionId": "Subscription ID",
+        "serviceAccount": "Service account key (JSON)",
+        "projectId": "Project ID",
+        "token": "API token",
+        "tenancyId": "Tenancy OCID",
+        "userId": "User OCID",
+        "fingerprint": "API key fingerprint",
+        "privateKey": "Private key (PEM)",
+        "compartments": "Compartment OCIDs",
+        "secretKey": "Secret key",
+        "zones": "Zones",
+        "username": "API username",
+        "password": "API password",
+        "address": "Address to use"
+      },
+      "hints": {
+        "aws": "Use a read only IAM key. It needs ec2:DescribeInstances and ec2:DescribeRegions, and lightsail:GetInstances for Lightsail.",
+        "regions": "Empty reads every region.",
+        "sessionToken": "Only for temporary keys.",
+        "azure": "Use an app registration with only the Reader role on the subscription.",
+        "gcp": "Paste the key file of a service account with only the Compute Viewer role.",
+        "project": "Empty uses the project in the key file.",
+        "digitalocean": "Use a read only token. It needs the droplet:read scope.",
+        "hetzner": "Use a token with Read permission. It sees one project.",
+        "linode": "Use a token with read only access to Linodes and nothing else.",
+        "vultr": "Vultr has no read only keys, so allow this one only from the address of your Termix server.",
+        "oracle": "Use the API key of a user whose group may only read instance-family and virtual-network-family.",
+        "privateKey": "A key with a passphrase does not work.",
+        "compartments": "Empty reads only the top level of the tenancy.",
+        "scaleway": "Use an API key with only the InstancesReadOnly permission.",
+        "zones": "Empty reads every zone in Paris, Amsterdam and Warsaw.",
+        "upcloud": "Use a subaccount with API access that can only see your servers."
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 and Lightsail"
+      },
+      "addresses": {
+        "public-first": "Public, else private",
+        "public": "Public only",
+        "private": "Private only"
+      },
+      "errors": {
+        "refused": "The cloud refused the key. It may be wrong, expired or missing read rights.",
+        "rateLimited": "The cloud gets too many requests right now. Try again later.",
+        "unreachable": "Could not reach the cloud",
+        "status": "The cloud answered with error {{status}}",
+        "badAnswer": "The cloud gave an answer Termix cannot read",
+        "tooMany": "The cloud lists more machines than one source can read",
+        "badRegion": "{{region}} is not a region",
+        "badTenant": "The tenant ID is not valid",
+        "badServiceAccount": "This is not a service account key file from Google",
+        "badPrivateKey": "The private key cannot be used. It has to be a PEM key without a passphrase.",
+        "noProject": "The key file names no project, so fill in the project ID",
+        "zoneDown": "Google Cloud could not read one of its zones. Try again later."
+      }
+    },
     "homepage": {
       "nav": {
         "homepage": "Homepage"

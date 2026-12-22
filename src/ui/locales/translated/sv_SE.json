@@ -9418,6 +9418,58 @@
           "description": "Håll knapparna för visning, nedladdning och radering under varje logg synliga. Stäng av för att endast visa dem vid hovring."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Cloud-leverantörer"
+      },
+      "permissions": {
+        "view": {
+          "title": "Visa molnkonton"
+        },
+        "manage": {
+          "title": "Hantera molnkonton"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Access key ID",
+        "secretAccessKey": "Secret access key",
+        "service": "Tjänst",
+        "tenantId": "Tenant-ID",
+        "clientId": "Klient-ID",
+        "clientSecret": "Klienthemlighet",
+        "subscriptionId": "Prenumerations-ID",
+        "serviceAccount": "Nyckel för tjänstekonto (JSON)",
+        "token": "API-token",
+        "tenancyId": "Tenancy-OCID",
+        "userId": "Användar-OCID",
+        "fingerprint": "API-nyckelns fingeravtryck",
+        "privateKey": "Privat nyckel (PEM)",
+        "secretKey": "Hemlig nyckel",
+        "address": "Adress att använda"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 och Lightsail"
+      },
+      "addresses": {
+        "public-first": "Offentlig, annars privat",
+        "public": "Endast offentlig",
+        "private": "Endast privat"
+      }
     }
   },
   "jobs": {

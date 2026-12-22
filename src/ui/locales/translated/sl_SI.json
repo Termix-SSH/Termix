@@ -9707,6 +9707,58 @@
           "description": "Gumba za ogled, prenos in brisanje pod vsakim dnevnikom naj bodo vedno vidni. Če izklopite, se prikažejo le ob drsenju miške."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Cloud ponudniki"
+      },
+      "permissions": {
+        "view": {
+          "title": "Ogled računov v oblaku"
+        },
+        "manage": {
+          "title": "Upravljanje računov v oblaku"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "ID dostopnega ključa",
+        "secretAccessKey": "Zasebni dostopni ključ",
+        "service": "Storitev",
+        "tenantId": "ID najemnika",
+        "clientId": "ID odjemalca",
+        "clientSecret": "Skrivnost odjemalca",
+        "subscriptionId": "ID naročnine",
+        "serviceAccount": "Ključ storitvenega računa (JSON)",
+        "token": "API žeton",
+        "tenancyId": "OCID najemnika",
+        "userId": "OCID uporabnika",
+        "fingerprint": "Odtis API ključa",
+        "privateKey": "Zasebni ključ (PEM)",
+        "secretKey": "Zasebni ključ",
+        "address": "Naslov za uporabo"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 in Lightsail"
+      },
+      "addresses": {
+        "public-first": "Javno, sicer zasebno",
+        "public": "Samo javno",
+        "private": "Samo zasebno"
+      }
     }
   },
   "jobs": {

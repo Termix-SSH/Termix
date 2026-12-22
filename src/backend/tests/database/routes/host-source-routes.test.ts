@@ -67,6 +67,16 @@ const fields: SourceField[] = [
     labelKey: "region",
     options: [{ value: "eu", labelKey: "eu" }],
   },
+  {
+    key: "size",
+    kind: "select",
+    labelKey: "size",
+    default: "all",
+    options: [
+      { value: "all", labelKey: "all" },
+      { value: "big", labelKey: "big" },
+    ],
+  },
 ];
 const form = {
   type: "fake",
@@ -138,7 +148,13 @@ describe("adding a source", () => {
     expect(response.status).toBe(201);
     expect(response.body.source).toMatchObject({
       name: "Lab",
-      config: { url: "https://lab", hostId: null, tls: false, region: "" },
+      config: {
+        url: "https://lab",
+        hostId: null,
+        tls: false,
+        region: "",
+        size: "all",
+      },
       savedSecrets: ["token"],
       authType: "credential",
       credentialId: 7,
@@ -265,7 +281,13 @@ describe("a saved source", () => {
     });
     expect((await api("get", "/of/999")).body.source).toBeNull();
     expect((await api("get", "/types")).body.types).toEqual([
-      { id: "fake", nameKey: "fake.name", fields, parentLabelKey: null },
+      {
+        id: "fake",
+        nameKey: "fake.name",
+        fields,
+        defaultUsername: "root",
+        parentLabelKey: null,
+      },
     ]);
   });
 

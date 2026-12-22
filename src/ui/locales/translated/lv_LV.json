@@ -9563,6 +9563,58 @@
           "description": "Turiet skata, lejupielādes un dzēšanas pogas zem katras žurnāla ieraksta redzamas. Izslēdziet, lai tās rādītu tikai, novietojot peli virs tām."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Mākoņa pakalpojumu sniedzēji"
+      },
+      "permissions": {
+        "view": {
+          "title": "Apskatīt mākoņa kontus"
+        },
+        "manage": {
+          "title": "Pārvaldīt mākoņa kontus"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Piekļuves atslēgas ID",
+        "secretAccessKey": "Slēptā piekļuves atslēga",
+        "service": "Pakalpojums",
+        "tenantId": "Īpašnieka ID",
+        "clientId": "Klienta ID",
+        "clientSecret": "Klienta noslēpums",
+        "subscriptionId": "Abonementa ID",
+        "serviceAccount": "Pakalpojumu konta atslēga (JSON)",
+        "token": "API marķieris",
+        "tenancyId": "Īpašnieka OCID",
+        "userId": "Lietotāja OCID",
+        "fingerprint": "API atslēgas pirkstu nospiedums",
+        "privateKey": "Privātā atslēga (PEM)",
+        "secretKey": "Slēptā atslēga",
+        "address": "Adrese, ko izmantot"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 un Lightsail"
+      },
+      "addresses": {
+        "public-first": "Publiski, citādi privāti",
+        "public": "Tikai publiski",
+        "private": "Tikai privāti"
+      }
     }
   },
   "jobs": {

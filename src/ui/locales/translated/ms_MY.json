@@ -9275,6 +9275,58 @@
           "description": "Pastikan butang lihat, muat turun dan padam di bawah setiap log sentiasa kelihatan. Matikan untuk memaparkannya hanya apabila kursor diletakkan di atasnya."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Pembekal Awan"
+      },
+      "permissions": {
+        "view": {
+          "title": "Lihat akaun awan"
+        },
+        "manage": {
+          "title": "Urus akaun awan"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "ID kunci akses",
+        "secretAccessKey": "Kunci akses rahsia",
+        "service": "Perkhidmatan",
+        "tenantId": "ID Penyewa",
+        "clientId": "ID Pelanggan",
+        "clientSecret": "Rahsia pelanggan",
+        "subscriptionId": "ID Langganan",
+        "serviceAccount": "Kunci akaun perkhidmatan (JSON)",
+        "token": "Token API",
+        "tenancyId": "OCID Tenancy",
+        "userId": "OCID Pengguna",
+        "fingerprint": "Cap jari kunci API",
+        "privateKey": "Kunci peribadi (PEM)",
+        "secretKey": "Kunci rahsia",
+        "address": "Alamat untuk digunakan"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 dan Lightsail"
+      },
+      "addresses": {
+        "public-first": "Awam, jika tidak peribadi",
+        "public": "Awam sahaja",
+        "private": "Peribadi sahaja"
+      }
     }
   },
   "jobs": {

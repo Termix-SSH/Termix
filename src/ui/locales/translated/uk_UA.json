@@ -9707,6 +9707,58 @@
           "description": "Залишайте кнопки перегляду, завантаження та видалення під кожним журналом видимими. Вимкніть, щоб показувати їх лише при наведенні."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Cloud Providers"
+      },
+      "permissions": {
+        "view": {
+          "title": "Перегляд хмарних облікових записів"
+        },
+        "manage": {
+          "title": "Управління хмарними обліковими записами"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Ідентифікатор ключа доступу",
+        "secretAccessKey": "Таємний ключ доступу",
+        "service": "Сервіс",
+        "tenantId": "Ідентифікатор орендаря",
+        "clientId": "Ідентифікатор клієнта",
+        "clientSecret": "Секретний ключ клієнта",
+        "subscriptionId": "Ідентифікатор підписки",
+        "serviceAccount": "Ключ облікового запису сервісу (JSON)",
+        "token": "API-токен",
+        "tenancyId": "OCID оренди",
+        "userId": "OCID користувача",
+        "fingerprint": "Відбиток API-ключа",
+        "privateKey": "Приватний ключ (PEM)",
+        "secretKey": "Секретний ключ",
+        "address": "Адреса для використання"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 і Lightsail"
+      },
+      "addresses": {
+        "public-first": "Публічний, інакше приватний",
+        "public": "Тільки публічний",
+        "private": "Тільки приватний"
+      }
     }
   },
   "jobs": {

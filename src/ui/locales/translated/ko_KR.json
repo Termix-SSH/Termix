@@ -9275,6 +9275,58 @@
           "description": "각 로그 아래에 보기, 다운로드, 삭제 버튼을 항상 표시합니다. 끄면 마우스를 올렸을 때만 표시됩니다."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Cloud Providers"
+      },
+      "permissions": {
+        "view": {
+          "title": "Cloud 계정 보기"
+        },
+        "manage": {
+          "title": "Cloud 계정 관리"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "액세스 키 ID",
+        "secretAccessKey": "비밀 액세스 키",
+        "service": "서비스",
+        "tenantId": "테넌트 ID",
+        "clientId": "클라이언트 ID",
+        "clientSecret": "클라이언트 시크릿",
+        "subscriptionId": "구독 ID",
+        "serviceAccount": "서비스 계정 키 (JSON)",
+        "token": "API 토큰",
+        "tenancyId": "테넌시 OCID",
+        "userId": "사용자 OCID",
+        "fingerprint": "API 키 지문",
+        "privateKey": "개인 키 (PEM)",
+        "secretKey": "비밀 키",
+        "address": "사용할 주소"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 및 Lightsail"
+      },
+      "addresses": {
+        "public-first": "공개 우선, 그 외 비공개",
+        "public": "공개만",
+        "private": "비공개만"
+      }
     }
   },
   "jobs": {

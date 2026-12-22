@@ -4,6 +4,7 @@ import type {
   PluginContext,
   PluginHostRecord,
 } from "../../plugins/sdk/backend.js";
+import { eachOf } from "../../hosts/sources/each-of.js";
 import type {
   ListInput,
   SourceMachine,
@@ -125,25 +126,6 @@ async function readAddresses(
     : { addresses };
 }
 
-/** Runs `work` on every item, a few at a time. */
-async function eachOf<T>(
-  items: T[],
-  input: Pick<ListInput, "signal" | "onProgress">,
-  work: (item: T, index: number) => Promise<void>,
-): Promise<void> {
-  let next = 0;
-  let done = 0;
-  const worker = async () => {
-    while (next < items.length) {
-      input.signal?.throwIfAborted();
-      const index = next++;
-      await work(items[index], index);
-      input.onProgress?.(++done, items.length);
-    }
-  };
-  await Promise.all(Array.from({ length: AT_ONCE }, worker));
-}
-
 async function list(
   ctx: PluginContext,
   input: ListInput,
@@ -189,7 +171,7 @@ async function list(
       };
     });
     if (!input.quick) {
-      await eachOf(guests, input, async (guest, index) => {
+      await eachOf(guests, AT_ONCE, input, async (guest, index) => {
         Object.assign(
           machines[index],
           await readAddresses(

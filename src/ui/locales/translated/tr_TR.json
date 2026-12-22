@@ -9419,6 +9419,58 @@
           "description": "Her kayıt altındaki görüntüle, indir ve sil butonlarını görünür tutun. Sadece üzerine gelindiğinde göstermek için kapatın."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Cloud Sağlayıcıları"
+      },
+      "permissions": {
+        "view": {
+          "title": "Bulut hesaplarını görüntüle"
+        },
+        "manage": {
+          "title": "Bulut hesaplarını yönet"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Erişim anahtarı kimliği",
+        "secretAccessKey": "Gizli erişim anahtarı",
+        "service": "Hizmet",
+        "tenantId": "Kiracı Kimliği",
+        "clientId": "İstemci Kimliği",
+        "clientSecret": "İstemci sırrı",
+        "subscriptionId": "Abonelik Kimliği",
+        "serviceAccount": "Hizmet hesabı anahtarı (JSON)",
+        "token": "API belirteci",
+        "tenancyId": "Kiracılık OCID",
+        "userId": "Kullanıcı OCID",
+        "fingerprint": "API anahtarı parmak izi",
+        "privateKey": "Özel anahtar (PEM)",
+        "secretKey": "Gizli anahtar",
+        "address": "Kullanılacak adres"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 ve Lightsail"
+      },
+      "addresses": {
+        "public-first": "Önce genel, yoksa özel",
+        "public": "Sadece genel",
+        "private": "Sadece özel"
+      }
     }
   },
   "jobs": {

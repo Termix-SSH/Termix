@@ -9419,6 +9419,58 @@
           "description": "Дръжте бутоните за преглед, изтегляне и изтриване под всеки журнал видими. Изключете, за да се показват само при посочване с мишката."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Cloud Providers"
+      },
+      "permissions": {
+        "view": {
+          "title": "Преглед на облачни акаунти"
+        },
+        "manage": {
+          "title": "Управление на облачни акаунти"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Access key ID",
+        "secretAccessKey": "Secret access key",
+        "service": "Услуга",
+        "tenantId": "Tenant ID",
+        "clientId": "Client ID",
+        "clientSecret": "Client secret",
+        "subscriptionId": "Subscription ID",
+        "serviceAccount": "Service account key (JSON)",
+        "token": "API token",
+        "tenancyId": "Tenancy OCID",
+        "userId": "User OCID",
+        "fingerprint": "API key fingerprint",
+        "privateKey": "Private key (PEM)",
+        "secretKey": "Secret key",
+        "address": "Адрес за използване"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 и Lightsail"
+      },
+      "addresses": {
+        "public-first": "Публичен, иначе частен",
+        "public": "Само публичен",
+        "private": "Само частен"
+      }
     }
   },
   "jobs": {

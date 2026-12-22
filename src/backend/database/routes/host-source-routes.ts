@@ -20,7 +20,7 @@ import {
   startSourceJob,
   usableType,
 } from "../../hosts/sources/run.js";
-import { SourceError } from "../../hosts/sources/types.js";
+import { DEFAULT_USERNAME, SourceError } from "../../hosts/sources/types.js";
 import { runAsActor } from "../../plugins/actor.js";
 import { isLinkedDesktop } from "../../plugins/manage.js";
 import {
@@ -210,6 +210,7 @@ export function registerHostSourceRoutes(
         id: type.id,
         nameKey: type.nameKey,
         fields: type.fields,
+        defaultUsername: type.defaultUsername ?? DEFAULT_USERNAME,
         parentLabelKey: type.parentLabelKey ?? null,
       }));
       res.json({ types });

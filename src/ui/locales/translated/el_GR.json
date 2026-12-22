@@ -9419,6 +9419,58 @@
           "description": "Διατήρηση ορατών των κουμπιών προβολής, λήψης και διαγραφής κάτω από κάθε ημερολόγιο. Απενεργοποιήστε για να εμφανίζονται μόνο όταν περνάτε το ποντίκι από πάνω."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Πάροχοι Cloud"
+      },
+      "permissions": {
+        "view": {
+          "title": "Προβολή λογαριασμών cloud"
+        },
+        "manage": {
+          "title": "Διαχείριση λογαριασμών cloud"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Αναγνωριστικό κλειδιού πρόσβασης",
+        "secretAccessKey": "Μυστικό κλειδί πρόσβασης",
+        "service": "Υπηρεσία",
+        "tenantId": "Αναγνωριστικό ενοικιαστή",
+        "clientId": "Αναγνωριστικό πελάτη",
+        "clientSecret": "Μυστικό πελάτη",
+        "subscriptionId": "Αναγνωριστικό συνδρομής",
+        "serviceAccount": "Κλειδί λογαριασμού υπηρεσίας (JSON)",
+        "token": "Διακριτικό API",
+        "tenancyId": "OCID ενοικίασης",
+        "userId": "OCID χρήστη",
+        "fingerprint": "API key fingerprint",
+        "privateKey": "Ιδιωτικό κλειδί (PEM)",
+        "secretKey": "Μυστικό κλειδί",
+        "address": "Διεύθυνση χρήσης"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 και Lightsail"
+      },
+      "addresses": {
+        "public-first": "Δημόσιο, αλλιώς ιδιωτικό",
+        "public": "Μόνο δημόσιο",
+        "private": "Μόνο ιδιωτικό"
+      }
     }
   },
   "jobs": {

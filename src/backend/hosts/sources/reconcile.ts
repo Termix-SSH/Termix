@@ -18,7 +18,12 @@ import type {
   HostSourceRecord,
   HostSourceRepository,
 } from "../../database/repositories/host-source-repository.js";
-import type { SourceMachine, SourceMachines, SourceType } from "./types.js";
+import {
+  DEFAULT_USERNAME,
+  type SourceMachine,
+  type SourceMachines,
+  type SourceType,
+} from "./types.js";
 
 /** What sync last wrote. A field that is left out belongs to the user. */
 export interface Written {
@@ -318,6 +323,7 @@ export async function createMatcher(input: {
 
 function newHost(
   source: HostSourceRecord,
+  type: Pick<SourceType, "defaultUsername">,
   machine: SourceMachine,
   want: { place: string; tags: string[] },
 ): PluginHostCreateInput {
@@ -349,7 +355,9 @@ function newHost(
     ...shared,
     port: extra.port ?? 22,
     // Without a name of its own the host uses the credential's.
-    username: username || (credential ? "" : "root"),
+    username:
+      username ||
+      (credential ? "" : (type.defaultUsername ?? DEFAULT_USERNAME)),
     connectionType: "ssh",
     enableSsh: true,
     // The credential was deleted: ask for the login instead.
@@ -483,7 +491,7 @@ export async function reconcile(input: ReconcileInput): Promise<SyncResult> {
     const own = await settingsFor(machine, {}, false);
     // Something to show until the source knows the name.
     const name = machine.name || machine.id;
-    const values = newHost(source, { ...machine, name }, { place, tags });
+    const values = newHost(source, type, { ...machine, name }, { place, tags });
     const host = await type.hosts.create({
       ...values,
       pluginSettings: {

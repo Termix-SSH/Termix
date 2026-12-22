@@ -103,14 +103,14 @@ function TypeField({
       );
     case "textarea":
       return <TextAreaField {...shared} value={text} mono />;
-    case "secret":
-      return (
-        <SecretField
-          {...shared}
-          hint={saved ? t("hostSources.secretSaved") : shared.hint}
-          value={text}
-        />
+    case "secret": {
+      const hint = saved ? t("hostSources.secretSaved") : shared.hint;
+      return field.multiline ? (
+        <TextAreaField {...shared} hint={hint} value={text} mono />
+      ) : (
+        <SecretField {...shared} hint={hint} value={text} />
       );
+    }
     default:
       return <TextField {...shared} value={text} />;
   }
@@ -171,7 +171,9 @@ export function SourceForm({
   const savedSecrets = source?.savedSecrets ?? [];
   const missing = (type?.fields ?? []).filter(
     (field) =>
-      field.required && !config[field.key] && !savedSecrets.includes(field.key),
+      field.required &&
+      !(config[field.key] ?? field.default) &&
+      !savedSecrets.includes(field.key),
   );
   const ready = !!type && missing.length === 0;
 
@@ -238,10 +240,18 @@ export function SourceForm({
     if (field.kind !== "host" || !value) return;
     if (!name) setName(hostName(value));
     const complete = type?.fields.every(
-      (entry) => !entry.required || next[entry.key],
+      (entry) => !entry.required || (next[entry.key] ?? entry.default),
     );
     if (complete) void read(next);
   };
+
+  const credential = credentials.find(({ id }) => id === credentialId);
+  // A credential brings its own name, unless it has none.
+  const asksUsername =
+    authType !== "credential" ||
+    !!source?.username ||
+    (!!credential && !credential.username);
+  const defaultUsername = type?.defaultUsername ?? "";
 
   const incomplete =
     !ready ||
@@ -261,7 +271,11 @@ export function SourceForm({
         config,
         authType,
         credentialId: authType === "credential" ? Number(credentialId) : null,
-        username: authType === "credential" ? "" : username,
+        username: !asksUsername
+          ? ""
+          : credential && !credential.username
+            ? username || defaultUsername
+            : username,
         folder,
         placement,
         keepInSync,
@@ -280,7 +294,7 @@ export function SourceForm({
     <TypeField
       key={field.key}
       field={field}
-      value={config[field.key]}
+      value={config[field.key] || field.default}
       saved={savedSecrets.includes(field.key)}
       error={wrongField === field.key ? t("hostSources.checkField") : undefined}
       onChange={(value) => change(field, value)}
@@ -438,7 +452,7 @@ export function SourceForm({
             onChange={setAuthType}
             options={logins}
           />
-          {authType === "credential" ? (
+          {authType === "credential" && (
             <SelectField
               label={t("hosts.credential")}
               value={credentialId}
@@ -456,11 +470,15 @@ export function SourceForm({
                   : credential.name,
               }))}
             />
-          ) : (
+          )}
+          {asksUsername && (
             <TextField
               label={t("hosts.username")}
               value={username}
-              placeholder="root"
+              placeholder={
+                (authType === "credential" && credential?.username) ||
+                defaultUsername
+              }
               onChange={setUsername}
             />
           )}

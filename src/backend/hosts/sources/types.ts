@@ -71,6 +71,8 @@ export interface SourceClaim {
   linked?: boolean;
 }
 
+export const DEFAULT_USERNAME = "root";
+
 export interface SourceType {
   id: string;
   /** The feature it comes from, whose host settings it keeps. */
@@ -78,6 +80,8 @@ export interface SourceType {
   nameKey: string;
   fields: SourceField[];
   parentLabelKey?: string;
+  /** The login name new hosts get without another one. Else it is root. */
+  defaultUsername?: string;
   /** The tag for a host whose machine is gone. */
   goneTag: string;
   /** The feature's ctx.hosts. Its records carry the feature's settings. */

@@ -9563,6 +9563,58 @@
           "description": "שמור על כפתורי הצפייה, ההורדה והמחיקה מתחת לכל יומן גלויים. כבה כדי להציג אותם רק בעת מעבר עכבר."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "ספקי ענן"
+      },
+      "permissions": {
+        "view": {
+          "title": "צפייה בחשבונות ענן"
+        },
+        "manage": {
+          "title": "ניהול חשבונות ענן"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "מזהה מפתח גישה",
+        "secretAccessKey": "מפתח גישה סודי",
+        "service": "שירות",
+        "tenantId": "מזהה שוכר",
+        "clientId": "מזהה לקוח",
+        "clientSecret": "סוד לקוח",
+        "subscriptionId": "מזהה מנוי",
+        "serviceAccount": "מפתח חשבון שירות (JSON)",
+        "token": "אסימון API",
+        "tenancyId": "OCID של שוכר",
+        "userId": "OCID של משתמש",
+        "fingerprint": "טביעת אצבע של מפתח API",
+        "privateKey": "מפתח פרטי (PEM)",
+        "secretKey": "מפתח סודי",
+        "address": "כתובת לשימוש"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 ו-Lightsail"
+      },
+      "addresses": {
+        "public-first": "ציבורי, אחרת פרטי",
+        "public": "ציבורי בלבד",
+        "private": "פרטי בלבד"
+      }
     }
   },
   "jobs": {

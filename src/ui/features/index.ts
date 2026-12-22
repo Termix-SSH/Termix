@@ -9,6 +9,7 @@ const FEATURE_FRONTENDS: Record<string, () => Promise<FrontendModule>> = {
   "audit-tools": () => import("./audit-tools"),
   "classic-layout": () => import("./classic-layout"),
   "classic-themes": () => import("./classic-themes"),
+  "cloud-providers": () => import("./cloud-providers"),
   docker: () => import("./docker"),
   "host-metrics": () => import("./host-metrics"),
   "file-manager": () => import("./file-manager"),

@@ -9275,6 +9275,58 @@
           "description": "Keep the view, download and delete buttons under each log visible. Turn off to show them only on hover."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "雲端服務供應商"
+      },
+      "permissions": {
+        "view": {
+          "title": "查看雲端帳戶"
+        },
+        "manage": {
+          "title": "管理雲端帳戶"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "存取金鑰 ID",
+        "secretAccessKey": "秘密存取金鑰",
+        "service": "服務",
+        "tenantId": "租用戶 ID",
+        "clientId": "用戶端 ID",
+        "clientSecret": "用戶端密碼",
+        "subscriptionId": "訂閱 ID",
+        "serviceAccount": "服務帳戶金鑰（JSON）",
+        "token": "API 權杖",
+        "tenancyId": "租用戶 OCID",
+        "userId": "使用者 OCID",
+        "fingerprint": "API 金鑰指紋",
+        "privateKey": "私密金鑰（PEM）",
+        "secretKey": "秘密金鑰",
+        "address": "要使用的位址"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 與 Lightsail"
+      },
+      "addresses": {
+        "public-first": "優先使用公開位址，否則使用私密位址",
+        "public": "僅公開位址",
+        "private": "僅私密位址"
+      }
     }
   },
   "jobs": {

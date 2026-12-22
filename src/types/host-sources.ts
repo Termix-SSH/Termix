@@ -13,6 +13,10 @@ export interface SourceField {
   placeholder?: string;
   required?: boolean;
   advanced?: boolean;
+  /** A secret with line breaks, like a key file. */
+  multiline?: boolean;
+  /** What a select starts on and an empty one means. */
+  default?: string;
   options?: Array<{ value: string; labelKey: string }>;
 }
 
@@ -20,6 +24,8 @@ export interface SourceTypeInfo {
   id: string;
   nameKey: string;
   fields: SourceField[];
+  /** What a new host logs in as when nothing says otherwise. */
+  defaultUsername: string;
   /** What a machine sits on, like a node. Without it there is no grouping. */
   parentLabelKey: string | null;
 }

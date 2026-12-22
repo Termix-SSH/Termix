@@ -9275,6 +9275,58 @@
           "description": "保持每条日志下方的查看、下载和删除按钮可见。关闭后，仅在悬停时显示。"
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "云服务商"
+      },
+      "permissions": {
+        "view": {
+          "title": "查看云账户"
+        },
+        "manage": {
+          "title": "管理云账户"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "访问密钥 ID",
+        "secretAccessKey": "秘密访问密钥",
+        "service": "服务",
+        "tenantId": "租户 ID",
+        "clientId": "客户端 ID",
+        "clientSecret": "客户端密钥",
+        "subscriptionId": "订阅 ID",
+        "serviceAccount": "服务账户密钥 (JSON)",
+        "token": "API 令牌",
+        "tenancyId": "租户 OCID",
+        "userId": "用户 OCID",
+        "fingerprint": "API 密钥指纹",
+        "privateKey": "私钥 (PEM)",
+        "secretKey": "密钥",
+        "address": "使用的地址"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 和 Lightsail"
+      },
+      "addresses": {
+        "public-first": "优先使用公网地址，否则使用私网地址",
+        "public": "仅使用公网地址",
+        "private": "仅使用私网地址"
+      }
     }
   },
   "jobs": {

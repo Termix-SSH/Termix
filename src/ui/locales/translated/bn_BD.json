@@ -9419,6 +9419,58 @@
           "description": "প্রতিটি লগের নিচে দেখা, ডাউনলোড এবং মুছে ফেলার বাটন সর্বদা দৃশ্যমান রাখুন। শুধুমাত্র হোভার করলে দেখানোর জন্য বন্ধ করুন।"
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Cloud Providers"
+      },
+      "permissions": {
+        "view": {
+          "title": "ক্লাউড অ্যাকাউন্ট দেখুন"
+        },
+        "manage": {
+          "title": "ক্লাউড অ্যাকাউন্ট পরিচালনা করুন"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Access key ID",
+        "secretAccessKey": "Secret access key",
+        "service": "সার্ভিস",
+        "tenantId": "Tenant ID",
+        "clientId": "Client ID",
+        "clientSecret": "Client secret",
+        "subscriptionId": "Subscription ID",
+        "serviceAccount": "Service account key (JSON)",
+        "token": "API token",
+        "tenancyId": "Tenancy OCID",
+        "userId": "User OCID",
+        "fingerprint": "API key fingerprint",
+        "privateKey": "Private key (PEM)",
+        "secretKey": "Secret key",
+        "address": "ব্যবহারের ঠিকানা"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 এবং Lightsail"
+      },
+      "addresses": {
+        "public-first": "পাবলিক, অন্যথায় প্রাইভেট",
+        "public": "শুধুমাত্র পাবলিক",
+        "private": "শুধুমাত্র প্রাইভেট"
+      }
     }
   },
   "jobs": {

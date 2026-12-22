@@ -9563,6 +9563,58 @@
           "description": "Garder les boutons de visualisation, de téléchargement et de suppression visibles sous chaque journal. Désactivez pour les afficher uniquement au survol."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Fournisseurs cloud"
+      },
+      "permissions": {
+        "view": {
+          "title": "Voir les comptes cloud"
+        },
+        "manage": {
+          "title": "Gérer les comptes cloud"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "ID de clé d'accès",
+        "secretAccessKey": "Clé d'accès secrète",
+        "service": "Service",
+        "tenantId": "ID du locataire",
+        "clientId": "ID du client",
+        "clientSecret": "Secret du client",
+        "subscriptionId": "ID d'abonnement",
+        "serviceAccount": "Clé du compte de service (JSON)",
+        "token": "Jeton API",
+        "tenancyId": "OCID du locataire",
+        "userId": "OCID de l'utilisateur",
+        "fingerprint": "Empreinte de la clé API",
+        "privateKey": "Clé privée (PEM)",
+        "secretKey": "Clé secrète",
+        "address": "Adresse à utiliser"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 et Lightsail"
+      },
+      "addresses": {
+        "public-first": "Public, sinon privé",
+        "public": "Public uniquement",
+        "private": "Privé uniquement"
+      }
     }
   },
   "jobs": {

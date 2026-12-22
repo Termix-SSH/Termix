@@ -9706,6 +9706,58 @@
           "description": "Udržujte tlačítka pro zobrazení, stažení a smazání pod každým protokolem viditelná. Vypněte, pokud je chcete zobrazovat pouze při najetí myší."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Cloud poskytovatelé"
+      },
+      "permissions": {
+        "view": {
+          "title": "Zobrazit cloudové účty"
+        },
+        "manage": {
+          "title": "Spravovat cloudové účty"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "ID přístupového klíče",
+        "secretAccessKey": "Tajný přístupový klíč",
+        "service": "Služba",
+        "tenantId": "ID pronajímatele",
+        "clientId": "ID klienta",
+        "clientSecret": "Tajný klíč klienta",
+        "subscriptionId": "ID předplatného",
+        "serviceAccount": "Klíč účtu služby (JSON)",
+        "token": "API token",
+        "tenancyId": "OCID pronájmu",
+        "userId": "OCID uživatele",
+        "fingerprint": "Otisk API klíče",
+        "privateKey": "Soukromý klíč (PEM)",
+        "secretKey": "Tajný klíč",
+        "address": "Adresa pro použití"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 a Lightsail"
+      },
+      "addresses": {
+        "public-first": "Veřejné, jinak soukromé",
+        "public": "Pouze veřejné",
+        "private": "Pouze soukromé"
+      }
     }
   },
   "jobs": {

@@ -9419,6 +9419,58 @@
           "description": "Pidä näkymä-, lataus- ja poistopainikkeet näkyvänä jokaisen lokin alla. Kytke pois päältä, jos haluat näyttää ne vain hiiren vierityksellä."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Pilvipalveluntarjoajat"
+      },
+      "permissions": {
+        "view": {
+          "title": "Näe pilvitilit"
+        },
+        "manage": {
+          "title": "Hallinnoi pilvitilejä"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Pääsyavaimen tunniste",
+        "secretAccessKey": "Salainen pääsyavain",
+        "service": "Palvelu",
+        "tenantId": "Maksajan tunnus",
+        "clientId": "Asiakastunnus",
+        "clientSecret": "Asiakassalaisuus",
+        "subscriptionId": "Tilauksen tunnus",
+        "serviceAccount": "Palvelutilin avain (JSON)",
+        "token": "API-tunniste",
+        "tenancyId": "Maksajan OCID",
+        "userId": "Käyttäjän OCID",
+        "fingerprint": "API-avaimen sormenjälki",
+        "privateKey": "Yksityinen avain (PEM)",
+        "secretKey": "Salainen avain",
+        "address": "Käytettävä osoite"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 ja Lightsail"
+      },
+      "addresses": {
+        "public-first": "Julkinen, muuten yksityinen",
+        "public": "Vain julkinen",
+        "private": "Vain yksityinen"
+      }
     }
   },
   "jobs": {

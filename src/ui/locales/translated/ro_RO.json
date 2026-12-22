@@ -9562,6 +9562,58 @@
           "description": "Păstrează vizibile butoanele de vizualizare, descărcare și ștergere sub fiecare jurnal. Dezactivează pentru a le afișa doar la trecerea cu mouse-ul."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Furnizori de cloud"
+      },
+      "permissions": {
+        "view": {
+          "title": "Vizualizare conturi cloud"
+        },
+        "manage": {
+          "title": "Gestionare conturi cloud"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "ID cheie de acces",
+        "secretAccessKey": "Cheie de acces secretă",
+        "service": "Serviciu",
+        "tenantId": "ID chiriaș",
+        "clientId": "ID client",
+        "clientSecret": "Secret client",
+        "subscriptionId": "ID abonament",
+        "serviceAccount": "Cheie cont de serviciu (JSON)",
+        "token": "Token API",
+        "tenancyId": "OCID chiriaș",
+        "userId": "OCID utilizator",
+        "fingerprint": "Amprenta cheie API",
+        "privateKey": "Cheie privată (PEM)",
+        "secretKey": "Cheie secretă",
+        "address": "Adresa de utilizat"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 și Lightsail"
+      },
+      "addresses": {
+        "public-first": "Public, altfel privat",
+        "public": "Doar public",
+        "private": "Doar privat"
+      }
     }
   },
   "jobs": {

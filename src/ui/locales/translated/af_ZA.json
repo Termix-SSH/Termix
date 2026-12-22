@@ -9419,6 +9419,58 @@
           "description": "Hou die kyk-, aflaai- en verwyderknoppies onder elke logboek sigbaar. Skakel af om dit slegs by hover te wys."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Wolkverskaffers"
+      },
+      "permissions": {
+        "view": {
+          "title": "Sien wolkrekeninge"
+        },
+        "manage": {
+          "title": "Bestuur wolkrekeninge"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Toegangssleutel-ID",
+        "secretAccessKey": "Geheime toegangssleutel",
+        "service": "Diens",
+        "tenantId": "Huurder-ID",
+        "clientId": "Kliënt-ID",
+        "clientSecret": "Kliëntgeheim",
+        "subscriptionId": "Intekening-ID",
+        "serviceAccount": "Diensrekening-sleutel (JSON)",
+        "token": "API-token",
+        "tenancyId": "Huurder OCID",
+        "userId": "Gebruiker OCID",
+        "fingerprint": "API-sleutelvingerafdruk",
+        "privateKey": "Privaat sleutel (PEM)",
+        "secretKey": "Geheime sleutel",
+        "address": "Adres om te gebruik"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 en Lightsail"
+      },
+      "addresses": {
+        "public-first": "Openbaar, anders privaat",
+        "public": "Slegs openbaar",
+        "private": "Slegs privaat"
+      }
     }
   },
   "jobs": {

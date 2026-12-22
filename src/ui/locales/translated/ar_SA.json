@@ -9995,6 +9995,58 @@
           "description": "إبقاء أزرار العرض والتنزيل والحذف أسفل كل سجل مرئية. قم بإيقاف التشغيل لإظهارها فقط عند التمرير."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "موفّرو السحابة"
+      },
+      "permissions": {
+        "view": {
+          "title": "عرض حسابات السحابة"
+        },
+        "manage": {
+          "title": "إدارة حسابات السحابة"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "معرف مفتاح الوصول",
+        "secretAccessKey": "مفتاح الوصول السري",
+        "service": "الخدمة",
+        "tenantId": "معرف المستأجر",
+        "clientId": "معرف العميل",
+        "clientSecret": "السر الخاص بالعميل",
+        "subscriptionId": "معرف الاشتراك",
+        "serviceAccount": "مفتاح حساب الخدمة (JSON)",
+        "token": "رمز API",
+        "tenancyId": "معرف OCID للمستأجر",
+        "userId": "معرف OCID للمستخدم",
+        "fingerprint": "بصمة مفتاح API",
+        "privateKey": "المفتاح الخاص (PEM)",
+        "secretKey": "المفتاح السري",
+        "address": "العنوان المراد استخدامه"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 وLightsail"
+      },
+      "addresses": {
+        "public-first": "عام، وإلا خاص",
+        "public": "عام فقط",
+        "private": "خاص فقط"
+      }
     }
   },
   "jobs": {

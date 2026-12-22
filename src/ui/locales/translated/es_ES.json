@@ -9563,6 +9563,58 @@
           "description": "Mantén visibles los botones de ver, descargar y eliminar debajo de cada registro. Desactívalo para mostrarlos solo al pasar el cursor."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Proveedores de nube"
+      },
+      "permissions": {
+        "view": {
+          "title": "Ver cuentas de nube"
+        },
+        "manage": {
+          "title": "Gestionar cuentas de nube"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "ID de clave de acceso",
+        "secretAccessKey": "Clave de acceso secreta",
+        "service": "Servicio",
+        "tenantId": "ID de inquilino",
+        "clientId": "ID de cliente",
+        "clientSecret": "Secreto de cliente",
+        "subscriptionId": "ID de suscripción",
+        "serviceAccount": "Clave de cuenta de servicio (JSON)",
+        "token": "Token de API",
+        "tenancyId": "OCID de tenencia",
+        "userId": "OCID de usuario",
+        "fingerprint": "Huella de la clave API",
+        "privateKey": "Clave privada (PEM)",
+        "secretKey": "Clave secreta",
+        "address": "Dirección a usar"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 y Lightsail"
+      },
+      "addresses": {
+        "public-first": "Pública, si no privada",
+        "public": "Solo pública",
+        "private": "Solo privada"
+      }
     }
   },
   "jobs": {

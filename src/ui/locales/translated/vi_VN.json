@@ -9275,6 +9275,58 @@
           "description": "Giữ các nút xem, tải xuống và xóa dưới mỗi nhật ký luôn hiển thị. Tắt để chỉ hiển thị chúng khi di chuột qua."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Nhà cung cấp đám mây"
+      },
+      "permissions": {
+        "view": {
+          "title": "Xem tài khoản đám mây"
+        },
+        "manage": {
+          "title": "Quản lý tài khoản đám mây"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "ID khóa truy cập",
+        "secretAccessKey": "Khóa truy cập bí mật",
+        "service": "Dịch vụ",
+        "tenantId": "ID Tenant",
+        "clientId": "ID Client",
+        "clientSecret": "Bí mật Client",
+        "subscriptionId": "ID Đăng ký",
+        "serviceAccount": "Khóa tài khoản dịch vụ (JSON)",
+        "token": "Mã thông báo API",
+        "tenancyId": "OCID Tenancy",
+        "userId": "OCID Người dùng",
+        "fingerprint": "Dấu vân tay khóa API",
+        "privateKey": "Khóa riêng (PEM)",
+        "secretKey": "Khóa bí mật",
+        "address": "Địa chỉ sử dụng"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 và Lightsail"
+      },
+      "addresses": {
+        "public-first": "Công khai, nếu không thì riêng tư",
+        "public": "Chỉ công khai",
+        "private": "Chỉ riêng tư"
+      }
     }
   },
   "jobs": {

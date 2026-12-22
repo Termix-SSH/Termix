@@ -9419,6 +9419,58 @@
           "description": "A megtekintés, letöltés és törlés gombok mindig láthatóak maradnak a naplók alatt. Kapcsold ki, ha csak rámutatáskor jelenjenek meg."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Felhőszolgáltatók"
+      },
+      "permissions": {
+        "view": {
+          "title": "Felhőfiókok megtekintése"
+        },
+        "manage": {
+          "title": "Felhőfiókok kezelése"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Hozzáférési kulcs azonosítója",
+        "secretAccessKey": "Titkos hozzáférési kulcs",
+        "service": "Szolgáltatás",
+        "tenantId": "Bérlő azonosító",
+        "clientId": "Kliens azonosító",
+        "clientSecret": "Kliens titok",
+        "subscriptionId": "Előfizetés azonosító",
+        "serviceAccount": "Szolgáltatói fiók kulcsa (JSON)",
+        "token": "API token",
+        "tenancyId": "Bérlési OCID",
+        "userId": "Felhasználói OCID",
+        "fingerprint": "API-kulcs ujjlenyomat",
+        "privateKey": "Privát kulcs (PEM)",
+        "secretKey": "Titkos kulcs",
+        "address": "Használandó cím"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 és Lightsail"
+      },
+      "addresses": {
+        "public-first": "Nyilvános, egyébként privát",
+        "public": "Csak nyilvános",
+        "private": "Csak privát"
+      }
     }
   },
   "jobs": {

@@ -9707,6 +9707,58 @@
           "description": "Держать кнопки просмотра, скачивания и удаления под каждым журналом видимыми. Отключите, чтобы показывать их только при наведении."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Поставщики облачных услуг"
+      },
+      "permissions": {
+        "view": {
+          "title": "Просмотр облачных аккаунтов"
+        },
+        "manage": {
+          "title": "Управление облачными аккаунтами"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "ID ключа доступа",
+        "secretAccessKey": "Секретный ключ доступа",
+        "service": "Сервис",
+        "tenantId": "Идентификатор арендатора",
+        "clientId": "Идентификатор клиента",
+        "clientSecret": "Секрет клиента",
+        "subscriptionId": "Идентификатор подписки",
+        "serviceAccount": "Ключ учётной записи сервиса (JSON)",
+        "token": "Токен API",
+        "tenancyId": "OCID арендатора",
+        "userId": "OCID пользователя",
+        "fingerprint": "Отпечаток API-ключа",
+        "privateKey": "Закрытый ключ (PEM)",
+        "secretKey": "Секретный ключ",
+        "address": "Адрес для подключения"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 и Lightsail"
+      },
+      "addresses": {
+        "public-first": "Публичный, иначе частный",
+        "public": "Только публичный",
+        "private": "Только частный"
+      }
     }
   },
   "jobs": {

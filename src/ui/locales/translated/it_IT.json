@@ -9562,6 +9562,58 @@
           "description": "Mantieni visibili i pulsanti visualizza, scarica ed elimina sotto ogni registro. Disattiva per mostrarli solo al passaggio del mouse."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Fornitori cloud"
+      },
+      "permissions": {
+        "view": {
+          "title": "Visualizza account cloud"
+        },
+        "manage": {
+          "title": "Gestisci account cloud"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "ID chiave di accesso",
+        "secretAccessKey": "Chiave di accesso segreta",
+        "service": "Servizio",
+        "tenantId": "ID tenant",
+        "clientId": "ID client",
+        "clientSecret": "Segreto client",
+        "subscriptionId": "ID abbonamento",
+        "serviceAccount": "Chiave account di servizio (JSON)",
+        "token": "Token API",
+        "tenancyId": "OCID tenancy",
+        "userId": "OCID utente",
+        "fingerprint": "Impronta digitale della chiave API",
+        "privateKey": "Chiave privata (PEM)",
+        "secretKey": "Chiave segreta",
+        "address": "Indirizzo da utilizzare"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 e Lightsail"
+      },
+      "addresses": {
+        "public-first": "Pubblico, altrimenti privato",
+        "public": "Solo pubblico",
+        "private": "Solo privato"
+      }
     }
   },
   "jobs": {

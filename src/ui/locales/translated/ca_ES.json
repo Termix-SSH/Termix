@@ -9563,6 +9563,58 @@
           "description": "Mantén visibles els botons de visualització, descàrrega i supressió sota cada registre. Desactiva-ho per mostrar-los només en passar el cursor per sobre."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Proveïdors de núvol"
+      },
+      "permissions": {
+        "view": {
+          "title": "Veure comptes de núvol"
+        },
+        "manage": {
+          "title": "Gestionar comptes de núvol"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "ID de la clau d'accés",
+        "secretAccessKey": "Clau d'accés secreta",
+        "service": "Servei",
+        "tenantId": "ID de l'inquilí",
+        "clientId": "ID del client",
+        "clientSecret": "Secret del client",
+        "subscriptionId": "ID de la subscripció",
+        "serviceAccount": "Clau del compte de servei (JSON)",
+        "token": "Token de l'API",
+        "tenancyId": "OCID de la tenència",
+        "userId": "OCID de l'usuari",
+        "fingerprint": "Petjada digital de la clau de l'API",
+        "privateKey": "Clau privada (PEM)",
+        "secretKey": "Clau secreta",
+        "address": "Adreça a utilitzar"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 i Lightsail"
+      },
+      "addresses": {
+        "public-first": "Públic, altrament privat",
+        "public": "Només públic",
+        "private": "Només privat"
+      }
     }
   },
   "jobs": {

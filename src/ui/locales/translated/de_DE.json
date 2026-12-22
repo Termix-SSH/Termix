@@ -9418,6 +9418,58 @@
           "description": "Die Schaltflächen zum Anzeigen, Herunterladen und Löschen unter jedem Protokoll sichtbar lassen. Deaktivieren, um sie nur beim Hovern anzuzeigen."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Cloud-Anbieter"
+      },
+      "permissions": {
+        "view": {
+          "title": "Cloud-Konten anzeigen"
+        },
+        "manage": {
+          "title": "Cloud-Konten verwalten"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Access Key ID",
+        "secretAccessKey": "Geheimer Zugriffsschlüssel",
+        "service": "Dienst",
+        "tenantId": "Mandanten-ID",
+        "clientId": "Client-ID",
+        "clientSecret": "Client-Geheimnis",
+        "subscriptionId": "Abonnement-ID",
+        "serviceAccount": "Dienstkontoschlüssel (JSON)",
+        "token": "API-Token",
+        "tenancyId": "Tenancy-OCID",
+        "userId": "Benutzer-OCID",
+        "fingerprint": "API-Schlüssel-Fingerabdruck",
+        "privateKey": "Privater Schlüssel (PEM)",
+        "secretKey": "Geheimer Schlüssel",
+        "address": "Zu verwendende Adresse"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 und Lightsail"
+      },
+      "addresses": {
+        "public-first": "Öffentlich, sonst privat",
+        "public": "Nur öffentlich",
+        "private": "Nur privat"
+      }
     }
   },
   "jobs": {

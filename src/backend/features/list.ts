@@ -9,6 +9,8 @@ import type { BuiltInFeature } from "./types.js";
 import { manifest as alerts } from "./alerts/manifest.js";
 import { migrations as alertsMigrations } from "./alerts/migrations.js";
 import { manifest as auditTools } from "./audit-tools/manifest.js";
+import { manifest as cloudProviders } from "./cloud-providers/manifest.js";
+import { migrations as cloudProvidersMigrations } from "./cloud-providers/migrations.js";
 import { manifest as docker } from "./docker/manifest.js";
 import { manifest as classicLayout } from "./classic-layout/manifest.js";
 import { manifest as classicThemes } from "./classic-themes/manifest.js";
@@ -82,6 +84,11 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
   {
     manifest: classicThemes,
     load: () => import("./classic-themes/index.js"),
+  },
+  {
+    manifest: cloudProviders,
+    migrations: cloudProvidersMigrations,
+    load: () => import("./cloud-providers/index.js"),
   },
   {
     manifest: docker,

@@ -9418,6 +9418,58 @@
           "description": "Hold knapperne Vis, Download og Slet under hver log synlige. Slå fra for kun at vise dem ved hover."
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Skyudbydere"
+      },
+      "permissions": {
+        "view": {
+          "title": "Se cloud-konti"
+        },
+        "manage": {
+          "title": "Administrer cloud-konti"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Adgangsnøgle-ID",
+        "secretAccessKey": "Hemmelig adgangsnøgle",
+        "service": "Tjeneste",
+        "tenantId": "Tenant-ID",
+        "clientId": "Klient-ID",
+        "clientSecret": "Klienthemmelighed",
+        "subscriptionId": "Abonnements-ID",
+        "serviceAccount": "Nøgle til tjenestekonto (JSON)",
+        "token": "API-token",
+        "tenancyId": "Tenancy OCID",
+        "userId": "Bruger OCID",
+        "fingerprint": "API-nøgle fingeraftryk",
+        "privateKey": "Privat nøgle (PEM)",
+        "secretKey": "Hemmelig nøgle",
+        "address": "Adresse at bruge"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 og Lightsail"
+      },
+      "addresses": {
+        "public-first": "Offentlig, ellers privat",
+        "public": "Kun offentlig",
+        "private": "Kun privat"
+      }
     }
   },
   "jobs": {

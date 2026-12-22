@@ -65,6 +65,16 @@ describe("importing", () => {
     });
   });
 
+  it("uses the type's own default login name, below the source's", async () => {
+    const type = { defaultUsername: "ec2-user" };
+    const list = [machine("1")];
+    await t.sync(await t.addSource(), list, { type });
+    expect(await t.fake.byName("m-1")).toMatchObject({ username: "ec2-user" });
+    const named = await t.addSource({ username: "ops" });
+    await t.sync(named, [machine("2")], { type });
+    expect(await t.fake.byName("m-2")).toMatchObject({ username: "ops" });
+  });
+
   it("asks for the login once the credential is gone", async () => {
     const source = await t.addSource({ authType: "credential" });
     await t.sync(source, [machine("1")]);

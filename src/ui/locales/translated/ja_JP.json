@@ -9275,6 +9275,58 @@
           "description": "各ログの下にある「表示」「ダウンロード」「削除」ボタンを常に表示します。オフにすると、ホバー時のみ表示されます。"
         }
       }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Cloud Providers"
+      },
+      "permissions": {
+        "view": {
+          "title": "クラウドアカウントの表示"
+        },
+        "manage": {
+          "title": "クラウドアカウントの管理"
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "アクセスキーID",
+        "secretAccessKey": "シークレットアクセスキー",
+        "service": "サービス",
+        "tenantId": "テナント ID",
+        "clientId": "クライアント ID",
+        "clientSecret": "クライアントシークレット",
+        "subscriptionId": "サブスクリプション ID",
+        "serviceAccount": "サービスアカウントキー (JSON)",
+        "token": "API トークン",
+        "tenancyId": "テナンシー OCID",
+        "userId": "ユーザー OCID",
+        "fingerprint": "API キーのフィンガープリント",
+        "privateKey": "秘密鍵 (PEM)",
+        "secretKey": "シークレットキー",
+        "address": "使用するアドレス"
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 と Lightsail"
+      },
+      "addresses": {
+        "public-first": "公開、次にプライベート",
+        "public": "公開のみ",
+        "private": "プライベートのみ"
+      }
     }
   },
   "jobs": {

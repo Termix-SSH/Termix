@@ -99,6 +99,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - An audit log you can filter, export and send to a SIEM
 - Session recording for terminals, serial and remote desktops, with limits on age and size
 - Proxmox VE guests imported as hosts and kept in sync, with start, stop and console
+- Hosts imported from AWS, Azure, Google Cloud, Hetzner, DigitalOcean and other clouds and kept in sync
 - Import from SSH config, Termius, MobaXterm, PuTTY, SecureCRT and mRemoteNG, and backups to S3
 - Sync between the desktop app and one or more servers, with an offline copy
 - A dashboard you can arrange, dark, light and community themes, and about 30 languages

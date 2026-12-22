@@ -58,7 +58,7 @@ function fieldValue(field: SourceField, value: unknown): unknown {
   ) {
     throw new SourceInputError(field.key);
   }
-  return checked;
+  return checked || (field.default ?? "");
 }
 
 /**
