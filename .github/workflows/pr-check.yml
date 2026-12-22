@@ -141,8 +141,10 @@ jobs:
       - name: Verify Postgres
         run: npm run verify:dialect -- postgres://termix:termix@127.0.0.1:5432/termix_test
 
+      # The test server has no TLS, and mysql2 only fetches its public key then
+      # if told to.
       - name: Verify MySQL
-        run: npm run verify:dialect -- mysql://termix:termix@127.0.0.1:3306/termix_test
+        run: npm run verify:dialect -- mysql://termix:termix@127.0.0.1:3306/termix_test?allowPublicKeyRetrieval=true
 
       - name: Repository tests on Postgres
         env:
@@ -153,7 +155,7 @@ jobs:
       - name: Repository tests on MySQL
         env:
           TEST_DIALECT: mysql
-          TEST_DATABASE_URL: mysql://termix:termix@127.0.0.1:3306/termix_test
+          TEST_DATABASE_URL: mysql://termix:termix@127.0.0.1:3306/termix_test?allowPublicKeyRetrieval=true
         run: npx vitest run src/backend/tests/database/repositories --no-file-parallelism
 
   # Lockfile lint (npm registry only, https, integrity) and known
