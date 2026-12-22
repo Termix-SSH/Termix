@@ -15,6 +15,45 @@ afterEach(async () => {
 const counts = (values: object) => expect.objectContaining(values);
 
 describe("importing", () => {
+  it("uses the login a machine offers, for new hosts only", async () => {
+    const source = await t.addSource({
+      authType: "tailscale",
+      username: "ops",
+    });
+    await t.sync(source, [
+      machine("1", { login: "opkssh" }),
+      machine("2", { login: "opkssh", username: "admin" }),
+      machine("3"),
+    ]);
+    expect(await t.fake.all()).toMatchObject([
+      { authType: "opkssh", username: "ops", credentialId: null, port: 22 },
+      { authType: "opkssh", username: "admin" },
+      { authType: "tailscale", username: "ops" },
+    ]);
+    const [host] = await t.fake.all();
+    await t.fake.edit(host.id, { authType: "password", username: "me" });
+    await t.sync(source, [machine("1", { login: "opkssh", name: "new" })]);
+    expect((await t.fake.all())[0]).toMatchObject({
+      name: "new",
+      authType: "password",
+      username: "me",
+    });
+  });
+
+  it("adds an optional machine only when it is picked", async () => {
+    const source = await t.addSource();
+    const phone = machine("9", { optional: true });
+    expect(await t.sync(source, [machine("1"), phone])).toEqual(
+      counts({ created: 1, notAdded: 0 }),
+    );
+    expect(
+      await t.sync(source, [machine("1"), phone], { picks: ["9"] }),
+    ).toEqual(counts({ created: 1 }));
+    expect(await t.sync(source, [machine("1"), phone])).toEqual(
+      counts({ created: 0, unchanged: 2 }),
+    );
+  });
+
   it("adds the picked machines and leaves the others out for good", async () => {
     const source = await t.addSource();
     const list = [machine("1"), machine("2"), machine("3")];

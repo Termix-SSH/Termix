@@ -65,6 +65,8 @@ interface ReconcileInput {
   store: SourceStore;
   /** Machine ids the user picked. Every other new one is left out for good. */
   picks?: ReadonlySet<string>;
+  /** The login name of the source's credential. */
+  credentialUsername?: string | null;
   onError?: (machine: string, error: unknown) => void;
   signal?: AbortSignal;
 }
@@ -228,7 +230,11 @@ export async function createMatcher(input: {
   const base = sourceFolder(source, listing);
   const machines = new Map(listing.machines.map((m) => [m.id, m]));
   for (const host of type.claim ? owned : []) {
-    const claim = type.claim!(host, { config: input.config, scope });
+    const claim = type.claim!(host, {
+      config: input.config,
+      scope,
+      machines: listing.machines,
+    });
     if (!claim) continue;
     claimedHosts.add(host.id);
     if (inOther.has(host.id)) claimedElsewhere.add(claim.machineId);
@@ -326,6 +332,7 @@ function newHost(
   type: Pick<SourceType, "defaultUsername">,
   machine: SourceMachine,
   want: { place: string; tags: string[] },
+  credentialUsername: string | null | undefined,
 ): PluginHostCreateInput {
   const { pluginSettings, ...extra } = machine.create ?? {};
   const shared = {
@@ -347,6 +354,22 @@ function newHost(
         ...pluginSettings,
         "remote-desktop": { enableRdp: true, rdpPort: 3389 },
       },
+    } as PluginHostCreateInput;
+  }
+  if (machine.login) {
+    return {
+      ...shared,
+      port: extra.port ?? 22,
+      username:
+        machine.username ||
+        source.username ||
+        credentialUsername ||
+        (type.defaultUsername ?? DEFAULT_USERNAME),
+      connectionType: "ssh",
+      enableSsh: true,
+      authType: machine.login,
+      credentialId: null,
+      pluginSettings,
     } as PluginHostCreateInput;
   }
   const credential = source.authType === "credential" && source.credentialId;
@@ -491,7 +514,13 @@ export async function reconcile(input: ReconcileInput): Promise<SyncResult> {
     const own = await settingsFor(machine, {}, false);
     // Something to show until the source knows the name.
     const name = machine.name || machine.id;
-    const values = newHost(source, type, { ...machine, name }, { place, tags });
+    const values = newHost(
+      source,
+      type,
+      { ...machine, name },
+      { place, tags },
+      input.credentialUsername,
+    );
     const host = await type.hosts.create({
       ...values,
       pluginSettings: {
@@ -532,13 +561,14 @@ export async function reconcile(input: ReconcileInput): Promise<SyncResult> {
         result.unchanged++;
         continue;
       }
-      const wanted = picked || link?.waiting || source.keepInSync;
+      const wanted =
+        picked || link?.waiting || (source.keepInSync && !machine.optional);
       if (match && (match.by !== "address" || wanted)) {
         await follows(machine, match);
         continue;
       }
       if (!wanted) {
-        result.notAdded++;
+        if (!machine.optional) result.notAdded++;
         continue;
       }
       if (!machine.addresses[0]) {

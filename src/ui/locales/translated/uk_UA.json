@@ -9252,6 +9252,13 @@
       "hosts": {
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Це має бути Unix-користувач, якому надано доступ у SSH ACL вашого tailnet, не обов’язково root."
+      },
+      "sources": {
+        "tailscale": "Tailscale",
+        "headscale": "Headscale"
+      },
+      "fields": {
+        "apiKey": "Ключ API"
       }
     },
     "opkssh": {

@@ -518,6 +518,12 @@ export const PLACES: PlaceDef[] = [
         headingKey: "settings.connections.secretSources",
         advanced: ["privateEndpoints"],
       },
+      {
+        feature: "tailscale",
+        scope: "admin",
+        headingKey: "settings.connections.tailscale",
+        advanced: ["privateHosts"],
+      },
     ],
   },
   {

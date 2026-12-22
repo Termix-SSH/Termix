@@ -30,6 +30,10 @@ export interface SourceMachine {
   parent?: { name: string; hostId?: number | null };
   /** A login name the machine itself asks for. */
   username?: string | null;
+  /** A login type without a secret this machine offers, used for a new host. */
+  login?: string;
+  /** Only added when the user picks it, like a phone. */
+  optional?: boolean;
   /** More fields for a new host. An existing host never gets them. */
   create?: Partial<PluginHostCreateInput>;
 }
@@ -94,7 +98,11 @@ export interface SourceType {
   list(input: ListInput): Promise<SourceMachines>;
   claim?(
     host: PluginHostRecord,
-    source: { config: Record<string, unknown>; scope: string | null },
+    source: {
+      config: Record<string, unknown>;
+      scope: string | null;
+      machines: SourceMachine[];
+    },
   ): SourceClaim | null;
   /**
    * The feature's own settings to keep on the host. Nothing that changes on

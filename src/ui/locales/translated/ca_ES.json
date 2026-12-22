@@ -9108,6 +9108,13 @@
       "hosts": {
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Això ha de ser un usuari Unix al qual s'ha concedit la identitat de Tailscale a l'ACL d'SSH del tailnet, no necessàriament root."
+      },
+      "sources": {
+        "tailscale": "Tailscale",
+        "headscale": "Headscale"
+      },
+      "fields": {
+        "apiKey": "Clau API"
       }
     },
     "opkssh": {

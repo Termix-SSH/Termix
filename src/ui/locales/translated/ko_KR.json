@@ -8820,6 +8820,13 @@
       "hosts": {
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "이는 테일넷의 SSH ACL에서 Tailscale ID에 부여된 Unix 사용자여야 하며, 반드시 root일 필요는 없습니다."
+      },
+      "sources": {
+        "tailscale": "Tailscale",
+        "headscale": "Headscale"
+      },
+      "fields": {
+        "apiKey": "API 키"
       }
     },
     "opkssh": {

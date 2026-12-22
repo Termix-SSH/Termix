@@ -8820,6 +8820,13 @@
       "hosts": {
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "这必须是 Tailnet SSH ACL 中授予您 Tailscale 身份的 Unix 用户，不一定是 root。"
+      },
+      "sources": {
+        "tailscale": "Tailscale",
+        "headscale": "Headscale"
+      },
+      "fields": {
+        "apiKey": "API 密钥"
       }
     },
     "opkssh": {

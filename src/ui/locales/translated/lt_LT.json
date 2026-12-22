@@ -9252,6 +9252,13 @@
       "hosts": {
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Tai turi būti Unix vartotojas, kuriam jūsų Tailscale tapatybė suteikta tailnet SSH ACL, ne būtinai root."
+      },
+      "sources": {
+        "tailscale": "Tailscale",
+        "headscale": "Headscale"
+      },
+      "fields": {
+        "apiKey": "API raktas"
       }
     },
     "opkssh": {

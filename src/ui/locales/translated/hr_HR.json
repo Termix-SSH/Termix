@@ -9108,6 +9108,13 @@
       "hosts": {
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Ovo mora biti Unix korisnik kojem je vaš Tailscale identitet dodijeljen u SSH ACL-u tailneta, ne nužno root."
+      },
+      "sources": {
+        "tailscale": "Tailscale",
+        "headscale": "Headscale"
+      },
+      "fields": {
+        "apiKey": "API ključ"
       }
     },
     "opkssh": {

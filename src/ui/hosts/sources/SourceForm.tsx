@@ -168,7 +168,13 @@ export function SourceForm({
   const [saving, setSaving] = useState(false);
 
   const type = types.find((entry) => entry.id === typeId);
-  const savedSecrets = source?.savedSecrets ?? [];
+  // A saved key only goes to the server it was saved for.
+  const sameServer = (type?.fields ?? []).every(
+    (field) =>
+      !field.bindsSecrets ||
+      String(config[field.key] ?? "").trim() === source?.config[field.key],
+  );
+  const savedSecrets = (sameServer && source?.savedSecrets) || [];
   const missing = (type?.fields ?? []).filter(
     (field) =>
       field.required &&

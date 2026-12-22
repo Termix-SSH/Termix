@@ -9540,6 +9540,13 @@
       "hosts": {
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "يجب أن يكون هذا مستخدمًا في نظام Unix مُمنوحًا له صلاحية في قائمة التحكم في الوصول (ACL) لـ SSH على الشبكة الداخلية، وليس بالضرورة المستخدم الجذر (root)."
+      },
+      "sources": {
+        "tailscale": "Tailscale",
+        "headscale": "Headscale"
+      },
+      "fields": {
+        "apiKey": "مفتاح واجهة برمجة التطبيقات"
       }
     },
     "opkssh": {

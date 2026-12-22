@@ -133,7 +133,13 @@ const fake: SourceTypeInfo = {
   defaultUsername: "ec2-user",
   parentLabelKey: "fake.region",
   fields: [
-    { key: "url", kind: "text", labelKey: "fake.url", required: true },
+    {
+      key: "url",
+      kind: "text",
+      labelKey: "fake.url",
+      required: true,
+      bindsSecrets: true,
+    },
     { key: "token", kind: "secret", labelKey: "fake.token", required: true },
     { key: "extra", kind: "switch", labelKey: "fake.extra", advanced: true },
   ],
@@ -207,6 +213,7 @@ const machines = [
     parent: null,
     hostId: null,
     hostName: null,
+    optional: false,
     status: "new",
   },
   {
@@ -218,6 +225,7 @@ const machines = [
     parent: null,
     hostId: null,
     hostName: null,
+    optional: false,
     status: "skipped",
   },
 ];
@@ -522,6 +530,17 @@ describe("changing one", () => {
     });
     expect(input.picks).toBeUndefined();
     await waitFor(() => expect(onClose).toHaveBeenCalled());
+  });
+
+  it("asks for the secret again when the server changes", async () => {
+    show({ view: "edit", sourceId: 1 });
+    expect(await screen.findByText("hostSources.secretSaved")).toBeTruthy();
+    type("fake.url", "https://other");
+    expect(screen.queryByText("hostSources.secretSaved")).toBeNull();
+    fireEvent.click(screen.getByText("common.save"));
+    expect(m.save).not.toHaveBeenCalled();
+    type("fake.url", "https://x ");
+    expect(screen.getByText("hostSources.secretSaved")).toBeTruthy();
   });
 
   it("shows the list when the source is gone", async () => {

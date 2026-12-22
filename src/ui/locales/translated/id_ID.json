@@ -8820,6 +8820,13 @@
       "hosts": {
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Ini harus menjadi pengguna Unix yang identitas Tailscale Anda diberi izin dalam ACL SSH tailnet, belum tentu root."
+      },
+      "sources": {
+        "tailscale": "Tailscale",
+        "headscale": "Headscale"
+      },
+      "fields": {
+        "apiKey": "Kunci API"
       }
     },
     "opkssh": {

@@ -10,6 +10,7 @@ import { userEvents } from "../../http/user-events.js";
 import { jobs, JOBS_TOPIC } from "../../jobs/jobs.js";
 import type { JobText } from "../../jobs/types.js";
 import { sendCoreAlert } from "../../notify/core-notify.js";
+import { findUsableCredential } from "../usable-credential.js";
 import { runAsActor } from "../../plugins/actor.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 import { sshLogger } from "../../utils/logger.js";
@@ -113,6 +114,13 @@ async function runSync(
     onProgress: options.onProgress,
   });
   options.signal?.throwIfAborted();
+  // A machine with a login of its own still wants the name people use here.
+  const credential =
+    source.authType === "credential" &&
+    source.credentialId &&
+    listing.machines.some((machine) => machine.login)
+      ? await findUsableCredential(source.credentialId, source.userId)
+      : null;
   return withUserLock(source.userId, async () => {
     // Saved first, so another node of the same cluster finds these links.
     const scope = listing.scope ?? null;
@@ -126,6 +134,7 @@ async function runSync(
       listing,
       store,
       picks: options.picks,
+      credentialUsername: credential?.username,
       signal: options.signal,
       onError: (machine, error) =>
         sshLogger.warn("A host source could not write a host", {

@@ -8964,6 +8964,13 @@
       "hosts": {
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "See peab olema Unixi kasutaja, kellele on tailneti SSH ACL-is antud Tailscale'i identiteet, mitte tingimata root."
+      },
+      "sources": {
+        "tailscale": "Tailscale",
+        "headscale": "Headscale"
+      },
+      "fields": {
+        "apiKey": "API- võti"
       }
     },
     "opkssh": {

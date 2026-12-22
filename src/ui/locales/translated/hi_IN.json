@@ -8964,6 +8964,13 @@
       "hosts": {
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "यह एक Unix उपयोगकर्ता होना चाहिए जिसके लिए आपके Tailscale पहचान को टेलनेट के SSH ACL में अनुमति दी गई है, जरूरी नहीं कि root हो।"
+      },
+      "sources": {
+        "tailscale": "Tailscale",
+        "headscale": "Headscale"
+      },
+      "fields": {
+        "apiKey": "API कुंजी"
       }
     },
     "opkssh": {

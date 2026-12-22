@@ -8820,6 +8820,13 @@
       "hosts": {
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Đây phải là một người dùng Unix mà danh tính Tailscale của bạn được cấp quyền trong ACL SSH của tailnet, không nhất thiết phải là root."
+      },
+      "sources": {
+        "tailscale": "Tailscale",
+        "headscale": "Headscale"
+      },
+      "fields": {
+        "apiKey": "Khóa API"
       }
     },
     "opkssh": {

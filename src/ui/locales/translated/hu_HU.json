@@ -8964,6 +8964,13 @@
       "hosts": {
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Ez egy Unix felhasználónévnek kell lennie, amelyet a tailnet SSH ACL-je engedélyez a Tailscale identitásának, nem feltétlenül a root."
+      },
+      "sources": {
+        "tailscale": "Tailscale",
+        "headscale": "Headscale"
+      },
+      "fields": {
+        "apiKey": "API-kulcs"
       }
     },
     "opkssh": {

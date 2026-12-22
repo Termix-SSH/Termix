@@ -24,6 +24,7 @@ const machine = (
   parent: "node1",
   hostId: null,
   hostName: null,
+  optional: false,
   status: "new",
   ...extra,
 });
@@ -51,6 +52,13 @@ it("picks the new machines, not the ones left out before", () => {
   expect([...picked]).toEqual(["1", "2"]);
   fireEvent.click(screen.getByText("vm-1"));
   expect([...picked]).toEqual(["2"]);
+});
+
+it("lists an optional machine without picking it", () => {
+  show([machine("1"), machine("2", { optional: true })]);
+  expect([...picked]).toEqual(["1"]);
+  fireEvent.click(screen.getByText("vm-2"));
+  expect([...picked]).toEqual(["1", "2"]);
 });
 
 it("picks all of them and none of them with one row", () => {

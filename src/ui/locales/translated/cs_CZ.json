@@ -9252,6 +9252,13 @@
       "hosts": {
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Toto musí být Unixový uživatel, kterému je vaše Tailscale identita udělena v SSH ACL tailnetu, nutně ne root."
+      },
+      "sources": {
+        "tailscale": "Tailscale",
+        "headscale": "Headscale"
+      },
+      "fields": {
+        "apiKey": "API klíč"
       }
     },
     "opkssh": {

@@ -354,7 +354,10 @@ export function registerHostSourceRoutes(
           const { config, secrets } = readFields(
             type,
             body,
-            saved ? store.openSecrets(saved) : {},
+            saved && {
+              config: sourceConfig(saved),
+              secrets: store.openSecrets(saved),
+            },
           );
           const found = await type.list({
             userId,
@@ -394,6 +397,7 @@ export function registerHostSourceRoutes(
                 parent: machine.parent?.name ?? null,
                 hostId: host?.id ?? null,
                 hostName: host ? host.name || host.ip : null,
+                optional: machine.optional === true,
                 status:
                   match === "elsewhere"
                     ? "elsewhere"
@@ -537,11 +541,10 @@ export function registerHostSourceRoutes(
       const store = createCurrentHostSourceRepository();
       const body = (req.body ?? {}) as Record<string, unknown>;
       const type = await usableType(userId, saved.type);
-      const { config, secrets } = readFields(
-        type,
-        body,
-        store.openSecrets(saved),
-      );
+      const { config, secrets } = readFields(type, body, {
+        config: sourceConfig(saved),
+        secrets: store.openSecrets(saved),
+      });
       const settings = await readSettings(userId, body);
       const picks = readPicks(body.picks);
       const source = await store.update(userId, saved.id, {

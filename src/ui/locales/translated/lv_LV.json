@@ -9108,6 +9108,13 @@
       "hosts": {
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Šim ir jābūt Unix lietotājam, kuram jūsu Tailscale identitātei ir piekļuve tailnet SSH ACL, ne obligāti root."
+      },
+      "sources": {
+        "tailscale": "Tailscale",
+        "headscale": "Headscale"
+      },
+      "fields": {
+        "apiKey": "API atslēga"
       }
     },
     "opkssh": {

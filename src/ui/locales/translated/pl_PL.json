@@ -9252,6 +9252,13 @@
       "hosts": {
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Musi to być użytkownik Unix, któremu twoja tożsamość Tailscale ma przyznany dostęp w ACL SSH tailnetu, niekoniecznie root."
+      },
+      "sources": {
+        "tailscale": "Tailscale",
+        "headscale": "Headscale"
+      },
+      "fields": {
+        "apiKey": "Klucz API"
       }
     },
     "opkssh": {

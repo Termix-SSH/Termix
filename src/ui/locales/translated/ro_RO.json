@@ -9108,6 +9108,13 @@
       "hosts": {
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Acesta trebuie să fie un utilizator Unix căruia identitatea dvs. Tailscale i se acordă acces în ACL-ul SSH al tailnetului, nu neapărat root."
+      },
+      "sources": {
+        "tailscale": "Tailscale",
+        "headscale": "Headscale"
+      },
+      "fields": {
+        "apiKey": "Cheie API"
       }
     },
     "opkssh": {

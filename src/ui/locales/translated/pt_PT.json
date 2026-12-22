@@ -9108,6 +9108,13 @@
       "hosts": {
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Isto deve ser um utilizador Unix ao qual a sua identidade Tailscale tem permissão na ACL SSH da tailnet, não necessariamente root."
+      },
+      "sources": {
+        "tailscale": "Tailscale",
+        "headscale": "Headscale"
+      },
+      "fields": {
+        "apiKey": "Chave API"
       }
     },
     "opkssh": {

@@ -8964,6 +8964,13 @@
       "hosts": {
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Dette må være en Unix-bruker som Tailscale-identiteten din har tilgang til i tailnetets SSH-tilgangskontroll (ACL), ikke nødvendigvis root."
+      },
+      "sources": {
+        "tailscale": "Tailscale",
+        "headscale": "Headscale"
+      },
+      "fields": {
+        "apiKey": "API-nøkkel"
       }
     },
     "opkssh": {

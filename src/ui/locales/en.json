@@ -2744,7 +2744,8 @@
       "tunnels": "Tunnels",
       "sshCertificates": "SSH certificates",
       "secretSources": "Secret sources",
-      "webPages": "Web pages"
+      "webPages": "Web pages",
+      "tailscale": "Tailscale and Headscale"
     },
     "data": {
       "backup": "Personal backups",
@@ -9313,11 +9314,54 @@
     "tailscale": {
       "plugin": {
         "name": "Tailscale",
-        "description": "Connect with Tailscale SSH, with no credentials stored."
+        "description": "Connect with Tailscale SSH and import tailnet devices as hosts."
       },
       "hosts": {
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "This must be a Unix user your Tailscale identity is granted in the tailnet's SSH ACL, not necessarily root."
+      },
+      "sources": {
+        "tailscale": "Tailscale",
+        "headscale": "Headscale"
+      },
+      "fields": {
+        "apiKey": "API key",
+        "url": "Server address",
+        "address": "Address to use",
+        "ssh": "Tailscale SSH"
+      },
+      "hints": {
+        "apiKey": "An OAuth client secret with only the devices:core:read scope keeps working. An API access token stops after at most 90 days.",
+        "headscaleKey": "An API key of your Headscale server. It stops working on its expiry date.",
+        "url": "The address your devices use to sign in.",
+        "address": "A MagicDNS name only works when the Termix server uses MagicDNS.",
+        "ssh": "The other devices use the login below."
+      },
+      "options": {
+        "address": {
+          "ip": "Tailscale address",
+          "name": "MagicDNS name"
+        },
+        "ssh": {
+          "auto": "Use it on devices that have it on",
+          "off": "Do not use it"
+        }
+      },
+      "settings": {
+        "privateHosts": {
+          "label": "Allowed private Headscale servers",
+          "description": "Private or loopback hostnames or IPs of Headscale servers that anyone may add as a host source. Admins may already add their own. Separate entries with commas or new lines."
+        }
+      },
+      "errors": {
+        "keyRefused": "The key was refused. It has expired, was revoked or is wrong. Make a new one and enter it here.",
+        "noRights": "The key may not read devices. Make one with read access to devices.",
+        "rateLimited": "Too many requests right now. Try again later.",
+        "unreachable": "Could not reach the server",
+        "private": "This server has a private address. An admin has to allow it under Connections in the server settings.",
+        "badAddress": "Enter the full server address, like https://headscale.example.com",
+        "status": "The server answered with error {{status}}",
+        "badAnswer": "The server gave an answer Termix cannot read"
       }
     },
     "opkssh": {

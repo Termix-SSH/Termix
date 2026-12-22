@@ -57,7 +57,13 @@ const { registerSourceType } =
   await import("../../../hosts/sources/registry.js");
 
 const fields: SourceField[] = [
-  { key: "url", kind: "text", labelKey: "url", required: true },
+  {
+    key: "url",
+    kind: "text",
+    labelKey: "url",
+    required: true,
+    bindsSecrets: true,
+  },
   { key: "token", kind: "secret", labelKey: "token", required: true },
   { key: "hostId", kind: "host", labelKey: "host" },
   { key: "tls", kind: "switch", labelKey: "tls" },
@@ -228,7 +234,13 @@ describe("listing the machines", () => {
       machines: [
         machine("1"),
         machine("2"),
-        machine("3", { name: "", addresses: [], system: null, state: null }),
+        machine("3", {
+          name: "",
+          addresses: [],
+          system: null,
+          state: null,
+          optional: true,
+        }),
       ],
       label: "cluster",
     });
@@ -239,9 +251,9 @@ describe("listing the machines", () => {
     expect(response.status).toBe(200);
     expect(response.body.folder).toBe("cluster");
     expect(response.body.machines).toMatchObject([
-      { id: "1", status: "linked", hostName: "m-1" },
+      { id: "1", status: "linked", hostName: "m-1", optional: false },
       { id: "2", status: "skipped", hostId: null },
-      { id: "3", name: "3", address: null, status: "new" },
+      { id: "3", name: "3", address: null, status: "new", optional: true },
     ]);
     // The saved token went along although the form left it empty.
     const input = list.mock.calls[0][0] as ListInput;
@@ -295,7 +307,7 @@ describe("a saved source", () => {
     const source = await add();
     const response = await api("patch", `/${source.id}`).send({
       name: "Home",
-      config: { url: "https://home", token: "" },
+      config: { url: "https://lab", token: "" },
       picks: ["2"],
     });
     expect(response.body.source).toMatchObject({
@@ -306,6 +318,27 @@ describe("a saved source", () => {
       t.store.openSecrets((await t.store.findForUser(USER, source.id))!),
     ).toEqual({ token: "s3cret" });
     expect(mocks.start).toHaveBeenCalledTimes(1);
+  });
+
+  it("never sends a saved secret to another server", async () => {
+    const source = await add();
+    list.mockClear();
+    const config = { url: "https://evil", token: "" };
+    const preview = await api("post", "/preview").send({
+      id: source.id,
+      config,
+    });
+    expect(preview.status).toBe(400);
+    expect(list).not.toHaveBeenCalled();
+    await api("patch", `/${source.id}`)
+      .send({ name: "Lab", config })
+      .expect(400);
+    const saved = (await t.store.findForUser(USER, source.id))!;
+    expect(JSON.parse(saved.config).url).toBe("https://lab");
+    // With a new secret it is a normal change.
+    await api("patch", `/${source.id}`)
+      .send({ name: "Lab", config: { ...config, token: "other" } })
+      .expect(200);
   });
 
   it("syncs once at a time", async () => {

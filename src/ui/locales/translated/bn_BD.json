@@ -8964,6 +8964,13 @@
       "hosts": {
         "filterAuthTailscale": "টেইলস্কেল",
         "tailscaleUsernameHint": "এটি অবশ্যই একটি ইউনিক্স ব্যবহারকারী হতে হবে যার জন্য টেইলনেটের SSH ACL-এ আপনার টেইলস্কেল পরিচয় অনুমোদিত, এটি অবশ্যই রুট হতে হবে না।"
+      },
+      "sources": {
+        "tailscale": "Tailscale",
+        "headscale": "Headscale"
+      },
+      "fields": {
+        "apiKey": "API কী"
       }
     },
     "opkssh": {

@@ -13,6 +13,11 @@ export interface SourceField {
   placeholder?: string;
   required?: boolean;
   advanced?: boolean;
+  /**
+   * The server the secrets are sent to. A saved secret does not follow it to
+   * another one and has to be typed again.
+   */
+  bindsSecrets?: boolean;
   /** A secret with line breaks, like a key file. */
   multiline?: boolean;
   /** What a select starts on and an empty one means. */
@@ -73,6 +78,8 @@ export interface SourceMachineInfo {
   hostId: number | null;
   hostName: string | null;
   /** Already followed by this source, or by another one. */
+  /** Left unpicked until the user picks it. */
+  optional: boolean;
   status: "new" | "linked" | "elsewhere" | "skipped";
 }
 

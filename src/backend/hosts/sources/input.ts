@@ -68,7 +68,10 @@ function fieldValue(field: SourceField, value: unknown): unknown {
 export function readFields(
   type: Pick<SourceType, "fields">,
   body: Record<string, unknown>,
-  saved: Record<string, string> = {},
+  saved?: {
+    config: Record<string, unknown>;
+    secrets: Record<string, string>;
+  } | null,
 ): { config: Record<string, unknown>; secrets: Record<string, string> } {
   const given = (body.config ?? {}) as Record<string, unknown>;
   if (typeof given !== "object" || Array.isArray(given)) {
@@ -76,10 +79,17 @@ export function readFields(
   }
   const config: Record<string, unknown> = {};
   const secrets: Record<string, string> = {};
+  // Else someone in the user's session could have a key sent to themselves.
+  const sameServer = type.fields.every(
+    (field) =>
+      !field.bindsSecrets ||
+      fieldValue(field, given[field.key]) === saved?.config[field.key],
+  );
+  const kept = sameServer ? saved?.secrets : undefined;
   for (const field of type.fields) {
     let value = fieldValue(field, given[field.key]);
     if (field.kind === "secret") {
-      value = value || saved[field.key] || "";
+      value = value || kept?.[field.key] || "";
       if (value) secrets[field.key] = value as string;
     } else {
       config[field.key] = value;

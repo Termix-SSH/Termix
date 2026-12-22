@@ -8964,6 +8964,13 @@
       "hosts": {
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "Πρέπει να είναι ένας χρήστης Unix στον οποίο έχει χορηγηθεί η ταυτότητα Tailscale στο SSH ACL του tailnet, όχι απαραίτητα ο root."
+      },
+      "sources": {
+        "tailscale": "Tailscale",
+        "headscale": "Headscale"
+      },
+      "fields": {
+        "apiKey": "Κλειδί API"
       }
     },
     "opkssh": {

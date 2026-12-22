@@ -12,7 +12,7 @@ import type { SourceMachineInfo } from "@/types/host-sources";
 const SEARCH_FROM = 12;
 
 export const newMachines = (machines: SourceMachineInfo[]) =>
-  machines.filter((machine) => machine.status === "new");
+  machines.filter((machine) => machine.status === "new" && !machine.optional);
 
 /** Machines that are not a host yet, or were left out before. */
 const pickable = (machine: SourceMachineInfo) =>

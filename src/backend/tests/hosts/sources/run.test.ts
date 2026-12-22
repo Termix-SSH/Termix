@@ -31,6 +31,10 @@ vi.mock("../../../utils/permission-manager.js", () => ({
 vi.mock("../../../notify/core-notify.js", () => ({
   sendCoreAlert: mocks.alert,
 }));
+vi.mock("../../../hosts/usable-credential.js", () => ({
+  findUsableCredential: async (id: number, user: string) =>
+    id === 7 && user === "user-1" ? { id, username: "ops" } : null,
+}));
 vi.mock("../../../plugins/manage.js", () => ({
   isLinkedDesktop: async () => mocks.linked,
 }));
@@ -103,6 +107,23 @@ describe("a sync", () => {
       "hosts-changed",
       {},
     );
+  });
+
+  it("takes the login name from the credential for a machine with its own login", async () => {
+    await t.adapter.exec(`
+      INSERT INTO ssh_credentials (id, user_id, name, auth_type)
+      VALUES (7, 'user-1', 'Key', 'key');
+    `);
+    list.mockResolvedValue({
+      machines: [machine("1", { login: "tailscale" }), machine("2")],
+    });
+    await syncSource(
+      await t.addSource({ authType: "credential", credentialId: 7 }),
+    );
+    expect(await t.fake.all()).toMatchObject([
+      { authType: "tailscale", username: "ops", credentialId: null },
+      { authType: "credential", credentialId: 7 },
+    ]);
   });
 
   it("does not run twice at once", async () => {
