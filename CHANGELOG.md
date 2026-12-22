@@ -357,6 +357,10 @@
 - The Manage tab. Hosts, credentials and host defaults each have their own page
 - Credential list settings and drag to reorder credentials. The Credentials page sorts by any column and always shows tags
 - From the Wake-on-LAN plugin: the Power tab, wake and shutdown schedules, network scans, shutting hosts down and custom commands. Saved schedules stop running
+- From the Session Recording plugin: command rules and watching a live recording. Rules stay in the database but no longer run. Share a session to let someone watch it live
+- From the Proxmox and Cloud Providers plugins: the stats and cloud tabs, dashboard cards, alerts, snapshots and making new guests
+- From the Web Endpoint plugin: the terminal side panel, dashboard card, down alerts and wildcard addresses
+- From the Tailscale plugin: the dashboard card and alerts
 
 ## 26.12.1
 
