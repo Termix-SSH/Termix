@@ -23,7 +23,7 @@ import type {
   SshPromptChannel,
 } from "./types.js";
 
-function getHostSocks5Config(host: SshConnectHost): SOCKS5Config | null {
+export function getHostSocks5Config(host: SshConnectHost): SOCKS5Config | null {
   const chain = Array.isArray(host.socks5ProxyChain)
     ? (host.socks5ProxyChain as ProxyNode[])
     : [];

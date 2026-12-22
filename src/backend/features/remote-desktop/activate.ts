@@ -190,6 +190,9 @@ export async function activate(ctx: PluginContext) {
       const settings = await readHostSettings(ctx, hostId);
       // A device reached by its RustDesk ID has no port to ping.
       if (protocol === "rustdesk" && !settings.rustdeskDirect) return undefined;
+      // TigerVNC and others block an address after a few connections that
+      // never log in, so a ping would lock the user out.
+      if (protocol === "vnc") return null;
       return settings[PORT_KEY[protocol]] as number;
     });
   }

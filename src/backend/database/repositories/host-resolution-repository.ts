@@ -66,6 +66,8 @@ export interface HostStatusTargetRow {
   syncId: string | null;
   connectionOrigin: string | null;
   localOnly: boolean;
+  useSocks5?: boolean | null;
+  portKnockSequence?: string | null;
 }
 
 export class HostResolutionRepository {
@@ -317,6 +319,8 @@ export class HostResolutionRepository {
         syncId: hosts.syncId,
         connectionOrigin: hosts.connectionOrigin,
         localOnly: hosts.localOnly,
+        useSocks5: hosts.useSocks5,
+        portKnockSequence: hosts.portKnockSequence,
       })
       .from(hosts)
       .where(conditions.length > 0 ? and(...conditions) : undefined);

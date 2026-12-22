@@ -10,6 +10,8 @@ Plugin API 2.9.0. Needs Termix 26.11.2.
 
 - `stable-api.json` lists every `ctx` and `app` member, bridge message, `/ui` export, theme token, service id, slot, `uses` id, action and extension plugins can rely on. Removing or changing one needs a deprecation at least 6 months ahead, or a security reason
 - `bridge-contract.json` pins every message a frame and the shell send each other
+- `routed` on a probe target marks a host behind a proxy or port knock; check it with `ctx.ssh.probe`
+- A `ctx.hosts.status.registerPort` resolver can return null so core never connects to that port
 
 ### Changed
 
