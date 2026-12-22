@@ -1,7 +1,7 @@
 import type { PluginFetch } from "../../../plugins/sdk/backend.js";
+import { azureTokenRequest } from "../../../utils/cloud-sign-in.js";
 import {
   credentialFields,
-  isDotSegment,
   matchesSearch,
   pickItem,
   PickPathError,
@@ -47,25 +47,18 @@ async function signIn(
   if (!tenantId || !clientId || !clientSecret) {
     throw new Error("Azure needs a tenant id, client id and client secret");
   }
-  if (!/^[0-9A-Za-z.-]+$/.test(tenantId) || isDotSegment(tenantId)) {
-    throw new Error("The Azure tenant id is not valid");
-  }
+  const { url, ...request } = azureTokenRequest({
+    tenantId,
+    clientId,
+    clientSecret,
+    authority,
+    scope: "https://vault.azure.net/.default",
+  });
   const result = await requestJson<{ access_token?: string }>(
     fetch,
     source,
-    // Other clouds can name their own sign in address.
-    `${trimBase(authority || "https://login.microsoftonline.com")}/${tenantId}/oauth2/v2.0/token`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        grant_type: "client_credentials",
-        client_id: clientId,
-        client_secret: clientSecret,
-        scope: "https://vault.azure.net/.default",
-      }).toString(),
-      label: "Azure sign in",
-    },
+    url,
+    { ...request, label: "Azure sign in" },
   );
   if (!result.access_token) throw new Error("Azure sign in gave no token");
   return { Authorization: `Bearer ${result.access_token}` };
