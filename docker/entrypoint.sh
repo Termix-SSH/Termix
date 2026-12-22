@@ -291,7 +291,12 @@ else
 fi
 
 echo "Starting nginx..."
-nginx -e /tmp/nginx/error.log -c /tmp/nginx/nginx.conf
+# With PUID=0 the workers stay root too, or they could not use the same files.
+if [ "$(id -u)" = "0" ]; then
+    nginx -e /tmp/nginx/error.log -c /tmp/nginx/nginx.conf -g "user root;"
+else
+    nginx -e /tmp/nginx/error.log -c /tmp/nginx/nginx.conf
+fi
 
 echo "Starting backend services..."
 cd /app

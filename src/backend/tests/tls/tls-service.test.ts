@@ -128,6 +128,24 @@ describe("serving with no renewer", () => {
 });
 
 describe("writeTlsCertificate and reloadTls", () => {
+  it("puts the old key back when the certificate can't be replaced", async () => {
+    const current = await caIssuedPair("keep.example");
+    await install(current);
+    const rename = fs.rename.bind(fs);
+    const spy = vi.spyOn(fs, "rename").mockImplementation(async (from, to) => {
+      if (String(to).endsWith(".crt")) throw new Error("disk full");
+      return rename(from, to);
+    });
+    const next = await caIssuedPair("new.example");
+    await expect(
+      service.writeTlsCertificate(next.certificate, next.privateKey),
+    ).rejects.toThrow("disk full");
+    spy.mockRestore();
+    expect(await fs.readFile(path.join(dir, "ssl", "termix.key"), "utf8")).toBe(
+      current.privateKey,
+    );
+  });
+
   it("swaps a new certificate in without a restart", async () => {
     await install(await selfSignedPair("localhost"));
     const port = await startServer();

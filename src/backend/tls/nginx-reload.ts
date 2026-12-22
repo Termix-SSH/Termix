@@ -38,6 +38,37 @@ export function renderNginxTemplate(
   return rendered;
 }
 
+/**
+ * What the image's entrypoint changes after filling in the template, which a
+ * config made while running needs too: the trusted proxies, the web files
+ * folder of a read-only image, and no redirect when both ports are the same.
+ */
+export function applyEntrypointChanges(
+  config: string,
+  options: { trustedProxies?: string; current: string; onePort: boolean },
+): string {
+  let changed = config;
+  const block = (name: string) =>
+    new RegExp(`^[ \\t]*# BEGIN ${name}\\n[\\s\\S]*?# END ${name}\\n`, "m");
+
+  const proxies = (options.trustedProxies ?? "")
+    .split(/[\s,]+/)
+    .filter((proxy) => /^[0-9a-fA-F:./]+$/.test(proxy));
+  if (options.trustedProxies) {
+    changed = changed.replace(
+      block("TRUSTED_PROXIES"),
+      proxies.map((proxy) => `    set_real_ip_from ${proxy};\n`).join(""),
+    );
+  }
+  if (options.current.includes("root /tmp/html;")) {
+    changed = changed.replaceAll("root /app/html;", "root /tmp/html;");
+  }
+  if (options.onePort) {
+    changed = changed.replace(block("HTTP_REDIRECT_SERVER"), "");
+  }
+  return changed;
+}
+
 const DATA_DIR = process.env.DATA_DIR || "./db/data";
 const SSL_DIR = path.join(DATA_DIR, "ssl");
 const ENV_FILE = path.join(DATA_DIR, ".env");
@@ -99,17 +130,32 @@ export function reloadNginxWithSSL(): { applied: boolean; message: string } {
   const keyPath = process.env.SSL_KEY_PATH || path.join(SSL_DIR, "termix.key");
 
   try {
-    const rendered = renderNginxTemplate(readFileSync(NGINX_TEMPLATE, "utf8"), {
-      port,
-      sslPort,
-      certPath,
-      keyPath,
-      appDir: process.env.TERMIX_APP_DIR,
-    });
+    const current = existsSync(NGINX_CONF)
+      ? readFileSync(NGINX_CONF, "utf8")
+      : null;
+    const rendered = applyEntrypointChanges(
+      renderNginxTemplate(readFileSync(NGINX_TEMPLATE, "utf8"), {
+        port,
+        sslPort,
+        certPath,
+        keyPath,
+        appDir: process.env.TERMIX_APP_DIR,
+      }),
+      {
+        trustedProxies: process.env.TRUSTED_PROXIES,
+        current: current ?? "",
+        onePort: port === sslPort,
+      },
+    );
 
     writeFileSync(NGINX_CONF, rendered);
-
-    execFileSync("nginx", ["-t", "-c", NGINX_CONF], { stdio: "pipe" });
+    try {
+      execFileSync("nginx", ["-t", "-c", NGINX_CONF], { stdio: "pipe" });
+    } catch (err) {
+      // nginx keeps running on the old one, and must find it when it restarts.
+      if (current !== null) writeFileSync(NGINX_CONF, current);
+      throw err;
+    }
     execFileSync("nginx", ["-s", "reload", "-c", NGINX_CONF], {
       stdio: "pipe",
     });

@@ -165,11 +165,18 @@ export async function writeTlsCertificate(
 
   const certTmp = `${config.certPath}.tmp`;
   const keyTmp = `${config.keyPath}.tmp`;
+  const oldKey = await fs.readFile(config.keyPath).catch(() => null);
   try {
     await fs.writeFile(certTmp, certificatePem, { mode: 0o644 });
     await fs.writeFile(keyTmp, privateKeyPem, { mode: 0o600 });
     await fs.rename(keyTmp, config.keyPath);
-    await fs.rename(certTmp, config.certPath);
+    try {
+      await fs.rename(certTmp, config.certPath);
+    } catch (error) {
+      // A new key beside the old certificate would stop HTTPS.
+      if (oldKey) await fs.writeFile(config.keyPath, oldKey);
+      throw error;
+    }
     await fs.chmod(config.keyPath, 0o600).catch(() => undefined);
     await fs.chmod(config.certPath, 0o644).catch(() => undefined);
   } finally {
