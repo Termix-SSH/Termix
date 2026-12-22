@@ -146,9 +146,14 @@ export function defaultConnectAction(
     );
     if (picked) return picked;
   }
-  return hostActionsFor(all, host, "connect").sort(
+  const connect = hostActionsFor(all, host, "connect").sort(
     (a, b) => (b.priority ?? 0) - (a.priority ?? 0),
   )[0];
+  if (connect) return connect;
+  // A host with no terminal or desktop, like WebDAV or SMB, opens its first tool.
+  return hostActionsFor(all, host, "open")
+    .filter((action) => action.tabType)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))[0];
 }
 
 export function hostBadgesFor(all: HostBadgeDef[], host: Host): HostBadgeDef[] {
