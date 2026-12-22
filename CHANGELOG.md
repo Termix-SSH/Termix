@@ -278,6 +278,7 @@
 
 ### Fixed
 
+- With an idle limit on, sessions no longer end up to a minute early
 - Layout and Overview changes made just before a reload are no longer lost
 - Switching back to a terminal no longer shows old frames or a half drawn line until the window is resized
 - GitHub update checks work through an outbound proxy

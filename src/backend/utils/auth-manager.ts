@@ -18,7 +18,11 @@ import { nanoid } from "nanoid";
 import { inArray, isNotNull } from "drizzle-orm";
 import type { ExternalSessionRef } from "../auth/types.js";
 import { sessionAccessRefusal } from "../auth/session-access.js";
-import { endSocketSession, idleExpired } from "../auth/socket-sessions.js";
+import {
+  activityIntervalMs,
+  endSocketSession,
+  idleExpired,
+} from "../auth/socket-sessions.js";
 import {
   keyScopeAllows,
   parseKeyGrant,
@@ -1195,7 +1199,7 @@ class AuthManager {
           }
 
           sessionRepository
-            .touch(payload.sessionId)
+            .touch(payload.sessionId, undefined, activityIntervalMs(session))
             .then(() => {})
             .catch((error) => {
               databaseLogger.warn("Failed to update session lastActiveAt", {

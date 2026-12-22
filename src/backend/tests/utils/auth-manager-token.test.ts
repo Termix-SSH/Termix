@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   hasUserDEK: vi.fn(() => false),
   adoptRecoveredDEK: vi.fn(async () => {}),
   revoke: vi.fn(async () => true),
+  touch: vi.fn(async (..._args: unknown[]) => true),
   created: [] as Array<Record<string, unknown>>,
 }));
 
@@ -41,7 +42,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
       return row;
     },
     revoke: mocks.revoke,
-    touch: async () => true,
+    touch: mocks.touch,
   }),
   createCurrentUserRepository: () => ({ findById: async () => null }),
   createCurrentApiKeyRepository: () => ({}),
@@ -99,6 +100,7 @@ function makeLegacyDataKeyWrap(
 beforeEach(() => {
   mocks.created.length = 0;
   mocks.revoke.mockClear();
+  mocks.touch.mockClear();
   mocks.hasUserDEK.mockReset().mockReturnValue(false);
   mocks.adoptRecoveredDEK.mockReset().mockResolvedValue(undefined);
 });
@@ -670,10 +672,54 @@ describe("login policy on sessions", () => {
     expect(lifetime).toBe(600_000);
   });
 
+  it("never puts the idle rule on a session no person signed in with", async () => {
+    await authManager.issuePluginSession("user-1", {
+      pluginId: "scim",
+      purpose: "directory",
+      ttlSeconds: 3600,
+    });
+    await authManager.issueApiKeySocketTicket("user-1", "key-12345678");
+    // How the desktop app signs itself in, and how a sync link does.
+    await authManager.generateJWTToken("user-1", {
+      deviceType: "desktop",
+      deviceInfo: "Termix Desktop (local)",
+      rememberMe: true,
+    });
+    await authManager.generateJWTToken("user-1", {
+      expiresIn: "365d",
+      deviceType: "desktop",
+      deviceInfo: "Laptop (sync)",
+    });
+    expect(mocks.created).toHaveLength(4);
+    for (const session of mocks.created) {
+      expect(session.idleTimeout ?? null).toBeNull();
+      expect(session.restriction ?? null).toBeNull();
+    }
+  });
+
   it("ends a session idle past its timeout and keeps an active one", async () => {
     expect(await authManager.verifyJWTToken(sign("idle"))).toBeNull();
     expect(mocks.revoke).toHaveBeenCalledWith("idle");
     expect(await authManager.verifyJWTToken(sign("active"))).not.toBeNull();
+  });
+
+  it("saves activity often enough that a short idle limit is not cut early", async () => {
+    const middleware = authManager.createAuthMiddleware();
+    const call = (id: string) =>
+      middleware(
+        {
+          cookies: { jwt: sign(id) },
+          headers: {},
+          originalUrl: "/x",
+          url: "/x",
+        } as never,
+        {} as never,
+        vi.fn(),
+      );
+    await call("active");
+    expect(mocks.touch).toHaveBeenLastCalledWith("active", undefined, 5_000);
+    await call("plain");
+    expect(mocks.touch).toHaveBeenLastCalledWith("plain", undefined, undefined);
   });
 
   it("only lets a setup session reach setup routes", async () => {
