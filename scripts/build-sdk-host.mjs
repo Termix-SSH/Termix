@@ -96,7 +96,7 @@ const typesDir = path.join(outDir, "types");
 const tsc = spawnSync(
   process.execPath,
   [
-    path.join(root, "node_modules", "typescript", "bin", "tsc"),
+    path.join(root, "node_modules", "@typescript", "native", "bin", "tsc"),
     "-p",
     path.join(kit, "tsconfig.sdk-ui.json"),
     "--outDir",

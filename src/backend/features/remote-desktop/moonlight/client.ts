@@ -98,24 +98,22 @@ function open(
         ),
       );
     const send = url.protocol === "https:" ? https.request : http.request;
-    const request = send(
-      url,
-      {
-        method,
-        signal: options.signal,
-        rejectUnauthorized: !config.ignoreCert,
-        headers: {
-          ...(token ? { authorization: `Bearer ${token}` } : {}),
-          ...(body
-            ? {
-                "content-type": "application/json",
-                "content-length": Buffer.byteLength(body),
-              }
-            : {}),
-        },
+    // Typed as https options, which http.request takes too.
+    const init: https.RequestOptions = {
+      method,
+      signal: options.signal,
+      rejectUnauthorized: !config.ignoreCert,
+      headers: {
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
+        ...(body
+          ? {
+              "content-type": "application/json",
+              "content-length": Buffer.byteLength(body),
+            }
+          : {}),
       },
-      resolve,
-    );
+    };
+    const request = send(url, init, resolve);
     if (timeoutMs > 0) {
       request.setTimeout(timeoutMs, () =>
         request.destroy(new Error("timed out")),

@@ -44,7 +44,7 @@ jobs:
       - name: Build backend with source maps
         run: |
           npm run build:backend
-          npx tsc -p tsconfig.node.json --sourceMap
+          node node_modules/@typescript/native/bin/tsc -p tsconfig.node.json --sourceMap
 
       - name: Authorization matrix with coverage
         run: NODE_V8_COVERAGE="$PWD/coverage/v8" npm run test:authz

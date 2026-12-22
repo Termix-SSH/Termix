@@ -88,7 +88,7 @@ function serialApi(): {
   requestPort(options?: { filters?: unknown[] }): Promise<WebSerialPort>;
 } | null {
   if (typeof navigator === "undefined") return null;
-  const serial = (navigator as Navigator & { serial?: unknown }).serial;
+  const serial = (navigator as { serial?: unknown }).serial;
   return (serial as ReturnType<typeof serialApi>) ?? null;
 }
 

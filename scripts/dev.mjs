@@ -404,7 +404,7 @@ function watchBackend() {
   tsc = spawn(
     process.execPath,
     [
-      require.resolve("typescript/bin/tsc"),
+      path.join(root, "node_modules/@typescript/native/bin/tsc"),
       "-p",
       "tsconfig.node.json",
       "--watch",
