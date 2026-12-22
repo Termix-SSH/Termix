@@ -1,10 +1,13 @@
 import { isUtf8 } from "node:buffer";
 import { PassThrough, Readable } from "node:stream";
 import type { Express, Request, Response } from "express";
-import Busboy from "busboy";
 import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import { detectBinary, getMimeType } from "../utils.js";
 import { contentDisposition } from "../download-routes.js";
+import {
+  receiveUpload,
+  type StreamedFile,
+} from "../../../http/streamed-upload.js";
 import { typedAddress } from "../../../hosts/typed-address.js";
 import {
   joinPath,
@@ -643,7 +646,7 @@ export function registerRemoteRoutes<S>(
         .status(400)
         .json({ error: "Expected multipart/form-data request" });
     }
-    const fields: Record<string, string> = {};
+    let activeSession = "";
     let handled = false;
     let failed = false;
     const fail = (status: number, error: string) => {
@@ -651,13 +654,12 @@ export function registerRemoteRoutes<S>(
       failed = true;
       res.status(status).json(status >= 500 ? {} : { error });
     };
-    const bb = Busboy({ headers: req.headers, defParamCharset: "utf8" });
-    bb.on("field", (name, value) => {
-      fields[name] = value;
-    });
-    bb.on("file", (_name, stream, info) => {
+    const onFile = (
+      { name: sentName, stream }: StreamedFile,
+      field: (name: string) => string,
+    ) => {
       handled = true;
-      const sessionId = fields.sessionId;
+      const sessionId = field("sessionId");
       const session = sessions[sessionId];
       if (!session?.isConnected || session.userId !== userId) {
         stream.resume();
@@ -668,12 +670,10 @@ export function registerRemoteRoutes<S>(
             : `${label} connection not established`,
         );
       }
+      activeSession = sessionId;
       touch(sessionId);
-      const dir = fields.path || "/";
-      const name = (fields.fileName || info.filename || "").replace(
-        /[\\/]/g,
-        "",
-      );
+      const dir = field("path") || "/";
+      const name = (field("fileName") || sentName).replace(/[\\/]/g, "");
       if (!name) {
         stream.resume();
         return fail(400, "File name is required");
@@ -686,16 +686,12 @@ export function registerRemoteRoutes<S>(
         },
         (error) => fail(500, message(error, "Upload failed")),
       );
+    };
+    req.on("aborted", () => close(activeSession));
+    receiveUpload(req, res, onFile, (error) => {
+      if (error) fail(400, message(error, "Upload failed"));
+      else if (!handled) fail(400, "No file was sent");
     });
-    bb.on("close", () => {
-      if (!handled) fail(400, "No file was sent");
-    });
-    bb.on("error", (error) => fail(400, message(error, "Upload failed")));
-    req.on("aborted", () => {
-      const session = sessions[fields.sessionId];
-      if (session && session.userId === userId) close(fields.sessionId);
-    });
-    req.pipe(bb);
   });
 }
 

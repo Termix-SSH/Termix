@@ -2,7 +2,7 @@ import { isUtf8 } from "node:buffer";
 import { pipelineWriteToSftp } from "./sftp-pipelined-write.js";
 import { randomUUID } from "node:crypto";
 import type { Express, Request, Response } from "express";
-import Busboy from "busboy";
+import { receiveUpload } from "../../http/streamed-upload.js";
 import type { PluginContext } from "../../plugins/sdk/backend.js";
 import {
   execBuffer,
@@ -1339,13 +1339,7 @@ export function registerFileContentRoutes(
         .json({ error: "Expected multipart/form-data request" });
     }
 
-    let sessionId: string | undefined;
-    let remotePath: string | undefined;
-    let fileName: string | undefined;
-    // Legacy desktop transfers omit this field; browser batches always send a decision.
-    let overwrite = true;
-    // When set, nothing below this folder may be a link (browser batches).
-    let uploadRoot: string | undefined;
+    let handled = false;
     let uploadStartTime: number;
     let resolved = false;
     let requestAborted = false;
@@ -1368,28 +1362,19 @@ export function registerFileContentRoutes(
       if (!res.writableFinished) abortUpload();
     });
 
-    // Browsers send the file name as raw UTF-8; busboy reads latin1 by default.
-    const bb = Busboy({ headers: req.headers, defParamCharset: "utf8" });
+    receiveUpload(
+      req,
+      res,
+      ({ name: fileName, stream: fileStream }, field) => {
+        handled = true;
+        const sessionId = field("sessionId");
+        const remotePath = field("path");
+        // Legacy desktop transfers omit this field; browser batches always send a decision.
+        const overwrite = field("overwrite") !== "false";
+        // When set, nothing below this folder may be a link (browser batches).
+        const uploadRoot = field("uploadRoot");
 
-    bb.on("field", (name: string, value: string) => {
-      if (name === "sessionId") sessionId = value;
-      if (name === "path") remotePath = value;
-      if (name === "overwrite") overwrite = value !== "false";
-      if (name === "uploadRoot") uploadRoot = value;
-    });
-
-    bb.on(
-      "file",
-      (
-        fieldname: string,
-        fileStream: NodeJS.ReadableStream,
-        info: { filename: string; encoding: string; mimeType: string },
-      ) => {
-        fileName = info.filename;
-        // A cut short body fails the part too; bb's error handler answers.
-        fileStream.on("error", () => {});
-
-        if (!sessionId || !remotePath || !fileName) {
+        if (!sessionId || !remotePath) {
           fileStream.resume();
           if (!resolved) {
             resolved = true;
@@ -1574,17 +1559,16 @@ export function registerFileContentRoutes(
             }
           });
       },
-    );
-
-    bb.on("error", (err: Error) => {
-      ctx.log.error("Busboy parse error during stream upload:", err);
-      if (!resolved && !requestAborted) {
+      (err) => {
+        if (err)
+          ctx.log.error("Stream upload body failed to parse:", err as Error);
+        if ((!err && handled) || resolved || requestAborted) return;
         resolved = true;
-        res.status(400).json({ error: "Upload body is not valid" });
-      }
-    });
-
-    req.pipe(bb);
+        res.status(400).json({
+          error: err ? "Upload body is not valid" : "No file was sent",
+        });
+      },
+    );
   });
 
   /**

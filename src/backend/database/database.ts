@@ -11,7 +11,6 @@ import {
 import express from "express";
 import http from "http";
 import https from "https";
-import bodyParser from "body-parser";
 import multer from "multer";
 import cookieParser from "cookie-parser";
 import userRoutes from "./routes/users.js";
@@ -223,8 +222,8 @@ const upload = multer({
 // Skipped for /plugin-api: a plugin router brings its own parsers with its own
 // limit (see plugins/http.ts), and parsing here first would consume the body
 // and silently cap every plugin at this limit instead.
-const coreJsonParser = bodyParser.json({ limit: "2mb" });
-const coreUrlencodedParser = bodyParser.urlencoded({
+const coreJsonParser = express.json({ limit: "2mb" });
+const coreUrlencodedParser = express.urlencoded({
   limit: "2mb",
   extended: true,
 });
