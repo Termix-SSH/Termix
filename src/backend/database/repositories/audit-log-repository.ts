@@ -15,7 +15,11 @@ import {
 } from "drizzle-orm";
 import { auditLogs, settings } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
-import { formatSqlTimestamp, sqlTimestampDaysAgo } from "./sql-timestamp.js";
+import {
+  formatSqlTimestamp,
+  sqlTimestampDaysAgo,
+  toSqlTimestamp,
+} from "./sql-timestamp.js";
 import { databaseLogger } from "../../utils/logger.js";
 import { countValue, insertedId, rowsAffected } from "./mutation-result.js";
 import {
@@ -30,7 +34,7 @@ import {
 export type AuditLogRecord = typeof auditLogs.$inferSelect;
 type NewAuditLogRecord = typeof auditLogs.$inferInsert;
 
-type AuditLogFilters = {
+export type AuditLogFilters = {
   userId?: string;
   action?: string;
   resourceType?: string;
@@ -219,17 +223,27 @@ export class AuditLogRepository {
     };
   }
 
-  /** Rows after an id in id order, for walking the chain. */
+  /** Rows after an id in id order: the chain check, exports, forwarding. */
   async listChainBatch(
     afterId: number,
     limit: number,
+    filters: AuditLogFilters = {},
   ): Promise<AuditLogRecord[]> {
     return this.context.drizzle
       .select()
       .from(auditLogs)
-      .where(gt(auditLogs.id, afterId))
+      .where(and(gt(auditLogs.id, afterId), this.buildWhere(filters)))
       .orderBy(asc(auditLogs.id))
       .limit(limit);
+  }
+
+  /** The newest row's id, or the newest written up to a time. 0 when none. */
+  async lastId(until?: string): Promise<number> {
+    const [row] = await this.context.drizzle
+      .select({ id: max(auditLogs.id) })
+      .from(auditLogs)
+      .where(this.buildWhere({ endDate: until }));
+    return Number(row?.id ?? 0);
   }
 
   async findById(id: number): Promise<AuditLogRecord | null> {
@@ -350,10 +364,14 @@ export class AuditLogRepository {
       conditions.push(eq(auditLogs.success, filters.success));
     }
     if (filters.startDate) {
-      conditions.push(gte(auditLogs.timestamp, filters.startDate));
+      conditions.push(
+        gte(auditLogs.timestamp, toSqlTimestamp(filters.startDate)),
+      );
     }
     if (filters.endDate) {
-      conditions.push(lte(auditLogs.timestamp, filters.endDate));
+      conditions.push(
+        lte(auditLogs.timestamp, toSqlTimestamp(filters.endDate)),
+      );
     }
 
     return conditions.length > 0 ? and(...conditions) : undefined;

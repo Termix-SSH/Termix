@@ -320,6 +320,8 @@
 - Searching credentials no longer crashes when a credential has no username
 - Google Cloud Secret Manager sources sign in with the key file picked in their form instead of always failing
 - Secret source tokens saved by Termix 2.8 leave their old database column once they are moved, instead of failing to on every start
+- The From and To filters of the audit log include entries from the same day and use your own time zone
+- Audit entry times that plugins, exports and collectors get are right on servers that do not run in UTC
 
 ### Removed
 

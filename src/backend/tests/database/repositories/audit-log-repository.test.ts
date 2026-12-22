@@ -307,4 +307,37 @@ describe("AuditLogRepository", () => {
       expect(await countEntries()).toBe(1);
     });
   });
+
+  it("filters by time within one day and finds the newest id", async () => {
+    const repo = await createRepository();
+    expect(await repo.lastId()).toBe(0);
+    for (const hour of ["09", "11", "13"]) {
+      await repo.create({
+        userId: "user-1",
+        username: "alice",
+        action: hour === "11" ? "logout" : "login",
+        resourceType: "user",
+        success: true,
+        timestamp: `2026-12-01 ${hour}:00:00`,
+      });
+    }
+
+    const page = await repo.listPage({
+      filters: {
+        startDate: "2026-12-01T10:00:00.000Z",
+        endDate: "2026-12-01T12:00:00.000Z",
+      },
+      limit: 10,
+      offset: 0,
+    });
+    expect(page.logs.map((row) => row.action)).toEqual(["logout"]);
+
+    expect(await repo.lastId()).toBe(3);
+    expect(await repo.lastId("2026-12-01 11:00:00")).toBe(2);
+    expect(
+      (await repo.listChainBatch(1, 10, { action: "login" })).map(
+        (row) => row.id,
+      ),
+    ).toEqual([3]);
+  });
 });
