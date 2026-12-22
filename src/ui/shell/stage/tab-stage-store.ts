@@ -48,7 +48,8 @@ export function createTabStageStore(): TabStageStore {
       el = document.createElement("div");
       el.style.position = "absolute";
       el.style.inset = "0";
-      el.style.overflow = "hidden";
+      // Hidden can still be scrolled by a jump to something inside.
+      el.style.overflow = "clip";
       if (!ownBackground) el.classList.add(kit.content);
       nodes.set(tabId, el);
     }
