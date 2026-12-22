@@ -138,6 +138,11 @@ function rewrite(dir) {
   }
 }
 rewrite(srcTypes);
+// docs.d.ts imports its page list, which tsc does not copy.
+fs.copyFileSync(
+  path.join(kit, "src/ui/lib/docs-pages.json"),
+  path.join(srcTypes, "ui/lib/docs-pages.json"),
+);
 fs.writeFileSync(
   path.join(outDir, "ui.d.ts"),
   'export * from "./types/src/ui/plugin-host/sdk-ui.js";\n',
