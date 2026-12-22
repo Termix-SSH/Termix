@@ -246,10 +246,7 @@ export async function startLocalSshServer(
   options: { privateTmp?: string } = {},
 ): Promise<LocalSshServer> {
   const tmp = options.privateTmp;
-  // ssh2 makes an ed25519 key it can't read back about once in 256 tries.
-  while (!hostKey || utils.parseKey(hostKey) instanceof Error) {
-    hostKey = utils.generateKeyPairSync("ed25519").private;
-  }
+  hostKey ??= utils.generateKeyPairSync("ed25519").private;
   const commands: string[] = [];
   const stub: LocalSshServer["stub"] = new Map();
   const clients = new Set<{ end: () => void }>();

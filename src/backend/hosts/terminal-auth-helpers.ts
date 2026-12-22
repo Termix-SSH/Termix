@@ -1,5 +1,7 @@
 import dgram from "dgram";
+import { readdirSync } from "fs";
 import net from "net";
+import os from "os";
 import ssh2Pkg, {
   type BaseAgent as BaseAgentType,
   type GetStreamCallback,
@@ -31,6 +33,27 @@ type PortKnockingOptions = {
 
 const sleep: Sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const WINDOWS_PIPES = "\\\\.\\pipe\\";
+
+/**
+ * The named pipe PuTTY's Pageant listens on, `pageant.<user>.<hash>`. Pageant
+ * has one since 0.77. ssh2 dropped the window messages older ones need.
+ */
+export function findPageantPipe(
+  username = os.userInfo().username,
+  listPipes: () => string[] = () => readdirSync(WINDOWS_PIPES),
+): string | null {
+  const prefix = `pageant.${username}.`.toLowerCase();
+  try {
+    const name = listPipes().find((pipe) =>
+      pipe.toLowerCase().startsWith(prefix),
+    );
+    return name ? WINDOWS_PIPES + name : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function resolveAgentSocket(
   sshOptions: HostSshOptions | null | undefined,
 ): Promise<{ socketPath: string } | { error: string }> {
@@ -55,7 +78,17 @@ export async function resolveAgentSocket(
     };
   }
 
-  if (process.platform !== "win32") {
+  if (process.platform === "win32") {
+    if (resolved.toLowerCase() === "pageant") {
+      const pipe = findPageantPipe();
+      return pipe
+        ? { socketPath: pipe }
+        : {
+            error:
+              "Pageant was not found. Start Pageant from PuTTY 0.77 or newer and load your key.",
+          };
+    }
+  } else {
     const { access } = await import("fs/promises");
     try {
       await access(resolved);

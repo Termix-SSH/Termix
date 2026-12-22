@@ -292,6 +292,10 @@
 - On medium width screens, small dashboard and Host metrics cards take half a row instead of a narrow quarter
 - Host metrics card settings and layout templates use section cards with a label column and switches
 - Waking a host before RDP or VNC uses the host's one MAC address and waits until the host answers instead of a fixed time, so Wait time is gone
+- SSH connections use the post-quantum mlkem768x25519-sha256 key exchange when the host has it
+- Hosts that only offer the chacha20-poly1305 cipher connect from a server. The desktop app still can't use it
+- File uploads and downloads over SFTP are faster
+- Logging in with Pageant in the Windows desktop app needs PuTTY 0.77 or newer
 
 ### Fixed
 
@@ -346,6 +350,7 @@
 - RustDesk direct IP sessions no longer end with a bare Offline error
 - In Docker, a new or renewed HTTPS certificate is used right away. The web page stopped answering until the container was restarted, and TRUSTED_PROXIES was forgotten
 - A certificate upload that fails halfway keeps the old certificate and key together
+- Desktop app: hosts that only offer the old diffie-hellman-group1-sha1 key exchange connect
 
 ### Removed
 

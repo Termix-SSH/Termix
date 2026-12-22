@@ -1,4 +1,3 @@
-import crypto from "crypto";
 import { createRequire } from "module";
 import type {
   ConnectConfig,
@@ -9,47 +8,31 @@ import type {
 } from "ssh2";
 
 const nativeRequire = createRequire(import.meta.url);
-const availableCiphers = new Set(crypto.getCiphers());
 
-// Maps SSH cipher names to their OpenSSL equivalents
-const SSH_CIPHER_SSL_NAME: Partial<Record<CipherAlgorithm, string>> = {
-  "chacha20-poly1305@openssh.com": "chacha20",
-  "aes256-gcm@openssh.com": "aes-256-gcm",
-  "aes128-gcm@openssh.com": "aes-128-gcm",
-  "aes256-ctr": "aes-256-ctr",
-  "aes192-ctr": "aes-192-ctr",
-  "aes128-ctr": "aes-128-ctr",
-  "aes256-cbc": "aes-256-cbc",
-  "aes192-cbc": "aes-192-cbc",
-  "aes128-cbc": "aes-128-cbc",
-  "3des-cbc": "des-ede3-cbc",
+// What ssh2 can do on this runtime. It refuses to connect when it is offered
+// anything else, and the desktop app's crypto has fewer algorithms than Node.
+const { SUPPORTED_CIPHER, SUPPORTED_KEX, poly1305Supported } = nativeRequire(
+  "ssh2/lib/protocol/constants.js",
+) as {
+  SUPPORTED_CIPHER: string[];
+  SUPPORTED_KEX: string[];
+  poly1305Supported: boolean;
+};
+const { bindingAvailable } = nativeRequire("ssh2/lib/protocol/crypto.js") as {
+  bindingAvailable: boolean;
 };
 
-// Check if ssh2's native crypto binding is available (needed for chacha20-poly1305)
-let ssh2BindingAvailable = false;
-try {
-  nativeRequire("ssh2/lib/protocol/crypto/build/Release/sshcrypto.node");
-  ssh2BindingAvailable = true;
-} catch {
-  // The pure-JS fallback in ssh2 for chacha20-poly1305@openssh.com is broken and
-  // corrupts the transport: the target sshd aborts the KEX with
-  // "ssh_dispatch_run_fatal: ... incomplete message [preauth]" and the client times out.
-  // A working OpenSSL "chacha20" cipher is NOT sufficient here, only the native
-  // binding (sshcrypto.node) makes chacha20-poly1305 usable. Keep it disabled otherwise
-  // so filterCiphers() drops it and the connection negotiates AES-GCM instead.
-  ssh2BindingAvailable = false;
-}
+const CHACHA = "chacha20-poly1305@openssh.com";
+const MLKEM = "mlkem768x25519-sha256" as KexAlgorithm;
 
 function filterCiphers(list: CipherAlgorithm[]): CipherAlgorithm[] {
   return list.filter((name) => {
-    const sslName = SSH_CIPHER_SSL_NAME[name];
-    if (!sslName) return true;
-    if (!availableCiphers.has(sslName)) return false;
-    // chacha20-poly1305 requires either native binding or working OpenSSL chacha20
-    if (name === "chacha20-poly1305@openssh.com" && !ssh2BindingAvailable) {
+    // ssh2's WASM poly1305 broke the transport on real servers, so chacha20
+    // needs Node's own poly1305 or the native binding.
+    if (name === CHACHA && !poly1305Supported && !bindingAvailable) {
       return false;
     }
-    return true;
+    return SUPPORTED_CIPHER.includes(name);
   });
 }
 
@@ -69,6 +52,8 @@ export function buildSSHAlgorithms(
   allowLegacy: boolean,
 ): NonNullable<ConnectConfig["algorithms"]> {
   const kex: KexAlgorithm[] = [
+    // Post-quantum. Missing from @types/ssh2.
+    MLKEM,
     "curve25519-sha256",
     "curve25519-sha256@libssh.org",
     "ecdh-sha2-nistp521",
@@ -96,7 +81,6 @@ export function buildSSHAlgorithms(
     "hmac-sha2-256",
   ];
   const cipher = filterCiphers([
-    "chacha20-poly1305@openssh.com",
     // ssh2 sizes DH group exchange from the cipher key length. Prefer
     // AES-128-GCM to avoid 8192-bit prime validation on GEX-only hosts.
     "aes128-gcm@openssh.com",
@@ -104,6 +88,8 @@ export function buildSSHAlgorithms(
     "aes256-ctr",
     "aes192-ctr",
     "aes128-ctr",
+    // After AES: it is slower here, and its 512-bit key asks for a huge GEX group.
+    CHACHA,
     "aes256-cbc",
     "aes192-cbc",
     "aes128-cbc",
@@ -117,7 +103,7 @@ export function buildSSHAlgorithms(
   }
 
   return {
-    kex,
+    kex: kex.filter((name) => SUPPORTED_KEX.includes(name)),
     serverHostKey,
     cipher,
     hmac,

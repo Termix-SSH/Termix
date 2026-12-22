@@ -126,6 +126,85 @@ describe("SSH cipher preference", () => {
     }
   });
 
+  // A server that only has the given algorithms; returns what was agreed on.
+  async function negotiate(
+    offered: Record<string, string[]>,
+  ): Promise<{ kex: string; cipher: string; received: number }> {
+    const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+    const size = 3 * 1024 * 1024;
+    const server = new Server(
+      {
+        hostKeys: [privateKey.export({ type: "pkcs1", format: "pem" })],
+        algorithms: offered as never,
+      },
+      (peer) => {
+        peer.on("error", () => {});
+        peer.on("authentication", (auth) => auth.accept());
+        peer.on("session", (accept) =>
+          accept().on("exec", (acceptExec) => {
+            const stream = acceptExec();
+            stream.end(Buffer.alloc(size, 7));
+          }),
+        );
+      },
+    );
+    const client = new Client();
+    try {
+      await new Promise<void>((resolve) =>
+        server.listen(0, "127.0.0.1", resolve),
+      );
+      let agreed = { kex: "", cipher: "" };
+      client.once("handshake", (info) => {
+        agreed = { kex: info.kex, cipher: info.cs.cipher };
+      });
+      await new Promise<void>((resolve, reject) => {
+        client.once("ready", resolve).once("error", reject);
+        client.connect({
+          host: "127.0.0.1",
+          port: (server.address() as net.AddressInfo).port,
+          username: "test",
+          readyTimeout: 5000,
+          algorithms: buildSSHAlgorithms(false),
+        });
+      });
+      const received = await new Promise<number>((resolve, reject) => {
+        client.exec("x", (error, stream) => {
+          if (error) return reject(error);
+          let bytes = 0;
+          stream.on("data", (chunk: Buffer) => (bytes += chunk.length));
+          stream.on("close", () => resolve(bytes));
+        });
+      });
+      return { ...agreed, received };
+    } finally {
+      client.destroy();
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  }
+
+  it("picks the post-quantum key exchange when the server has it", async () => {
+    const result = await negotiate({
+      kex: ["curve25519-sha256", "mlkem768x25519-sha256"],
+    });
+    expect(result.kex).toBe("mlkem768x25519-sha256");
+    expect(result.cipher).toBe("aes128-gcm@openssh.com");
+  });
+
+  it("reaches a server that only has chacha20-poly1305", async () => {
+    const result = await negotiate({
+      cipher: ["chacha20-poly1305@openssh.com"],
+    });
+    expect(result.cipher).toBe("chacha20-poly1305@openssh.com");
+    expect(result.received).toBe(3 * 1024 * 1024);
+  });
+
+  it("prefers AES over chacha20", () => {
+    const cipher = buildSSHAlgorithms(true).cipher as string[];
+    expect(cipher.indexOf("chacha20-poly1305@openssh.com")).toBeGreaterThan(
+      cipher.indexOf("aes128-ctr"),
+    );
+  });
+
   it("keeps legacy algorithms opt-in", () => {
     expect(buildSSHAlgorithms(false).kex).not.toContain(
       "diffie-hellman-group-exchange-sha1",
