@@ -251,6 +251,20 @@ describe("docker console", () => {
       expect(made.end).not.toBeNull();
     });
 
+    it.each(["/web\n", "'/web'\r\n"])(
+      "names the container %j",
+      async (stdout) => {
+        recording.policy = { on: true, required: false, typedKeys: false };
+        const client = new FakeClient([
+          [/inspect --format '{{.Name}}' abc123/, { stdout }],
+          [/which bash/, { stdout: "/bin/bash\n" }],
+        ]);
+        await connect(client);
+        await until(() => recording.made.length === 1);
+        expect(recording.made[0].subject.target).toMatch(/^web on /);
+      },
+    );
+
     it("opens no console that can't be recorded and has to be", async () => {
       recording.require();
       recording.startFails = "diskFull";

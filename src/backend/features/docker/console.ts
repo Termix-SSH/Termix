@@ -46,32 +46,55 @@ interface ConsoleSession {
   runtime: ContainerRuntime;
 }
 
-function shellExists(
+/** What a docker command prints, or nothing when it fails. */
+function outputOf(
   client: Client,
   cli: DockerCli,
-  containerId: string,
-  shell: string,
-): Promise<boolean> {
+  command: string,
+): Promise<string> {
   return new Promise((resolve) => {
-    const run = prepareExec(
-      cli,
-      containerCommand(cli, `exec ${containerId} which ${shell}`),
-    );
+    const run = prepareExec(cli, containerCommand(cli, command));
     client.exec(run.command, (err, stream) => {
-      if (err) return resolve(false);
+      if (err) return resolve("");
       if (run.stdin) stream.write(run.stdin);
       let output = "";
       stream.on("data", (data: Buffer) => {
         output += data.toString();
       });
       stream.on("close", (code: number) =>
-        resolve(code === 0 && output.trim().length > 0),
+        resolve(code === 0 ? output.trim() : ""),
       );
       stream.stderr.on("data", () => {});
       stream.stderr.on("error", () => {});
-      stream.on("error", () => resolve(false));
+      stream.on("error", () => resolve(""));
     });
   });
+}
+
+async function shellExists(
+  client: Client,
+  cli: DockerCli,
+  containerId: string,
+  shell: string,
+): Promise<boolean> {
+  return !!(await outputOf(client, cli, `exec ${containerId} which ${shell}`));
+}
+
+/** The name people know the container by, its short id when that fails. */
+async function containerName(
+  client: Client,
+  cli: DockerCli,
+  containerId: string,
+): Promise<string> {
+  const name = await outputOf(
+    client,
+    cli,
+    `inspect --format '{{.Name}}' ${containerId}`,
+  );
+  // Windows cmd keeps the quotes.
+  return (
+    name.replace(/^'?\/?|'$/g, "").slice(0, 128) || containerId.slice(0, 12)
+  );
 }
 
 async function pickShell(
@@ -247,13 +270,16 @@ export function registerConsole(ctx: PluginContext, log: DockerLogger): void {
         session = current;
 
         const cli = await withSudoPassword(ctx, settings.cli, host.id, host);
-        const shellToUse = await pickShell(client, cli, containerId, shell);
+        const [shellToUse, name] = await Promise.all([
+          pickShell(client, cli, containerId, shell),
+          containerName(client, cli, containerId),
+        ]);
         if (session !== current) return;
 
         const recorder = await recordSocketTerminal(
           {
             hostId: host.id,
-            target: `${containerId.slice(0, 12)} on ${host.name || host.ip}`,
+            target: `${name} on ${host.name || host.ip}`,
             userId,
             protocol: "docker",
             cols,
