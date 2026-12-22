@@ -336,6 +336,7 @@ function FileManagerContent(props: FileManagerProps) {
     <ToolbarSelect
       value={active?.path ?? ""}
       label={t("fileManager.openFiles")}
+      className="min-w-0 shrink"
       onChange={(path) =>
         void showDocument(documents.find((file) => file.path === path) ?? null)
       }
