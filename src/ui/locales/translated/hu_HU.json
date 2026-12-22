@@ -4820,7 +4820,8 @@
             "softKeyboard": "Billentyűzet",
             "paste": "Beillesztés",
             "viewOnly": "Csak megtekintés",
-            "keys": "Billentyűk"
+            "keys": "Billentyűk",
+            "monitors": "Monitorok"
           },
           "hints": {
             "files": "Csak akkor jelenik meg, ha az RDP-meghajtó be van kapcsolva",
@@ -4830,7 +4831,8 @@
             "record": "Egy munkamenet-felvétel indítását vagy leállítását kezdeményezi. Szükséges a Session Recording bővítmény és a beépített motor.",
             "softKeyboard": "Megjeleníti a képernyőbillentyűzetet telefonon vagy táblagépen",
             "viewOnly": "Leállítja az egér és billentyűzet bemenetek küldését, így csak nézhet, anélkül, hogy bármit is módosítana.",
-            "keys": "Rendszerbillentyű, ragadós Ctrl, Alt és Shift, funkcióbillentyűk, Esc, Tab, Home, End, Page Up, Page Down és nyilak"
+            "keys": "Rendszerbillentyű, ragadós Ctrl, Alt és Shift, funkcióbillentyűk, Esc, Tab, Home, End, Page Up, Page Down és nyilak",
+            "monitors": "Váltás a távoli monitorok között"
           },
           "option": "Option",
           "logoffConfirm": "Kijelentkezik ebből a Windows munkamenetből? A mentetlen munka elveszik.",
@@ -4853,10 +4855,21 @@
           "sound": "Hang",
           "choicesReconnect": "Ezek módosítása újracsatlakoztatja a munkamenetet",
           "fullScreen": "Teljes képernyő",
-          "exitFullScreen": "Kilépés a teljes képernyős módból"
+          "exitFullScreen": "Kilépés a teljes képernyős módból",
+          "monitor": "{{number}}. monitor"
         },
         "disabled": "A Távoli asztal kikapcsolva van. Egy rendszergazda bekapcsolhatja a Beállításokban.",
-        "retiredProtocol": "A Termix már nem támogatja ezt a csatlakozástípust. A kiszolgáló és a többi csatlakozása továbbra is működik."
+        "retiredProtocol": "A Termix már nem támogatja ezt a csatlakozástípust. A kiszolgáló és a többi csatlakozása továbbra is működik.",
+        "rustdesk": {
+          "videoUnsupported": "Ez a böngésző nem tudja lejátszani a RustDesk videót. Használjon friss Chrome, Edge, Firefox vagy Safari böngészőt.",
+          "passwordTitle": "RustDesk jelszó",
+          "passwordDescription": "A távoli eszköz jelszót igényel. Ez csak az aktuális munkamenetre érvényes, és nem kerül mentésre.",
+          "passwordWrong": "A jelszó nem lett elfogadva. Próbálja újra.",
+          "codeTitle": "Kétfaktoros kód",
+          "codeDescription": "A távoli eszköznek szüksége van a hitelesítő alkalmazásból származó kódra.",
+          "codeWrong": "A kód nem lett elfogadva. Próbálja újra.",
+          "code": "Kód"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "Megnyitva a Windows Távoli asztalban",
@@ -5040,7 +5053,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Mac képernyőmegosztás",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "Távoli asztal RustDesk-azonosítóval",
+        "rustdesk": {
+          "direct": "Közvetlen IP-hozzáférés",
+          "directDesc": "Csatlakozás a gazdagép címéhez, nem pedig egy RustDesk-azonosító kereséséhez. A közvetlen IP-hozzáférésnek be kell lennie kapcsolva a RustDeskben az adott eszközön.",
+          "allowPlain": "Nem titkosított munkamenetek engedélyezése",
+          "port": "Közvetlen IP-port",
+          "id": "RustDesk-azonosító",
+          "idDesc": "Az azonosító, amely a távoli eszközön futó RustDeskben látható.",
+          "passwordDesc": "A RustDeskben beállított állandó vagy egyszeri jelszó. Hagyja üresen, ha valakinek a távoli eszközön kell elfogadnia a munkamenetet.",
+          "serverDesc": "Hagyja üresen, ha a Távoli asztal adminisztrációs beállításaiban megadott szervert szeretné használni, vagy ha nincs beállítva, akkor a nyilvános RustDesk-szervert.",
+          "idServer": "Azonosítószerver",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "Átjáró szerver",
+          "relayServerPlaceholder": "Azonos, mint az azonosító szerver",
+          "key": "Kulcs",
+          "keyDesc": "A RustDesk szerver nyilvános kulcsa, az id_ed25519.pub fájlból."
+        }
       },
       "onboarding": {
         "guacdTitle": "Távoli asztal beállítása",
@@ -5136,6 +5166,20 @@
           },
           "guacdCheck": {
             "button": "Ellenőrzés"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk azonosító-szerver",
+            "description": "Saját RustDesk azonosító-szerver (hbbs), gazdagépként vagy gazdagép:port formátumban. Hagyd üresen a nyilvános RustDesk szerver használatához. A gazdagépek beállíthatják a sajátjukat.",
+            "placeholder": "rustdesk.pelda.hu"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk továbbító-szerver",
+            "description": "Saját RustDesk továbbító-szerver (hbbr). Hagyd üresen, ha az azonosító-szerver által megadottat szeretnéd használni.",
+            "placeholder": "rustdesk.pelda.hu:21117"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk szerverkulcs",
+            "description": "A RustDesk szervered nyilvános kulcsa, az id_ed25519.pub fájlból. Saját szerver esetén szükséges."
           }
         },
         "host": {
@@ -5256,7 +5300,8 @@
         "connectRdp": "Csatlakozás RDP-vel",
         "connectVnc": "Csatlakozás VNC-vel",
         "connectTelnet": "Csatlakozás Telnet-tel",
-        "connectArd": "Csatlakozás Apple Remote Desktop segítségével"
+        "connectArd": "Csatlakozás Apple Remote Desktop segítségével",
+        "connectRustdesk": "Csatlakozás RustDeskkal"
       },
       "permissions": {
         "sessions": {

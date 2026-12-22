@@ -4932,7 +4932,8 @@
             "softKeyboard": "Clavier",
             "paste": "Coller",
             "viewOnly": "Lecture seule",
-            "keys": "Touches"
+            "keys": "Touches",
+            "monitors": "Écrans"
           },
           "hints": {
             "files": "Apparaît une fois le lecteur RDP activé",
@@ -4942,7 +4943,8 @@
             "record": "Démarrer ou arrêter l'enregistrement de cette session. Nécessite le plugin Enregistrement de session et le moteur intégré.",
             "softKeyboard": "Affiche le clavier à l'écran sur un téléphone ou une tablette",
             "viewOnly": "Arrête l'envoi de votre souris et clavier, vous permettant d'observer sans rien modifier.",
-            "keys": "La touche système, Ctrl collant, Alt et Maj, touches de fonction, Échap, Tab, Début, Fin, Page précédente, Page suivante et flèches"
+            "keys": "La touche système, Ctrl collant, Alt et Maj, touches de fonction, Échap, Tab, Début, Fin, Page précédente, Page suivante et flèches",
+            "monitors": "Basculer entre les écrans distants"
           },
           "option": "Option",
           "logoffConfirm": "Se déconnecter de cette session Windows ? Le travail non enregistré sera perdu.",
@@ -4965,10 +4967,21 @@
           "sound": "Son",
           "choicesReconnect": "La modification de ces paramètres reconnecte la session",
           "fullScreen": "Plein écran",
-          "exitFullScreen": "Quitter le plein écran"
+          "exitFullScreen": "Quitter le plein écran",
+          "monitor": "Écran {{number}}"
         },
         "disabled": "Le Bureau à distance est désactivé. Un administrateur peut l'activer dans les Paramètres.",
-        "retiredProtocol": "Termix ne prend plus en charge ce type de connexion. L'hôte et ses autres connexions fonctionnent toujours."
+        "retiredProtocol": "Termix ne prend plus en charge ce type de connexion. L'hôte et ses autres connexions fonctionnent toujours.",
+        "rustdesk": {
+          "videoUnsupported": "Ce navigateur ne peut pas lire la vidéo RustDesk. Utilisez une version récente de Chrome, Edge, Firefox ou Safari.",
+          "passwordTitle": "Mot de passe RustDesk",
+          "passwordDescription": "L'appareil distant nécessite un mot de passe. Il n'est utilisé que pour cette session et n'est pas sauvegardé.",
+          "passwordWrong": "Ce mot de passe n'a pas été accepté. Réessayez.",
+          "codeTitle": "Code à deux facteurs",
+          "codeDescription": "L'appareil distant a besoin du code de son application d'authentification.",
+          "codeWrong": "Ce code n'a pas été accepté. Réessayez.",
+          "code": "Code"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "Ouvert dans Bureau à distance Windows",
@@ -5152,7 +5165,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Partage d'écran Mac",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "Bureau distant par ID RustDesk",
+        "rustdesk": {
+          "direct": "Accès IP direct",
+          "directDesc": "Se connecter à l'adresse de l'hôte au lieu de rechercher un ID RustDesk. L'accès IP direct doit être activé dans RustDesk sur cet appareil.",
+          "allowPlain": "Autoriser les sessions non chiffrées",
+          "port": "Port IP direct",
+          "id": "ID RustDesk",
+          "idDesc": "L'ID affiché dans RustDesk sur l'appareil distant.",
+          "passwordDesc": "Le mot de passe permanent ou à usage unique défini dans RustDesk. Laissez ce champ vide pour qu'une personne accepte la session sur l'appareil distant.",
+          "serverDesc": "Laissez vide pour utiliser le serveur défini dans les paramètres d'administration du bureau à distance, ou le serveur public RustDesk si aucun n'est défini.",
+          "idServer": "Serveur d'identification",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "Serveur relais",
+          "relayServerPlaceholder": "Identique au serveur d'ID",
+          "key": "Clé",
+          "keyDesc": "La clé publique de votre serveur RustDesk, issue du fichier id_ed25519.pub."
+        }
       },
       "onboarding": {
         "guacdTitle": "Configurer le bureau à distance",
@@ -5248,6 +5278,20 @@
           },
           "guacdCheck": {
             "button": "Vérifier"
+          },
+          "rustdeskIdServer": {
+            "label": "Serveur d'identification RustDesk",
+            "description": "Votre propre serveur d'identification RustDesk (hbbs), sous forme d'hôte ou d'hôte:port. Laissez vide pour utiliser le serveur public RustDesk. Les hôtes peuvent définir le leur.",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "Serveur relais RustDesk",
+            "description": "Votre serveur relais RustDesk (hbbr). Laissez vide pour utiliser celui indiqué par le serveur d'identification.",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "Clé du serveur RustDesk",
+            "description": "La clé publique de votre serveur RustDesk, issue du fichier id_ed25519.pub. Requise avec votre propre serveur."
           }
         },
         "host": {
@@ -5368,7 +5412,8 @@
         "connectRdp": "Se connecter avec RDP",
         "connectVnc": "Se connecter avec VNC",
         "connectTelnet": "Se connecter avec Telnet",
-        "connectArd": "Se connecter avec Apple Remote Desktop"
+        "connectArd": "Se connecter avec Apple Remote Desktop",
+        "connectRustdesk": "Se connecter avec RustDesk"
       },
       "permissions": {
         "sessions": {

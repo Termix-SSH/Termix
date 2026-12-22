@@ -34,6 +34,7 @@ function display(overrides: Partial<GuacamoleDisplayHandle> = {}) {
       closeSoftKeyboard: vi.fn(),
       isSoftKeyboardOpen: () => false,
       setViewOnly: vi.fn(),
+      selectDisplay: vi.fn(),
       ...overrides,
     } satisfies GuacamoleDisplayHandle,
   } as React.RefObject<GuacamoleDisplayHandle>;
@@ -463,5 +464,54 @@ describe("GuacamoleToolbar on a Mac", () => {
     });
     expect(zoom.getAttribute("data-slot")).toBe("button-group");
     expect(zoom.querySelectorAll("button")).toHaveLength(3);
+  });
+
+  it("lists the monitors of a RustDesk device with more than one", async () => {
+    const ref = display();
+    const monitor = (index: number) => ({
+      index,
+      name: "",
+      width: 1920,
+      height: 1080,
+    });
+    const one = render(
+      <GuacamoleToolbar
+        displayRef={ref}
+        protocol="rustdesk"
+        displays={{ current: 0, list: [monitor(0)] }}
+      />,
+    );
+    const name = "remoteDesktop.toolbar.items.monitors";
+    expect(one.queryByRole("button", { name })).toBeNull();
+    one.rerender(
+      <GuacamoleToolbar
+        displayRef={ref}
+        protocol="rustdesk"
+        displays={{ current: 0, list: [monitor(0), monitor(1)] }}
+      />,
+    );
+    fireEvent.keyDown(one.getByRole("button", { name }), { key: "Enter" });
+    const items = await one.findAllByRole("menuitemcheckbox");
+    expect(items.map((item) => item.getAttribute("aria-checked"))).toEqual([
+      "true",
+      "false",
+    ]);
+    fireEvent.click(items[1]);
+    expect(ref.current.selectDisplay).toHaveBeenCalledWith(1);
+    expect(one.queryAllByRole("menuitemcheckbox")).toHaveLength(0);
+  });
+
+  it("leaves out what RustDesk does not have", () => {
+    const { queryByRole } = render(
+      <GuacamoleToolbar displayRef={display()} protocol="rustdesk" />,
+    );
+    for (const item of ["record", "logoff", "files", "spotlight"]) {
+      expect(
+        queryByRole("button", { name: `remoteDesktop.toolbar.items.${item}` }),
+      ).toBeNull();
+    }
+    expect(
+      queryByRole("button", { name: "remoteDesktop.toolbar.items.paste" }),
+    ).not.toBeNull();
   });
 });

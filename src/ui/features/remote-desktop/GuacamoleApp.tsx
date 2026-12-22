@@ -44,6 +44,7 @@ import {
   PLUGIN_ID,
   hostRemoteOptions,
   type Protocol,
+  protocolLabel,
   rdpDomain,
   type RemoteHostLogin,
 } from "./host-remote";
@@ -65,12 +66,21 @@ import { Button } from "@/components/button";
 import { ShieldIcon } from "@/components/icons";
 import { ConnectVerifyPrompt, asksForFactor } from "@/auth/StepUpPrompt";
 import { RemoteLoginPrompt, type PromptedLogin } from "./RemoteLoginPrompt.tsx";
+import {
+  RustdeskLoginPrompt,
+  rustdeskPromptFor,
+  type RustdeskPrompt,
+} from "./RustdeskLoginPrompt.tsx";
+import {
+  supportedRustdeskCodecs,
+  type RustdeskDisplays,
+} from "./rustdesk-video.ts";
 import { useSessionFullscreen } from "./use-session-fullscreen.ts";
 
 interface GuacamoleAppProps {
   hostId?: string;
   tabId?: string;
-  protocol?: "rdp" | "vnc" | "ard" | "telnet";
+  protocol?: Protocol;
   isVisible?: boolean;
   /** A quick-connect host: never saved, so the token is minted from its fields. */
   quickConnectHost?: GuacamoleQuickHost;
@@ -101,6 +111,8 @@ export interface GuacamoleHostConfig {
   password?: string;
   credentialId?: number;
   viewOnly?: boolean;
+  /** A quick-connect RustDesk host's own server and options. */
+  rustdeskFields?: Record<string, string>;
 }
 
 export type GuacamoleQuickHost = GuacamoleHostConfig;
@@ -110,18 +122,23 @@ function savedHostConfig(
   protocol: Protocol | undefined,
 ): GuacamoleHostConfig {
   const options = hostRemoteOptions(host);
+  const connectionType: Protocol =
+    protocol ??
+    (options.enableRdp
+      ? "rdp"
+      : options.enableVnc
+        ? "vnc"
+        : options.enableArd
+          ? "ard"
+          : options.enableRustdesk
+            ? "rustdesk"
+            : "telnet");
+  const byId = connectionType === "rustdesk" && !options.rustdeskDirect;
   return {
     name: host.name ?? undefined,
-    ip: host.ip ?? "",
-    connectionType:
-      protocol ??
-      (options.enableRdp
-        ? "rdp"
-        : options.enableVnc
-          ? "vnc"
-          : options.enableArd
-            ? "ard"
-            : "telnet"),
+    // By ID there is no address to show.
+    ip: (byId && options.rustdeskId) || (host.ip ?? ""),
+    connectionType,
     domain: rdpDomain(host),
     guacamoleConfig: options.guacamoleConfig,
     rdpAutoResize: options.rdpAutoResize,
@@ -202,7 +219,7 @@ interface GuacamoleAppInnerProps {
   hostConfig: GuacamoleHostConfig;
   hostName: string;
   tabId?: string;
-  protocol?: "rdp" | "vnc" | "ard" | "telnet";
+  protocol?: Protocol;
   isVisible: boolean;
   onEditHost?: () => void;
 }
@@ -309,9 +326,8 @@ const GuacamoleAppInner = React.forwardRef<
     );
   }, [allowUpload, t]);
 
-  const resolvedProtocolForConnect = (protocol ??
-    hostConfig.connectionType ??
-    "rdp") as "rdp" | "vnc" | "ard" | "telnet";
+  const resolvedProtocolForConnect: Protocol =
+    protocol ?? hostConfig.connectionType ?? "rdp";
   const needsCredentialPrompt = needsRdpCredentialPrompt({
     protocol: resolvedProtocolForConnect,
     rdpAuthType: hostConfig.rdpAuthType,
@@ -321,6 +337,12 @@ const GuacamoleAppInner = React.forwardRef<
   const [promptedCredentials, setPromptedCredentials] =
     useState<PromptedLogin | null>(null);
   const [promptOpen, setPromptOpen] = useState(needsCredentialPrompt);
+  // RustDesk says it needs a password or a code only after it answered.
+  const [rustdeskPrompt, setRustdeskPrompt] = useState<RustdeskPrompt | null>(
+    null,
+  );
+  const rustdeskLogin = useRef<{ password?: string; code?: string }>({});
+  const [displays, setDisplays] = useState<RustdeskDisplays | null>(null);
   const [choices, setChoices] = useState<SessionChoices>({
     quality: "auto",
     sound: true,
@@ -357,6 +379,27 @@ const GuacamoleAppInner = React.forwardRef<
     setSessionLookup(null);
     setGuacamoleConnectionId(null);
     setError(null);
+    setDisplays(null);
+
+    // A session plays the video itself, so it needs a codec both sides know.
+    const { password, code } = rustdeskLogin.current;
+    const isRustdesk = resolvedProtocolForConnect === "rustdesk";
+    const codecs = isRustdesk ? await supportedRustdeskCodecs() : "";
+    if (stale()) return false;
+    if (isRustdesk && !codecs) {
+      throw new Error(
+        t(
+          window.isSecureContext
+            ? "remoteDesktop.rustdesk.videoUnsupported"
+            : "remoteDesktop.rustdesk.videoNeedsHttps",
+        ),
+      );
+    }
+    const rustdesk = isRustdesk
+      ? { codecs, code, fields: hostConfig.rustdeskFields }
+      : undefined;
+    // A code works once; the password stays for a reconnect.
+    rustdeskLogin.current = { password };
 
     // Outside Electron there is only one backend, so the origin is moot and
     // the API layer ignores it; inside, it decides which backend mints the
@@ -400,7 +443,7 @@ const GuacamoleAppInner = React.forwardRef<
       type: "info",
       stage: "guac_token",
       message: t("remoteDesktop.requestingToken", {
-        type: resolvedProtocolForConnect.toUpperCase(),
+        type: protocolLabel(resolvedProtocolForConnect),
       }),
     });
     // hostId 0 is a quick-connect host: nothing to look up, mint the token
@@ -414,12 +457,13 @@ const GuacamoleAppInner = React.forwardRef<
               hostname: hostConfig.ip,
               port: hostConfig.port,
               username: hostConfig.username,
-              password: hostConfig.password,
+              password: password ?? hostConfig.password,
               credentialId: hostConfig.credentialId,
               viewOnly: hostConfig.viewOnly,
               domain: hostConfig.domain,
               ignoreCert: true,
               guacamoleConfig: hostConfig.guacamoleConfig,
+              rustdesk,
             },
             resolvedOrigin,
           )
@@ -427,10 +471,11 @@ const GuacamoleAppInner = React.forwardRef<
             hostId,
             resolvedOrigin,
             protocol,
-            promptedCredentials ?? undefined,
+            promptedCredentials ?? (password ? { password } : undefined),
             hostConfig.syncId,
             tabId,
             choices,
+            rustdesk,
           );
     if (stale()) return false;
     if (result) {
@@ -561,11 +606,7 @@ const GuacamoleAppInner = React.forwardRef<
     [],
   );
 
-  const typeLabel = (
-    protocol ||
-    hostConfig.connectionType ||
-    "remote"
-  ).toUpperCase();
+  const typeLabel = protocolLabel(resolvedProtocolForConnect);
   const target = [hostConfig.username, hostConfig.ip].filter(Boolean).join("@");
   const connectingText = t("remoteDesktop.connecting", { type: typeLabel });
   const detail = target ? `${typeLabel} | ${target}` : typeLabel;
@@ -582,6 +623,28 @@ const GuacamoleAppInner = React.forwardRef<
             setPromptOpen(false);
           }}
           onCancel={() => setPromptOpen(false)}
+        />
+      </Pane>
+    );
+  }
+
+  if (rustdeskPrompt) {
+    return (
+      <Pane className="relative h-full w-full">
+        <RustdeskLoginPrompt
+          prompt={rustdeskPrompt}
+          onSubmit={(value) => {
+            rustdeskLogin.current =
+              rustdeskPrompt.kind === "code"
+                ? { ...rustdeskLogin.current, code: value }
+                : { password: value };
+            setRustdeskPrompt(null);
+            handleReconnect();
+          }}
+          onCancel={() => {
+            setRustdeskPrompt(null);
+            setEnded(true);
+          }}
         />
       </Pane>
     );
@@ -671,6 +734,7 @@ const GuacamoleAppInner = React.forwardRef<
       {showToolbar && (
         <GuacamoleToolbar
           displayRef={displayRef}
+          displays={displays}
           floating={floatingBar}
           onDisconnect={disconnectSession}
           protocol={resolvedProtocol}
@@ -784,14 +848,21 @@ const GuacamoleAppInner = React.forwardRef<
               setViewOnlySupported(true);
               setViewOnly(on);
             }}
+            onDisplays={setDisplays}
             onLost={handleLost}
             onError={(err) => {
+              const prompt =
+                resolvedProtocol === "rustdesk" ? rustdeskPromptFor(err) : null;
+              if (prompt) {
+                setRustdeskPrompt(prompt);
+                return;
+              }
               // The first error says why; a later generic one must not hide it.
               setConnectionError((shown) => shown ?? err);
               addLog({ type: "error", stage: "error", message: err });
             }}
             onStageChange={(stage) => {
-              const type = resolvedProtocol.toUpperCase();
+              const type = protocolLabel(resolvedProtocol);
               switch (stage) {
                 case "guac_connecting":
                   addLog({

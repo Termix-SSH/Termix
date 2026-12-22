@@ -2,6 +2,7 @@
 import type Guacamole from "guacamole-common-js";
 import type { ConnectionStage } from "@/types/connection-log";
 import type { GuacamoleConnectionConfig } from "./guacamole-display-socket.ts";
+import type { RustdeskDisplays } from "./rustdesk-video";
 
 export interface GuacamoleDisplayHandle {
   disconnect: () => void;
@@ -21,6 +22,8 @@ export interface GuacamoleDisplayHandle {
   isSoftKeyboardOpen: () => boolean;
   /** Asks the server to drop or pass this session's input again. */
   setViewOnly: (on: boolean) => void;
+  /** Shows another monitor of a RustDesk device. */
+  selectDisplay: (index: number) => void;
 }
 
 export type GuacamoleTouchMode = "touchscreen" | "touchpad";
@@ -36,6 +39,8 @@ export interface GuacamoleDisplayProps {
   onFilesystem?: (filesystem: Guacamole.Object | null) => void;
   /** The server's view only state for this session. */
   onViewOnlyChange?: (on: boolean) => void;
+  /** The monitors a RustDesk device has. */
+  onDisplays?: (displays: RustdeskDisplays) => void;
   onDropFiles?: (files: File[]) => void;
   onDropUnavailable?: () => void;
   onStageChange?: (stage: ConnectionStage) => void;

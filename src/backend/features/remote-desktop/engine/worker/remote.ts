@@ -32,6 +32,9 @@ export class Settings {
 /** The address Quick Connect checked; dialed instead of the name. */
 export const DIAL_ADDRESS_SETTING = "termix-dial-address";
 
+/** "true" when a user typed the RustDesk servers in Quick Connect. */
+export const TYPED_SERVERS_SETTING = "termix-typed-servers";
+
 /** Where to open the connection. TLS and logins still use the host name. */
 export function dialHost(s: Settings): string {
   return s.get(DIAL_ADDRESS_SETTING) || s.get("hostname");
@@ -59,6 +62,9 @@ export interface RemoteHost {
   audio(rate: number, channels: number, pcm: Uint8Array): void;
 }
 
+/** The argv name a browser that lost video frames asks for a new picture with. */
+export const REFRESH_ARGUMENT = "rustdesk-refresh";
+
 export interface RemoteClient {
   start(): void;
   mouse(x: number, y: number, mask: number): void;
@@ -68,7 +74,7 @@ export interface RemoteClient {
   clipboard(text: string): void;
   /** Extra instructions a user joining a running session needs. */
   joined?(user: string): string;
-  /** A named value the owner sent with argv. */
+  /** A named value a user sent with argv. */
   argument?(name: string, value: string): void;
   stop(): void;
 }

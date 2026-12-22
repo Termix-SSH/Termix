@@ -4708,7 +4708,8 @@
             "softKeyboard": "Papan Ketik",
             "paste": "Tempel",
             "viewOnly": "Hanya lihat",
-            "keys": "Tombol"
+            "keys": "Tombol",
+            "monitors": "Monitor"
           },
           "hints": {
             "files": "Muncul setelah drive RDP diaktifkan",
@@ -4718,7 +4719,8 @@
             "record": "Memulai atau menghentikan rekaman sesi ini. Membutuhkan plugin Session Recording dan mesin bawaan.",
             "softKeyboard": "Menampilkan papan ketik layar pada ponsel atau tablet",
             "viewOnly": "Berhenti mengirim input mouse dan keyboard, sehingga Anda bisa menonton tanpa mengubah apa pun.",
-            "keys": "Tombol sistem, Ctrl lengket, Alt dan Shift, tombol fungsi, Esc, Tab, Home, End, Page Up, Page Down, dan panah"
+            "keys": "Tombol sistem, Ctrl lengket, Alt dan Shift, tombol fungsi, Esc, Tab, Home, End, Page Up, Page Down, dan panah",
+            "monitors": "Beralih antar monitor jarak jauh"
           },
           "option": "Opsi",
           "logoffConfirm": "Keluar dari sesi Windows ini? Pekerjaan yang belum disimpan akan hilang.",
@@ -4741,10 +4743,21 @@
           "sound": "Suara",
           "choicesReconnect": "Mengubah ini akan menyambungkan ulang sesi",
           "fullScreen": "Layar penuh",
-          "exitFullScreen": "Keluar dari layar penuh"
+          "exitFullScreen": "Keluar dari layar penuh",
+          "monitor": "Monitor {{number}}"
         },
         "disabled": "Remote Desktop dimatikan. Admin dapat mengaktifkannya di Pengaturan.",
-        "retiredProtocol": "Termix tidak lagi mendukung jenis koneksi ini. Host dan koneksi lainnya tetap berfungsi."
+        "retiredProtocol": "Termix tidak lagi mendukung jenis koneksi ini. Host dan koneksi lainnya tetap berfungsi.",
+        "rustdesk": {
+          "videoUnsupported": "Browser ini tidak dapat memutar video RustDesk. Gunakan Chrome, Edge, Firefox, atau Safari versi terbaru.",
+          "passwordTitle": "Kata sandi RustDesk",
+          "passwordDescription": "Perangkat jarak jauh memerlukan kata sandi. Kata sandi ini hanya digunakan untuk sesi ini dan tidak disimpan.",
+          "passwordWrong": "Kata sandi tersebut tidak diterima. Coba lagi.",
+          "codeTitle": "Kode dua faktor",
+          "codeDescription": "Perangkat jarak jauh memerlukan kode dari aplikasi autentikatornya.",
+          "codeWrong": "Kode tersebut tidak diterima. Coba lagi.",
+          "code": "Kode"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "Dibuka di Windows Remote Desktop",
@@ -4928,7 +4941,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Berbagi Layar Mac",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "Desktop jarak jauh melalui ID RustDesk",
+        "rustdesk": {
+          "direct": "Akses IP langsung",
+          "directDesc": "Hubungkan ke alamat host alih-alih mencari ID RustDesk. Akses IP langsung harus diaktifkan di RustDesk pada perangkat tersebut.",
+          "allowPlain": "Izinkan sesi tanpa enkripsi",
+          "port": "Port IP langsung",
+          "id": "ID RustDesk",
+          "idDesc": "ID yang ditampilkan di RustDesk pada perangkat jarak jauh.",
+          "passwordDesc": "Kata sandi permanen atau sekali pakai yang diatur di RustDesk. Kosongkan jika ingin seseorang menerima sesi di perangkat jarak jauh.",
+          "serverDesc": "Kosongkan untuk menggunakan server yang diatur di pengaturan admin Desktop Jarak Jauh, atau server RustDesk publik jika tidak ada yang diatur.",
+          "idServer": "Server ID",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "Server relay",
+          "relayServerPlaceholder": "Sama seperti server ID",
+          "key": "Kunci",
+          "keyDesc": "Kunci publik server RustDesk Anda, dari id_ed25519.pub."
+        }
       },
       "onboarding": {
         "guacdTitle": "Siapkan desktop jarak jauh",
@@ -5024,6 +5054,20 @@
           },
           "guacdCheck": {
             "button": "Periksa"
+          },
+          "rustdeskIdServer": {
+            "label": "Server ID RustDesk",
+            "description": "Server ID RustDesk (hbbs) Anda sendiri, sebagai host atau host:port. Kosongkan untuk menggunakan server RustDesk publik. Host dapat mengaturnya sendiri.",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "Server relay RustDesk",
+            "description": "Server relay RustDesk (hbbr) Anda. Kosongkan untuk menggunakan yang ditentukan oleh server ID.",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "Kunci server RustDesk",
+            "description": "Kunci publik server RustDesk Anda, dari id_ed25519.pub. Diperlukan saat menggunakan server Anda sendiri."
           }
         },
         "host": {
@@ -5144,7 +5188,8 @@
         "connectRdp": "Sambungkan dengan RDP",
         "connectVnc": "Sambungkan dengan VNC",
         "connectTelnet": "Sambungkan dengan Telnet",
-        "connectArd": "Hubungkan dengan Apple Remote Desktop"
+        "connectArd": "Hubungkan dengan Apple Remote Desktop",
+        "connectRustdesk": "Sambungkan dengan RustDesk"
       },
       "permissions": {
         "sessions": {

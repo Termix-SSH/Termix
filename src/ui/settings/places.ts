@@ -460,7 +460,14 @@ export const PLACES: PlaceDef[] = [
         feature: "remote-desktop",
         scope: "admin",
         headingKey: "settings.connections.remoteDesktop",
-        advanced: ["useGuacd", "guacdUrl", "guacdCheck"],
+        advanced: [
+          "useGuacd",
+          "guacdUrl",
+          "guacdCheck",
+          "rustdeskIdServer",
+          "rustdeskRelayServer",
+          "rustdeskKey",
+        ],
       },
       {
         feature: "docker",

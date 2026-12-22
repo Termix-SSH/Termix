@@ -65,6 +65,7 @@ describe("Quick Connect protocols", () => {
         "rdp",
         "vnc",
         "ard",
+        "rustdesk",
         "telnet",
         "ftp",
         "webdav",
@@ -88,6 +89,7 @@ describe("Quick Connect protocols", () => {
     ["rdp", "rdp"],
     ["vnc", "vnc"],
     ["ard", "ard"],
+    ["rustdesk", "rustdesk"],
     ["telnet", "telnet"],
     ["ftp", "files"],
     ["webdav", "files"],
@@ -124,6 +126,25 @@ describe("Quick Connect protocols", () => {
       key: "https",
       labelKey: "file-manager:webdav.https",
       defaultValue: "true",
+    });
+  });
+
+  it("asks RustDesk for an ID and password, its own server is optional", () => {
+    const { quickConnect } = listHostProtocols().find(
+      (entry) => entry.id === "rustdesk",
+    )!;
+    expect(quickConnect).toMatchObject({
+      noPort: true,
+      noUsername: true,
+      addressLabelKey: "remote-desktop:hosts.rustdesk.quickAddress",
+      addressHintKey: "remote-desktop:hosts.rustdesk.quickAddressHint",
+    });
+    expect(quickConnect!.fields!.length).toBeGreaterThan(0);
+    expect(quickConnect!.fields!.every((field) => field.advanced)).toBe(true);
+    const host = quickHost("rustdesk", { rustdeskIdServer: "10.0.0.9" });
+    expect(quickConnectGuacHost(host as never, "rustdesk")).toMatchObject({
+      connectionType: "rustdesk",
+      rustdeskFields: { rustdeskIdServer: "10.0.0.9" },
     });
   });
 

@@ -4820,7 +4820,8 @@
             "softKeyboard": "Klaviatuur",
             "paste": "Kleebi",
             "viewOnly": "Ainult vaatamine",
-            "keys": "Klahvid"
+            "keys": "Klahvid",
+            "monitors": "Monitorid"
           },
           "hints": {
             "files": "Näidatakse, kui RDP draiv on sisse lülitatud",
@@ -4830,7 +4831,8 @@
             "record": "Alustab või peatab selle sessiooni salvestamist. Vajab Session Recording pluginat ja sisseehitatud mootorit.",
             "softKeyboard": "Kuvab ekraaniklaviatuuri telefonis või tahvelarvutis",
             "viewOnly": "Lõpetab hiire ja klaviatuuri sisendi saatmise, nii et saate vaadata ilma midagi muutmata.",
-            "keys": "Süsteemiklahv, kleepuv Ctrl, Alt ja Shift, funktsiooniklahvid, Esc, Tab, Home, End, Page Up, Page Down ja nooleklahvid"
+            "keys": "Süsteemiklahv, kleepuv Ctrl, Alt ja Shift, funktsiooniklahvid, Esc, Tab, Home, End, Page Up, Page Down ja nooleklahvid",
+            "monitors": "Lülita kaugmonitorite vahel"
           },
           "option": "Option",
           "logoffConfirm": "Kas soovid sellest Windowsi sessioonist välja logida? Salvestamata töö kaob.",
@@ -4853,10 +4855,21 @@
           "sound": "Heli",
           "choicesReconnect": "Nende muutmine ühendab sessiooni uuesti",
           "fullScreen": "Täisekraan",
-          "exitFullScreen": "Välju täisekraanist"
+          "exitFullScreen": "Välju täisekraanist",
+          "monitor": "Monitor {{number}}"
         },
         "disabled": "Kaugtöölaud on väljas lülitatud. Haldaja saab selle Sätted menüüst sisse lülitada.",
-        "retiredProtocol": "Termix ei toeta enam seda ühenduse tüüpi. Host ja selle teised ühendused töötavad endiselt."
+        "retiredProtocol": "Termix ei toeta enam seda ühenduse tüüpi. Host ja selle teised ühendused töötavad endiselt.",
+        "rustdesk": {
+          "videoUnsupported": "See brauser ei toeta RustDeski videot. Kasuta uut Chrome'i, Edge'i, Firefoxit või Safari.",
+          "passwordTitle": "RustDeski parool",
+          "passwordDescription": "Kaugseade nõuab parooli. Seda kasutatakse ainult selle sessiooni jaoks ja seda ei salvestata.",
+          "passwordWrong": "Seda parooli ei aktsepteeritud. Proovi uuesti.",
+          "codeTitle": "Kaheastmeline kood",
+          "codeDescription": "Kaugseade vajab autentimise rakmusest saadud koodi.",
+          "codeWrong": "Seda koodi ei aktsepteeritud. Proovi uuesti.",
+          "code": "Kood"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "Avatud Windowsi Kaugtöölaual",
@@ -5040,7 +5053,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Maci ekraanijagamine",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "Kauglaud RustDesk ID kaudu",
+        "rustdesk": {
+          "direct": "Otsene IP ligipääs",
+          "directDesc": "Ühenda otse hosti aadressiga, mitte RustDesk-i ID-d otsides. Selle seadme RustDesk-is peab olema lubatud otse IP-ühendus.",
+          "allowPlain": "Luba krüpteerimata seansid",
+          "port": "Otse IP-port",
+          "id": "RustDesk-i ID",
+          "idDesc": "ID, mis kuvatakse kaugseadme RustDesk-is.",
+          "passwordDesc": "RustDesk-is määratud püsiv või ühekordne parool. Jäta tühjaks, kui keegi peab seansi kinnitama kaugseadmes.",
+          "serverDesc": "Jäta tühjaks, et kasutada Kaugtöölaua haldusseadetes määratud serverit või avalikku RustDesk-i serverit, kui ühtegi ei ole määratud.",
+          "idServer": "ID-server",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "Edasiasumise server",
+          "relayServerPlaceholder": "Sama mis ID-server",
+          "key": "Võti",
+          "keyDesc": "Teie RustDesk-serveri avalik võti, failist id_ed25519.pub."
+        }
       },
       "onboarding": {
         "guacdTitle": "Kaugtöölaua seadistamine",
@@ -5136,6 +5166,20 @@
           },
           "guacdCheck": {
             "button": "Kontrolli"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID-server",
+            "description": "Sinu enda RustDesk ID-server (hbbs) hostina või host:portina. Jäta tühjaks, et kasutada avalikku RustDesk serverit. Hostid saavad määrata oma.",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk edastusserver",
+            "description": "Sinu RustDesk edastusserver (hbbr). Jäta tühjaks, et kasutada ID-serveri poolt määratud.",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk serveri võti",
+            "description": "Sinu RustDesk serveri avalik võti, failist id_ed25519.pub. Nõutav oma serveri kasutamisel."
           }
         },
         "host": {
@@ -5256,7 +5300,8 @@
         "connectRdp": "Ühendu RDP-ga",
         "connectVnc": "Ühendu VNC-ga",
         "connectTelnet": "Ühendu Telnetiga",
-        "connectArd": "Ühendu Apple Remote Desktopiga"
+        "connectArd": "Ühendu Apple Remote Desktopiga",
+        "connectRustdesk": "Ühendu RustDeski kaudu"
       },
       "permissions": {
         "sessions": {

@@ -2,15 +2,15 @@ import type { PluginManifest } from "../../plugins/manifest.js";
 
 /**
  * Same id, version and contributions the Remote Desktop plugin had, less
- * RustDesk and Moonlight. Their tabs, protocols and hidden host fields stay so
- * saved hosts keep that data and open to a plain message.
+ * Moonlight. Its tab, protocol and hidden host fields stay so saved hosts
+ * keep that data and open to a plain message.
  */
 export const manifest: PluginManifest = {
   id: "remote-desktop",
   name: "Remote Desktop",
   version: "1.4.5",
   description:
-    "RDP, VNC, Apple Remote Desktop and Telnet sessions in your browser, with clipboard, file transfer, sharing and recording.",
+    "RDP, VNC, Apple Remote Desktop, RustDesk and Telnet sessions in your browser, with clipboard, file transfer, sharing and recording.",
   author: {
     name: "Termix",
   },
@@ -21,6 +21,7 @@ export const manifest: PluginManifest = {
   icon: "Monitor",
   features: [
     "RDP, VNC, Apple Remote Desktop and Telnet from any browser, with nothing else to install",
+    "RustDesk devices by ID through your own or the public RustDesk server, or by direct IP",
     "Tabs and split screen like any other session",
     "Clipboard sync, audio, printing and file transfer through RDP drives",
     "Jump host support",
@@ -116,7 +117,7 @@ export const manifest: PluginManifest = {
       service: "sessions.live",
       version: "1.1.0",
       permission: "remote-desktop.sessions",
-      names: ["rdp", "vnc", "ard", "telnet"],
+      names: ["rdp", "vnc", "ard", "telnet", "rustdesk"],
     },
     {
       service: "remote-desktop.console",
@@ -263,6 +264,32 @@ export const manifest: PluginManifest = {
           type: "custom",
           component: "guacdCheck",
           requires: "useGuacd",
+        },
+        {
+          key: "rustdeskIdServer",
+          type: "string",
+          labelKey: "settings.admin.rustdeskIdServer.label",
+          descriptionKey: "settings.admin.rustdeskIdServer.description",
+          placeholderKey: "settings.admin.rustdeskIdServer.placeholder",
+          requires: "enabled",
+          default: "",
+        },
+        {
+          key: "rustdeskRelayServer",
+          type: "string",
+          labelKey: "settings.admin.rustdeskRelayServer.label",
+          descriptionKey: "settings.admin.rustdeskRelayServer.description",
+          placeholderKey: "settings.admin.rustdeskRelayServer.placeholder",
+          requires: "enabled",
+          default: "",
+        },
+        {
+          key: "rustdeskKey",
+          type: "string",
+          labelKey: "settings.admin.rustdeskKey.label",
+          descriptionKey: "settings.admin.rustdeskKey.description",
+          requires: "enabled",
+          default: "",
         },
         {
           key: "hostGuacd",

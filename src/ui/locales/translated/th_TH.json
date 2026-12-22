@@ -4708,7 +4708,8 @@
             "softKeyboard": "คีย์บอร์ด",
             "paste": "วาง",
             "viewOnly": "ดูเท่านั้น",
-            "keys": "ปุ่มพิเศษ"
+            "keys": "ปุ่มพิเศษ",
+            "monitors": "หน้าจอ"
           },
           "hints": {
             "files": "แสดงเมื่อเปิดไดรฟ์ RDP แล้ว",
@@ -4718,7 +4719,8 @@
             "record": "เริ่มหรือหยุดการบันทึกเซสชันนี้ จำเป็นต้องใช้ปลั๊กอิน Session Recording และเอนจินในตัว",
             "softKeyboard": "แสดงคีย์บอร์ดบนหน้าจอสำหรับโทรศัพท์หรือแท็บเล็ต",
             "viewOnly": "หยุดส่งการคลิกเมาส์และการพิมพ์คีย์บอร์ด เพื่อให้คุณสามารถดูได้โดยไม่มีการเปลี่ยนแปลงใดๆ",
-            "keys": "ปุ่มระบบ, Ctrl แบบค้าง, Alt, Shift, ปุ่มฟังก์ชัน, Esc, Tab, Home, End, Page Up, Page Down และลูกศร"
+            "keys": "ปุ่มระบบ, Ctrl แบบค้าง, Alt, Shift, ปุ่มฟังก์ชัน, Esc, Tab, Home, End, Page Up, Page Down และลูกศร",
+            "monitors": "สลับระหว่างหน้าจอระยะไกล"
           },
           "option": "Option",
           "logoffConfirm": "ต้องการออกจากระบบ Windows นี้หรือไม่ งานที่ยังไม่ได้บันทึกจะสูญหาย",
@@ -4741,10 +4743,21 @@
           "sound": "เสียง",
           "choicesReconnect": "การเปลี่ยนแปลงเหล่านี้จะเชื่อมต่อเซสชันใหม่",
           "fullScreen": "เต็มหน้าจอ",
-          "exitFullScreen": "ออกจากโหมดเต็มหน้าจอ"
+          "exitFullScreen": "ออกจากโหมดเต็มหน้าจอ",
+          "monitor": "หน้าจอที่ {{number}}"
         },
         "disabled": "Remote Desktop ถูกปิดใช้งาน ผู้ดูแลระบบสามารถเปิดใช้งานได้ในส่วนการตั้งค่า",
-        "retiredProtocol": "Termix ไม่รองรับประเภทการเชื่อมต่อนี้แล้ว โฮสต์และการเชื่อมต่ออื่นๆ ยังคงใช้งานได้"
+        "retiredProtocol": "Termix ไม่รองรับประเภทการเชื่อมต่อนี้แล้ว โฮสต์และการเชื่อมต่ออื่นๆ ยังคงใช้งานได้",
+        "rustdesk": {
+          "videoUnsupported": "เบราว์เซอร์นี้ไม่สามารถเล่นวิดีโอ RustDesk ได้ กรุณาใช้ Chrome, Edge, Firefox หรือ Safari เวอร์ชันล่าสุด",
+          "passwordTitle": "รหัสผ่าน RustDesk",
+          "passwordDescription": "อุปกรณ์ระยะไกลต้องการรหัสผ่าน รหัสผ่านนี้จะใช้เฉพาะในเซสชันนี้และไม่ถูกบันทึกไว้",
+          "passwordWrong": "รหัสผ่านนี้ไม่ถูกต้อง กรุณาลองอีกครั้ง",
+          "codeTitle": "รหัสยืนยันสองขั้นตอน",
+          "codeDescription": "อุปกรณ์ระยะไกลต้องการรหัสจากแอปยืนยันตัวตน",
+          "codeWrong": "รหัสนี้ไม่ถูกต้อง กรุณาลองอีกครั้ง",
+          "code": "รหัส"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "เปิดใน Windows Remote Desktop แล้ว",
@@ -4928,7 +4941,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Mac Screen Sharing",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "เดสก์ท็อประยะไกลผ่าน ID ของ RustDesk",
+        "rustdesk": {
+          "direct": "เข้าถึงผ่าน IP โดยตรง",
+          "directDesc": "เชื่อมต่อไปยังที่อยู่โฮสต์แทนการค้นหา ID ของ RustDesk ต้องเปิดใช้งานการเข้าถึงผ่าน IP โดยตรงใน RustDesk ของอุปกรณ์นั้น",
+          "allowPlain": "อนุญาตเซสชันที่ไม่มีการเข้ารหัส",
+          "port": "พอร์ต IP โดยตรง",
+          "id": "ID ของ RustDesk",
+          "idDesc": "ID ที่แสดงใน RustDesk บนอุปกรณ์ระยะไกล",
+          "passwordDesc": "รหัสผ่านถาวรหรือรหัสผ่านครั้งเดียวที่ตั้งค่าใน RustDesk ทิ้งว่างไว้หากต้องการให้ผู้อื่นยอมรับเซสชันบนอุปกรณ์ระยะไกล",
+          "serverDesc": "ทิ้งว่างไว้เพื่อใช้เซิร์ฟเวอร์ที่ตั้งค่าไว้ในหน้าการตั้งค่าผู้ดูแลระบบของเดสก์ท็อประยะไกล หรือใช้เซิร์ฟเวอร์สาธารณะของ RustDesk หากไม่ได้ตั้งค่าไว้",
+          "idServer": "เซิร์ฟเวอร์ ID",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "เซิร์ฟเวอร์รีเลย์",
+          "relayServerPlaceholder": "เหมือนกับเซิร์ฟเวอร์ ID",
+          "key": "คีย์",
+          "keyDesc": "คีย์สาธารณะของเซิร์ฟเวอร์ RustDesk จากไฟล์ id_ed25519.pub"
+        }
       },
       "onboarding": {
         "guacdTitle": "ตั้งค่าเดสก์ท็อประยะไกล",
@@ -5024,6 +5054,20 @@
           },
           "guacdCheck": {
             "button": "ตรวจสอบ"
+          },
+          "rustdeskIdServer": {
+            "label": "เซิร์ฟเวอร์ ID ของ RustDesk",
+            "description": "เซิร์ฟเวอร์ ID ของ RustDesk (hbbs) ของคุณ ในรูปแบบโฮสต์หรือโฮสต์:พอร์ต ปล่อยว่างเพื่อใช้เซิร์ฟเวอร์สาธารณะของ RustDesk โฮสต์สามารถตั้งค่าของตัวเองได้",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "เซิร์ฟเวอร์รีเลย์ของ RustDesk",
+            "description": "เซิร์ฟเวอร์รีเลย์ของ RustDesk (hbbr) ของคุณ ปล่อยว่างเพื่อใช้ค่าที่เซิร์ฟเวอร์ ID ระบุ",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "คีย์เซิร์ฟเวอร์ของ RustDesk",
+            "description": "คีย์สาธารณะของเซิร์ฟเวอร์ RustDesk ของคุณ จากไฟล์ id_ed25519.pub จำเป็นต้องใช้เมื่อใช้เซิร์ฟเวอร์ของตัวเอง"
           }
         },
         "host": {
@@ -5144,7 +5188,8 @@
         "connectRdp": "เชื่อมต่อด้วย RDP",
         "connectVnc": "เชื่อมต่อด้วย VNC",
         "connectTelnet": "เชื่อมต่อด้วย Telnet",
-        "connectArd": "เชื่อมต่อด้วย Apple Remote Desktop"
+        "connectArd": "เชื่อมต่อด้วย Apple Remote Desktop",
+        "connectRustdesk": "เชื่อมต่อด้วย RustDesk"
       },
       "permissions": {
         "sessions": {

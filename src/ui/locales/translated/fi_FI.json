@@ -4820,7 +4820,8 @@
             "softKeyboard": "Näppäimistö",
             "paste": "Liitä",
             "viewOnly": "Vain katselu",
-            "keys": "Näppäimet"
+            "keys": "Näppäimet",
+            "monitors": "Näytöt"
           },
           "hints": {
             "files": "Näytetään, kun RDP-levy on käytössä",
@@ -4830,7 +4831,8 @@
             "record": "Aloittaa tai lopettaa tämän istunnon nauhoituksen. Vaatii Session Recording -liitännäisen ja sisäänrakennetun moottorin.",
             "softKeyboard": "Näyttää ruutunäppäimistön puhelimessa tai tabletissa",
             "viewOnly": "Lopettaa hiiren ja näppäimistön syötteiden lähettämisen, jotta voit seurata etätyöpöytää muuttamatta mitään.",
-            "keys": "Järjestelmän näppäin, tahmea Ctrl, Alt ja Shift, toimintonäppäimet, Esc, Tab, Home, End, Page Up, Page Down ja nuolinäppäimet"
+            "keys": "Järjestelmän näppäin, tahmea Ctrl, Alt ja Shift, toimintonäppäimet, Esc, Tab, Home, End, Page Up, Page Down ja nuolinäppäimet",
+            "monitors": "Vaihda etänäytön näyttöjen välillä"
           },
           "option": "Option",
           "logoffConfirm": "Kirjaudu ulos tästä Windows-istunnosta? Tallentamaton työ istunnossa menetetään.",
@@ -4853,10 +4855,21 @@
           "sound": "Ääni",
           "choicesReconnect": "Näiden muuttaminen muodostaa yhteyden uudelleen",
           "fullScreen": "Koko näyttö",
-          "exitFullScreen": "Poistu koko näytöstä"
+          "exitFullScreen": "Poistu koko näytöstä",
+          "monitor": "Näyttö {{number}}"
         },
         "disabled": "Etätyöpöytä on poissa käytöstä. Ylläpitäjä voi ottaa sen käyttöön Asetuksista.",
-        "retiredProtocol": "Termix ei enää tue tätä yhteystyyppiä. Isäntä ja sen muut yhteydet toimivat edelleen."
+        "retiredProtocol": "Termix ei enää tue tätä yhteystyyppiä. Isäntä ja sen muut yhteydet toimivat edelleen.",
+        "rustdesk": {
+          "videoUnsupported": "Tämä selain ei tue RustDeskin videota. Käytä uusinta Chromea, Edgeta, Firefoxia tai Safariä.",
+          "passwordTitle": "RustDeskin salasana",
+          "passwordDescription": "Etälaitteelta vaaditaan salasana. Sitä käytetään vain tämän istunnon aikana, eikä sitä tallenneta.",
+          "passwordWrong": "Salasanaa ei hyväksytty. Yritä uudelleen.",
+          "codeTitle": "Kaksivaiheinen koodi",
+          "codeDescription": "Kohdelaitteen tarvitsee koodin todennussovelluksesta.",
+          "codeWrong": "Koodia ei hyväksytty. Yritä uudelleen.",
+          "code": "Koodi"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "Avattu Windowsin etätyöpöydässä",
@@ -5040,7 +5053,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Macin näytön jakaminen",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "Etätyöpöytä RustDesk-tunnuksella",
+        "rustdesk": {
+          "direct": "Suora IP-yhteys",
+          "directDesc": "Yhdistä suoraan isäntäosoitteeseen RustDesk-tunnuksen sijasta. Suora IP-yhteys on oltava käytössä RustDeskissä kyseisellä laitteella.",
+          "allowPlain": "Salli salaamattomat istunnot",
+          "port": "Suora IP-portti",
+          "id": "RustDesk-tunnus",
+          "idDesc": "Tunnus, joka näkyy RustDeskissä etälaitteella.",
+          "passwordDesc": "RustDeskissä määritetty pysyvä tai kertakäyttöinen salasana. Jätä tyhjäksi, jotta joku voi hyväksyä istunnon etälaitteella.",
+          "serverDesc": "Jätä tyhjäksi käyttääksesi Etätyöpöytä-asetuksissa määritettyä palvelinta tai julkista RustDesk-palvelinta, jos palvelinta ei ole määritetty.",
+          "idServer": "Tunnuspalvelin",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "Välityspalvelin",
+          "relayServerPlaceholder": "Sama kuin ID-palvelin",
+          "key": "Avain",
+          "keyDesc": "RustDesk-palvelimesi julkinen avain, tiedostosta id_ed25519.pub."
+        }
       },
       "onboarding": {
         "guacdTitle": "Määritä etätyöpöytä",
@@ -5136,6 +5166,20 @@
           },
           "guacdCheck": {
             "button": "Tarkista"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk-ID-palvelin",
+            "description": "Oma RustDesk-ID-palvelimesi (hbbs) isäntänä tai isäntä:portti. Jätä tyhjäksi käyttääksesi julkista RustDesk-palvelinta. Isännät voivat määrittää oman.",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk-välityspalvelin",
+            "description": "RustDesk-välityspalvelimesi (hbbr). Jätä tyhjäksi käyttääksesi ID-palvelimen määrittämää.",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk-palvelimen avain",
+            "description": "RustDesk-palvelimesi julkinen avain, tiedostosta id_ed25519.pub. Tarvitaan oman palvelimen käytössä."
           }
         },
         "host": {
@@ -5256,7 +5300,8 @@
         "connectRdp": "Yhdistä RDP:llä",
         "connectVnc": "Yhdistä VNC:llä",
         "connectTelnet": "Yhdistä Telnetillä",
-        "connectArd": "Yhdistä Apple Remote Desktopilla"
+        "connectArd": "Yhdistä Apple Remote Desktopilla",
+        "connectRustdesk": "Yhdistä RustDeskin kautta"
       },
       "permissions": {
         "sessions": {

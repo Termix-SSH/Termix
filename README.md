@@ -39,7 +39,7 @@ Termix is a free and open source server management app you host yourself. Think 
 
 - SSH into them, split the screen, and run the same command on a bunch of hosts at once
 - Browse, edit and move files, even straight from one server to another
-- Open remote desktop sessions over RDP or VNC right in the browser
+- Open remote desktop sessions over RDP, VNC or RustDesk right in the browser
 - Manage Docker containers and compose stacks
 - Set up SSH tunnels and keep an eye on CPU, memory and disk, with alerts when something goes down
 - Share hosts with your team, with users, roles and SSO
@@ -88,7 +88,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 
 - SSH terminal with split screen, snippets, macros, history and typing to many hosts at once
 - File manager over SFTP, FTP, WebDAV and SMB, with an editor
-- Remote desktop over RDP, VNC and Telnet right in the browser
+- Remote desktop over RDP, VNC, RustDesk and Telnet right in the browser
 - Docker containers, images, volumes, networks and stacks
 - SSH tunnels, host stats, online status and alerts
 - Saved credentials and keys, Tailscale SSH, OPKSSH, Warpgate and SSH certificate (Vault, OpenBao, step-ca) logins, and sharing hosts with users and roles

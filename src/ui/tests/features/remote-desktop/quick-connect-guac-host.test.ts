@@ -70,3 +70,30 @@ describe("quickConnectGuacHost credential", () => {
     expect(host.password).toBeUndefined();
   });
 });
+
+describe("quickConnectGuacHost RustDesk", () => {
+  it("carries the ID, password and own server", () => {
+    expect(
+      quickConnectGuacHost({
+        id: "quick-connect-1",
+        name: "422251264",
+        ip: "422251264",
+        pluginSettings: {
+          "remote-desktop": { enableRustdesk: true, rustdeskPort: 21118 },
+        },
+        quickConnectLogin: {
+          protocol: "rustdesk",
+          username: "",
+          password: "pw",
+          fields: { rustdeskIdServer: "10.0.0.9" },
+        },
+      }),
+    ).toMatchObject({
+      ip: "422251264",
+      connectionType: "rustdesk",
+      port: 21118,
+      password: "pw",
+      rustdeskFields: { rustdeskIdServer: "10.0.0.9" },
+    });
+  });
+});

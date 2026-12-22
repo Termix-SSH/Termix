@@ -4960,7 +4960,8 @@
             "softKeyboard": "Keyboard",
             "paste": "Paste",
             "viewOnly": "View only",
-            "keys": "Keys"
+            "keys": "Keys",
+            "monitors": "Monitors"
           },
           "hints": {
             "files": "Shows once the RDP drive is on",
@@ -4970,7 +4971,8 @@
             "record": "Starts or stops a recording of this session. Needs the Session Recording plugin and the built-in engine.",
             "softKeyboard": "Shows the on-screen keyboard on a phone or tablet",
             "viewOnly": "Stops sending your mouse and keyboard, so you can watch without changing anything.",
-            "keys": "The system key, sticky Ctrl, Alt and Shift, function keys, Esc, Tab, Home, End, Page Up, Page Down and arrows"
+            "keys": "The system key, sticky Ctrl, Alt and Shift, function keys, Esc, Tab, Home, End, Page Up, Page Down and arrows",
+            "monitors": "Switch between the remote monitors"
           },
           "option": "Option",
           "logoffConfirm": "Sign out of this Windows session? Unsaved work in it is lost.",
@@ -4994,10 +4996,22 @@
           "choicesReconnect": "Changing these reconnects the session",
           "fullScreen": "Full screen",
           "exitFullScreen": "Leave full screen",
-          "disconnect": "Disconnect"
+          "disconnect": "Disconnect",
+          "monitor": "Monitor {{number}}"
         },
         "disabled": "Remote Desktop is turned off. An admin can turn it on in Settings.",
-        "retiredProtocol": "Termix no longer supports this connection type. The host and its other connections still work."
+        "retiredProtocol": "Termix no longer supports this connection type. The host and its other connections still work.",
+        "rustdesk": {
+          "videoUnsupported": "This browser can not play RustDesk video. Use a recent Chrome, Edge, Firefox or Safari.",
+          "passwordTitle": "RustDesk password",
+          "passwordDescription": "The remote device needs a password. It is used for this session only and is not saved.",
+          "passwordWrong": "That password was not accepted. Try again.",
+          "codeTitle": "Two factor code",
+          "codeDescription": "The remote device needs the code from its authenticator app.",
+          "codeWrong": "That code was not accepted. Try again.",
+          "code": "Code",
+          "videoNeedsHttps": "Browsers only play RustDesk video over HTTPS. Open Termix with an https address, or use the desktop app"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "Opened in Windows Remote Desktop",
@@ -5181,7 +5195,27 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Mac Screen Sharing",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "Remote desktop by RustDesk ID",
+        "rustdesk": {
+          "direct": "Direct IP access",
+          "directDesc": "Connect to the host address instead of looking up a RustDesk ID. Direct IP access must be on in RustDesk on that device.",
+          "allowPlain": "Allow unencrypted sessions",
+          "unencryptedNote": "RustDesk does not encrypt direct IP sessions, so they are refused unless this is on. Only use it over a network you trust, such as a VPN.",
+          "port": "Direct IP port",
+          "id": "RustDesk ID",
+          "idDesc": "The ID shown in RustDesk on the remote device.",
+          "passwordDesc": "The permanent or one time password set in RustDesk. Leave it empty to have someone accept the session on the remote device.",
+          "serverDesc": "Leave empty to use the server set in the Remote Desktop admin settings, or the public RustDesk server when none is set.",
+          "idServer": "ID server",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "Relay server",
+          "relayServerPlaceholder": "Same as the ID server",
+          "key": "Key",
+          "keyDesc": "The public key of your RustDesk server, from id_ed25519.pub.",
+          "quickAddress": "RustDesk ID or address",
+          "quickAddressHint": "An address connects by direct IP"
+        }
       },
       "onboarding": {
         "guacdTitle": "Set up remote desktop",
@@ -5277,6 +5311,20 @@
           },
           "guacdCheck": {
             "button": "Check"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID server",
+            "description": "Your own RustDesk ID server (hbbs), as host or host:port. Leave empty to use the public RustDesk server. Hosts can set their own.",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk relay server",
+            "description": "Your RustDesk relay server (hbbr). Leave empty to use what the ID server says.",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk server key",
+            "description": "The public key of your RustDesk server, from id_ed25519.pub. Needed with your own server."
           }
         },
         "host": {
@@ -5397,7 +5445,8 @@
         "connectRdp": "Connect with RDP",
         "connectVnc": "Connect with VNC",
         "connectTelnet": "Connect with Telnet",
-        "connectArd": "Connect with Apple Remote Desktop"
+        "connectArd": "Connect with Apple Remote Desktop",
+        "connectRustdesk": "Connect with RustDesk"
       },
       "permissions": {
         "sessions": {

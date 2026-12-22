@@ -4820,7 +4820,8 @@
             "softKeyboard": "Клавиатура",
             "paste": "Поставяне",
             "viewOnly": "Само за преглед",
-            "keys": "Клавиши"
+            "keys": "Клавиши",
+            "monitors": "Монитори"
           },
           "hints": {
             "files": "Показва се, когато RDP дискът е включен",
@@ -4830,7 +4831,8 @@
             "record": "Стартира или спира запис на тази сесия. Изисква плъгина Session Recording и вградения двигател.",
             "softKeyboard": "Показва екранната клавиатура на телефон или таблет",
             "viewOnly": "Спира изпращането на действията на мишката и клавиатурата, за да можете да наблюдавате, без да променяте нищо.",
-            "keys": "Системният клавиш, залепващ Ctrl, Alt и Shift, функционални клавиши, Esc, Tab, Home, End, Page Up, Page Down и стрелки"
+            "keys": "Системният клавиш, залепващ Ctrl, Alt и Shift, функционални клавиши, Esc, Tab, Home, End, Page Up, Page Down и стрелки",
+            "monitors": "Превключване между отдалечените монитори"
           },
           "option": "Option",
           "logoffConfirm": "Да излезете от тази Windows сесия? Несохранената работа в нея ще се загуби.",
@@ -4853,10 +4855,21 @@
           "sound": "Звук",
           "choicesReconnect": "Промяната на тези опции прекъсва сесията",
           "fullScreen": "Цял екран",
-          "exitFullScreen": "Изход от цял екран"
+          "exitFullScreen": "Изход от цял екран",
+          "monitor": "Монитор {{number}}"
         },
         "disabled": "Remote Desktop е изключен. Администратор може да го включи в Настройките.",
-        "retiredProtocol": "Termix вече не поддържа този тип връзка. Хостът и другите му връзки продължават да работят."
+        "retiredProtocol": "Termix вече не поддържа този тип връзка. Хостът и другите му връзки продължават да работят.",
+        "rustdesk": {
+          "videoUnsupported": "Този браузър не поддържа видео от RustDesk. Използвайте последна версия на Chrome, Edge, Firefox или Safari.",
+          "passwordTitle": "Парола за RustDesk",
+          "passwordDescription": "Отдалеченото устройство изисква парола. Тя се използва само за тази сесия и не се запазва.",
+          "passwordWrong": "Това пароле не беше прието. Опитайте отново.",
+          "codeTitle": "Двустепенен код",
+          "codeDescription": "Удаленото устройство се нуждае от кода от приложението за автентикация.",
+          "codeWrong": "Този код не беше приет. Опитайте отново.",
+          "code": "Код"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "Отворено в Windows Remote Desktop",
@@ -5040,7 +5053,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Споделяне на екран на Mac",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "Удален плот чрез RustDesk ID",
+        "rustdesk": {
+          "direct": "Директен достъп чрез IP",
+          "directDesc": "Свържете се директно с адреса на хоста, вместо да търсите RustDesk ID. Директният достъп чрез IP трябва да е включен в RustDesk на това устройство.",
+          "allowPlain": "Разреши незашифрани сесии",
+          "port": "Порт за директен IP достъп",
+          "id": "RustDesk ID",
+          "idDesc": "ID, показан в RustDesk на отдалеченото устройство.",
+          "passwordDesc": "Постоянната или еднократната парола, зададена в RustDesk. Оставете празно, за да приеме сесията някой на отдалеченото устройство.",
+          "serverDesc": "Оставете празно, за да използвате сървъра, зададен в настройките за администриране на Remote Desktop, или публичния RustDesk сървър, ако не е зададен такъв.",
+          "idServer": "ID сървър",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "Релей сървър",
+          "relayServerPlaceholder": "Същият като ID сървъра",
+          "key": "Ключ",
+          "keyDesc": "Публичният ключ на вашия RustDesk сървър, от id_ed25519.pub."
+        }
       },
       "onboarding": {
         "guacdTitle": "Настройка на отдалечен работен плот",
@@ -5136,6 +5166,20 @@
           },
           "guacdCheck": {
             "button": "Проверка"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID сървър",
+            "description": "Вашият собствен RustDesk ID сървър (hbbs), като хост или хост:порт. Оставете празно, за да използвате публичния RustDesk сървър. Хостовете могат да зададат свой собствен.",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk relay сървър",
+            "description": "Вашият RustDesk relay сървър (hbbr). Оставете празно, за да използвате това, което посочва ID сървърът.",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "Ключ на RustDesk сървъра",
+            "description": "Публичният ключ на вашия RustDesk сървър, от id_ed25519.pub. Необходим при използване на собствен сървър."
           }
         },
         "host": {
@@ -5256,7 +5300,8 @@
         "connectRdp": "Свързване чрез RDP",
         "connectVnc": "Свързване чрез VNC",
         "connectTelnet": "Свързване чрез Telnet",
-        "connectArd": "Свързване чрез Apple Remote Desktop"
+        "connectArd": "Свързване чрез Apple Remote Desktop",
+        "connectRustdesk": "Свързване с RustDesk"
       },
       "permissions": {
         "sessions": {

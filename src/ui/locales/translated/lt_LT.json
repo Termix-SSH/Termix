@@ -5044,7 +5044,8 @@
             "softKeyboard": "Klaviatūra",
             "paste": "Įklijuoti",
             "viewOnly": "Tik peržiūra",
-            "keys": "Raktai"
+            "keys": "Raktai",
+            "monitors": "Monitoriai"
           },
           "hints": {
             "files": "Rodoma tik įjungus RDP diską",
@@ -5054,7 +5055,8 @@
             "record": "Pradeda arba sustabdo šios sesijos įrašymą. Reikalingas Session Recording priedas ir integruota variklio sistema.",
             "softKeyboard": "Rodo ekraninę klaviatūrą telefone ar planšetiniame kompiuteryje",
             "viewOnly": "Nustoja siųsti pelės ir klaviatūros įvesčius, kad galėtumėte stebėti nieko nekeisdami.",
-            "keys": "Sistemos raktai, lipnus Ctrl, Alt ir Shift, funkcijos raktai, Esc, Tab, Home, End, Page Up, Page Down ir rodyklės"
+            "keys": "Sistemos raktai, lipnus Ctrl, Alt ir Shift, funkcijos raktai, Esc, Tab, Home, End, Page Up, Page Down ir rodyklės",
+            "monitors": "Perjungti tarp nuotolinių monitorių"
           },
           "option": "Option",
           "logoffConfirm": "Atsijungti nuo šios Windows sesijos? Neišsaugotas darbas bus prarastas.",
@@ -5077,10 +5079,21 @@
           "sound": "Garsas",
           "choicesReconnect": "Keičiant šiuos nustatymus, sesija bus perkrauta",
           "fullScreen": "Visas ekranas",
-          "exitFullScreen": "Išeiti iš viso ekrano"
+          "exitFullScreen": "Išeiti iš viso ekrano",
+          "monitor": "Monitorius {{number}}"
         },
         "disabled": "Nuotolinis darbalaukis išjungtas. Administratorius gali jį įjungti „Nustatymuose“.",
-        "retiredProtocol": "Termix nebegalioja šio tipo ryšio. Hostas ir kiti jo ryšiai vis dar veikia."
+        "retiredProtocol": "Termix nebegalioja šio tipo ryšio. Hostas ir kiti jo ryšiai vis dar veikia.",
+        "rustdesk": {
+          "videoUnsupported": "Šis naršyklė negali atkurti RustDesk vaizdo. Naudokite naujausią Chrome, Edge, Firefox arba Safari.",
+          "passwordTitle": "RustDesk slaptažodis",
+          "passwordDescription": "Nuotoliniam įrenginiui reikia slaptažodžio. Jis naudojamas tik šiai sesijai ir nėra išsaugomas.",
+          "passwordWrong": "Šis slaptažodis nebuvo priimtas. Bandykite dar kartą.",
+          "codeTitle": "Dviejų faktorių kodas",
+          "codeDescription": "Nuotoliniam įrenginiui reikia kodo iš autentifikatoriaus programėlės.",
+          "codeWrong": "Šis kodas nebuvo priimtas. Bandykite dar kartą.",
+          "code": "Kodas"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "Atidaryta „Windows Remote Desktop“",
@@ -5264,7 +5277,24 @@
         "tabArd": "Apple nuotolinis darbalaukis",
         "appleScreenSharing": "Mac ekrano bendrinimas",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "Nuotolinis darbalaukis per RustDesk ID",
+        "rustdesk": {
+          "direct": "Tiesioginis IP prieiga",
+          "directDesc": "Jungtis prie hosto adreso, o ne ieškant RustDesk ID. Tiesioginė IP prieiga turi būti įjungta RustDesk tame įrenginyje.",
+          "allowPlain": "Leisti nesifrizuotas sesijas",
+          "port": "Tiesioginio IP prievadas",
+          "id": "RustDesk ID",
+          "idDesc": "ID, rodomas RustDesk nuotoliniame įrenginyje.",
+          "passwordDesc": "Pastovus arba vienkartinis slaptažodis, nustatytas RustDesk. Palikite tuščią, kad kas nors priimtų sesiją nuotoliniame įrenginyje.",
+          "serverDesc": "Palikite tuščią, kad būtų naudojamas serveris, nustatytas Nuotolinio darbalaukio administratoriaus nustatymuose, arba viešasis RustDesk serveris, jei niekas nenustatyta.",
+          "idServer": "ID serveris",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "Tarpinis serveris",
+          "relayServerPlaceholder": "Toks pats kaip ID serveris",
+          "key": "Raktas",
+          "keyDesc": "Jūsų RustDesk serverio viešasis raktas, iš id_ed25519.pub."
+        }
       },
       "onboarding": {
         "guacdTitle": "Sukonfigūruoti nuotolinį darbalaukį",
@@ -5360,6 +5390,20 @@
           },
           "guacdCheck": {
             "button": "Patikrinti"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID serveris",
+            "description": "Jūsų pats valdomas RustDesk ID serveris (hbbs), nurodomas kaip hostas arba hostas:portas. Palikite tuščią, kad būtų naudojamas viešasis RustDesk serveris. Hostai gali nustatyti savo.",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk perdavimo serveris",
+            "description": "Jūsų RustDesk perdavimo serveris (hbbr). Palikite tuščią, kad būtų naudojama ID serverio nurodyta reikšmė.",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk serverio raktas",
+            "description": "Jūsų RustDesk serverio viešasis raktas, iš id_ed25519.pub failo. Būtinas naudojant savo serverį."
           }
         },
         "host": {
@@ -5480,7 +5524,8 @@
         "connectRdp": "Prisijungti per RDP",
         "connectVnc": "Prisijungti per VNC",
         "connectTelnet": "Prisijungti per Telnet",
-        "connectArd": "Prisijungti per Apple Remote Desktop"
+        "connectArd": "Prisijungti per Apple Remote Desktop",
+        "connectRustdesk": "Prisijungti per RustDesk"
       },
       "permissions": {
         "sessions": {

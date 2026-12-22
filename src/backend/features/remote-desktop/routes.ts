@@ -35,6 +35,7 @@ import {
   REMOTE_PROTOCOLS,
   type RemoteProtocol,
 } from "./host-settings.js";
+import { rustdeskSettings, typedRustdesk } from "./rustdesk-settings.js";
 import { withSessionChoices } from "./session-choices.js";
 import { errorMessage, type RemoteDesktopLogger } from "./log.js";
 import {
@@ -178,7 +179,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    * /plugin-api/remote-desktop/live-sessions:
    *   get:
    *     summary: List my open remote desktop sessions
-   *     description: The caller's RDP, VNC and Telnet sessions that are open on the server now.
+   *     description: The caller's RDP, VNC, Telnet and RustDesk sessions that are open on the server now.
    *     tags:
    *       - Remote Desktop
    *     responses:
@@ -378,9 +379,10 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *             properties:
    *               type:
    *                 type: string
-   *                 enum: [rdp, vnc, ard, telnet]
+   *                 enum: [rdp, vnc, ard, telnet, rustdesk]
    *               hostname:
    *                 type: string
+   *                 description: The address, or for RustDesk the device ID.
    *               port:
    *                 type: integer
    *               username:
@@ -389,6 +391,22 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *                 type: string
    *               domain:
    *                 type: string
+   *               rustdeskIdServer:
+   *                 type: string
+   *                 description: RustDesk only. Your own ID server; blank uses the admin's or the public one.
+   *               rustdeskRelayServer:
+   *                 type: string
+   *               rustdeskKey:
+   *                 type: string
+   *               rustdeskAllowPlain:
+   *                 type: boolean
+   *                 description: RustDesk only. Accept a direct session the device does not encrypt.
+   *               rustdeskCodecs:
+   *                 type: string
+   *                 description: RustDesk only. Video codecs the browser can decode, comma separated.
+   *               promptedCode:
+   *                 type: string
+   *                 description: RustDesk only. The device's two factor code.
    *     responses:
    *       200:
    *         description: The encrypted token.
@@ -423,7 +441,8 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
         }
         if (!isRemoteProtocol(type)) {
           return res.status(400).json({
-            error: "Invalid connection type. Must be rdp, vnc, ard or telnet",
+            error:
+              "Invalid connection type. Must be rdp, vnc, ard, telnet or rustdesk",
           });
         }
         const options: Record<string, unknown> = {};
@@ -434,7 +453,15 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
           if (value !== "auto") options[key] = value;
         }
         const host = String(hostname);
-        const address = await typedAddress(host);
+        const rustdesk =
+          type === "rustdesk"
+            ? await typedRustdesk(
+                host.trim(),
+                Number(port) || DEFAULT_PORT.rustdesk,
+                raw,
+              )
+            : null;
+        const address = rustdesk ? host : await typedAddress(host);
         let otherHostsAllowed = true;
         // guacd dials these itself, so they get the same check.
         for (const key of ["gateway-hostname", "sftp-hostname"]) {
@@ -443,7 +470,11 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
             otherHostsAllowed &&= await typedAddressAllowed(String(other));
           }
         }
-        if (!address || !otherHostsAllowed) {
+        if (
+          !address ||
+          !otherHostsAllowed ||
+          (type === "rustdesk" && !rustdesk)
+        ) {
           return res
             .status(400)
             .json({ error: "Quick Connect cannot reach this address" });
@@ -503,7 +534,24 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
 
         let token: string;
         const owner = userId ? { userId } : undefined;
-        if (type === "rdp") {
+        if (rustdesk) {
+          const viewOnly = options[VIEW_ONLY_SETTING];
+          token = tokens.createRustdeskToken(
+            {
+              ...(await rustdeskSettings(
+                ctx,
+                rustdesk.target,
+                pass,
+                raw,
+                options,
+              )),
+              ...rustdesk.guard,
+              ...(viewOnly ? { [VIEW_ONLY_SETTING]: viewOnly } : {}),
+            },
+            undefined,
+            owner,
+          );
+        } else if (type === "rdp") {
           token = tokens.createRdpToken(
             host,
             user,
@@ -564,7 +612,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    * /plugin-api/remote-desktop/connect-host/{hostId}:
    *   post:
    *     summary: Mint a connection token for a saved host
-   *     description: Resolves the host's RDP, VNC, ARD or Telnet login for the caller (a shared recipient gets only what was shared with them), opens a jump tunnel when the host has jump hosts, and returns an encrypted guacamole-lite token.
+   *     description: Resolves the host's RDP, VNC, ARD, Telnet or RustDesk login for the caller (a shared recipient gets only what was shared with them), opens a jump tunnel when the host has jump hosts, and returns an encrypted guacamole-lite token.
    *     tags:
    *       - Remote Desktop
    *     security:
@@ -583,13 +631,19 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *             properties:
    *               protocol:
    *                 type: string
-   *                 enum: [rdp, vnc, ard, telnet]
+   *                 enum: [rdp, vnc, ard, telnet, rustdesk]
    *               promptedUsername:
    *                 type: string
    *               promptedPassword:
    *                 type: string
    *               promptedDomain:
    *                 type: string
+   *               promptedCode:
+   *                 type: string
+   *                 description: RustDesk only. The device's two factor code.
+   *               rustdeskCodecs:
+   *                 type: string
+   *                 description: RustDesk only. Video codecs the browser can decode, comma separated.
    *               tabInstanceId:
    *                 type: string
    *               quality:
@@ -598,7 +652,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *                 description: Picture quality for this session only.
    *               sound:
    *                 type: boolean
-   *                 description: false turns RDP sound off for this session only.
+   *                 description: false turns RDP or RustDesk sound off for this session only.
    *     responses:
    *       200:
    *         description: The token and the id to look the session up by.
@@ -672,12 +726,15 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
 
         const promptForLogin =
           protocol === "rdp" && target.auth.authType === "none";
+        const isRustdesk = protocol === "rustdesk";
         const username = promptForLogin
           ? String(body.promptedUsername || "")
           : target.auth.username;
-        const password = promptForLogin
-          ? String(body.promptedPassword || "")
-          : target.auth.password;
+        // A RustDesk device says itself when it wants another password.
+        const password =
+          promptForLogin || (isRustdesk && body.promptedPassword)
+            ? String(body.promptedPassword || "")
+            : target.auth.password;
         const domain = resolveRdpDomain(
           target.auth.authType,
           body.promptedDomain,
@@ -689,9 +746,13 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
           (settings[PORT_KEY[protocol]] as number) || DEFAULT_PORT[protocol];
         const termixConnectId = crypto.randomUUID();
         const cleanups: Array<() => void> = [];
-        const jumpHosts = target.host.jumpHosts;
+        // By ID the relay is dialed, never the device itself.
+        const jumpHosts =
+          isRustdesk && !settings.rustdeskDirect ? [] : target.host.jumpHosts;
         const recordings = await deps.recordings();
+        // RustDesk video stays encoded, which a recording can not play.
         const recordingForced =
+          !isRustdesk &&
           !!recordings?.isForced &&
           (await recordings.isForced(hostId).catch(() => false));
         // guacd can't record VNC, so a required recording keeps VNC in the
@@ -702,7 +763,9 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
           !guacdOverrides.guacdHost &&
           !guacdOverrides.guacdPort;
         const viaGuacd =
-          !keepBuiltin && hostUsesGuacd(deps.engineMode(), guacdOverrides);
+          !isRustdesk &&
+          !keepBuiltin &&
+          hostUsesGuacd(deps.engineMode(), guacdOverrides);
         // The built-in engine speaks Apple's login itself; only guacd needs
         // the macOS banner proxy.
         const needsVncProxy =
@@ -762,6 +825,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
 
         // guacd never recorded VNC here; the built-in engine does.
         const recordingEnabled =
+          !isRustdesk &&
           ((protocol !== "vnc" && protocol !== "ard") || !viaGuacd) &&
           !!recordings &&
           (recordingForced ||
@@ -836,6 +900,17 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
             recording,
             termixMeta,
           );
+        } else if (isRustdesk) {
+          token = tokens.createRustdeskToken(
+            await rustdeskSettings(
+              ctx,
+              { ...settings, hostname, port },
+              password,
+              body,
+              guacConfig,
+            ),
+            termixMeta,
+          );
         } else {
           token = tokens.createTelnetToken(
             hostname,
@@ -851,7 +926,10 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
           action: `${protocol}_connect`,
           resourceType: "host",
           resourceId: String(hostId),
-          resourceName: `${hostname}:${port}`,
+          resourceName:
+            isRustdesk && !settings.rustdeskDirect
+              ? settings.rustdeskId
+              : `${hostname}:${port}`,
           success: true,
         });
 
@@ -1024,7 +1102,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *         name: protocol
    *         schema:
    *           type: string
-   *           enum: [rdp, vnc, ard, telnet]
+   *           enum: [rdp, vnc, ard, telnet, rustdesk]
    *     responses:
    *       200:
    *         description: The status.
@@ -1036,6 +1114,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
       const enabled = await deps.enabled();
       let guacd = deps.guacd();
       let overrides: { guacdHost?: string; guacdPort?: number } = {};
+      const rustdesk = req.query.protocol === "rustdesk";
       if (req.query.hostId !== undefined) {
         const userId = actor(ctx, res);
         if (!userId) return;
@@ -1066,7 +1145,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
           port: overrides.guacdPort || guacd.port,
         };
       }
-      if (!hostUsesGuacd(deps.engineMode(), overrides)) {
+      if (rustdesk || !hostUsesGuacd(deps.engineMode(), overrides)) {
         // Old clients gate on guacd.status, so the built-in engine reports
         // itself as a connected guacd.
         return res.json({

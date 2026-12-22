@@ -80,7 +80,7 @@ describe(`${manifest.id} activate`, () => {
     expect(app.registered.actions()).toEqual([]);
   });
 
-  it("adds RDP, VNC, ARD and Telnet as host protocols while turned on", async () => {
+  it("adds RDP, VNC, ARD, RustDesk and Telnet as host protocols while turned on", async () => {
     rendered = await renderWithApp(plugin, {
       manifest,
       locales,
@@ -90,16 +90,17 @@ describe(`${manifest.id} activate`, () => {
       expect(rendered!.registered.hostProtocols().sort()).toEqual([
         "ard",
         "rdp",
+        "rustdesk",
         "telnet",
         "vnc",
       ]),
     );
     expect(rendered.registered.hostActions().map((a) => a.id)).toEqual(
-      expect.arrayContaining(["rdp", "vnc", "ard", "telnet"]),
+      expect.arrayContaining(["rdp", "vnc", "ard", "rustdesk", "telnet"]),
     );
   });
 
-  it("opens hosts saved with RustDesk or Moonlight to a plain message", async () => {
+  it("lists RustDesk on a host saved with it, and Moonlight on none", async () => {
     rendered = await renderWithApp(plugin, {
       manifest,
       locales,
@@ -108,26 +109,21 @@ describe(`${manifest.id} activate`, () => {
     await vi.waitFor(() =>
       expect(rendered!.registered.hostProtocols().length).toBeGreaterThan(0),
     );
-    expect(rendered.registered.hostProtocols()).not.toContain("rustdesk");
     expect(rendered.registered.hostProtocols()).not.toContain("moonlight");
     expect(rendered.registered.tabs()).toEqual(
       expect.arrayContaining(["rustdesk", "moonlight"]),
     );
-    const ids = (host: unknown) =>
-      rendered!.registered.hostActionsFor(host).map((a) => a.id);
-    const old = {
-      id: "1",
-      pluginSettings: { "remote-desktop": { enableRustdesk: true } },
-    };
-    // Cut protocols stay out of the host menus, even on hosts saved with them.
-    expect(ids(old)).not.toContain("rustdesk");
-    expect(
-      ids({
-        id: "3",
-        pluginSettings: { "remote-desktop": { enableMoonlight: true } },
-      }),
-    ).not.toContain("moonlight");
-    expect(ids({ id: "2", pluginSettings: {} })).not.toContain("rustdesk");
+    const ids = (settings: Record<string, unknown>) =>
+      rendered!.registered
+        .hostActionsFor({
+          id: "1",
+          pluginSettings: { "remote-desktop": settings },
+        })
+        .map((a) => a.id);
+    expect(ids({ enableRustdesk: true })).toContain("rustdesk");
+    expect(ids({})).not.toContain("rustdesk");
+    // Hosts saved with Moonlight keep it out of their menu.
+    expect(ids({ enableMoonlight: true })).not.toContain("moonlight");
   });
 
   it("offers no way in while an admin has turned it off", async () => {

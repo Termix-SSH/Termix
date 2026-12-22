@@ -7,6 +7,7 @@ const FIRST = [
   "rdp",
   "vnc",
   "ard",
+  "rustdesk",
   "telnet",
   "files",
   "docker",

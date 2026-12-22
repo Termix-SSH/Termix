@@ -3,7 +3,7 @@ import { isElectron } from "@/lib/electron";
 import { resolveRemoteHostId } from "@/lib/remote-server-api";
 import { type ConnectionOrigin } from "@/lib/connection-origin";
 import type { GuacamoleConfig } from "./guacamole-config";
-import { errorMessage } from "./host-remote";
+import { errorMessage, type Protocol } from "./host-remote";
 
 let app: Pick<TermixApp, "apiFor"> | null = null;
 
@@ -58,8 +58,27 @@ function apiError(error: unknown, action: string): RemoteApiError {
   return wrapped;
 }
 
+/** What a RustDesk session sends besides its login. */
+export interface RustdeskRequest {
+  /** Codecs this browser plays, best first. */
+  codecs: string;
+  /** The 2FA code the user just typed. */
+  code?: string;
+  /** Quick Connect's own server and options, under their setting names. */
+  fields?: Record<string, string>;
+}
+
+function rustdeskParams(request?: RustdeskRequest): Record<string, string> {
+  if (!request) return {};
+  return {
+    ...request.fields,
+    rustdeskCodecs: request.codecs,
+    ...(request.code ? { promptedCode: request.code } : {}),
+  };
+}
+
 interface GuacamoleTokenRequest {
-  protocol: "rdp" | "vnc" | "ard" | "telnet";
+  protocol: Protocol;
   hostname: string;
   port?: number;
   username?: string;
@@ -72,6 +91,7 @@ interface GuacamoleTokenRequest {
   security?: string;
   ignoreCert?: boolean;
   guacamoleConfig?: GuacamoleConfig;
+  rustdesk?: RustdeskRequest;
 }
 
 interface GuacamoleTokenResponse {
@@ -176,6 +196,7 @@ export async function getGuacamoleToken(
         security: request.security,
         "ignore-cert": request.ignoreCert,
         ...guacParams,
+        ...rustdeskParams(request.rustdesk),
       },
     );
     return response.data;
@@ -193,7 +214,7 @@ export interface SessionChoices {
 export async function getGuacamoleTokenFromHost(
   hostId: number,
   origin: ConnectionOrigin,
-  protocol?: "rdp" | "vnc" | "ard" | "telnet",
+  protocol?: Protocol,
   promptedCredentials?: {
     username?: string;
     password?: string;
@@ -202,6 +223,7 @@ export async function getGuacamoleTokenFromHost(
   syncId?: string | null,
   tabInstanceId?: string,
   choices?: SessionChoices,
+  rustdesk?: RustdeskRequest,
 ): Promise<GuacamoleTokenResponse> {
   try {
     // A locally-originated session is served by the embedded backend, which
@@ -232,6 +254,7 @@ export async function getGuacamoleTokenFromHost(
           ? { quality: choices.quality }
           : {}),
         ...(choices?.sound === false ? { sound: false } : {}),
+        ...rustdeskParams(rustdesk),
       },
     );
     return response.data;
@@ -254,7 +277,7 @@ export async function getGuacdStatus(
   options: {
     probe?: boolean;
     hostId?: number;
-    protocol?: "rdp" | "vnc" | "ard" | "telnet";
+    protocol?: Protocol;
     syncId?: string | null;
   } = {},
 ): Promise<RemoteDesktopStatus> {

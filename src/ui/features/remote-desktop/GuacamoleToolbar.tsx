@@ -56,6 +56,7 @@ import {
   type ToolbarItemInfo,
   type ToolbarProtocol,
 } from "./toolbar-items.ts";
+import type { RustdeskDisplays } from "./rustdesk-video";
 import {
   DEFAULT_TOOLBAR_SETTINGS,
   countFittingButtons,
@@ -69,6 +70,8 @@ interface GuacamoleToolbarProps {
   protocol: ToolbarProtocol;
   settings?: ToolbarSettings;
   touchMode?: GuacamoleTouchMode | null;
+  /** The device's monitors, when RustDesk listed them. */
+  displays?: RustdeskDisplays | null;
   hasFilesystem?: boolean;
   fileBrowserOpen?: boolean;
   onToggleFileBrowser?: () => void;
@@ -96,7 +99,7 @@ interface RemoteDesktopToolbarContext {
   hostId: number;
   /** The engine's connection id, once the session is up. */
   sessionId: string | null;
-  protocol: "rdp" | "vnc" | "ard" | "telnet";
+  protocol: ToolbarProtocol;
   tabInstanceId?: string;
   /** The backend the session runs on. */
   origin?: "local" | "remote";
@@ -121,6 +124,8 @@ interface Entry {
   /** Only the icon on the bar, even with labels on. */
   iconOnly?: boolean;
   checked?: boolean;
+  /** One choice of several, so the menu closes on it. */
+  choice?: boolean;
   children?: Entry[];
   run?: () => void;
   /** Runs on pointer down, so the phone keyboard keeps the focus. */
@@ -150,6 +155,7 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
   protocol,
   settings = DEFAULT_TOOLBAR_SETTINGS,
   touchMode,
+  displays,
   hasFilesystem = false,
   fileBrowserOpen = false,
   onToggleFileBrowser,
@@ -178,9 +184,12 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
   const { latched, sendKey, sendCombo, toggleLatch, releaseLatched } =
     useStickyKeys(displayRef);
 
+  const monitors = displays?.list ?? [];
+
   const fitsSession = (item: ToolbarItemInfo) => {
     if (item.protocols && !item.protocols.includes(protocol)) return false;
     if (item.id === "files") return hasFilesystem && !!onToggleFileBrowser;
+    if (item.id === "monitors") return monitors.length > 1;
     if (item.id === "viewOnly") return !!onToggleViewOnly;
     if (item.id === "paste") return !viewOnly;
     if (item.id === "record") return recording.available;
@@ -198,6 +207,7 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
       settings.buttons,
       protocol,
       hasFilesystem,
+      monitors.length,
       onToggleFileBrowser,
       onToggleViewOnly,
       viewOnly,
@@ -280,6 +290,18 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
         return one({
           checked: fileBrowserOpen,
           run: () => onToggleFileBrowser?.(),
+        });
+      case "monitors":
+        return one({
+          children: monitors.map((monitor, position) => ({
+            key: `monitor-${monitor.index}`,
+            label: `${t("remoteDesktop.toolbar.monitor", {
+              number: position + 1,
+            })} | ${monitor.width}x${monitor.height}`,
+            checked: monitor.index === displays?.current,
+            choice: true,
+            run: () => displayRef.current?.selectDisplay(monitor.index),
+          })),
         });
       case "paste":
         return one({ run: paste });
@@ -441,7 +463,7 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
           key={entry.key}
           checked={entry.checked}
           onSelect={(event) => {
-            event.preventDefault();
+            if (!entry.choice) event.preventDefault();
             entry.run?.();
           }}
         >
@@ -672,7 +694,7 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
                 {t("remoteDesktop.toolbar.qualityLow")}
               </DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
-            {protocol === "rdp" && (
+            {(protocol === "rdp" || protocol === "rustdesk") && (
               <>
                 <DropdownMenuSeparator />
                 <DropdownMenuCheckboxItem

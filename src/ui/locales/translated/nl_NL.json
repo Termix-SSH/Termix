@@ -4820,7 +4820,8 @@
             "softKeyboard": "Toetsenbord",
             "paste": "Plakken",
             "viewOnly": "Alleen bekijken",
-            "keys": "Toetsen"
+            "keys": "Toetsen",
+            "monitors": "Monitors"
           },
           "hints": {
             "files": "Wordt weergegeven zodra het RDP-station is ingeschakeld",
@@ -4830,7 +4831,8 @@
             "record": "Start of stopt de opname van deze sessie. Vereist de plugin Sessieopname en de ingebouwde engine.",
             "softKeyboard": "Toont het schermtoetsenbord op een telefoon of tablet",
             "viewOnly": "Stopt met het verzenden van je muis- en toetsenbordinput, zodat je kunt kijken zonder iets te wijzigen.",
-            "keys": "Systeemtoets, Sticky Ctrl, Alt en Shift, functietoetsen, Esc, Tab, Home, End, Page Up, Page Down en pijltjestoetsen"
+            "keys": "Systeemtoets, Sticky Ctrl, Alt en Shift, functietoetsen, Esc, Tab, Home, End, Page Up, Page Down en pijltjestoetsen",
+            "monitors": "Schakel tussen de externe monitors"
           },
           "option": "Optie",
           "logoffConfirm": "Afmelden van deze Windows-sessie? Niet-opgeslagen werk hierin gaat verloren.",
@@ -4853,10 +4855,21 @@
           "sound": "Geluid",
           "choicesReconnect": "Het wijzigen hiervan herstart de sessie",
           "fullScreen": "Volledig scherm",
-          "exitFullScreen": "Volledig scherm verlaten"
+          "exitFullScreen": "Volledig scherm verlaten",
+          "monitor": "Monitor {{number}}"
         },
         "disabled": "Remote Desktop is uitgeschakeld. Een beheerder kan het inschakelen in Instellingen.",
-        "retiredProtocol": "Termix ondersteunt dit type verbinding niet meer. De host en de andere verbindingen werken nog wel."
+        "retiredProtocol": "Termix ondersteunt dit type verbinding niet meer. De host en de andere verbindingen werken nog wel.",
+        "rustdesk": {
+          "videoUnsupported": "Deze browser kan RustDesk-video niet afspelen. Gebruik een recente versie van Chrome, Edge, Firefox of Safari.",
+          "passwordTitle": "RustDesk-wachtwoord",
+          "passwordDescription": "Het externe apparaat vereist een wachtwoord. Dit wordt alleen voor deze sessie gebruikt en niet opgeslagen.",
+          "passwordWrong": "Dat wachtwoord is niet geaccepteerd. Probeer het opnieuw.",
+          "codeTitle": "Tweefactorcode",
+          "codeDescription": "Het externe apparaat vereist de code uit de authenticator-app.",
+          "codeWrong": "Die code is niet geaccepteerd. Probeer het opnieuw.",
+          "code": "Code"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "Geopend in Windows Remote Desktop",
@@ -5040,7 +5053,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Mac-schermdeling",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "Bureaubladverbinding via RustDesk-ID",
+        "rustdesk": {
+          "direct": "Direct IP-toegang",
+          "directDesc": "Verbind met het hostadres in plaats van een RustDesk-ID op te zoeken. Direct IP-toegang moet ingeschakeld zijn in RustDesk op dat apparaat.",
+          "allowPlain": "Onversleutelde sessies toestaan",
+          "port": "Direct IP-poort",
+          "id": "RustDesk-ID",
+          "idDesc": "Het ID dat wordt weergegeven in RustDesk op het externe apparaat.",
+          "passwordDesc": "Het permanente of eenmalige wachtwoord dat is ingesteld in RustDesk. Laat dit leeg zodat iemand de sessie op het externe apparaat accepteert.",
+          "serverDesc": "Laat leeg om de server te gebruiken die is ingesteld in de beheerdersinstellingen voor Bureaubladverbinding, of de openbare RustDesk-server als er geen is ingesteld.",
+          "idServer": "ID-server",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "Relay-server",
+          "relayServerPlaceholder": "Hetzelfde als de ID-server",
+          "key": "Sleutel",
+          "keyDesc": "De openbare sleutel van je RustDesk-server, uit id_ed25519.pub."
+        }
       },
       "onboarding": {
         "guacdTitle": "Extern bureaublad instellen",
@@ -5136,6 +5166,20 @@
           },
           "guacdCheck": {
             "button": "Controleren"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID-server",
+            "description": "Jouw eigen RustDesk ID-server (hbbs), als host of host:poort. Laat leeg om de openbare RustDesk-server te gebruiken. Hosts kunnen hun eigen instellen.",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk relay-server",
+            "description": "Jouw RustDesk relay-server (hbbr). Laat leeg om te gebruiken wat de ID-server aangeeft.",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk-serverkey",
+            "description": "De openbare sleutel van jouw RustDesk-server, uit id_ed25519.pub. Vereist bij gebruik van een eigen server."
           }
         },
         "host": {
@@ -5256,7 +5300,8 @@
         "connectRdp": "Verbinden met RDP",
         "connectVnc": "Verbinden met VNC",
         "connectTelnet": "Verbinden met Telnet",
-        "connectArd": "Verbinden met Apple Remote Desktop"
+        "connectArd": "Verbinden met Apple Remote Desktop",
+        "connectRustdesk": "Verbinden met RustDesk"
       },
       "permissions": {
         "sessions": {

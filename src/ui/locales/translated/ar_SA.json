@@ -5268,7 +5268,8 @@
             "softKeyboard": "لوحة المفاتيح",
             "paste": "لصق",
             "viewOnly": "عرض فقط",
-            "keys": "المفاتيح"
+            "keys": "المفاتيح",
+            "monitors": "الشاشات"
           },
           "hints": {
             "files": "يظهر بمجرد تفعيل محرك أقراص RDP",
@@ -5278,7 +5279,8 @@
             "record": "يبدأ أو يوقف تسجيل هذه الجلسة. يتطلب إضافة تسجيل الجلسة والمحرك المدمج.",
             "softKeyboard": "يعرض لوحة المفاتيح على الشاشة في الهاتف أو الجهاز اللوحي",
             "viewOnly": "يوقف إرسال مدخلات الماوس ولوحة المفاتيح، مما يتيح لك المشاهدة دون إجراء أي تغييرات.",
-            "keys": "مفتاح النظام، Ctrl اللاصق، Alt و Shift، مفاتيح الوظائف، Esc، Tab، Home، End، Page Up، Page Down والسهم"
+            "keys": "مفتاح النظام، Ctrl اللاصق، Alt و Shift، مفاتيح الوظائف، Esc، Tab، Home، End، Page Up، Page Down والسهم",
+            "monitors": "التبديل بين شاشات الجهاز البعيد"
           },
           "option": "Option",
           "logoffConfirm": "هل تريد تسجيل الخروج من جلسة Windows هذه؟ سيتم فقدان العمل غير المحفوظ فيها.",
@@ -5301,10 +5303,21 @@
           "sound": "الصوت",
           "choicesReconnect": "تغيير هذه يعيد الاتصال بالجلسة",
           "fullScreen": "ملء الشاشة",
-          "exitFullScreen": "الخروج من ملء الشاشة"
+          "exitFullScreen": "الخروج من ملء الشاشة",
+          "monitor": "الشاشة {{number}}"
         },
         "disabled": "سطح المكتب البعيد معطل. يمكن للمسؤول تفعيله في الإعدادات.",
-        "retiredProtocol": "لم يعد Termix يدعم هذا النوع من الاتصال. لا يزال المضيف واتصالاته الأخرى تعمل."
+        "retiredProtocol": "لم يعد Termix يدعم هذا النوع من الاتصال. لا يزال المضيف واتصالاته الأخرى تعمل.",
+        "rustdesk": {
+          "videoUnsupported": "لا يمكن لهذا المتصفح تشغيل فيديو RustDesk. استخدم إصدارًا حديثًا من Chrome أو Edge أو Firefox أو Safari.",
+          "passwordTitle": "كلمة مرور RustDesk",
+          "passwordDescription": "يحتاج الجهاز البعيد إلى كلمة مرور. تُستخدم لهذه الجلسة فقط ولن يتم حفظها.",
+          "passwordWrong": "لم يتم قبول كلمة المرور هذه. حاول مرة أخرى.",
+          "codeTitle": "رمز التحقق الثنائي",
+          "codeDescription": "يحتاج الجهاز البعيد إلى الرمز من تطبيق المصادقة الخاص به.",
+          "codeWrong": "لم يتم قبول الرمز هذا. حاول مرة أخرى.",
+          "code": "الرمز"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "تم الفتح في سطح المكتب البعيد لـ Windows",
@@ -5488,7 +5501,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "مشاركة شاشة Mac",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "سطح المكتب عن بُعد عبر معرف RustDesk",
+        "rustdesk": {
+          "direct": "الوصول المباشر عبر عنوان IP",
+          "directDesc": "الاتصال بعنوان الجهاز بدلاً من البحث عن معرف RustDesk. يجب تفعيل الوصول المباشر عبر IP في RustDesk على ذلك الجهاز.",
+          "allowPlain": "السماح بجلسات غير مشفرة",
+          "port": "منفذ IP المباشر",
+          "id": "معرف RustDesk",
+          "idDesc": "المعرف المعروض في RustDesk على الجهاز البعيد.",
+          "passwordDesc": "كلمة المرور الدائمة أو لمرة واحدة المحددة في RustDesk. اتركها فارغة للسماح لشخص ما بقبول الجلسة على الجهاز البعيد.",
+          "serverDesc": "اتركه فارغًا لاستخدام الخادم المحدد في إعدادات المسؤول لسطح المكتب عن بُعد، أو خادم RustDesk العام إذا لم يتم تحديد أي خادم.",
+          "idServer": "خادم المعرف",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "خادم الترحيل",
+          "relayServerPlaceholder": "نفس خادم المعرف",
+          "key": "المفتاح",
+          "keyDesc": "المفتاح العام لخادم RustDesk الخاص بك، من ملف id_ed25519.pub."
+        }
       },
       "onboarding": {
         "guacdTitle": "إعداد سطح المكتب البعيد",
@@ -5584,6 +5614,20 @@
           },
           "guacdCheck": {
             "button": "فحص"
+          },
+          "rustdeskIdServer": {
+            "label": "خادم معرف RustDesk",
+            "description": "خادم معرف RustDesk الخاص بك (hbbs)، كمضيف أو مضيف:منفذ. اتركه فارغًا لاستخدام خادم RustDesk العام. يمكن للمضيفين تعيين خادمهم الخاص.",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "خادم إعادة توجيه RustDesk",
+            "description": "خادم إعادة توجيه RustDesk الخاص بك (hbbr). اتركه فارغًا لاستخدام ما يحدده خادم المعرف.",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "مفتاح خادم RustDesk",
+            "description": "المفتاح العام لخادم RustDesk الخاص بك، من ملف id_ed25519.pub. مطلوب عند استخدام خادمك الخاص."
           }
         },
         "host": {
@@ -5704,7 +5748,8 @@
         "connectRdp": "الاتصال عبر RDP",
         "connectVnc": "الاتصال عبر VNC",
         "connectTelnet": "الاتصال عبر Telnet",
-        "connectArd": "الاتصال عبر Apple Remote Desktop"
+        "connectArd": "الاتصال عبر Apple Remote Desktop",
+        "connectRustdesk": "الاتصال عبر RustDesk"
       },
       "permissions": {
         "sessions": {

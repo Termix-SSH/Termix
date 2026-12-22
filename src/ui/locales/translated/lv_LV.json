@@ -4932,7 +4932,8 @@
             "softKeyboard": "Tastatūra",
             "paste": "Ielīmēt",
             "viewOnly": "Tikai skatīties",
-            "keys": "Taustiņi"
+            "keys": "Taustiņi",
+            "monitors": "Monitori"
           },
           "hints": {
             "files": "Parādās, kad RDP diskzīme ir ieslēgta",
@@ -4942,7 +4943,8 @@
             "record": "Sāk vai aptur šīs sesijas ierakstīšanu. Nepieciešama Session Recording spraudprogramma un iebūvētais dzinējs.",
             "softKeyboard": "Rāda ekrāntastatūru telefonā vai planšetdatorā",
             "viewOnly": "Pārtrauc peli un tastatūru nosūtīt, lai varētu vērot, neko nemainot.",
-            "keys": "Sistēmas taustiņi, līpošais Ctrl, Alt un Shift, funkciju taustiņi, Esc, Tab, Home, End, Page Up, Page Down un bultiņas"
+            "keys": "Sistēmas taustiņi, līpošais Ctrl, Alt un Shift, funkciju taustiņi, Esc, Tab, Home, End, Page Up, Page Down un bultiņas",
+            "monitors": "Pārslēgties starp attālo monitoriem"
           },
           "option": "Opcija",
           "logoffConfirm": "Vai vēlaties izrakstīties no šīs Windows sesijas? Nesaglabātais darbs tajā tiks zaudēts.",
@@ -4965,10 +4967,21 @@
           "sound": "Skaņa",
           "choicesReconnect": "Šo izmaiņu veikšana atkārtoti izveidos sesijas savienojumu",
           "fullScreen": "Pilnekrāna režīms",
-          "exitFullScreen": "Iziet no pilnekrāna režīma"
+          "exitFullScreen": "Iziet no pilnekrāna režīma",
+          "monitor": "Monitors {{number}}"
         },
         "disabled": "Tālvadības darbvirsma ir izslēgta. Administrators to var ieslēgt Iestatījumos.",
-        "retiredProtocol": "Termix vairs neatbalsta šo savienojuma veidu. Hosts un tā pārējie savienojumi joprojām darbojas."
+        "retiredProtocol": "Termix vairs neatbalsta šo savienojuma veidu. Hosts un tā pārējie savienojumi joprojām darbojas.",
+        "rustdesk": {
+          "videoUnsupported": "Šis pārlūks neatbalsta RustDesk video atskaņošanu. Izmantojiet jaunu Chrome, Edge, Firefox vai Safari versiju.",
+          "passwordTitle": "RustDesk parole",
+          "passwordDescription": "Attālajai ierīcei ir nepieciešama parole. Tā tiek izmantota tikai šai sesijai un netiek saglabāta.",
+          "passwordWrong": "Šis parole netika pieņemta. Mēģiniet vēlreiz.",
+          "codeTitle": "Divu faktoru kods",
+          "codeDescription": "Attālinātajai ierīcei ir nepieciešams kods no autentifikatora lietotnes.",
+          "codeWrong": "Šis kods netika pieņemts. Mēģiniet vēlreiz.",
+          "code": "Kods"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "Atvērts Windows tālvadības darbvirsmā",
@@ -5152,7 +5165,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Mac ekrāna koplietošana",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "Attālināta darbvirsma ar RustDesk ID",
+        "rustdesk": {
+          "direct": "Tieša IP piekļuve",
+          "directDesc": "Savienojieties ar hosta adresi, nevis meklējot RustDesk ID. Lai tas darbotos, ierīcē ir jābūt ieslēgtam tiešajam IP piekļuves režīmam RustDesk.",
+          "allowPlain": "Atļaut nesakodētas sesijas",
+          "port": "Tiešās IP piekļuves ports",
+          "id": "RustDesk ID",
+          "idDesc": "ID, kas parādīts RustDesk attālinātajā ierīcē.",
+          "passwordDesc": "Pastāvīgā vai vienreizējā parole, kas iestatīta RustDesk. Atstājiet tukšu, lai kāds pieņemtu sesiju attālinātajā ierīcē.",
+          "serverDesc": "Atstājiet tukšu, lai izmantotu serveri, kas iestatīts Tālvadības darbvirsmas administratora iestatījumos, vai publisko RustDesk serveri, ja nav iestatīts neviens.",
+          "idServer": "ID serveris",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "Pārraides serveris",
+          "relayServerPlaceholder": "Tāds pats kā ID serveris",
+          "key": "Atslēga",
+          "keyDesc": "Jūsu RustDesk servera publiskā atslēga no id_ed25519.pub."
+        }
       },
       "onboarding": {
         "guacdTitle": "Iestatīt attālo darbvirsma",
@@ -5248,6 +5278,20 @@
           },
           "guacdCheck": {
             "button": "Pārbaudīt"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID serveris",
+            "description": "Jūsu paša RustDesk ID serveris (hbbs), kā rīkotājs vai rīkotājs:ports. Atstājiet tukšu, lai izmantotu publisko RustDesk serveri. Rīkotāji var iestatīt savējo.",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk relay serveris",
+            "description": "Jūsu RustDesk relay serveris (hbbr). Atstājiet tukšu, lai izmantotu to, ko norāda ID serveris.",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk servera atslēga",
+            "description": "Jūsu RustDesk servera publiskā atslēga no id_ed25519.pub. Nepieciešama, ja izmantojat savu serveri."
           }
         },
         "host": {
@@ -5368,7 +5412,8 @@
         "connectRdp": "Savienoties ar RDP",
         "connectVnc": "Savienoties ar VNC",
         "connectTelnet": "Savienoties ar Telnet",
-        "connectArd": "Savienot ar Apple Remote Desktop"
+        "connectArd": "Savienot ar Apple Remote Desktop",
+        "connectRustdesk": "Savienoties ar RustDesk"
       },
       "permissions": {
         "sessions": {

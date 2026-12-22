@@ -5,7 +5,11 @@ import { PasswordInput } from "@/components/password-input";
 import { Textarea } from "@/components/textarea";
 import { FormPage } from "@/components/form-page";
 import { FormRow } from "@/components/form-row";
-import { SectionCard, SectionColumns } from "@/components/section-card";
+import {
+  AdvancedBlock,
+  SectionCard,
+  SectionColumns,
+} from "@/components/section-card";
 import { type Host } from "@/types/ui-types";
 import { getCredentials } from "@/api/credentials-api";
 import { mapCredentials } from "@/sidebar/HostManagerData";
@@ -90,7 +94,9 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
   );
   const selected = pluginProtocols.find((entry) => entry.id === protocol);
   const isOther = !!selected;
-  const extraFields = selected?.quickConnect?.fields ?? [];
+  const options = selected?.quickConnect;
+  const extraFields = options?.fields ?? [];
+  const advancedFields = extraFields.filter((field) => field.advanced);
   const defaultPort = (id: string) =>
     String(pluginProtocols.find((entry) => entry.id === id)?.defaultPort ?? 22);
 
@@ -120,8 +126,10 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
     withDefaultPluginSettings(
       createQuickConnectHost({
         ip: host.trim(),
-        port: parseInt(port) || parseInt(defaultPort(protocol)),
-        username,
+        port:
+          (!options?.noPort && parseInt(port)) ||
+          parseInt(defaultPort(protocol)),
+        username: options?.noUsername ? "" : username,
         authType: isOther ? "password" : authType,
         password,
         key: privateKey,
@@ -223,6 +231,17 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
     ))
   );
 
+  const fieldRows = (rows: typeof extraFields) => (
+    <QuickConnectFields
+      fields={rows}
+      values={fields}
+      onChange={(key, value) =>
+        setFields((current) => ({ ...current, [key]: value }))
+      }
+      onEnter={onEnter}
+    />
+  );
+
   const protocolOptions = [
     {
       value: "ssh",
@@ -247,49 +266,58 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
               options={protocolOptions}
             />
           </FormRow>
-          <FormRow label={t("hostEditor.address")}>
+          <FormRow
+            label={t(options?.addressLabelKey ?? "hostEditor.address")}
+            hint={options?.addressHintKey && t(options.addressHintKey)}
+          >
             <Input
-              placeholder={t("newUi.sidebar.quickConnect.hostPlaceholder")}
+              placeholder={
+                options?.addressLabelKey
+                  ? undefined
+                  : t("newUi.sidebar.quickConnect.hostPlaceholder")
+              }
               value={host}
               onChange={(e) => setHost(e.target.value)}
               onKeyDown={onEnter}
               autoFocus
             />
           </FormRow>
-          <FormRow label={t("newUi.sidebar.quickConnect.portLabel")}>
-            <Input
-              placeholder={defaultPort(protocol)}
-              value={port}
-              inputMode="numeric"
-              onChange={(e) => setPort(e.target.value)}
-              onKeyDown={onEnter}
-              className="w-short-field"
-            />
-          </FormRow>
-          <QuickConnectFields
-            fields={extraFields}
-            values={fields}
-            onChange={(key, value) =>
-              setFields((current) => ({ ...current, [key]: value }))
-            }
-            onEnter={onEnter}
-          />
+          {!options?.noPort && (
+            <FormRow label={t("newUi.sidebar.quickConnect.portLabel")}>
+              <Input
+                placeholder={defaultPort(protocol)}
+                value={port}
+                inputMode="numeric"
+                onChange={(e) => setPort(e.target.value)}
+                onKeyDown={onEnter}
+                className="w-short-field"
+              />
+            </FormRow>
+          )}
+          {fieldRows(extraFields.filter((field) => !field.advanced))}
+          {advancedFields.length > 0 && (
+            <AdvancedBlock>{fieldRows(advancedFields)}</AdvancedBlock>
+          )}
         </SectionCard>
         <SectionCard title={t("hosts.authentication")} icon={null}>
-          <FormRow label={t("newUi.sidebar.quickConnect.usernameLabel")}>
-            <Input
-              placeholder={t("newUi.sidebar.quickConnect.usernamePlaceholder")}
-              value={username}
-              onFocus={() => {
-                if (username === "root") setUsername("");
-              }}
-              onBlur={() => {
-                if (username === "") setUsername("root");
-              }}
-              onChange={(e) => setUsername(e.target.value)}
-              onKeyDown={onEnter}
-            />
-          </FormRow>
+          {!options?.noUsername && (
+            <FormRow label={t("newUi.sidebar.quickConnect.usernameLabel")}>
+              <Input
+                placeholder={t(
+                  "newUi.sidebar.quickConnect.usernamePlaceholder",
+                )}
+                value={username}
+                onFocus={() => {
+                  if (username === "root") setUsername("");
+                }}
+                onBlur={() => {
+                  if (username === "") setUsername("root");
+                }}
+                onChange={(e) => setUsername(e.target.value)}
+                onKeyDown={onEnter}
+              />
+            </FormRow>
+          )}
           {!isOther && authOptions.length > 0 && (
             <FormRow label={t("hostEditor.signInWith")}>
               <Select

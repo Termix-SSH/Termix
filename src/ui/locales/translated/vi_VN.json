@@ -4708,7 +4708,8 @@
             "softKeyboard": "Bàn phím",
             "paste": "Dán",
             "viewOnly": "Chỉ xem",
-            "keys": "Phím"
+            "keys": "Phím",
+            "monitors": "Màn hình"
           },
           "hints": {
             "files": "Hiển thị khi ổ RDP đã bật",
@@ -4718,7 +4719,8 @@
             "record": "Bắt đầu hoặc dừng ghi lại phiên làm việc này. Cần có plugin Session Recording và công cụ ghi tích hợp.",
             "softKeyboard": "Hiển thị bàn phím trên màn hình trên điện thoại hoặc máy tính bảng",
             "viewOnly": "Ngừng gửi thao tác chuột và bàn phím, cho phép bạn quan sát mà không thay đổi bất kỳ điều gì.",
-            "keys": "Phím hệ thống, Ctrl dính, Alt và Shift, phím chức năng, Esc, Tab, Home, End, Page Up, Page Down và các phím mũi tên"
+            "keys": "Phím hệ thống, Ctrl dính, Alt và Shift, phím chức năng, Esc, Tab, Home, End, Page Up, Page Down và các phím mũi tên",
+            "monitors": "Chuyển đổi giữa các màn hình từ xa"
           },
           "option": "Tùy chọn",
           "logoffConfirm": "Đăng xuất khỏi phiên Windows này? Các công việc chưa lưu sẽ bị mất.",
@@ -4741,10 +4743,21 @@
           "sound": "Âm thanh",
           "choicesReconnect": "Thay đổi các tùy chọn này sẽ ngắt kết nối phiên làm việc",
           "fullScreen": "Toàn màn hình",
-          "exitFullScreen": "Thoát toàn màn hình"
+          "exitFullScreen": "Thoát toàn màn hình",
+          "monitor": "Màn hình {{number}}"
         },
         "disabled": "Màn hình từ xa đang bị tắt. Quản trị viên có thể bật tính năng này trong Cài đặt.",
-        "retiredProtocol": "Termix không còn hỗ trợ loại kết nối này. Máy chủ và các kết nối khác của nó vẫn hoạt động bình thường."
+        "retiredProtocol": "Termix không còn hỗ trợ loại kết nối này. Máy chủ và các kết nối khác của nó vẫn hoạt động bình thường.",
+        "rustdesk": {
+          "videoUnsupported": "Trình duyệt này không thể phát video RustDesk. Hãy dùng Chrome, Edge, Firefox hoặc Safari phiên bản mới nhất.",
+          "passwordTitle": "Mật khẩu RustDesk",
+          "passwordDescription": "Thiết bị từ xa yêu cầu mật khẩu. Mật khẩu này chỉ dùng cho phiên hiện tại và sẽ không được lưu lại.",
+          "passwordWrong": "Mật khẩu không được chấp nhận. Vui lòng thử lại.",
+          "codeTitle": "Mã xác thực hai yếu tố",
+          "codeDescription": "Thiết bị từ xa yêu cầu mã từ ứng dụng xác thực của nó.",
+          "codeWrong": "Mã không được chấp nhận. Vui lòng thử lại.",
+          "code": "Mã"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "Đã mở trong Windows Remote Desktop",
@@ -4928,7 +4941,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Chia sẻ màn hình Mac",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "Màn hình từ xa qua ID RustDesk",
+        "rustdesk": {
+          "direct": "Truy cập IP trực tiếp",
+          "directDesc": "Kết nối đến địa chỉ máy chủ thay vì tra cứu ID RustDesk. Tính năng truy cập IP trực tiếp phải được bật trong RustDesk trên thiết bị đó.",
+          "allowPlain": "Cho phép phiên không mã hóa",
+          "port": "Cổng IP trực tiếp",
+          "id": "ID RustDesk",
+          "idDesc": "ID hiển thị trong RustDesk trên thiết bị từ xa.",
+          "passwordDesc": "Mật khẩu cố định hoặc dùng một lần được đặt trong RustDesk. Để trống nếu muốn người dùng chấp nhận phiên trên thiết bị từ xa.",
+          "serverDesc": "Để trống để dùng máy chủ đã cấu hình trong cài đặt quản trị Màn hình từ xa, hoặc dùng máy chủ công cộng của RustDesk nếu chưa cấu hình.",
+          "idServer": "Máy chủ ID",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "Máy chủ trung gian",
+          "relayServerPlaceholder": "Giống như máy chủ ID",
+          "key": "Khóa",
+          "keyDesc": "Khóa công khai của máy chủ RustDesk, lấy từ file id_ed25519.pub."
+        }
       },
       "onboarding": {
         "guacdTitle": "Cài đặt màn hình từ xa",
@@ -5024,6 +5054,20 @@
           },
           "guacdCheck": {
             "button": "Kiểm tra"
+          },
+          "rustdeskIdServer": {
+            "label": "Máy chủ ID RustDesk",
+            "description": "Máy chủ ID RustDesk (hbbs) của bạn, dưới dạng host hoặc host:port. Để trống để sử dụng máy chủ RustDesk công cộng. Host có thể đặt máy chủ riêng của chúng.",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "Máy chủ trung chuyển RustDesk",
+            "description": "Máy chủ trung chuyển RustDesk (hbbr) của bạn. Để trống để sử dụng thông tin từ máy chủ ID.",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "Khóa máy chủ RustDesk",
+            "description": "Khóa công khai của máy chủ RustDesk của bạn, từ id_ed25519.pub. Cần thiết khi sử dụng máy chủ riêng."
           }
         },
         "host": {
@@ -5144,7 +5188,8 @@
         "connectRdp": "Kết nối với RDP",
         "connectVnc": "Kết nối với VNC",
         "connectTelnet": "Kết nối với Telnet",
-        "connectArd": "Kết nối với Apple Remote Desktop"
+        "connectArd": "Kết nối với Apple Remote Desktop",
+        "connectRustdesk": "Kết nối với RustDesk"
       },
       "permissions": {
         "sessions": {

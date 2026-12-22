@@ -12,13 +12,12 @@ import { getBasePath } from "@/lib/base-path";
 import { pluginWsUrl } from "@/lib/plugin-transport";
 import { isElectron } from "@/lib/electron";
 import { getGuacamoleDisplaySize } from "./guacamole-display-size.ts";
-
-export type GuacamoleConnectionType = "rdp" | "vnc" | "ard" | "telnet";
+import type { Protocol } from "./host-remote";
 
 export interface GuacamoleConnectionConfig {
   token?: string;
-  protocol?: GuacamoleConnectionType;
-  type?: GuacamoleConnectionType;
+  protocol?: Protocol;
+  type?: Protocol;
   hostname?: string;
   port?: number;
   username?: string;

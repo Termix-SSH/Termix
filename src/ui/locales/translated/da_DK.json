@@ -4820,7 +4820,8 @@
             "softKeyboard": "Tastatur",
             "paste": "Indsæt",
             "viewOnly": "Kun visning",
-            "keys": "Taster"
+            "keys": "Taster",
+            "monitors": "Skærme"
           },
           "hints": {
             "files": "Vises, når RDP-drevet er aktiveret",
@@ -4830,7 +4831,8 @@
             "record": "Starter eller stopper optagelse af denne session. Kræver Session Recording-pluginet og den indbyggede motor.",
             "softKeyboard": "Viser skærmtastaturet på en telefon eller tablet",
             "viewOnly": "Stopper sending af din mus og tastatur, så du kan se uden at ændre noget.",
-            "keys": "Systemtasten, sticky Ctrl, Alt og Shift, funktionstaster, Esc, Tab, Home, End, Page Up, Page Down og piletaster"
+            "keys": "Systemtasten, sticky Ctrl, Alt og Shift, funktionstaster, Esc, Tab, Home, End, Page Up, Page Down og piletaster",
+            "monitors": "Skift mellem de fjerne skærme"
           },
           "option": "Option",
           "logoffConfirm": "Vil du logge ud af denne Windows-session? Ugemte ændringer i den går tabt.",
@@ -4853,10 +4855,21 @@
           "sound": "Lyd",
           "choicesReconnect": "Ændring af disse genopretter forbindelsen til sessionen",
           "fullScreen": "Fuld skærm",
-          "exitFullScreen": "Forlad fuld skærm"
+          "exitFullScreen": "Forlad fuld skærm",
+          "monitor": "Skærm {{number}}"
         },
         "disabled": "Remote Desktop er slået fra. En administrator kan slå det til i Indstillinger.",
-        "retiredProtocol": "Termix understøtter ikke længere denne type forbindelse. Værten og dens andre forbindelser fungerer stadig."
+        "retiredProtocol": "Termix understøtter ikke længere denne type forbindelse. Værten og dens andre forbindelser fungerer stadig.",
+        "rustdesk": {
+          "videoUnsupported": "Denne browser kan ikke afspille RustDesk-video. Brug en nyere version af Chrome, Edge, Firefox eller Safari.",
+          "passwordTitle": "RustDesk-adgangskode",
+          "passwordDescription": "Den fjerne enhed kræver en adgangskode. Den bruges kun for denne session og gemmes ikke.",
+          "passwordWrong": "Den adgangskode blev ikke accepteret. Prøv igen.",
+          "codeTitle": "To-faktor kode",
+          "codeDescription": "Den eksterne enhed har brug for koden fra dens autentifikator-app.",
+          "codeWrong": "Den kode blev ikke accepteret. Prøv igen.",
+          "code": "Kode"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "Åbnet i Windows Remote Desktop",
@@ -5040,7 +5053,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Mac-skærmdeling",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "Ekstern skrivebord via RustDesk-ID",
+        "rustdesk": {
+          "direct": "Direkte IP-adgang",
+          "directDesc": "Forbind til værtsadressen i stedet for at slå et RustDesk-ID op. Direkte IP-adgang skal være aktiveret i RustDesk på den pågældende enhed.",
+          "allowPlain": "Tillad ukrypterede sessioner",
+          "port": "Port for direkte IP",
+          "id": "RustDesk-ID",
+          "idDesc": "Det ID, der vises i RustDesk på den fjernstyrede enhed.",
+          "passwordDesc": "Den permanente eller engangskode, der er indstillet i RustDesk. Lad feltet være tomt, hvis nogen skal godkende sessionen på den fjernstyrede enhed.",
+          "serverDesc": "Lad feltet være tomt for at bruge serveren, der er indstillet i indstillingerne for fjernskrivebordets administration, eller den offentlige RustDesk-server, hvis ingen er indstillet.",
+          "idServer": "ID-server",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "Relæserver",
+          "relayServerPlaceholder": "Samme som ID-serveren",
+          "key": "Nøgle",
+          "keyDesc": "Den offentlige nøgle til din RustDesk-server, fra id_ed25519.pub."
+        }
       },
       "onboarding": {
         "guacdTitle": "Opsæt fjernskrivebord",
@@ -5136,6 +5166,20 @@
           },
           "guacdCheck": {
             "button": "Tjek"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID-server",
+            "description": "Din egen RustDesk ID-server (hbbs), som værtsnavn eller værtsnavn:port. Lad feltet være tomt for at bruge den offentlige RustDesk-server. Værter kan indstille deres egen.",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk relay-server",
+            "description": "Din RustDesk relay-server (hbbr). Lad feltet være tomt for at bruge det, som ID-serveren angiver.",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk servernøgle",
+            "description": "Den offentlige nøgle til din RustDesk-server, fra id_ed25519.pub. Påkrævet, når du bruger din egen server."
           }
         },
         "host": {
@@ -5256,7 +5300,8 @@
         "connectRdp": "Forbind med RDP",
         "connectVnc": "Forbind med VNC",
         "connectTelnet": "Forbind med Telnet",
-        "connectArd": "Forbind med Apple Remote Desktop"
+        "connectArd": "Forbind med Apple Remote Desktop",
+        "connectRustdesk": "Forbind med RustDesk"
       },
       "permissions": {
         "sessions": {

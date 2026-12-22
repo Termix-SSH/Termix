@@ -4820,7 +4820,8 @@
             "softKeyboard": "Πληκτρολόγιο",
             "paste": "Επικόλληση",
             "viewOnly": "Μόνο προβολή",
-            "keys": "Πλήκτρα"
+            "keys": "Πλήκτρα",
+            "monitors": "Οθόνες"
           },
           "hints": {
             "files": "Εμφανίζεται μόλις ενεργοποιηθεί ο δίσκος RDP",
@@ -4830,7 +4831,8 @@
             "record": "Εκκινεί ή σταματά την εγγραφή αυτής της συνεδρίας. Απαιτείται το πρόσθετο Session Recording και η ενσωματωμένη μηχανή.",
             "softKeyboard": "Εμφανίζει το πληκτρολόγιο στην οθόνη σε κινητό ή tablet",
             "viewOnly": "Διακόπτει την αποστολή των εντολών του ποντικιού και του πληκτρολογίου, ώστε να παρακολουθείτε χωρίς να κάνετε καμία αλλαγή.",
-            "keys": "Το πλήκτρο συστήματος, κολλημένο Ctrl, Alt και Shift, λειτουργικά πλήκτρα, Esc, Tab, Home, End, Page Up, Page Down και βέλη"
+            "keys": "Το πλήκτρο συστήματος, κολλημένο Ctrl, Alt και Shift, λειτουργικά πλήκτρα, Esc, Tab, Home, End, Page Up, Page Down και βέλη",
+            "monitors": "Εναλλαγή μεταξύ των απομακρυσμένων οθονών"
           },
           "option": "Επιλογή",
           "logoffConfirm": "Αποσύνδεση από αυτή τη συνεδρία Windows; Η μη αποθηκευμένη εργασία θα χαθεί.",
@@ -4853,10 +4855,21 @@
           "sound": "Ήχος",
           "choicesReconnect": "Η αλλαγή αυτών επανασυνδέει τη συνεδρία",
           "fullScreen": "Πλήρης οθόνη",
-          "exitFullScreen": "Έξοδος από πλήρη οθόνη"
+          "exitFullScreen": "Έξοδος από πλήρη οθόνη",
+          "monitor": "Οθόνη {{number}}"
         },
         "disabled": "Το Remote Desktop είναι απενεργοποιημένο. Ένας διαχειριστής μπορεί να το ενεργοποιήσει στις Ρυθμίσεις.",
-        "retiredProtocol": "Το Termix δεν υποστηρίζει πλέον αυτόν τον τύπο σύνδεσης. Ο διακομιστής και οι άλλες συνδέσεις του λειτουργούν κανονικά."
+        "retiredProtocol": "Το Termix δεν υποστηρίζει πλέον αυτόν τον τύπο σύνδεσης. Ο διακομιστής και οι άλλες συνδέσεις του λειτουργούν κανονικά.",
+        "rustdesk": {
+          "videoUnsupported": "Αυτός ο περιηγητής δεν μπορεί να αναπαράγει βίντεο RustDesk. Χρησιμοποιήστε μια πρόσφατη έκδοση του Chrome, Edge, Firefox ή Safari.",
+          "passwordTitle": "Κωδικός πρόσβασης RustDesk",
+          "passwordDescription": "Η απομακρυσμένη συσκευή απαιτεί κωδικό πρόσβασης. Χρησιμοποιείται μόνο για αυτή τη συνεδρία και δεν αποθηκεύεται.",
+          "passwordWrong": "Αυτό το συνθηματικό δεν αποδεχθηκε. Δοκιμάστε ξανά.",
+          "codeTitle": "Κωδικός δύο παραγόντων",
+          "codeDescription": "Η απομακρυσμένη συσκευή χρειάζεται τον κωδικό από την εφαρμογή ελέγχου ταυτότητας.",
+          "codeWrong": "Αυτός ο κωδικός δεν αποδεχθηκε. Δοκιμάστε ξανά.",
+          "code": "Κωδικός"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "Άνοιξε στο Windows Remote Desktop",
@@ -5040,7 +5053,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Κοινοποίηση οθόνης Mac",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "Απομακρυσμένη οθόνη μέσω ID RustDesk",
+        "rustdesk": {
+          "direct": "Άμεση πρόσβαση μέσω IP",
+          "directDesc": "Συνδεθείτε στην διεύθυνση του υπολογιστή αντί να αναζητήσετε ένα RustDesk ID. Η απευθείας πρόσβαση μέσω IP πρέπει να είναι ενεργοποιημένη στο RustDesk της συσκευής.",
+          "allowPlain": "Επιτρεπόμενες μη κρυπτογραφημένες συνεδρίες",
+          "port": "Θύρα απευθείας IP",
+          "id": "RustDesk ID",
+          "idDesc": "Το ID που εμφανίζεται στο RustDesk της απομακρυσμένης συσκευής.",
+          "passwordDesc": "Ο μόνιμος ή ο μονοχρήστους κωδικός πρόσβασης που ορίστηκε στο RustDesk. Αφήστε το κενό για να ζητηθεί αποδοχή της συνεδρίας από κάποιον στην απομακρυσμένη συσκευή.",
+          "serverDesc": "Αφήστε κενό για να χρησιμοποιηθεί ο διακομιστής που έχει οριστεί στις ρυθμίσεις διαχείρισης της Απομακρυσμένης Εργασιακής Επιφάνειας, ή ο δημόσιος διακομιστής RustDesk αν δεν έχει οριστεί κανένας.",
+          "idServer": "Διακομιστής ID",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "Διακομιστής μεσολάβησης",
+          "relayServerPlaceholder": "Ίδιος με τον διακομιστή ID",
+          "key": "Κλειδί",
+          "keyDesc": "Το δημόσιο κλειδί του διακομιστή RustDesk, από το αρχείο id_ed25519.pub."
+        }
       },
       "onboarding": {
         "guacdTitle": "Ρύθμιση απομακρυσμένης οθόνης",
@@ -5136,6 +5166,20 @@
           },
           "guacdCheck": {
             "button": "Έλεγχος"
+          },
+          "rustdeskIdServer": {
+            "label": "Διακομιστής ID RustDesk",
+            "description": "Ο δικός σας διακομιστής ID RustDesk (hbbs), ως host ή host:port. Αφήστε κενό για να χρησιμοποιήσετε τον δημόσιο διακομιστή RustDesk. Οι hosts μπορούν να ορίσουν τον δικό τους.",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "Διακομιστής μεσολάβησης RustDesk",
+            "description": "Ο διακομιστής μεσολάβησης RustDesk (hbbr). Αφήστε κενό για να χρησιμοποιήσετε αυτό που αναφέρει ο διακομιστής ID.",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "Κλειδί διακομιστή RustDesk",
+            "description": "Το δημόσιο κλειδί του διακομιστή RustDesk, από το id_ed25519.pub. Απαιτείται με τον δικό σας διακομιστή."
           }
         },
         "host": {
@@ -5256,7 +5300,8 @@
         "connectRdp": "Σύνδεση με RDP",
         "connectVnc": "Σύνδεση με VNC",
         "connectTelnet": "Σύνδεση με Telnet",
-        "connectArd": "Σύνδεση με Apple Remote Desktop"
+        "connectArd": "Σύνδεση με Apple Remote Desktop",
+        "connectRustdesk": "Σύνδεση με RustDesk"
       },
       "permissions": {
         "sessions": {

@@ -4932,7 +4932,8 @@
             "softKeyboard": "Tipkovnica",
             "paste": "Zalijepi",
             "viewOnly": "Samo za pregled",
-            "keys": "Tipke"
+            "keys": "Tipke",
+            "monitors": "Monitori"
           },
           "hints": {
             "files": "Prikazuje se nakon uključivanja RDP pogona",
@@ -4942,7 +4943,8 @@
             "record": "Pokreće ili zaustavlja snimanje ove sesije. Zahtijeva dodatak Session Recording i ugrađeni mehanizam.",
             "softKeyboard": "Prikazuje tipkovnicu na zaslonu na telefonu ili tabletu",
             "viewOnly": "Prestaje slati unos miša i tipkovnice, tako da možete promatrati bez ikakvih promjena.",
-            "keys": "Sustavna tipka, lijepljivi Ctrl, Alt i Shift, funkcionalne tipke, Esc, Tab, Home, End, Page Up, Page Down i strelice"
+            "keys": "Sustavna tipka, lijepljivi Ctrl, Alt i Shift, funkcionalne tipke, Esc, Tab, Home, End, Page Up, Page Down i strelice",
+            "monitors": "Prebacivanje između udaljenih monitora"
           },
           "option": "Opcija",
           "logoffConfirm": "Odjaviti se iz ove Windows sesije? Nesavedeni rad u njoj bit će izgubljen.",
@@ -4965,10 +4967,21 @@
           "sound": "Zvuk",
           "choicesReconnect": "Promjena ovoga ponovno povezuje sesiju",
           "fullScreen": "Cijeli ekran",
-          "exitFullScreen": "Izlaz iz cijelog ekrana"
+          "exitFullScreen": "Izlaz iz cijelog ekrana",
+          "monitor": "Monitor {{number}}"
         },
         "disabled": "Udaljeni radni stol je isključen. Administrator ga može uključiti u postavkama.",
-        "retiredProtocol": "Termix više ne podržava ovu vrstu veze. Host i njegove druge veze i dalje rade."
+        "retiredProtocol": "Termix više ne podržava ovu vrstu veze. Host i njegove druge veze i dalje rade.",
+        "rustdesk": {
+          "videoUnsupported": "Ovaj preglednik ne podržava RustDesk video. Koristi najnoviju verziju Chromea, Edgea, Firefoxa ili Safarija.",
+          "passwordTitle": "RustDesk lozinka",
+          "passwordDescription": "Udaljeni uređaj zahtijeva lozinku. Koristi se samo za ovu sesiju i ne sprema se.",
+          "passwordWrong": "Ta lozinka nije prihvaćena. Pokušaj ponovo.",
+          "codeTitle": "Dvofaktorski kod",
+          "codeDescription": "Udaljeni uređaj zahtijeva kod iz aplikacije za autentifikaciju.",
+          "codeWrong": "Taj kod nije prihvaćen. Pokušaj ponovo.",
+          "code": "Kod"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "Otvoreno u Windows Remote Desktopu",
@@ -5152,7 +5165,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Dijeljenje zaslona na Macu",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "Udaljena radna površina putem RustDesk ID-a",
+        "rustdesk": {
+          "direct": "Izravan pristup putem IP adrese",
+          "directDesc": "Poveži se na adresu hosta umjesto traženja RustDesk ID-a. Izravan pristup putem IP adrese mora biti uključen u RustDesku na tom uređaju.",
+          "allowPlain": "Dopusti nesifrirane sesije",
+          "port": "Port za izravan IP pristup",
+          "id": "RustDesk ID",
+          "idDesc": "ID prikazan u RustDesku na udaljenom uređaju.",
+          "passwordDesc": "Trajna ili jednokratna lozinka postavljena u RustDesku. Ostavi prazno ako želiš da netko prihvati sesiju na udaljenom uređaju.",
+          "serverDesc": "Ostavi prazno za korištenje poslužitelja postavljenog u postavkama administratora za udaljenu radnu površinu, ili javni RustDesk poslužitelj ako nije postavljen nijedan.",
+          "idServer": "ID poslužitelj",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "Relay poslužitelj",
+          "relayServerPlaceholder": "Isto kao ID poslužitelj",
+          "key": "Ključ",
+          "keyDesc": "Javni ključ tvog RustDesk poslužitelja, iz id_ed25519.pub."
+        }
       },
       "onboarding": {
         "guacdTitle": "Postavite udaljeni desktop",
@@ -5248,6 +5278,20 @@
           },
           "guacdCheck": {
             "button": "Provjeri"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID poslužitelj",
+            "description": "Vaš vlastiti RustDesk ID poslužitelj (hbbs), kao domena ili domena:port. Ostavite prazno za korištenje javnog RustDesk poslužitelja. Poslužitelji mogu postaviti vlastite.",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk relay poslužitelj",
+            "description": "Vaš RustDesk relay poslužitelj (hbbr). Ostavite prazno za korištenje onoga što ID poslužitelj navodi.",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk ključ poslužitelja",
+            "description": "Javni ključ vašeg RustDesk poslužitelja, iz id_ed25519.pub. Potreban uz vlastiti poslužitelj."
           }
         },
         "host": {
@@ -5368,7 +5412,8 @@
         "connectRdp": "Poveži se putem RDP-a",
         "connectVnc": "Poveži se putem VNC-a",
         "connectTelnet": "Poveži se putem Telnet-a",
-        "connectArd": "Poveži se putem Apple Remote Desktopa"
+        "connectArd": "Poveži se putem Apple Remote Desktopa",
+        "connectRustdesk": "Poveži se putem RustDeska"
       },
       "permissions": {
         "sessions": {

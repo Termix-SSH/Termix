@@ -7,13 +7,12 @@ import type { GuacamoleConfig } from "./guacamole-config";
 
 export const PLUGIN_ID = "remote-desktop";
 
-export type Protocol = "rdp" | "vnc" | "ard" | "telnet";
+export type Protocol = "rdp" | "vnc" | "ard" | "rustdesk" | "telnet";
 
 /** Protocols Termix no longer supports. Hosts keep their data and open to a plain message. */
-export type RetiredProtocol = "rustdesk" | "moonlight";
+export type RetiredProtocol = "moonlight";
 
 const RETIRED_ENABLE_KEY: Record<RetiredProtocol, string> = {
-  rustdesk: "enableRustdesk",
   moonlight: "enableMoonlight",
 };
 
@@ -22,11 +21,20 @@ interface RemoteHostOptions {
   enableRdp: boolean;
   enableVnc: boolean;
   enableArd: boolean;
+  enableRustdesk: boolean;
   enableTelnet: boolean;
   rdpPort: number;
   vncPort: number;
   ardPort: number;
+  rustdeskPort: number;
   telnetPort: number;
+  rustdeskId: string;
+  rustdeskIdServer: string;
+  rustdeskRelayServer: string;
+  rustdeskKey: string;
+  /** Connect straight to the host address instead of by ID. */
+  rustdeskDirect: boolean;
+  rustdeskAllowPlain: boolean;
   rdpSecurity: string;
   rdpIgnoreCert: boolean;
   rdpAutoReconnect: boolean;
@@ -39,6 +47,7 @@ export const ENABLE_KEY = {
   rdp: "enableRdp",
   vnc: "enableVnc",
   ard: "enableArd",
+  rustdesk: "enableRustdesk",
   telnet: "enableTelnet",
 } as const satisfies Record<Protocol, keyof RemoteHostOptions>;
 
@@ -46,6 +55,7 @@ export const PORT_KEY = {
   rdp: "rdpPort",
   vnc: "vncPort",
   ard: "ardPort",
+  rustdesk: "rustdeskPort",
   telnet: "telnetPort",
 } as const satisfies Record<Protocol, keyof RemoteHostOptions>;
 
@@ -53,6 +63,7 @@ export const DEFAULT_PORT: Record<Protocol, number> = {
   rdp: 3389,
   vnc: 5900,
   ard: 5900,
+  rustdesk: 21118,
   telnet: 23,
 };
 
@@ -104,6 +115,10 @@ function parseGuacamoleConfig(value: unknown): GuacamoleConfig {
   return typeof value === "object" ? (value as GuacamoleConfig) : {};
 }
 
+function text(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
 export function remoteOptions(
   settings: Record<string, unknown> | undefined,
 ): RemoteHostOptions {
@@ -112,13 +127,20 @@ export function remoteOptions(
     enableRdp: values.enableRdp === true,
     enableVnc: values.enableVnc === true,
     enableArd: values.enableArd === true,
+    enableRustdesk: values.enableRustdesk === true,
     enableTelnet: values.enableTelnet === true,
     rdpPort: port(values.rdpPort, DEFAULT_PORT.rdp),
     vncPort: port(values.vncPort, DEFAULT_PORT.vnc),
     ardPort: port(values.ardPort, DEFAULT_PORT.ard),
+    rustdeskPort: port(values.rustdeskPort, DEFAULT_PORT.rustdesk),
     telnetPort: port(values.telnetPort, DEFAULT_PORT.telnet),
-    rdpSecurity:
-      typeof values.rdpSecurity === "string" ? values.rdpSecurity : "",
+    rustdeskId: text(values.rustdeskId),
+    rustdeskIdServer: text(values.rustdeskIdServer),
+    rustdeskRelayServer: text(values.rustdeskRelayServer),
+    rustdeskKey: text(values.rustdeskKey),
+    rustdeskDirect: values.rustdeskDirect === true,
+    rustdeskAllowPlain: values.rustdeskAllowPlain === true,
+    rdpSecurity: text(values.rdpSecurity),
     rdpIgnoreCert: values.rdpIgnoreCert === true,
     rdpAutoReconnect: values.rdpAutoReconnect !== false,
     rdpAutoResize: values.rdpAutoResize !== false,
@@ -160,6 +182,11 @@ export function retiredProtocolEnabled(
 ): boolean {
   const bag = (host as RemoteHostLogin | null | undefined)?.pluginSettings;
   return bag?.[PLUGIN_ID]?.[RETIRED_ENABLE_KEY[protocol]] === true;
+}
+
+/** The protocol's name in a session's own texts. */
+export function protocolLabel(protocol: string): string {
+  return protocol === "rustdesk" ? "RustDesk" : protocol.toUpperCase();
 }
 
 /** Quick Connect hosts are never saved; their ids carry this prefix. */

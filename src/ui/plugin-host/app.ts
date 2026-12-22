@@ -434,6 +434,12 @@ export function createPluginApp(
             : undefined,
           quickConnect: protocol.quickConnect && {
             ...protocol.quickConnect,
+            addressLabelKey:
+              protocol.quickConnect.addressLabelKey &&
+              key(protocol.quickConnect.addressLabelKey),
+            addressHintKey:
+              protocol.quickConnect.addressHintKey &&
+              key(protocol.quickConnect.addressHintKey),
             fields: protocol.quickConnect.fields?.map((field) => ({
               ...field,
               labelKey: key(field.labelKey),

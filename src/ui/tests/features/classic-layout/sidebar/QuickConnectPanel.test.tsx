@@ -79,6 +79,7 @@ vi.mock("@/app-api", async (importOriginal) => {
 });
 
 import { QuickConnectPanel } from "@/features/classic-layout/sidebar/QuickConnectPanel";
+import { registerHostProtocol } from "@/sidebar/host-protocols";
 import {
   registerHostAction,
   resetHostContributions,
@@ -212,6 +213,58 @@ describe("QuickConnectPanel", () => {
       "terminal",
     );
     vi.restoreAllMocks();
+  });
+
+  it("leaves out the port and user of a protocol that has none", async () => {
+    const remove = registerHostProtocol({
+      id: "byid",
+      pluginId: "by-id",
+      settingKey: "enable",
+      defaultPort: 21118,
+      titleKey: "byid",
+      icon: Monitor as never,
+      quickConnect: {
+        noPort: true,
+        noUsername: true,
+        addressLabelKey: "byid.address",
+        addressHintKey: "byid.hint",
+        fields: [{ key: "server", labelKey: "byid.server", advanced: true }],
+      },
+    });
+    registerHostAction({
+      id: "byid",
+      titleKey: "byid",
+      icon: Monitor,
+      kind: "connect",
+      tabType: "byid",
+      when: (host) => !!host.pluginSettings?.["by-id"]?.enable,
+    });
+    const onConnect = vi.fn();
+    await renderPanel(onConnect);
+    fireEvent.click(screen.getAllByRole("combobox")[0]);
+    fireEvent.click(await screen.findByRole("option", { name: "byid" }));
+    expect(
+      screen.queryByLabelText("newUi.sidebar.quickConnect.portLabel"),
+    ).toBeNull();
+    expect(
+      screen.queryByLabelText("newUi.sidebar.quickConnect.usernameLabel"),
+    ).toBeNull();
+    expect(screen.getByText("byid.hint")).toBeTruthy();
+    const server = screen.getByLabelText("byid.server");
+    expect(server.closest("details")).toBeTruthy();
+    fireEvent.change(server, { target: { value: "10.0.0.9" } });
+    fireEvent.change(screen.getByLabelText("byid.address"), {
+      target: { value: "422251264" },
+    });
+    fireEvent.click(screen.getByText(buttonName("byid")));
+    await waitFor(() => expect(onConnect).toHaveBeenCalledTimes(1));
+    expect(onConnect.mock.calls[0][0]).toMatchObject({
+      name: "422251264",
+      username: "",
+      port: 21118,
+      quickConnectLogin: { fields: { server: "10.0.0.9" } },
+    });
+    act(() => remove());
   });
 
   it("does nothing without an address", async () => {

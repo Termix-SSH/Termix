@@ -4820,7 +4820,8 @@
             "softKeyboard": "Klavye",
             "paste": "Yapıştır",
             "viewOnly": "Saltık görüntüleme",
-            "keys": "Tuşlar"
+            "keys": "Tuşlar",
+            "monitors": "Monitörler"
           },
           "hints": {
             "files": "RDP sürücüsü açıldığında görünür",
@@ -4830,7 +4831,8 @@
             "record": "Bu oturumun kaydını başlatır veya durdurur. Oturum Kaydı eklentisi ve yerleşik motor gerektirir.",
             "softKeyboard": "Telefon veya tablette ekranda klavye gösterir",
             "viewOnly": "Fare ve klavye girişlerini göndermeyi durdurur, böylece hiçbir şeyi değiştirmeden izleyebilirsiniz.",
-            "keys": "Sistem tuşu, yapışkan Ctrl, Alt ve Shift, işlev tuşları, Esc, Tab, Home, End, Page Up, Page Down ve oklar"
+            "keys": "Sistem tuşu, yapışkan Ctrl, Alt ve Shift, işlev tuşları, Esc, Tab, Home, End, Page Up, Page Down ve oklar",
+            "monitors": "Uzaktaki monitörler arasında geçiş yap"
           },
           "option": "Seçenek",
           "logoffConfirm": "Bu Windows oturumundan çıkış yapılsın mı? Kaydedilmemiş işler kaybolacak.",
@@ -4853,10 +4855,21 @@
           "sound": "Ses",
           "choicesReconnect": "Bunları değiştirmek oturumu yeniden bağlar",
           "fullScreen": "Tam ekran",
-          "exitFullScreen": "Tam ekrandan çık"
+          "exitFullScreen": "Tam ekrandan çık",
+          "monitor": "Monitör {{number}}"
         },
         "disabled": "Uzak Masaüstü kapalı. Bir yönetici bunu Ayarlar'dan açabilir.",
-        "retiredProtocol": "Termix artık bu bağlantı türünü desteklemiyor. Ana bilgisayar ve diğer bağlantıları hala çalışır."
+        "retiredProtocol": "Termix artık bu bağlantı türünü desteklemiyor. Ana bilgisayar ve diğer bağlantıları hala çalışır.",
+        "rustdesk": {
+          "videoUnsupported": "Bu tarayıcı RustDesk videosunu oynatamıyor. Güncel bir Chrome, Edge, Firefox veya Safari kullanın.",
+          "passwordTitle": "RustDesk şifresi",
+          "passwordDescription": "Uzaktaki cihazın bir şifreye ihtiyacı var. Bu şifre yalnızca bu oturum için kullanılır ve kaydedilmez.",
+          "passwordWrong": "Bu şifre kabul edilmedi. Tekrar deneyin.",
+          "codeTitle": "İki faktörlü kod",
+          "codeDescription": "Uzaktaki cihazın doğrulayıcı uygulamasından gelen koda ihtiyacı var.",
+          "codeWrong": "Bu kod kabul edilmedi. Tekrar deneyin.",
+          "code": "Kod"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "Windows Uzak Masaüstü'nde açıldı",
@@ -5040,7 +5053,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Mac Ekran Paylaşımı",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "RustDesk Kimliği ile uzaktan masaüstü",
+        "rustdesk": {
+          "direct": "Doğrudan IP erişimi",
+          "directDesc": "Bir RustDesk Kimliği aramak yerine ana makine adresine bağlanın. O cihazda RustDesk'te Doğrudan IP erişimi açık olmalıdır.",
+          "allowPlain": "Şifrelenmemiş oturumlara izin ver",
+          "port": "Doğrudan IP bağlantı noktası",
+          "id": "RustDesk Kimliği",
+          "idDesc": "Uzaktaki cihazda RustDesk'te gösterilen kimlik.",
+          "passwordDesc": "RustDesk'te ayarlanan kalıcı veya tek kullanımlık şifre. Uzaktaki cihazda birinin oturumu kabul etmesini sağlamak için boş bırakın.",
+          "serverDesc": "Hiçbiri ayarlanmadığında Uzaktan Masaüstü yönetici ayarlarında ayarlanan sunucuyu veya genel RustDesk sunucusunu kullanmak için boş bırakın.",
+          "idServer": "Kimlik sunucusu",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "Yönlendirme sunucusu",
+          "relayServerPlaceholder": "Kimlik sunucusu ile aynı",
+          "key": "Anahtar",
+          "keyDesc": "id_ed25519.pub dosyasından RustDesk sunucunuzun genel anahtarı."
+        }
       },
       "onboarding": {
         "guacdTitle": "Uzaktan masaüstünü kurun",
@@ -5136,6 +5166,20 @@
           },
           "guacdCheck": {
             "button": "Kontrol et"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID sunucusu",
+            "description": "Kendi RustDesk ID sunucunuz (hbbs), ana bilgisayar veya ana bilgisayar:port olarak. Halka açık RustDesk sunucusunu kullanmak için boş bırakın. Ana bilgisayarlar kendi sunucularını ayarlayabilir.",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk iletim sunucusu",
+            "description": "RustDesk iletim sunucunuz (hbbr). ID sunucusunun belirttiğini kullanmak için boş bırakın.",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk sunucu anahtarı",
+            "description": "id_ed25519.pub dosyasından alınan RustDesk sunucunuzun genel anahtarı. Kendi sunucunuzla kullanıldığında gereklidir."
           }
         },
         "host": {
@@ -5256,7 +5300,8 @@
         "connectRdp": "RDP ile Bağlan",
         "connectVnc": "VNC ile Bağlan",
         "connectTelnet": "Telnet ile Bağlan",
-        "connectArd": "Apple Remote Desktop ile bağlan"
+        "connectArd": "Apple Remote Desktop ile bağlan",
+        "connectRustdesk": "RustDesk ile bağlan"
       },
       "permissions": {
         "sessions": {

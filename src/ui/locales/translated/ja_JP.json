@@ -4708,7 +4708,8 @@
             "softKeyboard": "キーボード",
             "paste": "貼り付け",
             "viewOnly": "閲覧のみ",
-            "keys": "キー"
+            "keys": "キー",
+            "monitors": "モニター"
           },
           "hints": {
             "files": "RDP ドライブが有効になると表示されます",
@@ -4718,7 +4719,8 @@
             "record": "このセッションの録画を開始または停止します。Session Recording プラグインと組み込みエンジンが必要です。",
             "softKeyboard": "スマートフォンやタブレットで画面キーボードを表示します",
             "viewOnly": "マウスとキーボードの入力を送信しなくなるため、変更を加えずに監視できます。",
-            "keys": "システムキー、スティッキー Ctrl、Alt、Shift、ファンクションキー、Esc、Tab、Home、End、Page Up、Page Down、矢印キー"
+            "keys": "システムキー、スティッキー Ctrl、Alt、Shift、ファンクションキー、Esc、Tab、Home、End、Page Up、Page Down、矢印キー",
+            "monitors": "リモートモニターを切り替えます"
           },
           "option": "Option",
           "logoffConfirm": "この Windows セッションからサインアウトしますか？保存されていない作業は失われます。",
@@ -4741,10 +4743,21 @@
           "sound": "音声",
           "choicesReconnect": "これらの設定を変更すると、セッションが再接続されます",
           "fullScreen": "全画面表示",
-          "exitFullScreen": "全画面表示を終了"
+          "exitFullScreen": "全画面表示を終了",
+          "monitor": "モニター {{number}}"
         },
         "disabled": "リモートデスクトップは無効化されています。管理者が設定で有効化できます。",
-        "retiredProtocol": "Termix はこの接続タイプをもうサポートしていません。ホストとその他の接続は引き続き動作します。"
+        "retiredProtocol": "Termix はこの接続タイプをもうサポートしていません。ホストとその他の接続は引き続き動作します。",
+        "rustdesk": {
+          "videoUnsupported": "このブラウザは RustDesk のビデオを再生できません。最新の Chrome、Edge、Firefox、または Safari を使用してください。",
+          "passwordTitle": "RustDesk パスワード",
+          "passwordDescription": "リモートデバイスにはパスワードが必要です。このパスワードは現在のセッションでのみ使用され、保存されません。",
+          "passwordWrong": "そのパスワードは受け入れられませんでした。もう一度お試しください。",
+          "codeTitle": "二段階認証コード",
+          "codeDescription": "リモートデバイスには、認証アプリから取得したコードが必要です。",
+          "codeWrong": "そのコードは受け入れられませんでした。もう一度お試しください。",
+          "code": "コード"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "Windows リモートデスクトップで開きました",
@@ -4928,7 +4941,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Mac スクリーン共有",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "RustDesk ID によるリモートデスクトップ",
+        "rustdesk": {
+          "direct": "直接 IP アクセス",
+          "directDesc": "RustDesk ID を検索する代わりに、ホストアドレスに接続します。そのデバイス上の RustDesk で直接 IP アクセスが有効になっている必要があります。",
+          "allowPlain": "暗号化されていないセッションを許可",
+          "port": "直接 IP ポート",
+          "id": "RustDesk ID",
+          "idDesc": "リモートデバイス上の RustDesk で表示される ID です。",
+          "passwordDesc": "RustDesk で設定された永続パスワードまたはワンタイムパスワードです。空のままにすると、リモートデバイスで誰かがセッションを受け入れる必要があります。",
+          "serverDesc": "空のままにすると、リモートデスクトップの管理者設定で設定されたサーバー、または設定がない場合はパブリック RustDesk サーバーが使用されます。",
+          "idServer": "ID サーバー",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "リレーサーバー",
+          "relayServerPlaceholder": "ID サーバーと同じ",
+          "key": "キー",
+          "keyDesc": "id_ed25519.pub からの RustDesk サーバーの公開鍵です。"
+        }
       },
       "onboarding": {
         "guacdTitle": "リモートデスクトップの設定",
@@ -5024,6 +5054,20 @@
           },
           "guacdCheck": {
             "button": "確認"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID サーバー",
+            "description": "独自の RustDesk ID サーバー (hbbs) をホストまたは host:port 形式で指定します。空欄のままにすると、パブリック RustDesk サーバーが使用されます。ホストごとに独自のサーバーを設定できます。",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk リレーサーバー",
+            "description": "独自の RustDesk リレーサーバー (hbbr) を指定します。空欄のままにすると、ID サーバーが示す値が使用されます。",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk サーバーキー",
+            "description": "id_ed25519.pub から取得した、独自の RustDesk サーバーの公開キーです。独自のサーバーを使用する際に必要です。"
           }
         },
         "host": {
@@ -5144,7 +5188,8 @@
         "connectRdp": "RDP で接続",
         "connectVnc": "VNC で接続",
         "connectTelnet": "Telnet で接続",
-        "connectArd": "Apple Remote Desktop で接続"
+        "connectArd": "Apple Remote Desktop で接続",
+        "connectRustdesk": "RustDesk で接続"
       },
       "permissions": {
         "sessions": {

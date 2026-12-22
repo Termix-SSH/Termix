@@ -5,7 +5,12 @@ import type { EngineConfig, LogLevel, Port, ToWorker } from "../messages.js";
 import { Output } from "./output.js";
 import { Display } from "./display.js";
 import { DriveFolder, STREAM_INDEX_MIMETYPE } from "./filesystem.js";
-import { Settings, type RemoteClient, type RemoteHost } from "./remote.js";
+import {
+  REFRESH_ARGUMENT,
+  Settings,
+  type RemoteClient,
+  type RemoteHost,
+} from "./remote.js";
 import type { Wasm } from "./wasm.js";
 import { normalizeLineEndings, sendMagicPacket } from "./wol.js";
 
@@ -239,7 +244,8 @@ export class EngineCore implements RemoteHost {
         this.openInbound(user, args[0], "clipboard");
         break;
       case "argv":
-        if (user === this.owner) {
+        // Anyone watching may ask for a fresh picture.
+        if (user === this.owner || args[2] === REFRESH_ARGUMENT) {
           this.openInbound(user, args[0], "argv", args[2] ?? "");
         }
         break;

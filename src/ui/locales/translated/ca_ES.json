@@ -4932,7 +4932,8 @@
             "softKeyboard": "Teclat",
             "paste": "Enganxa",
             "viewOnly": "Només visualització",
-            "keys": "Claus"
+            "keys": "Claus",
+            "monitors": "Monitors"
           },
           "hints": {
             "files": "Es mostra un cop s'activa la unitat RDP",
@@ -4942,7 +4943,8 @@
             "record": "Inicia o atura l'enregistrament d'aquesta sessió. Requereix el complement d'Enregistrament de sessions i el motor integrat.",
             "softKeyboard": "Mostra el teclat a la pantalla en un telèfon o tauleta",
             "viewOnly": "Deixa d'enviar les accions del ratolí i el teclat, de manera que puguis observar sense modificar res.",
-            "keys": "La clau del sistema, Ctrl enganxós, Alt i Maj, claus de funció, Esc, Tab, Inici, Fi, Pàg. sup. i Pàg. inf. i fletxes"
+            "keys": "La clau del sistema, Ctrl enganxós, Alt i Maj, claus de funció, Esc, Tab, Inici, Fi, Pàg. sup. i Pàg. inf. i fletxes",
+            "monitors": "Canviar entre els monitors remots"
           },
           "option": "Opció",
           "logoffConfirm": "Voleu tancar la sessió d'aquesta sessió de Windows? Es perdrà la feina no desada.",
@@ -4965,10 +4967,21 @@
           "sound": "So",
           "choicesReconnect": "Canviar això torna a connectar la sessió",
           "fullScreen": "Pantalla completa",
-          "exitFullScreen": "Sortir de la pantalla completa"
+          "exitFullScreen": "Sortir de la pantalla completa",
+          "monitor": "Monitor {{number}}"
         },
         "disabled": "L'escriptori remot està desactivat. Un administrador el pot activar a Configuració.",
-        "retiredProtocol": "Termix ja no admet aquest tipus de connexió. L'amfitrió i les seves altres connexions continuen funcionant."
+        "retiredProtocol": "Termix ja no admet aquest tipus de connexió. L'amfitrió i les seves altres connexions continuen funcionant.",
+        "rustdesk": {
+          "videoUnsupported": "Aquest navegador no pot reproduir vídeo de RustDesk. Utilitza una versió recent de Chrome, Edge, Firefox o Safari.",
+          "passwordTitle": "Contrasenya de RustDesk",
+          "passwordDescription": "El dispositiu remot necessita una contrasenya. S'utilitza només per a aquesta sessió i no es desa.",
+          "passwordWrong": "Aquesta contrasenya no ha estat acceptada. Torna-ho a intentar.",
+          "codeTitle": "Codi de dos factors",
+          "codeDescription": "El dispositiu remot necessita el codi de la seva aplicació d'autenticació.",
+          "codeWrong": "Aquest codi no ha estat acceptat. Torna-ho a intentar.",
+          "code": "Codi"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "S'ha obert a l'Escriptori remot de Windows",
@@ -5152,7 +5165,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Compartició de pantalla de Mac",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "Escriptori remot per ID de RustDesk",
+        "rustdesk": {
+          "direct": "Accés directe per IP",
+          "directDesc": "Connecta a l'adreça de l'host en lloc de cercar un ID de RustDesk. L'accés directe per IP ha d'estar activat a RustDesk en aquest dispositiu.",
+          "allowPlain": "Permet sessions sense xifrar",
+          "port": "Port d'IP directa",
+          "id": "ID de RustDesk",
+          "idDesc": "L'ID que es mostra a RustDesk en el dispositiu remot.",
+          "passwordDesc": "La contrasenya permanent o d'un sol ús configurada a RustDesk. Deixa-la buida perquè algú accepti la sessió en el dispositiu remot.",
+          "serverDesc": "Deixa-ho buit per utilitzar el servidor configurat a la configuració d'administració d'Escriptori remot, o el servidor públic de RustDesk si no n'hi ha cap configurat.",
+          "idServer": "Servidor d'ID",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "Servidor de retransmissió",
+          "relayServerPlaceholder": "El mateix que el servidor d'ID",
+          "key": "Clau",
+          "keyDesc": "La clau pública del teu servidor de RustDesk, de id_ed25519.pub."
+        }
       },
       "onboarding": {
         "guacdTitle": "Configurar l'escriptori remot",
@@ -5248,6 +5278,20 @@
           },
           "guacdCheck": {
             "button": "Comprova"
+          },
+          "rustdeskIdServer": {
+            "label": "Servidor d'ID de RustDesk",
+            "description": "El vostre servidor d'ID de RustDesk (hbbs), com a amfitrió o amfitrió:port. Deixeu-lo buit per utilitzar el servidor públic de RustDesk. Els amfitrions poden configurar el seu propi.",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "Servidor de retransmissió de RustDesk",
+            "description": "El vostre servidor de retransmissió de RustDesk (hbbr). Deixeu-lo buit per utilitzar el que indiqui el servidor d'ID.",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "Clau del servidor de RustDesk",
+            "description": "La clau pública del vostre servidor de RustDesk, de id_ed25519.pub. Necessària amb el vostre propi servidor."
           }
         },
         "host": {
@@ -5368,7 +5412,8 @@
         "connectRdp": "Connecta amb RDP",
         "connectVnc": "Connecta amb VNC",
         "connectTelnet": "Connecta amb Telnet",
-        "connectArd": "Connecta amb Apple Remote Desktop"
+        "connectArd": "Connecta amb Apple Remote Desktop",
+        "connectRustdesk": "Connectar amb RustDesk"
       },
       "permissions": {
         "sessions": {

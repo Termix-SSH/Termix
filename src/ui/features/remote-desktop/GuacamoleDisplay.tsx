@@ -57,6 +57,14 @@ import { systemKeyLock, watchRightAlt } from "./guacamole-meta-key.ts";
 import { useKeyboardCapture } from "./guacamole-keyboard-capture.ts";
 import { useFollowContainer } from "./guacamole-follow-container.ts";
 
+import {
+  RUSTDESK_DISPLAYS_ARGUMENT,
+  RUSTDESK_REFRESH_ARGUMENT,
+  readRustdeskDisplays,
+  rustdeskVideoPlayer,
+  type RustdeskVideoPlayer,
+} from "./rustdesk-video";
+
 import type {
   GuacamoleDisplayHandle,
   GuacamoleDisplayProps,
@@ -66,6 +74,15 @@ export type {
   GuacamoleDisplayHandle,
   GuacamoleTouchMode,
 } from "./guacamole-display-types.ts";
+
+/** Sets a named value on the session, like the monitor to show. */
+function sendArgument(client: Guacamole.Client, name: string, value: string) {
+  const writer = new Guacamole.StringWriter(
+    client.createArgumentValueStream("text/plain", name),
+  );
+  writer.sendText(value);
+  writer.sendEnd();
+}
 
 export const GuacamoleDisplay = forwardRef<
   GuacamoleDisplayHandle,
@@ -81,6 +98,7 @@ export const GuacamoleDisplay = forwardRef<
     onError,
     onFilesystem,
     onViewOnlyChange,
+    onDisplays,
     onDropFiles,
     onDropUnavailable,
     onStageChange,
@@ -90,15 +108,15 @@ export const GuacamoleDisplay = forwardRef<
   ref,
 ) {
   const { t } = useTranslation();
+  const sessionProtocol = connectionConfig.protocol ?? connectionConfig.type;
   // Fixed dimensions or an RDP resize opt-out keep the initial resolution.
   const hasConfiguredSize =
     connectionConfig.width != null && connectionConfig.height != null;
   const followsContainer =
     !hasConfiguredSize &&
-    !(
-      (connectionConfig.protocol ?? connectionConfig.type) === "rdp" &&
-      connectionConfig.rdpAutoResize === false
-    );
+    // A RustDesk device keeps its own screen size.
+    sessionProtocol !== "rustdesk" &&
+    !(sessionProtocol === "rdp" && connectionConfig.rdpAutoResize === false);
   const containerRef = useRef<HTMLDivElement>(null);
   const displayRef = useRef<HTMLDivElement>(null);
   const remoteClipboardRef = useRef<ReturnType<
@@ -121,6 +139,9 @@ export const GuacamoleDisplay = forwardRef<
   const tunnelRef = useRef<Guacamole.WebSocketTunnel | null>(null);
   const onViewOnlyChangeRef = useRef(onViewOnlyChange);
   onViewOnlyChangeRef.current = onViewOnlyChange;
+  const onDisplaysRef = useRef(onDisplays);
+  onDisplaysRef.current = onDisplays;
+  const videoRef = useRef<RustdeskVideoPlayer | null>(null);
   const filesystemRef = useRef<Guacamole.Object | null>(null);
   // Held in a ref so tearing down the client can report the loss without
   // rebuilding the connect callback whenever the parent re-renders.
@@ -166,11 +187,8 @@ export const GuacamoleDisplay = forwardRef<
     }
   };
 
-  const sessionProtocolRef = useRef(
-    connectionConfig.protocol ?? connectionConfig.type,
-  );
-  sessionProtocolRef.current =
-    connectionConfig.protocol ?? connectionConfig.type;
+  const sessionProtocolRef = useRef(sessionProtocol);
+  sessionProtocolRef.current = sessionProtocol;
   const windowFocusedRef = useRef(
     typeof document === "undefined" ? true : document.hasFocus(),
   );
@@ -203,6 +221,8 @@ export const GuacamoleDisplay = forwardRef<
     unbindAudioRef.current = null;
     unwatchAltRef.current?.();
     unwatchAltRef.current = null;
+    videoRef.current?.close();
+    videoRef.current = null;
     systemKeysRef.current(false);
     const client = clientRef.current;
     clientRef.current = null;
@@ -305,6 +325,15 @@ export const GuacamoleDisplay = forwardRef<
     resetZoom: () => applyZoom(1),
     setViewOnly: (on) => {
       tunnelRef.current?.sendMessage(VIEW_ONLY_OPCODE, on ? "1" : "0");
+    },
+    selectDisplay: (index) => {
+      if (clientRef.current) {
+        sendArgument(
+          clientRef.current,
+          RUSTDESK_DISPLAYS_ARGUMENT,
+          String(index),
+        );
+      }
     },
     openSoftKeyboard: () => {
       const input = softKeyboardRef.current;
@@ -632,6 +661,29 @@ export const GuacamoleDisplay = forwardRef<
       return Guacamole.AudioPlayer.getInstance(stream, mimetype);
     };
 
+    client.onvideo = (stream, layer, mimetype) => {
+      if (clientRef.current !== client) return null;
+      videoRef.current?.close();
+      videoRef.current = rustdeskVideoPlayer(stream, layer, mimetype, {
+        onUnsupported: () => {
+          if (clientRef.current !== client) return;
+          onError?.(t("remoteDesktop.rustdesk.videoUnsupported"));
+        },
+        onRefresh: () => {
+          if (clientRef.current !== client) return;
+          sendArgument(client, RUSTDESK_REFRESH_ARGUMENT, "1");
+        },
+      });
+      return videoRef.current;
+    };
+
+    client.onargv = (stream, _mimetype, name) => {
+      if (name !== RUSTDESK_DISPLAYS_ARGUMENT) return;
+      readRustdeskDisplays(stream, Guacamole.StringReader, (displays) => {
+        if (clientRef.current === client) onDisplaysRef.current?.(displays);
+      });
+    };
+
     // Only fires when the connection enables drive redirection; guacd exposes
     // the redirected drive as a single filesystem object.
     client.onfilesystem = (filesystem: Guacamole.Object) => {
@@ -707,7 +759,7 @@ export const GuacamoleDisplay = forwardRef<
     },
     {
       followsContainer,
-      protocol: connectionConfig.protocol ?? connectionConfig.type,
+      protocol: sessionProtocol,
       dpi: connectionConfig.dpi,
     },
     rescaleDisplay,
@@ -715,7 +767,7 @@ export const GuacamoleDisplay = forwardRef<
 
   usePinchZoom(
     { containerRef, displayElementRef, scaleRef, zoomRef, touchGateRef },
-    connectionConfig.protocol ?? connectionConfig.type,
+    sessionProtocol,
     isReady,
     applyZoom,
   );

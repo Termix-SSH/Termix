@@ -4932,7 +4932,8 @@
             "softKeyboard": "Tastatură",
             "paste": "Lipește",
             "viewOnly": "Doar vizualizare",
-            "keys": "Taste"
+            "keys": "Taste",
+            "monitors": "Monitoare"
           },
           "hints": {
             "files": "Se afișează doar după activarea unității RDP",
@@ -4942,7 +4943,8 @@
             "record": "Începe sau oprește înregistrarea acestei sesiuni. Necesită pluginul Session Recording și motorul integrat.",
             "softKeyboard": "Afișează tastatura pe ecran pe un telefon sau tabletă",
             "viewOnly": "Oprește trimiterea intrărilor de la mouse și tastatură, astfel încât să poți urmări fără a face modificări.",
-            "keys": "Tasta sistem, Ctrl lipicios, Alt și Shift, tastele de funcție, Esc, Tab, Home, End, Page Up, Page Down și săgețile"
+            "keys": "Tasta sistem, Ctrl lipicios, Alt și Shift, tastele de funcție, Esc, Tab, Home, End, Page Up, Page Down și săgețile",
+            "monitors": "Comută între monitoarele de la distanță"
           },
           "option": "Opțiune",
           "logoffConfirm": "Doriți să vă deconectați de la această sesiune Windows? Lucrul nesalvat va fi pierdut.",
@@ -4965,10 +4967,21 @@
           "sound": "Sunet",
           "choicesReconnect": "Modificarea acestora reconectează sesiunea",
           "fullScreen": "Ecran complet",
-          "exitFullScreen": "Ieși din ecran complet"
+          "exitFullScreen": "Ieși din ecran complet",
+          "monitor": "Monitor {{number}}"
         },
         "disabled": "Remote Desktop este dezactivat. Un administrator îl poate activa în Setări.",
-        "retiredProtocol": "Termix nu mai suportă acest tip de conexiune. Gazda și celelalte conexiuni ale sale funcționează încă."
+        "retiredProtocol": "Termix nu mai suportă acest tip de conexiune. Gazda și celelalte conexiuni ale sale funcționează încă.",
+        "rustdesk": {
+          "videoUnsupported": "Acest browser nu poate reda video RustDesk. Folosește o versiune recentă de Chrome, Edge, Firefox sau Safari.",
+          "passwordTitle": "Parola RustDesk",
+          "passwordDescription": "Dispozitivul de la distanță necesită o parolă. Aceasta este folosită doar pentru această sesiune și nu este salvată.",
+          "passwordWrong": "Această parolă nu a fost acceptată. Încearcă din nou.",
+          "codeTitle": "Cod de autentificare în doi pași",
+          "codeDescription": "Dispozitivul de la distanță necesită codul din aplicația sa de autentificare.",
+          "codeWrong": "Acest cod nu a fost acceptat. Încearcă din nou.",
+          "code": "Cod"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "Deschis în Windows Remote Desktop",
@@ -5152,7 +5165,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Partajarea ecranului Mac",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "Desktop la distanță prin ID RustDesk",
+        "rustdesk": {
+          "direct": "Acces direct IP",
+          "directDesc": "Conectează-te la adresa gazdei în loc să cauți un ID RustDesk. Accesul direct IP trebuie activat în RustDesk pe acel dispozitiv.",
+          "allowPlain": "Permite sesiuni necriptate",
+          "port": "Port acces direct IP",
+          "id": "ID RustDesk",
+          "idDesc": "ID-ul afișat în RustDesk pe dispozitivul de la distanță.",
+          "passwordDesc": "Parola permanentă sau unică setată în RustDesk. Lasă-o goală pentru ca cineva să accepte sesiunea pe dispozitivul de la distanță.",
+          "serverDesc": "Lasă gol pentru a folosi serverul setat în setările de administrare ale Desktop-ului la distanță, sau serverul public RustDesk dacă nu este setat niciunul.",
+          "idServer": "Server ID",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "Server de retransmisie",
+          "relayServerPlaceholder": "Același ca serverul ID",
+          "key": "Cheie",
+          "keyDesc": "Cheia publică a serverului tău RustDesk, din id_ed25519.pub."
+        }
       },
       "onboarding": {
         "guacdTitle": "Configurează desktopul remote",
@@ -5248,6 +5278,20 @@
           },
           "guacdCheck": {
             "button": "Verifică"
+          },
+          "rustdeskIdServer": {
+            "label": "Server RustDesk ID",
+            "description": "Serverul dvs. RustDesk ID (hbbs), ca gazdă sau gazdă:port. Lăsați gol pentru a folosi serverul public RustDesk. Gazdele își pot seta propriul.",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "Server de retransmisie RustDesk",
+            "description": "Serverul dvs. de retransmisie RustDesk (hbbr). Lăsați gol pentru a folosi ceea ce spune serverul ID.",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "Cheia serverului RustDesk",
+            "description": "Cheia publică a serverului dvs. RustDesk, din id_ed25519.pub. Necesară cu propriul server."
           }
         },
         "host": {
@@ -5368,7 +5412,8 @@
         "connectRdp": "Conectează-te cu RDP",
         "connectVnc": "Conectează-te cu VNC",
         "connectTelnet": "Conectează-te cu Telnet",
-        "connectArd": "Conectează-te cu Apple Remote Desktop"
+        "connectArd": "Conectează-te cu Apple Remote Desktop",
+        "connectRustdesk": "Conectează-te cu RustDesk"
       },
       "permissions": {
         "sessions": {

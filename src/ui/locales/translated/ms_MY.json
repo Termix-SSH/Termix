@@ -4708,7 +4708,8 @@
             "softKeyboard": "Papan Kekunci",
             "paste": "Tampal",
             "viewOnly": "Lihat sahaja",
-            "keys": "Kekunci"
+            "keys": "Kekunci",
+            "monitors": "Monitor"
           },
           "hints": {
             "files": "Muncul sekali pemacu RDP dihidupkan",
@@ -4718,7 +4719,8 @@
             "record": "Memulakan atau menghentikan rakaman sesi ini. Memerlukan plugin Rakaman Sesi dan enjin terbina dalam.",
             "softKeyboard": "Memaparkan papan kekunci pada skrin di telefon atau tablet",
             "viewOnly": "Berhantar tetikus dan papan kekunci anda, supaya anda boleh menonton tanpa mengubah apa-apa.",
-            "keys": "Kekunci sistem, Ctrl melekit, Alt dan Shift, kekunci fungsi, Esc, Tab, Home, End, Page Up, Page Down dan anak panah"
+            "keys": "Kekunci sistem, Ctrl melekit, Alt dan Shift, kekunci fungsi, Esc, Tab, Home, End, Page Up, Page Down dan anak panah",
+            "monitors": "Tukar antara monitor jauh"
           },
           "option": "Pilihan",
           "logoffConfirm": "Log keluar dari sesi Windows ini? Kerja yang belum disimpan akan hilang.",
@@ -4741,10 +4743,21 @@
           "sound": "Bunyi",
           "choicesReconnect": "Menukar ini akan menyambung semula sesi",
           "fullScreen": "Skrin penuh",
-          "exitFullScreen": "Keluar dari skrin penuh"
+          "exitFullScreen": "Keluar dari skrin penuh",
+          "monitor": "Monitor {{number}}"
         },
         "disabled": "Remote Desktop dimatikan. Admin boleh menghidupkannya dalam Tetapan.",
-        "retiredProtocol": "Termix tidak lagi menyokong jenis sambungan ini. Host dan sambungan lain masih berfungsi."
+        "retiredProtocol": "Termix tidak lagi menyokong jenis sambungan ini. Host dan sambungan lain masih berfungsi.",
+        "rustdesk": {
+          "videoUnsupported": "Pelayar ini tidak dapat memainkan video RustDesk. Gunakan Chrome, Edge, Firefox atau Safari terkini.",
+          "passwordTitle": "Kata laluan RustDesk",
+          "passwordDescription": "Peranti jauh memerlukan kata laluan. Ia hanya digunakan untuk sesi ini dan tidak disimpan.",
+          "passwordWrong": "Kata laluan tersebut tidak diterima. Cuba lagi.",
+          "codeTitle": "Kod dua faktor",
+          "codeDescription": "Peranti jauh memerlukan kod daripada aplikasi pengesah peranti.",
+          "codeWrong": "Kod tersebut tidak diterima. Cuba lagi.",
+          "code": "Kod"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "Dibuka dalam Windows Remote Desktop",
@@ -4928,7 +4941,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Kongsi Skrin Mac",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "Meja jauh melalui ID RustDesk",
+        "rustdesk": {
+          "direct": "Akses IP langsung",
+          "directDesc": "Sambung ke alamat hos daripada mencari ID RustDesk. Akses IP terus mesti dihidupkan dalam RustDesk pada peranti tersebut.",
+          "allowPlain": "Benarkan sesi tanpa penyulitan",
+          "port": "Port IP terus",
+          "id": "ID RustDesk",
+          "idDesc": "ID yang dipaparkan dalam RustDesk pada peranti jauh.",
+          "passwordDesc": "Kata laluan kekal atau sekali guna yang ditetapkan dalam RustDesk. Kosongkan jika mahu seseorang menerima sesi pada peranti jauh.",
+          "serverDesc": "Kosongkan untuk menggunakan pelayan yang ditetapkan dalam tetapan pentadbir Desktop Jauh, atau pelayan RustDesk awam jika tiada yang ditetapkan.",
+          "idServer": "Pelayan ID",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "Pelayan relay",
+          "relayServerPlaceholder": "Sama seperti pelayan ID",
+          "key": "Kunci",
+          "keyDesc": "Kunci awam pelayan RustDesk anda, dari id_ed25519.pub."
+        }
       },
       "onboarding": {
         "guacdTitle": "Sediakan meja kerja jauh",
@@ -5024,6 +5054,20 @@
           },
           "guacdCheck": {
             "button": "Semak"
+          },
+          "rustdeskIdServer": {
+            "label": "Pelayan ID RustDesk",
+            "description": "Pelayan ID RustDesk anda sendiri (hbbs), sebagai hos atau hos:port. Biarkan kosong untuk menggunakan pelayan RustDesk awam. Hos boleh menetapkan sendiri.",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "Pelayan relay RustDesk",
+            "description": "Pelayan relay RustDesk anda (hbbr). Biarkan kosong untuk menggunakan apa yang dinyatakan oleh pelayan ID.",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "Kunci pelayan RustDesk",
+            "description": "Kunci awam pelayan RustDesk anda, dari id_ed25519.pub. Diperlukan dengan pelayan anda sendiri."
           }
         },
         "host": {
@@ -5144,7 +5188,8 @@
         "connectRdp": "Sambung dengan RDP",
         "connectVnc": "Sambung dengan VNC",
         "connectTelnet": "Sambung dengan Telnet",
-        "connectArd": "Sambung dengan Apple Remote Desktop"
+        "connectArd": "Sambung dengan Apple Remote Desktop",
+        "connectRustdesk": "Sambung dengan RustDesk"
       },
       "permissions": {
         "sessions": {

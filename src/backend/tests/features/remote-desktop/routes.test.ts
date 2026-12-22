@@ -421,6 +421,133 @@ describe("POST /connect-host/:hostId", () => {
   });
 });
 
+describe("RustDesk", () => {
+  // As a 26.12 server stored it.
+  const saved = {
+    enableRustdesk: true,
+    rustdeskId: "422 251 264",
+    rustdeskIdServer: "rs.example.com",
+    rustdeskRelayServer: "relay.example.com",
+    rustdeskKey: "KEY=",
+    rustdeskPort: 21118,
+    rustdeskDirect: false,
+    rustdeskAllowPlain: false,
+  };
+  const save = async (values: Record<string, unknown>) => {
+    for (const [key, value] of Object.entries(values)) {
+      await server!.mock.ctx.settings.setHost(7, key, value);
+    }
+  };
+  const rustdeskTarget = () => ({
+    "7:rustdesk": target({ username: "", fields: {} }),
+  });
+
+  it("opens a host saved in 26.12 without any edit", async () => {
+    server = await start({ protocolTargets: rustdeskTarget() });
+    await save(saved);
+    const response = await server.request("POST", "/connect-host/7", {
+      protocol: "rustdesk",
+      rustdeskCodecs: "vp9",
+    });
+    expect(response.status).toBe(200);
+    const { connection } = tokens.decryptToken(response.body.token)!;
+    expect(connection.type).toBe("rustdesk");
+    expect(connection.settings).toMatchObject({
+      "rustdesk-id": "422 251 264",
+      "id-server": "rs.example.com",
+      "relay-server": "relay.example.com",
+      "server-key": "KEY=",
+      password: "secret",
+      codecs: "vp9",
+      direct: false,
+      "allow-plain": false,
+    });
+  });
+
+  it("stays in the built-in engine with a guacd set up", async () => {
+    process.env.REMOTE_DESKTOP_ENGINE = "guacd";
+    server = await start({ protocolTargets: rustdeskTarget() });
+    await save(saved);
+    const status = await server.request(
+      "GET",
+      "/status?hostId=7&protocol=rustdesk",
+    );
+    expect(status.body.engine).toBe("builtin");
+    const response = await server.request("POST", "/connect-host/7", {
+      protocol: "rustdesk",
+    });
+    expect(response.body.guacamoleConnectionId).toBeTruthy();
+  });
+
+  it("uses the password and code typed for this session", async () => {
+    server = await start({ protocolTargets: rustdeskTarget() });
+    await save(saved);
+    const response = await server.request("POST", "/connect-host/7", {
+      protocol: "rustdesk",
+      promptedPassword: "typed",
+      promptedCode: "123456",
+    });
+    expect(
+      tokens.decryptToken(response.body.token)!.connection.settings,
+    ).toMatchObject({ password: "typed", code: "123456" });
+  });
+
+  it("dials the host address for direct IP", async () => {
+    server = await start({ protocolTargets: rustdeskTarget() });
+    await save({ ...saved, rustdeskDirect: true, rustdeskPort: 21119 });
+    const response = await server.request("POST", "/connect-host/7", {
+      protocol: "rustdesk",
+    });
+    expect(
+      tokens.decryptToken(response.body.token)!.connection.settings,
+    ).toMatchObject({ direct: true, hostname: "10.0.0.7", port: 21119 });
+  });
+
+  it("mints a quick connect by ID and refuses this server", async () => {
+    server = await start();
+    const byId = await server.request("POST", "/token", {
+      type: "rustdesk",
+      hostname: "422251264",
+      password: "pw",
+      rustdeskIdServer: "10.0.0.9",
+      rustdeskCodecs: "vp9",
+    });
+    expect(byId.status).toBe(200);
+    expect(
+      tokens.decryptToken(byId.body.token)!.connection.settings,
+    ).toMatchObject({
+      "rustdesk-id": "422251264",
+      "id-server": "10.0.0.9",
+      "termix-typed-servers": "true",
+      codecs: "vp9",
+    });
+    for (const body of [
+      { hostname: "127.0.0.1" },
+      { hostname: "1", rustdeskIdServer: "localhost" },
+    ]) {
+      const refused = await server.request("POST", "/token", {
+        type: "rustdesk",
+        ...body,
+      });
+      expect(refused.status).toBe(400);
+    }
+  });
+
+  it("ignores a typed servers flag the caller sends", async () => {
+    server = await start();
+    const response = await server.request("POST", "/token", {
+      type: "rustdesk",
+      hostname: "1",
+      "termix-typed-servers": "false",
+      "termix-dial-address": "127.0.0.1",
+      rustdeskIdServer: "10.0.0.9",
+    });
+    const { settings } = tokens.decryptToken(response.body.token)!.connection;
+    expect(settings["termix-typed-servers"]).toBe("true");
+    expect(settings).not.toHaveProperty("termix-dial-address");
+  });
+});
+
 describe("required recording and access policy", () => {
   it("records a required host even when its switch is off", async () => {
     server = await start({

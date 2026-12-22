@@ -4932,7 +4932,8 @@
             "softKeyboard": "Teclado",
             "paste": "Colar",
             "viewOnly": "Apenas visualização",
-            "keys": "Teclas"
+            "keys": "Teclas",
+            "monitors": "Monitores"
           },
           "hints": {
             "files": "Aparece quando a unidade RDP está ativa",
@@ -4942,7 +4943,8 @@
             "record": "Inicia ou para a gravação desta sessão. Requer o plugin Gravação de Sessão e o mecanismo integrado.",
             "softKeyboard": "Exibe o teclado na tela em um celular ou tablet",
             "viewOnly": "Interrompe o envio do mouse e do teclado, permitindo que você assista sem fazer alterações.",
-            "keys": "A tecla do sistema, Ctrl grudado, Alt e Shift, teclas de função, Esc, Tab, Início, Fim, Page Up, Page Down e setas"
+            "keys": "A tecla do sistema, Ctrl grudado, Alt e Shift, teclas de função, Esc, Tab, Início, Fim, Page Up, Page Down e setas",
+            "monitors": "Alternar entre os monitores remotos"
           },
           "option": "Opção",
           "logoffConfirm": "Encerrar esta sessão do Windows? O trabalho não salvo nela será perdido.",
@@ -4965,10 +4967,21 @@
           "sound": "Som",
           "choicesReconnect": "Alterar isso reconecta a sessão",
           "fullScreen": "Tela cheia",
-          "exitFullScreen": "Sair da tela cheia"
+          "exitFullScreen": "Sair da tela cheia",
+          "monitor": "Monitor {{number}}"
         },
         "disabled": "O Remote Desktop está desativado. Um administrador pode ativá-lo nas Configurações.",
-        "retiredProtocol": "O Termix não oferece mais suporte a este tipo de conexão. O host e suas outras conexões continuam funcionando."
+        "retiredProtocol": "O Termix não oferece mais suporte a este tipo de conexão. O host e suas outras conexões continuam funcionando.",
+        "rustdesk": {
+          "videoUnsupported": "Este navegador não pode reproduzir vídeo do RustDesk. Use uma versão recente do Chrome, Edge, Firefox ou Safari.",
+          "passwordTitle": "Senha do RustDesk",
+          "passwordDescription": "O dispositivo remoto precisa de uma senha. Ela é usada apenas para esta sessão e não será salva.",
+          "passwordWrong": "Essa senha não foi aceita. Tente novamente.",
+          "codeTitle": "Código de dois fatores",
+          "codeDescription": "O dispositivo remoto precisa do código do aplicativo de autenticação.",
+          "codeWrong": "Esse código não foi aceito. Tente novamente.",
+          "code": "Código"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "Aberto no Windows Remote Desktop",
@@ -5152,7 +5165,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Compartilhamento de Tela do Mac",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "Área de trabalho remota por ID do RustDesk",
+        "rustdesk": {
+          "direct": "Acesso direto por IP",
+          "directDesc": "Conectar ao endereço do host em vez de procurar um ID do RustDesk. O acesso direto por IP deve estar ativado no RustDesk desse dispositivo.",
+          "allowPlain": "Permitir sessões não criptografadas",
+          "port": "Porta de IP direto",
+          "id": "ID do RustDesk",
+          "idDesc": "O ID exibido no RustDesk do dispositivo remoto.",
+          "passwordDesc": "A senha permanente ou de uso único definida no RustDesk. Deixe vazio para que alguém aceite a sessão no dispositivo remoto.",
+          "serverDesc": "Deixe vazio para usar o servidor definido nas configurações de administração da Área de Trabalho Remota, ou o servidor público do RustDesk se nenhum estiver definido.",
+          "idServer": "Servidor de ID",
+          "idServerPlaceholder": "rustdesk.exemplo.com",
+          "relayServer": "Servidor de retransmissão",
+          "relayServerPlaceholder": "Igual ao servidor de ID",
+          "key": "Chave",
+          "keyDesc": "A chave pública do seu servidor RustDesk, do arquivo id_ed25519.pub."
+        }
       },
       "onboarding": {
         "guacdTitle": "Configurar área de trabalho remota",
@@ -5248,6 +5278,20 @@
           },
           "guacdCheck": {
             "button": "Verificar"
+          },
+          "rustdeskIdServer": {
+            "label": "Servidor de ID do RustDesk",
+            "description": "Seu próprio servidor de ID do RustDesk (hbbs), como host ou host:porta. Deixe vazio para usar o servidor público do RustDesk. Hosts podem definir o seu próprio.",
+            "placeholder": "rustdesk.exemplo.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "Servidor de retransmissão do RustDesk",
+            "description": "Seu servidor de retransmissão do RustDesk (hbbr). Deixe vazio para usar o indicado pelo servidor de ID.",
+            "placeholder": "rustdesk.exemplo.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "Chave do servidor RustDesk",
+            "description": "A chave pública do seu servidor RustDesk, do arquivo id_ed25519.pub. Necessária ao usar seu próprio servidor."
           }
         },
         "host": {
@@ -5368,7 +5412,8 @@
         "connectRdp": "Conectar com RDP",
         "connectVnc": "Conectar com VNC",
         "connectTelnet": "Conectar com Telnet",
-        "connectArd": "Conectar com Apple Remote Desktop"
+        "connectArd": "Conectar com Apple Remote Desktop",
+        "connectRustdesk": "Conectar com RustDesk"
       },
       "permissions": {
         "sessions": {

@@ -1,6 +1,6 @@
 import type { PluginContext } from "../../plugins/sdk/backend.js";
 
-export type RemoteProtocol = "rdp" | "vnc" | "ard" | "telnet";
+export type RemoteProtocol = "rdp" | "vnc" | "ard" | "telnet" | "rustdesk";
 
 const PLUGIN_ID = "remote-desktop";
 
@@ -9,10 +9,18 @@ interface RemoteDesktopHostSettings {
   enableVnc: boolean;
   enableArd: boolean;
   enableTelnet: boolean;
+  enableRustdesk: boolean;
   rdpPort: number;
   vncPort: number;
   ardPort: number;
   telnetPort: number;
+  rustdeskPort: number;
+  rustdeskId: string;
+  rustdeskIdServer: string;
+  rustdeskRelayServer: string;
+  rustdeskKey: string;
+  rustdeskDirect: boolean;
+  rustdeskAllowPlain: boolean;
   rdpSecurity: string;
   rdpIgnoreCert: boolean;
   guacamoleConfig: Record<string, unknown>;
@@ -27,6 +35,7 @@ export const ENABLE_KEY: Record<
   vnc: "enableVnc",
   ard: "enableArd",
   telnet: "enableTelnet",
+  rustdesk: "enableRustdesk",
 };
 
 export const PORT_KEY: Record<RemoteProtocol, keyof RemoteDesktopHostSettings> =
@@ -35,6 +44,7 @@ export const PORT_KEY: Record<RemoteProtocol, keyof RemoteDesktopHostSettings> =
     vnc: "vncPort",
     ard: "ardPort",
     telnet: "telnetPort",
+    rustdesk: "rustdeskPort",
   };
 
 export const DEFAULT_PORT: Record<RemoteProtocol, number> = {
@@ -42,9 +52,16 @@ export const DEFAULT_PORT: Record<RemoteProtocol, number> = {
   vnc: 5900,
   ard: 5900,
   telnet: 23,
+  rustdesk: 21118,
 };
 
-export const REMOTE_PROTOCOLS = ["rdp", "vnc", "ard", "telnet"] as const;
+export const REMOTE_PROTOCOLS = [
+  "rdp",
+  "vnc",
+  "ard",
+  "telnet",
+  "rustdesk",
+] as const;
 
 export function isRemoteProtocol(value: unknown): value is RemoteProtocol {
   return (
@@ -103,10 +120,18 @@ export async function readHostSettings(
     enableVnc: values.enableVnc === true,
     enableArd: values.enableArd === true,
     enableTelnet: values.enableTelnet === true,
+    enableRustdesk: values.enableRustdesk === true,
     rdpPort: asPort(values.rdpPort) ?? DEFAULT_PORT.rdp,
     vncPort: asPort(values.vncPort) ?? DEFAULT_PORT.vnc,
     ardPort: asPort(values.ardPort) ?? DEFAULT_PORT.ard,
     telnetPort: asPort(values.telnetPort) ?? DEFAULT_PORT.telnet,
+    rustdeskPort: asPort(values.rustdeskPort) ?? DEFAULT_PORT.rustdesk,
+    rustdeskId: asText(values.rustdeskId),
+    rustdeskIdServer: asText(values.rustdeskIdServer),
+    rustdeskRelayServer: asText(values.rustdeskRelayServer),
+    rustdeskKey: asText(values.rustdeskKey),
+    rustdeskDirect: values.rustdeskDirect === true,
+    rustdeskAllowPlain: values.rustdeskAllowPlain === true,
     rdpSecurity:
       typeof values.rdpSecurity === "string" ? values.rdpSecurity : "",
     rdpIgnoreCert: values.rdpIgnoreCert === true,
@@ -147,26 +172,14 @@ export function normalizeImportedHost(
     if (port !== undefined) out[PORT_KEY[protocol]] = port;
   }
 
-  // RustDesk is no longer built in, but its saved data still comes along.
-  const rustdesk = asBool(pick("enableRustdesk"));
-  if (rustdesk !== undefined) out.enableRustdesk = rustdesk;
-  const rustdeskPort = asPort(pick("rustdeskPort"));
-  if (rustdeskPort !== undefined) out.rustdeskPort = rustdeskPort;
-
-  const anyFlag =
-    out.enableRustdesk === true ||
-    REMOTE_PROTOCOLS.some((protocol) => out[ENABLE_KEY[protocol]] === true);
+  const anyFlag = REMOTE_PROTOCOLS.some(
+    (protocol) => out[ENABLE_KEY[protocol]] === true,
+  );
   if (!anyFlag && isRemoteProtocol(raw.connectionType)) {
     out[ENABLE_KEY[raw.connectionType]] = true;
     const port = asPort(raw.port);
     if (port !== undefined && out[PORT_KEY[raw.connectionType]] === undefined) {
       out[PORT_KEY[raw.connectionType]] = port;
-    }
-  } else if (!anyFlag && raw.connectionType === "rustdesk") {
-    out.enableRustdesk = true;
-    const port = asPort(raw.port);
-    if (port !== undefined && out.rustdeskPort === undefined) {
-      out.rustdeskPort = port;
     }
   }
 

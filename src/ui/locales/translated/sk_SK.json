@@ -5044,7 +5044,8 @@
             "softKeyboard": "Klávesnica",
             "paste": "Vložiť",
             "viewOnly": "Iba na zobrazenie",
-            "keys": "Klávesy"
+            "keys": "Klávesy",
+            "monitors": "Monitory"
           },
           "hints": {
             "files": "Zobrazí sa po zapnutí RDP jednotky",
@@ -5054,7 +5055,8 @@
             "record": "Spustí alebo zastaví nahrávanie tejto relácie. Vyžaduje plugin Session Recording a vstavaný engine.",
             "softKeyboard": "Zobrazí obrazovkovú klávesnicu na telefóne alebo tablete",
             "viewOnly": "Zastaví odosielanie vstupov z myši a klávesnice, takže môžete sledovať bez toho, aby ste niečo menili.",
-            "keys": "Systémový kláves, lepiaci Ctrl, Alt a Shift, funkčné klávesy, Esc, Tab, Home, End, Page Up, Page Down a šípky"
+            "keys": "Systémový kláves, lepiaci Ctrl, Alt a Shift, funkčné klávesy, Esc, Tab, Home, End, Page Up, Page Down a šípky",
+            "monitors": "Prepínať medzi vzdialenými monitorami"
           },
           "option": "Možnosť",
           "logoffConfirm": "Odhlásiť sa z tejto relácie Windows? Neuložená práca v nej bude stratená.",
@@ -5077,10 +5079,21 @@
           "sound": "Zvuk",
           "choicesReconnect": "Zmena týchto nastavení znova pripojí reláciu",
           "fullScreen": "Celá obrazovka",
-          "exitFullScreen": "Opustiť celú obrazovku"
+          "exitFullScreen": "Opustiť celú obrazovku",
+          "monitor": "Monitor {{number}}"
         },
         "disabled": "Vzdialená plocha je vypnutá. Správca ju môže zapnúť v Nastaveniach.",
-        "retiredProtocol": "Termix už nepodporuje tento typ pripojenia. Hostiteľ a jeho ostatné pripojenia stále fungujú."
+        "retiredProtocol": "Termix už nepodporuje tento typ pripojenia. Hostiteľ a jeho ostatné pripojenia stále fungujú.",
+        "rustdesk": {
+          "videoUnsupported": "Tento prehliadač nepodporuje prehrávanie videa RustDesk. Použite najnovšiu verziu Chrome, Edge, Firefox alebo Safari.",
+          "passwordTitle": "Heslo RustDesk",
+          "passwordDescription": "Vzdialené zariadenie vyžaduje heslo. Používa sa len pre túto reláciu a neukladá sa.",
+          "passwordWrong": "Toto heslo nebolo prijaté. Skúste to znova.",
+          "codeTitle": "Dvojfaktorový kód",
+          "codeDescription": "Vzdialené zariadenie vyžaduje kód z aplikácie na overovanie.",
+          "codeWrong": "Tento kód nebolo prijaté. Skúste to znova.",
+          "code": "Kód"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "Otvorené vo Windows Remote Desktop",
@@ -5264,7 +5277,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Zdieľanie obrazovky Mac",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "Vzdialená plocha pomocou ID RustDesk",
+        "rustdesk": {
+          "direct": "Priamy prístup cez IP",
+          "directDesc": "Pripojiť sa priamo na adresu hostiteľa namiesto vyhľadávania ID RustDesk. Priamy prístup cez IP musí byť na danom zariadení v RustDesk povolený.",
+          "allowPlain": "Povoliť nešifrované relácie",
+          "port": "Port pre priamy prístup cez IP",
+          "id": "ID RustDesk",
+          "idDesc": "ID zobrazené v aplikácii RustDesk na vzdialenom zariadení.",
+          "passwordDesc": "Trvalé alebo jednorazové heslo nastavené v RustDesk. Ak ho necháte prázdne, niekto na vzdialenom zariadení musí reláciu prijať.",
+          "serverDesc": "Nechajte prázdne, ak chcete použiť server nastavený v administratívnych nastaveniach Vzdialenej plochy, alebo verejný server RustDesk, ak žiadny nie je nastavený.",
+          "idServer": "ID server",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "Relay server",
+          "relayServerPlaceholder": "Rovnaký ako ID server",
+          "key": "Kľúč",
+          "keyDesc": "Verejný kľúč vášho servera RustDesk, z súboru id_ed25519.pub."
+        }
       },
       "onboarding": {
         "guacdTitle": "Nastaviť vzdialenú plochu",
@@ -5360,6 +5390,20 @@
           },
           "guacdCheck": {
             "button": "Skontrolovať"
+          },
+          "rustdeskIdServer": {
+            "label": "ID server RustDesk",
+            "description": "Váš vlastný ID server RustDesk (hbbs) ako hostiteľ alebo hostiteľ:port. Nechajte prázdne pre použitie verejného servera RustDesk. Hostitelia si môžu nastaviť vlastný.",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "Relay server RustDesk",
+            "description": "Váš relay server RustDesk (hbbr). Nechajte prázdne pre použitie hodnoty z ID servera.",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "Kľúč servera RustDesk",
+            "description": "Verejný kľúč vášho servera RustDesk z id_ed25519.pub. Vyžaduje sa pri vlastnom serveri."
           }
         },
         "host": {
@@ -5480,7 +5524,8 @@
         "connectRdp": "Pripojiť cez RDP",
         "connectVnc": "Pripojiť cez VNC",
         "connectTelnet": "Pripojiť cez Telnet",
-        "connectArd": "Pripojiť cez Apple Remote Desktop"
+        "connectArd": "Pripojiť cez Apple Remote Desktop",
+        "connectRustdesk": "Pripojiť cez RustDesk"
       },
       "permissions": {
         "sessions": {

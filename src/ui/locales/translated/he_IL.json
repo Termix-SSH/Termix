@@ -4932,7 +4932,8 @@
             "softKeyboard": "מקלדת",
             "paste": "הדבק",
             "viewOnly": "צפייה בלבד",
-            "keys": "מקשים"
+            "keys": "מקשים",
+            "monitors": "מסכים"
           },
           "hints": {
             "files": "מוצג לאחר הפעלת כונן RDP",
@@ -4942,7 +4943,8 @@
             "record": "מתחיל או עוצר הקלטה של הפעלה זו. דורש את התוסף Session Recording ואת המנוע המובנה.",
             "softKeyboard": "מציג את המקלדת על המסך בטלפון או בטאבלט",
             "viewOnly": "עוצר שליחת פעולות של העכבר והמקלדת, כך שתוכל לצפות ללא ביצוע שינויים.",
-            "keys": "מקשי מערכת, Ctrl דביק, Alt ו-Shift, מקשי פונקציה, Esc, Tab, Home, End, Page Up, Page Down וחצים"
+            "keys": "מקשי מערכת, Ctrl דביק, Alt ו-Shift, מקשי פונקציה, Esc, Tab, Home, End, Page Up, Page Down וחצים",
+            "monitors": "החלף בין מסכים מרוחקים"
           },
           "option": "Option",
           "logoffConfirm": "להתנתק מהפעלה זו של Windows? עבודה שלא נשמרה בה תאבד.",
@@ -4965,10 +4967,21 @@
           "sound": "סאונד",
           "choicesReconnect": "שינוי אלו מחבר מחדש את ההפעלה",
           "fullScreen": "מסך מלא",
-          "exitFullScreen": "צא ממסך מלא"
+          "exitFullScreen": "צא ממסך מלא",
+          "monitor": "מסך {{number}}"
         },
         "disabled": "שולחן עבודה מרוחק כבוי. מנהל מערכת יכול להפעיל אותו בהגדרות.",
-        "retiredProtocol": "Termix אינו תומך עוד בסוג חיבור זה. המארח והחיבורים האחרים שלו עדיין עובדים."
+        "retiredProtocol": "Termix אינו תומך עוד בסוג חיבור זה. המארח והחיבורים האחרים שלו עדיין עובדים.",
+        "rustdesk": {
+          "videoUnsupported": "דפדפן זה אינו תומך בשידור וידאו של RustDesk. השתמש בגרסה עדכנית של Chrome, Edge, Firefox או Safari.",
+          "passwordTitle": "סיסמת RustDesk",
+          "passwordDescription": "המכשיר המרוחק דורש סיסמה. היא משמשת להפעלה הנוכחית בלבד ואינה נשמרת.",
+          "passwordWrong": "הסיסמה הזו לא התקבלה. נסה שוב.",
+          "codeTitle": "קוד אימות דו-שלבי",
+          "codeDescription": "המכשיד המרוחק זקוק לקוד מאפליקציית האימות שלו.",
+          "codeWrong": "הקוד הזה לא התקבל. נסה שוב.",
+          "code": "קוד"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "נפתח בשולחן עבודה מרוחק של Windows",
@@ -5152,7 +5165,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "שיתוף מסך ב-Mac",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "שולחן עבודה מרוחק באמצעות מזהה RustDesk",
+        "rustdesk": {
+          "direct": "גישה ישירה דרך IP",
+          "directDesc": "התחבר לכתובת המארח במקום לחפש מזהה RustDesk. יש להפעיל גישה ישירה דרך IP ב-RustDesk במכשיר זה.",
+          "allowPlain": "אפשר הפעלות ללא הצפנה",
+          "port": "פורט IP ישיר",
+          "id": "מזהה RustDesk",
+          "idDesc": "המזהה המוצג ב-RustDesk במכשיר המרוחק.",
+          "passwordDesc": "הסיסמה הקבועה או חד-פעמית שהוגדרה ב-RustDesk. השאר ריק כדי לאפשר למישהו לקבל את הפעולה במכשיר המרוחק.",
+          "serverDesc": "השאר ריק כדי להשתמש בשרת שהוגדר בהגדרות ניהול של שולחן העבודה המרוחק, או בשרת הציבורי של RustDesk אם לא הוגדר שרת.",
+          "idServer": "שרת מזהה",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "שרת ממסר",
+          "relayServerPlaceholder": "זהה לשרת המזהה",
+          "key": "מפתח",
+          "keyDesc": "המפתח הציבורי של שרת RustDesk שלך, מקובץ id_ed25519.pub."
+        }
       },
       "onboarding": {
         "guacdTitle": "הגדר שולחן עבודה מרוחק",
@@ -5248,6 +5278,20 @@
           },
           "guacdCheck": {
             "button": "בדוק"
+          },
+          "rustdeskIdServer": {
+            "label": "שרת מזהה של RustDesk",
+            "description": "שרת המזהה (hbbs) הפרטי שלך של RustDesk, כמארח או כמארח:פורט. השאר ריק כדי להשתמש בשרת הציבורי של RustDesk. מארחים יכולים להגדיר את שלהם.",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "שרת ה-relay של RustDesk",
+            "description": "שרת ה-relay (hbbr) שלך של RustDesk. השאר ריק כדי להשתמש במה ששרת המזהה מציינת.",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "מפתח שרת של RustDesk",
+            "description": "המפתח הציבורי של שרת ה-RustDesk שלך, מקובץ id_ed25519.pub. נדרש עם שרת פרטי."
           }
         },
         "host": {
@@ -5368,7 +5412,8 @@
         "connectRdp": "התחבר באמצעות RDP",
         "connectVnc": "התחבר באמצעות VNC",
         "connectTelnet": "התחבר באמצעות Telnet",
-        "connectArd": "התחבר באמצעות Apple Remote Desktop"
+        "connectArd": "התחבר באמצעות Apple Remote Desktop",
+        "connectRustdesk": "התחבר באמצעות RustDesk"
       },
       "permissions": {
         "sessions": {

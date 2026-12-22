@@ -4820,7 +4820,8 @@
             "softKeyboard": "Sleutelbord",
             "paste": "Plak",
             "viewOnly": "Slegs lees",
-            "keys": "Sleutels"
+            "keys": "Sleutels",
+            "monitors": "Monitors"
           },
           "hints": {
             "files": "Verskyn eers wanneer die RDP-stoor is aangeskakel",
@@ -4830,7 +4831,8 @@
             "record": "Begin of stop 'n opname van hierdie sessie. Vereis die Session Recording-plug-in en die ingeboude enjin.",
             "softKeyboard": "Wys die skerm-sleutelbord op 'n foon of tablet",
             "viewOnly": "Stop die stuur van jou muis en toetsbord, sodat jy kan kyk sonder om iets te verander.",
-            "keys": "Die stelselsleutel, plakkerige Ctrl, Alt en Shift, funksiesleutels, Esc, Tab, Home, End, Page Up, Page Down en pyltjies"
+            "keys": "Die stelselsleutel, plakkerige Ctrl, Alt en Shift, funksiesleutels, Esc, Tab, Home, End, Page Up, Page Down en pyltjies",
+            "monitors": "Skakel tussen die afgeleë monitors"
           },
           "option": "Opsie",
           "logoffConfirm": "Teken uit van hierdie Windows-sessie? Ongespaarde werk daarin gaan verlore.",
@@ -4853,10 +4855,21 @@
           "sound": "Klank",
           "choicesReconnect": "Die verander van hierdie herstel die sessie se verbinding",
           "fullScreen": "Volledige skerm",
-          "exitFullScreen": "Verlaat volledige skerm"
+          "exitFullScreen": "Verlaat volledige skerm",
+          "monitor": "Monitor {{number}}"
         },
         "disabled": "Afgeleë Bureaublad is afgeskakel. 'n Admin kan dit in Instellings aanskakel.",
-        "retiredProtocol": "Termix ondersteun nie langer hierdie verbindings tipe nie. Die gasheer en sy ander verbindinge werk steeds."
+        "retiredProtocol": "Termix ondersteun nie langer hierdie verbindings tipe nie. Die gasheer en sy ander verbindinge werk steeds.",
+        "rustdesk": {
+          "videoUnsupported": "Hierdie blaaier kan nie RustDesk-video speel nie. Gebruik 'n onlangse weergawe van Chrome, Edge, Firefox of Safari.",
+          "passwordTitle": "RustDesk-wagwoord",
+          "passwordDescription": "Die afgeleë toestel benodig 'n wagwoord. Dit word slegs vir hierdie sessie gebruik en word nie gestoor nie.",
+          "passwordWrong": "Daardie wagwoord is nie aanvaar nie. Probeer weer.",
+          "codeTitle": "Twee-faktor kode",
+          "codeDescription": "Die afgeleë toestel benodig die kode van sy autentikator-toepassing.",
+          "codeWrong": "Daardie kode is nie aanvaar nie. Probeer weer.",
+          "code": "Kode"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "Oopgemaak in Windows Afgeleë Bureaublad",
@@ -5040,7 +5053,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Mac-skermdeeling",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "Afgeleë bureaublad deur RustDesk-ID",
+        "rustdesk": {
+          "direct": "Direkte IP-toegang",
+          "directDesc": "Maak verbinding met die gasheeradres in plaas daarvan om 'n RustDesk-ID op te soek. Direkte IP-toegang moet ingeskakel wees in RustDesk op daardie toestel.",
+          "allowPlain": "Laat onversleutelde sessies toe",
+          "port": "Direkte IP-poort",
+          "id": "RustDesk-ID",
+          "idDesc": "Die ID wat in RustDesk op die afgeleë toestel vertoon word.",
+          "passwordDesc": "Die permanente of eenmalige wagwoord wat in RustDesk gestel is. Laat dit leeg sodat iemand die sessie op die afgeleë toestel kan aanvaar.",
+          "serverDesc": "Laat leeg om die bedienaar te gebruik wat in die Afgeleë Bureaublad-admin-instellings gestel is, of die openbare RustDesk-bedienaar as geen gestel is nie.",
+          "idServer": "ID-bedienaar",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "Relaisbedienaar",
+          "relayServerPlaceholder": "Dieselfde as die ID-bedienaar",
+          "key": "Sleutel",
+          "keyDesc": "Die openbare sleutel van jou RustDesk-bedienaar, uit id_ed25519.pub."
+        }
       },
       "onboarding": {
         "guacdTitle": "Stel afgeleë bureaublad op",
@@ -5136,6 +5166,20 @@
           },
           "guacdCheck": {
             "button": "Kontroleer"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk-ID-bedienaar",
+            "description": "Jou eie RustDesk-ID-bedienaar (hbbs), as gasheer of gasheer:poort. Laat leeg om die openbare RustDesk-bedienaar te gebruik. Gasheer kan hul eie stel.",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk-relaisbedienaar",
+            "description": "Jou RustDesk-relaisbedienaar (hbbr). Laat leeg om te gebruik wat die ID-bedienaar sê.",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk-bedienaar sleutel",
+            "description": "Die openbare sleutel van jou RustDesk-bedienaar, van id_ed25519.pub. Benodig met jou eie bedienaar."
           }
         },
         "host": {
@@ -5256,7 +5300,8 @@
         "connectRdp": "Verbind met RDP",
         "connectVnc": "Verbind met VNC",
         "connectTelnet": "Verbind met Telnet",
-        "connectArd": "Maak verbinding met Apple Remote Desktop"
+        "connectArd": "Maak verbinding met Apple Remote Desktop",
+        "connectRustdesk": "Maak verbinding met RustDesk"
       },
       "permissions": {
         "sessions": {

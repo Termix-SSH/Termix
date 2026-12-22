@@ -1,5 +1,8 @@
 import crypto from "crypto";
-import { DIAL_ADDRESS_SETTING } from "./engine/worker/remote.js";
+import {
+  DIAL_ADDRESS_SETTING,
+  TYPED_SERVERS_SETTING,
+} from "./engine/worker/remote.js";
 
 interface TokenLogger {
   warn: (message: string, meta?: Record<string, unknown>) => void;
@@ -15,7 +18,7 @@ function splitDomainUser(username: string, domain: unknown) {
 }
 
 export interface GuacamoleConnectionSettings {
-  type?: "rdp" | "vnc" | "telnet";
+  type?: "rdp" | "vnc" | "telnet" | "rustdesk";
   join?: string;
   readOnly?: boolean;
   guacdHost?: string;
@@ -48,7 +51,7 @@ export interface TermixGuacMeta {
   hostId: number;
   hostName: string;
   ownerUserId: string;
-  protocol: "rdp" | "vnc" | "ard" | "telnet";
+  protocol: "rdp" | "vnc" | "ard" | "telnet" | "rustdesk";
   tabInstanceId: string | null;
 }
 
@@ -65,7 +68,7 @@ export interface GuacamoleToken {
 export interface GuacamoleRecordingMetadata {
   hostId: number;
   userId: string;
-  protocol: "rdp" | "vnc" | "ard" | "telnet";
+  protocol: "rdp" | "vnc" | "ard" | "telnet" | "rustdesk";
   path: string;
   /** Directory guacd was told to write into; differs from the backend's view
    * when guacd runs in its own container. */
@@ -103,7 +106,8 @@ export function isServerOwnedSetting(key: string): boolean {
     key.startsWith("typescript-") ||
     key === "reverse-connect" ||
     key === "listen-timeout" ||
-    key === DIAL_ADDRESS_SETTING
+    key === DIAL_ADDRESS_SETTING ||
+    key === TYPED_SERVERS_SETTING
   );
 }
 
@@ -345,6 +349,19 @@ export class GuacamoleTokenService {
       termixMeta,
       owner,
     );
+  }
+
+  /** Always for the built-in engine, so nothing here names a guacd. */
+  createRustdeskToken(
+    settings: GuacamoleConnectionSettings["settings"],
+    termixMeta?: TermixGuacMeta,
+    owner?: { userId: string },
+  ): string {
+    return this.encryptToken({
+      connection: { type: "rustdesk", settings },
+      termixMeta,
+      ...(owner && !termixMeta ? { userId: owner.userId } : {}),
+    });
   }
 
   createTelnetToken(

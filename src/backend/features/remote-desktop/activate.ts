@@ -188,6 +188,8 @@ export async function activate(ctx: PluginContext) {
   for (const protocol of REMOTE_PROTOCOLS) {
     ctx.hosts.status.registerPort(protocol, async (hostId) => {
       const settings = await readHostSettings(ctx, hostId);
+      // A device reached by its RustDesk ID has no port to ping.
+      if (protocol === "rustdesk" && !settings.rustdeskDirect) return undefined;
       return settings[PORT_KEY[protocol]] as number;
     });
   }

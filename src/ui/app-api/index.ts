@@ -693,12 +693,20 @@ export interface QuickConnectField {
   options?: { value: string; labelKey: string }[];
   defaultValue?: string;
   required?: boolean;
+  /** Sits under Advanced. */
+  advanced?: boolean;
 }
 
 export interface QuickConnectOptions {
   showDomain?: boolean;
   /** Core only, not in the SDK yet. */
   fields?: QuickConnectField[];
+  /** Core only: another name and hint for the address field. */
+  addressLabelKey?: string;
+  addressHintKey?: string;
+  /** Core only: the protocol has no username, or takes no port. */
+  noUsername?: boolean;
+  noPort?: boolean;
 }
 
 /**

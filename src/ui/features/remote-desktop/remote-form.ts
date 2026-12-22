@@ -10,7 +10,7 @@ import {
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 /**
- * The host editor fields the RDP, VNC, ARD and Telnet tabs edit. The logins are
+ * The host editor fields the RDP, VNC, ARD, RustDesk and Telnet tabs edit. The logins are
  * core's, under form.protocolAuth (this plugin declares the protocols in its
  * manifest); the options (ports, security, guacd settings) are this plugin's
  * host settings. Both are presented here under the names the tabs use.
@@ -25,6 +25,13 @@ export interface RemoteDesktopForm {
   vncPort: number;
   ardPort: number;
   telnetPort: number;
+  rustdeskPort: number;
+  rustdeskId: string;
+  rustdeskIdServer: string;
+  rustdeskRelayServer: string;
+  rustdeskKey: string;
+  rustdeskDirect: boolean;
+  rustdeskAllowPlain: boolean;
   guacamoleConfig: Record<string, any>;
   enableToolbar: boolean;
   toolbarPosition: ToolbarPosition;
@@ -46,6 +53,9 @@ export interface RemoteDesktopForm {
   telnetCredentialId: string;
   telnetUser: string;
   telnetPassword: string;
+  rustdeskAuthType: "direct" | "credential";
+  rustdeskCredentialId: string;
+  rustdeskPassword: string;
 }
 
 export type RemoteFormSetField = <K extends keyof RemoteDesktopForm>(
@@ -61,6 +71,13 @@ const SETTING_FOR_FIELD: Partial<Record<keyof RemoteDesktopForm, string>> = {
   vncPort: "vncPort",
   ardPort: "ardPort",
   telnetPort: "telnetPort",
+  rustdeskPort: "rustdeskPort",
+  rustdeskId: "rustdeskId",
+  rustdeskIdServer: "rustdeskIdServer",
+  rustdeskRelayServer: "rustdeskRelayServer",
+  rustdeskKey: "rustdeskKey",
+  rustdeskDirect: "rustdeskDirect",
+  rustdeskAllowPlain: "rustdeskAllowPlain",
   security: "rdpSecurity",
   ignoreCert: "rdpIgnoreCert",
   enableToolbar: "enableToolbar",
@@ -92,6 +109,9 @@ const LOGIN_FOR_FIELD: Partial<
   telnetCredentialId: ["telnet", "credentialId"],
   telnetUser: ["telnet", "username"],
   telnetPassword: ["telnet", "password"],
+  rustdeskAuthType: ["rustdesk", "authType"],
+  rustdeskCredentialId: ["rustdesk", "credentialId"],
+  rustdeskPassword: ["rustdesk", "password"],
 };
 
 type PluginSettingsBag = Record<string, Record<string, unknown>>;
@@ -140,6 +160,24 @@ export function patchLogin(
   return { protocolAuth: { ...bag, [protocol]: next } };
 }
 
+/**
+ * Every host needs an address, and a device reached by its RustDesk ID may
+ * have none, so the ID stands in for it until the user types a real one.
+ */
+function rustdeskAddress(
+  current: Record<string, unknown>,
+  key: keyof RemoteDesktopForm,
+  value: unknown,
+): Record<string, unknown> {
+  const bag = current.pluginSettings as PluginSettingsBag | undefined;
+  const id = remoteOptions(bag?.[PLUGIN_ID]).rustdeskId.replace(/\s+/g, "");
+  const ip = String(current.ip ?? "").trim();
+  if (ip && ip !== id) return {};
+  if (key === "rustdeskId") return { ip: String(value).replace(/\s+/g, "") };
+  if (key === "rustdeskDirect") return { ip: value ? "" : id };
+  return {};
+}
+
 export function remoteDesktopForm(props: HostEditorSectionProps): {
   form: RemoteDesktopForm;
   setField: RemoteFormSetField;
@@ -153,6 +191,7 @@ export function remoteDesktopForm(props: HostEditorSectionProps): {
   const vnc = loginOf(logins, "vnc");
   const ard = loginOf(logins, "ard");
   const telnet = loginOf(logins, "telnet");
+  const rustdesk = loginOf(logins, "rustdesk");
   const form: RemoteDesktopForm = {
     rdpPort: options.rdpPort,
     rdpAutoReconnect: options.rdpAutoReconnect,
@@ -160,6 +199,13 @@ export function remoteDesktopForm(props: HostEditorSectionProps): {
     vncPort: options.vncPort,
     ardPort: options.ardPort,
     telnetPort: options.telnetPort,
+    rustdeskPort: options.rustdeskPort,
+    rustdeskId: options.rustdeskId,
+    rustdeskIdServer: options.rustdeskIdServer,
+    rustdeskRelayServer: options.rustdeskRelayServer,
+    rustdeskKey: options.rustdeskKey,
+    rustdeskDirect: options.rustdeskDirect,
+    rustdeskAllowPlain: options.rustdeskAllowPlain,
     security: options.rdpSecurity,
     ignoreCert: options.rdpIgnoreCert,
     guacamoleConfig: options.guacamoleConfig as Record<string, any>,
@@ -184,6 +230,10 @@ export function remoteDesktopForm(props: HostEditorSectionProps): {
     telnetCredentialId: telnet.credentialId,
     telnetUser: telnet.username,
     telnetPassword: telnet.password,
+    rustdeskAuthType:
+      rustdesk.authType === "credential" ? "credential" : "direct",
+    rustdeskCredentialId: rustdesk.credentialId,
+    rustdeskPassword: rustdesk.password,
   };
 
   const setField: RemoteFormSetField = (key, value) => {
@@ -199,9 +249,10 @@ export function remoteDesktopForm(props: HostEditorSectionProps): {
       props.setField(key, value);
       return;
     }
-    props.updateForm((current) =>
-      patchSettings(current, () => ({ [setting]: value })),
-    );
+    props.updateForm((current) => ({
+      ...patchSettings(current, () => ({ [setting]: value })),
+      ...rustdeskAddress(current, key, value),
+    }));
   };
 
   const setGuacField = (key: string, value: unknown) =>

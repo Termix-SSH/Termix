@@ -4708,7 +4708,8 @@
             "softKeyboard": "키보드",
             "paste": "붙여넣기",
             "viewOnly": "읽기 전용",
-            "keys": "키"
+            "keys": "키",
+            "monitors": "모니터"
           },
           "hints": {
             "files": "RDP 드라이브가 켜지면 표시됩니다",
@@ -4718,7 +4719,8 @@
             "record": "이 세션의 녹화를 시작하거나 중지합니다. 세션 녹화 플러그인과 기본 엔진이 필요합니다.",
             "softKeyboard": "전화기나 태블릿에서 화면 키보드를 표시합니다",
             "viewOnly": "마우스와 키보드 입력을 전송하지 않아서 변경 없이 화면만 시청할 수 있습니다.",
-            "keys": "시스템 키, Ctrl 고정, Alt, Shift, 기능 키, Esc, Tab, Home, End, Page Up, Page Down 및 화살표"
+            "keys": "시스템 키, Ctrl 고정, Alt, Shift, 기능 키, Esc, Tab, Home, End, Page Up, Page Down 및 화살표",
+            "monitors": "원격 모니터 간 전환"
           },
           "option": "Option",
           "logoffConfirm": "이 Windows 세션에서 로그아웃하시겠습니까? 저장되지 않은 작업은 손실됩니다.",
@@ -4741,10 +4743,21 @@
           "sound": "소리",
           "choicesReconnect": "이 설정을 변경하면 세션이 다시 연결됩니다",
           "fullScreen": "전체 화면",
-          "exitFullScreen": "전체 화면 종료"
+          "exitFullScreen": "전체 화면 종료",
+          "monitor": "모니터 {{number}}"
         },
         "disabled": "원격 데스크톱이 꺼져 있습니다. 관리자가 설정에서 켤 수 있습니다.",
-        "retiredProtocol": "Termix는 더 이상 이 연결 유형을 지원하지 않습니다. 호스트와 다른 연결은 여전히 작동합니다."
+        "retiredProtocol": "Termix는 더 이상 이 연결 유형을 지원하지 않습니다. 호스트와 다른 연결은 여전히 작동합니다.",
+        "rustdesk": {
+          "videoUnsupported": "이 브라우저는 RustDesk 비디오를 재생할 수 없습니다. 최신 Chrome, Edge, Firefox 또는 Safari를 사용하세요.",
+          "passwordTitle": "RustDesk 비밀번호",
+          "passwordDescription": "원격 장치가 비밀번호를 필요로 합니다. 이 비밀번호는 현재 세션에서만 사용되며 저장되지 않습니다.",
+          "passwordWrong": "비밀번호가 거부되었습니다. 다시 시도하세요.",
+          "codeTitle": "2단계 인증 코드",
+          "codeDescription": "원격 장치는 인증 앱에서 생성한 코드가 필요합니다.",
+          "codeWrong": "코드가 거부되었습니다. 다시 시도하세요.",
+          "code": "코드"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "Windows 원격 데스크톱에서 열렸습니다",
@@ -4928,7 +4941,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Mac 화면 공유",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "RustDesk ID를 사용한 원격 데스크톱",
+        "rustdesk": {
+          "direct": "직접 IP 접근",
+          "directDesc": "RustDesk ID를 조회하는 대신 호스트 주소에 직접 연결합니다. 해당 장치의 RustDesk에서 직접 IP 액세스가 활성화되어 있어야 합니다.",
+          "allowPlain": "암호화되지 않은 세션 허용",
+          "port": "직접 IP 포트",
+          "id": "RustDesk ID",
+          "idDesc": "원격 장치의 RustDesk에 표시된 ID입니다.",
+          "passwordDesc": "RustDesk에서 설정한 영구 비밀번호 또는 일회용 비밀번호입니다. 원격 장치에서 누군가가 세션을 수동으로 수락하도록 하려면 비워두세요.",
+          "serverDesc": "원격 데스크톱 관리자 설정에서 지정한 서버를 사용하려면 비워두세요. 설정이 없으면 공개 RustDesk 서버가 사용됩니다.",
+          "idServer": "ID 서버",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "릴레이 서버",
+          "relayServerPlaceholder": "ID 서버와 동일",
+          "key": "키",
+          "keyDesc": "id_ed25519.pub 파일에서 가져온 RustDesk 서버의 공개 키입니다."
+        }
       },
       "onboarding": {
         "guacdTitle": "원격 데스크톱 설정",
@@ -5024,6 +5054,20 @@
           },
           "guacdCheck": {
             "button": "확인"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID 서버",
+            "description": "사용자 전용 RustDesk ID 서버(hbbs)를 호스트 또는 호스트:포트 형식으로 입력하세요. 공백으로 두면 공개 RustDesk 서버를 사용합니다. 호스트는 자체 서버를 설정할 수 있습니다.",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk 중계 서버",
+            "description": "사용자 전용 RustDesk 중계 서버(hbbr)를 입력하세요. 공백으로 두면 ID 서버에서 제공하는 값을 사용합니다.",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk 서버 키",
+            "description": "id_ed25519.pub에서 가져온 RustDesk 서버의 공개 키입니다. 자체 서버 사용 시 필요합니다."
           }
         },
         "host": {
@@ -5144,7 +5188,8 @@
         "connectRdp": "RDP로 연결",
         "connectVnc": "VNC로 연결",
         "connectTelnet": "Telnet으로 연결",
-        "connectArd": "Apple Remote Desktop으로 연결"
+        "connectArd": "Apple Remote Desktop으로 연결",
+        "connectRustdesk": "RustDesk로 연결"
       },
       "permissions": {
         "sessions": {

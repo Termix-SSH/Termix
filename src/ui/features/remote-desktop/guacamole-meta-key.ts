@@ -1,3 +1,5 @@
+import type { Protocol } from "./host-remote";
+
 export type MetaKeyFamily = "win" | "super" | "cmd";
 
 interface MetaKeyLabels {
@@ -15,7 +17,7 @@ interface MetaKeyLabels {
  * Windows key is wrong, and the local device is the only OS we can see.
  */
 export function detectMetaKeyFamily(
-  protocol: "rdp" | "vnc" | "ard" | "telnet",
+  protocol: Protocol,
   env: {
     platform?: string;
     userAgent?: string;
@@ -36,9 +38,7 @@ export function detectMetaKeyFamily(
   return "super";
 }
 
-export function detectRuntimeMetaKeyFamily(
-  protocol: "rdp" | "vnc" | "ard" | "telnet",
-): MetaKeyFamily {
+export function detectRuntimeMetaKeyFamily(protocol: Protocol): MetaKeyFamily {
   if (typeof navigator === "undefined") {
     return detectMetaKeyFamily(protocol);
   }
@@ -196,7 +196,7 @@ export function isToggleKey(keysym: number): boolean {
  * instead, so the Mac types the character through its own layout.
  */
 export function remoteKeysym(
-  protocol: "rdp" | "vnc" | "ard" | "telnet" | undefined,
+  protocol: Protocol | undefined,
   keysym: number,
   down = true,
 ): number {

@@ -20,6 +20,7 @@ import {
   useTranslation,
   type HostEditorSectionProps,
   type PluginHostRecord,
+  type QuickConnectOptions,
   type StandaloneViewProps,
   type TabProps,
   type TermixApp,
@@ -83,6 +84,12 @@ const HostEditorTelnetTab = lazy(() =>
   })),
 );
 
+const HostEditorRustdeskTab = lazy(() =>
+  import("./HostEditorRustdeskTab").then((m) => ({
+    default: m.HostEditorRustdeskTab,
+  })),
+);
+
 const PROTOCOLS: {
   id: Protocol;
   titleKey: string;
@@ -91,7 +98,7 @@ const PROTOCOLS: {
   icon: ComponentType<{ className?: string }>;
   priority: number;
   order: number;
-  quickConnect?: { showDomain?: boolean };
+  quickConnect?: QuickConnectOptions;
 }[] = [
   {
     id: "rdp",
@@ -124,6 +131,48 @@ const PROTOCOLS: {
     quickConnect: {},
   },
   {
+    id: "rustdesk",
+    titleKey: "hosts.tabRustdesk",
+    descriptionKey: "hosts.rustdeskDescription",
+    paletteKey: "palette.connectRustdesk",
+    icon: BroadcastIcon,
+    priority: 32,
+    order: 117,
+    // An address with a dot or colon connects by direct IP, else it is an ID.
+    quickConnect: {
+      addressLabelKey: "hosts.rustdesk.quickAddress",
+      addressHintKey: "hosts.rustdesk.quickAddressHint",
+      noPort: true,
+      noUsername: true,
+      fields: [
+        {
+          key: "rustdeskIdServer",
+          labelKey: "hosts.rustdesk.idServer",
+          hintKey: "hosts.rustdesk.serverDesc",
+          advanced: true,
+        },
+        {
+          key: "rustdeskRelayServer",
+          labelKey: "hosts.rustdesk.relayServer",
+          advanced: true,
+        },
+        {
+          key: "rustdeskKey",
+          labelKey: "hosts.rustdesk.key",
+          hintKey: "hosts.rustdesk.keyDesc",
+          advanced: true,
+        },
+        {
+          key: "rustdeskAllowPlain",
+          kind: "switch",
+          labelKey: "hosts.rustdesk.allowPlain",
+          hintKey: "hosts.rustdesk.unencryptedNote",
+          advanced: true,
+        },
+      ],
+    },
+  },
+  {
     id: "telnet",
     titleKey: "hosts.tabTelnet",
     descriptionKey: "hosts.unencryptedShell",
@@ -140,10 +189,7 @@ const RETIRED: {
   id: RetiredProtocol;
   titleKey: string;
   icon: ComponentType<{ className?: string }>;
-}[] = [
-  { id: "rustdesk", titleKey: "hosts.tabRustdesk", icon: BroadcastIcon },
-  { id: "moonlight", titleKey: "hosts.tabMoonlight", icon: PlayIcon },
-];
+}[] = [{ id: "moonlight", titleKey: "hosts.tabMoonlight", icon: PlayIcon }];
 
 function RetiredProtocolNotice() {
   const { t } = useTranslation();
@@ -348,6 +394,24 @@ function TelnetSection(props: HostEditorSectionProps) {
   );
 }
 
+function RustdeskSection(props: HostEditorSectionProps) {
+  const { form, setField, setGuacField } = remoteDesktopForm(props);
+  return (
+    <>
+      <HostEditorRustdeskTab
+        advanced={isAdvanced(props)}
+        basic={isBasic(props)}
+        form={form}
+        setField={setField}
+        setGuacField={setGuacField}
+        credentials={props.credentials as never}
+      />
+      {isAdvanced(props) && <HostToolbarCard form={form} setField={setField} />}
+      {isAdvanced(props) && <SectionNotes />}
+    </>
+  );
+}
+
 /**
  * The defaults editor's remote desktop section: the display settings and the
  * toolbar, which every host follows unless its own guacd settings say
@@ -370,6 +434,7 @@ const SECTIONS: Record<Protocol, ComponentType<HostEditorSectionProps>> = {
   rdp: RdpSection,
   vnc: VncSection,
   ard: ArdSection,
+  rustdesk: RustdeskSection,
   telnet: TelnetSection,
 };
 

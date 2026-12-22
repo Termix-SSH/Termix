@@ -6,7 +6,7 @@ import { Worker } from "node:worker_threads";
 import type { IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
 import { WebSocketServer } from "ws";
-import { mergeSettings } from "./defaults.js";
+import { isEngineProtocol, mergeSettings } from "./defaults.js";
 import { DISPLAY_MAX_PAYLOAD, encode, Status } from "./protocol.js";
 import type { EngineConfig, EngineProtocol } from "./messages.js";
 import {
@@ -184,8 +184,8 @@ export class BuiltinEngine {
       return session;
     }
 
-    const protocol = token.connection.type as EngineProtocol | undefined;
-    if (protocol !== "rdp" && protocol !== "vnc" && protocol !== "telnet") {
+    const protocol = token.connection.type;
+    if (!isEngineProtocol(protocol)) {
       refuse(socket, "Unsupported protocol", Status.UNSUPPORTED);
       return null;
     }
@@ -286,7 +286,8 @@ export class BuiltinEngine {
   recordingState(sessionId: string, userId: string): RecordingControl {
     const session = this.live.get(sessionId);
     const info = this.info.get(sessionId);
-    if (!session || !info || !info.hostId) {
+    // RustDesk video stays encoded, which a recording can not play.
+    if (!session || !info?.hostId || info.protocol === "rustdesk") {
       return { ok: false, status: 404, error: "Session not found" };
     }
     if (info.userId !== userId) {

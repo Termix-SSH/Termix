@@ -4820,7 +4820,8 @@
             "softKeyboard": "कीबोर्ड",
             "paste": "पेस्ट करें",
             "viewOnly": "केवल देखें",
-            "keys": "कीज़"
+            "keys": "कीज़",
+            "monitors": "मॉनिटर"
           },
           "hints": {
             "files": "Shows once the RDP drive is on",
@@ -4830,7 +4831,8 @@
             "record": "इस सत्र की रिकॉर्डिंग शुरू या बंद करता है। इसके लिए Session Recording प्लगइन और बिल्ट-इन इंजन की आवश्यकता होती है।",
             "softKeyboard": "फ़ोन या टैबलेट पर स्क्रीन-कीबोर्ड दिखाता है",
             "viewOnly": "यह आपकी माउस और कीबोर्ड इनपुट भेजना बंद कर देता है, ताकि आप बिना कुछ बदले केवल देख सकें।",
-            "keys": "सिस्टम की, स्टिकी Ctrl, Alt और Shift, फ़ंक्शन कीज़, Esc, Tab, Home, End, Page Up, Page Down और तीर"
+            "keys": "सिस्टम की, स्टिकी Ctrl, Alt और Shift, फ़ंक्शन कीज़, Esc, Tab, Home, End, Page Up, Page Down और तीर",
+            "monitors": "रिमोट मॉनिटर के बीच स्विच करें"
           },
           "option": "Option",
           "logoffConfirm": "क्या आप इस Windows सत्र से साइन आउट करना चाहते हैं? इसमें असहेज काम खो जाएगा।",
@@ -4853,10 +4855,21 @@
           "sound": "ध्वनि",
           "choicesReconnect": "इनमें बदलाव करने से सत्र फिर से कनेक्ट होगा",
           "fullScreen": "पूर्ण स्क्रीन",
-          "exitFullScreen": "पूर्ण स्क्रीन छोड़ें"
+          "exitFullScreen": "पूर्ण स्क्रीन छोड़ें",
+          "monitor": "मॉनिटर {{number}}"
         },
         "disabled": "रिमोट डेस्कटॉप बंद है। एक एडमिन सेटिंग्स में इसे चालू कर सकता है।",
-        "retiredProtocol": "Termix अब इस कनेक्शन प्रकार का समर्थन नहीं करता है। होस्ट और इसके अन्य कनेक्शन अभी भी काम करते हैं।"
+        "retiredProtocol": "Termix अब इस कनेक्शन प्रकार का समर्थन नहीं करता है। होस्ट और इसके अन्य कनेक्शन अभी भी काम करते हैं।",
+        "rustdesk": {
+          "videoUnsupported": "यह ब्राउज़र RustDesk वीडियो नहीं चला सकता। नवीनतम Chrome, Edge, Firefox या Safari का उपयोग करें।",
+          "passwordTitle": "RustDesk पासवर्ड",
+          "passwordDescription": "रिमोट डिवाइस को पासवर्ड की आवश्यकता है। इसका उपयोग केवल इस सत्र के लिए किया जाता है और इसे सेव नहीं किया जाता।",
+          "passwordWrong": "वह पासवर्ड स्वीकार नहीं किया गया। पुनः प्रयास करें।",
+          "codeTitle": "दो-कारक कोड",
+          "codeDescription": "रिमोट डिवाइस को अपने ऑथेंटिकेटर ऐप से कोड की आवश्यकता है।",
+          "codeWrong": "वह कोड स्वीकार नहीं किया गया। पुनः प्रयास करें।",
+          "code": "कोड"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "Windows Remote Desktop में खोला गया",
@@ -5040,7 +5053,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Mac स्क्रीन शेयरिंग",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "मूनलाइट"
+        "tabMoonlight": "मूनलाइट",
+        "rustdeskDescription": "RustDesk ID द्वारा रिमोट डेस्कटॉप",
+        "rustdesk": {
+          "direct": "प्रत्यक्ष IP एक्सेस",
+          "directDesc": "RustDesk ID खोजने के बजाय होस्ट पते से कनेक्ट करें। उस डिवाइस पर RustDesk में सीधा IP एक्सेस चालू होना चाहिए।",
+          "allowPlain": "अगूढ़ सत्रों की अनुमति दें",
+          "port": "सीधा IP पोर्ट",
+          "id": "RustDesk ID",
+          "idDesc": "रिमोट डिवाइस पर RustDesk में दिखाई देने वाली ID।",
+          "passwordDesc": "RustDesk में सेट की गई स्थायी या एक-समय पासवर्ड। रिमोट डिवाइस पर किसी को सत्र स्वीकार करने के लिए इसे खाली छोड़ दें।",
+          "serverDesc": "रिमोट डेस्कटॉप एडमिन सेटिंग्स में सेट सर्वर का उपयोग करने के लिए, या जब कोई सेट न हो तो सार्वजनिक RustDesk सर्वर का उपयोग करने के लिए इसे खाली छोड़ दें।",
+          "idServer": "ID सर्वर",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "रिले सर्वर",
+          "relayServerPlaceholder": "आईडी सर्वर के समान",
+          "key": "की",
+          "keyDesc": "आपके RustDesk सर्वर की सार्वजनिक कुंजी, id_ed25519.pub से।"
+        }
       },
       "onboarding": {
         "guacdTitle": "रिमोट डेस्कटॉप सेट करें",
@@ -5136,6 +5166,20 @@
           },
           "guacdCheck": {
             "button": "जांचें"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk आईडी सर्वर",
+            "description": "आपका अपना RustDesk आईडी सर्वर (hbbs), होस्ट या होस्ट:पोर्ट के रूप में। सार्वजनिक RustDesk सर्वर का उपयोग करने के लिए इसे खाली छोड़ दें। होस्ट अपना सेट कर सकते हैं।",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk रिले सर्वर",
+            "description": "आपका RustDesk रिले सर्वर (hbbr)। आईडी सर्वर द्वारा बताए गए का उपयोग करने के लिए इसे खाली छोड़ दें।",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk सर्वर कुंजी",
+            "description": "आपके RustDesk सर्वर की सार्वजनिक कुंजी, id_ed25519.pub से। अपने सर्वर के साथ आवश्यक है।"
           }
         },
         "host": {
@@ -5256,7 +5300,8 @@
         "connectRdp": "RDP के साथ कनेक्ट करें",
         "connectVnc": "VNC के साथ कनेक्ट करें",
         "connectTelnet": "Telnet के साथ कनेक्ट करें",
-        "connectArd": "Apple Remote Desktop से कनेक्ट करें"
+        "connectArd": "Apple Remote Desktop से कनेक्ट करें",
+        "connectRustdesk": "RustDesk के साथ कनेक्ट करें"
       },
       "permissions": {
         "sessions": {

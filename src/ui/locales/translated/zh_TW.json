@@ -4708,7 +4708,8 @@
             "softKeyboard": "鍵盤",
             "paste": "貼上",
             "viewOnly": "唯讀",
-            "keys": "按鍵"
+            "keys": "按鍵",
+            "monitors": "顯示器"
           },
           "hints": {
             "files": "啟用 RDP 磁碟機後顯示",
@@ -4718,7 +4719,8 @@
             "record": "開始或停止錄製此會話。需要會話錄製外掛程式與內建引擎。",
             "softKeyboard": "在手機或平板上顯示螢幕鍵盤",
             "viewOnly": "停止傳送您的滑鼠與鍵盤輸入，讓您可以觀看而不做任何變更。",
-            "keys": "系統按鍵、黏性 Ctrl、Alt 和 Shift、功能鍵、Esc、Tab、Home、End、Page Up、Page Down 和方向鍵"
+            "keys": "系統按鍵、黏性 Ctrl、Alt 和 Shift、功能鍵、Esc、Tab、Home、End、Page Up、Page Down 和方向鍵",
+            "monitors": "切換遠端顯示器"
           },
           "option": "選項",
           "logoffConfirm": "要登出此 Windows 會話嗎？未儲存的作業將會遺失。",
@@ -4741,10 +4743,21 @@
           "sound": "音效",
           "choicesReconnect": "變更這些設定會重新連線工作階段",
           "fullScreen": "全螢幕",
-          "exitFullScreen": "離開全螢幕"
+          "exitFullScreen": "離開全螢幕",
+          "monitor": "顯示器 {{number}}"
         },
         "disabled": "遠端桌面已關閉。管理員可在設定中開啟。",
-        "retiredProtocol": "Termix 不再支援此連線類型。該主機及其其他連線仍可正常運作。"
+        "retiredProtocol": "Termix 不再支援此連線類型。該主機及其其他連線仍可正常運作。",
+        "rustdesk": {
+          "videoUnsupported": "此瀏覽器無法播放 RustDesk 影片。請使用最新版的 Chrome、Edge、Firefox 或 Safari。",
+          "passwordTitle": "RustDesk 密碼",
+          "passwordDescription": "遠端裝置需要密碼。此密碼僅供本次會話使用，不會被儲存。",
+          "passwordWrong": "密碼不正確，請再試一次。",
+          "codeTitle": "雙因素驗證碼",
+          "codeDescription": "遠端裝置需要驗證器應用程式中的驗證碼。",
+          "codeWrong": "驗證碼不正確，請再試一次。",
+          "code": "驗證碼"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "已在 Windows 遠端桌面中開啟",
@@ -4928,7 +4941,24 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Mac 螢幕共用",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "透過 RustDesk ID 進行遠端桌面連線",
+        "rustdesk": {
+          "direct": "直接 IP 存取",
+          "directDesc": "直接連線至主機位址，而非查詢 RustDesk ID。該裝置上的 RustDesk 必須啟用直接 IP 存取功能。",
+          "allowPlain": "允許未加密的連線",
+          "port": "直接 IP 連接埠",
+          "id": "RustDesk ID",
+          "idDesc": "遠端裝置上 RustDesk 顯示的 ID。",
+          "passwordDesc": "在 RustDesk 中設定的永久密碼或一次性密碼。留空則需由遠端裝置使用者手動接受會話。",
+          "serverDesc": "留空則使用遠端桌面管理設定中的伺服器，若未設定則使用公開的 RustDesk 伺服器。",
+          "idServer": "ID 伺服器",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "中繼伺服器",
+          "relayServerPlaceholder": "與 ID 伺服器相同",
+          "key": "金鑰",
+          "keyDesc": "您的 RustDesk 伺服器的公鑰，來自 id_ed25519.pub。"
+        }
       },
       "onboarding": {
         "guacdTitle": "設定遠端桌面",
@@ -5024,6 +5054,20 @@
           },
           "guacdCheck": {
             "button": "檢查"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID 伺服器",
+            "description": "您自己的 RustDesk ID 伺服器 (hbbs)，格式為主機或主機:連接埠。留空則使用公開的 RustDesk 伺服器。主機可設定自己的伺服器。",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk 中繼伺服器",
+            "description": "您的 RustDesk 中繼伺服器 (hbbr)。留空則使用 ID 伺服器指定的設定。",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk 伺服器金鑰",
+            "description": "您 RustDesk 伺服器的公開金鑰，來自 id_ed25519.pub。使用自有伺服器時需要。"
           }
         },
         "host": {
@@ -5144,7 +5188,8 @@
         "connectRdp": "使用 RDP 連線",
         "connectVnc": "使用 VNC 連線",
         "connectTelnet": "使用 Telnet 連線",
-        "connectArd": "使用 Apple Remote Desktop 連線"
+        "connectArd": "使用 Apple Remote Desktop 連線",
+        "connectRustdesk": "使用 RustDesk 連線"
       },
       "permissions": {
         "sessions": {
