@@ -5,6 +5,7 @@
 
 import { normalizeMac } from "../../../types/wake-on-lan/host-settings.js";
 import { touchHost } from "../../database/routes/host-plugin-settings.js";
+import { powerShellCommand } from "../../hosts/commands.js";
 import { hostLock } from "../../hosts/locks.js";
 import { runExec, type ExecClient } from "../../plugins/ctx-ssh-exec.js";
 import type { PluginContext } from "../../plugins/sdk/backend.js";
@@ -28,8 +29,9 @@ fi
 exit 0
 `;
 
-const WINDOWS_COMMAND =
-  'powershell -NoProfile -NonInteractive -Command "Get-NetRoute -DestinationPrefix 0.0.0.0/0 | Sort-Object { $_.RouteMetric + $_.InterfaceMetric } | ForEach-Object { (Get-NetAdapter -InterfaceIndex $_.InterfaceIndex).MacAddress }"';
+const WINDOWS_COMMAND = powerShellCommand(
+  "Get-NetRoute -DestinationPrefix 0.0.0.0/0 | Sort-Object { $_.RouteMetric + $_.InterfaceMetric } | ForEach-Object { (Get-NetAdapter -InterfaceIndex $_.InterfaceIndex).MacAddress }",
+);
 
 /**
  * The first address that belongs to a real card. Made up ones (containers,

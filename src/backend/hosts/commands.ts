@@ -201,8 +201,9 @@ export type HostPlatform = "darwin" | "linux" | "windows" | "other";
 // PowerShell), so scripts are sent base64-encoded via -EncodedCommand -
 // that avoids every cmd.exe quoting/escaping pitfall entirely, since the
 // argument ends up being plain alphanumeric text with no shell metacharacters.
-function encodePowerShellCommand(script: string): string {
-  return Buffer.from(script, "utf16le").toString("base64");
+export function powerShellCommand(script: string): string {
+  const encoded = Buffer.from(script, "utf16le").toString("base64");
+  return `powershell -NoProfile -NonInteractive -EncodedCommand ${encoded}`;
 }
 
 export function execPowerShell(
@@ -210,12 +211,7 @@ export function execPowerShell(
   script: string,
   timeoutMs = 30000,
 ): Promise<ExecResult> {
-  const encoded = encodePowerShellCommand(script);
-  return execCommand(
-    client,
-    `powershell -NoProfile -NonInteractive -EncodedCommand ${encoded}`,
-    timeoutMs,
-  );
+  return execCommand(client, powerShellCommand(script), timeoutMs);
 }
 
 export async function detectHostPlatform(

@@ -55,7 +55,15 @@ describe("a host someone opened a terminal on", () => {
   it("asks Windows in its own way", async () => {
     mocks.runExec.mockResolvedValue({ stdout: "00-23-45-67-89-AB\r\n" });
     await learner()(HOST, { _remoteVer: "OpenSSH_for_Windows_9.5" } as never);
-    expect(mocks.runExec.mock.calls[0][1]).toContain("powershell");
+    // Encoded, or a PowerShell login shell fills in $_ before it runs.
+    const command = mocks.runExec.mock.calls[0][1] as string;
+    const encoded = command.match(
+      /^powershell -NoProfile -NonInteractive -EncodedCommand ([A-Za-z0-9+/=]+)$/,
+    );
+    expect(encoded).not.toBeNull();
+    expect(Buffer.from(encoded![1], "base64").toString("utf16le")).toContain(
+      "$_.RouteMetric + $_.InterfaceMetric",
+    );
     expect(t.settings.get(HOST)).toEqual({ macAddress: "00:23:45:67:89:ab" });
   });
 
