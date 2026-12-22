@@ -5,6 +5,7 @@ import { Button } from "@/components/button";
 import { ToolStatus } from "@/shell/frame/ToolStatus";
 import { DataSlot } from "@/components/data-view/DataSlot";
 import { useRemoteImage } from "@/lib/remote-image";
+import { TabBarToolsButton } from "../../terminal-tools/TabBarToolsButton";
 import { useBroadcast } from "../../terminal-tools/broadcast/broadcast-store";
 import { dropHandlers } from "../session/uploads";
 import { themeColorsFor } from "../session/terminal-options";
@@ -24,6 +25,7 @@ export function SessionView({
   props: Pick<
     SessionProps,
     | "hostConfig"
+    | "link"
     | "host"
     | "sessionTabId"
     | "isVisible"
@@ -70,7 +72,7 @@ export function SessionView({
           backgroundColor,
           backgroundImage: src ? `url("${src}")` : undefined,
         }}
-        {...dropHandlers(session)}
+        {...(props.link ? {} : dropHandlers(session))}
       >
         {image && (
           <div
@@ -138,6 +140,9 @@ export function SessionView({
             >
               {env.t("hosts.addHost")}
             </Button>
+          )}
+          {props.link && tabId && (
+            <TabBarToolsButton targetTab={{ id: tabId }} />
           )}
           {st.recording && (
             <span role="status">{env.t("terminal.recording")}</span>

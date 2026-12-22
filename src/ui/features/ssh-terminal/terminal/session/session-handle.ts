@@ -90,26 +90,41 @@ export function openToolView(s: TerminalSession, view: TerminalToolView): void {
   }
 }
 
-/** Session entries for the tools menu, only while connected to a saved host. */
-export function extraTools(s: TerminalSession): ToolEntry[] {
-  const { isConnected, isTmuxAttached } = s.state;
-  if (!isConnected || !s.props.host) return [];
-  const t = s.t;
-  const tools: ToolEntry[] = [
+function zoomTools(s: TerminalSession): ToolEntry[] {
+  return [
     {
       key: "zoomIn",
       group: "session",
       icon: ZoomInIcon,
-      label: t("terminal.zoomIn"),
+      label: s.t("terminal.zoomIn"),
       run: () => s.changeFontSize(1),
     },
     {
       key: "zoomOut",
       group: "session",
       icon: ZoomOutIcon,
-      label: t("terminal.zoomOut"),
+      label: s.t("terminal.zoomOut"),
       run: () => s.changeFontSize(-1),
     },
+  ];
+}
+
+/** Session entries for the tools menu, only while connected to a host or line. */
+export function extraTools(s: TerminalSession): ToolEntry[] {
+  const { isConnected, isTmuxAttached } = s.state;
+  const { host, link } = s.props;
+  if (!isConnected) return [];
+  if (link) {
+    const own = link.tools?.() ?? [];
+    return [
+      ...own.map((tool): ToolEntry => ({ ...tool, group: "session" })),
+      ...zoomTools(s),
+    ];
+  }
+  if (!host) return [];
+  const t = s.t;
+  const tools: ToolEntry[] = [
+    ...zoomTools(s),
     {
       key: "sendFile",
       group: "session",
@@ -305,6 +320,7 @@ export function createSessionHandle(s: TerminalSession): TerminalHandle {
     refresh: () => s.hardRefresh(),
     getApplicationCursorKeysMode: () =>
       s.term?.modes?.applicationCursorKeysMode ?? false,
+    hasShell: () => !s.props.link,
     extraTools: () => extraTools(s),
     getShareTarget: () => s.slotApi.getShareTarget(),
     openSidePanel: (panelId, props) =>

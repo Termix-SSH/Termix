@@ -65,6 +65,7 @@
 - RustDesk connections are back, now built into the app. Open a device by its ID through the public server or your own, or by direct IP, with clipboard, sound, a monitor picker and a two factor prompt. Hosts saved in 26.12 work again without any edit
 - Moonlight streaming is back, now built into the app. Stream a Sunshine PC through your own Moonlight Web server, and pair the PC and pick the app right in the host form. Hosts saved in 26.12 work again without any edit
 - Open a web page a host serves, like a router, NAS, iDRAC or Proxmox, in a tab through SSH. Add pages in the host form under Web pages, and open them from the host tools and menu. Pages saved in 26.12 work again without any edit
+- The serial console is back, now built into the app. Pick Serial in Quick Connect to reach a router, switch or board plugged into your computer, in the normal terminal with send break, local echo and a choice of line ending. It works in the desktop app and in Chrome, Edge and Firefox 151 or newer over HTTPS
 
 ### Changed
 

@@ -50,7 +50,7 @@ export function TerminalConnection({
       overlay
       status={status}
       host={hc.name || hc.ip}
-      detail={connectionTarget(hc)}
+      detail={session.props.link?.detail ?? connectionTarget(hc)}
       errorDetail={st.error}
       disconnectedMessage={t("connection.lost")}
       attempt={status === "connecting" ? st.attempt : 0}

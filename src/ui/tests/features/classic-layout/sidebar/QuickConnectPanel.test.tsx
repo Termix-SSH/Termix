@@ -33,6 +33,11 @@ const authMocks = vi.hoisted(() => ({
   providers: [] as Record<string, unknown>[],
   editors: [] as Record<string, unknown>[],
   settled: true,
+  phone: false,
+}));
+vi.mock("@/hooks/use-mobile", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useIsMobile: () => authMocks.phone,
 }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 vi.mock("react-i18next", async (importOriginal) => {
@@ -75,10 +80,14 @@ vi.mock("@/app-api", async (importOriginal) => {
       await factory((async () => ({ ...merged })) as never),
     );
   }
+  const { useExtensions } = await import("@/plugin-host/extension-registry");
+  merged.useExtensions = useExtensions;
   return merged;
 });
 
 import { QuickConnectPanel } from "@/features/classic-layout/sidebar/QuickConnectPanel";
+import { registerExtension } from "@/plugin-host/extension-registry";
+import { QUICK_CONNECT_POINT } from "@/sidebar/quick-connect-forms";
 import { registerHostProtocol } from "@/sidebar/host-protocols";
 import {
   registerHostAction,
@@ -90,6 +99,7 @@ afterEach(() => {
   authMocks.providers = [];
   authMocks.editors = [];
   authMocks.settled = true;
+  authMocks.phone = false;
   vi.useRealTimers();
   resetHostContributions();
 });
@@ -364,5 +374,50 @@ describe("QuickConnectPanel", () => {
       expect.objectContaining({ ip: "100.64.0.5", authType: "tailnet" }),
       "terminal",
     );
+  });
+
+  it("hands over to a protocol with its own form, but not on a phone", async () => {
+    const undo = registerExtension(QUICK_CONNECT_POINT, {
+      id: "serial",
+      pluginId: "serial",
+      title: () => "Serial",
+      icon: Terminal,
+      hideOnPhone: true,
+      components: {
+        form: ({ protocolRow }: { protocolRow: React.ReactNode }) => (
+          <div>
+            {protocolRow}
+            <p>serial form</p>
+          </div>
+        ),
+      },
+    });
+    const protocolList = async () => {
+      fireEvent.click(screen.getByRole("combobox", { name: /protocolLabel/ }));
+      return (await screen.findAllByRole("option")).map((o) => o.textContent);
+    };
+    try {
+      registerDefaults();
+      await renderPanel();
+      expect(await protocolList()).toContain("Serial");
+      fireEvent.click(screen.getByRole("option", { name: "Serial" }));
+      expect(screen.getByText("serial form")).toBeTruthy();
+      expect(screen.queryByText("hosts.authentication")).toBeNull();
+      // And back to a host.
+      await protocolList();
+      fireEvent.click(
+        screen.getByRole("option", {
+          name: "newUi.sidebar.quickConnect.sshProtocol",
+        }),
+      );
+      expect(screen.getByText("hosts.authentication")).toBeTruthy();
+
+      cleanup();
+      authMocks.phone = true;
+      await renderPanel();
+      expect(await protocolList()).not.toContain("Serial");
+    } finally {
+      undo();
+    }
   });
 });

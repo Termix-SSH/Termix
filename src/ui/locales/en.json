@@ -9870,6 +9870,65 @@
         "pathInvalid": "Use a path like /admin",
         "hasErrors": "A web page needs fixing"
       }
+    },
+    "serial": {
+      "plugin": {
+        "name": "Serial console",
+        "description": "Connect to a router, switch or board over a serial port."
+      },
+      "tab": "Serial",
+      "connection": "Connection",
+      "connect": "Connect",
+      "port": "Port",
+      "noPort": "No port",
+      "noPorts": "No serial ports found. Plug in the device and refresh.",
+      "loadingPorts": "Looking for ports",
+      "refreshPorts": "Refresh ports",
+      "pickerHint": "Your browser asks which port to use after you click Connect.",
+      "speed": "Speed",
+      "customSpeed": "Custom speed",
+      "badSpeed": "Enter a whole number from 1 to {{max}}",
+      "dataBits": "Data bits",
+      "stopBits": "Stop bits",
+      "parity": {
+        "label": "Parity",
+        "none": "None",
+        "even": "Even",
+        "odd": "Odd"
+      },
+      "flowControl": {
+        "label": "Flow control",
+        "none": "None",
+        "hardware": "Hardware (RTS/CTS)",
+        "software": "Software (XON/XOFF)"
+      },
+      "lineMenu": "Serial line options",
+      "sendBreak": "Send break",
+      "localEcho": "Local echo",
+      "lineEnding": {
+        "label": "Enter sends",
+        "cr": "CR",
+        "lf": "LF",
+        "crlf": "CR and LF"
+      },
+      "problem": {
+        "insecure": "Browsers only allow serial ports on pages opened over HTTPS. Open Termix over HTTPS or use the desktop app.",
+        "unsupported": "This browser cannot open serial ports. Use Chrome, Edge, Firefox 151 or newer, or the desktop app."
+      },
+      "errors": {
+        "desktopOnly": "The server does not open its own serial ports. Use your browser's port or the desktop app.",
+        "badSettings": "The port does not take these settings",
+        "listFailed": "Could not list the serial ports",
+        "notFound": "This port is gone. Check that the device is plugged in.",
+        "inUse": "Another program or tab is using this port",
+        "noAccess": "Your user may not open this port. On Linux, add it to the dialout group and sign in again.",
+        "openFailed": "The port did not open. Another program may be using it.",
+        "writeFailed": "The port did not take the last input",
+        "breakFailed": "The port could not send a break",
+        "unplugged": "The device was unplugged or its port closed",
+        "noPort": "No port was chosen",
+        "noBackend": "The desktop app could not reach its serial service"
+      }
     }
   },
   "jobs": {

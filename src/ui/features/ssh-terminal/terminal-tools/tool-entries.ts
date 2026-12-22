@@ -64,6 +64,9 @@ export async function fillPasswordsWithToast(
   }
 }
 
+/** Left out on a serial line, which has no login or shell of its own. */
+const NEEDS_SHELL = new Set(["fillPassword", "resetShell"]);
+
 function currentText(handle: TerminalHandle): string {
   return linesToText(handle.readBufferLines());
 }
@@ -140,7 +143,7 @@ export function buildToolEntries(t: Translate, ctx: ToolContext): ToolEntry[] {
       ]
     : [];
 
-  return [
+  const entries: ToolEntry[] = [
     ...(ctx.handle()?.extraTools?.() ?? []),
     ...session,
     {
@@ -198,4 +201,7 @@ export function buildToolEntries(t: Translate, ctx: ToolContext): ToolEntry[] {
       run: withHandle((handle) => handle.openTool("sendKey")),
     },
   ];
+  return ctx.handle()?.hasShell?.() === false
+    ? entries.filter(({ key }) => !NEEDS_SHELL.has(key))
+    : entries;
 }

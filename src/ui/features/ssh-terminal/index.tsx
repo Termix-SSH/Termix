@@ -31,6 +31,7 @@ import {
   sendToActive,
   sendToSession,
 } from "./session-registry";
+import { LinkTerminal } from "./LinkTerminal";
 import { TerminalView } from "./TerminalView";
 import { resetTouchInputSettingsCache } from "./terminal/touch-input-settings-store";
 import { hostSetting } from "./terminal-api";
@@ -367,6 +368,11 @@ export function activate(app: TermixApp): void {
   app.registerComponent(
     "terminal.view",
     TerminalView as unknown as ComponentType<Record<string, unknown>>,
+  );
+  // The same terminal over a line that is not SSH, such as a serial port.
+  app.registerComponent(
+    "terminal.link",
+    LinkTerminal as unknown as ComponentType<Record<string, unknown>>,
   );
 
   // Lets another plugin (snippets) push text into a live terminal session

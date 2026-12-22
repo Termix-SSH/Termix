@@ -1762,6 +1762,11 @@
         "rule": "authz-rule"
       }
     },
+    "WS /plugin-ws/serial/console": {
+      "access": "user",
+      "allowed": "any",
+      "note": "Desktop app only, a server never opens its own serial ports"
+    },
     "WS /plugin-ws/ssh-terminal/local-terminal": {
       "access": "user",
       "allowed": "any",

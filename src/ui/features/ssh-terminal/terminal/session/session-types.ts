@@ -8,6 +8,7 @@ import type {
   TerminalUserSettings,
 } from "../../../../../types/ssh-terminal/terminal-settings";
 import type { ZmodemState } from "../zmodem-transfer";
+import type { TerminalLink } from "@/types/ssh-terminal/terminal-link";
 import type { TerminalHostConfig } from "../terminal-types";
 import type { Host, TabType } from "../../types";
 
@@ -16,6 +17,8 @@ export type TerminalConfig = TerminalAppearance & TerminalBehavior;
 /** What the tab hands the terminal, read fresh on every render. */
 export interface SessionProps {
   hostConfig: TerminalHostConfig;
+  /** Runs the session over this instead of SSH to a host. */
+  link?: TerminalLink;
   isVisible: boolean;
   splitScreen: boolean;
   initialPath?: string;

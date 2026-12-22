@@ -5,6 +5,7 @@ import {
   PING_INTERVAL_MS,
   QUICK_EXIT_MS,
 } from "./session-types";
+import { connectLink } from "./link";
 import { handleSocketMessage } from "./socket-messages";
 import {
   TerminalLocalEcho,
@@ -105,6 +106,10 @@ export async function connectToHost(
   rows: number,
 ): Promise<void> {
   if (s.connecting || s.disposed) return;
+  if (s.props.link) {
+    connectLink(s, s.props.link);
+    return;
+  }
   const hc = s.props.hostConfig;
   if (asksForUsername(hc.username) && !s.askedUsername) {
     s.set({ askingUsername: true });
@@ -441,7 +446,8 @@ export function reconnect(s: TerminalSession): void {
   s.set({ showDisconnected: false, reconnectAttempt: 0 });
   const term = s.term;
   if (term) {
-    term.clear();
+    // A device keeps running while it is unplugged; its old output stays.
+    if (!s.props.link) term.clear();
     void s.connectToHost(term.cols, term.rows);
   }
 }

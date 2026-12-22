@@ -1,0 +1,32 @@
+import type { ComponentType } from "react";
+
+/** What a link tells the terminal while it is open. */
+export interface TerminalLinkEvents {
+  onOpen: () => void;
+  onData: (text: string) => void;
+  /** It never opened, or it dropped. The message says why. */
+  onClose: (message: string) => void;
+}
+
+export interface TerminalLinkConnection {
+  write: (data: string) => void;
+  close: () => void;
+}
+
+/**
+ * A line the built-in terminal runs over instead of an SSH host, such as a
+ * serial port. It has no login, no files and no shell of its own.
+ */
+export interface TerminalLink {
+  /** Shown under the name while connecting and in the error view. */
+  detail: string;
+  /** Called again for every reconnect, right from the click. */
+  open: (events: TerminalLinkEvents) => TerminalLinkConnection;
+  /** Extra entries for the terminal's tools menu. */
+  tools?: () => Array<{
+    key: string;
+    label: string;
+    icon?: ComponentType<{ className?: string }>;
+    run: () => void;
+  }>;
+}

@@ -273,7 +273,9 @@ export function BottomBar({ phone }: { phone: boolean }) {
               <BarButton>
                 {t("frame.connections", {
                   count: new Set([
-                    ...connectedTabs.map((tab) => String(tab.host?.id)),
+                    ...connectedTabs.map((tab) =>
+                      String(tab.host?.id ?? tab.id),
+                    ),
                     ...background.map(({ record }) => String(record.hostId)),
                   ]).size,
                 })}

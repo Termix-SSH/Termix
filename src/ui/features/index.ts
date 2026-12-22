@@ -15,6 +15,7 @@ const FEATURE_FRONTENDS: Record<string, () => Promise<FrontendModule>> = {
   homepage: () => import("./homepage"),
   ldap: () => import("./ldap"),
   "login-security": () => import("./login-security"),
+  serial: () => import("./serial"),
   snippets: () => import("./snippets"),
   "ssh-terminal": () => import("./ssh-terminal"),
   "step-ca": () => import("./step-ca"),

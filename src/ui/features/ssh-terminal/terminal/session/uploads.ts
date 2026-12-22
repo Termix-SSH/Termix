@@ -67,6 +67,7 @@ export async function uploadImage(
   file: File,
   source: TerminalImageUploadSource,
 ): Promise<void> {
+  if (s.props.link) return;
   if (file.type && !file.type.startsWith("image/")) {
     toast.error(s.t("terminal.imageChooseFile"));
     return;

@@ -29,7 +29,12 @@ import {
 import { usePluginStore } from "@/plugin-host/plugin-store";
 import { LoadingState } from "@/components/loading-state";
 import { TerminalIcon } from "@/components/icons";
-import { useTranslation } from "@/app-api";
+import { useExtensions, useTranslation } from "@/app-api";
+import { useIsMobile } from "@/hooks/use-mobile";
+import {
+  QUICK_CONNECT_POINT,
+  type QuickConnectForm,
+} from "@/sidebar/quick-connect-forms";
 import { toast } from "sonner";
 import {
   pluginSettingsFrom,
@@ -242,6 +247,12 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
     />
   );
 
+  const isMobile = useIsMobile();
+  const forms = useExtensions<QuickConnectForm>(QUICK_CONNECT_POINT).filter(
+    (form) => !(form.hideOnPhone && isMobile),
+  );
+  const OwnForm = forms.find((form) => form.id === protocol)?.components.form;
+
   const protocolOptions = [
     {
       value: "ssh",
@@ -253,19 +264,28 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
       label: t(entry.titleKey),
       icon: <PluginIcon icon={entry.icon} />,
     })),
+    ...forms.map((form) => ({
+      value: form.id,
+      label: form.title(),
+      icon: <PluginIcon icon={form.icon} />,
+    })),
   ];
+  const protocolRow = (
+    <FormRow label={t("newUi.sidebar.quickConnect.protocolLabel")}>
+      <Select
+        value={protocol}
+        onValueChange={switchProtocol}
+        options={protocolOptions}
+      />
+    </FormRow>
+  );
+  if (OwnForm) return <OwnForm protocolRow={protocolRow} />;
 
   return (
     <FormPage actions={actions}>
       <SectionColumns>
         <SectionCard title={t("hosts.connection")} icon={null}>
-          <FormRow label={t("newUi.sidebar.quickConnect.protocolLabel")}>
-            <Select
-              value={protocol}
-              onValueChange={switchProtocol}
-              options={protocolOptions}
-            />
-          </FormRow>
+          {protocolRow}
           <FormRow
             label={t(options?.addressLabelKey ?? "hostEditor.address")}
             hint={options?.addressHintKey && t(options.addressHintKey)}
