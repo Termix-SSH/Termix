@@ -56,5 +56,6 @@
   "terminalGuideMacros": "plugins/ssh-terminal/macros",
   "filesGuideTrash": "plugins/file-manager#trash",
   "tunnelsGuide": "plugins/tunnels",
+  "webPages": "plugins/web-endpoint",
   "totpGuide": "plugins/totp"
 }

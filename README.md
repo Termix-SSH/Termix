@@ -89,6 +89,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - SSH terminal with split screen, snippets, macros, history and typing to many hosts at once
 - File manager over SFTP, FTP, WebDAV and SMB, with an editor
 - Remote desktop over RDP, VNC, RustDesk, Moonlight and Telnet right in the browser
+- Web pages of your hosts, like a router, NAS or iDRAC, in a tab through SSH
 - Docker containers, images, volumes, networks and stacks
 - SSH tunnels, host stats, online status and alerts
 - Saved credentials and keys, Tailscale SSH, OPKSSH, Warpgate and SSH certificate (Vault, OpenBao, step-ca) logins, and sharing hosts with users and roles

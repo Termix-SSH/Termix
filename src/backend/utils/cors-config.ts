@@ -96,6 +96,8 @@ export function createCorsMiddleware(
     "X-Termix-Trust-Token",
     "Cache-Control",
     "x-admin-target-user",
+    // What a proxied page's own requests carry (http/page-proxy).
+    "X-Termix-Page-Headers",
     ...extraHeaders,
   ];
 

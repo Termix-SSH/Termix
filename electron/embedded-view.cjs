@@ -1,5 +1,6 @@
 const { createHash, randomBytes, randomUUID } = require("node:crypto");
 const {
+  acceptedCertificate,
   isolatedUrl,
   KEPT_LOGIN_PARTITION_PREFIX,
 } = require("./isolated-window.cjs");
@@ -29,7 +30,8 @@ function isLoopbackHost(host) {
  * Native web views drawn inside the main window, for pages that do not work
  * in a sandboxed iframe. Each one is a WebContentsView in its own
  * non-persistent session, with the same limits as an isolated window: no
- * permissions, no downloads, http(s) and ws(s) only. The renderer owns the
+ * permissions, no downloads unless the grant allows them, http(s) and ws(s)
+ * only. The renderer owns the
  * placement and sends the bounds of the element the view should cover.
  *
  * A plugin's page comes as a grant its backend made (ctx.desktop.grantView):
@@ -56,6 +58,7 @@ function createEmbeddedViews({
   session,
   getMainWindow,
   keptLogins = null,
+  onLogin = () => {},
   log = () => {},
 }) {
   const views = new Map();
@@ -91,6 +94,9 @@ function createEmbeddedViews({
       pluginId,
       url: url.href,
       ignoreCert: payload.ignoreCert === true && url.protocol === "https:",
+      // The one untrusted certificate the person accepted for this page.
+      certificate: acceptedCertificate(payload.certificate),
+      downloads: payload.downloads === true,
       userId:
         typeof payload.userId === "string" && payload.userId
           ? payload.userId
@@ -127,6 +133,8 @@ function createEmbeddedViews({
       target.pluginId,
       url.origin,
       target.ignoreCert === true,
+      ...(target.certificate ? [target.certificate] : []),
+      ...(target.downloads ? ["downloads"] : []),
     ]);
     const hash = createHash("sha256").update(scope).digest("hex");
     if (!keptSecret) return `${KEPT_LOGIN_PARTITION_PREFIX}${hash}`;
@@ -149,12 +157,15 @@ function createEmbeddedViews({
   }
 
   // The same limits as an isolated window, set once per session.
-  function lockDown(isolated) {
+  function lockDown(isolated, downloads) {
     if (lockedDown.has(isolated)) return;
     lockedDown.add(isolated);
     isolated.setPermissionRequestHandler((_c, _p, callback) => callback(false));
     isolated.setPermissionCheckHandler(() => false);
-    isolated.on("will-download", (event) => event.preventDefault());
+    // An allowed one asks where to save, as in a browser.
+    if (!downloads) {
+      isolated.on("will-download", (event) => event.preventDefault());
+    }
     isolated.webRequest.onBeforeRequest((details, callback) => {
       const protocol = new URL(details.url).protocol;
       callback({
@@ -240,12 +251,14 @@ function createEmbeddedViews({
     }
     const url = isolatedUrl(target.url);
     const ignoreCert = target.ignoreCert === true;
+    const certificate = target.certificate ?? null;
     const partition = partitionFor(target, url);
     const existing = views.get(id);
     if (existing) {
       if (
         existing.url === url.href &&
         existing.ignoreCert === ignoreCert &&
+        existing.certificate === certificate &&
         existing.partition === partition
       ) {
         setBounds(id, options.bounds);
@@ -261,7 +274,7 @@ function createEmbeddedViews({
         cache: false,
       },
     );
-    lockDown(isolated);
+    lockDown(isolated, target.downloads === true);
     if (partition) sharedSessions.add(isolated);
 
     const preferences = {
@@ -284,6 +297,8 @@ function createEmbeddedViews({
       url: url.href,
       origin: url.origin,
       ignoreCert,
+      certificate,
+      login: null,
       popups: new Set(),
     };
     const canNavigate = (target) => {
@@ -337,7 +352,48 @@ function createEmbeddedViews({
     if (entry) entry.view.setVisible(!!visible);
   }
 
-  function handleCertificateError(event, contents, url, callback) {
+  /** The tab's own buttons. */
+  function navigate(id, action) {
+    const contents = views.get(id)?.view.webContents;
+    if (!contents || contents.isDestroyed()) return;
+    if (action === "reload") contents.reload();
+    else if (contents.navigationHistory.canGoBack()) {
+      contents.navigationHistory.goBack();
+    }
+  }
+
+  /** What the person typed for a page that asked with HTTP auth. */
+  function signIn(id, username, password) {
+    const entry = views.get(id);
+    if (!entry || entry.view.webContents.isDestroyed()) return;
+    entry.login = { username, password };
+    entry.view.webContents.reload();
+  }
+
+  /** Answers a page's HTTP auth once, else asks for a login in the tab. */
+  function handleLogin(event, contents, authInfo, callback) {
+    for (const [id, entry] of views) {
+      if (entry.view.webContents !== contents) continue;
+      event.preventDefault();
+      const { login } = entry;
+      entry.login = null;
+      const own = new URL(entry.origin);
+      const port = own.port || (own.protocol === "https:" ? "443" : "80");
+      const asked =
+        !authInfo?.isProxy &&
+        authInfo?.host === own.hostname &&
+        String(authInfo?.port) === port;
+      if (asked && login) callback(login.username, login.password);
+      else {
+        callback();
+        if (asked) onLogin(id);
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function handleCertificateError(event, contents, url, callback, shown) {
     const candidates = [...views.values()];
     const popupOwner = popupContents.get(contents);
     if (popupOwner) candidates.unshift(popupOwner);
@@ -346,7 +402,10 @@ function createEmbeddedViews({
       event.preventDefault();
       let allowed = false;
       try {
-        allowed = entry.ignoreCert && new URL(url).origin === entry.origin;
+        allowed =
+          new URL(url).origin === entry.origin &&
+          (entry.ignoreCert ||
+            (!!entry.certificate && entry.certificate === shown?.fingerprint));
       } catch {
         /* malformed URL is refused */
       }
@@ -365,6 +424,9 @@ function createEmbeddedViews({
     destroyAll,
     forgetSessions,
     forgetKeptLogins,
+    navigate,
+    signIn,
+    handleLogin,
     handleCertificateError,
   };
 }

@@ -10,6 +10,15 @@ const IPC_ARGS = {
   "embedded-view-bounds": (id, bounds) => [v.viewId(id), v.bounds(bounds)],
   "embedded-view-visible": (id, visible) => [v.viewId(id), visible === true],
   "embedded-view-close": (id) => [v.viewId(id)],
+  "embedded-view-navigate": (id, action) => [
+    v.viewId(id),
+    action === "reload" ? "reload" : "back",
+  ],
+  "embedded-view-sign-in": (id, username, password) => [
+    v.viewId(id),
+    v.string(username, { min: 0, max: 512, name: "username" }),
+    v.string(password, { min: 0, max: 512, name: "password" }),
+  ],
   "set-title-bar-overlay": (colors) => [v.titleBarColors(colors)],
   // The handler answers a bad URL or port itself, so only types are checked.
   "external-browser-login": (authUrl, callbackPort) => [

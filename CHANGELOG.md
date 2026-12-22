@@ -64,6 +64,7 @@
 - Audit log forwarding and export on every install, in Settings under Security. Entries go to an HTTP collector as they happen and are kept and sent later when it was down, with a Send test button and the last error in plain words. Export as CSV or NDJSON follows the filters, and Check log looks for changed entries and downloads the newest hash. An existing setup goes on where it stopped
 - RustDesk connections are back, now built into the app. Open a device by its ID through the public server or your own, or by direct IP, with clipboard, sound, a monitor picker and a two factor prompt. Hosts saved in 26.12 work again without any edit
 - Moonlight streaming is back, now built into the app. Stream a Sunshine PC through your own Moonlight Web server, and pair the PC and pick the app right in the host form. Hosts saved in 26.12 work again without any edit
+- Open a web page a host serves, like a router, NAS, iDRAC or Proxmox, in a tab through SSH. Add pages in the host form under Web pages, and open them from the host tools and menu. Pages saved in 26.12 work again without any edit
 
 ### Changed
 

@@ -122,4 +122,21 @@ describe("page tickets", () => {
       vi.useRealTimers();
     }
   });
+
+  it("gives a reload the ticket this same login has for the same target", () => {
+    const ticket = tickets.issue(owner, "pc-1");
+    const same = (target: string) => target === "pc-1";
+    expect(tickets.find(owner, same)?.id).toBe(ticket.id);
+    expect(tickets.find(owner, (target) => target === "pc-2")).toBeNull();
+    expect(tickets.find({ userId: "u1", sessionId: "s2" }, same)).toBeNull();
+    expect(tickets.find({ userId: "u2", sessionId: "s1" }, same)).toBeNull();
+    at += 16 * MINUTE;
+    expect(tickets.find(owner, same)).toBeNull();
+  });
+
+  it("never shares a ticket made with an API key", () => {
+    const key = { userId: "u1" };
+    tickets.issue(key, "pc-1");
+    expect(tickets.find(key, () => true)).toBeNull();
+  });
 });

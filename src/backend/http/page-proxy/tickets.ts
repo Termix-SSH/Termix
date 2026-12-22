@@ -31,6 +31,7 @@ export interface PageTicket<T> {
 
 interface Entry<T> {
   ticket: PageTicket<T>;
+  sessionId?: string;
   idleAt: number;
   endsAt: number;
   sockets: Set<() => void>;
@@ -45,6 +46,8 @@ interface TicketHold {
 
 export interface PageTickets<T> {
   issue(owner: PageOwner, target: T): PageTicket<T>;
+  /** A good ticket this same login already has, so a reload keeps its state. */
+  find(owner: PageOwner, match: (target: T) => boolean): PageTicket<T> | null;
   /** The ticket with this id while it is good, and keeps it good. */
   use(id: string): PageTicket<T> | null;
   /** Keeps the ticket good while a socket is open. close runs when it ends. */
@@ -94,6 +97,7 @@ export function createPageTickets<T>(
       const ticket = { id, userId: owner.userId, target };
       entries.set(id, {
         ticket,
+        sessionId: owner.sessionId,
         idleAt: now() + OPEN_WITHIN_MS,
         endsAt: now() + (owner.sessionId ? MAX_MS : MAX_WITHOUT_SESSION_MS),
         sockets: new Set(),
@@ -112,6 +116,19 @@ export function createPageTickets<T>(
         timer.unref?.();
       }
       return ticket;
+    },
+
+    find(owner, match) {
+      if (!owner.sessionId) return null;
+      for (const [id, { ticket, sessionId }] of [...entries]) {
+        if (ticket.userId !== owner.userId) continue;
+        if (sessionId !== owner.sessionId || !match(ticket.target)) continue;
+        const entry = live(id);
+        if (!entry) continue;
+        touch(entry);
+        return entry.ticket;
+      }
+      return null;
     },
 
     use(id) {

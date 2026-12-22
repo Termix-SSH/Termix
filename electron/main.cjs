@@ -613,6 +613,11 @@ const embeddedViews = createEmbeddedViews({
     remember: keptWebLogins.remember,
     clear: keptWebLogins.clear,
   },
+  onLogin: (id) => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send("embedded-view-login", id);
+    }
+  },
   log: logToFile,
 });
 
@@ -677,6 +682,12 @@ ipc.handle("embedded-view-visible", (_event, id, visible) => {
 });
 ipc.handle("embedded-view-close", (_event, id) => {
   embeddedViews.destroy(id);
+});
+ipc.handle("embedded-view-navigate", (_event, id, action) => {
+  embeddedViews.navigate(id, action);
+});
+ipc.handle("embedded-view-sign-in", (_event, id, username, password) => {
+  embeddedViews.signIn(id, username, password);
 });
 
 // Requests from the embedded backend over the fork IPC channel (the other
@@ -865,11 +876,23 @@ app.on(
   "certificate-error",
   (event, _webContents, url, error, certificate, callback) => {
     if (
-      isolatedWindows.handleCertificateError(event, _webContents, url, callback)
+      isolatedWindows.handleCertificateError(
+        event,
+        _webContents,
+        url,
+        callback,
+        certificate,
+      )
     )
       return;
     if (
-      embeddedViews.handleCertificateError(event, _webContents, url, callback)
+      embeddedViews.handleCertificateError(
+        event,
+        _webContents,
+        url,
+        callback,
+        certificate,
+      )
     )
       return;
     if (isInvalidCertificateAllowedForUrl(url)) {
@@ -892,6 +915,8 @@ app.on(
 // link's saved username and password answer it. Anything else gets the
 // default behaviour.
 app.on("login", (event, _webContents, details, authInfo, callback) => {
+  if (embeddedViews.handleLogin(event, _webContents, authInfo, callback))
+    return;
   const credentials = linkedServer.answerLogin(authInfo, details?.url);
   if (!credentials) return;
   event.preventDefault();

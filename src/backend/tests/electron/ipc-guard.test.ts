@@ -165,6 +165,13 @@ describe("IPC argument checks", () => {
       IPC_ARGS["embedded-view-bounds"]("v1", { x: -5, y: "2", width: 1e9 }),
     ).toEqual(["v1", { x: 0, y: 2, width: 100000, height: 0 }]);
     expect(() => IPC_ARGS["embedded-view-close"]("a/b")).toThrow();
+    const navigate = IPC_ARGS["embedded-view-navigate"];
+    expect(navigate("v1", "reload")).toEqual(["v1", "reload"]);
+    expect(navigate("v1", "https://evil.example/")).toEqual(["v1", "back"]);
+    const signIn = IPC_ARGS["embedded-view-sign-in"];
+    expect(signIn("v1", "root", "")).toEqual(["v1", "root", ""]);
+    expect(() => signIn("v1", "root", { a: 1 })).toThrow();
+    expect(() => signIn("v1", "x".repeat(600), "")).toThrow();
     // Certificate trust never comes from the renderer.
     expect(
       v.viewOpen({ id: "a", url: "https://x", ignoreCert: true }),

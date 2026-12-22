@@ -2683,6 +2683,54 @@
         "anon": "any"
       }
     },
+    "POST /plugin-api/web-endpoint/launch": {
+      "access": "user",
+      "permission": "web-endpoint.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "body": {
+        "hostId": "{{host}}",
+        "endpointId": "authz-page"
+      },
+      "note": "The page is one the browser opens itself, so nothing connects"
+    },
+    "POST /plugin-api/web-endpoint/open-window": {
+      "access": "user",
+      "permission": "web-endpoint.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "body": {
+        "hostId": "{{host}}",
+        "endpointId": "authz-page"
+      },
+      "allowed": "any",
+      "refuse400": "Only the desktop app has these windows",
+      "note": "Desktop app only"
+    },
+    "POST /plugin-api/web-endpoint/sign-in": {
+      "access": "user",
+      "permission": "web-endpoint.use",
+      "allowed": "any",
+      "body": {
+        "ticket": "authz",
+        "username": "authz",
+        "password": "authz"
+      },
+      "note": "Keyed by a live ticket looked up with the caller; none exists in the test data"
+    },
+    "WS /plugin-ws/web-endpoint/socket": {
+      "access": "public",
+      "note": "Public socket that checks its ticket",
+      "expect": {
+        "anon": "any"
+      }
+    },
     "GET /plugin-api/docker/containers/:sessionId": {
       "access": "user",
       "permission": "docker.use",
@@ -4525,6 +4573,27 @@
       },
       "capture": {
         "secret-sources.vault": "source.id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "PUT",
+      "path": "/plugins/web-endpoint/settings/host/{{host}}",
+      "body": {
+        "enableWebUi": true,
+        "webUiConfig": {
+          "endpoints": [
+            {
+              "id": "authz-page",
+              "label": "authz",
+              "scheme": "http",
+              "port": 9,
+              "path": "/",
+              "access": "direct",
+              "render": "embedded"
+            }
+          ]
+        }
       }
     }
   ]

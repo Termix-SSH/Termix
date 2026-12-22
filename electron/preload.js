@@ -115,6 +115,15 @@ contextBridge.exposeInMainWorld("electronAPI", {
     setVisible: (id, visible) =>
       ipcRenderer.invoke("embedded-view-visible", id, visible),
     close: (id) => ipcRenderer.invoke("embedded-view-close", id),
+    navigate: (id, action) =>
+      ipcRenderer.invoke("embedded-view-navigate", id, action),
+    signIn: (id, username, password) =>
+      ipcRenderer.invoke("embedded-view-sign-in", id, username, password),
+    onLogin: (callback) => {
+      const listener = (_event, id) => callback(id);
+      ipcRenderer.on("embedded-view-login", listener);
+      return () => ipcRenderer.removeListener("embedded-view-login", listener);
+    },
   },
 
   invoke: invokeAllowed,

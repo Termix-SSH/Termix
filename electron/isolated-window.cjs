@@ -8,6 +8,14 @@ const PLUGIN_PARTITION = /^plugin-window-[0-9a-f]{64}$/;
 // Kept logins of embedded views (embedded-view.cjs).
 const KEPT_LOGIN_PARTITION_PREFIX = "embedded-login-";
 
+/** A fingerprint as Node writes it (AB:CD:..) in Electron's sha256/ form. */
+function acceptedCertificate(value) {
+  const hex = typeof value === "string" ? value.replace(/:/g, "") : "";
+  return /^[0-9a-f]{64}$/i.test(hex)
+    ? `sha256/${Buffer.from(hex, "hex").toString("base64")}`
+    : null;
+}
+
 function isolatedUrl(value) {
   const url = new URL(value);
   if (
@@ -55,7 +63,9 @@ function createIsolatedWindows({ BrowserWindow, session, getMainWindow }) {
       callback(false),
     );
     isolated.setPermissionCheckHandler(() => false);
-    isolated.on("will-download", (event) => event.preventDefault());
+    if (options.downloads !== true) {
+      isolated.on("will-download", (event) => event.preventDefault());
+    }
     isolated.webRequest.onBeforeRequest((details, callback) => {
       const protocol = new URL(details.url).protocol;
       callback({
@@ -73,11 +83,15 @@ function createIsolatedWindows({ BrowserWindow, session, getMainWindow }) {
       disableBlinkFeatures: "Auxclick",
     };
     const windows = new Set();
-    const allowedCertificateOrigin =
-      options.ignoreCert === true ? url.origin : null;
+    const certificate = acceptedCertificate(options.certificate);
+    const trusted = {
+      origin: url.origin,
+      any: options.ignoreCert === true,
+      certificate,
+    };
     const configure = (win) => {
       windows.add(win);
-      certificates.set(win.webContents, allowedCertificateOrigin);
+      certificates.set(win.webContents, trusted);
       win.setMenu(null);
       const canNavigate = (target) => {
         try {
@@ -135,12 +149,17 @@ function createIsolatedWindows({ BrowserWindow, session, getMainWindow }) {
     }
     return { success: true };
   }
-  function handleCertificateError(event, contents, url, callback) {
-    if (!certificates.has(contents)) return false;
+  function handleCertificateError(event, contents, url, callback, shown) {
+    const trusted = certificates.get(contents);
+    if (!trusted) return false;
     event.preventDefault();
     let allowed = false;
     try {
-      allowed = certificates.get(contents) === new URL(url).origin;
+      allowed =
+        trusted.origin === new URL(url).origin &&
+        (trusted.any ||
+          (!!trusted.certificate &&
+            trusted.certificate === shown?.fingerprint));
     } catch {
       /* malformed URL is refused */
     }
@@ -150,6 +169,7 @@ function createIsolatedWindows({ BrowserWindow, session, getMainWindow }) {
   return { open, handleCertificateError };
 }
 module.exports = {
+  acceptedCertificate,
   createIsolatedWindows,
   isolatedUrl,
   KEPT_LOGIN_PARTITION_PREFIX,

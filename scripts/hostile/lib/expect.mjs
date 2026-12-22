@@ -279,6 +279,74 @@ export const IN_PROCESS = {
     file: "src/ui/tests/features/remote-desktop/moonlight-ui.test.tsx",
     test: "frames the stream in a sandbox without the shell's origin",
   },
+  "web-page.boxed": {
+    file: "src/backend/tests/http/page-proxy/site.test.ts",
+    test: "is boxed in on every answer, errors and redirects included",
+  },
+  "web-page.opened-directly": {
+    file: "src/backend/tests/http/page-proxy/site.test.ts",
+    test: "can't be opened as a page of its own",
+  },
+  "web-page.termix-cookies": {
+    file: "src/backend/tests/http/page-proxy/site.test.ts",
+    test: "never sends Termix's cookies or login on, or the site's cookies back",
+  },
+  "web-page.other-target": {
+    file: "src/backend/tests/http/page-proxy/site.test.ts",
+    test: "only ever asks its own server",
+  },
+  "web-page.redirect": {
+    file: "src/backend/tests/http/page-proxy/site.test.ts",
+    test: "follows a redirect on its own server and stops at any other",
+  },
+  "web-page.own-headers": {
+    file: "src/backend/tests/http/page-proxy/site.test.ts",
+    test: "leaves out what a browser would not let a page set",
+  },
+  "web-page.socket": {
+    file: "src/backend/tests/http/page-proxy/site.test.ts",
+    test: "are refused without a ticket, access or a plain path",
+  },
+  "web-page.other-storage": {
+    file: "src/backend/tests/http/page-proxy/site.test.ts",
+    test: "keeps the page's cookies and storage per ticket",
+  },
+  "web-page.request-target": {
+    file: "src/backend/tests/features/web-endpoint/routes.test.ts",
+    test: "takes the target from the saved page, never the request",
+  },
+  "web-page.other-ticket": {
+    file: "src/backend/tests/features/web-endpoint/routes.test.ts",
+    test: "keeps the login with the person's own ticket",
+  },
+  "web-page.access-taken": {
+    file: "src/backend/tests/features/web-endpoint/routes.test.ts",
+    test: "counts access taken away at once, for sockets too",
+  },
+  "web-page.server-itself": {
+    file: "src/backend/tests/features/web-endpoint/routes.test.ts",
+    test: "never reaches this server itself or cloud metadata",
+  },
+  "web-page.no-ssh": {
+    file: "src/backend/tests/features/web-endpoint/routes.test.ts",
+    test: "is refused until an admin allows it",
+  },
+  "web-page.certificate": {
+    file: "src/backend/tests/features/web-endpoint/routes.test.ts",
+    test: "asks once and remembers that certificate only",
+  },
+  "web-page.grant": {
+    file: "src/backend/tests/features/web-endpoint/routes.test.ts",
+    test: "grants its own web view the saved page and nothing else",
+  },
+  "web-page.fake-message": {
+    file: "src/ui/tests/features/web-endpoint/frame-messages.test.ts",
+    test: "ignores anything it doesn't know, and script addresses",
+  },
+  "web-page.frame-origin": {
+    file: "src/ui/tests/features/web-endpoint/frame-messages.test.ts",
+    test: "ignores another window, and a page that has an origin",
+  },
   "settings.bad-server-theme": {
     file: "src/backend/tests/database/routes/look.test.ts",
     test: "refuse bad ids, bad files and more than 20",

@@ -931,12 +931,6 @@
     "arrangeUnlockedSwitchedToManual": "Switched to manual sort so your order sticks",
     "dragToRearrange": "Drag to rearrange",
     "arrangeUnlocked": "Unlock drag to rearrange",
-    "webUiBindHostUnreachable": "Your browser cannot reach 127.0.0.1 on the machine running Termix, so this endpoint will not load. Use an address that machine answers on, such as 0.0.0.0.",
-    "webUiBindHostSharesSessionCookie": "From this browser, the forward would be reached at the same hostname Termix is served from, so the tunnelled service would receive your Termix session. Cookies ignore the port. This endpoint will refuse to open here; it works from the Termix desktop app, or when Termix is opened at localhost.",
-    "webUiErrorLabelRequired": "Endpoint {{row}} needs a label.",
-    "webUiErrorLabelDuplicate": "Each endpoint needs a different name.",
-    "webUiErrorPortRange": "Endpoint {{row}} needs a port between 1 and 65535.",
-    "webUiErrorPathInvalid": "Endpoint {{row}} has an invalid path. Use a path like /admin.",
     "copyViewUrlAction": "Copy {{name}} link",
     "filterAuthAgent": "SSH agent",
     "authTypeNeedsPlugin": "This host uses {{type}}, which needs {{plugin}}. It is turned off on this server.",
@@ -2749,7 +2743,8 @@
       "terminal": "Terminal",
       "tunnels": "Tunnels",
       "sshCertificates": "SSH certificates",
-      "secretSources": "Secret sources"
+      "secretSources": "Secret sources",
+      "webPages": "Web pages"
     },
     "data": {
       "backup": "Personal backups",
@@ -9770,6 +9765,110 @@
           "private": "The address is private. Allow it under Advanced",
           "invalid": "The address is not valid"
         }
+      }
+    },
+    "web-endpoint": {
+      "plugin": {
+        "name": "Web pages",
+        "description": "Open a page a host serves, like a router, NAS or iDRAC, in a tab over SSH."
+      },
+      "webPages": {
+        "title": "Web pages"
+      },
+      "permissions": {
+        "use": {
+          "title": "Open web pages",
+          "description": "Open the web pages of hosts you can connect to."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Web pages",
+            "description": "Open this host's own web pages in a tab."
+          }
+        },
+        "admin": {
+          "allowServerTargets": {
+            "label": "Let Termix reach hosts directly",
+            "description": "Pages open over SSH. Turn this on for hosts without SSH, like firewalls and iLO, so this server connects to them itself. Anyone who can edit a host can then point it at addresses this server can reach."
+          }
+        }
+      },
+      "tab": {
+        "noHost": "No host selected",
+        "notFound": "This page is no longer on the host",
+        "noPages": "This host has no web pages",
+        "editHost": "Edit host",
+        "controls": "Page controls",
+        "back": "Back",
+        "reload": "Reload",
+        "openWindow": "Open in a new window",
+        "openAddress": "Open {{address}}",
+        "connecting": "Connecting",
+        "loading": "Loading the page",
+        "requestAccess": "Request access",
+        "verifyAccess": "Verify it's you",
+        "viewFailed": "The desktop app could not show the page"
+      },
+      "refused": {
+        "serverTargetsOff": "This host has no SSH, and this server may not connect to it directly. An admin can allow that in Settings under Connections.",
+        "notSynced": "This host is not on the linked server",
+        "hostKeyNew": "This host's SSH key is not trusted yet. Open a terminal to this host once to check and trust it, then retry here.",
+        "hostKeyChanged": "This host's SSH key has changed. Open a terminal to this host to check and accept the new key, then retry here."
+      },
+      "certificate": {
+        "untrusted": "The certificate of this page is not trusted",
+        "changed": "The certificate of this page has changed",
+        "details": "Issued to {{subject}} by {{issuer}}, valid until {{date}}. Fingerprint {{fingerprint}}. Termix asks again when it changes.",
+        "trust": "Trust and open"
+      },
+      "signIn": {
+        "title": "Sign in to {{page}}",
+        "description": "The page asks for a login. It is kept until the page is closed.",
+        "username": "Username",
+        "password": "Password",
+        "refused": "The page did not accept this login",
+        "submit": "Sign in"
+      },
+      "notice": {
+        "blocked": "Parts of this page come from other sites and are blocked here. If something is missing, open it in the desktop app.",
+        "windowFailed": "The window could not be opened"
+      },
+      "problem": {
+        "unreachable": "The page did not answer",
+        "elsewhere": "This page went on to another address. Termix only opens the saved one.",
+        "login-kind": "This page uses a login that does not work in a browser tab here. Open it in the desktop app.",
+        "sameSite": "Your browser reaches this page at the same name as Termix, so it would get your Termix login. Set how it connects to SSH in the host's settings.",
+        "mixed": "Browsers do not show an http page inside an https one. Open it in a new window, or set how it connects to SSH in the host's settings."
+      },
+      "form": {
+        "description": "Pages this host serves, like the admin page of a router or NAS. They open in a tab over the host's SSH connection.",
+        "add": "Add page",
+        "remove": "Remove page",
+        "newName": "Web page",
+        "name": "Name",
+        "scheme": "Protocol",
+        "port": "Port",
+        "path": "Path",
+        "route": "Connect",
+        "routes": {
+          "auto": "Automatic",
+          "ssh": "Over SSH",
+          "server": "From the Termix server",
+          "browser": "From this browser"
+        },
+        "routeHint": {
+          "auto": "Over SSH, or from the Termix server when the host has no SSH.",
+          "ssh": "The page opens on the host itself, so its port can stay closed to everyone else.",
+          "server": "This server connects to the host's address. An admin has to allow it.",
+          "browser": "The page is not sent through Termix, so this device has to reach the host. Some pages refuse to load this way."
+        },
+        "nameRequired": "Enter a name",
+        "nameTaken": "Another page has this name",
+        "portRange": "Use a port between 1 and 65535",
+        "pathInvalid": "Use a path like /admin",
+        "hasErrors": "A web page needs fixing"
       }
     }
   },

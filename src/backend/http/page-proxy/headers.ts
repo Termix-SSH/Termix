@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { DESKTOP_APP_ORIGIN } from "../../utils/cors-config.js";
 import { getRequestOrigin } from "../../utils/request-origin.js";
 
 /**
@@ -15,12 +16,32 @@ export const PAGE_SANDBOX = [
   "allow-pointer-lock",
 ] as const;
 
-export function pageCsp(origin: string): string {
+/**
+ * A whole site also gets downloads and its own dialogs. No popups: what one
+ * opens would sit in a window at Termix's address.
+ */
+export const SITE_SANDBOX = [
+  ...PAGE_SANDBOX,
+  "allow-downloads",
+  "allow-modals",
+] as const;
+
+/** One page Termix knows, or any site a host serves. */
+export type PageKind = "page" | "site";
+
+export function pageCsp(origin: string, kind: PageKind = "page"): string {
   const socket = origin.replace(/^http/, "ws");
+  const site = kind === "site";
   return [
-    ["sandbox", ...PAGE_SANDBOX],
+    ["sandbox", ...(site ? SITE_SANDBOX : PAGE_SANDBOX)],
     ["default-src", "'none'"],
-    ["script-src", "'self'", "'unsafe-inline'", "'wasm-unsafe-eval'", "blob:"],
+    [
+      "script-src",
+      "'self'",
+      "'unsafe-inline'",
+      site ? "'unsafe-eval'" : "'wasm-unsafe-eval'",
+      "blob:",
+    ],
     ["style-src", "'self'", "'unsafe-inline'"],
     ["img-src", "'self'", "data:", "blob:"],
     ["font-src", "'self'", "data:"],
@@ -29,16 +50,25 @@ export function pageCsp(origin: string): string {
     ["connect-src", "'self'", socket, "data:", "blob:"],
     ["worker-src", "'self'", "blob:"],
     ["object-src", "'none'"],
-    ["base-uri", "'none'"],
-    ["form-action", "'none'"],
-    ["frame-ancestors", "'self'"],
+    ...(site ? [["frame-src", "'self'", "data:", "blob:"]] : []),
+    ["base-uri", site ? "'self'" : "'none'"],
+    ["form-action", site ? "'self'" : "'none'"],
+    // A site's own frames have a sandboxed parent, which 'self' never matches.
+    ...(site ? [] : [["frame-ancestors", "'self'", DESKTOP_APP_ORIGIN]]),
   ]
     .map((directive) => directive.join(" "))
     .join("; ");
 }
 
-export function setPageHeaders(req: Request, res: Response): void {
-  res.setHeader("Content-Security-Policy", pageCsp(getRequestOrigin(req)));
+export function setPageHeaders(
+  req: Request,
+  res: Response,
+  kind: PageKind = "page",
+): void {
+  res.setHeader(
+    "Content-Security-Policy",
+    pageCsp(getRequestOrigin(req), kind),
+  );
   // frame-ancestors says who may frame it.
   res.removeHeader("X-Frame-Options");
   // The address holds the ticket.

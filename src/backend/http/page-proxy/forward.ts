@@ -10,8 +10,9 @@ import type { PageTicket, PageTickets } from "./tickets.js";
 
 /**
  * Passes a proxied page's requests to the one server its launch named. The
- * page picks a path from an allowlist and nothing else: the server, its login
- * and the headers sent there are Termix's, and no cookie goes either way.
+ * page picks a path and nothing else: the server, its login and the headers
+ * sent there are Termix's, and no cookie goes either way. A page Termix knows
+ * has an allowlist of paths. A whole site (site.ts) may ask for any path.
  */
 
 const TIMEOUT_MS = 30_000;
@@ -26,7 +27,11 @@ const PASS_UPGRADE = [
   "sec-websocket-version",
   "sec-websocket-protocol",
 ];
-const PASS_UPGRADED = ["sec-websocket-accept", "sec-websocket-protocol"];
+const PASS_UPGRADED = [
+  "sec-websocket-accept",
+  "sec-websocket-extensions",
+  "sec-websocket-protocol",
+];
 
 /** The server behind a page, and the login Termix has there. */
 export interface PageUpstream {
@@ -34,18 +39,46 @@ export interface PageUpstream {
   url: string;
   headers: OutgoingHttpHeaders;
   ignoreCert?: boolean;
+  /** Makes the connection, when the address above is not where to dial. */
+  agent?: http.Agent;
+}
+
+/** One request of a page, let in and not sent on yet. */
+export interface PageRequest<T> {
+  ticket: PageTicket<T>;
+  req: Request;
+  res: Response;
+  /** On the server, with its query. */
+  path: string;
+  search: string;
+  /** again: the last answer could not be reached, so look once more. */
+  upstream: (again?: boolean) => Promise<PageUpstream>;
+}
+
+/** Passes on a whole site, where any path may be asked for. See site.ts. */
+export interface PageSite<T> {
+  handle: (request: PageRequest<T>) => Promise<void>;
+  refuse: (req: Request, res: Response, status: number) => void;
+  /** Headers for a socket the site opens. */
+  socketHeaders: (
+    ticket: PageTicket<T>,
+    request: IncomingMessage,
+    path: string,
+  ) => OutgoingHttpHeaders;
 }
 
 interface PageProxyBase<T> {
   tickets: PageTickets<T>;
   /** Checked on every request, so a permission taken away counts at once. */
   mayOpen: (ticket: PageTicket<T>) => Promise<boolean>;
-  upstream: (ticket: PageTicket<T>) => Promise<PageUpstream>;
+  upstream: (ticket: PageTicket<T>, again?: boolean) => Promise<PageUpstream>;
+  /** Set for a whole site. The options for picking requests then don't apply. */
+  site?: PageSite<T>;
   onRefused?: (reason: string) => void;
 }
 
 export interface HttpProxyOptions<T> extends PageProxyBase<T> {
-  allow: (ticket: PageTicket<T>, method: string, path: string) => boolean;
+  allow?: (ticket: PageTicket<T>, method: string, path: string) => boolean;
   /** Files Termix answers itself instead of the server. */
   serve?: (
     ticket: PageTicket<T>,
@@ -66,12 +99,12 @@ export interface HttpProxyOptions<T> extends PageProxyBase<T> {
 }
 
 export interface SocketProxyOptions<T> extends PageProxyBase<T> {
-  /** The path on the server. */
-  path: string;
-  checkFirst: (ticket: PageTicket<T>, message: string) => boolean;
+  /** The path on the server. A site's page names it instead. */
+  path?: string;
+  checkFirst?: (ticket: PageTicket<T>, message: string) => boolean;
 }
 
-function upstreamUrl(base: string, path: string, search = ""): URL {
+export function upstreamUrl(base: string, path: string, search = ""): URL {
   const url = new URL(base);
   url.pathname = `${url.pathname.replace(/\/+$/, "")}${path}`;
   url.search = search;
@@ -94,24 +127,26 @@ export function locationPath(location: string, base: string): string | null {
   }
 }
 
-function open(
+export function openUpstream(
   upstream: PageUpstream,
   method: string,
   url: URL,
   headers: OutgoingHttpHeaders,
+  timeoutMs = TIMEOUT_MS,
 ): http.ClientRequest {
   const request = (url.protocol === "https:" ? https : http).request(url, {
     method,
     headers: { ...headers, ...upstream.headers },
     rejectUnauthorized: !upstream.ignoreCert,
+    agent: upstream.agent,
   });
-  request.setTimeout(TIMEOUT_MS, () => request.destroy(new Error("timed out")));
+  request.setTimeout(timeoutMs, () => request.destroy(new Error("timed out")));
   return request;
 }
 
-function picked(
+export function picked(
   from: IncomingMessage["headers"],
-  names: string[],
+  names: readonly string[],
 ): OutgoingHttpHeaders {
   const headers: OutgoingHttpHeaders = {};
   for (const name of names) {
@@ -121,13 +156,16 @@ function picked(
 }
 
 /** The whole body, or null when it is too big or never arrives. */
-function readBody(req: Request): Promise<Buffer | null> {
+export function readBody(
+  req: Request,
+  max = MAX_BODY_BYTES,
+): Promise<Buffer | null> {
   return new Promise((resolve) => {
     const chunks: Buffer[] = [];
     let size = 0;
     req.on("data", (chunk: Buffer) => {
       size += chunk.length;
-      if (size > MAX_BODY_BYTES) resolve(null);
+      if (size > max) resolve(null);
       else chunks.push(chunk);
     });
     req.on("end", () => resolve(Buffer.concat(chunks)));
@@ -139,11 +177,15 @@ function readBody(req: Request): Promise<Buffer | null> {
 /** Mount with router.use() on a public path: requests are /<ticket>/<path>. */
 export function createPageHttpProxy<T>(options: HttpProxyOptions<T>) {
   return async (req: Request, res: Response): Promise<void> => {
-    setPageHeaders(req, res);
+    setPageHeaders(req, res, options.site ? "site" : "page");
     const [, id = "", ...rest] = req.path.split("/");
     const path = `/${rest.join("/")}`;
+    const at = req.originalUrl.indexOf("?");
+    const search = at < 0 ? "" : req.originalUrl.slice(at);
     const refuse = (status: number, error: string) => {
-      if (!res.headersSent) res.status(status).json({ error });
+      if (options.site && !res.headersSent) {
+        options.site.refuse(req, res, status);
+      } else if (!res.headersSent) res.status(status).json({ error });
       else res.destroy();
     };
 
@@ -151,13 +193,23 @@ export function createPageHttpProxy<T>(options: HttpProxyOptions<T>) {
     if (!ticket || !(await options.mayOpen(ticket))) {
       return refuse(403, "Open this from Termix first");
     }
+    if (options.site) {
+      return options.site.handle({
+        ticket,
+        req,
+        res,
+        path,
+        search,
+        upstream: (again) => options.upstream(ticket, again),
+      });
+    }
     const own = options.serve?.(ticket, path);
     if (own && req.method === "GET") {
       res.setHeader("Content-Type", own.type);
       res.send(own.body);
       return;
     }
-    if (!options.allow(ticket, req.method, path)) {
+    if (!options.allow?.(ticket, req.method, path)) {
       return refuse(404, "Not available through Termix");
     }
     const body = await readBody(req);
@@ -169,8 +221,6 @@ export function createPageHttpProxy<T>(options: HttpProxyOptions<T>) {
 
     // The page reads these across origins, since it has one of its own.
     res.setHeader("Access-Control-Expose-Headers", "Location, Link");
-    const at = req.originalUrl.indexOf("?");
-    const search = at < 0 ? "" : req.originalUrl.slice(at);
 
     const run = async (retry: boolean): Promise<void> => {
       let upstream: PageUpstream;
@@ -181,7 +231,7 @@ export function createPageHttpProxy<T>(options: HttpProxyOptions<T>) {
       }
       const headers = picked(req.headers, PASS_REQUEST);
       if (body.length) headers["content-length"] = body.length;
-      const request = open(
+      const request = openUpstream(
         upstream,
         options.methodFor?.(req.method, path) ?? req.method,
         upstreamUrl(upstream.url, path, search),
@@ -258,34 +308,54 @@ function refuseSocket(socket: Duplex, status: string): void {
   );
 }
 
-function ticketOf(url: string | undefined): string {
+function queryOf(url: string | undefined): URLSearchParams {
   try {
-    const { searchParams } = new URL(url ?? "/", "http://termix.local");
-    return searchParams.get("ticket") ?? "";
+    return new URL(url ?? "/", "http://termix.local").searchParams;
   } catch {
-    return "";
+    return new URLSearchParams();
   }
 }
 
-/** For a public ctx.ws.upgrade(). The ticket is in the query. */
+/** A path on the server a page asked for, or null when it is not only that. */
+export function sitePath(value: string | null): [string, string] | null {
+  if (!value || !/^\/[^\s\\]*$/.test(value)) return null;
+  const at = value.indexOf("?");
+  return at < 0 ? [value, ""] : [value.slice(0, at), value.slice(at)];
+}
+
+/**
+ * For a public ctx.ws.upgrade(). The ticket is in the query, and so is the
+ * path when a site's page opens it.
+ */
 export function createPageSocketProxy<T>(options: SocketProxyOptions<T>) {
   const connect = async (
     request: IncomingMessage,
     socket: Duplex,
     head: Buffer,
   ): Promise<void> => {
-    const ticket = options.tickets.use(ticketOf(request.url));
+    const query = queryOf(request.url);
+    const ticket = options.tickets.use(query.get("ticket") ?? "");
     if (!ticket || !(await options.mayOpen(ticket))) {
+      return refuseSocket(socket, "403 Forbidden");
+    }
+    const target: [string, string] | null = options.site
+      ? sitePath(query.get("path"))
+      : [options.path ?? "/", ""];
+    if (!target) return refuseSocket(socket, "400 Bad Request");
+    const { checkFirst } = options;
+    if (!options.site && !checkFirst) {
       return refuseSocket(socket, "403 Forbidden");
     }
     const upstream = await options.upstream(ticket);
     // Extensions are left out, so the first message can be read.
-    const outgoing = open(
+    const outgoing = openUpstream(
       upstream,
       "GET",
-      upstreamUrl(upstream.url, options.path),
+      upstreamUrl(upstream.url, ...target),
       {
         ...picked(request.headers, PASS_UPGRADE),
+        ...options.site?.socketHeaders(ticket, request, target[0]),
+        ...(options.site ? { origin: new URL(upstream.url).origin } : {}),
         connection: "Upgrade",
         upgrade: "websocket",
       },
@@ -325,12 +395,17 @@ export function createPageSocketProxy<T>(options: SocketProxyOptions<T>) {
       remote.pipe(socket);
       socket.on("data", () => hold.active());
 
+      if (!checkFirst) {
+        if (head.length) remote.write(head);
+        socket.pipe(remote);
+        return;
+      }
       let pending = Buffer.from(head);
       const check = () => {
         const message = firstMessage(pending);
         if (message === null && pending.length <= MAX_FIRST_FRAME + 16) return;
         socket.off("data", onData);
-        if (!message || !options.checkFirst(ticket, message)) {
+        if (!message || !checkFirst(ticket, message)) {
           options.onRefused?.("a socket named something that was not launched");
           return close();
         }

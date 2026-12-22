@@ -474,6 +474,12 @@ export const PLACES: PlaceDef[] = [
         ],
       },
       {
+        feature: "web-endpoint",
+        scope: "admin",
+        headingKey: "settings.connections.webPages",
+        advanced: ["allowServerTargets"],
+      },
+      {
         feature: "docker",
         scope: "admin",
         headingKey: "settings.connections.docker",
