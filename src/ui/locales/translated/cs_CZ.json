@@ -3182,7 +3182,6 @@
         "connectionLost": "Připojení ztraceno",
         "requestAccess": "Požádat o přístup",
         "verifyAccess": "Ověřit",
-        "recording": "Nahrávání",
         "editHost": "Upravit host",
         "connectionRejected": "Připojení bylo serverem zamítnuto. Zkontrolujte prosím své přihlašovací údaje a síťovou konfiguraci.",
         "connectionTimeout": "Časový limit připojení vypršel",
@@ -9652,6 +9651,60 @@
       "forwarding": {
         "token": "Bearer token",
         "alertHint": "Poslat upozornění administrátorům, když sběrač přestane přijímat záznamy, a znovu, když začne fungovat."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Nahrávání relací"
+      },
+      "live": {
+        "on": "Nahrávání"
+      },
+      "permissions": {
+        "view": {
+          "title": "Zobrazovat nahrávky relací",
+          "description": "Zobrazujte a přehrávejte vlastní nahrávky relací."
+        },
+        "audit": {
+          "title": "Auditovat každou relaci"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Povinné nahrávání",
+            "off": "Vypnuto",
+            "privileged": "Na privilegovaných hostitelích",
+            "all": "Na všech hostitelích"
+          },
+          "retentionDays": {
+            "label": "Doba uchování (dny)",
+            "description": "Jak dlouho se bude nahrávka relace uchovávat, než bude automaticky smazána."
+          },
+          "encryptRecordings": {
+            "label": "Šifrovat nahrávky",
+            "description": "Šifrovat nové nahrávky na disku. Nahrávky vytvořené dříve zůstanou nezměněny."
+          },
+          "alertOnAccess": {
+            "label": "Upozornit při otevření nahrávky",
+            "off": "Vypnuto",
+            "others": "Když jde o relaci někoho jiného",
+            "all": "Vždy"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Povolit nahrávání relací"
+          },
+          "includeOutputTimestamps": {
+            "label": "Časová razítka ve staženém textu",
+            "description": "Stahování jako text přidá čas tisku každého řádku na jeho začátek v UTC. Nahrávky a přehrávání zůstanou stejné."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Vždy zobrazovat tlačítka",
+          "description": "Udržujte tlačítka pro zobrazení, stažení a smazání pod každým protokolem viditelná. Vypněte, pokud je chcete zobrazovat pouze při najetí myší."
+        }
       }
     }
   },

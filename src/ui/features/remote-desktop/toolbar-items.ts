@@ -216,8 +216,7 @@ const BUILTIN_ITEMS: ToolbarItemInfo[] = [
     titleKey: "remoteDesktop.toolbar.items.record",
     icon: DotFillIcon,
     hintKey: "remoteDesktop.toolbar.hints.record",
-    // RustDesk video can not be played back from a recording yet.
-    protocols: ["rdp", "vnc", "ard"],
+    protocols: ["rdp", "vnc", "ard", "telnet", "rustdesk"],
     source: { kind: "builtin" },
   },
   {

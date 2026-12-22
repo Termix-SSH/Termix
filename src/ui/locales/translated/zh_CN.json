@@ -3002,7 +3002,6 @@
         "connectionLost": "连接已断开",
         "requestAccess": "请求访问",
         "verifyAccess": "验证",
-        "recording": "正在录制",
         "editHost": "编辑主机",
         "connectionRejected": "连接被服务器拒绝。请检查您的身份验证和网络配置。",
         "connectionTimeout": "连接超时",
@@ -9221,6 +9220,60 @@
       "forwarding": {
         "token": "Bearer 令牌",
         "alertHint": "当收集器停止接收条目时向管理员发送警报，并在恢复工作时再次发送。"
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "会话录制"
+      },
+      "live": {
+        "on": "正在录制"
+      },
+      "permissions": {
+        "view": {
+          "title": "查看会话录制",
+          "description": "查看并回放您自己的会话录制。"
+        },
+        "audit": {
+          "title": "审计所有会话"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "强制录制",
+            "off": "关闭",
+            "privileged": "仅在特权主机上",
+            "all": "在所有主机上"
+          },
+          "retentionDays": {
+            "label": "保留天数",
+            "description": "会话录制在自动删除前的保留时长。"
+          },
+          "encryptRecordings": {
+            "label": "加密录制文件",
+            "description": "加密磁盘上的新录制文件。之前的录制文件保持不变。"
+          },
+          "alertOnAccess": {
+            "label": "打开录制文件时告警",
+            "off": "关闭",
+            "others": "当是其他人的会话时",
+            "all": "每次"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "启用会话录制"
+          },
+          "includeOutputTimestamps": {
+            "label": "文本下载中包含时间戳",
+            "description": "以文本格式下载时，会在每行开头添加该行打印的时间（UTC）。录制文件和回放保持不变。"
+          }
+        },
+        "alwaysShowActions": {
+          "label": "始终显示按钮",
+          "description": "保持每条日志下方的查看、下载和删除按钮可见。关闭后，仅在悬停时显示。"
+        }
       }
     }
   },

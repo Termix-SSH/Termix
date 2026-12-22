@@ -260,3 +260,21 @@ it("starts in a plugin frame of the desktop app, which has no electronAPI", asyn
     delete (window as { IS_ELECTRON?: boolean }).IS_ELECTRON;
   }
 });
+
+it("shows the recording and says why it was refused", async () => {
+  const view = render(
+    <LocalTerminal instanceId="i" sessionId="rec" label="Local" isVisible />,
+  );
+  await waitFor(() => expect(Socket.sockets).toHaveLength(1));
+  const socket = Socket.sockets[0];
+  const mark = "features.session-recording.live.on";
+  expect(view.queryByText(mark)).toBeNull();
+  socket.frame({ type: "recording", active: true, required: false });
+  expect(view.getByText(mark)).toBeTruthy();
+  socket.frame({ type: "recording", active: false, required: false });
+  expect(view.queryByText(mark)).toBeNull();
+  socket.frame({ type: "error", code: "RECORDING_REQUIRED", message: "no" });
+  expect(state.terminal.write).toHaveBeenLastCalledWith(
+    expect.stringContaining("features.session-recording.live.refused"),
+  );
+});

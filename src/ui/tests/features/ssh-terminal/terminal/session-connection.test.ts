@@ -315,7 +315,7 @@ describe("the socket", () => {
     const ws = await connect(f);
     ws.open();
     ws.emit("message", { data: JSON.stringify({ type: "recording" }) });
-    expect(f.session.state.isRecording).toBe(true);
+    expect(f.session.state.recording?.active).toBe(true);
     ws.emit("message", { data: "not json" });
     expect(console.error).toHaveBeenCalled();
     ws.emit("error", {});
@@ -325,7 +325,7 @@ describe("the socket", () => {
     ws.emit("message", {
       data: JSON.stringify({ type: "recording", active: false }),
     });
-    expect(f.session.state.isRecording).toBe(true);
+    expect(f.session.state.recording?.active).toBe(true);
     ws.emit("open");
     ws.emit("error", {});
     ws.emit("close", { code: 1000 });

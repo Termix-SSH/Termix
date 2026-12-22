@@ -1,4 +1,8 @@
 import { pluginWsUrl } from "@/lib/plugin-transport";
+import {
+  readRecording,
+  recordingRefusal,
+} from "@/features/session-recording/live";
 import type { TerminalLink } from "@/types/ssh-terminal/terminal-link";
 import { messageOf, PLUGIN_ID, type ConsoleKind } from "./api";
 
@@ -6,6 +10,7 @@ interface ConsoleMessage {
   type: string;
   data?: unknown;
   key?: unknown;
+  code?: unknown;
 }
 
 /** A guest's shell or serial port, as a line the terminal runs over. */
@@ -25,11 +30,11 @@ export function createConsoleLink({
     open(events, size) {
       let socket: WebSocket | null = null;
       let over = false;
-      const finish = (key?: unknown) => {
+      const finish = (key?: unknown, refused?: string | null) => {
         if (over) return;
         over = true;
         socket?.close();
-        events.onClose(messageOf(key, "errors.closed"));
+        events.onClose(refused ?? messageOf(key, "errors.closed"));
       };
       const send = (message: Record<string, unknown>) => {
         if (socket?.readyState === WebSocket.OPEN)
@@ -47,7 +52,10 @@ export function createConsoleLink({
             if (message.type === "connected") events.onOpen();
             else if (message.type === "output")
               events.onData(String(message.data ?? ""));
-            else if (message.type === "error") finish(message.key);
+            else if (message.type === "recording")
+              events.onRecording(readRecording(message));
+            else if (message.type === "error")
+              finish(message.key, recordingRefusal(message));
             else if (message.type === "disconnected") finish();
           };
           socket.onclose = () => finish();
@@ -60,6 +68,7 @@ export function createConsoleLink({
           size = { cols, rows };
           send({ type: "resize", data: size });
         },
+        setRecording: (on) => send({ type: "set_recording", on }),
         close: () => {
           over = true;
           socket?.close();

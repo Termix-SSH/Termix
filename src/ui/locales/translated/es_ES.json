@@ -3122,7 +3122,6 @@
         "connectionLost": "Conexión perdida",
         "requestAccess": "Solicitar acceso",
         "verifyAccess": "Verificar",
-        "recording": "Grabando",
         "editHost": "Editar host",
         "connectionRejected": "Conexión rechazada por el servidor. Comprueba la configuración de autenticación y de red.",
         "connectionTimeout": "Tiempo de conexión agotado",
@@ -9509,6 +9508,60 @@
       "forwarding": {
         "token": "Token Bearer",
         "alertHint": "Enviar una notificación a los administradores cuando el recopilador deje de aceptar entradas y otra cuando vuelva a funcionar."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Grabación de sesiones"
+      },
+      "live": {
+        "on": "Grabando"
+      },
+      "permissions": {
+        "view": {
+          "title": "Ver grabaciones de sesiones",
+          "description": "Ver y reproducir tus propias grabaciones de sesiones."
+        },
+        "audit": {
+          "title": "Auditar cada sesión"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Obligar a grabar",
+            "off": "Desactivado",
+            "privileged": "En hosts privilegiados",
+            "all": "En todos los hosts"
+          },
+          "retentionDays": {
+            "label": "Retención (días)",
+            "description": "Tiempo que se conserva una grabación de sesión antes de que se elimine automáticamente."
+          },
+          "encryptRecordings": {
+            "label": "Cifrar grabaciones",
+            "description": "Cifrar las nuevas grabaciones en disco. Las grabaciones anteriores se mantienen sin cambios."
+          },
+          "alertOnAccess": {
+            "label": "Alertar al abrir una grabación",
+            "off": "Desactivado",
+            "others": "Cuando sea la sesión de otra persona",
+            "all": "Siempre"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Activar grabación de sesiones"
+          },
+          "includeOutputTimestamps": {
+            "label": "Marcas de tiempo en descargas de texto",
+            "description": "Al descargar como texto, se añade la hora en que se imprimió cada línea al principio, en UTC. Las grabaciones y la reproducción no cambian."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Mostrar siempre los botones",
+          "description": "Mantén visibles los botones de ver, descargar y eliminar debajo de cada registro. Desactívalo para mostrarlos solo al pasar el cursor."
+        }
       }
     }
   },

@@ -3002,7 +3002,6 @@
         "connectionLost": "接続が切断されました",
         "requestAccess": "アクセスをリクエスト",
         "verifyAccess": "確認",
-        "recording": "録画中",
         "editHost": "ホストを編集",
         "connectionRejected": "サーバーによって接続が拒否されました。認証とネットワーク設定を確認してください。",
         "connectionTimeout": "接続タイムアウト",
@@ -9221,6 +9220,60 @@
       "forwarding": {
         "token": "Bearer トークン",
         "alertHint": "コレクターがエントリの受け付けを停止した場合、および正常に動作し始めた場合に、管理者にアラートを送信します。"
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "セッション録画"
+      },
+      "live": {
+        "on": "録画中"
+      },
+      "permissions": {
+        "view": {
+          "title": "セッション録画の閲覧",
+          "description": "自分のセッション録画を確認し、再生できます。"
+        },
+        "audit": {
+          "title": "すべてのセッションを監査"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "録画を必須にする",
+            "off": "オフ",
+            "privileged": "特権ホストのみ",
+            "all": "すべてのホスト"
+          },
+          "retentionDays": {
+            "label": "保持期間（日数）",
+            "description": "セッション録画が自動的に削除されるまでの保持期間です。"
+          },
+          "encryptRecordings": {
+            "label": "録画を暗号化する",
+            "description": "ディスク上の新しい録画を暗号化します。以前作成された録画はそのままの状態で残ります。"
+          },
+          "alertOnAccess": {
+            "label": "録画が開かれたときにアラート",
+            "off": "オフ",
+            "others": "他人のセッションの場合のみ",
+            "all": "常に"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "セッション録画を有効にする"
+          },
+          "includeOutputTimestamps": {
+            "label": "テキストダウンロードにタイムスタンプ",
+            "description": "テキストとしてダウンロードすると、各行が出力された時刻（UTC）が先頭に付加されます。録画と再生には影響ありません。"
+          }
+        },
+        "alwaysShowActions": {
+          "label": "ボタンを常に表示する",
+          "description": "各ログの下にある「表示」「ダウンロード」「削除」ボタンを常に表示します。オフにすると、ホバー時のみ表示されます。"
+        }
       }
     }
   },

@@ -3002,7 +3002,6 @@
         "connectionLost": "Mất kết nối",
         "requestAccess": "Yêu cầu quyền truy cập",
         "verifyAccess": "Xác minh",
-        "recording": "Đang ghi",
         "editHost": "Chỉnh sửa host",
         "connectionRejected": "Kết nối bị máy chủ từ chối. Vui lòng kiểm tra thông tin xác thực và cấu hình mạng của bạn.",
         "connectionTimeout": "Hết thời gian kết nối",
@@ -9221,6 +9220,60 @@
       "forwarding": {
         "token": "Token Bearer",
         "alertHint": "Gửi cảnh báo cho quản trị viên khi bộ thu thập ngừng chấp nhận mục nhập, và gửi lại khi nó hoạt động trở lại."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Ghi lại phiên làm việc"
+      },
+      "live": {
+        "on": "Đang ghi"
+      },
+      "permissions": {
+        "view": {
+          "title": "Xem các bản ghi phiên làm việc",
+          "description": "Xem và phát lại các bản ghi phiên làm việc của bạn."
+        },
+        "audit": {
+          "title": "Kiểm toán mọi phiên làm việc"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Bắt buộc ghi lại",
+            "off": "Tắt",
+            "privileged": "Bật trên máy chủ đặc quyền",
+            "all": "Bật trên mọi máy chủ"
+          },
+          "retentionDays": {
+            "label": "Thời gian lưu trữ (ngày)",
+            "description": "Thời gian lưu trữ bản ghi phiên làm việc trước khi bị xóa tự động."
+          },
+          "encryptRecordings": {
+            "label": "Mã hóa bản ghi",
+            "description": "Mã hóa các bản ghi mới trên ổ đĩa. Các bản ghi được tạo trước đó sẽ giữ nguyên."
+          },
+          "alertOnAccess": {
+            "label": "Cảnh báo khi một bản ghi được mở",
+            "off": "Tắt",
+            "others": "Khi đó là phiên làm việc của người khác",
+            "all": "Mọi lúc"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Bật ghi lại phiên làm việc"
+          },
+          "includeOutputTimestamps": {
+            "label": "Dấu thời gian trong tải xuống văn bản",
+            "description": "Tải xuống dưới dạng văn bản sẽ đặt thời gian mỗi dòng được in ở đầu dòng, theo giờ UTC. Bản ghi và phát lại sẽ giữ nguyên."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Luôn hiển thị các nút",
+          "description": "Giữ các nút xem, tải xuống và xóa dưới mỗi nhật ký luôn hiển thị. Tắt để chỉ hiển thị chúng khi di chuột qua."
+        }
       }
     }
   },

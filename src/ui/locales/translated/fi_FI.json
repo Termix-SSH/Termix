@@ -3062,7 +3062,6 @@
         "connectionLost": "Yhteys katkesi",
         "requestAccess": "Pyydä pääsyä",
         "verifyAccess": "Vahvista",
-        "recording": "Nauhoitus",
         "editHost": "Muokkaa isäntää",
         "connectionRejected": "Palvelin hylkäsi yhteyden. Tarkista tunnistautumistiedot ja verkkokokoonpano.",
         "connectionTimeout": "Yhteyden aikakatkaisu",
@@ -9365,6 +9364,60 @@
       "forwarding": {
         "token": "Bearer-token",
         "alertHint": "Lähetä ilmoitus ylläpitäjille, kun kerääjä lopettaa merkintöjen vastaanottamisen, ja uudelleen, kun se toimii jälleen."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Istunnon tallennus"
+      },
+      "live": {
+        "on": "Nauhoitus"
+      },
+      "permissions": {
+        "view": {
+          "title": "Katso istunnon tallenteita",
+          "description": "Katso ja toista omia istunnon tallenteitasi."
+        },
+        "audit": {
+          "title": "Tarkastele jokaista istuntoa"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Vaadi nauhoitus",
+            "off": "Pois päältä",
+            "privileged": "Oikeutetuilla isännillä",
+            "all": "Jokaisella isännällä"
+          },
+          "retentionDays": {
+            "label": "Säilytysaika (päivää)",
+            "description": "Kuinka kauan istunnon tallennetta säilytetään ennen automaattista poistamista."
+          },
+          "encryptRecordings": {
+            "label": "Salaus nauhoituksille",
+            "description": "Salaa uudet nauhoitukset levylle. Aiemmat nauhoitukset säilyvät ennallaan."
+          },
+          "alertOnAccess": {
+            "label": "Hälytä, kun nauhoitus avataan",
+            "off": "Pois päältä",
+            "others": "Kun kyseessä on toisen istunto",
+            "all": "Joka kerta"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Ota istunnon tallennus käyttöön"
+          },
+          "includeOutputTimestamps": {
+            "label": "Aikaleimat tekstilatauksissa",
+            "description": "Tekstin lataaminen lisää aikaleiman rivin alkuun UTC-aikana. Nauhoitukset ja toisto pysyvät ennallaan."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Näytä painikkeet aina",
+          "description": "Pidä näkymä-, lataus- ja poistopainikkeet näkyvänä jokaisen lokin alla. Kytke pois päältä, jos haluat näyttää ne vain hiiren vierityksellä."
+        }
       }
     }
   },

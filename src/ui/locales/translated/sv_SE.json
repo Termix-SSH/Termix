@@ -3062,7 +3062,6 @@
         "connectionLost": "Anslutningen tappades",
         "requestAccess": "Begär åtkomst",
         "verifyAccess": "Verifiera",
-        "recording": "Spelar in",
         "editHost": "Redigera värd",
         "connectionRejected": "Anslutningen avvisades av servern. Kontrollera dina inloggningsuppgifter och nätverkskonfigurationen.",
         "connectionTimeout": "Anslutningstid överskriden",
@@ -9364,6 +9363,60 @@
       "forwarding": {
         "token": "Bärartoken",
         "alertHint": "Skicka en varning till administratörer när insamlingen slutar acceptera poster, och igen när den fungerar igen."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Sessionsinspelning"
+      },
+      "live": {
+        "on": "Spelar in"
+      },
+      "permissions": {
+        "view": {
+          "title": "Visa sessionsinspelningar",
+          "description": "Se och spela upp dina egna sessionsinspelningar."
+        },
+        "audit": {
+          "title": "Granska alla sessioner"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Kräv inspelning",
+            "off": "Av",
+            "privileged": "På privilegierade värdar",
+            "all": "På alla värdar"
+          },
+          "retentionDays": {
+            "label": "Behållning (dagar)",
+            "description": "Hur länge en sessionsinspelning sparas innan den raderas automatiskt."
+          },
+          "encryptRecordings": {
+            "label": "Kryptera inspelningar",
+            "description": "Kryptera nya inspelningar på disken. Inspeiningar som gjordes tidigare förblir oförändrade."
+          },
+          "alertOnAccess": {
+            "label": "Varna när en inspelning öppnas",
+            "off": "Av",
+            "others": "När det är någon annans session",
+            "all": "Alltid"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Aktivera sessionsinspelning"
+          },
+          "includeOutputTimestamps": {
+            "label": "Tidsstämplar i textnedladdningar",
+            "description": "Nedladdning som text lägger till tiden då varje rad skrevs ut i början, i UTC. Inspeiningar och uppspelning förblir oförändrade."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Visa alltid knappar",
+          "description": "Håll knapparna för visning, nedladdning och radering under varje logg synliga. Stäng av för att endast visa dem vid hovring."
+        }
       }
     }
   },

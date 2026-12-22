@@ -76,6 +76,10 @@ import {
   type RustdeskDisplays,
 } from "./rustdesk-video.ts";
 import { useSessionFullscreen } from "./use-session-fullscreen.ts";
+import { recordingFromToken } from "./session-actions";
+import { recordingRefusal } from "@/features/session-recording/live";
+import { RecordingMark } from "@/features/session-recording/RecordingMark";
+import type { SessionRecording } from "@/types/session-recording/live";
 
 /** Opens a display the server already connects. Called for every reconnect. */
 export type OpenScreen = () => Promise<{ token: string; sessionId?: string }>;
@@ -300,6 +304,7 @@ const GuacamoleAppInner = React.forwardRef<
   const [viewOnly, setViewOnly] = useState(false);
   // guacd sessions have no switch; the built-in engine says so on connect.
   const [viewOnlySupported, setViewOnlySupported] = useState(false);
+  const [recording, setRecording] = useState<SessionRecording | null>(null);
   const [sidePanel, setSidePanel] = useState<RemoteSidePanelState | null>(null);
   const [pendingUploads, setPendingUploads] = useState<File[]>([]);
 
@@ -404,6 +409,7 @@ const GuacamoleAppInner = React.forwardRef<
     setGuacamoleConnectionId(null);
     setError(null);
     setDisplays(null);
+    setRecording(null);
 
     if (openScreen) {
       const opened = await openScreen();
@@ -518,6 +524,7 @@ const GuacamoleAppInner = React.forwardRef<
           ? { id: result.termixConnectId, origin: resolvedOrigin }
           : null,
       );
+      setRecording(recordingFromToken(result));
       setToken({ value: result.token, origin: resolvedOrigin });
       if (hostId !== 0) {
         logActivity(resolvedProtocolForConnect, hostId, hostName).catch(
@@ -547,9 +554,12 @@ const GuacamoleAppInner = React.forwardRef<
         if (await fetchToken()) tokenRetryRef.current.markConnected();
       } catch (err: unknown) {
         if (run !== tokenRunRef.current) return;
-        const message = errorMessage(err, t("remoteDesktop.failedToConnect"));
+        const refused = recordingRefusal(err as object);
+        const message =
+          refused ?? errorMessage(err, t("remoteDesktop.failedToConnect"));
         setError(message || t("remoteDesktop.failedToConnect"));
         addLog({ type: "error", stage: "error", message });
+        if (refused) return tokenRetryRef.current.reset();
         const code = (err as { code?: unknown })?.code;
         if (code === "access-required" || code === "access-denied") {
           const tab = (err as { requestTab?: unknown }).requestTab;
@@ -778,6 +788,7 @@ const GuacamoleAppInner = React.forwardRef<
           fileBrowserOpen={fileBrowserOpen}
           onToggleFileBrowser={() => setFileBrowserOpen((open) => !open)}
           viewOnly={viewOnly}
+          recordingState={recording}
           onToggleViewOnly={
             viewOnlySupported
               ? () => displayRef.current?.setViewOnly(!viewOnly)
@@ -855,6 +866,13 @@ const GuacamoleAppInner = React.forwardRef<
               onClose={closeTab}
             />
           )}
+          {isDisplayReady && !connectionError && (
+            <RecordingMark
+              recording={recording}
+              tabId={tabId}
+              barHidden={screen.fullscreen}
+            />
+          )}
           <GuacamoleDisplay
             key={token.value}
             ref={displayRef}
@@ -883,6 +901,7 @@ const GuacamoleAppInner = React.forwardRef<
               setViewOnlySupported(true);
               setViewOnly(on);
             }}
+            onRecording={setRecording}
             onDisplays={setDisplays}
             onLost={handleLost}
             onError={(err) => {

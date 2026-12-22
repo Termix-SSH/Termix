@@ -3122,7 +3122,6 @@
         "connectionLost": "Ligação perdida",
         "requestAccess": "Pedir acesso",
         "verifyAccess": "Verificar",
-        "recording": "A gravar",
         "editHost": "Editar host",
         "connectionRejected": "Ligação rejeitada pelo servidor. Verifique a sua autenticação e configuração de rede.",
         "connectionTimeout": "Tempo limite da ligação",
@@ -9509,6 +9508,60 @@
       "forwarding": {
         "token": "Token Bearer",
         "alertHint": "Enviar um alerta aos administradores quando o coletor deixar de aceitar entradas e novamente quando voltar a funcionar."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Gravação de Sessão"
+      },
+      "live": {
+        "on": "A gravar"
+      },
+      "permissions": {
+        "view": {
+          "title": "Ver gravações de sessão",
+          "description": "Ver e reproduzir as suas próprias gravações de sessão."
+        },
+        "audit": {
+          "title": "Auditar todas as sessões"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Obrigar a gravação",
+            "off": "Desativado",
+            "privileged": "Em hosts privilegiados",
+            "all": "Em todos os hosts"
+          },
+          "retentionDays": {
+            "label": "Retenção (dias)",
+            "description": "Tempo que uma gravação de sessão é mantida antes de ser eliminada automaticamente."
+          },
+          "encryptRecordings": {
+            "label": "Criptografar gravações",
+            "description": "Criptografar novas gravações no disco. As gravações feitas anteriormente mantêm-se inalteradas."
+          },
+          "alertOnAccess": {
+            "label": "Alertar quando uma gravação é aberta",
+            "off": "Desativado",
+            "others": "Quando é a sessão de outra pessoa",
+            "all": "Sempre"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Ativar gravação de sessão"
+          },
+          "includeOutputTimestamps": {
+            "label": "Carimbos de tempo nas descargas de texto",
+            "description": "A descarga como texto coloca a hora em que cada linha foi impressa no início, em UTC. As gravações e a reprodução mantêm-se inalteradas."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Mostrar sempre os botões",
+          "description": "Manter os botões de ver, descarregar e eliminar visíveis abaixo de cada registo. Desative para mostrá-los apenas ao passar o rato."
+        }
       }
     }
   },

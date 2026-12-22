@@ -547,6 +547,7 @@ function registerNativeRdp(app: TermixApp): void {
       run: (host) => {
         const record: RemoteHostLogin = host;
         void openNativeRdp({
+          hostId: Number(record.id) || undefined,
           host: String(record.ip ?? ""),
           port: hostRemoteOptions(record).rdpPort,
           username: record.protocolAuth?.rdp?.username ?? undefined,

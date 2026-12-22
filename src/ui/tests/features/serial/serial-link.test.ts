@@ -10,7 +10,12 @@ import type { TypingSettings } from "@/features/serial/settings";
 
 let device: SerialDeviceEvents;
 let typing: TypingSettings;
-const port = { write: vi.fn(), sendBreak: vi.fn(), close: vi.fn() };
+const port = {
+  write: vi.fn(),
+  sendBreak: vi.fn(),
+  resize: vi.fn(),
+  close: vi.fn(),
+};
 const onWarning = vi.fn();
 
 function link(name = "COM3") {
@@ -30,7 +35,12 @@ function link(name = "COM3") {
 }
 
 function open(target = link()) {
-  const events = { onOpen: vi.fn(), onData: vi.fn(), onClose: vi.fn() };
+  const events = {
+    onOpen: vi.fn(),
+    onData: vi.fn(),
+    onRecording: vi.fn(),
+    onClose: vi.fn(),
+  };
   return { events, line: target.open(events, { cols: 80, rows: 24 }), target };
 }
 
@@ -89,6 +99,21 @@ describe("the serial link", () => {
     expect(onWarning).toHaveBeenCalledWith("errors.writeFailed");
     device.onClose("unplugged");
     expect(events.onClose).toHaveBeenCalledWith("errors.unplugged");
+    device.onClose("recordingRequired");
+    expect(events.onClose).toHaveBeenLastCalledWith(
+      "features.session-recording.live.refused",
+    );
+  });
+
+  it("passes the size and the recording on", () => {
+    const { events, line } = open();
+    line.resize!(100, 30);
+    expect(port.resize).toHaveBeenCalledWith(100, 30);
+    device.onRecording({ active: true, required: false });
+    expect(events.onRecording).toHaveBeenCalledWith({
+      active: true,
+      required: false,
+    });
   });
 
   it("sends a break from the tools menu, only while a port is open", () => {

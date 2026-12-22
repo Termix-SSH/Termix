@@ -1,4 +1,5 @@
 import { pluginWsUrl } from "@/lib/plugin-transport";
+import { readRecording } from "@/features/session-recording/live";
 import type { SerialErrorCode, SerialPortEntry } from "@/types/serial/settings";
 import type { SerialDevice, SerialFailure } from "./device";
 
@@ -7,7 +8,8 @@ type ServerMessage =
   | { type: "connected" }
   | { type: "data"; data: string }
   | { type: "disconnected" }
-  | { type: "error"; code: SerialErrorCode };
+  | { type: "recording" }
+  | { type: "error"; code: SerialErrorCode | "RECORDING_REQUIRED" };
 
 /** The desktop app's own backend, never a linked server. */
 async function openSocket(): Promise<WebSocket | null> {
@@ -54,9 +56,10 @@ function toText(bytes: Uint8Array): string {
 export function desktopSerialDevice(path: string): SerialDevice {
   return {
     name: path,
-    open(line, events) {
+    open(line, events, size) {
       let socket: WebSocket | null = null;
       let connected = false;
+      let asked = size;
       let closed = false;
       const end = (reason: SerialFailure) => {
         if (closed) return;
@@ -76,8 +79,12 @@ export function desktopSerialDevice(path: string): SerialDevice {
           if (closed) return opened.close();
           socket = opened;
           opened.addEventListener("open", () => {
+            asked = size;
             opened.send(
-              JSON.stringify({ type: "connect", data: { path, ...line } }),
+              JSON.stringify({
+                type: "connect",
+                data: { path, ...line, ...size },
+              }),
             );
           });
           opened.addEventListener("close", () => end("noBackend"));
@@ -85,6 +92,8 @@ export function desktopSerialDevice(path: string): SerialDevice {
             if (closed) return;
             if (message.type === "connected") {
               connected = true;
+              // Bigger or smaller since it was asked for.
+              if (size !== asked) send({ type: "resize", data: size });
               events.onOpen();
             } else if (message.type === "data") {
               events.onData(
@@ -92,8 +101,12 @@ export function desktopSerialDevice(path: string): SerialDevice {
               );
             } else if (message.type === "disconnected") {
               end("unplugged");
+            } else if (message.type === "recording") {
+              events.onRecording(readRecording(message));
             } else if (message.type === "error") {
-              if (connected) events.onWarning(message.code);
+              if (message.code === "RECORDING_REQUIRED")
+                end("recordingRequired");
+              else if (connected) events.onWarning(message.code);
               else end(message.code);
             }
           });
@@ -104,6 +117,11 @@ export function desktopSerialDevice(path: string): SerialDevice {
       return {
         write: (bytes) => send({ type: "input", data: toText(bytes) }),
         sendBreak: () => send({ type: "break" }),
+        resize(cols, rows) {
+          size = { cols, rows };
+          send({ type: "resize", data: size });
+        },
+        setRecording: (on) => send({ type: "set_recording", on }),
         close() {
           if (closed) return;
           closed = true;

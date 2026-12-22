@@ -3062,7 +3062,6 @@
         "connectionLost": "Bağlantı kesildi",
         "requestAccess": "Erişim iste",
         "verifyAccess": "Doğrula",
-        "recording": "Kaydediliyor",
         "editHost": "Ana makineyi düzenle",
         "connectionRejected": "Bağlantı sunucu tarafından reddedildi. Lütfen kimlik doğrulama ve ağ yapılandırmanızı kontrol edin.",
         "connectionTimeout": "Bağlantı zaman aşımı",
@@ -9365,6 +9364,60 @@
       "forwarding": {
         "token": "Bearer belirteci",
         "alertHint": "Toplayıcı girişleri kabul etmeyi bıraktığında ve tekrar çalışmaya başladığında yöneticilere bir uyarı gönder."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Oturum Kaydı"
+      },
+      "live": {
+        "on": "Kaydediliyor"
+      },
+      "permissions": {
+        "view": {
+          "title": "Oturum kayıtlarını görüntüle",
+          "description": "Kendi oturum kayıtlarınızı görüntüleyin ve oynatın."
+        },
+        "audit": {
+          "title": "Tüm oturumları denetle"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Kayıt zorunlu kıl",
+            "off": "Kapalı",
+            "privileged": "Yönetici ana bilgisayarlarda",
+            "all": "Tüm ana bilgisayarlarda"
+          },
+          "retentionDays": {
+            "label": "Tutma süresi (gün)",
+            "description": "Bir oturum kaydının otomatik olarak silinmeden önce ne kadar süreyle saklanacağı."
+          },
+          "encryptRecordings": {
+            "label": "Kayıtları şifrele",
+            "description": "Diskteki yeni kayıtları şifreleyin. Önceden yapılan kayıtlar olduğu gibi kalır."
+          },
+          "alertOnAccess": {
+            "label": "Bir kayıt açıldığında uyar",
+            "off": "Kapalı",
+            "others": "Başkasının oturumu olduğunda",
+            "all": "Her seferinde"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Oturum kaydını etkinleştir"
+          },
+          "includeOutputTimestamps": {
+            "label": "Metin indirmelerinde zaman damgaları",
+            "description": "Metin olarak indirme, her satırın yazdırıldığı saati UTC formatında başına ekler. Kayıtlar ve oynatma aynı kalır."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Butonları her zaman göster",
+          "description": "Her kayıt altındaki görüntüle, indir ve sil butonlarını görünür tutun. Sadece üzerine gelindiğinde göstermek için kapatın."
+        }
       }
     }
   },

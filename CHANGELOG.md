@@ -68,6 +68,7 @@
 - The serial console is back, now built into the app. Pick Serial in Quick Connect to reach a router, switch or board plugged into your computer, in the normal terminal with send break, local echo and a choice of line ending. It works in the desktop app and in Chrome, Edge and Firefox 151 or newer over HTTPS
 - Host sources: import hosts from a place that lists them and keep them in sync, in the Hosts page under Import and export, Sources. A renamed or moved machine updates its host instead of adding a second one, fields you edit stay yours, and a machine that is gone keeps its host unless you choose to tag or delete it. The host Overview shows where a host came from
 - Proxmox VE is built in as the first source, with a Guests tool on the Proxmox host to start, shut down, reboot and stop guests and open their console. Guests imported and synced in 26.12 stay the same hosts
+- Session recording is built into the app. It records terminals, serial, RDP, VNC and RustDesk sessions, encrypted, with a limit on age and total size, and the person in the session always sees it. Admins can require it, and then a session that can't be recorded doesn't open. Typed keys are only kept when you choose it. Recordings and settings from 26.12 are kept
 
 ### Changed
 

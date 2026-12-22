@@ -3122,7 +3122,6 @@
         "connectionLost": "Savienojums zaudēts",
         "requestAccess": "Pieprasīt piekļuvi",
         "verifyAccess": "Verificēt",
-        "recording": "Ieraksts",
         "editHost": "Rediģēt hostu",
         "connectionRejected": "Savienojums noraidīts no servera. Lūdzu, pārbaudiet autentifikācijas un tīkla konfigurāciju.",
         "connectionTimeout": "Savienojuma laika limits pārsniegts",
@@ -9509,6 +9508,60 @@
       "forwarding": {
         "token": "Pieslēgšanas žetons",
         "alertHint": "Nosūtīt brīdinājumu administratoriem, kad vācējs pārtrauc pieņemt ierakstus, un vēlreiz, kad tas atkal darbojas."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Sesiju ierakstīšana"
+      },
+      "live": {
+        "on": "Ieraksts"
+      },
+      "permissions": {
+        "view": {
+          "title": "Apskatīt sesiju ierakstus",
+          "description": "Apskatiet un atskaņojiet savus sesiju ierakstus."
+        },
+        "audit": {
+          "title": "Pārbaudīt katru sesiju"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Prasīt ierakstīšanu",
+            "off": "Izslēgts",
+            "privileged": "Uz privilēģētiem hostiem",
+            "all": "Uz visiem hostiem"
+          },
+          "retentionDays": {
+            "label": "Saglabāšanas periods (dienas)",
+            "description": "Cik ilgi sesijas ieraksts tiek saglabāts, pirms to automātiski dzēš."
+          },
+          "encryptRecordings": {
+            "label": "Šifrēt ierakstus",
+            "description": "Šifrēt jaunus ierakstus diskā. Ieraksti, kas izveidoti iepriekš, paliek nemainīgi."
+          },
+          "alertOnAccess": {
+            "label": "Brīdināt, kad ieraksts tiek atvērts",
+            "off": "Izslēgts",
+            "others": "Kad tā ir kāda cita sesija",
+            "all": "Katru reizi"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Iespējot sesiju ierakstīšanu"
+          },
+          "includeOutputTimestamps": {
+            "label": "Laika zīmes teksta lejupielādēs",
+            "description": "Lejupielādējot kā tekstu, katra rindas laiks tiek pievienots tās sākumā UTC formātā. Ieraksti un atskaņošana paliek nemainīgi."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Vienmēr rādīt pogas",
+          "description": "Turiet skata, lejupielādes un dzēšanas pogas zem katras žurnāla ieraksta redzamas. Izslēdziet, lai tās rādītu tikai, novietojot peli virs tām."
+        }
       }
     }
   },

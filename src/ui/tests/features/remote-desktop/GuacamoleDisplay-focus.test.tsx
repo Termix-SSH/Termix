@@ -15,6 +15,9 @@ const mocks = vi.hoisted(() => {
       onstatechange: ((state: number) => void) | null;
     },
     resizeCallback: null as null | (() => void),
+    tunnel: null as null | {
+      oninstruction: null | ((opcode: string, args: string[]) => void);
+    },
   };
   return state;
 });
@@ -61,7 +64,12 @@ vi.mock("guacamole-common-js", async (importOriginal) => {
       StringWriter: original.StringWriter,
       Mouse: original.Mouse,
       Status,
-      WebSocketTunnel: class {},
+      WebSocketTunnel: class {
+        oninstruction: null | ((opcode: string, args: string[]) => void) = null;
+        constructor() {
+          mocks.tunnel = this;
+        }
+      },
     },
   };
 });
@@ -99,6 +107,7 @@ class FakeResizeObserver {
 
 beforeEach(() => {
   mocks.client = null;
+  mocks.tunnel = null;
   mocks.resizeCallback = null;
   vi.stubGlobal("ResizeObserver", FakeResizeObserver);
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
@@ -312,5 +321,29 @@ describe("GuacamoleDisplay focus", () => {
 
     expect(client.sendMouseState).toHaveBeenCalled();
     expect(document.activeElement).toBe(display);
+  });
+});
+
+describe("the recording instruction", () => {
+  it("is read by the page and never reaches the client", async () => {
+    const onRecording = vi.fn();
+    render(
+      <GuacamoleDisplay
+        connectionConfig={{ protocol: "vnc", token: "test-token" }}
+        isVisible
+        onRecording={onRecording}
+      />,
+    );
+    await act(async () => {
+      await vi.waitFor(() => expect(mocks.tunnel?.oninstruction).toBeTruthy());
+    });
+    const say = (...args: string[]) =>
+      act(() => mocks.tunnel!.oninstruction!("termix-recording", args));
+    say("1", "1", "");
+    say("0", "0", "diskFull");
+    expect(onRecording.mock.calls).toEqual([
+      [{ active: true, required: true }],
+      [{ active: false, required: false, cutShort: "diskFull" }],
+    ]);
   });
 });

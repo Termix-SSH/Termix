@@ -19,6 +19,8 @@ import { createRemoteClipboard } from "./remote-clipboard";
 
 /** Matches the engine's own switch, see VIEW_ONLY_OPCODE in session.ts. */
 const VIEW_ONLY_OPCODE = "termix-view-only";
+/** Matches RECORDING_OPCODE in the engine's recording.ts. */
+const RECORDING_OPCODE = "termix-recording";
 import { watchTunnel, type TunnelWatch } from "./tunnel-watch";
 
 import { errorMessage } from "./host-remote";
@@ -98,6 +100,7 @@ export const GuacamoleDisplay = forwardRef<
     onError,
     onFilesystem,
     onViewOnlyChange,
+    onRecording,
     onDisplays,
     onDropFiles,
     onDropUnavailable,
@@ -139,6 +142,8 @@ export const GuacamoleDisplay = forwardRef<
   const tunnelRef = useRef<Guacamole.WebSocketTunnel | null>(null);
   const onViewOnlyChangeRef = useRef(onViewOnlyChange);
   onViewOnlyChangeRef.current = onViewOnlyChange;
+  const onRecordingRef = useRef(onRecording);
+  onRecordingRef.current = onRecording;
   const onDisplaysRef = useRef(onDisplays);
   onDisplaysRef.current = onDisplays;
   const videoRef = useRef<RustdeskVideoPlayer | null>(null);
@@ -458,12 +463,21 @@ export const GuacamoleDisplay = forwardRef<
     const tunnel = new Guacamole.WebSocketTunnel(wsConnection.url);
     const client = new Guacamole.Client(tunnel);
     tunnelRef.current = tunnel;
-    // The server answers the view only switch with its own instruction,
-    // which the Guacamole client does not know.
+    // The server has instructions of its own for the view only switch and the
+    // recording, which the Guacamole client does not know.
     const toClient = tunnel.oninstruction;
     tunnel.oninstruction = (opcode: string, args: string[]) => {
       if (opcode === VIEW_ONLY_OPCODE) {
         onViewOnlyChangeRef.current?.(args[0] === "1");
+        return;
+      }
+      if (opcode === RECORDING_OPCODE) {
+        const [active, required, cutShort] = args;
+        onRecordingRef.current?.({
+          active: active === "1",
+          required: required === "1",
+          ...(cutShort ? { cutShort } : {}),
+        });
         return;
       }
       toClient?.call(tunnel, opcode, args);

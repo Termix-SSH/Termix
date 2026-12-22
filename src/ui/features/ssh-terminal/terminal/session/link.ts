@@ -28,7 +28,7 @@ export function connectLink(
   s.reconnectAttempts = 0;
   s.connectMessages = [];
   s.setError(null);
-  s.set({ isConnecting: true });
+  s.set({ isConnecting: true, recording: null });
   s.output.reset();
   s.output.localEcho = null;
 
@@ -39,12 +39,18 @@ export function connectLink(
       return state;
     },
     send(raw: string) {
-      const message = JSON.parse(raw) as { type: string; data?: unknown };
+      const message = JSON.parse(raw) as {
+        type: string;
+        data?: unknown;
+        on?: unknown;
+      };
       if (message.type === "input" && typeof message.data === "string") {
         line?.write(message.data);
       } else if (message.type === "resize") {
         const { cols, rows } = message.data as { cols: number; rows: number };
         line?.resize?.(cols, rows);
+      } else if (message.type === "set_recording") {
+        line?.setRecording?.(message.on === true);
       }
     },
     close() {
@@ -88,6 +94,9 @@ export function connectLink(
     onData(data) {
       if (state !== WebSocket.OPEN || !current()) return;
       handleSocketMessage(s, { type: "data", data }, socket, NO_ACKS);
+    },
+    onRecording(recording) {
+      if (current()) s.set({ recording });
     },
     onClose,
   };

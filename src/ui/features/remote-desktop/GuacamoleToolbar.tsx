@@ -34,6 +34,7 @@ import { ActionRow } from "@/components/pane";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { readFromClipboard } from "@/lib/clipboard";
 import { toast } from "sonner";
+import type { SessionRecording } from "@/types/session-recording/live";
 import { signOutOfWindows, useSessionRecording } from "./session-actions.ts";
 import { invokeAction, useTranslation } from "@/app-api";
 import type {
@@ -92,6 +93,8 @@ interface GuacamoleToolbarProps {
   onDisconnect?: () => void;
   /** Handed to "remote-desktop.toolbar" actions (the share button). */
   slotContext?: RemoteDesktopToolbarContext;
+  /** What the session itself says about its recording. */
+  recordingState?: SessionRecording | null;
 }
 
 /** What a "remote-desktop.toolbar" action is invoked with. */
@@ -171,6 +174,7 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
   floating = false,
   onDisconnect,
   slotContext,
+  recordingState,
 }) => {
   const { t } = useTranslation();
   const meta = metaKeyLabels(
@@ -180,6 +184,7 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
   const confirm = useConfirm();
   const recording = useSessionRecording(
     slotContext?.origin === "remote" ? null : slotContext?.sessionId,
+    recordingState,
   );
   const { latched, sendKey, sendCombo, toggleLatch, releaseLatched } =
     useStickyKeys(displayRef);

@@ -3002,7 +3002,6 @@
         "connectionLost": "連線中斷",
         "requestAccess": "請求存取權限",
         "verifyAccess": "驗證",
-        "recording": "正在錄製",
         "editHost": "編輯主機",
         "connectionRejected": "連線遭伺服器拒絕。請檢查您的驗證資訊與網路設定。",
         "connectionTimeout": "連線逾時",
@@ -9221,6 +9220,60 @@
       "forwarding": {
         "token": "Bearer 權杖",
         "alertHint": "當收集器停止接受項目時，向管理員發送警示；當其恢復正常運作時，再次發送警示。"
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Session Recording"
+      },
+      "live": {
+        "on": "正在錄製"
+      },
+      "permissions": {
+        "view": {
+          "title": "View session recordings",
+          "description": "See and play back your own session recordings."
+        },
+        "audit": {
+          "title": "稽核所有工作階段"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "強制錄製",
+            "off": "關閉",
+            "privileged": "僅限特權主機",
+            "all": "所有主機"
+          },
+          "retentionDays": {
+            "label": "Retention (days)",
+            "description": "How long a session recording is kept before it is deleted automatically."
+          },
+          "encryptRecordings": {
+            "label": "加密錄製檔案",
+            "description": "加密磁碟上的新錄製檔案。先前建立的錄製檔案保持不變。"
+          },
+          "alertOnAccess": {
+            "label": "開啟錄製檔案時警示",
+            "off": "關閉",
+            "others": "僅限他人工作階段",
+            "all": "每次皆警示"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Enable session recording"
+          },
+          "includeOutputTimestamps": {
+            "label": "文字下載包含時間戳記",
+            "description": "下載為文字時，會在每行開頭加上該行列印的時間（UTC）。錄製檔案與播放內容保持不變。"
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Always show buttons",
+          "description": "Keep the view, download and delete buttons under each log visible. Turn off to show them only on hover."
+        }
       }
     }
   },

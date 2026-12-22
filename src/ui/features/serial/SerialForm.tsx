@@ -26,6 +26,7 @@ import {
 import { desktopSerialDevice, listDesktopPorts } from "./desktop-serial";
 import type { SerialDevice, SerialFailure } from "./device";
 import { COMMON_SPEEDS, readRemembered, remember } from "./settings";
+import { recordedDevice } from "./recorded-device";
 import { pickPort, webSerialDevice, webSerialProblem } from "./web-serial";
 
 const CUSTOM = "custom";
@@ -102,7 +103,7 @@ export function SerialForm({ protocolRow }: { protocolRow: ReactNode }) {
       try {
         const port = await pickPort();
         if (!port) return;
-        device = webSerialDevice(port);
+        device = recordedDevice(webSerialDevice(port));
       } catch {
         setFailure("openFailed");
         return;

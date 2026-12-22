@@ -3002,7 +3002,6 @@
         "connectionLost": "Sambungan terputus",
         "requestAccess": "Minta akses",
         "verifyAccess": "Pengesahan",
-        "recording": "Rakaman",
         "editHost": "Sunting hos",
         "connectionRejected": "Sambungan ditolak oleh pelayan. Sila semak pengesahan dan konfigurasi rangkaian anda.",
         "connectionTimeout": "Had masa sambungan tercapai",
@@ -9221,6 +9220,60 @@
       "forwarding": {
         "token": "Token Bearer",
         "alertHint": "Hantar amaran kepada pentadbir apabila pengumpul berhenti menerima entri, dan sekali lagi apabila ia berfungsi."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Rakaman Sesian"
+      },
+      "live": {
+        "on": "Rakaman"
+      },
+      "permissions": {
+        "view": {
+          "title": "Lihat rakaman sesian",
+          "description": "Lihat dan main semula rakaman sesian anda sendiri."
+        },
+        "audit": {
+          "title": "Audit setiap sesi"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Wajibkan rakaman",
+            "off": "Mati",
+            "privileged": "Pada hos istimewa",
+            "all": "Pada setiap hos"
+          },
+          "retentionDays": {
+            "label": "Tempoh Simpanan (hari)",
+            "description": "Lama rakaman sesian disimpan sebelum dipadam secara automatik."
+          },
+          "encryptRecordings": {
+            "label": "Enkripsi rakaman",
+            "description": "Enkripsi rakaman baharu pada cakera. Rakaman yang dibuat sebelum ini kekal seperti sedia ada."
+          },
+          "alertOnAccess": {
+            "label": "Berikan amaran apabila rakaman dibuka",
+            "off": "Mati",
+            "others": "Apabila ia adalah sesi orang lain",
+            "all": "Setiap masa"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Dayakan rakaman sesian"
+          },
+          "includeOutputTimestamps": {
+            "label": "Cap masa dalam muat turun teks",
+            "description": "Muat turun sebagai teks meletakkan masa setiap baris dicetak pada permulaannya, dalam UTC. Rakaman dan main semula kekal sama."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Sentiasa papar butang",
+          "description": "Pastikan butang lihat, muat turun dan padam di bawah setiap log sentiasa kelihatan. Matikan untuk memaparkannya hanya apabila kursor diletakkan di atasnya."
+        }
       }
     }
   },

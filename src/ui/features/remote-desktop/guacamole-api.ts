@@ -2,6 +2,7 @@ import type { PluginApiClient, TermixApp } from "@/app-api";
 import { isElectron } from "@/lib/electron";
 import { resolveRemoteHostId } from "@/lib/remote-server-api";
 import { type ConnectionOrigin } from "@/lib/connection-origin";
+import { recordingRefusal } from "@/features/session-recording/live";
 import type { GuacamoleConfig } from "./guacamole-config";
 import { errorMessage, type Protocol } from "./host-remote";
 
@@ -98,6 +99,8 @@ interface GuacamoleTokenResponse {
   token: string;
   guacamoleConnectionId?: string | null;
   termixConnectId?: string;
+  /** Set when guacd records it. */
+  recorded?: boolean;
 }
 
 function toGuacamoleParams(
@@ -326,16 +329,25 @@ export async function nativeRdpAvailable(): Promise<boolean> {
 
 /** Always the embedded backend: it is the one that can reach Electron. */
 export async function openNativeRdp(request: {
+  /** Lets the backend say no when the host has to be recorded. */
+  hostId?: number;
   host: string;
   port?: number;
   username?: string;
   domain?: string;
 }): Promise<{ success: boolean; error?: string }> {
-  const response = await guacamoleApi("local").post<{
-    success: boolean;
-    error?: string;
-  }>("/native-rdp", request);
-  return response.data;
+  try {
+    const response = await guacamoleApi("local").post<{
+      success: boolean;
+      error?: string;
+    }>("/native-rdp", request);
+    return response.data;
+  } catch (error) {
+    const failure = apiError(error, "open the native client");
+    const refused = recordingRefusal(failure);
+    if (refused) return { success: false, error: refused };
+    throw failure;
+  }
 }
 
 let localEngine: Promise<boolean> | null = null;

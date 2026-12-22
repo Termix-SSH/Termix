@@ -8,6 +8,7 @@ import type {
   TerminalUserSettings,
 } from "../../../../../types/ssh-terminal/terminal-settings";
 import type { ZmodemState } from "../zmodem-transfer";
+import type { SessionRecording } from "@/types/session-recording/live";
 import type { TerminalLink } from "@/types/ssh-terminal/terminal-link";
 import type { TerminalHostConfig } from "../terminal-types";
 import type { Host, TabType } from "../../types";
@@ -80,7 +81,7 @@ export interface SessionState {
   connectionError: string | null;
   showDisconnected: boolean;
   reconnectAttempt: number;
-  isRecording: boolean;
+  recording: SessionRecording | null;
   accessRequestTab: string | null;
   accessRequestVerify: boolean;
   mfa: {
@@ -145,7 +146,7 @@ export const INITIAL_STATE: SessionState = {
   connectionError: null,
   showDisconnected: false,
   reconnectAttempt: 0,
-  isRecording: false,
+  recording: null,
   accessRequestTab: null,
   accessRequestVerify: false,
   mfa: null,

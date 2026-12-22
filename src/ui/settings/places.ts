@@ -556,6 +556,17 @@ export const PLACES: PlaceDef[] = [
         headingKey: "settings.data.sync",
         advanced: ["alertOnSiteErrors"],
       },
+      {
+        feature: "session-recording",
+        scope: "admin",
+        headingKey: "features.session-recording.settings.title",
+        advanced: [
+          "recordTypedKeys",
+          "folder",
+          "encryptRecordings",
+          "alertOnAccess",
+        ],
+      },
     ],
   },
   {

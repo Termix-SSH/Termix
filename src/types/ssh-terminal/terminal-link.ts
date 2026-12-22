@@ -1,9 +1,12 @@
 import type { ComponentType } from "react";
+import type { SessionRecording } from "../session-recording/live.js";
 
 /** What a link tells the terminal while it is open. */
 export interface TerminalLinkEvents {
   onOpen: () => void;
   onData: (text: string) => void;
+  /** Whether the server records it. Can come before it is open. */
+  onRecording: (recording: SessionRecording) => void;
   /** It never opened, or it dropped. The message says why. */
   onClose: (message: string) => void;
 }
@@ -12,6 +15,8 @@ export interface TerminalLinkConnection {
   write: (data: string) => void;
   /** The screen has a new size. A plain line has no use for it. */
   resize?: (cols: number, rows: number) => void;
+  /** Starts or stops recording by hand. */
+  setRecording?: (on: boolean) => void;
   close: () => void;
 }
 

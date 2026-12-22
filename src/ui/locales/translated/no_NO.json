@@ -3062,7 +3062,6 @@
         "connectionLost": "Tilkobling tapt",
         "requestAccess": "Be om tilgang",
         "verifyAccess": "Bekreft",
-        "recording": "Opptak",
         "editHost": "Rediger vert",
         "connectionRejected": "Tilkoblingen ble avvist av serveren. Vennligst sjekk autentisering og nettverkskonfigurasjon.",
         "connectionTimeout": "Tilkoblingstid utløpt",
@@ -9364,6 +9363,60 @@
       "forwarding": {
         "token": "Bearer-token",
         "alertHint": "Send en varsling til administratorer når samleren slutter å akseptere oppføringer, og igjen når den fungerer."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Sesjonsopptak"
+      },
+      "live": {
+        "on": "Opptak"
+      },
+      "permissions": {
+        "view": {
+          "title": "Vis sesjonsopptak",
+          "description": "Se og spill av dine egne sesjonsopptak."
+        },
+        "audit": {
+          "title": "Reviser alle økter"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Krev opptak",
+            "off": "Av",
+            "privileged": "På privilegerte verter",
+            "all": "På alle verter"
+          },
+          "retentionDays": {
+            "label": "Oppbevaring (dager)",
+            "description": "Hvor lenge et sesjonsopptak beholdes før det slettes automatisk."
+          },
+          "encryptRecordings": {
+            "label": "Krypter opptak",
+            "description": "Krypter nye opptak på disken. Opptak laget tidligere forblir uendret."
+          },
+          "alertOnAccess": {
+            "label": "Varsle når et opptak åpnes",
+            "off": "Av",
+            "others": "Når det er en andres økt",
+            "all": "Hver gang"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Aktiver sesjonsopptak"
+          },
+          "includeOutputTimestamps": {
+            "label": "Tidsstempler i tekstnedlastinger",
+            "description": "Nedlasting som tekst legger til tiden hver linje ble skrevet ut i starten, i UTC. Opptak og avspilling forblir uendret."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Vis alltid knapper",
+          "description": "Hold knappene for visning, nedlasting og sletting under hver logg synlige. Slå av for å vise dem kun ved sveiping."
+        }
       }
     }
   },

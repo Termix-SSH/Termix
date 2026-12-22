@@ -172,7 +172,7 @@ export async function connectToHost(
   s.setError(null);
   s.shouldNotReconnect = false;
   s.isReconnecting = false;
-  s.set({ isConnecting: true });
+  s.set({ isConnecting: true, recording: null });
   listen(s, ws, cols, rows, outbound);
 }
 

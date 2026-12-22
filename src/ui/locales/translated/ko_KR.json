@@ -3002,7 +3002,6 @@
         "connectionLost": "연결 끊김",
         "requestAccess": "접근 요청",
         "verifyAccess": "확인",
-        "recording": "녹화 중",
         "editHost": "호스트 편집",
         "connectionRejected": "서버에서 연결이 거부되었습니다. 인증 및 네트워크 구성을 확인하세요.",
         "connectionTimeout": "연결 시간 초과",
@@ -9221,6 +9220,60 @@
       "forwarding": {
         "token": "Bearer 토큰",
         "alertHint": "컬렉터가 항목 수신을 중단하거나 다시 정상 작동할 때 관리자에게 알림을 보냅니다."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "세션 녹화"
+      },
+      "live": {
+        "on": "녹화 중"
+      },
+      "permissions": {
+        "view": {
+          "title": "세션 녹화 보기",
+          "description": "자신의 세션 녹화 파일을 확인하고 재생합니다."
+        },
+        "audit": {
+          "title": "모든 세션 감사"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "녹화 필수",
+            "off": "꺼짐",
+            "privileged": "권한 있는 호스트에서만",
+            "all": "모든 호스트에서"
+          },
+          "retentionDays": {
+            "label": "보관 기간 (일)",
+            "description": "세션 녹화 파일이 자동으로 삭제되기 전까지 보관되는 기간입니다."
+          },
+          "encryptRecordings": {
+            "label": "녹화 파일 암호화",
+            "description": "디스크에 새 녹화 파일을 암호화합니다. 이전에 생성된 녹화 파일은 변경되지 않습니다."
+          },
+          "alertOnAccess": {
+            "label": "녹화 파일 열림 시 경고",
+            "off": "꺼짐",
+            "others": "다른 사람의 세션일 때",
+            "all": "매번"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "세션 녹화 활성화"
+          },
+          "includeOutputTimestamps": {
+            "label": "텍스트 다운로드에 시간 표시",
+            "description": "텍스트로 다운로드하면 각 줄이 인쇄된 시간(UTC)이 맨 앞에 표시됩니다. 녹화 파일과 재생에는 영향을 주지 않습니다."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "버튼 항상 표시",
+          "description": "각 로그 아래에 보기, 다운로드, 삭제 버튼을 항상 표시합니다. 끄면 마우스를 올렸을 때만 표시됩니다."
+        }
       }
     }
   },

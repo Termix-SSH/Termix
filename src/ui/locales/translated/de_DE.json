@@ -3062,7 +3062,6 @@
         "connectionLost": "Verbindung unterbrochen",
         "requestAccess": "Zugriff anfordern",
         "verifyAccess": "Überprüfen",
-        "recording": "Aufnahme",
         "editHost": "Host bearbeiten",
         "connectionRejected": "Verbindung vom Server abgelehnt. Bitte überprüfe deine Authentifizierungsdaten und Netzwerk-Konfiguration.",
         "connectionTimeout": "Verbindungszeitüberschreitung",
@@ -9364,6 +9363,60 @@
       "forwarding": {
         "token": "Bearer-Token",
         "alertHint": "Sende eine Benachrichtigung an Administratoren, wenn der Collector keine Einträge mehr annimmt, und erneut, wenn er wieder funktioniert."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Sitzungsaufzeichnung"
+      },
+      "live": {
+        "on": "Aufnahme"
+      },
+      "permissions": {
+        "view": {
+          "title": "Sitzungsaufzeichnungen ansehen",
+          "description": "Eigene Sitzungsaufzeichnungen ansehen und abspielen."
+        },
+        "audit": {
+          "title": "Jede Sitzung prüfen"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Aufzeichnungspflicht",
+            "off": "Aus",
+            "privileged": "Auf privilegierten Hosts",
+            "all": "Auf allen Hosts"
+          },
+          "retentionDays": {
+            "label": "Aufbewahrung (Tage)",
+            "description": "Wie lange eine Sitzungsaufzeichnung aufbewahrt wird, bevor sie automatisch gelöscht wird."
+          },
+          "encryptRecordings": {
+            "label": "Aufzeichnungen verschlüsseln",
+            "description": "Neue Aufzeichnungen auf der Festplatte verschlüsseln. Bereits erstellte Aufzeichnungen bleiben unverändert."
+          },
+          "alertOnAccess": {
+            "label": "Benachrichtigen, wenn eine Aufzeichnung geöffnet wird",
+            "off": "Aus",
+            "others": "Bei Sitzungen anderer Benutzer",
+            "all": "Jedes Mal"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Sitzungsaufzeichnung aktivieren"
+          },
+          "includeOutputTimestamps": {
+            "label": "Zeitstempel in Textdownloads",
+            "description": "Beim Download als Text wird die Uhrzeit (UTC), zu der jede Zeile ausgegeben wurde, am Anfang eingefügt. Aufzeichnungen und Wiedergaben bleiben unverändert."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Schaltflächen immer anzeigen",
+          "description": "Die Schaltflächen zum Anzeigen, Herunterladen und Löschen unter jedem Protokoll sichtbar lassen. Deaktivieren, um sie nur beim Hovern anzuzeigen."
+        }
       }
     }
   },

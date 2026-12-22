@@ -1,5 +1,6 @@
 /** The public shape of GuacamoleDisplay: its handle and props. */
 import type Guacamole from "guacamole-common-js";
+import type { SessionRecording } from "@/types/session-recording/live";
 import type { ConnectionStage } from "@/types/connection-log";
 import type { GuacamoleConnectionConfig } from "./guacamole-display-socket.ts";
 import type { RustdeskDisplays } from "./rustdesk-video";
@@ -39,6 +40,8 @@ export interface GuacamoleDisplayProps {
   onFilesystem?: (filesystem: Guacamole.Object | null) => void;
   /** The server's view only state for this session. */
   onViewOnlyChange?: (on: boolean) => void;
+  /** Whether the server records this session. */
+  onRecording?: (recording: SessionRecording) => void;
   /** The monitors a RustDesk device has. */
   onDisplays?: (displays: RustdeskDisplays) => void;
   onDropFiles?: (files: File[]) => void;

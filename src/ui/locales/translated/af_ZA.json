@@ -3062,7 +3062,6 @@
         "connectionLost": "Verbinding verlore",
         "requestAccess": "Vra toegang aan",
         "verifyAccess": "Verifieer",
-        "recording": "Opname",
         "editHost": "Redige gasheer",
         "connectionRejected": "Verbinding deur bediener verwerp. Kontroleer asseblief jou outentikasie en netwerkkonfigurasie.",
         "connectionTimeout": "Verbindingstyd verstryk",
@@ -9365,6 +9364,60 @@
       "forwarding": {
         "token": "Draer-token",
         "alertHint": "Stuur 'n waarskuwing aan administrateurs wanneer die versamelaar ophou om inskrywings aanvaar, en weer wanneer dit werk."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Sessieopname"
+      },
+      "live": {
+        "on": "Opname"
+      },
+      "permissions": {
+        "view": {
+          "title": "Bekyk sessieopnames",
+          "description": "Sien en speel jou eie sessieopnames af."
+        },
+        "audit": {
+          "title": "Oudit elke sessie"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Vereis opname",
+            "off": "Af",
+            "privileged": "Op bevoorregde gasheer",
+            "all": "Op elke gasheer"
+          },
+          "retentionDays": {
+            "label": "Behoud (dae)",
+            "description": "Hoe lank 'n sessieopname gehou word voordat dit outomaties verwyder word."
+          },
+          "encryptRecordings": {
+            "label": "Versleutel opnames",
+            "description": "Versleutel nuwe opnames op skyf. Opnames wat voorheen gemaak is, bly soos hulle is."
+          },
+          "alertOnAccess": {
+            "label": "Waarsku wanneer 'n opname oopgemaak word",
+            "off": "Af",
+            "others": "Wanneer dit iemand anders se sessie is",
+            "all": "Elke keer"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Aktiveer sessieopname"
+          },
+          "includeOutputTimestamps": {
+            "label": "Tydstempels in teksaflaaisels",
+            "description": "Aflaai as teks plaas die tyd wat elke lyn gedruk is aan die begin, in UTC. Opnames en terugspeling bly dieselfde."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Wys altyd knoppies",
+          "description": "Hou die kyk-, aflaai- en verwyderknoppies onder elke logboek sigbaar. Skakel af om dit slegs by hover te wys."
+        }
       }
     }
   },

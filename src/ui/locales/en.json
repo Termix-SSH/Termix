@@ -3209,7 +3209,6 @@
         "connecting": "Connecting...",
         "requestAccess": "Request access",
         "verifyAccess": "Verify",
-        "recording": "Recording",
         "connectionRejected": "Connection rejected by server. Please check your authentication and network configuration.",
         "connectionTimeout": "Connection timeout",
         "hostKeyRejected": "SSH host key verification rejected. Connection cancelled.",
@@ -3668,7 +3667,7 @@
       "permissions": {
         "sessions": {
           "title": "Use live terminal sessions",
-          "description": "Lets other features, such as session sharing and recording, reach your live terminal sessions."
+          "description": "Lets other features, such as session sharing, reach your live terminal sessions."
         },
         "history": {
           "title": "Read command history",
@@ -3676,7 +3675,7 @@
         },
         "monitor": {
           "title": "Watch everyone's sessions",
-          "description": "Lets other features, such as Session Recording, list, watch and end the live terminal sessions of every user."
+          "description": "Lets other features list, watch and end the live terminal sessions of every user."
         }
       },
       "hosts": {
@@ -4963,7 +4962,7 @@
             "touchMode": "Only on touch screens",
             "modifiers": "Ctrl, Alt, Shift and the system key stay held until the next key",
             "logoff": "Signs out of Windows by running logoff from the Run box. The session must be open and showing the desktop.",
-            "record": "Starts or stops a recording of this session. Needs the Session Recording plugin and the built-in engine.",
+            "record": "Starts or stops a recording of this session.",
             "softKeyboard": "Shows the on-screen keyboard on a phone or tablet",
             "viewOnly": "Stops sending your mouse and keyboard, so you can watch without changing anything.",
             "keys": "The system key, sticky Ctrl, Alt and Shift, function keys, Esc, Tab, Home, End, Page Up, Page Down and arrows",
@@ -4974,9 +4973,9 @@
           "recordStart": "Start recording",
           "recordStop": "Stop recording",
           "recordStarted": "Recording started",
-          "recordStopped": "Recording saved to Session Recording",
+          "recordStopped": "Recording saved",
           "recordFailed": "Could not change the recording",
-          "recordRequired": "An admin made recording required on this host",
+          "recordRequired": "An admin requires recording, so it can't be stopped",
           "recordRequiredLabel": "Recording (required)",
           "showKeyboard": "Show keyboard",
           "pasteUnavailable": "Could not read the clipboard. Focus the session and press your paste shortcut.",
@@ -5521,7 +5520,7 @@
         },
         "monitor": {
           "title": "Watch everyone's remote desktop sessions",
-          "description": "Lets other features, such as Session Recording, list, watch and end the RDP, VNC and Telnet sessions of every user."
+          "description": "Lets other features list, watch and end the RDP, VNC and Telnet sessions of every user."
         },
         "moonlight": {
           "title": "Set up Moonlight PCs",
@@ -9927,7 +9926,90 @@
         "breakFailed": "The port could not send a break",
         "unplugged": "The device was unplugged or its port closed",
         "noPort": "No port was chosen",
-        "noBackend": "The desktop app could not reach its serial service"
+        "noBackend": "The desktop app could not reach its serial service",
+        "recordingUnknown": "Termix could not check whether this session has to be recorded. Try again when the server answers."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Session Recording",
+        "description": "Record terminal and remote desktop sessions and play them back later."
+      },
+      "live": {
+        "on": "Recording",
+        "stopped": "Recording stopped",
+        "refused": "An admin requires recording, and this session can't be recorded."
+      },
+      "permissions": {
+        "view": {
+          "title": "View session recordings",
+          "description": "See and play back your own session recordings."
+        },
+        "audit": {
+          "title": "Audit every session",
+          "description": "See and play back everyone's recordings, see who opened each one and put recordings on hold."
+        }
+      },
+      "settings": {
+        "title": "Session recording",
+        "admin": {
+          "recordAllHosts": {
+            "label": "Record every host",
+            "description": "Record every session, also on hosts that have recording turned off. Users can still stop a recording."
+          },
+          "forceRecording": {
+            "label": "Require recording",
+            "description": "Record every session even when a host has recording turned off. Users can't stop a required recording, and a session that can't be recorded doesn't open.",
+            "off": "Off",
+            "privileged": "On privileged hosts",
+            "all": "On every host"
+          },
+          "recordTypedKeys": {
+            "label": "Record typed keys",
+            "description": "Also keep what people type, on every host. This can include passwords."
+          },
+          "retentionDays": {
+            "label": "Retention (days)",
+            "description": "How long a session recording is kept before it is deleted automatically."
+          },
+          "maxTotalSizeMb": {
+            "label": "Most space used (MB)",
+            "description": "The oldest recordings are deleted when all recordings together are bigger than this. 0 is no limit."
+          },
+          "folder": {
+            "label": "Folder",
+            "description": "Where new recordings are saved. Leave empty to keep them with the Termix data."
+          },
+          "encryptRecordings": {
+            "label": "Encrypt recordings",
+            "description": "Encrypt new recordings on disk. Recordings made before stay as they are."
+          },
+          "alertOnAccess": {
+            "label": "Alert when a recording is opened",
+            "description": "Send an alert to auditors when someone watches or downloads a recording.",
+            "off": "Off",
+            "others": "When it is someone else's session",
+            "all": "Every time"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Enable session recording",
+            "description": "Record sessions on this host so you can play them back or download them later."
+          },
+          "recordTypedKeys": {
+            "label": "Record typed keys",
+            "description": "Also keep what is typed on this host. This can include passwords."
+          },
+          "includeOutputTimestamps": {
+            "label": "Timestamps in text downloads",
+            "description": "Download as text puts the time each line was printed at its start, in UTC. Recordings and playback stay the same."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Always show buttons",
+          "description": "Keep the view, download and delete buttons under each log visible. Turn off to show them only on hover."
+        }
       }
     },
     "proxmox": {

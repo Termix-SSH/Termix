@@ -3122,7 +3122,6 @@
         "connectionLost": "Connexion perdue",
         "requestAccess": "Demander l'accès",
         "verifyAccess": "Vérifier",
-        "recording": "Enregistrement",
         "editHost": "Modifier l'hôte",
         "connectionRejected": "Connexion rejetée par le serveur. Veuillez vérifier votre authentification et votre configuration réseau.",
         "connectionTimeout": "Délai de connexion dépassé",
@@ -9509,6 +9508,60 @@
       "forwarding": {
         "token": "Jeton Bearer",
         "alertHint": "Envoyer une alerte aux administrateurs lorsque le collecteur cesse d'accepter les entrées, puis à nouveau lorsqu'il fonctionne."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Enregistrement de session"
+      },
+      "live": {
+        "on": "Enregistrement"
+      },
+      "permissions": {
+        "view": {
+          "title": "Voir les enregistrements de session",
+          "description": "Voir et lire vos propres enregistrements de session."
+        },
+        "audit": {
+          "title": "Auditer chaque session"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Exiger l'enregistrement",
+            "off": "Désactivé",
+            "privileged": "Sur les hôtes privilégiés",
+            "all": "Sur tous les hôtes"
+          },
+          "retentionDays": {
+            "label": "Conservation (jours)",
+            "description": "Durée de conservation d'un enregistrement de session avant sa suppression automatique."
+          },
+          "encryptRecordings": {
+            "label": "Chiffrer les enregistrements",
+            "description": "Chiffrer les nouveaux enregistrements sur le disque. Les enregistrements effectués auparavant restent inchangés."
+          },
+          "alertOnAccess": {
+            "label": "Alerter lorsqu'un enregistrement est ouvert",
+            "off": "Désactivé",
+            "others": "Lorsqu'il s'agit de la session d'une autre personne",
+            "all": "À chaque fois"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Activer l'enregistrement de session"
+          },
+          "includeOutputTimestamps": {
+            "label": "Horodatages dans les téléchargements de texte",
+            "description": "Le téléchargement au format texte place l'heure à laquelle chaque ligne a été imprimée au début, en UTC. Les enregistrements et la lecture restent inchangés."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Toujours afficher les boutons",
+          "description": "Garder les boutons de visualisation, de téléchargement et de suppression visibles sous chaque journal. Désactivez pour les afficher uniquement au survol."
+        }
       }
     }
   },

@@ -427,9 +427,25 @@ describe("session messages", () => {
     f.message("resized", { cols: 90, rows: 20 });
     expect(apply).toHaveBeenCalled();
     f.message("recording", {});
-    expect(f.session.state.isRecording).toBe(true);
+    expect(f.session.state.recording?.active).toBe(true);
     f.message("recording", { active: false });
-    expect(f.session.state.isRecording).toBe(false);
+    expect(f.session.state.recording?.active).toBe(false);
+    f.message("recording", { active: false, required: true, cutShort: "lost" });
+    expect(f.session.state.recording).toEqual({
+      active: false,
+      required: true,
+      cutShort: "lost",
+    });
+  });
+
+  it("ends a session that has to be recorded and can't be, for good", () => {
+    const f = setup();
+    f.message("error", { code: "RECORDING_REQUIRED", message: "no" });
+    expect(f.session.state.connectionError).toBe(
+      "features.session-recording.live.refused",
+    );
+    expect(f.session.state.isConnecting).toBe(false);
+    expect(f.session.shouldNotReconnect).toBe(true);
   });
 
   it("answers the working directory and opens files", () => {

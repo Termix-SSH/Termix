@@ -3062,7 +3062,6 @@
         "connectionLost": "Verbinding verbroken",
         "requestAccess": "Toegang aanvragen",
         "verifyAccess": "Verifiëren",
-        "recording": "Opname",
         "editHost": "Host bewerken",
         "connectionRejected": "Verbinding geweigerd door de server. Controleer uw authenticatie en netwerkconfiguratie.",
         "connectionTimeout": "Verbindingstijd verstreken",
@@ -9364,6 +9363,60 @@
       "forwarding": {
         "token": "Bearertoken",
         "alertHint": "Stuur een waarschuwing naar beheerders wanneer de collector het accepteren van items stopt, en opnieuw wanneer het weer werkt."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Sessieopname"
+      },
+      "live": {
+        "on": "Opname"
+      },
+      "permissions": {
+        "view": {
+          "title": "Sessieopnames bekijken",
+          "description": "Bekijk en speel je eigen sessieopnames af."
+        },
+        "audit": {
+          "title": "Controleer elke sessie"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Opname verplichten",
+            "off": "Uit",
+            "privileged": "Op bevoorrechte hosts",
+            "all": "Op elke host"
+          },
+          "retentionDays": {
+            "label": "Bewaartermijn (dagen)",
+            "description": "Hoe lang een sessieopname wordt bewaard voordat deze automatisch wordt verwijderd."
+          },
+          "encryptRecordings": {
+            "label": "Opnames versleutelen",
+            "description": "Versleutel nieuwe opnames op de schijf. Eerdere opnames blijven zoals ze zijn."
+          },
+          "alertOnAccess": {
+            "label": "Alarm bij openen van opname",
+            "off": "Uit",
+            "others": "Wanneer het de sessie van iemand anders is",
+            "all": "Elke keer"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Sessieopname inschakelen"
+          },
+          "includeOutputTimestamps": {
+            "label": "Tijdstempels in tekstdownloads",
+            "description": "Downloaden als tekst voegt de tijd toe waarop elke regel werd afgedrukt (in UTC) aan het begin. Opnames en afspeelweergave blijven hetzelfde."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Knoppen altijd tonen",
+          "description": "Houd de knoppen voor bekijken, downloaden en verwijderen onder elk logboek zichtbaar. Zet dit uit om ze alleen bij hover te tonen."
+        }
       }
     }
   },

@@ -3062,7 +3062,6 @@
         "connectionLost": "A kapcsolat megszakadt",
         "requestAccess": "Hozzáférés kérése",
         "verifyAccess": "Ellenőrzés",
-        "recording": "Rögzítés",
         "editHost": "Host szerkesztése",
         "connectionRejected": "A szerver elutasította a kapcsolatot. Kérlek, ellenőrizd a hitelesítési és hálózati beállításaidat.",
         "connectionTimeout": "Kapcsolat időtúllépés",
@@ -9365,6 +9364,60 @@
       "forwarding": {
         "token": "Bearer token",
         "alertHint": "Küldjön értesítést az adminisztrátoroknak, amikor a gyűjtő leáll, és újra, amikor újra működik."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Munkamenet-felvétel"
+      },
+      "live": {
+        "on": "Rögzítés"
+      },
+      "permissions": {
+        "view": {
+          "title": "Munkamenet-felvételek megtekintése",
+          "description": "Saját munkamenet-felvételek megtekintése és lejátszása."
+        },
+        "audit": {
+          "title": "Minden munkamenet ellenőrzése"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Felvétel kötelezővé tétele",
+            "off": "Ki",
+            "privileged": "Jogosultságokkal rendelkező gazdagépeken",
+            "all": "Minden gazdagépen"
+          },
+          "retentionDays": {
+            "label": "Tárolási idő (nap)",
+            "description": "Annak a munkamenet-felvételnek a tárolási ideje, mielőtt automatikusan törlődik."
+          },
+          "encryptRecordings": {
+            "label": "Felvételek titkosítása",
+            "description": "Titkosítsa az új felvételeket a lemezen. A korábban készült felvételek változatlanok maradnak."
+          },
+          "alertOnAccess": {
+            "label": "Riasztás, amikor egy felvételt megnyitnak",
+            "off": "Ki",
+            "others": "Amikor valaki más munkamenetéről van szó",
+            "all": "Minden alkalommal"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Munkamenet-felvétel engedélyezése"
+          },
+          "includeOutputTimestamps": {
+            "label": "Időbélyegek a szöveges letöltésekben",
+            "description": "A szövegként történő letöltés minden sor elejére teszi az időpontot, amikor azt kiírták, UTC idő szerint. A felvételek és a lejátszás változatlanok maradnak."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Gombok mindig láthatóak",
+          "description": "A megtekintés, letöltés és törlés gombok mindig láthatóak maradnak a naplók alatt. Kapcsold ki, ha csak rámutatáskor jelenjenek meg."
+        }
       }
     }
   },

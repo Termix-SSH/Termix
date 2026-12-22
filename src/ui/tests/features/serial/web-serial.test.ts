@@ -9,10 +9,13 @@ import { fakeWebPort, stubWebSerial, unstubWebSerial } from "./web-serial-fake";
 
 const line = { ...DEFAULT_LINE_SETTINGS, baudRate: 115200 };
 
+const size = { cols: 80, rows: 24 };
+
 function events() {
   return {
     onOpen: vi.fn(),
     onData: vi.fn(),
+    onRecording: vi.fn(),
     onClose: vi.fn(),
     onWarning: vi.fn(),
   };
@@ -37,7 +40,7 @@ afterEach(() => {
 async function opened(port = fakeWebPort()) {
   const ev = events();
   const device = webSerialDevice(port);
-  const connection = device.open(line, ev);
+  const connection = device.open(line, ev, size);
   await vi.waitFor(() => expect(ev.onOpen).toHaveBeenCalled());
   return { port, ev, device, connection };
 }
@@ -113,7 +116,7 @@ describe("a port in the browser", () => {
     const port = fakeWebPort();
     port.open.mockRejectedValue(error);
     const ev = events();
-    webSerialDevice(port).open(line, ev);
+    webSerialDevice(port).open(line, ev, size);
     await vi.waitFor(() => expect(ev.onClose.mock.calls).toEqual([[reason]]));
     expect(ev.onOpen).not.toHaveBeenCalled();
   });
@@ -130,7 +133,7 @@ describe("a port in the browser", () => {
 
     const early = fakeWebPort();
     const ev2 = events();
-    const pending = webSerialDevice(early).open(line, ev2);
+    const pending = webSerialDevice(early).open(line, ev2, size);
     pending.close();
     await new Promise((done) => setTimeout(done, 5));
     expect(early.isOpen()).toBe(false);
@@ -168,7 +171,7 @@ describe("reconnecting in the browser", () => {
     first.port.unplug();
     await vi.waitFor(() => expect(first.ev.onClose).toHaveBeenCalled());
     const ev = events();
-    first.device.open(line, ev);
+    first.device.open(line, ev, size);
     return ev;
   }
 

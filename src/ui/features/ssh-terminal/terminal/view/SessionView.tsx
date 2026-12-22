@@ -5,6 +5,7 @@ import { Button } from "@/components/button";
 import { ToolStatus } from "@/shell/frame/ToolStatus";
 import { DataSlot } from "@/components/data-view/DataSlot";
 import { useRemoteImage } from "@/lib/remote-image";
+import { RecordingMark } from "@/features/session-recording/RecordingMark";
 import { TabBarToolsButton } from "../../terminal-tools/TabBarToolsButton";
 import { useBroadcast } from "../../terminal-tools/broadcast/broadcast-store";
 import { dropHandlers } from "../session/uploads";
@@ -48,7 +49,7 @@ export function SessionView({
     fitted: s.isFitted,
     repainting: s.isRepainting,
     connected: s.isConnected,
-    recording: s.isRecording,
+    recording: s.recording,
   }));
   useEffect(() => {
     if (tabId) updateSession(tabId, { connected: st.connected });
@@ -106,6 +107,9 @@ export function SessionView({
           inBroadcast={inBroadcast}
         />
         <BroadcastMark session={session} inBroadcast={inBroadcast} />
+        {st.connected && (
+          <RecordingMark recording={st.recording} tabId={tabId} />
+        )}
       </div>
       {Panel && st.dock && (
         <Pane edge="left" className="flex w-side-list max-w-full flex-col">
@@ -143,9 +147,6 @@ export function SessionView({
           )}
           {props.link && tabId && (
             <TabBarToolsButton targetTab={{ id: tabId }} />
-          )}
-          {st.recording && (
-            <span role="status">{env.t("terminal.recording")}</span>
           )}
           {host && (
             <DataSlot

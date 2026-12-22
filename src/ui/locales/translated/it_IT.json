@@ -3122,7 +3122,6 @@
         "connectionLost": "Connessione persa",
         "requestAccess": "Richiedi accesso",
         "verifyAccess": "Verifica",
-        "recording": "Registrazione",
         "editHost": "Modifica host",
         "connectionRejected": "Connessione rifiutata dal server. Verifica le tue credenziali di autenticazione e la configurazione di rete.",
         "connectionTimeout": "Timeout della connessione",
@@ -9508,6 +9507,60 @@
       "forwarding": {
         "token": "Token Bearer",
         "alertHint": "Invia un avviso agli amministratori quando il collector smette di accettare voci e di nuovo quando riprende a funzionare."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Registrazione sessione"
+      },
+      "live": {
+        "on": "Registrazione"
+      },
+      "permissions": {
+        "view": {
+          "title": "Visualizza registrazioni di sessione",
+          "description": "Visualizza e riproduci le tue registrazioni di sessione."
+        },
+        "audit": {
+          "title": "Controlla ogni sessione"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Registrazione obbligatoria",
+            "off": "Disattivata",
+            "privileged": "Su host privilegiati",
+            "all": "Su tutti gli host"
+          },
+          "retentionDays": {
+            "label": "Conservazione (giorni)",
+            "description": "Per quanto tempo una registrazione di sessione viene conservata prima di essere eliminata automaticamente."
+          },
+          "encryptRecordings": {
+            "label": "Crittografa le registrazioni",
+            "description": "Crittografa le nuove registrazioni sul disco. Le registrazioni create in precedenza rimangono invariate."
+          },
+          "alertOnAccess": {
+            "label": "Avviso all'apertura di una registrazione",
+            "off": "Disattivata",
+            "others": "Quando è la sessione di un altro utente",
+            "all": "Ogni volta"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Abilita registrazione sessione"
+          },
+          "includeOutputTimestamps": {
+            "label": "Timestamp nei download di testo",
+            "description": "Il download come testo inserisce l'ora in cui ogni riga è stata stampata all'inizio, in UTC. Le registrazioni e la riproduzione rimangono invariate."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Mostra sempre i pulsanti",
+          "description": "Mantieni visibili i pulsanti visualizza, scarica ed elimina sotto ogni registro. Disattiva per mostrarli solo al passaggio del mouse."
+        }
       }
     }
   },

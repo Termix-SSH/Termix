@@ -3122,7 +3122,6 @@
         "connectionLost": "Veza prekinuta",
         "requestAccess": "Zatraži pristup",
         "verifyAccess": "Potvrdi",
-        "recording": "Snimanje",
         "editHost": "Uredi host",
         "connectionRejected": "Veza odbijena od strane poslužitelja. Provjerite autentifikaciju i mrežnu konfiguraciju.",
         "connectionTimeout": "Vrijeme veze je isteklo",
@@ -9509,6 +9508,60 @@
       "forwarding": {
         "token": "Bearer token",
         "alertHint": "Pošalji obavijest administratorima kada kolektor prestane prihvaćati zapise, te ponovno kada ponovno počne raditi."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Snimanje sesija"
+      },
+      "live": {
+        "on": "Snimanje"
+      },
+      "permissions": {
+        "view": {
+          "title": "Pregled snimki sesija",
+          "description": "Pregledajte i reproducirajte vlastite snimke sesija."
+        },
+        "audit": {
+          "title": "Pregledajte svaku sesiju"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Zahtijevaj snimanje",
+            "off": "Isključeno",
+            "privileged": "Na privilegiranim hostovima",
+            "all": "Na svim hostovima"
+          },
+          "retentionDays": {
+            "label": "Rok zadržavanja (dani)",
+            "description": "Koliko dugo se snimka sesije čuva prije automatskog brisanja."
+          },
+          "encryptRecordings": {
+            "label": "Šifriraj snimke",
+            "description": "Šifrirajte nove snimke na disku. Snimke napravljene prije ostaju nepromijenjene."
+          },
+          "alertOnAccess": {
+            "label": "Upozori kada se snimka otvori",
+            "off": "Isključeno",
+            "others": "Kada je u pitanju tuđa sesija",
+            "all": "Svaki put"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Omogući snimanje sesija"
+          },
+          "includeOutputTimestamps": {
+            "label": "Vremenske oznake u tekstualnim preuzimanjima",
+            "description": "Preuzimanje kao tekst dodaje vrijeme ispisivanja svake retke na njegov početak, u UTC vremenu. Snimke i reprodukcija ostaju nepromijenjene."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Uvijek prikaži gumbe",
+          "description": "Održite gumbe za pregled, preuzimanje i brisanje vidljivima ispod svakog zapisnika. Isključite da bi se prikazivali samo pri prelasku mišem."
+        }
       }
     }
   },

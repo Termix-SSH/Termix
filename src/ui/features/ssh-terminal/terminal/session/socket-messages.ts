@@ -3,6 +3,10 @@ import type { TerminalSession } from "./terminal-session";
 import type { MfaMode, TmuxSessionInfo } from "./session-types";
 import type { FlowAcker } from "../flow-ack";
 import { maybeOfferPasswordFill } from "./password-fill";
+import {
+  readRecording,
+  recordingRefusal,
+} from "@/features/session-recording/live";
 import { shouldRunPostConnect } from "../post-connect";
 import { rememberTmuxSession } from "../tmux-reattach";
 import {
@@ -111,12 +115,27 @@ function onData(s: TerminalSession, msg: Msg, acker: FlowAcker): void {
   maybeOfferPasswordFill(s, stripped);
 }
 
+/** Ends the session with a reason that trying again does not change. */
+function stopFor(s: TerminalSession, message: string): void {
+  s.keepScrollback = false;
+  s.setError(message);
+  s.set({ isConnecting: false });
+  s.shouldNotReconnect = true;
+  s.ws?.close();
+}
+
 function onError(s: TerminalSession, msg: Msg): void {
-  const message: string = msg.message || s.t("terminal.unknownError");
+  const refused = recordingRefusal(msg);
+  const message: string =
+    refused || msg.message || s.t("terminal.unknownError");
   const lower = message.toLowerCase();
   dismissMfaPrompt(s);
   clearBrowserCheck(s);
   s.log({ type: "error", stage: "connection", message });
+  if (refused) {
+    stopFor(s, message);
+    return;
+  }
   if (
     lower.includes("connection") ||
     lower.includes("timeout") ||
@@ -142,11 +161,7 @@ function onError(s: TerminalSession, msg: Msg): void {
       (lower.includes("password") || lower.includes("key"))) ||
     lower.includes("incorrect password")
   ) {
-    s.keepScrollback = false;
-    s.setError(message);
-    s.set({ isConnecting: false });
-    s.shouldNotReconnect = true;
-    s.ws?.close();
+    stopFor(s, message);
     return;
   }
   s.setError(message);
@@ -372,7 +387,7 @@ export function handleSocketMessage(
       onData(s, msg, acker);
       return;
     case "recording":
-      s.set({ isRecording: msg.active !== false });
+      s.set({ recording: readRecording(msg) });
       return;
     case "access_required": {
       const message: string = msg.message || s.t("terminal.unknownError");

@@ -23,6 +23,7 @@ import {
   getGuacdStatus,
   getGuacamoleConnectionId,
   getGuacamoleTokenFromHost,
+  openNativeRdp,
 } from "@/features/remote-desktop/guacamole-api";
 
 // Mirrors app.apiFor: the remote server only for a remote origin in the
@@ -266,4 +267,24 @@ describe("missing remote host identity", () => {
       expect(remoteApiMock.get).not.toHaveBeenCalled();
     },
   );
+});
+
+describe("the native RDP client", () => {
+  it("tells the backend which host it is, and why it may not open", async () => {
+    authApiMock.post.mockResolvedValueOnce({
+      data: { success: true },
+    } as never);
+    const request = { hostId: 9, host: "192.0.2.1" };
+    expect(await openNativeRdp(request)).toEqual({ success: true });
+    expect(authApiMock.post).toHaveBeenCalledWith("/native-rdp", request);
+    authApiMock.post.mockRejectedValueOnce({
+      response: { data: { error: "no", code: "RECORDING_REQUIRED" } },
+    });
+    expect(await openNativeRdp(request)).toEqual({
+      success: false,
+      error: "features.session-recording.live.refused",
+    });
+    authApiMock.post.mockRejectedValueOnce(new Error("down"));
+    await expect(openNativeRdp(request)).rejects.toThrow("down");
+  });
 });

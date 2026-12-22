@@ -18,6 +18,15 @@ export function setToolStatusOutlet(tabId: string, node: HTMLElement | null) {
   for (const notify of subscribers) notify();
 }
 
+/** Where a tab's tool status goes, if its bottom bar is on screen. */
+export function useToolStatusOutlet(tabId?: string): HTMLElement | undefined {
+  const contextId = useContext(StatusTabContext);
+  const id = tabId ?? contextId;
+  return useSyncExternalStore(subscribe, () =>
+    id ? outlets.get(id) : undefined,
+  );
+}
+
 /** Keeps tool status inside its feature context while drawing it in the frame. */
 export function ToolStatus({
   tabId,
@@ -29,9 +38,10 @@ export function ToolStatus({
   fallback?: React.ReactNode;
 }) {
   const contextId = useContext(StatusTabContext);
-  tabId ??= contextId;
-  const outlet = useSyncExternalStore(subscribe, () =>
-    tabId ? outlets.get(tabId) : undefined,
-  );
-  return outlet ? createPortal(children, outlet) : !tabId ? fallback : null;
+  const outlet = useToolStatusOutlet(tabId);
+  return outlet
+    ? createPortal(children, outlet)
+    : !(tabId ?? contextId)
+      ? fallback
+      : null;
 }

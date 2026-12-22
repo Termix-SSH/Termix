@@ -3182,7 +3182,6 @@
         "connectionLost": "Povezava prekinjena",
         "requestAccess": "Zahtevaj dostop",
         "verifyAccess": "Preveri",
-        "recording": "Snemanje",
         "editHost": "Uredi gostitelja",
         "connectionRejected": "Povezava zavrnjena s strani strežnika. Preverite svojo avtentikacijo in omrežne nastavitve.",
         "connectionTimeout": "Časovna omejitev povezave",
@@ -9653,6 +9652,60 @@
       "forwarding": {
         "token": "Bearer žeton",
         "alertHint": "Pošljite opozorilo skrbnikom, ko zbirnik preneha sprejemati vnose, ter znova, ko ponovno deluje."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Snemanje sej"
+      },
+      "live": {
+        "on": "Snemanje"
+      },
+      "permissions": {
+        "view": {
+          "title": "Ogled posnetkov sej",
+          "description": "Oglejte si in predvajajte svoje posnetke sej."
+        },
+        "audit": {
+          "title": "Preveri vsako sejo"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Zahtevaj posnetek",
+            "off": "Izklopljeno",
+            "privileged": "Na privilegiranih gostih",
+            "all": "Na vseh gostih"
+          },
+          "retentionDays": {
+            "label": "Obdobje shranjevanja (dni)",
+            "description": "Kako dolgo se posnetek seje shrani, preden se samodejno izbriše."
+          },
+          "encryptRecordings": {
+            "label": "Šifriraj posnetke",
+            "description": "Šifrirajte nove posnetke na disku. Posnetki, narejeni prej, ostanejo nespremenjeni."
+          },
+          "alertOnAccess": {
+            "label": "Opozori ob odprtju posnetka",
+            "off": "Izklopljeno",
+            "others": "Ko gre za sejo druge osebe",
+            "all": "Vsakič"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Omogoči snemanje sej"
+          },
+          "includeOutputTimestamps": {
+            "label": "Časovni žigi v prenosih besedila",
+            "description": "Prenos kot besedilo doda čas tiskanja vsake vrstice na začetku, v UTC. Posnetki in predvajanje ostanejo enaki."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Vedno prikaži gumbe",
+          "description": "Gumba za ogled, prenos in brisanje pod vsakim dnevnikom naj bodo vedno vidni. Če izklopite, se prikažejo le ob drsenju miške."
+        }
       }
     }
   },

@@ -75,7 +75,12 @@ afterEach(() => {
 
 describe("a text console", () => {
   const start = async () => {
-    const events = { onOpen: vi.fn(), onData: vi.fn(), onClose: vi.fn() };
+    const events = {
+      onOpen: vi.fn(),
+      onData: vi.fn(),
+      onRecording: vi.fn(),
+      onClose: vi.fn(),
+    };
     const line = createConsoleLink({
       hostId: 7,
       vmid: 101,
@@ -124,6 +129,21 @@ describe("a text console", () => {
     const again = await start();
     again.socket.says({ type: "disconnected" });
     expect(again.events.onClose).toHaveBeenCalledWith("errors.closed");
+  });
+
+  it("passes on the recording and why a session was refused", async () => {
+    const { events, line, socket } = await start();
+    socket.says({ type: "recording", active: true, required: true });
+    expect(events.onRecording).toHaveBeenCalledWith({
+      active: true,
+      required: true,
+    });
+    line.setRecording!(false);
+    expect(socket.sent.at(-1)).toEqual({ type: "set_recording", on: false });
+    socket.says({ type: "error", code: "RECORDING_REQUIRED", message: "no" });
+    expect(events.onClose.mock.calls).toEqual([
+      ["features.session-recording.live.refused"],
+    ]);
   });
 
   it("says when there is no way to the server", async () => {

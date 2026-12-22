@@ -47,10 +47,13 @@ async function socket(index = 0) {
   return ws;
 }
 
+const size = { cols: 80, rows: 24 };
+
 function events() {
   return {
     onOpen: vi.fn(),
     onData: vi.fn(),
+    onRecording: vi.fn(),
     onClose: vi.fn(),
     onWarning: vi.fn(),
   };
@@ -100,6 +103,7 @@ describe("a port through the desktop backend", () => {
     const connection = desktopSerialDevice("COM3").open(
       DEFAULT_LINE_SETTINGS,
       ev,
+      size,
     );
     const ws = await socket();
     return { ev, connection, ws };
@@ -108,7 +112,10 @@ describe("a port through the desktop backend", () => {
   it("opens the path and carries every byte both ways", async () => {
     const { ev, connection, ws } = await opened();
     expect(ws.sent).toEqual([
-      { type: "connect", data: { path: "COM3", ...DEFAULT_LINE_SETTINGS } },
+      {
+        type: "connect",
+        data: { path: "COM3", ...DEFAULT_LINE_SETTINGS, ...size },
+      },
     ]);
     connection.write(new Uint8Array([1]));
     expect(ws.sent).toHaveLength(1);
@@ -125,6 +132,26 @@ describe("a port through the desktop backend", () => {
       { type: "input", data: "\u00c3\u00a9" },
       { type: "break" },
     ]);
+  });
+
+  it("tells the size, the recording and a refusal", async () => {
+    const { ev, connection, ws } = await opened();
+    connection.resize!(100, 30);
+    ws.receive({ type: "recording", active: true, required: false });
+    expect(ev.onRecording).toHaveBeenCalledWith({
+      active: true,
+      required: false,
+    });
+    ws.receive({ type: "connected" });
+    connection.resize!(120, 40);
+    connection.setRecording!(false);
+    expect(ws.sent.slice(1)).toEqual([
+      { type: "resize", data: { cols: 100, rows: 30 } },
+      { type: "resize", data: { cols: 120, rows: 40 } },
+      { type: "set_recording", on: false },
+    ]);
+    ws.receive({ type: "error", code: "RECORDING_REQUIRED", message: "no" });
+    expect(ev.onClose.mock.calls).toEqual([["recordingRequired"]]);
   });
 
   it("ends once with the reason it was refused", async () => {
@@ -146,7 +173,7 @@ describe("a port through the desktop backend", () => {
     expect(ev.onClose.mock.calls).toEqual([["unplugged"]]);
 
     const next = events();
-    desktopSerialDevice("COM3").open(DEFAULT_LINE_SETTINGS, next);
+    desktopSerialDevice("COM3").open(DEFAULT_LINE_SETTINGS, next, size);
     (await socket(1)).close();
     expect(next.onClose.mock.calls).toEqual([["noBackend"]]);
   });
@@ -154,10 +181,10 @@ describe("a port through the desktop backend", () => {
   it("says when there is no backend at all", async () => {
     mocks.wsUrl.mockResolvedValueOnce(null);
     const first = events();
-    desktopSerialDevice("COM3").open(DEFAULT_LINE_SETTINGS, first);
+    desktopSerialDevice("COM3").open(DEFAULT_LINE_SETTINGS, first, size);
     mocks.wsUrl.mockRejectedValueOnce(new Error("down"));
     const second = events();
-    desktopSerialDevice("COM3").open(DEFAULT_LINE_SETTINGS, second);
+    desktopSerialDevice("COM3").open(DEFAULT_LINE_SETTINGS, second, size);
     await vi.waitFor(() => {
       expect(first.onClose.mock.calls).toEqual([["noBackend"]]);
       expect(second.onClose.mock.calls).toEqual([["noBackend"]]);
@@ -172,7 +199,9 @@ describe("a port through the desktop backend", () => {
     expect(ev.onClose).not.toHaveBeenCalled();
 
     const early = events();
-    desktopSerialDevice("COM3").open(DEFAULT_LINE_SETTINGS, early).close();
+    desktopSerialDevice("COM3")
+      .open(DEFAULT_LINE_SETTINGS, early, size)
+      .close();
     await vi.waitFor(() => expect(FakeWebSocket.all[1]?.readyState).toBe(3));
     expect(early.onClose).not.toHaveBeenCalled();
   });

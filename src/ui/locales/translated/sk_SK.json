@@ -3182,7 +3182,6 @@
         "connectionLost": "Stratené spojenie",
         "requestAccess": "Požiadať o prístup",
         "verifyAccess": "Overiť",
-        "recording": "Nahrávanie",
         "editHost": "Upraviť host",
         "connectionRejected": "Spojenie bolo serverom zamietnuté. Skontrolujte svoje prihlasovacie údaje a sieťovú konfiguráciu.",
         "connectionTimeout": "Časový limit spojenia vypršal",
@@ -9652,6 +9651,60 @@
       "forwarding": {
         "token": "Bearer token",
         "alertHint": "Odoslať upozornenie správcovi, keď zberač prestane prijímať záznamy, a znova, keď bude opäť fungovať."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Nahrávanie relácií"
+      },
+      "live": {
+        "on": "Nahrávanie"
+      },
+      "permissions": {
+        "view": {
+          "title": "Zobraziť nahrávky relácií",
+          "description": "Zobrazte a prehrávajte vlastné nahrávky relácií."
+        },
+        "audit": {
+          "title": "Auditovať každú reláciu"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Povinne nahrávať",
+            "off": "Vypnuté",
+            "privileged": "Na privilégiovaných hostiteľoch",
+            "all": "Na všetkých hostiteľoch"
+          },
+          "retentionDays": {
+            "label": "Uchovávanie (dni)",
+            "description": "Ako dlho sa nahrávka relácie uchováva, kým sa automaticky nevymaže."
+          },
+          "encryptRecordings": {
+            "label": "Šifrovať nahrávky",
+            "description": "Šifrovať nové nahrávky na disku. Nahrávky vytvorené predtým zostanú nezmenené."
+          },
+          "alertOnAccess": {
+            "label": "Upozorniť pri otvorení nahrávky",
+            "off": "Vypnuté",
+            "others": "Keď je to relácia niekoho iného",
+            "all": "Vždy"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Povoliť nahrávanie relácií"
+          },
+          "includeOutputTimestamps": {
+            "label": "Časové značky v textových sťahovaniach",
+            "description": "Pri sťahovaní ako text sa na začiatok každého riadku pridá čas jeho vytlačenia v UTC. Nahrávky a prehrávanie zostávajú nezmenené."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Vždy zobrazovať tlačidlá",
+          "description": "Udržujte tlačidlá na zobrazenie, stiahnutie a vymazanie pod každým protokolom viditeľné. Vypnutím sa zobrazia iba pri najetí myšou."
+        }
       }
     }
   },

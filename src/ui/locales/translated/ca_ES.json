@@ -3122,7 +3122,6 @@
         "connectionLost": "Connexió perduda",
         "requestAccess": "Sol·licitar accés",
         "verifyAccess": "Verificar",
-        "recording": "Enregistrament",
         "editHost": "Edita l'amfitrió",
         "connectionRejected": "Connexió rebutjada pel servidor. Comproveu l'autenticació i la configuració de la xarxa.",
         "connectionTimeout": "Temps d'espera de la connexió esgotat",
@@ -9509,6 +9508,60 @@
       "forwarding": {
         "token": "Token Bearer",
         "alertHint": "Envia una alerta als administradors quan el col·lector deixi d'acceptar entrades i de nou quan torni a funcionar."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Enregistrament de sessió"
+      },
+      "live": {
+        "on": "Enregistrament"
+      },
+      "permissions": {
+        "view": {
+          "title": "Veure enregistraments de sessió",
+          "description": "Visualitza i reprodueix els teus propis enregistraments de sessió."
+        },
+        "audit": {
+          "title": "Auditar cada sessió"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Exigir gravació",
+            "off": "Desactivat",
+            "privileged": "En hosts privilegiats",
+            "all": "En tots els hosts"
+          },
+          "retentionDays": {
+            "label": "Retenció (dies)",
+            "description": "Durada durant la qual es conserva un enregistrament de sessió abans que s'esborri automàticament."
+          },
+          "encryptRecordings": {
+            "label": "Xifrar gravacions",
+            "description": "Xifrar les noves gravacions al disc. Les gravacions fetes abans es mantenen tal com són."
+          },
+          "alertOnAccess": {
+            "label": "Alertar quan s'obri una gravació",
+            "off": "Desactivat",
+            "others": "Quan sigui la sessió d'una altra persona",
+            "all": "Cada vegada"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Activa l'enregistrament de sessió"
+          },
+          "includeOutputTimestamps": {
+            "label": "Molletes en les descàrregues de text",
+            "description": "Descarregar com a text posa l'hora en què es va imprimir cada línia al seu inici, en UTC. Les gravacions i la reproducció es mantenen iguals."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Mostra sempre els botons",
+          "description": "Mantén visibles els botons de visualització, descàrrega i supressió sota cada registre. Desactiva-ho per mostrar-los només en passar el cursor per sobre."
+        }
       }
     }
   },

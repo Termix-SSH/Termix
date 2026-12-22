@@ -14,6 +14,7 @@ vi.mock("@/app-api", () => ({
 }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
+  initReactI18next: { type: "3rdParty", init: () => {} },
 }));
 
 import { TerminalConnection } from "../../../../features/ssh-terminal/terminal/view/TerminalConnection";

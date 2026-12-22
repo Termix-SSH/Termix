@@ -3182,7 +3182,6 @@
         "connectionLost": "Utracono połączenie",
         "requestAccess": "Zażądaj dostępu",
         "verifyAccess": "Zweryfikuj",
-        "recording": "Nagrywanie",
         "editHost": "Edytuj hosta",
         "connectionRejected": "Połączenie odrzucone przez serwer. Sprawdź dane uwierzytelniające i konfigurację sieci.",
         "connectionTimeout": "Przekroczono limit czasu połączenia",
@@ -9653,6 +9652,60 @@
       "forwarding": {
         "token": "Token Bearer",
         "alertHint": "Wyślij powiadomienie do administratorów, gdy kolektor przestanie akceptować wpisy, a następnie ponownie, gdy zacznie działać."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Nagrywanie sesji"
+      },
+      "live": {
+        "on": "Nagrywanie"
+      },
+      "permissions": {
+        "view": {
+          "title": "Podgląd nagrań sesji",
+          "description": "Podgląd i odtwarzanie własnych nagrań sesji."
+        },
+        "audit": {
+          "title": "Audytuj każdą sesję"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Wymagaj nagrywania",
+            "off": "Wyłączone",
+            "privileged": "Na uprzywilejowanych hostach",
+            "all": "Na każdym hoście"
+          },
+          "retentionDays": {
+            "label": "Czas przechowywania (dni)",
+            "description": "Okres, przez który nagranie sesji jest przechowywane przed automatycznym usunięciem."
+          },
+          "encryptRecordings": {
+            "label": "Szyfruj nagrania",
+            "description": "Szyfruj nowe nagrania na dysku. Nagrania utworzone wcześniej pozostają bez zmian."
+          },
+          "alertOnAccess": {
+            "label": "Alertuj przy otwarciu nagrania",
+            "off": "Wyłączone",
+            "others": "Gdy to sesja innej osoby",
+            "all": "Za każdym razem"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Włącz nagrywanie sesji"
+          },
+          "includeOutputTimestamps": {
+            "label": "Znaczniki czasu w pobieraniu tekstu",
+            "description": "Pobieranie jako tekst dodaje czas wydrukowania każdej linii na jej początku, w formacie UTC. Nagrania i odtwarzanie pozostają bez zmian."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Zawsze pokazuj przyciski",
+          "description": "Utrzymuj widoczne przyciski podglądu, pobierania i usuwania pod każdym dziennikiem. Wyłącz, aby pokazywać je tylko po najechaniu kursorem."
+        }
       }
     }
   },

@@ -3062,7 +3062,6 @@
         "connectionLost": "Forbindelse tabt",
         "requestAccess": "Anmod om adgang",
         "verifyAccess": "Bekræft",
-        "recording": "Optager",
         "editHost": "Rediger vært",
         "connectionRejected": "Forbindelse afvist af serveren. Tjek venligst din godkendelse og netværkskonfiguration.",
         "connectionTimeout": "Forbindelsestid udløbet",
@@ -9364,6 +9363,60 @@
       "forwarding": {
         "token": "Bearer-token",
         "alertHint": "Send en advarsel til administratorer, når indsamleren stopper med at acceptere indlæg, og igen, når den fungerer."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Sessionsoptagelse"
+      },
+      "live": {
+        "on": "Optager"
+      },
+      "permissions": {
+        "view": {
+          "title": "Se sessionsoptagelser",
+          "description": "Se og afspil dine egne sessionsoptagelser."
+        },
+        "audit": {
+          "title": "Revisér hver session"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Kræv optagelse",
+            "off": "Fra",
+            "privileged": "På privilegerede værter",
+            "all": "På alle værter"
+          },
+          "retentionDays": {
+            "label": "Opbevaring (dage)",
+            "description": "Hvor længe en sessionsoptagelse gemmes, før den slettes automatisk."
+          },
+          "encryptRecordings": {
+            "label": "Krypter optagelser",
+            "description": "Krypter nye optagelser på disken. Optagelser lavet tidligere forbliver uændrede."
+          },
+          "alertOnAccess": {
+            "label": "Advar, når en optagelse åbnes",
+            "off": "Fra",
+            "others": "Når det er en andens session",
+            "all": "Hver gang"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Aktivér sessionsoptagelse"
+          },
+          "includeOutputTimestamps": {
+            "label": "Tidsstempler i tekstdownloads",
+            "description": "Download som tekst placerer tidspunktet for, hvornår hver linje blev udskrevet, i starten af linjen, i UTC. Optagelser og afspilning forbliver uændrede."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Vis altid knapper",
+          "description": "Hold knapperne Vis, Download og Slet under hver log synlige. Slå fra for kun at vise dem ved hover."
+        }
       }
     }
   },

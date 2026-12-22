@@ -17,6 +17,7 @@ const FEATURE_FRONTENDS: Record<string, () => Promise<FrontendModule>> = {
   "login-security": () => import("./login-security"),
   proxmox: () => import("./proxmox"),
   serial: () => import("./serial"),
+  "session-recording": () => import("./session-recording"),
   snippets: () => import("./snippets"),
   "ssh-terminal": () => import("./ssh-terminal"),
   "step-ca": () => import("./step-ca"),

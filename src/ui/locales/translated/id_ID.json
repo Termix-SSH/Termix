@@ -3002,7 +3002,6 @@
         "connectionLost": "Koneksi terputus",
         "requestAccess": "Minta akses",
         "verifyAccess": "Verifikasi",
-        "recording": "Perekaman",
         "editHost": "Edit host",
         "connectionRejected": "Koneksi ditolak oleh server. Periksa autentikasi dan konfigurasi jaringan Anda.",
         "connectionTimeout": "Waktu koneksi habis",
@@ -9220,6 +9219,60 @@
       "forwarding": {
         "token": "Token Bearer",
         "alertHint": "Kirim peringatan ke admin ketika collector berhenti menerima entri, dan lagi ketika sudah berfungsi."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Perekaman Sesi"
+      },
+      "live": {
+        "on": "Perekaman"
+      },
+      "permissions": {
+        "view": {
+          "title": "Lihat rekaman sesi",
+          "description": "Lihat dan putar ulang rekaman sesi Anda sendiri."
+        },
+        "audit": {
+          "title": "Audit setiap sesi"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Wajibkan rekaman",
+            "off": "Mati",
+            "privileged": "Pada host istimewa",
+            "all": "Pada setiap host"
+          },
+          "retentionDays": {
+            "label": "Retensi (hari)",
+            "description": "Seberapa lama rekaman sesi disimpan sebelum dihapus secara otomatis."
+          },
+          "encryptRecordings": {
+            "label": "Enkripsi rekaman",
+            "description": "Enkripsi rekaman baru di disk. Rekaman yang dibuat sebelumnya tetap seperti semula."
+          },
+          "alertOnAccess": {
+            "label": "Berikan peringatan ketika rekaman dibuka",
+            "off": "Mati",
+            "others": "Ketika itu adalah sesi orang lain",
+            "all": "Setiap kali"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Aktifkan perekaman sesi"
+          },
+          "includeOutputTimestamps": {
+            "label": "Stempel waktu dalam unduhan teks",
+            "description": "Unduh sebagai teks menempatkan waktu setiap baris dicetak di awal, dalam UTC. Rekaman dan pemutaran ulang tetap sama."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Selalu tampilkan tombol",
+          "description": "Jaga agar tombol lihat, unduh, dan hapus di bawah setiap log tetap terlihat. Matikan untuk menampilkannya hanya saat kursor diarahkan."
+        }
       }
     }
   },

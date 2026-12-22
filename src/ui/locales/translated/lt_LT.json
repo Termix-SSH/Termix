@@ -3182,7 +3182,6 @@
         "connectionLost": "Ryšys prarastas",
         "requestAccess": "Prašyti prieigos",
         "verifyAccess": "Patvirtinti",
-        "recording": "Įrašoma",
         "editHost": "Redaguoti serverį",
         "connectionRejected": "Serveris atmetė ryšį. Patikrinkite autentifikaciją ir tinklo konfigūraciją.",
         "connectionTimeout": "Ryšio laikas baigėsi",
@@ -9653,6 +9652,60 @@
       "forwarding": {
         "token": "Bearer žetonas",
         "alertHint": "Siųsti pranešimą administratoriams, kai rinktuvas nustoja priimti įrašus, ir dar kartą, kai vėl veikia."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Sesijų įrašymas"
+      },
+      "live": {
+        "on": "Įrašoma"
+      },
+      "permissions": {
+        "view": {
+          "title": "Peržiūrėti sesijų įrašus",
+          "description": "Peržiūrėkite ir atkurtite savo sesijų įrašus."
+        },
+        "audit": {
+          "title": "Audituoti kiekvieną sesiją"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Reikalauti įrašymo",
+            "off": "Išjungta",
+            "privileged": "Privilegijuotuose įrenginiuose",
+            "all": "Visuose įrenginiuose"
+          },
+          "retentionDays": {
+            "label": "Laikymo trukmė (dienos)",
+            "description": "Kaip ilgai sesijos įrašas bus saugomas, kol bus automatiškai ištrintas."
+          },
+          "encryptRecordings": {
+            "label": "Šifruoti įrašus",
+            "description": "Šifruoti naujus įrašus diske. Ankstesni įrašai lieka nepakitę."
+          },
+          "alertOnAccess": {
+            "label": "Įspėti, kai atidaromas įrašas",
+            "off": "Išjungta",
+            "others": "Kai tai kito naudotojo sesija",
+            "all": "Kiekvieną kartą"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Įjungti sesijų įrašymą"
+          },
+          "includeOutputTimestamps": {
+            "label": "Laiko žymos tekstiniuose atsisiuntimuose",
+            "description": "Atsisiunčiant kaip tekstą, kiekvienos eilutės pradžioje bus nurodytas jos išvedimo laikas UTC formatu. Įrašai ir atkūrimas lieka nepakitę."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Visada rodyti mygtukus",
+          "description": "Palikite peržiūros, atsisiuntimo ir trynimo mygtukus po kiekvienu žurnalu matomus. Išjunkite, kad jie būtų rodomi tik užvedus pelę."
+        }
       }
     }
   },

@@ -1,4 +1,5 @@
 import { ZapIcon } from "@/components/icons";
+import { refusedText } from "@/features/session-recording/live";
 import type { TerminalLink } from "@/types/ssh-terminal/terminal-link";
 import { describeLine, type SerialLineSettings } from "@/types/serial/settings";
 import type { SerialConnection, SerialDevice, SerialFailure } from "./device";
@@ -45,7 +46,8 @@ export function createSerialLink({
   onWarning,
 }: SerialLinkOptions): TerminalLink & { sendBreak: () => void } {
   let connection: SerialConnection | null = null;
-  const reason = (code: SerialFailure) => t(`errors.${code}`);
+  const reason = (code: SerialFailure) =>
+    code === "recordingRequired" ? refusedText() : t(`errors.${code}`);
   const sendBreak = () => connection?.sendBreak();
   return {
     detail: [device.name, describeLine(line)].filter(Boolean).join(" | "),
@@ -58,22 +60,27 @@ export function createSerialLink({
         run: sendBreak,
       },
     ],
-    open(events) {
+    open(events, size) {
       // One decoder per session, so a character split over two reads survives.
       const decoder = new TextDecoder();
       const encoder = new TextEncoder();
-      const opened = device.open(line, {
-        onOpen: events.onOpen,
-        onData: (bytes) => {
-          const text = decoder.decode(bytes, { stream: true });
-          if (text) events.onData(text);
+      const opened = device.open(
+        line,
+        {
+          onOpen: events.onOpen,
+          onData: (bytes) => {
+            const text = decoder.decode(bytes, { stream: true });
+            if (text) events.onData(text);
+          },
+          onClose: (code) => {
+            if (connection === opened) connection = null;
+            events.onClose(reason(code));
+          },
+          onRecording: events.onRecording,
+          onWarning: (code) => onWarning(reason(code)),
         },
-        onClose: (code) => {
-          if (connection === opened) connection = null;
-          events.onClose(reason(code));
-        },
-        onWarning: (code) => onWarning(reason(code)),
-      });
+        size,
+      );
       connection = opened;
       return {
         write(text) {
@@ -82,6 +89,8 @@ export function createSerialLink({
           const echo = localEcho ? echoOf(text) : "";
           if (echo) events.onData(echo);
         },
+        resize: opened.resize,
+        setRecording: opened.setRecording,
         close: opened.close,
       };
     },

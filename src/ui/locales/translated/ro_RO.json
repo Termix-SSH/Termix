@@ -3122,7 +3122,6 @@
         "connectionLost": "Conexiunea a fost pierdută",
         "requestAccess": "Solicită acces",
         "verifyAccess": "Verifică",
-        "recording": "Înregistrare",
         "editHost": "Editează gazda",
         "connectionRejected": "Conexiunea a fost respinsă de server. Verifică autentificarea și configurația de rețea.",
         "connectionTimeout": "Timpul de așteptare al conexiunii a expirat",
@@ -9508,6 +9507,60 @@
       "forwarding": {
         "token": "Token Bearer",
         "alertHint": "Trimite o alertă administratorilor când colectorul încetează să accepte intrări și din nou când funcționează."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Înregistrare sesiune"
+      },
+      "live": {
+        "on": "Înregistrare"
+      },
+      "permissions": {
+        "view": {
+          "title": "Vizualizare înregistrări de sesiune",
+          "description": "Vizualizați și redați propriile înregistrări de sesiune."
+        },
+        "audit": {
+          "title": "Audită fiecare sesiune"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Obligă înregistrarea",
+            "off": "Oprit",
+            "privileged": "Pe gazde privilegiate",
+            "all": "Pe fiecare gazdă"
+          },
+          "retentionDays": {
+            "label": "Perioada de retenție (zile)",
+            "description": "Cât timp este păstrată o înregistrare de sesiune înainte de a fi ștearsă automat."
+          },
+          "encryptRecordings": {
+            "label": "Criptează înregistrările",
+            "description": "Criptează noile înregistrări pe disc. Înregistrările făcute anterior rămân neschimbate."
+          },
+          "alertOnAccess": {
+            "label": "Alertă când o înregistrare este deschisă",
+            "off": "Oprit",
+            "others": "Când este sesiunea altcuiva",
+            "all": "De fiecare dată"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Activează înregistrarea sesiunii"
+          },
+          "includeOutputTimestamps": {
+            "label": "Timestamp-uri în descărcările text",
+            "description": "Descărcarea ca text adaugă ora la care a fost afișată fiecare linie la începutul acesteia, în UTC. Înregistrările și redarea rămân neschimbate."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Afișează mereu butoanele",
+          "description": "Păstrează vizibile butoanele de vizualizare, descărcare și ștergere sub fiecare jurnal. Dezactivează pentru a le afișa doar la trecerea cu mouse-ul."
+        }
       }
     }
   },

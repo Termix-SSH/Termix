@@ -3062,7 +3062,6 @@
         "connectionLost": "Ühendus katkes",
         "requestAccess": "Taotle ligipääsu",
         "verifyAccess": "Kinnita",
-        "recording": "Salvestamine",
         "editHost": "Muuda hosti",
         "connectionRejected": "Server lükkas ühenduse tagasi. Palun kontrolli autentimist ja võrgu seadeid.",
         "connectionTimeout": "Ühenduse aegumine",
@@ -9364,6 +9363,60 @@
       "forwarding": {
         "token": "Bearer-token",
         "alertHint": "Saada halduritele teavitus, kui koguja lõpetab kirjade vastuvõtmise, ja uuesti, kui see jälle töötab."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Istungite salvestamine"
+      },
+      "live": {
+        "on": "Salvestamine"
+      },
+      "permissions": {
+        "view": {
+          "title": "Istungisalvestiste vaatamine",
+          "description": "Vaata ja esita oma istungisalvestisi."
+        },
+        "audit": {
+          "title": "Audit iga sessioon"
+        }
+      },
+      "settings": {
+        "admin": {
+          "forceRecording": {
+            "label": "Salvestamine kohustuslik",
+            "off": "Väljas",
+            "privileged": "Privelegieritud peredel",
+            "all": "Kõikidel peredel"
+          },
+          "retentionDays": {
+            "label": "Säilitusaeg (päevi)",
+            "description": "Kui kaua istungisalvestist hoitakse, enne kui see automaatselt kustutatakse."
+          },
+          "encryptRecordings": {
+            "label": "Salvestiste krüpteerimine",
+            "description": "Krüpteeri uued salvestised kettal. Varasemad salvestised jäävad muutumatuks."
+          },
+          "alertOnAccess": {
+            "label": "Hoiatus, kui salvestist avatakse",
+            "off": "Väljas",
+            "others": "Kui tegemist on kellegi teise sessiooniga",
+            "all": "Iga kord"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Luba istungite salvestamine"
+          },
+          "includeOutputTimestamps": {
+            "label": "Aeglid teksti allalaadimisel",
+            "description": "Tekstina allalaadimisel lisatakse iga rea algusesse UTC aja järgi aeg, mil see trükiti. Salvestised ja esitus jäävad samaks."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Näita nuppe alati",
+          "description": "Hoia iga päeviku all nähtavatel vaatamise, alla laadimise ja kustutamise nupud. Lülita välja, et näidata neid ainult hiirekursori peale viimisel."
+        }
       }
     }
   },

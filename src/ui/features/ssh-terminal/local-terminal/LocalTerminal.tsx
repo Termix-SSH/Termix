@@ -24,6 +24,12 @@ import { useTheme } from "@/components/theme-provider";
 import { RobustClipboardProvider } from "@/lib/clipboard-provider";
 import { copyToClipboard, readFromClipboard } from "@/lib/clipboard";
 import { ToolbarSelect } from "@/components/panel-layout";
+import {
+  readRecording,
+  recordingRefusal,
+} from "@/features/session-recording/live";
+import { RecordingMark } from "@/features/session-recording/RecordingMark";
+import type { SessionRecording } from "@/types/session-recording/live";
 import { pluginWsUrl } from "@/lib/plugin-transport";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { isElectron } from "@/lib/electron";
@@ -125,6 +131,7 @@ export function LocalTerminal({
   const focusFrameRef = useRef<number | null>(null);
   const [isWindows, setIsWindows] = useState(false);
   const [shell, setShell] = useState<"default" | "wsl">("default");
+  const [recording, setRecording] = useState<SessionRecording | null>(null);
 
   useEffect(() => {
     if (!terminal) return;
@@ -305,6 +312,7 @@ export function LocalTerminal({
     element?.addEventListener("mouseup", handleSelectionMouseUp);
 
     let disposed = false;
+    setRecording(null);
     sessionReadyRef.current = false;
     const input = terminal.onData((data) => {
       sendFrame({ type: "input", data });
@@ -340,6 +348,8 @@ export function LocalTerminal({
             terminal.write(frame.data);
             for (const listener of outputListeners.current)
               listener(frame.data);
+          } else if (frame.type === "recording") {
+            setRecording(readRecording(frame));
           } else if (frame.type === "exit") {
             sessionReadyRef.current = false;
             emitSessionMessage({ type: "session_closed" });
@@ -358,7 +368,7 @@ export function LocalTerminal({
           } else if (frame.type === "error") {
             terminal.write(`
 
-[31m${String(frame.message)}[0m
+[31m${recordingRefusal(frame) ?? String(frame.message)}[0m
 
 `);
           } else if (frame.type === "started") {
@@ -446,6 +456,7 @@ export function LocalTerminal({
           when={{ host: undefined }}
           props={overlayProps as unknown as Record<string, unknown>}
         />
+        <RecordingMark recording={recording} tabId={sessionId} />
         <TerminalContextMenu
           at={menuAt}
           onClose={() => {

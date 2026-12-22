@@ -12,7 +12,12 @@ vi.mock("@/lib/plugin-transport", async (importOriginal) => ({
 }));
 
 let events: TerminalLinkEvents;
-const line = { write: vi.fn(), resize: vi.fn(), close: vi.fn() };
+const line = {
+  write: vi.fn(),
+  resize: vi.fn(),
+  setRecording: vi.fn(),
+  close: vi.fn(),
+};
 const open = vi.fn((next: TerminalLinkEvents) => {
   events = next;
   return line;
@@ -81,6 +86,19 @@ describe("a terminal over a link", () => {
     expect(line.resize).toHaveBeenCalledWith(100, 30);
     session.send({ type: "input", data: 5 });
     expect(line.write.mock.calls).toEqual([["en\r"], ["show ver\r"]]);
+  });
+
+  it("knows whether it is recorded, and forgets it on a new connection", async () => {
+    const { session } = await connected();
+    events.onRecording({ active: true, required: true });
+    expect(session.state.recording).toEqual({ active: true, required: true });
+    session.send({ type: "set_recording", on: false });
+    expect(line.setRecording).toHaveBeenCalledWith(false);
+    const old = events;
+    session.reconnect();
+    expect(session.state.recording).toBeNull();
+    old.onRecording({ active: true, required: false });
+    expect(session.state.recording).toBeNull();
   });
 
   it("shows why it never opened, and tries again on Reconnect", async () => {

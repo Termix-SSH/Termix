@@ -11,8 +11,8 @@ const ROOTS_KEY = "folders";
 const SYSTEM_FOLDERS =
   process.platform === "win32"
     ? [
-        process.env.SystemRoot || "C:\\Windows",
-        process.env.ProgramFiles || "C:\\Program Files",
+        process.env["SystemRoot"] || "C:\\Windows",
+        process.env["ProgramFiles"] || "C:\\Program Files",
         process.env["ProgramFiles(x86)"] || "C:\\Program Files (x86)",
       ]
     : [
