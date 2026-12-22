@@ -5307,7 +5307,6 @@
           "monitor": "الشاشة {{number}}"
         },
         "disabled": "سطح المكتب البعيد معطل. يمكن للمسؤول تفعيله في الإعدادات.",
-        "retiredProtocol": "لم يعد Termix يدعم هذا النوع من الاتصال. لا يزال المضيف واتصالاته الأخرى تعمل.",
         "rustdesk": {
           "videoUnsupported": "لا يمكن لهذا المتصفح تشغيل فيديو RustDesk. استخدم إصدارًا حديثًا من Chrome أو Edge أو Firefox أو Safari.",
           "passwordTitle": "كلمة مرور RustDesk",
@@ -5518,6 +5517,42 @@
           "relayServerPlaceholder": "نفس خادم المعرف",
           "key": "المفتاح",
           "keyDesc": "المفتاح العام لخادم RustDesk الخاص بك، من ملف id_ed25519.pub."
+        },
+        "moonlightDescription": "بث منخفض الكمون من جهاز Sunshine",
+        "moonlight": {
+          "pc": "جهاز الكمبيوتر",
+          "choosePc": "اختر جهاز كمبيوتر",
+          "pcLabel": "{{name}} ({{state}})",
+          "notPaired": "غير مقترن",
+          "offline": "غير متصل",
+          "refresh": "تحديث",
+          "addPc": "أضف هذا الجهاز إلى Moonlight Web",
+          "pair": "الاقتران",
+          "pairDesc": "يجب اقتران هذا الجهاز مع Moonlight Web مرة واحدة.",
+          "pinTitle": "الرمز السري {{pin}}",
+          "pinDesc": "افتح واجهة Sunshine الويب على جهاز الكمبيوتر، انتقل إلى الرمز السري، وأدخل هذا الرمز.",
+          "pairFailed": "فشل الاقتران. تحقق من الرمز السري وحاول مرة أخرى.",
+          "pairExpired": "انتهت مهلة الاقتران. حاول مرة أخرى.",
+          "noSetUpAccess": "اطلب من المسؤول إضافة هذا الجهاز وإقرانه.",
+          "app": "التطبيق",
+          "firstApp": "أول تطبيق",
+          "bitrate": "معدل البت (كيلوبت/ثانية)",
+          "bitrateDesc": "اتركه عند 0 لاستخدام الإعداد الافتراضي في Moonlight Web.",
+          "fps": "معدل الإطارات",
+          "fpsDesc": "اتركه عند 0 لاستخدام الإعداد الافتراضي في Moonlight Web.",
+          "transport": "بروتوكول النقل",
+          "transportDesc": "يوفر WebRTC أقل تأخير. يعمل WebSockets على الشبكات التي تحظر WebRTC.",
+          "transportAuto": "تلقائي",
+          "transportWebrtc": "WebRTC",
+          "transportWebsocket": "WebSockets",
+          "notConfigured": "يجب على المسؤول إعداد خادم Moonlight Web في إعدادات سطح المكتب عن بُعد.",
+          "loading": "جارٍ تحضير البث",
+          "noH264": "لا يمكن لهذا المتصفح تشغيل فيديو H.264. إذا لم يبدأ البث، استخدم Chrome أو Edge أو تطبيق Termix المكتبي، أو فعّل HEVC أو AV1 في Sunshine.",
+          "errorRecordingRequired": "التسجيل مطلوب على هذا المضيف، ولا يمكن تسجيل بث Moonlight.",
+          "errorNotLinked": "لا يوجد جهاز كمبيوتر مرتبط. اختر واحدًا في محرر المضيف.",
+          "errorNotPaired": "لم يتم إقران هذا الكمبيوتر بعد. قم بإقرانه في محرر المضيف.",
+          "errorOffline": "الكمبيوتر غير متصل، أو Sunshine لا يعمل.",
+          "errorNoApps": "لا توجد تطبيقات في Sunshine لفتحها على هذا الكمبيوتر."
         }
       },
       "onboarding": {
@@ -5628,6 +5663,25 @@
           "rustdeskKey": {
             "label": "مفتاح خادم RustDesk",
             "description": "المفتاح العام لخادم RustDesk الخاص بك، من ملف id_ed25519.pub. مطلوب عند استخدام خادمك الخاص."
+          },
+          "moonlightUrl": {
+            "label": "عنوان Moonlight Web",
+            "placeholder": "http://moonlight.example.com:8080"
+          },
+          "moonlightPublicUrl": {
+            "label": "العنوان العام لـ Moonlight Web"
+          },
+          "moonlightUsername": {
+            "label": "اسم المستخدم في Moonlight Web",
+            "description": "تسجيل دخول مسؤول في Moonlight Web. يستخدمه Termix لسرد وإضافة وإقران أجهزة الكمبيوتر."
+          },
+          "moonlightPassword": {
+            "label": "كلمة المرور في Moonlight Web",
+            "description": "كلمة المرور لتسجيل الدخول هذا."
+          },
+          "moonlightIgnoreCert": {
+            "label": "تجاهل شهادة Moonlight Web",
+            "description": "فعّل هذا الخيار إذا كانت شهادة Moonlight Web موقعة ذاتيًا."
           }
         },
         "host": {
@@ -5749,7 +5803,8 @@
         "connectVnc": "الاتصال عبر VNC",
         "connectTelnet": "الاتصال عبر Telnet",
         "connectArd": "الاتصال عبر Apple Remote Desktop",
-        "connectRustdesk": "الاتصال عبر RustDesk"
+        "connectRustdesk": "الاتصال عبر RustDesk",
+        "connectMoonlight": "الاتصال عبر Moonlight"
       },
       "permissions": {
         "sessions": {
@@ -5759,6 +5814,10 @@
         "monitor": {
           "title": "مراقبة جلسات سطح المكتب البعيد لجميع المستخدمين",
           "description": "يسمح للميزات الأخرى، مثل تسجيل الجلسة، بإدراج ومراقبة وإنهاء جلسات RDP وVNC وTelnet لجميع المستخدمين."
+        },
+        "moonlight": {
+          "title": "إعداد أجهزة الكمبيوتر لـ Moonlight",
+          "description": "إضافة أجهزة Sunshine إلى Moonlight Web وإقرانها، باستخدام بيانات تسجيل الدخول المحفوظة لـ Moonlight Web."
         }
       },
       "errors": {

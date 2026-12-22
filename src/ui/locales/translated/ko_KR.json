@@ -4747,7 +4747,6 @@
           "monitor": "모니터 {{number}}"
         },
         "disabled": "원격 데스크톱이 꺼져 있습니다. 관리자가 설정에서 켤 수 있습니다.",
-        "retiredProtocol": "Termix는 더 이상 이 연결 유형을 지원하지 않습니다. 호스트와 다른 연결은 여전히 작동합니다.",
         "rustdesk": {
           "videoUnsupported": "이 브라우저는 RustDesk 비디오를 재생할 수 없습니다. 최신 Chrome, Edge, Firefox 또는 Safari를 사용하세요.",
           "passwordTitle": "RustDesk 비밀번호",
@@ -4958,6 +4957,42 @@
           "relayServerPlaceholder": "ID 서버와 동일",
           "key": "키",
           "keyDesc": "id_ed25519.pub 파일에서 가져온 RustDesk 서버의 공개 키입니다."
+        },
+        "moonlightDescription": "Sunshine PC에서 저지연 스트리밍",
+        "moonlight": {
+          "pc": "PC",
+          "choosePc": "PC 선택",
+          "pcLabel": "{{name}} ({{state}})",
+          "notPaired": "페어링 안됨",
+          "offline": "오프라인",
+          "refresh": "새로고침",
+          "addPc": "이 호스트를 Moonlight Web에 추가",
+          "pair": "페어링",
+          "pairDesc": "이 PC는 Moonlight Web과 한 번 페어링해야 합니다.",
+          "pinTitle": "PIN {{pin}}",
+          "pinDesc": "PC에서 Sunshine 웹 UI를 열고 PIN 설정으로 이동한 후 이 PIN을 입력하세요.",
+          "pairFailed": "페어링에 실패했습니다. PIN을 확인하고 다시 시도하세요.",
+          "pairExpired": "페어링 시간이 초과되었습니다. 다시 시도하세요.",
+          "noSetUpAccess": "관리자에게 이 PC를 추가하고 페어링해 달라고 요청하세요.",
+          "app": "앱",
+          "firstApp": "첫 번째 앱",
+          "bitrate": "비트레이트 (kbps)",
+          "bitrateDesc": "Moonlight Web 기본값을 사용하려면 0으로 두세요.",
+          "fps": "프레임 속도",
+          "fpsDesc": "Moonlight Web 기본값을 사용하려면 0으로 두세요.",
+          "transport": "전송 방식",
+          "transportDesc": "WebRTC의 지연 시간이 가장 짧습니다. WebSockets는 이를 차단하는 네트워크에서도 작동합니다.",
+          "transportAuto": "자동",
+          "transportWebrtc": "WebRTC",
+          "transportWebsocket": "WebSockets",
+          "notConfigured": "관리자가 원격 데스크톱 설정에서 Moonlight Web 서버를 구성해야 합니다.",
+          "loading": "스트림 준비 중",
+          "noH264": "이 브라우저는 H.264 비디오를 재생할 수 없습니다. 스트림이 시작되지 않으면 Chrome, Edge 또는 Termix 데스크톱 앱을 사용하거나 Sunshine에서 HEVC 또는 AV1을 활성화하세요.",
+          "errorRecordingRequired": "이 호스트에서는 녹화가 필수이며, Moonlight 스트림은 녹화할 수 없습니다.",
+          "errorNotLinked": "연결된 PC가 없습니다. 호스트 편집기에서 선택하세요.",
+          "errorNotPaired": "이 PC는 아직 페어링되지 않았습니다. 호스트 편집기에서 페어링하세요.",
+          "errorOffline": "PC가 오프라인이거나 Sunshine이 실행 중이 아닙니다.",
+          "errorNoApps": "이 PC에서 열 수 있는 Sunshine 앱이 없습니다."
         }
       },
       "onboarding": {
@@ -5068,6 +5103,25 @@
           "rustdeskKey": {
             "label": "RustDesk 서버 키",
             "description": "id_ed25519.pub에서 가져온 RustDesk 서버의 공개 키입니다. 자체 서버 사용 시 필요합니다."
+          },
+          "moonlightUrl": {
+            "label": "Moonlight Web 주소",
+            "placeholder": "http://moonlight.example.com:8080"
+          },
+          "moonlightPublicUrl": {
+            "label": "Moonlight Web 공개 주소"
+          },
+          "moonlightUsername": {
+            "label": "Moonlight Web 사용자 이름",
+            "description": "Moonlight Web의 관리자 로그인 정보입니다. Termix는 이를 사용하여 PC 목록을 확인하고 추가 및 페어링합니다."
+          },
+          "moonlightPassword": {
+            "label": "Moonlight Web 비밀번호",
+            "description": "해당 로그인에 대한 비밀번호입니다."
+          },
+          "moonlightIgnoreCert": {
+            "label": "Moonlight Web 인증서 무시",
+            "description": "Moonlight Web에서 자체 서명된 인증서를 사용하려면 켜세요."
           }
         },
         "host": {
@@ -5189,7 +5243,8 @@
         "connectVnc": "VNC로 연결",
         "connectTelnet": "Telnet으로 연결",
         "connectArd": "Apple Remote Desktop으로 연결",
-        "connectRustdesk": "RustDesk로 연결"
+        "connectRustdesk": "RustDesk로 연결",
+        "connectMoonlight": "Moonlight로 연결"
       },
       "permissions": {
         "sessions": {
@@ -5199,6 +5254,10 @@
         "monitor": {
           "title": "모든 사용자의 원격 데스크톱 세션 보기",
           "description": "세션 녹화 등 다른 기능이 모든 사용자의 RDP, VNC 및 Telnet 세션을 목록으로 표시하고 모니터링하며 종료할 수 있습니다."
+        },
+        "moonlight": {
+          "title": "Moonlight PC 설정",
+          "description": "저장된 Moonlight Web 로그인 정보를 사용하여 Sunshine PC를 Moonlight Web에 추가하고 페어링합니다."
         }
       },
       "errors": {

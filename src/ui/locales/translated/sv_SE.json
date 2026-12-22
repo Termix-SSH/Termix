@@ -4859,7 +4859,6 @@
           "monitor": "Skärm {{number}}"
         },
         "disabled": "Fjärrskrivbord är inaktiverat. En administratör kan aktivera det i Inställningar.",
-        "retiredProtocol": "Termix stöder inte längre denna anslutningstyp. Värdens och dess andra anslutningar fungerar fortfarande.",
         "rustdesk": {
           "videoUnsupported": "Den här webbläsaren kan inte spela RustDesk-video. Använd en nyare version av Chrome, Edge, Firefox eller Safari.",
           "passwordTitle": "RustDesk-lösenord",
@@ -5070,6 +5069,42 @@
           "relayServerPlaceholder": "Samma som ID-servern",
           "key": "Nyckel",
           "keyDesc": "Den offentliga nyckeln för din RustDesk-server, från id_ed25519.pub."
+        },
+        "moonlightDescription": "Strömning med låg latens från en Sunshine-dator",
+        "moonlight": {
+          "pc": "Dator",
+          "choosePc": "Välj en dator",
+          "pcLabel": "{{name}} ({{state}})",
+          "notPaired": "ej parad",
+          "offline": "offline",
+          "refresh": "Uppdatera",
+          "addPc": "Lägg till denna värd i Moonlight Web",
+          "pair": "Para ihop",
+          "pairDesc": "Denna dator måste paras ihop med Moonlight Web en gång.",
+          "pinTitle": "PIN {{pin}}",
+          "pinDesc": "Öppna Sunshine-webbgränssnittet på datorn, gå till PIN och ange denna PIN-kod.",
+          "pairFailed": "Parning misslyckades. Kontrollera PIN-koden och försök igen.",
+          "pairExpired": "Parningen löpte ut. Försök igen.",
+          "noSetUpAccess": "Be en administratör att lägga till och para ihop denna dator.",
+          "app": "App",
+          "firstApp": "Första appen",
+          "bitrate": "Bitrate (kbps)",
+          "bitrateDesc": "Lämna på 0 för att använda Moonlight Webs standardvärde.",
+          "fps": "Bildfrekvens",
+          "fpsDesc": "Lämna på 0 för att använda Moonlight Webs standardvärde.",
+          "transport": "Transport",
+          "transportDesc": "WebRTC har lägst fördröjning. WebSockets fungerar i nätverk som blockerar det.",
+          "transportAuto": "Auto",
+          "transportWebrtc": "WebRTC",
+          "transportWebsocket": "WebSockets",
+          "notConfigured": "En administratör måste konfigurera Moonlight Web-servern i inställningarna för fjärrskrivbord.",
+          "loading": "Förbereder strömmen",
+          "noH264": "Den här webbläsaren kan inte spela H.264-video. Om strömmen inte startar, använd Chrome, Edge eller Termix-skrivbordsappen, eller aktivera HEVC eller AV1 i Sunshine.",
+          "errorRecordingRequired": "Inspelning krävs på den här värdens, och Moonlight-strömmar kan inte spelas in.",
+          "errorNotLinked": "Ingen PC är länkad. Välj en i värdredigeraren.",
+          "errorNotPaired": "Den här PC:n är inte parad ännu. Para den i värdredigeraren.",
+          "errorOffline": "PC:n är offline, eller så körs inte Sunshine.",
+          "errorNoApps": "Sunshine har inga appar att öppna på den här PC:n."
         }
       },
       "onboarding": {
@@ -5180,6 +5215,25 @@
           "rustdeskKey": {
             "label": "RustDesk servernyckel",
             "description": "Den offentliga nyckeln för din RustDesk-server, från id_ed25519.pub. Krävs med egen server."
+          },
+          "moonlightUrl": {
+            "label": "Moonlight Web-adress",
+            "placeholder": "http://moonlight.example.com:8080"
+          },
+          "moonlightPublicUrl": {
+            "label": "Moonlight Web offentlig adress"
+          },
+          "moonlightUsername": {
+            "label": "Moonlight Web användarnamn",
+            "description": "Ett administratörskonto på Moonlight Web. Termix använder det för att lista, lägga till och para PC:er."
+          },
+          "moonlightPassword": {
+            "label": "Moonlight Web lösenord",
+            "description": "Lösenordet för det kontot."
+          },
+          "moonlightIgnoreCert": {
+            "label": "Ignorera Moonlight Web-certifikat",
+            "description": "Aktivera för ett självsignerat certifikat på Moonlight Web."
           }
         },
         "host": {
@@ -5301,7 +5355,8 @@
         "connectVnc": "Anslut med VNC",
         "connectTelnet": "Anslut med Telnet",
         "connectArd": "Anslut med Apple Remote Desktop",
-        "connectRustdesk": "Anslut med RustDesk"
+        "connectRustdesk": "Anslut med RustDesk",
+        "connectMoonlight": "Anslut med Moonlight"
       },
       "permissions": {
         "sessions": {
@@ -5311,6 +5366,10 @@
         "monitor": {
           "title": "Övervaka alla användares fjärrskrivbordsessioner",
           "description": "Tillåter andra funktioner, som sessionsinspelning, att lista, övervaka och avsluta RDP-, VNC- och Telnet-sessioner för alla användare."
+        },
+        "moonlight": {
+          "title": "Konfigurera Moonlight-datorer",
+          "description": "Lägg till Sunshine-datorer i Moonlight Web och para ihop dem med hjälp av det sparade Moonlight Web-inloggningsuppgifterna."
         }
       },
       "errors": {

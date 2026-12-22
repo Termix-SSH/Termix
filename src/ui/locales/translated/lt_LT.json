@@ -5083,7 +5083,6 @@
           "monitor": "Monitorius {{number}}"
         },
         "disabled": "Nuotolinis darbalaukis išjungtas. Administratorius gali jį įjungti „Nustatymuose“.",
-        "retiredProtocol": "Termix nebegalioja šio tipo ryšio. Hostas ir kiti jo ryšiai vis dar veikia.",
         "rustdesk": {
           "videoUnsupported": "Šis naršyklė negali atkurti RustDesk vaizdo. Naudokite naujausią Chrome, Edge, Firefox arba Safari.",
           "passwordTitle": "RustDesk slaptažodis",
@@ -5294,6 +5293,42 @@
           "relayServerPlaceholder": "Toks pats kaip ID serveris",
           "key": "Raktas",
           "keyDesc": "Jūsų RustDesk serverio viešasis raktas, iš id_ed25519.pub."
+        },
+        "moonlightDescription": "Mažo delsimo transliavimas iš Sunshine PC",
+        "moonlight": {
+          "pc": "Kompiuteris",
+          "choosePc": "Pasirinkti kompiuterį",
+          "pcLabel": "{{name}} ({{state}})",
+          "notPaired": "nesusietas",
+          "offline": "neprisijungęs",
+          "refresh": "Atnaujinti",
+          "addPc": "Pridėti šį hostą prie Moonlight Web",
+          "pair": "Susieti",
+          "pairDesc": "Šis kompiuteris turi būti susietas su Moonlight Web vieną kartą.",
+          "pinTitle": "PIN {{pin}}",
+          "pinDesc": "Atidarykite Sunshine web sąsają kompiuteryje, eikite į PIN ir įveskite šį PIN.",
+          "pairFailed": "Susiejimas nepavyko. Patikrinkite PIN ir bandykite dar kartą.",
+          "pairExpired": "Susiejimo laikas baigėsi. Bandykite dar kartą.",
+          "noSetUpAccess": "Prašykite administratoriaus pridėti ir susieti šį kompiuterį.",
+          "app": "Programa",
+          "firstApp": "Pirmoji programa",
+          "bitrate": "Bitų srautas (kbps)",
+          "bitrateDesc": "Palikite 0, kad būtų naudojama numatytoji Moonlight Web reikšmė.",
+          "fps": "Kadrų dažnis",
+          "fpsDesc": "Palikite 0, kad būtų naudojama numatytoji Moonlight Web reikšmė.",
+          "transport": "Perdavimo protokolas",
+          "transportDesc": "WebRTC turi mažiausią delsą. WebSockets veikia tinkluose, kurie blokuoja WebRTC.",
+          "transportAuto": "Automatiškai",
+          "transportWebrtc": "WebRTC",
+          "transportWebsocket": "WebSockets",
+          "notConfigured": "Administratorius turi sukonfigūruoti Moonlight Web serverį nuotolinio darbalaukio nustatymuose.",
+          "loading": "Ruomo paruošimas",
+          "noH264": "Šis naršyklė negali atkurti H.264 vaizdo. Jei srautas nepaleidžiamas, naudokite Chrome, Edge arba Termix darbalaukio programą, arba įjunkite HEVC arba AV1 Sunshine.",
+          "errorRecordingRequired": "Šiam kompiuteriui įrašymas yra privalomas, tačiau Moonlight srautų įrašyti negalima.",
+          "errorNotLinked": "Nėra susietų kompiuterių. Pasirinkite vieną kompiuterio redaktoriuje.",
+          "errorNotPaired": "Šis kompiuteris dar nesuporuotas. Suporuokite jį kompiuterio redaktoriuje.",
+          "errorOffline": "Kompiuteris yra neprisijungęs arba Sunshine neveikia.",
+          "errorNoApps": "Sunshine šiame kompiuteryje neturi programų, kurias būtų galima atidaryti."
         }
       },
       "onboarding": {
@@ -5404,6 +5439,25 @@
           "rustdeskKey": {
             "label": "RustDesk serverio raktas",
             "description": "Jūsų RustDesk serverio viešasis raktas, iš id_ed25519.pub failo. Būtinas naudojant savo serverį."
+          },
+          "moonlightUrl": {
+            "label": "Moonlight Web adresas",
+            "placeholder": "http://moonlight.example.com:8080"
+          },
+          "moonlightPublicUrl": {
+            "label": "Moonlight Web viešasis adresas"
+          },
+          "moonlightUsername": {
+            "label": "Moonlight Web vartotojo vardas",
+            "description": "Administratoriaus prisijungimas prie Moonlight Web. Termix jį naudoja kompiuteriams išvardinti, pridėti ir susieti."
+          },
+          "moonlightPassword": {
+            "label": "Moonlight Web slaptažodis",
+            "description": "Slaptažodis šiam prisijungimui."
+          },
+          "moonlightIgnoreCert": {
+            "label": "Ignoruoti Moonlight Web sertifikatą",
+            "description": "Įjunkite, jei naudojamas saviparašytas sertifikatas Moonlight Web."
           }
         },
         "host": {
@@ -5525,7 +5579,8 @@
         "connectVnc": "Prisijungti per VNC",
         "connectTelnet": "Prisijungti per Telnet",
         "connectArd": "Prisijungti per Apple Remote Desktop",
-        "connectRustdesk": "Prisijungti per RustDesk"
+        "connectRustdesk": "Prisijungti per RustDesk",
+        "connectMoonlight": "Prisijungti per Moonlight"
       },
       "permissions": {
         "sessions": {
@@ -5535,6 +5590,10 @@
         "monitor": {
           "title": "Stebėti visų vartotojų nuotolinių darbalaukių sesijas",
           "description": "Leisti kitoms funkcijoms, pvz., sesijų įrašymui, rodyti, stebėti ir baigti visų vartotojų RDP, VNC ir Telnet sesijas."
+        },
+        "moonlight": {
+          "title": "Sukonfigūruoti Moonlight kompiuterius",
+          "description": "Pridėti Sunshine kompiuterius prie Moonlight Web ir susieti juos, naudojant išsaugotus Moonlight Web prisijungimo duomenis."
         }
       },
       "errors": {

@@ -7,14 +7,10 @@ import type { GuacamoleConfig } from "./guacamole-config";
 
 export const PLUGIN_ID = "remote-desktop";
 
-export type Protocol = "rdp" | "vnc" | "ard" | "rustdesk" | "telnet";
+export type Protocol =
+  "rdp" | "vnc" | "ard" | "rustdesk" | "moonlight" | "telnet";
 
-/** Protocols Termix no longer supports. Hosts keep their data and open to a plain message. */
-export type RetiredProtocol = "moonlight";
-
-const RETIRED_ENABLE_KEY: Record<RetiredProtocol, string> = {
-  moonlight: "enableMoonlight",
-};
+export type MoonlightTransport = "auto" | "webrtc" | "websocket";
 
 /** This plugin's host settings, as they arrive on host.pluginSettings. */
 interface RemoteHostOptions {
@@ -22,11 +18,13 @@ interface RemoteHostOptions {
   enableVnc: boolean;
   enableArd: boolean;
   enableRustdesk: boolean;
+  enableMoonlight: boolean;
   enableTelnet: boolean;
   rdpPort: number;
   vncPort: number;
   ardPort: number;
   rustdeskPort: number;
+  moonlightPort: number;
   telnetPort: number;
   rustdeskId: string;
   rustdeskIdServer: string;
@@ -35,6 +33,14 @@ interface RemoteHostOptions {
   /** Connect straight to the host address instead of by ID. */
   rustdeskDirect: boolean;
   rustdeskAllowPlain: boolean;
+  /** The PC in Moonlight Web. 0 when none is picked. */
+  moonlightHostId: number;
+  /** 0 opens the first app. */
+  moonlightAppId: number;
+  /** 0 leaves it to Moonlight Web. */
+  moonlightBitrate: number;
+  moonlightFps: number;
+  moonlightTransport: MoonlightTransport;
   rdpSecurity: string;
   rdpIgnoreCert: boolean;
   rdpAutoReconnect: boolean;
@@ -48,6 +54,7 @@ export const ENABLE_KEY = {
   vnc: "enableVnc",
   ard: "enableArd",
   rustdesk: "enableRustdesk",
+  moonlight: "enableMoonlight",
   telnet: "enableTelnet",
 } as const satisfies Record<Protocol, keyof RemoteHostOptions>;
 
@@ -56,6 +63,7 @@ export const PORT_KEY = {
   vnc: "vncPort",
   ard: "ardPort",
   rustdesk: "rustdeskPort",
+  moonlight: "moonlightPort",
   telnet: "telnetPort",
 } as const satisfies Record<Protocol, keyof RemoteHostOptions>;
 
@@ -64,6 +72,7 @@ export const DEFAULT_PORT: Record<Protocol, number> = {
   vnc: 5900,
   ard: 5900,
   rustdesk: 21118,
+  moonlight: 47989,
   telnet: 23,
 };
 
@@ -95,7 +104,8 @@ export function rdpDomain(host: RemoteHostLogin): string | undefined {
   return host.protocolAuth?.rdp?.fields?.domain || undefined;
 }
 
-function port(value: unknown, fallback: number): number {
+/** A whole number above 0, or the fallback. */
+function positive(value: unknown, fallback: number): number {
   const parsed = typeof value === "string" ? Number(value) : value;
   return typeof parsed === "number" && Number.isInteger(parsed) && parsed > 0
     ? parsed
@@ -128,18 +138,29 @@ export function remoteOptions(
     enableVnc: values.enableVnc === true,
     enableArd: values.enableArd === true,
     enableRustdesk: values.enableRustdesk === true,
+    enableMoonlight: values.enableMoonlight === true,
     enableTelnet: values.enableTelnet === true,
-    rdpPort: port(values.rdpPort, DEFAULT_PORT.rdp),
-    vncPort: port(values.vncPort, DEFAULT_PORT.vnc),
-    ardPort: port(values.ardPort, DEFAULT_PORT.ard),
-    rustdeskPort: port(values.rustdeskPort, DEFAULT_PORT.rustdesk),
-    telnetPort: port(values.telnetPort, DEFAULT_PORT.telnet),
+    rdpPort: positive(values.rdpPort, DEFAULT_PORT.rdp),
+    vncPort: positive(values.vncPort, DEFAULT_PORT.vnc),
+    ardPort: positive(values.ardPort, DEFAULT_PORT.ard),
+    rustdeskPort: positive(values.rustdeskPort, DEFAULT_PORT.rustdesk),
+    moonlightPort: positive(values.moonlightPort, DEFAULT_PORT.moonlight),
+    telnetPort: positive(values.telnetPort, DEFAULT_PORT.telnet),
     rustdeskId: text(values.rustdeskId),
     rustdeskIdServer: text(values.rustdeskIdServer),
     rustdeskRelayServer: text(values.rustdeskRelayServer),
     rustdeskKey: text(values.rustdeskKey),
     rustdeskDirect: values.rustdeskDirect === true,
     rustdeskAllowPlain: values.rustdeskAllowPlain === true,
+    moonlightHostId: positive(values.moonlightHostId, 0),
+    moonlightAppId: positive(values.moonlightAppId, 0),
+    moonlightBitrate: positive(values.moonlightBitrate, 0),
+    moonlightFps: positive(values.moonlightFps, 0),
+    moonlightTransport:
+      values.moonlightTransport === "webrtc" ||
+      values.moonlightTransport === "websocket"
+        ? values.moonlightTransport
+        : "auto",
     rdpSecurity: text(values.rdpSecurity),
     rdpIgnoreCert: values.rdpIgnoreCert === true,
     rdpAutoReconnect: values.rdpAutoReconnect !== false,
@@ -171,22 +192,11 @@ export function protocolEnabled(
   return hostRemoteOptions(host)[ENABLE_KEY[protocol]];
 }
 
-/** Whether a host still has a protocol Termix dropped switched on. */
-export function retiredProtocolEnabled(
-  host:
-    | Pick<RemoteHostLogin, "pluginSettings">
-    | PluginHostRecord
-    | null
-    | undefined,
-  protocol: RetiredProtocol,
-): boolean {
-  const bag = (host as RemoteHostLogin | null | undefined)?.pluginSettings;
-  return bag?.[PLUGIN_ID]?.[RETIRED_ENABLE_KEY[protocol]] === true;
-}
-
 /** The protocol's name in a session's own texts. */
 export function protocolLabel(protocol: string): string {
-  return protocol === "rustdesk" ? "RustDesk" : protocol.toUpperCase();
+  if (protocol === "rustdesk") return "RustDesk";
+  if (protocol === "moonlight") return "Moonlight";
+  return protocol.toUpperCase();
 }
 
 /** Quick Connect hosts are never saved; their ids carry this prefix. */

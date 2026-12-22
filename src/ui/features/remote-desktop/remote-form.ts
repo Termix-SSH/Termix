@@ -1,5 +1,10 @@
 import type { HostEditorSectionProps, HostProtocolAuthForm } from "@/app-api";
-import { PLUGIN_ID, remoteOptions, type Protocol } from "./host-remote";
+import {
+  PLUGIN_ID,
+  remoteOptions,
+  type MoonlightTransport,
+  type Protocol,
+} from "./host-remote";
 import {
   readToolbarValues,
   type ToolbarButtonLayout,
@@ -10,8 +15,7 @@ import {
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 /**
- * The host editor fields the RDP, VNC, ARD, RustDesk and Telnet tabs edit. The logins are
- * core's, under form.protocolAuth (this plugin declares the protocols in its
+ * The host editor fields the protocol tabs edit. The logins are core's, under form.protocolAuth (this plugin declares the protocols in its
  * manifest); the options (ports, security, guacd settings) are this plugin's
  * host settings. Both are presented here under the names the tabs use.
  */
@@ -32,6 +36,12 @@ export interface RemoteDesktopForm {
   rustdeskKey: string;
   rustdeskDirect: boolean;
   rustdeskAllowPlain: boolean;
+  moonlightPort: number;
+  moonlightHostId: number;
+  moonlightAppId: number;
+  moonlightBitrate: number;
+  moonlightFps: number;
+  moonlightTransport: MoonlightTransport;
   guacamoleConfig: Record<string, any>;
   enableToolbar: boolean;
   toolbarPosition: ToolbarPosition;
@@ -78,6 +88,12 @@ const SETTING_FOR_FIELD: Partial<Record<keyof RemoteDesktopForm, string>> = {
   rustdeskKey: "rustdeskKey",
   rustdeskDirect: "rustdeskDirect",
   rustdeskAllowPlain: "rustdeskAllowPlain",
+  moonlightPort: "moonlightPort",
+  moonlightHostId: "moonlightHostId",
+  moonlightAppId: "moonlightAppId",
+  moonlightBitrate: "moonlightBitrate",
+  moonlightFps: "moonlightFps",
+  moonlightTransport: "moonlightTransport",
   security: "rdpSecurity",
   ignoreCert: "rdpIgnoreCert",
   enableToolbar: "enableToolbar",
@@ -206,6 +222,12 @@ export function remoteDesktopForm(props: HostEditorSectionProps): {
     rustdeskKey: options.rustdeskKey,
     rustdeskDirect: options.rustdeskDirect,
     rustdeskAllowPlain: options.rustdeskAllowPlain,
+    moonlightPort: options.moonlightPort,
+    moonlightHostId: options.moonlightHostId,
+    moonlightAppId: options.moonlightAppId,
+    moonlightBitrate: options.moonlightBitrate,
+    moonlightFps: options.moonlightFps,
+    moonlightTransport: options.moonlightTransport,
     security: options.rdpSecurity,
     ignoreCert: options.rdpIgnoreCert,
     guacamoleConfig: options.guacamoleConfig as Record<string, any>,

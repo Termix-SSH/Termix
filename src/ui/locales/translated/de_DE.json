@@ -4859,7 +4859,6 @@
           "monitor": "Monitor {{number}}"
         },
         "disabled": "Remote Desktop ist deaktiviert. Ein Administrator kann es in den Einstellungen aktivieren.",
-        "retiredProtocol": "Termix unterstützt diesen Verbindungstyp nicht mehr. Der Host und seine anderen Verbindungen funktionieren weiterhin.",
         "rustdesk": {
           "videoUnsupported": "Dieser Browser kann RustDesk-Video nicht abspielen. Verwenden Sie einen aktuellen Chrome, Edge, Firefox oder Safari.",
           "passwordTitle": "RustDesk-Passwort",
@@ -5070,6 +5069,42 @@
           "relayServerPlaceholder": "Wie der ID-Server",
           "key": "Schlüssel",
           "keyDesc": "Der öffentliche Schlüssel Ihres RustDesk-Servers, aus id_ed25519.pub."
+        },
+        "moonlightDescription": "Streaming mit niedriger Latenz von einem Sunshine-PC",
+        "moonlight": {
+          "pc": "PC",
+          "choosePc": "PC auswählen",
+          "pcLabel": "{{name}} ({{state}})",
+          "notPaired": "nicht gekoppelt",
+          "offline": "offline",
+          "refresh": "Aktualisieren",
+          "addPc": "Diesen Host zu Moonlight Web hinzufügen",
+          "pair": "Koppeln",
+          "pairDesc": "Dieser PC muss einmal mit Moonlight Web gekoppelt werden.",
+          "pinTitle": "PIN {{pin}}",
+          "pinDesc": "Öffnen Sie die Sunshine-Weboberfläche auf dem PC, gehen Sie zu PIN und geben Sie diesen PIN ein.",
+          "pairFailed": "Kopplung fehlgeschlagen. Überprüfen Sie den PIN und versuchen Sie es erneut.",
+          "pairExpired": "Die Kopplung ist abgelaufen. Versuchen Sie es erneut.",
+          "noSetUpAccess": "Bitten Sie einen Administrator, diesen PC hinzuzufügen und zu koppeln.",
+          "app": "App",
+          "firstApp": "Erste App",
+          "bitrate": "Bitrate (kbps)",
+          "bitrateDesc": "Auf 0 belassen, um den Standardwert von Moonlight Web zu verwenden.",
+          "fps": "Bildrate",
+          "fpsDesc": "Auf 0 belassen, um den Standardwert von Moonlight Web zu verwenden.",
+          "transport": "Transport",
+          "transportDesc": "WebRTC hat die geringste Latenz. WebSockets funktionieren in Netzwerken, die WebRTC blockieren.",
+          "transportAuto": "Automatisch",
+          "transportWebrtc": "WebRTC",
+          "transportWebsocket": "WebSockets",
+          "notConfigured": "Ein Administrator muss den Moonlight Web-Server in den Einstellungen für Remote Desktop einrichten.",
+          "loading": "Stream wird vorbereitet",
+          "noH264": "Dieser Browser kann keine H.264-Videos abspielen. Wenn der Stream nicht startet, verwende Chrome, Edge oder die Termix-Desktop-App, oder aktiviere HEVC oder AV1 in Sunshine.",
+          "errorRecordingRequired": "Auf diesem Host ist die Aufzeichnung erforderlich, Moonlight-Streams können jedoch nicht aufgezeichnet werden.",
+          "errorNotLinked": "Kein PC verknüpft. Wähle einen im Host-Editor aus.",
+          "errorNotPaired": "Dieser PC ist noch nicht gekoppelt. Koppeln im Host-Editor.",
+          "errorOffline": "Der PC ist offline oder Sunshine läuft nicht.",
+          "errorNoApps": "Sunshine hat keine Apps, die auf diesem PC geöffnet werden können."
         }
       },
       "onboarding": {
@@ -5180,6 +5215,25 @@
           "rustdeskKey": {
             "label": "RustDesk-Server-Schlüssel",
             "description": "Der öffentliche Schlüssel Ihres RustDesk-Servers, aus id_ed25519.pub. Erforderlich bei Verwendung eines eigenen Servers."
+          },
+          "moonlightUrl": {
+            "label": "Moonlight-Web-Adresse",
+            "placeholder": "http://moonlight.example.com:8080"
+          },
+          "moonlightPublicUrl": {
+            "label": "Öffentliche Adresse von Moonlight Web"
+          },
+          "moonlightUsername": {
+            "label": "Moonlight Web-Benutzername",
+            "description": "Ein Admin-Login für Moonlight Web. Termix nutzt ihn, um PCs aufzulisten, hinzuzufügen und zu koppeln."
+          },
+          "moonlightPassword": {
+            "label": "Moonlight Web-Passwort",
+            "description": "Das Passwort für diesen Login."
+          },
+          "moonlightIgnoreCert": {
+            "label": "Moonlight Web-Zertifikat ignorieren",
+            "description": "Aktivieren, um ein selbstsigniertes Zertifikat für Moonlight Web zu verwenden."
           }
         },
         "host": {
@@ -5301,7 +5355,8 @@
         "connectVnc": "Mit VNC verbinden",
         "connectTelnet": "Mit Telnet verbinden",
         "connectArd": "Mit Apple Remote Desktop verbinden",
-        "connectRustdesk": "Mit RustDesk verbinden"
+        "connectRustdesk": "Mit RustDesk verbinden",
+        "connectMoonlight": "Mit Moonlight verbinden"
       },
       "permissions": {
         "sessions": {
@@ -5311,6 +5366,10 @@
         "monitor": {
           "title": "Remote-Desktop-Sitzungen aller Benutzer beobachten",
           "description": "Ermöglicht anderen Funktionen wie der Sitzungsprotokollierung, die RDP-, VNC- und Telnet-Sitzungen aller Benutzer aufzulisten, zu beobachten und zu beenden."
+        },
+        "moonlight": {
+          "title": "Moonlight-PCs einrichten",
+          "description": "Sunshine-PCs zu Moonlight Web hinzufügen und koppeln, unter Verwendung der gespeicherten Moonlight Web-Anmeldeinformationen."
         }
       },
       "errors": {

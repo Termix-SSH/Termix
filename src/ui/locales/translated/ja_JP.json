@@ -4747,7 +4747,6 @@
           "monitor": "モニター {{number}}"
         },
         "disabled": "リモートデスクトップは無効化されています。管理者が設定で有効化できます。",
-        "retiredProtocol": "Termix はこの接続タイプをもうサポートしていません。ホストとその他の接続は引き続き動作します。",
         "rustdesk": {
           "videoUnsupported": "このブラウザは RustDesk のビデオを再生できません。最新の Chrome、Edge、Firefox、または Safari を使用してください。",
           "passwordTitle": "RustDesk パスワード",
@@ -4958,6 +4957,42 @@
           "relayServerPlaceholder": "ID サーバーと同じ",
           "key": "キー",
           "keyDesc": "id_ed25519.pub からの RustDesk サーバーの公開鍵です。"
+        },
+        "moonlightDescription": "Sunshine PC からの低遅延ストリーミング",
+        "moonlight": {
+          "pc": "PC",
+          "choosePc": "PC を選択",
+          "pcLabel": "{{name}}（{{state}}）",
+          "notPaired": "ペアリング未完了",
+          "offline": "オフライン",
+          "refresh": "更新",
+          "addPc": "このホストを Moonlight Web に追加",
+          "pair": "ペアリング",
+          "pairDesc": "この PC は一度だけ Moonlight Web とペアリングする必要があります。",
+          "pinTitle": "PIN {{pin}}",
+          "pinDesc": "PC で Sunshine の Web UI を開き、PIN に移動して、この PIN を入力してください。",
+          "pairFailed": "ペアリングに失敗しました。PIN を確認してもう一度お試しください。",
+          "pairExpired": "ペアリングがタイムアウトしました。もう一度お試しください。",
+          "noSetUpAccess": "管理者にこの PC の追加とペアリングを依頼してください。",
+          "app": "アプリ",
+          "firstApp": "最初のアプリ",
+          "bitrate": "ビットレート (kbps)",
+          "bitrateDesc": "Moonlight Web のデフォルト値を使用するには 0 のままにしてください。",
+          "fps": "フレームレート",
+          "fpsDesc": "Moonlight Web のデフォルト値を使用するには 0 のままにしてください。",
+          "transport": "トランスポート",
+          "transportDesc": "WebRTC が最も遅延が低いです。WebSockets は WebRTC がブロックされているネットワークでも動作します。",
+          "transportAuto": "自動",
+          "transportWebrtc": "WebRTC",
+          "transportWebsocket": "WebSockets",
+          "notConfigured": "管理者がリモートデスクトップ設定で Moonlight Web サーバーを設定する必要があります。",
+          "loading": "ストリームの準備中",
+          "noH264": "このブラウザは H.264 動画を再生できません。ストリームが開始されない場合は、Chrome、Edge、または Termix デスクトップアプリを使用するか、Sunshine で HEVC または AV1 を有効にしてください。",
+          "errorRecordingRequired": "このホストでは録画が必須ですが、Moonlight ストリームは録画できません。",
+          "errorNotLinked": "リンクされた PC がありません。ホストエディタで選択してください。",
+          "errorNotPaired": "この PC はまだペアリングされていません。ホストエディタでペアリングしてください。",
+          "errorOffline": "PC がオフラインか、Sunshine が実行されていません。",
+          "errorNoApps": "Sunshine には、この PC で開くアプリがありません。"
         }
       },
       "onboarding": {
@@ -5068,6 +5103,25 @@
           "rustdeskKey": {
             "label": "RustDesk サーバーキー",
             "description": "id_ed25519.pub から取得した、独自の RustDesk サーバーの公開キーです。独自のサーバーを使用する際に必要です。"
+          },
+          "moonlightUrl": {
+            "label": "Moonlight Web アドレス",
+            "placeholder": "http://moonlight.example.com:8080"
+          },
+          "moonlightPublicUrl": {
+            "label": "Moonlight Web 公開アドレス"
+          },
+          "moonlightUsername": {
+            "label": "Moonlight Web ユーザー名",
+            "description": "Moonlight Web の管理者ログイン用ユーザー名です。Termix はこれを使用して PC の一覧表示、追加、ペアリングを行います。"
+          },
+          "moonlightPassword": {
+            "label": "Moonlight Web パスワード",
+            "description": "上記のログイン用のパスワードです。"
+          },
+          "moonlightIgnoreCert": {
+            "label": "Moonlight Web 証明書を無視する",
+            "description": "Moonlight Web で自己署名証明書を使用している場合は有効にしてください。"
           }
         },
         "host": {
@@ -5189,7 +5243,8 @@
         "connectVnc": "VNC で接続",
         "connectTelnet": "Telnet で接続",
         "connectArd": "Apple Remote Desktop で接続",
-        "connectRustdesk": "RustDesk で接続"
+        "connectRustdesk": "RustDesk で接続",
+        "connectMoonlight": "Moonlight で接続"
       },
       "permissions": {
         "sessions": {
@@ -5199,6 +5254,10 @@
         "monitor": {
           "title": "すべてのユーザーのリモートデスクトップセッションを監視",
           "description": "セッション録画などの他の機能で、すべてのユーザーの RDP、VNC、Telnet セッションを一覧表示、監視、終了できるようにします。"
+        },
+        "moonlight": {
+          "title": "Moonlight PC の設定",
+          "description": "保存された Moonlight Web のログイン情報を使用して、Sunshine PC を Moonlight Web に追加し、ペアリングします。"
         }
       },
       "errors": {

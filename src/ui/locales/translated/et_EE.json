@@ -4859,7 +4859,6 @@
           "monitor": "Monitor {{number}}"
         },
         "disabled": "Kaugtöölaud on väljas lülitatud. Haldaja saab selle Sätted menüüst sisse lülitada.",
-        "retiredProtocol": "Termix ei toeta enam seda ühenduse tüüpi. Host ja selle teised ühendused töötavad endiselt.",
         "rustdesk": {
           "videoUnsupported": "See brauser ei toeta RustDeski videot. Kasuta uut Chrome'i, Edge'i, Firefoxit või Safari.",
           "passwordTitle": "RustDeski parool",
@@ -5070,6 +5069,42 @@
           "relayServerPlaceholder": "Sama mis ID-server",
           "key": "Võti",
           "keyDesc": "Teie RustDesk-serveri avalik võti, failist id_ed25519.pub."
+        },
+        "moonlightDescription": "Madala viivitusega voogedastus Sunshine PC-lt",
+        "moonlight": {
+          "pc": "Arvuti",
+          "choosePc": "Valige arvuti",
+          "pcLabel": "{{name}} ({{state}})",
+          "notPaired": "ei ole paaris",
+          "offline": "võrgust väljas",
+          "refresh": "Värskenda",
+          "addPc": "Lisa see host Moonlight Webi",
+          "pair": "Paarita",
+          "pairDesc": "See arvuti tuleb Moonlight Webiga ühendada üks kord.",
+          "pinTitle": "PIN {{pin}}",
+          "pinDesc": "Ava arvutis Sunshine'i veebi-liides, mine PIN-i juurde ja sisesta see PIN.",
+          "pairFailed": "Paaristamine ebaõnnestus. Kontrolli PIN-i ja proovi uuesti.",
+          "pairExpired": "Paaristamise aeg läbi. Proovi uuesti.",
+          "noSetUpAccess": "Palu administraatoril see arvuti lisada ja paaristada.",
+          "app": "Rakendus",
+          "firstApp": "Esimene rakendus",
+          "bitrate": "Bitikiirus (kbps)",
+          "bitrateDesc": "Jäta väärtuseks 0, et kasutada Moonlight Webi vaikimisi seadet.",
+          "fps": "Kaadrisagedus",
+          "fpsDesc": "Jäta väärtuseks 0, et kasutada Moonlight Webi vaikimisi seadet.",
+          "transport": "Transpordikiht",
+          "transportDesc": "WebRTC-l on kõige väiksem viivitus. WebSockets töötab võrkudes, mis WebRTC blokeerivad.",
+          "transportAuto": "Automaatne",
+          "transportWebrtc": "WebRTC",
+          "transportWebsocket": "WebSockets",
+          "notConfigured": "Moonlight Webi server tuleb seadistada administraatori poolt Kaugtöölaua seadetes.",
+          "loading": "Vooguse ettevalmistamine",
+          "noH264": "See brauser ei toeta H.264 videot. Kui voogus ei käivitu, kasuta Chrome'i, Edge'i või Termixi lauaarvuti rakendust või lülita Sunshines sisse HEVC või AV1.",
+          "errorRecordingRequired": "Selle hosti puhul on salvestamine kohustuslik, kuid Moonlighti vooguseid ei saa salvestada.",
+          "errorNotLinked": "Ühtegi arvutit pole seotud. Vali see hosti redaktoris.",
+          "errorNotPaired": "Seda arvutit pole veel paaris seotud. Seota see hosti redaktoris.",
+          "errorOffline": "Arvuti on võrgust väljas või Sunshine ei tööta.",
+          "errorNoApps": "Sunshine'il pole sellel arvutil avatavaid rakendusi."
         }
       },
       "onboarding": {
@@ -5180,6 +5215,25 @@
           "rustdeskKey": {
             "label": "RustDesk serveri võti",
             "description": "Sinu RustDesk serveri avalik võti, failist id_ed25519.pub. Nõutav oma serveri kasutamisel."
+          },
+          "moonlightUrl": {
+            "label": "Moonlight Webi aadress",
+            "placeholder": "http://moonlight.example.com:8080"
+          },
+          "moonlightPublicUrl": {
+            "label": "Moonlight Webi avalik aadress"
+          },
+          "moonlightUsername": {
+            "label": "Moonlight Webi kasutajanimi",
+            "description": "Moonlight Webi administraatori sisselogimine. Termix kasutab seda arvutite loetlemiseks, lisamiseks ja paaris sidumiseks."
+          },
+          "moonlightPassword": {
+            "label": "Moonlight Webi parool",
+            "description": "Selle sisselogimise parool."
+          },
+          "moonlightIgnoreCert": {
+            "label": "Eira Moonlight Webi sertifikaati",
+            "description": "Lülita sisse, kui Moonlight Webil on isesertifitseeritud sertifikaat."
           }
         },
         "host": {
@@ -5301,7 +5355,8 @@
         "connectVnc": "Ühendu VNC-ga",
         "connectTelnet": "Ühendu Telnetiga",
         "connectArd": "Ühendu Apple Remote Desktopiga",
-        "connectRustdesk": "Ühendu RustDeski kaudu"
+        "connectRustdesk": "Ühendu RustDeski kaudu",
+        "connectMoonlight": "Ühenda Moonlightiga"
       },
       "permissions": {
         "sessions": {
@@ -5311,6 +5366,10 @@
         "monitor": {
           "title": "Jälgi kõigi kasutajate kauglaua sessioone",
           "description": "Võimaldab muudel funktsioonidel, näiteks sessiooni salvestamisel, kuvada, jälgida ja lõpetada kõigi kasutajate RDP-, VNC- ja Telneti-sessioone."
+        },
+        "moonlight": {
+          "title": "Seadista Moonlighti arvutid",
+          "description": "Lisa Sunshine arvutid Moonlight Webi ja paari need, kasutades salvestatud Moonlight Webi sisselogimisandmeid."
         }
       },
       "errors": {

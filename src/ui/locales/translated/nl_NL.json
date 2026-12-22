@@ -4859,7 +4859,6 @@
           "monitor": "Monitor {{number}}"
         },
         "disabled": "Remote Desktop is uitgeschakeld. Een beheerder kan het inschakelen in Instellingen.",
-        "retiredProtocol": "Termix ondersteunt dit type verbinding niet meer. De host en de andere verbindingen werken nog wel.",
         "rustdesk": {
           "videoUnsupported": "Deze browser kan RustDesk-video niet afspelen. Gebruik een recente versie van Chrome, Edge, Firefox of Safari.",
           "passwordTitle": "RustDesk-wachtwoord",
@@ -5070,6 +5069,42 @@
           "relayServerPlaceholder": "Hetzelfde als de ID-server",
           "key": "Sleutel",
           "keyDesc": "De openbare sleutel van je RustDesk-server, uit id_ed25519.pub."
+        },
+        "moonlightDescription": "Streaming met lage latentie vanaf een Sunshine-pc",
+        "moonlight": {
+          "pc": "PC",
+          "choosePc": "Kies een pc",
+          "pcLabel": "{{name}} ({{state}})",
+          "notPaired": "niet gepairend",
+          "offline": "offline",
+          "refresh": "Vernieuwen",
+          "addPc": "Voeg deze host toe aan Moonlight Web",
+          "pair": "Koppelen",
+          "pairDesc": "Deze pc moet één keer worden gekoppeld aan Moonlight Web.",
+          "pinTitle": "PIN {{pin}}",
+          "pinDesc": "Open de Sunshine-webinterface op de pc, ga naar PIN en voer deze PIN in.",
+          "pairFailed": "Koppelen mislukt. Controleer de PIN en probeer het opnieuw.",
+          "pairExpired": "Koppelen is verlopen. Probeer het opnieuw.",
+          "noSetUpAccess": "Vraag een beheerder om deze pc toe te voegen en te koppelen.",
+          "app": "App",
+          "firstApp": "Eerste app",
+          "bitrate": "Bitrate (kbps)",
+          "bitrateDesc": "Laat op 0 staan om de standaardwaarde van Moonlight Web te gebruiken.",
+          "fps": "Beeldfrequentie",
+          "fpsDesc": "Laat op 0 staan om de standaardwaarde van Moonlight Web te gebruiken.",
+          "transport": "Transport",
+          "transportDesc": "WebRTC heeft de laagste vertraging. WebSockets werken op netwerken die WebRTC blokkeren.",
+          "transportAuto": "Automatisch",
+          "transportWebrtc": "WebRTC",
+          "transportWebsocket": "WebSockets",
+          "notConfigured": "Een beheerder moet de Moonlight Web-server instellen in de instellingen voor Remote Desktop.",
+          "loading": "Stream wordt voorbereid",
+          "noH264": "Deze browser kan geen H.264-video afspelen. Als de stream niet start, gebruik dan Chrome, Edge of de Termix-desktopapp, of schakel HEVC of AV1 in in Sunshine.",
+          "errorRecordingRequired": "Opname is verplicht op deze host, en Moonlight-streams kunnen niet worden opgenomen.",
+          "errorNotLinked": "Er is geen PC gekoppeld. Kies er een in de host-editor.",
+          "errorNotPaired": "Deze PC is nog niet gepaard. Paar hem in de host-editor.",
+          "errorOffline": "De PC is offline, of Sunshine draait niet.",
+          "errorNoApps": "Sunshine heeft geen apps om op deze PC te openen."
         }
       },
       "onboarding": {
@@ -5180,6 +5215,25 @@
           "rustdeskKey": {
             "label": "RustDesk-serverkey",
             "description": "De openbare sleutel van jouw RustDesk-server, uit id_ed25519.pub. Vereist bij gebruik van een eigen server."
+          },
+          "moonlightUrl": {
+            "label": "Moonlight Web-adres",
+            "placeholder": "http://moonlight.example.com:8080"
+          },
+          "moonlightPublicUrl": {
+            "label": "Moonlight Web-openbaar adres"
+          },
+          "moonlightUsername": {
+            "label": "Moonlight Web-gebruikersnaam",
+            "description": "Een beheerderslogin op Moonlight Web. Termix gebruikt dit om PCs op te lijsten, toe te voegen en te paren."
+          },
+          "moonlightPassword": {
+            "label": "Moonlight Web-wachtwoord",
+            "description": "Het wachtwoord voor die login."
+          },
+          "moonlightIgnoreCert": {
+            "label": "Moonlight Web-certificaat negeren",
+            "description": "Zet dit aan voor een zelfondertekend certificaat op Moonlight Web."
           }
         },
         "host": {
@@ -5301,7 +5355,8 @@
         "connectVnc": "Verbinden met VNC",
         "connectTelnet": "Verbinden met Telnet",
         "connectArd": "Verbinden met Apple Remote Desktop",
-        "connectRustdesk": "Verbinden met RustDesk"
+        "connectRustdesk": "Verbinden met RustDesk",
+        "connectMoonlight": "Verbinden met Moonlight"
       },
       "permissions": {
         "sessions": {
@@ -5311,6 +5366,10 @@
         "monitor": {
           "title": "Bekijk de bureaubladsessies van iedereen",
           "description": "Staat andere functies, zoals Sessie-opname, toe om de RDP-, VNC- en Telnet-sessies van alle gebruikers te bekijken, te bekijken en te beëindigen."
+        },
+        "moonlight": {
+          "title": "Moonlight-pc's instellen",
+          "description": "Voeg Sunshine-pc's toe aan Moonlight Web en koppel ze, met behulp van de opgeslagen Moonlight Web-inloggegevens."
         }
       },
       "errors": {

@@ -63,6 +63,7 @@
 - Secret managers on every install: a password, key or username can be a reference that 1Password, Bitwarden, Vaultwarden, HashiCorp Vault, OpenBao, Infisical, KeePass, AWS Secrets Manager, Azure Key Vault or Google Cloud Secret Manager answers when you connect
 - Audit log forwarding and export on every install, in Settings under Security. Entries go to an HTTP collector as they happen and are kept and sent later when it was down, with a Send test button and the last error in plain words. Export as CSV or NDJSON follows the filters, and Check log looks for changed entries and downloads the newest hash. An existing setup goes on where it stopped
 - RustDesk connections are back, now built into the app. Open a device by its ID through the public server or your own, or by direct IP, with clipboard, sound, a monitor picker and a two factor prompt. Hosts saved in 26.12 work again without any edit
+- Moonlight streaming is back, now built into the app. Stream a Sunshine PC through your own Moonlight Web server, and pair the PC and pick the app right in the host form. Hosts saved in 26.12 work again without any edit
 
 ### Changed
 
@@ -205,7 +206,6 @@
 - Docker logs follow as they come and can be searched. The stack editor is the same text editor as Files
 - Docker stack actions and container updates show in Jobs
 - When Docker can't be used on a host, the message says why (not found, no rights, sudo failed, not running) with Check again and a link to the host's Docker settings
-- Hosts saved with Moonlight no longer list them in the host menu
 - SSH tunnels, desktop forwarding and X11 apps are available on every install. Saved tunnels and presets are kept
 - Tunnels shows every tunnel of every host in one table with kind, from, to, state and start at boot, and Start or Stop on each row. On the desktop app, tunnels from this computer are in the same table with a place column
 - Adding or editing a tunnel shows a plain sentence of what it does, like "localhost:8080 on this computer goes to db:5432 through web1"
@@ -334,7 +334,6 @@
 - The terminal toolbar and its Files, Docker, Stats and Tunnels panels. Image upload and tmux detach are in the terminal menu
 - The Community layouts and themes setting for theme plugins. Community themes are now plain theme files in Look
 - Layout and theme plugins. They are ignored when installed and show as off on the Plugins page, and the layout step is gone from onboarding
-- Moonlight connections. Hosts that had one keep their other connections and show a note instead
 - The Send now and New instance id buttons for usage statistics
 - The plugin picker in onboarding and the bundled plugin tiers. Plugins are added on the Plugins page
 - The Manage tab. Hosts, credentials and host defaults each have their own page

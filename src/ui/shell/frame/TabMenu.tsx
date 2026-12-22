@@ -75,6 +75,7 @@ export function TabMenuItems({
       "vnc",
       "ard",
       "rustdesk",
+      "moonlight",
       "telnet",
       "docker",
     ].includes(tab.type);

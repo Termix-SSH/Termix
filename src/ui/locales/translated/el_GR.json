@@ -4859,7 +4859,6 @@
           "monitor": "Οθόνη {{number}}"
         },
         "disabled": "Το Remote Desktop είναι απενεργοποιημένο. Ένας διαχειριστής μπορεί να το ενεργοποιήσει στις Ρυθμίσεις.",
-        "retiredProtocol": "Το Termix δεν υποστηρίζει πλέον αυτόν τον τύπο σύνδεσης. Ο διακομιστής και οι άλλες συνδέσεις του λειτουργούν κανονικά.",
         "rustdesk": {
           "videoUnsupported": "Αυτός ο περιηγητής δεν μπορεί να αναπαράγει βίντεο RustDesk. Χρησιμοποιήστε μια πρόσφατη έκδοση του Chrome, Edge, Firefox ή Safari.",
           "passwordTitle": "Κωδικός πρόσβασης RustDesk",
@@ -5070,6 +5069,42 @@
           "relayServerPlaceholder": "Ίδιος με τον διακομιστή ID",
           "key": "Κλειδί",
           "keyDesc": "Το δημόσιο κλειδί του διακομιστή RustDesk, από το αρχείο id_ed25519.pub."
+        },
+        "moonlightDescription": "Ροή χαμηλής καθυστέρησης από έναν υπολογιστή με Sunshine",
+        "moonlight": {
+          "pc": "Υπολογιστής",
+          "choosePc": "Επιλέξτε έναν υπολογιστή",
+          "pcLabel": "{{name}} ({{state}})",
+          "notPaired": "δεν είναι συζευγμένο",
+          "offline": "εκτός σύνδεσης",
+          "refresh": "Ανανέωση",
+          "addPc": "Προσθήκη αυτού του host στο Moonlight Web",
+          "pair": "Σύζευξη",
+          "pairDesc": "Αυτός ο υπολογιστής πρέπει να συζευχθεί με το Moonlight Web μία φορά.",
+          "pinTitle": "PIN {{pin}}",
+          "pinDesc": "Ανοίξτε το web UI του Sunshine στον υπολογιστή, πηγαίνετε στο PIN και εισάγετε αυτόν τον κωδικό PIN.",
+          "pairFailed": "Η σύνδεση απέτυχε. Ελέγξτε τον κωδικό PIN και προσπαθήστε ξανά.",
+          "pairExpired": "Λήξη χρόνου σύνδεσης. Προσπαθήστε ξανά.",
+          "noSetUpAccess": "Ζητήστε από έναν διαχειριστή να προσθέσει και να συνδέσει αυτόν τον υπολογιστή.",
+          "app": "Εφαρμογή",
+          "firstApp": "Πρώτη εφαρμογή",
+          "bitrate": "Ρυθμός μετάδοσης (kbps)",
+          "bitrateDesc": "Αφήστε το στο 0 για να χρησιμοποιήσετε την προεπιλογή του Moonlight Web.",
+          "fps": "Ρυθμός καρέ",
+          "fpsDesc": "Αφήστε το στο 0 για να χρησιμοποιήσετε την προεπιλογή του Moonlight Web.",
+          "transport": "Μεταφορά",
+          "transportDesc": "Το WebRTC έχει την χαμηλότερη καθυστέρηση. Τα WebSockets λειτουργούν σε δίκτυα που το μπλοκάρουν.",
+          "transportAuto": "Αυτόματο",
+          "transportWebrtc": "WebRTC",
+          "transportWebsocket": "WebSockets",
+          "notConfigured": "Ένας διαχειριστής πρέπει να ρυθμίσει τον διακομιστή Moonlight Web στις ρυθμίσεις Απομακρυσμένης Εργασιακής Επιφάνειας.",
+          "loading": "Ετοιμασία ροής",
+          "noH264": "Αυτός ο περιηγητής δεν μπορεί να αναπαράγει βίντεο H.264. Αν η ροή δεν ξεκινήσει, χρησιμοποιήστε Chrome, Edge ή την εφαρμογή Termix για υπολογιστές, ή ενεργοποιήστε HEVC ή AV1 στο Sunshine.",
+          "errorRecordingRequired": "Η εγγραφή είναι υποχρεωτική σε αυτόν τον υπολογιστή και οι ροές Moonlight δεν μπορούν να καταγραφούν.",
+          "errorNotLinked": "Δεν έχει συνδεθεί κανένας υπολογιστής. Επιλέξτε έναν στο επεξεργαστή υπολογιστών.",
+          "errorNotPaired": "Αυτός ο υπολογιστής δεν έχει συζευχθεί ακόμη. Συζευξτέ τον στο επεξεργαστή υπολογιστών.",
+          "errorOffline": "Ο υπολογιστής είναι εκτός δικτύου ή το Sunshine δεν εκτελείται.",
+          "errorNoApps": "Το Sunshine δεν έχει εφαρμογές για άνοιγμα σε αυτόν τον υπολογιστή."
         }
       },
       "onboarding": {
@@ -5180,6 +5215,25 @@
           "rustdeskKey": {
             "label": "Κλειδί διακομιστή RustDesk",
             "description": "Το δημόσιο κλειδί του διακομιστή RustDesk, από το id_ed25519.pub. Απαιτείται με τον δικό σας διακομιστή."
+          },
+          "moonlightUrl": {
+            "label": "Διεύθυνση web Moonlight",
+            "placeholder": "http://moonlight.example.com:8080"
+          },
+          "moonlightPublicUrl": {
+            "label": "Δημόσια διεύθυνση Moonlight Web"
+          },
+          "moonlightUsername": {
+            "label": "Όνομα χρήστη Moonlight Web",
+            "description": "Ένας σύνδεσμος διαχειριστή στο Moonlight Web. Το Termix το χρησιμοποιεί για να εμφανίζει, να προσθέτει και να συσχετίζει υπολογιστές."
+          },
+          "moonlightPassword": {
+            "label": "Κωδικός πρόσβασης Moonlight Web",
+            "description": "Ο κωδικός πρόσβασης για αυτή τη σύνδεση."
+          },
+          "moonlightIgnoreCert": {
+            "label": "Αγνόηση πιστοποιητικού Moonlight Web",
+            "description": "Ενεργοποιήστε για αυτουπογεγραμμένο πιστοποιητικό στο Moonlight Web."
           }
         },
         "host": {
@@ -5301,7 +5355,8 @@
         "connectVnc": "Σύνδεση με VNC",
         "connectTelnet": "Σύνδεση με Telnet",
         "connectArd": "Σύνδεση με Apple Remote Desktop",
-        "connectRustdesk": "Σύνδεση με RustDesk"
+        "connectRustdesk": "Σύνδεση με RustDesk",
+        "connectMoonlight": "Σύνδεση με το Moonlight"
       },
       "permissions": {
         "sessions": {
@@ -5311,6 +5366,10 @@
         "monitor": {
           "title": "Παρακολούθηση των απομακρυσμένων συνεδριών οθόνης όλων",
           "description": "Επιτρέπει σε άλλες λειτουργίες, όπως η Εγγραφή Συνεδρίας, να εμφανίζει, παρακολουθεί και τερματίζει τις συνεδρίες RDP, VNC και Telnet όλων των χρηστών."
+        },
+        "moonlight": {
+          "title": "Ρύθμιση υπολογιστών Moonlight",
+          "description": "Προσθήκη υπολογιστών Sunshine στο Moonlight Web και ζευγάρωμά τους, χρησιμοποιώντας τις αποθηκευμένες πληροφορίες εισόδου του Moonlight Web."
         }
       },
       "errors": {

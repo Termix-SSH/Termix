@@ -4859,7 +4859,6 @@
           "monitor": "Näyttö {{number}}"
         },
         "disabled": "Etätyöpöytä on poissa käytöstä. Ylläpitäjä voi ottaa sen käyttöön Asetuksista.",
-        "retiredProtocol": "Termix ei enää tue tätä yhteystyyppiä. Isäntä ja sen muut yhteydet toimivat edelleen.",
         "rustdesk": {
           "videoUnsupported": "Tämä selain ei tue RustDeskin videota. Käytä uusinta Chromea, Edgeta, Firefoxia tai Safariä.",
           "passwordTitle": "RustDeskin salasana",
@@ -5070,6 +5069,42 @@
           "relayServerPlaceholder": "Sama kuin ID-palvelin",
           "key": "Avain",
           "keyDesc": "RustDesk-palvelimesi julkinen avain, tiedostosta id_ed25519.pub."
+        },
+        "moonlightDescription": "Matalan viiveen suoratoisto Sunshine-tietokoneelta",
+        "moonlight": {
+          "pc": "Tietokone",
+          "choosePc": "Valitse tietokone",
+          "pcLabel": "{{name}} ({{state}})",
+          "notPaired": "ei yhdistetty",
+          "offline": "poissa päältä",
+          "refresh": "Päivitä",
+          "addPc": "Lisää tämä isäntä Moonlight Webiin",
+          "pair": "Yhdistä",
+          "pairDesc": "Tämä tietokone on yhdistettävä Moonlight Webiin kerran.",
+          "pinTitle": "PIN {{pin}}",
+          "pinDesc": "Avaa Sunshine-verkkokäyttöliittymä tietokoneella, siirry PIN-koodiin ja syötä tämä PIN-koodi.",
+          "pairFailed": "Paritus epäonnistui. Tarkista PIN-koodi ja yritä uudelleen.",
+          "pairExpired": "Paritus aikakatkaistiin. Yritä uudelleen.",
+          "noSetUpAccess": "Pyydä järjestelmänvalvojaa lisäämään ja parittamaan tämä tietokone.",
+          "app": "Sovellus",
+          "firstApp": "Ensimmäinen sovellus",
+          "bitrate": "Bitinopeus (kbps)",
+          "bitrateDesc": "Jätä arvoksi 0 käyttääksesi Moonlight Webin oletusasetusta.",
+          "fps": "Kuvataajuus",
+          "fpsDesc": "Jätä arvoksi 0 käyttääksesi Moonlight Webin oletusasetusta.",
+          "transport": "Siirtotapa",
+          "transportDesc": "WebRTC:llä on pienin viive. WebSockets toimii verkoissa, joissa WebRTC on estetty.",
+          "transportAuto": "Automaattinen",
+          "transportWebrtc": "WebRTC",
+          "transportWebsocket": "WebSockets",
+          "notConfigured": "Ylläpitäjän on määritettävä Moonlight Web -palvelin Etätyöpöytä-asetuksissa.",
+          "loading": "Virtuaalivirtaa valmistellaan",
+          "noH264": "Tämä selain ei tue H.264-videota. Jos virtuaalivirta ei käynnisty, käytä Chromea, Edgetä tai Termix-työpöytäsovellusta, tai ota HEVC tai AV1 käyttöön Sunshine-ohjelmassa.",
+          "errorRecordingRequired": "Tälle palvelimelle tallennus on pakollinen, mutta Moonlight-virtuaalivirtoja ei voi tallentaa.",
+          "errorNotLinked": "Yhtään tietokonetta ei ole linkitetty. Valitse yksi palvelinmuokkaimesta.",
+          "errorNotPaired": "Tätä tietokonetta ei ole vielä paritettu. Parita se palvelinmuokkaimessa.",
+          "errorOffline": "Tietokone on poissa päältä tai Sunshine ei ole käynnissä.",
+          "errorNoApps": "Sunshinella ei ole sovelluksia, joita voitaisiin avata tällä tietokoneella."
         }
       },
       "onboarding": {
@@ -5180,6 +5215,25 @@
           "rustdeskKey": {
             "label": "RustDesk-palvelimen avain",
             "description": "RustDesk-palvelimesi julkinen avain, tiedostosta id_ed25519.pub. Tarvitaan oman palvelimen käytössä."
+          },
+          "moonlightUrl": {
+            "label": "Moonlight Web -osoite",
+            "placeholder": "http://moonlight.example.com:8080"
+          },
+          "moonlightPublicUrl": {
+            "label": "Moonlight Webin julkinen osoite"
+          },
+          "moonlightUsername": {
+            "label": "Moonlight Webin käyttäjätunnus",
+            "description": "Ylläpitäjän kirjautumistunnus Moonlight Webiin. Termix käyttää sitä tietokoneiden listaukseen, lisäämiseen ja parittamiseen."
+          },
+          "moonlightPassword": {
+            "label": "Moonlight Webin salasana",
+            "description": "Salasana kyseiseen kirjautumistunnukseen."
+          },
+          "moonlightIgnoreCert": {
+            "label": "Ohita Moonlight Webin varmenne",
+            "description": "Ota käyttöön, jos Moonlight Webissä käytetään itseallekirjoitettua sertifikaattia."
           }
         },
         "host": {
@@ -5301,7 +5355,8 @@
         "connectVnc": "Yhdistä VNC:llä",
         "connectTelnet": "Yhdistä Telnetillä",
         "connectArd": "Yhdistä Apple Remote Desktopilla",
-        "connectRustdesk": "Yhdistä RustDeskin kautta"
+        "connectRustdesk": "Yhdistä RustDeskin kautta",
+        "connectMoonlight": "Yhdistä Moonlightilla"
       },
       "permissions": {
         "sessions": {
@@ -5311,6 +5366,10 @@
         "monitor": {
           "title": "Valvo kaikkien etätyöpöytäistuntoja",
           "description": "Mahdollistaa muiden ominaisuuksien, kuten istuntotallenteen, listata, valvoa ja lopettaa kaikkien käyttäjien RDP-, VNC- ja Telnet-istunnot."
+        },
+        "moonlight": {
+          "title": "Määritä Moonlight-tietokoneet",
+          "description": "Lisää Sunshine-tietokoneet Moonlight Webiin ja parita ne tallennetun Moonlight Web -kirjautumistiedon avulla."
         }
       },
       "errors": {

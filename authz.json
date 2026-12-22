@@ -2606,6 +2606,43 @@
       "filtered": true,
       "note": "Lists only what the caller may see"
     },
+    "POST /plugin-api/remote-desktop/moonlight/launch/:hostId": {
+      "access": "user",
+      "permission": "remote-desktop.sessions",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      }
+    },
+    "GET /plugin-api/remote-desktop/moonlight/status": {
+      "access": "user",
+      "permission": "remote-desktop.sessions"
+    },
+    "GET /plugin-api/remote-desktop/moonlight/hosts": {
+      "access": "user",
+      "permission": "remote-desktop.sessions",
+      "note": "The PCs of the one Moonlight Web server, the same for everyone"
+    },
+    "POST /plugin-api/remote-desktop/moonlight/hosts": {
+      "access": "user",
+      "permission": "remote-desktop.moonlight"
+    },
+    "GET /plugin-api/remote-desktop/moonlight/hosts/:id/apps": {
+      "access": "user",
+      "permission": "remote-desktop.sessions",
+      "note": "The id is a PC in Moonlight Web, not a host here"
+    },
+    "POST /plugin-api/remote-desktop/moonlight/hosts/:id/pair": {
+      "access": "user",
+      "permission": "remote-desktop.moonlight",
+      "note": "The id is a PC in Moonlight Web, not a host here"
+    },
+    "GET /plugin-api/remote-desktop/moonlight/pair/:job": {
+      "access": "user",
+      "permission": "remote-desktop.moonlight",
+      "allowed": "any",
+      "note": "Keyed by a live job looked up with the caller; none exists in the test data"
+    },
     "GET /plugin-api/remote-desktop/native-rdp": {
       "access": "user"
     },
@@ -2635,6 +2672,13 @@
     "WS /plugin-ws/remote-desktop/display": {
       "access": "public",
       "note": "Public socket that checks its own one time token",
+      "expect": {
+        "anon": "any"
+      }
+    },
+    "WS /plugin-ws/remote-desktop/moonlight/web/api/host/stream/web_socket": {
+      "access": "public",
+      "note": "Public socket that checks its launch ticket",
       "expect": {
         "anon": "any"
       }

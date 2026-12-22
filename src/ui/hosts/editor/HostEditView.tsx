@@ -88,7 +88,14 @@ export interface HostEditViewProps {
 }
 
 // Remote desktop sections can leave out the part the main column shows.
-const SPLIT_SECTIONS = new Set(["rdp", "vnc", "ard", "rustdesk", "telnet"]);
+const SPLIT_SECTIONS = new Set([
+  "rdp",
+  "vnc",
+  "ard",
+  "rustdesk",
+  "moonlight",
+  "telnet",
+]);
 
 /** Lines above the form: who owns the host and what is locked. */
 function Notices({ host, state }: { host: Host | null; state: HostFormState }) {

@@ -21,6 +21,13 @@ interface RemoteDesktopHostSettings {
   rustdeskKey: string;
   rustdeskDirect: boolean;
   rustdeskAllowPlain: boolean;
+  enableMoonlight: boolean;
+  moonlightPort: number;
+  moonlightHostId: number;
+  moonlightAppId: number;
+  moonlightBitrate: number;
+  moonlightFps: number;
+  moonlightTransport: string;
   rdpSecurity: string;
   rdpIgnoreCert: boolean;
   guacamoleConfig: Record<string, unknown>;
@@ -46,6 +53,8 @@ export const PORT_KEY: Record<RemoteProtocol, keyof RemoteDesktopHostSettings> =
     telnet: "telnetPort",
     rustdesk: "rustdeskPort",
   };
+
+export const DEFAULT_MOONLIGHT_PORT = 47989;
 
 export const DEFAULT_PORT: Record<RemoteProtocol, number> = {
   rdp: 3389,
@@ -132,6 +141,13 @@ export async function readHostSettings(
     rustdeskKey: asText(values.rustdeskKey),
     rustdeskDirect: values.rustdeskDirect === true,
     rustdeskAllowPlain: values.rustdeskAllowPlain === true,
+    enableMoonlight: values.enableMoonlight === true,
+    moonlightPort: asPort(values.moonlightPort) ?? DEFAULT_MOONLIGHT_PORT,
+    moonlightHostId: asCount(values.moonlightHostId),
+    moonlightAppId: asCount(values.moonlightAppId),
+    moonlightBitrate: asCount(values.moonlightBitrate),
+    moonlightFps: asCount(values.moonlightFps),
+    moonlightTransport: asText(values.moonlightTransport) || "auto",
     rdpSecurity:
       typeof values.rdpSecurity === "string" ? values.rdpSecurity : "",
     rdpIgnoreCert: values.rdpIgnoreCert === true,

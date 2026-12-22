@@ -80,7 +80,7 @@ describe(`${manifest.id} activate`, () => {
     expect(app.registered.actions()).toEqual([]);
   });
 
-  it("adds RDP, VNC, ARD, RustDesk and Telnet as host protocols while turned on", async () => {
+  it("adds every protocol to the host form while turned on", async () => {
     rendered = await renderWithApp(plugin, {
       manifest,
       locales,
@@ -89,6 +89,7 @@ describe(`${manifest.id} activate`, () => {
     await vi.waitFor(() =>
       expect(rendered!.registered.hostProtocols().sort()).toEqual([
         "ard",
+        "moonlight",
         "rdp",
         "rustdesk",
         "telnet",
@@ -96,11 +97,18 @@ describe(`${manifest.id} activate`, () => {
       ]),
     );
     expect(rendered.registered.hostActions().map((a) => a.id)).toEqual(
-      expect.arrayContaining(["rdp", "vnc", "ard", "rustdesk", "telnet"]),
+      expect.arrayContaining([
+        "rdp",
+        "vnc",
+        "ard",
+        "rustdesk",
+        "moonlight",
+        "telnet",
+      ]),
     );
   });
 
-  it("lists RustDesk on a host saved with it, and Moonlight on none", async () => {
+  it("lists RustDesk and Moonlight only on a host saved with them", async () => {
     rendered = await renderWithApp(plugin, {
       manifest,
       locales,
@@ -109,7 +117,6 @@ describe(`${manifest.id} activate`, () => {
     await vi.waitFor(() =>
       expect(rendered!.registered.hostProtocols().length).toBeGreaterThan(0),
     );
-    expect(rendered.registered.hostProtocols()).not.toContain("moonlight");
     expect(rendered.registered.tabs()).toEqual(
       expect.arrayContaining(["rustdesk", "moonlight"]),
     );
@@ -122,8 +129,9 @@ describe(`${manifest.id} activate`, () => {
         .map((a) => a.id);
     expect(ids({ enableRustdesk: true })).toContain("rustdesk");
     expect(ids({})).not.toContain("rustdesk");
-    // Hosts saved with Moonlight keep it out of their menu.
-    expect(ids({ enableMoonlight: true })).not.toContain("moonlight");
+    // As 26.12 saved it.
+    expect(ids({ enableMoonlight: true })).toContain("moonlight");
+    expect(ids({})).not.toContain("moonlight");
   });
 
   it("offers no way in while an admin has turned it off", async () => {

@@ -27,10 +27,10 @@ import {
 } from "@/app-api";
 import { HostFeatureFields } from "@/settings/HostPluginSections";
 import { SectionCard } from "@/components/section-card";
-import { Pane } from "@/components/pane";
 import { isElectron } from "@/lib/electron";
 import { toast } from "sonner";
 import type { GuacamoleAppHandle } from "./GuacamoleApp";
+import type { MoonlightAppHandle } from "./MoonlightApp";
 import { editHostAction } from "@/components/connection/connection-status";
 import { GuacdCheck } from "./GuacdCheck";
 import {
@@ -54,17 +54,16 @@ import {
   hostRemoteOptions,
   isQuickConnectHost,
   protocolEnabled,
-  retiredProtocolEnabled,
   type Protocol,
   rdpDomain,
   type RemoteHostLogin,
-  type RetiredProtocol,
 } from "./host-remote";
 import { remoteDesktopForm } from "./remote-form";
 import { RemoteSessionsCard } from "./RemoteSessionsCard";
 
 // The session view, the display and the editor tabs load only when used.
 const GuacamoleApp = lazy(() => import("./GuacamoleApp"));
+const MoonlightApp = lazy(() => import("./MoonlightApp"));
 const GuacamoleDisplay = lazy(() =>
   import("./GuacamoleDisplay").then((m) => ({ default: m.GuacamoleDisplay })),
 );
@@ -87,6 +86,12 @@ const HostEditorTelnetTab = lazy(() =>
 const HostEditorRustdeskTab = lazy(() =>
   import("./HostEditorRustdeskTab").then((m) => ({
     default: m.HostEditorRustdeskTab,
+  })),
+);
+
+const HostEditorMoonlightTab = lazy(() =>
+  import("./HostEditorMoonlightTab").then((m) => ({
+    default: m.HostEditorMoonlightTab,
   })),
 );
 
@@ -173,6 +178,16 @@ const PROTOCOLS: {
     },
   },
   {
+    id: "moonlight",
+    titleKey: "hosts.tabMoonlight",
+    descriptionKey: "hosts.moonlightDescription",
+    paletteKey: "palette.connectMoonlight",
+    icon: PlayIcon,
+    priority: 31,
+    order: 118,
+    // No Quick Connect: the PC has to be picked and paired on a saved host.
+  },
+  {
     id: "telnet",
     titleKey: "hosts.tabTelnet",
     descriptionKey: "hosts.unencryptedShell",
@@ -183,22 +198,6 @@ const PROTOCOLS: {
     quickConnect: {},
   },
 ];
-
-/** Protocols Termix dropped. Old hosts keep their data and open to a message. */
-const RETIRED: {
-  id: RetiredProtocol;
-  titleKey: string;
-  icon: ComponentType<{ className?: string }>;
-}[] = [{ id: "moonlight", titleKey: "hosts.tabMoonlight", icon: PlayIcon }];
-
-function RetiredProtocolNotice() {
-  const { t } = useTranslation();
-  return (
-    <Pane className="flex h-full w-full items-center justify-center p-6 text-center text-normal text-fg-dim">
-      {t("remoteDesktop.retiredProtocol")}
-    </Pane>
-  );
-}
 
 function RemoteDesktopTab({
   tab,
@@ -223,6 +222,28 @@ function RemoteDesktopTab({
             : undefined
         }
       />
+    </Suspense>
+  );
+}
+
+function MoonlightTab({ tab, host, isVisible, handleRef, shell }: TabProps) {
+  return (
+    <Suspense fallback={null}>
+      <MoonlightApp
+        ref={handleRef as Ref<MoonlightAppHandle>}
+        hostId={String(host?.id ?? "")}
+        tabId={tab.id}
+        isVisible={isVisible}
+        onEditHost={editHostAction(shell, host?.id)}
+      />
+    </Suspense>
+  );
+}
+
+function MoonlightStandalone({ hostId }: StandaloneViewProps) {
+  return (
+    <Suspense fallback={null}>
+      <MoonlightApp hostId={hostId} />
     </Suspense>
   );
 }
@@ -412,6 +433,28 @@ function RustdeskSection(props: HostEditorSectionProps) {
   );
 }
 
+function MoonlightSection(props: HostEditorSectionProps) {
+  const { form, setField } = remoteDesktopForm(props);
+  const host = props.form as {
+    ip?: string;
+    connectionOrigin?: "local" | "remote" | null;
+  };
+  return (
+    <>
+      <HostEditorMoonlightTab
+        basic={isBasic(props)}
+        form={form}
+        setField={setField}
+        address={String(host?.ip ?? "").trim()}
+        connectionOrigin={host?.connectionOrigin}
+      />
+      {isAdvanced(props) && (
+        <HostToolbarCard form={form} setField={setField} buttons={false} />
+      )}
+    </>
+  );
+}
+
 /**
  * The defaults editor's remote desktop section: the display settings and the
  * toolbar, which every host follows unless its own guacd settings say
@@ -435,6 +478,7 @@ const SECTIONS: Record<Protocol, ComponentType<HostEditorSectionProps>> = {
   vnc: VncSection,
   ard: ArdSection,
   rustdesk: RustdeskSection,
+  moonlight: MoonlightSection,
   telnet: TelnetSection,
 };
 
@@ -494,7 +538,10 @@ function registerHostSurfaces(app: TermixApp): void {
       defaultPort: DEFAULT_PORT[protocol.id],
       titleKey: protocol.titleKey,
       descriptionKey: protocol.descriptionKey,
-      connectionOriginNoteKey: "hosts.connectionOriginGuacamoleNote",
+      connectionOriginNoteKey:
+        protocol.id === "moonlight"
+          ? "hosts.connectionOriginMoonlightNote"
+          : "hosts.connectionOriginGuacamoleNote",
       icon: protocol.icon,
       order: protocol.order,
       quickConnect: protocol.quickConnect,
@@ -537,7 +584,6 @@ function registerHostSurfaces(app: TermixApp): void {
     });
   }
 
-  // Old hosts still list their dropped protocol and open to a plain message.
   app.registerHostEditorSection({
     id: "remote-desktop-display",
     group: "top",
@@ -615,7 +661,8 @@ export function activate(app: TermixApp): void {
   });
 
   for (const protocol of PROTOCOLS) {
-    app.registerTab(protocol.id, RemoteDesktopTab, {
+    const moonlight = protocol.id === "moonlight";
+    app.registerTab(protocol.id, moonlight ? MoonlightTab : RemoteDesktopTab, {
       icon: protocol.icon,
       titleKey: protocol.titleKey,
       requiresHost: true,
@@ -624,21 +671,9 @@ export function activate(app: TermixApp): void {
       session: true,
       restore: (host) => protocolEnabled(host, protocol.id),
       activityTypes: [protocol.id],
-      standalone: RemoteDesktopStandalone,
-      preload: () => import("./GuacamoleApp"),
-    });
-  }
-
-  // Saved tabs and links for dropped protocols still open, to a message.
-  for (const protocol of RETIRED) {
-    app.registerTab(protocol.id, RetiredProtocolNotice, {
-      icon: protocol.icon,
-      titleKey: protocol.titleKey,
-      requiresHost: true,
-      noHostMessageKey: "remoteDesktop.noHostSelected",
-      persistent: true,
-      restore: (host) => retiredProtocolEnabled(host, protocol.id),
-      standalone: RetiredProtocolNotice,
+      standalone: moonlight ? MoonlightStandalone : RemoteDesktopStandalone,
+      preload: () =>
+        moonlight ? import("./MoonlightApp") : import("./GuacamoleApp"),
     });
   }
 

@@ -187,6 +187,8 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
   const monitors = displays?.list ?? [];
 
   const fitsSession = (item: ToolbarItemInfo) => {
+    // The stream page takes its own input, so no button here can reach it.
+    if (protocol === "moonlight") return false;
     if (item.protocols && !item.protocols.includes(protocol)) return false;
     if (item.id === "files") return hasFilesystem && !!onToggleFileBrowser;
     if (item.id === "monitors") return monitors.length > 1;

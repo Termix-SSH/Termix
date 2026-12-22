@@ -4971,7 +4971,6 @@
           "monitor": "Monitor {{number}}"
         },
         "disabled": "Remote Desktop este dezactivat. Un administrator îl poate activa în Setări.",
-        "retiredProtocol": "Termix nu mai suportă acest tip de conexiune. Gazda și celelalte conexiuni ale sale funcționează încă.",
         "rustdesk": {
           "videoUnsupported": "Acest browser nu poate reda video RustDesk. Folosește o versiune recentă de Chrome, Edge, Firefox sau Safari.",
           "passwordTitle": "Parola RustDesk",
@@ -5182,6 +5181,42 @@
           "relayServerPlaceholder": "Același ca serverul ID",
           "key": "Cheie",
           "keyDesc": "Cheia publică a serverului tău RustDesk, din id_ed25519.pub."
+        },
+        "moonlightDescription": "Streaming cu latență redusă de la un PC Sunshine",
+        "moonlight": {
+          "pc": "PC",
+          "choosePc": "Alege un PC",
+          "pcLabel": "{{name}} ({{state}})",
+          "notPaired": "neasociat",
+          "offline": "offline",
+          "refresh": "Reîmprospătează",
+          "addPc": "Adaugă această gazdă în Moonlight Web",
+          "pair": "Asociază",
+          "pairDesc": "Acest PC trebuie asociat cu Moonlight Web o singură dată.",
+          "pinTitle": "PIN {{pin}}",
+          "pinDesc": "Deschide interfața web Sunshine pe PC, mergi la PIN și introdu acest PIN.",
+          "pairFailed": "Asocierea a eșuat. Verifică PIN-ul și încearcă din nou.",
+          "pairExpired": "Asocierea a expirat. Încearcă din nou.",
+          "noSetUpAccess": "Cere unui administrator să adauge și să asocieze acest PC.",
+          "app": "Aplicație",
+          "firstApp": "Prima aplicație",
+          "bitrate": "Rata de biți (kbps)",
+          "bitrateDesc": "Lăsați la 0 pentru a folosi valoarea implicită a Moonlight Web.",
+          "fps": "Rata de cadre",
+          "fpsDesc": "Lăsați la 0 pentru a folosi valoarea implicită a Moonlight Web.",
+          "transport": "Transport",
+          "transportDesc": "WebRTC are cea mai mică latență. WebSockets funcționează pe rețelele care blochează WebRTC.",
+          "transportAuto": "Automat",
+          "transportWebrtc": "WebRTC",
+          "transportWebsocket": "WebSockets",
+          "notConfigured": "Un administrator trebuie să configureze serverul Moonlight Web în setările Remote Desktop.",
+          "loading": "Se pregătește fluxul",
+          "noH264": "Acest browser nu poate reda video H.264. Dacă fluxul nu pornește, folosiți Chrome, Edge sau aplicația desktop Termix, sau activați HEVC sau AV1 în Sunshine.",
+          "errorRecordingRequired": "Înregistrarea este obligatorie pe acest gazdă, iar fluxurile Moonlight nu pot fi înregistrate.",
+          "errorNotLinked": "Niciun PC nu este legat. Alegeți unul în editorul de gazde.",
+          "errorNotPaired": "Acest PC nu este încă asociat. Asociați-l în editorul de gazde.",
+          "errorOffline": "PC-ul este offline sau Sunshine nu rulează.",
+          "errorNoApps": "Sunshine nu are aplicații de deschis pe acest PC."
         }
       },
       "onboarding": {
@@ -5292,6 +5327,25 @@
           "rustdeskKey": {
             "label": "Cheia serverului RustDesk",
             "description": "Cheia publică a serverului dvs. RustDesk, din id_ed25519.pub. Necesară cu propriul server."
+          },
+          "moonlightUrl": {
+            "label": "Adresa Moonlight Web",
+            "placeholder": "http://moonlight.example.com:8080"
+          },
+          "moonlightPublicUrl": {
+            "label": "Adresa publică Moonlight Web"
+          },
+          "moonlightUsername": {
+            "label": "Numele de utilizator Moonlight Web",
+            "description": "O autentificare de administrator pe Moonlight Web. Termix o folosește pentru a lista, adăuga și asocia PC-uri."
+          },
+          "moonlightPassword": {
+            "label": "Parola Moonlight Web",
+            "description": "Parola pentru acea autentificare."
+          },
+          "moonlightIgnoreCert": {
+            "label": "Ignoră certificatul Moonlight Web",
+            "description": "Activați pentru un certificat semnat de sine stătător pe Moonlight Web."
           }
         },
         "host": {
@@ -5413,7 +5467,8 @@
         "connectVnc": "Conectează-te cu VNC",
         "connectTelnet": "Conectează-te cu Telnet",
         "connectArd": "Conectează-te cu Apple Remote Desktop",
-        "connectRustdesk": "Conectează-te cu RustDesk"
+        "connectRustdesk": "Conectează-te cu RustDesk",
+        "connectMoonlight": "Conectare cu Moonlight"
       },
       "permissions": {
         "sessions": {
@@ -5423,6 +5478,10 @@
         "monitor": {
           "title": "Supravegherea sesiunilor de desktop remote ale tuturor utilizatorilor",
           "description": "Permite altor funcții, cum ar fi Înregistrarea sesiunilor, să listeze, să supravegheze și să încheie sesiunile RDP, VNC și Telnet ale fiecărui utilizator."
+        },
+        "moonlight": {
+          "title": "Configurarea PC-urilor Moonlight",
+          "description": "Adăugarea PC-urilor Sunshine în Moonlight Web și asocierea acestora, folosind datele de autentificare salvate pentru Moonlight Web."
         }
       },
       "errors": {

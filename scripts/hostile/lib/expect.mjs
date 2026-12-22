@@ -229,12 +229,56 @@ export const SUPPLY = {
 };
 
 /**
- * Supply chain attacks a real server can't be set up for: the root keys are
- * compiled in, so no test key may sign a chain a server trusts. These run
- * through the real download and install code in process instead. Each names
- * its test; hostile.test.ts checks the test is still there.
+ * Attacks a real server can't be set up for here. For supply chain ones the
+ * root keys are compiled in, so no test key may sign a chain a server trusts.
+ * A proxied page needs the other server behind it. These run through the real
+ * code in process instead. Each names its test; hostile.test.ts checks the test is still there.
  */
 export const IN_PROCESS = {
+  "page-proxy.same-origin": {
+    file: "src/backend/tests/http/page-proxy/forward.test.ts",
+    test: "answers in a sandbox, with no upstream cookie or policy",
+  },
+  "page-proxy.refusal-same-origin": {
+    file: "src/backend/tests/http/page-proxy/forward.test.ts",
+    test: "sandboxes every refusal too",
+  },
+  "page-proxy.login-upstream": {
+    file: "src/backend/tests/http/page-proxy/forward.test.ts",
+    test: "sends Termix's login there, never the browser's",
+  },
+  "page-proxy.other-server": {
+    file: "src/backend/tests/http/page-proxy/forward.test.ts",
+    test: "can not be sent to another server by its path",
+  },
+  "page-proxy.redirect": {
+    file: "src/backend/tests/http/page-proxy/forward.test.ts",
+    test: "does not follow or pass on a redirect",
+  },
+  "page-proxy.socket-other-target": {
+    file: "src/backend/tests/http/page-proxy/forward.test.ts",
+    test: "closes when the first message names something else",
+  },
+  "page-proxy.socket-ticket": {
+    file: "src/backend/tests/http/page-proxy/forward.test.ts",
+    test: "needs a good ticket and the permission",
+  },
+  "page-proxy.after-logout": {
+    file: "src/backend/tests/http/page-proxy/tickets.test.ts",
+    test: "ends with the login that asked for it, closing its sockets",
+  },
+  "moonlight.other-stream": {
+    file: "src/backend/tests/features/remote-desktop/moonlight/stream-page.test.ts",
+    test: "lets a page change only the stream it started",
+  },
+  "moonlight.fake-message": {
+    file: "src/ui/tests/features/remote-desktop/moonlight-embed.test.ts",
+    test: "ignores other frames, origins and messages",
+  },
+  "moonlight.frame-sandbox": {
+    file: "src/ui/tests/features/remote-desktop/moonlight-ui.test.tsx",
+    test: "frames the stream in a sandbox without the shell's origin",
+  },
   "settings.bad-server-theme": {
     file: "src/backend/tests/database/routes/look.test.ts",
     test: "refuse bad ids, bad files and more than 20",

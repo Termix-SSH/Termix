@@ -5000,7 +5000,6 @@
           "monitor": "Monitor {{number}}"
         },
         "disabled": "Remote Desktop is turned off. An admin can turn it on in Settings.",
-        "retiredProtocol": "Termix no longer supports this connection type. The host and its other connections still work.",
         "rustdesk": {
           "videoUnsupported": "This browser can not play RustDesk video. Use a recent Chrome, Edge, Firefox or Safari.",
           "passwordTitle": "RustDesk password",
@@ -5215,7 +5214,58 @@
           "keyDesc": "The public key of your RustDesk server, from id_ed25519.pub.",
           "quickAddress": "RustDesk ID or address",
           "quickAddressHint": "An address connects by direct IP"
-        }
+        },
+        "moonlightDescription": "Low latency streaming from a Sunshine PC",
+        "moonlight": {
+          "pc": "PC",
+          "choosePc": "Choose a PC",
+          "pcLabel": "{{name}} ({{state}})",
+          "notPaired": "not paired",
+          "offline": "offline",
+          "refresh": "Refresh",
+          "addPc": "Add this host to Moonlight Web",
+          "pair": "Pair",
+          "pairDesc": "This PC has to be paired with Moonlight Web once.",
+          "pinTitle": "PIN {{pin}}",
+          "pinDesc": "Open the Sunshine web UI on the PC, go to PIN, and enter this PIN.",
+          "pairFailed": "Pairing failed. Check the PIN and try again.",
+          "pairExpired": "Pairing timed out. Try again.",
+          "noSetUpAccess": "Ask an admin to add and pair this PC.",
+          "app": "App",
+          "firstApp": "First app",
+          "bitrate": "Bitrate (kbps)",
+          "bitrateDesc": "Leave at 0 to use the Moonlight Web default.",
+          "fps": "Frame rate",
+          "fpsDesc": "Leave at 0 to use the Moonlight Web default.",
+          "transport": "Transport",
+          "transportDesc": "WebRTC has the lowest delay. WebSockets work on networks that block it.",
+          "transportAuto": "Auto",
+          "transportWebrtc": "WebRTC",
+          "transportWebsocket": "WebSockets",
+          "notConfigured": "An admin has to set up the Moonlight Web server in the Remote Desktop settings.",
+          "loading": "Getting the stream ready",
+          "noH264": "This browser can't play H.264 video. If the stream won't start, use Chrome, Edge or the Termix desktop app, or turn on HEVC or AV1 in Sunshine.",
+          "errorRecordingRequired": "Recording is required on this host, and Moonlight streams can't be recorded.",
+          "errorNotLinked": "No PC is linked. Pick one in the host editor.",
+          "errorNotPaired": "This PC is not paired yet. Pair it in the host editor.",
+          "errorOffline": "The PC is offline, or Sunshine is not running.",
+          "errorNoApps": "Sunshine has no apps to open on this PC.",
+          "pcDesc": "The Sunshine PC to stream, from the list in Moonlight Web.",
+          "savedPc": "Saved PC ({{id}})",
+          "savedApp": "Saved app ({{id}})",
+          "newPc": "Not in the list?",
+          "addPcDesc": "Adds {{address}} on port {{port}} for every Moonlight Web user.",
+          "pairLabel": "Pairing",
+          "portDesc": "Used when this host is added to Moonlight Web.",
+          "opening": "Opening {{app}}",
+          "ended": "The stream ended.",
+          "frameTitle": "Moonlight stream of {{host}}",
+          "errorBadLogin": "Moonlight Web refused the login saved in the Remote Desktop settings.",
+          "errorUnreachable": "Moonlight Web did not answer. Check that it is running and that its address in the Remote Desktop settings is right.",
+          "errorNeedsAdmin": "The saved Moonlight Web login has to be an admin there.",
+          "errorRefused": "Moonlight Web refused the request. The server log says more."
+        },
+        "connectionOriginMoonlightNote": "Moonlight streams go through your linked server by default, since Moonlight Web is set up there."
       },
       "onboarding": {
         "guacdTitle": "Set up remote desktop",
@@ -5325,6 +5375,26 @@
           "rustdeskKey": {
             "label": "RustDesk server key",
             "description": "The public key of your RustDesk server, from id_ed25519.pub. Needed with your own server."
+          },
+          "moonlightUrl": {
+            "label": "Moonlight Web address",
+            "placeholder": "http://moonlight.example.com:8080",
+            "about": "Your own Moonlight Web server, for streaming from Sunshine PCs. Everyone who can open remote desktop sessions can stream any PC paired there."
+          },
+          "moonlightPublicUrl": {
+            "label": "Moonlight Web public address"
+          },
+          "moonlightUsername": {
+            "label": "Moonlight Web username",
+            "description": "An admin login on Moonlight Web. Termix uses it to list, add and pair PCs."
+          },
+          "moonlightPassword": {
+            "label": "Moonlight Web password",
+            "description": "The password for that login."
+          },
+          "moonlightIgnoreCert": {
+            "label": "Ignore Moonlight Web certificate",
+            "description": "Turn on for a self-signed certificate on Moonlight Web."
           }
         },
         "host": {
@@ -5446,7 +5516,8 @@
         "connectVnc": "Connect with VNC",
         "connectTelnet": "Connect with Telnet",
         "connectArd": "Connect with Apple Remote Desktop",
-        "connectRustdesk": "Connect with RustDesk"
+        "connectRustdesk": "Connect with RustDesk",
+        "connectMoonlight": "Connect with Moonlight"
       },
       "permissions": {
         "sessions": {
@@ -5456,6 +5527,10 @@
         "monitor": {
           "title": "Watch everyone's remote desktop sessions",
           "description": "Lets other features, such as Session Recording, list, watch and end the RDP, VNC and Telnet sessions of every user."
+        },
+        "moonlight": {
+          "title": "Set up Moonlight PCs",
+          "description": "Add Sunshine PCs to Moonlight Web and pair them, using the saved Moonlight Web login."
         }
       },
       "errors": {

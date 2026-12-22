@@ -4971,7 +4971,6 @@
           "monitor": "Monitors {{number}}"
         },
         "disabled": "Tālvadības darbvirsma ir izslēgta. Administrators to var ieslēgt Iestatījumos.",
-        "retiredProtocol": "Termix vairs neatbalsta šo savienojuma veidu. Hosts un tā pārējie savienojumi joprojām darbojas.",
         "rustdesk": {
           "videoUnsupported": "Šis pārlūks neatbalsta RustDesk video atskaņošanu. Izmantojiet jaunu Chrome, Edge, Firefox vai Safari versiju.",
           "passwordTitle": "RustDesk parole",
@@ -5182,6 +5181,42 @@
           "relayServerPlaceholder": "Tāds pats kā ID serveris",
           "key": "Atslēga",
           "keyDesc": "Jūsu RustDesk servera publiskā atslēga no id_ed25519.pub."
+        },
+        "moonlightDescription": "Zema aizkaves straumēšana no Sunshine PC",
+        "moonlight": {
+          "pc": "Dators",
+          "choosePc": "Izvēlieties datoru",
+          "pcLabel": "{{name}} ({{state}})",
+          "notPaired": "nesasaistīts",
+          "offline": "bezsaistē",
+          "refresh": "Atsvaidzināt",
+          "addPc": "Pievienot šo hostu Moonlight Web",
+          "pair": "Sasaistīt",
+          "pairDesc": "Šis dators ir jāsaista ar Moonlight Web vienreiz.",
+          "pinTitle": "PIN {{pin}}",
+          "pinDesc": "Atveriet Sunshine tīmekļa saskarni datorā, dodieties uz PIN un ievadiet šo PIN.",
+          "pairFailed": "Saistīšana neizdevās. Pārbaudiet PIN un mēģiniet vēlreiz.",
+          "pairExpired": "Saistīšanas laiks ir beidzies. Mēģiniet vēlreiz.",
+          "noSetUpAccess": "Lūdziet administratoru pievienot un saistīt šo datoru.",
+          "app": "Lietotne",
+          "firstApp": "Pirmā lietotne",
+          "bitrate": "Bitu ātrums (kbps)",
+          "bitrateDesc": "Atstājiet 0, lai izmantotu Moonlight Web noklusējumu.",
+          "fps": "Kadru ātrums",
+          "fpsDesc": "Atstājiet 0, lai izmantotu Moonlight Web noklusējumu.",
+          "transport": "Pārraides protokols",
+          "transportDesc": "WebRTC nodrošina vismazāko aizkavi. WebSockets darbojas tīklos, kas bloķē WebRTC.",
+          "transportAuto": "Automātiski",
+          "transportWebrtc": "WebRTC",
+          "transportWebsocket": "WebSockets",
+          "notConfigured": "Administratoram ir jāiestata Moonlight Web serveris Tālvadības darbvirsmas iestatījumos.",
+          "loading": "Sagatavo straumi",
+          "noH264": "Šis pārlūks nespēj atskaņot H.264 video. Ja straume nesaistās, izmantojiet Chrome, Edge vai Termix darbvirsmas lietotni, vai ieslēdziet HEVC vai AV1 Sunshine.",
+          "errorRecordingRequired": "Šajā datorā ir obligāta ierakstīšana, bet Moonlight straumes nevar ierakstīt.",
+          "errorNotLinked": "Nav saistīts neviens dators. Izvēlieties vienu datoru redaktora logā.",
+          "errorNotPaired": "Šis dators vēl nav saistīts. Saistiet to datoru redaktora logā.",
+          "errorOffline": "Dators ir bezsaistē vai Sunshine nedarbojas.",
+          "errorNoApps": "Sunshine šajā datorā nav nevienas lietojumprogrammas, ko atvērt."
         }
       },
       "onboarding": {
@@ -5292,6 +5327,25 @@
           "rustdeskKey": {
             "label": "RustDesk servera atslēga",
             "description": "Jūsu RustDesk servera publiskā atslēga no id_ed25519.pub. Nepieciešama, ja izmantojat savu serveri."
+          },
+          "moonlightUrl": {
+            "label": "Moonlight Web adrese",
+            "placeholder": "http://moonlight.example.com:8080"
+          },
+          "moonlightPublicUrl": {
+            "label": "Moonlight Web publiskā adrese"
+          },
+          "moonlightUsername": {
+            "label": "Moonlight Web lietotājvārds",
+            "description": "Administratora pieteikšanās Moonlight Web. Termix to izmanto datoru sarakstīšanai, pievienošanai un sinhronizēšanai."
+          },
+          "moonlightPassword": {
+            "label": "Moonlight Web parole",
+            "description": "Parole šim pieteikumam."
+          },
+          "moonlightIgnoreCert": {
+            "label": "Ignorēt Moonlight Web sertifikātu",
+            "description": "Ieslēdziet, lai Moonlight Web izmantotu pašparakstītu sertifikātu."
           }
         },
         "host": {
@@ -5413,7 +5467,8 @@
         "connectVnc": "Savienoties ar VNC",
         "connectTelnet": "Savienoties ar Telnet",
         "connectArd": "Savienot ar Apple Remote Desktop",
-        "connectRustdesk": "Savienoties ar RustDesk"
+        "connectRustdesk": "Savienoties ar RustDesk",
+        "connectMoonlight": "Savienot ar Moonlight"
       },
       "permissions": {
         "sessions": {
@@ -5423,6 +5478,10 @@
         "monitor": {
           "title": "Apskatīt visu attālināto darbvietu sesijas",
           "description": "Ļauj citām funkcijām, piemēram, Sesijas ierakstīšanai, uzskaitīt, apskatīt un izbeigt visu lietotāju RDP, VNC un Telnet sesijas."
+        },
+        "moonlight": {
+          "title": "Iestatīt Moonlight datorus",
+          "description": "Pievienot Sunshine datorus Moonlight Web un tos sapārot, izmantojot saglabātos Moonlight Web pieteikšanās datus."
         }
       },
       "errors": {

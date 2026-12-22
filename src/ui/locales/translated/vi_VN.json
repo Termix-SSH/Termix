@@ -4747,7 +4747,6 @@
           "monitor": "Màn hình {{number}}"
         },
         "disabled": "Màn hình từ xa đang bị tắt. Quản trị viên có thể bật tính năng này trong Cài đặt.",
-        "retiredProtocol": "Termix không còn hỗ trợ loại kết nối này. Máy chủ và các kết nối khác của nó vẫn hoạt động bình thường.",
         "rustdesk": {
           "videoUnsupported": "Trình duyệt này không thể phát video RustDesk. Hãy dùng Chrome, Edge, Firefox hoặc Safari phiên bản mới nhất.",
           "passwordTitle": "Mật khẩu RustDesk",
@@ -4958,6 +4957,42 @@
           "relayServerPlaceholder": "Giống như máy chủ ID",
           "key": "Khóa",
           "keyDesc": "Khóa công khai của máy chủ RustDesk, lấy từ file id_ed25519.pub."
+        },
+        "moonlightDescription": "Truyền phát độ trễ thấp từ PC chạy Sunshine",
+        "moonlight": {
+          "pc": "PC",
+          "choosePc": "Chọn một PC",
+          "pcLabel": "{{name}} ({{state}})",
+          "notPaired": "chưa ghép nối",
+          "offline": "ngoại tuyến",
+          "refresh": "Làm mới",
+          "addPc": "Thêm máy chủ này vào Moonlight Web",
+          "pair": "Ghép nối",
+          "pairDesc": "PC này cần được ghép nối với Moonlight Web một lần.",
+          "pinTitle": "Mã PIN {{pin}}",
+          "pinDesc": "Mở giao diện web của Sunshine trên PC, vào mục PIN và nhập mã PIN này.",
+          "pairFailed": "Ghép nối thất bại. Vui lòng kiểm tra mã PIN và thử lại.",
+          "pairExpired": "Hết thời gian ghép nối. Vui lòng thử lại.",
+          "noSetUpAccess": "Yêu cầu quản trị viên thêm và ghép nối PC này.",
+          "app": "Ứng dụng",
+          "firstApp": "Ứng dụng đầu tiên",
+          "bitrate": "Tốc độ bit (kbps)",
+          "bitrateDesc": "Để ở 0 để sử dụng mặc định của Moonlight Web.",
+          "fps": "Tốc độ khung hình",
+          "fpsDesc": "Để ở 0 để sử dụng mặc định của Moonlight Web.",
+          "transport": "Giao thức truyền tải",
+          "transportDesc": "WebRTC có độ trễ thấp nhất. WebSockets hoạt động trên các mạng chặn WebRTC.",
+          "transportAuto": "Tự động",
+          "transportWebrtc": "WebRTC",
+          "transportWebsocket": "WebSockets",
+          "notConfigured": "Quản trị viên cần thiết lập máy chủ Moonlight Web trong cài đặt Remote Desktop.",
+          "loading": "Đang chuẩn bị luồng phát",
+          "noH264": "Trình duyệt này không thể phát video H.264. Nếu luồng không khởi động được, hãy dùng Chrome, Edge hoặc ứng dụng Termix trên máy tính, hoặc bật HEVC hoặc AV1 trong Sunshine.",
+          "errorRecordingRequired": "Việc ghi lại là bắt buộc trên host này, và luồng Moonlight không thể được ghi lại.",
+          "errorNotLinked": "Chưa liên kết với PC nào. Hãy chọn một trong trình chỉnh sửa host.",
+          "errorNotPaired": "PC này chưa được ghép đôi. Hãy ghép đôi nó trong trình chỉnh sửa host.",
+          "errorOffline": "PC đang ngoại tuyến, hoặc Sunshine không chạy.",
+          "errorNoApps": "Sunshine không có ứng dụng nào để mở trên PC này."
         }
       },
       "onboarding": {
@@ -5068,6 +5103,25 @@
           "rustdeskKey": {
             "label": "Khóa máy chủ RustDesk",
             "description": "Khóa công khai của máy chủ RustDesk của bạn, từ id_ed25519.pub. Cần thiết khi sử dụng máy chủ riêng."
+          },
+          "moonlightUrl": {
+            "label": "Địa chỉ Moonlight Web",
+            "placeholder": "http://moonlight.example.com:8080"
+          },
+          "moonlightPublicUrl": {
+            "label": "Địa chỉ công khai của Moonlight Web"
+          },
+          "moonlightUsername": {
+            "label": "Tên đăng nhập Moonlight Web",
+            "description": "Tài khoản quản trị viên trên Moonlight Web. Termix sử dụng nó để liệt kê, thêm và ghép đôi PC."
+          },
+          "moonlightPassword": {
+            "label": "Mật khẩu Moonlight Web",
+            "description": "Mật khẩu cho tài khoản đó."
+          },
+          "moonlightIgnoreCert": {
+            "label": "Bỏ qua chứng chỉ Moonlight Web",
+            "description": "Bật lên nếu Moonlight Web sử dụng chứng chỉ tự ký."
           }
         },
         "host": {
@@ -5189,7 +5243,8 @@
         "connectVnc": "Kết nối với VNC",
         "connectTelnet": "Kết nối với Telnet",
         "connectArd": "Kết nối với Apple Remote Desktop",
-        "connectRustdesk": "Kết nối với RustDesk"
+        "connectRustdesk": "Kết nối với RustDesk",
+        "connectMoonlight": "Kết nối với Moonlight"
       },
       "permissions": {
         "sessions": {
@@ -5199,6 +5254,10 @@
         "monitor": {
           "title": "Giám sát các phiên máy tính từ xa của mọi người",
           "description": "Cho phép các tính năng khác, chẳng hạn như Ghi lại phiên, liệt kê, xem và kết thúc các phiên RDP, VNC và Telnet của tất cả người dùng."
+        },
+        "moonlight": {
+          "title": "Thiết lập máy tính Moonlight",
+          "description": "Thêm máy tính Sunshine vào Moonlight Web và ghép nối chúng, sử dụng thông tin đăng nhập Moonlight Web đã lưu."
         }
       },
       "errors": {

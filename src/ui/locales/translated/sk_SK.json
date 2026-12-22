@@ -5083,7 +5083,6 @@
           "monitor": "Monitor {{number}}"
         },
         "disabled": "Vzdialená plocha je vypnutá. Správca ju môže zapnúť v Nastaveniach.",
-        "retiredProtocol": "Termix už nepodporuje tento typ pripojenia. Hostiteľ a jeho ostatné pripojenia stále fungujú.",
         "rustdesk": {
           "videoUnsupported": "Tento prehliadač nepodporuje prehrávanie videa RustDesk. Použite najnovšiu verziu Chrome, Edge, Firefox alebo Safari.",
           "passwordTitle": "Heslo RustDesk",
@@ -5294,6 +5293,42 @@
           "relayServerPlaceholder": "Rovnaký ako ID server",
           "key": "Kľúč",
           "keyDesc": "Verejný kľúč vášho servera RustDesk, z súboru id_ed25519.pub."
+        },
+        "moonlightDescription": "Streamovanie s nízkou latenciou z PC so Sunshine",
+        "moonlight": {
+          "pc": "PC",
+          "choosePc": "Vybrať PC",
+          "pcLabel": "{{name}} ({{state}})",
+          "notPaired": "nespárované",
+          "offline": "mimo siete",
+          "refresh": "Obnoviť",
+          "addPc": "Pridať tento hostiteľ do Moonlight Web",
+          "pair": "Spárovať",
+          "pairDesc": "Toto PC sa musí raz spárovať s Moonlight Web.",
+          "pinTitle": "PIN {{pin}}",
+          "pinDesc": "Otvorte webové rozhranie Sunshine na PC, prejdite na sekciu PIN a zadajte tento PIN.",
+          "pairFailed": "Spárovanie zlyhalo. Skontrolujte PIN a skúste to znova.",
+          "pairExpired": "Časový limit spárovania vypršal. Skúste to znova.",
+          "noSetUpAccess": "Požiadajte správcu, aby toto PC pridal a spároval.",
+          "app": "Aplikácia",
+          "firstApp": "Prvá aplikácia",
+          "bitrate": "Rýchlosť prenosu (kbps)",
+          "bitrateDesc": "Nechajte na 0 pre použitie predvolenej hodnoty Moonlight Web.",
+          "fps": "Snímková frekvencia",
+          "fpsDesc": "Nechajte na 0 pre použitie predvolenej hodnoty Moonlight Web.",
+          "transport": "Protokol prenosu",
+          "transportDesc": "WebRTC má najnižšiu odozvu. WebSockets fungujú v sieťach, ktoré WebRTC blokujú.",
+          "transportAuto": "Automaticky",
+          "transportWebrtc": "WebRTC",
+          "transportWebsocket": "WebSockets",
+          "notConfigured": "Správca musí nastaviť server Moonlight Web v nastaveniach vzdialenej plochy.",
+          "loading": "Príprava streamu",
+          "noH264": "Tento prehliadač nepodporuje prehrávanie videa H.264. Ak sa stream nespustí, použite Chrome, Edge alebo desktopovú aplikáciu Termix, alebo povoľte HEVC alebo AV1 v Sunshine.",
+          "errorRecordingRequired": "Na tomto hostiteľovi je povinné nahrávanie, ale streamy Moonlight nemožno nahrávať.",
+          "errorNotLinked": "Žiadny počítač nie je prepojený. Vyberte jeden v editore hostiteľa.",
+          "errorNotPaired": "Tento počítač ešte nie je spárovaný. Spárujte ho v editore hostiteľa.",
+          "errorOffline": "Počítač je offline alebo nie je spustený Sunshine.",
+          "errorNoApps": "Sunshine nemá na tomto počítači žiadne aplikácie na otvorenie."
         }
       },
       "onboarding": {
@@ -5404,6 +5439,25 @@
           "rustdeskKey": {
             "label": "Kľúč servera RustDesk",
             "description": "Verejný kľúč vášho servera RustDesk z id_ed25519.pub. Vyžaduje sa pri vlastnom serveri."
+          },
+          "moonlightUrl": {
+            "label": "Adresa Moonlight Web",
+            "placeholder": "http://moonlight.example.com:8080"
+          },
+          "moonlightPublicUrl": {
+            "label": "Verejná adresa Moonlight Web"
+          },
+          "moonlightUsername": {
+            "label": "Meno používateľa Moonlight Web",
+            "description": "Prihlasovacie meno správcu na Moonlight Web. Termix ho používa na zoznamovanie, pridávanie a spárovanie počítačov."
+          },
+          "moonlightPassword": {
+            "label": "Heslo Moonlight Web",
+            "description": "Heslo pre toto prihlasovacie meno."
+          },
+          "moonlightIgnoreCert": {
+            "label": "Ignorovať certifikát Moonlight Web",
+            "description": "Povoľte pre samopodpísaný certifikát na Moonlight Web."
           }
         },
         "host": {
@@ -5525,7 +5579,8 @@
         "connectVnc": "Pripojiť cez VNC",
         "connectTelnet": "Pripojiť cez Telnet",
         "connectArd": "Pripojiť cez Apple Remote Desktop",
-        "connectRustdesk": "Pripojiť cez RustDesk"
+        "connectRustdesk": "Pripojiť cez RustDesk",
+        "connectMoonlight": "Pripojiť pomocou Moonlight"
       },
       "permissions": {
         "sessions": {
@@ -5535,6 +5590,10 @@
         "monitor": {
           "title": "Sledovať vzdialené relácie všetkých používateľov",
           "description": "Umožňuje ostatným funkciám, ako je Napájanie relácií, zoznamovať, sledovať a ukončovať relácie RDP, VNC a Telnet všetkých používateľov."
+        },
+        "moonlight": {
+          "title": "Nastaviť počítače Moonlight",
+          "description": "Pridajte počítače Sunshine do Moonlight Web a spárujte ich pomocou uloženého prihlásenia Moonlight Web."
         }
       },
       "errors": {

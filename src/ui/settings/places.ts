@@ -467,6 +467,10 @@ export const PLACES: PlaceDef[] = [
           "rustdeskIdServer",
           "rustdeskRelayServer",
           "rustdeskKey",
+          "moonlightUrl",
+          "moonlightUsername",
+          "moonlightPassword",
+          "moonlightIgnoreCert",
         ],
       },
       {

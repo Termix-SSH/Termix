@@ -58,7 +58,7 @@ const tabTypes = (host: ReturnType<typeof quickHost>) =>
   quickConnectTargets(listHostActions(), host).map((action) => action.tabType);
 
 describe("Quick Connect protocols", () => {
-  it("offers every protocol a saved host can switch on", () => {
+  it("offers every protocol that works without a saved host", () => {
     const ids = listHostProtocols().map((entry) => entry.id);
     expect(ids).toEqual(
       expect.arrayContaining([
@@ -75,7 +75,8 @@ describe("Quick Connect protocols", () => {
     const missing = listHostProtocols()
       .filter((entry) => !entry.quickConnect)
       .map((entry) => entry.id);
-    expect(missing).toEqual([]);
+    // Moonlight needs a PC picked and paired on a saved host first.
+    expect(missing).toEqual(["moonlight"]);
   });
 
   it("opens a terminal and files for SSH", () => {

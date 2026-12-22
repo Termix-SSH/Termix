@@ -4747,7 +4747,6 @@
           "monitor": "Monitor {{number}}"
         },
         "disabled": "Remote Desktop dimatikan. Admin boleh menghidupkannya dalam Tetapan.",
-        "retiredProtocol": "Termix tidak lagi menyokong jenis sambungan ini. Host dan sambungan lain masih berfungsi.",
         "rustdesk": {
           "videoUnsupported": "Pelayar ini tidak dapat memainkan video RustDesk. Gunakan Chrome, Edge, Firefox atau Safari terkini.",
           "passwordTitle": "Kata laluan RustDesk",
@@ -4958,6 +4957,42 @@
           "relayServerPlaceholder": "Sama seperti pelayan ID",
           "key": "Kunci",
           "keyDesc": "Kunci awam pelayan RustDesk anda, dari id_ed25519.pub."
+        },
+        "moonlightDescription": "Penstriman latensi rendah dari PC Sunshine",
+        "moonlight": {
+          "pc": "PC",
+          "choosePc": "Pilih PC",
+          "pcLabel": "{{name}} ({{state}})",
+          "notPaired": "belum berpasangan",
+          "offline": "luar talian",
+          "refresh": "Muat Semula",
+          "addPc": "Tambah hos ini ke Moonlight Web",
+          "pair": "Pasangkan",
+          "pairDesc": "Komputer ini perlu dipasangkan dengan Moonlight Web sekali.",
+          "pinTitle": "PIN {{pin}}",
+          "pinDesc": "Buka UI web Sunshine pada PC, pergi ke PIN, dan masukkan PIN ini.",
+          "pairFailed": "Padanan gagal. Semak PIN dan cuba lagi.",
+          "pairExpired": "Padanan tamat masa. Cuba lagi.",
+          "noSetUpAccess": "Minta admin menambah dan memadankan PC ini.",
+          "app": "Aplikasi",
+          "firstApp": "Aplikasi pertama",
+          "bitrate": "Kadar bit (kbps)",
+          "bitrateDesc": "Biarkan pada 0 untuk menggunakan lalai Moonlight Web.",
+          "fps": "Kadar bingkai",
+          "fpsDesc": "Biarkan pada 0 untuk menggunakan lalai Moonlight Web.",
+          "transport": "Pengangkutan",
+          "transportDesc": "WebRTC mempunyai kelewatan terendah. WebSockets berfungsi pada rangkaian yang menyekatnya.",
+          "transportAuto": "Auto",
+          "transportWebrtc": "WebRTC",
+          "transportWebsocket": "WebSockets",
+          "notConfigured": "Admin perlu menetapkan pelayan Moonlight Web dalam tetapan Meja Jauh.",
+          "loading": "Menyediakan aliran",
+          "noH264": "Pelayar ini tidak dapat memainkan video H.264. Jika aliran tidak bermula, gunakan Chrome, Edge atau aplikasi desktop Termix, atau hidupkan HEVC atau AV1 dalam Sunshine.",
+          "errorRecordingRequired": "Rakaman diperlukan pada hos ini, dan aliran Moonlight tidak boleh dirakam.",
+          "errorNotLinked": "Tiada PC dipaut. Pilih satu dalam penyunting hos.",
+          "errorNotPaired": "PC ini belum dipadankan. Padankan ia dalam penyunting hos.",
+          "errorOffline": "PC adalah luar talian, atau Sunshine tidak berjalan.",
+          "errorNoApps": "Sunshine tiada aplikasi untuk dibuka pada PC ini."
         }
       },
       "onboarding": {
@@ -5068,6 +5103,25 @@
           "rustdeskKey": {
             "label": "Kunci pelayan RustDesk",
             "description": "Kunci awam pelayan RustDesk anda, dari id_ed25519.pub. Diperlukan dengan pelayan anda sendiri."
+          },
+          "moonlightUrl": {
+            "label": "Alamat Moonlight Web",
+            "placeholder": "http://moonlight.example.com:8080"
+          },
+          "moonlightPublicUrl": {
+            "label": "Alamat awam Moonlight Web"
+          },
+          "moonlightUsername": {
+            "label": "Nama pengguna Moonlight Web",
+            "description": "Log masuk admin pada Moonlight Web. Termix menggunakannya untuk menyenaraikan, menambah dan memadankan PC."
+          },
+          "moonlightPassword": {
+            "label": "Kata laluan Moonlight Web",
+            "description": "Kata laluan untuk log masuk tersebut."
+          },
+          "moonlightIgnoreCert": {
+            "label": "Abaikan sijil Moonlight Web",
+            "description": "Hidupkan untuk sijil tandatangan sendiri pada Moonlight Web."
           }
         },
         "host": {
@@ -5189,7 +5243,8 @@
         "connectVnc": "Sambung dengan VNC",
         "connectTelnet": "Sambung dengan Telnet",
         "connectArd": "Sambung dengan Apple Remote Desktop",
-        "connectRustdesk": "Sambung dengan RustDesk"
+        "connectRustdesk": "Sambung dengan RustDesk",
+        "connectMoonlight": "Sambung dengan Moonlight"
       },
       "permissions": {
         "sessions": {
@@ -5199,6 +5254,10 @@
         "monitor": {
           "title": "Pantau sesi desktop jauh semua orang",
           "description": "Membolehkan ciri lain, seperti Rakaman Sesi, menyenaraikan, memantau dan menghentikan sesi RDP, VNC dan Telnet setiap pengguna."
+        },
+        "moonlight": {
+          "title": "Sediakan PC Moonlight",
+          "description": "Tambah PC Sunshine ke Moonlight Web dan padankan mereka, menggunakan log masuk Moonlight Web yang disimpan."
         }
       },
       "errors": {

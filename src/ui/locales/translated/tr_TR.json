@@ -4859,7 +4859,6 @@
           "monitor": "Monitör {{number}}"
         },
         "disabled": "Uzak Masaüstü kapalı. Bir yönetici bunu Ayarlar'dan açabilir.",
-        "retiredProtocol": "Termix artık bu bağlantı türünü desteklemiyor. Ana bilgisayar ve diğer bağlantıları hala çalışır.",
         "rustdesk": {
           "videoUnsupported": "Bu tarayıcı RustDesk videosunu oynatamıyor. Güncel bir Chrome, Edge, Firefox veya Safari kullanın.",
           "passwordTitle": "RustDesk şifresi",
@@ -5070,6 +5069,42 @@
           "relayServerPlaceholder": "Kimlik sunucusu ile aynı",
           "key": "Anahtar",
           "keyDesc": "id_ed25519.pub dosyasından RustDesk sunucunuzun genel anahtarı."
+        },
+        "moonlightDescription": "Sunshine PC'den düşük gecikmeli akış",
+        "moonlight": {
+          "pc": "PC",
+          "choosePc": "Bir PC seçin",
+          "pcLabel": "{{name}} ({{state}})",
+          "notPaired": "eşleşmemiş",
+          "offline": "çevrimdışı",
+          "refresh": "Yenile",
+          "addPc": "Bu ana makineyi Moonlight Web'e ekleyin",
+          "pair": "Eşleştir",
+          "pairDesc": "Bu PC'nin Moonlight Web ile bir kez eşleştirilmesi gerekir.",
+          "pinTitle": "PIN {{pin}}",
+          "pinDesc": "PC'de Sunshine web arayüzünü açın, PIN bölümüne gidin ve bu PIN'i girin.",
+          "pairFailed": "Eşleştirme başarısız oldu. PIN'i kontrol edin ve tekrar deneyin.",
+          "pairExpired": "Eşleştirme zaman aşımına uğradı. Tekrar deneyin.",
+          "noSetUpAccess": "Bu PC'yi eklemesini ve eşleştirmesini bir yöneticiden isteyin.",
+          "app": "Uygulama",
+          "firstApp": "İlk uygulama",
+          "bitrate": "Bit hızı (kbps)",
+          "bitrateDesc": "Moonlight Web varsayılanını kullanmak için 0 olarak bırakın.",
+          "fps": "Kare hızı",
+          "fpsDesc": "Moonlight Web varsayılanını kullanmak için 0 olarak bırakın.",
+          "transport": "Taşıma protokolü",
+          "transportDesc": "WebRTC en düşük gecikmeyi sağlar. WebSockets, bunu engelleyen ağlarda çalışır.",
+          "transportAuto": "Otomatik",
+          "transportWebrtc": "WebRTC",
+          "transportWebsocket": "WebSockets",
+          "notConfigured": "Bir yöneticinin Uzaktan Masa Ayarları'nda Moonlight Web sunucusunu kurması gerekir.",
+          "loading": "Yayın hazırlanıyor",
+          "noH264": "Bu tarayıcı H.264 video oynatamıyor. Yayın başlamazsa Chrome, Edge veya Termix masaüstü uygulamasını kullanın veya Sunshine'da HEVC veya AV1'i açın.",
+          "errorRecordingRequired": "Bu ana bilgisayarda kayıt zorunludur ve Moonlight yayınları kaydedilemez.",
+          "errorNotLinked": "Hiçbir bilgisayar bağlı değil. Ana bilgisayar düzenleyicisinden birini seçin.",
+          "errorNotPaired": "Bu bilgisayar henüz eşleştirilmedi. Ana bilgisayar düzenleyicisinde eşleştirin.",
+          "errorOffline": "Bilgisayar çevrimdışı veya Sunshine çalışmıyor.",
+          "errorNoApps": "Sunshine, bu bilgisayarda açılacak uygulamaya sahip değil."
         }
       },
       "onboarding": {
@@ -5180,6 +5215,25 @@
           "rustdeskKey": {
             "label": "RustDesk sunucu anahtarı",
             "description": "id_ed25519.pub dosyasından alınan RustDesk sunucunuzun genel anahtarı. Kendi sunucunuzla kullanıldığında gereklidir."
+          },
+          "moonlightUrl": {
+            "label": "Moonlight Web adresi",
+            "placeholder": "http://moonlight.example.com:8080"
+          },
+          "moonlightPublicUrl": {
+            "label": "Moonlight Web genel adresi"
+          },
+          "moonlightUsername": {
+            "label": "Moonlight Web kullanıcı adı",
+            "description": "Moonlight Web'de bir yönetici girişi. Termix, bilgisayarları listelemek, eklemek ve eşleştirmek için bunu kullanır."
+          },
+          "moonlightPassword": {
+            "label": "Moonlight Web şifresi",
+            "description": "Bu giriş için şifre."
+          },
+          "moonlightIgnoreCert": {
+            "label": "Moonlight Web sertifikasını yoksay",
+            "description": "Moonlight Web'de kendi imzalı sertifikası varsa açın."
           }
         },
         "host": {
@@ -5301,7 +5355,8 @@
         "connectVnc": "VNC ile Bağlan",
         "connectTelnet": "Telnet ile Bağlan",
         "connectArd": "Apple Remote Desktop ile bağlan",
-        "connectRustdesk": "RustDesk ile bağlan"
+        "connectRustdesk": "RustDesk ile bağlan",
+        "connectMoonlight": "Moonlight ile Bağlan"
       },
       "permissions": {
         "sessions": {
@@ -5311,6 +5366,10 @@
         "monitor": {
           "title": "Tüm kullanıcıların uzaktan masaüstü oturumlarını izle",
           "description": "Oturum Kaydı gibi diğer özelliklerin, tüm kullanıcıların RDP, VNC ve Telnet oturumlarını listelemesine, izlemesine ve sonlandırmasına olanak tanır."
+        },
+        "moonlight": {
+          "title": "Moonlight PC'lerini yapılandır",
+          "description": "Kaydedilmiş Moonlight Web oturum bilgilerini kullanarak Sunshine PC'lerini Moonlight Web'e ekle ve eşleştir."
         }
       },
       "errors": {

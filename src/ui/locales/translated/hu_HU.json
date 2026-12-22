@@ -4859,7 +4859,6 @@
           "monitor": "{{number}}. monitor"
         },
         "disabled": "A Távoli asztal kikapcsolva van. Egy rendszergazda bekapcsolhatja a Beállításokban.",
-        "retiredProtocol": "A Termix már nem támogatja ezt a csatlakozástípust. A kiszolgáló és a többi csatlakozása továbbra is működik.",
         "rustdesk": {
           "videoUnsupported": "Ez a böngésző nem tudja lejátszani a RustDesk videót. Használjon friss Chrome, Edge, Firefox vagy Safari böngészőt.",
           "passwordTitle": "RustDesk jelszó",
@@ -5070,6 +5069,42 @@
           "relayServerPlaceholder": "Azonos, mint az azonosító szerver",
           "key": "Kulcs",
           "keyDesc": "A RustDesk szerver nyilvános kulcsa, az id_ed25519.pub fájlból."
+        },
+        "moonlightDescription": "Alacsony késleltetésű streamelés Sunshine PC-ről",
+        "moonlight": {
+          "pc": "Számítógép",
+          "choosePc": "Válassz egy számítógépet",
+          "pcLabel": "{{name}} ({{state}})",
+          "notPaired": "nem párosítva",
+          "offline": "offline",
+          "refresh": "Frissítés",
+          "addPc": "Ez a gazdagép hozzáadása a Moonlight Webhez",
+          "pair": "Párosítás",
+          "pairDesc": "Ezt a számítógépet egyszer párosítani kell a Moonlight Webbal.",
+          "pinTitle": "PIN: {{pin}}",
+          "pinDesc": "Nyisd meg a Sunshine webes felületét a gépen, navigálj a PIN menüpontba, és add meg ezt a PIN-kódot.",
+          "pairFailed": "A párosítás sikertelen. Ellenőrizd a PIN-kódot, és próbáld újra.",
+          "pairExpired": "A párosítás időtúllépés miatt megszakadt. Próbáld újra.",
+          "noSetUpAccess": "Kérj egy rendszergazdát, hogy adja hozzá és párosítsa ezt a gépet.",
+          "app": "Alkalmazás",
+          "firstApp": "Első alkalmazás",
+          "bitrate": "Bitráta (kbps)",
+          "bitrateDesc": "Hagyja 0-on, ha a Moonlight Web alapértelmezett értékét szeretné használni.",
+          "fps": "Képkockasebesség",
+          "fpsDesc": "Hagyja 0-on, ha a Moonlight Web alapértelmezett értékét szeretné használni.",
+          "transport": "Átviteli protokoll",
+          "transportDesc": "A WebRTC a legalacsonyabb késleltetést biztosítja. A WebSockets olyan hálózatokon is működik, amelyek blokkolják azt.",
+          "transportAuto": "Automatikus",
+          "transportWebrtc": "WebRTC",
+          "transportWebsocket": "WebSockets",
+          "notConfigured": "Egy rendszergazdának be kell állítania a Moonlight Web szervert a Távoli asztal beállításaiban.",
+          "loading": "A stream előkészítése",
+          "noH264": "Ez a böngésző nem képes H.264-es videó lejátszására. Ha a stream nem indul el, használja a Chrome-ot, az Edge-et vagy a Termix asztali alkalmazást, vagy engedélyezze az HEVC-t vagy az AV1-et a Sunshine-ban.",
+          "errorRecordingRequired": "Ennek a hostnak a rögzítése kötelező, a Moonlight streamek azonban nem rögzíthetők.",
+          "errorNotLinked": "Nincs összekapcsolt számítógép. Válasszon egyet a host szerkesztőben.",
+          "errorNotPaired": "Ez a számítógép még nincs párosítva. Párosítsa a host szerkesztőben.",
+          "errorOffline": "A számítógép offline, vagy a Sunshine nem fut.",
+          "errorNoApps": "A Sunshine nem talált megnyitható alkalmazást ezen a gépen."
         }
       },
       "onboarding": {
@@ -5180,6 +5215,25 @@
           "rustdeskKey": {
             "label": "RustDesk szerverkulcs",
             "description": "A RustDesk szervered nyilvános kulcsa, az id_ed25519.pub fájlból. Saját szerver esetén szükséges."
+          },
+          "moonlightUrl": {
+            "label": "Moonlight Web-cím",
+            "placeholder": "http://moonlight.example.com:8080"
+          },
+          "moonlightPublicUrl": {
+            "label": "Moonlight Web nyilvános címe"
+          },
+          "moonlightUsername": {
+            "label": "Moonlight Web felhasználónév",
+            "description": "Egy adminisztrátor bejelentkezési adat a Moonlight Webon. A Termix ezt használja a számítógépek listázásához, hozzáadásához és párosításához."
+          },
+          "moonlightPassword": {
+            "label": "Moonlight Web jelszó",
+            "description": "A fenti bejelentkezés jelszava."
+          },
+          "moonlightIgnoreCert": {
+            "label": "Moonlight Web tanúsítvány figyelmen kívül hagyása",
+            "description": "Kapcsold be, ha önállóan aláírt tanúsítványt szeretnél használni a Moonlight Webben."
           }
         },
         "host": {
@@ -5301,7 +5355,8 @@
         "connectVnc": "Csatlakozás VNC-vel",
         "connectTelnet": "Csatlakozás Telnet-tel",
         "connectArd": "Csatlakozás Apple Remote Desktop segítségével",
-        "connectRustdesk": "Csatlakozás RustDeskkal"
+        "connectRustdesk": "Csatlakozás RustDeskkal",
+        "connectMoonlight": "Csatlakozás Moonlighttal"
       },
       "permissions": {
         "sessions": {
@@ -5311,6 +5366,10 @@
         "monitor": {
           "title": "Mindenki távoli asztali munkameneteinek megtekintése",
           "description": "Lehetővé teszi más funkciók számára, például a munkamenet-felvétel számára, hogy listázzák, megtekintsék és lezárják minden felhasználó RDP-, VNC- és Telnet-munkamenedeit."
+        },
+        "moonlight": {
+          "title": "Moonlight PC-k beállítása",
+          "description": "Sunshine PC-k hozzáadása a Moonlight Webhez és párosítása, a mentett Moonlight Web bejelentkezési adatok felhasználásával."
         }
       },
       "errors": {

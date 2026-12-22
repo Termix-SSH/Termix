@@ -4859,7 +4859,6 @@
           "monitor": "मॉनिटर {{number}}"
         },
         "disabled": "रिमोट डेस्कटॉप बंद है। एक एडमिन सेटिंग्स में इसे चालू कर सकता है।",
-        "retiredProtocol": "Termix अब इस कनेक्शन प्रकार का समर्थन नहीं करता है। होस्ट और इसके अन्य कनेक्शन अभी भी काम करते हैं।",
         "rustdesk": {
           "videoUnsupported": "यह ब्राउज़र RustDesk वीडियो नहीं चला सकता। नवीनतम Chrome, Edge, Firefox या Safari का उपयोग करें।",
           "passwordTitle": "RustDesk पासवर्ड",
@@ -5070,6 +5069,42 @@
           "relayServerPlaceholder": "आईडी सर्वर के समान",
           "key": "की",
           "keyDesc": "आपके RustDesk सर्वर की सार्वजनिक कुंजी, id_ed25519.pub से।"
+        },
+        "moonlightDescription": "सनशाइन पीसी से कम विलंबता स्ट्रीमिंग",
+        "moonlight": {
+          "pc": "पीसी",
+          "choosePc": "एक पीसी चुनें",
+          "pcLabel": "{{name}} ({{state}})",
+          "notPaired": "जोड़ा नहीं गया",
+          "offline": "ऑफ़लाइन",
+          "refresh": "रिफ़्रेश करें",
+          "addPc": "इस होस्ट को Moonlight Web में जोड़ें",
+          "pair": "जोड़ें",
+          "pairDesc": "इस पीसी को Moonlight Web के साथ एक बार जोड़ना होगा।",
+          "pinTitle": "PIN {{pin}}",
+          "pinDesc": "PC पर Sunshine वेब UI खोलें, PIN पर जाएं, और यह PIN दर्ज करें।",
+          "pairFailed": "जोड़ने में विफलता। PIN की जाँच करें और पुनः प्रयास करें।",
+          "pairExpired": "जोड़ने का समय समाप्त हो गया। पुनः प्रयास करें।",
+          "noSetUpAccess": "इस PC को जोड़ने और जोड़ने के लिए किसी प्रशासक से कहें।",
+          "app": "ऐप",
+          "firstApp": "पहली ऐप",
+          "bitrate": "बिटरेट (kbps)",
+          "bitrateDesc": "Moonlight Web डिफ़ॉल्ट का उपयोग करने के लिए इसे 0 पर छोड़ें।",
+          "fps": "फ़्रेम रेट",
+          "fpsDesc": "Moonlight Web डिफ़ॉल्ट का उपयोग करने के लिए इसे 0 पर छोड़ें।",
+          "transport": "ट्रांसपोर्ट",
+          "transportDesc": "WebRTC में सबसे कम विलंबता होती है। वेबसॉकेट उन नेटवर्क पर काम करते हैं जो इसे ब्लॉक करते हैं।",
+          "transportAuto": "स्वचालित",
+          "transportWebrtc": "WebRTC",
+          "transportWebsocket": "वेबसॉकेट",
+          "notConfigured": "एक प्रशासक को रिमोट डेस्कटॉप सेटिंग्स में Moonlight Web सर्वर की स्थापना करनी होगी।",
+          "loading": "स्ट्रीम तैयार हो रही है",
+          "noH264": "यह ब्राउज़र H.264 वीडियो नहीं चला सकता। यदि स्ट्रीम शुरू नहीं होती है, तो Chrome, Edge या Termix डेस्कटॉप ऐप का उपयोग करें, या Sunshine में HEVC या AV1 चालू करें।",
+          "errorRecordingRequired": "इस होस्ट पर रिकॉर्डिंग आवश्यक है, और Moonlight स्ट्रीम्स को रिकॉर्ड नहीं किया जा सकता।",
+          "errorNotLinked": "कोई पीसी लिंक नहीं है। होस्ट एडिटर में एक चुनें।",
+          "errorNotPaired": "यह पीसी अभी तक पेयर नहीं हुआ है। इसे होस्ट एडिटर में पेयर करें।",
+          "errorOffline": "पीसी ऑफ़लाइन है, या Sunshine चल नहीं रहा है।",
+          "errorNoApps": "इस पीसी पर खोलने के लिए Sunshine के पास कोई ऐप नहीं है।"
         }
       },
       "onboarding": {
@@ -5180,6 +5215,25 @@
           "rustdeskKey": {
             "label": "RustDesk सर्वर कुंजी",
             "description": "आपके RustDesk सर्वर की सार्वजनिक कुंजी, id_ed25519.pub से। अपने सर्वर के साथ आवश्यक है।"
+          },
+          "moonlightUrl": {
+            "label": "Moonlight Web पता",
+            "placeholder": "http://moonlight.example.com:8080"
+          },
+          "moonlightPublicUrl": {
+            "label": "Moonlight Web सार्वजनिक पता"
+          },
+          "moonlightUsername": {
+            "label": "Moonlight Web उपयोगकर्ता नाम",
+            "description": "Moonlight Web पर एक प्रशासनिक लॉगिन। Termix इसका उपयोग पीसी की सूची बनाने, जोड़ने और जोड़ी बनाने के लिए करता है।"
+          },
+          "moonlightPassword": {
+            "label": "Moonlight Web पासवर्ड",
+            "description": "उस लॉगिन के लिए पासवर्ड।"
+          },
+          "moonlightIgnoreCert": {
+            "label": "Moonlight Web प्रमाणपत्र नज़रअंदाज़ करें",
+            "description": "Moonlight Web पर सेल्फ-साइन्ड सर्टिफिकेट के लिए चालू करें।"
           }
         },
         "host": {
@@ -5301,7 +5355,8 @@
         "connectVnc": "VNC के साथ कनेक्ट करें",
         "connectTelnet": "Telnet के साथ कनेक्ट करें",
         "connectArd": "Apple Remote Desktop से कनेक्ट करें",
-        "connectRustdesk": "RustDesk के साथ कनेक्ट करें"
+        "connectRustdesk": "RustDesk के साथ कनेक्ट करें",
+        "connectMoonlight": "Moonlight के साथ कनेक्ट करें"
       },
       "permissions": {
         "sessions": {
@@ -5311,6 +5366,10 @@
         "monitor": {
           "title": "सभी उपयोगकर्ताओं की रिमोट डेस्कटॉप सत्र देखें",
           "description": "सत्र रिकॉर्डिंग जैसे अन्य फीचर्स को हर उपयोगकर्ता के RDP, VNC और Telnet सत्रों की सूची देखने, निगरानी करने और समाप्त करने की अनुमति देता है।"
+        },
+        "moonlight": {
+          "title": "Moonlight PCs सेटअप करें",
+          "description": "सहेजे गए Moonlight Web लॉगिन का उपयोग करके Moonlight Web में Sunshine PCs जोड़ें और उन्हें पेयर करें।"
         }
       },
       "errors": {

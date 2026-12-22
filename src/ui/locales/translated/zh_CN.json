@@ -4747,7 +4747,6 @@
           "monitor": "显示器 {{number}}"
         },
         "disabled": "远程桌面已关闭。管理员可以在设置中将其开启。",
-        "retiredProtocol": "Termix 不再支持此连接类型。该主机及其其他连接仍正常工作。",
         "rustdesk": {
           "videoUnsupported": "此浏览器无法播放 RustDesk 视频。请使用最新版的 Chrome、Edge、Firefox 或 Safari。",
           "passwordTitle": "RustDesk 密码",
@@ -4958,6 +4957,42 @@
           "relayServerPlaceholder": "与 ID 服务器相同",
           "key": "密钥",
           "keyDesc": "您的 RustDesk 服务器的公钥，来自 id_ed25519.pub。"
+        },
+        "moonlightDescription": "从 Sunshine PC 进行低延迟串流",
+        "moonlight": {
+          "pc": "PC",
+          "choosePc": "选择一台 PC",
+          "pcLabel": "{{name}}（{{state}}）",
+          "notPaired": "未配对",
+          "offline": "离线",
+          "refresh": "刷新",
+          "addPc": "将此主机添加到 Moonlight Web",
+          "pair": "配对",
+          "pairDesc": "此 PC 需要与 Moonlight Web 配对一次。",
+          "pinTitle": "PIN {{pin}}",
+          "pinDesc": "在 PC 上打开 Sunshine Web UI，进入 PIN 设置，并输入此 PIN。",
+          "pairFailed": "配对失败。请检查 PIN 并重试。",
+          "pairExpired": "配对超时。请重试。",
+          "noSetUpAccess": "请管理员添加并配对此 PC。",
+          "app": "应用",
+          "firstApp": "首选应用",
+          "bitrate": "比特率 (kbps)",
+          "bitrateDesc": "保留为 0 以使用 Moonlight Web 默认值。",
+          "fps": "帧率",
+          "fpsDesc": "保留为 0 以使用 Moonlight Web 默认值。",
+          "transport": "传输协议",
+          "transportDesc": "WebRTC 延迟最低。WebSockets 适用于阻止 WebRTC 的网络。",
+          "transportAuto": "自动",
+          "transportWebrtc": "WebRTC",
+          "transportWebsocket": "WebSockets",
+          "notConfigured": "管理员需要在远程桌面设置中配置 Moonlight Web 服务器。",
+          "loading": "正在准备流媒体",
+          "noH264": "此浏览器无法播放 H.264 视频。如果流媒体无法启动，请使用 Chrome、Edge 或 Termix 桌面应用，或在 Sunshine 中启用 HEVC 或 AV1。",
+          "errorRecordingRequired": "此主机要求录制，但 Moonlight 流媒体无法录制。",
+          "errorNotLinked": "未链接任何 PC。请在主机编辑器中选择一个。",
+          "errorNotPaired": "此 PC 尚未配对。请在主机编辑器中进行配对。",
+          "errorOffline": "PC 离线，或 Sunshine 未运行。",
+          "errorNoApps": "Sunshine 在此 PC 上没有可打开的应用。"
         }
       },
       "onboarding": {
@@ -5068,6 +5103,25 @@
           "rustdeskKey": {
             "label": "RustDesk 服务器密钥",
             "description": "您 RustDesk 服务器的公钥，来自 id_ed25519.pub。使用自有服务器时需要。"
+          },
+          "moonlightUrl": {
+            "label": "Moonlight Web 地址",
+            "placeholder": "http://moonlight.example.com:8080"
+          },
+          "moonlightPublicUrl": {
+            "label": "Moonlight Web 公共地址"
+          },
+          "moonlightUsername": {
+            "label": "Moonlight Web 用户名",
+            "description": "Moonlight Web 的管理员登录名。Termix 使用它来列出、添加和配对 PC。"
+          },
+          "moonlightPassword": {
+            "label": "Moonlight Web 密码",
+            "description": "该登录名的密码。"
+          },
+          "moonlightIgnoreCert": {
+            "label": "忽略 Moonlight Web 证书",
+            "description": "如果 Moonlight Web 使用自签名证书，请启用此选项。"
           }
         },
         "host": {
@@ -5189,7 +5243,8 @@
         "connectVnc": "使用 VNC 连接",
         "connectTelnet": "使用 Telnet 连接",
         "connectArd": "使用 Apple Remote Desktop 连接",
-        "connectRustdesk": "使用 RustDesk 连接"
+        "connectRustdesk": "使用 RustDesk 连接",
+        "connectMoonlight": "使用 Moonlight 连接"
       },
       "permissions": {
         "sessions": {
@@ -5199,6 +5254,10 @@
         "monitor": {
           "title": "监视所有人的远程桌面会话",
           "description": "允许其他功能（如会话录制）列出、监视和结束所有用户的 RDP、VNC 和 Telnet 会话。"
+        },
+        "moonlight": {
+          "title": "设置 Moonlight PC",
+          "description": "使用保存的 Moonlight Web 登录凭据，将 Sunshine PC 添加到 Moonlight Web 并进行配对。"
         }
       },
       "errors": {

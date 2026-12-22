@@ -4971,7 +4971,6 @@
           "monitor": "Écran {{number}}"
         },
         "disabled": "Le Bureau à distance est désactivé. Un administrateur peut l'activer dans les Paramètres.",
-        "retiredProtocol": "Termix ne prend plus en charge ce type de connexion. L'hôte et ses autres connexions fonctionnent toujours.",
         "rustdesk": {
           "videoUnsupported": "Ce navigateur ne peut pas lire la vidéo RustDesk. Utilisez une version récente de Chrome, Edge, Firefox ou Safari.",
           "passwordTitle": "Mot de passe RustDesk",
@@ -5182,6 +5181,42 @@
           "relayServerPlaceholder": "Identique au serveur d'ID",
           "key": "Clé",
           "keyDesc": "La clé publique de votre serveur RustDesk, issue du fichier id_ed25519.pub."
+        },
+        "moonlightDescription": "Streaming à faible latence depuis un PC Sunshine",
+        "moonlight": {
+          "pc": "PC",
+          "choosePc": "Choisir un PC",
+          "pcLabel": "{{name}} ({{state}})",
+          "notPaired": "non appairé",
+          "offline": "hors ligne",
+          "refresh": "Actualiser",
+          "addPc": "Ajouter cet hôte à Moonlight Web",
+          "pair": "Appairer",
+          "pairDesc": "Cet ordinateur doit être appairé avec Moonlight Web une seule fois.",
+          "pinTitle": "PIN {{pin}}",
+          "pinDesc": "Ouvrez l'interface web de Sunshine sur le PC, allez dans PIN et saisissez ce code PIN.",
+          "pairFailed": "L'appairage a échoué. Vérifiez le code PIN et réessayez.",
+          "pairExpired": "L'appairage a expiré. Réessayez.",
+          "noSetUpAccess": "Demandez à un administrateur d'ajouter et d'appairer ce PC.",
+          "app": "Application",
+          "firstApp": "Première application",
+          "bitrate": "Débit binaire (kbps)",
+          "bitrateDesc": "Laissez à 0 pour utiliser la valeur par défaut de Moonlight Web.",
+          "fps": "Taux de rafraîchissement",
+          "fpsDesc": "Laissez à 0 pour utiliser la valeur par défaut de Moonlight Web.",
+          "transport": "Transport",
+          "transportDesc": "WebRTC offre la latence la plus faible. Les WebSockets fonctionnent sur les réseaux qui bloquent WebRTC.",
+          "transportAuto": "Automatique",
+          "transportWebrtc": "WebRTC",
+          "transportWebsocket": "WebSockets",
+          "notConfigured": "Un administrateur doit configurer le serveur Moonlight Web dans les paramètres du bureau à distance.",
+          "loading": "Préparation du flux",
+          "noH264": "Ce navigateur ne peut pas lire la vidéo H.264. Si le flux ne démarre pas, utilisez Chrome, Edge ou l'application de bureau Termix, ou activez HEVC ou AV1 dans Sunshine.",
+          "errorRecordingRequired": "L'enregistrement est requis sur cet hôte, et les flux Moonlight ne peuvent pas être enregistrés.",
+          "errorNotLinked": "Aucun PC n'est lié. Choisissez-en un dans l'éditeur d'hôte.",
+          "errorNotPaired": "Ce PC n'est pas encore appairé. Appairez-le dans l'éditeur d'hôte.",
+          "errorOffline": "Le PC est hors ligne ou Sunshine n'est pas en cours d'exécution.",
+          "errorNoApps": "Sunshine n'a aucune application à ouvrir sur cet ordinateur."
         }
       },
       "onboarding": {
@@ -5292,6 +5327,25 @@
           "rustdeskKey": {
             "label": "Clé du serveur RustDesk",
             "description": "La clé publique de votre serveur RustDesk, issue du fichier id_ed25519.pub. Requise avec votre propre serveur."
+          },
+          "moonlightUrl": {
+            "label": "Adresse Web de Moonlight",
+            "placeholder": "http://moonlight.example.com:8080"
+          },
+          "moonlightPublicUrl": {
+            "label": "Adresse publique de Moonlight Web"
+          },
+          "moonlightUsername": {
+            "label": "Nom d'utilisateur Moonlight Web",
+            "description": "Un compte administrateur sur Moonlight Web. Termix l'utilise pour lister, ajouter et appairer les PC."
+          },
+          "moonlightPassword": {
+            "label": "Mot de passe Moonlight Web",
+            "description": "Le mot de passe pour ce compte."
+          },
+          "moonlightIgnoreCert": {
+            "label": "Ignorer le certificat Moonlight Web",
+            "description": "Activez cette option pour utiliser un certificat autosigné sur Moonlight Web."
           }
         },
         "host": {
@@ -5413,7 +5467,8 @@
         "connectVnc": "Se connecter avec VNC",
         "connectTelnet": "Se connecter avec Telnet",
         "connectArd": "Se connecter avec Apple Remote Desktop",
-        "connectRustdesk": "Se connecter avec RustDesk"
+        "connectRustdesk": "Se connecter avec RustDesk",
+        "connectMoonlight": "Connecter avec Moonlight"
       },
       "permissions": {
         "sessions": {
@@ -5423,6 +5478,10 @@
         "monitor": {
           "title": "Surveiller les sessions de bureau à distance de tous les utilisateurs",
           "description": "Permet à d'autres fonctionnalités, telles que l'enregistrement de session, de lister, surveiller et terminer les sessions RDP, VNC et Telnet de chaque utilisateur."
+        },
+        "moonlight": {
+          "title": "Configurer les ordinateurs Moonlight",
+          "description": "Ajouter des ordinateurs Sunshine à Moonlight Web et les appairer, en utilisant les identifiants de connexion Moonlight Web enregistrés."
         }
       },
       "errors": {

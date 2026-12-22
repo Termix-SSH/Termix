@@ -4971,7 +4971,6 @@
           "monitor": "Монитор {{number}}"
         },
         "disabled": "Ремот десктоп је искључен. Администратор га може укључити у Подешавањима.",
-        "retiredProtocol": "Termix више не подржава овај тип везе. Хост и његове друге везе и даље раде.",
         "rustdesk": {
           "videoUnsupported": "Овај прегледач не може да пушта RustDesk видео. Користите најновију верзију Chrome, Edge, Firefox или Safari.",
           "passwordTitle": "RustDesk лозинка",
@@ -5182,6 +5181,42 @@
           "relayServerPlaceholder": "Исто као ID сервер",
           "key": "Кључ",
           "keyDesc": "Јавни кључ вашег RustDesk сервера, из id_ed25519.pub."
+        },
+        "moonlightDescription": "Стриминг са ниским кашњењем са Sunshine рачунара",
+        "moonlight": {
+          "pc": "Рачунар",
+          "choosePc": "Изаберите рачунар",
+          "pcLabel": "{{name}} ({{state}})",
+          "notPaired": "није упарен",
+          "offline": "ван мреже",
+          "refresh": "Освежи",
+          "addPc": "Додајте овог хоста у Moonlight Web",
+          "pair": "Упари",
+          "pairDesc": "Овај рачунар мора бити једном упарен са Moonlight Web-ом.",
+          "pinTitle": "PIN {{pin}}",
+          "pinDesc": "Отворите Sunshine веб интерфејс на рачунару, идите на PIN и унесите овај PIN.",
+          "pairFailed": "Упаривање није успело. Проверите PIN и покушајте поново.",
+          "pairExpired": "Истекло је време за упаривање. Покушајте поново.",
+          "noSetUpAccess": "Потражите од администратора да дода и упари овај рачунар.",
+          "app": "Апликација",
+          "firstApp": "Прва апликација",
+          "bitrate": "Брзина преноса (kbps)",
+          "bitrateDesc": "Оставите на 0 да бисте користили подразумевану вредност Moonlight Web-а.",
+          "fps": "Брзина кадрова",
+          "fpsDesc": "Оставите на 0 да бисте користили подразумевану вредност Moonlight Web-а.",
+          "transport": "Протокол преноса",
+          "transportDesc": "WebRTC има најмање кашњење. WebSockets раде на мрежама које блокирају WebRTC.",
+          "transportAuto": "Аутоматски",
+          "transportWebrtc": "WebRTC",
+          "transportWebsocket": "WebSockets",
+          "notConfigured": "Администратор мора да постави Moonlight Web сервер у подешавањима удаљеног радног стола.",
+          "loading": "Припрема стрима",
+          "noH264": "Овај прегледач не може да пушта H.264 видео. Ако стрим не почне, користите Chrome, Edge или Termix десктоп апликацију, или укључите HEVC или AV1 у Sunshine-у.",
+          "errorRecordingRequired": "Снимање је обавезно на овом хосту, а Moonlight стримови се не могу снимати.",
+          "errorNotLinked": "Ниједан рачунар није повезан. Изаберите један у уређивачу хоста.",
+          "errorNotPaired": "Овај рачунар још није упарен. Упарите га у уређивачу хоста.",
+          "errorOffline": "Рачунар је ван мреже или Sunshine не ради.",
+          "errorNoApps": "Sunshine нема апликација за отварање на овом рачунару."
         }
       },
       "onboarding": {
@@ -5292,6 +5327,25 @@
           "rustdeskKey": {
             "label": "RustDesk серверски кључ",
             "description": "Јавни кључ вашег RustDesk сервера, из id_ed25519.pub. Потребан је са вашим сопственим сервером."
+          },
+          "moonlightUrl": {
+            "label": "Moonlight Web адреса",
+            "placeholder": "http://moonlight.example.com:8080"
+          },
+          "moonlightPublicUrl": {
+            "label": "Moonlight Web јавна адреса"
+          },
+          "moonlightUsername": {
+            "label": "Moonlight Web корисничко име",
+            "description": "Администраторска пријава на Moonlight Web. Termix га користи за листу, додавање и упаривање рачунара."
+          },
+          "moonlightPassword": {
+            "label": "Moonlight Web лозинка",
+            "description": "Лозинка за ту пријаву."
+          },
+          "moonlightIgnoreCert": {
+            "label": "Занемари Moonlight Web сертификат",
+            "description": "Укључите за само-потписани сертификат на Moonlight Web-у."
           }
         },
         "host": {
@@ -5413,7 +5467,8 @@
         "connectVnc": "Повезивање преко VNC",
         "connectTelnet": "Повезивање преко Telnet",
         "connectArd": "Повезивање преко Apple Remote Desktop-а",
-        "connectRustdesk": "Повези се са RustDesk-ом"
+        "connectRustdesk": "Повези се са RustDesk-ом",
+        "connectMoonlight": "Повези се преко Moonlight-а"
       },
       "permissions": {
         "sessions": {
@@ -5423,6 +5478,10 @@
         "monitor": {
           "title": "Прати даљинске сесије свих корисника",
           "description": "Омогућава другим функцијама, као што је Снимање сесије, да наведу, прате и прекину RDP, VNC и Telnet сесије свих корисника."
+        },
+        "moonlight": {
+          "title": "Подеси Moonlight рачунаре",
+          "description": "Додај Sunshine рачунаре у Moonlight Web и упари их, користећи сачуване пријавне податке за Moonlight Web."
         }
       },
       "errors": {

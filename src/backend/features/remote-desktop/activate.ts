@@ -26,6 +26,7 @@ import {
   REMOTE_PROTOCOLS,
 } from "./host-settings.js";
 import { createLogger } from "./log.js";
+import { PAGE_PATH } from "./moonlight/stream-page.js";
 import { migrateGuacdHosts } from "./guacd-host.js";
 import { registerOperations } from "./operations.js";
 import { createConsoleService } from "./console-service.js";
@@ -118,7 +119,12 @@ export async function activate(ctx: PluginContext) {
     }),
   );
 
-  const router = ctx.http.router<Router>();
+  const router = ctx.http.router<Router>({
+    // The stream page has no login of its own, only its launch ticket.
+    public: [`${PAGE_PATH}/*`],
+    // It loads a few dozen files, then sends its ICE candidates one by one.
+    publicRateLimit: 600,
+  });
   registerRoutes(router, {
     ctx,
     log,
@@ -193,4 +199,8 @@ export async function activate(ctx: PluginContext) {
       return settings[PORT_KEY[protocol]] as number;
     });
   }
+  ctx.hosts.status.registerPort("moonlight", async (hostId) => {
+    const settings = await readHostSettings(ctx, hostId);
+    return settings.moonlightPort;
+  });
 }
