@@ -36,6 +36,14 @@ describe("AddButton", () => {
   });
 });
 
+it("has no box around a link, whatever its size", () => {
+  render(<Button variant="link">Docs</Button>);
+  const { classList } = screen.getByRole("button", { name: "Docs" });
+  expect(classList.contains("px-0")).toBe(true);
+  expect(classList.contains("px-3")).toBe(false);
+  expect(classList.contains("h-control")).toBe(false);
+});
+
 describe("Button colors", () => {
   // Some themes have a solid primary that plain text vanishes on.
   it.each(["normal", "outline", "secondary", "primary", "default"] as const)(
@@ -59,7 +67,7 @@ describe("Button colors", () => {
       </Button>,
     );
     const { classList } = screen.getByRole("button", { name: "Save" });
-    expect(classList.contains("disabled:text-primary-fg/60")).toBe(true);
+    expect(classList.contains("disabled:text-primary-fg")).toBe(true);
     expect(classList.contains("disabled:text-fg-dim")).toBe(false);
   });
 });
