@@ -6,6 +6,7 @@
  * of its components.
  */
 
+import { sameValue } from "@/lib/values";
 import { createListeners } from "@/lib/listeners";
 import { memo, useEffect, useMemo, useSyncExternalStore } from "react";
 import { useFrameState } from "./frame-store";
@@ -49,15 +50,6 @@ function useSpecs(): HookSpec[] {
 }
 
 type Send = (key: string, value: unknown) => void;
-
-function sameValue(a: unknown, b: unknown): boolean {
-  if (a === b) return true;
-  try {
-    return JSON.stringify(a) === JSON.stringify(b);
-  } catch {
-    return false;
-  }
-}
 
 /** Only real changes cross the frame edge. */
 function makeSender(send: Send): Send {

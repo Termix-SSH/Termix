@@ -4,6 +4,7 @@
  * cut down to the receiving plugin's own settings.
  */
 
+import { sameValue } from "@/lib/values";
 import { createListeners } from "@/lib/listeners";
 import type { FrameState } from "@/plugin-frame/protocol";
 import { isElectron } from "@/lib/electron";
@@ -59,15 +60,6 @@ export function setSharedState(next: Partial<SharedState>): void {
 }
 
 export const onSharedStateChange = listeners.subscribe;
-
-function sameValue(a: unknown, b: unknown): boolean {
-  if (a === b) return true;
-  try {
-    return JSON.stringify(a) === JSON.stringify(b);
-  } catch {
-    return false;
-  }
-}
 
 /** The hosts as one plugin sees them, with the status the shell has. */
 export function hostsFor(

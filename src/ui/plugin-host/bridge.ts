@@ -1,3 +1,4 @@
+import { readLocal } from "@/lib/local-storage";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { isElectron } from "@/lib/electron";
 import { readStatusColorScheme } from "@/hooks/use-status-color-scheme";
@@ -545,11 +546,7 @@ export const pluginHostBridge: PluginHostBridge = {
     getHostStatusColorScheme: () => readStatusColorScheme(),
     getLocalAuthToken: () => {
       if (!isElectron()) return null;
-      try {
-        return localStorage.getItem("jwt");
-      } catch {
-        return null;
-      }
+      return readLocal("jwt");
     },
     listCredentials: async () => {
       const raw = await getCredentials();

@@ -6,6 +6,7 @@
  * port; every call it makes is checked here before anything happens.
  */
 
+import { isHttpUrl } from "@/lib/values";
 import {
   handleForFrame,
   hasCapability,
@@ -323,16 +324,6 @@ async function readClipboardItems(): Promise<Record<string, Blob>[]> {
     if (Object.keys(data).length > 0) items.push(data);
   }
   return items;
-}
-
-function isHttpUrl(value: unknown): value is string {
-  if (typeof value !== "string") return false;
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
 }
 
 async function handleCall(
