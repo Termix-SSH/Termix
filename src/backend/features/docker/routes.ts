@@ -1,8 +1,4 @@
 import type { Request, Response, Router } from "express";
-import type {
-  PluginContext,
-  PluginSshHost,
-} from "../../plugins/sdk/backend.js";
 import { answerConnect, startConnect } from "./connect.js";
 import {
   CONTAINER_ACTIONS,
@@ -37,6 +33,8 @@ import {
   type ConnectionLogLine,
   type DockerLogger,
 } from "./helpers.js";
+import type { FeatureContext } from "../types.js";
+import type { SshConnectHost } from "../../hosts/connect/types.js";
 
 export { listFormat, parseContainerList };
 
@@ -45,7 +43,7 @@ function notFound(error: unknown): boolean {
 }
 
 interface Deps {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   sessions: DockerSessions;
   log: DockerLogger;
 }
@@ -262,8 +260,7 @@ export function registerRoutes(router: Router, { ctx, sessions, log }: Deps) {
         userProvidedSshKey,
         userProvidedKeyPassword,
       ].some((value) => typeof value === "string" && value.length > 0);
-      // Core associates the redacted host object with its stored credentials.
-      const target: PluginSshHost = hasAuthOverride ? { ...host } : host;
+      const target: SshConnectHost = hasAuthOverride ? { ...host } : host;
       if (typeof userProvidedPassword === "string" && userProvidedPassword) {
         target.password = userProvidedPassword;
         target.authType = "password";

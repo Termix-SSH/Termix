@@ -1,7 +1,3 @@
-import type {
-  PluginContext,
-  PluginSshHost,
-} from "../../plugins/sdk/backend.js";
 import { type ContainerRuntime } from "./container-runtime.js";
 import {
   cliFromSettings,
@@ -9,6 +5,8 @@ import {
   sudoPasswordFor,
   type DockerCli,
 } from "./docker-cli.js";
+import type { FeatureContext } from "../types.js";
+import type { SshConnectHost } from "../../hosts/connect/types.js";
 
 const PLUGIN_ID = "docker";
 
@@ -22,7 +20,7 @@ interface DockerHostSettings {
 }
 
 export async function readDockerHostSettings(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
 ): Promise<DockerHostSettings> {
   const values = await ctx.settings.getAll("host", hostId);
@@ -40,19 +38,19 @@ export async function readDockerHostSettings(
  * with the saved password. Pass the host when it is already resolved.
  */
 export async function readDockerCli(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
-  host?: PluginSshHost | null,
+  host?: SshConnectHost | null,
 ): Promise<DockerCli> {
   const { cli } = await readDockerHostSettings(ctx, hostId);
   return withSudoPassword(ctx, cli, hostId, host);
 }
 
 export async function withSudoPassword(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   cli: DockerCli,
   hostId: number,
-  host?: PluginSshHost | null,
+  host?: SshConnectHost | null,
 ): Promise<DockerCli> {
   if (cli.sudo !== "password") return cli;
   const sudoPassword = await sudoPasswordFor(ctx, hostId, host);
@@ -69,7 +67,7 @@ interface StacksHostSettings {
 
 /** The stacks switch and folder of a host. Off unless the host turns it on. */
 export async function readStacksHostSettings(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
 ): Promise<StacksHostSettings> {
   const values = await ctx.settings.getAll("host", hostId);

@@ -2,10 +2,7 @@ import { AsyncResource } from "node:async_hooks";
 import { StringDecoder } from "node:string_decoder";
 import type { Client, ClientChannel } from "ssh2";
 import { WebSocket, type RawData } from "ws";
-import type {
-  PluginContext,
-  PluginWebSocketConnection,
-} from "../../plugins/sdk/backend.js";
+import type { PluginWebSocketConnection } from "../../plugins/sdk/backend.js";
 import {
   recordSocketTerminal,
   setRecording,
@@ -32,6 +29,7 @@ import {
   toTerminalDimension,
   type DockerLogger,
 } from "./helpers.js";
+import type { FeatureContext } from "../types.js";
 
 const SHELLS = ["bash", "sh", "ash", "zsh"];
 const PING_MS = 30_000;
@@ -118,7 +116,7 @@ async function pickShell(
  * handler refuses a socket without a user or without docker.use. Every live
  * console is closed when the plugin deactivates.
  */
-export function registerConsole(ctx: PluginContext, log: DockerLogger): void {
+export function registerConsole(ctx: FeatureContext, log: DockerLogger): void {
   const live = new Set<() => void>();
   ctx.disposables.add(() => {
     for (const end of [...live]) end();
@@ -210,14 +208,11 @@ export function registerConsole(ctx: PluginContext, log: DockerLogger): void {
       try {
         // syncId names the host on both sides of a sync pair; the numeric
         // id only names it in the database the client is displaying.
-        // allowMissingLogin is newer than the SDK types; older cores ignore it.
         const host = await ctx.ssh.resolveHost(hostId, {
           syncId,
           allowMissingLogin: true,
-        } as { syncId?: string | null });
-        if (
-          (host as { loginRequired?: boolean } | null)?.loginRequired === true
-        ) {
+        });
+        if (host?.loginRequired === true) {
           send({ type: "error", message: HOST_LOGIN_REQUIRED_MESSAGE });
           return;
         }
@@ -249,7 +244,7 @@ export function registerConsole(ctx: PluginContext, log: DockerLogger): void {
           return;
         }
 
-        const { client, dispose } = await ctx.ssh.connect<Client>(host, {
+        const { client, dispose } = await ctx.ssh.connect(host, {
           purpose: "docker-console",
           profile: "stream",
           timeoutMs: 65_000,

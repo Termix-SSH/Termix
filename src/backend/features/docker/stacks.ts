@@ -1,6 +1,5 @@
 import type { Client, SFTPWrapper } from "ssh2";
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { asDockerJob } from "./jobs.js";
 import {
   COMPOSE_FILES,
@@ -21,6 +20,7 @@ import { containerCommand, prepareExec } from "./docker-cli.js";
 import { readStacksHostSettings } from "./host-settings.js";
 import { getErrorMessage, sendFailure, type DockerLogger } from "./helpers.js";
 import type { DockerSession, DockerSessions } from "./sessions.js";
+import type { FeatureContext } from "../types.js";
 
 export {
   composeArgsFor,
@@ -131,7 +131,7 @@ function sftpDirs(sftp: SFTPWrapper, path: string): Promise<string[]> {
 }
 
 interface Deps {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   sessions: DockerSessions;
   log: DockerLogger;
   sessionOf: (req: Request, res: Response) => DockerSession | null;

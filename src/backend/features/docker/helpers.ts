@@ -1,5 +1,5 @@
 import type { RawData } from "ws";
-import type { PluginLogger } from "../../plugins/sdk/backend.js";
+import type { FeatureLog } from "../types.js";
 
 export {
   CONTAINER_ID_RE,
@@ -65,7 +65,7 @@ function withMeta(message: string, meta?: Meta): string {
 }
 
 /** ctx.log with the structured context the old core logger carried. */
-export function createLogger(log: PluginLogger): DockerLogger {
+export function createLogger(log: FeatureLog): DockerLogger {
   return {
     info: (message, meta) => log.info(withMeta(message, meta)),
     warn: (message, meta) => log.warn(withMeta(message, meta)),

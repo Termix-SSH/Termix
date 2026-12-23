@@ -1,8 +1,4 @@
-import type { Client } from "ssh2";
-import type {
-  PluginContext,
-  PluginOperationContext,
-} from "../../plugins/sdk/backend.js";
+import type { PluginOperationContext } from "../../plugins/sdk/backend.js";
 import { containerCommand } from "./container-runtime.js";
 import { PS_STATE_FORMAT } from "./container-state.js";
 import { readDockerCli } from "./host-settings.js";
@@ -11,6 +7,7 @@ import { listFormat, parseContainerList } from "./routes.js";
 import { countContainers } from "./summary.js";
 import { CONTAINER_ID_RE } from "./helpers.js";
 import { registerResourceOperations } from "./resources.js";
+import type { FeatureContext } from "../types.js";
 
 const POOL = "docker";
 
@@ -41,7 +38,7 @@ function requireContainer(context: PluginOperationContext): string {
  * Runs on the person's open session when there is one, since only that knows a
  * Windows host and holds a login that took TOTP. Otherwise a pooled connection.
  */
-function createRunner(ctx: PluginContext, sessions: DockerSessions) {
+function createRunner(ctx: FeatureContext, sessions: DockerSessions) {
   return async (
     hostId: number,
     args: string | ((isWindows: boolean) => string),
@@ -62,7 +59,7 @@ function createRunner(ctx: PluginContext, sessions: DockerSessions) {
       );
     }
     const cli = await readDockerCli(ctx, hostId);
-    return ctx.ssh.withConnection<string, Client>(
+    return ctx.ssh.withConnection(
       hostId,
       { pool: POOL, purpose: "docker", profile: "session" },
       (client) =>
@@ -73,7 +70,7 @@ function createRunner(ctx: PluginContext, sessions: DockerSessions) {
 
 /** Everything Docker offers to the rest of Termix. See contributes.operations. */
 export function registerOperations(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   sessions: DockerSessions,
 ): void {
   const exec = createRunner(ctx, sessions);

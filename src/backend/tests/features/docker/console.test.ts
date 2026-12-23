@@ -10,6 +10,7 @@ import { activate } from "../../../features/docker/activate.js";
 import { manifest, sshHost } from "./server.js";
 import { FakeClient, FakeStream } from "./fake-ssh.js";
 import { recording } from "../../fixtures/recording.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
 vi.mock("../../../features/session-recording/policy.js", async (original) =>
   (await import("../../fixtures/recording.js")).policyMock(await original()),
@@ -69,7 +70,7 @@ async function activated(client: FakeClient): Promise<MockPluginContext> {
     ...(await connect(...args)),
     dispose: () => client.end(),
   })) as typeof connect;
-  await activate(mock.ctx);
+  await activate(await featureContextOf(mock));
   return mock;
 }
 

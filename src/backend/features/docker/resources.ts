@@ -1,8 +1,5 @@
 import type { Request, Response, Router } from "express";
-import type {
-  PluginContext,
-  PluginOperationContext,
-} from "../../plugins/sdk/backend.js";
+import type { PluginOperationContext } from "../../plugins/sdk/backend.js";
 import { containerCommand } from "./container-runtime.js";
 import { asDockerJob } from "./jobs.js";
 import type { DockerSession, DockerSessions } from "./sessions.js";
@@ -11,6 +8,7 @@ import {
   getErrorMessage,
   type DockerLogger,
 } from "./helpers.js";
+import type { FeatureContext } from "../types.js";
 
 /** Volume and network names, and image ids. */
 const NAME_RE = CONTAINER_ID_RE;
@@ -177,7 +175,7 @@ const text = (value: unknown) =>
 
 /** The actions behind the images, volumes and networks views. */
 export function registerResourceOperations(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   exec: Exec,
 ): void {
   ctx.operations.register("docker.pull-image", {
@@ -299,7 +297,7 @@ export function registerResourceOperations(
 }
 
 interface RouteDeps {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   sessions: DockerSessions;
   log: DockerLogger;
   sessionOf: (req: Request, res: Response) => DockerSession | null;
