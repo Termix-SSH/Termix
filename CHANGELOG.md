@@ -366,6 +366,7 @@
 ### Fixed
 
 - Hosts that hang no longer hold up the stats of every other host
+- Saving a host no longer clears its proxy password
 - Deleting a folder with its hosts also removes the settings tools kept for those hosts
 - The metrics chart widget shows network speed instead of the total bytes since the host started
 - OpenBao, step-ca and OPKSSH sign-in links send the browser back to the address Termix was opened on, including a base path

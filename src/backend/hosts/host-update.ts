@@ -199,6 +199,18 @@ export async function saveHostEdit({
       hostIds: [Number(hostId)],
     })
   )[0];
+  // A host is read without its proxy password, so an edit that leaves it out
+  // for the same proxy keeps the stored one.
+  if (
+    storedRow &&
+    sshDataObj.useSocks5 &&
+    !sshDataObj.socks5Password &&
+    (sshDataObj.socks5Host ?? null) === (storedRow.socks5Host ?? null) &&
+    Number(sshDataObj.socks5Port) === Number(storedRow.socks5Port) &&
+    (sshDataObj.socks5Username ?? null) === (storedRow.socks5Username ?? null)
+  ) {
+    delete sshDataObj.socks5Password;
+  }
   sshDataObj.defaultOverrides = JSON.stringify(
     await applyHostDefaultsToWrite({
       ownerId,
