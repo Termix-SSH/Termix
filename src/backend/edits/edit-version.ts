@@ -35,7 +35,9 @@ const NOT_EDITED = new Set([
   "hostKeyChangedCount",
   "hostKeyChangedAt",
   "hostKeyTrustedBy",
-  // Follows the fields themselves.
+  "secretReminderSentAt",
+  // Follow the fields themselves.
+  "secretChangedAt",
   "defaultOverrides",
 ]);
 

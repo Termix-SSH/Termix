@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import type { EditShape } from "@/edit-conflict/merge";
 import type { ValueText } from "@/edit-conflict/EditConflictView";
 import { isSecretManagerReference } from "@/lib/secret-reference";
@@ -42,6 +43,7 @@ export const CREDENTIAL_LABELS: Record<string, string> = {
   folder: "hosts.folder",
   description: "hosts.descriptionLabel",
   tags: "hosts.tags",
+  reminder: "credentialChecks.reminder",
 };
 
 type Field = keyof CredentialForm;
@@ -50,6 +52,7 @@ type Field = keyof CredentialForm;
 const UNITS: Record<string, Field[]> = {
   password: ["password", "passwordChanged"],
   key: ["key", "passphrase", "passphraseChanged", "publicKey"],
+  reminder: ["reminder", "reminderDate"],
 };
 
 /** Saved columns whose value the form never gets. */
@@ -75,6 +78,7 @@ export const credentialEditShape: EditShape<CredentialEdit> = {
         form.publicKey,
         stored.hasKey,
       ];
+    if (part === "reminder") return [form.reminder, form.reminderDate];
     return form[part as Field];
   },
   take: (into, from, part) => {
@@ -98,10 +102,17 @@ export const credentialEditShape: EditShape<CredentialEdit> = {
 
 /** What a part is set to. Null for a secret, which is never shown. */
 export function credentialPartText(
+  t: TFunction,
   { form }: CredentialEdit,
   part: string,
 ): ValueText {
-  if (UNITS[part]) return null;
+  if (part === "password" || part === "key") return null;
+  if (part === "reminder") {
+    if (form.reminder === "none") return t("credentialChecks.reminderNone");
+    return form.reminder === "date"
+      ? form.reminderDate
+      : t("credentialChecks.reminderDays", { count: Number(form.reminder) });
+  }
   if (part === "tags") return form.tags.join(", ");
   return String(form[part as Field] ?? "");
 }

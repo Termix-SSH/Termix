@@ -711,7 +711,7 @@ export function CredentialForm({
           <EditConflictView
             question={question}
             label={(part) => t(CREDENTIAL_LABELS[part])}
-            text={credentialPartText}
+            text={(edit, part) => credentialPartText(t, edit, part)}
             mono={["certPublicKey"]}
           />
         </Suspense>
