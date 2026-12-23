@@ -1,6 +1,5 @@
 import { randomBytes } from "node:crypto";
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import {
   accessRefusalBody,
   assertConnectAllowed,
@@ -19,6 +18,7 @@ import {
   type TunnelsAccess,
 } from "../tunnels/service.js";
 import { buildWebEndpointTunnelName } from "../tunnels/utils.js";
+import type { FeatureContext } from "../types.js";
 import { createCertificateStore } from "./certificates.js";
 import { parseWebUiConfig, type WebEndpoint } from "./config.js";
 import { serverDial, untrustedCertificate, type Dial } from "./connect.js";
@@ -44,7 +44,7 @@ export interface DesktopShell {
 }
 
 export interface RouteDeps {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   tunnels?: () => TunnelsAccess | null;
   desktop?: DesktopShell;
   hasSsh?: (hostId: number) => Promise<boolean>;
@@ -228,7 +228,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
         purpose: "web-page",
         profile: "forward",
         interactive: true,
-        origin: ctx.pluginId,
+        origin: ctx.id,
       });
     } catch (error) {
       const refused = accessRefusalBody(error);
@@ -306,7 +306,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
       const grant = randomBytes(24).toString("hex");
       await desktop.request("web-view-grant", {
         grant,
-        pluginId: ctx.pluginId,
+        pluginId: ctx.id,
         url,
         certificate,
         downloads: true,

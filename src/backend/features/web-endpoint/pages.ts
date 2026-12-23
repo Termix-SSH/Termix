@@ -1,5 +1,4 @@
 import type http from "node:http";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { runAsActor } from "../../plugins/actor.js";
 import {
   createPageHttpProxy,
@@ -16,6 +15,7 @@ import {
   type PageOwner,
   type PageTicket,
 } from "../../http/page-proxy/tickets.js";
+import type { FeatureContext } from "../types.js";
 import { createPageAgent, type Dial } from "./connect.js";
 import type { WebEndpoint } from "./config.js";
 
@@ -80,7 +80,7 @@ function keyOf(to: PageRequestTo): string {
   ]);
 }
 
-export function createPages(ctx: PluginContext) {
+export function createPages(ctx: FeatureContext) {
   const tickets = createPageTickets<OpenPage>();
   ctx.disposables.add(() => tickets.endAll());
 

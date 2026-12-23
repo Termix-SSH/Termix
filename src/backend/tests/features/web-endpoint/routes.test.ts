@@ -20,7 +20,7 @@ const policy = vi.hoisted(() => ({
 }));
 vi.mock("../../../hosts/connect-policy.js", () => policy);
 
-import type { PluginContext } from "../../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../../../features/types.js";
 import { manifest } from "../../../features/web-endpoint/manifest.js";
 import { registerRoutes } from "../../../features/web-endpoint/routes.js";
 import { HOST_KEY_MESSAGES } from "../../../hosts/host-key-policy.js";
@@ -103,7 +103,7 @@ beforeEach(async () => {
     (req: http.IncomingMessage, socket: Duplex, head: Buffer) => void
   >();
   const ctx = {
-    pluginId: "web-endpoint",
+    id: "web-endpoint",
     currentActor: () => actor,
     log: { warn, error: vi.fn() },
     kv: {
@@ -148,7 +148,7 @@ beforeEach(async () => {
       },
     },
     disposables: { add: (fn: () => void) => cleanups.unshift(fn) },
-  } as unknown as PluginContext;
+  } as unknown as FeatureContext;
 
   const router = express.Router();
   registerRoutes(router, {

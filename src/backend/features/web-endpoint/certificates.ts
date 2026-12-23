@@ -1,10 +1,10 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 
 /**
  * The certificates a person accepted, one per page of a host. Another
  * certificate on that page is asked about again.
  */
-export function createCertificateStore(kv: PluginContext["kv"]) {
+export function createCertificateStore(kv: FeatureContext["kv"]) {
   const keyOf = (userId: string) => `certificates:${userId}`;
   const read = async (userId: string) =>
     ((await kv.get(keyOf(userId))) ?? {}) as Record<string, string>;
