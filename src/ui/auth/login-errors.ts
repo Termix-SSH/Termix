@@ -22,6 +22,7 @@ const CODE_KEYS: Record<string, string> = {
   external_login_required: "auth.externalLoginRequired",
   account_disabled: "auth.accountDisabled",
   account_pending: "auth.accountPending",
+  address_not_allowed: "auth.addressNotAllowed",
 };
 
 /**

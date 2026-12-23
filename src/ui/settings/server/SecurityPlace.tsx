@@ -13,6 +13,7 @@ import { useSettings } from "../context";
 import { Advanced, Block, Muted, PlaceBody, ServerSwitch } from "../parts";
 import { PlaceFields } from "../PlaceFields";
 import { AdminWaitMinutes, WaitingChanges } from "./AdminWait";
+import { AllowedAddresses } from "./AllowedAddresses";
 import { AuditForwarding } from "./AuditForwarding";
 import { AuditLog } from "./AuditLog";
 import { Sessions } from "./Sessions";
@@ -93,6 +94,7 @@ export default function SecurityPlace() {
                 save={(on) => updateCredentialStorage(on)}
               />
               <AdminWaitMinutes />
+              <AllowedAddresses />
             </Advanced>
           </Block>
           <PlaceFields place="security" />

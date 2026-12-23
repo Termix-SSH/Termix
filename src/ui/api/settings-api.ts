@@ -70,6 +70,39 @@ export async function updateHttpsSettings(
   }
 }
 
+export interface AllowedAddresses {
+  scope: "all" | "admins";
+  addresses: string[];
+}
+
+export interface AllowedAddressesState extends AllowedAddresses {
+  yourAddress: string;
+  /** ALLOWED_ADDRESSES_OFF is set, or this is the desktop app. */
+  turnedOff: boolean;
+  trustedProxiesSet: boolean;
+}
+
+export async function getAllowedAddresses(): Promise<AllowedAddressesState> {
+  try {
+    return (await authApi.get("/users/allowed-addresses")).data;
+  } catch (error) {
+    handleApiError(error, "fetch the allowed addresses");
+  }
+}
+
+/** Answers 409 when your own address is not on the list, unless forced. */
+export async function updateAllowedAddresses(
+  next: AllowedAddresses,
+  force = false,
+): Promise<AllowedAddresses> {
+  try {
+    return (await authApi.put("/users/allowed-addresses", { ...next, force }))
+      .data;
+  } catch (error) {
+    handleApiError(error, "save the allowed addresses");
+  }
+}
+
 // ============================================================================
 // BRANDING SETTINGS
 // ============================================================================

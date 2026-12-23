@@ -124,10 +124,25 @@ export interface ApiKey {
   hostIds?: number[] | string | null;
   /** Runs what approval rules would hold for a person. */
   autoApprove?: boolean;
+  /** Addresses and ranges the key works from. Null for anywhere. */
+  allowedAddresses?: string[] | string | null;
 }
 
-/** Only for keys limited to actions. */
+/** The addresses a key is held to. The server lists them as JSON text. */
+export function apiKeyAddresses(key: ApiKey): string[] {
+  const value = key.allowedAddresses;
+  if (typeof value !== "string") return value ?? [];
+  try {
+    return JSON.parse(value) as string[];
+  } catch {
+    return [];
+  }
+}
+
 export interface ApiKeyGrant {
+  /** Addresses and ranges the key works from. */
+  allowedAddresses?: string[];
+  // The rest is only for keys limited to actions.
   hostIds?: number[];
   autoApprove?: boolean;
 }

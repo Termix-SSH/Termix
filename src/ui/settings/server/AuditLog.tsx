@@ -50,6 +50,8 @@ const RESOURCE_TYPES = [
   "session",
   "api_key",
   "setting",
+  "snippet",
+  "secret_source",
 ];
 
 const ALL = "all";

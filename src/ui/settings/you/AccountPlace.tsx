@@ -19,6 +19,7 @@ import {
   type UserInfo,
 } from "@/main-axios";
 import {
+  apiKeyAddresses,
   deleteMyApiKey,
   getMyApiKeys,
   type ApiKey,
@@ -347,6 +348,7 @@ function ApiKeys({ info }: { info: UserInfo }) {
                       date: new Date(key.expiresAt).toLocaleDateString(),
                     })
                   : t("settings.account.keyNoExpiry"),
+                ...apiKeyAddresses(key),
               ].join(" | ")}
               menu={[
                 {
