@@ -7,6 +7,7 @@ vi.mock("react-i18next", () => ({
 
 import { useHostLinks } from "@/shell/controller/use-host-links";
 import { resetDeepLinks } from "@/lib/deep-links";
+import { takePendingManageRequest } from "@/manage/manage-requests";
 
 afterEach(() => {
   resetDeepLinks();
@@ -22,7 +23,7 @@ function setup(earlier: Array<{ url: string; source: string }>) {
   renderHook(() =>
     useHostLinks({
       hostsRef: { current: [{ id: 5, name: "web" }] },
-      hostsLoaded: true,
+      ready: true,
       connectHost,
       confirmRef: { current: confirm },
     }),
@@ -46,5 +47,30 @@ describe("useHostLinks", () => {
     ]);
     await waitFor(() => expect(connectHost).toHaveBeenCalledTimes(1));
     expect(confirm).toHaveBeenCalledTimes(1);
+  });
+
+  it("fills the add host form from a link once tabs are back", async () => {
+    sessionStorage.setItem(
+      "termix.addHostLink",
+      "#add-host&v=1&address=box.lan",
+    );
+    const connectHost = vi.fn();
+    const { rerender } = renderHook(
+      ({ ready }) =>
+        useHostLinks({
+          hostsRef: { current: [] },
+          ready,
+          connectHost,
+          confirmRef: { current: null },
+        }),
+      { initialProps: { ready: false } },
+    );
+    expect(takePendingManageRequest()).toBeNull();
+    rerender({ ready: true });
+    expect(takePendingManageRequest()).toMatchObject({
+      kind: "host",
+      draft: { ip: "box.lan" },
+    });
+    expect(connectHost).not.toHaveBeenCalled();
   });
 });

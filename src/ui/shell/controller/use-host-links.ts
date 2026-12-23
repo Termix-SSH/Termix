@@ -23,12 +23,13 @@ interface LinkHost {
  */
 export function useHostLinks<H extends LinkHost>({
   hostsRef,
-  hostsLoaded,
+  ready,
   connectHost,
   confirmRef,
 }: {
   hostsRef: MutableRefObject<H[]>;
-  hostsLoaded: boolean;
+  /** The hosts are loaded and saved tabs are back. */
+  ready: boolean;
   connectHost: (host: H) => void;
   confirmRef: MutableRefObject<
     ((options: ConfirmOptions) => Promise<boolean>) | null
@@ -41,7 +42,7 @@ export function useHostLinks<H extends LinkHost>({
   tRef.current = t;
 
   useEffect(() => {
-    if (!hostsLoaded) return;
+    if (!ready) return;
     startDeepLinks();
     const stopWeb = onAddHostLink(openHostLink);
     const stopApp = onDeepLink((link) => {
@@ -76,5 +77,5 @@ export function useHostLinks<H extends LinkHost>({
       stopWeb();
       stopApp();
     };
-  }, [hostsLoaded, hostsRef, confirmRef]);
+  }, [ready, hostsRef, confirmRef]);
 }

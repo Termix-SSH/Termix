@@ -290,7 +290,8 @@ export function ShellControllerProvider({
   useWorkspaceLayout(tabsState, regions);
   useHostLinks({
     hostsRef: hosts.listRef,
-    hostsLoaded: hosts.loaded,
+    // Restoring saved tabs picks the tab in front, so links wait for it.
+    ready: hosts.loaded && tabsState.tabsReady,
     connectHost: (host) => tabsState.connectHost(host),
     confirmRef,
   });
