@@ -3,6 +3,7 @@ import {
   DownloadIcon,
   FileDirectoryIcon,
   PeopleIcon,
+  PencilIcon,
   PlugIcon,
   ServerIcon,
   SyncIcon,
@@ -64,12 +65,19 @@ import { cn } from "@/lib/utils";
 import { clearShareRequest, useShareRequest } from "./page-requests";
 import {
   clearSourcesRequest,
+  requestBulkEdit,
   requestSources,
+  clearBulkEditRequest,
+  useBulkEditRequest,
   useSourcesRequest,
 } from "./page-requests";
 
 const SmartFolderDialog = lazyPart(() =>
   import("../sidebar/SmartFolderDialog").then((m) => m.SmartFolderDialog),
+);
+
+const BulkEditView = lazyPart(() =>
+  import("./bulk/BulkEditView").then((m) => m.BulkEditView),
 );
 
 const SourcesView = lazyPart(() =>
@@ -358,9 +366,19 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
     }));
   const addHost = () => requestManage({ kind: "host", hostId: null });
   const sources = useSourcesRequest();
+  const bulkEdit = useBulkEditRequest();
   const folders = [
     ...new Set(hosts.list.map((h) => h.folder).filter(Boolean)),
   ].sort((a, b) => a.localeCompare(b));
+  if (bulkEdit)
+    return (
+      <BulkEditView
+        key={bulkEdit.hostIds.join()}
+        hostIds={bulkEdit.hostIds}
+        hosts={hosts.list}
+        onClose={clearBulkEditRequest}
+      />
+    );
   if (sources)
     return <SourcesView request={sources} onClose={clearSourcesRequest} />;
   return (
@@ -428,6 +446,16 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
                   <PlugIcon />
                   {t("common.connect")}
                 </DropdownMenuItem>
+                {has("hosts.edit") && (
+                  <DropdownMenuItem
+                    onSelect={() =>
+                      requestBulkEdit({ hostIds: chosen.map((h) => h.id) })
+                    }
+                  >
+                    <PencilIcon />
+                    {t("bulkEdit.menu")}
+                  </DropdownMenuItem>
+                )}
                 {chosen.every(canDeleteHost) && (
                   <>
                     <DropdownMenuItem onSelect={() => editSelected("folder")}>

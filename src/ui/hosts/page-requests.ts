@@ -38,3 +38,8 @@ const sources = createPageRequest<SourcesRequest>();
 export const requestSources = sources.request;
 export const clearSourcesRequest = sources.clear;
 export const useSourcesRequest = sources.useRequest;
+
+const bulk = createPageRequest<{ hostIds: string[] }>();
+export const requestBulkEdit = bulk.request;
+export const clearBulkEditRequest = bulk.clear;
+export const useBulkEditRequest = bulk.useRequest;

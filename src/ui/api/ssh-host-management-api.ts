@@ -1,4 +1,5 @@
 import { handleApiError, sshHostApi } from "@/main-axios";
+import type { BulkEditChanges, BulkEditResponse } from "@/types/bulk-edit";
 import type { SSHHost, SSHHostData } from "@/types/index";
 import type { SSHHostWithStatus } from "@/main-axios";
 import {
@@ -66,6 +67,19 @@ export async function updateSSHHost(
     return response.data;
   } catch (error) {
     throw handleApiError(error, "update SSH host");
+  }
+}
+
+export async function bulkEditSSHHosts(
+  hostIds: number[],
+  changes: BulkEditChanges,
+): Promise<BulkEditResponse> {
+  try {
+    const response = await sshHostApi.post("/bulk-edit", { hostIds, changes });
+    invalidateHostsAndStatusCaches();
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "bulk edit SSH hosts");
   }
 }
 

@@ -18,6 +18,7 @@ import {
   ChevronDownIcon,
   DownloadIcon,
   FileDirectoryOpenFillIcon,
+  PencilIcon,
   TerminalIcon,
   UndoIcon,
 } from "@/components/icons";
@@ -37,6 +38,7 @@ export function SelectionBar({
   onOpenTab,
   onToggleSelectionMode,
   setConfirmDialog,
+  onBulkEdit,
 }: {
   selectedHostIds: Set<string>;
   setSelectedHostIds: (ids: Set<string>) => void;
@@ -50,6 +52,8 @@ export function SelectionBar({
     message: string;
     onConfirm: () => Promise<void> | void;
   }) => void;
+  /** Opens the form that changes the picked hosts at once. */
+  onBulkEdit: (hostIds: string[]) => void;
 }) {
   const { t } = useTranslation();
   const hostSwitchPlugins = hostSettingPlugins.filter(
@@ -194,6 +198,18 @@ export function SelectionBar({
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
+        <button
+          className={`text-small text-fg-dim hover:text-fg px-1 py-1 rounded-control flex items-center gap-1 disabled:opacity-40 ${kit.hover}`}
+          disabled={selectedHostIds.size === 0}
+          onClick={() => {
+            onBulkEdit(Array.from(selectedHostIds));
+            setSelectedHostIds(new Set());
+            onToggleSelectionMode();
+          }}
+        >
+          <PencilIcon className="size-3" />
+          {t("bulkEdit.menu")}
+        </button>
         <ActionSlot
           slotId="hosts.selectionActions"
           context={() => [Array.from(selectedHostIds)]}
