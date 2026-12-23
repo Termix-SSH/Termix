@@ -3,24 +3,13 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorLine } from "@/components/form-row";
 import { CheckIcon } from "@/components/icons";
+import { TEST_REASONS } from "@/lib/host-test-reasons";
 import {
   testHostConnection,
   type HostTestResult,
 } from "@/api/ssh-host-management-api";
 import { buildHostEditorPayload } from "./host-form-data";
 import type { HostFormState } from "./use-host-form";
-
-const TEST_REASONS: Record<string, string> = {
-  auth: "hostEditor.test.auth",
-  refused: "hostEditor.test.refused",
-  timeout: "hostEditor.test.timeout",
-  dns: "hostEditor.test.dns",
-  unreachable: "hostEditor.test.unreachable",
-  "host-key": "hostEditor.test.hostKey",
-  "new-key": "hostEditor.test.newKey",
-  "jump-host": "hostEditor.test.jumpHost",
-  other: "hostEditor.test.other",
-};
 
 /** Logs in once with what the form holds. Null host id for a new host. */
 export function useHostTest(state: HostFormState, hostId: number | null) {

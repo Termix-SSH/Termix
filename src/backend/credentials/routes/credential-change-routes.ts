@@ -22,6 +22,7 @@ import {
   requireDataAccess,
 } from "./guards.js";
 import { isNonEmptyString } from "../../utils/values.js";
+import { isReminder } from "../../../types/credential-health.js";
 
 export function registerCredentialChangeRoutes(router: Router) {
   /**
@@ -49,6 +50,10 @@ export function registerCredentialChangeRoutes(router: Router) {
    *                 type: string
    *               description:
    *                 type: string
+   *               secretReminder:
+   *                 type: string
+   *                 nullable: true
+   *                 description: When to remind about changing the secret. 90, 180 or 365 (days), a date as YYYY-MM-DD, or null for none.
    *     responses:
    *       200:
    *         description: The updated credential.
@@ -127,6 +132,13 @@ export function registerCredentialChangeRoutes(router: Router) {
         }
         if (updateData.keyType !== undefined)
           updateFields.keyType = updateData.keyType;
+        if (updateData.secretReminder !== undefined) {
+          const reminder = updateData.secretReminder || null;
+          if (reminder !== null && !isReminder(reminder)) {
+            return res.status(400).json({ error: "Invalid reminder" });
+          }
+          updateFields.secretReminder = reminder;
+        }
 
         if (updateData.password !== undefined) {
           updateFields.password = updateData.password || null;

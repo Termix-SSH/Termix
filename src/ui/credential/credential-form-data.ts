@@ -1,3 +1,4 @@
+import { REMINDER_DAYS } from "@/types/credential-health";
 import type { Credential } from "@/types/ui-types";
 
 /** What the credential form holds. Saved secrets stay on the server. */
@@ -18,6 +19,9 @@ export interface CredentialForm {
   publicKey: string;
   certPublicKey: string;
   localOnly: boolean;
+  /** "none", a number of days, or "date" with the day in reminderDate. */
+  reminder: string;
+  reminderDate: string;
 }
 
 /** What is already stored for a saved credential. */
@@ -51,7 +55,16 @@ export function emptyCredentialForm(): CredentialForm {
     publicKey: "",
     certPublicKey: "",
     localOnly: false,
+    reminder: "none",
+    reminderDate: "",
   };
+}
+
+function reminderFields(value: string | null | undefined) {
+  if (!value) return { reminder: "none", reminderDate: "" };
+  return (REMINDER_DAYS as readonly string[]).includes(value)
+    ? { reminder: value, reminderDate: "" }
+    : { reminder: "date", reminderDate: value };
 }
 
 export function credentialToForm(
@@ -70,6 +83,7 @@ export function credentialToForm(
     tags: credential.tags ?? [],
     publicKey: credential.publicKey ?? "",
     certPublicKey: credential.certPublicKey ?? "",
+    ...reminderFields(credential.secretReminder),
   };
 }
 
@@ -110,6 +124,12 @@ export function credentialPayload(
     authType: hasKey ? "key" : "password",
     publicKey: hasKey ? form.publicKey.trim() || null : null,
     certPublicKey: hasKey ? form.certPublicKey.trim() || null : null,
+    secretReminder:
+      form.reminder === "date"
+        ? form.reminderDate || null
+        : form.reminder === "none"
+          ? null
+          : form.reminder,
   };
   if (form.passwordChanged || isNew) data.password = form.password || null;
   if (newKey) data.key = newKey;

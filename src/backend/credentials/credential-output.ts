@@ -21,6 +21,10 @@ export function formatCredentialOutput(
     username: credential.username || null,
     publicKey: credential.publicKey,
     hasCertPublicKey: !!credential.certPublicKey,
+    // Public, and the form saves whatever it was given here.
+    certPublicKey: credential.certPublicKey ?? null,
+    secretChangedAt: credential.secretChangedAt ?? null,
+    secretReminder: credential.secretReminder ?? null,
     ...secretReferences(credential, ["password", "key", "keyPassword"]),
     keyType: credential.keyType,
     detectedKeyType: credential.detectedKeyType,

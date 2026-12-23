@@ -6,12 +6,22 @@ import { useTranslation } from "react-i18next";
 import { Input } from "@/components/input";
 import { cn } from "@/lib/utils";
 
-type PasswordInputProps = React.InputHTMLAttributes<HTMLInputElement>;
+// Only the forms that offer it load it, never the login page.
+const PasswordGenerator = React.lazy(() =>
+  import("@/components/password-generator").then((m) => ({
+    default: m.PasswordGenerator,
+  })),
+);
+
+type PasswordInputProps = React.InputHTMLAttributes<HTMLInputElement> & {
+  /** Shows a button that makes a password and hands it here. */
+  onGenerate?: (password: string) => void;
+};
 
 export const PasswordInput = React.forwardRef<
   HTMLInputElement,
   PasswordInputProps
->(({ className, ...props }, ref) => {
+>(({ className, onGenerate, ...props }, ref) => {
   const { t } = useTranslation();
   const [showPassword, setShowPassword] = React.useState(false);
 
@@ -20,26 +30,33 @@ export const PasswordInput = React.forwardRef<
       <Input
         ref={ref}
         type={showPassword ? "text" : "password"}
-        className={cn("h-control pr-6", className)}
+        className={cn("h-control", onGenerate ? "pr-touch" : "pr-6", className)}
         // These hold secrets for other systems, so the browser must not fill
         // in the saved Termix login.
         autoComplete="new-password"
         {...props}
       />
-      <button
-        type="button"
-        onClick={() => setShowPassword((prev) => !prev)}
-        className="absolute right-2 top-1/2 -translate-y-1/2 text-fg-dim hover:text-fg"
-        aria-label={
-          showPassword ? t("common.hidePassword") : t("common.showPassword")
-        }
-      >
-        {showPassword ? (
-          <EyeClosedIcon className="size-icon" />
-        ) : (
-          <EyeIcon className="size-icon" />
+      <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
+        {onGenerate && (
+          <React.Suspense fallback={null}>
+            <PasswordGenerator onUse={onGenerate} />
+          </React.Suspense>
         )}
-      </button>
+        <button
+          type="button"
+          onClick={() => setShowPassword((prev) => !prev)}
+          className="text-fg-dim hover:text-fg"
+          aria-label={
+            showPassword ? t("common.hidePassword") : t("common.showPassword")
+          }
+        >
+          {showPassword ? (
+            <EyeClosedIcon className="size-icon" />
+          ) : (
+            <EyeIcon className="size-icon" />
+          )}
+        </button>
+      </div>
     </div>
   );
 });

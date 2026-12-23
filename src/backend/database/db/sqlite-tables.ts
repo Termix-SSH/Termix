@@ -167,6 +167,9 @@ export const CREATE_TABLES = `
         sync_id TEXT,
         shared_source TEXT,
         local_only INTEGER NOT NULL DEFAULT 0,
+        secret_changed_at TEXT,
+        secret_reminder TEXT,
+        secret_reminder_sent_at TEXT,
         FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
     );
 

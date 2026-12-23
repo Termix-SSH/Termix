@@ -159,6 +159,13 @@ export const sshCredentials = sqliteTable(
 
   certPublicKey: text("cert_public_key", { length: 8192 }),
 
+  // When the password or key last changed, not the row. Null is unknown.
+  secretChangedAt: text("secret_changed_at"),
+  // "90", "180", "365" (days) or a date. Null is no reminder.
+  secretReminder: text("secret_reminder"),
+  // Kept on this server only, so a reminder repeats monthly and not more.
+  secretReminderSentAt: text("secret_reminder_sent_at"),
+
   usageCount: integer("usage_count").notNull().default(0),
   lastUsed: text("last_used"),
   syncId: text("sync_id").unique(),

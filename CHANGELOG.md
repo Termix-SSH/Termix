@@ -122,6 +122,10 @@
 - Git Bash in the desktop local terminal on Windows, the shells from /etc/shells on macOS and Linux, and your own shells by program, arguments and start folder
 - Back up the whole server to one file in Settings under Server, Data: database, keys, settings, plugins with their data, certificates, and recordings if you want them. The file is always encrypted with a passphrase you pick, making one asks for your password again, and admins get an alert. Whoever has the file and the passphrase can open every saved password
 - Restore a full backup on an empty server from its first screen, on a fresh desktop app from its first start, or with `termix-recover restore`. Everything is checked before anything changes, a backup from an older 27 version is upgraded, everyone signs in again, and the old data comes back if the restored server does not start
+- A password generator in the password fields of credentials and hosts, with characters or words
+- The Credentials page marks DSA and short RSA keys, SHA-1 certificates and passwords used on three or more hosts, with a Needs attention filter
+- Credentials show when the secret was last changed, or when the certificate ends, and can remind you to change it
+- Test a saved credential against one of your hosts from the Credentials page
 
 ### Changed
 

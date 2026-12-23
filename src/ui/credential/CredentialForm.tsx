@@ -1,3 +1,4 @@
+import "@/i18n/parts/credential-checks";
 import { credentialsChanged } from "@/lib/change-events";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -44,6 +45,9 @@ import {
   type StoredSecrets,
 } from "./credential-form-data";
 import { DeployKeyRow } from "./DeployKeyRow";
+import { attentionOf } from "./credential-attention";
+import { CredentialAgeRows, CredentialWarnings } from "./CredentialAgeRows";
+import type { CredentialHealth } from "@/types/credential-health";
 
 const KEY_KINDS: { value: SshKeyKind; label: string }[] = [
   { value: "ssh-ed25519", label: "Ed25519" },
@@ -73,6 +77,8 @@ export interface CredentialFormProps {
   adminTargetUserId?: string;
   /** Set when opened from a host's login: offers Save as new for it. */
   forHost?: Host | null;
+  /** What the server found wrong with this one, such as a reused password. */
+  health?: CredentialHealth[string];
   onDirtyChange?: (dirty: boolean) => void;
   /** Opened over the list in the same tab: Escape and back cancel. */
   subPage?: boolean;
@@ -90,6 +96,7 @@ export function CredentialForm({
   hosts,
   adminTargetUserId,
   forHost,
+  health,
   onDirtyChange,
   subPage = false,
   title,
@@ -246,6 +253,18 @@ export function CredentialForm({
 
   const errorCount = [errors.name, errors.secret].filter(Boolean).length;
 
+  // The warnings follow the form, so a new key is judged before it is saved.
+  const found = form.key || form.passwordChanged ? undefined : health;
+  const attention = attentionOf(
+    {
+      ...(credential ?? { id: "", name: "", username: "" }),
+      type: form.key.trim() || stored.hasKey ? "key" : "password",
+      publicKey: form.publicKey,
+      certPublicKey: form.certPublicKey,
+    },
+    found && credential ? { [credential.id]: found } : {},
+  );
+
   const general = (
     <SectionCard title={t("credentials.sectionGeneral")}>
       <FormRow label={t("hosts.folder")}>
@@ -352,6 +371,7 @@ export function CredentialForm({
         }
       >
         <SectionCard title={t("hostEditor.signIn")}>
+          <CredentialWarnings items={attention} />
           <FormRow
             label={t("hosts.friendlyNameLabel")}
             htmlFor={ids.name}
@@ -439,6 +459,14 @@ export function CredentialForm({
                   id={ids.pass}
                   className="flex-1"
                   value={form.password}
+                  onGenerate={(value) => {
+                    setForm((prev) => ({
+                      ...prev,
+                      password: value,
+                      passwordChanged: true,
+                    }));
+                    onDirtyChange?.(true);
+                  }}
                   onChange={(event) => {
                     setForm((prev) => ({
                       ...prev,
@@ -456,6 +484,16 @@ export function CredentialForm({
               </div>
             </FormRow>
           )}
+          <CredentialAgeRows
+            saved={credential}
+            certificate={
+              form.key.trim() || stored.hasKey ? form.certPublicKey : ""
+            }
+            reminder={form.reminder}
+            reminderDate={form.reminderDate}
+            onReminder={(value) => set("reminder", value)}
+            onReminderDate={(value) => set("reminderDate", value)}
+          />
         </SectionCard>
 
         {(!secret || secretUse === "key") && (
@@ -518,6 +556,14 @@ export function CredentialForm({
                   <PasswordInput
                     aria-label={t("hosts.keyPassphraseOptional")}
                     value={form.passphrase}
+                    onGenerate={(value) => {
+                      setForm((prev) => ({
+                        ...prev,
+                        passphrase: value,
+                        passphraseChanged: true,
+                      }));
+                      onDirtyChange?.(true);
+                    }}
                     onChange={(event) => {
                       setForm((prev) => ({
                         ...prev,

@@ -1,5 +1,7 @@
 import { authApi, handleApiError, sshHostApi } from "@/main-axios";
 import type { SSHFolder } from "@/types/index";
+import type { CredentialHealth } from "@/types/credential-health";
+import type { HostTestResult } from "@/api/ssh-host-management-api";
 import { sshLogger } from "@/lib/frontend-logger";
 import {
   getCachedSSHFolders,
@@ -15,6 +17,33 @@ export async function getCredentials(): Promise<
     return response.data;
   } catch (error) {
     throw handleApiError(error, "fetch credentials");
+  }
+}
+
+/** Weak keys and reused passwords among the user's own credentials. */
+export async function getCredentialHealth(): Promise<CredentialHealth> {
+  try {
+    const response = await authApi.get("/credentials/health");
+    return response.data;
+  } catch (error) {
+    throw handleApiError(error, "check credentials");
+  }
+}
+
+export async function testCredentialOnHost(
+  credentialId: number,
+  hostId: number,
+): Promise<HostTestResult | { ok: false; reason: "limited" }> {
+  try {
+    const response = await authApi.post(
+      `/credentials/${credentialId}/test/${hostId}`,
+    );
+    return response.data;
+  } catch (error) {
+    const status = (error as { response?: { status?: number } })?.response
+      ?.status;
+    if (status === 429) return { ok: false, reason: "limited" };
+    throw handleApiError(error, "test credential");
   }
 }
 

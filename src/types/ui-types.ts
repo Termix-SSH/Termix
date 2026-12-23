@@ -141,6 +141,11 @@ export type Credential = {
   pin?: boolean;
   sortOrder?: number | null;
   certPublicKey?: string;
+  createdAt?: string | null;
+  /** When the password or key was last changed. Null when not known. */
+  secretChangedAt?: string | null;
+  /** 90, 180 or 365 days, a date, or null for none. */
+  secretReminder?: string | null;
   /** Fields that hold a secret manager reference, for the owner only. */
   secretRefs?: {
     password?: string;

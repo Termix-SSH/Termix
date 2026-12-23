@@ -21,6 +21,9 @@ const NEW_COLUMNS: Array<[table: string, column: string, definition: string]> = 
   ["sessions", "restriction", "TEXT"],
   ["sessions", "idle_timeout", "INTEGER"],
   ["ssh_credentials", "local_only", "INTEGER NOT NULL DEFAULT 0"],
+  ["ssh_credentials", "secret_changed_at", "TEXT"],
+  ["ssh_credentials", "secret_reminder", "TEXT"],
+  ["ssh_credentials", "secret_reminder_sent_at", "TEXT"],
   ["ssh_data", "color", "TEXT"],
   ["ssh_data", "icon", "TEXT"],
   ["ssh_data", "host_key_changed_at", "TEXT"],
@@ -44,7 +47,13 @@ export const migrateSchema = (sqlite: Database.Database) => {
   repairSyncIdColumns(sqlite);
 
   for (const [table, column, definition] of NEW_COLUMNS) {
-    addColumn(sqlite, table, column, definition);
+    const added = addColumn(sqlite, table, column, definition);
+    if (added && column === "secret_changed_at") {
+      // A secret never edited since it was made is as old as the row.
+      sqlite.exec(
+        "UPDATE ssh_credentials SET secret_changed_at = created_at WHERE updated_at = created_at",
+      );
+    }
   }
 
   enforceUniqueUsernames(sqlite);

@@ -176,6 +176,13 @@
       "when": 1798019784306,
       "tag": "0094_rich_purple_man",
       "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1798026367513,
+      "tag": "0095_narrow_blue_shield",
+      "breakpoints": true
     }
   ]
 }

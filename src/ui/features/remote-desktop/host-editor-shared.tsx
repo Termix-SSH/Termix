@@ -75,6 +75,7 @@ export function RemotePasswordField({
           if (saved) setField(name, "");
         }}
         onChange={(e) => setField(name, e.target.value)}
+        onGenerate={(value) => setField(name, value)}
       />
     </FormRow>
   );

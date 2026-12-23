@@ -23,6 +23,7 @@ import {
   requireDataAccess,
 } from "./guards.js";
 import { isNonEmptyString } from "../../utils/values.js";
+import { isReminder } from "../../../types/credential-health.js";
 
 export function registerCredentialCreateRoutes(router: Router) {
   /**
@@ -90,7 +91,12 @@ export function registerCredentialCreateRoutes(router: Router) {
         keyPassword,
         keyType,
         certPublicKey,
+        secretReminder,
       } = req.body;
+
+      if (secretReminder && !isReminder(secretReminder)) {
+        return res.status(400).json({ error: "Invalid reminder" });
+      }
 
       if (
         !credentialStorageAllowed() &&
@@ -189,6 +195,7 @@ export function registerCredentialCreateRoutes(router: Router) {
           detectedKeyType: keyInfo?.keyType || null,
           certPublicKey:
             authType === "key" && certPublicKey ? certPublicKey.trim() : null,
+          secretReminder: secretReminder || null,
           usageCount: 0,
           lastUsed: null,
           localOnly: deviceLoginsAvailable() && req.body?.localOnly === true,
@@ -365,6 +372,15 @@ export function registerCredentialCreateRoutes(router: Router) {
                 ? certPublicKey?.trim() || null
                 : source.certPublicKey
               : null,
+          secretReminder: source.secretReminder,
+          // The same secret keeps its age; a new one starts now.
+          secretChangedAt: (
+            authType === "password"
+              ? plainPassword === source.password
+              : plainKey === source.key
+          )
+            ? source.secretChangedAt
+            : undefined,
           usageCount: 0,
           lastUsed: null,
         };

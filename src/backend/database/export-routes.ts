@@ -232,6 +232,8 @@ export function registerExportRoute(
           key_type TEXT,
           detected_key_type TEXT,
           cert_public_key TEXT,
+          secret_changed_at TEXT,
+          secret_reminder TEXT,
           usage_count INTEGER NOT NULL DEFAULT 0,
           last_used TEXT,
           created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -351,8 +353,8 @@ export function registerExportRoute(
             userId,
           );
         const insertCred = exportDb.prepare(`
-        INSERT INTO ssh_credentials (id, user_id, name, description, folder, tags, auth_type, username, password, key, private_key, public_key, key_password, key_type, detected_key_type, usage_count, last_used, created_at, updated_at, cert_public_key)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO ssh_credentials (id, user_id, name, description, folder, tags, auth_type, username, password, key, private_key, public_key, key_password, key_type, detected_key_type, usage_count, last_used, created_at, updated_at, cert_public_key, secret_changed_at, secret_reminder)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `);
 
         for (const decrypted of credentials) {
@@ -377,6 +379,8 @@ export function registerExportRoute(
             decrypted.createdAt,
             decrypted.updatedAt,
             decrypted.certPublicKey || null,
+            decrypted.secretChangedAt || null,
+            decrypted.secretReminder || null,
           );
         }
 

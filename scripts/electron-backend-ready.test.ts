@@ -69,6 +69,7 @@ function runBoot(env: Record<string, string>) {
     "./operations/maintenance.js": {
       startOperationsMaintenance: async () => {},
     },
+    "./credentials/secret-reminders.js": { startSecretReminders: noop },
     "./plugins/index.js": { initializePlugins },
     "./upgrade/boot-migrations.js": { runPluginDataMigrations: async () => {} },
     "./hosts/sources/schedule.js": { startHostSourceSchedule: noop },

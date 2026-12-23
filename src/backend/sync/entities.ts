@@ -21,6 +21,8 @@ import {
   registerEntity,
 } from "../plugins/sync-registry.js";
 import { FieldCrypto } from "../crypto/field-crypto.js";
+import { DataCrypto } from "../crypto/data-crypto.js";
+import { ageUpdate } from "../database/repositories/credential-repository.js";
 import {
   findHostProtocol,
   secretFieldKeys,
@@ -88,6 +90,25 @@ function replacedHostKey(current: SyncRow, next: SyncRow): SyncRow {
 }
 
 /**
+ * A device from before secret ages sends a new password or key with no date of
+ * its own, so it is stamped here.
+ */
+function syncedSecretAge(current: SyncRow, next: SyncRow): SyncRow {
+  const userId = String(current.userId);
+  const dataKey = DataCrypto.getUserDataKey(userId);
+  if (!dataKey) return {};
+  const age = ageUpdate(
+    DataCrypto.decryptRecord("ssh_credentials", current, userId, dataKey),
+    next,
+  );
+  const sent = next.secretChangedAt;
+  if (sent !== undefined && sent !== current.secretChangedAt) {
+    delete age.secretChangedAt;
+  }
+  return age;
+}
+
+/**
  * Columns 26.10.0 dropped. A 2.9 desktop still sends them; they never reach
  * the table.
  */
@@ -111,7 +132,13 @@ export function registerCoreSyncEntities(): void {
       table: sshCredentials,
       order: 10,
       encryptedFields: FieldCrypto.fieldsFor("ssh_credentials"),
-      readOnlyFields: ["usageCount", "lastUsed", "sharedSource", "localOnly"],
+      readOnlyFields: [
+        "usageCount",
+        "lastUsed",
+        "sharedSource",
+        "localOnly",
+        "secretReminderSentAt",
+      ],
       shouldSync: (row) => !row.sharedSource && !row.localOnly,
       permissions: {
         create: "credentials.create",
@@ -141,6 +168,7 @@ export function registerCoreSyncEntities(): void {
     },
     {
       matchUnsynced: ["name", "authType"],
+      onReplace: syncedSecretAge,
       // A credential shared with the user can back their own host.
       canReference: async (userId, _ownerId, id) => {
         const { findUsableCredential } =

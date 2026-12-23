@@ -97,6 +97,7 @@ function SecretInput({
       placeholder={value === saved ? savedLabel : placeholder}
       value={value === saved ? "" : value}
       onChange={(event) => onChange(event.target.value)}
+      onGenerate={onChange}
     />
   );
 }

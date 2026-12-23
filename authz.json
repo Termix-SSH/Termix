@@ -103,6 +103,21 @@
       "permission": "credentials.view",
       "note": "Lists only the caller's own hosts that use this credential id"
     },
+    "GET /credentials/health": {
+      "access": "user",
+      "permission": "credentials.view",
+      "note": "Checks only the caller's own credentials and hosts"
+    },
+    "POST /credentials/:id/test/:hostId": {
+      "access": "user",
+      "permission": "credentials.view",
+      "resource": {
+        "kind": "credential",
+        "min": "use"
+      },
+      "note": "Also needs hosts.view, and hostId must be the caller's own host",
+      "destructive": true
+    },
     "GET /credentials/folders": {
       "access": "user",
       "permission": "credentials.view"

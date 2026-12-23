@@ -3,7 +3,7 @@ import {
   changedFields,
   credentialStorageAllowed,
 } from "../../hosts/credential-storage.js";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { sshCredentials, sshCredentialUsage } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
@@ -18,6 +18,23 @@ import {
 type CredentialRecord = typeof sshCredentials.$inferSelect;
 export type NewCredentialRecord = typeof sshCredentials.$inferInsert;
 type CredentialUpdate = Partial<Omit<NewCredentialRecord, "id" | "userId">>;
+
+/** Stamps a new password or key, and lets the next reminder go out. */
+export function ageUpdate(
+  current: Record<string, unknown> | null,
+  update: Record<string, unknown>,
+): { secretChangedAt?: string; secretReminderSentAt?: null } {
+  if (!current) return {};
+  const differs = (field: string) =>
+    field in update && (update[field] || null) !== (current[field] || null);
+  if (differs("password") || differs("key")) {
+    return {
+      secretChangedAt: new Date().toISOString(),
+      secretReminderSentAt: null,
+    };
+  }
+  return differs("secretReminder") ? { secretReminderSentAt: null } : {};
+}
 
 export class CredentialRepository {
   constructor(
@@ -44,6 +61,13 @@ export class CredentialRepository {
       syncId: randomUUID(),
       ...credential,
     } as Record<string, unknown>;
+    // A caller that does not know, like an import, passes null.
+    if (
+      record.secretChangedAt === undefined &&
+      (record.password || record.key)
+    ) {
+      record.secretChangedAt = new Date().toISOString();
+    }
     let rows: CredentialRecord[];
     if (record.id) {
       rows = await insertReturning(
@@ -131,6 +155,28 @@ export class CredentialRepository {
       .from(sshCredentials)
       .where(eq(sshCredentials.userId, userId))
       .orderBy(desc(sshCredentials.updatedAt));
+  }
+
+  /** Own credentials with a reminder, for the job that sends them. */
+  async listWithReminders(): Promise<CredentialRecord[]> {
+    return this.context.drizzle
+      .select()
+      .from(sshCredentials)
+      .where(
+        and(
+          isNotNull(sshCredentials.secretReminder),
+          isNull(sshCredentials.sharedSource),
+        ),
+      );
+  }
+
+  /** Not an edit, so the row's updatedAt stays. */
+  async markReminderSent(credentialId: number, sentAt: string): Promise<void> {
+    await this.context.drizzle
+      .update(sshCredentials)
+      .set({ secretReminderSentAt: sentAt })
+      .where(eq(sshCredentials.id, credentialId));
+    await this.afterWrite();
   }
 
   async findIdForImportIdentity(
@@ -221,13 +267,19 @@ export class CredentialRepository {
     credentialId: number,
     update: CredentialUpdate,
   ): Promise<CredentialRecord | null> {
+    const touchesAge = ["password", "key", "secretReminder"].some(
+      (field) => field in update,
+    );
+    const current =
+      !credentialStorageAllowed() || touchesAge
+        ? await this.findDecryptedByIdForUser(userId, credentialId)
+        : null;
     if (!credentialStorageAllowed()) {
-      const current = await this.findDecryptedByIdForUser(userId, credentialId);
       assertSecretsAllowed("ssh_credentials", changedFields(update, current));
     }
     const userDataKey = DataCrypto.validateUserAccess(userId);
     const encryptedUpdate = this.encryptCredentialRecordForWrite(
-      { ...update, id: credentialId },
+      { ...update, ...ageUpdate(current, update), id: credentialId },
       userId,
       userDataKey,
     ) as Record<string, unknown>;

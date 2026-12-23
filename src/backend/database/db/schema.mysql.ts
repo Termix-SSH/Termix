@@ -319,6 +319,13 @@ export const sshCredentials = mysqlTable(
 
   certPublicKey: text("cert_public_key"),
 
+  // When the password or key last changed, not the row. Null is unknown.
+  secretChangedAt: text("secret_changed_at"),
+  // "90", "180", "365" (days) or a date. Null is no reminder.
+  secretReminder: text("secret_reminder"),
+  // Kept on this server only, so a reminder repeats monthly and not more.
+  secretReminderSentAt: text("secret_reminder_sent_at"),
+
   usageCount: int("usage_count").notNull().default(0),
   lastUsed: text("last_used"),
   syncId: varchar("sync_id", { length: 255 }).unique(),

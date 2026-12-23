@@ -5,6 +5,7 @@ import { authLogger } from "../../logging/logger.js";
 import { registerCredentialBulkRoutes } from "./credential-bulk-routes.js";
 import { registerCredentialKeyRoutes } from "./credential-key-routes.js";
 import { registerCredentialCreateRoutes } from "./credential-create-routes.js";
+import { registerCredentialHealthRoutes } from "./credential-health-routes.js";
 import { registerCredentialChangeRoutes } from "./credential-change-routes.js";
 import {
   createCurrentCredentialRepository,
@@ -129,6 +130,8 @@ registerCredentialKeyRoutes(
 );
 
 registerCredentialCreateRoutes(router);
+// Before /:id, which would take "health" for an id.
+registerCredentialHealthRoutes(router);
 
 /**
  * @openapi

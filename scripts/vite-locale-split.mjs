@@ -15,6 +15,7 @@ const PART = "virtual:termix-en-part/";
 const PARTS = [
   "bulkEditForm",
   "connectionDetails",
+  "credentialChecks",
   "hostLinkDialog",
   "knownHosts",
   "serverBackup",

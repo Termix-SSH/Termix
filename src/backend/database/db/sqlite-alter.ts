@@ -8,7 +8,7 @@ export const addColumnIfNotExists = (
   table: string,
   column: string,
   definition: string,
-) => {
+): boolean => {
   try {
     sqlite
       .prepare(
@@ -16,10 +16,12 @@ export const addColumnIfNotExists = (
                         FROM ${table} LIMIT 1`,
       )
       .get();
+    return false;
   } catch {
     try {
       sqlite.exec(`ALTER TABLE ${table}
                 ADD COLUMN "${column}" ${definition};`);
+      return true;
     } catch (alterError) {
       const message =
         alterError instanceof Error ? alterError.message : String(alterError);
@@ -31,6 +33,7 @@ export const addColumnIfNotExists = (
           column,
         },
       );
+      return false;
     }
   }
 };

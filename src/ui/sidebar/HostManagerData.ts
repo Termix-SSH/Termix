@@ -25,6 +25,9 @@ type RawCredential = {
   sortOrder?: number | null;
   certPublicKey?: string | null;
   secretRefs?: Credential["secretRefs"];
+  createdAt?: string | null;
+  secretChangedAt?: string | null;
+  secretReminder?: string | null;
 };
 
 function parseJson<T>(v: unknown): T | undefined {
@@ -147,6 +150,9 @@ export function mapCredentials(res: unknown): Credential[] {
     sortOrder: c.sortOrder ?? null,
     certPublicKey: c.certPublicKey ?? undefined,
     secretRefs: c.secretRefs,
+    createdAt: c.createdAt ?? null,
+    secretChangedAt: c.secretChangedAt ?? null,
+    secretReminder: c.secretReminder ?? null,
     isShared: c.isShared ?? false,
     ownerUsername: c.ownerUsername ?? null,
     permissionLevel: c.permissionLevel,
