@@ -4984,7 +4984,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "Connessione alla sessione {{type}}...",
-        "checkingGuacd": "Verifica del servizio desktop remoto...",
         "requestingToken": "Richiesta del token di connessione {{type}}...",
         "openingSession": "Apertura della sessione {{type}}...",
         "negotiating": "Negoziazione dell'handshake {{type}}...",
@@ -4999,7 +4998,6 @@
         "verifyAccess": "Verifica",
         "hostNotFound": "Host non trovato",
         "noHostSelected": "Nessun host selezionato",
-        "guacdUnavailable": "Il servizio guacd esterno non risponde. Verifica che sia in esecuzione o disabilita l'opzione \"Usa un guacd esterno\" nelle impostazioni del Desktop remoto.",
         "credentialPromptTitle": "Accedi a {{host}}",
         "credentialPromptDescription": "Questo host richiede l'accesso ad ogni connessione. Viene utilizzato solo per questa sessione e non viene salvato.",
         "connect": "Connetti",
@@ -5017,7 +5015,6 @@
           "uploadFailed": "Impossibile caricare {{name}}",
           "uploadDisabled": "I caricamenti sono disabilitati per questa connessione",
           "driveUnavailable": "Abilita la ridirezionamento dell'unità RDP prima di caricare i file",
-          "driveNotWritable": "Termix non può scrivere nella cartella dell'unità. Controlla RDP_DRIVE_PATH, o GUACD_DRIVE_PATH se usi un guacd esterno, e i relativi permessi.",
           "dropToUpload": "Trascina i file per caricarli"
         },
         "toolbar": {
@@ -5169,22 +5166,11 @@
           "kdcUrl": "Indirizzo KDC Kerberos",
           "kdcUrlDesc": "Controller di dominio per l'accesso Kerberos, per gli account in Utenti protetti. Richiede il motore integrato, l'host inserito con il suo nome DNS e il dominio compilato. Lascia vuoto per NTLM.",
           "loadBalanceInfoDesc": "RD Connection Broker cookie for RDS farm load balancing (e.g. tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "Proxy guacd (opzionale)",
-          "guacdHostname": "Host guacd",
-          "guacdHostnamePlaceholder": "Global default",
-          "guacdPort": "Porta guacd",
-          "guacdProxyDesc": "Termix si connette direttamente a questo host. Imposta un server guacd solo se desideri che questo host passi attraverso il tuo guacd personale. Lascia vuoto per usare l'impostazione globale.",
-          "guacdAdminOnly": "Only admins can change the guacd server for a host.",
-          "guacdSaveHostFirst": "Save the host first, then set its guacd server here.",
-          "guacdSave": "Save guacd server",
-          "guacdSaved": "guacd server saved",
-          "guacdSaveFailed": "Failed to save the guacd server",
           "gatewayHostname": "Nome host gateway",
           "gatewayPort": "Porta gateway",
           "gatewayUsername": "Nome utente gateway",
           "gatewayPassword": "Password gateway",
           "gatewayDomain": "Dominio gateway",
-          "gatewayNote": "RD Gateway richiede un guacd esterno. Gli host con un gateway vi si connettono quando è configurato, nelle impostazioni del Desktop remoto o sotto Proxy guacd.",
           "remoteAppProgram": "Programma RemoteApp",
           "workingDirectory": "Directory di lavoro",
           "arguments": "Argomenti",
@@ -5197,7 +5183,6 @@
           "disableAudio": "Disabilita audio",
           "disableAudioDesc": "Disattiva tutto l'audio dalla sessione remota",
           "enableAudioInput": "Abilita input audio (microfono)",
-          "enableAudioInputDesc": "Inoltra il microfono locale alla sessione remota | Solo con un guacd esterno",
           "wallpaper": "Sfondo",
           "wallpaperDesc": "Mostra lo sfondo del desktop (la disabilitazione migliora le prestazioni)",
           "theming": "Temi",
@@ -5211,13 +5196,9 @@
           "menuAnimations": "Animazioni menu",
           "menuAnimationsDesc": "Abilita animazioni di dissolvenza e scorrimento dei menu",
           "disableBitmapCaching": "Disabilita cache bitmap",
-          "disableBitmapCachingDesc": "Disabilita la cache delle bitmap (può aiutare a risolvere problemi grafici) | Solo con un guacd esterno",
           "disableOffscreenCaching": "Disabilita cache offscreen",
-          "disableOffscreenCachingDesc": "Disabilita la cache offscreen | Solo con un guacd esterno",
           "disableGlyphCaching": "Disabilita cache glifi",
-          "disableGlyphCachingDesc": "Disabilita la cache dei glifi | Solo con un guacd esterno",
           "enableGfx": "Abilita GFX",
-          "enableGfxDesc": "Usa la pipeline grafica RemoteFX | Solo con un guacd esterno",
           "enablePrinting": "Abilita stampa",
           "enablePrintingDesc": "Reindirizza le stampanti locali alla sessione remota",
           "enableDriveRedirection": "Abilita reindirizzamento unità",
@@ -5227,7 +5208,6 @@
           "disableUpload": "Disabilita upload",
           "disableUploadDesc": "Impedisci l'upload di file alla sessione remota",
           "enableTouch": "Abilita touch",
-          "enableTouchDesc": "Abilita l'inoltro degli input touch | Solo con un guacd esterno",
           "consoleSession": "Sessione console",
           "consoleSessionDesc": "Connettiti alla console (sessione 0) invece di una nuova sessione",
           "disableCopy": "Disabilita copia",
@@ -5252,7 +5232,6 @@
           "telnetPort": "Porta Telnet",
           "terminalType": "Tipo di terminale",
           "fontName": "Nome font",
-          "fontNameDesc": "Solo con un guacd esterno. Il motore integrato usa il proprio font monospaziato.",
           "fontSize": "Dimensione font",
           "colorScheme": "Schema colori",
           "backspaceKey": "Tasto Backspace",
@@ -5373,19 +5352,6 @@
         },
         "connectionOriginMoonlightNote": "Le trasmissioni Moonlight passano di default attraverso il server collegato, poiché Moonlight Web è configurato lì."
       },
-      "onboarding": {
-        "guacdTitle": "Configura il desktop remoto",
-        "guacdBuiltin": "Il desktop remoto è integrato in Termix, quindi non c'è nulla da configurare qui.",
-        "guacdIntro": "Il desktop remoto è impostato per usare il tuo guacd personale. Verifica che risponda o indica a Termix dove trovarlo.",
-        "guacdChecking": "Ricerca di guacd",
-        "guacdConnected": "guacd è in esecuzione su {{address}}",
-        "guacdMissing": "guacd non risponde su {{address}}",
-        "guacdMissingDesc": "Puoi continuare e configurarlo più tardi. Le sessioni di desktop remoto non si connetteranno finché non risponderà.",
-        "guacdCheckFailed": "Impossibile verificare guacd",
-        "guacdComposeTitle": "Aggiungilo al tuo file docker compose",
-        "guacdSaveAndCheck": "Salva e verifica",
-        "guacdEnvNote": "Se GUACD_URL, GUACD_HOST o GUACD_PORT sono impostati sul server, questi prevalgono su questa impostazione."
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5449,24 +5415,6 @@
           "enabled": {
             "label": "Abilita desktop remoto",
             "description": "Consenti connessioni RDP, VNC, Telnet, RustDesk e Moonlight."
-          },
-          "useGuacd": {
-            "label": "Usa un guacd esterno",
-            "description": "Termix esegue RDP, VNC e Telnet in autonomia. Attiva questa opzione per inviarli al tuo guacd personale invece. REMOTE_DESKTOP_ENGINE sovrascrive questa impostazione."
-          },
-          "guacdUrl": {
-            "label": "URL di guacd",
-            "description": "Dove guacd ascolta, come host:porta. Le variabili d'ambiente GUACD_URL, GUACD_HOST e GUACD_PORT sovrascrivono questa impostazione.",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "Indirizzi guacd per host"
-          },
-          "hostGuacdMigrated": {
-            "label": "Indirizzi guacd per host spostati"
-          },
-          "guacdCheck": {
-            "button": "Verifica"
           },
           "rustdeskIdServer": {
             "label": "Server ID RustDesk",

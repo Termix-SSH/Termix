@@ -5332,7 +5332,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "جاري الاتصال بجلسة {{type}}...",
-        "checkingGuacd": "جاري التحقق من خدمة سطح المكتب عن بُعد...",
         "requestingToken": "جاري طلب رمز اتصال {{type}}...",
         "openingSession": "جاري فتح جلسة {{type}}...",
         "negotiating": "جاري تفاوض مصافحة {{type}}...",
@@ -5347,7 +5346,6 @@
         "verifyAccess": "التحقق",
         "hostNotFound": "لم يتم العثور على المضيف",
         "noHostSelected": "لم يتم تحديد مضيف",
-        "guacdUnavailable": "الخادم الخارجي guacd لا يستجيب. تأكد من أنه قيد التشغيل، أو عطّل خيار \"استخدام guacd خارجي\" في إعدادات سطح المكتب عن بُعد.",
         "credentialPromptTitle": "تسجيل الدخول إلى {{host}}",
         "credentialPromptDescription": "يطلب هذا المضيف تسجيل الدخول عند كل اتصال. يُستخدم لهذه الجلسة فقط ولا يتم حفظه.",
         "connect": "اتصال",
@@ -5365,7 +5363,6 @@
           "uploadFailed": "فشل في رفع {{name}}",
           "uploadDisabled": "تم تعطيل الرفع لهذا الاتصال",
           "driveUnavailable": "فعّل إعادة توجيه محرك أقراص RDP قبل رفع الملفات",
-          "driveNotWritable": "لا يمكن لـ Termix الكتابة في مجلد محرك الأقراص. تحقق من RDP_DRIVE_PATH، أو GUACD_DRIVE_PATH مع guacd خارجي، والصلاحيات الخاصة به.",
           "dropToUpload": "أفلت الملفات للرفع"
         },
         "toolbar": {
@@ -5517,22 +5514,11 @@
           "kdcUrl": "عنوان Kerberos KDC",
           "kdcUrlDesc": "وحدة تحكم المجال لتسجيل الدخول عبر Kerberos، للحسابات الموجودة في \"المستخدمين المحميين\". يتطلب المحرك المدمج، إدخال الجهاز باسم DNS الخاص به، وملء اسم المجال. اتركه فارغًا لاستخدام NTLM.",
           "loadBalanceInfoDesc": "كوكي وسيط اتصال RD لموازنة تحميل مزرعة RDS (مثال: tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "وكيل guacd (اختياري)",
-          "guacdHostname": "مضيف guacd",
-          "guacdHostnamePlaceholder": "الافتراضي العام",
-          "guacdPort": "منفذ guacd",
-          "guacdProxyDesc": "يتصل Termix بهذا المضيف مباشرة. اضبط خادم guacd فقط إذا كان يجب على هذا المضيف المرور عبر خادم guacd الخاص بك بدلاً من ذلك. اتركه فارغًا لاستخدام الإعداد العام.",
-          "guacdAdminOnly": "يمكن للمسؤولين فقط تغيير خادم guacd للمضيف.",
-          "guacdSaveHostFirst": "احفظ المضيف أولاً، ثم اضبط خادم guacd الخاص به هنا.",
-          "guacdSave": "حفظ خادم guacd",
-          "guacdSaved": "تم حفظ خادم guacd",
-          "guacdSaveFailed": "فشل حفظ خادم guacd",
           "gatewayHostname": "اسم مضيف البوابة",
           "gatewayPort": "منفذ البوابة",
           "gatewayUsername": "اسم مستخدم البوابة",
           "gatewayPassword": "كلمة مرور البوابة",
           "gatewayDomain": "نطاق البوابة",
-          "gatewayNote": "يتطلب بوابة RD خادم guacd خارجي. تنتقل المضيفات التي تحتوي على بوابة إلى هذه البوابة عند إعدادها، إما في إعدادات سطح المكتب عن بُعد أو تحت وكيل guacd.",
           "remoteAppProgram": "برنامج RemoteApp",
           "workingDirectory": "المجلد الحالي",
           "arguments": "الوسائط",
@@ -5545,7 +5531,6 @@
           "disableAudio": "تعطيل الصوت",
           "disableAudioDesc": "كتم جميع الأصوات من الجلسة البعيدة",
           "enableAudioInput": "تفعيل إدخال الصوت (الميكروفون)",
-          "enableAudioInputDesc": "توجيه الميكروفون المحلي إلى الجلسة عن بُعد | مع guacd خارجي فقط",
           "wallpaper": "خلفية سطح المكتب",
           "wallpaperDesc": "إظهار خلفية سطح المكتب (تعطيلها يحسن الأداء)",
           "theming": "المظاهر",
@@ -5559,13 +5544,9 @@
           "menuAnimations": "حركات القوائم",
           "menuAnimationsDesc": "تفعيل حركات التلاشي والانزلاق للقوائم",
           "disableBitmapCaching": "تعطيل التخزين المؤقت للصور النقطية",
-          "disableBitmapCachingDesc": "تعطيل ذاكرة التخزين المؤقت للصور النقطية (قد يساعد في حل المشكلات البصرية) | مع guacd خارجي فقط",
           "disableOffscreenCaching": "تعطيل التخزين المؤقت خارج الشاشة",
-          "disableOffscreenCachingDesc": "تعطيل ذاكرة التخزين المؤقت خارج الشاشة | مع guacd خارجي فقط",
           "disableGlyphCaching": "تعطيل التخزين المؤقت للرموز",
-          "disableGlyphCachingDesc": "تعطيل ذاكرة التخزين المؤقت للرموز | مع guacd خارجي فقط",
           "enableGfx": "تفعيل GFX",
-          "enableGfxDesc": "استخدام خط أنابيب الرسومات RemoteFX | مع guacd خارجي فقط",
           "enablePrinting": "تفعيل الطباعة",
           "enablePrintingDesc": "توجيه الطابعات المحلية إلى الجلسة البعيدة",
           "enableDriveRedirection": "تفعيل إعادة توجيه الأقراص",
@@ -5575,7 +5556,6 @@
           "disableUpload": "تعطيل الرفع",
           "disableUploadDesc": "منع رفع الملفات إلى الجلسة البعيدة",
           "enableTouch": "تفعيل اللمس",
-          "enableTouchDesc": "تفعيل توجيه مدخلات اللمس | مع guacd خارجي فقط",
           "consoleSession": "جلسة وحدة التحكم",
           "consoleSessionDesc": "الاتصال بوحددة التحكم (الجلسة 0) بدلاً من إنشاء جلسة جديدة",
           "disableCopy": "تعطيل النسخ",
@@ -5600,7 +5580,6 @@
           "telnetPort": "منفذ Telnet",
           "terminalType": "نوع الطرفية",
           "fontName": "اسم الخط",
-          "fontNameDesc": "مع guacd خارجي فقط. يستخدم المحرك المدمج خطه الخاص غير المتناسب.",
           "fontSize": "حجم الخط",
           "colorScheme": "مخطط الألوان",
           "backspaceKey": "مفتاح المسح",
@@ -5721,19 +5700,6 @@
         },
         "connectionOriginMoonlightNote": "تمر بث Moonlight عبر الخادم المرتبط لديك افتراضيًا، نظرًا لأن Moonlight Web مُعدّ هناك."
       },
-      "onboarding": {
-        "guacdTitle": "إعداد سطح المكتب البعيد",
-        "guacdBuiltin": "يعمل سطح المكتب عن بُعد مدمجًا داخل Termix، لذا لا يوجد شيء لإعداده هنا.",
-        "guacdIntro": "تم ضبط سطح المكتب عن بُعد لاستخدام guacd الخاص بك. تأكد من أنه يستجيب، أو وجه Termix إليه.",
-        "guacdChecking": "البحث عن guacd",
-        "guacdConnected": "guacd يعمل على {{address}}",
-        "guacdMissing": "guacd لا يستجيب على {{address}}",
-        "guacdMissingDesc": "يمكنك المتابعة وإعداده لاحقاً. لن تتصل جلسات سطح المكتب البعيد حتى يستجيب.",
-        "guacdCheckFailed": "تعذر التحقق من guacd",
-        "guacdComposeTitle": "أضفه إلى ملف docker compose الخاص بك",
-        "guacdSaveAndCheck": "حفظ والتحقق",
-        "guacdEnvNote": "إذا تم تعيين GUACD_URL أو GUACD_HOST أو GUACD_PORT على الخادم، فإنها تتفوق على هذا الإعداد."
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5797,24 +5763,6 @@
           "enabled": {
             "label": "تمكين سطح المكتب عن بُعد",
             "description": "السماح باتصالات RDP وVNC وTelnet وRustDesk وMoonlight."
-          },
-          "useGuacd": {
-            "label": "استخدام guacd خارجي",
-            "description": "يقوم Termix بتشغيل اتصالات RDP و VNC و Telnet بنفسه. فعّل هذا الخيار لإرسالها إلى guacd الخاص بك بدلاً من ذلك. يتجاوز REMOTE_DESKTOP_ENGINE هذا الإعداد."
-          },
-          "guacdUrl": {
-            "label": "رابط guacd",
-            "description": "أين يستمع guacd، بصيغة host:port. متغيرات البيئة GUACD_URL وGUACD_HOST وGUACD_PORT تتجاوز هذا الإعداد.",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "عناوين guacd لكل جهاز"
-          },
-          "hostGuacdMigrated": {
-            "label": "تم نقل عناوين guacd لكل جهاز"
-          },
-          "guacdCheck": {
-            "button": "فحص"
           },
           "rustdeskIdServer": {
             "label": "خادم معرف RustDesk",

@@ -4984,7 +4984,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "Connectant a la sessió {{type}}...",
-        "checkingGuacd": "Comprovant el servei d'escriptori remot...",
         "requestingToken": "Sol·licitant testimoni de connexió {{type}}...",
         "openingSession": "Obrint sessió {{type}}...",
         "negotiating": "Negociant el protocol d'acord {{type}}...",
@@ -4999,7 +4998,6 @@
         "verifyAccess": "Verificar",
         "hostNotFound": "Amfitrió no trobat",
         "noHostSelected": "Cap amfitrió seleccionat",
-        "guacdUnavailable": "El guacd extern no respon. Comproveu que s'està executant o desactiveu l'opció «Utilitza un guacd extern» a la configuració d'Escriptori remot.",
         "credentialPromptTitle": "Inicieu sessió a {{host}}",
         "credentialPromptDescription": "Aquest amfitrió demana un inici de sessió en cada connexió. S'utilitza només per a aquesta sessió i no es desa.",
         "connect": "Connecta",
@@ -5017,7 +5015,6 @@
           "uploadFailed": "No s'ha pogut pujar {{name}}",
           "uploadDisabled": "Les pujades estan desactivades per a aquesta connexió",
           "driveUnavailable": "Habiliteu la redirecció de la unitat d'RDP abans de pujar fitxers",
-          "driveNotWritable": "Termix no pot escriure a la carpeta de la unitat. Comproveu RDP_DRIVE_PATH, o GUACD_DRIVE_PATH amb un guacd extern, i els seus permisos.",
           "dropToUpload": "Deixeu anar els fitxers per pujar-los"
         },
         "toolbar": {
@@ -5169,22 +5166,11 @@
           "kdcUrl": "Adreça del KDC de Kerberos",
           "kdcUrlDesc": "Controlador de domini per a l'inici de sessió de Kerberos, per a comptes d'Usuaris protegits. Requereix el motor integrat, l'host introduït pel seu nom DNS i el domini omplert. Deixa-ho buit per a NTLM.",
           "loadBalanceInfoDesc": "Cookie del Connection Broker RD per a l'equilibratge de càrrega de la granja RDS (p. ex., tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "Proxy de guacd (opcional)",
-          "guacdHostname": "Amfitrió de guacd",
-          "guacdHostnamePlaceholder": "Valor predeterminat global",
-          "guacdPort": "Port de guacd",
-          "guacdProxyDesc": "Termix es connecta directament a aquest host. Només estableix un servidor guacd si aquest host ha de passar pel teu propi guacd. Deixa-ho en blanc per utilitzar la configuració global.",
-          "guacdAdminOnly": "Només els administradors poden canviar el servidor guacd d'un amfitrió.",
-          "guacdSaveHostFirst": "Desa l'amfitrió primer i després configura el seu servidor guacd aquí.",
-          "guacdSave": "Desa el servidor guacd",
-          "guacdSaved": "Servidor guacd desat",
-          "guacdSaveFailed": "No s'ha pogut desar el servidor guacd",
           "gatewayHostname": "Nom d'amfitrió de la passarel·la",
           "gatewayPort": "Port de la passarel·la",
           "gatewayUsername": "Nom d'usuari de la passarel·la",
           "gatewayPassword": "Contrasenya de la passarel·la",
           "gatewayDomain": "Domini de la passarel·la",
-          "gatewayNote": "RD Gateway necessita un guacd extern. Els hosts amb un gateway s'hi connecten quan està configurat, a la configuració d'Escriptori remot o sota Proxy de guacd.",
           "remoteAppProgram": "Programa de RemoteApp",
           "workingDirectory": "Directori de treball",
           "arguments": "Arguments",
@@ -5197,7 +5183,6 @@
           "disableAudio": "Desactivar l'àudio",
           "disableAudioDesc": "Silenciar tot l'àudio de la sessió remota",
           "enableAudioInput": "Activar l'entrada d'àudio (micròfon)",
-          "enableAudioInputDesc": "Encamina el micròfon local a la sessió remota | Només amb un guacd extern",
           "wallpaper": "Fons de pantalla",
           "wallpaperDesc": "Mostrar el fons de pantalla de l'escriptori (desactivar-ho millora el rendiment)",
           "theming": "Temes",
@@ -5211,13 +5196,9 @@
           "menuAnimations": "Animacions del menú",
           "menuAnimationsDesc": "Activar les animacions de desvaneciment i desplaçament dels menús",
           "disableBitmapCaching": "Desactivar la memòria cau de mapes de bits",
-          "disableBitmapCachingDesc": "Desactiva la memòria cau de mapes de bits (pot ajudar amb errors gràfics) | Només amb un guacd extern",
           "disableOffscreenCaching": "Desactivar la memòria cau fora de pantalla",
-          "disableOffscreenCachingDesc": "Desactiva la memòria cau fora de pantalla | Només amb un guacd extern",
           "disableGlyphCaching": "Desactivar la memòria cau de glifs",
-          "disableGlyphCachingDesc": "Desactiva la memòria cau de glifs | Només amb un guacd extern",
           "enableGfx": "Activar GFX",
-          "enableGfxDesc": "Utilitza el canal gràfic RemoteFX | Només amb un guacd extern",
           "enablePrinting": "Activar l'impresió",
           "enablePrintingDesc": "Redirigir les impressores locals a la sessió remota",
           "enableDriveRedirection": "Activar la redirecció de unitats",
@@ -5227,7 +5208,6 @@
           "disableUpload": "Desactivar la càrrega",
           "disableUploadDesc": "Impedir la pujada de fitxers a la sessió remota",
           "enableTouch": "Activar el tàctil",
-          "enableTouchDesc": "Activa l'encaminament d'entrada tàctil | Només amb un guacd extern",
           "consoleSession": "Sessió de consola",
           "consoleSessionDesc": "Connectar-se a la consola (sessió 0) en lloc d'una sessió nova",
           "disableCopy": "Desactivar la còpia",
@@ -5252,7 +5232,6 @@
           "telnetPort": "Port Telnet",
           "terminalType": "Tipus de terminal",
           "fontName": "Nom de la tipografia",
-          "fontNameDesc": "Només amb un guacd extern. El motor integrat utilitza la seva pròpia font monoespaiada.",
           "fontSize": "Mida de la tipografia",
           "colorScheme": "Esquema de colors",
           "backspaceKey": "Tecla Retroces",
@@ -5373,19 +5352,6 @@
         },
         "connectionOriginMoonlightNote": "Les emissions de Moonlight passen pel vostre servidor vinculat per defecte, ja que Moonlight Web està configurat allà."
       },
-      "onboarding": {
-        "guacdTitle": "Configurar l'escriptori remot",
-        "guacdBuiltin": "L'escriptori remot s'executa integrat a Termix, per la qual cosa no cal configurar res aquí.",
-        "guacdIntro": "L'escriptori remot està configurat per utilitzar el teu propi guacd. Comproveu que respon o indiqueu-lo a Termix.",
-        "guacdChecking": "Cercant guacd",
-        "guacdConnected": "guacd s'està executant a {{address}}",
-        "guacdMissing": "guacd no respon a {{address}}",
-        "guacdMissingDesc": "Podeu continuar i configurar-ho més tard. Les sessions d'escriptori remot no es connectaran fins que respongui.",
-        "guacdCheckFailed": "No s'ha pogut comprovar guacd",
-        "guacdComposeTitle": "Afegiu-lo al vostre fitxer docker compose",
-        "guacdSaveAndCheck": "Desar i comprovar",
-        "guacdEnvNote": "Si s'estableix GUACD_URL, GUACD_HOST o GUACD_PORT al servidor, aquest té prioritat sobre aquesta configuració."
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5449,24 +5415,6 @@
           "enabled": {
             "label": "Activar escriptori remot",
             "description": "Permetre connexions RDP, VNC, Telnet, RustDesk i Moonlight."
-          },
-          "useGuacd": {
-            "label": "Utilitza un guacd extern",
-            "description": "Termix executa RDP, VNC i Telnet per si mateix. Activeu aquesta opció per enviar-los al vostre propi guacd en canvi. REMOTE_DESKTOP_ENGINE anul·la aquesta opció."
-          },
-          "guacdUrl": {
-            "label": "URL de guacd",
-            "description": "On escolta guacd, com a amfitrió:port. Les variables d'entorn GUACD_URL, GUACD_HOST i GUACD_PORT anul·len aquesta configuració.",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "Adreces de guacd per amfitrió"
-          },
-          "hostGuacdMigrated": {
-            "label": "S'han mogut les adreces de guacd per amfitrió"
-          },
-          "guacdCheck": {
-            "button": "Comprova"
           },
           "rustdeskIdServer": {
             "label": "Servidor d'ID de RustDesk",

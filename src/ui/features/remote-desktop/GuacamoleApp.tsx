@@ -17,8 +17,7 @@ import {
   getGuacamoleTokenFromHost,
   hostLimits,
   type SessionLimits,
-  getGuacdStatus,
-  remoteByDefault,
+  getRemoteDesktopStatus,
   type SessionChoices,
 } from "./guacamole-api";
 import { readConfiguredDimension } from "./guacamole-display-size.ts";
@@ -321,7 +320,7 @@ const GuacamoleAppInner = React.forwardRef<
   const [fileBrowserOpen, setFileBrowserOpen] = useState(false);
   // What the server says: input is dropped there, not only here.
   const [viewOnly, setViewOnly] = useState(false);
-  // guacd sessions have no switch; the built-in engine says so on connect.
+  // The server says on connect whether it can switch.
   const [viewOnlySupported, setViewOnlySupported] = useState(false);
   const [recording, setRecording] = useState<SessionRecording | null>(null);
   const [sidePanel, setSidePanel] = useState<RemoteSidePanelState | null>(null);
@@ -333,9 +332,8 @@ const GuacamoleAppInner = React.forwardRef<
   );
   const limits = sessionLimits ?? hostLimits(guacConfig);
 
-  // Prefer the browsable filesystem's current directory. guacd may expose the
-  // RDP drive only through the connection-level file stream, in which case the
-  // standard direct upload still lands in the redirected drive.
+  // Prefer the browsable filesystem's current directory. Before it opens, the
+  // direct upload still lands in the redirected drive.
   const handleDropFiles = useCallback(
     (files: File[]) => {
       if (filesystem) {
@@ -489,13 +487,11 @@ const GuacamoleAppInner = React.forwardRef<
     let resolvedOrigin: ConnectionOrigin = "local";
 
     if (isElectron()) {
-      const defaultRemote = await remoteByDefault();
-      resolvedOrigin = await resolveConnectionOrigin(
-        { connectionOrigin: hostConfig.connectionOrigin },
-        { defaultRemote },
-      );
+      resolvedOrigin = await resolveConnectionOrigin({
+        connectionOrigin: hostConfig.connectionOrigin,
+      });
       if (resolvedOrigin === "remote" && !(await linkedServerUrl())) {
-        if (hostConfig.connectionOrigin === "remote" || defaultRemote) {
+        if (hostConfig.connectionOrigin === "remote") {
           throw new Error(t("errors.remoteServerRequired"));
         }
         resolvedOrigin = "local";
@@ -503,12 +499,7 @@ const GuacamoleAppInner = React.forwardRef<
       if (stale()) return false;
     }
 
-    addLog({
-      type: "info",
-      stage: "guac_guacd",
-      message: t("remoteDesktop.checkingGuacd"),
-    });
-    const status = await getGuacdStatus(resolvedOrigin, {
+    const status = await getRemoteDesktopStatus(resolvedOrigin, {
       hostId,
       protocol: resolvedProtocolForConnect,
       syncId: hostConfig.syncId,
@@ -516,9 +507,6 @@ const GuacamoleAppInner = React.forwardRef<
     if (stale()) return false;
     if (status.enabled === false) {
       throw new Error(t("remoteDesktop.disabled"));
-    }
-    if (status.guacd.status !== "connected") {
-      throw new Error(t("remoteDesktop.guacdUnavailable"));
     }
 
     addLog({

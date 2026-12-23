@@ -290,7 +290,7 @@ export class DriveCallbacks {
     return parts.length === 2 && parts[0] === DOWNLOAD_FOLDER;
   }
 
-  /** guacd's Download folder: send the file, then take it off the drive. */
+  /** Guacamole's Download folder: send the file, then take it off the drive. */
   private download(handle: Handle): void {
     try {
       if (fs.statSync(handle.full).size > MAX_AUTO_DOWNLOAD) return;

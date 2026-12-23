@@ -4868,7 +4868,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "{{type}} oturumuna bağlanılıyor...",
-        "checkingGuacd": "Uzaktan masaüstü servisi kontrol ediliyor...",
         "requestingToken": "{{type}} bağlantı jetonu isteniyor...",
         "openingSession": "{{type}} oturumu açılıyor...",
         "negotiating": "{{type}} el sıkışması (handshake) müzakere ediliyor...",
@@ -4883,7 +4882,6 @@
         "verifyAccess": "Doğrula",
         "hostNotFound": "Ana bilgisayar bulunamadı",
         "noHostSelected": "Hiçbir ana bilgisayar seçilmedi",
-        "guacdUnavailable": "Harici guacd yanıt vermiyor. Çalıştığından emin olun veya Uzaktan Masaüstü ayarlarında Harici guacd kullan seçeneğini kapatın.",
         "credentialPromptTitle": "{{host}} oturum aç",
         "credentialPromptDescription": "Bu ana bilgisayar, her bağlantıda oturum açmayı ister. Bu oturum için kullanılır ve kaydedilmez.",
         "connect": "Bağlan",
@@ -4901,7 +4899,6 @@
           "uploadFailed": "{{name}} yüklenemedi",
           "uploadDisabled": "Bu bağlantı için yüklemeler devre dışı",
           "driveUnavailable": "Dosya yüklemeden önce RDP sürücü yönlendirmesini etkinleştirin",
-          "driveNotWritable": "Termix sürücü klasörüne yazamıyor. RDP_DRIVE_PATH veya harici guacd kullanıyorsanız GUACD_DRIVE_PATH ve izinlerini kontrol edin.",
           "dropToUpload": "Yüklemek için dosyaları buraya bırakın"
         },
         "toolbar": {
@@ -5053,22 +5050,11 @@
           "kdcUrl": "Kerberos KDC adresi",
           "kdcUrlDesc": "Korunan Kullanıcılar'daki hesaplar için Kerberos oturum açma işleminin etki alanı denetleyicisi. Yerleşik motoru, ana makinenin DNS adı ile girilmesini ve etki alanının doldurulmasını gerektirir. NTLM için boş bırakın.",
           "loadBalanceInfoDesc": "RDS çiftliği yük dengeleme için RD Bağlantı Aracı çerezi (ör. tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "guacd vekil sunucusu (isteğe bağlı)",
-          "guacdHostname": "guacd ana makinesi",
-          "guacdHostnamePlaceholder": "Genel varsayılan",
-          "guacdPort": "guacd bağlantı noktası",
-          "guacdProxyDesc": "Termix bu ana makineye doğrudan bağlanır. Bu ana makinenin kendi guacd sunucunuz üzerinden geçmesini istiyorsanız yalnızca bir guacd sunucusu belirleyin. Küresel ayarı kullanmak için boş bırakın.",
-          "guacdAdminOnly": "Bir ana bilgisayar için guacd sunucusunu yalnızca yöneticiler değiştirebilir.",
-          "guacdSaveHostFirst": "Önce ana bilgisayarı kaydedin, ardından burada guacd sunucusunu ayarlayın.",
-          "guacdSave": "guacd sunucusunu kaydet",
-          "guacdSaved": "guacd sunucusu kaydedildi",
-          "guacdSaveFailed": "guacd sunucusu kaydedilemedi",
           "gatewayHostname": "Ağ geçidi ana makinesi",
           "gatewayPort": "Ağ geçidi bağlantı noktası",
           "gatewayUsername": "Ağ geçidi kullanıcı adı",
           "gatewayPassword": "Ağ geçidi şifresi",
           "gatewayDomain": "Ağ geçidi alan adı",
-          "gatewayNote": "RD Gateway, harici bir guacd gerektirir. Geçit yapılandırıldığında, bu geçidi kullanan ana bilgisayarlar Uzaktan Masaüstü ayarları veya guacd Proxy altında belirtilen geçide yönlendirilir.",
           "remoteAppProgram": "RemoteApp programı",
           "workingDirectory": "Çalışma dizini",
           "arguments": "Bağımsız Değişkenler",
@@ -5081,7 +5067,6 @@
           "disableAudio": "Sesi devre dışı bırak",
           "disableAudioDesc": "Uzaktaki oturumdaki tüm sesleri sustur",
           "enableAudioInput": "Ses girişini etkinleştir (mikrofon)",
-          "enableAudioInputDesc": "Yerel mikrofonu uzaktaki oturuma ilet | Sadece harici guacd ile",
           "wallpaper": "Duvar Kağıdı",
           "wallpaperDesc": "Masaüstü duvar kağıdını göster (devre dışı bırakmak performansı artırır)",
           "theming": "Tema",
@@ -5095,13 +5080,9 @@
           "menuAnimations": "Menü animasyonları",
           "menuAnimationsDesc": "Menü solma ve kayma animasyonlarını etkinleştir",
           "disableBitmapCaching": "Bitmap önbellekleme devre dışı bırak",
-          "disableBitmapCachingDesc": "Bitmap önbelleğini kapatın (görüntü bozukluklarını düzeltebilir) | Sadece harici guacd ile",
           "disableOffscreenCaching": "Ekran dışı önbellekleme devre dışı bırak",
-          "disableOffscreenCachingDesc": "Ekran dışı önbelleği kapatın | Sadece harici guacd ile",
           "disableGlyphCaching": "Glif önbellekleme devre dışı bırak",
-          "disableGlyphCachingDesc": "Glif önbelleğini kapatın | Sadece harici guacd ile",
           "enableGfx": "GFX'yi Etkinleştir",
-          "enableGfxDesc": "RemoteFX grafik işleme hattını kullanın | Sadece harici guacd ile",
           "enablePrinting": "Yazdırmayı etkinleştir",
           "enablePrintingDesc": "Yerel yazıcıları uzaktaki oturuma yönlendir",
           "enableDriveRedirection": "Sürücü yönlendirmesini etkinleştir",
@@ -5111,7 +5092,6 @@
           "disableUpload": "Yüklemeyi devre dışı bırak",
           "disableUploadDesc": "Uzaktaki oturuma dosya yüklemeyi engelle",
           "enableTouch": "Dokunmayı etkinleştir",
-          "enableTouchDesc": "Dokunmatik giriş iletmeyi etkinleştirin | Sadece harici guacd ile",
           "consoleSession": "Konsol oturumu",
           "consoleSessionDesc": "Yeni bir oturum yerine konsola (oturum 0) bağlan",
           "disableCopy": "Kopyalamayı devre dışı bırak",
@@ -5136,7 +5116,6 @@
           "telnetPort": "Telnet bağlantı noktası",
           "terminalType": "Terminal türü",
           "fontName": "Yazı tipi adı",
-          "fontNameDesc": "Sadece harici guacd ile. Dahili motor kendi sabit genişlikli yazı tipini kullanır.",
           "fontSize": "Yazı tipi boyutu",
           "colorScheme": "Renk şeması",
           "backspaceKey": "Geri silme tuşu",
@@ -5257,19 +5236,6 @@
         },
         "connectionOriginMoonlightNote": "Moonlight Web orada yapılandırıldığından, Moonlight akışları varsayılan olarak bağlı sunucunuz üzerinden geçer."
       },
-      "onboarding": {
-        "guacdTitle": "Uzaktan masaüstünü kurun",
-        "guacdBuiltin": "Uzak masaüstü Termix ile birlikte dahili olarak çalışır, bu nedenle burada kurulacak bir şey yoktur.",
-        "guacdIntro": "Uzak masaüstü, kendi guacd'nizi kullanacak şekilde ayarlandı. Yanıt verdiğini kontrol edin veya Termix'i ona yönlendirin.",
-        "guacdChecking": "guacd aranıyor",
-        "guacdConnected": "guacd {{address}} adresinde çalışıyor",
-        "guacdMissing": "guacd {{address}} adresinde yanıt vermiyor",
-        "guacdMissingDesc": "Devam edip daha sonra kurulumu yapabilirsiniz. Yanıt verene kadar uzaktan masaüstü oturumları bağlanmayacak.",
-        "guacdCheckFailed": "guacd kontrol edilemedi",
-        "guacdComposeTitle": "Docker compose dosyanıza ekleyin",
-        "guacdSaveAndCheck": "Kaydet ve kontrol et",
-        "guacdEnvNote": "Sunucuda GUACD_URL, GUACD_HOST veya GUACD_PORT ayarlanmışsa, bunlar bu ayarın önceliğini alır."
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5333,24 +5299,6 @@
           "enabled": {
             "label": "Uzaktan masayı etkinleştir",
             "description": "RDP, VNC, Telnet, RustDesk ve Moonlight bağlantılarına izin ver."
-          },
-          "useGuacd": {
-            "label": "Harici bir guacd kullanın",
-            "description": "Termix, RDP, VNC ve Telnet bağlantılarını kendi içinde yönetir. Bu özelliği açarak bu bağlantıları kendi guacd sunucunuza yönlendirin. REMOTE_DESKTOP_ENGINE bu ayarın üzerine yazar."
-          },
-          "guacdUrl": {
-            "label": "guacd URL'si",
-            "description": "guacd'nin dinlediği adres, sunucu:port formatında. GUACD_URL, GUACD_HOST ve GUACD_PORT ortam değişkenleri bu ayarın önceliğini alır.",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "Sunucu başına guacd adresleri"
-          },
-          "hostGuacdMigrated": {
-            "label": "Sunucu başına guacd adresleri taşındı"
-          },
-          "guacdCheck": {
-            "button": "Kontrol et"
           },
           "rustdeskIdServer": {
             "label": "RustDesk ID sunucusu",

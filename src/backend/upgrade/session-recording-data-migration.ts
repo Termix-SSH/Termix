@@ -8,7 +8,7 @@
  *   to, becomes the plugin's `retentionDays`. Without it the plugin's 30 day
  *   default would prune an install that kept a year.
  * - The files: 2.8 wrote them under DATA_DIR/session_logs (SSH) and
- *   DATA_DIR/session_recordings (guacd). The plugin only plays back and
+ *   DATA_DIR/session_recordings (remote desktop). The plugin only plays back and
  *   prunes files inside its own data folder, so each file a row points at is
  *   moved there, keeping its path below DATA_DIR, and the row follows it.
  *   Moved rather than copied: recordings can be large, and 2.8 cannot read

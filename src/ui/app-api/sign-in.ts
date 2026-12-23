@@ -6,7 +6,7 @@ export type OnboardingMode = "full" | "partial" | "rerun";
 /**
  * Where a plugin step sits in onboarding. "setup" comes right after the
  * appearance steps, for things that need doing before the feature works
- * (like pointing at a guacd server). "explore" (the default) comes after
+ * (like the address of a server it talks to). "explore" (the default) comes after
  * that, "security" after the account security step. "start" comes before
  * the appearance steps, for choices that shape how the rest looks. Onboarding is for
  * choices, not for explaining features.

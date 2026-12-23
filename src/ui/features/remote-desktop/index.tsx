@@ -25,10 +25,9 @@ import type { HostEditorTabProps } from "./host-editor-shared";
 import type { GuacamoleAppHandle, OpenScreen } from "./GuacamoleApp";
 import type { MoonlightAppHandle } from "./MoonlightApp";
 import { editHostAction } from "@/components/connection/connection-status";
-import { GuacdCheck } from "./GuacdCheck";
 import {
   getGuacamoleTokenFromHost,
-  getGuacdStatus,
+  getRemoteDesktopStatus,
   nativeRdpAvailable,
   openNativeRdp,
   setRemoteDesktopApp,
@@ -383,7 +382,6 @@ function remoteSection(Tab: EditorTab) {
           form={form}
           setField={setField}
           setGuacField={setGuacField}
-          hostId={props.host?.id}
           credentials={props.credentials as never}
         />
         {isAdvanced(props) && (
@@ -427,7 +425,7 @@ function MoonlightSection(props: HostEditorSectionProps) {
 
 /**
  * The defaults editor's remote desktop section: the display settings and the
- * toolbar, which every host follows unless its own guacd settings say
+ * toolbar, which every host follows unless its own display settings say
  * otherwise. A host edits these in its protocol tabs instead.
  */
 function DisplayDefaultsSection(props: HostEditorSectionProps) {
@@ -604,7 +602,6 @@ function registerHostSurfaces(app: TermixApp): void {
 export function activate(app: TermixApp): void {
   setRemoteDesktopApp(app);
   app.onDispose(() => setRemoteDesktopApp(null));
-  app.registerSettingsComponent("guacdCheck", GuacdCheck);
 
   // Guest pages only draw shared sessions.
   app.registerComponent(
@@ -644,8 +641,8 @@ export function activate(app: TermixApp): void {
         origin as Parameters<typeof getGuacamoleTokenFromHost>[1],
         protocol,
       );
-      // The built-in engine names the session up front; guacd only once
-      // it connects, so the presenter waits for it then.
+      // A linked server from before 27.1 names the session only once it
+      // connects, so the presenter waits for it then.
       const connectId = response.termixConnectId;
       if (!response.guacamoleConnectionId && !connectId) return null;
       return {
@@ -693,7 +690,7 @@ export function activate(app: TermixApp): void {
   app.onDispose(() => {
     disposed = true;
   });
-  void getGuacdStatus("local", { probe: false })
+  void getRemoteDesktopStatus("local")
     .catch(() => null)
     .then((known) => {
       if (disposed || known?.enabled === false) return;

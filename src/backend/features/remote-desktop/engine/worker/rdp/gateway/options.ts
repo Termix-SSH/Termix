@@ -10,7 +10,7 @@ import {
   GATEWAY_DIAL_PORT,
 } from "./settings.js";
 
-/** guacd's gateway-* settings to what the tunnel needs. */
+/** Guacamole's gateway-* settings to what the tunnel needs. */
 export function gatewayOptions(
   host: RemoteHost,
   target: { host: string; port: number },

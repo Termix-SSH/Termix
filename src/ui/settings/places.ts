@@ -464,9 +464,6 @@ export const PLACES: PlaceDef[] = [
         scope: "admin",
         headingKey: "settings.connections.remoteDesktop",
         advanced: [
-          "useGuacd",
-          "guacdUrl",
-          "guacdCheck",
           "rustdeskIdServer",
           "rustdeskRelayServer",
           "rustdeskKey",

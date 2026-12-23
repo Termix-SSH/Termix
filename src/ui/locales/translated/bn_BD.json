@@ -4868,7 +4868,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "{{type}} সেশনে সংযুক্ত হচ্ছে...",
-        "checkingGuacd": "রিমোট ডেস্কটপ সার্ভিস যাচাই করা হচ্ছে...",
         "requestingToken": "{{type}} সংযোগ টোকেন অনুরোধ করা হচ্ছে...",
         "openingSession": "{{type}} সেশন খোলা হচ্ছে...",
         "negotiating": "{{type}} হ্যান্ডশেক আলোচনা করা হচ্ছে...",
@@ -4883,7 +4882,6 @@
         "verifyAccess": "যাচাই করুন",
         "hostNotFound": "হোস্ট পাওয়া যায়নি",
         "noHostSelected": "কোনো হোস্ট নির্বাচন করা হয়নি",
-        "guacdUnavailable": "বাহ্যিক guacd সাড়া দিচ্ছে না। নিশ্চিত করুন যে এটি চলছে, অথবা রিমোট ডেস্কটপ সেটিংস থেকে 'Use an external guacd' বন্ধ করুন।",
         "credentialPromptTitle": "{{host}}-এ লগ ইন করুন",
         "credentialPromptDescription": "এই হোস্টটি প্রতিটি সংযোগের সময় লগইন চায়। এটি শুধুমাত্র এই সেশনের জন্য ব্যবহৃত হয় এবং সংরক্ষিত হয় না।",
         "connect": "সংযুক্ত করুন",
@@ -4901,7 +4899,6 @@
           "uploadFailed": "{{name}} আপলোড করা যায়নি",
           "uploadDisabled": "এই সংযোগের জন্য আপলোড নিষ্ক্রিয় করা আছে",
           "driveUnavailable": "ফাইল আপলোড করার আগে RDP ড্রাইভ রিডিরেকশন সক্রিয় করুন",
-          "driveNotWritable": "Termix ড্রাইভ ফোল্ডারে লিখতে পারছে না। RDP_DRIVE_PATH, বা বাহ্যিক guacd-এর ক্ষেত্রে GUACD_DRIVE_PATH এবং এর অনুমতিগুলো পরীক্ষা করুন।",
           "dropToUpload": "আপলোড করতে ফাইল ছেড়ে দিন"
         },
         "toolbar": {
@@ -5053,22 +5050,11 @@
           "kdcUrl": "Kerberos KDC ঠিকানা",
           "kdcUrlDesc": "প্রোটেক্টেড ইউজার্স অ্যাকাউন্টের জন্য কের্বেরোস সাইন-ইনের ডোমেইন কন্ট্রোলার। এর জন্য বিল্ট-ইন ইঞ্জিন, DNS নাম ব্যবহার করে হোস্ট এবং ডোমেইন পূরণ করা প্রয়োজন। NTLM-এর জন্য খালি রাখুন।",
           "loadBalanceInfoDesc": "RDS ফার্ম লোড ব্যালেন্সিংয়ের জন্য RD কানেকশন ব্রোকার কুকি (যেমন: tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "guacd প্রক্সি (ঐচ্ছিক)",
-          "guacdHostname": "guacd হোস্ট",
-          "guacdHostnamePlaceholder": "গ্লোবাল ডিফল্ট",
-          "guacdPort": "guacd পোর্ট",
-          "guacdProxyDesc": "Termix নিজেই এই হোস্টের সাথে সংযোগ স্থাপন করে। শুধুমাত্র তখনই guacd সার্ভার সেট করুন যদি এই হোস্টটি আপনার নিজস্ব guacd এর মাধ্যমে যোগাযোগ করে। গ্লোবাল সেটিং ব্যবহার করতে খালি রাখুন।",
-          "guacdAdminOnly": "শুধুমাত্র অ্যাডমিনরা হোস্টের জন্য guacd সার্ভার পরিবর্তন করতে পারেন।",
-          "guacdSaveHostFirst": "প্রথমে হোস্টটি সংরক্ষণ করুন, তারপর এখানে এর guacd সার্ভার সেট করুন।",
-          "guacdSave": "guacd সার্ভার সংরক্ষণ করুন",
-          "guacdSaved": "guacd সার্ভার সংরক্ষিত হয়েছে",
-          "guacdSaveFailed": "guacd সার্ভার সংরক্ষণ করতে ব্যর্থ হয়েছে",
           "gatewayHostname": "গেটওয়ে হোস্টনেম",
           "gatewayPort": "গেটওয়ে পোর্ট",
           "gatewayUsername": "গেটওয়ে ব্যবহারকারীর নাম",
           "gatewayPassword": "গেটওয়ে পাসওয়ার্ড",
           "gatewayDomain": "গেটওয়ে ডোমেইন",
-          "gatewayNote": "RD Gateway-এর জন্য একটি বাহ্যিক guacd প্রয়োজন। যখন Remote Desktop সেটিংসে বা guacd Proxy-এর অধীনে একটি গেটওয়ে সেট আপ করা থাকে, তখন সেই গেটওয়ে সহ হোস্টগুলো সেখানে যায়।",
           "remoteAppProgram": "RemoteApp প্রোগ্রাম",
           "workingDirectory": "ওয়ার্কিং ডিরেক্টরি",
           "arguments": "আর্গুমেন্ট",
@@ -5081,7 +5067,6 @@
           "disableAudio": "অডিও নিষ্ক্রিয় করুন",
           "disableAudioDesc": "রিমোট সেশন থেকে সমস্ত অডিও মিউট করুন",
           "enableAudioInput": "অডিও ইনপুট সক্রিয় করুন (মাইক্রোফোন)",
-          "enableAudioInputDesc": "স্থানীয় মাইক্রোফোন রিমোট সেশনে ফরওয়ার্ড করুন | শুধুমাত্র বাহ্যিক guacd-এর সাথে",
           "wallpaper": "ওয়ালপেপার",
           "wallpaperDesc": "ডেস্কটপ ওয়ালপেপার দেখান (নিষ্ক্রিয় করলে পারফরম্যান্স উন্নত হয়)",
           "theming": "থিমিং",
@@ -5095,13 +5080,9 @@
           "menuAnimations": "মেনু অ্যানিমেশন",
           "menuAnimationsDesc": "মেনু ফেড এবং স্লাইড অ্যানিমেশন সক্রিয় করুন",
           "disableBitmapCaching": "বিটম্যাপ ক্যাশিং নিষ্ক্রিয় করুন",
-          "disableBitmapCachingDesc": "বিটম্যাপ ক্যাশ বন্ধ করুন (গ্লিচ কমাতে সাহায্য করতে পারে) | শুধুমাত্র বাহ্যিক guacd-এর সাথে",
           "disableOffscreenCaching": "অফস্ক্রিন ক্যাশিং নিষ্ক্রিয় করুন",
-          "disableOffscreenCachingDesc": "অফস্ক্রিন ক্যাশ বন্ধ করুন | শুধুমাত্র বাহ্যিক guacd-এর সাথে",
           "disableGlyphCaching": "গ্লাইফ ক্যাশিং নিষ্ক্রিয় করুন",
-          "disableGlyphCachingDesc": "গ্লাইফ ক্যাশ বন্ধ করুন | শুধুমাত্র বাহ্যিক guacd-এর সাথে",
           "enableGfx": "GFX সক্রিয় করুন",
-          "enableGfxDesc": "RemoteFX গ্রাফিক্স পাইপলাইন ব্যবহার করুন | শুধুমাত্র বাহ্যিক guacd-এর সাথে",
           "enablePrinting": "প্রিন্টিং সক্রিয় করুন",
           "enablePrintingDesc": "স্থানীয় প্রিন্টার রিমোট সেশনে রিডাইরেক্ট করুন",
           "enableDriveRedirection": "ড্রাইভ রিডাইরেকশন সক্রিয় করুন",
@@ -5111,7 +5092,6 @@
           "disableUpload": "আপলোড নিষ্ক্রিয় করুন",
           "disableUploadDesc": "রিমোট সেশনে ফাইল আপলোড করতে বাধা দিন",
           "enableTouch": "টাচ সক্রিয় করুন",
-          "enableTouchDesc": "টাচ ইনপুট ফরওয়ার্ডিং সক্রিয় করুন | শুধুমাত্র বাহ্যিক guacd-এর সাথে",
           "consoleSession": "কনসোল সেশন",
           "consoleSessionDesc": "নতুন সেশনের পরিবর্তে কনসোলে (সেশন 0) সংযোগ করুন",
           "disableCopy": "কপি নিষ্ক্রিয় করুন",
@@ -5136,7 +5116,6 @@
           "telnetPort": "Telnet পোর্ট",
           "terminalType": "টার্মিনাল টাইপ",
           "fontName": "ফন্টের নাম",
-          "fontNameDesc": "শুধুমাত্র বাহ্যিক guacd-এর সাথে। বিল্ট-ইন ইঞ্জিনটি তার নিজস্ব মনোস্পেস ফন্ট ব্যবহার করে।",
           "fontSize": "ফন্টের আকার",
           "colorScheme": "কালার স্কিম",
           "backspaceKey": "ব্যাকস্পেস কী",
@@ -5257,19 +5236,6 @@
         },
         "connectionOriginMoonlightNote": "Moonlight Web সেখানে সেটআপ করা থাকায়, Moonlight স্ট্রিম ডিফল্টভাবে আপনার সংযুক্ত সার্ভারের মাধ্যমে যায়।"
       },
-      "onboarding": {
-        "guacdTitle": "রিমোট ডেস্কটপ সেটআপ করুন",
-        "guacdBuiltin": "রিমোট ডেস্কটপ Termix-এ বিল্ট-ইনভাবে চলে, তাই এখানে সেটআপ করার কিছু নেই।",
-        "guacdIntro": "রিমোট ডেস্কটপটি আপনার নিজস্ব guacd ব্যবহার করার জন্য সেট করা আছে। নিশ্চিত করুন যে এটি সাড়া দিচ্ছে, অথবা Termix-কে এর দিকে নির্দেশ করুন।",
-        "guacdChecking": "guacd খুঁজছে",
-        "guacdConnected": "guacd {{address}} এ চালু আছে",
-        "guacdMissing": "guacd {{address}} এ সাড়া দিচ্ছে না",
-        "guacdMissingDesc": "আপনি এগিয়ে যেতে পারেন এবং পরে এটি সেটআপ করতে পারেন। এটি সাড়া না দেওয়া পর্যন্ত রিমোট ডেস্কটপ সেশন সংযোগ হবে না।",
-        "guacdCheckFailed": "guacd যাচাই করা যায়নি",
-        "guacdComposeTitle": "এটি আপনার ডকার কম্পোজ ফাইলে যোগ করুন",
-        "guacdSaveAndCheck": "সংরক্ষণ করুন এবং যাচাই করুন",
-        "guacdEnvNote": "যদি সার্ভারে GUACD_URL, GUACD_HOST বা GUACD_PORT সেট করা থাকে, তবে এটি এই সেটিংসের চেয়ে অগ্রাধিকার পাবে।"
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5333,24 +5299,6 @@
           "enabled": {
             "label": "রিমোট ডেস্কটপ সক্রিয় করুন",
             "description": "RDP, VNC, Telnet, RustDesk এবং Moonlight সংযোগের অনুমতি দিন।"
-          },
-          "useGuacd": {
-            "label": "একটি বাহ্যিক guacd ব্যবহার করুন",
-            "description": "Termix নিজেই RDP, VNC এবং Telnet চালায়। এটি আপনার নিজস্ব guacd-এ পাঠাতে এটি চালু করুন। REMOTE_DESKTOP_ENGINE এটি বাতিল করে।"
-          },
-          "guacdUrl": {
-            "label": "guacd URL",
-            "description": "guacd কোথায় শোনে, host:port হিসেবে। GUACD_URL, GUACD_HOST এবং GUACD_PORT পরিবেশ চলকগুলি এটি বাতিল করে দেয়।",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "প্রতি-হোস্ট guacd ঠিকানা"
-          },
-          "hostGuacdMigrated": {
-            "label": "প্রতি-হোস্ট guacd ঠিকানা সরানো হয়েছে"
-          },
-          "guacdCheck": {
-            "button": "চেক করুন"
           },
           "rustdeskIdServer": {
             "label": "RustDesk আইডি সার্ভার",

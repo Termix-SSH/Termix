@@ -5100,7 +5100,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "Připojování k relaci {{type}}...",
-        "checkingGuacd": "Kontrola služby pro vzdálenou plochu...",
         "requestingToken": "Žádost o token pro připojení {{type}}...",
         "openingSession": "Otevírání relace {{type}}...",
         "negotiating": "Vyjednávání handshake protokolu {{type}}...",
@@ -5115,7 +5114,6 @@
         "verifyAccess": "Ověřit",
         "hostNotFound": "Hostitel nebyl nalezen",
         "noHostSelected": "Nebyl vybrán žádný hostitel",
-        "guacdUnavailable": "Externí služba guacd neodpovídá. Zkontrolujte, zda běží, nebo v nastavení Vzdálené plochy vypněte možnost Použít externí guacd.",
         "credentialPromptTitle": "Přihlášení k {{host}}",
         "credentialPromptDescription": "Tento host vyžaduje přihlášení při každém připojení. Použije se pouze pro tuto relaci a nebude uložen.",
         "connect": "Připojit",
@@ -5133,7 +5131,6 @@
           "uploadFailed": "Nepodařilo se nahrát {{name}}",
           "uploadDisabled": "Nahrávání je pro toto připojení zakázáno",
           "driveUnavailable": "Před nahráváním souborů povolte přesměrování jednotky RDP",
-          "driveNotWritable": "Termix nemůže zapisovat do složky jednotky. Zkontrolujte RDP_DRIVE_PATH nebo GUACD_DRIVE_PATH při použití externího guacd a jejich oprávnění.",
           "dropToUpload": "Přetáhněte soubory pro nahrání"
         },
         "toolbar": {
@@ -5285,22 +5282,11 @@
           "kdcUrl": "Adresa Kerberos KDC",
           "kdcUrlDesc": "Doménový ovladač pro přihlášení přes Kerberos, pro účty v skupině Protected Users. Vyžaduje vestavěný engine, hostitele zadaný pomocí DNS jména a vyplněnou doménu. Nechte prázdné pro NTLM.",
           "loadBalanceInfoDesc": "Cookie pro vyvažování zátěže farmy RDS prostřednictvím RD Connection Broker (např. tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "Proxy guacd (volitelné)",
-          "guacdHostname": "guacd host",
-          "guacdHostnamePlaceholder": "Globální výchozí",
-          "guacdPort": "guacd port",
-          "guacdProxyDesc": "Termix se k tomuto hostiteli připojí přímo. Nastavte server guacd pouze v případě, že má tento hostitel procházet vaším vlastním guacd. Nechte prázdné pro použití globálního nastavení.",
-          "guacdAdminOnly": "Server guacd pro hostitele mohou měnit pouze administrátoři.",
-          "guacdSaveHostFirst": "Nejprve uložte hostitele, poté zde nastavte jeho server guacd.",
-          "guacdSave": "Uložit server guacd",
-          "guacdSaved": "Server guacd uložen",
-          "guacdSaveFailed": "Nepodařilo se uložit server guacd",
           "gatewayHostname": "Název brány",
           "gatewayPort": "Port brány",
           "gatewayUsername": "Uživatelské jméno brány",
           "gatewayPassword": "Heslo brány",
           "gatewayDomain": "Doména brány",
-          "gatewayNote": "RD Gateway vyžaduje externí guacd. Hostitelé s gateway se k němu připojí, pokud je nastaven v nastavení Vzdálené plochy nebo v sekci guacd Proxy.",
           "remoteAppProgram": "Program RemoteApp",
           "workingDirectory": "Pracovní adresář",
           "arguments": "Argumenty",
@@ -5313,7 +5299,6 @@
           "disableAudio": "Zakázat zvuk",
           "disableAudioDesc": "Ztlumit veškerý zvuk z vzdálené relace",
           "enableAudioInput": "Povolit vstup zvuku (mikrofon)",
-          "enableAudioInputDesc": "Přeposlat místní mikrofon do vzdálené relace | Pouze s externím guacd",
           "wallpaper": "Tapeta",
           "wallpaperDesc": "Zobrazit tapetu plochy (zakázání zlepšuje výkon)",
           "theming": "Témata",
@@ -5327,13 +5312,9 @@
           "menuAnimations": "Animace nabídek",
           "menuAnimationsDesc": "Povolit animace vyblednutí a posunu nabídek",
           "disableBitmapCaching": "Zakázat ukládání bitmap do mezipaměti",
-          "disableBitmapCachingDesc": "Vypnout bitmapovou mezipaměť (může pomoci při vizuálních chybách) | Pouze s externím guacd",
           "disableOffscreenCaching": "Zakázat ukládání mimo obrazovku do mezipaměti",
-          "disableOffscreenCachingDesc": "Vypnout offscreen cache | Pouze s externím guacd",
           "disableGlyphCaching": "Zakázat ukládání znaků do mezipaměti",
-          "disableGlyphCachingDesc": "Vypnout mezipaměť znaků | Pouze s externím guacd",
           "enableGfx": "Povolit GFX",
-          "enableGfxDesc": "Použít grafické rozhraní RemoteFX | Pouze s externím guacd",
           "enablePrinting": "Povolit tisk",
           "enablePrintingDesc": "Přesměrovat místní tiskárny do vzdálené relace",
           "enableDriveRedirection": "Povolit přesměrování jednotky",
@@ -5343,7 +5324,6 @@
           "disableUpload": "Zakázat nahrávání",
           "disableUploadDesc": "Zakázat nahrávání souborů do vzdálené relace",
           "enableTouch": "Povolit dotykové ovládání",
-          "enableTouchDesc": "Povolit přenos dotyků | Pouze s externím guacd",
           "consoleSession": "Konzolová relace",
           "consoleSessionDesc": "Připojit se ke konzoli (relace 0) místo nové relace",
           "disableCopy": "Zakázat kopírování",
@@ -5368,7 +5348,6 @@
           "telnetPort": "Telnet port",
           "terminalType": "Typ terminálu",
           "fontName": "Název písma",
-          "fontNameDesc": "Pouze s externím guacd. Vestavěný engine používá vlastní monospace písmo.",
           "fontSize": "Velikost písma",
           "colorScheme": "Barevné schéma",
           "backspaceKey": "Klávesa Backspace",
@@ -5489,19 +5468,6 @@
         },
         "connectionOriginMoonlightNote": "Moonlight streamy procházejí ve výchozím nastavení přes váš propojený server, protože Moonlight Web je tam nastaven."
       },
-      "onboarding": {
-        "guacdTitle": "Nastavit vzdálenou plochu",
-        "guacdBuiltin": "Vzdálená plocha je součástí Termix, takže zde není třeba nic nastavovat.",
-        "guacdIntro": "Vzdálená plocha je nastavena na použití vašeho vlastního guacd. Ověřte, zda odpovídá, nebo Termixu uveďte jeho adresu.",
-        "guacdChecking": "Vyhledávání guacd",
-        "guacdConnected": "guacd běží na adrese {{address}}",
-        "guacdMissing": "guacd neodpovídá na adrese {{address}}",
-        "guacdMissingDesc": "Můžete pokračovat a nastavit jej později. Relace vzdálené plochy se nepřipojí, dokud neodpoví.",
-        "guacdCheckFailed": "Nelze zkontrolovat guacd",
-        "guacdComposeTitle": "Přidejte jej do svého docker compose souboru",
-        "guacdSaveAndCheck": "Uložit a zkontrolovat",
-        "guacdEnvNote": "Pokud jsou na serveru nastaveny proměnné prostředí GUACD_URL, GUACD_HOST nebo GUACD_PORT, mají přednost před tímto nastavením."
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5565,24 +5531,6 @@
           "enabled": {
             "label": "Povolit vzdálenou plochu",
             "description": "Povolit připojení RDP, VNC, Telnet, RustDesk a Moonlight."
-          },
-          "useGuacd": {
-            "label": "Použít externí guacd",
-            "description": "Termix sám o sobě zpracovává RDP, VNC a Telnet. Zapněte tuto možnost, pokud chcete tyto protokoly směrovat na vlastní instanci guacd. Nastavení REMOTE_DESKTOP_ENGINE tuto možnost přepíše."
-          },
-          "guacdUrl": {
-            "label": "URL adresa guacd",
-            "description": "Kde guacd naslouchá, ve formátu host:port. Proměnné prostředí GUACD_URL, GUACD_HOST a GUACD_PORT toto nastavení přepíší.",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "Adresy guacd pro jednotlivé hosty"
-          },
-          "hostGuacdMigrated": {
-            "label": "Adresy guacd pro jednotlivé hosty byly přesunuty"
-          },
-          "guacdCheck": {
-            "button": "Zkontrolovat"
           },
           "rustdeskIdServer": {
             "label": "RustDesk ID server",

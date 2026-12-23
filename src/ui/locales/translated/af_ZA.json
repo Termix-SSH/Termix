@@ -4868,7 +4868,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "Verbind met {{type}}-sessie...",
-        "checkingGuacd": "Kontroleer die afstandsbureaublankdiens...",
         "requestingToken": "Vra {{type}}-verbindingskenmerk aan...",
         "openingSession": "Maak {{type}}-sessie oop...",
         "negotiating": "Onderhandel {{type}}-handdruk...",
@@ -4883,7 +4882,6 @@
         "verifyAccess": "Verifieer",
         "hostNotFound": "Gasheer nie gevind nie",
         "noHostSelected": "Geen gasheer gekies nie",
-        "guacdUnavailable": "Die eksterne guacd reageer nie. Kontroleer of dit loop, of skakel Gebruik 'n eksterne guacd af in die Afgeleerde Skerm-instellings.",
         "credentialPromptTitle": "Meld aan by {{host}}",
         "credentialPromptDescription": "Hierdie gasheer vra vir 'n aanmelding by elke verbinding. Dit word slegs vir hierdie sessie gebruik en word nie gestoor nie.",
         "connect": "Verbind",
@@ -4901,7 +4899,6 @@
           "uploadFailed": "Kon nie {{name}} oplaa nie",
           "uploadDisabled": "Oploadings is gedeaktiveer vir hierdie verbinding",
           "driveUnavailable": "Aktiveer RDP-stasjoenherleiding voordat jy lêers oplaa",
-          "driveNotWritable": "Termix kan nie na die skyf gids skryf nie. Kontroleer RDP_DRIVE_PATH, of GUACD_DRIVE_PATH met 'n eksterne guacd, en sy toestemmings.",
           "dropToUpload": "Sleep lêers om op te laai"
         },
         "toolbar": {
@@ -5053,22 +5050,11 @@
           "kdcUrl": "Kerberos KDC-adres",
           "kdcUrlDesc": "Domeinbeheerder vir Kerberos-aanmelding, vir rekeninge in Protected Users. Vereis die ingeboude enjin, die gasheer ingevul met sy DNS-naam en die domein ingevul. Laat leeg vir NTLM.",
           "loadBalanceInfoDesc": "RD-Verbindingsmakelaar-koekie vir RDS-boerdery laaibalanseering (bv. tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "guacd-proxy (opsioneel)",
-          "guacdHostname": "guacd-host",
-          "guacdHostnamePlaceholder": "Globale verstek",
-          "guacdPort": "guacd-poort",
-          "guacdProxyDesc": "Termix sluit self aan by hierdie gasheer. Stel slegs 'n guacd-bedienaar in as hierdie gasheer deur jou eie guacd moet gaan. Laat leeg om die globale instelling te gebruik.",
-          "guacdAdminOnly": "Slegs admins kan die guacd-bedienaar vir 'n gasheer verander.",
-          "guacdSaveHostFirst": "Stoor eers die gasheer, stel dan sy guacd-bedienaar hier.",
-          "guacdSave": "Stoor guacd-bedienaar",
-          "guacdSaved": "guacd-bedienaar gestoor",
-          "guacdSaveFailed": "Kon nie die guacd-bedienaar stoor nie",
           "gatewayHostname": "Gateway-hostnaam",
           "gatewayPort": "Gateway-poort",
           "gatewayUsername": "Gateway-gebruikersnaam",
           "gatewayPassword": "Gateway-wagwoord",
           "gatewayDomain": "Gateway-domein",
-          "gatewayNote": "RD Gateway benodig 'n eksterne guacd. Hosts met 'n gateway gaan na dit wanneer een opgestel is, in die Remote Desktop-instellings of onder guacd Proxy.",
           "remoteAppProgram": "RemoteApp-programma",
           "workingDirectory": "Werkdirectory",
           "arguments": "Argumente",
@@ -5081,7 +5067,6 @@
           "disableAudio": "Deaktiveer klank",
           "disableAudioDesc": "Demp alle klank van die afgeleë sessie",
           "enableAudioInput": "Aktiveer klankinvoer (mikrofoon)",
-          "enableAudioInputDesc": "Stuur plaaslike mikrofoon na die afgeleë sessie | Slegs met 'n eksterne guacd",
           "wallpaper": "Agtergrondbeeld",
           "wallpaperDesc": "Wys bureblad-agtergrondbeeld (deaktivering verbeter prestasie)",
           "theming": "Tema's",
@@ -5095,13 +5080,9 @@
           "menuAnimations": "Kieslys-animasies",
           "menuAnimationsDesc": "Aktiveer kieslysvervaging en gly-animasies",
           "disableBitmapCaching": "Deaktiveer bitmap-kas",
-          "disableBitmapCachingDesc": "Skakel bitmap-cache af (kan help met foute) | Slegs met 'n eksterne guacd",
           "disableOffscreenCaching": "Deaktiveer buitskermkas",
-          "disableOffscreenCachingDesc": "Skakel offscreen-cache af | Slegs met 'n eksterne guacd",
           "disableGlyphCaching": "Deaktiveer glyf-kas",
-          "disableGlyphCachingDesc": "Skakel glyph-cache af | Slegs met 'n eksterne guacd",
           "enableGfx": "Aktiveer GFX",
-          "enableGfxDesc": "Gebruik RemoteFX-afbeeldingspyplyn | Slegs met 'n eksterne guacd",
           "enablePrinting": "Aktiveer druk",
           "enablePrintingDesc": "Stuur plaaslike drukkers na die afgeleë sessie",
           "enableDriveRedirection": "Aktiveer stasie-omleiding",
@@ -5111,7 +5092,6 @@
           "disableUpload": "Deaktiveer oplaai",
           "disableUploadDesc": "Voorkom die oplaai van lêers na die afgeleë sessie",
           "enableTouch": "Aktiveer aanraak",
-          "enableTouchDesc": "Aktiveer aanraakinput-doorgif | Slegs met 'n eksterne guacd",
           "consoleSession": "Konsolesessie",
           "consoleSessionDesc": "Maak verbinding met die konsol (sessie 0) in plaas van 'n nuwe sessie",
           "disableCopy": "Deaktiveer kopieer",
@@ -5136,7 +5116,6 @@
           "telnetPort": "Telnet-poort",
           "terminalType": "Terminaal tipe",
           "fontName": "Lettertjypnaam",
-          "fontNameDesc": "Slegs met 'n eksterne guacd. Die ingeboude enjin gebruik sy eie monospace-lettertipe.",
           "fontSize": "Lettertjypgrootte",
           "colorScheme": "Kleurskema",
           "backspaceKey": "Backspace-toets",
@@ -5257,19 +5236,6 @@
         },
         "connectionOriginMoonlightNote": "Moonlight-strome gaan standaard deur jou gekoppelde bediener, aangesien Moonlight Web daar opgestel is."
       },
-      "onboarding": {
-        "guacdTitle": "Stel afgeleë bureaublad op",
-        "guacdBuiltin": "Afstandsonderhoud word ingebou in Termix, so daar is niks hier om op te stel nie.",
-        "guacdIntro": "Verre lessenaar is ingestel om jou eie guacd te gebruik. Kontroleer dat dit antwoord, of wys Termix daarheen.",
-        "guacdChecking": "Soek na guacd",
-        "guacdConnected": "guacd loop by {{address}}",
-        "guacdMissing": "guacd antwoord nie by {{address}} nie",
-        "guacdMissingDesc": "Jy kan voortgaan en dit later opstel. Afgeleë bureaublad-sessies sal nie koppel totdat dit antwoord nie.",
-        "guacdCheckFailed": "Kon nie guacd kontroleer nie",
-        "guacdComposeTitle": "Voeg dit by jou docker compose-lêer",
-        "guacdSaveAndCheck": "Stoor en kontroleer",
-        "guacdEnvNote": "As GUACD_URL, GUACD_HOST of GUACD_PORT op die bediener gestel is, het dit voorrang hieroor."
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5333,24 +5299,6 @@
           "enabled": {
             "label": "Skakel verre desktop aan",
             "description": "Laat RDP-, VNC-, Telnet-, RustDesk- en Moonlight-verbindinge toe."
-          },
-          "useGuacd": {
-            "label": "Gebruik 'n eksterne guacd",
-            "description": "Termix voer RDP, VNC en Telnet self uit. Skakel dit aan om dit na jou eie guacd te stuur. REMOTE_DESKTOP_ENGINE oorskryf dit."
-          },
-          "guacdUrl": {
-            "label": "guacd-URL",
-            "description": "Waar guacd luister, as gasheer:poort. Die GUACD_URL, GUACD_HOST en GUACD_PORT-omgewingsveranderlikes oorheers dit.",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "Per-gasheer guacd-adresse"
-          },
-          "hostGuacdMigrated": {
-            "label": "Per-gasheer guacd-adresse verskuif"
-          },
-          "guacdCheck": {
-            "button": "Kontroleer"
           },
           "rustdeskIdServer": {
             "label": "RustDesk-ID-bedienaar",

@@ -21,9 +21,7 @@ afterEach(() => {
   setRunningTunnelsAccess(null);
 });
 
-function setup(
-  options: { access?: boolean; actor?: string | null; mode?: string } = {},
-) {
+function setup(options: { access?: boolean; actor?: string | null } = {}) {
   const close = vi.fn(async () => undefined);
   const forward = vi.fn(async () => ({
     bindHost: "127.0.0.1",
@@ -49,8 +47,6 @@ function setup(
     log: { warn: vi.fn(), error: vi.fn(), info: vi.fn() } as never,
     tokens,
     sessions: { park } as unknown as RemoteSessions,
-    guacd: () => ({ host: "guacd", port: 4822 }),
-    engineMode: () => (options.mode ?? "builtin") as "builtin",
   });
   return { service, forward, park, createVncToken, record };
 }
@@ -64,30 +60,23 @@ describe("remote-desktop.console", () => {
       password: "secret",
     });
     expect(result.token).toBeTruthy();
+    expect(result.sessionId).toBeTruthy();
     expect(forward).toHaveBeenCalledWith(
       3,
       expect.objectContaining({ targetHost: "127.0.0.1", targetPort: 5900 }),
       expect.anything(),
     );
     expect(park).toHaveBeenCalledTimes(1);
-    const [host, , password, settings, , meta] = createVncToken.mock.calls[0];
+    const [host, , password, settings, meta] = createVncToken.mock.calls[0];
     expect(host).toBe("127.0.0.1");
     expect(password).toBe("secret");
-    expect(settings).toEqual({ port: 41000, builtin: false });
+    expect(settings).toEqual({ port: 41000 });
     expect(meta).toMatchObject({
       hostId: 3,
       ownerUserId: "user-1",
       protocol: "vnc",
     });
     expect(record).toHaveBeenCalled();
-  });
-
-  it("leaves guacd out of a console that is recorded", async () => {
-    recording.policy.on = true;
-    const { service, createVncToken } = setup({ mode: "guacd" });
-    const result = await service.open({ hostId: 3, port: 5900 });
-    expect(result.sessionId).toBeTruthy();
-    expect(createVncToken.mock.calls[0][3]).toMatchObject({ builtin: true });
   });
 
   it("uses the address the host gave", async () => {

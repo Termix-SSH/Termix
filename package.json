@@ -15,7 +15,7 @@
   "scripts": {
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "postinstall": "node scripts/patch-app-builder-lib.cjs && node scripts/patch-better-sqlite3.cjs && node scripts/patch-nan.cjs && node scripts/patch-node-pty.cjs && node scripts/patch-ssh2.cjs && node packages/plugin-sdk/cli/patches/xterm-android-ime.cjs && node scripts/patch-guacamole-lite.cjs",
+    "postinstall": "node scripts/patch-app-builder-lib.cjs && node scripts/patch-better-sqlite3.cjs && node scripts/patch-nan.cjs && node scripts/patch-node-pty.cjs && node scripts/patch-ssh2.cjs && node packages/plugin-sdk/cli/patches/xterm-android-ime.cjs",
     "ci:install": "npm ci --ignore-scripts --no-audit --no-fund && npm run postinstall && node scripts/drop-cpu-features.cjs && npm rebuild node-pty",
     "recover": "node dist/backend/backend/recovery/cli.js",
     "sbom": "cyclonedx-npm --omit dev --package-lock-only --ignore-npm-errors --output-reproducible --output-format JSON --output-file sbom.cdx.json && node scripts/sbom-add-locks.cjs sbom.cdx.json native/remote-desktop-engine/Cargo.lock native/plugin-jail/Cargo.lock",
@@ -87,7 +87,6 @@
     "electron-updater": "^6.8.12",
     "express": "^5.3.0",
     "guacamole-common-js": "^1.6.0",
-    "guacamole-lite": "^1.2.0",
     "hash-wasm": "^4.13.0",
     "jose": "^6.3.1",
     "jpeg-js": "^0.4.4",

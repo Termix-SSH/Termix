@@ -4752,7 +4752,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "{{type}} セッションに接続中...",
-        "checkingGuacd": "リモートデスクトップサービスを確認中...",
         "requestingToken": "{{type}} 接続トークンを要求中...",
         "openingSession": "{{type}} セッションを開いています...",
         "negotiating": "{{type}} ハンドシェイクをネゴシエート中...",
@@ -4767,7 +4766,6 @@
         "verifyAccess": "確認",
         "hostNotFound": "ホストが見つかりません",
         "noHostSelected": "ホストが選択されていません",
-        "guacdUnavailable": "外部 guacd に応答がありません。実行中であることを確認するか、[リモートデスクトップ] 設定で「外部 guacd を使用する」をオフにしてください。",
         "credentialPromptTitle": "{{host}} にログイン",
         "credentialPromptDescription": "このホストは、接続のたびにログインを要求します。この情報は現在のセッションでのみ使用され、保存されません。",
         "connect": "接続",
@@ -4785,7 +4783,6 @@
           "uploadFailed": "{{name}} のアップロードに失敗しました",
           "uploadDisabled": "この接続ではアップロードが無効になっています",
           "driveUnavailable": "ファイルをアップロードする前に RDP ドライブリダイレクトを有効にしてください",
-          "driveNotWritable": "Termix はドライブフォルダに書き込めません。RDP_DRIVE_PATH、または外部 guacd を使用している場合は GUACD_DRIVE_PATH とその権限を確認してください。",
           "dropToUpload": "アップロードするにはファイルをドロップ"
         },
         "toolbar": {
@@ -4937,22 +4934,11 @@
           "kdcUrl": "Kerberos KDC アドレス",
           "kdcUrlDesc": "Protected Users 内のアカウント用 Kerberos サインインのドメインコントローラー。組み込みエンジン、DNS 名で入力されたホスト、および入力済みのドメインが必要です。NTLM の場合は空のままにしてください。",
           "loadBalanceInfoDesc": "RDS ファームのロードバランシング用 RD 接続ブローカークッキー（例：tsv://MS Terminal Services Plugin.1.CollectionName）",
-          "guacdProxy": "guacd プロキシ（オプション）",
-          "guacdHostname": "guacd ホスト",
-          "guacdHostnamePlaceholder": "グローバルデフォルト",
-          "guacdPort": "guacd ポート",
-          "guacdProxyDesc": "Termix はこのホストに直接接続します。このホストを独自の guacd 経由で接続する必要がある場合のみ、guacd サーバーを設定してください。グローバル設定を使用する場合は空白のままにしてください。",
-          "guacdAdminOnly": "ホストの guacd サーバーを変更できるのは管理者のみです。",
-          "guacdSaveHostFirst": "まずホストを保存し、その後ここで guacd サーバーを設定してください。",
-          "guacdSave": "guacd サーバーを保存",
-          "guacdSaved": "guacd サーバーが保存されました",
-          "guacdSaveFailed": "guacd サーバーの保存に失敗しました",
           "gatewayHostname": "ゲートウェイ ホスト名",
           "gatewayPort": "ゲートウェイ ポート",
           "gatewayUsername": "ゲートウェイ ユーザー名",
           "gatewayPassword": "ゲートウェイ パスワード",
           "gatewayDomain": "ゲートウェイ ドメイン",
-          "gatewayNote": "RD ゲートウェイには外部 guacd が必要です。ゲートウェイが設定されている場合、ゲートウェイ付きのホストは、[リモートデスクトップ] 設定または [guacd プロキシ] で設定されたゲートウェイに接続します。",
           "remoteAppProgram": "RemoteApp プログラム",
           "workingDirectory": "作業ディレクトリ",
           "arguments": "引数",
@@ -4965,7 +4951,6 @@
           "disableAudio": "オーディオを無効にする",
           "disableAudioDesc": "リモートセッションからのすべてのオーディオをミュートする",
           "enableAudioInput": "オーディオ入力（マイク）を有効にする",
-          "enableAudioInputDesc": "ローカルのマイクをリモートセッションにフォワードします | 外部 guacd のみ",
           "wallpaper": "壁紙",
           "wallpaperDesc": "デスクトップの壁紙を表示する（無効にするとパフォーマンスが向上します）",
           "theming": "テーマ",
@@ -4979,13 +4964,9 @@
           "menuAnimations": "メニュー アニメーション",
           "menuAnimationsDesc": "メニューのフェードとスライドアニメーションを有効にする",
           "disableBitmapCaching": "ビットマップ キャッシュを無効にする",
-          "disableBitmapCachingDesc": "ビットマップキャッシュをオフにします（グリッチの解消に役立つ場合があります） | 外部 guacd のみ",
           "disableOffscreenCaching": "オフスクリーン キャッシュを無効にする",
-          "disableOffscreenCachingDesc": "オフスクリーンキャッシュをオフにします | 外部 guacd のみ",
           "disableGlyphCaching": "グリフ キャッシュを無効にする",
-          "disableGlyphCachingDesc": "グリフキャッシュをオフにします | 外部 guacd のみ",
           "enableGfx": "GFX を有効にする",
-          "enableGfxDesc": "RemoteFX グラフィックスパイプラインを使用します | 外部 guacd のみ",
           "enablePrinting": "印刷を有効にする",
           "enablePrintingDesc": "ローカルプリンタをリモートセッションにリダイレクトする",
           "enableDriveRedirection": "ドライブ リダイレクトを有効にする",
@@ -4995,7 +4976,6 @@
           "disableUpload": "アップロードを無効にする",
           "disableUploadDesc": "リモートセッションへのファイルアップロードを防止する",
           "enableTouch": "タッチ操作を有効にする",
-          "enableTouchDesc": "タッチ入力フォワーディングを有効にします | 外部 guacd のみ",
           "consoleSession": "コンソール セッション",
           "consoleSessionDesc": "新しいセッションではなく、コンソール（セッション 0）に接続する",
           "disableCopy": "コピーを無効にする",
@@ -5020,7 +5000,6 @@
           "telnetPort": "Telnet ポート",
           "terminalType": "ターミナル タイプ",
           "fontName": "フォント名",
-          "fontNameDesc": "外部 guacd のみ。組み込みエンジンは独自の等幅フォントを使用します。",
           "fontSize": "フォント サイズ",
           "colorScheme": "カラー スキーム",
           "backspaceKey": "Backspace キー",
@@ -5141,19 +5120,6 @@
         },
         "connectionOriginMoonlightNote": "Moonlight Web がリンクされたサーバーに設定されているため、Moonlight ストリームはデフォルトでそのサーバーを経由します。"
       },
-      "onboarding": {
-        "guacdTitle": "リモートデスクトップの設定",
-        "guacdBuiltin": "リモートデスクトップは Termix に組み込まれているため、ここで設定する必要はありません。",
-        "guacdIntro": "リモートデスクトップは独自の guacd を使用するよう設定されています。応答があることを確認するか、Termix で guacd を指定してください。",
-        "guacdChecking": "guacd を検索中",
-        "guacdConnected": "guacd は {{address}} で実行されています",
-        "guacdMissing": "guacd は {{address}} で応答していません",
-        "guacdMissingDesc": "続行して後で設定することもできます。guacd が応答するまで、リモートデスクトップセッションは接続されません。",
-        "guacdCheckFailed": "guacd の確認に失敗しました",
-        "guacdComposeTitle": "Docker Compose ファイルに追加",
-        "guacdSaveAndCheck": "保存して確認",
-        "guacdEnvNote": "サーバーで GUACD_URL、GUACD_HOST、または GUACD_PORT が設定されている場合、それらが優先されます。"
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5217,24 +5183,6 @@
           "enabled": {
             "label": "リモートデスクトップを有効化",
             "description": "RDP、VNC、Telnet、RustDesk、Moonlight 接続を許可します。"
-          },
-          "useGuacd": {
-            "label": "外部 guacd を使用する",
-            "description": "Termix は RDP、VNC、Telnet を自身で実行します。これをオンにすると、代わりに独自の guacd に送信されます。REMOTE_DESKTOP_ENGINE はこれを上書きします。"
-          },
-          "guacdUrl": {
-            "label": "guacd URL",
-            "description": "guacd がリッスンするホスト:ポートです。GUACD_URL、GUACD_HOST、GUACD_PORT 環境変数がこれを上書きします。",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "ホストごとの guacd アドレス"
-          },
-          "hostGuacdMigrated": {
-            "label": "ホストごとの guacd アドレスが移動されました"
-          },
-          "guacdCheck": {
-            "button": "確認"
           },
           "rustdeskIdServer": {
             "label": "RustDesk ID サーバー",

@@ -1,4 +1,4 @@
-import { getGuacamoleToken, remoteByDefault } from "./guacamole-api";
+import { getGuacamoleToken } from "./guacamole-api";
 import { buildGuacamoleWebSocketBaseUrl } from "./guacamole-websocket-url.ts";
 import { localBackendPort } from "@/lib/electron";
 import {
@@ -51,13 +51,9 @@ export async function displaySocket(
   // Resolved before the token is minted, not just before the socket is
   // opened: the token has to come from whichever backend will serve the
   // session, so both steps have to agree on the origin.
-  const origin = await resolveConnectionOrigin(
-    { connectionOrigin: config.connectionOrigin },
-    {
-      // Asks the API, which a guest can't.
-      defaultRemote: config.connectionOrigin ? false : await remoteByDefault(),
-    },
-  );
+  const origin = await resolveConnectionOrigin({
+    connectionOrigin: config.connectionOrigin,
+  });
 
   if (config.token) {
     token = config.token;

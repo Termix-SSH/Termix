@@ -4752,7 +4752,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "Đang kết nối đến phiên {{type}}...",
-        "checkingGuacd": "Đang kiểm tra dịch vụ máy tính từ xa...",
         "requestingToken": "Đang yêu cầu mã thông báo kết nối {{type}}...",
         "openingSession": "Đang mở phiên {{type}}...",
         "negotiating": "Đang thương lượng bắt tay {{type}}...",
@@ -4767,7 +4766,6 @@
         "verifyAccess": "Xác minh",
         "hostNotFound": "Không tìm thấy máy chủ",
         "noHostSelected": "Chưa chọn máy chủ",
-        "guacdUnavailable": "Dịch vụ guacd bên ngoài không phản hồi. Vui lòng kiểm tra xem nó có đang chạy không, hoặc tắt tùy chọn \"Sử dụng guacd bên ngoài\" trong cài đặt Màn hình từ xa.",
         "credentialPromptTitle": "Đăng nhập vào {{host}}",
         "credentialPromptDescription": "Máy chủ này yêu cầu đăng nhập mỗi khi kết nối. Thông tin này chỉ dùng cho phiên làm việc hiện tại và không được lưu lại.",
         "connect": "Kết nối",
@@ -4785,7 +4783,6 @@
           "uploadFailed": "Không thể tải lên {{name}}",
           "uploadDisabled": "Chức năng tải lên bị vô hiệu hóa cho kết nối này",
           "driveUnavailable": "Bật chuyển hướng ổ đĩa RDP trước khi tải lên tệp",
-          "driveNotWritable": "Termix không thể ghi vào thư mục ổ đĩa. Vui lòng kiểm tra biến RDP_DRIVE_PATH (hoặc GUACD_DRIVE_PATH nếu dùng guacd bên ngoài) và các quyền truy cập liên quan.",
           "dropToUpload": "Thả tệp để tải lên"
         },
         "toolbar": {
@@ -4937,22 +4934,11 @@
           "kdcUrl": "Địa chỉ Kerberos KDC",
           "kdcUrlDesc": "Máy chủ kiểm soát miền để đăng nhập Kerberos, dành cho tài khoản trong nhóm Protected Users. Cần sử dụng công cụ tích hợp, nhập máy chủ bằng tên DNS và điền đầy đủ tên miền. Để trống nếu dùng NTLM.",
           "loadBalanceInfoDesc": "Cookie của RD Connection Broker để cân bằng tải cho cụm RDS (ví dụ: tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "Proxy guacd (tùy chọn)",
-          "guacdHostname": "Máy chủ guacd",
-          "guacdHostnamePlaceholder": "Mặc định toàn cục",
-          "guacdPort": "Cổng guacd",
-          "guacdProxyDesc": "Termix sẽ tự kết nối đến máy chủ này. Chỉ đặt máy chủ guacd nếu bạn muốn máy chủ này đi qua guacd riêng của bạn. Để trống để sử dụng cài đặt toàn cục.",
-          "guacdAdminOnly": "Chỉ quản trị viên mới có thể thay đổi máy chủ guacd cho một host.",
-          "guacdSaveHostFirst": "Hãy lưu host trước, sau đó thiết lập máy chủ guacd của nó ở đây.",
-          "guacdSave": "Lưu máy chủ guacd",
-          "guacdSaved": "Đã lưu máy chủ guacd",
-          "guacdSaveFailed": "Không thể lưu máy chủ guacd",
           "gatewayHostname": "Tên máy chủ Gateway",
           "gatewayPort": "Cổng Gateway",
           "gatewayUsername": "Tên người dùng Gateway",
           "gatewayPassword": "Mật khẩu Gateway",
           "gatewayDomain": "Tên miền Gateway",
-          "gatewayNote": "RD Gateway yêu cầu một guacd bên ngoài. Các host có gateway sẽ kết nối đến nó khi được cấu hình, trong cài đặt Remote Desktop hoặc dưới mục guacd Proxy.",
           "remoteAppProgram": "Chương trình RemoteApp",
           "workingDirectory": "Thư mục làm việc",
           "arguments": "Tham số",
@@ -4965,7 +4951,6 @@
           "disableAudio": "Tắt âm thanh",
           "disableAudioDesc": "Tắt tất cả âm thanh từ phiên làm việc từ xa",
           "enableAudioInput": "Bật đầu vào âm thanh (micro)",
-          "enableAudioInputDesc": "Chuyển tiếp micro cục bộ đến phiên làm việc từ xa | Chỉ hoạt động với guacd bên ngoài",
           "wallpaper": "Hình nền",
           "wallpaperDesc": "Hiển thị hình nền máy tính (tắt để cải thiện hiệu năng)",
           "theming": "Giao diện chủ đề",
@@ -4979,13 +4964,9 @@
           "menuAnimations": "Hoạt ảnh menu",
           "menuAnimationsDesc": "Bật hoạt ảnh mờ và trượt của menu",
           "disableBitmapCaching": "Tắt bộ nhớ đệm bitmap",
-          "disableBitmapCachingDesc": "Tắt bộ nhớ đệm bitmap (có thể giúp giảm lỗi hiển thị) | Chỉ hoạt động với guacd bên ngoài",
           "disableOffscreenCaching": "Tắt bộ nhớ đệm ngoài màn hình",
-          "disableOffscreenCachingDesc": "Tắt bộ nhớ đệm ngoài màn hình | Chỉ hoạt động với guacd bên ngoài",
           "disableGlyphCaching": "Tắt bộ nhớ đệm glyph",
-          "disableGlyphCachingDesc": "Tắt bộ nhớ đệm glyph | Chỉ hoạt động với guacd bên ngoài",
           "enableGfx": "Bật GFX",
-          "enableGfxDesc": "Sử dụng đường ống đồ họa RemoteFX | Chỉ hoạt động với guacd bên ngoài",
           "enablePrinting": "Bật in ấn",
           "enablePrintingDesc": "Chuyển tiếp máy in cục bộ đến phiên làm việc từ xa",
           "enableDriveRedirection": "Bật chuyển hướng ổ đĩa",
@@ -4995,7 +4976,6 @@
           "disableUpload": "Tắt tải lên",
           "disableUploadDesc": "Ngăn chặn tải tệp lên phiên làm việc từ xa",
           "enableTouch": "Bật cảm ứng",
-          "enableTouchDesc": "Bật chuyển tiếp đầu vào cảm ứng | Chỉ hoạt động với guacd bên ngoài",
           "consoleSession": "Phiên console",
           "consoleSessionDesc": "Kết nối đến console (phiên 0) thay vì tạo phiên mới",
           "disableCopy": "Tắt sao chép",
@@ -5020,7 +5000,6 @@
           "telnetPort": "Cổng Telnet",
           "terminalType": "Loại terminal",
           "fontName": "Tên phông chữ",
-          "fontNameDesc": "Chỉ hoạt động với guacd bên ngoài. Engine tích hợp sử dụng phông chữ monospace riêng của nó.",
           "fontSize": "Cỡ chữ",
           "colorScheme": "Bảng màu",
           "backspaceKey": "Phím Backspace",
@@ -5141,19 +5120,6 @@
         },
         "connectionOriginMoonlightNote": "Mặc định, luồng Moonlight sẽ đi qua máy chủ đã liên kết của bạn, vì Moonlight Web được thiết lập ở đó."
       },
-      "onboarding": {
-        "guacdTitle": "Cài đặt màn hình từ xa",
-        "guacdBuiltin": "Màn hình từ xa được tích hợp sẵn trong Termix, nên không cần thiết lập gì thêm ở đây.",
-        "guacdIntro": "Màn hình từ xa được cấu hình để sử dụng guacd của riêng bạn. Hãy kiểm tra xem nó có phản hồi không, hoặc chỉ Termix đến nó.",
-        "guacdChecking": "Đang tìm guacd",
-        "guacdConnected": "guacd đang chạy tại {{address}}",
-        "guacdMissing": "guacd không phản hồi tại {{address}}",
-        "guacdMissingDesc": "Bạn có thể tiếp tục và cài đặt sau. Các phiên màn hình từ xa sẽ không kết nối cho đến khi nó phản hồi.",
-        "guacdCheckFailed": "Không thể kiểm tra guacd",
-        "guacdComposeTitle": "Thêm nó vào tệp docker compose của bạn",
-        "guacdSaveAndCheck": "Lưu và kiểm tra",
-        "guacdEnvNote": "Nếu GUACD_URL, GUACD_HOST hoặc GUACD_PORT được đặt trên máy chủ, chúng sẽ ưu tiên hơn cài đặt này."
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5217,24 +5183,6 @@
           "enabled": {
             "label": "Bật máy tính từ xa",
             "description": "Cho phép kết nối RDP, VNC, Telnet, RustDesk và Moonlight."
-          },
-          "useGuacd": {
-            "label": "Sử dụng guacd bên ngoài",
-            "description": "Termix tự chạy RDP, VNC và Telnet. Bật tùy chọn này để chuyển chúng đến guacd của bạn. REMOTE_DESKTOP_ENGINE sẽ ghi đè cài đặt này."
-          },
-          "guacdUrl": {
-            "label": "URL của guacd",
-            "description": "Nơi guacd lắng nghe, dưới dạng host:port. Các biến môi trường GUACD_URL, GUACD_HOST và GUACD_PORT sẽ ghi đè lên cài đặt này.",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "Địa chỉ guacd cho từng máy chủ"
-          },
-          "hostGuacdMigrated": {
-            "label": "Địa chỉ guacd cho từng máy chủ đã được di chuyển"
-          },
-          "guacdCheck": {
-            "button": "Kiểm tra"
           },
           "rustdeskIdServer": {
             "label": "Máy chủ ID RustDesk",

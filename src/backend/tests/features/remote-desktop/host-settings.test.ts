@@ -103,7 +103,7 @@ describe("normalizeImportedHost", () => {
 });
 
 describe("userDefaultParams", () => {
-  it("maps the user settings onto guacd parameters, skipping inherit", () => {
+  it("maps the user settings onto connection parameters, skipping inherit", () => {
     expect(
       userDefaultParams({
         colorDepth: "24",

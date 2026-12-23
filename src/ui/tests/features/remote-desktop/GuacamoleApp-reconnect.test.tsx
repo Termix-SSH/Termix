@@ -80,13 +80,9 @@ vi.mock("@/components/connection/ConnectionScreen", () => ({
 }));
 vi.mock("@/features/remote-desktop/guacamole-api", async (original) => ({
   ...(await original<object>()),
-  getGuacdStatus: async () => ({
-    enabled: true,
-    guacd: { status: "connected" },
-  }),
+  getRemoteDesktopStatus: async () => ({ enabled: true }),
   getGuacamoleTokenFromHost: state.token,
   getGuacamoleToken: vi.fn(),
-  remoteByDefault: async () => false,
 }));
 vi.mock("@/features/remote-desktop/GuacamoleDisplay.tsx", () => ({
   GuacamoleDisplay: ({
@@ -224,7 +220,7 @@ describe("a recorded session", () => {
     expect(screen.getByText(mark)).toBeTruthy();
   });
 
-  it("shows it for guacd, which only tells it with the token", async () => {
+  it("shows it for an older linked server, which only tells it with the token", async () => {
     state.token.mockResolvedValue({ token: "test-token", recorded: true });
     await connect("vnc");
     expect(screen.getByText(mark)).toBeTruthy();

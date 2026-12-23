@@ -4984,7 +4984,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "מתחבר ל-{{type}}...",
-        "checkingGuacd": "בודק שירות שולחן עבודה מרוחק...",
         "requestingToken": "מבקש אסימון חיבור {{type}}...",
         "openingSession": "פותח {{type}}...",
         "negotiating": "מתאם לחיצת יד {{type}}...",
@@ -4999,7 +4998,6 @@
         "verifyAccess": "אמת",
         "hostNotFound": "המארח לא נמצא",
         "noHostSelected": "לא נבחר מארח",
-        "guacdUnavailable": "השירות החיצוני guacd לא מגיב. ודא שהוא פועל, או כבה את האפשרות \"השתמש ב-guacd חיצוני\" בהגדרות שולחן העבודה המרוחק.",
         "credentialPromptTitle": "התחבר ל-{{host}}",
         "credentialPromptDescription": "מארח זה מבקש התחברות בכל חיבור. הוא משמש להפעלה זו בלבד ואינו נשמר.",
         "connect": "חיבור",
@@ -5017,7 +5015,6 @@
           "uploadFailed": "העלאת {{name}} נכשלה",
           "uploadDisabled": "העלאות מושבתות לחיבור זה",
           "driveUnavailable": "הפעל הפניית כונן RDP לפני העלאת קבצים",
-          "driveNotWritable": "ל-Termix אין הרשאות כתיבה לתיקיית הכונן. בדוק את RDP_DRIVE_PATH, או GUACD_DRIVE_PATH אם משתמשים ב-guacd חיצוני, ואת הרשאות התיקייה.",
           "dropToUpload": "גרור קבצים לכאן להעלאה"
         },
         "toolbar": {
@@ -5169,22 +5166,11 @@
           "kdcUrl": "כתובת KDC של Kerberos",
           "kdcUrlDesc": "בקר דומיין לכניסה עם Kerberos, עבור חשבונות ב-Protected Users. דורש את המנוע המובנה, הזנת המארח לפי שם ה-DNS שלו ומילוי הדומיין. השאר ריק עבור NTLM.",
           "loadBalanceInfoDesc": "עוגיית RD Connection Broker לאיזון עומסים בחוות RDS (למשל tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "פרוקסי guacd (אופציונלי)",
-          "guacdHostname": "מארח guacd",
-          "guacdHostnamePlaceholder": "ברירת מחדל גלובלית",
-          "guacdPort": "פורט guacd",
-          "guacdProxyDesc": "Termix מתחבר לארח זה ישירות. הגדר שרת guacd רק אם ברצונך שהארח יעבור דרך שרת guacd שלך. השאר ריק כדי להשתמש בהגלובלית.",
-          "guacdAdminOnly": "רק למנהלי מערכת מותר לשנות את שרת guacd עבור מארח.",
-          "guacdSaveHostFirst": "שמור את המארח תחילה, ואז הגדר את שרת guacd שלו כאן.",
-          "guacdSave": "שמור שרת guacd",
-          "guacdSaved": "שרת guacd נשמר",
-          "guacdSaveFailed": "נכשל בשמירת שרת guacd",
           "gatewayHostname": "שם מארח של שער",
           "gatewayPort": "פורט שער",
           "gatewayUsername": "שם משתמש בשער",
           "gatewayPassword": "סיסמה בשער",
           "gatewayDomain": "דומיין של שער",
-          "gatewayNote": "RD Gateway דורש guacd חיצוני. מארחים עם שער יפנו אליו כאשר הוא מוגדר, בהגדרות שולחן העבודה המרוחק או תחת guacd Proxy.",
           "remoteAppProgram": "תוכנית RemoteApp",
           "workingDirectory": "ספריית עבודה",
           "arguments": "ארגומנטים",
@@ -5197,7 +5183,6 @@
           "disableAudio": "השבתת שמע",
           "disableAudioDesc": "השתקת כל השמע מההפעלה המרוחקת",
           "enableAudioInput": "הפעלת קלט שמע (מיקרופון)",
-          "enableAudioInputDesc": "העברת מיקרופון מקומי לשיחה המרוחקת | רק עם guacd חיצוני",
           "wallpaper": "רקע שולחן עבודה",
           "wallpaperDesc": "הצגת רקע שולחן העבודה (השבתה משפרת ביצועים)",
           "theming": "עיצוב",
@@ -5211,13 +5196,9 @@
           "menuAnimations": "אנימציות תפריט",
           "menuAnimationsDesc": "הפעלת אנימציות דהייה והחלקה לתפריטים",
           "disableBitmapCaching": "השבתת מטמון בייטמפ",
-          "disableBitmapCachingDesc": "כיבוי מטמון בייטמפ (עשוי לעזור עם תקלות) | רק עם guacd חיצוני",
           "disableOffscreenCaching": "השבתת מטמון מחוץ למסך",
-          "disableOffscreenCachingDesc": "כיבוי מטמון מחוץ למסך | רק עם guacd חיצוני",
           "disableGlyphCaching": "השבתת מטמון גליפים",
-          "disableGlyphCachingDesc": "כיבוי מטמון גליפים | רק עם guacd חיצוני",
           "enableGfx": "הפעלת GFX",
-          "enableGfxDesc": "שימוש בצינור גרפיקה RemoteFX | רק עם guacd חיצוני",
           "enablePrinting": "הפעלת הדפסה",
           "enablePrintingDesc": "הפניית מדפסות מקומיות להפעלה המרוחקת",
           "enableDriveRedirection": "הפעלת הפניית כונן",
@@ -5227,7 +5208,6 @@
           "disableUpload": "השבתת העלאה",
           "disableUploadDesc": "מניעת העלאת קבצים להפעלה המרוחקת",
           "enableTouch": "הפעלת מגע",
-          "enableTouchDesc": "הפעלת העברת קלט מגע | רק עם guacd חיצוני",
           "consoleSession": "סשן קונסולה",
           "consoleSessionDesc": "חיבור לקונסולה (הפעלה 0) במקום הפעלה חדשה",
           "disableCopy": "השבתת העתקה",
@@ -5252,7 +5232,6 @@
           "telnetPort": "פורט Telnet",
           "terminalType": "סוג מסוף",
           "fontName": "שם גופן",
-          "fontNameDesc": "רק עם guacd חיצוני. המנוע המובנה משתמש בפונט מונוספייס משלו.",
           "fontSize": "גודל גופן",
           "colorScheme": "סכמת צבעים",
           "backspaceKey": "מקש מחיקה",
@@ -5373,19 +5352,6 @@
         },
         "connectionOriginMoonlightNote": "שידורי Moonlight עוברים דרך השרת המקושר שלך כברירת מחדל, מכיוון ש-Moonlight Web מוגדר שם."
       },
-      "onboarding": {
-        "guacdTitle": "הגדר שולחן עבודה מרוחק",
-        "guacdBuiltin": "שולחן עבודה מרוחק מובנה ב-Termix, כך שאין צורך בהגדרות כאן.",
-        "guacdIntro": "שולחן העבודה המרוחק מוגדר להשתמש ב-guacd שלך. וודא שהוא מגיב, או ציין ל-Termix היכן הוא ממוקם.",
-        "guacdChecking": "מחפש guacd",
-        "guacdConnected": "guacd פועל ב-{{address}}",
-        "guacdMissing": "guacd לא מגיב ב-{{address}}",
-        "guacdMissingDesc": "אתה יכול להמשיך ולהגדיר זאת מאוחר יותר. פגישות שולחן עבודה מרוחק לא יתחברו עד שיגיב.",
-        "guacdCheckFailed": "לא ניתן לבדוק guacd",
-        "guacdComposeTitle": "הוסף אותו לקובץ docker compose שלך",
-        "guacdSaveAndCheck": "שמור ובדוק",
-        "guacdEnvNote": "אם GUACD_URL, GUACD_HOST או GUACD_PORT מוגדרים בשרת, הם יעדיפו על הגדרה זו."
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5449,24 +5415,6 @@
           "enabled": {
             "label": "הפעלת שולחן עבודה מרוחק",
             "description": "לאפשר חיבורי RDP, VNC, Telnet, RustDesk ו-Moonlight."
-          },
-          "useGuacd": {
-            "label": "השתמש ב-guacd חיצוני",
-            "description": "Termix מפעיל RDP, VNC ו-Telnet בעצמו. הפעל אפשרות זו כדי להעביר אותם ל-guacd שלך במקום. הגדרת REMOTE_DESKTOP_ENGINE עוקפת הגדרה זו."
-          },
-          "guacdUrl": {
-            "label": "כתובת URL של guacd",
-            "description": "המיקום שבו guacd מקשיב, ככתובת:פורט. משתני הסביבה GUACD_URL, GUACD_HOST ו-GUACD_PORT יעדיפו על הגדרה זו.",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "כתובות guacd לכל שרת"
-          },
-          "hostGuacdMigrated": {
-            "label": "כתובות guacd לכל שרת הועברו"
-          },
-          "guacdCheck": {
-            "button": "בדוק"
           },
           "rustdeskIdServer": {
             "label": "שרת מזהה של RustDesk",

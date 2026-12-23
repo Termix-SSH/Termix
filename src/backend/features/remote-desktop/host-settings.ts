@@ -254,7 +254,7 @@ export function hostPayloadLegacy(
   return Object.keys(out).length > 0 ? out : null;
 }
 
-/** Display field key to the guacd parameter it sets. */
+/** Display field key to the connection setting it sets. */
 const USER_DEFAULT_PARAMS: Record<string, string> = {
   colorDepth: "color-depth",
   resizeMethod: "resize-method",
@@ -270,8 +270,8 @@ const USER_DEFAULT_PARAMS: Record<string, string> = {
 };
 
 /**
- * Display settings as guacd parameters. "inherit" leaves a parameter to the
- * host and guacd; on and off become booleans.
+ * Display settings as connection settings. "inherit" leaves one to the host
+ * and the engine; on and off become booleans.
  */
 export function userDefaultParams(
   values: Record<string, unknown>,
@@ -293,7 +293,7 @@ export function userDefaultParams(
 }
 
 /**
- * The display settings a session runs with, as guacd parameters: the host's
+ * The display settings a session runs with, as connection settings: the host's
  * as this user sees them (their own defaults while the host follows its
  * defaults), or with no host, this user's defaults.
  */

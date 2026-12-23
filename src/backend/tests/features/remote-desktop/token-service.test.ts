@@ -7,7 +7,7 @@ describe("GuacamoleTokenService", () => {
 
   it("disables RDP pre-authentication when no credentials are configured", () => {
     const token = tokenService.createRdpToken("windows.example.test", "", "");
-    const decrypted = tokenService.decryptToken(token);
+    const decrypted = tokenService.verifyToken(token);
 
     expect(decrypted?.connection.settings).toMatchObject({
       hostname: "windows.example.test",
@@ -25,7 +25,7 @@ describe("GuacamoleTokenService", () => {
       "Administrator",
       "secret",
     );
-    const decrypted = tokenService.decryptToken(token);
+    const decrypted = tokenService.verifyToken(token);
 
     expect(decrypted?.connection.settings).toMatchObject({
       hostname: "windows.example.test",
@@ -37,7 +37,7 @@ describe("GuacamoleTokenService", () => {
   });
 
   it("splits a DOMAIN\\user login into the domain and the username", () => {
-    const split = tokenService.decryptToken(
+    const split = tokenService.verifyToken(
       tokenService.createRdpToken("windows.example.test", "CORP\\alice", "s"),
     );
     expect(split?.connection.settings).toMatchObject({
@@ -45,7 +45,7 @@ describe("GuacamoleTokenService", () => {
       domain: "CORP",
     });
 
-    const kept = tokenService.decryptToken(
+    const kept = tokenService.verifyToken(
       tokenService.createRdpToken("windows.example.test", "CORP\\alice", "s", {
         domain: "OTHER",
       }),
@@ -55,7 +55,7 @@ describe("GuacamoleTokenService", () => {
       domain: "OTHER",
     });
 
-    const upn = tokenService.decryptToken(
+    const upn = tokenService.verifyToken(
       tokenService.createRdpToken(
         "windows.example.test",
         "alice@corp.test",
@@ -66,26 +66,7 @@ describe("GuacamoleTokenService", () => {
     expect(upn?.connection.settings.domain).toBeUndefined();
   });
 
-  it("preserves recording metadata outside guacd connection settings", () => {
-    const recording = {
-      hostId: 42,
-      userId: "user-1",
-      protocol: "vnc" as const,
-      path: "recording.guac",
-      startedAt: "2026-07-14T00:00:00.000Z",
-    };
-    const token = tokenService.createVncToken(
-      "vnc.example.test",
-      "user",
-      "secret",
-      {},
-      recording,
-    );
-
-    expect(tokenService.decryptToken(token)?.recording).toEqual(recording);
-  });
-
-  it("sends an ARD connection to guacd as vnc", () => {
+  it("mints an ARD connection as vnc", () => {
     const termixMeta = {
       termixConnectId: "connect-ard",
       hostId: 8,
@@ -99,10 +80,9 @@ describe("GuacamoleTokenService", () => {
       "alice",
       "secret",
       {},
-      undefined,
       termixMeta,
     );
-    const decrypted = tokenService.decryptToken(token);
+    const decrypted = tokenService.verifyToken(token);
 
     expect(decrypted?.connection.type).toBe("vnc");
     expect(decrypted?.connection.settings).toMatchObject({
@@ -129,28 +109,26 @@ describe("GuacamoleTokenService", () => {
       "Administrator",
       "secret",
       {},
-      undefined,
       termixMeta,
     );
 
-    expect(tokenService.decryptToken(token)?.termixMeta).toEqual(termixMeta);
+    expect(tokenService.verifyToken(token)?.termixMeta).toEqual(termixMeta);
   });
 
   it("createJoinToken sets connection.join, not connection.type", () => {
-    const token = tokenService.createJoinToken("guacd-conn-123", true);
-    const decrypted = tokenService.decryptToken(token);
+    const token = tokenService.createJoinToken("conn-123", true);
+    const decrypted = tokenService.verifyToken(token);
 
-    expect(decrypted?.connection.join).toBe("guacd-conn-123");
+    expect(decrypted?.connection.join).toBe("conn-123");
     expect(decrypted?.connection.type).toBeUndefined();
     expect(decrypted?.connection.readOnly).toBe(true);
   });
 
-  it("createJoinToken round-trips a read-write join through decryptToken", () => {
-    const token = tokenService.createJoinToken("guacd-conn-456", false);
-    const decrypted = tokenService.decryptToken(token);
+  it("createJoinToken round-trips a read-write join", () => {
+    const token = tokenService.createJoinToken("conn-456", false);
+    const decrypted = tokenService.verifyToken(token);
 
-    expect(decrypted?.connection.join).toBe("guacd-conn-456");
+    expect(decrypted?.connection.join).toBe("conn-456");
     expect(decrypted?.connection.readOnly).toBe(false);
-    expect(decrypted?.recording).toBeUndefined();
   });
 });

@@ -9,7 +9,7 @@ import type {
   ClipboardTransfers,
 } from "./clipboard-transfers.js";
 
-/** Connection parameters by guacd's names, with typed reads. */
+/** Connection parameters by Guacamole's names, with typed reads. */
 export class Settings {
   constructor(private readonly values: Record<string, string>) {}
 

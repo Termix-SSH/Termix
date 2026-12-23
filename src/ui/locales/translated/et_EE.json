@@ -4868,7 +4868,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "Ühendamine {{type}} sessiooniga...",
-        "checkingGuacd": "Kaugjuhtimise teenuse kontrollimine...",
         "requestingToken": "{{type}} ühendustokeni taotlemine...",
         "openingSession": "{{type}} sessiooni avamine...",
         "negotiating": "{{type}} käepigemise läbirääkimine...",
@@ -4883,7 +4882,6 @@
         "verifyAccess": "Kinnita",
         "hostNotFound": "Peremeesmasinat ei leitud",
         "noHostSelected": "Ühtegi peremeesmasinat ei ole valitud",
-        "guacdUnavailable": "Väline guacd ei vasta. Veendu, et see töötab, või lülita Kaugtöölaua seadetes välja kasutusvalik \"Kasuta välist guacd\".",
         "credentialPromptTitle": "Logi sisse hosti {{host}}",
         "credentialPromptDescription": "See host küsib igal ühendusel sisselogimist. Seda kasutatakse ainult selle sessiooni jaoks ja seda ei salvestata.",
         "connect": "Ühendu",
@@ -4901,7 +4899,6 @@
           "uploadFailed": "{{name}} üleslaadimine ebaõnnestus",
           "uploadDisabled": "Üleslaadimine on sellel ühendusel keelatud",
           "driveUnavailable": "Luba RDP-ketta ümbersuunamine enne failide üleslaadimist",
-          "driveNotWritable": "Termix ei saa kirjutada draivi kausta. Kontrolli RDP_DRIVE_PATH või väliste guacd puhul GUACD_DRIVE_PATH ning selle õigusi.",
           "dropToUpload": "Lohistage failid üleslaadimiseks"
         },
         "toolbar": {
@@ -5053,22 +5050,11 @@
           "kdcUrl": "Kerberos KDC aadress",
           "kdcUrlDesc": "Kerberosi sisselogimise domeenikontroller Protected Users kontode jaoks. Vajab sisseehitatud mootorit, hosti sisestamist DNS nimega ja domeeni täitmist. Jäta NTLM jaoks tühjaks.",
           "loadBalanceInfoDesc": "RD Connection Brokeri küpsis RDS-farmi koormuse tasakaalustamiseks (nt tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "guacd proksi (valikuline)",
-          "guacdHostname": "guacd host",
-          "guacdHostnamePlaceholder": "Globaalne vaikeväärtus",
-          "guacdPort": "guacd port",
-          "guacdProxyDesc": "Termix ühendub selle hostiga otse. Määra guacd server ainult siis, kui see host peaks läbima sinu enda guacd'i. Jäta tühjaks, et kasutada globaalset seadet.",
-          "guacdAdminOnly": "Ainult haldajad saavad muuta peremeesmasina guacd-serverit.",
-          "guacdSaveHostFirst": "Salvestage peremeesmasin esmalt ja määrake seejärel selle guacd-server siin.",
-          "guacdSave": "Salvesta guacd-server",
-          "guacdSaved": "guacd-server on salvestatud",
-          "guacdSaveFailed": "guacd-serveri salvestamine ebaõnnestus",
           "gatewayHostname": "Läbivõrgu host",
           "gatewayPort": "Läbivõrgu port",
           "gatewayUsername": "Läbivõrgu kasutajanimi",
           "gatewayPassword": "Läbivõrgu parool",
           "gatewayDomain": "Läbivõrgu domeen",
-          "gatewayNote": "RD Gateway vajab välist guacd-d. Kui värav on seadistatud (Kaugtöölaua seadetes või guacd Proxy all), suunatakse väravaga hostid sinna.",
           "remoteAppProgram": "RemoteApp programm",
           "workingDirectory": "Töökaust",
           "arguments": "Argumendid",
@@ -5081,7 +5067,6 @@
           "disableAudio": "Lülita heli välja",
           "disableAudioDesc": "Vaigista kogu heli kaugseansi käigus",
           "enableAudioInput": "Luba helisisseanne (mikrofon)",
-          "enableAudioInputDesc": "Suuna kohalik mikrofon kaugseansile | Ainult väliste guacd-serveritega",
           "wallpaper": "Taustapilt",
           "wallpaperDesc": "Kuva töölaua taustapilt (keelamine parandab jõudlust)",
           "theming": "Teemad",
@@ -5095,13 +5080,9 @@
           "menuAnimations": "Menüü animatsioonid",
           "menuAnimationsDesc": "Luba menüü hajumise ja libisemise animatsioonid",
           "disableBitmapCaching": "Lülita bitkaardi vahemälu välja",
-          "disableBitmapCachingDesc": "Lülita välja bitkaardi vahemälu (võib aidata vigade korral) | Ainult väliste guacd-dega",
           "disableOffscreenCaching": "Lülita ekraanivälise vahemälu välja",
-          "disableOffscreenCachingDesc": "Lülita välja ekraaniväline vahemälu | Ainult välise guacd-ga",
           "disableGlyphCaching": "Lülita glüüfide vahemälu välja",
-          "disableGlyphCachingDesc": "Lülita sümboolide vahemälu välja | Ainult välise guacd-ga",
           "enableGfx": "Luba GFX",
-          "enableGfxDesc": "Kasuta RemoteFX-i graafikavoo | Ainult välise guacd-ga",
           "enablePrinting": "Luba trükkimine",
           "enablePrintingDesc": "Suuna kohalikud printerid kaugseansile",
           "enableDriveRedirection": "Luba ketta ümbersuunamine",
@@ -5111,7 +5092,6 @@
           "disableUpload": "Lülita üleslaadimine välja",
           "disableUploadDesc": "Ära luba failide üleslaadimist kaugseansile",
           "enableTouch": "Luba puutetundlikkus",
-          "enableTouchDesc": "Luba puutetundliku sisendi edastamine | Ainult väliste guacd-serveritega",
           "consoleSession": "Konsoolisessioon",
           "consoleSessionDesc": "Ühendu konsooliga (seanss 0) asemel uue seansiga",
           "disableCopy": "Lülita kopeerimine välja",
@@ -5136,7 +5116,6 @@
           "telnetPort": "Telnet port",
           "terminalType": "Terminali tüüp",
           "fontName": "Fondi nimi",
-          "fontNameDesc": "Ainult väliste guacd-serveritega. Sisseehitatud mootor kasutab oma monospace-kirjatüüpi.",
           "fontSize": "Fondi suurus",
           "colorScheme": "Värvikava",
           "backspaceKey": "Tagasikustutusklahv",
@@ -5257,19 +5236,6 @@
         },
         "connectionOriginMoonlightNote": "Moonlighti vood läbivad vaikimisi sinu seotud serverit, kuna Moonlight Web on seal seadistatud."
       },
-      "onboarding": {
-        "guacdTitle": "Kaugtöölaua seadistamine",
-        "guacdBuiltin": "Kauglaupakett töötab Termixi sees, seega pole siin midagi seadistada.",
-        "guacdIntro": "Kaugtöölauda seadistuses on määratud kasutama oma guacd-teenust. Veendu, et see vastab, või määra Termixile selle asukoht.",
-        "guacdChecking": "guacd-i otsimine",
-        "guacdConnected": "guacd töötab aadressil {{address}}",
-        "guacdMissing": "guacd ei vasta aadressil {{address}}",
-        "guacdMissingDesc": "Võite jätkata ja seadistada hiljem. Kaugtöölaua sessioonid ei ühendu enne, kui see vastab.",
-        "guacdCheckFailed": "guacd-i kontrollimine ebaõnnestus",
-        "guacdComposeTitle": "Lisage see oma docker compose faili",
-        "guacdSaveAndCheck": "Salvesta ja kontrolli",
-        "guacdEnvNote": "Kui serveris on määratud GUACD_URL, GUACD_HOST või GUACD_PORT, siis need eelistatakse seda seadet."
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5333,24 +5299,6 @@
           "enabled": {
             "label": "Kauglauba lubamine",
             "description": "Luba RDP, VNC, Telnet, RustDesk ja Moonlight ühendused."
-          },
-          "useGuacd": {
-            "label": "Kasuta välist guacd-d",
-            "description": "Termix käivitab RDP, VNC ja Telnet ise. Lülita see sisse, et saata need oma guacd-ile. REMOTE_DESKTOP_ENGINE asendab selle seadistuse."
-          },
-          "guacdUrl": {
-            "label": "guacd URL",
-            "description": "Kus guacd kuulab, vormingus host:port. Keskkonnamuutujad GUACD_URL, GUACD_HOST ja GUACD_PORT eelistavad seda.",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "Iga hosti jaoks eraldi guacd aadressid"
-          },
-          "hostGuacdMigrated": {
-            "label": "Iga hosti jaoks eraldi guacd aadressid on liigutatud"
-          },
-          "guacdCheck": {
-            "button": "Kontrolli"
           },
           "rustdeskIdServer": {
             "label": "RustDesk ID-server",

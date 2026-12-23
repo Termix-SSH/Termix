@@ -4868,7 +4868,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "Verbinden met {{type}}-sessie...",
-        "checkingGuacd": "Controleer de remote desktop-service...",
         "requestingToken": "Verzoek om {{type}}-verbindingstoken...",
         "openingSession": "{{type}}-sessie openen...",
         "negotiating": "{{type}}-handshake onderhandelen...",
@@ -4883,7 +4882,6 @@
         "verifyAccess": "Verifiëren",
         "hostNotFound": "Host niet gevonden",
         "noHostSelected": "Geen host geselecteerd",
-        "guacdUnavailable": "De externe guacd reageert niet. Controleer of deze draait, of schakel 'Gebruik een externe guacd' uit in de instellingen voor Remote Desktop.",
         "credentialPromptTitle": "Inloggen op {{host}}",
         "credentialPromptDescription": "Deze host vraagt bij elke verbinding om inloggegevens. Deze worden alleen gebruikt voor deze sessie en niet opgeslagen.",
         "connect": "Verbinden",
@@ -4901,7 +4899,6 @@
           "uploadFailed": "Kon {{name}} niet uploaden",
           "uploadDisabled": "Uploaden is uitgeschakeld voor deze verbinding",
           "driveUnavailable": "Schakel RDP-stationherleiding in voordat u bestanden uploadt",
-          "driveNotWritable": "Termix kan niet schrijven naar de map van het station. Controleer RDP_DRIVE_PATH, of GUACD_DRIVE_PATH bij een externe guacd, en de bijbehorende machtigingen.",
           "dropToUpload": "Sleep bestanden om te uploaden"
         },
         "toolbar": {
@@ -5053,22 +5050,11 @@
           "kdcUrl": "Kerberos KDC-adres",
           "kdcUrlDesc": "Domeincontroller voor Kerberos-aanmelding, voor accounts in Protected Users. Vereist de ingebouwde engine, de host ingevoerd met de DNS-naam en het ingevulde domein. Laat leeg voor NTLM.",
           "loadBalanceInfoDesc": "RD Connection Broker-cookie voor loadbalancing van RDS-farms (bijv. tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "guacd-proxy (optioneel)",
-          "guacdHostname": "guacd-host",
-          "guacdHostnamePlaceholder": "Standaard voor alle hosts",
-          "guacdPort": "guacd-poort",
-          "guacdProxyDesc": "Termix maakt zelf verbinding met deze host. Stel alleen een guacd-server in als deze host via jouw eigen guacd moet gaan. Laat leeg om de globale instelling te gebruiken.",
-          "guacdAdminOnly": "Alleen beheerders kunnen de guacd-server voor een host wijzigen.",
-          "guacdSaveHostFirst": "Sla de host eerst op, stel vervolgens hier de guacd-server in.",
-          "guacdSave": "guacd-server opslaan",
-          "guacdSaved": "guacd-server opgeslagen",
-          "guacdSaveFailed": "Kan de guacd-server niet opslaan",
           "gatewayHostname": "Gateway-hostnaam",
           "gatewayPort": "Gateway-poort",
           "gatewayUsername": "Gateway-gebruikersnaam",
           "gatewayPassword": "Gateway-wachtwoord",
           "gatewayDomain": "Gateway-domein",
-          "gatewayNote": "RD Gateway vereist een externe guacd. Hosts met een gateway gebruiken deze wanneer deze is ingesteld, in de instellingen voor Remote Desktop of onder guacd-proxy.",
           "remoteAppProgram": "RemoteApp-programma",
           "workingDirectory": "Werkmap",
           "arguments": "Argumenten",
@@ -5081,7 +5067,6 @@
           "disableAudio": "Audio uitschakelen",
           "disableAudioDesc": "Demp alle audio van de externe sessie",
           "enableAudioInput": "Audio-invoer inschakelen (microfoon)",
-          "enableAudioInputDesc": "Lokale microfoon doorsturen naar de externe sessie | Alleen met een externe guacd",
           "wallpaper": "Achtergrondafbeelding",
           "wallpaperDesc": "Toon bureaubladachtergrond (uitschakelen verbetert de prestaties)",
           "theming": "Thema's",
@@ -5095,13 +5080,9 @@
           "menuAnimations": "Menu-animaties",
           "menuAnimationsDesc": "Schakel vervagende en schuivende menu-animaties in",
           "disableBitmapCaching": "Bitmapcache uitschakelen",
-          "disableBitmapCachingDesc": "Bitmapcache uitschakelen (kan helpen bij weergaveproblemen) | Alleen met een externe guacd",
           "disableOffscreenCaching": "Offscreen-cache uitschakelen",
-          "disableOffscreenCachingDesc": "Offscreen-cache uitschakelen | Alleen met een externe guacd",
           "disableGlyphCaching": "Glyphcache uitschakelen",
-          "disableGlyphCachingDesc": "Glyph-cache uitschakelen | Alleen met een externe guacd",
           "enableGfx": "GFX inschakelen",
-          "enableGfxDesc": "RemoteFX-graphicspipeline gebruiken | Alleen met een externe guacd",
           "enablePrinting": "Printen inschakelen",
           "enablePrintingDesc": "Stuur lokale printers door naar de externe sessie",
           "enableDriveRedirection": "Schijfomleiding inschakelen",
@@ -5111,7 +5092,6 @@
           "disableUpload": "Uploaden uitschakelen",
           "disableUploadDesc": "Voorkom het uploaden van bestanden naar de externe sessie",
           "enableTouch": "Touch inschakelen",
-          "enableTouchDesc": "Doorsturen van aanraakinvoer inschakelen | Alleen met een externe guacd",
           "consoleSession": "Console-sessie",
           "consoleSessionDesc": "Verbind met de console (sessie 0) in plaats van een nieuwe sessie",
           "disableCopy": "Kopiëren uitschakelen",
@@ -5136,7 +5116,6 @@
           "telnetPort": "Telnet-poort",
           "terminalType": "Terminaltype",
           "fontName": "Lettertypenaam",
-          "fontNameDesc": "Alleen met een externe guacd. De ingebouwde engine gebruikt zijn eigen monospace-lettertype.",
           "fontSize": "Lettergrootte",
           "colorScheme": "Kleurenschema",
           "backspaceKey": "Backspace-toets",
@@ -5257,19 +5236,6 @@
         },
         "connectionOriginMoonlightNote": "Moonlight-streams gaan standaard via je gekoppelde server, omdat Moonlight Web daar is geïnstalleerd."
       },
-      "onboarding": {
-        "guacdTitle": "Extern bureaublad instellen",
-        "guacdBuiltin": "Remote desktop is ingebouwd in Termix, dus er is hier niets in te stellen.",
-        "guacdIntro": "Remote Desktop is ingesteld op het gebruik van je eigen guacd. Controleer of deze reageert, of wijs Termix naar deze.",
-        "guacdChecking": "Zoeken naar guacd",
-        "guacdConnected": "guacd draait op {{address}}",
-        "guacdMissing": "guacd reageert niet op {{address}}",
-        "guacdMissingDesc": "Je kunt doorgaan en dit later instellen. Sessies voor extern bureaublad maken geen verbinding totdat guacd reageert.",
-        "guacdCheckFailed": "Kon guacd niet controleren",
-        "guacdComposeTitle": "Voeg het toe aan je docker-compose-bestand",
-        "guacdSaveAndCheck": "Opslaan en controleren",
-        "guacdEnvNote": "Als GUACD_URL, GUACD_HOST of GUACD_PORT op de server is ingesteld, heeft dat voorrang op deze instelling."
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5333,24 +5299,6 @@
           "enabled": {
             "label": "Bureaublad op afstand inschakelen",
             "description": "Sta RDP-, VNC-, Telnet-, RustDesk- en Moonlight-verbindingen toe."
-          },
-          "useGuacd": {
-            "label": "Gebruik een externe guacd",
-            "description": "Termix draait RDP, VNC en Telnet zelf. Schakel dit in om ze in plaats daarvan naar je eigen guacd te sturen. REMOTE_DESKTOP_ENGINE overschrijft deze instelling."
-          },
-          "guacdUrl": {
-            "label": "guacd-URL",
-            "description": "Waar guacd luistert, als host:poort. De omgevingsvariabelen GUACD_URL, GUACD_HOST en GUACD_PORT overschrijven dit.",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "guacd-adressen per host"
-          },
-          "hostGuacdMigrated": {
-            "label": "guacd-adressen per host verplaatst"
-          },
-          "guacdCheck": {
-            "button": "Controleren"
           },
           "rustdeskIdServer": {
             "label": "RustDesk ID-server",

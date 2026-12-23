@@ -18,7 +18,7 @@ interface Point {
 }
 
 /**
- * A terminal emulator drawn into a Surface, which is what guacd does for
+ * A terminal emulator drawn into a Surface, which is what Guacamole does for
  * Telnet and SSH: the client only ever sees images.
  */
 export class TerminalView implements PixelSource {
@@ -203,7 +203,7 @@ export class TerminalView implements PixelSource {
     const value = fg ? cell.getFgColor() : cell.getBgColor();
     const rgb = fg ? cell.isFgRGB() : cell.isBgRGB();
     if (rgb) return [(value >> 16) & 0xff, (value >> 8) & 0xff, value & 0xff];
-    // Bold brightens the first 8 colors, like guacd.
+    // Bold brightens the first 8 colors, like Guacamole.
     const index = fg && cell.isBold() && value < 8 ? value + 8 : value;
     return this.scheme.palette[index] ?? this.scheme.foreground;
   }

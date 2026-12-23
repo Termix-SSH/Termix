@@ -27,10 +27,8 @@ const frameDefaultOrigin: (() => Promise<unknown>) | null = null;
  * the desktop-wide default.
  *
  * `defaultRemote` makes a host left on Default resolve to "remote" instead of
- * following the desktop-wide setting. Remote desktop passes it when this
- * desktop is set to use an external guacd, so a host is not moved onto a
- * guacd that isn't there. With the built-in
- * engine it runs locally like SSH.
+ * following the desktop-wide setting. Moonlight passes it when this desktop is
+ * linked to a server, which reaches Sunshine for it.
  */
 export async function resolveConnectionOrigin(
   host: OriginResolvableHost,

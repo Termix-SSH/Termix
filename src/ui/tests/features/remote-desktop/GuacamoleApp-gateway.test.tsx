@@ -85,13 +85,9 @@ vi.mock("@/components/connection/ConnectionScreen", () => ({
 }));
 vi.mock("@/features/remote-desktop/guacamole-api", async (original) => ({
   ...(await original<object>()),
-  getGuacdStatus: async () => ({
-    enabled: true,
-    guacd: { status: "connected" },
-  }),
+  getRemoteDesktopStatus: async () => ({ enabled: true }),
   getGuacamoleTokenFromHost: state.token,
   getGuacamoleToken: state.quickToken,
-  remoteByDefault: async () => false,
 }));
 vi.mock("@/features/remote-desktop/GuacamoleDisplay.tsx", () => ({
   GuacamoleDisplay: ({

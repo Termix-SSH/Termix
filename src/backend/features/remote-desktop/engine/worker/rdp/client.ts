@@ -272,10 +272,10 @@ export function redirectTarget(
   };
 }
 
-/** 8 bit color is not in IronRDP, and hosts set up for guacd still have it. */
+/** 8 bit color is not in IronRDP, and old hosts still have it. */
 const MIN_COLOR_DEPTH = 15;
 
-/** guacd's RDP parameters to the engine's config. */
+/** Guacamole's RDP parameters to the engine's config. */
 export function rdpConfig(s: Settings, layoutId: number, drive: boolean) {
   const timezone = s.get("timezone");
   const depth = s.int("color-depth", 32);
@@ -1048,7 +1048,7 @@ export class RdpClient implements RemoteClient, PixelSource {
     this.reconnect();
   }
 
-  /** guacd's "reconnect" resize: a fresh connection at the new size. */
+  /** Guacamole's "reconnect" resize: a fresh connection at the new size. */
   private reconnect(): void {
     this.reconnecting = true;
     this.connected = false;

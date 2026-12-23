@@ -100,7 +100,7 @@ function withoutTrailingNuls(text: string): string {
 }
 
 /**
- * The SetPixelFormat message for guacd's color-depth, and how to read what
+ * The SetPixelFormat message for Guacamole's color-depth, and how to read what
  * comes back. 8 and 16 bit save bandwidth; anything else is 24 bit color.
  */
 function pixelFormatFor(
@@ -155,7 +155,7 @@ export function chooseVersion(banner: string): {
   const major = Number(match[1]);
   const minor = Number(match[2]);
   // macOS offers Apple's login (type 30) to a client that answers 3.8 too.
-  // Answering 3.889 gets black frames on macOS 26, so it answers like guacd.
+  // Answering 3.889 gets black frames on macOS 26, so it answers like Guacamole.
   if (major === 3 && minor === 889) {
     return { minor: 8, reply: "RFB 003.008\n" };
   }
@@ -206,7 +206,7 @@ export function chooseVencrypt(
   return order.find((type) => offered.includes(type)) ?? null;
 }
 
-/** Names the encodings to ask for, from guacd's space separated setting. */
+/** Names the encodings to ask for, from Guacamole's space separated setting. */
 export function encodingList(
   setting: string,
   localCursor: boolean,
@@ -268,7 +268,7 @@ function decodeText(bytes: Buffer, encoding: string): string {
 
 /**
  * VNC (RFB 3.3 to 3.8, and Apple's 3.889). Decodes into a WASM Surface the
- * display encodes from, like guacd's VNC client draws into a layer.
+ * display encodes from, like Guacamole's VNC client draws into a layer.
  */
 export class VncClient implements RemoteClient, Framebuffer {
   private socket: net.Socket | tls.TLSSocket | null = null;

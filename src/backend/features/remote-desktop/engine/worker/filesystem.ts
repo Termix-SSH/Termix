@@ -47,7 +47,7 @@ export class DriveFolder {
     );
   }
 
-  /** The stream-index JSON guacd sends for a directory. */
+  /** The stream-index JSON Guacamole sends for a directory. */
   listing(clientPath: string): string | null {
     const dir = this.resolve(clientPath);
     if (!dir) return null;

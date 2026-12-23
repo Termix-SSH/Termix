@@ -18,7 +18,6 @@ const STAGES: Record<string, ConnectionStageName> = {
   handshake: "connecting",
   connection: "connecting",
   guac_token: "connecting",
-  guac_guacd: "connecting",
   docker_connecting: "connecting",
   stats_connecting: "connecting",
   auth: "signingIn",

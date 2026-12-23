@@ -81,6 +81,8 @@ function runBoot(env: Record<string, string>) {
     "./plugins/revocations.js": { startTrustChecks: noop },
     "./updates/desktop-update-check.js": { startDesktopUpdateCheck: noop },
     "./upgrade/old-plugins/index.js": { afterGoodStart: async () => {} },
+    "./server/retired-env.js": { logRetiredEnv: noop },
+    "./upgrade/guacd-retirement.js": { tellAdminsGuacdIsGone: noop },
   };
   const imported: string[] = [];
   const finished = vi.fn();

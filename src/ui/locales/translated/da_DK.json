@@ -4868,7 +4868,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "Forbinder til {{type}}-session...",
-        "checkingGuacd": "Tjekker fjernskrivebordservice...",
         "requestingToken": "Anmoder om {{type}}-forbindelsestoken...",
         "openingSession": "Åbner {{type}}-session...",
         "negotiating": "Forhandler {{type}}-håndtryk...",
@@ -4883,7 +4882,6 @@
         "verifyAccess": "Bekræft",
         "hostNotFound": "Vært ikke fundet",
         "noHostSelected": "Ingen vært valgt",
-        "guacdUnavailable": "Den eksterne guacd svarer ikke. Tjek, at den kører, eller slå Brug en ekstern guacd fra i indstillingerne for fjernskrivebord.",
         "credentialPromptTitle": "Log ind på {{host}}",
         "credentialPromptDescription": "Denne vært beder om login ved hver forbindelse. Den bruges kun for denne session og gemmes ikke.",
         "connect": "Forbind",
@@ -4901,7 +4899,6 @@
           "uploadFailed": "Kunne ikke uploade {{name}}",
           "uploadDisabled": "Upload er deaktiveret for denne forbindelse",
           "driveUnavailable": "Aktivér RDP-drevomdirigering, før du uploader filer",
-          "driveNotWritable": "Termix kan ikke skrive til drevmappen. Tjek RDP_DRIVE_PATH, eller GUACD_DRIVE_PATH med en ekstern guacd, og dens tilladelser.",
           "dropToUpload": "Slip filer for at uploade"
         },
         "toolbar": {
@@ -5053,22 +5050,11 @@
           "kdcUrl": "Kerberos KDC-adresse",
           "kdcUrlDesc": "Domænecontroller til Kerberos-login, til konti i Beskyttede brugere. Kræver den indbyggede motor, at værten er indtastet med sit DNS-navn, og at domænet er udfyldt. Lad være tomt til NTLM.",
           "loadBalanceInfoDesc": "RD Connection Broker-cookie til load balancing af RDS-farm (f.eks. tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "guacd-proxy (valgfrit)",
-          "guacdHostname": "guacd-vært",
-          "guacdHostnamePlaceholder": "Global standard",
-          "guacdPort": "guacd-port",
-          "guacdProxyDesc": "Termix forbinder sig selv til denne vært. Angiv kun en guacd-server, hvis denne vært skal gå gennem din egen guacd. Lad feltet være tomt for at bruge den globale indstilling.",
-          "guacdAdminOnly": "Kun administratorer kan ændre guacd-serveren for en vært.",
-          "guacdSaveHostFirst": "Gem værten først, og indstil derefter dens guacd-server her.",
-          "guacdSave": "Gem guacd-server",
-          "guacdSaved": "guacd-server gemt",
-          "guacdSaveFailed": "Kunne ikke gemme guacd-serveren",
           "gatewayHostname": "Gateway-værtsnavn",
           "gatewayPort": "Gateway-port",
           "gatewayUsername": "Gateway-brugernavn",
           "gatewayPassword": "Gateway-adgangskode",
           "gatewayDomain": "Gateway-domæne",
-          "gatewayNote": "RD Gateway kræver en ekstern guacd. Værter med et gateway sendes til det, når det er opsat, i indstillingerne for Remote Desktop eller under guacd Proxy.",
           "remoteAppProgram": "RemoteApp-program",
           "workingDirectory": "Arbejdsmappe",
           "arguments": "Argumenter",
@@ -5081,7 +5067,6 @@
           "disableAudio": "Deaktiver lyd",
           "disableAudioDesc": "Slå lyd fra i den fjernsession",
           "enableAudioInput": "Aktiver lydinput (mikrofon)",
-          "enableAudioInputDesc": "Videresend lokal mikrofon til den fjernsession | Kun med en ekstern guacd",
           "wallpaper": "Baggrundsbillede",
           "wallpaperDesc": "Vis skrivebordsbaggrund (deaktivering forbedrer ydeevnen)",
           "theming": "Temaer",
@@ -5095,13 +5080,9 @@
           "menuAnimations": "Menuanimationer",
           "menuAnimationsDesc": "Aktivér udtonings- og glideanimationer i menuer",
           "disableBitmapCaching": "Deaktiver bitmap-caching",
-          "disableBitmapCachingDesc": "Slå bitmap-cache fra (kan hjælpe med visuelle fejl) | Kun med en ekstern guacd",
           "disableOffscreenCaching": "Deaktiver offscreen-caching",
-          "disableOffscreenCachingDesc": "Slå offscreen-cache fra | Kun med en ekstern guacd",
           "disableGlyphCaching": "Deaktiver glyph-caching",
-          "disableGlyphCachingDesc": "Slå glyph-cache fra | Kun med en ekstern guacd",
           "enableGfx": "Aktivér GFX",
-          "enableGfxDesc": "Brug RemoteFX-grafikpipeline | Kun med en ekstern guacd",
           "enablePrinting": "Aktiver udskrivning",
           "enablePrintingDesc": "Omdiriger lokale skrivere til den fjernsession",
           "enableDriveRedirection": "Aktiver drevomdirigering",
@@ -5111,7 +5092,6 @@
           "disableUpload": "Deaktiver upload",
           "disableUploadDesc": "Forhindre upload af filer til den fjernsession",
           "enableTouch": "Aktiver berøring",
-          "enableTouchDesc": "Aktivér videresendelse af touch-input | Kun med en ekstern guacd",
           "consoleSession": "Konsolsession",
           "consoleSessionDesc": "Forbind til konsollen (session 0) i stedet for en ny session",
           "disableCopy": "Deaktiver kopiering",
@@ -5136,7 +5116,6 @@
           "telnetPort": "Telnet-port",
           "terminalType": "Terminaltype",
           "fontName": "Skrifttypenavn",
-          "fontNameDesc": "Kun med en ekstern guacd. Den indbyggede motor bruger sin egen monospace-skrifttype.",
           "fontSize": "Skriftstørrelse",
           "colorScheme": "Farveskema",
           "backspaceKey": "Backspace-tast",
@@ -5257,19 +5236,6 @@
         },
         "connectionOriginMoonlightNote": "Moonlight-streams går som standard gennem din tilkoblede server, da Moonlight Web er opsat der."
       },
-      "onboarding": {
-        "guacdTitle": "Opsæt fjernskrivebord",
-        "guacdBuiltin": "Fjernskrivebord kører indbygget i Termix, så der er intet at konfigurere her.",
-        "guacdIntro": "Fjernskrivebord er indstillet til at bruge din egen guacd. Tjek, at den svarer, eller peg Termix på den.",
-        "guacdChecking": "Søger efter guacd",
-        "guacdConnected": "guacd kører på {{address}}",
-        "guacdMissing": "guacd svarer ikke på {{address}}",
-        "guacdMissingDesc": "Du kan fortsætte og opsætte det senere. Fjernskrivebordssessioner kan ikke oprette forbindelse, før den svarer.",
-        "guacdCheckFailed": "Kunne ikke tjekke guacd",
-        "guacdComposeTitle": "Tilføj den til din docker compose-fil",
-        "guacdSaveAndCheck": "Gem og tjek",
-        "guacdEnvNote": "Hvis GUACD_URL, GUACD_HOST eller GUACD_PORT er indstillet på serveren, har disse forrang."
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5333,24 +5299,6 @@
           "enabled": {
             "label": "Aktiver fjernskrivebord",
             "description": "Tillad RDP-, VNC-, Telnet-, RustDesk- og Moonlight-forbindelser."
-          },
-          "useGuacd": {
-            "label": "Brug en ekstern guacd",
-            "description": "Termix håndterer RDP, VNC og Telnet selv. Slå dette til for at sende dem til din egen guacd i stedet. REMOTE_DESKTOP_ENGINE tilsidesætter dette."
-          },
-          "guacdUrl": {
-            "label": "guacd-URL",
-            "description": "Hvor guacd lytter, som host:port. Miljøvariablerne GUACD_URL, GUACD_HOST og GUACD_PORT tilsidesætter dette.",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "guacd-adresser pr. vært"
-          },
-          "hostGuacdMigrated": {
-            "label": "guacd-adresser pr. vært flyttet"
-          },
-          "guacdCheck": {
-            "button": "Tjek"
           },
           "rustdeskIdServer": {
             "label": "RustDesk ID-server",

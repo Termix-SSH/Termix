@@ -4752,7 +4752,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "กำลังเชื่อมต่อกับเซสชัน {{type}}...",
-        "checkingGuacd": "กำลังตรวจสอบบริการเดสก์ท็อประยะไกล...",
         "requestingToken": "กำลังขอโทเค็นการเชื่อมต่อ {{type}}...",
         "openingSession": "กำลังเปิดเซสชัน {{type}}...",
         "negotiating": "กำลังเจรจาการจับมือ (handshake) {{type}}...",
@@ -4767,7 +4766,6 @@
         "verifyAccess": "ยืนยัน",
         "hostNotFound": "ไม่พบโฮสต์",
         "noHostSelected": "ไม่ได้เลือกโฮสต์",
-        "guacdUnavailable": "guacd ภายนอกไม่ตอบสนอง โปรดตรวจสอบว่ากำลังทำงานอยู่ หรือปิดใช้งาน \"ใช้ guacd ภายนอก\" ในการตั้งค่าเดสก์ท็อประยะไกล",
         "credentialPromptTitle": "เข้าสู่ระบบ {{host}}",
         "credentialPromptDescription": "โฮสต์นี้ขอข้อมูลเข้าสู่ระบบทุกครั้งที่เชื่อมต่อ ใช้สำหรับเซสชันนี้เท่านั้นและไม่ถูกบันทึก",
         "connect": "เชื่อมต่อ",
@@ -4785,7 +4783,6 @@
           "uploadFailed": "ไม่สามารถอัปโหลด {{name}} ได้",
           "uploadDisabled": "การอัปโหลดถูกปิดใช้งานสำหรับการเชื่อมต่อนี้",
           "driveUnavailable": "เปิดใช้งานการเปลี่ยนเส้นทางไดรฟ์ RDP ก่อนอัปโหลดไฟล์",
-          "driveNotWritable": "Termix ไม่สามารถเขียนไปยังโฟลเดอร์ไดรฟ์ได้ โปรดตรวจสอบ RDP_DRIVE_PATH หรือ GUACD_DRIVE_PATH (หากใช้ guacd ภายนอก) และสิทธิ์การเข้าถึง",
           "dropToUpload": "วางไฟล์เพื่ออัปโหลด"
         },
         "toolbar": {
@@ -4937,22 +4934,11 @@
           "kdcUrl": "ที่อยู่ Kerberos KDC",
           "kdcUrlDesc": "โดเมนคอนโทรลเลอร์สำหรับการเข้าสู่ระบบด้วย Kerberos สำหรับบัญชีใน Protected Users จำเป็นต้องใช้เอนจินในตัว ระบุชื่อโฮสต์ด้วยชื่อ DNS และกรอกโดเมนให้ครบ ทิ้งว่างไว้หากใช้ NTLM",
           "loadBalanceInfoDesc": "คุกกี้ของ RD Connection Broker สำหรับการปรับสมดุลโหลดของฟาร์ม RDS (เช่น tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "พร็อกซี guacd (ไม่บังคับ)",
-          "guacdHostname": "โฮสต์ guacd",
-          "guacdHostnamePlaceholder": "ค่าเริ่มต้นทั่วโลก",
-          "guacdPort": "พอร์ต guacd",
-          "guacdProxyDesc": "Termix จะเชื่อมต่อกับโฮสต์นี้โดยตรง กำหนดเซิร์ฟเวอร์ guacd เฉพาะเมื่อต้องการให้โฮสต์นี้ผ่าน guacd ของคุณเอง ทิ้งว่างไว้เพื่อใช้การตั้งค่าทั่วโลก",
-          "guacdAdminOnly": "เฉพาะผู้ดูแลระบบเท่านั้นที่สามารถเปลี่ยนเซิร์ฟเวอร์ guacd สำหรับโฮสต์ได้",
-          "guacdSaveHostFirst": "บันทึกโฮสต์ก่อน จากนั้นตั้งค่าเซิร์ฟเวอร์ guacd ของมันที่นี่",
-          "guacdSave": "บันทึกเซิร์ฟเวอร์ guacd",
-          "guacdSaved": "บันทึกเซิร์ฟเวอร์ guacd แล้ว",
-          "guacdSaveFailed": "บันทึกเซิร์ฟเวอร์ guacd ไม่สำเร็จ",
           "gatewayHostname": "ชื่อโฮสต์เกตเวย์",
           "gatewayPort": "พอร์ตเกตเวย์",
           "gatewayUsername": "ชื่อผู้ใช้เกตเวย์",
           "gatewayPassword": "รหัสผ่านเกตเวย์",
           "gatewayDomain": "โดเมนเกตเวย์",
-          "gatewayNote": "RD Gateway ต้องการ guacd ภายนอก โฮสต์ที่มีเกตเวย์จะเชื่อมต่อกับเกตเวย์นั้นเมื่อมีการตั้งค่า ในส่วนการตั้งค่า Remote Desktop หรือภายใต้ guacd Proxy",
           "remoteAppProgram": "โปรแกรม RemoteApp",
           "workingDirectory": "ไดเรกทอรีทำงาน",
           "arguments": "อาร์กิวเมนต์",
@@ -4965,7 +4951,6 @@
           "disableAudio": "ปิดใช้งานเสียง",
           "disableAudioDesc": "ปิดเสียงทั้งหมดจากเซสชันระยะไกล",
           "enableAudioInput": "เปิดใช้งานอินพุตเสียง (ไมโครโฟน)",
-          "enableAudioInputDesc": "ส่งต่อไมโครโฟนท้องถิ่นไปยังเซสชันระยะไกล | ใช้ได้เฉพาะกับ guacd ภายนอกเท่านั้น",
           "wallpaper": "วอลเปเปอร์",
           "wallpaperDesc": "แสดงวอลเปเปอร์เดสก์ท็อป (การปิดใช้งานจะปรับปรุงประสิทธิภาพ)",
           "theming": "ธีม",
@@ -4979,13 +4964,9 @@
           "menuAnimations": "การเคลื่อนไหวของเมนู",
           "menuAnimationsDesc": "เปิดใช้งานแอนิเมชันจางหายและเลื่อนของเมนู",
           "disableBitmapCaching": "ปิดใช้งานแคชบิตแมป",
-          "disableBitmapCachingDesc": "ปิดใช้งานแคชบิตแมป (อาจช่วยแก้ปัญหาภาพกระพริบ) | ใช้ได้เฉพาะกับ guacd ภายนอกเท่านั้น",
           "disableOffscreenCaching": "ปิดใช้งานแคชออฟสกรีน",
-          "disableOffscreenCachingDesc": "ปิดใช้งานแคชออฟสกรีน | ใช้ได้เฉพาะกับ guacd ภายนอกเท่านั้น",
           "disableGlyphCaching": "ปิดใช้งานแคชกลิฟ",
-          "disableGlyphCachingDesc": "ปิดใช้งานแคชกลิฟ | ใช้ได้เฉพาะกับ guacd ภายนอกเท่านั้น",
           "enableGfx": "เปิดใช้งาน GFX",
-          "enableGfxDesc": "ใช้ RemoteFX graphics pipeline | ใช้ได้เฉพาะกับ guacd ภายนอกเท่านั้น",
           "enablePrinting": "เปิดใช้งานการพิมพ์",
           "enablePrintingDesc": "เปลี่ยนเส้นทางเครื่องพิมพ์ท้องถิ่นไปยังเซสชันระยะไกล",
           "enableDriveRedirection": "เปิดใช้งานการเปลี่ยนเส้นทางไดรฟ์",
@@ -4995,7 +4976,6 @@
           "disableUpload": "ปิดใช้งานการอัปโหลด",
           "disableUploadDesc": "ป้องกันการอัปโหลดไฟล์ไปยังเซสชันระยะไกล",
           "enableTouch": "เปิดใช้งานการสัมผัส",
-          "enableTouchDesc": "เปิดใช้งานการส่งต่ออินพุตแบบสัมผัส | ใช้ได้เฉพาะกับ guacd ภายนอกเท่านั้น",
           "consoleSession": "เซสชันคอนโซล",
           "consoleSessionDesc": "เชื่อมต่อกับคอนโซล (เซสชัน 0) แทนที่จะเป็นเซสชันใหม่",
           "disableCopy": "ปิดใช้งานการคัดลอก",
@@ -5020,7 +5000,6 @@
           "telnetPort": "พอร์ต Telnet",
           "terminalType": "ประเภทเทอร์มินัล",
           "fontName": "ชื่อฟอนต์",
-          "fontNameDesc": "ใช้ได้เฉพาะกับ guacd ภายนอกเท่านั้น เครื่องมือในตัวใช้ฟอนต์ monospace ของตัวเอง",
           "fontSize": "ขนาดฟอนต์",
           "colorScheme": "ชุดสี",
           "backspaceKey": "ปุ่ม Backspace",
@@ -5141,19 +5120,6 @@
         },
         "connectionOriginMoonlightNote": "สตรีม Moonlight จะผ่านเซิร์ฟเวอร์ที่เชื่อมโยงของคุณเป็นค่าเริ่มต้น เนื่องจากตั้งค่า Moonlight Web ไว้ที่นั่น"
       },
-      "onboarding": {
-        "guacdTitle": "ตั้งค่าเดสก์ท็อประยะไกล",
-        "guacdBuiltin": "เดสก์ท็อปรันอยู่ใน Termix แล้ว จึงไม่จำเป็นต้องตั้งค่าเพิ่มเติม",
-        "guacdIntro": "การตั้งค่าเดสก์ท็อประยะไกลถูกกำหนดให้ใช้ guacd ของคุณ ตรวจสอบว่า guacd ตอบสนอง หรือชี้ Termix ไปยัง guacd",
-        "guacdChecking": "กำลังค้นหา guacd",
-        "guacdConnected": "guacd กำลังทำงานที่ {{address}}",
-        "guacdMissing": "guacd ไม่ตอบกลับที่ {{address}}",
-        "guacdMissingDesc": "คุณสามารถดำเนินการต่อและตั้งค่าในภายหลัง เซสชันเดสก์ท็อประยะไกลจะไม่สามารถเชื่อมต่อได้จนกว่า guacd จะตอบกลับ",
-        "guacdCheckFailed": "ไม่สามารถตรวจสอบ guacd ได้",
-        "guacdComposeTitle": "เพิ่มลงในไฟล์ docker compose ของคุณ",
-        "guacdSaveAndCheck": "บันทึกและตรวจสอบ",
-        "guacdEnvNote": "หากมีการตั้งค่า GUACD_URL, GUACD_HOST หรือ GUACD_PORT บนเซิร์ฟเวอร์ ค่าเหล่านั้นจะมีความสำคัญเหนือกว่าค่านี้"
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5217,24 +5183,6 @@
           "enabled": {
             "label": "เปิดใช้งานเดสก์ท็อประยะไกล",
             "description": "อนุญาตการเชื่อมต่อ RDP, VNC, Telnet, RustDesk และ Moonlight"
-          },
-          "useGuacd": {
-            "label": "ใช้ guacd ภายนอก",
-            "description": "Termix จะจัดการ RDP, VNC และ Telnet ด้วยตัวเอง เปิดใช้งานตัวเลือกนี้เพื่อส่งการเชื่อมต่อเหล่านี้ไปยัง guacd ของคุณเองแทน ค่า REMOTE_DESKTOP_ENGINE จะแทนที่การตั้งค่านี้"
-          },
-          "guacdUrl": {
-            "label": "URL ของ guacd",
-            "description": "ตำแหน่งที่ guacd รับฟังการเชื่อมต่อ ในรูปแบบ host:port ตัวแปรสภาพแวดล้อม GUACD_URL, GUACD_HOST และ GUACD_PORT จะแทนที่ค่านี้",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "ที่อยู่ guacd สำหรับแต่ละโฮสต์"
-          },
-          "hostGuacdMigrated": {
-            "label": "ที่อยู่ guacd สำหรับแต่ละโฮสต์ถูกย้ายแล้ว"
-          },
-          "guacdCheck": {
-            "button": "ตรวจสอบ"
           },
           "rustdeskIdServer": {
             "label": "เซิร์ฟเวอร์ ID ของ RustDesk",

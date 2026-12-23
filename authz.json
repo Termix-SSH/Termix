@@ -3105,14 +3105,6 @@
         "min": "view"
       }
     },
-    "PUT /plugin-api/remote-desktop/guacd-host/:hostId": {
-      "access": "user",
-      "permission": "remote-desktop.sessions",
-      "resource": {
-        "kind": "host",
-        "min": "connect"
-      }
-    },
     "GET /plugin-api/remote-desktop/live-sessions": {
       "access": "user",
       "filtered": true,

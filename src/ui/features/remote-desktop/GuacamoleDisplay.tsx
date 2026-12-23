@@ -253,7 +253,7 @@ export const GuacamoleDisplay = forwardRef<
   const [isReady, setIsReady] = useState(false);
   const [takesClipboardFiles, setTakesClipboardFiles] = useState(false);
   const [hasError, setHasError] = useState(false);
-  // RDP's guacd backend (FreeRDP) can report the Guacamole-level CONNECTED
+  // RDP can report the Guacamole-level CONNECTED
   // state from a single early sync before the actual RDP handshake with the
   // remote host has finished negotiating - a handshake that can then still
   // fail up to ~30s later. Waiting for a couple of real frame syncs before

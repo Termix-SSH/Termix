@@ -11,9 +11,7 @@
  *   - route(): core owns the WebSocketServer and hands the plugin a live
  *     socket. What a plugin writing its own protocol wants.
  *   - upgrade(): core hands over the raw upgrade after authenticating it, for
- *     a library that insists on owning its own server. guacamole-lite is the
- *     reason this exists: it constructs a WebSocketServer internally, so the
- *     only way to attach it is to give it the upgrade.
+ *     a library that insists on owning its own server.
  *
  * Both run auth first, so "bring your own server" never means "bring your own
  * auth".

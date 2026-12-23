@@ -5100,7 +5100,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "Povezovanje s sejo {{type}}...",
-        "checkingGuacd": "Preverjanje storitve za daljinsko namizje...",
         "requestingToken": "Zahtevanje žetona za povezavo {{type}}...",
         "openingSession": "Odpiranje seje {{type}}...",
         "negotiating": "Pogajanje o rokoanju {{type}}...",
@@ -5115,7 +5114,6 @@
         "verifyAccess": "Preveri",
         "hostNotFound": "Gostitelja ni mogoče najti",
         "noHostSelected": "Ni izbranega gostitelja",
-        "guacdUnavailable": "Zunanji guacd ne odgovarja. Preverite, ali teče, ali pa v nastavitvah Daljinske namizne površine izklopite možnost Uporaba zunanjega guacd.",
         "credentialPromptTitle": "Prijava na {{host}}",
         "credentialPromptDescription": "Ta gostitelj zahteva prijavo ob vsaki povezavi. Uporablja se le za to sejo in se ne shrani.",
         "connect": "Poveži",
@@ -5133,7 +5131,6 @@
           "uploadFailed": "Nalaganje {{name}} ni uspelo",
           "uploadDisabled": "Nalaganje je za to povezavo onemogočeno",
           "driveUnavailable": "Pred nalaganjem datotek omogočite preusmerjanje pogona RDP",
-          "driveNotWritable": "Termix ne more zapisovati v mapo pogona. Preverite RDP_DRIVE_PATH ali GUACD_DRIVE_PATH (pri zunanjem guacd) ter njegove pravice dostopa.",
           "dropToUpload": "Spustite datoteke za nalaganje"
         },
         "toolbar": {
@@ -5285,22 +5282,11 @@
           "kdcUrl": "Naslov Kerberos KDC",
           "kdcUrlDesc": "Nadzornik domene za prijavo s Kerberosom za račune v skupini Protected Users. Zahteva vgrajeni mehanizem, gostitelja, vnesenega z DNS imenom, in izpolnjeno domeno. Pustite prazno za NTLM.",
           "loadBalanceInfoDesc": "Piškotek RD Connection Broker za uravnavanje obremenitve v farmi RDS (npr. tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "guacd proxy (izbirno)",
-          "guacdHostname": "guacd gostitelj",
-          "guacdHostnamePlaceholder": "Globalna privzeta nastavitev",
-          "guacdPort": "guacd vrata",
-          "guacdProxyDesc": "Termix se sam poveže s tem gostiteljem. Strežnik guacd nastavite le, če naj se ta gostitelj poveže prek vašega lastnega guacd. Pustite prazno za uporabo globalne nastavitve.",
-          "guacdAdminOnly": "Samo skrbniki lahko spremenijo strežnik guacd za gostitelja.",
-          "guacdSaveHostFirst": "Najprej shranite gostitelja, nato pa tukaj nastavite njegov strežnik guacd.",
-          "guacdSave": "Shrani strežnik guacd",
-          "guacdSaved": "Strežnik guacd je shranjen",
-          "guacdSaveFailed": "Napaka pri shranjevanju strežnika guacd",
           "gatewayHostname": "Ime gostitelja preusmerjevalnika",
           "gatewayPort": "Vrata preusmerjevalnika",
           "gatewayUsername": "Uporabniško ime preusmerjevalnika",
           "gatewayPassword": "Geslo preusmerjevalnika",
           "gatewayDomain": "Domena preusmerjevalnika",
-          "gatewayNote": "RD Gateway zahteva zunanji guacd. Gostitelji z vrati se povežejo nanj, ko je nastavljena v nastavitvah Oddaljenega namizja ali pod guacd Proxy.",
           "remoteAppProgram": "Program RemoteApp",
           "workingDirectory": "Delovni imenik",
           "arguments": "Argumenti",
@@ -5313,7 +5299,6 @@
           "disableAudio": "Onemogoči zvok",
           "disableAudioDesc": "Utišaj ves zvok iz oddaljene seje",
           "enableAudioInput": "Omogoči zvočni vhod (mikrofon)",
-          "enableAudioInputDesc": "Posreduj lokalni mikrofon v oddaljeno sejo | Samo z zunanjim guacd",
           "wallpaper": "Ozadje namizja",
           "wallpaperDesc": "Prikaži ozadje namizja (onemogočanje izboljša zmogljivost)",
           "theming": "Teme",
@@ -5327,13 +5312,9 @@
           "menuAnimations": "Animacije menijev",
           "menuAnimationsDesc": "Omogoči animacije bledenja in drsenja menijev",
           "disableBitmapCaching": "Onemogoči predpomnjenje bitmap",
-          "disableBitmapCachingDesc": "Izklopi predpomnilnik bitmap (lahko pomaga pri napakah) | Samo z zunanjim guacd",
           "disableOffscreenCaching": "Onemogoči predpomnjenje zunaj zaslona",
-          "disableOffscreenCachingDesc": "Izklopi predpomnilnik zunaj zaslona | Samo z zunanjim guacd",
           "disableGlyphCaching": "Onemogoči predpomnjenje likov",
-          "disableGlyphCachingDesc": "Izklopi predpomnilnik glikov | Samo z zunanjim guacd",
           "enableGfx": "Omogoči GFX",
-          "enableGfxDesc": "Uporabi grafično cevovod RemoteFX | Samo z zunanjim guacd",
           "enablePrinting": "Omogoči tiskanje",
           "enablePrintingDesc": "Preusmeri lokalne tiskalnike v oddaljeno sejo",
           "enableDriveRedirection": "Omogoči preusmerjanje pogona",
@@ -5343,7 +5324,6 @@
           "disableUpload": "Onemogoči nalaganje",
           "disableUploadDesc": "Prepreči nalaganje datotek v oddaljeno sejo",
           "enableTouch": "Omogoči dotik",
-          "enableTouchDesc": "Omogoči posredovanje dotika | Samo z zunanjim guacd",
           "consoleSession": "Konzolna seja",
           "consoleSessionDesc": "Poveži se s konzolo (seja 0) namesto nove seje",
           "disableCopy": "Onemogoči kopiranje",
@@ -5368,7 +5348,6 @@
           "telnetPort": "Telnet vrata",
           "terminalType": "Vrsta terminala",
           "fontName": "Ime pisave",
-          "fontNameDesc": "Samo z zunanjim guacd. Vgrajeni motor uporablja svojo lastno pisavo s fikšno širino.",
           "fontSize": "Velikost pisave",
           "colorScheme": "Barvna shema",
           "backspaceKey": "Tipka Backspace",
@@ -5489,19 +5468,6 @@
         },
         "connectionOriginMoonlightNote": "Moonlight prenosi potekajo privzeto skozi vaš povezani strežnik, saj je tam nastavljen Moonlight Web."
       },
-      "onboarding": {
-        "guacdTitle": "Nastavitev oddaljene namizne površine",
-        "guacdBuiltin": "Daljinska namizna aplikacija je vgrajena v Termix, zato tukaj ni ničesar za nastaviti.",
-        "guacdIntro": "Oddaljena namizna povezava je nastavljena na uporabo vašega lastnega guacd. Preverite, ali odziva, ali pa Termix usmerite nanj.",
-        "guacdChecking": "Iskanje guacd",
-        "guacdConnected": "guacd teče na naslovu {{address}}",
-        "guacdMissing": "guacd ne odgovarja na naslovu {{address}}",
-        "guacdMissingDesc": "Lahko nadaljujete in ga nastavite kasneje. Seje oddaljene namizne površine se ne bodo povezale, dokler ne odgovori.",
-        "guacdCheckFailed": "Preverjanje guacd ni bilo mogoče",
-        "guacdComposeTitle": "Dodajte ga v svojo datoteko docker compose",
-        "guacdSaveAndCheck": "Shrani in preveri",
-        "guacdEnvNote": "Če sta na strežniku nastavljena GUACD_URL, GUACD_HOST ali GUACD_PORT, imata prednost pred tem."
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5565,24 +5531,6 @@
           "enabled": {
             "label": "Omogoči oddaljeno namizno površino",
             "description": "Dovoli povezave RDP, VNC, Telnet, RustDesk in Moonlight."
-          },
-          "useGuacd": {
-            "label": "Uporabi zunanji guacd",
-            "description": "Termix samostojno izvaja RDP, VNC in Telnet. Vklopite to možnost, če želite te povezave poslati na svoj strežnik guacd. Nastavitev REMOTE_DESKTOP_ENGINE to nadpiše."
-          },
-          "guacdUrl": {
-            "label": "URL naslov guacd",
-            "description": "Kje guacd posluša, kot gostitelj:vrata. Spremenljivke okolja GUACD_URL, GUACD_HOST in GUACD_PORT to nadpišejo.",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "Naslovi guacd za posamezne gostitelje"
-          },
-          "hostGuacdMigrated": {
-            "label": "Naslovi guacd za posamezne gostitelje so premaknjeni"
-          },
-          "guacdCheck": {
-            "button": "Preveri"
           },
           "rustdeskIdServer": {
             "label": "Strežnik ID za RustDesk",

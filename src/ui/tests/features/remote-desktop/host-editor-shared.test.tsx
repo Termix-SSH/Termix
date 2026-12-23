@@ -7,9 +7,6 @@ vi.mock("@/app-api", () => ({
   HOST_PROTOCOL_SECRET_KEPT: KEPT,
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/features/remote-desktop/GuacdProxyCard", () => ({
-  GuacdProxyCard: () => null,
-}));
 
 import { HostEditorTelnetTab } from "@/features/remote-desktop/HostEditorTelnetTab";
 import { HostEditorVncTab } from "@/features/remote-desktop/HostEditorVncTab";
@@ -47,7 +44,7 @@ describe("the parts protocol tabs share", () => {
     expect(setField).toHaveBeenCalledWith("ardAuthType", "credential");
   });
 
-  it("offers saved credentials, and guacd rows named by their label", () => {
+  it("offers saved credentials, and display rows named by their label", () => {
     const setField = vi.fn();
     const setGuacField = vi.fn();
     render(

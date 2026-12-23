@@ -1,6 +1,6 @@
 /**
  * The plaintext login for a remote desktop session: a program core does not
- * run (guacd, the display gateway) needs it. The logins live with the host,
+ * run (the remote desktop engine) needs it. The logins live with the host,
  * and core's sharing model decides which one a shared recipient may use.
  */
 

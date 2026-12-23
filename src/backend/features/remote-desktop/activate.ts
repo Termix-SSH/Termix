@@ -1,19 +1,9 @@
 import path from "node:path";
 import { GuacamoleTokenService } from "./token-service.js";
 import { RemoteSessions } from "./sessions.js";
-import { createGuacamoleServer } from "./guacamole-server.js";
-import {
-  createGuacdRecordings,
-  guacdRecordingsDir,
-} from "./guacd-recordings.js";
-import {
-  BuiltinEngine,
-  resolveEngineMode,
-  setDriveRoot,
-} from "./engine/index.js";
+import { BuiltinEngine, setDriveRoot } from "./engine/index.js";
 import { createDisplayGateway } from "./display-gateway.js";
 import { admitViewer } from "../session-sharing/visits.js";
-import { resolveGuacdOptions } from "./guacd-config.js";
 import { registerRoutes } from "./routes.js";
 import { createLiveSessions } from "./live-sessions.js";
 import {
@@ -25,7 +15,6 @@ import {
 } from "./host-settings.js";
 import { createLogger } from "../shared/logger.js";
 import { PAGE_PATH } from "./moonlight/stream-page.js";
-import { migrateGuacdHosts } from "./guacd-host.js";
 import { registerOperations } from "./operations.js";
 import {
   createConsoleService,
@@ -43,67 +32,14 @@ export async function activate(ctx: FeatureContext) {
   ctx.disposables.add(() => sessions.clear());
   registerOperations(ctx, sessions);
 
-  // The admin setting, unless GUACD_URL / GUACD_HOST / GUACD_PORT override it.
-  let guacdUrl = (await ctx.settings.get<string>("guacdUrl")) ?? "";
-  const guacd = () => resolveGuacdOptions(guacdUrl || undefined);
   const enabled = async () =>
     (await ctx.settings.get<boolean>("enabled")) !== false;
-  // Built in unless the admin setting or REMOTE_DESKTOP_ENGINE says guacd.
-  let useGuacd = await ctx.settings.get<boolean>("useGuacd");
-  const engineMode = () => resolveEngineMode(useGuacd);
-  ctx.settings.onChange("useGuacd", (value) => {
-    useGuacd = value === true;
-  });
-
-  // guacamole-lite prints every new connection to stdout.
-  const consoleLog = console.log;
-  console.log = (...args: unknown[]) => {
-    if (
-      typeof args[0] === "string" &&
-      args[0].startsWith("New client connection")
-    )
-      return;
-    consoleLog(...args);
-  };
-  ctx.disposables.add(() => {
-    console.log = consoleLog;
-  });
-
-  const recordingsDir = guacdRecordingsDir(dataDir);
-  const recordings = createGuacdRecordings({ log, dir: recordingsDir });
-  void recordings.recover();
-  ctx.disposables.add(() => recordings.close());
-
   const engine = new BuiltinEngine({
     log,
     sessions,
     onOpen: (hostId) => ctx.hosts.trackSession(hostId),
   });
   ctx.disposables.add(() => engine.close());
-
-  const server = createGuacamoleServer({
-    log,
-    tokens,
-    sessions,
-    guacd,
-    recordings,
-    onOpen: (hostId) => ctx.hosts.trackSession(hostId),
-  });
-  ctx.disposables.add(() => server.close());
-  const endSession = (id: string) =>
-    engine.endSession(id) || server.endSession(id);
-
-  ctx.settings.onChange("guacdUrl", (value) => {
-    guacdUrl = typeof value === "string" ? value : "";
-    server.restart();
-  });
-
-  await migrateGuacdHosts(ctx).catch((error) =>
-    log.warn("Failed to move host guacd addresses", {
-      operation: "guacd_host_migrate_error",
-      error: error instanceof Error ? error.message : String(error),
-    }),
-  );
 
   const router = ctx.http.router({
     // The stream page has no login of its own, only its launch ticket.
@@ -116,10 +52,7 @@ export async function activate(ctx: FeatureContext) {
     log,
     tokens,
     sessions,
-    guacd,
     enabled,
-    recordingsDir,
-    engineMode,
     recordingControl: engine,
   });
 
@@ -128,21 +61,17 @@ export async function activate(ctx: FeatureContext) {
     log,
     tokens,
     sessions,
-    guacd,
-    engineMode,
   });
   ctx.services.provide("remote-desktop.console", { open: displays.open });
   setRunningConsoleService(displays);
   ctx.disposables.add(() => setRunningConsoleService(null));
 
-  // Both engines own their WebSocketServer, so they take the raw upgrade.
+  // The engine owns its WebSocketServer, so it takes the raw upgrade.
   // Public because a display authenticates with the encrypted, single-use
   // token minted by an authenticated route, not with a session JWT.
   const gateway = createDisplayGateway({
     tokens,
-    mode: engineMode,
-    builtin: engine,
-    guacd: server,
+    engine,
     admitViewer,
   });
   ctx.ws.upgrade(
@@ -164,7 +93,7 @@ export async function activate(ctx: FeatureContext) {
         sessions,
         isRecording: (id) => engine.isRecordingSession(id),
         tokens,
-        endSession,
+        endSession: (id) => engine.endSession(id),
       }),
       { name: protocol },
     );

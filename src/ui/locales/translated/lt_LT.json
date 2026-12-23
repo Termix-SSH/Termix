@@ -5100,7 +5100,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "Jungiama prie {{type}} sesijos...",
-        "checkingGuacd": "Tikrinama nuotolinio darbalaukio paslauga...",
         "requestingToken": "Prašoma {{type}} prisijungimo žetonų...",
         "openingSession": "Atidaroma {{type}} sesija...",
         "negotiating": "Derinamas {{type}} susitarimas...",
@@ -5115,7 +5114,6 @@
         "verifyAccess": "Patvirtinti",
         "hostNotFound": "Mazgas nerastas",
         "noHostSelected": "Nepasirinktas mazgas",
-        "guacdUnavailable": "Išorinis guacd neatsako. Įsitikinkite, kad jis veikia, arba nuimkite žymę „Naudoti išorinį guacd“ nuotolinio darbalaukio nustatymuose.",
         "credentialPromptTitle": "Prisijungti prie {{host}}",
         "credentialPromptDescription": "Šis hostas reikalauja prisijungimo kiekvieną kartą jungiantis. Jis naudojamas tik šiai sesijai ir nėra išsaugomas.",
         "connect": "Prisijungti",
@@ -5133,7 +5131,6 @@
           "uploadFailed": "Nepavyko įkelti {{name}}",
           "uploadDisabled": "Šiam prisijungimui įkėlimai išjungti",
           "driveUnavailable": "Prieš įkeliant failus įjunkite RDP disko nukreipimą",
-          "driveNotWritable": "Termix negali rašyti į disko aplanką. Patikrinkite RDP_DRIVE_PATH arba GUACD_DRIVE_PATH (naudojant išorinį guacd) ir jo teises.",
           "dropToUpload": "Nukreipkite failus, kad įkeltumėte"
         },
         "toolbar": {
@@ -5285,22 +5282,11 @@
           "kdcUrl": "Kerberos KDC adresas",
           "kdcUrlDesc": "Kerberos prisijungimo domenų valdiklis, skirtas „Protected Users“ paskyroms. Reikia integruoto variklio, hosto, įvesto pagal DNS vardą, ir užpildyto domeno. Palikite tuščią NTLM atveju.",
           "loadBalanceInfoDesc": "RD Connection Broker slapukas RDS fermos apkrovos balansavimui (pvz., tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "guacd tarpinis serveris (nebūtina)",
-          "guacdHostname": "guacd hostas",
-          "guacdHostnamePlaceholder": "Globalus numatytasis",
-          "guacdPort": "guacd prievadas",
-          "guacdProxyDesc": "Termix prisijungia prie šio serverio tiesiogiai. Nustatykite savo guacd serverį tik jei norite, kad šis serveris būtų pasiekiamas per jį. Palikite tuščią, kad būtų naudojamas globalus nustatymas.",
-          "guacdAdminOnly": "Tik administratoriai gali pakeisti guacd serverį kompiuteriui.",
-          "guacdSaveHostFirst": "Pirmiausia išsaugokite kompiuterį, tada čia nustatykite jo guacd serverį.",
-          "guacdSave": "Išsaugoti guacd serverį",
-          "guacdSaved": "guacd serveris išsaugotas",
-          "guacdSaveFailed": "Nepavyko išsaugoti guacd serverio",
           "gatewayHostname": "Šliuzo hostas",
           "gatewayPort": "Šliuzo prievadas",
           "gatewayUsername": "Šliuzo vartotojo vardas",
           "gatewayPassword": "Šliuzo slaptažodis",
           "gatewayDomain": "Šliuzo domenas",
-          "gatewayNote": "RD Gateway reikalauja išorinio guacd. Jei nustatytas šliuzas (Remote Desktop nustatymuose arba guacd Proxy skiltyje), šliuzą turintys serveriai jungiasi per jį.",
           "remoteAppProgram": "RemoteApp programa",
           "workingDirectory": "Darbinis katalogas",
           "arguments": "Argumentai",
@@ -5313,7 +5299,6 @@
           "disableAudio": "Išjungti garsą",
           "disableAudioDesc": "Nutildyti visą nuotolinės sesijos garsą",
           "enableAudioInput": "Įjungti garso įvestį (mikrofoną)",
-          "enableAudioInputDesc": "Perkelti vietinį mikrofoną į nuotolinę sesiją | Tik su išoriniu guacd",
           "wallpaper": "Darbalaukio fonas",
           "wallpaperDesc": "Rodyti darbalaukio foną (išjungus pagerinamas našumas)",
           "theming": "Temos",
@@ -5327,13 +5312,9 @@
           "menuAnimations": "Meniu animacijos",
           "menuAnimationsDesc": "Įjungti meniu išnykimo ir slinkimo animacijas",
           "disableBitmapCaching": "Išjungti bitinių vaizdų talpinimą",
-          "disableBitmapCachingDesc": "Išjungti bitų žemėlapio talpyklą (gali padėti išspręsti vaizdo sutrikimus) | Tik su išoriniu guacd",
           "disableOffscreenCaching": "Išjungti už ekrano ribų talpinimą",
-          "disableOffscreenCachingDesc": "Išjungti už ekrano ribų esančio turinio talpyklą | Tik su išoriniu guacd",
           "disableGlyphCaching": "Išjungti simbolių talpinimą",
-          "disableGlyphCachingDesc": "Išjungti simbolių talpyklą | Tik su išoriniu guacd",
           "enableGfx": "Įjungti GFX",
-          "enableGfxDesc": "Naudoti RemoteFX grafikos vamzdelį | Tik su išoriniu guacd",
           "enablePrinting": "Įjungti spausdinimą",
           "enablePrintingDesc": "Perkelti vietinius spausdintuvus į nuotolinę sesiją",
           "enableDriveRedirection": "Įjungti disko nukreipimą",
@@ -5343,7 +5324,6 @@
           "disableUpload": "Išjungti įkėlimą",
           "disableUploadDesc": "Drausti failų įkėlimą į nuotolinę sesiją",
           "enableTouch": "Įjungti lietimą",
-          "enableTouchDesc": "Įjungti lietimo įvesties perdavimą | Tik su išoriniu guacd",
           "consoleSession": "Konsolės sesija",
           "consoleSessionDesc": "Jungtis prie konsolės (0 sesija) vietoj naujos sesijos",
           "disableCopy": "Išjungti kopijavimą",
@@ -5368,7 +5348,6 @@
           "telnetPort": "Telnet prievadas",
           "terminalType": "Terminalo tipas",
           "fontName": "Šrifto pavadinimas",
-          "fontNameDesc": "Tik su išoriniu guacd. Įmontuotas variklis naudoja savo monospacinę šriftą.",
           "fontSize": "Šrifto dydis",
           "colorScheme": "Spalvų schema",
           "backspaceKey": "Backspace klavišas",
@@ -5489,19 +5468,6 @@
         },
         "connectionOriginMoonlightNote": "Moonlight srautai pagal nutylėjimą eina per jūsų susietą serverį, nes Moonlight Web yra ten sukonfigūruotas."
       },
-      "onboarding": {
-        "guacdTitle": "Sukonfigūruoti nuotolinį darbalaukį",
-        "guacdBuiltin": "Nuotolinis darbalaukis veikia integruotai su Termix, todėl čia nieko nereikia konfigūruoti.",
-        "guacdIntro": "Nuotoliniam darbalaukiui nustatyta naudoti jūsų paties guacd. Patikrinkite, ar jis atsako, arba nurodykite Termix, kur jį rasti.",
-        "guacdChecking": "Ieškoma guacd",
-        "guacdConnected": "guacd veikia adresu {{address}}",
-        "guacdMissing": "guacd neatsako adresu {{address}}",
-        "guacdMissingDesc": "Galite tęsti ir sukonfigūruoti vėliau. Nuotolinio darbalaukio sesijos neprisijungs, kol jis neatsakys.",
-        "guacdCheckFailed": "Nepavyko patikrinti guacd",
-        "guacdComposeTitle": "Pridėkite jį prie savo docker compose failo",
-        "guacdSaveAndCheck": "Išsaugoti ir patikrinti",
-        "guacdEnvNote": "Jei serveryje nustatyti GUACD_URL, GUACD_HOST arba GUACD_PORT, jie turi prioritetą prieš šį nustatymą."
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5565,24 +5531,6 @@
           "enabled": {
             "label": "Įjungti nuotolinį darbalaukį",
             "description": "Leisti RDP, VNC, Telnet, RustDesk ir Moonlight prisijungimus."
-          },
-          "useGuacd": {
-            "label": "Naudoti išorinį guacd",
-            "description": "Termix pats vykdo RDP, VNC ir Telnet sesijas. Įjunkite šią parinktį, jei norite nukreipti jas į savo guacd. REMOTE_DESKTOP_ENGINE perrašo šią nustatymą."
-          },
-          "guacdUrl": {
-            "label": "guacd URL",
-            "description": "Kur guacd laukia ryšių, kaip hostas:portas. GUACD_URL, GUACD_HOST ir GUACD_PORT aplinkos kintamieji perrašo šį nustatymą.",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "Kiekvieno hosto guacd adresai"
-          },
-          "hostGuacdMigrated": {
-            "label": "Kiekvieno hosto guacd adresai perkelti"
-          },
-          "guacdCheck": {
-            "button": "Patikrinti"
           },
           "rustdeskIdServer": {
             "label": "RustDesk ID serveris",

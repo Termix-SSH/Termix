@@ -4,7 +4,7 @@ export type EngineProtocol = "rdp" | "vnc" | "telnet" | "rustdesk";
 
 export interface EngineConfig {
   protocol: EngineProtocol;
-  /** Every connection parameter, by guacd's name, as strings. */
+  /** Every connection parameter, by Guacamole's name, as strings. */
   settings: Record<string, string>;
   /** Folder for the RDP drive, made if missing. */
   drivePath?: string;

@@ -4868,7 +4868,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "Σύνδεση στη συνεδρία {{type}}...",
-        "checkingGuacd": "Έλεγχος υπηρεσίας απομακρυσμένης επιφάνειας εργασίας...",
         "requestingToken": "Αίτηση διακριτικού σύνδεσης {{type}}...",
         "openingSession": "Άνοιγμα συνεδρίας {{type}}...",
         "negotiating": "Διαπραγμάτευση χειραψίας {{type}}...",
@@ -4883,7 +4882,6 @@
         "verifyAccess": "Επαλήθευση",
         "hostNotFound": "Ο υπολογιστής δεν βρέθηκε",
         "noHostSelected": "Δεν έχει επιλεγεί υπολογιστής",
-        "guacdUnavailable": "Ο εξωτερικός guacd δεν απαντά. Ελέγξτε ότι εκτελείται ή απενεργοποιήστε τη χρήση εξωτερικού guacd στις ρυθμίσεις Απομακρυσμένης Εργασιακής Επιφάνειας.",
         "credentialPromptTitle": "Σύνδεση στο {{host}}",
         "credentialPromptDescription": "Αυτός ο διακομιστής ζητά σύνδεση σε κάθε σύνδεση. Χρησιμοποιείται μόνο για αυτή τη συνεδρία και δεν αποθηκεύεται.",
         "connect": "Σύνδεση",
@@ -4901,7 +4899,6 @@
           "uploadFailed": "Αποτυχία μεταφόρτωσης του {{name}}",
           "uploadDisabled": "Οι μεταφορτώσεις είναι απενεργοποιημένες για αυτή τη σύνδεση",
           "driveUnavailable": "Ενεργοποιήστε την ανακατεύθυνση μονάδας RDP πριν μεταφορτώσετε αρχεία",
-          "driveNotWritable": "Το Termix δεν μπορεί να γράψει στον φάκελο μονάδας. Ελέγξτε το RDP_DRIVE_PATH ή το GUACD_DRIVE_PATH με εξωτερικό guacd, καθώς και τα δικαιώματα πρόσβασής του.",
           "dropToUpload": "Αφήστε τα αρχεία εδώ για μεταφόρτωση"
         },
         "toolbar": {
@@ -5053,22 +5050,11 @@
           "kdcUrl": "Διεύθυνση Kerberos KDC",
           "kdcUrlDesc": "Ελεγκτής τομέα για σύνδεση Kerberos, για λογαριασμούς στους Προστατευόμενους Χρήστες. Απαιτείται η ενσωματωμένη μηχανή, η συσκευή που εισάγεται με το όνομα DNS της και ο τομέας να συμπληρώνεται. Αφήστε κενό για NTLM.",
           "loadBalanceInfoDesc": "Cookie του RD Connection Broker για ισορροπία φόρτου σε φάρμα RDS (π.χ. tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "proxy guacd (προαιρετικό)",
-          "guacdHostname": "guacd host",
-          "guacdHostnamePlaceholder": "Καθολική προεπιλογή",
-          "guacdPort": "guacd port",
-          "guacdProxyDesc": "Το Termix συνδέεται απευθείας με αυτόν τον υπολογιστή. Ορίστε έναν διακομιστή guacd μόνο αν θέλετε αυτή η σύνδεση να περνά μέσω του δικού σας guacd. Αφήστε κενό για να χρησιμοποιηθεί η παγκόσμια ρύθμιση.",
-          "guacdAdminOnly": "Μόνο οι διαχειριστές μπορούν να αλλάξουν τον διακομιστή guacd για έναν υπολογιστή.",
-          "guacdSaveHostFirst": "Αποθηκεύστε πρώτα τον υπολογιστή, στη συνέχεια ορίστε τον διακομιστή guacd εδώ.",
-          "guacdSave": "Αποθήκευση διακομιστή guacd",
-          "guacdSaved": "Ο διακομιστής guacd αποθηκεύτηκε",
-          "guacdSaveFailed": "Αποτυχία αποθήκευσης του διακομιστή guacd",
           "gatewayHostname": "Gateway hostname",
           "gatewayPort": "Gateway port",
           "gatewayUsername": "Gateway username",
           "gatewayPassword": "Gateway password",
           "gatewayDomain": "Gateway domain",
-          "gatewayNote": "Το RD Gateway απαιτεί εξωτερικό guacd. Οι hosts με gateway συνδέονται σε αυτό όταν έχει οριστεί, στις ρυθμίσεις Remote Desktop ή κάτω από guacd Proxy.",
           "remoteAppProgram": "RemoteApp program",
           "workingDirectory": "Working directory",
           "arguments": "Ορίσματα",
@@ -5081,7 +5067,6 @@
           "disableAudio": "Disable audio",
           "disableAudioDesc": "Σίγαση όλου του ήχου από την απομακρυσμένη συνεδρία",
           "enableAudioInput": "Enable audio input (microphone)",
-          "enableAudioInputDesc": "Μεταβίβαση τοπικού μικροφώνου στην απομακρυσμένη συνεδρία | Μόνο με εξωτερικό guacd",
           "wallpaper": "Ταπετάρια",
           "wallpaperDesc": "Εμφάνιση ταπετσαρίας επιφάνειας εργασίας (η απενεργοποίηση βελτιώνει την απόδοση)",
           "theming": "Θέματα",
@@ -5095,13 +5080,9 @@
           "menuAnimations": "Menu animations",
           "menuAnimationsDesc": "Ενεργοποίηση κινούμενων γραφικών αχνίσματος και ολίσθησης μενού",
           "disableBitmapCaching": "Disable bitmap caching",
-          "disableBitmapCachingDesc": "Απενεργοποίηση cache bitmap (μπορεί να βοηθήσει σε προβλήματα) | Μόνο με εξωτερικό guacd",
           "disableOffscreenCaching": "Disable offscreen caching",
-          "disableOffscreenCachingDesc": "Απενεργοποίηση αποθήκευσης εκτός οθόνης | Μόνο με εξωτερικό guacd",
           "disableGlyphCaching": "Disable glyph caching",
-          "disableGlyphCachingDesc": "Απενεργοποίηση μετρητή glyph | Μόνο με εξωτερικό guacd",
           "enableGfx": "Ενεργοποίηση GFX",
-          "enableGfxDesc": "Χρήση γραφικών σωλήνα RemoteFX | Μόνο με εξωτερικό guacd",
           "enablePrinting": "Enable printing",
           "enablePrintingDesc": "Ανακατεύθυνση τοπικών εκτυπωτών στην απομακρυσμένη συνεδρία",
           "enableDriveRedirection": "Enable drive redirection",
@@ -5111,7 +5092,6 @@
           "disableUpload": "Disable upload",
           "disableUploadDesc": "Αποτροπή αποστολής αρχείων στην απομακρυσμένη συνεδρία",
           "enableTouch": "Enable touch",
-          "enableTouchDesc": "Ενεργοποίηση προώθησης αφής | Μόνο με εξωτερικό guacd",
           "consoleSession": "Console session",
           "consoleSessionDesc": "Σύνδεση στην κονσόλα (συνεδρία 0) αντί για νέα συνεδρία",
           "disableCopy": "Disable copy",
@@ -5136,7 +5116,6 @@
           "telnetPort": "Telnet port",
           "terminalType": "Terminal type",
           "fontName": "Font name",
-          "fontNameDesc": "Μόνο με εξωτερικό guacd. Η ενσωματωμένη μηχανή χρησιμοποιεί τη δική της γραμματοσειρά μονού πλάτους.",
           "fontSize": "Font size",
           "colorScheme": "Color scheme",
           "backspaceKey": "Backspace key",
@@ -5257,19 +5236,6 @@
         },
         "connectionOriginMoonlightNote": "Οι ροές Moonlight περνούν από τον συνδεδεμένο διακομιστή σας από προεπιλογή, καθώς το Moonlight Web έχει ρυθμιστεί εκεί."
       },
-      "onboarding": {
-        "guacdTitle": "Ρύθμιση απομακρυσμένης οθόνης",
-        "guacdBuiltin": "Η απομακρυσμένη επιφάνεια εργασίας εκτελείται ενσωματωμένη στο Termix, οπότε δεν χρειάζεται να ρυθμίσετε κάτι εδώ.",
-        "guacdIntro": "Το απομακρυσμένο γραφείο είναι ρυθμισμένο να χρησιμοποιεί το δικό σας guacd. Βεβαιωθείτε ότι ανταποκρίνεται ή κατευθύνετε το Termix προς αυτό.",
-        "guacdChecking": "Αναζήτηση για guacd",
-        "guacdConnected": "Το guacd τρέχει στη διεύθυνση {{address}}",
-        "guacdMissing": "Το guacd δεν απαντά στη διεύθυνση {{address}}",
-        "guacdMissingDesc": "Μπορείτε να συνεχίσετε και να το ρυθμίσετε αργότερα. Οι συνεδρίες απομακρυσμένης οθόνης δεν θα συνδεθούν μέχρι να απαντήσει.",
-        "guacdCheckFailed": "Αδυναμία ελέγχου του guacd",
-        "guacdComposeTitle": "Προσθήκη στο αρχείο docker compose σας",
-        "guacdSaveAndCheck": "Αποθήκευση και έλεγχος",
-        "guacdEnvNote": "Αν ορίζονται οι μεταβλητές περιβάλλοντος GUACD_URL, GUACD_HOST ή GUACD_PORT στον διακομιστή, αυτές έχουν προτεραιότητα έναντι αυτής της ρύθμισης."
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5333,24 +5299,6 @@
           "enabled": {
             "label": "Ενεργοποίηση απομακρυσμένης επιφάνειας εργασίας",
             "description": "Επιτρέψτε συνδέσεις RDP, VNC, Telnet, RustDesk και Moonlight."
-          },
-          "useGuacd": {
-            "label": "Χρήση εξωτερικού guacd",
-            "description": "Το Termix εκτελεί μόνο του τις συνδέσεις RDP, VNC και Telnet. Ενεργοποιήστε αυτή την επιλογή για να τις κατευθύνετε στο δικό σας guacd. Η μεταβλητή REMOTE_DESKTOP_ENGINE υπεργράφει αυτή τη ρύθμιση."
-          },
-          "guacdUrl": {
-            "label": "URL guacd",
-            "description": "Πού ακούει το guacd, ως host:port. Οι μεταβλητές περιβάλλοντος GUACD_URL, GUACD_HOST και GUACD_PORT υπεργράφουν αυτή τη ρύθμιση.",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "Διευθύνσεις guacd ανά διακομιστή"
-          },
-          "hostGuacdMigrated": {
-            "label": "Οι διευθύνσεις guacd ανά διακομιστή μετακινήθηκαν"
-          },
-          "guacdCheck": {
-            "button": "Έλεγχος"
           },
           "rustdeskIdServer": {
             "label": "Διακομιστής ID RustDesk",

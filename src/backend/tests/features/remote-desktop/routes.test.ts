@@ -1,5 +1,5 @@
 import http from "node:http";
-import net, { type AddressInfo } from "node:net";
+import type { AddressInfo } from "node:net";
 import express, { type Router } from "express";
 import {
   afterEach,
@@ -9,22 +9,22 @@ import {
   it,
   onTestFinished,
   vi,
+  type MockInstance,
 } from "vitest";
 import { setRunningTunnelsAccess } from "../../../features/tunnels/service.js";
 import {
   createMockCtx,
   type MockPluginContext,
 } from "../../../plugins/sdk/testing.js";
-import type {
-  PluginContext,
-  PluginProtocolTarget,
-} from "../../../plugins/sdk/backend.js";
+import type { PluginProtocolTarget } from "../../../plugins/sdk/backend.js";
 import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as manifestJson } from "../../../features/remote-desktop/manifest.js";
-import { writeGuacdHost } from "../../../features/remote-desktop/guacd-host.js";
 import { activate } from "../../../features/remote-desktop/activate.js";
 import { featureContextOf } from "../../fixtures/feature-context.js";
-import { GuacamoleTokenService } from "../../../features/remote-desktop/token-service.js";
+import {
+  GuacamoleTokenService,
+  type GuacamoleToken,
+} from "../../../features/remote-desktop/token-service.js";
 import {
   GATEWAY_CAN_ASK,
   GATEWAY_CERTIFICATE,
@@ -47,8 +47,13 @@ vi.mock("../../../features/session-recording/recorder.js", async () =>
 
 const manifest = manifestJson as unknown as PluginManifest;
 
-// Without a fixed key each token service picks its own.
-process.env.GUACAMOLE_ENCRYPTION_KEY = "ab".repeat(32);
+// Only the service that made a token opens it, so remember which one did.
+let minted: MockInstance;
+beforeEach(() => {
+  minted = vi.spyOn(GuacamoleTokenService.prototype, "encryptToken");
+});
+const openToken = (token: string): GuacamoleToken | null =>
+  (minted.mock.contexts.at(-1) as GuacamoleTokenService).verifyToken(token);
 
 function target(
   overrides: Partial<PluginProtocolTarget["auth"]> = {},
@@ -89,7 +94,6 @@ let server: Server | null = null;
 beforeEach(() => recording.reset());
 
 afterEach(async () => {
-  delete process.env.REMOTE_DESKTOP_ENGINE;
   await server?.close();
   server = null;
 });
@@ -156,8 +160,6 @@ async function start(
   };
 }
 
-const tokens = new GuacamoleTokenService();
-
 describe("waking a host before it connects", () => {
   const ask = vi.fn<(...args: unknown[]) => Promise<WakeStep>>();
   const connect = (extra: object = {}) =>
@@ -215,7 +217,7 @@ describe("waking a host before it connects", () => {
       7,
       expect.objectContaining({ checkable: false }),
     );
-    const settings = tokens.decryptToken(body.token)!.connection.settings;
+    const settings = openToken(body.token)!.connection.settings;
     expect(Object.keys(settings).filter((k) => k.startsWith("wol"))).toEqual(
       [],
     );
@@ -239,7 +241,7 @@ describe("POST /connect-host/:hostId", () => {
 
     expect(response.status).toBe(200);
     expect(response.body.termixConnectId).toEqual(expect.any(String));
-    const token = tokens.decryptToken(response.body.token);
+    const token = openToken(response.body.token);
     expect(token?.connection.settings).toMatchObject({
       hostname: "10.0.0.7",
       port: 3390,
@@ -261,7 +263,7 @@ describe("POST /connect-host/:hostId", () => {
     });
   });
 
-  it("puts the host's display settings under its own guacd settings", async () => {
+  it("puts the host's display settings under its own connection settings", async () => {
     server = await start({ protocolTargets: { "7:rdp": target() } });
     await server.mock.ctx.settings.setHost(7, "enableRdp", true);
     await server.mock.ctx.settings.setHost(7, "guacamoleConfig", {
@@ -274,8 +276,7 @@ describe("POST /connect-host/:hostId", () => {
     const response = await server.request("POST", "/connect-host/7", {
       protocol: "rdp",
     });
-    const settings = tokens.decryptToken(response.body.token)?.connection
-      .settings;
+    const settings = openToken(response.body.token)?.connection.settings;
     expect(settings?.["color-depth"]).toBe(32);
     expect(settings?.["disable-copy"]).toBe(true);
   });
@@ -305,8 +306,7 @@ describe("POST /connect-host/:hostId", () => {
       upload: true,
       drive: true,
     });
-    const rdpSettings = tokens.decryptToken(rdp.body.token)!.connection
-      .settings;
+    const rdpSettings = openToken(rdp.body.token)!.connection.settings;
     expect(rdpSettings.security).toBe("any");
     expect(rdpSettings["server-layout"]).toBe("de-de-qwertz");
     expect(rdpSettings).not.toHaveProperty("enable-touch");
@@ -315,8 +315,7 @@ describe("POST /connect-host/:hostId", () => {
     const vnc = await server.request("POST", "/connect-host/7", {
       protocol: "vnc",
     });
-    const vncSettings = tokens.decryptToken(vnc.body.token)!.connection
-      .settings;
+    const vncSettings = openToken(vnc.body.token)!.connection.settings;
     expect(vncSettings["fixed-size"]).toBe("1600x900");
     expect(vncSettings).not.toHaveProperty("server-layout");
   });
@@ -333,12 +332,11 @@ describe("POST /connect-host/:hostId", () => {
       promptedPassword: "pw",
       promptedDomain: "",
     });
-    const settings = tokens.decryptToken(response.body.token)?.connection
-      .settings;
+    const settings = openToken(response.body.token)?.connection.settings;
     expect(settings).toMatchObject({ username: "bob", password: "pw" });
   });
 
-  it("sends an ARD host to guacd as vnc and keeps ard in the session meta", async () => {
+  it("opens an ARD host as vnc and keeps ard in the session meta", async () => {
     server = await start({
       protocolTargets: { "7:ard": target({ username: "mac" }) },
     });
@@ -349,7 +347,7 @@ describe("POST /connect-host/:hostId", () => {
       protocol: "ard",
     });
     expect(response.status).toBe(200);
-    const token = tokens.decryptToken(response.body.token);
+    const token = openToken(response.body.token);
     expect(token?.connection.type).toBe("vnc");
     expect(token?.connection.settings).toMatchObject({
       hostname: "10.0.0.7",
@@ -358,7 +356,6 @@ describe("POST /connect-host/:hostId", () => {
       password: "secret",
     });
     expect(token?.termixMeta?.protocol).toBe("ard");
-    expect(token?.recording).toBeUndefined();
   });
 
   it("refuses ARD while the host has it switched off", async () => {
@@ -378,7 +375,7 @@ describe("POST /connect-host/:hostId", () => {
       password: "pw",
     });
     expect(response.status).toBe(200);
-    const token = tokens.decryptToken(response.body.token);
+    const token = openToken(response.body.token);
     expect(token?.connection.type).toBe("vnc");
     expect(token?.connection.settings).toMatchObject({
       hostname: "10.0.0.9",
@@ -412,18 +409,17 @@ describe("POST /connect-host/:hostId", () => {
       "termix-dial-address": "127.0.0.1",
     });
     expect(response.status).toBe(200);
-    const token = tokens.decryptToken(response.body.token);
+    const token = openToken(response.body.token);
     expect(token?.connection.settings).toMatchObject({
       hostname: "10.0.0.9",
       "termix-dial-address": "10.0.0.9",
     });
   });
 
-  it("checks a quick connect's gateway and SFTP hosts too", async () => {
+  it("checks a quick connect's gateway and KDC proxy too", async () => {
     server = await start();
     for (const extra of [
       { "gateway-hostname": "127.0.0.1" },
-      { "sftp-hostname": "169.254.169.254" },
       { "kdc-url": "https://127.0.0.1/KdcProxy" },
       { "kdc-url": "169.254.169.254" },
     ]) {
@@ -456,8 +452,7 @@ describe("POST /connect-host/:hostId", () => {
       "termix-gateway-dial-host": "127.0.0.1",
     });
     expect(response.status).toBe(200);
-    const settings = tokens.decryptToken(response.body.token)?.connection
-      .settings;
+    const settings = openToken(response.body.token)?.connection.settings;
     expect(settings).toMatchObject({
       hostname: "desktop.only-inside.invalid",
       "gateway-hostname": "10.0.0.1",
@@ -487,7 +482,7 @@ describe("POST /connect-host/:hostId", () => {
       credentialId: 4,
     });
     expect(response.status).toBe(200);
-    const token = tokens.decryptToken(response.body.token);
+    const token = openToken(response.body.token);
     expect(token?.connection.settings).toMatchObject({
       username: "admin",
       password: "s3cret",
@@ -511,7 +506,7 @@ describe("POST /connect-host/:hostId", () => {
         hostname: "10.0.0.9",
         ...body,
       });
-      return tokens.decryptToken(response.body.token)?.connection.settings;
+      return openToken(response.body.token)?.connection.settings;
     };
     expect((await mint({}))?.["termix-view-only"]).toBeUndefined();
     expect((await mint({ viewOnly: true }))?.["termix-view-only"]).toBe("true");
@@ -571,39 +566,6 @@ describe("POST /connect-host/:hostId", () => {
       protocol: "rdp",
     });
     expect(response.body.recorded).toBe(false);
-    expect(tokens.decryptToken(response.body.token)?.recording).toBeUndefined();
-  });
-
-  it("tells guacd to record when it is on for the host", async () => {
-    process.env.REMOTE_DESKTOP_ENGINE = "guacd";
-    server = await start({ protocolTargets: { "7:rdp": target() } });
-    await server.mock.ctx.settings.setHost(7, "enableRdp", true);
-    const connect = async () => {
-      const response = await server!.request("POST", "/connect-host/7", {
-        protocol: "rdp",
-      });
-      return {
-        recorded: response.body.recorded,
-        token: tokens.decryptToken(response.body.token)!,
-      };
-    };
-    const off = await connect();
-    expect(off.recorded).toBe(false);
-    expect(off.token.recording).toBeUndefined();
-
-    recording.policy.on = true;
-    const on = await connect();
-    expect(on.recorded).toBe(true);
-    expect(on.token.recording).toMatchObject({
-      hostId: 7,
-      protocol: "rdp",
-      target: "Win box",
-      required: false,
-    });
-    expect(on.token.connection.settings).toMatchObject({
-      "recording-name": on.token.recording!.path,
-      "recording-include-keys": false,
-    });
   });
 });
 
@@ -636,7 +598,7 @@ describe("RustDesk", () => {
       rustdeskCodecs: "vp9",
     });
     expect(response.status).toBe(200);
-    const { connection } = tokens.decryptToken(response.body.token)!;
+    const { connection } = openToken(response.body.token)!;
     expect(connection.type).toBe("rustdesk");
     expect(connection.settings).toMatchObject({
       "rustdesk-id": "422 251 264",
@@ -650,21 +612,6 @@ describe("RustDesk", () => {
     });
   });
 
-  it("stays in the built-in engine with a guacd set up", async () => {
-    process.env.REMOTE_DESKTOP_ENGINE = "guacd";
-    server = await start({ protocolTargets: rustdeskTarget() });
-    await save(saved);
-    const status = await server.request(
-      "GET",
-      "/status?hostId=7&protocol=rustdesk",
-    );
-    expect(status.body.engine).toBe("builtin");
-    const response = await server.request("POST", "/connect-host/7", {
-      protocol: "rustdesk",
-    });
-    expect(response.body.guacamoleConnectionId).toBeTruthy();
-  });
-
   it("uses the password and code typed for this session", async () => {
     server = await start({ protocolTargets: rustdeskTarget() });
     await save(saved);
@@ -673,9 +620,10 @@ describe("RustDesk", () => {
       promptedPassword: "typed",
       promptedCode: "123456",
     });
-    expect(
-      tokens.decryptToken(response.body.token)!.connection.settings,
-    ).toMatchObject({ password: "typed", code: "123456" });
+    expect(openToken(response.body.token)!.connection.settings).toMatchObject({
+      password: "typed",
+      code: "123456",
+    });
   });
 
   it("dials the host address for direct IP", async () => {
@@ -684,9 +632,11 @@ describe("RustDesk", () => {
     const response = await server.request("POST", "/connect-host/7", {
       protocol: "rustdesk",
     });
-    expect(
-      tokens.decryptToken(response.body.token)!.connection.settings,
-    ).toMatchObject({ direct: true, hostname: "10.0.0.7", port: 21119 });
+    expect(openToken(response.body.token)!.connection.settings).toMatchObject({
+      direct: true,
+      hostname: "10.0.0.7",
+      port: 21119,
+    });
   });
 
   it("mints a quick connect by ID and refuses this server", async () => {
@@ -699,9 +649,7 @@ describe("RustDesk", () => {
       rustdeskCodecs: "vp9",
     });
     expect(byId.status).toBe(200);
-    expect(
-      tokens.decryptToken(byId.body.token)!.connection.settings,
-    ).toMatchObject({
+    expect(openToken(byId.body.token)!.connection.settings).toMatchObject({
       "rustdesk-id": "422251264",
       "id-server": "10.0.0.9",
       "termix-typed-servers": "true",
@@ -728,109 +676,13 @@ describe("RustDesk", () => {
       "termix-dial-address": "127.0.0.1",
       rustdeskIdServer: "10.0.0.9",
     });
-    const { settings } = tokens.decryptToken(response.body.token)!.connection;
+    const { settings } = openToken(response.body.token)!.connection;
     expect(settings["termix-typed-servers"]).toBe("true");
     expect(settings).not.toHaveProperty("termix-dial-address");
   });
 });
 
 describe("required recording and access policy", () => {
-  it("keeps the whole screen of a required session on guacd", async () => {
-    process.env.REMOTE_DESKTOP_ENGINE = "guacd";
-    recording.require();
-    server = await start({ protocolTargets: { "7:rdp": target() } });
-    await server.mock.ctx.settings.setHost(7, "enableRdp", true);
-    await server.mock.ctx.settings.setHost(7, "guacamoleConfig", {
-      "recording-exclude-output": true,
-    });
-    const response = await server.request("POST", "/connect-host/7", {
-      protocol: "rdp",
-    });
-    const token = tokens.decryptToken(response.body.token);
-    expect(token?.recording).toMatchObject({ hostId: 7, required: true });
-    expect(token?.connection.settings["recording-exclude-output"]).toBe(false);
-  });
-
-  it("keeps a recorded VNC session in the built-in engine", async () => {
-    process.env.REMOTE_DESKTOP_ENGINE = "guacd";
-    recording.policy.on = true;
-    server = await start({
-      protocolTargets: { "7:vnc": target({ username: "" }) },
-    });
-    await server.mock.ctx.settings.setHost(7, "enableVnc", true);
-    const response = await server.request("POST", "/connect-host/7", {
-      protocol: "vnc",
-    });
-    expect(response.status).toBe(200);
-    expect(response.body.guacamoleConnectionId).toEqual(expect.any(String));
-    expect(tokens.decryptToken(response.body.token)?.connection.builtin).toBe(
-      true,
-    );
-  });
-
-  it("refuses a required VNC session on the host's own guacd", async () => {
-    recording.require();
-    server = await start({
-      protocolTargets: { "7:vnc": target({ username: "x" }) },
-    });
-    await server.mock.ctx.settings.setHost(7, "enableVnc", true);
-    await writeGuacdHost(server.mock.ctx as PluginContext, 7, {
-      hostname: "guacd.lan",
-      port: null,
-    });
-    const connect = () =>
-      server!.request("POST", "/connect-host/7", { protocol: "vnc" });
-    expect(await connect()).toMatchObject({
-      status: 403,
-      body: { code: "RECORDING_REQUIRED" },
-    });
-    recording.policy.required = false;
-    expect(await connect()).toMatchObject({
-      status: 200,
-      body: { recorded: false },
-    });
-  });
-
-  it("refuses when the recording settings can't be read", async () => {
-    recording.policyFails = true;
-    server = await start({ protocolTargets: { "7:rdp": target() } });
-    await server.mock.ctx.settings.setHost(7, "enableRdp", true);
-    const response = await server.request("POST", "/connect-host/7", {
-      protocol: "rdp",
-    });
-    expect(response.status).toBe(500);
-  });
-
-  it("records a quick connect on guacd, and VNC in the built-in engine", async () => {
-    process.env.REMOTE_DESKTOP_ENGINE = "guacd";
-    recording.policy.on = true;
-    server = await start();
-    const quick = async (type: string) => {
-      const { body } = await server!.request("POST", "/token", {
-        type,
-        hostname: "10.0.0.9",
-        "recording-name": "../../evil",
-      });
-      return { ...body, token: tokens.decryptToken(body.token)! };
-    };
-    const rdp = await quick("rdp");
-    expect(rdp.recorded).toBe(true);
-    expect(rdp.token.recording).toMatchObject({
-      hostId: null,
-      userId: "user-1",
-      target: "10.0.0.9:3389",
-    });
-    expect(rdp.token.connection.settings["recording-name"]).toBe(
-      rdp.token.recording.path,
-    );
-    const vnc = await quick("vnc");
-    expect(vnc.recorded).toBe(false);
-    expect(vnc.token.recording).toBeUndefined();
-    expect(vnc.token.connection.builtin).toBe(true);
-    const ard = await quick("ard");
-    expect(ard.token.protocol).toBe("ard");
-  });
-
   it("answers 403 with the request tab when access is needed", async () => {
     server = await start({ protocolTargets: { "7:rdp": target() } });
     await server.mock.ctx.settings.setHost(7, "enableRdp", true);
@@ -868,26 +720,26 @@ describe("the rest of the routes", () => {
       password: "p",
     });
     expect(response.status).toBe(200);
-    expect(
-      tokens.decryptToken(response.body.token)?.connection.settings,
-    ).toMatchObject({ hostname: "10.0.0.9", port: 3389, "color-depth": 24 });
+    expect(openToken(response.body.token)?.connection.settings).toMatchObject({
+      hostname: "10.0.0.9",
+      port: 3389,
+      "color-depth": 24,
+    });
   });
 
-  it("ignores guacd and path settings a quick connect tries to set", async () => {
+  it("ignores path settings a quick connect tries to set", async () => {
     server = await start();
     const response = await server.request("POST", "/token", {
       type: "rdp",
       hostname: "10.0.0.9",
-      guacdHost: "attacker.example",
-      guacdPort: 4822,
+      "recording-name": "../../evil",
       "drive-path": "/etc",
       "recording-path": "/tmp/x",
       width: 800,
     });
     expect(response.status).toBe(200);
-    const token = tokens.decryptToken(response.body.token);
-    expect(token?.connection.guacdHost).toBeUndefined();
-    expect(token?.connection.guacdPort).toBeUndefined();
+    const token = openToken(response.body.token);
+    expect(token?.connection.settings["recording-name"]).toBeUndefined();
     expect(token?.connection.settings["drive-path"]).toBeUndefined();
     expect(token?.connection.settings["recording-path"]).toBeUndefined();
     expect(token?.connection.settings.width).toBe(800);
@@ -902,8 +754,7 @@ describe("the rest of the routes", () => {
       "listen-timeout": 60000,
     });
     expect(response.status).toBe(200);
-    const settings = tokens.decryptToken(response.body.token)?.connection
-      .settings;
+    const settings = openToken(response.body.token)?.connection.settings;
     expect(settings?.["reverse-connect"]).toBeUndefined();
     expect(settings?.["listen-timeout"]).toBeUndefined();
   });
@@ -967,64 +818,7 @@ describe("activate", () => {
   });
 });
 
-describe("saved host guacd status", () => {
-  it("probes the same override used by the connection token", async () => {
-    const guacd = net.createServer((socket) => socket.end());
-    await new Promise<void>((resolve) => guacd.listen(0, "127.0.0.1", resolve));
-    try {
-      const port = (guacd.address() as AddressInfo).port;
-      server = await start({ protocolTargets: { "7:rdp": target() } });
-      await server.mock.ctx.settings.setHost(7, "enableRdp", true);
-      const saved = await server.request("PUT", "/guacd-host/7", {
-        hostname: "127.0.0.1",
-        port,
-      });
-      expect(saved.status).toBe(200);
-      const status = await server.request(
-        "GET",
-        "/status?hostId=7&protocol=rdp",
-      );
-      expect(status.status).toBe(200);
-      expect(status.body.guacd).toEqual({
-        host: "127.0.0.1",
-        port,
-        status: "connected",
-      });
-      const result = await server.request("POST", "/connect-host/7", {
-        protocol: "rdp",
-      });
-      expect(tokens.decryptToken(result.body.token)?.connection).toMatchObject({
-        guacdHost: status.body.guacd.host,
-        guacdPort: status.body.guacd.port,
-      });
-    } finally {
-      await new Promise<void>((resolve) => guacd.close(() => resolve()));
-    }
-  });
-
-  it("keeps the global port for a host-only override and global config when absent", async () => {
-    process.env.REMOTE_DESKTOP_ENGINE = "guacd";
-    server = await start({ protocolTargets: { "7:rdp": target() } });
-    await server.mock.ctx.settings.setHost(7, "enableRdp", true);
-    const global = await server.request("GET", "/status?probe=0");
-    const inherited = await server.request(
-      "GET",
-      "/status?probe=0&hostId=7&protocol=rdp",
-    );
-    expect(inherited.body.guacd).toEqual(global.body.guacd);
-    await server.request("PUT", "/guacd-host/7", {
-      hostname: "custom.example",
-    });
-    const overridden = await server.request(
-      "GET",
-      "/status?probe=0&hostId=7&protocol=rdp",
-    );
-    expect(overridden.body.guacd).toEqual({
-      ...global.body.guacd,
-      host: "custom.example",
-    });
-  });
-
+describe("GET /status for a saved host", () => {
   it("refuses a host the caller cannot resolve", async () => {
     server = await start();
     await server.mock.ctx.settings.setHost(7, "enableRdp", true);
@@ -1050,107 +844,123 @@ describe("saved host guacd status", () => {
   });
 });
 
-describe("per-host guacd address", () => {
-  it("ignores a guacd address written into the host's guacamoleConfig", async () => {
-    server = await start({ protocolTargets: { "7:rdp": target() } });
-    await server.mock.ctx.settings.setHost(7, "enableRdp", true);
-    const global = await server.request("GET", "/status?probe=0");
-    await server.mock.ctx.settings.setHost(7, "guacamoleConfig", {
-      "guacd-hostname": "attacker.example",
-      "guacd-port": "6000",
-    });
+describe("a host that had a guacd of its own", () => {
+  // As a 26.12 server stored it.
+  const saved = {
+    enableRdp: true,
+    rdpPort: 3390,
+    guacamoleConfig: {
+      "guacd-hostname": "guacd.lan",
+      "guacd-port": "4823",
+      "color-depth": 16,
+    },
+  };
 
-    const status = await server.request(
-      "GET",
-      "/status?probe=0&hostId=7&protocol=rdp",
-    );
-    expect(status.body.guacd).toEqual(global.body.guacd);
-    const result = await server.request("POST", "/connect-host/7", {
+  it("opens in the built in engine with no edit", async () => {
+    server = await start({ protocolTargets: { "7:rdp": target() } });
+    const { settings } = server.mock.ctx;
+    await settings.set("useGuacd", true);
+    await settings.set("guacdUrl", "guacd:4822");
+    await settings.set("hostGuacd", {
+      "7": { hostname: "guacd.lan", port: 4823 },
+    });
+    for (const [key, value] of Object.entries(saved)) {
+      await settings.setHost(7, key, value);
+    }
+    const response = await server.request("POST", "/connect-host/7", {
       protocol: "rdp",
     });
-    const connection = tokens.decryptToken(result.body.token)?.connection;
-    expect(connection?.guacdHost).toBeUndefined();
-    expect(connection?.settings).not.toHaveProperty("guacd-hostname");
-  });
-
-  it("lets only admins set it", async () => {
-    server = await start({
-      protocolTargets: { "7:rdp": target() },
-      permissions: ["remote-desktop.sessions"],
-    });
-    await server.mock.ctx.settings.setHost(7, "enableRdp", true);
-    const global = await server.request("GET", "/status?probe=0");
-
-    const denied = await server.request("PUT", "/guacd-host/7", {
-      hostname: "attacker.example",
-    });
-    expect(denied.status).toBe(403);
-    const read = await server.request("GET", "/guacd-host/7");
-    expect(read.body).toEqual({ hostname: "", port: null, canEdit: false });
-    const status = await server.request(
-      "GET",
-      "/status?probe=0&hostId=7&protocol=rdp",
+    expect(response.status).toBe(200);
+    expect(response.body.guacamoleConnectionId).toBe(
+      `$${response.body.termixConnectId}`,
     );
-    expect(status.body.guacd).toEqual(global.body.guacd);
-  });
-
-  it("saves, reads back and clears an admin's address", async () => {
-    server = await start({
-      protocolTargets: { "7:rdp": target() },
-      permissions: ["remote-desktop.sessions", "admin.plugins.manage"],
+    const { connection } = openToken(response.body.token)!;
+    expect(connection.type).toBe("rdp");
+    expect(connection.settings).toMatchObject({
+      hostname: "10.0.0.7",
+      port: 3390,
+      "color-depth": 16,
     });
-    const saved = await server.request("PUT", "/guacd-host/7", {
-      hostname: " guacd-2 ",
-      port: "4823",
-    });
-    expect(saved.body).toEqual({
-      hostname: "guacd-2",
-      port: 4823,
-      canEdit: true,
-    });
-    expect(
-      await server.mock.ctx.settings.getHost(7, "guacamoleConfig"),
-    ).toEqual({ "guacd-hostname": "guacd-2", "guacd-port": "4823" });
-    expect((await server.request("GET", "/guacd-host/7")).body).toEqual(
-      saved.body,
-    );
-
-    await server.request("PUT", "/guacd-host/7", { hostname: "", port: null });
-    expect((await server.request("GET", "/guacd-host/7")).body).toEqual({
-      hostname: "",
-      port: null,
-      canEdit: true,
-    });
-  });
-
-  it("keeps addresses hosts already had, once", async () => {
-    const { migrateGuacdHosts } =
-      await import("../../../features/remote-desktop/guacd-host.js");
-    server = await start({ protocolTargets: { "7:rdp": target() } });
-    const ctx = server.mock.ctx as PluginContext;
-    await ctx.settings.set("hostGuacdMigrated", false);
-    await ctx.settings.setHost(7, "guacamoleConfig", {
-      "guacd-hostname": "old-guacd",
-      "guacd-port": "4900",
-    });
-    await migrateGuacdHosts(ctx);
-    expect((await server.request("GET", "/guacd-host/7")).body).toMatchObject({
-      hostname: "old-guacd",
-      port: 4900,
-    });
-
-    // Written after the move, it no longer counts.
-    await ctx.settings.setHost(8, "guacamoleConfig", {
-      "guacd-hostname": "new-guacd",
-    });
-    await migrateGuacdHosts(ctx);
-    expect(await ctx.settings.get("hostGuacd")).toEqual({
-      "7": { hostname: "old-guacd", port: 4900 },
-    });
+    expect(JSON.stringify(connection)).not.toContain("guacd");
   });
 });
 
-describe("built-in engine", () => {
+/** The app and the phone app update on their own, so 26.12 clients still ask. */
+describe("clients from 26.12", () => {
+  it("answers the released phone app", async () => {
+    server = await start({
+      protocolTargets: {
+        "7:rdp": target({ authType: "none", username: "", password: "" }),
+      },
+    });
+    await server.mock.ctx.settings.setHost(7, "enableRdp", true);
+    // What Termix Mobile 2.1 posts: guacamole-api.ts connectGuacamoleHost.
+    const { status, body } = await server.request("POST", "/connect-host/7", {
+      protocol: "rdp",
+      promptedUsername: "alice",
+      promptedPassword: "typed",
+      promptedDomain: "CORP",
+    });
+    expect(status).toBe(200);
+    expect(body.token).toEqual(expect.any(String));
+    // It puts the token in the display address as a query value.
+    const url = new URL("ws://termix/plugin-ws/remote-desktop/display");
+    url.search = new URLSearchParams({
+      token: body.token,
+      width: "390",
+      height: "700",
+      dpi: "96",
+    }).toString();
+    const sent = new URL(url.href).searchParams.get("token")!;
+    expect(openToken(sent)?.connection.settings).toMatchObject({
+      username: "alice",
+      password: "typed",
+      domain: "CORP",
+    });
+  });
+
+  it("answers what the desktop app checks before it connects", async () => {
+    server = await start({ protocolTargets: { "7:rdp": target() } });
+    await server.mock.ctx.settings.setHost(7, "enableRdp", true);
+    const status = await server.request("GET", "/status?hostId=7&protocol=rdp");
+    expect(status.body).toMatchObject({
+      enabled: true,
+      guacd: {
+        host: expect.any(String),
+        port: expect.any(Number),
+        status: "connected",
+      },
+    });
+    // Its host editor shows the guacd fields read only.
+    expect((await server.request("GET", "/guacd-host/7")).body).toEqual({
+      hostname: "",
+      port: null,
+      canEdit: false,
+    });
+    const quick = await server.request("POST", "/token", {
+      type: "vnc",
+      hostname: "10.0.0.9",
+      password: "x",
+    });
+    expect(quick.status).toBe(200);
+    expect(quick.body.token).toEqual(expect.any(String));
+  });
+
+  it("still checks who asks for the old guacd address", async () => {
+    server = await start();
+    expect((await server.request("GET", "/guacd-host/x")).status).toBe(400);
+    vi.spyOn(server.mock.ctx.hosts, "checkAccess").mockResolvedValue({
+      hasAccess: false,
+      isOwner: false,
+    } as never);
+    expect((await server.request("GET", "/guacd-host/7")).status).toBe(404);
+    await server.close();
+    server = await start({ permissions: [] });
+    expect((await server.request("GET", "/guacd-host/7")).status).toBe(403);
+  });
+});
+
+describe("the engine", () => {
   it("reports a connected guacd so older clients still connect", async () => {
     server = await start();
     const status = await server.request("GET", "/status");
@@ -1159,14 +969,6 @@ describe("built-in engine", () => {
       engine: "builtin",
       guacd: { status: "connected" },
     });
-  });
-
-  it("reports guacd when REMOTE_DESKTOP_ENGINE says so", async () => {
-    process.env.REMOTE_DESKTOP_ENGINE = "guacd";
-    server = await start();
-    const status = await server.request("GET", "/status?probe=0");
-    expect(status.body.engine).toBe("guacd");
-    expect(status.body.guacd.status).toBe("disconnected");
   });
 
   it("returns the session id up front for a saved host", async () => {
@@ -1178,21 +980,6 @@ describe("built-in engine", () => {
     expect(response.body.guacamoleConnectionId).toBe(
       `$${response.body.termixConnectId}`,
     );
-  });
-
-  it("keeps a host with its own guacd on guacd", async () => {
-    server = await start({ protocolTargets: { "7:rdp": target() } });
-    await server.mock.ctx.settings.setHost(7, "enableRdp", true);
-    await server.request("PUT", "/guacd-host/7", { hostname: "guacd.lan" });
-    const status = await server.request(
-      "GET",
-      "/status?probe=0&hostId=7&protocol=rdp",
-    );
-    expect(status.body.engine).toBe("guacd");
-    const response = await server.request("POST", "/connect-host/7", {
-      protocol: "rdp",
-    });
-    expect(response.body.guacamoleConnectionId).toBeNull();
   });
 
   it("tunnels jump hosts on loopback, where the engine dials", async () => {
@@ -1219,9 +1006,10 @@ describe("built-in engine", () => {
       targetPort: 3389,
       bindHost: "127.0.0.1",
     });
-    expect(
-      tokens.decryptToken(response.body.token)?.connection.settings,
-    ).toMatchObject({ hostname: "127.0.0.1", port: 4444 });
+    expect(openToken(response.body.token)?.connection.settings).toMatchObject({
+      hostname: "127.0.0.1",
+      port: 4444,
+    });
   });
 
   it("sends H.264 to a browser that can play it, unless the host says no", async () => {
@@ -1233,9 +1021,7 @@ describe("built-in engine", () => {
         "/connect-host/7",
         { protocol: "rdp", ...body },
       );
-      return tokens.decryptToken(answer.token)?.connection.settings[
-        "termix-h264"
-      ];
+      return openToken(answer.token)?.connection.settings["termix-h264"];
     };
     expect(await setting({ h264: true })).toBe("auto");
     expect(await setting({})).toBeUndefined();
@@ -1263,19 +1049,16 @@ describe("built-in engine", () => {
         ...body,
       });
       expect(response.status).toBe(200);
-      const connection = tokens.decryptToken(response.body.token)?.connection;
-      return { response, connection, settings: connection?.settings };
+      const connection = openToken(response.body.token)?.connection;
+      return { response, settings: connection?.settings };
     };
 
     const saved = async () =>
       (await server!.mock.ctx.settings.getAll("host", 7)).rdpGatewayCertificate;
 
-    it("stays in the built-in engine even with a guacd set up", async () => {
-      process.env.GUACD_HOST = "guacd.lan";
-      onTestFinished(() => void delete process.env.GUACD_HOST);
+    it("goes to the gateway from the engine", async () => {
       await gatewayHost();
-      const { response, connection, settings } = await connect();
-      expect(connection?.guacdHost).toBeUndefined();
+      const { response, settings } = await connect();
       expect(response.body.guacamoleConnectionId).toBe(
         `$${response.body.termixConnectId}`,
       );
@@ -1347,7 +1130,7 @@ describe("built-in engine", () => {
     });
   });
 
-  it("dials a VNC host itself, without the macOS banner proxy", async () => {
+  it("dials a VNC host itself", async () => {
     server = await start({
       protocolTargets: { "7:vnc": target({ username: "" }) },
     });
@@ -1355,8 +1138,9 @@ describe("built-in engine", () => {
     const response = await server.request("POST", "/connect-host/7", {
       protocol: "vnc",
     });
-    expect(
-      tokens.decryptToken(response.body.token)?.connection.settings,
-    ).toMatchObject({ hostname: "10.0.0.7", port: 5900 });
+    expect(openToken(response.body.token)?.connection.settings).toMatchObject({
+      hostname: "10.0.0.7",
+      port: 5900,
+    });
   });
 });

@@ -42,8 +42,8 @@ export function useFollowContainer(
         if (!client || !containerRef.current) return;
         const rect = containerRef.current.getBoundingClientRect();
         if (rect.width <= 0 || rect.height <= 0) return;
-        // A size sent while guacd is still dialing a VNC server crashes
-        // its VNC client. The connected handler sends the first size.
+        // Nothing to resize before the session is up. The connected handler
+        // sends the first size.
         if (followsContainer && !isConnectingRef.current) {
           const size = getGuacamoleDisplaySize(
             rect.width,

@@ -2,7 +2,6 @@ import { useTranslation } from "@/app-api";
 import { SectionCard } from "@/components/section-card";
 import { Input } from "@/components/input";
 import { FormRow } from "@/components/form-row";
-import { GuacdProxyCard } from "./GuacdProxyCard";
 import {
   ConnectionCard,
   RemoteLoginCard,
@@ -17,7 +16,6 @@ export function HostEditorTelnetTab({
   form,
   setField,
   setGuacField,
-  hostId,
   credentials,
 }: HostEditorTabProps) {
   const { t } = useTranslation();
@@ -38,7 +36,6 @@ export function HostEditorTelnetTab({
               />
             </FormRow>
           </ConnectionCard>
-          <GuacdProxyCard hostId={hostId} setGuacField={setGuacField} />
           <RemoteLoginCard
             protocol="telnet"
             credentials={credentials}

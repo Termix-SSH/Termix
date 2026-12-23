@@ -14,16 +14,15 @@ export interface RemoteSession {
 
 type Cleanup = () => void;
 
-/** How long a minted token's tunnel waits for guacd to connect through it. */
+/** How long a minted token's tunnel waits for its display to open. */
 const PENDING_TIMEOUT_MS = 5 * 60 * 1000;
 
 /**
- * Live guacd sessions and what each one holds open.
+ * Live remote desktop sessions and what each one holds open.
  *
- * A connect request builds its jump tunnel or VNC proxy before guacd dials
- * in, so those resources are parked under the request's connect id and move
+ * A connect request builds its jump tunnel before the display opens, so those resources are parked under the request's connect id and move
  * onto the session when it opens. They are released when the session
- * closes, when guacd never shows up, or when the plugin stops.
+ * closes, when the display never opens, or when the feature stops.
  */
 export class RemoteSessions {
   private readonly pending = new Map<
@@ -38,7 +37,7 @@ export class RemoteSessions {
     countSessions("remote_desktop", () => this.byConnectId.size);
   }
 
-  /** Resources for a connection that guacd has not opened yet. */
+  /** Resources for a connection that is not open yet. */
   park(termixConnectId: string, cleanups: Cleanup[]): void {
     if (cleanups.length === 0) return;
     const timer = setTimeout(() => {

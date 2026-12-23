@@ -8,8 +8,6 @@
 - More tools shows the targets a plugin offers for that host
 - Opening a plugin from the Pages menu shows its connection picker when the plugin also has a session tab with the same name
 - Open the bell to read recent alerts or mark them read. The Alerts page has history, rules and channels
-- Remote desktop settings can test the connection to guacd
-- GUACD_TUNNEL_PEERS lists extra addresses an external guacd connects from, for setups behind NAT or a proxy
 - The jobs list shows host imports and exports, backups, restores, the first sync, plugin installs and updates, and desktop update downloads
 - Hosts has a searchable table with folder groups, column choices and stats for visible rows
 - Select several hosts to add a tag or move them to a folder
@@ -95,7 +93,7 @@
 - The audit log records who showed, copied or exported a saved password or key, for which host or credential, never the value
 - A Screenshot button in RDP, VNC, Telnet and RustDesk sessions saves the picture as PNG or copies it, at the session's full size. Turning off downloads or copying for a host turns off that part too
 - RDP hosts on VMConnect have a VM id field in the host form
-- RDP through a Remote Desktop Gateway works without guacd, over HTTPS with the gateway's own login or the host's. A gateway certificate no authority signed is shown to you first and remembered for that host, and a refused login, a policy that says no and a PC the gateway can't reach each say so. Quick Connect has the gateway fields under Advanced
+- RDP through a Remote Desktop Gateway works out of the box, over HTTPS with the gateway's own login or the host's. A gateway certificate no authority signed is shown to you first and remembered for that host, and a refused login, a policy that says no and a PC the gateway can't reach each say so. Quick Connect has the gateway fields under Advanced
 - RDP uses H.264 when the server has it and your browser can play it, so video and scrolling need far less bandwidth and server CPU and run smoother. The Graphics setting under Advanced picks Auto, H.264 or Compatible. Recordings, shared sessions and browsers without H.264 work as before
 - RDP sessions can use up to four monitors, each in its own window. Add one from Monitors in the session's toolbar. The windows land on your other screens where the browser can tell where those are, or you drag them over, and closing one takes that monitor away
 - Copy and paste pictures and files in RDP sessions. Files copied in the session show as a download in the toolbar, and in the desktop app they go on your clipboard. Files from your computer can be pasted or dropped on the session. The upload, download and copy limits of a host apply
@@ -505,6 +503,11 @@
 
 ### Removed
 
+- Support for an external guacd. Termix runs every RDP, VNC and Telnet session itself, and hosts that used guacd open there with no edit. Admins who had guacd set up get one alert that its container can go
+- Reaching a host through a guacd in a network Termix can't get to. Give that host a jump host instead
+- The GUACD_ settings, REMOTE_DESKTOP_ENGINE and GUACAMOLE_ENCRYPTION_KEY. The log at start and the diagnostics report name the ones still set. Files in the old GUACD_DRIVE_PATH folder stay there, and RDP_DRIVE_PATH can point at it
+- The per host guacd address and the guacd SFTP parameters. Files on a host open in Files
+- npm run dev -- --guacd
 - Plugins made for plugin API 1 are no longer offered, and uploading one says it was made for an older Termix. Installed ones already stayed off
 - The DATABASE_LAYER_SKIP_PREUPGRADE_BACKUP and DATABASE_LAYER_PREUPGRADE_BACKUP_KEEP settings, only used when upgrading from before 26.10
 - The Buttons on host rows setting and its per host menu. Buttons picked before stay on their rows

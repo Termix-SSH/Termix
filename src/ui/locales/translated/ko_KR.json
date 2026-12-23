@@ -4752,7 +4752,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "{{type}} 세션에 연결하는 중...",
-        "checkingGuacd": "원격 데스크톱 서비스 확인 중...",
         "requestingToken": "{{type}} 연결 토큰 요청 중...",
         "openingSession": "{{type}} 세션 열기...",
         "negotiating": "{{type}} 핸드셰이크 협상 중...",
@@ -4767,7 +4766,6 @@
         "verifyAccess": "확인",
         "hostNotFound": "호스트를 찾을 수 없습니다",
         "noHostSelected": "선택된 호스트가 없습니다",
-        "guacdUnavailable": "외부 guacd가 응답하지 않습니다. guacd가 실행 중인지 확인하거나 원격 데스크톱 설정에서 '외부 guacd 사용'을 끄세요.",
         "credentialPromptTitle": "{{host}}(으)로 로그인",
         "credentialPromptDescription": "이 호스트는 연결할 때마다 로그인을 요청합니다. 이 세션에서만 사용되며 저장되지 않습니다.",
         "connect": "연결",
@@ -4785,7 +4783,6 @@
           "uploadFailed": "{{name}} 업로드 실패",
           "uploadDisabled": "이 연결에서는 업로드가 비활성화되어 있습니다",
           "driveUnavailable": "파일을 업로드하려면 RDP 드라이브 리디렉션을 활성화하세요",
-          "driveNotWritable": "Termix가 드라이브 폴더에 쓸 수 없습니다. RDP_DRIVE_PATH 또는 외부 guacd 사용 시 GUACD_DRIVE_PATH와 해당 권한을 확인하세요.",
           "dropToUpload": "업로드할 파일을 여기에 놓으세요"
         },
         "toolbar": {
@@ -4937,22 +4934,11 @@
           "kdcUrl": "Kerberos KDC 주소",
           "kdcUrlDesc": "보호된 사용자 계정의 Kerberos 로그인을 위한 도메인 컨트롤러입니다. 내장 엔진, DNS 이름으로 입력된 호스트, 도메인 정보가 필요합니다. NTLM의 경우 비워두세요.",
           "loadBalanceInfoDesc": "RDS 팜 로드 밸런싱을 위한 RD 연결 브로커 쿠키 (예: tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "guacd 프록시 (선택 사항)",
-          "guacdHostname": "guacd 호스트",
-          "guacdHostnamePlaceholder": "전역 기본값",
-          "guacdPort": "guacd 포트",
-          "guacdProxyDesc": "Termix가 이 호스트에 직접 연결됩니다. 이 호스트가 자체 guacd를 통해 연결되도록 하려면 guacd 서버만 설정하세요. 전역 설정을 사용하려면 비워두세요.",
-          "guacdAdminOnly": "호스트의 guacd 서버는 관리자만 변경할 수 있습니다.",
-          "guacdSaveHostFirst": "먼저 호스트를 저장한 다음 여기서 guacd 서버를 설정하세요.",
-          "guacdSave": "guacd 서버 저장",
-          "guacdSaved": "guacd 서버가 저장되었습니다",
-          "guacdSaveFailed": "guacd 서버를 저장하지 못했습니다",
           "gatewayHostname": "게이트웨이 호스트명",
           "gatewayPort": "게이트웨이 포트",
           "gatewayUsername": "게이트웨이 사용자 이름",
           "gatewayPassword": "게이트웨이 비밀번호",
           "gatewayDomain": "게이트웨이 도메인",
-          "gatewayNote": "RD 게이트웨이는 외부 guacd가 필요합니다. 게이트웨이가 설정된 호스트는 원격 데스크톱 설정 또는 guacd 프록시에서 설정된 경우 해당 게이트웨이를 통해 연결됩니다.",
           "remoteAppProgram": "RemoteApp 프로그램",
           "workingDirectory": "작업 디렉토리",
           "arguments": "인수",
@@ -4965,7 +4951,6 @@
           "disableAudio": "오디오 비활성화",
           "disableAudioDesc": "원격 세션의 모든 오디오 음소거",
           "enableAudioInput": "오디오 입력 활성화 (마이크)",
-          "enableAudioInputDesc": "로컬 마이크를 원격 세션으로 포워딩합니다 | 외부 guacd 사용 시에만 가능",
           "wallpaper": "배경 화면",
           "wallpaperDesc": "데스크톱 배경 화면 표시(비활성화 시 성능 향상)",
           "theming": "테마",
@@ -4979,13 +4964,9 @@
           "menuAnimations": "메뉴 애니메이션",
           "menuAnimationsDesc": "메뉴 페이드 및 슬라이드 애니메이션 활성화",
           "disableBitmapCaching": "비트맵 캐싱 비활성화",
-          "disableBitmapCachingDesc": "비트맵 캐시를 끕니다 (글리치 해결에 도움이 될 수 있음) | 외부 guacd 사용 시에만 가능",
           "disableOffscreenCaching": "오프스크린 캐싱 비활성화",
-          "disableOffscreenCachingDesc": "오프스크린 캐시를 끕니다 | 외부 guacd 사용 시에만 가능",
           "disableGlyphCaching": "글리프 캐싱 비활성화",
-          "disableGlyphCachingDesc": "글리프 캐시를 끕니다 | 외부 guacd 사용 시에만 가능",
           "enableGfx": "GFX 활성화",
-          "enableGfxDesc": "RemoteFX 그래픽 파이프라인을 사용합니다 | 외부 guacd 사용 시에만 가능",
           "enablePrinting": "인쇄 활성화",
           "enablePrintingDesc": "로컬 프린터를 원격 세션으로 리디렉션",
           "enableDriveRedirection": "드라이브 리디렉션 활성화",
@@ -4995,7 +4976,6 @@
           "disableUpload": "업로드 비활성화",
           "disableUploadDesc": "원격 세션으로 파일 업로드 방지",
           "enableTouch": "터치 활성화",
-          "enableTouchDesc": "터치 입력 포워딩을 활성화합니다 | 외부 guacd 사용 시에만 가능",
           "consoleSession": "콘솔 세션",
           "consoleSessionDesc": "새 세션 대신 콘솔(세션 0)에 연결",
           "disableCopy": "복사 비활성화",
@@ -5020,7 +5000,6 @@
           "telnetPort": "Telnet 포트",
           "terminalType": "터미널 유형",
           "fontName": "글꼴 이름",
-          "fontNameDesc": "외부 guacd 사용 시에만 적용됩니다. 내장 엔진은 자체 모노스페이스 글꼴을 사용합니다.",
           "fontSize": "글꼴 크기",
           "colorScheme": "색상 스키마",
           "backspaceKey": "Backspace 키",
@@ -5141,19 +5120,6 @@
         },
         "connectionOriginMoonlightNote": "Moonlight Web이 연결된 서버에 설정되어 있으므로 Moonlight 스트림은 기본적으로 해당 서버를 통해 전송됩니다."
       },
-      "onboarding": {
-        "guacdTitle": "원격 데스크톱 설정",
-        "guacdBuiltin": "원격 데스크톱은 Termix에 내장되어 있으므로 여기서 설정할 필요가 없습니다.",
-        "guacdIntro": "원격 데스크톱이 자체 guacd를 사용하도록 설정되었습니다. guacd가 응답하는지 확인하거나 Termix에서 해당 guacd를 지정하세요.",
-        "guacdChecking": "guacd 찾는 중",
-        "guacdConnected": "guacd가 {{address}}에서 실행 중입니다",
-        "guacdMissing": "guacd가 {{address}}에서 응답하지 않습니다",
-        "guacdMissingDesc": "계속 진행하여 나중에 설정할 수 있습니다. 응답할 때까지 원격 데스크톱 세션이 연결되지 않습니다.",
-        "guacdCheckFailed": "guacd를 확인할 수 없습니다",
-        "guacdComposeTitle": "Docker Compose 파일에 추가하세요",
-        "guacdSaveAndCheck": "저장 및 확인",
-        "guacdEnvNote": "서버에서 GUACD_URL, GUACD_HOST 또는 GUACD_PORT가 설정되어 있으면 해당 설정이 우선 적용됩니다."
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5217,24 +5183,6 @@
           "enabled": {
             "label": "원격 데스크톱 활성화",
             "description": "RDP, VNC, Telnet, RustDesk 및 Moonlight 연결을 허용합니다."
-          },
-          "useGuacd": {
-            "label": "외부 guacd 사용",
-            "description": "Termix가 자체적으로 RDP, VNC 및 Telnet을 실행합니다. 대신 자체 guacd를 사용하려면 이 옵션을 켜세요. REMOTE_DESKTOP_ENGINE은 이를 덮어씁니다."
-          },
-          "guacdUrl": {
-            "label": "guacd URL",
-            "description": "guacd가 수신 대기하는 위치입니다. host:port 형식으로 입력하세요. GUACD_URL, GUACD_HOST 및 GUACD_PORT 환경 변수가 이 설정보다 우선합니다.",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "호스트별 guacd 주소"
-          },
-          "hostGuacdMigrated": {
-            "label": "호스트별 guacd 주소 이동됨"
-          },
-          "guacdCheck": {
-            "button": "확인"
           },
           "rustdeskIdServer": {
             "label": "RustDesk ID 서버",

@@ -1,8 +1,8 @@
 /**
  * ctx.credentials: plaintext protocol credentials for a host, for a plugin
- * that hands them to a program core does not run (remote desktop gives them
- * to guacd). Needs credentials:read, the one critical capability, and every
- * call is audited whether it succeeds or not.
+ * that hands them to a program core does not run. Needs credentials:read, the
+ * one critical capability, and every call is audited whether it succeeds or
+ * not.
  *
  * The logins themselves stay in core, next to the host, because core's
  * sharing model (per-recipient secret snapshots, personal overrides) decides

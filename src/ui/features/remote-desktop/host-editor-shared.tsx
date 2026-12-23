@@ -24,7 +24,6 @@ export interface HostEditorTabProps {
   form: HostEditorForm;
   setField: HostEditorSetField;
   setGuacField: GuacFieldSetter;
-  hostId?: string;
   credentials?: { id: string; name: string; username: string }[];
 }
 
@@ -175,7 +174,7 @@ const LAYOUTS = [
   "tr-tr-qwerty",
 ];
 
-/** The rows for guacd settings. Labels are the names under `hosts.guac`. */
+/** The rows for display settings. Labels are the names under `hosts.guac`. */
 export function useGuacFields(
   form: HostEditorForm,
   setGuacField: GuacFieldSetter,

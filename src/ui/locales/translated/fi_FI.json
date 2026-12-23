@@ -4868,7 +4868,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "Yhdistetään {{type}}-istuntoon...",
-        "checkingGuacd": "Tarkistetaan etätyöpöytäpalvelua...",
         "requestingToken": "Pyydetään {{type}}-yhteysavainta...",
         "openingSession": "Avataan {{type}}-istuntoa...",
         "negotiating": "Neuvotellaan {{type}}-käsilennot...",
@@ -4883,7 +4882,6 @@
         "verifyAccess": "Vahvista",
         "hostNotFound": "Isäntää ei löydy",
         "noHostSelected": "Isäntää ei ole valittu",
-        "guacdUnavailable": "Ulkoinen guacd ei vastaa. Varmista, että se on käynnissä, tai poista käytöstä vaihtoehto \"Käytä ulkoista guacd:ta\" Etätyöpöytä-asetuksissa.",
         "credentialPromptTitle": "Kirjaudu kohteeseen {{host}}",
         "credentialPromptDescription": "Tämä isäntä pyytää kirjautumista jokaisen yhteyden muodostamisen yhteydessä. Tunnus tietoja käytetään vain tämän istunnon aikana, eikä niitä tallenneta.",
         "connect": "Yhdistä",
@@ -4901,7 +4899,6 @@
           "uploadFailed": "Tiedoston {{name}} lataaminen epäonnistui",
           "uploadDisabled": "Tiedostojen lataus on poistettu käytöstä tässä yhteydessä",
           "driveUnavailable": "Ota RDP-asetunnin uudelleenohjaus käyttöön ennen tiedostojen lataamista",
-          "driveNotWritable": "Termix ei voi kirjoittaa levykansioon. Tarkista RDP_DRIVE_PATH tai GUACD_DRIVE_PATH (kun käytetään ulkoista guacd:ta) sekä niiden käyttöoikeudet.",
           "dropToUpload": "Pudota tiedostot ladattavaksi"
         },
         "toolbar": {
@@ -5053,22 +5050,11 @@
           "kdcUrl": "Kerberos KDC-osoite",
           "kdcUrlDesc": "Kerberos-merkinnän domain-ohjain Protected Users -tilien käyttäjiä varten. Vaatii sisäänrakennetun moottorin, isäntänimen DNS-nimellä ja täytetyn domainin. Jätä tyhjäksi NTLM:n käytössä.",
           "loadBalanceInfoDesc": "RD Connection Broker -eväste RDS-farmin kuormantasapalvelua varten (esim. tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "guacd-välityspalvelin (valinnainen)",
-          "guacdHostname": "guacd-isäntä",
-          "guacdHostnamePlaceholder": "Globaali oletus",
-          "guacdPort": "guacd-portti",
-          "guacdProxyDesc": "Termix yhdistyy tähän isäntään suoraan. Määritä guacd-palvelin vain, jos tämän isännän tulee käyttää omaa guacd-palvelinta. Jätä tyhjäksi käyttääksesi globaalia asetusta.",
-          "guacdAdminOnly": "Vain ylläpitäjät voivat muuttaa isäntäpalvelimen guacd-palvelinta.",
-          "guacdSaveHostFirst": "Tallenna isäntäpalvelin ensin, määritä sitten sen guacd-palvelin tässä.",
-          "guacdSave": "Tallenna guacd-palvelin",
-          "guacdSaved": "guacd-palvelin tallennettu",
-          "guacdSaveFailed": "guacd-palvelimen tallentaminen epäonnistui",
           "gatewayHostname": "Yhdyskäytävän isäntänimi",
           "gatewayPort": "Yhdyskäytävän portti",
           "gatewayUsername": "Yhdyskäytävän käyttäjätunnus",
           "gatewayPassword": "Yhdyskäytävän salasana",
           "gatewayDomain": "Yhdyskäytävän verkkotunnus",
-          "gatewayNote": "RD Gateway vaatii ulkoisen guacd-palvelimen. Isäntien, joilla on gateway, käytetään sitä, kun se on määritetty Etätyöpöytä-asetuksissa tai guacd Proxy -osiossa.",
           "remoteAppProgram": "RemoteApp-ohjelma",
           "workingDirectory": "Työhakemisto",
           "arguments": "Argumentit",
@@ -5081,7 +5067,6 @@
           "disableAudio": "Poista ääni käytöstä",
           "disableAudioDesc": "Mykistä kaikki äänet etäistunnosta",
           "enableAudioInput": "Ota äänitulo käyttöön (mikrofoni)",
-          "enableAudioInputDesc": "Ohjaa paikallinen mikrofoni etäistuntoon | Vain ulkoisen guacd:n kanssa",
           "wallpaper": "Työpöytätapetti",
           "wallpaperDesc": "Näytä työpöytätapetti (poistaminen käytöstä parantaa suorituskykyä)",
           "theming": "Teemat",
@@ -5095,13 +5080,9 @@
           "menuAnimations": "Valikkoliikkeet",
           "menuAnimationsDesc": "Ota valikon haalistumis- ja liukumisliikkeet käyttöön",
           "disableBitmapCaching": "Poista bittikarttavälimuisti käytöstä",
-          "disableBitmapCachingDesc": "Poista bittikarttavälimuisti käytöstä (voi auttaa häiriöiden kanssa) | Vain ulkoisen guacd:n kanssa",
           "disableOffscreenCaching": "Poista näytön ulkopuolinen välimuisti käytöstä",
-          "disableOffscreenCachingDesc": "Poista näytön ulkopuolinen välimuisti käytöstä | Vain ulkoisen guacd:n kanssa",
           "disableGlyphCaching": "Poista merkkivälimuisti käytöstä",
-          "disableGlyphCachingDesc": "Poista merkkivälimuisti käytöstä | Vain ulkoisen guacd:n kanssa",
           "enableGfx": "Ota GFX käyttöön",
-          "enableGfxDesc": "Käytä RemoteFX-grafiikkaputkea | Vain ulkoisen guacd:n kanssa",
           "enablePrinting": "Ota tulostus käyttöön",
           "enablePrintingDesc": "Ohjaa paikalliset tulostimet etäistuntoon",
           "enableDriveRedirection": "Ota aseman uudelleenohjaus käyttöön",
@@ -5111,7 +5092,6 @@
           "disableUpload": "Poista lataus käytöstä",
           "disableUploadDesc": "Estä tiedostojen lataaminen etäistuntoon",
           "enableTouch": "Ota kosketus käyttöön",
-          "enableTouchDesc": "Ota kosketustulon ohjaus käyttöön | Vain ulkoisen guacd:n kanssa",
           "consoleSession": "Konsoliosio",
           "consoleSessionDesc": "Yhdistä konsoliin (istunto 0) uuden istunnon sijaan",
           "disableCopy": "Poista kopioiminen käytöstä",
@@ -5136,7 +5116,6 @@
           "telnetPort": "Telnet-portti",
           "terminalType": "Päätyypp",
           "fontName": "Fontin nimi",
-          "fontNameDesc": "Vain ulkoisen guacd:n kanssa. Sisäänrakennettu moottori käyttää omaa monospaced-fonttiaan.",
           "fontSize": "Fontin koko",
           "colorScheme": "Väriteema",
           "backspaceKey": "Takaisin-näppäin",
@@ -5257,19 +5236,6 @@
         },
         "connectionOriginMoonlightNote": "Moonlight-virrat kulkevat oletuksena linkitetyn palvelimesi kautta, koska Moonlight Web on siellä määritetty."
       },
-      "onboarding": {
-        "guacdTitle": "Määritä etätyöpöytä",
-        "guacdBuiltin": "Kaukokatselu on Termixissä sisäänrakennettu, joten täällä ei tarvitse tehdä asetuksia.",
-        "guacdIntro": "Etätyöpöytä on asetettu käyttämään omaa guacd-palvelinta. Varmista, että se vastaa, tai osoita Termix palvelimeen.",
-        "guacdChecking": "Etsitään guacd-palvelinta",
-        "guacdConnected": "guacd on käynnissä osoitteessa {{address}}",
-        "guacdMissing": "guacd ei vastaa osoitteessa {{address}}",
-        "guacdMissingDesc": "Voit jatkaa ja määrittää myöhemmin. Etätyöpöytäistunnot eivät yhdisty, ennen kuin se vastaa.",
-        "guacdCheckFailed": "guacd-palvelimen tarkistus epäonnistui",
-        "guacdComposeTitle": "Lisää se docker compose -tiedostoon",
-        "guacdSaveAndCheck": "Tallenna ja tarkista",
-        "guacdEnvNote": "Jos palvelimella on määritetty GUACD_URL, GUACD_HOST tai GUACD_PORT, ne ohittavat tämän asetuksen."
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5333,24 +5299,6 @@
           "enabled": {
             "label": "Ota etätyöpöytä käyttöön",
             "description": "Salli RDP-, VNC-, Telnet-, RustDesk- ja Moonlight-yhteydet."
-          },
-          "useGuacd": {
-            "label": "Käytä ulkoista guacd-palvelinta",
-            "description": "Termix käsittelee RDP-, VNC- ja Telnet-yhteydet itse. Ota tämä käyttöön, jos haluat ohjata ne omaan guacd-palvelimeesi. REMOTE_DESKTOP_ENGINE-asetus ohittaa tämän."
-          },
-          "guacdUrl": {
-            "label": "guacd-osoite",
-            "description": "Missä guacd kuuntelee muodossa isäntä:portti. GUACD_URL-, GUACD_HOST- ja GUACD_PORT-ympäristömuuttujat ohittavat tämän.",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "Palvelinakohtaiset guacd-osoitteet"
-          },
-          "hostGuacdMigrated": {
-            "label": "Palvelinakohtaiset guacd-osoitteet siirretty"
-          },
-          "guacdCheck": {
-            "button": "Tarkista"
           },
           "rustdeskIdServer": {
             "label": "RustDesk-ID-palvelin",

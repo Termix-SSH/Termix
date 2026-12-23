@@ -4984,7 +4984,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "Savienojas ar {{type}} sesiju...",
-        "checkingGuacd": "Pārbauda attālinātā darbvirsmas pakalpojumu...",
         "requestingToken": "Pieprasa {{type}} savienojuma marķieri...",
         "openingSession": "Atver {{type}} sesiju...",
         "negotiating": "Saskaņo {{type}} rokasspiedienu...",
@@ -4999,7 +4998,6 @@
         "verifyAccess": "Apstiprināt",
         "hostNotFound": "Resursdators nav atrasts",
         "noHostSelected": "Nav izvēlēts resursdators",
-        "guacdUnavailable": "Ārējais guacd neatbild. Pārbaudiet, vai tas darbojas, vai arī izslēdziet opciju \"Izmantot ārēju guacd\" attālinātā darbvirsmas iestatījumos.",
         "credentialPromptTitle": "Pieteikties {{host}}",
         "credentialPromptDescription": "Šis hosts pieprasīja pieteikšanos katru reizi, izveidojot savienojumu. Tā tiek izmantota tikai šai sesijai un netiek saglabāta.",
         "connect": "Savienot",
@@ -5017,7 +5015,6 @@
           "uploadFailed": "Neizdevās augšupielādēt {{name}}",
           "uploadDisabled": "Šim savienojumam augšupielādes ir atspējotas",
           "driveUnavailable": "Pirms failu augšupielādes iespējiet RDP diska pāradresāciju",
-          "driveNotWritable": "Termix nevar rakstīt diska mapē. Pārbaudiet RDP_DRIVE_PATH vai GUACD_DRIVE_PATH (ja tiek izmantots ārējs guacd) un tā piekļuves tiesības.",
           "dropToUpload": "Nometiet failus, lai augšupielādētu"
         },
         "toolbar": {
@@ -5169,22 +5166,11 @@
           "kdcUrl": "Kerberos KDC adrese",
           "kdcUrlDesc": "Kerberos pieteikšanās domēna kontrolieris kontiem, kas atrodas aizsargāto lietotāju grupā. Nepieciešams iebūvētais dzinējs, rādītājs, kas ievadīts ar DNS nosaukumu, un aizpildīts domēns. Atstājiet tukšu NTLM gadījumā.",
           "loadBalanceInfoDesc": "RD savienojuma brokeris sīkdatne RDS ferma aplādes izlīdzināšanai (piem., tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "guacd starpniekserveris (neobligāti)",
-          "guacdHostname": "guacd resursdators",
-          "guacdHostnamePlaceholder": "Globāli noklusējums",
-          "guacdPort": "guacd ports",
-          "guacdProxyDesc": "Termix pats savienojas ar šo mezglu. Iestatiet guacd serveri tikai tad, ja šim mezglam vajadzētu izmantot jūsu paša guacd. Atstājiet tukšu, lai izmantotu globālo iestatījumu.",
-          "guacdAdminOnly": "Tikai administratori var mainīt guacd serveri hostam.",
-          "guacdSaveHostFirst": "Vispirms saglabājiet hostu, pēc tam šeit iestatiet tā guacd serveri.",
-          "guacdSave": "Saglabāt guacd serveri",
-          "guacdSaved": "guacd servers saglabāts",
-          "guacdSaveFailed": "Neizdevās saglabāt guacd serveri",
           "gatewayHostname": "Vārtu resursdatora nosaukums",
           "gatewayPort": "Vārtu ports",
           "gatewayUsername": "Vārtu lietotājvārds",
           "gatewayPassword": "Vārtu parole",
           "gatewayDomain": "Vārtu domēns",
-          "gatewayNote": "RD Gateway prasa ārēju guacd. Ja ir iestatīts vārtu mezgls, rāmjotāji ar vārtiem tiek novirzīti uz to, kas ir iestatīts Tālvadības darbvietas iestatījumos vai zem guacd Proxy.",
           "remoteAppProgram": "RemoteApp programma",
           "workingDirectory": "Darba direktorija",
           "arguments": "Argumenti",
@@ -5197,7 +5183,6 @@
           "disableAudio": "Atspējot audio",
           "disableAudioDesc": "Noklusināt visu audio no attālinātās sesijas",
           "enableAudioInput": "Iespējot audio ievadi (mikrofons)",
-          "enableAudioInputDesc": "Novirzīt lokālo mikrofonu uz tālvadības sesiju | Tikai ar ārēju guacd",
           "wallpaper": "Darbvirsmas fons",
           "wallpaperDesc": "Rādīt darbvirsmas fonu (atspējojot uzlabojas veiktspēja)",
           "theming": "Tematizācija",
@@ -5211,13 +5196,9 @@
           "menuAnimations": "Izvēlnes animācijas",
           "menuAnimationsDesc": "Iespējot izvēlnes izgaismošanas un slīdēšanas animācijas",
           "disableBitmapCaching": "Atspējot bitmap kešatmiņu",
-          "disableBitmapCachingDesc": "Izslēgt bitmap kešatmiņu (var palīdzēt ar kļūdām) | Tikai ar ārēju guacd",
           "disableOffscreenCaching": "Atspējot ārpus ekrāna kešatmiņu",
-          "disableOffscreenCachingDesc": "Izslēgt ekrāna ārpuskešatmiņu | Tikai ar ārēju guacd",
           "disableGlyphCaching": "Atspējot glifu kešatmiņu",
-          "disableGlyphCachingDesc": "Izslēgt glifu kešatmiņu | Tikai ar ārēju guacd",
           "enableGfx": "Iespējot GFX",
-          "enableGfxDesc": "Izmantot RemoteFX grafikas cauruļvadu | Tikai ar ārēju guacd",
           "enablePrinting": "Iespējot drukāšanu",
           "enablePrintingDesc": "Pārvirzīt lokālos printerus uz attālināto sesiju",
           "enableDriveRedirection": "Iespējot diska pāradresāciju",
@@ -5227,7 +5208,6 @@
           "disableUpload": "Atspējot augšupielādi",
           "disableUploadDesc": "Novērst failu augšupielādi uz attālināto sesiju",
           "enableTouch": "Iespējot pieskārienu",
-          "enableTouchDesc": "Iespējot pieskāriena ievades novirzīšanu | Tikai ar ārēju guacd",
           "consoleSession": "Konsoles sesija",
           "consoleSessionDesc": "Savienoties ar konsoli (sesija 0) nevis ar jaunu sesiju",
           "disableCopy": "Atspējot kopēšanu",
@@ -5252,7 +5232,6 @@
           "telnetPort": "Telnet ports",
           "terminalType": "Termināļa tips",
           "fontName": "Fonta nosaukums",
-          "fontNameDesc": "Tikai ar ārēju guacd. Iebūvētais dzinējs izmanto savu monospaces fontu.",
           "fontSize": "Fonta izmērs",
           "colorScheme": "Krāsu shēma",
           "backspaceKey": "Backspace taustiņš",
@@ -5373,19 +5352,6 @@
         },
         "connectionOriginMoonlightNote": "Moonlight plūsmas pēc noklusējuma iet caur jūsu saistīto serveri, jo tur ir iestatīts Moonlight Web."
       },
-      "onboarding": {
-        "guacdTitle": "Iestatīt attālo darbvirsma",
-        "guacdBuiltin": "Tālvadības darbvirsma ir iebūvēta Termix, tāpēc šeit nav ko iestatīt.",
-        "guacdIntro": "Attālā darbvirsmas savienojums ir iestatīts izmantot jūsu paša guacd. Pārbaudiet, vai tas reaģē, vai norādiet Termix uz tā atrašanās vietu.",
-        "guacdChecking": "Meklē guacd",
-        "guacdConnected": "guacd darbojas adresē {{address}}",
-        "guacdMissing": "guacd neatbild adresē {{address}}",
-        "guacdMissingDesc": "Varat turpināt un iestatīt to vēlāk. Attālās darbvirsma sesijas nesavienosies, līdz tas atbildēs.",
-        "guacdCheckFailed": "Neizdevās pārbaudīt guacd",
-        "guacdComposeTitle": "Pievienojiet to savam docker compose failam",
-        "guacdSaveAndCheck": "Saglabāt un pārbaudīt",
-        "guacdEnvNote": "Ja serverī ir iestatīta GUACD_URL, GUACD_HOST vai GUACD_PORT, tā pārspēj šo iestatījumu."
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5449,24 +5415,6 @@
           "enabled": {
             "label": "Iespējot attālināto darbvirsmu",
             "description": "Atļaut RDP, VNC, Telnet, RustDesk un Moonlight savienojumus."
-          },
-          "useGuacd": {
-            "label": "Izmantot ārēju guacd",
-            "description": "Termix pats izpilda RDP, VNC un Telnet savienojumus. Ieslēdziet šo opciju, lai tos novirzītu uz savu guacd. Iestatījums REMOTE_DESKTOP_ENGINE šo pārslēdz."
-          },
-          "guacdUrl": {
-            "label": "guacd URL",
-            "description": "Kur guacd klausās, formātā host:port. Vides mainīgie GUACD_URL, GUACD_HOST un GUACD_PORT pārspēj šo iestatījumu.",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "guacd adreses katram hostam"
-          },
-          "hostGuacdMigrated": {
-            "label": "guacd adreses katram hostam ir pārvietotas"
-          },
-          "guacdCheck": {
-            "button": "Pārbaudīt"
           },
           "rustdeskIdServer": {
             "label": "RustDesk ID serveris",

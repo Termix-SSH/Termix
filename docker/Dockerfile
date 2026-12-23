@@ -18,13 +18,12 @@ COPY packages/plugin-kit/package.json ./packages/plugin-kit/package.json
 COPY .npmrc ./
 COPY vendor ./vendor
 
-COPY scripts/patch-ssh2.cjs scripts/patch-guacamole-lite.cjs ./scripts/
+COPY scripts/patch-ssh2.cjs ./scripts/
 COPY packages/plugin-sdk/cli/patches/xterm-android-ime.cjs ./scripts/
 
 RUN npm ci --ignore-scripts && \
     node scripts/patch-ssh2.cjs && \
     node scripts/xterm-android-ime.cjs && \
-    node scripts/patch-guacamole-lite.cjs && \
     npm cache clean --force
 
 # Stage 2: Build frontend
@@ -74,7 +73,7 @@ COPY packages/plugin-kit/package.json ./packages/plugin-kit/package.json
 COPY .npmrc ./
 COPY vendor ./vendor
 
-COPY scripts/patch-ssh2.cjs scripts/patch-guacamole-lite.cjs ./scripts/
+COPY scripts/patch-ssh2.cjs ./scripts/
 
 # ssh2's native crypto is never built. With patch-ssh2.cjs its AES-GCM is as fast on
 # Node's own crypto, and there is no addon to crash or rebuild.
@@ -83,7 +82,6 @@ COPY scripts/patch-ssh2.cjs scripts/patch-guacamole-lite.cjs ./scripts/
 # platforms' prebuilt binaries, C sources, type files, source maps and docs.
 RUN npm ci --omit=dev --omit=peer --ignore-scripts && \
     node scripts/patch-ssh2.cjs && \
-    node scripts/patch-guacamole-lite.cjs && \
     rm -rf node_modules/better-sqlite3/prebuilds && \
     npm run build-release --prefix node_modules/better-sqlite3 && \
     test -f node_modules/better-sqlite3/build/Release/better_sqlite3.node && \

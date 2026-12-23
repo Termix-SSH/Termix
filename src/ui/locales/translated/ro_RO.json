@@ -4984,7 +4984,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "Se conectează la sesiunea {{type}}...",
-        "checkingGuacd": "Se verifică serviciul de desktop la distanță...",
         "requestingToken": "Se solicită tokenul de conexiune {{type}}...",
         "openingSession": "Se deschide sesiunea {{type}}...",
         "negotiating": "Se negociază handshake-ul {{type}}...",
@@ -4999,7 +4998,6 @@
         "verifyAccess": "Verifică",
         "hostNotFound": "Gazda nu a fost găsită",
         "noHostSelected": "Nicio gazdă selectată",
-        "guacdUnavailable": "Serviciul extern guacd nu răspunde. Verificați dacă este în funcțiune sau dezactivați opțiunea „Folosește un guacd extern” în setările Remote Desktop.",
         "credentialPromptTitle": "Autentifică-te pe {{host}}",
         "credentialPromptDescription": "Această gazdă cere autentificarea la fiecare conectare. Aceasta este folosită doar pentru sesiunea curentă și nu este salvată.",
         "connect": "Conectare",
@@ -5017,7 +5015,6 @@
           "uploadFailed": "Nu s-a putut încărca {{name}}",
           "uploadDisabled": "Încărcările sunt dezactivate pentru această conexiune",
           "driveUnavailable": "Activați redirecționarea unității RDP înainte de a încărca fișiere",
-          "driveNotWritable": "Termix nu poate scrie în folderul drive. Verificați RDP_DRIVE_PATH sau GUACD_DRIVE_PATH (dacă folosiți un guacd extern) și permisiunile acestora.",
           "dropToUpload": "Trageți fișierele pentru a le încărca"
         },
         "toolbar": {
@@ -5169,22 +5166,11 @@
           "kdcUrl": "Adresa KDC Kerberos",
           "kdcUrlDesc": "Controller de domeniu pentru autentificarea Kerberos, pentru conturile din Protected Users. Necesită motorul integrat, gazda introdusă prin numele DNS și domeniul completat. Lasă gol pentru NTLM.",
           "loadBalanceInfoDesc": "Cookie pentru brokerul de conexiuni RD pentru echilibrarea sarcinii în ferma RDS (de ex. tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "proxy guacd (opțional)",
-          "guacdHostname": "gazdă guacd",
-          "guacdHostnamePlaceholder": "Implicit global",
-          "guacdPort": "port guacd",
-          "guacdProxyDesc": "Termix se conectează direct la acest gazdă. Setează un server guacd doar dacă această gazdă trebuie să treacă prin propriul tău guacd. Lasă necompletat pentru a folosi setarea globală.",
-          "guacdAdminOnly": "Doar administratorii pot modifica serverul guacd pentru o gazdă.",
-          "guacdSaveHostFirst": "Salvează mai întâi gazda, apoi setează serverul său guacd aici.",
-          "guacdSave": "Salvează serverul guacd",
-          "guacdSaved": "Serverul guacd a fost salvat",
-          "guacdSaveFailed": "Nu s-a putut salva serverul guacd",
           "gatewayHostname": "Nume gazdă Gateway",
           "gatewayPort": "Port Gateway",
           "gatewayUsername": "Nume utilizator Gateway",
           "gatewayPassword": "Parolă Gateway",
           "gatewayDomain": "Domeniu Gateway",
-          "gatewayNote": "RD Gateway necesită un guacd extern. Gazdele cu un gateway se conectează la acesta când este configurat, în setările Remote Desktop sau sub Proxy guacd.",
           "remoteAppProgram": "Program RemoteApp",
           "workingDirectory": "Director de lucru",
           "arguments": "Argumente",
@@ -5197,7 +5183,6 @@
           "disableAudio": "Dezactivează audio",
           "disableAudioDesc": "Oprește tot audio din sesiunea remote",
           "enableAudioInput": "Activează intrare audio (microfon)",
-          "enableAudioInputDesc": "Redirecționează microfonul local către sesiunea remote | Doar cu un guacd extern",
           "wallpaper": "Imagine de fundal",
           "wallpaperDesc": "Afișează imaginea de fundal a desktopului (dezactivarea îmbunătățește performanța)",
           "theming": "Teme vizuale",
@@ -5211,13 +5196,9 @@
           "menuAnimations": "Animații meniu",
           "menuAnimationsDesc": "Activează animațiile de estompare și alunecare ale meniului",
           "disableBitmapCaching": "Dezactivează cache-ul bitmap",
-          "disableBitmapCachingDesc": "Dezactivează cache-ul bitmap (poate ajuta la probleme de afișare) | Doar cu un guacd extern",
           "disableOffscreenCaching": "Dezactivează cache-ul offscreen",
-          "disableOffscreenCachingDesc": "Dezactivează cache-ul offscreen | Doar cu un guacd extern",
           "disableGlyphCaching": "Dezactivează cache-ul glyph",
-          "disableGlyphCachingDesc": "Dezactivează cache-ul glyph | Doar cu un guacd extern",
           "enableGfx": "Activează GFX",
-          "enableGfxDesc": "Folosește pipeline-ul grafic RemoteFX | Doar cu un guacd extern",
           "enablePrinting": "Activează imprimarea",
           "enablePrintingDesc": "Redirecționează imprimantele locale către sesiunea remote",
           "enableDriveRedirection": "Activează redirecționarea unității",
@@ -5227,7 +5208,6 @@
           "disableUpload": "Dezactivează încărcarea",
           "disableUploadDesc": "Previne încărcarea fișierelor în sesiunea remote",
           "enableTouch": "Activează atingerea",
-          "enableTouchDesc": "Activează redirecționarea inputului tactil | Doar cu un guacd extern",
           "consoleSession": "Sesiune consolă",
           "consoleSessionDesc": "Conectează-te la consolă (sesiunea 0) în loc de o sesiune nouă",
           "disableCopy": "Dezactivează copierea",
@@ -5252,7 +5232,6 @@
           "telnetPort": "Port Telnet",
           "terminalType": "Tip terminal",
           "fontName": "Nume font",
-          "fontNameDesc": "Doar cu un guacd extern. Motorul integrat folosește propriul font monospace.",
           "fontSize": "Dimensiune font",
           "colorScheme": "Schema de culori",
           "backspaceKey": "Tasta Backspace",
@@ -5373,19 +5352,6 @@
         },
         "connectionOriginMoonlightNote": "Streaming-urile Moonlight trec prin serverul tău legat implicit, deoarece Moonlight Web este configurat acolo."
       },
-      "onboarding": {
-        "guacdTitle": "Configurează desktopul remote",
-        "guacdBuiltin": "Desktopul remote rulează integrat în Termix, deci nu este nimic de configurat aici.",
-        "guacdIntro": "Desktopul remote este configurat să folosească propriul dvs. guacd. Verificați dacă răspunde sau indicați-i Termix unde se află.",
-        "guacdChecking": "Se caută guacd",
-        "guacdConnected": "guacd rulează la {{address}}",
-        "guacdMissing": "guacd nu răspunde la {{address}}",
-        "guacdMissingDesc": "Poți continua și să îl configurezi mai târziu. Sesiunile de desktop remote nu se vor conecta până când acesta răspunde.",
-        "guacdCheckFailed": "Nu s-a putut verifica guacd",
-        "guacdComposeTitle": "Adaugă-l în fișierul docker compose",
-        "guacdSaveAndCheck": "Salvează și verifică",
-        "guacdEnvNote": "Dacă GUACD_URL, GUACD_HOST sau GUACD_PORT sunt setate pe server, acestea au prioritate față de această setare."
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5449,24 +5415,6 @@
           "enabled": {
             "label": "Activează desktop remote",
             "description": "Permite conexiuni RDP, VNC, Telnet, RustDesk și Moonlight."
-          },
-          "useGuacd": {
-            "label": "Folosește un guacd extern",
-            "description": "Termix rulează singur RDP, VNC și Telnet. Activează această opțiune pentru a le redirecționa către propriul tău serviciu guacd. Variabila REMOTE_DESKTOP_ENGINE anulează această setare."
-          },
-          "guacdUrl": {
-            "label": "URL-ul guacd",
-            "description": "Unde ascultă guacd, sub forma host:port. Variabilele de mediu GUACD_URL, GUACD_HOST și GUACD_PORT suprascriu această setare.",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "Adrese guacd per host"
-          },
-          "hostGuacdMigrated": {
-            "label": "Adresele guacd per host au fost mutate"
-          },
-          "guacdCheck": {
-            "button": "Verifică"
           },
           "rustdeskIdServer": {
             "label": "Server RustDesk ID",

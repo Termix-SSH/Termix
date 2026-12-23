@@ -5300,7 +5300,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "Connecting to {{type}} session...",
-        "checkingGuacd": "Checking remote desktop service...",
         "requestingToken": "Requesting {{type}} connection token...",
         "openingSession": "Opening {{type}} session...",
         "negotiating": "Negotiating {{type}} handshake...",
@@ -5315,7 +5314,6 @@
         "verifyAccess": "Verify",
         "hostNotFound": "Host not found",
         "noHostSelected": "No host selected",
-        "guacdUnavailable": "The external guacd is not answering. Check that it is running, or turn off Use an external guacd in the Remote Desktop settings.",
         "credentialPromptTitle": "Log in to {{host}}",
         "credentialPromptDescription": "This host asks for a login on every connect. It is used for this session only and is not saved.",
         "connect": "Connect",
@@ -5365,7 +5363,7 @@
           "uploadFailed": "Failed to upload {{name}}",
           "uploadDisabled": "Uploads are disabled for this connection",
           "driveUnavailable": "Enable RDP drive redirection before uploading files",
-          "driveNotWritable": "Termix cannot write to the drive folder. Check RDP_DRIVE_PATH, or GUACD_DRIVE_PATH with an external guacd, and its permissions.",
+          "driveNotWritable": "Termix cannot write to the drive folder. Check RDP_DRIVE_PATH and its permissions.",
           "dropToUpload": "Drop files to upload"
         },
         "toolbar": {
@@ -5545,16 +5543,6 @@
           "kdcUrl": "Kerberos KDC address",
           "kdcUrlDesc": "Domain controller for Kerberos sign in, for accounts in Protected Users. Needs the built-in engine, the host entered by its DNS name and the domain filled in. Leave empty for NTLM.",
           "loadBalanceInfoDesc": "RD Connection Broker cookie for RDS farm load balancing (e.g. tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "guacd proxy (optional)",
-          "guacdHostname": "guacd host",
-          "guacdHostnamePlaceholder": "Global default",
-          "guacdPort": "guacd port",
-          "guacdProxyDesc": "Termix connects to this host itself. Only set a guacd server if this host should go through your own guacd instead. Leave blank to use the global setting.",
-          "guacdAdminOnly": "Only admins can change the guacd server for a host.",
-          "guacdSaveHostFirst": "Save the host first, then set its guacd server here.",
-          "guacdSave": "Save guacd server",
-          "guacdSaved": "guacd server saved",
-          "guacdSaveFailed": "Failed to save the guacd server",
           "gatewayHostname": "Gateway hostname",
           "gatewayPort": "Gateway port",
           "gatewayUsername": "Gateway username",
@@ -5737,19 +5725,6 @@
         },
         "connectionOriginMoonlightNote": "Moonlight streams go through your linked server by default, since Moonlight Web is set up there."
       },
-      "onboarding": {
-        "guacdTitle": "Set up remote desktop",
-        "guacdBuiltin": "Remote desktop runs built into Termix, so there is nothing to set up here.",
-        "guacdIntro": "Remote desktop is set to use your own guacd. Check that it answers, or point Termix at it.",
-        "guacdChecking": "Looking for guacd",
-        "guacdConnected": "guacd is running at {{address}}",
-        "guacdMissing": "guacd is not answering at {{address}}",
-        "guacdMissingDesc": "You can carry on and set it up later. Remote desktop sessions will not connect until it answers.",
-        "guacdCheckFailed": "Could not check guacd",
-        "guacdComposeTitle": "Add it to your docker compose file",
-        "guacdSaveAndCheck": "Save and check",
-        "guacdEnvNote": "If GUACD_URL, GUACD_HOST or GUACD_PORT is set on the server, that wins over this."
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5813,24 +5788,6 @@
           "enabled": {
             "label": "Enable remote desktop",
             "description": "Allow RDP, VNC, Telnet, RustDesk and Moonlight connections."
-          },
-          "useGuacd": {
-            "label": "Use an external guacd",
-            "description": "Termix runs RDP, VNC and Telnet itself. Turn this on to send them to your own guacd instead. REMOTE_DESKTOP_ENGINE overrides this."
-          },
-          "guacdUrl": {
-            "label": "guacd URL",
-            "description": "Where guacd listens, as host:port. The GUACD_URL, GUACD_HOST and GUACD_PORT environment variables override this.",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "Per-host guacd addresses"
-          },
-          "hostGuacdMigrated": {
-            "label": "Per-host guacd addresses moved"
-          },
-          "guacdCheck": {
-            "button": "Check"
           },
           "rustdeskIdServer": {
             "label": "RustDesk ID server",

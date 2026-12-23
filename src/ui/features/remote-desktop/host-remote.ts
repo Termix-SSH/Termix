@@ -4,7 +4,7 @@ import type {
   QuickConnectLogin,
 } from "@/app-api";
 
-/** A host's display settings, by guacd's names ("color-depth"). */
+/** A host's display settings, by Guacamole's names ("color-depth"). */
 export type GuacamoleConfig = Record<string, unknown>;
 
 export const PLUGIN_ID = "remote-desktop";

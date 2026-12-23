@@ -4752,7 +4752,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "Menghubungkan ke sesi {{type}}...",
-        "checkingGuacd": "Memeriksa layanan desktop jarak jauh...",
         "requestingToken": "Meminta token koneksi {{type}}...",
         "openingSession": "Membuka sesi {{type}}...",
         "negotiating": "Menegosiasikan jabat tangan {{type}}...",
@@ -4767,7 +4766,6 @@
         "verifyAccess": "Verifikasi",
         "hostNotFound": "Host tidak ditemukan",
         "noHostSelected": "Tidak ada host yang dipilih",
-        "guacdUnavailable": "guacd eksternal tidak merespons. Pastikan ia sedang berjalan, atau matikan Gunakan guacd eksternal di Pengaturan Desktop Jarak Jauh.",
         "credentialPromptTitle": "Masuk ke {{host}}",
         "credentialPromptDescription": "Host ini meminta login setiap kali terhubung. Ini hanya digunakan untuk sesi ini dan tidak disimpan.",
         "connect": "Hubungkan",
@@ -4785,7 +4783,6 @@
           "uploadFailed": "Gagal mengunggah {{name}}",
           "uploadDisabled": "Unggahan dinonaktifkan untuk koneksi ini",
           "driveUnavailable": "Aktifkan pengalihan drive RDP sebelum mengunggah file",
-          "driveNotWritable": "Termix tidak dapat menulis ke folder drive. Periksa RDP_DRIVE_PATH, atau GUACD_DRIVE_PATH dengan guacd eksternal, serta izin aksesnya.",
           "dropToUpload": "Lepaskan file untuk mengunggah"
         },
         "toolbar": {
@@ -4937,22 +4934,11 @@
           "kdcUrl": "Alamat KDC Kerberos",
           "kdcUrlDesc": "Kontroler domain untuk masuk menggunakan Kerberos, untuk akun di Pengguna Terlindungi. Memerlukan mesin bawaan, host yang dimasukkan dengan nama DNS-nya, dan domain yang diisi. Kosongkan untuk NTLM.",
           "loadBalanceInfoDesc": "Cookie RD Connection Broker untuk penyeimbangan beban peternakan RDS (mis. tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "Proxy guacd (opsional)",
-          "guacdHostname": "Host guacd",
-          "guacdHostnamePlaceholder": "Default global",
-          "guacdPort": "Port guacd",
-          "guacdProxyDesc": "Termix terhubung ke host ini secara langsung. Hanya atur server guacd jika host ini harus melalui guacd Anda sendiri. Kosongkan untuk menggunakan pengaturan global.",
-          "guacdAdminOnly": "Hanya admin yang dapat mengubah server guacd untuk host.",
-          "guacdSaveHostFirst": "Simpan host terlebih dahulu, lalu atur server guacd-nya di sini.",
-          "guacdSave": "Simpan server guacd",
-          "guacdSaved": "Server guacd disimpan",
-          "guacdSaveFailed": "Gagal menyimpan server guacd",
           "gatewayHostname": "Nama host gateway",
           "gatewayPort": "Port gateway",
           "gatewayUsername": "Nama pengguna gateway",
           "gatewayPassword": "Kata sandi gateway",
           "gatewayDomain": "Domain gateway",
-          "gatewayNote": "RD Gateway memerlukan guacd eksternal. Host dengan gateway akan mengarah ke sana jika telah diatur, baik di Pengaturan Desktop Jarak Jauh maupun di bawah Proxy guacd.",
           "remoteAppProgram": "Program RemoteApp",
           "workingDirectory": "Direktori kerja",
           "arguments": "Argumen",
@@ -4965,7 +4951,6 @@
           "disableAudio": "Nonaktifkan audio",
           "disableAudioDesc": "Bisukan semua audio dari sesi jarak jauh",
           "enableAudioInput": "Aktifkan input audio (mikrofon)",
-          "enableAudioInputDesc": "Teruskan mikrofon lokal ke sesi jarak jauh | Hanya dengan guacd eksternal",
           "wallpaper": "Wallpaper",
           "wallpaperDesc": "Tampilkan wallpaper desktop (menonaktifkan meningkatkan kinerja)",
           "theming": "Tema",
@@ -4979,13 +4964,9 @@
           "menuAnimations": "Animasi menu",
           "menuAnimationsDesc": "Aktifkan animasi pudar dan geser menu",
           "disableBitmapCaching": "Nonaktifkan penyanggaan bitmap",
-          "disableBitmapCachingDesc": "Matikan cache bitmap (dapat membantu mengatasi gangguan) | Hanya dengan guacd eksternal",
           "disableOffscreenCaching": "Nonaktifkan penyanggaan di luar layar",
-          "disableOffscreenCachingDesc": "Matikan cache offscreen | Hanya dengan guacd eksternal",
           "disableGlyphCaching": "Nonaktifkan penyanggaan glik",
-          "disableGlyphCachingDesc": "Matikan cache glyph | Hanya dengan guacd eksternal",
           "enableGfx": "Aktifkan GFX",
-          "enableGfxDesc": "Gunakan pipeline grafis RemoteFX | Hanya dengan guacd eksternal",
           "enablePrinting": "Aktifkan pencetakan",
           "enablePrintingDesc": "Alihkan printer lokal ke sesi jarak jauh",
           "enableDriveRedirection": "Aktifkan pengalihan drive",
@@ -4995,7 +4976,6 @@
           "disableUpload": "Nonaktifkan unggahan",
           "disableUploadDesc": "Cegah pengunggahan file ke sesi jarak jauh",
           "enableTouch": "Aktifkan sentuhan",
-          "enableTouchDesc": "Aktifkan penerusan input sentuh | Hanya dengan guacd eksternal",
           "consoleSession": "Sesi konsol",
           "consoleSessionDesc": "Sambungkan ke konsol (sesi 0) alih-alih sesi baru",
           "disableCopy": "Nonaktifkan salin",
@@ -5020,7 +5000,6 @@
           "telnetPort": "Port Telnet",
           "terminalType": "Jenis terminal",
           "fontName": "Nama font",
-          "fontNameDesc": "Hanya dengan guacd eksternal. Mesin bawaan menggunakan font monospace miliknya sendiri.",
           "fontSize": "Ukuran font",
           "colorScheme": "Skema warna",
           "backspaceKey": "Tombol Backspace",
@@ -5141,19 +5120,6 @@
         },
         "connectionOriginMoonlightNote": "Streaming Moonlight secara default melewati server yang terhubung, karena Moonlight Web diatur di sana."
       },
-      "onboarding": {
-        "guacdTitle": "Siapkan desktop jarak jauh",
-        "guacdBuiltin": "Remote desktop berjalan bawaan di Termix, jadi tidak ada yang perlu diatur di sini.",
-        "guacdIntro": "Desktop jarak jauh diatur untuk menggunakan guacd Anda sendiri. Pastikan ia merespons, atau arahkan Termix ke sana.",
-        "guacdChecking": "Mencari guacd",
-        "guacdConnected": "guacd sedang berjalan di {{address}}",
-        "guacdMissing": "guacd tidak merespons di {{address}}",
-        "guacdMissingDesc": "Anda dapat melanjutkan dan mengaturnya nanti. Sesi desktop jarak jauh tidak akan terhubung sampai itu merespons.",
-        "guacdCheckFailed": "Tidak dapat memeriksa guacd",
-        "guacdComposeTitle": "Tambahkan ke file docker compose Anda",
-        "guacdSaveAndCheck": "Simpan dan periksa",
-        "guacdEnvNote": "Jika GUACD_URL, GUACD_HOST, atau GUACD_PORT diatur di server, pengaturan tersebut akan mengungguli ini."
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5217,24 +5183,6 @@
           "enabled": {
             "label": "Aktifkan remote desktop",
             "description": "Izinkan koneksi RDP, VNC, Telnet, RustDesk, dan Moonlight."
-          },
-          "useGuacd": {
-            "label": "Gunakan guacd eksternal",
-            "description": "Termix menjalankan RDP, VNC, dan Telnet secara mandiri. Aktifkan ini untuk mengirimkannya ke guacd Anda sendiri sebagai gantinya. REMOTE_DESKTOP_ENGINE menimpa pengaturan ini."
-          },
-          "guacdUrl": {
-            "label": "URL guacd",
-            "description": "Di mana guacd mendengarkan, sebagai host:port. Variabel lingkungan GUACD_URL, GUACD_HOST, dan GUACD_PORT akan mengungguli ini.",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "Alamat guacd per-host"
-          },
-          "hostGuacdMigrated": {
-            "label": "Alamat guacd per-host dipindahkan"
-          },
-          "guacdCheck": {
-            "button": "Periksa"
           },
           "rustdeskIdServer": {
             "label": "Server ID RustDesk",

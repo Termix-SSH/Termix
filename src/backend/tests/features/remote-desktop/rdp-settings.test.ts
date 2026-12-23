@@ -20,7 +20,6 @@ describe("buildRdpSettings", () => {
           "ignore-cert": false,
           "color-depth": 24,
         },
-        guacdOverrides: { guacdHost: "guacd.internal" },
       }),
     ).toEqual({
       port: 3390,
@@ -28,7 +27,6 @@ describe("buildRdpSettings", () => {
       security: "nla",
       "ignore-cert": true,
       "color-depth": 24,
-      guacdHost: "guacd.internal",
     });
   });
 
@@ -38,7 +36,6 @@ describe("buildRdpSettings", () => {
         port: 3389,
         ignoreCert: false,
         guacConfig: { security: "tls" },
-        guacdOverrides: {},
       }).security,
     ).toBe("tls");
   });

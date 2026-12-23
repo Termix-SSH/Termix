@@ -4868,7 +4868,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "Ansluter till {{type}}-session...",
-        "checkingGuacd": "Kontrollerar fjärrskrivbords-tjänsten...",
         "requestingToken": "Begär {{type}}-anslutningstoken...",
         "openingSession": "Öppnar {{type}}-session...",
         "negotiating": "Förhandlar {{type}}-handshake...",
@@ -4883,7 +4882,6 @@
         "verifyAccess": "Verifiera",
         "hostNotFound": "Värd hittades inte",
         "noHostSelected": "Ingen värd vald",
-        "guacdUnavailable": "Den externa guacd svarar inte. Kontrollera att den är igång, eller stäng av Använd extern guacd i inställningarna för fjärrskrivbord.",
         "credentialPromptTitle": "Logga in på {{host}}",
         "credentialPromptDescription": "Denna värd begär inloggning vid varje anslutning. Den används endast för denna session och sparas inte.",
         "connect": "Anslut",
@@ -4901,7 +4899,6 @@
           "uploadFailed": "Misslyckades med att ladda upp {{name}}",
           "uploadDisabled": "Uppladdningar är inaktiverade för denna anslutning",
           "driveUnavailable": "Aktivera RDP-enhetsomdirigering innan du laddar upp filer",
-          "driveNotWritable": "Termix kan inte skriva till enhetsmappen. Kontrollera RDP_DRIVE_PATH, eller GUACD_DRIVE_PATH med en extern guacd, samt behörigheterna.",
           "dropToUpload": "Släpp filer för att ladda upp"
         },
         "toolbar": {
@@ -5053,22 +5050,11 @@
           "kdcUrl": "Kerberos KDC-adress",
           "kdcUrlDesc": "Domänkontrollant för Kerberos-inloggning, för konton i Skyddade användare. Kräver den inbyggda motorn, värdens DNS-namn och fältet domän ifyllt. Lämna tomt för NTLM.",
           "loadBalanceInfoDesc": "RD Connection Broker-cookie för lastbalansering av RDS-farm (t.ex. tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "guacd-proxy (valfritt)",
-          "guacdHostname": "guacd-värd",
-          "guacdHostnamePlaceholder": "Global standard",
-          "guacdPort": "guacd-port",
-          "guacdProxyDesc": "Termix ansluter direkt till denna värd. Ange en guacd-server endast om denna värd ska gå via din egen guacd. Lämna tomt för att använda den globala inställningen.",
-          "guacdAdminOnly": "Endast administratörer kan ändra guacd-servern för en värd.",
-          "guacdSaveHostFirst": "Spara värden först, ställ sedan in dess guacd-server här.",
-          "guacdSave": "Spara guacd-server",
-          "guacdSaved": "guacd-servern sparad",
-          "guacdSaveFailed": "Kunde inte spara guacd-servern",
           "gatewayHostname": "Gateway-värdnamn",
           "gatewayPort": "Gateway-port",
           "gatewayUsername": "Gateway-användarnamn",
           "gatewayPassword": "Gateway-lösenord",
           "gatewayDomain": "Gateway-domän",
-          "gatewayNote": "RD Gateway kräver en extern guacd. Värdar med en gateway ansluter till den när den är konfigurerad, antingen i inställningarna för fjärrskrivbord eller under guacd-proxy.",
           "remoteAppProgram": "RemoteApp-program",
           "workingDirectory": "Arbetskatalog",
           "arguments": "Argument",
@@ -5081,7 +5067,6 @@
           "disableAudio": "Inaktivera ljud",
           "disableAudioDesc": "Stäng av allt ljud från den fjärranslutna sessionen",
           "enableAudioInput": "Aktivera ljudinspelning (mikrofon)",
-          "enableAudioInputDesc": "Vidarebefordra lokal mikrofon till fjärrsessionen | Endast med extern guacd",
           "wallpaper": "Bakgrundsbild",
           "wallpaperDesc": "Visa skrivbordets bakgrundsbild (inaktivering förbättrar prestandan)",
           "theming": "Teman",
@@ -5095,13 +5080,9 @@
           "menuAnimations": "Menyanimeringar",
           "menuAnimationsDesc": "Aktivera bleknings- och glidanimationer för menyer",
           "disableBitmapCaching": "Inaktivera bitmappscachelagring",
-          "disableBitmapCachingDesc": "Stäng av bitmappscache (kan hjälpa mot visuella fel) | Endast med extern guacd",
           "disableOffscreenCaching": "Inaktivera cachelagring utanför skärmen",
-          "disableOffscreenCachingDesc": "Stäng av cache för avskärmad rendering | Endast med extern guacd",
           "disableGlyphCaching": "Inaktivera teckencachelagring",
-          "disableGlyphCachingDesc": "Stäng av teckencache | Endast med extern guacd",
           "enableGfx": "Aktivera GFX",
-          "enableGfxDesc": "Använd RemoteFX-grafikpipeline | Endast med extern guacd",
           "enablePrinting": "Aktivera utskrift",
           "enablePrintingDesc": "Omdirigera lokala skrivare till den fjärranslutna sessionen",
           "enableDriveRedirection": "Aktivera enhetsomdirigering",
@@ -5111,7 +5092,6 @@
           "disableUpload": "Inaktivera uppladdning",
           "disableUploadDesc": "Förhindra uppladdning av filer till den fjärranslutna sessionen",
           "enableTouch": "Aktivera pekskärm",
-          "enableTouchDesc": "Aktivera vidarebefordring av pekinsmatning | Endast med extern guacd",
           "consoleSession": "Konsolsession",
           "consoleSessionDesc": "Anslut till konsolen (session 0) istället för en ny session",
           "disableCopy": "Inaktivera kopiera",
@@ -5136,7 +5116,6 @@
           "telnetPort": "Telnet-port",
           "terminalType": "Terminaltyp",
           "fontName": "Teckensnittsnamn",
-          "fontNameDesc": "Endast med extern guacd. Den inbyggda motorerna använder sin egen monospaced typsnitt.",
           "fontSize": "Teckenstorlek",
           "colorScheme": "Färgschema",
           "backspaceKey": "Backstegstangent",
@@ -5257,19 +5236,6 @@
         },
         "connectionOriginMoonlightNote": "Moonlight-strömmar går via din länkade server som standard, eftersom Moonlight Web är konfigurerad där."
       },
-      "onboarding": {
-        "guacdTitle": "Ställ in fjärrskrivbord",
-        "guacdBuiltin": "Fjärrskrivbordet är inbyggt i Termix, så det finns inget att konfigurera här.",
-        "guacdIntro": "Fjärrskrivbord är inställt på att använda din egen guacd. Kontrollera att den svarar, eller peka ut den för Termix.",
-        "guacdChecking": "Söker efter guacd",
-        "guacdConnected": "guacd körs på {{address}}",
-        "guacdMissing": "guacd svarar inte på {{address}}",
-        "guacdMissingDesc": "Du kan fortsätta och ställa in det senare. Fjärrskrivbordssessioner kommer inte att ansluta förrän den svarar.",
-        "guacdCheckFailed": "Kunde inte kontrollera guacd",
-        "guacdComposeTitle": "Lägg till den i din docker-compose-fil",
-        "guacdSaveAndCheck": "Spara och kontrollera",
-        "guacdEnvNote": "Om GUACD_URL, GUACD_HOST eller GUACD_PORT är inställda på servern har dessa företräde framför detta."
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5333,24 +5299,6 @@
           "enabled": {
             "label": "Aktivera fjärrskrivbord",
             "description": "Tillåt RDP-, VNC-, Telnet-, RustDesk- och Moonlight-anslutningar."
-          },
-          "useGuacd": {
-            "label": "Använd en extern guacd",
-            "description": "Termix hanterar RDP, VNC och Telnet själv. Aktivera detta för att skicka dem till din egen guacd istället. REMOTE_DESKTOP_ENGINE åsidosätter detta."
-          },
-          "guacdUrl": {
-            "label": "guacd-adress",
-            "description": "Var guacd lyssnar, som värd:port. Miljövariablerna GUACD_URL, GUACD_HOST och GUACD_PORT åsidosätter detta.",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "guacd-adresser per värd"
-          },
-          "hostGuacdMigrated": {
-            "label": "guacd-adresser per värd har flyttats"
-          },
-          "guacdCheck": {
-            "button": "Kontrollera"
           },
           "rustdeskIdServer": {
             "label": "RustDesk ID-server",

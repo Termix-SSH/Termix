@@ -4,7 +4,6 @@ import { Input } from "@/components/input";
 import { FormRow } from "@/components/form-row";
 import { PasswordInput } from "@/components/password-input";
 import { Select } from "@/components/select";
-import { GuacdProxyCard } from "./GuacdProxyCard";
 import {
   ConnectionCard,
   RemoteLoginCard,
@@ -19,7 +18,6 @@ export function HostEditorRdpTab({
   form,
   setField,
   setGuacField,
-  hostId,
   credentials,
 }: HostEditorTabProps) {
   const { t } = useTranslation();
@@ -49,7 +47,6 @@ export function HostEditorRdpTab({
               />
             </SettingRow>
           </ConnectionCard>
-          <GuacdProxyCard hostId={hostId} setGuacField={setGuacField} />
           <RemoteLoginCard
             protocol="rdp"
             allowNone

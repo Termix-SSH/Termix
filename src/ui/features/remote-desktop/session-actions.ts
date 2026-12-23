@@ -39,8 +39,8 @@ export function signOutOfWindows(
 }
 
 /**
- * A guacd session says nothing about its recording once it runs, so the
- * answer that opened it has to.
+ * A linked server from before 27.1 may say it records only in the answer that
+ * opened the session.
  */
 export function recordingFromToken(answer: {
   recorded?: boolean;
@@ -49,9 +49,8 @@ export function recordingFromToken(answer: {
 }
 
 /**
- * Whether the session can be recorded from the toolbar, and a toggle. Only
- * the built-in engine can start a recording partway through. What the session
- * itself says wins over what the server answered when it opened.
+ * Whether the session can be recorded from the toolbar, and a toggle. What the
+ * session itself says wins over what the server answered when it opened.
  */
 export function useSessionRecording(
   sessionId: string | null | undefined,

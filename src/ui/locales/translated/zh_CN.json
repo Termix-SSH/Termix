@@ -4752,7 +4752,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "正在连接到 {{type}} 会话...",
-        "checkingGuacd": "正在检查远程桌面服务...",
         "requestingToken": "正在请求 {{type}} 连接令牌...",
         "openingSession": "正在打开 {{type}} 会话...",
         "negotiating": "正在协商 {{type}} 握手...",
@@ -4767,7 +4766,6 @@
         "verifyAccess": "验证",
         "hostNotFound": "未找到主机",
         "noHostSelected": "未选择主机",
-        "guacdUnavailable": "外部 guacd 无响应。请检查其是否正在运行，或在远程桌面设置中关闭“使用外部 guacd”。",
         "credentialPromptTitle": "登录到 {{host}}",
         "credentialPromptDescription": "此主机在每次连接时都要求登录。该凭据仅用于当前会话，不会保存。",
         "connect": "连接",
@@ -4785,7 +4783,6 @@
           "uploadFailed": "上传 {{name}} 失败",
           "uploadDisabled": "此连接已禁用上传",
           "driveUnavailable": "上传文件前请启用 RDP 驱动器重定向",
-          "driveNotWritable": "Termix 无法写入驱动器文件夹。请检查 RDP_DRIVE_PATH，若使用外部 guacd 则检查 GUACD_DRIVE_PATH 及其权限。",
           "dropToUpload": "拖放文件以上传"
         },
         "toolbar": {
@@ -4937,22 +4934,11 @@
           "kdcUrl": "Kerberos KDC 地址",
           "kdcUrlDesc": "用于 Kerberos 登录的域控制器，适用于受保护用户组中的账户。需要使用内置引擎，通过 DNS 名称输入主机，并填写域名。若使用 NTLM 请留空。",
           "loadBalanceInfoDesc": "用于 RDS 农场负载均衡的 RD 连接代理 cookie（例如 tsv://MS Terminal Services Plugin.1.CollectionName）",
-          "guacdProxy": "guacd 代理（可选）",
-          "guacdHostname": "guacd 主机",
-          "guacdHostnamePlaceholder": "全局默认值",
-          "guacdPort": "guacd 端口",
-          "guacdProxyDesc": "Termix 将直接连接到此主机。仅当此主机应通过您自己的 guacd 连接时才设置 guacd 服务器。留空以使用全局设置。",
-          "guacdAdminOnly": "只有管理员可以更改主机的 guacd 服务器。",
-          "guacdSaveHostFirst": "请先保存主机，然后在此处设置其 guacd 服务器。",
-          "guacdSave": "保存 guacd 服务器",
-          "guacdSaved": "guacd 服务器已保存",
-          "guacdSaveFailed": "保存 guacd 服务器失败",
           "gatewayHostname": "网关主机名",
           "gatewayPort": "网关端口",
           "gatewayUsername": "网关用户名",
           "gatewayPassword": "网关密码",
           "gatewayDomain": "网关域",
-          "gatewayNote": "RD 网关需要外部 guacd。配置了网关的主机将在远程桌面设置或 guacd 代理中设置网关时通过该网关连接。",
           "remoteAppProgram": "RemoteApp 程序",
           "workingDirectory": "工作目录",
           "arguments": "参数",
@@ -4965,7 +4951,6 @@
           "disableAudio": "禁用音频",
           "disableAudioDesc": "静音远程会话中的所有音频",
           "enableAudioInput": "启用音频输入（麦克风）",
-          "enableAudioInputDesc": "将本地麦克风转发到远程会话 | 仅限外部 guacd",
           "wallpaper": "壁纸",
           "wallpaperDesc": "显示桌面壁纸（禁用可提高性能）",
           "theming": "主题",
@@ -4979,13 +4964,9 @@
           "menuAnimations": "菜单动画",
           "menuAnimationsDesc": "启用菜单淡入淡出和滑动动画",
           "disableBitmapCaching": "禁用位图缓存",
-          "disableBitmapCachingDesc": "关闭位图缓存（可能有助于解决显示问题） | 仅限外部 guacd",
           "disableOffscreenCaching": "禁用离屏缓存",
-          "disableOffscreenCachingDesc": "关闭离屏缓存 | 仅限外部 guacd",
           "disableGlyphCaching": "禁用字形缓存",
-          "disableGlyphCachingDesc": "关闭字形缓存 | 仅限外部 guacd",
           "enableGfx": "启用 GFX",
-          "enableGfxDesc": "使用 RemoteFX 图形管道 | 仅限外部 guacd",
           "enablePrinting": "启用打印",
           "enablePrintingDesc": "将本地打印机重定向到远程会话",
           "enableDriveRedirection": "启用驱动器重定向",
@@ -4995,7 +4976,6 @@
           "disableUpload": "禁用上传",
           "disableUploadDesc": "禁止向远程会话上传文件",
           "enableTouch": "启用触摸",
-          "enableTouchDesc": "启用触摸输入转发 | 仅限外部 guacd",
           "consoleSession": "控制台会话",
           "consoleSessionDesc": "连接到控制台（会话 0）而不是新建会话",
           "disableCopy": "禁用复制",
@@ -5020,7 +5000,6 @@
           "telnetPort": "Telnet 端口",
           "terminalType": "终端类型",
           "fontName": "字体名称",
-          "fontNameDesc": "仅限外部 guacd。内置引擎使用其自身的等宽字体。",
           "fontSize": "字体大小",
           "colorScheme": "配色方案",
           "backspaceKey": "退格键",
@@ -5141,19 +5120,6 @@
         },
         "connectionOriginMoonlightNote": "默认情况下，Moonlight 流会通过您关联的服务器传输，因为 Moonlight Web 部署在该服务器上。"
       },
-      "onboarding": {
-        "guacdTitle": "设置远程桌面",
-        "guacdBuiltin": "远程桌面功能已内置于 Termix，因此此处无需任何设置。",
-        "guacdIntro": "远程桌面设置为使用您自己的 guacd。请检查其是否响应，或为 Termix 指定其地址。",
-        "guacdChecking": "正在查找 guacd",
-        "guacdConnected": "guacd 正在 {{address}} 运行",
-        "guacdMissing": "guacd 未在 {{address}} 响应",
-        "guacdMissingDesc": "您可以继续操作，稍后再进行设置。在 guacd 响应之前，远程桌面会话将无法连接。",
-        "guacdCheckFailed": "无法检查 guacd",
-        "guacdComposeTitle": "将其添加到 docker compose 文件",
-        "guacdSaveAndCheck": "保存并检查",
-        "guacdEnvNote": "如果服务器上设置了 GUACD_URL、GUACD_HOST 或 GUACD_PORT，则优先使用这些设置。"
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5217,24 +5183,6 @@
           "enabled": {
             "label": "启用远程桌面",
             "description": "允许 RDP、VNC、Telnet、RustDesk 和 Moonlight 连接。"
-          },
-          "useGuacd": {
-            "label": "使用外部 guacd",
-            "description": "Termix 自行运行 RDP、VNC 和 Telnet。开启此项以将它们发送到您自己的 guacd。REMOTE_DESKTOP_ENGINE 环境变量会覆盖此设置。"
-          },
-          "guacdUrl": {
-            "label": "guacd URL",
-            "description": "guacd 监听的地址，格式为 host:port。GUACD_URL、GUACD_HOST 和 GUACD_PORT 环境变量将覆盖此设置。",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "每台主机的 guacd 地址"
-          },
-          "hostGuacdMigrated": {
-            "label": "每台主机的 guacd 地址已迁移"
-          },
-          "guacdCheck": {
-            "button": "检查"
           },
           "rustdeskIdServer": {
             "label": "RustDesk ID 服务器",

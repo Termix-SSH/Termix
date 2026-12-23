@@ -4984,7 +4984,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "Повезивање са {{type}} сесијом...",
-        "checkingGuacd": "Провера услуге удаљеног радног стола...",
         "requestingToken": "Захтевање {{type}} токена за повезивање...",
         "openingSession": "Отварање {{type}} сесије...",
         "negotiating": "Погодовање {{type}} рукопоља...",
@@ -4999,7 +4998,6 @@
         "verifyAccess": "Потврди",
         "hostNotFound": "Домаћин није пронађен",
         "noHostSelected": "Није изабран домаћин",
-        "guacdUnavailable": "Спољни guacd не одговара. Проверите да ли ради или искључите опцију Користи спољни guacd у подешавањима Удаљене радне површи.",
         "credentialPromptTitle": "Пријавите се на {{host}}",
         "credentialPromptDescription": "Овај хост тражи пријаву при сваком повезивању. Користи се само за ову сесију и не чува се.",
         "connect": "Повезивање",
@@ -5017,7 +5015,6 @@
           "uploadFailed": "Неуспешно отпремање {{name}}",
           "uploadDisabled": "Отпремање је онемогућено за ову везу",
           "driveUnavailable": "Омогућите пренос погонa за RDP пре отпремања датотека",
-          "driveNotWritable": "Termix не може да пише у фасциклу погонa. Проверите RDP_DRIVE_PATH, односно GUACD_DRIVE_PATH ако користите спољни guacd, као и његове дозволе.",
           "dropToUpload": "Испустите датотеке за отпремање"
         },
         "toolbar": {
@@ -5169,22 +5166,11 @@
           "kdcUrl": "Kerberos KDC адреса",
           "kdcUrlDesc": "Доменски контролер за Керберос пријаву, за налоге у Protected Users. Захтева уграђени мотор, хост унет преко DNS имена и попуњен домен. Оставите празно за NTLM.",
           "loadBalanceInfoDesc": "RD Connection Broker колачић за балансирање оптерећења RDS фарма (нпр. tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "guacd прокси (опционо)",
-          "guacdHostname": "guacd домаћин",
-          "guacdHostnamePlaceholder": "Глобална подразумевана вредност",
-          "guacdPort": "guacd порт",
-          "guacdProxyDesc": "Termix се директно повезује са овим хостом. Поставите guacd сервер само ако овај хост треба да пролази кроз ваш сопствени guacd. Оставите празно да бисте користили глобалну поставку.",
-          "guacdAdminOnly": "Само администратори могу променити guacd сервер за хост.",
-          "guacdSaveHostFirst": "Прво сачувајте хост, па онда подесите његов guacd сервер овде.",
-          "guacdSave": "Сачувај guacd сервер",
-          "guacdSaved": "guacd сервер је сачуван",
-          "guacdSaveFailed": "Неуспешно чување guacd сервера",
           "gatewayHostname": "Домаћин врата",
           "gatewayPort": "Порт врата",
           "gatewayUsername": "Корисничко име врата",
           "gatewayPassword": "Лозинка врата",
           "gatewayDomain": "Домен врата",
-          "gatewayNote": "RD Gateway zahteva eksterni guacd. Hostovi sa gateway-om će se povezati na njega kada je podešen, u podešavanjima Remote Desktop-a ili pod guacd Proxy.",
           "remoteAppProgram": "RemoteApp програм",
           "workingDirectory": "Радни директоријум",
           "arguments": "Аргументи",
@@ -5197,7 +5183,6 @@
           "disableAudio": "Онемогући звук",
           "disableAudioDesc": "Искључи све звукове из удаљене сесије",
           "enableAudioInput": "Омогући улаз звука (микрофон)",
-          "enableAudioInputDesc": "Prosledi lokalni mikrofon u daljinsku sesiju | Samo sa eksternim guacd-om",
           "wallpaper": "Позадина",
           "wallpaperDesc": "Прикажи позадину радне површине (искључивање побољшава перформансе)",
           "theming": "Теме",
@@ -5211,13 +5196,9 @@
           "menuAnimations": "Анимације менија",
           "menuAnimationsDesc": "Омогући анимације блеђења и клизања менија",
           "disableBitmapCaching": "Онемогући кеширање битмапа",
-          "disableBitmapCachingDesc": "Isključi bitmap keširanje (može pomoći kod vizuelnih grešaka) | Samo sa eksternim guacd-om",
           "disableOffscreenCaching": "Онемогући кеширање ван екрана",
-          "disableOffscreenCachingDesc": "Isključi keširanje van ekrana | Samo sa eksternim guacd-om",
           "disableGlyphCaching": "Онемогући кеширање глифа",
-          "disableGlyphCachingDesc": "Isključi keširanje glifa | Samo sa eksternim guacd-om",
           "enableGfx": "Омогући GFX",
-          "enableGfxDesc": "Koristi RemoteFX grafički pipeline | Samo sa eksternim guacd-om",
           "enablePrinting": "Омогући штампање",
           "enablePrintingDesc": "Упути локалне штампаче ка удаљеној сесији",
           "enableDriveRedirection": "Омогући пресмеравање диска",
@@ -5227,7 +5208,6 @@
           "disableUpload": "Онемогући слање",
           "disableUploadDesc": "Спречи слање фајлова ка удаљеној сесији",
           "enableTouch": "Омогући додир",
-          "enableTouchDesc": "Omogući prosleđivanje dodira | Samo sa eksternim guacd-om",
           "consoleSession": "Конзолна сесија",
           "consoleSessionDesc": "Повези се на конзолу (сесија 0) уместо на нову сесију",
           "disableCopy": "Онемогући копирање",
@@ -5252,7 +5232,6 @@
           "telnetPort": "Telnet порт",
           "terminalType": "Тип терминала",
           "fontName": "Назив фонта",
-          "fontNameDesc": "Samo sa eksternim guacd-om. Ugrađeni motor koristi sopstveni monospace font.",
           "fontSize": "Величина фонта",
           "colorScheme": "Шема боја",
           "backspaceKey": "Backspace тастер",
@@ -5373,19 +5352,6 @@
         },
         "connectionOriginMoonlightNote": "Moonlight стримови по подразумеваном пролазе кроз ваш повезани сервер, јер је Moonlight Web постављен тамо."
       },
-      "onboarding": {
-        "guacdTitle": "Подесите удаљену радну површину",
-        "guacdBuiltin": "Удаљени радни сто је уграђен у Termix, па ништа није потребно подешавати овде.",
-        "guacdIntro": "Удаљена радна површина је подешена да користи ваш сопствени guacd. Проверите да ли одговара или усмерите Termix на њега.",
-        "guacdChecking": "Тражим guacd",
-        "guacdConnected": "guacd ради на {{address}}",
-        "guacdMissing": "guacd не одговара на {{address}}",
-        "guacdMissingDesc": "Можете наставити и подесити га касније. Сесије удаљене радне површине се неће повезати док не одговори.",
-        "guacdCheckFailed": "Није могуће проверити guacd",
-        "guacdComposeTitle": "Додајте га у вашу docker compose датотеку",
-        "guacdSaveAndCheck": "Сачувај и провери",
-        "guacdEnvNote": "Ако су GUACD_URL, GUACD_HOST или GUACD_PORT подешени на серверу, они имају предност над овим."
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5449,24 +5415,6 @@
           "enabled": {
             "label": "Омогући удаљени радни сто",
             "description": "Дозволи RDP, VNC, Telnet, RustDesk и Moonlight везе."
-          },
-          "useGuacd": {
-            "label": "Користи спољни guacd",
-            "description": "Termix samostalno pokreće RDP, VNC i Telnet. Uključite ovo da biste ih usmerili ka sopstvenom guacd servisu. REMOTE_DESKTOP_ENGINE pretera ovu postavku."
-          },
-          "guacdUrl": {
-            "label": "guacd URL",
-            "description": "Где guacd слуша, као host:port. GUACD_URL, GUACD_HOST и GUACD_PORT променљиве окружења прекописују ово.",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "guacd адресе по хосту"
-          },
-          "hostGuacdMigrated": {
-            "label": "guacd адресе по хосту су премештене"
-          },
-          "guacdCheck": {
-            "button": "Провери"
           },
           "rustdeskIdServer": {
             "label": "RustDesk ID сервер",

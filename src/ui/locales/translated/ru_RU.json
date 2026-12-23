@@ -5100,7 +5100,6 @@
     "remote-desktop": {
       "remoteDesktop": {
         "connecting": "Подключение к сессии {{type}}...",
-        "checkingGuacd": "Проверка службы удалённого рабочего стола...",
         "requestingToken": "Запрос токена подключения {{type}}...",
         "openingSession": "Открытие сессии {{type}}...",
         "negotiating": "Договорённость о рукопожатии {{type}}...",
@@ -5115,7 +5114,6 @@
         "verifyAccess": "Подтвердить",
         "hostNotFound": "Хост не найден",
         "noHostSelected": "Хост не выбран",
-        "guacdUnavailable": "Внешний guacd не отвечает. Убедитесь, что он запущен, или отключите опцию «Использовать внешний guacd» в настройках удалённого рабочего стола.",
         "credentialPromptTitle": "Вход в {{host}}",
         "credentialPromptDescription": "Этот хост запрашивает вход при каждом подключении. Он используется только для этой сессии и не сохраняется.",
         "connect": "Подключиться",
@@ -5133,7 +5131,6 @@
           "uploadFailed": "Не удалось загрузить {{name}}",
           "uploadDisabled": "Загрузка отключена для этого подключения",
           "driveUnavailable": "Включите перенаправление диска RDP перед загрузкой файлов",
-          "driveNotWritable": "Termix не может записать в папку диска. Проверьте RDP_DRIVE_PATH или GUACD_DRIVE_PATH (при использовании внешнего guacd) и права доступа к ним.",
           "dropToUpload": "Перетащите файлы для загрузки"
         },
         "toolbar": {
@@ -5285,22 +5282,11 @@
           "kdcUrl": "Адрес KDC Kerberos",
           "kdcUrlDesc": "Контроллер домена для входа через Kerberos, для учетных записей в группе Protected Users. Требуется встроенный движок, хост, указанный по DNS-имени, и заполненное поле домена. Оставьте пустым для NTLM.",
           "loadBalanceInfoDesc": "Cookie брокера подключений RD для балансировки нагрузки в ферме RDS (например, tsv://MS Terminal Services Plugin.1.CollectionName)",
-          "guacdProxy": "Прокси guacd (необязательно)",
-          "guacdHostname": "Хост guacd",
-          "guacdHostnamePlaceholder": "Глобальное значение по умолчанию",
-          "guacdPort": "Порт guacd",
-          "guacdProxyDesc": "Termix подключается к этому хосту напрямую. Указывайте сервер guacd только если этот хост должен проходить через ваш собственный guacd. Оставьте пустым, чтобы использовать глобальную настройку.",
-          "guacdAdminOnly": "Только администраторы могут изменить сервер guacd для хоста.",
-          "guacdSaveHostFirst": "Сначала сохраните хост, затем настройте его сервер guacd здесь.",
-          "guacdSave": "Сохранить сервер guacd",
-          "guacdSaved": "Сервер guacd сохранён",
-          "guacdSaveFailed": "Не удалось сохранить сервер guacd",
           "gatewayHostname": "Имя хоста шлюза",
           "gatewayPort": "Порт шлюза",
           "gatewayUsername": "Имя пользователя шлюза",
           "gatewayPassword": "Пароль шлюза",
           "gatewayDomain": "Домен шлюза",
-          "gatewayNote": "RD Gateway требует внешнего guacd. Хосты с шлюзом подключаются через него, если он настроен в настройках удалённого рабочего стола или в поле «Прокси guacd».",
           "remoteAppProgram": "Программа RemoteApp",
           "workingDirectory": "Рабочая директория",
           "arguments": "Аргументы",
@@ -5313,7 +5299,6 @@
           "disableAudio": "Отключить звук",
           "disableAudioDesc": "Выключить весь звук из удалённой сессии",
           "enableAudioInput": "Включить ввод звука (микрофон)",
-          "enableAudioInputDesc": "Передавать локальный микрофон в удалённую сессию | Только с внешним guacd",
           "wallpaper": "Обои",
           "wallpaperDesc": "Показывать обои рабочего стола (отключение улучшает производительность)",
           "theming": "Темизация",
@@ -5327,13 +5312,9 @@
           "menuAnimations": "Анимация меню",
           "menuAnimationsDesc": "Включить анимации затухания и скольжения меню",
           "disableBitmapCaching": "Отключить кэширование растровых изображений",
-          "disableBitmapCachingDesc": "Отключить кэширование растровых изображений (может помочь при артефактах) | Только с внешним guacd",
           "disableOffscreenCaching": "Отключить кэширование за экраном",
-          "disableOffscreenCachingDesc": "Отключить кэширование за пределами экрана | Только с внешним guacd",
           "disableGlyphCaching": "Отключить кэширование глифов",
-          "disableGlyphCachingDesc": "Отключить кэширование глифов | Только с внешним guacd",
           "enableGfx": "Включить GFX",
-          "enableGfxDesc": "Использовать графический конвейер RemoteFX | Только с внешним guacd",
           "enablePrinting": "Включить печать",
           "enablePrintingDesc": "Перенаправлять локальные принтеры в удалённую сессию",
           "enableDriveRedirection": "Включить перенаправление диска",
@@ -5343,7 +5324,6 @@
           "disableUpload": "Отключить выгрузку",
           "disableUploadDesc": "Запретить отправку файлов в удалённую сессию",
           "enableTouch": "Включить сенсорное управление",
-          "enableTouchDesc": "Включить передачу сенсорного ввода | Только с внешним guacd",
           "consoleSession": "Консольная сессия",
           "consoleSessionDesc": "Подключаться к консоли (сессия 0) вместо новой сессии",
           "disableCopy": "Отключить копирование",
@@ -5368,7 +5348,6 @@
           "telnetPort": "Порт Telnet",
           "terminalType": "Тип терминала",
           "fontName": "Имя шрифта",
-          "fontNameDesc": "Только с внешним guacd. Встроенный движок использует собственный моноширинный шрифт.",
           "fontSize": "Размер шрифта",
           "colorScheme": "Цветовая схема",
           "backspaceKey": "Клавиша Backspace",
@@ -5489,19 +5468,6 @@
         },
         "connectionOriginMoonlightNote": "По умолчанию потоки Moonlight проходят через ваш привязанный сервер, так как Moonlight Web настроен там."
       },
-      "onboarding": {
-        "guacdTitle": "Настройка удаленного рабочего стола",
-        "guacdBuiltin": "Удалённый рабочий стол встроен в Termix, поэтому здесь ничего настраивать не нужно.",
-        "guacdIntro": "Удалённый рабочий стол настроен на использование вашего собственного guacd. Убедитесь, что он отвечает, или укажите Termix путь к нему.",
-        "guacdChecking": "Поиск guacd",
-        "guacdConnected": "guacd запущен по адресу {{address}}",
-        "guacdMissing": "guacd не отвечает по адресу {{address}}",
-        "guacdMissingDesc": "Вы можете продолжить и настроить его позже. Сессии удаленного рабочего стола не будут подключаться, пока он не ответит.",
-        "guacdCheckFailed": "Не удалось проверить guacd",
-        "guacdComposeTitle": "Добавьте его в ваш файл docker compose",
-        "guacdSaveAndCheck": "Сохранить и проверить",
-        "guacdEnvNote": "Если на сервере заданы переменные GUACD_URL, GUACD_HOST или GUACD_PORT, они имеют приоритет над этим значением."
-      },
       "settings": {
         "user": {
           "colorDepth": {
@@ -5565,24 +5531,6 @@
           "enabled": {
             "label": "Включить удалённый рабочий стол",
             "description": "Разрешить подключения RDP, VNC, Telnet, RustDesk и Moonlight."
-          },
-          "useGuacd": {
-            "label": "Использовать внешний guacd",
-            "description": "Termix запускает RDP, VNC и Telnet самостоятельно. Включите эту опцию, чтобы передавать их в ваш собственный guacd. Переменная REMOTE_DESKTOP_ENGINE переопределяет эту настройку."
-          },
-          "guacdUrl": {
-            "label": "URL guacd",
-            "description": "Адрес, на котором слушает guacd, в формате host:port. Переменные окружения GUACD_URL, GUACD_HOST и GUACD_PORT переопределяют это значение.",
-            "placeholder": "guacd:4822"
-          },
-          "hostGuacd": {
-            "label": "Адреса guacd для каждого хоста"
-          },
-          "hostGuacdMigrated": {
-            "label": "Адреса guacd для каждого хоста перемещены"
-          },
-          "guacdCheck": {
-            "button": "Проверить"
           },
           "rustdeskIdServer": {
             "label": "Сервер ID RustDesk",

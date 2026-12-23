@@ -10,7 +10,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 it("discovers the sharing ID after handshake without changing the connection origin", async () => {
-  fetchId.mockResolvedValueOnce(null).mockResolvedValueOnce("guacd-id");
+  fetchId.mockResolvedValueOnce(null).mockResolvedValueOnce("session-id");
   const ready = vi.fn();
   const stop = watchGuacamoleConnectionId("connect-id", "remote", ready);
   await vi.advanceTimersByTimeAsync(500);
@@ -19,7 +19,7 @@ it("discovers the sharing ID after handshake without changing the connection ori
     "remote",
     expect.any(AbortSignal),
   );
-  expect(ready).toHaveBeenCalledExactlyOnceWith("guacd-id");
+  expect(ready).toHaveBeenCalledExactlyOnceWith("session-id");
   stop();
 });
 it("ignores a late response after disconnect or replacement", async () => {
@@ -32,7 +32,7 @@ it("ignores a late response after disconnect or replacement", async () => {
   const ready = vi.fn();
   const stop = watchGuacamoleConnectionId("old", "local", ready);
   stop();
-  resolve("old-guacd-id");
+  resolve("old-session-id");
   await vi.advanceTimersByTimeAsync(1000);
   expect(ready).not.toHaveBeenCalled();
   expect(fetchId.mock.calls[0][2].aborted).toBe(true);
