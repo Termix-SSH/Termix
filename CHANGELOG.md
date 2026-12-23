@@ -166,6 +166,7 @@
 - Search command history across all your hosts by text, host and time, then insert a command into the open terminal or copy it. Delete everything a search finds
 - Pause command history from Settings, Terminal, and delete old commands that look like they hold a password in one go
 - Copied passwords, tokens and keys leave the clipboard after 30 seconds if they are still on it. Change the time or turn it off in Settings under Account. The desktop app also keeps them out of the clipboard history
+- Termix asks before a server uses your forwarded SSH key, and shows the key and what it is for. Allow once, allow for the session or refuse. New hosts ask, and existing hosts can turn it on next to SSH agent forwarding
 
 ### Changed
 

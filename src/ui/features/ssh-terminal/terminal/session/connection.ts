@@ -7,7 +7,7 @@ import {
   QUICK_EXIT_MS,
 } from "./session-types";
 import { connectLink } from "./link";
-import { handleSocketMessage } from "./socket-messages";
+import { closeAgentQuestion, handleSocketMessage } from "./socket-messages";
 import {
   TerminalLocalEcho,
   resolveLocalEchoMode,
@@ -279,6 +279,7 @@ export function onOpen(
           rows,
           tabInstanceId: hc.instanceId,
           zmodem,
+          agentPrompts: true,
         },
       }),
     );
@@ -300,6 +301,7 @@ export function onOpen(
           tmuxAttachSession: p.tmuxAttachSession,
           tmuxReattach: s.tmuxReattach ?? undefined,
           zmodem,
+          agentPrompts: true,
         },
       }),
     );
@@ -360,6 +362,8 @@ export function onClose(s: TerminalSession, event: CloseEvent): void {
   s.inputDisposable?.dispose();
   s.inputDisposable = null;
   s.connecting = false;
+  for (const question of s.state.agentQuestions)
+    closeAgentQuestion(s, question.id);
   s.set({ isConnected: false });
   s.stopPing();
   if (s.mfaTimer) clearTimeout(s.mfaTimer);

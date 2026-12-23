@@ -1,4 +1,6 @@
-import ssh2Pkg from "ssh2";
+import ssh2Pkg, { type BaseAgent } from "ssh2";
+import { AskingAgent } from "./agent-gate.js";
+import { askInSession } from "./agent-prompts.js";
 import { MemoryAgent } from "./helpers.js";
 
 import { cleanupAuthState } from "./socket-auth.js";
@@ -182,6 +184,20 @@ export async function prepareConnectConfig(
         "SSH agent forwarding enabled (external agent)",
       );
     }
+  }
+  // A saved host's own setting counts, whatever the app sent along.
+  const saved = a.resolvedHostData?.sshOptions;
+  const ask = a.resolvedHostData
+    ? saved?.agentAsk === true
+    : a.hostConfig.sshOptions?.agentAsk !== false;
+  if (a.connectConfig.agentForward && ask) {
+    a.connectConfig.agent = new AskingAgent(
+      a.connectConfig.agent as string | BaseAgent,
+      askInSession(
+        c.sessionManager,
+        () => a.boundSessionId ?? c.currentSessionId,
+      ),
+    );
   }
   return true;
 }

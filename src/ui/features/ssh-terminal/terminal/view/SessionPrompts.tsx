@@ -15,6 +15,7 @@ import { TmuxSessionPicker } from "../TmuxSessionPicker";
 import { sendToBroadcastGroup } from "../../terminal-tools/broadcast/broadcast-store";
 import { sessionClipboard } from "../session/clipboard";
 import * as prompts from "../session/prompt-actions";
+import { AgentKeyPrompt } from "./AgentKeyPrompt";
 import { useSessionState } from "./use-session-state";
 import type { TerminalSession } from "../session/terminal-session";
 
@@ -229,6 +230,7 @@ export function SessionPrompts({
     browserCheck: s.browserCheck,
     hostKey: s.hostKey,
     tmuxPicker: s.tmuxPicker,
+    agentQuestion: s.agentQuestions[0],
     verify: asksForFactor({
       requestTab: s.accessRequestTab,
       requestKind: s.accessRequestVerify ? "verify" : undefined,
@@ -323,6 +325,16 @@ export function SessionPrompts({
           onAccept={() => prompts.answerHostKey(session, true)}
           onReject={() => prompts.answerHostKey(session, false)}
           backgroundColor={backgroundColor}
+        />
+      )}
+      {st.agentQuestion && (
+        <AgentKeyPrompt
+          key={st.agentQuestion.id}
+          question={st.agentQuestion}
+          host={hc.name || hc.ip}
+          onAnswer={(answer) =>
+            prompts.answerAgentQuestion(session, st.agentQuestion.id, answer)
+          }
         />
       )}
       {st.tmuxPicker && (

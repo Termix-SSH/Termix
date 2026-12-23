@@ -30,6 +30,7 @@ import {
   readCoreDefault,
   writeCoreDefault,
 } from "./core-columns.js";
+import { agentAskForWrite, parseSshOptions } from "../ssh-options.js";
 import { loadDefaultsIndex, levelsForHost } from "./levels.js";
 import { loadPlacement, resolveForHost } from "./materialize.js";
 import { effectiveFolderPath, isOwnValue } from "./resolve.js";
@@ -150,6 +151,11 @@ export async function applyHostDefaultsToWrite(
     readCoreDefault(key, { ...storedColumns, ...columns });
   const previous = (key: string) => readCoreDefault(key, storedColumns);
 
+  const agentAsk = agentAskForWrite(
+    columns.sshOptions,
+    storedColumns.sshOptions,
+  );
+
   const overridden: string[] = [];
   for (const info of coreCatalogEntries()) {
     const resolved = resolveForHost(info, levels, hostId);
@@ -190,6 +196,10 @@ export async function applyHostDefaultsToWrite(
       ),
     );
   }
+
+  const options = parseSshOptions(columns.sshOptions);
+  if (options.agentForwarding && options.agentAsk !== agentAsk)
+    columns.sshOptions = JSON.stringify({ ...options, agentAsk });
 
   const overrides: DefaultOverrides = { ...(before ?? {}) };
   if (sent) {

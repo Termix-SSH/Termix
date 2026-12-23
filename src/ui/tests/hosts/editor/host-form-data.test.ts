@@ -493,6 +493,25 @@ describe("terminal fields", () => {
     });
   });
 
+  it("asks before a forwarded key is used, unless the host is older", () => {
+    const saved = (sshOptions: object) => {
+      const form = createHostEditorForm({ sshOptions } as unknown as Host);
+      const { sshOptions: sent } = buildHostEditorPayload(form, sshOnly);
+      return [form.agentAsk, sent?.agentAsk];
+    };
+    expect(createHostEditorForm(null).agentAsk).toBe(true);
+    expect(saved({})).toEqual([true, undefined]);
+    expect(saved({ agentForwarding: true })).toEqual([null, undefined]);
+    expect(saved({ agentForwarding: true, agentAsk: true })).toEqual([
+      true,
+      true,
+    ]);
+    expect(saved({ agentForwarding: true, agentAsk: false })).toEqual([
+      false,
+      false,
+    ]);
+  });
+
   it("reads a host's SSH options back into the form", () => {
     const host = {
       sshOptions: { keepaliveInterval: 15, allowLegacyAlgorithms: false },

@@ -220,6 +220,8 @@ export function createHostEditorForm(host: Host | null) {
     keepaliveCountMax: sshOptions.keepaliveCountMax ?? 5,
     allowLegacyAlgorithms: sshOptions.allowLegacyAlgorithms ?? true,
     agentForwarding: sshOptions.agentForwarding ?? false,
+    // Null on a host that forwards from before Termix could ask.
+    agentAsk: sshOptions.agentAsk ?? (sshOptions.agentForwarding ? null : true),
     // Typed loosely so older SDK types still build.
     ipFamily: ((sshOptions as { ipFamily?: string }).ipFamily ?? "") as
       "" | "ipv4" | "ipv6" | "prefer-ipv4" | "prefer-ipv6",
@@ -377,6 +379,9 @@ export function buildHostEditorPayload(
             keepaliveCountMax: Number(form.keepaliveCountMax),
             allowLegacyAlgorithms: form.allowLegacyAlgorithms,
             agentForwarding: form.agentForwarding,
+            ...(form.agentForwarding && form.agentAsk !== null
+              ? { agentAsk: form.agentAsk }
+              : {}),
             ...(form.ipFamily ? { ipFamily: form.ipFamily } : {}),
             agentSocketPath: usesAgent ? form.agentSocketPath || null : null,
             agentIdentity: usesAgent ? form.agentIdentity || null : null,

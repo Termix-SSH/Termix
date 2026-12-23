@@ -1,3 +1,4 @@
+import type { AgentSignQuestion } from "../../../../../types/ssh-terminal/agent-prompts";
 import type { CSSProperties } from "react";
 import type { PluginApiClient, TranslateFn, SlotContribution } from "@/app-api";
 import type { LogEntry } from "@/types/connection-log";
@@ -108,6 +109,8 @@ export interface SessionState {
     waiting: boolean;
   } | null;
   hostKey: HostKeyPrompt | null;
+  /** Servers waiting to use the forwarded key, oldest first. */
+  agentQuestions: AgentSignQuestion[];
   tmuxPicker: TmuxSessionInfo[] | null;
   isTmuxAttached: boolean;
   linkDialog: string | null;
@@ -159,6 +162,7 @@ export const INITIAL_STATE: SessionState = {
   browserSignIn: null,
   browserCheck: null,
   hostKey: null,
+  agentQuestions: [],
   tmuxPicker: null,
   isTmuxAttached: false,
   linkDialog: null,

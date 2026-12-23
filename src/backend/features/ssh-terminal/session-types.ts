@@ -1,3 +1,4 @@
+import type { AgentPrompts } from "./agent-prompts.js";
 import type { ShellSetup } from "./shell-setup.js";
 import { type Client, type ClientChannel } from "ssh2";
 import { WebSocket } from "ws";
@@ -108,6 +109,8 @@ export interface TerminalSession {
   tmuxSessionCreated: number | null;
   /** Setting up shell integration in the new shell, while it runs. */
   shellSetup?: ShellSetup | null;
+  /** Questions about the forwarded key, once a server asked to use it. */
+  agentPrompts?: AgentPrompts;
   terminatedByOwner: boolean;
   terminationReason: string | null;
 }

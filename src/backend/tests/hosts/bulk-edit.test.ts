@@ -289,6 +289,8 @@ describe("the columns a bulk edit writes", () => {
       keepaliveCountMax: 9,
       keepaliveInterval: 30,
       agentForwarding: true,
+      // Turned on now, so the server asks before each use.
+      agentAsk: true,
     });
     expect(own).toEqual(["keepaliveInterval", "agentForwarding"]);
   });

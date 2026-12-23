@@ -53,9 +53,7 @@ export abstract class TerminalSessionStore {
   }
 
   /** Finds the owner's participant entry, if currently attached. */
-  protected getOwnerParticipant(
-    session: TerminalSession,
-  ): SessionParticipant | null {
+  getOwnerParticipant(session: TerminalSession): SessionParticipant | null {
     for (const participant of session.participants.values()) {
       if (participant.isOwner) return participant;
     }

@@ -376,6 +376,20 @@ export function SshSessionFields({ state }: { state: HostFormState }) {
         checked={form.agentForwarding}
         onChange={(on) => setField("agentForwarding", on)}
       />
+      {form.agentForwarding && (
+        <HostOnly>
+          <SwitchField
+            label={t("hosts.agentAskLabel")}
+            hint={t(
+              form.agentAsk === null
+                ? "hosts.agentAskOffNote"
+                : "hosts.agentAskDesc",
+            )}
+            checked={form.agentAsk ?? false}
+            onChange={(on) => setField("agentAsk", on)}
+          />
+        </HostOnly>
+      )}
       <DefaultsOnly settingKey="core.environmentVariables">
         <FormRow
           label={

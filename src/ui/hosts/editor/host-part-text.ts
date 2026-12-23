@@ -31,6 +31,7 @@ const LABELS: Record<string, string> = {
   keepaliveCountMax: "hosts.maxKeepaliveMisses",
   allowLegacyAlgorithms: "hosts.allowLegacyAlgorithmsLabel",
   agentForwarding: "hosts.sshAgentForwardingLabel",
+  agentAsk: "hosts.agentAskLabel",
   ipFamily: "manage.ipFamilyLabel",
   environmentVariables: "hosts.environmentVariablesLabel",
   jumpHosts: "hostEditor.goThrough",

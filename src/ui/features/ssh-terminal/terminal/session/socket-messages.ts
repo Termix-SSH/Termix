@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import type { AgentSignQuestion } from "../../../../../types/ssh-terminal/agent-prompts";
 import type { ConnectionDetails } from "@/types/connection-details";
 import type { TerminalSession } from "./terminal-session";
 import type { MfaMode, TmuxSessionInfo } from "./session-types";
@@ -32,6 +33,25 @@ const BROWSER_SIGN_IN_TIMEOUT_MS = 300000;
 export const BROWSER_CHECK_TIMEOUT_MS = 30 * 60 * 1000;
 const CHECK_REQUIRED = "_check_required";
 const CHECK_COMPLETED = "_check_completed";
+
+function onAgentQuestion(s: TerminalSession, question: AgentSignQuestion) {
+  s.set({ agentQuestions: [...s.state.agentQuestions, question] });
+  if (s.props.isVisible && !document.hidden) return;
+  const { name, ip } = s.props.hostConfig;
+  toast.info(s.t("terminal.agentPrompt.waiting", { host: name || ip }), {
+    duration: question.seconds * 1000,
+    id: question.id,
+  });
+}
+
+export function closeAgentQuestion(s: TerminalSession, id: unknown): void {
+  const { agentQuestions } = s.state;
+  if (!agentQuestions.some((question) => question.id === id)) return;
+  toast.dismiss(id as string);
+  s.set({
+    agentQuestions: agentQuestions.filter((question) => question.id !== id),
+  });
+}
 
 /** Closes the MFA prompt and stops its timer. */
 export function dismissMfaPrompt(s: TerminalSession): void {
@@ -484,6 +504,12 @@ export function handleSocketMessage(
         },
       });
       s.clearConnectTimer();
+      return;
+    case "agent_sign_request":
+      onAgentQuestion(s, msg.data as AgentSignQuestion);
+      return;
+    case "agent_sign_done":
+      closeAgentQuestion(s, msg.data?.id);
       return;
     case "sessionCreated":
       s.sessionId = msg.sessionId;

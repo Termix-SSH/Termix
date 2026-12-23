@@ -179,10 +179,25 @@ describe("NetworkSection", () => {
     expect(latest.allowLegacyAlgorithms).toBe(!legacy);
   });
 
+  it("notes that an older host's key is used without asking", () => {
+    render(
+      <Harness
+        part="session"
+        initial={{ agentForwarding: true, agentAsk: null }}
+      />,
+    );
+    expect(screen.getByText("hosts.agentAskOffNote")).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("hosts.agentAskLabel"));
+    expect(latest.agentAsk).toBe(true);
+    expect(screen.queryByText("hosts.agentAskOffNote")).toBeNull();
+  });
+
   it("edits agent forwarding and env vars", () => {
     render(<Harness part="session" />);
     fireEvent.click(screen.getByLabelText("hosts.sshAgentForwardingLabel"));
     expect(latest.agentForwarding).toBe(true);
+    expect(latest.agentAsk).toBe(true);
+    expect(screen.getByLabelText("hosts.agentAskLabel")).toBeTruthy();
 
     fireEvent.click(screen.getByText("hosts.addVariableBtn"));
     fireEvent.change(input("hostEditor.variableName"), {

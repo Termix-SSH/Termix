@@ -1,7 +1,9 @@
+import type { AgentSignAnswer } from "../../../../../types/ssh-terminal/agent-prompts";
 import type { TerminalSession } from "./terminal-session";
 import {
   clearBrowserCheck,
   clearBrowserSignIn,
+  closeAgentQuestion,
   dismissMfaPrompt,
 } from "./socket-messages";
 import { safeSignInUrl } from "../terminal-helpers";
@@ -129,6 +131,15 @@ export function answerHostKey(s: TerminalSession, accept: boolean): void {
     s.set({ isConnecting: false });
     s.setError(s.t("terminal.hostKeyRejected"));
   }
+}
+
+export function answerAgentQuestion(
+  s: TerminalSession,
+  id: string,
+  answer: AgentSignAnswer,
+): void {
+  s.send({ type: "agent_sign_answer", data: { id, answer } });
+  closeAgentQuestion(s, id);
 }
 
 export function pickTmuxSession(s: TerminalSession, name: string): void {

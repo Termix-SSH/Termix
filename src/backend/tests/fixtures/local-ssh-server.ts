@@ -8,7 +8,8 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
-import { Client, Server, utils, type SFTPWrapper } from "ssh2";
+import type { Duplex } from "node:stream";
+import { Client, Server, utils, type Connection, type SFTPWrapper } from "ssh2";
 
 const { STATUS_CODE, OPEN_MODE } = utils.sftp;
 
@@ -31,6 +32,8 @@ export interface LocalSshServer {
   commands: string[];
   /** Commands that answer this way instead of running. */
   stub: Map<RegExp, { stdout?: string; stderr?: string; code?: number }>;
+  /** A channel to the agent the last client forwarded, like a program there gets. */
+  openAgent: () => Promise<Duplex>;
   close: () => Promise<void>;
 }
 
@@ -250,6 +253,7 @@ export async function startLocalSshServer(
   const commands: string[] = [];
   const stub: LocalSshServer["stub"] = new Map();
   const clients = new Set<{ end: () => void }>();
+  let forwarding: Connection | null = null;
 
   const server = new Server({ hostKeys: [hostKey] }, (client) => {
     clients.add(client);
@@ -263,6 +267,10 @@ export async function startLocalSshServer(
         const session = acceptSession();
         session.on("env", (accept) => accept?.());
         session.on("pty", (accept) => accept?.());
+        session.on("auth-agent", (accept) => {
+          forwarding = client;
+          accept?.();
+        });
         session.on("sftp", (accept) => serveSftp(accept(), home, tmp));
         session.on("exec", (accept, _reject, info) => {
           const stream = accept();
@@ -307,6 +315,23 @@ export async function startLocalSshServer(
     port,
     commands,
     stub,
+    openAgent: () =>
+      new Promise((resolve, reject) => {
+        if (!forwarding) return reject(new Error("No agent was forwarded"));
+        // ssh2's server has no call for this one, so it borrows x11's.
+        const { _protocol: protocol } = forwarding as unknown as {
+          _protocol: Record<string, (...args: number[]) => void>;
+        };
+        const x11 = protocol.x11;
+        protocol.x11 = protocol.openssh_authAgent;
+        try {
+          forwarding.x11("", 0, (error, channel) =>
+            error ? reject(error) : resolve(channel),
+          );
+        } finally {
+          protocol.x11 = x11;
+        }
+      }),
     close: () =>
       new Promise<void>((resolve) => {
         for (const client of clients) client.end();
