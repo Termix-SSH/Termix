@@ -10,6 +10,7 @@ import { hostImportNormalizer, hostPayloadLegacy } from "./host-import.js";
 import { newSessionId, supportsMetrics } from "./helpers.js";
 import { createHealthRecorder } from "./managers/health.js";
 import { createHealthAlerts, HealthScheduler } from "./health-scheduler.js";
+import { startFailedLoginAlerts } from "./failed-logins.js";
 import { SavedUpdates } from "./widgets/updates.js";
 import type { FeatureContext } from "../types.js";
 
@@ -71,6 +72,8 @@ export async function activate(ctx: FeatureContext) {
     updates,
     recordHealth,
   });
+
+  startFailedLoginAlerts(ctx, poller);
 
   ctx.schedule.every(60_000, () => poller.cleanupInactiveViewers(), {
     id: "viewer-cleanup",

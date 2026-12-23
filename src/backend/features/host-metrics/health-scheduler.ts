@@ -189,7 +189,11 @@ export function createHealthAlerts(
               audience: { userId },
               link: { tab: "host-metrics" },
               dedupeKey: `host-metrics:health:${hostId}:${check.id}:up`,
-              context: { hostId, hostName },
+              context: {
+                hostId,
+                hostName,
+                resolvesKey: `health:${hostId}:${check.id}`,
+              },
             }
           : {
               title: `${name} is failing on ${hostName}`,
@@ -199,7 +203,11 @@ export function createHealthAlerts(
               audience: { userId },
               link: { tab: "host-metrics" },
               dedupeKey: `host-metrics:health:${hostId}:${check.id}:down`,
-              context: { hostId, hostName },
+              context: {
+                hostId,
+                hostName,
+                problemKey: `health:${hostId}:${check.id}`,
+              },
             },
       );
     } catch (error) {

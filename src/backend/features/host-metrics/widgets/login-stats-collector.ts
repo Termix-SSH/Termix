@@ -35,7 +35,7 @@ function parseLogin(line: string): LoginRecord | null {
  * The time a log line starts with. Syslog leaves out the year and the zone,
  * so the host's own offset is used and a date in the future is last year's.
  */
-function logTime(line: string, zone: string, now: Date): string {
+export function logTime(line: string, zone: string, now: Date): string {
   const iso = /^\d{4}-\d\d-\d\dT\S+/.exec(line)?.[0];
   if (iso) {
     const date = new Date(iso);
