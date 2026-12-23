@@ -5,6 +5,7 @@ import {
 } from "../../auth/user-admin-access.js";
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { RequestHandler, Router } from "express";
+import { listLoginHistory } from "../../auth/login-history.js";
 import { AuthManager } from "../../auth/auth-manager.js";
 import { isActiveAdmin } from "../../rbac/permission-manager.js";
 import { authLogger } from "../../logging/logger.js";
@@ -163,6 +164,75 @@ export function registerUserSessionRoutes(
       res.status(500).json({ error: "Failed to get sessions" });
     }
   });
+
+  /**
+   * @openapi
+   * /users/me/login-history:
+   *   get:
+   *     summary: List your own sign ins
+   *     description: The newest sign ins and failed tries on your account, with time, address, device and method.
+   *     tags:
+   *       - Users
+   *     responses:
+   *       200:
+   *         description: Sign ins, newest first.
+   *       500:
+   *         description: Failed to list sign ins.
+   */
+  router.get("/me/login-history", authenticateJWT, async (req, res) => {
+    try {
+      const { userId } = req as AuthenticatedRequest;
+      res.json({ entries: await listLoginHistory(userId) });
+    } catch (err) {
+      authLogger.error("Failed to list the login history", err);
+      res.status(500).json({ error: "Failed to list sign ins" });
+    }
+  });
+
+  /**
+   * @openapi
+   * /users/admin/{userId}/login-history:
+   *   get:
+   *     summary: List a user's sign ins (admin only)
+   *     description: The newest sign ins and failed tries on the account. Needs the right to manage sessions.
+   *     tags:
+   *       - Users
+   *     parameters:
+   *       - in: path
+   *         name: userId
+   *         required: true
+   *         schema:
+   *           type: string
+   *     responses:
+   *       200:
+   *         description: Sign ins, newest first.
+   *       403:
+   *         description: Admin access required.
+   *       404:
+   *         description: User not found.
+   *       500:
+   *         description: Failed to list sign ins.
+   */
+  router.get(
+    "/admin/:userId/login-history",
+    authenticateJWT,
+    async (req, res) => {
+      try {
+        const { userId } = req as AuthenticatedRequest;
+        if (!(await actorHas(userId, SESSIONS_MANAGE))) {
+          return res.status(403).json({ error: "Admin access required" });
+        }
+        const target = await createCurrentUserRepository().findById(
+          String(req.params.userId),
+        );
+        if (!target) return res.status(404).json({ error: "User not found" });
+        res.json({ entries: await listLoginHistory(target.id) });
+      } catch (err) {
+        authLogger.error("Failed to list a user's login history", err);
+        res.status(500).json({ error: "Failed to list sign ins" });
+      }
+    },
+  );
 
   /**
    * @openapi

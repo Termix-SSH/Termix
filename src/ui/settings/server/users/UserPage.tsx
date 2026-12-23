@@ -23,6 +23,7 @@ import {
 import type { Host } from "@/types/ui-types";
 import { hasUserAdminApi } from "../../user-admin-api";
 import { Block, Muted, PlaceBody } from "../../parts";
+import { LoginHistory } from "../LoginHistory";
 import { AccessReview } from "./AccessReview";
 import { UserAccount } from "./UserAccount";
 import { UserData } from "./UserData";
@@ -295,7 +296,15 @@ export function UserPage({
         {PluginView && (unlocked ? <PluginView user={user} /> : locked)}
         {tab === "access" && <AccessReview roles={roles} userId={user.id} />}
         {canManageSessions && tab === "sessions" && (
-          <UserSessions user={user} />
+          <>
+            <UserSessions user={user} />
+            <Block
+              title={t("settings.account.loginHistory")}
+              description={t("settings.account.loginHistoryHint")}
+            >
+              <LoginHistory userId={user.id} />
+            </Block>
+          </>
         )}
         {canManage && tab === "danger" && (
           <DeleteUser user={user} isAdmin={isAdmin} onDeleted={onDeleted} />

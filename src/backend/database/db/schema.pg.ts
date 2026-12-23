@@ -103,6 +103,24 @@ export const trustedDevices = pgTable(
   (table) => [index("idx_trusted_devices_user_id").on(table.userId)],
 );
 
+/** Sign ins and failed tries per user, capped by its repository. */
+export const loginHistory = pgTable(
+  "login_history",
+  {
+    id: serial("id").primaryKey(),
+    userId: varchar("user_id", { length: 255 })
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: text("created_at").notNull(),
+    success: boolean("success").notNull(),
+    method: text("method").notNull(),
+    ipAddress: text("ip_address").notNull(),
+    device: text("device").notNull(),
+    reason: text("reason"),
+  },
+  (table) => [index("idx_login_history_user_id").on(table.userId)],
+);
+
 /**
  * A sign-in identity from an external provider (OIDC, LDAP, GitHub, ...).
  * Replaces identifier strings like "ldap:<provider>:<id>" on users.

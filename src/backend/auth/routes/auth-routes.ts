@@ -30,6 +30,8 @@ import type {
   PluginLoginField,
   PluginSecondFactorPrompt,
 } from "../../plugins/sdk/backend.js";
+import { recordLogin } from "../login-history.js";
+import { createCurrentUserRepository } from "../../database/repositories/factory.js";
 import { isTrustedProxyAuthEnabled } from "../trusted-proxy-auth.js";
 import { LoginMethodError, type VerifiedIdentity } from "../types.js";
 import { rememberDeviceAllowed } from "../policy.js";
@@ -276,6 +278,37 @@ export async function startRedirectLogin(
   }
 }
 
+/**
+ * A wrong password on a directory login, when the name typed is that user's
+ * name here. Runs after the answer, so the time taken tells nothing.
+ */
+async function recordExternalFailure(
+  req: Request,
+  methodId: string,
+  error: unknown,
+): Promise<void> {
+  const username = req.body?.username;
+  if (!(error instanceof LoginMethodError) || error.status !== 401) return;
+  if (typeof username !== "string" || !username.trim()) return;
+  try {
+    const user = await createCurrentUserRepository().findByUsername(
+      username.trim(),
+    );
+    if (!user?.isExternal) return;
+    await recordLogin(req, user.id, {
+      methodId,
+      success: false,
+      reason: "wrong_password",
+    });
+  } catch (lookupError) {
+    authLogger.warn("Failed to note a failed login", {
+      operation: "login_history_external",
+      methodId,
+      error: lookupError,
+    });
+  }
+}
+
 /** Runs a form method and answers with a session or a second-factor step. */
 export async function verifyFormLogin(
   req: Request,
@@ -285,6 +318,7 @@ export async function verifyFormLogin(
 ): Promise<void> {
   const method = methodOr404(req, res, methodId);
   if (!method) return;
+  let identity: VerifiedIdentity | undefined;
   if (
     (method.kind !== "form" && method.kind !== "webauthn") ||
     !method.verify
@@ -293,7 +327,7 @@ export async function verifyFormLogin(
     return;
   }
   try {
-    const identity = await method.verify(req as never, instanceId);
+    identity = await method.verify(req as never, instanceId);
     await respondWithLogin(req, res, identity, {
       methodId: method.id,
       rememberMe: !!identity.rememberMe || !!req.body?.rememberMe,
@@ -303,6 +337,9 @@ export async function verifyFormLogin(
       authLogger.error("Form login failed", error, { methodId: method.id });
     }
     sendLoginError(res, error);
+    if (method.external && !identity) {
+      await recordExternalFailure(req, method.id, error);
+    }
   }
 }
 

@@ -29,6 +29,7 @@ import { useLoginMethods, useSecondFactors } from "@/plugin-host/auth-registry";
 import { hasUserAdminApi, requireUserAdminApi } from "../user-admin-api";
 import { NewApiKeyForm } from "./NewApiKeyForm";
 import { YourData } from "./YourData";
+import { LoginHistory } from "../server/LoginHistory";
 import { Sessions } from "../server/Sessions";
 import {
   Advanced,
@@ -504,6 +505,14 @@ export default function AccountPlace() {
           <Advanced>
             <NewDeviceAlert />
             <Sessions userId={info.userId} />
+            <SettingRow
+              id="account.loginHistory"
+              label={t("settings.account.loginHistory")}
+              hint={t("settings.account.loginHistoryHint")}
+              wide
+            >
+              <LoginHistory />
+            </SettingRow>
           </Advanced>
         </Block>
       )}

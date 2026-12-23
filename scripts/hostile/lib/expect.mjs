@@ -459,6 +459,34 @@ export const IN_PROCESS = {
     file: "src/backend/tests/features/secret-sources/listing.test.ts",
     test: "opens vaults, then items, then fields",
   },
+  "login.reset-code-guess": {
+    file: "src/backend/tests/users/password-reset.test.ts",
+    test: "burns a code after 5 tries, even from many addresses",
+  },
+  "login.reset-code-supply": {
+    file: "src/backend/tests/users/password-reset.test.ts",
+    test: "sends 10 codes a day at most, and does not say when it stops",
+  },
+  "login.reset-list-users": {
+    file: "src/backend/tests/auth/GHSA-vwmj-3m3c-h2r2.test.ts",
+    test: "gives the same reset answer for known, unknown and SSO users",
+  },
+  "login.time-list-users": {
+    file: "src/backend/tests/auth/login-pipeline.test.ts",
+    test: "answers in the same time for a known and an unknown name",
+  },
+  "login.hash-flood": {
+    file: "src/backend/tests/auth/passwords.test.ts",
+    test: "queues some, refuses the rest and recovers",
+  },
+  "login.history-flood": {
+    file: "src/backend/tests/database/repositories/login-history-repository.test.ts",
+    test: "keeps the good sign ins when somebody floods it with wrong tries",
+  },
+  "login.history-other-user": {
+    file: "src/backend/tests/users/routes/login-history-routes.test.ts",
+    test: "keeps other people's sign ins for session admins",
+  },
   "desktop.process-attacks": {
     file: "src/backend/tests/plugins/sandbox/desktop-fence.test.ts",
     test: "refuses the hostile suite's process attacks",

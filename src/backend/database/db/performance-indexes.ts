@@ -78,6 +78,11 @@ export const PERFORMANCE_INDEXES: PerformanceIndex[] = [
     table: "trusted_devices",
     columns: "user_id",
   },
+  {
+    name: "idx_login_history_user_id",
+    table: "login_history",
+    columns: "user_id",
+  },
   { name: "idx_api_keys_user_id", table: "api_keys", columns: "user_id" },
 
   // Credentials and folders.

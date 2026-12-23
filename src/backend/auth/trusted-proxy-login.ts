@@ -11,6 +11,7 @@ import { AuthManager } from "./auth-manager.js";
 import { parseUserAgent } from "./user-agent-parser.js";
 import type { getTrustedProxyAuthConfig } from "./trusted-proxy-auth.js";
 import { listExternalLoginMethods } from "./routes/auth-routes.js";
+import { recordLogin } from "./login-history.js";
 import { syncSharedCredentialsForUserRoles } from "./session-issuer.js";
 import { evaluateAuthPolicy } from "./policy.js";
 
@@ -120,6 +121,7 @@ export async function loginProxyUser(
     userAgent,
     success: true,
   });
+  await recordLogin(req, userRecord.id, { methodId: "proxy", success: true });
   authLogger.success("Trusted proxy login successful", {
     operation: "trusted_proxy_login",
     userId: userRecord.id,

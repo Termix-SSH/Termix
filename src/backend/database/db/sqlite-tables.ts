@@ -46,6 +46,17 @@ export const CREATE_TABLES = `
         FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
     );
 
+    CREATE TABLE IF NOT EXISTS login_history (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        created_at TEXT NOT NULL,
+        success INTEGER NOT NULL,
+        method TEXT NOT NULL,
+        ip_address TEXT NOT NULL,
+        device TEXT NOT NULL,
+        reason TEXT
+    );
+
     CREATE TABLE IF NOT EXISTS user_external_identities (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         user_id TEXT NOT NULL,

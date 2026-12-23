@@ -41,6 +41,7 @@ import { SharedHostAuthOverrideRepository } from "./shared-host-auth-override-re
 import { SharedFolderAuthOverrideRepository } from "./shared-folder-auth-override-repository.js";
 import { SharedHostSecretsRepository } from "./shared-host-secrets-repository.js";
 import { SshCredentialUsageRepository } from "./ssh-credential-usage-repository.js";
+import { LoginHistoryRepository } from "./login-history-repository.js";
 import { TrustedDeviceRepository } from "./trusted-device-repository.js";
 import { UserDataExportRepository } from "./user-data-export-repository.js";
 import { UserPreferenceRepository } from "./user-preference-repository.js";
@@ -398,6 +399,13 @@ export function createCurrentSshCredentialUsageRepository(): SshCredentialUsageR
   return new SshCredentialUsageRepository(
     createCurrentRepositoryContext(),
     createCurrentRepositoryWriteHook("ssh_credential_usage_repository_write"),
+  );
+}
+
+export function createCurrentLoginHistoryRepository(): LoginHistoryRepository {
+  return new LoginHistoryRepository(
+    createCurrentRepositoryContext(),
+    createCurrentRepositoryWriteHook("login_history_repository_write"),
   );
 }
 

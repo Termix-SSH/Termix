@@ -57,6 +57,32 @@ export async function getSessions(): Promise<{
   }
 }
 
+export interface LoginHistoryEntry {
+  id: number;
+  createdAt: string;
+  success: boolean;
+  method: string;
+  ipAddress: string;
+  device: string;
+  reason: string | null;
+}
+
+/** Sign ins and failed tries, newest first. Your own without a user id. */
+export async function getLoginHistory(
+  userId?: string,
+): Promise<LoginHistoryEntry[]> {
+  try {
+    const response = await authApi.get(
+      userId
+        ? `/users/admin/${encodeURIComponent(userId)}/login-history`
+        : "/users/me/login-history",
+    );
+    return response.data?.entries ?? [];
+  } catch (error) {
+    handleApiError(error, "list sign ins");
+  }
+}
+
 export async function revokeSession(
   sessionId: string,
 ): Promise<{ success: boolean; message: string }> {

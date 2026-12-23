@@ -38,6 +38,7 @@ export function createAuthState() {
     roles: [] as Array<{ userId: string; roleName: string }>,
     settings: new Map<string, string>(),
     audits: [] as Array<Record<string, unknown>>,
+    logins: [] as Array<Record<string, unknown>>,
     trusted: new Set<string>(),
     trustedAdded: [] as string[],
     pendingTokens: new Map<string, string>(),
@@ -251,6 +252,11 @@ export function fakeFactory(state: AuthState) {
       delete: async (key: string) => state.settings.delete(key),
     }),
     getCurrentSettingValue: (key: string) => state.settings.get(key) ?? null,
+    createCurrentLoginHistoryRepository: () => ({
+      add: async (entry: Record<string, unknown>) => {
+        state.logins.push(entry);
+      },
+    }),
     createCurrentTrustedDeviceRepository: () => ({
       deleteByUserId: async () => {},
     }),

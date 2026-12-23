@@ -122,7 +122,7 @@ export const PLACES: PlaceDef[] = [
     docs: "account",
     entries: entries(
       "account",
-      "profile password twoStep passkeys linkedLogins newDevice! sessions! apiKeys yourData deleteAccount",
+      "profile password twoStep passkeys linkedLogins newDevice! sessions! loginHistory! apiKeys yourData deleteAccount",
       {
         newDevice:
           "features.login-security.settings.user.newDeviceNotice.label|features.login-security.settings.user.newDeviceNotice.description",

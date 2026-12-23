@@ -11,6 +11,7 @@ import { authLogger } from "../logging/logger.js";
 import { loginRateLimiter } from "./login-rate-limiter.js";
 import { logAudit, getRequestMeta } from "../audit/audit-logger.js";
 import { parseUserAgent } from "./user-agent-parser.js";
+import { recordLogin } from "./login-history.js";
 import { emitInternalEvent } from "../hosts/internal-events.js";
 import {
   createCurrentSettingsRepository,
@@ -136,6 +137,10 @@ export async function issueSession(
     details: JSON.stringify({ method: options.methodId }),
     ipAddress,
     userAgent,
+    success: true,
+  });
+  await recordLogin(req, user.id, {
+    methodId: options.methodId,
     success: true,
   });
   emitInternalEvent("user_login", user.id, undefined, {

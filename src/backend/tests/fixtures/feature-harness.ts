@@ -80,6 +80,10 @@ export const mockRepositoryFactory = {
     revokeAllForUser: async () => undefined,
     clearRestrictionForUser: async () => undefined,
   }),
+  createCurrentLoginHistoryRepository: () => ({
+    add: async () => undefined,
+    deleteByUserId: async () => undefined,
+  }),
   createCurrentTrustedDeviceRepository: () => ({
     deleteByUserId: async () => undefined,
   }),

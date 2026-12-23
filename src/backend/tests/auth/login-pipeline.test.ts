@@ -1298,3 +1298,127 @@ describe("login policy", () => {
     expect(h.state.audits).toEqual([]);
   });
 });
+
+describe("login history", () => {
+  it("notes a wrong password and the login after it", async () => {
+    addUser();
+    await expect(
+      passwordLogin(
+        { username: "alice", password: "wrong" },
+        // Only express decides who the client is, never this header.
+        { "x-forwarded-for": "203.0.113.9" },
+      ),
+    ).rejects.toMatchObject({ status: 401 });
+    await passwordLogin({ username: "alice", password: PASSWORD });
+    expect(h.state.logins).toEqual([
+      expect.objectContaining({
+        userId: "u1",
+        success: false,
+        method: "password",
+        reason: "wrong_password",
+        ipAddress: "10.0.0.1",
+        device: expect.stringContaining("Firefox"),
+      }),
+      expect.objectContaining({ userId: "u1", success: true, reason: null }),
+    ]);
+  });
+
+  it("stores nothing for a name nobody has", async () => {
+    await expect(
+      passwordLogin({ username: "nobody", password: "wrong" }),
+    ).rejects.toMatchObject({ status: 401 });
+    expect(h.state.logins).toEqual([]);
+  });
+
+  it("answers in the same time for a known and an unknown name", async () => {
+    addUser();
+    const { hashPassword } = await import("../../auth/passwords.js");
+    h.state.users.get("u1")!.passwordHash = await hashPassword(PASSWORD);
+    const time = async (username: string) => {
+      const start = Date.now();
+      await passwordLogin({ username, password: "wrong" }).catch(() => {});
+      return Date.now() - start;
+    };
+    expect(await time("alice")).toBeGreaterThanOrEqual(495);
+    expect(await time("nobody")).toBeGreaterThanOrEqual(495);
+  });
+
+  it("notes a wrong code, and a login only once the code is right", async () => {
+    addUser();
+    h.state.factors.push({ userId: "u1", pluginId: "totp", factorId: "totp" });
+    const first = await passwordLogin({
+      username: "alice",
+      password: PASSWORD,
+    });
+    expect(h.state.logins).toEqual([]);
+    const temp_token = (first.body as { temp_token: string }).temp_token;
+    for (const totp_code of ["000000", TOTP_CODE]) {
+      await verifySecondFactorAndRespond(
+        fakeRequest({ body: { temp_token, totp_code } }) as never,
+        fakeResponse() as never,
+      );
+    }
+    expect(h.state.logins).toEqual([
+      expect.objectContaining({ success: false, reason: "wrong_code" }),
+      expect.objectContaining({ success: true, method: "password" }),
+    ]);
+  });
+
+  it("notes a right password on an account that is turned off", async () => {
+    addUser({
+      disabledAt: "2026-12-01T00:00:00.000Z",
+      disabledReason: "admin",
+    } as never);
+    await expect(
+      passwordLogin({ username: "alice", password: PASSWORD }),
+    ).rejects.toMatchObject({ status: 403 });
+    expect(h.state.logins).toEqual([
+      expect.objectContaining({ success: false, reason: "account_disabled" }),
+    ]);
+  });
+
+  it("notes a refused directory login only for that directory's user", async () => {
+    const { verifyFormLogin } =
+      await import("../../auth/routes/auth-routes.js");
+    const { LoginMethodError } = await import("../../auth/types.js");
+    const off = registerLoginMethod({
+      id: "ldap",
+      pluginId: "ldap",
+      labelKey: "ldap",
+      kind: "form",
+      external: true,
+      describe: async () => [],
+      verify: async () => {
+        throw new LoginMethodError("Invalid username or password", 401);
+      },
+    });
+    addUser();
+    addUser({ id: "u2", username: "bob", passwordHash: "" });
+    h.state.identities.push({
+      id: 1,
+      userId: "u2",
+      providerId: "ldap:1",
+      subject: "bob",
+      email: null,
+    });
+    for (const username of ["alice", "bob", "nobody"]) {
+      const res = fakeResponse();
+      await verifyFormLogin(
+        fakeRequest({ body: { username, password: "wrong" } }) as never,
+        res as never,
+        "ldap",
+        "1",
+      );
+      expect(res.statusCode).toBe(401);
+    }
+    off();
+    expect(h.state.logins).toEqual([
+      expect.objectContaining({
+        userId: "u2",
+        method: "ldap",
+        success: false,
+        reason: "wrong_password",
+      }),
+    ]);
+  });
+});

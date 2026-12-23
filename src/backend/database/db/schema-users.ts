@@ -91,6 +91,24 @@ export const trustedDevices = sqliteTable(
   (table) => [index("idx_trusted_devices_user_id").on(table.userId)],
 );
 
+/** Sign ins and failed tries per user, capped by its repository. */
+export const loginHistory = sqliteTable(
+  "login_history",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: text("created_at").notNull(),
+    success: integer("success", { mode: "boolean" }).notNull(),
+    method: text("method").notNull(),
+    ipAddress: text("ip_address").notNull(),
+    device: text("device").notNull(),
+    reason: text("reason"),
+  },
+  (table) => [index("idx_login_history_user_id").on(table.userId)],
+);
+
 /**
  * A sign-in identity from an external provider (OIDC, LDAP, GitHub, ...).
  * Replaces identifier strings like "ldap:<provider>:<id>" on users.

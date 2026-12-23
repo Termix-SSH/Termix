@@ -12,6 +12,7 @@ import { isTrustedProxyAuthEnabled } from "./trusted-proxy-auth.js";
 import { createCurrentUserRepository } from "../database/repositories/factory.js";
 import { getPasswordLoginStatus } from "./core-auth.js";
 import { registerLoginMethod, type LoginMethod } from "./registry.js";
+import { recordLogin } from "./login-history.js";
 import { LoginMethodError, type VerifiedIdentity } from "./types.js";
 
 /**
@@ -91,6 +92,14 @@ export async function verifyPasswordLogin(request: {
   const user = await createCurrentUserRepository().findByUsername(username);
   const isMatch = await verifyPassword(password, user?.passwordHash);
   if (!isMatch) {
+    // Written before the wait, so it does not show in the time taken.
+    if (user) {
+      await recordLogin(request as never, user.id, {
+        methodId: "password",
+        success: false,
+        reason: "wrong_password",
+      });
+    }
     await sleep(Math.max(0, startedAt + FAILED_LOGIN_MS - Date.now()));
   }
 

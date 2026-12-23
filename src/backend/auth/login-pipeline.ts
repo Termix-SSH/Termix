@@ -57,6 +57,7 @@ import {
   type PendingLogin,
   type VerifiedIdentity,
 } from "./types.js";
+import { recordLogin } from "./login-history.js";
 import { setAuthCookie, clearAuthCookie } from "./session-cookie.js";
 
 const PENDING_TTL_MS = 10 * 60 * 1000;
@@ -323,6 +324,27 @@ export async function runLogin(
 ): Promise<LoginResult> {
   const deviceType = parseUserAgent(req).type;
   const user = await resolveUser(identity, deviceType);
+  try {
+    return await loginUser(req, user, deviceType, identity, context);
+  } catch (error) {
+    if (error instanceof LoginMethodError) {
+      await recordLogin(req, user.id, {
+        methodId: context.methodId,
+        success: false,
+        reason: error.code ?? "refused",
+      });
+    }
+    throw error;
+  }
+}
+
+async function loginUser(
+  req: Request,
+  user: UserRecord,
+  deviceType: DeviceType,
+  identity: VerifiedIdentity,
+  context: LoginContext,
+): Promise<LoginResult> {
   assertAccountEnabled(user);
   assertMethodAllowedFor(user, identity, context.methodId);
 
@@ -607,6 +629,11 @@ export async function verifySecondFactorAndRespond(
       ipAddress,
       userAgent,
       success: false,
+    });
+    await recordLogin(req, user.id, {
+      methodId: lookup.pending.methodId,
+      success: false,
+      reason: "wrong_code",
     });
     return res.status(401).json({
       error: "Invalid TOTP code",

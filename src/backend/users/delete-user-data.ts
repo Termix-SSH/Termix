@@ -19,6 +19,7 @@ import {
   createCurrentSettingsRepository,
   createCurrentSharedHostSecretsRepository,
   createCurrentSshCredentialUsageRepository,
+  createCurrentLoginHistoryRepository,
   createCurrentTrustedDeviceRepository,
   createCurrentUserPreferenceRepository,
   createCurrentUserRepository,
@@ -60,6 +61,7 @@ export async function deleteUserAndRelatedData(
     await createCurrentSessionRepository().revokeAllForUser(userId);
     await createCurrentApiKeyRepository().deleteByUserId(userId);
     await createCurrentTrustedDeviceRepository().deleteByUserId(userId);
+    await createCurrentLoginHistoryRepository().deleteByUserId(userId);
 
     await createCurrentRoleRepository().removeAllRolesFromUser(userId);
     await createCurrentAuditLogRepository().anonymizeByUserId(userId);
