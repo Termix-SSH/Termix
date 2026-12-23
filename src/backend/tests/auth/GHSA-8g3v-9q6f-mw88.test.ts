@@ -15,7 +15,7 @@ vi.mock("../../logging/logger.js", () => {
   return { authLogger: log, databaseLogger: log, logger: log };
 });
 
-const { requestToken } = await import("../../auth/auth-manager.js");
+const { requestToken } = await import("../../auth/auth-request.js");
 const { createCorsMiddleware } = await import("../../http/cors-config.js");
 
 const HOST = "termix.example.com";

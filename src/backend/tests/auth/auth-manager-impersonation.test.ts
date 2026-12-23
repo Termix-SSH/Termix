@@ -72,8 +72,9 @@ vi.mock("../../audit/audit-logger.js", () => ({
   getRequestMeta: () => ({ ipAddress: "", userAgent: "" }),
 }));
 
-const { AuthManager, setPluginImpersonationCheck, allowsAdminImpersonation } =
-  await import("../../auth/auth-manager.js");
+const { AuthManager } = await import("../../auth/auth-manager.js");
+const { setPluginImpersonationCheck, allowsAdminImpersonation } =
+  await import("../../auth/admin-impersonation.js");
 const authManager = AuthManager.getInstance();
 const middleware = authManager.createAuthMiddleware();
 

@@ -74,8 +74,8 @@ vi.mock("../../crypto/system-crypto.js", () => ({
   },
 }));
 
-const { AuthManager, allowsSetupSession } =
-  await import("../../auth/auth-manager.js");
+const { AuthManager } = await import("../../auth/auth-manager.js");
+const { allowsSetupSession } = await import("../../auth/session-access.js");
 const { registerSecondFactor } = await import("../../auth/registry.js");
 const { downloadTarget, issueDownloadTicket } =
   await import("../../plugins/download-tickets.js");

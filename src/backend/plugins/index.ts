@@ -31,7 +31,7 @@ import {
   safeModeOn,
   safeModePluginIds,
 } from "./safe-mode.js";
-import { setPluginImpersonationCheck } from "../auth/auth-manager.js";
+import { setPluginImpersonationCheck } from "../auth/admin-impersonation.js";
 import { setKeybindingActionSource } from "../preferences/keybinding-validation.js";
 
 let loader: PluginLoader | null = null;

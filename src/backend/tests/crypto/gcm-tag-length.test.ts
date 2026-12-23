@@ -32,7 +32,7 @@ describe("AES-GCM tag length", () => {
   it("sets the tag length on every GCM decipher in core", () => {
     const dir = path.resolve("src/backend");
     const files = [
-      "auth/auth-manager.ts",
+      "auth/user-unlock.ts",
       "crypto/migration/dek-migration.ts",
       "crypto/field-crypto.ts",
       "crypto/system-secret-crypto.ts",
