@@ -175,7 +175,8 @@ describe("a worker that goes wrong", () => {
   it("ends alone when it uses too much memory", async () => {
     const other = await open();
     next.worker = scripted(
-      "const a = []; setInterval(() => { for (let i = 0; i < 1e5; i++) a.push({ i, more: { i } }); }, 1);",
+      // Big chunks: many small objects keep a slow runner collecting for too long
+      "const a = []; for (;;) a.push(new Array(1e5).fill(0));",
     );
     const fs = await openRemote("smb", {} as never, {});
     await expect(fs.list("/")).rejects.toThrow(
