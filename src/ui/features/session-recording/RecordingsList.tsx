@@ -24,7 +24,7 @@ import { SearchBox } from "@/components/search-box";
 import { Table, type TableColumn, type TableSort } from "@/components/table";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { Recording, RecordingSort } from "@/types/session-recording/api";
-import { formatFileSize } from "@/features/file-manager/file-manager-utils";
+import { formatBytes } from "@/lib/format";
 import { clock, typeName } from "./format";
 import { useRecordingActions } from "./use-recording-actions";
 import { useRecordings } from "./use-recordings";
@@ -223,7 +223,7 @@ export function RecordingsList({
       dim: true,
       sortValue: (recording) => recording.sizeBytes,
       cell: (recording) =>
-        recording.sizeBytes === null ? "" : formatFileSize(recording.sizeBytes),
+        recording.sizeBytes === null ? "" : formatBytes(recording.sizeBytes),
     },
   ];
   const shownColumns = isMobile
