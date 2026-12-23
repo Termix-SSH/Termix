@@ -64,26 +64,32 @@ export function LoginHistory({ userId }: { userId?: string }) {
     return <Muted>{t("settings.account.loginNone")}</Muted>;
   return (
     <div className="flex flex-col gap-2">
-      {entries.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((entry) => (
-        <ListRow
-          boxed
-          key={entry.id}
-          icon={entry.success ? <CheckIcon /> : <AlertIcon />}
-          title={new Date(entry.createdAt).toLocaleString()}
-          detail={
-            <Facts>
-              {entry.ipAddress}
-              {entry.device}
-              {methodLabel(t, entry.method)}
+      {entries.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((entry) => {
+        const facts = [
+          entry.ipAddress,
+          entry.device,
+          methodLabel(t, entry.method),
+        ];
+        return (
+          <div key={entry.id} className="flex min-w-0 flex-col gap-1">
+            <ListRow
+              boxed
+              icon={entry.success ? <CheckIcon /> : <AlertIcon />}
+              title={new Date(entry.createdAt).toLocaleString()}
+              detail={<Facts className="max-md:hidden">{facts}</Facts>}
+              end={
+                <Badge variant={entry.success ? "neutral" : "warn"}>
+                  {resultLabel(t, entry)}
+                </Badge>
+              }
+            />
+            {/* A phone has no room for these in the row. */}
+            <Facts className="flex-wrap gap-y-0 px-2 text-small text-fg-dim md:hidden">
+              {facts}
             </Facts>
-          }
-          end={
-            <Badge variant={entry.success ? "neutral" : "warn"}>
-              {resultLabel(t, entry)}
-            </Badge>
-          }
-        />
-      ))}
+          </div>
+        );
+      })}
       <Pager
         page={page}
         pages={Math.ceil(entries.length / PAGE_SIZE)}

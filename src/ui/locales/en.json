@@ -1055,7 +1055,7 @@
     "tagline": "Connect to and manage your servers from web, desktop and phone.",
     "loginTitle": "Welcome back",
     "registerTitle": "Create account",
-    "forgotPassword": "Forgot Password?",
+    "forgotPassword": "Forgot password?",
     "rememberMe": "Remember device for 30 days (includes TOTP)",
     "noAccount": "Don't have an account?",
     "hasAccount": "Already have an account?",

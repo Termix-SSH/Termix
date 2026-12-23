@@ -41,8 +41,8 @@ it("shows good and failed sign ins with address, device and method", async () =>
   ).toBeTruthy();
   expect(screen.getByText("settings.account.loginRefused")).toBeTruthy();
   expect(screen.getByText("settings.account.loginOk")).toBeTruthy();
-  expect(screen.getByText(/192\.0\.2\.3/)).toBeTruthy();
-  expect(screen.getByText(/LDAP/)).toBeTruthy();
+  expect(screen.getAllByText(/192\.0\.2\.3/)).not.toHaveLength(0);
+  expect(screen.getAllByText(/LDAP/)).not.toHaveLength(0);
   expect(getLoginHistory).toHaveBeenCalledWith("u2");
 });
 
@@ -51,11 +51,11 @@ it("pages a long list", async () => {
     Array.from({ length: 12 }, (_, index) => entry(12 - index)),
   );
   render(<LoginHistory />);
-  expect(await screen.findByText(/192\.0\.2\.12/)).toBeTruthy();
+  expect(await screen.findAllByText(/192\.0\.2\.12/)).not.toHaveLength(0);
   expect(screen.queryByText(/192\.0\.2\.1$/)).toBeNull();
   await userEvent.click(screen.getByRole("button", { name: "common.next" }));
   expect(screen.queryByText(/192\.0\.2\.12/)).toBeNull();
-  expect(screen.getByText(/192\.0\.2\.1$/)).toBeTruthy();
+  expect(screen.getAllByText(/192\.0\.2\.1$/)).not.toHaveLength(0);
 });
 
 it("says so when the list is empty or does not load", async () => {

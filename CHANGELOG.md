@@ -79,6 +79,9 @@
 - Sessions other people shared with you are listed on the Hosts page
 - Wake-on-LAN is built into the app. Wake a host that is off from its menu or from its offline view, and a job in the bottom bar says when it is up. The packet goes out from the Termix server or through another SSH host on the same network, which Docker installs usually need. The host form has the MAC address, filled in on its own when you open a terminal, and a switch to wake the host before a terminal or remote desktop connects. MAC addresses and wake settings from 26.12 carry over
 - The SBOM on a release also lists the libraries in the web app, the desktop app and the Rust parts, and SDK releases have one too
+- Password rules in Settings under Login: the shortest password allowed, and an optional check that refuses passwords known from data leaks. Only the first 5 characters of a hash leave the server, and the check is off until you turn it on
+- Password reset codes go to the account's email address when SMTP is set up. Without it they stay in the server log. The reset says first when it has to delete saved data
+- Sign in history: time, address, device, method and failed tries, for yourself in Settings under Account and for admins on the user's page
 
 ### Changed
 
@@ -306,6 +309,9 @@
 - Each FTP, WebDAV and SMB connection runs by itself with a memory limit, so a problem with one server ends only that connection and says why. A folder with more than 100,000 items is not opened
 - The page security policy no longer allows inline styles, on the web and in the desktop app
 - Diagnostics lists code that hands plain text to a script or HTML slot in the page (Trusted Types, report only)
+- New passwords need 8 characters instead of 6, or what the admin sets. Passwords people already have keep working
+- Passwords are stored with argon2id. Older ones move over by themselves at the next sign in
+- Changing your email address asks for your password, since reset codes go there
 
 ### Fixed
 
