@@ -6,6 +6,7 @@
 import crypto from "node:crypto";
 import type { Response } from "express";
 import { Worker } from "node:worker_threads";
+import { ConcurrentLimiter } from "../utils/limiter.js";
 import { runSlowPasswordJob, type SlowPasswordJob } from "./password-slow.js";
 
 const MEMORY_KIB = 19 * 1024;
@@ -32,23 +33,11 @@ export function answerIfBusy(res: Response, error: unknown): boolean {
   return true;
 }
 
-let running = 0;
-const waiting: Array<() => void> = [];
+const turns = new ConcurrentLimiter(MAX_AT_ONCE);
 
 async function inTurn<T>(work: () => Promise<T>): Promise<T> {
-  if (running < MAX_AT_ONCE) running++;
-  else {
-    if (waiting.length >= MAX_WAITING) throw new PasswordBusyError();
-    await new Promise<void>((resolve) => waiting.push(resolve));
-  }
-  try {
-    return await work();
-  } finally {
-    // Hands the turn to whoever waits, or gives it back.
-    const next = waiting.shift();
-    if (next) next();
-    else running--;
-  }
+  if (turns.pendingCount >= MAX_WAITING) throw new PasswordBusyError();
+  return turns.run(work);
 }
 
 /** Runs a job off the main thread, or here when no worker can start. */
