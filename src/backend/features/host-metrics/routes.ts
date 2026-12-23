@@ -5,10 +5,7 @@ import type {
   Response,
   Router,
 } from "express";
-import type {
-  PluginContext,
-  PluginHostShareLevel,
-} from "../../plugins/sdk/backend.js";
+import type { PluginHostShareLevel } from "../../plugins/sdk/backend.js";
 import {
   defaultLayoutFromWidgets,
   deriveEnabledWidgets,
@@ -40,9 +37,10 @@ import { sessionKey, type MetricsSessions } from "./sessions.js";
 import { MANAGER_CONNECTION, sudoPasswordOf } from "./helpers.js";
 import { registerLayoutTemplateRoutes } from "./layout-templates.js";
 import { registerTransferRoutes } from "./transfer.js";
+import type { FeatureContext } from "../types.js";
 
 export interface RouteDeps {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   log: MetricsLogger;
   poller: MetricsPoller;
   sessions: MetricsSessions;

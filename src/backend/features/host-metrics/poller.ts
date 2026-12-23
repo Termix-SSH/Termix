@@ -1,8 +1,4 @@
-import { AsyncResource } from "node:async_hooks";
-import type {
-  PluginContext,
-  PluginHostStatusEntry,
-} from "../../plugins/sdk/backend.js";
+import type { PluginHostStatusEntry } from "../../plugins/sdk/backend.js";
 import { readHostMetricsSettings } from "../../../types/host-metrics/stats-widgets.js";
 import {
   collectMetrics,
@@ -19,6 +15,8 @@ import {
   metricsConcurrencyFor,
   type MetricsState,
 } from "./state.js";
+import { runWithoutActor } from "../../plugins/actor.js";
+import type { FeatureContext } from "../types.js";
 
 const DEFAULT_METRICS_INTERVAL = 30;
 const DEFAULT_RETENTION_DAYS = 7;
@@ -53,7 +51,7 @@ interface Polled {
 }
 
 interface PollerDeps extends CollectDeps {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   log: MetricsLogger;
   repository: HostMetricsRepository;
   /** Repeating timer; tests swap it. */
@@ -77,8 +75,6 @@ export class MetricsPoller {
   private readonly inFlight = new Set<number>();
   private readonly initialRequested = new Set<number>();
   private readonly collectionState = new Map<number, CollectionState>();
-  // Made in activate, so it carries no request's actor.
-  private readonly background = new AsyncResource("host-metrics-polls");
 
   constructor(private readonly deps: PollerDeps) {}
 
@@ -259,19 +255,19 @@ export class MetricsPoller {
     };
   }
 
-  // Polls run here, not in the request that started them: a request's actor
-  // expires soon after the reply in a plugin process.
+  // A poll outlives the request that started it, so it never runs as that
+  // request's actor. Whatever needs a user names one with asUser.
   private start(hostId: number, userId: string): Promise<void> {
     this.stop(hostId, false);
     const start = Symbol();
     this.starts.set(hostId, start);
-    return this.background
-      .runInAsyncScope(() => this.startNow(hostId, userId, start))
-      .finally(() => {
+    return runWithoutActor(() => this.startNow(hostId, userId, start)).finally(
+      () => {
         if (this.starts.get(hostId) === start && !this.polled.has(hostId)) {
           this.starts.delete(hostId);
         }
-      });
+      },
+    );
   }
 
   private async startNow(
@@ -293,8 +289,7 @@ export class MetricsPoller {
     }
 
     const intervalMs = settings.intervalSeconds * 1000;
-    // One timer per host, kept in this process: core only runs schedules
-    // listed in the manifest. Spread so a fleet does not fire on the same second.
+    // One timer per host. Spread so a fleet does not fire on the same second.
     const stop = (this.deps.every ?? everyWithJitter)(
       intervalMs,
       Math.min(intervalMs * 0.2, 15_000),
@@ -400,10 +395,7 @@ export class MetricsPoller {
     this.clearSnapshot(hostId);
     const polled = this.polled.get(hostId);
     this.deps.state.authFailures.reset(hostId);
-    if (polled)
-      this.background.runInAsyncScope(() =>
-        this.scheduleInitialPoll(polled.host),
-      );
+    if (polled) runWithoutActor(() => this.scheduleInitialPoll(polled.host));
   }
 
   /** One sample for one host. Public for tests. */

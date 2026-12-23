@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { startServer, type TestServer } from "./server";
 import { createHostMetricsRepository } from "../../../features/host-metrics/repository.js";
+import { featureDbOf } from "../../fixtures/feature-context.js";
 
 let server: TestServer | undefined;
 afterEach(async () => {
@@ -11,7 +12,9 @@ afterEach(async () => {
 describe("swap history", () => {
   it("persists swap samples and exposes them through history and export/import", async () => {
     server = await startServer({ hosts: [7, 8] });
-    const repository = await createHostMetricsRepository(server.mock.ctx.db);
+    const repository = createHostMetricsRepository(
+      await featureDbOf("host-metrics", server.mock.ctx.db),
+    );
     await repository.recordSample(
       {
         hostId: 7,

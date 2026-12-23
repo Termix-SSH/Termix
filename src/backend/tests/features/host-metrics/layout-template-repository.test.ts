@@ -9,6 +9,7 @@ import {
 } from "../../../features/host-metrics/repository.js";
 import { MAX_TEMPLATES } from "../../../../types/host-metrics/layout-templates.js";
 import { pluginDir } from "./server";
+import { featureDbOf } from "../../fixtures/feature-context.js";
 
 let db: TestDb;
 let repository: HostMetricsRepository;
@@ -17,7 +18,9 @@ const values = { name: "Same name", layout: '{"columns":2,"slots":[]}' };
 beforeEach(async () => {
   db = await createTestDb(pluginDir);
   db.sqlite.exec("INSERT INTO users (id) VALUES ('user-1'), ('user-2')");
-  repository = await createHostMetricsRepository(db.database);
+  repository = createHostMetricsRepository(
+    await featureDbOf("host-metrics", db.database),
+  );
 });
 afterEach(() => db?.close());
 
@@ -145,7 +148,9 @@ describe("installed Drizzle dialect contracts (no database server)", () => {
         dialect,
         client: async <T>() => handle as T,
       };
-      const repository = await createHostMetricsRepository(database);
+      const repository = createHostMetricsRepository(
+        await featureDbOf("host-metrics", database),
+      );
       expect(await repository.createTemplate("user-1", values)).toEqual({
         id: 42,
         ...values,

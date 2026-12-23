@@ -5,7 +5,6 @@ import {
 } from "./widgets/performance-collector.js";
 import type { ServerMetrics } from "../../../types/host-metrics/metrics.js";
 import type { Client } from "ssh2";
-import type { PluginSsh } from "../../plugins/sdk/backend.js";
 import { detectHostPlatform } from "../../hosts/commands.js";
 import { collectCpuMetrics } from "./widgets/cpu-collector.js";
 import { collectMemoryMetrics } from "./widgets/memory-collector.js";
@@ -38,6 +37,7 @@ import {
   isKnownRouterOs,
   isRouterOs,
 } from "./routeros.js";
+import type { FeatureSsh } from "../ssh.js";
 
 export function isHostKeyVerificationError(error: unknown): boolean {
   return (
@@ -71,7 +71,7 @@ export type CollectedMetrics = {
 
 export interface CollectDeps {
   log: MetricsLogger;
-  ssh: PluginSsh;
+  ssh: FeatureSsh;
   state: MetricsState;
   sessions: MetricsSessions;
   collectors: CollectorRegistry;
@@ -232,7 +232,7 @@ export async function collectMetrics(
         }
       }
 
-      return await ssh.withConnection<CollectedMetrics, Client>(
+      return await ssh.withConnection(
         host,
         {
           pool: "stats",

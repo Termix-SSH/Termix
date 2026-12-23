@@ -1,6 +1,6 @@
-import { AsyncLocalStorage } from "node:async_hooks";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createFakeContext } from "../../../plugins/sdk/testing.js";
+import { getActor, runAsActor } from "../../../plugins/actor.js";
 import type { MetricsHost } from "../../../features/host-metrics/helpers.js";
 
 const collectMetrics = vi.fn();
@@ -116,16 +116,14 @@ describe("MetricsPoller", () => {
   });
 
   it("polls outside the request that registered the viewer", async () => {
-    // Stands in for the plugin process's request token store.
-    const request = new AsyncLocalStorage<string>();
     const seen: Array<string | undefined> = [];
     collectMetrics.mockImplementation(async () => {
-      seen.push(request.getStore());
+      seen.push(getActor());
       return sample;
     });
     const { poller, timers } = setup();
 
-    request.run("request-token", () =>
+    runAsActor("user-1", "request", () =>
       poller.registerViewer(7, "viewer-a", "user-1"),
     );
     await flush();
@@ -133,6 +131,53 @@ describe("MetricsPoller", () => {
     await flush();
 
     expect(seen).toEqual([undefined, undefined]);
+  });
+
+  // Issue 2213: everything after the first visit failed, because polls kept
+  // the actor of whoever's request had started host metrics.
+  it("starts polling for a later visit, whoever's request started it", async () => {
+    const seen: Array<string | undefined> = [];
+    collectMetrics.mockImplementation(async (_deps, polled) => {
+      seen.push(getActor());
+      return { ...sample, host: polled.id };
+    });
+    const { fake, poller } = runAsActor(
+      "user-1",
+      "request",
+      () => setup([7, 8]),
+      "session-that-ends",
+      { apiKeyId: "key-1", apiKeyScopes: [] },
+    );
+    const users: Array<[string, unknown]> = [];
+    const asUser = fake.ctx.asUser;
+    fake.ctx.asUser = (async (userId: string, fn: () => Promise<unknown>) => {
+      // What the real one starts from: no actor, so it always switches.
+      users.push([userId, getActor()]);
+      return asUser(userId, fn);
+    }) as typeof asUser;
+
+    runAsActor("user-1", "request", () =>
+      poller.registerViewer(7, "tab-1", "user-1"),
+    );
+    await flush();
+    poller.unregisterViewer(7, "tab-1", "user-1");
+    expect(poller.isPolling(7)).toBe(false);
+
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.now() + 3 * 60 * 60_000);
+    runAsActor("user-2", "request", () => {
+      poller.registerViewer(7, "tab-2", "user-2");
+      poller.registerViewer(8, "tab-3", "user-2");
+    });
+    await flush();
+
+    expect(poller.isPolling(7)).toBe(true);
+    expect(poller.isPolling(8)).toBe(true);
+    expect(poller.getMetrics(8)?.data).toMatchObject({ host: 8 });
+    expect(seen).toEqual([undefined, undefined, undefined]);
+    expect(users.map(([, actor]) => actor)).toEqual(users.map(() => undefined));
+    expect(users.map(([userId]) => userId)).toContain("user-2");
+    poller.dispose();
   });
 
   it("polls from the first viewer and reports a working login", async () => {

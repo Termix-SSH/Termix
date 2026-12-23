@@ -12,6 +12,7 @@ import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as manifestJson } from "../../../features/host-metrics/manifest.js";
 import { migrations } from "../../../features/host-metrics/migrations.js";
 import { featureDir } from "../shared/feature-dir.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
 export const pluginDir = featureDir("host-metrics", migrations);
 export const manifest = manifestJson as unknown as PluginManifest;
@@ -96,7 +97,7 @@ export async function startServer(
 
   const { activate } =
     await import("../../../features/host-metrics/activate.js");
-  await activate(mock.ctx);
+  await activate(await featureContextOf(mock));
 
   const app = express();
   app.use(express.json());

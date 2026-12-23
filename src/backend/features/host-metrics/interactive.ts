@@ -1,8 +1,5 @@
 import { Client, type ConnectConfig } from "ssh2";
-import type {
-  PluginSsh,
-  PluginSshPromptChannel,
-} from "../../plugins/sdk/backend.js";
+import type { PluginSshPromptChannel } from "../../plugins/sdk/backend.js";
 import {
   connectionLog,
   newSessionId,
@@ -15,6 +12,7 @@ import {
   hostKeyRefusalText,
   isHostKeyRefusal,
 } from "../shared/host-key-refusal.js";
+import type { FeatureSsh } from "../ssh.js";
 
 const CONNECT_TIMEOUT_MS = 60_000;
 const TOTP_TTL_MS = 180_000;
@@ -25,7 +23,7 @@ type StartResult =
   | { status: 400 | 401 | 409 | 500; body: Record<string, unknown> };
 
 export interface InteractiveDeps {
-  ssh: PluginSsh;
+  ssh: FeatureSsh;
   sessions: MetricsSessions;
   log: MetricsLogger;
   registerViewer: (hostId: number, sessionId: string, userId: string) => void;

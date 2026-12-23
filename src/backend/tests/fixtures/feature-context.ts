@@ -4,24 +4,31 @@
  */
 
 import type { MockPluginContext } from "../../plugins/sdk/testing.js";
+import type { PluginDatabase } from "../../plugins/sdk/backend.js";
 import { buildTable } from "../../plugins/sdk/table-builder.js";
 import type { PortableDatabase } from "../../database/repositories/database-context.js";
-import type { FeatureContext } from "../../features/types.js";
+import type { FeatureContext, FeatureDatabase } from "../../features/types.js";
+
+export async function featureDbOf(
+  featureId: string,
+  db: PluginDatabase,
+): Promise<FeatureDatabase> {
+  const client = await db.client<PortableDatabase>().catch(() => null);
+  return {
+    dialect: db.dialect,
+    persist: () => db.persist(),
+    define: (definition) => buildTable(featureId, definition) as never,
+    client: () => client as PortableDatabase,
+  };
+}
 
 export async function featureContextOf(
   mock: Pick<MockPluginContext, "ctx">,
 ): Promise<FeatureContext> {
   const { ctx } = mock;
-  const client = await ctx.db.client<PortableDatabase>().catch(() => null);
   return {
     ...ctx,
     id: ctx.pluginId,
-    db: {
-      dialect: ctx.db.dialect,
-      persist: ctx.db.persist,
-      define: (definition: Parameters<typeof buildTable>[1]) =>
-        buildTable(ctx.pluginId, definition),
-      client: () => client,
-    },
+    db: await featureDbOf(ctx.pluginId, ctx.db),
   } as unknown as FeatureContext;
 }

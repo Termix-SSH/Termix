@@ -1,4 +1,4 @@
-import type { PluginServices } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import type { MetricsLogger } from "./log.js";
 
 const COLLECTORS_SERVICE = "host-metrics.collectors";
@@ -17,7 +17,10 @@ interface MetricsCollectorV1 {
 
 export class CollectorRegistry {
   constructor(
-    private readonly services: PluginServices,
+    private readonly services: Pick<
+      FeatureContext["services"],
+      "get" | "providers"
+    >,
     private readonly log: MetricsLogger,
   ) {}
 

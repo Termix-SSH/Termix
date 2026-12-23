@@ -1,10 +1,8 @@
-import type {
-  PluginContext,
-  PluginOperationContext,
-} from "../../plugins/sdk/backend.js";
+import type { PluginOperationContext } from "../../plugins/sdk/backend.js";
 import { dashboardHealth, parseChecks } from "./managers/health.js";
 import type { RunOnHost } from "./managers/types.js";
 import type { HostMetricsRepository } from "./repository.js";
+import type { FeatureContext } from "../types.js";
 
 function requireHost(context: PluginOperationContext): number {
   if (context.hostId === undefined) throw new Error("This needs a host");
@@ -13,7 +11,7 @@ function requireHost(context: PluginOperationContext): number {
 
 /** Everything Host Metrics offers to the rest of Termix. */
 export function registerOperations(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   runOnHost: RunOnHost,
   repository: HostMetricsRepository,
 ): void {

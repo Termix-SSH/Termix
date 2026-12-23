@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { startServer, type TestServer } from "./server";
+import { featureDbOf } from "../../fixtures/feature-context.js";
 
 let server: TestServer | null = null;
 
@@ -349,8 +350,8 @@ describe("health checks", () => {
     });
     const { createHostMetricsRepository } =
       await import("../../../features/host-metrics/repository.js");
-    const repository = await createHostMetricsRepository(
-      server.mock.ctx.db as never,
+    const repository = createHostMetricsRepository(
+      await featureDbOf("host-metrics", server.mock.ctx.db),
     );
     // Below the minimum, so the default is stored.
     expect(await repository.listAllChecks()).toEqual([

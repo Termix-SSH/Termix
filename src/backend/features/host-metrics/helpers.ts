@@ -1,8 +1,9 @@
 import { randomBytes } from "node:crypto";
-import type { PluginSsh, PluginSshHost } from "../../plugins/sdk/backend.js";
+import type { FeatureSsh } from "../ssh.js";
+import type { SshConnectHost } from "../../hosts/connect/types.js";
 
 /** A host as ctx.ssh.resolveHost returns it, with the fields polling reads. */
-export type MetricsHost = PluginSshHost & {
+export type MetricsHost = SshConnectHost & {
   userId: string;
   name?: string | null;
   connectionType?: string | null;
@@ -19,7 +20,7 @@ export type MetricsHost = PluginSshHost & {
  */
 export async function supportsMetrics(
   host: Pick<MetricsHost, "connectionType" | "enableSsh" | "authType">,
-  ssh: Pick<PluginSsh, "supportsBackground">,
+  ssh: Pick<FeatureSsh, "supportsBackground">,
   hasSession: () => boolean = () => false,
 ): Promise<boolean> {
   const connectionType = host.connectionType || "ssh";
