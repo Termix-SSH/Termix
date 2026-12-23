@@ -41,6 +41,7 @@ RUN npm cache clean --force && \
     TERMIX_RUNTIME_BASE_PATH=true NODE_OPTIONS="--max-old-space-size=3072" npm run build && \
     rm -rf dist/backend dist/plugins && \
     find dist -name "*.map" -delete && \
+    node scripts/brotli-assets.mjs dist/assets && \
     find dist/assets -type f \( -name "*.js" -o -name "*.css" -o -name "*.mjs" \) -exec gzip -n -9 {} +
 
 # Stage 3: Build backend
@@ -133,7 +134,7 @@ ENV DATA_DIR=/app/data \
 ARG SOURCE_DATE_EPOCH
 RUN if [ -n "$SOURCE_DATE_EPOCH" ]; then cp /etc/apt/sources.list.d/debian.sources /tmp/debian.sources && snap=$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y%m%dT%H%M%SZ) && sed -i -e "s|http://deb.debian.org/debian-security|http://snapshot.debian.org/archive/debian-security/$snap|" -e "s|http://deb.debian.org/debian|http://snapshot.debian.org/archive/debian/$snap|" /etc/apt/sources.list.d/debian.sources; fi && \
     apt-get -o Acquire::Check-Valid-Until=false -o Acquire::Retries=5 update && \
-    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libatomic1 nginx openssl ca-certificates iputils-ping nftables && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libatomic1 nginx libnginx-mod-http-brotli-static openssl ca-certificates iputils-ping nftables && \
     update-ca-certificates && \
     command -v setpriv >/dev/null && \
     rm -rf /var/lib/apt/lists/* && \
@@ -155,6 +156,8 @@ RUN if [ -n "$SOURCE_DATE_EPOCH" ]; then cp /etc/apt/sources.list.d/debian.sourc
 
 COPY docker/nginx.conf /app/nginx/nginx.conf.template
 COPY docker/nginx-https.conf /app/nginx/nginx-https.conf.template
+# Directives only this image's nginx has, included by the two templates.
+COPY docker/nginx-image/ /app/nginx/
 
 COPY --chown=node:node --from=frontend-builder /app/dist /app/html
 

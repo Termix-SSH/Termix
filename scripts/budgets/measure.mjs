@@ -188,6 +188,9 @@ async function main() {
   });
   const context = await browser.newContext({
     viewport: { width: 1920, height: 1080 },
+    // Chromium asks localhost for brotli, but a plain HTTP install gets gzip,
+    // the larger of the two, so that is what the first load budget counts.
+    extraHTTPHeaders: { "Accept-Encoding": "gzip" },
   });
   const page = await context.newPage();
   openPage = page;
