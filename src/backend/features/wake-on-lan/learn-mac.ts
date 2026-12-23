@@ -8,7 +8,7 @@ import { touchHost } from "../../database/routes/host-plugin-settings.js";
 import { powerShellCommand } from "../../hosts/commands.js";
 import { hostLock } from "../../hosts/locks.js";
 import { runExec, type ExecClient } from "../../hosts/connect/run-exec.js";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import type { Waker } from "./waker.js";
 
 const EXEC = { timeoutMs: 10_000, maxOutputBytes: 4096 };
@@ -50,7 +50,7 @@ export function pickMac(output: string): string | null {
 
 export type LearnMac = (hostId: number, client: ExecClient) => Promise<void>;
 
-export function createMacLearner(ctx: PluginContext, waker: Waker): LearnMac {
+export function createMacLearner(ctx: FeatureContext, waker: Waker): LearnMac {
   const tried = new Set<number>();
   return async (hostId, client) => {
     if (tried.has(hostId)) return;

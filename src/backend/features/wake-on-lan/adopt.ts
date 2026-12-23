@@ -12,7 +12,7 @@ import {
   createCurrentHostResolutionRepository,
   createCurrentPluginSettingsRepository,
 } from "../../database/repositories/factory.js";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import { broadcastFor, EVERYONE } from "./magic-packet.js";
 import { devices } from "./tables.js";
 
@@ -77,7 +77,7 @@ export function mergeOldValues(
 }
 
 /** Runs on every start until it got through once. */
-export async function mergeOldSettings(ctx: PluginContext): Promise<void> {
+export async function mergeOldSettings(ctx: FeatureContext): Promise<void> {
   if (await ctx.kv.get(DONE_KEY)) return;
   const { isLinkedDesktop } = await import("../../plugins/manage.js");
   // Its server merges them and syncs the result.
@@ -91,11 +91,10 @@ export async function mergeOldSettings(ctx: PluginContext): Promise<void> {
   )) {
     configs.set(Number(row.scopeId), desktopConfig(row.value));
   }
-  /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-  const db = (await ctx.db.client()) as any;
-  const saved: OldDevice[] = await db
+  const saved = await ctx.db
+    .client()
     .select()
-    .from(await ctx.db.define(devices));
+    .from(ctx.db.define<OldDevice>(devices));
   const byHost = new Map(saved.map((row) => [row.hostId, row]));
   const macs = await ctx.settings.listHostValues<unknown>("macAddress");
   const hosts = createCurrentHostResolutionRepository();

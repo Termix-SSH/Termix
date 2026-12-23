@@ -1,5 +1,5 @@
-import type { Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import { readCoreSetting } from "../../plugins/settings.js";
+import type { FeatureContext } from "../types.js";
 import { createAnnouncements, REFRESH_MS } from "./announcements.js";
 import { TOPIC_ALERT_FIRED, createHub } from "./hub.js";
 import { readSmtp, sendMail } from "./mail.js";
@@ -30,7 +30,7 @@ export function parseAllowlist(raw: unknown): string[] {
   }
 }
 
-export async function activate(ctx: PluginContext) {
+export async function activate(ctx: FeatureContext) {
   const repository = await createAlertsRepository(ctx.db, ctx.secrets);
   const stream = createAlertStream();
   ctx.disposables.add(() => stream.closeAll());
@@ -38,7 +38,7 @@ export async function activate(ctx: PluginContext) {
   const senders: SenderDeps = {
     fetch: ctx.fetch,
     privateAllowlist: async () =>
-      parseAllowlist(await ctx.settings.readCore(PRIVATE_ALLOWLIST_KEY)),
+      parseAllowlist(await readCoreSetting(PRIVATE_ALLOWLIST_KEY)),
     smtp: () => readSmtp(ctx),
     sendMail,
   };
@@ -72,7 +72,7 @@ export async function activate(ctx: PluginContext) {
   );
   registerOperations(ctx, repository);
 
-  registerRoutes(ctx.http.router<Router>(), {
+  registerRoutes(ctx.http.router(), {
     ctx,
     repository,
     stream,

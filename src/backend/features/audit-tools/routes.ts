@@ -1,6 +1,5 @@
 import { once } from "node:events";
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { isRedactedSecret } from "../../plugins/sdk/settings.js";
 import { createCurrentAuditLogRepository } from "../../database/repositories/factory.js";
 import {
@@ -37,7 +36,7 @@ const EXPORT_BATCH = 500;
 export function registerRoutes(
   router: Router,
   ctx: FeatureContext,
-  rbac: PluginContext["rbac"],
+  rbac: FeatureContext["rbac"],
   forwarder: Forwarder,
   savedSettings: () => Promise<CollectorSettings>,
 ): void {

@@ -1,8 +1,8 @@
 import type { Request, Response, Router } from "express";
 import { jobs } from "../../jobs/jobs.js";
 import type { JobHandle } from "../../jobs/types.js";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { hostStatus } from "../../plugins/host-status-provider.js";
+import type { FeatureContext } from "../types.js";
 import { WAIT_MS, WakeError, type Waker } from "./waker.js";
 
 const CHECK_MS = 4_000;
@@ -12,7 +12,7 @@ const CHECK_MS = 4_000;
  * bottom bar. Waking the same host again while it runs sends another packet.
  */
 export function createWakeJobs(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   waker: Waker,
   { checkMs = CHECK_MS, waitMs = WAIT_MS } = {},
 ) {
@@ -101,7 +101,7 @@ export function createWakeJobs(
 
 export function registerRoutes(
   router: Router,
-  ctx: PluginContext,
+  ctx: FeatureContext,
   wakes: ReturnType<typeof createWakeJobs>,
 ): void {
   /**

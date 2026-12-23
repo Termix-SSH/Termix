@@ -1,7 +1,5 @@
-import type {
-  PluginContext,
-  PluginNotificationSeverity,
-} from "../../plugins/sdk/backend.js";
+import type { PluginNotificationSeverity } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 
 const SEVERITIES = ["info", "success", "warning", "critical"];
 
@@ -9,7 +7,7 @@ interface Unread {
   unreadCount: (userId: string) => Promise<number>;
 }
 
-function actor(ctx: PluginContext): string {
+function actor(ctx: FeatureContext): string {
   const userId = ctx.currentActor();
   if (!userId) throw new Error("This needs a user");
   return userId;
@@ -17,7 +15,7 @@ function actor(ctx: PluginContext): string {
 
 /** Alerts as actions, so a rule or rollout can tell the user something. */
 export function registerOperations(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   repository: Unread,
 ): void {
   if (typeof ctx.operations?.register !== "function") return;

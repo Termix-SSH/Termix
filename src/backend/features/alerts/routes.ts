@@ -1,5 +1,4 @@
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import {
   CHANNEL_TYPES,
   CREATABLE_CHANNEL_TYPES,
@@ -10,6 +9,7 @@ import {
   type PushPlatform,
   type Severity,
 } from "../../../types/alerts/types.js";
+import type { FeatureContext } from "../types.js";
 import type { Announcements } from "./announcements.js";
 import { deliverToChannels } from "./hub.js";
 import type { AlertsRepository } from "./repository.js";
@@ -26,14 +26,14 @@ function forBrowser(channel: ChannelDetail | null) {
 }
 
 interface RouteDeps {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   repository: AlertsRepository;
   stream: AlertStream;
   senders: SenderDeps;
   announcements: Announcements;
 }
 
-function actor(ctx: PluginContext): string {
+function actor(ctx: FeatureContext): string {
   // Core's plugin router authenticates every request and runs it as that user.
   return ctx.currentActor() as string;
 }
@@ -582,7 +582,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
         body: "This is a test alert from Termix.",
         severity: "info",
         category: "alerts.test",
-        source: ctx.pluginId,
+        source: ctx.id,
         context: { sourceName: "Test", triggerType: "test" },
       },
       senders,

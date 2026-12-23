@@ -3,7 +3,6 @@ import {
   createCurrentPluginSettingsRepository,
 } from "../../database/repositories/factory.js";
 import { onSettingsValidate } from "../../plugins/settings.js";
-import { pluginContextFor } from "../plugin-context.js";
 import type { FeatureContext } from "../types.js";
 import {
   checkSettings,
@@ -69,12 +68,6 @@ export async function start(ctx: FeatureContext): Promise<void> {
     "settings check",
   );
 
-  registerRoutes(
-    ctx.http.router(),
-    ctx,
-    pluginContextFor(ctx).rbac,
-    forwarder,
-    savedSettings,
-  );
+  registerRoutes(ctx.http.router(), ctx, ctx.rbac, forwarder, savedSettings);
   forwarder.start();
 }

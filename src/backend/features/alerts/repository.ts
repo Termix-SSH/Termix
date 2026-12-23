@@ -8,10 +8,7 @@ import {
   lt,
   sql,
 } from "drizzle-orm";
-import type {
-  PluginDatabase,
-  PluginSecrets,
-} from "../../plugins/sdk/backend.js";
+import type { PluginSecrets } from "../../plugins/sdk/backend.js";
 import {
   CHANNEL_TYPES,
   isSeverity,
@@ -24,6 +21,7 @@ import {
   type DeliveryResult,
   type Severity,
 } from "../../../types/alerts/types.js";
+import type { FeatureDatabase, FeatureTable } from "../types.js";
 import {
   channels as channelsDef,
   dismissed as dismissedDef,
@@ -31,13 +29,50 @@ import {
   rules as rulesDef,
 } from "./tables.js";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-// Tables come from ctx.db.define, which the SDK hands back untyped, and the
-// drizzle handle is the server's own. Typed at this module's edge instead.
-type Table = any;
-type Drizzle = any;
-type Row = Record<string, any>;
-/* eslint-enable @typescript-eslint/no-explicit-any */
+interface ChannelRow {
+  id: number;
+  userId: string;
+  name: string;
+  type: string;
+  config: string | null;
+  enabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface ItemRow {
+  id: number;
+  userId: string;
+  source: string;
+  category: string;
+  severity: string;
+  title: string;
+  body: string | null;
+  link: string | null;
+  context: string | null;
+  dedupeKey: string | null;
+  deliveries: string | null;
+  readAt: string | null;
+  createdAt: string;
+}
+
+interface RuleRow {
+  id: number;
+  userId: string;
+  name: string;
+  pattern: string;
+  minSeverity: string;
+  channelIds: string;
+  enabled: boolean;
+  createdAt: string;
+}
+
+interface DismissedRow {
+  id: number;
+  userId: string;
+  alertId: string;
+  dismissedAt: string;
+}
 
 interface NewItem {
   userId: string;
@@ -90,7 +125,7 @@ function asChannelType(value: unknown): ChannelType {
     : "webhook";
 }
 
-function toItem(row: Row): AlertItem {
+function toItem(row: Omit<ItemRow, "userId" | "dedupeKey">): AlertItem {
   return {
     id: Number(row.id),
     source: row.source,
@@ -106,7 +141,7 @@ function toItem(row: Row): AlertItem {
   };
 }
 
-function toRule(row: Row): AlertRule {
+function toRule(row: RuleRow): AlertRule {
   const channelIds = parseJson<unknown[]>(row.channelIds) ?? [];
   return {
     id: Number(row.id),
@@ -119,22 +154,20 @@ function toRule(row: Row): AlertRule {
 }
 
 export async function createAlertsRepository(
-  db: PluginDatabase,
+  db: FeatureDatabase,
   secrets: Sealer,
 ) {
-  const channels: Table = await db.define(channelsDef);
-  const items: Table = await db.define(itemsDef);
-  const rules: Table = await db.define(rulesDef);
-  const dismissed: Table = await db.define(dismissedDef);
-
-  const client = () => db.client<Drizzle>();
+  const channels = db.define<ChannelRow>(channelsDef);
+  const items = db.define<ItemRow>(itemsDef);
+  const rules = db.define<RuleRow>(rulesDef);
+  const dismissed = db.define<DismissedRow>(dismissedDef);
 
   /** Inserts one row and returns its id. MySQL has no RETURNING. */
   async function insertId(
-    table: Table,
+    table: FeatureTable<{ id: number }>,
     values: Record<string, unknown>,
   ): Promise<number> {
-    const drizzle = await client();
+    const drizzle = db.client();
     if (db.dialect === "mysql") {
       const result = await drizzle.insert(table).values(values);
       const header = Array.isArray(result) ? result[0] : result;
@@ -156,7 +189,7 @@ export async function createAlertsRepository(
     return plain ? parseJson<Record<string, unknown>>(plain) : null;
   }
 
-  async function summarize(row: Row): Promise<ChannelSummary> {
+  async function summarize(row: ChannelRow): Promise<ChannelSummary> {
     return {
       id: Number(row.id),
       name: row.name,
@@ -167,8 +200,8 @@ export async function createAlertsRepository(
     };
   }
 
-  async function channelRows(userId: string): Promise<Row[]> {
-    const drizzle = await client();
+  async function channelRows(userId: string): Promise<ChannelRow[]> {
+    const drizzle = db.client();
     return drizzle
       .select()
       .from(channels)
@@ -179,8 +212,8 @@ export async function createAlertsRepository(
   async function findChannelRow(
     userId: string,
     id: number,
-  ): Promise<Row | null> {
-    const drizzle = await client();
+  ): Promise<ChannelRow | null> {
+    const drizzle = db.client();
     const [row] = await drizzle
       .select()
       .from(channels)
@@ -262,7 +295,7 @@ export async function createAlertsRepository(
       if (patch.config !== undefined) {
         values.config = await secrets.seal(JSON.stringify(patch.config));
       }
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle
         .update(channels)
         .set(values)
@@ -273,7 +306,7 @@ export async function createAlertsRepository(
 
     async deleteChannel(userId: string, id: number): Promise<boolean> {
       if (!(await findChannelRow(userId, id))) return false;
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle
         .delete(channels)
         .where(and(eq(channels.id, id), eq(channels.userId, userId)));
@@ -311,6 +344,7 @@ export async function createAlertsRepository(
       return toItem({
         id,
         ...item,
+        body: item.body ?? null,
         link: item.link ? JSON.stringify(item.link) : null,
         context: item.context ? JSON.stringify(item.context) : null,
         deliveries: null,
@@ -320,7 +354,7 @@ export async function createAlertsRepository(
     },
 
     async setDeliveries(id: number, results: DeliveryResult[]): Promise<void> {
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle
         .update(items)
         .set({ deliveries: JSON.stringify(results) })
@@ -329,8 +363,8 @@ export async function createAlertsRepository(
     },
 
     async hasUnreadWithKey(userId: string, key: string): Promise<boolean> {
-      const drizzle = await client();
-      const rows: Row[] = await drizzle
+      const drizzle = db.client();
+      const rows = await drizzle
         .select({ id: items.id })
         .from(items)
         .where(
@@ -345,8 +379,8 @@ export async function createAlertsRepository(
     },
 
     async hasItemWithKey(userId: string, key: string): Promise<boolean> {
-      const drizzle = await client();
-      const rows: Row[] = await drizzle
+      const drizzle = db.client();
+      const rows = await drizzle
         .select({ id: items.id })
         .from(items)
         .where(and(eq(items.userId, userId), eq(items.dedupeKey, key)))
@@ -363,8 +397,8 @@ export async function createAlertsRepository(
       if (filter.source) conditions.push(eq(items.source, filter.source));
       if (filter.severity) conditions.push(eq(items.severity, filter.severity));
       if (filter.beforeId) conditions.push(lt(items.id, filter.beforeId));
-      const drizzle = await client();
-      const rows: Row[] = await drizzle
+      const drizzle = db.client();
+      const rows = await drizzle
         .select()
         .from(items)
         .where(and(...conditions))
@@ -374,7 +408,7 @@ export async function createAlertsRepository(
     },
 
     async getItem(userId: string, id: number): Promise<AlertItem | null> {
-      const drizzle = await client();
+      const drizzle = db.client();
       const [row] = await drizzle
         .select()
         .from(items)
@@ -383,7 +417,7 @@ export async function createAlertsRepository(
     },
 
     async unreadCount(userId: string): Promise<number> {
-      const drizzle = await client();
+      const drizzle = db.client();
       const [row] = await drizzle
         .select({ count: sql<number>`count(*)` })
         .from(items)
@@ -402,7 +436,7 @@ export async function createAlertsRepository(
         conditions.push(inArray(items.id, ids));
       }
       conditions.push(read ? isNull(items.readAt) : isNotNull(items.readAt));
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle
         .update(items)
         .set({ readAt: read ? new Date().toISOString() : null })
@@ -413,7 +447,7 @@ export async function createAlertsRepository(
     async deleteItem(userId: string, id: number): Promise<AlertItem | null> {
       const item = await repository.getItem(userId, id);
       if (!item) return null;
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle
         .delete(items)
         .where(and(eq(items.id, id), eq(items.userId, userId)));
@@ -425,8 +459,8 @@ export async function createAlertsRepository(
     async clearItems(userId: string, onlyRead: boolean): Promise<AlertItem[]> {
       const conditions = [eq(items.userId, userId)];
       if (onlyRead) conditions.push(isNotNull(items.readAt));
-      const drizzle = await client();
-      const rows: Row[] = await drizzle
+      const drizzle = db.client();
+      const rows = await drizzle
         .select()
         .from(items)
         .where(and(...conditions));
@@ -437,7 +471,7 @@ export async function createAlertsRepository(
     },
 
     async pruneItems(olderThan: string): Promise<void> {
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle.delete(items).where(lt(items.createdAt, olderThan));
       await db.persist({ lazy: true });
     },
@@ -446,8 +480,8 @@ export async function createAlertsRepository(
     async listCategories(
       userId: string,
     ): Promise<Array<{ source: string; category: string }>> {
-      const drizzle = await client();
-      const rows: Row[] = await drizzle
+      const drizzle = db.client();
+      const rows = await drizzle
         .selectDistinct({ source: items.source, category: items.category })
         .from(items)
         .where(eq(items.userId, userId));
@@ -457,8 +491,8 @@ export async function createAlertsRepository(
     },
 
     async listRules(userId: string): Promise<AlertRule[]> {
-      const drizzle = await client();
-      const rows: Row[] = await drizzle
+      const drizzle = db.client();
+      const rows = await drizzle
         .select()
         .from(rules)
         .where(eq(rules.userId, userId))
@@ -488,7 +522,7 @@ export async function createAlertsRepository(
       id: number,
       input: Omit<AlertRule, "id">,
     ): Promise<boolean> {
-      const drizzle = await client();
+      const drizzle = db.client();
       const [row] = await drizzle
         .select({ id: rules.id })
         .from(rules)
@@ -509,7 +543,7 @@ export async function createAlertsRepository(
     },
 
     async deleteRule(userId: string, id: number): Promise<boolean> {
-      const drizzle = await client();
+      const drizzle = db.client();
       const [row] = await drizzle
         .select({ id: rules.id })
         .from(rules)
@@ -523,8 +557,8 @@ export async function createAlertsRepository(
     },
 
     async dismissedIds(userId: string): Promise<Set<string>> {
-      const drizzle = await client();
-      const rows: Row[] = await drizzle
+      const drizzle = db.client();
+      const rows = await drizzle
         .select({ alertId: dismissed.alertId })
         .from(dismissed)
         .where(eq(dismissed.userId, userId));
@@ -533,7 +567,7 @@ export async function createAlertsRepository(
 
     async dismiss(userId: string, alertId: string): Promise<void> {
       if ((await repository.dismissedIds(userId)).has(alertId)) return;
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle.insert(dismissed).values({
         userId,
         alertId,
@@ -544,7 +578,7 @@ export async function createAlertsRepository(
 
     /** A user's data was wiped: nothing of theirs stays. */
     async wipeUser(userId: string): Promise<void> {
-      const drizzle = await client();
+      const drizzle = db.client();
       for (const table of [items, rules, channels, dismissed]) {
         await drizzle.delete(table).where(eq(table.userId, userId));
       }

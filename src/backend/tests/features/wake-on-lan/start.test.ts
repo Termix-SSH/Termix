@@ -3,11 +3,7 @@ import { expect, it, vi } from "vitest";
 import { fakeContext, HOST } from "./support.js";
 
 const mocks = vi.hoisted(() => ({
-  ctx: null as unknown,
   learn: vi.fn(async (_hostId: number, _client: unknown) => {}),
-}));
-vi.mock("../../../features/plugin-context.js", () => ({
-  pluginContextFor: () => mocks.ctx,
 }));
 vi.mock("../../../plugins/manage.js", () => ({
   isLinkedDesktop: async () => true,
@@ -38,10 +34,9 @@ it("starts, checks host settings, serves plugins and stops", async () => {
   Object.assign(ctx.settings, {
     onValidate: (_scope: string, fn: typeof validate) => (validate = fn),
   });
-  mocks.ctx = ctx;
   await learnMacAddress(HOST, {} as never);
   expect(mocks.learn).not.toHaveBeenCalled();
-  await start({} as never);
+  await start(ctx);
 
   expect(validate({ macAddress: "", broadcastAddress: "" })).toEqual({});
   expect(

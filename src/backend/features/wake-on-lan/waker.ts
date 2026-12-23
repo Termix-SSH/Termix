@@ -8,11 +8,11 @@ import {
   readWakeSettings,
   type WakeHostSettings,
 } from "../../../types/wake-on-lan/host-settings.js";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { createCurrentHostResolutionRepository } from "../../database/repositories/factory.js";
 import { probeAllowedHostIds } from "../../hosts/connect-policy.js";
 import { probeHost } from "../../plugins/ctx-probe.js";
 import { hostStatusPort } from "../../plugins/host-status-provider.js";
+import type { FeatureContext } from "../types.js";
 import { buildMagicPacket, EVERYONE, sendPacket } from "./magic-packet.js";
 import { NO_SENDER, relayScript } from "./relay.js";
 import { devices } from "./tables.js";
@@ -78,7 +78,7 @@ export interface Waker {
 }
 
 export function createWaker(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   deps: {
     sendPacket?: typeof sendPacket;
     probe?: typeof probeHost;
@@ -88,7 +88,10 @@ export function createWaker(
   const send = deps.sendPacket ?? sendPacket;
   const probe = deps.probe ?? probeHost;
   const now = deps.now ?? Date.now;
-  const table = ctx.db.define(devices);
+  const table = ctx.db.define<{
+    hostId: number;
+    secureOnSealed: string | null;
+  }>(devices);
   const waits = new Map<
     string,
     { until: number; asked: number; gaveUp?: boolean }
@@ -99,12 +102,13 @@ export function createWaker(
 
   /** The SecureON password the plugin saved, or none. */
   async function passwordFor(hostId: number): Promise<string> {
-    /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-    const db = (await ctx.db.client()) as any;
-    const t = (await table) as { hostId: never };
-    const [row] = await db.select().from(t).where(eq(t.hostId, hostId));
+    const [row] = await ctx.db
+      .client()
+      .select()
+      .from(table)
+      .where(eq(table.hostId, hostId));
     return row?.secureOnSealed
-      ? await ctx.secrets.unseal(row.secureOnSealed as string)
+      ? await ctx.secrets.unseal(row.secureOnSealed)
       : "";
   }
 

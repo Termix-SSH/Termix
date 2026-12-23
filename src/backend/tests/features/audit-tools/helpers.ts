@@ -39,6 +39,7 @@ export async function startAuditTools(): Promise<Running> {
         notifications.push(notification);
         return { recipients: 1, delivered: 1, failures: [] };
       },
+      serve: () => undefined,
     },
   };
   await start(ctx);

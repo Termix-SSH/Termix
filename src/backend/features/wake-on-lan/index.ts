@@ -1,10 +1,8 @@
-import type { Router } from "express";
 import {
   isIpv4,
   normalizeMac,
 } from "../../../types/wake-on-lan/host-settings.js";
 import type { ExecClient } from "../../hosts/connect/run-exec.js";
-import { pluginContextFor } from "../plugin-context.js";
 import type { FeatureContext } from "../types.js";
 import { hostImportNormalizer, mergeOldSettings } from "./adopt.js";
 import { createMacLearner, type LearnMac } from "./learn-mac.js";
@@ -21,8 +19,7 @@ export async function learnMacAddress(
   await learn?.(hostId, client).catch(() => {});
 }
 
-export async function start(feature: FeatureContext): Promise<void> {
-  const ctx = pluginContextFor(feature);
+export async function start(ctx: FeatureContext): Promise<void> {
   const waker = createWaker(ctx);
 
   ctx.settings.onValidate("host", (values) => {
@@ -63,5 +60,5 @@ export async function start(feature: FeatureContext): Promise<void> {
     shutdown: () =>
       Promise.reject(new Error("Termix can't shut hosts down anymore")),
   });
-  registerRoutes(ctx.http.router<Router>(), ctx, createWakeJobs(ctx, waker));
+  registerRoutes(ctx.http.router(), ctx, createWakeJobs(ctx, waker));
 }

@@ -401,9 +401,7 @@ describe("announcements", () => {
 
   it("adds nothing when it cannot tell when the user signed up", async () => {
     server = await startServer({ respond });
-    server.db.database.refs = async () => {
-      throw new Error("db down");
-    };
+    server.db.sqlite.exec("ALTER TABLE users DROP COLUMN registered_at");
     expect(await titles()).toEqual([]);
   });
 

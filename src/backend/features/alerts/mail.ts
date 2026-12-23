@@ -1,11 +1,11 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import type { SendMail, SmtpSettings } from "./senders.js";
 
 const str = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
 /** The admin's SMTP server, or null while it is not set up. */
 export async function readSmtp(
-  ctx: PluginContext,
+  ctx: FeatureContext,
 ): Promise<SmtpSettings | null> {
   const all = await ctx.settings.getAll("admin");
   const host = str(all.smtpHost);

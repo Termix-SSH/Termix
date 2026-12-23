@@ -1,7 +1,7 @@
-/** The parts of a plugin context Wake-on-LAN uses, in memory. */
+/** The parts of a feature context Wake-on-LAN uses, in memory. */
 
 import { vi } from "vitest";
-import type { PluginContext } from "../../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../../../features/types.js";
 
 export const USER = "user-1";
 export const HOST = 5;
@@ -42,8 +42,8 @@ export function fakeContext() {
     },
     secrets: { unseal: async (value: string) => value.replace("sealed:", "") },
     db: {
-      define: async () => ({ hostId: {} }),
-      client: async () => ({
+      define: () => ({ hostId: {} }),
+      client: () => ({
         select: () => ({
           from: () =>
             Object.assign(Promise.resolve(rows()), {
@@ -72,7 +72,7 @@ export function fakeContext() {
     ssh: { exec },
   };
   return {
-    ctx: ctx as unknown as PluginContext,
+    ctx: ctx as unknown as FeatureContext,
     settings,
     access,
     kv,

@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import express, { type Router } from "express";
@@ -12,10 +13,18 @@ import type {
   PluginNotifyHub,
 } from "../../../plugins/sdk/backend.js";
 import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
-import { buildRefTable } from "../../../plugins/sdk/table-builder.js";
 import { manifest as manifestJson } from "../../../features/alerts/manifest.js";
 
 import { migrations } from "../../../features/alerts/migrations.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
+
+const core = vi.hoisted(() => ({
+  settings: {} as Record<string, string>,
+}));
+vi.mock("../../../plugins/settings.js", async (actual) => ({
+  ...(await actual<typeof import("../../../plugins/settings.js")>()),
+  readCoreSetting: async (key: string) => core.settings[key] ?? null,
+}));
 
 /** A test database with the feature's own migrations applied. */
 export async function createFeatureDb(
@@ -72,15 +81,6 @@ export async function startServer(
   const db = await createFeatureDb();
   // The SDK's stand-in users table has no registered_at; core's does.
   db.sqlite.exec("ALTER TABLE users ADD COLUMN registered_at TEXT");
-  const users = buildRefTable("users", {
-    id: "text",
-    username: "text",
-    isAdmin: "boolean",
-    registeredAt: "text",
-  });
-  const refs = db.database.refs;
-  db.database.refs = async () =>
-    ({ ...(await refs<Record<string, unknown>>()), users }) as never;
   for (const user of options.users ?? [{ id: "alice" }, { id: "bob" }]) {
     db.sqlite
       .prepare(
@@ -95,6 +95,7 @@ export async function startServer(
   }
 
   const fetches: FetchCall[] = [];
+  core.settings = options.coreSettings ?? {};
   let router: Router | null = null;
   const mock = createMockCtx({
     sandbox: true,
@@ -105,7 +106,6 @@ export async function startServer(
     router: () => (router = express.Router()),
     permissions: options.permissions ?? ["alerts.use"],
     settings: options.settings,
-    coreSettings: options.coreSettings,
     fetch: async (url, init) => {
       fetches.push({ url, init });
       return options.respond?.(url, init) ?? new Response("ok");
@@ -113,7 +113,7 @@ export async function startServer(
   });
 
   const { activate } = await import("../../../features/alerts/activate.js");
-  await activate(mock.ctx);
+  await activate(await featureContextOf(mock));
   const hub = mock.notifyHub.current;
   if (!hub) throw new Error("The plugin did not serve a hub");
 
