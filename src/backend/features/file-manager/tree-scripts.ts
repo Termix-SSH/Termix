@@ -103,7 +103,7 @@ export function changeTreeWork(change: TreeChange): string {
   const files = !recursive || items !== "folders";
   const folders = !recursive || items !== "files";
   const apply = (command: string, match: string, count: boolean) => {
-    const batch = `${command} -- "$@" 2>&1 | sed 's/^/ERR /'${count ? `; echo "DONE $#"` : ""}`;
+    const batch = `${command} "$@" 2>&1 | sed 's/^/ERR /'${count ? `; echo "DONE $#"` : ""}`;
     // -depth: a folder is changed after what is in it has been listed.
     const where = recursive ? "-depth" : "-maxdepth 0";
     return `find "$R" -xdev ${where} ${match} -exec sh -c ${shellQuote(batch)} termix {} +`;
@@ -116,15 +116,15 @@ export function changeTreeWork(change: TreeChange): string {
       ...(folders ? ["-type d"] : []),
     ];
     const match = recursive ? `\\( ${types.join(" -o ")} \\)` : "";
-    steps.push(apply(`chown -h ${shellQuote(spec)}`, match, !mode));
+    steps.push(apply(`chown -h -- ${shellQuote(spec)}`, match, !mode));
   }
   if (mode !== undefined) {
     const chmod = (value: string, match: string) =>
-      apply(`chmod ${value}`, match, true);
+      apply(`chmod -- ${value}`, match, true);
     // Folders that are closed now are opened first, so find can get in.
     if (recursive && folders && (Number(mode[0]) & 5) === 5) {
       steps.push(
-        `find "$R" -xdev -type d -exec chmod u+rx -- {} \\; 2>/dev/null`,
+        `find "$R" -xdev -type d -exec chmod u+rx {} \\; 2>/dev/null`,
       );
     }
     if (!change.smartExecute) {

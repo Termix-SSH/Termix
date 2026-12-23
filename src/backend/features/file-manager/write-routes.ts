@@ -126,7 +126,7 @@ export function registerFileWriteRoutes(
       }
 
       const escapedPath = escapeSingleQuoted(filePath);
-      const chmodCommand = `chmod ${permissions} -- '${escapedPath}' && echo "SUCCESS"`;
+      const chmodCommand = `chmod -- ${permissions} '${escapedPath}' && echo "SUCCESS"`;
 
       execChannel(sshConn, chmodCommand, (err, stream) => {
         if (err) {

@@ -397,7 +397,7 @@ export function registerFileActionRoutes(
       }
     }
     const escapedPath = escapeSingleQuoted(path);
-    const command = `chmod ${octalPerms} -- '${escapedPath}' && echo "SUCCESS"`;
+    const command = `chmod -- ${octalPerms} '${escapedPath}' && echo "SUCCESS"`;
 
     ctx.log.info(
       `Changing file permissions: ${sessionId} (${path}, permissions=${octalPerms})`,

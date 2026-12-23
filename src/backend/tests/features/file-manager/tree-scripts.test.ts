@@ -67,8 +67,11 @@ async function output(
 }
 
 async function change(box: Box, request: TreeChange) {
-  const text = await output(box, changeTreeWork(request), (t) =>
-    /(^|\n)(END|LINK|DENIED|MISSING|SYSTEM .*)\n/.test(t),
+  // BSD tools stop reading options at the first word; this makes GNU do it too.
+  const text = await output(
+    box,
+    `export POSIXLY_CORRECT=1\n${changeTreeWork(request)}`,
+    (t) => /(^|\n)(END|LINK|DENIED|MISSING|SYSTEM .*)\n/.test(t),
   );
   return text
     .split("\n")
