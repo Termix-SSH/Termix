@@ -3,7 +3,12 @@
  * and caps on how much output is kept.
  */
 
-import type { PluginSshExecOptions } from "@termix-ssh/plugin-sdk/backend";
+interface RunExecOptions {
+  timeoutMs?: number;
+  maxOutputBytes?: number;
+  /** Written to the command's standard input, then closed. */
+  stdin?: string;
+}
 
 const EXEC_DEFAULT_TIMEOUT_MS = 30_000;
 const EXEC_MAX_TIMEOUT_MS = 10 * 60_000;
@@ -38,7 +43,7 @@ interface ExecResult {
 export function runExec(
   client: ExecClient,
   command: string,
-  options: PluginSshExecOptions = {},
+  options: RunExecOptions = {},
 ): Promise<ExecResult> {
   if (typeof command !== "string" || command.trim() === "") {
     return Promise.reject(new Error("A command is required"));
