@@ -13,7 +13,7 @@
  * registered in core is undone, and it is started again after a backoff. Too
  * many crashes in a row and the plugin is marked failed.
  */
-import { existsSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
@@ -533,7 +533,8 @@ class PluginProcess {
     });
     this.bridge = bridge;
 
-    const entryUrl = pathToFileURL(this.spec.entryPath).href;
+    // Node may not read a link on the way, only the folder it leads to.
+    const entryUrl = pathToFileURL(realpathSync(this.spec.entryPath)).href;
     await withTimeout(
       (async () => {
         await bridge.endpoint.call("init", [bridge.initConfig(entryUrl)]);

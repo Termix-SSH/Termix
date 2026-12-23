@@ -281,6 +281,38 @@ describe("plugin process fence", () => {
     expect(fs.existsSync(path.join(work, "escape.txt"))).toBe(false);
   }, 30_000);
 
+  it("starts a plugin when a folder above it is a link", async () => {
+    const real = plugin(
+      "linked",
+      `export async function activate(ctx) { await ctx.report("up"); }`,
+    );
+    const link = path.join(work, "plugins-link");
+    fs.symlinkSync(path.dirname(real.dir), link, "junction");
+    let result: unknown;
+    const supervisor = new SandboxSupervisor(config());
+    try {
+      await supervisor.register(
+        spec(
+          "linked",
+          {
+            dir: path.join(link, "linked"),
+            entry: path.join(link, "linked", "backend.js"),
+          },
+          {
+            sandbox: { alwaysOn: true },
+            report: (value) => {
+              result = value;
+            },
+          },
+        ),
+      );
+    } finally {
+      await supervisor.shutdown();
+      fs.unlinkSync(link);
+    }
+    expect(result).toBe("up");
+  }, 30_000);
+
   it("may still signal a process it started itself", async () => {
     let probes: Record<string, unknown> | null = null;
     const body = `

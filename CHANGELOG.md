@@ -316,6 +316,7 @@
 - Reloading no longer piles up old tabs with nothing running under Background on the Connections page
 - Credential search works with credentials that have no username
 - Windows no longer cancels dragging a file from the file manager to the desktop in the desktop app
+- Plugins start when the data folder is reached through a link
 - Plugins in the desktop app load their shared packages when a folder above the app has a package.json file
 - Cancel in the desktop app's certificate question no longer picks a certificate when there are more than eight
 - Choosing an external editor says when the choice could not be saved
