@@ -13,6 +13,7 @@ import {
   type AuditChainPoint,
 } from "./audit-chain-hash.js";
 import { databaseLogger } from "../logging/logger.js";
+import { coreTimers } from "../schedule/timers.js";
 
 const BATCH = 1000;
 const CHECK_EVERY_MS = 60 * 60 * 1000;
@@ -36,7 +37,6 @@ interface AuditChainResult {
 }
 
 let lastResult: AuditChainResult | null = null;
-let timer: ReturnType<typeof setInterval> | null = null;
 
 function rowHash(prevHash: string, row: AuditLogRecord): string {
   return auditRowHash(prevHash, {
@@ -190,15 +190,8 @@ export async function runAuditChainCheck(): Promise<AuditChainResult> {
 }
 
 export function startAuditChainChecks(): void {
-  if (timer) return;
-  const run = () =>
-    void runAuditChainCheck().catch((error) => {
-      databaseLogger.warn("Audit log check could not run", {
-        operation: "audit_chain_check",
-        error: error instanceof Error ? error.message : String(error),
-      });
-    });
-  setTimeout(run, FIRST_CHECK_MS).unref?.();
-  timer = setInterval(run, CHECK_EVERY_MS);
-  timer.unref?.();
+  coreTimers.every(CHECK_EVERY_MS, runAuditChainCheck, {
+    id: "audit_chain_check",
+    firstAfterMs: FIRST_CHECK_MS,
+  });
 }

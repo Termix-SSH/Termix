@@ -8,6 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { authLogger } from "../logging/logger.js";
+import { coreTimers } from "../schedule/timers.js";
 
 const RECOVERY_ACTOR = "server console";
 const POLL_MS = 5000;
@@ -32,7 +33,6 @@ interface RecoveryResult {
   admins?: string[];
 }
 
-let timer: ReturnType<typeof setInterval> | null = null;
 let running = false;
 
 export function recoveryDir(): string {
@@ -203,8 +203,8 @@ export async function processRecoveryRequests(): Promise<number> {
 }
 
 export function startRecoveryWatch(): void {
-  if (timer) return;
-  void processRecoveryRequests();
-  timer = setInterval(() => void processRecoveryRequests(), POLL_MS);
-  timer.unref?.();
+  coreTimers.every(POLL_MS, () => processRecoveryRequests(), {
+    id: "recovery_request",
+    runNow: true,
+  });
 }

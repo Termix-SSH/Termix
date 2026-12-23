@@ -12,6 +12,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { pluginLogger } from "../logging/logger.js";
+import { coreTimers } from "../schedule/timers.js";
 import { getPluginsDir } from "./paths.js";
 import {
   canonicalJson,
@@ -32,8 +33,6 @@ import type { LoadedPlugin } from "./loader.js";
 const TIERS: ChainTier[] = ["official", "community"];
 const FIRST_CHECK_MS = 30_000;
 const CHECK_EVERY_MS = 24 * 60 * 60_000;
-
-let timer: NodeJS.Timeout | null = null;
 
 /** A dot folder, which the loader's scan skips. */
 export function getTrustDir(): string {
@@ -357,17 +356,8 @@ async function runTrustCheck(): Promise<void> {
 }
 
 export function startTrustChecks(): void {
-  if (timer) return;
-  const run = () =>
-    void runTrustCheck().catch((error) => {
-      pluginLogger.warn(
-        `Plugin trust check failed: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
-        { operation: "plugin_trust" },
-      );
-    });
-  setTimeout(run, FIRST_CHECK_MS).unref?.();
-  timer = setInterval(run, CHECK_EVERY_MS);
-  timer.unref?.();
+  coreTimers.every(CHECK_EVERY_MS, runTrustCheck, {
+    id: "plugin_trust",
+    firstAfterMs: FIRST_CHECK_MS,
+  });
 }

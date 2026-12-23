@@ -7,6 +7,7 @@ import {
   createCurrentHostResolutionRepository,
 } from "../database/repositories/factory.js";
 import { databaseLogger } from "../logging/logger.js";
+import { coreTimers } from "../schedule/timers.js";
 import { adminHostBypassEnabled } from "../auth/user-access-settings.js";
 
 interface AuthenticatedRequest extends Request {
@@ -55,25 +56,15 @@ class PermissionManager {
   private constructor() {
     this.permissionCache = new Map();
 
-    setInterval(() => {
-      this.cleanupExpiredAccess().catch((error) => {
-        databaseLogger.error(
-          "Failed to run periodic host access cleanup",
-          error,
-          {
-            operation: "host_access_cleanup_periodic",
-          },
-        );
-      });
-    }, 60 * 1000);
+    coreTimers.every(60 * 1000, () => this.cleanupExpiredAccess(), {
+      id: "host_access_cleanup",
+    });
 
     // Entries expire on read against their own timestamp, so this sweep only
     // has to drop ones nobody has come back for. Flushing the whole map on a
     // timer instead expired every active user at the same instant, so each
     // sweep was followed by a burst of simultaneous role lookups.
-    setInterval(() => {
-      this.evictExpiredPermissions();
-    }, this.CACHE_TTL);
+    coreTimers.every(this.CACHE_TTL, () => this.evictExpiredPermissions());
   }
 
   static getInstance(): PermissionManager {
@@ -84,14 +75,8 @@ class PermissionManager {
   }
 
   private async cleanupExpiredAccess(): Promise<void> {
-    try {
-      await createCurrentRbacAccessRepository().deleteExpiredHostAccess();
-      await createCurrentAccessReviewRepository().deleteExpired();
-    } catch (error) {
-      databaseLogger.error("Failed to cleanup expired host access", error, {
-        operation: "host_access_cleanup_failed",
-      });
-    }
+    await createCurrentRbacAccessRepository().deleteExpiredHostAccess();
+    await createCurrentAccessReviewRepository().deleteExpired();
   }
 
   private evictExpiredPermissions(): void {

@@ -24,6 +24,7 @@ import {
 } from "./auth-request.js";
 import { applyAdminImpersonation } from "./admin-impersonation.js";
 import { handleApiKeyAuth } from "./api-key-auth.js";
+import { coreTimers } from "../schedule/timers.js";
 import { SessionTokens } from "./session-tokens.js";
 
 /**
@@ -35,20 +36,9 @@ class AuthManager extends SessionTokens {
 
   private constructor() {
     super();
-    setInterval(
-      () => {
-        this.cleanupExpiredSessions().catch((error) => {
-          databaseLogger.error(
-            "Failed to run periodic session cleanup",
-            error,
-            {
-              operation: "session_cleanup_periodic",
-            },
-          );
-        });
-      },
-      5 * 60 * 1000,
-    );
+    coreTimers.every(5 * 60 * 1000, () => this.cleanupExpiredSessions(), {
+      id: "session_cleanup",
+    });
   }
 
   static getInstance(): AuthManager {

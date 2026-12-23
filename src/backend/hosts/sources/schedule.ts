@@ -2,8 +2,7 @@
 
 import { createCurrentHostSourceRepository } from "../../database/repositories/factory.js";
 import type { HostSourceRecord } from "../../database/repositories/host-source-repository.js";
-import { getErrorMessage } from "../../utils/error-message.js";
-import { sshLogger } from "../../logging/logger.js";
+import { coreTimers } from "../../schedule/timers.js";
 import { sourceType } from "./registry.js";
 import { syncSource } from "./run.js";
 
@@ -23,35 +22,20 @@ export function isDue(
   return now - last >= minutes * 60_000;
 }
 
-let busy = false;
-
 export async function runDueSources(now = Date.now()): Promise<void> {
-  if (busy) return;
-  busy = true;
-  try {
-    const { isLinkedDesktop } = await import("../../plugins/manage.js");
-    // A linked desktop gets its hosts from the server, which syncs them.
-    if (await isLinkedDesktop()) return;
-    const sources = await createCurrentHostSourceRepository().listScheduled();
-    for (const source of sources) {
-      if (!sourceType(source.type) || !isDue(source, now)) continue;
-      // The reason is saved on the source.
-      await syncSource(source).catch(() => undefined);
-    }
-  } catch (error) {
-    sshLogger.warn("Host sources could not be checked", {
-      operation: "host_source_schedule",
-      error: getErrorMessage(error),
-    });
-  } finally {
-    busy = false;
+  const { isLinkedDesktop } = await import("../../plugins/manage.js");
+  // A linked desktop gets its hosts from the server, which syncs them.
+  if (await isLinkedDesktop()) return;
+  const sources = await createCurrentHostSourceRepository().listScheduled();
+  for (const source of sources) {
+    if (!sourceType(source.type) || !isDue(source, now)) continue;
+    // The reason is saved on the source.
+    await syncSource(source).catch(() => undefined);
   }
 }
 
-let timer: ReturnType<typeof setInterval> | null = null;
-
 export function startHostSourceSchedule(): void {
-  if (timer) return;
-  timer = setInterval(() => void runDueSources(), TICK_MS);
-  timer.unref();
+  coreTimers.every(TICK_MS, () => runDueSources(), {
+    id: "host_source_schedule",
+  });
 }

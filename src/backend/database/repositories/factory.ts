@@ -1,3 +1,4 @@
+import { coreTimers } from "../../schedule/timers.js";
 import { DatabaseSaveTrigger } from "../database-save-trigger.js";
 import { getDb, getSqlite } from "../db/index.js";
 import { needsExplicitPersist, resolveDatabaseDialect } from "../db/dialect.js";
@@ -482,7 +483,7 @@ export async function primeCurrentSettingsCache(): Promise<void> {
 const REFRESH_SECONDS_ENV = "SETTINGS_CACHE_REFRESH_SECONDS";
 const DEFAULT_REFRESH_SECONDS = 30;
 
-let refreshTimer: NodeJS.Timeout | null = null;
+let stopRefresh: (() => void) | null = null;
 
 /**
  * Keeps the settings cache from drifting on a multi-replica deployment.
@@ -501,21 +502,19 @@ export function startSettingsCacheRefresh(
   env = process.env,
   refresh: () => Promise<void> = primeCurrentSettingsCache,
 ): void {
-  if (refreshTimer) return;
+  if (stopRefresh) return;
 
   const seconds = refreshIntervalSeconds(env);
   if (seconds === null) return;
 
-  refreshTimer = setInterval(() => {
-    void refresh().catch(() => {
+  stopRefresh = coreTimers.every(seconds * 1000, () =>
+    refresh().catch(() => {
       // A failed refresh leaves the previous values in place, which is the
       // right outcome: a transient database blip should not blank the cache.
       // Every caller reads a missing setting as "use the default", so an empty
       // cache would silently revert configuration across the deployment.
-    });
-  }, seconds * 1000);
-
-  refreshTimer.unref();
+    }),
+  );
 }
 
 /** The configured interval, or null when refreshing is switched off. */
@@ -526,7 +525,6 @@ export function refreshIntervalSeconds(env = process.env): number | null {
 
 /** Test seam. */
 export function stopSettingsCacheRefresh(): void {
-  if (!refreshTimer) return;
-  clearInterval(refreshTimer);
-  refreshTimer = null;
+  stopRefresh?.();
+  stopRefresh = null;
 }

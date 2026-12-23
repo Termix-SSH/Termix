@@ -13,6 +13,7 @@ import crypto from "crypto";
 import type { NextFunction, Request, Response } from "express";
 import { getClientIp } from "./request-origin.js";
 import { routingPath } from "./routing-path.js";
+import { coreTimers } from "../schedule/timers.js";
 
 interface RateLimit {
   /** Requests allowed per window. */
@@ -36,16 +37,12 @@ interface Bucket {
 
 const buckets = new Map<string, Bucket>();
 
-const sweep = setInterval(
-  () => {
-    const now = Date.now();
-    for (const [key, bucket] of buckets) {
-      if (bucket.resetAt <= now) buckets.delete(key);
-    }
-  },
-  5 * 60 * 1000,
-);
-sweep.unref?.();
+coreTimers.every(5 * 60 * 1000, () => {
+  const now = Date.now();
+  for (const [key, bucket] of buckets) {
+    if (bucket.resetAt <= now) buckets.delete(key);
+  }
+});
 
 /** Counts one hit. Returns seconds to wait when over the limit, else 0. */
 export function hit(key: string, limit: RateLimit, now = Date.now()): number {

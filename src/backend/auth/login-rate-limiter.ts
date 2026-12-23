@@ -1,3 +1,5 @@
+import { coreTimers } from "../schedule/timers.js";
+
 interface LoginAttempt {
   count: number;
   firstAttempt: number;
@@ -23,7 +25,7 @@ class LoginRateLimiter {
   private readonly RESET_CODE_LOCKOUT_MS = 5 * 60 * 1000;
 
   constructor() {
-    setInterval(() => this.cleanup(), 5 * 60 * 1000);
+    coreTimers.every(5 * 60 * 1000, () => this.cleanup());
   }
 
   private cleanup(): void {

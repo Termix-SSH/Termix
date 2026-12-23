@@ -36,6 +36,8 @@ const gracefulShutdown = createShutdown(
       maxMs: SHUTDOWN_HTTP_DRAIN_MS,
       run: async () => {
         if (!httpServerLoaded) return;
+        const { stopCoreTimers } = await import("./schedule/timers.js");
+        stopCoreTimers();
         const { drainHttpServer } = await import("./database/database.js");
         await drainHttpServer(SHUTDOWN_HTTP_DRAIN_MS);
       },

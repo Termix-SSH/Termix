@@ -5,6 +5,7 @@
 
 import fs from "node:fs";
 import os from "node:os";
+import { coreTimers } from "../../schedule/timers.js";
 import type { SandboxStatus } from "./supervisor.js";
 
 /** Over this share of the limit the plugins page warns and admins get told. */
@@ -173,7 +174,6 @@ export async function currentMemoryReport(): Promise<PluginMemoryReport> {
   );
 }
 
-let timer: NodeJS.Timeout | null = null;
 let lastAlertAt = Number.NEGATIVE_INFINITY;
 
 /** Checks every few minutes and tells admins once a day while it stays low. */
@@ -199,9 +199,7 @@ export async function checkMemoryOnce(
 }
 
 export function startMemoryWatch(): void {
-  if (timer) return;
-  timer = setInterval(() => void checkMemoryOnce().catch(() => {}), CHECK_MS);
-  timer.unref?.();
+  coreTimers.every(CHECK_MS, () => checkMemoryOnce(), { id: "memory_check" });
 }
 
 /** Test seam. */

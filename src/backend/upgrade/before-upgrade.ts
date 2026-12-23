@@ -8,6 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { databaseLogger } from "../logging/logger.js";
+import { coreTimers } from "../schedule/timers.js";
 
 /** Written at the end of every good start. Older releases never wrote it. */
 export const LAST_VERSION_KEY = "termix_last_version";
@@ -213,11 +214,9 @@ export async function noteRemoteUpgrade(
   return line;
 }
 
-let copyTimer: ReturnType<typeof setInterval> | null = null;
-
 /** Checks once a day for copies past their 30 days. */
 export function startCopyCleanup(dataDir: string): void {
-  if (copyTimer) return;
-  copyTimer = setInterval(() => removeOldCopies(dataDir), DAY_MS);
-  copyTimer.unref?.();
+  coreTimers.every(DAY_MS, () => removeOldCopies(dataDir), {
+    id: "old_copy_cleanup",
+  });
 }

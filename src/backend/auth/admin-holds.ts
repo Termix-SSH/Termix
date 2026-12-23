@@ -25,6 +25,7 @@ import {
 import { isEmbeddedBackend } from "../http/embedded-host.js";
 import { isActiveAdmin } from "../rbac/permission-manager.js";
 import { authLogger } from "../logging/logger.js";
+import { coreTimers } from "../schedule/timers.js";
 
 const ADMIN_HOLD_MINUTES_KEY = "admin_hold_minutes";
 export const ADMIN_HOLD_ENV = "TERMIX_ADMIN_HOLD_MINUTES";
@@ -64,7 +65,6 @@ interface HoldApplier {
 }
 
 const appliers = new Map<HoldKind, HoldApplier>();
-let timer: ReturnType<typeof setInterval> | null = null;
 
 /** Route modules register how each kind is applied once its wait is over. */
 export function registerHoldKind(kind: HoldKind, applier: HoldApplier): void {
@@ -430,16 +430,9 @@ registerHoldKind("hold_minutes", {
 });
 
 export function startAdminHolds(): void {
-  if (timer) return;
-  timer = setInterval(() => {
-    void runDueHolds().catch((error) => {
-      authLogger.warn("Waiting admin changes could not run", {
-        operation: "admin_hold_run",
-        error: error instanceof Error ? error.message : String(error),
-      });
-    });
-  }, RUN_EVERY_MS);
-  timer.unref?.();
+  coreTimers.every(RUN_EVERY_MS, () => runDueHolds(), {
+    id: "admin_hold_run",
+  });
 }
 
 /** Whether a plugin asks for access that makes changes to it wait. */
