@@ -6,6 +6,7 @@ import fs from "fs";
 import path from "path";
 import { databaseLogger } from "../../logging/logger.js";
 import { openSqliteFile } from "./sqlite-file.js";
+import { timeSqlite } from "./slow-queries.js";
 import { DatabaseSaveTrigger } from "../database-save-trigger.js";
 import { resolveDatabaseDialect, type DatabaseDialect } from "./dialect.js";
 import { connectRemoteDatabase } from "./connect.js";
@@ -29,7 +30,7 @@ let sqlite: Database.Database;
 
 async function initializeCompleteDatabase(): Promise<void> {
   const opened = await openSqliteFile(dbDir, enableFileEncryption);
-  sqlite = opened.db;
+  sqlite = timeSqlite(opened.db);
   DatabaseSaveTrigger.enableDiskMode();
   databaseLogger.info("Initializing SQLite database", {
     operation: "db_init",

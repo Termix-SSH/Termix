@@ -1,5 +1,6 @@
 import type { DatabaseDialect } from "./dialect.js";
 import { guardMysqlPool, guardPgPool } from "./nan-params.js";
+import { timeMysqlPool, timePgPool } from "./slow-queries.js";
 import type { PortableDatabase } from "../repositories/database-context.js";
 import { databaseLogger } from "../../logging/logger.js";
 
@@ -119,14 +120,16 @@ export async function connectRemoteDatabase(
     const { drizzle } = await import("drizzle-orm/node-postgres");
     const pg = await import("pg");
     const Pool = pg.default?.Pool ?? pg.Pool;
-    const pool = guardPgPool(
-      new Pool({
-        connectionString: url,
-        max,
-        connectionTimeoutMillis: DEFAULT_CONNECTION_TIMEOUT_MS,
-        idleTimeoutMillis: DEFAULT_IDLE_TIMEOUT_MS,
-        ...(ssl ? { ssl } : {}),
-      }),
+    const pool = timePgPool(
+      guardPgPool(
+        new Pool({
+          connectionString: url,
+          max,
+          connectionTimeoutMillis: DEFAULT_CONNECTION_TIMEOUT_MS,
+          idleTimeoutMillis: DEFAULT_IDLE_TIMEOUT_MS,
+          ...(ssl ? { ssl } : {}),
+        }),
+      ),
     );
     pool.on("error", (error: Error) => {
       databaseLogger.error("Unexpected idle PostgreSQL client error", error, {
@@ -141,15 +144,17 @@ export async function connectRemoteDatabase(
   const { drizzle } = await import("drizzle-orm/mysql2");
   const mysql = await import("mysql2");
   const createPool = mysql.default?.createPool ?? mysql.createPool;
-  const pool = guardMysqlPool(
-    createPool({
-      uri: url,
-      connectionLimit: max,
-      connectTimeout: DEFAULT_CONNECTION_TIMEOUT_MS,
-      // MySQL 8 logins without TLS fetch the server's public key first, which
-      // mysql2 3.26 and newer refuse unless told to.
-      ...(ssl ? { ssl } : { allowPublicKeyRetrieval: true }),
-    }),
+  const pool = timeMysqlPool(
+    guardMysqlPool(
+      createPool({
+        uri: url,
+        connectionLimit: max,
+        connectTimeout: DEFAULT_CONNECTION_TIMEOUT_MS,
+        // MySQL 8 logins without TLS fetch the server's public key first,
+        // which mysql2 3.26 and newer refuse unless told to.
+        ...(ssl ? { ssl } : { allowPublicKeyRetrieval: true }),
+      }),
+    ),
   );
   return drizzle({ client: pool }) as unknown as PortableDatabase;
 }
