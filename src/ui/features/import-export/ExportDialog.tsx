@@ -89,33 +89,36 @@ export function ExportDialog({
     [hosts],
   );
 
+  // Hosts to tick once the list is here; it can arrive after the dialog.
+  const pending = useRef<Set<string> | null>(null);
+
   useEffect(() => {
     const justOpened = open && !prevOpen.current;
     prevOpen.current = open;
-    if (!justOpened) return;
-    cache.current = {};
-    setRaw(null);
-    setSearch("");
-    setWithCredentials(false);
-    setGroups(new Set(DEFAULT_GROUPS));
-    setFormat("json");
-    setIncludeKeys(false);
-    setSsh(null);
-
-    const preselected = preselectedHostIds ?? new Set<string>();
-    if (preselected.size > 0) {
-      setScope("selected");
-      setSelectedKeys(
-        new Set(
-          exportableHosts
-            .filter((h) => preselected.has(String(h.id)))
-            .map((h) => hostKey(h as unknown as Record<string, unknown>)),
-        ),
-      );
-    } else {
-      setScope("all");
+    if (justOpened) {
+      cache.current = {};
+      setRaw(null);
+      setSearch("");
+      setWithCredentials(false);
+      setGroups(new Set(DEFAULT_GROUPS));
+      setFormat("json");
+      setIncludeKeys(false);
+      setSsh(null);
+      const preselected = preselectedHostIds ?? new Set<string>();
+      pending.current = preselected.size > 0 ? preselected : null;
+      setScope(pending.current ? "selected" : "all");
       setSelectedKeys(new Set());
     }
+    const wanted = pending.current;
+    if (!wanted || exportableHosts.length === 0) return;
+    pending.current = null;
+    setSelectedKeys(
+      new Set(
+        exportableHosts
+          .filter((h) => wanted.has(String(h.id)))
+          .map((h) => hostKey(h as unknown as Record<string, unknown>)),
+      ),
+    );
   }, [open, preselectedHostIds, exportableHosts]);
 
   useEffect(() => {

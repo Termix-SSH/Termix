@@ -372,3 +372,22 @@ describe("ExportDialog - SSH config", () => {
     expect(created.at(-1)!.type).toBe("application/zip");
   });
 });
+
+describe("ExportDialog - preselected hosts", () => {
+  it("keeps the selection when the host list arrives after opening", async () => {
+    const preselected = new Set(["1"]);
+    const props = {
+      open: true,
+      onClose: () => {},
+      preselectedHostIds: preselected,
+      api: api as never,
+    };
+    const { rerender } = render(<ExportDialog {...props} hosts={[]} />);
+    rerender(<ExportDialog {...props} hosts={[sshHost()]} />);
+    await waitFor(() =>
+      expect(document.body.textContent).toContain(
+        'hosts.export.summary:{"selected":1,"total":1}',
+      ),
+    );
+  });
+});
