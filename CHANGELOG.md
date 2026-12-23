@@ -112,6 +112,9 @@
 - Edit many hosts at once: credential, username, port, jump hosts, terminal theme and font size, SSH options and status checks, with a result for each host
 - Custom fields on a host, like rack or owner. Search finds them, links are clickable, they show on the Overview and as columns in Hosts, and snippets use them as {{host.field.rack}}
 - Share a host as a QR code or link without its password. It opens the add host form filled in, in the browser or the desktop app
+- Online history for each host: how much of the last 7, 30 and 90 days it was up, a bar per day and a list of outages, as a card on the host Overview and Host metrics, and as an optional column on the Hosts page. It is kept for 90 days unless an admin changes it
+- Download a host's history as CSV, with the range and numbers you pick, or its online and offline changes
+- Compare one number across up to 8 hosts in one chart, from a chart's menu or from selected hosts on the Hosts page
 
 ### Changed
 

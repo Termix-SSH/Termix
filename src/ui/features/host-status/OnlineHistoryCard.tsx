@@ -54,7 +54,7 @@ function DayColumn({ day, title }: { day: DayBar; title: string }) {
           ? "var(--tmx-ok)"
           : day.maintenanceMs
             ? "var(--tmx-fg-dim)"
-            : "var(--tmx-line)",
+            : "var(--tmx-primary)",
       }}
     >
       {down > 0 && (
