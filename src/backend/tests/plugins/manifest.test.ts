@@ -110,9 +110,9 @@ describe("manifest v2 validation", () => {
 
   it("refuses an api range needing a newer minor", () => {
     const { errors } = parseManifest(
-      base({ engine: { termix: ">=2.9.0", api: "^1.99" } }),
+      base({ engine: { termix: ">=2.9.0", api: "^2.99" } }),
     );
-    expect(errors.join()).toMatch(/needs plugin API \^1\.99/);
+    expect(errors.join()).toMatch(/needs plugin API \^2\.99/);
   });
 
   it("refuses an engine that is not a semver range", () => {
@@ -1251,7 +1251,9 @@ describe("sandbox block (plugin API 2)", () => {
     expect(isLegacyPluginApi("1")).toBe(true);
     expect(isLegacyPluginApi("^2.0.0")).toBe(false);
     expect(isLegacyPluginApi(">=1")).toBe(false);
-    expect(isApiCompatible("^1.15")).toBe(true);
+    expect(isLegacyPluginApi("3")).toBe(false);
+    expect(isApiCompatible("^1.15")).toBe(false);
+    expect(isApiCompatible(">=1")).toBe(true);
     expect(isApiCompatible("^2.0.0")).toBe(true);
     expect(isApiCompatible("3")).toBe(false);
   });

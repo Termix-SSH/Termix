@@ -189,7 +189,7 @@ function registryEntry(
 ) {
   const toEntry = (v: { version: string; capabilities?: string[] }) => ({
     version: v.version,
-    api: "1",
+    api: "2",
     url: `https://example.com/${id}-${v.version}.tmxplug`,
     sha256: "a".repeat(64),
     signature: "sig",

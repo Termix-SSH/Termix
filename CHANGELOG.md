@@ -81,6 +81,7 @@
 
 ### Changed
 
+- Upgrading works from 26.10.0 or newer. With an older version, install 26.12.2 first, let it start once, then update. A database that is too old is left as it is, and Docker logs and the desktop app say what to do
 - Desktop first run and the host editor can open folder and parent host pickers
 - Credential and host sharing use the same recipient picker, and credential grants and folder rules appear in rounded cards
 - Credential menus copy public keys and deploy commands on HTTP connections
@@ -375,6 +376,8 @@
 
 ### Removed
 
+- Plugins made for plugin API 1 are no longer offered, and uploading one says it was made for an older Termix. Installed ones already stayed off
+- The DATABASE_LAYER_SKIP_PREUPGRADE_BACKUP and DATABASE_LAYER_PREUPGRADE_BACKUP_KEEP settings, only used when upgrading from before 26.10
 - The Buttons on host rows setting and its per host menu. Buttons picked before stay on their rows
 - Tunnel gateways. Owners see a notice on the Tunnels page
 - The terminal toolbar and its Files, Docker, Stats and Tunnels panels. Image upload and tmux detach are in the terminal menu

@@ -45,31 +45,23 @@ export function builtInIds(root = ROOT) {
     .sort();
 }
 
-/** The plugin API versions this core runs, from the SDK source. */
-export function pluginApiVersions(root = ROOT) {
+/** The plugin API version this core runs, from the SDK source. */
+export function pluginApiVersion(root = ROOT) {
   const source = fs.readFileSync(
     path.join(root, "packages/plugin-sdk/src/manifest.ts"),
     "utf8",
   );
-  const read = (name) =>
-    new RegExp(`export const ${name} = "([^"]+)"`).exec(source)?.[1];
-  return [read("PLUGIN_API_VERSION"), read("LEGACY_PLUGIN_API_VERSION")].filter(
-    Boolean,
-  );
+  return /export const PLUGIN_API_VERSION = "([^"]+)"/.exec(source)?.[1];
 }
 
 /** Whether this core can run a release, like canRunRelease in core. */
-export function canRun(release, { coreVersion, apiVersions }) {
-  const majors = apiVersions.map((v) => String(semver.major(v)));
+export function canRun(release, { coreVersion, apiVersion }) {
   const apiMajor = semver.coerce(String(release.api ?? ""))?.major;
-  if (apiMajor === undefined || !majors.includes(String(apiMajor)))
-    return false;
+  if (apiMajor !== semver.major(apiVersion)) return false;
   const engine = release.engine ?? {};
   if (
     engine.api &&
-    !apiVersions.some((v) =>
-      semver.satisfies(v, engine.api, { includePrerelease: true }),
-    )
+    !semver.satisfies(apiVersion, engine.api, { includePrerelease: true })
   )
     return false;
   if (
@@ -240,7 +232,7 @@ export async function build({
   const { picked, skipped } = pickReleases(await readIndex(index, fetchImpl), {
     builtIn: builtInIds(root),
     coreVersion: version,
-    apiVersions: pluginApiVersions(root),
+    apiVersion: pluginApiVersion(root),
   });
   const items = [];
   for (const item of picked) {
