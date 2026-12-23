@@ -423,8 +423,7 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
 
     /**
      * Keeps at most one sample a minute per host and drops the ones past the
-     * retention. On SQLite every save rewrites the whole database, so history
-     * must stay small and must not cause a save for each sample.
+     * retention, so history stays small.
      */
     async recordSample(
       input: MetricsHistoryInput,

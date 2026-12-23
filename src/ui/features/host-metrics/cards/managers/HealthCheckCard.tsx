@@ -118,19 +118,21 @@ function LimitFields({
   onChange: (id: string, patch: Partial<HealthCheck>) => void;
 }) {
   const { t } = useTranslation();
-  return (["warn", "crit"] as const).map((field) => (
+  const limits = [
+    ["warn", t("hostMetrics.managers.healthWarn")],
+    ["crit", t("hostMetrics.managers.healthCrit")],
+  ] as const;
+  return limits.map(([field, label]) => (
     <input
       key={field}
       type="number"
+      aria-label={label}
+      title={label}
       value={check[field] ?? ""}
       onChange={(e) =>
         onChange(check.id, { [field]: optionalNumber(e.target.value) })
       }
-      placeholder={t(
-        field === "warn"
-          ? "hostMetrics.managers.healthWarn"
-          : "hostMetrics.managers.healthCrit",
-      )}
+      placeholder={label}
       className={`${inputClass} w-short-field`}
     />
   ));
@@ -287,7 +289,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
           {draft.map((c) => (
             <div
               key={c.id}
-              className={`flex flex-col gap-1 p-2 ${kit.hoverFill} ${kit.lineBox}`}
+              className={`flex flex-col gap-1 rounded-control p-2 ${kit.hoverFill} ${kit.lineBox}`}
             >
               <div className="flex items-center gap-1">
                 <input
@@ -297,6 +299,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                   className={cn(fieldClass, "h-control flex-1")}
                 />
                 <Select
+                  className="w-auto"
                   value={c.type}
                   onChange={(e) => {
                     const type = e.target.value as HealthCheck["type"];
@@ -337,6 +340,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                   />
                   <div className="flex flex-wrap items-center gap-1">
                     <Select
+                      className="w-auto"
                       value={c.kind ?? "status"}
                       onChange={(e) =>
                         updateDraft(c.id, {
@@ -396,6 +400,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                       className={cn(fieldClass, "h-control flex-1 font-mono")}
                     />
                     <Select
+                      className="w-auto"
                       value={c.kind}
                       onChange={(e) =>
                         updateDraft(c.id, { kind: e.target.value as DiskKind })
@@ -492,7 +497,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
             return (
               <div
                 key={check.id}
-                className={`flex flex-col gap-1 p-2 ${kit.hoverFill} ${kit.lineBox}`}
+                className={`flex flex-col gap-1 rounded-control p-2 ${kit.hoverFill} ${kit.lineBox}`}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">

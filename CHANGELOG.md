@@ -96,6 +96,10 @@
 - Import from another app also reads Royal TS, Remmina, Tabby and Asbru Connection Manager, with their folders, protocols, keys and jump hosts
 - SSH config import turns ProxyJump and the common ProxyCommand forms into jump hosts, adding the ones that are missing, and lists what it could not bring over
 - Export SSH hosts as an SSH config with their jump hosts, and with private key files if you ask for them
+- Disk cards show how many inodes are used next to the space
+- Overview and the System card show how many updates wait on a Linux host, how many are for security and if it needs a restart. The check runs every few hours and never refreshes the package lists
+- The View menu on the Hosts page can show only hosts with updates waiting or only hosts that need a restart
+- Health checks can watch the space or inodes of a disk and warn or fail at a percent you set
 
 ### Changed
 
@@ -329,6 +333,7 @@
 - Open in Windows Remote Desktop starts it directly, so Windows no longer warns about an unknown publisher. Only hosts with a gateway, RemoteApp, initial program or load balance info still use a .rdp file
 - The RDP, VNC and Telnet options in the host form are only the ones that do something. Microphone, touch, caching, GFX, font name and old security modes are gone, and hosts that have them saved connect as before
 - Import from SSH config shows a preview before anything is saved, and can read the whole .ssh folder with its keys and included files
+- Host stats read a Linux host with one command instead of about 30, and only what an open card, column or plugin uses. Slow facts like hardware, ports, firewall and logins are read every few minutes
 
 ### Fixed
 
@@ -405,6 +410,7 @@
 - RDP hosts set to 8-bit color connect, in 16-bit
 - SSH config import keeps the whole chain when a jump host has a jump host of its own
 - Exporting selected hosts no longer loses the selection while the list loads
+- The terminal status bar keeps updating disk use after the first two minutes
 
 ### Removed
 
