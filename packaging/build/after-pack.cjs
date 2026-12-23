@@ -104,7 +104,8 @@ exports.dropForeignBuilds = dropForeignBuilds;
 function dropForeignFiles(resourcesDir, { electronPlatformName, arch, appOutDir }) {
   const platform = electronPlatformName === "mas" ? "darwin" : electronPlatformName;
   const archName = typeof arch === "number" ? ARCH_NAMES[arch] : arch;
-  const arches = /-temp$/.test(appOutDir) ? ["x64", "arm64"] : [archName];
+  const universal = archName === "universal" || /-temp$/.test(appOutDir);
+  const arches = universal ? ["x64", "arm64"] : [archName];
   const modules = path.join(resourcesDir, "app.asar.unpacked", "node_modules");
   const dropped = [];
   function walk(dir) {
@@ -129,9 +130,13 @@ exports.dropForeignFiles = dropForeignFiles;
 /**
  * Node looks up from the unpacked packages for a package.json, and a plugin's
  * process may not read the folders above the app. This one ends the search.
+ * A merged macOS app has its files in app-x64 and app-arm64, which got theirs
+ * before the merge.
  */
 function endPackageSearch(resourcesDir) {
-  const file = path.join(resourcesDir, "app.asar.unpacked", "package.json");
+  const unpacked = path.join(resourcesDir, "app.asar.unpacked");
+  if (!fs.existsSync(unpacked)) return null;
+  const file = path.join(unpacked, "package.json");
   fs.writeFileSync(file, `${JSON.stringify({ type: "commonjs" })}\n`);
   return file;
 }

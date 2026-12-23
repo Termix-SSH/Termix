@@ -24,7 +24,7 @@ const {
       appOutDir: string;
     },
   ) => string[];
-  endPackageSearch: (resourcesDir: string) => string;
+  endPackageSearch: (resourcesDir: string) => string | null;
   checkPluginRuntime: (
     resourcesDir: string,
     context: { electronPlatformName: string; arch: number | string },
@@ -251,6 +251,8 @@ describe("afterPack files for other systems", () => {
     expect(left("darwin", "x64", "/out/mac-universal-x64-temp")).toEqual(both);
     fs.rmSync(dir, { recursive: true });
     expect(left("mas", "arm64", "/out/mas-universal-arm64-temp")).toEqual(both);
+    fs.rmSync(dir, { recursive: true });
+    expect(left("darwin", "universal", "/out/mac-universal")).toEqual(both);
   });
 });
 
@@ -258,10 +260,17 @@ describe("afterPack package search", () => {
   it("stops Node from looking above the app for a package.json", () => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), "termix-after-pack-"));
     fs.mkdirSync(path.join(dir, "app.asar.unpacked"));
-    const file = endPackageSearch(dir);
+    const file = endPackageSearch(dir)!;
     expect(file).toBe(path.join(dir, "app.asar.unpacked", "package.json"));
     expect(JSON.parse(fs.readFileSync(file, "utf8"))).toEqual({
       type: "commonjs",
     });
+  });
+
+  it("leaves a merged macOS app alone, whose halves have theirs", () => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "termix-after-pack-"));
+    fs.mkdirSync(path.join(dir, "app-x64.asar.unpacked"));
+    expect(endPackageSearch(dir)).toBeNull();
+    expect(fs.readdirSync(dir)).toEqual(["app-x64.asar.unpacked"]);
   });
 });
