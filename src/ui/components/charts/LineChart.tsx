@@ -22,7 +22,7 @@ interface LineChartProps {
   hourCycle?: "h12" | "h23";
   height?: number;
   className?: string;
-  /** Writes each series' label where its line ends. */
+  /** Writes each series' label where its line ends, if there is room. */
   endLabels?: boolean;
 }
 
@@ -32,6 +32,8 @@ const TOP_PAD = 6;
 const TICK_COUNT = 5;
 const END_LABEL_H = 14;
 const END_LABEL_CHARS = 14;
+// Narrower than this and the names would take over the plot; the legend stays.
+const END_LABELS_MIN_WIDTH = 480;
 
 /**
  * Keeps labels at least `gap` apart and inside 0 to `height`, moving them as
@@ -54,6 +56,35 @@ export function spreadLabels(
     out[i] = Math.min(out[i], ceiling);
     ceiling = out[i] - gap;
   }
+  return out;
+}
+
+/**
+ * Heights for the labels at the line ends. Only labels close enough across
+ * the chart to run into each other push each other apart.
+ */
+export function placeEndLabels(
+  ends: Array<{ x: number; y: number }>,
+  width: number,
+  height: number,
+): number[] {
+  const order = ends.map((_, i) => i).sort((a, b) => ends[a].x - ends[b].x);
+  const out = ends.map((end) => end.y);
+  let group: number[] = [];
+  const flush = () => {
+    spreadLabels(
+      group.map((i) => ends[i].y),
+      END_LABEL_H,
+      height,
+    ).forEach((y, at) => (out[group[at]] = y));
+    group = [];
+  };
+  for (const i of order) {
+    if (group.length && ends[i].x - ends[group[group.length - 1]].x >= width)
+      flush();
+    group.push(i);
+  }
+  flush();
   return out;
 }
 
@@ -129,6 +160,13 @@ export function buildLinePath(
         : `M${x.toFixed(1)},${y.toFixed(1)}`,
     );
     inSeg = true;
+    const next = i + 1;
+    // A sample with nothing on either side still shows, as a dot.
+    if (
+      parts[parts.length - 1].startsWith("M") &&
+      (data[next] == null || gaps.has(next))
+    )
+      parts.push("h0");
   }
   return parts.join(" ");
 }
@@ -180,7 +218,8 @@ export function LineChart({
     Y_LABEL_MIN,
     Math.max(...yTicks.map((tick) => yFormatter(tick).length)) * 6 + 12,
   );
-  const endLabelW = endLabels
+  const showEndLabels = endLabels && width >= END_LABELS_MIN_WIDTH;
+  const endLabelW = showEndLabels
     ? Math.max(...series.map((s) => shortLabel(s.label).length), 0) * 7 + 12
     : 0;
   const chartW = Math.max(0, width - yLabelW - endLabelW);
@@ -209,7 +248,7 @@ export function LineChart({
     positions,
   );
   const xAt = (index: number) => yLabelW + (positions[index] ?? 0) * chartW;
-  const ends = endLabels
+  const ends = showEndLabels
     ? series.flatMap((s) => {
         for (let i = s.data.length - 1; i >= 0; i--) {
           const v = s.data[i];
@@ -218,11 +257,7 @@ export function LineChart({
         return [];
       })
     : [];
-  const endY = spreadLabels(
-    ends.map((end) => end.y),
-    END_LABEL_H,
-    TOP_PAD + drawH,
-  );
+  const endY = placeEndLabels(ends, endLabelW, TOP_PAD + drawH);
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<SVGElement>) => {
@@ -322,27 +357,33 @@ export function LineChart({
               );
             })}
 
-          {/* A short tail in the line's color leads to its name. */}
-          {ends.map(({ s, x, y }, i) => (
-            <g key={s.key}>
-              <line
-                x1={x}
-                y1={y}
-                x2={yLabelW + chartW + 6}
-                y2={endY[i]}
-                stroke={s.color}
-                strokeWidth={1}
-              />
-              <text
-                x={yLabelW + chartW + 8}
-                y={endY[i] + 4}
-                fontSize="var(--tmx-font-small)"
-                fill="var(--tmx-fg)"
-              >
-                {shortLabel(s.label)}
-              </text>
-            </g>
-          ))}
+          {/* The name sits where its line ends, with a short tail at the right. */}
+          {ends.map(({ s, x, y }, i) => {
+            const atRight = x > yLabelW + chartW - 8;
+            const textX = atRight ? yLabelW + chartW + 8 : x + 8;
+            return (
+              <g key={s.key}>
+                {atRight && (
+                  <line
+                    x1={x}
+                    y1={y}
+                    x2={textX - 2}
+                    y2={endY[i]}
+                    stroke={s.color}
+                    strokeWidth={1}
+                  />
+                )}
+                <text
+                  x={textX}
+                  y={endY[i] + 4}
+                  fontSize="var(--tmx-font-small)"
+                  fill="var(--tmx-fg)"
+                >
+                  {shortLabel(s.label)}
+                </text>
+              </g>
+            );
+          })}
 
           {/* Crosshair */}
           {tooltip !== null && timestamps.length > 1 && chartW > 0 && (

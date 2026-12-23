@@ -377,7 +377,7 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
   const onlineColumn: TableColumn<Host> = {
     id: "online",
     header: t("hostsPage.online30"),
-    width: 90,
+    width: 130,
     sortValue: (h) => uptime[h.id] ?? -1,
     cell: (h) => formatPercent(uptime[h.id] ?? null),
   };

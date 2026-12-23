@@ -6,7 +6,7 @@ import { lazyPart } from "@/lib/lazy-part";
 import { createHistoryApi } from "./api";
 
 const checked = (host: unknown) =>
-  !!(host as PluginHostRecord | undefined)?.statusCheckEnabled;
+  !!host && (host as PluginHostRecord).statusCheckEnabled !== false;
 
 // The status dots are drawn by the layout. This adds the online history.
 export function activate(app: TermixApp): void {

@@ -138,17 +138,21 @@ export function CompareView({
     >
       <div className="flex min-w-0 flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <Select
-            aria-label={t("hostMetrics.compare.metric")}
-            value={metric}
-            onChange={(event) => setMetric(event.target.value as HistoryMetric)}
-          >
-            {HISTORY_METRICS.map((id) => (
-              <option key={id} value={id}>
-                {t(METRIC_LABELS[id])}
-              </option>
-            ))}
-          </Select>
+          <div className="w-48 max-w-full">
+            <Select
+              aria-label={t("hostMetrics.compare.metric")}
+              value={metric}
+              onChange={(event) =>
+                setMetric(event.target.value as HistoryMetric)
+              }
+            >
+              {HISTORY_METRICS.map((id) => (
+                <option key={id} value={id}>
+                  {t(METRIC_LABELS[id])}
+                </option>
+              ))}
+            </Select>
+          </div>
           <ButtonGroup
             label={t("hostMetrics.timeRange")}
             value={range}

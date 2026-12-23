@@ -21,7 +21,11 @@ import {
 } from "@/features/host-metrics/compare/CompareView";
 import { ExportView } from "@/features/host-metrics/compare/ExportView";
 import type { HostMetricsApi } from "@/features/host-metrics/host-metrics-api";
-import { spreadLabels } from "@/components/charts/LineChart";
+import {
+  buildLinePath,
+  placeEndLabels,
+  spreadLabels,
+} from "@/components/charts/LineChart";
 
 afterEach(cleanup);
 
@@ -41,6 +45,14 @@ describe("end labels", () => {
   it("keeps them apart and inside the chart", () => {
     expect(spreadLabels([50, 52, 51], 14, 100)).toEqual([50, 78, 64]);
     expect(spreadLabels([99, 100], 14, 100)).toEqual([86, 100]);
+    // Lines that end far apart keep their own height.
+    const ends = [
+      { x: 10, y: 50 },
+      { x: 400, y: 50 },
+      { x: 405, y: 52 },
+    ];
+    expect(placeEndLabels(ends, 100, 200)).toEqual([50, 50, 64]);
+    expect(buildLinePath([1, null, 3], 10, 10, [0, 10])).toContain("h0");
   });
 });
 
