@@ -32,7 +32,7 @@ import {
   buildTransferHopTimings,
 } from "./transfer-stats.js";
 import { selectTransferTuning, getTransferProfile } from "./transfer-tuning.js";
-import { transferFileData } from "./transfer-copy-segments.js";
+import { holdPauseGate, transferFileData } from "./transfer-copy-segments.js";
 import {
   verifyTransferredFile,
   deleteSourcePathsAfterSuccess,
@@ -372,65 +372,70 @@ export async function transferViaItemSftp(
   const transferStart = Date.now();
   const xferStats = createEmptyXferStats();
 
-  for (const item of allWork) {
-    throwIfCancelled(transferId);
-    trackDestArtifact(transferId, item.destPath);
-    const bytesBeforeItem = bytesTransferred;
-    try {
-      const parentDir = dirname(item.destPath);
-      if (parentDir && !isRootOnlyPath(parentDir)) {
-        await ensureDirectoryTreeSftp(destSftp, parentDir, createdDirs);
-      }
-      const itemStats = await promisifySftpStat(sourceSftp, item.sourcePath);
-      const itemXferStats = await transferFileData(
-        sourceSftp,
-        destSftp,
-        destSession,
-        item.sourcePath,
-        item.destPath,
-        itemStats.size,
-        (n) => {
-          bytesTransferred += n;
-          updateTransfer(transferId, { bytesTransferred });
-        },
-        () => cancelRequestedTransfers.has(transferId),
-        transferId,
-        reconnect,
-        (absoluteOffset) => {
-          bytesTransferred = bytesBeforeItem + absoluteOffset;
-          updateTransfer(transferId, { bytesTransferred });
-        },
-      );
-      mergeXferStats(xferStats, itemXferStats);
-      await verifyTransferredFile(
-        deps,
-        transferId,
-        reconnectMeta,
-        item.sourcePath,
-        item.destPath,
-      );
-      updateTransfer(transferId, { phase: "transferring" });
-      if (destPlatform !== "windows") {
-        await promisifySftpChmod(destSftp, item.destPath, item.mode);
-      }
-      createdFiles.push(item.destPath);
-      itemsCompleted++;
-      updateTransfer(transferId, { itemsCompleted, bytesTransferred });
-    } catch (err) {
-      if (isPermissionError(err as Error)) {
-        failedPaths.push(item.sourcePath);
+  const letGo = holdPauseGate(transferId);
+  try {
+    for (const item of allWork) {
+      throwIfCancelled(transferId);
+      trackDestArtifact(transferId, item.destPath);
+      const bytesBeforeItem = bytesTransferred;
+      try {
+        const parentDir = dirname(item.destPath);
+        if (parentDir && !isRootOnlyPath(parentDir)) {
+          await ensureDirectoryTreeSftp(destSftp, parentDir, createdDirs);
+        }
+        const itemStats = await promisifySftpStat(sourceSftp, item.sourcePath);
+        const itemXferStats = await transferFileData(
+          sourceSftp,
+          destSftp,
+          destSession,
+          item.sourcePath,
+          item.destPath,
+          itemStats.size,
+          (n) => {
+            bytesTransferred += n;
+            updateTransfer(transferId, { bytesTransferred });
+          },
+          () => cancelRequestedTransfers.has(transferId),
+          transferId,
+          reconnect,
+          (absoluteOffset) => {
+            bytesTransferred = bytesBeforeItem + absoluteOffset;
+            updateTransfer(transferId, { bytesTransferred });
+          },
+        );
+        mergeXferStats(xferStats, itemXferStats);
+        await verifyTransferredFile(
+          deps,
+          transferId,
+          reconnectMeta,
+          item.sourcePath,
+          item.destPath,
+        );
+        updateTransfer(transferId, { phase: "transferring" });
+        if (destPlatform !== "windows") {
+          await promisifySftpChmod(destSftp, item.destPath, item.mode);
+        }
+        createdFiles.push(item.destPath);
         itemsCompleted++;
         updateTransfer(transferId, { itemsCompleted, bytesTransferred });
-        continue;
-      }
-      if (!(err instanceof TransferCancelledError)) {
-        await deletePathSftp(destSftp, item.destPath).catch(() => {});
-        for (const created of [...createdFiles].reverse()) {
-          await deletePathSftp(destSftp, created).catch(() => {});
+      } catch (err) {
+        if (isPermissionError(err as Error)) {
+          failedPaths.push(item.sourcePath);
+          itemsCompleted++;
+          updateTransfer(transferId, { itemsCompleted, bytesTransferred });
+          continue;
         }
+        if (!(err instanceof TransferCancelledError)) {
+          await deletePathSftp(destSftp, item.destPath).catch(() => {});
+          for (const created of [...createdFiles].reverse()) {
+            await deletePathSftp(destSftp, created).catch(() => {});
+          }
+        }
+        throw err;
       }
-      throw err;
     }
+  } finally {
+    letGo();
   }
 
   const transferMs = elapsedMs(transferStart);

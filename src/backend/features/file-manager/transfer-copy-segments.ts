@@ -648,6 +648,27 @@ async function pipelinedSftpFile(
   return stats;
 }
 
+/**
+ * Lets the transfer be paused until the returned function runs. A copy of many
+ * files holds it over the whole loop, so a pause outlives the current file.
+ */
+export function holdPauseGate(transferId: string): () => void {
+  let gate = pauseGates.get(transferId);
+  if (!gate) {
+    gate = new TransferPause();
+    pauseGates.set(transferId, gate);
+    setTransferPausable(transferId, true);
+  }
+  const held = gate;
+  held.readers++;
+  return () => {
+    if (--held.readers > 0) return;
+    held.set(false);
+    pauseGates.delete(transferId);
+    setTransferPausable(transferId, false);
+  };
+}
+
 export async function transferFileData(
   sourceSftp: SFTPWrapper,
   destSftp: SFTPWrapper,
@@ -691,12 +712,8 @@ export async function transferFileData(
   pluginCtx().log.info(
     `Selected adaptive transfer tuning: ${transferId} (fileSize=${fileSize}, parallelSegmentCount=${tuning.parallelSegmentCount}, pipelineConcurrency=${tuning.pipelineConcurrency}, explicitParallelOverride=${parallelSegmentCount !== undefined})`,
   );
+  const letGo = transferId ? holdPauseGate(transferId) : undefined;
   try {
-    if (transferId && !pauseGates.has(transferId)) {
-      pauseGates.set(transferId, new TransferPause());
-      setTransferPausable(transferId, true);
-    }
-    if (transferId) pauseGates.get(transferId)!.readers++;
     // Always over SFTP: a host on this machine's address can still be a
     // container, VM or another user, so its files are not this disk's files.
     const stats = await pipelinedSftpFile(
@@ -715,6 +732,12 @@ export async function transferFileData(
         failed: false,
       });
     }
+    // A small file can be read whole before a pause bites; hold here then.
+    const waiting = transferId && pauseGates.get(transferId)?.waiting;
+    if (waiting) {
+      await waiting;
+      if (shouldAbort?.()) throw new TransferCancelledError();
+    }
     return stats;
   } catch (err) {
     if (shouldProfile && reconnect?.profileKey) {
@@ -728,11 +751,6 @@ export async function transferFileData(
     }
     throw err;
   } finally {
-    const gate = transferId ? pauseGates.get(transferId) : null;
-    if (transferId && gate && --gate.readers === 0) {
-      gate.set(false);
-      pauseGates.delete(transferId);
-      setTransferPausable(transferId, false);
-    }
+    letGo?.();
   }
 }

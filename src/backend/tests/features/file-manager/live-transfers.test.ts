@@ -176,6 +176,44 @@ describe("transfers between two hosts", { timeout: 60_000 }, () => {
     ).toBe("z");
   });
 
+  it("stays paused between the files of a folder", async () => {
+    const { jobs } = await import("../../../jobs/jobs.js");
+    const from = folder("pause-from");
+    for (let i = 0; i < 300; i++) {
+      fs.writeFileSync(path.join(from, `${i}.txt`), `file ${i}`);
+    }
+    const to = folder("pause-to");
+    const start = await server.request("POST", "/transferToHost", {
+      body: {
+        sourceSessionId: "src",
+        destSessionId: "dst",
+        sourcePaths: [from],
+        destPath: to,
+        methodPreference: "item_sftp",
+      },
+    });
+    const { transferId } = start.body;
+    const state = async () =>
+      (await server.request("GET", `/transferStatus/${transferId}`)).body;
+
+    await vi.waitFor(
+      async () => expect((await state()).itemsCompleted).toBeGreaterThan(3),
+      { timeout: 10_000, interval: 5 },
+    );
+    expect(await jobs.setPaused("user-1", transferId, true)).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const held = await state();
+    expect(held.status).toBe("running");
+    expect(held.itemsCompleted).toBeLessThan(300);
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    expect((await state()).itemsCompleted).toBe(held.itemsCompleted);
+
+    expect(await jobs.setPaused("user-1", transferId, false)).toBe(true);
+    const done = await waitForTransfer(transferId);
+    expect(done.status, JSON.stringify(done)).toBe("success");
+    expect(fs.readdirSync(path.join(to, "pause-from"))).toHaveLength(300);
+  });
+
   it("moves files and removes the source", async () => {
     const from = folder("move-from");
     fs.writeFileSync(path.join(from, "m.txt"), "m");
