@@ -11,6 +11,7 @@ import type { PluginManifest } from "../plugins/sdk/manifest.js";
 import {
   hosts,
   sshCredentials,
+  smartFolders,
   sshFolders,
   userPreferences,
 } from "../database/db/schema.js";
@@ -150,6 +151,22 @@ export function registerCoreSyncEntities(): void {
   );
 
   // vaultProfiles (order 20) belongs to the vault plugin.
+
+  registerEntity(
+    CORE_OWNER,
+    {
+      type: "smartFolders",
+      table: smartFolders,
+      order: 35,
+      // A saved view of the hosts, so seeing them is all it takes.
+      permissions: {
+        create: "hosts.view",
+        update: "hosts.view",
+        delete: "hosts.view",
+      },
+    },
+    { matchUnsynced: ["name"] },
+  );
 
   registerEntity(
     CORE_OWNER,

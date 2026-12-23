@@ -8233,6 +8233,7 @@
           "hosts": "Hosts",
           "sshCredentials": "Credentials",
           "sshFolders": "Folders",
+          "smartFolders": "Smart folders",
           "userPreferences": "Preferences",
           "pluginUserSettings": "Plugin settings",
           "sharedHosts": "Hosts shared with you",

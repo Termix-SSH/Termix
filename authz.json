@@ -191,6 +191,40 @@
     "PATCH /host/bulk-update": {
       "access": "user"
     },
+    "GET /host/smart-folders": {
+      "access": "user",
+      "permission": "hosts.view",
+      "note": "Only the caller's own folders"
+    },
+    "POST /host/smart-folders": {
+      "access": "user",
+      "permission": "hosts.view",
+      "note": "A saved filter for the caller, grants nothing"
+    },
+    "PUT /host/smart-folders/:id": {
+      "access": "user",
+      "permission": "hosts.view",
+      "note": "Only the caller's own folders"
+    },
+    "DELETE /host/smart-folders/:id": {
+      "access": "user",
+      "permission": "hosts.view",
+      "note": "Only the caller's own folders, hosts are not touched"
+    },
+    "GET /host/usage": {
+      "access": "user",
+      "permission": "hosts.view",
+      "note": "Only what the caller recorded"
+    },
+    "PUT /host/usage/:hostId": {
+      "access": "user",
+      "permission": "hosts.view",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "body": { "used": true }
+    },
     "GET /host/known-hosts": {
       "access": "user",
       "permission": "hosts.view",

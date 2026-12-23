@@ -14,6 +14,7 @@ import { registerHostSourceRoutes } from "./host-source-routes.js";
 import { registerHostTagRoutes } from "./host-tag-routes.js";
 import { registerHostStatusRoutes } from "./host-status-routes.js";
 import { registerKnownHostsRoutes } from "./known-hosts-routes.js";
+import { registerSmartFolderRoutes } from "./smart-folder-routes.js";
 
 const router = express.Router();
 router.use(rejectSharedCopyWrites("host", /^\/db\/host\/(\d+)(?:\/notes)?$/));
@@ -43,6 +44,8 @@ registerHostSourceRoutes(router, {
   requireCreatePermission: hostGuards.create,
   requireDataAccess,
 });
+
+registerSmartFolderRoutes(router, authenticateJWT, hostGuards.view);
 
 registerHostStatusRoutes(router, {
   authenticateJWT,

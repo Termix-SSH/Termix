@@ -24,6 +24,8 @@ import { PluginStorageRepository } from "./plugin-storage-repository.js";
 import { PluginSettingsRepository } from "./plugin-settings-repository.js";
 import { HostDefaultsRepository } from "./host-defaults-repository.js";
 import { HostSourceRepository } from "./host-source-repository.js";
+import { HostUsageRepository } from "./host-usage-repository.js";
+import { SmartFolderRepository } from "./smart-folder-repository.js";
 import { SavedScheduleRepository } from "./saved-schedule-repository.js";
 import { PluginMigrationRepository } from "./plugin-migration-repository.js";
 import { PluginInstallCountRepository } from "./plugin-install-count-repository.js";
@@ -201,6 +203,20 @@ export function createCurrentHostResolutionRepository(): HostResolutionRepositor
     createCurrentRepositoryLazyWriteHook(
       "host_resolution_repository_lazy_write",
     ),
+  );
+}
+
+export function createCurrentSmartFolderRepository(): SmartFolderRepository {
+  return new SmartFolderRepository(
+    createCurrentRepositoryContext(),
+    createCurrentRepositoryWriteHook("smart_folder_repository_write"),
+  );
+}
+
+export function createCurrentHostUsageRepository(): HostUsageRepository {
+  return new HostUsageRepository(
+    createCurrentRepositoryContext(),
+    createCurrentRepositoryWriteHook("host_usage_repository_write"),
   );
 }
 

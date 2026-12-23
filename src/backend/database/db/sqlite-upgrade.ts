@@ -25,6 +25,7 @@ const NEW_COLUMNS: Array<[table: string, column: string, definition: string]> = 
   ["ssh_data", "icon", "TEXT"],
   ["ssh_data", "host_key_changed_at", "TEXT"],
   ["ssh_data", "host_key_trusted_by", "TEXT"],
+  ["ssh_data", "custom_fields", "TEXT"],
   ["user_preferences", "ui_font", "TEXT"],
   ["user_preferences", "layout_id", "TEXT"],
   ["user_preferences", "theme_id", "TEXT"],

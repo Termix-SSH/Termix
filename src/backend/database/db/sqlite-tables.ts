@@ -131,6 +131,7 @@ export const CREATE_TABLES = `
         color TEXT,
         icon TEXT,
         default_overrides TEXT,
+        custom_fields TEXT,
         sync_id TEXT,
         local_only INTEGER NOT NULL DEFAULT 0,
         shared_source TEXT,
@@ -616,6 +617,35 @@ export const CREATE_TABLES = `
 
     CREATE UNIQUE INDEX IF NOT EXISTS idx_frame_registrations_user_client_plugin
         ON frame_registrations (user_id, client, plugin_id);
+
+    CREATE TABLE IF NOT EXISTS smart_folders (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        rules TEXT NOT NULL,
+        sync_id TEXT UNIQUE,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_smart_folders_user_id
+        ON smart_folders (user_id);
+
+    CREATE TABLE IF NOT EXISTS host_usage (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id TEXT NOT NULL,
+        host_id INTEGER NOT NULL,
+        last_used_at TEXT,
+        os TEXT,
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+        FOREIGN KEY (host_id) REFERENCES ssh_data (id) ON DELETE CASCADE
+    );
+
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_host_usage_user_host
+        ON host_usage (user_id, host_id);
+    CREATE INDEX IF NOT EXISTS idx_host_usage_host
+        ON host_usage (host_id);
 
     CREATE TABLE IF NOT EXISTS saved_schedules (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
