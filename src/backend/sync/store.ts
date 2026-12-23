@@ -425,6 +425,7 @@ export async function writeWireRow(
       String(target.id),
     );
     if (adopted) encrypted.syncId = syncId;
+    Object.assign(encrypted, entity.onReplace?.(target, writable));
     if (columns.has("updatedAt")) {
       encrypted.updatedAt = new Date().toISOString();
     }

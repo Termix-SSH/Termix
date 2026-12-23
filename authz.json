@@ -191,6 +191,31 @@
     "PATCH /host/bulk-update": {
       "access": "user"
     },
+    "GET /host/known-hosts": {
+      "access": "user",
+      "permission": "hosts.view",
+      "note": "Lists only hosts the caller can see"
+    },
+    "POST /host/known-hosts/forget": {
+      "access": "user",
+      "permission": "hosts.edit",
+      "note": "Acts only on hosts the caller can see; edit access checked per host"
+    },
+    "POST /host/known-hosts/import/preview": {
+      "access": "user",
+      "permission": "hosts.view",
+      "note": "Matches only hosts the caller can see, stores nothing"
+    },
+    "POST /host/known-hosts/import/apply": {
+      "access": "user",
+      "permission": "hosts.edit",
+      "note": "Acts only on hosts the caller can see; edit access checked per host"
+    },
+    "GET /host/known-hosts/export": {
+      "access": "user",
+      "permission": "hosts.view",
+      "note": "Exports only hosts the caller can see"
+    },
     "GET /host/db/host": {
       "access": "user",
       "permission": "hosts.view"

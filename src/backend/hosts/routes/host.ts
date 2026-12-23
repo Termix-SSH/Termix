@@ -13,6 +13,7 @@ import { registerHostDefaultsRoutes } from "./host-defaults-routes.js";
 import { registerHostSourceRoutes } from "./host-source-routes.js";
 import { registerHostTagRoutes } from "./host-tag-routes.js";
 import { registerHostStatusRoutes } from "./host-status-routes.js";
+import { registerKnownHostsRoutes } from "./known-hosts-routes.js";
 
 const router = express.Router();
 router.use(rejectSharedCopyWrites("host", /^\/db\/host\/(\d+)(?:\/notes)?$/));
@@ -47,6 +48,12 @@ registerHostStatusRoutes(router, {
   authenticateJWT,
   requireViewPermission: hostGuards.view,
   requireAdmin: authManager.createAdminMiddleware(),
+});
+
+registerKnownHostsRoutes(router, {
+  authenticateJWT,
+  requireViewPermission: hostGuards.view,
+  requireEditPermission: hostGuards.edit,
 });
 
 const deps = { authenticateJWT, requireDataAccess, hostGuards };

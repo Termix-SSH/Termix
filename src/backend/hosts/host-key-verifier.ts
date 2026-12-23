@@ -67,6 +67,11 @@ export function hasHostKeyMismatch(hostId: number): boolean {
   return mismatchedKeys.has(hostId);
 }
 
+/** The stored key was removed or replaced by hand. */
+export function clearHostKeyMismatch(hostId: number): void {
+  mismatchedKeys.delete(hostId);
+}
+
 export class SSHHostKeyVerifier {
   /**
    * Pre-fetches the host record from the database so the verifier callback
@@ -266,7 +271,13 @@ export class SSHHostKeyVerifier {
                 refuse(verify, "HOST_KEY_UNVERIFIED");
                 return;
               }
-              await this.storeHostKey(hostId, fingerprint, keyType, algorithm);
+              await this.storeHostKey(
+                hostId,
+                fingerprint,
+                keyType,
+                algorithm,
+                null,
+              );
               await this.auditFirstUse(hostId, host.name, userId, fingerprint);
               sshLogger.warn("Host key pinned on first use", {
                 operation: "host_key_stored",
@@ -293,7 +304,13 @@ export class SSHHostKeyVerifier {
             });
 
             if (accepted) {
-              await this.storeHostKey(hostId, fingerprint, keyType, algorithm);
+              await this.storeHostKey(
+                hostId,
+                fingerprint,
+                keyType,
+                algorithm,
+                userId,
+              );
               sshLogger.info("New host key accepted by user and stored", {
                 operation: "host_key_stored",
                 hostId,
@@ -393,6 +410,7 @@ export class SSHHostKeyVerifier {
               keyType,
               algorithm,
               host.hostKeyChangedCount || 0,
+              userId,
             );
             mismatchedKeys.delete(hostId);
             sshLogger.warn("Changed host key accepted by user", {
@@ -459,12 +477,14 @@ export class SSHHostKeyVerifier {
     fingerprint: string,
     keyType: string,
     algorithm: string,
+    trustedBy: string | null,
   ): Promise<void> {
     await createCurrentHostResolutionRepository().storeHostKey(
       hostId,
       fingerprint,
       keyType,
       algorithm,
+      trustedBy,
     );
     // Pollers that stopped on an untrusted key start again.
     pluginEvents.emit(TOPICS.hostKeyUpdated, { hostId });
@@ -476,6 +496,7 @@ export class SSHHostKeyVerifier {
     keyType: string,
     algorithm: string,
     currentChangeCount: number,
+    trustedBy: string,
   ): Promise<void> {
     await createCurrentHostResolutionRepository().updateHostKey(
       hostId,
@@ -483,6 +504,7 @@ export class SSHHostKeyVerifier {
       keyType,
       algorithm,
       currentChangeCount,
+      trustedBy,
     );
     pluginEvents.emit(TOPICS.hostKeyUpdated, { hostId });
   }

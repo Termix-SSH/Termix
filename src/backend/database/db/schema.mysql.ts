@@ -250,6 +250,9 @@ export const hosts = mysqlTable(
     hostKeyFirstSeen: text("host_key_first_seen"),
     hostKeyLastVerified: text("host_key_last_verified"),
     hostKeyChangedCount: int("host_key_changed_count").default(0),
+    hostKeyChangedAt: text("host_key_changed_at"),
+    // User who accepted the stored key, on this server only.
+    hostKeyTrustedBy: text("host_key_trusted_by"),
 
     // Stable identity used to match this row across two independently-seeded
     // databases (the embedded backend and a connected remote server) during

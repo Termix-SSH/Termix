@@ -119,6 +119,8 @@ export const CREATE_TABLES = `
         host_key_first_seen TEXT,
         host_key_last_verified TEXT,
         host_key_changed_count INTEGER DEFAULT 0,
+        host_key_changed_at TEXT,
+        host_key_trusted_by TEXT,
         sudo_password TEXT,
         share_ssh_auth INTEGER NOT NULL DEFAULT 0,
         port_knock_sequence TEXT,

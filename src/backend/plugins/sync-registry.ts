@@ -43,6 +43,8 @@ interface CoreSyncEntityOptions {
    * not keep a value the server refused while both sides read as in sync.
    */
   verifyFields?: readonly string[];
+  /** Extra columns to set when an inbound row replaces a stored one. */
+  onReplace?: (current: SyncRow, next: SyncRow) => SyncRow;
   /**
    * Fields that make an inbound row the same as a local one that never
    * synced. Linking a device that already has data then takes the server's

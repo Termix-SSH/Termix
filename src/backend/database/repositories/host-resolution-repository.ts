@@ -369,6 +369,7 @@ export class HostResolutionRepository {
     fingerprint: string,
     keyType: string,
     algorithm: string,
+    trustedBy: string | null = null,
     now = new Date().toISOString(),
   ): Promise<void> {
     await this.context.drizzle
@@ -379,6 +380,8 @@ export class HostResolutionRepository {
         hostKeyAlgorithm: algorithm,
         hostKeyFirstSeen: now,
         hostKeyLastVerified: now,
+        hostKeyChangedAt: null,
+        hostKeyTrustedBy: trustedBy,
         updatedAt: sql`CURRENT_TIMESTAMP`,
       })
       .where(eq(hosts.id, hostId));
@@ -391,6 +394,7 @@ export class HostResolutionRepository {
     keyType: string,
     algorithm: string,
     currentChangeCount: number,
+    trustedBy: string | null = null,
     now = new Date().toISOString(),
   ): Promise<void> {
     await this.context.drizzle
@@ -401,6 +405,27 @@ export class HostResolutionRepository {
         hostKeyAlgorithm: algorithm,
         hostKeyLastVerified: now,
         hostKeyChangedCount: currentChangeCount + 1,
+        hostKeyChangedAt: now,
+        hostKeyTrustedBy: trustedBy,
+        updatedAt: sql`CURRENT_TIMESTAMP`,
+      })
+      .where(eq(hosts.id, hostId));
+    await this.afterWrite();
+  }
+
+  /** Forgets the saved key, so the next connect asks again. */
+  async clearHostKey(hostId: number): Promise<void> {
+    await this.context.drizzle
+      .update(hosts)
+      .set({
+        hostKeyFingerprint: null,
+        hostKeyType: null,
+        hostKeyAlgorithm: "sha256",
+        hostKeyFirstSeen: null,
+        hostKeyLastVerified: null,
+        hostKeyChangedCount: 0,
+        hostKeyChangedAt: null,
+        hostKeyTrustedBy: null,
         updatedAt: sql`CURRENT_TIMESTAMP`,
       })
       .where(eq(hosts.id, hostId));

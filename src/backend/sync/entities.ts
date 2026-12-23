@@ -71,7 +71,20 @@ const HOST_LOCAL_FIELDS = [
   "localOnly",
   "sharedSource",
   "hostKeyLastVerified",
+  "hostKeyChangedAt",
+  "hostKeyTrustedBy",
 ];
+
+/** A key taken from another device was not trusted by anyone here. */
+function replacedHostKey(current: SyncRow, next: SyncRow): SyncRow {
+  const key = next.hostKeyFingerprint;
+  if (key === undefined || key === current.hostKeyFingerprint) return {};
+  return {
+    hostKeyTrustedBy: null,
+    hostKeyChangedAt:
+      key && current.hostKeyFingerprint ? new Date().toISOString() : null,
+  };
+}
 
 /**
  * Columns 26.10.0 dropped. A 2.9 desktop still sends them; they never reach
@@ -226,6 +239,7 @@ export function registerCoreSyncEntities(): void {
       // A server whose plugin rejects a setting (another version, a field the
       // user may not write) skips it without failing the write.
       verifyFields: ["pluginSettings"],
+      onReplace: replacedHostKey,
       matchUnsynced: ["connectionType", "name", "ip", "port"],
       canReference: async (userId, _ownerId, id) => {
         const { PermissionManager } =

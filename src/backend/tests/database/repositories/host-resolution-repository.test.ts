@@ -276,6 +276,7 @@ describe("HostResolutionRepository", () => {
       "fingerprint-1",
       "ssh-rsa",
       "sha256",
+      "user-1",
       "t1",
     );
     await expect(
@@ -294,6 +295,7 @@ describe("HostResolutionRepository", () => {
       "ssh-ed25519",
       "sha256",
       0,
+      "user-2",
       "t3",
     );
 

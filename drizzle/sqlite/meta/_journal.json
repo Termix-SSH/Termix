@@ -148,6 +148,13 @@
       "when": 1798004983676,
       "tag": "0085_graceful_nightshade",
       "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "6",
+      "when": 1798006348908,
+      "tag": "0086_goofy_lorna_dane",
+      "breakpoints": true
     }
   ]
 }

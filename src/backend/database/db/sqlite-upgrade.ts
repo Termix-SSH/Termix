@@ -22,6 +22,8 @@ const NEW_COLUMNS: Array<[table: string, column: string, definition: string]> = 
   ["ssh_credentials", "local_only", "INTEGER NOT NULL DEFAULT 0"],
   ["ssh_data", "color", "TEXT"],
   ["ssh_data", "icon", "TEXT"],
+  ["ssh_data", "host_key_changed_at", "TEXT"],
+  ["ssh_data", "host_key_trusted_by", "TEXT"],
   ["user_preferences", "ui_font", "TEXT"],
   ["user_preferences", "layout_id", "TEXT"],
   ["user_preferences", "theme_id", "TEXT"],

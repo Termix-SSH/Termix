@@ -118,6 +118,7 @@ describe("GHSA-x332-vmg4-f8j6 host keys with nobody to ask", () => {
       Buffer.from("first-key").toString("hex"),
       expect.any(String),
       "sha256",
+      null,
     );
     expect(audit.logAudit).toHaveBeenCalledWith(
       expect.objectContaining({ action: "host_key_trusted_first_use" }),
