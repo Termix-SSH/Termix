@@ -600,6 +600,7 @@ export function TabBar({
                   )}
                   title={tab.type === "dashboard" ? undefined : tab.label}
                 >
+                  <TabColorMark hostId={tab.host?.id} />
                   {tabIcon(tab.type)}
                   {showTabNumbers && tab.type !== "dashboard" && (
                     <span className="shrink-0 tabular-nums text-fg-dim">
@@ -609,6 +610,11 @@ export function TabBar({
                   <span className="min-w-0 flex-1 truncate">
                     {tab.type === "dashboard" ? t("nav.dashboard") : tab.label}
                   </span>
+                  {tab.group && (
+                    <span className="min-w-0 max-w-1/3 truncate text-small text-fg-dim">
+                      {tab.group}
+                    </span>
+                  )}
                   {tab.type !== "dashboard" && (
                     <RowEndButton
                       always

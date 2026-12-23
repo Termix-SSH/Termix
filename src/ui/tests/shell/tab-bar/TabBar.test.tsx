@@ -282,4 +282,16 @@ describe("tab groups in the bar", () => {
     fireEvent.click(chip);
     expect(queryByText("web-01")).not.toBeNull();
   });
+
+  it("names a tab's group in the list of all tabs", () => {
+    const { getByRole } = render(
+      <TabBar {...props({ tabs: grouped, activeTabId: "dashboard" })} />,
+    );
+    fireEvent.keyDown(getByRole("button", { name: "nav.allTabs" }), {
+      key: "Enter",
+    });
+    expect(getByRole("menuitem", { name: /web-01/ }).textContent).toContain(
+      "prod",
+    );
+  });
 });
