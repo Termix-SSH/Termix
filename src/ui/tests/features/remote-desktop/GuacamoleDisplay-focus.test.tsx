@@ -350,6 +350,28 @@ describe("the recording instruction", () => {
   });
 });
 
+describe("the RD Gateway instruction", () => {
+  it("hands the question to the page and drops one it can not read", async () => {
+    const onGatewayQuestion = vi.fn();
+    render(
+      <GuacamoleDisplay
+        connectionConfig={{ protocol: "rdp", token: "test-token" }}
+        isVisible
+        onGatewayQuestion={onGatewayQuestion}
+      />,
+    );
+    await act(async () => {
+      await vi.waitFor(() => expect(mocks.tunnel?.oninstruction).toBeTruthy());
+    });
+    const question = { kind: "consent", gateway: "g", text: "t", digest: "d" };
+    act(() => {
+      for (const arg of ["{", JSON.stringify(question)])
+        mocks.tunnel!.oninstruction!("termix-gateway-question", [arg]);
+    });
+    expect(onGatewayQuestion.mock.calls).toEqual([[question]]);
+  });
+});
+
 describe("someone else's session", () => {
   const press = (element: HTMLElement) =>
     act(() => {

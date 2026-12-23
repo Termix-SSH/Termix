@@ -73,6 +73,12 @@ import {
   rustdeskPromptFor,
   type RustdeskPrompt,
 } from "./RustdeskLoginPrompt.tsx";
+import { GatewayPrompt } from "./GatewayPrompt.tsx";
+import {
+  acceptQuestion,
+  type GatewayAnswers,
+  type GatewayQuestion,
+} from "./gateway-question.ts";
 import {
   supportedRustdeskCodecs,
   type RustdeskDisplays,
@@ -129,6 +135,8 @@ export interface GuacamoleHostConfig {
   viewOnly?: boolean;
   /** A quick-connect RustDesk host's own server and options. */
   rustdeskFields?: Record<string, string>;
+  /** A quick-connect RDP host's own RD Gateway. */
+  gatewayFields?: Record<string, string>;
 }
 
 export type GuacamoleQuickHost = GuacamoleHostConfig;
@@ -380,6 +388,10 @@ const GuacamoleAppInner = React.forwardRef<
     null,
   );
   const rustdeskLogin = useRef<{ password?: string; code?: string }>({});
+  // The RD Gateway asks about its certificate or shows a message.
+  const [gatewayQuestion, setGatewayQuestion] =
+    useState<GatewayQuestion | null>(null);
+  const gatewayAnswers = useRef<GatewayAnswers>({});
   const [displays, setDisplays] = useState<RustdeskDisplays | null>(null);
   const [choices, setChoices] = useState<SessionChoices>({
     quality: "auto",
@@ -452,6 +464,11 @@ const GuacamoleAppInner = React.forwardRef<
       : undefined;
     // A code works once; the password stays for a reconnect.
     rustdeskLogin.current = { password };
+
+    const gateway =
+      resolvedProtocolForConnect === "rdp"
+        ? { ...gatewayAnswers.current, fields: hostConfig.gatewayFields }
+        : undefined;
 
     // Outside Electron there is only one backend, so the origin is moot and
     // the API layer ignores it; inside, it decides which backend mints the
@@ -528,6 +545,7 @@ const GuacamoleAppInner = React.forwardRef<
               domain: hostConfig.domain,
               ignoreCert: true,
               rustdesk,
+              gateway,
             },
             resolvedOrigin,
           )
@@ -541,6 +559,7 @@ const GuacamoleAppInner = React.forwardRef<
             choices,
             rustdesk,
             wake,
+            gateway,
           );
     if (stale()) return false;
     if (result) {
@@ -622,23 +641,26 @@ const GuacamoleAppInner = React.forwardRef<
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hostId, protocol, needsCredentialPrompt, promptedCredentials, choices]);
 
-  const handleReconnect = useCallback(() => {
-    setEnded(false);
-    setConnectionError(null);
-    setError(null);
-    setToken(null);
-    setIsDisplayReady(false);
-    if (needsCredentialPrompt) {
-      setPromptedCredentials(null);
-      setPromptOpen(true);
-      return;
-    }
-    clearLogs();
-    tokenRetryRef.current.reset();
-    tokenRetryRef.current.retryNow();
-  }, [needsCredentialPrompt, clearLogs]);
+  const handleReconnect = useCallback(
+    (keepLogin = false) => {
+      setEnded(false);
+      setConnectionError(null);
+      setError(null);
+      setToken(null);
+      setIsDisplayReady(false);
+      if (needsCredentialPrompt && !keepLogin) {
+        setPromptedCredentials(null);
+        setPromptOpen(true);
+        return;
+      }
+      clearLogs();
+      tokenRetryRef.current.reset();
+      tokenRetryRef.current.retryNow();
+    },
+    [needsCredentialPrompt, clearLogs],
+  );
 
-  reconnectRef.current = handleReconnect;
+  reconnectRef.current = () => handleReconnect();
 
   const disconnectSession = useCallback(() => {
     displayRef.current?.disconnect();
@@ -728,6 +750,28 @@ const GuacamoleAppInner = React.forwardRef<
     );
   }
 
+  if (gatewayQuestion) {
+    return (
+      <Pane className="relative h-full w-full">
+        <GatewayPrompt
+          question={gatewayQuestion}
+          onAccept={() => {
+            gatewayAnswers.current = acceptQuestion(
+              gatewayAnswers.current,
+              gatewayQuestion,
+            );
+            setGatewayQuestion(null);
+            handleReconnect(true);
+          }}
+          onCancel={() => {
+            setGatewayQuestion(null);
+            setEnded(true);
+          }}
+        />
+      </Pane>
+    );
+  }
+
   if (ended) {
     return (
       <Pane className="relative h-full w-full">
@@ -736,7 +780,7 @@ const GuacamoleAppInner = React.forwardRef<
           host={hostName}
           detail={detail}
           disconnectedMessage={t("remoteDesktop.disconnected")}
-          onManualRetry={handleReconnect}
+          onManualRetry={() => handleReconnect()}
           onEditHost={onEditHost}
           onClose={closeTab}
         />
@@ -912,7 +956,7 @@ const GuacamoleAppInner = React.forwardRef<
               message={connectingText}
               detail={detail}
               errorDetail={connectionError}
-              onManualRetry={handleReconnect}
+              onManualRetry={() => handleReconnect()}
               onEditHost={onEditHost}
               hostId={hostId}
               onClose={closeTab}
@@ -961,6 +1005,7 @@ const GuacamoleAppInner = React.forwardRef<
               setViewOnly(on);
             }}
             onRecording={setRecording}
+            onGatewayQuestion={setGatewayQuestion}
             onDisplays={setDisplays}
             onLost={handleLost}
             onError={(err) => {

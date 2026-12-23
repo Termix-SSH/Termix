@@ -41,8 +41,24 @@ export function quickConnectGuacHost(
     ...(connectionType === "rustdesk"
       ? { rustdeskFields: login?.fields ?? {} }
       : {}),
+    ...(connectionType === "rdp"
+      ? { gatewayFields: gatewayFieldsOf(login) }
+      : {}),
     viewOnly: (login as { viewOnly?: unknown } | undefined)?.viewOnly === true,
   };
+}
+
+/** The RD Gateway typed under Advanced, or nothing when there is none. */
+function gatewayFieldsOf(
+  login: { fields?: Record<string, string> } | undefined,
+): Record<string, string> {
+  const fields = login?.fields ?? {};
+  if (!fields["gateway-hostname"]?.trim()) return {};
+  return Object.fromEntries(
+    Object.entries(fields).filter(
+      ([key, value]) => key.startsWith("gateway-") && value !== "",
+    ),
+  );
 }
 
 function credentialIdOf(login: unknown): number | undefined {

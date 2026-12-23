@@ -1,3 +1,4 @@
+import { parseGatewayQuestion } from "./gateway-question";
 import type React from "react";
 import {
   useEffect,
@@ -21,6 +22,8 @@ import { createRemoteClipboard } from "./remote-clipboard";
 const VIEW_ONLY_OPCODE = "termix-view-only";
 /** Matches RECORDING_OPCODE in the engine's recording.ts. */
 const RECORDING_OPCODE = "termix-recording";
+/** Matches GATEWAY_QUESTION in the engine's rdp/gateway/settings.ts. */
+const GATEWAY_QUESTION_OPCODE = "termix-gateway-question";
 import { watchTunnel, type TunnelWatch } from "./tunnel-watch";
 
 import { anyErrorMessage } from "@/lib/error-message";
@@ -101,6 +104,7 @@ export const GuacamoleDisplay = forwardRef<
     onFilesystem,
     onViewOnlyChange,
     onRecording,
+    onGatewayQuestion,
     onDisplays,
     onDropFiles,
     onDropUnavailable,
@@ -147,6 +151,8 @@ export const GuacamoleDisplay = forwardRef<
   onViewOnlyChangeRef.current = onViewOnlyChange;
   const onRecordingRef = useRef(onRecording);
   onRecordingRef.current = onRecording;
+  const onGatewayQuestionRef = useRef(onGatewayQuestion);
+  onGatewayQuestionRef.current = onGatewayQuestion;
   const onDisplaysRef = useRef(onDisplays);
   onDisplaysRef.current = onDisplays;
   const videoRef = useRef<RustdeskVideoPlayer | null>(null);
@@ -470,8 +476,8 @@ export const GuacamoleDisplay = forwardRef<
     const tunnel = new Guacamole.WebSocketTunnel(wsConnection.url);
     const client = new Guacamole.Client(tunnel);
     tunnelRef.current = tunnel;
-    // The server has instructions of its own for the view only switch and the
-    // recording, which the Guacamole client does not know.
+    // The server has instructions of its own, which the Guacamole client does
+    // not know.
     const toClient = tunnel.oninstruction;
     tunnel.oninstruction = (opcode: string, args: string[]) => {
       if (opcode === VIEW_ONLY_OPCODE) {
@@ -485,6 +491,11 @@ export const GuacamoleDisplay = forwardRef<
           required: required === "1",
           ...(cutShort ? { cutShort } : {}),
         });
+        return;
+      }
+      if (opcode === GATEWAY_QUESTION_OPCODE) {
+        const question = parseGatewayQuestion(args[0]);
+        if (question) onGatewayQuestionRef.current?.(question);
         return;
       }
       toClient?.call(tunnel, opcode, args);

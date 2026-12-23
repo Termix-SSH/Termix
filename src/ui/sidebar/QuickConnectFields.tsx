@@ -1,4 +1,5 @@
 import { Input } from "@/components/input";
+import { PasswordInput } from "@/components/password-input";
 import { FormRow } from "@/components/form-row";
 import { Select } from "@/components/select";
 import { Switch } from "@/components/switch";
@@ -59,9 +60,10 @@ export function QuickConnectFields({
               />
             </FormRow>
           );
+        const TextInput = field.kind === "password" ? PasswordInput : Input;
         return (
           <FormRow key={field.key} label={t(field.labelKey)} hint={hint}>
-            <Input
+            <TextInput
               value={value}
               required={field.required}
               onChange={(event) => onChange(field.key, event.target.value)}

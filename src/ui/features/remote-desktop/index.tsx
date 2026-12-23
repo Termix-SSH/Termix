@@ -109,7 +109,40 @@ const PROTOCOLS: {
     icon: DeviceDesktopIcon,
     priority: 50,
     order: 100,
-    quickConnect: { showDomain: true },
+    quickConnect: {
+      showDomain: true,
+      fields: [
+        {
+          key: "gateway-hostname",
+          labelKey: "hosts.guac.gatewayHostname",
+          hintKey: "hosts.guac.gatewayQuickHint",
+          advanced: true,
+        },
+        {
+          key: "gateway-port",
+          labelKey: "hosts.guac.gatewayPort",
+          defaultValue: "443",
+          advanced: true,
+        },
+        {
+          key: "gateway-username",
+          labelKey: "hosts.guac.gatewayUsername",
+          hintKey: "hosts.guac.gatewayLoginHint",
+          advanced: true,
+        },
+        {
+          key: "gateway-password",
+          kind: "password",
+          labelKey: "hosts.guac.gatewayPassword",
+          advanced: true,
+        },
+        {
+          key: "gateway-domain",
+          labelKey: "hosts.guac.gatewayDomain",
+          advanced: true,
+        },
+      ],
+    },
   },
   {
     id: "vnc",

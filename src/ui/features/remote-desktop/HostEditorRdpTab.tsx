@@ -172,9 +172,6 @@ export function HostEditorRdpTab({
           </SectionCard>
 
           <SectionCard title={t("hosts.guac.gateway")} icon={null}>
-            <p className="text-small text-fg-dim">
-              {t("hosts.guac.gatewayNote")}
-            </p>
             {guac.text("gateway-hostname", "gatewayHostname", {
               placeholder: "gateway.example.com",
             })}
@@ -183,7 +180,7 @@ export function HostEditorRdpTab({
               placeholder: "443",
             })}
             {guac.text("gateway-username", "gatewayUsername", {
-              placeholder: "user",
+              hint: "gatewayLoginHint",
             })}
             <FormRow label={t("hosts.guac.gatewayPassword")}>
               <PasswordInput

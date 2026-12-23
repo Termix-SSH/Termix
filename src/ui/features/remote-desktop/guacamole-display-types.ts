@@ -1,5 +1,6 @@
 /** The public shape of GuacamoleDisplay: its handle and props. */
 import type Guacamole from "guacamole-common-js";
+import type { GatewayQuestion } from "./gateway-question";
 import type { SessionRecording } from "@/types/session-recording/live";
 import type { ConnectionStage } from "@/types/connection-log";
 import type { GuacamoleConnectionConfig } from "./guacamole-display-socket.ts";
@@ -44,6 +45,8 @@ export interface GuacamoleDisplayProps {
   onViewOnlyChange?: (on: boolean) => void;
   /** Whether the server records this session. */
   onRecording?: (recording: SessionRecording) => void;
+  /** The RD Gateway needs a yes from the person before it goes on. */
+  onGatewayQuestion?: (question: GatewayQuestion) => void;
   /** The monitors a RustDesk device has. */
   onDisplays?: (displays: RustdeskDisplays) => void;
   onDropFiles?: (files: File[]) => void;

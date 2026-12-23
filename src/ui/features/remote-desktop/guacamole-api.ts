@@ -4,6 +4,7 @@ import { resolveRemoteHostId } from "@/lib/remote-server-api";
 import { type ConnectionOrigin } from "@/lib/connection-origin";
 import { recordingRefusal } from "@/features/session-recording/live";
 import { type Protocol } from "./host-remote";
+import type { GatewayAnswers } from "./gateway-question";
 import { anyErrorMessage } from "@/lib/error-message";
 
 let app: Pick<TermixApp, "apiFor"> | null = null;
@@ -78,6 +79,22 @@ function rustdeskParams(request?: RustdeskRequest): Record<string, string> {
   };
 }
 
+/** What an RDP session sends for its RD Gateway. */
+export interface GatewayRequest extends GatewayAnswers {
+  /** Quick Connect's own gateway, under its setting names. */
+  fields?: Record<string, string>;
+}
+
+function gatewayParams(request?: GatewayRequest): Record<string, unknown> {
+  if (!request) return {};
+  return {
+    ...request.fields,
+    canAnswerGateway: true,
+    ...(request.certificate ? { gatewayCertificate: request.certificate } : {}),
+    ...(request.consent ? { gatewayConsent: request.consent } : {}),
+  };
+}
+
 interface GuacamoleTokenRequest {
   protocol: Protocol;
   hostname: string;
@@ -92,6 +109,7 @@ interface GuacamoleTokenRequest {
   security?: string;
   ignoreCert?: boolean;
   rustdesk?: RustdeskRequest;
+  gateway?: GatewayRequest;
 }
 
 /** What the page may do with the session's content. */
@@ -149,6 +167,7 @@ export async function getGuacamoleToken(
         security: request.security,
         "ignore-cert": request.ignoreCert,
         ...rustdeskParams(request.rustdesk),
+        ...gatewayParams(request.gateway),
       },
     );
     return response.data;
@@ -177,6 +196,7 @@ export async function getGuacamoleTokenFromHost(
   choices?: SessionChoices,
   rustdesk?: RustdeskRequest,
   wake?: { onWaking: () => void; stale: () => boolean },
+  gateway?: GatewayRequest,
 ): Promise<GuacamoleTokenResponse> {
   try {
     // A locally-originated session is served by the embedded backend, which
@@ -210,6 +230,7 @@ export async function getGuacamoleTokenFromHost(
             : {}),
           ...(choices?.sound === false ? { sound: false } : {}),
           ...rustdeskParams(rustdesk),
+          ...gatewayParams(gateway),
         },
       );
     let response = await ask();

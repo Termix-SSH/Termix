@@ -23,6 +23,7 @@ import {
   getGuacdStatus,
   hostLimits,
   getGuacamoleConnectionId,
+  getGuacamoleToken,
   getGuacamoleTokenFromHost,
   openNativeRdp,
 } from "@/features/remote-desktop/guacamole-api";
@@ -104,6 +105,29 @@ describe("guacamole API origin", () => {
       promptedDomain: "EXAMPLE",
     });
     expect(resolveRemoteHostIdMock).toHaveBeenCalledWith("host-sync-id");
+  });
+
+  it("sends the RD Gateway answers, and that it can show questions", async () => {
+    isElectronMock.mockReturnValue(false);
+    await getGuacamoleToken(
+      {
+        protocol: "rdp",
+        hostname: "desk.inside",
+        gateway: {
+          certificate: "ab",
+          fields: { "gateway-hostname": "gw.test" },
+        },
+      },
+      "local",
+    );
+    expect(authApiMock.post).toHaveBeenCalledWith(
+      "/token",
+      expect.objectContaining({
+        "gateway-hostname": "gw.test",
+        gatewayCertificate: "ab",
+        canAnswerGateway: true,
+      }),
+    );
   });
 
   it("sends an empty prompted domain for local RDP accounts", async () => {

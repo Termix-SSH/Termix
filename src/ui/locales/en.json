@@ -5104,6 +5104,20 @@
           "codeWrong": "That code was not accepted. Try again.",
           "code": "Code",
           "videoNeedsHttps": "Browsers only play RustDesk video over HTTPS. Open Termix with an https address, or use the desktop app"
+        },
+        "gateway": {
+          "untrustedTitle": "Check the RD Gateway certificate",
+          "untrustedDescription": "No authority this server knows vouches for this certificate. Compare the fingerprint with the one on the gateway before you trust it.",
+          "changedTitle": "RD Gateway certificate changed",
+          "changedDescription": "This is not the certificate you trusted before. It may have been renewed, or someone may be in between. Check it with whoever runs the gateway.",
+          "consentTitle": "Message from the RD Gateway",
+          "fingerprint": "SHA-256 fingerprint",
+          "subject": "Issued to",
+          "issuer": "Issued by",
+          "validTo": "Valid until",
+          "reason": "Problem",
+          "trust": "Trust and connect",
+          "accept": "Accept and connect"
         }
       },
       "hosts": {
@@ -5170,7 +5184,8 @@
           "gatewayUsername": "Gateway username",
           "gatewayPassword": "Gateway password",
           "gatewayDomain": "Gateway domain",
-          "gatewayNote": "RD Gateway needs an external guacd. Hosts with a gateway go to it when one is set up, in the Remote Desktop settings or under guacd Proxy.",
+          "gatewayLoginHint": "Leave empty to sign in to the gateway with the host's login.",
+          "gatewayQuickHint": "For a PC behind a Remote Desktop Gateway. The address above is then looked up by the gateway.",
           "remoteAppProgram": "RemoteApp program",
           "workingDirectory": "Working directory",
           "arguments": "Arguments",

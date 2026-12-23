@@ -7,7 +7,7 @@ export interface QuickConnectField {
   labelKey: string;
   hintKey?: string;
   /** A switch stores "true" or "false". */
-  kind?: "text" | "switch" | "select";
+  kind?: "text" | "password" | "switch" | "select";
   options?: { value: string; labelKey: string }[];
   defaultValue?: string;
   required?: boolean;

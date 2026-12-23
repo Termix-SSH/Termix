@@ -42,6 +42,22 @@ describe("quickConnectGuacHost", () => {
     });
   });
 
+  it("carries the RD Gateway only when one was typed", () => {
+    const withFields = (fields: Record<string, string>) =>
+      quickConnectGuacHost(
+        quickHost("rdp", { quickConnectLogin: { protocol: "rdp", fields } }),
+      ).gatewayFields;
+    expect(
+      withFields({
+        domain: "CORP",
+        "gateway-hostname": "gw.test",
+        "gateway-port": "443",
+        "gateway-username": "",
+      }),
+    ).toEqual({ "gateway-hostname": "gw.test", "gateway-port": "443" });
+    expect(withFields({ "gateway-port": "443" })).toEqual({});
+  });
+
   it("takes a VNC quick connect's login from the VNC fields", () => {
     expect(
       quickConnectGuacHost(
