@@ -488,12 +488,11 @@ fn clip(image: &DecodedImage, x: usize, y: usize, w: usize, h: usize) -> (usize,
 impl RdpClient {
     fn build_connector(&mut self) -> ClientConnector {
         let c = &self.config;
-        let (enable_tls, enable_credssp, enable_rdp) = match c.security.as_str() {
-            "nla" | "nla-ext" => (false, true, false),
-            "vmconnect" => (true, true, false),
-            "tls" => (true, false, false),
-            "rdp" => (false, false, true),
-            _ => (true, true, false),
+        // The old RC4 "RDP" security isn't in IronRDP.
+        let (enable_tls, enable_credssp) = match c.security.as_str() {
+            "nla" => (false, true),
+            "tls" => (true, false),
+            _ => (true, true),
         };
         let mut perf = PerformanceFlags::empty();
         if !c.wallpaper {
@@ -515,7 +514,7 @@ impl RdpClient {
             perf |= PerformanceFlags::ENABLE_DESKTOP_COMPOSITION;
         }
         let color_depth = match c.color_depth {
-            8 | 15 | 16 | 24 | 32 => c.color_depth,
+            15 | 16 | 24 | 32 => c.color_depth,
             _ => 32,
         };
         let codecs = client_codecs_capabilities(&[]).unwrap_or_default();
@@ -533,7 +532,7 @@ impl RdpClient {
             domain: if c.domain.is_empty() { None } else { Some(c.domain.clone()) },
             enable_tls,
             enable_credssp,
-            enable_standard_rdp_security: enable_rdp,
+            enable_standard_rdp_security: false,
             keyboard_type: KeyboardType::IBM_ENHANCED,
             keyboard_subtype: 0,
             keyboard_layout: c.keyboard_layout,
@@ -1401,6 +1400,8 @@ fn classify(error: &connector::ConnectorError) -> &'static str {
     match error.kind() {
         K::Credssp(_) | K::AccessDenied => "auth",
         K::Negotiation(_) => "negotiation",
+        // It answered with a security we did not offer, like no NLA at all.
+        K::Reason(reason) if reason.contains("but server selected") => "negotiation",
         _ => "protocol",
     }
 }

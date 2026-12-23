@@ -252,6 +252,15 @@ export function decode_jpeg_into(surface, x, y, jpeg) {
 }
 
 /**
+ * Whether the module was ever refused memory. Still answers after a trap.
+ * @returns {boolean}
+ */
+export function out_of_memory() {
+    const ret = wasm.out_of_memory();
+    return ret !== 0;
+}
+
+/**
  * Encodes raw RGBA pixels (a cursor, a glyph) that are not in a surface.
  * @param {Uint8Array} pixels
  * @param {number} width

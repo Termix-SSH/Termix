@@ -281,6 +281,17 @@ describe("EngineSession", () => {
     expect(onEnd).toHaveBeenCalledOnce();
   });
 
+  it("says it was memory when the worker ran out", () => {
+    const { worker, session } = make();
+    const owner = new FakeSocket();
+    session.attach(owner, { owner: true, readOnly: false });
+    worker.emit(
+      "error",
+      Object.assign(new Error("heap"), { code: "ERR_WORKER_OUT_OF_MEMORY" }),
+    );
+    expect(owner.sent.join("")).toContain("used too much memory");
+  });
+
   it("sends nop and closes users that went quiet", () => {
     vi.useFakeTimers();
     const { session } = make();

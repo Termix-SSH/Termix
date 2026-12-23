@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { encode, Parser, Status } from "./protocol.js";
 import { recordingInstruction, type DesktopRecorder } from "./recording.js";
 import { REFRESH_ARGUMENT } from "./worker/remote.js";
+import { MEMORY_MESSAGE } from "./worker/memory.js";
 import type { ShareVisit } from "../../session-sharing/visits.js";
 import type {
   EngineConfig,
@@ -107,7 +108,12 @@ export class EngineSession {
       options.log("error", "Remote desktop engine worker crashed", {
         error: error.message,
       });
-      this.fail("The remote desktop engine stopped", Status.SERVER_ERROR);
+      const outOfMemory =
+        (error as { code?: string }).code === "ERR_WORKER_OUT_OF_MEMORY";
+      this.fail(
+        outOfMemory ? MEMORY_MESSAGE : "The remote desktop engine stopped",
+        Status.SERVER_ERROR,
+      );
     });
     worker.on("exit", () => {
       if (!this.ended)

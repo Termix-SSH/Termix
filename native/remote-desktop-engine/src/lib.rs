@@ -5,6 +5,7 @@ mod clipboard;
 mod codec;
 mod drive;
 mod encode;
+mod memory;
 mod rail;
 mod rdp;
 mod rdstls;
@@ -15,6 +16,7 @@ mod surface;
 use wasm_bindgen::prelude::*;
 
 pub use rdp::RdpClient;
+pub use memory::out_of_memory;
 pub use codec::{decode_jpeg_into, Inflater};
 pub use surface::{encode_rgba_png, Surface};
 

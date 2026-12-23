@@ -12,6 +12,7 @@ import {
   type RemoteHost,
 } from "./remote.js";
 import type { Wasm } from "./wasm.js";
+import { MEMORY_MESSAGE } from "./memory.js";
 import { normalizeLineEndings } from "./line-endings.js";
 
 export type ClientFactory = (host: RemoteHost) => RemoteClient;
@@ -131,6 +132,10 @@ export class EngineCore implements RemoteHost {
           break;
       }
     } catch (error) {
+      if (error instanceof Error && error.name === "RuntimeError") {
+        this.crashed(error);
+        return;
+      }
       this.log("error", "Remote desktop engine error", {
         error: error instanceof Error ? error.message : String(error),
       });
@@ -141,6 +146,14 @@ export class EngineCore implements RemoteHost {
         );
       }
     }
+  }
+
+  /** Something no client caught, or the module aborted: nothing can go on. */
+  crashed(error: unknown): void {
+    this.log("error", "Remote desktop engine stopped", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    this.fail("The remote desktop engine stopped", Status.SERVER_ERROR);
   }
 
   private start(config: EngineConfig): void {
@@ -254,7 +267,11 @@ export class EngineCore implements RemoteHost {
 
   private stop(): void {
     this.stopped = true;
-    this.client?.stop();
+    try {
+      this.client?.stop();
+    } catch {
+      // The module may have aborted; the worker exits after this anyway.
+    }
     this.client = null;
     this.display.stop();
     for (const key of [...this.inbound.keys()]) this.closeInbound(key);
@@ -290,7 +307,16 @@ export class EngineCore implements RemoteHost {
     if (this.finished) return;
     this.finished = true;
     this.out.flush();
-    this.port.post({ t: "error", message, status });
+    // Running out shows up as any error a client happens to catch.
+    if (this.wasm.out_of_memory()) {
+      this.port.post({
+        t: "error",
+        message: MEMORY_MESSAGE,
+        status: Status.SERVER_ERROR,
+      });
+    } else {
+      this.port.post({ t: "error", message, status });
+    }
     this.stop();
   }
 

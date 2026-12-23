@@ -4,20 +4,15 @@ export function engine_version(): string;
 /**
  * Decodes a JPEG into the surface at (x, y). Returns false when it can't.
  */
-export function decode_jpeg_into(
-  surface: Surface,
-  x: number,
-  y: number,
-  jpeg: Uint8Array,
-): boolean;
+export function decode_jpeg_into(surface: Surface, x: number, y: number, jpeg: Uint8Array): boolean;
+/**
+ * Whether the module was ever refused memory. Still answers after a trap.
+ */
+export function out_of_memory(): boolean;
 /**
  * Encodes raw RGBA pixels (a cursor, a glyph) that are not in a surface.
  */
-export function encode_rgba_png(
-  pixels: Uint8Array,
-  width: number,
-  height: number,
-): Uint8Array;
+export function encode_rgba_png(pixels: Uint8Array, width: number, height: number): Uint8Array;
 export class Inflater {
   free(): void;
   [Symbol.dispose](): void;
@@ -33,13 +28,7 @@ export class RdpClient {
   [Symbol.dispose](): void;
   encode_png(x: number, y: number, w: number, h: number): Uint8Array;
   sync_locks(scroll: boolean, num: boolean, caps: boolean): void;
-  encode_jpeg(
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    quality: number,
-  ): Uint8Array;
+  encode_jpeg(x: number, y: number, w: number, h: number, quality: number): Uint8Array;
   /**
    * Drains the events produced since the last call.
    */
@@ -94,20 +83,8 @@ export class RdpClient {
 export class Surface {
   free(): void;
   [Symbol.dispose](): void;
-  encode_png(
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    alpha: boolean,
-  ): Uint8Array;
-  encode_jpeg(
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    quality: number,
-  ): Uint8Array;
+  encode_png(x: number, y: number, w: number, h: number, alpha: boolean): Uint8Array;
+  encode_jpeg(x: number, y: number, w: number, h: number, quality: number): Uint8Array;
   len(): number;
   constructor(width: number, height: number);
   /**
@@ -125,130 +102,44 @@ export class Surface {
   /**
    * Moves a rectangle within the surface, like a VNC CopyRect.
    */
-  copy_rect(
-    sx: number,
-    sy: number,
-    w: number,
-    h: number,
-    dx: number,
-    dy: number,
-  ): void;
+  copy_rect(sx: number, sy: number, w: number, h: number, dx: number, dy: number): void;
 }
 
-export type InitInput =
-  RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
+export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
 export interface InitOutput {
   readonly memory: WebAssembly.Memory;
   readonly __wbg_inflater_free: (a: number, b: number) => void;
   readonly __wbg_rdpclient_free: (a: number, b: number) => void;
   readonly __wbg_surface_free: (a: number, b: number) => void;
-  readonly decode_jpeg_into: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-  ) => number;
-  readonly encode_rgba_png: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-  ) => void;
+  readonly decode_jpeg_into: (a: number, b: number, c: number, d: number, e: number) => number;
+  readonly encode_rgba_png: (a: number, b: number, c: number, d: number, e: number) => void;
   readonly engine_version: (a: number) => void;
-  readonly inflater_inflate: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-  ) => void;
+  readonly inflater_inflate: (a: number, b: number, c: number, d: number, e: number) => void;
   readonly inflater_new: () => number;
   readonly inflater_reset: (a: number) => void;
+  readonly out_of_memory: () => number;
   readonly rdpclient_clipboard_set: (a: number, b: number, c: number) => void;
-  readonly rdpclient_encode_jpeg: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-    f: number,
-    g: number,
-  ) => void;
-  readonly rdpclient_encode_png: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-    f: number,
-  ) => void;
+  readonly rdpclient_encode_jpeg: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+  readonly rdpclient_encode_png: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
   readonly rdpclient_feed: (a: number, b: number, c: number) => void;
   readonly rdpclient_height: (a: number) => number;
   readonly rdpclient_key: (a: number, b: number, c: number) => void;
-  readonly rdpclient_mouse: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-  ) => void;
+  readonly rdpclient_mouse: (a: number, b: number, c: number, d: number) => void;
   readonly rdpclient_new: (a: number, b: number, c: number, d: number) => void;
-  readonly rdpclient_resize: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-  ) => number;
+  readonly rdpclient_resize: (a: number, b: number, c: number, d: number) => number;
   readonly rdpclient_shutdown: (a: number) => void;
   readonly rdpclient_start: (a: number) => void;
-  readonly rdpclient_sync_locks: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-  ) => void;
+  readonly rdpclient_sync_locks: (a: number, b: number, c: number, d: number) => void;
   readonly rdpclient_take_events: (a: number) => number;
   readonly rdpclient_tick: (a: number) => void;
   readonly rdpclient_tls_done: (a: number, b: number, c: number) => void;
   readonly rdpclient_unicode: (a: number, b: number, c: number) => void;
   readonly rdpclient_width: (a: number) => number;
-  readonly surface_copy_rect: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-    f: number,
-    g: number,
-  ) => void;
-  readonly surface_encode_jpeg: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-    f: number,
-    g: number,
-  ) => void;
-  readonly surface_encode_png: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-    f: number,
-    g: number,
-  ) => void;
-  readonly surface_fill: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-    e: number,
-    f: number,
-  ) => void;
+  readonly surface_copy_rect: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+  readonly surface_encode_jpeg: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+  readonly surface_encode_png: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
+  readonly surface_fill: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
   readonly surface_height: (a: number) => number;
   readonly surface_is_empty: (a: number) => number;
   readonly surface_len: (a: number) => number;
@@ -258,40 +149,28 @@ export interface InitOutput {
   readonly surface_width: (a: number) => number;
   readonly __wbindgen_export_0: (a: number) => void;
   readonly __wbindgen_export_1: (a: number, b: number) => number;
-  readonly __wbindgen_export_2: (
-    a: number,
-    b: number,
-    c: number,
-    d: number,
-  ) => number;
+  readonly __wbindgen_export_2: (a: number, b: number, c: number, d: number) => number;
   readonly __wbindgen_add_to_stack_pointer: (a: number) => number;
   readonly __wbindgen_export_3: (a: number, b: number, c: number) => void;
 }
 
 export type SyncInitInput = BufferSource | WebAssembly.Module;
 /**
- * Instantiates the given `module`, which can either be bytes or
- * a precompiled `WebAssembly.Module`.
- *
- * @param {{ module: SyncInitInput }} module - Passing `SyncInitInput` directly is deprecated.
- *
- * @returns {InitOutput}
- */
-export function initSync(
-  module: { module: SyncInitInput } | SyncInitInput,
-): InitOutput;
+* Instantiates the given `module`, which can either be bytes or
+* a precompiled `WebAssembly.Module`.
+*
+* @param {{ module: SyncInitInput }} module - Passing `SyncInitInput` directly is deprecated.
+*
+* @returns {InitOutput}
+*/
+export function initSync(module: { module: SyncInitInput } | SyncInitInput): InitOutput;
 
 /**
- * If `module_or_path` is {RequestInfo} or {URL}, makes a request and
- * for everything else, calls `WebAssembly.instantiate` directly.
- *
- * @param {{ module_or_path: InitInput | Promise<InitInput> }} module_or_path - Passing `InitInput` directly is deprecated.
- *
- * @returns {Promise<InitOutput>}
- */
-export default function __wbg_init(
-  module_or_path?:
-    | { module_or_path: InitInput | Promise<InitInput> }
-    | InitInput
-    | Promise<InitInput>,
-): Promise<InitOutput>;
+* If `module_or_path` is {RequestInfo} or {URL}, makes a request and
+* for everything else, calls `WebAssembly.instantiate` directly.
+*
+* @param {{ module_or_path: InitInput | Promise<InitInput> }} module_or_path - Passing `InitInput` directly is deprecated.
+*
+* @returns {Promise<InitOutput>}
+*/
+export default function __wbg_init (module_or_path?: { module_or_path: InitInput | Promise<InitInput> } | InitInput | Promise<InitInput>): Promise<InitOutput>;

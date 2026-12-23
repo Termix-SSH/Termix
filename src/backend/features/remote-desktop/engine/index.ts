@@ -76,9 +76,13 @@ function engineModule(): Promise<WebAssembly.Module> {
 /** A hostile server can only grow one session's heap this far. */
 export const WORKER_LIMITS = { maxOldGenerationSizeMb: 512 } as const;
 
-export function spawnWorker(wasm: WebAssembly.Module): EngineWorker {
+/** The heap limit is only one part: worker/memory.ts watches the total. */
+export function spawnWorker(
+  wasm: WebAssembly.Module,
+  memoryLimit?: number,
+): EngineWorker {
   return new Worker(new URL("./worker.js", import.meta.url), {
-    workerData: { wasm },
+    workerData: { wasm, memoryLimit },
     resourceLimits: WORKER_LIMITS,
   }) as unknown as EngineWorker;
 }
