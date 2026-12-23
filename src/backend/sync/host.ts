@@ -64,6 +64,12 @@ import {
 import { orderSelfReferences } from "./wire.js";
 import { onLocalWrite } from "./server/write-listeners.js";
 import {
+  answerTrash,
+  parseTrashRefs,
+  prepareTrash,
+  type SyncTrash,
+} from "../trash/sync.js";
+import {
   createLink,
   deleteLink,
   getLink,
@@ -120,7 +126,7 @@ async function wipeSyncedData(userId: string): Promise<void> {
       for (const row of await listStoredRows(entity, userId)) {
         if (!(await rowSyncs(entity, row))) continue;
         if (typeof row.syncId !== "string") continue;
-        await deleteStoredRow(entity, userId, row.syncId);
+        await deleteStoredRow(entity, userId, row.syncId, "drop");
       }
     } catch (error) {
       syncLogger.warn("Could not clear synced data", {
@@ -140,7 +146,9 @@ async function removeSharedCopies(userId: string): Promise<void> {
     .from(hosts)
     .where(and(eq(hosts.userId, userId), isNotNull(hosts.sharedSource)));
   const { deleteOwnedHost } = await import("../hosts/delete-host.js");
-  for (const host of sharedHosts) await deleteOwnedHost(userId, host.id);
+  for (const host of sharedHosts) {
+    await deleteOwnedHost(userId, host.id, { mode: "drop" });
+  }
 
   const sharedCredentials = await db
     .select({ id: sshCredentials.id })
@@ -154,7 +162,7 @@ async function removeSharedCopies(userId: string): Promise<void> {
   const { deleteOwnedCredential } =
     await import("../hosts/delete-credential.js");
   for (const credential of sharedCredentials) {
-    await deleteOwnedCredential(userId, credential.id);
+    await deleteOwnedCredential(userId, credential.id, { mode: "drop" });
   }
 }
 
@@ -249,7 +257,7 @@ async function sendPackage(
   return true;
 }
 
-export function createSyncHost(): PluginSyncHost {
+export function createSyncHost(): PluginSyncHost & { trash: SyncTrash } {
   const authManager = AuthManager.getInstance();
 
   return {
@@ -283,6 +291,12 @@ export function createSyncHost(): PluginSyncHost {
       },
     },
 
+    trash: {
+      parse: parseTrashRefs,
+      answer: answerTrash,
+      prepare: prepareTrash,
+    },
+
     replica: {
       resolvers: (userId, onMissing) => createResolvers(userId, onMissing),
       loadRows: async (type, userId, resolvers) => {
@@ -304,7 +318,8 @@ export function createSyncHost(): PluginSyncHost {
         );
       },
       deleteRow: async (type, userId, syncId) => {
-        await deleteStoredRow(entityOf(type), userId, syncId);
+        // The server already has it in its trash.
+        await deleteStoredRow(entityOf(type), userId, syncId, "drop");
       },
       orderSelfReferences: (type, rows) =>
         orderSelfReferences(entityOf(type), rows as SyncRow[]),

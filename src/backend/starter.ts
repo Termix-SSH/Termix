@@ -435,6 +435,8 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
       const { startHostSourceSchedule } =
         await import("./hosts/sources/schedule.js");
       startHostSourceSchedule();
+      const { startTrashExpiry } = await import("./trash/schedule.js");
+      startTrashExpiry();
 
       const { startPluginAutoUpdate } =
         await import("./plugins/auto-update.js");

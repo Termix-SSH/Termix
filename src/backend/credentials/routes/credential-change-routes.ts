@@ -6,6 +6,7 @@ import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { Request, Response, Router } from "express";
 import { authLogger } from "../../logging/logger.js";
 import { parseKeyForStorage } from "../../hosts/stored-ssh-key.js";
+import { readDeleteMode } from "../../trash/routes.js";
 import { deleteOwnedCredential } from "../../hosts/delete-credential.js";
 import {
   logAudit,
@@ -250,7 +251,7 @@ export function registerCredentialChangeRoutes(router: Router) {
    * /credentials/{id}:
    *   delete:
    *     summary: Delete a credential
-   *     description: Deletes a specific credential by its ID.
+   *     description: Moves a credential to the trash, or deletes it for good with forGood or when the trash is off.
    *     tags:
    *       - Credentials
    *     parameters:
@@ -259,9 +260,14 @@ export function registerCredentialChangeRoutes(router: Router) {
    *         required: true
    *         schema:
    *           type: integer
+   *       - in: query
+   *         name: forGood
+   *         description: Skips the trash.
+   *         schema:
+   *           type: boolean
    *     responses:
    *       200:
-   *         description: Credential deleted successfully.
+   *         description: Credential deleted. trashId names it in the trash, null when it is gone for good.
    *       400:
    *         description: Invalid request.
    *       404:
@@ -292,7 +298,9 @@ export function registerCredentialChangeRoutes(router: Router) {
 
       try {
         const credentialId = parseInt(id);
-        const deleted = await deleteOwnedCredential(userId, credentialId);
+        const deleted = await deleteOwnedCredential(userId, credentialId, {
+          mode: readDeleteMode(req),
+        });
         if (!deleted) {
           return res.status(404).json({ error: "Credential not found" });
         }
@@ -311,12 +319,16 @@ export function registerCredentialChangeRoutes(router: Router) {
           resourceType: "credential",
           resourceId: id,
           resourceName: String(deleted.name ?? id),
+          details: JSON.stringify({ forGood: !deleted.trashId }),
           ipAddress: cdIp,
           userAgent: cdUa,
           success: true,
         });
 
-        res.json({ message: "Credential deleted successfully" });
+        res.json({
+          message: "Credential deleted successfully",
+          trashId: deleted.trashId,
+        });
       } catch (err) {
         authLogger.error("Failed to delete credential", err);
         res.status(500).json({

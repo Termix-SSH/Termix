@@ -11,6 +11,7 @@
  * first. That is why every registration carries an explicit order.
  */
 
+import type { DeleteMode } from "../trash/trash.js";
 import type {
   SyncEntityRegistration,
   SyncRow,
@@ -62,8 +63,13 @@ interface CoreSyncEntityOptions {
   ) => Promise<boolean>;
 }
 
+interface EntityRegistration extends Omit<SyncEntityRegistration, "remove"> {
+  /** `mode` says whether core's own records go to the trash. */
+  remove?: (row: SyncRow, userId: string, mode?: DeleteMode) => Promise<void>;
+}
+
 export interface RegisteredSyncEntity
-  extends SyncEntityRegistration, CoreSyncEntityOptions {
+  extends EntityRegistration, CoreSyncEntityOptions {
   /** Which plugin registered it, or "core". */
   owner: string;
   order: number;
@@ -129,7 +135,7 @@ export const CORE_OWNER = "core";
 
 export function registerEntity(
   owner: string,
-  entity: SyncEntityRegistration,
+  entity: EntityRegistration,
   core: CoreSyncEntityOptions = {},
 ): () => void {
   if (!entity.type) {

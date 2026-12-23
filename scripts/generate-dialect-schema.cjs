@@ -213,10 +213,12 @@ function transform(source, dialect) {
     isPg ? `doublePrecision("${col}")` : `double("${col}")`,
   );
 
-  // text("x", { length: n }) is sqlite-only sugar; drop the length.
+  // text("x", { length: n }) is sqlite-only sugar; drop the length. MySQL's
+  // TEXT ends at 64 KB, so a longer one becomes LONGTEXT there.
   out = out.replace(
-    /\btext\("([a-z0-9_]+)",\s*\{\s*length:\s*\d+\s*\}\)/g,
-    (_, col) => `text("${col}")`,
+    /\btext\("([a-z0-9_]+)",\s*\{\s*length:\s*(\d+)\s*\}\)/g,
+    (_, col, length) =>
+      !isPg && Number(length) > 65535 ? `longtext("${col}")` : `text("${col}")`,
   );
 
   out = out.replace(/\bsqliteTable\(/g, isPg ? "pgTable(" : "mysqlTable(");
@@ -246,6 +248,7 @@ function transform(source, dialect) {
         "mysqlTable",
         "mysqlEnum",
         "text",
+        "longtext",
         "varchar",
         "int",
         "boolean",

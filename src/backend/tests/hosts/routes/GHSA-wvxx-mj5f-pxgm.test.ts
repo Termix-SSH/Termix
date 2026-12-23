@@ -155,6 +155,7 @@ describe("GHSA-wvxx-mj5f-pxgm host secret copy needs hosts.view", () => {
       "/policy",
       "/tags",
       "/status/settings",
+      "/trash/settings",
       "/defaults/admin",
       "/defaults/user",
       "/defaults/folders/:folderId",

@@ -11,13 +11,8 @@ import { sql } from "drizzle-orm";
 import { resolveDatabaseDialect } from "../database/db/dialect.js";
 import { decryptSystemSecret } from "../crypto/system-secret-crypto.js";
 import { sealForPlugin } from "../plugins/plugin-seal.js";
-import {
-  exec,
-  query,
-  rawDb,
-  SEALED,
-  textColumns,
-} from "../crypto/key-rotation.js";
+import { SEALED, textColumns } from "../crypto/key-rotation.js";
+import { exec, query, rawDb } from "../database/raw-query.js";
 import { databaseLogger } from "../logging/logger.js";
 
 const MARKER = "%sysenc:v1:%";

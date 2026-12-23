@@ -636,6 +636,28 @@ export const CREATE_TABLES = `
     CREATE INDEX IF NOT EXISTS idx_smart_folders_user_id
         ON smart_folders (user_id);
 
+    CREATE TABLE IF NOT EXISTS trash_items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        state TEXT NOT NULL DEFAULT 'kept',
+        parent_id INTEGER,
+        record_id INTEGER,
+        sync_id TEXT,
+        name TEXT NOT NULL,
+        detail TEXT,
+        folder TEXT,
+        deleted_by TEXT,
+        deleted_at TEXT NOT NULL,
+        payload TEXT,
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_trash_items_user
+        ON trash_items (user_id);
+    CREATE INDEX IF NOT EXISTS idx_trash_items_parent
+        ON trash_items (parent_id);
+
     CREATE TABLE IF NOT EXISTS host_usage (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         user_id TEXT NOT NULL,

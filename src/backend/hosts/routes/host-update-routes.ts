@@ -15,6 +15,7 @@ import {
   CredentialStorageError,
   sendCredentialStorageOff,
 } from "../credential-storage.js";
+import { readDeleteMode } from "../../trash/routes.js";
 import { deleteOwnedHost } from "../delete-host.js";
 import {
   isOptionalAuthType,
@@ -281,9 +282,14 @@ export function registerHostUpdateRoutes(
    *         required: true
    *         schema:
    *           type: integer
+   *       - in: query
+   *         name: forGood
+   *         description: Skips the trash.
+   *         schema:
+   *           type: boolean
    *     responses:
    *       200:
-   *         description: SSH host deleted successfully.
+   *         description: SSH host deleted. trashId names it in the trash, null when it is gone for good.
    *       400:
    *         description: Invalid userId or id.
    *       404:
@@ -317,7 +323,9 @@ export function registerHostUpdateRoutes(
         hostId: parseInt(hostId),
       });
       try {
-        const deleted = await deleteOwnedHost(userId, Number(hostId));
+        const deleted = await deleteOwnedHost(userId, Number(hostId), {
+          mode: readDeleteMode(req),
+        });
 
         if (!deleted) {
           sshLogger.warn("SSH host not found for deletion", {
@@ -342,12 +350,13 @@ export function registerHostUpdateRoutes(
           resourceType: "host",
           resourceId: hostId,
           resourceName: deleted.name,
+          details: JSON.stringify({ forGood: !deleted.trashId }),
           ipAddress: dhIp,
           userAgent: dhUa,
           success: true,
         });
 
-        res.json({ message: "SSH host deleted" });
+        res.json({ message: "SSH host deleted", trashId: deleted.trashId });
       } catch (err) {
         sshLogger.error("Failed to delete SSH host from database", err, {
           operation: "host_delete",

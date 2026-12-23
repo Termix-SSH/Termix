@@ -2,6 +2,8 @@ import express from "express";
 import { AuthManager } from "../../auth/auth-manager.js";
 import { PermissionManager } from "../../rbac/permission-manager.js";
 import { rejectSharedCopyWrites } from "../../sync/shared-copy-guard.js";
+import { registerTrashRoutes } from "../../trash/routes.js";
+import { registerTrashSettingRoutes } from "../../trash/setting-routes.js";
 import { registerDeviceAuthRoutes } from "./device-auth-routes.js";
 import { registerHostCreateRoutes } from "./host-create-routes.js";
 import { registerHostUpdateRoutes } from "./host-update-routes.js";
@@ -51,6 +53,20 @@ registerHostStatusRoutes(router, {
   authenticateJWT,
   requireViewPermission: hostGuards.view,
   requireAdmin: authManager.createAdminMiddleware(),
+});
+
+registerTrashSettingRoutes(
+  router,
+  authenticateJWT,
+  permissionManager.requirePermission("admin.settings.manage"),
+);
+registerTrashRoutes(router, {
+  kinds: ["host", "folder"],
+  authenticateJWT,
+  requireDataAccess,
+  requireView: hostGuards.view,
+  requireCreate: hostGuards.create,
+  requireDelete: hostGuards.delete,
 });
 
 registerKnownHostsRoutes(router, {

@@ -1,16 +1,19 @@
 import type { Request, RequestHandler, Response, Router } from "express";
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import { databaseLogger, sshLogger } from "../../logging/logger.js";
-import { pluginEvents, TOPICS } from "../../plugins/events.js";
-import { recentActivity } from "../../plugins/activity-provider.js";
 import {
   createCurrentCredentialRepository,
   createCurrentHostFolderRepository,
   createCurrentFolderAccessRepository,
-  createCurrentRbacAccessRepository,
-  createCurrentSshCredentialUsageRepository,
 } from "../../database/repositories/factory.js";
 import { isNonEmptyString } from "../../utils/values.js";
+import {
+  getAuditUsername,
+  getRequestMeta,
+  logAudit,
+} from "../../audit/audit-logger.js";
+import { readDeleteMode } from "../../trash/routes.js";
+import { deleteFolderWithHosts } from "../delete-folder.js";
 import { recompute } from "../defaults/recompute.js";
 import {
   folderCredentialIds,
@@ -401,7 +404,7 @@ export function registerHostFolderRoutes(
    * /host/folders/{name}/hosts:
    *   delete:
    *     summary: Delete all hosts in folder
-   *     description: Deletes all SSH hosts within a specific folder.
+   *     description: Moves a folder with its subfolders and hosts to the trash as one item, or deletes them for good with forGood or when the trash is off.
    *     tags:
    *       - SSH
    *     parameters:
@@ -410,9 +413,14 @@ export function registerHostFolderRoutes(
    *         required: true
    *         schema:
    *           type: string
+   *       - in: query
+   *         name: forGood
+   *         description: Skips the trash.
+   *         schema:
+   *           type: boolean
    *     responses:
    *       200:
-   *         description: Hosts deleted successfully.
+   *         description: Hosts deleted. trashId names the folder in the trash, null when it is gone for good.
    *       400:
    *         description: Invalid folder name.
    *       500:
@@ -440,48 +448,28 @@ export function registerHostFolderRoutes(
 
       try {
         if (!(await folderHostsUnlocked(userId, folderName, res))) return;
-        const hostFolderRepository = createCurrentHostFolderRepository();
-        const hostsToDelete = await hostFolderRepository.listHostsInFolder(
+        const { deletedCount, trashId } = await deleteFolderWithHosts(
           userId,
           folderName,
+          { mode: readDeleteMode(req) },
         );
-
-        const hostIds = hostsToDelete.map((host) => host.id);
-
-        if (hostIds.length > 0) {
-          // Plugin rows tied to a host cascade on their refHost() foreign keys.
-
-          await createCurrentSshCredentialUsageRepository().deleteByHostIds(
-            hostIds,
-          );
-
-          await recentActivity.deleteByHostIds(hostIds);
-
-          await createCurrentRbacAccessRepository().deleteHostAccessForHosts(
-            hostIds,
-          );
-        }
-
-        await hostFolderRepository.deleteHostsAndFolderRecords(
+        const { ipAddress, userAgent } = getRequestMeta(req);
+        await logAudit({
           userId,
-          folderName,
-        );
-
-        try {
-          for (const host of hostsToDelete) {
-            pluginEvents.emit(TOPICS.hostDeleted, { hostId: host.id, userId });
-          }
-        } catch (err) {
-          sshLogger.warn("Failed to publish host deletion events", {
-            operation: "folder_hosts_delete",
-            folderName,
-            error: err instanceof Error ? err.message : String(err),
-          });
-        }
+          username: await getAuditUsername(userId),
+          action: "delete_folder",
+          resourceType: "folder",
+          resourceName: folderName,
+          details: JSON.stringify({ hosts: deletedCount, forGood: !trashId }),
+          ipAddress,
+          userAgent,
+          success: true,
+        });
 
         res.json({
           message: "All hosts in folder deleted successfully",
-          deletedCount: hostsToDelete.length,
+          deletedCount,
+          trashId,
         });
       } catch (err) {
         sshLogger.error("Failed to delete hosts in folder", err, {

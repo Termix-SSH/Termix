@@ -160,10 +160,10 @@ export function registerCoreSyncEntities(): void {
           userId,
         );
       },
-      remove: async (row, userId) => {
+      remove: async (row, userId, mode) => {
         const { deleteOwnedCredential } =
           await import("../hosts/delete-credential.js");
-        await deleteOwnedCredential(userId, row.id as number);
+        await deleteOwnedCredential(userId, row.id as number, { mode });
       },
     },
     {
@@ -209,6 +209,10 @@ export function registerCoreSyncEntities(): void {
         create: "hosts.create",
         update: "hosts.edit",
         delete: "hosts.delete",
+      },
+      remove: async (row, userId, mode) => {
+        const { deleteFolderRow } = await import("../hosts/delete-folder.js");
+        await deleteFolderRow(userId, String(row.name), { mode });
       },
     },
     { matchUnsynced: ["name"] },
@@ -275,9 +279,9 @@ export function registerCoreSyncEntities(): void {
           pluginEvents.emit(TOPICS.hostCreated, { hostId: id, userId });
         }
       },
-      remove: async (row, userId) => {
+      remove: async (row, userId, mode) => {
         const { deleteOwnedHost } = await import("../hosts/delete-host.js");
-        await deleteOwnedHost(userId, row.id as number);
+        await deleteOwnedHost(userId, row.id as number, { mode });
       },
     },
     {
@@ -871,5 +875,5 @@ async function eraseSharedCopy(
   if (!entity) return;
   const row = await findStoredRow(entity, userId, syncId);
   if (!row?.sharedSource) return;
-  await deleteStoredRow(entity, userId, syncId);
+  await deleteStoredRow(entity, userId, syncId, "drop");
 }

@@ -203,3 +203,20 @@ export const notes = sqliteTable("notes", {
     ]);
   });
 });
+
+describe("a long text column", () => {
+  const long = SOURCE.replace("length: 8192", "length: 4294967295");
+
+  it("is longtext on MySQL, whose text ends at 64 KB", () => {
+    const out = transform(long, "mysql");
+    expect(out).toContain('longtext("cert")');
+    expect(out).toMatch(/import \{[^}]*\blongtext\b/);
+    expect(transform(SOURCE, "mysql")).toContain('text("cert")');
+    expect(transform(SOURCE, "mysql")).not.toContain("longtext");
+  });
+
+  it("stays text on Postgres", () => {
+    expect(transform(long, "postgres")).toContain('text("cert")');
+    expect(transform(long, "postgres")).not.toContain("longtext");
+  });
+});

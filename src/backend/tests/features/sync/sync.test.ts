@@ -216,6 +216,107 @@ describe("after linking", () => {
   });
 });
 
+describe("the trash", () => {
+  const purge = [{ entityType: "hosts", syncId: "gone" }];
+
+  /** A desktop with something in its trash, and what the server says to it. */
+  async function syncWithTrash(answer: () => Promise<unknown>) {
+    const host = createHost(desktop);
+    const settle = vi.fn(async (_answer: unknown, _synced: unknown) => {});
+    const asked = vi.fn();
+    const json = host.http.json;
+    Object.assign(host, {
+      trash: { prepare: async () => ({ purge, settle }) },
+      http: {
+        ...host.http,
+        json: async (
+          target: never,
+          path: string,
+          request: { body?: unknown },
+        ) => {
+          if (path !== "/sync/v2/trash") return json(target, path, request);
+          asked(request.body);
+          return answer();
+        },
+      },
+    });
+    const own = new EngineManager(host, log);
+    desktop.put(DESKTOP_USER, "c", "from desktop");
+    await link();
+    try {
+      await own.engineFor(DESKTOP_USER).syncNow();
+    } finally {
+      own.stopAll();
+    }
+    return { settle, asked };
+  }
+
+  it("tells the server what is gone and takes its answer", async () => {
+    const answer = { days: 7, purged: [] };
+    const { settle, asked } = await syncWithTrash(async () => answer);
+    expect(asked).toHaveBeenCalledWith({ purge });
+    expect(settle).toHaveBeenCalledWith(answer, expect.any(Function));
+    const synced = settle.mock.calls[0][1] as unknown as (ref: {
+      entityType: string;
+      syncId: string;
+    }) => boolean;
+    expect(synced({ entityType: "things", syncId: "c" })).toBe(true);
+    expect(synced({ entityType: "things", syncId: "never" })).toBe(false);
+  });
+
+  it("does without on a server that has none", async () => {
+    const { settle } = await syncWithTrash(async () => {
+      throw Object.assign(new Error("Not found"), { status: 404 });
+    });
+    expect(settle).toHaveBeenCalledWith(null, expect.any(Function));
+    expect(desktop.link?.status).toBe("idle");
+  });
+
+  it("asks again later when the server fails", async () => {
+    const { settle } = await syncWithTrash(async () => {
+      throw Object.assign(new Error("Bad"), { status: 500 });
+    });
+    expect(settle).not.toHaveBeenCalled();
+    expect(desktop.link?.status).toBe("idle");
+  });
+
+  it("answers a client over its route", async () => {
+    const answered = vi.fn(async () => ({ days: 30, purged: purge }));
+    const host = createHost(server);
+    Object.assign(host, {
+      trash: {
+        parse: (body: { purge?: unknown }) =>
+          Array.isArray(body?.purge) ? body.purge : null,
+        answer: answered,
+      },
+    });
+    const app = express();
+    app.use(express.json());
+    app.use(
+      "/sync",
+      createServerRouter(host, { touch, list: async () => [] }, log),
+    );
+    const http = await listen(app);
+    const send = (body: unknown) =>
+      fetch(`${urlOf(http)}/sync/v2/trash`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer desktop-token",
+        },
+        body: JSON.stringify(body),
+      });
+    try {
+      const ok = await send({ purge });
+      expect(await ok.json()).toEqual({ days: 30, purged: purge });
+      expect(answered).toHaveBeenCalledWith(SERVER_USER, purge);
+      expect((await send({ purge: "x" })).status).toBe(400);
+    } finally {
+      await new Promise((resolve) => http.close(resolve));
+    }
+  });
+});
+
 describe("when the server cannot be used", () => {
   it("marks the link signed out and alerts once", async () => {
     await link();

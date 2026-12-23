@@ -26,10 +26,20 @@ import {
   permissionManager,
   requireDataAccess,
 } from "./guards.js";
+import { registerTrashRoutes } from "../../trash/routes.js";
 import { isNonEmptyString } from "../../utils/values.js";
 
 const router = express.Router();
 router.use(rejectSharedCopyWrites("credential", /^\/(\d+)$/));
+
+registerTrashRoutes(router, {
+  kinds: ["credential"],
+  authenticateJWT,
+  requireDataAccess,
+  requireView: permissionManager.requirePermission("credentials.view"),
+  requireCreate: permissionManager.requirePermission("credentials.create"),
+  requireDelete: permissionManager.requirePermission("credentials.delete"),
+});
 
 /**
  * @openapi

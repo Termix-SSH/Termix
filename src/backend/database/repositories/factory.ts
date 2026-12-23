@@ -26,6 +26,7 @@ import { HostDefaultsRepository } from "./host-defaults-repository.js";
 import { HostSourceRepository } from "./host-source-repository.js";
 import { HostUsageRepository } from "./host-usage-repository.js";
 import { SmartFolderRepository } from "./smart-folder-repository.js";
+import { TrashRepository } from "./trash-repository.js";
 import { SavedScheduleRepository } from "./saved-schedule-repository.js";
 import { PluginMigrationRepository } from "./plugin-migration-repository.js";
 import { PluginInstallCountRepository } from "./plugin-install-count-repository.js";
@@ -543,4 +544,11 @@ export function refreshIntervalSeconds(env = process.env): number | null {
 export function stopSettingsCacheRefresh(): void {
   stopRefresh?.();
   stopRefresh = null;
+}
+
+export function createCurrentTrashRepository(): TrashRepository {
+  return new TrashRepository(
+    createCurrentRepositoryContext(),
+    createCurrentRepositoryWriteHook("trash_repository_write"),
+  );
 }

@@ -15,6 +15,7 @@ import { SystemCrypto } from "../crypto/system-crypto.js";
 import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
 import { syncLogger } from "../logging/logger.js";
 import { stripSecrets } from "../hosts/credential-storage.js";
+import type { DeleteMode } from "../trash/trash.js";
 import { getRecord } from "./records.js";
 import {
   getEntity,
@@ -388,7 +389,13 @@ export async function writeWireRow(
     return { id: null, created: false };
   }
   const table = tableOf(entity);
-  const current = await findStoredRow(entity, userId, syncId);
+  let current = await findStoredRow(entity, userId, syncId);
+  if (!current && !entity.singleton) {
+    const { restoreForSync } = await import("../trash/trash.js");
+    if (await restoreForSync(userId, entity.type, syncId)) {
+      current = await findStoredRow(entity, userId, syncId);
+    }
+  }
 
   const resolved = await deserializeReferences(
     entity,
@@ -475,6 +482,7 @@ export async function deleteStoredRow(
   entity: RegisteredSyncEntity,
   userId: string,
   syncId: string,
+  mode: DeleteMode = "trash",
 ): Promise<boolean> {
   if (entity.erase) {
     await entity.erase(userId, syncId);
@@ -484,7 +492,7 @@ export async function deleteStoredRow(
   const current = await findStoredRow(entity, userId, syncId);
   if (!current) return false;
   if (entity.remove) {
-    await entity.remove(current, userId);
+    await entity.remove(current, userId, mode);
   } else {
     await db()
       .delete(tableOf(entity))

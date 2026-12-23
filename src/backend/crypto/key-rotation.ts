@@ -11,7 +11,7 @@
  * SQLite checks DATABASE_KEY_PREVIOUS and rotates the file key when opening it.
  */
 
-import { sql, type SQL } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { SystemCrypto } from "./system-crypto.js";
 import { UserKeyManager } from "./user-keys.js";
 import { resealSystemSecret } from "./system-secret-crypto.js";
@@ -21,6 +21,7 @@ import {
   resolveDatabaseDialect,
   type DatabaseDialect,
 } from "../database/db/dialect.js";
+import { exec, query, rawDb, type RawDb } from "../database/raw-query.js";
 
 export const SEALED =
   /sysenc:v1:[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]*/g;
@@ -30,47 +31,6 @@ interface RotationResult {
   rewrappedKeys: number;
   resealedValues: number;
   failedValues: number;
-}
-
-interface RawDb {
-  all?: (query: SQL) => Promise<Array<Record<string, unknown>>>;
-  run?: (query: SQL) => Promise<unknown>;
-  execute?: (query: SQL) => Promise<unknown>;
-}
-
-export async function rawDb(): Promise<RawDb> {
-  const { getDb } = await import("../database/db/index.js");
-  return getDb() as unknown as RawDb;
-}
-
-function rowsOf(result: unknown): Array<Record<string, unknown>> {
-  // node-postgres answers { rows }, mysql2 answers [rows, fields].
-  if (Array.isArray(result)) {
-    return (Array.isArray(result[0]) ? result[0] : result) as Array<
-      Record<string, unknown>
-    >;
-  }
-  return ((result as { rows?: unknown[] }).rows ?? []) as Array<
-    Record<string, unknown>
-  >;
-}
-
-export async function query(
-  db: RawDb,
-  dialect: DatabaseDialect,
-  statement: SQL,
-): Promise<Array<Record<string, unknown>>> {
-  if (dialect === "sqlite") return db.all!(statement);
-  return rowsOf(await db.execute!(statement));
-}
-
-export async function exec(
-  db: RawDb,
-  dialect: DatabaseDialect,
-  statement: SQL,
-): Promise<void> {
-  if (dialect === "sqlite") await db.run!(statement);
-  else await db.execute!(statement);
 }
 
 /** Text columns of every table, where a sealed value could be stored. */

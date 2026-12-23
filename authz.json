@@ -126,6 +126,21 @@
       "access": "user",
       "permission": "credentials.edit"
     },
+    "GET /credentials/trash": {
+      "access": "user",
+      "permission": "credentials.view",
+      "note": "Only the caller's own trash, never a secret"
+    },
+    "DELETE /credentials/trash": {
+      "access": "user",
+      "permission": "credentials.delete",
+      "note": "Only the caller's own trash"
+    },
+    "POST /credentials/trash/:id/restore": {
+      "access": "user",
+      "permission": "credentials.create",
+      "note": "Only the caller's own trash"
+    },
     "PUT /credentials/reorder": {
       "access": "user"
     },
@@ -258,6 +273,27 @@
       "access": "user",
       "permission": "hosts.view",
       "note": "Only the caller's own folders, hosts are not touched"
+    },
+    "GET /host/trash": {
+      "access": "user",
+      "permission": "hosts.view",
+      "note": "Only the caller's own trash, never a secret"
+    },
+    "DELETE /host/trash": {
+      "access": "user",
+      "permission": "hosts.delete",
+      "note": "Only the caller's own trash"
+    },
+    "POST /host/trash/:id/restore": {
+      "access": "user",
+      "permission": "hosts.create",
+      "note": "Only the caller's own trash"
+    },
+    "GET /host/trash/settings": {
+      "access": "admin"
+    },
+    "PUT /host/trash/settings": {
+      "access": "admin"
     },
     "GET /host/usage": {
       "access": "user",
@@ -4533,6 +4569,10 @@
       "note": "No plugins in the test data (needs a linked desktop or a second server); only session, permission and unknown id refusals are checked"
     },
     "POST /sync/v2/push": {
+      "access": "user",
+      "unlisted": "Served at /sync through core's forwarder"
+    },
+    "POST /sync/v2/trash": {
       "access": "user",
       "unlisted": "Served at /sync through core's forwarder"
     },

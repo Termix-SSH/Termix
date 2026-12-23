@@ -1390,6 +1390,41 @@ export const folderAccess = pgTable(
   ],
 );
 
+// --- trash ---
+
+/**
+ * Deleted hosts, credentials and folders, kept until they expire. The rows
+ * leave their own tables, so nothing that reads those can see them. `payload`
+ * is every row as it was stored, secrets still sealed for the same ids.
+ */
+export const trashItems = pgTable(
+  "trash_items",
+  {
+    id: serial("id").primaryKey(),
+    userId: varchar("user_id", { length: 255 })
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // host, credential or folder.
+    kind: text("kind").notNull(),
+    // "purge" is a desktop's note to have the server drop its copy too.
+    state: text("state").notNull().default("kept"),
+    // The folder this was deleted with.
+    parentId: integer("parent_id"),
+    recordId: integer("record_id"),
+    syncId: text("sync_id"),
+    name: text("name").notNull(),
+    detail: text("detail"),
+    folder: text("folder"),
+    deletedBy: text("deleted_by"),
+    deletedAt: text("deleted_at").notNull(),
+    payload: text("payload"),
+  },
+  (table) => [
+    index("idx_trash_items_user").on(table.userId),
+    index("idx_trash_items_parent").on(table.parentId),
+  ],
+);
+
 // --- plugins begin ---
 
 /**

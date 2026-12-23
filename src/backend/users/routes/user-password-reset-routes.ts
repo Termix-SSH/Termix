@@ -12,6 +12,7 @@ import {
   createCurrentSshCredentialUsageRepository,
   createCurrentUserRepository,
 } from "../../database/repositories/factory.js";
+import { clearTrash } from "../../trash/trash.js";
 import { mailReady } from "../../notify/mail.js";
 import { isPasswordResetAllowed } from "../auth-settings.js";
 import { checkNewPassword } from "../password-rules.js";
@@ -85,6 +86,7 @@ export async function resetUserPassword(
   await createCurrentHostRepository().deleteByUserId(userId);
   await createCurrentCredentialRepository().deleteByUserId(userId);
   await createCurrentHostSourceRepository().deleteByUserId(userId);
+  await clearTrash(userId);
   // A plugin holding this user's data (anything keyed by
   // refUser()) wipes it on this topic, since the user row itself survives.
   pluginEvents.emit(TOPICS.userDataWiped, { userId });

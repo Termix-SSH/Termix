@@ -126,6 +126,7 @@
 - The Credentials page marks DSA and short RSA keys, SHA-1 certificates and passwords used on three or more hosts, with a Needs attention filter
 - Credentials show when the secret was last changed, or when the certificate ends, and can remind you to change it
 - Test a saved credential against one of your hosts from the Credentials page
+- Deleted hosts, credentials and folders go to a trash for 30 days. Undo brings one back with its shares, logins and settings, and Delete for good skips the trash. Admins set the days in Settings, 0 turns it off
 
 ### Changed
 

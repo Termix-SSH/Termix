@@ -1,5 +1,6 @@
 import { authLogger } from "../logging/logger.js";
 import { recentActivity } from "../plugins/activity-provider.js";
+import { clearTrash } from "../trash/trash.js";
 import { clearPasswordReset } from "./password-reset.js";
 import {
   createCurrentApiKeyRepository,
@@ -33,6 +34,9 @@ export async function deleteUserAndRelatedData(
   options: { successorUserId?: string } = {},
 ): Promise<void> {
   try {
+    // Whatever they deleted earlier does not go to a successor.
+    await clearTrash(userId);
+
     // With a successor, hosts and credentials (and the shares on them)
     // change owner instead of disappearing with the account.
     if (options.successorUserId) {
