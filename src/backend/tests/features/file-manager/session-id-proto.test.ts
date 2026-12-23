@@ -63,7 +63,7 @@ describe("session ids that name Object.prototype", () => {
 
   it("keeps the SSH session stores without a prototype", () => {
     const source = fs.readFileSync(
-      new URL("../../../features/file-manager/activate.ts", import.meta.url),
+      new URL("../../../features/file-manager/session-store.ts", import.meta.url),
       "utf8",
     );
     expect(source).toMatch(
