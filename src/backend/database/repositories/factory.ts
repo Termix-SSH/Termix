@@ -1,4 +1,5 @@
-import { DatabaseSaveTrigger } from "../../utils/database-save-trigger.js";
+import { coreTimers } from "../../schedule/timers.js";
+import { DatabaseSaveTrigger } from "../database-save-trigger.js";
 import { getDb, getSqlite } from "../db/index.js";
 import { needsExplicitPersist, resolveDatabaseDialect } from "../db/dialect.js";
 import { primeSettingsCache, readCachedSetting } from "./settings-cache.js";
@@ -22,6 +23,11 @@ import { PluginRepository } from "./plugin-repository.js";
 import { PluginStorageRepository } from "./plugin-storage-repository.js";
 import { PluginSettingsRepository } from "./plugin-settings-repository.js";
 import { HostDefaultsRepository } from "./host-defaults-repository.js";
+import { HostSourceRepository } from "./host-source-repository.js";
+import { HostUsageRepository } from "./host-usage-repository.js";
+import { SmartFolderRepository } from "./smart-folder-repository.js";
+import { TrashRepository } from "./trash-repository.js";
+import { SavedScheduleRepository } from "./saved-schedule-repository.js";
 import { PluginMigrationRepository } from "./plugin-migration-repository.js";
 import { PluginInstallCountRepository } from "./plugin-install-count-repository.js";
 import { PluginPermissionGrantRepository } from "./plugin-permission-grant-repository.js";
@@ -40,6 +46,7 @@ import { SharedHostAuthOverrideRepository } from "./shared-host-auth-override-re
 import { SharedFolderAuthOverrideRepository } from "./shared-folder-auth-override-repository.js";
 import { SharedHostSecretsRepository } from "./shared-host-secrets-repository.js";
 import { SshCredentialUsageRepository } from "./ssh-credential-usage-repository.js";
+import { LoginHistoryRepository } from "./login-history-repository.js";
 import { TrustedDeviceRepository } from "./trusted-device-repository.js";
 import { UserDataExportRepository } from "./user-data-export-repository.js";
 import { UserPreferenceRepository } from "./user-preference-repository.js";
@@ -200,6 +207,20 @@ export function createCurrentHostResolutionRepository(): HostResolutionRepositor
   );
 }
 
+export function createCurrentSmartFolderRepository(): SmartFolderRepository {
+  return new SmartFolderRepository(
+    createCurrentRepositoryContext(),
+    createCurrentRepositoryWriteHook("smart_folder_repository_write"),
+  );
+}
+
+export function createCurrentHostUsageRepository(): HostUsageRepository {
+  return new HostUsageRepository(
+    createCurrentRepositoryContext(),
+    createCurrentRepositoryWriteHook("host_usage_repository_write"),
+  );
+}
+
 export function createCurrentHostSidebarPreferenceRepository(): HostSidebarPreferenceRepository {
   return new HostSidebarPreferenceRepository(
     createCurrentRepositoryContext(),
@@ -269,10 +290,32 @@ export function createCurrentPluginStorageRepository(): PluginStorageRepository 
   );
 }
 
+/** For a value written all the time, like how far a job got. */
+export function createCurrentLazyPluginStorageRepository(): PluginStorageRepository {
+  return new PluginStorageRepository(
+    createCurrentRepositoryContext(),
+    createCurrentRepositoryLazyWriteHook("plugin_storage_repository_write"),
+  );
+}
+
 export function createCurrentHostDefaultsRepository(): HostDefaultsRepository {
   return new HostDefaultsRepository(
     createCurrentRepositoryContext(),
     createCurrentRepositoryWriteHook("host_defaults_repository_write"),
+  );
+}
+
+export function createCurrentSavedScheduleRepository(): SavedScheduleRepository {
+  return new SavedScheduleRepository(
+    createCurrentRepositoryContext(),
+    createCurrentRepositoryLazyWriteHook("saved_schedule_repository_write"),
+  );
+}
+
+export function createCurrentHostSourceRepository(): HostSourceRepository {
+  return new HostSourceRepository(
+    createCurrentRepositoryContext(),
+    createCurrentRepositoryWriteHook("host_source_repository_write"),
   );
 }
 
@@ -385,6 +428,13 @@ export function createCurrentSshCredentialUsageRepository(): SshCredentialUsageR
   );
 }
 
+export function createCurrentLoginHistoryRepository(): LoginHistoryRepository {
+  return new LoginHistoryRepository(
+    createCurrentRepositoryContext(),
+    createCurrentRepositoryWriteHook("login_history_repository_write"),
+  );
+}
+
 export function createCurrentTrustedDeviceRepository(): TrustedDeviceRepository {
   return new TrustedDeviceRepository(
     createCurrentRepositoryContext(),
@@ -450,7 +500,7 @@ export async function primeCurrentSettingsCache(): Promise<void> {
 const REFRESH_SECONDS_ENV = "SETTINGS_CACHE_REFRESH_SECONDS";
 const DEFAULT_REFRESH_SECONDS = 30;
 
-let refreshTimer: NodeJS.Timeout | null = null;
+let stopRefresh: (() => void) | null = null;
 
 /**
  * Keeps the settings cache from drifting on a multi-replica deployment.
@@ -469,21 +519,19 @@ export function startSettingsCacheRefresh(
   env = process.env,
   refresh: () => Promise<void> = primeCurrentSettingsCache,
 ): void {
-  if (refreshTimer) return;
+  if (stopRefresh) return;
 
   const seconds = refreshIntervalSeconds(env);
   if (seconds === null) return;
 
-  refreshTimer = setInterval(() => {
-    void refresh().catch(() => {
+  stopRefresh = coreTimers.every(seconds * 1000, () =>
+    refresh().catch(() => {
       // A failed refresh leaves the previous values in place, which is the
       // right outcome: a transient database blip should not blank the cache.
       // Every caller reads a missing setting as "use the default", so an empty
       // cache would silently revert configuration across the deployment.
-    });
-  }, seconds * 1000);
-
-  refreshTimer.unref();
+    }),
+  );
 }
 
 /** The configured interval, or null when refreshing is switched off. */
@@ -494,7 +542,13 @@ export function refreshIntervalSeconds(env = process.env): number | null {
 
 /** Test seam. */
 export function stopSettingsCacheRefresh(): void {
-  if (!refreshTimer) return;
-  clearInterval(refreshTimer);
-  refreshTimer = null;
+  stopRefresh?.();
+  stopRefresh = null;
+}
+
+export function createCurrentTrashRepository(): TrashRepository {
+  return new TrashRepository(
+    createCurrentRepositoryContext(),
+    createCurrentRepositoryWriteHook("trash_repository_write"),
+  );
 }

@@ -4,14 +4,20 @@ import {
   getFileDropDisposition,
   hasDraggedFiles,
 } from "./guacamole-file-drop.ts";
+import { readTransfer, type LocalPaste } from "./local-paste.ts";
 
-/** Files dragged onto the display upload to the session's drive. */
+/**
+ * Files dragged onto the display upload to the session's drive. Without one
+ * they go on its clipboard, when it takes them.
+ */
 export function useFileDrop(
   allowUpload: boolean,
   onDropFiles: ((files: File[]) => void) | undefined,
   onDropUnavailable: (() => void) | undefined,
+  onOffer: ((dropped: LocalPaste) => void) | null,
 ) {
   const canDropFiles = allowUpload && onDropFiles != null;
+  const takesFiles = canDropFiles || onOffer !== null;
   const [isDraggingFiles, setIsDraggingFiles] = useState(false);
   // Nested elements fire dragleave as the pointer crosses them, so track depth
   // rather than clearing the highlight on the first leave.
@@ -21,11 +27,11 @@ export function useFileDrop(
     (event: React.DragEvent) => {
       if (!hasDraggedFiles(event.dataTransfer.types)) return;
       event.preventDefault();
-      if (!canDropFiles) return;
+      if (!takesFiles) return;
       dragDepthRef.current += 1;
       setIsDraggingFiles(true);
     },
-    [canDropFiles],
+    [takesFiles],
   );
 
   const handleDragLeave = useCallback(() => {
@@ -47,13 +53,16 @@ export function useFileDrop(
         canDropFiles,
       );
       if (disposition === "upload") onDropFiles?.(files);
-      if (disposition === "reject") onDropUnavailable?.();
+      if (disposition === "reject") {
+        if (onOffer) onOffer(readTransfer(event.dataTransfer, true));
+        else onDropUnavailable?.();
+      }
     },
-    [canDropFiles, onDropFiles, onDropUnavailable],
+    [canDropFiles, onDropFiles, onDropUnavailable, onOffer],
   );
 
   return {
-    canDropFiles,
+    takesFiles,
     isDraggingFiles,
     handleDragEnter,
     handleDragLeave,

@@ -1193,6 +1193,8 @@ export interface PluginHostSummary {
   tags: string | null;
   folder: string | null;
   authType: string;
+  /** The user's own name and value pairs. Only from get, not list. */
+  customFields?: { name: string; value: string }[];
 }
 
 /**
@@ -1711,6 +1713,11 @@ export interface PluginHostProbeTarget {
    * Termix 26.12.0.
    */
   relayed?: boolean;
+  /**
+   * The host sits behind a proxy or needs a port knock. Check it with
+   * ctx.ssh.probe, which goes the same way a connection does. Termix 27.1.0.
+   */
+  routed?: boolean;
 }
 
 /**
@@ -1818,13 +1825,15 @@ export interface PluginHostStatusApi {
   /**
    * Tells core which port proves a host of this connection type is up, for
    * protocols whose port lives in the plugin's own host settings. Core falls
-   * back to the host's port. Removed on deactivate.
+   * back to the host's port. Return null when connecting to the port at all
+   * does harm (a server that blocks clients that never log in); the status
+   * then comes from open sessions only. Removed on deactivate.
    */
   registerPort: (
     connectionType: string,
     resolve: (
       hostId: number,
-    ) => number | undefined | Promise<number | undefined>,
+    ) => number | null | undefined | Promise<number | null | undefined>,
   ) => () => void;
   /**
    * Becomes core's host status. Needs hosts:status-provide. Removed on

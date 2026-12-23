@@ -45,13 +45,13 @@ vi.mock("../../hosts/usable-credential.js", () => ({
     null,
 }));
 
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (params: Record<string, unknown>) => {
     state.auditCalls.push(params);
   },
 }));
 
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       canAccessHost: async () => ({
@@ -62,7 +62,7 @@ vi.mock("../../utils/permission-manager.js", () => ({
   },
 }));
 
-vi.mock("../../utils/shared-host-secrets-manager.js", () => ({
+vi.mock("../../rbac/shared-host-secrets-manager.js", () => ({
   SharedHostSecretsManager: {
     getInstance: () => ({
       getSecretForUser: async () => state.sharedSecret,
@@ -90,7 +90,7 @@ vi.mock("../../utils/shared-host-secrets-manager.js", () => ({
   },
 }));
 
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   logger: {
     debug: vi.fn(),
     info: vi.fn(),

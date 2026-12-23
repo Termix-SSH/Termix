@@ -277,8 +277,17 @@ function portableSql(statement: string, dialect: DatabaseDialect): string {
   // double quotes inside JSON payloads in the values, '{"slots":[]}' became
   // '{`slots`:[]}', which is valid SQL and silently wrong data.
   const split = /^(.*?\bVALUES\b)(.*)$/is.exec(out);
-  if (!split) return out.replace(/"([a-z_]+)"/g, "`$1`");
-  return split[1].replace(/"([a-z_]+)"/g, "`$1`") + split[2];
+  // A quoted string is matched first, so JSON in it stays as it is.
+  if (!split) {
+    return out.replace(/'(?:[^'\\]|\\.|'')*'|"([a-z_]+)"/g, (whole, name) =>
+      name ? `\`${name}\`` : whole,
+    );
+  }
+  return (
+    split[1]
+      .replace(/"([a-z_]+)"/g, "`$1`")
+      .replace(/([(,]\s*)key(\s*[,)])/g, "$1`key`$2") + split[2]
+  );
 }
 
 /** Rewrites 0/1 to FALSE/TRUE in the value positions of boolean columns. */

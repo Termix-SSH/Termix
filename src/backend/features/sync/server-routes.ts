@@ -5,12 +5,14 @@
  */
 
 import express, { type Request, type Response } from "express";
+import { userOf } from "./client-helpers.js";
 import type { PluginSyncHost } from "../../plugins/sdk/backend.js";
 import {
   SYNC_PROTOCOL_VERSION,
   readClientType,
   readDeviceId,
 } from "./protocol.js";
+import type { SyncTrash } from "../../trash/sync.js";
 import type { DeviceStore } from "./devices.js";
 
 const SESSION_DAYS = 365;
@@ -36,10 +38,6 @@ interface AuthedRequest extends Request {
   apiKeyId?: string;
 }
 
-function userOf(req: Request): string {
-  return (req as AuthedRequest).userId;
-}
-
 /** A non-negative integer query value, the fallback when absent, null when malformed. */
 function queryInt(value: unknown, fallback: number): number | null {
   if (value === undefined) return fallback;
@@ -57,6 +55,7 @@ export function createServerRouter(
   log: { error: (message: string, meta?: unknown) => void },
 ): express.Router {
   const router = express.Router();
+  const { trash } = host as PluginSyncHost & { trash: SyncTrash };
   const authenticate = host.sessions.middleware() as express.RequestHandler;
 
   /**
@@ -342,6 +341,51 @@ export function createServerRouter(
       res.status(500).json({ error: "Failed to apply changes" });
     }
   });
+
+  /**
+   * @openapi
+   * /sync/v2/trash:
+   *   post:
+   *     summary: Keep a client's trash in step
+   *     description: Deletes and restores sync as normal deletes and creates. This names records the client deleted for good, so the server drops them from its trash too, and answers which records are gone for good here and for how many days this server keeps deleted things.
+   *     tags:
+   *       - Sync
+   *     requestBody:
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               purge:
+   *                 type: array
+   *                 items:
+   *                   type: object
+   *                   properties:
+   *                     entityType:
+   *                       type: string
+   *                     syncId:
+   *                       type: string
+   *     responses:
+   *       200:
+   *         description: "{ days, purged: [{ entityType, syncId }] }"
+   *       400:
+   *         description: Malformed list, or more than 1000 records.
+   */
+  router.post(
+    "/v2/trash",
+    authenticate,
+    async (req: Request, res: Response) => {
+      try {
+        const purge = trash.parse(req.body);
+        if (!purge)
+          return res.status(400).json({ error: "Invalid purge list" });
+        res.json(await trash.answer(userOf(req), purge));
+      } catch (error) {
+        log.error("Failed to update the trash", error);
+        res.status(500).json({ error: "Failed to update the trash" });
+      }
+    },
+  );
 
   /**
    * @openapi

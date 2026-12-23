@@ -1,3 +1,5 @@
+import "@/i18n/parts/credential-checks";
+import { credentialsChanged } from "@/lib/change-events";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -25,6 +27,7 @@ import {
   PencilIcon,
   PeopleIcon,
   PlugIcon,
+  SyncIcon,
   TrashIcon,
 } from "@/components/icons";
 import { TableLayout } from "@/components/layouts/layouts";
@@ -38,8 +41,8 @@ import { useActionSlot } from "@/hooks/use-action-slot";
 import { copyToClipboard } from "@/lib/clipboard";
 import {
   applyCredentialToHost,
-  deleteCredential,
   duplicateCredential,
+  getCredentialHealth,
   getCredentials,
   renameCredentialFolder,
   updateCredential,
@@ -52,11 +55,18 @@ import { declareActionSlot, invokeAction } from "@/shell/action-registry";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { useShellController } from "@/shell/controller/ShellControllerProvider";
 import { mapCredentials } from "@/sidebar/HostManagerData";
-import { CredentialShareModal } from "@/features/classic-layout/sidebar/CredentialShareModal";
+import { CredentialShareModal } from "@/credential/CredentialShareModal";
 import { useUnsavedGuard } from "@/hosts/editor/HostEditPage";
 import type { Credential, Host } from "@/types/ui-types";
 import { CredentialForm } from "./CredentialForm";
+import { attentionOf } from "./credential-attention";
+import { AttentionBadges, useSecretAge } from "./CredentialState";
+import { TestCredentialRow } from "./TestCredentialRow";
+import { parseStamp, type CredentialHealth } from "@/types/credential-health";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { lazyPart } from "@/lib/lazy-part";
+import { deleteCredentials } from "@/trash/delete";
+import { KNOWN_HOSTS_PAGE } from "@/hosts/known-hosts/page-id";
 import {
   deployKeyCommand,
   filterCredentials,
@@ -68,6 +78,15 @@ type Editing = {
   forHost: Host | null;
   round: number;
 };
+
+const KnownHostsPage = lazyPart(() =>
+  import("@/hosts/known-hosts/KnownHostsPage").then((m) => m.KnownHostsPage),
+);
+
+const TrashPage = lazyPart(() =>
+  import("@/trash/TrashPage").then((m) => m.TrashPage),
+);
+const TRASH_PAGE = "trash";
 
 declareActionSlot({
   id: "credentials.pages",
@@ -90,6 +109,10 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     () => localStorage.getItem("termix.credentials.group") === "1",
   );
   const [selected, setSelected] = useState(new Set<string>());
+  const [health, setHealth] = useState<CredentialHealth>({});
+  const [onlyAttention, setOnlyAttention] = useState(false);
+  const [testing, setTesting] = useState<Credential | null>(null);
+  const secretAge = useSecretAge();
   const [editing, setEditing] = useState<Editing | null>(null);
   const [share, setShare] = useState<Credential | null>(null);
   const [move, setMove] = useState<{ ids: string[]; value: string } | null>(
@@ -116,14 +139,17 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     } finally {
       setLoading(false);
     }
+    // Extra to the list, so a failure here just shows no marks.
+    try {
+      setHealth((await getCredentialHealth()) ?? {});
+    } catch {
+      setHealth({});
+    }
   }, [t]);
 
   useEffect(() => {
     void reload();
-    const onChange = () => void reload();
-    window.addEventListener("termix:credentials-changed", onChange);
-    return () =>
-      window.removeEventListener("termix:credentials-changed", onChange);
+    return credentialsChanged.subscribe(() => void reload());
   }, [reload]);
 
   // Picks up "edit this credential" from anywhere, once the list is in.
@@ -173,35 +199,26 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
       ) as string[],
     [list],
   );
+  const attention = useMemo(
+    () => new Map(list.map((item) => [item.id, attentionOf(item, health)])),
+    [list, health],
+  );
+  const attentionCount = list.filter(
+    (item) => attention.get(item.id)?.length,
+  ).length;
   const rows = useMemo(
     () =>
       filterCredentials(list, query).filter(
-        (item) => folder === null || (item.folder ?? "") === folder,
+        (item) =>
+          (folder === null || (item.folder ?? "") === folder) &&
+          (!onlyAttention || !!attention.get(item.id)?.length),
       ),
-    [list, query, folder],
+    [list, query, folder, onlyAttention, attention],
   );
   const chosen = rows.filter((item) => selected.has(item.id) && !item.isShared);
 
   const remove = async (items: Credential[]) => {
-    const ok = await confirm({
-      title:
-        items.length === 1
-          ? t("credentials.deleteCredentialConfirm", { name: items[0].name })
-          : t("credentials.deleteSelected", { count: items.length }),
-      description: t("manage.cannotBeUndone"),
-    });
-    if (!ok) return;
-    let failed = 0;
-    for (const item of items) {
-      try {
-        await deleteCredential(Number(item.id));
-      } catch {
-        failed++;
-      }
-    }
-    if (failed) toast.error(t("credentials.failedToDeleteCredential"));
-    setSelected(new Set());
-    window.dispatchEvent(new CustomEvent("termix:credentials-changed"));
+    if (await deleteCredentials(confirm, items)) setSelected(new Set());
   };
 
   const clone = async (item: Credential) => {
@@ -209,7 +226,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
       await duplicateCredential(Number(item.id), {
         name: t("credentials.clonedCredentialName", { name: item.name }),
       });
-      window.dispatchEvent(new CustomEvent("termix:credentials-changed"));
+      credentialsChanged.notify();
       toast.success(t("credentials.clonedCredential", { name: item.name }));
     } catch {
       toast.error(t("credentials.failedToCloneCredential"));
@@ -228,7 +245,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     }
     if (failed) toast.error(t("credentials.failedToMoveCredential"));
     setMove(null);
-    window.dispatchEvent(new CustomEvent("termix:credentials-changed"));
+    credentialsChanged.notify();
   };
 
   const saveRename = async () => {
@@ -237,7 +254,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
       await renameCredentialFolder(rename.from, rename.value.trim());
       if (folder === rename.from) setFolder(rename.value.trim());
       setRename(null);
-      window.dispatchEvent(new CustomEvent("termix:credentials-changed"));
+      credentialsChanged.notify();
     } catch {
       toast.error(t("credentials.failedToRenameFolder"));
     }
@@ -282,6 +299,12 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
           ),
       });
     }
+    actions.push({
+      id: "test",
+      label: t("credentialChecks.test"),
+      icon: <SyncIcon />,
+      onSelect: () => setTesting(item),
+    });
     if (canEdit) {
       actions.push({
         id: "share",
@@ -360,6 +383,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
                     count: usedBy.get(item.id) ?? 0,
                   })}
                 </span>
+                <AttentionBadges items={attention.get(item.id) ?? []} />
               </div>
             </div>
           ) : (
@@ -413,6 +437,20 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
         t("credentials.hostCount", { count: usedBy.get(item.id) ?? 0 }),
     },
     {
+      id: "changed",
+      header: t("credentialChecks.secretChanged"),
+      width: 160,
+      sortValue: (item) => parseStamp(item.secretChangedAt)?.getTime() ?? 0,
+      cell: (item) => secretAge(item),
+    },
+    {
+      id: "attention",
+      header: t("credentialChecks.attention"),
+      width: 180,
+      sortValue: (item) => attention.get(item.id)?.length ?? 0,
+      cell: (item) => <AttentionBadges items={attention.get(item.id) ?? []} />,
+    },
+    {
       id: "folder",
       header: t("hostsPage.folder"),
       sortValue: (item) => item.folder ?? "",
@@ -420,6 +458,14 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
       dim: true,
     },
   ];
+
+  if (pageId === KNOWN_HOSTS_PAGE) {
+    return <KnownHostsPage onBack={() => setPageId(null)} />;
+  }
+
+  if (pageId === TRASH_PAGE) {
+    return <TrashPage area="credentials" onBack={() => setPageId(null)} />;
+  }
 
   if (openPage) {
     const Page = openPage;
@@ -432,6 +478,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
         key={`${editing.credential?.id ?? "new"}:${editing.round}`}
         credential={editing.credential}
         forHost={editing.forHost}
+        health={editing.credential ? health[editing.credential.id] : undefined}
         folders={folders}
         hosts={hosts.list}
         onDirtyChange={guard.setDirty}
@@ -496,6 +543,9 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
             label={t("credentials.addCredential")}
             onClick={() => edit(null)}
           />
+          <Button onClick={() => setPageId(KNOWN_HOSTS_PAGE)}>
+            {t("credentials.knownHosts")}
+          </Button>
           {pages.map((page) => (
             <Button
               key={page.actionId}
@@ -504,6 +554,9 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
               {t(page.titleKey)}
             </Button>
           ))}
+          <Button onClick={() => setPageId(TRASH_PAGE)}>
+            {t("hostsPage.trash")}
+          </Button>
           {chosen.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -536,6 +589,17 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
       end={
         <>
           <SearchBox value={query} onChange={setQuery} />
+          {(attentionCount > 0 || onlyAttention) && (
+            <Button
+              variant={onlyAttention ? "primary" : undefined}
+              aria-pressed={onlyAttention}
+              onClick={() => setOnlyAttention(!onlyAttention)}
+            >
+              {t("credentialChecks.needsAttentionCount", {
+                count: attentionCount,
+              })}
+            </Button>
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button>{t("hostsPage.view")}</Button>
@@ -559,28 +623,37 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
         </>
       }
       band={
-        (move || rename) && (
-          <ActionBandForm
-            label={
-              move
-                ? t("credentials.moveCount", { count: move.ids.length })
-                : t("credentials.renameFolderNamed", { name: rename!.from })
-            }
-            placeholder={move ? t("hostsPage.noFolder") : undefined}
-            suggestions={move ? folders : undefined}
-            value={move ? move.value : (rename?.value ?? "")}
-            onChange={(value) =>
-              move
-                ? setMove({ ...move, value })
-                : setRename(rename && { ...rename, value })
-            }
-            canSave={!!move || !!rename?.value.trim()}
-            onSave={() => void (move ? saveMove() : saveRename())}
-            onCancel={() => {
-              setMove(null);
-              setRename(null);
-            }}
+        testing ? (
+          <TestCredentialRow
+            key={testing.id}
+            credential={testing}
+            hosts={hosts.list}
+            onClose={() => setTesting(null)}
           />
+        ) : (
+          (move || rename) && (
+            <ActionBandForm
+              label={
+                move
+                  ? t("credentials.moveCount", { count: move.ids.length })
+                  : t("credentials.renameFolderNamed", { name: rename!.from })
+              }
+              placeholder={move ? t("hostsPage.noFolder") : undefined}
+              suggestions={move ? folders : undefined}
+              value={move ? move.value : (rename?.value ?? "")}
+              onChange={(value) =>
+                move
+                  ? setMove({ ...move, value })
+                  : setRename(rename && { ...rename, value })
+              }
+              canSave={!!move || !!rename?.value.trim()}
+              onSave={() => void (move ? saveMove() : saveRename())}
+              onCancel={() => {
+                setMove(null);
+                setRename(null);
+              }}
+            />
+          )
         )
       }
     >
@@ -607,13 +680,18 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
             <EmptyState
               icon={KeyIcon}
               title={t(
-                query
-                  ? "credentials.noMatch"
-                  : "credentials.noCredentialsFound",
+                onlyAttention
+                  ? "credentialChecks.noneNeedAttention"
+                  : query
+                    ? "credentials.noMatch"
+                    : "credentials.noCredentialsFound",
               )}
-              hint={query ? undefined : t("credentials.emptyHint")}
+              hint={
+                query || onlyAttention ? undefined : t("credentials.emptyHint")
+              }
               action={
-                !query && (
+                !query &&
+                !onlyAttention && (
                   <AddButton
                     label={t("credentials.addCredential")}
                     onClick={() => edit(null)}

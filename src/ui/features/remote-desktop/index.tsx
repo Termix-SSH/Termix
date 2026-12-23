@@ -1,11 +1,4 @@
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useState,
-  type ComponentType,
-  type Ref,
-} from "react";
+import { lazy, Suspense, useState, type ComponentType, type Ref } from "react";
 import {
   BroadcastIcon,
   CommentDiscussionIcon,
@@ -16,20 +9,21 @@ import {
   PlayIcon,
 } from "@/components/icons";
 import {
-  invokeAction,
   useTranslation,
   type HostEditorSectionProps,
   type PluginHostRecord,
+  type QuickConnectOptions,
   type StandaloneViewProps,
   type TabProps,
   type TermixApp,
 } from "@/app-api";
 import { HostFeatureFields } from "@/settings/HostPluginSections";
 import { SectionCard } from "@/components/section-card";
-import { Pane } from "@/components/pane";
 import { isElectron } from "@/lib/electron";
 import { toast } from "sonner";
-import type { GuacamoleAppHandle } from "./GuacamoleApp";
+import type { HostEditorTabProps } from "./host-editor-shared";
+import type { GuacamoleAppHandle, OpenScreen } from "./GuacamoleApp";
+import type { MoonlightAppHandle } from "./MoonlightApp";
 import { editHostAction } from "@/components/connection/connection-status";
 import { GuacdCheck } from "./GuacdCheck";
 import {
@@ -53,19 +47,21 @@ import {
   hostRemoteOptions,
   isQuickConnectHost,
   protocolEnabled,
-  retiredProtocolEnabled,
   type Protocol,
   rdpDomain,
   type RemoteHostLogin,
-  type RetiredProtocol,
 } from "./host-remote";
 import { remoteDesktopForm } from "./remote-form";
 import { RemoteSessionsCard } from "./RemoteSessionsCard";
 
 // The session view, the display and the editor tabs load only when used.
 const GuacamoleApp = lazy(() => import("./GuacamoleApp"));
+const MoonlightApp = lazy(() => import("./MoonlightApp"));
 const GuacamoleDisplay = lazy(() =>
   import("./GuacamoleDisplay").then((m) => ({ default: m.GuacamoleDisplay })),
+);
+const SharedScreen = lazy(() =>
+  import("./SharedScreen").then((m) => ({ default: m.SharedScreen })),
 );
 const HostEditorRdpTab = lazy(() =>
   import("./HostEditorRdpTab").then((m) => ({
@@ -83,6 +79,18 @@ const HostEditorTelnetTab = lazy(() =>
   })),
 );
 
+const HostEditorRustdeskTab = lazy(() =>
+  import("./HostEditorRustdeskTab").then((m) => ({
+    default: m.HostEditorRustdeskTab,
+  })),
+);
+
+const HostEditorMoonlightTab = lazy(() =>
+  import("./HostEditorMoonlightTab").then((m) => ({
+    default: m.HostEditorMoonlightTab,
+  })),
+);
+
 const PROTOCOLS: {
   id: Protocol;
   titleKey: string;
@@ -91,7 +99,7 @@ const PROTOCOLS: {
   icon: ComponentType<{ className?: string }>;
   priority: number;
   order: number;
-  quickConnect?: { showDomain?: boolean };
+  quickConnect?: QuickConnectOptions;
 }[] = [
   {
     id: "rdp",
@@ -101,7 +109,40 @@ const PROTOCOLS: {
     icon: DeviceDesktopIcon,
     priority: 50,
     order: 100,
-    quickConnect: { showDomain: true },
+    quickConnect: {
+      showDomain: true,
+      fields: [
+        {
+          key: "gateway-hostname",
+          labelKey: "hosts.guac.gatewayHostname",
+          hintKey: "hosts.guac.gatewayQuickHint",
+          advanced: true,
+        },
+        {
+          key: "gateway-port",
+          labelKey: "hosts.guac.gatewayPort",
+          defaultValue: "443",
+          advanced: true,
+        },
+        {
+          key: "gateway-username",
+          labelKey: "hosts.guac.gatewayUsername",
+          hintKey: "hosts.guac.gatewayLoginHint",
+          advanced: true,
+        },
+        {
+          key: "gateway-password",
+          kind: "password",
+          labelKey: "hosts.guac.gatewayPassword",
+          advanced: true,
+        },
+        {
+          key: "gateway-domain",
+          labelKey: "hosts.guac.gatewayDomain",
+          advanced: true,
+        },
+      ],
+    },
   },
   {
     id: "vnc",
@@ -124,6 +165,58 @@ const PROTOCOLS: {
     quickConnect: {},
   },
   {
+    id: "rustdesk",
+    titleKey: "hosts.tabRustdesk",
+    descriptionKey: "hosts.rustdeskDescription",
+    paletteKey: "palette.connectRustdesk",
+    icon: BroadcastIcon,
+    priority: 32,
+    order: 117,
+    // An address with a dot or colon connects by direct IP, else it is an ID.
+    quickConnect: {
+      addressLabelKey: "hosts.rustdesk.quickAddress",
+      addressHintKey: "hosts.rustdesk.quickAddressHint",
+      noPort: true,
+      noUsername: true,
+      fields: [
+        {
+          key: "rustdeskIdServer",
+          labelKey: "hosts.rustdesk.idServer",
+          hintKey: "hosts.rustdesk.serverDesc",
+          advanced: true,
+        },
+        {
+          key: "rustdeskRelayServer",
+          labelKey: "hosts.rustdesk.relayServer",
+          advanced: true,
+        },
+        {
+          key: "rustdeskKey",
+          labelKey: "hosts.rustdesk.key",
+          hintKey: "hosts.rustdesk.keyDesc",
+          advanced: true,
+        },
+        {
+          key: "rustdeskAllowPlain",
+          kind: "switch",
+          labelKey: "hosts.rustdesk.allowPlain",
+          hintKey: "hosts.rustdesk.unencryptedNote",
+          advanced: true,
+        },
+      ],
+    },
+  },
+  {
+    id: "moonlight",
+    titleKey: "hosts.tabMoonlight",
+    descriptionKey: "hosts.moonlightDescription",
+    paletteKey: "palette.connectMoonlight",
+    icon: PlayIcon,
+    priority: 31,
+    order: 118,
+    // No Quick Connect: the PC has to be picked and paired on a saved host.
+  },
+  {
     id: "telnet",
     titleKey: "hosts.tabTelnet",
     descriptionKey: "hosts.unencryptedShell",
@@ -134,25 +227,6 @@ const PROTOCOLS: {
     quickConnect: {},
   },
 ];
-
-/** Protocols Termix dropped. Old hosts keep their data and open to a message. */
-const RETIRED: {
-  id: RetiredProtocol;
-  titleKey: string;
-  icon: ComponentType<{ className?: string }>;
-}[] = [
-  { id: "rustdesk", titleKey: "hosts.tabRustdesk", icon: BroadcastIcon },
-  { id: "moonlight", titleKey: "hosts.tabMoonlight", icon: PlayIcon },
-];
-
-function RetiredProtocolNotice() {
-  const { t } = useTranslation();
-  return (
-    <Pane className="flex h-full w-full items-center justify-center p-6 text-center text-normal text-fg-dim">
-      {t("remoteDesktop.retiredProtocol")}
-    </Pane>
-  );
-}
 
 function RemoteDesktopTab({
   tab,
@@ -181,6 +255,63 @@ function RemoteDesktopTab({
   );
 }
 
+/**
+ * The session tab for a screen another feature opens, registered as
+ * "remote-desktop.screen". It has no host row, only a name and an address.
+ */
+function RemoteScreen({
+  name,
+  detail,
+  openScreen,
+  tabId,
+  isVisible,
+  handleRef,
+}: {
+  name: string;
+  detail: string;
+  openScreen: OpenScreen;
+  tabId: string;
+  isVisible: boolean;
+  handleRef?: Ref<GuacamoleAppHandle>;
+}) {
+  const [host] = useState(() => ({ name, ip: detail }));
+  return (
+    <Suspense fallback={null}>
+      <GuacamoleApp
+        ref={handleRef}
+        hostId="0"
+        tabId={tabId}
+        protocol="vnc"
+        isVisible={isVisible}
+        quickConnectHost={host}
+        openScreen={openScreen}
+      />
+    </Suspense>
+  );
+}
+
+function MoonlightTab({ tab, host, isVisible, handleRef, shell }: TabProps) {
+  return (
+    <Suspense fallback={null}>
+      <MoonlightApp
+        ref={handleRef as Ref<MoonlightAppHandle>}
+        hostId={String(host?.id ?? "")}
+        tabId={tab.id}
+        isVisible={isVisible}
+        onEditHost={editHostAction(shell, host?.id)}
+      />
+    </Suspense>
+  );
+}
+
+function MoonlightStandalone({ hostId }: StandaloneViewProps) {
+  return (
+    <Suspense fallback={null}>
+      <MoonlightApp hostId={hostId} />
+    </Suspense>
+  );
+}
+
 function RemoteDesktopStandalone({ hostId, view }: StandaloneViewProps) {
   return (
     <Suspense fallback={null}>
@@ -189,7 +320,7 @@ function RemoteDesktopStandalone({ hostId, view }: StandaloneViewProps) {
   );
 }
 
-/** What collab rooms and shared-session links draw a stream with. */
+/** What another plugin draws a stream with. */
 function RemoteDisplay({
   token,
   connectionOrigin,
@@ -229,32 +360,6 @@ function SectionNotes() {
   );
 }
 
-/**
- * The Wake-on-LAN address a host keeps, the default for a session's wake
- * packet. Null while that plugin is off.
- */
-function useWakeOnLanMac(hostId: string | undefined): string | null {
-  const [mac, setMac] = useState<string | null>(null);
-  useEffect(() => {
-    let active = true;
-    if (!hostId) {
-      setMac(null);
-      return;
-    }
-    invokeAction("wakeOnLan.macAddress", hostId)
-      .then((value) => {
-        if (active) setMac(typeof value === "string" && value ? value : null);
-      })
-      .catch(() => {
-        if (active) setMac(null);
-      });
-    return () => {
-      active = false;
-    };
-  }, [hostId]);
-  return mac;
-}
-
 // Only on SDK 2.10.0 types; older cores leave it unset, which means all.
 function isAdvanced(props: HostEditorSectionProps): boolean {
   return (props as { advanced?: boolean }).advanced !== false;
@@ -265,85 +370,57 @@ function isBasic(props: HostEditorSectionProps): boolean {
   return (props as { part?: string }).part !== "rest";
 }
 
-function RdpSection(props: HostEditorSectionProps) {
-  const { form, setField, setGuacField } = remoteDesktopForm(props);
-  const macAddress = useWakeOnLanMac(props.host?.id);
-  return (
-    <>
-      <HostEditorRdpTab
-        advanced={isAdvanced(props)}
-        basic={isBasic(props)}
-        form={form}
-        setField={setField}
-        setGuacField={setGuacField}
-        hostId={props.host?.id}
-        host={{ macAddress }}
-        credentials={props.credentials as never}
-      />
-      {isAdvanced(props) && <HostToolbarCard form={form} setField={setField} />}
-      {isAdvanced(props) && <SectionNotes />}
-    </>
-  );
+type EditorTab = ComponentType<HostEditorTabProps>;
+
+function remoteSection(Tab: EditorTab) {
+  return function RemoteSection(props: HostEditorSectionProps) {
+    const { form, setField, setGuacField } = remoteDesktopForm(props);
+    return (
+      <>
+        <Tab
+          advanced={isAdvanced(props)}
+          basic={isBasic(props)}
+          form={form}
+          setField={setField}
+          setGuacField={setGuacField}
+          hostId={props.host?.id}
+          credentials={props.credentials as never}
+        />
+        {isAdvanced(props) && (
+          <HostToolbarCard form={form} setField={setField} />
+        )}
+        {isAdvanced(props) && <SectionNotes />}
+      </>
+    );
+  };
 }
 
-function VncSection(props: HostEditorSectionProps) {
-  const { form, setField, setGuacField } = remoteDesktopForm(props);
-  const macAddress = useWakeOnLanMac(props.host?.id);
-  return (
-    <>
-      <HostEditorVncTab
-        advanced={isAdvanced(props)}
-        basic={isBasic(props)}
-        form={form}
-        setField={setField}
-        setGuacField={setGuacField}
-        hostId={props.host?.id}
-        host={{ macAddress }}
-        credentials={props.credentials as never}
-      />
-      {isAdvanced(props) && <HostToolbarCard form={form} setField={setField} />}
-      {isAdvanced(props) && <SectionNotes />}
-    </>
-  );
-}
+const RdpSection = remoteSection(HostEditorRdpTab);
+const VncSection = remoteSection(HostEditorVncTab);
+const ArdSection = remoteSection((props) => (
+  <HostEditorVncTab {...props} variant="ard" />
+));
+const TelnetSection = remoteSection(HostEditorTelnetTab);
+const RustdeskSection = remoteSection(HostEditorRustdeskTab);
 
-function ArdSection(props: HostEditorSectionProps) {
-  const { form, setField, setGuacField } = remoteDesktopForm(props);
-  const macAddress = useWakeOnLanMac(props.host?.id);
+function MoonlightSection(props: HostEditorSectionProps) {
+  const { form, setField } = remoteDesktopForm(props);
+  const host = props.form as {
+    ip?: string;
+    connectionOrigin?: "local" | "remote" | null;
+  };
   return (
     <>
-      <HostEditorVncTab
-        advanced={isAdvanced(props)}
-        basic={isBasic(props)}
-        variant="ard"
-        form={form}
-        setField={setField}
-        setGuacField={setGuacField}
-        hostId={props.host?.id}
-        host={{ macAddress }}
-        credentials={props.credentials as never}
-      />
-      {isAdvanced(props) && <HostToolbarCard form={form} setField={setField} />}
-      {isAdvanced(props) && <SectionNotes />}
-    </>
-  );
-}
-
-function TelnetSection(props: HostEditorSectionProps) {
-  const { form, setField, setGuacField } = remoteDesktopForm(props);
-  return (
-    <>
-      <HostEditorTelnetTab
-        advanced={isAdvanced(props)}
+      <HostEditorMoonlightTab
         basic={isBasic(props)}
         form={form}
         setField={setField}
-        setGuacField={setGuacField}
-        hostId={props.host?.id}
-        credentials={props.credentials as never}
+        address={String(host?.ip ?? "").trim()}
+        connectionOrigin={host?.connectionOrigin}
       />
-      {isAdvanced(props) && <HostToolbarCard form={form} setField={setField} />}
-      {isAdvanced(props) && <SectionNotes />}
+      {isAdvanced(props) && (
+        <HostToolbarCard form={form} setField={setField} buttons={false} />
+      )}
     </>
   );
 }
@@ -370,6 +447,8 @@ const SECTIONS: Record<Protocol, ComponentType<HostEditorSectionProps>> = {
   rdp: RdpSection,
   vnc: VncSection,
   ard: ArdSection,
+  rustdesk: RustdeskSection,
+  moonlight: MoonlightSection,
   telnet: TelnetSection,
 };
 
@@ -384,6 +463,31 @@ function withSuspense(
       </Suspense>
     );
   };
+}
+
+/** What mstsc can use of a host. The gateway's password is not for it. */
+const NATIVE_RDP_SETTINGS = [
+  "console",
+  "width",
+  "height",
+  "gateway-hostname",
+  "gateway-port",
+  "remote-app",
+  "remote-app-args",
+  "initial-program",
+  "client-dir",
+  "load-balance-info",
+];
+
+function nativeRdpSettings({
+  guacamoleConfig,
+}: ReturnType<typeof hostRemoteOptions>): Record<string, unknown> {
+  return Object.fromEntries(
+    NATIVE_RDP_SETTINGS.filter((key) => key in guacamoleConfig).map((key) => [
+      key,
+      guacamoleConfig[key],
+    ]),
+  );
 }
 
 function registerNativeRdp(app: TermixApp): void {
@@ -403,14 +507,23 @@ function registerNativeRdp(app: TermixApp): void {
       run: (host) => {
         const record: RemoteHostLogin = host;
         void openNativeRdp({
+          hostId: Number(record.id) || undefined,
           host: String(record.ip ?? ""),
           port: hostRemoteOptions(record).rdpPort,
           username: record.protocolAuth?.rdp?.username ?? undefined,
           domain: rdpDomain(record),
+          settings: nativeRdpSettings(hostRemoteOptions(record)),
         })
           .then((result) => {
-            if (result.success) toast.success(app.t("hosts.nativeRdpOpened"));
-            else toast.error(result.error || app.t("hosts.nativeRdpFailed"));
+            if (result.success) {
+              toast.success(app.t("hosts.nativeRdpOpened"), {
+                description: result.signInAs
+                  ? app.t("hosts.nativeRdpSignInAs", { user: result.signInAs })
+                  : result.file
+                    ? app.t("hosts.nativeRdpWarning")
+                    : undefined,
+              });
+            } else toast.error(result.error || app.t("hosts.nativeRdpFailed"));
           })
           .catch(() => toast.error(app.t("hosts.nativeRdpFailed")));
       },
@@ -429,7 +542,10 @@ function registerHostSurfaces(app: TermixApp): void {
       defaultPort: DEFAULT_PORT[protocol.id],
       titleKey: protocol.titleKey,
       descriptionKey: protocol.descriptionKey,
-      connectionOriginNoteKey: "hosts.connectionOriginGuacamoleNote",
+      connectionOriginNoteKey:
+        protocol.id === "moonlight"
+          ? "hosts.connectionOriginMoonlightNote"
+          : "hosts.connectionOriginGuacamoleNote",
       icon: protocol.icon,
       order: protocol.order,
       quickConnect: protocol.quickConnect,
@@ -472,7 +588,6 @@ function registerHostSurfaces(app: TermixApp): void {
     });
   }
 
-  // Old hosts still list their dropped protocol and open to a plain message.
   app.registerHostEditorSection({
     id: "remote-desktop-display",
     group: "top",
@@ -491,7 +606,11 @@ export function activate(app: TermixApp): void {
   app.onDispose(() => setRemoteDesktopApp(null));
   app.registerSettingsComponent("guacdCheck", GuacdCheck);
 
-  // Guest pages only draw shared streams.
+  // Guest pages only draw shared sessions.
+  app.registerComponent(
+    "remote-desktop.shared",
+    SharedScreen as unknown as ComponentType<Record<string, unknown>>,
+  );
   app.registerSlotContribution("session.remoteDisplay", {
     actionId: "remote-desktop.display",
     titleKey: "hosts.tabRdp",
@@ -501,8 +620,11 @@ export function activate(app: TermixApp): void {
     >,
   });
   if (app.guest) return;
+  app.registerComponent(
+    "remote-desktop.screen",
+    RemoteScreen as unknown as ComponentType<Record<string, unknown>>,
+  );
 
-  // The share button lives here, contributed by session sharing.
   app.declareActionSlot({
     id: REMOTE_DESKTOP_TOOLBAR_SLOT,
     accepts: ["button"],
@@ -513,7 +635,7 @@ export function activate(app: TermixApp): void {
     fit: "fill",
   });
 
-  // Mints a token for presenting a host in a collab room.
+  // Mints a token for another plugin that draws a host's screen.
   app.registerAction(
     "session.remoteDisplay.token",
     async (hostId: number, origin: unknown, protocol: Protocol) => {
@@ -550,7 +672,8 @@ export function activate(app: TermixApp): void {
   });
 
   for (const protocol of PROTOCOLS) {
-    app.registerTab(protocol.id, RemoteDesktopTab, {
+    const moonlight = protocol.id === "moonlight";
+    app.registerTab(protocol.id, moonlight ? MoonlightTab : RemoteDesktopTab, {
       icon: protocol.icon,
       titleKey: protocol.titleKey,
       requiresHost: true,
@@ -559,21 +682,9 @@ export function activate(app: TermixApp): void {
       session: true,
       restore: (host) => protocolEnabled(host, protocol.id),
       activityTypes: [protocol.id],
-      standalone: RemoteDesktopStandalone,
-      preload: () => import("./GuacamoleApp"),
-    });
-  }
-
-  // Saved tabs and links for dropped protocols still open, to a message.
-  for (const protocol of RETIRED) {
-    app.registerTab(protocol.id, RetiredProtocolNotice, {
-      icon: protocol.icon,
-      titleKey: protocol.titleKey,
-      requiresHost: true,
-      noHostMessageKey: "remoteDesktop.noHostSelected",
-      persistent: true,
-      restore: (host) => retiredProtocolEnabled(host, protocol.id),
-      standalone: RetiredProtocolNotice,
+      standalone: moonlight ? MoonlightStandalone : RemoteDesktopStandalone,
+      preload: () =>
+        moonlight ? import("./MoonlightApp") : import("./GuacamoleApp"),
     });
   }
 

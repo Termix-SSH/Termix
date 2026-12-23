@@ -15,16 +15,16 @@ vi.mock("../../sync/records.js", () => ({
   getRecord: async (_userId: string, _type: string, syncId: string) =>
     state.recorded.has(syncId) ? { syncId } : null,
 }));
-vi.mock("../../utils/data-crypto.js", () => ({
+vi.mock("../../crypto/data-crypto.js", () => ({
   DataCrypto: { getUserDataKey: () => null },
 }));
-vi.mock("../../utils/system-crypto.js", () => ({
+vi.mock("../../crypto/system-crypto.js", () => ({
   SystemCrypto: { getInstance: () => ({ getEncryptionKey: async () => "k" }) },
 }));
-vi.mock("../../utils/database-save-trigger.js", () => ({
+vi.mock("../../database/database-save-trigger.js", () => ({
   DatabaseSaveTrigger: { triggerSave: vi.fn() },
 }));
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   syncLogger: { warn: vi.fn(), error: vi.fn() },
 }));
 

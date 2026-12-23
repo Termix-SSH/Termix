@@ -48,7 +48,7 @@
  * "you may not" as "not configured" and fall back to something weaker.
  */
 
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import type { PluginManifest, PluginSecretRequire } from "./manifest.js";
 
 export interface SecretRegistration {

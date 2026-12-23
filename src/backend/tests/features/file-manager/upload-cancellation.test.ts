@@ -40,7 +40,10 @@ function setup(route = "/uploadFileChunk") {
       offset: "0",
       totalSize: "4",
     },
-    headers: { "content-type": "multipart/form-data; boundary=test-boundary" },
+    headers: {
+      "content-type": "multipart/form-data; boundary=test-boundary",
+      "transfer-encoding": "chunked",
+    },
     body: Buffer.from("data"),
     complete: true,
   });

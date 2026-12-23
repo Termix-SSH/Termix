@@ -1,3 +1,4 @@
+import { timeAgo } from "@/lib/format";
 import { useEffect, useState } from "react";
 import { LinkExternalIcon, RssIcon } from "@/components/icons";
 import { usePluginApi, useTranslation } from "@/app-api";
@@ -15,20 +16,12 @@ interface RssItem {
   description: string | null;
 }
 
-function formatDate(dateStr: string | null): string {
-  if (!dateStr) return "";
-  try {
-    const d = new Date(dateStr);
-    const diffMs = Date.now() - d.getTime();
-    const diffH = Math.floor(diffMs / 3_600_000);
-    if (diffH < 1) return "just now";
-    if (diffH < 24) return `${diffH}h ago`;
-    const diffD = Math.floor(diffH / 24);
-    if (diffD < 7) return `${diffD}d ago`;
-    return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
-  } catch {
-    return "";
-  }
+function formatDate(pubDate: string | null, language: string): string {
+  const date = new Date(pubDate ?? "");
+  if (Number.isNaN(date.getTime())) return "";
+  if (Date.now() - date.getTime() < 7 * 86_400_000)
+    return timeAgo(date, language, "narrow");
+  return date.toLocaleDateString(language, { month: "short", day: "numeric" });
 }
 
 function RssFeedWidget({
@@ -36,7 +29,7 @@ function RssFeedWidget({
   config,
   isReadOnly,
 }: WidgetComponentProps<RssFeedConfig>) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const api = usePluginApi();
   const { feedUrl, maxItems, showDescription } = config;
   const [items, setItems] = useState<RssItem[]>([]);
@@ -125,7 +118,7 @@ function RssFeedWidget({
                 )}
                 {item.pubDate && (
                   <span className="text-small text-fg-dim">
-                    {formatDate(item.pubDate)}
+                    {formatDate(item.pubDate, language)}
                   </span>
                 )}
               </a>

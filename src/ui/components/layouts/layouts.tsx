@@ -60,7 +60,13 @@ export function TableLayout({
   const isMobile = useIsMobile();
   const main = (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <ActionRow end={end}>{actions}</ActionRow>
+      <ActionRow
+        end={end}
+        // A phone gets a second row instead of buttons past the edge.
+        className={isMobile ? "h-auto min-h-action-row flex-wrap py-1" : ""}
+      >
+        {actions}
+      </ActionRow>
       {band && (
         <Pane
           edge="top"

@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../../database/db/index.js", () => ({ getDb: vi.fn() }));
+const adopt = vi.hoisted(() => vi.fn(async (_ctx: object) => {}));
+const warn = vi.hoisted(() => vi.fn());
+vi.mock("../../../features/tailscale/adopt.js", () => ({
+  adoptDeviceList: adopt,
+}));
 
 import { manifest } from "../../../features/tailscale/manifest.js";
 import { start } from "../../../features/tailscale/index.js";
@@ -10,6 +15,7 @@ import {
   isQuickConnectAuthType,
   resetSshAuthRegistryForTests,
 } from "../../../hosts/connect/auth-provider-registry.js";
+import { sourceType } from "../../../hosts/sources/registry.js";
 import { isBuiltInFeatureId } from "../../../features/list.js";
 import type {
   SshAuthContext,
@@ -40,13 +46,18 @@ const FAILED = new Error("All configured authentication methods failed");
 let stop: (() => Promise<void>) | null = null;
 
 async function register(): Promise<SshAuthProvider> {
-  stop = (await startAuthFeature(manifest, start)).stop;
+  stop = (
+    await startAuthFeature(manifest, (ctx) =>
+      start({ ...ctx, hosts: {}, log: { warn } } as never),
+    )
+  ).stop;
   return getSshAuthProvider("tailscale")!;
 }
 
 afterEach(async () => {
   await stop?.();
   stop = null;
+  vi.clearAllMocks();
   resetSshAuthRegistryForTests();
 });
 
@@ -63,11 +74,27 @@ describe("the built-in tailscale feature", () => {
     expect(isQuickConnectAuthType("tailscale")).toBe(true);
   });
 
+  it("adds Tailscale and Headscale to the host sources", async () => {
+    await register();
+    for (const id of ["tailscale", "headscale"]) {
+      expect(sourceType(id)).toMatchObject({ id, featureId: "tailscale" });
+    }
+    expect(adopt).toHaveBeenCalledTimes(1);
+  });
+
+  it("starts even when the old device list cannot be moved", async () => {
+    adopt.mockRejectedValueOnce(new Error("disk full"));
+    expect(await register()).toBeDefined();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("disk full"));
+  });
+
   it("takes the auth type back on stop", async () => {
     await register();
     await stop!();
     stop = null;
     expect(getSshAuthProvider("tailscale")).toBeUndefined();
+    expect(sourceType("tailscale")).toBeNull();
+    expect(sourceType("headscale")).toBeNull();
   });
 
   it("turns off keyboard-interactive, with a long timeout for the terminal", async () => {

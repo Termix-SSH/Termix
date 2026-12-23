@@ -11,6 +11,7 @@ import {
 import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as manifestJson } from "../../../features/homepage/manifest.js";
 import { migrations } from "../../../features/homepage/migrations.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
 /** A test database with the feature's own migrations applied. */
 export async function createFeatureDb(
@@ -73,7 +74,7 @@ export async function startServer(
   });
 
   const { activate } = await import("../../../features/homepage/activate.js");
-  await activate(mock.ctx);
+  await activate(await featureContextOf(mock));
 
   const app = express();
   app.use(express.json());

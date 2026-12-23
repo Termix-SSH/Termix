@@ -1,12 +1,21 @@
+import { saveLocal } from "@/lib/local-storage";
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 
-export type RemoteProtocolId = "ftp" | "webdav" | "smb";
+/** Every way to reach files without SSH, and the host setting that turns it on. */
+export const REMOTE_PROTOCOLS = {
+  ftp: "enableFtp",
+  webdav: "enableWebdav",
+  smb: "enableSmb",
+} as const;
+export type RemoteProtocolId = keyof typeof REMOTE_PROTOCOLS;
+export const isRemoteProtocol = (value: unknown): value is RemoteProtocolId =>
+  typeof value === "string" && Object.hasOwn(REMOTE_PROTOCOLS, value);
 export type FileProtocol = "sftp" | RemoteProtocolId;
 
 /** The protocol a person picked for a host, when it has more than one. */
 const KEY_PREFIX = "termix-fm-protocol:";
-const listeners = new Set<() => void>();
-const PROTOCOLS: readonly FileProtocol[] = ["sftp", "ftp", "webdav", "smb"];
+const listeners = createListeners();
 
 function key(hostId: number | string | null | undefined): string | null {
   return hostId == null ? null : KEY_PREFIX + hostId;
@@ -19,9 +28,7 @@ export function getPreferredProtocol(
   if (!k) return null;
   try {
     const value = localStorage.getItem(k);
-    return PROTOCOLS.includes(value as FileProtocol)
-      ? (value as FileProtocol)
-      : null;
+    return value === "sftp" || isRemoteProtocol(value) ? value : null;
   } catch {
     return null;
   }
@@ -33,21 +40,14 @@ export function setPreferredProtocol(
 ) {
   const k = key(hostId);
   if (!k) return;
-  try {
-    localStorage.setItem(k, protocol);
-  } catch {
-    // Storage blocked, the choice lasts until reload.
-  }
-  for (const listener of listeners) listener();
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+  saveLocal(k, protocol);
+  listeners.emit();
 }
 
 export function usePreferredProtocol(
   hostId: number | string | null | undefined,
 ): FileProtocol | null {
-  return useSyncExternalStore(subscribe, () => getPreferredProtocol(hostId));
+  return useSyncExternalStore(listeners.subscribe, () =>
+    getPreferredProtocol(hostId),
+  );
 }

@@ -1,3 +1,4 @@
+import { retryDelay } from "@/lib/wait";
 import type { TerminalSession } from "./terminal-session";
 import {
   CONNECT_TIMEOUT_MS,
@@ -5,6 +6,7 @@ import {
   PING_INTERVAL_MS,
   QUICK_EXIT_MS,
 } from "./session-types";
+import { connectLink } from "./link";
 import { handleSocketMessage } from "./socket-messages";
 import {
   TerminalLocalEcho,
@@ -12,7 +14,7 @@ import {
 } from "../../lib/terminal-local-echo";
 import { createFlowAcker } from "../flow-ack";
 import type { TerminalHostConfig } from "../terminal-types";
-import { getErrorMessage } from "../terminal-helpers";
+import { getErrorMessage } from "@/lib/error-message";
 import {
   asksForUsername,
   recentUsernames as readRecentUsernames,
@@ -79,7 +81,7 @@ export function attemptReconnection(s: TerminalSession): void {
       max: MAX_RECONNECT_ATTEMPTS,
     }),
   });
-  const delay = Math.min(2000 * Math.pow(2, s.reconnectAttempts - 1), 8000);
+  const delay = retryDelay(s.reconnectAttempts - 1, 2000, 8000);
   s.reconnectTimer = setTimeout(() => {
     s.reconnectTimer = null;
     if (s.stopped || s.shouldNotReconnect || s.wasDisconnectedBySSH) {
@@ -105,6 +107,10 @@ export async function connectToHost(
   rows: number,
 ): Promise<void> {
   if (s.connecting || s.disposed) return;
+  if (s.props.link) {
+    connectLink(s, s.props.link, { cols, rows });
+    return;
+  }
   const hc = s.props.hostConfig;
   if (asksForUsername(hc.username) && !s.askedUsername) {
     s.set({ askingUsername: true });
@@ -167,7 +173,7 @@ export async function connectToHost(
   s.setError(null);
   s.shouldNotReconnect = false;
   s.isReconnecting = false;
-  s.set({ isConnecting: true });
+  s.set({ isConnecting: true, recording: null });
   listen(s, ws, cols, rows, outbound);
 }
 
@@ -214,18 +220,8 @@ export function listen(
   });
 }
 
-export function onOpen(
-  s: TerminalSession,
-  ws: WebSocket,
-  cols: number,
-  rows: number,
-  outbound: TerminalHostConfig,
-): void {
-  const term = s.term;
-  const hc = s.props.hostConfig;
-  // Before anything else, so the server counts every chunk it sends.
-  ws.send(JSON.stringify({ type: "flow_control" }));
-  s.output.reset();
+export function armConnectTimer(s: TerminalSession): void {
+  s.clearConnectTimer();
   s.connectTimer = setTimeout(() => {
     const st = s.state;
     if (
@@ -247,6 +243,21 @@ export function onOpen(
       }
     }
   }, CONNECT_TIMEOUT_MS);
+}
+
+export function onOpen(
+  s: TerminalSession,
+  ws: WebSocket,
+  cols: number,
+  rows: number,
+  outbound: TerminalHostConfig,
+): void {
+  const term = s.term;
+  const hc = s.props.hostConfig;
+  // Before anything else, so the server counts every chunk it sends.
+  ws.send(JSON.stringify({ type: "flow_control" }));
+  s.output.reset();
+  armConnectTimer(s);
   s.currentHostConfig = hc;
 
   // A restored tab attaches to its saved session once. After that, a
@@ -256,15 +267,7 @@ export function onOpen(
   const restored = s.pendingRestoredSessionId ?? s.sessionId;
   s.pendingRestoredSessionId = null;
   const zmodem = s.env.user.zmodem;
-  if (hc.joinShareId) {
-    s.isAttachingSession = true;
-    ws.send(
-      JSON.stringify({
-        type: "joinSharedSession",
-        data: { shareId: hc.joinShareId, tabInstanceId: hc.instanceId },
-      }),
-    );
-  } else if (restored) {
+  if (restored) {
     s.sessionId = restored;
     s.isAttachingSession = true;
     ws.send(
@@ -441,7 +444,8 @@ export function reconnect(s: TerminalSession): void {
   s.set({ showDisconnected: false, reconnectAttempt: 0 });
   const term = s.term;
   if (term) {
-    term.clear();
+    // A device keeps running while it is unplugged; its old output stays.
+    if (!s.props.link) term.clear();
     void s.connectToHost(term.cols, term.rows);
   }
 }

@@ -1,4 +1,4 @@
-import { databaseLogger } from "../../utils/logger.js";
+import { databaseLogger } from "../../logging/logger.js";
 
 /**
  * Indexes for the columns the app filters, joins and sorts on.
@@ -76,6 +76,11 @@ export const PERFORMANCE_INDEXES: PerformanceIndex[] = [
   {
     name: "idx_trusted_devices_user_id",
     table: "trusted_devices",
+    columns: "user_id",
+  },
+  {
+    name: "idx_login_history_user_id",
+    table: "login_history",
     columns: "user_id",
   },
   { name: "idx_api_keys_user_id", table: "api_keys", columns: "user_id" },

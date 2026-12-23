@@ -28,7 +28,10 @@
 - A menu button at the end of each host row opens the same menu as right click. Layout settings can hide it
 - The bottom bar shows the host in front with its delay, file transfers, jobs, tunnels, open connections and when an update is ready. Sessions left running from before a reload show when they started
 - The plugin SDK lists everything plugins can rely on, and nothing on that list is removed or changed without 6 months notice
-- Admins can require two-step login for everyone. People without a second factor set one up right after they sign in. Single sign-on logins are included only when second factors run after external logins
+- Admins can require two-step login for everyone, at every login or only on a new device. People without a second factor set one up right after they sign in. Single sign-on logins are included only when second factors run after external logins
+- Login rules on every install, in Settings under Login: sign out after idle time, end remembered sessions too, turn off remember me, an alert for a sign-in from a new device, and a second factor before connecting to marked hosts or every host. Rules saved in the Login Security plugin keep applying, and where it had its own session length the shorter one is used
+- The second factor check before connecting shows inside the terminal, remote desktop, files or Docker tab, and one answer lets every waiting tab go on
+- Settings under Security can make risky admin changes wait, and lists waiting changes to approve or cancel
 - Plugins that were on before the update and hold data come back by themselves from the official registry, signed and with the same permissions. Sign in plugins come first, and the login page says when one is still coming back
 - After an update, Installed on the Plugins page lists what moved into Termix, what came back, what stayed off with a Turn on button, and what could not come back with the reason and Retry
 - Servers without internet can bring old plugins back with the termix-old-plugins.tar file from the release, put in the data folder or picked in Installed on the Plugins page
@@ -51,16 +54,115 @@
 - Beta builds ask once, two days in, how the beta is going, with a link to send feedback
 - The Docker image also gets a tag for its release line, like 27.1, that follows that line's patches
 - Each split screen pane has its own small tool row, and the main tool row works on the pane you are in
-- Quick Connect offers every protocol a saved host can use: SSH, RDP, VNC, Telnet, and files over FTP, WebDAV and SMB, with each protocol's own options like the SMB share
+- Quick Connect offers every protocol a saved host can use: SSH, RDP, VNC, RustDesk, Telnet, and files over FTP, WebDAV and SMB, with each protocol's own options like the SMB share
 - Quick Connect looks like the host form, with Connection and Authentication cards and its connect buttons on top
 - Host metrics can send a process TERM, KILL, HUP, INT, STOP or CONT from its row menu, after asking first
 - A Secret manager choice on hosts and credentials, with sources added under Credentials and items picked from a list
 - LDAP and Active Directory sign in on every install, set up in the same list as single sign-on under Server, Login. A test says whether the connection, TLS, the bind or the search failed, and StartTLS and your own CA certificate are supported. Existing directories and linked accounts keep working
 - SSH certificate login for HashiCorp Vault, OpenBao and step-ca on every install, with the certificate authority picked by a profile
 - Secret managers on every install: a password, key or username can be a reference that 1Password, Bitwarden, Vaultwarden, HashiCorp Vault, OpenBao, Infisical, KeePass, AWS Secrets Manager, Azure Key Vault or Google Cloud Secret Manager answers when you connect
+- Audit log forwarding and export on every install, in Settings under Security. Entries go to an HTTP collector as they happen and are kept and sent later when it was down, with a Send test button and the last error in plain words. Export as CSV or NDJSON follows the filters, and Check log looks for changed entries and downloads the newest hash. An existing setup goes on where it stopped
+- RustDesk connections are back, now built into the app. Open a device by its ID through the public server or your own, or by direct IP, with clipboard, sound, a monitor picker and a two factor prompt. Hosts saved in 26.12 work again without any edit
+- Moonlight streaming is back, now built into the app. Stream a Sunshine PC through your own Moonlight Web server, and pair the PC and pick the app right in the host form. Hosts saved in 26.12 work again without any edit
+- Open a web page a host serves, like a router, NAS, iDRAC or Proxmox, in a tab through SSH. Add pages in the host form under Web pages, and open them from the host tools and menu. Pages saved in 26.12 work again without any edit
+- The serial console is back, now built into the app. Pick Serial in Quick Connect to reach a router, switch or board plugged into your computer, in the normal terminal with send break, local echo and a choice of line ending. It works in the desktop app and in Chrome, Edge and Firefox 151 or newer over HTTPS
+- Host sources: import hosts from a place that lists them and keep them in sync, in the Hosts page under Import and export, Sources. A renamed or moved machine updates its host instead of adding a second one, fields you edit stay yours, and a machine that is gone keeps its host unless you choose to tag or delete it. The host Overview shows where a host came from
+- Proxmox VE is built in as the first source, with a Guests tool on the Proxmox host to start, shut down, reboot and stop guests and open their console. Guests imported and synced in 26.12 stay the same hosts
+- Cloud accounts are built in as sources: AWS (EC2 and Lightsail), Azure, Google Cloud, DigitalOcean, Hetzner, Linode, Vultr, Oracle Cloud, Scaleway and UpCloud. Each says which rights its key needs, read only where the cloud allows it. Accounts and imported hosts from 26.12 move over on their own
+- Tailscale and Headscale devices are sources too. A device with Tailscale SSH on gets that login, phones are only added when you pick them, and an offline device keeps its host. An API key saved in 26.12 becomes a source, and the hosts it added stay the same hosts
+- Find on network, in Hosts under Import and export, scans a range for SSH, RDP and VNC, from the server or through a saved SSH host, and adds what you pick. It needs the new network scan permission, which only admins have until a role gets it. Public addresses stay blocked unless allowed under Settings, Security
+- Session recording is built into the app. It records terminals, serial, RDP, VNC and RustDesk sessions, encrypted, with a limit on age and total size, and the person in the session always sees it. Admins can require it, and then a session that can't be recorded doesn't open. Typed keys are only kept when you choose it. Recordings and settings from 26.12 are kept
+- Recordings opens every recording in one player: play, speed, skip idle time, full window and jumping to any moment, also in long ones. Terminal recordings can be searched, and a link can open one at a time. Find it in the page menu, or for one host under More tools
+- Recordings can be exported as text, text with times, asciicast, or a video for remote desktops, several at once
+- Every session has a Record control in its tools, with a mark in the bottom bar while it records
+- Session sharing is built into the app. Share a live terminal, RDP, VNC, Telnet or RustDesk session by link or with a Termix user, from Share in its tools. They can only watch unless you let them control it. Every share ends after a time you pick, one hour unless you change it, a link can have a password, and End cuts everyone off at once. You see how many are watching, and shares and joins are in the audit log
+- Automatic HTTPS certificates are built into the app. Enter your domain under Settings, Security, and Termix gets one from Let's Encrypt or your own ACME server, through port 80 or Cloudflare DNS, renews it in time and swaps it in without a restart. A failed request keeps the certificate you have and says why, and admins get an alert when renewals keep failing. Certificates set up in 26.12 keep renewing, except ones proven through the DNS plugin, which ask for another way
+- Automatic certificates renew when the certificate authority says so (ACME Renewal Information), or after two thirds of their life when it doesn't say, so shorter certificates keep working. Admins hear of a failing renewal once a third of the time that was left is gone
+- Automatic certificates for a public IP address, through port 80. Let's Encrypt makes these for about six days, and your own ACME server can make them for private addresses too
+- Sessions other people shared with you are listed on the Hosts page
+- Wake-on-LAN is built into the app. Wake a host that is off from its menu or from its offline view, and a job in the bottom bar says when it is up. The packet goes out from the Termix server or through another SSH host on the same network, which Docker installs usually need. The host form has the MAC address, filled in on its own when you open a terminal, and a switch to wake the host before a terminal or remote desktop connects. MAC addresses and wake settings from 26.12 carry over
+- The SBOM on a release also lists the libraries in the web app, the desktop app and the Rust parts, and SDK releases have one too
+- Password rules in Settings under Login: the shortest password allowed, and an optional check that refuses passwords known from data leaks. Only the first 5 characters of a hash leave the server, and the check is off until you turn it on
+- Password reset codes go to the account's email address when SMTP is set up. Without it they stay in the server log. The reset says first when it has to delete saved data
+- Sign in history: time, address, device, method and failed tries, for yourself in Settings under Account and for admins on the user's page
+- The Docker image is rebuilt and published again under the same version when Debian, Node or nginx get security fixes
+- Known hosts, under Credentials and in Find anything, lists every saved server key with when it was first trusted and last changed, and forgets one or many so the next connection asks again
+- Import a known_hosts file, hashed names included, with a preview that never replaces a saved key without a tick, and export the saved keys in the same format
+- The connection menu in the bottom bar and the host Overview show the server version, key exchange, cipher, MAC, host key, login method and jump path of each open SSH connection, and say which algorithms are weak
+- An API key can be limited to a list of IPv4 and IPv6 addresses or ranges, for requests and live connections
+- Settings under Security can limit the whole server, or only admin accounts, to a list of addresses. It warns before a list that would lock you out, and ALLOWED_ADDRESSES_OFF=true or `termix-recover allow-all-addresses` lets you back in
+- OpenID Connect and SAML providers have a group roles field in their form. OIDC_ROLE_MAP still wins and shows there as locked
+- The audit log records who showed, copied or exported a saved password or key, for which host or credential, never the value
+- A Screenshot button in RDP, VNC, Telnet and RustDesk sessions saves the picture as PNG or copies it, at the session's full size. Turning off downloads or copying for a host turns off that part too
+- RDP hosts on VMConnect have a VM id field in the host form
+- RDP through a Remote Desktop Gateway works without guacd, over HTTPS with the gateway's own login or the host's. A gateway certificate no authority signed is shown to you first and remembered for that host, and a refused login, a policy that says no and a PC the gateway can't reach each say so. Quick Connect has the gateway fields under Advanced
+- RDP uses H.264 when the server has it and your browser can play it, so video and scrolling need far less bandwidth and server CPU and run smoother. The Graphics setting under Advanced picks Auto, H.264 or Compatible. Recordings, shared sessions and browsers without H.264 work as before
+- RDP sessions can use up to four monitors, each in its own window. Add one from Monitors in the session's toolbar. The windows land on your other screens where the browser can tell where those are, or you drag them over, and closing one takes that monitor away
+- Copy and paste pictures and files in RDP sessions. Files copied in the session show as a download in the toolbar, and in the desktop app they go on your clipboard. Files from your computer can be pasted or dropped on the session. The upload, download and copy limits of a host apply
+- Import .rdp files. An RD Gateway comes along from them and from mRemoteNG, Royal TS and Remmina
+- A remote desktop session that needs too much memory is closed with a message, and other sessions keep running
+- Import from another app also reads Royal TS, Remmina, Tabby and Asbru Connection Manager, with their folders, protocols, keys and jump hosts
+- SSH config import turns ProxyJump and the common ProxyCommand forms into jump hosts, adding the ones that are missing, and lists what it could not bring over
+- Export SSH hosts as an SSH config with their jump hosts, and with private key files if you ask for them
+- Disk cards show how many inodes are used next to the space
+- Overview and the System card show how many updates wait on a Linux host, how many are for security and if it needs a restart. The check runs every few hours and never refreshes the package lists
+- The View menu on the Hosts page can show only hosts with updates waiting or only hosts that need a restart
+- Health checks can watch the space or inodes of a disk and warn or fail at a percent you set
+- Shell integration, a new choice in a host's terminal settings and in the host defaults: Set up when connecting marks each command beside the terminal with its exit code and run time, in bash, zsh, fish and PowerShell. It lasts for that session and saves nothing on the server. It starts Off, and shells that already mark their commands just work
+- Go to the previous or next command with Ctrl+Shift+Up and Down (Cmd+Up and Down on a Mac), copy the last output from the terminal tools, or click a mark to copy or select what that command printed
+- With shell integration on, Files and Duplicate tab open in the folder the terminal is in
+- A watch rule for when a command ends: pick a shortest run time and get told, with the exit code, while the terminal is not in front
+- Programs in a terminal can send you a notification while its tab is not in front. It is plain text under the host's name, and Messages from programs in the host's terminal settings turns it off
+- Smart folders: save a host filter by tag, system, status, protocol, last use, text or a custom field, and it shows in the host list and fills itself. They sync with the desktop app
+- Edit many hosts at once: credential, username, port, jump hosts, terminal theme and font size, SSH options and status checks, with a result for each host
+- Custom fields on a host, like rack or owner. Search finds them, links are clickable, they show on the Overview and as columns in Hosts, and snippets use them as {{host.field.rack}}
+- Share a host as a QR code or link without its password. It opens the add host form filled in, in the browser or the desktop app
+- Online history for each host: how much of the last 7, 30 and 90 days it was up, a bar per day and a list of outages, as a card on the host Overview and Host metrics, and as an optional column on the Hosts page. It is kept for 90 days unless an admin changes it
+- Download a host's history as CSV, with the range and numbers you pick, or its online and offline changes
+- Compare one number across up to 8 hosts in one chart, from a chart's menu or from selected hosts on the Hosts page
+- Reopen a closed tab from the tab menu, Find anything or a shortcut (Ctrl+Shift+T in the desktop app, Ctrl+Alt+Shift+T in a browser, both can be changed). A terminal opens in the folder its shell was in
+- Color a host from its menu, or a folder in Edit folder, and the color shows on its hosts in the tree, the tab bar and the tool row
+- Group tabs from the tab menu and fold a group in the tab bar or the open sessions list
+- Move a connected terminal into its own window from the tab menu, and back, without reconnecting
+- Git Bash in the desktop local terminal on Windows, the shells from /etc/shells on macOS and Linux, and your own shells by program, arguments and start folder
+- Back up the whole server to one file in Settings under Server, Data: database, keys, settings, plugins with their data, certificates, and recordings if you want them. The file is always encrypted with a passphrase you pick, making one asks for your password again, and admins get an alert. Whoever has the file and the passphrase can open every saved password
+- Move a whole server between SQLite, Postgres and MySQL with `termix-recover move-database`, in either direction. Termix has to be stopped, every table is compared after the copy, and the old database is not changed. Settings under Data shows the database in use and the command
+- Restore a full backup on an empty server from its first screen, on a fresh desktop app from its first start, or with `termix-recover restore`. Everything is checked before anything changes, a backup from an older 27 version is upgraded, everyone signs in again, and the old data comes back if the restored server does not start
+- Full backups can run by themselves every day or every Sunday at an hour in your time zone. Each one is opened and checked, the last 7 are kept, and admins get an alert when one fails or is missed
+- Copy full backups to Amazon S3 or another S3 compatible bucket, with your own CA and private hosts if needed
+- TERMIX_BACKUP_DIR sets the folder backups are kept in
+- A password generator in the password fields of credentials and hosts, with characters or words
+- The Credentials page marks DSA and short RSA keys, SHA-1 certificates and passwords used on three or more hosts, with a Needs attention filter
+- Credentials show when the secret was last changed, or when the certificate ends, and can remind you to change it
+- Test a saved credential against one of your hosts from the Credentials page
+- Deleted hosts, credentials and folders go to a trash for 30 days. Undo brings one back with its shares, logins and settings, and Delete for good skips the trash. Admins set the days in Settings, 0 turns it off
+- When two people edit the same host, credential or snippet, different changes are merged and the same field asks which one to keep. A save no longer overwrites the other one without a word
+- Files searches subfolders by name and inside files, shows results as they come and opens them at the matching line
+- Follow a growing log file in Files, with pause and a filter. It keeps going when the log is rotated
+- Change permissions and owner of a folder and everything in it, with execute only for folders and programs
+- Create symbolic links in Files, see and change where one points, and spot broken ones
+- SHA-256, SHA-1 and MD5 checksums in file properties, with a box to compare a pasted one
+- Mute alerts for a host or folder for 1 hour, 4 hours, until a time or every week, from its menu or the Alerts page. Muted alerts stay in history, the host shows who muted it and why, online history leaves that time out, and problems still there when it ends are sent then
+- Quiet hours for each alert channel, in your time zone. Only critical alerts get through, the rest come as one summary after
+- A rule can repeat an alert until someone reads it, then send it to another channel, with a link in the message that marks it read without signing in
+- A daily or weekly summary for a channel in place of single messages, grouped by host with what is still open
+- A critical alert when a host's key changes, with the old and new fingerprint
+- An alert for many failed logins on a host, off by default, set in the host's metrics settings
+- Create a Docker or Podman container from an image with a form, with a preview of the run command and Copy as compose
+- Change a container's restart policy from its page
+- Disk use page for Docker and Podman, showing what each prune would free
+- Go back to the previous image after a container or compose service update, kept for 14 days
+- Updating a container that did not come from compose can make it again with the same settings
+- Log in to private registries with a saved credential or a typed password, without the login staying on the host
+- Lock the desktop app with a PIN, Touch ID or Windows Hello: after some minutes without input, when the computer sleeps, or by hand. Sessions keep running behind it
+- Open ssh://, rdp:// and vnc:// links with the desktop app, off until you turn a kind on in Settings under This device
+- Open .rdp files with the desktop app from Open with in the file manager
+- Links and .rdp files never connect by themselves. Termix shows the address, user and port and where they came from first, ignores passwords in them, and keeps drive, printer and clipboard sharing and programs off until you turn them on
 
 ### Changed
 
+- Host backups to S3 connect to the bucket themselves and no longer need the Object Storage plugin. Saved setups move over, and a new one runs at an hour in your time zone
+- Upgrading works from 26.10.0 or newer. With an older version, install 26.12.2 first, let it start once, then update. A database that is too old is left as it is, and Docker logs and the desktop app say what to do
 - Desktop first run and the host editor can open folder and parent host pickers
 - Credential and host sharing use the same recipient picker, and credential grants and folder rules appear in rounded cards
 - Credential menus copy public keys and deploy commands on HTTP connections
@@ -200,7 +302,6 @@
 - Docker logs follow as they come and can be searched. The stack editor is the same text editor as Files
 - Docker stack actions and container updates show in Jobs
 - When Docker can't be used on a host, the message says why (not found, no rights, sudo failed, not running) with Check again and a link to the host's Docker settings
-- Hosts saved with RustDesk or Moonlight no longer list them in the host menu
 - SSH tunnels, desktop forwarding and X11 apps are available on every install. Saved tunnels and presets are kept
 - Tunnels shows every tunnel of every host in one table with kind, from, to, state and start at boot, and Start or Stop on each row. On the desktop app, tunnels from this computer are in the same table with a place column
 - Adding or editing a tunnel shows a plain sentence of what it does, like "localhost:8080 on this computer goes to db:5432 through web1"
@@ -245,6 +346,7 @@
 - The hosts page shows about twice as fast after sign in or a reload. Each screen loads its code and English text only when you open it, and the host list loads while the app starts
 - With hundreds of hosts, a host going online or offline redraws only its own row, and typing in Find or opening Hosts no longer stalls
 - The app sends fewer requests while it starts
+- The desktop app takes less space once installed
 - The desktop app opens its window while its local server starts, and its first start takes about half as long
 - The app says sign in, sign out and folder the same way on every screen
 - One stable release a month after a beta of at least a week, and security fixes any day. 27.1.0 stays in beta for at least 4 weeks
@@ -272,15 +374,51 @@
 - Processes switch between a list and a tree from a button group. Network interfaces are a plain list
 - On medium width screens, small dashboard and Host metrics cards take half a row instead of a narrow quarter
 - Host metrics card settings and layout templates use section cards with a label column and switches
+- Waking a host before RDP or VNC uses the host's one MAC address and waits until the host answers instead of a fixed time, so Wait time is gone
+- SSH connections use the post-quantum mlkem768x25519-sha256 key exchange when the host has it
+- Hosts that only offer the chacha20-poly1305 cipher connect from a server. The desktop app still can't use it
+- File uploads and downloads over SFTP are faster
+- Logging in with Pageant in the Windows desktop app needs PuTTY 0.77 or newer
+- Clicking an image in Files zooms in on that spot inside its pane, and clicking again fits it back
+- Logins, two-step codes, uploads and rz and sz transfers use fewer outside libraries. Everyone stays signed in and authenticator apps keep working
+- A file from sz can be up to 2 GB, and big ones use much less browser memory
+- SMB shares that require signing or encryption open now. Termix speaks SMB 2.1 to 3.1.1, copies several times faster, and shows every share as a folder when the share is left empty
+- Each FTP, WebDAV and SMB connection runs by itself with a memory limit, so a problem with one server ends only that connection and says why. A folder with more than 100,000 items is not opened
+- The page security policy no longer allows inline styles, on the web and in the desktop app
+- Diagnostics lists code that hands plain text to a script or HTML slot in the page (Trusted Types, report only)
+- New passwords need 8 characters instead of 6, or what the admin sets. Passwords people already have keep working
+- Passwords are stored with argon2id. Older ones move over by themselves at the next sign in
+- Changing your email address asks for your password, since reset codes go there
+- Open in Windows Remote Desktop starts it directly, so Windows no longer warns about an unknown publisher. Only hosts with a gateway, RemoteApp, initial program or load balance info still use a .rdp file
+- The RDP, VNC and Telnet options in the host form are only the ones that do something. Microphone, touch, caching, GFX, font name and old security modes are gone, and hosts that have them saved connect as before
+- Import from SSH config shows a preview before anything is saved, and can read the whole .ssh folder with its keys and included files
+- Host stats read a Linux host with one command instead of about 30, and only what an open card, column or plugin uses. Slow facts like hardware, ports, firewall and logins are read every few minutes
+- The export of one person's data is now called Your own hosts and settings and is only in Settings under Account. Data has the full server backup
 
 ### Fixed
 
+- Properties and other floating windows in Files fit on a phone screen
+- Undoing a paste in Files offers to delete permanently when the copy cannot go to Trash
+- Hosts that hang no longer hold up the stats of every other host
+- Saving a host no longer clears its proxy password
+- Deleting a folder with its hosts also removes the settings tools kept for those hosts
+- Open tabs follow when their host is renamed
+- The metrics chart widget shows network speed instead of the total bytes since the host started
+- OpenBao, step-ca and OPKSSH sign-in links send the browser back to the address Termix was opened on, including a base path
+- Hosts behind a SOCKS or HTTP proxy, a proxy chain or a port knock show online without an open session
+- Status checks no longer connect to VNC ports. TigerVNC counted each check as a failed login and blocked the Termix server with "Too many security failures"
+- With an idle limit on, sessions no longer end up to a minute early
 - Layout and Overview changes made just before a reload are no longer lost
 - Switching back to a terminal no longer shows old frames or a half drawn line until the window is resized
 - GitHub update checks work through an outbound proxy
 - The bottom bar no longer says disconnected for a few seconds after a terminal connects
 - Reloading no longer piles up old tabs with nothing running under Background on the Connections page
 - Credential search works with credentials that have no username
+- Windows no longer cancels dragging a file from the file manager to the desktop in the desktop app
+- Plugins start when the data folder is reached through a link
+- Plugins in the desktop app load their shared packages when a folder above the app has a package.json file
+- Cancel in the desktop app's certificate question no longer picks a certificate when there are more than eight
+- Choosing an external editor says when the choice could not be saved
 - Saving remote files to the desktop keeps empty files and accepts any file extension
 - The boot list in a host journal shows when each boot ended
 - The tmux session picker uses host settings from the linked server
@@ -305,6 +443,7 @@
 - Going back to 26.12 by changing only the image and then updating again keeps what was done on 26.12. Termix converts the 26.12 database again and keeps the older 27.1 one for 30 days
 - With DB_FILE_ENCRYPTION=false, 26.12 can start again on the database after the update, like with Postgres and MySQL
 - A copy between hosts that loses its link part way no longer reports success with missing data
+- Copying a folder with thousands of files between hosts no longer fills the audit log and pushes out older entries
 - The dashboard no longer freezes when its saved layout differs from the one this browser last showed, like after arranging it on another device
 - Files no longer lists its short lived .termix-path-check file, and removes old ones a dropped connection left in the home folder
 - The desktop app no longer asks a made up address every few seconds for tunnel status when no server is linked
@@ -317,19 +456,54 @@
 - Searching credentials no longer crashes when a credential has no username
 - Google Cloud Secret Manager sources sign in with the key file picked in their form instead of always failing
 - Secret source tokens saved by Termix 2.8 leave their old database column once they are moved, instead of failing to on every start
+- The From and To filters of the audit log include entries from the same day and use your own time zone
+- Audit entries missed earlier the same day are sent to the collector after a restart instead of being skipped
+- Audit entry times that plugins, exports and collectors get are right on servers that do not run in UTC
+- RustDesk direct IP sessions no longer end with a bare Offline error
+- In Docker, a new or renewed HTTPS certificate is used right away. The web page stopped answering until the container was restarted, and TRUSTED_PROXIES was forgotten
+- A certificate upload that fails halfway keeps the old certificate and key together
+- Desktop app: hosts that only offer the old diffie-hellman-group1-sha1 key exchange connect
+- SSH certificates made for an RSA key log in to hosts with OpenSSH 8.8 or newer
+- Cancelling an sz download in the terminal stops it on the host too, and the rest of the file no longer fills the terminal
+- rz takes big files without holding all of them in browser memory
+- On a phone, the close button of an open file in Files stays on the screen
+- Big files downloaded from an SMB share could miss the end
+- An empty file could not be uploaded over FTPS to some servers
+- Host metrics keeps updating after the server sat idle for a while instead of failing until a restart (#2213)
+- Docker on hosts that need sudo uses the Sudo Password saved on the host instead of asking for it or failing
+- Copying files between hosts signs in with the username you picked when a host asks for one
+- The Homepage activity and feed widgets show times in your language, and new activity no longer reads as just now for hours
+- Audit lines written by built-in tools show the username instead of the user id
+- Width and height of a VNC host set the screen size on servers that can change it
+- RDP hosts set to 8-bit color connect, in 16-bit
+- RDP servers built on FreeRDP, like freerdp-shadow, no longer show a black screen
+- Full screen works in the desktop app
+- A session or tool opened in its own browser window shows its messages and errors
+- SSH config import keeps the whole chain when a jump host has a jump host of its own
+- Exporting selected hosts no longer loses the selection while the list loads
+- The terminal status bar keeps updating disk use after the first two minutes
+- Database export and import keep a credential's certificate
+- Changing permissions of a folder or link in Files starts from its real permissions instead of the wrong ones
 
 ### Removed
 
+- Plugins made for plugin API 1 are no longer offered, and uploading one says it was made for an older Termix. Installed ones already stayed off
+- The DATABASE_LAYER_SKIP_PREUPGRADE_BACKUP and DATABASE_LAYER_PREUPGRADE_BACKUP_KEEP settings, only used when upgrading from before 26.10
 - The Buttons on host rows setting and its per host menu. Buttons picked before stay on their rows
 - Tunnel gateways. Owners see a notice on the Tunnels page
 - The terminal toolbar and its Files, Docker, Stats and Tunnels panels. Image upload and tmux detach are in the terminal menu
 - The Community layouts and themes setting for theme plugins. Community themes are now plain theme files in Look
 - Layout and theme plugins. They are ignored when installed and show as off on the Plugins page, and the layout step is gone from onboarding
-- RustDesk and Moonlight connections. Hosts that had one keep their other connections and show a note instead
 - The Send now and New instance id buttons for usage statistics
 - The plugin picker in onboarding and the bundled plugin tiers. Plugins are added on the Plugins page
+- Meeting rooms from the Session Sharing plugin. Sharing a session with several people does the same job
 - The Manage tab. Hosts, credentials and host defaults each have their own page
 - Credential list settings and drag to reorder credentials. The Credentials page sorts by any column and always shows tags
+- From the Wake-on-LAN plugin: the Power tab, wake and shutdown schedules, network scans, shutting hosts down and custom commands. Saved schedules stop running
+- From the Session Recording plugin: command rules and watching a live recording. Rules stay in the database but no longer run. Share a session to let someone watch it live
+- From the Proxmox and Cloud Providers plugins: the stats and cloud tabs, dashboard cards, alerts, snapshots and making new guests
+- From the Web Endpoint plugin: the terminal side panel, dashboard card, down alerts and wildcard addresses
+- From the Tailscale plugin: the dashboard card and alerts
 
 ## 26.12.1
 

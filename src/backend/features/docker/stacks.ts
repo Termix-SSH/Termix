@@ -1,9 +1,6 @@
-import type { Client, SFTPWrapper } from "ssh2";
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { asDockerJob } from "./jobs.js";
 import {
-  COMPOSE_FILES,
   STACK_ACTIONS,
   STACK_NAME_RE as NAME_RE,
   STACK_SERVICE_ACTIONS as SERVICE_ACTIONS,
@@ -17,10 +14,23 @@ import {
   type StackAction,
   type StackSummary,
 } from "../../hosts/scripts/index.js";
-import { containerCommand, prepareExec } from "./docker-cli.js";
+import { containerCommand } from "./docker-cli.js";
+import {
+  MAX_FILE_BYTES,
+  findComposeFile,
+  getSftp,
+  runCommand,
+  sftpDirs,
+  sftpRead,
+  sftpWrite,
+} from "./stack-io.js";
 import { readStacksHostSettings } from "./host-settings.js";
-import { getErrorMessage, sendFailure, type DockerLogger } from "./helpers.js";
+import { sendFailure } from "../shared/responses.js";
+import { allSavedLogins, runWithLogins } from "./logins.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import type { DockerSession, DockerSessions } from "./sessions.js";
+import type { FeatureContext } from "../types.js";
 
 export {
   composeArgsFor,
@@ -30,110 +40,14 @@ export {
   shellQuote,
   stackStateFromServices,
 };
-const MAX_FILE_BYTES = 1024 * 1024;
 
 const str = (value: unknown): string =>
   typeof value === "string" ? value : "";
 
-interface CommandResult {
-  code: number;
-  output: string;
-}
-
-/**
- * Runs a command on a session and keeps stdout and stderr together, whatever
- * the exit code. In sudo password mode the password is the first stdin line.
- */
-export function runCommand(
-  session: Pick<DockerSession, "client" | "cli">,
-  command: string,
-  stdin?: string,
-): Promise<CommandResult> {
-  return new Promise((resolve, reject) => {
-    let run: ReturnType<typeof prepareExec>;
-    try {
-      run = prepareExec(session.cli, command);
-    } catch (error) {
-      return reject(error);
-    }
-    session.client.exec(run.command, (err, stream) => {
-      if (err) return reject(err);
-      let output = "";
-      stream.on("data", (data: Buffer) => {
-        output += data.toString();
-      });
-      stream.stderr.on("data", (data: Buffer) => {
-        output += data.toString();
-      });
-      stream.on("close", (code: number | null) =>
-        resolve({ code: code ?? 0, output }),
-      );
-      stream.on("error", reject);
-      if (run.stdin) stream.write(run.stdin);
-      if (stdin !== undefined) stream.end(stdin);
-    });
-  });
-}
-
-function getSftp(client: Client): Promise<SFTPWrapper> {
-  return new Promise((resolve, reject) => {
-    client.sftp((err, sftp) => (err ? reject(err) : resolve(sftp)));
-  });
-}
-
-function sftpRead(sftp: SFTPWrapper, path: string): Promise<string | null> {
-  return new Promise((resolve, reject) => {
-    sftp.stat(path, (statErr, stats) => {
-      if (statErr) return resolve(null);
-      if (stats.size > MAX_FILE_BYTES) return reject(new Error("File too big"));
-      sftp.readFile(path, (err, data) =>
-        err ? reject(err) : resolve(data.toString("utf8")),
-      );
-    });
-  });
-}
-
-function sftpOp(
-  run: (done: (err?: Error | null) => void) => void,
-): Promise<void> {
-  return new Promise((resolve, reject) => {
-    run((err) => (err ? reject(err) : resolve()));
-  });
-}
-
-/** Writes through a temp file so a failed write never leaves half a file. */
-async function sftpWrite(
-  sftp: SFTPWrapper,
-  path: string,
-  content: string,
-): Promise<void> {
-  const tmp = `${path}.termix-tmp`;
-  await sftpOp((done) => sftp.writeFile(tmp, content, done));
-  try {
-    await sftpOp((done) => sftp.rename(tmp, path, done));
-  } catch {
-    await sftpOp((done) => sftp.unlink(path, () => done()));
-    await sftpOp((done) => sftp.rename(tmp, path, done));
-  }
-}
-
-function sftpDirs(sftp: SFTPWrapper, path: string): Promise<string[]> {
-  return new Promise((resolve) => {
-    sftp.readdir(path, (err, list) => {
-      if (err) return resolve([]);
-      resolve(
-        list
-          .filter((entry) => entry.attrs.isDirectory())
-          .map((entry) => entry.filename),
-      );
-    });
-  });
-}
-
 interface Deps {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   sessions: DockerSessions;
-  log: DockerLogger;
+  log: FeatureLogger;
   sessionOf: (req: Request, res: Response) => DockerSession | null;
   canChange: (session: DockerSession, res: Response) => Promise<boolean>;
 }
@@ -203,8 +117,8 @@ export function registerStacks(
     return { session, root: host.root };
   };
 
-  const compose = (session: DockerSession, args: string) =>
-    containerCommand(session.cli, `compose ${args}`, false);
+  const compose = (session: DockerSession, args: string, env = "") =>
+    containerCommand(session.cli, `compose ${args}`, false, env);
 
   const fail = (
     res: Response,
@@ -216,18 +130,6 @@ export function registerStacks(
     sendFailure(res, error, message);
   };
 
-  /** Finds the compose file of a managed stack folder, or null. */
-  const findComposeFile = async (
-    sftp: SFTPWrapper,
-    dir: string,
-  ): Promise<{ file: string; content: string } | null> => {
-    for (const file of COMPOSE_FILES) {
-      const content = await sftpRead(sftp, `${dir}/${file}`);
-      if (content !== null) return { file, content };
-    }
-    return null;
-  };
-
   /** Runs compose inside a managed stack folder, or by project name. */
   const stackCommand = (
     session: DockerSession,
@@ -235,8 +137,9 @@ export function registerStacks(
     name: string,
     managed: boolean,
     args: string,
+    env = "",
   ) => {
-    const run = `${compose(session, `-p ${name} ${args}`)} 2>&1`;
+    const run = `${compose(session, `-p ${name} ${args}`, env)} 2>&1`;
     return managed ? `cd ${shellQuote(`${root}/${name}`)} && ${run}` : run;
   };
 
@@ -789,13 +692,16 @@ export function registerStacks(
               action,
               service,
             });
+            // Only these pull, so only these need the saved registry logins.
+            const logins = ["deploy", "redeploy", "pull"].includes(action)
+              ? await allSavedLogins(ctx, session.userId, session.hostId)
+              : [];
             let out = "";
             for (const args of composeArgsFor(action, service, {
               removeVolumes: body.removeVolumes === true,
             })) {
-              const result = await runCommand(
-                session,
-                stackCommand(session, root, name, managed, args),
+              const result = await runWithLogins(session, logins, (env) =>
+                stackCommand(session, root, name, managed, args, env),
               );
               out += result.output;
               if (result.code !== 0) {

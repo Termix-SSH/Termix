@@ -10,9 +10,13 @@ import {
 } from "@/api/user-management-api";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useSettings } from "../context";
-import { Block, Muted, PlaceBody, ServerSwitch } from "../parts";
+import { Advanced, Block, Muted, PlaceBody, ServerSwitch } from "../parts";
 import { PlaceFields } from "../PlaceFields";
+import { AdminWaitMinutes, WaitingChanges } from "./AdminWait";
+import { AllowedAddresses } from "./AllowedAddresses";
+import { AuditForwarding } from "./AuditForwarding";
 import { AuditLog } from "./AuditLog";
+import { ScanPublic } from "./ScanPublic";
 import { Sessions } from "./Sessions";
 import { ServerApiKeys } from "./ServerApiKeys";
 import { Tls } from "./Tls";
@@ -60,7 +64,9 @@ export default function SecurityPlace() {
 
   return (
     <PlaceBody>
+      {isAdmin && userId && <WaitingChanges userId={userId} />}
       {(isAdmin || has("admin.audit.view")) && <AuditLog />}
+      {isAdmin && <AuditForwarding />}
       {(isAdmin || has("admin.sessions.manage")) && <Sessions />}
       {isAdmin && (
         <>
@@ -77,14 +83,21 @@ export default function SecurityPlace() {
               }
               save={(on) => updateHostKeyPolicy(on)}
             />
-            <ServerSwitch
-              id="security.credentialStorage"
-              label={t("admin.credentialStorage")}
-              hint={t("admin.credentialStorageDesc")}
-              fallback
-              load={() => getCredentialStorage().then((state) => state.enabled)}
-              save={(on) => updateCredentialStorage(on)}
-            />
+            <Advanced>
+              <ServerSwitch
+                id="security.credentialStorage"
+                label={t("admin.credentialStorage")}
+                hint={t("admin.credentialStorageDesc")}
+                fallback
+                load={() =>
+                  getCredentialStorage().then((state) => state.enabled)
+                }
+                save={(on) => updateCredentialStorage(on)}
+              />
+              <AdminWaitMinutes />
+              <AllowedAddresses />
+              <ScanPublic />
+            </Advanced>
           </Block>
           <PlaceFields place="security" />
         </>

@@ -81,12 +81,8 @@ jobs:
       - name: Build backend
         run: npm run build:backend
 
-      # The seed needs the login-security plugin running, built from source.
-      - name: Build the seed plugins
-        run: node scripts/authz/stage-deps.mjs --seed node_modules/.cache/authz-seed
-
       - name: Authorization matrix
-        run: npm run test:authz -- --local-plugins node_modules/.cache/authz-seed
+        run: npm run test:authz
 
   database-dialects:
     name: Postgres and MySQL
@@ -145,20 +141,28 @@ jobs:
       - name: Verify Postgres
         run: npm run verify:dialect -- postgres://termix:termix@127.0.0.1:5432/termix_test
 
+      # The test server has no TLS, and mysql2 only fetches its public key then
+      # if told to.
       - name: Verify MySQL
-        run: npm run verify:dialect -- mysql://termix:termix@127.0.0.1:3306/termix_test
+        run: npm run verify:dialect -- mysql://termix:termix@127.0.0.1:3306/termix_test?allowPublicKeyRetrieval=true
 
-      - name: Repository tests on Postgres
+      - name: Repository and backup tests on Postgres
         env:
           TEST_DIALECT: postgres
           TEST_DATABASE_URL: postgres://termix:termix@127.0.0.1:5432/termix_test
-        run: npx vitest run src/backend/tests/database/repositories --no-file-parallelism
+        run: npx vitest run src/backend/tests/database/repositories src/backend/tests/server-backup --no-file-parallelism
 
-      - name: Repository tests on MySQL
+      - name: Repository and backup tests on MySQL
         env:
           TEST_DIALECT: mysql
-          TEST_DATABASE_URL: mysql://termix:termix@127.0.0.1:3306/termix_test
-        run: npx vitest run src/backend/tests/database/repositories --no-file-parallelism
+          TEST_DATABASE_URL: mysql://termix:termix@127.0.0.1:3306/termix_test?allowPublicKeyRetrieval=true
+        run: npx vitest run src/backend/tests/database/repositories src/backend/tests/server-backup --no-file-parallelism
+
+      - name: Move a server between the three databases
+        env:
+          TEST_POSTGRES_URL: postgres://termix:termix@127.0.0.1:5432/termix_test
+          TEST_MYSQL_URL: mysql://termix:termix@127.0.0.1:3306/termix_test?allowPublicKeyRetrieval=true
+        run: npx vitest run src/backend/tests/server-backup/move-database.test.ts src/backend/tests/recovery/move.test.ts --no-file-parallelism
 
   # Lockfile lint (npm registry only, https, integrity) and known
   # vulnerabilities that already have a fix.
@@ -187,6 +191,9 @@ jobs:
             strip-ansi-cjs:strip-ansi
             wrap-ansi-cjs:wrap-ansi
             better-sqlite3:better-sqlite3-multiple-ciphers
+            typescript:@typescript/typescript6
+            @typescript/native:typescript
+            @typescript/old:typescript
 
   # Fails on high severity zizmor findings in this repo's workflows.
   workflow-lint:

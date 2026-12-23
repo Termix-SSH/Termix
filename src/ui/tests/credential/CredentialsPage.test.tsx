@@ -15,6 +15,7 @@ const m = vi.hoisted(() => ({
   copy: vi.fn(),
   copySuccess: vi.fn(),
   copyError: vi.fn(),
+  health: {} as Record<string, unknown>,
 }));
 
 vi.mock("@/lib/clipboard", () => ({ copyToClipboard: m.copy }));
@@ -41,6 +42,8 @@ vi.mock("@/api/credentials-api", () => ({
   duplicateCredential: vi.fn(),
   renameCredentialFolder: vi.fn(),
   updateCredential: vi.fn(),
+  getCredentialHealth: vi.fn(async () => m.health),
+  testCredentialOnHost: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock("@/components/surface/surface-scope", () => ({
   useConfirm: () => async () => true,
@@ -55,7 +58,7 @@ vi.mock("@/shell/ActionSlot", () => ({
   ActionSlot: () => null,
   ComponentSlot: () => null,
 }));
-vi.mock("@/features/classic-layout/sidebar/CredentialShareModal", () => ({
+vi.mock("@/credential/CredentialShareModal", () => ({
   CredentialShareModal: () => null,
 }));
 vi.mock("@/hosts/editor/HostEditPage", () => ({
@@ -73,6 +76,7 @@ const publicKey = "ssh-ed25519 test-public-key";
 
 beforeEach(() => {
   m.pages = [];
+  m.health = {};
   m.mobile = false;
   m.copy.mockReset().mockResolvedValue(true);
   m.copySuccess.mockClear();
@@ -133,6 +137,36 @@ describe("CredentialsPage", () => {
       expect(m.copyError).toHaveBeenCalledWith("common.copyFailed"),
     );
     expect(m.copySuccess).not.toHaveBeenCalled();
+  });
+
+  it("filters to the credentials that need attention", async () => {
+    m.health = { 2: { warnings: ["reused"], reusedOn: 3 } };
+    render(<CredentialsPage />);
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "credentialChecks.needsAttentionCount:1",
+      }),
+    );
+    expect(screen.getByText("credentialChecks.reused")).toBeTruthy();
+    expect(screen.queryByText("Main Key")).toBeNull();
+  });
+
+  it("has no filter button when nothing is wrong", async () => {
+    render(<CredentialsPage />);
+    await screen.findByText("Main Key");
+    expect(screen.queryByText(/needsAttention/)).toBeNull();
+  });
+
+  it("tests a credential against one of the person's hosts", async () => {
+    render(<CredentialsPage />);
+    fireEvent.contextMenu(await screen.findByText("Main Key"));
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "credentialChecks.test" }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "credentialChecks.testButton" }),
+    );
+    expect(await screen.findByText("credentialChecks.testOk")).toBeTruthy();
   });
 
   it("opens the short form from Add credential", async () => {

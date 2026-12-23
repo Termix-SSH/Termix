@@ -35,7 +35,7 @@ const h = vi.hoisted(() => ({
   failTables: new Set<string>(),
 }));
 
-vi.mock("../../../utils/logger.js", () => {
+vi.mock("../../../logging/logger.js", () => {
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
   return { pluginLogger: log, systemLogger: log, databaseLogger: log };
 });
@@ -66,7 +66,7 @@ vi.mock("../../../plugins/data.js", () => ({
     return (h.tables.get(id) ?? []).map((t) => ({ ...t }));
   },
 }));
-vi.mock("../../../utils/crypto-migration/raw-rows.js", () => ({
+vi.mock("../../../crypto/migration/raw-rows.js", () => ({
   selectRows: async (query: { queryChunks?: unknown[] }) => {
     const text = JSON.stringify(query);
     return h.rawRows.find((r) => r.match.test(text))?.rows ?? [];
@@ -343,14 +343,14 @@ describe("decideOldPlugins", () => {
       plugin("kerberos", {
         contributes: { auth: { sshAuthTypes: ["kerberos"] } },
       }),
-      plugin("proxmox"),
+      plugin("ansible"),
     ];
     h.rawRows = [
       { match: /auth_type/, rows: [{ t: "kerberos" }, { t: null }] },
       {
         match: /default_overrides/,
         rows: [
-          { o: JSON.stringify({ proxmox: ["node"], notes: [] }) },
+          { o: JSON.stringify({ ansible: ["node"], notes: [] }) },
           { o: "not json" },
         ],
       },
@@ -359,19 +359,19 @@ describe("decideOldPlugins", () => {
     expect(record.plugins.kerberos.reasons).toEqual([
       { kind: "hosts", detail: "kerberos" },
     ]);
-    expect(record.plugins.proxmox.reasons).toEqual([
+    expect(record.plugins.ansible.reasons).toEqual([
       { kind: "hosts", detail: "defaults" },
     ]);
   });
 
   it("counts only person rows in tables a plugin fills itself", async () => {
-    h.plugins = [plugin("session-recording")];
-    h.tables.set("session-recording", [
-      { name: "p_session_recording_rules", rows: 8 },
+    h.plugins = [plugin("operations-center")];
+    h.tables.set("operations-center", [
+      { name: "p_operations_center_rules", rows: 2 },
     ]);
-    h.rawRows = [{ match: /created_by/, rows: [{ count: 0 }] }];
+    h.rawRows = [{ match: /updated_by/, rows: [{ count: 0 }] }];
     expect(
-      (await decideOldPlugins([]))!.plugins["session-recording"].status,
+      (await decideOldPlugins([]))!.plugins["operations-center"].status,
     ).toBe("off");
   });
 

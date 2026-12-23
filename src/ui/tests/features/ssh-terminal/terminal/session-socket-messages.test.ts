@@ -421,15 +421,28 @@ describe("session messages", () => {
     f.message("fill_password_result", { ok: true });
   });
 
-  it("applies shared sizes and recording state", () => {
+  it("applies the recording state", () => {
     const f = setup();
-    const apply = vi.spyOn(f.session, "applySharedSize");
-    f.message("resized", { cols: 90, rows: 20 });
-    expect(apply).toHaveBeenCalled();
     f.message("recording", {});
-    expect(f.session.state.isRecording).toBe(true);
+    expect(f.session.state.recording?.active).toBe(true);
     f.message("recording", { active: false });
-    expect(f.session.state.isRecording).toBe(false);
+    expect(f.session.state.recording?.active).toBe(false);
+    f.message("recording", { active: false, required: true, cutShort: "lost" });
+    expect(f.session.state.recording).toEqual({
+      active: false,
+      required: true,
+      cutShort: "lost",
+    });
+  });
+
+  it("ends a session that has to be recorded and can't be, for good", () => {
+    const f = setup();
+    f.message("error", { code: "RECORDING_REQUIRED", message: "no" });
+    expect(f.session.state.connectionError).toBe(
+      "features.session-recording.live.refused",
+    );
+    expect(f.session.state.isConnecting).toBe(false);
+    expect(f.session.shouldNotReconnect).toBe(true);
   });
 
   it("answers the working directory and opens files", () => {
@@ -558,5 +571,36 @@ describe("tmux", () => {
         dispose: vi.fn(),
       } as never),
     ).not.toThrow();
+  });
+});
+
+it("stops its own timer while the server wakes the host", () => {
+  const { session, message } = setup();
+  const clear = vi.spyOn(session, "clearConnectTimer");
+  const wake = (waiting: boolean) =>
+    message("connection_log", {
+      data: { stage: "wake", message: "x", details: { waiting } },
+    });
+  session.set({ isConnected: false });
+  wake(true);
+  expect(clear).toHaveBeenCalled();
+  expect(session.connectTimer).toBeNull();
+  wake(false);
+  expect(session.connectTimer).not.toBeNull();
+  session.clearConnectTimer();
+});
+
+describe("connection_details", () => {
+  it("hands the answer to whoever asked", () => {
+    const f = setup();
+    const waiter = vi.fn();
+    f.session.detailsWaiters.set(1, waiter);
+    f.message("connection_details", { id: 1, details: { id: "abc" } });
+    f.session.detailsWaiters.set(2, waiter);
+    f.message("connection_details", { id: 2 });
+    f.message("connection_details", {});
+    f.message("connection_details", { id: 3 });
+    expect(waiter.mock.calls).toEqual([[{ id: "abc" }], [null]]);
+    expect(f.session.detailsWaiters.size).toBe(0);
   });
 });

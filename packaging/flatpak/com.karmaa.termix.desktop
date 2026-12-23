@@ -6,6 +6,7 @@ Icon=com.karmaa.termix
 Terminal=false
 Type=Application
 Categories=Development;Network;System;TerminalEmulator;
+MimeType=x-scheme-handler/termix;x-scheme-handler/ssh;x-scheme-handler/rdp;x-scheme-handler/vnc;application/x-rdp;
 Keywords=ssh;terminal;server;management;tunnel;
 StartupWMClass=termix
 StartupNotify=true

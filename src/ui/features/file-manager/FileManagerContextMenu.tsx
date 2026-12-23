@@ -1,6 +1,7 @@
 import React from "react";
 
 import {
+  ArrowDownIcon,
   ArrowRightIcon,
   ArrowSwitchIcon,
   BookmarkIcon,
@@ -10,10 +11,12 @@ import {
   EyeIcon,
   FileAddedIcon,
   FileDirectoryIcon,
+  FileSymlinkFileIcon,
   FileZipIcon,
   InfoIcon,
   LinkExternalIcon,
   LinkIcon,
+  LockIcon,
   PasteIcon,
   PencilIcon,
   PlayIcon,
@@ -65,6 +68,11 @@ interface ContextMenuProps {
   onRefresh?: () => void;
   onPaste?: () => void;
   onPreview?: (file: FileItem) => void;
+  onFollow?: (file: FileItem) => void;
+  onChangePermissions?: (file: FileItem) => void;
+  /** Without a file, a new link in this folder; with one, a link to it. */
+  onCreateLink?: (file?: FileItem) => void;
+  onEditLink?: (file: FileItem) => void;
   onOpenExternally?: (file: FileItem) => void;
   hasClipboard?: boolean;
   onDragToDesktop?: () => void;
@@ -117,6 +125,10 @@ export function FileManagerContextMenu({
   onRefresh,
   onPaste,
   onPreview,
+  onFollow,
+  onChangePermissions,
+  onCreateLink,
+  onEditLink,
   onOpenExternally,
   hasClipboard = false,
   onDragToDesktop,
@@ -188,6 +200,14 @@ export function FileManagerContextMenu({
         label: t("fileManager.preview"),
         action: () => onPreview(files[0]),
         disabled: !isSingleFile || files[0].type !== "file",
+      });
+    }
+
+    if (isSingleFile && files[0].type === "file" && onFollow) {
+      menuItems.push({
+        icon: <ArrowDownIcon className="size-icon" />,
+        label: t("fileManager.follow.follow"),
+        action: () => onFollow(files[0]),
       });
     }
 
@@ -394,6 +414,30 @@ export function FileManagerContextMenu({
       menuItems.push({ separator: true } as MenuItem);
     }
 
+    if (isSingleFile && files[0].type === "link" && onEditLink) {
+      menuItems.push({
+        icon: <LinkIcon className="size-icon" />,
+        label: t("fileManager.links.edit"),
+        action: () => onEditLink(files[0]),
+      });
+    }
+
+    if (isSingleFile && onCreateLink) {
+      menuItems.push({
+        icon: <FileSymlinkFileIcon className="size-icon" />,
+        label: t("fileManager.links.createTo"),
+        action: () => onCreateLink(files[0]),
+      });
+    }
+
+    if (isSingleFile && files[0].type !== "link" && onChangePermissions) {
+      menuItems.push({
+        icon: <LockIcon className="size-icon" />,
+        label: t("fileManager.changePermissions"),
+        action: () => onChangePermissions(files[0]),
+      });
+    }
+
     if (isSingleFile && onProperties) {
       menuItems.push({
         icon: <InfoIcon className="size-icon" />,
@@ -458,7 +502,15 @@ export function FileManagerContextMenu({
       });
     }
 
-    if (onNewFolder || onNewFile) {
+    if (onCreateLink) {
+      menuItems.push({
+        icon: <FileSymlinkFileIcon className="size-icon" />,
+        label: t("fileManager.links.new"),
+        action: () => onCreateLink(),
+      });
+    }
+
+    if (onNewFolder || onNewFile || onCreateLink) {
       menuItems.push({ separator: true } as MenuItem);
     }
 

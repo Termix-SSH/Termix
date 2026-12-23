@@ -8,7 +8,7 @@
  */
 
 import type { Dispatcher } from "undici";
-import { resolveProxyUrl } from "../../utils/proxy-agent.js";
+import { resolveProxyUrl } from "../../network/proxy-agent.js";
 import type { BasicAuth, ClientCert, ProxyHeader } from "./link-store.js";
 
 interface RemoteTarget {
@@ -71,7 +71,7 @@ async function dispatcherFor(
 ): Promise<Dispatcher> {
   const { Agent, ProxyAgent } = await import("undici");
   const { createSocksAgent, isSocksProxyUrl } =
-    await import("../../utils/socks-agent.js");
+    await import("../../network/socks-agent.js");
   const insecure = !!target.allowInvalidCertificate;
   const cert = target.clientCert;
   const key = `${insecure}|${proxy ?? ""}|${cert ? `${cert.passphrase}|${cert.pfx}` : ""}`;

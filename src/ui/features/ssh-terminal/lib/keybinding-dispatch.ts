@@ -31,6 +31,9 @@ const OWN_KEYBINDING_ACTIONS = [
   ...TERMINAL_KEYBINDING_ACTIONS,
   "openLocalTerminal",
   "toggleBroadcast",
+  "previousCommand",
+  "nextCommand",
+  "copyLastOutput",
 ] as const;
 
 export function isOwnKeybindingAction(type: string): boolean {
@@ -167,5 +170,15 @@ export const TERMINAL_KEYBINDING_DEFAULTS: KeybindingDefaultContribution[] = [
     id: "default-ctrlaltq",
     combo: combo("q", { ctrl: true, alt: true }),
     descriptionKey: "keybindings.builtIn.ctrlQ",
+  },
+  {
+    id: "default-previous-command",
+    combo: combo("ArrowUp", { ctrl: true, shift: true }),
+    descriptionKey: "keybindings.builtIn.previousCommand",
+  },
+  {
+    id: "default-next-command",
+    combo: combo("ArrowDown", { ctrl: true, shift: true }),
+    descriptionKey: "keybindings.builtIn.nextCommand",
   },
 ];

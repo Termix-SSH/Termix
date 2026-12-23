@@ -1,4 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
+import { HOST_USED_EVENT } from "@/sidebar/use-smart-folders";
 import {
   createRef,
   useCallback,
@@ -7,6 +8,13 @@ import {
   useState,
   type MutableRefObject,
 } from "react";
+import {
+  closePopouts,
+  openPopout,
+  popoutTarget,
+  type PopoutTarget,
+} from "../popout";
+import { clusterGroups, setGroupFolded } from "../tab-groups";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import type { TabHandle } from "@/app-api";
@@ -27,6 +35,11 @@ import { quickConnectHostToPayload } from "@/sidebar/quick-connect-host";
 import { railItemLabel } from "@/sidebar/rail-items";
 import { resolveHostTabType } from "@/lib/host-connection-tabs";
 import { reconnectDisconnectedTabs } from "@/shell/reconnect-tabs";
+import {
+  rememberClosedTab,
+  takeClosedTab,
+  type ClosedTab,
+} from "@/shell/closed-tabs";
 import { canCloseTab } from "@/shell/tab-close-guards";
 import {
   canRestoreTabType,
@@ -68,6 +81,15 @@ import { startPageToOpen } from "./start-page";
 import { getLayout } from "@/shell/layout/use-layout";
 
 const PENDING_TARGET_MS = 60_000;
+
+/** A tab named after its host follows a rename. A name the user gave stays. */
+function renamedLabel(tab: Tab, host: Host): string {
+  const number = / \(\d+\)$/.exec(tab.label)?.[0] ?? "";
+  const named = tab.label.slice(0, tab.label.length - number.length);
+  return !tab.customLabel && named === tab.host?.name
+    ? host.name + number
+    : tab.label;
+}
 
 export function dashboardTab(label: string): Tab {
   return {
@@ -313,10 +335,17 @@ export function useTabs({
         // untouched tabs keep their identity and skip a re-render.
         if (JSON.stringify(fresh) === JSON.stringify(t.host)) return t;
         changed = true;
-        return { ...t, host: fresh };
+        return { ...t, host: fresh, label: renamedLabel(t, fresh) };
       });
       return changed ? next : prev;
     });
+    for (const t of tabsRef.current) {
+      const fresh = t.host ? byId.get(t.host.id) : undefined;
+      if (!fresh || !t.instanceId) continue;
+      const label = renamedLabel(t, fresh);
+      if (label !== t.label)
+        patchOpenTab(t.instanceId, { label }).catch(() => {});
+    }
   }, [hosts]);
 
   // On load: always read saved tabs from DB so background sessions are preserved across refreshes.
@@ -383,6 +412,7 @@ export function useTabs({
                 host,
                 openedAt: new Date(saved.createdAt).getTime(),
                 restoredSessionId,
+                group: saved.tabGroup ?? undefined,
                 terminalRef: isSessionTabType(saved.tabType)
                   ? createRef()
                   : undefined,
@@ -485,7 +515,7 @@ export function useTabs({
     }
   }, [tabsReady, tabs]);
 
-  // Debounced tab-order sync: when tab order changes, patch each persistent tab's tabOrder in DB.
+  // Debounced sync: when tab order or a group changes, save both for each persistent tab.
   const orderSyncTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
@@ -493,14 +523,19 @@ export function useTabs({
   useEffect(() => {
     if (!tabsReady) return;
     const persistable = tabs.filter((t) => isPersistentTabType(t.type));
-    const orderKey = persistable.map((t) => t.instanceId).join(",");
+    const orderKey = JSON.stringify(
+      persistable.map((t) => [t.instanceId, t.group]),
+    );
     if (orderKey === prevTabOrderRef.current) return;
     prevTabOrderRef.current = orderKey;
 
     if (orderSyncTimeoutRef.current) clearTimeout(orderSyncTimeoutRef.current);
     orderSyncTimeoutRef.current = setTimeout(() => {
       persistable.forEach((t, i) => {
-        patchOpenTab(t.instanceId, { tabOrder: i }).catch(() => {});
+        patchOpenTab(t.instanceId, {
+          tabOrder: i,
+          tabGroup: t.group ?? null,
+        }).catch(() => {});
       });
     }, 500);
 
@@ -545,6 +580,11 @@ export function useTabs({
         return existing.id;
       }
     }
+    if (!restore && host.id) {
+      window.dispatchEvent(
+        new CustomEvent(HOST_USED_EVENT, { detail: { hostId: host.id } }),
+      );
+    }
     const instanceId = restore?.instanceId ?? createId();
     // Unique per open; a timestamp collides when a workspace opens several
     // tabs in the same millisecond.
@@ -588,6 +628,7 @@ export function useTabs({
             terminalRef: ref,
             restoredSessionId: restore?.restoredSessionId ?? null,
             data: options?.data,
+            group: restore?.group,
           },
         ];
       }
@@ -618,6 +659,7 @@ export function useTabs({
           terminalRef: ref,
           restoredSessionId: restore?.restoredSessionId ?? null,
           data: options?.data,
+          group: restore?.group,
         },
       ];
     });
@@ -864,6 +906,17 @@ export function useTabs({
   doCloseTabRef.current = doCloseTab;
   function doCloseTab(id: string) {
     const tabToClose = tabs.find((t) => t.id === id);
+    if (tabToClose) {
+      // Asked before the shell is told to end.
+      const handle = tabToClose.terminalRef?.current as
+        TabHandle | null | undefined;
+      rememberClosedTab(tabToClose, {
+        savedHost: (hostId) => hostsRef.current.some((h) => h.id === hostId),
+        folder: (
+          handle as { shellFolder?: () => string | null } | null | undefined
+        )?.shellFolder?.(),
+      });
+    }
     if (tabToClose?.terminalRef?.current?.disconnect) {
       try {
         tabToClose.terminalRef.current.disconnect();
@@ -901,6 +954,81 @@ export function useTabs({
       return next;
     });
   }
+
+  /**
+   * Brings a closed tab back, the newest one when no id is given. A session
+   * the server still holds is taken back; else a new one opens in the folder
+   * the shell was in.
+   */
+  async function reopenClosedTab(entryId?: string) {
+    const entry = takeClosedTab(entryId);
+    if (!entry) return;
+    const host = entry.hostId
+      ? hostsRef.current.find((h) => h.id === entry.hostId)
+      : undefined;
+    if (entry.hostId && !host) {
+      toast.error(t("nav.closedHostGone", { name: entry.label }));
+      return;
+    }
+    const data: Record<string, unknown> = { ...entry.data };
+    delete data.attachSessionId;
+    const tabId = host
+      ? await reopenHostTab(entry, host, data)
+      : reopenHostlessTab(entry, data);
+    if (tabId && entry.group) setTabGroup(tabId, entry.group);
+  }
+
+  async function reopenHostTab(
+    entry: ClosedTab,
+    host: Host,
+    data: Record<string, unknown>,
+  ): Promise<string> {
+    const live = isSessionTabType(entry.type)
+      ? (await getActiveSessions().catch(() => [])).find(
+          (s) => s.tabInstanceId === entry.instanceId && !s.isConnected,
+        )
+      : undefined;
+    if (!live && entry.folder) data.initialPath = entry.folder;
+    const numbered = entry.label.replace(/ \(\d+\)$/, "") === host.name;
+    return openTab(
+      host,
+      entry.type,
+      {
+        instanceId: live ? entry.instanceId : createId(),
+        restoredSessionId: live?.sessionId ?? null,
+        savedLabel: entry.customLabel,
+      },
+      {
+        data: Object.keys(data).length ? data : undefined,
+        label: numbered ? undefined : entry.label,
+      },
+    );
+  }
+
+  function reopenHostlessTab(
+    entry: ClosedTab,
+    data: Record<string, unknown>,
+  ): string | undefined {
+    const options = {
+      data: Object.keys(data).length ? data : undefined,
+      label: entry.customLabel,
+    };
+    if (getTabType(entry.type)?.multiInstance)
+      return openMultiInstanceTab(entry.type, options);
+    return openSingletonTab(
+      entry.type,
+      undefined,
+      undefined,
+      options.data,
+      entry.label,
+    );
+  }
+  const reopenClosedRef = useRef(reopenClosedTab);
+  reopenClosedRef.current = reopenClosedTab;
+  const reopenClosed = useCallback(
+    (entryId?: string) => void reopenClosedRef.current(entryId),
+    [],
+  );
 
   async function reconnectAllDisconnected() {
     const { reconnected, failed } = await reconnectDisconnectedTabs(
@@ -980,12 +1108,89 @@ export function useTabs({
     }
   }
 
+  /**
+   * Moves a terminal into its own window. The tab leaves this one without
+   * ending the session, and comes back when that window closes.
+   */
+  function moveToWindow(id: string) {
+    const tab = tabsRef.current.find((t) => t.id === id);
+    const target = tab && popoutTarget(tab);
+    if (!tab || !target) return;
+    const closed = (ended: boolean) => {
+      if (!ended) return void takeBackRef.current(tab, target);
+      deleteOpenTab(target.instanceId).catch(() => {});
+    };
+    if (!openPopout(target, closed)) {
+      toast.error(t("nav.popupBlocked"));
+      return;
+    }
+    terminalRefs.current.delete(id);
+    if (id === activeTabIdRef.current) {
+      const previous = tabHistory.recent(id);
+      setActiveTabId(
+        previous && tabsRef.current.some((other) => other.id === previous)
+          ? previous
+          : "dashboard",
+      );
+    }
+    setTabs((prev) => {
+      const next = removeTab(prev, id);
+      if (next.length === 0) return [dashboardTab(t("nav.dashboard"))];
+      return next;
+    });
+  }
+
+  async function takeBack(tab: Tab, target: PopoutTarget) {
+    const host = hostsRef.current.find((h) => h.id === String(target.hostId));
+    if (!host) return;
+    // The other window may have reconnected into a new session.
+    const live = (await getActiveSessions().catch(() => [])).find(
+      (s) => s.tabInstanceId === target.instanceId,
+    );
+    openTab(
+      host,
+      tab.type,
+      {
+        instanceId: target.instanceId,
+        restoredSessionId: live?.sessionId ?? target.sessionId,
+        savedLabel: tab.customLabel,
+        group: tab.group,
+      },
+      { label: tab.label },
+    );
+    if (tab.group) setTabGroup(`group:${tab.group}`, tab.group);
+  }
+  const takeBackRef = useRef(takeBack);
+  takeBackRef.current = takeBack;
+
+  // A moved window never outlives this page: the tabs come back on reload.
+  useEffect(() => {
+    window.addEventListener("pagehide", closePopouts);
+    return () => {
+      window.removeEventListener("pagehide", closePopouts);
+      closePopouts();
+    };
+  }, []);
+
   function reorderTopLevelTabs(reordered: Tab[]) {
     setTabs((prev) => [
-      ...reordered,
+      ...clusterGroups(reordered),
       ...prev.filter((tab) => tab.parentSplitTabId),
     ]);
   }
+
+  /** Puts a tab in a group, or takes it out with null. */
+  const setTabGroup = useCallback((tabId: string, group: string | null) => {
+    setTabs((prev) =>
+      clusterGroups(
+        prev.map((tab) =>
+          tab.id === tabId ? { ...tab, group: group ?? undefined } : tab,
+        ),
+      ),
+    );
+    // A group just chosen is one to look into.
+    if (group) setGroupFolded(group, false);
+  }, []);
 
   const terminalTabs = tabs.filter((t) => getTabType(t.type)?.commandTarget);
   // What command-target panels act on. Falls back to the remembered
@@ -997,6 +1202,7 @@ export function useTabs({
       : "";
 
   return {
+    setTabGroup,
     tabs,
     setTabs,
     activeTabId,
@@ -1026,6 +1232,8 @@ export function useTabs({
     closeTab,
     renameTab,
     refreshTab,
+    moveToWindow,
+    reopenClosed,
     reconnectAllDisconnected,
     reorderTopLevelTabs,
     showTabNumbers,

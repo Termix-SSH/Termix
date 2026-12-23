@@ -40,7 +40,18 @@ export interface DiskFilesystem {
   usedBytes: number | null;
   totalBytes: number | null;
   availableBytes: number | null;
+  inodesTotal?: number;
+  inodesUsed?: number;
+  inodesPercent?: number | null;
   label?: string;
+}
+
+/** What the host says about its own updates. null means it can't tell. */
+export interface UpdateStatus {
+  pending: number | null;
+  security: number | null;
+  rebootNeeded: boolean | null;
+  checkedAt: string;
 }
 
 interface DiskMetrics {
@@ -50,6 +61,7 @@ interface DiskMetrics {
   totalHuman: string | null;
   availableHuman?: string | null;
   mount?: string | null;
+  inodesPercent?: number | null;
   filesystems?: DiskFilesystem[];
 }
 
@@ -207,5 +219,6 @@ export type ServerMetrics = {
     }>;
   };
   gpu?: GpuMetrics;
+  updates?: UpdateStatus;
   lastChecked: string;
 };

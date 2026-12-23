@@ -41,6 +41,7 @@ import {
 } from "../../../plugins/host-status-provider.js";
 import { getAction } from "../../../operations/registry.js";
 import { manifest } from "../../../features/host-status/manifest.js";
+import { migrations as hostStatusMigrations } from "../../../features/host-status/migrations.js";
 import { CHECK_ACTION } from "../../../features/host-status/operations.js";
 import { createStatusDeps } from "../../../features/host-status/deps.js";
 import { parseHostIds } from "../../../features/host-status/routes.js";
@@ -72,6 +73,7 @@ async function boot(
   probe.allowed = null;
   server = await startFeature({
     manifest,
+    migrations: hostStatusMigrations,
     load: () => import("../../../features/host-status/index.js"),
     permissions: options.permissions,
   });
@@ -99,6 +101,7 @@ describe("start", () => {
     await expect(
       startFeature({
         manifest: { ...manifest, contributes: {} },
+        migrations: hostStatusMigrations,
         load: () => import("../../../features/host-status/index.js"),
       }),
     ).rejects.toThrow(/host-status\.check/);

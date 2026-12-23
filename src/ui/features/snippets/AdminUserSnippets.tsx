@@ -14,6 +14,7 @@ import { FormFooter } from "@/components/form-row";
 import { Input } from "@/components/input";
 import { Textarea } from "@/components/textarea";
 import { useConfirm } from "@/components/surface/surface-scope";
+import { apiErrorMessage } from "@/lib/error-message";
 
 // Core's admin routes act on another user's data when this header names them.
 const ADMIN_TARGET_USER_HEADER = "X-Admin-Target-User";
@@ -39,13 +40,6 @@ function mapSnippets(res: unknown): ManagedSnippet[] {
     content: String(s.content ?? ""),
     folder: (s.folder as string | null) ?? null,
   }));
-}
-
-function errorMessage(error: unknown, fallback: string): string {
-  return (
-    (error as { response?: { data?: { error?: string } } })?.response?.data
-      ?.error || fallback
-  );
 }
 
 async function load(api: PluginApiClient, userId: string) {
@@ -100,7 +94,7 @@ export function AdminUserSnippets({
       reload();
       toast.success(t("admin.saved"));
     } catch (error) {
-      toast.error(errorMessage(error, t("admin.saveFailed")));
+      toast.error(apiErrorMessage(error, t("admin.saveFailed")));
     } finally {
       setSaving(false);
     }
@@ -120,7 +114,7 @@ export function AdminUserSnippets({
             setSnippets((prev) => prev.filter((s) => s.id !== snippet.id));
             toast.success(t("admin.deleted"));
           } catch (error) {
-            toast.error(errorMessage(error, t("admin.deleteFailed")));
+            toast.error(apiErrorMessage(error, t("admin.deleteFailed")));
           }
         })();
       return ok;

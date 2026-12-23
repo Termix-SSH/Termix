@@ -5,11 +5,20 @@ import path from "node:path";
 import type { AddressInfo } from "node:net";
 import express, { type Router } from "express";
 import { pngImage } from "./images.js";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockCtx } from "../../../plugins/sdk/testing.js";
 import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as manifestJson } from "../../../features/classic-layout/manifest.js";
 import { activate } from "../../../features/classic-layout/activate.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
+
+const core = vi.hoisted(() => ({
+  settings: {} as Record<string, string>,
+}));
+vi.mock("../../../plugins/settings.js", async (actual) => ({
+  ...(await actual<typeof import("../../../plugins/settings.js")>()),
+  readCoreSetting: async (key: string) => core.settings[key] ?? null,
+}));
 
 const manifest = manifestJson as unknown as PluginManifest;
 
@@ -23,6 +32,7 @@ async function start(options: {
   permissions?: string[];
   coreSettings?: Record<string, string>;
 }) {
+  core.settings = options.coreSettings ?? {};
   let router: Router | null = null;
   const mock = createMockCtx({
     sandbox: true,
@@ -31,10 +41,9 @@ async function start(options: {
     capabilities: manifest.capabilities,
     router: () => (router = express.Router()),
     permissions: options.permissions ?? ["classic-layout.branding"],
-    coreSettings: options.coreSettings,
     dataDir: dir,
   });
-  await activate(mock.ctx);
+  await activate(await featureContextOf(mock));
   provider = (await mock.ctx.registry.consume(
     "classic-layout.brandingProvider",
   )) as (() => Promise<unknown>) | undefined;

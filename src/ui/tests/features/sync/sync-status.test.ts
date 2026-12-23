@@ -53,7 +53,7 @@ describe("sync status store", () => {
       lastSyncAt: "2026-09-25T10:05:00Z",
       entities: [],
     });
-    expect(events).toEqual(["hosts:refresh", "termix:hosts-changed"]);
+    expect(events).toEqual(["termix:hosts-changed"]);
     expect(notifySyncChanged).toHaveBeenCalled();
   });
 });

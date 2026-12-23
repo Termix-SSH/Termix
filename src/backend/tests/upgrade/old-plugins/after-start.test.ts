@@ -20,7 +20,7 @@ const h = vi.hoisted(() => ({
   failSet: false,
 }));
 
-vi.mock("../../../utils/logger.js", () => {
+vi.mock("../../../logging/logger.js", () => {
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
   return { pluginLogger: log, systemLogger: log, databaseLogger: log };
 });

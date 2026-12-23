@@ -1,3 +1,4 @@
+import { saveLocal } from "@/lib/local-storage";
 import { useCallback, useEffect, useState } from "react";
 import {
   logActivity,
@@ -123,11 +124,7 @@ export function TunnelsScreen({
 
   const changeView = useCallback((next: string) => {
     setView(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      /* Remembering the view is optional. */
-    }
+    saveLocal(STORAGE_KEY, next);
   }, []);
   useEffect(() => {
     if (requestedView) setView(requestedView);

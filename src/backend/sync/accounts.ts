@@ -11,8 +11,8 @@ import {
   createCurrentSettingsRepository,
   createCurrentUserRepository,
 } from "../database/repositories/factory.js";
-import { resolveDesktopAutoSessionUser } from "../database/routes/desktop-auto-session.js";
-import { AuthManager } from "../utils/auth-manager.js";
+import { resolveDesktopAutoSessionUser } from "../auth/desktop-auto-session.js";
+import { AuthManager } from "../auth/auth-manager.js";
 
 const ACTIVE_KEY = "desktop_active_user";
 
@@ -85,7 +85,7 @@ export async function removeAccount(userId: string): Promise<void> {
   if (users.length <= 1) throw new Error("The last account cannot be removed");
   const active = await getActiveUserId();
   const { deleteUserAndRelatedData } =
-    await import("../database/routes/delete-user-data.js");
+    await import("../users/delete-user-data.js");
   await deleteUserAndRelatedData(userId);
   if (active === userId) {
     const next = users.find((user) => user.id !== userId);

@@ -27,12 +27,12 @@ vi.mock("../../database/repositories/factory.js", () => ({
     findCredentialByIdForUser: async () => state.credential,
   }),
 }));
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     auditEntries.push(entry);
   },
 }));
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       hasPermission: async (_user: string, name: string) =>

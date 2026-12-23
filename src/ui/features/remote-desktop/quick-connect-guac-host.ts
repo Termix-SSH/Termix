@@ -1,5 +1,6 @@
 import type { GuacamoleQuickHost } from "./GuacamoleApp";
 import {
+  PORT_KEY,
   hostRemoteOptions,
   type Protocol,
   type RemoteHostLogin,
@@ -17,9 +18,11 @@ export function quickConnectGuacHost(
       ? "vnc"
       : options.enableArd
         ? "ard"
-        : options.enableTelnet
-          ? "telnet"
-          : "rdp");
+        : options.enableRustdesk
+          ? "rustdesk"
+          : options.enableTelnet
+            ? "telnet"
+            : "rdp");
   const login =
     host.quickConnectLogin?.protocol === connectionType
       ? host.quickConnectLogin
@@ -29,21 +32,45 @@ export function quickConnectGuacHost(
     ip: host.ip ?? "",
     connectionType,
     domain: login?.fields?.domain,
-    port:
-      connectionType === "vnc"
-        ? options.vncPort
-        : connectionType === "ard"
-          ? options.ardPort
-          : connectionType === "telnet"
-            ? options.telnetPort
-            : options.rdpPort,
+    port: options[PORT_KEY[connectionType]],
     rdpAuthType: "direct",
     username: login?.username,
     password: login?.password,
     // Newer than the SDK types: Termix 26.11.3 carries it.
     credentialId: credentialIdOf(login),
+    ...(connectionType === "rustdesk"
+      ? { rustdeskFields: login?.fields ?? {} }
+      : {}),
+    ...(connectionType === "rdp" ? { rdpFields: rdpFieldsOf(login) } : {}),
     viewOnly: (login as { viewOnly?: unknown } | undefined)?.viewOnly === true,
   };
+}
+
+/** What an opened .rdp file or rdp link can set besides its gateway. */
+const REQUEST_FIELDS = new Set([
+  "disable-copy",
+  "disable-paste",
+  "enable-drive",
+  "enable-printing",
+  "load-balance-info",
+  "remote-app",
+  "remote-app-args",
+  "initial-program",
+]);
+
+/** The RD Gateway typed under Advanced, and what an opened file set. */
+function rdpFieldsOf(
+  login: { fields?: Record<string, string> } | undefined,
+): Record<string, string> {
+  const fields = login?.fields ?? {};
+  const hasGateway = !!fields["gateway-hostname"]?.trim();
+  return Object.fromEntries(
+    Object.entries(fields).filter(
+      ([key, value]) =>
+        value !== "" &&
+        (REQUEST_FIELDS.has(key) || (hasGateway && key.startsWith("gateway-"))),
+    ),
+  );
 }
 
 function credentialIdOf(login: unknown): number | undefined {

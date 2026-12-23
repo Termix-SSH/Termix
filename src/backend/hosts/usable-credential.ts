@@ -8,7 +8,7 @@ import type { HostResolutionCredentialRecord } from "../database/repositories/ho
 import {
   SharedCredentialSecretsManager,
   snapshotAsCredentialRecord,
-} from "../utils/shared-credential-secrets-manager.js";
+} from "../rbac/shared-credential-secrets-manager.js";
 
 /**
  * A credential the user may use: their own, or one shared with them (read

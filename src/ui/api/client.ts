@@ -25,7 +25,8 @@ import {
   noteCoreRequest,
 } from "@/plugin-host/frames/core-read-cache";
 
-import type { ElectronWindow } from "./types";
+import type { EmbeddedFrameWindow } from "@/lib/embedded-frame";
+import { desktopBridge } from "@/lib/desktop-bridge";
 
 export { isElectron };
 
@@ -53,13 +54,13 @@ export const electronSettingsCache = new Map<string, string>();
 if (isElectron()) {
   (async () => {
     try {
-      const electronAPI = (window as ElectronWindow).electronAPI;
+      const electronAPI = desktopBridge();
 
       if (electronAPI?.getSetting) {
         const settingsToLoad = ["rightClickCopyPaste", "copyOnSelect"];
         for (const key of settingsToLoad) {
           const value = await electronAPI.getSetting(key);
-          if (value !== null && value !== undefined) {
+          if (typeof value === "string") {
             // Only populate if not already set to prevent overwriting new values during login
             if (!localStorage.getItem(key)) {
               electronSettingsCache.set(key, value);
@@ -88,7 +89,7 @@ export function setCookie(
         return;
       }
 
-      const electronAPI = (window as ElectronWindow).electronAPI;
+      const electronAPI = desktopBridge();
 
       if (electronAPI?.setSetting) {
         electronSettingsCache.set(name, value);
@@ -166,12 +167,9 @@ export function clearClientAuthState(): void {
   }
 
   if (isElectron()) {
-    const electronAPI = (
-      window as unknown as {
-        electronAPI?: { clearSessionCookies?: () => Promise<void> };
-      }
-    ).electronAPI;
-    electronAPI?.clearSessionCookies?.().catch(() => {});
+    desktopBridge()
+      ?.clearSessionCookies?.()
+      .catch(() => {});
   } else if (typeof window !== "undefined") {
     const isSecure = window.location.protocol === "https:";
     document.cookie = isSecure
@@ -263,7 +261,7 @@ export function createApiInstance(
 
     if (
       typeof window !== "undefined" &&
-      (window as ElectronWindow).ReactNativeWebView
+      (window as EmbeddedFrameWindow).ReactNativeWebView
     ) {
       let platform = "Unknown";
       if (typeof navigator !== "undefined" && navigator.userAgent) {
@@ -322,7 +320,7 @@ export function createApiInstance(
         );
       }
 
-      if (responseTime > 3000) {
+      if (responseTime > 3000 && !responseConfig.__longPoll) {
         logger.warn(`🐌 Slow request: ${responseTime}ms`, context);
       }
 
@@ -446,14 +444,9 @@ export function isDev(): boolean {
     return false;
   }
 
-  return (
-    process.env.NODE_ENV === "development" &&
-    (window.location.port === "3000" ||
-      window.location.port === "5173" ||
-      window.location.port === "" ||
-      window.location.hostname === "localhost" ||
-      window.location.hostname === "127.0.0.1")
-  );
+  // Any address: Vite moves port when 5173 is taken, and tailscale serve or
+  // a tunnel puts the dev server on another one.
+  return process.env.NODE_ENV === "development";
 }
 
 export const apiHost =
@@ -464,6 +457,8 @@ export interface AxiosRequestConfigExtended extends InternalAxiosRequestConfig {
   startTime?: number;
   requestId?: string;
   __silentRetry?: boolean;
+  /** The server holds the answer back, so it is not a slow request. */
+  __longPoll?: boolean;
 }
 
 export interface AxiosErrorExtended extends AxiosError {
@@ -684,11 +679,19 @@ export function handleApiError(error: unknown, operation: string): never {
       );
     } else if (status === 409) {
       apiLogger.warn(`Conflict: ${method} ${url}`, errorContext);
-      throw new ApiError(
-        "Conflict. The resource already exists or is in use.",
+      const edited = code === "EDIT_CONFLICT";
+      const apiError = new ApiError(
+        edited
+          ? message
+          : "Conflict. The resource already exists or is in use.",
         409,
-        "CONFLICT",
+        edited ? code : "CONFLICT",
       );
+      // The form needs what the record looks like now.
+      if (edited)
+        (apiError as ApiError & { response?: unknown }).response =
+          error.response;
+      throw apiError;
     } else if (status === 422) {
       apiLogger.warn(
         `Validation error: ${method} ${url} - ${message}`,

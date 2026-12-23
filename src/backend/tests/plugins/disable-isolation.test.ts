@@ -16,7 +16,7 @@ import { PluginLoader } from "../../plugins/loader.js";
 import { clearRegistry } from "../../plugins/registry.js";
 import { createFixturePlugin, type Fixture } from "./fixture-plugin.js";
 
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   pluginLogger: {
     debug: vi.fn(),
     info: vi.fn(),

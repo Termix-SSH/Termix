@@ -3,15 +3,16 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { clearStepUp, recordStepUp } from "../../auth/step-up.js";
 
 const logAudit = vi.fn();
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   pluginLogger: { warn: vi.fn() },
 }));
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: (params: unknown) => logAudit(params),
   getAuditUsername: async (userId: string) => `name-${userId}`,
 }));
 
 const {
+  accessRefusalBody,
   assertConnectAllowed,
   clearConnectPolicies,
   ConnectPolicyError,
@@ -141,5 +142,34 @@ describe("connect policy", () => {
     });
     remove();
     await expect(assertConnectAllowed(input)).resolves.toBeUndefined();
+  });
+});
+
+describe("accessRefusalBody", () => {
+  it("answers only for a refused connect", () => {
+    expect(accessRefusalBody(undefined)).toBeNull();
+    expect(accessRefusalBody({ status: "ready" })).toBeNull();
+    expect(
+      accessRefusalBody({ code: "auth-failed", message: "no" }),
+    ).toBeNull();
+  });
+
+  it("keeps the reason, the tab and only a known kind", () => {
+    expect(
+      accessRefusalBody({
+        code: "access-required",
+        message: "Verify first",
+        requestTab: "connect-verify",
+        requestKind: "verify",
+      }),
+    ).toEqual({
+      error: "Verify first",
+      code: "access-required",
+      requestTab: "connect-verify",
+      requestKind: "verify",
+    });
+    expect(
+      accessRefusalBody({ code: "access-denied", requestKind: "odd" }),
+    ).toEqual({ error: "", code: "access-denied", requestTab: null });
   });
 });

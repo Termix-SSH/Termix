@@ -41,6 +41,7 @@ jobs:
             const all = [
               {"os":"windows","arch":"x64","runner":"windows-2025","format":"nsis"},
               {"os":"windows","arch":"x64","runner":"windows-2025","format":"portable"},
+              {"os":"windows","arch":"x64","runner":"windows-2025","format":"msi"},
               {"os":"windows","arch":"arm64","runner":"windows-11-arm","format":"nsis"},
               {"os":"windows","arch":"arm64","runner":"windows-11-arm","format":"portable"},
               {"os":"linux","arch":"x64","runner":"ubuntu-24.04","format":"appimage"},
@@ -95,6 +96,10 @@ jobs:
           $dest = Join-Path $env:RUNNER_TEMP "DesktopSmoke"
           if ($env:FORMAT -eq 'portable') {
             Expand-Archive (Get-Item package/*.zip) $dest
+          } elseif ($env:FORMAT -eq 'msi') {
+            $msi = (Get-Item package/*.msi).FullName
+            $installer = Start-Process msiexec.exe -ArgumentList "/i `"$msi`" /qn /norestart APPLICATIONFOLDER=`"$dest`"" -PassThru -Wait
+            if ($installer.ExitCode) { throw "Installer exit $($installer.ExitCode)" }
           } else {
             $installer = Start-Process (Get-Item package/*.exe) -ArgumentList "/S /D=$dest" -PassThru -Wait
             if ($installer.ExitCode) { throw "Installer exit $($installer.ExitCode)" }
@@ -108,11 +113,13 @@ jobs:
           if [[ "$FORMAT" == deb ]]; then
             sudo apt-get install -y ./package/*.deb
             app="$(readlink -f "$(command -v termix)")"
+            echo "DESKTOP_FILE=/usr/share/applications/termix.desktop" >> "$GITHUB_ENV"
             root="$(dirname "$app")"
           else
             chmod +x package/*.AppImage
             package/*.AppImage --appimage-extract >/dev/null
             root="$PWD/squashfs-root"
+            echo "DESKTOP_FILE=$root/termix.desktop" >> "$GITHUB_ENV"
             app="$(realpath package/*.AppImage)"
             sudo apt-get install -y libfuse2t64
           fi
@@ -132,6 +139,29 @@ jobs:
           else
             node scripts/desktop-smoke/smoke.mjs
           fi
+      - name: Uninstall Windows package
+        if: ${{ !cancelled() && runner.os == 'Windows' && matrix.format != 'portable' }}
+        shell: pwsh
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP "DesktopSmoke"
+          if ($env:FORMAT -eq 'msi') {
+            $msi = (Get-Item package/*.msi).FullName
+            $log = Join-Path $PWD "desktop-result/uninstall.log"
+            $removal = Start-Process msiexec.exe -ArgumentList "/x `"$msi`" /qn /norestart /l*v! `"$log`"" -PassThru
+          } else {
+            # With _?= it runs from its folder, so it can be waited for.
+            $removal = Start-Process "$dest\Uninstall Termix.exe" -ArgumentList "/S _?=$dest" -PassThru
+          }
+          # Without this the exit code reads empty.
+          $null = $removal.Handle
+          if (-not $removal.WaitForExit(300000)) { throw "The uninstaller hangs" }
+          if ($removal.ExitCode) { throw "Uninstaller exit $($removal.ExitCode)" }
+          node scripts/desktop-smoke/registered.mjs
+      - name: Uninstall Linux package
+        if: ${{ !cancelled() && matrix.format == 'deb' }}
+        run: |
+          sudo apt-get remove -y termix
+          node scripts/desktop-smoke/registered.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: ${{ !cancelled() }}
         with:

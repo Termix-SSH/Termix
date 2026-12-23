@@ -1,3 +1,4 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "@/app-api";
 import { HistoryIcon } from "@/components/icons";
@@ -14,7 +15,7 @@ import type {
   SnippetRun,
   SnippetsApi,
 } from "./snippets-api";
-import { errorMessage } from "./types";
+import { apiErrorMessage } from "@/lib/error-message";
 
 const POLL_MS = 2000;
 
@@ -59,7 +60,7 @@ export function RunsView({
       setRuns(result.runs ?? []);
       setError("");
     } catch (err) {
-      setError(errorMessage(err, t("loadFailed")));
+      setError(apiErrorMessage(err, t("loadFailed")));
     }
   }, [client, t]);
 
@@ -69,8 +70,7 @@ export function RunsView({
   }, [load]);
   useEffect(() => {
     if (!running) return;
-    const timer = setInterval(() => void load(), POLL_MS);
-    return () => clearInterval(timer);
+    return runVisibleInterval(() => void load(), POLL_MS);
   }, [running, load]);
 
   const stateLabel = (run: SnippetRun) => {

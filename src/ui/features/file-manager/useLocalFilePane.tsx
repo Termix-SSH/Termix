@@ -1,3 +1,4 @@
+import { readLocal, saveLocal } from "@/lib/local-storage";
 import { useTranslation } from "@/app-api";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { copyToClipboard } from "@/lib/clipboard";
@@ -74,11 +75,7 @@ export interface LocalFilePaneProps {
 }
 
 function readStoredPath(): string | null {
-  try {
-    return localStorage.getItem(LAST_PATH_STORAGE_KEY);
-  } catch {
-    return null;
-  }
+  return readLocal(LAST_PATH_STORAGE_KEY);
 }
 
 function readStoredShowHidden(): boolean {
@@ -185,11 +182,7 @@ export function useLocalFilePane({
         setPathInput(listing.path);
         setSelected(new Set());
         setAnchorPath(null);
-        try {
-          localStorage.setItem(LAST_PATH_STORAGE_KEY, listing.path);
-        } catch {
-          // storage unavailable
-        }
+        saveLocal(LAST_PATH_STORAGE_KEY, listing.path);
         onPathChange?.(listing.path);
         return listing.path;
       } catch (err) {
@@ -261,11 +254,7 @@ export function useLocalFilePane({
   }, [refreshToken, load]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(SHOW_HIDDEN_STORAGE_KEY, String(showHidden));
-    } catch {
-      // storage unavailable
-    }
+    saveLocal(SHOW_HIDDEN_STORAGE_KEY, String(showHidden));
   }, [showHidden]);
 
   useEffect(() => {

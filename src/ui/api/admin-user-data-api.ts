@@ -27,6 +27,17 @@ export async function adminGetUserHosts(
   }
 }
 
+/** One host as it is now, with the version an edit of it sends back. */
+export async function getHostForEdit(
+  hostId: number,
+  targetUserId?: string,
+): Promise<SSHHost> {
+  const response = await sshHostApi.get(`/db/host/${hostId}`, {
+    headers: targetUserId ? adminHeaders(targetUserId) : undefined,
+  });
+  return response.data;
+}
+
 export async function adminCreateUserHost(
   targetUserId: string,
   hostData: SSHHostData,
@@ -85,9 +96,11 @@ export async function adminUpdateUserHost(
 export async function adminDeleteUserHost(
   targetUserId: string,
   hostId: number,
+  options: { forGood?: boolean } = {},
 ): Promise<Record<string, unknown>> {
   try {
     const response = await sshHostApi.delete(`/db/host/${hostId}`, {
+      params: options.forGood ? { forGood: true } : undefined,
       headers: adminHeaders(targetUserId),
     });
     return response.data;
@@ -159,9 +172,11 @@ export async function adminUpdateUserCredential(
 export async function adminDeleteUserCredential(
   targetUserId: string,
   credentialId: number,
+  options: { forGood?: boolean } = {},
 ): Promise<Record<string, unknown>> {
   try {
     const response = await authApi.delete(`/credentials/${credentialId}`, {
+      params: options.forGood ? { forGood: true } : undefined,
       headers: adminHeaders(targetUserId),
     });
     return response.data;

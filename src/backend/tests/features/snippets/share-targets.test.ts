@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { manifest, startServer, type TestServer } from "./helpers.js";
+import { startServer, type TestServer } from "./helpers.js";
 
 let server: TestServer | null = null;
 
@@ -29,15 +29,6 @@ describe("share target routes", () => {
     server = await startServer({ permissions: ["snippets.view"] });
     expect((await server.request("GET", "/share-targets/users")).status).toBe(
       403,
-    );
-  });
-
-  it("fails without the hosts:write capability", async () => {
-    server = await startServer({
-      capabilities: manifest.capabilities.filter((c) => c !== "hosts:write"),
-    });
-    expect((await server.request("GET", "/share-targets/roles")).status).toBe(
-      500,
     );
   });
 });

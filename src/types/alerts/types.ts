@@ -61,6 +61,63 @@ export interface AlertItem {
   deliveries: DeliveryResult[] | null;
   readAt: string | null;
   createdAt: string;
+  /** Came during a maintenance window, so nothing was sent. */
+  muted?: boolean;
+}
+
+/** A time of day range in a time zone, on the days it starts. */
+export interface WeeklyWindow {
+  /** 0 (Sunday) to 6. */
+  days: number[];
+  /** "HH:MM" */
+  from: string;
+  to: string;
+  zone: string;
+}
+
+/** A summary instead of single messages. */
+export interface SummarySettings {
+  every: "daily" | "weekly";
+  /** Weekly: 0 (Sunday) to 6. */
+  day: number;
+  /** "HH:MM" */
+  time: string;
+  zone: string;
+  /** Serious alerts are still sent right away. */
+  urgent: boolean;
+  /** Send one even with nothing to say. */
+  sendEmpty: boolean;
+}
+
+/** Mutes alerts for a host, or every host in a folder, for everyone. */
+export interface MaintenanceWindow {
+  id: number;
+  hostId: number | null;
+  folder: string | null;
+  reason: string | null;
+  /** Once: ISO start and end. */
+  startsAt: string | null;
+  endsAt: string | null;
+  /** Repeating. */
+  repeat: WeeklyWindow | null;
+  /** Who made it. */
+  createdBy: string;
+  createdAt: string;
+  /** Muting right now. */
+  active: boolean;
+  /** When the current mute ends. */
+  until: string | null;
+  /** Whether the caller may remove it. */
+  canRemove?: boolean;
+}
+
+/** A host that is muted now, shown on the host itself. */
+export interface MutedHost {
+  hostId: number;
+  windowId: number;
+  until: string;
+  by: string;
+  reason: string | null;
 }
 
 export interface ChannelSummary {
@@ -71,6 +128,8 @@ export interface ChannelSummary {
   createdAt: string;
   /** False when the config could not be read, e.g. still waiting on its upgrade. */
   usable: boolean;
+  quiet: WeeklyWindow | null;
+  summary: SummarySettings | null;
 }
 
 export interface ChannelDetail extends ChannelSummary {
@@ -88,6 +147,11 @@ export interface AlertRule {
   minSeverity: Severity;
   channelIds: number[];
   enabled: boolean;
+  /** Repeat this often until read. 0 is off. */
+  repeatMinutes: number;
+  repeatCount: number;
+  /** Where it goes if still unread after the repeats. */
+  escalateChannelId: number | null;
 }
 
 export interface AlertsMeta {

@@ -1,4 +1,4 @@
-import { errorMessage } from "./host-remote";
+import { anyErrorMessage } from "@/lib/error-message";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Guacamole from "guacamole-common-js";
 import { useTranslation } from "@/app-api";
@@ -61,7 +61,7 @@ export function GuacamoleFileBrowser({
         setEntries(await listDirectory(filesystem, target));
       } catch (err) {
         setEntries([]);
-        setError(errorMessage(err, t("remoteDesktop.files.listFailed")));
+        setError(anyErrorMessage(err, t("remoteDesktop.files.listFailed")));
       } finally {
         setLoading(false);
       }

@@ -135,7 +135,7 @@ export function canonicalJson(value: unknown): string {
 }
 
 /** First 16 hex chars of the sha256 of a raw base64 Ed25519 key. */
-export function onlineKeyId(publicKey: string): string {
+export function pluginKeyId(publicKey: string): string {
   return crypto
     .createHash("sha256")
     .update(Buffer.from(publicKey, "base64"))
@@ -391,7 +391,7 @@ export function verifyCertificate(
     return { ok: false, reason: `certificate is for ${String(body.role)}` };
   }
   const publicKey = rawPublicKey(body.publicKey);
-  if (!publicKey || onlineKeyId(body.publicKey) !== body.keyId) {
+  if (!publicKey || pluginKeyId(body.publicKey) !== body.keyId) {
     return { ok: false, reason: "certificate key is not valid" };
   }
   const revoked = check.revokedKeys ?? new Set<string>();

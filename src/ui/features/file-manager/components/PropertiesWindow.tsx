@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/button";
 import { useTranslation } from "@/app-api";
 import { DraggableWindow } from "./DraggableWindow.tsx";
+import { ChecksumSection } from "./ChecksumSection.tsx";
 import { useWindowManager } from "./WindowManager.tsx";
 import {
   getDirectorySizes,
@@ -105,7 +106,7 @@ export function PropertiesWindow({
       initialX={initialX}
       initialY={initialY}
       initialWidth={460}
-      initialHeight={420}
+      initialHeight={file.type === "directory" ? 420 : 560}
       minWidth={340}
       minHeight={300}
       onClose={() => closeWindow(windowId)}
@@ -130,6 +131,9 @@ export function PropertiesWindow({
               </div>
             ))}
           </dl>
+        )}
+        {props && !isDir && (
+          <ChecksumSection sessionId={sshSessionId} path={file.path} />
         )}
         {props && onChangePermissions && (
           <div className="mt-auto">

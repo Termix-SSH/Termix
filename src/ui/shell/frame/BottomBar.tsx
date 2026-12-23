@@ -40,6 +40,12 @@ import { getVersionInfo, releaseUrlFrom } from "@/api/system-status-api";
 import { withPluginContext } from "@/plugin-host/scope";
 import type { PluginHostRecord } from "@/app-api";
 
+const BarConnectionDetails = lazy(() =>
+  import("@/hosts/connection/BarConnectionDetails").then((m) => ({
+    default: m.BarConnectionDetails,
+  })),
+);
+
 const Tunnels = withPluginContext(
   "tunnels",
   lazy(() =>
@@ -233,6 +239,11 @@ export function BottomBar({ phone }: { phone: boolean }) {
                   : []),
               ]}
             />
+            {connected && handle && active?.type === "terminal" && (
+              <Suspense>
+                <BarConnectionDetails handle={handle} />
+              </Suspense>
+            )}
             <BarMenuLine />
             <BarMenuItem
               icon={<CopyIcon />}
@@ -273,7 +284,9 @@ export function BottomBar({ phone }: { phone: boolean }) {
               <BarButton>
                 {t("frame.connections", {
                   count: new Set([
-                    ...connectedTabs.map((tab) => String(tab.host?.id)),
+                    ...connectedTabs.map((tab) =>
+                      String(tab.host?.id ?? tab.id),
+                    ),
                     ...background.map(({ record }) => String(record.hostId)),
                   ]).size,
                 })}

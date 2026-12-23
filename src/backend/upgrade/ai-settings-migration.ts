@@ -11,18 +11,15 @@
  */
 
 import { sql } from "drizzle-orm";
-import { databaseLogger } from "../utils/logger.js";
+import { databaseLogger } from "../logging/logger.js";
 import {
   createCurrentPluginRepository,
   createCurrentPluginSettingsRepository,
 } from "../database/repositories/factory.js";
-import { DataCrypto } from "../utils/data-crypto.js";
-import { LazyFieldEncryption } from "../utils/lazy-field-encryption.js";
-import { encryptSystemSecret } from "../utils/system-secret-crypto.js";
-import {
-  runStatement,
-  selectRows,
-} from "../utils/crypto-migration/raw-rows.js";
+import { DataCrypto } from "../crypto/data-crypto.js";
+import { LazyFieldEncryption } from "../crypto/lazy-field-encryption.js";
+import { encryptSystemSecret } from "../crypto/system-secret-crypto.js";
+import { runStatement, selectRows } from "../crypto/migration/raw-rows.js";
 
 const PLUGIN_ID = "ai";
 

@@ -2,7 +2,7 @@
   "version": "6",
   "dialect": "sqlite",
   "id": "3bc2344b-9f1a-4b8f-bdb3-8d62b5654ee9",
-  "prevId": "64d849e8-d93d-4bf3-a385-4703f6e80a11",
+  "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "api_keys": {
       "name": "api_keys",

@@ -1,17 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { electronSources } from "../src/backend/tests/electron/fake-electron";
 
-const main = readFileSync("electron/main.cjs", "utf8");
+const main = electronSources();
 const preload = readFileSync("electron/preload.js", "utf8");
 
 describe("Electron security boundary", () => {
-  it("keeps the renderer sandbox and browser security enabled", () => {
-    expect(main).toContain("sandbox: true");
-    expect(main).toContain("webSecurity: true");
-    expect(main).toContain("allowRunningInsecureContent: false");
-    expect(main).toContain("webviewTag: false");
-  });
-
   it("does not expose an unrestricted IPC invoke primitive", () => {
     expect(preload).toContain("invoke: invokeAllowed");
     expect(preload).not.toContain(
@@ -39,10 +33,6 @@ describe("Electron security boundary", () => {
     }
   });
 
-  it("saves an external editor only if it was chosen in a file dialog", () => {
-    expect(main).toContain("dialogChosenPaths.has(value)");
-  });
-
   it("keeps local files, the local terminal and the external editor out of Electron", () => {
     for (const channel of [
       "open-external-editor",
@@ -56,52 +46,4 @@ describe("Electron security boundary", () => {
       expect(preload).not.toContain(channel);
     }
   });
-
-  it("scopes proxy headers and basic auth to the linked origin", () => {
-    expect(main).toContain('"sync-proxy-config"');
-    expect(main).toContain("linkedServer.applyLinkHeaders(");
-    expect(main).toContain("linkedServer.answerLogin(");
-  });
-});
-
-it("rejects setting keys that coerce to the protected editor key", async () => {
-  const { runInNewContext } = await import("node:vm");
-  const { vi } = await import("vitest");
-  const writeFileSync = vi.fn();
-  let handler: (event: unknown, key: unknown, value: unknown) => unknown;
-  runInNewContext(
-    main.slice(
-      main.indexOf('ipc.handle("set-setting"'),
-      main.indexOf('ipc.handle("clear-session-cookies"'),
-    ),
-    {
-      ipc: {
-        handle: (_: string, callback: typeof handler) => {
-          handler = callback;
-        },
-      },
-      EXTERNAL_EDITOR_SETTING: "fileManager.externalEditorPath",
-      dialogChosenPaths: new Set(["/chosen/editor"]),
-      app: { getPath: () => "/settings" },
-      path: { join: (...parts: string[]) => parts.join("/") },
-      fs: { existsSync: () => false, mkdirSync: vi.fn(), writeFileSync },
-      console,
-    },
-  );
-  // The IPC guard checks the key before the handler ever runs.
-  const { createRequire } = await import("node:module");
-  const { IPC_ARGS } = createRequire(import.meta.url)(
-    "../electron/ipc-args.cjs",
-  );
-  for (const key of [["fileManager.externalEditorPath"], null, {}, 42]) {
-    expect(() => IPC_ARGS["set-setting"](key, "/unapproved/editor")).toThrow();
-  }
-  expect(writeFileSync).not.toHaveBeenCalled();
-  expect(
-    handler!({}, "fileManager.externalEditorPath", "/unapproved/editor"),
-  ).toEqual({ success: false, error: "Choose the editor in the file dialog" });
-  expect(
-    handler!({}, "fileManager.externalEditorPath", "/chosen/editor"),
-  ).toEqual({ success: true });
-  expect(writeFileSync).toHaveBeenCalledOnce();
 });

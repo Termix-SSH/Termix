@@ -2,7 +2,13 @@ import {
   prepareHostImports,
   remapImportedJumpHosts,
   remapImportedParentHost,
-} from "../../database/routes/host-import-order.js";
+} from "./host-import-order.js";
+import { jumpChains } from "./jump-chains.js";
+import {
+  parseSshConfig,
+  sshConfigOptions,
+  type SshConfigWarning,
+} from "./ssh-config.js";
 import { sshOptionsForWrite } from "../ssh-options.js";
 import {
   applyDefaultsAfterHostWrites,
@@ -26,13 +32,9 @@ import {
   listSshAuthProviders,
   listSshAuthTypeOwners,
 } from "../connect/auth-provider-registry.js";
-import { applyPluginHostImportSettings } from "../../database/routes/host-plugin-settings.js";
-import {
-  isNonEmptyString,
-  isValidPort,
-  normalizeHostLookFields,
-  normalizeImportedHost,
-} from "../../database/routes/host-normalizers.js";
+import { applyPluginHostImportSettings } from "../host-plugin-settings.js";
+import { isValidPort, normalizeHostLookFields } from "../host-normalizers.js";
+import { isNonEmptyString } from "../../utils/values.js";
 import { hasHostLocks, hostLock, manualCreateBlockedBy } from "../locks.js";
 
 /** A request the caller got wrong. Routes answer it with a 400. */
@@ -42,6 +44,7 @@ export class ImportError extends Error {
     this.name = "ImportError";
   }
 }
+import { storedCustomFields } from "../../../types/custom-fields.js";
 
 interface ImportResults {
   success: number;
@@ -61,18 +64,25 @@ interface BulkImportInput {
   credentials?: unknown;
   /** All or nothing: any failure deletes what this call created. */
   atomic?: boolean;
+  /** For core's own imports, which take more than the public 100. */
+  maxHosts?: number;
+  /** Existing hosts that rows name as a jump host, by the id they use. */
+  knownIds?: Map<unknown, number>;
+  /** Rows, by exportId, that may have no username. */
+  usernameOptional?: Set<unknown>;
+  /** False matches existing hosts on address, port and username alone. */
+  matchJumps?: boolean;
 }
 
-type SSHConfigHost = {
-  name: string;
-  /** Further names from the same Host line; used to resolve ProxyJump. */
-  aliases?: string[];
-  hostname?: string;
-  user?: string;
-  port?: number;
-  identityFile?: string;
-  proxyJump?: string;
-};
+/** One host of a file whose hosts jump through each other. */
+export interface GraphHost {
+  /** A bulk import row without exportId and jumpHosts. */
+  row: Record<string, unknown>;
+  /** Direct jumps, first hop first, as indexes into the list. */
+  hops: number[];
+  /** Not in the file itself: an existing host is used when one matches. */
+  implied?: boolean;
+}
 
 type ShareCredential = {
   alias?: unknown;
@@ -101,74 +111,6 @@ function tagString(value: unknown): string {
 
 function normalizeCredentialAuthType(value: unknown): "password" | "key" {
   return value === "key" ? "key" : "password";
-}
-
-export function parseSSHConfig(content: string): SSHConfigHost[] {
-  const results: SSHConfigHost[] = [];
-  let current: SSHConfigHost | null = null;
-
-  for (const rawLine of content.split("\n")) {
-    const line = rawLine.trim();
-    if (!line || line.startsWith("#")) continue;
-
-    const match = /^(\S+?)(?:\s*=\s*|\s+)(.+)$/.exec(line);
-    if (!match) continue;
-
-    const key = match[1].toLowerCase();
-    // ssh_config allows any argument to be wrapped in double quotes.
-    const value = match[2].replace(/^"([^"]*)"$/, "$1");
-
-    if (key === "host") {
-      if (current && current.hostname) results.push(current);
-      // Host takes a list of patterns. Skip wildcard and negated patterns; the
-      // first remaining alias names the host and the rest are kept as aliases
-      // so a ProxyJump can still refer to them.
-      const aliases = (match[2].match(/"[^"]*"|\S+/g) ?? [])
-        .map((alias) => alias.replace(/^"([^"]*)"$/, "$1"))
-        .filter((alias) => alias && !/[*?!]/.test(alias));
-      current =
-        aliases.length === 0
-          ? null
-          : aliases.length === 1
-            ? { name: aliases[0] }
-            : { name: aliases[0], aliases: aliases.slice(1) };
-      continue;
-    }
-
-    // A Match block ends the Host block before it. Its settings depend on
-    // conditions that an import cannot evaluate, so they are not applied.
-    if (key === "match") {
-      if (current && current.hostname) results.push(current);
-      current = null;
-      continue;
-    }
-
-    if (!current) continue;
-
-    switch (key) {
-      case "hostname":
-        current.hostname = value;
-        break;
-      case "user":
-        current.user = value;
-        break;
-      case "port": {
-        const p = Number.parseInt(value, 10);
-        if (p > 0 && p <= 65535) current.port = p;
-        break;
-      }
-      case "identityfile":
-        if (!current.identityFile) current.identityFile = value;
-        break;
-      case "proxyjump":
-        current.proxyJump = value;
-        break;
-    }
-  }
-
-  if (current && current.hostname) results.push(current);
-
-  return results;
 }
 
 /**
@@ -338,17 +280,18 @@ export async function runBulkImport(
     throw new ImportError("Hosts array is required and must not be empty");
   }
 
-  if (hostsToImport.length > 100) {
-    throw new ImportError("Maximum 100 hosts allowed per import");
+  const maxHosts = input.maxHosts ?? 100;
+  if (hostsToImport.length > maxHosts) {
+    throw new ImportError(`Maximum ${maxHosts} hosts allowed per import`);
   }
 
   let orderedHosts: ReturnType<typeof prepareHostImports>;
   try {
-    orderedHosts = prepareHostImports(hostsToImport);
+    orderedHosts = prepareHostImports(hostsToImport, input.knownIds);
   } catch (error) {
     throw new ImportError(getErrorMessage(error));
   }
-  const importedIds = new Map<unknown, number>();
+  const importedIds = new Map<unknown, number>(input.knownIds);
 
   const results: ImportResults = {
     success: 0,
@@ -438,7 +381,8 @@ export async function runBulkImport(
   const hostKey = (
     h: { ip?: string; port?: number; username?: string },
     jumps: unknown,
-  ): string => `${h.ip}:${h.port}:${h.username}:${jumpChain(jumps)}`;
+  ): string =>
+    `${h.ip}:${h.port}:${h.username || ""}:${input.matchJumps === false ? "" : jumpChain(jumps)}`;
 
   // Loaded for both modes: overwrite updates a match, skip leaves it alone.
   let existingHostMap: Map<string, { id: number }> | undefined;
@@ -484,11 +428,12 @@ export async function runBulkImport(
         continue;
       }
 
-      const username = importedHostUsername(
-        effectiveConnectionType,
-        hostData.authType,
-        hostData.username,
-      );
+      const username =
+        importedHostUsername(
+          effectiveConnectionType,
+          hostData.authType,
+          hostData.username,
+        ) ?? (input.usernameOptional?.has(exportId) ? "" : null);
       if (username === null) {
         results.failed++;
         results.errors.push(
@@ -595,6 +540,10 @@ export async function runBulkImport(
           ? "true"
           : "false",
         notes: hostData.notes || null,
+        // A file without them leaves an overwritten host's fields alone.
+        ...(hostData.customFields === undefined
+          ? {}
+          : { customFields: storedCustomFields(hostData.customFields) }),
         ...normalizeHostLookFields(hostData as Record<string, unknown>),
         useSocks5: hostData.useSocks5 ? 1 : 0,
         socks5Host: hostData.socks5Host || null,
@@ -722,6 +671,116 @@ export async function runBulkImport(
   return results;
 }
 
+/**
+ * The implied hosts of a file that the user already has, matched by name or by
+ * address, port and username.
+ */
+export async function matchImpliedHosts(
+  userId: string,
+  hosts: GraphHost[],
+): Promise<Map<number, { id: number; name: string }>> {
+  const matches = new Map<number, { id: number; name: string }>();
+  if (!hosts.some((host) => host.implied)) return matches;
+  const owned =
+    await createCurrentHostResolutionRepository().findHostsByUserId(userId);
+  const lower = (value: unknown) => String(value ?? "").toLowerCase();
+  hosts.forEach(({ row, implied }, index) => {
+    if (!implied) return;
+    const found =
+      owned.find((host) => lower(host.name) === lower(row.name)) ??
+      owned.find(
+        (host) =>
+          lower(host.ip) === lower(row.ip) &&
+          Number(host.port) === Number(row.port) &&
+          (!row.username || host.username === row.username),
+      );
+    if (found) {
+      matches.set(index, {
+        id: found.id as number,
+        name: String(found.name || found.ip),
+      });
+    }
+  });
+  return matches;
+}
+
+/**
+ * Imports hosts that jump through each other. Errors name the host instead of
+ * its row number.
+ */
+export async function runGraphImport(
+  userId: string,
+  input: {
+    hosts: GraphHost[];
+    overwrite?: unknown;
+    atomic?: boolean;
+    /** Every row may lack a username, not only the implied ones. */
+    anyUsernameOptional?: boolean;
+    matchJumps?: boolean;
+  },
+): Promise<ImportResults> {
+  const { hosts } = input;
+  const { chains, cycles } = jumpChains(hosts.map((host) => host.hops));
+  const existing = await matchImpliedHosts(userId, hosts);
+  const nameOf = (index: number) =>
+    String(hosts[index]?.row.name || hosts[index]?.row.ip);
+
+  const sent = hosts.map((_, i) => i).filter((i) => !existing.has(i));
+  const results = await runBulkImport(userId, {
+    hosts: sent.map((i) => ({
+      ...hosts[i].row,
+      exportId: i + 1,
+      jumpHosts: chains[i].length
+        ? chains[i].map((hop) => ({ hostId: hop + 1 }))
+        : null,
+    })),
+    overwrite: input.overwrite,
+    atomic: input.atomic,
+    matchJumps: input.matchJumps,
+    maxHosts: hosts.length,
+    knownIds: new Map(
+      [...existing].map(([index, host]) => [index + 1, host.id]),
+    ),
+    usernameOptional: new Set(
+      sent
+        .filter((i) => input.anyUsernameOptional || hosts[i].implied)
+        .map((i) => i + 1),
+    ),
+  });
+
+  results.errors = results.errors.map((message) =>
+    message
+      .replace(
+        /^Host (\d+):/,
+        (_, n) => `Host "${nameOf(sent[Number(n) - 1])}":`,
+      )
+      .replace(
+        /Jump host (\d+) failed/,
+        (_, n) => `Jump host "${nameOf(Number(n) - 1)}" failed`,
+      ),
+  );
+  for (const index of cycles) {
+    results.errors.push(
+      `Host "${nameOf(index)}": jump host cycle in this file; imported without a jump host`,
+    );
+  }
+  return results;
+}
+
+function sshConfigWarning(warning: SshConfigWarning): string {
+  switch (warning.code) {
+    case "proxyCommand":
+    case "proxyJump":
+      return `Host "${warning.name}": imported without a jump host, "${warning.detail}" could not be turned into one`;
+    case "match":
+      return `"${warning.name}" was not applied`;
+    case "include":
+      return `Include "${warning.name}" was not read`;
+    case "noHostName":
+      return `Host "${warning.name}": not imported, it has no HostName`;
+  }
+}
+
 /** The OpenSSH config import, shared by the route and ctx.hosts. */
 export async function runSshConfigImport(
   userId: string,
@@ -736,237 +795,36 @@ export async function runSshConfigImport(
     throw new ImportError("content is required and must be a non-empty string");
   }
 
-  let parsed: SSHConfigHost[];
-  try {
-    parsed = parseSSHConfig(content);
-  } catch {
-    throw new ImportError("Failed to parse SSH config file");
-  }
+  const { hosts, warnings } = parseSshConfig(content);
 
-  if (parsed.length === 0) {
+  if (hosts.length === 0) {
     throw new ImportError("No valid Host entries found in the SSH config file");
   }
 
-  if (parsed.length > 100) {
+  if (hosts.length > 100) {
     throw new ImportError("Maximum 100 hosts allowed per import");
   }
 
-  const hostsToImport = parsed.map((h) => ({
-    name: h.name,
-    ip: h.hostname,
-    port: h.port ?? 22,
-    username: h.user,
-    authType: h.identityFile ? "key" : undefined,
-    connectionType: "ssh",
-    enableSsh: true,
-  }));
-
-  // ProxyJump names other Host aliases of the same file. Jump hosts are stored
-  // as host ids, so each hop is resolved to the host it creates, and the jump
-  // hosts are imported before the hosts behind them.
-  const aliasIndex = new Map<string, number>();
-  const hostNameIndex = new Map<string, number>();
-  parsed.forEach((h, idx) => {
-    for (const alias of [h.name, ...(h.aliases ?? [])]) {
-      if (alias && !aliasIndex.has(alias)) aliasIndex.set(alias, idx);
-    }
-    if (h.hostname && !hostNameIndex.has(h.hostname)) {
-      hostNameIndex.set(h.hostname, idx);
-    }
-  });
-  // A ProxyJump hop is [user@]host[:port]; only the host part names a Host.
-  const hopTarget = (token: string): number | undefined => {
-    let host = token.slice(token.lastIndexOf("@") + 1);
-    if (host.indexOf(":") === host.lastIndexOf(":")) {
-      host = host.replace(/:\d+$/, "");
-    }
-    return aliasIndex.get(host) ?? hostNameIndex.get(host);
-  };
-  const hopsOf = (idx: number): number[] | string => {
-    const raw = parsed[idx].proxyJump;
-    if (!raw || raw.trim().toLowerCase() === "none") return [];
-    const hops: number[] = [];
-    for (const part of raw.split(",")) {
-      const token = part.trim();
-      const hop = hopTarget(token);
-      if (hop === undefined || hop === idx) {
-        return `ProxyJump "${token}" is not another Host in this file; imported without a jump host`;
-      }
-      hops.push(hop);
-    }
-    return hops;
-  };
-  const order: number[] = [];
-  const visitState = new Map<number, "visiting" | "done">();
-  const hopErrors = new Map<number, string>();
-  const visitHost = (idx: number, from?: number) => {
-    if (visitState.get(idx) === "done") return;
-    if (visitState.get(idx) === "visiting") {
-      // The hop closes a cycle: drop the jump on the host that references it,
-      // so the hop is still imported first and nothing fails.
-      hopErrors.set(
-        from ?? idx,
-        "ProxyJump cycle in this file; imported without a jump host",
-      );
-      return;
-    }
-    visitState.set(idx, "visiting");
-    const hops = hopsOf(idx);
-    if (typeof hops === "string") {
-      hopErrors.set(idx, hops);
-    } else {
-      for (const hop of hops) visitHost(hop, idx);
-    }
-    visitState.set(idx, "done");
-    order.push(idx);
-  };
-  parsed.forEach((_, idx) => visitHost(idx));
-  const importedIds = new Map<number, number>();
-
-  const results: ImportResults = {
-    success: 0,
-    updated: 0,
-    skipped: 0,
-    failed: 0,
-    errors: [],
-    createdHostIds: [],
-  };
-
-  let existingHostMap: Map<string, { id: number }> | undefined;
-  const hostRepository = createCurrentHostRepository();
-  try {
-    const allHosts =
-      await createCurrentHostResolutionRepository().findHostsByUserId(userId);
-    existingHostMap = new Map();
-    for (const h of allHosts) {
-      const key = `${h.ip}:${h.port}:${h.username}`;
-      existingHostMap.set(key, { id: h.id as number });
-    }
-  } catch {
-    existingHostMap = undefined;
-  }
-
-  const writtenHostIds: number[] = [];
-  const createdHostIds: number[] = [];
-  for (const i of order) {
-    const hostData = normalizeImportedHost(
-      hostsToImport[i] as Record<string, unknown>,
-    );
-
-    try {
-      if (!isNonEmptyString(hostData.ip) || !isValidPort(hostData.port)) {
-        results.failed++;
-        results.errors.push(
-          `Host "${parsed[i].name}": Missing required fields (HostName, Port)`,
-        );
-        continue;
-      }
-
-      const hopError = hopErrors.get(i);
-      if (hopError) {
-        results.errors.push(`Host "${parsed[i].name}": ${hopError}`);
-      }
-      const jumpHosts: Array<{ hostId: number }> = [];
-      for (const hop of hopError ? [] : (hopsOf(i) as number[])) {
-        const hostId = importedIds.get(hop);
-        if (hostId === undefined) {
-          throw new Error(`Jump host "${parsed[hop].name}" failed to import`);
-        }
-        jumpHosts.push({ hostId });
-      }
-
-      const lookupKey = `${hostData.ip}:${hostData.port}:${hostData.username}`;
-      const existing = existingHostMap?.get(lookupKey);
-      if (existing && !overwrite) {
-        importedIds.set(i, existing.id);
-        results.skipped++;
-        continue;
-      }
-      const locked = importLockError(existing?.id);
-      if (locked) {
-        results.failed++;
-        results.errors.push(`Host "${parsed[i].name}": ${locked}`);
-        continue;
-      }
-
-      const sshDataObj: Record<string, unknown> = {
-        userId,
+  const results = await runGraphImport(userId, {
+    hosts: hosts.map((host) => ({
+      hops: host.hops,
+      implied: host.implied,
+      row: {
+        name: host.name,
+        ip: host.hostname,
+        port: host.port ?? 22,
+        username: host.user ?? "",
+        authType: host.identityFile ? "key" : "none",
         connectionType: "ssh",
-        name: hostData.name || hostData.ip,
-        folder: "Default",
-        tags: "",
-        ip: hostData.ip,
-        port: hostData.port,
-        username: hostData.username || null,
-        authType: hostData.authType || "none",
-        password: null,
-        key: null,
-        keyPassword: null,
-        keyType: null,
-        credentialId: null,
-        pin: false,
-        sudoPassword: null,
-        jumpHosts: jumpHosts.length ? JSON.stringify(jumpHosts) : null,
-        statusCheckEnabled: true,
-        statusCheckInterval: null,
-        sshOptions: null,
-        forceKeyboardInteractive: "false",
-        notes: null,
-        useSocks5: 0,
-        socks5Host: null,
-        socks5Port: null,
-        socks5Username: null,
-        socks5Password: null,
-        socks5ProxyChain: null,
-        portKnockSequence: null,
-        overrideCredentialUsername: 0,
         enableSsh: true,
-        updatedAt: new Date().toISOString(),
-      };
-
-      await withHostDefaults(
-        userId,
-        existing?.id ?? null,
-        sshDataObj,
-        hostData as unknown as Record<string, unknown>,
-      );
-
-      if (existing) {
-        await hostRepository.updateEncryptedForUser(
-          userId,
-          existing.id,
-          sshDataObj,
-        );
-        writtenHostIds.push(existing.id);
-        importedIds.set(i, existing.id);
-        results.updated++;
-      } else {
-        sshDataObj.createdAt = new Date().toISOString();
-        const saved = await hostRepository.createEncryptedForUser(
-          userId,
-          sshDataObj,
-        );
-        writtenHostIds.push(saved.id);
-        createdHostIds.push(saved.id);
-        importedIds.set(i, saved.id);
-        results.success++;
-      }
-    } catch (error) {
-      results.failed++;
-      results.errors.push(
-        `Host "${parsed[i].name}": ${getErrorMessage(error)}`,
-      );
-    }
-  }
-
-  results.createdHostIds = createdHostIds;
-  if (input.atomic && results.failed > 0) {
-    await rollBackCreated(userId, results);
-    return results;
-  }
-
-  await applyDefaultsAfterHostWrites(writtenHostIds);
-  notifyImportedHosts(userId, writtenHostIds, createdHostIds);
-  results.createdHostIds = createdHostIds;
+        ...sshConfigOptions(host),
+      },
+    })),
+    overwrite,
+    atomic: input.atomic,
+    anyUsernameOptional: true,
+    matchJumps: false,
+  });
+  results.errors.push(...warnings.map(sshConfigWarning));
   return results;
 }

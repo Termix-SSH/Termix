@@ -1,10 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   hostStatus,
+  hostStatusPort,
   provideHostStatus,
   registerBuiltinHostStatusProvider,
   type HostStatusProvider,
 } from "../../plugins/host-status-provider.js";
+
+const rows = vi.hoisted(() => new Map<number, object>());
+vi.mock("../../database/repositories/factory.js", () => ({
+  createCurrentHostResolutionRepository: () => ({
+    listStatusTargets: async ({ hostIds }: { hostIds: number[] }) =>
+      hostIds.flatMap((id) => rows.get(id) ?? []),
+  }),
+}));
 
 function fakeProvider(label: string): HostStatusProvider & {
   ports: string[];
@@ -95,5 +104,25 @@ describe("host status provider", () => {
     drop();
     expect(plugin.ports).toEqual(["+rdp", "-rdp"]);
     remove();
+  });
+
+  it("says which port tells that a host is up", async () => {
+    const drops = [
+      hostStatus.registerPort("vnc", () => null as never),
+      hostStatus.registerPort("rdp", (hostId) => {
+        if (hostId === 2) throw new Error("no settings");
+        return 3390;
+      }),
+    ];
+    rows.set(1, { port: 22, connectionType: "rdp" });
+    rows.set(2, { port: 22, connectionType: "rdp" });
+    rows.set(3, { port: 2222, connectionType: null });
+    rows.set(4, { port: 22, connectionType: "vnc" });
+    expect(await hostStatusPort(1)).toBe(3390);
+    expect(await hostStatusPort(2)).toBe(22);
+    expect(await hostStatusPort(3)).toBe(2222);
+    expect(await hostStatusPort(4)).toBe(22);
+    expect(await hostStatusPort(5)).toBeUndefined();
+    for (const drop of drops) drop();
   });
 });

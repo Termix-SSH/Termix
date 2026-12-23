@@ -1,4 +1,5 @@
 import { handleApiError, sshHostApi } from "@/main-axios";
+import type { BulkEditChanges, BulkEditResponse } from "@/types/bulk-edit";
 import type { SSHHost, SSHHostData } from "@/types/index";
 import type { SSHHostWithStatus } from "@/main-axios";
 import {
@@ -66,6 +67,19 @@ export async function updateSSHHost(
     return response.data;
   } catch (error) {
     throw handleApiError(error, "update SSH host");
+  }
+}
+
+export async function bulkEditSSHHosts(
+  hostIds: number[],
+  changes: BulkEditChanges,
+): Promise<BulkEditResponse> {
+  try {
+    const response = await sshHostApi.post("/bulk-edit", { hostIds, changes });
+    invalidateHostsAndStatusCaches();
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "bulk edit SSH hosts");
   }
 }
 
@@ -180,11 +194,15 @@ export async function reorderSSHHosts(
   }
 }
 
+/** Into the trash, unless forGood. trashId says where it went. */
 export async function deleteSSHHost(
   hostId: number,
-): Promise<Record<string, unknown>> {
+  options: { forGood?: boolean } = {},
+): Promise<{ trashId?: number | null }> {
   try {
-    const response = await sshHostApi.delete(`/db/host/${hostId}`);
+    const response = await sshHostApi.delete(`/db/host/${hostId}`, {
+      params: options.forGood ? { forGood: true } : undefined,
+    });
     invalidateHostsAndStatusCaches();
     return response.data;
   } catch (error) {

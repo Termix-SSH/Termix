@@ -1,6 +1,11 @@
 import { useCallback, useMemo, useState } from "react";
 import { useConfirm } from "@/components/surface/surface-scope";
-import { invokeAction, usePluginApi, useTranslation } from "@/app-api";
+import {
+  invokeAction,
+  usePluginApi,
+  useTranslation,
+  type PluginHostRecord,
+} from "@/app-api";
 import { toast } from "sonner";
 import {
   hasSnippetInputs,
@@ -10,7 +15,8 @@ import {
 import { SnippetVariablesDialog } from "./SnippetVariablesDialog";
 import { createSnippetsApi } from "./snippets-api";
 import { MissingSecretsError, secretValuesFor } from "./secret-values";
-import { errorMessage, type Snippet } from "./types";
+import { parseHostFilter, type Snippet } from "./types";
+import { apiErrorMessage } from "@/lib/error-message";
 
 export interface TargetHost {
   id: number;
@@ -18,6 +24,30 @@ export interface TargetHost {
   ip?: string;
   username?: string;
   port?: number;
+  customFields?: { name: string; value: string }[];
+}
+
+/** The saved target hosts of a snippet that still exist. */
+export function targetHostsOf(
+  snippet: Snippet,
+  hosts: PluginHostRecord[],
+): TargetHost[] {
+  if (snippet.isNote) return [];
+  return parseHostFilter(snippet.hostFilter).flatMap((id) => {
+    const host = hosts.find((entry) => Number(entry.id) === id);
+    return host
+      ? [
+          {
+            id,
+            name: host.name,
+            ip: host.ip,
+            username: host.username,
+            port: host.port,
+            customFields: host.customFields,
+          },
+        ]
+      : [];
+  });
 }
 
 export interface RunTarget {
@@ -219,7 +249,9 @@ export function useSnippetRunner(confirmExecution = false) {
             inputs,
           )
           .then((started) => onStarted?.(started.runId))
-          .catch((err) => toast.error(errorMessage(err, t("executionFailed"))));
+          .catch((err) =>
+            toast.error(apiErrorMessage(err, t("executionFailed"))),
+          );
       };
 
       const runWithInputs = (inputValues: Record<string, string>) =>
@@ -234,6 +266,7 @@ export function useSnippetRunner(confirmExecution = false) {
             username: first.username,
             port: first.port,
             name: first.name,
+            customFields: first.customFields,
           },
           onConfirm: (_resolvedContent, inputValues) => {
             setRunningSnippet(null);

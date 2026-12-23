@@ -1,82 +1,38 @@
-import crypto from "crypto";
-import { DIAL_ADDRESS_SETTING } from "./engine/worker/remote.js";
-import {
-  typedAddress,
-  typedAddressAllowed,
-} from "../../hosts/typed-address.js";
 import { launchNativeRdp } from "./native-rdp.js";
 import net from "net";
-import path from "path";
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
-import {
-  isServerOwnedSetting,
-  VIEW_ONLY_SETTING,
-  type GuacamoleTokenService,
-} from "./token-service.js";
+
 import type { GuacdOptions } from "./guacd-config.js";
-import type { RemoteSessions } from "./sessions.js";
-import type { RecordingsWriter } from "./guacamole-server.js";
-import { recordingsDir } from "./guacamole-server.js";
-import { withRecordingSettings } from "./recording-settings.js";
-import { withDriveSettings } from "./drive-settings.js";
-import { resolveJumpTunnelEndpoint } from "./jump-tunnel-endpoint.js";
-import { buildRdpSettings, resolveRdpDomain } from "./rdp-settings.js";
-import { createMacosVncCompatibilityProxy } from "./macos-vnc-proxy.js";
-import { openJumpTunnel, refusePeer } from "./jump-tunnel.js";
-import { tunnelPeerCheck } from "./tunnel-peers.js";
+import {
+  recordingPolicy,
+  REQUIRED_CODE,
+  REQUIRED_MESSAGE,
+} from "../session-recording/policy.js";
 import {
   DEFAULT_PORT,
   ENABLE_KEY,
-  PORT_KEY,
   isRemoteProtocol,
   readHostSettings,
-  readDisplayDefaults,
-  REMOTE_PROTOCOLS,
-  type RemoteProtocol,
 } from "./host-settings.js";
-import { withSessionChoices } from "./session-choices.js";
-import { errorMessage, type RemoteDesktopLogger } from "./log.js";
-import {
-  builtinSessionId,
-  type BuiltinEngine,
-  type EngineMode,
-} from "./engine/index.js";
+import { registerMoonlightRoutes } from "./moonlight/routes.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+import { requestFromElectronMain } from "../../utils/electron-ipc-bridge.js";
+import { parseObject } from "../../utils/values.js";
+
 import {
   ADMIN_PERMISSION,
   normalizeGuacdAddress,
   readGuacdHost,
   writeGuacdHost,
 } from "./guacd-host.js";
-
-interface RouteDeps {
-  ctx: PluginContext;
-  log: RemoteDesktopLogger;
-  tokens: GuacamoleTokenService;
-  sessions: RemoteSessions;
-  guacd: () => GuacdOptions;
-  /** Whether an admin pointed Termix at a guacd (setting or GUACD_* env). */
-  guacdConfigured?: () => boolean;
-  enabled: () => Promise<boolean>;
-  recordings: () => Promise<RecordingsWriter | null>;
-  engineMode: () => EngineMode;
-  /** Starts and stops recording a running built-in engine session. */
-  recordingControl?: Pick<BuiltinEngine, "recordingState" | "setRecording">;
-}
-
-/** Whether a host's sessions run on guacd rather than the built-in engine. */
-function hostUsesGuacd(
-  mode: EngineMode,
-  overrides: { guacdHost?: string; guacdPort?: number },
-): boolean {
-  return mode === "guacd" || !!overrides.guacdHost || !!overrides.guacdPort;
-}
-
-function actor(ctx: PluginContext, res: Response): string | null {
-  const userId = ctx.currentActor();
-  if (!userId) res.status(401).json({ error: "Authentication required" });
-  return userId ?? null;
-}
+import {
+  guacdOverridesFor,
+  hostUsesGuacd,
+  resolveTarget,
+  type RouteDeps,
+} from "./route-helpers.js";
+import { actorOr401 } from "../shared/requests.js";
+import { registerConnectRoutes } from "./connect-routes.js";
 
 function probeGuacd({ host, port }: GuacdOptions): Promise<boolean> {
   return new Promise((resolve) => {
@@ -93,79 +49,15 @@ function probeGuacd({ host, port }: GuacdOptions): Promise<boolean> {
   });
 }
 
-/** guacd reads these settings as given; the editor stores "auto" for its default. */
-function cleanGuacConfig(
-  raw: Record<string, unknown>,
-): Record<string, unknown> {
-  const config: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(raw)) {
-    if (value !== "auto") config[key] = value;
-  }
-  // Includes guacd-hostname and guacd-port: a host's guacd address comes
-  // from readGuacdHost, never from settings a host editor can write.
-  for (const key of Object.keys(config)) {
-    if (isServerOwnedSetting(key)) delete config[key];
-  }
-  if (config.dpi != null) {
-    const dpi = parseInt(String(config.dpi), 10);
-    config.dpi = Number.isFinite(dpi) && dpi > 0 ? dpi : undefined;
-  }
-  return config;
-}
-
-/**
- * The 403 body for a connect policy refusal (Termix 26.11.1+), so the client
- * can offer the access request tab. Null for any other error.
- */
-function accessRefusal(error: unknown): Record<string, unknown> | null {
-  const failure = error as {
-    code?: unknown;
-    message?: unknown;
-    toJSON?: () => Record<string, unknown>;
-  } | null;
-  if (
-    failure?.code !== "access-required" &&
-    failure?.code !== "access-denied"
-  ) {
-    return null;
-  }
-  if (typeof failure.toJSON === "function") return failure.toJSON();
-  return { error: String(failure.message ?? ""), code: failure.code };
-}
-
-async function resolveTarget(
-  ctx: PluginContext,
-  res: Response,
-  hostId: number,
-  protocol: RemoteProtocol,
-) {
-  try {
-    const target = await ctx.credentials.resolveHostProtocol(hostId, protocol);
-    if (!target) res.status(404).json({ error: "Host not found" });
-    return target;
-  } catch (error) {
-    const refusal = accessRefusal(error);
-    if (!refusal) throw error;
-    res.status(403).json(refusal);
-    return null;
-  }
-}
-
-/** A host's admin-set guacd address, as token settings. */
-async function guacdOverridesFor(
-  ctx: PluginContext,
-  hostId: number,
-  guacamoleConfig: Record<string, unknown>,
-): Promise<{ guacdHost?: string; guacdPort?: number }> {
-  const address = await readGuacdHost(ctx, hostId, guacamoleConfig);
-  return {
-    ...(address?.hostname ? { guacdHost: address.hostname } : {}),
-    ...(address?.port ? { guacdPort: address.port } : {}),
-  };
-}
-
 export function registerRoutes(router: Router, deps: RouteDeps): void {
-  const { ctx, log, tokens, sessions } = deps;
+  const { ctx, log, sessions } = deps;
+  registerMoonlightRoutes(router, {
+    ctx,
+    log,
+    enabled: deps.enabled,
+    resolveTarget: (res, hostId) =>
+      resolveTarget(ctx, res, hostId, "moonlight"),
+  });
 
   const refuseWhenOff = async (res: Response): Promise<boolean> => {
     if (await deps.enabled()) return false;
@@ -178,7 +70,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    * /plugin-api/remote-desktop/live-sessions:
    *   get:
    *     summary: List my open remote desktop sessions
-   *     description: The caller's RDP, VNC and Telnet sessions that are open on the server now.
+   *     description: The caller's RDP, VNC, Telnet and RustDesk sessions that are open on the server now.
    *     tags:
    *       - Remote Desktop
    *     responses:
@@ -188,7 +80,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *         description: Not signed in.
    */
   router.get("/live-sessions", (_req: Request, res: Response) => {
-    const userId = actor(ctx, res);
+    const userId = actorOr401(ctx, res);
     if (!userId) return;
     res.json(
       deps.sessions.listByOwner(userId).map((session) => ({
@@ -230,8 +122,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *     summary: Whether a session can be recorded and is recording
    *     description: >
    *       For the user who opened the session. available is false when
-   *       Session Recording is off or the session does not run in the
-   *       built-in engine.
+   *       the session does not run in the built-in engine.
    *     tags:
    *       - Remote Desktop
    *     parameters:
@@ -274,61 +165,41 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *       403:
    *         description: Not the session owner.
    *       404:
-   *         description: No such session in the built-in engine, or Session Recording is off.
+   *         description: No such session in the built-in engine.
    *       409:
    *         description: Recording is required on this host, so it can't be stopped.
    */
   router.get(
     "/sessions/:sessionId/recording",
     async (req: Request, res: Response) => {
-      const userId = actor(ctx, res);
+      const userId = actorOr401(ctx, res);
       if (!userId) return;
-      const control = deps.recordingControl;
-      const writer = await deps.recordings();
-      const state =
-        control && writer
-          ? control.recordingState(String(req.params.sessionId), userId)
-          : null;
-      if (!state || !("recording" in state)) {
+      const state = deps.recordingControl?.recordingState(
+        String(req.params.sessionId),
+        userId,
+      );
+      if (!state?.ok) {
         return res.json({ available: false, recording: false, forced: false });
       }
-      const forced =
-        !!state.hostId &&
-        !!writer?.isForced &&
-        (await writer.isForced(state.hostId).catch(() => false));
-      res.json({ available: true, recording: state.recording, forced });
+      res.json({
+        available: true,
+        recording: state.recording,
+        forced: state.required,
+      });
     },
   );
 
   router.post(
     "/sessions/:sessionId/recording",
     async (req: Request, res: Response) => {
-      const userId = actor(ctx, res);
+      const userId = actorOr401(ctx, res);
       if (!userId) return;
       const on = req.body?.on;
       if (typeof on !== "boolean") {
         return res.status(400).json({ error: "on must be true or false" });
       }
       const control = deps.recordingControl;
-      const writer = await deps.recordings();
-      if (!control || !writer) {
-        return res.status(404).json({ error: "Session Recording is off" });
-      }
-      if (!on && writer.isForced) {
-        const state = control.recordingState(
-          String(req.params.sessionId),
-          userId,
-        );
-        if (
-          state.ok &&
-          state.hostId &&
-          (await writer.isForced(state.hostId).catch(() => false))
-        ) {
-          return res
-            .status(409)
-            .json({ error: "Recording is required on this host" });
-        }
-      }
+      if (!control) return res.status(404).json({ error: "Session not found" });
       const result = await control.setRecording(
         String(req.params.sessionId),
         userId,
@@ -347,7 +218,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
   );
 
   router.get("/connection/:connectId", (req: Request, res: Response) => {
-    const userId = actor(ctx, res);
+    const userId = actorOr401(ctx, res);
     if (!userId) return;
     const session = sessions.byConnect(String(req.params.connectId));
     res.json({
@@ -356,521 +227,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     });
   });
 
-  /**
-   * @openapi
-   * /plugin-api/remote-desktop/token:
-   *   post:
-   *     summary: Mint a connection token for an address
-   *     description: Creates an encrypted guacamole-lite token for connection details the caller supplies, used by Quick Connect. No saved host is involved.
-   *     tags:
-   *       - Remote Desktop
-   *     security:
-   *       - bearerAuth: []
-   *     requestBody:
-   *       required: true
-   *       content:
-   *         application/json:
-   *           schema:
-   *             type: object
-   *             required:
-   *               - type
-   *               - hostname
-   *             properties:
-   *               type:
-   *                 type: string
-   *                 enum: [rdp, vnc, ard, telnet]
-   *               hostname:
-   *                 type: string
-   *               port:
-   *                 type: integer
-   *               username:
-   *                 type: string
-   *               password:
-   *                 type: string
-   *               domain:
-   *                 type: string
-   *     responses:
-   *       200:
-   *         description: The encrypted token.
-   *       400:
-   *         description: Missing or invalid fields.
-   *       403:
-   *         description: Remote Desktop is turned off.
-   *       500:
-   *         description: Server error.
-   */
-  router.post(
-    "/token",
-    ctx.rbac.require("sessions") as never,
-    async (req: Request, res: Response) => {
-      try {
-        if (await refuseWhenOff(res)) return;
-        const {
-          type,
-          hostname,
-          port,
-          username,
-          password,
-          domain,
-          credentialId,
-          viewOnly,
-          ...raw
-        } = (req.body ?? {}) as Record<string, unknown>;
-        if (!type || !hostname) {
-          return res
-            .status(400)
-            .json({ error: "Missing required fields: type and hostname" });
-        }
-        if (!isRemoteProtocol(type)) {
-          return res.status(400).json({
-            error: "Invalid connection type. Must be rdp, vnc, ard or telnet",
-          });
-        }
-        const options: Record<string, unknown> = {};
-        for (const [key, value] of Object.entries(raw)) {
-          // A quick connect names a host, never where guacd is or what paths
-          // it writes to: those would let any user aim guacd anywhere.
-          if (isServerOwnedSetting(key)) continue;
-          if (value !== "auto") options[key] = value;
-        }
-        const host = String(hostname);
-        const address = await typedAddress(host);
-        let otherHostsAllowed = true;
-        // guacd dials these itself, so they get the same check.
-        for (const key of ["gateway-hostname", "sftp-hostname"]) {
-          const other = options[key];
-          if (other !== undefined && other !== "") {
-            otherHostsAllowed &&= await typedAddressAllowed(String(other));
-          }
-        }
-        if (!address || !otherHostsAllowed) {
-          return res
-            .status(400)
-            .json({ error: "Quick Connect cannot reach this address" });
-        }
-        options[DIAL_ADDRESS_SETTING] = address;
-        let user = username ? String(username) : "";
-        let pass = password ? String(password) : "";
-        // A saved credential is opened here, so its secret never passes
-        // through the browser. Only the caller's own or shared ones.
-        if (credentialId !== undefined && credentialId !== null) {
-          const id = Number(credentialId);
-          const resolveLogin = (
-            ctx.credentials as {
-              resolveLogin?: (
-                id: number,
-              ) => Promise<{ username: string; password: string } | null>;
-            }
-          ).resolveLogin;
-          if (typeof resolveLogin !== "function") {
-            return res
-              .status(400)
-              .json({ error: "Update Termix to use a saved credential here" });
-          }
-          const login = Number.isSafeInteger(id)
-            ? await resolveLogin.call(ctx.credentials, id)
-            : null;
-          if (!login) {
-            return res.status(404).json({ error: "Credential not found" });
-          }
-          user = login.username || user;
-          pass = login.password;
-        }
-        const targetPort = Number(port) || DEFAULT_PORT[type];
-        const userId = ctx.currentActor();
-        if (type === "rdp" && userId) {
-          for (const [key, value] of Object.entries(
-            await readDisplayDefaults(ctx, userId),
-          )) {
-            if (isServerOwnedSetting(key)) continue;
-            if (options[key] === undefined) options[key] = value;
-          }
-        }
-
-        // View only is only ever added: a link or a plugin can ask for it,
-        // the user's own default can set it, nothing here turns it off.
-        delete options[VIEW_ONLY_SETTING];
-        if (
-          viewOnly === true ||
-          (userId &&
-            (await ctx.settings.getUser<boolean>(
-              userId,
-              "quickConnectViewOnly",
-            )) === true)
-        ) {
-          options[VIEW_ONLY_SETTING] = "true";
-        }
-
-        let token: string;
-        const owner = userId ? { userId } : undefined;
-        if (type === "rdp") {
-          token = tokens.createRdpToken(
-            host,
-            user,
-            pass,
-            {
-              port: targetPort,
-              domain: domain ? String(domain) : undefined,
-              ...options,
-            },
-            undefined,
-            undefined,
-            owner,
-          );
-        } else if (type === "vnc") {
-          token = tokens.createVncToken(
-            host,
-            user || undefined,
-            pass,
-            { port: targetPort, ...options },
-            undefined,
-            undefined,
-            owner,
-          );
-        } else if (type === "ard") {
-          token = tokens.createArdToken(
-            host,
-            user || undefined,
-            pass,
-            { port: targetPort, ...options },
-            undefined,
-            undefined,
-            owner,
-          );
-        } else {
-          token = tokens.createTelnetToken(
-            host,
-            user,
-            pass,
-            { port: targetPort, ...options },
-            undefined,
-            undefined,
-            owner,
-          );
-        }
-        res.json({ token });
-      } catch (error) {
-        log.error("Failed to generate a connection token", {
-          operation: "guac_token_error",
-          error: errorMessage(error),
-        });
-        res.status(500).json({ error: "Failed to generate connection token" });
-      }
-    },
-  );
-
-  /**
-   * @openapi
-   * /plugin-api/remote-desktop/connect-host/{hostId}:
-   *   post:
-   *     summary: Mint a connection token for a saved host
-   *     description: Resolves the host's RDP, VNC, ARD or Telnet login for the caller (a shared recipient gets only what was shared with them), opens a jump tunnel when the host has jump hosts, and returns an encrypted guacamole-lite token.
-   *     tags:
-   *       - Remote Desktop
-   *     security:
-   *       - bearerAuth: []
-   *     parameters:
-   *       - in: path
-   *         name: hostId
-   *         required: true
-   *         schema:
-   *           type: integer
-   *     requestBody:
-   *       content:
-   *         application/json:
-   *           schema:
-   *             type: object
-   *             properties:
-   *               protocol:
-   *                 type: string
-   *                 enum: [rdp, vnc, ard, telnet]
-   *               promptedUsername:
-   *                 type: string
-   *               promptedPassword:
-   *                 type: string
-   *               promptedDomain:
-   *                 type: string
-   *               tabInstanceId:
-   *                 type: string
-   *               quality:
-   *                 type: string
-   *                 enum: [auto, high, low]
-   *                 description: Picture quality for this session only.
-   *               sound:
-   *                 type: boolean
-   *                 description: false turns RDP sound off for this session only.
-   *     responses:
-   *       200:
-   *         description: The token and the id to look the session up by.
-   *       400:
-   *         description: Invalid host id, or the protocol is off for this host.
-   *       403:
-   *         description: Remote Desktop is turned off.
-   *       404:
-   *         description: Host not found or no access.
-   *       500:
-   *         description: The tunnel or the token could not be set up.
-   */
-  router.post(
-    "/connect-host/:hostId",
-    ctx.rbac.require("sessions") as never,
-    async (req: Request, res: Response) => {
-      try {
-        const userId = actor(ctx, res);
-        if (!userId) return;
-        if (await refuseWhenOff(res)) return;
-
-        const hostId = Number.parseInt(String(req.params.hostId), 10);
-        if (!hostId) return res.status(400).json({ error: "Invalid host ID" });
-
-        const body = (req.body ?? {}) as Record<string, unknown>;
-        const settings = await readHostSettings(ctx, hostId);
-        const requested = body.protocol;
-        const protocol: RemoteProtocol | undefined = isRemoteProtocol(requested)
-          ? requested
-          : REMOTE_PROTOCOLS.find(
-              (candidate) => settings[ENABLE_KEY[candidate]],
-            );
-        if (!protocol) {
-          return res
-            .status(400)
-            .json({ error: "Remote Desktop is not enabled for this host." });
-        }
-
-        const target = await resolveTarget(ctx, res, hostId, protocol);
-        if (!target) return;
-        if (!settings[ENABLE_KEY[protocol]]) {
-          return res.status(400).json({
-            error: `${protocol.toUpperCase()} is not enabled for this host.`,
-          });
-        }
-
-        // The display settings sit under whatever the host's guacd settings say.
-        let guacConfig = cleanGuacConfig({
-          ...(protocol === "rdp"
-            ? await readDisplayDefaults(ctx, userId, hostId)
-            : {}),
-          ...settings.guacamoleConfig,
-        });
-        guacConfig = withSessionChoices(guacConfig, protocol, body);
-        let guacdOverrides = await guacdOverridesFor(
-          ctx,
-          hostId,
-          settings.guacamoleConfig,
-        );
-        // The built-in engine has no RD Gateway yet, so a gateway host uses
-        // a configured guacd instead.
-        if (
-          protocol === "rdp" &&
-          guacConfig["gateway-hostname"] &&
-          !hostUsesGuacd(deps.engineMode(), guacdOverrides) &&
-          deps.guacdConfigured?.()
-        ) {
-          const { host, port } = deps.guacd();
-          guacdOverrides = { guacdHost: host, guacdPort: port };
-        }
-
-        const promptForLogin =
-          protocol === "rdp" && target.auth.authType === "none";
-        const username = promptForLogin
-          ? String(body.promptedUsername || "")
-          : target.auth.username;
-        const password = promptForLogin
-          ? String(body.promptedPassword || "")
-          : target.auth.password;
-        const domain = resolveRdpDomain(
-          target.auth.authType,
-          body.promptedDomain,
-          target.auth.fields.domain ?? "",
-        );
-
-        let hostname = target.host.ip;
-        let port =
-          (settings[PORT_KEY[protocol]] as number) || DEFAULT_PORT[protocol];
-        const termixConnectId = crypto.randomUUID();
-        const cleanups: Array<() => void> = [];
-        const jumpHosts = target.host.jumpHosts;
-        const recordings = await deps.recordings();
-        const recordingForced =
-          !!recordings?.isForced &&
-          (await recordings.isForced(hostId).catch(() => false));
-        // guacd can't record VNC, so a required recording keeps VNC in the
-        // built-in engine unless the host names its own guacd.
-        const keepBuiltin =
-          recordingForced &&
-          (protocol === "vnc" || protocol === "ard") &&
-          !guacdOverrides.guacdHost &&
-          !guacdOverrides.guacdPort;
-        const viaGuacd =
-          !keepBuiltin && hostUsesGuacd(deps.engineMode(), guacdOverrides);
-        // The built-in engine speaks Apple's login itself; only guacd needs
-        // the macOS banner proxy.
-        const needsVncProxy =
-          viaGuacd && (protocol === "vnc" || protocol === "ard") && !username;
-
-        // The built-in engine dials from this process, so loopback is enough.
-        const guacdHost = guacdOverrides.guacdHost || deps.guacd().host;
-        const endpoint =
-          jumpHosts.length > 0 || needsVncProxy
-            ? viaGuacd
-              ? resolveJumpTunnelEndpoint(guacdHost)
-              : { bindHost: "127.0.0.1", advertisedHost: "127.0.0.1" }
-            : null;
-
-        try {
-          const allowPeer = endpoint
-            ? await tunnelPeerCheck(endpoint.bindHost, guacdHost)
-            : null;
-          if (jumpHosts.length > 0 && endpoint) {
-            const tunnel = await openJumpTunnel(ctx, log, {
-              jumpHosts,
-              targetHost: hostname,
-              targetPort: port,
-              bindHost: endpoint.bindHost,
-              connectId: termixConnectId,
-              allowPeer,
-            });
-            cleanups.push(tunnel.close);
-            hostname = endpoint.advertisedHost;
-            port = tunnel.port;
-          }
-
-          if (needsVncProxy && endpoint) {
-            const proxy = await createMacosVncCompatibilityProxy({
-              targetHost: hostname,
-              targetPort: port,
-              bindHost: endpoint.bindHost,
-              allowPeer,
-              onRefused: (socket) => refusePeer(log, socket),
-            });
-            cleanups.push(proxy.close);
-            hostname = endpoint.advertisedHost;
-            port = proxy.port;
-          }
-        } catch (error) {
-          for (const cleanup of cleanups) cleanup();
-          log.error("Failed to reach the host through its jump hosts", {
-            operation: "guac_ssh_tunnel_error",
-            hostId,
-            error: errorMessage(error),
-          });
-          return res
-            .status(500)
-            .json({ error: "Failed to establish SSH tunnel to remote host" });
-        }
-        sessions.park(termixConnectId, cleanups);
-
-        // guacd never recorded VNC here; the built-in engine does.
-        const recordingEnabled =
-          ((protocol !== "vnc" && protocol !== "ard") || !viaGuacd) &&
-          !!recordings &&
-          (recordingForced ||
-            (await recordings.enabledFor(hostId).catch(() => false)));
-        const recordingName = `${crypto.randomUUID()}.guac`;
-        const guacdRecordingPath = viaGuacd
-          ? process.env.GUACD_RECORDING_PATH ||
-            process.env.GUACD_RECORDING_BACKEND_PATH ||
-            path.resolve(recordingsDir())
-          : path.resolve(recordingsDir());
-        const recording = recordingEnabled
-          ? {
-              hostId,
-              userId,
-              protocol,
-              path: recordingName,
-              guacdPath: guacdRecordingPath,
-              startedAt: new Date().toISOString(),
-            }
-          : undefined;
-        if (recordingEnabled) {
-          guacConfig = withRecordingSettings(
-            guacConfig,
-            guacdRecordingPath,
-            recordingName,
-            recordingForced,
-          );
-        }
-
-        const termixMeta = {
-          termixConnectId,
-          hostId,
-          hostName: target.host.name || target.host.ip,
-          ownerUserId: userId,
-          protocol,
-          tabInstanceId:
-            typeof body.tabInstanceId === "string" ? body.tabInstanceId : null,
-        };
-
-        let token: string;
-        if (protocol === "rdp") {
-          token = tokens.createRdpToken(
-            hostname,
-            username,
-            password,
-            buildRdpSettings({
-              port,
-              domain,
-              security: settings.rdpSecurity || undefined,
-              ignoreCert: settings.rdpIgnoreCert,
-              guacConfig: withDriveSettings(guacConfig, userId),
-              guacdOverrides,
-            }),
-            recording,
-            termixMeta,
-          );
-        } else if (protocol === "vnc") {
-          token = tokens.createVncToken(
-            hostname,
-            username || undefined,
-            password,
-            { port, ...guacConfig, ...guacdOverrides },
-            recording,
-            termixMeta,
-          );
-        } else if (protocol === "ard") {
-          token = tokens.createArdToken(
-            hostname,
-            username || undefined,
-            password,
-            { port, ...guacConfig, ...guacdOverrides },
-            recording,
-            termixMeta,
-          );
-        } else {
-          token = tokens.createTelnetToken(
-            hostname,
-            username,
-            password,
-            { port, ...guacConfig, ...guacdOverrides },
-            recording,
-            termixMeta,
-          );
-        }
-
-        await ctx.audit.record({
-          action: `${protocol}_connect`,
-          resourceType: "host",
-          resourceId: String(hostId),
-          resourceName: `${hostname}:${port}`,
-          success: true,
-        });
-
-        res.json({
-          token,
-          termixConnectId,
-          guacamoleConnectionId: viaGuacd
-            ? null
-            : builtinSessionId(termixConnectId),
-        });
-      } catch (error) {
-        log.error("Failed to generate a connection token for a host", {
-          operation: "guac_host_token_error",
-          error: errorMessage(error),
-        });
-        res.status(500).json({ error: "Failed to generate connection token" });
-      }
-    },
-  );
+  registerConnectRoutes(router, deps, refuseWhenOff);
 
   const parseHostId = (raw: unknown): number | null => {
     const hostId = Number(raw);
@@ -903,7 +260,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    */
   router.get("/guacd-host/:hostId", async (req: Request, res: Response) => {
     try {
-      const userId = actor(ctx, res);
+      const userId = actorOr401(ctx, res);
       if (!userId) return;
       const hostId = parseHostId(req.params.hostId);
       if (!hostId) return res.status(400).json({ error: "Invalid host ID" });
@@ -925,7 +282,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     } catch (error) {
       log.error("Failed to read a host's guacd address", {
         operation: "guacd_host_read_error",
-        error: errorMessage(error),
+        error: getErrorMessage(error),
       });
       res.status(500).json({ error: "Failed to read the guacd address" });
     }
@@ -970,7 +327,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    */
   router.put("/guacd-host/:hostId", async (req: Request, res: Response) => {
     try {
-      const userId = actor(ctx, res);
+      const userId = actorOr401(ctx, res);
       if (!userId) return;
       if (!(await ctx.rbac.has(ADMIN_PERMISSION))) {
         return res
@@ -993,7 +350,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     } catch (error) {
       log.error("Failed to save a host's guacd address", {
         operation: "guacd_host_write_error",
-        error: errorMessage(error),
+        error: getErrorMessage(error),
       });
       res.status(500).json({ error: "Failed to save the guacd address" });
     }
@@ -1024,7 +381,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *         name: protocol
    *         schema:
    *           type: string
-   *           enum: [rdp, vnc, ard, telnet]
+   *           enum: [rdp, vnc, ard, telnet, rustdesk]
    *     responses:
    *       200:
    *         description: The status.
@@ -1036,8 +393,9 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
       const enabled = await deps.enabled();
       let guacd = deps.guacd();
       let overrides: { guacdHost?: string; guacdPort?: number } = {};
+      const rustdesk = req.query.protocol === "rustdesk";
       if (req.query.hostId !== undefined) {
-        const userId = actor(ctx, res);
+        const userId = actorOr401(ctx, res);
         if (!userId) return;
         const hostId = Number(req.query.hostId);
         const protocol = req.query.protocol;
@@ -1066,7 +424,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
           port: overrides.guacdPort || guacd.port,
         };
       }
-      if (!hostUsesGuacd(deps.engineMode(), overrides)) {
+      if (rustdesk || !hostUsesGuacd(deps.engineMode(), overrides)) {
         // Old clients gate on guacd.status, so the built-in engine reports
         // itself as a connected guacd.
         return res.json({
@@ -1097,7 +455,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     } catch (error) {
       log.error("Failed to check Remote Desktop status", {
         operation: "guac_status_error",
-        error: errorMessage(error),
+        error: getErrorMessage(error),
       });
       res.status(500).json({ error: "Failed to check status" });
     }
@@ -1118,7 +476,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *         description: Availability.
    *   post:
    *     summary: Open the native RDP client
-   *     description: Opens the operating system's own RDP client (mstsc) for an address. The password is never passed; the client asks for it. Windows desktop app only.
+   *     description: Opens the operating system's own RDP client (mstsc) for an address, without a .rdp file unless a setting needs one. The password is never passed; the client asks for it. Windows desktop app only.
    *     tags:
    *       - Remote Desktop
    *     security:
@@ -1140,11 +498,19 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *                 type: string
    *               domain:
    *                 type: string
+   *               hostId:
+   *                 type: integer
+   *                 description: The saved host, to see if it has to be recorded.
+   *               settings:
+   *                 type: object
+   *                 description: The host's RDP settings mstsc can use, like console, width, gateway-hostname or remote-app.
    *     responses:
    *       200:
-   *         description: Whether the client opened.
+   *         description: Whether the client opened, who to sign in as, and whether it needed a .rdp file.
    *       400:
    *         description: Missing host.
+   *       403:
+   *         description: An admin requires recording, which this client can't do.
    *       404:
    *         description: Not running in the desktop app.
    */
@@ -1164,7 +530,14 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
       return res.status(400).json({ error: "Missing host" });
     }
     try {
-      await ctx.capabilities.require("desktop:local");
+      const hostId = Number.isInteger(body.hostId)
+        ? (body.hostId as number)
+        : null;
+      if ((await recordingPolicy(hostId)).required) {
+        return res
+          .status(403)
+          .json({ error: REQUIRED_MESSAGE, code: REQUIRED_CODE });
+      }
       const result = await launchNativeRdp(
         {
           host: body.host,
@@ -1172,15 +545,18 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
           username:
             typeof body.username === "string" ? body.username : undefined,
           domain: typeof body.domain === "string" ? body.domain : undefined,
+          settings: parseObject(body.settings) ?? undefined,
         },
         {
           dataDir: async () => ctx.files.dataDir(),
           open: (filePath) => ctx.desktop.local.fs.open(filePath),
+          start: (target) =>
+            requestFromElectronMain("open-remote-desktop", target),
         },
       );
       res.json(result);
     } catch (error) {
-      res.json({ success: false, error: errorMessage(error) });
+      res.json({ success: false, error: getErrorMessage(error) });
     }
   });
 }

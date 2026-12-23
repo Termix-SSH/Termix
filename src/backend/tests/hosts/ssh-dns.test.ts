@@ -18,7 +18,7 @@ describe("SSH DNS resolution", () => {
     const wait = vi.fn().mockResolvedValue(undefined);
 
     await expect(
-      resolveHostForSshConnect("alp", lookup, [10], wait),
+      resolveHostForSshConnect("alp", undefined, lookup, [10], wait),
     ).resolves.toEqual({
       host: "10.0.0.5",
       resolvedAddress: "10.0.0.5",
@@ -33,7 +33,7 @@ describe("SSH DNS resolution", () => {
     const wait = vi.fn().mockResolvedValue(undefined);
 
     await expect(
-      resolveHostForSshConnect("missing", lookup, [10], wait),
+      resolveHostForSshConnect("missing", undefined, lookup, [10], wait),
     ).rejects.toBe(error);
     expect(wait).not.toHaveBeenCalled();
   });
@@ -42,7 +42,7 @@ describe("SSH DNS resolution", () => {
     const lookup = vi.fn();
 
     await expect(
-      resolveHostForSshConnect("192.0.2.1", lookup),
+      resolveHostForSshConnect("192.0.2.1", undefined, lookup),
     ).resolves.toEqual({
       host: "192.0.2.1",
       attempts: 0,
@@ -70,7 +70,9 @@ describe("SSH DNS resolution", () => {
       .mockResolvedValue({ address: "10.0.0.6", family: 4 });
     const config = { host: "alp", port: 22 };
 
-    await expect(resolveSshConnectConfigHost(config, lookup)).resolves.toEqual({
+    await expect(
+      resolveSshConnectConfigHost(config, undefined, lookup),
+    ).resolves.toEqual({
       host: "10.0.0.6",
       port: 22,
       originalHost: "alp",
@@ -84,7 +86,9 @@ describe("SSH DNS resolution", () => {
       { address: "10.0.0.7", family: 4 },
     ]);
 
-    await expect(resolveHostForSshConnect("box", lookup)).resolves.toEqual({
+    await expect(
+      resolveHostForSshConnect("box", undefined, lookup),
+    ).resolves.toEqual({
       host: "10.0.0.7",
       resolvedAddress: "10.0.0.7",
       attempts: 1,
@@ -122,10 +126,10 @@ describe("SSH DNS resolution", () => {
     ]);
     const config = await resolveSshConnectConfigHost(
       { host: "dual.example.com" },
+      "ipv6",
       lookup as never,
       [],
       async () => {},
-      "ipv6",
     );
     expect(config.host).toBe("2001:db8::9");
   });

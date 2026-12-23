@@ -34,7 +34,7 @@ export interface TerminalSlotApi {
   runCommand: (command: string) => void;
   /**
    * What sharing this session needs, or null while there is nothing to share
-   * (not connected yet, a quick connect, or a session joined from a share).
+   * (not connected yet or a quick connect).
    */
   getShareTarget: () => {
     hostId: number;

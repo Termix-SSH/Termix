@@ -16,15 +16,40 @@
     "online": "متصل",
     "offline": "غير متصل",
     "unknown": "الحالة غير معروفة",
-    "liveCards": "بطاقات مباشرة",
-    "liveCardsHint": "الإحصائيات والبطاقات الأخرى التي تقرأ من المضيف.",
-    "showLiveCards": "إظهار البطاقات المباشرة",
     "containers": "الحاويات",
     "noContainers": "لا توجد حاويات",
-    "showContainers": "إظهار الحاويات",
+    "containersFailed": "فشل قراءة الحاويات",
     "openDocker": "فتح Docker",
+    "statusLabel": "الحالة",
+    "upFor": "يعمل منذ",
+    "loadLabel": "الحمل",
+    "kernel": "النواة",
+    "tools": "الأدوات",
+    "noTools": "لا توجد أدوات لهذا المضيف",
+    "noNotes": "لا توجد ملاحظات بعد",
+    "liveGroup": "مباشر",
+    "onlyThisHost": "هذا المضيف فقط",
+    "overviewEmpty": "لا توجد بطاقات. أضف بعضها عبر التعديل.",
+    "overviewResetShared": "هل تريد إعادة تعيين نظرة عامة لكل مضيف إلى الإعدادات الافتراضية؟",
+    "overviewResetOwn": "هل تريد إعادة تعيين نظرة عامة هذا المضيف إلى الإعدادات الافتراضية؟",
+    "overviewUseShared": "هل تريد استخدام نظرة عامة مشتركة على هذا المضيف؟",
+    "overviewUseSharedHint": "سيتم إزالة التخطيط الخاص بهذا المضيف.",
+    "overviewUseSharedConfirm": "استخدام المشترك",
     "move": "نقل إلى مجلد",
     "addTag": "إضافة وسم",
+    "moveCount_zero": "نقل {{count}} مضيف إلى مجلد",
+    "moveCount_one": "نقل مضيف واحد إلى مجلد",
+    "moveCount_two": "نقل {{count}} مضيفين إلى مجلد",
+    "moveCount_few": "نقل {{count}} مضيفين إلى مجلد",
+    "moveCount_many": "نقل {{count}} مضيفًا إلى مجلد",
+    "moveCount_other": "نقل {{count}} مضيف إلى مجلد",
+    "addTagCount_zero": "إضافة وسم إلى {{count}} اعتماد",
+    "addTagCount_one": "إضافة وسم إلى اعتماد واحد",
+    "addTagCount_two": "إضافة وسم إلى {{count}} اعتمادين",
+    "addTagCount_few": "إضافة وسم إلى {{count}} اعتمادات",
+    "addTagCount_many": "إضافة وسم إلى {{count}} اعتمادًا",
+    "addTagCount_other": "إضافة وسم إلى {{count}} اعتماد",
+    "importExport": "استيراد / تصدير",
     "saveFailed": "تعذر حفظ تغييرات المضيف",
     "deleteSelected": "حذف {{count}} مضيف مُحدد؟",
     "name": "الاسم",
@@ -52,22 +77,45 @@
     "failed": "تعذر الاتصال",
     "failedRetrying": "فشل الاتصال، جارٍ إعادة المحاولة",
     "retryNow": "إعادة المحاولة الآن",
-    "log": "السجل",
     "logEmpty": "لم يتم تسجيل أي شيء بعد",
-    "copyLog": "نسخ السجل"
+    "copyLog": "نسخ السجل",
+    "retry": "إعادة المحاولة",
+    "cancel": "إلغاء",
+    "editHost": "تعديل المضيف",
+    "lost": "فقد الاتصال",
+    "logTitle": "سجل الاتصال",
+    "logWaiting": "في انتظار أول سطر من السجل",
+    "logCopied": "تم نسخ سجل الاتصال",
+    "logCopyFailed": "فشل نسخ سجل الاتصال",
+    "stage": {
+      "resolving": "جاري حل العنوان",
+      "waking": "جاري إيقاظ المضيف",
+      "connecting": "جاري الاتصال",
+      "signingIn": "جاري تسجيل الدخول",
+      "opening": "جاري فتح الجلسة"
+    },
+    "reason": {
+      "auth": "فشل تسجيل الدخول. تحقق من اسم المستخدم أو كلمة المرور أو المفتاح.",
+      "refused": "تم رفض الاتصال. تحقق من المنفذ وأن الخدمة تعمل.",
+      "timeout": "انتهت المهلة. تحقق من الشبكة وأن المضيف يعمل.",
+      "notFound": "تعذر العثور على هذا العنوان. تحقق من اسم المضيف.",
+      "unreachable": "الشبكة غير قابلة للوصول. تحقق من الشبكة والتوجيه.",
+      "reset": "تم إعادة تعيين الاتصال بواسطة الشبكة أو المضيف.",
+      "algorithms": "لا يقدم الخادم أي خوارزمية يمكن لـ Termix استخدامها. بالنسبة للخوادم الأقدم، قم بتفعيل \"السماح بالخوارزميات القديمة\" في إعدادات المضيف."
+    }
   },
   "credentials": {
     "folders": "المجلدات",
     "folder": "مجلد",
     "password": "كلمة المرور",
     "key": "المفتاح",
-    "sshPrivateKey": "المفتاح الخاص لـ SSH",
+    "sshPrivateKey": "مفتاح SSH الخاص",
     "upload": "رفع",
     "keyPassword": "كلمة مرور المفتاح",
     "sshKey": "مفتاح SSH",
-    "uploadPrivateKeyFile": "رفع ملف المفتاح الخاص",
-    "searchCredentials": "البحث في بيانات الاعتماد...",
-    "addCredential": "إضافة بيانات اعتماد",
+    "uploadPrivateKeyFile": "تحميل ملف المفتاح الخاص",
+    "searchCredentials": "البحث في الاعتمادات",
+    "addCredential": "إضافة اعتماد",
     "caCertificate": "شهادة CA (-cert.pub)",
     "caCertificateDescription": "اختياري: قم برفع أو لصق ملف الشهادة الموقعة من CA (مثل id_ed25519-cert.pub). مطلوب عندما يستخدم خادم SSH الخاص بك التفويض القائم على الشهادات.",
     "uploadCertFile": "رفع ملف -cert.pub",
@@ -76,13 +124,13 @@
     "hasCaCert": "يحتوي على شهادة CA",
     "noPublicKeyAvailable": "لا يوجد مفتاح عام متاح. افتح محرر بيانات الاعتماد أولاً.",
     "deployCommandCopied": "تم نسخ أمر النشر",
-    "sortCredentials": "ترتيب بيانات الاعتماد",
+    "sortCredentials": "ترتيب الاعتمادات",
     "sortDefault": "الترتيب الافتراضي",
     "sortNameAsc": "الاسم (أ → ي)",
     "sortNameDesc": "الاسم (ي → أ)",
     "sortUsernameAsc": "اسم المستخدم (أ → ي)",
     "sortUsernameDesc": "اسم المستخدم (ي → أ)",
-    "filterCredentials": "تصفية بيانات الاعتماد",
+    "filterCredentials": "تصفية الاعتمادات",
     "filterClearAll": "مسح الفلاتر",
     "filterTypeGroup": "النوع",
     "filterTypePassword": "كلمة المرور",
@@ -113,6 +161,13 @@
     "keyBadge": "مفتاح",
     "passwordBadge": "كلمة مرور",
     "renameFolder": "إعادة تسمية المجلد",
+    "renameFolderNamed": "إعادة تسمية المجلد {{name}} إلى",
+    "moveCount_zero": "نقل {{count}} اعتماد إلى مجلد",
+    "moveCount_one": "نقل اعتماد واحد إلى مجلد",
+    "moveCount_two": "نقل {{count}} اعتمادين إلى مجلد",
+    "moveCount_few": "نقل {{count}} اعتمادات إلى مجلد",
+    "moveCount_many": "نقل {{count}} اعتمادًا إلى مجلد",
+    "moveCount_other": "نقل {{count}} اعتماد إلى مجلد",
     "deleteFolder": "حذف المجلد",
     "deleteCredentialConfirm": "هل تريد حذف بيانات الاعتماد \"{{name}}\"؟",
     "deletedCredential": "تم حذف {{name}}",
@@ -120,7 +175,7 @@
     "loadingCredentials": "جاري تحميل بيانات الاعتماد...",
     "noCredentialsFound": "لم يتم العثور على بيانات اعتماد",
     "noCredentialsMatchSearch": "لا تتطابق أي بيانات اعتماد مع بحثك",
-    "addCredentialBtn": "إضافة بيانات اعتماد",
+    "addCredentialBtn": "إضافة اعتماد",
     "failedToReorder": "فشل في إعادة ترتيب بيانات الاعتماد",
     "failedToMoveCredential": "فشل في نقل بيانات الاعتماد",
     "sortManual": "يدوي (اسحب لإعادة الترتيب)",
@@ -210,12 +265,16 @@
       "key": "مفتاح",
       "certificate": "شهادة"
     },
-    "deployNewKey": "مفتاح المضيف غير موثوق به بعد. اتصل بالمضيف مرة واحدة للتحقق منه، ثم حاول مرة أخرى."
+    "deployNewKey": "مفتاح المضيف غير موثوق به بعد. اتصل بالمضيف مرة واحدة للتحقق منه، ثم حاول مرة أخرى.",
+    "sectionGeneral": "عام",
+    "typedHere": "تم الإدخال هنا",
+    "referenceRequired": "اختر أو الصق مرجعًا للسرية"
   },
   "versionCheck": {
     "updateLinkLabel": "يتوفر تحديث. عرض ملاحظات الإصدار على GitHub"
   },
   "common": {
+    "actions": "الإجراءات",
     "showPassword": "إظهار كلمة المرور",
     "hidePassword": "إخفاء كلمة المرور",
     "scrollTabsLeft": "تمرير علامات التبويب لليسار",
@@ -267,17 +326,19 @@
     "noResults": "لم يتم العثور على نتائج",
     "sidebar": "الشريط الجانبي",
     "mobileSidebarDescription": "يعرض الشريط الجانبي للجوال.",
-    "toggleSidebar": "إظهار/إخفاء الشريط الجانبي",
-    "search": "بحث...",
+    "toggleSidebar": "تبديل الشريط الجانبي",
+    "search": "بحث",
     "new": "جديد",
     "docs": "التوثيق",
     "clear": "مسح",
     "moreActions": "إجراءات أخرى",
     "selectAll": "تحديد الكل",
     "selectRow": "تحديد الصف",
+    "selectGroup": "تحديد الكل في {{name}}",
     "resizeColumn": "تغيير حجم العمود",
     "next": "التالي",
-    "previous": "السابق"
+    "previous": "السابق",
+    "logout": "تسجيل الخروج"
   },
   "firstRun": {
     "label": "أول تشغيل",
@@ -285,7 +346,9 @@
     "hostTitle": "أضف مضيفك الأول",
     "hostText": "أضف الخادم الذي تريد الوصول إليه. يمكنك إضافة المزيد لاحقاً.",
     "import": "استيراد المضيفين",
-    "linkServer": "ربط خادم",
+    "linkServer": "ربط خادم بعيد",
+    "startLabel": "كيفية البدء",
+    "addHost": "إضافة مضيف",
     "doneTitle": "أنت جاهز تماماً",
     "doneText": "Termix جاهز للاستخدام.",
     "doneHint": "مضيفك الأول موجود في قائمة المضيفين.",
@@ -327,7 +390,9 @@
   "companion": {
     "close": "إغلاق اللوحة",
     "moveSide": "نقل اللوحة",
-    "resize": "تغيير حجم اللوحة"
+    "resize": "تغيير حجم اللوحة",
+    "resizeHint": "اسحب لتغيير الحجم. انقر نقرًا مزدوجًا لإعادة التعيين.",
+    "switch": "القائمة الجانبية"
   },
   "nav": {
     "home": "الرئيسية",
@@ -366,7 +431,8 @@
     "manage": "إدارة",
     "plugins": "الإضافات",
     "moveUp": "تحريك لأعلى",
-    "moveDown": "تحريك لأسفل"
+    "moveDown": "تحريك لأسفل",
+    "theme": "المظهر"
   },
   "hosts": {
     "hosts": "المضيفون",
@@ -426,10 +492,10 @@
     "editHostTooltip": "تعديل المضيف",
     "behavior": "السلوك",
     "scrollbackBuffer": "ذاكرة التخزين المؤقت للتمرير",
-    "sshAgentForwarding": "توجيه وكيل SSH",
+    "sshAgentForwarding": "إعادة توجيه وكيل SSH",
     "selectSnippet": "اختيار مقتطف",
     "forceKeyboardInteractive": "فرض التفاعل عبر لوحة المفاتيح",
-    "overrideCredentialUsername": "تجاوز اسم مستخدم بيانات الاعتماد",
+    "overrideCredentialUsername": "تجاوز اسم المستخدم في بيانات الاعتماد",
     "overrideCredentialUsernameDesc": "استخدم اسم المستخدم المحدد أعلاه بدلاً من اسم مستخدم بيانات الاعتماد",
     "externalUsernameHint": "استخدم $external.username لملء الاسم الذي سجلت الدخول به عبر SSO أو LDAP.",
     "jumpHostChain": "سلسلة مضيف القفز",
@@ -439,7 +505,7 @@
     "proxyNode": "عقدة الوكيل",
     "proxyType": "نوع الوكيل",
     "sudoPassword": "كلمة مرور Sudo",
-    "keepaliveInterval": "فترة الإبقاء على الاتصال (مللي ثانية)",
+    "keepaliveInterval": "فترة الحفاظ على الاتصال (مللي ثانية)",
     "environmentVariables": "متغيرات البيئة",
     "addVariable": "إضافة متغير",
     "docker": "Docker",
@@ -447,31 +513,31 @@
     "connect": "اتصال",
     "disconnect": "قطع الاتصال",
     "start": "بدء",
-    "enableStatusCheck": "تمكين فحص الحالة",
-    "enableMetrics": "تمكين المقاييس",
+    "enableStatusCheck": "تفعيل فحص الحالة",
+    "enableMetrics": "تفعيل المقاييس",
     "bulkUpdateFailed": "فشل التحديث الجماعي",
     "selectAll": "تحديد الكل",
     "deselectAll": "إلغاء تحديد الكل",
     "protocols": "البروتوكولات",
-    "secureShell": "Secure Shell",
+    "secureShell": "غلاف آمن",
     "addressIp": "العنوان / IP",
     "friendlyName": "الاسم المميز",
-    "folderAndAdvanced": "المجلد والمتقدم",
+    "folderAndAdvanced": "المجلد والخيارات المتقدمة",
     "showAdvancedSettings": "إظهار الإعدادات المتقدمة",
     "hideAdvancedSettings": "إخفاء الإعدادات المتقدمة",
     "privateNotes": "ملاحظات خاصة",
     "privateNotesPlaceholder": "تفاصيل حول هذا الخادم...",
     "pinToTop": "تثبيت في الأعلى",
     "pinToTopDesc": "إظهار هذا المضيف دائماً في أعلى القائمة",
-    "portKnockingSequence": "تسلسل نقرات المنفذ",
+    "portKnockingSequence": "تسلسل نقر المنفذ",
     "addKnockBtn": "إضافة نقر",
     "noPortKnocking": "لم يتم تكوين نقرات المنفذ.",
     "knockPort": "منفذ النقر",
     "protocol": "البروتوكول",
-    "delayAfterMs": "التأخير بعد (مللي ثانية)",
+    "delayAfterMs": "تأخير بعد (مللي ثانية)",
     "useSocks5Proxy": "استخدام وكيل SOCKS5",
     "useSocks5ProxyDesc": "توجيه الاتصال عبر خادم وكيل",
-    "connectionOrigin": "مصدر الاتصال",
+    "connectionOrigin": "أصل الاتصال",
     "connectionOriginDesc": "من أين ينشأ اتصال هذا المضيف. يتجاوز الإعداد الافتراضي العام لتطبيق سطح المكتب.",
     "connectionOriginDefault": "استخدام الافتراضي",
     "connectionOriginLocal": "هذا الجهاز (الشبكة المحلية)",
@@ -484,14 +550,14 @@
     "proxyChainMode": "سلسلة وكلاء",
     "you": "أنت",
     "jumpHostChainLabel": "سلسلة مضيف القفز",
-    "addJumpBtn": "إضافة قفز",
+    "addJumpBtn": "إضافة قفزة",
     "noJumpHosts": "لم يتم تكوين مضيفات القفز.",
     "selectAServer": "اختر خادمًا...",
     "sshPort": "منفذ SSH",
     "authMethod": "طريقة المصادقة",
     "authenticationMethod": "طريقة المصادقة",
     "authenticationMethodDesc": "اختر الطريقة الوحيدة التي سيستخدمها Termix لمصادقة اتصال SSH هذا. لن يتم تجربة الطرق الأخرى تلقائيًا.",
-    "storedCredential": "بيانات اعتماد محفوظة",
+    "storedCredential": "بيانات الاعتماد المخزنة",
     "selectACredential": "اختر بيانات اعتماد...",
     "keyTypeLabel": "نوع المفتاح",
     "keyTypeAuto": "الكشف التلقائي",
@@ -508,7 +574,7 @@
     "agentLabel": "وكيل SSH",
     "agentDesc": "المصادقة باستخدام وكيل SSH يعمل على خادم Termix (Bitwarden، 1Password، gpg-agent، KeeAgent، ssh-agent). يجب أن يعمل الوكيل على الجهاز الذي يستضيف Termix.",
     "agentAuthenticationDesc": "استخدام المفاتيح من وكيل SSH لمصادقة هذا الاتصال. اترك مسار المقبس فارغًا لاستخدام SSH_AUTH_SOCK.",
-    "agentSocketPathLabel": "مسار مقبس الوكيل",
+    "agentSocketPathLabel": "مسار مأخذ الوكيل",
     "agentSocketPathPlaceholder": "اتركه فارغًا لاستخدام SSH_AUTH_SOCK",
     "agentSocketPathHint": "اتركه فارغًا للكشف التلقائي من متغير البيئة SSH_AUTH_SOCK، أو أدخل مسار مقبس مخصص (مثل /run/user/1000/gnupg/S.gpg-agent.ssh).",
     "agentIdentityLabel": "هوية الوكيل (المفتاح العام)",
@@ -521,7 +587,7 @@
     "allowLegacyAlgorithmsLabel": "السماح بالخوارزميات القديمة",
     "allowLegacyAlgorithmsDesc": "تفعيل خوارزميات SSH التي تم إيقافها (ssh-dss، ssh-rsa، diffie-hellman-group1-sha1، hmac-md5، 3des-cbc) للاتصال بالأجهزة القديمة التي لا يمكن ترقيةها.",
     "insecure": "غير آمن",
-    "syntaxHighlightingCategories": "تصنيفات التمييز اللوني",
+    "syntaxHighlightingCategories": "تسليط الضوء على الفئات",
     "syntaxHighlightingCategoriesDesc": "اختر أنواع المحتوى التي تريد تمييزها بالألوان",
     "sshAgentForwardingLabel": "توجيه وكيل SSH",
     "sshAgentForwardingShortDesc": "السماح لهذا المضيف البعيد باستخدام وكيل SSH المحلي لديك للاتصالات اللاحقة. هذا غير مطلوب للمصادقة عبر الوكيل.",
@@ -532,7 +598,7 @@
     "addVariableBtn": "إضافة متغير",
     "noEnvVars": "لم يتم تكوين متغيرات البيئة.",
     "keepaliveIntervalLabel": "فترة الحفاظ على الاتصال (بالثواني)",
-    "maxKeepaliveMisses": "الحد الأقصى لفترات الفشل في الحفاظ على الاتصال",
+    "maxKeepaliveMisses": "الحد الأقصى لفترات عدم الاستجابة",
     "sameHost": "هذا المضيف (نفق مباشر)",
     "statusChecksLabel": "فحوصات الحالة",
     "enableStatusChecks": "تفعيل فحوصات الحالة",
@@ -541,7 +607,7 @@
     "useGlobalIntervalDesc": "التجاوز باستخدام فترة فحص الحالة العامة للسيرفر",
     "checkIntervalS": "فترة الفحص (ثانية)",
     "checkIntervalDesc": "الثواني بين كل نبضة اتصال",
-    "cpuUsageLabel": "استخدام المعالج",
+    "cpuUsageLabel": "استخدام وحدة المعالجة المركزية",
     "cpuUsageDesc": "نسبة استخدام المعالج، متوسطات الحمل، الرسم البياني المصغر",
     "memoryLabel": "استخدام الذاكرة",
     "memoryDesc": "استخدام ذاكرة الوصول العشوائي، الذاكرة المؤقتة، الذاكرة المبدلة",
@@ -598,7 +664,7 @@
     "deleteSelected": "حذف",
     "exitSelection": "خروج من التحديد",
     "collapseBtn": "طي",
-    "importExportBtn": "استيراد / تصدير",
+    "importExportBtn": "الاستيراد والتصدير",
     "hostStatusesRefreshed": "تم تحديث حالات المضيفين",
     "failedToRefreshHosts": "فشل تحديث المضيفين",
     "movedHostTo": "تم نقل {{host}} إلى \"{{folder}}\"",
@@ -607,7 +673,7 @@
     "failedToDeleteFolder": "فشل حذف المجلد",
     "deleteAllInFolder": "هل تريد حذف جميع المضيفين في \"{{name}}\"؟ لا يمكن التراجع عن هذا الإجراء.",
     "folderPickerPlaceholder": "بدون مجلد",
-    "folderPickerSearch": "البحث أو الإنشاء (استخدم / للمجلدات الفرعية)...",
+    "folderPickerSearch": "البحث أو الإنشاء (استخدم / للمجلدات الفرعية)",
     "folderPickerNone": "بدون مجلد",
     "folderPickerCreate": "إنشاء \"{{path}}\"",
     "folderPickerEmpty": "لا توجد مجلدات مطابقة",
@@ -615,7 +681,7 @@
     "useFolderInstead": "استخدم المجلد بدلاً من ذلك",
     "useParentHostInstead": "استخدم المضيف الرئيسي بدلاً من ذلك",
     "parentHostPickerPlaceholder": "بدون مضيف رئيسي",
-    "parentHostPickerSearch": "البحث في المضيفين...",
+    "parentHostPickerSearch": "البحث في المضيفين",
     "parentHostPickerNone": "بدون مضيف رئيسي",
     "parentHostPickerEmpty": "لا توجد مضيفين مطابقة",
     "collapseSubHosts": "طي المضيفين الفرعيين",
@@ -636,6 +702,7 @@
     "folderNestingHint": "استخدم / لفصل المستويات وإنشاء مجلدات متداخلة.",
     "folderNameDuplicate": "يوجد بالفعل مجلد بهذا الاسم هنا.",
     "folderColor": "اللون",
+    "folderAccentColor": "لون التمييز",
     "folderIcon": "الأيقونة",
     "folderCredential": "بيانات الاعتماد",
     "folderCredentialNone": "لم يتم تعيين بيانات اعتماد",
@@ -645,7 +712,7 @@
     "createFolderButton": "إنشاء مجلد",
     "saveFolderButton": "حفظ المجلد",
     "cancel": "إلغاء",
-    "iconSearchPlaceholder": "البحث عن أيقونات...",
+    "iconSearchPlaceholder": "البحث في الأيقونات",
     "openAllSessions": "فتح جميع الجلسات",
     "editFolder": "تعديل المجلد",
     "deleteFolder": "حذف المجلد",
@@ -679,8 +746,6 @@
     "customizeSidebarDescription": "اختر كيف تبدو قائمة الأجهزة وتتصرف.",
     "customizeDensityTitle": "الكثافة",
     "customizeBehaviorTitle": "السلوك",
-    "connectBarTitle": "شريط الاتصال",
-    "connectBarDesc": "اختر الإجراءات التي تظهر كأزرار على الجهاز. تظل كل الإجراءات في قائمة الجهاز.",
     "customizeSortHint": "ترتيب الفرز والتجميع موجود في قوائم الفرز والتجميع في شريط الأدوات.",
     "densityComfortableDesc": "تفاصيل أكثر لكل جهاز: العنوان، الوسوم، واستخدام الموارد.",
     "densityCompactDesc": "سطر واحد لكل جهاز، للقوائم الأطول.",
@@ -690,12 +755,6 @@
     "displayDensityCompact": "مضغوط",
     "displayShowTags": "إظهار الوسوم",
     "displayTrayOnClick": "فتح الإجراءات عند النقر (بدلاً من التمرير)",
-    "actionsVisibility": "عرض إجراءات الجهاز",
-    "actionsVisibilityDesc": "اختر متى تتوسع إجراءات الجهاز. حدد النقر لاستعادة سلوك التوسيع بالنقر السابق.",
-    "actionsAlways": "مرئي دائماً",
-    "actionsOnly": "الاتصال فقط، الباقي عند النقر",
-    "actionsHover": "إظهار عند التمرير",
-    "actionsClick": "انقر للتوسيع/الطي",
     "openOnDoubleClick": "الفتح عند النقر المزدوج",
     "openOnDoubleClickDesc": "تطلب نقرًا مزدوجًا لفتح جلسة الجهاز بدلاً من نقر واحد",
     "closeOnOpen": "إخفاء الشريط الجانبي بعد الفتح",
@@ -730,7 +789,7 @@
     "remoteDesktopUrlCopied": "تم نسخ عنوان URL لسطح المكتب البعيد",
     "expandActions": "توسيع الإجراءات",
     "collapseActions": "طي الإجراءات",
-    "cloneHostAction": "استنساخ الجهاز",
+    "cloneHostAction": "استنساخ المضيف",
     "copyAddress": "نسخ العنوان",
     "copyLink": "نسخ الرابط",
     "deleteCredentialConfirm": "حذف بيانات الاعتماد \"{{name}}\"؟",
@@ -756,7 +815,7 @@
     "publicKeyCopied": "تم نسخ المفتاح العام",
     "keyPairGenerated": "تم إنشاء زوج مفاتيح {{label}}",
     "failedToGenerateKeyPair": "فشل في إنشاء زوج المفاتيح",
-    "searchHostsPlaceholder": "البحث عن الأجهزة، العناوين، الوسوم...",
+    "searchHostsPlaceholder": "البحث في المضيفين، العناوين، الوسوم",
     "refreshBtn": "تحديث",
     "addTag": "إضافة وسوم...",
     "deleteConfirmBtn": "حذف",
@@ -777,7 +836,7 @@
     "generateFromPrivateKey": "إنشاء من المفتاح الخاص",
     "refreshBtn2": "تحديث",
     "exitSelectionTitle": "خروج من التحديد",
-    "addHostBtn2": "إضافة جهاز",
+    "addHostBtn2": "إضافة مضيف",
     "addCredentialBtn2": "إضافة بيانات اعتماد",
     "checkingHostStatuses": "جاري التحقق من حالات المضيفين...",
     "pinnedSection": "مثبّتة",
@@ -822,18 +881,18 @@
     "noHostsYetHint": "أضف خادمًا لفتح المحطات الطرفية، وتصفح الملفات، وعرض المقاييس.",
     "noHostsMatchSearch": "لا توجد مضيفين تطابق بحثك",
     "noHostSelected": "اختر مضيفًا لفتح هذا.",
-    "searchHosts": "البحث عن المضيفين...",
+    "searchHosts": "البحث في المضيفين",
     "sortHosts": "ترتيب المضيفين",
     "sortDefault": "الترتيب الافتراضي",
     "sortNameAsc": "الاسم (أ → ي)",
     "sortNameDesc": "الاسم (ي → أ)",
     "sortIpAsc": "عنوان IP (تصاعدي)",
     "sortIpDesc": "عنوان IP (تنازلي)",
-    "sortOnlineFirst": "متصل أولاً",
-    "sortOfflineFirst": "غير متصل أولاً",
+    "sortOnlineFirst": "المتصلون أولاً",
+    "sortOfflineFirst": "غير المتصلين أولاً",
     "sortManual": "يدوي (اسحب لإعادة الترتيب)",
-    "sortPinnedFirst": "المثبّتة أولاً",
-    "filterHosts": "تصفية المضيفين",
+    "sortPinnedFirst": "المثبتون أولاً",
+    "filterHosts": "تصفية الأجهزة",
     "filterClearAll": "مسح الفلاتر",
     "filterStatusGroup": "الحالة",
     "filterOnline": "متصل",
@@ -847,9 +906,9 @@
     "filterProtocolGroup": "البروتوكول",
     "filterProtocolSsh": "SSH",
     "filterTagsGroup": "الوسوم",
-    "editHostAction": "تعديل المضيف",
+    "editHostAction": "تعديل الجهاز",
     "moreOptions": "المزيد من الخيارات",
-    "shareHost": "مشاركة المضيف",
+    "shareHost": "مشاركة الجهاز",
     "shareHostTitle": "مشاركة: {{name}}",
     "shareFolder": "مشاركة المجلد",
     "shareFolderTitle": "مشاركة المجلد: {{name}}",
@@ -865,7 +924,7 @@
       "shareWithSection": "مشاركة مع",
       "usersTab": "المستخدمون",
       "rolesTab": "الأدوار",
-      "searchPlaceholder": "البحث عن مستخدمين أو أدوار...",
+      "searchPlaceholder": "البحث عن المستخدمين أو الأدوار",
       "noMatches": "لم يتم العثور على نتائج",
       "permissionLevelLabel": "مستوى الصلاحية",
       "levels": {
@@ -941,12 +1000,6 @@
     "arrangeUnlockedSwitchedToManual": "تم التبديل إلى الترتيب اليدوي حتى يبقى ترتيبك كما هو",
     "dragToRearrange": "اسحب لإعادة الترتيب",
     "arrangeUnlocked": "فك القفل للسحب وإعادة الترتيب",
-    "webUiBindHostUnreachable": "لا يمكن للمتصفح الوصول إلى 127.0.0.1 على الجهاز الذي يعمل عليه Termix، لذا لن يتم تحميل هذا النهاية. استخدم عنوانًا يجيب عليه الجهاز، مثل 0.0.0.0.",
-    "webUiBindHostSharesSessionCookie": "من هذا المتصفح، سيتم الوصول إلى التوجيه من خلال نفس اسم المضيف الذي يتم تقديم Termix منه، لذا ستتلقى الخدمة الموجهة جلسة Termix الخاصة بك. تتجاهل ملفات تعريف الارتباط المنفذ. هذه النهاية ترفض الفتح هنا؛ تعمل من تطبيق Termix المكتبي، أو عند فتح Termix على localhost.",
-    "webUiErrorLabelRequired": "النهاية {{row}} تحتاج إلى تسمية.",
-    "webUiErrorLabelDuplicate": "كل نهاية تحتاج إلى اسم مختلف.",
-    "webUiErrorPortRange": "النهاية {{row}} تحتاج إلى منفذ بين 1 و 65535.",
-    "webUiErrorPathInvalid": "النهاية {{row}} لها مسار غير صالح. استخدم مسارًا مثل /admin.",
     "copyViewUrlAction": "نسخ رابط {{name}}",
     "filterAuthAgent": "وكيل SSH",
     "authTypeNeedsPlugin": "يستخدم هذا المضيف {{type}}، والذي يحتاج إلى {{plugin}}. إنه معطل على هذا الخادم.",
@@ -962,8 +1015,8 @@
     "sudoPasswordDesc": "يستخدم عندما يملأ الطرف الأوامر sudo، ومن قبل الإضافات التي تشغل الأوامر مع sudo.",
     "editorCancel": "إلغاء",
     "editorSaving": "جارٍ الحفظ...",
-    "editorUpdate": "تحديث المضيف",
-    "editorAdd": "إضافة مضيف",
+    "editorUpdate": "تحديث الجهاز",
+    "editorAdd": "إضافة جهاز",
     "speedSearch": "البحث عن المضيفين. مفاتيح الأسهم للاختيار، Enter للاتصال، Esc للإغلاق",
     "speedSearchList": "قائمة المضيفين. اكتب أو اضغط / للبحث.",
     "openFromLink": {
@@ -1008,6 +1061,8 @@
     "dropHere": "إسقاط للعرض هنا",
     "paneActions": "إجراءات اللوحة",
     "dividerHint": "اسحب لتغيير الحجم. انقر نقرًا مزدوجًا لتسوية الأحجام.",
+    "resize": "تغيير حجم الألواح",
+    "paneTools": "أدوات في اللوح {{index}}",
     "shortcuts": "الاختصارات",
     "shortcutNavigate": "التنقل بين اللوحات",
     "presets": {
@@ -1041,7 +1096,12 @@
     "connectionLogEmpty": "لا توجد سجلات اتصال بعد",
     "connectionLogWaiting": "في انتظار سجلات الاتصال...",
     "connectionLogCopied": "تم نسخ سجلات الاتصال إلى الحافظة",
-    "connectionLogCopyFailed": "فشل في نسخ السجلات إلى الحافظة"
+    "connectionLogCopyFailed": "فشل في نسخ السجلات إلى الحافظة",
+    "browserCheckRequired": "مطلوب فحص المتصفح",
+    "browserCheckDescription": "يرغب هذا الجهاز في إعادة تسجيل الدخول عبر متصفحك قبل الاتصال.",
+    "browserCheckOpen": "فتح رابط تسجيل الدخول",
+    "browserCheckWaiting": "في انتظار الفحص في متصفحك",
+    "browserCheckTimeout": "انتهت مهلة فحص المتصفح. حاول مرة أخرى."
   },
   "cardGrid": {
     "dragToMove": "اسحب للتحريك",
@@ -1061,9 +1121,10 @@
       "title": "تحقق من هويتك",
       "description": "أثبت عامل المصادقة الثاني للمتابعة.",
       "noFactor": "لم تقم بإعداد عامل مصادقة ثانٍ. أضف واحدًا في الإعدادات، ثم حاول مرة أخرى.",
-      "failed": "لم ينجح ذلك. حاول مرة أخرى."
+      "failed": "لم ينجح ذلك. حاول مرة أخرى.",
+      "connect": "أثبت عامل المصادقة الثاني للاتصال بهذا الجهاز."
     },
-    "tagline": "اتصل بخوادمك الخاصة وأدرها من المتصفح، سطح المكتب، والهاتف.",
+    "tagline": "اتصل بأجهزتك وأدرها من الويب وسطح المكتب والهاتف.",
     "loginTitle": "مرحبًا بعودتك",
     "registerTitle": "إنشاء حساب",
     "forgotPassword": "نسيت كلمة المرور؟",
@@ -1102,7 +1163,7 @@
     "resetCodeDesc": "أدخل اسم المستخدم لتلقي رمز إعادة تعيين كلمة المرور. سيظهر الرمز في سجلات حاوية Docker.",
     "resetCode": "رمز إعادة التعيين",
     "verifyCodeButton": "تحقق من الرمز",
-    "newPassword": "كلمة المرور الجديدة",
+    "newPassword": "كلمة مرور جديدة",
     "confirmNewPassword": "تأكيد كلمة المرور",
     "signUp": "إنشاء حساب",
     "loadingServer": "جارٍ تحميل الخادم...",
@@ -1159,11 +1220,17 @@
     "secondFactorText": "أثبت أنك أنت باستخدام عامل المصادقة الثاني.",
     "secondFactorChoice": "عامل المصادقة الثاني",
     "recoveryCodeHint": "فقدت جهازك؟ أدخل رمز الاسترداد بدلاً من ذلك.",
-    "resetCodeSent": "إذا كان الحساب موجوداً، فسيظهر رمز إعادة التعيين الآن في سجل الخادم."
+    "resetCodeSent": "إذا كان الحساب موجوداً، فسيظهر رمز إعادة التعيين الآن في سجل الخادم.",
+    "idle": {
+      "title": "هل لا تزال هنا؟",
+      "body": "سيتم تسجيل خروجك خلال {{seconds}} ثانية بسبب عدم النشاط.",
+      "signOut": "تسجيل الخروج",
+      "stay": "البقاء مسجلًا"
+    }
   },
   "hostKey": {
-    "verifyNewHost": "التحقق من مفتاح مضيف SSH",
-    "keyChangedWarning": "تغير مفتاح مضيف SSH",
+    "verifyNewHost": "التحقق من مفتاح جهاز SSH",
+    "keyChangedWarning": "تغير مفتاح جهاز SSH",
     "firstConnectionTitle": "أول اتصال بهذا المضيف",
     "firstConnectionDescription": "لا يمكن التحقق من صحة هذا المضيف. تأكد من تطابق البصمة مع ما تتوقعه.",
     "keyChangedDescription": "تغير مفتاح المضيف لهذا الخادم منذ اتصالك الأخير. قد يشير ذلك إلى مشكلة أمنية.",
@@ -1225,7 +1292,6 @@
     "enterPassword": "أدخل كلمة المرور الخاصة بك",
     "credentialName": "مثال: مفتاح SSH للإنتاج",
     "hostAddress": "10.0.0.1 أو example.com",
-    "hostName": "مثال: خادم الويب للإنتاج",
     "optionalDetails": "تفاصيل اختيارية...",
     "sshUsername": "مثل: root أو deploy"
   },
@@ -1271,18 +1337,22 @@
       "remove": "إزالة"
     },
     "fleet": {
+      "activeTerminals": "الطرفيات النشطة: {{total}}",
+      "terminals": "الطرفيات",
+      "version": "الإصدار",
+      "uptime": "وقت التشغيل",
+      "database": "قاعدة البيانات",
+      "ok": "حسنًا",
+      "error": "خطأ",
       "online": "متصل",
       "offline": "غير متصل",
-      "cpuHot": "نقاط حرارة المعالج",
-      "memoryHot": "نقاط حرارة الذاكرة",
-      "calm": "لا يوجد فوق 75%",
       "up": "متصل منذ {{time}}",
       "databaseOk": "قاعدة البيانات سليمة",
       "databaseError": "خطأ في قاعدة البيانات"
     }
   },
   "dashboardTab": {
-    "stable": "مستقر",
+    "stable": "إصدار مستقر",
     "hostCount_zero": "لا يوجد مضيف",
     "hostCount_one": "مضيف واحد",
     "hostCount_two": "مضيفان",
@@ -1389,14 +1459,15 @@
     "allowRegistrationDesc": "اسمح للمستخدمين الجدد بالتسجيل الذاتي باستخدام اسم مستخدم وكلمة مرور",
     "apiKeyDeleteFailed": "فشل حذف مفتاح API",
     "apiKeyNoExpiry": "بدون انتهاء",
-    "apiKeysDocsLink": "عرض التوثيق",
     "approveUser": "موافقة",
     "assignRoleFailed": "فشل في تعيين الدور",
     "auditLogClearFilters": "مسح الفلاتر",
     "auditLogEmpty": "لم يتم العثور على إدخالات في سجل التدقيق",
     "auditLogFailed": "فشل",
     "auditLogFilterAction": "الإجراء",
-    "auditLogFilterAll": "الكل",
+    "auditLogAnyAction": "أي إجراء",
+    "auditLogAnyResource": "أي مورد",
+    "auditLogAnyStatus": "أي حالة",
     "auditLogFilterFrom": "من",
     "auditLogFilterResourceType": "نوع المورد",
     "auditLogFilterStatus": "الحالة",
@@ -1411,11 +1482,11 @@
     "changeHeld": "هذا التغيير ينتظر {{minutes}} دقيقة حتى يتمكن المسؤولون الآخرون من رؤيته.",
     "connectToHost": "اتصال",
     "createKey": "إنشاء مفتاح",
-    "createRole": "إنشاء",
+    "createRole": "إضافة دور",
     "createRoleFailed": "فشل إنشاء الدور",
     "createRoleRequired": "الاسم واسم العرض مطلوبان",
     "createRoleSuccess": "تم إنشاء الدور \"{{name}}\"",
-    "createUser": "إنشاء",
+    "createUser": "إضافة مستخدم",
     "createUserDesc": "إنشاء حساب محلي جديد.",
     "createUserEnterUsername": "أدخل اسم المستخدم",
     "createUserFailed": "فشل في إنشاء المستخدم",
@@ -1509,7 +1580,7 @@
     "logLevel": "مستوى السجل",
     "logLevelUpdateFailed": "فشل في تحديث مستوى السجل",
     "manageApiKeys": "مفاتيح API",
-    "manageEditorBack": "العودة إلى بيانات {{username}}",
+    "managingUserData": "إدارة بيانات {{username}}",
     "manageTabAccess": "الوصول",
     "manageTabAccount": "الحساب",
     "manageTabCredentials": "بيانات الاعتماد",
@@ -1556,11 +1627,11 @@
     "revokeSessionsFailed": "فشل في إلغاء الجلسات",
     "revokedBadge": "ملغى",
     "roleDescription": "الوصف",
-    "roleDisplayName": "اسم العرض",
+    "roleDisplayName": "الاسم المعروض",
     "roleDisplayNamePlaceholder": "مطور",
     "roleName": "الاسم",
     "roleNamePlaceholder": "مطور",
-    "searchUsers": "البحث عن المستخدمين...",
+    "searchUsers": "البحث عن المستخدمين",
     "secondFactorAfterExternalLogin": "اطلب عاملًا ثانيًا بعد تسجيلات الدخول الخارجية (SSO، GitHub، Google، LDAP)",
     "secondFactorAfterExternalLoginDesc": "عند الإيقاف، يُطلب عامل المصادقة الثاني المسجل فقط بعد تسجيل الدخول بكلمة المرور وطرق تسجيل الدخول المحلية الأخرى، كما كان من قبل. عند التفعيل، يُطلب بعد كل طريقة تسجيل دخول، بما في ذلك SSO و LDAP.",
     "secondFactorUnavailable": "غير متاح",
@@ -1586,9 +1657,7 @@
     "signupApproval": "الموافقة على حسابات SSO الجديدة",
     "signupApprovalDesc": "ينتظر الشخص الذي يسجل الدخول عبر SSO أو LDAP لأول مرة حتى يوافق المسؤول على الحساب.",
     "sslCertExpiresAt": "تنتهي في {{date}}",
-    "sslDescription": "الشهادة التي يقدمها Termix عبر HTTPS. قم برفع شهادتك الخاصة هنا، أو احصل على شهادة من Let's Encrypt وتجديدها في قسم شهادات ACME.",
-    "sslDocsLink": "عرض وثائق SSL",
-    "sslInfoNote": "بعد إصدار أو رفع شهادة، سيقوم Termix تلقائياً بتمكين HTTPS على SSL_PORT (الافتراضي 8443) بالإضافة إلى منفذ HTTP الحالي. تأكد من أن هذا المنفذ منشور/مُعرّف لهذا الحاوية حتى يمكن الوصول إليه.",
+    "sslDescription": "الشهادة التي يقدمها Termix عبر HTTPS.",
     "sslIssuer": "صدرت بواسطة {{issuer}}",
     "sslManualCert": "الشهادة (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1596,20 +1665,20 @@
     "sslManualKey": "المفتاح الخاص (PEM)",
     "sslManualKeyPlaceholder": "-----BEGIN PRIVATE KEY-----",
     "sslManualRequiresFields": "الشهادة والمفتاح الخاص مطلوبان",
-    "sslManualUpload": "رفع وتثبيت الشهادة",
+    "sslManualUpload": "تحميل وتثبيت الشهادة",
     "sslManualUploadFailed": "فشل رفع الشهادة",
     "sslManualUploadLoading": "جارٍ رفع الشهادة...",
     "sslManualUploadSuccess": "تم رفع الشهادة وتثبيتها بنجاح",
     "sslNames": "تغطي {{names}}",
-    "sslNotRenewed": "لا يوجد ما يجدد هذا الشهادة. ستنتهي صلاحيتها في {{date}}. فعّل التجديد التلقائي في قسم شهادات ACME، أو ارفع شهادة جديدة قبل ذلك.",
+    "sslNotRenewed": "لا يوجد ما يجدد هذه الشهادة. تنتهي صلاحيته في {{date}}.",
     "sslRenewedBy": "تم التجديد تلقائياً بواسطة {{plugin}}",
     "sslSelfSigned": "شهادة موقعة ذاتياً أنشأها Termix. ستظهر تحذيرات في المتصفحات.",
-    "systemBadge": "نظام",
-    "unlinkAccount": "إلغاء ربط تسجيل الدخول الخارجي",
+    "systemBadge": "النظام",
+    "unlinkAccount": "فك ارتباط تسجيل الدخول الخارجي",
     "unlinkAccountDesc": "إزالة تسجيل الدخول الخارجي من {{username}}. لن يتمكن من تسجيل الدخول إلا باستخدام كلمة المرور الخاصة به.",
     "unlinkAccountFailed": "فشل في إلغاء ربط تسجيل الدخول الخارجي",
     "unlinkAccountSuccess": "تم إلغاء ربط تسجيل الدخول الخارجي",
-    "unlinkAccountTitle": "إلغاء ربط تسجيل الدخول الخارجي",
+    "unlinkAccountTitle": "فك ارتباط تسجيل الدخول الخارجي",
     "unlinkAccountWarning": "سيؤدي هذا إلى إزالة تسجيل الدخول الخارجي من هذا الحساب. يجب أن يكون للمستخدم كلمة مرور مضبوطة ليتمكن من الاستمرار في تسجيل الدخول.",
     "updateAdminStatusFailed": "فشل في تحديث حالة المسؤول",
     "updateNotificationEndpointsFailed": "فشل تحديث قائمة السماح بنقاط نهاية الإشعارات",
@@ -1705,7 +1774,20 @@
     "defaultThemeHint": "المظهر الذي يراه المستخدمون حتى يختاروا مظهرهم الخاص.",
     "theme": {
       "dark": "داكن",
-      "light": "فاتح"
+      "light": "فاتح",
+      "catppuccin": "Catppuccin",
+      "dracula": "Dracula",
+      "gruvbox": "Gruvbox",
+      "nord": "Nord",
+      "one-dark": "One Dark",
+      "solarized": "Solarized",
+      "tokyo-night": "Tokyo Night",
+      "high-contrast-dark": "تباين عالي داكن",
+      "high-contrast-light": "تباين عالي فاتح",
+      "colorblind-dark": "داكن لعمى الألوان",
+      "colorblind-light": "فاتح لعمى الألوان",
+      "original-dark": "أصلي داكن",
+      "original-light": "أصلي فاتح"
     }
   },
   "themeEditor": {
@@ -1719,7 +1801,6 @@
     },
     "import": "استيراد",
     "export": "تصدير",
-    "reset": "إعادة تعيين",
     "resetAll": "إعادة تعيين الكل",
     "range": "{{use}} (من {{min}} إلى {{max}})",
     "lowContrast": "{{fg}} على {{bg}} صعب القراءة (نسبة {{ratio}} إلى 1، مطلوب 4.5)",
@@ -1729,15 +1810,20 @@
       "not-json": "الملف ليس ملف مظهر",
       "not-object": "الملف ليس ملف مظهر",
       "bad-format": "الملف ليس ملف مظهر",
-      "newer-format": "الملف من إصدار أحدث من Termix"
+      "newer-format": "الملف من إصدار أحدث من Termix",
+      "bad-url": "أدخل عنوان http أو https عامًا",
+      "fetch-failed": "تعذر قراءة العنوان"
     },
+    "importUrl": "استيراد من عنوان URL",
+    "importUrlLabel": "عنوان ملف السمة",
+    "importUrlGo": "استيراد",
     "groups": {
       "colors": "الألوان",
       "lines": "الخطوط",
       "corners": "الزوايا",
       "spacing": "التباعد",
       "sizes": "الأحجام",
-      "type": "النوع",
+      "type": "الخطوط والنص",
       "shadows": "الظلال"
     },
     "tokens": {
@@ -1797,7 +1883,43 @@
       "weight-strong": "وزن قوي: الأزرار الرئيسية والعناوين",
       "line-height": "ارتفاع السطر",
       "shadow-menu": "القوائم والنوافذ المنبثقة والنصائح",
-      "shadow-dialog": "الحوارات"
+      "shadow-dialog": "الحوارات",
+      "field": "حقول الإدخال والقوائم ومناطق النص",
+      "group": "أشرطة المجلدات المفتوحة والصفوف المخططة"
+    },
+    "title": "محرر السمات",
+    "theme": "المظهر",
+    "preview": "معاينة",
+    "search": "البحث في الإعدادات",
+    "noMatch": "لا توجد إعدادات مطابقة",
+    "changed": "تم التغيير",
+    "changedCount_zero": "لم يتم تغيير أي إعداد",
+    "changedCount_one": "تم تغيير إعداد واحد",
+    "changedCount_two": "تم تغيير إعدادين",
+    "changedCount_few": "تم تغيير {{count}} إعدادات",
+    "changedCount_many": "تم تغيير {{count}} إعداداً",
+    "changedCount_other": "تم تغيير {{count}} إعداد",
+    "resetToken": "إعادة تعيين {{name}}",
+    "lowContrastCount_zero": "لا توجد أزواج ألوان صعبة القراءة",
+    "lowContrastCount_one": "زوج ألوان واحد صعب القراءة",
+    "lowContrastCount_two": "زوجا ألوان صعبان القراءة",
+    "lowContrastCount_few": "{{count}} أزواج ألوان صعبة القراءة",
+    "lowContrastCount_many": "{{count}} زوجاً من الألوان صعب القراءة",
+    "lowContrastCount_other": "{{count}} زوج ألوان صعب القراءة",
+    "sample": {
+      "main": "حفظ",
+      "normal": "إلغاء",
+      "danger": "حذف",
+      "field": "حقل نصي",
+      "on": "مفعّل",
+      "link": "رابط",
+      "row": "صفحة في القائمة",
+      "selected": "صفحة محددة",
+      "ok": "يعمل",
+      "warn": "بطيء",
+      "error": "متوقف",
+      "meter": "استخدام القرص",
+      "dim": "نص باهت للإرشادات"
     }
   },
   "plugins": {
@@ -2013,8 +2135,7 @@
         "installed": "مثبتة",
         "browse": "تصفح",
         "updates": "التحديثات",
-        "registries": "السجلات",
-        "afterUpdate": "بعد التحديث"
+        "registries": "السجلات"
       },
       "status": {
         "summary": "{{installed}} مثبتة، {{running}} تعمل",
@@ -2308,6 +2429,14 @@
       "addsToTermix": "يضيف إلى Termix",
       "addsToTermixHint": "إلغاء التثبيت سيؤدي إلى إزالة كل هذه العناصر.",
       "noServerAccess": "لا يوجد وصول إلى خوادمك",
+      "recoveryBadge": {
+        "back": "تمت الاستعادة عند الترقية",
+        "off": "بقي معطلاً عند الترقية",
+        "failed": "فشل الاستعادة",
+        "waiting": "في انتظار الاستعادة",
+        "retired": "تم إيقافه عند الترقية"
+      },
+      "recoverySummary": "بعد التحديث | عاد {{restored}}، فشل {{failed}}",
       "searchInstalled": "البحث في المثبتة",
       "searchPlugins": "البحث في الإضافات",
       "nothingMatches": "لا شيء يطابق ذلك.",
@@ -2342,6 +2471,7 @@
         "communityHint": "إضافات من صنع أشخاص آخرين. يتم التحقق من كل إصدار بواسطة شخص وبفحوصات آلية قبل إدراجها.",
         "communityConfirmTitle": "تفعيل إضافات المجتمع؟",
         "communityConfirmBody": "إضافات المجتمع من صنع أشخاص آخرين، وليس فريق Termix. يتم التحقق من كل إصدار بواسطة شخص وبفحوصات آلية قبل إدراجها، لكن قد تمر أخطاء. ثبّت فقط الإضافات التي تثق بها وتحقق مما تطلبه كل واحدة.",
+        "keepOff": "ابق معطلاً",
         "communityConfirm": "تفعيل",
         "communityBadge": "المجتمع",
         "communityBadgeHint": "من سجل المجتمع. من صنع أشخاص آخرين وتمت مراجعته قبل إدراجه.",
@@ -2473,8 +2603,8 @@
         "stopsWhenIdle": "يتوقف عند الخمول"
       },
       "afterUpdate": {
-        "intro": "جاء Termix {{version}} مع إضافات. هذا الإصدار لا يأتي مع أي منها. الإضافات التي استخدمتها ستعود تلقائياً، والباقي سيبقى معطلاً. لم يتم حذف أي شيء.",
-        "introNoVersion": "الإصدارات الأقدم من Termix كانت تأتي مع إضافات. هذا الإصدار لا يأتي مع أي منها. الإضافات التي استخدمتها ستعود تلقائياً، والباقي سيبقى معطلاً. لم يتم حذف أي شيء.",
+        "title": "بعد التحديث",
+        "retirementIntro": "نقوم بإيقاف الإضافات الرسمية للتركيز على جعل Termix أكثر موثوقية. إليك ما تغير لإضافاتك.",
         "failed": "تعذر العودة",
         "failedHint": "أعد المحاولة بعد إصلاح السبب أدناه.",
         "waiting": "جارٍ العودة",
@@ -2534,6 +2664,17 @@
     "framesFailed_many": "{{count}} إضافة لم تستطع التحميل، لذا تم إخفاء أجزائها: {{names}}",
     "framesFailed_other": "{{count}} إضافة لم تستطع التحميل، لذا تم إخفاء أجزائها: {{names}}",
     "framesFailedReload": "إعادة تحميل"
+  },
+  "communityThemes": {
+    "title": "سمات المجتمع",
+    "hint": "سمات شاركها آخرون، ومراجعة في Termix-Registry.",
+    "search": "البحث في السمات",
+    "apply": "تطبيق",
+    "applied": "تم التطبيق",
+    "useAsOwn": "استخدم كسمتي الخاصة",
+    "copied": "{{name}} أصبحت الآن سميتك الخاصة",
+    "none": "لم يتم العثور على سمات.",
+    "unreachable": "لا يمكن الوصول إلى سمات المجتمع."
   },
   "settings": {
     "secretSet": "تم التعيين",
@@ -2629,12 +2770,12 @@
       "keyRevokeFailed": "فشل إلغاء مفتاح API",
       "keyRevoked": "تم إلغاء مفتاح API \"{{name}}\"",
       "linkedTo": "تم تسجيل الدخول إلى {{server}}",
-      "methodDual": "المصادقة المزدوجة",
+      "methodDual": "المصادقة الثنائية",
       "methodExternal": "خارجي",
       "methodLocal": "محلي",
       "newKey": "مفتاح جديد",
       "newKeyOnce": "تم إنشاء المفتاح. انسخه الآن، فلن يظهر مرة أخرى.",
-      "newPassword": "كلمة المرور الجديدة",
+      "newPassword": "كلمة مرور جديدة",
       "noKeys": "لا توجد مفاتيح API بعد.",
       "passwordChanged": "تم تحديث كلمة المرور بنجاح",
       "passwordFailed": "فشل تحديث كلمة المرور",
@@ -2682,8 +2823,8 @@
       "change": "تخصيص",
       "changed": "مخصص",
       "conflict": "هذه التوليفة مربوطة بالفعل بـ {{combo}}. الحفظ سيجعل كلاهما يعمل.",
-      "custom": "الاختصارات المخصصة",
-      "defaults": "الاختصارات المدمجة",
+      "custom": "اختصارات مخصصة",
+      "defaults": "اختصارات مدمجة",
       "deleteConfirm": "حذف هذا الاختصار؟",
       "editTitle": "تعديل الاختصار",
       "fixed": "اختصارات التطبيق",
@@ -2696,7 +2837,8 @@
         "previousTab": "العلامة السابقة",
         "jumpTab": "الانتقال إلى علامة",
         "previousView": "العودة إلى عرض الشريط الجانبي السابق",
-        "fullscreen": "تبديل ملء الشاشة"
+        "fullscreen": "تبديل ملء الشاشة",
+        "sideList": "فتح أو إغلاق قائمة الطرف في المحطة الطرفية"
       },
       "intro": "ربط المفاتيح بالإجراءات في المحطة والتطبيق، أو تغيير الاختصارات المدمجة.",
       "keys": "توليفة المفاتيح",
@@ -2726,18 +2868,17 @@
     "layout": {
       "confirmTabClose": "تأكيد إغلاق علامة التبويب",
       "confirmTabCloseHint": "اسأل قبل إغلاق علامات تبويب المحطة الطرفية",
-      "showTabNumbers": "إظهار أرقام علامات التبويب",
+      "showTabNumbers": "إظهار أرقام التبويبات",
       "showTabNumbersHint": "اعرض رقمًا على كل علامة تبويب للمساعدة في التمييز بينها",
-      "firstDashboard": "لوحة التحكم",
       "firstLastTabs": "استعادة علامات التبويب المفتوحة",
-      "firstPage": "الصفحة الأولى",
-      "firstPageHint": "اختر ما الذي يفتح بعد تسجيل الدخول.",
+      "firstPage": "الافتتاح بـ",
+      "firstPageHint": "الصفحة التي تظهر بعد تسجيل الدخول.",
       "tabs": "علامات التبويب",
       "window": "النافذة"
     },
     "sync": {
       "manage": "إدارة المزامنة",
-      "reset": "إعادة التعيين إلى الافتراضي",
+      "reset": "إعادة التعيين إلى الإعدادات الافتراضية",
       "resetDone": "تمت إعادة تعيين الإعدادات إلى الافتراضي.",
       "storageCloud": "قاعدة البيانات",
       "storageLocal": "المتصفح",
@@ -2751,18 +2892,15 @@
       "resetLocalHint": "استعادة الإعدادات الافتراضية لهذا الجهاز."
     },
     "look": {
-      "statusColors": "ألوان الحالة الحقيقية",
+      "statusColors": "ألوان الحالة الفعلية",
       "statusColorsHint": "استخدم الأخضر/الأحمر للحالة المتصل/غير متصل بدلاً من لون التمييز",
       "appName": "اسم التطبيق",
       "appNameHint": "الاسم المعروض على صفحة تسجيل الدخول.",
       "brandingSaved": "تم حفظ العلامة التجارية",
       "colors": "الألوان",
-      "copy": "إنشاء نسخة",
-      "copyFrom": "نسخ من",
       "copyName": "نسخة من {{name}}",
       "deleteOwnConfirm": "حذف {{name}}؟",
       "edit": "تعديل",
-      "editorHint": "انسخ سمة لتعديل ألوانها وأحجامها.",
       "fontSize": "حجم الخط",
       "forEveryone": "للجميع",
       "imported": "تم استيراد {{name}}",
@@ -2793,10 +2931,19 @@
       "fontSm": "صغير",
       "fontMd": "متوسط",
       "fontLg": "كبير",
-      "fontXl": "كبير جداً"
+      "fontXl": "كبير جداً",
+      "groupBuiltIn": "مدمجة",
+      "groupYours": "خاصة بك",
+      "groupShared": "مشتركة",
+      "groupCommunity": "المجتمع",
+      "makeOwn": "إنشاء سمة خاصة بك بناءً على هذه",
+      "editOwn": "تعديل سمّتك",
+      "replaceOwnConfirm": "هل تريد استبدال {{name}} بهذه السمة؟",
+      "replace": "استبدال",
+      "saveOwn": "حفظ كسمّتك الخاصة"
     },
     "hosts": {
-      "tags": "إظهار وسوم المضيف",
+      "tags": "إظهار وسوم المضيفين",
       "tagsHint": "اعرض الوسوم في قائمة المضيفين"
     },
     "about": {
@@ -2821,11 +2968,16 @@
       "docker": "Docker",
       "hostDefaults": "الإعدادات الافتراضية للمضيف",
       "hostDefaultsHint": "تعيين خيارات اتصال افتراضية للمضيفين.",
+      "opkssh": "OPKSSH",
       "remoteDesktop": "سطح المكتب عن بُعد",
       "stats": "مقاييس المضيف",
       "status": "حالة المضيف",
       "terminal": "الطرفية",
-      "tunnels": "الأنفاق"
+      "tunnels": "الأنفاق",
+      "sshCertificates": "شهادات SSH",
+      "secretSources": "مصادر الأسرار",
+      "webPages": "صفحات الويب",
+      "tailscale": "Tailscale و Headscale"
     },
     "data": {
       "backup": "النسخ الاحتياطي الشخصي",
@@ -2843,7 +2995,9 @@
     },
     "login": {
       "passkeys": "مفاتيح المرور",
-      "sso": "تسجيل الدخول الموحد"
+      "sso": "تسجيل الدخول الموحد",
+      "sessions": "الجلسات",
+      "twoStep": "تسجيل الدخول بخطوتين"
     },
     "place": {
       "about": "حول وتشخيص",
@@ -2881,7 +3035,18 @@
     "results": "نتائج البحث",
     "saveFailed": "تعذر حفظ التغييرات.",
     "security": {
-      "server": "الخادم"
+      "dashboardAccess": "وصول الشبكة إلى أداة لوحة التحكم",
+      "server": "الخادم",
+      "waiting": "تغييرات قيد الانتظار",
+      "waitingMeta": "طلب من {{name}} | سيطبق في {{time}}",
+      "approve": "موافقة",
+      "approveChange": "هل تريد تطبيق هذا التغيير الآن؟",
+      "cancelChange": "هل تريد إلغاء هذا التغيير؟",
+      "cancelChangeButton": "إلغاء التغيير",
+      "adminWait": "انتظار قبل التغييرات الإدارية الخطيرة، بالدقائق",
+      "adminWaitHint": "ينتظر إضافة مسؤول جديد، أو إيقاف تسجيل الدخول بكلمة المرور، وتغييرات مشابهة هذه المدة. يتلقى المسؤولون الآخرون تنبيهاً ويمكنهم الموافقة أو الإلغاء. القيمة 0 تعطل هذه الميزة. يتطلب وجود مسؤولين اثنين أو أكثر.",
+      "adminWaitForced": "تم التعيين على الخادم بواسطة {{name}}.",
+      "adminWaitSaved": "تم الحفظ"
     },
     "terminal": {
       "remoteDesktop": "سطح المكتب عن بُعد",
@@ -2990,7 +3155,8 @@
       "next": "التالي",
       "page": "الصفحة {{page}}",
       "pageOf": "الصفحة {{page}} من {{pages}}"
-    }
+    },
+    "view": "عرض"
   },
   "fields": {
     "secretSaved": "تم الحفظ. اكتب لاستبداله."
@@ -3016,10 +3182,15 @@
     "credentialCount_other": "{{count}} بيانات اعتماد",
     "ipFamilyDesc": "العنوان المستخدم عندما يحتوي اسم المضيف على عناوين IPv4 و IPv6. لا يُستخدم عبر مضيف القفز أو الوكيل.",
     "ipFamilyLabel": "إصدار IP",
-    "moreOptions": "المزيد من الخيارات",
     "proxyPathTarget": "الهدف",
     "cannotBeUndone": "لا يمكن التراجع عن هذا.",
-    "hostCopyName": "{{name}} (نسخة)"
+    "hostCopyName": "{{name}} (نسخة)",
+    "errorAddressRequired": "العنوان مطلوب.",
+    "errorPortRange": "استخدم منفذًا بين 1 و 65535.",
+    "ipFamilyPreferIpv4": "تفضيل IPv4",
+    "ipFamilyPreferIpv6": "تفضيل IPv6",
+    "ipFamilyIpv4": "IPv4 فقط",
+    "ipFamilyIpv6": "IPv6 فقط"
   },
   "rbac": {
     "roles": {
@@ -3053,7 +3224,8 @@
       "session": "جلسات"
     },
     "reset": "إعادة تعيين",
-    "done": "تم"
+    "done": "تم",
+    "filterKind": "النوع"
   },
   "diagnostics": {
     "title": "التشخيص",
@@ -3136,10 +3308,10 @@
       "factor": "رمز المصادقة",
       "challenge": {
         "enterCode": "أدخل رمز التحقق",
-        "verify": "تحقق من الرمز"
+        "verify": "التحقق من الرمز"
       },
       "enrollment": {
-        "title": "مصادقة TOTP",
+        "title": "مصادق TOTP",
         "docs": "التوثيق",
         "on": "تم تفعيل المصادقة الثنائية",
         "off": "أضف طبقة أمان إضافية لتسجيل الدخول",
@@ -3159,7 +3331,7 @@
         "secretCopied": "تم نسخ المفتاح السري إلى الحافظة",
         "instructions": "امسح رمز QR أو أدخل المفتاح السري في تطبيق المصادقة الخاص بك، ثم أدخل الرمز المكون من 6 أرقام",
         "continueVerify": "متابعة للتحقق",
-        "verifyTitle": "تحقق من الرمز",
+        "verifyTitle": "التحقق من الرمز",
         "verify": "تحقق",
         "enter6Digits": "أدخل رمزاً مكوناً من 6 أرقام",
         "enabledSuccess": "تم تفعيل المصادقة الثنائية",
@@ -3174,17 +3346,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "تسجيل الدخول الثنائي باستخدام رمز من تطبيق المصادقة، مع أكواد احتياطية."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "يجب على الأشخاص الذين لا يمتلكون عاملاً ثانياً إعداد واحد بعد تسجيل الدخول، قبل أن يتمكنوا من استخدام Termix. يُحتسب تسجيل الدخول باستخدام مفتاح مرور مع رقم تعريف شخصي أو بصمة إصبع.",
-            "off": "إيقاف",
-            "newDevice": "على جهاز جديد",
-            "always": "عند كل تسجيل دخول",
-            "label": "تطلب تسجيل الدخول بخطوتين"
-          }
-        }
       }
     },
     "webauthn": {
@@ -3198,7 +3359,7 @@
         "required": "مطلوب",
         "discouraged": "غير موصى به"
       },
-      "add": "إضافة Passkey",
+      "add": "إضافة مفتاح مرور",
       "none": "لم يتم تسجيل أي Passkey.",
       "added": "تمت إضافة Passkey",
       "addFailed": "فشل في إضافة Passkey",
@@ -3235,7 +3396,7 @@
           },
           "passkeysOnSsoPage": {
             "label": "إظهار مفاتيح المرور في صفحة تسجيل الدخول الموحد",
-            "description": "قم بتعطيل هذا الخيار لإخفاء زر مفاتيح المرور من صفحة تسجيل الدخول الموحد وإبقائه في صفحة كلمة المرور. مفيد عندما يتعامل مزود الهوية الخاص بك بالفعل مع مفاتيح المرور. يتطلب Termix 26.11.1."
+            "description": "قم بإيقاف تشغيل هذا لإخفاء زر مفاتيح المرور في صفحة تسجيل الدخول الموحد وإبقائه في صفحة كلمة المرور. مفيد عندما يتعامل مزود الهوية الخاص بك بالفعل مع مفاتيح المرور."
           }
         }
       }
@@ -3271,9 +3432,9 @@
     "ssh-terminal": {
       "mobileKeyboard": {
         "addQuickKey": "إضافة",
-        "arrowDown": "سهم لأسفل",
-        "arrowLeft": "سهم لليسار",
-        "arrowRight": "سهم لليمين",
+        "arrowDown": "السهم للأسفل",
+        "arrowLeft": "السهم لليسار",
+        "arrowRight": "السهم لليمين",
         "arrowUp": "سهم لأعلى",
         "backTab": "⇥",
         "ctrl": "Ctrl",
@@ -3288,7 +3449,7 @@
         "paste": "لصق",
         "quickKeyPlaceholder": "مثال: sudo ",
         "quickKeysDesc": "انقر على × للإزالة. يدعم حتى 8 أحرف.",
-        "quickKeysTitle": "المفاتيح السريعة",
+        "quickKeysTitle": "مفاتيح سريعة",
         "removeQuickKey": "إزالة",
         "resetDefaults": "إعادة تعيين إلى الإعدادات الافتراضية",
         "shift": "Shift",
@@ -3307,11 +3468,8 @@
         "cloudflareTunnelClientSecretDesc": "رأس CF-Access-Client-Secret الاختياري للمصادقة عبر Cloudflare Access.",
         "clipboardHttpWarning": "تعذر قراءة الحافظة. بعض المتصفحات تقيد الوصول إلى الحافظة خارج HTTPS. جرّب Ctrl+V بدلاً من ذلك، أو قم بتشغيل Termix عبر HTTPS.",
         "connecting": "جارٍ الاتصال...",
-        "connectionLost": "انقطع الاتصال",
         "requestAccess": "طلب الوصول",
         "verifyAccess": "التحقق",
-        "recording": "تسجيل",
-        "editHost": "تعديل المضيف",
         "connectionRejected": "رفض الخادم الاتصال. يرجى التحقق من إعدادات المصادقة والشبكة.",
         "connectionTimeout": "انتهت مهلة الاتصال",
         "hostKeyRejected": "فشل التحقق من مفتاح مضيف SSH. تم إلغاء الاتصال.",
@@ -3326,15 +3484,15 @@
         "reconnected": "تمت إعادة الاتصال بنجاح",
         "reconnecting": "جارٍ إعادة الاتصال... ({{attempt}}/{{max}})",
         "autoReconnecting": "انقطع الاتصال، جارٍ إعادة الاتصال...",
-        "searchCaseSensitive": "تطابق حالة الأحرف",
+        "searchCaseSensitive": "مطابقة حالة الأحرف",
         "searchClose": "إغلاق (Escape)",
-        "searchNext": "التالي (Enter)",
+        "searchNext": "المطابقة التالية (Enter)",
         "searchNoResults": "لا توجد نتائج",
         "searchPlaceholder": "بحث",
-        "searchPrevious": "السابق (Shift+Enter)",
-        "searchRegex": "استخدام التعبيرات النمطية",
+        "searchPrevious": "المطابقة السابقة (Shift+Enter)",
+        "searchRegex": "استخدام التعبير النمطي",
         "searchResultCount": "{{index}} من {{count}}",
-        "searchWholeWord": "تطابق الكلمة كاملة",
+        "searchWholeWord": "مطابقة الكلمة كاملة",
         "sessionTakenOver": "تم فتح هذه الجلسة في نافذة أو علامة تبويب أخرى.",
         "tmuxAttached": "العملاء المتصلون",
         "tmuxAttachedCount_zero": "0 مرفق",
@@ -3407,9 +3565,6 @@
           "connect": "اتصال",
           "cancelled": "لم يتم تقديم اسم مستخدم"
         },
-        "connectingTo": "جارٍ الاتصال بـ {{target}}",
-        "connectionFailed": "تعذر الاتصال",
-        "log": "السجل",
         "pasteLinesTitle": "لصق عدة أسطر؟",
         "pasteLinesHint": "قد يقوم هذا shell بتشغيل كل سطر بمجرد لصقه.",
         "zoomIn": "تكبير حجم الخط",
@@ -3433,9 +3588,14 @@
         "tools": "الأدوات"
       },
       "history": {
+        "title": "سجل الأوامر",
+        "host": "المضيف",
+        "pickHost": "اختر مضيفًا",
+        "noHost": "لم يتم اختيار مضيف",
+        "noHostHint": "اختر مضيفاً لعرض الأوامر التي تم تشغيلها في طرفياته.",
         "noTerminalSelected": "لم يتم تحديد محطة طرفية",
         "noTerminalSelectedHint": "افتح علامة تبويب محطة SSH لعرض سجل الأوامر الخاص بها",
-        "searchPlaceholder": "البحث في السجل...",
+        "searchPlaceholder": "البحث في السجل",
         "clearAll": "مسح الكل",
         "noHistoryEntries": "لا توجد إدخالات في السجل",
         "trackingDisabled": "تتبع السجل معطل",
@@ -3491,7 +3651,7 @@
       "settings": {
         "admin": {
           "group": {
-            "touch": "إدخال اللمس",
+            "touch": "الإدخال باللمس",
             "images": "تخزين الصور",
             "sessions": "الجلسات",
             "x11": "إعادة توجيه X11"
@@ -3599,11 +3759,11 @@
           },
           "cloudflareTunnelClientId": {
             "label": "CF-Access-Client-Id",
-            "description": "معرف عميل رمز خدمة Cloudflare Access"
+            "description": "معرف عميل رمز الخدمة لـ Cloudflare Access"
           },
           "cloudflareTunnelClientSecret": {
             "label": "CF-Access-Client-Secret",
-            "description": "سر العميل الخاص برمز الخدمة لـ Cloudflare Access"
+            "description": "السر الخاص لعميل رمز الخدمة لـ Cloudflare Access"
           },
           "enableTerminal": {
             "label": "تفعيل الطرفية",
@@ -3731,7 +3891,7 @@
         },
         "user": {
           "commandAutocomplete": {
-            "label": "إكمال الأوامر تلقائياً",
+            "label": "الإكمال التلقائي للأوامر",
             "description": "اضغط على Tab أثناء كتابة اسم الأمر للاختيار من الأوامر التي قمت بتشغيلها سابقًا. لا تزال أسماء الملفات والحجج تُكتمل داخل shell"
           },
           "customThemes": {
@@ -3775,12 +3935,12 @@
         }
       },
       "palette": {
-        "localTerminal": "الطرفية المحلية"
+        "localTerminal": "طرفية محلية"
       },
       "permissions": {
         "sessions": {
           "title": "استخدام جلسات الطرفية المباشرة",
-          "description": "يسمح للميزات الأخرى، مثل مشاركة الجلسات وتسجيلها، بالوصول إلى جلسات الطرفية المباشرة الخاصة بك."
+          "description": "يسمح للميزات الأخرى، مثل مشاركة الجلسة، بالوصول إلى جلسات الطرفية المباشرة الخاصة بك."
         },
         "history": {
           "title": "قراءة سجل الأوامر",
@@ -3788,7 +3948,7 @@
         },
         "monitor": {
           "title": "مراقبة جلسات الجميع",
-          "description": "يسمح للميزات الأخرى، مثل تسجيل الجلسة، بإدراج ومراقبة وإنهاء جلسات الطرفية المباشرة لجميع المستخدمين."
+          "description": "يسمح للميزات الأخرى بإدراج ومراقبة وإنهاء جلسات الطرفية المباشرة لجميع المستخدمين."
         }
       },
       "hosts": {
@@ -3798,18 +3958,18 @@
         "backgroundImageDesc": "رابط اختياري لصورة خلفية الطرفية",
         "backgroundImageLabel": "رابط صورة الخلفية",
         "backgroundImageOpacityLabel": "شفافية صورة الخلفية",
-        "backspaceMode": "وضع مسح الخلفي",
+        "backspaceMode": "وضع زر المسح",
         "backspaceModeControlH": "Control-H (BS)",
-        "backspaceModeLabel": "وضع مسح الخلفي",
+        "backspaceModeLabel": "وضع زر المسح",
         "backspaceModeNormal": "عادي (DEL)",
-        "behaviorAndAdvanced": "السلوك والمتقدم",
+        "behaviorAndAdvanced": "السلوك والخيارات المتقدمة",
         "bellStyle": "نمط الجرس",
         "bellStyleBoth": "كلاهما",
         "bellStyleLabel": "نمط الجرس",
         "bellStyleNone": "لا شيء",
         "bellStyleSound": "صوتي",
         "bellStyleVisual": "بصري",
-        "colorTheme": "مظهر الألوان",
+        "colorTheme": "مخطط الألوان",
         "cursorBlink": "وميض المؤشر",
         "cursorBlinking": "وميض المؤشر",
         "cursorBlinkingDesc": "تفعيل تأثير الوميض لمؤشر الطرفية",
@@ -3865,8 +4025,8 @@
         "fontSize": "حجم الخط",
         "fontSizeLabel": "حجم الخط",
         "hostNotFound": "لم يتم العثور على المضيف",
-        "letterSpacing": "تباعد الأحرف",
-        "letterSpacingPx": "تباعد الأحرف (بكسل)",
+        "letterSpacing": "تباعد الحروف",
+        "letterSpacingPx": "تباعد الحروف (بكسل)",
         "paddingPx": "الحشو (بكسل)",
         "lineHeight": "ارتفاع السطر",
         "lineHeightLabel": "ارتفاع السطر",
@@ -3874,24 +4034,24 @@
         "linkClickBehaviorDesc": "يتحكم في ما يحدث عند النقر على رابط في الطرفية. النقر مع Ctrl (Cmd على Mac) يفتحه دائماً على الفور. استخدم 'الافتراضي' لاتباع إعداد مستوى التطبيق.",
         "linkClickBehaviorDirect": "الفتح مباشرة",
         "linkClickBehaviorModifier": "الفتح بالنقر مع Ctrl (Cmd على Mac)",
-        "linkClickBehaviorLabel": "سلوك النقر على الرابط",
+        "linkClickBehaviorLabel": "سلوك النقر على الروابط",
         "loadingHost": "جارٍ تحميل المضيف...",
         "localEchoAuto": "تلقائي",
         "localEchoDesc": "توقع الضربات الآمنة القابلة للطباعة محلياً على الاتصالات البطيئة. لا يتم إعادة صدى مطالبات كلمة المرور أو مدخلات التحكم أبداً.",
-        "localEchoLabel": "إعادة الصدى المحلي",
+        "localEchoLabel": "الصدى المحلي",
         "localEchoOff": "إيقاف",
         "localEchoOn": "مفعّل دائماً",
         "macOptionIsMetaLabel": "مفتاح Option يرسل Meta",
         "macOptionIsMetaShortDesc": "عطّل لكتابة الأحرف الخاصة (مثل @ أو |) باستخدام مفتاح Option/Alt على macOS بدلاً من إرسال Meta",
-        "moshCommand": "أمر MOSH",
-        "moshCommandLabel": "أمر MOSH",
+        "moshCommand": "أمر Mosh",
+        "moshCommandLabel": "أمر Mosh",
         "noSavedThemes": "لا توجد سمات محفوظة بعد",
         "none": "لا شيء",
         "passwordPromptAutoFillDesc": "اقتراح ملء كلمة المرور المحفوظة عندما يطلبها الطرفي. عطّل لمنع ملء أي كلمة مرور تلقائياً على هذا المضيف.",
         "passwordPromptAutoFillLabel": "اقتراح ملء كلمة المرور تلقائياً",
-        "autoReconnectLabel": "إعادة الاتصال التلقائي",
+        "autoReconnectLabel": "إعادة الاتصال تلقائيًا",
         "autoReconnectDesc": "إعادة الاتصال تلقائياً عند انقطاع اتصال SSH، مثل بعد انقطاع الشبكة أو وضع السكون. يحافظ على سجل التمرير.",
-        "rightClickSelectsWord": "النقر بزر الماوس الأيمن يحدد الكلمة",
+        "rightClickSelectsWord": "النقر بزر الماوس الأيمن لتحديد الكلمة",
         "rightClickSelectsWordLabel": "النقر بزر الماوس الأيمن يحدد الكلمة",
         "rightClickSelectsWordShortDesc": "تحديد الكلمة تحت المؤشر عند النقر بزر الماوس الأيمن",
         "wheelZoomLabel": "التكبير باستخدام Ctrl/Cmd + التمرير",
@@ -3912,7 +4072,7 @@
         "syntaxCategoryIpAddressesDesc": "192.168.1.1، 10.0.0.1:8080",
         "syntaxCategoryLogLevels": "مستويات السجل",
         "syntaxCategoryLogLevelsDesc": "error، warn، info، debug، fatal",
-        "syntaxCategoryNumbers": "أرقام موسومة",
+        "syntaxCategoryNumbers": "الأرقام المميزة",
         "syntaxCategoryNumbersDesc": "port 8080، exit 1، status 404",
         "syntaxCategoryPaths": "مسارات الملفات",
         "syntaxCategoryPathsDesc": "/usr/share/doc، ~/file.txt",
@@ -3922,7 +4082,7 @@
         "syntaxCategoryUrlsDesc": "https://example.com",
         "syntaxHighlightingDesc": "تلوين مخرجات الطرفي (الأخطاء، المسارات، عناوين IP، الطوابع الزمنية)",
         "syntaxHighlightingLabel": "تلوين الصيغة",
-        "terminalAppearance": "مظهر الطرفي",
+        "terminalAppearance": "مظهر الطرفية",
         "theme": "السمة",
         "themePreview": "معاينة السمة",
         "useSSHTitleDesc": "تحديث عنوان اللسان من عنوان نافذة shell بدلاً من اسم المضيف",
@@ -3931,7 +4091,7 @@
           "success": "نجاح"
         },
         "guac": {
-          "permissionLevel": "مستوى الإذن"
+          "permissionLevel": "مستوى الصلاحية"
         },
         "deleteGlobalThemeConfirm": "حذف السمة {{name}}؟",
         "keepOpenOnExitLabel": "إبقاء علامة التبويب مفتوحة عند الخروج",
@@ -3939,12 +4099,12 @@
       },
       "nav": {
         "history": "السجل",
-        "localTerminal": "طرفي محلي",
+        "localTerminal": "الطرفية المحلية",
         "terminal": "طرفي",
         "macros": "الماكرو"
       },
       "keybindings": {
-        "openLocalTerminal": "فتح نافذة طرفية محلية جديدة",
+        "openLocalTerminal": "فتح طرفية محلية جديدة",
         "copy": "نسخ التحديد",
         "paste": "لصق",
         "clearConsole": "مسح وحدة التحكم",
@@ -4004,7 +4164,7 @@
         "failed": "فشل الماكرو",
         "timedOut": "انتهت مهلة الانتظار عن {{pattern}}",
         "needTerminal": "افتح طرفية واتصل بها أولاً",
-        "noSteps": "لا توجد خطوات لهذا الماكرو بعد. أضف واحدة أدناه.",
+        "noSteps": "أضف خطوة لإرسال مفاتيح، أو الانتظار حتى ظهور نص، أو الإيقاف المؤقت، أو التفرع.",
         "addStep": "إضافة خطوة",
         "removeStep": "إزالة خطوة",
         "confirmRunTitle": "تشغيل هذا الماكرو؟",
@@ -4064,7 +4224,10 @@
         },
         "seconds": "ثوانٍ",
         "search": "البحث في الماكرو",
-        "settingsTitle": "إعدادات الماكرو"
+        "settingsTitle": "إعدادات الماكرو",
+        "details": "التفاصيل",
+        "steps": "الخطوات",
+        "noStepsTitle": "لا توجد خطوات بعد"
       },
       "errors": {
         "remoteServerRequired": "الخادم البعيد مطلوب. قم بتوصيل خادم بعيد في الإعدادات لاستخدام هذا نوع الاتصال."
@@ -4285,7 +4448,7 @@
             "description": "المجلد الذي تفتح فيه علامة تبويب الملفات الجديدة. اتركه فارغاً، أو اضبطه على / لفتح مجلد المستخدم الرئيسي."
           },
           "scpLegacy": {
-            "label": "وضع SCP القديم"
+            "label": "وضع SCP التقليدي"
           },
           "enableFtp": {
             "label": "تفعيل FTP"
@@ -4350,6 +4513,7 @@
         "label": "مدير الملفات"
       },
       "fileManager": {
+        "openFiles": "فتح الملفات",
         "nameConflictTitle": "العنصر موجود بالفعل",
         "nameConflictDescription": "يوجد عنصر باسم \"{{name}}\" بالفعل في هذا المجلد.",
         "nameConflictHint": "لا يمكن التراجع عن الكتابة فوق الملف. يتم دمج المجلدات المرفوعة والمنسوخة واستبدال الملفات بداخلها. يتم رفض التحريك فوق مجلد موجود أو استبدال نوع عنصر مختلف؛ اختر \"إبقاء كلاهما\" بدلاً من ذلك.",
@@ -4378,7 +4542,7 @@
         "extractProgressCount_many": "{{count}} ملفًا",
         "extractProgressCount_other": "{{count}} ملف",
         "extractProgressOf": "تم استخراج {{extracted}} من أصل {{total}} ملف",
-        "compressFile": "ضغط ملف",
+        "compressFile": "ضغط الملف",
         "compressFiles": "ضغط الملفات",
         "compressFilesDesc_zero": "ضغط 0 عناصر في أرشيف",
         "compressFilesDesc_one": "ضغط عنصر واحد في أرشيف",
@@ -4552,7 +4716,7 @@
         "columnsHint": "انقر بزر الماوس الأيمن لاختيار الأعمدة",
         "emptyFolder": "هذا المجلد فارغ",
         "noSearchResults": "لم يتم العثور على نتائج لـ \"{{query}}\"",
-        "searchFiles": "البحث في الملفات...",
+        "searchFiles": "البحث في الملفات",
         "upload": "رفع",
         "lockChanges": "قفل التغييرات",
         "unlockChanges": "إلغاء قفل التغييرات",
@@ -4616,8 +4780,8 @@
         "pathsCopiedToClipboard_many": "تم نسخ {{count}} مسارًا إلى الحافظة",
         "pathsCopiedToClipboard_other": "تم نسخ {{count}} مسار إلى الحافظة",
         "failedToCopyPath": "فشل نسخ المسار إلى الحافظة",
-        "copyFolderLink": "نسخ الرابط إلى المجلد",
-        "copyCurrentFolderLink": "نسخ الرابط إلى المجلد الحالي",
+        "copyFolderLink": "نسخ رابط المجلد",
+        "copyCurrentFolderLink": "نسخ رابط المجلد الحالي",
         "folderLinkCopied": "تم نسخ رابط المجلد إلى الحافظة",
         "failedToCopyFolderLink": "فشل نسخ رابط المجلد",
         "movedItems_zero": "تم نقل 0 عناصر",
@@ -4670,6 +4834,7 @@
         "movingToTrash": "جاري النقل إلى سلة المهملات: {{done}} / {{total}}. انتظر حتى ينتهي قبل اللصق أو الرفع.",
         "trash": "سلة المهملات",
         "trashDescription": "يتم الاحتفاظ بالعناصر المحذوفة لمدة {{days}} يومًا على هذا المضيف.",
+        "trashDeletedAt": "تم الحذف في",
         "trashLoadFailed": "فشل تحميل سلة المهملات",
         "trashEmpty": "سلة المهملات فارغة",
         "trashRestore": "استعادة",
@@ -4679,7 +4844,7 @@
         "trashDeleteConfirm": "هل تريد حذف {{name}} نهائيًا؟ لا يمكن التراجع عن هذا الإجراء.",
         "trashPermanentlyDeleted": "تم حذف {{name}} نهائيًا",
         "trashDeleteFailed": "فشل الحذف النهائي للعنصر",
-        "trashEmptyAction": "إفراغ سلة المهملات",
+        "trashEmptyAction": "تفريغ سلة المهملات",
         "trashEmptyConfirm": "هل تريد حذف كل العناصر في سلة المهملات نهائيًا؟ لا يمكن التراجع عن هذا الإجراء.",
         "trashEmptied": "تم إفراغ سلة المهملات",
         "trashRetention": "التنظيف التلقائي بعد (أيام)",
@@ -4690,10 +4855,10 @@
         "pinned": "المثبتة",
         "folderShortcuts": "اختصارات المجلدات",
         "failedToReconnectSSH": "فشل إعادة الاتصال بجلسة SSH",
-        "openTerminalHere": "فتح المحطة هنا",
+        "openTerminalHere": "فتح الطرفية هنا",
         "run": "تشغيل",
-        "openTerminalInFolder": "فتح المحطة في هذا المجلد",
-        "openTerminalInFileLocation": "فتح المحطة في موقع الملف",
+        "openTerminalInFolder": "فتح الطرفية في هذا المجلد",
+        "openTerminalInFileLocation": "فتح الطرفية في موقع الملف",
         "runningFile": "جارٍ التشغيل | {{file}}",
         "onlyRunExecutableFiles": "يمكن فقط تشغيل الملفات القابلة للتنفيذ",
         "directories": "المجلدات",
@@ -4752,15 +4917,15 @@
         "selectAll": "تحديد الكل",
         "undo": "تراجع",
         "redo": "إعادة",
-        "moveLineUp": "نقل السطر لأعلى",
-        "moveLineDown": "نقل السطر لأسفل",
+        "moveLineUp": "تحريك السطر لأعلى",
+        "moveLineDown": "تحريك السطر لأسفل",
         "toggleComment": "تبديل التعليق",
         "autoComplete": "الإكمال التلقائي",
         "imageLoadError": "فشل تحميل الصورة",
         "startTyping": "ابدأ الكتابة...",
         "unknownSize": "الحجم غير معروف",
         "fileIsEmpty": "الملف فارغ",
-        "largeFileWarning": "تحذير: ملف كبير",
+        "largeFileWarning": "تحذير الملف الكبير",
         "largeFileWarningDesc": "هذا الملف حجمه {{size}}، مما قد يسبب مشاكل في الأداء عند فتحه كنص.",
         "fileNotFound": "الملف غير موجود",
         "home": "الرئيسية",
@@ -4809,7 +4974,7 @@
         "loadingFileComparison": "جاري تحميل مقارنة الملفات...",
         "reload": "إعادة تحميل",
         "compare": "مقارنة",
-        "sideBySide": "بجانب بعضهما",
+        "sideBySide": "بجانب بعض",
         "inline": "ضمن السطر",
         "fileComparison": "مقارنة الملفات: {{file1}} مقابل {{file2}}",
         "fileTooLarge": "الملف كبير جداً (> 10 ميجابايت) ولا يمكن فتحه كنص لأسباب أمنية.",
@@ -4933,57 +5098,34 @@
       },
       "sftpTransfer": {
         "title": "SFTP",
-        "description": "نقل الملفات بين مضيفين SSH.",
-        "sourceServer": "الخادم المصدر",
-        "destinationServer": "الخادم الوجهة",
-        "selectHost": "اختر المضيف",
-        "noHostSelected": "لم يتم اختيار مضيف",
         "move": "نقل",
         "copy": "نسخ",
-        "upload": "رفع",
-        "itemsSelected_zero": "تم تحديد 0 عناصر",
-        "itemsSelected_one": "تم تحديد عنصر واحد",
-        "itemsSelected_two": "تم تحديد عنصرين",
-        "itemsSelected_few": "تم تحديد {{count}} عناصر",
-        "itemsSelected_many": "تم تحديد {{count}} عنصرًا",
-        "itemsSelected_other": "تم تحديد {{count}} عنصر",
-        "ready": "جاهز",
-        "loadingHosts": "جاري تحميل المضيفين...",
-        "name": "الاسم",
-        "modified": "تاريخ التعديل",
-        "size": "الحجم",
-        "noFiles": "لا توجد ملفات",
-        "open": "فتح",
-        "up": "أعلى",
-        "refresh": "تحديث",
-        "copyToTarget": "نسخ إلى المجلد الهدف",
-        "rename": "إعادة تسمية",
-        "delete": "حذف",
-        "editPermissions": "تعديل الأذونات",
-        "createNewFolder": "إنشاء مجلد جديد",
-        "deleteSelectedItems": "حذف العناصر المحددة",
-        "deleteConfirm_zero": "هل تريد حذف 0 عناصر؟",
-        "deleteConfirm_one": "هل تريد حذف العنصر المحدد؟",
-        "deleteConfirm_two": "هل تريد حذف العنصرين المحددين؟",
-        "deleteConfirm_few": "هل تريد حذف {{count}} عناصر محددة؟",
-        "deleteConfirm_many": "هل تريد حذف {{count}} عنصرًا محددًا؟",
-        "deleteConfirm_other": "هل تريد حذف {{count}} عنصر محدد؟",
-        "cancel": "إلغاء",
-        "save": "حفظ",
-        "folderCreated": "تم إنشاء المجلد",
-        "itemRenamed": "تمت إعادة تسمية العنصر",
+        "copyTo": "نسخ إلى {{name}}",
+        "moveTo": "نقل إلى {{name}}",
+        "copyHint_zero": "نسخ {{count}} عنصر إلى {{name}}",
+        "copyHint_one": "نسخ عنصر واحد إلى {{name}}",
+        "copyHint_two": "نسخ عنصرين إلى {{name}}",
+        "copyHint_few": "نسخ {{count}} عناصر إلى {{name}}",
+        "copyHint_many": "نسخ {{count}} عنصرًا إلى {{name}}",
+        "copyHint_other": "نسخ {{count}} عنصر إلى {{name}}",
+        "moveHint_zero": "نقل {{count}} عنصر إلى {{name}}",
+        "moveHint_one": "نقل عنصر واحد إلى {{name}}",
+        "moveHint_two": "نقل عنصرين إلى {{name}}",
+        "moveHint_few": "نقل {{count}} عناصر إلى {{name}}",
+        "moveHint_many": "نقل {{count}} عنصرًا إلى {{name}}",
+        "moveHint_other": "نقل {{count}} عنصر إلى {{name}}",
+        "sendLabel": "إرسال إلى {{name}}",
+        "source": "إظهار الملفات من",
+        "chooseSource": "اختر مضيفًا",
+        "chooseSourceHint": "اختر ما يعرضه هذا الجانب. اسحب الملفات إلى الجانب الآخر، أو حدد الملفات ثم استخدم النسخ أو النقل.",
+        "thisComputer": "هذا الكمبيوتر",
+        "hosts": "المضيفين",
+        "showSide": "الجانب المعروض",
+        "side": {
+          "left": "الجانب الأيسر",
+          "right": "الجانب الأيمن"
+        },
         "actionFailed": "فشل الإجراء",
-        "itemsDeleted_zero": "تم حذف 0 عناصر",
-        "itemsDeleted_one": "تم حذف عنصر واحد",
-        "itemsDeleted_two": "تم حذف عنصرين",
-        "itemsDeleted_few": "تم حذف {{count}} عناصر",
-        "itemsDeleted_many": "تم حذف {{count}} عنصرًا",
-        "itemsDeleted_other": "تم حذف {{count}} عنصر",
-        "deleteFailed": "فشل الحذف",
-        "permissionsUpdated": "تم تحديث الأذونات",
-        "noRemoteSessionConnected": "لا توجد جلسة عن بُعد متصلة",
-        "failedToListFiles": "فشل في سرد الملفات",
-        "failedToRefresh": "فشل في التحديث",
         "destinationInsideSource": "لا يمكن أن تكون الوجهة داخل مسار المصدر المحدد."
       },
       "hosts": {
@@ -5196,6 +5338,7 @@
         "negotiating": "جاري تفاوض مصافحة {{type}}...",
         "reconnectingAfterLost": "انقطع الاتصال بينما كانت علامة التبويب مخفية. جارٍ إعادة الاتصال...",
         "connectionLost": "انقطع الاتصال ولم يستطع العودة. أعد الاتصال للمحاولة مرة أخرى.",
+        "disconnected": "لقد أنهيت هذه الجلسة.",
         "sessionReady": "جلسة {{type}} جاهزة",
         "connectionError": "خطأ في الاتصال",
         "clipboardWaiting": "تم نسخ النص في الجلسة. انقر أو اضغط على مفتاح هنا لوضعه في الحافظة. افتح Termix عبر HTTPS للنسخ فوراً.",
@@ -5209,7 +5352,7 @@
         "credentialPromptDescription": "يطلب هذا المضيف تسجيل الدخول عند كل اتصال. يُستخدم لهذه الجلسة فقط ولا يتم حفظه.",
         "connect": "اتصال",
         "files": {
-          "title": "ملفات محرك الأقراص",
+          "title": "ملفات القرص",
           "parent": "المجلد الأب",
           "refresh": "تحديث",
           "empty": "هذا المجلد فارغ",
@@ -5246,15 +5389,15 @@
           "home": "Home",
           "end": "End",
           "pageUp": "Page Up",
-          "pageDown": "Page Down",
+          "pageDown": "صفحة لأسفل",
           "arrowUp": "السهم لأعلى",
-          "arrowDown": "السهم لأسفل",
-          "arrowLeft": "السهم لليسار",
-          "arrowRight": "السهم لليمين",
+          "arrowDown": "سهم لأسفل",
+          "arrowLeft": "سهم لليسار",
+          "arrowRight": "سهم لليمين",
           "fnToggle": "مفاتيح الوظائف",
           "zoomIn": "تكبير",
           "zoomOut": "تصغير",
-          "resetZoom": "إعادة تعيين التكبير",
+          "resetZoomFrom": "{{zoom}} | إعادة تعيين التكبير",
           "fitToScreen": "ملاءمة للشاشة",
           "switchToTrackpad": "التبديل إلى وضع لوحة المسح (اسحب لتحريك المؤشر، انقر للنقر)",
           "switchToTouch": "التبديل إلى وضع اللمس (انقر مباشرة حيث تريد النقر)",
@@ -5276,26 +5419,30 @@
             "softKeyboard": "لوحة المفاتيح",
             "paste": "لصق",
             "viewOnly": "عرض فقط",
-            "keys": "المفاتيح"
+            "keys": "المفاتيح",
+            "monitors": "الشاشات",
+            "share": "مشاركة"
           },
           "hints": {
             "files": "يظهر بمجرد تفعيل محرك أقراص RDP",
             "touchMode": "على شاشات اللمس فقط",
             "modifiers": "تبقى مفاتيح Ctrl و Alt و Shift ومفتاح النظام مضغوطة حتى الضغط على المفتاح التالي",
             "logoff": "يسجل الخروج من Windows بتشغيل logoff من مربع التشغيل. يجب أن تكون الجلسة مفتوحة وتعرض سطح المكتب.",
-            "record": "يبدأ أو يوقف تسجيل هذه الجلسة. يتطلب إضافة تسجيل الجلسة والمحرك المدمج.",
+            "record": "يبدأ أو يوقف تسجيل هذه الجلسة.",
             "softKeyboard": "يعرض لوحة المفاتيح على الشاشة في الهاتف أو الجهاز اللوحي",
             "viewOnly": "يوقف إرسال مدخلات الماوس ولوحة المفاتيح، مما يتيح لك المشاهدة دون إجراء أي تغييرات.",
-            "keys": "مفتاح النظام، Ctrl اللاصق، Alt و Shift، مفاتيح الوظائف، Esc، Tab، Home، End، Page Up، Page Down والسهم"
+            "keys": "مفتاح النظام، Ctrl اللاصق، Alt و Shift، مفاتيح الوظائف، Esc، Tab، Home، End، Page Up، Page Down والسهم",
+            "monitors": "التبديل بين شاشات الجهاز البعيد",
+            "share": "يسمح لشخص آخر بمشاهدة أو التحكم في هذه الجلسة."
           },
           "option": "Option",
           "logoffConfirm": "هل تريد تسجيل الخروج من جلسة Windows هذه؟ سيتم فقدان العمل غير المحفوظ فيها.",
           "recordStart": "بدء التسجيل",
           "recordStop": "إيقاف التسجيل",
           "recordStarted": "بدأ التسجيل",
-          "recordStopped": "تم حفظ التسجيل في تسجيل الجلسة",
+          "recordStopped": "تم حفظ التسجيل",
           "recordFailed": "تعذر تغيير التسجيل",
-          "recordRequired": "قام المسؤول بجعل التسجيل إلزاميًا على هذا الجهاز",
+          "recordRequired": "يتطلب المسؤول تسجيل الجلسة، لذا لا يمكن إيقافه",
           "recordRequiredLabel": "التسجيل (إلزامي)",
           "showKeyboard": "إظهار لوحة المفاتيح",
           "pasteUnavailable": "تعذر قراءة الحافظة. قم بتركيز الجلسة واضغط على اختصار اللصق الخاص بك.",
@@ -5309,10 +5456,22 @@
           "sound": "الصوت",
           "choicesReconnect": "تغيير هذه يعيد الاتصال بالجلسة",
           "fullScreen": "ملء الشاشة",
-          "exitFullScreen": "الخروج من ملء الشاشة"
+          "exitFullScreen": "الخروج من ملء الشاشة",
+          "disconnect": "قطع الاتصال",
+          "monitor": "الشاشة {{number}}"
         },
         "disabled": "سطح المكتب البعيد معطل. يمكن للمسؤول تفعيله في الإعدادات.",
-        "retiredProtocol": "لم يعد Termix يدعم هذا النوع من الاتصال. لا يزال المضيف واتصالاته الأخرى تعمل."
+        "rustdesk": {
+          "videoUnsupported": "لا يمكن لهذا المتصفح تشغيل فيديو RustDesk. استخدم إصدارًا حديثًا من Chrome أو Edge أو Firefox أو Safari.",
+          "passwordTitle": "كلمة مرور RustDesk",
+          "passwordDescription": "يحتاج الجهاز البعيد إلى كلمة مرور. تُستخدم لهذه الجلسة فقط ولن يتم حفظها.",
+          "passwordWrong": "لم يتم قبول كلمة المرور هذه. حاول مرة أخرى.",
+          "codeTitle": "رمز التحقق الثنائي",
+          "codeDescription": "يحتاج الجهاز البعيد إلى الرمز من تطبيق المصادقة الخاص به.",
+          "codeWrong": "لم يتم قبول الرمز هذا. حاول مرة أخرى.",
+          "code": "الرمز",
+          "videoNeedsHttps": "تعمل المتصفحات على تشغيل فيديو RustDesk عبر HTTPS فقط. افتح Termix بعنوان https، أو استخدم تطبيق سطح المكتب"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "تم الفتح في سطح المكتب البعيد لـ Windows",
@@ -5339,7 +5498,6 @@
           "remoteApp": "RemoteApp",
           "clipboard": "الحافظة",
           "sessionRecording": "تسجيل الجلسة",
-          "wakeOnLan": "Wake-on-LAN",
           "vncSettings": "إعدادات VNC",
           "terminalSettings": "إعدادات المحطة الطرفية",
           "rdpPort": "منفذ RDP",
@@ -5356,7 +5514,7 @@
           "serverLayout": "تخطيط الخادم",
           "timezone": "المنطقة الزمنية",
           "loadBalanceInfo": "معلومات موازنة الحمل / الكوكي",
-          "kdcUrl": "عنوان خادم Kerberos KDC",
+          "kdcUrl": "عنوان Kerberos KDC",
           "kdcUrlDesc": "وحدة تحكم المجال لتسجيل الدخول عبر Kerberos، للحسابات الموجودة في \"المستخدمين المحميين\". يتطلب المحرك المدمج، إدخال الجهاز باسم DNS الخاص به، وملء اسم المجال. اتركه فارغًا لاستخدام NTLM.",
           "loadBalanceInfoDesc": "كوكي وسيط اتصال RD لموازنة تحميل مزرعة RDS (مثال: tsv://MS Terminal Services Plugin.1.CollectionName)",
           "guacdProxy": "وكيل guacd (اختياري)",
@@ -5379,10 +5537,6 @@
           "workingDirectory": "المجلد الحالي",
           "arguments": "الوسائط",
           "normalizeLineEndings": "توحيد نهايات الأسطر",
-          "macAddress": "عنوان MAC",
-          "broadcastAddress": "عنوان البث",
-          "udpPort": "منفذ UDP",
-          "waitTimeS": "وقت الانتظار (ث)",
           "driveName": "اسم القرص",
           "ignoreCertificate": "تجاهل الشهادة",
           "ignoreCertificateDesc": "السماح بالاتصال بالمضيفين الذين يستخدمون شهادات موقعة ذاتياً",
@@ -5400,15 +5554,15 @@
           "fontSmoothingDesc": "تفعيل عرض الخطوط بتقنية ClearType",
           "fullWindowDrag": "سحب النافذة بالكامل",
           "fullWindowDragDesc": "إظهار محتوى النافذة أثناء سحبها",
-          "desktopComposition": "تكوين سطح المكتب",
+          "desktopComposition": "تركيب سطح المكتب",
           "desktopCompositionDesc": "تفعيل تأثيرات الزجاج Aero",
           "menuAnimations": "حركات القوائم",
           "menuAnimationsDesc": "تفعيل حركات التلاشي والانزلاق للقوائم",
-          "disableBitmapCaching": "تعطيل تخزين الصور المؤقت",
+          "disableBitmapCaching": "تعطيل التخزين المؤقت للصور النقطية",
           "disableBitmapCachingDesc": "تعطيل ذاكرة التخزين المؤقت للصور النقطية (قد يساعد في حل المشكلات البصرية) | مع guacd خارجي فقط",
           "disableOffscreenCaching": "تعطيل التخزين المؤقت خارج الشاشة",
           "disableOffscreenCachingDesc": "تعطيل ذاكرة التخزين المؤقت خارج الشاشة | مع guacd خارجي فقط",
-          "disableGlyphCaching": "تعطيل تخزين الرموز المؤقت",
+          "disableGlyphCaching": "تعطيل التخزين المؤقت للرموز",
           "disableGlyphCachingDesc": "تعطيل ذاكرة التخزين المؤقت للرموز | مع guacd خارجي فقط",
           "enableGfx": "تفعيل GFX",
           "enableGfxDesc": "استخدام خط أنابيب الرسومات RemoteFX | مع guacd خارجي فقط",
@@ -5424,13 +5578,11 @@
           "enableTouchDesc": "تفعيل توجيه مدخلات اللمس | مع guacd خارجي فقط",
           "consoleSession": "جلسة وحدة التحكم",
           "consoleSessionDesc": "الاتصال بوحددة التحكم (الجلسة 0) بدلاً من إنشاء جلسة جديدة",
-          "sendWolPacket": "إرسال حزمة WOL",
-          "sendWolPacketDesc": "إرسال حزمة سحرية لإيقاظ هذا المضيف قبل الاتصال",
           "disableCopy": "تعطيل النسخ",
           "disableCopyDesc": "منع نسخ النص من الجلسة البعيدة",
           "disablePaste": "تعطيل اللصق",
           "disablePasteDesc": "منع لصق النص في الجلسة البعيدة",
-          "excludeOutput": "استبعاد المخرجات",
+          "excludeOutput": "استبعاد الإخراج",
           "excludeOutputDesc": "عدم تسجيل مخرجات الشاشة (بيانات وصفية فقط)",
           "excludeMouse": "استبعاد الماوس",
           "excludeMouseDesc": "لا تسجل حركات الماوس",
@@ -5451,14 +5603,14 @@
           "fontNameDesc": "مع guacd خارجي فقط. يستخدم المحرك المدمج خطه الخاص غير المتناسب.",
           "fontSize": "حجم الخط",
           "colorScheme": "مخطط الألوان",
-          "backspaceKey": "مفتاح المسح الخلفي",
-          "colorDepth": "عمق اللون",
+          "backspaceKey": "مفتاح المسح",
+          "colorDepth": "عمق الألوان",
           "resizeMethod": "طريقة تغيير الحجم",
           "driveNamePlaceholder": "محرك Termix",
           "options": {
             "any": "أي",
             "auto": "تلقائي",
-            "nlaExtended": "NLA ممتد",
+            "nlaExtended": "NLA الممتد",
             "color8": "8-بت",
             "color16": "16-بت",
             "color24": "24-بت",
@@ -5482,7 +5634,7 @@
           "ardUsername": "اسم مستخدم macOS",
           "ardLeaveBlank": "اتركه فارغًا لاستخدام كلمة مرور VNC فقط"
         },
-        "remoteDesktop": "سطح المكتب البعيد",
+        "remoteDesktop": "سطح المكتب عن بُعد",
         "tabRdp": "RDP",
         "tabVnc": "VNC",
         "tabTelnet": "Telnet",
@@ -5496,7 +5648,78 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "مشاركة شاشة Mac",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "سطح المكتب عن بُعد عبر معرف RustDesk",
+        "rustdesk": {
+          "direct": "الوصول المباشر عبر عنوان IP",
+          "directDesc": "الاتصال بعنوان الجهاز بدلاً من البحث عن معرف RustDesk. يجب تفعيل الوصول المباشر عبر IP في RustDesk على ذلك الجهاز.",
+          "allowPlain": "السماح بجلسات غير مشفرة",
+          "unencryptedNote": "لا يقوم RustDesk بتشفير جلسات IP المباشرة، لذا يتم رفضها ما لم يكن هذا الخيار مفعلاً. استخدمه فقط عبر شبكة تثق بها، مثل VPN.",
+          "port": "منفذ IP المباشر",
+          "id": "معرف RustDesk",
+          "idDesc": "المعرف المعروض في RustDesk على الجهاز البعيد.",
+          "passwordDesc": "كلمة المرور الدائمة أو لمرة واحدة المحددة في RustDesk. اتركها فارغة للسماح لشخص ما بقبول الجلسة على الجهاز البعيد.",
+          "serverDesc": "اتركه فارغًا لاستخدام الخادم المحدد في إعدادات المسؤول لسطح المكتب عن بُعد، أو خادم RustDesk العام إذا لم يتم تحديد أي خادم.",
+          "idServer": "خادم المعرف",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "خادم الترحيل",
+          "relayServerPlaceholder": "نفس خادم المعرف",
+          "key": "المفتاح",
+          "keyDesc": "المفتاح العام لخادم RustDesk الخاص بك، من ملف id_ed25519.pub.",
+          "quickAddress": "معرف RustDesk أو العنوان",
+          "quickAddressHint": "يتصل العنوان عبر IP مباشر"
+        },
+        "moonlightDescription": "بث منخفض الكمون من جهاز Sunshine",
+        "moonlight": {
+          "pc": "جهاز الكمبيوتر",
+          "choosePc": "اختر جهاز كمبيوتر",
+          "pcLabel": "{{name}} ({{state}})",
+          "notPaired": "غير مقترن",
+          "offline": "غير متصل",
+          "refresh": "تحديث",
+          "addPc": "أضف هذا الجهاز إلى Moonlight Web",
+          "pair": "الاقتران",
+          "pairDesc": "يجب اقتران هذا الجهاز مع Moonlight Web مرة واحدة.",
+          "pinTitle": "الرمز السري {{pin}}",
+          "pinDesc": "افتح واجهة Sunshine الويب على جهاز الكمبيوتر، انتقل إلى الرمز السري، وأدخل هذا الرمز.",
+          "pairFailed": "فشل الاقتران. تحقق من الرمز السري وحاول مرة أخرى.",
+          "pairExpired": "انتهت مهلة الاقتران. حاول مرة أخرى.",
+          "noSetUpAccess": "اطلب من المسؤول إضافة هذا الجهاز وإقرانه.",
+          "app": "التطبيق",
+          "firstApp": "أول تطبيق",
+          "bitrate": "معدل البت (كيلوبت/ثانية)",
+          "bitrateDesc": "اتركه عند 0 لاستخدام الإعداد الافتراضي في Moonlight Web.",
+          "fps": "معدل الإطارات",
+          "fpsDesc": "اتركه عند 0 لاستخدام الإعداد الافتراضي في Moonlight Web.",
+          "transport": "بروتوكول النقل",
+          "transportDesc": "يوفر WebRTC أقل تأخير. يعمل WebSockets على الشبكات التي تحظر WebRTC.",
+          "transportAuto": "تلقائي",
+          "transportWebrtc": "WebRTC",
+          "transportWebsocket": "WebSockets",
+          "notConfigured": "يجب على المسؤول إعداد خادم Moonlight Web في إعدادات سطح المكتب عن بُعد.",
+          "loading": "جارٍ تحضير البث",
+          "noH264": "لا يمكن لهذا المتصفح تشغيل فيديو H.264. إذا لم يبدأ البث، استخدم Chrome أو Edge أو تطبيق Termix المكتبي، أو فعّل HEVC أو AV1 في Sunshine.",
+          "errorRecordingRequired": "التسجيل مطلوب على هذا المضيف، ولا يمكن تسجيل بث Moonlight.",
+          "errorNotLinked": "لا يوجد جهاز كمبيوتر مرتبط. اختر واحدًا في محرر المضيف.",
+          "errorNotPaired": "لم يتم إقران هذا الكمبيوتر بعد. قم بإقرانه في محرر المضيف.",
+          "errorOffline": "الكمبيوتر غير متصل، أو Sunshine لا يعمل.",
+          "errorNoApps": "لا توجد تطبيقات في Sunshine لفتحها على هذا الكمبيوتر.",
+          "pcDesc": "جهاز الكمبيوتر Sunshine للبث، من القائمة في Moonlight Web.",
+          "savedPc": "جهاز كمبيوتر محفوظ ({{id}})",
+          "savedApp": "تطبيق محفوظ ({{id}})",
+          "newPc": "غير موجود في القائمة؟",
+          "addPcDesc": "يضيف {{address}} على المنفذ {{port}} لكل مستخدم في Moonlight Web.",
+          "pairLabel": "الاقتران",
+          "portDesc": "يُستخدم عند إضافة هذا المضيف إلى Moonlight Web.",
+          "opening": "جارٍ فتح {{app}}",
+          "ended": "انتهت البث.",
+          "frameTitle": "بث Moonlight من {{host}}",
+          "errorBadLogin": "رفض Moonlight Web تسجيل الدخول المحفوظ في إعدادات سطح المكتب عن بُعد.",
+          "errorUnreachable": "لم يرد Moonlight Web. تحقق من أنه يعمل وأن عنوانه في إعدادات سطح المكتب عن بُعد صحيح.",
+          "errorNeedsAdmin": "يجب أن يكون تسجيل الدخول المحفوظ لـ Moonlight Web حسابًا للمسؤول هناك.",
+          "errorRefused": "رفض Moonlight Web الطلب. يوفر سجل الخادم مزيدًا من التفاصيل."
+        },
+        "connectionOriginMoonlightNote": "تمر بث Moonlight عبر الخادم المرتبط لديك افتراضيًا، نظرًا لأن Moonlight Web مُعدّ هناك."
       },
       "onboarding": {
         "guacdTitle": "إعداد سطح المكتب البعيد",
@@ -5527,7 +5750,7 @@
           "on": "مفعّل",
           "off": "معطّل",
           "forceLossless": {
-            "label": "فرض عدم فقدان البيانات",
+            "label": "فرض الجودة الكاملة",
             "description": "فرض تشفير الصور بدون فقدان بيانات (جودة أعلى، استهلاك أكبر للنطاق الترددي)"
           },
           "enableWallpaper": {
@@ -5539,7 +5762,7 @@
             "description": "تفعيل عرض الخطوط بتقنية ClearType"
           },
           "enableDesktopComposition": {
-            "label": "تكوين سطح المكتب",
+            "label": "تركيب سطح المكتب",
             "description": "تفعيل تأثيرات Aero الزجاجية"
           },
           "disableAudio": {
@@ -5547,11 +5770,11 @@
             "description": "كتم جميع الأصوات من الجلسة البعيدة"
           },
           "enablePrinting": {
-            "label": "تفعيل الطباعة",
+            "label": "تمكين الطباعة",
             "description": "إعادة توجيه الطابعات المحلية إلى الجلسة البعيدة"
           },
           "enableDrive": {
-            "label": "تفعيل إعادة توجيه الأقراص",
+            "label": "تمكين إعادة توجيه الأقراص",
             "description": "ربط مجلد محلي كقرص في الجلسة البعيدة"
           },
           "disableCopy": {
@@ -5572,8 +5795,8 @@
         },
         "admin": {
           "enabled": {
-            "label": "تفعيل سطح المكتب البعيد",
-            "description": "السماح باتصالات RDP و VNC و Telnet."
+            "label": "تمكين سطح المكتب عن بُعد",
+            "description": "السماح باتصالات RDP وVNC وTelnet وRustDesk وMoonlight."
           },
           "useGuacd": {
             "label": "استخدام guacd خارجي",
@@ -5592,6 +5815,40 @@
           },
           "guacdCheck": {
             "button": "فحص"
+          },
+          "rustdeskIdServer": {
+            "label": "خادم معرف RustDesk",
+            "description": "خادم معرف RustDesk الخاص بك (hbbs)، كمضيف أو مضيف:منفذ. اتركه فارغًا لاستخدام خادم RustDesk العام. يمكن للمضيفين تعيين خادمهم الخاص.",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "خادم إعادة توجيه RustDesk",
+            "description": "خادم إعادة توجيه RustDesk الخاص بك (hbbr). اتركه فارغًا لاستخدام ما يحدده خادم المعرف.",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "مفتاح خادم RustDesk",
+            "description": "المفتاح العام لخادم RustDesk الخاص بك، من ملف id_ed25519.pub. مطلوب عند استخدام خادمك الخاص."
+          },
+          "moonlightUrl": {
+            "label": "عنوان Moonlight Web",
+            "placeholder": "http://moonlight.example.com:8080",
+            "about": "خادم Moonlight Web الخاص بك، للبث من أجهزة الكمبيوتر التي تعمل بـ Sunshine. يمكن لأي شخص يستطيع فتح جلسات سطح المكتب عن بُعد بث أي جهاز كمبيوتر مُقترن هناك."
+          },
+          "moonlightPublicUrl": {
+            "label": "العنوان العام لـ Moonlight Web"
+          },
+          "moonlightUsername": {
+            "label": "اسم المستخدم في Moonlight Web",
+            "description": "تسجيل دخول مسؤول في Moonlight Web. يستخدمه Termix لسرد وإضافة وإقران أجهزة الكمبيوتر."
+          },
+          "moonlightPassword": {
+            "label": "كلمة المرور في Moonlight Web",
+            "description": "كلمة المرور لتسجيل الدخول هذا."
+          },
+          "moonlightIgnoreCert": {
+            "label": "تجاهل شهادة Moonlight Web",
+            "description": "فعّل هذا الخيار إذا كانت شهادة Moonlight Web موقعة ذاتيًا."
           }
         },
         "host": {
@@ -5627,7 +5884,7 @@
             "description": "إظهار شريط الأدوات في جلسات RDP و VNC و ARD و Telnet."
           },
           "displayGroup": "العرض",
-          "displayDefaultsTab": "سطح المكتب البعيد",
+          "displayDefaultsTab": "سطح المكتب عن بُعد",
           "toolbarPosition": {
             "label": "موقع شريط الأدوات",
             "description": "إظهار شريط الأدوات فوق أو أسفل الجلسة.",
@@ -5712,23 +5969,29 @@
         "connectRdp": "الاتصال عبر RDP",
         "connectVnc": "الاتصال عبر VNC",
         "connectTelnet": "الاتصال عبر Telnet",
-        "connectArd": "الاتصال عبر Apple Remote Desktop"
+        "connectArd": "الاتصال عبر Apple Remote Desktop",
+        "connectRustdesk": "الاتصال عبر RustDesk",
+        "connectMoonlight": "الاتصال عبر Moonlight"
       },
       "permissions": {
         "sessions": {
           "title": "مشاركة جلسات سطح المكتب البعيد",
-          "description": "السماح لمشاركة الجلسات وغرف التعاون بإظهار جلسات RDP وVNC وTelnet لهذا المستخدم للآخرين."
+          "description": "السماح لمشاركة الجلسات بإظهار جلسات RDP وVNC وTelnet الخاصة بهذا المستخدم للآخرين."
         },
         "monitor": {
           "title": "مراقبة جلسات سطح المكتب البعيد لجميع المستخدمين",
-          "description": "يسمح للميزات الأخرى، مثل تسجيل الجلسة، بإدراج ومراقبة وإنهاء جلسات RDP وVNC وTelnet لجميع المستخدمين."
+          "description": "يسمح للميزات الأخرى بإدراج ومراقبة وإنهاء جلسات RDP وVNC وTelnet لجميع المستخدمين."
+        },
+        "moonlight": {
+          "title": "إعداد أجهزة الكمبيوتر لـ Moonlight",
+          "description": "إضافة أجهزة Sunshine إلى Moonlight Web وإقرانها، باستخدام بيانات تسجيل الدخول المحفوظة لـ Moonlight Web."
         }
       },
       "errors": {
         "remoteServerRequired": "الخادم البعيد مطلوب. قم بتوصيل خادم بعيد في الإعدادات لاستخدام هذا النوع من الاتصال."
       },
       "plugin": {
-        "name": "سطح المكتب البعيد",
+        "name": "سطح المكتب عن بُعد",
         "description": "جلسات RDP و VNC و Telnet في متصفحك، مع دعم الحافظة، ونقل الملفات، والمشاركة، والتسجيل."
       },
       "operations": {
@@ -5787,7 +6050,7 @@
         "runningContainerWarning": "تحذير: هذه الحاوية قيد التشغيل حالياً. سيؤدي إزالتها إلى إيقاف الحاوية أولاً.",
         "loadingContainers": "جارٍ تحميل الحاويات...",
         "manager": "مدير Docker",
-        "autoRefresh": "التحديث التلقائي",
+        "autoRefresh": "تحديث تلقائي",
         "timestamps": "الطوابع الزمنية",
         "lines": "أسطر",
         "filterLogs": "تصفية السجلات...",
@@ -5812,12 +6075,18 @@
         "noLogsAvailable": "لا توجد سجلات متاحة",
         "noContainersFound": "لم يتم العثور على حاويات",
         "noContainersFoundHint": "لا توجد حاويات Docker متاحة على هذا المضيف",
-        "searchPlaceholder": "البحث في الحاويات...",
+        "searchPlaceholder": "البحث في الحاويات",
         "allStatuses": "جميع الحالات",
         "stateRunning": "قيد التشغيل",
         "statePaused": "متوقفة مؤقتاً",
         "stateExited": "منتهية",
         "stateRestarting": "جارٍ إعادة التشغيل",
+        "stateCreated": "تم الإنشاء",
+        "stateDead": "متوقف",
+        "stateRemoving": "جارٍ الإزالة",
+        "stateHealthy": "سليم",
+        "stateUnhealthy": "غير سليم",
+        "stateStarting": "جارٍ البدء",
         "noContainersMatchFilters": "لا توجد حاويات تطابق عوامل التصفية الخاصة بك",
         "noContainersMatchFiltersHint": "حاول تعديل معايير البحث أو التصفية",
         "failedToFetchStats": "فشل في جلب إحصائيات الحاوية",
@@ -5826,7 +6095,8 @@
         "loadingStats": "جارٍ تحميل الإحصائيات...",
         "errorLoadingStats": "خطأ في تحميل الإحصائيات",
         "noStatsAvailable": "لا توجد إحصائيات متاحة",
-        "cpuUsage": "استخدام وحدة المعالجة المركزية (CPU)",
+        "usage": "الاستخدام",
+        "cpuUsage": "استخدام وحدة المعالجة المركزية",
         "current": "الحالي",
         "memoryUsage": "استخدام الذاكرة",
         "networkIo": "إدخال/إخراج الشبكة",
@@ -5836,7 +6106,7 @@
         "read": "قراءة",
         "write": "كتابة",
         "pids": "معرفات العمليات (PIDs)",
-        "containerInformation": "معلومات الحاوية",
+        "containerInformation": "الحاوية",
         "name": "الاسم",
         "id": "المعرف",
         "state": "الحالة",
@@ -5863,7 +6133,7 @@
         "clickToConnect": "انقر على اتصال لبدء جلسة shell",
         "connectingTo": "جارٍ الاتصال بـ {{containerName}}...",
         "containerNotFound": "لم يتم العثور على الحاوية",
-        "backToList": "العودة إلى القائمة",
+        "backToList": "رجوع",
         "logs": "السجلات",
         "stats": "الإحصائيات",
         "consoleTab": "وحدة التحكم",
@@ -5881,7 +6151,7 @@
           "manage": "المكدسات",
           "new": "مكدس جديد",
           "create": "إنشاء مكدس",
-          "search": "البحث في المكدسات...",
+          "search": "البحث في المكدسات",
           "loading": "جارٍ تحميل المكدسات...",
           "empty": "لا توجد مكدسات بعد. توجد المكدسات في {{root}} على هذا المضيف، مكدس واحد في كل مجلد.",
           "noMatches": "لا توجد مكدسات مطابقة.",
@@ -5983,8 +6253,9 @@
         "updates": {
           "badge": "تحديث",
           "update": "تحديث الحاوية",
+          "updateAll": "تحديث الكل",
           "check": "التحقق من وجود تحديثات",
-          "available": "هناك {{count}} تحديثات متاحة. تحقق مرة أخرى",
+          "available": "متاحة {{count}} تحديثات",
           "found": "هناك تحديثات لـ {{count}} صور",
           "none": "جميع الصور محدثة",
           "checkFailed": "تعذر التحقق من وجود تحديثات",
@@ -5993,7 +6264,7 @@
           "failed": "تعذر تحديث {{name}}: {{error}}"
         },
         "resources": {
-          "search": "بحث...",
+          "search": "بحث",
           "loading": "جارٍ التحميل...",
           "listFailed": "تعذر تحميل القائمة",
           "actionFailed": "فشل الإجراء",
@@ -6118,7 +6389,7 @@
             "label": "تشغيل Docker",
             "description": "كيفية تشغيل أوامر Docker على هذا المضيف. استخدام sudo مع كلمة المرور يستخدم كلمة مرور sudo المحفوظة لهذا المضيف.",
             "none": "مباشرة",
-            "password": "باستخدام sudo وكلمة مرور sudo المحفوظة",
+            "password": "مع sudo وكلمة مرور sudo المحفوظة",
             "passwordless": "باستخدام sudo بدون كلمة مرور"
           },
           "alertProblems": {
@@ -6519,7 +6790,7 @@
       "paletteHintRun": "تشغيل في علامة تبويب المحطة الطرفية النشطة",
       "host": {
         "startupTitle": "مقتطف بدء التشغيل",
-        "quickActionsTitle": "الإجراءات السريعة",
+        "quickActionsTitle": "إجراءات سريعة",
         "quickActionsDescription": "تظهر الإجراءات السريعة كأزرار في شريط أدوات مقاييس المضيف لتنفيذ الأوامر بنقرة واحدة.",
         "noQuickActions": "لا توجد إجراءات سريعة بعد.",
         "buttonLabel": "تسمية الزر",
@@ -6616,13 +6887,7 @@
       "moveToNamedFolder": "نقل إلى {{name}}",
       "page": {
         "library": "المقتطفات",
-        "pick": "اختر مقتطفًا لعرضه هنا",
-        "folderCount_zero": "لا توجد مقتطفات",
-        "folderCount_one": "مقتطف واحد",
-        "folderCount_two": "مقتطفان",
-        "folderCount_few": "{{count}} مقتطفات",
-        "folderCount_many": "{{count}} مقتطفًا",
-        "folderCount_other": "{{count}} مقتطف"
+        "pick": "اختر مقتطفًا لعرضه هنا"
       },
       "runs": {
         "title": "التشغيلات",
@@ -6659,14 +6924,53 @@
       "runsInTerminals_two": "يعمل في طرفيتين مختارتين",
       "runsInTerminals_few": "يعمل في {{count}} طرفيات مختارة",
       "runsInTerminals_many": "يعمل في {{count}} طرفية مختارة",
-      "runsInTerminals_other": "يعمل في {{count}} طرفية مختارة"
+      "runsInTerminals_other": "يعمل في {{count}} طرفية مختارة",
+      "nameRequired": "أعطِ المقتطف اسمًا",
+      "contentRequired": "أضف نص الأمر أو الملاحظة",
+      "fixErrors_zero": "صلح {{count}} مشكلة قبل الحفظ",
+      "fixErrors_one": "صلح {{count}} مشكلة قبل الحفظ",
+      "fixErrors_two": "صلح {{count}} مشكلتين قبل الحفظ",
+      "fixErrors_few": "صلح {{count}} مشاكل قبل الحفظ",
+      "fixErrors_many": "صلح {{count}} مشكلة قبل الحفظ",
+      "fixErrors_other": "صلح {{count}} مشكلة قبل الحفظ",
+      "snippetSection": "مقتطف",
+      "shareTo": "المستخدمون والأدوار",
+      "picker": {
+        "count_zero": "تم اختيار 0 من {{total}}",
+        "count_one": "تم اختيار {{count}} من {{total}}",
+        "count_two": "تم اختيار {{count}} من {{total}}",
+        "count_few": "تم اختيار {{count}} من {{total}}",
+        "count_many": "تم اختيار {{count}} من {{total}}",
+        "count_other": "تم اختيار {{count}} من {{total}}",
+        "selectAll": "تحديد الكل",
+        "selectShown": "إظهار المحدد",
+        "noMatches": "لا توجد مضيفين مطابقين",
+        "folder": "جميع الأجهزة في {{name}}"
+      },
+      "summary": {
+        "title": "ملخص",
+        "runs": "تشغيل هذا الأمر",
+        "on_zero": "على 0 أجهزة",
+        "on_one": "على جهاز واحد",
+        "on_two": "على جهازين",
+        "on_few": "على {{count}} أجهزة",
+        "on_many": "على {{count}} جهازًا",
+        "on_other": "على {{count}} أجهزة",
+        "none": "لم يتم اختيار أي أجهزة بعد",
+        "more_zero": "وغيرها 0",
+        "more_one": "وواحد آخر",
+        "more_two": "واثنان آخران",
+        "more_few": "و{{count}} أخرى",
+        "more_many": "و{{count}} أخرى",
+        "more_other": "و{{count}} أخرى"
+      }
     },
     "tunnels": {
       "hosts": {
         "addTunnelBtn": "إضافة نفق",
         "autoStartDesc": "اتصل بهذا النفق تلقائيًا عند تحميل المضيف",
         "autoStartLabel": "بدء تلقائي",
-        "endpointHost": "مضيف نقطة النهاية",
+        "endpointHost": "جهاز نقطة النهاية",
         "endpointHostPlaceholder": "نفس المضيف، مضيف SSH، أو مضيف/IP يمكن الوصول إليه",
         "endpointPort": "منفذ نقطة النهاية",
         "maxRetries": "الحد الأقصى للمحاولات",
@@ -6679,7 +6983,7 @@
         "tunnelModeRemoteDesc": "توجيه منفذ على الخادم البعيد مرة أخرى إلى منفذ محلي على جهازك.",
         "tunnelRequirementsText": "يحتاج خادم SSH إلى AllowTcpForwarding yes في /etc/ssh/sshd_config. الأنفاق البعيدة التي تستمع على عنوان آخر غير localhost تحتاج أيضًا إلى GatewayPorts yes.",
         "tunnelType": "نوع النفق",
-        "bindHost": "مضيف الربط",
+        "bindHost": "جهاز الربط",
         "docsLink": "عرض التوثيق",
         "hostNotFound": "المضيف غير موجود",
         "loadingHost": "جاري تحميل المضيف...",
@@ -6722,7 +7026,7 @@
         "c2sPresetSaved": "تم حفظ الإعداد المسبق لنفق العميل",
         "c2sPresetSyncNote": "الإعدادات المسبقة هي لقطات واضحة؛ تحميل إحداها يستبدل قائمة أنفاق العميل المحلية لعميل سطح المكتب هذا.",
         "c2sPresetToLoad": "الإعداد المسبق للتحميل",
-        "c2sTunnelPresets": "الإعدادات المسبقة لنفق العميل",
+        "c2sTunnelPresets": "الإعدادات المسبقة لأنفاق العميل",
         "c2sTunnelPresetsUnavailable": "الإعدادات المسبقة لنفق العميل متاحة فقط في عميل سطح المكتب.",
         "c2sPresetRenameError": "فشل في إعادة تسمية الإعداد المسبق",
         "c2sPresetDeleteError": "فشل في حذف الإعداد المسبق",
@@ -6750,14 +7054,14 @@
         "connected": "متصل",
         "connecting": "جاري الاتصال...",
         "createFirstTunnelMessage": "لم تقم بإنشاء أي أنفاق SSH بعد. قم بتكوين اتصالات النفق في مدير المضيفين للبدء.",
-        "currentHostPort": "منفذ المضيف الحالي",
+        "currentHostPort": "منفذ الجهاز الحالي",
         "destination": "الوجهة",
         "destinationAddress": "عنوان الوجهة",
         "destinationPort": "منفذ الوجهة",
         "disconnected": "غير متصل",
         "duplicateAutoStartBind": "يمكن لنفق عميل واحد فقط بالبدء التلقائي استخدام {{bind}}.",
-        "endpointPort": "منفذ النهاية",
-        "endpointSshHost": "مضيف SSH النهائي",
+        "endpointPort": "منفذ نقطة النهاية",
+        "endpointSshHost": "جهاز SSH لنقطة النهاية",
         "endpointSshHostPlaceholder": "اختر مضيفاً مكوناً",
         "endpointSshHostRequired": "اختر مضيف SSH نهائي لكل نفق عميل.",
         "error": "خطأ",
@@ -6768,7 +7072,7 @@
         "forwardDescriptionServerLocal": "المضيف الحالي {{sourcePort}} → النهاية {{endpointPort}}.",
         "forwardDescriptionServerRemote": "النهاية {{endpointPort}} → المضيف الحالي {{sourcePort}}.",
         "host": "المضيف",
-        "intermediateHost": "المضيف الوسيط",
+        "intermediateHost": "جهاز وسيط",
         "invalidBindIp": "يجب أن يكون عنوان IP المحلي عنوان IPv4 صالحاً.",
         "invalidEndpointPort": "يجب أن يكون منفذ النهاية بين 1 و 65535.",
         "invalidLocalPort": "يجب أن يكون المنفذ المحلي بين 1 و 65535.",
@@ -6784,6 +7088,8 @@
         "localSaveError": "فشل حفظ أنفاق العميل المحلية",
         "localSaved": "تم حفظ أنفاق العميل",
         "manualControlError": "فشل تحديث حالة النفق.",
+        "starting": "جارٍ البدء",
+        "stopping": "جارٍ التوقف",
         "maxRetries": "الحد الأقصى للمحاولات",
         "mode": "الوضع",
         "nextRetryIn": "المحاولة التالية خلال {{seconds}} ثانية",
@@ -6791,9 +7097,9 @@
         "noSshTunnels": "لا توجد أنفاق SSH",
         "port": "المنفذ",
         "remoteBindAddress": "عنوان الربط البعيد",
-        "remoteHost": "المضيف البعيد",
+        "remoteHost": "الجهاز البعيد",
         "remotePort": "المنفذ البعيد",
-        "retryInterval": "فترة إعادة المحاولة (بالثواني)",
+        "retryInterval": "فترة إعادة المحاولة (ثوانٍ)",
         "route": "المسار:",
         "summaryClientDynamic": "{{localHost}}:{{localPort}} → SOCKS عبر {{endpoint}}",
         "summaryClientLocal": "{{localHost}}:{{localPort}} → {{remoteHost}}:{{remotePort}} عبر {{endpoint}}",
@@ -6900,8 +7206,10 @@
         "stopFailed": "تعذر إيقاف البرنامج.",
         "notConfigured": "لم يتم تعيين خادم X",
         "notConfiguredHint": "يقوم المسؤول بتعيين خادم X لبرامج X11 في الإعدادات، الأنفاق، مثل localhost:0 مع تشغيل VcXsrv أو XQuartz بجانب تطبيق سطح المكتب.",
+        "startTitle": "تشغيل برنامج",
         "host": "المضيف",
         "pickHost": "اختر مضيفًا",
+        "command": "أمر",
         "commandPlaceholder": "برنامج، مثل xclock أو virt-manager",
         "start": "بدء",
         "stop": "إيقاف",
@@ -6989,7 +7297,9 @@
         "setCount_two": "نفقان",
         "setCount_few": "{{count}} أنفاق",
         "setCount_many": "{{count}} نفقًا",
-        "setCount_other": "{{count}} نفق"
+        "setCount_other": "{{count}} نفق",
+        "sectionTunnel": "النفق",
+        "sectionRetry": "البدء وإعادة المحاولة"
       }
     },
     "alerts": {
@@ -7255,7 +7565,7 @@
     },
     "host-metrics": {
       "nav": {
-        "hostMetrics": "مقاييس المضيف"
+        "hostMetrics": "مقاييس الجهاز"
       },
       "hostMetrics": {
         "collecting": "جاري جمع البيانات...",
@@ -7327,9 +7637,11 @@
           "port": "المنفذ",
           "address": "العنوان",
           "process": "العملية",
-          "search": "البحث في المنافذ...",
+          "search": "البحث في المنافذ",
           "allProtocols": "الكل",
-          "noData": "لا توجد بيانات منافذ مستمعة"
+          "noData": "لا توجد بيانات منافذ مستمعة",
+          "noMatch": "لا توجد منافذ مطابقة",
+          "filter": "البروتوكول"
         },
         "firewall": {
           "title": "جدار الحماية",
@@ -7358,6 +7670,8 @@
           "showFailedLogins": "إظهار عمليات تسجيل الدخول الفاشلة",
           "defaults": "إعادة تعيين إعدادات العرض",
           "sizeHint": "العرض بالأعمدة في الشبكة، من أصل 12. اترك الارتفاع فارغاً ليتناسب مع المحتوى.",
+          "size": "الحجم",
+          "display": "العرض",
           "widthColumns": "العرض بالأعمدة",
           "height": "الارتفاع بالبكسل",
           "auto": "تلقائي",
@@ -7404,9 +7718,12 @@
           "result": "تم استيراد {{imported}}، وتحديث {{updated}}، وتخطي {{skipped}}، وفشل {{failed}}."
         },
         "layoutTemplates": {
-          "open": "قوالب لوحة المعلومات",
+          "open": "قوالب لوحة التحكم",
           "emptyHint": "احفظ تخطيط لوحة المعلومات الحالي أعلاه، ثم اختر الأجهزة لتطبيقه عليها.",
           "title": "قوالب تخطيط لوحة المعلومات",
+          "saveSection": "حفظ كقالب",
+          "applySection": "تطبيق قالب",
+          "hostsSection": "المضيفات",
           "name": "اسم القالب",
           "create": "حفظ التخطيط الحالي كقالب",
           "createHint": "ينسخ بطاقات هذه اللوحة ({{count}})، والترتيب، والأبعاد، والأعمدة، وإعدادات العرض.",
@@ -7556,9 +7873,54 @@
         },
         "hostPage": {
           "totp": "افتح مقاييس المضيف مرة واحدة لتسجيل الدخول إلى هذا المضيف.",
-          "failed": "تعذر قراءة المقاييس من هذا المضيف."
+          "failed": "تعذر قراءة المقاييس من هذا المضيف.",
+          "cpu": "المعالج",
+          "memory": "الذاكرة",
+          "swap": "المساحة المؤقتة (Swap)",
+          "disk": "القرص",
+          "network": "الشبكة",
+          "uptime": "وقت التشغيل",
+          "system": "النظام",
+          "processes": "العمليات",
+          "ports": "المنافذ المستمعة",
+          "temperature": "درجة الحرارة",
+          "logins": "تسجيلات الدخول عبر SSH",
+          "ofTotal": "{{used}} من {{total}}",
+          "onMount": "{{used}} من {{total}} على {{mount}}",
+          "load": "تحميل {{load}}",
+          "upRate": "متصل بنسبة {{rate}}",
+          "interfaces_zero": "لا توجد واجهات متصلة",
+          "interfaces_one": "واجهة واحدة متصلة",
+          "interfaces_two": "واجهتان متصلتان",
+          "interfaces_few": "{{count}} واجهات متصلة",
+          "interfaces_many": "{{count}} واجهة متصلة",
+          "interfaces_other": "{{count}} واجهة متصلة"
         },
-        "timeRange": "النطاق الزمني"
+        "timeRange": "النطاق الزمني",
+        "processesList": "قائمة",
+        "processesView": "عرض العمليات",
+        "processesPid": "معرف العملية (PID)",
+        "processesCpu": "نسبة المعالج",
+        "processesMem": "نسبة الذاكرة",
+        "processesSummary": "{{total}} عملية | {{running}} قيد التشغيل",
+        "process": {
+          "copyPid": "نسخ معرف العملية",
+          "copyName": "نسخ الاسم",
+          "copied": "تم النسخ",
+          "signal": {
+            "TERM": "إيقاف (TERM)",
+            "KILL": "إيقاف إجباري (KILL)",
+            "HUP": "إعادة تحميل (HUP)",
+            "INT": "انقطاع (INT)",
+            "STOP": "إيقاف مؤقت (STOP)",
+            "CONT": "استئناف (CONT)"
+          },
+          "confirmTitle": "إرسال {{signal}} إلى {{name}}؟",
+          "confirmBody": "ستتلقى العملية {{pid}} على هذا المضيف إشارة {{signal}} باسم المستخدم المسجل دخوله.",
+          "send": "إرسال",
+          "sent": "تم إرسال {{signal}} إلى {{name}}",
+          "failed": "فشل إرسال الإشارة إلى {{name}}"
+        }
       },
       "metricsHistory": {
         "download": "RX",
@@ -7570,11 +7932,11 @@
         "metricsCollectionLabel": "جمع المقاييس",
         "enableMetricsLabel": "تفعيل المقاييس",
         "enableMetricsDesc": "جمع مقاييس وحدة المعالجة المركزية، والذاكرة العشوائية، والقرص، وغيرها من هذا المضيف",
-        "useGlobalMetrics": "استخدام الفاصل الزمني العالمي",
+        "useGlobalMetrics": "استخدام الفاصل الزمني العام",
         "useGlobalMetricsDesc": "التجاوز باستخدام الفاصل الزمني للمقاييس على مستوى الخادم",
         "metricsIntervalS": "الفاصل الزمني للمقاييس (ثانية)",
         "metricsIntervalDesc2": "الثواني بين لقطات المقاييس",
-        "excludedMountsLabel": "النقاط المرفقة المستبعدة",
+        "excludedMountsLabel": "نقاط التثبيت المستثناة",
         "defaultMountLabel": "نقطة التركيب الرئيسية",
         "defaultMountDesc": "نقطة التركيب التي تظهر أولاً في بطاقة القرص ولوحات المعلومات. اتركها فارغة لاستخدام / أو نقطة التركيب الأكثر سعة.",
         "defaultMountPlaceholder": "/share/ZFS25_DATA",
@@ -7721,7 +8083,7 @@
     },
     "import-export": {
       "plugin": {
-        "name": "استيراد وتصدير",
+        "name": "الاستيراد والتصدير",
         "description": "استيراد المضيفين من Termix، أو تكوين SSH، أو Termius، أو MobaXterm، أو PuTTY، أو SecureCRT، أو mRemoteNG، وتصديرهم لمشاركتهم أو نسخهم احتياطيًا."
       },
       "permissions": {
@@ -7735,7 +8097,7 @@
         "importSkipExisting": "استيراد (تخطي الموجود)",
         "importSSHConfig": "استيراد من تكوين SSH",
         "importOverwrite": "استيراد (استبدال)",
-        "importExportBtn": "استيراد / تصدير",
+        "importExportBtn": "الاستيراد والتصدير",
         "hostsExported": "تم تصدير المضيفين بنجاح",
         "export": {
           "menuItem": "تصدير...",
@@ -7743,7 +8105,7 @@
           "scope": "النطاق",
           "scopeAll": "الكل",
           "scopeSelected": "المحددة",
-          "searchHosts": "البحث عن الأجهزة...",
+          "searchHosts": "البحث في المضيفات",
           "include": "تضمين",
           "groupConnection": "الاتصال",
           "groupCredentials": "بيانات الاعتماد",
@@ -7789,6 +8151,7 @@
         "menuItem": "إنشاء نسخة احتياطية في التخزين الكائن",
         "title": "إنشاء نسخة احتياطية للمضيفين في التخزين الكائن",
         "loadFailed": "تعذر تحميل إعدادات النسخة الاحتياطية",
+        "retry": "حاول مرة أخرى",
         "needsStorage": "قم بتثبيت وتشغيل إضافة التخزين الكائن وأضف بيانات تسجيل الدخول فيها لإنشاء نسخة احتياطية من مضيفيك في دلو (Bucket).",
         "noAccounts": "أضف أولاً تسجيل دخول لـ S3 أو أي خدمة تخزين كائن أخرى في إضافة التخزين الكائن.",
         "where": "الموقع",
@@ -7854,6 +8217,8 @@
           "securecrt": "في SecureCRT، استخدم Tools ثم Export Settings واختر ملف XML، أو اختر مجلد Config/Sessions الخاص بك.",
           "mremoteng": "اختر ملف confCons.xml من مجلد mRemoteNG في AppData. سيتم استيراد كلمات المرور المحفوظة أيضاً."
         },
+        "files": "الملفات",
+        "options": "خيارات",
         "pickFiles": "اختر الملفات",
         "pickFolder": "اختر المجلد",
         "filesPicked_zero": "لا توجد ملفات",
@@ -7912,7 +8277,8 @@
         "file": "ملف",
         "pick": "اختر ملفًا",
         "importing": "جارٍ الاستيراد...",
-        "cancel": "إلغاء",
+        "sample": "نموذج",
+        "sampleHint": "ملف صغير بتنسيق يفهمه Termix، للبدء منه.",
         "moreErrors_zero": "و{{count}} مشاكل أخرى",
         "moreErrors_one": "ومشكلة واحدة أخرى",
         "moreErrors_two": "و{{count}} مشكلتان أخريان",
@@ -7938,7 +8304,7 @@
         "edit": "تعديل المزود",
         "delete": "حذف المزود",
         "deleteConfirm": "هل تريد حذف هذا المزود؟ لن يتمكن مستخدموه من تسجيل الدخول عبره بعد الحذف.",
-        "name": "الاسم المعروض",
+        "name": "اسم العرض",
         "namePlaceholder": "مزود SSO الخاص بي",
         "nameRequired": "اسم العرض مطلوب",
         "type": "نوع المزود",
@@ -7980,7 +8346,7 @@
       },
       "fields": {
         "clientId": "معرف العميل",
-        "clientSecret": "السر الخاص بالعميل",
+        "clientSecret": "سرير العميل",
         "secretKeep": "تم حفظ سر. اترك هذا الحقل فارغاً للاحتفاظ به.",
         "issuerUrl": "رابط المصدر",
         "authUrl": "رابط التفويض",
@@ -7988,17 +8354,17 @@
         "userIdentifier": "مسار معرف المستخدم",
         "displayName": "مسار اسم المستخدم",
         "scopes": "النطاقات",
-        "userinfoUrl": "تجاوز رابط معلومات المستخدم",
+        "userinfoUrl": "تجاوز عنوان URL لمعلومات المستخدم",
         "groupClaim": "مطالبة المجموعة",
         "groupClaimDesc": "اختياري. مسار المطالبة التي تحتوي على مجموعات المستخدم. الافتراضي هو groups، ثم roles، ثم group. استخدم هذا للمزودين الذين لديهم مطالبة مخصصة (مثل Zitadel).",
         "allowedUsers": "المستخدمون المسموحون",
         "allowedUsersDesc": "بريد إلكتروني واحد في كل سطر. اتركه فارغاً للسماح للجميع.",
-        "adminGroup": "مجموعة المسؤولين",
+        "adminGroup": "مجموعة المسؤول",
         "adminGroupDesc": "في كل تسجيل دخول، يحصل المستخدمون في هذه المجموعة على صلاحيات المسؤول، بينما يفقد الآخرون هذه الصلاحيات، حتى لو تم ترقيتهم في Termix. اترك هذا الحقل فارغًا لإدارة المسؤولين داخل Termix.",
         "caCert": "شهادة CA مخصصة",
         "caCertDesc": "اختياري. شهادة CA مشفرة بصيغة PEM لمزودي OIDC الذين يستخدمون CA خاص أو موقّع ذاتياً. اتركه فارغاً لاستخدام مخزن الثقة في النظام.",
         "signOutAtProvider": "تسجيل الخروج من المزود أيضاً",
-        "signOutAtProviderDesc": "عندما يقوم شخص ما بتسجيل الخروج من Termix، قم بإرساله إلى صفحة تسجيل الخروج الخاصة بالمزود ليتم تسجيل خروجه هناك أيضاً. أضف عنوان Termix هذا كإعادة توجيه مسموح لتسجيل الخروج لدى المزود. يتطلب Termix 26.11.3 ويعمل فقط في المتصفح.",
+        "signOutAtProviderDesc": "عند تسجيل خروج شخص ما من Termix، يتم توجيهه إلى صفحة تسجيل الخروج لدى المزود ليتم تسجيل خروجه منها أيضاً. أضف عنوان Termix هذا كإعادة توجيه مسموحة لتسجيل الخروج لدى المزود. يعمل فقط في المتصفح.",
         "endSessionUrl": "رابط تسجيل الخروج",
         "endSessionUrlDesc": "اتركه فارغاً لاستخدام نقطة نهاية end_session_endpoint التي يدرجها المزود في مستند الاكتشاف الخاص به.",
         "samlMetadata": "رابط بيانات IdP الوصفية",
@@ -8046,11 +8412,15 @@
         },
         "allowSelfLink": {
           "label": "السماح للمستخدمين بربط حساباتهم",
-          "description": "يمكن للمستخدمين ربط حساب تسجيل الدخول الموحد بحسابهم في Termix من خلال الإعدادات، الأمان. عند الإيقاف، يمكن للمسؤولين فقط ربط الحسابات."
+          "description": "يمكن للمستخدمين ربط حساب تسجيل الدخول الموحد بحساب Termix الخاص بهم في الإعدادات، الحساب. عند الإيقاف، لا يمكن للمسؤولين فقط ربط الحسابات."
         },
         "silentLoginDefault": {
           "label": "تسجيل الدخول تلقائياً عبر SSO",
           "description": "أرسل الزوار مباشرة إلى أول مزود SSO بدلاً من إظهار نموذج تسجيل الدخول. متغير البيئة OIDC_SILENT_LOGIN_DEFAULT يتجاوز هذا الإعداد."
+        },
+        "providers": {
+          "label": "مزودو تسجيل الدخول",
+          "description": "OpenID Connect، SAML، GitHub، Google، LDAP و Active Directory."
         }
       },
       "plugin": {
@@ -8326,7 +8696,7 @@
           "pluginUserSettings": "إعدادات الإضافات",
           "sharedHosts": "المضيفات المشتركة معك",
           "sharedCredentials": "بيانات الاعتماد المشتركة معك",
-          "vaultProfiles": "ملفات تعريف Vault",
+          "vaultProfiles": "ملفات تعريف الشهادات",
           "snippetFolders": "مجلدات الأوامر المختصرة",
           "snippets": "الأوامر المختصرة",
           "dashboardServiceLinks": "روابط الخدمات",
@@ -8437,7 +8807,7 @@
       "nav": {
         "theme": "المظهر",
         "copyPassword": "نسخ كلمة المرور",
-        "copySudoPassword": "نسخ كلمة مرور Sudo",
+        "copySudoPassword": "نسخ كلمة مرور sudo",
         "passwordCopied": "تم نسخ كلمة المرور إلى الحافظة",
         "failedToCopyPassword": "فشل نسخ كلمة المرور",
         "refreshTab": "تحديث الاتصال",
@@ -8483,15 +8853,15 @@
         "viewMenu": "عرض"
       },
       "commandPalette": {
-        "searchPlaceholder": "البحث عن المضيفين، الأوامر، أو الإعدادات...",
-        "quickActions": "الإجراءات السريعة",
+        "searchPlaceholder": "البحث عن مضيفين، أوامر، أو إعدادات",
+        "quickActions": "إجراءات سريعة",
         "navigation": "التنقل",
         "orShortcut": "أو",
         "addNewHost": "إضافة مضيف جديد",
         "adminSettings": "إعدادات المسؤول",
         "addCredential": "إضافة بيانات اعتماد",
         "recentActivity": "النشاط الأخير",
-        "serversAndHosts": "الخوادم والمضيفين",
+        "serversAndHosts": "الخوادم والمضيفون",
         "noHostsFound": "لم يتم العثور على مضيفين يطابقون \"{{search}}\"",
         "links": "روابط",
         "navigate": "التنقل",
@@ -8515,11 +8885,12 @@
         "connected": "متصل",
         "disconnected": "غير متصل",
         "reconnect": "إعادة الاتصال",
+        "show": "عرض",
         "sectionOpen": "مفتوح",
         "sectionBackground": "الخلفية",
-        "backgroundDesc": "تستمر الجلسات لمدة {{minutes}} دقيقة بعد قطع الاتصال ويمكن إعادة الاتصال بها.",
+        "backgroundDesc": "يُحفظ لمدة {{minutes}} دقيقة بعد الإغلاق",
         "expiresIn": "تنتهي صلاحيتها خلال {{duration}}",
-        "search": "البحث في الاتصالات...",
+        "search": "البحث في الاتصالات",
         "noSearchResults": "لا توجد اتصالات تطابق بحثك",
         "rename": "إعادة تسمية الجلسة",
         "forgetConfirm": "إنهاء الجلسة في الخلفية لـ {{name}}؟",
@@ -8531,8 +8902,7 @@
         "credentialName": "مثل: مفتاح SSH للإنتاج",
         "optionalDetails": "تفاصيل اختيارية...",
         "sshUsername": "مثل: root أو deploy",
-        "hostAddress": "10.0.0.1 أو example.com",
-        "hostName": "مثل: خادم الويب للإنتاج"
+        "hostAddress": "10.0.0.1 أو example.com"
       },
       "dashboard": {
         "reportBug": "الإبلاغ عن خطأ",
@@ -8545,7 +8915,7 @@
         "totalHosts": "إجمالي المضيفين",
         "noRecentActivity": "لا يوجد نشاط حديث",
         "serverStats": "إحصائيات الخادم",
-        "customizeLayout": "تخصيص لوحة التحكم"
+        "customizeLayout": "تخصيص لوحة المعلومات"
       },
       "dashboardTab": {
         "registerNewServer": "تسجيل خادم جديد",
@@ -8553,7 +8923,7 @@
         "manageUsersAndRoles": "إدارة المستخدمين والأدوار",
         "manageYourAccount": "إدارة حسابك",
         "hostStatus": "حالة المضيف",
-        "checking": "جارٍ التحقق",
+        "checking": "جارٍ الفحص",
         "commandPalette": "لوحة الأوامر",
         "done": "تم",
         "hostsAvailable": "المضيفون المتاحون",
@@ -8572,22 +8942,22 @@
         "forceHttpsDesc": "تحويل الطلبات غير المشفرة عبر HTTP إلى HTTPS وطلب من المتصفحات البقاء على HTTPS. يعمل فقط عندما يقدم Termix خدمة HTTPS بنفسه.",
         "forceHttpsNoTls": "HTTPS معطل في Termix، لذا لا يتم إعادة توجيه أي شيء. قم بتفعيل ENABLE_SSL أو أعد التوجيه عبر وكيلك العكسي.",
         "forceHttpsFailed": "تعذر تغيير إعداد HTTPS",
-        "searchUsers": "البحث عن المستخدمين...",
+        "searchUsers": "البحث عن المستخدمين",
         "noUsers": "لا يوجد مستخدمون",
         "noUsersMatch": "لا يتطابق أي مستخدم مع بحثك",
         "pageOf": "الصفحة {{page}} من {{total}}",
-        "createUser": "إنشاء",
+        "createUser": "إضافة مستخدم",
         "newRole": "دور جديد",
         "roleName": "الاسم",
         "roleDisplayName": "اسم العرض",
         "roleDescription": "الوصف",
-        "createRole": "إنشاء",
+        "createRole": "إضافة دور",
         "creating": "جارٍ الإنشاء...",
         "authTypeDual": "المصادقة المزدوجة",
         "authTypeExternal": "خارجي",
         "authTypeLocal": "محلي",
-        "adminBadge": "مدير",
-        "systemBadge": "نظام",
+        "adminBadge": "مسؤول",
+        "systemBadge": "النظام",
         "customBadge": "مخصص",
         "youBadge": "أنت",
         "sessionActive": "نشط: {{time}}",
@@ -8605,7 +8975,7 @@
         "roleNamePlaceholder": "مطور",
         "roleDisplayNamePlaceholder": "مطور",
         "linkAccountTitle": "ربط الحسابات",
-        "unlinkAccount": "إلغاء ربط تسجيل الدخول الخارجي",
+        "unlinkAccount": "فك ربط تسجيل الدخول الخارجي",
         "manageUserData": "إدارة بيانات المستخدم",
         "deleteUserConfirm": "هل تريد حذف {{username}} وجميع بياناته بشكل دائم؟",
         "rolePermissions": {
@@ -8647,13 +9017,9 @@
       "newUi": {
         "sidebar": {
           "quickConnect": {
-            "where": "أين",
-            "who": "من",
-            "hostLabel": "المضيف",
             "hostPlaceholder": "192.168.1.1 أو example.com",
             "portLabel": "المنفذ",
             "usernamePlaceholder": "اسم المستخدم",
-            "authLabel": "المصادقة",
             "passwordLabel": "كلمة المرور",
             "passwordPlaceholder": "كلمة المرور",
             "privateKeyLabel": "المفتاح الخاص",
@@ -8670,7 +9036,7 @@
           },
           "keybindings": {
             "description": "ربط المفاتيح بالإجراءات في المحطة والتطبيق، أو تغيير الاختصارات المدمجة.",
-            "defaultsHeading": "الاختصارات المدمجة",
+            "defaultsHeading": "اختصارات مدمجة",
             "fixedHeading": "اختصارات التطبيق",
             "fixed": {
               "splitRight": "تقسيم لليمين",
@@ -8683,7 +9049,7 @@
               "previousView": "العودة إلى عرض الشريط الجانبي السابق",
               "fullscreen": "تبديل ملء الشاشة"
             },
-            "customHeading": "الاختصارات المخصصة",
+            "customHeading": "اختصارات مخصصة",
             "addBinding": "إضافة اختصار",
             "addBindingTitle": "إضافة اختصار",
             "editBindingTitle": "تعديل الاختصار",
@@ -8712,7 +9078,7 @@
             "storageModeLocal": "المتصفح",
             "storageModeCloud": "قاعدة البيانات",
             "storageModeDescription": "يخزن المتصفح الإعدادات في هذا المتصفح فقط. تقوم قاعدة البيانات بمزامنة الإعدادات مع الخادم وتحميلها على أي جهاز.",
-            "resetToDefaults": "إعادة التعيين إلى الافتراضي",
+            "resetToDefaults": "إعادة تعيين إلى الإعدادات الافتراضية",
             "resetToDefaultsSuccess": "تمت إعادة تعيين الإعدادات إلى الافتراضي.",
             "storageModeSwitch": "تخزين التفضيلات",
             "sectionAccount": "الحساب",
@@ -8771,7 +9137,7 @@
             "sidebarSettingsMoved": "تم نقل إعدادات عرض شريط المضيفين الجانبي إلى لوحة تخصيص الشريط الجانبي، والتي تُفتح من شريط أدوات المضيفين.",
             "showHostTags": "إظهار وسوم المضيف",
             "showHostTagsDesc": "اعرض الوسوم في قائمة المضيفين",
-            "statusColors": "ألوان الحالة الحقيقية",
+            "statusColors": "ألوان الحالة الفعلية",
             "statusColorsDesc": "استخدم الأخضر/الأحمر للحالة المتصل/غير متصل بدلاً من لون التمييز",
             "pinAppRail": "تثبيت شريط التطبيقات",
             "pinAppRailDesc": "أبقِ شريط التطبيقات الجانبي الأيسر موسعًا دائمًا بدلاً من توسيعه عند التمرير فوقه",
@@ -8824,7 +9190,7 @@
             "importData": "استيراد بياناتي",
             "importDataDesc": "استعد مضيفيك، بيانات الاعتماد، والإعدادات من ملف نسخ احتياطي بصيغة .sqlite",
             "importDataSelected": "المحدد: {{name}}",
-            "selectFile": "اختر ملفًا",
+            "selectFile": "اختيار ملف",
             "changeFile": "تغيير",
             "import": "استيراد",
             "importing": "جارٍ الاستيراد...",
@@ -8856,7 +9222,7 @@
             "linkedProfileDescription": "يستخدم هذا الجهاز حسابك على الخادم ويحفظ نسخة من بياناتك، لذا يعمل حتى بدون اتصال بالإنترنت.",
             "manageSync": "إدارة المزامنة",
             "setUpSync": "الربط بخادم",
-            "settingsTabsAndShortcuts": "العلامات والاختصارات",
+            "settingsTabsAndShortcuts": "علامات التبويب والاختصارات",
             "onBetaTitle": "أنت تستخدم نسخة تجريبية",
             "onBetaDescription": "شكراً لتجربتك. أخبرنا عن أي مشاكل تواجهك.",
             "tryBetaTitle": "جرّب الميزات الجديدة مبكراً",
@@ -9040,7 +9406,6 @@
         "clearChoice": "مسح",
         "proxyPathTarget": "الهدف",
         "hostCopyName": "{{name}} (نسخة)",
-        "moreOptions": "المزيد من الخيارات",
         "moreOptionsHint": "الوكيل، مضيفي القفز، نقر المنافذ، الحفاظ على الاتصال، فحوصات الحالة، ومفتاح التشغيل أو الإيقاف لكل تطبيق. لا تحتاج معظم المضيفين إلى هذه الخيارات.",
         "folderAndTags": "المجلد، الوسوم والملاحظات",
         "ipFamilyLabel": "إصدار IP",
@@ -9085,7 +9450,6 @@
         "modeDesc": "أين تفتح أزرار Docker والملفات والأدوات الأخرى. تحافظ صفحة المضيف على كل أدوات المضيف في علامة تبويب واحدة. مع \"صفحة المضيف فقط\"، لا تحتوي صفوف المضيفين على أزرار اتصال، والنقر يفتح صفحة المضيف.",
         "modeTab": "علامة تبويب خاصة بها",
         "modePage": "صفحة المضيف",
-        "rowButtons": "أزرار على صفوف المضيفين",
         "modeOnly": "صفحة المضيف فقط",
         "clickOpens": "الأداة لفتح",
         "hostClickSettings": "النقر على المضيف",
@@ -9095,16 +9459,108 @@
         "clickOpensDesc": "ماذا يفعل النقر على مضيف. اختر شيئاً آخر لمضيف واحد من قائمته.",
         "clickAuto": "أول طريقة للاتصال",
         "useDefaultNamed": "الافتراضي ({{name}})",
-        "useDefaultButtons": "استخدام الأزرار الافتراضية",
-        "perHostHint": "لتغييرها لمضيف واحد، استخدم \"أزرار على صفوف المضيفين\" في قائمته.",
         "moreTools": "المزيد من الأدوات",
         "more": "المزيد"
       }
     },
     "classic-themes": {
       "plugin": {
-        "name": "السلاسل الكلاسيكية",
+        "name": "المظاهر الكلاسيكية",
         "description": "سمات داكنة وفاتحة تتبع النظام، بالإضافة إلى ملفات سمات لألوانك الخاصة."
+      }
+    },
+    "cloud-providers": {
+      "plugin": {
+        "name": "موفّرو السحابة",
+        "description": "استيراد المضيفين من AWS وAzure وGoogle Cloud وDigitalOcean وHetzner وسحوبات أخرى، والحفاظ على مزامنتهم."
+      },
+      "permissions": {
+        "view": {
+          "title": "عرض حسابات السحابة",
+          "description": "تم الإبقاء عليه من إضافة مزودي السحوبات. الآن يرى الجميع مصادره الخاصة فقط."
+        },
+        "manage": {
+          "title": "إدارة حسابات السحابة",
+          "description": "إضافة حسابات السحوبات كمصادر للمضيفين، واستيراد آلاتهم ومزامنتهم."
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "معرف مفتاح الوصول",
+        "secretAccessKey": "مفتاح الوصول السري",
+        "sessionToken": "رمز الجلسة",
+        "regions": "المناطق",
+        "service": "الخدمة",
+        "tenantId": "معرف المستأجر",
+        "clientId": "معرف العميل",
+        "clientSecret": "السر الخاص بالعميل",
+        "subscriptionId": "معرف الاشتراك",
+        "serviceAccount": "مفتاح حساب الخدمة (JSON)",
+        "projectId": "معرف المشروع",
+        "token": "رمز API",
+        "tenancyId": "معرف OCID للمستأجر",
+        "userId": "معرف OCID للمستخدم",
+        "fingerprint": "بصمة مفتاح API",
+        "privateKey": "المفتاح الخاص (PEM)",
+        "compartments": "معرفات OCID للأقسام",
+        "secretKey": "المفتاح السري",
+        "zones": "المنطقة",
+        "username": "اسم مستخدم API",
+        "password": "كلمة مرور API",
+        "address": "العنوان المراد استخدامه"
+      },
+      "hints": {
+        "aws": "استخدم مفتاح IAM للقراءة فقط. يحتاج إلى ec2:DescribeInstances وec2:DescribeRegions، وlightsail:GetInstances لـ Lightsail.",
+        "regions": "يقرأ كل منطقة إذا كان فارغاً.",
+        "sessionToken": "للمفاتيح المؤقتة فقط.",
+        "azure": "استخدم تسجيل تطبيق مع دور القارئ فقط على الاشتراك.",
+        "gcp": "الصق ملف مفتاح حساب الخدمة مع دور عارض الحوسبة فقط.",
+        "project": "يستخدم المشروع في ملف المفتاح إذا كان فارغاً.",
+        "digitalocean": "استخدم رمز للقراءة فقط. يحتاج إلى نطاق droplet:read.",
+        "hetzner": "استخدم رمزًا مع إذن القراءة. يرى مشروعًا واحدًا.",
+        "linode": "استخدم رمزًا مع وصول للقراءة فقط إلى Linodes ولا شيء آخر.",
+        "vultr": "لا توجد مفاتيح للقراءة فقط في Vultr، لذا اسمح لهذا المفتاح من عنوان خادم Termix الخاص بك فقط.",
+        "oracle": "استخدم مفتاح API لمستخدم مجموعته يمكنها فقط قراءة instance-family وvirtual-network-family.",
+        "privateKey": "المفتاح الذي يحتوي على عبارة مرور لا يعمل.",
+        "compartments": "يقرأ المستوى العلوي فقط من التملك إذا كان فارغاً.",
+        "scaleway": "استخدم مفتاح API مع إذن InstancesReadOnly فقط.",
+        "zones": "إذا كان فارغاً، سيتم قراءة كل منطقة في باريس، أمستردام ووارسو.",
+        "upcloud": "استخدم حساباً فرعياً مع وصول API يمكنه فقط عرض خوادمك."
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 وLightsail"
+      },
+      "addresses": {
+        "public-first": "عام، وإلا خاص",
+        "public": "عام فقط",
+        "private": "خاص فقط"
+      },
+      "errors": {
+        "refused": "رفضت السحابة المفتاح. قد يكون خاطئاً، منتهياً أو يفتقر إلى حقوق القراءة.",
+        "rateLimited": "تتلقى السحابة طلبات كثيرة جداً الآن. حاول مرة أخرى لاحقاً.",
+        "unreachable": "تعذر الوصول إلى السحابة",
+        "status": "أجابت السحابة بالخطأ {{status}}",
+        "badAnswer": "قدمت السحابة إجابة لا يمكن لـ Termix قراءتها",
+        "tooMany": "تعدد السحابة عدد الأجهزة أكثر مما يمكن لمصدر واحد قراءته",
+        "badRegion": "{{region}} ليس منطقة",
+        "badTenant": "معرف المستأجر غير صالح",
+        "badServiceAccount": "هذا ليس ملف مفتاح حساب خدمة من Google",
+        "badPrivateKey": "لا يمكن استخدام المفتاح الخاص. يجب أن يكون مفتاح PEM بدون عبارة مرور.",
+        "noProject": "ملف المفتاح لا يحدد أي مشروع، لذا املأ معرف المشروع",
+        "zoneDown": "تعذر على Google Cloud قراءة إحدى مناطقها. حاول مرة أخرى لاحقاً."
       }
     },
     "homepage": {
@@ -9132,7 +9588,7 @@
       },
       "homepage": {
         "addWidget": "إضافة عنصر واجهة",
-        "editWidget": "تعديل عنصر الواجهة",
+        "editWidget": "تعديل عنصر واجهة",
         "zoomIn": "تكبير",
         "zoomOut": "تصغير",
         "noWidgets": "افتح تخصيص لإضافة أول أداة لك",
@@ -9143,7 +9599,7 @@
         "title_label": "العنوان",
         "widgetTitlePlaceholder": "عنوان عنصر الواجهة (اختياري)",
         "url": "URL",
-        "imageUrl": "URL صورة مخصص",
+        "imageUrl": "رابط صورة مخصص",
         "imageUrlHint": "اتركه فارغاً لاستخدام أيقونة الموقع تلقائياً",
         "showImage": "إظهار الصورة",
         "description": "الوصف",
@@ -9207,7 +9663,7 @@
         "showStatus": "إظهار الحالة",
         "noActivity": "لا توجد نشاطات",
         "widgetPingStatusName": "حالة Ping",
-        "widgetRecentActivityName": "النشاطات الأخيرة",
+        "widgetRecentActivityName": "النشاط الأخير",
         "sshTerminalNoHost": "لم يتم تكوين مضيف",
         "sshTerminalConnect": "اتصال",
         "sshTerminalAutoConnect": "الاتصال التلقائي عند التحميل",
@@ -9230,12 +9686,12 @@
         "countdownLabelPlaceholder": "مثلًا: يوم الإطلاق",
         "countdownShowDays": "إظهار الأيام",
         "countdownShowHours": "إظهار الساعات",
-        "targetDate": "تاريخ الهدف",
+        "targetDate": "التاريخ المستهدف",
         "searchEngine": "محرك البحث",
-        "customSearchUrl": "عنوان URL مخصص للبحث",
-        "searchPlaceholder": "بحث...",
+        "customSearchUrl": "رابط بحث مخصص",
+        "searchPlaceholder": "بحث",
         "searchGo": "انتقل",
-        "searchPlaceholderLabel": "نص نائب",
+        "searchPlaceholderLabel": "نص المؤقت",
         "searchPlaceholderHint": "النص المعروض داخل حقل البحث",
         "openInNewTab": "فتح في علامة تبويب جديدة",
         "searchQueryPlaceholder": "أدخل الاستعلام...",
@@ -9244,7 +9700,7 @@
         "fontSize": "حجم الخط",
         "textAlign": "محاذاة النص",
         "fontWeight": "وزن الخط",
-        "clearColor": "إزالة اللون",
+        "clearColor": "مسح اللون",
         "imageFit": "تناسب الصورة",
         "imageLinkUrl": "رابط URL",
         "noImage": "لم يتم تعيين عنوان URL للصورة",
@@ -9263,12 +9719,27 @@
         "addService": "إضافة خدمة",
         "showLabels": "إظهار التسميات",
         "iconSize": "حجم الأيقونة",
+        "sizeSmall": "صغير",
+        "sizeMedium": "متوسط",
+        "sizeLarge": "كبير",
+        "fitContain": "احتواء",
+        "fitCover": "تغطية",
+        "fitFill": "ملء",
+        "displayValue": "القيمة",
+        "displayTable": "جدول",
+        "engineCustom": "مخصص",
+        "alignLeft": "يسار",
+        "alignCenter": "وسط",
+        "alignRight": "يمين",
+        "weightNormal": "عادي",
+        "weightSemibold": "شبه عريض",
+        "weightBold": "عريض",
         "noDashboardLinks": "لم يتم تكوين روابط لوحة التحكم",
         "noLimit": "بدون حد",
         "sectionHeading": "عنوان القسم",
         "addSection": "إضافة قسم",
         "compactMode": "الوضع المدمج",
-        "selectHosts": "تحديد المضيفين",
+        "selectHosts": "تحديد الأجهزة",
         "listLayout": "قائمة",
         "gridLayout": "شبكة",
         "configureUrl": "قم بتعيين عنوان URL في إعدادات الأداة",
@@ -9315,11 +9786,11 @@
             "description": "عنوان لمجموعة من الأدوات"
           },
           "host_grid": {
-            "name": "شبكة المضيفين",
+            "name": "شبكة الأجهزة",
             "description": "شبكة لمحة عامة على الحالة المباشرة لجميع مضيفي SSH لديك"
           },
           "host_status": {
-            "name": "حالة المضيف",
+            "name": "حالة الجهاز",
             "description": "يعرض الحالة والمقاييس المباشرة لمضيف SSH"
           },
           "iframe_embed": {
@@ -9375,7 +9846,7 @@
             "description": "بلاطة قابلة للنقر تربط بعنوان URL للخدمة"
           },
           "ssh_terminal": {
-            "name": "محطة SSH الطرفية",
+            "name": "طرفية SSH",
             "description": "محطة SSH طرفية مضمنة متصلة بمضيف مُعد"
           },
           "system_overview": {
@@ -9439,15 +9910,67 @@
       "plugin": {
         "name": "Warpgate",
         "description": "الاتصال بالمضيفين عبر Bastion SSH الخاص بـ Warpgate."
+      },
+      "settings": {
+        "host": {
+          "useWarpgate": {
+            "label": "جسر Warpgate",
+            "description": "يرسل كلمة المرور المحفوظة إلى Warpgate نيابةً عنك، بحيث يتبقى فقط موافقة المتصفح."
+          }
+        }
       }
     },
     "tailscale": {
       "plugin": {
-        "name": "Tailscale"
+        "name": "Tailscale",
+        "description": "الاتصال عبر Tailscale SSH واستيراد أجهزة tailnet كأجهزة."
       },
       "hosts": {
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "يجب أن يكون هذا مستخدمًا في نظام Unix مُمنوحًا له صلاحية في قائمة التحكم في الوصول (ACL) لـ SSH على الشبكة الداخلية، وليس بالضرورة المستخدم الجذر (root)."
+      },
+      "sources": {
+        "tailscale": "Tailscale",
+        "headscale": "Headscale"
+      },
+      "fields": {
+        "apiKey": "مفتاح واجهة برمجة التطبيقات",
+        "url": "عنوان الخادم",
+        "address": "العنوان المراد استخدامه",
+        "ssh": "Tailscale SSH"
+      },
+      "hints": {
+        "apiKey": "تظل سرية عميل OAuth التي تحتوي فقط على نطاق devices:core:read تعمل. يتوقف رمز الوصول إلى API بعد 90 يومًا كحد أقصى.",
+        "headscaleKey": "مفتاح API لخادم Headscale الخاص بك. يتوقف عن العمل عند تاريخ انتهائه.",
+        "url": "العنوان الذي تستخدمه أجهزتك لتسجيل الدخول.",
+        "address": "يعمل اسم MagicDNS فقط عندما يستخدم خادم Termix MagicDNS.",
+        "ssh": "تستخدم الأجهزة الأخرى تسجيل الدخول أدناه."
+      },
+      "options": {
+        "address": {
+          "ip": "عنوان Tailscale",
+          "name": "اسم MagicDNS"
+        },
+        "ssh": {
+          "auto": "استخدامه على الأجهزة التي تم تفعيله عليها",
+          "off": "عدم استخدامه"
+        }
+      },
+      "settings": {
+        "privateHosts": {
+          "label": "خوادم Headscale الخاصة المسموح بها",
+          "description": "أسماء المضيفين أو عناوين IP الخاصة أو المحلية لخوادم Headscale التي يمكن لأي شخص إضافتها كمصدر للأجهزة. يمكن للمسؤولين إضافة خوادمهم الخاصة بالفعل. افصل بين الإدخالات بفواصل أو أسطر جديدة."
+        }
+      },
+      "errors": {
+        "keyRefused": "تم رفض المفتاح. لقد انتهت صلاحيته، أو تم إلغاؤه، أو أنه غير صحيح. أنشئ مفتاحًا جديدًا وأدخله هنا.",
+        "noRights": "ربما لا يملك المفتاح صلاحية قراءة الأجهزة. أنشئ مفتاحًا بصلاحية القراءة للأجهزة.",
+        "rateLimited": "طلبات كثيرة جداً الآن. حاول مرة أخرى لاحقاً.",
+        "unreachable": "تعذر الوصول إلى الخادم",
+        "private": "يستخدم هذا الخادم عنواناً خاصاً. يجب على المسؤول السماح به ضمن \"الاتصالات\" في إعدادات الخادم.",
+        "badAddress": "أدخل عنوان الخادم الكامل، مثل https://headscale.example.com",
+        "status": "رد الخادم بالخطأ {{status}}",
+        "badAnswer": "أرسل الخادم إجابة لا يستطيع Termix قراءتها"
       }
     },
     "opkssh": {
@@ -9490,15 +10013,17 @@
     },
     "vault": {
       "editor": {
-        "profile": "ملف موقّع",
-        "selectProfile": "اختر ملف موقّع...",
-        "sharedProfile": "{{name}} (مشترك)"
+        "profile": "ملف تعريف الشهادة",
+        "selectProfile": "اختر ملف تعريف شهادة",
+        "sharedProfile": "{{name}} (مشترك)",
+        "certHint": "تأتي الإعدادات من ملف تعريف الشهادة. تقوم بتسجيل الدخول باستخدام OIDC عند الاتصال. لا يتم تخزين أي أسرار.",
+        "unknownProfile": "الملف التعريفي {{id}} (غير موجود في قائمتك)"
       },
       "profiles": {
         "new": "ملف جديد",
-        "manage": "إدارة ملفات الموقّع",
-        "name": "الاسم الوصفي",
-        "provider": "الموقّع",
+        "manage": "إدارة ملفات تعريف الشهادات",
+        "name": "الاسم",
+        "provider": "النوع",
         "providers": {
           "vault": "HashiCorp Vault",
           "openbao": "OpenBao",
@@ -9509,61 +10034,75 @@
         "oidcMount": "نقطة تثبيت مصادقة OIDC",
         "oidcRole": "دور OIDC",
         "sshMount": "نقطة تثبيت أسرار SSH",
-        "sshRole": "دور موقّع SSH",
-        "validPrincipals": "الكيانات الصالحة",
-        "keyType": "نوع المفتاح المؤقت",
+        "sshRole": "دور توقيع SSH",
+        "validPrincipals": "المبادئ الصحيحة",
+        "keyType": "نوع المفتاح",
         "shareWithAll": "مشاركة مع جميع المستخدمين",
         "create": "إنشاء ملف",
-        "created": "تم إنشاء ملف الموقّع",
-        "saved": "تم حفظ ملف الموقّع",
-        "deleted": "تم حذف ملف الموقّع",
-        "saveFailed": "فشل حفظ ملف الموقّع",
-        "deleteFailed": "فشل حذف ملف الموقّع",
+        "created": "تم إنشاء ملف تعريف الشهادة",
+        "saved": "تم حفظ ملف تعريف الشهادة",
+        "deleted": "تم حذف ملف تعريف الشهادة",
+        "saveFailed": "فشل حفظ ملف تعريف الشهادة",
+        "deleteFailed": "فشل حذف ملف تعريف الشهادة",
         "save": "حفظ الملف",
         "validationError": "الاسم وعنوان الخادم ودور موقّع SSH مطلوبة",
-        "none": "لا توجد ملفات موقّع بعد.",
+        "none": "لا توجد ملفات تعريف شهادات بعد",
         "sharedBadge": "مشترك",
         "edit": "تعديل",
         "delete": "حذف",
-        "deleteConfirm": "حذف ملف الموقّع {{name}}؟",
+        "deleteConfirm": "هل تريد حذف ملف تعريف الشهادة {{name}}؟",
         "caUrl": "عنوان URL الخاص بـ CA",
         "fingerprint": "بصمة الجذر (SHA-256)",
         "fingerprintHint": "بصمة شهادة الجذر، كما تظهر في الأمر step ca bootstrap.",
         "provisioner": "اسم مزود OIDC",
         "requireUsername": "تطلب اسم مستخدم المضيف في الشهادة",
         "requireUsernameHint": "قم بإيقاف التشغيل عندما تضع سلطتك المصدرة (CA) جهات أخرى في الشهادة ويقوم الخادم بتعيينها إلى اسم تسجيل الدخول، على سبيل المثال باستخدام AuthorizedPrincipalsFile.",
+        "title": "ملفات تعريف الشهادات",
+        "provisionerHint": "اسم مزود OIDC الخاص بسلطة الشهادات (CA).",
+        "server": "السيرفر",
+        "signing": "التوقيع",
+        "editTitle": "تحرير {{name}}",
         "required": "مطلوب",
-        "server": "السيرفر"
+        "validationErrorStepCa": "الاسم، وعنوان URL لسلطة الشهادات، والبصمة، والمزود مطلوبة",
+        "stopSharing": "إيقاف المشاركة",
+        "loadFailed": "فشل تحميل ملفات تعريف الشهادات"
       },
-      "hosts": {},
+      "hosts": {
+        "filterAuthSshCert": "شهادة SSH"
+      },
       "dialog": {
         "title": "مطلوب المصادقة",
         "providerTitle": "مطلوب المصادقة عبر {{provider}}",
-        "description": "أكمل المصادقة في متصفحك للمتابعة. يظل الشهادة سارية طالما يسمح بذلك الموقّع.",
-        "openBrowser": "فتح المتصفح للمصادقة",
+        "description": "أكمل المصادقة في متصفحك للمتابعة. تبقى الشهادة صالحة طالما يسمح الموقّع بذلك.",
+        "openBrowser": "افتح المتصفح لتسجيل الدخول",
         "waiting": "في انتظار المصادقة في المتصفح...",
         "failed": "فشل تسجيل الدخول. يرجى المحاولة مرة أخرى.",
         "authenticating": "جارٍ معالجة المصادقة..."
       },
       "permissions": {
         "use": {
-          "title": "استخدام توقيع شهادات SSH",
-          "description": "إنشاء ملفات موقّع والاتصال بالخوادم التي تستخدم Vault أو OpenBao."
+          "title": "استخدام شهادات SSH",
+          "description": "إنشاء ملفات تعريف شهادات والاتصال بالخوادم التي تسجل الدخول باستخدام Vault أو OpenBao أو step-ca."
         },
         "share": {
-          "title": "مشاركة ملفات الموقّع",
-          "description": "تحديد ملف موقّع كمشارك حتى يتمكن كل مستخدم من اختياره."
+          "title": "مشاركة ملفات تعريف الشهادات",
+          "description": "تحديد ملف تعريف شهادة كمشارك حتى يتمكن كل مستخدم من اختياره."
         }
       },
       "settings": {
-        "redirectUri": {},
+        "redirectUri": {
+          "vaultLabel": "عنوان إعادة التوجيه لـ Vault وOpenBao",
+          "vaultHint": "أضف هذا إلى allowed_redirect_uris في كل دور OIDC لـ Vault أو OpenBao الذي يسجل فيه Termix الدخول.",
+          "stepCaLabel": "عنوان إعادة التوجيه لـ Step CA",
+          "stepCaHint": "اسمح بهذا في مزود الهوية خلف مزود OIDC الخاص بسلطة الشهادات."
+        },
         "privateHosts": {
           "label": "خوادم الموقّع الخاصة المسموح بها",
-          "description": "أسماء المضيفين أو عناوين IP الخاصة أو المحلية لـ Vault أو OpenBao التي يمكن لأي ملف شخصي استخدامها. ملفات الموقّع المشتركة والملفات التي أنشأها أشخاص لديهم صلاحية المشاركة مسموح بها بالفعل. افصل بين الإدخالات بفواصل أو أسطر جديدة."
+          "description": "أسماء المضيفين أو عناوين IP الخاصة أو المحلية لـ Vault أو OpenBao أو step-ca أو مزود الهوية التي يمكن لأي ملف تعريف شخصي استخدامها. قد تصل ملفات التعريف المشتركة وملفات التعريف التي أنشأها الأشخاص الذين يمكنهم المشاركة بالفعل إلى خادمها الخاص. افصل بين الإدخالات بفواصل أو أسطر جديدة."
         },
         "host": {
           "profileId": {
-            "label": "ملف الموقّع"
+            "label": "ملف تعريف الشهادة"
           }
         }
       },
@@ -9686,12 +10225,21 @@
         "gcp-secret-manager": "استخدم مفتاح حساب خدمة مع دور Secret Manager Secret Accessor. أضف /version لتثبيت إصدار، أو أحدث إصدار في حال عدم التحديد. مرجع:"
       },
       "picker": {
-        "open": "اختر من خزنة",
+        "open": "تصفح",
         "search": "البحث عن العناصر",
         "close": "إغلاق",
         "loading": "جارٍ تحميل العناصر",
         "empty": "لم يتم العثور على عناصر",
-        "failed": "تعذر سرد العناصر. تحقق من أن الخزنة مفتوحة."
+        "failed": "تعذر سرد العناصر",
+        "noSources": "أضف مصدر أسرار لتصفح عناصره، أو الصق مرجعاً.",
+        "denied": "لا يمكن لهذا تسجيل الدخول السرد هنا. اكتب مساراً يمكنه قراءته، مثل secret/myapp، أو الصق المرجع.",
+        "deniedAll": "لا يمكن لهذا تسجيل الدخول سرد الأسرار. اكتب أو الصق المرجع بدلاً من ذلك.",
+        "source": "مصدر الأسرار",
+        "path": "مسار البداية",
+        "pathPlaceholder": "مسار البداية، مثل secret/myapp",
+        "locked": "خزانتك مقفلة.",
+        "truncated": "يتم عرض أول 100 فقط. ابحث لتضييق النتائج.",
+        "useUsername": "استخدم اسم المستخدم الخاص به أيضاً"
       },
       "unlock": {
         "title": "فك قفل الخزنة",
@@ -9718,12 +10266,29 @@
         "unlockedAs": "مفتوح باسم {{email}} حتى {{until}}",
         "retry": "تم فك القفل. اتصل بالمضيف مرة أخرى.",
         "none": "لا توجد خزنة لفك قفلها",
-        "noneHint": "اطلب من المسؤول إضافة مصدر Bitwarden أو Vaultwarden حيث يسجل كل مستخدم دخوله."
+        "noneHint": "اطلب من المسؤول إضافة مصدر Bitwarden أو Vaultwarden حيث يسجل كل مستخدم دخوله.",
+        "method": "طريقة تسجيل الدخول",
+        "failed": "فشل تسجيل الدخول"
+      },
+      "name": "الاسم",
+      "none": "لا توجد مصادر أسرار بعد",
+      "loadFailed": "تعذر تحميل مصادر الأسرار",
+      "saveFailed": "فشل حفظ مصدر السرية",
+      "deleteFailed": "فشل حذف مصدر السرية",
+      "editTitle": "تحرير {{name}}",
+      "sourceSection": "المصدر",
+      "editor": {
+        "useAs": "استخدام كـ",
+        "password": "كلمة المرور",
+        "key": "مفتاح SSH",
+        "passphrase": "عبارة مرور المفتاح (اختياري)",
+        "savedSecret": "تم حفظ السرية. سيتم استبدالها بإشارة مرجعية."
       },
       "kdbxUrlLabel": "عنوان الملف",
       "awsEndpointLabel": "نقطة النهاية",
       "vaultUrlLabel": "عنوان URL للخزنة",
-      "filePick": "اختر ملفاً"
+      "filePick": "اختر ملفاً",
+      "fileTooLarge": "هذا الملف كبير جداً. الحد الأقصى هو 1 ميجابايت."
     },
     "ldap": {
       "loginWithLdap": "تسجيل الدخول باستخدام LDAP",
@@ -9739,19 +10304,37 @@
         "namePlaceholder": "دليل الشركة",
         "sectionConnection": "الاتصال",
         "saved": "تم الحفظ",
-        "saveFailed": "فشل الحفظ"
+        "saveFailed": "فشل الحفظ",
+        "ssoOff": "تسجيل الدخول الموحد معطل. لا تزال دلائل LDAP تعمل، ولكل منها مفتاح تشغيل خاص به."
       },
       "form": {
         "name": "الاسم المعروض",
+        "nameHint": "يظهر على زر تسجيل الدخول.",
         "server": "مضيف LDAP",
+        "security": "التشفير",
+        "securityNone": "بدون",
+        "securityNoneHint": "تمر كلمات المرور عبر الشبكة كنص واضح. استخدم هذا الخيار فقط على شبكة تثق بها.",
         "bindDn": "اسم الربط (Bind DN)",
+        "bindDnHint": "الحساب الذي يستخدمه Termix للبحث عن المستخدمين. صلاحية القراءة كافية.",
         "bindPassword": "كلمة مرور الربط",
+        "sectionPeople": "الأشخاص والمجموعات",
         "userSearchBase": "قاعدة بحث المستخدمين",
+        "userSearchBaseHint": "المكان في الدليل للبحث عن المستخدمين.",
         "adminGroup": "مجموعة المسؤولين",
+        "adminGroupHint": "الأعضاء هم مسؤولو Termix، إما باسم المجموعة أو DN الكامل. عند التعيين، يحدد من هو المسؤول في كل مرة تسجيل دخول.",
         "groupSearchBase": "قاعدة بحث المجموعات",
+        "groupSearchBaseHint": "المكان في الدليل للبحث عن المجموعات. مطلوب فقط لمجموعة المسؤولين أو أدوار المجموعات.",
         "userSearchFilter": "فلتر بحث المستخدمين",
+        "userSearchFilterHint": "يحل {{placeholder}} محل الاسم المكتوب في صفحة تسجيل الدخول.",
         "usernameAttribute": "سمة اسم المستخدم",
-        "allowedUsers": "المستخدمون المسموحون"
+        "usernameAttributeHint": "تصبح قيمته اسم المستخدم في Termix.",
+        "groupFilter": "فلتر المجموعة",
+        "groupFilterHint": "يجد المجموعات التي ينتمي إليها الشخص. يحل {{placeholder}} محل DN الخاص به.",
+        "allowedUsers": "المستخدمون المسموحون",
+        "allowedUsersHint": "اسم مستخدم واحد في كل سطر. اتركه فارغاً للسماح بدخول الجميع الذين يجدهم بحث المستخدمين.",
+        "needed": "املأ هذا الحقل",
+        "groupBaseNeeded": "مطلوب للبحث عن المجموعات",
+        "required": "املأ الحقول المحددة"
       },
       "fields": {
         "port": "المنفذ",
@@ -9765,9 +10348,908 @@
         "roleMap": "أدوار المجموعات",
         "roleMapDesc": "مجموعة:دور في كل سطر. يمكن أن تكون المجموعة هي cn أو DN الكامل. يحصل المستخدمون على الدور عند تسجيل الدخول طالما أنهم في المجموعة، ويفقدونه بمجرد مغادرتها. يتطلب قاعدة بحث للمجموعات."
       },
+      "test": {
+        "button": "اختبار الاتصال",
+        "passed": "تم الاتصال وإيجاد المستخدمين",
+        "failed": "فشل تشغيل الاختبار",
+        "connect": "تعذر الاتصال",
+        "tls": "فشل الاتصال الآمن",
+        "bind": "فشل تسجيل الدخول باستخدام DN الربط",
+        "search": "فشل البحث"
+      },
       "plugin": {
         "name": "LDAP",
         "description": "سجّل الدخول باستخدام اسم المستخدم وكلمة المرور من LDAP أو Active Directory."
+      }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "أمان تسجيل الدخول",
+        "description": "تسجيل خروج المستخدمين عند الخمول، وتعطيل خيار تذكرني، ومتطلب تسجيل الدخول بخطوتين."
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "تسجيل الخروج بعد دقائق من الخمول",
+            "description": "تسجيل خروج المستخدمين بعد هذا العدد من دقائق دون نشاط. يقوم الخادم بإنهاء الجلسة أيضاً، لذا يتوقف الرمز المنسوخ عن العمل. القيمة 0 تعطل هذه الميزة."
+          },
+          "rememberDevice": {
+            "label": "السماح بـ \"تذكرني\"",
+            "description": "إيقاف العرض يخفي خيار «تذكرني» عند تسجيل الدخول ويتجاهل الأجهزة التي تم تذكرها مسبقاً، لذا سيُطلب العامل الثاني في كل مرة تسجيل دخول."
+          },
+          "limitRemembered": {
+            "label": "إنهاء الجلسات المحفوظة أيضاً",
+            "description": "عند الإيقاف، يمكن للمستخدمين الذين يحددون \"تذكرني\" البقاء مسجلين الدخول لمدة 30 يوماً. عند التفعيل، تنتهي جلساتهم بعد انتهاء مهلة الجلسة أيضاً."
+          },
+          "newDeviceNotice": {
+            "label": "تنبيه عند استخدام جهاز جديد",
+            "description": "أرسل تنبيهاً للمستخدمين عندما يسجل شخص ما الدخول إلى حسابهم من جهاز لم يره النظام من قبل. يمكن لكل مستخدم تعطيل هذا الخيار بنفسه."
+          },
+          "secondFactor": {
+            "label": "تطلب تسجيل الدخول بخطوتين",
+            "description": "يجب على الأشخاص الذين لا يمتلكون عاملاً ثانياً إعداد واحد بعد تسجيل الدخول، قبل أن يتمكنوا من استخدام Termix. يُحتسب تسجيل الدخول باستخدام مفتاح مرور مع رقم تعريف شخصي أو بصمة إصبع.",
+            "off": "إيقاف",
+            "newDevice": "على جهاز جديد",
+            "always": "عند كل تسجيل دخول"
+          },
+          "connectFactor": {
+            "label": "طلب عامل المصادقة الثاني قبل الاتصال",
+            "description": "يدخل المستخدمون العامل الثاني عند فتحهم لنافذة طرفية، أو سطح مكتب عن بُعد، أو الملفات، أو Docker على مضيف. لا يُطلب ذلك للمقاييس والمهام الخلفية الأخرى.",
+            "off": "معطّل",
+            "marked": "المضيفون المحددون لذلك",
+            "all": "كل المضيفين"
+          },
+          "connectFactorMinutes": {
+            "label": "الدقائق قبل الطلب مرة أخرى",
+            "description": "بعد إدخال العامل، يمكن للمستخدم الاتصال بأي مضيف خلال هذه المدة. تسجيل الخروج ينهي هذه المدة مبكرًا."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "طلب عامل المصادقة الثاني قبل الاتصال",
+            "description": "يدخل المستخدمون العامل الثاني قبل الاتصال بهذا المضيف."
+          }
+        },
+        "user": {
+          "newDeviceNotice": {
+            "label": "أرسل لي تنبيهاً عند استخدام جهاز جديد",
+            "description": "استلم تنبيهاً عندما يسجل شخص ما الدخول إلى حسابك من جهاز لم يره النظام من قبل."
+          }
+        }
+      }
+    },
+    "audit-tools": {
+      "plugin": {
+        "name": "أدوات التدقيق",
+        "description": "أرسل سجل التدقيق إلى نظام SIEM الخاص بك، أو صدّره بتنسيق CSV أو NDJSON."
+      },
+      "permissions": {
+        "export": {
+          "title": "تصدير سجل التدقيق",
+          "description": "حمّل سجل التدقيق بتنسيق CSV أو NDJSON."
+        }
+      },
+      "settings": {
+        "admin": {
+          "url": {
+            "label": "رابط جامع البيانات",
+            "description": "يتم إرسال كل إدخال في سجل التدقيق هنا كسطر واحد بتنسيق JSON. اتركه فارغاً لإيقاف التحويل."
+          },
+          "token": {
+            "label": "رمز Bearer",
+            "description": "يُرسل مع كل إدخال في رأس Authorization. اختياري."
+          },
+          "alertOnFailure": {
+            "label": "إرسال تنبيه عند فشل إعادة التوجيه",
+            "description": "إرسال تنبيه للمسؤولين عندما يتوقف جامع البيانات عن قبول الإدخالات، ثم إرسال تنبيه آخر عندما يعود للعمل."
+          },
+          "allowPrivate": {
+            "label": "السماح بعنوان خاص",
+            "description": "يسمح بوضع جامع البيانات على شبكتك الخاصة. تظل عناوين بيانات السحابة محظورة."
+          }
+        }
+      },
+      "export": {
+        "title": "تصدير",
+        "csv": "تصدير CSV",
+        "ndjson": "تصدير NDJSON",
+        "error": "تعذر تصدير سجل التدقيق."
+      },
+      "check": {
+        "run": "فحص السجل",
+        "ok": "سليم",
+        "broken": "تم التعديل",
+        "failed": "فشل فحص سجل التدقيق.",
+        "checked_zero": "تم فحص {{count}} إدخالات",
+        "checked_one": "تم فحص {{count}} إدخال",
+        "checked_two": "تم فحص {{count}} إدخال",
+        "checked_few": "تم فحص {{count}} إدخالات",
+        "checked_many": "تم فحص {{count}} إدخالات",
+        "checked_other": "تم فحص {{count}} إدخالات",
+        "older_zero": "{{count}} إدخالات أقدم ليس لها تجزئة",
+        "older_one": "{{count}} إدخال أقدم ليس له تجزئة",
+        "older_two": "{{count}} إدخال أقدم ليس لهما تجزئة",
+        "older_few": "{{count}} إدخالات أقدم ليس لها تجزئة",
+        "older_many": "{{count}} إدخالات أقدم ليس لها تجزئة",
+        "older_other": "{{count}} إدخالات أقدم ليس لها تجزئة",
+        "download": "تحميل أحدث تجزئة",
+        "downloadHint": "احفظها في مكان آخر. إذا تمت إعادة كتابة السجل يوماً ما، فلن تتطابق التجزئة بعد الآن.",
+        "problem": {
+          "row_changed": "تم تعديل الإدخال {{id}}",
+          "row_missing": "تمت إزالة أو إضافة إدخال عند {{id}}",
+          "hash_removed": "فقد الإدخال {{id}} تجزئته",
+          "head_mismatch": "تمت إزالة أحدث الإدخالات بدءاً من {{id}}"
+        }
+      },
+      "forwarding": {
+        "title": "إعادة توجيه سجل التدقيق",
+        "hint": "يرسل كل إدخال جديد إلى جامع بيانات HTTP، مثل SIEM، كسطر واحد من JSON.",
+        "url": "عنوان جامع البيانات",
+        "token": "رمز Bearer",
+        "tokenHint": "اختياري. يُرسل مع كل إدخال في رأس الترخيص (Authorization).",
+        "alert": "تنبيه عند الفشل",
+        "alertHint": "إرسال تنبيه للمسؤولين عندما يتوقف جامع البيانات عن قبول الإدخالات، ثم إرسال تنبيه آخر عندما يعود للعمل.",
+        "private": "السماح بعنوان خاص",
+        "privateHint": "يسمح بوضع جامع البيانات على شبكتك الخاصة. تظل عناوين بيانات السحابة محظورة.",
+        "test": "إرسال اختبار",
+        "testOk": "قبل جامع البيانات الإدخال الاختباري",
+        "testFailed": "فشل إرسال الإدخال الاختباري.",
+        "badUrl": "أدخل عنوان http أو https دون بيانات تسجيل الدخول.",
+        "badToken": "لا يمكن أن يحتوي الرمز على مسافات أو أحرف خاصة.",
+        "tokenAgain": "أعد كتابة الرمز، فالرمز المحفوظ ينتمي إلى خادم آخر.",
+        "off": "معطل حتى تحفظ عنوانًا",
+        "on": "مفعّل",
+        "failing": "غير واصل",
+        "nothingYet": "لم يتم إرسال أي شيء بعد",
+        "lastSent": "آخر إرسال {{time}}",
+        "since": "منذ {{time}}",
+        "fromEnv": "العنوان من AUDIT_LOG_FORWARD_URL",
+        "error": {
+          "denied": "رفض جامع البيانات الرمز (HTTP {{status}})",
+          "status": "أجاب جامع البيانات بـ HTTP {{status}}",
+          "timeout": "لم يجب جامع البيانات في الوقت المحدد",
+          "not_found": "لم يتم العثور على اسم جامع البيانات",
+          "unreachable": "تعذر الوصول إلى جامع البيانات",
+          "tls": "شهادة جامع البيانات غير موثوقة",
+          "private": "العنوان خاص. اسمح به في الإعدادات المتقدمة",
+          "invalid": "العنوان غير صالح"
+        }
+      }
+    },
+    "web-endpoint": {
+      "plugin": {
+        "name": "الصفحات الويب",
+        "description": "افتح صفحة يقدمها الخادم، مثل الراوتر أو NAS أو iDRAC، في علامة تبويب عبر SSH."
+      },
+      "webPages": {
+        "title": "الصفحات الويب"
+      },
+      "permissions": {
+        "use": {
+          "title": "فتح صفحات الويب",
+          "description": "افتح صفحات الويب الخاصة بالخوادم التي يمكنك الاتصال بها."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "الصفحات الويب",
+            "description": "افتح صفحات الويب الخاصة بهذا الخادم في علامة تبويب."
+          }
+        },
+        "admin": {
+          "allowServerTargets": {
+            "label": "السماح لـ Termix بالوصول إلى المضيفين مباشرة",
+            "description": "الصفحات تفتح عبر SSH. فعّل هذا للخوادم التي لا تحتوي على SSH، مثل جدران الحماية و iLO، حتى يتصل هذا الخادم بها مباشرة. يمكن لأي شخص لديه صلاحية تعديل الخادم توجيهه إلى عناوين يمكن لهذا الخادم الوصول إليها."
+          }
+        }
+      },
+      "tab": {
+        "noHost": "لم يتم تحديد مضيف",
+        "notFound": "هذه الصفحة لم تعد موجودة على الخادم",
+        "noPages": "لا توجد صفحات ويب لهذا الخادم",
+        "editHost": "تعديل المضيف",
+        "controls": "تحكم الصفحة",
+        "back": "رجوع",
+        "reload": "إعادة تحميل",
+        "openWindow": "فتح في نافذة جديدة",
+        "openAddress": "فتح {{address}}",
+        "connecting": "جاري الاتصال",
+        "loading": "جاري تحميل الصفحة",
+        "requestAccess": "طلب الوصول",
+        "verifyAccess": "تحقق من هويتك",
+        "viewFailed": "تعذر على تطبيق سطح المكتب عرض الصفحة"
+      },
+      "refused": {
+        "serverTargetsOff": "لا يحتوي هذا الخادم على SSH، وقد لا يتصل هذا الخادم به مباشرة. يمكن للمسؤول السماح بذلك في الإعدادات تحت الاتصالات.",
+        "notSynced": "هذا الخادم غير موجود على الخادم المرتبط",
+        "hostKeyNew": "لم يتم التحقق من مفتاح SSH الخاص بهذا المضيف بعد. افتح نافذة طرفية لهذا المضيف مرة واحدة للتحقق منه وثق به، ثم أعد المحاولة هنا.",
+        "hostKeyChanged": "تغير مفتاح SSH الخاص بهذا المضيف. افتح طرفية لهذا المضيف للتحقق من المفتاح الجديد وقبوله، ثم أعد المحاولة هنا."
+      },
+      "certificate": {
+        "untrusted": "شهادة هذه الصفحة غير موثوقة",
+        "changed": "تغيرت شهادة هذه الصفحة",
+        "details": "صدرت إلى {{subject}} من {{issuer}}، صالحة حتى {{date}}. البصمة {{fingerprint}}. سيسأل Termix مرة أخرى عند تغييرها.",
+        "trust": "الثقة والفتح"
+      },
+      "signIn": {
+        "title": "تسجيل الدخول إلى {{page}}",
+        "description": "الصفحة تطلب تسجيل الدخول. سيتم الاحتفاظ به حتى إغلاق الصفحة.",
+        "username": "اسم المستخدم",
+        "password": "كلمة المرور",
+        "refused": "لم تقبل الصفحة بيانات تسجيل الدخول هذه",
+        "submit": "تسجيل الدخول"
+      },
+      "notice": {
+        "blocked": "أجزاء من هذه الصفحة تأتي من مواقع أخرى ومُحظورة هنا. إذا كان هناك شيء مفقود، افتحه في تطبيق سطح المكتب.",
+        "windowFailed": "تعذر فتح النافذة"
+      },
+      "problem": {
+        "unreachable": "لم يجب الصفحة",
+        "elsewhere": "انتقلت هذه الصفحة إلى عنوان آخر. يفتح Termix فقط العنوان المحفوظ.",
+        "login-kind": "تستخدم هذه الصفحة نوع تسجيل دخول لا يعمل في علامة تبويب المتصفح هنا. افتحه في تطبيق سطح المكتب.",
+        "sameSite": "يصل متصفحك إلى هذه الصفحة بنفس الاسم الخاص بـ Termix، لذا سيحصل على تسجيل دخولك في Termix. اضبط كيفية اتصاله بـ SSH في إعدادات الخادم.",
+        "mixed": "لا تعرض المتصفحات صفحة http داخل صفحة https. افتحها في نافذة جديدة، أو اضبط كيفية اتصالها بـ SSH في إعدادات الخادم."
+      },
+      "form": {
+        "description": "الصفحات التي يقدمها هذا الخادم، مثل صفحة إدارة الراوتر أو NAS. تفتح في علامة تبويب عبر اتصال SSH الخاص بالخادم.",
+        "add": "إضافة صفحة",
+        "remove": "إزالة الصفحة",
+        "newName": "صفحة ويب",
+        "name": "الاسم",
+        "scheme": "البروتوكول",
+        "port": "المنفذ",
+        "path": "المسار",
+        "route": "الاتصال",
+        "routes": {
+          "auto": "تلقائي",
+          "ssh": "عبر SSH",
+          "server": "من خادم Termix",
+          "browser": "من هذا المتصفح"
+        },
+        "routeHint": {
+          "auto": "عبر SSH، أو من خادم Termix عندما لا يحتوي الخادم على SSH.",
+          "ssh": "تُفتح الصفحة على المضيف نفسه، لذا يمكن إبقاء منفذه مغلقاً أمام الجميع.",
+          "server": "يتصل هذا الخادم بعنوان المضيف. يجب على المسؤول السماح بذلك.",
+          "browser": "لا تمر الصفحة عبر Termix، لذا يجب أن يتمكن هذا الجهاز من الوصول إلى المضيف. قد ترفض بعض الصفحات التحميل بهذه الطريقة."
+        },
+        "nameRequired": "أدخل اسماً",
+        "nameTaken": "صفحة أخرى تستخدم هذا الاسم",
+        "portRange": "استخدم منفذاً بين 1 و 65535",
+        "pathInvalid": "استخدم مساراً مثل /admin",
+        "hasErrors": "تحتاج صفحة ويب إلى إصلاح"
+      }
+    },
+    "serial": {
+      "plugin": {
+        "name": "وحدة تحكم تسلسلية",
+        "description": "الاتصال بموجه أو مفتاح أو لوحة عبر منفذ تسلسلي."
+      },
+      "tab": "تسلسلي",
+      "connection": "الاتصال",
+      "connect": "اتصال",
+      "port": "المنفذ",
+      "noPort": "لا يوجد منفذ",
+      "noPorts": "لم يتم العثور على منافذ تسلسلية. قم بتوصيل الجهاز وتحديث الصفحة.",
+      "loadingPorts": "جاري البحث عن المنافذ",
+      "refreshPorts": "تحديث المنافذ",
+      "pickerHint": "سيطلب متصفحك تحديد المنفذ المراد استخدامه بعد النقر على الاتصال.",
+      "speed": "السرعة",
+      "customSpeed": "سرعة مخصصة",
+      "badSpeed": "أدخل رقماً صحيحاً من 1 إلى {{max}}",
+      "dataBits": "بتات البيانات",
+      "stopBits": "بتات التوقف",
+      "parity": {
+        "label": "التكافؤ",
+        "none": "لا شيء",
+        "even": "زوجي",
+        "odd": "فردي"
+      },
+      "flowControl": {
+        "label": "التحكم في التدفق",
+        "none": "لا شيء",
+        "hardware": "عيني (RTS/CTS)",
+        "software": "برمجي (XON/XOFF)"
+      },
+      "lineMenu": "خيارات الخط التسلسلي",
+      "sendBreak": "إرسال انقطاع",
+      "localEcho": "صدى محلي",
+      "lineEnding": {
+        "label": "إدخال يرسل",
+        "cr": "CR",
+        "lf": "LF",
+        "crlf": "CR و LF"
+      },
+      "problem": {
+        "insecure": "يسمح المتصفحات فقط بالمنافذ التسلسلية على الصفحات المفتوحة عبر HTTPS. افتح Termix عبر HTTPS أو استخدم تطبيق سطح المكتب.",
+        "unsupported": "لا يمكن لهذا المتصفح فتح المنافذ التسلسلية. استخدم Chrome أو Edge أو Firefox 151 أو أحدث، أو تطبيق سطح المكتب."
+      },
+      "errors": {
+        "desktopOnly": "لا يفتح الخادم منافذه التسلسلية الخاصة. استخدم منفذ متصفحك أو تطبيق سطح المكتب.",
+        "badSettings": "لا يقبل المنفذ هذه الإعدادات",
+        "listFailed": "تعذر سرد المنافذ التسلسلية",
+        "notFound": "هذا المنفذ غير موجود. تحقق من توصيل الجهاز.",
+        "inUse": "برنامج أو علامة تبويب أخرى تستخدم هذا المنفذ",
+        "noAccess": "ربما لا يمكن لمستخدمك فتح هذا المنفذ. على Linux، أضفه إلى مجموعة dialout وسجل الدخول مرة أخرى.",
+        "openFailed": "لم يفتح المنفذ. قد يكون برنامج آخر يستخدمه.",
+        "writeFailed": "لم يقبل المنفذ الإدخال الأخير",
+        "breakFailed": "تعذر على المنفذ إرسال انقطاع",
+        "unplugged": "تم فصل الجهاز أو إغلاق منفذه",
+        "noPort": "لم يتم اختيار أي منفذ",
+        "noBackend": "تعذر على تطبيق سطح المكتب الوصول إلى خدمة التسلسل الخاصة به",
+        "recordingUnknown": "تعذر على Termix التحقق مما إذا كان يجب تسجيل هذه الجلسة. حاول مرة أخرى عندما يرد الخادم."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "تسجيل الجلسة",
+        "description": "سجل جلسات الطرف البعيد وسطح المكتب البعيد وأعد تشغيلها لاحقاً."
+      },
+      "live": {
+        "on": "تسجيل",
+        "stopped": "تم إيقاف التسجيل",
+        "refused": "يتطلب المسؤول التسجيل، ولا يمكن تسجيل هذه الجلسة.",
+        "start": "سجل هذه الجلسة",
+        "stop": "إيقاف التسجيل",
+        "required": "التسجيل مطلوب",
+        "requiredHint": "قام المسؤول بجعل التسجيل إلزاميًا على هذا الجهاز"
+      },
+      "list": {
+        "title": "التسجيلات",
+        "host": "المضيف",
+        "type": "النوع",
+        "person": "الشخص",
+        "started": "بدأت",
+        "length": "المدة",
+        "size": "الحجم",
+        "search": "البحث في التسجيلات",
+        "anyType": "أي نوع",
+        "anyTime": "أي وقت",
+        "lastDays_zero": "آخر 0 أيام",
+        "lastDays_one": "آخر 24 ساعة",
+        "lastDays_two": "آخر يومين",
+        "lastDays_few": "آخر {{count}} أيام",
+        "lastDays_many": "آخر {{count}} يوماً",
+        "lastDays_other": "آخر {{count}} يوم",
+        "everyone": "الجميع",
+        "mine": "خاص بيّ فقط",
+        "count_zero": "0 تسجيلات",
+        "count_one": "تسجيل واحد",
+        "count_two": "تسجيلان",
+        "count_few": "{{count}} تسجيلات",
+        "count_many": "{{count}} تسجيلاً",
+        "count_other": "{{count}} تسجيل",
+        "allHosts": "إظهار كل المضيفين",
+        "thisHost": "هذا المضيف",
+        "noHost": "بدون مضيف",
+        "live": "جاري التسجيل الآن",
+        "onHold": "موقوف مؤقتاً",
+        "play": "تشغيل",
+        "holdOn": "إيقاف مؤقت",
+        "holdOff": "إلغاء الإيقاف المؤقت",
+        "delete": "حذف",
+        "deleteCount": "حذف {{count}}",
+        "deleteOne": "هل تريد حذف التسجيل {{name}}؟",
+        "deleteMany_zero": "هل تريد حذف 0 تسجيلات؟",
+        "deleteMany_one": "هل تريد حذف تسجيل واحد؟",
+        "deleteMany_two": "هل تريد حذف تسجيلين؟",
+        "deleteMany_few": "هل تريد حذف {{count}} تسجيلات؟",
+        "deleteMany_many": "هل تريد حذف {{count}} تسجيلاً؟",
+        "deleteMany_other": "هل تريد حذف {{count}} تسجيل؟",
+        "deleteKept_zero": "تم الاحتفاظ بـ 0 تسجيلات. هي معلقة أو لا تزال قيد الإنشاء.",
+        "deleteKept_one": "تم الاحتفاظ بتسجيل واحد. هو معلق أو لا يزال قيد الإنشاء.",
+        "deleteKept_two": "تم الاحتفاظ بتسجيلين. هما معلقان أو لا يزالان قيد الإنشاء.",
+        "deleteKept_few": "تم الاحتفاظ بـ {{count}} تسجيلات. هي معلقة أو لا تزال قيد الإنشاء.",
+        "deleteKept_many": "تم الاحتفاظ بـ {{count}} تسجيلاً. هي معلقة أو لا تزال قيد الإنشاء.",
+        "deleteKept_other": "تم الاحتفاظ بـ {{count}} تسجيل. هو معلق أو لا يزال قيد الإنشاء.",
+        "actionFailed": "لم ينجح الأمر. حاول مرة أخرى.",
+        "loadFailed": "تعذر تحميل التسجيلات",
+        "retry": "حاول مرة أخرى",
+        "more": "تحميل المزيد",
+        "empty": "لا توجد تسجيلات بعد",
+        "emptyHint": "فعّل التسجيل لمضيف ما، أو ابدأه من قائمة الجلسة المفتوحة.",
+        "noMatches": "لا توجد تسجيلات مطابقة"
+      },
+      "type": {
+        "local": "الطرفية المحلية",
+        "serial": "سيريال"
+      },
+      "player": {
+        "play": "تشغيل",
+        "pause": "إيقاف مؤقت",
+        "again": "تشغيل مرة أخرى",
+        "position": "الموضع",
+        "speed": "السرعة",
+        "skipIdle": "تخطي وقت الخمول",
+        "full": "نافذة كاملة",
+        "exitFull": "الخروج من النافذة الكاملة",
+        "search": "البحث في التسجيل",
+        "found_zero": "0 تطابقات",
+        "found_one": "تطابق واحد",
+        "found_two": "تطابقان",
+        "found_few": "{{count}} تطابقات",
+        "found_many": "{{count}} تطابقاً",
+        "found_other": "{{count}} تطابق",
+        "foundMore": "أول {{count}} تطابقات",
+        "searchFailed": "فشل البحث",
+        "nextMatch": "التطابق التالي",
+        "previousMatch": "التطابق السابق",
+        "copy": "نسخ التحديد أو الشاشة",
+        "copied": "تم النسخ",
+        "copyLink": "نسخ الرابط",
+        "copyLinkAt": "نسخ الرابط عند {{time}}",
+        "linkCopied": "تم نسخ الرابط",
+        "verify": "التحقق من التغييرات",
+        "access": "من فتحه",
+        "cutShort": "تقصير",
+        "missing": "هذا التسجيل غير موجود، أو لا يمكنك رؤيته",
+        "failed": "تعذر تشغيل هذا التسجيل",
+        "unsupported": "لا يمكن لهذا المتصفح تشغيل فيديو RustDesk. افتح Termix عبر https في متصفح حديث."
+      },
+      "cut": {
+        "diskFull": "كان القرص ممتلئاً",
+        "tooSlow": "كان القرص بطيئاً جداً",
+        "failed": "تعذر كتابة التسجيل",
+        "stopped": "توقف Termix",
+        "lost": "تم إغلاق الصفحة التي كانت تسجل"
+      },
+      "verify": {
+        "ok": "لم يتم تغيير التسجيل",
+        "changed": "تم تغيير التسجيل بعد إنشائه",
+        "unknown": "هذا التسجيل قديم جداً ولا يمكن التحقق منه",
+        "missing": "ملف التسجيل مفقود"
+      },
+      "access": {
+        "action": "الإجراء",
+        "time": "متى",
+        "viewed": "شاهده",
+        "downloaded": "حفظه كملف",
+        "verified": "تحقق منه للتأكد من التغييرات",
+        "hold-on": "وضعه في الانتظار",
+        "hold-off": "أزاله من الانتظار",
+        "nobody": "لم يفتحه أحد بعد"
+      },
+      "export": {
+        "title": "تصدير",
+        "as": "تصدير كـ {{format}}",
+        "count": "تصدير {{count}}",
+        "text": "النص",
+        "timedText": "نص مع طوابع زمنية",
+        "video": "فيديو (WebM)",
+        "raw": {
+          "terminal": "Asciicast",
+          "other": "الملف الأصلي"
+        },
+        "noVideo": "لا يمكن لهذا المتصفح إنشاء فيديو",
+        "noVideoHint": "يحتاج إلى متصفح حديث وفتح Termix عبر https. يمكنك حفظ الملف الأصلي بدلاً من ذلك.",
+        "job": "جارٍ تصدير {{name}}",
+        "jobMany_zero": "جارٍ تصدير {{count}} تسجيلات",
+        "jobMany_one": "جارٍ تصدير تسجيل واحد",
+        "jobMany_two": "جارٍ تصدير تسجيلين",
+        "jobMany_few": "جارٍ تصدير {{count}} تسجيلات",
+        "jobMany_many": "جارٍ تصدير {{count}} تسجيلًا",
+        "jobMany_other": "جارٍ تصدير {{count}} تسجيلات",
+        "failed": "فشل التصدير",
+        "failedSome_zero": "تعذر تصدير {{count}} تسجيلات",
+        "failedSome_one": "تعذر تصدير تسجيل واحد",
+        "failedSome_two": "تعذر تصدير تسجيلين",
+        "failedSome_few": "تعذر تصدير {{count}} تسجيلات",
+        "failedSome_many": "تعذر تصدير {{count}} تسجيلًا",
+        "failedSome_other": "تعذر تصدير {{count}} تسجيلات"
+      },
+      "permissions": {
+        "view": {
+          "title": "عرض تسجيلات الجلسات",
+          "description": "عرض وتشغيل تسجيلات الجلسات الخاصة بك."
+        },
+        "audit": {
+          "title": "مراجعة كل جلسة",
+          "description": "عرض وتشغيل تسجيلات الجميع، ومعرفة من فتح كل تسجيل، وإيقاف التسجيلات مؤقتًا."
+        }
+      },
+      "settings": {
+        "title": "تسجيل الجلسة",
+        "admin": {
+          "recordAllHosts": {
+            "label": "تسجيل كل مضيف",
+            "description": "تسجيل كل جلسة، حتى على المضيفين الذين تم إيقاف التسجيل عليهم. لا يزال بإمكان المستخدمين إيقاف التسجيل."
+          },
+          "forceRecording": {
+            "label": "إلزام التسجيل",
+            "description": "تسجيل كل جلسة حتى عندما يكون التسجيل معطلاً على المضيف. لا يمكن للمستخدمين إيقاف التسجيل المطلوب، ولن تفتح الجلسة التي لا يمكن تسجيلها.",
+            "off": "معطّل",
+            "privileged": "على المضيفين المميزين",
+            "all": "على كل المضيفين"
+          },
+          "recordTypedKeys": {
+            "label": "تسجيل المفاتيح المكتوبة",
+            "description": "احتفظ أيضًا بما يكتبه الأشخاص، على كل مضيف. قد يتضمن ذلك كلمات المرور."
+          },
+          "retentionDays": {
+            "label": "مدة الاحتفاظ (بالأيام)",
+            "description": "المدة التي يتم الاحتفاظ بتسجيل الجلسة قبل حذفه تلقائيًا."
+          },
+          "maxTotalSizeMb": {
+            "label": "أقصى مساحة مستخدمة (ميغابايت)",
+            "description": "يتم حذف أقدم التسجيلات عندما يتجاوز حجم جميع التسجيلات معًا هذا الحد. 0 يعني عدم وجود حد."
+          },
+          "folder": {
+            "label": "مجلد",
+            "description": "مكان حفظ التسجيلات الجديدة. اتركه فارغًا لإبقائها مع بيانات Termix."
+          },
+          "encryptRecordings": {
+            "label": "تشفير التسجيلات",
+            "description": "تشفير التسجيلات الجديدة على القرص. تبقى التسجيلات السابقة كما هي."
+          },
+          "alertOnAccess": {
+            "label": "تنبيه عند فتح تسجيل",
+            "description": "إرسال تنبيه إلى المدققين عندما يشاهد أو يحمل شخص ما تسجيلًا.",
+            "off": "معطّل",
+            "others": "عندما تكون جلسة شخص آخر",
+            "all": "في كل مرة"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "تفعيل تسجيل الجلسات",
+            "description": "تسجيل الجلسات على هذا المضيف حتى تتمكن من تشغيلها أو تنزيلها لاحقًا."
+          },
+          "recordTypedKeys": {
+            "label": "تسجيل المفاتيح المكتوبة",
+            "description": "احتفظ أيضًا بما يتم كتابته على هذا المضيف. قد يتضمن ذلك كلمات المرور."
+          },
+          "includeOutputTimestamps": {
+            "label": "علامات زمنية في تنزيلات النص",
+            "description": "يضع تنزيل النص وقت طباعة كل سطر في بدايته، بتوقيت UTC. تبقى التسجيلات وتشغيلها كما هي."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "إظهار الأزرار دائمًا",
+          "description": "إبقاء أزرار العرض والتنزيل والحذف أسفل كل سجل مرئية. قم بإيقاف التشغيل لإظهارها فقط عند التمرير."
+        }
+      }
+    },
+    "proxmox": {
+      "plugin": {
+        "name": "Proxmox",
+        "description": "استيراد ضيوف Proxmox VE كمضيفين، وتشغيلهم وإيقافهم وفتح وحدة التحكم الخاصة بهم."
+      },
+      "guests": {
+        "title": "الضيوف"
+      },
+      "console": "وحدة التحكم",
+      "noHost": "افتح هذا من مضيف Proxmox",
+      "searchGuests": "البحث عن الضيوف",
+      "refresh": "تحديث",
+      "retry": "حاول مرة أخرى",
+      "loadFailed": "تعذر قراءة الضيوف",
+      "noGuests": "لا توجد آلات افتراضية أو حاويات",
+      "noMatch": "لا تطابق أي ضيوف",
+      "columns": {
+        "name": "الاسم",
+        "id": "المعرف",
+        "type": "النوع",
+        "state": "الحالة",
+        "node": "العقدة",
+        "host": "المضيف"
+      },
+      "type": {
+        "qemu": "آلة افتراضية",
+        "lxc": "حاوية"
+      },
+      "state": {
+        "running": "تعمل",
+        "stopped": "متوقف",
+        "paused": "متوقف مؤقتاً",
+        "suspended": "معلق",
+        "working": "جارٍ العمل"
+      },
+      "actions": {
+        "console": "فتح وحدة التحكم",
+        "serial": "فتح وحدة التحكم التسلسلية",
+        "openHost": "فتح المضيف",
+        "start": "بدء",
+        "shutdown": "إيقاف التشغيل",
+        "reboot": "إعادة التشغيل",
+        "stop": "إيقاف الآن"
+      },
+      "hostMenu": {
+        "start": "تشغيل الضيف",
+        "stop": "إيقاف الضيف"
+      },
+      "confirmStop": {
+        "title": "إيقاف {{name}} الآن؟",
+        "hint": "هذا يشبه سحب القابس. قد تضيع العمل غير المحفوظ في الضيف."
+      },
+      "import": {
+        "menuItem": "استيراد من Proxmox",
+        "action": "استيراد الضيوف"
+      },
+      "job": {
+        "start": "تشغيل {{name}}",
+        "shutdown": "إيقاف تشغيل {{name}}",
+        "reboot": "إعادة تشغيل {{name}}",
+        "stop": "إيقاف {{name}}",
+        "failed": "لم يقم Proxmox بذلك. يقول سجل الخادم السبب."
+      },
+      "errors": {
+        "connect": "تعذر الوصول إلى مضيف Proxmox. تحقق من أن تسجيل الدخول عبر SSH يعمل.",
+        "hostKey": "مفتاح مضيف Proxmox غير موثوق به بعد، أو تغير. افتح طرفية إلى المضيف مرة واحدة للتحقق منه.",
+        "notProxmox": "هذا المضيف لا يشغل Proxmox VE",
+        "refused": "رفض Proxmox. يحتاج تسجيل الدخول إلى المضيف إلى root أو sudo.",
+        "unreadable": "أعطى Proxmox إجابة لا يمكن لـ Termix قراءتها",
+        "noHost": "مضيف Proxmox لم يعد موجودًا في Termix",
+        "noAccess": "تحتاج إلى صلاحية التعديل على مضيف Proxmox",
+        "noGuest": "هذا الضيف لم يعد موجودًا على مضيف Proxmox",
+        "notRunning": "الضيف لا يعمل",
+        "needsRoot": "تحتاج وحدة التحكم إلى تسجيل دخول root، أو sudo، على مضيف Proxmox",
+        "noScreen": "تم إيقاف سطح المكتب عن بُعد، لذا لا يمكن فتح شاشة الآلة الافتراضية",
+        "console": "لم تفتح وحدة التحكم. يقول سجل الخادم السبب.",
+        "closed": "تم إغلاق وحدة التحكم"
+      },
+      "source": {
+        "name": "Proxmox VE",
+        "node": "عقدة",
+        "host": {
+          "label": "مضيف Proxmox",
+          "hint": "مضيف في Termix يعمل عليه Proxmox VE. يتم قراءة العنقود بالكامل من خلاله."
+        },
+        "prefixes": {
+          "label": "الشبكات المفضلة",
+          "hint": "تُستخدم عندما يكون للضيف أكثر من عنوان واحد، مثل 10.0.0. أو 192.168."
+        }
+      },
+      "permissions": {
+        "guests": {
+          "title": "إدارة ضيوف Proxmox",
+          "description": "تشغيل وإيقاف وإعادة تشغيل الآلات الافتراضية والحاويات على عقد Proxmox التي يمكنك تعديلها."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Proxmox VE",
+            "description": "هذا المضيف هو عقدة Proxmox. يضيف الضيوف إلى أدواته."
+          }
+        }
+      }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "مشاركة الجلسات",
+        "description": "مشاركة جلسة طرفية أو سطح مكتب عن بُعد مباشرة عبر رابط أو مع مستخدم Termix."
+      },
+      "share": "مشاركة",
+      "watching_zero": "لا يوجد مشاهدون",
+      "watching_one": "مشاهد واحد",
+      "watching_two": "مشاهدان",
+      "watching_few": "{{count}} مشاهدون",
+      "watching_many": "{{count}} مشاهدًا",
+      "watching_other": "{{count}} مشاهد",
+      "sharedWithYou": "الجلسات المشتركة معي",
+      "sharedBy": "مشاركة بواسطة {{username}}",
+      "open": "فتح",
+      "level": {
+        "read-only": "للعرض فقط",
+        "read-write": "التحكم"
+      },
+      "dialog": {
+        "title": "مشاركة الجلسة",
+        "description": "يرون هذه الجلسة مباشرة ولا شيء غير ذلك.",
+        "who": "لمن",
+        "anyone": "أي شخص لديه الرابط",
+        "can": "يمكنه",
+        "for": "لمدة",
+        "controlHint": "يمكنهم الكتابة والنقر مثلما تفعل أنت.",
+        "minutes_zero": "0 دقائق",
+        "minutes_one": "دقيقة واحدة",
+        "minutes_two": "دقيقتان",
+        "minutes_few": "{{count}} دقائق",
+        "minutes_many": "{{count}} دقيقة",
+        "minutes_other": "{{count}} دقيقة",
+        "hours_zero": "0 ساعات",
+        "hours_one": "ساعة واحدة",
+        "hours_two": "ساعتان",
+        "hours_few": "{{count}} ساعات",
+        "hours_many": "{{count}} ساعة",
+        "hours_other": "{{count}} ساعة",
+        "days_zero": "0 أيام",
+        "days_one": "يوم واحد",
+        "days_two": "يومان",
+        "days_few": "{{count}} أيام",
+        "days_many": "{{count}} يومًا",
+        "days_other": "{{count}} يوم",
+        "password": "كلمة المرور",
+        "optional": "اختياري",
+        "passwordShort_zero": "استخدم {{count}} حرفًا على الأقل",
+        "passwordShort_one": "استخدم حرفًا واحدًا على الأقل",
+        "passwordShort_two": "استخدم حرفين على الأقل",
+        "passwordShort_few": "استخدم {{count}} أحرفًا على الأقل",
+        "passwordShort_many": "استخدم {{count}} حرفًا على الأقل",
+        "passwordShort_other": "استخدم {{count}} حرفًا على الأقل",
+        "create": "إنشاء رابط",
+        "shared": "تمت المشاركة. سيجدونها في صفحة مضيفيهم.",
+        "failed": "فشل في إنشاء المشاركة",
+        "link": "رابط",
+        "withPassword": "رابط بكلمة مرور",
+        "someone": "مستخدم",
+        "once": "يظهر الرابط الآن فقط.",
+        "copied": "تم نسخ الرابط إلى الحافظة",
+        "copyFailed": "تعذر نسخ الرابط",
+        "current": "المشاركات النشطة",
+        "until": "حتى {{time}}",
+        "end": "إنهاء المشاركة لـ {{name}}",
+        "endFailed": "فشل في إلغاء المشاركة"
+      },
+      "guest": {
+        "title": "جلسة مشتركة",
+        "gone": "انتهت هذه الجلسة",
+        "goneHint": "الرابط غير صحيح، أو انتهت صلاحيته، أو قام المالك بإنهائه.",
+        "endedHint": "انتهت صلاحيته أو قام المالك بإنهائه.",
+        "busy": "محاولات كثيرة جداً، يرجى المحاولة مرة أخرى قريباً",
+        "lost": "انقطع الاتصال",
+        "passwordHint": "تتطلب هذه الجلسة كلمة مرور.",
+        "passwordWrong": "كلمة المرور غير صحيحة",
+        "join": "انضمام"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "السماح بمشاركة الجلسات",
+            "description": "يمكن للأشخاص مشاركة جلساتهم المباشرة عبر رابط أو مع مستخدمين آخرين. يؤدي الإيقاف إلى إنهاء كل مشاركة."
+          },
+          "publicUrl": {
+            "label": "عنوان URL العام لروابط الضيوف",
+            "description": "العنوان الذي يفتحه الضيوف، عندما يختلف عن العنوان الذي تستخدمه، مثل وكيل عام أمام خادم على شبكة VPN. اتركه فارغًا لاستخدام العنوان الحالي.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "السماح بمشاركة الجلسات",
+            "description": "اسمح بمشاركة الجلسات المباشرة على هذا المضيف عبر رابط أو مع مستخدمين آخرين"
+          }
+        }
+      },
+      "permissions": {
+        "use": {
+          "title": "مشاركة الجلسات",
+          "description": "مشاركة الجلسات المباشرة عبر رابط أو مع مستخدمين آخرين، وفتح الجلسات المشتركة معهم."
+        }
+      }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "name": "شهادة تلقائية",
+        "description": "يحصل على شهادة HTTPS الخاصة بـ Termix من Let's Encrypt أو أي مزود ACME آخر، ويجددها تلقائيًا."
+      },
+      "permissions": {
+        "manage": {
+          "title": "إدارة الشهادة التلقائية",
+          "description": "عرض حالة الشهادة وطلب شهادة جديدة الآن."
+        }
+      },
+      "autoRenew": "تلقائي",
+      "upload": "رفع الشهادة الخاصة بك",
+      "domain": "النطاق",
+      "email": "البريد الإلكتروني",
+      "emailHint": "اختياري. لا يحصل عليها سوى جهة إصدار الشهادات.",
+      "check": "إثبات ملكية النطاق",
+      "checks": {
+        "http": "المنفذ 80",
+        "cloudflare": "DNS Cloudflare"
+      },
+      "checkHint": {
+        "http": "يجب أن يصل المنفذ 80 للنطاق إلى Termix من الإنترنت. إذا كنت خلف وكيل عكسي يستخدم HTTPS، فلا تحتاج إلى هذا.",
+        "cloudflare": "لا يشترط أن يكون أي شيء متاحًا. يضيف Termix سجل DNS لفترة وجيزة."
+      },
+      "token": "رمز API من Cloudflare",
+      "tokenHint": "يتطلب صلاحية Zone:DNS:Edit لنطاقك.",
+      "provider": "جهة إصدار الشهادات",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (بيئة الاختبار)",
+        "custom": "دليل ACME مخصص"
+      },
+      "stagingHint": "لأغراض الاختبار. لا تثق المتصفحات بهذه الشهادات.",
+      "directory": "رابط دليل ACME",
+      "get": "الحصول على الشهادة",
+      "getting": "جاري الحصول على الشهادة...",
+      "turnOff": "إيقاف",
+      "port": "سيقوم Termix بعد ذلك بخدمية HTTPS على المنفذ {{port}} ويمكنه توجيه المتصفحات إليه. تأكد أولاً من أن هذا المنفذ مفتوح.",
+      "proxyHasIt": "تستخدم هذه الصفحة بالفعل HTTPS، لذا فمن المرجح أن الوكيل العكسي لديه شهادة ولا تحتاج إلى واحدة هنا.",
+      "renews": "تتجدد في {{date}}",
+      "retry": "سأحاول مرة أخرى بعد {{time}}",
+      "uploadStops": "هذا يعطل التجديد التلقائي.",
+      "job": "شهادة لـ {{domain}}",
+      "loadFailed": "تعذر تحميل إعدادات الشهادة.",
+      "startFailed": "تعذر بدء الطلب.",
+      "invalid": {
+        "domain": "أدخل اسم نطاق، مثل termix.example.com. يتطلب النطاق البري (Wildcard) استخدام DNS Cloudflare.",
+        "email": "أدخل عنوان بريد إلكتروني.",
+        "directoryUrl": "أدخل عنوان https.",
+        "cloudflareToken": "لا يمكن أن يحتوي الرمز على مسافات أو أحرف خاصة.",
+        "challengeType": "اختر واحداً."
+      },
+      "failure": {
+        "unreachable": "تعذر الوصول إلى المنفذ 80 من {{domain}} من الإنترنت. تحقق من جدار الحماية وتوجيه المنافذ.",
+        "wrongAnswer": "أجاب شيء آخر غير Termix على المنفذ 80 من {{domain}}. تحقق من مكان توجيه النطاق.",
+        "noDns": "لا يحتوي {{domain}} على سجل DNS يؤدي إلى أي مكان.",
+        "dnsCheck": "لم يتم رؤية سجل DNS الخاص بـ {{domain}}. تحقق من أن Cloudflare يشغل DNS لهذا النطاق.",
+        "caa": "لا يسمح سجل CAA الخاص بـ {{domain}} بسلطة الشهادات هذه.",
+        "rejected": "لا تمنح سلطة الشهادات شهادات لـ {{domain}}.",
+        "email": "لم تقبل سلطة الشهادات عنوان البريد الإلكتروني.",
+        "accountRequired": "تتطلب سلطة الشهادات هذه إنشاء حساب على موقعها، وهو ما لا تدعمه Termix.",
+        "rateLimited": "تلقّت سلطة الشهادات طلبات كثيرة جداً لـ {{domain}}.",
+        "tooSoon": "طلبات كثيرة جداً لهذا النطاق مؤخراً. انتظر حتى لا يقوم Let's Encrypt بحظره.",
+        "directory": "تعذر الوصول إلى سلطة الشهادات.",
+        "directoryTls": "شهادة سلطة الشهادات نفسها غير موثوقة.",
+        "directoryPrivate": "أرسلت سلطة الشهادات Termix إلى عنوان خاص.",
+        "cloudflare": "تعذر على Cloudflare إضافة سجل DNS.",
+        "cloudflareToken": "رفض Cloudflare الرمز. يحتاج إلى Zone:DNS:Edit للنطاق.",
+        "cloudflareZone": "لا يمكن للرمز الخاص بـ Cloudflare رؤية {{domain}}.",
+        "dnsPlugin": "إضافة DNS غير موجودة. اختر طريقة أخرى لإثبات النطاق.",
+        "incomplete": "إعداد مفقود.",
+        "install": "تعذر حفظ الشهادة الجديدة. لا يزال يتم استخدام القديمة.",
+        "notServed": "تم حفظ الشهادة الجديدة، لكنها لم تُستخدم بعد. أعد تشغيل Termix.",
+        "stopped": "تم التوقف، لأن التجديد التلقائي تم إيقافه.",
+        "other": "فشل الطلب."
+      }
+    },
+    "wake-on-lan": {
+      "plugin": {
+        "name": "Wake-on-LAN",
+        "description": "تشغيل مضيف عبر الشبكة."
+      },
+      "permissions": {
+        "send": {
+          "title": "إيقاظ المضيفين",
+          "description": "إرسال حزمة إيقاظ إلى المضيفين الذين يمكنهم الاتصال."
+        }
+      },
+      "wake": "إيقاظ",
+      "sending": "إيقاظ {{name}}",
+      "job": {
+        "title": "إيقاظ {{name}}",
+        "waiting": "في انتظار تشغيله",
+        "up": "هو قيد التشغيل",
+        "notUp": "لم يتم تشغيله. تحقق من أن Wake-on-LAN مفعّل في BIOS الخاص به وأن الحزمة يمكن أن تصل إلى شبكته."
+      },
+      "errors": {
+        "noMac": "هذا المضيف ليس لديه عنوان MAC",
+        "noAccess": "تحتاج إلى الوصول إلى هذا المضيف لإيقاظه",
+        "relayGone": "المضيف الذي يتم إيقاظه من خلاله غير موجود، أو ليس لديك وصول إليه",
+        "relayFailed": "تعذر على المضيف الذي يتم إيقاظه من خلاله إرسال الحزمة",
+        "relayTools": "المضيف الذي يتم إيقاظه من خلاله يحتاج إلى python3 أو perl",
+        "failed": "تعذر إرسال حزمة الإيقاظ"
+      },
+      "form": {
+        "server": "خادم Termix",
+        "goneHost": "مضيف لا يمكنك رؤيته",
+        "badMac": "ليس عنوان MAC",
+        "badBroadcast": "ليس عنوان IPv4"
+      },
+      "settings": {
+        "host": {
+          "macAddress": {
+            "label": "عنوان MAC",
+            "description": "يسمح لـ Termix بإيقاظ هذا المضيف. يتم ملؤه تلقائياً عند فتح طرفية إليه."
+          },
+          "broadcastAddress": {
+            "label": "عنوان البث"
+          },
+          "wakeThrough": {
+            "label": "إيقاظ من خلال",
+            "description": "اختر مضيف SSH على نفس الشبكة عندما لا يمكن لـ Termix الوصول إلى تلك الشبكة بنفسه، مثل من Docker."
+          },
+          "wakeOnConnect": {
+            "label": "إيقاظ قبل الاتصال",
+            "description": "عندما يكون معطلاً، تقوم الطرفية وسطح المكتب البعيد بإيقاظه والانتظار."
+          },
+          "port": {
+            "label": "منفذ UDP"
+          }
+        }
       }
     }
   },
@@ -9807,6 +11289,7 @@
       "action": "{{name}}",
       "hidden": "مهمة على خادم لم يعد لديك",
       "dockerUpdate": "جاري تحديث {{name}}",
+      "dockerPull": "سحب {{name}}",
       "stack": {
         "deploy": "جاري نشر {{name}}",
         "redeploy": "جاري إعادة نشر {{name}}",
@@ -9919,26 +11402,37 @@
   },
   "frame": {
     "spaceFree": "{{size}} متاح",
-    "allHosts": "جميع المضيفين",
+    "allHosts": "المضيفين",
     "overview": "نظرة عامة",
     "moreTools": "أدوات أخرى",
     "tools": "أدوات",
     "snippets": "المقتطفات",
     "duplicateTab": "تكرار اللسان",
+    "newToolTab": "علامة تبويب {{tool}} جديدة",
+    "closeTool": "إغلاق الأداة",
+    "openSessions": "جلسات مفتوحة",
     "pin": "تثبيت في الشريط الجانبي",
     "unpin": "إلغاء التثبيت",
-    "morePages": "صفحات أخرى",
+    "pagesMenu": "الصفحات",
+    "findPage": "البحث عن صفحة",
+    "noPages": "لا توجد صفحات مطابقة",
+    "resizePinned": "تغيير حجم الصفحات المثبتة",
+    "accountMenu": "قائمة الحساب لـ {{name}}",
     "pluginPages": "صفحات الإضافات",
     "findAnything": "البحث عن أي شيء",
-    "addHost": "مضيف جديد",
+    "addHost": "إضافة مضيف",
     "hideSidebar": "إخفاء الشريط الجانبي",
     "showSidebar": "إظهار الشريط الجانبي",
     "resizeSidebar": "تغيير حجم الشريط الجانبي",
     "closeHost": "إغلاق المضيف",
     "hostMenu": "قائمة المضيف",
     "connected": "متصل",
+    "connecting": "جاري الاتصال",
     "disconnected": "غير متصل",
-    "connectedSince": "متصل منذ {{time}}",
+    "address": "العنوان",
+    "since": "متصل منذ",
+    "delayLabel": "زمن الاستجابة",
+    "openTunnels": "النفق المفتوح",
     "copyAddress": "نسخ العنوان",
     "reconnect": "إعادة الاتصال",
     "disconnect": "قطع الاتصال",
@@ -9989,41 +11483,46 @@
       "reset": "إعادة تعيين إلى الافتراضي",
       "placement": "الموضع",
       "tabBar": "شريط التبويبات",
-      "tabBarDesc": "إظهار الصفحات والمضيفين المفتوحين في الأعلى.",
+      "tabBarDesc": "افتح الصفحات والمضيفين كعلامات تبويب أعلى أو أسفل الصفحة.",
+      "tabBar_off": "إيقاف",
+      "tabBar_top": "أعلى",
+      "tabBar_bottom": "أسفل",
+      "preview": "معاينة",
+      "previewLabel": "الشريط الجانبي {{sidebar}}، شريط علامات التبويب {{tabBar}}، أدوات المضيف {{tools}}، الشريط السفلي {{bottomBar}}",
       "toolRow": "أدوات المضيف",
-      "toolRowDesc": "ضع الأدوات فوق أو بجانب المضيف النشط.",
-      "toolRowTop": "الصف العلوي",
-      "toolRowLeft": "القائمة اليسرى",
+      "toolRowDesc": "أدوات المضيف الحالي، كصف أعلى أو قائمة بجانبه.",
+      "toolRow_top": "صف علوي",
+      "toolRow_left": "قائمة يسرى",
       "sidebarSide": "موضع الشريط الجانبي",
       "sidebarSideDesc": "اختر الجانب الذي يحتوي على شجرة المضيفين.",
       "left": "يسار",
       "right": "يمين",
-      "pageList": "الصفحات",
-      "pageListDesc": "اختر كيفية ظهور الصفحات فوق المضيفين.",
-      "pageListList": "قائمة الصفحات",
-      "pageListButton": "زر المزيد من الصفحات",
       "firstTool": "الأداة الأولى",
       "firstToolDesc": "اختر ما الذي يفتح عند تحديد مضيف.",
       "firstToolDefault": "الافتراضي للمضيف",
       "show": "الظهور",
       "pinnedPages": "الصفحات المثبتة",
-      "pinnedPagesDesc": "إظهار الصفحات التي قمت بتثبيتها.",
       "openInTree": "العناصر المفتوحة",
-      "openInTreeDesc": "تحديد المضيفين المفتوحين وإدراج الصفحات المفتوحة.",
+      "openInTreeDesc": "حدد المضيفين الذين لديهم علامات تبويب مفتوحة.",
       "bottomBar": "الشريط السفلي",
-      "bottomBarDesc": "إظهار الاتصالات والمهام الخلفية.",
+      "bottomBarDesc": "الاتصال، المهام والأنفاق. عند الانشغال، يظهر فقط أثناء تشغيل مهمة. عند إيقافه، تظهر المهام قيد التشغيل في أسفل الشريط الجانبي.",
+      "bottomBar_always": "دائماً",
+      "bottomBar_busy": "عند الانشغال",
+      "bottomBar_off": "إيقاف",
       "osLogos": "شعارات أنظمة التشغيل",
       "osLogosDesc": "إظهار نظام التشغيل لكل مضيف.",
       "pluginBadges": "شارات الإضافات",
       "pluginBadgesDesc": "إظهار مؤشرات الإضافات على صفوف المضيفين.",
       "hostMenuButton": "زر قائمة المضيف",
       "hostMenuButtonDesc": "زر على كل صف مضيف يفتح نفس القائمة التي تظهر عند النقر بزر الماوس الأيمن.",
-      "phoneNote": "تستخدم الهواتف قائمة المضيفين بشاشة كاملة."
+      "phoneNote": "تحتفظ الهواتف بتصميم ثابت واحد: قائمة المضيفين تملأ الشاشة، أدوات المضيف في الأعلى والمهام في الأسفل. تنطبق هذه الخيارات على الشاشات الأوسع."
     },
     "delayMs": "{{ms}} مللي ثانية",
-    "delay": "تأخير {{ms}} مللي ثانية",
     "updateReady": "التحديث جاهز",
-    "whatsNew": "ما الجديد"
+    "whatsNew": "ما الجديد",
+    "sync": "المزامنة",
+    "sideList": "قائمة جانبية",
+    "sideListHint": "السجل، الماكرو والمقتطفات بجانب الطرفية (Ctrl+Shift+L)"
   },
   "hostTools": {
     "connectFromDesktop": "الاتصال من (سطح المكتب)",
@@ -10035,8 +11534,7 @@
     "modeDesc": "أين تفتح أزرار Docker والملفات والأدوات الأخرى. تحافظ صفحة المضيف على كل أدوات المضيف في علامة تبويب واحدة. مع \"صفحة المضيف فقط\"، لا تحتوي صفوف المضيفين على أزرار اتصال، والنقر يفتح صفحة المضيف.",
     "modeOnly": "صفحة المضيف فقط",
     "modePage": "صفحة المضيف",
-    "modeTab": "علامة تبويب خاصة بها",
-    "perHostHint": "لتغييرها لمضيف واحد، استخدم \"أزرار على صفوف المضيفين\" في قائمته."
+    "modeTab": "علامة تبويب خاصة بها"
   },
   "hostEditor": {
     "tabTitle": "تعديل المضيف",
@@ -10051,13 +11549,10 @@
     "fixErrors_few": "حل {{count}} مشاكل للحفظ",
     "fixErrors_many": "حل {{count}} مشكلة للحفظ",
     "fixErrors_other": "حل {{count}} مشكلة للحفظ",
-    "hasErrors": "يحتوي على مشاكل",
     "hostGone": "هذا المضيف لم يعد موجوداً",
     "jumpNumber": "مضيف القفز {{number}}",
     "keyFromFile": "تحميل من ملف",
-    "nameOptional": "الاسم (اختياري)",
     "otherMethods": "طرق أخرى",
-    "parts": "إعدادات المضيف",
     "passwordOptional": "كلمة المرور (اختياري)",
     "path": "المسار",
     "port": "المنفذ",
@@ -10066,8 +11561,6 @@
     "removeTag": "إزالة العلامة {{tag}}",
     "saveAndConnect": "حفظ والاتصال",
     "shareHost": "مشاركة المضيف",
-    "type": "النوع",
-    "types": "أنواع الاتصال",
     "variableName": "الاسم",
     "variableValue": "القيمة",
     "test": {
@@ -10092,9 +11585,39 @@
       "docker": "Docker",
       "stats": "الإحصائيات",
       "tunnels": "الأنفاق",
-      "network": "مضيفي القفز والوكيل",
+      "network": "الشبكة",
       "sharing": "المشاركة"
-    }
+    },
+    "whereItIs": "الاتصال",
+    "sshCommand": "أمر SSH",
+    "sshCommandBad": "هذا لا يبدو كأمر ssh.",
+    "sshCommandPlaceholder": "ssh user@host -p 22",
+    "address": "عنوان IP أو اسم المضيف",
+    "name": "اسم وصفي",
+    "namePlaceholder": "نفس عنوان IP أو اسم المضيف",
+    "connectWith": "البروتوكول",
+    "moreTypes": "بروتوكولات أخرى",
+    "signIn": "المصادقة",
+    "signInWith": "طريقة المصادقة",
+    "moreSignIn": "مصادقة متقدمة",
+    "toolsOnHost": "الأدوات المفعّلة",
+    "toolOff": "هذه الأداة معطلة لهذا المضيف. فعّلها تحت الأدوات المفعّلة.",
+    "extras": "عام",
+    "goThrough": "مضيفي القفز",
+    "goThroughOrder": "يتصل عبر مضيفي القفز من الأعلى إلى الأسفل.",
+    "goThroughNothing": "لا يوجد",
+    "addHop": "إضافة مضيف قفز",
+    "shareWith": "المشاركة",
+    "notes": "ملاحظات خاصة",
+    "pinToTop": "تثبيت في الأعلى",
+    "icon": "أيقونة",
+    "iconAutomatic": "تلقائي",
+    "iconAutomaticHint": "يعرض شعار نظام التشغيل الذي يبلغه المضيف.",
+    "chooseIcon": "اختر أيقونة",
+    "moreSettings": "إعدادات متقدمة",
+    "warpgate": "حصن Warpgate",
+    "warpgateHint": "يرسل كلمة المرور المحفوظة إلى Warpgate نيابةً عنك، بحيث يتبقى فقط موافقة المتصفح.",
+    "secretManager": "مدير الأسرار"
   },
   "sharing": {
     "deviceLogin": {
@@ -10102,8 +11625,138 @@
       "keepOnDeviceDesc": "لا تتم مزامنة كلمة المرور أو المفتاح أبداً إلى الخادم. استخدمها كتسجيل دخول للجهاز على المضيفين المشتركين."
     }
   },
+  "accent": {
+    "label": "لون التمييز",
+    "hint": "يُلوّن علامة علامة التبويب النشطة، المربعات المحددة، التقدم، الشعار وأيقونة علامة تبويب المتصفح.",
+    "themeDefault": "الافتراضي للمظهر",
+    "swatch": "{{color}}",
+    "custom": "لون مخصص"
+  },
   "uiFont": {
     "label": "خط الواجهة",
-    "hint": "يغيّر خط واجهة التطبيق. تحتفظ ملفات تعريف المحطة الطرفية بإعدادات الخط الخاصة بها."
+    "hint": "يغيّر خط واجهة التطبيق. تحتفظ ملفات تعريف المحطة الطرفية بإعدادات الخط الخاصة بها.",
+    "themeDefault": "الافتراضي للنظام",
+    "custom": "مخصص",
+    "customName": "اسم الخط",
+    "customPlaceholder": "خط مثبت، مثل Fira Sans",
+    "monospace": "خط أحادي المسافة"
+  },
+  "hostSources": {
+    "title": "المصادر",
+    "add": "إضافة مصدر",
+    "name": "الاسم",
+    "type": "النوع",
+    "pickType": "اختر نوعًا",
+    "pickHost": "اختر مضيفًا",
+    "hosts": "المضيفين",
+    "lastSync": "آخر مزامنة",
+    "status": "الحالة",
+    "syncing": "جارٍ المزامنة",
+    "off": "معطّل",
+    "goneCount_zero": "لا توجد أجهزة مفقودة",
+    "goneCount_one": "جهاز واحد مفقود",
+    "goneCount_two": "جهازان مفقودان",
+    "goneCount_few": "{{count}} أجهزة مفقودة",
+    "goneCount_many": "{{count}} جهازًا مفقودًا",
+    "goneCount_other": "{{count}} أجهزة مفقودة",
+    "goneHost": "مفقود هناك",
+    "inSync": "متزامن",
+    "ok": "تم الاستيراد",
+    "never": "لم تتم المزامنة بعد",
+    "syncNow": "مزامنة الآن",
+    "syncFailed": "تعذر مزامنة {{name}}",
+    "removeConfirm": "إزالة {{name}}؟",
+    "removeHint": "ستبقى الأجهزة في Termix وتتوقف عن المزامنة.",
+    "removeFailed": "تعذر إزالة {{name}}",
+    "loadFailed": "تعذر تحميل المصادر",
+    "linked": "تعمل المصادر على الخادم المرتبط الخاص بك. افتح Termix هناك لتغييرها.",
+    "none": "لا توجد مصادر بعد",
+    "noneHint": "يضيف المصدر الأجهزة التي يعثر عليها كأجهزة استضافة ويمكنه إبقائها متزامنة.",
+    "source": "المصدر",
+    "editTitle": "تحرير {{name}}",
+    "importCount_zero": "استيراد 0 أجهزة",
+    "importCount_one": "استيراد جهاز واحد",
+    "importCount_two": "استيراد جهازين",
+    "importCount_few": "استيراد {{count}} أجهزة",
+    "importCount_many": "استيراد {{count}} جهازًا",
+    "importCount_other": "استيراد {{count}} أجهزة",
+    "checkFields": "تحقق من الحقل المحدد",
+    "checkField": "تحقق من هذه القيمة",
+    "readFailed": "تعذر قراءة الأجهزة",
+    "saveFailed": "تعذر حفظ المصدر",
+    "secretSaved": "تم الحفظ. اكتب جديدًا لتغييره.",
+    "found_zero": "لم يتم العثور على أجهزة",
+    "found_one": "تم العثور على جهاز واحد",
+    "found_two": "تم العثور على جهازين",
+    "found_few": "تم العثور على {{count}} أجهزة",
+    "found_many": "تم العثور على {{count}} جهازًا",
+    "found_other": "تم العثور على {{count}} أجهزة",
+    "machines": "الأجهزة",
+    "read": "البحث عن الأجهزة",
+    "readAgain": "البحث مرة أخرى",
+    "readHint": "املأ المصدر، ثم ابحث عن أجهزته.",
+    "readHintSaved": "ابحث عن أجهزته لاستيراد المزيد منها.",
+    "newHosts": "أجهزة استضافة جديدة",
+    "login": "تسجيل الدخول",
+    "loginNoneHint": "تطلب كل جهاز استضافة بيانات تسجيل الدخول الخاصة به عند الاتصال.",
+    "pickCredential": "اختر بيانات اعتماد",
+    "noCredentials": "ليس لديك بيانات اعتماد محفوظة بعد. أضف واحدة في صفحة بيانات الاعتماد.",
+    "folderHint": "فارغ يستخدم {{folder}}",
+    "folderHintUnread": "فارغ يستخدم مجلدًا باسم المصدر",
+    "placement": {
+      "label": "تجميع حسب {{parent}}",
+      "folder": "لا، إبقائها معًا",
+      "group": "مجلد لكل منها",
+      "parent": "تحت جهاز الاستضافة لكل منها"
+    },
+    "sync": "المزامنة",
+    "keepInSync": "إبقاء متزامن",
+    "keepInSyncHint": "تُضاف الأجهزة الجديدة، وتتبع الأسماء والعناوين المصدر. أي شيء تغيره على جهاز الاستضافة بنفسك يبقى.",
+    "interval": "التحقق",
+    "everyHours_zero": "كل 0 ساعات",
+    "everyHours_one": "كل ساعة",
+    "everyHours_two": "كل ساعتين",
+    "everyHours_few": "كل {{count}} ساعات",
+    "everyHours_many": "كل {{count}} ساعة",
+    "everyHours_other": "كل {{count}} ساعات",
+    "everyMinutes_zero": "كل 0 دقائق",
+    "everyMinutes_one": "كل دقيقة",
+    "everyMinutes_two": "كل دقيقتين",
+    "everyMinutes_few": "كل {{count}} دقائق",
+    "everyMinutes_many": "كل {{count}} دقيقة",
+    "everyMinutes_other": "كل {{count}} دقائق",
+    "gone": {
+      "label": "عندما يكون الجهاز مفقودًا",
+      "keep": "إبقاء المضيف",
+      "tag": "إبقائه ووسمته",
+      "delete": "حذف المضيف",
+      "deleteHint": "يتم حذف جهاز الاستضافة وإعداداته وسجله نهائيًا."
+    },
+    "inOther": "في مصدر آخر",
+    "linkedTo": "جهاز الاستضافة {{name}}",
+    "willLink": "روابط إلى {{name}}",
+    "leftOut": "تم استبعاده سابقًا",
+    "noMatch": "لا توجد نتائج مطابقة",
+    "noMachines": "لم يتم العثور على أجهزة",
+    "pickAll": "جميع الأجهزة",
+    "pickedCount": "تم اختيار {{count}} من {{total}}",
+    "error": {
+      "typeOff": "هذا النوع من المصادر معطّل",
+      "notAllowed": "لم يعد بإمكانك استخدام هذا النوع من المصادر",
+      "failed": "لم تكتمل المزامنة. يقول سجل الخادم السبب."
+    },
+    "job": {
+      "importing": "استيراد من {{name}}",
+      "syncing": "مزامنة {{name}}",
+      "partial_zero": "تعذر حفظ 0 أجهزة. يقول سجل الخادم السبب.",
+      "partial_one": "تعذر حفظ جهاز واحد. يقول سجل الخادم السبب.",
+      "partial_two": "تعذر حفظ جهازين. يقول سجل الخادم السبب.",
+      "partial_few": "تعذر حفظ {{count}} أجهزة. يقول سجل الخادم السبب.",
+      "partial_many": "تعذر حفظ {{count}} جهازًا. يقول سجل الخادم السبب.",
+      "partial_other": "تعذر حفظ {{count}} أجهزة. يقول سجل الخادم السبب.",
+      "doneWaiting": "تمت إضافة {{added}}، {{waiting}} بدون عنوان تركت للمزامنة التالية",
+      "doneNotAdded": "تم تحديث {{updated}}، {{count}} جديد لم يتم إضافته",
+      "done": "{{added}} تمت إضافتها، {{updated}} تم تحديثها، {{gone}} اختفت"
+    }
   }
 }

@@ -4,6 +4,8 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
+import { APP_REPORT_ONLY_CSP } from "../../http/security-headers.js";
+
 const require = createRequire(import.meta.url);
 const ap = require("../../../../electron/app-protocol.cjs");
 
@@ -74,6 +76,9 @@ describe("app handler", () => {
     expect(html.status).toBe(200);
     expect(html.headers.get("content-type")).toContain("text/html");
     expect(html.headers.get("content-security-policy")).toBe(ap.HTML_CSP);
+    expect(html.headers.get("content-security-policy-report-only")).toBe(
+      APP_REPORT_ONLY_CSP,
+    );
     expect(html.headers.get("x-content-type-options")).toBe("nosniff");
     const js = await handler({
       method: "GET",

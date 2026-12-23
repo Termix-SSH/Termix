@@ -1,19 +1,12 @@
 import type { Router } from "express";
 import { eq } from "drizzle-orm";
-import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
-import type { SQLiteColumn, SQLiteTable } from "drizzle-orm/sqlite-core";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { gateways } from "./tables.js";
+import type { FeatureContext } from "../types.js";
 
 const dismissed = "gatewayNoticeDismissed";
 
-export async function registerGatewayNotice(
-  ctx: PluginContext,
-  router: Router,
-) {
-  const table = await ctx.db.define<
-    SQLiteTable & { userId: SQLiteColumn; id: SQLiteColumn }
-  >(gateways);
+export function registerGatewayNotice(ctx: FeatureContext, router: Router) {
+  const table = ctx.db.define<{ id: number; userId: string }>(gateways);
 
   /**
    * @openapi
@@ -42,8 +35,8 @@ export async function registerGatewayNotice(
     if (!userId) return res.sendStatus(401);
     if (await ctx.settings.getUser(userId, dismissed))
       return res.json({ show: false });
-    const db = await ctx.db.client<BetterSQLite3Database>();
-    const rows = await db
+    const rows = await ctx.db
+      .client()
       .select({ id: table.id })
       .from(table)
       .where(eq(table.userId, userId))

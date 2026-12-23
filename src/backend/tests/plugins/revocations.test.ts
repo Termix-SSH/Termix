@@ -28,7 +28,7 @@ vi.mock("../../plugins/index.js", () => ({
   },
 }));
 
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     runtime.audits.push(entry);
   },

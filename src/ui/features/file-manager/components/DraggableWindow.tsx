@@ -1,4 +1,10 @@
-import React, { useState, useRef, useCallback, useEffect } from "react";
+import React, {
+  useState,
+  useRef,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+} from "react";
 import { cn } from "@/lib/utils";
 import {
   DashIcon,
@@ -67,6 +73,21 @@ export function DraggableWindow({
 
   const windowRef = useRef<HTMLDivElement>(null);
   const titleBarRef = useRef<HTMLDivElement>(null);
+
+  // A narrow screen has no room for the usual size and place.
+  useLayoutEffect(() => {
+    const container = windowRef.current?.offsetParent as HTMLElement | null;
+    if (!container?.clientWidth || !container.clientHeight) return;
+    const width = Math.min(initialWidth, container.clientWidth);
+    const height = Math.min(initialHeight, container.clientHeight);
+    setSize({ width, height });
+    setPosition({
+      x: Math.max(0, Math.min(initialX, container.clientWidth - width)),
+      y: Math.max(0, Math.min(initialY, container.clientHeight - height)),
+    });
+    // Only where it first appears.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (targetSize && !isMaximized) {

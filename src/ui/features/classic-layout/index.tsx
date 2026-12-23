@@ -8,16 +8,19 @@ import {
   ServerIcon,
   ZapIcon,
 } from "@/components/icons";
-import { HostsPage } from "@/hosts/HostsPage";
 import type { TabProps, TermixApp } from "@/app-api";
 import { DashboardComponent, HostTreeComponent } from "./components";
-import { RetiredManageTab } from "./tabs";
+import { RetiredManageTab } from "@/shell/RetiredManageTab";
 import { DashboardTabType } from "@/dashboard/DashboardView";
 import { lazyPart } from "@/lib/lazy-part";
-import { setReportOpener } from "./report-bug";
-import { carryOverLayoutStorage } from "./retired-layout-storage";
+import { setReportOpener } from "@/shell/report-bug";
+import { carryOverLayoutStorage } from "@/sidebar/retired-layout-storage";
 
-// Pages other than the dashboard and All hosts load when first opened.
+// Pages other than the dashboard load when first opened, or a few seconds
+// after the first screen.
+const HostsPage = lazyPart(() =>
+  import("@/hosts/HostsPage").then((m) => m.HostsPage),
+);
 const QuickConnectPage = lazyPart(() =>
   import("@/shell/frame/ConnectionPages").then((m) => m.QuickConnectPage),
 );
@@ -40,13 +43,13 @@ const HostDefaultsPage = lazyPart(() =>
   import("@/hosts/editor/HostDefaultsPage").then((m) => m.HostDefaultsPage),
 );
 const SettingsTabType = lazyPart(() =>
-  import("./tabs-settings").then((m) => m.SettingsTabType),
+  import("@/settings/SettingsTab").then((m) => m.SettingsTabType),
 );
 
 /**
- * The shell's tabs, slots and onboarding steps. This folder is the old Classic
- * Layout plugin moved as is; it is a holding place until the shell is
- * rebuilt, and ShellLayout draws its ClassicLayout directly.
+ * The shell's tabs and slots, registered under the old Classic Layout plugin
+ * id so saved rows and old apps keep finding them. The UI itself lives in
+ * shell, sidebar and hosts.
  */
 export function activate(app: TermixApp): void {
   carryOverLayoutStorage();

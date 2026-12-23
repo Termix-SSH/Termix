@@ -6,7 +6,7 @@
 
 import { randomUUID } from "node:crypto";
 import { userEvents, type UserEvents } from "../http/user-events.js";
-import { PermissionManager } from "../utils/permission-manager.js";
+import { PermissionManager } from "../rbac/permission-manager.js";
 import { writeJobEnd, writeJobReopen, writeJobStart } from "./history.js";
 import type {
   JobEndOptions,
@@ -18,6 +18,7 @@ import type {
   PublicJob,
   StartJobInput,
 } from "./types.js";
+import { ExpiringMap } from "../utils/expiring-map.js";
 
 export const JOBS_TOPIC = "jobs";
 const FLUSH_MS = 250;
@@ -77,19 +78,19 @@ export function createJobs(
   const pending = new Map<string, Set<string>>();
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
   const lastFlush = new Map<string, number>();
-  const access = new Map<string, { ok: boolean; at: number }>();
+  const access = new ExpiringMap<boolean>(ACCESS_TTL_MS);
 
   async function hasHostAccess(userId: string, hostId: number) {
     const key = `${userId}:${hostId}`;
     const cached = access.get(key);
-    if (cached && Date.now() - cached.at < ACCESS_TTL_MS) return cached.ok;
+    if (cached !== undefined) return cached;
     let ok = false;
     try {
       ok = await canAccessHost(userId, hostId);
     } catch {
       ok = false;
     }
-    access.set(key, { ok, at: Date.now() });
+    access.set(key, ok);
     return ok;
   }
 

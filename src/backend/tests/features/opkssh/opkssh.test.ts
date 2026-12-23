@@ -5,7 +5,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../../database/db/index.js", () => ({ getDb: vi.fn() }));
-vi.mock("../../../utils/system-crypto.js", () =>
+vi.mock("../../../crypto/system-crypto.js", () =>
   import("../../fixtures/feature-harness.js").then((m) => m.mockSystemCrypto),
 );
 const certs = vi.hoisted(() => ({ applyCertificateAuth: vi.fn() }));
@@ -512,6 +512,47 @@ describe("the chooser proxy", () => {
       expect(String(response.body)).toContain(
         `/plugin-api/opkssh/chooser/${requestId}/select`,
       );
+    } finally {
+      await upstream.close();
+    }
+  });
+
+  it("passes a form on, keeps every cookie and follows no redirect", async () => {
+    let received = "";
+    const upstream = await listen((req, res) => {
+      if (req.url === "/moved") throw new Error("followed the redirect");
+      req.on("data", (chunk) => (received += chunk));
+      req.on("end", () => {
+        res.writeHead(302, {
+          location: "/moved",
+          "set-cookie": ["a=1; Path=/", "b=2; Path=/"],
+        });
+        res.end();
+      });
+    });
+    try {
+      server = await startServer();
+      const requestId = await chooserFor(upstream.port);
+      const response = await fetch(
+        `${server.feature.url}/chooser/${requestId}/form`,
+        {
+          method: "POST",
+          redirect: "manual",
+          headers: {
+            "content-type": "application/x-www-form-urlencoded",
+            "accept-encoding": "gzip",
+          },
+          body: "op=google&x=1",
+        },
+      );
+      expect(response.status).toBe(302);
+      expect(response.headers.get("location")).toContain(
+        `/chooser/${requestId}/moved`,
+      );
+      expect(received).toBe("op=google&x=1");
+      const cookies = response.headers.getSetCookie().join("\n");
+      expect(cookies).toContain("tmxp_opkssh_a=1");
+      expect(cookies).toContain("tmxp_opkssh_b=2");
     } finally {
       await upstream.close();
     }

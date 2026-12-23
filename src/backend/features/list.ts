@@ -6,8 +6,12 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { BuiltInFeature } from "./types.js";
+import { manifest as acmeSsl } from "./acme-ssl/manifest.js";
 import { manifest as alerts } from "./alerts/manifest.js";
 import { migrations as alertsMigrations } from "./alerts/migrations.js";
+import { manifest as auditTools } from "./audit-tools/manifest.js";
+import { manifest as cloudProviders } from "./cloud-providers/manifest.js";
+import { migrations as cloudProvidersMigrations } from "./cloud-providers/migrations.js";
 import { manifest as docker } from "./docker/manifest.js";
 import { manifest as classicLayout } from "./classic-layout/manifest.js";
 import { manifest as classicThemes } from "./classic-themes/manifest.js";
@@ -18,14 +22,23 @@ import { migrations as homepageMigrations } from "./homepage/migrations.js";
 import { manifest as hostMetrics } from "./host-metrics/manifest.js";
 import { migrations as hostMetricsMigrations } from "./host-metrics/migrations.js";
 import { manifest as hostStatus } from "./host-status/manifest.js";
+import { migrations as hostStatusMigrations } from "./host-status/migrations.js";
 import { manifest as importExport } from "./import-export/manifest.js";
 import { manifest as ldap } from "./ldap/manifest.js";
 import { migrations as ldapMigrations } from "./ldap/migrations.js";
+import { manifest as loginSecurity } from "./login-security/manifest.js";
 import { manifest as opkssh } from "./opkssh/manifest.js";
 import { migrations as opksshMigrations } from "./opkssh/migrations.js";
+import { manifest as proxmox } from "./proxmox/manifest.js";
+import { migrations as proxmoxMigrations } from "./proxmox/migrations.js";
 import { manifest as remoteDesktop } from "./remote-desktop/manifest.js";
 import { manifest as secretSources } from "./secret-sources/manifest.js";
 import { migrations as secretSourcesMigrations } from "./secret-sources/migrations.js";
+import { manifest as serial } from "./serial/manifest.js";
+import { manifest as sessionRecording } from "./session-recording/manifest.js";
+import { migrations as sessionRecordingMigrations } from "./session-recording/migrations.js";
+import { manifest as sessionSharing } from "./session-sharing/manifest.js";
+import { migrations as sessionSharingMigrations } from "./session-sharing/migrations.js";
 import { manifest as snippets } from "./snippets/manifest.js";
 import { migrations as snippetsMigrations } from "./snippets/migrations.js";
 import { manifest as sso } from "./sso/manifest.js";
@@ -42,7 +55,10 @@ import { manifest as totp } from "./totp/manifest.js";
 import { migrations as totpMigrations } from "./totp/migrations.js";
 import { manifest as vault } from "./vault/manifest.js";
 import { migrations as vaultMigrations } from "./vault/migrations.js";
+import { manifest as wakeOnLan } from "./wake-on-lan/manifest.js";
+import { migrations as wakeOnLanMigrations } from "./wake-on-lan/migrations.js";
 import { manifest as warpgate } from "./warpgate/manifest.js";
+import { manifest as webEndpoint } from "./web-endpoint/manifest.js";
 import { manifest as webauthn } from "./webauthn/manifest.js";
 import { migrations as webauthnMigrations } from "./webauthn/migrations.js";
 
@@ -51,9 +67,26 @@ import { migrations as tunnelsMigrations } from "./tunnels/migrations.js";
 
 export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
   {
+    manifest: acmeSsl,
+    load: () => import("./acme-ssl/index.js"),
+    keepsPluginOff: true,
+  },
+  // First, so no session starts before it can be recorded.
+  {
+    manifest: sessionRecording,
+    migrations: sessionRecordingMigrations,
+    load: () => import("./session-recording/index.js"),
+    keepsPluginOff: true,
+  },
+  {
     manifest: alerts,
     migrations: alertsMigrations,
     load: () => import("./alerts/index.js"),
+  },
+  {
+    manifest: auditTools,
+    load: () => import("./audit-tools/index.js"),
+    keepsPluginOff: true,
   },
   {
     manifest: classicLayout,
@@ -62,6 +95,11 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
   {
     manifest: classicThemes,
     load: () => import("./classic-themes/index.js"),
+  },
+  {
+    manifest: cloudProviders,
+    migrations: cloudProvidersMigrations,
+    load: () => import("./cloud-providers/index.js"),
   },
   {
     manifest: docker,
@@ -84,6 +122,7 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
   },
   {
     manifest: hostStatus,
+    migrations: hostStatusMigrations,
     load: () => import("./host-status/index.js"),
   },
   {
@@ -97,9 +136,19 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
     keepsPluginOff: true,
   },
   {
+    manifest: loginSecurity,
+    load: () => import("./login-security/index.js"),
+    keepsPluginOff: true,
+  },
+  {
     manifest: opkssh,
     migrations: opksshMigrations,
     load: () => import("./opkssh/index.js"),
+  },
+  {
+    manifest: proxmox,
+    migrations: proxmoxMigrations,
+    load: () => import("./proxmox/index.js"),
   },
   {
     manifest: remoteDesktop,
@@ -109,6 +158,16 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
     manifest: secretSources,
     migrations: secretSourcesMigrations,
     load: () => import("./secret-sources/index.js"),
+  },
+  {
+    manifest: serial,
+    load: () => import("./serial/index.js"),
+  },
+  {
+    manifest: sessionSharing,
+    migrations: sessionSharingMigrations,
+    load: () => import("./session-sharing/index.js"),
+    keepsPluginOff: true,
   },
   {
     manifest: snippets,
@@ -162,6 +221,11 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
     load: () => import("./vault/index.js"),
   },
   {
+    manifest: wakeOnLan,
+    migrations: wakeOnLanMigrations,
+    load: () => import("./wake-on-lan/index.js"),
+  },
+  {
     manifest: warpgate,
     load: () => import("./warpgate/index.js"),
   },
@@ -169,6 +233,10 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
     manifest: webauthn,
     migrations: webauthnMigrations,
     load: () => import("./webauthn/index.js"),
+  },
+  {
+    manifest: webEndpoint,
+    load: () => import("./web-endpoint/index.js"),
   },
 ];
 

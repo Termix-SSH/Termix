@@ -1,4 +1,6 @@
-import { useId, useRef, useState } from "react";
+import "@/i18n/parts/credential-checks";
+import { credentialsChanged } from "@/lib/change-events";
+import { lazy, Suspense, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button, ButtonGroup } from "@/components/button";
@@ -30,19 +32,31 @@ import {
   adminCreateUserCredential,
   adminUpdateUserCredential,
 } from "@/api/admin-user-data-api";
-import { FolderPathPicker } from "@/features/classic-layout/sidebar/FolderPathPicker";
-import { useHostPolicy } from "@/features/classic-layout/sidebar/use-host-policy";
+import { FolderPathPicker } from "@/hosts/FolderPathPicker";
+import { useHostPolicy } from "@/hosts/use-host-policy";
 import { Choice, TagEditor } from "@/hosts/editor/fields";
 import type { Credential, Host } from "@/types/ui-types";
+import { saveMerged } from "@/edit-conflict/save";
+import { useConflict } from "@/edit-conflict/use-conflict";
+import { mapCredentials } from "@/sidebar/HostManagerData";
+import {
+  CREDENTIAL_LABELS,
+  credentialEditOf,
+  credentialEditShape,
+  credentialPartText,
+  storedFor,
+  type CredentialEdit,
+} from "./credential-edit-shape";
 import {
   credentialFormErrors,
   credentialPayload,
   credentialToForm,
-  NO_SECRETS,
   type CredentialForm as FormValues,
-  type StoredSecrets,
 } from "./credential-form-data";
 import { DeployKeyRow } from "./DeployKeyRow";
+import { attentionOf } from "./credential-attention";
+import { CredentialAgeRows, CredentialWarnings } from "./CredentialAgeRows";
+import type { CredentialHealth } from "@/types/credential-health";
 
 const KEY_KINDS: { value: SshKeyKind; label: string }[] = [
   { value: "ssh-ed25519", label: "Ed25519" },
@@ -50,16 +64,11 @@ const KEY_KINDS: { value: SshKeyKind; label: string }[] = [
   { value: "ecdsa-sha2-nistp256", label: "ECDSA P-256" },
 ];
 
-/** What a saved credential has on the server, from its list row. */
-function storedFor(credential: Credential | null): StoredSecrets {
-  if (!credential) return NO_SECRETS;
-  return {
-    hasPassword: credential.type === "password",
-    hasKey: credential.type === "key",
-    hasKeyPassword: false,
-    keyReference: credential.secretRefs?.key,
-  };
-}
+const EditConflictView = lazy(() =>
+  import("@/edit-conflict/EditConflictView").then((module) => ({
+    default: module.EditConflictView<CredentialEdit>,
+  })),
+);
 
 async function readFile(file: File | undefined): Promise<string | null> {
   return file ? (await file.text()).trim() : null;
@@ -72,6 +81,8 @@ export interface CredentialFormProps {
   adminTargetUserId?: string;
   /** Set when opened from a host's login: offers Save as new for it. */
   forHost?: Host | null;
+  /** What the server found wrong with this one, such as a reused password. */
+  health?: CredentialHealth[string];
   onDirtyChange?: (dirty: boolean) => void;
   /** Opened over the list in the same tab: Escape and back cancel. */
   subPage?: boolean;
@@ -89,6 +100,7 @@ export function CredentialForm({
   hosts,
   adminTargetUserId,
   forHost,
+  health,
   onDirtyChange,
   subPage = false,
   title,
@@ -101,6 +113,7 @@ export function CredentialForm({
     credentialToForm(credential),
   );
   const [stored, setStored] = useState(() => storedFor(credential));
+  const { ask, question } = useConflict<CredentialEdit>();
   const [saving, setSaving] = useState<"save" | "new" | null>(null);
   const [touched, setTouched] = useState(false);
   const [kind, setKind] = useState<SshKeyKind>("ssh-ed25519");
@@ -203,21 +216,42 @@ export function CredentialForm({
     try {
       const data = credentialPayload(values, kept, isNew || asNew);
       let saved: Record<string, unknown>;
+      let taken: string[] = [];
       if (asNew && credential) {
         saved = await duplicateCredential(Number(credential.id), data);
-      } else if (adminTargetUserId) {
-        saved = credential
-          ? await adminUpdateUserCredential(
-              adminTargetUserId,
-              Number(credential.id),
-              data,
-            )
-          : await adminCreateUserCredential(adminTargetUserId, data);
+      } else if (credential) {
+        const result = await saveMerged<
+          CredentialEdit,
+          Record<string, unknown>
+        >({
+          shape: credentialEditShape,
+          base: credentialEditOf(credential),
+          mine: { form: values, stored: kept },
+          version: credential.editVersion,
+          send: (edit, editVersion) => {
+            const body = {
+              ...credentialPayload(edit.form, edit.stored, false),
+              editVersion,
+            };
+            const id = Number(credential.id);
+            return adminTargetUserId
+              ? adminUpdateUserCredential(adminTargetUserId, id, body)
+              : updateCredential(id, body);
+          },
+          read: (current) => ({
+            value: credentialEditOf(mapCredentials([current])[0]),
+            version: current.editVersion,
+          }),
+          ask,
+        });
+        if (!result) return;
+        ({ saved, taken } = result);
       } else {
-        saved = credential
-          ? await updateCredential(Number(credential.id), data)
+        saved = adminTargetUserId
+          ? await adminCreateUserCredential(adminTargetUserId, data)
           : await createCredential(data);
       }
+      if (taken.length > 0) await import("@/i18n/parts/edit-conflict");
       toast.success(
         asNew
           ? t("hosts.credentialSavedAsNew")
@@ -226,9 +260,18 @@ export function CredentialForm({
                 ? "hosts.credentialUpdated"
                 : "hosts.credentialCreated",
             ),
+        taken.length > 0
+          ? {
+              description: t("editConflict.merged", {
+                fields: taken
+                  .map((part) => t(CREDENTIAL_LABELS[part]))
+                  .join(", "),
+              }),
+            }
+          : undefined,
       );
       if (!adminTargetUserId) {
-        window.dispatchEvent(new CustomEvent("termix:credentials-changed"));
+        credentialsChanged.notify();
       }
       onDirtyChange?.(false);
       onDone(saved, { savedAsNew: asNew });
@@ -244,6 +287,18 @@ export function CredentialForm({
     !isNew && has ? t("credentials.savedLeaveEmpty") : undefined;
 
   const errorCount = [errors.name, errors.secret].filter(Boolean).length;
+
+  // The warnings follow the form, so a new key is judged before it is saved.
+  const found = form.key || form.passwordChanged ? undefined : health;
+  const attention = attentionOf(
+    {
+      ...(credential ?? { id: "", name: "", username: "" }),
+      type: form.key.trim() || stored.hasKey ? "key" : "password",
+      publicKey: form.publicKey,
+      certPublicKey: form.certPublicKey,
+    },
+    found && credential ? { [credential.id]: found } : {},
+  );
 
   const general = (
     <SectionCard title={t("credentials.sectionGeneral")}>
@@ -351,6 +406,7 @@ export function CredentialForm({
         }
       >
         <SectionCard title={t("hostEditor.signIn")}>
+          <CredentialWarnings items={attention} />
           <FormRow
             label={t("hosts.friendlyNameLabel")}
             htmlFor={ids.name}
@@ -438,6 +494,14 @@ export function CredentialForm({
                   id={ids.pass}
                   className="flex-1"
                   value={form.password}
+                  onGenerate={(value) => {
+                    setForm((prev) => ({
+                      ...prev,
+                      password: value,
+                      passwordChanged: true,
+                    }));
+                    onDirtyChange?.(true);
+                  }}
                   onChange={(event) => {
                     setForm((prev) => ({
                       ...prev,
@@ -455,6 +519,16 @@ export function CredentialForm({
               </div>
             </FormRow>
           )}
+          <CredentialAgeRows
+            saved={credential}
+            certificate={
+              form.key.trim() || stored.hasKey ? form.certPublicKey : ""
+            }
+            reminder={form.reminder}
+            reminderDate={form.reminderDate}
+            onReminder={(value) => set("reminder", value)}
+            onReminderDate={(value) => set("reminderDate", value)}
+          />
         </SectionCard>
 
         {(!secret || secretUse === "key") && (
@@ -517,6 +591,14 @@ export function CredentialForm({
                   <PasswordInput
                     aria-label={t("hosts.keyPassphraseOptional")}
                     value={form.passphrase}
+                    onGenerate={(value) => {
+                      setForm((prev) => ({
+                        ...prev,
+                        passphrase: value,
+                        passphraseChanged: true,
+                      }));
+                      onDirtyChange?.(true);
+                    }}
                     onChange={(event) => {
                       setForm((prev) => ({
                         ...prev,
@@ -624,6 +706,16 @@ export function CredentialForm({
           </SectionCard>
         )}
       </SectionColumns>
+      {question && (
+        <Suspense fallback={null}>
+          <EditConflictView
+            question={question}
+            label={(part) => t(CREDENTIAL_LABELS[part])}
+            text={(edit, part) => credentialPartText(t, edit, part)}
+            mono={["certPublicKey"]}
+          />
+        </Suspense>
+      )}
     </FormPage>
   );
 }

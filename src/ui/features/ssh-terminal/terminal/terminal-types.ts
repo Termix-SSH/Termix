@@ -1,13 +1,11 @@
 import type { ToolEntry } from "../terminal-tools/tool-entries";
+import type { ConnectionDetails } from "@/types/connection-details";
 import type { HostSshOptions } from "@/app-api";
 
 export interface TerminalHostConfig {
   id?: number;
   instanceId?: string;
   restoredSessionId?: string | null;
-  /** Set when this tab joins someone else's live shared SSH session instead of connecting/attaching. */
-  joinSharedSessionId?: string | null;
-  joinShareId?: string | null;
   name?: string;
   ip: string;
   port: number;
@@ -43,8 +41,11 @@ export type TerminalToolView =
 
 export interface TerminalHandle {
   connectedSince?: () => number | undefined;
+  connectionDetails?: () => Promise<ConnectionDetails | null>;
   /** Round trip from here to the host in ms, when it can be measured. */
   delay?: () => Promise<number | undefined>;
+  /** False on a plain line, where there is no login or shell to help with. */
+  hasShell?: () => boolean;
   extraTools?: () => ToolEntry[];
   disconnect: () => void;
   reconnect: () => void;
@@ -82,4 +83,14 @@ export interface TerminalHandle {
   openSidePanel: (panelId: string, props?: Record<string, unknown>) => void;
   openFileManager: () => void;
   getCwd: () => Promise<string | null>;
+  /** The folder the shell went to, when it says so and waits there. */
+  shellFolder?: () => string | null;
+  /** The folder a copy of this terminal should open in. */
+  movedTo?: () => Promise<string | null>;
+  /** The shell marks its commands. */
+  hasCommands?: () => boolean;
+  /** False when no command is marked. */
+  jumpToCommand?: (direction: -1 | 1) => boolean;
+  /** What the last command printed. Null when no command is marked. */
+  lastOutput?: () => string | null;
 }

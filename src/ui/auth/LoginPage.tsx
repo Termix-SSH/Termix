@@ -1,3 +1,4 @@
+import { saveLocal } from "@/lib/local-storage";
 import {
   useCallback,
   useEffect,
@@ -60,12 +61,19 @@ import {
   ServerFailurePanel,
   UpdatedPanel,
 } from "./StatusPanels";
+import { lazyPart } from "@/lib/lazy-part";
 import {
   removeSilentSigninFromSearch,
   shouldTriggerSilentSignin,
 } from "./silent-signin";
 
-type View = "login" | "register" | "reset" | "second-factor" | "external";
+type View =
+  "login" | "register" | "reset" | "second-factor" | "external" | "restore";
+
+// Only a new server shows it.
+const RestoreBackup = lazyPart(() =>
+  import("@/first-run/RestoreBackup").then((m) => m.RestoreBackup),
+);
 
 export interface LoginPageProps {
   onLogin: (username: string, userId?: string, isAdmin?: boolean) => void;
@@ -138,11 +146,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
   };
 
   useEffect(() => {
-    try {
-      localStorage.setItem("rememberMe", String(rememberMe));
-    } catch {
-      // The choice only lasts for this page then.
-    }
+    saveLocal("rememberMe", String(rememberMe));
   }, [rememberMe]);
 
   useEffect(() => {
@@ -398,8 +402,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
   if (handedOff) return <HandedOffPanel />;
   if (newer) return <UpdatedPanel />;
   if (server.state === "checking") return <LoginChecking />;
-  if (server.state !== "ready")
-    return <ServerDownPanel starting={server.state === "starting"} />;
+  if (server.state !== "ready") return <ServerDownPanel state={server.state} />;
 
   const rememberControl = facts.rememberAllowed
     ? { checked: rememberMe, onChange: setRememberMe }
@@ -442,6 +445,12 @@ export function LoginPage({ onLogin }: LoginPageProps) {
           setNotice(t("messages.passwordResetSuccess"));
         }}
       />
+    );
+  } else if (view === "restore") {
+    return (
+      <LoginFrame title={t("firstRun.restore")}>
+        <RestoreBackup onBack={() => go("register")} />
+      </LoginFrame>
     );
   } else if (view === "register") {
     title = t(
@@ -540,6 +549,12 @@ export function LoginPage({ onLogin }: LoginPageProps) {
         text={t("auth.hasAccount")}
         action={t("auth.pluginLogin.signIn")}
         onClick={() => go("login")}
+      />
+    ) : view === "register" && firstUser ? (
+      <SwitchLine
+        text={t("auth.firstAdmin.haveBackup")}
+        action={t("auth.firstAdmin.restore")}
+        onClick={() => go("restore")}
       />
     ) : null;
 

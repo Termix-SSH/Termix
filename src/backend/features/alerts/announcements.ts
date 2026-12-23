@@ -1,5 +1,4 @@
 import { eq } from "drizzle-orm";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import {
   isLive,
   parseAnnouncement,
@@ -9,6 +8,8 @@ import {
   ANNOUNCEMENT_SOURCE,
   type AlertItem,
 } from "../../../types/alerts/types.js";
+import { users } from "../../database/db/schema.js";
+import type { FeatureContext } from "../types.js";
 import type { AlertsRepository } from "./repository.js";
 import { readTextLimited } from "../../utils/read-limited.js";
 
@@ -65,7 +66,7 @@ const dedupeKey = (id: string) => `announcement:${id}`;
  * otherwise. A user who deletes one never gets it back.
  */
 export function createAnnouncements(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   repository: AlertsRepository,
   options: {
     /** Called with what a sync added, so open apps hear about it. */
@@ -122,11 +123,8 @@ export function createAnnouncements(
     let found: Recipient | null = null;
     // A failed lookup throws, so the sync is skipped rather than handing the
     // user every old announcement as if they had no signup date.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { users } = await ctx.db.refs<{ users: any }>();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const drizzle = await ctx.db.client<any>();
-    const rows = await drizzle
+    const rows = await ctx.db
+      .client()
       .select({ registeredAt: users.registeredAt, isAdmin: users.isAdmin })
       .from(users)
       .where(eq(users.id, userId))

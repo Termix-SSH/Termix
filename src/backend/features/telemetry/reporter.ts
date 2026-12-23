@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import { envOverride, posthogConfig } from "./config.js";
 import { buildPayload, isEnabled, readSettings } from "./collect.js";
 import type { UsageStore } from "./usage.js";
@@ -22,7 +22,7 @@ type SendResult =
 type Env = Record<string, string | undefined>;
 
 export function createReporter(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   usage: UsageStore,
   env: Env = process.env,
   now: () => number = Date.now,

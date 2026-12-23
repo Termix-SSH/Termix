@@ -1,5 +1,4 @@
 import ssh2Pkg from "ssh2";
-import { type PluginSshHost } from "../../plugins/sdk/backend.js";
 import { MemoryAgent } from "./helpers.js";
 
 import { cleanupAuthState } from "./socket-auth.js";
@@ -8,6 +7,7 @@ import type {
   ConnectAttempt,
   TerminalConnection,
 } from "./terminal-connection.js";
+import type { SshConnectHost } from "../../hosts/connect/types.js";
 
 const { utils: ssh2Utils } = ssh2Pkg;
 
@@ -60,7 +60,7 @@ export async function prepareConnectConfig(
     socks5Password: a.hostConfig.socks5Password,
     socks5ProxyChain: a.hostConfig.socks5ProxyChain,
     portKnockSequence: a.hostConfig.portKnockSequence,
-  } as PluginSshHost;
+  } as SshConnectHost;
 
   a.built = await c.ctx.ssh.prepare(a.connectTarget, {
     purpose: "terminal",

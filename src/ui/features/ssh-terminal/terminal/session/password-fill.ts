@@ -76,7 +76,7 @@ export function maybeOfferPasswordFill(
   strippedData: string,
 ): void {
   const config = s.env.config;
-  if (config.passwordPromptAutoFill === false) return;
+  if (s.props.link || config.passwordPromptAutoFill === false) return;
   // A short prompt like "[sudo] password for user: " can arrive split
   // across chunks, so match against a rolling buffer.
   const buffered = (s.passwordPromptBuffer + strippedData).slice(-200);
@@ -185,6 +185,7 @@ export async function fillPasswordAtPrompt(
   s: TerminalSession,
 ): Promise<PasswordFillResult> {
   if (!s.passwordInput) return "no-prompt";
+  if (s.props.link) return "no-password";
   const suUser = suTargetUser(s.lastCommand);
   let password: string | null | undefined;
   if (suUser !== null) {

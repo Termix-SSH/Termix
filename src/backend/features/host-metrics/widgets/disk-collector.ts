@@ -9,26 +9,42 @@ import {
   mergeMonitoredFilesystems,
   parseDfLines,
   selectPrimaryFilesystem,
+  withInodes,
   shellQuote,
   type DiskFilesystem,
   type MonitoredMount,
 } from "../../../hosts/scripts/index.js";
-import { toFixedNum } from "../util.js";
+import { humanBytes, toFixedNum } from "../util.js";
 import type { Client } from "ssh2";
 
 export { selectPrimaryFilesystem } from "../../../hosts/scripts/index.js";
 
-function humanizeBytes(bytes: number): string {
-  const units = ["B", "K", "M", "G", "T", "P"];
-  let value = Math.max(0, bytes);
-  let unitIndex = 0;
-  while (value >= 1024 && unitIndex < units.length - 1) {
-    value /= 1024;
-    unitIndex++;
-  }
-  const rounded =
-    unitIndex > 0 && value < 10 ? value.toFixed(1) : Math.round(value);
-  return `${rounded}${units[unitIndex]}`;
+type DiskMetrics = {
+  percent: number | null;
+  usedHuman: string | null;
+  totalHuman: string | null;
+  availableHuman: string | null;
+  mount: string | null;
+  inodesPercent?: number | null;
+  filesystems: DiskFilesystem[];
+};
+
+/** The sample for a list of filesystems, with one of them up front. */
+function headline(
+  filesystems: DiskFilesystem[],
+  main: DiskFilesystem | null,
+): DiskMetrics {
+  return {
+    percent: main?.percent ?? null,
+    usedHuman: main?.usedHuman ?? null,
+    totalHuman: main?.totalHuman ?? null,
+    availableHuman: main?.availableHuman ?? null,
+    mount: main?.mount ?? null,
+    ...(main?.inodesPercent !== undefined && {
+      inodesPercent: main.inodesPercent,
+    }),
+    filesystems,
+  };
 }
 
 // BSD/macOS `df -T` takes a filesystem-type argument to *filter* by, unlike
@@ -93,10 +109,10 @@ export function parseDarwinDfRows(
         type,
         mount,
         percent: toFixedNum(percent, 0),
-        usedHuman: usedBytes !== null ? humanizeBytes(usedBytes) : null,
-        totalHuman: humanizeBytes(totalBytes),
+        usedHuman: usedBytes !== null ? humanBytes(usedBytes) : null,
+        totalHuman: humanBytes(totalBytes),
         availableHuman:
-          availableBytes !== null ? humanizeBytes(availableBytes) : null,
+          availableBytes !== null ? humanBytes(availableBytes) : null,
         usedBytes,
         totalBytes,
         availableBytes,
@@ -109,14 +125,7 @@ async function collectDarwinDiskMetrics(
   client: Client,
   excludedMounts?: string[] | null,
   monitoredMounts?: MonitoredMount[] | null,
-): Promise<{
-  percent: number | null;
-  usedHuman: string | null;
-  totalHuman: string | null;
-  availableHuman: string | null;
-  mount: string | null;
-  filesystems: DiskFilesystem[];
-}> {
+): Promise<DiskMetrics> {
   try {
     const [dfOut, mountOut] = await Promise.all([
       execCommand(client, "df -Pk | tail -n +2"),
@@ -154,23 +163,9 @@ async function collectDarwinDiskMetrics(
     const filesystems = filterExcludedFilesystems(detected, excludedMounts);
     const primary = selectPrimaryFilesystem(filesystems);
 
-    return {
-      percent: primary?.percent ?? null,
-      usedHuman: primary?.usedHuman ?? null,
-      totalHuman: primary?.totalHuman ?? null,
-      availableHuman: primary?.availableHuman ?? null,
-      mount: primary?.mount ?? null,
-      filesystems,
-    };
+    return headline(filesystems, primary);
   } catch {
-    return {
-      percent: null,
-      usedHuman: null,
-      totalHuman: null,
-      availableHuman: null,
-      mount: null,
-      filesystems: [],
-    };
+    return headline([], null);
   }
 }
 
@@ -207,14 +202,7 @@ export function parseWindowsDiskJson(output: string): WindowsDiskRow[] {
 async function collectWindowsDiskMetrics(
   client: Client,
   excludedMounts?: string[] | null,
-): Promise<{
-  percent: number | null;
-  usedHuman: string | null;
-  totalHuman: string | null;
-  availableHuman: string | null;
-  mount: string | null;
-  filesystems: DiskFilesystem[];
-}> {
+): Promise<DiskMetrics> {
   try {
     const { stdout } = await execPowerShell(client, WINDOWS_DISK_SCRIPT);
     const rows = parseWindowsDiskJson(stdout);
@@ -227,9 +215,9 @@ async function collectWindowsDiskMetrics(
         type: "NTFS",
         mount: row.drive,
         percent: toFixedNum(percent, 0),
-        usedHuman: humanizeBytes(usedBytes),
-        totalHuman: humanizeBytes(row.total),
-        availableHuman: humanizeBytes(row.free),
+        usedHuman: humanBytes(usedBytes),
+        totalHuman: humanBytes(row.total),
+        availableHuman: humanBytes(row.free),
         usedBytes,
         totalBytes: row.total,
         availableBytes: row.free,
@@ -242,34 +230,11 @@ async function collectWindowsDiskMetrics(
       filtered[0] ??
       null;
 
-    return {
-      percent: primary?.percent ?? null,
-      usedHuman: primary?.usedHuman ?? null,
-      totalHuman: primary?.totalHuman ?? null,
-      availableHuman: primary?.availableHuman ?? null,
-      mount: primary?.mount ?? null,
-      filesystems: filtered,
-    };
+    return headline(filtered, primary);
   } catch {
-    return {
-      percent: null,
-      usedHuman: null,
-      totalHuman: null,
-      availableHuman: null,
-      mount: null,
-      filesystems: [],
-    };
+    return headline([], null);
   }
 }
-
-type DiskMetrics = {
-  percent: number | null;
-  usedHuman: string | null;
-  totalHuman: string | null;
-  availableHuman: string | null;
-  mount: string | null;
-  filesystems: DiskFilesystem[];
-};
 
 /** Makes the chosen mount the primary one when the host still has it. */
 export function applyDefaultMount(
@@ -282,15 +247,7 @@ export function applyDefaultMount(
     (fs) =>
       fs.mount === wanted || fs.mount.toLowerCase() === wanted.toLowerCase(),
   );
-  if (!match) return metrics;
-  return {
-    ...metrics,
-    percent: match.percent ?? null,
-    usedHuman: match.usedHuman ?? null,
-    totalHuman: match.totalHuman ?? null,
-    availableHuman: match.availableHuman ?? null,
-    mount: match.mount,
-  };
+  return match ? headline(metrics.filesystems, match) : metrics;
 }
 
 export async function collectDiskMetrics(
@@ -320,68 +277,36 @@ async function collectPlatformDisk(
   if (platform === "windows") {
     return collectWindowsDiskMetrics(client, excludedMounts);
   }
-  if (platform === "darwin") {
-    return collectDarwinDiskMetrics(client, excludedMounts, monitoredMounts);
-  }
+  return collectDarwinDiskMetrics(client, excludedMounts, monitoredMounts);
+}
 
-  try {
-    const [diskOutHuman, diskOutBytes] = await Promise.all([
-      execCommand(client, "df -hT -P | tail -n +2"),
-      execCommand(client, "df -TkP | tail -n +2"),
-    ]);
-
-    const humanRows = parseDfLines(diskOutHuman.stdout);
-    const bytesRows = parseDfLines(diskOutBytes.stdout);
-    let detected = buildFilesystemList(bytesRows, humanRows, 1024);
-    const monitored = (monitoredMounts ?? []).filter((entry) =>
-      Boolean(entry.path.trim()),
+/** Disk use from the DF sections: `df -TkP` and, for inodes, `df -iP`. */
+export function readDisk(
+  text: Record<string, string>,
+  mounts: {
+    excludedMounts?: string[] | null;
+    monitoredMounts?: MonitoredMount[] | null;
+    defaultMount?: string | null;
+  },
+): DiskMetrics {
+  const list = (key: string) =>
+    withInodes(
+      buildFilesystemList(parseDfLines(text[`DF${key}`] ?? ""), null, 1024),
+      text[`DFI${key}`] ?? "",
     );
-    if (monitored.length > 0) {
-      const customFilesystems = await Promise.all(
-        monitored.map(async (entry) => {
-          const path = shellQuote(entry.path.trim());
-          try {
-            const [customHuman, customBytes] = await Promise.all([
-              execCommand(client, `df -hT -P -- ${path} | tail -n +2`),
-              execCommand(client, `df -TkP -- ${path} | tail -n +2`),
-            ]);
-            return (
-              buildFilesystemList(
-                parseDfLines(customBytes.stdout),
-                parseDfLines(customHuman.stdout),
-                1024,
-              )[0] ?? null
-            );
-          } catch {
-            return null;
-          }
-        }),
-      );
-      detected = mergeMonitoredFilesystems(
-        detected,
-        monitored,
-        customFilesystems,
-      );
-    }
-    const filesystems = filterExcludedFilesystems(detected, excludedMounts);
-    const primary = selectPrimaryFilesystem(filesystems);
-
-    return {
-      percent: primary?.percent ?? null,
-      usedHuman: primary?.usedHuman ?? null,
-      totalHuman: primary?.totalHuman ?? null,
-      availableHuman: primary?.availableHuman ?? null,
-      mount: primary?.mount ?? null,
-      filesystems,
-    };
-  } catch {
-    return {
-      percent: null,
-      usedHuman: null,
-      totalHuman: null,
-      availableHuman: null,
-      mount: null,
-      filesystems: [],
-    };
-  }
+  const monitored = (mounts.monitoredMounts ?? []).filter((entry) =>
+    Boolean(entry.path.trim()),
+  );
+  const filesystems = filterExcludedFilesystems(
+    mergeMonitoredFilesystems(
+      list(""),
+      monitored,
+      monitored.map((_entry, i) => list(`:${i}`)[0] ?? null),
+    ),
+    mounts.excludedMounts,
+  );
+  return applyDefaultMount(
+    headline(filesystems, selectPrimaryFilesystem(filesystems)),
+    mounts.defaultMount,
+  );
 }

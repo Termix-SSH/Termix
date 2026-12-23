@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMockCtx } from "../../../plugins/sdk/testing.js";
 import { createTerminalSocket } from "../../../features/ssh-terminal/terminal-socket.js";
-import { HOST_LOGIN_REQUIRED_MESSAGE } from "../../../features/ssh-terminal/helpers.js";
+import { HOST_LOGIN_REQUIRED_MESSAGE } from "../../../features/shared/host-identity.js";
 import { manifest } from "./helpers.js";
 import { FakeSocket, FakeSshClient } from "./socket-fakes.js";
 
@@ -68,8 +68,7 @@ describe("terminal socket with a shared host that has no login", () => {
         broadcast: vi.fn(),
       } as never,
       getTmux: async () => null,
-      getSharing: async () => null,
-      getGuests: async () => null,
+      admitViewer: async () => null,
     } as never);
 
     const ws = new FakeSocket();

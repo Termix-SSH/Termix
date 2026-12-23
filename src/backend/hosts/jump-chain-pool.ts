@@ -1,5 +1,7 @@
 import type { Client } from "ssh2";
-import { sshLogger } from "../utils/logger.js";
+import { sshLogger } from "../logging/logger.js";
+import { endQuietly } from "../utils/end-quietly.js";
+import { isClientHealthy } from "./client-health.js";
 
 export type JumpHop = { hostId: number };
 
@@ -45,30 +47,6 @@ export function buildJumpChainKey(
   jumpHosts: JumpHop[],
 ): string {
   return `${userId}:${jumpHosts.map((hop) => hop.hostId).join(">")}`;
-}
-
-function safeEnd(client: Client): void {
-  try {
-    client.end();
-  } catch {
-    // already closed
-  }
-}
-
-function isClientHealthy(client: Client): boolean {
-  try {
-    const sock = (
-      client as unknown as {
-        _sock?: { destroyed?: boolean; writable?: boolean };
-      }
-    )._sock;
-    if (sock && (sock.destroyed || !sock.writable)) {
-      return false;
-    }
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 /**
@@ -248,7 +226,7 @@ export class JumpChainPool {
       (this.generations.get(key) ?? 0) !== generation ||
       !isClientHealthy(client)
     ) {
-      safeEnd(client);
+      endQuietly(client);
       return null;
     }
 
@@ -307,7 +285,7 @@ export class JumpChainPool {
     entry.closed = true;
     entry.detachListeners();
     if (closeClient) {
-      safeEnd(entry.client);
+      endQuietly(entry.client);
     }
   }
 }

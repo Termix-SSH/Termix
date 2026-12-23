@@ -8,7 +8,7 @@
 
 import crypto from "crypto";
 import type { SyncEntityReference, SyncRow } from "../plugins/sdk/backend.js";
-import { FieldCrypto } from "../utils/field-crypto.js";
+import { FieldCrypto } from "../crypto/field-crypto.js";
 import type { RegisteredSyncEntity } from "../plugins/sync-registry.js";
 
 export type ResolveSyncId = (

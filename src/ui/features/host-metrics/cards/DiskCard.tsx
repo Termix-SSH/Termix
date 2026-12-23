@@ -11,6 +11,7 @@ import { DatabaseIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { FilesystemPicker } from "./FilesystemPicker";
 import { useHistoryRange } from "./history-range";
+import { ChartMenu } from "../compare/ChartMenu";
 
 export function DiskCard({
   metrics,
@@ -63,6 +64,9 @@ export function DiskCard({
   const availableHuman = isCustomMount
     ? activeFs.availableHuman
     : (metrics?.disk?.availableHuman ?? null);
+  const inodesPercent = isCustomMount
+    ? activeFs.inodesPercent
+    : metrics?.disk?.inodesPercent;
 
   const series: LineChartSeries[] = [
     {
@@ -88,6 +92,7 @@ export function DiskCard({
               onChange={setSelectedMount}
             />
           )}
+          <ChartMenu hostId={hostId} metric="disk" />
         </div>
       }
     >
@@ -112,6 +117,14 @@ export function DiskCard({
                           {
                             caption: t("hostMetrics.available"),
                             value: availableHuman,
+                          },
+                        ]
+                      : []),
+                    ...(inodesPercent != null
+                      ? [
+                          {
+                            caption: t("hostMetrics.inodes"),
+                            value: `${Math.round(inodesPercent)}%`,
                           },
                         ]
                       : []),

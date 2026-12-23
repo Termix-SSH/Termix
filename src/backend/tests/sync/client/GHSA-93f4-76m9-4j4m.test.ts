@@ -22,7 +22,7 @@ const state = vi.hoisted(() => ({
   manifest: vi.fn(),
 }));
 
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   syncLogger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() },
 }));
 vi.mock("../../../notify/core-notify.js", () => ({

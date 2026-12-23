@@ -7,9 +7,11 @@ import {
 
 const AUTH_FAILED_PATTERN = /All configured authentication methods failed/i;
 
+export const AUTH_TYPE = "tailscale";
+
 /** Tailscale SSH: the tailnet identity is the login, nothing is saved. */
 export const tailscaleSshAuthProvider: Omit<SshAuthProvider, "pluginId"> = {
-  type: "tailscale",
+  type: AUTH_TYPE,
   labelKey: "hosts.filterAuthTailscale",
   descriptionKey: "hosts.tailscaleUsernameHint",
   // Nothing host-specific to look up, so it works for an unsaved host.

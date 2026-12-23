@@ -11,7 +11,7 @@ import type { HostRow } from "../../database/repositories/host-defaults-reposito
 import {
   hostSettingsPlugins,
   type HostPluginSettings,
-} from "../../database/routes/host-plugin-settings.js";
+} from "../host-plugin-settings.js";
 import { parseDefaultOverrides } from "../../../types/host-defaults.js";
 import { pluginCatalogEntries, type DefaultKeyInfo } from "./catalog.js";
 import { loadDefaultsIndex } from "./levels.js";

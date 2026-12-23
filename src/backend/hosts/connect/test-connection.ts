@@ -188,3 +188,35 @@ export async function testHostConnection(
   }
   return tryConnect(host, userId);
 }
+
+/**
+ * The same test with a saved login in place of the host's own. Only the
+ * host's owner may try another login on it.
+ */
+export async function testSavedLoginOnHost(
+  userId: string,
+  hostId: number,
+  login: { id: number; username?: unknown },
+): Promise<TestResult> {
+  let saved: SshConnectHost;
+  try {
+    saved = await resolveConnectHost(hostId, userId);
+  } catch (error) {
+    if (error instanceof SshConnectError) {
+      return { ok: false, reason: classifyTestError(error) };
+    }
+    throw new TestHostNotFoundError();
+  }
+  if (saved.userId !== userId) throw new TestHostNotFoundError();
+  return testHostConnection(userId, hostId, {
+    authType: "credential",
+    credentialId: login.id,
+    // Cleared so nothing the host saved stands in for it.
+    password: null,
+    key: null,
+    keyPassword: null,
+    ...(typeof login.username === "string" && login.username
+      ? { username: login.username }
+      : {}),
+  });
+}

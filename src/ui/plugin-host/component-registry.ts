@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import {
   createElement,
   useSyncExternalStore,
@@ -10,21 +11,20 @@ import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
  * Components a plugin offers other code by id, through app.registerComponent.
  *
  * The owner decides what the component is and the caller decides where it
- * goes: the ssh-terminal plugin offers "terminal.view", and the collab room,
- * the homepage SSH widget and the file manager render it without importing
- * the terminal. While the owner is off the id resolves to nothing and the
+ * goes: the ssh-terminal plugin offers "terminal.view", and the homepage SSH
+ * widget and the file manager render it without importing the terminal. While the owner is off the id resolves to nothing and the
  * caller's fallback shows instead.
  */
 
 type AnyComponent = ComponentType<Record<string, unknown>>;
 
 const components = new Map<string, AnyComponent>();
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 let version = 0;
 
 function notify(): void {
   version += 1;
-  for (const listener of listeners) listener();
+  listeners.emit();
 }
 
 export function registerPluginComponent(
@@ -41,18 +41,13 @@ export function registerPluginComponent(
   };
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
 export function getPluginComponent(id: string): AnyComponent | undefined {
   return components.get(id);
 }
 
 /** The component registered under an id, re-rendering when that changes. */
 export function usePluginComponent(id: string): AnyComponent | undefined {
-  useSyncExternalStore(subscribe, () => version);
+  useSyncExternalStore(listeners.subscribe, () => version);
   return components.get(id);
 }
 

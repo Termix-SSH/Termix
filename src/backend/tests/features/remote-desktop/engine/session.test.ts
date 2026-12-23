@@ -1,7 +1,4 @@
 import { EventEmitter } from "node:events";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   EngineSession,
@@ -47,7 +44,7 @@ class FakeWorker extends EventEmitter implements EngineWorker {
   }
 }
 
-function make(options: { recording?: string } = {}) {
+function make() {
   const worker = new FakeWorker();
   const onEnd = vi.fn();
   const session = new EngineSession({
@@ -55,14 +52,6 @@ function make(options: { recording?: string } = {}) {
     worker,
     log: () => {},
     onEnd,
-    recording: options.recording
-      ? {
-          file: options.recording,
-          excludeOutput: false,
-          excludeMouse: false,
-          includeKeys: true,
-        }
-      : null,
   });
   return { worker, session, onEnd };
 }
@@ -76,7 +65,7 @@ afterEach(() => {
 
 describe("EngineSession", () => {
   it("starts the worker and sends the connection id first", () => {
-    const { worker, session } = make({});
+    const { worker, session } = make();
     sessions.push(session);
     const owner = new FakeSocket();
     session.attach(owner, { owner: true, readOnly: false });
@@ -188,35 +177,101 @@ describe("EngineSession", () => {
     expect(onEnd).toHaveBeenCalledOnce();
   });
 
-  it("only drops a viewer that leaves or is kicked", () => {
+  const visitor = (readOnly = true) => ({
+    shareId: "s1",
+    sessionId: "x",
+    protocol: "vnc",
+    readOnly,
+    viewer: { userId: null, label: "Guest" },
+    entered: vi.fn<(close: () => void) => void>(),
+    left: vi.fn(),
+  });
+
+  it("only drops a viewer that leaves or is cut off", () => {
     const { worker, session } = make();
     sessions.push(session);
     const owner = new FakeSocket();
     const viewer = new FakeSocket();
+    const visit = visitor();
     session.attach(owner, { owner: true, readOnly: false });
-    session.attach(viewer, { owner: false, readOnly: true });
-    session.kickViewers();
+    session.attach(viewer, { owner: false, readOnly: true, visit });
+    visit.entered.mock.calls[0][0]();
     expect(viewer.closed).not.toBeNull();
+    expect(visit.left).toHaveBeenCalled();
     expect(owner.closed).toBeNull();
     expect(worker.posted.at(-1)).toMatchObject({ t: "leave" });
   });
 
-  it("closes only the viewers of a revoked share", () => {
-    const { session } = make();
+  it("takes nothing from a viewer that was cut off", () => {
+    const { worker, session } = make();
     sessions.push(session);
-    const owner = new FakeSocket();
-    const a = new FakeSocket();
-    const b = new FakeSocket();
-    session.attach(owner, { owner: true, readOnly: false });
-    session.attach(a, { owner: false, readOnly: true, shareId: "s1" });
-    session.attach(b, { owner: false, readOnly: true, shareId: "s2" });
-    expect(session.kickShare("s1")).toBe(1);
-    expect(a.closed).not.toBeNull();
-    expect(b.closed).toBeNull();
-    expect(owner.closed).toBeNull();
+    const viewer = new FakeSocket();
+    const visit = visitor(false);
+    session.attach(new FakeSocket(), { owner: true, readOnly: false });
+    session.attach(viewer, { owner: false, readOnly: false, visit });
+    visit.entered.mock.calls[0][0]();
+    viewer.client("3.key,2.97,1.1;");
+    expect(worker.inputs()).toEqual([]);
   });
 
-  it("sends the engine error to everyone and closes", () => {
+  it("keeps the clipboard, files and size from a viewer in control", () => {
+    const { worker, session } = make();
+    sessions.push(session);
+    session.attach(new FakeSocket(), { owner: true, readOnly: false });
+    const viewer = new FakeSocket();
+    session.attach(viewer, { owner: false, readOnly: false });
+    viewer.client(
+      "4.size,3.800,3.600;9.clipboard,1.1,10.text/plain;4.blob,1.1,4.QQ==;3.end,1.1;4.file,1.2,1.a,1.b;3.put,1.0,1.3,1.a,2./b;3.get,1.0,1./;4.argv,1.4,1.a,16.rustdesk-display;5.mouse,1.1,1.2,1.0;",
+    );
+    expect(worker.inputs().map((m) => m.t === "input" && m.opcode)).toEqual([
+      "mouse",
+    ]);
+    // A whole picture is all a viewer may ask for, even one that only watches.
+    viewer.client("4.argv,1.5,10.text/plain,16.rustdesk-refresh;");
+    expect(worker.posted.at(-1)).toEqual({ t: "refresh" });
+  });
+
+  it("skips a slow viewer ahead instead of piling up", () => {
+    vi.useFakeTimers();
+    const { worker, session } = make();
+    sessions.push(session);
+    const owner = new FakeSocket();
+    const viewer = Object.assign(new FakeSocket(), { bufferedAmount: 0 });
+    session.attach(owner, { owner: true, readOnly: false });
+    session.attach(viewer, { owner: false, readOnly: true });
+    viewer.bufferedAmount = 5 * 1024 * 1024;
+    worker.reply({ t: "out", data: "a" });
+    viewer.bufferedAmount = 0;
+    worker.reply({ t: "out", data: "b" });
+    expect(owner.sent.slice(-2)).toEqual(["a", "b"]);
+    expect(viewer.sent).not.toContain("a");
+    // A partial screen is no use, so it waits for a whole one.
+    expect(viewer.sent).not.toContain("b");
+    vi.advanceTimersByTime(5000);
+    expect(worker.posted.at(-1)).toMatchObject({ t: "join", owner: false });
+    worker.reply({ t: "out", data: "c" });
+    expect(viewer.sent).toContain("c");
+  });
+
+  it("tells a viewer only that it ended, never why", () => {
+    const { worker, session } = make();
+    const owner = new FakeSocket();
+    const viewer = new FakeSocket();
+    const visit = visitor();
+    session.attach(owner, { owner: true, readOnly: false });
+    session.attach(viewer, { owner: false, readOnly: true, visit });
+    worker.reply({
+      t: "error",
+      message: "No route to 10.0.0.9",
+      status: 0x203,
+    });
+    expect(owner.sent.join("")).toContain("10.0.0.9");
+    expect(viewer.sent.join("")).toContain("5.error");
+    expect(viewer.sent.join("") + viewer.closed?.[1]).not.toContain("10.0.0.9");
+    expect(visit.left).toHaveBeenCalled();
+  });
+
+  it("sends the engine error to the owner and closes", () => {
     const { worker, session, onEnd } = make();
     const owner = new FakeSocket();
     session.attach(owner, { owner: true, readOnly: false });
@@ -224,6 +279,17 @@ describe("EngineSession", () => {
     expect(owner.sent).toContain("5.error,9.Bad login,3.769;");
     expect(owner.closed).not.toBeNull();
     expect(onEnd).toHaveBeenCalledOnce();
+  });
+
+  it("says it was memory when the worker ran out", () => {
+    const { worker, session } = make();
+    const owner = new FakeSocket();
+    session.attach(owner, { owner: true, readOnly: false });
+    worker.emit(
+      "error",
+      Object.assign(new Error("heap"), { code: "ERR_WORKER_OUT_OF_MEMORY" }),
+    );
+    expect(owner.sent.join("")).toContain("used too much memory");
   });
 
   it("sends nop and closes users that went quiet", () => {
@@ -261,47 +327,5 @@ describe("EngineSession", () => {
     owner.client("zz.a;");
     expect(owner.sent.at(-1)).toContain("5.error");
     expect(owner.closed).not.toBeNull();
-  });
-
-  it("records broadcast output, mouse and keys", () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rec-"));
-    const file = path.join(dir, "a.guac");
-    const { worker, session } = make({ recording: file });
-    const owner = new FakeSocket();
-    const id = session.attach(owner, { owner: true, readOnly: false });
-    worker.reply({ t: "out", data: "4.size,1.0,2.10,2.10;" });
-    worker.reply({ t: "out", data: "private;", to: id });
-    owner.client("5.mouse,1.5,1.6,1.0;3.key,2.97,1.1;");
-    session.end();
-    const text = fs.readFileSync(file, "utf8");
-    expect(text.startsWith("4.size,1.0,2.10,2.10;")).toBe(true);
-    expect(text).not.toContain("private");
-    expect(text).toMatch(/5\.mouse,1\.5,1\.6,1\.0,\d+\.\d+;/);
-    expect(text).toMatch(/3\.key,2\.97,1\.1,\d+\.\d+;/);
-    fs.rmSync(dir, { recursive: true, force: true });
-  });
-
-  it("leaves mouse and keys out when told to", () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rec-"));
-    const file = path.join(dir, "b.guac");
-    const worker = new FakeWorker();
-    const session = new EngineSession({
-      config: { protocol: "rdp", settings: {} },
-      worker,
-      log: () => {},
-      recording: {
-        file,
-        excludeOutput: true,
-        excludeMouse: true,
-        includeKeys: false,
-      },
-    });
-    const owner = new FakeSocket();
-    session.attach(owner, { owner: true, readOnly: false });
-    worker.reply({ t: "out", data: "4.size,1.0,2.10,2.10;" });
-    owner.client("5.mouse,1.5,1.6,1.0;3.key,2.97,1.1;");
-    session.end();
-    expect(fs.readFileSync(file, "utf8")).toBe("");
-    fs.rmSync(dir, { recursive: true, force: true });
   });
 });

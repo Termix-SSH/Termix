@@ -71,8 +71,7 @@ describe("terminal socket with no saved password", () => {
         broadcast: vi.fn(),
       } as never,
       getTmux: async () => null,
-      getSharing: async () => null,
-      getGuests: async () => null,
+      admitViewer: async () => null,
     } as never);
 
     const ws = new FakeSocket();

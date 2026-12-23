@@ -1,4 +1,4 @@
-import { PermissionManager } from "../utils/permission-manager.js";
+import { PermissionManager } from "../rbac/permission-manager.js";
 
 const USERS_VIEW = "admin.users.view";
 export const USERS_MANAGE = "admin.users.manage";

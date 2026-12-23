@@ -34,6 +34,7 @@ export function createHostPageTile(
       isVisible && enabled,
       intervalMs,
       liveMs,
+      cardId,
     );
     const def = CARD_DEFINITIONS[cardId];
     if (!enabled || state === "totp" || (state === "failed" && !metrics)) {

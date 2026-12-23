@@ -4,7 +4,8 @@ import type { AddressInfo } from "node:net";
 import express from "express";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createMockCtx } from "../../../plugins/sdk/testing.js";
-import { registerFtpRoutes } from "../../../features/file-manager/ftp-routes.js";
+import { ftpProtocol } from "../../../features/file-manager/remote-fs/ftp.js";
+import { registerRemoteRoutes } from "../../../features/file-manager/remote-fs/routes.js";
 import { manifest } from "./helpers.js";
 
 let server: http.Server;
@@ -25,7 +26,7 @@ beforeAll(async () => {
     mock.setActor("user-1");
     next();
   });
-  registerFtpRoutes(app, mock.ctx);
+  registerRemoteRoutes(app, mock.ctx, ftpProtocol);
   server = http.createServer(app);
   await new Promise<void>((resolve) => server.listen(0, resolve));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/ftp`;
@@ -62,7 +63,7 @@ describe("session ids that name Object.prototype", () => {
 
   it("keeps the SSH session stores without a prototype", () => {
     const source = fs.readFileSync(
-      new URL("../../../features/file-manager/activate.ts", import.meta.url),
+      new URL("../../../features/file-manager/session-store.ts", import.meta.url),
       "utf8",
     );
     expect(source).toMatch(

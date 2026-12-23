@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 /* eslint-disable react-hooks/exhaustive-deps */
+import { NewGroupPrompt } from "../NewGroupPrompt";
 import {
   useCallback,
   useEffect,
@@ -290,9 +291,11 @@ export function ShellControllerProvider({
   useWorkspaceLayout(tabsState, regions);
   useHostLinks({
     hostsRef: hosts.listRef,
-    hostsLoaded: hosts.loaded,
+    // Restoring saved tabs picks the tab in front, so links wait for it.
+    ready: hosts.loaded && tabsState.tabsReady,
     connectHost: (host) => tabsState.connectHost(host),
     confirmRef,
+    askToConnect: () => tabsState.openSingletonTab("quick-connect"),
   });
   useAppViewLink({
     tabsReady: tabsState.tabsReady,
@@ -332,6 +335,7 @@ export function ShellControllerProvider({
       background: tabsState.backgroundTabRecords,
       setBackground: tabsState.setBackgroundTabRecords,
       setActive: tabsState.setActiveTabId,
+      setGroup: tabsState.setTabGroup,
       setList: tabsState.setTabs,
       reorder: tabsState.reorderTopLevelTabs,
       open: tabsState.openTab,
@@ -341,6 +345,8 @@ export function ShellControllerProvider({
       close: tabsState.closeTab,
       rename: tabsState.renameTab,
       refresh: tabsState.refreshTab,
+      moveToWindow: tabsState.moveToWindow,
+      reopenClosed: tabsState.reopenClosed,
       reconnectAll: tabsState.reconnectAllDisconnected,
       handleFor: tabsState.handleFor,
     },
@@ -383,6 +389,7 @@ export function ShellControllerProvider({
     <TabStageContext.Provider value={stageStore}>
       <ShellControllerContext.Provider value={controller}>
         {children}
+        <NewGroupPrompt onName={tabsState.setTabGroup} />
       </ShellControllerContext.Provider>
     </TabStageContext.Provider>
   );

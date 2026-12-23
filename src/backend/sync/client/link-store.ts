@@ -10,11 +10,11 @@ import { eq } from "drizzle-orm";
 import { getActiveUserId } from "../accounts.js";
 import { syncLink } from "../../database/db/schema.js";
 import { createCurrentRepositoryContext } from "../../database/repositories/factory.js";
-import { DatabaseSaveTrigger } from "../../utils/database-save-trigger.js";
+import { DatabaseSaveTrigger } from "../../database/database-save-trigger.js";
 import {
   decryptSystemSecret,
   encryptSystemSecret,
-} from "../../utils/system-secret-crypto.js";
+} from "../../crypto/system-secret-crypto.js";
 
 export type LinkStatus =
   "idle" | "syncing" | "offline" | "error" | "signed_out";

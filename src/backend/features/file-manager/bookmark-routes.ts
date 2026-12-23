@@ -1,19 +1,18 @@
 import type { Express, Request, Response } from "express";
 import { and, desc, eq } from "drizzle-orm";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext, FeatureTable } from "../types.js";
+import type {
+  PinnedRow,
+  RecentRow,
+  ShortcutRow,
+  TransferRecentRow,
+} from "./tables.js";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-// The tables come from ctx.db.define, which the SDK hands back untyped, and
-// the drizzle handle is the server's own. Typed at this module's edge instead.
-type Table = any;
-type Drizzle = any;
-/* eslint-enable @typescript-eslint/no-explicit-any */
-
-interface BookmarkTables {
-  table: Table;
-  pinnedTable: Table;
-  shortcutsTable: Table;
-  transferRecentTable: Table;
+export interface BookmarkTables {
+  recent: FeatureTable<RecentRow>;
+  pinned: FeatureTable<PinnedRow>;
+  shortcuts: FeatureTable<ShortcutRow>;
+  transferRecent: FeatureTable<TransferRecentRow>;
 }
 
 function isNonEmptyString(value: unknown): value is string {
@@ -28,11 +27,10 @@ function isNonEmptyString(value: unknown): value is string {
  */
 export function registerBookmarkRoutes(
   app: Express,
-  ctx: PluginContext,
+  ctx: FeatureContext,
   tables: BookmarkTables,
 ): void {
-  const { table, pinnedTable, shortcutsTable, transferRecentTable } = tables;
-  const client = () => ctx.db.client<Drizzle>();
+  const { recent, pinned, shortcuts, transferRecent } = tables;
 
   /**
    * @openapi
@@ -71,12 +69,12 @@ export function registerBookmarkRoutes(
     }
 
     try {
-      const drizzle = await client();
+      const drizzle = ctx.db.client();
       const rows = await drizzle
         .select()
-        .from(table)
-        .where(and(eq(table.userId, userId), eq(table.hostId, hostId)))
-        .orderBy(desc(table.lastOpened))
+        .from(recent)
+        .where(and(eq(recent.userId, userId), eq(recent.hostId, hostId)))
+        .orderBy(desc(recent.lastOpened))
         .limit(20);
       res.json(rows);
     } catch (err) {
@@ -110,15 +108,15 @@ export function registerBookmarkRoutes(
     }
 
     try {
-      const drizzle = await client();
+      const drizzle = ctx.db.client();
       const existing = await drizzle
         .select()
-        .from(table)
+        .from(recent)
         .where(
           and(
-            eq(table.userId, userId),
-            eq(table.hostId, hostId),
-            eq(table.path, path),
+            eq(recent.userId, userId),
+            eq(recent.hostId, hostId),
+            eq(recent.path, path),
           ),
         )
         .limit(1);
@@ -126,11 +124,11 @@ export function registerBookmarkRoutes(
       const now = new Date().toISOString();
       if (existing[0]) {
         await drizzle
-          .update(table)
+          .update(recent)
           .set({ name: name ?? existing[0].name, lastOpened: now })
-          .where(eq(table.id, existing[0].id));
+          .where(eq(recent.id, existing[0].id));
       } else {
-        await drizzle.insert(table).values({
+        await drizzle.insert(recent).values({
           userId,
           hostId,
           path,
@@ -170,14 +168,14 @@ export function registerBookmarkRoutes(
     }
 
     try {
-      const drizzle = await client();
+      const drizzle = ctx.db.client();
       await drizzle
-        .delete(table)
+        .delete(recent)
         .where(
           and(
-            eq(table.userId, userId),
-            eq(table.hostId, hostId),
-            eq(table.path, path),
+            eq(recent.userId, userId),
+            eq(recent.hostId, hostId),
+            eq(recent.path, path),
           ),
         );
       await ctx.db.persist();
@@ -224,14 +222,12 @@ export function registerBookmarkRoutes(
     }
 
     try {
-      const drizzle = await client();
+      const drizzle = ctx.db.client();
       const rows = await drizzle
         .select()
-        .from(pinnedTable)
-        .where(
-          and(eq(pinnedTable.userId, userId), eq(pinnedTable.hostId, hostId)),
-        )
-        .orderBy(desc(pinnedTable.pinnedAt));
+        .from(pinned)
+        .where(and(eq(pinned.userId, userId), eq(pinned.hostId, hostId)))
+        .orderBy(desc(pinned.pinnedAt));
       res.json(rows);
     } catch (err) {
       ctx.log.error("Failed to fetch pinned files", err as Error);
@@ -265,15 +261,15 @@ export function registerBookmarkRoutes(
     }
 
     try {
-      const drizzle = await client();
+      const drizzle = ctx.db.client();
       const existing = await drizzle
         .select()
-        .from(pinnedTable)
+        .from(pinned)
         .where(
           and(
-            eq(pinnedTable.userId, userId),
-            eq(pinnedTable.hostId, hostId),
-            eq(pinnedTable.path, path),
+            eq(pinned.userId, userId),
+            eq(pinned.hostId, hostId),
+            eq(pinned.path, path),
           ),
         )
         .limit(1);
@@ -282,7 +278,7 @@ export function registerBookmarkRoutes(
         return res.status(409).json({ error: "File already pinned" });
       }
 
-      await drizzle.insert(pinnedTable).values({
+      await drizzle.insert(pinned).values({
         userId,
         hostId,
         path,
@@ -321,14 +317,14 @@ export function registerBookmarkRoutes(
     }
 
     try {
-      const drizzle = await client();
+      const drizzle = ctx.db.client();
       await drizzle
-        .delete(pinnedTable)
+        .delete(pinned)
         .where(
           and(
-            eq(pinnedTable.userId, userId),
-            eq(pinnedTable.hostId, hostId),
-            eq(pinnedTable.path, path),
+            eq(pinned.userId, userId),
+            eq(pinned.hostId, hostId),
+            eq(pinned.path, path),
           ),
         );
       await ctx.db.persist();
@@ -375,17 +371,12 @@ export function registerBookmarkRoutes(
     }
 
     try {
-      const drizzle = await client();
+      const drizzle = ctx.db.client();
       const rows = await drizzle
         .select()
-        .from(shortcutsTable)
-        .where(
-          and(
-            eq(shortcutsTable.userId, userId),
-            eq(shortcutsTable.hostId, hostId),
-          ),
-        )
-        .orderBy(desc(shortcutsTable.createdAt));
+        .from(shortcuts)
+        .where(and(eq(shortcuts.userId, userId), eq(shortcuts.hostId, hostId)))
+        .orderBy(desc(shortcuts.createdAt));
       res.json(rows);
     } catch (err) {
       ctx.log.error("Failed to fetch shortcuts", err as Error);
@@ -419,15 +410,15 @@ export function registerBookmarkRoutes(
     }
 
     try {
-      const drizzle = await client();
+      const drizzle = ctx.db.client();
       const existing = await drizzle
         .select()
-        .from(shortcutsTable)
+        .from(shortcuts)
         .where(
           and(
-            eq(shortcutsTable.userId, userId),
-            eq(shortcutsTable.hostId, hostId),
-            eq(shortcutsTable.path, path),
+            eq(shortcuts.userId, userId),
+            eq(shortcuts.hostId, hostId),
+            eq(shortcuts.path, path),
           ),
         )
         .limit(1);
@@ -436,7 +427,7 @@ export function registerBookmarkRoutes(
         return res.status(409).json({ error: "Shortcut already exists" });
       }
 
-      await drizzle.insert(shortcutsTable).values({
+      await drizzle.insert(shortcuts).values({
         userId,
         hostId,
         path,
@@ -475,14 +466,14 @@ export function registerBookmarkRoutes(
     }
 
     try {
-      const drizzle = await client();
+      const drizzle = ctx.db.client();
       await drizzle
-        .delete(shortcutsTable)
+        .delete(shortcuts)
         .where(
           and(
-            eq(shortcutsTable.userId, userId),
-            eq(shortcutsTable.hostId, hostId),
-            eq(shortcutsTable.path, path),
+            eq(shortcuts.userId, userId),
+            eq(shortcuts.hostId, hostId),
+            eq(shortcuts.path, path),
           ),
         );
       await ctx.db.persist();
@@ -532,17 +523,17 @@ export function registerBookmarkRoutes(
     }
 
     try {
-      const drizzle = await client();
+      const drizzle = ctx.db.client();
       const rows = await drizzle
         .select()
-        .from(transferRecentTable)
+        .from(transferRecent)
         .where(
           and(
-            eq(transferRecentTable.userId, userId),
-            eq(transferRecentTable.sourceHostId, sourceHostId),
+            eq(transferRecent.userId, userId),
+            eq(transferRecent.sourceHostId, sourceHostId),
           ),
         )
-        .orderBy(desc(transferRecentTable.lastUsed))
+        .orderBy(desc(transferRecent.lastUsed))
         .limit(10);
       res.json(rows);
     } catch (err) {
@@ -583,16 +574,16 @@ export function registerBookmarkRoutes(
     }
 
     try {
-      const drizzle = await client();
+      const drizzle = ctx.db.client();
       const existing = await drizzle
         .select()
-        .from(transferRecentTable)
+        .from(transferRecent)
         .where(
           and(
-            eq(transferRecentTable.userId, userId),
-            eq(transferRecentTable.sourceHostId, sourceHostId),
-            eq(transferRecentTable.destHostId, destHostId),
-            eq(transferRecentTable.destPath, destPath),
+            eq(transferRecent.userId, userId),
+            eq(transferRecent.sourceHostId, sourceHostId),
+            eq(transferRecent.destHostId, destHostId),
+            eq(transferRecent.destPath, destPath),
           ),
         )
         .limit(1);
@@ -600,14 +591,14 @@ export function registerBookmarkRoutes(
       const now = new Date().toISOString();
       if (existing[0]) {
         await drizzle
-          .update(transferRecentTable)
+          .update(transferRecent)
           .set({
             destPathLabel: destPathLabel ?? existing[0].destPathLabel,
             lastUsed: now,
           })
-          .where(eq(transferRecentTable.id, existing[0].id));
+          .where(eq(transferRecent.id, existing[0].id));
       } else {
-        await drizzle.insert(transferRecentTable).values({
+        await drizzle.insert(transferRecent).values({
           userId,
           sourceHostId,
           destHostId,
@@ -620,19 +611,19 @@ export function registerBookmarkRoutes(
       // Keep only the 10 most recent destinations per source host.
       const all = await drizzle
         .select()
-        .from(transferRecentTable)
+        .from(transferRecent)
         .where(
           and(
-            eq(transferRecentTable.userId, userId),
-            eq(transferRecentTable.sourceHostId, sourceHostId),
+            eq(transferRecent.userId, userId),
+            eq(transferRecent.sourceHostId, sourceHostId),
           ),
         )
-        .orderBy(desc(transferRecentTable.lastUsed));
+        .orderBy(desc(transferRecent.lastUsed));
       const stale = all.slice(10);
       for (const row of stale) {
         await drizzle
-          .delete(transferRecentTable)
-          .where(eq(transferRecentTable.id, row.id));
+          .delete(transferRecent)
+          .where(eq(transferRecent.id, row.id));
       }
 
       await ctx.db.persist();

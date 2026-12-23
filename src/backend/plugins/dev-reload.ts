@@ -4,7 +4,7 @@
  * after it rebuilt and copied it into the bundled folder.
  */
 
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import {
   hasParentChannel,
   onParentMessage,

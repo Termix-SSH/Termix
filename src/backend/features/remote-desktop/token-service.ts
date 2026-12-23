@@ -1,5 +1,11 @@
 import crypto from "crypto";
-import { DIAL_ADDRESS_SETTING } from "./engine/worker/remote.js";
+import {
+  DIAL_ADDRESS_SETTING,
+  H264_SETTING,
+  TYPED_SERVERS_SETTING,
+} from "./engine/worker/remote.js";
+import { GATEWAY_SETTING_PREFIX } from "./engine/worker/rdp/gateway/settings.js";
+import { ExpiringMap } from "../../utils/expiring-map.js";
 
 interface TokenLogger {
   warn: (message: string, meta?: Record<string, unknown>) => void;
@@ -15,11 +21,13 @@ function splitDomainUser(username: string, domain: unknown) {
 }
 
 export interface GuacamoleConnectionSettings {
-  type?: "rdp" | "vnc" | "telnet";
+  type?: "rdp" | "vnc" | "telnet" | "rustdesk";
   join?: string;
   readOnly?: boolean;
   guacdHost?: string;
   guacdPort?: number;
+  /** Runs in Termix even when an admin picked guacd, so it can be recorded. */
+  builtin?: boolean;
   settings: {
     hostname?: string;
     port?: number;
@@ -48,9 +56,11 @@ export interface TermixGuacMeta {
   hostId: number;
   hostName: string;
   ownerUserId: string;
-  protocol: "rdp" | "vnc" | "ard" | "telnet";
+  protocol: "rdp" | "vnc" | "ard" | "telnet" | "rustdesk";
   tabInstanceId: string | null;
 }
+
+type TokenOwner = Pick<GuacamoleToken, "userId" | "protocol">;
 
 export interface GuacamoleToken {
   connection: GuacamoleConnectionSettings;
@@ -58,14 +68,21 @@ export interface GuacamoleToken {
   termixMeta?: TermixGuacMeta;
   /** Who minted it, when no termixMeta says so (Quick Connect). */
   userId?: string;
+  /** What it really is, when the connection is plain "vnc" underneath. */
+  protocol?: "ard";
   /** When the token stops opening displays, in ms since the epoch. */
   exp?: number;
 }
 
+/** A recording guacd writes. The built-in engine records on its own. */
 export interface GuacamoleRecordingMetadata {
-  hostId: number;
+  /** Null for a Quick Connect. */
+  hostId: number | null;
+  target: string;
+  /** An admin requires it: no recording, no session. */
+  required: boolean;
   userId: string;
-  protocol: "rdp" | "vnc" | "ard" | "telnet";
+  protocol: "rdp" | "vnc" | "ard" | "telnet" | "rustdesk";
   path: string;
   /** Directory guacd was told to write into; differs from the backend's view
    * when guacd runs in its own container. */
@@ -73,8 +90,8 @@ export interface GuacamoleRecordingMetadata {
   startedAt: string;
 }
 
-/** The session share a join came through, so revoking it can kick the viewer. */
-export const SHARE_ID_SETTING = "termix-share-id";
+/** The one time ticket of someone joining through session sharing. */
+export const SHARE_TICKET_SETTING = "termix-share-ticket";
 /** "true" starts the owner's session view only. Only ever turned on. */
 export const VIEW_ONLY_SETTING = "termix-view-only";
 
@@ -103,7 +120,10 @@ export function isServerOwnedSetting(key: string): boolean {
     key.startsWith("typescript-") ||
     key === "reverse-connect" ||
     key === "listen-timeout" ||
-    key === DIAL_ADDRESS_SETTING
+    key.startsWith(GATEWAY_SETTING_PREFIX) ||
+    key === DIAL_ADDRESS_SETTING ||
+    key === H264_SETTING ||
+    key === TYPED_SERVERS_SETTING
   );
 }
 
@@ -117,7 +137,7 @@ export class GuacamoleTokenService {
   private encryptionKey: Buffer;
   private macKey: Buffer;
   /** Hashes of host tokens already used to open a display, with their expiry. */
-  private readonly spent = new Map<string, number>();
+  private readonly spent = new ExpiringMap<true>(TOKEN_TTL_MS);
 
   constructor(
     private readonly log: TokenLogger = silentLogger,
@@ -216,18 +236,16 @@ export class GuacamoleTokenService {
   /**
    * verifyToken, but a host token opens one display only: it carries the
    * login, so a copy of the display URL must not open a second session.
-   * Join tokens carry no login and stay valid until they expire.
+   * Join tokens carry no login. One from session sharing holds a ticket that
+   * works once, any other stays valid until it expires.
    */
   consumeToken(token: string): GuacamoleToken | null {
     const decoded = this.verifyToken(token);
     if (!decoded || decoded.connection.join) return decoded;
     const now = this.now();
-    for (const [id, exp] of this.spent) {
-      if (exp <= now) this.spent.delete(id);
-    }
     const id = crypto.createHash("sha256").update(token).digest("base64");
-    if (this.spent.has(id)) return null;
-    this.spent.set(id, decoded.exp as number);
+    if (this.spent.get(id, now)) return null;
+    this.spent.set(id, true, { ttlMs: (decoded.exp as number) - now, now });
     return decoded;
   }
 
@@ -260,7 +278,7 @@ export class GuacamoleTokenService {
     } = {},
     recording?: GuacamoleRecordingMetadata,
     termixMeta?: TermixGuacMeta,
-    owner?: { userId: string },
+    owner?: TokenOwner,
   ): string {
     const { guacdHost, guacdPort, ...settingsOptions } = options;
     const token: GuacamoleToken = {
@@ -281,7 +299,7 @@ export class GuacamoleTokenService {
       },
       recording,
       termixMeta,
-      ...(owner && !termixMeta ? { userId: owner.userId } : {}),
+      ...(termixMeta ? {} : owner),
     };
     return this.encryptToken(token);
   }
@@ -293,17 +311,19 @@ export class GuacamoleTokenService {
     options: Partial<GuacamoleConnectionSettings["settings"]> & {
       guacdHost?: string;
       guacdPort?: number;
+      builtin?: boolean;
     } = {},
     recording?: GuacamoleRecordingMetadata,
     termixMeta?: TermixGuacMeta,
-    owner?: { userId: string },
+    owner?: TokenOwner,
   ): string {
-    const { guacdHost, guacdPort, ...settingsOptions } = options;
+    const { guacdHost, guacdPort, builtin, ...settingsOptions } = options;
     const token: GuacamoleToken = {
       connection: {
         type: "vnc",
         ...(guacdHost ? { guacdHost } : {}),
         ...(guacdPort ? { guacdPort } : {}),
+        ...(builtin ? { builtin } : {}),
         settings: {
           hostname,
           ...(username ? { username } : {}),
@@ -314,7 +334,7 @@ export class GuacamoleTokenService {
       },
       recording,
       termixMeta,
-      ...(owner && !termixMeta ? { userId: owner.userId } : {}),
+      ...(termixMeta ? {} : owner),
     };
     return this.encryptToken(token);
   }
@@ -331,10 +351,11 @@ export class GuacamoleTokenService {
     options: Partial<GuacamoleConnectionSettings["settings"]> & {
       guacdHost?: string;
       guacdPort?: number;
+      builtin?: boolean;
     } = {},
     recording?: GuacamoleRecordingMetadata,
     termixMeta?: TermixGuacMeta,
-    owner?: { userId: string },
+    owner?: TokenOwner,
   ): string {
     return this.createVncToken(
       hostname,
@@ -343,8 +364,21 @@ export class GuacamoleTokenService {
       { ...options, cursor: options.cursor === "remote" ? "remote" : "local" },
       recording,
       termixMeta,
-      owner,
+      owner && { ...owner, protocol: "ard" },
     );
+  }
+
+  /** Always for the built-in engine, so nothing here names a guacd. */
+  createRustdeskToken(
+    settings: GuacamoleConnectionSettings["settings"],
+    termixMeta?: TermixGuacMeta,
+    owner?: TokenOwner,
+  ): string {
+    return this.encryptToken({
+      connection: { type: "rustdesk", settings },
+      termixMeta,
+      ...(termixMeta ? {} : owner),
+    });
   }
 
   createTelnetToken(
@@ -357,7 +391,7 @@ export class GuacamoleTokenService {
     } = {},
     recording?: GuacamoleRecordingMetadata,
     termixMeta?: TermixGuacMeta,
-    owner?: { userId: string },
+    owner?: TokenOwner,
   ): string {
     const { guacdHost, guacdPort, ...settingsOptions } = options;
     const token: GuacamoleToken = {
@@ -375,7 +409,7 @@ export class GuacamoleTokenService {
       },
       recording,
       termixMeta,
-      ...(owner && !termixMeta ? { userId: owner.userId } : {}),
+      ...(termixMeta ? {} : owner),
     };
     return this.encryptToken(token);
   }
@@ -385,14 +419,14 @@ export class GuacamoleTokenService {
   createJoinToken(
     guacamoleConnectionId: string,
     readOnly: boolean,
-    shareId?: string,
+    ticket?: string,
   ): string {
     const token: GuacamoleToken = {
       connection: {
         join: guacamoleConnectionId,
         readOnly,
         // In settings, since guacamole-lite keeps only those for a join.
-        settings: shareId ? { [SHARE_ID_SETTING]: shareId } : {},
+        settings: ticket ? { [SHARE_TICKET_SETTING]: ticket } : {},
       },
     };
     return this.encryptToken(token);

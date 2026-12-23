@@ -1,5 +1,5 @@
-import crypto from "node:crypto";
 import type { PluginFetch } from "../../../plugins/sdk/backend.js";
+import { googleTokenRequest } from "../../../network/cloud-sign-in.js";
 import {
   credentialFields,
   matchesSearch,
@@ -27,7 +27,6 @@ export interface GcpReference {
 // An old project id can start with a domain, as in example.com:project.
 const PROJECT = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,254}$/;
 const NAME = /^[A-Za-z0-9_-]{1,255}$/;
-const DEFAULT_TOKEN_URI = "https://oauth2.googleapis.com/token";
 const MAX_LISTED = 100;
 const MAX_PAGES = 50;
 
@@ -64,56 +63,25 @@ function serviceAccount(source: ProviderSource): ServiceAccount {
   return account as unknown as ServiceAccount;
 }
 
-const b64url = (data: Buffer | string) =>
-  Buffer.from(data).toString("base64url");
-
-/** A signed JWT asking for a cloud-platform token. */
-function assertion(account: ServiceAccount, tokenUri: string): string {
-  const iat = Math.floor(Date.now() / 1000);
-  const header = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const claims = b64url(
-    JSON.stringify({
-      iss: account.client_email,
-      scope: "https://www.googleapis.com/auth/cloud-platform",
-      aud: tokenUri,
-      iat,
-      exp: iat + 3600,
-    }),
-  );
-  let signature: Buffer;
-  try {
-    signature = crypto
-      .createSign("RSA-SHA256")
-      .update(`${header}.${claims}`)
-      .sign(account.private_key);
-  } catch {
-    throw new Error("The service account's private_key could not be used");
-  }
-  return `${header}.${claims}.${b64url(signature)}`;
-}
-
 async function signIn(
   fetch: PluginFetch,
   source: ProviderSource,
   account: ServiceAccount,
 ): Promise<Record<string, string>> {
-  const tokenUri = account.token_uri || DEFAULT_TOKEN_URI;
-  if (!tokenUri.startsWith("https://")) {
+  if (account.token_uri && !account.token_uri.startsWith("https://")) {
     throw new Error("The service account token_uri must be https");
   }
+  const { url, ...request } = googleTokenRequest({
+    clientEmail: account.client_email,
+    privateKey: account.private_key,
+    tokenUri: account.token_uri,
+    scope: "https://www.googleapis.com/auth/cloud-platform",
+  });
   const result = await requestJson<{ access_token?: string }>(
     fetch,
     source,
-    tokenUri,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-        assertion: assertion(account, tokenUri),
-      }).toString(),
-      label: "Google sign in",
-    },
+    url,
+    { ...request, label: "Google sign in" },
   );
   if (!result.access_token) throw new Error("Google sign in gave no token");
   return { Authorization: `Bearer ${result.access_token}` };

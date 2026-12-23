@@ -21,6 +21,13 @@ import type { RuleInput } from "./api";
 import { sourceLabel } from "./format";
 
 const CUSTOM = "__custom";
+const EVERY = [0, 5, 15, 30, 60, 240];
+const TIMES = [1, 2, 3, 5, 10, 20];
+const NOWHERE = "0";
+
+/** The list, with a saved value another client set. */
+const including = (list: number[], value: number) =>
+  list.includes(value) ? list : [...list, value].sort((a, b) => a - b);
 
 /** The choices for "about": everything, each source, each kind seen. */
 export function matchOptions(categories: string[]): string[] {
@@ -163,6 +170,64 @@ export function RuleForm({
           onChange={(event) => set("name", event.target.value)}
         />
       </FormRow>
+      <FormRow label={t("rules.repeat")} hint={t("rules.repeatHint")}>
+        <ToolbarSelect
+          label={t("rules.repeat")}
+          value={String(draft.repeatMinutes)}
+          onChange={(value) => {
+            const minutes = Number(value);
+            onChange({
+              ...draft,
+              repeatMinutes: minutes,
+              repeatCount: minutes ? draft.repeatCount || 3 : 0,
+              escalateChannelId: minutes ? draft.escalateChannelId : null,
+            });
+          }}
+          options={including(EVERY, draft.repeatMinutes).map((minutes) => ({
+            value: String(minutes),
+            label: minutes
+              ? t("rules.everyMinutes", { count: minutes })
+              : t("rules.repeatOff"),
+          }))}
+          className="self-start"
+        />
+      </FormRow>
+      {draft.repeatMinutes > 0 && (
+        <>
+          <FormRow label={t("rules.repeatCount")}>
+            <ToolbarSelect
+              label={t("rules.repeatCount")}
+              value={String(draft.repeatCount)}
+              onChange={(value) => set("repeatCount", Number(value))}
+              options={including(TIMES, draft.repeatCount).map((count) => ({
+                value: String(count),
+                label: t("rules.times", { count }),
+              }))}
+              className="self-start"
+            />
+          </FormRow>
+          <FormRow label={t("rules.escalate")} hint={t("rules.escalateHint")}>
+            <ToolbarSelect
+              label={t("rules.escalate")}
+              value={String(draft.escalateChannelId ?? NOWHERE)}
+              onChange={(value) =>
+                set(
+                  "escalateChannelId",
+                  value === NOWHERE ? null : Number(value),
+                )
+              }
+              options={[
+                { value: NOWHERE, label: t("rules.escalateNone") },
+                ...channels.map((channel) => ({
+                  value: String(channel.id),
+                  label: channel.name,
+                })),
+              ]}
+              className="self-start"
+            />
+          </FormRow>
+        </>
+      )}
       <FormRow label={t("rules.enabled")}>
         <span className="flex min-h-control items-center">
           <Switch

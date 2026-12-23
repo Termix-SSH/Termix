@@ -35,18 +35,18 @@ vi.mock("../../database/repositories/factory.js", async () => {
     ]),
   );
 });
-vi.mock("../../utils/auth-manager.js", () => ({
+vi.mock("../../auth/auth-manager.js", () => ({
   AuthManager: { getInstance: () => h.manager },
 }));
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     h.state.audits.push(entry);
   },
 }));
-vi.mock("../../utils/database-save-trigger.js", () => ({
+vi.mock("../../database/database-save-trigger.js", () => ({
   DatabaseSaveTrigger: { forceSave: vi.fn(async () => {}) },
 }));
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({ invalidateUserPermissionCache: vi.fn() }),
   },
@@ -54,7 +54,7 @@ vi.mock("../../utils/permission-manager.js", () => ({
 vi.mock("../../auth/admin-status.js", () => ({
   afterAdminStatusChange: vi.fn(async () => {}),
 }));
-vi.mock("../../database/routes/delete-user-data.js", () => ({
+vi.mock("../../users/delete-user-data.js", () => ({
   deleteUserAndRelatedData: vi.fn(
     async (userId: string, options: { successorUserId?: string }) => {
       h.deleted.push({ userId, successorUserId: options.successorUserId });

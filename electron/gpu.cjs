@@ -12,6 +12,10 @@ const CRASH_REASONS = new Set([
 ]);
 const CRASH_LIMIT = 2;
 
+/**
+ * @param {NodeJS.ProcessEnv} env
+ * @param {{ hardwareAcceleration?: boolean } | null} [settings]
+ */
 function hardwareAccelerationOff(env, settings) {
   return (
     env.ELECTRON_DISABLE_GPU === "1" ||
@@ -19,6 +23,10 @@ function hardwareAccelerationOff(env, settings) {
   );
 }
 
+/**
+ * @param {Pick<import("electron").App, "on">} app
+ * @param {{ save: (settings: { hardwareAcceleration: boolean }) => unknown, log: import("./types").Log }} deps
+ */
 function watchGpuCrashes(app, { save, log }) {
   let crashes = 0;
   let saved = false;

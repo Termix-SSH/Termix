@@ -10,6 +10,7 @@
  * login there and see different rows.
  */
 
+import { mapLimit } from "../utils/limiter.js";
 import type { ResourceListResult } from "../plugins/sdk/operations.js";
 import { RESOURCE_FRESH_MS } from "./constants.js";
 import { coalesce } from "./limits.js";
@@ -18,7 +19,7 @@ import { matchesWhen } from "../plugins/sdk/operations.js";
 import { loadOperationHost } from "./hosts.js";
 import type { ActorOrigin } from "../plugins/actor.js";
 import { hostStatus } from "../plugins/host-status-provider.js";
-import { PermissionManager } from "../utils/permission-manager.js";
+import { PermissionManager } from "../rbac/permission-manager.js";
 import { loadProbeTargets } from "../plugins/ctx-probe.js";
 
 type HostReadState =
@@ -121,26 +122,6 @@ export function createReadScope(): ReadScope {
 
 /** Host lookups in flight at once, so a big fleet doesn't drain the pool. */
 const HOST_LOOKUPS_AT_ONCE = 16;
-
-/** Like Promise.all over items, with at most limit running at a time. */
-export async function mapLimited<I, O>(
-  items: readonly I[],
-  limit: number,
-  run: (item: I) => Promise<O>,
-): Promise<O[]> {
-  const out = new Array<O>(items.length);
-  let next = 0;
-  const worker = async () => {
-    while (next < items.length) {
-      const index = next++;
-      out[index] = await run(items[index]);
-    }
-  };
-  await Promise.all(
-    Array.from({ length: Math.min(limit, items.length) }, worker),
-  );
-  return out;
-}
 
 function memo<T>(map: Map<string, T>, key: string, load: () => T): T {
   let value = map.get(key);
@@ -264,7 +245,7 @@ export async function readAcrossHosts<T>(
     };
   };
 
-  const reads = await mapLimited(targets, HOST_LOOKUPS_AT_ONCE, (target) =>
+  const reads = await mapLimit(targets, HOST_LOOKUPS_AT_ONCE, (target) =>
     readOne(target.id),
   );
   return reads.filter((read): read is HostRead<T> => read !== null);

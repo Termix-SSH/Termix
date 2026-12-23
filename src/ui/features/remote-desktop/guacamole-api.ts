@@ -2,8 +2,10 @@ import type { PluginApiClient, TermixApp } from "@/app-api";
 import { isElectron } from "@/lib/electron";
 import { resolveRemoteHostId } from "@/lib/remote-server-api";
 import { type ConnectionOrigin } from "@/lib/connection-origin";
-import type { GuacamoleConfig } from "./guacamole-config";
-import { errorMessage } from "./host-remote";
+import { recordingRefusal } from "@/features/session-recording/live";
+import { type Protocol } from "./host-remote";
+import type { GatewayAnswers } from "./gateway-question";
+import { anyErrorMessage } from "@/lib/error-message";
 
 let app: Pick<TermixApp, "apiFor"> | null = null;
 
@@ -27,21 +29,21 @@ export function setRemoteDesktopApp(next: Pick<TermixApp, "apiFor"> | null) {
  * silently sent a missed call site to the remote server, which fails with a
  * bare network error on a desktop that has none configured.
  */
-function guacamoleApi(origin: ConnectionOrigin): PluginApiClient {
+export function guacamoleApi(origin: ConnectionOrigin): PluginApiClient {
   if (!app) throw new Error("Remote Desktop is not active");
   return app.apiFor(origin);
 }
 
 /** An Error that keeps the server's code, such as "access-required". */
-interface RemoteApiError extends Error {
+export interface RemoteApiError extends Error {
   code?: string;
   requestTab?: string | null;
   requestKind?: string | null;
 }
 
-function apiError(error: unknown, action: string): RemoteApiError {
+export function apiError(error: unknown, action: string): RemoteApiError {
   const wrapped: RemoteApiError = new Error(
-    errorMessage(error, `Failed to ${action}`),
+    anyErrorMessage(error, `Failed to ${action}`),
   );
   const data = (
     error as {
@@ -58,8 +60,43 @@ function apiError(error: unknown, action: string): RemoteApiError {
   return wrapped;
 }
 
+/** What a RustDesk session sends besides its login. */
+export interface RustdeskRequest {
+  /** Codecs this browser plays, best first. */
+  codecs: string;
+  /** The 2FA code the user just typed. */
+  code?: string;
+  /** Quick Connect's own server and options, under their setting names. */
+  fields?: Record<string, string>;
+}
+
+function rustdeskParams(request?: RustdeskRequest): Record<string, string> {
+  if (!request) return {};
+  return {
+    ...request.fields,
+    rustdeskCodecs: request.codecs,
+    ...(request.code ? { promptedCode: request.code } : {}),
+  };
+}
+
+/** What an RDP session sends for its RD Gateway. */
+export interface GatewayRequest extends GatewayAnswers {
+  /** Quick Connect's own gateway and options, under their setting names. */
+  fields?: Record<string, string>;
+}
+
+function gatewayParams(request?: GatewayRequest): Record<string, unknown> {
+  if (!request) return {};
+  return {
+    ...request.fields,
+    canAnswerGateway: true,
+    ...(request.certificate ? { gatewayCertificate: request.certificate } : {}),
+    ...(request.consent ? { gatewayConsent: request.consent } : {}),
+  };
+}
+
 interface GuacamoleTokenRequest {
-  protocol: "rdp" | "vnc" | "ard" | "telnet";
+  protocol: Protocol;
   hostname: string;
   port?: number;
   username?: string;
@@ -71,97 +108,53 @@ interface GuacamoleTokenRequest {
   domain?: string;
   security?: string;
   ignoreCert?: boolean;
-  guacamoleConfig?: GuacamoleConfig;
+  rustdesk?: RustdeskRequest;
+  gateway?: GatewayRequest;
+  /** RDP: this browser plays H.264. */
+  h264?: boolean;
+}
+
+/** What the page may do with the session's content. */
+export interface SessionLimits {
+  copy: boolean;
+  download: boolean;
+  upload: boolean;
+  /** The RDP drive is on. */
+  drive: boolean;
+}
+
+/** The host's own limits, for a server that does not say. */
+export function hostLimits(config: Record<string, unknown>): SessionLimits {
+  const on = (key: string) => String(config[key]) === "true";
+  return {
+    copy: !on("disable-copy"),
+    download: !on("disable-download"),
+    upload: !on("disable-upload"),
+    drive: on("enable-drive"),
+  };
 }
 
 interface GuacamoleTokenResponse {
   token: string;
   guacamoleConnectionId?: string | null;
   termixConnectId?: string;
+  /** Set when guacd records it. */
+  recorded?: boolean;
+  /** Not up yet: ask again. There is no token. */
+  waking?: boolean;
+  /** Missing on servers before 27.1. */
+  limits?: SessionLimits;
+  /** Why a host with Wake before connecting could not be woken. */
+  wakeProblem?: string;
 }
 
-function toGuacamoleParams(
-  config: GuacamoleTokenRequest["guacamoleConfig"],
-): Record<string, unknown> {
-  if (!config) return {};
-
-  const params: Record<string, unknown> = {};
-
-  const mappings: Record<string, string> = {
-    colorDepth: "color-depth",
-    resizeMethod: "resize-method",
-    forceLossless: "force-lossless",
-    disableAudio: "disable-audio",
-    enableAudioInput: "enable-audio-input",
-    enableWallpaper: "enable-wallpaper",
-    enableTheming: "enable-theming",
-    enableFontSmoothing: "enable-font-smoothing",
-    enableFullWindowDrag: "enable-full-window-drag",
-    enableDesktopComposition: "enable-desktop-composition",
-    enableMenuAnimations: "enable-menu-animations",
-    disableBitmapCaching: "disable-bitmap-caching",
-    disableOffscreenCaching: "disable-offscreen-caching",
-    disableGlyphCaching: "disable-glyph-caching",
-    disableGfx: "disable-gfx",
-    enablePrinting: "enable-printing",
-    printerName: "printer-name",
-    enableDrive: "enable-drive",
-    driveName: "drive-name",
-    drivePath: "drive-path",
-    createDrivePath: "create-drive-path",
-    disableDownload: "disable-download",
-    disableUpload: "disable-upload",
-    enableTouch: "enable-touch",
-    clientName: "client-name",
-    initialProgram: "initial-program",
-    serverLayout: "server-layout",
-    gatewayHostname: "gateway-hostname",
-    gatewayPort: "gateway-port",
-    gatewayUsername: "gateway-username",
-    gatewayPassword: "gateway-password",
-    gatewayDomain: "gateway-domain",
-    remoteApp: "remote-app",
-    remoteAppDir: "remote-app-dir",
-    remoteAppArgs: "remote-app-args",
-    normalizeClipboard: "normalize-clipboard",
-    disableCopy: "disable-copy",
-    disablePaste: "disable-paste",
-    swapRedBlue: "swap-red-blue",
-    readOnly: "read-only",
-    recordingPath: "recording-path",
-    recordingName: "recording-name",
-    createRecordingPath: "create-recording-path",
-    recordingExcludeOutput: "recording-exclude-output",
-    recordingExcludeMouse: "recording-exclude-mouse",
-    recordingIncludeKeys: "recording-include-keys",
-    wolSendPacket: "wol-send-packet",
-    wolMacAddr: "wol-mac-addr",
-    wolBroadcastAddr: "wol-broadcast-addr",
-    wolUdpPort: "wol-udp-port",
-    wolWaitTime: "wol-wait-time",
-  };
-
-  for (const [key, value] of Object.entries(config)) {
-    if (value !== undefined && value !== null && value !== "") {
-      const paramName = mappings[key] || key;
-      if (typeof value === "boolean") {
-        params[paramName] = value ? "true" : "false";
-      } else {
-        params[paramName] = value;
-      }
-    }
-  }
-
-  return params;
-}
+const WAKE_POLL_MS = 3_000;
 
 export async function getGuacamoleToken(
   request: GuacamoleTokenRequest,
   origin: ConnectionOrigin,
 ): Promise<GuacamoleTokenResponse> {
   try {
-    const guacParams = toGuacamoleParams(request.guacamoleConfig);
-
     const response = await guacamoleApi(origin).post<GuacamoleTokenResponse>(
       "/token",
       {
@@ -175,7 +168,9 @@ export async function getGuacamoleToken(
         domain: request.domain,
         security: request.security,
         "ignore-cert": request.ignoreCert,
-        ...guacParams,
+        ...rustdeskParams(request.rustdesk),
+        ...gatewayParams(request.gateway),
+        ...(request.h264 ? { h264: true } : {}),
       },
     );
     return response.data;
@@ -193,7 +188,7 @@ export interface SessionChoices {
 export async function getGuacamoleTokenFromHost(
   hostId: number,
   origin: ConnectionOrigin,
-  protocol?: "rdp" | "vnc" | "ard" | "telnet",
+  protocol?: Protocol,
   promptedCredentials?: {
     username?: string;
     password?: string;
@@ -202,6 +197,10 @@ export async function getGuacamoleTokenFromHost(
   syncId?: string | null,
   tabInstanceId?: string,
   choices?: SessionChoices,
+  rustdesk?: RustdeskRequest,
+  wake?: { onWaking: () => void; stale: () => boolean },
+  gateway?: GatewayRequest,
+  h264?: boolean,
 ): Promise<GuacamoleTokenResponse> {
   try {
     // A locally-originated session is served by the embedded backend, which
@@ -214,26 +213,39 @@ export async function getGuacamoleTokenFromHost(
       throw new Error("The synced host does not exist on the remote server");
     }
     const targetHostId = remoteHostId ?? hostId;
-    const response = await guacamoleApi(origin).post<GuacamoleTokenResponse>(
-      `/connect-host/${targetHostId}`,
-      {
-        ...(protocol ? { protocol } : {}),
-        ...(tabInstanceId ? { tabInstanceId } : {}),
-        ...(promptedCredentials?.username
-          ? { promptedUsername: promptedCredentials.username }
-          : {}),
-        ...(promptedCredentials?.password
-          ? { promptedPassword: promptedCredentials.password }
-          : {}),
-        ...(promptedCredentials
-          ? { promptedDomain: promptedCredentials.domain ?? "" }
-          : {}),
-        ...(choices?.quality && choices.quality !== "auto"
-          ? { quality: choices.quality }
-          : {}),
-        ...(choices?.sound === false ? { sound: false } : {}),
-      },
-    );
+    const ask = () =>
+      guacamoleApi(origin).post<GuacamoleTokenResponse>(
+        `/connect-host/${targetHostId}`,
+        {
+          canWait: true,
+          ...(protocol ? { protocol } : {}),
+          ...(tabInstanceId ? { tabInstanceId } : {}),
+          ...(promptedCredentials?.username
+            ? { promptedUsername: promptedCredentials.username }
+            : {}),
+          ...(promptedCredentials?.password
+            ? { promptedPassword: promptedCredentials.password }
+            : {}),
+          ...(promptedCredentials
+            ? { promptedDomain: promptedCredentials.domain ?? "" }
+            : {}),
+          ...(choices?.quality && choices.quality !== "auto"
+            ? { quality: choices.quality }
+            : {}),
+          ...(choices?.sound === false ? { sound: false } : {}),
+          ...rustdeskParams(rustdesk),
+          ...gatewayParams(gateway),
+          ...(h264 ? { h264: true } : {}),
+        },
+      );
+    let response = await ask();
+    // The host is being woken; the server says when it is up or gives up.
+    while (response.data.waking && !wake?.stale()) {
+      wake?.onWaking();
+      await new Promise((resolve) => setTimeout(resolve, WAKE_POLL_MS));
+      if (wake?.stale()) break;
+      response = await ask();
+    }
     return response.data;
   } catch (error) {
     throw apiError(error, "get a connection token");
@@ -254,7 +266,7 @@ export async function getGuacdStatus(
   options: {
     probe?: boolean;
     hostId?: number;
-    protocol?: "rdp" | "vnc" | "ard" | "telnet";
+    protocol?: Protocol;
     syncId?: string | null;
   } = {},
 ): Promise<RemoteDesktopStatus> {
@@ -301,18 +313,36 @@ export async function nativeRdpAvailable(): Promise<boolean> {
   }
 }
 
+interface NativeRdpResult {
+  success: boolean;
+  error?: string;
+  signInAs?: string;
+  /** It needed a .rdp file, so Windows warns about it. */
+  file?: boolean;
+}
+
 /** Always the embedded backend: it is the one that can reach Electron. */
 export async function openNativeRdp(request: {
+  /** Lets the backend say no when the host has to be recorded. */
+  hostId?: number;
   host: string;
   port?: number;
   username?: string;
   domain?: string;
-}): Promise<{ success: boolean; error?: string }> {
-  const response = await guacamoleApi("local").post<{
-    success: boolean;
-    error?: string;
-  }>("/native-rdp", request);
-  return response.data;
+  settings?: Record<string, unknown>;
+}): Promise<NativeRdpResult> {
+  try {
+    const response = await guacamoleApi("local").post<NativeRdpResult>(
+      "/native-rdp",
+      request,
+    );
+    return response.data;
+  } catch (error) {
+    const failure = apiError(error, "open the native client");
+    const refused = recordingRefusal(failure);
+    if (refused) return { success: false, error: refused };
+    throw failure;
+  }
 }
 
 let localEngine: Promise<boolean> | null = null;

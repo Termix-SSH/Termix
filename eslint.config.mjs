@@ -47,6 +47,21 @@ export default tseslint.config([
     },
   },
   {
+    // Built once into a bundle, never hot reloaded.
+    files: ["phone-frames/**/*.tsx"],
+    rules: { "react-refresh/only-export-components": "off" },
+  },
+  {
+    // Split a file by what it does before it gets this long.
+    files: ["src/backend/**/*.ts", "src/ui/**/*.{ts,tsx}"],
+    ignores: [
+      "src/backend/tests/**",
+      "src/backend/database/db/schema.pg.ts",
+      "src/backend/database/db/schema.mysql.ts",
+    ],
+    rules: { "max-lines": ["error", 1500] },
+  },
+  {
     // MySQL has no RETURNING clause, and drizzle's mysql-core does not expose
     // the method at all. A bare .returning() is a TypeError there, not a bad
     // query, and it only fails on the engine no test in this repo runs against.

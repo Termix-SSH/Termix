@@ -15,7 +15,7 @@ import { Switch } from "@/components/switch";
 import { Textarea } from "@/components/textarea";
 import { withPluginContext } from "@/plugin-host/scope";
 import { RequiredLabel } from "../sso/RequiredLabel";
-import { errorMessage } from "../sso/sso-api";
+import { anyErrorMessage } from "@/lib/error-message";
 import {
   ldapApi,
   testMessage,
@@ -198,7 +198,7 @@ function DirectoryFormView({
     try {
       setResult(await ldapApi.test({ id: directory?.id, config: config() }));
     } catch (failure) {
-      setError(errorMessage(failure, t("test.failed")));
+      setError(anyErrorMessage(failure, t("test.failed")));
     } finally {
       setBusy(null);
     }
@@ -215,7 +215,7 @@ function DirectoryFormView({
       onSaved();
       onClose();
     } catch (failure) {
-      setError(errorMessage(failure, t("providers.saveFailed")));
+      setError(anyErrorMessage(failure, t("providers.saveFailed")));
       setBusy(null);
     }
   };

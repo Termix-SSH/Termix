@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 import {
   deleteServerTheme,
@@ -22,11 +23,11 @@ interface LookState {
 
 let state: LookState = { loaded: false, response: null };
 let request: Promise<LookResponse | null> | null = null;
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 function setState(next: LookState) {
   state = next;
-  for (const listener of listeners) listener();
+  listeners.emit();
 }
 
 /**
@@ -84,15 +85,8 @@ export function getLookState(): LookState {
   return state;
 }
 
-function subscribeLook(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
 export function useLookState(): LookState {
-  return useSyncExternalStore(subscribeLook, getLookState, getLookState);
+  return useSyncExternalStore(listeners.subscribe, getLookState, getLookState);
 }
 
 function patchResponse(patch: Partial<LookResponse>) {

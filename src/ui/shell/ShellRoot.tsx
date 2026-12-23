@@ -1,4 +1,4 @@
-import { useLayoutEffect } from "react";
+import { lazy, Suspense, useLayoutEffect } from "react";
 import { attachAccountJobs } from "@/jobs";
 import { loadLayout } from "@/shell/layout/use-layout";
 import { isElectron } from "@/lib/electron";
@@ -14,6 +14,9 @@ import { ShellLayout } from "@/shell/ShellLayout";
 import { ShellControllerProvider } from "@/shell/controller/ShellControllerProvider";
 import { FrameStateSync } from "@/plugin-host/frames/FrameStateSync";
 import { StepUpPromptHost } from "@/auth/StepUpPrompt";
+import { IdleSignOut } from "@/auth/IdleSignOut";
+
+const AppLockLook = lazy(() => import("@/shell/AppLockLook"));
 
 /**
  * The signed-in app: the shell's state, the shell itself, every tab's
@@ -38,9 +41,15 @@ export function ShellRoot({
         <FirstRun />
         <SafeModeNotice />
         <StepUpPromptHost />
+        <IdleSignOut onSignOut={() => onLogout({ manual: true })} />
         <BetaFeedbackAsk />
         {isElectron() && <DesktopUpdateToasts />}
         {isElectron() && <DesktopTrayNotice />}
+        {isElectron() && (
+          <Suspense fallback={null}>
+            <AppLockLook />
+          </Suspense>
+        )}
       </ShellControllerProvider>
     </ServerStatusProvider>
   );

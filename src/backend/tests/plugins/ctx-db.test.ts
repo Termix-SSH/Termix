@@ -37,7 +37,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
   }),
 }));
 
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     auditEntries.push(entry);
   },
@@ -48,7 +48,7 @@ vi.mock("../../database/db/index.js", () => ({
 }));
 
 const saves: string[] = [];
-vi.mock("../../utils/database-save-trigger.js", () => ({
+vi.mock("../../database/database-save-trigger.js", () => ({
   DatabaseSaveTrigger: {
     forceSave: async (reason: string) => {
       saves.push(reason);

@@ -1,5 +1,4 @@
 import type { Express } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { promisifySftpChmod } from "./sftp-promisify.js";
 import {
   execChannel,
@@ -11,9 +10,10 @@ import { buildTransferCommand } from "./operation-commands.js";
 import { trimEnd } from "./trim.js";
 import { sendRemoteFailure } from "./error-message.js";
 import { escapeSingleQuoted } from "../../../types/shell-quote.js";
+import type { FeatureContext } from "../types.js";
 
 type FileActionRoutesDeps = {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   sshSessions: Record<string, SSHSession>;
   scheduleSessionCleanup: (sessionId: string) => void;
   verifySessionOwnership: (session: SSHSession, userId: string) => boolean;
@@ -397,7 +397,7 @@ export function registerFileActionRoutes(
       }
     }
     const escapedPath = escapeSingleQuoted(path);
-    const command = `chmod ${octalPerms} -- '${escapedPath}' && echo "SUCCESS"`;
+    const command = `chmod -- ${octalPerms} '${escapedPath}' && echo "SUCCESS"`;
 
     ctx.log.info(
       `Changing file permissions: ${sessionId} (${path}, permissions=${octalPerms})`,

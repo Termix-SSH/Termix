@@ -7,6 +7,7 @@ import { ToolStatus } from "@/shell/frame/ToolStatus";
 import { ConnectionLogProvider } from "@/ssh/connection-log/ConnectionLogContext";
 import { BrowserSignInDialog } from "@/ssh/dialogs/BrowserSignInDialog";
 import { PassphraseDialog } from "@/ssh/dialogs/PassphraseDialog";
+import { ConnectVerifyPrompt } from "@/auth/StepUpPrompt";
 import { SSHAuthDialog } from "@/ssh/dialogs/SSHAuthDialog";
 import { TOTPDialog } from "@/ssh/dialogs/TOTPDialog";
 import { useDockerApi } from "./docker-api";
@@ -17,6 +18,7 @@ import {
   type ContainerPageTab,
 } from "./containers/ContainersView";
 import { ResourcesView } from "./resources/ResourcesView";
+import { useRollbacks } from "./rollback";
 import { StacksView } from "./stacks/StacksView";
 import {
   dockerEnabled,
@@ -31,6 +33,15 @@ import {
   useDockerConnection,
   type DockerConnection,
 } from "./use-docker-connection";
+
+const CreateContainerPage = React.lazy(() =>
+  import("./create/CreateContainerPage").then((m) => ({
+    default: m.CreateContainerPage,
+  })),
+);
+const DiskView = React.lazy(() =>
+  import("./disk/DiskView").then((m) => ({ default: m.DiskView })),
+);
 
 export interface DockerScreenProps {
   host?: DockerHost;
@@ -106,6 +117,12 @@ function Prompts({
         onCancel={connection.cancel}
         hostInfo={hostInfo}
       />
+      {connection.askFactor && (
+        <ConnectVerifyPrompt
+          onVerified={connection.factorVerified}
+          onCancel={connection.cancel}
+        />
+      )}
       <SSHAuthDialog
         isOpen={connection.auth !== null}
         reason={connection.auth ?? "no_keyboard"}
@@ -165,8 +182,12 @@ function DockerScreenInner({
   }, [stacksOn, view]);
   const [open, setOpen] = React.useState<{
     id: string;
+    name: string;
     tab: ContainerPageTab;
   } | null>(null);
+  const [creating, setCreating] = React.useState<{ image?: string } | null>(
+    null,
+  );
 
   const [containers, setContainers] = React.useState<DockerContainer[]>([]);
   const [loaded, setLoaded] = React.useState(false);
@@ -175,6 +196,7 @@ function DockerScreenInner({
     setContainers([]);
     setLoaded(false);
     setOpen(null);
+    setCreating(null);
     signature.current = "";
   }, [current?.id]);
 
@@ -198,7 +220,16 @@ function DockerScreenInner({
     ready && isVisible,
   );
   const refresh = React.useCallback(() => void load().catch(() => {}), [load]);
-  const updates = useUpdateChecker(sessionId, ready && isVisible, refresh);
+  // An update or going back changes what is kept, so both are read again.
+  const reloadRollbacks = React.useRef(() => {});
+  const changed = React.useCallback(() => {
+    refresh();
+    reloadRollbacks.current();
+  }, [refresh]);
+  const rollbacks = useRollbacks(sessionId, ready && isVisible, refresh);
+  reloadRollbacks.current = rollbacks.reload;
+  const updates = useUpdateChecker(sessionId, ready && isVisible, changed);
+  const features = validation?.features;
 
   // Opens the container a host tree asked for once the list has loaded.
   // A new focus object asks again, even for the same container.
@@ -210,7 +241,7 @@ function DockerScreenInner({
     );
     if (!match) return;
     setView("containers");
-    setOpen({ id: match.id, tab: "logs" });
+    setOpen({ id: match.id, name: match.name, tab: "logs" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focus, loaded]);
 
@@ -278,6 +309,7 @@ function DockerScreenInner({
           nextRetryInMs={retry.nextRetryInMs}
           onManualRetry={retry.retryNow}
           onEditHost={onEditHost}
+          hostId={current.id}
           onClose={onClose ?? undefined}
         />
         {prompts}
@@ -294,10 +326,16 @@ function DockerScreenInner({
         setOpen(null);
       }}
       stacks={stacksOn}
+      disk={!!features?.diskUse}
     />
   );
+  // An update or going back makes the container again under a new id.
   const openContainer = open
-    ? containers.find((container) => container.id === open.id)
+    ? (containers.find((container) => container.id === open.id) ??
+      containers.find((container) => container.name === open.name))
+    : undefined;
+  const create = features?.create
+    ? (image?: string) => setCreating({ image })
     : undefined;
 
   return (
@@ -314,7 +352,21 @@ function DockerScreenInner({
           : t("card.counts", { running, stopped: containers.length - running })}
       </ToolStatus>
       <UpdatesProvider value={updates.value}>
-        {view === "containers" && open ? (
+        {creating ? (
+          <React.Suspense fallback={null}>
+            <CreateContainerPage
+              sessionId={sessionId}
+              runtime={validation?.runtime ?? "docker"}
+              image={creating.image}
+              onCancel={() => setCreating(null)}
+              onDone={() => {
+                setCreating(null);
+                setView("containers");
+                refresh();
+              }}
+            />
+          </React.Suspense>
+        ) : view === "containers" && open ? (
           <ContainerPage
             sessionId={sessionId}
             container={openContainer}
@@ -323,6 +375,8 @@ function DockerScreenInner({
             onTab={(tab) => setOpen({ ...open, tab })}
             onBack={() => setOpen(null)}
             onRefresh={refresh}
+            rollbacks={rollbacks}
+            canRestartPolicy={!!features?.restartPolicy}
           />
         ) : view === "containers" ? (
           <ContainersView
@@ -331,12 +385,25 @@ function DockerScreenInner({
             containers={containers}
             loaded={loaded}
             onRefresh={refresh}
-            onOpen={(container, tab) => setOpen({ id: container.id, tab })}
+            onOpen={(container, tab) =>
+              setOpen({ id: container.id, name: container.name, tab })
+            }
+            onCreate={create}
+            rollbacks={rollbacks}
           />
         ) : view === "stacks" ? (
           <StacksView sessionId={sessionId} host={current} nav={viewTabs} />
+        ) : view === "disk" ? (
+          <React.Suspense fallback={null}>
+            <DiskView sessionId={sessionId} nav={viewTabs} />
+          </React.Suspense>
         ) : (
-          <ResourcesView sessionId={sessionId} section={view} nav={viewTabs} />
+          <ResourcesView
+            sessionId={sessionId}
+            section={view}
+            nav={viewTabs}
+            onCreateContainer={create}
+          />
         )}
       </UpdatesProvider>
       {prompts}

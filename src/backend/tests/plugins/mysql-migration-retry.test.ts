@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const runStatement = vi.fn();
-vi.mock("../../utils/crypto-migration/raw-rows.js", () => ({ runStatement }));
-vi.mock("../../utils/logger.js", () => {
+vi.mock("../../crypto/migration/raw-rows.js", () => ({ runStatement }));
+vi.mock("../../logging/logger.js", () => {
   const logger = {
     info: vi.fn(),
     warn: vi.fn(),

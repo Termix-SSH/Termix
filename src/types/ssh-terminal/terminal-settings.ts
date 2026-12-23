@@ -45,6 +45,7 @@ export type BellStyle = "none" | "sound" | "visual" | "both";
 export type FastScrollModifier = "alt" | "ctrl" | "shift";
 export type BackspaceMode = "normal" | "control-h";
 type HostLocalEcho = "default" | "off" | "auto" | "on";
+export type ShellIntegration = "off" | "auto";
 type HostLinkClickBehavior = "default" | "confirm" | "direct" | "modifier";
 
 /** How a terminal looks. Each value follows the host defaults unless the host sets it. */
@@ -80,6 +81,10 @@ export interface TerminalBehavior {
   autoTmux: boolean;
   /** With one tmux session, ask instead of attaching, so a new one can start. */
   autoTmuxAskWhenOne: boolean;
+  /** Teach a new shell to mark its commands and folder. */
+  shellIntegration: ShellIntegration;
+  /** Show messages programs send with OSC 9, 99 and 777. */
+  programNotifications: boolean;
   useSSHTitle: boolean;
   syntaxHighlighting: boolean;
   syntaxHighlightingOptions: SyntaxHighlightingOptions;
@@ -132,6 +137,8 @@ const BEHAVIOR_KEYS = [
   "moshCommand",
   "autoTmux",
   "autoTmuxAskWhenOne",
+  "shellIntegration",
+  "programNotifications",
   "useSSHTitle",
   "syntaxHighlighting",
   "syntaxHighlightingOptions",
@@ -189,6 +196,8 @@ export const DEFAULT_BEHAVIOR: TerminalBehavior = {
   moshCommand: "",
   autoTmux: false,
   autoTmuxAskWhenOne: false,
+  shellIntegration: "off",
+  programNotifications: true,
   useSSHTitle: false,
   syntaxHighlighting: true,
   syntaxHighlightingOptions: DEFAULT_SYNTAX_HIGHLIGHTING,
@@ -251,6 +260,7 @@ const ENUMS: Record<string, readonly string[]> = {
   fastScrollModifier: ["alt", "ctrl", "shift"],
   backspaceMode: ["normal", "control-h"],
   linkClickBehavior: ["default", "confirm", "direct", "modifier"],
+  shellIntegration: ["off", "auto"],
   localEcho: ["default", "off", "auto", "on"],
 };
 

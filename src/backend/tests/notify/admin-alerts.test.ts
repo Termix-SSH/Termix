@@ -16,8 +16,8 @@ import {
   startAdminAlerts,
   stopAdminAlerts,
 } from "../../notify/admin-alerts.js";
-import { emitAuditEntry } from "../../utils/audit-hooks.js";
-import type { AuditHookEntry } from "../../utils/audit-hooks.js";
+import { emitAuditEntry } from "../../audit/audit-hooks.js";
+import type { AuditHookEntry } from "../../audit/audit-hooks.js";
 
 function entry(over: Partial<AuditHookEntry>): AuditHookEntry {
   return {
@@ -45,6 +45,9 @@ describe("admin alerts", () => {
     ["create_role", "alice created the role bob"],
     ["update_role", "alice changed the role bob"],
     ["assign_role", "alice gave the role bob to a user (null)"],
+    ["create_server_backup", "alice made a full backup of the server (bob)"],
+    ["download_server_backup", "alice downloaded the server backup bob"],
+    ["delete_server_backup", "alice deleted the server backup bob"],
     ["install_plugin", "alice installed the plugin bob"],
     ["update_plugin", "alice updated the plugin bob"],
     ["enable_plugin", "alice turned on the plugin bob"],
@@ -53,6 +56,17 @@ describe("admin alerts", () => {
     expect(
       await describeAuditEntry(entry({ action, resourceName: "bob" })),
     ).toBe(text);
+  });
+
+  it("says from when a restored backup is", async () => {
+    expect(
+      await describeAuditEntry(
+        entry({
+          action: "restore_server_backup",
+          details: JSON.stringify({ createdAt: "2026-12-01T10:00:00.000Z" }),
+        }),
+      ),
+    ).toBe("The server was restored from a backup made on 2026-12-01");
   });
 
   it("names the capability a plugin was given", async () => {

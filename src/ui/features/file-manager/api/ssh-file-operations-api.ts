@@ -1,10 +1,12 @@
+import { isRemoteProtocol } from "../lib/file-protocol";
+import { asksForFactor } from "@/auth/StepUpPrompt";
 import { resolveConnectionOrigin } from "@/lib/connection-origin";
 import { createFrontendLogger } from "@/lib/frontend-logger";
 import axios from "axios";
 import { fileProtocol } from "../host-settings";
 import type { FileItem, SSHHost } from "../host-types";
 import { usernameFor } from "../lib/ask-username";
-import { getErrorMessage } from "../lib/error-message";
+import { getErrorMessage } from "@/lib/error-message";
 import {
   getCachedFileContent,
   invalidateCachedFileContent,
@@ -38,6 +40,8 @@ type ApiConnectionLog = {
 
 type ConnectErrorResponse = {
   error?: string;
+  requestTab?: string | null;
+  requestKind?: string;
   message?: string;
   connectionLogs?: ApiConnectionLog[];
   requires_totp?: boolean;
@@ -87,7 +91,6 @@ function triggerBlobDownload(blob: Blob, fileName: string): void {
 // SSH FILE OPERATIONS
 // ============================================================================
 
-const QUICK_FILE_PROTOCOLS = new Set(["ftp", "webdav", "smb"]);
 const quickLogins = new Map<string, QuickFilesLogin>();
 
 export interface QuickFilesLogin {
@@ -137,7 +140,7 @@ export async function connectSSH(
     await resolveConnectionOrigin({ connectionOrigin }),
   );
   let protocol: string | null = null;
-  if (quickLogin && QUICK_FILE_PROTOCOLS.has(quickLogin.protocol)) {
+  if (quickLogin && isRemoteProtocol(quickLogin.protocol)) {
     protocol = quickLogin.protocol;
   } else {
     try {
@@ -174,6 +177,14 @@ export async function connectSSH(
     );
     return response.data;
   } catch (error: unknown) {
+    if (
+      axios.isAxiosError<ConnectErrorResponse>(error) &&
+      asksForFactor(error.response?.data ?? {})
+    ) {
+      throw Object.assign(new Error(error.response?.data?.error), {
+        asksForFactor: true,
+      });
+    }
     if (
       axios.isAxiosError<ConnectErrorResponse>(error) &&
       error.response?.data?.connectionLogs
@@ -745,6 +756,9 @@ export async function ensureSSHSessionForHost(
 
     return { state: "ready", sessionId };
   } catch (err) {
+    // The files view asks for it.
+    if ((err as { asksForFactor?: boolean }).asksForFactor)
+      return { state: "auth_required", sessionId };
     const message = getErrorMessage(err, "Connection failed");
     return { state: "error", error: message };
   }

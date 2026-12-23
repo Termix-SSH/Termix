@@ -33,11 +33,13 @@ export const manifest: PluginManifest = {
   capabilities: [
     "hosts:read",
     "credentials:use",
+    "credentials:read",
     "ssh:connect",
     "network:serve",
     "ui:surface",
     "events:core",
     "kv:own",
+    "secrets:own",
     "notify:send",
     "users:impersonate",
     "operations:provide",

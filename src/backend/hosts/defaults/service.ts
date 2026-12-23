@@ -35,7 +35,7 @@ import {
   type HostLevels,
 } from "./resolve.js";
 import { canWriteSettingField } from "../../plugins/settings-access.js";
-import { hostSettingsPlugins } from "../../database/routes/host-plugin-settings.js";
+import { hostSettingsPlugins } from "../host-plugin-settings.js";
 
 export interface LevelChangeInput {
   set?: Record<string, unknown>;

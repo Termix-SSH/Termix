@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const state = vi.hoisted(() => ({ electron: false }));
+const state = vi.hoisted(() => ({
+  electron: false,
+  linked: null as string | null,
+}));
 const axiosMethods = vi.hoisted(() => ({
   get: vi.fn(),
   postForm: vi.fn(),
@@ -15,11 +18,15 @@ vi.mock("@/main-axios", () => ({
 }));
 vi.mock("@/lib/electron", () => ({ isElectron: () => state.electron }));
 vi.mock("@/lib/device-id", () => ({ getDeviceId: () => "device-1" }));
+vi.mock("@/lib/linked-server", () => ({
+  getLinkedServerUrl: async () => state.linked,
+}));
 vi.mock("@/lib/base-path", () => ({ getBasePath: () => "" }));
 
 import {
   createPluginApi,
   pluginFetch,
+  pluginHttpUrl,
   pluginWsUrl,
   setFrameTransport,
 } from "@/lib/plugin-transport";
@@ -35,6 +42,25 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   localStorage.clear();
+});
+
+describe("pluginHttpUrl", () => {
+  it("is on this server unless a linked one is asked for", async () => {
+    const here = "http://server:8080/plugin-api/remote-desktop/page";
+    expect(await pluginHttpUrl("remote-desktop", "/page")).toBe(here);
+    // Only the desktop app has linked servers.
+    expect(await pluginHttpUrl("remote-desktop", "/page", "remote")).toBe(here);
+  });
+
+  it("is on the linked server on the desktop", async () => {
+    state.electron = true;
+    state.linked = "https://termix.example/base/";
+    expect(await pluginHttpUrl("remote-desktop", "/page", "remote")).toBe(
+      "https://termix.example/base/plugin-api/remote-desktop/page",
+    );
+    state.linked = null;
+    expect(await pluginHttpUrl("remote-desktop", "/page", "remote")).toBeNull();
+  });
 });
 
 describe("pluginFetch", () => {
@@ -110,6 +136,19 @@ describe("pluginWsUrl in the browser", () => {
       `ws://${window.location.host}/plugin-ws/ssh-terminal/terminal`,
     );
     expect(target?.protocols).toEqual(["termix.jwt.ticket-1"]);
+  });
+
+  it("asks for no ticket when the address carries its own", async () => {
+    localStorage.setItem("jwt", "mine");
+    try {
+      const target = await pluginWsUrl("ssh-terminal", "/terminal", {
+        login: false,
+      });
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(target?.protocols).toEqual([]);
+    } finally {
+      localStorage.removeItem("jwt");
+    }
   });
 
   it("goes through the Vite proxy in dev on any port", async () => {

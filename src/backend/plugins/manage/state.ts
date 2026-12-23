@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import semver from "semver";
-import { pluginLogger } from "../../utils/logger.js";
+import { pluginLogger } from "../../logging/logger.js";
 import { mayRunInSafeMode } from "../safe-mode.js";
 import {
   activatePlugin,

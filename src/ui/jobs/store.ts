@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 import type {
   JobProgress,
@@ -57,7 +58,7 @@ export function createJobsStore(deps: {
   api: JobsApi;
 }) {
   const jobs = new Map<string, ClientJob>();
-  const listeners = new Set<() => void>();
+  const listeners = createListeners();
   const waiters = new Map<
     string,
     Set<{ resolve: () => void; reject: (reason: Error) => void }>
@@ -82,7 +83,7 @@ export function createJobsStore(deps: {
     snapshot = [...jobs.values()].sort((a, b) =>
       b.startedAt.localeCompare(a.startedAt),
     );
-    for (const listener of listeners) listener();
+    listeners.emit();
   };
 
   const merge = (list: PublicJob[], replace: boolean) => {
@@ -280,12 +281,7 @@ export function createJobsStore(deps: {
       );
     },
 
-    subscribe(listener: () => void): () => void {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
+    subscribe: listeners.subscribe,
 
     list: (): ClientJob[] => snapshot,
   };

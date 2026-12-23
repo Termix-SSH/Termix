@@ -1,6 +1,8 @@
 import type { Client, ConnectConfig } from "ssh2";
 import type { PluginSchedule } from "../../plugins/sdk/backend.js";
-import type { MetricsLogger } from "./log.js";
+import type { MetricsNeeds } from "./widgets/facts.js";
+import { type FeatureLogger } from "../shared/logger.js";
+import { endQuietly } from "../../utils/end-quietly.js";
 
 /** A connection a person opened from the tab, reused by polling. */
 interface MetricsSession {
@@ -32,6 +34,7 @@ export interface MetricsViewer {
   sessionId: string;
   userId: string;
   hostId: number;
+  needs: MetricsNeeds;
   lastHeartbeat: number;
 }
 
@@ -41,14 +44,6 @@ export function sessionKey(hostId: number, userId: string): string {
   return `${userId}:${hostId}`;
 }
 
-function endQuietly(client: Client): void {
-  try {
-    client.end();
-  } catch {
-    // expected
-  }
-}
-
 /** Interactive connections, owned by one activation of the plugin. */
 export class MetricsSessions {
   private readonly sessions = new Map<string, MetricsSession>();
@@ -56,7 +51,7 @@ export class MetricsSessions {
 
   constructor(
     private readonly schedule: PluginSchedule,
-    private readonly log: MetricsLogger,
+    private readonly log: FeatureLogger,
   ) {}
 
   get(key: string): MetricsSession | undefined {

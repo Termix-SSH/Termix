@@ -8,7 +8,9 @@ import {
   DropdownMenuSubTrigger,
 } from "@/components/dropdown-menu";
 
-import type { ToolEntry } from "./tool-entries";
+import { useTranslation } from "@/app-api";
+import { buildToolEntries, type ToolEntry } from "./tool-entries";
+
 function Item({ entry }: { entry: ToolEntry }) {
   return (
     <DropdownMenuItem onSelect={entry.run}>
@@ -57,5 +59,19 @@ export function ToolsMenuItems({
         </>
       )}
     </>
+  );
+}
+
+/**
+ * One terminal's tools. Built when its menu opens, so they show what the
+ * session can do by then.
+ */
+export function SessionTools(session: Parameters<typeof buildToolEntries>[1]) {
+  const { t } = useTranslation();
+  return (
+    <ToolsMenuItems
+      entries={buildToolEntries(t, session)}
+      sendKeyLabel={t("terminalTools.keys.title")}
+    />
   );
 }

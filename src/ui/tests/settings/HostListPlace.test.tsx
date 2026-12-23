@@ -17,15 +17,12 @@ vi.mock("@/contexts/UiPreferencesContext", async (importOriginal) => ({
 }));
 
 const hostUpdate = vi.fn();
-vi.mock(
-  "@/features/classic-layout/sidebar/tree/hooks/useHostSidebarPreferences",
-  () => ({
-    useHostSidebarPreferences: () => ({
-      preferences: defaultHostSidebarPreferences(),
-      update: hostUpdate,
-    }),
+vi.mock("@/sidebar/tree/hooks/useHostSidebarPreferences", () => ({
+  useHostSidebarPreferences: () => ({
+    preferences: defaultHostSidebarPreferences(),
+    update: hostUpdate,
   }),
-);
+}));
 
 import HostListPlace from "@/settings/you/HostListPlace";
 

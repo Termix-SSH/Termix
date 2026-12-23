@@ -117,6 +117,7 @@ describe("isServerOwnedSetting", () => {
     "create-recording-path",
     "typescript-path",
     "sftp-private-key-path",
+    "termix-h264",
   ])("keeps %s for the server", (key) => {
     expect(isServerOwnedSetting(key)).toBe(true);
   });

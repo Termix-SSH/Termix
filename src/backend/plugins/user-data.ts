@@ -10,10 +10,7 @@ import { sql } from "drizzle-orm";
 import { columnName, createTableSql } from "@termix-ssh/plugin-sdk/ddl";
 import { prefixedTableName } from "@termix-ssh/plugin-sdk/db";
 import type { PluginTableDefinition } from "@termix-ssh/plugin-sdk/db";
-import {
-  runStatement,
-  selectRows,
-} from "../utils/crypto-migration/raw-rows.js";
+import { runStatement, selectRows } from "../crypto/migration/raw-rows.js";
 import { listAllTables } from "./data.js";
 
 interface UserOwnedTable {

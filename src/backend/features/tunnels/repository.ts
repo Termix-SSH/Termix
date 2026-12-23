@@ -1,5 +1,5 @@
 import { and, asc, eq, ne } from "drizzle-orm";
-import type { PluginDatabase } from "../../plugins/sdk/backend.js";
+import type { FeatureDatabase, FeatureTable } from "../types.js";
 
 export interface PresetRecord {
   id: number;
@@ -21,13 +21,6 @@ interface PresetCreateInput {
 
 type PresetUpdateInput = Partial<PresetCreateInput>;
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-// The table comes from ctx.db.define, which the SDK hands back untyped, and
-// the drizzle handle is the server's own. Typed at this module's edge instead.
-type Table = any;
-type Drizzle = any;
-/* eslint-enable @typescript-eslint/no-explicit-any */
-
 export type PresetRepository = ReturnType<typeof createPresetRepository>;
 
 /**
@@ -37,27 +30,28 @@ export type PresetRepository = ReturnType<typeof createPresetRepository>;
  * back as the newest row for that user and name, which the name check before
  * every insert keeps unique.
  */
-export function createPresetRepository(db: PluginDatabase, table: Table) {
-  const client = () => db.client<Drizzle>();
-
+export function createPresetRepository(
+  db: FeatureDatabase,
+  table: FeatureTable<PresetRecord>,
+) {
   async function findByIdForUser(
     userId: string,
     id: number,
   ): Promise<PresetRecord | null> {
-    const drizzle = await client();
+    const drizzle = db.client();
     const rows = await drizzle
       .select()
       .from(table)
       .where(and(eq(table.id, id), eq(table.userId, userId)))
       .limit(1);
-    return (rows[0] as PresetRecord) ?? null;
+    return rows[0] ?? null;
   }
 
   return {
     findByIdForUser,
 
     async listByUserId(userId: string): Promise<PresetRecord[]> {
-      const drizzle = await client();
+      const drizzle = db.client();
       return drizzle
         .select()
         .from(table)
@@ -70,7 +64,7 @@ export function createPresetRepository(db: PluginDatabase, table: Table) {
       name: string,
       excludingId?: number,
     ): Promise<boolean> {
-      const drizzle = await client();
+      const drizzle = db.client();
       const conditions = [eq(table.userId, userId), eq(table.name, name)];
       if (excludingId !== undefined) conditions.push(ne(table.id, excludingId));
       const rows = await drizzle
@@ -86,7 +80,7 @@ export function createPresetRepository(db: PluginDatabase, table: Table) {
       input: PresetCreateInput,
       now = new Date().toISOString(),
     ): Promise<PresetRecord> {
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle.insert(table).values({
         userId,
         name: input.name,
@@ -102,7 +96,7 @@ export function createPresetRepository(db: PluginDatabase, table: Table) {
         .from(table)
         .where(and(eq(table.userId, userId), eq(table.name, input.name)))
         .limit(1);
-      return rows[0] as PresetRecord;
+      return rows[0];
     },
 
     async updateForUser(
@@ -111,7 +105,7 @@ export function createPresetRepository(db: PluginDatabase, table: Table) {
       updates: PresetUpdateInput,
       now = new Date().toISOString(),
     ): Promise<PresetRecord | null> {
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle
         .update(table)
         .set({ ...updates, updatedAt: now })
@@ -122,7 +116,7 @@ export function createPresetRepository(db: PluginDatabase, table: Table) {
 
     async deleteForUser(userId: string, id: number): Promise<boolean> {
       if (!(await findByIdForUser(userId, id))) return false;
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle
         .delete(table)
         .where(and(eq(table.id, id), eq(table.userId, userId)));

@@ -1,6 +1,7 @@
 import { SubPage } from "@/components/sub-page";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
+import { parseServerTime } from "@/lib/server-time";
 import { toast } from "sonner";
 import { Badge } from "@/components/badge";
 import { Button, IconButton } from "@/components/button";
@@ -23,10 +24,12 @@ import {
 import type { Host } from "@/types/ui-types";
 import { hasUserAdminApi } from "../../user-admin-api";
 import { Block, Muted, PlaceBody } from "../../parts";
+import { LoginHistory } from "../LoginHistory";
 import { AccessReview } from "./AccessReview";
 import { UserAccount } from "./UserAccount";
 import { UserData } from "./UserData";
-import { apiErrorMessage, type AdminUser } from "./shared";
+import { type AdminUser } from "./shared";
+import { apiErrorMessage } from "@/lib/error-message";
 
 type Session = Awaited<ReturnType<typeof getSessions>>["sessions"][number];
 
@@ -85,7 +88,9 @@ function UserSessions({ user }: { user: AdminUser }) {
             key={session.id}
             icon={<DeviceDesktopIcon />}
             title={session.deviceInfo}
-            detail={t("admin.sessionActive", { time: session.lastActiveAt })}
+            detail={t("admin.sessionActive", {
+              time: parseServerTime(session.lastActiveAt).toLocaleString(),
+            })}
             menu={[
               {
                 id: "revoke",
@@ -295,7 +300,15 @@ export function UserPage({
         {PluginView && (unlocked ? <PluginView user={user} /> : locked)}
         {tab === "access" && <AccessReview roles={roles} userId={user.id} />}
         {canManageSessions && tab === "sessions" && (
-          <UserSessions user={user} />
+          <>
+            <UserSessions user={user} />
+            <Block
+              title={t("settings.account.loginHistory")}
+              description={t("settings.account.loginHistoryHint")}
+            >
+              <LoginHistory userId={user.id} />
+            </Block>
+          </>
         )}
         {canManage && tab === "danger" && (
           <DeleteUser user={user} isAdmin={isAdmin} onDeleted={onDeleted} />

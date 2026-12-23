@@ -72,8 +72,7 @@ describe("terminal socket with a login behind a locked vault", () => {
         broadcast: vi.fn(),
       } as never,
       getTmux: async () => null,
-      getSharing: async () => null,
-      getGuests: async () => null,
+      admitViewer: async () => null,
     } as never);
 
     const ws = new FakeSocket();

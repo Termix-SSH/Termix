@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/empty-state";
 import {
   ContainerIcon,
   CopyIcon,
+  HistoryIcon,
   ListUnorderedIcon,
   PauseIcon,
   PlayIcon,
@@ -29,6 +30,7 @@ import { copyToClipboard } from "@/lib/clipboard";
 import { useDockerApi } from "../docker-api";
 import type { DockerContainer, DockerStats } from "../types";
 import { UpdateBadge, useUpdates } from "../updates";
+import type { Rollbacks } from "../rollback";
 import { containerName, useContainerActions } from "./use-container-actions";
 import { ContainerStateBadge } from "./ContainerStateBadge";
 
@@ -63,7 +65,12 @@ export function ContainersView({
   loaded,
   onRefresh,
   onOpen,
+  onCreate,
+  rollbacks,
 }: {
+  /** Missing where the host can't make containers. */
+  onCreate?: () => void;
+  rollbacks: Rollbacks;
   nav: React.ReactNode;
   sessionId: string;
   containers: DockerContainer[];
@@ -156,6 +163,17 @@ export function ContainersView({
         disabled: !running && !paused,
         onSelect: () => void run(container, paused ? "unpause" : "pause"),
       },
+      ...(rollbacks.of(containerName(container))
+        ? [
+            {
+              id: "go-back",
+              label: t("docker.rollback.goBack"),
+              icon: <HistoryIcon />,
+              disabled: rollbacks.busy !== null,
+              onSelect: () => void rollbacks.restore(containerName(container)),
+            },
+          ]
+        : []),
       ...(update
         ? [
             {
@@ -329,24 +347,36 @@ export function ContainersView({
       )}
     />
   );
+  const updateParts = outdated.length > 0 && (
+    <>
+      <span className="text-small text-fg-dim whitespace-nowrap">
+        {t("docker.updates.available", { count: outdated.length })}
+      </span>
+      <Button
+        disabled={updates.updating.size > 0}
+        onClick={() => updates.updateAll(outdated)}
+      >
+        {t("docker.updates.updateAll")}
+      </Button>
+    </>
+  );
   return (
     <TableLayout
-      actions={nav}
+      actions={
+        <>
+          {nav}
+          {onCreate && (
+            <Button variant="primary" onClick={() => onCreate()}>
+              {t("docker.create.title")}
+            </Button>
+          )}
+        </>
+      }
+      // On a phone the row is too narrow for these beside the search.
+      band={isMobile ? updateParts || undefined : undefined}
       end={
         <>
-          {outdated.length > 0 && (
-            <>
-              <span className="text-small text-fg-dim whitespace-nowrap">
-                {t("docker.updates.available", { count: outdated.length })}
-              </span>
-              <Button
-                disabled={updates.updating.size > 0}
-                onClick={() => updates.updateAll(outdated)}
-              >
-                {t("docker.updates.updateAll")}
-              </Button>
-            </>
-          )}
+          {!isMobile && updateParts}
           <IconButton
             label={t("docker.updates.check")}
             disabled={updates.checking}

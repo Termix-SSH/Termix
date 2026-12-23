@@ -33,7 +33,6 @@ function setup(result: Record<string, unknown>) {
   render(
     <FileImportView
       api={api as never}
-      kind="json"
       overwrite={false}
       onClose={onClose}
       onImported={onImported}

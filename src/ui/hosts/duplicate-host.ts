@@ -1,3 +1,4 @@
+import { hostsChanged } from "@/lib/change-events";
 import type { Host } from "@/types/ui-types";
 import type { SSHHostData } from "@/types";
 import { updatePluginHostSettings } from "@/api/plugins-api";
@@ -16,6 +17,7 @@ export async function duplicateHost(
       folder: host.folder,
       parentHostId: host.parentHostId ? Number(host.parentHostId) : null,
       tags: host.tags ?? [],
+      customFields: host.customFields ?? [],
       pin: host.pin ?? false,
       notes: host.notes,
       // Key material is never sent to the frontend, so a cloned key-auth
@@ -73,7 +75,7 @@ export async function duplicateHost(
         fields,
       ).catch(() => {});
     }
-    window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
+    hostsChanged.notify();
     toast.success(t("hosts.duplicatedHost", { name: host.name }));
   } catch {
     toast.error(t("hosts.failedToDuplicateHost"));

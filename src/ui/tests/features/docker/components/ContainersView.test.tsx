@@ -11,6 +11,15 @@ vi.mock("@/features/docker/docker-api", () => ({
 
 import { ContainersView } from "@/features/docker/containers/ContainersView";
 import type { DockerContainer } from "@/features/docker/types";
+import type { Rollbacks } from "@/features/docker/rollback";
+
+const rollbacks: Rollbacks = {
+  of: () => undefined,
+  busy: null,
+  reload: () => {},
+  restore: vi.fn(async () => {}),
+  forget: async () => {},
+};
 
 const make = (name: string, state: string) =>
   ({
@@ -34,6 +43,7 @@ function view(onOpen = vi.fn(), onRefresh = vi.fn()) {
       loaded
       onRefresh={onRefresh}
       onOpen={onOpen}
+      rollbacks={rollbacks}
     />,
   );
 }
@@ -68,5 +78,27 @@ describe("ContainersView", () => {
       expect.objectContaining({ id: "web-id" }),
       "logs",
     );
+  });
+});
+
+describe("the New container button", () => {
+  it("asks for an empty form, not one named after the click", () => {
+    const onCreate = vi.fn();
+    render(
+      <ContainersView
+        nav={null}
+        sessionId="s1"
+        containers={containers}
+        loaded
+        onRefresh={vi.fn()}
+        onOpen={vi.fn()}
+        onCreate={onCreate}
+        rollbacks={rollbacks}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "docker.create.title" }),
+    );
+    expect(onCreate).toHaveBeenCalledWith();
   });
 });

@@ -1,13 +1,13 @@
 import crypto from "node:crypto";
 import express from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import { devices, siteHosts, sites, webAccounts } from "./tables.js";
-import { createDeviceStore } from "./devices.js";
+import { createDeviceStore, type DeviceRow } from "./devices.js";
 import { createServerRouter } from "./server-routes.js";
 import { createClientRouter } from "./client-routes.js";
-import { createAccountsRouter } from "./accounts-routes.js";
+import { createAccountsRouter, type WebAccountRow } from "./accounts-routes.js";
 import { EngineManager } from "./engines.js";
-import { createSites } from "./sites.js";
+import { createSites, type SiteHostRow, type SiteRow } from "./sites.js";
 import { createSitesRouter } from "./sites-routes.js";
 import { registerOperations } from "./operations.js";
 import { registerSiteTransport } from "./site-transport.js";
@@ -21,15 +21,15 @@ interface ActivateOptions {
 }
 
 export async function activate(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   options: ActivateOptions = {},
 ) {
   const host = ctx.sync.host;
   if (options.pluginWasOff) await ctx.settings.set("deviceSync", false);
-  const devicesTable = await ctx.db.define(devices);
-  const webTable = await ctx.db.define(webAccounts);
-  const sitesTable = await ctx.db.define(sites);
-  const siteHostsTable = await ctx.db.define(siteHosts);
+  const devicesTable = ctx.db.define<DeviceRow>(devices);
+  const webTable = ctx.db.define<WebAccountRow>(webAccounts);
+  const sitesTable = ctx.db.define<SiteRow>(sites);
+  const siteHostsTable = ctx.db.define<SiteHostRow>(siteHosts);
   const deviceStore = createDeviceStore(ctx, devicesTable);
 
   const log = {
@@ -58,10 +58,8 @@ export async function activate(
 
   const router = express.Router();
   router.use(createServerRouter(host, deviceStore, log));
-  // The plugin's own screens talk to the plugin API, the protocol stays on /sync.
-  // Routes go on ctx's router itself: in a plugin process a mounted sub-router
-  // would serve nothing.
-  const api = ctx.http.router<express.Router>();
+  // The app's own screens talk to /plugin-api/sync, the protocol stays on /sync.
+  const api = ctx.http.router();
   createAccountsRouter({ ctx, host, manager, webTable, log }, api);
   createSitesRouter(ctx, host, siteStore, log, api);
   registerSiteTransport(ctx, siteStore);

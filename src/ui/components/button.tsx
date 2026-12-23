@@ -20,21 +20,21 @@ const buttonVariants = cva(
     variants: {
       variant: {
         normal:
-          "line-box bg-hover text-fg hover:bg-primary aria-expanded:bg-primary aria-pressed:bg-selected aria-pressed:text-selected-fg aria-checked:bg-selected aria-checked:text-selected-fg",
+          "line-box bg-hover text-fg hover:bg-primary hover:text-primary-fg aria-expanded:bg-primary aria-expanded:text-primary-fg aria-pressed:bg-selected aria-pressed:text-selected-fg aria-checked:bg-selected aria-checked:text-selected-fg",
         primary:
-          "line-box bg-primary font-strong text-primary-fg hover:bg-selected hover:text-selected-fg aria-expanded:bg-selected aria-expanded:text-selected-fg",
+          "line-box bg-primary font-strong text-primary-fg disabled:text-primary-fg disabled:opacity-60 hover:bg-selected hover:text-selected-fg aria-expanded:bg-selected aria-expanded:text-selected-fg",
         danger:
           "line-box bg-content text-error hover:border-error hover:bg-error hover:text-content",
         ghost:
           "text-fg-dim hover:bg-hover hover:text-fg aria-expanded:bg-hover aria-expanded:text-fg aria-pressed:bg-selected aria-pressed:text-selected-fg",
-        link: "h-auto px-0 text-link hover:underline",
+        link: "text-link hover:underline",
         // Older names.
         default:
-          "line-box bg-primary font-strong text-primary-fg hover:bg-selected hover:text-selected-fg aria-expanded:bg-selected aria-expanded:text-selected-fg",
+          "line-box bg-primary font-strong text-primary-fg disabled:text-primary-fg disabled:opacity-60 hover:bg-selected hover:text-selected-fg aria-expanded:bg-selected aria-expanded:text-selected-fg",
         outline:
-          "line-box bg-hover text-fg hover:bg-primary aria-expanded:bg-primary",
+          "line-box bg-hover text-fg hover:bg-primary hover:text-primary-fg aria-expanded:bg-primary aria-expanded:text-primary-fg",
         secondary:
-          "line-box bg-hover text-fg hover:bg-primary aria-expanded:bg-primary",
+          "line-box bg-hover text-fg hover:bg-primary hover:text-primary-fg aria-expanded:bg-primary aria-expanded:text-primary-fg",
         destructive:
           "line-box bg-content text-error hover:border-error hover:bg-error hover:text-content",
       },
@@ -52,6 +52,8 @@ const buttonVariants = cva(
         "icon-lg": "size-control pointer-coarse:size-touch",
       },
     },
+    // After the size, whose height and padding a link does not have.
+    compoundVariants: [{ variant: "link", class: "h-auto px-0" }],
     defaultVariants: {
       variant: "normal",
       size: "normal",
@@ -250,6 +252,8 @@ function ButtonGroup<T extends string>(
       return;
     }
   };
+  // With nothing chosen yet, the first one takes the keyboard.
+  const chosen = items.some((item) => item.value === value);
   return (
     <div
       role={tabs ? "tablist" : "radiogroup"}
@@ -274,7 +278,7 @@ function ButtonGroup<T extends string>(
             aria-label={item.iconOnly ? item.label : undefined}
             title={item.iconOnly ? undefined : item.title}
             data-value={item.value}
-            tabIndex={active ? 0 : -1}
+            tabIndex={active || (!chosen && index === 0) ? 0 : -1}
             disabled={disabled || item.disabled}
             onClick={() => onChange(item.value)}
             onKeyDown={(event) => move(event, index)}
@@ -284,7 +288,7 @@ function ButtonGroup<T extends string>(
               index > 0 && "line-l",
               active
                 ? "bg-selected text-selected-fg"
-                : "text-fg-dim hover:bg-primary hover:text-fg",
+                : "text-fg-dim hover:bg-primary hover:text-primary-fg",
             )}
           >
             {item.icon}

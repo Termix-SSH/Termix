@@ -404,7 +404,7 @@ function watchBackend() {
   tsc = spawn(
     process.execPath,
     [
-      require.resolve("typescript/bin/tsc"),
+      path.join(root, "node_modules/@typescript/native/bin/tsc"),
       "-p",
       "tsconfig.node.json",
       "--watch",
@@ -708,6 +708,7 @@ async function main() {
 
   log("building the SDK");
   await run("npm", ["run", "build:sdk"]);
+  await run(process.execPath, ["scripts/build-phone-frames.mjs"]);
   log(
     localPlugins
       ? `staging plugins with local builds from ${localPlugins}`

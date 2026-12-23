@@ -20,6 +20,8 @@ class FakeView {
     loadURL: vi.fn().mockResolvedValue(undefined),
     isDestroyed: () => false,
     close: vi.fn(),
+    reload: vi.fn(),
+    navigationHistory: { canGoBack: vi.fn(() => true), goBack: vi.fn() },
   });
   setBounds = vi.fn();
   setVisible = vi.fn();
@@ -55,6 +57,7 @@ type FakeSession = EventEmitter & Record<string, ReturnType<typeof vi.fn>>;
 let sessions: Map<string, FakeSession>;
 let fromPartition: ReturnType<typeof vi.fn>;
 let log: ReturnType<typeof vi.fn>;
+let onLogin: ReturnType<typeof vi.fn>;
 let manager: ReturnType<typeof createEmbeddedViews>;
 
 function sessionOf(view: FakeView): FakeSession {
@@ -83,10 +86,12 @@ beforeEach(() => {
     return sessions.get(name);
   });
   log = vi.fn();
+  onLogin = vi.fn();
   manager = createEmbeddedViews({
     WebContentsView: FakeView,
     session: { fromPartition },
     getMainWindow: () => ({ contentView, isDestroyed: () => false }),
+    onLogin,
     log,
   });
 });
@@ -154,8 +159,8 @@ describe("embedded views", () => {
     });
     view.webContents.emit("did-create-window", popup);
     expect(popupContents.setWindowOpenHandler).toHaveBeenCalled();
-    const navigation = { preventDefault: vi.fn() };
-    popupContents.emit("will-navigate", navigation, "file:///tmp/secret");
+    const navigation = { url: "file:///tmp/secret", preventDefault: vi.fn() };
+    popupContents.emit("will-navigate", navigation);
     expect(navigation.preventDefault).toHaveBeenCalled();
 
     // Its certificate errors follow the view's own origin rule.
@@ -297,6 +302,94 @@ describe("embedded views", () => {
     expect(() =>
       grant(GRANT_B, "https://x.example/", { expiresAt: Date.now() - 1 }),
     ).toThrow();
+  });
+
+  it("accepts the one certificate a grant names, and no other", () => {
+    const hex = "ab".repeat(32);
+    const fingerprint = `sha256/${Buffer.from(hex, "hex").toString("base64")}`;
+    grant(GRANT_A, "https://pve.example:8006/", {
+      ignoreCert: false,
+      certificate: hex.match(/../g)!.join(":"),
+    });
+    manager.open({
+      id: "a",
+      grant: GRANT_A,
+      pluginId: "web-endpoint",
+      bounds,
+    });
+    const ask = (url: string, shown?: unknown) => {
+      const callback = vi.fn();
+      manager.handleCertificateError(
+        { preventDefault: vi.fn() },
+        views[0].webContents,
+        url,
+        callback,
+        shown,
+      );
+      return callback.mock.calls[0][0];
+    };
+    expect(ask("https://pve.example:8006/x", { fingerprint })).toBe(true);
+    expect(ask("https://pve.example:8007/", { fingerprint })).toBe(false);
+    expect(ask("https://pve.example:8006/", { fingerprint: "sha256/x" })).toBe(
+      false,
+    );
+    expect(ask("https://pve.example:8006/")).toBe(false);
+  });
+
+  it("downloads only for a grant that allows it", () => {
+    grant(GRANT_A, "https://a.example/");
+    grant(GRANT_B, "https://a.example/", { downloads: true });
+    manager.open({ id: "a", grant: GRANT_A, pluginId: "web-endpoint", bounds });
+    manager.open({ id: "b", grant: GRANT_B, pluginId: "web-endpoint", bounds });
+    expect(sessionOf(views[0]).listenerCount("will-download")).toBe(1);
+    expect(sessionOf(views[1]).listenerCount("will-download")).toBe(0);
+  });
+
+  it("goes back and reloads for the tab's own buttons", () => {
+    manager.open({ id: "a", url: "https://x.example/", bounds });
+    const { reload, navigationHistory } = views[0].webContents;
+    manager.navigate("a", "reload");
+    manager.navigate("a", "back");
+    navigationHistory.canGoBack.mockReturnValue(false);
+    manager.navigate("a", "back");
+    manager.navigate("other", "reload");
+    expect(reload).toHaveBeenCalledOnce();
+    expect(navigationHistory.goBack).toHaveBeenCalledOnce();
+  });
+
+  it("asks for a login and gives it to the page's own server once", () => {
+    manager.open({ id: "a", url: "https://x.example/", bounds });
+    const [view] = views;
+    const ask = (authInfo: object, contents: unknown = view.webContents) => {
+      const callback = vi.fn();
+      const taken = manager.handleLogin(
+        { preventDefault: vi.fn() },
+        contents,
+        authInfo,
+        callback,
+      );
+      return { taken, answer: callback.mock.calls[0] };
+    };
+    const own = { isProxy: false, host: "x.example", port: 443 };
+    expect(ask(own)).toEqual({ taken: true, answer: [] });
+    expect(onLogin).toHaveBeenCalledExactlyOnceWith("a");
+
+    manager.signIn("a", "root", "pw");
+    expect(view.webContents.reload).toHaveBeenCalledOnce();
+    expect(ask(own).answer).toEqual(["root", "pw"]);
+    expect(ask(own).answer).toEqual([]);
+
+    for (const other of [
+      { ...own, isProxy: true },
+      { ...own, host: "evil.example" },
+      { ...own, port: 8443 },
+    ]) {
+      manager.signIn("a", "root", "pw");
+      expect(ask(other).answer).toEqual([]);
+    }
+    expect(onLogin).toHaveBeenCalledTimes(2);
+    expect(ask(own, {}).taken).toBe(false);
+    manager.signIn("other", "root", "pw");
   });
 
   it("never trusts a bad certificate on a plain http grant", () => {

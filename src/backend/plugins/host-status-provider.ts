@@ -151,3 +151,25 @@ export const hostStatus = {
     await active()?.setIntervalSeconds(seconds);
   },
 };
+
+/** The port that tells whether a host is up: its protocol's, else its own. */
+export async function hostStatusPort(
+  hostId: number,
+): Promise<number | undefined> {
+  const { createCurrentHostResolutionRepository } =
+    await import("../database/repositories/factory.js");
+  const [row] = await createCurrentHostResolutionRepository().listStatusTargets(
+    { hostIds: [hostId] },
+  );
+  if (!row) return undefined;
+  for (const { type, resolve } of ports.values()) {
+    if (type !== (row.connectionType || "ssh")) continue;
+    try {
+      const port = await resolve(hostId);
+      if (port && port > 0) return port;
+    } catch {
+      // The next one may know.
+    }
+  }
+  return row.port;
+}

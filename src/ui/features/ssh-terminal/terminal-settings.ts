@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePluginApi, type PluginApiClient } from "@/app-api";
 import { getClientSettings, type TerminalClientSettings } from "./terminal-api";
@@ -18,7 +19,7 @@ import {
 
 let cached: TerminalClientSettings | null = null;
 let pending: Promise<TerminalClientSettings> | null = null;
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 export function loadTerminalClientSettings(
   api: PluginApiClient,
@@ -46,7 +47,7 @@ export function peekTerminalClientSettings(): TerminalClientSettings | null {
 export function invalidateTerminalClientSettings(): void {
   cached = null;
   pending = null;
-  for (const listener of [...listeners]) listener();
+  listeners.emit();
 }
 
 export function resetTerminalClientSettings(): void {
@@ -73,10 +74,10 @@ function useTerminalClientSettings(): TerminalClientSettings | null {
         });
     };
     load();
-    listeners.add(load);
+    const leave = listeners.subscribe(load);
     return () => {
       active = false;
-      listeners.delete(load);
+      leave();
     };
   }, []);
 

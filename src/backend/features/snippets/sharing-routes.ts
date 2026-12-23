@@ -1,12 +1,14 @@
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import type { SnippetRepository } from "./repository.js";
-import { actor, logError, paramId, isNonEmptyString } from "./route-helpers.js";
+import { paramId } from "./route-helpers.js";
+import { actor, logError } from "../shared/requests.js";
+import { isNonEmptyString } from "../../utils/values.js";
 
 export function registerSharingRoutes(
   router: Router,
   repo: SnippetRepository,
-  ctx: PluginContext,
+  ctx: FeatureContext,
 ): void {
   // Sharing (moved from core's /rbac/snippet* routes)
 

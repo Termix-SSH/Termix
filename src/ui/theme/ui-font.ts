@@ -5,6 +5,7 @@
  * Values are untrusted: a font only reaches CSS as a quoted name from a
  * short safe set, or as one of our own stacks.
  */
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 import { cleanFont } from "./theme-file";
 import { UI_FONT } from "./tokens";
@@ -94,7 +95,7 @@ function readStored(): string | null {
 }
 
 let current: string | null | undefined;
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 export function getUiFont(): string | null {
   if (current === undefined) current = readStored();
@@ -114,17 +115,10 @@ export function setUiFont(value: string | null, store = false): void {
   }
   if (next === getUiFont()) return;
   current = next;
-  for (const listener of listeners) listener();
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+  listeners.emit();
 }
 
 /** The picked font value, or null for the theme's own. */
 export function useUiFont(): string | null {
-  return useSyncExternalStore(subscribe, getUiFont, getUiFont);
+  return useSyncExternalStore(listeners.subscribe, getUiFont, getUiFont);
 }

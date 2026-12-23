@@ -20,7 +20,7 @@ vi.mock("../../database/db/index.js", () => ({
   getDb: () => state.db!.drizzle,
   getSqlite: () => null,
 }));
-vi.mock("../../utils/database-save-trigger.js", () => ({
+vi.mock("../../database/database-save-trigger.js", () => ({
   DatabaseSaveTrigger: {
     triggerSave: vi.fn(),
     forceSave: vi.fn(async () => {}),
@@ -40,6 +40,15 @@ const FINGERPRINT = "ab".repeat(32);
 async function createVaultTables(): Promise<void> {
   // On Postgres the core schema's old foreign key follows the renamed table.
   const cascade = dialect === "postgres" ? " CASCADE" : "";
+  if (dialect === "mysql") {
+    await database!
+      .run(
+        sql.raw(
+          "ALTER TABLE ssh_data DROP FOREIGN KEY ssh_data_vault_profile_id_vault_profiles_id_fk",
+        ),
+      )
+      .catch(() => undefined);
+  }
   await database!.run(sql.raw(`DROP TABLE IF EXISTS p_vault_tokens${cascade}`));
   await database!.run(
     sql.raw(`DROP TABLE IF EXISTS p_vault_profiles${cascade}`),
@@ -54,7 +63,12 @@ async function createVaultTables(): Promise<void> {
   }
 }
 
-const json = (value: unknown) => `'${JSON.stringify(value)}'`;
+// MySQL reads backslashes in strings and keeps "key" for itself.
+const json = (value: unknown) => {
+  const text = JSON.stringify(value);
+  return `'${dialect === "mysql" ? text.replace(/\\/g, "\\\\") : text}'`;
+};
+const KEY = dialect === "mysql" ? "`key`" : "key";
 
 async function seedStepCa(extra: Record<string, unknown> = {}) {
   const values = {
@@ -67,7 +81,7 @@ async function seedStepCa(extra: Record<string, unknown> = {}) {
   };
   for (const [key, value] of Object.entries(values)) {
     await database!.exec(
-      `INSERT INTO plugin_settings (plugin_id, scope, scope_id, key, value) VALUES ('step-ca', 'admin', NULL, '${key}', ${json(value)});`,
+      `INSERT INTO plugin_settings (plugin_id, scope, scope_id, ${KEY}, value) VALUES ('step-ca', 'admin', NULL, '${key}', ${json(value)});`,
     );
   }
 }
@@ -84,7 +98,7 @@ beforeEach(async () => {
       ('user', 'user', 'x', FALSE, '2025-12-01 00:00:00');
     INSERT INTO plugins (id, name, version, manifest_json) VALUES
       ('vault', 'SSH Certificates', '1.2.0', '{}'), ('step-ca', 'Step CA', '1.2.0', '{}');
-    INSERT INTO plugin_settings (plugin_id, scope, scope_id, key, value) VALUES
+    INSERT INTO plugin_settings (plugin_id, scope, scope_id, ${KEY}, value) VALUES
       ('vault', 'admin', NULL, 'privateHosts', ${json("vault.lan\nca.lan")});
     INSERT INTO ssh_credentials (id, user_id, name, username, auth_type) VALUES
       (5, 'user', 'step cred', 'root', 'stepca'),
@@ -96,7 +110,7 @@ beforeEach(async () => {
       (4, 'user', 'ssh', 'plain', '10.0.0.4', 22, 'root', 'password');
     INSERT INTO ssh_data (id, user_id, connection_type, name, ip, port, username, auth_type, credential_id) VALUES
       (3, 'user', 'ssh', 'via cred', '10.0.0.3', 22, 'root', 'credential', 5);
-    INSERT INTO plugin_settings (plugin_id, scope, scope_id, key, value) VALUES
+    INSERT INTO plugin_settings (plugin_id, scope, scope_id, ${KEY}, value) VALUES
       ('vault', 'host', '2', 'profileId', '9');
     UPDATE ssh_data SET default_overrides = '{"core":[],"vault":[]}' WHERE id = 1;
     INSERT INTO host_protocol_auth (host_id, user_id, protocol, auth_type) VALUES
@@ -125,8 +139,8 @@ async function setting(
 ) {
   const rows = await database!.query<{ value: string }>(
     scopeId === null
-      ? sql`SELECT value FROM plugin_settings WHERE plugin_id = ${pluginId} AND scope = ${scope} AND scope_id IS NULL AND key = ${key}`
-      : sql`SELECT value FROM plugin_settings WHERE plugin_id = ${pluginId} AND scope = ${scope} AND scope_id = ${scopeId} AND key = ${key}`,
+      ? sql`SELECT value FROM plugin_settings WHERE plugin_id = ${pluginId} AND scope = ${scope} AND scope_id IS NULL AND ${sql.raw(KEY)} = ${key}`
+      : sql`SELECT value FROM plugin_settings WHERE plugin_id = ${pluginId} AND scope = ${scope} AND scope_id = ${scopeId} AND ${sql.raw(KEY)} = ${key}`,
   );
   return rows[0] ? JSON.parse(rows[0].value) : undefined;
 }
@@ -160,7 +174,7 @@ describe("runSshCertMigration", () => {
     expect(profile.sync_id).toEqual(expect.any(String));
 
     const kept = await database!.query<{ value: string }>(
-      sql`SELECT value FROM plugin_storage WHERE plugin_id = 'vault' AND key = 'stepCaProfileId'`,
+      sql`SELECT value FROM plugin_storage WHERE plugin_id = 'vault' AND ${sql.raw(KEY)} = 'stepCaProfileId'`,
     );
     expect(JSON.parse(kept[0].value)).toBe(Number(profile.id));
     // Private endpoints join the list once.

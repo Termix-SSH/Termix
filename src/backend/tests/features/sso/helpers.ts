@@ -11,6 +11,12 @@ import {
 import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as manifestJson } from "../../../features/sso/manifest.js";
 import { migrations } from "../../../features/sso/migrations.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
+
+vi.mock("../../../http/request-origin.js", async (actual) => ({
+  ...(await actual<typeof import("../../../http/request-origin.js")>()),
+  getRequestBaseUrlWithForceHTTPS: () => "https://termix.test",
+}));
 
 export const manifest = manifestJson as unknown as PluginManifest;
 
@@ -90,12 +96,13 @@ export async function startServer(
     router: () => (router = express.Router()),
     permissions: options.permissions,
     linkedUsers: options.linkedUsers,
-    baseUrl: "https://termix.test",
     settings: options.settings,
   });
 
   const { activate } = await import("../../../features/sso/activate.js");
-  await activate(mock.ctx, { pluginWasOff: options.pluginWasOff });
+  await activate(await featureContextOf(mock), {
+    pluginWasOff: options.pluginWasOff,
+  });
 
   const app = express();
   app.use(express.json());

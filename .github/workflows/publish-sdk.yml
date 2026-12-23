@@ -74,6 +74,18 @@ jobs:
           NAME=$(npm pack --workspace @termix-ssh/plugin-sdk --pack-destination sdk-release --json | node -e "process.stdout.write(JSON.parse(require('fs').readFileSync(0, 'utf8'))[0].filename)")
           echo "tarball=./sdk-release/$NAME" >> "$GITHUB_OUTPUT"
 
+      # What installing the tarball pulls in today, for the release page.
+      - name: Create the SBOM
+        env:
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+        run: |
+          TARBALL=$(realpath "$TARBALL")
+          mkdir sbom
+          cd sbom
+          echo '{"name":"plugin-sdk-sbom","version":"1.0.0"}' > package.json
+          npm install "$TARBALL" --package-lock-only --ignore-scripts --legacy-peer-deps
+          npm sbom --sbom-format cyclonedx --omit dev --package-lock-only --legacy-peer-deps > ../sdk-release/plugin-sdk.cdx.json
+
       - name: Publish
         env:
           MODE: ${{ inputs.mode }}
@@ -112,4 +124,4 @@ jobs:
             --title "Plugin SDK v$VERSION" \
             --notes-file sdk-notes.md \
             --latest=false \
-            "$TARBALL" "$TARBALL.intoto.jsonl"
+            "$TARBALL" "$TARBALL.intoto.jsonl" sdk-release/plugin-sdk.cdx.json

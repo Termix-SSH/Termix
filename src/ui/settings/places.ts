@@ -56,6 +56,8 @@ export interface PlacedFields {
   scope: "user" | "admin";
   /** Field keys that go under Advanced. */
   advanced?: string[];
+  /** Only these keys, when the feature is split over more blocks. */
+  only?: string[];
   /** The heading above them, when the place has more than one block. */
   headingKey?: string;
   docs?: DocsPage;
@@ -120,8 +122,10 @@ export const PLACES: PlaceDef[] = [
     docs: "account",
     entries: entries(
       "account",
-      "profile password twoStep passkeys linkedLogins sessions! apiKeys yourData deleteAccount",
+      "profile password twoStep passkeys linkedLogins newDevice! sessions! loginHistory! apiKeys yourData deleteAccount",
       {
+        newDevice:
+          "features.login-security.settings.user.newDeviceNotice.label|features.login-security.settings.user.newDeviceNotice.description",
         yourData: "settings.account.exportImport",
         sessions: "admin.sectionSessions",
       },
@@ -140,7 +144,7 @@ export const PLACES: PlaceDef[] = [
       {
         accent: "accent.label|accent.hint",
         uiFont: "uiFont.label|uiFont.hint",
-        density: "themeEditor.density",
+        density: "settings.look.density",
         ownTheme: "settings.look.ownTheme|settings.look.ownThemeHint",
         community: "communityThemes.title|communityThemes.hint",
       },
@@ -299,7 +303,7 @@ export const PLACES: PlaceDef[] = [
     desktopOnly: true,
     entries: entries(
       "device",
-      "updates connectFrom closeToTray hardwareAcceleration! keepWebLogins!",
+      "updates connectFrom closeToTray hardwareAcceleration! keepWebLogins! openLinks lock lockAfter lockOnSleep lockBiometrics",
       { updates: "desktopUpdates.mode" },
     ),
   },
@@ -329,10 +333,13 @@ export const PLACES: PlaceDef[] = [
     docs: "adminGeneral",
     entries: entries(
       "login",
-      "registration passwordLogin autoCreate approveNew secondFactorExternal passwordReset! sessionLength!",
+      "registration passwordLogin autoCreate approveNew minLength! checkBreached! passwordReset! sessionLength! secondFactorExternal!",
       {
         registration: "admin.allowRegistration|admin.allowRegistrationDesc",
         passwordLogin: "admin.allowPasswordLogin|admin.allowPasswordLoginDesc",
+        minLength: "settings.login.minLength|settings.login.minLengthHint",
+        checkBreached:
+          "settings.login.checkBreached|settings.login.checkBreachedHint",
         passwordReset: "admin.allowPasswordReset|admin.allowPasswordResetDesc",
         autoCreate:
           "admin.externalAutoProvision|admin.externalAutoProvisionDesc",
@@ -343,7 +350,25 @@ export const PLACES: PlaceDef[] = [
       },
     ),
     fields: [
-      { feature: "totp", scope: "admin" },
+      {
+        feature: "login-security",
+        scope: "admin",
+        headingKey: "settings.login.sessions",
+        only: [
+          "idleTimeoutMinutes",
+          "rememberDevice",
+          "limitRemembered",
+          "newDeviceNotice",
+        ],
+        advanced: ["rememberDevice", "limitRemembered", "newDeviceNotice"],
+      },
+      {
+        feature: "login-security",
+        scope: "admin",
+        headingKey: "settings.login.twoStep",
+        only: ["secondFactor", "connectFactor", "connectFactorMinutes"],
+        advanced: ["connectFactor", "connectFactorMinutes"],
+      },
       {
         feature: "sso",
         scope: "admin",
@@ -380,12 +405,14 @@ export const PLACES: PlaceDef[] = [
     docs: "auditLog",
     entries: entries(
       "security",
-      "auditLog sessions apiKeys@ tls@ forceHttps@ trustHostKeys@ credentialStorage@",
+      "auditLog auditForwarding@ sessions apiKeys@ tls@ forceHttps@ trustHostKeys@ credentialStorage@! adminWait@! allowedAddresses@! scanPublic@!",
       {
         auditLog: "admin.sectionAuditLog",
+        auditForwarding:
+          "features.audit-tools.forwarding.title|features.audit-tools.forwarding.hint",
         sessions: "admin.sectionSessions",
         apiKeys: "admin.sectionApiKeys",
-        tls: "admin.sectionSsl",
+        tls: "admin.sectionSsl|admin.sslDescription",
         forceHttps: "admin.forceHttps|admin.forceHttpsDesc",
         trustHostKeys: "admin.hostKeyTrust|admin.hostKeyTrustDesc",
         credentialStorage:
@@ -436,7 +463,24 @@ export const PLACES: PlaceDef[] = [
         feature: "remote-desktop",
         scope: "admin",
         headingKey: "settings.connections.remoteDesktop",
-        advanced: ["useGuacd", "guacdUrl", "guacdCheck"],
+        advanced: [
+          "useGuacd",
+          "guacdUrl",
+          "guacdCheck",
+          "rustdeskIdServer",
+          "rustdeskRelayServer",
+          "rustdeskKey",
+          "moonlightUrl",
+          "moonlightUsername",
+          "moonlightPassword",
+          "moonlightIgnoreCert",
+        ],
+      },
+      {
+        feature: "web-endpoint",
+        scope: "admin",
+        headingKey: "settings.connections.webPages",
+        advanced: ["allowServerTargets"],
       },
       {
         feature: "docker",
@@ -457,7 +501,7 @@ export const PLACES: PlaceDef[] = [
         feature: "host-status",
         scope: "admin",
         headingKey: "settings.connections.status",
-        advanced: ["intervalSeconds"],
+        advanced: ["intervalSeconds", "historyDays"],
       },
       {
         feature: "opkssh",
@@ -476,6 +520,12 @@ export const PLACES: PlaceDef[] = [
         scope: "admin",
         headingKey: "settings.connections.secretSources",
         advanced: ["privateEndpoints"],
+      },
+      {
+        feature: "tailscale",
+        scope: "admin",
+        headingKey: "settings.connections.tailscale",
+        advanced: ["privateHosts"],
       },
     ],
   },
@@ -507,13 +557,30 @@ export const PLACES: PlaceDef[] = [
     icon: DatabaseIcon,
     audience: "admin",
     docs: "adminDatabase",
-    entries: entries("data", "backup"),
+    entries: entries("data", "backup database! trash"),
     fields: [
       {
         feature: "sync",
         scope: "admin",
         headingKey: "settings.data.sync",
         advanced: ["alertOnSiteErrors"],
+      },
+      {
+        feature: "session-recording",
+        scope: "admin",
+        headingKey: "features.session-recording.settings.title",
+        advanced: [
+          "recordTypedKeys",
+          "folder",
+          "encryptRecordings",
+          "alertOnAccess",
+        ],
+      },
+      {
+        feature: "session-sharing",
+        scope: "admin",
+        headingKey: "features.session-sharing.plugin.name",
+        advanced: ["publicUrl"],
       },
     ],
   },

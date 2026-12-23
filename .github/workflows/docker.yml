@@ -44,6 +44,10 @@ on:
         required: false
         type: boolean
         default: true
+    outputs:
+      digest:
+        description: "Digest of the pushed image, empty for a dry run"
+        value: ${{ jobs.build.outputs.digest }}
     # The values come from the build environment.
     secrets:
       GHCR_LUKEGUS_TOKEN:
@@ -66,6 +70,8 @@ jobs:
       contents: read
       packages: write
       id-token: write
+    outputs:
+      digest: ${{ !inputs.dry_run && steps.build.outputs.digest || '' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

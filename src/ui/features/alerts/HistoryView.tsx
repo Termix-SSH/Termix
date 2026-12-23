@@ -1,7 +1,8 @@
+import { timeAgo } from "@/lib/format";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useTabs, useTranslation } from "@/app-api";
-import { BellIcon } from "@/components/icons";
+import { BellIcon, BellSlashIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { TableLayout } from "@/components/layouts/layouts";
@@ -19,17 +20,14 @@ import {
   type Severity,
 } from "../../../types/alerts/types.js";
 import { AlertDetail } from "./AlertDetail";
-import { sourceLabel, timeAgo } from "./format";
+import { sourceLabel } from "./format";
 import { SeverityIcon } from "./severity";
 import type { AlertsStore } from "./store";
 import { useAlertItems } from "./use-alert-items";
+import { getErrorMessage } from "@/lib/error-message";
 
 const ALL = "all";
 const PAGE = 50;
-
-function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
 
 /** Every alert the user got, newest first, with filters and read state. */
 export function HistoryView({
@@ -68,7 +66,7 @@ export function HistoryView({
   const setRead = (ids: number[] | "all", read: boolean) =>
     void data
       .setRead(ids, read)
-      .catch((error) => toast.error(errorText(error)));
+      .catch((error) => toast.error(getErrorMessage(error)));
 
   const open = (item: AlertItem) => {
     if (!item.readAt) setRead([item.id], true);
@@ -86,7 +84,7 @@ export function HistoryView({
     try {
       await data.remove(item);
     } catch (error) {
-      toast.error(errorText(error));
+      toast.error(getErrorMessage(error));
     }
   };
 
@@ -101,7 +99,7 @@ export function HistoryView({
       const count = await data.clearRead();
       toast.success(t("inbox.cleared", { count }));
     } catch (error) {
-      toast.error(errorText(error));
+      toast.error(getErrorMessage(error));
     }
   };
 
@@ -160,6 +158,16 @@ export function HistoryView({
           >
             {item.title}
           </span>
+          {item.muted && (
+            <span
+              role="img"
+              aria-label={t("inbox.muted")}
+              title={t("inbox.muted")}
+              className="flex shrink-0 text-fg-dim"
+            >
+              <BellSlashIcon className="size-3" />
+            </span>
+          )}
         </span>
       ),
     },
@@ -319,7 +327,7 @@ export function HistoryView({
             onClick={() =>
               void data
                 .loadMore()
-                .catch((error) => toast.error(errorText(error)))
+                .catch((error) => toast.error(getErrorMessage(error)))
             }
           >
             {t("inbox.loadMore")}

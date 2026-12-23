@@ -9,8 +9,8 @@
 
 import type { SyncRow } from "../../plugins/sdk/backend.js";
 import { getEntity, rowSyncs } from "../../plugins/sync-registry.js";
-import { PermissionManager } from "../../utils/permission-manager.js";
-import { syncLogger } from "../../utils/logger.js";
+import { PermissionManager } from "../../rbac/permission-manager.js";
+import { syncLogger } from "../../logging/logger.js";
 import {
   hasHostLocks,
   hostLock,
@@ -26,6 +26,7 @@ import {
 import { allocateSeq, getRecord, putRecord, recordKey } from "../records.js";
 import { orderSelfReferences, unheldFields } from "../wire.js";
 import { notifyListeners, reconcileUser } from "./feed.js";
+import { groupPushedFolders } from "../../trash/trash.js";
 import { markWrittenBy } from "./sharing.js";
 
 export interface PushOp {
@@ -132,6 +133,7 @@ export async function applyPush(
   ops: PushOp[],
 ): Promise<PushResult[]> {
   const { wire } = await reconcileUser(userId, { force: true });
+  const startedAt = new Date().toISOString();
   const permissions = PermissionManager.getInstance();
   let missed = false;
   const resolvers = createResolvers(userId, () => {
@@ -302,6 +304,16 @@ export async function applyPush(
     } catch {
       // The first write stands.
     }
+  }
+
+  const folderGone = ops.some(
+    (op) =>
+      op.entityType === "sshFolders" &&
+      op.op === "delete" &&
+      results.get(recordKey(op.entityType, op.syncId))?.status === "ok",
+  );
+  if (folderGone) {
+    await groupPushedFolders(userId, startedAt).catch(() => undefined);
   }
 
   // `wire` was updated in place for every applied op, and marking the write

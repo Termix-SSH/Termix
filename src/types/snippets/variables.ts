@@ -1,8 +1,11 @@
 /**
- * $HOST, $USER, $PORT, $NAME, $INPUT_n and {{SECRET}} in a command. The one copy: the
+ * $HOST, $USER, $PORT, $NAME, $INPUT_n, {{host.field.x}} and {{SECRET}} in a command. The one copy: the
  * frontend, the backend and other plugins (fleets, through the
  * "snippets.variables" registry entry and action) all use this.
  */
+
+import { customFieldValue } from "../custom-fields.js";
+import { quoteFieldValue } from "./field-quote.js";
 
 interface SnippetInput {
   key: string;
@@ -14,6 +17,8 @@ export interface SnippetHostContext {
   username?: string;
   port?: number | string;
   name?: string;
+  /** The host's custom fields, as stored or parsed. */
+  customFields?: unknown;
 }
 
 const INPUT_PATTERN =
@@ -56,8 +61,10 @@ export function isSecretName(name: string): boolean {
 // re-scanned, so a value holding "$INPUT_1" or "$&" stays literal.
 const HOST_VAR_PATTERN =
   /\$\{(HOST|USER|PORT|NAME)\}|\$(HOST|USER|PORT|NAME)(?![a-zA-Z0-9_])/;
+// {{host.field.rack}}, a custom field of the host by name.
+const FIELD_PATTERN = /\{\{host\.field\.([^{}\r\n]{1,80})\}\}/;
 const RESOLVE_PATTERN = new RegExp(
-  `${HOST_VAR_PATTERN.source}|${INPUT_PATTERN.source}|${SECRET_PATTERN.source}`,
+  `${HOST_VAR_PATTERN.source}|${INPUT_PATTERN.source}|${FIELD_PATTERN.source}|${SECRET_PATTERN.source}`,
   "g",
 );
 
@@ -73,26 +80,42 @@ export function resolveSnippetContent(
     PORT: host?.port !== undefined ? String(host.port) : undefined,
     NAME: host?.name,
   };
-  return content.replace(
-    RESOLVE_PATTERN,
-    (
+  // Built left to right: how a custom field is quoted depends on everything
+  // before it.
+  let out = "";
+  let done = 0;
+  for (const match of content.matchAll(RESOLVE_PATTERN)) {
+    const [
       fullMatch,
-      braceVar: string | undefined,
-      plainVar: string | undefined,
-      braceDigits: string | undefined,
-      _label,
-      plainDigits: string | undefined,
-      secretName: string | undefined,
-    ) => {
-      if (secretName) {
-        return Object.hasOwn(secrets, secretName)
-          ? secrets[secretName]
-          : fullMatch;
-      }
-      const name = braceVar ?? plainVar;
-      if (name) return vars[name] ?? fullMatch;
+      braceVar,
+      plainVar,
+      braceDigits,
+      ,
+      plainDigits,
+      fieldName,
+      secretName,
+    ] = match;
+    out += content.slice(done, match.index);
+    done = match.index + fullMatch.length;
+
+    let replacement: string | null | undefined;
+    if (secretName) {
+      replacement = Object.hasOwn(secrets, secretName)
+        ? secrets[secretName]
+        : undefined;
+    } else if (fieldName) {
+      const value = customFieldValue(host?.customFields, fieldName);
+      replacement =
+        value === undefined ? undefined : quoteFieldValue(out, value);
+    } else if (braceVar ?? plainVar) {
+      replacement = vars[braceVar ?? plainVar];
+    } else {
       const key = `INPUT_${braceDigits ?? plainDigits}`;
-      return Object.hasOwn(inputValues, key) ? inputValues[key] : fullMatch;
-    },
-  );
+      replacement = Object.hasOwn(inputValues, key)
+        ? inputValues[key]
+        : undefined;
+    }
+    out += replacement ?? fullMatch;
+  }
+  return out + content.slice(done);
 }

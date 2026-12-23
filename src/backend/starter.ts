@@ -4,17 +4,24 @@ import { promises as fs, readFileSync } from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { AutoSSLSetup } from "./tls/self-signed.js";
-import { DatabaseSaveTrigger } from "./utils/database-save-trigger.js";
-import { SystemCrypto } from "./utils/system-crypto.js";
+import { DatabaseSaveTrigger } from "./database/database-save-trigger.js";
+import { SystemCrypto } from "./crypto/system-crypto.js";
 import {
   systemLogger,
   versionLogger,
   setGlobalLogLevel,
-} from "./utils/logger.js";
-import { getTrustedProxyAuthConfig } from "./utils/trusted-proxy-auth.js";
+} from "./logging/logger.js";
+import { getTrustedProxyAuthConfig } from "./auth/trusted-proxy-auth.js";
 import { createShutdown, exitWithParent } from "./utils/shutdown.js";
 import { onParentMessage, sendToParent } from "./utils/parent-channel.js";
-import { installConsoleCapture } from "./utils/log-buffer.js";
+import { RESTART_EXIT_CODE, setRestart } from "./utils/restart.js";
+import {
+  assertRestored,
+  noteRestore,
+  putRestoredDataInPlace,
+  undoRemoteRestore,
+} from "./server-backup/start.js";
+import { installConsoleCapture } from "./logging/log-buffer.js";
 
 installConsoleCapture();
 
@@ -36,6 +43,8 @@ const gracefulShutdown = createShutdown(
       maxMs: SHUTDOWN_HTTP_DRAIN_MS,
       run: async () => {
         if (!httpServerLoaded) return;
+        const { stopCoreTimers } = await import("./schedule/timers.js");
+        stopCoreTimers();
         const { drainHttpServer } = await import("./database/database.js");
         await drainHttpServer(SHUTDOWN_HTTP_DRAIN_MS);
       },
@@ -91,6 +100,7 @@ const gracefulShutdown = createShutdown(
 // works too.
 process.on("SIGINT", () => void gracefulShutdown("SIGINT"));
 process.on("SIGTERM", () => void gracefulShutdown("SIGTERM"));
+setRestart((reason) => void gracefulShutdown(reason, RESTART_EXIT_CODE));
 onParentMessage((msg) => {
   if ((msg as { type?: string } | null)?.type === "shutdown") {
     void gracefulShutdown("IPC shutdown");
@@ -119,7 +129,7 @@ function describeDatabaseHost(): string {
 async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
   const { createCurrentUserRepository, createCurrentRoleRepository } =
     await import("./database/repositories/factory.js");
-  const { AuthManager } = await import("./utils/auth-manager.js");
+  const { AuthManager } = await import("./auth/auth-manager.js");
   const crypto = await import("crypto");
 
   const userRepository = createCurrentUserRepository();
@@ -178,6 +188,7 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
     dotenv.config({ quiet: true });
 
     const dataDir = process.env.DATA_DIR || "./db/data";
+    putRestoredDataInPlace(dataDir);
     const envPath = path.join(dataDir, ".env");
     try {
       await fs.access(envPath);
@@ -191,7 +202,7 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
 
     // The desktop app's fuses stop Node reading NODE_EXTRA_CA_CERTS itself.
     const { cachedExtraCaCertificates, trustExtraCertificates } =
-      await import("./utils/extra-ca.js");
+      await import("./network/extra-ca.js");
     if (!trustExtraCertificates(cachedExtraCaCertificates())) {
       if (process.env.NODE_EXTRA_CA_CERTS) {
         systemLogger.warn(
@@ -257,15 +268,13 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
       await import("./database/db/dialect.js");
     const databaseDialect = resolveDatabaseDialect();
 
-    const { backupBeforeUpgrade } = await import("./boot.js");
-    await backupBeforeUpgrade({ dataDir, version });
-
     await AutoSSLSetup.initialize();
     systemLogger.success("SSL setup completed", {
       operation: "backend_init_ssl",
       sslEnabled: process.env.ENABLE_SSL === "true",
     });
 
+    await undoRemoteRestore(dataDir, databaseDialect);
     const dbModule = await import("./database/db/index.js");
     await dbModule.initializeDatabase();
     databaseOpen = true;
@@ -318,10 +327,22 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
     const { createCurrentUserRepository } =
       await import("./database/repositories/factory.js");
     const freshInstall = (await createCurrentUserRepository().countAll()) === 0;
+    assertRestored(dataDir, freshInstall);
 
     if (process.env.ELECTRON_EMBEDDED === "true") {
       await provisionLocalDesktopUserIfNeeded();
     }
+
+    // The local desktop app has no login to guard.
+    if (process.env.ELECTRON_EMBEDDED !== "true") {
+      const { setLoginRulesCheck } = await import("./auth/policy.js");
+      const { loginRulesStarted } = await import("./plugins/index.js");
+      setLoginRulesCheck(loginRulesStarted);
+    }
+
+    const { loadAllowedAddresses } =
+      await import("./http/allowed-addresses.js");
+    await loadAllowedAddresses();
 
     const { serverReady } = await import("./database/database.js");
     httpServerLoaded = true;
@@ -331,7 +352,7 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
     // plugin is disabled or gone, and PUT /rbac/roles/:id has to keep
     // accepting it.
     const { primeKnownPermissions } =
-      await import("./utils/known-permissions.js");
+      await import("./rbac/known-permissions.js");
     await primeKnownPermissions();
     // Plugins serve their routes under /plugin-api/<id>/ and /plugin-ws/<id>/
     // through ctx on activate, and start their own schedulers there, so
@@ -376,7 +397,7 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
       startAdminAlerts();
       const { startMemoryWatch } = await import("./plugins/sandbox/memory.js");
       startMemoryWatch();
-      const { startAuditChainChecks } = await import("./utils/audit-chain.js");
+      const { startAuditChainChecks } = await import("./audit/audit-chain.js");
       startAuditChainChecks();
       const { startAdminHolds } = await import("./auth/admin-holds.js");
       startAdminHolds();
@@ -393,6 +414,9 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
       const { startOperationsMaintenance } =
         await import("./operations/maintenance.js");
       await startOperationsMaintenance();
+      const { startSecretReminders } =
+        await import("./credentials/secret-reminders.js");
+      startSecretReminders();
       const { initializePlugins } = await import("./plugins/index.js");
       const loaded = await initializePlugins({
         freshInstall,
@@ -407,6 +431,12 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
       const { runPluginDataMigrations } =
         await import("./upgrade/boot-migrations.js");
       await runPluginDataMigrations();
+
+      const { startHostSourceSchedule } =
+        await import("./hosts/sources/schedule.js");
+      startHostSourceSchedule();
+      const { startTrashExpiry } = await import("./trash/schedule.js");
+      startTrashExpiry();
 
       const { startPluginAutoUpdate } =
         await import("./plugins/auto-update.js");
@@ -452,6 +482,9 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
 
     const { afterGoodStart } = await import("./upgrade/old-plugins/index.js");
     void afterGoodStart();
+    void noteRestore(dataDir)
+      .then(() => import("./server-backup/schedule.js"))
+      .then(({ startServerBackupSchedule }) => startServerBackupSchedule());
 
     // dev.mjs starts reloading plugins once it hears this, so here it waits
     // for them.

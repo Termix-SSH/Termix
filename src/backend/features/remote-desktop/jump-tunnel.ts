@@ -1,9 +1,9 @@
 import net from "net";
-import type { Client } from "ssh2";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
-import type { RemoteDesktopLogger } from "./log.js";
+import type { Duplex } from "stream";
+import { type FeatureLogger } from "../shared/logger.js";
 import { runningTunnelsAccess } from "../tunnels/service.js";
 import type { PeerCheck } from "./tunnel-peers.js";
+import type { FeatureContext } from "../types.js";
 
 /** The tunnels plugin keeps these names for on-demand forwards. */
 const TUNNEL_NAME_PREFIX = "web:";
@@ -36,8 +36,8 @@ interface JumpTunnelRequest {
  * way the caller closes it when the session ends.
  */
 export async function openJumpTunnel(
-  ctx: PluginContext,
-  log: RemoteDesktopLogger,
+  ctx: FeatureContext,
+  log: FeatureLogger,
   request: JumpTunnelRequest,
 ): Promise<JumpTunnel> {
   // The Tunnels forward has no peer check, so it only serves loopback.
@@ -49,7 +49,7 @@ export async function openJumpTunnel(
 }
 
 async function forwardThroughTunnels(
-  log: RemoteDesktopLogger,
+  log: FeatureLogger,
   request: JumpTunnelRequest,
 ): Promise<JumpTunnel | null> {
   const tunnels = runningTunnelsAccess();
@@ -84,19 +84,43 @@ async function forwardThroughTunnels(
 }
 
 async function forwardThroughChain(
-  ctx: PluginContext,
-  log: RemoteDesktopLogger,
+  ctx: FeatureContext,
+  log: FeatureLogger,
   request: JumpTunnelRequest,
 ): Promise<JumpTunnel> {
   // The chain dials the first hop through that hop's own SOCKS5 settings;
   // the target host's proxy config does not apply to it.
-  const { client, dispose } = await ctx.ssh.jumpChain<Client>(
-    request.jumpHosts,
-  );
+  const { client, dispose } = await ctx.ssh.jumpChain(request.jumpHosts);
+  return listenForDisplay(log, {
+    bindHost: request.bindHost,
+    allowPeer: request.allowPeer,
+    dispose,
+    dial: () =>
+      new Promise((resolve, reject) =>
+        client.forwardOut(
+          "127.0.0.1",
+          0,
+          request.targetHost,
+          request.targetPort,
+          (error, stream) => (error ? reject(error) : resolve(stream)),
+        ),
+      ),
+  });
+}
 
+/** A local port where every connection gets a stream of its own from `dial`. */
+export async function listenForDisplay(
+  log: FeatureLogger,
+  options: {
+    bindHost: string;
+    allowPeer?: PeerCheck | null;
+    dial: () => Promise<Duplex>;
+    dispose: () => unknown;
+  },
+): Promise<JumpTunnel> {
   const sockets = new Set<net.Socket>();
   const server = net.createServer((socket) => {
-    if (request.allowPeer && !request.allowPeer(socket.remoteAddress)) {
+    if (options.allowPeer && !options.allowPeer(socket.remoteAddress)) {
       refusePeer(log, socket);
       return;
     }
@@ -104,20 +128,17 @@ async function forwardThroughChain(
     socket.once("close", () => sockets.delete(socket));
     // An unhandled socket error would take the whole backend down.
     socket.on("error", () => socket.destroy());
-    client.forwardOut(
-      "127.0.0.1",
-      0,
-      request.targetHost,
-      request.targetPort,
-      (error, stream) => {
-        if (error) {
-          socket.destroy();
+    options.dial().then(
+      (stream) => {
+        stream.on("error", () => socket.destroy());
+        if (socket.destroyed) {
+          stream.destroy();
           return;
         }
-        stream.on("error", () => socket.destroy());
         socket.once("close", () => stream.destroy());
         socket.pipe(stream).pipe(socket);
       },
+      () => socket.destroy(),
     );
   });
 
@@ -126,12 +147,12 @@ async function forwardThroughChain(
     port = await new Promise<number>((resolve, reject) => {
       server.once("error", reject);
       // listen-host-ok: an external guacd in another container dials in
-      server.listen(0, request.bindHost, () =>
+      server.listen(0, options.bindHost, () =>
         resolve((server.address() as net.AddressInfo).port),
       );
     });
   } catch (error) {
-    await dispose();
+    await options.dispose();
     throw error;
   }
 
@@ -140,13 +161,13 @@ async function forwardThroughChain(
     close: () => {
       for (const socket of sockets) socket.destroy();
       server.close();
-      void dispose();
+      void options.dispose();
     },
   };
 }
 
 /** Drops a connection from an address that is not guacd. */
-export function refusePeer(log: RemoteDesktopLogger, socket: net.Socket): void {
+export function refusePeer(log: FeatureLogger, socket: net.Socket): void {
   log.warn(
     "Refused a remote desktop tunnel connection that did not come from guacd. Set GUACD_TUNNEL_PEERS if guacd connects from another address",
     { operation: "guac_tunnel_peer_refused", peer: socket.remoteAddress },

@@ -1,6 +1,21 @@
 import { encode, type Arg } from "../protocol.js";
 import type { Port } from "../messages.js";
 
+const BLOB_BYTES = 6048;
+
+export function blobInstructions(index: number, bytes: Uint8Array): string {
+  const buffer = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.length);
+  let data = "";
+  for (let offset = 0; offset < buffer.length; offset += BLOB_BYTES) {
+    data += encode(
+      "blob",
+      index,
+      buffer.subarray(offset, offset + BLOB_BYTES).toString("base64"),
+    );
+  }
+  return data;
+}
+
 /**
  * Batches outgoing instructions so one display frame is one message to the
  * main thread (and one WebSocket frame per user) instead of hundreds.
@@ -58,16 +73,9 @@ export class Output {
     this.liveStreams.delete(index);
   }
 
-  /** Sends bytes as a stream: blobs of base64, then end. */
-  blobs(index: number, bytes: Uint8Array, chunk = 6048): void {
-    const buffer = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.length);
-    for (let offset = 0; offset < buffer.length; offset += chunk) {
-      this.send(
-        "blob",
-        index,
-        buffer.subarray(offset, offset + chunk).toString("base64"),
-      );
-    }
+  /** Sends bytes on an open stream, as blobs of base64. */
+  blobs(index: number, bytes: Uint8Array): void {
+    this.raw(blobInstructions(index, bytes));
   }
 
   private schedule(): void {

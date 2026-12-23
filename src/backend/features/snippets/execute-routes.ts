@@ -1,5 +1,5 @@
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import type { SnippetRepository } from "./repository.js";
 import type { ClientChannel } from "ssh2";
 import {
@@ -18,16 +18,12 @@ import {
   type SecretStore,
 } from "./secrets.js";
 import { extractSecretNames } from "../../../types/snippets/variables.js";
-import {
-  actor,
-  stringValues,
-  logError,
-  getAccessibleSnippet,
-} from "./route-helpers.js";
+import { stringValues, getAccessibleSnippet } from "./route-helpers.js";
+import { actor, logError } from "../shared/requests.js";
 
 /** The sudo password a host's terminal would fill, or its SSH password. */
 async function hostSudoPassword(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
 ): Promise<string | undefined> {
   const host = await ctx.ssh.resolveHost(hostId).catch(() => null);
@@ -45,7 +41,7 @@ export interface ExecOutcome {
  * answer: the result, or the error status and body. Never throws.
  */
 export async function executeOnHost(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   userId: string,
   content: string,
   targetId: number,
@@ -60,6 +56,12 @@ export async function executeOnHost(
       timeoutMs: 30000,
     });
 
+    // Fields are part of the configuration, so "connect" does not read them.
+    const fields =
+      content.includes("{{host.field.") &&
+      (await ctx.hosts.checkAccess(targetId, "view")).hasAccess
+        ? connection.host.customFields
+        : undefined;
     const resolvedCommand = resolveSnippetCommand(
       content,
       {
@@ -67,6 +69,7 @@ export async function executeOnHost(
         username: connection.host.username,
         port: connection.host.port,
         name: connection.host.name as string | undefined,
+        customFields: fields,
       },
       inputValues,
       secretValues,
@@ -172,7 +175,7 @@ export async function executeOnHost(
 export function registerExecuteRoutes(
   router: Router,
   repo: SnippetRepository,
-  ctx: PluginContext,
+  ctx: FeatureContext,
   secrets?: SecretStore,
 ): void {
   /**

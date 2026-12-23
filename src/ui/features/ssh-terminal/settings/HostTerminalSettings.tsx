@@ -1,3 +1,4 @@
+import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { TerminalBehaviorSettings } from "./TerminalBehaviorSettings";
 import { useMemo, useState, useEffect } from "react";
 import { setThemePreview } from "../look/theme-preview";
@@ -42,8 +43,6 @@ import { kit } from "@/components/kit-looks";
 const PLUGIN_ID = "ssh-terminal";
 const CUSTOM_FONT_OPTION = "__custom__";
 
-type HostPluginSettings = Record<string, Record<string, unknown>>;
-
 /**
  * The host editor's terminal appearance and behavior cards. The values are
  * this plugin's host settings, kept on the editor form under pluginSettings
@@ -64,23 +63,12 @@ export function HostTerminalSettings({
   // The preview ends when the editor section goes away.
   useEffect(() => () => setThemePreview(null), []);
 
-  const stored = ((editorForm?.pluginSettings as HostPluginSettings)?.[
-    PLUGIN_ID
-  ] ?? {}) as Record<string, unknown>;
+  const stored = featureSettings(editorForm, PLUGIN_ID);
   // The form holds what the host follows, so this is what it will look like.
   const form = readHostTerminalSettings(stored) as HostTerminalValues;
 
   const writeValues = (values: Record<string, unknown>) =>
-    updateForm((current) => {
-      const all = (current.pluginSettings ?? {}) as HostPluginSettings;
-      return {
-        ...current,
-        pluginSettings: {
-          ...all,
-          [PLUGIN_ID]: { ...(all[PLUGIN_ID] ?? {}), ...values },
-        },
-      };
-    });
+    updateForm(patchFeatureSettings(PLUGIN_ID, values));
 
   const setField = <K extends keyof HostTerminalValues>(
     key: K,

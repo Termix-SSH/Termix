@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { lazyPart } from "@/lib/lazy-part";
 import { useSyncExternalStore } from "react";
 import { PasteIcon, PlayIcon } from "@/components/icons";
@@ -65,6 +66,7 @@ function hostContext(host: unknown): SnippetHostContext | null {
         ? record.port
         : undefined,
     name: typeof record.name === "string" ? record.name : undefined,
+    customFields: record.customFields,
   };
 }
 
@@ -189,19 +191,13 @@ export function activate(app: TermixApp): void {
   });
 
   let selectedIds: string[] | null = null;
-  const listeners = new Set<() => void>();
+  const listeners = createListeners();
   function select(ids: string[] | null) {
     selectedIds = ids;
-    for (const notify of listeners) notify();
+    listeners.emit();
   }
-  const subscribe = (notify: () => void) => {
-    listeners.add(notify);
-    return () => {
-      listeners.delete(notify);
-    };
-  };
   function Overlay() {
-    const ids = useSyncExternalStore(subscribe, () => selectedIds);
+    const ids = useSyncExternalStore(listeners.subscribe, () => selectedIds);
     return (
       <>
         <SnippetOverlay />

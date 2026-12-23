@@ -5,14 +5,13 @@
 
 import type {
   PluginAudit,
-  PluginAuditEntry,
   PluginAuditFilters,
 } from "@termix-ssh/plugin-sdk/backend";
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
 import { assertCapability, capabilityRefused } from "./permissions.js";
 import type { DisposableBag } from "./disposables.js";
-import { onAuditEntry } from "../utils/audit-hooks.js";
-import type { AuditLogRecord } from "../database/repositories/audit-log-repository.js";
+import { onAuditEntry } from "../audit/audit-hooks.js";
+import { auditEntry } from "../audit/audit-entry.js";
 
 type AuditFn = (
   action: string,
@@ -28,28 +27,6 @@ interface Deps {
 
 const MAX_PAGE = 200;
 const MAX_BATCH = 1000;
-
-function toEntry(row: AuditLogRecord): PluginAuditEntry {
-  return {
-    id: row.id,
-    timestamp: new Date(
-      row.timestamp as unknown as string | number,
-    ).toISOString(),
-    userId: row.userId ?? null,
-    username: row.username,
-    action: row.action,
-    resourceType: row.resourceType,
-    resourceId: row.resourceId ?? null,
-    resourceName: row.resourceName ?? null,
-    details: row.details ?? null,
-    ipAddress: row.ipAddress ?? null,
-    userAgent: row.userAgent ?? null,
-    success: Boolean(row.success),
-    errorMessage: row.errorMessage ?? null,
-    hash: row.hash ?? null,
-    prevHash: row.prevHash ?? null,
-  };
-}
 
 export function createPluginAuditReader(
   deps: Deps,
@@ -119,19 +96,19 @@ export function createPluginAuditReader(
         offset: Math.max(0, options?.offset ?? 0),
       });
       await audit("audit_list", "read audit log entries", { success: true });
-      return { entries: page.logs.map(toEntry), total: page.total };
+      return { entries: page.logs.map(auditEntry), total: page.total };
     },
 
     chain: {
       status: async () => {
         await require("audit_chain_status");
         const { lastAuditChainResult } =
-          await import("../utils/audit-chain.js");
+          await import("../audit/audit-chain.js");
         return lastAuditChainResult();
       },
       verify: async () => {
         await require("audit_chain_verify");
-        const { runAuditChainCheck } = await import("../utils/audit-chain.js");
+        const { runAuditChainCheck } = await import("../audit/audit-chain.js");
         const result = await runAuditChainCheck();
         await audit("audit_chain_verify", "checked the audit log chain", {
           success: true,
@@ -149,7 +126,7 @@ export function createPluginAuditReader(
         ) {
           throw new Error("A head needs a whole number id and a sha256 hash");
         }
-        const { checkSavedHead } = await import("../utils/audit-chain.js");
+        const { checkSavedHead } = await import("../audit/audit-chain.js");
         const result = await checkSavedHead({ id: head.id, hash: head.hash });
         await audit(
           "audit_chain_check_head",
@@ -180,7 +157,7 @@ export function createPluginAuditReader(
           if (rows.length === 0) break;
           exported += rows.length;
           offset += rows.length;
-          yield rows.map(toEntry);
+          yield rows.map(auditEntry);
           if (rows.length < limit) break;
         }
       } finally {

@@ -10,24 +10,20 @@
  */
 
 import type { Client } from "ssh2";
-import type {
-  PluginContext,
-  PluginSshHost,
-  PluginSshPromptRequest,
-} from "../../plugins/sdk/backend.js";
+import type { PluginSshPromptRequest } from "../../plugins/sdk/backend.js";
 import type { ContainerRuntime } from "./container-runtime.js";
 import type { DockerCli } from "./docker-cli.js";
 import type { DockerSessions } from "./sessions.js";
-import {
-  connectionLog,
-  getErrorMessage,
-  type ConnectionLogLine,
-  type DockerLogger,
-} from "./helpers.js";
+import { connectionLog, type ConnectionLogLine } from "./helpers.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import {
   hostKeyRefusalText,
   isHostKeyRefusal,
 } from "../shared/host-key-refusal.js";
+import { accessRefusalBody } from "../../hosts/connect-policy.js";
+import type { FeatureContext } from "../types.js";
+import type { SshConnectHost } from "../../hosts/connect/types.js";
 
 const WINDOWS_CHECK_MS = 5000;
 
@@ -178,7 +174,7 @@ function classifyConnectError(
 interface StartConnectInput {
   sessionId: string;
   userId: string;
-  host: PluginSshHost;
+  host: SshConnectHost;
   runtime: ContainerRuntime;
   cli: DockerCli;
   logs: ConnectionLogLine[];
@@ -190,9 +186,9 @@ interface StartConnectInput {
  * answer routes can find it.
  */
 export async function startConnect(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   sessions: DockerSessions,
-  log: DockerLogger,
+  log: FeatureLogger,
   input: StartConnectInput,
 ): Promise<ConnectStep> {
   const { sessionId, userId, host, runtime, cli, logs } = input;
@@ -271,7 +267,7 @@ export async function startConnect(
   logs.push(connectionLog("info", "handshake", "Initiating SSH handshake"));
 
   ctx.ssh
-    .connect<Client>(host, {
+    .connect(host, {
       purpose: "docker",
       profile: "session",
       timeoutMs: CONNECT_TIMEOUT_MS,
@@ -353,6 +349,15 @@ export async function startConnect(
           pending.emit({
             status: 200,
             body: { status: "passphrase_required", connectionLogs: logs },
+          });
+          return;
+        }
+        const refusal = accessRefusalBody(outcome);
+        if (refusal) {
+          logs.push(connectionLog("error", "docker_auth", message));
+          pending.emit({
+            status: 403,
+            body: { ...refusal, connectionLogs: logs },
           });
           return;
         }

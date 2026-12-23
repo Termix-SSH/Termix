@@ -14,11 +14,12 @@ import { createVaultSessions } from "../../../features/secret-sources/bitwarden/
 import { bitwardenVaultProvider } from "../../../features/secret-sources/providers/bitwarden-vault.js";
 import { parseBitwardenCliReference } from "../../../features/secret-sources/providers/bitwarden-cli.js";
 import { manifest } from "./helpers.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
 const URL_ = process.env.TERMIX_VW_URL ?? "";
 const live = describe.skipIf(!URL_);
 
-function setUp() {
+async function setUp() {
   const mock = createMockCtx({
     sandbox: true,
     pluginId: manifest.id,
@@ -32,7 +33,7 @@ function setUp() {
         body: init?.body as string | undefined,
       })) as never,
   });
-  const sessions = createVaultSessions(mock.ctx);
+  const sessions = createVaultSessions(await featureContextOf(mock));
   const source = { id: "src-vw", baseUrl: URL_, credential: "" };
   const target = { baseUrl: URL_, allowedPrivateHosts: [] };
   const resolve = (user: string, reference: string) =>
@@ -50,7 +51,7 @@ function setUp() {
 
 live("Vaultwarden, each user with their own vault", () => {
   it("unlocks with email and master password and reads personal and org items", async () => {
-    const { sessions, source, target, resolve } = setUp();
+    const { sessions, source, target, resolve } = await setUp();
     await expect(resolve("alice", "bw://web-1/password")).rejects.toThrow(
       /locked/,
     );
@@ -72,7 +73,7 @@ live("Vaultwarden, each user with their own vault", () => {
   });
 
   it("keeps each user to their own vault, with Argon2id", async () => {
-    const { sessions, source, target, resolve } = setUp();
+    const { sessions, source, target, resolve } = await setUp();
     await sessions.unlock(source, "bob", target, {
       method: "password",
       email: "vwbob@termix.test",
@@ -90,7 +91,7 @@ live("Vaultwarden, each user with their own vault", () => {
   it.skipIf(!process.env.TERMIX_VW_CLIENT_ID)(
     "unlocks with a personal API key and checks the master password",
     async () => {
-      const { sessions, source, target, resolve } = setUp();
+      const { sessions, source, target, resolve } = await setUp();
       const apiKey = {
         method: "apikey" as const,
         clientId: process.env.TERMIX_VW_CLIENT_ID ?? "",
@@ -111,7 +112,7 @@ live("Vaultwarden, each user with their own vault", () => {
   );
 
   it("refuses a wrong password", async () => {
-    const { sessions, source, target } = setUp();
+    const { sessions, source, target } = await setUp();
     await expect(
       sessions.unlock(source, "alice", target, {
         method: "password",

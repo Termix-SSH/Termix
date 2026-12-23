@@ -7,6 +7,7 @@ import {
   ChevronUpIcon,
   CloudIcon,
   GearIcon,
+  LockIcon,
   MegaphoneIcon,
   PaintbrushIcon,
   PersonIcon,
@@ -29,6 +30,7 @@ import {
 } from "@/components/dropdown-menu";
 import { useTheme } from "@/components/theme-provider";
 import { BrandLogo } from "@/components/brand-logo";
+import { lockApp, useAppLock } from "@/lib/app-lock";
 import { APP_VERSION } from "@/lib/app-version";
 import { useChooseTheme } from "@/look/use-look-theme";
 import { useThemeOptions } from "@/settings/appearance/appearance-controls";
@@ -97,6 +99,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
   const alerts = railItems.find((item) => item.id === "alerts" && !item.hidden);
   // Desktop only, and gone when the Sync feature is off.
   const sync = railItems.find((item) => item.id === "sync" && !item.hidden);
+  const lock = useAppLock();
   const layout = useLayout();
   const right = layout.sidebarSide === "right";
   // The arrow points the way the sidebar moves.
@@ -166,6 +169,12 @@ export function Footer({ compact = false }: { compact?: boolean }) {
             </DropdownMenuItem>
           )}
           <ComponentSlot slotId="shell.accountSwitcher" />
+          {lock?.on && (
+            <DropdownMenuItem onSelect={lockApp}>
+              <LockIcon />
+              {t("frame.lockApp")}
+            </DropdownMenuItem>
+          )}
           {!isElectron && (
             <DropdownMenuItem onSelect={() => logout({ manual: true })}>
               <SignOutIcon />

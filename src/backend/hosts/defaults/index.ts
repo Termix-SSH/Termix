@@ -1,4 +1,4 @@
-import { databaseLogger } from "../../utils/logger.js";
+import { databaseLogger } from "../../logging/logger.js";
 import { recompute } from "./recompute.js";
 
 export { applyHostDefaultsToWrite } from "./write-rules.js";

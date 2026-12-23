@@ -23,6 +23,8 @@ export interface Snippet {
   hostFilter: string | null;
   isNote: boolean;
   isShared?: boolean;
+  /** Goes back with an edit, so the server notices someone else's. */
+  editVersion?: unknown;
   createdAt: string;
   updatedAt: string;
 }
@@ -63,22 +65,4 @@ export function parseHostFilter(raw: string | null | undefined): number[] {
   } catch {
     return [];
   }
-}
-
-export function errorMessage(error: unknown, fallback: string): string {
-  if (
-    error &&
-    typeof error === "object" &&
-    "response" in error &&
-    error.response &&
-    typeof error.response === "object" &&
-    "data" in error.response &&
-    error.response.data &&
-    typeof error.response.data === "object" &&
-    "error" in error.response.data &&
-    typeof error.response.data.error === "string"
-  ) {
-    return error.response.data.error;
-  }
-  return fallback;
 }

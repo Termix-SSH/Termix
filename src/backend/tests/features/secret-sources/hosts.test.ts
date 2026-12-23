@@ -17,9 +17,9 @@ const state = vi.hoisted(() => ({
 }));
 
 // Every other address goes through the real guard.
-vi.mock("../../../utils/safe-outbound-fetch.js", async (original) => {
+vi.mock("../../../network/safe-outbound-fetch.js", async (original) => {
   const real =
-    await original<typeof import("../../../utils/safe-outbound-fetch.js")>();
+    await original<typeof import("../../../network/safe-outbound-fetch.js")>();
   return {
     ...real,
     safeOutboundFetch: async (
@@ -40,10 +40,10 @@ vi.mock("../../../features/secret-sources/keepass/open.js", async () => ({
   ).readKeepassFile,
 }));
 
-vi.mock("../../../utils/system-crypto.js", () =>
+vi.mock("../../../crypto/system-crypto.js", () =>
   import("../../fixtures/feature-harness.js").then((m) => m.mockSystemCrypto),
 );
-vi.mock("../../../utils/audit-logger.js", () =>
+vi.mock("../../../audit/audit-logger.js", () =>
   import("../../fixtures/feature-harness.js").then((m) => m.mockAuditLogger),
 );
 vi.mock("../../../database/db/index.js", () => ({ getDb: vi.fn() }));
@@ -77,7 +77,7 @@ vi.mock("../../../database/repositories/factory.js", async () => {
     }),
   };
 });
-vi.mock("../../../utils/permission-manager.js", () => ({
+vi.mock("../../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       canAccessHost: async () => ({
@@ -88,7 +88,7 @@ vi.mock("../../../utils/permission-manager.js", () => ({
     }),
   },
 }));
-vi.mock("../../../utils/shared-host-secrets-manager.js", () => ({
+vi.mock("../../../rbac/shared-host-secrets-manager.js", () => ({
   SharedHostSecretsManager: {
     getInstance: () => ({
       // A share keeps a copy of the owner's login, references included.
@@ -101,7 +101,7 @@ vi.mock("../../../utils/shared-host-secrets-manager.js", () => ({
     }),
   },
 }));
-vi.mock("../../../utils/data-crypto.js", () => ({
+vi.mock("../../../crypto/data-crypto.js", () => ({
   DataCrypto: { getUserDataKey: () => Buffer.alloc(32, 1) },
 }));
 
@@ -118,7 +118,7 @@ import { resetSecretResolverRegistryForTests } from "../../../hosts/connect/secr
 import { resolveHostById } from "../../../hosts/host-resolver.js";
 import { resolveKeyReferences } from "../../../hosts/stored-ssh-key.js";
 import { migrationsFromSource } from "../../../plugins/migrations.js";
-import { encryptSystemSecret } from "../../../utils/system-secret-crypto.js";
+import { encryptSystemSecret } from "../../../crypto/system-secret-crypto.js";
 import { runSecretSourcesTokenMigration } from "../../../upgrade/secret-sources-token-migration.js";
 
 import { kdbxFile, MASTER } from "./keepass-fixture.js";
@@ -173,6 +173,7 @@ async function upgrade(baseUrl?: string): Promise<FeatureServer> {
   feature = await startFeature({
     manifest,
     migrations,
+    coreServices: true,
     load: async () => {
       // Boot moves the tokens before any feature starts.
       await runSecretSourcesTokenMigration();
@@ -227,6 +228,7 @@ async function upgradeFrom2612(
   feature = await startFeature({
     manifest,
     migrations,
+    coreServices: true,
     load: async () => {
       await runSecretSourcesTokenMigration();
       return import("../../../features/secret-sources/index.js");

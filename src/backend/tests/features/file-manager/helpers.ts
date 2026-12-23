@@ -9,7 +9,11 @@ import {
   type TestDb,
 } from "../../../plugins/sdk/testing.js";
 import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
-import type { PluginSshHost } from "../../../plugins/sdk/backend.js";
+import type {
+  PluginHostSummary,
+  PluginSshHost,
+} from "../../../plugins/sdk/backend.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 import { manifest as manifestJson } from "../../../features/file-manager/manifest.js";
 import { migrations } from "../../../features/file-manager/migrations.js";
 
@@ -80,6 +84,7 @@ export async function startServer(
     router: () => (router = express.Router()),
     permissions: options.permissions ?? ["file-manager.use"],
     sshHosts: options.sshHosts,
+    hosts: options.sshHosts as unknown as PluginHostSummary[] | undefined,
   });
 
   if (options.sshConnect) {
@@ -88,7 +93,7 @@ export async function startServer(
 
   const { activate } =
     await import("../../../features/file-manager/activate.js");
-  await activate(mock.ctx);
+  await activate(await featureContextOf(mock));
 
   const app = express();
   app.use(express.json());

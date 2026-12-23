@@ -44,6 +44,8 @@ export interface PluginHostRecord {
   tags?: string[];
   pin?: boolean;
   notes?: string;
+  /** The user's own name and value pairs (rack, owner, ticket link). */
+  customFields?: { name: string; value: string }[];
   /** Stable across a desktop and the server it syncs with. */
   syncId?: string | null;
   /** Sub-host nesting: the host this one is organized under. */

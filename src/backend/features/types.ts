@@ -6,11 +6,28 @@
  * process with a small plain context instead of the plugin sandbox.
  */
 
-import type { Router } from "express";
+import type { RequestHandler, Router } from "express";
 import type {
+  SQLiteColumn,
+  SQLiteTableWithColumns,
+} from "drizzle-orm/sqlite-core";
+import type {
+  PluginCredentials,
+  PluginDesktopLocal,
+  PluginViewGrantRequest,
+  PluginHosts,
+  PluginHostStatusApi,
+  PluginConnectPolicyProvider,
+  PluginFetch,
+  PluginHostLockProvider,
   PluginNotification,
+  PluginNotifyHub,
   PluginNotifyResult,
   PluginRouterOptions,
+  PluginSchedule,
+  PluginSettings,
+  PluginSyncHost,
+  PluginSyncProvider,
   PluginWebSocketHandler,
   PluginWebSocketOptions,
 } from "../plugins/sdk/backend.js";
@@ -18,6 +35,20 @@ import type { PluginTableDefinition } from "../plugins/sdk/db.js";
 import type { PluginManifest } from "../plugins/manifest.js";
 import type { RawUpgradeHandler } from "../plugins/ws.js";
 import type { DatabaseDialect } from "../database/db/dialect.js";
+import type { PortableDatabase } from "../database/repositories/database-context.js";
+import type { SyncEntityRegistration } from "../plugins/sdk/backend.js";
+import type { OwnAuditEntry } from "../plugins/audit-calls.js";
+import type { createOwnKv, createOwnSecrets } from "../plugins/own-api.js";
+import type { createOwnActions } from "../operations/own-actions.js";
+import type { createHostWrites } from "../hosts/host-writes.js";
+import type { createHostTransfer } from "../hosts/import/host-transfer.js";
+import type { ActivityProvider } from "../plugins/activity-provider.js";
+import type {
+  SavedSchedule,
+  SavedScheduleOptions,
+} from "../schedule/saved-schedules.js";
+import type { FeatureAuth } from "./auth.js";
+import type { FeatureSsh } from "./ssh.js";
 
 /** Migration SQL per dialect, the same text the plugin shipped as files. */
 export type FeatureMigrations = Record<
@@ -46,17 +77,68 @@ export interface FeatureLog {
   error(message: string, error?: unknown): void;
 }
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/** The drizzle table behind a p_<id>_ table, typed by the row it holds. */
+export type FeatureTable<Row> = SQLiteTableWithColumns<{
+  name: string;
+  schema: undefined;
+  dialect: "sqlite";
+  columns: {
+    [Key in keyof Row & string]: SQLiteColumn<{
+      name: Key;
+      tableName: string;
+      dataType: "custom";
+      columnType: "SQLiteCustomColumn";
+      data: NonNullable<Row[Key]>;
+      driverParam: unknown;
+      notNull: false;
+      hasDefault: true;
+      isPrimaryKey: false;
+      isAutoincrement: false;
+      hasRuntimeDefault: false;
+      enumValues: undefined;
+      baseColumn: never;
+      identity: undefined;
+      generated: undefined;
+    }>;
+  };
+}>;
+
+export interface FeatureDatabase {
+  /** Builds the p_<id>_<name> table object for queries. */
+  define<Row>(definition: PluginTableDefinition): FeatureTable<Row>;
+  client(): PortableDatabase;
+  persist(options?: { lazy?: boolean }): Promise<void>;
+  readonly dialect: DatabaseDialect;
+}
+
+/**
+ * Core's services for one feature. The same member names a plugin's ctx has,
+ * without its capability checks: what is left are the rules that hold for
+ * everyone (RBAC, connect rules, sealed secrets, audit).
+ */
 export interface FeatureContext {
   readonly id: string;
   readonly manifest: PluginManifest;
   readonly log: FeatureLog;
-  readonly db: {
-    /** Builds the p_<id>_<name> table object for queries. */
-    define<T = any>(definition: PluginTableDefinition): T;
-    client<T = any>(): T;
-    persist(options?: { lazy?: boolean }): Promise<void>;
-    readonly dialect: DatabaseDialect;
+  readonly db: FeatureDatabase;
+  /** Small JSON values kept for this feature. */
+  readonly kv: ReturnType<typeof createOwnKv>;
+  readonly files: {
+    /** This feature's folder in the data dir, made on first use. */
+    dataDir(): Promise<string>;
+  };
+  /** Sealed values of the acting user, and sealing for this feature's tables. */
+  readonly secrets: ReturnType<typeof createOwnSecrets> & {
+    seal(value: string): Promise<string>;
+    /** Null when it was not sealed by this feature. */
+    unseal(sealed: string): Promise<string | null>;
+  };
+  readonly events: {
+    emit(topic: string, payload: unknown): void;
+    on(
+      topic: string,
+      listener: (payload: unknown) => void | Promise<void>,
+    ): () => void;
   };
   readonly http: {
     /** Mounted at /plugin-api/<id>/, signed in unless a path is public. */
@@ -76,11 +158,7 @@ export interface FeatureContext {
       options?: PluginWebSocketOptions,
     ): void;
   };
-  readonly settings: {
-    get<T = unknown>(key: string): Promise<T | undefined>;
-    set(key: string, value: unknown): Promise<void>;
-    onChange(key: string, listener: (value: unknown) => void): () => void;
-  };
+  readonly settings: Omit<PluginSettings, "readCore">;
   readonly permissions: {
     /** A short name is this feature's own permission. */
     has(
@@ -88,8 +166,72 @@ export interface FeatureContext {
       permission: string,
     ): Promise<boolean>;
   };
+  /** The same check for the acting user, and as a route guard. */
+  readonly rbac: {
+    has(permission: string): Promise<boolean>;
+    hasFor(userId: string, permission: string): Promise<boolean>;
+    require(permission: string): RequestHandler;
+  };
+  /** The hosts the acting user can reach. */
+  readonly hosts: Pick<
+    PluginHosts,
+    | "list"
+    | "get"
+    | "checkAccess"
+    | "trackSession"
+    | "recordActivity"
+    | "probeTargets"
+  > &
+    ReturnType<typeof createHostWrites> &
+    ReturnType<typeof createHostTransfer> & {
+      readonly status: Omit<PluginHostStatusApi, "provide">;
+      /** Hosts this feature manages, which nobody else may change. */
+      readonly locks: { provide(provider: PluginHostLockProvider): void };
+      /** A say in who may connect. Core asks everyone, the strictest wins. */
+      readonly connectPolicy: {
+        provide(provider: PluginConnectPolicyProvider): void;
+      };
+      /** Where recent activity is stored. */
+      readonly activity: { provide(provider: ActivityProvider): void };
+    };
+  readonly ssh: FeatureSsh;
+  /** Plaintext logins for programs core does not run itself. */
+  readonly credentials: Pick<
+    PluginCredentials,
+    "registerSecretResolver" | "resolveHostProtocol" | "resolveLogin"
+  >;
+  /** Login methods, second factors, SSH auth types and linked accounts. */
+  readonly auth: FeatureAuth;
+  /** An outbound request behind the net guard. */
+  readonly fetch: PluginFetch;
+  readonly schedule: PluginSchedule & {
+    /**
+     * Runs at a set time, in the user's time zone, and also after a restart.
+     * `name` is saved with every schedule, so it can't change later.
+     */
+    saved(name: string, options: SavedScheduleOptions): SavedSchedule;
+  };
+  readonly operations: ReturnType<typeof createOwnActions>;
+  readonly sync: {
+    registerEntity(entity: SyncEntityRegistration): void;
+    /** Answers /sync/v2 and /sync/link. */
+    provide(provider: PluginSyncProvider): void;
+    readonly host: PluginSyncHost;
+  };
+  readonly desktop: {
+    /** Whether the desktop app's main process answers. */
+    available(): boolean;
+    /** The user's own machine, on the desktop app's own backend only. */
+    readonly local: PluginDesktopLocal;
+    /** Lets the feature's page show one address to the person asking. */
+    grantView(
+      request: PluginViewGrantRequest,
+    ): Promise<{ grant: string; expiresAt: number }>;
+  };
   readonly notify: {
     send(notification: PluginNotification): Promise<PluginNotifyResult>;
+    /** Takes every alert, stores it and delivers it. One feature does this. */
+    serve(hub: PluginNotifyHub): void;
   };
   readonly services: {
     provide(
@@ -97,6 +239,17 @@ export interface FeatureContext {
       implementation: object,
       options?: { name?: string },
     ): void;
+    get<T extends object>(
+      service: string,
+      options?: { userId?: string; provider?: string },
+    ): T;
+    providers(service: string): string[];
+  };
+  readonly registry: {
+    provide(key: string, value: unknown): void;
+  };
+  readonly audit: {
+    record(entry: OwnAuditEntry): Promise<void>;
   };
   readonly disposables: {
     add(dispose: () => void | Promise<void>, label?: string): void;
@@ -106,5 +259,7 @@ export interface FeatureContext {
     get(): Promise<boolean>;
     clear(): Promise<void>;
   };
+  /** Runs work as a user; the actor is what every host and SSH call uses. */
+  asUser<T>(userId: string, fn: () => Promise<T> | T): Promise<T>;
+  currentActor(): string | undefined;
 }
-/* eslint-enable @typescript-eslint/no-explicit-any */

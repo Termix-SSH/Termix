@@ -1,5 +1,5 @@
+import { pluginsChanged } from "@/lib/change-events";
 import { rbacApi } from "@/main-axios";
-import { announcePluginsChanged } from "./plugins-api";
 
 export type OldPluginStatus = "waiting" | "back" | "off" | "failed" | "retired";
 
@@ -39,7 +39,7 @@ export async function restoreOldPlugin(
     );
     return response.data?.plugin ?? null;
   } finally {
-    announcePluginsChanged();
+    pluginsChanged.notify();
   }
 }
 

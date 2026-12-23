@@ -1,14 +1,18 @@
 import type { Request, Response, Router } from "express";
 import {
   PluginCapabilityError,
-  type PluginContext,
   type PluginHostImportResult,
 } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
+import { logAndFail } from "../shared/responses.js";
+import { jumpChains } from "../../hosts/import/jump-chains.js";
+import { renderSshConfig } from "../../hosts/import/ssh-config-export.js";
 import type { ImportFile } from "./importers/types.js";
 
 const MAX_IMPORT_HOSTS = 100;
 const MAX_APP_HOSTS = 2000;
-const MAX_APP_FILES = 200;
+// Remmina and SecureCRT keep one file for each host.
+const MAX_APP_FILES = 2500;
 const MAX_APP_FILE_CHARS = 10 * 1024 * 1024;
 
 function summary(result: PluginHostImportResult): string {
@@ -26,7 +30,12 @@ function importResponse(result: PluginHostImportResult) {
   };
 }
 
-function fail(res: Response, error: unknown, fallback: number) {
+function fail(
+  ctx: FeatureContext,
+  res: Response,
+  error: unknown,
+  status: 400 | 500 = 400,
+) {
   if (error instanceof PluginCapabilityError) {
     return res.status(403).json({ error: error.message });
   }
@@ -34,10 +43,11 @@ function fail(res: Response, error: unknown, fallback: number) {
   if (/lacks the .* permission/.test(message)) {
     return res.status(403).json({ error: message });
   }
-  return res.status(fallback).json({ error: message });
+  if (status === 500) return logAndFail(ctx, res, "Export failed", error);
+  return res.status(400).json({ error: message });
 }
 
-export function registerRoutes(router: Router, ctx: PluginContext): void {
+export function registerRoutes(router: Router, ctx: FeatureContext): void {
   router.use(ctx.rbac.require("use") as never);
 
   /**
@@ -96,7 +106,7 @@ export function registerRoutes(router: Router, ctx: PluginContext): void {
       });
       res.json(importResponse(result));
     } catch (error) {
-      fail(res, error, 400);
+      fail(ctx, res, error);
     }
   });
 
@@ -141,7 +151,7 @@ export function registerRoutes(router: Router, ctx: PluginContext): void {
       });
       res.json(importResponse(result));
     } catch (error) {
-      fail(res, error, 400);
+      fail(ctx, res, error);
     }
   });
 
@@ -150,7 +160,7 @@ export function registerRoutes(router: Router, ctx: PluginContext): void {
    * /plugin-api/import-export/app-import:
    *   post:
    *     summary: Import hosts from another app
-   *     description: Reads hosts from Termius or another CSV, MobaXterm, PuTTY, SecureCRT or mRemoteNG files. With preview set it only returns what it found. Otherwise the hosts are imported in batches of 100 with the same rules as bulk-import. The user needs the host create and edit permissions.
+   *     description: Reads hosts from an OpenSSH config, Termius or another CSV, MobaXterm, PuTTY, SecureCRT, mRemoteNG, Royal TS, Remmina, Tabby, Asbru or .rdp files. With preview set it only returns what it found. Otherwise the hosts are imported with the same rules as bulk-import, up to 2000 at once, and jump hosts are matched to existing hosts or added. Nothing in a file is run. The user needs the host create and edit permissions.
    *     tags:
    *       - Import and Export
    *     requestBody:
@@ -171,12 +181,13 @@ export function registerRoutes(router: Router, ctx: PluginContext): void {
    *                       type: string
    *                     content:
    *                       type: string
+   *                       description: The text of the file. Include key files, an SSH config's Include files or remmina.pref to have them read.
    *               format:
    *                 type: string
-   *                 enum: [auto, termius, mobaxterm, putty, securecrt, mremoteng]
+   *                 enum: [auto, termius, mobaxterm, putty, securecrt, mremoteng, royalts, remmina, tabby, asbru, sshconfig, rdp]
    *               password:
    *                 type: string
-   *                 description: The mRemoteNG master password, when the file has one.
+   *                 description: The mRemoteNG master password or the Tabby vault passphrase.
    *               defaultUsername:
    *                 type: string
    *                 description: Used for SSH hosts the file has no username for.
@@ -186,7 +197,7 @@ export function registerRoutes(router: Router, ctx: PluginContext): void {
    *                 type: boolean
    *     responses:
    *       200:
-   *         description: What was found, or the import result. needsPassword is set when the file needs a master password.
+   *         description: What was found, or the import result, with what was left out and what could not be brought over. needsPassword is set when the file needs a password.
    *       400:
    *         description: The files could not be read.
    *       403:
@@ -228,7 +239,7 @@ export function registerRoutes(router: Router, ctx: PluginContext): void {
         }
         return res.status(400).json({ error: error.message, code: error.code });
       }
-      return fail(res, error, 400);
+      return fail(ctx, res, error);
     }
     if (parsed.hosts.length > MAX_APP_HOSTS) {
       return res.status(400).json({
@@ -238,53 +249,123 @@ export function registerRoutes(router: Router, ctx: PluginContext): void {
     }
     const fallbackUser =
       typeof defaultUsername === "string" ? defaultUsername.trim() : "";
-    if (preview === true) {
-      return res.json({
-        format: parsed.format,
-        hosts: parsed.hosts.map(({ password: secret, ...host }) => ({
-          ...host,
-          hasPassword: !!secret,
-        })),
-        skipped: parsed.skipped,
-      });
-    }
-    const rows = parsed.hosts.map((host) => toTermixRow(host, fallbackUser));
-    const total: PluginHostImportResult = {
-      success: 0,
-      updated: 0,
-      skipped: 0,
-      failed: 0,
-      errors: [],
-      createdHostIds: [],
-    };
+    const graph = parsed.hosts.map((host) => ({
+      row: toTermixRow(host, fallbackUser),
+      hops: host.hops ?? [],
+      implied: host.implied,
+    }));
+    const warnings = parsed.warnings ?? [];
     try {
-      for (let start = 0; start < rows.length; start += MAX_IMPORT_HOSTS) {
-        const result = await ctx.hosts.importMany(
-          rows.slice(start, start + MAX_IMPORT_HOSTS),
-          { overwrite: overwrite === true },
-        );
-        total.success += result.success;
-        total.updated += result.updated;
-        total.skipped += result.skipped;
-        total.failed += result.failed;
-        // Row numbers in core's errors count from each batch.
-        total.errors.push(
-          ...result.errors.map((message) =>
-            message.replace(
-              /^Host (\d+):/,
-              (_m, n) =>
-                `${rows[start + Number(n) - 1]?.name ?? `Host ${start + Number(n)}`}:`,
+      if (preview === true) {
+        const { chains } = jumpChains(graph.map((host) => host.hops));
+        const existing = await ctx.hosts.findImpliedHosts(graph);
+        return res.json({
+          format: parsed.format,
+          hosts: parsed.hosts.map((host, index) => ({
+            name: host.name,
+            ip: host.ip,
+            port: host.port,
+            username: host.username,
+            folder: host.folder,
+            connectionType: host.connectionType,
+            hasPassword: !!host.password,
+            hasKey: !!host.key,
+            implied: !!host.implied,
+            existing: existing.get(index)?.name,
+            via: chains[index].map(
+              (hop) => existing.get(hop)?.name ?? parsed.hosts[hop].name,
             ),
-          ),
-        );
+          })),
+          skipped: parsed.skipped,
+          warnings,
+        });
       }
+      const result = await ctx.hosts.importGraph(graph, {
+        overwrite: overwrite === true,
+        // ssh uses the local user name when a config gives none, and matched
+        // hosts in a config by address, port and user alone.
+        ...(parsed.format === "sshconfig"
+          ? { anyUsernameOptional: true, matchJumps: false }
+          : {}),
+      });
       res.json({
         format: parsed.format,
-        ...importResponse(total),
+        ...importResponse(result),
         notImported: parsed.skipped,
+        warnings,
       });
     } catch (error) {
-      fail(res, error, 400);
+      fail(ctx, res, error);
+    }
+  });
+
+  /**
+   * @openapi
+   * /plugin-api/import-export/ssh-config-export:
+   *   post:
+   *     summary: Export SSH hosts as an OpenSSH config
+   *     description: Writes the signed-in user's SSH hosts as an OpenSSH client config, with their jump hosts. Passwords are never included. Private keys come back as separate files only when includeKeys is set, only for keys the user may reveal, and that is written to the audit log.
+   *     tags:
+   *       - Import and Export
+   *     requestBody:
+   *       required: false
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               hostIds:
+   *                 type: array
+   *                 description: The hosts to write, all of them when left out. Their jump hosts are added.
+   *                 items:
+   *                   type: integer
+   *               includeKeys:
+   *                 type: boolean
+   *     responses:
+   *       200:
+   *         description: The config text, the key files and the number of hosts written.
+   *       400:
+   *         description: Invalid request body.
+   *       403:
+   *         description: Not allowed to export hosts.
+   *       500:
+   *         description: Export failed.
+   */
+  router.post("/ssh-config-export", async (req: Request, res: Response) => {
+    const { hostIds, includeKeys } = req.body ?? {};
+    if (
+      hostIds !== undefined &&
+      !(
+        Array.isArray(hostIds) &&
+        hostIds.every((id) => Number.isInteger(id) && id > 0)
+      )
+    ) {
+      return res.status(400).json({ error: "Invalid host ids" });
+    }
+    try {
+      // All hosts, since a chosen host can jump through any of them.
+      const exported = await ctx.hosts.exportMany();
+      const result = renderSshConfig(
+        exported.hosts as Record<string, unknown>[],
+        { hostIds, includeKeys: includeKeys === true },
+      );
+      if (result.keys.length) {
+        await ctx.audit.record({
+          action: "reveal_secret",
+          resourceType: "host",
+          resourceId: "all",
+          resourceName: "SSH config export",
+          details: JSON.stringify({
+            fields: ["key"],
+            hosts: result.keys.length,
+          }),
+          success: true,
+          request: req,
+        });
+      }
+      res.json(result);
+    } catch (error) {
+      fail(ctx, res, error, 500);
     }
   });
 
@@ -315,9 +396,23 @@ export function registerRoutes(router: Router, ctx: PluginContext): void {
     const share = req.query.share === "1" || req.query.share === "true";
     try {
       const exported = await ctx.hosts.exportMany({ share });
+      if (!share && exported.hosts.length > 0) {
+        await ctx.audit.record({
+          action: "reveal_secret",
+          resourceType: "host",
+          resourceId: "all",
+          resourceName: "all hosts",
+          details: JSON.stringify({
+            fields: ["export"],
+            hosts: exported.hosts.length,
+          }),
+          success: true,
+          request: req,
+        });
+      }
       res.json(share ? exported : { hosts: exported.hosts });
     } catch (error) {
-      fail(res, error, 500);
+      fail(ctx, res, error, 500);
     }
   });
 
@@ -355,9 +450,18 @@ export function registerRoutes(router: Router, ctx: PluginContext): void {
         const exported = await ctx.hosts.exportMany({ hostIds: [id] });
         const host = exported.hosts[0];
         if (!host) return res.status(404).json({ error: "SSH host not found" });
+        await ctx.audit.record({
+          action: "reveal_secret",
+          resourceType: "host",
+          resourceId: String(id),
+          resourceName: typeof host.name === "string" ? host.name : undefined,
+          details: JSON.stringify({ fields: ["export"] }),
+          success: true,
+          request: req,
+        });
         res.json(host);
       } catch (error) {
-        fail(res, error, 500);
+        fail(ctx, res, error, 500);
       }
     },
   );

@@ -12,8 +12,8 @@ vi.mock("../../notify/core-notify.js", () => ({ sendCoreAlert }));
 vi.mock("../../utils/app-version.js", () => ({
   getLocalVersion: () => version.value,
 }));
-vi.mock("../../utils/latest-release.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../utils/latest-release.js")>()),
+vi.mock("../../updates/latest-release.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../updates/latest-release.js")>()),
   fetchLatestRelease: async (wanted: string) => {
     channel.asked.push(wanted);
     return latest.value;

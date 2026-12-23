@@ -4,8 +4,8 @@
  */
 
 import fs from "fs";
-import { DatabaseSaveTrigger } from "../../utils/database-save-trigger.js";
-import { databaseLogger } from "../../utils/logger.js";
+import { DatabaseSaveTrigger } from "../database-save-trigger.js";
+import { databaseLogger } from "../../logging/logger.js";
 
 /** A failed write leaves the old file in place instead of a cut one. */
 export async function writeFileAtomic(

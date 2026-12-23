@@ -10,6 +10,7 @@ import { PluginCapabilityError } from "../../../plugins/sdk/backend.js";
 import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as manifestJson } from "../../../features/import-export/manifest.js";
 import { activate } from "../../../features/import-export/activate.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
 const manifest = manifestJson as unknown as PluginManifest;
 
@@ -27,7 +28,7 @@ async function start(permissions: string[] = ["import-export.use"]) {
     router: () => (router = express.Router()),
     permissions,
   });
-  await activate(mock.ctx);
+  await activate(await featureContextOf(mock));
 
   const app = express();
   app.use(express.json());
@@ -155,6 +156,17 @@ describe("export", () => {
     });
   });
 
+  it("answers a plain error when the export breaks", async () => {
+    vi.spyOn(mock.ctx.hosts, "exportMany").mockRejectedValue(
+      new Error("no such table: ssh_data"),
+    );
+    for (const path of ["/export", "/export/1"]) {
+      const result = await request("GET", path);
+      expect(result.status).toBe(500);
+      expect(JSON.stringify(result.body)).not.toContain("ssh_data");
+    }
+  });
+
   it("asks for a share export without secrets", async () => {
     const spy = vi.spyOn(mock.ctx.hosts, "exportMany").mockResolvedValue({
       hosts: [],
@@ -220,57 +232,80 @@ describe("app import", () => {
       (_, i) => `h${i},10.0.${Math.floor(i / 250)}.${i % 250},root,pw${i}`,
     ).join("\n");
 
-  it("previews what it found without sending passwords", async () => {
-    const spy = vi.spyOn(mock.ctx.hosts, "importMany");
+  /** The core-only calls the SDK's mock ctx does not have. */
+  const graphHosts = (existing = new Map()) => {
+    const importGraph = vi.fn(async (hosts: unknown[]) => ({
+      success: hosts.length,
+      updated: 0,
+      skipped: 0,
+      failed: 0,
+      errors: [],
+      createdHostIds: [],
+    }));
+    Object.assign(mock.ctx.hosts, {
+      importGraph,
+      findImpliedHosts: vi.fn(async () => existing),
+    });
+    return importGraph;
+  };
+
+  it("previews what it found without sending secrets", async () => {
+    const importGraph = graphHosts(new Map([[2, { id: 7, name: "gate" }]]));
+    const config = [
+      "Host web",
+      "  HostName 10.0.0.1",
+      "  IdentityFile ~/.ssh/id_web",
+      "  ProxyCommand ssh -W %h:%p ops@bastion.example",
+      "Host odd",
+      "  HostName 10.0.0.2",
+      "  ProxyCommand corkscrew proxy 8080 %h %p",
+    ].join("\n");
     const result = await request("POST", "/app-import", {
-      files: [{ name: "termius.csv", content: csv(2) }],
+      files: [
+        { name: "config", content: config },
+        { name: "id_web", content: "-----BEGIN OPENSSH PRIVATE KEY-----" },
+      ],
       preview: true,
     });
     expect(result.status).toBe(200);
-    expect(result.body.format).toBe("termius");
-    expect(result.body.hosts).toHaveLength(2);
-    expect(result.body.hosts[0]).toMatchObject({
-      name: "h0",
-      hasPassword: true,
-    });
-    expect(result.body.hosts[0].password).toBeUndefined();
-    expect(spy).not.toHaveBeenCalled();
+    expect(result.body.format).toBe("sshconfig");
+    expect(result.body.hosts).toMatchObject([
+      { name: "web", hasKey: true, via: ["gate"] },
+      { name: "odd", via: [] },
+      { name: "bastion.example", implied: true, existing: "gate" },
+    ]);
+    expect(JSON.stringify(result.body)).not.toContain("PRIVATE KEY");
+    expect(result.body.warnings).toEqual([
+      {
+        name: "odd",
+        code: "proxyCommand",
+        detail: "ProxyCommand corkscrew proxy 8080 %h %p",
+      },
+    ]);
+    expect(importGraph).not.toHaveBeenCalled();
   });
 
-  it("imports in batches of 100 and adds up the counts", async () => {
-    const spy = vi.spyOn(mock.ctx.hosts, "importMany");
+  it("imports every host in one go", async () => {
+    const importGraph = graphHosts();
     const result = await request("POST", "/app-import", {
       files: [{ name: "termius.csv", content: csv(150) }],
       format: "termius",
       overwrite: true,
     });
     expect(result.status).toBe(200);
-    expect(spy).toHaveBeenCalledTimes(2);
-    expect(spy.mock.calls[0][0]).toHaveLength(100);
-    expect(spy.mock.calls[1][1]).toEqual({ overwrite: true });
-    expect(spy.mock.calls[0][0][0]).toMatchObject({
+    expect(importGraph).toHaveBeenCalledTimes(1);
+    const [hosts, options] = importGraph.mock.calls[0] as unknown as [
+      { row: Record<string, unknown> }[],
+      unknown,
+    ];
+    expect(hosts).toHaveLength(150);
+    expect(options).toEqual({ overwrite: true });
+    expect(hosts[0].row).toMatchObject({
       ip: "10.0.0.0",
       authType: "password",
       password: "pw0",
     });
     expect(result.body).toMatchObject({ success: 150, failed: 0 });
-  });
-
-  it("names the host in core's errors", async () => {
-    vi.spyOn(mock.ctx.hosts, "importMany").mockResolvedValue({
-      success: 0,
-      updated: 0,
-      skipped: 0,
-      failed: 1,
-      errors: ["Host 2: Username required for SSH connections"],
-      createdHostIds: [],
-    });
-    const result = await request("POST", "/app-import", {
-      files: [{ name: "termius.csv", content: csv(2) }],
-    });
-    expect(result.body.errors).toEqual([
-      "h1: Username required for SSH connections",
-    ]);
   });
 
   it("says when a master password is needed", async () => {
@@ -296,5 +331,54 @@ describe("app import", () => {
       format: "winscp",
     });
     expect(badFormat.status).toBe(400);
+  });
+});
+
+describe("SSH config export", () => {
+  const hosts = [
+    {
+      exportId: 1,
+      connectionType: "ssh",
+      enableSsh: true,
+      name: "web",
+      ip: "10.0.0.1",
+      port: 22,
+      username: "root",
+      authType: "key",
+      key: "-----BEGIN OPENSSH PRIVATE KEY-----\nabc",
+    },
+  ];
+  const stub = () => {
+    vi.spyOn(mock.ctx.hosts, "exportMany").mockResolvedValue({ hosts });
+    return vi.spyOn(mock.ctx.audit, "record");
+  };
+
+  it("returns the config without keys and logs no reveal", async () => {
+    const audit = stub();
+    const result = await request("POST", "/ssh-config-export", {});
+    expect(result.status).toBe(200);
+    expect(result.body).toMatchObject({ count: 1, keys: [] });
+    expect(result.body.config).toContain("Host web");
+    expect(JSON.stringify(result.body)).not.toContain("PRIVATE KEY-----");
+    expect(audit).not.toHaveBeenCalled();
+  });
+
+  it("logs a reveal when key files go out", async () => {
+    const audit = stub();
+    const result = await request("POST", "/ssh-config-export", {
+      hostIds: [1],
+      includeKeys: true,
+    });
+    expect(result.body.keys).toHaveLength(1);
+    expect(audit).toHaveBeenCalledWith(
+      expect.objectContaining({ action: "reveal_secret", success: true }),
+    );
+  });
+
+  it("refuses bad host ids", async () => {
+    const result = await request("POST", "/ssh-config-export", {
+      hostIds: ["1"],
+    });
+    expect(result.status).toBe(400);
   });
 });

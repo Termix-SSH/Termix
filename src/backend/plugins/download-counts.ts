@@ -8,7 +8,7 @@
  * never as a user count.
  */
 
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import {
   OFFICIAL_REGISTRY_ID,
   fetchRegistryStats,

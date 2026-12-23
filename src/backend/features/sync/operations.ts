@@ -1,8 +1,8 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import type { Sites } from "./sites.js";
 
 /** Remote sites as actions: see whether each one answers and refresh one. */
-export function registerOperations(ctx: PluginContext, sites: Sites): void {
+export function registerOperations(ctx: FeatureContext, sites: Sites): void {
   if (typeof ctx.operations?.register !== "function") return;
 
   ctx.operations.register("sync.list-sites", {

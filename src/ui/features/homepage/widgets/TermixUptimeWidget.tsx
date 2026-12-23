@@ -1,3 +1,4 @@
+import { splitDuration } from "@/lib/format";
 import { useEffect, useState, useRef } from "react";
 import { ClockIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
@@ -9,19 +10,6 @@ import { getUptime } from "@/api/dashboard-api";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import { LoadingState } from "@/components/loading-state";
 import { tokenColor } from "@/theme/token-color";
-
-function formatUptime(seconds: number): {
-  days: number;
-  hours: number;
-  minutes: number;
-  secs: number;
-} {
-  const days = Math.floor(seconds / 86400);
-  const hours = Math.floor((seconds % 86400) / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  const secs = Math.floor(seconds % 60);
-  return { days, hours, minutes, secs };
-}
 
 function TermixUptimeWidget({
   widget,
@@ -63,7 +51,7 @@ function TermixUptimeWidget({
     return <LoadingState compact label={t("common.loading")} />;
   }
 
-  const { days, hours, minutes, secs } = formatUptime(seconds);
+  const { days, hours, minutes, seconds: secs } = splitDuration(seconds);
   const accent = tokenColor("accent");
 
   return (

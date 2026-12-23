@@ -6,7 +6,8 @@
  * is "offline". An open session or a working login also counts as online.
  * Probing never logs in to the host itself: on RADIUS or Duo backed devices a
  * login fires a real 2FA push, every interval. A host behind jump hosts is
- * probed through a chain by core, which does log in to the hops.
+ * probed through a chain by core, which does log in to the hops. One behind a
+ * proxy or a port knock is probed by core the way a connection would open.
  *
  * Polling is demand driven. A user asking for statuses starts polling the
  * hosts they can reach; nothing is probed for a user who never opened the app.
@@ -19,7 +20,7 @@ import type {
   PluginHostStatusEntry,
   PluginHostStatusProvider,
 } from "../../plugins/sdk/backend.js";
-import { ConcurrentLimiter } from "../shared/limiter.js";
+import { ConcurrentLimiter } from "../../utils/limiter.js";
 
 export const DEFAULT_STATUS_INTERVAL = 30;
 export const MIN_STATUS_INTERVAL = 5;
@@ -42,9 +43,10 @@ export interface HostStatusPayload {
 
 export type StatusTarget = PluginHostProbeTarget;
 
+/** null means the port must not be pinged; sessions alone set the status. */
 type PortResolver = (
   hostId: number,
-) => number | undefined | Promise<number | undefined>;
+) => number | null | undefined | Promise<number | null | undefined>;
 
 export interface HostStatusDeps {
   /** The hosts a user can reach, or the named ones among them. */
@@ -70,6 +72,10 @@ export interface HostStatusDeps {
   writeInterval: (seconds: number) => Promise<void>;
   globalInterval: () => number;
   emit: (payload: HostStatusPayload) => void;
+  /** Every reading of a polled host, for online history. */
+  record?: (hostId: number, state: HostStatus | "paused") => void;
+  /** Whose hosts are polled, so polling goes on after a restart. */
+  remember?: (userId: string, hostIds: number[] | null) => void;
   warn: (message: string, error?: unknown) => void;
   /** Pause before a failed ping is tried again. */
   retryDelayMs?: number;
@@ -144,6 +150,20 @@ export class HostStatusService implements PluginHostStatusProvider {
     }
     if (started.length > 0) await this.waitFor(started);
     return this.store;
+  }
+
+  /**
+   * Picks up after a restart where the last run left off, so history and
+   * alerts don't wait for somebody to open the app.
+   */
+  async resume(saved: Record<string, number[] | null>): Promise<void> {
+    for (const [userId, hostIds] of Object.entries(saved)) {
+      try {
+        await this.statusesFor(userId, hostIds);
+      } catch (error) {
+        this.deps.warn(`Could not resume status checks for ${userId}`, error);
+      }
+    }
   }
 
   /** Drops every timer for a user's hosts and starts them again. */
@@ -231,6 +251,7 @@ export class HostStatusService implements PluginHostStatusProvider {
     for (const target of targets) {
       if (!this.polled.has(target.id)) this.track(started, target);
     }
+    this.deps.remember?.(userId, null);
   }
 
   private async reconcile(
@@ -243,6 +264,9 @@ export class HostStatusService implements PluginHostStatusProvider {
       if (!allowed.has(target.id)) {
         // Only the owner's request stops a host; a shared one is not theirs.
         if (target.ownerUserId === userId) {
+          if (this.polled.has(target.id)) {
+            this.deps.record?.(target.id, "paused");
+          }
           this.stopPolling(target.id);
           this.store.delete(target.id);
         }
@@ -250,6 +274,7 @@ export class HostStatusService implements PluginHostStatusProvider {
       }
       if (!this.polled.has(target.id)) this.track(started, target);
     }
+    this.deps.remember?.(userId, [...allowed]);
   }
 
   private async reload(hostId: number, userId?: string): Promise<void> {
@@ -297,6 +322,7 @@ export class HostStatusService implements PluginHostStatusProvider {
     this.stopPolling(target.id);
     this.owners.set(target.id, target.ownerUserId);
     if (!target.statusCheckEnabled) {
+      this.deps.record?.(target.id, "paused");
       this.store.delete(target.id);
       return undefined;
     }
@@ -330,12 +356,13 @@ export class HostStatusService implements PluginHostStatusProvider {
     return job;
   }
 
-  private async portFor(target: StatusTarget): Promise<number> {
+  private async portFor(target: StatusTarget): Promise<number | null> {
     if (target.connectionType !== "ssh") {
       for (const resolve of this.portResolvers.get(target.connectionType) ??
         []) {
         try {
           const port = await resolve(target.id);
+          if (port === null) return null;
           if (Number.isInteger(port) && port! > 0) return port!;
         } catch {
           // fall through to the next resolver
@@ -345,14 +372,15 @@ export class HostStatusService implements PluginHostStatusProvider {
     return target.port;
   }
 
-  private async pingOnce(target: StatusTarget): Promise<boolean> {
+  /** True when up, false when down, null when it can't be pinged. */
+  private async pingOnce(target: StatusTarget): Promise<boolean | null> {
     try {
       if (await this.deps.hasActiveSession(target.id)) return true;
       const port = await this.portFor(target);
-      // A host only the linked server can reach is checked through its relay
-      // by core, like one behind jump hosts.
-      const relayed = (target as { relayed?: boolean }).relayed === true;
-      return target.jumpHosts.length > 0 || relayed
+      if (port === null) return null;
+      // A host only the linked server can reach, or one behind a proxy or a
+      // knock, is checked by core like one behind jump hosts.
+      return target.jumpHosts.length > 0 || target.relayed || target.routed
         ? await this.deps.pingThroughJumpHosts(target, port)
         : await this.deps.ping(target.ip, port);
     } catch {
@@ -363,6 +391,12 @@ export class HostStatusService implements PluginHostStatusProvider {
   private async probeNow(target: StatusTarget): Promise<void> {
     this.owners.set(target.id, target.ownerUserId);
     let reachable = await this.pingOnce(target);
+    if (reachable === null) {
+      // No session and no safe port: say nothing rather than offline.
+      this.deps.record?.(target.id, "paused");
+      this.store.delete(target.id);
+      return;
+    }
     if (!reachable) {
       // One lost packet should not flip the dot.
       const delay = this.deps.retryDelayMs ?? 1000;
@@ -383,6 +417,9 @@ export class HostStatusService implements PluginHostStatusProvider {
       lastChecked: new Date().toISOString(),
     };
     this.store.set(hostId, next);
+    if (this.polled.has(hostId)) {
+      this.deps.record?.(hostId, next.status as HostStatus);
+    }
     if (previous === next.status) return;
     const ownerUserId = this.owners.get(hostId);
     if (!ownerUserId) return;

@@ -7,6 +7,13 @@ const BLOCK_SIZE = 32768;
 const TABLE_MAGIC = Buffer.from("57fb808b247547db", "hex");
 const MAX_FILE_BYTES = 64 * 1024 * 1024;
 
+/** @typedef {(key: Buffer, sequence: bigint, value: Buffer | null) => void} EachEntry */
+
+/**
+ * @param {Buffer} buf
+ * @param {number} pos
+ * @returns {[number, number]} the value and where the next one starts
+ */
 function varint(buf, pos) {
   let result = 0;
   let shift = 1;
@@ -20,6 +27,7 @@ function varint(buf, pos) {
   throw new Error("varint too long");
 }
 
+/** @param {Buffer} buf */
 function snappyDecompress(buf) {
   let [length, p] = varint(buf, 0);
   if (length > MAX_FILE_BYTES) throw new Error("snappy block too large");
@@ -67,6 +75,11 @@ function snappyDecompress(buf) {
   return out;
 }
 
+/**
+ * @param {Buffer} file
+ * @param {number} offset
+ * @param {number} size
+ */
 function readBlock(file, offset, size) {
   if (offset + size + 1 > file.length) throw new Error("block past the end");
   const raw = file.subarray(offset, offset + size);
@@ -76,7 +89,11 @@ function readBlock(file, offset, size) {
   throw new Error("unknown block compression");
 }
 
-/** Calls each(key, value) for every entry of a table block. */
+/**
+ * Calls each(key, value) for every entry of a table block.
+ * @param {Buffer} block
+ * @param {(key: Buffer, value: Buffer) => void} each
+ */
 function eachBlockEntry(block, each) {
   if (block.length < 4) return;
   const restarts = block.readUInt32LE(block.length - 4);
@@ -104,7 +121,11 @@ function eachBlockEntry(block, each) {
   }
 }
 
-/** Entries of one .ldb table: each(userKey, sequence, value or null). */
+/**
+ * Entries of one .ldb table: each(userKey, sequence, value or null).
+ * @param {Buffer} file
+ * @param {EachEntry} each
+ */
 function readTable(file, each) {
   if (file.length < 48) return;
   const footer = file.subarray(file.length - 48);
@@ -132,6 +153,10 @@ function readTable(file, each) {
   });
 }
 
+/**
+ * @param {Buffer} batch
+ * @param {EachEntry} each
+ */
 function readBatch(batch, each) {
   if (batch.length < 12) return;
   const sequence = batch.readBigUInt64LE(0);
@@ -156,8 +181,13 @@ function readBatch(batch, each) {
   }
 }
 
-/** Entries of one write-ahead .log file, same callback as readTable. */
+/**
+ * Entries of one write-ahead .log file, same callback as readTable.
+ * @param {Buffer} file
+ * @param {EachEntry} each
+ */
 function readLog(file, each) {
+  /** @type {Buffer[]} */
   let record = [];
   for (let start = 0; start < file.length; start += BLOCK_SIZE) {
     const blockEnd = Math.min(start + BLOCK_SIZE, file.length);
@@ -187,7 +217,10 @@ function readLog(file, each) {
   }
 }
 
-/** Chromium stores a string as one format byte, then UTF-16LE or Latin-1. */
+/**
+ * Chromium stores a string as one format byte, then UTF-16LE or Latin-1.
+ * @param {Buffer} buf
+ */
 function decodeString(buf) {
   if (buf.length === 0) return null;
   if (buf[0] === 0) return buf.subarray(1).toString("utf16le");
@@ -199,6 +232,13 @@ function decodeString(buf) {
  * Returns the [key, value] pairs an origin saved, newest write of each key.
  * A file that is missing or damaged is skipped, so a broken store gives fewer
  * entries and never throws.
+ * @param {{
+ *   dir: string,
+ *   origin: string,
+ *   fs: Pick<typeof import("fs"), "readdirSync" | "statSync" | "readFileSync">,
+ *   path: Pick<typeof import("path"), "join">,
+ *   log?: import("./types").Log,
+ * }} options
  */
 function readOriginStorage({ dir, origin, fs, path, log = () => {} }) {
   let names;
@@ -211,7 +251,9 @@ function readOriginStorage({ dir, origin, fs, path, log = () => {} }) {
     Buffer.from(`_${origin}`, "latin1"),
     Buffer.from([0]),
   ]);
+  /** @type {Map<string, { sequence: bigint, value: Buffer | null }>} */
   const newest = new Map();
+  /** @type {EachEntry} */
   const each = (key, sequence, value) => {
     if (key.length <= prefix.length) return;
     if (!key.subarray(0, prefix.length).equals(prefix)) return;
@@ -233,6 +275,7 @@ function readOriginStorage({ dir, origin, fs, path, log = () => {} }) {
       log(`Skipped ${name}: ${error?.message || String(error)}`);
     }
   }
+  /** @type {[string, string][]} */
   const entries = [];
   for (const [id, { value }] of newest) {
     if (!value) continue;

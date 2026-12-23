@@ -200,7 +200,7 @@ export function SubPage({
       {toolbar && (
         <Pane
           edge="top"
-          className="flex h-action-row shrink-0 items-center gap-2 px-3"
+          className="flex min-h-action-row shrink-0 items-center gap-2 px-3 py-1"
         >
           {toolbar}
         </Pane>

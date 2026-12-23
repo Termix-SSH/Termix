@@ -8,7 +8,7 @@ import {
   createCurrentTrustedDeviceRepository,
   createCurrentUserAuthRepository,
 } from "../database/repositories/factory.js";
-import { authLogger } from "../utils/logger.js";
+import { authLogger } from "../logging/logger.js";
 import { ensureCoreLoginProviders } from "./core-auth.js";
 import { getSecondFactor, listSecondFactors } from "./registry.js";
 

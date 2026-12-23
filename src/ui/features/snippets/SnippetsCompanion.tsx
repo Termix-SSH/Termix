@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   invokeAction,
+  useHosts,
   usePermission,
   useSettings,
   useTranslation,
@@ -72,6 +73,7 @@ function TerminalPicker({
  */
 export function SnippetsCompanion({ tab, host, isVisible }: CompanionProps) {
   const { t } = useTranslation();
+  const { hosts } = useHosts();
   const canView = usePermission("view");
   const canCreate = usePermission("create");
   const canEdit = usePermission("edit");
@@ -94,6 +96,7 @@ export function SnippetsCompanion({ tab, host, isVisible }: CompanionProps) {
         ip: host.ip,
         username: host.username,
         port: host.port,
+        customFields: host.customFields,
       }
     : null;
 
@@ -106,7 +109,7 @@ export function SnippetsCompanion({ tab, host, isVisible }: CompanionProps) {
     }
     const open = await invokeAction("terminal.listSessions").catch(() => []);
     const terminals = Array.isArray(open) ? (open as OpenTerminal[]) : [];
-    const targets = toRunTargets(terminals, picked);
+    const targets = toRunTargets(terminals, picked, hosts);
     runner.runSnippet(
       snippet,
       targets.length ? targets : [{ sessionId: String(tab.id), host: context }],
@@ -169,8 +172,8 @@ export function SnippetsCompanion({ tab, host, isVisible }: CompanionProps) {
           snippet={editing.snippet}
           folderNames={folderNames}
           onBack={() => setEditing(null)}
-          onSave={async (values) => {
-            const id = await library.saveSnippet(editing.snippet, values);
+          onSave={async (values, ask) => {
+            const id = await library.saveSnippet(editing.snippet, values, ask);
             if (id === null) return false;
             setEditing(null);
             return true;

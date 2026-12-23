@@ -14,7 +14,7 @@ import {
   type InterfaceDefaults,
   type InterfacePreset,
   type InterfaceTemplate,
-} from "@/features/classic-layout/interface-defaults";
+} from "@/shell/interface-defaults";
 import { Block, Muted, PlaceLoading, SettingRow } from "../parts";
 
 const EVERYONE = "";

@@ -1,3 +1,4 @@
+import { actorOr401 } from "../shared/requests.js";
 import type { Request, Response, Router } from "express";
 import type { PluginHostSummary } from "../../plugins/sdk/backend.js";
 import {
@@ -113,12 +114,6 @@ function safeJson(text: string): unknown {
 export function registerTransferRoutes(router: Router, deps: RouteDeps): void {
   const { ctx, repository, log } = deps;
 
-  const userOf = (res: Response): string | null => {
-    const userId = ctx.currentActor();
-    if (!userId) res.status(401).json({ error: "Authentication required" });
-    return userId ?? null;
-  };
-
   /**
    * @openapi
    * /plugin-api/host-metrics/export:
@@ -155,7 +150,7 @@ export function registerTransferRoutes(router: Router, deps: RouteDeps): void {
    *         description: Invalid date range.
    */
   router.get("/export", async (req: Request, res: Response) => {
-    const userId = userOf(res);
+    const userId = actorOr401(ctx, res);
     if (!userId) return;
     try {
       const q = req.query as Record<string, string | undefined>;
@@ -295,7 +290,7 @@ export function registerTransferRoutes(router: Router, deps: RouteDeps): void {
    *         description: Not a Host Metrics export, or too large.
    */
   router.post("/import", async (req: Request, res: Response) => {
-    const userId = userOf(res);
+    const userId = actorOr401(ctx, res);
     if (!userId) return;
     const body = (req.body ?? {}) as Record<string, unknown>;
     const data = body.data as Record<string, unknown> | undefined;

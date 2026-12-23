@@ -9,7 +9,7 @@ vi.mock("../../../database/db/index.js", () => ({
   getDb: () => null,
   getSqlite: () => null,
 }));
-vi.mock("../../../utils/data-crypto.js", () => ({
+vi.mock("../../../crypto/data-crypto.js", () => ({
   DataCrypto: { getUserDataKey: () => Buffer.alloc(32) },
 }));
 vi.mock("../../../database/repositories/factory.js", () => ({

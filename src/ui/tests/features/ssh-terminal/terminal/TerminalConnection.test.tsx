@@ -14,6 +14,7 @@ vi.mock("@/app-api", () => ({
 }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
+  initReactI18next: { type: "3rdParty", init: () => {} },
 }));
 
 import { TerminalConnection } from "../../../../features/ssh-terminal/terminal/view/TerminalConnection";
@@ -112,5 +113,15 @@ describe("TerminalConnection", () => {
       }),
     );
     expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("shows a link's line and why it dropped, with Reconnect", () => {
+    const { session } = mount({ id: undefined, name: "COM3" });
+    session.props.link = { detail: "COM3 | 9600 8N1", open: vi.fn() };
+    const reconnect = vi.spyOn(session, "reconnect").mockReturnValue();
+    act(() => session.set({ showDisconnected: true }));
+    expect(screen.getByText("COM3 | 9600 8N1")).toBeTruthy();
+    fireEvent.click(screen.getByText("connection.reconnect"));
+    expect(reconnect).toHaveBeenCalled();
   });
 });

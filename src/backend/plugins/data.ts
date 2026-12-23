@@ -8,7 +8,7 @@
  */
 
 import { sql } from "drizzle-orm";
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import { resolveDatabaseDialect } from "../database/db/dialect.js";
 import type { DatabaseDialect } from "../database/db/dialect.js";
 import type { PluginTableDefinition } from "@termix-ssh/plugin-sdk/db";
@@ -86,8 +86,7 @@ export function resetPluginData(): void {
 }
 
 async function execute(statements: string[]): Promise<void> {
-  const { runStatement } =
-    await import("../utils/crypto-migration/raw-rows.js");
+  const { runStatement } = await import("../crypto/migration/raw-rows.js");
   for (const statement of statements) {
     await runStatement(sql.raw(statement));
   }
@@ -134,8 +133,7 @@ export function mysqlErrno(error: unknown): number | undefined {
 export async function executeNamingFailure(
   statements: string[],
 ): Promise<void> {
-  const { runStatement } =
-    await import("../utils/crypto-migration/raw-rows.js");
+  const { runStatement } = await import("../crypto/migration/raw-rows.js");
   for (const [index, statement] of statements.entries()) {
     try {
       await runStatement(sql.raw(statement));
@@ -302,7 +300,7 @@ export async function describePluginTables(
     options.knownPluginIds ?? [],
   ).sort();
 
-  const { selectRows } = await import("../utils/crypto-migration/raw-rows.js");
+  const { selectRows } = await import("../crypto/migration/raw-rows.js");
   const result: Array<{ name: string; rows: number | null }> = [];
   for (const table of tables) {
     const quoted = dialect === "mysql" ? "`" + table + "`" : `"${table}"`;

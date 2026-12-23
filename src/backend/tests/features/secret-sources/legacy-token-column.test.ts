@@ -3,6 +3,7 @@ import type { TestDb } from "../../../plugins/sdk/testing.js";
 import { createSecretSourceRepository } from "../../../features/secret-sources/repository.js";
 import { sources } from "../../../features/secret-sources/tables.js";
 import { createFeatureDb } from "./helpers.js";
+import { featureDbOf } from "../../fixtures/feature-context.js";
 
 let db: TestDb;
 
@@ -28,8 +29,11 @@ describe("a database upgraded from 2.8", () => {
         updated_at text NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
     `);
-    const table = await db.database.define(sources);
-    const repository = createSecretSourceRepository(db.database, table);
+    const database = await featureDbOf("secret-sources", db.database);
+    const repository = createSecretSourceRepository(
+      database,
+      database.define(sources),
+    );
     const saved = await repository.create({
       id: "a",
       userId: "user-1",

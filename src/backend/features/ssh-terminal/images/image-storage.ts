@@ -9,6 +9,7 @@ import {
 } from "./image-utils.js";
 import type { TerminalImageStorageSettings } from "./image-storage-settings.js";
 import { shellQuote } from "../../../../types/shell-quote.js";
+import { withTimeout } from "../../../utils/with-timeout.js";
 
 /**
  * Stable error codes for image storage failures. These are part of the upload
@@ -287,26 +288,6 @@ function execBounded(
       });
       stream.resume();
     });
-  });
-}
-
-export function withTimeout<T>(
-  operation: Promise<T>,
-  timeoutMs: number,
-  message: string,
-): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(message)), timeoutMs);
-    operation.then(
-      (value) => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      (error) => {
-        clearTimeout(timer);
-        reject(error);
-      },
-    );
   });
 }
 

@@ -9,8 +9,8 @@
 import { randomUUID } from "node:crypto";
 import { MAX_EVENT_DEPTH } from "./constants.js";
 import { getActorTrail, runAsActor } from "../plugins/actor.js";
-import { PermissionManager } from "../utils/permission-manager.js";
-import { pluginLogger } from "../utils/logger.js";
+import { PermissionManager } from "../rbac/permission-manager.js";
+import { pluginLogger } from "../logging/logger.js";
 import { createCurrentOperationRepository } from "../database/repositories/factory.js";
 
 interface OperationEventInput {

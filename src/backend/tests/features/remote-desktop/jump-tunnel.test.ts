@@ -6,9 +6,9 @@ import {
   type TunnelsAccess,
 } from "../../../features/tunnels/service.js";
 import type { PluginContext } from "../../../plugins/sdk/backend.js";
-import type { RemoteDesktopLogger } from "../../../features/remote-desktop/log.js";
+import { type FeatureLogger } from "../../../features/shared/logger.js";
 
-const log = { warn: vi.fn() } as unknown as RemoteDesktopLogger;
+const log = { warn: vi.fn() } as unknown as FeatureLogger;
 
 function chainCtx() {
   const dispose = vi.fn(async () => undefined);

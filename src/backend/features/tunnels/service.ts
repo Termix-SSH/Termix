@@ -1,5 +1,5 @@
 import type { Client } from "ssh2";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import { withTimeout } from "../../utils/with-timeout.js";
 import type { TunnelConfig, TunnelStatus } from "./types.js";
 import type { TunnelManager, TunnelRuntime } from "./manager.js";
 import { forwardOut } from "./ssh-primitives.js";
@@ -17,6 +17,8 @@ import {
   hostLabel,
   resolveEndpoint,
 } from "./config.js";
+import type { FeatureContext } from "../types.js";
+import { endQuietly } from "../../utils/end-quietly.js";
 
 export interface TunnelForwardTarget {
   targetHost: string;
@@ -65,25 +67,12 @@ async function probeTarget(
   targetHost: string,
   targetPort: number,
 ): Promise<void> {
-  let timer: NodeJS.Timeout | undefined;
-  try {
-    const channel = await Promise.race([
-      forwardOut(client, targetHost, targetPort),
-      new Promise<never>((_resolve, reject) => {
-        timer = setTimeout(
-          () => reject(new Error("Timed out reaching the endpoint port")),
-          TARGET_PROBE_TIMEOUT_MS,
-        );
-      }),
-    ]);
-    try {
-      channel.end();
-    } catch {
-      // Already gone; the probe succeeded either way.
-    }
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
+  const channel = await withTimeout(
+    forwardOut(client, targetHost, targetPort),
+    TARGET_PROBE_TIMEOUT_MS,
+    "Timed out reaching the endpoint port",
+  );
+  endQuietly(channel);
 }
 
 function isPort(value: unknown, allowZero = false): value is number {
@@ -107,7 +96,7 @@ export function setRunningTunnelsAccess(access: TunnelsAccess | null): void {
 }
 
 export function createTunnelsService(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   manager: TunnelManager,
   store: SavedTunnelStore,
 ): TunnelsAccess {

@@ -10,6 +10,7 @@ import {
 } from "../../../plugins/sdk/testing.js";
 import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import type { PluginHostSummary } from "../../../plugins/sdk/backend.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 import { manifest as manifestJson } from "../../../features/ssh-terminal/manifest.js";
 
 export async function createHistoryDb(
@@ -74,7 +75,7 @@ export async function startServer(
 
   const { activate } =
     await import("../../../features/ssh-terminal/activate.js");
-  await activate(mock.ctx);
+  await activate(await featureContextOf(mock));
 
   const app = express();
   app.use((req, _res, next) => {

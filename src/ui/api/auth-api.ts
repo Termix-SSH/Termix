@@ -268,6 +268,20 @@ export async function completePasswordReset(
   }
 }
 
+export interface PasswordRules {
+  minLength: number;
+  checkBreached: boolean;
+}
+
+export async function getPasswordRules(): Promise<PasswordRules> {
+  try {
+    const response = await authApi.get("/users/password-rules");
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "get the password rules");
+  }
+}
+
 export async function changePassword(oldPassword: string, newPassword: string) {
   try {
     const response = await authApi.post("/users/change-password", {

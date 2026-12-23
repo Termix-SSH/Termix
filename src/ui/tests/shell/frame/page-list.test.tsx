@@ -24,7 +24,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
     values: { railPins: m.railPins, railPinsSet: m.railPinsSet },
   }),
 }));
-vi.mock("@/features/classic-layout/interface-defaults", () => ({
+vi.mock("@/shell/interface-defaults", () => ({
   useInterfaceDefaults: () => ({ template: m.template }),
 }));
 vi.mock("@/api/ui-preferences-api", () => ({

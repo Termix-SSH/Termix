@@ -1,3 +1,4 @@
+import "@/i18n/parts/theme-editor";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -277,7 +278,7 @@ export function ThemeSettings() {
             onValueChange={chooseTheme}
             aria-label={t("settings.look.theme")}
             options={options}
-            className="w-auto min-w-0 flex-1"
+            className="w-auto min-w-form-label flex-1"
           />
           <Button onClick={startEditing}>
             <PaintbrushIcon />

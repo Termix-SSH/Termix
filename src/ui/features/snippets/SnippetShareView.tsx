@@ -26,7 +26,8 @@ import type {
   SnippetShareInput,
   SnippetsApi,
 } from "./snippets-api";
-import { errorMessage, type Snippet, type SnippetAccessEntry } from "./types";
+import { type Snippet, type SnippetAccessEntry } from "./types";
+import { apiErrorMessage } from "@/lib/error-message";
 
 export type ShareTarget =
   { kind: "snippet"; snippet: Snippet } | { kind: "folder"; name: string };
@@ -153,7 +154,7 @@ export function SnippetShareView({
       setSelectedUsers(new Set());
       setSelectedRoles(new Set());
     } catch (err) {
-      toast.error(errorMessage(err, t("shareFailed")));
+      toast.error(apiErrorMessage(err, t("shareFailed")));
     } finally {
       setSubmitting(false);
     }
@@ -173,7 +174,7 @@ export function SnippetShareView({
       setAccess((prev) => prev.filter((a) => a.id !== entry.id));
       toast.success(t("revokeSuccess"));
     } catch (err) {
-      toast.error(errorMessage(err, t("revokeFailed")));
+      toast.error(apiErrorMessage(err, t("revokeFailed")));
     }
   }
 

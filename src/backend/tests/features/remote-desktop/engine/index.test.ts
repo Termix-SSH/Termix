@@ -1,9 +1,8 @@
 import { EventEmitter } from "node:events";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
-import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import WebSocket from "ws";
 import {
   BuiltinEngine,
@@ -16,6 +15,16 @@ import type { ToWorker } from "../../../../features/remote-desktop/engine/messag
 import { DISPLAY_MAX_PAYLOAD } from "../../../../features/remote-desktop/engine/protocol.js";
 import { RemoteSessions } from "../../../../features/remote-desktop/sessions.js";
 import type { GuacamoleToken } from "../../../../features/remote-desktop/token-service.js";
+import { recording } from "../../../fixtures/recording.js";
+
+vi.mock("../../../../features/session-recording/policy.js", async (original) =>
+  (await import("../../../fixtures/recording.js")).policyMock(await original()),
+);
+vi.mock("../../../../features/session-recording/recorder.js", async () =>
+  (await import("../../../fixtures/recording.js")).recorderMock(),
+);
+
+beforeEach(() => recording.reset());
 
 class FakeWorker extends EventEmitter implements EngineWorker {
   posted: ToWorker[] = [];
@@ -42,12 +51,9 @@ const log = { info: () => {}, warn: () => {}, error: () => {} };
 function engine() {
   const workers: FakeWorker[] = [];
   const sessions = new RemoteSessions();
-  const onRecording = vi.fn(async () => {});
   const instance = new BuiltinEngine({
     log,
     sessions,
-    recordingsDir: () => path.join(os.tmpdir(), "termix-engine-test"),
-    onRecording,
     module: async () => ({}) as WebAssembly.Module,
     spawn: () => {
       const worker = new FakeWorker();
@@ -55,7 +61,7 @@ function engine() {
       return worker;
     },
   });
-  return { instance, workers, sessions, onRecording };
+  return { instance, workers, sessions };
 }
 
 const meta = {
@@ -186,128 +192,6 @@ describe("BuiltinEngine", () => {
     expect(stranger.readyState).toBe(3);
   });
 
-  it("hands the recording on when the session ends", async () => {
-    const { instance, onRecording } = engine();
-    open.push(instance);
-    const recording = {
-      hostId: 7,
-      userId: "u",
-      protocol: "rdp" as const,
-      path: "r1.guac",
-      startedAt: new Date().toISOString(),
-    };
-    const session = await instance.open(
-      {
-        connection: { type: "rdp", settings: {} },
-        termixMeta: meta,
-        recording,
-      },
-      new URLSearchParams(),
-      new FakeSocket(),
-    );
-    session!.end();
-    expect(onRecording).toHaveBeenCalledWith(
-      expect.objectContaining({
-        recording,
-        file: path.join(os.tmpdir(), "termix-engine-test", "r1.guac"),
-      }),
-    );
-  });
-
-  it("starts and stops a recording partway through for the owner only", async () => {
-    const { instance, workers, onRecording } = engine();
-    open.push(instance);
-    await instance.open(
-      { connection: { type: "rdp", settings: {} }, termixMeta: meta },
-      new URLSearchParams(),
-      new FakeSocket(),
-    );
-    const worker = workers[0];
-
-    expect(instance.recordingState("$c-1", "someone else")).toMatchObject({
-      ok: false,
-      status: 403,
-    });
-    expect(instance.recordingState("$nope", "user 1")).toMatchObject({
-      ok: false,
-      status: 404,
-    });
-    expect(instance.recordingState("$c-1", "user 1")).toEqual({
-      ok: true,
-      recording: false,
-      hostId: 7,
-    });
-    expect(instance.isRecordingSession("$c-1")).toBe(false);
-
-    const started = instance.setRecording("$c-1", "user 1", true);
-    await vi.waitFor(() =>
-      expect(worker.posted.some((m) => m.t === "snapshot")).toBe(true),
-    );
-    worker.emit("message", { t: "snapshot", data: "4.size,1.0;" });
-    await expect(started).resolves.toEqual({ ok: true, recording: true });
-    expect(instance.recordingState("$c-1", "user 1")).toEqual({
-      ok: true,
-      recording: true,
-      hostId: 7,
-    });
-    expect(instance.isRecordingSession("$c-1")).toBe(true);
-
-    await expect(
-      instance.setRecording("$c-1", "user 1", false),
-    ).resolves.toEqual({ ok: true, recording: false });
-    expect(onRecording).toHaveBeenCalledTimes(1);
-    const saved = (onRecording.mock.calls[0] as unknown[])[0] as {
-      recording: { hostId: number; userId: string; path: string };
-      file: string;
-    };
-    expect(saved.recording).toMatchObject({ hostId: 7, userId: "user 1" });
-    const fs = await import("node:fs");
-    expect(fs.readFileSync(saved.file, "utf8")).toContain("4.size,1.0;");
-
-    // Ending the session after a manual stop saves nothing twice.
-    instance.endSession("$c-1");
-    expect(onRecording).toHaveBeenCalledTimes(1);
-  });
-
-  it("saves a recording still running when the session ends", async () => {
-    const { instance, workers, onRecording } = engine();
-    open.push(instance);
-    await instance.open(
-      { connection: { type: "rdp", settings: {} }, termixMeta: meta },
-      new URLSearchParams(),
-      new FakeSocket(),
-    );
-    const started = instance.setRecording("$c-1", "user 1", true);
-    await vi.waitFor(() =>
-      expect(workers[0].posted.some((m) => m.t === "snapshot")).toBe(true),
-    );
-    workers[0].emit("message", { t: "snapshot", data: "" });
-    await started;
-    instance.endSession("$c-1");
-    expect(onRecording).toHaveBeenCalledTimes(1);
-  });
-
-  it("refuses a recording path outside the folder", async () => {
-    const { instance, onRecording } = engine();
-    open.push(instance);
-    const session = await instance.open(
-      {
-        connection: { type: "rdp", settings: {} },
-        recording: {
-          hostId: 7,
-          userId: "u",
-          protocol: "rdp",
-          path: "../evil.guac",
-          startedAt: new Date().toISOString(),
-        },
-      },
-      new URLSearchParams(),
-      new FakeSocket(),
-    );
-    session!.end();
-    expect(onRecording).not.toHaveBeenCalled();
-  });
-
   it("refuses an unknown protocol", async () => {
     const { instance } = engine();
     open.push(instance);
@@ -319,5 +203,265 @@ describe("BuiltinEngine", () => {
     );
     expect(result).toBeNull();
     expect(socket.sent[0]).toContain("5.error");
+  });
+});
+
+describe("recording", () => {
+  type Token = Partial<GuacamoleToken>;
+  const start = async (token: Token = {}, policy = { on: true }) => {
+    Object.assign(recording.policy, policy);
+    const made = engine();
+    open.push(made.instance);
+    const socket = new FakeSocket();
+    const session = await made.instance.open(
+      {
+        connection: { type: "rdp", settings: {} },
+        termixMeta: meta,
+        ...token,
+      } as GuacamoleToken,
+      new URLSearchParams(),
+      socket,
+    );
+    const states = () =>
+      socket.sent.filter((data) => data.startsWith("16.termix-recording"));
+    return { ...made, socket, session, states };
+  };
+
+  it.each(["rdp", "vnc", "ard", "telnet", "rustdesk"] as const)(
+    "records %s from the start",
+    async (protocol) => {
+      const type = protocol === "ard" ? "vnc" : protocol;
+      const { instance, workers, states } = await start({
+        connection: { type, settings: {} },
+        termixMeta: { ...meta, protocol },
+      });
+      expect(states()).toEqual(["16.termix-recording,1.1,1.0,0.;"]);
+      workers[0].emit("message", { t: "out", data: "4.size,1.0;" });
+      workers[0].emit("message", { t: "out", data: "secret", to: "someone" });
+      instance.endSession("$c-1");
+      const [made] = recording.made;
+      expect(made.subject).toEqual({
+        hostId: 7,
+        target: "box",
+        userId: "user 1",
+        protocol,
+        format: "guacamole",
+      });
+      expect(made.data).toBe("4.size,1.0;");
+      await vi.waitFor(() => expect(made.end).not.toBeNull());
+    },
+  );
+
+  it("asks a RustDesk device for whole pictures while it records", async () => {
+    vi.useFakeTimers();
+    try {
+      const { workers } = await start({
+        connection: { type: "rustdesk", settings: {} },
+      });
+      const refreshes = () =>
+        workers[0].posted.filter((m) => m.t === "refresh").length;
+      vi.advanceTimersByTime(29_000);
+      expect(refreshes()).toBe(0);
+      vi.advanceTimersByTime(2_000);
+      expect(refreshes()).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("records a Quick Connect under its address", async () => {
+    await start({
+      connection: { type: "vnc", settings: { hostname: "10.0.0.9" } },
+      termixMeta: undefined,
+      userId: "u2",
+      protocol: "ard",
+    });
+    expect(recording.asked).toEqual([[null, undefined]]);
+    expect(recording.made[0].subject).toMatchObject({
+      hostId: null,
+      target: "10.0.0.9:5900",
+      userId: "u2",
+      protocol: "ard",
+    });
+  });
+
+  it("names a RustDesk Quick Connect by its ID", async () => {
+    await start({
+      connection: { type: "rustdesk", settings: { "rustdesk-id": "422251" } },
+      termixMeta: undefined,
+      userId: "u2",
+    });
+    expect(recording.made[0].subject.target).toBe("422251");
+  });
+
+  it.each([
+    ["a recording that can't start", () => (recording.startFails = "diskFull")],
+    ["settings that can't be read", () => (recording.policyFails = true)],
+  ])("refuses a required session with %s", async (_name, breakIt) => {
+    breakIt();
+    const { session, socket, workers } = await start({}, {
+      on: true,
+      required: true,
+    } as never);
+    expect(session).toBeNull();
+    expect(socket.sent[0]).toContain("5.error");
+    expect(socket.sent[0]).toContain("requires recording");
+    expect(workers).toEqual([]);
+  });
+
+  it("refuses a token that names nobody", async () => {
+    const { session } = await start(
+      { termixMeta: undefined, userId: undefined },
+      { on: false },
+    );
+    expect(session).toBeNull();
+  });
+
+  it("goes on without a recording that can't start when none is required", async () => {
+    recording.startFails = "diskFull";
+    const { session, states } = await start();
+    expect(session).not.toBeNull();
+    expect(states()).toEqual(["16.termix-recording,1.0,1.0,8.diskFull;"]);
+  });
+
+  it("says when a recording is cut short, and ends a required session", async () => {
+    const free = await start();
+    recording.made[0].cut("tooSlow");
+    expect(free.states().at(-1)).toBe("16.termix-recording,1.0,1.0,7.tooSlow;");
+    expect(free.instance.has("$c-1")).toBe(true);
+
+    recording.reset();
+    const forced = await start({}, { on: true, required: true } as never);
+    recording.made[0].cut("diskFull");
+    expect(forced.instance.has("$c-1")).toBe(false);
+    expect(forced.socket.sent.at(-1)).toContain("requires recording");
+  });
+
+  it("marks what still runs as stopped when Termix stops", async () => {
+    const { instance, workers } = await start();
+    workers[0].emit("message", { t: "out", data: "x" });
+    instance.close();
+    await vi.waitFor(() =>
+      expect(recording.made[0].end).toEqual({ cutShort: "stopped" }),
+    );
+  });
+
+  it("keeps mouse and keys only as chosen", async () => {
+    const settings = {
+      "recording-exclude-output": "true",
+      "recording-exclude-mouse": "true",
+      "recording-include-keys": "false",
+    };
+    const input = "5.mouse,1.5,1.6,1.0;3.key,2.97,1.1;";
+    const run = async (policy: object) => {
+      recording.reset();
+      const { socket, workers, instance } = await start(
+        { connection: { type: "rdp", settings } },
+        policy as never,
+      );
+      workers[0].emit("message", { t: "out", data: "4.size,1.0;" });
+      socket.emit("message", input);
+      instance.endSession("$c-1");
+      await vi.waitFor(() =>
+        expect(
+          recording.made[0].discarded || recording.made[0].end,
+        ).toBeTruthy(),
+      );
+      return recording.made[0];
+    };
+    expect((await run({ on: true })).discarded).toBe(true);
+    expect(recording.asked).toEqual([[7, "false"]]);
+    expect((await run({ on: true, typedKeys: true })).data).toMatch(
+      /^3\.key,2\.97,1\.1,\d+\.\d+;$/,
+    );
+    expect((await run({ on: true, required: true })).data).toMatch(
+      /^4\.size,1\.0;5\.mouse,1\.5,1\.6,1\.0,\d+\.\d+;$/,
+    );
+  });
+
+  it("starts and stops partway through for the owner only", async () => {
+    const { instance, workers } = await start({}, { on: false });
+    const worker = workers[0];
+    expect(instance.recordingState("$c-1", "someone else")).toMatchObject({
+      ok: false,
+      status: 403,
+    });
+    expect(instance.recordingState("$nope", "user 1")).toMatchObject({
+      ok: false,
+      status: 404,
+    });
+    expect(instance.recordingState("$c-1", "user 1")).toEqual({
+      ok: true,
+      recording: false,
+      required: false,
+    });
+
+    const started = instance.setRecording("$c-1", "user 1", true);
+    await vi.waitFor(() =>
+      expect(worker.posted.some((m) => m.t === "snapshot")).toBe(true),
+    );
+    worker.emit("message", { t: "snapshot", data: "4.size,1.0;" });
+    worker.emit("message", { t: "out", data: "next" });
+    await expect(started).resolves.toMatchObject({ ok: true, recording: true });
+    expect(instance.isRecordingSession("$c-1")).toBe(true);
+    await expect(
+      instance.setRecording("$c-1", "user 1", false),
+    ).resolves.toMatchObject({ ok: true, recording: false });
+    expect(recording.made[0]).toMatchObject({
+      data: "4.size,1.0;next",
+      end: {},
+    });
+    instance.endSession("$c-1");
+    expect(recording.made).toHaveLength(1);
+  });
+
+  it("adds a full picture now and then, to seek to", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const { workers } = await start();
+      const [worker] = workers;
+      const asked = () =>
+        worker.posted.filter((m) => m.t === "snapshot").length;
+      const draw = (size: number) =>
+        worker.emit("message", { t: "out", data: "x".repeat(size) });
+      const MB = 1024 * 1024;
+      draw(5 * MB);
+      expect(asked()).toBe(0);
+      vi.advanceTimersByTime(11_000);
+      draw(1);
+      draw(1);
+      expect(asked()).toBe(1);
+      worker.emit("message", { t: "snapshot", data: "y".repeat(MB) });
+      expect(recording.made[0].data.slice(5 * MB, 5 * MB + 22)).toBe(
+        "xx15.termix-keyframe;y",
+      );
+      // A screen that takes more space comes less often.
+      vi.advanceTimersByTime(11_000);
+      draw(5 * MB);
+      expect(asked()).toBe(1);
+      draw(3 * MB);
+      expect(asked()).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps nothing when the session ends before its first picture", async () => {
+    const { instance, workers } = await start({}, { on: false });
+    const started = instance.setRecording("$c-1", "user 1", true);
+    await vi.waitFor(() =>
+      expect(workers[0].posted.some((m) => m.t === "snapshot")).toBe(true),
+    );
+    instance.endSession("$c-1");
+    await expect(started).resolves.toMatchObject({ ok: false, status: 409 });
+    expect(recording.made[0].discarded).toBe(true);
+  });
+
+  it("never stops a required one", async () => {
+    const { instance } = await start({}, { on: true, required: true } as never);
+    await expect(
+      instance.setRecording("$c-1", "user 1", false),
+    ).resolves.toMatchObject({ ok: false, status: 409 });
+    expect(instance.isRecordingSession("$c-1")).toBe(true);
   });
 });

@@ -1,9 +1,7 @@
+import { pluginsChanged } from "@/lib/change-events";
+import { createListeners } from "@/lib/listeners";
 import { useEffect, useState } from "react";
-import {
-  getPlugins,
-  PLUGINS_CHANGED_EVENT,
-  type PluginSummary,
-} from "@/api/plugins-api";
+import { getPlugins, type PluginSummary } from "@/api/plugins-api";
 
 // Shared by every caller so a screen using the hook many times sends one
 // request, and a screen opened later starts from the last list.
@@ -11,7 +9,7 @@ let latest: PluginSummary[] | null = null;
 let loadedAt = 0;
 let inflight: Promise<PluginSummary[]> | null = null;
 let generation = 0;
-const listeners = new Set<(plugins: PluginSummary[]) => void>();
+const listeners = createListeners<[PluginSummary[]]>();
 // Changes announce themselves, so a list this new is not asked for again.
 const FRESH_MS = 5000;
 
@@ -23,7 +21,7 @@ function refresh(): Promise<PluginSummary[]> {
       if (current === generation) {
         latest = loaded;
         loadedAt = Date.now();
-        for (const listener of listeners) listener(loaded);
+        listeners.emit(loaded);
       }
       return loaded;
     })
@@ -39,7 +37,7 @@ function onPluginsChanged() {
   generation++;
   inflight = null;
   loadedAt = 0;
-  if (listeners.size > 0) void refresh().catch(() => {});
+  if (listeners.size() > 0) void refresh().catch(() => {});
 }
 
 let watching = false;
@@ -48,7 +46,7 @@ let watching = false;
 export function seedInstalledPlugins(plugins: PluginSummary[]): void {
   latest = plugins;
   loadedAt = Date.now();
-  for (const listener of listeners) listener(plugins);
+  listeners.emit(plugins);
 }
 
 /** Forgets the shared list. For tests. */
@@ -67,18 +65,16 @@ export function useInstalledPlugins(): PluginSummary[] {
   const [plugins, setPlugins] = useState<PluginSummary[]>(() => latest ?? []);
 
   useEffect(() => {
-    listeners.add(setPlugins);
+    const leave = listeners.subscribe(setPlugins);
     if (!watching) {
       watching = true;
-      window.addEventListener(PLUGINS_CHANGED_EVENT, onPluginsChanged);
+      pluginsChanged.subscribe(onPluginsChanged);
     }
     if (latest) setPlugins(latest);
     if (!latest || Date.now() - loadedAt > FRESH_MS) {
       void refresh().catch(() => {});
     }
-    return () => {
-      listeners.delete(setPlugins);
-    };
+    return leave;
   }, []);
 
   return plugins;

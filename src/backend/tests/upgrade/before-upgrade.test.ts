@@ -10,7 +10,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const log = vi.hoisted(() => ({ info: vi.fn(), warn: vi.fn() }));
-vi.mock("../../utils/logger.js", () => ({ databaseLogger: log }));
+vi.mock("../../logging/logger.js", () => ({ databaseLogger: log }));
 
 const upgrade = await import("../../upgrade/before-upgrade.js");
 
@@ -62,11 +62,6 @@ describe("lastRunVersion", () => {
         probe(["users", "shared_folder_auth_overrides"]),
       ),
     ).toBe("26.10.6 or 26.11.0");
-    expect(
-      await upgrade.lastRunVersion(
-        probe(["users"], { columns: ["ssh_data.terminal_config"] }),
-      ),
-    ).toBe("2.9");
     expect(await upgrade.lastRunVersion(probe(["users"]))).toBe("26.10");
   });
 
@@ -78,7 +73,7 @@ describe("lastRunVersion", () => {
 describe("isOlderVersion", () => {
   it("compares release lines and full versions", () => {
     expect(upgrade.isOlderVersion("26.12", "27.1.0")).toBe(true);
-    expect(upgrade.isOlderVersion("2.9", "27.1.0")).toBe(true);
+    expect(upgrade.isOlderVersion("26.10", "27.1.0")).toBe(true);
     expect(upgrade.isOlderVersion("27.1.0", "27.1.0")).toBe(false);
     expect(upgrade.isOlderVersion("27.1.0", "27.1.0-beta.2")).toBe(false);
     expect(upgrade.isOlderVersion("27.1.1", "27.1.0")).toBe(false);
@@ -95,8 +90,8 @@ describe("copyNameFor", () => {
     expect(upgrade.copyNameFor("/d/db.sqlite.encrypted", "26.12")).toBe(
       "db-26.12-backup.sqlite.encrypted",
     );
-    expect(upgrade.copyNameFor("/d/db.sqlite", "2.9")).toBe(
-      "db-2.9-backup.sqlite",
+    expect(upgrade.copyNameFor("/d/db.sqlite", "26.10")).toBe(
+      "db-26.10-backup.sqlite",
     );
     expect(upgrade.copyNameFor("/d/db.sqlite", "../x y")).toBe(
       "db-.._x_y-backup.sqlite",

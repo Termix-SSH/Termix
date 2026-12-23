@@ -8,8 +8,8 @@
  * an admin enables a plugin without a restart.
  */
 
-import { databaseLogger } from "../utils/logger.js";
-import { DatabaseSaveTrigger } from "../utils/database-save-trigger.js";
+import { databaseLogger } from "../logging/logger.js";
+import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
 import { getErrorMessage } from "../utils/error-message.js";
 import { runAiSettingsMigration } from "./ai-settings-migration.js";
 import { runSecretSourcesTokenMigration } from "./secret-sources-token-migration.js";

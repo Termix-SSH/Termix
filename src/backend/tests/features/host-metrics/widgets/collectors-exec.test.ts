@@ -19,15 +19,27 @@ vi.mock("../../../../hosts/commands.js", () => ({
   }),
 }));
 
-import { collectPortsMetrics } from "../../../../features/host-metrics/widgets/ports-collector.js";
-import { collectLoginStats } from "../../../../features/host-metrics/widgets/login-stats-collector.js";
-import { collectUptimeMetrics } from "../../../../features/host-metrics/widgets/uptime-collector.js";
-import { collectCpuMetrics } from "../../../../features/host-metrics/widgets/cpu-collector.js";
-import { collectMemoryMetrics } from "../../../../features/host-metrics/widgets/memory-collector.js";
+import { readPorts } from "../../../../features/host-metrics/widgets/ports-collector.js";
+import { readLogins } from "../../../../features/host-metrics/widgets/login-stats-collector.js";
+import {
+  collectUptimeMetrics,
+  readUptime,
+} from "../../../../features/host-metrics/widgets/uptime-collector.js";
+import {
+  collectCpuMetrics,
+  readCpu,
+} from "../../../../features/host-metrics/widgets/cpu-collector.js";
+import {
+  collectMemoryMetrics,
+  readMemory,
+} from "../../../../features/host-metrics/widgets/memory-collector.js";
 import {
   collectNetworkMetrics,
   createNetworkSamples,
+  readNetwork,
 } from "../../../../features/host-metrics/widgets/network-collector.js";
+import { readProcesses } from "../../../../features/host-metrics/widgets/processes-collector.js";
+import { readSystem } from "../../../../features/host-metrics/widgets/system-collector.js";
 
 const client = {} as Client;
 
@@ -37,21 +49,17 @@ beforeEach(() => {
   outputs.fail = false;
 });
 
-describe("collectPortsMetrics", () => {
-  it("reads ss output with process names", async () => {
-    outputs.shell = [
-      [
-        "ss -tulnp",
-        [
-          "Netid State  Recv-Q Send-Q Local Address:Port Peer Address:Port Process",
-          'tcp   LISTEN 0      128    0.0.0.0:22         0.0.0.0:*         users:(("sshd",pid=812,fd=3))',
-          "udp   UNCONN 0      0      [::]:53            [::]:*",
-          "icmp  x 0 0 1.2.3.4:1 x",
-          "tcp   LISTEN 0 0 noport x",
-        ].join("\n"),
-      ],
-    ];
-    const result = await collectPortsMetrics(client);
+describe("readPorts", () => {
+  it("reads ss output with process names", () => {
+    const result = readPorts({
+      SS: [
+        "Netid State  Recv-Q Send-Q Local Address:Port Peer Address:Port Process",
+        'tcp   LISTEN 0      128    0.0.0.0:22         0.0.0.0:*         users:(("sshd",pid=812,fd=3))',
+        "udp   UNCONN 0      0      [::]:53            [::]:*",
+        "icmp  x 0 0 1.2.3.4:1 x",
+        "tcp   LISTEN 0 0 noport x",
+      ].join("\n"),
+    });
     expect(result.source).toBe("ss");
     expect(result.ports).toEqual([
       {
@@ -71,19 +79,15 @@ describe("collectPortsMetrics", () => {
     ]);
   });
 
-  it("falls back to netstat when ss is missing", async () => {
-    outputs.shell = [
-      [
-        "netstat -tulnp",
-        [
-          "Proto Recv-Q Send-Q Local Address Foreign Address State PID/Program name",
-          "tcp        0      0 0.0.0.0:443     0.0.0.0:*     LISTEN      901/nginx",
-          "udp        0      0 0.0.0.0:68      0.0.0.0:*                 77/dhclient",
-          "raw 0 0 0.0.0.0:1 x",
-        ].join("\n"),
-      ],
-    ];
-    const result = await collectPortsMetrics(client);
+  it("reads netstat on hosts without ss", () => {
+    const result = readPorts({
+      NETSTAT: [
+        "Proto Recv-Q Send-Q Local Address Foreign Address State PID/Program name",
+        "tcp        0      0 0.0.0.0:443     0.0.0.0:*     LISTEN      901/nginx",
+        "udp        0      0 0.0.0.0:68      0.0.0.0:*                 77/dhclient",
+        "raw 0 0 0.0.0.0:1 x",
+      ].join("\n"),
+    });
     expect(result.source).toBe("netstat");
     expect(result.ports.map((p) => [p.localPort, p.process])).toEqual([
       [68, "dhclient"],
@@ -92,60 +96,50 @@ describe("collectPortsMetrics", () => {
     expect(result.ports[1].state).toBe("LISTEN");
   });
 
-  it("reports none when neither tool answers or the channel fails", async () => {
-    expect(await collectPortsMetrics(client)).toEqual({
-      source: "none",
-      ports: [],
-    });
-    outputs.fail = true;
-    expect(await collectPortsMetrics(client)).toEqual({
-      source: "none",
-      ports: [],
-    });
+  it("reports none when neither tool answers", () => {
+    expect(readPorts({})).toEqual({ source: "none", ports: [] });
+    expect(readPorts({ NETSTAT: "" })).toEqual({ source: "none", ports: [] });
   });
 });
 
-describe("collectLoginStats", () => {
-  it("parses last and failed password lines", async () => {
-    outputs.shell = [
-      [
-        "last -n 20",
-        [
+describe("readLogins", () => {
+  const now = new Date("2026-01-02T12:00:00Z");
+
+  it("reads last lines in UTC and failed passwords in the host's zone", () => {
+    const stats = readLogins(
+      {
+        LAST: [
           "root     pts/0        10.0.0.9         Mon Dec  7 10:00:00 2026 - Mon Dec  7 11:00:00 2026  (01:00)",
           "luke     tty1         :0               Tue Dec  8 09:00:00 2026   still logged in",
           "short line",
         ].join("\n"),
-      ],
-      [
-        "Failed password",
-        [
+        ZONE: "-0600",
+        FAILED: [
           "Jan  2 03:04:05 host sshd[1]: Failed password for invalid user admin from 192.0.2.7 port 22 ssh2",
+          "Dec 31 23:00:00 host sshd[1]: Failed password for bob from 2001:db8::7 port 22 ssh2",
+          "2026-01-01T10:00:00.5+01:00 host sshd[1]: Failed password for eve from 192.0.2.8 port 22 ssh2",
           "garbage without a date",
         ].join("\n"),
-      ],
-    ];
-    const stats = await collectLoginStats(client);
-    expect(stats.recentLogins.map((l) => [l.user, l.ip])).toEqual([
-      ["root", "10.0.0.9"],
-      ["luke", "local"],
+      },
+      now,
+    );
+    expect(stats.recentLogins).toMatchObject([
+      { user: "root", ip: "10.0.0.9", time: "2026-12-07T10:00:00.000Z" },
+      { user: "luke", ip: "local", time: "2026-12-08T09:00:00.000Z" },
     ]);
-    expect(stats.failedLogins[0]).toMatchObject({
-      user: "admin",
-      ip: "192.0.2.7",
-      status: "failed",
-    });
-    expect(stats.failedLogins[1]).toMatchObject({
-      user: "unknown",
-      ip: "unknown",
-      time: "unknown",
-    });
+    expect(stats.failedLogins).toMatchObject([
+      { user: "admin", ip: "192.0.2.7", time: "2026-01-02T09:04:05.000Z" },
+      // After today, so it is from last year.
+      { user: "bob", ip: "2001:db8::7", time: "2026-01-01T05:00:00.000Z" },
+      { user: "eve", ip: "192.0.2.8", time: "2026-01-01T09:00:00.500Z" },
+      { user: "unknown", ip: "unknown", time: "unknown" },
+    ]);
     expect(stats.totalLogins).toBe(2);
-    expect(stats.uniqueIPs).toBe(2);
+    expect(stats.uniqueIPs).toBe(4);
   });
 
-  it("returns empty stats when commands fail", async () => {
-    outputs.fail = true;
-    expect(await collectLoginStats(client)).toEqual({
+  it("is empty without any output", () => {
+    expect(readLogins({})).toEqual({
       recentLogins: [],
       failedLogins: [],
       totalLogins: 0,
@@ -154,14 +148,69 @@ describe("collectLoginStats", () => {
   });
 });
 
+describe("readProcesses", () => {
+  it("joins counts, rows, command lines and user names", () => {
+    const result = readProcesses({
+      COUNTS: "120 300 2",
+      TOP: "42\t12.5\t1.0\troot\tnode\n9\t0.0\t0.0\t#1001\tkworker/0:1",
+      ARGS: "==> /proc/42/cmdline <==\nnode server.js --port 1 \n==> /proc/9/cmdline <==\n\n==> /dev/null <==",
+      USERS: "ldapuser:x:1001:1001::/home/l:/bin/sh",
+    });
+    expect(result).toMatchObject({ total: 120, running: 2 });
+    expect(result.top).toEqual([
+      {
+        pid: "42",
+        user: "root",
+        cpu: "12.5",
+        mem: "1",
+        command: "node server.js --port 1",
+      },
+      {
+        pid: "9",
+        user: "ldapuser",
+        cpu: "0",
+        mem: "0",
+        command: "[kworker/0:1]",
+      },
+    ]);
+  });
+
+  it("falls back to ps where /proc has no processes", () => {
+    const result = readProcesses({
+      PS: "USER PID %CPU %MEM VSZ RSS TTY STAT START TIME COMMAND\nroot 1 0.5 0.1 1 1 ? Ss 10:00 0:01 /sbin/init",
+    });
+    expect(result.top[0]).toMatchObject({ pid: "1", command: "/sbin/init" });
+  });
+
+  it("has no numbers when nothing was read", () => {
+    expect(readProcesses({})).toEqual({ total: null, running: null, top: [] });
+  });
+});
+
+describe("readSystem", () => {
+  it("takes the quotes off the system name", () => {
+    expect(
+      readSystem({
+        HOSTNAME: "web1",
+        KERNEL: "6.1.0",
+        OSNAME: 'PRETTY_NAME="Debian GNU/Linux 12"',
+      }),
+    ).toEqual({ hostname: "web1", kernel: "6.1.0", os: "Debian GNU/Linux 12" });
+    expect(readSystem({})).toEqual({ hostname: null, kernel: null, os: null });
+  });
+});
+
 describe("collectUptimeMetrics", () => {
-  it("reads Linux, macOS and Windows uptime", async () => {
+  it("reads Linux uptime from /proc", () => {
+    expect(readUptime("93784.5 1000.0").formatted).toBe("1d 2h 3m");
+    expect(readUptime("")).toEqual({ seconds: null, formatted: null });
+  });
+
+  it("reads macOS and Windows uptime", async () => {
     outputs.shell = [
-      ["/proc/uptime", "93784.5 1000.0"],
       ["kern.boottime", `{ sec = ${Math.floor(Date.now() / 1000) - 3600} }`],
     ];
     outputs.ps = '{"seconds":90061}';
-    expect((await collectUptimeMetrics(client)).formatted).toBe("1d 2h 3m");
     expect((await collectUptimeMetrics(client, "darwin")).formatted).toMatch(
       /^0d [01]h/,
     );
@@ -172,7 +221,7 @@ describe("collectUptimeMetrics", () => {
 
   it("returns nulls when every platform fails", async () => {
     outputs.fail = true;
-    for (const platform of [undefined, "darwin", "windows"] as const) {
+    for (const platform of ["darwin", "windows"] as const) {
       expect(await collectUptimeMetrics(client, platform)).toEqual({
         seconds: null,
         formatted: null,
@@ -182,18 +231,26 @@ describe("collectUptimeMetrics", () => {
 });
 
 describe("collectCpuMetrics", () => {
-  it("computes Linux percent from the previous sample", async () => {
+  it("computes Linux percent from the previous sample", () => {
     const samples = new Map();
-    outputs.shell = [
-      ["/proc/stat", "cpu  100 0 100 800 0 0 0 0 0 0\ncpu0 1 2 3"],
-      ["/proc/loadavg", "0.50 0.40 0.30 1/200 999"],
-      ["nproc", "4"],
-    ];
-    const first = await collectCpuMetrics(client, undefined, 1, samples);
-    expect(first).toEqual({ percent: null, cores: 4, load: [0.5, 0.4, 0.3] });
-    outputs.shell[0] = ["/proc/stat", "cpu  150 0 150 900 0 0 0 0 0 0"];
-    const second = await collectCpuMetrics(client, undefined, 1, samples);
-    expect(second.percent).toBe(50);
+    const text = {
+      stat: "cpu  100 0 100 800 0 0 0 0 0 0\ncpu0 1 2 3",
+      load: "0.50 0.40 0.30 1/200 999",
+      cores: "4",
+    };
+    expect(readCpu(text, 1, samples)).toEqual({
+      percent: null,
+      cores: 4,
+      load: [0.5, 0.4, 0.3],
+    });
+    text.stat = "cpu  150 0 150 900 0 0 0 0 0 0";
+    expect(readCpu(text, 1, samples).percent).toBe(50);
+    // A container without its own counters keeps the rest.
+    expect(readCpu({ load: text.load }, 1, samples)).toEqual({
+      percent: null,
+      cores: null,
+      load: [0.5, 0.4, 0.3],
+    });
   });
 
   it("reads macOS and Windows CPU", async () => {
@@ -217,7 +274,7 @@ describe("collectCpuMetrics", () => {
 
   it("returns nulls when collection fails", async () => {
     outputs.fail = true;
-    for (const platform of [undefined, "darwin", "windows"] as const) {
+    for (const platform of ["darwin", "windows"] as const) {
       const result = await collectCpuMetrics(client, platform, 2);
       expect(result.percent).toBeNull();
       expect(result.load).toBeNull();
@@ -226,9 +283,19 @@ describe("collectCpuMetrics", () => {
 });
 
 describe("collectMemoryMetrics", () => {
-  it("reads Linux, macOS and Windows memory", async () => {
+  it("reads Linux memory from /proc", () => {
+    expect(
+      readMemory("MemTotal: 8388608 kB\nMemAvailable: 4194304 kB\n"),
+    ).toEqual({ percent: 50, usedGiB: 4, totalGiB: 8 });
+    expect(readMemory("")).toEqual({
+      percent: null,
+      usedGiB: null,
+      totalGiB: null,
+    });
+  });
+
+  it("reads macOS and Windows memory", async () => {
     outputs.shell = [
-      ["/proc/meminfo", "MemTotal: 8388608 kB\nMemAvailable: 4194304 kB\n"],
       [
         "vm_stat",
         [
@@ -241,11 +308,6 @@ describe("collectMemoryMetrics", () => {
       ["hw.memsize", String(8 * 1024 ** 3)],
     ];
     outputs.ps = '{"total":8388608,"free":2097152}';
-    expect(await collectMemoryMetrics(client)).toEqual({
-      percent: 50,
-      usedGiB: 4,
-      totalGiB: 8,
-    });
     expect(await collectMemoryMetrics(client, "darwin")).toEqual({
       percent: 25,
       usedGiB: 2,
@@ -260,7 +322,7 @@ describe("collectMemoryMetrics", () => {
 
   it("returns nulls when collection fails", async () => {
     outputs.fail = true;
-    for (const platform of [undefined, "darwin", "windows"] as const) {
+    for (const platform of ["darwin", "windows"] as const) {
       expect(await collectMemoryMetrics(client, platform)).toEqual({
         percent: null,
         usedGiB: null,
@@ -271,55 +333,48 @@ describe("collectMemoryMetrics", () => {
 });
 
 describe("collectNetworkMetrics", () => {
-  it("joins Linux addresses, link states and counters into rates", async () => {
-    vi.useFakeTimers();
-    try {
-      const samples = createNetworkSamples();
-      const procNet = (rx: number, tx: number) =>
-        `h1\nh2\n  eth0: ${rx} 1 0 0 0 0 0 0 ${tx} 2 0 0 0 0 0 0\n    lo: 1 1 0 0 0 0 0 0 1 1 0 0 0 0 0 0`;
-      outputs.shell = [
-        ["ip -o addr", "eth0 10.0.0.2/24\neth0 fe80::1/64"],
-        ["ip -o link", "lo UNKNOWN\neth0 UP\nwg0 DOWN"],
-        ["/proc/net/dev", procNet(1000, 2000)],
-      ];
-      const first = await collectNetworkMetrics(client, undefined, 3, samples);
-      expect(first.interfaces).toEqual([
-        {
-          name: "eth0",
-          ip: "10.0.0.2",
-          state: "UP",
-          rxBytes: "1000",
-          txBytes: "2000",
-          rxRateBps: null,
-          txRateBps: null,
-        },
-        {
-          name: "wg0",
-          ip: "",
-          state: "DOWN",
-          rxBytes: null,
-          txBytes: null,
-          rxRateBps: null,
-          txRateBps: null,
-        },
-      ]);
-      vi.advanceTimersByTime(2000);
-      outputs.shell[2] = ["/proc/net/dev", procNet(3000, 6000)];
-      const second = await collectNetworkMetrics(client, undefined, 3, samples);
-      expect(second.interfaces[0]).toMatchObject({
-        rxRateBps: 1000,
-        txRateBps: 2000,
-      });
-    } finally {
-      vi.useRealTimers();
-    }
+  it("joins Linux addresses, link states and counters into rates", () => {
+    const samples = createNetworkSamples();
+    const netdev = (rx: number, tx: number) =>
+      `h1\nh2\n  eth0: ${rx} 1 0 0 0 0 0 0 ${tx} 2 0 0 0 0 0 0\n    lo: 1 1 0 0 0 0 0 0 1 1 0 0 0 0 0 0`;
+    const text = {
+      addrs: "eth0 10.0.0.2/24\neth0 fe80::1/64",
+      states: "1 lo unknown\n3 wg0 down\n2 eth0 up",
+      netdev: netdev(1000, 2000),
+    };
+    expect(readNetwork(text, 3, samples, 1000).interfaces).toEqual([
+      {
+        name: "eth0",
+        ip: "10.0.0.2",
+        state: "UP",
+        rxBytes: "1000",
+        txBytes: "2000",
+        rxRateBps: null,
+        txRateBps: null,
+      },
+      {
+        name: "wg0",
+        ip: "",
+        state: "DOWN",
+        rxBytes: null,
+        txBytes: null,
+        rxRateBps: null,
+        txRateBps: null,
+      },
+    ]);
+    text.netdev = netdev(3000, 6000);
+    expect(readNetwork(text, 3, samples, 3000).interfaces[0]).toMatchObject({
+      rxRateBps: 1000,
+      txRateBps: 2000,
+    });
   });
 
-  it("uses proc counters alone when ip is missing", async () => {
-    outputs.shell = [
-      ["/proc/net/dev", "h1\nh2\n  ens3: 5 1 0 0 0 0 0 0 6 2 0 0 0 0 0 0"],
-    ];
-    const result = await collectNetworkMetrics(client);
+  it("uses proc counters alone when ip and /sys are missing", () => {
+    const result = readNetwork(
+      { netdev: "h1\nh2\n  ens3: 5 1 0 0 0 0 0 0 6 2 0 0 0 0 0 0" },
+      3,
+      createNetworkSamples(),
+    );
     expect(result.interfaces.map((i) => [i.name, i.state])).toEqual([
       ["ens3", "UNKNOWN"],
     ]);
@@ -378,7 +433,7 @@ describe("collectNetworkMetrics", () => {
 
   it("returns no interfaces when every command fails", async () => {
     outputs.fail = true;
-    for (const platform of [undefined, "darwin", "windows"] as const) {
+    for (const platform of ["darwin", "windows"] as const) {
       expect(await collectNetworkMetrics(client, platform)).toEqual({
         interfaces: [],
       });

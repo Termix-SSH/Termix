@@ -1,4 +1,3 @@
-import axios from "axios";
 import type { Request, Response, Router } from "express";
 import {
   normalizeSelectOpParam,
@@ -13,6 +12,7 @@ import {
   type AuthSessions,
 } from "./auth-session.js";
 import type { OpksshDeps } from "./deps.js";
+import { fetchLocal } from "./local-listener.js";
 import type { TokenStore } from "./token-store.js";
 
 /**
@@ -94,6 +94,13 @@ function upstreamHeaders(
   const cookie = upstreamCookies(req.headers.cookie);
   if (cookie) headers.cookie = cookie;
   return headers;
+}
+
+/** The body of a request the parsers left alone, to pass on as it came. */
+function unreadBody(req: Request): Request | undefined {
+  return req.method === "GET" || req.method === "HEAD" || req.readableEnded
+    ? undefined
+    : req;
 }
 
 function param(value: string | string[] | undefined): string {
@@ -248,26 +255,14 @@ export function registerRoutes(
       } catch {
         // keep the chooser host
       }
-      const response = await axios({
-        method: "GET",
-        url,
-        maxRedirects: 0,
-        validateStatus: () => true,
-        timeout: 10000,
-        responseType: "text",
-        transformResponse: (value) => value,
-        headers: { host: hostHeader },
-      });
-      const location = response.headers["location"];
+      const response = await fetchLocal(url, { headers: { host: hostHeader } });
+      const { location } = response.headers;
       const contentType = response.headers["content-type"];
       return {
         status: response.status,
         location: typeof location === "string" ? location : undefined,
         contentType: typeof contentType === "string" ? contentType : "",
-        body:
-          typeof response.data === "string"
-            ? response.data
-            : String(response.data ?? ""),
+        body: response.body.toString("utf8"),
         targetUrl: url,
       };
     };
@@ -426,16 +421,14 @@ export function registerRoutes(
         : session.localPort;
 
     try {
-      const response = await axios({
-        method: req.method,
-        url: `http://127.0.0.1:${upstreamPort}${targetPath}`,
-        headers: upstreamHeaders(req, upstreamPort),
-        data: req.body,
-        timeout: 10000,
-        validateStatus: () => true,
-        maxRedirects: 0,
-        responseType: "arraybuffer",
-      });
+      const response = await fetchLocal(
+        `http://127.0.0.1:${upstreamPort}${targetPath}`,
+        {
+          method: req.method,
+          headers: upstreamHeaders(req, upstreamPort),
+          body: unreadBody(req),
+        },
+      );
 
       for (const [key, value] of Object.entries(response.headers)) {
         const lower = key.toLowerCase();
@@ -499,7 +492,7 @@ export function registerRoutes(
       });
 
       const contentType = String(response.headers["content-type"] || "");
-      const data = Buffer.from(response.data as ArrayBuffer);
+      const data = response.body;
       // OPKSSH ends the sign-in with its own page; show the Termix one.
       if (
         targetPath.startsWith("/login-callback") &&
@@ -632,16 +625,14 @@ export function registerRoutes(
       after === "" || after.startsWith("?") ? `/login-callback${after}` : after;
 
     try {
-      const response = await axios({
-        method: req.method,
-        url: `http://127.0.0.1:${session.callbackPort}${targetPath}`,
-        headers: upstreamHeaders(req, session.callbackPort),
-        data: req.body,
-        timeout: 10000,
-        validateStatus: () => true,
-        maxRedirects: 0,
-        responseType: "arraybuffer",
-      });
+      const response = await fetchLocal(
+        `http://127.0.0.1:${session.callbackPort}${targetPath}`,
+        {
+          method: req.method,
+          headers: upstreamHeaders(req, session.callbackPort),
+          body: unreadBody(req),
+        },
+      );
 
       for (const [key, value] of Object.entries(response.headers)) {
         const lower = key.toLowerCase();
@@ -654,7 +645,7 @@ export function registerRoutes(
       }
 
       const contentType = String(response.headers["content-type"] || "");
-      const data = Buffer.from(response.data as ArrayBuffer);
+      const data = response.body;
       if (contentType.includes("text/html")) {
         res
           .status(response.status)

@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import "@/diagnostics/install-page";
+import "@/lib/install-strict-csp";
 import { addError } from "@/diagnostics/store";
 import { prepareClientCacheVersion } from "@/lib/client-cache-version";
 import {
@@ -15,6 +16,7 @@ import "./ui/i18n/i18n";
 import { useTranslation } from "react-i18next";
 import { isElectron } from "@/lib/electron";
 import { captureAppReturn } from "@/lib/app-return";
+import { captureAddHostLink } from "@/lib/add-host-link";
 import { resumeViewLink } from "@/lib/view-link-resume";
 import { getEmbeddedServerFailure } from "@/lib/embedded-server-status";
 import {
@@ -44,7 +46,9 @@ import { enableShellEventStream } from "@/lib/user-events";
 
 import { kit } from "@/components/kit-looks";
 import { lazyPart } from "@/lib/lazy-part";
+import { desktopBridge } from "@/lib/desktop-bridge";
 enableShellEventStream();
+captureAddHostLink();
 
 // Dev only: every part of the kit in each state (/?gallery).
 const Gallery = import.meta.env.DEV
@@ -265,7 +269,9 @@ function App() {
     if (isElectron() && options?.manual) markDesktopManualLogout();
     if (isElectron()) {
       void serverLogout.finally(() => {
-        window.electronAPI?.clearSessionCookies?.().catch(() => {});
+        desktopBridge()
+          ?.clearSessionCookies?.()
+          .catch(() => {});
       });
     } else {
       const secure = window.location.protocol === "https:" ? " Secure;" : "";

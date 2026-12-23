@@ -1,3 +1,4 @@
+import { readLocalJson } from "@/lib/local-storage";
 import { getUserPreferences, saveUserPreferences } from "@/api/open-tabs-api";
 import { applyFontSize } from "@/lib/theme";
 import { changeAppLanguage, normalizeLanguageCode } from "@/i18n/i18n";
@@ -55,12 +56,10 @@ export async function switchStorageMode(mode: StorageMode): Promise<void> {
 }
 
 function restoreSnapshot() {
-  let snapshot: Record<string, string | null> = {};
-  try {
-    snapshot = JSON.parse(localStorage.getItem(SNAPSHOT) ?? "{}");
-  } catch {
-    snapshot = {};
-  }
+  const snapshot = (readLocalJson(SNAPSHOT) ?? {}) as Record<
+    string,
+    string | null
+  >;
   for (const key of SNAPSHOT_KEYS) {
     if (!(key in snapshot)) continue;
     const value = snapshot[key];

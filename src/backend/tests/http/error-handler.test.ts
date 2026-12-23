@@ -3,7 +3,7 @@ import express from "express";
 import multer from "multer";
 import request from "supertest";
 
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   apiLogger: { error: vi.fn() },
 }));
 

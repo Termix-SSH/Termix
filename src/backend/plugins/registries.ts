@@ -9,7 +9,7 @@
  * Stored as one JSON value in the settings table.
  */
 
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import {
   OFFICIAL_REGISTRY_ID,
   COMMUNITY_REGISTRY_ID,
@@ -23,10 +23,10 @@ import {
   TRUSTED_PLUGIN_KEYS,
   getCustomPluginKeys,
   isPluginPublicKey,
-  pluginKeyId,
   setCustomPluginKeys,
   type TrustedPluginKey,
 } from "./trust.js";
+import { pluginKeyId } from "./trust-chain.js";
 
 const CONFIG_KEY = "plugin_registries";
 /** Keys a linked desktop copied from its server, so mirrored plugins load. */

@@ -19,7 +19,7 @@ import { roleLabel } from "@/lib/role-label";
 import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
 import { SettingRow } from "../../parts";
 import { PermissionEditor } from "./PermissionEditor";
-import { apiErrorMessage } from "./shared";
+import { apiErrorMessage } from "@/lib/error-message";
 
 export function rolePermissions(role: Role): string[] {
   if (Array.isArray(role.permissions)) return role.permissions;

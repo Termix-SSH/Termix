@@ -4,6 +4,7 @@ import type {
   FontSizeId,
   UiFontId,
 } from "@/types/ui-types";
+import { desktopBridge } from "@/lib/desktop-bridge";
 
 export const DASHBOARD_CARDS: DashboardCardConfig[] = [
   {
@@ -62,11 +63,7 @@ export function applyFontSize(id: string) {
 
   // Every length is in rem, so the root size scales the whole interface. An
   // earlier desktop build zoomed the window instead; undo that if it did.
-  (
-    window as Window & {
-      electronAPI?: { setZoomFactor?: (factor: number) => void };
-    }
-  ).electronAPI?.setZoomFactor?.(1);
+  desktopBridge()?.setZoomFactor?.(1);
 }
 
 export const UI_FONTS: { id: UiFontId; label: string; family: string }[] = [

@@ -1,0 +1,78 @@
+name: Restore check
+
+# The built image makes a backup, is wiped, takes the backup on an empty server
+# and must hold the same data (scripts/restore-check.mjs). Release runs it on
+# the image it built, and publishing needs it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: "Image to test (empty builds this ref)"
+        required: false
+        default: ""
+  workflow_call:
+    inputs:
+      source_ref:
+        description: "Git ref/SHA of the script, and of the build"
+        required: false
+        type: string
+        default: ""
+      image:
+        description: "Image to test (empty builds source_ref)"
+        required: false
+        type: string
+        default: ""
+  push:
+    branches: ["dev-*"]
+    paths:
+      - "src/backend/server-backup/**"
+      - "src/backend/database/**"
+      - "src/backend/network/s3/**"
+      - "docker/**"
+      - "scripts/restore-check.mjs"
+      - ".github/workflows/restore-check.yml"
+
+permissions: {}
+
+jobs:
+  restore:
+    name: Back up, wipe and restore
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      IMAGE: ${{ inputs.image || 'termix-restore-check' }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.source_ref || github.ref }}
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Set up Docker Buildx
+        if: ${{ !inputs.image }}
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build image
+        if: ${{ !inputs.image }}
+        run: |
+          docker buildx build \
+            --load \
+            --provenance=false \
+            --sbom=false \
+            -t "$IMAGE" \
+            -f docker/Dockerfile .
+
+      - name: Get the image
+        if: ${{ inputs.image }}
+        run: docker pull "$IMAGE"
+
+      - name: Back up, wipe, restore and compare
+        run: node scripts/restore-check.mjs "$IMAGE"

@@ -3,13 +3,14 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { pluginLogger } from "../../utils/logger.js";
+import { pluginLogger } from "../../logging/logger.js";
 import {
   deactivatePlugin,
   getPluginRuntime,
   registerLoadedPlugins,
   unloadPlugin,
 } from "../index.js";
+import { LEGACY_COMMUNITY_ERROR, isLegacyPlugin } from "../isolation.js";
 import type { LoadedPlugin } from "../loader.js";
 import { getUnpackedPluginsDir } from "../paths.js";
 import {
@@ -146,6 +147,9 @@ export function validateUpload(buffer: Buffer): PluginManifest {
     );
   }
   assertNotBuiltIn(manifest.id);
+  if (isLegacyPlugin({ manifest })) {
+    throw new PluginManageError(LEGACY_COMMUNITY_ERROR, 409, "INCOMPATIBLE");
+  }
   if (!isApiCompatible(String(manifest.engine.api))) {
     throw new PluginManageError(
       `${manifest.id} ${manifest.version} does not run on this version of Termix`,

@@ -15,7 +15,7 @@ const TAGLINE_MAX_LENGTH = 160;
 
 /** Cap on the stored (re-encoded PNG) logo. */
 export const BRANDING_LOGO_MAX_BYTES = 750 * 1024;
-/** Big enough for any logo, small enough to decode in the plugin process. */
+/** Big enough for any logo, small enough to decode in memory. */
 const BRANDING_LOGO_MAX_INPUT_PIXELS = 8_000_000;
 
 /** The keys a 26.10.2 and older server kept this under. */

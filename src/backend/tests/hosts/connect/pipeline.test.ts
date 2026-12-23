@@ -16,7 +16,7 @@ vi.mock("ssh2", async (importOriginal) => {
 });
 
 const mocks = vi.hoisted(() => ({
-  verifier: () => {},
+  verifier: vi.fn(),
   createHostVerifier: vi.fn(),
   applyCertificateAuth: vi.fn(),
   forgetCert: vi.fn(),
@@ -29,7 +29,7 @@ const mocks = vi.hoisted(() => ({
   canAccessHost: vi.fn(),
 }));
 
-vi.mock("../../../utils/permission-manager.js", () => ({
+vi.mock("../../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({ canAccessHost: mocks.canAccessHost }),
   },
@@ -39,7 +39,7 @@ vi.mock("../../../hosts/usable-credential.js", () => ({
   findUsableCredential: mocks.findUsableCredential,
 }));
 
-vi.mock("../../../utils/logger.js", () => {
+vi.mock("../../../logging/logger.js", () => {
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() };
   return { logger: log, sshLogger: log, authLogger: log, fileLogger: log };
 });
@@ -59,7 +59,7 @@ vi.mock("../../../hosts/terminal-auth-helpers.js", () => ({
 vi.mock("../../../hosts/jump-host-chain.js", () => ({
   createJumpHostChain: mocks.createJumpHostChain,
 }));
-vi.mock("../../../utils/socks5-helper.js", () => ({
+vi.mock("../../../network/socks5-helper.js", () => ({
   createSocks5Connection: mocks.createSocks5Connection,
 }));
 vi.mock("../../../hosts/ssh-dns.js", () => ({
@@ -195,6 +195,14 @@ beforeEach(() => {
   });
 });
 
+/** The verifier is wrapped to keep the key shown, and still decides. */
+function expectVerifier(config: { hostVerifier?: unknown }) {
+  const key = Buffer.from("key");
+  const verify = () => {};
+  (config.hostVerifier as (k: Buffer, v: () => void) => void)(key, verify);
+  expect(mocks.verifier).toHaveBeenCalledWith(key, verify);
+}
+
 describe("buildConnectConfig per auth type", () => {
   it("password puts the password in the config", async () => {
     const { config, outcome } = await build(host());
@@ -209,7 +217,7 @@ describe("buildConnectConfig per auth type", () => {
       keepaliveCountMax: 5,
       readyTimeout: 120000,
     });
-    expect(config.hostVerifier).toBe(mocks.verifier);
+    expectVerifier(config);
   });
 
   it("password leaves the password out when keyboard-interactive is forced", async () => {
@@ -840,7 +848,7 @@ describe("connectHost", () => {
     const config = (connection.client as unknown as FakeSshClient)
       .connectConfig!;
     expect(config.sock).toEqual({ throughSource: true });
-    expect(config.hostVerifier).toBe(mocks.verifier);
+    expectVerifier(config);
     expect(mocks.createJumpHostChain).not.toHaveBeenCalled();
     expect(mocks.createSocks5Connection).not.toHaveBeenCalled();
     expect(mocks.performPortKnocking).not.toHaveBeenCalled();

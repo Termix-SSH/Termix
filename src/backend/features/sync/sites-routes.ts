@@ -8,10 +8,8 @@ import express, {
   type RequestHandler,
   type Response,
 } from "express";
-import type {
-  PluginContext,
-  PluginSyncHost,
-} from "../../plugins/sdk/backend.js";
+import type { PluginSyncHost } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import { SiteError, normalizeBaseUrl, type Sites } from "./sites.js";
 
 function fail(res: Response, error: unknown, fallback: string) {
@@ -35,7 +33,7 @@ const text = (value: unknown, max: number) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
 
 export function createSitesRouter(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   host: PluginSyncHost,
   sites: Sites,
   log: { error: (message: string, meta?: unknown) => void },

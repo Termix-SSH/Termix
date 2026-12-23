@@ -1191,6 +1191,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ironrdp-cliprdr-format"
+version = "0.2.0"
+source = "git+https://github.com/Devolutions/IronRDP?rev=1f69e124e6bf85608efce3495c12eaf5f6b5a95d#1f69e124e6bf85608efce3495c12eaf5f6b5a95d"
+dependencies = [
+ "ironrdp-core",
+ "png",
+]
+
+[[package]]
 name = "ironrdp-connector"
 version = "0.10.0"
 source = "git+https://github.com/Devolutions/IronRDP?rev=1f69e124e6bf85608efce3495c12eaf5f6b5a95d#1f69e124e6bf85608efce3495c12eaf5f6b5a95d"
@@ -2525,6 +2534,7 @@ dependencies = [
  "getrandom 0.4.3",
  "ironrdp",
  "ironrdp-cliprdr",
+ "ironrdp-cliprdr-format",
  "ironrdp-core",
  "ironrdp-displaycontrol",
  "ironrdp-dvc",

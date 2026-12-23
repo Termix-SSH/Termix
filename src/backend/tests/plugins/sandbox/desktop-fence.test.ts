@@ -22,7 +22,7 @@ vi.mock("../../../plugins/permissions.js", () => ({
     declared.includes(capability),
 }));
 const logged = vi.hoisted(() => [] as string[]);
-vi.mock("../../../utils/logger.js", () => {
+vi.mock("../../../logging/logger.js", () => {
   const keep = (text: string) => void logged.push(String(text));
   return {
     pluginLogger: {

@@ -21,7 +21,7 @@ describe("engine module", () => {
         "utf8",
       )
       .trim();
-    // Run `npm run build:engine` after changing native/engine.
+    // Run `npm run build:engine` after changing native/remote-desktop-engine.
     expect(
       engineSourceHash(path.join(root, "native/remote-desktop-engine")),
     ).toBe(built);

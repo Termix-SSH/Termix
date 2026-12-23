@@ -1,7 +1,12 @@
-import { and, eq, or, sql } from "drizzle-orm";
+import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
-import { hosts, sshCredentials, sshFolders } from "../db/schema.js";
+import {
+  hosts,
+  pluginSettings,
+  sshCredentials,
+  sshFolders,
+} from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
 import { likePrefix } from "./like-prefix.js";
 import { rowsAffected } from "./mutation-result.js";
@@ -268,6 +273,16 @@ export class HostFolderRepository {
 
     const hostsToDelete = await this.listHostsInFolder(userId, folderName);
     if (hostsToDelete.length > 0) {
+      // scope_id has no foreign key, so these do not go with the hosts.
+      await this.context.drizzle.delete(pluginSettings).where(
+        and(
+          eq(pluginSettings.scope, "host"),
+          inArray(
+            pluginSettings.scopeId,
+            hostsToDelete.map((host) => String(host.id)),
+          ),
+        ),
+      );
       await this.context.drizzle
         .delete(hosts)
         .where(and(eq(hosts.userId, userId), folderMatch(hosts.folder)));

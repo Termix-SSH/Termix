@@ -19,7 +19,7 @@ import { Table, type TableColumn } from "@/components/table";
 import { Textarea } from "@/components/textarea";
 import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { getErrorMessage } from "../error-message";
+import { getErrorMessage } from "@/lib/error-message";
 import { useDockerApi } from "../docker-api";
 import type { DockerHost, StackSummary } from "../types";
 import { ComposeEditor } from "./ComposeEditor";

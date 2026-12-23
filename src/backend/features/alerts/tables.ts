@@ -4,6 +4,7 @@ import {
   defineTable,
   encryptedText,
   id,
+  integer,
   refUser,
   text,
   timestamp,
@@ -28,6 +29,10 @@ export const channels = defineTable(
     enabled: boolean().notNull().default(true),
     createdAt: timestamp().notNull().defaultNow(),
     updatedAt: timestamp().notNull().defaultNow(),
+    // JSON WeeklyWindow and SummarySettings, null when off.
+    quiet: text(),
+    summary: text(),
+    lastSummaryAt: timestamp(),
   },
   { indexes: [{ name: "idx_alerts_channels_user", columns: ["userId"] }] },
 );
@@ -51,6 +56,11 @@ export const items = defineTable(
     deliveries: text(),
     readAt: timestamp(),
     createdAt: timestamp().notNull().defaultNow(),
+    // Came during maintenance. Not counted as unread.
+    muted: boolean().notNull().default(false),
+    // Names the trouble this alert is about, so a recovery can close it.
+    problemKey: varchar(),
+    resolved: boolean().notNull().default(false),
   },
   {
     indexes: [
@@ -74,8 +84,69 @@ export const rules = defineTable(
     channelIds: text().notNull(),
     enabled: boolean().notNull().default(true),
     createdAt: timestamp().notNull().defaultNow(),
+    repeatMinutes: integer().notNull().default(0),
+    repeatCount: integer().notNull().default(0),
+    escalateChannelId: integer(),
   },
   { indexes: [{ name: "idx_alerts_rules_user", columns: ["userId"] }] },
+);
+
+/** Alerts waiting for quiet hours, a summary or a maintenance window to end. */
+export const held = defineTable(
+  "held",
+  {
+    id: id(),
+    userId: refUser(),
+    itemId: integer().notNull(),
+    // Null for maintenance, which holds it from every channel.
+    channelId: integer(),
+    // "maintenance", "quiet" or "summary".
+    kind: varchar(16).notNull(),
+    createdAt: timestamp().notNull().defaultNow(),
+  },
+  { indexes: [{ name: "idx_alerts_held_user", columns: ["userId"] }] },
+);
+
+/** Repeats and escalations still to come for an unread alert. */
+export const followups = defineTable(
+  "followups",
+  {
+    id: id(),
+    userId: refUser(),
+    itemId: integer().notNull(),
+    channelIds: text().notNull(),
+    escalateChannelId: integer(),
+    everyMinutes: integer().notNull(),
+    remaining: integer().notNull(),
+    nextAt: timestamp().notNull(),
+  },
+  {
+    indexes: [
+      { name: "idx_alerts_followups_user", columns: ["userId", "itemId"] },
+      { name: "idx_alerts_followups_due", columns: ["nextAt"] },
+    ],
+  },
+);
+
+/** Maintenance windows. Once uses startsAt/endsAt, repeating the rest. */
+export const maintenance = defineTable(
+  "maintenance",
+  {
+    id: id(),
+    // Who made it.
+    userId: refUser(),
+    hostId: integer(),
+    folder: text(),
+    reason: text(),
+    startsAt: timestamp(),
+    endsAt: timestamp(),
+    days: text(),
+    fromTime: varchar(5),
+    toTime: varchar(5),
+    zone: varchar(64),
+    createdAt: timestamp().notNull().defaultNow(),
+  },
+  { indexes: [{ name: "idx_alerts_maintenance_host", columns: ["hostId"] }] },
 );
 
 /**

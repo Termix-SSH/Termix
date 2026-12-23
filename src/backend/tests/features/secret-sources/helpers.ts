@@ -10,6 +10,7 @@ import {
 import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as featureManifest } from "../../../features/secret-sources/manifest.js";
 import { migrations } from "../../../features/secret-sources/migrations.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
 export const manifest = featureManifest as unknown as PluginManifest;
 
@@ -73,7 +74,7 @@ export async function startServer(
 
   const { activate } =
     await import("../../../features/secret-sources/activate.js");
-  await activate(mock.ctx);
+  await activate(await featureContextOf(mock));
 
   const app = express();
   app.use(express.json());

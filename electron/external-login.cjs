@@ -2,6 +2,7 @@
  * The login URL a server hands the desktop app goes to shell.openExternal,
  * so only web pages pass: any other scheme (file:, smb:, ms-msdt:, ...)
  * would launch whatever OS handler is registered for it.
+ * @param {string} value
  */
 function isExternalLoginUrl(value) {
   try {
@@ -12,10 +13,15 @@ function isExternalLoginUrl(value) {
   }
 }
 
-/** A non-privileged port for the loopback callback listener. */
+/**
+ * A non-privileged port for the loopback callback listener.
+ * @param {number} value
+ */
 function isCallbackPort(value) {
   return Number.isInteger(value) && value >= 1024 && value <= 65535;
 }
+
+/** @typedef {import("../src/types/desktop-bridge.js").ExternalLoginResult} LoginResult */
 
 const CALLBACK_PATH = "/oidc-callback";
 const TIMEOUT_MS = 5 * 60 * 1000;
@@ -23,24 +29,29 @@ const TIMEOUT_MS = 5 * 60 * 1000;
 // It still gets the page instead of "connection refused" for a while.
 const GRACE_MS = 60 * 1000;
 
+/** @type {Record<string, string>} */
+const HTML_ESCAPES = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
+
+/** @param {string} text */
 function escapeHtml(text) {
-  return String(text).replace(
-    /[&<>"']/g,
-    (c) =>
-      ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
-      })[c],
-  );
+  return String(text).replace(/[&<>"']/g, (c) => HTML_ESCAPES[c]);
 }
 
+/** @param {string} title */
 function resultPage(title) {
   return `<!doctype html><html><head><meta charset="utf-8"><title>Termix</title></head><body style="font-family:sans-serif;background:#18181b;color:#e4e4e7;padding:3rem"><h2>${escapeHtml(title)}</h2><p>You can close this tab and return to Termix.</p><script>window.close()</script></body></html>`;
 }
 
+/**
+ * @param {URL} url
+ * @returns {LoginResult}
+ */
 function readCallback(url) {
   const secondFactor = url.searchParams.get("second_factor") === "1";
   if (secondFactor) {
@@ -60,6 +71,7 @@ function readCallback(url) {
   };
 }
 
+/** @type {{ cancel: (reason: string) => void } | null} */
 let current = null;
 
 /**
@@ -67,6 +79,15 @@ let current = null;
  * http://localhost:<port>/oidc-callback. Listens on 127.0.0.1 and ::1, since
  * a browser may send localhost to either one. A new login stops the one
  * before it. Resolves once with the result.
+ * @param {{
+ *   http?: Pick<typeof import("http"), "createServer">,
+ *   port: number,
+ *   openBrowser: () => unknown,
+ *   timeoutMs?: number,
+ *   graceMs?: number,
+ *   log?: import("./types").Log,
+ * }} options
+ * @returns {Promise<LoginResult>}
  */
 function waitForExternalLogin({
   http = require("http"),
@@ -79,10 +100,12 @@ function waitForExternalLogin({
   if (current) current.cancel("Another sign-in started");
 
   return new Promise((resolve) => {
+    /** @type {import("http").Server[]} */
     const servers = [];
     let settled = false;
-    let resultTitle = null;
-    let closeTimer = null;
+    let resultTitle = "";
+    /** @type {NodeJS.Timeout | undefined} */
+    let closeTimer;
 
     const closeAll = () => {
       for (const server of servers) {
@@ -94,6 +117,7 @@ function waitForExternalLogin({
       }
     };
 
+    /** @param {LoginResult} result */
     const finish = (result) => {
       if (settled) return;
       settled = true;
@@ -108,6 +132,7 @@ function waitForExternalLogin({
       resolve(result);
     };
 
+    /** @type {import("http").RequestListener} */
     const handle = (req, res) => {
       const url = new URL(req.url || "/", `http://localhost:${port}`);
       if (url.pathname !== CALLBACK_PATH) {
@@ -136,6 +161,7 @@ function waitForExternalLogin({
     };
 
     const attempt = {
+      /** @param {string} reason */
       cancel: (reason) => {
         finish({ success: false, error: reason });
         clearTimeout(closeTimer);

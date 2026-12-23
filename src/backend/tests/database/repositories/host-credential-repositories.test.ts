@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { TestSqliteDatabase } from "./test-support.js";
 import { CredentialRepository } from "../../../database/repositories/credential-repository.js";
 import { HostRepository } from "../../../database/repositories/host-repository.js";
-import { DataCrypto } from "../../../utils/data-crypto.js";
-import { FieldCrypto } from "../../../utils/field-crypto.js";
+import { DataCrypto } from "../../../crypto/data-crypto.js";
+import { FieldCrypto } from "../../../crypto/field-crypto.js";
 import crypto from "crypto";
 
 describe("HostRepository and CredentialRepository", () => {

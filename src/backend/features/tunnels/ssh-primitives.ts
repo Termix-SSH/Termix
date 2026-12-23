@@ -1,6 +1,6 @@
 import type { Client, ClientChannel } from "ssh2";
 import type { Duplex } from "node:stream";
-import type { PluginLogger } from "../../plugins/sdk/backend.js";
+import type { FeatureLog } from "../types.js";
 
 // Plain ssh2 channel operations on a client that already came from ctx.ssh.
 
@@ -40,7 +40,7 @@ export function unbindForwardIn(
   client: Client,
   bindHost: string,
   bindPort: number,
-  log?: PluginLogger,
+  log?: FeatureLog,
 ): void {
   try {
     client.unforwardIn(bindHost, bindPort, (err) => {
@@ -59,7 +59,7 @@ export function pipeTunnelStreams(
   inbound: Duplex,
   outboundPromise: Promise<Duplex>,
   tunnelName: string,
-  log?: PluginLogger,
+  log?: FeatureLog,
 ): void {
   outboundPromise
     .then((outbound) => {

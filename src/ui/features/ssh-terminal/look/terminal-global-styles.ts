@@ -72,7 +72,7 @@ export function installTerminalGlobalStyles(): () => void {
   if (typeof document === "undefined") return () => {};
   const style = document.createElement("style");
   style.dataset.termixTerminalStyles = "";
-  style.innerHTML = TERMINAL_STYLES;
+  style.textContent = TERMINAL_STYLES;
   document.head.appendChild(style);
   return () => style.remove();
 }

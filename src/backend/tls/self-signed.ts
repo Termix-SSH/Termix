@@ -2,7 +2,7 @@ import { getErrorMessage } from "../utils/error-message.js";
 import { execSync } from "child_process";
 import { promises as fs } from "fs";
 import path from "path";
-import { systemLogger } from "../utils/logger.js";
+import { systemLogger } from "../logging/logger.js";
 import { readCertificateInfo } from "./certificate.js";
 
 const RENEW_WINDOW_MS = 30 * 86_400_000;

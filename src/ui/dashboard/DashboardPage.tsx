@@ -34,11 +34,8 @@ import {
 import { useUndoStack } from "@/components/card-grid/undo-stack";
 import { ChevronDownIcon, KebabHorizontalIcon } from "@/components/icons";
 import { toast } from "sonner";
-import {
-  sortHostTree,
-  type SortKey,
-} from "@/features/classic-layout/sidebar/host-sort";
-import { useStatusChecksOff } from "@/features/classic-layout/status-checks-off";
+import { sortHostTree, type SortKey } from "@/sidebar/host-sort";
+import { useStatusChecksOff } from "@/hosts/status-checks-off";
 import {
   useHomepageWidgets,
   widgetSize,

@@ -59,15 +59,6 @@ export function getCustomPluginKeys(): readonly TrustedPluginKey[] {
   return customKeys;
 }
 
-/** First 16 hex chars of the sha256 of a raw base64 public key. */
-export function pluginKeyId(publicKey: string): string {
-  return crypto
-    .createHash("sha256")
-    .update(Buffer.from(publicKey, "base64"))
-    .digest("hex")
-    .slice(0, 16);
-}
-
 /** Whether a string is a raw base64 Ed25519 public key. */
 export function isPluginPublicKey(value: unknown): value is string {
   return (

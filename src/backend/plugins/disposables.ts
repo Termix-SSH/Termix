@@ -11,7 +11,7 @@
  * rest still run, because a half-disposed plugin is worse than a noisy log.
  */
 
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 
 type Disposer = () => void | Promise<void>;
 

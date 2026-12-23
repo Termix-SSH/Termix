@@ -14,7 +14,7 @@ import {
   mapKeybindingReferences,
   registerCoreSyncEntities,
 } from "../../sync/entities.js";
-import { setKeybindingActionSource } from "../../database/routes/keybinding-validation.js";
+import { setKeybindingActionSource } from "../../preferences/keybinding-validation.js";
 
 beforeEach(() => {
   resetSyncRegistry();
@@ -191,6 +191,7 @@ describe("core sync entities", () => {
       "sshCredentials",
       "sharedCredentials",
       "sshFolders",
+      "smartFolders",
       "hosts",
       "sharedHosts",
       "hostDefaults",

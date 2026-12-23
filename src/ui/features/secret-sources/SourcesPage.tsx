@@ -19,12 +19,12 @@ import { Table, type TableColumn } from "@/components/table";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { SourceForm } from "./SourceForm";
 import {
-  errorMessage,
   isPerUserKind,
   SOURCES_CHANGED_EVENT,
   UNLOCK_TAB_ID,
   type SecretSource,
 } from "./types";
+import { apiErrorMessage } from "@/lib/error-message";
 import { useSources } from "./use-sources";
 
 const DOCS_URL = "https://docs.termix.site/plugins/secret-sources";
@@ -51,7 +51,7 @@ export function SourcesPage({ onBack }: { onBack: () => void }) {
       if (data.ok) toast.success(data.detail ?? t("testPassed"));
       else toast.error(data.error ?? t("testFailed"));
     } catch (error) {
-      toast.error(errorMessage(error, t("testFailed")));
+      toast.error(apiErrorMessage(error, t("testFailed")));
     }
   };
 
@@ -66,7 +66,7 @@ export function SourcesPage({ onBack }: { onBack: () => void }) {
       toast.success(t("deleted"));
       window.dispatchEvent(new Event(SOURCES_CHANGED_EVENT));
     } catch (error) {
-      toast.error(errorMessage(error, t("deleteFailed")));
+      toast.error(apiErrorMessage(error, t("deleteFailed")));
     }
   };
 

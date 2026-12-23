@@ -7,6 +7,18 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock("@/main-axios", () => api);
 
+const events = vi.hoisted(() => ({
+  handlers: new Map<string, (data: unknown) => void>(),
+}));
+vi.mock("@/lib/user-events", () => ({
+  userEventsClient: () => ({
+    on: (event: string, handler: (data: unknown) => void) => {
+      events.handlers.set(event, handler);
+      return () => events.handlers.delete(event);
+    },
+  }),
+}));
+
 import { useHostList } from "@/shell/controller/use-hosts";
 
 afterEach(cleanup);
@@ -35,5 +47,16 @@ describe("useHostList", () => {
     await act(async () => finishOld([host(1, "old")]));
     await waitFor(() => expect(result.current.loaded).toBe(true));
     expect(result.current.list.map((h) => h.name)).toEqual(["new"]);
+  });
+
+  it("loads again when the server changed hosts by itself", async () => {
+    api.getSSHHosts.mockResolvedValueOnce([host(1, "one")]);
+    const { result, unmount } = renderHook(() => useHostList());
+    await waitFor(() => expect(result.current.list).toHaveLength(1));
+    api.getSSHHosts.mockResolvedValueOnce([host(1, "one"), host(2, "two")]);
+    act(() => events.handlers.get("hosts-changed")!({}));
+    await waitFor(() => expect(result.current.list).toHaveLength(2));
+    unmount();
+    expect(events.handlers.size).toBe(0);
   });
 });

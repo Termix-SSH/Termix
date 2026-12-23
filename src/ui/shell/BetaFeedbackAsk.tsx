@@ -1,3 +1,4 @@
+import { readLocalJson, saveLocalJson } from "@/lib/local-storage";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -31,28 +32,16 @@ export function betaAsk(
   return { state: { ...saved, asked: true }, ask: true };
 }
 
-function read(): AskState | null {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) ?? "null");
-  } catch {
-    return null;
-  }
-}
-
-function save(state: AskState) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(state));
-  } catch {
-    // Without storage it simply never asks.
-  }
-}
-
 export function BetaFeedbackAsk() {
   const { t } = useTranslation();
   useEffect(() => {
-    const { state, ask } = betaAsk(APP_VERSION, read(), Date.now());
+    const { state, ask } = betaAsk(
+      APP_VERSION,
+      readLocalJson(KEY) as AskState | null,
+      Date.now(),
+    );
     if (!state) return;
-    save(state);
+    saveLocalJson(KEY, state);
     if (!ask) return;
     toast(t("settings.updates.askTitle"), {
       description: t("settings.updates.askBody"),

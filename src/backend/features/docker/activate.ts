@@ -1,6 +1,4 @@
-import type { Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
-import { createLogger } from "./helpers.js";
+import { createLogger } from "../shared/logger.js";
 import { createDockerSessions } from "./sessions.js";
 import { registerRoutes } from "./routes.js";
 import { registerConsole } from "./console.js";
@@ -14,6 +12,7 @@ import {
 import { startHostAlerts } from "../shared/host-alerts.js";
 import { registerOperations } from "./operations.js";
 import { normalizeImportedHost } from "./host-settings.js";
+import type { FeatureContext } from "../types.js";
 
 export type {
   DockerEvent,
@@ -21,12 +20,12 @@ export type {
   DockerServiceV1,
 } from "./services.js";
 
-export async function activate(ctx: PluginContext) {
+export async function activate(ctx: FeatureContext) {
   const log = createLogger(ctx.log);
   const sessions = createDockerSessions(ctx.schedule, log);
   ctx.disposables.add(() => sessions.closeAll());
 
-  const router = ctx.http.router<Router>();
+  const router = ctx.http.router();
   registerRoutes(router, { ctx, sessions, log });
   registerSummary(router, ctx);
   registerTree(router, ctx);

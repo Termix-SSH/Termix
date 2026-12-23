@@ -1,4 +1,5 @@
 import { requestManage } from "@/manage/manage-requests";
+import { KNOWN_HOSTS_PAGE } from "@/hosts/known-hosts/page-id";
 import { activityTarget } from "@/lib/activity-types";
 import {
   getRecentActivity,
@@ -7,8 +8,8 @@ import {
 import { docsUrl } from "@/lib/docs";
 import { APP_VERSION } from "@/lib/app-version";
 import { reportBetaFeedbackUrl } from "@/lib/issue-url";
-import { isPrerelease } from "@/plugins/plugin-model";
-import { openBugReport } from "@/features/classic-layout/report-bug";
+import { isPrerelease } from "@/lib/prerelease";
+import { openBugReport } from "@/shell/report-bug";
 import { canOpenHostEditor } from "@/hosts/editor/host-permissions";
 import { useEffect, useMemo, useState, type ComponentType } from "react";
 import type { Host } from "@/types/ui-types";
@@ -29,7 +30,8 @@ import {
 import { useShellController } from "@/shell/controller/ShellControllerProvider";
 import { useTranslation } from "@/app-api";
 import { isElectron } from "@/lib/electron";
-import { pluginIcon } from "@/features/classic-layout/plugin-icon";
+import { lockApp, useAppLock } from "@/lib/app-lock";
+import { pluginIcon } from "@/shell/plugin-icon";
 import { labelKeyOf } from "@/settings/places";
 import { pluginPageIds, searchItems, searchSettings } from "@/settings/search";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -37,13 +39,17 @@ import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
 import { pluginName } from "@/lib/plugin-i18n";
 import {
   GearIcon,
+  HistoryIcon,
   KeyIcon,
+  LockIcon,
   PlusIcon,
   ServerIcon,
   ShieldIcon,
 } from "@/components/icons";
 import { usePages } from "./pages";
 import { openPageWith } from "./open-page";
+import { useClosedTabs } from "@/shell/closed-tabs";
+import { getTabType } from "@/shell/tab-registry";
 
 type IconComponent = ComponentType<{ className?: string; size?: number }>;
 
@@ -70,7 +76,14 @@ const SECTION_LIMIT = 6;
 export function hostMatches(host: Host, query: string): boolean {
   const needle = query.trim().toLowerCase();
   if (!needle) return true;
-  return [host.name, host.ip, host.username, host.folder, ...(host.tags ?? [])]
+  return [
+    host.name,
+    host.ip,
+    host.username,
+    host.folder,
+    ...(host.tags ?? []),
+    ...(host.customFields ?? []).map((field) => field.value),
+  ]
     .filter(Boolean)
     .some((text) => String(text).toLowerCase().includes(needle));
 }
@@ -115,6 +128,8 @@ export function useFindSections(
 
   const { tabs, hosts, isAdmin, callbacks } = shell;
   const target = tabs.targetTerminal;
+  const closed = useClosedTabs();
+  const lockOn = useAppLock()?.on === true;
   const [recent, setRecent] = useState<RecentActivityItem[]>([]);
   useEffect(() => {
     if (!withHosts) return;
@@ -157,6 +172,27 @@ export function useFindSections(
           label: t("commandPalette.recentActivity"),
           items,
         });
+    }
+    const closedItems = closed
+      .map((entry) => {
+        const key = getTabType(entry.type)?.titleKey;
+        return {
+          id: `closed-${entry.id}`,
+          label: entry.label,
+          detail: key ? t(key) : entry.type,
+          icon: HistoryIcon as IconComponent,
+          run: () => tabs.reopenClosed(entry.id),
+        };
+      })
+      .filter((item) =>
+        matches(item.label, item.detail, t("nav.reopenClosedTab")),
+      );
+    if (closedItems.length && (searching || withHosts)) {
+      sections.push({
+        id: "closed",
+        label: t("nav.recentlyClosed"),
+        items: closedItems,
+      });
     }
     if (withHosts || searching) {
       const found = (
@@ -220,11 +256,28 @@ export function useFindSections(
         run: () => requestManage({ kind: "credential", credentialId: null }),
       },
       {
+        id: "known-hosts",
+        label: t("credentials.knownHosts"),
+        icon: KeyIcon,
+        run: () =>
+          requestManage({ kind: "credential-page", pageId: KNOWN_HOSTS_PAGE }),
+      },
+      {
         id: "settings",
         label: t("nav.settings"),
         icon: GearIcon,
         run: () => tabs.openSingleton("settings"),
       },
+      ...(lockOn
+        ? [
+            {
+              id: "lock",
+              label: t("frame.lockApp"),
+              icon: LockIcon,
+              run: lockApp,
+            },
+          ]
+        : []),
       ...(isAdmin
         ? [
             {
@@ -409,12 +462,14 @@ export function useFindSections(
     tabs,
     pages,
     isAdmin,
+    lockOn,
     paletteGroups,
     groupItems,
     paletteEntries,
     target,
     has,
     plugins,
+    closed,
   ]);
 }
 

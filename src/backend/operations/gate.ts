@@ -36,14 +36,14 @@ import { runAsActor, type ActorOrigin } from "../plugins/actor.js";
 import { hasCapability } from "../plugins/permissions.js";
 import { qualifyPermission } from "../plugins/manifest.js";
 import { safeModeOn } from "../plugins/safe-mode.js";
-import { PermissionManager } from "../utils/permission-manager.js";
-import { logAudit } from "../utils/audit-logger.js";
+import { PermissionManager } from "../rbac/permission-manager.js";
+import { logAudit } from "../audit/audit-logger.js";
 import {
   decryptSystemSecret,
   encryptSystemSecret,
   isSystemEncrypted,
-} from "../utils/system-secret-crypto.js";
-import { pluginLogger } from "../utils/logger.js";
+} from "../crypto/system-secret-crypto.js";
+import { pluginLogger } from "../logging/logger.js";
 import {
   createCurrentOperationRepository,
   createCurrentUserRepository,

@@ -1,18 +1,52 @@
-/**
- * 26.10.0 dropped the columns 2.9.0 kept for a downgrade to 2.8, and the
- * one-time 2.8 moves that copied them into plugins went with them. A 2.8
- * database has to pass through 2.9 first, or that data is lost.
- *
- * 2.8 already had a plugins table, so the marker is plugin_migrations, which
- * 2.9.0 added on every dialect. A 2.8 database has hosts but not that.
- */
-export const PRE_29_DATABASE_ERROR =
-  "This database is from Termix 2.8 or older. Run Termix 2.9.1 once (Docker image ghcr.io/lukegus/termix:2.9.1) so it can move your data, then upgrade to this version.";
+import type Database from "better-sqlite3";
+import type { VersionProbe } from "../../upgrade/before-upgrade.js";
 
-export async function assertNotPre29Database(
-  hasTable: (name: string) => boolean | Promise<boolean>,
+/**
+ * This version opens databases from 26.10.0 and newer. The code that moved
+ * older ones is gone, so those have to start on 26.12 once, which still has
+ * it. electron/backend-failure.cjs looks for the first sentence.
+ */
+export const TOO_OLD_DATABASE_ERROR =
+  "This database is from a Termix version older than 26.10. Start Termix 26.12.2 on it once, then update to this version. Docker image: ghcr.io/termix-ssh/termix:26.12.2. Desktop installer: https://github.com/Termix-SSH/Termix/releases/tag/v26.12.2. Your data was not changed.";
+
+/**
+ * 26.10.0 added sessions.external_session_ref on every engine. A database with
+ * hosts but without that column is older. A new database has neither.
+ */
+export async function assertDatabaseNotTooOld(
+  probe: Pick<VersionProbe, "hasTable" | "hasColumn">,
 ): Promise<void> {
-  if ((await hasTable("ssh_data")) && !(await hasTable("plugin_migrations"))) {
-    throw new Error(PRE_29_DATABASE_ERROR);
+  if (
+    (await probe.hasTable("ssh_data")) &&
+    !(await probe.hasColumn("sessions", "external_session_ref"))
+  ) {
+    throw new Error(TOO_OLD_DATABASE_ERROR);
   }
+}
+
+export function sqliteVersionProbe(database: Database.Database): VersionProbe {
+  return {
+    hasTable: (name) =>
+      !!database
+        .prepare(
+          "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+        )
+        .get(name),
+    hasColumn: (table, column) =>
+      (
+        database.prepare(`PRAGMA table_info("${table}")`).all() as Array<{
+          name: string;
+        }>
+      ).some((row) => row.name === column),
+    setting: (key) => {
+      try {
+        const row = database
+          .prepare("SELECT value FROM settings WHERE key = ?")
+          .get(key) as { value?: string | null } | undefined;
+        return row?.value ?? null;
+      } catch {
+        return null;
+      }
+    },
+  };
 }

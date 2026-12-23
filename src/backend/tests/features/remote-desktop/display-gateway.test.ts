@@ -3,6 +3,7 @@ import {
   createDisplayGateway,
   usesBuiltinEngine,
 } from "../../../features/remote-desktop/display-gateway.js";
+import type { ShareVisit } from "../../../features/session-sharing/visits.js";
 import { GuacamoleTokenService } from "../../../features/remote-desktop/token-service.js";
 
 describe("usesBuiltinEngine", () => {
@@ -33,14 +34,23 @@ describe("createDisplayGateway", () => {
     const tokens = new GuacamoleTokenService();
     const builtin = { has: () => false, handleUpgrade: vi.fn() };
     const guacd = { handleUpgrade: vi.fn() };
+    const admitViewer = vi.fn<(ticket: string) => Promise<ShareVisit | null>>(
+      async () => null,
+    );
     const gateway = createDisplayGateway({
       tokens,
       mode: () => "builtin",
       builtin,
       guacd,
+      admitViewer,
     });
-    const socket = { write: vi.fn(), destroy: vi.fn() };
-    return { tokens, builtin, guacd, gateway, socket };
+    const socket = {
+      write: vi.fn(),
+      destroy: vi.fn(),
+      on: vi.fn(),
+      off: vi.fn(),
+    };
+    return { tokens, builtin, guacd, gateway, socket, admitViewer };
   }
 
   const request = (token: string) =>
@@ -67,5 +77,40 @@ describe("createDisplayGateway", () => {
     expect(guacd.handleUpgrade.mock.calls[0][3]).toMatchObject({
       connection: { guacdHost: "g" },
     });
+  });
+
+  it("lets a share's viewer in with a ticket for that session only", async () => {
+    const { tokens, gateway, socket, guacd, admitViewer } = setup();
+    const visit = (sessionId: string) => ({
+      shareId: "s",
+      sessionId,
+      protocol: "rdp",
+      readOnly: true,
+      viewer: { userId: null, label: "Guest" },
+      entered: vi.fn(),
+      left: vi.fn(),
+    });
+    const go = () =>
+      gateway(
+        request(tokens.createJoinToken("$a", false, "ticket")),
+        socket as never,
+        Buffer.alloc(0),
+      );
+
+    go();
+    await vi.waitFor(() => expect(socket.destroy).toHaveBeenCalledTimes(1));
+    const other = visit("$b");
+    admitViewer.mockResolvedValue(other);
+    go();
+    await vi.waitFor(() => expect(socket.destroy).toHaveBeenCalledTimes(2));
+    expect(other.left).toHaveBeenCalled();
+    expect(guacd.handleUpgrade).not.toHaveBeenCalled();
+
+    const right = visit("$a");
+    admitViewer.mockResolvedValue(right);
+    go();
+    await vi.waitFor(() => expect(guacd.handleUpgrade).toHaveBeenCalled());
+    expect(admitViewer).toHaveBeenLastCalledWith("ticket");
+    expect(guacd.handleUpgrade.mock.calls[0][4]).toBe(right);
   });
 });

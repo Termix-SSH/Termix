@@ -38,10 +38,10 @@ vi.mock("../../database/repositories/factory.js", () => ({
     ],
   }),
 }));
-vi.mock("../../utils/data-crypto.js", () => ({
+vi.mock("../../crypto/data-crypto.js", () => ({
   DataCrypto: { getUserDataKey: () => state.key },
 }));
-vi.mock("../../utils/database-save-trigger.js", () => ({
+vi.mock("../../database/database-save-trigger.js", () => ({
   DatabaseSaveTrigger: {
     forceSave: async () => {
       state.saves++;
@@ -51,7 +51,7 @@ vi.mock("../../utils/database-save-trigger.js", () => ({
 
 const { FIELD_RESEAL_MARKER, runFieldResealMigration } =
   await import("../../upgrade/field-reseal-migration.js");
-const { FieldCrypto } = await import("../../utils/field-crypto.js");
+const { FieldCrypto } = await import("../../crypto/field-crypto.js");
 
 describe("runFieldResealMigration", () => {
   let dir: string;

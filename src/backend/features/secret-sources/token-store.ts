@@ -1,4 +1,4 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 
 /**
  * The access token for one source, kept out of the sources table and in
@@ -14,7 +14,7 @@ function tokenKey(sourceId: string): string {
   return `source:${sourceId}`;
 }
 
-export function createTokenStore(ctx: PluginContext) {
+export function createTokenStore(ctx: FeatureContext) {
   return {
     async set(sourceId: string, token: string): Promise<void> {
       await ctx.secrets.set(tokenKey(sourceId), token);

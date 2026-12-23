@@ -1,7 +1,3 @@
-import type {
-  PluginContext,
-  PluginSshHost,
-} from "../../plugins/sdk/backend.js";
 import { type ContainerRuntime } from "./container-runtime.js";
 import {
   cliFromSettings,
@@ -9,6 +5,9 @@ import {
   sudoPasswordFor,
   type DockerCli,
 } from "./docker-cli.js";
+import type { FeatureContext } from "../types.js";
+import type { SshConnectHost } from "../../hosts/connect/types.js";
+import { parseObject, asBool } from "../../utils/values.js";
 
 const PLUGIN_ID = "docker";
 
@@ -22,7 +21,7 @@ interface DockerHostSettings {
 }
 
 export async function readDockerHostSettings(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
 ): Promise<DockerHostSettings> {
   const values = await ctx.settings.getAll("host", hostId);
@@ -40,19 +39,19 @@ export async function readDockerHostSettings(
  * with the saved password. Pass the host when it is already resolved.
  */
 export async function readDockerCli(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
-  host?: PluginSshHost | null,
+  host?: SshConnectHost | null,
 ): Promise<DockerCli> {
   const { cli } = await readDockerHostSettings(ctx, hostId);
   return withSudoPassword(ctx, cli, hostId, host);
 }
 
 export async function withSudoPassword(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   cli: DockerCli,
   hostId: number,
-  host?: PluginSshHost | null,
+  host?: SshConnectHost | null,
 ): Promise<DockerCli> {
   if (cli.sudo !== "password") return cli;
   const sudoPassword = await sudoPasswordFor(ctx, hostId, host);
@@ -69,7 +68,7 @@ interface StacksHostSettings {
 
 /** The stacks switch and folder of a host. Off unless the host turns it on. */
 export async function readStacksHostSettings(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
 ): Promise<StacksHostSettings> {
   const values = await ctx.settings.getAll("host", hostId);
@@ -84,27 +83,6 @@ export async function readStacksHostSettings(
   };
 }
 
-function asObject(value: unknown): Record<string, unknown> | undefined {
-  let parsed = value;
-  if (typeof value === "string") {
-    try {
-      parsed = JSON.parse(value);
-    } catch {
-      return undefined;
-    }
-  }
-  return parsed && typeof parsed === "object" && !Array.isArray(parsed)
-    ? (parsed as Record<string, unknown>)
-    : undefined;
-}
-
-function asBool(value: unknown): boolean | undefined {
-  if (typeof value === "boolean") return value;
-  if (value === 1 || value === "1" || value === "true") return true;
-  if (value === 0 || value === "0" || value === "false") return false;
-  return undefined;
-}
-
 /**
  * The docker host settings in an imported or created host row: the nested
  * `pluginSettings.docker` of a Termix export first, then the flat
@@ -114,7 +92,8 @@ function asBool(value: unknown): boolean | undefined {
 export function normalizeImportedHost(
   raw: Record<string, unknown>,
 ): Record<string, unknown> | null {
-  const nested = asObject(asObject(raw.pluginSettings)?.[PLUGIN_ID]) ?? {};
+  const nested =
+    parseObject(parseObject(raw.pluginSettings)?.[PLUGIN_ID]) ?? {};
   const out: Record<string, unknown> = {};
 
   const enabled = asBool(
@@ -123,7 +102,7 @@ export function normalizeImportedHost(
   if (enabled !== undefined) out.enableDocker = enabled;
 
   const runtime =
-    nested.containerRuntime ?? asObject(raw.dockerConfig)?.runtime;
+    nested.containerRuntime ?? parseObject(raw.dockerConfig)?.runtime;
   if (runtime === "docker" || runtime === "podman") {
     out.containerRuntime = runtime;
   }

@@ -6,7 +6,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { syncPendingHostSettings } from "../database/db/schema.js";
 import { createCurrentRepositoryContext } from "../database/repositories/factory.js";
-import { DatabaseSaveTrigger } from "../utils/database-save-trigger.js";
+import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
 
 /** One host's values, by plugin id. */
 type PendingHostSettings = Record<string, Record<string, unknown>>;

@@ -8,6 +8,7 @@
 
 import crypto from "crypto";
 import type { Request } from "express";
+import { ExpiringMap } from "../utils/expiring-map.js";
 
 const APP_CHALLENGE_HEADER = "x-termix-app-challenge";
 
@@ -19,25 +20,13 @@ const VERIFIER = /^[A-Za-z0-9._~-]{43,128}$/;
 interface Handoff {
   token: string;
   challenge: string;
-  expiresAt: number;
 }
 
 // Keyed by the code's hash, so the codes themselves are never kept.
-const handoffs = new Map<string, Handoff>();
+const handoffs = new ExpiringMap<Handoff>(TTL_MS, MAX_CODES);
 
 const hash = (value: string) =>
   crypto.createHash("sha256").update(value).digest("base64url");
-
-function prune(now: number): void {
-  for (const [key, entry] of handoffs) {
-    if (entry.expiresAt <= now) handoffs.delete(key);
-  }
-  while (handoffs.size >= MAX_CODES) {
-    const oldest = handoffs.keys().next().value;
-    if (oldest === undefined) break;
-    handoffs.delete(oldest);
-  }
-}
 
 /** The app's challenge on a login request, or null. */
 export function appChallengeOf(req: Request): string | null {
@@ -78,9 +67,8 @@ export function createAppHandoff(
   challenge: string,
   now = Date.now(),
 ): string {
-  prune(now);
   const code = crypto.randomBytes(32).toString("base64url");
-  handoffs.set(hash(code), { token, challenge, expiresAt: now + TTL_MS });
+  handoffs.set(hash(code), { token, challenge }, { now });
   return code;
 }
 
@@ -95,11 +83,8 @@ export function redeemAppHandoff(
 ): string | null {
   if (typeof code !== "string" || typeof verifier !== "string") return null;
   if (!code || code.length > 128 || !VERIFIER.test(verifier)) return null;
-  const key = hash(code);
-  const entry = handoffs.get(key);
+  const entry = handoffs.take(hash(code), now);
   if (!entry) return null;
-  handoffs.delete(key);
-  if (entry.expiresAt <= now) return null;
   const expected = Buffer.from(entry.challenge);
   const actual = Buffer.from(hash(verifier));
   if (

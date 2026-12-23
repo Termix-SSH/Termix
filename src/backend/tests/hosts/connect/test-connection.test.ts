@@ -34,8 +34,12 @@ vi.mock("../../../hosts/resolve-host-credentials.js", () => ({
   resolveHostCredentials: m.resolvedCredential,
 }));
 
-const { classifyTestError, formFields, testHostConnection } =
-  await import("../../../hosts/connect/test-connection.js");
+const {
+  classifyTestError,
+  formFields,
+  testHostConnection,
+  testSavedLoginOnHost,
+} = await import("../../../hosts/connect/test-connection.js");
 const { SshConnectError } =
   await import("../../../hosts/connect/connect-host.js");
 
@@ -175,5 +179,36 @@ describe("testHostConnection", () => {
       ok: false,
       reason: "auth",
     });
+  });
+});
+
+describe("testSavedLoginOnHost", () => {
+  it("signs in with only the chosen credential", async () => {
+    m.saved = {
+      id: 3,
+      ip: "a",
+      port: 22,
+      userId: "u1",
+      username: "host-user",
+      password: "host-password",
+      key: "host-key",
+    };
+    await testSavedLoginOnHost("u1", 3, { id: 9, username: "cred-user" });
+    expect(m.resolvedCredential).toHaveBeenCalledWith(
+      expect.objectContaining({
+        credentialId: 9,
+        authType: "credential",
+        password: null,
+        key: null,
+        username: "cred-user",
+      }),
+      "u1",
+    );
+  });
+
+  it("is only for the caller's own hosts", async () => {
+    m.saved = { id: 3, ip: "a", port: 22, userId: "owner" };
+    await expect(testSavedLoginOnHost("u2", 3, { id: 9 })).rejects.toThrow();
+    expect(m.connected).toEqual([]);
   });
 });

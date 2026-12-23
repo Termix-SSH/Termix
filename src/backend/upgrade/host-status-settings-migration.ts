@@ -6,7 +6,7 @@
  * Idempotent: a value the plugin already has is kept.
  */
 
-import { databaseLogger } from "../utils/logger.js";
+import { databaseLogger } from "../logging/logger.js";
 import {
   createCurrentPluginRepository,
   createCurrentPluginSettingsRepository,

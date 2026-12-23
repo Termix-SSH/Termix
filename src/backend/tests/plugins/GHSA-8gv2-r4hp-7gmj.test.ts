@@ -11,7 +11,7 @@ const state = vi.hoisted(() => ({
   granted: new Set<string>(["network:serve"]),
 }));
 
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   pluginLogger: {
     debug: vi.fn(),
     info: vi.fn(),
@@ -28,7 +28,7 @@ vi.mock("../../utils/logger.js", () => ({
   },
 }));
 
-vi.mock("../../utils/auth-manager.js", () => ({
+vi.mock("../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       createAuthMiddleware:
@@ -64,11 +64,11 @@ vi.mock("../../plugins/permissions.js", () => ({
   ) => declared.includes(capability) && state.granted.has(capability),
 }));
 
-vi.mock("../../utils/audit-logger.js", () => ({ logAudit: vi.fn() }));
+vi.mock("../../audit/audit-logger.js", () => ({ logAudit: vi.fn() }));
 
 const http = await import("../../plugins/http.js");
 const { mountPluginApi } =
-  await import("../../database/routes/plugin-api-routes.js");
+  await import("../../plugins/routes/plugin-api-routes.js");
 
 function manifest(overrides: Record<string, unknown> = {}) {
   return {
@@ -111,7 +111,7 @@ afterEach(async () => {
 
 describe("GHSA-8gv2-r4hp-7gmj", () => {
   it("logs the declared public route, never a secret in the path", async () => {
-    const { pluginLogger } = await import("../../utils/logger.js");
+    const { pluginLogger } = await import("../../logging/logger.js");
     const router = http.createPluginRouter({
       manifest: manifest(),
       options: { public: ["/web/*"] },

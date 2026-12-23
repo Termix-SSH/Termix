@@ -9,9 +9,10 @@ import { ShortFormLayout } from "@/components/layouts/layouts";
 import { HostDefaultsContext } from "@/lib/host-defaults-context";
 import {
   MANAGE_REQUEST_EVENT,
+  peekManageRequest,
   takeManageRequest,
 } from "@/manage/manage-requests";
-import { useHostPolicy } from "@/features/classic-layout/sidebar/use-host-policy";
+import { useHostPolicy } from "@/hosts/use-host-policy";
 import { useShellController } from "@/shell/controller/ShellControllerProvider";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { useHostProtocols } from "@/sidebar/host-protocols";
@@ -182,8 +183,10 @@ export function AddHostPage({ tab }: TabProps) {
   const { t } = useTranslation();
   const policy = useHostPolicy();
   const { tabs } = useShellController();
+  // Read without taking: React may throw a first render away and run it
+  // again, which must find the draft still there. The effect takes it.
   const [draft, setDraft] = useState<{ value?: HostDraft; round: number }>(
-    () => ({ value: takeDraft(), round: 0 }),
+    () => ({ value: waitingDraft(), round: 0 }),
   );
 
   // Asked again while open: a plugin's draft starts the form over.
@@ -192,13 +195,16 @@ export function AddHostPage({ tab }: TabProps) {
       const request = takeManageRequest<"host">(
         (item) => item.kind === "host" && item.hostId === null,
       );
-      if (request?.draft) {
-        setDraft((current) => ({
-          value: request.draft,
-          round: current.round + 1,
-        }));
+      const value = request?.draft;
+      if (value) {
+        setDraft((current) =>
+          current.value === value
+            ? current
+            : { value, round: current.round + 1 },
+        );
       }
     };
+    onRequest();
     window.addEventListener(MANAGE_REQUEST_EVENT, onRequest);
     return () => window.removeEventListener(MANAGE_REQUEST_EVENT, onRequest);
   }, []);
@@ -229,9 +235,9 @@ export function AddHostPage({ tab }: TabProps) {
   );
 }
 
-function takeDraft(): HostDraft | undefined {
-  const request = takeManageRequest<"host">(
-    (item) => item.kind === "host" && item.hostId === null,
-  );
-  return request?.draft;
+function waitingDraft(): HostDraft | undefined {
+  const request = peekManageRequest();
+  return request?.kind === "host" && request.hostId === null
+    ? request.draft
+    : undefined;
 }

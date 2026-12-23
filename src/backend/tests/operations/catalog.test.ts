@@ -87,7 +87,7 @@ vi.mock("../../operations/registry.js", () => ({
   getAction: () => ({}),
 }));
 
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({ hasPermission: async () => true }),
   },

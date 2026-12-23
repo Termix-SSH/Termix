@@ -1,3 +1,4 @@
+import { getErrorMessage } from "@/lib/error-message";
 import { DocsLink } from "@/components/docs-link";
 import { MacroEditor } from "./MacroEditor";
 import { id } from "./macro-id";
@@ -36,11 +37,7 @@ import {
   inputSessionsSnapshot,
   subscribeInputSessions,
 } from "../session-registry";
-import { useOpenSettingsPage } from "../panel-settings";
-
-function getErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "";
-}
+import { useOpenSettingsPage } from "@/lib/use-open-settings-page";
 
 /**
  * Macros: a saved series of steps typed into the terminal the user is
@@ -147,7 +144,7 @@ export function MacrosPanel({
       setDirty(false);
       toast.success(t("macros.saved"));
     } catch (error) {
-      toast.error(getErrorMessage(error) || t("macros.saveFailed"));
+      toast.error(getErrorMessage(error, "") || t("macros.saveFailed"));
     }
   };
 
@@ -196,7 +193,7 @@ export function MacrosPanel({
       }
       toast.success(t("macros.deleted"));
     } catch (error) {
-      toast.error(getErrorMessage(error) || t("macros.saveFailed"));
+      toast.error(getErrorMessage(error, "") || t("macros.saveFailed"));
     } finally {
       setPendingDelete(null);
     }
@@ -227,7 +224,7 @@ export function MacrosPanel({
         } else if (!(
           error instanceof DOMException && error.name === "AbortError"
         )) {
-          toast.error(getErrorMessage(error) || t("macros.failed"));
+          toast.error(getErrorMessage(error, "") || t("macros.failed"));
         }
       } finally {
         if (abortRef.current === controller) {
@@ -300,7 +297,7 @@ export function MacrosPanel({
       >
         <IconButton
           label={t("macros.settingsTitle")}
-          onClick={() => openSettingsPage()}
+          onClick={() => openSettingsPage("plugin:ssh-terminal")}
         >
           <GearIcon />
         </IconButton>

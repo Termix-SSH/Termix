@@ -1,7 +1,10 @@
+import { retryDelay } from "@/lib/wait";
 import { useEffect, useState } from "react";
+import { ApiError } from "@/api/client";
 import { getSetupRequired } from "@/api/auth-api";
 
-export type ServerState = "checking" | "ready" | "starting" | "unreachable";
+export type ServerState =
+  "checking" | "ready" | "starting" | "unreachable" | "refused";
 
 /** Failed tries that still count as "the server is starting". */
 const STARTING_TRIES = 5;
@@ -26,12 +29,15 @@ export function useServerCheck(enabled: boolean) {
           setSetupRequired(!!res.setup_required);
           setState("ready");
         })
-        .catch(() => {
+        .catch((error) => {
           if (cancelled) return;
+          // Not on the server's address list, so asking again won't help.
+          if (error instanceof ApiError && error.code === "ADDRESS_NOT_ALLOWED")
+            return setState("refused");
           setState(tries + 1 < STARTING_TRIES ? "starting" : "unreachable");
           timer = setTimeout(
             () => attempt(tries + 1),
-            Math.min(500 * 2 ** tries, 5000),
+            retryDelay(tries, 500, 5000),
           );
         });
     };

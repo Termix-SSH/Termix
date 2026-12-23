@@ -97,7 +97,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
 
 // Real AES would need the system key on disk. The prefix and the idempotence
 // are what the service depends on, so the double keeps both.
-vi.mock("../../utils/system-secret-crypto.js", () => ({
+vi.mock("../../crypto/system-secret-crypto.js", () => ({
   isSystemEncrypted: (value: string) => value.startsWith("sysenc:v1:"),
   encryptSystemSecret: async (plaintext: string) =>
     !plaintext || plaintext.startsWith("sysenc:v1:")

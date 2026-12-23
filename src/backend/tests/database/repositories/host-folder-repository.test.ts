@@ -175,6 +175,26 @@ describe("HostFolderRepository", () => {
     expect(writes).toBe(1);
   });
 
+  it("takes the settings of a deleted folder's hosts along", async () => {
+    const { repository } = await createRepository(() => {});
+    await adapter!.exec(`
+      INSERT INTO plugins (id, name, version, manifest_json) VALUES ('tunnels', 'Tunnels', '1.0.0', '{}');
+      INSERT INTO plugin_settings (plugin_id, scope, scope_id, key, value) VALUES
+        ('tunnels', 'host', '1', 'a', '1'),
+        ('tunnels', 'host', '3', 'a', '1'),
+        ('tunnels', 'user', '1', 'a', '1');
+    `);
+    await repository.deleteHostsAndFolderRecords("user-1", "prod");
+    expect(
+      await adapter!.query(
+        sql`SELECT scope, scope_id FROM plugin_settings ORDER BY scope`,
+      ),
+    ).toEqual([
+      { scope: "host", scope_id: "3" },
+      { scope: "user", scope_id: "1" },
+    ]);
+  });
+
   it("deletes folder records for a user", async () => {
     let writes = 0;
     const { repository } = await createRepository(() => {

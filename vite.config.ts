@@ -25,25 +25,29 @@ const apiProxy = Object.fromEntries(
       ws: true,
       rewrite: (requestPath: string) =>
         requestPath.replace(new RegExp(`^/__termix_api/${port}`), ""),
-      // A plugin frame's CSP names the address the browser used, which the
-      // backend can't see behind this proxy.
+      // The backend builds browser URLs (frame CSP, sign-in callbacks) from
+      // these, since changeOrigin hides the address the browser used.
       configure: (proxy: {
         on: (
-          event: "proxyReq",
+          event: "proxyReq" | "proxyReqWs",
           handler: (
             proxyReq: { setHeader: (name: string, value: string) => void },
-            req: { url?: string; headers: Record<string, unknown> },
+            req: { headers: Record<string, unknown> },
           ) => void,
         ) => void;
       }) => {
-        proxy.on("proxyReq", (proxyReq, req) => {
-          if (!req.url?.includes("/plugin-assets/")) return;
+        const forward = (
+          proxyReq: { setHeader: (name: string, value: string) => void },
+          req: { headers: Record<string, unknown> },
+        ) => {
           const host = req.headers.host;
           if (typeof host === "string") {
             proxyReq.setHeader("X-Forwarded-Host", host);
           }
           proxyReq.setHeader("X-Forwarded-Prefix", `/__termix_api/${port}`);
-        });
+        };
+        proxy.on("proxyReq", forward);
+        proxy.on("proxyReqWs", forward);
       },
     },
   ]),
@@ -68,16 +72,24 @@ const manualChunkGroups: Record<string, string[]> = {
  * own ones import, so React must be claimed first or it lands in codemirror
  * and the login page downloads the editor.
  */
-const chunkGroups = Object.entries(manualChunkGroups).map(
-  ([name, packages], index, all) => ({
+const chunkGroups = [
+  ...Object.entries(manualChunkGroups).map(([name, packages], index, all) => ({
     name,
     priority: all.length - index,
     test: (id: string) => {
       const normalized = id.replaceAll("\\", "/");
       return packages.some((p) => normalized.includes(`/node_modules/${p}/`));
     },
-  }),
-);
+  })),
+  // Shared icons in one file. One file each costs more to download than the
+  // icons do.
+  {
+    name: "icons",
+    priority: 0,
+    test: /[\\/]octicons-react[\\/]dist[\\/]icons[\\/]/,
+    minShareCount: 2,
+  },
+];
 
 /**
  * The desktop loads index.html from file://, where a header can't be set, so
@@ -172,6 +184,9 @@ export default defineConfig({
       : false,
     port: 5173,
     host: "localhost",
+    // tailscale serve gives the dev UI an https address, which browser video
+    // decoding (RustDesk) needs.
+    allowedHosts: [".ts.net"],
     proxy: apiProxy,
   },
 });

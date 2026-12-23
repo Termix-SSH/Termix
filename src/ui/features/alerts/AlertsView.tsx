@@ -5,10 +5,12 @@ import { SlidersIcon } from "@/components/icons";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { ViewTabs } from "@/components/view-tabs";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useOpenSettingsPage } from "./AlertSettings";
+import { useOpenSettingsPage } from "@/lib/use-open-settings-page";
 import { createAlertsApi } from "./api";
 import { ChannelsView } from "./ChannelsView";
 import { HistoryView } from "./HistoryView";
+import { MaintenanceView } from "./MaintenanceView";
+import type { MaintenanceStore } from "./maintenance-store";
 import { RulesView } from "./RulesView";
 import type { AlertsStore } from "./store";
 import type { Section, SectionRequests } from "./sections";
@@ -17,15 +19,18 @@ const SECTIONS: Array<{ id: Section; labelKey: string }> = [
   { id: "inbox", labelKey: "sections.history" },
   { id: "rules", labelKey: "sections.rules" },
   { id: "channels", labelKey: "sections.channels" },
+  { id: "maintenance", labelKey: "sections.maintenance" },
 ];
 
-/** The Alerts page: History, Rules and Channels. */
+/** The Alerts page: History, Rules, Channels and Maintenance. */
 export function AlertsView({
   store,
   sections,
+  maintenance,
 }: {
   store: AlertsStore;
   sections: SectionRequests;
+  maintenance: MaintenanceStore;
 }) {
   const { t } = useTranslation();
   const isMobile = useIsMobile();
@@ -65,7 +70,10 @@ export function AlertsView({
     />
   );
   const end = (
-    <IconButton label={t("alertSettings.title")} onClick={openSettingsPage}>
+    <IconButton
+      label={t("alertSettings.title")}
+      onClick={() => openSettingsPage("plugin:alerts")}
+    >
       <SlidersIcon />
     </IconButton>
   );
@@ -78,6 +86,14 @@ export function AlertsView({
       {section === "rules" && <RulesView api={api} tabs={tabs} end={end} />}
       {section === "channels" && (
         <ChannelsView api={api} tabs={tabs} end={end} />
+      )}
+      {section === "maintenance" && (
+        <MaintenanceView
+          api={api}
+          store={maintenance}
+          tabs={tabs}
+          end={end}
+        />
       )}
     </div>
   );

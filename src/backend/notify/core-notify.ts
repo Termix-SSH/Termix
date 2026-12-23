@@ -7,7 +7,7 @@
 import type { PluginNotification } from "../plugins/sdk/backend.js";
 import { activeNotifyHub } from "../plugins/notify-hub.js";
 import { resolveAudience } from "../plugins/ctx-notify.js";
-import { systemLogger } from "../utils/logger.js";
+import { systemLogger } from "../logging/logger.js";
 
 /** Shown as the sender of core's alerts. */
 export const CORE_ALERT_SOURCE = "termix";

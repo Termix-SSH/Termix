@@ -12,7 +12,6 @@
 // --only <text,...> entries whose key contains the text, --keep keeps the
 // temp data dir, --report <file> writes the failures as JSON, --seed-only
 // stops after seeding.
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -25,7 +24,7 @@ import {
   seedGuest,
   seedWorld,
 } from "./lib/seed.mjs";
-import { openSocket } from "./lib/client.mjs";
+import { checkGuest } from "./lib/guest.mjs";
 import { coverage, loadTable, runMatrix, runSeed } from "./lib/matrix.mjs";
 import { scanCore } from "./lib/inventory.mjs";
 import { pluginSource } from "./lib/plugin-source.mjs";
@@ -87,6 +86,7 @@ function stageLocal(parents, repos, workDir) {
     "node_modules/.cache/authz",
     path.basename(workDir),
   );
+  fs.mkdirSync(target, { recursive: true });
   const builds = new Map();
   for (const parent of parents) {
     for (const [id, repo] of lib.findLocalPluginBuilds(path.resolve(parent)))
@@ -164,25 +164,9 @@ async function main() {
     localOne: values("--local-plugin"),
     plugins: value("--plugins"),
   });
-  if (source.seed) {
-    log("the seed plugins are not built, building them from source");
-    execFileSync(
-      process.execPath,
-      [
-        path.join(coreDir, "scripts/authz/stage-deps.mjs"),
-        "--seed",
-        source.seed,
-      ],
-      { stdio: "inherit" },
-    );
-  }
   const pluginsDir = source.dir
     ? source.dir
-    : stageLocal(
-        source.seed ? [source.seed] : source.local,
-        source.localOne ?? [],
-        workspace.workDir,
-      );
+    : stageLocal(source.local, source.localOne, workspace.workDir);
   const ssh = await startFakeSsh({ username: "authz", password: PASSWORD });
   let server;
   let failures = [];
@@ -277,24 +261,8 @@ async function main() {
 
     if (!flag("--seed-only"))
       failures = await runMatrix(server.base, tables, world, { only, log });
-    if (sharing && !flag("--seed-only")) {
-      // A read only guest can watch but never type into the owner's shell.
-      const marker = "authz-guest-typed";
-      await openSocket(server.base, {
-        path: "/plugin-ws/ssh-terminal/terminal",
-        identity: world.ids.guest,
-        send: [{ type: "input", data: `${marker}\r` }],
-        waitMs: 2000,
-      });
-      if (ssh.received.some((chunk) => chunk.includes(marker))) {
-        failures.push({
-          key: "WS /plugin-ws/ssh-terminal/terminal",
-          identity: "guest",
-          why: "a read only guest typed into the shell",
-          file: "guest check",
-        });
-      }
-    }
+    if (sharing && !flag("--seed-only"))
+      failures.push(...(await checkGuest(server.base, world, ssh)));
   } finally {
     closeGuest();
     await server?.stop().catch(() => {});

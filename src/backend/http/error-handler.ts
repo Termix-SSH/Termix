@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { apiLogger } from "../utils/logger.js";
+import { apiLogger } from "../logging/logger.js";
 
 /**
  * Status of an error that is the caller's fault (bad JSON, body too large,

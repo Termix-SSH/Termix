@@ -11,7 +11,7 @@ import { protocolAuthRecordId } from "./host-protocol-auth-repository.js";
 import {
   sharedCredentialSecretRecordId,
   sharedHostSecretRecordId,
-} from "../../utils/sealed-record-ids.js";
+} from "../../crypto/sealed-record-ids.js";
 
 /** A row with sealed columns, as the reseal migration sees it. */
 export interface ResealRow {

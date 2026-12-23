@@ -21,7 +21,7 @@ import {
 } from "@/api/plugins-api";
 import { reportBetaFeedbackUrl } from "@/lib/issue-url";
 import { isElectron } from "@/lib/electron";
-import { isPrerelease } from "@/plugins/plugin-model";
+import { isPrerelease } from "@/lib/prerelease";
 import { OPEN_PLUGINS_EVENT } from "@/plugins/open-plugins";
 import { docsUrl } from "@/lib/docs";
 import { pluginName } from "@/lib/plugin-i18n";

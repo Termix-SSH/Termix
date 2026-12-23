@@ -2,10 +2,12 @@ import { AsyncResource } from "node:async_hooks";
 import { StringDecoder } from "node:string_decoder";
 import type { Client, ClientChannel } from "ssh2";
 import { WebSocket, type RawData } from "ws";
-import type {
-  PluginContext,
-  PluginWebSocketConnection,
-} from "../../plugins/sdk/backend.js";
+import type { PluginWebSocketConnection } from "../../plugins/sdk/backend.js";
+import {
+  recordSocketTerminal,
+  setRecording,
+  type TerminalRecorder,
+} from "../session-recording/terminal.js";
 import { type ContainerRuntime } from "./container-runtime.js";
 import {
   consoleCommand,
@@ -14,19 +16,21 @@ import {
   type DockerCli,
 } from "./docker-cli.js";
 import { readDockerHostSettings, withSudoPassword } from "./host-settings.js";
+import { CONTAINER_ID_RE } from "./helpers.js";
 import {
-  CONTAINER_ID_RE,
   HOST_ADDRESS_MISMATCH_MESSAGE,
   HOST_NOT_ON_THIS_SERVER_MESSAGE,
   HOST_LOGIN_REQUIRED_MESSAGE,
-  asObject,
-  asString,
-  getErrorMessage,
   hostAddressMismatch,
+} from "../shared/host-identity.js";
+import { asObject, asString } from "../../utils/values.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+import {
   parseWsMessage,
   toTerminalDimension,
-  type DockerLogger,
-} from "./helpers.js";
+} from "../shared/socket-messages.js";
+import { type FeatureLogger } from "../shared/logger.js";
+import type { FeatureContext } from "../types.js";
 
 const SHELLS = ["bash", "sh", "ash", "zsh"];
 const PING_MS = 30_000;
@@ -35,37 +39,61 @@ interface ConsoleSession {
   client: Client;
   dispose: () => void;
   stream: ClientChannel | null;
+  recorder: TerminalRecorder | null;
   hostId: number;
   containerId: string;
   runtime: ContainerRuntime;
 }
 
-function shellExists(
+/** What a docker command prints, or nothing when it fails. */
+function outputOf(
   client: Client,
   cli: DockerCli,
-  containerId: string,
-  shell: string,
-): Promise<boolean> {
+  command: string,
+): Promise<string> {
   return new Promise((resolve) => {
-    const run = prepareExec(
-      cli,
-      containerCommand(cli, `exec ${containerId} which ${shell}`),
-    );
+    const run = prepareExec(cli, containerCommand(cli, command));
     client.exec(run.command, (err, stream) => {
-      if (err) return resolve(false);
+      if (err) return resolve("");
       if (run.stdin) stream.write(run.stdin);
       let output = "";
       stream.on("data", (data: Buffer) => {
         output += data.toString();
       });
       stream.on("close", (code: number) =>
-        resolve(code === 0 && output.trim().length > 0),
+        resolve(code === 0 ? output.trim() : ""),
       );
       stream.stderr.on("data", () => {});
       stream.stderr.on("error", () => {});
-      stream.on("error", () => resolve(false));
+      stream.on("error", () => resolve(""));
     });
   });
+}
+
+async function shellExists(
+  client: Client,
+  cli: DockerCli,
+  containerId: string,
+  shell: string,
+): Promise<boolean> {
+  return !!(await outputOf(client, cli, `exec ${containerId} which ${shell}`));
+}
+
+/** The name people know the container by, its short id when that fails. */
+async function containerName(
+  client: Client,
+  cli: DockerCli,
+  containerId: string,
+): Promise<string> {
+  const name = await outputOf(
+    client,
+    cli,
+    `inspect --format '{{.Name}}' ${containerId}`,
+  );
+  // Windows cmd keeps the quotes.
+  return (
+    name.replace(/^'?\/?|'$/g, "").slice(0, 128) || containerId.slice(0, 12)
+  );
 }
 
 async function pickShell(
@@ -89,7 +117,7 @@ async function pickShell(
  * handler refuses a socket without a user or without docker.use. Every live
  * console is closed when the plugin deactivates.
  */
-export function registerConsole(ctx: PluginContext, log: DockerLogger): void {
+export function registerConsole(ctx: FeatureContext, log: FeatureLogger): void {
   const live = new Set<() => void>();
   ctx.disposables.add(() => {
     for (const end of [...live]) end();
@@ -108,7 +136,7 @@ export function registerConsole(ctx: PluginContext, log: DockerLogger): void {
     // Bumped by every connect and disconnect, so a slow connect that lost
     // the race drops its client instead of leaking it.
     let attempt = 0;
-    const send = (message: Record<string, unknown>) => {
+    const send = (message: object) => {
       if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));
     };
 
@@ -117,6 +145,7 @@ export function registerConsole(ctx: PluginContext, log: DockerLogger): void {
       const current = session;
       session = null;
       current.stream?.end();
+      void current.recorder?.end();
       current.dispose();
     };
 
@@ -180,14 +209,11 @@ export function registerConsole(ctx: PluginContext, log: DockerLogger): void {
       try {
         // syncId names the host on both sides of a sync pair; the numeric
         // id only names it in the database the client is displaying.
-        // allowMissingLogin is newer than the SDK types; older cores ignore it.
         const host = await ctx.ssh.resolveHost(hostId, {
           syncId,
           allowMissingLogin: true,
-        } as { syncId?: string | null });
-        if (
-          (host as { loginRequired?: boolean } | null)?.loginRequired === true
-        ) {
+        });
+        if (host?.loginRequired === true) {
           send({ type: "error", message: HOST_LOGIN_REQUIRED_MESSAGE });
           return;
         }
@@ -219,7 +245,7 @@ export function registerConsole(ctx: PluginContext, log: DockerLogger): void {
           return;
         }
 
-        const { client, dispose } = await ctx.ssh.connect<Client>(host, {
+        const { client, dispose } = await ctx.ssh.connect(host, {
           purpose: "docker-console",
           profile: "stream",
           timeoutMs: 65_000,
@@ -232,6 +258,7 @@ export function registerConsole(ctx: PluginContext, log: DockerLogger): void {
           client,
           dispose,
           stream: null,
+          recorder: null,
           hostId: host.id,
           containerId,
           runtime: settings.runtime,
@@ -239,8 +266,29 @@ export function registerConsole(ctx: PluginContext, log: DockerLogger): void {
         session = current;
 
         const cli = await withSudoPassword(ctx, settings.cli, host.id, host);
-        const shellToUse = await pickShell(client, cli, containerId, shell);
+        const [shellToUse, name] = await Promise.all([
+          pickShell(client, cli, containerId, shell),
+          containerName(client, cli, containerId),
+        ]);
         if (session !== current) return;
+
+        const recorder = await recordSocketTerminal(
+          {
+            hostId: host.id,
+            target: `${name} on ${host.name || host.ip}`,
+            userId,
+            protocol: "docker",
+            cols,
+            rows,
+          },
+          send,
+          () => {
+            if (session === current) endSession();
+          },
+        );
+        if (!recorder) return;
+        if (session !== current) return void recorder.end();
+        current.recorder = recorder;
 
         const run = consoleCommand(
           cli,
@@ -269,7 +317,9 @@ export function registerConsole(ctx: PluginContext, log: DockerLogger): void {
             const decoder = new StringDecoder("utf-8");
             stream.on("data", (chunk: Buffer) => {
               const text = decoder.write(chunk);
-              if (text) send({ type: "output", data: text });
+              if (!text) return;
+              recorder.output(text);
+              send({ type: "output", data: text });
             });
             stream.stderr.on("data", () => {});
             stream.stderr.on("error", () => {});
@@ -324,17 +374,24 @@ export function registerConsole(ctx: PluginContext, log: DockerLogger): void {
             break;
           case "input": {
             const input = asString(data);
-            if (input) session?.stream?.write(input);
+            if (!input || !session?.stream) break;
+            session.recorder?.input(input);
+            session.stream.write(input);
             break;
           }
           case "resize": {
             const size = asObject(data);
             const cols = toTerminalDimension(size.cols);
             const rows = toTerminalDimension(size.rows);
-            if (cols && rows)
+            if (cols && rows) {
               session?.stream?.setWindow(rows, cols, rows, cols);
+              session?.recorder?.resize(cols, rows);
+            }
             break;
           }
+          case "set_recording":
+            await setRecording(session?.recorder, asObject(data).on, send);
+            break;
           case "disconnect":
             attempt++;
             if (session) {

@@ -13,7 +13,7 @@
  */
 
 import crypto from "node:crypto";
-import { systemLogger } from "./logger.js";
+import { systemLogger } from "../logging/logger.js";
 import {
   hasParentChannel,
   onParentMessage,

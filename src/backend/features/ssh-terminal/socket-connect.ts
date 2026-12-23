@@ -19,6 +19,7 @@ import { onConnectionReady } from "./connect-ready.js";
 import { openTransportAndConnect } from "./connect-transport.js";
 import { prepareConnectConfig } from "./connect-prepare.js";
 import { resolveAttemptCredentials, loadServerHost } from "./connect-host.js";
+import { wakeBeforeConnect } from "./connect-wake.js";
 
 const { Client } = ssh2Pkg;
 
@@ -176,6 +177,7 @@ export async function handleConnectToHost(
   a.resolvedHostData = null;
 
   if (!(await loadServerHost(c, a))) return;
+  if (!(await wakeBeforeConnect(c, a))) return;
 
   // A host saved as "$ask" logs in as whoever the person typed. Only
   // people who can edit the host can save that, so it is their choice.

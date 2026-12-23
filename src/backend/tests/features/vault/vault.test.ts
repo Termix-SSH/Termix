@@ -7,11 +7,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const certs = vi.hoisted(() => ({ applyCertificateAuth: vi.fn() }));
 vi.mock("../../../hosts/ssh-certs.js", () => certs);
-vi.mock("../../../utils/system-crypto.js", () =>
+vi.mock("../../../crypto/system-crypto.js", () =>
   import("../../fixtures/feature-harness.js").then((m) => m.mockSystemCrypto),
 );
 
-import { createMockCtx } from "../../../plugins/sdk/testing.js";
 import { mayReachPrivateVault } from "../../../features/vault/provider.js";
 import {
   AUTH_FAILED,
@@ -20,10 +19,8 @@ import {
   SIGNED_CERT,
   VAULT_ADDR,
   createFakeVault,
-  createFeatureDb,
   env,
   fakeSocket,
-  manifest,
   startServer,
   type TestServer,
 } from "./helpers.js";
@@ -89,28 +86,6 @@ describe("activate", () => {
     ]);
     expect(server.mock.httpRouters[0]?.public).toEqual(["/oidc/callback"]);
   });
-
-  // secrets:own and network:outbound are checked when used, ui:surface by the
-  // frontend.
-  it.each(["db:own", "network:serve", "auth:provide"])(
-    "fails closed without %s",
-    async (capability) => {
-      const db = await createFeatureDb();
-      const mock = createMockCtx({
-        sandbox: true,
-        pluginId: manifest.id,
-        manifest,
-        capabilities: manifest.capabilities.filter((c) => c !== capability),
-        db: db.database,
-        router: () => ({ get: () => {}, use: () => {} }),
-      });
-      const { activate } = await import("../../../features/vault/activate.js");
-      await expect(
-        activate(mock.ctx, { hostOwner: async () => "user-1" }),
-      ).rejects.toMatchObject({ name: "PluginCapabilityError" });
-      db.close();
-    },
-  );
 });
 
 describe("profiles", () => {

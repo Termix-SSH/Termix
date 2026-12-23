@@ -1,3 +1,4 @@
+import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { AddButton } from "@/components/button";
 import {
   HostDefaultBadge,
@@ -11,6 +12,7 @@ import {
   DashboardIcon,
   DatabaseIcon,
   ServerIcon,
+  ShieldIcon,
   TrashIcon,
 } from "@/components/icons";
 
@@ -19,8 +21,6 @@ import { readHostMetricsSettings } from "../../../types/host-metrics/stats-widge
 import { kit } from "@/components/kit-looks";
 import { useToolSwitchShown } from "@/hosts/editor/tool-switch-context";
 const PLUGIN_ID = "host-metrics";
-
-type PluginSettingsBag = Record<string, Record<string, unknown>>;
 
 /**
  * The Host Metrics section of the host editor. Its values are this plugin's
@@ -33,24 +33,13 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
   const [newMount, setNewMount] = useState("");
   const [newMonitoredPath, setNewMonitoredPath] = useState("");
   const [newMonitoredLabel, setNewMonitoredLabel] = useState("");
-  const bag = (form.pluginSettings as PluginSettingsBag | undefined)?.[
-    PLUGIN_ID
-  ];
+  const bag = featureSettings(form, PLUGIN_ID);
   const settings = readHostMetricsSettings(bag);
   const { excludedMounts, monitoredMounts } = settings;
   const defaultsEditor = useIsDefaultsEditor();
 
   const patch = (values: Record<string, unknown>) =>
-    updateForm((current) => {
-      const all =
-        (current.pluginSettings as PluginSettingsBag | undefined) ?? {};
-      return {
-        pluginSettings: {
-          ...all,
-          [PLUGIN_ID]: { ...(all[PLUGIN_ID] ?? {}), ...values },
-        },
-      };
-    });
+    updateForm(patchFeatureSettings(PLUGIN_ID, values));
 
   const addExcludedMount = () => {
     const value = newMount.trim();
@@ -140,6 +129,50 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                 className="w-list h-control text-small font-mono"
               />
             </SettingRow>
+          )}
+        </div>
+      </SectionCard>
+      <SectionCard
+        title={t("settings.host.failedLoginGroup")}
+        icon={<ShieldIcon className="size-icon" />}
+      >
+        <div className="flex flex-col gap-0 py-1">
+          <SettingRow
+            label={t("settings.host.failedLoginAlert")}
+            description={t("settings.host.failedLoginAlertDescription")}
+          >
+            <FakeSwitch
+              checked={bag?.failedLoginAlert === true}
+              onChange={(v) => patch({ failedLoginAlert: v })}
+            />
+          </SettingRow>
+          {bag?.failedLoginAlert === true && (
+            <>
+              <SettingRow label={t("settings.host.failedLoginCount")}>
+                <Input
+                  type="number"
+                  min={1}
+                  max={1000}
+                  value={(bag?.failedLoginCount as number | undefined) ?? 10}
+                  onChange={(e) =>
+                    patch({ failedLoginCount: Number(e.target.value) })
+                  }
+                  className="w-short-field h-control text-small text-right"
+                />
+              </SettingRow>
+              <SettingRow label={t("settings.host.failedLoginMinutes")}>
+                <Input
+                  type="number"
+                  min={1}
+                  max={1440}
+                  value={(bag?.failedLoginMinutes as number | undefined) ?? 10}
+                  onChange={(e) =>
+                    patch({ failedLoginMinutes: Number(e.target.value) })
+                  }
+                  className="w-short-field h-control text-small text-right"
+                />
+              </SettingRow>
+            </>
           )}
         </div>
       </SectionCard>

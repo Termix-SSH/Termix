@@ -258,3 +258,61 @@ describe("FeatureSettingsSection", () => {
     ).toBeTruthy();
   });
 });
+
+describe("a feature split over two blocks", () => {
+  const split = () =>
+    plugin({
+      contributes: {
+        settings: {
+          admin: ["one", "two", "three"].map((key) => ({
+            key,
+            type: "boolean",
+            labelKey: key,
+          })),
+        },
+      } as PluginSummary["contributes"],
+    });
+
+  it("shows and saves only its own settings", async () => {
+    api.getPluginAdminSettings.mockResolvedValue({
+      one: false,
+      two: false,
+      three: true,
+    });
+    api.updatePluginAdminSettings.mockResolvedValue({ one: true, two: false });
+    render(
+      <FeatureFields plugin={split()} scope="admin" only={["one", "two"]} />,
+    );
+    const switches = await screen.findAllByRole("switch");
+    expect(switches).toHaveLength(2);
+    fireEvent.click(switches[0]);
+    await waitFor(() =>
+      expect(api.updatePluginAdminSettings).toHaveBeenCalledWith("ai", {
+        one: true,
+        two: false,
+      }),
+    );
+  });
+
+  it("draws core's own rows, even when the settings cannot load", async () => {
+    api.getPluginAdminSettings.mockResolvedValue({ one: true });
+    const extra = { plain: <p>plain row</p>, advanced: <p>advanced row</p> };
+    render(
+      <FeatureFields
+        plugin={split()}
+        scope="admin"
+        only={["one"]}
+        extra={extra}
+      />,
+    );
+    await screen.findByRole("switch");
+    expect(screen.getByText("plain row")).toBeTruthy();
+    cleanup();
+    api.getPluginAdminSettings.mockRejectedValue(new Error("down"));
+    render(<FeatureFields plugin={split()} scope="admin" extra={extra} />);
+    expect(
+      await screen.findByText("settings.pluginSettingsLoadFailed"),
+    ).toBeTruthy();
+    expect(screen.getByText("plain row")).toBeTruthy();
+  });
+});

@@ -1,9 +1,11 @@
+import { vi } from "vitest";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import express, { type Router } from "express";
 import {
   createMockCtx,
   createTestDb,
+  type MockContextOptions,
   type MockPluginContext,
   type TestDb,
 } from "../../../plugins/sdk/testing.js";
@@ -12,10 +14,18 @@ import type {
   PluginNotifyHub,
 } from "../../../plugins/sdk/backend.js";
 import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
-import { buildRefTable } from "../../../plugins/sdk/table-builder.js";
 import { manifest as manifestJson } from "../../../features/alerts/manifest.js";
 
 import { migrations } from "../../../features/alerts/migrations.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
+
+const core = vi.hoisted(() => ({
+  settings: {} as Record<string, string>,
+}));
+vi.mock("../../../plugins/settings.js", async (actual) => ({
+  ...(await actual<typeof import("../../../plugins/settings.js")>()),
+  readCoreSetting: async (key: string) => core.settings[key] ?? null,
+}));
 
 /** A test database with the feature's own migrations applied. */
 export async function createFeatureDb(
@@ -43,6 +53,8 @@ export interface TestServer {
   mock: MockPluginContext;
   hub: PluginNotifyHub;
   fetches: FetchCall[];
+  /** Stops the server; `keepDb` leaves the database for the next one. */
+  close: (options?: { keepDb?: boolean }) => Promise<void>;
   /** Where the router is served, for a raw fetch such as the stream. */
   url: string;
   request: (
@@ -52,7 +64,6 @@ export interface TestServer {
     // Route bodies vary per test; asserting on them is the point.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ) => Promise<{ status: number; body: any }>;
-  close: () => Promise<void>;
 }
 
 /**
@@ -67,21 +78,16 @@ export async function startServer(
     respond?: (url: string, init?: PluginFetchInit) => Response;
     /** Who signed up when, in SQLite's CURRENT_TIMESTAMP form. */
     users?: Array<{ id: string; registeredAt?: string; isAdmin?: boolean }>;
+    hosts?: MockContextOptions["hosts"];
+    /** A database left open by an earlier server, as after a restart. */
+    db?: TestDb;
   } = {},
 ): Promise<TestServer> {
-  const db = await createFeatureDb();
+  const db = options.db ?? (await createFeatureDb());
   // The SDK's stand-in users table has no registered_at; core's does.
-  db.sqlite.exec("ALTER TABLE users ADD COLUMN registered_at TEXT");
-  const users = buildRefTable("users", {
-    id: "text",
-    username: "text",
-    isAdmin: "boolean",
-    registeredAt: "text",
-  });
-  const refs = db.database.refs;
-  db.database.refs = async () =>
-    ({ ...(await refs<Record<string, unknown>>()), users }) as never;
-  for (const user of options.users ?? [{ id: "alice" }, { id: "bob" }]) {
+  if (!options.db) db.sqlite.exec("ALTER TABLE users ADD COLUMN registered_at TEXT");
+  const users = options.users ?? [{ id: "alice" }, { id: "bob" }];
+  for (const user of options.db ? [] : users) {
     db.sqlite
       .prepare(
         "INSERT INTO users (id, username, is_admin, registered_at) VALUES (?, ?, ?, ?)",
@@ -95,6 +101,7 @@ export async function startServer(
   }
 
   const fetches: FetchCall[] = [];
+  core.settings = options.coreSettings ?? {};
   let router: Router | null = null;
   const mock = createMockCtx({
     sandbox: true,
@@ -105,7 +112,7 @@ export async function startServer(
     router: () => (router = express.Router()),
     permissions: options.permissions ?? ["alerts.use"],
     settings: options.settings,
-    coreSettings: options.coreSettings,
+    hosts: options.hosts,
     fetch: async (url, init) => {
       fetches.push({ url, init });
       return options.respond?.(url, init) ?? new Response("ok");
@@ -113,7 +120,7 @@ export async function startServer(
   });
 
   const { activate } = await import("../../../features/alerts/activate.js");
-  await activate(mock.ctx);
+  await activate(await featureContextOf(mock));
   const hub = mock.notifyHub.current;
   if (!hub) throw new Error("The plugin did not serve a hub");
 
@@ -148,12 +155,12 @@ export async function startServer(
       const text = await response.text();
       return { status: response.status, body: text ? JSON.parse(text) : null };
     },
-    async close() {
+    async close({ keepDb = false } = {}) {
       await new Promise<void>((resolve) => server.close(() => resolve()));
       for (const dispose of [...mock.disposals].reverse()) {
         await Promise.resolve(dispose()).catch(() => {});
       }
-      db.close();
+      if (!keepDb) db.close();
     },
   };
 }

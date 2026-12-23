@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { jobs } from "../../jobs/jobs.js";
+import type { FeatureContext } from "../types.js";
 import { executeOnHost, type ExecOutcome } from "./execute-routes.js";
 
 export const KEEP_RUNS = 20;
@@ -81,7 +81,7 @@ export function createRunStore(
 
     /** Starts the run and returns at once. `done` settles when it ends. */
     start(
-      ctx: PluginContext,
+      ctx: FeatureContext,
       input: {
         userId: string;
         snippet: { id: number; name: string; content: string };

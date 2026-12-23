@@ -11,7 +11,7 @@ import {
   canMakeReport,
   openBugReport,
   openDiagnosticsPage,
-} from "@/features/classic-layout/report-bug";
+} from "@/shell/report-bug";
 import { savePrefs, useSettings } from "../context";
 import { Advanced, Block, PlaceBody, SettingRow } from "../parts";
 

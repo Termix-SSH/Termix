@@ -27,10 +27,10 @@ import {
   type HostDefaultsLevel,
   type ResolvedHostDefault,
 } from "../../../types/host-defaults.js";
-import { hostSettingsPlugins } from "../../database/routes/host-plugin-settings.js";
+import { hostSettingsPlugins } from "../host-plugin-settings.js";
 import { notifySettingChange } from "../../plugins/settings.js";
-import { databaseLogger } from "../../utils/logger.js";
-import { DatabaseSaveTrigger } from "../../utils/database-save-trigger.js";
+import { databaseLogger } from "../../logging/logger.js";
+import { DatabaseSaveTrigger } from "../../database/database-save-trigger.js";
 import {
   buildCatalog,
   catalogNamespaces,
@@ -332,7 +332,7 @@ async function afterHostsChanged(
       try {
         if (!secrets) {
           const { SharedHostSecretsManager } =
-            await import("../../utils/shared-host-secrets-manager.js");
+            await import("../../rbac/shared-host-secrets-manager.js");
           secrets = SharedHostSecretsManager.getInstance();
         }
         await secrets.resyncHost(row.id);

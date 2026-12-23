@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { downloadSSHFile } from "../api/ssh-file-operations-api";
 import type { FileItem } from "../host-types";
+import { desktopBridge } from "@/lib/desktop-bridge";
 
 const MAX_BYTES = 50 * 1024 * 1024;
 const MAX_FILES = 20;
@@ -10,16 +11,6 @@ interface Ready {
   size: number;
 }
 
-type DragApi = NonNullable<typeof window.electronAPI> & {
-  startDragFiles: (tempIds: string[]) => void;
-};
-
-function api(): DragApi | undefined {
-  if (typeof window === "undefined") return undefined;
-  const a = window.electronAPI as Partial<DragApi> | undefined;
-  return a?.isElectron && a.startDragFiles ? (a as DragApi) : undefined;
-}
-
 // Downloads files to temp when a drag is likely, so dragstart can hand the
 // OS real files synchronously. Desktop app only.
 export function useNativeDragOut(sshSessionId: string) {
@@ -27,7 +18,7 @@ export function useNativeDragOut(sshSessionId: string) {
   const pending = useRef(new Map<string, Promise<void>>());
 
   const cleanup = useCallback(() => {
-    const a = window.electronAPI;
+    const a = desktopBridge();
     for (const { tempId } of ready.current.values()) {
       void a?.cleanupTempFile(tempId);
     }
@@ -53,7 +44,7 @@ export function useNativeDragOut(sshSessionId: string) {
 
   const prefetch = useCallback(
     (files: FileItem[]) => {
-      const a = api();
+      const a = desktopBridge();
       if (!a || !sshSessionId || !eligible(files)) return;
       for (const file of files) {
         const k = key(file);
@@ -89,7 +80,7 @@ export function useNativeDragOut(sshSessionId: string) {
   // Sync on purpose: Electron only accepts startDrag inside dragstart.
   const start = useCallback(
     (files: FileItem[]) => {
-      const a = api();
+      const a = desktopBridge();
       if (!a || !eligible(files)) return false;
       const ids: string[] = [];
       for (const file of files) {

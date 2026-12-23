@@ -1,9 +1,9 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type { TunnelsAccess } from "./service.js";
+import type { FeatureContext } from "../types.js";
 
 /** Everything Tunnels offers to the rest of Termix. Tunnels are named per server. */
 export function registerOperations(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   tunnels: TunnelsAccess,
 ): void {
   if (typeof ctx.operations?.register !== "function") return;

@@ -1,3 +1,5 @@
+import { readLocalJson, saveLocalJson } from "@/lib/local-storage";
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 
 /**
@@ -8,17 +10,23 @@ const KEY = "termix_host_os_v1";
 const MAX_HOSTS = 2000;
 
 let names: Record<string, string> | null = null;
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 function read(): Record<string, string> {
   if (names) return names;
-  try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? "{}");
-    names = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
-  } catch {
-    names = {};
-  }
-  return names!;
+  const raw = readLocalJson(KEY);
+  names =
+    raw && typeof raw === "object" && !Array.isArray(raw)
+      ? (raw as Record<string, string>)
+      : {};
+  return names;
+}
+
+let report: ((hostId: string, os: string) => void) | null = null;
+
+/** Who hears of a name this browser had not seen for a host. */
+export function onNewHostOs(listener: (hostId: string, os: string) => void) {
+  report = listener;
 }
 
 export function rememberHostOs(hostId: number | string, os: unknown): void {
@@ -31,12 +39,9 @@ export function rememberHostOs(hostId: number | string, os: unknown): void {
   const ids = Object.keys(next);
   if (ids.length > MAX_HOSTS) delete next[ids[0]];
   names = next;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(next));
-  } catch {
-    // Storage full or blocked: keep it for this visit only.
-  }
-  for (const listener of listeners) listener();
+  saveLocalJson(KEY, next);
+  listeners.emit();
+  report?.(id, name);
 }
 
 export function hostOs(hostId: number | string): string | null {
@@ -44,7 +49,7 @@ export function hostOs(hostId: number | string): string | null {
 }
 
 function subscribe(listener: () => void) {
-  listeners.add(listener);
+  const leave = listeners.subscribe(listener);
   const onStorage = (event: StorageEvent) => {
     if (event.key !== KEY) return;
     names = null;
@@ -52,7 +57,7 @@ function subscribe(listener: () => void) {
   };
   window.addEventListener("storage", onStorage);
   return () => {
-    listeners.delete(listener);
+    leave();
     window.removeEventListener("storage", onStorage);
   };
 }

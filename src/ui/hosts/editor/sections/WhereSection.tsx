@@ -1,5 +1,5 @@
 import { ServerIcon } from "@/components/icons";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, ButtonGroup } from "@/components/button";
 import {
@@ -12,14 +12,14 @@ import { FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
 import { SectionCard } from "@/components/section-card";
 import { HostOnly } from "@/lib/host-defaults-context";
-import { getSSHFolders } from "@/main-axios";
 import { useHostProtocols } from "@/sidebar/host-protocols";
-import { FolderPathPicker } from "@/features/classic-layout/sidebar/FolderPathPicker";
-import { HostParentPicker } from "@/features/classic-layout/sidebar/HostParentPicker";
+import { FolderPathPicker } from "@/hosts/FolderPathPicker";
+import { HostParentPicker } from "@/hosts/HostParentPicker";
 import type { Host } from "@/types/ui-types";
 import { parsePastedAddress } from "../parse-address";
 import type { HostFormState } from "../use-host-form";
 import { Field, NumberInput } from "../fields";
+import { useFolderOptions } from "../use-folder-options";
 
 // Shown as the joined buttons; the other types sit in a menu.
 const MAIN_TYPES = ["enableSsh", "enableRdp", "enableVnc", "enableTelnet"];
@@ -86,40 +86,6 @@ export function TypeToggles({ state }: { state: HostFormState }) {
   );
 }
 
-function useFolderMeta() {
-  const [meta, setMeta] = useState<
-    Map<string, { color?: string; icon?: string }>
-  >(new Map());
-  useEffect(() => {
-    let cancelled = false;
-    const load = () => {
-      getSSHFolders()
-        .then((folders) => {
-          if (cancelled) return;
-          setMeta(
-            new Map(
-              folders.map((folder) => [
-                folder.name,
-                {
-                  color: folder.color ?? undefined,
-                  icon: folder.icon ?? undefined,
-                },
-              ]),
-            ),
-          );
-        })
-        .catch(() => {});
-    };
-    load();
-    window.addEventListener("termix:hosts-changed", load);
-    return () => {
-      cancelled = true;
-      window.removeEventListener("termix:hosts-changed", load);
-    };
-  }, []);
-  return meta;
-}
-
 function PlacementField({
   state,
   hosts,
@@ -134,21 +100,7 @@ function PlacementField({
   const [mode, setMode] = useState<"folder" | "parentHost">(
     form.parentHostId ? "parentHost" : "folder",
   );
-  const folderMeta = useFolderMeta();
-  // Folders come from hosts and from folder records, with every parent path.
-  const folderPaths = useMemo(() => {
-    const set = new Set<string>();
-    const add = (path: string) => {
-      let built = "";
-      for (const part of path.split(" / ")) {
-        built = built ? `${built} / ${part}` : part;
-        set.add(built);
-      }
-    };
-    for (const item of hosts) if (item.folder) add(item.folder);
-    for (const path of folderMeta.keys()) add(path);
-    return [...set];
-  }, [hosts, folderMeta]);
+  const { folderPaths, folderMeta } = useFolderOptions(hosts);
 
   return (
     <FormRow

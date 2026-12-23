@@ -25,11 +25,11 @@ import {
 } from "../session-registry";
 import { useBroadcast } from "./broadcast/broadcast-store";
 import { sessionLabel } from "./broadcast/session-label";
-import { ToolsMenuItems } from "./ToolsMenu";
-import { buildToolEntries } from "./tool-entries";
+import { SessionTools } from "./ToolsMenu";
 import { useWatchCount } from "./watch/watch-store";
 
 import { kit } from "@/components/kit-looks";
+
 /**
  * The terminal tools, in the tab bar beside split view. They act on the
  * terminal the user worked in last, named at the top of the menu.
@@ -125,13 +125,10 @@ export function TabBarToolsButton({
             </DropdownMenuItem>
           )}
           <DropdownMenuSeparator />
-          <ToolsMenuItems
-            entries={buildToolEntries(t, {
-              sessionId: session.id,
-              hostName: session.hostName || session.ip || "",
-              handle: () => getSessionHandle(session.id),
-            })}
-            sendKeyLabel={t("terminalTools.keys.title")}
+          <SessionTools
+            sessionId={session.id}
+            hostName={session.hostName || session.ip || ""}
+            handle={() => getSessionHandle(session.id)}
           />
         </DropdownMenuContent>
       )}

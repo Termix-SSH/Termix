@@ -5,64 +5,43 @@ const PATH = "/app/data/session_recordings/guacamole";
 const NAME = "b7e6c0f2-0000-4000-8000-000000000000.guac";
 
 describe("withRecordingSettings", () => {
-  it("takes ownership of the location and filename", () => {
-    const merged = withRecordingSettings(
-      {
-        "recording-path": "/var/lib/termix/recordings",
-        "recording-name": "${GUAC_USERNAME}-${GUAC_DATE}",
-        "create-recording-path": false,
-      },
-      PATH,
-      NAME,
-    );
+  const policy = { required: false, typedKeys: false };
 
-    expect(merged).toMatchObject({
+  it("takes ownership of the location and filename", () => {
+    const original = {
+      "recording-path": "/var/lib/termix/recordings",
+      "recording-name": "${GUAC_USERNAME}-${GUAC_DATE}",
+      "create-recording-path": false,
+      width: "1920",
+    };
+    expect(withRecordingSettings(original, PATH, NAME, policy)).toEqual({
       "recording-path": PATH,
       "recording-name": NAME,
       "create-recording-path": true,
-    });
-  });
-
-  it("defaults the content flags when the host has no opinion", () => {
-    expect(withRecordingSettings({}, PATH, NAME)).toMatchObject({
-      "recording-exclude-output": false,
-      "recording-include-keys": true,
-    });
-  });
-
-  it("keeps the host's content flags, including the falsy ones", () => {
-    const merged = withRecordingSettings(
-      {
-        "recording-exclude-output": true,
-        "recording-include-keys": false,
-      },
-      PATH,
-      NAME,
-    );
-
-    expect(merged).toMatchObject({
-      "recording-exclude-output": true,
       "recording-include-keys": false,
-    });
-  });
-
-  it("leaves unrelated settings alone", () => {
-    const merged = withRecordingSettings(
-      { "recording-exclude-mouse": true, width: "1920" },
-      PATH,
-      NAME,
-    );
-
-    expect(merged).toMatchObject({
-      "recording-exclude-mouse": true,
       width: "1920",
     });
+    expect(original["recording-path"]).toBe("/var/lib/termix/recordings");
   });
 
-  it("does not mutate the settings it was given", () => {
-    const original = { "recording-path": "/tmp/mine" };
-    withRecordingSettings(original, PATH, NAME);
+  it("keeps typed keys only when they were chosen", () => {
+    expect(
+      withRecordingSettings({}, PATH, NAME, { ...policy, typedKeys: true }),
+    ).toMatchObject({ "recording-include-keys": true });
+  });
 
-    expect(original).toEqual({ "recording-path": "/tmp/mine" });
+  it("keeps what a host leaves out, unless recording is required", () => {
+    const host = {
+      "recording-exclude-output": true,
+      "recording-exclude-mouse": true,
+    };
+    expect(withRecordingSettings(host, PATH, NAME, policy)).toMatchObject(host);
+    expect(
+      withRecordingSettings(host, PATH, NAME, { ...policy, required: true }),
+    ).toMatchObject({
+      "recording-exclude-output": false,
+      "recording-exclude-mouse": false,
+      "recording-include-keys": false,
+    });
   });
 });

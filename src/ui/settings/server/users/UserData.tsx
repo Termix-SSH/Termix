@@ -23,8 +23,10 @@ import type { Credential, Host } from "@/types/ui-types";
 import { mapCredentials, sshHostToHost } from "@/sidebar/HostManagerData";
 import { CredentialForm } from "@/credential/CredentialForm";
 import { HostEditView } from "@/hosts/editor/HostEditView";
+import { askDeleteForUser } from "@/trash/delete";
 import { Muted } from "../../parts";
-import { apiErrorMessage, type AdminUser } from "./shared";
+import { type AdminUser } from "./shared";
+import { apiErrorMessage } from "@/lib/error-message";
 
 type Editor =
   | { kind: "host"; host: Host | null }
@@ -116,15 +118,18 @@ export function UserData({
   }
 
   const removeHost = async (host: Host) => {
-    const ok = await confirm({
-      title: t("admin.deleteHostConfirm", {
+    const answer = await askDeleteForUser(
+      confirm,
+      "hosts",
+      t("admin.deleteHostConfirm", {
         name: host.name || host.ip,
         username: user.username,
       }),
-    });
-    if (!ok) return;
+      user.username,
+    );
+    if (!answer) return;
     try {
-      await adminDeleteUserHost(user.id, Number(host.id));
+      await adminDeleteUserHost(user.id, Number(host.id), answer);
       setHosts((list) => list.filter((entry) => entry.id !== host.id));
       toast.success(t("admin.hostDeletedSuccess"));
     } catch (error) {
@@ -133,15 +138,18 @@ export function UserData({
   };
 
   const removeCredential = async (credential: Credential) => {
-    const ok = await confirm({
-      title: t("admin.deleteCredentialConfirm", {
+    const answer = await askDeleteForUser(
+      confirm,
+      "credentials",
+      t("admin.deleteCredentialConfirm", {
         name: credential.name,
         username: user.username,
       }),
-    });
-    if (!ok) return;
+      user.username,
+    );
+    if (!answer) return;
     try {
-      await adminDeleteUserCredential(user.id, Number(credential.id));
+      await adminDeleteUserCredential(user.id, Number(credential.id), answer);
       setCredentials((list) =>
         list.filter((entry) => entry.id !== credential.id),
       );

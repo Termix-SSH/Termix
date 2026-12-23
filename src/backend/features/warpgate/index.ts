@@ -1,5 +1,4 @@
 import { provide, revoke } from "../../plugins/registry.js";
-import { createFeatureAuth } from "../auth.js";
 import type { FeatureContext } from "../types.js";
 import { detectWarpgateRound } from "./detect.js";
 import { hostImportNormalizer } from "./host-import.js";
@@ -8,7 +7,7 @@ export const HANDLER_ID = "warpgate";
 const NORMALIZER_KEY = "warpgate.hostImportNormalizer";
 
 export function start(ctx: FeatureContext): void {
-  createFeatureAuth(ctx).registerKeyboardInteractive({
+  ctx.auth.registerKeyboardInteractive({
     id: HANDLER_ID,
     label: "Warpgate",
     // Every SSH host: a Warpgate round names itself.

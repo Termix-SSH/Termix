@@ -24,7 +24,7 @@ import {
 import { getTabType, useTabTypes } from "@/shell/tab-registry";
 import { hasFeatureFrontend } from "@/features";
 import { usePluginUiPreferences, useTranslation } from "@/app-api";
-import { useInterfaceDefaults } from "@/features/classic-layout/interface-defaults";
+import { useInterfaceDefaults } from "@/shell/interface-defaults";
 import { usePinnedPages, usePinnedPagesSet } from "@/shell/layout/use-layout";
 import { withDefaultPins } from "@/shell/layout/layout-settings";
 

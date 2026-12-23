@@ -1,5 +1,7 @@
 import { authApi, handleApiError, sshHostApi } from "@/main-axios";
 import type { SSHFolder } from "@/types/index";
+import type { CredentialHealth } from "@/types/credential-health";
+import type { HostTestResult } from "@/api/ssh-host-management-api";
 import { sshLogger } from "@/lib/frontend-logger";
 import {
   getCachedSSHFolders,
@@ -15,6 +17,33 @@ export async function getCredentials(): Promise<
     return response.data;
   } catch (error) {
     throw handleApiError(error, "fetch credentials");
+  }
+}
+
+/** Weak keys and reused passwords among the user's own credentials. */
+export async function getCredentialHealth(): Promise<CredentialHealth> {
+  try {
+    const response = await authApi.get("/credentials/health");
+    return response.data;
+  } catch (error) {
+    throw handleApiError(error, "check credentials");
+  }
+}
+
+export async function testCredentialOnHost(
+  credentialId: number,
+  hostId: number,
+): Promise<HostTestResult | { ok: false; reason: "limited" }> {
+  try {
+    const response = await authApi.post(
+      `/credentials/${credentialId}/test/${hostId}`,
+    );
+    return response.data;
+  } catch (error) {
+    const status = (error as { response?: { status?: number } })?.response
+      ?.status;
+    if (status === 429) return { ok: false, reason: "limited" };
+    throw handleApiError(error, "test credential");
   }
 }
 
@@ -72,9 +101,12 @@ export async function duplicateCredential(
 
 export async function deleteCredential(
   credentialId: number,
-): Promise<Record<string, unknown>> {
+  options: { forGood?: boolean } = {},
+): Promise<{ trashId?: number | null }> {
   try {
-    const response = await authApi.delete(`/credentials/${credentialId}`);
+    const response = await authApi.delete(`/credentials/${credentialId}`, {
+      params: options.forGood ? { forGood: true } : undefined,
+    });
     return response.data;
   } catch (error) {
     throw handleApiError(error, "delete credential");
@@ -195,7 +227,8 @@ export async function reorderFolders(
 
 export async function deleteAllHostsInFolder(
   folderName: string,
-): Promise<{ deletedCount: number }> {
+  options: { forGood?: boolean } = {},
+): Promise<{ deletedCount: number; trashId?: number | null }> {
   try {
     sshLogger.info("Deleting all hosts in folder", {
       operation: "delete_folder_hosts",
@@ -204,6 +237,7 @@ export async function deleteAllHostsInFolder(
 
     const response = await authApi.delete(
       `/host/folders/${encodeURIComponent(folderName)}/hosts`,
+      { params: options.forGood ? { forGood: true } : undefined },
     );
 
     invalidateHostsAndStatusCaches();

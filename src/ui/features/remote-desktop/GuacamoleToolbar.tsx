@@ -8,6 +8,7 @@ import {
   DeviceMobileIcon,
   KebabHorizontalIcon,
   PlugIcon,
+  PlusIcon,
   ScreenFullIcon,
   ScreenNormalIcon,
   SlidersIcon,
@@ -32,15 +33,23 @@ import {
 } from "@/components/dropdown-menu";
 import { ActionRow } from "@/components/pane";
 import { useConfirm } from "@/components/surface/surface-scope";
-import { readFromClipboard } from "@/lib/clipboard";
+import { useIsMobile } from "@/hooks/use-mobile";
+import {
+  copyImageToClipboard,
+  readFromClipboard,
+  readImageFromClipboard,
+} from "@/lib/clipboard";
+import { desktopBridge } from "@/lib/desktop-bridge";
 import { toast } from "sonner";
+import type { SessionRecording } from "@/types/session-recording/live";
 import { signOutOfWindows, useSessionRecording } from "./session-actions.ts";
 import { invokeAction, useTranslation } from "@/app-api";
 import type {
   GuacamoleDisplayHandle,
   GuacamoleTouchMode,
 } from "./GuacamoleDisplay.tsx";
-import type { SessionChoices } from "./guacamole-api.ts";
+import type { SessionChoices, SessionLimits } from "./guacamole-api.ts";
+import { pictureBlob, savePicture } from "./screenshot.ts";
 import {
   detectRuntimeMetaKeyFamily,
   metaKeyLabels,
@@ -52,10 +61,20 @@ import {
   KEY_ITEM_IDS,
   KEYSYM,
   NAV_KEYS,
+  SHARE_ITEM,
   useToolbarItems,
   type ToolbarItemInfo,
   type ToolbarProtocol,
 } from "./toolbar-items.ts";
+import type { RustdeskDisplays } from "./rustdesk-video";
+import { bringCopiedFiles, fileCount } from "./copied-files.ts";
+import { NOTHING } from "./local-paste.ts";
+import {
+  useMonitorWindows,
+  type MonitorChoice,
+  type MonitorWindows,
+} from "./monitor-windows.ts";
+import type { CopiedFiles } from "./session-clipboard.ts";
 import {
   DEFAULT_TOOLBAR_SETTINGS,
   countFittingButtons,
@@ -69,6 +88,12 @@ interface GuacamoleToolbarProps {
   protocol: ToolbarProtocol;
   settings?: ToolbarSettings;
   touchMode?: GuacamoleTouchMode | null;
+  /** The device's monitors, when RustDesk listed them. */
+  displays?: RustdeskDisplays | null;
+  /** The extra windows an RDP session can have as monitors. */
+  monitorWindows?: MonitorWindows;
+  /** Files that were copied in the session. */
+  copiedFiles?: CopiedFiles | null;
   hasFilesystem?: boolean;
   fileBrowserOpen?: boolean;
   onToggleFileBrowser?: () => void;
@@ -87,16 +112,26 @@ interface GuacamoleToolbarProps {
   floating?: boolean;
   /** Ends the session and leaves a Reconnect card. */
   onDisconnect?: () => void;
-  /** Handed to "remote-desktop.toolbar" actions (the share button). */
+  /** Opens the Share dialog, when this session can be shared. */
+  onShare?: () => void;
+  /** Handed to "remote-desktop.toolbar" actions. */
   slotContext?: RemoteDesktopToolbarContext;
+  /** What the session itself says about its recording. */
+  recordingState?: SessionRecording | null;
+  /** Names a saved screenshot. */
+  host?: string;
+  /** A screenshot is a copy or a download, so it follows those limits. */
+  limits?: Pick<SessionLimits, "copy" | "download">;
 }
+
+const NO_LIMITS = { copy: true, download: true };
 
 /** What a "remote-desktop.toolbar" action is invoked with. */
 interface RemoteDesktopToolbarContext {
   hostId: number;
   /** The engine's connection id, once the session is up. */
   sessionId: string | null;
-  protocol: "rdp" | "vnc" | "ard" | "telnet";
+  protocol: ToolbarProtocol;
   tabInstanceId?: string;
   /** The backend the session runs on. */
   origin?: "local" | "remote";
@@ -121,6 +156,8 @@ interface Entry {
   /** Only the icon on the bar, even with labels on. */
   iconOnly?: boolean;
   checked?: boolean;
+  /** One choice of several, so the menu closes on it. */
+  choice?: boolean;
   children?: Entry[];
   run?: () => void;
   /** Runs on pointer down, so the phone keyboard keeps the focus. */
@@ -150,6 +187,9 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
   protocol,
   settings = DEFAULT_TOOLBAR_SETTINGS,
   touchMode,
+  displays,
+  monitorWindows,
+  copiedFiles,
   hasFilesystem = false,
   fileBrowserOpen = false,
   onToggleFileBrowser,
@@ -164,7 +204,11 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
   onToggleFullscreen,
   floating = false,
   onDisconnect,
+  onShare,
   slotContext,
+  recordingState,
+  host = "",
+  limits = NO_LIMITS,
 }) => {
   const { t } = useTranslation();
   const meta = metaKeyLabels(
@@ -174,16 +218,34 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
   const confirm = useConfirm();
   const recording = useSessionRecording(
     slotContext?.origin === "remote" ? null : slotContext?.sessionId,
+    recordingState,
   );
   const { latched, sendKey, sendCombo, toggleLatch, releaseLatched } =
     useStickyKeys(displayRef);
 
+  const monitors = displays?.list ?? [];
+  const windowed = useMonitorWindows(monitorWindows);
+  const phone = useIsMobile();
+  // A phone shows one window at a time.
+  const canOpenMonitors =
+    !viewOnly &&
+    !phone &&
+    !!windowed.choices &&
+    (windowed.choices.length > 0 || windowed.canAdd);
+  const copiedCount = copiedFiles ? fileCount(copiedFiles) : 0;
+
   const fitsSession = (item: ToolbarItemInfo) => {
+    // The stream page takes its own input, so no button here can reach it.
+    if (protocol === "moonlight") return false;
     if (item.protocols && !item.protocols.includes(protocol)) return false;
     if (item.id === "files") return hasFilesystem && !!onToggleFileBrowser;
+    if (item.id === "monitors") return monitors.length > 1 || canOpenMonitors;
+    if (item.id === "copiedFiles") return copiedCount > 0;
     if (item.id === "viewOnly") return !!onToggleViewOnly;
     if (item.id === "paste") return !viewOnly;
+    if (item.id === "screenshot") return limits.copy || limits.download;
     if (item.id === "record") return recording.available;
+    if (item.id === SHARE_ITEM) return !!onShare;
     if (item.id === "touchMode")
       return touchMode != null && !!onTouchModeChange;
     if (item.id === "softKeyboard") return touchMode != null;
@@ -198,12 +260,18 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
       settings.buttons,
       protocol,
       hasFilesystem,
+      monitors.length,
+      canOpenMonitors,
+      copiedCount,
       onToggleFileBrowser,
       onToggleViewOnly,
       viewOnly,
       touchMode,
       onTouchModeChange,
       recording.available,
+      onShare,
+      limits.copy,
+      limits.download,
     ],
   );
 
@@ -246,12 +314,82 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
     void (async () => {
       try {
         const text = await readFromClipboard();
-        if (!text) throw new Error();
-        if (displayRef.current === display) display.paste(text);
+        const picture = text ? null : await readImageFromClipboard();
+        if (!text && !picture) throw new Error();
+        if (displayRef.current !== display) return;
+        display.paste({ ...NOTHING, text, picture });
       } catch {
         toast.error(t("remoteDesktop.toolbar.pasteUnavailable"));
       }
     })();
+  };
+
+  const bringFiles = async (copied: CopiedFiles) => {
+    const display = displayRef.current;
+    if (!display) return;
+    const where = await bringCopiedFiles(copied, display.readCopied(copied));
+    if (where === "clipboard") {
+      toast.success(t("remoteDesktop.clipboard.filesHere"));
+    }
+  };
+
+  const addMonitor = (choice?: MonitorChoice) => {
+    if (monitorWindows?.add(choice)) return;
+    toast.error(t("remoteDesktop.monitors.blocked"));
+  };
+  const windowEntries = (): Entry[] => [
+    ...(windowed.choices ?? []).map((choice): Entry => {
+      const { key, number, width, height, id } = choice;
+      const isOpen = id !== undefined;
+      return {
+        key,
+        label: `${t(
+          isOpen
+            ? "remoteDesktop.toolbar.monitor"
+            : "remoteDesktop.monitors.screen",
+          { number },
+        )} | ${width}x${height}`,
+        checked: isOpen,
+        choice: true,
+        run: () => (isOpen ? monitorWindows?.close(id) : addMonitor(choice)),
+      };
+    }),
+    ...(windowed.canAdd
+      ? [
+          {
+            key: "addMonitor",
+            label: t("remoteDesktop.monitors.add"),
+            icon: PlusIcon,
+            run: () => addMonitor(),
+          },
+        ]
+      : []),
+  ];
+
+  const saveScreenshot = async () => {
+    const picture = displayRef.current?.picture();
+    if (!picture) return;
+    try {
+      await savePicture(picture, host);
+    } catch {
+      toast.error(t("remoteDesktop.toolbar.screenshotFailed"));
+    }
+  };
+
+  const copyScreenshot = async () => {
+    const picture = displayRef.current?.picture();
+    if (!picture) return;
+    if (await copyImageToClipboard(pictureBlob(picture))) {
+      toast.success(t("remoteDesktop.toolbar.screenshotCopied"));
+      return;
+    }
+    toast.error(
+      t(
+        window.isSecureContext
+          ? "remoteDesktop.toolbar.screenshotFailed"
+          : "remoteDesktop.toolbar.screenshotNeedsHttps",
+      ),
+    );
   };
 
   const combo =
@@ -281,8 +419,56 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
           checked: fileBrowserOpen,
           run: () => onToggleFileBrowser?.(),
         });
+      case "copiedFiles":
+        return one({
+          label: t(
+            desktopBridge()?.copyTempFiles
+              ? "remoteDesktop.clipboard.copyFiles"
+              : "remoteDesktop.clipboard.downloadFiles",
+            { count: copiedCount },
+          ),
+          run: () => {
+            if (copiedFiles) void bringFiles(copiedFiles);
+          },
+        });
+      case "monitors":
+        if (canOpenMonitors) return one({ children: windowEntries() });
+        return one({
+          children: monitors.map((monitor, position) => ({
+            key: `monitor-${monitor.index}`,
+            label: `${t("remoteDesktop.toolbar.monitor", {
+              number: position + 1,
+            })} | ${monitor.width}x${monitor.height}`,
+            checked: monitor.index === displays?.current,
+            choice: true,
+            run: () => displayRef.current?.selectDisplay(monitor.index),
+          })),
+        });
       case "paste":
         return one({ run: paste });
+      case "screenshot":
+        return one({
+          children: [
+            ...(limits.download
+              ? [
+                  {
+                    key: "screenshotSave",
+                    label: t("remoteDesktop.toolbar.screenshotSave"),
+                    run: () => void saveScreenshot(),
+                  },
+                ]
+              : []),
+            ...(limits.copy
+              ? [
+                  {
+                    key: "screenshotCopy",
+                    label: t("remoteDesktop.toolbar.screenshotCopy"),
+                    run: () => void copyScreenshot(),
+                  },
+                ]
+              : []),
+          ],
+        });
       case "logoff":
         return one({ run: () => void signOut() });
       case "record":
@@ -297,6 +483,8 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
           checked: recording.recording,
           run: () => void toggleRecording(),
         });
+      case SHARE_ITEM:
+        return one({ run: onShare });
       case "touchMode": {
         const touch = touchMode === "touchscreen";
         return one({
@@ -425,10 +613,22 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
   const menuSide = floating || settings.position === "top" ? "bottom" : "top";
 
   const menuItem = (entry: Entry): React.ReactNode => {
+    if (entry.children && phone) {
+      // The menu fills a phone, so a submenu would open off the screen.
+      return (
+        <React.Fragment key={entry.key}>
+          <DropdownMenuLabel>{entry.label}</DropdownMenuLabel>
+          {entry.children.map(menuItem)}
+        </React.Fragment>
+      );
+    }
     if (entry.children) {
       return (
         <DropdownMenuSub key={entry.key}>
-          <DropdownMenuSubTrigger>{entry.label}</DropdownMenuSubTrigger>
+          <DropdownMenuSubTrigger>
+            {entry.icon && <entry.icon />}
+            {entry.label}
+          </DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
             {entry.children.map(menuItem)}
           </DropdownMenuSubContent>
@@ -441,7 +641,7 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
           key={entry.key}
           checked={entry.checked}
           onSelect={(event) => {
-            event.preventDefault();
+            if (!entry.choice) event.preventDefault();
             entry.run?.();
           }}
         >
@@ -468,12 +668,13 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
           ? (entry.cap ?? entry.label)
           : null;
     const tip = entry.title ?? entry.label;
+    const isWide = !!text || !!entry.children;
     const button = (
       <Button
         key={entry.key}
         type="button"
-        size={text ? "normal" : "icon"}
-        className={text ? "px-2" : undefined}
+        size={isWide ? "normal" : "icon"}
+        className={isWide ? "px-2" : undefined}
         aria-label={tip}
         aria-pressed={entry.children ? undefined : entry.checked}
         onPointerDown={
@@ -588,7 +789,7 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
       if (frame != null) window.cancelAnimationFrame(frame);
       observer?.disconnect();
     };
-  }, [items, settings.labels, t, zoom, latched, meta.short]);
+  }, [items, settings.labels, t, zoom, latched, meta.short, copiedCount]);
 
   const fit = layout.fit ?? items.length;
   const shown = items.slice(0, fit);
@@ -672,7 +873,7 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
                 {t("remoteDesktop.toolbar.qualityLow")}
               </DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
-            {protocol === "rdp" && (
+            {(protocol === "rdp" || protocol === "rustdesk") && (
               <>
                 <DropdownMenuSeparator />
                 <DropdownMenuCheckboxItem

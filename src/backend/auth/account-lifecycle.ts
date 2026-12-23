@@ -5,9 +5,9 @@
 
 import { createCurrentUserRepository } from "../database/repositories/factory.js";
 import type { UserRecord } from "../database/repositories/user-repository.js";
-import { AuthManager } from "../utils/auth-manager.js";
-import { DatabaseSaveTrigger } from "../utils/database-save-trigger.js";
-import { PermissionManager } from "../utils/permission-manager.js";
+import { AuthManager } from "./auth-manager.js";
+import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
+import { PermissionManager } from "../rbac/permission-manager.js";
 
 export type AccountErrorCode =
   "not_found" | "last_admin" | "username_taken" | "email_taken" | "invalid";

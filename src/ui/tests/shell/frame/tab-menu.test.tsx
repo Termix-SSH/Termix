@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+} from "@testing-library/react";
 import type { Host, Tab } from "@/types/ui-types";
 import type { SplitSummary } from "@/shell/split/split-tabs";
 import { DropdownMenu, DropdownMenuContent } from "@/components/dropdown-menu";
@@ -12,6 +19,10 @@ const m = vi.hoisted(() => ({
   reconnectAll: vi.fn(),
   refresh: vi.fn(),
   close: vi.fn(),
+  setGroup: vi.fn(),
+  moveToWindow: vi.fn(),
+  isMobile: false,
+  list: [] as unknown[],
 }));
 
 vi.mock("@/app-api", async (importOriginal) => ({
@@ -27,11 +38,15 @@ vi.mock("@/shell/tab-registry", async (importOriginal) => ({
 }));
 vi.mock("@/shell/controller/ShellControllerProvider", () => ({
   useShellController: () => ({
+    isMobile: m.isMobile,
     tabs: {
+      moveToWindow: m.moveToWindow,
       refresh: m.refresh,
       reconnectAll: m.reconnectAll,
       close: m.close,
       handleFor: () => undefined,
+      setGroup: m.setGroup,
+      list: m.list,
     },
     hosts: { list: m.hosts, edit: m.edit },
     split: { handleAction: m.handleAction, summaries: m.summaries },
@@ -39,12 +54,15 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
 }));
 
 import { TabMenuItems } from "@/shell/frame/TabMenu";
+import { askGroupName, useGroupNaming } from "@/shell/tab-groups";
 
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
   m.hosts = [];
   m.summaries = [];
+  m.list = [];
+  m.isMobile = false;
 });
 
 const host = { id: "7", name: "web-01" } as unknown as Host;
@@ -70,6 +88,30 @@ describe("tab menu", () => {
       { id: "p2", index: 2, tabId: null, label: null },
     ],
   };
+
+  it("moves a connected terminal to its own window, not on a phone", () => {
+    const connected = {
+      ...terminal,
+      terminalRef: {
+        current: {
+          getShareTarget: () => ({ hostId: 7, sessionId: "s-1" }),
+        },
+      },
+    } as unknown as Tab;
+    menu(connected);
+    fireEvent.click(screen.getByText("nav.moveToWindow"));
+    expect(m.moveToWindow).toHaveBeenCalledWith("terminal-1");
+    cleanup();
+
+    m.isMobile = true;
+    menu(connected);
+    expect(screen.queryByText("nav.moveToWindow")).toBeNull();
+    cleanup();
+
+    m.isMobile = false;
+    menu(terminal);
+    expect(screen.queryByText("nav.moveToWindow")).toBeNull();
+  });
 
   it("splits the tab right or down", () => {
     menu(terminal);
@@ -158,5 +200,34 @@ describe("tab menu", () => {
     expect(screen.queryByText("nav.renameTab")).toBeNull();
     fireEvent.click(screen.getByText("nav.close"));
     expect(m.close).toHaveBeenCalledWith("terminal-1");
+  });
+});
+
+describe("tab groups in the tab menu", () => {
+  const open = () =>
+    fireEvent.keyDown(screen.getByText("nav.tabGroup"), { key: "ArrowRight" });
+
+  it("moves a tab to a group that is open, or out of its own", () => {
+    m.list = [{ ...terminal, id: "other", group: "prod" }];
+    menu(terminal);
+    open();
+    expect(screen.queryByText("nav.noGroup")).toBeNull();
+    fireEvent.click(screen.getByText("prod"));
+    expect(m.setGroup).toHaveBeenCalledWith("terminal-1", "prod");
+
+    cleanup();
+    menu({ ...terminal, group: "prod" });
+    open();
+    fireEvent.click(screen.getByText("nav.noGroup"));
+    expect(m.setGroup).toHaveBeenLastCalledWith("terminal-1", null);
+  });
+
+  it("asks for the name of a new group", async () => {
+    const { result } = renderHook(() => useGroupNaming());
+    menu(terminal);
+    open();
+    act(() => void fireEvent.click(screen.getByText("nav.newGroup")));
+    expect(result.current).toBe("terminal-1");
+    act(() => askGroupName(null));
   });
 });

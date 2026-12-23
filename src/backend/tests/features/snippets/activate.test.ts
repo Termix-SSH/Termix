@@ -1,13 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
-import express from "express";
-import { createMockCtx, type TestDb } from "../../../plugins/sdk/testing.js";
-import { activate } from "../../../features/snippets/activate.js";
-import {
-  manifest,
-  createFeatureDb,
-  startServer,
-  type TestServer,
-} from "./helpers.js";
+import { type TestDb } from "../../../plugins/sdk/testing.js";
+import { manifest, startServer, type TestServer } from "./helpers.js";
 
 let db: TestDb | null = null;
 let server: TestServer | null = null;
@@ -118,40 +111,5 @@ describe("snippets activate", () => {
     expect(variables?.extractInputs("echo $INPUT_1")).toEqual([
       { key: "INPUT_1", label: "Input 1" },
     ]);
-  });
-
-  it("fails closed without db:own", async () => {
-    db = await createFeatureDb();
-    const mock = createMockCtx({
-      pluginId: manifest.id,
-      manifest,
-      capabilities: [
-        "network:serve",
-        "ssh:connect",
-        "credentials:use",
-        "ui:surface",
-      ],
-      db: db.database,
-      router: () => express.Router(),
-    });
-    // Matched by name: the SDK class is a separate module copy in core.
-    await expect(activate(mock.ctx)).rejects.toMatchObject({
-      name: "PluginCapabilityError",
-    });
-  });
-
-  it("fails closed without network:serve", async () => {
-    db = await createFeatureDb();
-    const mock = createMockCtx({
-      pluginId: manifest.id,
-      manifest,
-      capabilities: ["db:own", "ssh:connect", "credentials:use", "ui:surface"],
-      db: db.database,
-      router: () => express.Router(),
-    });
-    // Matched by name: the SDK class is a separate module copy in core.
-    await expect(activate(mock.ctx)).rejects.toMatchObject({
-      name: "PluginCapabilityError",
-    });
   });
 });

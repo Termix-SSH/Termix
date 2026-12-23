@@ -1,3 +1,4 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -13,15 +14,9 @@ import {
   type AfterUpdateView,
   type OldPluginEntry,
 } from "@/api/plugins-after-update-api";
+import { anyErrorMessage } from "@/lib/error-message";
 
 const POLL_MS = 15_000;
-
-function errorText(error: unknown): string {
-  const data = (error as { response?: { data?: { error?: unknown } } })
-    ?.response?.data;
-  if (typeof data?.error === "string") return data.error;
-  return error instanceof Error ? error.message : String(error);
-}
 
 /**
  * The plugins an older Termix shipped, after the update. Null until loaded,
@@ -46,8 +41,7 @@ export function useAfterUpdate(enabled: boolean) {
   const waiting = !!view?.plugins.some((p) => p.status === "waiting");
   useEffect(() => {
     if (!enabled || !waiting) return;
-    const timer = setInterval(() => void reload(), POLL_MS);
-    return () => clearInterval(timer);
+    return runVisibleInterval(() => void reload(), POLL_MS);
   }, [enabled, waiting, reload]);
   return { view, loaded, reload };
 }
@@ -99,7 +93,7 @@ export function AfterUpdateSection({
       toast.error(
         t("plugins.manager.afterUpdate.restoreFailed", {
           name: entry.name,
-          error: errorText(error),
+          error: anyErrorMessage(error),
         }),
       );
     } finally {
@@ -116,7 +110,7 @@ export function AfterUpdateSection({
     } catch (error) {
       toast.error(
         t("plugins.manager.afterUpdate.fileFailed", {
-          error: errorText(error),
+          error: anyErrorMessage(error),
         }),
       );
     } finally {

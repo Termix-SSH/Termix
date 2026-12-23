@@ -1,3 +1,4 @@
+import { hostsChanged } from "@/lib/change-events";
 import type { SSHHost, SSHFolder } from "@/types/index";
 import type { ServerStatus } from "@/main-axios";
 import { SYNC_CHANGED_EVENT } from "./sync-events";
@@ -21,12 +22,7 @@ function bindInvalidationListeners(): void {
   if (listenersBound || typeof window === "undefined") return;
   listenersBound = true;
 
-  const invalidateHosts = () => {
-    hostsCache.invalidate();
-  };
-
-  window.addEventListener("ssh-hosts:changed", invalidateHosts);
-  window.addEventListener("hosts:refresh", invalidateHosts);
+  hostsChanged.subscribe(() => hostsCache.invalidate());
 
   // A finished sync pass may have changed hosts and their statuses.
   window.addEventListener(SYNC_CHANGED_EVENT, () => {

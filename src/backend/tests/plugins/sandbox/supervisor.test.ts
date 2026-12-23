@@ -23,7 +23,7 @@ vi.mock("../../../plugins/permissions.js", () => ({
 }));
 
 const logged = vi.hoisted(() => [] as { text: string; meta: unknown }[]);
-vi.mock("../../../utils/logger.js", () => {
+vi.mock("../../../logging/logger.js", () => {
   const record = (text: string, a?: unknown, b?: unknown) =>
     logged.push({ text, meta: b ?? a });
   return {
@@ -279,6 +279,38 @@ describe("plugin process fence", () => {
       dataDir: null,
     });
     expect(fs.existsSync(path.join(work, "escape.txt"))).toBe(false);
+  }, 30_000);
+
+  it("starts a plugin when a folder above it is a link", async () => {
+    const real = plugin(
+      "linked",
+      `export async function activate(ctx) { await ctx.report("up"); }`,
+    );
+    const link = path.join(work, "plugins-link");
+    fs.symlinkSync(path.dirname(real.dir), link, "junction");
+    let result: unknown;
+    const supervisor = new SandboxSupervisor(config());
+    try {
+      await supervisor.register(
+        spec(
+          "linked",
+          {
+            dir: path.join(link, "linked"),
+            entry: path.join(link, "linked", "backend.js"),
+          },
+          {
+            sandbox: { alwaysOn: true },
+            report: (value) => {
+              result = value;
+            },
+          },
+        ),
+      );
+    } finally {
+      await supervisor.shutdown();
+      fs.unlinkSync(link);
+    }
+    expect(result).toBe("up");
   }, 30_000);
 
   it("may still signal a process it started itself", async () => {
@@ -871,7 +903,8 @@ export async function deactivate() {
       spawn: async (request) => {
         const child = await real.spawn(request);
         const entry = { exited: false };
-        children.push(entry);
+        // The spawner is shared, so a late restart of another plugin lands here.
+        if (request.pluginId === "broken") children.push(entry);
         child.onExit(() => {
           entry.exited = true;
         });

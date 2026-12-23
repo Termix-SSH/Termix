@@ -14,8 +14,8 @@ import {
   type ThemeFile,
   type ThemeFileError,
 } from "../../ui/theme/theme-file.js";
-import { safeOutboundFetch } from "../utils/safe-outbound-fetch.js";
-import { pluginLogger } from "../utils/logger.js";
+import { safeOutboundFetch } from "../network/safe-outbound-fetch.js";
+import { pluginLogger } from "../logging/logger.js";
 import { fetchFollowing, readLimited } from "./registry-index.js";
 
 const THEMES_INDEX_URL =

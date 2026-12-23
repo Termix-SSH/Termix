@@ -9,9 +9,9 @@ import {
   createCurrentUserRepository,
 } from "../database/repositories/factory.js";
 import type { HostResolutionHostRecord } from "../database/repositories/host-resolution-repository.js";
-import { logAudit } from "../utils/audit-logger.js";
-import { logger } from "../utils/logger.js";
-import { resolveRecipientSharedHostAuthentication } from "../utils/shared-host-auth-resolver.js";
+import { logAudit } from "../audit/audit-logger.js";
+import { logger } from "../logging/logger.js";
+import { resolveRecipientSharedHostAuthentication } from "../rbac/shared-host-auth-resolver.js";
 import {
   pickResolvedPassword,
   pickResolvedUsername,
@@ -75,7 +75,7 @@ export async function resolveHostOrigin(
   connectionOrigin: "local" | "remote" | null;
   localOnly: boolean;
 } | null> {
-  const { PermissionManager } = await import("../utils/permission-manager.js");
+  const { PermissionManager } = await import("../rbac/permission-manager.js");
   const access = await PermissionManager.getInstance().canAccessHost(
     userId,
     hostId,
@@ -101,7 +101,7 @@ export async function resolveHostById(
   userId: string,
   options: ResolveHostOptions = {},
 ): Promise<SSHHost | null> {
-  const { PermissionManager } = await import("../utils/permission-manager.js");
+  const { PermissionManager } = await import("../rbac/permission-manager.js");
   const access = await PermissionManager.getInstance().canAccessHost(
     userId,
     hostId,
@@ -268,7 +268,7 @@ export async function resolveHostById(
   // only read their host settings from here.
   try {
     const { loadHostPluginSettings } =
-      await import("../database/routes/host-plugin-settings.js");
+      await import("./host-plugin-settings.js");
     const settings = (await loadHostPluginSettings([hostId])).get(hostId);
     if (settings) host.pluginSettings = settings;
   } catch (e) {

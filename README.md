@@ -39,7 +39,7 @@ Termix is a free and open source server management app you host yourself. Think 
 
 - SSH into them, split the screen, and run the same command on a bunch of hosts at once
 - Browse, edit and move files, even straight from one server to another
-- Open remote desktop sessions over RDP or VNC right in the browser
+- Open remote desktop sessions over RDP, VNC, RustDesk or Moonlight right in the browser
 - Manage Docker containers and compose stacks
 - Set up SSH tunnels and keep an eye on CPU, memory and disk, with alerts when something goes down
 - Share hosts with your team, with users, roles and SSO
@@ -86,18 +86,40 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 
 ## Features
 
+- Hosts in folders and smart folders with tags and your own fields, edited many at once and shared to another device by QR code
+- A trash for deleted hosts and credentials, and a clear choice when two people edit the same one
 - SSH terminal with split screen, snippets, macros, history and typing to many hosts at once
-- File manager over SFTP, FTP, WebDAV and SMB, with an editor
-- Remote desktop over RDP, VNC and Telnet right in the browser
-- Docker containers, images, volumes, networks and stacks
-- SSH tunnels, host stats, online status and alerts
+- Marks for each command with its exit code, and a notification when a long one ends
+- Tabs you can reopen, group, color by host and move into their own window
+- Local shells in the desktop app, with PowerShell, WSL, Git Bash and your own
+- A desktop app lock with a PIN, Touch ID or Windows Hello, and ssh, rdp and vnc links and .rdp files that open in it
+- File manager over SFTP, FTP, WebDAV and SMB, with an editor, search by name or inside files, log following, links, checksums and folder permissions
+- Remote desktop over RDP, VNC, RustDesk, Moonlight and Telnet right in the browser, also through an RD Gateway, with several monitors and copied pictures and files for RDP
+- Web pages of your hosts, like a router, NAS or iDRAC, in a tab through SSH
+- Serial console to routers, switches and boards plugged into your computer
+- Docker and Podman: new and updated containers, images, volumes, networks and stacks
+- SSH tunnels, host stats and online status
+- Alerts by email, chat, webhook or phone push, with maintenance windows, quiet hours, repeats until read and daily or weekly summaries
+- Online history per host, CSV export and charts that compare hosts
+- Wake-on-LAN from a host's menu or before connecting, also through another host
 - Saved credentials and keys, Tailscale SSH, OPKSSH, Warpgate and SSH certificate (Vault, OpenBao, step-ca) logins, and sharing hosts with users and roles
+- A password generator, weak key and reused password warnings, and reminders to change secrets
 - Logins read from 1Password, Bitwarden, KeePass, HashiCorp Vault, OpenBao, Infisical, AWS, Azure or Google Cloud when you connect
-- Sign in with a password, a passkey, SSO (OpenID Connect, SAML, GitHub, Google), LDAP or Active Directory, and two step codes
-- Import from SSH config, Termius, MobaXterm, PuTTY, SecureCRT and mRemoteNG, and backups to S3
+- Sign in with a password, a passkey, SSO (OpenID Connect, SAML, GitHub, Google), LDAP or Active Directory, and two step codes, with rules for passwords, idle time and two-step login, password reset by email and a sign in history
+- An audit log you can filter, export and send to a SIEM
+- A list of trusted server keys with known_hosts import and export, and what each open SSH connection uses
+- Session recording for terminals, serial and remote desktops, with a searchable player and export to text, asciicast or video
+- Live session sharing by link or with a user, to watch or to control
+- Proxmox VE guests imported as hosts and kept in sync, with start, stop and console
+- Hosts imported from AWS, Azure, Google Cloud, Hetzner, DigitalOcean and other clouds and kept in sync
+- Tailscale and Headscale devices imported as hosts and kept in sync
+- A network scan that finds SSH, RDP and VNC machines, from the server or through a host, and adds them
+- Import from SSH config, Termius, MobaXterm, PuTTY, SecureCRT, mRemoteNG, Royal TS, Remmina, Tabby, Asbru and .rdp files, export to an SSH config, and host backups to S3
+- The whole server backed up to one encrypted file, by hand or on a schedule, copied to S3 and restored from the first screen
+- HTTPS certificates from Let's Encrypt for a domain or IP address, renewed on their own
 - Sync between the desktop app and one or more servers, with an offline copy
 - A dashboard you can arrange, dark, light and community themes, and about 30 languages
-- SQLite, PostgreSQL or MySQL
+- SQLite, PostgreSQL or MySQL, and a command to move a server from one to another
 
 <br />
 

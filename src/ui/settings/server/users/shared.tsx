@@ -47,19 +47,6 @@ export function toAdminUser(user: UserInfo): AdminUser {
   };
 }
 
-export function apiErrorMessage(error: unknown, fallback: string): string {
-  return (
-    (error as { response?: { data?: { error?: string } } }).response?.data
-      ?.error || fallback
-  );
-}
-
-export function shortDate(value: string | null | undefined): string | null {
-  if (!value) return null;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString();
-}
-
 /** Saves a file the server sent. */
 export function saveBlob(blob: Blob, name: string): void {
   const url = URL.createObjectURL(blob);

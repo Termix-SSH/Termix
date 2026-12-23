@@ -1,3 +1,4 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { getActiveSessions } from "@/api/open-tabs-api";
 import { useEffect, useMemo, useState } from "react";
 import { appendTile } from "@/components/card-grid/layout";
@@ -13,7 +14,7 @@ import { getCredentials } from "@/api/credentials-api";
 import { isElectron } from "@/lib/electron";
 import { useServerStatus } from "@/lib/ServerStatusContext";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
-import { withLiveHostStatus } from "@/features/classic-layout/sidebar/live-host-status";
+import { withLiveHostStatus } from "@/sidebar/live-host-status";
 import { type Host } from "@/types/ui-types";
 import type { ServerFacts } from "./core-cards";
 import type { GridCard } from "./dashboard-layout";
@@ -171,12 +172,10 @@ export function useDashboardData(isVisible: boolean) {
       return () => {
         mounted = false;
       };
-    const timer = setInterval(() => {
-      if (document.visibilityState !== "hidden") refresh();
-    }, 30000);
+    const stopPolling = runVisibleInterval(() => void refresh(), 30_000);
     return () => {
       mounted = false;
-      clearInterval(timer);
+      stopPolling();
     };
   }, [isVisible]);
 

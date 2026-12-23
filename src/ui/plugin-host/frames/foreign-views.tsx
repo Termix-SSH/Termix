@@ -11,6 +11,7 @@
  * through the shell and never learns who placed it.
  */
 
+import { createListeners } from "@/lib/listeners";
 import {
   memo,
   useEffect,
@@ -115,19 +116,12 @@ interface Consumer {
 }
 
 const consumers = new Map<string, Consumer>();
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 let version = 0;
 
 function emitChange() {
   version += 1;
-  for (const listener of [...listeners]) listener();
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+  listeners.emit();
 }
 
 // A layer's anchor coming or going redraws where the layers sit.
@@ -992,7 +986,7 @@ function Layer({ consumer }: { consumer: Consumer }) {
 /** Runs the lists and draws the layers. Mounted once, beside DataWatchHost. */
 export function ForeignViewHost() {
   useSyncExternalStore(
-    subscribe,
+    listeners.subscribe,
     () => version,
     () => version,
   );

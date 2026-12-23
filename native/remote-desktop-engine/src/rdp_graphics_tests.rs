@@ -10,8 +10,8 @@ use ironrdp_svc::StaticChannelSet;
 #[cfg_attr(not(target_arch = "wasm32"), test)]
 fn graphics_does_not_depend_on_display_control() {
     for enabled in [false, true] {
-        let channels = dynamic_channels(enabled);
-        assert!(channels.has_registered_dvc::<GraphicsPipelineClient>());
+        let channels = dynamic_channels(enabled, None);
+        assert!(channels.has_registered_dvc::<BrowserGraphics>());
         assert_eq!(
             channels.has_registered_dvc::<DisplayControlClient>(),
             enabled
@@ -22,7 +22,7 @@ fn graphics_does_not_depend_on_display_control() {
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
 #[cfg_attr(not(target_arch = "wasm32"), test)]
 fn advertises_only_decodable_non_avc_capabilities() {
-    let mut gfx = GraphicsPipelineClient::new(Box::new(GraphicsHandler), None);
+    let mut gfx = BrowserGraphics::new(None);
     let messages = gfx.start(1).unwrap();
     let encoded = encode_vec(messages[0].as_ref()).unwrap();
     let advertised: GfxPdu = decode(&encoded).unwrap();
@@ -66,7 +66,7 @@ fn test_stage(channels: StaticChannelSet) -> ActiveStage {
 #[cfg_attr(not(target_arch = "wasm32"), test)]
 fn planar_graphics_reaches_session_framebuffer_and_acknowledges_frame() {
     let mut channels = StaticChannelSet::new();
-    channels.insert(dynamic_channels(false));
+    channels.insert(dynamic_channels(false, None));
     channels.attach_channel_id(std::any::TypeId::of::<DrdynvcClient>(), 1004);
     let mut stage = test_stage(channels);
     let mut image = DecodedImage::new(super::PixelFormat::RgbA32, 4, 2);
@@ -82,7 +82,7 @@ fn planar_graphics_reaches_session_framebuffer_and_acknowledges_frame() {
             .iter()
             .any(|r| matches!(r, ActiveStageOutput::ResponseFrame(_)))
     );
-    assert!(stage.get_dvc::<GraphicsPipelineClient>().is_some());
+    assert!(stage.get_dvc::<BrowserGraphics>().is_some());
 
     let rgb: Vec<u8> = (0..8u8).flat_map(|i| [i, 100 + i, 200 + i]).collect();
     let mut encoded = vec![0; 256];
@@ -144,18 +144,15 @@ fn planar_graphics_reaches_session_framebuffer_and_acknowledges_frame() {
     assert!(
         outputs
             .iter()
-            .any(|r| matches!(r, ActiveStageOutput::GraphicsUpdate(_)))
-    );
-    assert!(
-        outputs
-            .iter()
             .any(|r| matches!(r, ActiveStageOutput::ResponseFrame(bytes) if !bytes.is_empty()))
     );
     let expected: Vec<u8> = rgb
         .chunks_exact(3)
         .flat_map(|p| [p[0], p[1], p[2], 255])
         .collect();
-    assert_eq!(image.data(), expected);
+    let graphics = stage.get_dvc::<BrowserGraphics>().unwrap();
+    assert_eq!(graphics.processor().canvas.data, expected);
+    assert!(graphics.processor().events.iter().any(|e| matches!(e, GraphicsEvent::Dirty(_))));
 
     #[cfg(target_arch = "wasm32")]
     {
@@ -197,7 +194,7 @@ fn planar_graphics_reaches_session_framebuffer_and_acknowledges_frame() {
         let Phase::Active(session) = &client.phase else {
             panic!("session closed")
         };
-        assert_eq!(session.image.data(), expected);
+        assert_eq!(session.picture().0, expected);
         assert_eq!(&client.encode_png(0, 0, 4, 2)[1..4], b"PNG");
     }
 }
@@ -207,7 +204,7 @@ fn planar_graphics_reaches_session_framebuffer_and_acknowledges_frame() {
 #[cfg_attr(not(target_arch = "wasm32"), test)]
 fn graphics_channel_can_be_created_again_after_rearming() {
     let mut channels = StaticChannelSet::new();
-    channels.insert(dynamic_channels(false));
+    channels.insert(dynamic_channels(false, None));
     channels.attach_channel_id(std::any::TypeId::of::<DrdynvcClient>(), 1004);
     let mut stage = test_stage(channels);
     let mut image = DecodedImage::new(super::PixelFormat::RgbA32, 4, 2);
@@ -219,14 +216,14 @@ fn graphics_channel_can_be_created_again_after_rearming() {
         .process(&mut image, Action::X224, &server_frame(&create))
         .unwrap();
     let drdynvc = stage.get_svc_processor_mut::<DrdynvcClient>().unwrap();
-    assert!(!drdynvc.has_registered_dvc::<GraphicsPipelineClient>());
+    assert!(!drdynvc.has_registered_dvc::<BrowserGraphics>());
 
-    arm_dynamic_channels(drdynvc, false);
-    assert!(drdynvc.has_registered_dvc::<GraphicsPipelineClient>());
+    arm_dynamic_channels(drdynvc, false, None);
+    assert!(drdynvc.has_registered_dvc::<BrowserGraphics>());
     stage
         .process(&mut image, Action::X224, &server_frame(&create))
         .unwrap();
     let drdynvc = stage.get_svc_processor::<DrdynvcClient>().unwrap();
-    assert!(!drdynvc.has_registered_dvc::<GraphicsPipelineClient>());
-    assert!(stage.get_dvc::<GraphicsPipelineClient>().is_some());
+    assert!(!drdynvc.has_registered_dvc::<BrowserGraphics>());
+    assert!(stage.get_dvc::<BrowserGraphics>().is_some());
 }

@@ -1,15 +1,15 @@
 import type { Express, Request, Response } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { pipeCommandDownload } from "./command-download.js";
 import { contentDisposition } from "./download-routes.js";
 import { execChannel, type SSHSession } from "./session.js";
 import { shellQuote } from "../../../types/shell-quote.js";
 import { trimEnd } from "./trim.js";
+import type { FeatureContext } from "../types.js";
 
 type FolderArchiveFormat = "zip" | "tar.gz";
 
 interface FolderDownloadDeps {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   sshSessions: Record<string, SSHSession>;
   verifySessionOwnership: (session: SSHSession, userId: string) => boolean;
 }

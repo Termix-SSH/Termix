@@ -1,5 +1,7 @@
+import { WidgetLink } from "./widget-link";
+import { getFaviconUrl } from "./favicon";
 import { useTranslation } from "@/app-api";
-import { useRef, useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { AppsIcon, LinkExternalIcon } from "@/components/icons";
 import { registerWidget } from "./WidgetRegistry";
 import type {
@@ -18,15 +20,6 @@ function getAccentColor(): string {
   return tokenColor("accent");
 }
 
-function getFaviconUrl(url: string): string {
-  try {
-    const domain = new URL(url).hostname;
-    return `https://www.google.com/s2/favicons?sz=64&domain_url=${encodeURIComponent(domain)}`;
-  } catch {
-    return "";
-  }
-}
-
 const ICON_SIZE_MAP = { sm: 16, md: 24, lg: 32 };
 
 function ServiceTile({
@@ -41,7 +34,6 @@ function ServiceTile({
   isReadOnly?: boolean;
 }) {
   const [imgFailed, setImgFailed] = useState(false);
-  const mouseDownRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     setImgFailed(false);
@@ -51,56 +43,37 @@ function ServiceTile({
   const imageUrl = item.imageUrl || (item.url ? getFaviconUrl(item.url) : null);
   const imageSrc = useRemoteImage(imageUrl, "/plugins/homepage/image");
 
-  const content = (
-    <div
-      className={`group flex flex-col items-center justify-center gap-1 p-1 w-full h-full overflow-hidden rounded-control ${kit.content} ${kit.lineBox} ${kit.hover}`}
-      style={accentMark(accent)}
-    >
-      {imageSrc && !imgFailed ? (
-        <img
-          src={imageSrc}
-          alt=""
-          style={{ width: iconSize, height: iconSize }}
-          className="object-contain shrink-0"
-          onError={() => setImgFailed(true)}
-        />
-      ) : (
-        <LinkExternalIcon
-          size={iconSize * 0.6}
-          className="text-accent shrink-0"
-        />
-      )}
-      {showLabels && (
-        <span className="text-small font-strong text-fg text-center truncate w-full">
-          {item.label || item.url}
-        </span>
-      )}
-    </div>
-  );
-
-  if (isReadOnly || !item.url) return content;
-
   return (
-    <a
-      href={item.url}
-      target="_blank"
-      rel="noopener noreferrer"
+    <WidgetLink
+      url={item.url}
+      off={isReadOnly}
       className="block w-full h-full no-underline"
-      onMouseDown={(e) => {
-        mouseDownRef.current = { x: e.clientX, y: e.clientY };
-      }}
-      onClick={(e) => {
-        const s = mouseDownRef.current;
-        if (
-          s &&
-          (Math.abs(e.clientX - s.x) > 4 || Math.abs(e.clientY - s.y) > 4)
-        )
-          e.preventDefault();
-        mouseDownRef.current = null;
-      }}
     >
-      {content}
-    </a>
+      <div
+        className={`group flex flex-col items-center justify-center gap-1 p-1 w-full h-full overflow-hidden rounded-control ${kit.content} ${kit.lineBox} ${kit.hover}`}
+        style={accentMark(accent)}
+      >
+        {imageSrc && !imgFailed ? (
+          <img
+            src={imageSrc}
+            alt=""
+            style={{ width: iconSize, height: iconSize }}
+            className="object-contain shrink-0"
+            onError={() => setImgFailed(true)}
+          />
+        ) : (
+          <LinkExternalIcon
+            size={iconSize * 0.6}
+            className="text-accent shrink-0"
+          />
+        )}
+        {showLabels && (
+          <span className="text-small font-strong text-fg text-center truncate w-full">
+            {item.label || item.url}
+          </span>
+        )}
+      </div>
+    </WidgetLink>
   );
 }
 

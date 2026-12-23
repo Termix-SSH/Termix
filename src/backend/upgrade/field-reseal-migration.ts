@@ -16,9 +16,9 @@
 
 import fs from "fs";
 import path from "path";
-import { FieldCrypto } from "../utils/field-crypto.js";
-import { DataCrypto } from "../utils/data-crypto.js";
-import { databaseLogger } from "../utils/logger.js";
+import { FieldCrypto } from "../crypto/field-crypto.js";
+import { DataCrypto } from "../crypto/data-crypto.js";
+import { databaseLogger } from "../logging/logger.js";
 import type {
   ResealRow,
   ResealTable,
@@ -178,7 +178,7 @@ async function runOnce(): Promise<FieldResealResult | null> {
 
   if (result.resealed > 0) {
     const { DatabaseSaveTrigger } =
-      await import("../utils/database-save-trigger.js");
+      await import("../database/database-save-trigger.js");
     await DatabaseSaveTrigger.forceSave("field_reseal");
   }
   if (result.pending === 0) {

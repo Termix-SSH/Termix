@@ -15,7 +15,8 @@ import {
   type AccessReviewRow,
 } from "../../user-admin-api";
 import { Muted, PlaceLoading, SettingRow } from "../../parts";
-import { Pager, saveBlob, shortDate } from "./shared";
+import { shortDate } from "@/lib/format";
+import { Pager, saveBlob } from "./shared";
 
 const PAGE_SIZE = 50;
 const ANY = "any";

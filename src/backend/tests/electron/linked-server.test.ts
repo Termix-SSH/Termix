@@ -15,9 +15,6 @@ const linked = require("../../../../electron/linked-server.cjs") as {
     url: string,
     headers: Record<string, string>,
   ) => string | null;
-  linkedRequestHeaders: (
-    extra?: Record<string, string>,
-  ) => Record<string, string>;
   answerLogin: (
     authInfo: { isProxy?: boolean } | null,
     url: string,
@@ -100,14 +97,6 @@ describe("linked server in Electron main", () => {
     );
     expect(headers.authorization).toBeUndefined();
     expect(headers.Cookie).toBe("a=b; jwt=tok");
-  });
-
-  it("builds main's own request headers with the session", () => {
-    linked.setLinkedServer({ origin: ORIGIN, token: "tok" });
-    expect(linked.linkedRequestHeaders()).toEqual({
-      "X-Electron-App": "true",
-      Authorization: "Bearer tok",
-    });
   });
 
   it("answers basic auth challenges from the linked origin only", () => {
@@ -225,7 +214,7 @@ describe("linked server in Electron main", () => {
   );
 
   it("forgets everything on unlink", () => {
-    linked.setLinkedServer({ origin: ORIGIN, token: "tok" });
+    linked.setLinkedServer({ origin: ORIGIN });
     linked.setLinkedServer(null);
     expect(linked.getLinkedServer()).toBeNull();
     expect(linked.isLinkedOrigin(`${ORIGIN}/`)).toBe(false);

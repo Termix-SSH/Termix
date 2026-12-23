@@ -6,6 +6,12 @@ const m = vi.hoisted(() => ({
   logs: vi.fn(),
   actions: vi.fn(),
   users: vi.fn(),
+  may: vi.fn(),
+  exportLog: vi.fn(),
+  last: vi.fn(),
+  check: vi.fn(),
+  saveFile: vi.fn(),
+  toast: vi.fn(),
 }));
 
 vi.mock("@/api/audit-log-api", () => ({
@@ -13,6 +19,17 @@ vi.mock("@/api/audit-log-api", () => ({
   getAuditLogActions: m.actions,
 }));
 vi.mock("@/api/user-management-api", () => ({ getUserList: m.users }));
+vi.mock("@/api/audit-tools-api", () => ({
+  AUDIT_EXPORT_PERMISSION: "audit-tools.export",
+  exportAuditLog: m.exportLog,
+  getLastAuditCheck: m.last,
+  checkAuditLog: m.check,
+}));
+vi.mock("@/hooks/use-permissions", () => ({
+  usePermissions: () => ({ has: m.may }),
+}));
+vi.mock("@/lib/save-file", () => ({ saveFile: m.saveFile }));
+vi.mock("sonner", () => ({ toast: { error: m.toast } }));
 vi.mock("@/shell/ActionSlot", () => ({ ComponentSlot: () => null }));
 vi.mock("@/components/panel-layout", () => ({
   Facts: ({ children }: { children: ReactNode }) => <span>{children}</span>,
@@ -64,7 +81,21 @@ const entry = (id: number, extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
+const intact = {
+  ok: true,
+  checked: 12,
+  unchained: 0,
+  head: { id: 12, hash: "ab" },
+  checkedAt: "2026-12-01T10:00:00.000Z",
+};
+
 beforeEach(() => {
+  m.may.mockReset().mockReturnValue(false);
+  m.exportLog.mockReset();
+  m.last.mockReset().mockResolvedValue(null);
+  m.check.mockReset().mockResolvedValue(intact);
+  m.saveFile.mockReset();
+  m.toast.mockReset();
   m.logs.mockReset().mockResolvedValue({
     logs: [
       entry(1, {
@@ -150,8 +181,9 @@ describe("AuditLog", () => {
         action: "host_update",
         resourceType: "host",
         success: false,
-        startDate: "2026-12-01T00:00",
-        endDate: "2026-12-02T00:00",
+        // Picked in local time, sent as UTC.
+        startDate: new Date("2026-12-01T00:00").toISOString(),
+        endDate: new Date("2026-12-02T00:00").toISOString(),
         page: 1,
         limit: 50,
       }),
@@ -179,5 +211,93 @@ describe("AuditLog", () => {
     fireEvent.click(screen.getByLabelText("common.refresh"));
     await waitFor(() => expect(m.logs).toHaveBeenCalledTimes(2));
     expect(screen.getByRole("button", { name: "host update" })).toBeTruthy();
+  });
+
+  const pick = async (name: string) => {
+    fireEvent.pointerDown(
+      screen.getByRole("button", { name: "features.audit-tools.export.title" }),
+      { button: 0, ctrlKey: false },
+    );
+    fireEvent.click(await screen.findByRole("menuitem", { name }));
+  };
+
+  it("hides export and the check without the permission", async () => {
+    render(<AuditLog />);
+    await screen.findByRole("button", { name: "host update" });
+    expect(screen.queryByText("features.audit-tools.export.title")).toBeNull();
+    expect(screen.queryByText("features.audit-tools.check.run")).toBeNull();
+    expect(m.last).not.toHaveBeenCalled();
+  });
+
+  it("exports what is filtered now", async () => {
+    m.may.mockImplementation((name) => name === "audit-tools.export");
+    const file = new Blob(["x"]);
+    m.exportLog.mockResolvedValue({ name: "log.csv", file });
+    render(<AuditLog />);
+    await screen.findByRole("button", { name: "host update" });
+    fireEvent.change(screen.getByLabelText("admin.auditLogFilterStatus"), {
+      target: { value: "true" },
+    });
+    await pick("features.audit-tools.export.csv");
+    await waitFor(() =>
+      expect(m.saveFile).toHaveBeenCalledWith("log.csv", file),
+    );
+    expect(m.exportLog).toHaveBeenCalledWith("csv", { success: true });
+
+    m.exportLog.mockRejectedValue(new Error("x"));
+    await pick("features.audit-tools.export.ndjson");
+    await waitFor(() =>
+      expect(m.toast).toHaveBeenCalledWith("features.audit-tools.export.error"),
+    );
+  });
+
+  it("checks the log and saves the newest hash", async () => {
+    m.may.mockReturnValue(true);
+    m.last.mockResolvedValue(intact);
+    render(<AuditLog />);
+    const run = await screen.findByRole("button", {
+      name: "features.audit-tools.check.run",
+    });
+    // Nothing to say about a good check nobody asked for.
+    expect(screen.queryByText("features.audit-tools.check.ok")).toBeNull();
+    fireEvent.click(run);
+    expect(
+      await screen.findByText("features.audit-tools.check.ok"),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByText("features.audit-tools.check.download"));
+    const [name, blob] = m.saveFile.mock.calls[0];
+    expect(name).toBe("termix-audit-hash-12.json");
+    expect(JSON.parse(await (blob as Blob).text())).toEqual({
+      id: 12,
+      hash: "ab",
+      savedAt: "2026-12-01T10:00:00.000Z",
+    });
+
+    m.check.mockRejectedValue(new Error("x"));
+    fireEvent.click(run);
+    await waitFor(() =>
+      expect(m.toast).toHaveBeenCalledWith("features.audit-tools.check.failed"),
+    );
+  });
+
+  it("shows a broken hourly check without a click", async () => {
+    m.may.mockReturnValue(true);
+    m.last.mockResolvedValue({
+      ...intact,
+      ok: false,
+      unchained: 3,
+      head: null,
+      brokenAt: 7,
+      problem: "row_missing",
+    });
+    render(<AuditLog />);
+    expect(
+      await screen.findByText("features.audit-tools.check.broken"),
+    ).toBeTruthy();
+    expect(screen.getByText(/check\.problem\.row_missing/)).toBeTruthy();
+    expect(screen.getByText(/check\.older/)).toBeTruthy();
+    expect(
+      screen.queryByText("features.audit-tools.check.download"),
+    ).toBeNull();
   });
 });

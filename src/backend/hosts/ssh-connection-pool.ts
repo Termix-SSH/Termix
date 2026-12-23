@@ -1,5 +1,7 @@
 import { Client } from "ssh2";
-import { sshLogger } from "../utils/logger.js";
+import { sshLogger } from "../logging/logger.js";
+import { endQuietly } from "../utils/end-quietly.js";
+import { isClientHealthy } from "./client-health.js";
 
 interface PooledConnection {
   client: Client;
@@ -79,22 +81,6 @@ export class SSHConnectionPool {
     this.generations.set(key, (this.generations.get(key) || 0) + 1);
   }
 
-  isConnectionHealthy(client: Client): boolean {
-    try {
-      const sock = (
-        client as unknown as {
-          _sock?: { destroyed?: boolean; writable?: boolean };
-        }
-      )._sock;
-      if (sock && (sock.destroyed || !sock.writable)) {
-        return false;
-      }
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
   private pickAvailableConnection(key: string): {
     connection: PooledConnection | null;
     connections: PooledConnection[];
@@ -109,17 +95,13 @@ export class SSHConnectionPool {
     let removedAny = false;
 
     for (const conn of current) {
-      if (!this.isConnectionHealthy(conn.client)) {
+      if (!isClientHealthy(conn.client)) {
         removedAny = true;
         sshLogger.warn("Removing unhealthy connection from pool", {
           operation: "pool_remove_dead",
           hostKey: key,
         });
-        try {
-          conn.client.end();
-        } catch {
-          // expected
-        }
+        endQuietly(conn.client);
         continue;
       }
       healthy.push(conn);
@@ -155,11 +137,7 @@ export class SSHConnectionPool {
     try {
       const client = await factory();
       if (this.destroyed || (this.generations.get(key) || 0) !== generation) {
-        try {
-          client.end();
-        } catch {
-          // expected
-        }
+        endQuietly(client);
         throw new Error(`SSH connection pool cleared for ${key}`);
       }
       const pooled: PooledConnection = {
@@ -298,7 +276,7 @@ export class SSHConnectionPool {
       pooled.activeChannels -= 1;
     }
     if (
-      !this.isConnectionHealthy(client) ||
+      !isClientHealthy(client) ||
       (pooled.retired && pooled.activeChannels === 0)
     ) {
       this.endConnection(key, client);
@@ -318,16 +296,12 @@ export class SSHConnectionPool {
   discardConnection(key: string, client: Client): void {
     const pooled = this.connections.get(key)?.find((c) => c.client === client);
     if (!pooled) {
-      try {
-        client.end();
-      } catch {
-        // expected
-      }
+      endQuietly(client);
       return;
     }
     if (pooled.activeChannels > 0) pooled.activeChannels -= 1;
     pooled.retired = true;
-    if (pooled.activeChannels === 0 || !this.isConnectionHealthy(client)) {
+    if (pooled.activeChannels === 0 || !isClientHealthy(client)) {
       this.endConnection(key, client);
       return;
     }
@@ -344,11 +318,7 @@ export class SSHConnectionPool {
         this.connections.set(key, filtered);
       }
     }
-    try {
-      client.end();
-    } catch {
-      // expected
-    }
+    endQuietly(client);
     this.wakeWaiter(key);
   }
 
@@ -369,11 +339,7 @@ export class SSHConnectionPool {
     this.invalidatePendingConnections(key);
     const connections = this.connections.get(key) || [];
     for (const conn of connections) {
-      try {
-        conn.client.end();
-      } catch {
-        // expected
-      }
+      endQuietly(conn.client);
     }
     this.connections.delete(key);
     this.rejectWaiters(key, `SSH connection pool cleared for ${key}`);
@@ -388,27 +354,15 @@ export class SSHConnectionPool {
           conn.activeChannels === 0 &&
           now - conn.lastUsed > this.idleMaxAgeMs
         ) {
-          try {
-            conn.client.end();
-          } catch {
-            // expected
-          }
+          endQuietly(conn.client);
           return false;
         }
-        if (!this.isConnectionHealthy(conn.client)) {
-          try {
-            conn.client.end();
-          } catch {
-            // expected
-          }
+        if (!isClientHealthy(conn.client)) {
+          endQuietly(conn.client);
           return false;
         }
-        if (!this.isConnectionHealthy(conn.client)) {
-          try {
-            conn.client.end();
-          } catch {
-            // expected
-          }
+        if (!isClientHealthy(conn.client)) {
+          endQuietly(conn.client);
           return false;
         }
         return true;
@@ -435,11 +389,7 @@ export class SSHConnectionPool {
     }
     for (const connections of this.connections.values()) {
       for (const conn of connections) {
-        try {
-          conn.client.end();
-        } catch {
-          // expected
-        }
+        endQuietly(conn.client);
       }
     }
     this.connections.clear();
@@ -514,12 +464,12 @@ export async function withConnection<T>(
   try {
     return await fn(client);
   } catch (error) {
-    if (!pool.isConnectionHealthy(client) || isTransportError(error)) {
+    if (!isClientHealthy(client) || isTransportError(error)) {
       shouldDiscard = true;
     }
     throw error;
   } finally {
-    if (shouldDiscard || !pool.isConnectionHealthy(client)) {
+    if (shouldDiscard || !isClientHealthy(client)) {
       pool.discardConnection(key, client);
     } else {
       pool.releaseConnection(key, client);

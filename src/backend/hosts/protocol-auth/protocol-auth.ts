@@ -19,7 +19,7 @@ import {
   type HostProtocolAuthRecord,
   type HostProtocolLogin,
 } from "../../database/repositories/host-protocol-auth-repository.js";
-import { DataCrypto } from "../../utils/data-crypto.js";
+import { DataCrypto } from "../../crypto/data-crypto.js";
 import { findUsableCredential } from "../usable-credential.js";
 import {
   isSecretReference,
@@ -607,7 +607,7 @@ export async function resolveRecipientProtocolLogin(
 ): Promise<ResolvedProtocolLogin> {
   const hostId = Number(host.id);
   const { resolveRecipientSharedHostAuthentication } =
-    await import("../../utils/shared-host-auth-resolver.js");
+    await import("../../rbac/shared-host-auth-resolver.js");
   const row = await createCurrentHostProtocolAuthRepository().findRow(
     hostId,
     declared.id,

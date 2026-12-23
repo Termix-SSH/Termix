@@ -11,9 +11,11 @@ import {
   or,
   sql,
 } from "drizzle-orm";
-import type { PluginDatabase } from "../../plugins/sdk/backend.js";
+import { roles, userRoles, users } from "../../database/db/schema.js";
+import type { FeatureDatabase, FeatureTable } from "../types.js";
+import { isNonEmptyString } from "../../utils/values.js";
 
-interface SnippetRecord {
+export interface SnippetRecord {
   id: number;
   userId: string;
   name: string;
@@ -28,7 +30,7 @@ interface SnippetRecord {
   isNote: boolean;
 }
 
-interface SnippetFolderRecord {
+export interface SnippetFolderRecord {
   id: number;
   userId: string;
   name: string;
@@ -99,6 +101,17 @@ interface BulkImportFolderInput {
   icon?: string | null;
 }
 
+export interface SnippetAccessRow {
+  id: number;
+  snippetId: number;
+  userId: string | null;
+  roleId: number | null;
+  grantedBy: string;
+  permissionLevel: string;
+  expiresAt: string | null;
+  createdAt: string;
+}
+
 interface RbacAccessListItem {
   id: number;
   targetType: "user" | "role";
@@ -147,18 +160,6 @@ interface RbacAccessibleSnippet extends RbacVisibleSharedSnippet {
   hostFilter: string | null;
 }
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-// The tables come from ctx.db.define/ctx.db.refs, which the SDK hands back
-// untyped, and the drizzle handle is the server's own. Typed at this module's
-// edge instead.
-type Table = any;
-type Drizzle = any;
-/* eslint-enable @typescript-eslint/no-explicit-any */
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === "string" && value.trim().length > 0;
-}
-
 function toAccessListItem(
   row: Omit<RbacAccessListItem, "targetType">,
 ): RbacAccessListItem {
@@ -173,20 +174,16 @@ export type SnippetRepository = ReturnType<typeof createSnippetRepository>;
  * id rather than relying on `.returning()`.
  */
 export function createSnippetRepository(
-  db: PluginDatabase,
-  snippets: Table,
-  folders: Table,
-  access: Table,
+  db: FeatureDatabase,
+  snippets: FeatureTable<SnippetRecord>,
+  folders: FeatureTable<SnippetFolderRecord>,
+  access: FeatureTable<SnippetAccessRow>,
 ) {
-  const client = () => db.client<Drizzle>();
-  const refs = () =>
-    db.refs<{ users: Table; roles: Table; userRoles: Table }>();
-
   async function findOwnedById(
     userId: string,
     snippetId: number,
   ): Promise<SnippetRecord | null> {
-    const drizzle = await client();
+    const drizzle = db.client();
     const rows = await drizzle
       .select()
       .from(snippets)
@@ -199,7 +196,7 @@ export function createSnippetRepository(
     userId: string,
     name: string,
   ): Promise<SnippetFolderRecord | null> {
-    const drizzle = await client();
+    const drizzle = db.client();
     const rows = await drizzle
       .select()
       .from(folders)
@@ -212,7 +209,7 @@ export function createSnippetRepository(
     userId: string,
     folder: string | null,
   ): Promise<number> {
-    const drizzle = await client();
+    const drizzle = db.client();
     const result = await drizzle
       .select({ maxOrder: sql<number>`MAX(${snippets.order})` })
       .from(snippets)
@@ -239,7 +236,7 @@ export function createSnippetRepository(
     name: string,
     folder: string | null,
   ): Promise<SnippetRecord | null> {
-    const drizzle = await client();
+    const drizzle = db.client();
     const rows = await drizzle
       .select()
       .from(snippets)
@@ -265,7 +262,7 @@ export function createSnippetRepository(
     snippetId: number,
     target: SnippetAccessTarget,
   ) {
-    const drizzle = await client();
+    const drizzle = db.client();
     const rows = await drizzle
       .select()
       .from(access)
@@ -285,7 +282,7 @@ export function createSnippetRepository(
     findOwnedById,
 
     async listFolders(userId: string): Promise<SnippetFolderRecord[]> {
-      const drizzle = await client();
+      const drizzle = db.client();
       return drizzle
         .select()
         .from(folders)
@@ -294,7 +291,7 @@ export function createSnippetRepository(
     },
 
     async listSnippetsForExport(userId: string): Promise<SnippetRecord[]> {
-      const drizzle = await client();
+      const drizzle = db.client();
       return drizzle
         .select()
         .from(snippets)
@@ -302,20 +299,11 @@ export function createSnippetRepository(
         .orderBy(sql`coalesce(${snippets.folder}, '')`, asc(snippets.order));
     },
 
-    async listFoldersForExport(userId: string): Promise<SnippetFolderRecord[]> {
-      const drizzle = await client();
-      return drizzle
-        .select()
-        .from(folders)
-        .where(eq(folders.userId, userId))
-        .orderBy(asc(folders.name));
-    },
-
     async listOwnedSnippetsInFolder(
       userId: string,
       folder: string,
     ): Promise<SnippetRecord[]> {
-      const drizzle = await client();
+      const drizzle = db.client();
       return drizzle
         .select()
         .from(snippets)
@@ -331,7 +319,7 @@ export function createSnippetRepository(
     },
 
     async listOwnedSnippets(userId: string): Promise<SnippetRecord[]> {
-      const drizzle = await client();
+      const drizzle = db.client();
       return drizzle
         .select()
         .from(snippets)
@@ -348,7 +336,7 @@ export function createSnippetRepository(
       userId: string,
       updates: SnippetReorderUpdate[],
     ): Promise<void> {
-      const drizzle = await client();
+      const drizzle = db.client();
       for (const update of updates) {
         const { id, order, folder } = update;
         if (!id || order === undefined) continue;
@@ -378,7 +366,7 @@ export function createSnippetRepository(
           : input.order;
 
       const syncId = randomUUID();
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle.insert(snippets).values({
         syncId,
         userId,
@@ -425,7 +413,7 @@ export function createSnippetRepository(
           : null;
       if (input.isNote !== undefined) updateFields.isNote = input.isNote;
 
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle
         .update(snippets)
         .set(updateFields)
@@ -443,7 +431,7 @@ export function createSnippetRepository(
       const existing = await findOwnedById(userId, snippetId);
       if (!existing) return null;
 
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle
         .delete(snippets)
         .where(and(eq(snippets.id, snippetId), eq(snippets.userId, userId)));
@@ -467,7 +455,7 @@ export function createSnippetRepository(
         errors: [],
       };
 
-      const drizzle = await client();
+      const drizzle = db.client();
       let changed = false;
 
       if (Array.isArray(foldersToImport)) {
@@ -577,7 +565,7 @@ export function createSnippetRepository(
       if (existing) return null;
 
       const syncId = randomUUID();
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle.insert(folders).values({
         syncId,
         userId,
@@ -610,7 +598,7 @@ export function createSnippetRepository(
       if (color !== undefined) updateFields.color = color?.trim() || null;
       if (icon !== undefined) updateFields.icon = icon?.trim() || null;
 
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle
         .update(folders)
         .set(updateFields)
@@ -631,7 +619,7 @@ export function createSnippetRepository(
       const nameExists = await findFolderByName(userId, newName);
       if (nameExists) return { status: "conflict" };
 
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle
         .update(folders)
         .set({ name: newName, updatedAt: sql`CURRENT_TIMESTAMP` })
@@ -650,7 +638,7 @@ export function createSnippetRepository(
       userId: string,
       name: string,
     ): Promise<{ syncId: string | null } | null> {
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle
         .update(snippets)
         .set({ folder: null })
@@ -671,7 +659,7 @@ export function createSnippetRepository(
 
     /** Wipes a user's snippets and folders, for the password-reset data-wipe flow. */
     async deleteByUserId(userId: string): Promise<void> {
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle.delete(snippets).where(eq(snippets.userId, userId));
       await drizzle.delete(folders).where(eq(folders.userId, userId));
       await db.persist();
@@ -680,8 +668,7 @@ export function createSnippetRepository(
     // Sharing (moved from core's RbacAccessRepository)
 
     async listSnippetAccess(snippetId: number): Promise<RbacAccessListItem[]> {
-      const drizzle = await client();
-      const { users, roles } = await refs();
+      const drizzle = db.client();
       const rows = await drizzle
         .select({
           id: access.id,
@@ -711,7 +698,7 @@ export function createSnippetRepository(
       input: UpsertSnippetAccessInput,
     ): Promise<{ id: number; created: boolean }> {
       const existing = await findSnippetAccess(input.snippetId, input);
-      const drizzle = await client();
+      const drizzle = db.client();
 
       if (existing) {
         await drizzle
@@ -742,7 +729,7 @@ export function createSnippetRepository(
       accessId: number,
       snippetId: number,
     ): Promise<void> {
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle
         .delete(access)
         .where(and(eq(access.id, accessId), eq(access.snippetId, snippetId)));
@@ -754,8 +741,7 @@ export function createSnippetRepository(
       roleIds: number[],
       now = new Date().toISOString(),
     ): Promise<RbacSharedSnippet[]> {
-      const drizzle = await client();
-      const { users } = await refs();
+      const drizzle = db.client();
 
       const directShared = await drizzle
         .select({
@@ -780,7 +766,7 @@ export function createSnippetRepository(
 
       if (roleIds.length === 0) return directShared;
 
-      const directIds = new Set(directShared.map((s: { id: number }) => s.id));
+      const directIds = new Set(directShared.map((s) => s.id));
       const roleShared = await drizzle
         .select({
           id: snippets.id,
@@ -804,7 +790,7 @@ export function createSnippetRepository(
 
       return [
         ...directShared,
-        ...roleShared.filter((s: { id: number }) => !directIds.has(s.id)),
+        ...roleShared.filter((s) => !directIds.has(s.id)),
       ];
     },
 
@@ -813,8 +799,7 @@ export function createSnippetRepository(
       roleIds: number[],
       now = new Date().toISOString(),
     ): Promise<RbacVisibleSharedSnippet[]> {
-      const drizzle = await client();
-      const { users } = await refs();
+      const drizzle = db.client();
       return drizzle
         .select({
           id: snippets.id,
@@ -848,8 +833,7 @@ export function createSnippetRepository(
       roleIds: number[],
       now = new Date().toISOString(),
     ): Promise<RbacAccessibleSnippet | null> {
-      const drizzle = await client();
-      const { users } = await refs();
+      const drizzle = db.client();
       const rows = await drizzle
         .select({
           id: snippets.id,
@@ -884,34 +868,33 @@ export function createSnippetRepository(
 
     /** A snippet's sync id, for a host setting that names it over sync. */
     async findSyncIdById(snippetId: number): Promise<string | null> {
-      const drizzle = await client();
+      const drizzle = db.client();
       const rows = await drizzle
         .select({ syncId: snippets.syncId })
         .from(snippets)
         .where(eq(snippets.id, snippetId))
         .limit(1);
-      return (rows[0]?.syncId as string | null | undefined) ?? null;
+      return rows[0]?.syncId ?? null;
     },
 
     async findIdBySyncId(syncId: string): Promise<number | null> {
-      const drizzle = await client();
+      const drizzle = db.client();
       const rows = await drizzle
         .select({ id: snippets.id })
         .from(snippets)
         .where(eq(snippets.syncId, syncId))
         .limit(1);
-      return (rows[0]?.id as number | undefined) ?? null;
+      return rows[0]?.id ?? null;
     },
 
     /** A user's role ids, for the sharing filters above. */
     async listUserRoleIds(userId: string): Promise<number[]> {
-      const drizzle = await client();
-      const { userRoles } = await refs();
+      const drizzle = db.client();
       const rows = await drizzle
         .select({ roleId: userRoles.roleId })
         .from(userRoles)
         .where(eq(userRoles.userId, userId));
-      return rows.map((r: { roleId: number }) => r.roleId);
+      return rows.map((r) => r.roleId);
     },
   };
 }

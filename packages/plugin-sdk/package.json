@@ -129,7 +129,7 @@
     "stable-api.json"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node ../../node_modules/@typescript/native/bin/tsc -p tsconfig.json",
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
@@ -144,10 +144,10 @@
     "@testing-library/react": "^16.3.3",
     "better-sqlite3": "*",
     "drizzle-orm": "*",
-    "i18next": "^26.4.2",
+    "i18next": "^26.4.2 || ^27.0.0",
     "react": "*",
     "react-dom": "^19.2.8",
-    "react-i18next": "^17.0.14",
+    "react-i18next": "^17.0.14 || ^18.0.0",
     "sonner": "^2.0.8",
     "ssh2": "*",
     "vitest": "*"

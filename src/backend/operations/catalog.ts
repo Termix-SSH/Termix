@@ -25,7 +25,7 @@ import {
 import { settingsFor } from "./hosts.js";
 import { getAction } from "./registry.js";
 import { qualifyPermission, type PluginManifest } from "../plugins/manifest.js";
-import { PermissionManager } from "../utils/permission-manager.js";
+import { PermissionManager } from "../rbac/permission-manager.js";
 
 interface CatalogPlugin {
   id: string;

@@ -13,18 +13,18 @@ vi.mock("../../../plugins/permissions.js", () => ({
 }));
 
 import { getActor, runAsActor } from "../../../plugins/actor.js";
+import { isRefusedPath } from "../../../plugins/sandbox/bridge-paths.js";
 import {
-  isRefusedPath,
   ownCookieHeader,
   ownSetCookies,
-  PluginBridge,
   pluginCookiePrefix,
   pluginUrl,
-  scrubSecrets,
   safeHeaders,
   isTermixCredential,
-  validCloseCode,
-} from "../../../plugins/sandbox/bridge.js";
+} from "../../../plugins/sandbox/http-headers.js";
+import { PluginBridge } from "../../../plugins/sandbox/bridge.js";
+import { scrubSecrets } from "../../../plugins/sandbox/bridge-values.js";
+import { validCloseCode } from "../../../plugins/sandbox/calls/sockets.js";
 import type { Transport, Wire } from "../../../plugins/sandbox/rpc.js";
 import { SandboxTokenStore } from "../../../plugins/sandbox/tokens.js";
 

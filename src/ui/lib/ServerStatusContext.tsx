@@ -1,4 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
+import { hostsChanged } from "@/lib/change-events";
 import React, {
   createContext,
   useContext,
@@ -135,18 +136,10 @@ export function ServerStatusProvider({
   }, [isAuthenticated, refreshStatuses, store]);
 
   useEffect(() => {
-    const handleHostsChanged = () => {
+    return hostsChanged.subscribe(() => {
       invalidateServerStatusCache();
       void refreshStatuses();
-    };
-
-    window.addEventListener("ssh-hosts:changed", handleHostsChanged);
-    window.addEventListener("hosts:refresh", handleHostsChanged);
-
-    return () => {
-      window.removeEventListener("ssh-hosts:changed", handleHostsChanged);
-      window.removeEventListener("hosts:refresh", handleHostsChanged);
-    };
+    });
   }, [refreshStatuses]);
 
   const contextValue = useMemo(

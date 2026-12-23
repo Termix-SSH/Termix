@@ -1,3 +1,4 @@
+import { formatBytes } from "@/lib/format";
 import { useRef } from "react";
 import { DownloadIcon, UploadIcon, XIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
@@ -5,17 +6,8 @@ import { Button } from "@/components/button";
 import type { ZmodemState } from "./zmodem-transfer";
 
 import { kit } from "@/components/kit-looks";
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  const units = ["KiB", "MiB", "GiB"];
-  let value = bytes / 1024;
-  let unit = 0;
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024;
-    unit++;
-  }
-  return `${value.toFixed(1)} ${units[unit]}`;
-}
+const sizeText = (bytes: number) =>
+  formatBytes(bytes, { iec: true, digits: 1 });
 
 /** The rz/sz strip over the bottom of the terminal. */
 export function ZmodemBar({
@@ -72,8 +64,8 @@ export function ZmodemBar({
             )}
           </span>
           <span className="font-mono text-fg-dim">
-            {formatBytes(state.done)}
-            {state.total > 0 ? ` / ${formatBytes(state.total)}` : ""}
+            {sizeText(state.done)}
+            {state.total > 0 ? ` / ${sizeText(state.total)}` : ""}
             {percent !== null ? ` | ${percent}%` : ""}
           </span>
         </>

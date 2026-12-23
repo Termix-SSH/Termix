@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import type { FeatureContext } from "../types.js";
+import type { FeatureContext, FeatureTable } from "../types.js";
 
 export interface CredentialRecord {
   id: string;
@@ -16,10 +16,7 @@ export interface CredentialRecord {
   lastUsedAt: string | null;
 }
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-type Table = any;
-type Drizzle = any;
-/* eslint-enable @typescript-eslint/no-explicit-any */
+type Table = FeatureTable<CredentialRecord>;
 
 export type CredentialRepository = ReturnType<
   typeof createCredentialRepository
@@ -29,7 +26,7 @@ export function createCredentialRepository(
   db: FeatureContext["db"],
   table: Table,
 ) {
-  const client = () => db.client<Drizzle>();
+  const client = () => db.client();
 
   return {
     async listByUserId(userId: string): Promise<CredentialRecord[]> {
@@ -46,7 +43,7 @@ export function createCredentialRepository(
         .from(table)
         .where(eq(table.credentialId, credentialId))
         .limit(1);
-      return (rows[0] as CredentialRecord) ?? null;
+      return rows[0] ?? null;
     },
 
     async create(

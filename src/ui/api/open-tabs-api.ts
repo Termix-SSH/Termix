@@ -13,6 +13,7 @@ export interface OpenTabRecord {
   label: string;
   tabOrder: number;
   backendSessionId: string | null;
+  tabGroup?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -63,7 +64,10 @@ export async function deleteOpenTab(instanceId: string): Promise<void> {
 export async function patchOpenTab(
   instanceId: string,
   updates: Partial<
-    Pick<OpenTabRecord, "hostId" | "label" | "tabOrder" | "backendSessionId">
+    Pick<
+      OpenTabRecord,
+      "hostId" | "label" | "tabOrder" | "backendSessionId" | "tabGroup"
+    >
   >,
 ): Promise<void> {
   if (!hasPersistableHostId(updates)) return;

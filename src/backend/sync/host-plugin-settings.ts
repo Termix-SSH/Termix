@@ -12,13 +12,13 @@ import {
   setSetting,
 } from "../plugins/settings.js";
 import { canWriteSettingField } from "../plugins/settings-access.js";
-import { databaseLogger } from "../utils/logger.js";
+import { databaseLogger } from "../logging/logger.js";
 import type { DefaultOverrides } from "../../types/host-defaults.js";
 import {
   hostSettingsPlugins,
   withHostPluginSettings,
   type HostPluginSettings,
-} from "../database/routes/host-plugin-settings.js";
+} from "../hosts/host-plugin-settings.js";
 import {
   deletePendingHostSettings,
   getPendingHostSettings,

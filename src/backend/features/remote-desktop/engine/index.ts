@@ -1,4 +1,3 @@
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -6,22 +5,21 @@ import { Worker } from "node:worker_threads";
 import type { IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
 import { WebSocketServer } from "ws";
-import { mergeSettings } from "./defaults.js";
+import { isEngineProtocol, mergeSettings } from "./defaults.js";
 import { DISPLAY_MAX_PAYLOAD, encode, Status } from "./protocol.js";
 import type { EngineConfig, EngineProtocol } from "./messages.js";
+import { DesktopRecorder } from "./recording.js";
+import { REQUIRED_MESSAGE } from "../../session-recording/policy.js";
 import {
   EngineSession,
   type EngineWorker,
-  type RecordingOptions,
   type UserSocket,
 } from "./session.js";
-import {
-  SHARE_ID_SETTING,
-  VIEW_ONLY_SETTING,
-  type GuacamoleToken,
-} from "../token-service.js";
+import { VIEW_ONLY_SETTING, type GuacamoleToken } from "../token-service.js";
+import type { ShareVisit } from "../../session-sharing/visits.js";
 import type { RemoteSessions } from "../sessions.js";
-import { errorMessage, type RemoteDesktopLogger } from "../log.js";
+import { getErrorMessage } from "../../../utils/error-message.js";
+import { type FeatureLogger } from "../../shared/logger.js";
 
 export type EngineMode = "builtin" | "guacd";
 
@@ -58,8 +56,8 @@ export function rdpDrivePath(
 }
 
 /**
- * A saved host's session id is known when its token is minted, so a collab
- * room can present it before the display connects.
+ * A saved host's session id is known when its token is minted, so its page
+ * can name the session before the display connects.
  */
 export function builtinSessionId(termixConnectId: string): string {
   return `$${termixConnectId}`;
@@ -78,25 +76,20 @@ function engineModule(): Promise<WebAssembly.Module> {
 /** A hostile server can only grow one session's heap this far. */
 export const WORKER_LIMITS = { maxOldGenerationSizeMb: 512 } as const;
 
-export function spawnWorker(wasm: WebAssembly.Module): EngineWorker {
+/** The heap limit is only one part: worker/memory.ts watches the total. */
+export function spawnWorker(
+  wasm: WebAssembly.Module,
+  memoryLimit?: number,
+): EngineWorker {
   return new Worker(new URL("./worker.js", import.meta.url), {
-    workerData: { wasm },
+    workerData: { wasm, memoryLimit },
     resourceLimits: WORKER_LIMITS,
   }) as unknown as EngineWorker;
 }
 
-interface FinishedRecording {
-  recording: NonNullable<GuacamoleToken["recording"]>;
-  file: string;
-}
-
 interface BuiltinEngineDeps {
-  log: RemoteDesktopLogger;
+  log: FeatureLogger;
   sessions: RemoteSessions;
-  /** Where .guac recordings are written. */
-  recordingsDir: () => string;
-  /** Hands a finished recording to the Session Recording plugin. */
-  onRecording: (finished: FinishedRecording) => Promise<void>;
   /** Called when a primary session opens; returns what to release on close. */
   onOpen?: (hostId: number) => () => void;
   spawn?: (wasm: WebAssembly.Module) => EngineWorker;
@@ -108,31 +101,24 @@ interface BuiltinEngineDeps {
  * an EngineSession with its own worker, and browsers still speak the
  * Guacamole protocol to it.
  */
-type ActiveRecording = {
-  meta: NonNullable<GuacamoleToken["recording"]>;
-  options: RecordingOptions;
-};
-
-/** Who opened a session, for the record button. */
-interface SessionInfo {
-  userId: string;
-  hostId: number;
-  protocol: EngineProtocol;
-  settings: Record<string, string>;
-}
-
 type RecordingControl =
-  | { ok: true; recording: boolean; hostId?: number }
+  | { ok: true; recording: boolean; required: boolean }
   | { ok: false; status: number; error: string };
 
+interface LiveSession {
+  session: EngineSession;
+  userId: string;
+  recorder: DesktopRecorder;
+}
+
 export class BuiltinEngine {
-  private readonly live = new Map<string, EngineSession>();
-  private readonly info = new Map<string, SessionInfo>();
-  private readonly recordings = new Map<string, ActiveRecording>();
+  private readonly live = new Map<string, LiveSession>();
   private readonly wss = new WebSocketServer({
     noServer: true,
     maxPayload: DISPLAY_MAX_PAYLOAD,
   });
+
+  private closing = false;
 
   constructor(private readonly deps: BuiltinEngineDeps) {}
 
@@ -145,19 +131,22 @@ export class BuiltinEngine {
     socket: Duplex,
     head: Buffer,
     token: GuacamoleToken,
+    visit: ShareVisit | null = null,
   ): void {
     this.wss.handleUpgrade(request, socket, head, (ws) => {
       // ws closes the socket itself after a bad or oversized frame.
       ws.on("error", () => {});
       const query = new URL(request.url ?? "/", "http://localhost")
         .searchParams;
-      this.open(token, query, ws as unknown as UserSocket).catch((error) => {
-        this.deps.log.error("Failed to open a remote desktop session", {
-          operation: "engine_open_error",
-          error: errorMessage(error),
-        });
-        refuse(ws as unknown as UserSocket, "Could not start the session");
-      });
+      this.open(token, query, ws as unknown as UserSocket, visit).catch(
+        (error) => {
+          this.deps.log.error("Failed to open a remote desktop session", {
+            operation: "engine_open_error",
+            error: getErrorMessage(error),
+          });
+          refuse(ws as unknown as UserSocket, "Could not start the session");
+        },
+      );
     });
   }
 
@@ -165,27 +154,26 @@ export class BuiltinEngine {
     token: GuacamoleToken,
     query: URLSearchParams,
     socket: UserSocket,
+    visit: ShareVisit | null = null,
   ): Promise<EngineSession | null> {
     const join = token.connection.join;
     if (join) {
-      const session = this.live.get(join);
+      const session = this.live.get(join)?.session;
       if (!session) {
+        visit?.left();
         refuse(socket, "The session has ended", Status.RESOURCE_NOT_FOUND);
         return null;
       }
       session.attach(socket, {
         owner: false,
-        readOnly: token.connection.readOnly !== false,
-        shareId:
-          typeof token.connection.settings[SHARE_ID_SETTING] === "string"
-            ? (token.connection.settings[SHARE_ID_SETTING] as string)
-            : null,
+        readOnly: visit?.readOnly ?? token.connection.readOnly !== false,
+        visit,
       });
       return session;
     }
 
-    const protocol = token.connection.type as EngineProtocol | undefined;
-    if (protocol !== "rdp" && protocol !== "vnc" && protocol !== "telnet") {
+    const protocol = token.connection.type;
+    if (!isEngineProtocol(protocol)) {
       refuse(socket, "Unsupported protocol", Status.UNSUPPORTED);
       return null;
     }
@@ -196,16 +184,35 @@ export class BuiltinEngine {
     if (protocol === "rdp" && settings["enable-drive"] === "true" && userId) {
       config.drivePath = rdpDrivePath(userId);
     }
-    const recording = this.recordingFor(token, settings);
+    // Every token names who made it, and they own the recording.
+    const recorder =
+      userId &&
+      (await DesktopRecorder.start({
+        hostId: meta?.hostId ?? null,
+        target: meta?.hostName ?? displayAddress(protocol, settings),
+        userId,
+        protocol: meta?.protocol ?? token.protocol ?? protocol,
+        settings,
+      }));
+    if (!recorder) {
+      refuse(socket, REQUIRED_MESSAGE, Status.CLIENT_FORBIDDEN);
+      return null;
+    }
 
-    const wasm = await (this.deps.module ?? engineModule)();
-    const worker = (this.deps.spawn ?? spawnWorker)(wasm);
+    let worker: EngineWorker;
+    try {
+      const wasm = await (this.deps.module ?? engineModule)();
+      worker = (this.deps.spawn ?? spawnWorker)(wasm);
+    } catch (error) {
+      await recorder.end();
+      throw error;
+    }
     let release: (() => void) | undefined;
     const session = new EngineSession({
       id: meta ? builtinSessionId(meta.termixConnectId) : undefined,
       config,
       worker,
-      recording: recording?.options,
+      recorder,
       viewOnly: token.connection.settings[VIEW_ONLY_SETTING] === "true",
       log: (level, message, logMeta) => {
         const write =
@@ -220,22 +227,19 @@ export class BuiltinEngine {
       },
       onEnd: (ended) => {
         this.live.delete(ended.id);
-        this.info.delete(ended.id);
         if (meta) this.deps.sessions.closed(meta.termixConnectId);
         else release?.();
-        this.saveRecording(ended.id);
+        recorder.end(this.closing ? "stopped" : undefined).catch((error) =>
+          this.deps.log.error("Failed to save a recording", {
+            operation: "engine_recording_end_error",
+            error: getErrorMessage(error),
+          }),
+        );
       },
     });
-    this.live.set(session.id, session);
-    if (recording) this.recordings.set(session.id, recording);
-    if (userId) {
-      this.info.set(session.id, {
-        userId,
-        hostId: meta?.hostId ?? token.recording?.hostId ?? 0,
-        protocol,
-        settings,
-      });
-    }
+    recorder.onState = () => session.showRecording();
+    recorder.onRefused = (message) => session.refuse(message);
+    this.live.set(session.id, { session, userId, recorder });
     if (meta) {
       release = this.deps.onOpen?.(meta.hostId);
       this.deps.sessions.opened(meta, session.id, release ? [release] : []);
@@ -244,59 +248,26 @@ export class BuiltinEngine {
     return session;
   }
 
-  private recordingFor(
-    token: GuacamoleToken,
-    settings: Record<string, string>,
-  ): {
-    meta: NonNullable<GuacamoleToken["recording"]>;
-    options: RecordingOptions;
-  } | null {
-    const recording = token.recording;
-    if (!recording) return null;
-    const dir = path.resolve(this.deps.recordingsDir());
-    const file = path.resolve(dir, recording.path);
-    if (!file.startsWith(`${dir}${path.sep}`)) return null;
-    try {
-      fs.mkdirSync(dir, { recursive: true });
-    } catch (error) {
-      this.deps.log.warn("Could not make the recordings folder", {
-        operation: "engine_recording_dir_error",
-        path: dir,
-        error: errorMessage(error),
-      });
-      return null;
-    }
-    return {
-      meta: recording,
-      options: {
-        file,
-        excludeOutput: settings["recording-exclude-output"] === "true",
-        excludeMouse: settings["recording-exclude-mouse"] === "true",
-        includeKeys: settings["recording-include-keys"] === "true",
-      },
-    };
-  }
-
   /** Whether a built-in engine session is recording right now. */
   isRecordingSession(sessionId: string): boolean {
-    return this.live.get(sessionId)?.isRecording ?? false;
+    return this.live.get(sessionId)?.recorder.state.recording ?? false;
   }
 
   /** Whether a session is recording, for the user who opened it. */
   recordingState(sessionId: string, userId: string): RecordingControl {
-    const session = this.live.get(sessionId);
-    const info = this.info.get(sessionId);
-    if (!session || !info || !info.hostId) {
+    const live = this.live.get(sessionId);
+    if (!live) {
       return { ok: false, status: 404, error: "Session not found" };
     }
-    if (info.userId !== userId) {
+    if (live.userId !== userId) {
       return {
         ok: false,
         status: 403,
         error: "Only the session owner can record",
       };
     }
-    return { ok: true, recording: session.isRecording, hostId: info.hostId };
+    const { recording, required } = live.recorder.state;
+    return { ok: true, recording, required };
   }
 
   /** Starts or stops recording a running session. */
@@ -307,84 +278,46 @@ export class BuiltinEngine {
   ): Promise<RecordingControl> {
     const state = this.recordingState(sessionId, userId);
     if (!state.ok) return state;
-    const session = this.live.get(sessionId)!;
-    const info = this.info.get(sessionId)!;
-    if (!on) {
-      if (session.stopRecording()) this.saveRecording(sessionId);
-      return { ok: true, recording: false };
+    const { recorder, session } = this.live.get(sessionId)!;
+    const done = await recorder.setOn(on, (ready) => session.snapshot(ready));
+    if (done === "required") {
+      return {
+        ok: false,
+        status: 409,
+        error: "Recording is required on this host",
+      };
     }
-    if (session.isRecording) return { ok: true, recording: true };
-
-    const dir = path.resolve(this.deps.recordingsDir());
-    try {
-      fs.mkdirSync(dir, { recursive: true });
-    } catch (error) {
-      this.deps.log.warn("Could not make the recordings folder", {
-        operation: "engine_recording_dir_error",
-        path: dir,
-        error: errorMessage(error),
-      });
-      return { ok: false, status: 500, error: "Could not start recording" };
-    }
-    const name = `${crypto.randomUUID()}.guac`;
-    const active: ActiveRecording = {
-      meta: {
-        hostId: info.hostId,
-        userId: info.userId,
-        protocol: info.protocol,
-        path: name,
-        startedAt: new Date().toISOString(),
-      },
-      options: {
-        file: path.join(dir, name),
-        excludeOutput: info.settings["recording-exclude-output"] === "true",
-        excludeMouse: info.settings["recording-exclude-mouse"] === "true",
-        includeKeys: info.settings["recording-include-keys"] !== "false",
-      },
-    };
-    if (!(await session.startRecording(active.options))) {
+    if (recorder.state.recording !== on) {
       return { ok: false, status: 409, error: "Could not start recording" };
     }
-    this.recordings.set(sessionId, active);
-    return { ok: true, recording: true };
-  }
-
-  /** Hands the session's recording to Session Recording, once. */
-  private saveRecording(sessionId: string): void {
-    const recording = this.recordings.get(sessionId);
-    if (!recording) return;
-    this.recordings.delete(sessionId);
-    this.deps
-      .onRecording({
-        recording: recording.meta,
-        file: recording.options.file,
-      })
-      .catch((error) =>
-        this.deps.log.error("Failed to save a recording", {
-          operation: "engine_recording_persist_error",
-          error: errorMessage(error),
-        }),
-      );
+    return { ok: true, recording: on, required: recorder.state.required };
   }
 
   /** Ends a session and closes everyone watching it. */
   endSession(sessionId: string): boolean {
-    const session = this.live.get(sessionId);
+    const session = this.live.get(sessionId)?.session;
     if (!session) return false;
     session.end();
     return true;
   }
 
-  /** Closes the viewers that joined through one share. */
-  disconnectShare(sessionId: string, shareId: string): number {
-    return this.live.get(sessionId)?.kickShare(shareId) ?? 0;
-  }
-
   close(): void {
-    for (const session of [...this.live.values()]) session.end();
+    this.closing = true;
+    for (const { session } of [...this.live.values()]) session.end();
     this.live.clear();
     this.wss.close();
   }
+}
+
+/** What a session without a saved host is recorded as. */
+function displayAddress(
+  protocol: EngineProtocol,
+  settings: Record<string, string>,
+): string {
+  if (protocol === "rustdesk" && settings["rustdesk-id"]) {
+    return settings["rustdesk-id"];
+  }
+  return `${settings.hostname}:${settings.port}`;
 }
 
 function refuse(

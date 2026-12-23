@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import semver from "semver";
-import { pluginLogger } from "../../utils/logger.js";
+import { pluginLogger } from "../../logging/logger.js";
 import { deactivatePlugin, getPluginRuntime } from "../index.js";
 import type { LoadedPlugin } from "../loader.js";
 import { getPluginDataDir, getUnpackedPluginsDir } from "../paths.js";

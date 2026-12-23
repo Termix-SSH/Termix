@@ -9,6 +9,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import type { PluginLocalPty } from "@termix-ssh/plugin-sdk/backend";
 import { CORE_ONLY_ENV } from "../sandbox/launcher/policy.js";
+import { findLocalShell } from "./local-shells.js";
 
 const CORE_ONLY_ENV_UPPER = new Set(
   [...CORE_ONLY_ENV].map((name) => name.toUpperCase()),
@@ -36,33 +37,6 @@ export function sanitizeChildEnv(
     clean[key] = value;
   }
   return clean;
-}
-
-export function resolveLocalShell(
-  platform: NodeJS.Platform,
-  requestedShell?: string,
-  env: NodeJS.ProcessEnv = process.env,
-  exists: (file: string) => boolean = fs.existsSync,
-): { file: string; args: string[] } {
-  if (platform === "win32") {
-    if (requestedShell === "wsl") return { file: "wsl.exe", args: [] };
-    return {
-      file: env.TERMIX_LOCAL_SHELL || "powershell.exe",
-      args: ["-NoLogo"],
-    };
-  }
-
-  // A SHELL left pointing at an uninstalled shell makes the spawn fail.
-  const fallbacks =
-    platform === "darwin"
-      ? ["/bin/zsh", "/bin/bash", "/bin/sh"]
-      : ["/bin/bash", "/bin/sh"];
-  const usable = (file?: string): file is string =>
-    !!file && (!path.isAbsolute(file) || exists(file));
-  const file =
-    [env.TERMIX_LOCAL_SHELL, env.SHELL, ...fallbacks].find(usable) ||
-    fallbacks[0];
-  return { file, args: ["-l"] };
 }
 
 /**
@@ -98,6 +72,14 @@ export function repairSpawnHelpers(ptyDir: string, fsImpl = fs): number {
     }
   }
   return fixed;
+}
+
+function isDirectory(folder: string): boolean {
+  try {
+    return fs.statSync(folder).isDirectory();
+  } catch {
+    return false;
+  }
 }
 
 interface NodePty {
@@ -152,20 +134,33 @@ export function spawnLocalPty(options?: {
   cols?: number;
   rows?: number;
   shell?: string;
+  /** Extra arguments for PowerShell. Core only, so not in the SDK's types. */
+  powershellArgs?: string[];
 }): PluginLocalPty {
   const pty = loadNodePty();
   const cols = Math.min(MAX_PTY_COLS, Math.max(2, Number(options?.cols) || 80));
   const rows = Math.min(MAX_PTY_ROWS, Math.max(1, Number(options?.rows) || 24));
-  const shellConfig = resolveLocalShell(process.platform, options?.shell);
+  const chosen = findLocalShell(options?.shell);
+
+  // The hook's arguments never replace ones the user gave.
+  const args =
+    /(?:powershell|pwsh)(?:\.exe)?$/i.test(chosen.file) &&
+    !(chosen.custom && chosen.args.length)
+      ? (options?.powershellArgs ?? chosen.args)
+      : chosen.args;
+  const startFolder =
+    chosen.cwd && isDirectory(chosen.cwd) ? chosen.cwd : undefined;
 
   const start = () =>
-    pty.spawn(shellConfig.file, shellConfig.args, {
+    pty.spawn(chosen.file, args, {
       name: "xterm-256color",
       cols,
       rows,
-      cwd: os.homedir(),
+      cwd: startFolder ?? os.homedir(),
       env: {
         ...sanitizeChildEnv(process.env),
+        // Git Bash would otherwise move to the home folder on login.
+        ...(startFolder ? { CHERE_INVOKING: "1" } : {}),
         TERM: "xterm-256color",
         COLORTERM: "truecolor",
       },
@@ -190,7 +185,7 @@ export function spawnLocalPty(options?: {
 
   return {
     pid: child.pid,
-    shell: shellConfig.file,
+    shell: chosen.file,
     write: (data) => {
       if (typeof data === "string" && data.length <= 64 * 1024) {
         child.write(data);

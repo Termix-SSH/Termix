@@ -23,13 +23,13 @@ vi.mock("../../../plugins/sandbox/db-exec.js", () => ({
 import { EventEmitter } from "events";
 import { PassThrough } from "node:stream";
 import { runAsActor } from "../../../plugins/actor.js";
+import { PluginBridge, sandboxLog } from "../../../plugins/sandbox/bridge.js";
 import {
-  PluginBridge,
   SOCKET_TOKEN_MS,
   SOCKET_TOUCH_INTERVAL_MS,
-  sandboxLog,
   socketControl,
-} from "../../../plugins/sandbox/bridge.js";
+} from "../../../plugins/sandbox/calls/sockets.js";
+import { dispatchHttp } from "../../../plugins/sandbox/calls/http.js";
 import type { Transport, Wire } from "../../../plugins/sandbox/rpc.js";
 import { SandboxTokenStore } from "../../../plugins/sandbox/tokens.js";
 
@@ -952,11 +952,7 @@ describe("closing", () => {
         this.body = b;
       },
     };
-    await (
-      h.bridge as unknown as {
-        dispatchHttp: (a: unknown, b: unknown, c: unknown) => Promise<void>;
-      }
-    ).dispatchHttp({}, res, () => {});
+    await dispatchHttp(h.bridge, {} as never, res as never, () => {});
     expect(res.code).toBe(503);
   });
 

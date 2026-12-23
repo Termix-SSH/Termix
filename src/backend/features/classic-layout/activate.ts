@@ -1,5 +1,6 @@
-import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { Request, Response } from "express";
+import { readCoreSetting } from "../../plugins/settings.js";
+import type { FeatureContext } from "../types.js";
 import {
   createBrandingStore,
   parseBrandingAppName,
@@ -14,18 +15,15 @@ import {
 
 const PATCHABLE_FIELDS = ["appName", "tagline", "logo"] as const;
 
-export async function activate(ctx: PluginContext): Promise<void> {
-  const store = createBrandingStore(
-    () => ctx.files.dataDir(),
-    (key) => ctx.settings.readCore(key),
-  );
+export async function activate(ctx: FeatureContext): Promise<void> {
+  const store = createBrandingStore(() => ctx.files.dataDir(), readCoreSetting);
 
   // Core serves the public GET /users/branding from this.
   ctx.registry.provide("classic-layout.brandingProvider", () => store.get());
 
   const defaults = createInterfaceDefaultsStore(() => ctx.files.dataDir());
 
-  const router = ctx.http.router<Router>();
+  const router = ctx.http.router();
   const canBrand = ctx.rbac.require("branding") as never;
   const canSetDefaults = ctx.rbac.require("interface-defaults") as never;
 

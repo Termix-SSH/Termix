@@ -1,0 +1,399 @@
+// The app's one main window, and what its page may do.
+
+const path = require("path");
+const appProtocol = require("./app-protocol.cjs");
+const { closeAction } = require("./app-quit.cjs");
+const {
+  restorePlace,
+  placeOf,
+  MIN_WIDTH,
+  MIN_HEIGHT,
+} = require("./window-place.cjs");
+
+const DEV_APP_ORIGIN = "http://localhost:5173";
+const SESSION_PARTITION = "persist:termix";
+
+// The height of the title bar the app draws itself. The page uses the same
+// number, so the bar and the window controls always line up.
+const TITLE_BAR_HEIGHT = 28;
+
+// The page's own needs: the clipboard, and full screen and the other screens
+// for a remote desktop.
+const PAGE_PERMISSIONS = new Set([
+  "clipboard-read",
+  "clipboard-write",
+  "clipboard-sanitized-write",
+  "fullscreen",
+  "keyboardLock",
+  "window-management",
+]);
+
+/** @type {Partial<Record<NodeJS.Platform, string>>} */
+const PLATFORM_NAMES = { win32: "Windows", darwin: "macOS" };
+
+/** @param {Pick<import("electron").App, "getVersion">} app */
+function desktopUserAgent(app) {
+  const platform = PLATFORM_NAMES[process.platform] ?? "Linux";
+  return `Termix-Desktop/${app.getVersion()} (${platform}; Electron/${process.versions.electron})`;
+}
+
+/**
+ * A web link the user may open in their browser: http(s), no login in it.
+ * @param {string} value
+ */
+function isExternalLinkUrl(value) {
+  try {
+    const url = new URL(value);
+    return (
+      (url.protocol === "http:" || url.protocol === "https:") &&
+      !url.username &&
+      !url.password
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Whether an address is the app's own page.
+ * @param {string} url
+ * @param {boolean} isDev
+ */
+function isOwnPageUrl(url, isDev) {
+  if (!isDev) return appProtocol.isAppUrl(url);
+  try {
+    return new URL(url).origin === DEV_APP_ORIGIN;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * A terminal moved into its own window: the app's page asking for it.
+ * @param {string} value
+ * @param {boolean} isDev
+ */
+function isPopoutUrl(value, isDev) {
+  if (!isOwnPageUrl(value, isDev)) return false;
+  const params = new URL(value).searchParams;
+  return params.get("view") === "terminal" && params.get("popout") === "1";
+}
+
+/**
+ * An extra monitor of a remote desktop: an empty window the page draws in.
+ * The name matches WINDOW_NAME in the page's monitor-windows.ts.
+ * @param {string} url
+ * @param {string | undefined} frameName
+ */
+function isMonitorWindow(url, frameName) {
+  return (
+    url === "about:blank" && /^termix-monitor-[\d-]+$/.test(frameName ?? "")
+  );
+}
+
+/**
+ * The main window while it is open.
+ * @param {Pick<import("./types").AppState, "mainWindow">} state
+ */
+function openWindow({ mainWindow }) {
+  return mainWindow && !mainWindow.isDestroyed() ? mainWindow : null;
+}
+
+/**
+ * Sends to the page, when there is one.
+ * @param {Pick<import("./types").AppState, "mainWindow">} state
+ * @param {string} channel
+ * @param {unknown} value
+ */
+function sendToPage(state, channel, value) {
+  openWindow(state)?.webContents.send(channel, value);
+}
+
+/**
+ * Brings the main window to the front, or the lock window while the app is
+ * locked. False when there is none.
+ * @param {Pick<import("./types").AppState, "mainWindow" | "appLock">} state
+ */
+function showMainWindow(state) {
+  if (state.appLock?.isLocked()) {
+    state.appLock.show();
+    return true;
+  }
+  const window = openWindow(state);
+  if (!window) return false;
+  if (window.isMinimized()) window.restore();
+  window.show();
+  window.focus();
+  return true;
+}
+
+/**
+ * Whether the app-drawn title bar shows in a window. Only the main window
+ * hides the native bar, and in full screen macOS hides the traffic lights,
+ * so the bar goes away there too.
+ * @param {Pick<import("./types").AppState, "mainWindow">} state
+ * @param {import("electron").BrowserWindow | null} window
+ */
+function titleBarVisible(state, window) {
+  return !!window && window === state.mainWindow && !window.isFullScreen();
+}
+
+/**
+ * Any web contents nothing else sets up gets no webviews and no windows.
+ * @param {import("electron").App} app
+ */
+function lockDownWebContents(app) {
+  app.on("web-contents-created", (_event, contents) => {
+    contents.on("will-attach-webview", (event) => event.preventDefault());
+    contents.setWindowOpenHandler(() => ({ action: "deny" }));
+  });
+}
+
+/**
+ * @param {{
+ *   electron: Pick<import("./types").ElectronModule, "app" | "BrowserWindow" | "screen" | "shell">,
+ *   state: import("./types").AppState,
+ *   appRoot: string,
+ *   isDev: boolean,
+ *   desktopSettings: Pick<import("./types").DesktopSettingsStore, "getDesktopSettings" | "saveDesktopSettings">,
+ *   requestHeaders: { attach: (session: import("electron").Session) => void },
+ *   embeddedViews: Pick<import("./types").EmbeddedViews, "destroyAll">,
+ *   links: Pick<import("./types").LinkQueue, "detach">,
+ *   onHidden: () => void,
+ *   log: import("./types").Log,
+ *   platform?: NodeJS.Platform,
+ *   env?: NodeJS.ProcessEnv,
+ * }} deps
+ */
+function createMainWindow({
+  electron: { app, BrowserWindow, screen, shell },
+  state,
+  appRoot,
+  isDev,
+  desktopSettings,
+  requestHeaders,
+  embeddedViews,
+  links,
+  onHidden,
+  log,
+  platform = process.platform,
+  env = process.env,
+}) {
+  const isMac = platform === "darwin";
+
+  function savedPlace() {
+    try {
+      return restorePlace(
+        desktopSettings.getDesktopSettings().windowPlace,
+        screen.getAllDisplays().map((display) => display.workArea),
+      );
+    } catch (error) {
+      log("Could not read the saved window place:", String(error));
+      return null;
+    }
+  }
+
+  /** @param {import("electron").BrowserWindow} window */
+  function onClose(window) {
+    window.on("close", (event) => {
+      try {
+        desktopSettings.saveDesktopSettings({ windowPlace: placeOf(window) });
+      } catch (error) {
+        log("Could not save the window place:", String(error));
+      }
+      const action = closeAction({
+        isQuitting: state.isQuitting,
+        hasTray: !!state.tray && !state.tray.isDestroyed(),
+        platform,
+        env,
+        closeToTray: desktopSettings.getDesktopSettings().closeToTray,
+      });
+      if (action === "quit") {
+        state.isQuitting = true;
+        app.quit();
+      } else if (action === "hide") {
+        event.preventDefault();
+        window.hide();
+        onHidden();
+      }
+    });
+    window.on("closed", () => {
+      // A moved tab's window never outlives the app's own.
+      for (const popout of state.popouts) {
+        if (!popout.isDestroyed()) popout.destroy();
+      }
+      state.popouts.clear();
+      embeddedViews.destroyAll();
+      links.detach();
+      state.mainWindow = null;
+    });
+  }
+
+  const icon = path.join(
+    appRoot,
+    "public",
+    platform === "win32" ? "icon.ico" : "icon.png",
+  );
+  const webPreferences = () => ({
+    nodeIntegration: false,
+    contextIsolation: true,
+    sandbox: true,
+    webSecurity: true,
+    preload: path.join(__dirname, "preload.js"),
+    additionalArguments: [`--termix-backend-port=${state.backendPort}`],
+    partition: SESSION_PARTITION,
+    allowRunningInsecureContent: false,
+    webviewTag: false,
+    offscreen: false,
+  });
+
+  /**
+   * @param {import("electron").WebContents} contents
+   * @param {boolean} popouts whether this page may open windows of its own
+   */
+  function guardNavigation(contents, popouts) {
+    // Links open in the system browser; the only window the app opens of its
+    // own are for a terminal moved out of the main one and extra monitors.
+    contents.setWindowOpenHandler(({ url, frameName }) => {
+      const isMonitor = isMonitorWindow(url, frameName);
+      if (popouts && (isMonitor || isPopoutUrl(url, isDev))) {
+        return {
+          action: "allow",
+          overrideBrowserWindowOptions: {
+            title: "Termix",
+            titleBarStyle: "default",
+            titleBarOverlay: false,
+            autoHideMenuBar: true,
+            minWidth: 400,
+            minHeight: 240,
+            icon,
+            webPreferences: isMonitor
+              ? { ...webPreferences(), preload: undefined }
+              : webPreferences(),
+          },
+        };
+      }
+      if (isExternalLinkUrl(url)) void shell.openExternal(url);
+      return { action: "deny" };
+    });
+    // Frames inside the page (a linked server's login) move on their own.
+    /** @param {import("electron").Event<{ url: string, isMainFrame: boolean }>} event */
+    const stayOnPage = (event) => {
+      if (event.isMainFrame === false) return;
+      if (!isOwnPageUrl(event.url, isDev)) event.preventDefault();
+    };
+    contents.on("will-navigate", stayOnPage);
+    contents.on("will-redirect", stayOnPage);
+  }
+
+  /** @param {import("electron").BrowserWindow} popout */
+  function adoptPopout(popout) {
+    state.popouts.add(popout);
+    if (!isMac) popout.setMenuBarVisibility(false);
+    popout.webContents.setUserAgent(desktopUserAgent(app));
+    guardNavigation(popout.webContents, false);
+    // Closing it returns the tab, so the page's guard never holds it open.
+    popout.webContents.on("will-prevent-unload", (event) =>
+      event.preventDefault(),
+    );
+    popout.on("closed", () => state.popouts.delete(popout));
+  }
+
+  return function createWindow() {
+    if (!state.canOpenWindow) return;
+    const place = savedPlace();
+    const window = new BrowserWindow({
+      width: place?.width ?? 1200,
+      height: place?.height ?? 800,
+      ...(place ? { x: place.x, y: place.y } : {}),
+      minWidth: MIN_WIDTH,
+      minHeight: MIN_HEIGHT,
+      title: "Termix",
+      // The app draws its own title bar so it follows the active theme. macOS
+      // keeps the traffic lights on top of it, Windows and Linux get the
+      // native controls as an overlay whose colors the page keeps in sync.
+      titleBarStyle: isMac ? "hiddenInset" : "hidden",
+      ...(isMac
+        ? { trafficLightPosition: { x: 12, y: 8 } }
+        : {
+            titleBarOverlay: {
+              color: "#0f0f14",
+              symbolColor: "#e6e6ea",
+              height: TITLE_BAR_HEIGHT,
+            },
+          }),
+      icon,
+      webPreferences: webPreferences(),
+      show: true,
+    });
+    state.mainWindow = window;
+    if (place?.maximized) window.maximize();
+    if (!isMac) window.setMenuBarVisibility(false);
+
+    const { webContents: contents } = window;
+    contents.session.setPermissionRequestHandler(
+      (_contents, permission, callback) =>
+        callback(PAGE_PERMISSIONS.has(permission)),
+    );
+    contents.session.setPermissionCheckHandler((_contents, permission) =>
+      PAGE_PERMISSIONS.has(permission),
+    );
+    contents.setUserAgent(desktopUserAgent(app));
+    // Before the page loads, so its first request already carries the login.
+    requestHeaders.attach(contents.session);
+    guardNavigation(contents, true);
+    contents.on("did-create-window", adoptPopout);
+    onClose(window);
+
+    contents.on("did-fail-load", (_event, code, description, url) =>
+      log("Failed to load:", code, description, url),
+    );
+    contents.on("will-prevent-unload", (event) => {
+      // Explicit Quit must not be vetoed by the page's connection guard. In
+      // this Electron event, preventDefault allows the unload to proceed.
+      if (state.isQuitting) event.preventDefault();
+    });
+    contents.on("did-start-navigation", (details) => {
+      if (details.isMainFrame && !details.isSameDocument) {
+        embeddedViews.destroyAll();
+      }
+    });
+
+    const sendTitleBarVisible = () =>
+      sendToPage(
+        state,
+        "title-bar-visible-changed",
+        titleBarVisible(state, openWindow(state)),
+      );
+    window.on("enter-full-screen", sendTitleBarVisible);
+    window.on("leave-full-screen", sendTitleBarVisible);
+    window.once("ready-to-show", () => {
+      window.show();
+      window.focus();
+    });
+    setTimeout(() => {
+      const shown = openWindow(state);
+      if (shown && !shown.isVisible()) shown.show();
+    }, 3000);
+
+    void window
+      .loadURL(isDev ? DEV_APP_ORIGIN : appProtocol.APP_INDEX_URL)
+      .catch((error) => log("Failed to load the page:", String(error)));
+    if (isDev) contents.openDevTools();
+  };
+}
+
+module.exports = {
+  SESSION_PARTITION,
+  createMainWindow,
+  desktopUserAgent,
+  isExternalLinkUrl,
+  isMonitorWindow,
+  isOwnPageUrl,
+  isPopoutUrl,
+  lockDownWebContents,
+  openWindow,
+  sendToPage,
+  showMainWindow,
+  titleBarVisible,
+};

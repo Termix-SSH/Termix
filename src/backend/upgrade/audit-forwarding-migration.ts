@@ -9,13 +9,14 @@
  * exists (plugin_settings has a foreign key to plugins).
  */
 
-import { databaseLogger } from "../utils/logger.js";
+import { databaseLogger } from "../logging/logger.js";
 import {
   createCurrentPluginRepository,
   createCurrentPluginSettingsRepository,
   createCurrentSettingsRepository,
 } from "../database/repositories/factory.js";
-import { encryptSystemSecret } from "../utils/system-secret-crypto.js";
+import { encryptSystemSecret } from "../crypto/system-secret-crypto.js";
+import { clearPluginWasOff } from "../features/prior-state.js";
 
 const PLUGIN_ID = "audit-tools";
 const URL_SETTING = "audit_log_forward_url";
@@ -57,6 +58,8 @@ export async function runAuditForwardingMigration(): Promise<AuditForwardingMigr
         JSON.stringify(legacyUrl),
       );
       result.url = true;
+      // Core itself was forwarding, so there was no plugin to be off.
+      await clearPluginWasOff(PLUGIN_ID);
     }
     if (legacyToken && !(await has("token"))) {
       await plugin.set(

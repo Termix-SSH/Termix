@@ -19,12 +19,12 @@ vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentPluginMigrationRepository: () =>
     new PluginMigrationRepository({ dialect: "sqlite", drizzle: db() }, saved),
 }));
-vi.mock("../../utils/crypto-migration/raw-rows.js", () => ({
+vi.mock("../../crypto/migration/raw-rows.js", () => ({
   runStatement: async (query: SQL) => {
     db().run(query);
   },
 }));
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   pluginLogger: { info: vi.fn() },
 }));
 

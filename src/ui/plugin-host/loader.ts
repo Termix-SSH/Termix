@@ -1,3 +1,4 @@
+import { pluginsChanged } from "@/lib/change-events";
 import type { ResourceKey } from "i18next";
 import type { FrontendModule, PluginManifest } from "@/app-api";
 import i18n, { featureStrings, setPluginLocaleResolver } from "@/i18n/i18n";
@@ -504,7 +505,7 @@ export async function pluginsBooted(): Promise<void> {
 }
 
 /** Fired by anything that changes plugin state, e.g. the admin toggle. */
-const PLUGINS_CHANGED_EVENT = "termix:plugins-changed";
+let leavePluginsChanged: (() => void) | null = null;
 
 let lastFocusSync = 0;
 const FOCUS_SYNC_INTERVAL_MS = 30_000;
@@ -632,7 +633,7 @@ export function startPluginRuntime(
   if (!started && typeof window !== "undefined") {
     started = true;
     lastFocusSync = Date.now();
-    window.addEventListener(PLUGINS_CHANGED_EVENT, onPluginsChanged);
+    leavePluginsChanged = pluginsChanged.subscribe(onPluginsChanged);
     window.addEventListener("focus", onFocus);
   }
   return syncPlugins();
@@ -646,7 +647,7 @@ export function stopPluginRuntime(): Promise<void> {
   startingTries = 0;
   if (started && typeof window !== "undefined") {
     started = false;
-    window.removeEventListener(PLUGINS_CHANGED_EVENT, onPluginsChanged);
+    leavePluginsChanged?.();
     window.removeEventListener("focus", onFocus);
   }
   return enqueue(async () => {

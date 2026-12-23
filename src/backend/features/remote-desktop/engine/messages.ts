@@ -1,6 +1,6 @@
 /** Messages between an engine session (main thread) and its worker. */
 
-export type EngineProtocol = "rdp" | "vnc" | "telnet";
+export type EngineProtocol = "rdp" | "vnc" | "telnet" | "rustdesk";
 
 export interface EngineConfig {
   protocol: EngineProtocol;
@@ -17,6 +17,10 @@ export type ToWorker =
   | { t: "leave"; user: string }
   /** Asks for the current screen, to start a recording partway through. */
   | { t: "snapshot" }
+  /** Asks for a whole new picture, for a recording to seek to. */
+  | { t: "refresh" }
+  /** Whether a recording runs, which needs a picture drawn in the worker. */
+  | { t: "recording"; on: boolean }
   | { t: "stop" };
 
 export type LogLevel = "debug" | "info" | "warn" | "error";

@@ -13,7 +13,7 @@ import {
 import { LoadingState } from "@/components/loading-state";
 import { Meter } from "@/components/meter";
 import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
-import { getErrorMessage } from "../error-message";
+import { getErrorMessage } from "@/lib/error-message";
 import { useDockerApi } from "../docker-api";
 import type { DockerStats } from "../types";
 

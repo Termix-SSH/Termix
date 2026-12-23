@@ -9,7 +9,7 @@
  * here would close an import cycle through the repositories.
  */
 
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import {
   setPluginEnabledCheck,
   setPluginInstalledCheck,
@@ -31,8 +31,8 @@ import {
   safeModeOn,
   safeModePluginIds,
 } from "./safe-mode.js";
-import { setPluginImpersonationCheck } from "../utils/auth-manager.js";
-import { setKeybindingActionSource } from "../database/routes/keybinding-validation.js";
+import { setPluginImpersonationCheck } from "../auth/admin-impersonation.js";
+import { setKeybindingActionSource } from "../preferences/keybinding-validation.js";
 
 let loader: PluginLoader | null = null;
 /** Plugins the server starts on boot, known once startup picks them. */
@@ -50,6 +50,22 @@ function pluginStarting(pluginId: string): boolean {
     !startupDone &&
     (startupCandidates === null || startupCandidates.has(pluginId))
   );
+}
+
+const LOGIN_RULES = "login-security";
+
+/**
+ * Whether the built-in login rules are in place, waiting for a server that is
+ * still starting. Safe mode lets an admin in to repair a server where they
+ * can't start.
+ */
+export async function loginRulesStarted(): Promise<boolean> {
+  const active = () => loader?.get(LOGIN_RULES)?.state === "active";
+  const deadline = Date.now() + STARTUP_WAIT_MS;
+  while (!active() && !startupDone && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  return active() || safeModeOn();
 }
 
 export function getPluginRuntime(): { loader: PluginLoader } {
@@ -143,7 +159,7 @@ async function handlePluginFailed(plugin: LoadedPlugin): Promise<void> {
   try {
     if (plugin.manifest.contributes?.permissions?.length) {
       const { markPluginPermissionsDisabled } =
-        await import("../utils/permission-catalog.js");
+        await import("../rbac/permission-catalog.js");
       markPluginPermissionsDisabled(plugin.id);
     }
     await persistRuntimeState([plugin]);
@@ -183,7 +199,8 @@ async function seedPlugins(
     if (
       plugin.source === "builtin" &&
       (existing
-        ? existing.source !== "builtin" && existing.state !== "enabled"
+        ? existing.source !== "builtin" &&
+          !startablePluginIds([existing]).has(existing.id)
         : !fresh) &&
       getBuiltInFeature(plugin.id)?.keepsPluginOff
     ) {
@@ -405,7 +422,7 @@ async function registerPluginPermissions(plugin: LoadedPlugin): Promise<void> {
       PERMISSION_CATALOG,
       getPermissionCatalog,
       rememberPermissions,
-    } = await import("../utils/permission-catalog.js");
+    } = await import("../rbac/permission-catalog.js");
     const { qualifyPermission, RESERVED_PERMISSION_PREFIXES } =
       await import("./manifest.js");
 
@@ -527,7 +544,7 @@ async function applyRoleDefaults(
 
   const { createCurrentRoleRepository, createCurrentRbacPermissionRepository } =
     await import("../database/repositories/factory.js");
-  const { PermissionManager } = await import("../utils/permission-manager.js");
+  const { PermissionManager } = await import("../rbac/permission-manager.js");
   const { qualifyPermission, SYSTEM_ROLE_NAMES } =
     await import("./manifest.js");
 
@@ -646,7 +663,7 @@ export async function deactivatePlugin(pluginId: string): Promise<void> {
   // that held one unsaveable.
   if (plugin?.manifest.contributes?.permissions?.length) {
     const { markPluginPermissionsDisabled } =
-      await import("../utils/permission-catalog.js");
+      await import("../rbac/permission-catalog.js");
     markPluginPermissionsDisabled(pluginId);
   }
 }

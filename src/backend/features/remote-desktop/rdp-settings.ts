@@ -1,3 +1,21 @@
+import { H264_SETTING } from "./engine/worker/remote.js";
+
+/** The host's choice under Advanced: blank is automatic. */
+const GRAPHICS_SETTING = "graphics";
+
+/**
+ * H.264 needs a browser that says it can decode it, so the phone app and old
+ * browsers get the picture as before. The host can turn it off.
+ */
+export function rdpGraphics(
+  body: Record<string, unknown>,
+  config: Record<string, unknown>,
+): Record<string, string> {
+  const wanted = config[GRAPHICS_SETTING];
+  if (body.h264 !== true || wanted === "compatible") return {};
+  return { [H264_SETTING]: wanted === "h264" ? "always" : "auto" };
+}
+
 interface RdpSettingsInput {
   port: number;
   domain?: string;

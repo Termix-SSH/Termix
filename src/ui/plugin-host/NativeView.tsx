@@ -4,34 +4,11 @@ import { getForeignRuntime } from "@/components/foreign/foreign-runtime";
 import { usePluginScope } from "./scope";
 import { GrantedWebView } from "./frames/granted-web-view";
 import { embeddedViewCoordinator } from "./embedded-view-coordinator";
+import type { DesktopBridge } from "@/types/desktop-bridge";
+import { desktopBridge } from "@/lib/desktop-bridge";
 
-interface Bounds {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-interface EmbeddedViewApi {
-  open: (options: {
-    id: string;
-    url?: string;
-    grant?: string;
-    pluginId?: string;
-    bounds: Bounds;
-    visible: boolean;
-  }) => Promise<unknown>;
-  setBounds: (id: string, bounds: Bounds) => Promise<unknown>;
-  setVisible: (id: string, visible: boolean) => Promise<unknown>;
-  close: (id: string) => Promise<unknown>;
-}
-
-export function embeddedViewApi(): EmbeddedViewApi | null {
-  if (typeof window === "undefined") return null;
-  const api = (
-    window as unknown as { electronAPI?: { embeddedView?: unknown } }
-  ).electronAPI?.embeddedView;
-  return (api as EmbeddedViewApi | undefined) ?? null;
+export function embeddedViewApi(): DesktopBridge["embeddedView"] | null {
+  return desktopBridge()?.embeddedView ?? null;
 }
 
 const OVERLAY = [

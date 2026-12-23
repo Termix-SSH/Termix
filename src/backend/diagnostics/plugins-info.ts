@@ -2,7 +2,7 @@
  * Every installed plugin as the server sees it: saved state, loader state,
  * its process and recent errors. Errors are masked.
  */
-import { redactText } from "../utils/logger.js";
+import { redactText } from "../logging/logger.js";
 import { hasDiagnosticsSection } from "./sections.js";
 
 interface PluginDiagnostics {
@@ -52,7 +52,7 @@ export async function describePlugins(): Promise<{
     statuses = [];
   }
   const processes = new Map(statuses.map((s) => [s.pluginId, s]));
-  const { isRetiredLookRecord } = await import("../plugins/loader.js");
+  const { isRetiredLookRecord } = await import("../plugins/install-checks.js");
   // Old layout and theme plugins are refused at load and never run, so a
   // saved error from them is not a problem worth reporting.
   const retired = (record: (typeof records)[number]): boolean => {

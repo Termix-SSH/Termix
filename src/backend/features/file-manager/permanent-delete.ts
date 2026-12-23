@@ -11,7 +11,7 @@ import {
 import { promisifySftpUnlink } from "./sftp-promisify.js";
 import { removeTree } from "./trash-service.js";
 import { buildDeleteCommand } from "./operation-commands.js";
-import { isWindowsSftpPath } from "./transfer-paths.js";
+import { isWindowsSftpPath } from "../shared/sftp-paths.js";
 import { shellQuote } from "../../../types/shell-quote.js";
 
 type RemoveItem = { path: string; isDirectory: boolean };

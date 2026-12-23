@@ -2,11 +2,12 @@
 import { useCallback, useRef } from "react";
 import { toast } from "sonner";
 import { createSSHFolder, uploadSSHFile } from "./api/ssh-file-operations-api";
-import { runWithConcurrency, waitForDeletes } from "./file-manager-utils.ts";
+import { runWithConcurrency } from "./local-transfer-utils";
+import { waitForDeletes } from "./file-manager-utils.ts";
 import { useDragAndDrop } from "./hooks/useDragAndDrop.ts";
 import { useLocalTransfers } from "./hooks/useLocalTransfers.ts";
 import type { FileItem } from "./host-types";
-import { getErrorMessage } from "./lib/error-message";
+import { getErrorMessage } from "@/lib/error-message";
 import { startFileJob } from "./lib/file-jobs";
 import { invalidateCachedFileList } from "./lib/file-list-request-cache";
 import { asHttpError } from "./lib/http-error";

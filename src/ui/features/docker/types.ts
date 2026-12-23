@@ -45,6 +45,34 @@ export interface DockerValidation {
   runtime?: "docker" | "podman";
   error?: string;
   code?: string;
+  features?: DockerFeatures;
+}
+
+/** What this runtime can do, so the views hide the rest. */
+export interface DockerFeatures {
+  create: boolean;
+  diskUse: boolean;
+  buildCache: boolean;
+  restartPolicy: boolean;
+}
+
+/** A registry login picked or typed for one request. */
+export interface LoginChoice {
+  credentialId?: number;
+  username?: string;
+  password?: string;
+  remember?: boolean;
+  keep?: boolean;
+}
+
+export interface SavedLogin {
+  registry: string;
+  credentialId: number;
+}
+
+/** What the views read from a container's inspect output. */
+export interface ContainerDetails {
+  HostConfig?: { RestartPolicy?: { Name?: string } };
 }
 
 /** What the Docker views read from a host. */

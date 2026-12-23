@@ -6,7 +6,7 @@
 
 import { createCurrentOperationRepository } from "../database/repositories/factory.js";
 import type { OperationRunRecord } from "../database/repositories/operation-repository.js";
-import { systemLogger } from "../utils/logger.js";
+import { systemLogger } from "../logging/logger.js";
 import type { JobState, JobText } from "./types.js";
 
 export const JOB_ORIGIN = JSON.stringify({ kind: "job" });

@@ -7,6 +7,11 @@ import type { TerminalLocalEcho } from "../../lib/terminal-local-echo";
 
 const ALTERNATE_SCREEN_SEQUENCE = /\x1b\[\?(47|1047|1049)([hl])/g;
 
+// Where a command starts and ends, and the folder. The highlighter leaves any
+// text with a control string alone, so these are taken out of its way.
+const SHELL_MARK = /(\x1b\](?:133|633|7);[^\x07\x1b]*(?:\x07|\x1b\\))/;
+const SHELL_MARK_START = /^\x1b\](?:133|633|7);/;
+
 export function updateAlternateScreenMode(
   output: string,
   currentMode: boolean,
@@ -78,6 +83,13 @@ export class OutputPipeline {
     ) {
       return output;
     }
-    return highlightTerminalOutput(output, settings.syntaxHighlightingOptions);
+    return output
+      .split(SHELL_MARK)
+      .map((part) =>
+        SHELL_MARK_START.test(part)
+          ? part
+          : highlightTerminalOutput(part, settings.syntaxHighlightingOptions),
+      )
+      .join("");
   }
 }

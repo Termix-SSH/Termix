@@ -11,6 +11,7 @@ import {
   decryptEncString,
   type SymmetricKey,
 } from "../providers/bitwarden-sm.js";
+import { base32Decode, hotp, type OtpAlgorithm } from "../../../auth/totp.js";
 
 /**
  * The client side of a Bitwarden or Vaultwarden account: the master key from
@@ -154,32 +155,12 @@ export function decryptText(
   return decryptEncString(value, key).toString("utf8");
 }
 
-const BASE32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-
-function base32Decode(input: string): Buffer {
-  const clean = input.toUpperCase().replace(/[\s=-]/g, "");
-  let bits = 0;
-  let value = 0;
-  const out: number[] = [];
-  for (const char of clean) {
-    const index = BASE32.indexOf(char);
-    if (index < 0) throw new Error("The TOTP secret is not base32");
-    value = (value << 5) | index;
-    bits += 5;
-    if (bits >= 8) {
-      out.push((value >>> (bits - 8)) & 0xff);
-      bits -= 8;
-    }
-  }
-  return Buffer.from(out);
-}
-
 /** The current code for a stored TOTP secret or otpauth:// address. */
 export function totpCode(stored: string, now = Date.now()): string {
   let secret = stored.trim();
   let digits = 6;
   let period = 30;
-  let algorithm = "sha1";
+  let algorithm: OtpAlgorithm = "sha1";
   if (/^otpauth:\/\//i.test(secret)) {
     const url = new URL(secret);
     secret = url.searchParams.get("secret") ?? "";
@@ -190,12 +171,8 @@ export function totpCode(stored: string, now = Date.now()): string {
   } else if (/^steam:\/\//i.test(secret)) {
     throw new Error("Steam TOTP codes are not supported");
   }
-  const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(Math.floor(now / 1000 / period)));
-  const hmac = createHmac(algorithm, base32Decode(secret))
-    .update(counter)
-    .digest();
-  const offset = hmac[hmac.length - 1] & 0xf;
-  const code = (hmac.readUInt32BE(offset) & 0x7fffffff) % 10 ** digits;
-  return String(code).padStart(digits, "0");
+  return hotp(base32Decode(secret), Math.floor(now / 1000 / period), {
+    digits,
+    algorithm,
+  });
 }

@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore, type Ref, type RefObject } from "react";
 
 /**
@@ -6,13 +7,8 @@ import { useSyncExternalStore, type Ref, type RefObject } from "react";
  * handle (like Share) would wait for some unrelated render to show up.
  */
 let version = 0;
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 const callbacks = new WeakMap<RefObject<unknown>, (value: unknown) => void>();
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
 
 /**
  * A callback ref that fills `ref` and tells the tab bar. The same function
@@ -28,7 +24,7 @@ export function trackTabHandle(
       if (ref.current === value) return;
       (ref as { current: unknown }).current = value;
       version += 1;
-      for (const listener of listeners) listener();
+      listeners.emit();
     };
     callbacks.set(ref, callback);
   }
@@ -38,7 +34,7 @@ export function trackTabHandle(
 /** Changes whenever any tab's handle attaches or goes away. */
 export function useTabHandlesVersion(): number {
   return useSyncExternalStore(
-    subscribe,
+    listeners.subscribe,
     () => version,
     () => version,
   );

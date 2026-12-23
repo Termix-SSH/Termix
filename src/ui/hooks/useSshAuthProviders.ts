@@ -29,7 +29,7 @@ export function invalidateSshAuthProviders(): void {
   cache = null;
 }
 
-interface SshAuthTypeOption extends SshAuthProviderSummary {
+export interface SshAuthTypeOption extends SshAuthProviderSummary {
   /** Plugin-registered editor title, when there is one. */
   editorTitleKey?: string;
 }

@@ -1,5 +1,5 @@
 import type { Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import type { SnippetRepository } from "./repository.js";
 import type { SecretStore } from "./secrets.js";
 import { registerFoldersRoutes } from "./folders-routes.js";
@@ -11,7 +11,7 @@ import { registerRunsRoutes } from "./runs-routes.js";
 export function registerSnippetRoutes(
   router: Router,
   repo: SnippetRepository,
-  ctx: PluginContext,
+  ctx: FeatureContext,
   secrets?: SecretStore,
 ): void {
   registerFoldersRoutes(router, repo, ctx);

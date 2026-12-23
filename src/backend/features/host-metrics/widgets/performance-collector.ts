@@ -11,29 +11,12 @@ import type {
   AdapterDetails,
   ServerMetrics,
 } from "../../../../types/host-metrics/metrics.js";
-import { ARC_SCRIPT, parseArcReclaimableBytes } from "./zfs-arc.js";
+import { sampleSections } from "../../../hosts/scripts/index.js";
+import { parseArcReclaimableBytes } from "./zfs-arc.js";
 
 export type PerformanceGroup = "cpu" | "memory" | "disk" | "network";
 export const HARDWARE_REFRESH_MS = 5 * 60_000;
 type HardwareCache = Record<string, { at: number; rows: unknown[] }>;
-const LINUX_PERFORMANCE_SCRIPTS: Record<PerformanceGroup, string> = {
-  cpu: `printf '\\n@@CPU\\n'; cat /proc/cpuinfo 2>/dev/null | sed -n '1,8192p'
-printf '\\n@@LSCPU\\n'; LC_ALL=C lscpu -J -B 2>/dev/null
-printf '\\n@@STAT\\n'; sed -n '1,1025p' /proc/stat 2>/dev/null
-printf '\\n@@FREQ\\n'; cat /sys/devices/system/cpu/cpu0/cpufreq/base_frequency 2>/dev/null
-printf '\\n@@UPTIME\\n'; cat /proc/uptime 2>/dev/null
-printf '\\n@@COUNTS\\n'; ps -e -o nlwp= 2>/dev/null | awk '{p++; t+=$1} END {if(p) print p,t}'
-printf '\\n@@HANDLES\\n'; cat /proc/sys/fs/file-nr 2>/dev/null`,
-  memory: `printf '\\n@@MEM\\n'; cat /proc/meminfo 2>/dev/null
-${ARC_SCRIPT}`,
-  disk: `printf '\\n@@BLOCK\\n'; LC_ALL=C lsblk -b -J -o NAME,TYPE,SIZE,MODEL,ROTA,TRAN 2>/dev/null
-printf '\\n@@DISKSTATS\\n'; cat /proc/diskstats 2>/dev/null
-printf '\\n@@DISKUPTIME\\n'; cat /proc/uptime 2>/dev/null`,
-  network: `printf '\\n@@DNS\\n'; resolvectl dns --no-pager 2>/dev/null
-printf '\\n@@ADDR\\n'; ip -j addr show 2>/dev/null
-printf '\\n@@LINKS\\n'; for d in /sys/class/net/*; do [ -e "$d" ] || continue; printf '%s|' "$(basename "$d")"; for f in speed duplex type address; do v=$(cat "$d/$f" 2>/dev/null); printf '%s|' "$v"; done; printf '%s\\n' "$(basename "$(readlink -f "$d/device/driver" 2>/dev/null)")"; done`,
-};
-
 /** Exact SSH PowerShell payload; buildPerformanceScript prefixes the admin widget gate. */
 const WINDOWS_PERFORMANCE_SCRIPT = String.raw`
 $ErrorActionPreference = 'SilentlyContinue'
@@ -120,11 +103,7 @@ export function buildPerformanceScript(
       "')) | ConvertFrom-Json\n" +
       WINDOWS_PERFORMANCE_SCRIPT
     );
-  const scripts =
-    platform === "darwin"
-      ? DARWIN_PERFORMANCE_SCRIPTS
-      : LINUX_PERFORMANCE_SCRIPTS;
-  return groups.map((g) => scripts[g]).join("\n");
+  return groups.map((g) => DARWIN_PERFORMANCE_SCRIPTS[g]).join("\n");
 }
 
 export function numeric(v: unknown): number | null {
@@ -246,14 +225,6 @@ interface PerformanceResult {
   adapters?: Record<string, AdapterDetails>;
   adapterStates?: Record<string, string>;
 }
-function sections(output: string): Record<string, string> {
-  const result: Record<string, string> = {};
-  for (const part of output.split(/(?:^|\n)@@/).slice(1)) {
-    const i = part.indexOf("\n");
-    if (i >= 0) result[part.slice(0, i).trim()] = part.slice(i + 1).trim();
-  }
-  return result;
-}
 function cacheBytes(v: unknown): number | null {
   if (typeof v !== "string") return numeric(v);
   const m = v.match(/^([\d.]+)\s*([KMG])?(?:i?B)?(?:\s|$)/i);
@@ -278,14 +249,14 @@ function difference(
 }
 
 export function parsePerformance(
-  output: string,
+  output: string | Record<string, string>,
   platform: HostPlatform,
   previous?: PerformanceSample,
   at = Date.now(),
 ): { result: PerformanceResult; sample: PerformanceSample } {
   const result: PerformanceResult = {};
   const sample: PerformanceSample = { at, uptime: null, cpu: {}, disks: {} };
-  if (platform === "windows") {
+  if (typeof output === "string" && platform === "windows") {
     const raw = json(output);
     if (!raw || typeof raw !== "object") return { result, sample };
     if (raw.cpu) {
@@ -443,11 +414,9 @@ export function parsePerformance(
     }
     return { result, sample };
   }
-  const s = sections(output);
+  const s = typeof output === "string" ? sampleSections(output) : output;
   if (platform === "linux") {
-    sample.uptime = numeric(
-      s.UPTIME?.split(/\s+/)[0] ?? s.DISKUPTIME?.split(/\s+/)[0],
-    );
+    sample.uptime = numeric(s.UPTIME?.split(/\s+/)[0]);
     const reboot =
       previous?.uptime != null &&
       sample.uptime != null &&

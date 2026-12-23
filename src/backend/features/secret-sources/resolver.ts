@@ -1,4 +1,4 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import type {
   SecretSourceRecord,
   SecretSourceRepository,
@@ -59,7 +59,7 @@ export async function pickSecretSource(
 }
 
 export interface SourceDeps {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   tokenStore: TokenStore;
   sessions: VaultSessions;
 }

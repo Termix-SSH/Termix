@@ -1,3 +1,5 @@
+import { localBackendPort } from "@/lib/electron";
+
 /**
  * Where the Guacamole display socket lives.
  *
@@ -6,18 +8,6 @@
  * guacamole port and no separate nginx block any more. Electron with a remote
  * server is the only case that targets a different host.
  */
-/**
- * The desktop app's embedded backend port. Termix 26.10.2+ moves it off
- * 30001 when another program holds that port.
- */
-export function localBackendPort(): number {
-  const port = (globalThis as { electronAPI?: { backendPort?: unknown } })
-    .electronAPI?.backendPort;
-  return typeof port === "number" && Number.isInteger(port) && port > 0
-    ? port
-    : 30001;
-}
-
 export function buildGuacamoleWebSocketBaseUrl({
   isElectronApp,
   isEmbeddedApp,

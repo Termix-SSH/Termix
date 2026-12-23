@@ -33,7 +33,7 @@ export function FilesystemPicker({
     <DropdownMenu>
       <DropdownMenuTrigger
         className={cn(
-          `flex max-w-form-label items-center gap-1 px-2 py-0 text-small font-strong text-fg-dim hover:text-fg ${kit.lineBox}`,
+          `flex max-w-form-label items-center gap-1 rounded-control px-2 py-0 text-small font-strong text-fg-dim hover:text-fg ${kit.lineBox}`,
           className,
         )}
         title={t("hostMetrics.selectFilesystem")}

@@ -16,6 +16,7 @@ const state = vi.hoisted(() => ({
   retry: vi.fn(),
   token: vi.fn(),
   reset: vi.fn(),
+  markFailed: vi.fn(),
   addLog: vi.fn(),
   clearLogs: vi.fn(),
 }));
@@ -36,7 +37,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
       retryNow: state.retry,
       reset: state.reset,
       markConnected: vi.fn(),
-      markFailed: vi.fn(),
+      markFailed: state.markFailed,
     };
   },
 }));
@@ -77,7 +78,8 @@ vi.mock("@/components/connection/ConnectionScreen", () => ({
     </button>
   ),
 }));
-vi.mock("@/features/remote-desktop/guacamole-api", () => ({
+vi.mock("@/features/remote-desktop/guacamole-api", async (original) => ({
+  ...(await original<object>()),
   getGuacdStatus: async () => ({
     enabled: true,
     guacd: { status: "connected" },
@@ -90,15 +92,20 @@ vi.mock("@/features/remote-desktop/GuacamoleDisplay.tsx", () => ({
   GuacamoleDisplay: ({
     onLost,
     onConnect,
+    onRecording,
     connectionConfig,
   }: {
     connectionConfig: { connectionOrigin: string };
     onLost: () => void;
     onConnect: () => void;
+    onRecording: (state: { active: boolean; required: boolean }) => void;
   }) => (
     <div data-testid="display" data-origin={connectionConfig.connectionOrigin}>
       <button onClick={onConnect}>Connected</button>
       <button onClick={onLost}>Lose session</button>
+      <button onClick={() => onRecording({ active: true, required: false })}>
+        Record
+      </button>
     </div>
   ),
 }));
@@ -178,5 +185,63 @@ describe("Disconnect from the toolbar", () => {
     fireEvent.click(reconnect);
     await waitFor(() => expect(state.token).toHaveBeenCalledTimes(2));
     expect(await screen.findByTestId("display")).toBeTruthy();
+  });
+});
+
+describe("second factor before connecting", () => {
+  it("asks in the session, and Cancel stops trying", async () => {
+    state.token.mockRejectedValueOnce(
+      Object.assign(new Error("Verify first"), {
+        code: "access-required",
+        requestTab: "connect-verify",
+        requestKind: "verify",
+      }),
+    );
+    render(<GuacamoleApp hostId="1" protocol="rdp" />);
+    expect(
+      await screen.findByText(
+        "Prove your second factor to connect to this host.",
+      ),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByText("Cancel"));
+    await waitFor(() =>
+      expect(
+        screen.queryByText("Prove your second factor to connect to this host."),
+      ).toBeNull(),
+    );
+    expect(state.token).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("disconnected")).toBeTruthy();
+  });
+});
+
+describe("a recorded session", () => {
+  const mark = "features.session-recording.live.on";
+
+  it("shows the mark once the engine says it records", async () => {
+    await connect();
+    expect(screen.queryByText(mark)).toBeNull();
+    fireEvent.click(screen.getByText("Record"));
+    expect(screen.getByText(mark)).toBeTruthy();
+  });
+
+  it("shows it for guacd, which only tells it with the token", async () => {
+    state.token.mockResolvedValue({ token: "test-token", recorded: true });
+    await connect("vnc");
+    expect(screen.getByText(mark)).toBeTruthy();
+  });
+
+  it("does not try again when it has to be recorded and can't be", async () => {
+    state.token.mockRejectedValue(
+      Object.assign(new Error("no"), { code: "RECORDING_REQUIRED" }),
+    );
+    render(<GuacamoleApp hostId="1" protocol="vnc" />);
+    await waitFor(() =>
+      expect(state.addLog).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: "features.session-recording.live.refused",
+        }),
+      ),
+    );
+    expect(state.markFailed).not.toHaveBeenCalled();
   });
 });

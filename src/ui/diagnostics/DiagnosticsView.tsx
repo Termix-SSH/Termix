@@ -1,3 +1,5 @@
+import "@/i18n/parts/diagnostics";
+import { formatBytes } from "@/lib/format";
 import {
   useCallback,
   useDeferredValue,
@@ -91,12 +93,6 @@ async function loadContext(): Promise<ReportContext> {
   } catch {
     return { signedIn: false, isAdmin: false };
   }
-}
-
-function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
 export function DiagnosticsView({
@@ -207,7 +203,7 @@ export function DiagnosticsView({
     <PanelShell
       icon={<PulseIcon className="size-4" />}
       title={t("diagnostics.title")}
-      status={report ? formatSize(report.bytes) : undefined}
+      status={report ? formatBytes(report.bytes) : undefined}
       leading={onClose ? <BackButton onClick={onClose} /> : undefined}
       docs={docsUrl("diagnostics")}
       actions={

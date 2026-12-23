@@ -1,10 +1,9 @@
+import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { DocsLink } from "@/components/docs-link";
 import { useTranslation, type HostEditorSectionProps } from "@/app-api";
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import { ArrowSwitchIcon } from "@/components/icons";
 import { useToolSwitchShown } from "@/hosts/editor/tool-switch-context";
-
-type PluginSettingsForm = Record<string, Record<string, unknown>>;
 
 /**
  * The host editor's Tunnels tab: the on/off switch for this host. The
@@ -17,20 +16,10 @@ export function HostTunnelsSection({
 }: HostEditorSectionProps) {
   const { t } = useTranslation();
   const switchShown = useToolSwitchShown("tunnels", "enableTunnel");
-  const settings = ((form?.pluginSettings as PluginSettingsForm | undefined)
-    ?.tunnels ?? {}) as Record<string, unknown>;
+  const settings = featureSettings(form, "tunnels");
 
   const setEnabled = (value: boolean) =>
-    updateForm((current) => {
-      const all = (current.pluginSettings ?? {}) as PluginSettingsForm;
-      return {
-        ...current,
-        pluginSettings: {
-          ...all,
-          tunnels: { ...(all.tunnels ?? {}), enableTunnel: value },
-        },
-      };
-    });
+    updateForm(patchFeatureSettings("tunnels", { enableTunnel: value }));
 
   if (switchShown) return null;
   return (

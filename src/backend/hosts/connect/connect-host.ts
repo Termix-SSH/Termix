@@ -33,6 +33,7 @@ import type {
   SshConnectPurpose,
   SshPromptChannel,
 } from "./types.js";
+import { endQuietly } from "../../utils/end-quietly.js";
 
 export class SshConnectError extends Error {
   readonly code: string;
@@ -121,7 +122,7 @@ export async function resolveConnectHost(
   if (!host) {
     // A shared host with no login for this user also resolves to null.
     const { PermissionManager } =
-      await import("../../utils/permission-manager.js");
+      await import("../../rbac/permission-manager.js");
     const access = await PermissionManager.getInstance().canAccessHost(
       userId,
       target,
@@ -184,11 +185,7 @@ export async function connectHost(
   const dispose = () => {
     if (disposed) return;
     disposed = true;
-    try {
-      client.end();
-    } catch {
-      // already closed
-    }
+    endQuietly(client);
     jumpClient?.end();
   };
 

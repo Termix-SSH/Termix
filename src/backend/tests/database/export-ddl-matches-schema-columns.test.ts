@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * database.ts carries a SECOND hand-written `CREATE TABLE ssh_data`, plus a
+ * export-routes.ts carries a SECOND hand-written `CREATE TABLE ssh_data`, plus a
  * positional INSERT, for the encrypted-database export/import path. It is
  * separate from db/index.ts's DDL and from the drizzle migrations, so
  * bootstrap-matches-schema-columns.test.ts -- which boots a real database --
@@ -23,7 +23,7 @@ function source(relative: string): string {
 }
 
 describe("the encrypted-export ssh_data DDL agrees with its INSERT", () => {
-  const text = source("src/backend/database/database.ts");
+  const text = source("src/backend/database/export-routes.ts");
 
   const createStart = text.indexOf("CREATE TABLE ssh_data (");
   const createBlock = text.slice(createStart);
@@ -83,4 +83,14 @@ describe("the encrypted-export ssh_data DDL agrees with its INSERT", () => {
     expect(text).toContain("INSERT INTO plugin_settings");
     expect(text).toContain("if (row.encrypted) continue;");
   });
+});
+
+it("exports a credential's certificate", () => {
+  const text = source("src/backend/database/export-routes.ts");
+  const insert = text.match(/INSERT INTO ssh_credentials \(([^)]+)\)/)?.[1];
+  const values = text
+    .slice(text.indexOf("INSERT INTO ssh_credentials"))
+    .match(/VALUES \(([^)]+)\)/)?.[1];
+  expect(insert).toContain("cert_public_key");
+  expect(values?.split("?").length).toBe((insert?.split(",").length ?? 0) + 1);
 });

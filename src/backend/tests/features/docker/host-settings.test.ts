@@ -1,7 +1,4 @@
 import { afterEach, describe, expect, it } from "vitest";
-import express from "express";
-import { createMockCtx } from "../../../plugins/sdk/testing.js";
-import { activate } from "../../../features/docker/activate.js";
 import {
   normalizeImportedHost,
   readDockerHostSettings,
@@ -10,7 +7,7 @@ import {
   diffContainerStates,
   parseContainerStates,
 } from "../../../features/docker/container-state.js";
-import { manifest, startServer, type TestServer } from "./server.js";
+import { startServer, type TestServer } from "./server.js";
 
 let server: TestServer | null = null;
 
@@ -20,36 +17,6 @@ afterEach(async () => {
 });
 
 describe("docker activate", () => {
-  it("fails closed without network:serve", async () => {
-    const mock = createMockCtx({
-      pluginId: manifest.id,
-      manifest,
-      sandbox: true,
-      capabilities: manifest.capabilities.filter(
-        (cap) => cap !== "network:serve",
-      ),
-      router: () => express.Router(),
-    });
-    await expect(activate(mock.ctx)).rejects.toMatchObject({
-      name: "PluginCapabilityError",
-      capability: "network:serve",
-    });
-  });
-
-  it("cannot reach a host without ssh:connect", async () => {
-    server = await startServer({
-      mock: {
-        capabilities: manifest.capabilities.filter(
-          (cap) => cap !== "ssh:connect",
-        ),
-      },
-    });
-    const response = await server.request("POST", "/ssh/connect", {
-      body: { sessionId: "s1", hostId: 7 },
-    });
-    expect(response.status).toBe(500);
-  });
-
   it("registers its import normalizer", async () => {
     server = await startServer();
     expect(

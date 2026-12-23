@@ -6,6 +6,7 @@
  * watch slots its own plugin declared.
  */
 
+import { createListeners } from "@/lib/listeners";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import {
   runOwnAction,
@@ -27,7 +28,7 @@ interface DataWatch {
 }
 
 const watches = new Map<string, DataWatch>();
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 let snapshot: DataWatch[] = [];
 
 /** Rows one frame may watch at once. */
@@ -35,7 +36,7 @@ const MAX_WATCHES = 500;
 
 function emit() {
   snapshot = [...watches.values()];
-  for (const listener of [...listeners]) listener();
+  listeners.emit();
 }
 
 /**
@@ -117,13 +118,6 @@ export function runWatchAction(
   runOwnAction(from.pluginId, actionId, [context]);
 }
 
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
 function WatchRunner({ watch }: { watch: DataWatch }) {
   const { reporters, shown } = useDataSlotValues(
     watch.slotId,
@@ -146,7 +140,7 @@ function WatchRunner({ watch }: { watch: DataWatch }) {
 /** Runs the hooks for every watched row. Mounted once, beside FrameStateSync. */
 export function DataWatchHost() {
   const list = useSyncExternalStore(
-    subscribe,
+    listeners.subscribe,
     () => snapshot,
     () => snapshot,
   );

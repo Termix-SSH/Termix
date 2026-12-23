@@ -5,19 +5,12 @@ import type {
 } from "../../plugins/sdk/backend.js";
 import {
   isSeverity,
-  matchesCategory,
-  severityRank,
+  type AlertItem,
   type AlertLink,
-  type DeliveryResult,
 } from "../../../types/alerts/types.js";
-import type { AlertsRepository, DeliverableChannel } from "./repository.js";
-import {
-  DeviceGoneError,
-  describeSendError,
-  sendToChannel,
-  type OutgoingAlert,
-  type SenderDeps,
-} from "./senders.js";
+import { hostIdOf, type Delivery } from "./delivery.js";
+import type { Maintenance } from "./maintenance.js";
+import type { AlertsRepository } from "./repository.js";
 import type { AlertStream } from "./stream.js";
 
 const MAX_TITLE = 200;
@@ -26,7 +19,7 @@ const MAX_CONTEXT = 8000;
 const TAB_ID = /^[a-z0-9][a-z0-9._-]{0,63}$/i;
 
 /** What other plugins hear when an alert is stored for someone. */
-interface AlertFiredEvent {
+export interface AlertFiredEvent {
   userId: string;
   itemId: number;
   source: string;
@@ -42,7 +35,8 @@ export const TOPIC_ALERT_FIRED = "plugin.alerts.fired";
 interface HubDeps {
   repository: AlertsRepository;
   stream: AlertStream;
-  senders: SenderDeps;
+  delivery: Delivery;
+  maintenance: Maintenance;
   /** Tells other plugins an alert was stored. */
   onFired?: (event: AlertFiredEvent) => void;
 }
@@ -76,51 +70,23 @@ function cleanContext(context: unknown): Record<string, unknown> | null {
   }
 }
 
-/**
- * Sends to each channel and reports how each one went. onGone hears about
- * phones that no longer take pushes, so their channel can be turned off.
- */
-export async function deliverToChannels(
-  targets: DeliverableChannel[],
-  alert: OutgoingAlert,
-  senders: SenderDeps,
-  onGone?: (channelId: number) => Promise<void>,
-): Promise<DeliveryResult[]> {
-  const results: DeliveryResult[] = [];
-  for (const channel of targets) {
-    if (!channel.config) {
-      results.push({
-        channelId: channel.id,
-        name: channel.name,
-        ok: false,
-        error: "Channel needs to be saved again before it can send",
-      });
-      continue;
-    }
-    try {
-      await sendToChannel(
-        { type: channel.type, config: channel.config },
-        alert,
-        senders,
-      );
-      results.push({ channelId: channel.id, name: channel.name, ok: true });
-    } catch (error) {
-      if (error instanceof DeviceGoneError && onGone) {
-        await onGone(channel.id).catch(() => undefined);
-      }
-      results.push({
-        channelId: channel.id,
-        name: channel.name,
-        ok: false,
-        error: describeSendError(error),
-      });
-    }
-  }
-  return results;
+export function firedEvent(
+  userId: string,
+  item: AlertItem,
+): AlertFiredEvent {
+  return {
+    userId,
+    itemId: item.id,
+    source: item.source,
+    category: item.category,
+    severity: item.severity,
+    title: item.title,
+    hostId: hostIdOf(item.context),
+  };
 }
 
 export function createHub(deps: HubDeps): PluginNotifyHub {
-  const { repository, stream, senders, onFired } = deps;
+  const { repository, stream, delivery, maintenance, onFired } = deps;
 
   async function deliverOne(
     userId: string,
@@ -133,14 +99,25 @@ export function createHub(deps: HubDeps): PluginNotifyHub {
       : "warning";
     const category = clip(notification.category, 128) || source;
     const dedupeKey = clip(notification.dedupeKey, 255) || null;
-    if (dedupeKey && (await repository.hasUnreadWithKey(userId, dedupeKey))) {
+    const context = cleanContext(notification.context);
+    // Sources name a trouble, and its recovery, so one can close the other.
+    const resolves = clip(context?.resolvesKey, 255) || null;
+    const problemKey = resolves ?? (clip(context?.problemKey, 255) || null);
+    if (problemKey) {
+      await repository.closeProblem(userId, problemKey, !!resolves);
+    }
+    const hostId = hostIdOf(context);
+    const muted =
+      hostId !== null && !!(await maintenance.mutedBy(hostId, Date.now()));
+    if (
+      dedupeKey &&
+      (await repository.hasUnreadWithKey(userId, dedupeKey, muted))
+    ) {
       return;
     }
 
     const title = clip(notification.title, MAX_TITLE) || category;
     const body = clip(notification.body, MAX_BODY);
-    const link = cleanLink(notification.link);
-    const context = cleanContext(notification.context);
     const item = await repository.insertItem({
       userId,
       source,
@@ -148,71 +125,37 @@ export function createHub(deps: HubDeps): PluginNotifyHub {
       severity,
       title,
       body: body || null,
-      link,
+      link: cleanLink(notification.link),
       context,
       dedupeKey,
+      muted,
+      problemKey,
+      resolved: !!resolves,
     });
     result.recipients++;
     stream.publish(userId, "item", item);
-    const hostId = Number(context?.hostId);
-    onFired?.({
-      userId,
-      itemId: item.id,
-      source,
-      category,
-      severity,
-      title,
-      hostId: Number.isInteger(hostId) && hostId > 0 ? hostId : null,
-    });
-    stream.publish(userId, "unread", {
-      count: await repository.unreadCount(userId),
-    });
+    if (!muted) {
+      onFired?.(firedEvent(userId, item));
+      stream.publish(userId, "unread", {
+        count: await repository.unreadCount(userId),
+      });
+    }
 
-    const wanted = new Set<number>(
+    const deliveries = await delivery.route(
+      userId,
+      item,
       (notification.channelIds ?? []).filter(Number.isInteger),
     );
-    for (const rule of await repository.listRules(userId)) {
-      if (!rule.enabled) continue;
-      if (severityRank(severity) < severityRank(rule.minSeverity)) continue;
-      if (!matchesCategory(rule.match, category)) continue;
-      for (const id of rule.channelIds) wanted.add(id);
-    }
-    if (wanted.size === 0) return;
-
-    const targets = (await repository.deliverableChannels(userId)).filter(
-      (channel) => channel.enabled && wanted.has(channel.id),
-    );
-    if (targets.length === 0) return;
-
-    const deliveries = await deliverToChannels(
-      targets,
-      {
-        itemId: item.id,
-        title,
-        body,
-        severity,
-        category,
-        source,
-        link,
-        context,
-      },
-      senders,
-      async (channelId) => {
-        await repository.updateChannel(userId, channelId, { enabled: false });
-      },
-    );
-    for (const delivery of deliveries) {
-      if (delivery.ok) result.delivered++;
+    for (const sent of deliveries) {
+      if (sent.ok) result.delivered++;
       else {
         result.failures.push({
-          channelId: delivery.channelId,
-          name: delivery.name,
-          error: delivery.error ?? "",
+          channelId: sent.channelId,
+          name: sent.name,
+          error: sent.error ?? "",
         });
       }
     }
-    await repository.setDeliveries(item.id, deliveries);
-    stream.publish(userId, "item", { ...item, deliveries });
   }
 
   return {

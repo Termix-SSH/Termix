@@ -82,6 +82,14 @@ describe("findProblems", () => {
             message: "Blocked",
             blocked: "chrome-extension://abc/x.js",
           },
+          {
+            at: "",
+            kind: "csp",
+            source: "page",
+            message: "Reported",
+            blocked: "trusted-types-sink",
+            reportOnly: true,
+          },
         ],
         network: [],
         sockets: [],
@@ -95,6 +103,7 @@ describe("findProblems", () => {
     expect(text).toContain("clock");
     expect(text).toContain("Plugin ai did not start");
     expect(text).toContain("browser extension");
+    expect(text).not.toContain("content security policy block");
   });
 
   it("names a proxy that changes the host when frames' policy has the wrong port", () => {

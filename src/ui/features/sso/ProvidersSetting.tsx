@@ -21,14 +21,14 @@ import {
   type Directory,
   type DirectoryKind,
 } from "../ldap/ldap-api";
-import { CopyLine } from "./CopyLine";
+import { CopyLine } from "@/components/copy-line";
 import { SsoProviderForm } from "./SsoProviderForm";
 import {
   createSsoApi,
-  errorMessage,
   type SsoProvider,
   type SsoProviderType,
 } from "./sso-api";
+import { anyErrorMessage } from "@/lib/error-message";
 
 const TYPE_LABELS: Record<SsoProviderType | DirectoryKind, string> = {
   oidc: "OIDC",
@@ -48,11 +48,13 @@ interface Editing {
 function ProviderEditor({
   editing,
   newRedirectUri,
+  envRoleMap,
   onClose,
   onSaved,
 }: {
   editing: Editing;
   newRedirectUri: string;
+  envRoleMap: string | null;
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -94,6 +96,7 @@ function ProviderEditor({
           provider={provider ?? null}
           type={type}
           newRedirectUri={newRedirectUri}
+          envRoleMap={envRoleMap}
         />
       )}
     </OutsideCard>
@@ -177,11 +180,12 @@ export function ProvidersSetting({
   const [providers, setProviders] = useState<SsoProvider[] | null>(null);
   const [directories, setDirectories] = useState<Directory[]>([]);
   const [newRedirectUri, setNewRedirectUri] = useState("");
+  const [envRoleMap, setEnvRoleMap] = useState<string | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
 
   const load = useCallback(async () => {
     const failed = (error: unknown) =>
-      toast.error(errorMessage(error, t("providers.loadFailed")));
+      toast.error(anyErrorMessage(error, t("providers.loadFailed")));
     // One of the two failing leaves the other usable.
     const found = ldapApi.list().catch((error) => {
       failed(error);
@@ -191,6 +195,7 @@ export function ProvidersSetting({
       const result = await api.list();
       setProviders(result.providers);
       setNewRedirectUri(result.newRedirectUri);
+      setEnvRoleMap(result.envRoleMap ?? null);
     } catch (error) {
       setProviders([]);
       failed(error);
@@ -209,7 +214,7 @@ export function ProvidersSetting({
       await run();
       await load();
     } catch (error) {
-      toast.error(errorMessage(error, t(failKey)));
+      toast.error(anyErrorMessage(error, t(failKey)));
     }
   }
 
@@ -242,7 +247,7 @@ export function ProvidersSetting({
       if (result.ok) toast.success(message);
       else toast.error(message);
     } catch (error) {
-      toast.error(errorMessage(error, t("providers.testFailed")));
+      toast.error(anyErrorMessage(error, t("providers.testFailed")));
     }
   }
 
@@ -314,6 +319,7 @@ export function ProvidersSetting({
         <ProviderEditor
           editing={editing}
           newRedirectUri={newRedirectUri}
+          envRoleMap={envRoleMap}
           onClose={() => setEditing(null)}
           onSaved={() => void load()}
         />

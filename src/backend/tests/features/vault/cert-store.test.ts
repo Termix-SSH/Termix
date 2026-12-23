@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../utils/system-crypto.js", () =>
+vi.mock("../../../crypto/system-crypto.js", () =>
   import("../../fixtures/feature-harness.js").then((m) => m.mockSystemCrypto),
 );
 
@@ -8,6 +8,7 @@ import { createMockCtx } from "../../../plugins/sdk/testing.js";
 import { unsealForPlugin } from "../../../plugins/plugin-seal.js";
 import { createCertStore } from "../../../features/vault/cert-store.js";
 import { createFeatureDb, manifest } from "./helpers.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
 async function store() {
   const db = await createFeatureDb();
@@ -20,7 +21,7 @@ async function store() {
     capabilities: manifest.capabilities,
     db: db.database,
   });
-  return { db, certStore: createCertStore(mock.ctx) };
+  return { db, certStore: createCertStore(await featureContextOf(mock)) };
 }
 
 describe("step-ca cert store", () => {

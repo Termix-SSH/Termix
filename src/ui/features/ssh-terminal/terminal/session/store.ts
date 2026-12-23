@@ -1,3 +1,5 @@
+import { createListeners } from "@/lib/listeners";
+
 /** A tiny state holder that React parts read with useStore. */
 export interface Store<S> {
   get: () => S;
@@ -7,7 +9,7 @@ export interface Store<S> {
 
 export function createStore<S extends object>(initial: S): Store<S> {
   let state = initial;
-  const listeners = new Set<() => void>();
+  const listeners = createListeners();
   return {
     get: () => state,
     set(patch) {
@@ -21,11 +23,8 @@ export function createStore<S extends object>(initial: S): Store<S> {
       }
       if (!changed) return;
       state = { ...state, ...next };
-      for (const listener of [...listeners]) listener();
+      listeners.emit();
     },
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
+    subscribe: listeners.subscribe,
   };
 }

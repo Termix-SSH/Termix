@@ -53,6 +53,10 @@ vi.mock("@/first-run/LinkServer", () => ({
   default: () => <div>link dialog</div>,
 }));
 
+vi.mock("@/first-run/RestoreBackup", () => ({
+  RestoreBackup: () => <div>restore form</div>,
+}));
+
 import { FirstRun } from "@/first-run/FirstRun";
 import { isFirstRunMarked, markFirstRun } from "@/auth/session";
 
@@ -150,5 +154,14 @@ describe("FirstRun", () => {
     window.history.replaceState({}, "", "/?view=x.y");
     render(<FirstRun />);
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("offers a restore on the desktop", async () => {
+    electron.isElectron.mockReturnValue(true);
+    render(<FirstRun />);
+    fireEvent.click(screen.getByText("firstRun.restore"));
+    expect(await screen.findByText("restore form")).toBeTruthy();
+    fireEvent.click(screen.getByText("firstRun.addHost"));
+    expect(screen.getByText("firstRun.hostTitle")).toBeTruthy();
   });
 });

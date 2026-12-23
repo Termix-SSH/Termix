@@ -1,16 +1,20 @@
 import { describe, expect, it, vi } from "vitest";
 import type { PluginFetchInit } from "../../../plugins/sdk/backend.js";
+import { PUSHOVER_URL } from "../../../features/alerts/channels/pushover.js";
+import type {
+  OutgoingAlert,
+  SenderDeps,
+} from "../../../features/alerts/channels/types.js";
 import {
-  PUSHOVER_URL,
   sendToChannel,
   validateChannelConfig,
-  type OutgoingAlert,
-  type SenderDeps,
 } from "../../../features/alerts/senders.js";
 import {
   maskConfig,
   mergeConfig,
 } from "../../../features/alerts/channel-secrets.js";
+
+import { CHANNEL_TYPES } from "../../../../types/alerts/types.js";
 
 const ALERT: OutgoingAlert = {
   title: "Disk <full>",
@@ -143,6 +147,17 @@ describe("chat and push channels", () => {
       "<strong>Disk &lt;full&gt;</strong>",
     );
     expect(payload.formatted_body).toContain("99%<br>clean up");
+  });
+});
+
+describe.each(CHANNEL_TYPES)("a %s channel with nothing filled in", (type) => {
+  it("can't be saved, and sends nothing", async () => {
+    const { deps: d, calls } = deps();
+    expect(validateChannelConfig(type, {})).toMatch(new RegExp(`^${type} `));
+    await expect(sendToChannel({ type, config: {} }, ALERT, d)).rejects.toThrow(
+      /not set up|missing/,
+    );
+    expect(calls).toHaveLength(0);
   });
 });
 

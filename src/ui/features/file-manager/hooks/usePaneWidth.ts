@@ -1,3 +1,4 @@
+import { saveLocal } from "@/lib/local-storage";
 import { useCallback, useRef, useState } from "react";
 import type React from "react";
 
@@ -42,11 +43,7 @@ export function usePaneWidth({
 
   const persist = useCallback(
     (value: number) => {
-      try {
-        localStorage.setItem(storageKey, String(value));
-      } catch {
-        // storage unavailable
-      }
+      saveLocal(storageKey, String(value));
     },
     [storageKey],
   );

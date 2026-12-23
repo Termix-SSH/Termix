@@ -1,11 +1,13 @@
 import { StringDecoder } from "string_decoder";
 import { ZmodemGate } from "./zmodem.js";
 import { type ClientChannel } from "ssh2";
-import { getErrorMessage, cdCommandFor } from "./helpers.js";
+import { cdCommandFor } from "./helpers.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 import { findTmuxSession, planTmuxAttach } from "./tmux-attach-plan.js";
 import { tmuxHandle } from "./tmux-handle.js";
 import { tmuxCreatedAt } from "./socket-tmux.js";
 import { cleanupAuthState } from "./socket-auth.js";
+import { ShellSetup, type SetupResult } from "./shell-setup.js";
 import type {
   ConnectAttempt,
   TerminalConnection,
@@ -106,6 +108,13 @@ export function onShellOpened(
     }
   });
 
+  const show = (text: string) => {
+    if (!text || !a.boundSessionId) return;
+    c.sessionManager.bufferOutput(a.boundSessionId, text);
+    c.sessionManager.broadcast(a.boundSessionId, { type: "data", data: text });
+  };
+  const setup = setUpShell(c, a, stream, show);
+
   a.sendText = (data: Buffer) => {
     try {
       const utf8String = a.decoder.write(data);
@@ -114,11 +123,7 @@ export function onShellOpened(
 
       const session = c.sessionManager.getSession(a.boundSessionId);
       if (session) {
-        c.sessionManager.bufferOutput(a.boundSessionId!, utf8String);
-        c.sessionManager.broadcast(a.boundSessionId!, {
-          type: "data",
-          data: utf8String,
-        });
+        show(session.shellSetup?.output(utf8String) ?? utf8String);
         c.sessionManager.applyBackpressure(a.boundSessionId!, stream);
       }
     } catch (error) {
@@ -127,14 +132,8 @@ export function onShellOpened(
         hostId: a.id,
         dataLength: data.length,
       });
-      const fallback = data.toString("latin1");
-      const session = c.sessionManager.getSession(a.boundSessionId);
-      if (session) {
-        c.sessionManager.bufferOutput(a.boundSessionId!, fallback);
-        c.sessionManager.broadcast(a.boundSessionId!, {
-          type: "data",
-          data: fallback,
-        });
+      if (c.sessionManager.getSession(a.boundSessionId)) {
+        show(data.toString("latin1"));
       }
     }
   };
@@ -142,6 +141,7 @@ export function onShellOpened(
   stream.on("close", (code: number | null) => {
     if (a.boundSessionId) c.zmodemGates.delete(a.boundSessionId);
     const session = c.sessionManager.getSession(a.boundSessionId);
+    session?.shellSetup?.close();
     if (session) {
       if (code != null) {
         c.sessionManager.broadcast(a.boundSessionId!, {
@@ -200,7 +200,8 @@ export function onShellOpened(
   };
 
   // The tmux service is another plugin's, reached asynchronously.
-  void (() => runShellStartup(c, a))();
+  if (setup) void setup.then(c.bind(() => runShellStartup(c, a)));
+  else void runShellStartup(c, a);
 
   // Only a brand new shell runs the post connect setup. A
   // reattach or a joined share must not type it again.
@@ -246,6 +247,45 @@ export function onShellOpened(
         });
       });
   }
+}
+
+/**
+ * Types the hook at the first prompt, or waits for the one PowerShell started
+ * with. Resolves once the shell is free, or is null with nothing to set up.
+ */
+function setUpShell(
+  c: TerminalConnection,
+  a: ConnectAttempt,
+  stream: ClientChannel,
+  show: (text: string) => void,
+): Promise<void> | null {
+  const session = c.sessionManager.getSession(a.boundSessionId);
+  const shell = a.probedShell?.shell;
+  if (!session || !shell) return null;
+  return new Promise((resolve) => {
+    session.shellSetup = new ShellSetup({
+      shell,
+      write: (data) => stream.write(data),
+      show,
+      onDone: (result) => {
+        session.shellSetup = null;
+        logShellSetup(c, a, result);
+        if (result !== "closed") resolve();
+      },
+    });
+  });
+}
+
+export function logShellSetup(
+  c: TerminalConnection,
+  a: ConnectAttempt,
+  result: SetupResult | "unknown-shell",
+): void {
+  c.sshLogger.info(`Shell integration: ${result}`, {
+    operation: "shell_integration",
+    hostId: a.id,
+    shell: a.probedShell?.shell,
+  });
 }
 
 export async function runShellStartup(

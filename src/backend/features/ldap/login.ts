@@ -7,10 +7,10 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import {
   LoginMethodError,
-  type PluginContext,
   type PluginLoginRequest,
   type PluginVerifiedIdentity,
 } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import {
   attributeName,
   DirectoryError,
@@ -100,7 +100,7 @@ async function findGroups(
   }));
 }
 
-export function createLdapLogin(ctx: PluginContext, store: ProviderStore) {
+export function createLdapLogin(ctx: FeatureContext, store: ProviderStore) {
   /**
    * The name an account is linked under. 26.12 read the username attribute by
    * its exact name and used the typed name when the server spelled it

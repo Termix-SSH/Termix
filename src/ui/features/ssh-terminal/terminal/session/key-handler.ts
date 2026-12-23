@@ -15,6 +15,7 @@ import {
 import { getTerminalFontZoomDirection } from "../../look/terminal-font-zoom";
 import { globalShortcutHandler } from "@/lib/global-shortcut-handler";
 import { isTabJumpHotkey } from "@/lib/tab-jump-hotkey";
+import { commandJumpDirection } from "../shell/jump-key";
 import { findMatchingKeybinding } from "@/lib/keybinding-match";
 import { runKeybindingAction } from "@/app-api";
 
@@ -146,6 +147,10 @@ export function createKeyHandler(s: TerminalSession) {
       term.clear();
       return take(e);
     }
+
+    // With no commands marked the key goes to the shell as before.
+    const jump = commandJumpDirection(e);
+    if (jump && s.shell?.marks.jump(jump)) return take(e);
 
     // xterm swallows every keydown, so app shortcuts go to the shell here.
     if (only(e, { ctrl: true, shift: true }) && GLOBAL_CODES.includes(e.code)) {

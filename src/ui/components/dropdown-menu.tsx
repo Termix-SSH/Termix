@@ -227,7 +227,10 @@ function DropdownMenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto" />
+      {/* Wrapped, or a row without an icon looks like it starts with one. */}
+      <span className="ml-auto flex">
+        <ChevronRightIcon />
+      </span>
     </DropdownMenuPrimitive.SubTrigger>
   );
 }

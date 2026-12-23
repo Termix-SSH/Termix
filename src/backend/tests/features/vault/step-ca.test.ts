@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const certs = vi.hoisted(() => ({ applyCertificateAuth: vi.fn() }));
 vi.mock("../../../hosts/ssh-certs.js", () => certs);
-vi.mock("../../../utils/system-crypto.js", () =>
+vi.mock("../../../crypto/system-crypto.js", () =>
   import("../../fixtures/feature-harness.js").then((m) => m.mockSystemCrypto),
 );
 

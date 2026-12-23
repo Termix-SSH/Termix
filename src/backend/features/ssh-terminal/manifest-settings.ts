@@ -521,6 +521,30 @@ export const terminalSettings: NonNullable<
         default: false,
       },
       {
+        key: "shellIntegration",
+        type: "select",
+        labelKey: "settings.host.shellIntegration.label",
+        hidden: true,
+        default: "off",
+        options: [
+          {
+            value: "off",
+            labelKey: "hosts.shellIntegrationOff",
+          },
+          {
+            value: "auto",
+            labelKey: "hosts.shellIntegrationAuto",
+          },
+        ],
+      },
+      {
+        key: "programNotifications",
+        type: "boolean",
+        labelKey: "settings.host.programNotifications.label",
+        hidden: true,
+        default: true,
+      },
+      {
         key: "useSSHTitle",
         type: "boolean",
         labelKey: "settings.host.useSSHTitle.label",

@@ -103,6 +103,24 @@ export const trustedDevices = pgTable(
   (table) => [index("idx_trusted_devices_user_id").on(table.userId)],
 );
 
+/** Sign ins and failed tries per user, capped by its repository. */
+export const loginHistory = pgTable(
+  "login_history",
+  {
+    id: serial("id").primaryKey(),
+    userId: varchar("user_id", { length: 255 })
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: text("created_at").notNull(),
+    success: boolean("success").notNull(),
+    method: text("method").notNull(),
+    ipAddress: text("ip_address").notNull(),
+    device: text("device").notNull(),
+    reason: text("reason"),
+  },
+  (table) => [index("idx_login_history_user_id").on(table.userId)],
+);
+
 /**
  * A sign-in identity from an external provider (OIDC, LDAP, GitHub, ...).
  * Replaces identifier strings like "ldap:<provider>:<id>" on users.
@@ -204,6 +222,8 @@ export const hosts = pgTable(
     // legacy algorithms, agent, environment). JSON.
     sshOptions: text("ssh_options"),
     notes: text("notes"),
+    // Name and value pairs the user adds, as JSON. Not secret.
+    customFields: text("custom_fields"),
     // Hex color and Lucide icon name a layout may show next to the host.
     color: text("color"),
     icon: text("icon"),
@@ -232,6 +252,9 @@ export const hosts = pgTable(
     hostKeyFirstSeen: text("host_key_first_seen"),
     hostKeyLastVerified: text("host_key_last_verified"),
     hostKeyChangedCount: integer("host_key_changed_count").default(0),
+    hostKeyChangedAt: text("host_key_changed_at"),
+    // User who accepted the stored key, on this server only.
+    hostKeyTrustedBy: text("host_key_trusted_by"),
 
     // Stable identity used to match this row across two independently-seeded
     // databases (the embedded backend and a connected remote server) during
@@ -295,6 +318,13 @@ export const sshCredentials = pgTable(
   detectedKeyType: text("detected_key_type"),
 
   certPublicKey: text("cert_public_key"),
+
+  // When the password or key last changed, not the row. Null is unknown.
+  secretChangedAt: text("secret_changed_at"),
+  // "90", "180", "365" (days) or a date. Null is no reminder.
+  secretReminder: text("secret_reminder"),
+  // Kept on this server only, so a reminder repeats monthly and not more.
+  secretReminderSentAt: text("secret_reminder_sent_at"),
 
   usageCount: integer("usage_count").notNull().default(0),
   lastUsed: text("last_used"),
@@ -398,6 +428,48 @@ export const sshFolders = pgTable(
   (table) => [index("idx_ssh_folders_user_id").on(table.userId)],
 );
 
+// A saved host filter the sidebar shows like a folder.
+export const smartFolders = pgTable(
+  "smart_folders",
+  {
+    id: serial("id").primaryKey(),
+    userId: varchar("user_id", { length: 255 })
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    // Match mode and rules as JSON, read by types/smart-folders.ts.
+    rules: text("rules").notNull(),
+    syncId: varchar("sync_id", { length: 255 }).unique(),
+    createdAt: text("created_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+    updatedAt: text("updated_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [index("idx_smart_folders_user_id").on(table.userId)],
+);
+
+// When a user last opened a host and the OS its stats reported to them.
+export const hostUsage = pgTable(
+  "host_usage",
+  {
+    id: serial("id").primaryKey(),
+    userId: varchar("user_id", { length: 255 })
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    hostId: integer("host_id")
+      .notNull()
+      .references(() => hosts.id, { onDelete: "cascade" }),
+    lastUsedAt: text("last_used_at"),
+    os: text("os"),
+  },
+  (table) => [
+    uniqueIndex("idx_host_usage_user_host").on(table.userId, table.hostId),
+    index("idx_host_usage_host").on(table.hostId),
+  ],
+);
+
 /**
  * Host defaults at one level. A host follows the deepest level that sets a
  * key: its folders (deepest first), then its owner, then the server, then the
@@ -430,6 +502,89 @@ export const hostDefaults = pgTable(
     ),
     index("idx_host_defaults_user").on(table.userId),
     index("idx_host_defaults_folder").on(table.folderId),
+  ],
+);
+
+/**
+ * A place hosts are imported from and kept in step with, like a Proxmox node.
+ * `type` names the source type a feature registers; `config` holds that
+ * type's own form fields and `secrets` its sealed ones, both as JSON.
+ */
+export const hostSources = pgTable(
+  "host_sources",
+  {
+    id: serial("id").primaryKey(),
+    userId: varchar("user_id", { length: 255 })
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    name: text("name").notNull(),
+    config: text("config").notNull(),
+    secrets: text("secrets"),
+    // The login new hosts get. No username means the credential's own.
+    authType: text("auth_type").notNull(),
+    credentialId: integer("credential_id").references(() => sshCredentials.id, {
+      onDelete: "set null",
+    }),
+    username: text("username"),
+    folder: text("folder"),
+    placement: text("placement", {
+      enum: ["folder", "group", "parent"],
+    }).notNull(),
+    keepInSync: boolean("keep_in_sync").notNull(),
+    intervalMinutes: integer("interval_minutes").notNull(),
+    onGone: text("on_gone", { enum: ["keep", "tag", "delete"] }).notNull(),
+    // Sources with the same scope list the same machines, like two nodes of
+    // one cluster.
+    scope: text("scope"),
+    lastSyncAt: text("last_sync_at"),
+    lastStatus: text("last_status", { enum: ["ok", "error"] }),
+    // An i18n key with its values, as JSON.
+    lastError: text("last_error"),
+    failCount: integer("fail_count").notNull().default(0),
+    createdAt: text("created_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+    updatedAt: text("updated_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    index("idx_host_sources_user").on(table.userId),
+    index("idx_host_sources_credential").on(table.credentialId),
+  ],
+);
+
+/**
+ * One machine a source has seen. A row without a host is a machine that was
+ * not picked, or whose host was deleted, so a sync does not add it again;
+ * `waiting` means it was picked but has no address yet. `written` is what the
+ * last sync wrote, which is how a field edited by hand is told apart.
+ */
+export const hostSourceLinks = pgTable(
+  "host_source_links",
+  {
+    id: serial("id").primaryKey(),
+    sourceId: integer("source_id")
+      .notNull()
+      .references(() => hostSources.id, { onDelete: "cascade" }),
+    machineId: varchar("machine_id", { length: 255 }).notNull(),
+    hostId: integer("host_id").references(() => hosts.id, {
+      onDelete: "set null",
+    }),
+    waiting: boolean("waiting").notNull().default(false),
+    written: text("written"),
+    goneAt: text("gone_at"),
+    createdAt: text("created_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    uniqueIndex("idx_host_source_links_machine").on(
+      table.sourceId,
+      table.machineId,
+    ),
+    index("idx_host_source_links_host").on(table.hostId),
   ],
 );
 
@@ -719,6 +874,8 @@ export const apiKeys = pgTable(
     hostIds: text("host_ids"),
     // Runs what rules would send for approval. Never what they refuse.
     autoApprove: boolean("auto_approve").notNull().default(false),
+    // JSON list of addresses and CIDR ranges. Null means from anywhere.
+    allowedAddresses: text("allowed_addresses"),
   },
   (table) => [index("idx_api_keys_user_id").on(table.userId)],
 );
@@ -851,6 +1008,8 @@ export const userOpenTabs = pgTable(
     label: text("label").notNull(),
     tabOrder: integer("tab_order").notNull().default(0),
     backendSessionId: text("backend_session_id"),
+    // The named group the tab was put in.
+    tabGroup: text("tab_group"),
     createdAt: text("created_at")
       .notNull()
       .default(sql`CURRENT_TIMESTAMP`),
@@ -958,6 +1117,25 @@ export const frameRegistrations = pgTable(
       table.client,
       table.pluginId,
     ),
+  ],
+);
+
+/**
+ * What runs at a set time, one row per thing (`item`) of a feature (`kind`).
+ * Only src/backend/schedule/saved-schedules.ts reads and writes it.
+ */
+export const savedSchedules = pgTable(
+  "saved_schedules",
+  {
+    id: serial("id").primaryKey(),
+    kind: varchar("kind", { length: 255 }).notNull(),
+    item: varchar("item", { length: 255 }).notNull(),
+    timing: text("timing").notNull(),
+    nextRunAt: text("next_run_at").notNull(),
+    lastRunAt: text("last_run_at"),
+  },
+  (table) => [
+    uniqueIndex("idx_saved_schedules_kind_item").on(table.kind, table.item),
   ],
 );
 
@@ -1209,6 +1387,41 @@ export const folderAccess = pgTable(
   },
   (table) => [
     index("idx_folder_access_owner_folder").on(table.ownerUserId, table.folder),
+  ],
+);
+
+// --- trash ---
+
+/**
+ * Deleted hosts, credentials and folders, kept until they expire. The rows
+ * leave their own tables, so nothing that reads those can see them. `payload`
+ * is every row as it was stored, secrets still sealed for the same ids.
+ */
+export const trashItems = pgTable(
+  "trash_items",
+  {
+    id: serial("id").primaryKey(),
+    userId: varchar("user_id", { length: 255 })
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // host, credential or folder.
+    kind: text("kind").notNull(),
+    // "purge" is a desktop's note to have the server drop its copy too.
+    state: text("state").notNull().default("kept"),
+    // The folder this was deleted with.
+    parentId: integer("parent_id"),
+    recordId: integer("record_id"),
+    syncId: text("sync_id"),
+    name: text("name").notNull(),
+    detail: text("detail"),
+    folder: text("folder"),
+    deletedBy: text("deleted_by"),
+    deletedAt: text("deleted_at").notNull(),
+    payload: text("payload"),
+  },
+  (table) => [
+    index("idx_trash_items_user").on(table.userId),
+    index("idx_trash_items_parent").on(table.parentId),
   ],
 );
 

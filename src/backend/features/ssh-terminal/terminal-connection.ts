@@ -3,28 +3,26 @@ import type { WebSocket } from "ws";
 import type { Client as SSHClientType, ClientChannel } from "ssh2";
 import type {
   HostSshOptions,
-  PluginContext,
-  PluginSshHost,
   PluginSshPrepared,
   PluginSshPromptChannel,
   PluginWebSocketConnection,
 } from "../../plugins/sdk/backend.js";
-import type { TerminalLogger } from "./helpers.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import type {
   TerminalSession,
   TerminalSessionManager,
 } from "./session-manager.js";
-import type {
-  SessionGuestsV1,
-  SessionSharingV1,
-  TmuxSessionsV1,
-} from "./services.js";
+import type { ShareVisit } from "../session-sharing/visits.js";
+import type { TmuxSessionsV1 } from "./services.js";
 import type { TmuxSessionRef } from "./tmux-attach-plan.js";
 import type { StringDecoder } from "node:string_decoder";
 import type { ZmodemGate } from "./zmodem.js";
+import type { ProbedShell } from "./shell-hooks.js";
 import type { X11Display } from "../shared/x11.js";
 import type { SSHAuthManager } from "./keyboard-prompt.js";
 import type { TunnelSettings } from "./cloudflare-tunnel.js";
+import type { FeatureContext } from "../types.js";
+import type { SshConnectHost } from "../../hosts/connect/types.js";
 
 export interface ConnectToHostData {
   cols: number;
@@ -85,15 +83,13 @@ export interface TOTPResponseData {
 }
 
 export interface TerminalSocketDeps {
-  ctx: PluginContext;
-  log: TerminalLogger;
+  ctx: FeatureContext;
+  log: FeatureLogger;
   sessionManager: TerminalSessionManager;
   /** The optional tmux.sessions service, as the acting user. */
   getTmux: () => Promise<TmuxSessionsV1 | null>;
-  /** The optional sessions.sharing service, as the acting user. */
-  getSharing: () => Promise<SessionSharingV1 | null>;
-  /** Guest link resolution, published on ctx.registry by session sharing. */
-  getGuests: () => Promise<SessionGuestsV1 | null>;
+  /** Trades a shared session's ticket for a place in it. */
+  admitViewer: (ticket: string) => Promise<ShareVisit | null>;
   /** Hosts whose tunnel the registered transport opens, so it is not opened twice. */
   cloudflareClaims?: (hostId: number) => boolean;
 }
@@ -114,9 +110,9 @@ export type TerminalShared = Pick<
 /** Everything one terminal socket keeps while it is open. */
 export interface TerminalConnection {
   deps: TerminalSocketDeps;
-  ctx: PluginContext;
-  sshLogger: TerminalLogger;
-  authLogger: TerminalLogger;
+  ctx: FeatureContext;
+  sshLogger: FeatureLogger;
+  authLogger: FeatureLogger;
   sessionManager: TerminalSessionManager;
   zmodemGates: Map<string, ZmodemGate>;
   bind: <A extends unknown[], R>(fn: (...args: A) => R) => (...args: A) => R;
@@ -126,12 +122,9 @@ export interface TerminalConnection {
   req: IncomingMessage;
   sessionId: string | undefined;
   urlObj: URL;
-  shareToken: string | null;
-  roomGuestToken: string | null;
   userId: string;
   asSessionOwner: (run: () => Promise<void>) => Promise<void>;
   currentSessionId: string | null;
-  isJoiner: boolean;
   sshConn: SSHClientType | null;
   sshStream: ClientChannel | null;
   /** A delay check is on its way, so another waits. */
@@ -155,7 +148,6 @@ export interface TerminalConnection {
   >;
   wsAlive: boolean;
   wsPingInterval: NodeJS.Timeout;
-  roomSocket: { termixSocketKey: string; send: (payload: string) => void };
 }
 
 /** What one connectToHost attempt keeps while it runs. */
@@ -194,7 +186,7 @@ export interface ConnectAttempt {
   authRetries: number;
   isAuthRetrying: boolean;
   prepared: PluginSshPrepared | null;
-  connectTarget: PluginSshHost | null;
+  connectTarget: SshConnectHost | null;
   clearOnlineStatus: (() => void) | null;
   resolvedHostData:
     | (Record<string, unknown> & {
@@ -221,6 +213,10 @@ export interface ConnectAttempt {
   serverHostId: number | null;
   autoTmuxEnabled: boolean;
   autoTmuxAskWhenOne: boolean;
+  /** Set up shell integration in the new shell. */
+  shellIntegration: boolean;
+  /** The login shell, once asked. */
+  probedShell: ProbedShell | null;
   x11Display: X11Display | null;
   tunnel: TunnelSettings;
   cloudflareTunnelEnabled: boolean;
@@ -248,12 +244,11 @@ export interface ConnectAttempt {
   proxyChain: unknown[];
   viaProxy: boolean;
   jumpHostPrompt: PluginSshPromptChannel;
-  transport: Awaited<ReturnType<PluginContext["ssh"]["openTransport"]>>;
+  transport: Awaited<ReturnType<FeatureContext["ssh"]["openTransport"]>>;
   dropTransport: () => void;
   viaType: string;
   hostDisplayName: string;
   tabInstanceId: string | undefined;
-  sessionLoggingEnabled: boolean;
   createdSession: TerminalSession | null;
   existingSession: TerminalSession | null;
   conn: SSHClientType | null;

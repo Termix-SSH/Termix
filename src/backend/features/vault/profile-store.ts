@@ -1,14 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { desc, eq, or } from "drizzle-orm";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext, FeatureTable } from "../types.js";
+import type { TokenRow } from "./token-store.js";
 import type { VaultProfileConfig } from "./vault-client.js";
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-// ctx.db.define hands the table back untyped and the drizzle handle is the
-// server's own, so both are typed at this module's edge.
-type Table = any;
-type Drizzle = any;
-/* eslint-enable @typescript-eslint/no-explicit-any */
 
 export const SYNC_ENTITY = "vaultProfiles";
 
@@ -62,16 +56,13 @@ export function toConfig(row: ProfileRow): VaultProfileConfig {
 export type ProfileStore = ReturnType<typeof createProfileStore>;
 
 export function createProfileStore(
-  ctx: PluginContext,
-  table: Table,
-  tokensTable: Table,
+  ctx: FeatureContext,
+  table: FeatureTable<ProfileRow>,
+  tokensTable: FeatureTable<TokenRow>,
 ) {
-  const client = () => ctx.db.client<Drizzle>();
-
   async function findById(id: number): Promise<ProfileRow | null> {
-    const rows = await (
-      await client()
-    )
+    const rows = await ctx.db
+      .client()
       .select()
       .from(table)
       .where(eq(table.id, id))
@@ -80,9 +71,8 @@ export function createProfileStore(
   }
 
   async function findBySyncId(syncId: string): Promise<ProfileRow | null> {
-    const rows = await (
-      await client()
-    )
+    const rows = await ctx.db
+      .client()
       .select()
       .from(table)
       .where(eq(table.syncId, syncId))
@@ -96,7 +86,8 @@ export function createProfileStore(
 
     /** The user's own profiles plus every shared one. */
     async listVisible(userId: string): Promise<ProfileRow[]> {
-      return (await client())
+      return ctx.db
+        .client()
         .select()
         .from(table)
         .where(or(eq(table.userId, userId), eq(table.shared, true)))
@@ -114,22 +105,24 @@ export function createProfileStore(
     ): Promise<ProfileRow> {
       const syncId = options.syncId ?? randomUUID();
       const now = new Date().toISOString();
-      await (await client()).insert(table).values({
-        ...input,
-        userId,
-        shared: input.shared ? true : false,
-        syncId,
-        createdAt: now,
-        updatedAt: now,
-      });
+      await ctx.db
+        .client()
+        .insert(table)
+        .values({
+          ...input,
+          userId,
+          shared: input.shared ? true : false,
+          syncId,
+          createdAt: now,
+          updatedAt: now,
+        });
       await ctx.db.persist();
-      return (await findBySyncId(syncId)) as ProfileRow;
+      return await findBySyncId(syncId);
     },
 
     async update(id: number, input: ProfileInput): Promise<ProfileRow | null> {
-      await (
-        await client()
-      )
+      await ctx.db
+        .client()
         .update(table)
         .set({ ...input, updatedAt: new Date().toISOString() })
         .where(eq(table.id, id));
@@ -139,7 +132,7 @@ export function createProfileStore(
 
     /** Deletes the profile, its cached certificates and records a tombstone. */
     async remove(row: ProfileRow): Promise<void> {
-      const db = await client();
+      const db = ctx.db.client();
       await db.delete(tokensTable).where(eq(tokensTable.profileId, row.id));
       await db.delete(table).where(eq(table.id, row.id));
       await ctx.db.persist();

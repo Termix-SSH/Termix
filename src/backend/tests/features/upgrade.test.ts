@@ -5,10 +5,10 @@
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import speakeasy from "speakeasy";
+import { base32Decode, hotp } from "../../auth/totp.js";
 import { splitStatements } from "../../plugins/sdk/ddl.js";
 
-vi.mock("../../utils/system-crypto.js", () =>
+vi.mock("../../crypto/system-crypto.js", () =>
   import("../fixtures/feature-harness.js").then((m) => m.mockSystemCrypto),
 );
 vi.mock("../../database/repositories/factory.js", () =>
@@ -17,10 +17,10 @@ vi.mock("../../database/repositories/factory.js", () =>
 vi.mock("../../auth/core-auth.js", () =>
   import("../fixtures/feature-harness.js").then((m) => m.mockCoreAuth),
 );
-vi.mock("../../utils/login-rate-limiter.js", () =>
+vi.mock("../../auth/login-rate-limiter.js", () =>
   import("../fixtures/feature-harness.js").then((m) => m.mockLoginRateLimiter),
 );
-vi.mock("../../utils/audit-logger.js", () =>
+vi.mock("../../audit/audit-logger.js", () =>
   import("../fixtures/feature-harness.js").then((m) => m.mockAuditLogger),
 );
 vi.mock("../../database/db/index.js", () => ({ getDb: vi.fn() }));
@@ -183,6 +183,40 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
         "0e783ebbc1a2e82f6a3d8a60be32a2b83b5fb2039ae781c7d60a2967a29d4ae8",
     },
   },
+  "cloud-providers": {
+    sqlite: {
+      "0001_create_cloud_providers":
+        "8ab4ac841b98642f6998c903e39b5ccd50282c31f60ccb5d2e8c2a3541774a84",
+    },
+    postgres: {
+      "0001_create_cloud_providers":
+        "6b343faa57172a55ab8bc60f9c51e1ce02c24856ca7b0e98cff249cd0d120666",
+    },
+    mysql: {
+      "0001_create_cloud_providers":
+        "27a4421de0021b6f478f0553329807e4fd6734432c053fc6676e553c3c05fe95",
+    },
+  },
+  proxmox: {
+    sqlite: {
+      "0001_adopt_proxmox_stats":
+        "4de904372841fb8d4570e0c91e515e59be3b2d7d9b49f34e7b2fec1516b54077",
+      "0002_mysql_indexes":
+        "a39985cc16dd124935a0fa2d3f87b74113b05b74f5b1fb89147ac6e75735d263",
+    },
+    postgres: {
+      "0001_adopt_proxmox_stats":
+        "3b73ff0d140333b81eac3b0edd9c446acabf77fd2c18af10f6ed04c6d86b9ddb",
+      "0002_mysql_indexes":
+        "a39985cc16dd124935a0fa2d3f87b74113b05b74f5b1fb89147ac6e75735d263",
+    },
+    mysql: {
+      "0001_adopt_proxmox_stats":
+        "64396da1486ac1288c8addca305ad223408be90ebc8ce9dc2bd0f8322f1f214c",
+      "0002_mysql_indexes":
+        "601d5fe544e8ef6e4c6813a52d22987526dc3778c6fe731bd428d02b6d8ce276",
+    },
+  },
   sso: {
     sqlite: {
       "0001_adopt_sso_providers":
@@ -273,6 +307,40 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
     mysql: {
       "0001_adopt_secret_sources":
         "66a0619d5bfe61f65d26bd176599573d645c0bde97ca3466674b89ea3a75fff7",
+    },
+  },
+  "session-recording": {
+    sqlite: {
+      "0001_adopt_session_recordings":
+        "1662f4ca63d60b8bc5a08bc2f3f1b672c3fa7cfe2430c6b5067a35e93db2d4d9",
+      "0002_pam":
+        "fa2d77df600001704501a1f83172ca4c21984fcdf5c306a6bacc812b8e3015e6",
+    },
+    postgres: {
+      "0001_adopt_session_recordings":
+        "6ce6a9fdad5ed73cb011a094391591c2482af06e6c6f1c4afd46d48b90362dc5",
+      "0002_pam":
+        "147ac41b43b296bbfbe2758f20e291fad311852841cee8dba5d6bedcb85faa5f",
+    },
+    mysql: {
+      "0001_adopt_session_recordings":
+        "b262cf5e674102c5d5e791579472cd4e9fe0b40999225cd8201f6669cdb94917",
+      "0002_pam":
+        "f85e92f91aef855d02e74e999023b636122378c43507acf9f4a4c4082c81d862",
+    },
+  },
+  "session-sharing": {
+    sqlite: {
+      "0001_adopt_session_sharing":
+        "67f3d40201b0787219d3847518b919bb946b6da4473c1df49b2440f9bb41c354",
+    },
+    postgres: {
+      "0001_adopt_session_sharing":
+        "aba839727ffb268a0769427f388b3b255bdd58cb9ccdf577270dd163701fc064",
+    },
+    mysql: {
+      "0001_adopt_session_sharing":
+        "7772fce7fdf43dbc2366e96f349350d573944c8cdda2a1679bd78cbfc18616c6",
     },
   },
   snippets: {
@@ -383,10 +451,36 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
         "250aaf6d258b211d1c5efa98b9c1e52bda7b7e4b7b4b84f6eaabe92bea6cb450",
     },
   },
+  "wake-on-lan": {
+    sqlite: {
+      "0001_update":
+        "1c54d4ca73b39e57874a7051a1e197e7a65a054e26f2bd02247b6d315c088b86",
+      "0002_update":
+        "98103a1c84939a34da02e4a25e1f11504afb19e49f063ff414e0aa48d95d3f4c",
+    },
+    postgres: {
+      "0001_update":
+        "f0a142b1ba8ca8c9e0b0191ec89772bd135c473ac7f1c8d92a788ee1a84e3f63",
+      "0002_update":
+        "8e1c144e08b0389a1c43be4861d4544914eeaab295218e453de02933915a6418",
+    },
+    mysql: {
+      "0001_update":
+        "05e1ee86e951ba4d853b75c3b4e385da3f8a184d908ab49ff3b573223fa8aaca",
+      "0002_update":
+        "724eb38c19e7a8f8113143908a314375831cad4fec006119388290939f47ce96",
+    },
+  },
+  // Had no tables as a plugin.
+  "host-status": { sqlite: {}, postgres: {}, mysql: {} },
 };
 
 /** Migrations core added after the plugin's last release, run once on upgrade. */
 const ADDED_IN_CORE: Record<string, string[]> = {
+  alerts: ["0002_quiet_hours_maintenance_repeats"],
+  "host-status": ["0001_status_changes"],
+  "session-recording": ["0003_keep_without_host"],
+  "session-sharing": ["0002_link_password"],
   vault: ["0003_certificate_authorities"],
 };
 
@@ -512,7 +606,8 @@ afterEach(async () => {
 
 describe("data the plugins wrote", () => {
   it("signs in with a TOTP code set up under the plugin", async () => {
-    const secret = speakeasy.generateSecret({ length: 20 }).base32;
+    // A secret speakeasy made, which the plugin used.
+    const secret = "NNEFCKTPFFWD4UDOM4WHIRB2JM6EKYTUGU5FEVTMOQ3W6M2MIVXA";
     const sealed = await sealForPlugin("totp", secret);
     server = await startFeature({
       manifest: totpManifest,
@@ -530,7 +625,7 @@ describe("data the plugins wrote", () => {
     expect(server.applied).toEqual([]);
     const factor = getSecondFactor("totp", "totp")!;
     expect(await factor.isEnrolled("user-1")).toBe(true);
-    const code = speakeasy.totp({ secret, encoding: "base32" });
+    const code = hotp(base32Decode(secret), Math.floor(Date.now() / 30_000));
     expect(await factor.verify("user-1", { totp_code: code })).toBe(true);
     expect((await server.request("GET", "/status")).body).toEqual({
       enabled: true,
@@ -568,9 +663,10 @@ describe("data the plugins wrote", () => {
     server = await startFeature({
       manifest: homepageManifest,
       migrations: homepageMigrations,
+      coreServices: true,
       load: () => import("../../features/homepage/index.js"),
       before: (sqlite) => {
-        // The plugin ctx reads core's database for the feature's tables.
+        // Core's services read core's database for the feature's tables.
         vi.mocked(getDb).mockReturnValue(drizzle(sqlite) as never);
         asThePluginLeftIt(sqlite, "homepage", homepageMigrations);
         sqlite

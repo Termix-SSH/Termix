@@ -65,12 +65,6 @@ export const DATA_SLOTS: Readonly<
   "credentials.badges": { shapes: ["badge", "text"], rows: "credential" },
 };
 
-/**
- * The last API 1 release. Core still loads API 1 plugins, but only in process
- * and only when an admin turns on "Run without isolation" for an official one.
- */
-export const LEGACY_PLUGIN_API_VERSION = "1.17.0";
-
 /** The API major, the default engine.api for a new plugin. */
 export const SUPPORTED_PLUGIN_API_VERSION = String(
   semver.major(PLUGIN_API_VERSION),
@@ -79,21 +73,18 @@ export const SUPPORTED_PLUGIN_API_VERSION = String(
 /** Whether this build's plugin API satisfies a manifest's engine.api. */
 export function isApiCompatible(range: string): boolean {
   if (semver.validRange(range) === null) return false;
-  return (
-    semver.satisfies(PLUGIN_API_VERSION, range) ||
-    semver.satisfies(LEGACY_PLUGIN_API_VERSION, range)
-  );
+  return semver.satisfies(PLUGIN_API_VERSION, range);
 }
 
 /**
- * True when engine.api only fits API 1. Such a plugin can't run in its own
- * process, so core needs the admin switch to load it at all.
+ * True when engine.api only fits API 1. Such a plugin never runs. Core reads
+ * its manifest just to say so and to offer an update.
  */
 export function isLegacyPluginApi(range: string): boolean {
   if (semver.validRange(range) === null) return false;
   return (
     !semver.satisfies(PLUGIN_API_VERSION, range) &&
-    semver.satisfies(LEGACY_PLUGIN_API_VERSION, range)
+    semver.intersects(range, "1.x")
   );
 }
 
@@ -2769,7 +2760,10 @@ export function parseManifest(raw: unknown): ParsedManifest {
 
   const manifest = raw as PluginManifest;
 
-  if (!isApiCompatible(manifest.engine.api)) {
+  if (
+    !isApiCompatible(manifest.engine.api) &&
+    !isLegacyPluginApi(manifest.engine.api)
+  ) {
     return {
       errors: [
         `Plugin needs plugin API ${manifest.engine.api}, but this build implements ${PLUGIN_API_VERSION}`,

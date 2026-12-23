@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 import {
   getSessionHandle,
@@ -7,6 +8,7 @@ import {
 } from "../../session-registry";
 import {
   createWatchTracker,
+  type EndedCommand,
   type WatchHit,
   type WatchRule,
   type WatchTracker,
@@ -29,7 +31,7 @@ type WatchAlertSender = (
 ) => void;
 
 const tabs = new Map<string, TabWatch>();
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 let version = 0;
 let timer: ReturnType<typeof setInterval> | null = null;
 let stopWatchingSessions: (() => void) | null = null;
@@ -37,14 +39,18 @@ let sendAlert: WatchAlertSender = () => {};
 
 function changed(): void {
   version++;
-  for (const listener of [...listeners]) listener();
+  listeners.emit();
+}
+
+/** The user does not look at Termix now. */
+export function isWindowAway(): boolean {
+  return (
+    typeof document !== "undefined" && (document.hidden || !document.hasFocus())
+  );
 }
 
 function isAway(sessionId: string): boolean {
-  if (typeof document !== "undefined") {
-    if (document.hidden || !document.hasFocus()) return true;
-  }
-  return getSessionInfo(sessionId)?.visible === false;
+  return isWindowAway() || getSessionInfo(sessionId)?.visible === false;
 }
 
 function deliver(sessionId: string, rule: WatchRule, hit: WatchHit | null) {
@@ -150,14 +156,19 @@ export function noteWatchInput(sessionId: string): void {
   for (const { tracker } of tab.rules.values()) tracker.noteInput(now);
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+/** A command ended in a terminal whose shell marks its commands. */
+export function noteCommandEnd(sessionId: string, command: EndedCommand): void {
+  const tab = tabs.get(sessionId);
+  if (!tab) return;
+  const away = isAway(sessionId);
+  for (const { rule, tracker } of tab.rules.values()) {
+    deliver(sessionId, rule, tracker.ended(command, away));
+  }
 }
 
 /** How many rules are on for a terminal, kept current. */
 export function useWatchCount(sessionId: string | undefined): number {
-  useSyncExternalStore(subscribe, () => version);
+  useSyncExternalStore(listeners.subscribe, () => version);
   return sessionId ? (tabs.get(sessionId)?.rules.size ?? 0) : 0;
 }
 

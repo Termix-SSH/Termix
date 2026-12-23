@@ -5,9 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSyncDb } from "./sync-db.js";
 import { createMockCtx, type TestDb } from "../../../plugins/sdk/testing.js";
 import { EngineManager } from "../../../features/sync/engines.js";
-import { createAccountsRouter } from "../../../features/sync/accounts-routes.js";
+import {
+  createAccountsRouter,
+  type WebAccountRow,
+} from "../../../features/sync/accounts-routes.js";
 import { webAccounts } from "../../../features/sync/tables.js";
 import { Side, createHost } from "./fake-host.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
 const log = { error: vi.fn(), warn: vi.fn() };
 const RING = "a".repeat(64);
@@ -64,7 +68,8 @@ beforeEach(async () => {
     capabilities: ["secrets:own", "db:own"],
     db: db.database,
   });
-  const webTable = await mock.ctx.db.define(webAccounts);
+  const ctx = await featureContextOf(mock);
+  const webTable = ctx.db.define<WebAccountRow>(webAccounts);
 
   side = new Side({ embedded: false });
   side.validTokens.set("alice-token", {
@@ -79,7 +84,7 @@ beforeEach(async () => {
   app.use(
     "/sync",
     createAccountsRouter({
-      ctx: mock.ctx,
+      ctx,
       host,
       manager: new EngineManager(host, log),
       webTable,

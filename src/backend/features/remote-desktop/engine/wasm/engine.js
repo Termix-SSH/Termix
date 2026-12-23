@@ -252,6 +252,15 @@ export function decode_jpeg_into(surface, x, y, jpeg) {
 }
 
 /**
+ * Whether the module was ever refused memory. Still answers after a trap.
+ * @returns {boolean}
+ */
+export function out_of_memory() {
+    const ret = wasm.out_of_memory();
+    return ret !== 0;
+}
+
+/**
  * Encodes raw RGBA pixels (a cursor, a glyph) that are not in a surface.
  * @param {Uint8Array} pixels
  * @param {number} width
@@ -273,6 +282,82 @@ export function encode_rgba_png(pixels, width, height) {
         wasm.__wbindgen_add_to_stack_pointer(16);
     }
 }
+
+const GatewayAuthFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_gatewayauth_free(ptr >>> 0, 1));
+
+export class GatewayAuth {
+
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        GatewayAuthFinalization.unregister(this);
+        return ptr;
+    }
+
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_gatewayauth_free(ptr, 0);
+    }
+    /**
+     * @param {string} config
+     * @param {boolean} negotiate
+     * @param {Function | null} [network]
+     */
+    constructor(config, negotiate, network) {
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            const ptr0 = passStringToWasm0(config, wasm.__wbindgen_export_1, wasm.__wbindgen_export_2);
+            const len0 = WASM_VECTOR_LEN;
+            wasm.gatewayauth_new(retptr, ptr0, len0, negotiate, isLikeNone(network) ? 0 : addHeapObject(network));
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            if (r2) {
+                throw takeObject(r1);
+            }
+            this.__wbg_ptr = r0 >>> 0;
+            GatewayAuthFinalization.register(this, this.__wbg_ptr, this);
+            return this;
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+        }
+    }
+    /**
+     * Takes the gateway's token, empty on the first call, and returns ours.
+     * @param {Uint8Array} input
+     * @returns {Uint8Array}
+     */
+    step(input) {
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            const ptr0 = passArray8ToWasm0(input, wasm.__wbindgen_export_1);
+            const len0 = WASM_VECTOR_LEN;
+            wasm.gatewayauth_step(retptr, this.__wbg_ptr, ptr0, len0);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+            if (r3) {
+                throw takeObject(r2);
+            }
+            var v2 = getArrayU8FromWasm0(r0, r1).slice();
+            wasm.__wbindgen_export_3(r0, r1 * 1, 1);
+            return v2;
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+        }
+    }
+    /**
+     * @returns {boolean}
+     */
+    get complete() {
+        const ret = wasm.gatewayauth_complete(this.__wbg_ptr);
+        return ret !== 0;
+    }
+}
+if (Symbol.dispose) GatewayAuth.prototype[Symbol.dispose] = GatewayAuth.prototype.free;
 
 const InflaterFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
@@ -347,6 +432,78 @@ export class RdpClient {
         wasm.__wbg_rdpclient_free(ptr, 0);
     }
     /**
+     * Text from the browser's clipboard, offered to the server.
+     * @param {string} text
+     */
+    clipboard_set(text) {
+        const ptr0 = passStringToWasm0(text, wasm.__wbindgen_export_1, wasm.__wbindgen_export_2);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.rdpclient_clipboard_set(this.__wbg_ptr, ptr0, len0);
+    }
+    /**
+     * Asks for part of a remote file, answered by a "clipData" event with
+     * the same id. A length of 0 asks for the size, as 8 bytes.
+     * @param {number} id
+     * @param {number} index
+     * @param {number} offset
+     * @param {number} length
+     * @param {number | null} [lock]
+     */
+    clipboard_read(id, index, offset, length, lock) {
+        wasm.rdpclient_clipboard_read(this.__wbg_ptr, id, index, offset, length, isLikeNone(lock) ? 0x100000001 : (lock) >>> 0);
+    }
+    /**
+     * Which kinds to fetch when the server copies them. Text always is.
+     * @param {boolean} pictures
+     * @param {boolean} files
+     */
+    clipboard_wants(pictures, files) {
+        wasm.rdpclient_clipboard_wants(this.__wbg_ptr, pictures, files);
+    }
+    /**
+     * Answers a "clipRequest" event. No data means the file can't be read.
+     * @param {number} id
+     * @param {Uint8Array | null} [data]
+     */
+    clipboard_answer(id, data) {
+        var ptr0 = isLikeNone(data) ? 0 : passArray8ToWasm0(data, wasm.__wbindgen_export_1);
+        var len0 = WASM_VECTOR_LEN;
+        wasm.rdpclient_clipboard_answer(this.__wbg_ptr, id, ptr0, len0);
+    }
+    /**
+     * Files the browser can hand over: a JSON list of path, size, modified
+     * and directory. False when the server takes no files.
+     * @param {string} files_json
+     * @returns {boolean}
+     */
+    clipboard_set_files(files_json) {
+        const ptr0 = passStringToWasm0(files_json, wasm.__wbindgen_export_1, wasm.__wbindgen_export_2);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.rdpclient_clipboard_set_files(this.__wbg_ptr, ptr0, len0);
+        return ret !== 0;
+    }
+    /**
+     * A PNG from the browser's clipboard, offered to the server.
+     * @param {Uint8Array} png
+     */
+    clipboard_set_picture(png) {
+        const ptr0 = passArray8ToWasm0(png, wasm.__wbindgen_export_1);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.rdpclient_clipboard_set_picture(this.__wbg_ptr, ptr0, len0);
+    }
+    /**
+     * Changes the monitors while connected. False when the server can't, so
+     * the caller reconnects with them in the first settings instead.
+     * @param {string} monitors_json
+     * @returns {boolean}
+     */
+    set_monitors(monitors_json) {
+        const ptr0 = passStringToWasm0(monitors_json, wasm.__wbindgen_export_1, wasm.__wbindgen_export_2);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.rdpclient_set_monitors(this.__wbg_ptr, ptr0, len0);
+        return ret !== 0;
+    }
+    /**
      * @param {number} x
      * @param {number} y
      * @param {number} w
@@ -365,6 +522,13 @@ export class RdpClient {
         } finally {
             wasm.__wbindgen_add_to_stack_pointer(16);
         }
+    }
+    /**
+     * The browser drew this frame, so the server may send more.
+     * @param {number} frame_id
+     */
+    frame_done(frame_id) {
+        wasm.rdpclient_frame_done(this.__wbg_ptr, frame_id);
     }
     /**
      * @param {boolean} scroll
@@ -402,15 +566,6 @@ export class RdpClient {
     take_events() {
         const ret = wasm.rdpclient_take_events(this.__wbg_ptr);
         return takeObject(ret);
-    }
-    /**
-     * Text from the browser's clipboard, offered to the server.
-     * @param {string} text
-     */
-    clipboard_set(text) {
-        const ptr0 = passStringToWasm0(text, wasm.__wbindgen_export_1, wasm.__wbindgen_export_2);
-        const len0 = WASM_VECTOR_LEN;
-        wasm.rdpclient_clipboard_set(this.__wbg_ptr, ptr0, len0);
     }
     /**
      * A key by scancode. Bit 8 set means an extended (0xE0) key.
@@ -508,6 +663,14 @@ export class RdpClient {
      */
     unicode(unit, down) {
         wasm.rdpclient_unicode(this.__wbg_ptr, unit, down);
+    }
+    /**
+     * Asks the server for H.264, or for a picture drawn here. Asking for what
+     * is already on starts the picture over.
+     * @param {boolean} on
+     */
+    set_h264(on) {
+        wasm.rdpclient_set_h264(this.__wbg_ptr, on);
     }
     shutdown() {
         wasm.rdpclient_shutdown(this.__wbg_ptr);

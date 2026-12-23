@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   mergeTunnelStatuses,
-  parseServerSentEvents,
   setTunnelsApi,
   subscribeTunnelStatuses,
 } from "@/features/tunnels/api";
+import { parseServerSentEvents } from "@/lib/server-events";
 
 afterEach(() => {
   setTunnelsApi(null);

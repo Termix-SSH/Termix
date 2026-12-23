@@ -15,7 +15,7 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("../../database/db/index.js", () => ({ db: {} }));
-vi.mock("../../utils/logger.js", () => {
+vi.mock("../../logging/logger.js", () => {
   const log = {
     debug: vi.fn(),
     info: vi.fn(),
@@ -40,7 +40,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
     findById: async (userId: string) => h.users.get(userId) ?? null,
   }),
 }));
-vi.mock("../../utils/auth-manager.js", () => ({
+vi.mock("../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       revokeAllUserSessions: async (userId: string) => {
@@ -51,7 +51,7 @@ vi.mock("../../utils/auth-manager.js", () => ({
   },
 }));
 
-const { PermissionManager } = await import("../../utils/permission-manager.js");
+const { PermissionManager } = await import("../../rbac/permission-manager.js");
 const { afterAdminStatusChange } = await import("../../auth/admin-status.js");
 
 const ADMIN_ROLE = { roleName: "admin", permissions: '["*"]' };

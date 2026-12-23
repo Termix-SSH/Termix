@@ -1,30 +1,19 @@
 import * as fs from "node:fs";
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runInNewContext } from "node:vm";
 import Database from "better-sqlite3";
 import ts from "typescript";
 import { expect, it, vi } from "vitest";
+import { storedCustomFields } from "../../../types/custom-fields.js";
+import { routeCall } from "../fixtures/route-source.js";
 
-const source = readFileSync(
-  new URL("../../database/database.ts", import.meta.url),
-  "utf8",
+const { ast, call: route } = routeCall(
+  "database/import-routes.ts",
+  "/database/import",
 );
-const ast = ts.createSourceFile(
-  "database.ts",
-  source,
-  ts.ScriptTarget.Latest,
-  true,
-);
-const route = ast.statements.find(
-  (s) =>
-    ts.isExpressionStatement(s) &&
-    ts.isCallExpression(s.expression) &&
-    s.expression.arguments[0]?.getText(ast) === '"/database/import"',
-) as ts.ExpressionStatement;
-const batched = (route.expression as ts.CallExpression)
-  .arguments[3] as ts.CallExpression;
+const batched = route.arguments[3] as ts.CallExpression;
 const callback = batched.arguments[0];
 
 const dir = mkdtempSync(join(tmpdir(), "termix-import-route-"));
@@ -50,6 +39,7 @@ async function invoke(path: string, user: unknown = { isExternal: false }) {
   const writes: string[] = [];
   const events: Array<[string, unknown]> = [];
   const hosts: Array<Record<string, unknown>> = [];
+  const credentials: Array<Record<string, unknown>> = [];
   const importHostProtocolLogins = vi.fn();
   const handler = runInNewContext(
     ts.transpileModule(`(${callback.getText(ast)})`, {
@@ -71,8 +61,9 @@ async function invoke(path: string, user: unknown = { isExternal: false }) {
       createCurrentCredentialRepository: () => ({
         findIdForImportIdentity: async (_: string, name: string) =>
           name === "kept" ? 42 : null,
-        createEncryptedForUser: async () => {
+        createEncryptedForUser: async (_: string, credential: never) => {
           writes.push("credential");
+          credentials.push(credential);
           return { id: 100 };
         },
       }),
@@ -85,6 +76,7 @@ async function invoke(path: string, user: unknown = { isExternal: false }) {
         },
       }),
       legacyStatusCheck: () => ({}),
+      storedCustomFields,
       sshOptionsForWrite: () => null,
       applyHostDefaultsToWrite: async () => ({}),
       applyPluginHostImportSettings: async () => {},
@@ -112,7 +104,14 @@ async function invoke(path: string, user: unknown = { isExternal: false }) {
     { userId: "user-1", file: { path, originalname: "export.db" } },
     res,
   );
-  return { res, writes, hosts, events, importHostProtocolLogins };
+  return {
+    res,
+    writes,
+    hosts,
+    credentials,
+    events,
+    importHostProtocolLogins,
+  };
 }
 
 it("points imported hosts at the credentials imported with them", async () => {
@@ -126,6 +125,18 @@ it("points imported hosts at the credentials imported with them", async () => {
     [7, 100],
     [8, 42],
   ]);
+});
+
+it("keeps a credential's certificate", async () => {
+  const path = exportFile();
+  const db = new Database(path);
+  db.exec(`
+    ALTER TABLE ssh_credentials ADD COLUMN cert_public_key TEXT;
+    UPDATE ssh_credentials SET cert_public_key = 'cert line';
+  `);
+  db.close();
+  const { credentials } = await invoke(path);
+  expect(credentials[0].certPublicKey).toBe("cert line");
 });
 
 it("keeps the connection type and port knock sequence", async () => {

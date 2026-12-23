@@ -1,29 +1,13 @@
-import {
-  collectPerformance,
-  enrichPerformance,
-  type PerformanceGroup,
-} from "./widgets/performance-collector.js";
 import type { ServerMetrics } from "../../../types/host-metrics/metrics.js";
 import type { Client } from "ssh2";
-import type { PluginSsh } from "../../plugins/sdk/backend.js";
 import { detectHostPlatform } from "../../hosts/commands.js";
-import { collectCpuMetrics } from "./widgets/cpu-collector.js";
-import { collectMemoryMetrics } from "./widgets/memory-collector.js";
-import { collectSwapMetrics } from "./widgets/swap-collector.js";
-import { collectDiskMetrics } from "./widgets/disk-collector.js";
-import { collectNetworkMetrics } from "./widgets/network-collector.js";
-import { collectUptimeMetrics } from "./widgets/uptime-collector.js";
-import { collectProcessesMetrics } from "./widgets/processes-collector.js";
-import { collectSystemMetrics } from "./widgets/system-collector.js";
-import { collectLoginStats } from "./widgets/login-stats-collector.js";
-import { collectPortsMetrics } from "./widgets/ports-collector.js";
-import { collectFirewallMetrics } from "./widgets/firewall-collector.js";
-import { collectTemperatureMetrics } from "./widgets/temperature-collector.js";
-import { collectGpuMetrics, type GpuMetrics } from "./widgets/gpu-collector.js";
-import type {
-  FirewallMetrics,
-  PortsMetrics,
-} from "../../../types/host-metrics/stats-widgets.js";
+import {
+  collectByCommands,
+  collectUnix,
+  type Collected,
+  type CollectorTarget,
+} from "./widgets/index.js";
+import type { MetricsNeeds } from "./widgets/facts.js";
 import {
   sudoPasswordOf,
   supportsMetrics,
@@ -32,12 +16,13 @@ import {
 import { sessionKey, type MetricsSessions } from "./sessions.js";
 import type { MetricsState } from "./state.js";
 import type { CollectorRegistry } from "./collectors.js";
-import type { MetricsLogger } from "./log.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import {
   collectRouterOsMetrics,
   isKnownRouterOs,
   isRouterOs,
 } from "./routeros.js";
+import type { FeatureSsh } from "../ssh.js";
 
 export function isHostKeyVerificationError(error: unknown): boolean {
   return (
@@ -49,40 +34,22 @@ export function isHostKeyVerificationError(error: unknown): boolean {
   );
 }
 
-export type CollectedMetrics = {
-  cpu: Awaited<ReturnType<typeof collectCpuMetrics>> & ServerMetrics["cpu"];
-  memory: Awaited<ReturnType<typeof collectMemoryMetrics>> &
-    ServerMetrics["memory"];
+export type CollectedMetrics = Omit<Collected, "swap"> & {
+  cpu: ServerMetrics["cpu"];
+  memory: ServerMetrics["memory"];
   swap?: ServerMetrics["swap"];
-  disk: Awaited<ReturnType<typeof collectDiskMetrics>> & ServerMetrics["disk"];
-  network: Awaited<ReturnType<typeof collectNetworkMetrics>> &
-    ServerMetrics["network"];
-  uptime: Awaited<ReturnType<typeof collectUptimeMetrics>>;
-  processes: Awaited<ReturnType<typeof collectProcessesMetrics>>;
-  system: Awaited<ReturnType<typeof collectSystemMetrics>>;
-  login_stats: Awaited<ReturnType<typeof collectLoginStats>>;
-  ports: PortsMetrics;
-  firewall: FirewallMetrics;
-  temperature: Awaited<ReturnType<typeof collectTemperatureMetrics>>;
-  gpu: GpuMetrics;
+  disk: ServerMetrics["disk"];
+  network: ServerMetrics["network"];
   /** Results from other plugins' collectors, by collector id. */
   extra?: Record<string, unknown>;
 };
 
 export interface CollectDeps {
-  log: MetricsLogger;
-  ssh: PluginSsh;
+  log: FeatureLogger;
+  ssh: FeatureSsh;
   state: MetricsState;
   sessions: MetricsSessions;
   collectors: CollectorRegistry;
-}
-
-async function optional<T>(collect: () => Promise<T>, fallback: T) {
-  try {
-    return await collect();
-  } catch {
-    return fallback;
-  }
 }
 
 /**
@@ -99,7 +66,7 @@ export async function collectMetrics(
     monitoredMounts: Array<{ path: string; label?: string }>;
     defaultMount?: string | null;
   },
-  onAuthenticated?: () => void,
+  needs: MetricsNeeds = null,
 ): Promise<CollectedMetrics> {
   const { ssh, state, sessions, collectors } = deps;
   const key = sessionKey(host.id, host.userId);
@@ -114,110 +81,44 @@ export async function collectMetrics(
     throw new Error(reason || "Authentication failed");
   }
 
-  const cached = state.metricsCache.get(host.id) as CollectedMetrics | null;
-  if (cached) {
-    onAuthenticated?.();
-    return cached;
-  }
-
   return state.requestQueue.queueRequest(host.id, async () => {
     const existing = sessions.get(key);
 
     try {
-      const routerOsSample = async (
-        client: Client,
-      ): Promise<CollectedMetrics> => {
-        const result = await collectRouterOsMetrics(client, host.id, state);
-        state.metricsCache.set(host.id, result);
-        return result;
-      };
       const collect = async (client: Client): Promise<CollectedMetrics> => {
-        onAuthenticated?.();
         if (isKnownRouterOs(host.id)) {
-          return routerOsSample(client);
+          return collectRouterOsMetrics(client, host.id, state);
         }
-        const platform = await detectHostPlatform(client);
-        if (platform === "other" && (await isRouterOs(client, host.id))) {
-          return routerOsSample(client);
-        }
-        const uptime = await collectUptimeMetrics(client, platform);
-        state.rateSamples.observeUptime(host.id, uptime.seconds);
-        const result: CollectedMetrics = {
-          cpu: await collectCpuMetrics(
-            client,
-            platform,
-            host.id,
-            state.rateSamples.cpu,
+        const target: CollectorTarget = {
+          client,
+          hostId: host.id,
+          needs,
+          groups: (["cpu", "memory", "disk", "network"] as const).filter(
+            (group) =>
+              !mounts.enabledWidgets || mounts.enabledWidgets.includes(group),
           ),
-          memory: await collectMemoryMetrics(client, platform),
-          swap: await collectSwapMetrics(client, platform, deps.log),
-          disk: await collectDiskMetrics(
-            client,
-            mounts.excludedMounts,
-            mounts.monitoredMounts,
-            platform,
-            mounts.defaultMount,
-          ),
-          network: await collectNetworkMetrics(
-            client,
-            platform,
-            host.id,
-            state.rateSamples.network,
-          ),
-          uptime,
-          processes: await collectProcessesMetrics(client),
-          system: await collectSystemMetrics(client, platform),
-          login_stats: await optional(() => collectLoginStats(client), {
-            recentLogins: [],
-            failedLogins: [],
-            totalLogins: 0,
-            uniqueIPs: 0,
-          }),
-          ports: await optional(() => collectPortsMetrics(client), {
-            source: "none",
-            ports: [],
-          }),
-          firewall: await optional(
-            () => collectFirewallMetrics(client, sudoPasswordOf(host)),
-            {
-              type: "none",
-              status: "unknown",
-              chains: [],
-            },
-          ),
-          temperature: await optional(() => collectTemperatureMetrics(client), {
-            source: "none",
-            highestCelsius: null,
-            sensors: [],
-          }),
-          gpu: await optional(() => collectGpuMetrics(client), {
-            source: "none",
-            gpus: [],
-            processes: [],
-          }),
+          sudoPassword: sudoPasswordOf(host),
+          state,
+          excludedMounts: mounts.excludedMounts,
+          monitoredMounts: mounts.monitoredMounts,
+          defaultMount: mounts.defaultMount,
         };
-
-        const groups = (
-          ["cpu", "memory", "disk", "network"] as PerformanceGroup[]
-        ).filter(
-          (group) =>
-            !mounts.enabledWidgets || mounts.enabledWidgets.includes(group),
-        );
-        enrichPerformance(
-          result,
-          await collectPerformance(
-            client,
-            platform,
-            host.id,
-            state.rateSamples.performance,
-            groups,
-          ),
-        );
+        const facts = state.facts.get(host.id);
+        let result: CollectedMetrics | null = facts.platform
+          ? null
+          : await collectUnix(target);
+        if (!result) {
+          const platform = facts.platform ?? (await detectHostPlatform(client));
+          if (platform === "other" && (await isRouterOs(client, host.id))) {
+            return collectRouterOsMetrics(client, host.id, state);
+          }
+          if (platform === "windows") facts.platform = platform;
+          result = await collectByCommands(target, platform);
+        }
 
         const extra = await collectors.run(host.id, host.userId);
         if (Object.keys(extra).length > 0) result.extra = extra;
 
-        state.metricsCache.set(host.id, result);
         return result;
       };
 
@@ -232,7 +133,7 @@ export async function collectMetrics(
         }
       }
 
-      return await ssh.withConnection<CollectedMetrics, Client>(
+      return await ssh.withConnection(
         host,
         {
           pool: "stats",

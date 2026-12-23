@@ -10,7 +10,7 @@ import crypto from "node:crypto";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { FieldCrypto } from "../../utils/field-crypto.js";
+import { FieldCrypto } from "../../crypto/field-crypto.js";
 
 const h = vi.hoisted(() => ({
   db: null as unknown,
@@ -18,7 +18,7 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("../../database/db/index.js", () => ({ getDb: () => h.db }));
-vi.mock("../../utils/data-crypto.js", () => ({
+vi.mock("../../crypto/data-crypto.js", () => ({
   DataCrypto: { getUserDataKey: (userId: string) => h.deks.get(userId) },
 }));
 vi.mock("../../plugins/plugin-seal.js", () => ({
@@ -26,7 +26,7 @@ vi.mock("../../plugins/plugin-seal.js", () => ({
   sealForPlugin: async (pluginId: string, value: string) =>
     `psenc:v1:${pluginId}:${value}`,
 }));
-vi.mock("../../utils/logger.js", () => {
+vi.mock("../../logging/logger.js", () => {
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
   return { databaseLogger: log };
 });

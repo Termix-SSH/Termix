@@ -1,12 +1,14 @@
-import type { Client } from "ssh2";
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { countContainers } from "../../hosts/scripts/index.js";
 import { PS_STATE_FORMAT } from "./container-state.js";
-import { getErrorMessage, sendFailure } from "./helpers.js";
+import { sendFailure } from "../shared/responses.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 import { containerCommand } from "./docker-cli.js";
 import { readDockerCli, readDockerHostSettings } from "./host-settings.js";
 import { execOnClient } from "./sessions.js";
+import type { FeatureContext } from "../types.js";
+import { mapLimit } from "../../utils/limiter.js";
+import { withTimeout } from "../../utils/with-timeout.js";
 
 const POOL = "docker";
 const CACHE_MS = 60_000;
@@ -25,55 +27,16 @@ interface HostContainerSummary {
   checkedAt: string;
 }
 
-/** Runs `fn` over `items`, at most `limit` at a time, keeping their order. */
-export async function mapLimit<T, R>(
-  items: T[],
-  limit: number,
-  fn: (item: T) => Promise<R>,
-): Promise<R[]> {
-  const results = new Array<R>(items.length);
-  let next = 0;
-  const worker = async () => {
-    while (next < items.length) {
-      const index = next++;
-      results[index] = await fn(items[index]);
-    }
-  };
-  await Promise.all(
-    Array.from({ length: Math.min(limit, items.length) }, worker),
-  );
-  return results;
-}
-
 export { countContainers };
-
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(
-      () => reject(new Error("The host did not answer in time")),
-      ms,
-    );
-    promise.then(
-      (value) => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      (error) => {
-        clearTimeout(timer);
-        reject(error);
-      },
-    );
-  });
-}
 
 /** `ps -a` on one host, as the acting user over the pooled connection. */
 export async function readContainerOutput(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
 ): Promise<string> {
   const cli = await readDockerCli(ctx, hostId);
   return withTimeout(
-    ctx.ssh.withConnection<string, Client>(
+    ctx.ssh.withConnection(
       hostId,
       { pool: POOL, purpose: "docker", profile: "session" },
       (client) =>
@@ -84,6 +47,7 @@ export async function readContainerOutput(
         ),
     ),
     TIMEOUT_MS,
+    "The host did not answer in time",
   );
 }
 
@@ -118,7 +82,7 @@ export function containerProblems(output: string) {
  * a few at a time, and kept for a minute so a dashboard full of viewers does
  * not run docker ps on every refresh.
  */
-export function registerSummary(router: Router, ctx: PluginContext): void {
+export function registerSummary(router: Router, ctx: FeatureContext): void {
   const cache = new Map<string, HostContainerSummary>();
 
   const check = async (hostId: number): Promise<HostContainerSummary> => {
@@ -235,7 +199,7 @@ export function parseTreeContainers(output: string): TreeContainer[] {
  * host in a tree. Kept for a few seconds per user, so opening and closing the
  * host does not run docker ps each time.
  */
-export function registerTree(router: Router, ctx: PluginContext): void {
+export function registerTree(router: Router, ctx: FeatureContext): void {
   const cache = new Map<string, { at: number; items: TreeContainer[] }>();
 
   /**

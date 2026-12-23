@@ -2,6 +2,7 @@
 // carries transfer progress and external editor saves. It opens when the first
 // listener subscribes and closes with the last one.
 
+import { createListeners } from "@/lib/listeners";
 import { fileManagerApp } from "../api/client";
 
 interface LocalEvent {
@@ -11,7 +12,7 @@ interface LocalEvent {
 
 type Listener = (event: LocalEvent) => void;
 
-const listeners = new Set<Listener>();
+const listeners = createListeners<[LocalEvent]>();
 let socket: WebSocket | null = null;
 let opening = false;
 
@@ -22,7 +23,7 @@ async function open(): Promise<void> {
     const target = await fileManagerApp().wsUrl("/local-events", {
       origin: "local",
     });
-    if (!target || listeners.size === 0) return;
+    if (!target || listeners.size() === 0) return;
     const next = new WebSocket(target.url, target.protocols);
     socket = next;
     next.onmessage = (message) => {
@@ -32,12 +33,12 @@ async function open(): Promise<void> {
       } catch {
         return;
       }
-      for (const listener of [...listeners]) listener(event);
+      listeners.emit(event);
     };
     next.onclose = () => {
       if (socket === next) socket = null;
       // Reconnect while somebody is still listening.
-      if (listeners.size > 0) setTimeout(() => void open(), 1000);
+      if (listeners.size() > 0) setTimeout(() => void open(), 1000);
     };
   } finally {
     opening = false;
@@ -45,11 +46,11 @@ async function open(): Promise<void> {
 }
 
 export function subscribeLocalEvents(listener: Listener): () => void {
-  listeners.add(listener);
+  const leave = listeners.subscribe(listener);
   void open();
   return () => {
-    listeners.delete(listener);
-    if (listeners.size === 0 && socket) {
+    leave();
+    if (listeners.size() === 0 && socket) {
       const current = socket;
       socket = null;
       current.close();

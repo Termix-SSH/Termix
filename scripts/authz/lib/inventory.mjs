@@ -26,6 +26,8 @@ const SKIP_RECV = new Set([
 const MANUAL = [
   { method: "GET", path: "/users/notification-private-endpoints" },
   { method: "PATCH", path: "/users/notification-private-endpoints" },
+  { method: "GET", path: "/users/backup-private-endpoints" },
+  { method: "PATCH", path: "/users/backup-private-endpoints" },
   { method: "GET", path: "/plugin-assets/:pluginId/*" },
 ];
 

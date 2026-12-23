@@ -11,6 +11,7 @@ import type { PluginManifest } from "../plugins/sdk/manifest.js";
 import {
   hosts,
   sshCredentials,
+  smartFolders,
   sshFolders,
   userPreferences,
 } from "../database/db/schema.js";
@@ -19,12 +20,14 @@ import {
   listEntities,
   registerEntity,
 } from "../plugins/sync-registry.js";
-import { FieldCrypto } from "../utils/field-crypto.js";
+import { FieldCrypto } from "../crypto/field-crypto.js";
+import { DataCrypto } from "../crypto/data-crypto.js";
+import { ageUpdate } from "../database/repositories/credential-repository.js";
 import {
   findHostProtocol,
   secretFieldKeys,
 } from "../hosts/protocol-auth/registry.js";
-import { syncLogger } from "../utils/logger.js";
+import { syncLogger } from "../logging/logger.js";
 import { getPluginRuntime } from "../plugins/index.js";
 import { pluginEvents, TOPICS } from "../plugins/events.js";
 import { singletonSyncId } from "./wire.js";
@@ -71,7 +74,39 @@ const HOST_LOCAL_FIELDS = [
   "localOnly",
   "sharedSource",
   "hostKeyLastVerified",
+  "hostKeyChangedAt",
+  "hostKeyTrustedBy",
 ];
+
+/** A key taken from another device was not trusted by anyone here. */
+function replacedHostKey(current: SyncRow, next: SyncRow): SyncRow {
+  const key = next.hostKeyFingerprint;
+  if (key === undefined || key === current.hostKeyFingerprint) return {};
+  return {
+    hostKeyTrustedBy: null,
+    hostKeyChangedAt:
+      key && current.hostKeyFingerprint ? new Date().toISOString() : null,
+  };
+}
+
+/**
+ * A device from before secret ages sends a new password or key with no date of
+ * its own, so it is stamped here.
+ */
+function syncedSecretAge(current: SyncRow, next: SyncRow): SyncRow {
+  const userId = String(current.userId);
+  const dataKey = DataCrypto.getUserDataKey(userId);
+  if (!dataKey) return {};
+  const age = ageUpdate(
+    DataCrypto.decryptRecord("ssh_credentials", current, userId, dataKey),
+    next,
+  );
+  const sent = next.secretChangedAt;
+  if (sent !== undefined && sent !== current.secretChangedAt) {
+    delete age.secretChangedAt;
+  }
+  return age;
+}
 
 /**
  * Columns 26.10.0 dropped. A 2.9 desktop still sends them; they never reach
@@ -97,7 +132,13 @@ export function registerCoreSyncEntities(): void {
       table: sshCredentials,
       order: 10,
       encryptedFields: FieldCrypto.fieldsFor("ssh_credentials"),
-      readOnlyFields: ["usageCount", "lastUsed", "sharedSource", "localOnly"],
+      readOnlyFields: [
+        "usageCount",
+        "lastUsed",
+        "sharedSource",
+        "localOnly",
+        "secretReminderSentAt",
+      ],
       shouldSync: (row) => !row.sharedSource && !row.localOnly,
       permissions: {
         create: "credentials.create",
@@ -107,26 +148,27 @@ export function registerCoreSyncEntities(): void {
       afterWrite: async ({ id, userId, created }) => {
         if (id === null || created) return;
         const { SharedHostSecretsManager } =
-          await import("../utils/shared-host-secrets-manager.js");
+          await import("../rbac/shared-host-secrets-manager.js");
         await SharedHostSecretsManager.getInstance().resyncHostsForCredential(
           id,
           userId,
         );
         const { SharedCredentialSecretsManager } =
-          await import("../utils/shared-credential-secrets-manager.js");
+          await import("../rbac/shared-credential-secrets-manager.js");
         await SharedCredentialSecretsManager.getInstance().resyncCredential(
           id,
           userId,
         );
       },
-      remove: async (row, userId) => {
+      remove: async (row, userId, mode) => {
         const { deleteOwnedCredential } =
           await import("../hosts/delete-credential.js");
-        await deleteOwnedCredential(userId, row.id as number);
+        await deleteOwnedCredential(userId, row.id as number, { mode });
       },
     },
     {
       matchUnsynced: ["name", "authType"],
+      onReplace: syncedSecretAge,
       // A credential shared with the user can back their own host.
       canReference: async (userId, _ownerId, id) => {
         const { findUsableCredential } =
@@ -141,6 +183,22 @@ export function registerCoreSyncEntities(): void {
   registerEntity(
     CORE_OWNER,
     {
+      type: "smartFolders",
+      table: smartFolders,
+      order: 35,
+      // A saved view of the hosts, so seeing them is all it takes.
+      permissions: {
+        create: "hosts.view",
+        update: "hosts.view",
+        delete: "hosts.view",
+      },
+    },
+    { matchUnsynced: ["name"] },
+  );
+
+  registerEntity(
+    CORE_OWNER,
+    {
       type: "sshFolders",
       table: sshFolders,
       order: 30,
@@ -151,6 +209,10 @@ export function registerCoreSyncEntities(): void {
         create: "hosts.create",
         update: "hosts.edit",
         delete: "hosts.delete",
+      },
+      remove: async (row, userId, mode) => {
+        const { deleteFolderRow } = await import("../hosts/delete-folder.js");
+        await deleteFolderRow(userId, String(row.name), { mode });
       },
     },
     { matchUnsynced: ["name"] },
@@ -211,25 +273,26 @@ export function registerCoreSyncEntities(): void {
           await applyDefaultsAfterHostWrite(id);
         }
         const { SharedHostSecretsManager } =
-          await import("../utils/shared-host-secrets-manager.js");
+          await import("../rbac/shared-host-secrets-manager.js");
         await SharedHostSecretsManager.getInstance().resyncHost(id);
         if (created) {
           pluginEvents.emit(TOPICS.hostCreated, { hostId: id, userId });
         }
       },
-      remove: async (row, userId) => {
+      remove: async (row, userId, mode) => {
         const { deleteOwnedHost } = await import("../hosts/delete-host.js");
-        await deleteOwnedHost(userId, row.id as number);
+        await deleteOwnedHost(userId, row.id as number, { mode });
       },
     },
     {
       // A server whose plugin rejects a setting (another version, a field the
       // user may not write) skips it without failing the write.
       verifyFields: ["pluginSettings"],
+      onReplace: replacedHostKey,
       matchUnsynced: ["connectionType", "name", "ip", "port"],
       canReference: async (userId, _ownerId, id) => {
         const { PermissionManager } =
-          await import("../utils/permission-manager.js");
+          await import("../rbac/permission-manager.js");
         const access = await PermissionManager.getInstance().canAccessHost(
           userId,
           id,
@@ -349,7 +412,7 @@ export async function mapKeybindingReferences(
   }
   if (!Array.isArray(bindings)) return row;
   const { findKeybindingAction } =
-    await import("../database/routes/keybinding-validation.js");
+    await import("../preferences/keybinding-validation.js");
   let changed = false;
   for (const binding of bindings) {
     const action = (binding as { action?: Record<string, unknown> } | null)
@@ -389,7 +452,7 @@ async function dropInvalidParent(userId: string, hostId: number) {
     .limit(1);
   if (typeof row?.parentHostId !== "number") return;
   const { validateParentHostId } =
-    await import("../database/routes/host-parent-validation.js");
+    await import("../hosts/host-parent-validation.js");
   if (await validateParentHostId(userId, hostId, row.parentHostId)) {
     await db
       .update(hosts)
@@ -471,7 +534,7 @@ async function loadAccountProfile(userId: string): Promise<SyncRow[]> {
     await import("../database/repositories/factory.js");
   const user = await createCurrentUserRepository().findById(userId);
   if (!user) return [];
-  const { PermissionManager } = await import("../utils/permission-manager.js");
+  const { PermissionManager } = await import("../rbac/permission-manager.js");
   const roles = await createCurrentRoleRepository().listUserRoles(userId);
   return [
     {
@@ -812,5 +875,5 @@ async function eraseSharedCopy(
   if (!entity) return;
   const row = await findStoredRow(entity, userId, syncId);
   if (!row?.sharedSource) return;
-  await deleteStoredRow(entity, userId, syncId);
+  await deleteStoredRow(entity, userId, syncId, "drop");
 }

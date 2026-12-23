@@ -1,3 +1,4 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { useEffect, useState } from "react";
 import { invokeAction, useShell, useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
@@ -13,6 +14,7 @@ export interface OpenTerminal {
   ip?: string;
   username?: string;
   port?: number;
+  hostId?: number | null;
 }
 
 const POLL_MS = 1500;
@@ -44,10 +46,10 @@ export function useOpenTerminals(enabled = true): OpenTerminal[] {
         });
     };
     load();
-    const timer = setInterval(load, POLL_MS);
+    const stopPolling = runVisibleInterval(load, POLL_MS);
     return () => {
       cancelled = true;
-      clearInterval(timer);
+      stopPolling();
     };
   }, [enabled]);
   if (!tabs) return terminals;
@@ -58,6 +60,7 @@ export function useOpenTerminals(enabled = true): OpenTerminal[] {
 export function toRunTargets(
   terminals: OpenTerminal[],
   selected: Set<string>,
+  hosts: { id: string | number; customFields?: unknown }[],
 ): RunTarget[] {
   return terminals
     .filter((terminal) => selected.has(terminal.id))
@@ -71,6 +74,9 @@ export function toRunTargets(
               ip: terminal.ip,
               username: terminal.username,
               port: terminal.port,
+              customFields: hosts.find(
+                (host) => Number(host.id) === terminal.hostId,
+              )?.customFields,
             },
     }));
 }

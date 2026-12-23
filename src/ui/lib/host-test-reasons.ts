@@ -1,0 +1,12 @@
+/** Why a login test failed, as translation keys. */
+export const TEST_REASONS: Record<string, string> = {
+  auth: "hostEditor.test.auth",
+  refused: "hostEditor.test.refused",
+  timeout: "hostEditor.test.timeout",
+  dns: "hostEditor.test.dns",
+  unreachable: "hostEditor.test.unreachable",
+  "host-key": "hostEditor.test.hostKey",
+  "new-key": "hostEditor.test.newKey",
+  "jump-host": "hostEditor.test.jumpHost",
+  other: "hostEditor.test.other",
+};

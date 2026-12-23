@@ -15,7 +15,7 @@
  * topics it is allowed to see are pushed to it.
  */
 
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 
 export const TOPICS = {
   /** A terminal session opened or closed against a host. */
@@ -26,6 +26,8 @@ export const TOPICS = {
   hostStatus: "host.status",
   /** A host's key was saved: trusted the first time or accepted after a change. */
   hostKeyUpdated: "host.key.updated",
+  /** A host answered with a key other than the saved one. */
+  hostKeyChanged: "host.key.changed",
   /** A host was added and anything inventorying hosts should pick it up. */
   hostCreated: "host.created",
   /** A host's connection details changed and pollers should re-read them. */

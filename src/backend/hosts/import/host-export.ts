@@ -2,8 +2,8 @@ import {
   createCurrentCredentialRepository,
   createCurrentHostResolutionRepository,
 } from "../../database/repositories/factory.js";
-import { hostTerminalExport } from "../../database/routes/host-normalizers.js";
-import { loadHostPluginSettings } from "../../database/routes/host-plugin-settings.js";
+import { hostTerminalExport } from "../host-normalizers.js";
+import { loadHostPluginSettings } from "../host-plugin-settings.js";
 import {
   listProtocolLogins,
   toPortableLogins,
@@ -11,6 +11,7 @@ import {
 import { findHostProtocol } from "../protocol-auth/registry.js";
 import { resolveHostCredentials } from "../resolve-host-credentials.js";
 import { canRevealCredential } from "../usable-credential.js";
+import { parseCustomFields } from "../../../types/custom-fields.js";
 
 /**
  * A share export leaves out every secret and credential link, the same as
@@ -84,6 +85,7 @@ async function exportRow(
     statusCheckEnabled: resolvedHost.statusCheckEnabled,
     statusCheckInterval: resolvedHost.statusCheckInterval,
     notes: resolvedHost.notes || null,
+    customFields: parseCustomFields(resolvedHost.customFields),
     color: resolvedHost.color || null,
     icon: resolvedHost.icon || null,
     // Every plugin's host settings, secrets redacted, for import to hand back.

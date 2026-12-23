@@ -3,6 +3,7 @@ import os from "os";
 import path from "path";
 import Database from "better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { oldDatabase } from "../../fixtures/old-database.js";
 
 // ssh_data.vault_profile_id points at vault_profiles. The vault plugin renames
 // that table to p_vault_profiles, which SQLite follows into ssh_data's foreign
@@ -10,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // "no such table: main.p_vault_profiles".
 describe("ssh_data and the vault plugin's tables", () => {
   let dataDir: string;
+  let owner: string;
 
   beforeEach(() => {
     dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "termix-vault-fk-"));
@@ -24,32 +26,16 @@ describe("ssh_data and the vault plugin's tables", () => {
     fs.rmSync(dataDir, { recursive: true, force: true });
   });
 
+  // A database that came from 2.9 through 26.10.0 still has the column.
   function seed(afterAdoption: string): void {
-    const seed = new Database(":memory:");
-    seed.exec(
-      fs.readFileSync(
-        new URL("../../fixtures/sqlite-2.8-schema.sql", import.meta.url),
-        "utf8",
-      ),
-    );
+    const seed = new Database(oldDatabase("26.10.0"));
     seed.exec(`
-      CREATE TABLE plugin_migrations (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        plugin_id TEXT NOT NULL,
-        migration_id TEXT NOT NULL,
-        checksum TEXT NOT NULL,
-        applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        UNIQUE (plugin_id, migration_id),
-        FOREIGN KEY (plugin_id) REFERENCES plugins (id) ON DELETE CASCADE
-      );
-      INSERT INTO users (id, username, password_hash)
-        VALUES ('owner', 'alice', 'hash');
-      INSERT INTO ssh_data (id, user_id, ip, port, username, auth_type)
-        VALUES (1, 'owner', '192.0.2.1', 22, 'root', 'password');
-      ALTER TABLE vault_profiles RENAME TO p_vault_profiles;
-      ALTER TABLE vault_tokens RENAME TO p_vault_tokens;
+      ALTER TABLE ssh_data ADD COLUMN vault_profile_id INTEGER
+        REFERENCES p_vault_profiles (id) ON DELETE SET NULL;
+      PRAGMA foreign_keys = OFF;
       ${afterAdoption}
     `);
+    owner = seed.prepare("SELECT user_id FROM ssh_data").pluck().get() as string;
     fs.writeFileSync(path.join(dataDir, "db.sqlite"), seed.serialize());
     seed.close();
   }
@@ -63,9 +49,9 @@ describe("ssh_data and the vault plugin's tables", () => {
   function writeHosts(sqlite: Database.Database): void {
     sqlite
       .prepare(
-        "INSERT INTO ssh_data (user_id, ip, port, username, auth_type) VALUES ('owner', '192.0.2.2', 22, 'root', 'password')",
+        "INSERT INTO ssh_data (user_id, ip, port, username, auth_type) VALUES (?, '192.0.2.2', 22, 'root', 'password')",
       )
-      .run();
+      .run(owner);
     sqlite.prepare("DELETE FROM ssh_data WHERE id = 1").run();
   }
 

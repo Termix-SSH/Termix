@@ -6,6 +6,8 @@
  * of its components.
  */
 
+import { sameValue } from "@/lib/values";
+import { createListeners } from "@/lib/listeners";
 import { memo, useEffect, useMemo, useSyncExternalStore } from "react";
 import { useFrameState } from "./frame-store";
 
@@ -22,12 +24,12 @@ export interface HookSpec {
 }
 
 const specs = new Map<string, HookSpec>();
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 let snapshot: HookSpec[] = [];
 
 function emit() {
   snapshot = [...specs.values()];
-  for (const listener of [...listeners]) listener();
+  listeners.emit();
 }
 
 export function addHook(spec: HookSpec): void {
@@ -41,27 +43,13 @@ export function removeHook(key: string): void {
 
 function useSpecs(): HookSpec[] {
   return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
+    listeners.subscribe,
     () => snapshot,
     () => snapshot,
   );
 }
 
 type Send = (key: string, value: unknown) => void;
-
-function sameValue(a: unknown, b: unknown): boolean {
-  if (a === b) return true;
-  try {
-    return JSON.stringify(a) === JSON.stringify(b);
-  } catch {
-    return false;
-  }
-}
 
 /** Only real changes cross the frame edge. */
 function makeSender(send: Send): Send {

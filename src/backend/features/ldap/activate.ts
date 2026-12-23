@@ -1,7 +1,7 @@
-import type { Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import { providers } from "./tables.js";
 import { createProviderStore, type ProviderStore } from "./providers.js";
+import type { ProviderRow } from "./types.js";
 import { createLdapLogin, METHOD_ID } from "./login.js";
 import { registerLdapRoutes } from "./routes.js";
 
@@ -16,10 +16,10 @@ async function keepOff(store: ProviderStore) {
 }
 
 export async function activate(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   options: { pluginWasOff?: boolean } = {},
 ) {
-  const table = await ctx.db.define(providers);
+  const table = ctx.db.define<ProviderRow>(providers);
   const store = createProviderStore(ctx, table);
   if (options.pluginWasOff) await keepOff(store);
 
@@ -54,5 +54,5 @@ export async function activate(
     verify: createLdapLogin(ctx, store),
   });
 
-  registerLdapRoutes(ctx.http.router<Router>(), ctx, store);
+  registerLdapRoutes(ctx.http.router(), ctx, store);
 }

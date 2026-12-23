@@ -39,7 +39,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           actionButton:
             "ml-auto h-control shrink-0 rounded-control line-box bg-primary px-3 font-strong text-primary-fg hover:bg-selected hover:text-selected-fg",
           cancelButton:
-            "h-control shrink-0 rounded-control line-box bg-hover px-3 text-fg hover:bg-primary",
+            "h-control shrink-0 rounded-control line-box bg-hover px-3 text-fg hover:bg-primary hover:text-primary-fg",
           closeButton: "text-fg-dim hover:text-fg",
           // Sonner only gives the icon slot a size and position in styled mode;
           // without it the loading spinner sits in the toast corner.

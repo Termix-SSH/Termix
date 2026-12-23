@@ -11,6 +11,7 @@ import type {
   LocalTrashResult,
   LocalWalkResult,
 } from "../local-types";
+import { desktopBridge } from "@/lib/desktop-bridge";
 
 export function isLocalFileBrowserAvailable(): boolean {
   return isElectron();
@@ -18,7 +19,7 @@ export function isLocalFileBrowserAvailable(): boolean {
 
 /**
  * Opening in a desktop editor goes through this plugin's backend, so it works
- * in a sandboxed frame too, where window.electronAPI is missing.
+ * in a sandboxed frame too, where the bridge is missing.
  */
 export function canOpenInExternalEditor(): boolean {
   return isElectron();
@@ -26,7 +27,7 @@ export function canOpenInExternalEditor(): boolean {
 
 /** Picking the editor needs the app's file dialog, only on the main window. */
 export function canChooseExternalEditor(): boolean {
-  return typeof window !== "undefined" && !!window.electronAPI?.showOpenDialog;
+  return !!desktopBridge()?.showOpenDialog;
 }
 
 function unwrap<T>(result: LocalFsResult<T>): T {

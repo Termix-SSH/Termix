@@ -23,6 +23,8 @@ export interface ErrorEntry {
   where?: string;
   /** CSP: the directive and the blocked address. */
   directive?: string;
+  /** CSP: only reported, the page went on. */
+  reportOnly?: boolean;
   blocked?: string;
 }
 

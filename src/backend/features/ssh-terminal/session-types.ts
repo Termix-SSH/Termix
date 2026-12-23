@@ -1,8 +1,12 @@
+import type { ShellSetup } from "./shell-setup.js";
 import { type Client, type ClientChannel } from "ssh2";
 import { WebSocket } from "ws";
-import type { TerminalLogger } from "./helpers.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import { type LivenessCheck, type LivenessTiming } from "./liveness.js";
-import type { RecordingSink, RecordingsWriterV1 } from "./services.js";
+import type {
+  recordTerminal,
+  TerminalRecorder,
+} from "../session-recording/terminal.js";
 
 export const MAX_BUFFER_BYTES = 512 * 1024;
 
@@ -12,15 +16,8 @@ export const HEALTH_CHECK_INTERVAL_MS = 60_000;
 
 export const MAX_SESSIONS_PER_USER = 10;
 
-// Coalesces recording writes: a chatty SSH stream can emit dozens of "data"
-// events per second, and appending to disk on every single one saturates the
-// libuv threadpool (default size 4), starving unrelated fs/DNS/crypto work
-// and stalling the WS ping/pong health check enough to look like connection
-// drops. Batch pending lines and flush on a short trailing edge instead.
-export const RECORDING_FLUSH_INTERVAL_MS = 300;
-
-// Shell output pauses while any viewer has this much unsent, and resumes once
-// every viewer is back under the low mark.
+// Shell output pauses while the owner has this much unsent, and resumes once
+// they are back under the low mark.
 export const SEND_HIGH_WATER_BYTES = 2 * 1024 * 1024;
 
 export const SEND_LOW_WATER_BYTES = 512 * 1024;
@@ -43,14 +40,27 @@ export interface FlowState {
 
 export interface SessionParticipant {
   ws: WebSocket;
-  userId: string | null; // null for anonymous link guests
   permissionLevel: "read-write" | "read-only";
+  /** False for someone watching through session sharing. */
   isOwner: boolean;
-  displayName?: string;
-  guestLabel?: string;
   tabInstanceId?: string;
-  joinedViaShareId?: string;
 }
+
+/** A viewer this far behind is dropped, it never slows the owner down. */
+export const VIEWER_MAX_UNSENT_BYTES = 8 * 1024 * 1024;
+
+/**
+ * What a viewer may be told. Anything else, error text above all, can say
+ * more about the server than the session on screen does.
+ */
+export const VIEWER_MESSAGE_TYPES = new Set([
+  "data",
+  "resized",
+  "recording",
+  "session_ended",
+  "disconnected",
+  "sessionTerminatedByOwner",
+]);
 
 export interface TerminalSession {
   id: string;
@@ -88,23 +98,16 @@ export interface TerminalSession {
   hostSyncId?: string | null;
   /** Output listeners from the sessions.live service. */
   dataListeners: Set<(data: string) => void>;
-  /** Resolves once the recordings service answered; null when off. */
-  recordingSink: Promise<RecordingSink | null> | null;
-  /** True once the recordings service started a recording. */
-  recording: boolean;
-  recordingHeader: string | null;
-  recordingBytes: number;
-  recordingWriteChain: Promise<void>;
-  recordingPersistChain: Promise<void>;
-  pendingRecordingData: string;
-  recordingFlushTimer: NodeJS.Timeout | null;
+  /** Null for a session that is never recorded. */
+  recorder: TerminalRecorder | null;
+  /** Recording is required and could not go on. */
+  refused: boolean;
   drainTimer: NodeJS.Timeout | null;
   tmuxSessionName: string | null;
   /** tmux's session_created for tmuxSessionName, when known; survives a rename. */
   tmuxSessionCreated: number | null;
-  sessionLoggingEnabled: boolean;
-  sessionStartedAt: number;
-  lastPersistedBytes: number;
+  /** Setting up shell integration in the new shell, while it runs. */
+  shellSetup?: ShellSetup | null;
   terminatedByOwner: boolean;
   terminationReason: string | null;
 }
@@ -116,30 +119,24 @@ export const NON_OWNER_ALLOWED_MESSAGE_TYPES = new Set([
   "disconnect",
 ]);
 
-/**
- * Server-side gate for whether a participant may send a given WS message
- * type. The owner may send anything; non-owners are limited to input (if
- * read-write), ping, and disconnect. Pure function so read-only enforcement
- * is unit-testable without a real WebSocketServer.
- */
+/** The server side gate for what a viewer may send. The owner may send all. */
 export function isMessageAllowedForParticipant(
   participant: Pick<SessionParticipant, "isOwner" | "permissionLevel"> | null,
   messageType: string,
 ): boolean {
-  if (!participant || participant.isOwner) return true;
+  if (!participant) return false;
+  if (participant.isOwner) return true;
   if (!NON_OWNER_ALLOWED_MESSAGE_TYPES.has(messageType)) return false;
-  if (messageType === "input" && participant.permissionLevel === "read-only") {
-    return false;
-  }
-  return true;
+  return (
+    messageType !== "input" || participant.permissionLevel === "read-write"
+  );
 }
 
 export interface SessionManagerDeps {
-  log: TerminalLogger;
+  log: FeatureLogger;
   /** Minutes a detached session is kept; read on every detach. */
   getTimeoutMinutes: () => number;
-  /** The recordings.writer service, when a plugin provides it. */
-  getRecordings: () => Promise<RecordingsWriterV1 | null>;
+  record: typeof recordTerminal;
   /** Tests shorten the link checks. */
   livenessTiming?: LivenessTiming;
 }

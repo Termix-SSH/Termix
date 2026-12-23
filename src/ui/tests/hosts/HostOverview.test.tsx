@@ -2,6 +2,7 @@ import {
   cleanup,
   fireEvent,
   render,
+  renderHook,
   screen,
   waitFor,
 } from "@testing-library/react";
@@ -23,6 +24,11 @@ const m = vi.hoisted(() => ({
   editHost: vi.fn(),
   confirm: vi.fn(async () => true),
   tiles: [] as unknown[],
+  tabs: [] as unknown[],
+  handle: null as unknown,
+  connections: vi.fn(async (): Promise<unknown[]> => []),
+  openSingleton: vi.fn(),
+  source: vi.fn(async (): Promise<unknown> => null),
   access: vi.fn(async () => ({
     accessList: [{ username: "bob" }, { roleDisplayName: "Ops" }],
   })),
@@ -34,7 +40,12 @@ vi.mock("react-i18next", () => ({
 vi.mock("@/shell/controller/ShellControllerProvider", () => ({
   useShellController: () => ({
     hosts: { list: m.list, reload: m.reload },
-    tabs: { open: m.open },
+    tabs: {
+      open: m.open,
+      openSingleton: m.openSingleton,
+      list: m.tabs,
+      handleFor: () => m.handle,
+    },
     callbacks: { editHost: m.editHost },
   }),
 }));
@@ -57,7 +68,9 @@ vi.mock("@/lib/hosts-request-cache", () => ({
 vi.mock("@/hooks/use-permissions", () => ({
   usePermissions: () => ({ has: () => true }),
 }));
-vi.mock("@/hooks/use-action-slot", () => ({ useActionSlot: () => m.tiles }));
+vi.mock("@/hooks/use-action-slot", () => ({
+  useActionSlot: (slot: string) => (slot === "host-page.tiles" ? m.tiles : []),
+}));
 vi.mock("@/components/foreign/ForeignSlot", () => ({
   ForeignSlot: ({ of: Of }: { of: () => React.ReactNode }) => <Of />,
   ForeignInteractive: ({ children }: { children: React.ReactNode }) => children,
@@ -75,11 +88,17 @@ vi.mock("@/sidebar/host-contributions", () => ({
   runHostAction: m.run,
 }));
 vi.mock("@/components/surface/surface-scope", () => ({
+  InlineView: ({ children, footer }: Record<string, React.ReactNode>) => (
+    <div>
+      {children}
+      {footer}
+    </div>
+  ),
   useConfirm: () => m.confirm,
 }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => false }));
 vi.mock("@/sidebar/HostLeadingIcon", () => ({ HostLeadingIcon: () => null }));
-vi.mock("@/features/classic-layout/sidebar/HostShareModal", () => ({
+vi.mock("@/hosts/HostShareModal", () => ({
   HostShareModal: () => <div>share form</div>,
 }));
 vi.mock("@/api/dashboard-api", () => ({
@@ -88,6 +107,10 @@ vi.mock("@/api/dashboard-api", () => ({
     { hostId: 2, type: "terminal", timestamp: "2026-12-01T11:00:00Z" },
   ],
 }));
+vi.mock("@/api/connection-details-api", () => ({
+  getConnectionDetails: m.connections,
+}));
+vi.mock("@/api/host-sources-api", () => ({ getSourceOfHost: m.source }));
 vi.mock("@/api/rbac-api", () => ({ getHostAccess: m.access }));
 vi.mock("@/api/credentials-api", () => ({
   getCredentials: async () => [{ id: 5, name: "deploy key" }],
@@ -98,6 +121,7 @@ vi.mock("@/sidebar/HostManagerData", () => ({
 vi.mock("@/jobs", () => ({ useAppJobs: () => [] }));
 
 import { HostOverview } from "@/hosts/HostOverview";
+import { useSourcesRequest } from "@/hosts/page-requests";
 
 const dockerTool = {
   id: "docker",
@@ -134,6 +158,8 @@ beforeEach(() => {
   m.reason = undefined;
   m.tools = [dockerTool];
   m.tiles = [];
+  m.tabs = [];
+  m.handle = null;
   vi.clearAllMocks();
 });
 afterEach(cleanup);
@@ -237,9 +263,43 @@ describe("HostOverview", () => {
     await waitFor(() =>
       expect(m.patch).toHaveBeenCalledWith("/db/host/1/notes", {
         notes: "rack 5",
+        base: "rack 4",
       }),
     );
     expect(m.reload).toHaveBeenCalled();
+  });
+
+  it("asks which notes to keep when someone else saved them too", async () => {
+    show();
+    const edit = screen.getAllByRole("button", { name: "common.edit" });
+    fireEvent.click(edit[edit.length - 1]);
+    fireEvent.change(screen.getByRole("textbox", { name: "hostsPage.notes" }), {
+      target: { value: "mine" },
+    });
+    m.patch.mockRejectedValueOnce({
+      response: {
+        data: {
+          code: "EDIT_CONFLICT",
+          changed: ["notes"],
+          current: { notes: "theirs" },
+        },
+      },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+    fireEvent.click(
+      await screen.findByRole("radio", { name: "editConflict.keepMine" }),
+    );
+    expect(screen.getByText("theirs")).toBeTruthy();
+    const save = screen
+      .getAllByRole<HTMLButtonElement>("button", { name: "common.save" })
+      .find((button) => !button.disabled)!;
+    fireEvent.click(save);
+    await waitFor(() =>
+      expect(m.patch).toHaveBeenLastCalledWith("/db/host/1/notes", {
+        notes: "mine",
+        base: "theirs",
+      }),
+    );
   });
 
   it("opens the host editor from the details card", () => {
@@ -327,8 +387,48 @@ describe("HostOverview", () => {
     ).toBeTruthy();
   });
 
+  it("lists open connections when the host has a terminal", async () => {
+    m.tools = [{ ...dockerTool, id: "terminal", tabType: "terminal" }];
+    m.tabs = [{ id: "t1", type: "terminal", host: { id: "1" } }];
+    const connectionDetails = vi.fn(async () => null);
+    m.handle = { connectionDetails };
+    show();
+    expect(screen.getByText("hostsPage.openConnections")).toBeTruthy();
+    expect(await screen.findByText("connectionDetails.none")).toBeTruthy();
+    expect(connectionDetails).toHaveBeenCalled();
+    expect(m.connections).toHaveBeenCalledWith(1);
+  });
+
+  it("has no connection card without a terminal", () => {
+    show();
+    expect(screen.queryByText("hostsPage.openConnections")).toBeNull();
+  });
+
   it("shows a lock note from a host lock plugin", () => {
     show({ lock: { pluginName: "Hosts Config", note: "from git" } } as never);
     expect(screen.getByText("Hosts Config | from git")).toBeTruthy();
+  });
+});
+
+describe("the source of a host", () => {
+  it("is shown with a link that opens it", async () => {
+    m.source.mockResolvedValueOnce({
+      sourceId: 3,
+      name: "Lab nodes",
+      type: "fake",
+      gone: true,
+    });
+    show();
+    fireEvent.click(await screen.findByText("Lab nodes"));
+    expect(screen.getByText("hostSources.goneHost")).toBeTruthy();
+    expect(m.openSingleton).toHaveBeenCalledWith("hosts");
+    const { result } = renderHook(() => useSourcesRequest());
+    expect(result.current).toEqual({ view: "edit", sourceId: 3 });
+  });
+
+  it("is not asked for on a shared host", async () => {
+    show({ isShared: true });
+    await waitFor(() => expect(m.calls.length).toBeGreaterThan(0));
+    expect(m.source).not.toHaveBeenCalled();
   });
 });

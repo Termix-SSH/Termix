@@ -1,3 +1,4 @@
+import { retryDelay } from "@/lib/wait";
 export interface AdaptivePollingPolicy {
   minIntervalMs: number;
   maxIntervalMs: number;
@@ -26,7 +27,7 @@ export function computeAdaptivePollDelay(
     state.stablePolls / Math.max(1, policy.stablePollsPerStep ?? 3),
   );
   const exponent = state.consecutiveFailures || stableStep;
-  let base = Math.min(max, min * 2 ** Math.min(exponent, 10));
+  let base = retryDelay(exponent, min, max);
   const dutyCycle = policy.maxRequestDutyCycle;
   if (dutyCycle && dutyCycle > 0 && dutyCycle < 1) {
     const duration = Math.max(0, state.lastPollDurationMs ?? 0);

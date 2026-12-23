@@ -19,16 +19,19 @@ export function LoginChecking() {
   );
 }
 
-/** The server is not answering: still starting, or not reachable. */
-export function ServerDownPanel({ starting }: { starting: boolean }) {
+const DOWN_TEXT = {
+  starting: ["auth.server.starting", "auth.server.startingText"],
+  unreachable: ["errors.databaseConnection", "auth.server.unreachableText"],
+  refused: ["auth.server.refused", "auth.server.refusedText"],
+} as const;
+
+/** The server is starting, not reachable, or refuses this address. */
+export function ServerDownPanel({ state }: { state: keyof typeof DOWN_TEXT }) {
   const { t } = useTranslation();
+  const starting = state === "starting";
+  const [title, description] = DOWN_TEXT[state];
   return (
-    <LoginFrame
-      title={t(starting ? "auth.server.starting" : "errors.databaseConnection")}
-      description={t(
-        starting ? "auth.server.startingText" : "auth.server.unreachableText",
-      )}
-    >
+    <LoginFrame title={t(title)} description={t(description)}>
       <div role="status" aria-live="polite" className="flex flex-col gap-3">
         {starting && <LoadingState compact className="px-0" />}
         {!starting && (

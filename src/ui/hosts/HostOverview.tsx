@@ -23,13 +23,14 @@ import { useShellController } from "@/shell/controller/ShellControllerProvider";
 import { useHostStatus, useServerStatus } from "@/lib/ServerStatusContext";
 import { useHostActions, hostActionsFor } from "@/sidebar/host-contributions";
 import { canEditHost } from "@/hosts/editor/host-permissions";
-import { HostShareModal } from "@/features/classic-layout/sidebar/HostShareModal";
+import { HostShareModal } from "@/hosts/HostShareModal";
 import type { Host } from "@/types/ui-types";
 import {
   ActivityCard,
   ContainersCard,
   DetailsCard,
   NotesCard,
+  OpenConnectionsCard,
   StatusCard,
   ToolsCard,
 } from "./overview/OverviewCards";
@@ -37,6 +38,7 @@ import {
   useOverviewData,
   useOverviewSample,
 } from "./overview/use-overview-data";
+import { requestSources } from "./page-requests";
 import { useOverviewLayout } from "./overview/use-overview-layout";
 import { overviewCardSize, tileCardId } from "./overview/overview-layout";
 
@@ -95,6 +97,11 @@ function HostCards({ host, isVisible }: { host: Host; isVisible: boolean }) {
           )
           .join(", ") ?? ""
       }
+      source={data.source}
+      onSource={(sourceId) => {
+        requestSources({ view: "edit", sourceId });
+        tabs.openSingleton("hosts");
+      }}
       onEdit={
         !editMode && canEditHost(host) && callbacks.editHost
           ? () => callbacks.editHost?.(id)
@@ -125,6 +132,18 @@ function HostCards({ host, isVisible }: { host: Host; isVisible: boolean }) {
         hostId={id}
         open={() => tabs.open(host, "docker")}
         editing={editMode}
+      />,
+    );
+  if (actions.some((a) => a.tabType === "terminal"))
+    core(
+      "connection",
+      t("hostsPage.openConnections"),
+      <OpenConnectionsCard
+        hostId={id}
+        handles={tabs.list
+          .filter((tab) => tab.type === "terminal" && tab.host?.id === host.id)
+          .map((tab) => tabs.handleFor(tab.id) ?? null)}
+        isVisible={isVisible}
       />,
     );
   for (const tile of tiles) {

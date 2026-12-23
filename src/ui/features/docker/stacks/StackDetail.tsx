@@ -22,7 +22,7 @@ import { useConfirm } from "@/components/surface/surface-scope";
 import { ViewTabs } from "@/components/view-tabs";
 import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { getErrorMessage } from "../error-message";
+import { getErrorMessage } from "@/lib/error-message";
 import { useDockerApi } from "../docker-api";
 import { ConsoleTerminal } from "../components/ConsoleTerminal";
 import type { DockerHost, StackAction, StackDetailData } from "../types";

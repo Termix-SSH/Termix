@@ -256,6 +256,30 @@ describe("HostStatusService", () => {
     expect(ping).toHaveBeenCalledWith("10.0.0.1", 3390);
   });
 
+  it("lets core check a host behind a proxy or a port knock", async () => {
+    const { service, ping, pingThroughJumpHosts } = setup([
+      target(1, { routed: true } as Partial<StatusTarget>),
+    ]);
+    active = service;
+    await service.statusesFor("owner", null);
+    await flush();
+    expect(ping).not.toHaveBeenCalled();
+    expect(pingThroughJumpHosts).toHaveBeenCalledOnce();
+  });
+
+  it("never pings a port its plugin marks unsafe, and reports no status", async () => {
+    const { service, ping, pingThroughJumpHosts } = setup([
+      target(1, { connectionType: "vnc", port: 5901 }),
+    ]);
+    active = service;
+    service.registerPort("vnc", async () => null);
+    const statuses = await service.statusesFor("owner", null);
+    await flush();
+    expect(ping).not.toHaveBeenCalled();
+    expect(pingThroughJumpHosts).not.toHaveBeenCalled();
+    expect(statuses.get(1)).toBeUndefined();
+  });
+
   it("falls back to the host's port when no plugin knows the protocol", async () => {
     const { service, ping } = setup([
       target(1, { connectionType: "rdp", port: 3389 }),

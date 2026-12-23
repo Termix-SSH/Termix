@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 import type { SnippetHostContext } from "../../../types/snippets/variables.js";
 
@@ -9,15 +10,10 @@ interface PendingPrompt {
 
 let pending: PendingPrompt | null = null;
 let confirmExecution = false;
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 function notify(): void {
-  for (const listener of [...listeners]) listener();
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+  listeners.emit();
 }
 
 /**
@@ -48,7 +44,7 @@ export function askForInputs(
 
 export function usePendingPrompt(): PendingPrompt | null {
   return useSyncExternalStore(
-    subscribe,
+    listeners.subscribe,
     () => pending,
     () => pending,
   );

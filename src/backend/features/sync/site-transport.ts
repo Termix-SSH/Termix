@@ -8,7 +8,7 @@
 
 import type { Duplex } from "node:stream";
 import WebSocket, { createWebSocketStream } from "ws";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import type { Sites } from "./sites.js";
 
 const RELAY_PATH = "/plugin-ws/core/ssh-relay";
@@ -20,7 +20,7 @@ function relayUrl(baseUrl: string, remoteId: number): string {
   return url.toString();
 }
 
-export function registerSiteTransport(ctx: PluginContext, sites: Sites): void {
+export function registerSiteTransport(ctx: FeatureContext, sites: Sites): void {
   ctx.ssh.transports.provide({
     claims: (hostId) => sites.siteNameOf(hostId) !== null,
     open: async (host): Promise<Duplex> => {

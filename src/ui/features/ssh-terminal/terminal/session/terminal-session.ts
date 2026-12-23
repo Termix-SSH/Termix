@@ -1,4 +1,5 @@
 import type { Terminal } from "@xterm/xterm";
+import type { ConnectionDetails } from "@/types/connection-details";
 import type { FitAddon } from "@xterm/addon-fit";
 import { createStore, type Store } from "./store";
 import {
@@ -28,6 +29,7 @@ import {
 import * as connection from "./connection";
 import type { RememberedTmuxSession } from "../tmux-reattach";
 import type { FullCopy } from "../tmux-full-copy";
+import type { ShellTracker } from "../shell/shell-tracker";
 import type { TerminalHandle, TerminalHostConfig } from "../terminal-types";
 import type {
   TerminalSessionMessage,
@@ -62,6 +64,8 @@ export class TerminalSession {
   readonly autocomplete: Autocomplete;
   readonly search: TerminalSearch;
   readonly zmodem: ZmodemLink;
+  /** What the shell says about its commands and folder. */
+  shell: ShellTracker | null = null;
   readonly uploadedPath = createUploadedPathInput();
 
   // Connection flags. Each guards one of the many ways a socket can end.
@@ -102,6 +106,10 @@ export class TerminalSession {
   pongReceived = true;
   delayId = 0;
   readonly delayWaiters = new Map<number, (sshMs: number | null) => void>();
+  readonly detailsWaiters = new Map<
+    number,
+    (details: ConnectionDetails | null) => void
+  >();
   cwdWaiters: Array<(path: string) => void> = [];
   fillWaiters: Array<(ok: boolean) => void> = [];
   inputDisposable: { dispose(): void } | null = null;
@@ -125,7 +133,6 @@ export class TerminalSession {
   lastSentSize: { cols: number; rows: number } | null = null;
   pendingSize: { cols: number; rows: number } | null = null;
   lastFittedSize: { cols: number; rows: number } | null = null;
-  sharedSize: { cols: number; rows: number } | null = null;
   isFitting = false;
   fontSize: number;
   customKeybindings: CustomKeybinding[] = [];
@@ -353,29 +360,8 @@ export class TerminalSession {
     }
   }
 
-  applySharedSize(msg: { cols?: unknown; rows?: unknown }): void {
-    if (!this.props.hostConfig.joinShareId || !this.term) return;
-    const { cols, rows } = msg;
-    if (
-      typeof cols !== "number" ||
-      typeof rows !== "number" ||
-      !Number.isInteger(cols) ||
-      !Number.isInteger(rows) ||
-      cols < 1 ||
-      rows < 1
-    )
-      return;
-    this.sharedSize = { cols, rows };
-    this.term.resize(cols, rows);
-  }
-
   fitTerminal(): void {
-    const size = this.sharedSize;
-    if (this.props.hostConfig.joinShareId && size) {
-      this.term?.resize(size.cols, size.rows);
-    } else {
-      this.fitAddon?.fit();
-    }
+    this.fitAddon?.fit();
   }
 
   /** Fits to the box and tells the server when the size changed. */
@@ -400,7 +386,6 @@ export class TerminalSession {
   }
 
   scheduleNotify(cols: number, rows: number): void {
-    if (this.props.hostConfig.joinShareId) return;
     if (!(cols > 0 && rows > 0)) return;
     this.pendingSize = { cols, rows };
     if (this.notifyTimer) clearTimeout(this.notifyTimer);
@@ -498,6 +483,10 @@ export class TerminalSession {
   /** Raw socket send. False when the socket is not open. */
   send(message: unknown): boolean {
     if (this.ws?.readyState !== WebSocket.OPEN) return false;
+    const typed = message as { type?: unknown; data?: unknown };
+    if (typed.type === "input" && typeof typed.data === "string") {
+      this.shell?.noteInput(typed.data);
+    }
     this.ws.send(JSON.stringify(message));
     return true;
   }

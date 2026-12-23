@@ -10,6 +10,9 @@ import {
   touchMidpoint,
 } from "./guacamole-touch-gestures.ts";
 
+/** RDP sends its own touches, and Telnet is text. */
+const PINCH_PROTOCOLS = new Set(["vnc", "ard", "rustdesk"]);
+
 export interface PinchZoomRefs {
   containerRef: RefObject<HTMLDivElement | null>;
   displayElementRef: RefObject<HTMLElement | null>;
@@ -18,7 +21,7 @@ export interface PinchZoomRefs {
   touchGateRef: RefObject<TouchGestureGate | null>;
 }
 
-/** Two fingers pinch to zoom and pan a VNC or ARD display. */
+/** Two fingers pinch to zoom and pan a VNC, ARD or RustDesk display. */
 export function usePinchZoom(
   refs: PinchZoomRefs,
   protocol: string | undefined,
@@ -29,8 +32,7 @@ export function usePinchZoom(
     refs;
   useEffect(() => {
     const container = containerRef.current;
-    if (!container || !isReady || (protocol !== "vnc" && protocol !== "ard"))
-      return;
+    if (!container || !isReady || !PINCH_PROTOCOLS.has(protocol ?? "")) return;
 
     type Gesture = {
       startDistance: number;

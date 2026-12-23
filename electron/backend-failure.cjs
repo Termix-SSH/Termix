@@ -16,6 +16,7 @@
 // renderer waiting forever, which is the failure this classification
 // exists to prevent.
 
+/** @param {string} stderr */
 function parseConflictingPort(stderr) {
   // Node's EADDRINUSE error prints the port twice: once inside the message
   // ("address already in use :::30001") and once as a numeric `port` field
@@ -30,13 +31,8 @@ function parseConflictingPort(stderr) {
   return null;
 }
 
-/**
- * Classifies why the embedded backend process ended, from the tail of its
- * stderr. Always returns a failure -- see the note above on why every exit
- * that reaches this point counts as one.
- */
-// Part of PRE_29_DATABASE_ERROR in src/backend/database/db/upgrade-guard.ts.
-const OLD_DATABASE_MARKER = "This database is from Termix 2.8 or older";
+// Part of TOO_OLD_DATABASE_ERROR in src/backend/database/db/upgrade-guard.ts.
+const OLD_DATABASE_MARKER = "is from a Termix version older than 26.10";
 
 // A native module built for another Electron, usually a portable app
 // unpacked over an older copy.
@@ -45,6 +41,11 @@ const NATIVE_MODULE_MARKERS = [
   "NODE_MODULE_VERSION",
 ];
 
+/**
+ * Classifies why the embedded backend process ended, from the tail of its
+ * stderr. Always returns a failure, see the note at the top.
+ * @returns {import("./types").BackendFailure}
+ */
 function classifyBackendFailure(stderr = "", output = stderr) {
   const lines = failureLines(output);
   if (stderr.includes(OLD_DATABASE_MARKER)) {
@@ -63,6 +64,7 @@ function classifyBackendFailure(stderr = "", output = stderr) {
 const MAX_LINES = 15;
 const MAX_LINE_LENGTH = 300;
 
+/** @type {[RegExp, string][]} */
 const SECRET_PATTERNS = [
   [/\btmx_[A-Za-z0-9]+/g, "tmx_[hidden]"],
   [/\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+/gi, "$1 [hidden]"],

@@ -23,6 +23,8 @@ interface ApiKeyListRecord {
   /** JSON list of host ids, or null for every host. */
   hostIds: string | null;
   autoApprove: boolean;
+  /** JSON list of addresses and ranges, or null for anywhere. */
+  allowedAddresses: string | null;
 }
 
 export class ApiKeyRepository {
@@ -53,11 +55,21 @@ export class ApiKeyRepository {
         scopes: apiKeys.scopes,
         hostIds: apiKeys.hostIds,
         autoApprove: apiKeys.autoApprove,
+        allowedAddresses: apiKeys.allowedAddresses,
       })
       .from(apiKeys)
       .leftJoin(users, eq(apiKeys.userId, users.id))
       .where(eq(apiKeys.userId, userId))
       .orderBy(apiKeys.createdAt);
+  }
+
+  /** Swaps a key's hash, unless someone changed it in the meantime. */
+  async replaceTokenHash(id: string, from: string, to: string): Promise<void> {
+    await this.context.drizzle
+      .update(apiKeys)
+      .set({ tokenHash: to })
+      .where(and(eq(apiKeys.id, id), eq(apiKeys.tokenHash, from)));
+    await this.afterWrite();
   }
 
   /** Deletes every key, or every key of one user. Returns how many went. */
@@ -89,6 +101,7 @@ export class ApiKeyRepository {
         scopes: apiKeys.scopes,
         hostIds: apiKeys.hostIds,
         autoApprove: apiKeys.autoApprove,
+        allowedAddresses: apiKeys.allowedAddresses,
       })
       .from(apiKeys)
       .leftJoin(users, eq(apiKeys.userId, users.id))

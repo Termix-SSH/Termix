@@ -385,8 +385,19 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                                   )}
                                 {file.type === "link" && file.linkTarget && (
                                   <p
-                                    className="text-small text-link mt-0 truncate w-full text-center"
-                                    title={file.linkTarget}
+                                    className={cn(
+                                      "text-small mt-0 truncate w-full text-center",
+                                      file.linkBroken
+                                        ? "text-error"
+                                        : "text-link",
+                                    )}
+                                    title={
+                                      file.linkBroken
+                                        ? t("fileManager.links.brokenLink", {
+                                            target: file.linkTarget,
+                                          })
+                                        : file.linkTarget
+                                    }
                                   >
                                     → {file.linkTarget}
                                   </p>
@@ -524,8 +535,24 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                             >
                               {file.name}
                               {file.type === "link" && file.linkTarget && (
-                                <span className="text-link ml-1 normal-case font-normal">
+                                <span
+                                  className={cn(
+                                    "ml-1 normal-case font-normal",
+                                    file.linkBroken
+                                      ? "text-error"
+                                      : "text-link",
+                                  )}
+                                  title={
+                                    file.linkBroken
+                                      ? t("fileManager.links.brokenLink", {
+                                          target: file.linkTarget,
+                                        })
+                                      : undefined
+                                  }
+                                >
                                   → {file.linkTarget}
+                                  {file.linkBroken &&
+                                    ` (${t("fileManager.links.brokenShort")})`}
                                 </span>
                               )}
                             </span>

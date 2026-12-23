@@ -7,7 +7,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { databaseLogger } from "../utils/logger.js";
+import { databaseLogger } from "../logging/logger.js";
+import { coreTimers } from "../schedule/timers.js";
 
 /** Written at the end of every good start. Older releases never wrote it. */
 export const LAST_VERSION_KEY = "termix_last_version";
@@ -46,7 +47,6 @@ export async function lastRunVersion(
   // These two releases used the same schema and never stored a version.
   if (await probe.hasTable("shared_folder_auth_overrides"))
     return "26.10.6 or 26.11.0";
-  if (await probe.hasColumn("ssh_data", "terminal_config")) return "2.9";
   return "26.10";
 }
 
@@ -214,11 +214,9 @@ export async function noteRemoteUpgrade(
   return line;
 }
 
-let copyTimer: ReturnType<typeof setInterval> | null = null;
-
 /** Checks once a day for copies past their 30 days. */
 export function startCopyCleanup(dataDir: string): void {
-  if (copyTimer) return;
-  copyTimer = setInterval(() => removeOldCopies(dataDir), DAY_MS);
-  copyTimer.unref?.();
+  coreTimers.every(DAY_MS, () => removeOldCopies(dataDir), {
+    id: "old_copy_cleanup",
+  });
 }

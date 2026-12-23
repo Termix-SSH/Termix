@@ -27,11 +27,11 @@ const loggerMocks = vi.hoisted(() => ({
   success: vi.fn(),
 }));
 
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   databaseLogger: loggerMocks,
 }));
 
-vi.mock("../../../utils/system-crypto.js", () => ({
+vi.mock("../../../crypto/system-crypto.js", () => ({
   SystemCrypto: {
     getInstance: () => ({
       getDatabaseKey: async () => keyState.current,
@@ -41,7 +41,7 @@ vi.mock("../../../utils/system-crypto.js", () => ({
 }));
 
 const { DatabaseFileEncryption } =
-  await import("../../../utils/database-file-encryption.js");
+  await import("../../../database/database-file-encryption.js");
 const {
   configureSnapshotWorkerForTest,
   retireSnapshotWorker,

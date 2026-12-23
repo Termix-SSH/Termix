@@ -1,3 +1,5 @@
+import { hostsChanged } from "@/lib/change-events";
+import { readLocal } from "@/lib/local-storage";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { isElectron } from "@/lib/electron";
 import { readStatusColorScheme } from "@/hooks/use-status-color-scheme";
@@ -189,6 +191,7 @@ export function toHostRecord(host: ShellHost): PluginHostRecord {
     tags: host.tags,
     pin: host.pin,
     notes: host.notes,
+    customFields: host.customFields,
     syncId: host.syncId,
     parentHostId: host.parentHostId == null ? null : String(host.parentHostId),
     authType: host.authType,
@@ -540,16 +543,12 @@ export const pluginHostBridge: PluginHostBridge = {
         );
       }),
     notifyHostsChanged: () => {
-      window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
+      hostsChanged.notify();
     },
     getHostStatusColorScheme: () => readStatusColorScheme(),
     getLocalAuthToken: () => {
       if (!isElectron()) return null;
-      try {
-        return localStorage.getItem("jwt");
-      } catch {
-        return null;
-      }
+      return readLocal("jwt");
     },
     listCredentials: async () => {
       const raw = await getCredentials();

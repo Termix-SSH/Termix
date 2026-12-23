@@ -9,7 +9,7 @@ import {
 } from "../terminal-image-upload";
 import { createTerminalImageDropHandlers } from "../terminal-image-drop";
 import { TERMINAL_UPLOAD_MAX_BYTES } from "../../../../../types/ssh-terminal/terminal-upload";
-import { getErrorMessage } from "../terminal-helpers";
+import { getErrorMessage } from "@/lib/error-message";
 
 type ApiError = {
   response?: { data?: { error?: string; message?: string; code?: string } };
@@ -67,6 +67,7 @@ export async function uploadImage(
   file: File,
   source: TerminalImageUploadSource,
 ): Promise<void> {
+  if (s.props.link) return;
   if (file.type && !file.type.startsWith("image/")) {
     toast.error(s.t("terminal.imageChooseFile"));
     return;

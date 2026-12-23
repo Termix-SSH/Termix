@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useOpenSettingsPage } from "@/lib/use-open-settings-page";
+import { useEffect, useRef, useState } from "react";
 import {
   useHosts,
   usePermission,
@@ -27,7 +28,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { docsUrl } from "@/lib/docs";
 import { RunOnHostsForm } from "./RunOnHostsForm";
 import { RunsView } from "./RunsView";
-import { readSnippetSettings, useOpenSettingsPage } from "./settings";
+import { readSnippetSettings } from "./settings";
 import { SnippetDetail } from "./SnippetDetail";
 import { SnippetEditor } from "./SnippetEditor";
 import { SnippetFolderDialog } from "./SnippetFolderDialog";
@@ -35,9 +36,9 @@ import { SnippetSecretsSection } from "./SnippetSecretsSection";
 import { SnippetList } from "./SnippetList";
 import { SnippetShareView, type ShareTarget } from "./SnippetShareView";
 import { toRunTargets, useOpenTerminals } from "./TargetTerminals";
-import { parseHostFilter, type Snippet, type SnippetFolder } from "./types";
+import { type Snippet, type SnippetFolder } from "./types";
 import { useSnippetLibrary } from "./use-snippet-library";
-import { useSnippetRunner, type TargetHost } from "./use-snippet-runner";
+import { targetHostsOf, useSnippetRunner } from "./use-snippet-runner";
 
 const DOCS_URL = docsUrl("snippetsGuide");
 
@@ -97,28 +98,6 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
     });
   }, [terminals]);
 
-  const hostsById = useMemo(
-    () => new Map(hosts.map((host) => [Number(host.id), host])),
-    [hosts],
-  );
-  const targetHostsOf = (snippet: Snippet): TargetHost[] =>
-    snippet.isNote
-      ? []
-      : parseHostFilter(snippet.hostFilter).flatMap((id) => {
-          const host = hostsById.get(id);
-          return host
-            ? [
-                {
-                  id,
-                  name: host.name,
-                  ip: host.ip,
-                  username: host.username,
-                  port: host.port,
-                },
-              ]
-            : [];
-        });
-
   const query = search.trim().toLowerCase();
   const openFolders =
     expanded ?? new Set(display.foldersCollapsed ? [] : folderNames);
@@ -131,12 +110,16 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
     });
 
   function runInTerminal(snippet: Snippet) {
-    const targets = toRunTargets(terminals, picked);
+    const targets = toRunTargets(terminals, picked, hosts);
     if (targets.length > 0) {
       runner.runSnippet(snippet, targets);
       return;
     }
-    if (!targetTab && terminals.length === 0 && targetHostsOf(snippet).length) {
+    if (
+      !targetTab &&
+      terminals.length === 0 &&
+      targetHostsOf(snippet, hosts).length
+    ) {
       setOverlay({ kind: "hosts", snippet });
       return;
     }
@@ -148,6 +131,7 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
             ip: targetTab.host.ip,
             username: targetTab.host.username,
             port: targetTab.host.port,
+            customFields: targetTab.host.customFields,
           }
         : null,
       targetTab?.id,
@@ -156,13 +140,14 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
 
   function startOnHosts(snippet: Snippet, hostIds: number[]) {
     const chosen = hostIds.map((id) => {
-      const host = hostsById.get(id);
+      const host = hosts.find((entry) => Number(entry.id) === id);
       return {
         id,
         name: host?.name,
         ip: host?.ip,
         username: host?.username,
         port: host?.port,
+        customFields: host?.customFields,
       };
     });
     setOverlay(null);
@@ -335,7 +320,7 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
       id: "settings",
       label: t("settingsTitle"),
       separator: true,
-      onSelect: openSettingsPage,
+      onSelect: () => openSettingsPage("plugin:snippets"),
     },
     {
       id: "docs",
@@ -377,8 +362,8 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
         defaultFolder={editing.folder}
         folderNames={folderNames}
         onBack={closeOverlay}
-        onSave={async (values) => {
-          const id = await library.saveSnippet(editing.snippet, values);
+        onSave={async (values, ask) => {
+          const id = await library.saveSnippet(editing.snippet, values, ask);
           if (id === null) return false;
           if (values.folder) {
             setExpanded((prev) =>
@@ -405,7 +390,7 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
       <RunOnHostsForm
         key={running.id}
         snippet={running}
-        initialHostIds={targetHostsOf(running).map((host) => host.id)}
+        initialHostIds={targetHostsOf(running, hosts).map((host) => host.id)}
         onCancel={closeOverlay}
         onStart={(hostIds) => startOnHosts(running, hostIds)}
       />
@@ -414,7 +399,7 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
     detail = (
       <SnippetDetail
         snippet={selectedSnippet}
-        targetHostNames={targetHostsOf(selectedSnippet).map(
+        targetHostNames={targetHostsOf(selectedSnippet, hosts).map(
           (host) => host.name || host.ip || String(host.id),
         )}
         terminals={terminals}

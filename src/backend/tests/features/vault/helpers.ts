@@ -14,6 +14,7 @@ import type { SshAuthProvider } from "../../../hosts/connect/types.js";
 import { manifest as manifestJson } from "../../../features/vault/manifest.js";
 import { migrations } from "../../../features/vault/migrations.js";
 import { migrations as stepCaMigrations } from "../../../features/step-ca/migrations.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
 export const manifest = manifestJson as unknown as PluginManifest;
 
@@ -141,8 +142,12 @@ export async function startServer(
   const callback = await import("../../../features/vault/step-ca-callback.js");
   callback.setStepCaCallbackServed(options.stepCaServed ?? true);
   const { activate } = await import("../../../features/vault/activate.js");
-  await activate(mock.ctx, {
-    registerProvider: (provider) => providers.push(provider),
+  const ctx = await featureContextOf(mock);
+  Object.assign(ctx.auth, {
+    registerSshAuthProvider: (provider: (typeof providers)[number]) =>
+      providers.push(provider),
+  });
+  await activate(ctx, {
     hostOwner: async (hostId) =>
       options.hostOwner ? options.hostOwner(hostId) : "user-1",
   });

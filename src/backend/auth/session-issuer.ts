@@ -6,11 +6,12 @@
 
 import { isExternalAccount } from "./external-account.js";
 import type { Request, Response } from "express";
-import { AuthManager } from "../utils/auth-manager.js";
-import { authLogger } from "../utils/logger.js";
-import { loginRateLimiter } from "../utils/login-rate-limiter.js";
-import { logAudit, getRequestMeta } from "../utils/audit-logger.js";
-import { parseUserAgent } from "../utils/user-agent-parser.js";
+import { AuthManager } from "./auth-manager.js";
+import { authLogger } from "../logging/logger.js";
+import { loginRateLimiter } from "./login-rate-limiter.js";
+import { logAudit, getRequestMeta } from "../audit/audit-logger.js";
+import { parseUserAgent } from "./user-agent-parser.js";
+import { recordLogin } from "./login-history.js";
 import { emitInternalEvent } from "../hosts/internal-events.js";
 import {
   createCurrentSettingsRepository,
@@ -31,14 +32,18 @@ export function isNativeAppRequest(req: Request): boolean {
   );
 }
 
-/** Cookie lifetime: 30 days when remembered, else session_timeout_hours. */
-async function sessionCookieMaxAge(rememberMe: boolean): Promise<number> {
-  if (rememberMe) return THIRTY_DAYS_MS;
+/** The admin's session length, 24 hours unless changed. */
+export async function sessionTimeoutHours(): Promise<number> {
   const value = await createCurrentSettingsRepository().get(
     "session_timeout_hours",
   );
-  const hours = value ? parseInt(value, 10) || 24 : 24;
-  return hours * 60 * 60 * 1000;
+  return value ? parseInt(value, 10) || 24 : 24;
+}
+
+/** Cookie lifetime: 30 days when remembered, else session_timeout_hours. */
+async function sessionCookieMaxAge(rememberMe: boolean): Promise<number> {
+  if (rememberMe) return THIRTY_DAYS_MS;
+  return (await sessionTimeoutHours()) * 60 * 60 * 1000;
 }
 
 export async function syncSharedCredentialsForUserRoles(
@@ -47,10 +52,10 @@ export async function syncSharedCredentialsForUserRoles(
 ): Promise<void> {
   try {
     const { SharedHostSecretsManager } =
-      await import("../utils/shared-host-secrets-manager.js");
+      await import("../rbac/shared-host-secrets-manager.js");
     await SharedHostSecretsManager.getInstance().snapshotForUserRoles(userId);
     const { SharedCredentialSecretsManager } =
-      await import("../utils/shared-credential-secrets-manager.js");
+      await import("../rbac/shared-credential-secrets-manager.js");
     await SharedCredentialSecretsManager.getInstance().snapshotForUserRoles(
       userId,
     );
@@ -132,6 +137,10 @@ export async function issueSession(
     details: JSON.stringify({ method: options.methodId }),
     ipAddress,
     userAgent,
+    success: true,
+  });
+  await recordLogin(req, user.id, {
+    methodId: options.methodId,
     success: true,
   });
   emitInternalEvent("user_login", user.id, undefined, {

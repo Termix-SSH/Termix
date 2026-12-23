@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { AddButton, Button, ButtonGroup } from "@/components/button";
+import {
+  AddButton,
+  Button,
+  ButtonGroup,
+  buttonVariants,
+} from "@/components/button";
 import { TooltipProvider } from "@/components/tooltip";
 
 vi.mock("react-i18next", () => ({
@@ -28,6 +33,42 @@ describe("AddButton", () => {
     const button = screen.getByRole("button", { name: "Add host" });
     expect(button.textContent).toBe("");
     expect(button.hasAttribute("data-add-button")).toBe(true);
+  });
+});
+
+it("has no box around a link, whatever its size", () => {
+  render(<Button variant="link">Docs</Button>);
+  const { classList } = screen.getByRole("button", { name: "Docs" });
+  expect(classList.contains("px-0")).toBe(true);
+  expect(classList.contains("px-3")).toBe(false);
+  expect(classList.contains("h-control")).toBe(false);
+});
+
+describe("Button colors", () => {
+  // Some themes have a solid primary that plain text vanishes on.
+  it.each(["normal", "outline", "secondary", "primary", "default"] as const)(
+    "%s uses the primary text color wherever it is on primary",
+    (variant) => {
+      const classes = buttonVariants({ variant }).split(" ");
+      const states = classes.filter((c) => c.endsWith("bg-primary"));
+      expect(states.length).toBeGreaterThan(0);
+      for (const state of states) {
+        expect(classes).toContain(
+          state.replace("bg-primary", "text-primary-fg"),
+        );
+      }
+    },
+  );
+
+  it("can still be read on primary while disabled", () => {
+    render(
+      <Button variant="primary" disabled>
+        Save
+      </Button>,
+    );
+    const { classList } = screen.getByRole("button", { name: "Save" });
+    expect(classList.contains("disabled:text-primary-fg")).toBe(true);
+    expect(classList.contains("disabled:text-fg-dim")).toBe(false);
   });
 });
 

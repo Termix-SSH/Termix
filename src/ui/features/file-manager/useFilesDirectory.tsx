@@ -7,7 +7,7 @@ import { getDirectorySizes } from "./api/properties-api";
 import { listSSHFiles, resolveSSHPath } from "./api/ssh-file-operations-api";
 import { type HostDiskInfo } from "./disk-info";
 import { filterAndSortFiles } from "./file-list.ts";
-import { runWithConcurrency } from "./file-manager-utils.ts";
+import { runWithConcurrency } from "./local-transfer-utils";
 import { createDirectoryPrefetch } from "./lib/directory-prefetch";
 import {
   invalidateCachedFileList,
@@ -61,6 +61,7 @@ export function useFilesDirectory(
     lastRefreshTime,
     setDiskInfo,
     searchQuery,
+    searchScope,
     sortBy,
     sortOrder,
   } = stateActions;
@@ -539,8 +540,16 @@ export function useFilesDirectory(
   }, [currentHost?.id, lastRefreshTime]);
 
   const filteredFiles = useMemo(
-    () => filterAndSortFiles(files, searchQuery, sortBy, sortOrder, dirSizes),
-    [files, searchQuery, sortBy, sortOrder, dirSizes],
+    // A wider search has its own results, so the folder stays whole.
+    () =>
+      filterAndSortFiles(
+        files,
+        searchScope === "folder" ? searchQuery : "",
+        sortBy,
+        sortOrder,
+        dirSizes,
+      ),
+    [files, searchQuery, searchScope, sortBy, sortOrder, dirSizes],
   );
   return {
     handleRefreshDirectory,

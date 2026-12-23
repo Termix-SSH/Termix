@@ -12,7 +12,7 @@ import {
 
 const h = vi.hoisted(() => ({ state: null as unknown as AuthState }));
 
-vi.mock("../../../utils/system-crypto.js", () =>
+vi.mock("../../../crypto/system-crypto.js", () =>
   import("../../fixtures/feature-harness.js").then((m) => m.mockSystemCrypto),
 );
 vi.mock("../../../database/repositories/factory.js", async () => {
@@ -32,12 +32,12 @@ vi.mock("../../../database/repositories/factory.js", async () => {
         .createCurrentPluginPermissionGrantRepository,
   };
 });
-vi.mock("../../../utils/login-rate-limiter.js", () =>
+vi.mock("../../../auth/login-rate-limiter.js", () =>
   import("../../fixtures/feature-harness.js").then(
     (m) => m.mockLoginRateLimiter,
   ),
 );
-vi.mock("../../../utils/audit-logger.js", () =>
+vi.mock("../../../audit/audit-logger.js", () =>
   import("../../fixtures/feature-harness.js").then((m) => m.mockAuditLogger),
 );
 vi.mock("../../../database/db/index.js", () => ({ getDb: vi.fn() }));
@@ -83,6 +83,7 @@ async function upgrade(pluginWasOff = false) {
   server = await startFeature({
     manifest,
     migrations,
+    coreServices: true,
     load: () => import("../../../features/ldap/index.js"),
     pluginWasOff,
     before: (sqlite) => {

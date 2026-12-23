@@ -17,10 +17,10 @@ vi.mock("../../../database/repositories/factory.js", () => ({
     listDecryptedByUserId: async () => state.credentials,
   }),
 }));
-vi.mock("../../../database/routes/host-normalizers.js", () => ({
+vi.mock("../../../hosts/host-normalizers.js", () => ({
   hostTerminalExport: () => ({ terminalConfig: null, sshOptions: null }),
 }));
-vi.mock("../../../database/routes/host-plugin-settings.js", () => ({
+vi.mock("../../../hosts/host-plugin-settings.js", () => ({
   loadHostPluginSettings: async () => new Map(),
 }));
 vi.mock("../../../hosts/protocol-auth/protocol-auth.js", () => ({

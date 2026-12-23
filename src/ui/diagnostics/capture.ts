@@ -150,10 +150,15 @@ function hookConsoleAndErrors(target: Window & typeof globalThis, sink: Sink) {
 
   target.document?.addEventListener("securitypolicyviolation", (event) => {
     const blocked = event.blockedURI || "";
+    const directive = event.effectiveDirective || event.violatedDirective;
+    const reportOnly = event.disposition === "report";
     sink.error({
       kind: "csp",
-      message: `Blocked by ${event.effectiveDirective || event.violatedDirective}`,
-      directive: event.effectiveDirective || event.violatedDirective,
+      message: reportOnly
+        ? `Reported by ${directive}, not blocked`
+        : `Blocked by ${directive}`,
+      directive,
+      ...(reportOnly ? { reportOnly } : {}),
       // Keeps extension and scheme names, which say what tried to load.
       blocked: /^[a-z-]+:\/\//i.test(blocked)
         ? redactUrl(blocked)

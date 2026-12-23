@@ -1,7 +1,8 @@
 import { and, eq } from "drizzle-orm";
-import type { PluginDatabase } from "../../plugins/sdk/backend.js";
 import type { TunnelConnection } from "./types.js";
 import { readTunnelConnections } from "./connections.js";
+import type { FeatureDatabase, FeatureTable } from "../types.js";
+import type { SshTunnelsRow } from "./tables.js";
 
 export interface SavedTunnels {
   hostId: number;
@@ -9,26 +10,17 @@ export interface SavedTunnels {
   connections: TunnelConnection[];
 }
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-type Table = any;
-type Drizzle = any;
-/* eslint-enable @typescript-eslint/no-explicit-any */
-
 export type SavedTunnelStore = ReturnType<typeof createSavedTunnelStore>;
 
 /** Each host's saved server tunnels, one row per host. */
 export function createSavedTunnelStore(
-  db: PluginDatabase,
-  table: Table,
+  db: FeatureDatabase,
+  table: FeatureTable<SshTunnelsRow>,
   onSaved?: (hostId: number, connections: TunnelConnection[]) => Promise<void>,
 ) {
-  const client = () => db.client<Drizzle>();
-
-  const toSaved = (row: {
-    hostId: number;
-    userId: string;
-    connections: string;
-  }): SavedTunnels => ({
+  const toSaved = (
+    row: Pick<SshTunnelsRow, "hostId" | "userId" | "connections">,
+  ): SavedTunnels => ({
     hostId: row.hostId,
     userId: row.userId,
     connections: readTunnelConnections(row.connections),
@@ -36,7 +28,7 @@ export function createSavedTunnelStore(
 
   return {
     async get(hostId: number): Promise<SavedTunnels | null> {
-      const drizzle = await client();
+      const drizzle = db.client();
       const rows = await drizzle
         .select()
         .from(table)
@@ -46,12 +38,12 @@ export function createSavedTunnelStore(
     },
 
     async listAll(): Promise<SavedTunnels[]> {
-      const drizzle = await client();
+      const drizzle = db.client();
       return (await drizzle.select().from(table)).map(toSaved);
     },
 
     async listForUser(userId: string): Promise<SavedTunnels[]> {
-      const drizzle = await client();
+      const drizzle = db.client();
       const rows = await drizzle
         .select()
         .from(table)
@@ -66,7 +58,7 @@ export function createSavedTunnelStore(
       connections: TunnelConnection[],
       now = new Date().toISOString(),
     ): Promise<void> {
-      const drizzle = await client();
+      const drizzle = db.client();
       const existing = await drizzle
         .select({ id: table.id })
         .from(table)

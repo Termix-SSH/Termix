@@ -1,6 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createLivenessCheck } from "../../../features/ssh-terminal/liveness.js";
 import { TerminalSessionManager } from "../../../features/ssh-terminal/session-manager.js";
+import { recordTerminal } from "../../../features/session-recording/terminal.js";
+
+vi.mock("../../../features/session-recording/policy.js", async (original) =>
+  (await import("../../fixtures/recording.js")).policyMock(await original()),
+);
+vi.mock("../../../features/session-recording/recorder.js", async () =>
+  (await import("../../fixtures/recording.js")).recorderMock(),
+);
 
 const timing = { quietMs: 100, replyMs: 500, restMs: 1000 };
 
@@ -59,7 +67,7 @@ describe("a session whose host went away without closing", () => {
     const manager = new TerminalSessionManager({
       log: { info() {}, success() {}, warn: vi.fn(), error() {} } as never,
       getTimeoutMinutes: () => 30,
-      getRecordings: async () => null,
+      record: recordTerminal,
       livenessTiming: timing,
     });
     const conn = { exec: vi.fn(), destroy: vi.fn(), end: vi.fn() };

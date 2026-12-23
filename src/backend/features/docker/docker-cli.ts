@@ -1,13 +1,11 @@
-import type {
-  PluginContext,
-  PluginSshHost,
-} from "../../plugins/sdk/backend.js";
 import {
   containerCommand as sdkContainerCommand,
   normalizeContainerRuntime,
   shellQuote,
   type ContainerRuntime,
 } from "../../hosts/scripts/index.js";
+import type { FeatureContext } from "../types.js";
+import type { SshConnectHost } from "../../hosts/connect/types.js";
 
 /** How Docker commands run on a host. */
 export type SudoMode = "none" | "password" | "passwordless";
@@ -84,11 +82,13 @@ export function containerCommand(
   cli: DockerCli | ContainerRuntime,
   args: string,
   isWindows = false,
+  extraEnv = "",
 ): string {
   const spec = typeof cli === "string" ? defaultCli(cli) : cli;
   if (isWindows) return sdkContainerCommand(spec.runtime, args, true);
   const bin = spec.path ? shellQuote(spec.path) : spec.runtime;
-  const env = `PATH="${EXTRA_PATH_DIRS}:$PATH"`;
+  const path = `PATH="${EXTRA_PATH_DIRS}:$PATH"`;
+  const env = extraEnv ? `${path} ${extraEnv}` : path;
   if (spec.sudo === "none") return `${env} ${bin} ${args}`;
   return `${SUDO_RUN}${env} ${bin} ${args}`;
 }
@@ -143,7 +143,7 @@ export function consoleCommand(
 }
 
 const passwordCaches = new WeakMap<
-  PluginContext,
+  FeatureContext,
   Map<string, { value: string; at: number }>
 >();
 
@@ -152,9 +152,9 @@ const passwordCaches = new WeakMap<
  * line each call, so the answer is kept for a few minutes per user and host.
  */
 export async function sudoPasswordFor(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
-  host?: PluginSshHost | null,
+  host?: SshConnectHost | null,
 ): Promise<string> {
   if (host) {
     return typeof host.sudoPassword === "string" ? host.sudoPassword : "";

@@ -2,7 +2,7 @@ import type {
   PluginManifest,
   PluginSettingsField,
 } from "@termix-ssh/plugin-sdk/manifest";
-import { PermissionManager } from "../utils/permission-manager.js";
+import { PermissionManager } from "../rbac/permission-manager.js";
 import { resolvePermission } from "./rbac.js";
 import type { PluginSettingsScope } from "./settings.js";
 

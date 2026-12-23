@@ -20,8 +20,8 @@
  */
 
 import crypto from "crypto";
-import { pluginLogger } from "../utils/logger.js";
-import { getRequestBaseUrlWithForceHTTPS } from "../utils/request-origin.js";
+import { pluginLogger } from "../logging/logger.js";
+import { getRequestBaseUrlWithForceHTTPS } from "../http/request-origin.js";
 import { pluginEvents } from "./events.js";
 import { createPluginDesktopLocal } from "./ctx-desktop-local.js";
 import { createPluginAuditReader } from "./ctx-audit.js";
@@ -36,8 +36,20 @@ import {
   capabilityRefused,
   hasCapability,
 } from "./permissions.js";
-import { getActor, getActorSessionId, runAsActor } from "./actor.js";
-import { createViewGrant } from "./web-view-grants.js";
+import { getActor } from "./actor.js";
+import { createAuditCall, recordOwnAudit } from "./audit-calls.js";
+import {
+  checkPermission,
+  createOwnKv,
+  createOwnSecrets,
+  createOwnSettings,
+  getOwnService,
+  hasOwnPermission,
+  nameUser,
+  ownDataDir,
+  runAsUser,
+} from "./own-api.js";
+import { grantPageView } from "./web-view-grants.js";
 import { DisposableBag } from "./disposables.js";
 import {
   createPluginRouter,
@@ -45,7 +57,6 @@ import {
   unregisterPluginHttp,
 } from "./http.js";
 import { registerPluginWsRoute, registerPluginWsUpgrade } from "./ws.js";
-import { resolvePermission } from "./rbac.js";
 import * as pluginSettings from "./settings.js";
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
 import {
@@ -82,24 +93,6 @@ import { createPluginCredentials } from "./ctx-credentials.js";
 import { isElectronIpcAvailable } from "../utils/electron-ipc-bridge.js";
 
 export type { PluginModule };
-
-/** Caps mirroring what the old worker boundary enforced. */
-const MAX_KV_KEY_LENGTH = 128;
-const MAX_KV_VALUE_BYTES = 256 * 1024;
-
-/**
- * How many keys one plugin may hold.
- *
- * The value cap alone bounds a single row, not the table: a plugin writing
- * unique keys in a loop could still fill the database. Configurable because
- * the right ceiling depends on the install, not on the plugin.
- */
-const DEFAULT_MAX_KV_KEYS = 10_000;
-
-function maxKvKeys(env: NodeJS.ProcessEnv = process.env): number {
-  const raw = Number(env.PLUGIN_MAX_KV_KEYS);
-  return Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_MAX_KV_KEYS;
-}
 
 export interface PluginHandle {
   module: PluginModule;
@@ -172,28 +165,16 @@ function guarded<Args extends unknown[], Result>(
   };
 }
 
-async function writeAudit(
+function writeAudit(
   manifest: PluginManifest,
   options: AuditOptions,
   outcome: { success: boolean; errorMessage?: string },
 ): Promise<void> {
-  try {
-    const { logAudit } = await import("../utils/audit-logger.js");
-    await logAudit({
-      // Attribution comes from the runtime, never from the plugin.
-      userId: getActor() ?? null,
-      username: `plugin:${manifest.id}`,
-      action: `plugin_${options.action}`,
-      resourceType: "plugin",
-      resourceId: manifest.id,
-      resourceName: manifest.name,
-      details: options.details?.(),
-      success: outcome.success,
-      errorMessage: outcome.errorMessage,
-    });
-  } catch {
-    // Auditing must never break the caller.
-  }
+  return createAuditCall(manifest)(
+    options.action,
+    options.details?.(),
+    outcome,
+  );
 }
 
 export function createPluginContext(
@@ -229,139 +210,48 @@ export function createPluginContext(
       return (syncHost ??= createSyncHost());
     },
   });
-  const auditCall = (
-    action: string,
-    details: string,
-    outcome: { success: boolean; errorMessage?: string },
-  ) => writeAudit(manifest, { action, details: () => details }, outcome);
+  const auditCall = createAuditCall(manifest);
   // Forced: a plugin cannot log as another plugin.
   const logContext = { operation: `plugin:${pluginId}` };
   const declared = manifest.capabilities;
 
-  // ctx.secrets rows live in plugin_settings under the "secret" scope, one
-  // per user, so they go with the user and with the plugin.
-  const secretsRepository = async () => {
-    const { createCurrentPluginSettingsRepository } =
-      await import("../database/repositories/factory.js");
-    return createCurrentPluginSettingsRepository();
-  };
   // A user named by the plugin instead of the ambient actor. The same thing
   // as ctx.asUser, so it needs the same capability and gets the same audit.
   const namedUser = (
     userId: string | undefined,
     via: string,
   ): string | undefined => {
-    if (!userId) return getActor();
-    if (userId !== getActor()) {
-      if (!declared.includes("users:impersonate")) {
-        throw capabilityRefused(pluginId, "users:impersonate");
-      }
-      void writeAudit(
-        manifest,
-        {
-          action: "as_user",
-          details: () => `${pluginId} acted as ${userId} through ${via}`,
-        },
-        { success: true },
-      );
+    if (
+      userId &&
+      userId !== getActor() &&
+      !declared.includes("users:impersonate")
+    ) {
+      throw capabilityRefused(pluginId, "users:impersonate");
     }
-    return userId;
+    return nameUser({ id: pluginId, audit: auditCall }, userId, via);
   };
 
-  const secretOwner = (): string => {
-    const actor = getActor();
-    if (!actor) {
-      throw new Error(
-        "ctx.secrets needs an acting user: call it inside a request or ctx.asUser",
-      );
-    }
-    return actor;
-  };
+  const ownKv = createOwnKv(pluginId);
+  const ownSecrets = createOwnSecrets(pluginId);
+  const ownSettings = createOwnSettings(manifest, handle.bag);
 
-  const kvGet = guarded(
-    manifest,
-    "kv:own",
-    async (key: string) => {
-      const { createCurrentPluginStorageRepository } =
-        await import("../database/repositories/factory.js");
-      const raw = await createCurrentPluginStorageRepository().get(
-        pluginId,
-        key,
-      );
-      if (raw === null) return null;
-      try {
-        return JSON.parse(raw) as unknown;
-      } catch {
-        return null;
-      }
-    },
-    { action: "kv_get", once: true },
-  );
-
-  const kvSet = guarded(
-    manifest,
-    "kv:own",
-    async (key: string, value: unknown) => {
-      assertKvKey(key);
-      const serialized = JSON.stringify(value ?? null);
-      if (Buffer.byteLength(serialized, "utf8") > MAX_KV_VALUE_BYTES) {
-        throw new Error(
-          `Value for "${key}" exceeds the ${MAX_KV_VALUE_BYTES} byte limit for ctx.kv`,
-        );
-      }
-      const { createCurrentPluginStorageRepository } =
-        await import("../database/repositories/factory.js");
-      const repository = createCurrentPluginStorageRepository();
-
-      // Only a new key can grow the table, so an overwrite is never blocked
-      // by a full one. Checked before the write, not after.
-      const existing = await repository.get(pluginId, key);
-      if (existing === null) {
-        const limit = maxKvKeys();
-        if ((await repository.countKeys(pluginId)) >= limit) {
-          throw new Error(
-            `Plugin "${pluginId}" has reached the ${limit} key limit for ctx.kv`,
-          );
-        }
-      }
-
-      await repository.set(pluginId, key, serialized);
-    },
-    { action: "kv_set" },
-  );
-
-  const kvDelete = guarded(
-    manifest,
-    "kv:own",
-    async (key: string) => {
-      const { createCurrentPluginStorageRepository } =
-        await import("../database/repositories/factory.js");
-      return createCurrentPluginStorageRepository().delete(pluginId, key);
-    },
-    { action: "kv_delete" },
-  );
-
-  const kvList = guarded(
-    manifest,
-    "kv:own",
-    async () => {
-      const { createCurrentPluginStorageRepository } =
-        await import("../database/repositories/factory.js");
-      return createCurrentPluginStorageRepository().listKeys(pluginId);
-    },
-    { action: "kv_list", once: true },
-  );
+  const kvGet = guarded(manifest, "kv:own", ownKv.get, {
+    action: "kv_get",
+    once: true,
+  });
+  const kvSet = guarded(manifest, "kv:own", ownKv.set, { action: "kv_set" });
+  const kvDelete = guarded(manifest, "kv:own", ownKv.delete, {
+    action: "kv_delete",
+  });
+  const kvList = guarded(manifest, "kv:own", ownKv.list, {
+    action: "kv_list",
+    once: true,
+  });
 
   const filesDataDir = guarded(
     manifest,
     "files:own",
-    async () => {
-      const fs = await import("node:fs/promises");
-      const { getPluginDataDir } = await import("./paths.js");
-      const dir = getPluginDataDir(pluginId);
-      await fs.mkdir(dir, { recursive: true });
-      return dir;
-    },
+    () => ownDataDir(pluginId),
     { action: "files_data_dir", once: true },
   );
 
@@ -469,37 +359,7 @@ export function createPluginContext(
   const desktopGrantView = guarded(
     manifest,
     "desktop:window",
-    async (request: PluginViewGrantRequest) => {
-      const userId = getActor();
-      if (!userId) {
-        throw new Error(
-          `Plugin ${pluginId} can only grant a view inside a person's request`,
-        );
-      }
-      const entry = createViewGrant({
-        pluginId,
-        userId,
-        sessionId: getActorSessionId(),
-        url: request?.url,
-        ignoreCert: request?.ignoreCert,
-      });
-      // The desktop app's main process keeps its own copy, so a native view
-      // opens from the grant alone and never from an address the page sends.
-      // The user it is granted to picks which kept login the view shares.
-      const { isElectronIpcAvailable, requestFromElectronMain } =
-        await import("../utils/electron-ipc-bridge.js");
-      if (isElectronIpcAvailable()) {
-        await requestFromElectronMain("web-view-grant", {
-          grant: entry.grant,
-          pluginId,
-          url: entry.url,
-          ignoreCert: entry.ignoreCert,
-          userId,
-          expiresAt: entry.expiresAt,
-        }).catch(() => undefined);
-      }
-      return { grant: entry.grant, expiresAt: entry.expiresAt };
-    },
+    (request: PluginViewGrantRequest) => grantPageView(pluginId, request),
     {
       action: "desktop_grant_view",
       details: () => "let its frames show a page",
@@ -629,7 +489,7 @@ export function createPluginContext(
         await assertCapability(pluginId, "db:own", manifest.capabilities);
         if (!needsExplicitPersist(resolveDatabaseDialect())) return;
         const { DatabaseSaveTrigger } =
-          await import("../utils/database-save-trigger.js");
+          await import("../database/database-save-trigger.js");
         if (options?.lazy) {
           DatabaseSaveTrigger.triggerSave(`plugin_${pluginId}_write`);
           return;
@@ -720,20 +580,7 @@ export function createPluginContext(
             `Plugin ${pluginId} cannot use service "${service}": it is not declared in the manifest's requires array`,
           );
         }
-        return serviceRegistry.createServiceHandle(
-          service,
-          pluginId,
-          {
-            // Naming a user other than the actor is the same thing as
-            // ctx.asUser, so it gets the same audit line.
-            resolveUserId: () =>
-              namedUser(options?.userId, `service ${service}`),
-            nameUser: (userId) => namedUser(userId, `service ${service}`),
-            hasPermission: checkPermission,
-            audit: (entry) => writeServiceAudit(entry),
-          },
-          options?.provider ?? "",
-        );
+        return getOwnService(pluginId, service, options, namedUser);
       },
 
       providers: ((service: string) =>
@@ -745,49 +592,18 @@ export function createPluginContext(
     secrets: {
       get: async (key) => {
         await assertCapability(pluginId, "secrets:own", declared);
-        const row = await (
-          await secretsRepository()
-        ).get(pluginId, "secret", secretOwner(), key);
-        if (!row?.value) return null;
-        const { decryptSystemSecret } =
-          await import("../utils/system-secret-crypto.js");
-        return decryptSystemSecret(JSON.parse(row.value) as string);
+        return ownSecrets.get(key);
       },
 
-      set: guarded(
-        manifest,
-        "secrets:own",
-        async (key: string, value: string | null) => {
-          const repository = await secretsRepository();
-          const owner = secretOwner();
-          if (value === null || value === "") {
-            await repository.delete(pluginId, "secret", owner, key);
-            return;
-          }
-          const { encryptSystemSecret } =
-            await import("../utils/system-secret-crypto.js");
-          await repository.set(
-            pluginId,
-            "secret",
-            owner,
-            key,
-            JSON.stringify(await encryptSystemSecret(value)),
-            true,
-          );
-        },
-        { action: "secret_set", details: () => "stored a secret" },
-      ),
+      set: guarded(manifest, "secrets:own", ownSecrets.set, {
+        action: "secret_set",
+        details: () => "stored a secret",
+      }),
 
-      delete: guarded(
-        manifest,
-        "secrets:own",
-        async (key: string) => {
-          await (
-            await secretsRepository()
-          ).delete(pluginId, "secret", secretOwner(), key);
-        },
-        { action: "secret_delete", details: () => "deleted a secret" },
-      ),
+      delete: guarded(manifest, "secrets:own", ownSecrets.delete, {
+        action: "secret_delete",
+        details: () => "deleted a secret",
+      }),
 
       // Sealed for this plugin only: another plugin can't open it, and it
       // never passes as one of core's own sealed values.
@@ -918,107 +734,11 @@ export function createPluginContext(
       // already declares every field, and a plugin that had to ask permission
       // to read its own configuration would be useless. Only readCore, which
       // reaches outside the plugin's namespace, is a capability.
-      get: (key) =>
-        pluginSettings.getSetting(manifest, "admin", null, key) as never,
-      set: async (key, value) => {
-        const error = await pluginSettings.setSetting(
-          manifest,
-          "admin",
-          null,
-          key,
-          value,
-        );
-        if (error) throw new Error(error);
-      },
-
-      getUser: (userId, key) =>
-        pluginSettings.getSetting(manifest, "user", userId, key) as never,
-      setUser: async (userId, key, value) => {
-        const error = await pluginSettings.setSetting(
-          manifest,
-          "user",
-          userId,
-          key,
-          value,
-        );
-        if (error) throw new Error(error);
-      },
-
-      getHost: (hostId, key) =>
-        pluginSettings.getSetting(manifest, "host", hostId, key) as never,
-      getHostFor: async (hostId, userId, key) => {
-        const { personalHostValue } =
-          await import("../hosts/defaults/personal.js");
-        const personal = await personalHostValue(
-          manifest,
-          Number(hostId),
-          userId,
-          key,
-        );
-        return (
-          personal.applies
-            ? personal.value
-            : await pluginSettings.getSetting(manifest, "host", hostId, key)
-        ) as never;
-      },
-      getHostDefault: async (userId, key) => {
-        const { userHostDefault } =
-          await import("../hosts/defaults/personal.js");
-        return (await userHostDefault(manifest, userId, key)) as never;
-      },
-      setHost: async (hostId, key, value, options) => {
-        const { changeHostOverrides } =
-          await import("../hosts/defaults/overrides.js");
-        if (options?.inherit) {
-          if (!pluginSettings.findField(manifest, "host", key)) {
-            throw new Error(
-              `"${key}" is not a host setting this plugin declares`,
-            );
-          }
-          await changeHostOverrides([Number(hostId)], {
-            inherit: [[pluginId, key]],
-          });
-          return;
-        }
-        const error = await pluginSettings.setSetting(
-          manifest,
-          "host",
-          hostId,
-          key,
-          value,
-        );
-        if (error) throw new Error(error);
-        await changeHostOverrides([Number(hostId)], { own: [[pluginId, key]] });
-      },
-
+      ...ownSettings,
       listHostValues: async (key) => {
         await assertCapability(pluginId, "hosts:read", manifest.capabilities);
-        return pluginSettings.listHostValues(manifest, key) as never;
+        return ownSettings.listHostValues(key);
       },
-
-      getAll: (scope, scopeId) =>
-        pluginSettings.getAllSettings(manifest, scope, scopeId ?? null),
-
-      onChange: (key, listener) => {
-        const unsubscribe = pluginSettings.onSettingsChange(
-          pluginId,
-          key,
-          listener,
-        );
-        handle.bag.add(unsubscribe, `settings listener for "${key}"`);
-        return unsubscribe;
-      },
-
-      onValidate: (scope, validator) => {
-        const unsubscribe = pluginSettings.onSettingsValidate(
-          pluginId,
-          scope,
-          validator,
-        );
-        handle.bag.add(unsubscribe, `settings validator for ${scope}`);
-        return unsubscribe;
-      },
-
       readCore: (key) => settingsReadCore(key),
     },
 
@@ -1026,16 +746,11 @@ export function createPluginContext(
       // A short name takes this plugin's prefix; another plugin's id or a core
       // group is used as given, which is what makes a cross-plugin check
       // expressible without letting a plugin gate its own routes on it.
-      has: async (permission) => {
-        const actor = getActor();
-        if (!actor) return false;
-        return checkPermission(actor, resolvePermission(manifest, permission));
-      },
+      has: async (permission) =>
+        hasOwnPermission(manifest, getActor(), permission),
 
-      hasFor: async (userId, permission) => {
-        if (typeof userId !== "string" || userId.length === 0) return false;
-        return checkPermission(userId, resolvePermission(manifest, permission));
-      },
+      hasFor: async (userId, permission) =>
+        hasOwnPermission(manifest, userId, permission),
 
       require: (permission) => createRbacMiddleware(manifest, permission),
     },
@@ -1113,28 +828,7 @@ export function createPluginContext(
     }),
 
     audit: {
-      // Attribution comes from the runtime: the actor, never a plugin value.
-      record: async (entry) => {
-        try {
-          const { logAudit } = await import("../utils/audit-logger.js");
-          const actor = getActor();
-          const meta = requestMeta(entry.request);
-          await logAudit({
-            ...meta,
-            userId: actor ?? null,
-            username: actor ?? "system",
-            action: entry.action,
-            resourceType: entry.resourceType ?? "plugin",
-            resourceId: entry.resourceId ?? pluginId,
-            resourceName: entry.resourceName ?? manifest.name,
-            details: entry.details ?? `via plugin ${pluginId}`,
-            success: entry.success,
-            errorMessage: entry.errorMessage,
-          });
-        } catch {
-          // Auditing must never break the caller.
-        }
-      },
+      record: (entry) => recordOwnAudit(manifest, entry),
       ...createPluginAuditReader({
         manifest,
         bag: handle.bag,
@@ -1145,35 +839,11 @@ export function createPluginContext(
     /**
      * Reuse the authenticated actor, or audit a switch to a named user.
      */
-    asUser: async (userId, fn) => {
-      if (typeof userId !== "string" || userId.length === 0) {
-        throw new Error(
-          `Plugin ${pluginId} called ctx.asUser without a user id`,
-        );
-      }
-      // Keep the original session and scopes when the identity is the same.
-      if (getActor() === userId) return fn();
-      // A held capability is only usable once an admin granted it.
-      await assertCapability(pluginId, "users:impersonate", declared);
-      // Nothing runs as an account that is turned off or gone.
-      const { createCurrentUserRepository } =
-        await import("../database/repositories/factory.js");
-      const actor = await createCurrentUserRepository().findById(userId);
-      if (!actor || actor.disabledAt) {
-        throw new Error(
-          `Plugin ${pluginId} can't run work as ${userId}: the account is turned off or gone`,
-        );
-      }
-      await writeAudit(
-        manifest,
-        {
-          action: "as_user",
-          details: () => `${pluginId} ran background work as ${userId}`,
-        },
-        { success: true },
-      );
-      return runAsActor(userId, "asUser", () => Promise.resolve(fn()));
-    },
+    asUser: (userId, fn) =>
+      runAsUser({ id: pluginId, audit: auditCall }, userId, fn, () =>
+        // A held capability is only usable once an admin granted it.
+        assertCapability(pluginId, "users:impersonate", declared),
+      ),
 
     currentActor: () => getActor(),
   };
@@ -1205,47 +875,6 @@ function assertOwnRegistryKey(pluginId: string, key: string): void {
   }
 }
 
-function assertKvKey(key: string): void {
-  if (typeof key !== "string" || key.length === 0) {
-    throw new Error("ctx.kv keys must be non-empty strings");
-  }
-  if (key.length > MAX_KV_KEY_LENGTH) {
-    throw new Error(
-      `ctx.kv keys must be at most ${MAX_KV_KEY_LENGTH} characters`,
-    );
-  }
-}
-
-async function checkPermission(
-  userId: string,
-  permission: string,
-): Promise<boolean> {
-  const { PermissionManager } = await import("../utils/permission-manager.js");
-  return PermissionManager.getInstance().hasPermission(userId, permission);
-}
-
-/** Attribution comes from the runtime; details only record the call shape. */
-async function writeServiceAudit(
-  entry: serviceRegistry.ServiceAuditEntry,
-): Promise<void> {
-  try {
-    const { logAudit } = await import("../utils/audit-logger.js");
-    await logAudit({
-      userId: entry.userId,
-      username: `plugin:${entry.consumerPluginId}`,
-      action: `plugin_service_${entry.registration.service.replace(/\./g, "_")}_${entry.method}`,
-      resourceType: "plugin",
-      resourceId: entry.registration.pluginId,
-      resourceName: entry.registration.pluginName,
-      details: `${entry.consumerPluginId} called ${entry.registration.service}.${entry.method}`,
-      success: entry.success,
-      errorMessage: entry.errorMessage,
-    });
-  } catch {
-    // Auditing must never break the caller.
-  }
-}
-
 /**
  * Records that a secret was borrowed, never what it was. `resolved` is the
  * only thing said about the value: whether one came back at all.
@@ -1254,7 +883,7 @@ async function writeSecretAudit(
   entry: secretRegistry.SecretAuditEntry,
 ): Promise<void> {
   try {
-    const { logAudit } = await import("../utils/audit-logger.js");
+    const { logAudit } = await import("../audit/audit-logger.js");
     await logAudit({
       userId: entry.userId,
       username: `plugin:${entry.consumerPluginId}`,
@@ -1307,26 +936,6 @@ export async function disposePluginHandle(
       );
     }
   }
-}
-
-/** IP address and user agent off an express request or upgrade request. */
-function requestMeta(request: unknown): {
-  ipAddress?: string;
-  userAgent?: string;
-} {
-  const req = request as
-    | {
-        ip?: string;
-        headers?: Record<string, unknown>;
-        socket?: { remoteAddress?: string };
-      }
-    | undefined;
-  if (!req || typeof req !== "object" || !req.headers) return {};
-  const userAgent = req.headers["user-agent"];
-  return {
-    ipAddress: req.ip || req.socket?.remoteAddress || undefined,
-    userAgent: typeof userAgent === "string" ? userAgent : undefined,
-  };
 }
 
 /**

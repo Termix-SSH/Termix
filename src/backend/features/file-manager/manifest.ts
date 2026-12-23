@@ -46,6 +46,7 @@ export const manifest: PluginManifest = {
   ],
   sandbox: {
     events: ["user.data_wiped"],
+    schedules: [{ id: "file-tasks", every: 10000 }],
   },
   provides: [
     {

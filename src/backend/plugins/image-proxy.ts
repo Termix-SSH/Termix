@@ -13,7 +13,7 @@ import { isIP } from "node:net";
 import {
   isLoopbackAddress,
   safeOutboundFetch,
-} from "../utils/safe-outbound-fetch.js";
+} from "../network/safe-outbound-fetch.js";
 
 export const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 const MAX_REDIRECTS = 3;

@@ -1,5 +1,5 @@
 import { useShellController } from "@/shell/controller/ShellControllerProvider";
-import { HostsPanel } from "./sidebar/HostsPanel";
+import { HostsPanel } from "@/sidebar/HostsPanel";
 import type { ShellApi } from "@/app-api";
 import { DashboardView } from "@/dashboard/DashboardView";
 

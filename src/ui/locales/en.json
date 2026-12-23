@@ -1,5 +1,17 @@
 {
   "hostsPage": {
+    "updates": "Updates",
+    "upToDate": "Up to date",
+    "updatesWaiting_one": "{{count}} waiting",
+    "updatesWaiting_other": "{{count}} waiting",
+    "securityUpdates_one": "{{count}} for security",
+    "securityUpdates_other": "{{count}} for security",
+    "restartNeeded": "Restart needed",
+    "only": {
+      "updates": "Only hosts with updates waiting",
+      "restart": "Only hosts that need a restart",
+      "hint": "Hosts that are online are checked every few hours. New results show up here as they come in."
+    },
     "emptyHint": "Add a host or import a file, including ~/.ssh/config.",
     "linkServer": "Link another server",
     "shareSelected": "Share {{count}} hosts",
@@ -43,7 +55,6 @@
     "addTagCount_other": "Add a tag to {{count}} hosts",
     "importExport": "Import and export",
     "saveFailed": "Could not save host changes",
-    "deleteSelected": "Delete {{count}} selected hosts?",
     "name": "Name",
     "address": "Address",
     "folder": "Folder",
@@ -59,7 +70,11 @@
     "import": "Import",
     "empty": "No hosts yet",
     "noMatch": "No matching hosts",
-    "selected": "Selected ({{count}})"
+    "selected": "Selected ({{count}})",
+    "openConnections": "Open connections",
+    "online30": "Online 30 days",
+    "trash": "Trash",
+    "findOnNetwork": "Find on network"
   },
   "connection": {
     "retryingIn": "Retrying in {{seconds}}s ({{attempt}}/{{max}})",
@@ -81,6 +96,7 @@
     "logCopyFailed": "Could not copy the connection log",
     "stage": {
       "resolving": "Resolving address",
+      "waking": "Waking the host",
       "connecting": "Connecting",
       "signingIn": "Signing in",
       "opening": "Opening session"
@@ -93,7 +109,9 @@
       "unreachable": "Network unreachable. Check the network and routing.",
       "reset": "The connection was reset by the network or the host.",
       "algorithms": "The server offers no algorithm Termix can use. For older servers, turn on Allow Legacy Algorithms in the host settings."
-    }
+    },
+    "loadingHost": "Loading host...",
+    "hostNotFound": "Host not found"
   },
   "credentials": {
     "folders": "Folders",
@@ -247,7 +265,8 @@
     "deployNewKey": "The host key is not trusted yet. Connect to the host once to check it, then try again.",
     "sectionGeneral": "General",
     "typedHere": "Typed here",
-    "referenceRequired": "Pick or paste a secret reference"
+    "referenceRequired": "Pick or paste a secret reference",
+    "knownHosts": "Known hosts"
   },
   "versionCheck": {
     "updateLinkLabel": "Update available. Open the release notes on GitHub"
@@ -328,10 +347,58 @@
     "linkServer": "Link a remote server",
     "startLabel": "How to start",
     "addHost": "Add a host",
+    "restore": "Restore a backup",
     "doneTitle": "You are all set",
     "doneText": "Termix is ready to use.",
     "doneHint": "Your first host is in the host list.",
     "open": "Open Termix"
+  },
+  "appLock": {
+    "again": "Repeat the PIN",
+    "change": "Change PIN",
+    "changed": "PIN changed",
+    "current": "Current PIN",
+    "hello": "Unlock with Windows Hello",
+    "helloHint": "Windows asks for your face, finger or Windows PIN the next time you unlock with your PIN. After that either one works.",
+    "lockNow": "Lock now",
+    "mismatch": "The two PINs are not the same",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "never": "Never",
+    "newPin": "New PIN",
+    "onSleepHint": "Also lock when the computer sleeps or its screen locks.",
+    "onSleepHintLinux": "Also lock when the computer sleeps. Linux does not tell Termix when only the screen locks.",
+    "pin": "PIN",
+    "pinRule": "At least 4 characters. Letters work too. Nobody can read it back if you forget it.",
+    "tooShort": "Use at least 4 characters",
+    "touchId": "Unlock with Touch ID",
+    "touchIdHint": "Your PIN keeps working too.",
+    "turnOff": "Turn off",
+    "turnOn": "Turn on",
+    "turnedOff": "App lock is off",
+    "turnedOn": "App lock is on",
+    "wrong": "That PIN is not right",
+    "wait": "Too many wrong tries. Try again in {{seconds}} seconds.",
+    "screen": {
+      "title": "Termix is locked",
+      "intro": "Your sessions keep running.",
+      "pin": "PIN",
+      "unlock": "Unlock",
+      "wrong": "That PIN is not right.",
+      "wait": "Too many wrong tries. Try again in {{time}}.",
+      "touchId": "Use Touch ID",
+      "touchIdReason": "unlock the app",
+      "hello": "Use Windows Hello",
+      "helloFailed": "Windows Hello did not work. Use your PIN.",
+      "touchIdFailed": "Touch ID did not work. Use your PIN.",
+      "forgot": "Forgot PIN",
+      "startOverTitle": "Start over on this computer?",
+      "startOverText": "Nobody can read your PIN back. Termix can start empty instead, which ends your open sessions. What it has now moves to a folder named set-aside in its data folder, still locked. Hosts you sync with a server come back when you sign in again.",
+      "startOver": "Start over",
+      "cancel": "Cancel",
+      "startOverFailed": "Termix could not start over. Quit it and try again.",
+      "broken": "Termix can't read its lock on this computer. Unlock your system's keyring and start Termix again, or start over."
+    }
   },
   "desktopTray": {
     "noticeTitle": "Termix is still running",
@@ -387,6 +454,9 @@
     "reconnectingTerminals_one": "Reconnecting {{count}} terminal",
     "reconnectingTerminals_other": "Reconnecting {{count}} terminals",
     "noDisconnectedTerminals": "No disconnected terminals are ready to reconnect",
+    "reopenClosedTab": "Reopen closed tab",
+    "recentlyClosed": "Recently closed",
+    "closedHostGone": "{{name}} can't be reopened. Its host is gone",
     "reconnectTerminalsFailed_one": "Could not start reconnecting {{count}} terminal",
     "reconnectTerminalsFailed_other": "Could not start reconnecting {{count}} terminals",
     "fullscreenUnsupported": "Fullscreen is not supported by this browser",
@@ -399,7 +469,31 @@
     "plugins": "Plugins",
     "moveUp": "Move up",
     "moveDown": "Move down",
-    "theme": "Theme"
+    "theme": "Theme",
+    "color": "Color",
+    "colorNone": "No color",
+    "colorMark": "{{color}} mark",
+    "colorFailed": "The color could not be saved",
+    "colors": {
+      "red": "Red",
+      "orange": "Orange",
+      "yellow": "Yellow",
+      "green": "Green",
+      "blue": "Blue",
+      "purple": "Purple",
+      "gray": "Gray"
+    },
+    "tabGroup": "Group",
+    "noGroup": "No group",
+    "newGroup": "New group…",
+    "newGroupTitle": "New tab group",
+    "groupName": "Group name",
+    "groupTabs_one": "Group {{name}}, {{count}} tab",
+    "groupTabs_other": "Group {{name}}, {{count}} tabs",
+    "inGroup": "In group {{name}}",
+    "moveToWindow": "Move to new window",
+    "moveBack": "Move back to main window",
+    "popupBlocked": "Your browser blocked the new window. Allow pop-ups for this site and try again."
   },
   "hosts": {
     "hosts": "Hosts",
@@ -634,7 +728,6 @@
     "failedToMoveHost": "Failed to move host",
     "deletedFolder": "Deleted folder \"{{name}}\"",
     "failedToDeleteFolder": "Failed to delete folder",
-    "deleteAllInFolder": "Delete all hosts in \"{{name}}\"? This cannot be undone.",
     "folderPickerPlaceholder": "No folder",
     "folderPickerSearch": "Search or create (use / for subfolders)",
     "folderPickerNone": "No folder",
@@ -680,8 +773,6 @@
     "folderSaved": "Folder saved",
     "failedToSaveFolder": "Failed to save folder",
     "folderDeleted": "Deleted folder \"{{name}}\"",
-    "deleteFolderConfirm_one": "Delete \"{{name}}\" and its {{count}} host? This cannot be undone.",
-    "deleteFolderConfirm_other": "Delete \"{{name}}\" and its {{count}} hosts? This cannot be undone.",
     "failedToMoveHosts": "Failed to move hosts",
     "managedBanner": "This host is managed by {{plugin}}. Change it there. You can still pin and reorder it.",
     "managedTooltip": "Managed by {{plugin}}",
@@ -749,8 +840,6 @@
     "copyLink": "Copy link",
     "deleteCredentialConfirm": "Delete credential \"{{name}}\"?",
     "deletedCredential": "Deleted {{name}}",
-    "deleteHostsConfirm_one": "Delete {{count}} host? This cannot be undone.",
-    "deleteHostsConfirm_other": "Delete {{count}} hosts? This cannot be undone.",
     "movedToRoot": "Moved to root",
     "addTagsPlaceholder": "Add tags...",
     "authDetails": "Authentication details",
@@ -931,12 +1020,6 @@
     "arrangeUnlockedSwitchedToManual": "Switched to manual sort so your order sticks",
     "dragToRearrange": "Drag to rearrange",
     "arrangeUnlocked": "Unlock drag to rearrange",
-    "webUiBindHostUnreachable": "Your browser cannot reach 127.0.0.1 on the machine running Termix, so this endpoint will not load. Use an address that machine answers on, such as 0.0.0.0.",
-    "webUiBindHostSharesSessionCookie": "From this browser, the forward would be reached at the same hostname Termix is served from, so the tunnelled service would receive your Termix session. Cookies ignore the port. This endpoint will refuse to open here; it works from the Termix desktop app, or when Termix is opened at localhost.",
-    "webUiErrorLabelRequired": "Endpoint {{row}} needs a label.",
-    "webUiErrorLabelDuplicate": "Each endpoint needs a different name.",
-    "webUiErrorPortRange": "Endpoint {{row}} needs a port between 1 and 65535.",
-    "webUiErrorPathInvalid": "Endpoint {{row}} has an invalid path. Use a path like /admin.",
     "copyViewUrlAction": "Copy {{name}} link",
     "filterAuthAgent": "SSH agent",
     "authTypeNeedsPlugin": "This host uses {{type}}, which needs {{plugin}}. It is turned off on this server.",
@@ -960,6 +1043,11 @@
       "title": "Open {{name}}?",
       "description": "A link asked Termix to connect to this host.",
       "confirm": "Connect"
+    },
+    "openedLink": {
+      "off": "{{protocol}} links are off. Turn them on in Settings, This device.",
+      "badLink": "Termix could not read this link",
+      "badFile": "Termix could not read this .rdp file"
     }
   },
   "splitScreen": {
@@ -1050,16 +1138,18 @@
     "inviteInvalid": "This invite link has expired or was already used. Ask an admin for a new one.",
     "accountDisabled": "This account is turned off. Ask an admin to turn it back on.",
     "accountPending": "Your account is waiting for an admin to approve it.",
+    "addressNotAllowed": "You can't sign in from this address.",
     "stepUp": {
       "title": "Verify it's you",
       "description": "Prove your second factor to go on.",
       "noFactor": "You have no second factor set up. Add one in Settings, then try again.",
-      "failed": "That did not work. Try again."
+      "failed": "That did not work. Try again.",
+      "connect": "Prove your second factor to connect to this host."
     },
     "tagline": "Connect to and manage your servers from web, desktop and phone.",
     "loginTitle": "Welcome back",
     "registerTitle": "Create account",
-    "forgotPassword": "Forgot Password?",
+    "forgotPassword": "Forgot password?",
     "rememberMe": "Remember device for 30 days (includes TOTP)",
     "noAccount": "Don't have an account?",
     "hasAccount": "Already have an account?",
@@ -1092,7 +1182,7 @@
     },
     "resetPasswordButton": "Reset password",
     "sendResetCode": "Send reset code",
-    "resetCodeDesc": "Enter your username to receive a password reset code. The code will be logged in the docker container logs.",
+    "resetCodeDesc": "Enter your username to get a reset code.",
     "resetCode": "Reset code",
     "verifyCodeButton": "Verify code",
     "newPassword": "New password",
@@ -1131,7 +1221,9 @@
     "server": {
       "starting": "Termix is starting",
       "startingText": "This page goes on by itself once the server is ready.",
-      "unreachableText": "Check that the Termix server is running, then reload."
+      "unreachableText": "Check that the Termix server is running, then reload.",
+      "refused": "Your address is not allowed",
+      "refusedText": "This Termix only answers some addresses. Ask an admin to add yours, then reload."
     },
     "updated": {
       "title": "Termix was updated",
@@ -1140,7 +1232,9 @@
     "firstAdmin": {
       "title": "Make the admin account",
       "text": "This is the first account on this server. It can manage everything.",
-      "create": "Create account"
+      "create": "Create account",
+      "haveBackup": "Have a full backup?",
+      "restore": "Restore it"
     },
     "invite": {
       "title": "Join this server"
@@ -1148,7 +1242,17 @@
     "secondFactorText": "Prove it is you with your second factor.",
     "secondFactorChoice": "Second factor",
     "recoveryCodeHint": "Lost your device? Enter a recovery code instead.",
-    "resetCodeSent": "If the account exists, a reset code is now in the server log."
+    "resetCodeSent": "If the account exists, a reset code is now in the server log.",
+    "resetCodeMailed": "If the account has an email address, a reset code is on its way. If nothing arrives, ask your admin: the code may be in the server log.",
+    "resetKeepsData": "Your hosts, credentials and other saved data stay. Every device is signed out.",
+    "resetDeletesData": "Your saved data can't be opened without the old password. A new password deletes your hosts, credentials and other saved data for good.",
+    "resetAndDelete": "Delete my data and reset",
+    "idle": {
+      "title": "Are you still there?",
+      "body": "You are signed out in {{seconds}} seconds because nothing happened for a while.",
+      "signOut": "Sign out",
+      "stay": "Stay signed in"
+    }
   },
   "hostKey": {
     "verifyNewHost": "Verify SSH host key",
@@ -1183,6 +1287,7 @@
     "requiredField": "This field is required",
     "minLength": "Minimum length is {{min}}",
     "passwordMismatch": "Passwords do not match",
+    "passwordBreached": "This password was found in a data breach. Pick another one.",
     "sessionExpired": "Session expired. Please sign in again.",
     "authTokenSaveFailed": "Failed to save authentication token",
     "authTokenMissing": "The server did not return a new authentication token. Please sign in again.",
@@ -1195,7 +1300,7 @@
     "databaseConnectionFailed": "It may still be starting, or it stopped. This page keeps trying and continues on its own once the server is back.",
     "embeddedServerPortInUse": "Port {{port}} is already in use by another program. This is usually a Termix Docker container or a leftover Termix process from a previous session. Close it, then restart Termix.",
     "embeddedServerPortInUseUnknownPort": "One of the ports Termix needs is already in use by another program. Close whatever is using it, then restart Termix.",
-    "embeddedServerOldDatabase": "Your local data is from Termix 2.8 or older and has to pass through 2.9 first. Install Termix 2.9.1, open it once so it can move your data, then update to this version again.",
+    "embeddedServerOldDatabase": "Your local data is from a Termix version older than 26.10. Install Termix 26.12.2 from github.com/Termix-SSH/Termix/releases, open it once so it can move your data, then install this version again. Nothing was changed.",
     "embeddedServerCrashed": "The local server stopped unexpectedly. Restart Termix. If it keeps happening, the lines below and the log folder show why.",
     "embeddedServerNativeModule": "Part of Termix does not match this version of the app. This happens when a new portable app is unpacked over an old one. Reinstall Termix, or unpack the portable app into an empty folder.",
     "embeddedServerLastLines": "Last lines from the local server",
@@ -1300,7 +1405,8 @@
       "groups": {
         "hosts": "Hosts",
         "credentials": "Credentials",
-        "admin": "Administration"
+        "admin": "Administration",
+        "network": "Network"
       },
       "editAction": "Edit permissions",
       "loadError": "Failed to load the permissions catalog",
@@ -1340,7 +1446,7 @@
     "allowPasswordLogin": "Allow password login",
     "allowPasswordLoginDesc": "Username/password login",
     "allowPasswordReset": "Allow password reset",
-    "allowPasswordResetDesc": "Reset code via Docker logs",
+    "allowPasswordResetDesc": "People get a code by email when SMTP is set up and their account has an address. Otherwise the code goes to the server log.",
     "allowRegistration": "Allow user registration",
     "allowRegistrationDesc": "Let new users self-register with a username and password",
     "apiKeyDeleteFailed": "Failed to delete API key",
@@ -1377,8 +1483,8 @@
     "createUserEnterUsername": "Enter username",
     "createUserFailed": "Failed to create user",
     "createUserPassword": "Password",
-    "createUserPasswordHint": "Minimum 6 characters.",
-    "createUserPasswordTooShort": "Password must be at least 6 characters",
+    "createUserPasswordHint": "Minimum {{min}} characters.",
+    "createUserPasswordTooShort": "Password must be at least {{min}} characters",
     "createUserRequired": "Username and password are required",
     "createUserSubmit": "Create user",
     "createUserSuccess": "User \"{{username}}\" created",
@@ -1543,8 +1649,7 @@
     "signupApproval": "Approve new SSO accounts",
     "signupApprovalDesc": "Someone signing in through SSO or LDAP for the first time waits until an admin approves the account.",
     "sslCertExpiresAt": "Expires {{date}}",
-    "sslDescription": "The certificate Termix serves over HTTPS. Upload your own here, or get and renew one from Let's Encrypt in the ACME Certificates section.",
-    "sslInfoNote": "After issuing or uploading a certificate, Termix will automatically enable HTTPS on SSL_PORT (default 8443) in addition to the existing HTTP port. Make sure that port is published/mapped to this container so it is reachable.",
+    "sslDescription": "The certificate Termix serves over HTTPS.",
     "sslIssuer": "Issued by {{issuer}}",
     "sslManualCert": "Certificate (PEM)",
     "sslManualCertPlaceholder": "-----BEGIN CERTIFICATE-----",
@@ -1557,7 +1662,7 @@
     "sslManualUploadLoading": "Uploading certificate...",
     "sslManualUploadSuccess": "Certificate uploaded and installed successfully",
     "sslNames": "Covers {{names}}",
-    "sslNotRenewed": "Nothing renews this certificate. It expires {{date}}. Turn on automatic renewal in the ACME Certificates section, or upload a new one before then.",
+    "sslNotRenewed": "Nothing renews this certificate. It expires {{date}}.",
     "sslRenewedBy": "Renewed automatically by {{plugin}}",
     "sslSelfSigned": "Self-signed certificate made by Termix. Browsers will warn about it.",
     "systemBadge": "System",
@@ -1618,7 +1723,9 @@
         "actionPreviousTab": "Switch to previous tab",
         "actionOpenCommandPalette": "Open quick search",
         "actionReconnectSession": "Reconnect current session",
-        "actionToggleSidebar": "Toggle sidebar"
+        "actionToggleSidebar": "Toggle sidebar",
+        "actionReopenClosedTab": "Reopen closed tab",
+        "actionLockApp": "Lock Termix"
       },
       "userProfile": {
         "preset_simple": "Simple",
@@ -2548,7 +2655,7 @@
       "passwordFailed": "Failed to update password",
       "passwordFields": "Current and new passwords are required",
       "passwordMismatch": "Passwords do not match",
-      "passwordShort": "Password must be at least 6 characters",
+      "passwordShort": "Password must be at least {{min}} characters",
       "profileSaveFailed": "Could not save",
       "profileSaved": "Saved",
       "roleAdmin": "Administrator",
@@ -2560,13 +2667,29 @@
       "apiKeysHint": "Use an API key to access Termix from a script.",
       "displayName": "Display name",
       "email": "Email",
-      "exportImport": "Import and export",
+      "emailHint": "Password reset codes go to this address when the server can send email.",
+      "emailPassword": "Your password, to change the email",
+      "exportImport": "Your own hosts and settings",
       "keyExpires": "Expires {{date}}",
       "keyExpiryHint": "Leave blank to use the default of 90 days.",
       "keyNeverExpires": "Never expires",
+      "keyAddresses": "Only from",
+      "keyAddressesHint": "One address or range per line. Leave empty to use the key from anywhere.",
       "keyNoExpiry": "No expiry",
       "keyScope": "Permissions",
       "linkedLogins": "Linked logins",
+      "loginHistory": "Sign in history",
+      "loginHistoryFailed": "Could not load the sign in history",
+      "loginHistoryHint": "The last 50 sign ins and the last 50 failed tries.",
+      "loginMethodPasskey": "Passkey",
+      "loginMethodPassword": "Password",
+      "loginMethodProxy": "Login proxy",
+      "loginMethodSso": "Single sign-on",
+      "loginNone": "No sign ins yet.",
+      "loginOk": "Signed in",
+      "loginRefused": "Refused",
+      "loginWrongCode": "Wrong code",
+      "loginWrongPassword": "Wrong password",
       "newKeyToken": "API key",
       "passkeys": "Passkeys",
       "password": "Password",
@@ -2576,7 +2699,7 @@
       "signIn": "Sign in",
       "twoStep": "Two-step login",
       "yourData": "Your data",
-      "yourDataHint": "Export your data or restore a saved copy.",
+      "yourDataHint": "A file with only what you own, to move it to another account. The passwords in it can be read by anyone who has the file.",
       "scopeReadAll": "Read only",
       "scopeRead": "Read operations",
       "scopeRun": "Run operations",
@@ -2630,7 +2753,15 @@
       "fromServer": "Termix server",
       "keepWebLogins": "Remember web page logins",
       "keepWebLoginsHint": "Keep web page sessions when you close Termix.",
-      "keepWebLoginsUnavailable": "Login storage is unavailable on this device."
+      "keepWebLoginsUnavailable": "Login storage is unavailable on this device.",
+      "lock": "App lock",
+      "lockHint": "Hides Termix behind a PIN when you step away. Your sessions keep running. It covers a screen nobody watches and does not protect the files on this computer.",
+      "lockAfter": "Lock without input after",
+      "lockOnSleep": "Lock with the computer",
+      "lockBiometrics": "Unlock with Touch ID or Windows Hello",
+      "pickInSystem": "Now pick Termix for these links in your system's default apps",
+      "openLinks": "Open links with Termix",
+      "openLinksHint": "Links that start with ssh://, rdp:// or vnc:// in web pages and other apps. Termix always asks before it connects. For .rdp files, use Open with in your file manager."
     },
     "layout": {
       "confirmTabClose": "Confirm tab close",
@@ -2707,7 +2838,8 @@
       "editOwn": "Edit your theme",
       "replaceOwnConfirm": "Replace {{name}} with this theme?",
       "replace": "Replace",
-      "saveOwn": "Save as your theme"
+      "saveOwn": "Save as your theme",
+      "density": "Density"
     },
     "hosts": {
       "tags": "Show host tags",
@@ -2742,13 +2874,23 @@
       "terminal": "Terminal",
       "tunnels": "Tunnels",
       "sshCertificates": "SSH certificates",
-      "secretSources": "Secret sources"
+      "secretSources": "Secret sources",
+      "webPages": "Web pages",
+      "tailscale": "Tailscale and Headscale"
     },
     "data": {
-      "backup": "Personal backups",
-      "backupHint": "Open your account to import or export your data.",
-      "openYourData": "Open account data",
-      "sync": "Sync"
+      "backup": "Full backup",
+      "database": "Database",
+      "sync": "Sync",
+      "trash": "Keep deleted items for",
+      "trashHint": "Deleted hosts, credentials and folders can be restored for this long. 0 turns the trash off.",
+      "trashDays": "days",
+      "trashRange": "Use a whole number from 0 to {{max}}.",
+      "trashSaved": "Trash setting saved",
+      "trashLess": "Keep deleted items for a shorter time?",
+      "trashLessHint_one": "Everything deleted more than {{count}} day ago is gone for good now, for every user.",
+      "trashLessHint_other": "Everything deleted more than {{count}} days ago is gone for good now, for every user.",
+      "trashOffHint": "Everything in the trash is gone for good now, for every user."
     },
     "email": {
       "delivery": "Delivery"
@@ -2760,7 +2902,14 @@
     },
     "login": {
       "passkeys": "Passkeys",
-      "sso": "Single sign-on"
+      "minLength": "Minimum password length",
+      "minLengthHint": "For new passwords. Passwords people already have keep working.",
+      "minLengthRange": "Enter a number from {{min}} to {{max}}",
+      "checkBreached": "Refuse breached passwords",
+      "checkBreachedHint": "Checks new passwords with haveibeenpwned.com. Only the first 5 characters of a hash leave this server.",
+      "sso": "Single sign-on",
+      "sessions": "Sessions",
+      "twoStep": "Two-step login"
     },
     "place": {
       "about": "About and diagnostics",
@@ -2797,9 +2946,34 @@
     },
     "results": "Search results",
     "saveFailed": "Could not save changes.",
+    "addressInvalid": "Use IP addresses or ranges like 10.0.0.0/8, one per line.",
     "security": {
       "dashboardAccess": "Dashboard widget network access",
-      "server": "Server"
+      "server": "Server",
+      "waiting": "Waiting changes",
+      "waitingMeta": "Asked by {{name}} | applies {{time}}",
+      "approve": "Approve",
+      "approveChange": "Apply this change now?",
+      "cancelChange": "Cancel this change?",
+      "cancelChangeButton": "Cancel change",
+      "adminWait": "Wait before risky admin changes, in minutes",
+      "adminWaitHint": "A new admin, turning off password login and similar changes wait this long. The other admins get an alert and can approve or cancel. 0 turns it off. Needs two or more admins.",
+      "adminWaitForced": "Set on the server with {{name}}.",
+      "adminWaitSaved": "Saved",
+      "allowedAddresses": "Allowed addresses",
+      "allowedAddressesHint": "Only these addresses can use Termix. Leave empty for everyone.",
+      "allowedFor": "Who it is for",
+      "allowedForAll": "Everyone",
+      "allowedForAdmins": "Admin accounts",
+      "allowedList": "Addresses",
+      "allowedListHint": "One address or range per line, like 10.0.0.0/8 or 2001:db8::/32. Your address is {{address}}.",
+      "allowedProxies": "Set TRUSTED_PROXIES to only your own reverse proxy. Until then someone on your local network can pretend to have another address.",
+      "allowedOff": "Not checked right now, ALLOWED_ADDRESSES_OFF is set on the server.",
+      "allowedLockout": "Lock yourself out?",
+      "allowedLockoutText": "Your address {{address}} is not on the list, so you lose access as soon as you save. Setting ALLOWED_ADDRESSES_OFF=true on the server lets you back in.",
+      "allowedLockoutButton": "Save anyway",
+      "scanPublic": "Scan public addresses",
+      "scanPublicHint": "Let Find on network reach ranges outside private networks. Loopback and cloud metadata stay blocked."
     },
     "terminal": {
       "remoteDesktop": "Remote desktop",
@@ -2828,7 +3002,8 @@
         "settingsManage": "Manage settings",
         "sessionsManage": "Manage sessions",
         "operationsView": "View operations",
-        "pluginsManage": "Manage plugins"
+        "pluginsManage": "Manage plugins",
+        "networkScan": "Scan networks for hosts"
       }
     }
   },
@@ -3071,17 +3246,6 @@
       "plugin": {
         "name": "TOTP",
         "description": "Two-factor sign in with a code from an authenticator app, with backup codes."
-      },
-      "settings": {
-        "admin": {
-          "requireSecondFactor": {
-            "description": "People without one must set one up after they sign in, before they can use Termix. A passkey sign in with a PIN or fingerprint counts.",
-            "off": "Off",
-            "newDevice": "On a new device",
-            "always": "At every login",
-            "label": "Require two-step login"
-          }
-        }
       }
     },
     "webauthn": {
@@ -3132,7 +3296,7 @@
           },
           "passkeysOnSsoPage": {
             "label": "Show passkeys on the single sign-on page",
-            "description": "Turn this off to hide the Passkeys button on the single sign-on page and keep it on the password page. Useful when your identity provider already handles passkeys. Needs Termix 26.11.1."
+            "description": "Turn this off to hide the Passkeys button on the single sign-on page and keep it on the password page. Useful when your identity provider already handles passkeys."
           }
         }
       }
@@ -3147,6 +3311,10 @@
           "alertOnOffline": {
             "label": "Alert when a host goes offline",
             "description": "Send the host's owner an alert when a checked host stops answering and when it is back."
+          },
+          "historyDays": {
+            "label": "Keep online history (days)",
+            "description": "How long outages and pauses are kept for each host. From 1 to 365."
           }
         }
       },
@@ -3163,6 +3331,21 @@
         "online": {
           "title": "Online"
         }
+      },
+      "history": {
+        "title": "Online history",
+        "exportCsv": "Export CSV",
+        "downloadFailed": "Couldn't export the history",
+        "failed": "Couldn't load the online history",
+        "lastDays_one": "Last {{count}} day",
+        "lastDays_other": "Last {{count}} days",
+        "barsLabel_one": "One bar for the last {{count}} day",
+        "barsLabel_other": "One bar for each of the last {{count}} days",
+        "noOutages": "No outages recorded",
+        "ongoing": "ongoing",
+        "unstable": "going up and down",
+        "noData": "not checked",
+        "maintenance": "maintenance"
       }
     },
     "ssh-terminal": {
@@ -3206,7 +3389,6 @@
         "connecting": "Connecting...",
         "requestAccess": "Request access",
         "verifyAccess": "Verify",
-        "recording": "Recording",
         "connectionRejected": "Connection rejected by server. Please check your authentication and network configuration.",
         "connectionTimeout": "Connection timeout",
         "hostKeyRejected": "SSH host key verification rejected. Connection cancelled.",
@@ -3266,6 +3448,17 @@
         "fileDropFolder": "Folders can't be uploaded. Drop the files in them instead",
         "fileTooLarge": "{{name}} is larger than 50 MB. Upload larger files with rz or a file manager",
         "localShell": "Local terminal shell",
+        "addShell": "Add a shell…",
+        "removeShell": "Remove this shell",
+        "addShellHint": "Termix then asks for the program on this computer and shows what it will run",
+        "shellName": "Name",
+        "shellNamePlaceholder": "Same as the program",
+        "shellArgs": "Arguments",
+        "shellFolder": "Start folder",
+        "shellFolderPlaceholder": "Home folder",
+        "chooseProgram": "Choose program…",
+        "shellFolderMissing": "That start folder does not exist",
+        "shellLimit": "Remove a shell first. There is room for 20",
         "localBackendUnreachable": "The local backend is not reachable",
         "processExited": "Process exited ({{code}})",
         "sharedAuthLoadFailed": "Could not load the shared SSH login",
@@ -3301,9 +3494,7 @@
         "sendFile": "Send file",
         "splitPane": "Split pane",
         "find": "Find",
-        "alt": "Alt",
-        "powershell": "PowerShell",
-        "wsl": "WSL"
+        "alt": "Alt"
       },
       "terminalToolbar": {
         "detachTmux": "Detach tmux",
@@ -3566,6 +3757,12 @@
           "autoTmuxAskWhenOne": {
             "label": "Ask when one tmux session exists"
           },
+          "shellIntegration": {
+            "label": "Shell integration"
+          },
+          "programNotifications": {
+            "label": "Messages from programs"
+          },
           "useSSHTitle": {
             "label": "Use the SSH title"
           },
@@ -3665,7 +3862,7 @@
       "permissions": {
         "sessions": {
           "title": "Use live terminal sessions",
-          "description": "Lets other features, such as session sharing and recording, reach your live terminal sessions."
+          "description": "Lets other features, such as session sharing, reach your live terminal sessions."
         },
         "history": {
           "title": "Read command history",
@@ -3673,7 +3870,7 @@
         },
         "monitor": {
           "title": "Watch everyone's sessions",
-          "description": "Lets other features, such as Session Recording, list, watch and end the live terminal sessions of every user."
+          "description": "Lets other features list, watch and end the live terminal sessions of every user."
         }
       },
       "hosts": {
@@ -3749,7 +3946,6 @@
         "fontFamilyLabel": "Font family",
         "fontSize": "Font size",
         "fontSizeLabel": "Font size",
-        "hostNotFound": "Host not found",
         "letterSpacing": "Letter spacing",
         "letterSpacingPx": "Letter spacing (px)",
         "paddingPx": "Padding (px)",
@@ -3760,7 +3956,13 @@
         "linkClickBehaviorDirect": "Open directly",
         "linkClickBehaviorModifier": "Open with Ctrl+click (Cmd+click on Mac)",
         "linkClickBehaviorLabel": "Link click behavior",
-        "loadingHost": "Loading host...",
+        "shellIntegrationLabel": "Shell integration",
+        "shellIntegrationDesc": "Marks each command and follows the shell's folder. When connecting, Termix sets it up in bash, zsh, fish or PowerShell for that session only. Nothing is saved on the server.",
+        "shellIntegrationOff": "Off",
+        "shellIntegrationAuto": "Set up when connecting",
+        "shellIntegrationTmux": "Auto-Tmux is on, and tmux hides the marks, so nothing is set up on this host.",
+        "programNotificationsLabel": "Messages from programs",
+        "programNotificationsDesc": "Notify you when a program in this terminal asks for it and the tab is not in front",
         "localEchoAuto": "Automatic",
         "localEchoDesc": "Predict safe printable keystrokes locally on slow connections. Password prompts and control input are never echoed.",
         "localEchoLabel": "Local echo",
@@ -3849,9 +4051,14 @@
           "ctrlW": "Send Ctrl+W to shell (blocked from closing browser tab)",
           "ctrlT": "Send Ctrl+T to shell (blocked from opening browser tab)",
           "ctrlN": "Send Ctrl+N to shell (blocked from opening browser window)",
-          "ctrlQ": "Send Ctrl+Q to shell (blocked from quitting browser)"
+          "ctrlQ": "Send Ctrl+Q to shell (blocked from quitting browser)",
+          "previousCommand": "Go to the previous command (Ctrl+Shift+Up)",
+          "nextCommand": "Go to the next command (Ctrl+Shift+Down)"
         },
-        "toggleBroadcast": "Turn broadcast on or off"
+        "toggleBroadcast": "Turn broadcast on or off",
+        "previousCommand": "Go to the previous command",
+        "nextCommand": "Go to the next command",
+        "copyLastOutput": "Copy the last command's output"
       },
       "macros": {
         "title": "Macros",
@@ -4027,7 +4234,13 @@
           "fired": "{{rule}} on {{host}}",
           "saveFailed": "Could not save the watch rules",
           "active_one": "{{count}} watch rule on",
-          "active_other": "{{count}} watch rules on"
+          "active_other": "{{count}} watch rules on",
+          "kindCommand": "A command ends",
+          "commandSeconds": "Shortest run time in seconds",
+          "commandNote": "Only while this terminal is not in front.",
+          "commandUnmarked": "This needs shell integration, which is not on in this terminal. Turn it on in the host's terminal settings.",
+          "describeCommand_one": "A command of {{count}} second or more ends",
+          "describeCommand_other": "A command of {{count}} seconds or more ends"
         },
         "output": {
           "save": "Save output",
@@ -4057,7 +4270,19 @@
           "find": "Find",
           "clear": "Clear"
         },
-        "openTerminalFirst": "Open an SSH terminal to use its tools"
+        "openTerminalFirst": "Open an SSH terminal to use its tools",
+        "commands": {
+          "previous": "Previous command",
+          "next": "Next command",
+          "copyLast": "Copy last output",
+          "copyOutput": "Copy output",
+          "selectOutput": "Select output",
+          "none": "No commands are marked in this terminal",
+          "running": "Still running",
+          "ended": "Ended",
+          "exitCode": "Exit code {{code}}"
+        },
+        "programMessage": "Message from {{host}}"
       },
       "operations": {
         "check": {
@@ -4609,12 +4834,10 @@
         "dragToDesktop": "Dragging {{name}} to the desktop",
         "dragFilesToDesktop_one": "Dragging {{count}} file to the desktop",
         "dragFilesToDesktop_other": "Dragging {{count}} files to the desktop",
-        "folderDragUnsupported": "Dragging folders to the desktop is not supported yet",
         "saveToDesktopFailed": "Save failed: {{error}}",
         "dragFailedDetail": "Drag failed: {{error}}",
         "desktopAppOnly": "This only works in the desktop app",
         "onlyFilesToDesktop": "Only files can be dragged to the desktop",
-        "onlyFoldersCanBeDragged": "Only folders can be dragged here",
         "savedToDownloads": "Your browser saves it to the Downloads folder",
         "savedFile": "Saved {{name}}",
         "savedFilesZip_one": "Saved {{count}} file in a zip",
@@ -4651,6 +4874,94 @@
           "ftp": "FTP",
           "webdav": "WebDAV",
           "smb": "SMB"
+        },
+        "wideSearch": {
+          "scope": "Where to search",
+          "folder": "This folder",
+          "subfolders": "Subfolders",
+          "contents": "Inside files",
+          "pressEnter": "Search, then press Enter",
+          "stop": "Stop",
+          "close": "Close search",
+          "searching_one": "Searching, {{count}} found",
+          "searching_other": "Searching, {{count}} found",
+          "found_one": "{{count}} found",
+          "found_other": "{{count}} found",
+          "stopped": "Stopped",
+          "truncated": "Only the first results are shown",
+          "skipped": "Some folders could not be read",
+          "results": "Search results",
+          "nothing": "Nothing matches {{query}}",
+          "showInFolder": "Show in folder",
+          "error": {
+            "sudo": "Sudo was refused. Check the password and try again.",
+            "noShell": "This host does not run commands, so it cannot search inside files.",
+            "failed": "The search could not be run"
+          }
+        },
+        "follow": {
+          "follow": "Follow",
+          "stopFollowing": "Stop following",
+          "pause": "Pause",
+          "resume": "Resume",
+          "jumpToEnd": "Jump to end",
+          "filter": "Filter lines",
+          "mode": "What the filter does",
+          "highlight": "Highlight",
+          "onlyMatches": "Only matches",
+          "reset": "The file was replaced or cut short. Following the new one.",
+          "skipped": "Some lines came too fast and were left out.",
+          "retry": "Try again",
+          "error": {
+            "missing": "The file is gone",
+            "denied": "You may not read this file",
+            "sudo": "Sudo was refused. Check the password and try again.",
+            "directory": "This is a folder",
+            "ended": "Following stopped",
+            "failed": "Could not follow the file"
+          }
+        },
+        "links": {
+          "createTitle": "New link",
+          "editTitle": "Link target",
+          "name": "Link name",
+          "relative": "Write the target relative to the link",
+          "broken": "Nothing is at this target",
+          "saved": "Link saved",
+          "exists": "Something with this name is already there",
+          "readFailed": "Could not read the link",
+          "writeFailed": "Could not write the link",
+          "new": "New link",
+          "createTo": "Create link to this",
+          "edit": "Change link target",
+          "brokenShort": "broken",
+          "brokenLink": "Broken link: nothing is at {{target}}"
+        },
+        "tree": {
+          "recursive": "Include everything inside",
+          "items": "What to change",
+          "both": "Files and folders",
+          "files": "Files only",
+          "folders": "Folders only",
+          "count": "{{files}} files, {{folders}} folders",
+          "counting": "Counting...",
+          "smartExecute": "Execute only for folders and programs",
+          "unchanged": "Unchanged",
+          "typeName": "{{path}} is a system folder. Type {{name}} to change it.",
+          "someFailed_one": "{{count}} item could not be changed.",
+          "someFailed_other": "{{count}} items could not be changed."
+        },
+        "checksum": {
+          "title": "Checksum",
+          "algorithm": "Checksum type",
+          "run": "Work out",
+          "running": "Working it out...",
+          "paste": "Paste a checksum to compare",
+          "match": "The checksums match",
+          "mismatch": "The checksums do not match",
+          "copy": "Copy checksum",
+          "failed": "Could not read the file",
+          "denied": "You may not read this file"
         }
       },
       "sftpTransfer": {
@@ -4679,9 +4990,7 @@
       },
       "hosts": {
         "fileManager": "File manager",
-        "docsLink": "View docs",
-        "hostNotFound": "Host not found",
-        "loadingHost": "Loading host..."
+        "docsLink": "View docs"
       },
       "terminal": {
         "runTitle": "Running {{command}} | {{host}}",
@@ -4857,8 +5166,9 @@
         "description": "Browse a Windows or Samba share on this host.",
         "originNote": "SMB connections are made from the Termix server.",
         "share": "Share",
+        "shareHint": "Leave it empty to see every share.",
         "domain": "Domain or workgroup",
-        "limits": "Uses SMB 2 with NTLMv2. Shares that require SMB 3, encryption or signing, like Windows 11 24H2 by default, are not supported yet.",
+        "limits": "Works with SMB 2.1 to 3.1.1, also when the server requires signing or encryption. SMB 1 is not supported.",
         "guestNote": "Connects as a guest with no password."
       }
     },
@@ -4884,6 +5194,38 @@
         "credentialPromptTitle": "Log in to {{host}}",
         "credentialPromptDescription": "This host asks for a login on every connect. It is used for this session only and is not saved.",
         "connect": "Connect",
+        "clipboard": {
+          "copyFiles_one": "Copy {{count}} file here",
+          "copyFiles_other": "Copy {{count}} files here",
+          "downloadFiles_one": "Download {{count}} file",
+          "downloadFiles_other": "Download {{count}} files",
+          "dropHint": "Drop files to paste them in the session",
+          "dropped": "Ready. Paste the files in the session.",
+          "failed": "The session stopped sending the files",
+          "filesHere": "The files are on your clipboard",
+          "filesOff": "Uploads are off for this connection, so files can't be pasted",
+          "job": "Copying {{count}} files from the session",
+          "jobOne": "Copying {{name}} from the session",
+          "nothingToPaste": "There is no file to paste",
+          "notTaken": "The session did not take the files",
+          "pictureFailed": "Could not copy the picture",
+          "pictureTooLarge": "The picture is too large to paste",
+          "pictureUnreadable": "Could not read the picture",
+          "pictureWaiting": "A picture was copied in the session",
+          "tooLarge": "Together the files are over 1 GB. Copy fewer at a time.",
+          "tooLargeIn": "The files are too large to paste. Use the drive or the file manager.",
+          "tooLargeOut": "The files copied in the session are too large to bring here",
+          "tooMany": "That is more than 500 files. Paste a zip file instead.",
+          "tooManyOut": "More than 500 files were copied in the session. Zip them first to bring them here."
+        },
+        "monitors": {
+          "add": "Add a monitor",
+          "blocked": "The browser blocked the window. Allow pop-ups for this site and try again.",
+          "hint": "Drag this window to your other screen, then make it full screen",
+          "noSession": "Not connected",
+          "screen": "Screen {{number}}",
+          "waiting": "Waiting for the session to add this monitor"
+        },
         "files": {
           "title": "Drive files",
           "parent": "Parent folder",
@@ -4951,30 +5293,43 @@
             "record": "Record",
             "softKeyboard": "Keyboard",
             "paste": "Paste",
+            "screenshot": "Screenshot",
             "viewOnly": "View only",
-            "keys": "Keys"
+            "keys": "Keys",
+            "monitors": "Monitors",
+            "copiedFiles": "Copied files",
+            "share": "Share"
           },
           "hints": {
+            "copiedFiles": "Shows when files were copied in the session",
             "files": "Shows once the RDP drive is on",
+            "screenshot": "Saves or copies the picture at the session's full size",
             "touchMode": "Only on touch screens",
             "modifiers": "Ctrl, Alt, Shift and the system key stay held until the next key",
             "logoff": "Signs out of Windows by running logoff from the Run box. The session must be open and showing the desktop.",
-            "record": "Starts or stops a recording of this session. Needs the Session Recording plugin and the built-in engine.",
+            "record": "Starts or stops a recording of this session.",
             "softKeyboard": "Shows the on-screen keyboard on a phone or tablet",
             "viewOnly": "Stops sending your mouse and keyboard, so you can watch without changing anything.",
-            "keys": "The system key, sticky Ctrl, Alt and Shift, function keys, Esc, Tab, Home, End, Page Up, Page Down and arrows"
+            "keys": "The system key, sticky Ctrl, Alt and Shift, function keys, Esc, Tab, Home, End, Page Up, Page Down and arrows",
+            "monitors": "RDP opens a window for each extra monitor. RustDesk switches between the remote ones.",
+            "share": "Lets someone watch or control this session."
           },
           "option": "Option",
           "logoffConfirm": "Sign out of this Windows session? Unsaved work in it is lost.",
           "recordStart": "Start recording",
           "recordStop": "Stop recording",
           "recordStarted": "Recording started",
-          "recordStopped": "Recording saved to Session Recording",
+          "recordStopped": "Recording saved",
           "recordFailed": "Could not change the recording",
-          "recordRequired": "An admin made recording required on this host",
+          "recordRequired": "An admin requires recording, so it can't be stopped",
           "recordRequiredLabel": "Recording (required)",
           "showKeyboard": "Show keyboard",
           "pasteUnavailable": "Could not read the clipboard. Focus the session and press your paste shortcut.",
+          "screenshotSave": "Save as PNG",
+          "screenshotCopy": "Copy picture",
+          "screenshotCopied": "Picture copied",
+          "screenshotFailed": "Could not take the picture",
+          "screenshotNeedsHttps": "Browsers only copy pictures on an https address",
           "viewOnlyOn": "View only is on. Click to send input again",
           "viewOnlyOff": "Turn on view only",
           "display": "Picture and sound",
@@ -4986,13 +5341,40 @@
           "choicesReconnect": "Changing these reconnects the session",
           "fullScreen": "Full screen",
           "exitFullScreen": "Leave full screen",
-          "disconnect": "Disconnect"
+          "disconnect": "Disconnect",
+          "monitor": "Monitor {{number}}"
         },
         "disabled": "Remote Desktop is turned off. An admin can turn it on in Settings.",
-        "retiredProtocol": "Termix no longer supports this connection type. The host and its other connections still work."
+        "rustdesk": {
+          "videoUnsupported": "This browser can not play RustDesk video. Use a recent Chrome, Edge, Firefox or Safari.",
+          "passwordTitle": "RustDesk password",
+          "passwordDescription": "The remote device needs a password. It is used for this session only and is not saved.",
+          "passwordWrong": "That password was not accepted. Try again.",
+          "codeTitle": "Two factor code",
+          "codeDescription": "The remote device needs the code from its authenticator app.",
+          "codeWrong": "That code was not accepted. Try again.",
+          "code": "Code",
+          "videoNeedsHttps": "Browsers only play RustDesk video over HTTPS. Open Termix with an https address, or use the desktop app"
+        },
+        "gateway": {
+          "untrustedTitle": "Check the RD Gateway certificate",
+          "untrustedDescription": "No authority this server knows vouches for this certificate. Compare the fingerprint with the one on the gateway before you trust it.",
+          "changedTitle": "RD Gateway certificate changed",
+          "changedDescription": "This is not the certificate you trusted before. It may have been renewed, or someone may be in between. Check it with whoever runs the gateway.",
+          "consentTitle": "Message from the RD Gateway",
+          "fingerprint": "SHA-256 fingerprint",
+          "subject": "Issued to",
+          "issuer": "Issued by",
+          "validTo": "Valid until",
+          "reason": "Problem",
+          "trust": "Trust and connect",
+          "accept": "Accept and connect"
+        }
       },
       "hosts": {
         "nativeRdpOpened": "Opened in Windows Remote Desktop",
+        "nativeRdpSignInAs": "Sign in as {{user}}",
+        "nativeRdpWarning": "Windows may ask about an unknown publisher, because this host needs a .rdp file",
         "nativeRdpFailed": "Failed to open Windows Remote Desktop",
         "openNativeRdp": "Open in Windows Remote Desktop",
         "guac": {
@@ -5012,11 +5394,10 @@
           "rdpPerformance": "RDP performance",
           "deviceRedirection": "Device redirection",
           "session": "Session",
-          "gateway": "Gateway",
+          "gateway": "RD Gateway",
           "remoteApp": "RemoteApp",
           "clipboard": "Clipboard",
           "sessionRecording": "Session recording",
-          "wakeOnLan": "Wake-on-LAN",
           "vncSettings": "VNC settings",
           "terminalSettings": "Terminal settings",
           "rdpPort": "RDP port",
@@ -5025,8 +5406,11 @@
           "passwordSaved": "Password saved, type to change",
           "domain": "Domain",
           "securityMode": "Security mode",
+          "vmId": "Virtual machine ID",
+          "vmIdDesc": "Shown by Get-VM -Name MyVM | Select Id on the Hyper-V server. The host address is the Hyper-V server, usually on port 2179.",
           "width": "Width",
           "height": "Height",
+          "vncSizeDesc": "Asks the server for this screen size when both are set. Not every server can change its size.",
           "dpi": "DPI",
           "clientName": "Client name",
           "initialProgram": "Initial program",
@@ -5051,15 +5435,12 @@
           "gatewayUsername": "Gateway username",
           "gatewayPassword": "Gateway password",
           "gatewayDomain": "Gateway domain",
-          "gatewayNote": "RD Gateway needs an external guacd. Hosts with a gateway go to it when one is set up, in the Remote Desktop settings or under guacd Proxy.",
+          "gatewayLoginHint": "Leave empty to sign in to the gateway with the host's login.",
+          "gatewayQuickHint": "For a PC behind a Remote Desktop Gateway. The address above is then looked up by the gateway.",
           "remoteAppProgram": "RemoteApp program",
           "workingDirectory": "Working directory",
           "arguments": "Arguments",
           "normalizeLineEndings": "Normalize line endings",
-          "macAddress": "MAC address",
-          "broadcastAddress": "Broadcast address",
-          "udpPort": "UDP port",
-          "waitTimeS": "Wait time (s)",
           "driveName": "Drive name",
           "ignoreCertificate": "Ignore certificate",
           "ignoreCertificateDesc": "Allow connections to hosts with self-signed certificates",
@@ -5067,8 +5448,6 @@
           "forceLosslessDesc": "Force lossless image encoding (higher quality, more bandwidth)",
           "disableAudio": "Disable audio",
           "disableAudioDesc": "Mute all audio from the remote session",
-          "enableAudioInput": "Enable audio input (microphone)",
-          "enableAudioInputDesc": "Forward local microphone to the remote session | Only with an external guacd",
           "wallpaper": "Wallpaper",
           "wallpaperDesc": "Show desktop wallpaper (disabling improves performance)",
           "theming": "Theming",
@@ -5081,30 +5460,18 @@
           "desktopCompositionDesc": "Enable Aero glass effects",
           "menuAnimations": "Menu animations",
           "menuAnimationsDesc": "Enable menu fade and slide animations",
-          "disableBitmapCaching": "Disable bitmap caching",
-          "disableBitmapCachingDesc": "Turn off bitmap cache (may help with glitches) | Only with an external guacd",
-          "disableOffscreenCaching": "Disable offscreen caching",
-          "disableOffscreenCachingDesc": "Turn off offscreen cache | Only with an external guacd",
-          "disableGlyphCaching": "Disable glyph caching",
-          "disableGlyphCachingDesc": "Turn off glyph cache | Only with an external guacd",
-          "enableGfx": "Enable GFX",
-          "enableGfxDesc": "Use RemoteFX graphics pipeline | Only with an external guacd",
           "enablePrinting": "Enable printing",
-          "enablePrintingDesc": "Redirect local printers to the remote session",
+          "enablePrintingDesc": "Adds a printer to the remote session. What you print there downloads as a file, a PDF on current Windows",
           "enableDriveRedirection": "Enable drive redirection",
           "enableDriveRedirectionDesc": "Map a local folder as a drive in the remote session",
           "disableDownload": "Disable download",
-          "disableDownloadDesc": "Prevent downloading files from the remote session",
+          "disableDownloadDesc": "Prevent downloading files, prints and screenshots from the remote session",
           "disableUpload": "Disable upload",
           "disableUploadDesc": "Prevent uploading files to the remote session",
-          "enableTouch": "Enable touch",
-          "enableTouchDesc": "Enable touch input forwarding | Only with an external guacd",
           "consoleSession": "Console session",
           "consoleSessionDesc": "Connect to the console (session 0) instead of a new session",
-          "sendWolPacket": "Send WOL packet",
-          "sendWolPacketDesc": "Send a magic packet to wake this host before connecting",
           "disableCopy": "Disable copy",
-          "disableCopyDesc": "Prevent copying text from the remote session",
+          "disableCopyDesc": "Prevent copying text and screenshots from the remote session",
           "disablePaste": "Disable paste",
           "disablePasteDesc": "Prevent pasting text into the remote session",
           "excludeOutput": "Exclude output",
@@ -5124,22 +5491,21 @@
           "readOnlyDesc": "View the remote screen without sending any input",
           "telnetPort": "Telnet port",
           "terminalType": "Terminal type",
-          "fontName": "Font name",
-          "fontNameDesc": "Only with an external guacd. The built-in engine uses its own monospace font.",
           "fontSize": "Font size",
           "colorScheme": "Color scheme",
           "backspaceKey": "Backspace key",
           "colorDepth": "Color depth",
           "resizeMethod": "Resize method",
+          "graphics": "Graphics",
           "driveNamePlaceholder": "Termix Drive",
           "options": {
             "any": "Any",
             "auto": "Auto",
-            "nlaExtended": "NLA extended",
             "color8": "8-bit",
             "color16": "16-bit",
             "color24": "24-bit",
             "color32": "32-bit",
+            "compatible": "Compatible",
             "displayUpdate": "Display update",
             "reconnect": "Reconnect",
             "preserve": "Preserve",
@@ -5173,7 +5539,78 @@
         "tabArd": "Apple Remote Desktop",
         "appleScreenSharing": "Mac Screen Sharing",
         "tabRustdesk": "RustDesk",
-        "tabMoonlight": "Moonlight"
+        "tabMoonlight": "Moonlight",
+        "rustdeskDescription": "Remote desktop by RustDesk ID",
+        "rustdesk": {
+          "direct": "Direct IP access",
+          "directDesc": "Connect to the host address instead of looking up a RustDesk ID. Direct IP access must be on in RustDesk on that device.",
+          "allowPlain": "Allow unencrypted sessions",
+          "unencryptedNote": "RustDesk does not encrypt direct IP sessions, so they are refused unless this is on. Only use it over a network you trust, such as a VPN.",
+          "port": "Direct IP port",
+          "id": "RustDesk ID",
+          "idDesc": "The ID shown in RustDesk on the remote device.",
+          "passwordDesc": "The permanent or one time password set in RustDesk. Leave it empty to have someone accept the session on the remote device.",
+          "serverDesc": "Leave empty to use the server set in the Remote Desktop admin settings, or the public RustDesk server when none is set.",
+          "idServer": "ID server",
+          "idServerPlaceholder": "rustdesk.example.com",
+          "relayServer": "Relay server",
+          "relayServerPlaceholder": "Same as the ID server",
+          "key": "Key",
+          "keyDesc": "The public key of your RustDesk server, from id_ed25519.pub.",
+          "quickAddress": "RustDesk ID or address",
+          "quickAddressHint": "An address connects by direct IP"
+        },
+        "moonlightDescription": "Low latency streaming from a Sunshine PC",
+        "moonlight": {
+          "pc": "PC",
+          "choosePc": "Choose a PC",
+          "pcLabel": "{{name}} ({{state}})",
+          "notPaired": "not paired",
+          "offline": "offline",
+          "refresh": "Refresh",
+          "addPc": "Add this host to Moonlight Web",
+          "pair": "Pair",
+          "pairDesc": "This PC has to be paired with Moonlight Web once.",
+          "pinTitle": "PIN {{pin}}",
+          "pinDesc": "Open the Sunshine web UI on the PC, go to PIN, and enter this PIN.",
+          "pairFailed": "Pairing failed. Check the PIN and try again.",
+          "pairExpired": "Pairing timed out. Try again.",
+          "noSetUpAccess": "Ask an admin to add and pair this PC.",
+          "app": "App",
+          "firstApp": "First app",
+          "bitrate": "Bitrate (kbps)",
+          "bitrateDesc": "Leave at 0 to use the Moonlight Web default.",
+          "fps": "Frame rate",
+          "fpsDesc": "Leave at 0 to use the Moonlight Web default.",
+          "transport": "Transport",
+          "transportDesc": "WebRTC has the lowest delay. WebSockets work on networks that block it.",
+          "transportAuto": "Auto",
+          "transportWebrtc": "WebRTC",
+          "transportWebsocket": "WebSockets",
+          "notConfigured": "An admin has to set up the Moonlight Web server in the Remote Desktop settings.",
+          "loading": "Getting the stream ready",
+          "noH264": "This browser can't play H.264 video. If the stream won't start, use Chrome, Edge or the Termix desktop app, or turn on HEVC or AV1 in Sunshine.",
+          "errorRecordingRequired": "Recording is required on this host, and Moonlight streams can't be recorded.",
+          "errorNotLinked": "No PC is linked. Pick one in the host editor.",
+          "errorNotPaired": "This PC is not paired yet. Pair it in the host editor.",
+          "errorOffline": "The PC is offline, or Sunshine is not running.",
+          "errorNoApps": "Sunshine has no apps to open on this PC.",
+          "pcDesc": "The Sunshine PC to stream, from the list in Moonlight Web.",
+          "savedPc": "Saved PC ({{id}})",
+          "savedApp": "Saved app ({{id}})",
+          "newPc": "Not in the list?",
+          "addPcDesc": "Adds {{address}} on port {{port}} for every Moonlight Web user.",
+          "pairLabel": "Pairing",
+          "portDesc": "Used when this host is added to Moonlight Web.",
+          "opening": "Opening {{app}}",
+          "ended": "The stream ended.",
+          "frameTitle": "Moonlight stream of {{host}}",
+          "errorBadLogin": "Moonlight Web refused the login saved in the Remote Desktop settings.",
+          "errorUnreachable": "Moonlight Web did not answer. Check that it is running and that its address in the Remote Desktop settings is right.",
+          "errorNeedsAdmin": "The saved Moonlight Web login has to be an admin there.",
+          "errorRefused": "Moonlight Web refused the request. The server log says more."
+        },
+        "connectionOriginMoonlightNote": "Moonlight streams go through your linked server by default, since Moonlight Web is set up there."
       },
       "onboarding": {
         "guacdTitle": "Set up remote desktop",
@@ -5250,7 +5687,7 @@
         "admin": {
           "enabled": {
             "label": "Enable remote desktop",
-            "description": "Allow RDP, VNC and Telnet connections."
+            "description": "Allow RDP, VNC, Telnet, RustDesk and Moonlight connections."
           },
           "useGuacd": {
             "label": "Use an external guacd",
@@ -5269,6 +5706,40 @@
           },
           "guacdCheck": {
             "button": "Check"
+          },
+          "rustdeskIdServer": {
+            "label": "RustDesk ID server",
+            "description": "Your own RustDesk ID server (hbbs), as host or host:port. Leave empty to use the public RustDesk server. Hosts can set their own.",
+            "placeholder": "rustdesk.example.com"
+          },
+          "rustdeskRelayServer": {
+            "label": "RustDesk relay server",
+            "description": "Your RustDesk relay server (hbbr). Leave empty to use what the ID server says.",
+            "placeholder": "rustdesk.example.com:21117"
+          },
+          "rustdeskKey": {
+            "label": "RustDesk server key",
+            "description": "The public key of your RustDesk server, from id_ed25519.pub. Needed with your own server."
+          },
+          "moonlightUrl": {
+            "label": "Moonlight Web address",
+            "placeholder": "http://moonlight.example.com:8080",
+            "about": "Your own Moonlight Web server, for streaming from Sunshine PCs. Everyone who can open remote desktop sessions can stream any PC paired there."
+          },
+          "moonlightPublicUrl": {
+            "label": "Moonlight Web public address"
+          },
+          "moonlightUsername": {
+            "label": "Moonlight Web username",
+            "description": "An admin login on Moonlight Web. Termix uses it to list, add and pair PCs."
+          },
+          "moonlightPassword": {
+            "label": "Moonlight Web password",
+            "description": "The password for that login."
+          },
+          "moonlightIgnoreCert": {
+            "label": "Ignore Moonlight Web certificate",
+            "description": "Turn on for a self-signed certificate on Moonlight Web."
           }
         },
         "host": {
@@ -5298,6 +5769,9 @@
           },
           "guacamoleConfig": {
             "label": "Connection settings"
+          },
+          "rdpGatewayCertificate": {
+            "label": "Trusted RD Gateway certificate"
           },
           "enableToolbar": {
             "label": "Remote desktop toolbar",
@@ -5389,16 +5863,22 @@
         "connectRdp": "Connect with RDP",
         "connectVnc": "Connect with VNC",
         "connectTelnet": "Connect with Telnet",
-        "connectArd": "Connect with Apple Remote Desktop"
+        "connectArd": "Connect with Apple Remote Desktop",
+        "connectRustdesk": "Connect with RustDesk",
+        "connectMoonlight": "Connect with Moonlight"
       },
       "permissions": {
         "sessions": {
           "title": "Share remote desktop sessions",
-          "description": "Let session sharing and collab rooms show this user's RDP, VNC and Telnet sessions to others."
+          "description": "Let session sharing show this user's RDP, VNC and Telnet sessions to others."
         },
         "monitor": {
           "title": "Watch everyone's remote desktop sessions",
-          "description": "Lets other features, such as Session Recording, list, watch and end the RDP, VNC and Telnet sessions of every user."
+          "description": "Lets other features list, watch and end the RDP, VNC and Telnet sessions of every user."
+        },
+        "moonlight": {
+          "title": "Set up Moonlight PCs",
+          "description": "Add Sunshine PCs to Moonlight Web and pair them, using the saved Moonlight Web login."
         }
       },
       "errors": {
@@ -5671,7 +6151,10 @@
           "checkFailed": "Could not check for updates",
           "updated": "{{name}} updated",
           "pulled": "Image pulled for {{name}}. Recreate the container to use it.",
-          "failed": "Could not update {{name}}: {{error}}"
+          "failed": "Could not update {{name}}: {{error}}",
+          "confirm": "Update {{name}}?",
+          "confirmAll": "Update {{count}} containers?",
+          "confirmHint": "The new image is pulled and the container is made again with the same settings, so it stops for a moment. The old image is kept to go back."
         },
         "resources": {
           "search": "Search",
@@ -5760,6 +6243,165 @@
             "title": "Docker is off for this host",
             "hint": "Turn on Docker in the Docker settings of the host."
           }
+        },
+        "create": {
+          "title": "New container",
+          "container": "Container",
+          "createStart": "Create and start",
+          "createOnly": "Create",
+          "imageHint": "With a tag, like nginx:latest. A missing image is pulled.",
+          "reading": "Reading the image...",
+          "notOnHost": "Not on this host yet. It is pulled when you create, or pull it now to fill in its ports, volumes and variables.",
+          "pullNow": "Pull now",
+          "pullFailed": "Could not pull the image",
+          "namePlaceholder": "Picked for you",
+          "network": "Network",
+          "defaultNetwork": "Default",
+          "hostPort": "Host port",
+          "containerPort": "Container port",
+          "protocol": "Protocol",
+          "addPort": "Add port",
+          "removePort": "Remove port",
+          "source": "Host path or volume",
+          "target": "Path in container",
+          "readOnly": "Read only",
+          "addVolume": "Add volume",
+          "removeVolume": "Remove volume",
+          "environment": "Environment",
+          "pasteEnv": "Paste .env",
+          "addPasted": "Add these",
+          "variableName": "Name",
+          "variableValue": "Value",
+          "addVariable": "Add variable",
+          "removeVariable": "Remove variable",
+          "command": "Command",
+          "user": "User",
+          "fromImage": "From the image",
+          "memoryHint": "Like 512m or 2g",
+          "cpus": "CPUs",
+          "labels": "Labels",
+          "labelName": "Label",
+          "addLabel": "Add label",
+          "removeLabel": "Remove label",
+          "privileged": "Privileged",
+          "preview": "Command",
+          "copy": "Copy",
+          "copyCompose": "Copy as compose",
+          "copied": "Copied",
+          "started": "{{name}} is running",
+          "created": "{{name}} created",
+          "notStarted": "{{name}} was created but did not start: {{error}}",
+          "failed": "Could not create the container",
+          "problem": {
+            "name": "The name can use letters, numbers, dot, - and _",
+            "image": "Enter an image, like nginx:latest",
+            "port": "Check the port {{value}}",
+            "mountSource": "Check the volume source {{value}}",
+            "mountTarget": "Each volume needs a full path in the container",
+            "envKey": "Check the variable name {{value}}",
+            "envValue": "The value of {{value}} has to be one line",
+            "network": "Check the network name",
+            "command": "A quote is left open in the command",
+            "user": "Check the user {{value}}",
+            "memory": "Memory is a number with b, k, m or g",
+            "cpus": "CPUs is a number above 0",
+            "labelKey": "Check the label {{value}}",
+            "labelValue": "The label {{value}} has to be one line"
+          },
+          "warning": {
+            "privileged": "A privileged container can control the whole host.",
+            "hostNetwork": "Host networking gives the container every port and network of the host.",
+            "socket": "With the runtime socket the container can control the host.",
+            "hostRoot": "Mounting / lets the container read and change every file of the host."
+          }
+        },
+        "restartPolicy": {
+          "label": "Restart policy",
+          "no": "No restart",
+          "unless-stopped": "Unless stopped",
+          "always": "Always",
+          "on-failure": "On failure",
+          "changed": "Restart policy changed",
+          "failed": "Could not change the restart policy"
+        },
+        "registry": {
+          "title": "Registry logins",
+          "about": "A saved credential is used for this registry when pulling, updating, creating and deploying stacks. A typed password is only checked unless the host stays logged in.",
+          "login": "Registry login",
+          "useSaved": "Saved login, if any",
+          "credential": "Saved credential",
+          "typed": "Username and password",
+          "credentialLabel": "Credential",
+          "pickCredential": "Pick a credential",
+          "noCredentials": "Add a password credential with the registry username first.",
+          "username": "Username",
+          "password": "Password or token",
+          "remember": "Use for this registry on this host",
+          "keep": "Keep logged in on this host",
+          "registry": "Registry",
+          "other": "Other",
+          "address": "Address",
+          "add": "Log in to a registry",
+          "logIn": "Log in",
+          "saved": "Saved for this host",
+          "forget": "Forget the {{registry}} login",
+          "confirmForget": "Forget the login for {{registry}} and log this host out of it?",
+          "loggedIn": "Logged in to {{registry}}",
+          "loginFailed": "Could not log in",
+          "listFailed": "Could not load the registry logins"
+        },
+        "disk": {
+          "title": "Disk use",
+          "what": "What",
+          "total": "Total",
+          "unused": "Unused",
+          "frees": "Can free",
+          "canFree": "{{size}} can be freed",
+          "prune": "Prune",
+          "loading": "Reading disk use...",
+          "empty": "Nothing to show",
+          "failed": "Could not read the disk use",
+          "pruneFailed": "Could not prune",
+          "freed": "Freed {{size}}",
+          "removed_one": "Removed {{count}} item",
+          "removed_other": "Removed {{count}} items",
+          "nothing": "Nothing unused to remove",
+          "kept": "Kept to go back",
+          "kind": {
+            "containers": "Stopped containers",
+            "dangling-images": "Untagged images",
+            "unused-images": "All unused images",
+            "unnamed-volumes": "Unnamed volumes",
+            "named-volumes": "Named volumes",
+            "build-cache": "Build cache"
+          },
+          "family": {
+            "images": "Images",
+            "containers": "Containers",
+            "volumes": "Volumes"
+          },
+          "confirm": {
+            "containers_one": "Remove {{count}} stopped container? Changes inside it are lost.",
+            "containers_other": "Remove {{count}} stopped containers? Changes inside them are lost.",
+            "dangling-images_one": "Remove {{count}} untagged image?",
+            "dangling-images_other": "Remove {{count}} untagged images?",
+            "unused-images_one": "Remove {{count}} image no container uses? It has to be pulled again later.",
+            "unused-images_other": "Remove {{count}} images no container uses? They have to be pulled again later.",
+            "unnamed-volumes_one": "Remove {{count}} unnamed volume no container uses? Its data is deleted.",
+            "unnamed-volumes_other": "Remove {{count}} unnamed volumes no container uses? Their data is deleted.",
+            "named-volumes_one": "Delete this named volume? Its data is gone for good.",
+            "named-volumes_other": "Delete these {{count}} named volumes? Their data is gone for good.",
+            "build-cache": "Clear the build cache? The next builds take longer."
+          }
+        },
+        "rollback": {
+          "updated": "Updated on {{date}}. The old image is kept until {{until}}.",
+          "volumeWarning": "Data in volumes may have been changed by the newer version.",
+          "goBack": "Go back",
+          "fine": "It is fine",
+          "confirm": "Put {{name}} back on its previous image?",
+          "done": "{{name}} is back on its previous image",
+          "failed": "Could not go back for {{name}}: {{error}}"
         }
       },
       "nav": {
@@ -5822,9 +6464,7 @@
         "remoteServerRequired": "Remote server required. Connect a remote server in Settings to use this connection type."
       },
       "hosts": {
-        "docsLink": "View docs",
-        "hostNotFound": "Host not found",
-        "loadingHost": "Loading host..."
+        "docsLink": "View docs"
       },
       "common": {
         "remove": "Remove",
@@ -6033,6 +6673,7 @@
       "editSnippetTitle": "Edit snippet",
       "saveSnippetButton": "Save snippet",
       "updateSuccess": "Snippet updated",
+      "mergedWithOthers": "Someone else changed this too. Kept from them: {{fields}}",
       "updateFailed": "Failed to update snippet",
       "deleteFailed": "Failed to delete snippet",
       "createFolderTitle": "Create folder",
@@ -6343,8 +6984,6 @@
         "tunnelType": "Tunnel type",
         "bindHost": "Bind host",
         "docsLink": "View docs",
-        "hostNotFound": "Host not found",
-        "loadingHost": "Loading host...",
         "tunnelsMoved": "Add and edit this host's tunnels in the Tunnels tab.",
         "enableTunneling": "Enable tunneling",
         "enableTunnelingDesc": "Enable SSH tunnel functionality for this host",
@@ -6703,6 +7342,11 @@
             "label": "From address",
             "description": "The sender alerts come from.",
             "placeholder": "Termix <alerts@example.com>"
+          },
+          "publicUrl": {
+            "label": "Termix address",
+            "description": "Used for the mark as read link in messages. Empty uses the address a rule was saved from.",
+            "placeholder": "https://termix.example.com"
           }
         },
         "user": {
@@ -6723,7 +7367,8 @@
       "sections": {
         "channels": "Channels",
         "rules": "Rules",
-        "history": "History"
+        "history": "History",
+        "maintenance": "Maintenance"
       },
       "severity": {
         "info": "Info",
@@ -6756,7 +7401,8 @@
         "deleteConfirm": "Delete the alert {{title}}?",
         "clearReadConfirm": "Delete every read alert?",
         "search": "Search alerts",
-        "noMatches": "No alerts match your search."
+        "noMatches": "No alerts match your search.",
+        "muted": "Muted during maintenance"
       },
       "channels": {
         "intro": "Channels are where alerts can go outside Termix. Delivery rules pick which alerts use them.",
@@ -6828,7 +7474,20 @@
         "privateNetworkHint": "Only works for hosts an admin allows in the private endpoint list.",
         "off": "Off",
         "turnOff": "Turn off",
-        "turnOn": "Turn on"
+        "turnOn": "Turn on",
+        "quiet": "Quiet hours",
+        "quietHint": "Only critical alerts come through. The rest arrive as one summary after.",
+        "summary": "Summary",
+        "summaryHint": "One message with everything instead of one per alert.",
+        "summaries": {
+          "off": "Off",
+          "daily": "Daily",
+          "weekly": "Weekly"
+        },
+        "summaryDay": "Day",
+        "summaryTime": "Time",
+        "summaryUrgent": "Send critical alerts right away",
+        "summaryEmpty": "Send when there is nothing"
       },
       "rules": {
         "intro": "A delivery rule sends matching alerts to your channels. Alerts always stay in the inbox too.",
@@ -6853,7 +7512,18 @@
         "pickChannels": "pick channels",
         "sentenceSend": "Send",
         "sentenceAbout": "and higher alerts about",
-        "sentenceTo": "to"
+        "sentenceTo": "to",
+        "repeat": "Repeat until read",
+        "repeatHint": "Reading it or the trouble ending stops it.",
+        "repeatOff": "Off",
+        "everyMinutes_one": "Every {{count}} minute",
+        "everyMinutes_other": "Every {{count}} minutes",
+        "repeatCount": "Up to",
+        "times_one": "{{count}} time",
+        "times_other": "{{count}} times",
+        "escalate": "Then send to",
+        "escalateHint": "Used if it is still unread after the repeats.",
+        "escalateNone": "Nobody else"
       },
       "actions": {
         "cancel": "Cancel",
@@ -6903,6 +7573,46 @@
         "severity": "Severity",
         "time": "When",
         "more": "More"
+      },
+      "maintenance": {
+        "menu": "Mute alerts",
+        "title": "Mute alerts",
+        "titleFor": "Mute alerts for {{name}}",
+        "hint": "Nothing is sent while muted, for everyone. Alerts still show in History.",
+        "target": "Host or folder",
+        "folderTarget": "Folder {{folder}}",
+        "pickTarget": "Pick a host or folder",
+        "when": "When",
+        "whens": {
+          "1h": "For 1 hour",
+          "4h": "For 4 hours",
+          "until": "Until a time",
+          "repeat": "Every week"
+        },
+        "until": "Until",
+        "badTime": "Pick a time in the future and at least one day",
+        "reason": "Reason",
+        "reasonPlaceholder": "Updates, hardware swap",
+        "mute": "Mute",
+        "muted": "Alerts muted",
+        "mutedBy": "Muted until {{until}} by {{by}}",
+        "badge": "Muted",
+        "end": "End now",
+        "endConfirm": "End the mute for {{name}}?",
+        "add": "Mute",
+        "empty": "Nothing is muted",
+        "untilTime": "Until {{until}}",
+        "activeUntil": "Muted now, until {{until}}",
+        "by": "By",
+        "goneHost": "Removed host"
+      },
+      "schedule": {
+        "days": "Days",
+        "from": "From",
+        "to": "To",
+        "zone": "Time zone",
+        "everyDay": "Every day",
+        "window": "{{days}}, {{from}} to {{to}}"
       }
     },
     "host-metrics": {
@@ -6950,6 +7660,7 @@
         "totpFailed": "TOTP verification failed",
         "incorrectPassphrase": "Incorrect passphrase. Please try again.",
         "noHostSelected": "No host selected",
+        "inodes": "Inodes used",
         "systemInfo": "System information",
         "hostname": "Hostname",
         "operatingSystem": "Operating system",
@@ -7120,6 +7831,10 @@
           "healthInterval": "Check every (minutes)",
           "healthSaved": "Health checks saved",
           "healthMissingFields": "Each check needs a name and a target or command",
+          "healthDisk": "Disk",
+          "healthPath": "Path, like / or /var",
+          "healthSpace": "Space used",
+          "healthDiskHint": "Fails when the disk holding this path reaches the limit, in percent",
           "healthScript": "Script",
           "healthCommand": "Command to run on the host",
           "healthKindStatus": "Pass on exit code 0",
@@ -7254,6 +7969,28 @@
           "send": "Send",
           "sent": "Sent {{signal}} to {{name}}",
           "failed": "Could not signal {{name}}"
+        },
+        "compare": {
+          "title": "Compare hosts",
+          "action": "Compare with other hosts",
+          "menu": "Chart options",
+          "metric": "Metric",
+          "hosts": "Hosts to compare",
+          "limit_one": "Pick up to {{count}} host",
+          "limit_other": "Pick up to {{count}} hosts",
+          "legend": "Lines in the chart",
+          "pick": "Pick a host below to draw its line",
+          "failed": "Couldn't load the comparison",
+          "netRx": "Network received",
+          "netTx": "Network sent"
+        },
+        "exportCsv": {
+          "title": "Export history",
+          "action": "Export CSV",
+          "hint": "One row for each stored sample, with times in your time zone. Network is in bytes per second.",
+          "metrics": "Metrics",
+          "download": "Download CSV",
+          "failed": "Couldn't export the history"
         }
       },
       "metricsHistory": {
@@ -7284,9 +8021,7 @@
         "excludedMountsEmpty": "No mounts excluded. All detected filesystems are shown.",
         "addExcludedMount": "Add",
         "visibleWidgets": "Visible widgets",
-        "widgetsMovedToHostMetrics": "Cards are now added, arranged, and resized directly in the Host Metrics tab. Open Host Metrics for this host and use Customize to choose which cards are shown.",
-        "hostNotFound": "Host not found",
-        "loadingHost": "Loading host..."
+        "widgetsMovedToHostMetrics": "Cards are now added, arranged, and resized directly in the Host Metrics tab. Open Host Metrics for this host and use Customize to choose which cards are shown."
       },
       "homeWidgets": {
         "noData": "No data available",
@@ -7397,7 +8132,12 @@
           },
           "defaultMount": {
             "label": "Main mount"
-          }
+          },
+          "failedLoginGroup": "Alerts",
+          "failedLoginAlert": "Failed logins",
+          "failedLoginAlertDescription": "Alert when many logins fail. Needs access to the login log.",
+          "failedLoginCount": "How many",
+          "failedLoginMinutes": "Within minutes"
         }
       },
       "plugin": {
@@ -7418,7 +8158,7 @@
     "import-export": {
       "plugin": {
         "name": "Import and export",
-        "description": "Import hosts from Termix, SSH config, Termius, MobaXterm, PuTTY, SecureCRT or mRemoteNG and export them to share or back up."
+        "description": "Import hosts from Termix, SSH config and other apps, and export them to share or back up."
       },
       "permissions": {
         "use": {
@@ -7459,13 +8199,21 @@
           "cancel": "Cancel",
           "confirm": "Export",
           "fetchFailed": "Failed to load hosts for export",
-          "bulkButton": "Export"
+          "bulkButton": "Export",
+          "format": "Format",
+          "formatJson": "Termix JSON",
+          "formatSshConfig": "SSH config",
+          "noKeys": "No key files to include, so only the config was saved",
+          "includeKeys": "Include private key files",
+          "includeKeysHint": "Downloads a zip with the config and a termix folder of keys. Only keys you may see are in it, and this is written to the audit log.",
+          "sshHint": "Only SSH hosts and their jump hosts are written, never passwords. Save the file as ~/.ssh/config, or keep its name and add Include termix_config at the top of yours.",
+          "sshStatus_one": "{{count}} SSH host",
+          "sshStatus_other": "{{count}} SSH hosts"
         },
         "importNoHosts": "No hosts found in the file",
         "importTooMany": "You can import up to {{max}} hosts at once",
         "importSummary": "Import done: {{imported}} imported, {{updated}} updated, {{failed}} failed",
-        "importHostsFailed": "Failed to import hosts",
-        "importConfigFailed": "Failed to import SSH config"
+        "importHostsFailed": "Failed to import hosts"
       },
       "operations": {
         "export": {
@@ -7478,24 +8226,29 @@
         "overwrite": "Update hosts that already exist"
       },
       "backup": {
-        "menuItem": "Back up to object storage",
-        "title": "Back up hosts to object storage",
+        "menuItem": "Back up to S3",
+        "title": "Back up hosts to S3",
         "loadFailed": "Could not load the backup setup",
         "retry": "Try again",
-        "needsStorage": "Install and turn on the Object Storage plugin and add a login there to back up your hosts to a bucket.",
-        "noAccounts": "Add an S3 or other object storage login in the Object Storage plugin first.",
         "where": "Where",
-        "account": "Storage login",
+        "endpoint": "Endpoint",
+        "endpointHint": "Leave empty for Amazon S3",
+        "region": "Region",
         "bucket": "Bucket",
-        "pickBucket": "Pick a bucket",
         "folder": "Folder",
+        "accessKey": "Access key ID",
+        "secretKey": "Secret access key",
+        "secretKept": "Saved. Type a new one to change it",
+        "pathStyle": "Path style addresses",
+        "ca": "CA certificate",
+        "caHint": "For a server with its own certificate authority",
         "when": "When",
         "schedule": "Schedule",
         "scheduleOff": "Only when I press Back up now",
         "scheduleDaily": "Every day",
         "scheduleWeekly": "Every Sunday",
-        "hour": "Hour (UTC)",
-        "hourHint": "0 to 23, in UTC",
+        "hour": "Time",
+        "zone": "Time zone",
         "keep": "Backups to keep",
         "passphrase": "Passphrase",
         "passphraseKept": "Saved. Type a new one to change it",
@@ -7511,6 +8264,7 @@
         "done_other": "Backed up {{count}} hosts",
         "runFailed": "The backup failed",
         "noFiles": "No backups yet.",
+        "listFailed": "Could not list the backups",
         "overwrite": "Overwrite hosts that already exist",
         "overwriteHint": "Off skips hosts with the same name and address.",
         "restore": "Restore",
@@ -7533,7 +8287,13 @@
           "mobaxterm": "MobaXterm",
           "putty": "PuTTY",
           "securecrt": "SecureCRT",
-          "mremoteng": "mRemoteNG"
+          "mremoteng": "mRemoteNG",
+          "royalts": "Royal TS or Royal TSX",
+          "remmina": "Remmina",
+          "tabby": "Tabby",
+          "asbru": "Asbru Connection Manager",
+          "sshconfig": "SSH config",
+          "rdp": "Remote Desktop file"
         },
         "hints": {
           "auto": "Pick the export file and Termix works out which app it came from.",
@@ -7541,7 +8301,13 @@
           "mobaxterm": "In MobaXterm, right click User sessions and pick Export all sessions to file, or pick your MobaXterm.ini.",
           "putty": "Export the sessions from the registry with reg export HKCU\\Software\\SimonTatham putty.reg and pick putty.reg.",
           "securecrt": "In SecureCRT, use Tools, Export Settings and pick the XML file, or pick your Config/Sessions folder.",
-          "mremoteng": "Pick confCons.xml from the mRemoteNG folder in AppData. Saved passwords come along."
+          "mremoteng": "Pick confCons.xml from the mRemoteNG folder in AppData. Saved passwords come along.",
+          "royalts": "Pick your Royal TS document (.rtsz or .rtsx). Royal encrypts saved passwords, so they are not read.",
+          "remmina": "Pick your .remmina files from ~/.local/share/remmina. Add remmina.pref from ~/.config/remmina to bring passwords along.",
+          "tabby": "Pick config.yaml from the Tabby folder. Saved passwords and keys need your vault passphrase.",
+          "asbru": "Export your connections from Asbru, or pick asbru.yml from ~/.config/asbru. Passwords are not read.",
+          "sshconfig": "Pick your SSH config, or the whole .ssh folder to bring keys and included files along. ProxyJump and ProxyCommand become jump hosts. Nothing in the file is run.",
+          "rdp": "Pick one or more .rdp files, or a folder of them. The RD Gateway comes along. Passwords in the file only open on the PC that saved them, so they are left out."
         },
         "files": "Files",
         "options": "Options",
@@ -7549,10 +8315,11 @@
         "pickFolder": "Pick folder",
         "filesPicked_one": "{{count}} file",
         "filesPicked_other": "{{count}} files",
-        "masterPassword": "Master password",
-        "masterPasswordHint": "This file is protected with a master password. It is only used to read the file.",
+        "password": "Password",
+        "passwordHint": "An mRemoteNG master password or a Tabby vault passphrase. It is only used to read the file.",
         "unlock": "Open",
         "readFailed": "Could not read the file",
+        "tooLarge": "The files are too big. Pick up to 20 MB at once.",
         "found_one": "{{count}} host found in {{app}}",
         "found_other": "{{count}} hosts found in {{app}}",
         "defaultUsername": "Username for hosts without one",
@@ -7561,6 +8328,22 @@
         "overwrite": "Update existing hosts",
         "overwriteHint": "A host with the same address, port and username is updated instead of skipped.",
         "withPassword": "password",
+        "withKey": "key",
+        "jumpHost": "jump host",
+        "existing": "already added as {{name}}",
+        "via": "via {{hosts}}",
+        "warnings_one": "{{count}} thing to check",
+        "warnings_other": "{{count}} things to check",
+        "warning": {
+          "proxyCommand": "ProxyCommand was not turned into a jump host",
+          "proxyJump": "Jump host could not be read: {{detail}}",
+          "jump": "Its jump host was not found",
+          "match": "Match blocks are not applied",
+          "include": "Included file was not picked",
+          "keyFile": "Key file was not picked: {{detail}}",
+          "password": "Password could not be read",
+          "vault": "Left in the Tabby vault"
+        },
         "notImported_one": "{{count}} entry left out",
         "notImported_other": "{{count}} entries left out",
         "skip": {
@@ -7584,8 +8367,7 @@
         "moreErrors_one": "and {{count}} more problem",
         "moreErrors_other": "and {{count}} more problems",
         "jsonHint": "Pick a Termix JSON file. Hosts you already have, with the same address, port and username, are skipped. Up to 100 hosts at once.",
-        "jsonOverwriteHint": "Pick a Termix JSON file. Hosts you already have, with the same address, port and username, are updated. Up to 100 hosts at once.",
-        "sshHint": "Pick an OpenSSH config file. Each Host entry becomes a host."
+        "jsonOverwriteHint": "Pick a Termix JSON file. Hosts you already have, with the same address, port and username, are updated. Up to 100 hosts at once."
       }
     },
     "sso": {
@@ -7617,8 +8399,6 @@
         "deleted": "Deleted",
         "deleteFailed": "Failed to delete",
         "loadFailed": "Failed to load SSO providers",
-        "copy": "Copy",
-        "copied": "Copied",
         "redirectUri": "Redirect URI",
         "redirectUriDesc": "Register this URL as the redirect or callback URL in your identity provider.",
         "legacyCallback": "Keep the old redirect URI",
@@ -7659,10 +8439,15 @@
         "allowedUsersDesc": "One email per line. Leave empty to allow all.",
         "adminGroup": "Admin group",
         "adminGroupDesc": "At every sign in, users in this group get admin and everyone else loses it, even if promoted in Termix. Leave empty to manage admins in Termix.",
+        "roleMap": "Group roles",
+        "roleMapDesc": "One group:role per line. Users get the role at sign in while they are in the group, and lose it once they leave.",
+        "roleMapEnv": "Set on the server with {{name}}, for every provider.",
+        "roleMapBad": "Not a group:role pair: {{line}}",
+        "roleMapUnknown": "There is no role named {{role}}",
         "caCert": "Custom CA certificate",
         "caCertDesc": "Optional. PEM-encoded CA certificate for OIDC providers using a private or self-signed CA. Leave empty to use the system trust store.",
         "signOutAtProvider": "Sign out of the provider too",
-        "signOutAtProviderDesc": "When someone signs out of Termix, send them to the provider's sign out page so they are signed out there as well. Add this Termix address as an allowed sign out redirect at the provider. Needs Termix 26.11.3 and only works in the browser.",
+        "signOutAtProviderDesc": "When someone signs out of Termix, send them to the provider's sign out page so they are signed out there as well. Add this Termix address as an allowed sign out redirect at the provider. Only works in the browser.",
         "endSessionUrl": "Sign out URL",
         "endSessionUrlDesc": "Leave empty to use the end_session_endpoint the provider lists in its discovery document.",
         "samlMetadata": "IdP metadata URL",
@@ -7710,7 +8495,7 @@
         },
         "allowSelfLink": {
           "label": "Let users link their account",
-          "description": "Users can link a single sign-on account to their Termix account in Settings, Security. Off, only admins can link accounts."
+          "description": "Users can link a single sign-on account to their Termix account in Settings, Account. Off, only admins can link accounts."
         },
         "silentLoginDefault": {
           "label": "Sign in with SSO automatically",
@@ -7966,6 +8751,7 @@
           "hosts": "Hosts",
           "sshCredentials": "Credentials",
           "sshFolders": "Folders",
+          "smartFolders": "Smart folders",
           "userPreferences": "Preferences",
           "pluginUserSettings": "Plugin settings",
           "sharedHosts": "Hosts shared with you",
@@ -8738,6 +9524,100 @@
         "description": "Dark and Light themes that follow the system, plus theme files for your own colors."
       }
     },
+    "cloud-providers": {
+      "plugin": {
+        "name": "Cloud Providers",
+        "description": "Import hosts from AWS, Azure, Google Cloud, DigitalOcean, Hetzner and other clouds, and keep them in sync."
+      },
+      "permissions": {
+        "view": {
+          "title": "See cloud accounts",
+          "description": "Kept from the Cloud Providers plugin. Everyone sees only their own sources now."
+        },
+        "manage": {
+          "title": "Manage cloud accounts",
+          "description": "Add cloud accounts as host sources, import their machines and sync them."
+        }
+      },
+      "providers": {
+        "aws": "Amazon Web Services",
+        "azure": "Microsoft Azure",
+        "gcp": "Google Cloud",
+        "digitalocean": "DigitalOcean",
+        "hetzner": "Hetzner Cloud",
+        "linode": "Linode (Akamai)",
+        "vultr": "Vultr",
+        "oracle": "Oracle Cloud",
+        "scaleway": "Scaleway",
+        "upcloud": "UpCloud"
+      },
+      "fields": {
+        "accessKeyId": "Access key ID",
+        "secretAccessKey": "Secret access key",
+        "sessionToken": "Session token",
+        "regions": "Regions",
+        "service": "Service",
+        "tenantId": "Tenant ID",
+        "clientId": "Client ID",
+        "clientSecret": "Client secret",
+        "subscriptionId": "Subscription ID",
+        "serviceAccount": "Service account key (JSON)",
+        "projectId": "Project ID",
+        "token": "API token",
+        "tenancyId": "Tenancy OCID",
+        "userId": "User OCID",
+        "fingerprint": "API key fingerprint",
+        "privateKey": "Private key (PEM)",
+        "compartments": "Compartment OCIDs",
+        "secretKey": "Secret key",
+        "zones": "Zones",
+        "username": "API username",
+        "password": "API password",
+        "address": "Address to use"
+      },
+      "hints": {
+        "aws": "Use a read only IAM key. It needs ec2:DescribeInstances and ec2:DescribeRegions, and lightsail:GetInstances for Lightsail.",
+        "regions": "Empty reads every region.",
+        "sessionToken": "Only for temporary keys.",
+        "azure": "Use an app registration with only the Reader role on the subscription.",
+        "gcp": "Paste the key file of a service account with only the Compute Viewer role.",
+        "project": "Empty uses the project in the key file.",
+        "digitalocean": "Use a read only token. It needs the droplet:read scope.",
+        "hetzner": "Use a token with Read permission. It sees one project.",
+        "linode": "Use a token with read only access to Linodes and nothing else.",
+        "vultr": "Vultr has no read only keys, so allow this one only from the address of your Termix server.",
+        "oracle": "Use the API key of a user whose group may only read instance-family and virtual-network-family.",
+        "privateKey": "A key with a passphrase does not work.",
+        "compartments": "Empty reads only the top level of the tenancy.",
+        "scaleway": "Use an API key with only the InstancesReadOnly permission.",
+        "zones": "Empty reads every zone in Paris, Amsterdam and Warsaw.",
+        "upcloud": "Use a subaccount with API access that can only see your servers."
+      },
+      "services": {
+        "ec2": "EC2",
+        "lightsail": "Lightsail",
+        "both": "EC2 and Lightsail"
+      },
+      "addresses": {
+        "public-first": "Public, else private",
+        "public": "Public only",
+        "private": "Private only"
+      },
+      "errors": {
+        "refused": "The cloud refused the key. It may be wrong, expired or missing read rights.",
+        "rateLimited": "The cloud gets too many requests right now. Try again later.",
+        "unreachable": "Could not reach the cloud",
+        "status": "The cloud answered with error {{status}}",
+        "badAnswer": "The cloud gave an answer Termix cannot read",
+        "tooMany": "The cloud lists more machines than one source can read",
+        "badRegion": "{{region}} is not a region",
+        "badTenant": "The tenant ID is not valid",
+        "badServiceAccount": "This is not a service account key file from Google",
+        "badPrivateKey": "The private key cannot be used. It has to be a PEM key without a passphrase.",
+        "noProject": "The key file names no project, so fill in the project ID",
+        "zoneDown": "Google Cloud could not read one of its zones. Try again later."
+      }
+    },
     "homepage": {
       "nav": {
         "homepage": "Homepage"
@@ -9098,11 +9978,54 @@
     "tailscale": {
       "plugin": {
         "name": "Tailscale",
-        "description": "Connect with Tailscale SSH, with no credentials stored."
+        "description": "Connect with Tailscale SSH and import tailnet devices as hosts."
       },
       "hosts": {
         "filterAuthTailscale": "Tailscale",
         "tailscaleUsernameHint": "This must be a Unix user your Tailscale identity is granted in the tailnet's SSH ACL, not necessarily root."
+      },
+      "sources": {
+        "tailscale": "Tailscale",
+        "headscale": "Headscale"
+      },
+      "fields": {
+        "apiKey": "API key",
+        "url": "Server address",
+        "address": "Address to use",
+        "ssh": "Tailscale SSH"
+      },
+      "hints": {
+        "apiKey": "An OAuth client secret with only the devices:core:read scope keeps working. An API access token stops after at most 90 days.",
+        "headscaleKey": "An API key of your Headscale server. It stops working on its expiry date.",
+        "url": "The address your devices use to sign in.",
+        "address": "A MagicDNS name only works when the Termix server uses MagicDNS.",
+        "ssh": "The other devices use the login below."
+      },
+      "options": {
+        "address": {
+          "ip": "Tailscale address",
+          "name": "MagicDNS name"
+        },
+        "ssh": {
+          "auto": "Use it on devices that have it on",
+          "off": "Do not use it"
+        }
+      },
+      "settings": {
+        "privateHosts": {
+          "label": "Allowed private Headscale servers",
+          "description": "Private or loopback hostnames or IPs of Headscale servers that anyone may add as a host source. Admins may already add their own. Separate entries with commas or new lines."
+        }
+      },
+      "errors": {
+        "keyRefused": "The key was refused. It has expired, was revoked or is wrong. Make a new one and enter it here.",
+        "noRights": "The key may not read devices. Make one with read access to devices.",
+        "rateLimited": "Too many requests right now. Try again later.",
+        "unreachable": "Could not reach the server",
+        "private": "This server has a private address. An admin has to allow it under Connections in the server settings.",
+        "badAddress": "Enter the full server address, like https://headscale.example.com",
+        "status": "The server answered with error {{status}}",
+        "badAnswer": "The server gave an answer Termix cannot read"
       }
     },
     "opkssh": {
@@ -9493,6 +10416,843 @@
         "name": "LDAP",
         "description": "Sign in with your LDAP or Active Directory username and password."
       }
+    },
+    "login-security": {
+      "plugin": {
+        "name": "Login Security",
+        "description": "Sign people out when idle, turn off remember me and require two-step login."
+      },
+      "settings": {
+        "admin": {
+          "idleTimeoutMinutes": {
+            "label": "Sign out after idle minutes",
+            "description": "Sign people out after this many minutes without activity. The server ends the session too, so a copied token stops working. 0 turns it off."
+          },
+          "rememberDevice": {
+            "label": "Allow remember me",
+            "description": "Off hides remember me at login and ignores devices remembered before, so every login asks for the second factor."
+          },
+          "limitRemembered": {
+            "label": "End remembered sessions too",
+            "description": "Off lets people who tick remember me stay signed in for 30 days. On ends their sessions after the session timeout too."
+          },
+          "newDeviceNotice": {
+            "label": "Alert on a new device",
+            "description": "Send people an alert when someone signs in to their account from a device it has not seen before. Each person can turn it off for themselves."
+          },
+          "secondFactor": {
+            "label": "Require two-step login",
+            "description": "People without one must set one up after they sign in, before they can use Termix. A passkey sign in with a PIN or fingerprint counts.",
+            "off": "Off",
+            "newDevice": "On a new device",
+            "always": "At every login"
+          },
+          "connectFactor": {
+            "label": "Ask for a second factor before connecting",
+            "description": "People enter their second factor when they open a terminal, remote desktop, files or Docker on a host. Metrics and other background work are not asked.",
+            "off": "Off",
+            "marked": "Hosts marked for it",
+            "all": "Every host"
+          },
+          "connectFactorMinutes": {
+            "label": "Minutes before asking again",
+            "description": "After entering it, a person can connect to any host for this long. Signing out ends it early."
+          }
+        },
+        "host": {
+          "requireConnectFactor": {
+            "label": "Ask for a second factor before connecting",
+            "description": "People enter their second factor before they connect to this host."
+          }
+        },
+        "user": {
+          "newDeviceNotice": {
+            "label": "Alert me on a new device",
+            "description": "Get an alert when someone signs in to your account from a device not seen before."
+          }
+        }
+      }
+    },
+    "audit-tools": {
+      "plugin": {
+        "name": "Audit Tools",
+        "description": "Send the audit log to your SIEM and export it as CSV or NDJSON."
+      },
+      "permissions": {
+        "export": {
+          "title": "Export the audit log",
+          "description": "Download the audit log as CSV or NDJSON."
+        }
+      },
+      "settings": {
+        "admin": {
+          "url": {
+            "label": "Collector URL",
+            "description": "Every audit entry is posted here as one line of JSON. Leave empty to turn forwarding off."
+          },
+          "token": {
+            "label": "Bearer token",
+            "description": "Sent with each entry in the Authorization header. Optional."
+          },
+          "alertOnFailure": {
+            "label": "Alert when forwarding fails",
+            "description": "Send an alert to admins when the collector stops accepting entries, and again when it works."
+          },
+          "allowPrivate": {
+            "label": "Allow a private address",
+            "description": "Lets the collector be on your own network. Cloud metadata addresses stay blocked."
+          }
+        }
+      },
+      "export": {
+        "title": "Export",
+        "csv": "Export CSV",
+        "ndjson": "Export NDJSON",
+        "error": "Could not export the audit log."
+      },
+      "check": {
+        "run": "Check log",
+        "ok": "Intact",
+        "broken": "Changed",
+        "failed": "Could not check the audit log.",
+        "checked_one": "{{count}} entry checked",
+        "checked_other": "{{count}} entries checked",
+        "older_one": "{{count}} older entry has no hash",
+        "older_other": "{{count}} older entries have no hash",
+        "download": "Download newest hash",
+        "downloadHint": "Keep it somewhere else. If the log is ever rewritten, the hash no longer matches.",
+        "problem": {
+          "row_changed": "Entry {{id}} was changed",
+          "row_missing": "An entry was removed or added at {{id}}",
+          "hash_removed": "Entry {{id}} lost its hash",
+          "head_mismatch": "The newest entries from {{id}} on were removed"
+        }
+      },
+      "forwarding": {
+        "title": "Audit log forwarding",
+        "hint": "Sends every new entry to an HTTP collector, like a SIEM, as one line of JSON.",
+        "url": "Collector address",
+        "token": "Bearer token",
+        "tokenHint": "Optional. Sent with each entry in the Authorization header.",
+        "alert": "Alert when it fails",
+        "alertHint": "Send an alert to admins when the collector stops accepting entries, and again when it works.",
+        "private": "Allow a private address",
+        "privateHint": "Lets the collector be on your own network. Cloud metadata addresses stay blocked.",
+        "test": "Send test",
+        "testOk": "The collector took the test entry",
+        "testFailed": "Could not send a test entry.",
+        "badUrl": "Enter an http or https address without a login in it.",
+        "badToken": "A token can't have spaces or special characters.",
+        "tokenAgain": "Type the token again, the saved one belongs to another server.",
+        "off": "Off until you save an address",
+        "on": "On",
+        "failing": "Not arriving",
+        "nothingYet": "Nothing sent yet",
+        "lastSent": "Last sent {{time}}",
+        "since": "Since {{time}}",
+        "fromEnv": "Address from AUDIT_LOG_FORWARD_URL",
+        "error": {
+          "denied": "The collector refused the token (HTTP {{status}})",
+          "status": "The collector answered with HTTP {{status}}",
+          "timeout": "The collector did not answer in time",
+          "not_found": "The collector's name was not found",
+          "unreachable": "The collector could not be reached",
+          "tls": "The collector's certificate is not trusted",
+          "private": "The address is private. Allow it under Advanced",
+          "invalid": "The address is not valid"
+        }
+      }
+    },
+    "web-endpoint": {
+      "plugin": {
+        "name": "Web pages",
+        "description": "Open a page a host serves, like a router, NAS or iDRAC, in a tab over SSH."
+      },
+      "webPages": {
+        "title": "Web pages"
+      },
+      "permissions": {
+        "use": {
+          "title": "Open web pages",
+          "description": "Open the web pages of hosts you can connect to."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Web pages",
+            "description": "Open this host's own web pages in a tab."
+          }
+        },
+        "admin": {
+          "allowServerTargets": {
+            "label": "Let Termix reach hosts directly",
+            "description": "Pages open over SSH. Turn this on for hosts without SSH, like firewalls and iLO, so this server connects to them itself. Anyone who can edit a host can then point it at addresses this server can reach."
+          }
+        }
+      },
+      "tab": {
+        "noHost": "No host selected",
+        "notFound": "This page is no longer on the host",
+        "noPages": "This host has no web pages",
+        "editHost": "Edit host",
+        "controls": "Page controls",
+        "back": "Back",
+        "reload": "Reload",
+        "openWindow": "Open in a new window",
+        "openAddress": "Open {{address}}",
+        "connecting": "Connecting",
+        "loading": "Loading the page",
+        "requestAccess": "Request access",
+        "verifyAccess": "Verify it's you",
+        "viewFailed": "The desktop app could not show the page"
+      },
+      "refused": {
+        "serverTargetsOff": "This host has no SSH, and this server may not connect to it directly. An admin can allow that in Settings under Connections.",
+        "notSynced": "This host is not on the linked server",
+        "hostKeyNew": "This host's SSH key is not trusted yet. Open a terminal to this host once to check and trust it, then retry here.",
+        "hostKeyChanged": "This host's SSH key has changed. Open a terminal to this host to check and accept the new key, then retry here."
+      },
+      "certificate": {
+        "untrusted": "The certificate of this page is not trusted",
+        "changed": "The certificate of this page has changed",
+        "details": "Issued to {{subject}} by {{issuer}}, valid until {{date}}. Fingerprint {{fingerprint}}. Termix asks again when it changes.",
+        "trust": "Trust and open"
+      },
+      "signIn": {
+        "title": "Sign in to {{page}}",
+        "description": "The page asks for a login. It is kept until the page is closed.",
+        "username": "Username",
+        "password": "Password",
+        "refused": "The page did not accept this login",
+        "submit": "Sign in"
+      },
+      "notice": {
+        "blocked": "Parts of this page come from other sites and are blocked here. If something is missing, open it in the desktop app.",
+        "windowFailed": "The window could not be opened"
+      },
+      "problem": {
+        "unreachable": "The page did not answer",
+        "elsewhere": "This page went on to another address. Termix only opens the saved one.",
+        "login-kind": "This page uses a login that does not work in a browser tab here. Open it in the desktop app.",
+        "sameSite": "Your browser reaches this page at the same name as Termix, so it would get your Termix login. Set how it connects to SSH in the host's settings.",
+        "mixed": "Browsers do not show an http page inside an https one. Open it in a new window, or set how it connects to SSH in the host's settings."
+      },
+      "form": {
+        "description": "Pages this host serves, like the admin page of a router or NAS. They open in a tab over the host's SSH connection.",
+        "add": "Add page",
+        "remove": "Remove page",
+        "newName": "Web page",
+        "name": "Name",
+        "scheme": "Protocol",
+        "port": "Port",
+        "path": "Path",
+        "route": "Connect",
+        "routes": {
+          "auto": "Automatic",
+          "ssh": "Over SSH",
+          "server": "From the Termix server",
+          "browser": "From this browser"
+        },
+        "routeHint": {
+          "auto": "Over SSH, or from the Termix server when the host has no SSH.",
+          "ssh": "The page opens on the host itself, so its port can stay closed to everyone else.",
+          "server": "This server connects to the host's address. An admin has to allow it.",
+          "browser": "The page is not sent through Termix, so this device has to reach the host. Some pages refuse to load this way."
+        },
+        "nameRequired": "Enter a name",
+        "nameTaken": "Another page has this name",
+        "portRange": "Use a port between 1 and 65535",
+        "pathInvalid": "Use a path like /admin",
+        "hasErrors": "A web page needs fixing"
+      }
+    },
+    "serial": {
+      "plugin": {
+        "name": "Serial console",
+        "description": "Connect to a router, switch or board over a serial port."
+      },
+      "tab": "Serial",
+      "connection": "Connection",
+      "connect": "Connect",
+      "port": "Port",
+      "noPort": "No port",
+      "noPorts": "No serial ports found. Plug in the device and refresh.",
+      "loadingPorts": "Looking for ports",
+      "refreshPorts": "Refresh ports",
+      "pickerHint": "Your browser asks which port to use after you click Connect.",
+      "speed": "Speed",
+      "customSpeed": "Custom speed",
+      "badSpeed": "Enter a whole number from 1 to {{max}}",
+      "dataBits": "Data bits",
+      "stopBits": "Stop bits",
+      "parity": {
+        "label": "Parity",
+        "none": "None",
+        "even": "Even",
+        "odd": "Odd"
+      },
+      "flowControl": {
+        "label": "Flow control",
+        "none": "None",
+        "hardware": "Hardware (RTS/CTS)",
+        "software": "Software (XON/XOFF)"
+      },
+      "lineMenu": "Serial line options",
+      "sendBreak": "Send break",
+      "localEcho": "Local echo",
+      "lineEnding": {
+        "label": "Enter sends",
+        "cr": "CR",
+        "lf": "LF",
+        "crlf": "CR and LF"
+      },
+      "problem": {
+        "insecure": "Browsers only allow serial ports on pages opened over HTTPS. Open Termix over HTTPS or use the desktop app.",
+        "unsupported": "This browser cannot open serial ports. Use Chrome, Edge, Firefox 151 or newer, or the desktop app."
+      },
+      "errors": {
+        "desktopOnly": "The server does not open its own serial ports. Use your browser's port or the desktop app.",
+        "badSettings": "The port does not take these settings",
+        "listFailed": "Could not list the serial ports",
+        "notFound": "This port is gone. Check that the device is plugged in.",
+        "inUse": "Another program or tab is using this port",
+        "noAccess": "Your user may not open this port. On Linux, add it to the dialout group and sign in again.",
+        "openFailed": "The port did not open. Another program may be using it.",
+        "writeFailed": "The port did not take the last input",
+        "breakFailed": "The port could not send a break",
+        "unplugged": "The device was unplugged or its port closed",
+        "noPort": "No port was chosen",
+        "noBackend": "The desktop app could not reach its serial service",
+        "recordingUnknown": "Termix could not check whether this session has to be recorded. Try again when the server answers."
+      }
+    },
+    "session-recording": {
+      "plugin": {
+        "name": "Session recording",
+        "description": "Record terminal and remote desktop sessions and play them back later."
+      },
+      "live": {
+        "on": "Recording",
+        "stopped": "Recording stopped",
+        "refused": "An admin requires recording, and this session can't be recorded.",
+        "start": "Record this session",
+        "stop": "Stop recording",
+        "required": "Recording is required",
+        "requiredHint": "An admin requires recording, so it can't be stopped"
+      },
+      "list": {
+        "title": "Recordings",
+        "host": "Host",
+        "type": "Type",
+        "person": "Person",
+        "started": "Started",
+        "length": "Length",
+        "size": "Size",
+        "search": "Search recordings",
+        "anyType": "Any type",
+        "anyTime": "Any time",
+        "lastDays_one": "Last 24 hours",
+        "lastDays_other": "Last {{count}} days",
+        "everyone": "Everyone",
+        "mine": "Only mine",
+        "count_one": "{{count}} recording",
+        "count_other": "{{count}} recordings",
+        "allHosts": "Show every host",
+        "thisHost": "This host",
+        "noHost": "No host",
+        "live": "Recording now",
+        "onHold": "On hold",
+        "play": "Play",
+        "holdOn": "Put on hold",
+        "holdOff": "Take off hold",
+        "delete": "Delete",
+        "deleteCount": "Delete {{count}}",
+        "deleteOne": "Delete the recording {{name}}?",
+        "deleteMany_one": "Delete {{count}} recording?",
+        "deleteMany_other": "Delete {{count}} recordings?",
+        "deleteKept_one": "{{count}} recording was kept. It is on hold or still being made.",
+        "deleteKept_other": "{{count}} recordings were kept. They are on hold or still being made.",
+        "actionFailed": "That didn't work. Try again.",
+        "loadFailed": "Could not load the recordings",
+        "retry": "Try again",
+        "more": "Load more",
+        "empty": "No recordings yet",
+        "emptyHint": "Turn on recording for a host, or start it from the menu of an open session.",
+        "noMatches": "No recordings match"
+      },
+      "type": {
+        "local": "Local terminal",
+        "serial": "Serial"
+      },
+      "player": {
+        "play": "Play",
+        "pause": "Pause",
+        "again": "Play again",
+        "position": "Position",
+        "speed": "Speed",
+        "skipIdle": "Skip idle time",
+        "full": "Full window",
+        "exitFull": "Leave full window",
+        "search": "Find in recording",
+        "found_one": "{{count}} match",
+        "found_other": "{{count}} matches",
+        "foundMore": "First {{count}} matches",
+        "searchFailed": "Search failed",
+        "nextMatch": "Next match",
+        "previousMatch": "Previous match",
+        "copy": "Copy the selection or the screen",
+        "copied": "Copied",
+        "copyLink": "Copy link",
+        "copyLinkAt": "Copy link at {{time}}",
+        "linkCopied": "Link copied",
+        "verify": "Check for changes",
+        "access": "Who opened it",
+        "cutShort": "Cut short",
+        "missing": "This recording doesn't exist, or you can't see it",
+        "failed": "Could not play this recording",
+        "unsupported": "This browser can't play RustDesk video. Open Termix over https in a current browser."
+      },
+      "cut": {
+        "diskFull": "The disk was full",
+        "tooSlow": "The disk was too slow",
+        "failed": "The recording could not be written",
+        "stopped": "Termix stopped",
+        "lost": "The page that recorded it was closed"
+      },
+      "verify": {
+        "ok": "The recording was not changed",
+        "changed": "The recording was changed after it was made",
+        "unknown": "This recording is too old to check",
+        "missing": "The recording file is gone"
+      },
+      "access": {
+        "action": "What",
+        "time": "When",
+        "viewed": "Watched it",
+        "downloaded": "Saved it as a file",
+        "verified": "Checked it for changes",
+        "hold-on": "Put it on hold",
+        "hold-off": "Took it off hold",
+        "nobody": "Nobody opened it yet"
+      },
+      "export": {
+        "title": "Export",
+        "as": "Export as {{format}}",
+        "count": "Export {{count}}",
+        "text": "Text",
+        "timedText": "Text with timestamps",
+        "video": "Video (WebM)",
+        "raw": {
+          "terminal": "Asciicast",
+          "other": "Original file"
+        },
+        "noVideo": "This browser can't make a video",
+        "noVideoHint": "It needs a current browser and Termix opened over https. You can save the original file instead.",
+        "job": "Exporting {{name}}",
+        "jobMany_one": "Exporting {{count}} recording",
+        "jobMany_other": "Exporting {{count}} recordings",
+        "failed": "The export failed",
+        "failedSome_one": "{{count}} recording could not be exported",
+        "failedSome_other": "{{count}} recordings could not be exported"
+      },
+      "permissions": {
+        "view": {
+          "title": "View session recordings",
+          "description": "See and play back your own session recordings."
+        },
+        "audit": {
+          "title": "Audit every session",
+          "description": "See and play back everyone's recordings, see who opened each one and put recordings on hold."
+        }
+      },
+      "settings": {
+        "title": "Session recording",
+        "admin": {
+          "recordAllHosts": {
+            "label": "Record every host",
+            "description": "Record every session, also on hosts that have recording turned off. Users can still stop a recording."
+          },
+          "forceRecording": {
+            "label": "Require recording",
+            "description": "Record every session even when a host has recording turned off. Users can't stop a required recording, and a session that can't be recorded doesn't open.",
+            "off": "Off",
+            "privileged": "On privileged hosts",
+            "all": "On every host"
+          },
+          "recordTypedKeys": {
+            "label": "Record typed keys",
+            "description": "Also keep what people type, on every host. This can include passwords."
+          },
+          "retentionDays": {
+            "label": "Retention (days)",
+            "description": "How long a session recording is kept before it is deleted automatically."
+          },
+          "maxTotalSizeMb": {
+            "label": "Most space used (MB)",
+            "description": "The oldest recordings are deleted when all recordings together are bigger than this. 0 is no limit."
+          },
+          "folder": {
+            "label": "Folder",
+            "description": "Where new recordings are saved. Leave empty to keep them with the Termix data."
+          },
+          "encryptRecordings": {
+            "label": "Encrypt recordings",
+            "description": "Encrypt new recordings on disk. Recordings made before stay as they are."
+          },
+          "alertOnAccess": {
+            "label": "Alert when a recording is opened",
+            "description": "Send an alert to auditors when someone watches or downloads a recording.",
+            "off": "Off",
+            "others": "When it is someone else's session",
+            "all": "Every time"
+          }
+        },
+        "host": {
+          "enable": {
+            "label": "Enable session recording",
+            "description": "Record sessions on this host so you can play them back or download them later."
+          },
+          "recordTypedKeys": {
+            "label": "Record typed keys",
+            "description": "Also keep what is typed on this host. This can include passwords."
+          },
+          "includeOutputTimestamps": {
+            "label": "Timestamps in text downloads",
+            "description": "Download as text puts the time each line was printed at its start, in UTC. Recordings and playback stay the same."
+          }
+        },
+        "alwaysShowActions": {
+          "label": "Always show buttons",
+          "description": "Keep the view, download and delete buttons under each log visible. Turn off to show them only on hover."
+        }
+      }
+    },
+    "proxmox": {
+      "plugin": {
+        "name": "Proxmox",
+        "description": "Import Proxmox VE guests as hosts, start and stop them and open their console."
+      },
+      "guests": {
+        "title": "Guests"
+      },
+      "console": "Console",
+      "noHost": "Open this from a Proxmox host",
+      "searchGuests": "Search guests",
+      "refresh": "Refresh",
+      "retry": "Try again",
+      "loadFailed": "Could not read the guests",
+      "noGuests": "No VMs or containers",
+      "noMatch": "No guests match",
+      "columns": {
+        "name": "Name",
+        "id": "ID",
+        "type": "Type",
+        "state": "State",
+        "node": "Node",
+        "host": "Host"
+      },
+      "type": {
+        "qemu": "VM",
+        "lxc": "Container"
+      },
+      "state": {
+        "running": "Running",
+        "stopped": "Stopped",
+        "paused": "Paused",
+        "suspended": "Suspended",
+        "working": "Working"
+      },
+      "actions": {
+        "console": "Open console",
+        "serial": "Open serial console",
+        "openHost": "Open host",
+        "start": "Start",
+        "shutdown": "Shut down",
+        "reboot": "Reboot",
+        "stop": "Stop now"
+      },
+      "hostMenu": {
+        "start": "Start guest",
+        "stop": "Stop guest"
+      },
+      "confirmStop": {
+        "title": "Stop {{name}} now?",
+        "hint": "This is like pulling the plug. Unsaved work in the guest can be lost."
+      },
+      "import": {
+        "menuItem": "Import from Proxmox",
+        "action": "Import guests"
+      },
+      "job": {
+        "start": "Start {{name}}",
+        "shutdown": "Shut down {{name}}",
+        "reboot": "Reboot {{name}}",
+        "stop": "Stop {{name}}",
+        "failed": "Proxmox did not do it. The server log says why."
+      },
+      "errors": {
+        "connect": "Could not reach the Proxmox host. Check that its SSH login works.",
+        "hostKey": "The Proxmox host's key is not trusted yet, or it changed. Open a terminal to the host once to check it.",
+        "notProxmox": "This host does not run Proxmox VE",
+        "refused": "Proxmox refused. The host's login needs root or sudo.",
+        "unreadable": "Proxmox gave an answer Termix cannot read",
+        "noHost": "The Proxmox host is not in Termix any more",
+        "noAccess": "You need edit access to the Proxmox host",
+        "noGuest": "This guest is not on the Proxmox host any more",
+        "notRunning": "The guest is not running",
+        "needsRoot": "A console needs a root login, or sudo, on the Proxmox host",
+        "noScreen": "Remote Desktop is turned off, so a VM's screen cannot open",
+        "console": "The console did not open. The server log says why.",
+        "closed": "The console closed"
+      },
+      "source": {
+        "name": "Proxmox VE",
+        "node": "node",
+        "host": {
+          "label": "Proxmox host",
+          "hint": "A host in Termix that runs Proxmox VE. The whole cluster is read through it."
+        },
+        "prefixes": {
+          "label": "Preferred networks",
+          "hint": "Used when a guest has more than one address, like 10.0.0., 192.168."
+        }
+      },
+      "permissions": {
+        "guests": {
+          "title": "Manage Proxmox guests",
+          "description": "Start, stop and reboot VMs and containers on Proxmox nodes you can edit."
+        }
+      },
+      "settings": {
+        "host": {
+          "enable": {
+            "label": "Proxmox VE",
+            "description": "This host is a Proxmox node. Adds Guests to its tools."
+          }
+        }
+      }
+    },
+    "session-sharing": {
+      "plugin": {
+        "name": "Session sharing",
+        "description": "Share a live terminal or remote desktop session by link or with a Termix user."
+      },
+      "share": "Share",
+      "watching_one": "{{count}} watching",
+      "watching_other": "{{count}} watching",
+      "sharedWithYou": "Sessions shared with me",
+      "sharedBy": "Shared by {{username}}",
+      "open": "Open",
+      "level": {
+        "read-only": "View only",
+        "read-write": "Control"
+      },
+      "dialog": {
+        "title": "Share session",
+        "description": "They see this session live and nothing else.",
+        "who": "Who",
+        "anyone": "Anyone with the link",
+        "can": "Can",
+        "for": "For",
+        "controlHint": "They can type and click like you.",
+        "minutes_one": "{{count}} minute",
+        "minutes_other": "{{count}} minutes",
+        "hours_one": "{{count}} hour",
+        "hours_other": "{{count}} hours",
+        "days_one": "{{count}} day",
+        "days_other": "{{count}} days",
+        "password": "Password",
+        "optional": "Optional",
+        "passwordShort_one": "Use at least {{count}} character",
+        "passwordShort_other": "Use at least {{count}} characters",
+        "create": "Create link",
+        "shared": "Shared. They find it on their Hosts page.",
+        "failed": "Failed to create share",
+        "link": "Link",
+        "withPassword": "Link with password",
+        "someone": "User",
+        "once": "The link is only shown now.",
+        "copied": "Link copied to clipboard",
+        "copyFailed": "Could not copy the link",
+        "current": "Active shares",
+        "until": "until {{time}}",
+        "end": "End share for {{name}}",
+        "endFailed": "Failed to revoke share"
+      },
+      "guest": {
+        "title": "Shared session",
+        "gone": "This session has ended",
+        "goneHint": "The link is wrong, it expired or the owner ended it.",
+        "endedHint": "It expired or the owner ended it.",
+        "busy": "Too many attempts, please try again shortly",
+        "lost": "The connection dropped",
+        "passwordHint": "This session needs a password.",
+        "passwordWrong": "Wrong password",
+        "join": "Join"
+      },
+      "settings": {
+        "admin": {
+          "globallyEnabled": {
+            "label": "Allow session sharing",
+            "description": "People can share their live sessions by link or with other users. Off ends every share."
+          },
+          "publicUrl": {
+            "label": "Public URL for guest links",
+            "description": "The address guests open, when it differs from the one you use, like a public proxy in front of a server on a VPN. Leave empty to use the current address.",
+            "placeholder": "https://share.example.com"
+          }
+        },
+        "host": {
+          "allowSessionSharing": {
+            "label": "Allow session sharing",
+            "description": "Let live sessions on this host be shared via link or with other users"
+          }
+        }
+      },
+      "permissions": {
+        "use": {
+          "title": "Share sessions",
+          "description": "Share live sessions by link or with other users, and open sessions shared with them."
+        }
+      }
+    },
+    "acme-ssl": {
+      "plugin": {
+        "name": "Automatic certificate",
+        "description": "Gets the Termix HTTPS certificate from Let's Encrypt or any ACME provider and renews it for you."
+      },
+      "permissions": {
+        "manage": {
+          "title": "Manage the automatic certificate",
+          "description": "See the certificate status and request a new certificate now."
+        }
+      },
+      "autoRenew": "Automatic",
+      "upload": "Upload your own",
+      "domain": "Domain or IP address",
+      "email": "Email",
+      "emailHint": "Optional. Only the certificate authority gets it.",
+      "check": "Prove it is yours",
+      "checks": {
+        "http": "Port 80",
+        "cloudflare": "Cloudflare DNS"
+      },
+      "checkHint": {
+        "address": "Port 80 of this address must reach Termix. Certificates for an address last about six days, and Termix renews them every few days.",
+        "http": "Port 80 of the domain must reach Termix from the internet. Behind a reverse proxy that does HTTPS you don't need this.",
+        "cloudflare": "Nothing has to be reachable. Termix adds a DNS record for a moment."
+      },
+      "token": "Cloudflare API token",
+      "tokenHint": "Needs Zone:DNS:Edit for your domain.",
+      "provider": "Certificate authority",
+      "providers": {
+        "letsencrypt": "Let's Encrypt",
+        "staging": "Let's Encrypt (staging)",
+        "custom": "Custom ACME directory"
+      },
+      "stagingHint": "For testing. Browsers don't trust these certificates.",
+      "directory": "ACME directory URL",
+      "get": "Get certificate",
+      "getting": "Getting certificate...",
+      "turnOff": "Turn off",
+      "port": "Termix will then serve HTTPS on port {{port}} and can send browsers there. Make sure that port is open first.",
+      "proxyHasIt": "This page already uses HTTPS, so a reverse proxy likely has a certificate and you don't need one here.",
+      "renews": "Renews {{date}}",
+      "renewsNow": "Renews within the hour",
+      "retry": "Tries again after {{time}}",
+      "uploadStops": "This turns automatic renewal off.",
+      "job": "Certificate for {{domain}}",
+      "loadFailed": "Could not load the certificate settings.",
+      "startFailed": "Could not start the request.",
+      "invalid": {
+        "domain": "Enter a domain name, like termix.example.com. A wildcard needs Cloudflare DNS.",
+        "privateAddress": "This is a private address, which Let's Encrypt can't check. Use a domain, or your own ACME server under Advanced.",
+        "email": "Enter an email address.",
+        "directoryUrl": "Enter an https address.",
+        "cloudflareToken": "A token can't have spaces or special characters.",
+        "challengeType": "Pick one."
+      },
+      "failure": {
+        "unreachable": "Port 80 of {{domain}} could not be reached from the internet. Check the firewall and port forwarding.",
+        "wrongAnswer": "Something other than Termix answered on port 80 of {{domain}}. Check where the domain points.",
+        "noDns": "{{domain}} has no DNS record that leads anywhere.",
+        "dnsCheck": "The DNS record for {{domain}} was not seen. Check that Cloudflare runs the DNS of this domain.",
+        "caa": "A CAA record of {{domain}} does not allow this certificate authority.",
+        "rejected": "The certificate authority does not give certificates for {{domain}}.",
+        "email": "The certificate authority did not accept the email address.",
+        "accountRequired": "This certificate authority needs an account made on its site, which Termix does not support.",
+        "rateLimited": "The certificate authority got too many requests for {{domain}}.",
+        "tooSoon": "Too many requests for this domain lately. Wait, so Let's Encrypt does not lock it out.",
+        "directory": "The certificate authority could not be reached.",
+        "directoryTls": "The certificate of the certificate authority itself is not trusted.",
+        "directoryPrivate": "The certificate authority sent Termix to a private address.",
+        "cloudflare": "Cloudflare could not add the DNS record.",
+        "cloudflareToken": "Cloudflare refused the token. It needs Zone:DNS:Edit for the domain.",
+        "cloudflareZone": "The Cloudflare token can't see {{domain}}.",
+        "dnsPlugin": "The DNS plugin is gone. Pick another way to prove the domain.",
+        "incomplete": "A setting is missing.",
+        "install": "The new certificate could not be saved. The old one is still used.",
+        "notServed": "The new certificate is saved, but not used yet. Restart Termix.",
+        "stopped": "Stopped, because automatic renewal was turned off.",
+        "other": "The request failed."
+      }
+    },
+    "wake-on-lan": {
+      "plugin": {
+        "name": "Wake-on-LAN",
+        "description": "Turn on a host over the network."
+      },
+      "permissions": {
+        "send": {
+          "title": "Wake hosts",
+          "description": "Send a wake packet to hosts they can connect to."
+        }
+      },
+      "wake": "Wake",
+      "sending": "Waking {{name}}",
+      "job": {
+        "title": "Wake {{name}}",
+        "waiting": "Waiting for it to come up",
+        "up": "It is up",
+        "notUp": "It did not come up. Check that Wake-on-LAN is on in its BIOS and that the packet can reach its network."
+      },
+      "errors": {
+        "noMac": "This host has no MAC address",
+        "noAccess": "You need access to this host to wake it",
+        "relayGone": "The host it wakes through is gone, or you have no access to it",
+        "relayFailed": "The host it wakes through could not send the packet",
+        "relayTools": "The host it wakes through needs python3 or perl",
+        "failed": "The wake packet could not be sent"
+      },
+      "form": {
+        "server": "The Termix server",
+        "goneHost": "A host you can't see",
+        "badMac": "Not a MAC address",
+        "badBroadcast": "Not an IPv4 address"
+      },
+      "settings": {
+        "host": {
+          "macAddress": {
+            "label": "MAC address",
+            "description": "Lets Termix wake this host. Filled in on its own when you open a terminal to it."
+          },
+          "broadcastAddress": {
+            "label": "Broadcast address"
+          },
+          "wakeThrough": {
+            "label": "Wake through",
+            "description": "Pick an SSH host on the same network when Termix can't reach that network itself, like from Docker."
+          },
+          "wakeOnConnect": {
+            "label": "Wake before connecting",
+            "description": "When it is off, the terminal and remote desktop wake it and wait."
+          },
+          "port": {
+            "label": "UDP port"
+          }
+        }
+      }
     }
   },
   "jobs": {
@@ -9500,6 +11260,8 @@
       "extracting": "Extracting {{name}}",
       "deleting": "Deleting {{count}} items",
       "trashing": "Moving {{count}} items to trash",
+      "permissions": "Changing permissions in {{name}}",
+      "checksum": "Checksum of {{name}}",
       "copying": "Copying {{name}}",
       "moving": "Moving {{name}}",
       "copyingItems_one": "Copying {{count}} item",
@@ -9516,6 +11278,9 @@
       "hidden": "A job on a host you no longer have",
       "dockerUpdate": "Updating {{name}}",
       "dockerPull": "Pulling {{name}}",
+      "dockerCreate": "Creating {{name}}",
+      "dockerRestore": "Going back on {{name}}",
+      "dockerPrune": "Freeing disk space",
       "stack": {
         "deploy": "Deploying {{name}}",
         "redeploy": "Deploying {{name}} again",
@@ -9533,6 +11298,7 @@
       "hostImport": "Importing hosts",
       "exportHosts": "Preparing a host export",
       "backup": "Backing up hosts",
+      "serverBackup": "Backing up this server",
       "restore": "Restoring hosts",
       "firstSync": "Syncing for the first time",
       "pluginInstall": "Installing a plugin",
@@ -9541,10 +11307,19 @@
     },
     "detail": {
       "deleteFailed": "Some files could not be removed",
+      "changeFailed": "Some items could not be changed",
+      "checksumFailed": "Could not work out the checksum",
       "restarted": "Stopped because Termix restarted",
       "partial_one": "{{count}} item could not be copied",
       "partial_other": "{{count}} items could not be copied",
       "copyFailed": "The copy failed",
+      "backupFailed": "The backup failed. The server log says why",
+      "backupNoSpace": "There is not enough free space for the backup",
+      "backupChecking": "Checking that it opens",
+      "backupCopying": "Copying it to the bucket",
+      "backupCopyFailed": "Saved on the server, but the copy to the bucket failed",
+      "backupSkipped_one": "Done, but {{count}} file could not be read",
+      "backupSkipped_other": "Done, but {{count}} files could not be read",
       "partialLeft": "Stopped. Some copied files are still in the destination",
       "cleaned": "Stopped. Copied files were removed",
       "cleanPartial": "Stopped. Some copied files could not be removed",
@@ -9599,6 +11374,7 @@
     }
   },
   "frame": {
+    "lockApp": "Lock Termix",
     "spaceFree": "{{size}} free",
     "allHosts": "Hosts",
     "overview": "Overview",
@@ -9795,7 +11571,19 @@
     "moreSettings": "Advanced settings",
     "warpgate": "Warpgate bastion",
     "warpgateHint": "Sends the saved password to Warpgate for you, so only its browser approval is left.",
-    "secretManager": "Secret manager"
+    "secretManager": "Secret manager",
+    "customFields": "Custom fields",
+    "customFieldsHint": "Such as rack or owner. Search finds them, and snippets use them as {{example}}",
+    "addCustomField": "Add field",
+    "customFieldName": "Name",
+    "customFieldValue": "Value",
+    "customFieldsProblem": {
+      "list": "Custom fields are not in the right shape",
+      "count": "A host can have up to 30 custom fields",
+      "name": "Every field needs a name of up to 64 characters without { or }",
+      "duplicate": "Two fields have the same name",
+      "value": "A value can have up to 1024 characters on one line"
+    }
   },
   "sharing": {
     "deviceLogin": {
@@ -9818,5 +11606,707 @@
     "customName": "Font name",
     "customPlaceholder": "An installed font, like Fira Sans",
     "monospace": "Monospace"
+  },
+  "hostSources": {
+    "title": "Sources",
+    "add": "Add source",
+    "name": "Name",
+    "type": "Type",
+    "pickType": "Pick a type",
+    "pickHost": "Pick a host",
+    "hosts": "Hosts",
+    "lastSync": "Last sync",
+    "status": "Status",
+    "syncing": "Syncing",
+    "off": "Turned off",
+    "goneCount_one": "{{count}} machine is gone",
+    "goneCount_other": "{{count}} machines are gone",
+    "goneHost": "gone there",
+    "inSync": "In sync",
+    "ok": "Imported",
+    "never": "Not synced yet",
+    "syncNow": "Sync now",
+    "syncFailed": "Could not sync {{name}}",
+    "removeConfirm": "Remove {{name}}?",
+    "removeHint": "Its hosts stay in Termix and stop syncing.",
+    "removeFailed": "Could not remove {{name}}",
+    "loadFailed": "Could not load the sources",
+    "linked": "Sources run on your linked server. Open Termix there to change them.",
+    "none": "No sources yet",
+    "noneHint": "A source adds the machines it finds as hosts and can keep them in sync.",
+    "source": "Source",
+    "editTitle": "Edit {{name}}",
+    "importCount_one": "Import {{count}} machine",
+    "importCount_other": "Import {{count}} machines",
+    "checkFields": "Check the marked field",
+    "checkField": "Check this value",
+    "readFailed": "Could not read the machines",
+    "saveFailed": "Could not save the source",
+    "secretSaved": "Saved. Type a new one to change it.",
+    "found_one": "{{count}} machine found",
+    "found_other": "{{count}} machines found",
+    "machines": "Machines",
+    "read": "Find machines",
+    "readAgain": "Find again",
+    "readHint": "Fill in the source, then find its machines.",
+    "readHintSaved": "Find its machines to import more of them.",
+    "newHosts": "New hosts",
+    "login": "Login",
+    "loginNoneHint": "Each host asks for its login when you connect.",
+    "pickCredential": "Pick a credential",
+    "noCredentials": "You have no saved credentials yet. Add one on the Credentials page.",
+    "folderHint": "Empty uses {{folder}}",
+    "folderHintUnread": "Empty uses a folder named after the source",
+    "placement": {
+      "label": "Group by {{parent}}",
+      "folder": "No, keep them together",
+      "group": "A folder for each",
+      "parent": "Under the host of each"
+    },
+    "sync": "Sync",
+    "keepInSync": "Keep in sync",
+    "keepInSyncHint": "New machines are added, and names and addresses follow the source. Anything you change on a host yourself stays.",
+    "interval": "Check",
+    "everyHours_one": "Every hour",
+    "everyHours_other": "Every {{count}} hours",
+    "everyMinutes_one": "Every minute",
+    "everyMinutes_other": "Every {{count}} minutes",
+    "gone": {
+      "label": "When a machine is gone",
+      "keep": "Keep the host",
+      "tag": "Keep and tag it",
+      "delete": "Delete the host",
+      "deleteHint": "The host, its settings and its history are deleted for good."
+    },
+    "inOther": "In another source",
+    "linkedTo": "Host {{name}}",
+    "willLink": "Links to {{name}}",
+    "leftOut": "Left out before",
+    "noMatch": "Nothing matches",
+    "noMachines": "No machines found",
+    "pickAll": "All machines",
+    "pickedCount": "{{count}} of {{total}} picked",
+    "error": {
+      "typeOff": "This kind of source is turned off",
+      "notAllowed": "You may no longer use this kind of source",
+      "failed": "The sync did not finish. The server log says why."
+    },
+    "job": {
+      "importing": "Import from {{name}}",
+      "syncing": "Sync {{name}}",
+      "partial_one": "{{count}} machine could not be saved. The server log says why.",
+      "partial_other": "{{count}} machines could not be saved. The server log says why.",
+      "doneWaiting": "{{added}} added, {{waiting}} without an address left for the next sync",
+      "doneNotAdded": "{{updated}} updated, {{count}} new not added",
+      "done": "{{added}} added, {{updated}} updated, {{gone}} gone"
+    }
+  },
+  "knownHosts": {
+    "host": "Host",
+    "address": "Address",
+    "keyType": "Key type",
+    "fingerprint": "Fingerprint",
+    "firstTrusted": "First trusted",
+    "lastChanged": "Last changed",
+    "trustedBy": "Trusted by",
+    "unknown": "Unknown",
+    "never": "Never",
+    "dateUnknown": "Date unknown",
+    "notExportable": "(can't export yet)",
+    "copyFingerprint": "Copy fingerprint",
+    "forget": "Forget key",
+    "forgetSelected_one": "Forget {{count}} key",
+    "forgetSelected_other": "Forget {{count}} keys",
+    "forgetOne": "Forget the key for {{name}}?",
+    "forgetMany": "Forget {{count}} keys?",
+    "forgetDescription": "The next connection asks you to check the key again.",
+    "forgotten_one": "Forgot {{count}} key",
+    "forgotten_other": "Forgot {{count}} keys",
+    "refused_one": "{{count}} key could not be forgotten. You may not have edit access, or the host is locked.",
+    "refused_other": "{{count}} keys could not be forgotten. You may not have edit access, or the hosts are locked.",
+    "forgetFailed": "Could not forget the key",
+    "filterAll": "All keys",
+    "filterChanged": "Changed keys",
+    "more": "More",
+    "import": "Import",
+    "export": "Export",
+    "fileTooBig": "The file is larger than 1 MB",
+    "fileEmpty": "The file is empty",
+    "readFailed": "Could not read the file",
+    "nothingToExport": "There are no keys to export",
+    "exportMissing_one": "{{count}} key can't be exported until the next connection",
+    "exportMissing_other": "{{count}} keys can't be exported until the next connection",
+    "exportFailed": "Could not export the keys",
+    "loadFailed": "Could not load known hosts",
+    "noMatch": "No keys match",
+    "none": "No saved keys yet",
+    "noneHint": "A host's key is saved the first time you trust it.",
+    "importTitle": "Import known_hosts",
+    "importSummary": "{{added}} new, {{same}} already saved, {{conflicts}} different",
+    "importCount_one": "Import {{count}} key",
+    "importCount_other": "Import {{count}} keys",
+    "imported": "Added {{added}}, replaced {{replaced}}",
+    "importFailed": "Could not import the file",
+    "importNoMatch": "Nothing in this file matches a saved host",
+    "result": "Result",
+    "inFile": "Key in file",
+    "saved": "Saved key",
+    "statusNew": "New",
+    "statusSame": "Already saved",
+    "statusConflict": "Different, replace",
+    "statusNoAccess": "No edit access",
+    "replaceFor": "Replace the saved key for {{name}}",
+    "revokedHosts": "This file revokes the saved key of: {{names}}",
+    "unmatched_one": "{{count}} line matches no saved host",
+    "unmatched_other": "{{count}} lines match no saved host",
+    "truncated": "The file has too many hashed lines to check them all",
+    "skippedLine": "Line {{line}} skipped: {{reason}}",
+    "skip": {
+      "too_long": "line too long",
+      "invalid": "not a known_hosts line",
+      "bad_key": "the key can't be read",
+      "unsupported_type": "key type not supported",
+      "cert_authority": "certificate authority lines are not supported",
+      "revoked": "revoked key",
+      "pattern": "wildcard names are not supported",
+      "too_many": "too many lines, the rest were not read"
+    }
+  },
+  "connectionDetails": {
+    "title": "Connection details",
+    "server": "Server",
+    "keyExchange": "Key exchange",
+    "cipher": "Cipher",
+    "mac": "MAC",
+    "macInCipher": "Built into the cipher",
+    "hostKey": "Host key",
+    "fingerprint": "Fingerprint",
+    "compression": "Compression",
+    "off": "Off",
+    "signedInWith": "Signed in with",
+    "route": "Route",
+    "direct": "Direct",
+    "hop": "Hop {{number}}",
+    "proxy": "Proxy {{address}}",
+    "provided": "Plugin transport",
+    "none": "No open SSH connection to this host",
+    "openedBy": "Opened by",
+    "openedValue": "{{purpose}}, since {{time}}",
+    "purpose": {
+      "terminal": "Terminal",
+      "files": "Files",
+      "metrics": "Metrics",
+      "tunnel": "Tunnel",
+      "docker": "Docker"
+    },
+    "weak": {
+      "sha1": "weak: uses SHA-1",
+      "md5": "weak: uses MD5",
+      "cbc": "weak: CBC mode",
+      "oldCipher": "weak: old cipher",
+      "smallTag": "weak: short MAC",
+      "dss": "weak: DSA key"
+    },
+    "login": {
+      "password": "Password",
+      "publickey": "Key",
+      "certificate": "Certificate",
+      "agent": "SSH agent",
+      "keyboard": "Keyboard-interactive",
+      "hostbased": "Host based",
+      "none": "No password or key"
+    }
+  },
+  "smartFolders": {
+    "new": "New smart folder",
+    "edit": "Edit smart folder",
+    "delete": "Delete smart folder",
+    "saveAs": "Save as smart folder",
+    "deleteFailed": "Could not delete the smart folder",
+    "deleteConfirm": "Delete the smart folder {{name}}? Its hosts stay."
+  },
+  "bulkEdit": {
+    "menu": "Edit settings"
+  },
+  "hostLink": {
+    "menu": "QR code or link"
+  },
+  "bulkEditForm": {
+    "title_one": "Edit {{count}} host",
+    "title_other": "Edit {{count}} hosts",
+    "keep": "Keep as is",
+    "on": "On",
+    "off": "Off",
+    "done": "Done",
+    "job": "Editing hosts",
+    "failed": "Could not edit the hosts",
+    "nothingYet": "Change a field to start",
+    "willChange_one": "{{count}} host will change",
+    "willChange_other": "{{count}} hosts will change",
+    "skipped_one": "{{count}} host is skipped:",
+    "skipped_other": "{{count}} hosts are skipped:",
+    "andMore": "and {{count}} more",
+    "doneTitle_one": "Changed {{count}} host",
+    "doneTitle_other": "Changed {{count}} hosts",
+    "allSaved": "Every host was saved.",
+    "notSaved_one": "{{count}} host was not saved",
+    "notSaved_other": "{{count}} hosts were not saved",
+    "range": "A whole number from {{min}} to {{max}}",
+    "signIn": "Sign in and address",
+    "credential": "Credential",
+    "credentialHint": "The hosts sign in with this saved credential.",
+    "username": "Username",
+    "port": "SSH port",
+    "direct": "Connect directly",
+    "via": "Through jump hosts",
+    "through": "Through",
+    "pickHost": "Pick a host",
+    "addHop": "Add hop",
+    "terminal": "Terminal",
+    "theme": "Theme",
+    "fontSize": "Font size",
+    "connection": "SSH options",
+    "keepaliveInterval": "Keepalive interval (seconds)",
+    "keepaliveCountMax": "Keepalive retries",
+    "legacy": "Older algorithms",
+    "forwarding": "Agent forwarding",
+    "keyboard": "Keyboard interactive sign in",
+    "statusChecks": "Status checks",
+    "statusCheck": "Check status",
+    "interval": "Check every",
+    "serverInterval": "The server's interval",
+    "customInterval": "A custom interval",
+    "seconds": "Seconds",
+    "reason": {
+      "denied": "you can't edit it",
+      "locked": "managed by a plugin",
+      "owner_only": "only its owner can change this",
+      "self_jump": "it can't jump through itself",
+      "shared_copy": "managed on the server",
+      "failed": "could not be saved"
+    }
+  },
+  "hostLinkDialog": {
+    "title": "Add {{name}} on another device",
+    "description": "Holds the name, address, port, user and tags. No password or key. The other device shows the add host form first.",
+    "opensIn": "Link opens in",
+    "web": "Browser",
+    "app": "Termix app",
+    "link": "Link",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "copyFailed": "Could not copy the link",
+    "qrAlt": "QR code for this host"
+  },
+  "serverBackup": {
+    "what": "One encrypted file with everything on this server: users, hosts, saved passwords, settings, keys, plugins and certificates. Restore it on an empty server to get this one back.",
+    "warning": "Whoever has this file and its passphrase can open every saved password in it. Nobody can reset the passphrase, so keep it somewhere safe.",
+    "passphrase": "Passphrase",
+    "passphraseHint": "At least {{min}} characters. It is saved on this server for scheduled backups, so keep your own copy too.",
+    "passphraseSaved": "Saved. Type to replace it, and keep your own copy too.",
+    "passphraseNeeded": "Set a passphrase for the backups",
+    "passphraseShort": "Use at least {{min}} characters",
+    "passphraseAgain": "Passphrase again",
+    "passphraseMismatch": "The passphrases are not the same",
+    "recordings": "Session recordings",
+    "recordingsHint": "Adds up to {{size}}",
+    "outsideKeys": "Keys set outside Termix",
+    "outsideKeysHint": "{{names}} come from the environment or a key file. Leave this off and you need them again to restore.",
+    "password": "Your password",
+    "passwordNeeded": "Enter your Termix password to go on",
+    "wrongPassword": "Wrong password",
+    "signInAgain": "Sign out and in again, then try once more",
+    "secondFactorNeeded": "Confirm with your second factor first",
+    "tooMany": "Too many tries. Wait a few minutes",
+    "start": "Back up now",
+    "running": "Backing up",
+    "size": "Up to {{size}}",
+    "free": "{{size}} free",
+    "failed": "That did not work",
+    "schedule": "Schedule",
+    "schedules": {
+      "off": "Off",
+      "daily": "Every day",
+      "weekly": "Every Sunday"
+    },
+    "hour": "Time",
+    "zone": "Time zone",
+    "keep": "Keep",
+    "keepHint": "Older backups are deleted, on this server and in the bucket",
+    "keepRange": "Keep between 1 and 365",
+    "s3": "Copy to S3",
+    "s3Hint": "Also put every backup in an S3 compatible bucket",
+    "endpoint": "Endpoint",
+    "endpointHint": "Leave empty for Amazon S3",
+    "region": "Region",
+    "bucket": "Bucket",
+    "folder": "Folder",
+    "folderHint": "Optional",
+    "accessKey": "Access key ID",
+    "secretKey": "Secret access key",
+    "secretSaved": "Saved. Type to replace it.",
+    "secretNeeded": "Enter the secret access key",
+    "pathStyle": "Path style addresses",
+    "pathStyleHint": "Most servers other than Amazon S3 need this",
+    "ca": "CA certificate",
+    "caHint": "For a server with its own certificate authority",
+    "privateHosts": "Allowed private hosts",
+    "privateHostsHint": "Private addresses the bucket may be on, separated by commas",
+    "privateHostsFailed": "Could not save the allowed hosts",
+    "saved": "Backup settings saved",
+    "nextRun": "Next backup {{when}}",
+    "results": "Last results",
+    "noResults": "No backup has run yet",
+    "scheduled": "Scheduled",
+    "byHand": "By hand",
+    "checked": "Made and checked",
+    "copied": "Made, checked and copied to the bucket",
+    "copyFailed": "Copy to the bucket failed",
+    "problem": {
+      "noSpace": "Not enough free space",
+      "damaged": "Did not open, so it was deleted",
+      "notChecked": "Made, but it could not be checked",
+      "interrupted": "The server stopped",
+      "busy": "Another backup was still running",
+      "passphrase": "The saved passphrase could not be read. Set it again",
+      "failed": "Failed. The server log says why"
+    },
+    "destinationProblem": {
+      "endpoint": "The endpoint is an http or https address",
+      "region": "That is not a region name",
+      "bucket": "Enter a bucket name",
+      "accessKey": "Enter the access key",
+      "ca": "The CA certificate is not in PEM form"
+    },
+    "bucketProblem": {
+      "keys": "The access key or secret key was refused",
+      "noBucket": "There is no bucket with that name",
+      "notFound": "That file is not in the bucket",
+      "privateAddress": "The endpoint is a private address. Add it under Allowed private hosts",
+      "blockedAddress": "That endpoint address is not allowed",
+      "certificate": "The certificate of the endpoint is not trusted. Add its CA certificate",
+      "clock": "The storage says the clock of this server is wrong",
+      "unreachable": "The endpoint could not be reached",
+      "refused": "The storage refused the request"
+    },
+    "database": {
+      "type": "Type",
+      "what": "Termix can move everything on this server to another type of database. The old one is not changed.",
+      "stop": "Stop Termix. The command refuses while it runs",
+      "empty": "For PostgreSQL or MySQL, make an empty database and a user who owns it",
+      "run": "In the folder of your compose file, run one of these with the address of the new database. It asks for the password",
+      "settings": "Set the lines it prints and start Termix"
+    },
+    "restoreSteps": {
+      "title": "Restore steps",
+      "install": "Set up a new Termix of the same version or newer, with an empty data folder",
+      "fetch": "If the backup is only in a bucket, download the file first",
+      "choose": "On the first screen choose Restore a backup, pick the file and enter its passphrase",
+      "signIn": "Sign in with an account from the backup"
+    },
+    "busy": "A backup is already being made",
+    "noSpace": "There is not enough free space for the backup",
+    "loadFailed": "Could not load the backups",
+    "list": "Backups on this server",
+    "listHint": "They are in {{folder}} on the server. Download them too, so a broken disk does not take them along.",
+    "none": "No backups yet",
+    "download": "Download",
+    "downloadFailed": "Could not download the backup",
+    "deleteTitle": "Delete this backup?",
+    "deleteText": "The backup of {{when}} is gone for good.",
+    "deleteFailed": "Could not delete the backup",
+    "restore": {
+      "title": "Restore a backup",
+      "text": "Bring a whole server back from a full backup file. The file is checked first, and nothing changes if it is not good.",
+      "file": "Backup file",
+      "choose": "Choose a file",
+      "fileNeeded": "Choose the backup file",
+      "passphrase": "Passphrase",
+      "passphraseNeeded": "Enter the passphrase of the backup",
+      "key": "ENCRYPTION_KEY",
+      "keyHint": "This backup was made without this key. It is in the environment or a key file of the old server.",
+      "start": "Restore",
+      "back": "Back",
+      "uploading": "Uploading the file",
+      "checking": "Checking the file",
+      "restoring": "Putting everything back",
+      "restarting": "Termix starts again with the backup",
+      "slow": "This takes long. If Termix does not come back by itself, start it again by hand.",
+      "done": "The backup is restored. Sign in with an account from it.",
+      "doneDesktop": "The backup is restored.",
+      "signIn": "Sign in",
+      "open": "Open Termix",
+      "undone": "The restored server did not start, so this one is back as it was. The backup was made on {{when}} with version {{version}}. The server log says what went wrong.",
+      "uploadFailed": "The upload stopped. Check the connection and try again.",
+      "error": {
+        "notABackup": "This is not a full Termix backup",
+        "newerFormat": "This backup is from a newer Termix. Update this server first.",
+        "newerVersion": "This backup is from a newer Termix. Update this server first.",
+        "wrongPassphrase": "Wrong passphrase, or the file is damaged",
+        "damaged": "The file is damaged or cut off. Nothing was changed.",
+        "tooBig": "The file holds more than it should. Nothing was changed.",
+        "unsafeContent": "The file holds something that does not belong in a backup. Nothing was changed.",
+        "noSpace": "There is not enough free space on this server",
+        "otherDatabase": "This backup does not fit here. A server backup goes on a server, a desktop backup in the desktop app, and for another type of database the Termix version must be the same.",
+        "keyNeeded": "This backup needs the ENCRYPTION_KEY of the old server",
+        "wrongKey": "This key does not fit the backup. If this server gets ENCRYPTION_KEY from the environment or a key file, set the old key there and restart.",
+        "notEmpty": "This server already has accounts. A backup restores only on a new one.",
+        "busy": "A restore is already running",
+        "tooMany": "Too many tries. Wait a few minutes.",
+        "failed": "The restore did not work. The server log says why."
+      }
+    }
+  },
+  "smartFolderForm": {
+    "description": "A saved filter. It shows in the host list and updates on its own.",
+    "name": "Name",
+    "match": "Show hosts that match",
+    "matchAll": "All rules",
+    "matchAny": "Any rule",
+    "field": "Rule",
+    "addRule": "Add rule",
+    "removeRule": "Remove rule",
+    "addValue": "Add value",
+    "removeValue": "Remove {{value}}",
+    "textPlaceholder": "Name, address or user, comma separated",
+    "fieldName": "Field name",
+    "fieldValue": "Field value",
+    "anyValue": "Any value",
+    "usedWithin": "Opened in the last",
+    "notUsedWithin": "Not opened in the last",
+    "days": "days",
+    "fields": {
+      "tag": "Tag",
+      "status": "Status",
+      "os": "Operating system",
+      "protocol": "Protocol",
+      "auth": "Sign in method",
+      "feature": "Tool",
+      "text": "Text",
+      "customField": "Custom field",
+      "lastUsed": "Last opened"
+    },
+    "saved": "Smart folder saved",
+    "saveFailed": "Could not save the smart folder",
+    "tooMany": "You have the most smart folders allowed"
+  },
+  "credentialChecks": {
+    "generate": "Generate a password",
+    "result": "Generated password",
+    "kind": "Kind",
+    "characters": "Characters",
+    "words": "Words",
+    "length": "Length",
+    "wordCount": "Number of words",
+    "letters": "Letters",
+    "digits": "Digits",
+    "symbols": "Symbols",
+    "noLookAlikes": "No look alike characters",
+    "again": "New",
+    "use": "Use",
+    "copied": "Password copied",
+    "attention": "Attention",
+    "needsAttention": "Needs attention",
+    "needsAttentionCount": "Needs attention ({{count}})",
+    "noneNeedAttention": "Nothing needs attention",
+    "dsa": "DSA key",
+    "dsaHint": "DSA keys are weak and current servers refuse them. Make a new key.",
+    "weakRsa": "Short RSA key",
+    "weakRsaHint": "RSA keys under 2048 bits are too weak. Make a new key.",
+    "sha1Cert": "SHA-1 certificate",
+    "sha1CertHint": "The certificate is signed with SHA-1, which current servers refuse. Ask for a new one.",
+    "reused": "Reused password",
+    "reusedHint_one": "The same password is used on {{count}} of your hosts.",
+    "reusedHint_other": "The same password is used on {{count}} of your hosts.",
+    "due": "Change due",
+    "dueHint": "The reminder date has passed.",
+    "expired": "Certificate ended",
+    "expiredHint": "The certificate has ended. Ask for a new one.",
+    "secretChanged": "Secret changed",
+    "unknown": "Unknown",
+    "certificateEnds": "Ends {{date}}",
+    "certificateEnded": "Ended {{date}}",
+    "certificateNoEnd": "No end date",
+    "certificateEndLabel": "Certificate ends",
+    "reminder": "Reminder",
+    "reminderHint": "Sends an alert when it is time to change the secret, then once a month.",
+    "reminderNone": "None",
+    "reminderDays_one": "Every {{count}} day",
+    "reminderDays_other": "Every {{count}} days",
+    "reminderDate": "On a date",
+    "reminderDateLabel": "Reminder date",
+    "nextReminder": "Due {{date}}",
+    "test": "Test against a host",
+    "testName": "Test {{name}}",
+    "testHost": "Host",
+    "testButton": "Test",
+    "testClose": "Close",
+    "testOk": "Signed in",
+    "testLimited": "Too many tests. Wait a minute and try again.",
+    "testNoHosts": "You have no SSH hosts of your own to test against."
+  },
+  "editConflict": {
+    "title": "Someone else saved this too",
+    "intro": "You both changed the same thing since you opened this. Pick which one to keep. Everything else is already merged.",
+    "yours": "Yours",
+    "theirs": "Theirs",
+    "keepMine": "Keep mine",
+    "takeTheirs": "Take theirs",
+    "keepAllMine": "Keep all mine",
+    "takeAllTheirs": "Take all theirs",
+    "changed": "Changed",
+    "empty": "Empty",
+    "on": "On",
+    "off": "Off",
+    "merged": "Someone else changed this too. Kept from them: {{fields}}"
+  },
+  "trash": {
+    "title": "Trash",
+    "move": "Move to trash",
+    "forGood": "Delete for good",
+    "gone": "This cannot be undone.",
+    "kept_one": "You can restore this from the trash for {{count}} day.",
+    "kept_other": "You can restore this from the trash for {{count}} days.",
+    "userKept_one": "{{username}} can restore this from the trash for {{count}} day.",
+    "userKept_other": "{{username}} can restore this from the trash for {{count}} days.",
+    "undo": "Undo",
+    "deleteHosts_one": "Delete {{count}} host?",
+    "deleteHosts_other": "Delete {{count}} hosts?",
+    "deleteFolder_zero": "Delete \"{{name}}\"?",
+    "deleteFolder_one": "Delete \"{{name}}\" and its {{count}} host?",
+    "deleteFolder_other": "Delete \"{{name}}\" and its {{count}} hosts?",
+    "deletedCredentials_one": "Deleted {{count}} credential",
+    "deletedCredentials_other": "Deleted {{count}} credentials",
+    "restore": "Restore",
+    "restoreSelected": "Restore {{count}}",
+    "restoredOne": "Restored {{name}}",
+    "restored_one": "Restored {{count}} item",
+    "restored_other": "Restored {{count}} items",
+    "restoreFailed_one": "Could not restore {{count}} item",
+    "restoreFailed_other": "Could not restore {{count}} items",
+    "purgeSelected": "Delete {{count}} for good",
+    "purgeOne": "Delete \"{{name}}\" for good?",
+    "purgeMany_one": "Delete {{count}} item for good?",
+    "purgeMany_other": "Delete {{count}} items for good?",
+    "purged_one": "Deleted {{count}} item for good",
+    "purged_other": "Deleted {{count}} items for good",
+    "purgeFailed": "Could not delete from the trash",
+    "empty": "Empty trash",
+    "emptyConfirm": "Delete everything in the trash for good?",
+    "user": "User",
+    "deleted": "Deleted",
+    "deletedBy": "{{date}} by {{name}}",
+    "until": "Kept until",
+    "keptUntil": "Kept until {{date}}",
+    "about_one": "Deleted items stay here for {{count}} day.",
+    "about_other": "Deleted items stay here for {{count}} days.",
+    "off": "The trash is off on this server.",
+    "loadFailed": "Could not load the trash",
+    "noMatch": "Nothing matches",
+    "none": "The trash is empty",
+    "noneHint": {
+      "hosts_one": "Hosts and folders you delete stay here for {{count}} day.",
+      "hosts_other": "Hosts and folders you delete stay here for {{count}} days.",
+      "credentials_one": "Credentials you delete stay here for {{count}} day.",
+      "credentials_other": "Credentials you delete stay here for {{count}} days."
+    },
+    "note": {
+      "parent": "Its parent host is gone, so it is on its own now.",
+      "credential": "The credential it used is gone. Pick a new login for it.",
+      "jump": "A jump host it uses is gone. Pick another one before you connect.",
+      "shares": "Some shares did not come back, because that person or role is gone.",
+      "parts": "Some settings did not come back, because what they belong to is gone.",
+      "folder": "Its folder was gone and is back with it.",
+      "secrets": "Its login did not come back, because this server does not save logins."
+    }
+  },
+  "connectRequest": {
+    "title": "Connect to this address?",
+    "intro": "Something outside Termix asked for this. Nothing is connected yet. Check the address first.",
+    "from": "Came from",
+    "fromLink": "A link in a web page or another app",
+    "fromFile": "The file {{name}}",
+    "passwordIgnored": "The one it came with was ignored",
+    "gateway": "Goes through",
+    "loadBalance": "Load balancing",
+    "program": "Start a program",
+    "programHint": "Runs on the server instead of the desktop. Turn it on only if you know what it is.",
+    "clipboard": "Share clipboard",
+    "drives": "Share your drive",
+    "drivesHint": "Your Termix drive folder, not the disks of this computer.",
+    "printers": "Share printer",
+    "fileAsks": "The file asks for this.",
+    "saved": "Saved hosts with this address",
+    "savedHint": "These connect with their own saved settings.",
+    "connectSaved": "Connect to {{name}}",
+    "save": "Save as host",
+    "protocolOff": "You can't use Remote desktop here, so Termix can't open this."
+  },
+  "networkScan": {
+    "job": {
+      "title": "Scanning {{range}}",
+      "found_one": "{{count}} machine found",
+      "found_other": "{{count}} machines found"
+    },
+    "error": {
+      "invalidRange": "Type an address, a range like 192.168.1.10-50 or a CIDR like 192.168.1.0/24.",
+      "ipv4Only": "Only IPv4 ranges can be scanned.",
+      "tooLarge": "One scan takes at most a /20, which is 4096 addresses.",
+      "blockedRange": "Loopback, link local, metadata and multicast addresses can't be scanned.",
+      "publicRange": "Only private ranges can be scanned. An admin can allow others under Settings, Security.",
+      "invalidPorts": "Type up to 16 ports between 1 and 65535.",
+      "busy": "A scan is already running.",
+      "tooMany": "Too many scans. Try again in a few minutes.",
+      "noAccess": "You can't connect to that host.",
+      "connectFailed": "Could not connect to that SSH host. Open a terminal on it to see why.",
+      "forwardingRefused": "That host does not allow TCP forwarding.",
+      "connectionLost": "The connection to the SSH host was lost.",
+      "failed": "The scan failed."
+    }
+  },
+  "networkScanForm": {
+    "title": "Find on network",
+    "what": "Where to look",
+    "range": "Addresses",
+    "rangeHint": "A CIDR, a range like 192.168.1.10-50 or one address. Private IPv4, at most a /20.",
+    "rangeHintPublic": "A CIDR, a range like 192.168.1.10-50 or one address. IPv4, at most a /20.",
+    "containerHint": "Termix runs in a container, so these may be the container's networks. Type the range of your own network.",
+    "ports": "Ports",
+    "from": "Scan from",
+    "thisServer": "This server",
+    "thisComputer": "This computer",
+    "viaHint": "Connects are forwarded through this host over SSH. Nothing is installed on it.",
+    "scan": "Scan",
+    "stop": "Stop",
+    "found": "Found",
+    "scanning_one": "Scanning, {{percent}}%, {{count}} machine found",
+    "scanning_other": "Scanning, {{percent}}%, {{count}} machines found",
+    "finished_one": "{{count}} machine found",
+    "finished_other": "{{count}} machines found",
+    "stopped_one": "Stopped, {{count}} machine found",
+    "stopped_other": "Stopped, {{count}} machines found",
+    "nothing": "Nothing found",
+    "nothingHint": "No address in the range answered on these ports.",
+    "address": "Address",
+    "name": "Name",
+    "protocols": "Protocols",
+    "banner": "Banner",
+    "saved": "Saved host",
+    "new": "Not saved",
+    "addTitle": "Add as hosts",
+    "folder": "Folder",
+    "credential": "Credential",
+    "credentialHint": "Used for SSH logins. RDP and VNC logins are set on each host.",
+    "noCredential": "None",
+    "username": "Username",
+    "tags": "Tags",
+    "tagsHint": "Separate tags with commas.",
+    "add_one": "Add {{count}} host",
+    "add_other": "Add {{count}} hosts",
+    "added_one": "Added {{count}} host.",
+    "added_other": "Added {{count}} hosts.",
+    "addFailed_one": "{{count}} could not be added.",
+    "addFailed_other": "{{count}} could not be added.",
+    "addError": "Could not add the hosts."
   }
 }

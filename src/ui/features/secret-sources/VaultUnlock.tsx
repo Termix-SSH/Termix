@@ -6,12 +6,8 @@ import { FormActions, FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
 import { LoadingState } from "@/components/loading-state";
 import { PasswordInput } from "@/components/password-input";
-import {
-  errorData,
-  errorMessage,
-  type SecretSource,
-  type VaultSession,
-} from "./types";
+import { errorData, type SecretSource, type VaultSession } from "./types";
+import { apiErrorMessage } from "@/lib/error-message";
 
 type Method = "sso" | "password" | "apikey";
 
@@ -46,7 +42,7 @@ export function VaultUnlock({
         if (live) setSession(data);
       })
       .catch((error) => {
-        if (live) setFailed(errorMessage(error, ""));
+        if (live) setFailed(apiErrorMessage(error, ""));
       });
     return () => {
       live = false;
@@ -70,7 +66,7 @@ export function VaultUnlock({
         setTwoFactor(providers.map(Number));
         toast.message(t("unlock.codeNeeded"));
       } else {
-        toast.error(errorMessage(error, t("unlock.failed")));
+        toast.error(apiErrorMessage(error, t("unlock.failed")));
       }
     } finally {
       setBusy(false);

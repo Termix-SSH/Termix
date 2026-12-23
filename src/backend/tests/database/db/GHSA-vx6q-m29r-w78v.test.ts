@@ -8,12 +8,12 @@ import os from "os";
 import path from "path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   databaseLogger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
 }));
 
 const { DatabaseSaveTrigger } =
-  await import("../../../utils/database-save-trigger.js");
+  await import("../../../database/database-save-trigger.js");
 const { saveSnapshot, writeFileAtomic } =
   await import("../../../database/db/snapshot-save.js");
 

@@ -8,9 +8,9 @@ import * as tar from "tar";
 const fetchMock = vi.hoisted(() => vi.fn());
 const testKey = vi.hoisted(() => ({ value: null as null | object }));
 
-vi.mock("../../utils/safe-outbound-fetch.js", async (importOriginal) => ({
+vi.mock("../../network/safe-outbound-fetch.js", async (importOriginal) => ({
   ...(await importOriginal<
-    typeof import("../../utils/safe-outbound-fetch.js")
+    typeof import("../../network/safe-outbound-fetch.js")
   >()),
   safeOutboundFetch: fetchMock,
 }));
@@ -20,7 +20,7 @@ const proxyMock = vi.hoisted(() => ({
   fetch: vi.fn(),
 }));
 
-vi.mock("../../utils/proxy-agent.js", () => ({
+vi.mock("../../network/proxy-agent.js", () => ({
   getProxyAgent: () => (proxyMock.on ? {} : undefined),
   resolveProxyAgent: async () => (proxyMock.on ? {} : undefined),
   fetchWithProxy: proxyMock.fetch,
@@ -123,7 +123,7 @@ function response(body: string | Buffer, status = 200, headers = {}) {
 function version(overrides: Partial<RegistryVersion> = {}) {
   return {
     version: "1.0.0",
-    api: "1",
+    api: "2",
     url: "https://example.com/p-1.0.0.tmxplug",
     sha256: "a".repeat(64),
     signature: "sig",
@@ -273,7 +273,7 @@ describe("findRelease", () => {
   });
 
   it("picks the newest release this build can run", () => {
-    expect(isApiCompatible("1")).toBe(true);
+    expect(isApiCompatible("1")).toBe(false);
     expect(isApiCompatible("2")).toBe(true);
     expect(isApiCompatible("3")).toBe(false);
     expect(findRelease(index, "docker")?.release.version).toBe("1.1.0");
@@ -289,7 +289,7 @@ describe("findRelease", () => {
 });
 
 describe("engine ranges", () => {
-  const engine = (termix: string, api = "^1.0") => ({ api, termix });
+  const engine = (termix: string, api = "^2.0") => ({ api, termix });
 
   it("reads gated releases into versions and prereleases", () => {
     const index = parseRegistryIndex({
@@ -319,7 +319,7 @@ describe("engine ranges", () => {
     );
     expect(neededTermix(version({ engine: engine(">=26.10.0") }))).toBeNull();
     expect(
-      canRunRelease(version({ engine: engine(">=26.10.0", "^1.99") })),
+      canRunRelease(version({ engine: engine(">=26.10.0", "^2.99") })),
     ).toBe(false);
     expect(canRunRelease(version())).toBe(true);
   });
@@ -524,8 +524,8 @@ describe("private registry hosts", () => {
   it("still blocks a redirect to a private host that is not listed", async () => {
     process.env.TERMIX_PLUGIN_REGISTRY_PRIVATE_HOSTS = "gitlab.lan";
     const actual = await vi.importActual<
-      typeof import("../../utils/safe-outbound-fetch.js")
-    >("../../utils/safe-outbound-fetch.js");
+      typeof import("../../network/safe-outbound-fetch.js")
+    >("../../network/safe-outbound-fetch.js");
     fetchMock
       .mockResolvedValueOnce(
         response("", 302, { location: "https://127.0.0.1/index.json" }),

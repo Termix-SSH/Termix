@@ -27,6 +27,7 @@ export const manifest: PluginManifest = {
     api: "^2.0.0",
   },
   capabilities: [
+    "events:core",
     "hosts:read",
     "credentials:use",
     "ssh:connect",

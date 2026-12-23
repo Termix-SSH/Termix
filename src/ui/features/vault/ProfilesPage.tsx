@@ -12,11 +12,8 @@ import { useConfirm } from "@/components/surface/surface-scope";
 import { Table, type TableColumn } from "@/components/table";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ProfileForm } from "./ProfileForm";
-import {
-  errorMessage,
-  PROFILES_CHANGED_EVENT,
-  type CertificateProfile,
-} from "./types";
+import { PROFILES_CHANGED_EVENT, type CertificateProfile } from "./types";
+import { apiErrorMessage } from "@/lib/error-message";
 import { useProfiles } from "./use-profiles";
 
 const DOCS_URL = "https://docs.termix.site/plugins/vault";
@@ -41,7 +38,7 @@ export function ProfilesPage({ onBack }: { onBack: () => void }) {
       toast.success(t("profiles.saved"));
       changed();
     } catch (error) {
-      toast.error(errorMessage(error, t("profiles.saveFailed")));
+      toast.error(apiErrorMessage(error, t("profiles.saveFailed")));
     }
   };
 
@@ -56,7 +53,7 @@ export function ProfilesPage({ onBack }: { onBack: () => void }) {
       toast.success(t("profiles.deleted"));
       changed();
     } catch (error) {
-      toast.error(errorMessage(error, t("profiles.deleteFailed")));
+      toast.error(apiErrorMessage(error, t("profiles.deleteFailed")));
     }
   };
 

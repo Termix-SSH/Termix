@@ -1,18 +1,20 @@
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import type { SnippetRepository } from "./repository.js";
+import { sortSnippets, getAccessibleSnippet } from "./route-helpers.js";
+import { actor, logError } from "../shared/requests.js";
 import {
-  actor,
-  sortSnippets,
-  logError,
-  isNonEmptyString,
-  getAccessibleSnippet,
-} from "./route-helpers.js";
+  changedFields,
+  editConflict,
+  snippetEditVersion,
+  withEditLock,
+} from "../../edits/edit-version.js";
+import { isNonEmptyString } from "../../utils/values.js";
 
 export function registerEntriesRoutes(
   router: Router,
   repo: SnippetRepository,
-  ctx: PluginContext,
+  ctx: FeatureContext,
 ): void {
   /**
    * @openapi
@@ -32,7 +34,7 @@ export function registerEntriesRoutes(
       const userId = actor(ctx);
       try {
         const allSnippets = await repo.listSnippetsForExport(userId);
-        const allFolders = await repo.listFoldersForExport(userId);
+        const allFolders = await repo.listFolders(userId);
 
         res.json({
           snippets: allSnippets.map((s) => ({
@@ -153,7 +155,11 @@ export function registerEntriesRoutes(
 
         const visible = new Map<number, Record<string, unknown>>();
         for (const snippet of owned) {
-          visible.set(snippet.id, { ...snippet, isShared: false });
+          visible.set(snippet.id, {
+            ...snippet,
+            isShared: false,
+            editVersion: await snippetEditVersion(snippet),
+          });
         }
         for (const snippet of shared) {
           if (visible.has(snippet.id)) continue;
@@ -243,7 +249,7 @@ export function registerEntriesRoutes(
         const result = await getAccessibleSnippet(repo, snippetId, userId);
         if (!result)
           return res.status(404).json({ error: "Snippet not found" });
-        res.json(result);
+        res.json({ ...result, editVersion: await snippetEditVersion(result) });
       } catch (err) {
         logError(ctx, "Failed to fetch snippet", err, "snippet_get_failed");
         res.status(500).json({ error: "Failed to fetch snippet" });
@@ -353,6 +359,8 @@ export function registerEntriesRoutes(
    *         description: Invalid request.
    *       404:
    *         description: Snippet not found.
+   *       409:
+   *         description: The snippet changed since editVersion was read. The answer has code EDIT_CONFLICT, the changed field names and the current snippet.
    */
   router.put(
     "/:id",
@@ -365,14 +373,29 @@ export function registerEntriesRoutes(
       if (!id) return res.status(400).json({ error: "Invalid request" });
 
       try {
-        const result = await repo.updateSnippet(
-          userId,
-          parseInt(id, 10),
-          req.body ?? {},
-        );
+        const snippetId = parseInt(id, 10);
+        const body = req.body ?? {};
+        const result = await withEditLock(`snippet:${snippetId}`, async () => {
+          if (body.editVersion !== undefined) {
+            const stored = await repo.findOwnedById(userId, snippetId);
+            if (!stored) return null;
+            const editVersion = await snippetEditVersion(stored);
+            const changed = changedFields(body.editVersion, editVersion);
+            if (changed)
+              return { changed, current: { ...stored, editVersion } };
+          }
+          return repo.updateSnippet(userId, snippetId, body);
+        });
         if (!result)
           return res.status(404).json({ error: "Snippet not found" });
-        res.json(result.updated);
+        if ("changed" in result)
+          return res
+            .status(409)
+            .json(editConflict(result.changed, result.current));
+        res.json({
+          ...result.updated,
+          editVersion: await snippetEditVersion(result.updated),
+        });
       } catch (err) {
         logError(ctx, "Failed to update snippet", err, "snippet_update_failed");
         res.status(500).json({ error: "Failed to update snippet" });

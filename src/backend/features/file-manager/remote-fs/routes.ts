@@ -1,20 +1,33 @@
 import { isUtf8 } from "node:buffer";
 import { PassThrough, Readable } from "node:stream";
 import type { Express, Request, Response } from "express";
-import Busboy from "busboy";
-import type { PluginContext } from "../../../plugins/sdk/backend.js";
+import type { PluginProtocolTarget } from "../../../plugins/sdk/backend.js";
 import { detectBinary, getMimeType } from "../utils.js";
 import { contentDisposition } from "../download-routes.js";
+import {
+  receiveUpload,
+  type StreamedFile,
+} from "../../../http/streamed-upload.js";
 import { typedAddress } from "../../../hosts/typed-address.js";
+import { RemoteStopError } from "./limits.js";
+import { openRemote } from "./remote.js";
 import {
   joinPath,
   message,
   parentOf,
   type RemoteFs,
+  type RemoteLogin,
   type RemoteProtocol,
 } from "./types.js";
+import type { FeatureContext } from "../../types.js";
+import { followBySize } from "../follow.js";
+import { allowedOnHost } from "../host-access.js";
+import { cleanRoot, searchByWalking, searchProblem } from "../search.js";
+import { HostTasks } from "../tasks.js";
+import { isRecord } from "../../../utils/values.js";
 
 const IDLE_MS = 30 * 60 * 1000;
+const FOLLOW_INTERVAL_MS = 3000;
 const MAX_READ_BYTES = 10 * 1024 * 1024;
 
 interface Session {
@@ -32,8 +45,9 @@ interface Session {
  */
 export function registerRemoteRoutes<S>(
   app: Express,
-  ctx: PluginContext,
+  ctx: FeatureContext,
   protocol: RemoteProtocol<S>,
+  tasks: HostTasks = new HostTasks(),
 ): void {
   const at = (path: string) => `/${protocol.id}${path}`;
   const label = protocol.label;
@@ -148,6 +162,8 @@ export function registerRemoteRoutes<S>(
    *       200: { description: Connected. }
    *       400: { description: Missing or invalid parameters, or a Quick Connect address that may not be reached. }
    *       401: { description: Authentication required. }
+   *       422: { description: Refused by a limit in Termix, or the server took too long. The error says which. }
+   *       502: { description: The server refused the connection or the login. }
    */
   app.post(at("/connect"), async (req, res) => {
     const userId = ctx.currentActor();
@@ -193,9 +209,9 @@ export function registerRemoteRoutes<S>(
     let fs: RemoteFs;
     try {
       const settings = await protocol.readSettings(ctx, Number(hostId));
-      fs = await protocol.connect(target, settings);
-    } catch {
-      return res.status(502).json({});
+      fs = await openRemote(protocol.id, loginOf(target), settings);
+    } catch (error) {
+      return refuse(res, error, 502);
     }
 
     sessions[sessionId] = {
@@ -268,9 +284,9 @@ export function registerRemoteRoutes<S>(
         validPort ? port : null,
         bare,
       );
-      fs = await protocol.connect(target, settings);
-    } catch {
-      return res.status(502).json({});
+      fs = await openRemote(protocol.id, loginOf(target), settings);
+    } catch (error) {
+      return refuse(res, error, 502);
     }
     sessions[sessionId] = {
       fs,
@@ -334,8 +350,8 @@ export function registerRemoteRoutes<S>(
         return { path: dir, files: await fs.list(dir) };
       });
       res.json(files);
-    } catch {
-      res.status(500).json({});
+    } catch (error) {
+      refuse(res, error);
     }
   });
 
@@ -353,9 +369,88 @@ export function registerRemoteRoutes<S>(
         return path;
       });
       res.json({ resolvedPath: resolved });
-    } catch {
-      res.status(500).json({});
+    } catch (error) {
+      refuse(res, error);
     }
+  });
+
+  /**
+   * @openapi
+   * /plugin-api/file-manager/{protocol}/search:
+   *   post:
+   *     summary: Search names over FTP, WebDAV or SMB
+   *     description: Lists one folder after another, since these protocols run no commands. Results are read with tasks/poll. Needs view access on a shared host.
+   *     tags: [File Manager]
+   *     parameters:
+   *       - { in: path, name: protocol, required: true, schema: { type: string } }
+   *     responses:
+   *       200: { description: The id of the search task. }
+   *       400: { description: Bad session, folder or search text. }
+   *       403: { description: Session or host access denied. }
+   */
+  app.post(at("/search"), async (req, res) => {
+    const found = owned(req, res);
+    if (!found) return;
+    const { session, sessionId, userId } = found;
+    if (!(await allowedOnHost(ctx, session.hostId, "view", res))) return;
+    const problem = searchProblem({ ...req.body, mode: "names" });
+    if (problem) return res.status(400).json({ error: problem });
+    const taskId = tasks.start(userId, sessionId, (task) =>
+      searchByWalking(
+        task,
+        async (folder) => {
+          touch(sessionId);
+          return run(session, (fs) => fs.list(folder));
+        },
+        cleanRoot(req.body.path),
+        req.body.query,
+      ),
+    );
+    res.json({ taskId });
+  });
+
+  /**
+   * @openapi
+   * /plugin-api/file-manager/{protocol}/follow:
+   *   post:
+   *     summary: Follow a growing file over FTP, WebDAV or SMB
+   *     description: Reads what was added each time the size changes. New text is read with tasks/poll. Needs view access on a shared host.
+   *     tags: [File Manager]
+   *     parameters:
+   *       - { in: path, name: protocol, required: true, schema: { type: string } }
+   *     responses:
+   *       200: { description: The id of the follow task. }
+   *       400: { description: Bad session or path. }
+   *       403: { description: Session or host access denied. }
+   */
+  app.post(at("/follow"), async (req, res) => {
+    const found = owned(req, res);
+    if (!found) return;
+    const { session, sessionId, userId } = found;
+    if (!(await allowedOnHost(ctx, session.hostId, "view", res))) return;
+    const file = req.body?.path;
+    if (typeof file !== "string" || !file || file.includes("\0")) {
+      return res.status(400).json({ error: "File path is required" });
+    }
+    const taskId = tasks.start(userId, sessionId, (task) =>
+      followBySize(
+        task,
+        {
+          size: () => run(session, (fs) => fs.size(file)),
+          read: async (start, end) => {
+            touch(sessionId);
+            if (end <= start) return Buffer.alloc(0);
+            const chunks: Buffer[] = [];
+            const sink = new PassThrough();
+            sink.on("data", (chunk: Buffer) => chunks.push(chunk));
+            await run(session, (fs) => fs.downloadTo(sink, file, start));
+            return Buffer.concat(chunks);
+          },
+        },
+        FOLLOW_INTERVAL_MS,
+      ),
+    );
+    res.json({ taskId });
   });
 
   app.get(at("/identifySymlink"), (_req, res) => {
@@ -399,7 +494,7 @@ export function registerRemoteRoutes<S>(
       const text = message(error, "Could not read file");
       if (/550|404|not found|no such/i.test(text))
         res.status(404).json({ error: text });
-      else res.status(500).json({});
+      else refuse(res, error);
     }
   });
 
@@ -422,8 +517,8 @@ export function registerRemoteRoutes<S>(
         Buffer.from(content, encoding === "base64" ? "base64" : "utf8"),
       );
       res.json({ message: "File written successfully", path });
-    } catch {
-      res.status(500).json({});
+    } catch (error) {
+      refuse(res, error);
     }
   });
 
@@ -443,8 +538,8 @@ export function registerRemoteRoutes<S>(
         message: "File created successfully",
         path: joinPath(path, fileName),
       });
-    } catch {
-      res.status(500).json({});
+    } catch (error) {
+      refuse(res, error);
     }
   });
 
@@ -460,8 +555,8 @@ export function registerRemoteRoutes<S>(
       const full = joinPath(path, folderName);
       await run(found.session, (fs) => fs.mkdir(full));
       res.json({ message: "Folder created successfully", path: full });
-    } catch {
-      res.status(500).json({});
+    } catch (error) {
+      refuse(res, error);
     }
   });
 
@@ -473,8 +568,8 @@ export function registerRemoteRoutes<S>(
     try {
       await run(found.session, (fs) => fs.remove(path, isDirectory === true));
       res.json({ message: "Item deleted successfully", path });
-    } catch {
-      res.status(500).json({});
+    } catch (error) {
+      refuse(res, error);
     }
   });
 
@@ -534,8 +629,8 @@ export function registerRemoteRoutes<S>(
     try {
       await run(found.session, (fs) => fs.rename(oldPath, newPath));
       res.json({ message: "Item renamed successfully", oldPath, newPath });
-    } catch {
-      res.status(500).json({});
+    } catch (error) {
+      refuse(res, error);
     }
   }
 
@@ -573,8 +668,8 @@ export function registerRemoteRoutes<S>(
         mimeType: getMimeType(fileName),
         path,
       });
-    } catch {
-      res.status(500).json({});
+    } catch (error) {
+      refuse(res, error);
     }
   });
 
@@ -622,7 +717,7 @@ export function registerRemoteRoutes<S>(
       });
     } catch (error) {
       if (!res.headersSent) {
-        res.status(500).json({});
+        refuse(res, error);
       } else {
         res.destroy();
         close(found.sessionId);
@@ -643,7 +738,7 @@ export function registerRemoteRoutes<S>(
         .status(400)
         .json({ error: "Expected multipart/form-data request" });
     }
-    const fields: Record<string, string> = {};
+    let activeSession = "";
     let handled = false;
     let failed = false;
     const fail = (status: number, error: string) => {
@@ -651,13 +746,12 @@ export function registerRemoteRoutes<S>(
       failed = true;
       res.status(status).json(status >= 500 ? {} : { error });
     };
-    const bb = Busboy({ headers: req.headers, defParamCharset: "utf8" });
-    bb.on("field", (name, value) => {
-      fields[name] = value;
-    });
-    bb.on("file", (_name, stream, info) => {
+    const onFile = (
+      { name: sentName, stream }: StreamedFile,
+      field: (name: string) => string,
+    ) => {
       handled = true;
-      const sessionId = fields.sessionId;
+      const sessionId = field("sessionId");
       const session = sessions[sessionId];
       if (!session?.isConnected || session.userId !== userId) {
         stream.resume();
@@ -668,12 +762,10 @@ export function registerRemoteRoutes<S>(
             : `${label} connection not established`,
         );
       }
+      activeSession = sessionId;
       touch(sessionId);
-      const dir = fields.path || "/";
-      const name = (fields.fileName || info.filename || "").replace(
-        /[\\/]/g,
-        "",
-      );
+      const dir = field("path") || "/";
+      const name = (field("fileName") || sentName).replace(/[\\/]/g, "");
       if (!name) {
         stream.resume();
         return fail(400, "File name is required");
@@ -684,21 +776,37 @@ export function registerRemoteRoutes<S>(
           if (!failed)
             res.json({ message: "File uploaded successfully", path: remote });
         },
-        (error) => fail(500, message(error, "Upload failed")),
+        (error) =>
+          error instanceof RemoteStopError
+            ? fail(422, error.message)
+            : fail(500, message(error, "Upload failed")),
       );
+    };
+    req.on("aborted", () => close(activeSession));
+    receiveUpload(req, res, onFile, (error) => {
+      if (error) fail(400, message(error, "Upload failed"));
+      else if (!handled) fail(400, "No file was sent");
     });
-    bb.on("close", () => {
-      if (!handled) fail(400, "No file was sent");
-    });
-    bb.on("error", (error) => fail(400, message(error, "Upload failed")));
-    req.on("aborted", () => {
-      const session = sessions[fields.sessionId];
-      if (session && session.userId === userId) close(fields.sessionId);
-    });
-    req.pipe(bb);
   });
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === "object" && !Array.isArray(value);
+/**
+ * Says why it failed only in our own words (a limit, a server that took too
+ * long). What a server or library said stays out of the answer.
+ */
+function refuse(res: Response, error: unknown, status: 500 | 502 = 500) {
+  if (error instanceof RemoteStopError) {
+    return res.status(422).json({ error: error.message });
+  }
+  return res.status(status).json({});
+}
+
+function loginOf(target: PluginProtocolTarget): RemoteLogin {
+  const { authType, username, password } = target.auth;
+  const none = authType === "none";
+  return {
+    host: target.host.ip,
+    username: none ? "" : (username ?? ""),
+    password: none ? "" : (password ?? ""),
+  };
 }

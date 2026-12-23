@@ -1,3 +1,5 @@
+import { formatBytes } from "@/lib/format";
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { useEffect, useState } from "react";
 import {
   getPluginProcesses,
@@ -24,17 +26,17 @@ export function usePluginMemory(enabled: boolean): PluginProcessReport | null {
         },
       );
     void load();
-    const timer = setInterval(() => void load(), REFRESH_MS);
+    const stopPolling = runVisibleInterval(() => void load(), REFRESH_MS);
     return () => {
       cancelled = true;
-      clearInterval(timer);
+      stopPolling();
     };
   }, [enabled]);
   return report;
 }
 
 export function formatMb(mb: number): string {
-  return mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${Math.round(mb)} MB`;
+  return formatBytes(mb * 1024 * 1024);
 }
 
 /** Plugins the next Termix release would turn off, read once when shown. */

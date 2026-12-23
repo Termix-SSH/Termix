@@ -1,102 +1,32 @@
 import type { PerformanceSamples } from "./widgets/performance-collector.js";
 import type { PluginHostStatus } from "../../plugins/sdk/backend.js";
 import type { CpuSamples } from "./widgets/cpu-collector.js";
+import { FactStore } from "./widgets/facts.js";
 import { createNetworkSamples } from "./widgets/network-collector.js";
-import { ConcurrentLimiter } from "../shared/limiter.js";
+import { ConcurrentLimiter } from "../../utils/limiter.js";
+import { ExpiringMap } from "../../utils/expiring-map.js";
+import { withTimeout } from "../../utils/with-timeout.js";
 
+const REQUEST_TIMEOUT_MS = 60_000;
+
+/** One request per host at a time, each with a minute to answer. */
 class RequestQueue {
-  private queues = new Map<number, Array<() => Promise<unknown>>>();
-  private processing = new Set<number>();
-  private requestTimeout = 60000;
+  private readonly lines = new Map<number, ConcurrentLimiter>();
 
-  async queueRequest<T>(hostId: number, request: () => Promise<T>): Promise<T> {
-    return new Promise<T>((resolve, reject) => {
-      const wrappedRequest = async () => {
-        try {
-          const result = await Promise.race<T>([
-            request(),
-            new Promise<never>((_, rej) =>
-              setTimeout(
-                () =>
-                  rej(
-                    new Error(
-                      `Request timeout after ${this.requestTimeout}ms for host ${hostId}`,
-                    ),
-                  ),
-                this.requestTimeout,
-              ),
-            ),
-          ]);
-          resolve(result);
-        } catch (error) {
-          reject(error);
-        }
-      };
-
-      const queue = this.queues.get(hostId) || [];
-      queue.push(wrappedRequest);
-      this.queues.set(hostId, queue);
-      this.processQueue(hostId);
-    });
+  queueRequest<T>(hostId: number, request: () => Promise<T>): Promise<T> {
+    let line = this.lines.get(hostId);
+    if (!line) this.lines.set(hostId, (line = new ConcurrentLimiter(1)));
+    return line.run(() =>
+      withTimeout(
+        request(),
+        REQUEST_TIMEOUT_MS,
+        `Request timeout after ${REQUEST_TIMEOUT_MS}ms for host ${hostId}`,
+      ),
+    );
   }
 
-  private async processQueue(hostId: number): Promise<void> {
-    if (this.processing.has(hostId)) return;
-
-    this.processing.add(hostId);
-    const queue = this.queues.get(hostId) || [];
-
-    while (queue.length > 0) {
-      const request = queue.shift();
-      if (request) {
-        try {
-          await request();
-        } catch {
-          // expected
-        }
-      }
-    }
-
-    this.processing.delete(hostId);
-    const currentQueue = this.queues.get(hostId);
-    if (currentQueue && currentQueue.length > 0) {
-      this.processQueue(hostId);
-    }
-  }
-}
-
-interface CachedMetrics {
-  data: unknown;
-  timestamp: number;
-  hostId: number;
-}
-
-class MetricsCache {
-  private cache = new Map<number, CachedMetrics>();
-  private ttl = 30000;
-
-  get(hostId: number): unknown | null {
-    const cached = this.cache.get(hostId);
-    if (cached && Date.now() - cached.timestamp < this.ttl) {
-      return cached.data;
-    }
-    return null;
-  }
-
-  set(hostId: number, data: unknown): void {
-    this.cache.set(hostId, {
-      data,
-      timestamp: Date.now(),
-      hostId,
-    });
-  }
-
-  clear(hostId?: number): void {
-    if (hostId) {
-      this.cache.delete(hostId);
-    } else {
-      this.cache.clear();
-    }
+  forget(hostId: number): void {
+    this.lines.delete(hostId);
   }
 }
 
@@ -297,37 +227,27 @@ export function metricsConcurrencyFor(
 
 /** Short-lived host snapshots for polling, avoids decrypting host rows every tick. */
 export class HostPollCache<THost extends { id: number } = { id: number }> {
-  private cache = new Map<
-    number,
-    { host: THost; userId: string; expiresAt: number }
-  >();
+  private readonly cache: ExpiringMap<{ host: THost; userId: string }, number>;
 
-  constructor(private readonly ttlMs = 30_000) {}
+  constructor(ttlMs = 30_000) {
+    this.cache = new ExpiringMap(ttlMs);
+  }
 
   get(hostId: number, userId: string): THost | null {
     const entry = this.cache.get(hostId);
     if (!entry) return null;
-    if (entry.userId !== userId || Date.now() >= entry.expiresAt) {
-      this.cache.delete(hostId);
-      return null;
-    }
-    return entry.host;
+    if (entry.userId === userId) return entry.host;
+    this.cache.delete(hostId);
+    return null;
   }
 
   set(hostId: number, userId: string, host: THost): void {
-    this.cache.set(hostId, {
-      host,
-      userId,
-      expiresAt: Date.now() + this.ttlMs,
-    });
+    this.cache.set(hostId, { host, userId });
   }
 
   invalidate(hostId?: number): void {
-    if (hostId === undefined) {
-      this.cache.clear();
-      return;
-    }
-    this.cache.delete(hostId);
+    if (hostId === undefined) this.cache.clear();
+    else this.cache.delete(hostId);
   }
 }
 
@@ -342,7 +262,6 @@ export function canStartInitialMetrics(
   return hasViewers && status !== "offline";
 }
 
-/** Everything one activation of the plugin polls with. */
 /** The last CPU and network sample per host, for rates between polls. */
 function createRateSamples() {
   const uptimes = new Map<number, number>();
@@ -353,11 +272,14 @@ function createRateSamples() {
     cpu,
     performance,
     network,
-    observeUptime(hostId: number, seconds: number | null) {
-      if (seconds === null || !Number.isFinite(seconds)) return;
+    /** Drops the samples of a host that restarted, and says so. */
+    observeUptime(hostId: number, seconds: number | null): boolean {
+      if (seconds === null || !Number.isFinite(seconds)) return false;
       const previous = uptimes.get(hostId);
-      if (previous !== undefined && seconds < previous) this.clear(hostId);
+      const restarted = previous !== undefined && seconds < previous;
+      if (restarted) this.clear(hostId);
       uptimes.set(hostId, seconds);
+      return restarted;
     },
     clear(hostId?: number) {
       if (hostId === undefined) {
@@ -377,16 +299,17 @@ function createRateSamples() {
   };
 }
 
+/** Everything one activation of the plugin polls with. */
 export function createMetricsState() {
   return {
     rateSamples: createRateSamples(),
+    facts: new FactStore(),
     /** SSH metrics execs are expensive; resized with the fleet. */
     metricsLimiter: new ConcurrentLimiter(5),
     /** Viewer registration is bursty; admit only two first samples at a time. */
     initialLimiter: new ConcurrentLimiter(2),
     hostCache: new HostPollCache(30_000),
     requestQueue: new RequestQueue(),
-    metricsCache: new MetricsCache(),
     authFailures: new AuthFailureTracker(),
     backoff: new PollingBackoff(),
   };

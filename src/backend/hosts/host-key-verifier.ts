@@ -1,7 +1,7 @@
 import { pluginEvents, TOPICS } from "../plugins/events.js";
 import type { WebSocket } from "ws";
 import { createCurrentHostResolutionRepository } from "../database/repositories/factory.js";
-import { sshLogger } from "../utils/logger.js";
+import { sshLogger } from "../logging/logger.js";
 import {
   HOST_KEY_MESSAGES,
   hostKeyTrustOnFirstUse,
@@ -65,6 +65,11 @@ const mismatchedKeys = new Set<number>();
 
 export function hasHostKeyMismatch(hostId: number): boolean {
   return mismatchedKeys.has(hostId);
+}
+
+/** The stored key was removed or replaced by hand. */
+export function clearHostKeyMismatch(hostId: number): void {
+  mismatchedKeys.delete(hostId);
 }
 
 export class SSHHostKeyVerifier {
@@ -140,26 +145,24 @@ export class SSHHostKeyVerifier {
           }
           if (!hostId && ws) {
             const accepted = seen
-              ? await this.promptUserForChangedKey(
-                  ws,
+              ? await this.askUser(ws, {
+                  scenario: "changed",
                   ip,
                   port,
-                  undefined,
                   fingerprint,
-                  seen.fingerprint,
+                  oldFingerprint: seen.fingerprint,
                   keyType,
-                  seen.keyType,
+                  oldKeyType: seen.keyType,
                   algorithm,
-                )
-              : await this.promptUserForNewKey(
-                  ws,
+                })
+              : await this.askUser(ws, {
+                  scenario: "new",
                   ip,
                   port,
-                  undefined,
                   fingerprint,
                   keyType,
                   algorithm,
-                );
+                });
             if (accepted)
               rememberQuickConnectKey(seenKey, fingerprint, keyType);
             sshLogger.info(
@@ -226,15 +229,14 @@ export class SSHHostKeyVerifier {
               verify(false);
               return;
             }
-            const accepted = await this.promptUserForNewKey(
-              ws,
+            const accepted = await this.askUser(ws, {
+              scenario: "new",
               ip,
               port,
-              undefined,
               fingerprint,
               keyType,
               algorithm,
-            );
+            });
             sshLogger.warn(
               accepted
                 ? "Key for a host missing from the database accepted for this session only"
@@ -269,7 +271,13 @@ export class SSHHostKeyVerifier {
                 refuse(verify, "HOST_KEY_UNVERIFIED");
                 return;
               }
-              await this.storeHostKey(hostId, fingerprint, keyType, algorithm);
+              await this.storeHostKey(
+                hostId,
+                fingerprint,
+                keyType,
+                algorithm,
+                null,
+              );
               await this.auditFirstUse(hostId, host.name, userId, fingerprint);
               sshLogger.warn("Host key pinned on first use", {
                 operation: "host_key_stored",
@@ -285,18 +293,24 @@ export class SSHHostKeyVerifier {
               return;
             }
 
-            const accepted = await this.promptUserForNewKey(
-              ws,
+            const accepted = await this.askUser(ws, {
+              scenario: "new",
               ip,
               port,
-              host.name || undefined,
+              hostname: host.name || undefined,
               fingerprint,
               keyType,
               algorithm,
-            );
+            });
 
             if (accepted) {
-              await this.storeHostKey(hostId, fingerprint, keyType, algorithm);
+              await this.storeHostKey(
+                hostId,
+                fingerprint,
+                keyType,
+                algorithm,
+                userId,
+              );
               sshLogger.info("New host key accepted by user and stored", {
                 operation: "host_key_stored",
                 hostId,
@@ -361,6 +375,11 @@ export class SSHHostKeyVerifier {
             userId,
             changeCount: host.hostKeyChangedCount || 0,
           });
+          pluginEvents.emit(TOPICS.hostKeyChanged, {
+            hostId,
+            oldFingerprint: host.hostKeyFingerprint,
+            newFingerprint: fingerprint,
+          });
 
           if (!ws) {
             sshLogger.error(
@@ -377,17 +396,17 @@ export class SSHHostKeyVerifier {
             return;
           }
 
-          const accepted = await this.promptUserForChangedKey(
-            ws,
+          const accepted = await this.askUser(ws, {
+            scenario: "changed",
             ip,
             port,
-            host.name || undefined,
+            hostname: host.name || undefined,
             fingerprint,
-            host.hostKeyFingerprint,
+            oldFingerprint: host.hostKeyFingerprint,
             keyType,
-            host.hostKeyType || "unknown",
+            oldKeyType: host.hostKeyType || "unknown",
             algorithm,
-          );
+          });
 
           if (accepted) {
             await this.updateHostKey(
@@ -396,6 +415,7 @@ export class SSHHostKeyVerifier {
               keyType,
               algorithm,
               host.hostKeyChangedCount || 0,
+              userId,
             );
             mismatchedKeys.delete(hostId);
             sshLogger.warn("Changed host key accepted by user", {
@@ -440,7 +460,7 @@ export class SSHHostKeyVerifier {
     fingerprint: string,
   ): Promise<void> {
     try {
-      const audit = await import("../utils/audit-logger.js");
+      const audit = await import("../audit/audit-logger.js");
       const username = await audit.getAuditUsername(userId).catch(() => userId);
       await audit.logAudit({
         userId,
@@ -462,12 +482,14 @@ export class SSHHostKeyVerifier {
     fingerprint: string,
     keyType: string,
     algorithm: string,
+    trustedBy: string | null,
   ): Promise<void> {
     await createCurrentHostResolutionRepository().storeHostKey(
       hostId,
       fingerprint,
       keyType,
       algorithm,
+      trustedBy,
     );
     // Pollers that stopped on an untrusted key start again.
     pluginEvents.emit(TOPICS.hostKeyUpdated, { hostId });
@@ -479,6 +501,7 @@ export class SSHHostKeyVerifier {
     keyType: string,
     algorithm: string,
     currentChangeCount: number,
+    trustedBy: string,
   ): Promise<void> {
     await createCurrentHostResolutionRepository().updateHostKey(
       hostId,
@@ -486,19 +509,20 @@ export class SSHHostKeyVerifier {
       keyType,
       algorithm,
       currentChangeCount,
+      trustedBy,
     );
     pluginEvents.emit(TOPICS.hostKeyUpdated, { hostId });
   }
 
-  private static async promptUserForNewKey(
+  /** Asks over the terminal's socket. No answer in time counts as a no. */
+  private static askUser(
     ws: WebSocket,
-    ip: string,
-    port: number,
-    hostname: string | undefined,
-    fingerprint: string,
-    keyType: string,
-    algorithm: string,
+    question: HostKeyVerificationData,
   ): Promise<boolean> {
+    const { scenario, ip, port, fingerprint } = question;
+    const changed = scenario === "changed";
+    const label = `(${scenario} key)`;
+
     return new Promise<boolean>((resolve) => {
       if (typeof ws.readyState === "number" && ws.readyState !== ws.OPEN) {
         resolve(false);
@@ -517,42 +541,39 @@ export class SSHHostKeyVerifier {
 
       const closeHandler = () => {
         sshLogger.warn(
-          "WebSocket closed during host key verification (new key)",
-          {
-            operation: "host_key_ws_closed",
-            ip,
-            port,
-          },
+          `WebSocket closed during host key verification ${label}`,
+          { operation: "host_key_ws_closed", ip, port },
         );
         finish(false);
       };
 
-      const timeout = setTimeout(() => {
-        sshLogger.warn("Host key verification timeout (new key)", {
-          operation: "host_key_timeout",
-          ip,
-          port,
-        });
-        finish(false);
-      }, 60000);
+      const timeout = setTimeout(
+        () => {
+          sshLogger.warn(`Host key verification timeout ${label}`, {
+            operation: "host_key_timeout",
+            ip,
+            port,
+          });
+          finish(false);
+        },
+        changed ? 120000 : 60000,
+      );
 
       const messageHandler = (data: Buffer) => {
         try {
           const message = JSON.parse(data.toString());
-
-          if (message.type === "host_key_verification_response") {
-            const response = message.data as VerificationResponse | undefined;
-            if (!response) return;
-            if (
-              (response.fingerprint !== undefined &&
-                response.fingerprint !== fingerprint) ||
-              (response.ip !== undefined && response.ip !== ip) ||
-              (response.port !== undefined && response.port !== port)
-            ) {
-              return;
-            }
-            finish(response.action === "accept");
+          if (message.type !== "host_key_verification_response") return;
+          const response = message.data as VerificationResponse | undefined;
+          if (!response) return;
+          if (
+            (response.fingerprint !== undefined &&
+              response.fingerprint !== fingerprint) ||
+            (response.ip !== undefined && response.ip !== ip) ||
+            (response.port !== undefined && response.port !== port)
+          ) {
+            return;
           }
+          finish(response.action === "accept");
         } catch (error) {
           sshLogger.error(
             "Error parsing host key verification response",
@@ -564,135 +585,21 @@ export class SSHHostKeyVerifier {
       ws.on("message", messageHandler);
       ws.once("close", closeHandler);
 
-      const verificationData: HostKeyVerificationData = {
-        scenario: "new",
-        ip,
-        port,
-        hostname,
-        fingerprint,
-        keyType,
-        algorithm,
-      };
-
       try {
         ws.send(
           JSON.stringify({
-            type: "host_key_verification_required",
-            data: verificationData,
+            type: changed
+              ? "host_key_changed"
+              : "host_key_verification_required",
+            data: question,
           }),
         );
       } catch (error) {
-        sshLogger.error("Failed to send host key verification prompt", error, {
-          operation: "host_key_prompt_send_failed",
-          ip,
-          port,
-        });
-        finish(false);
-      }
-    });
-  }
-
-  private static async promptUserForChangedKey(
-    ws: WebSocket,
-    ip: string,
-    port: number,
-    hostname: string | undefined,
-    fingerprint: string,
-    oldFingerprint: string,
-    keyType: string,
-    oldKeyType: string,
-    algorithm: string,
-  ): Promise<boolean> {
-    return new Promise<boolean>((resolve) => {
-      if (typeof ws.readyState === "number" && ws.readyState !== ws.OPEN) {
-        resolve(false);
-        return;
-      }
-
-      let settled = false;
-      const finish = (accepted: boolean) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timeout);
-        ws.removeListener("message", messageHandler);
-        ws.removeListener("close", closeHandler);
-        resolve(accepted);
-      };
-
-      const closeHandler = () => {
-        sshLogger.warn(
-          "WebSocket closed during host key verification (changed key)",
-          {
-            operation: "host_key_ws_closed",
-            ip,
-            port,
-          },
+        sshLogger.error(
+          `Failed to send host key verification prompt ${label}`,
+          error,
+          { operation: "host_key_prompt_send_failed", ip, port },
         );
-        finish(false);
-      };
-
-      const timeout = setTimeout(() => {
-        sshLogger.error("Host key verification timeout (changed key)", {
-          operation: "host_key_timeout",
-          ip,
-          port,
-        });
-        finish(false);
-      }, 120000);
-
-      const messageHandler = (data: Buffer) => {
-        try {
-          const message = JSON.parse(data.toString());
-
-          if (message.type === "host_key_verification_response") {
-            const response = message.data as VerificationResponse | undefined;
-            if (!response) return;
-            if (
-              (response.fingerprint !== undefined &&
-                response.fingerprint !== fingerprint) ||
-              (response.ip !== undefined && response.ip !== ip) ||
-              (response.port !== undefined && response.port !== port)
-            ) {
-              return;
-            }
-            finish(response.action === "accept");
-          }
-        } catch (error) {
-          sshLogger.error(
-            "Error parsing host key verification response",
-            error,
-          );
-        }
-      };
-
-      ws.on("message", messageHandler);
-      ws.once("close", closeHandler);
-
-      const verificationData: HostKeyVerificationData = {
-        scenario: "changed",
-        ip,
-        port,
-        hostname,
-        fingerprint,
-        oldFingerprint,
-        keyType,
-        oldKeyType,
-        algorithm,
-      };
-
-      try {
-        ws.send(
-          JSON.stringify({
-            type: "host_key_changed",
-            data: verificationData,
-          }),
-        );
-      } catch (error) {
-        sshLogger.error("Failed to send host key changed prompt", error, {
-          operation: "host_key_prompt_send_failed",
-          ip,
-          port,
-        });
         finish(false);
       }
     });

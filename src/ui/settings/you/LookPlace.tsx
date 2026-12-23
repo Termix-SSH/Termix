@@ -6,7 +6,7 @@ import { applyFontSize, normalizeFontSize, FONT_SIZES } from "@/lib/theme";
 import { changeAppLanguage, normalizeLanguageCode } from "@/i18n/i18n";
 import { LANGUAGES } from "@/i18n/languages";
 import type { FontSizeId } from "@/types/ui-types";
-import { useHostSidebarPreferences } from "@/features/classic-layout/sidebar/tree/hooks/useHostSidebarPreferences";
+import { useHostSidebarPreferences } from "@/sidebar/tree/hooks/useHostSidebarPreferences";
 import { ThemeSettings, ServerThemeSettings } from "./ThemeSettings";
 import { Branding } from "./Branding";
 import { CommunityThemes } from "./CommunityThemes";

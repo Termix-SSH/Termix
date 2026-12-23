@@ -94,12 +94,24 @@ describe("check-ui-drift", () => {
         "flex h-row w-sidebar gap-2 p-3 px-6 text-small font-strong rounded-control inset-x-0 grid-cols-[auto_1fr] w-1/2 text-fg-dim max-h-[60vh] min-w-(--radix-popover-trigger-width)",
       ),
       "src/ui/components/pane.tsx": screen("line-t bg-content border-0"),
-      "src/ui/plugin-host/icons.ts": `import { icons } from "lucide-react";\n`,
+      "src/ui/plugin-host/frames/host-icons.ts": `import { icons } from "lucide-react";\n`,
       "src/ui/theme/tokens.ts": `export const a = "#1e1f22 4px";\n`,
       "src/ui/x/data.ts": `if (kind === "shadow" || kind === "border") go();\nconst corner = "bottom-right";\nconst lang = "pt-BR";\nconst html = '<p class="py-3">';\n`,
       "src/ui/x/notes.ts": `// transition-colors and #fff in a comment\n/* p-5 */\nconst url = "https://x.test/#abc";\n`,
     });
     expect(found).toEqual({});
+  });
+
+  it("keeps Lucide to the files that load plugin icons", () => {
+    const lucide = `import { X } from "lucide-react";\n`;
+    const found = rulesIn({
+      "src/ui/plugin-frame/frame-icons.ts": lucide,
+      "src/ui/plugin-host/scope.tsx": lucide,
+      "src/ui/plugin-host/PluginViewPlaceholder.tsx": lucide,
+    });
+    expect(found).toEqual({
+      "src/ui/plugin-host/PluginViewPlaceholder.tsx": ["lucide"],
+    });
   });
 
   it("only lets the spinner move", () => {

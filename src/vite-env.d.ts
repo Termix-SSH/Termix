@@ -13,6 +13,11 @@ declare module "virtual:termix-en" {
   export default strings;
 }
 
+declare module "virtual:termix-en-part/*" {
+  const strings: Record<string, unknown>;
+  export default strings;
+}
+
 declare module "virtual:termix-en-features" {
   const files: Record<
     string,

@@ -33,7 +33,7 @@ const MOBILE_ENTRIES = [
 ];
 
 /** Builds a bundle that runs in a browser against core's shared modules. */
-async function buildBrowserBundle(entry, outfile, outDir) {
+export async function buildBrowserBundle(entry, outfile, outDir) {
   await esbuild.build({
     entryPoints: [entry],
     outfile,

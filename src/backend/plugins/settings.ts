@@ -28,8 +28,8 @@ import type { PluginSettingsScope } from "../database/repositories/plugin-settin
 import {
   decryptSystemSecret,
   encryptSystemSecret,
-} from "../utils/system-secret-crypto.js";
-import { pluginLogger } from "../utils/logger.js";
+} from "../crypto/system-secret-crypto.js";
+import { pluginLogger } from "../logging/logger.js";
 
 export type { PluginSettingsScope };
 

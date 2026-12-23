@@ -5,8 +5,9 @@ import {
   verifySSHBrowserSignIn,
   verifySSHTOTP,
 } from "./api/ssh-file-operations-api";
+import type { SSHConnectionError } from "./file-manager-types.ts";
 import { filesSessionId } from "./host-settings";
-import { getErrorMessage } from "./lib/error-message";
+import { getErrorMessage } from "@/lib/error-message";
 import type { useFilesSession } from "./useFilesSession";
 import type { useFilesState } from "./useFilesState";
 
@@ -38,6 +39,7 @@ export function useFilesLogin(
     setBrowserSignInLabel,
     setAuthDialogReason,
     setShowPassphraseDialog,
+    setAskFactor,
   } = stateActions;
   const {
     connectRetryRef,
@@ -230,6 +232,10 @@ export function useFilesLogin(
         reportConnectedListingError(dirError, currentPath);
       }
     } catch (error: unknown) {
+      if ((error as SSHConnectionError).asksForFactor) {
+        setAskFactor(true);
+        return;
+      }
       setAuthDialogReason("auth_failed");
       setShowAuthDialog(true);
       toast.error(
@@ -319,6 +325,10 @@ export function useFilesLogin(
         reportConnectedListingError(dirError, currentPath);
       }
     } catch (error: unknown) {
+      if ((error as SSHConnectionError).asksForFactor) {
+        setAskFactor(true);
+        return;
+      }
       setShowPassphraseDialog(true);
       toast.error(t("fileManager.incorrectPassphrase"));
     } finally {

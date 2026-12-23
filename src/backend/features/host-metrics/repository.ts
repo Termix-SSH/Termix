@@ -5,13 +5,14 @@ import {
   desc,
   eq,
   getTableName,
+  gt,
   gte,
   lt,
   lte,
   notInArray,
+  type SQL,
 } from "drizzle-orm";
 import { int, longtext, mysqlTable, varchar } from "drizzle-orm/mysql-core";
-import type { PluginDatabase } from "../../plugins/sdk/backend.js";
 import { KEY_LENGTH } from "../../plugins/sdk/db.js";
 import { MAX_TEMPLATES } from "../../../types/host-metrics/layout-templates.js";
 import {
@@ -21,13 +22,7 @@ import {
   hostMetricsPreferences,
   layoutTemplates,
 } from "./tables.js";
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-// ctx.db.define hands tables back untyped, and the drizzle handle is the
-// server's own. Typed at this module's edge instead.
-type Table = any;
-type Drizzle = any;
-/* eslint-enable @typescript-eslint/no-explicit-any */
+import type { FeatureDatabase, FeatureTable } from "../types.js";
 
 interface HealthResultInput {
   checkId: string;
@@ -77,13 +72,35 @@ export interface MetricsHistoryRow {
   netTxBytes: number | null;
 }
 
+/** Columns every table kept per user and host has. */
+interface Saved {
+  id: number;
+  userId: string;
+  hostId: number;
+  createdAt: string;
+  updatedAt: string;
+}
+type LayoutRow = Saved & { layout: string; syncId: string | null };
+type ChecksRow = Saved & HealthChecksRow;
+type HealthRow = HealthHistoryRow & Pick<Saved, "id" | "userId" | "hostId">;
+type SampleRow = MetricsHistoryRow & Pick<Saved, "id" | "hostId">;
+type TemplateRow = LayoutTemplateRow & {
+  userId: string;
+  syncId: string | null;
+};
+
+/** What the MySQL driver has instead of RETURNING. */
+interface MySqlInsertedId {
+  $returningId(): Promise<Array<{ id: number }>>;
+}
+
 /** Timestamps are text in `YYYY-MM-DD HH:MM:SS` UTC, which sorts in time order. */
 export function sqlTimestamp(date: Date): string {
   return date.toISOString().slice(0, 19).replace("T", " ");
 }
 
-export type HostMetricsRepository = Awaited<
-  ReturnType<typeof createHostMetricsRepository>
+export type HostMetricsRepository = ReturnType<
+  typeof createHostMetricsRepository
 >;
 
 /**
@@ -93,44 +110,47 @@ const SAMPLE_GAP_MS = 55_000;
 const PRUNE_GAP_MS = 10 * 60_000;
 const HISTORY_PERSIST_GAP_MS = 5 * 60_000;
 
-export async function createHostMetricsRepository(db: PluginDatabase) {
+export function createHostMetricsRepository(db: FeatureDatabase) {
   const sampleTimes = new Map<number, { written: number; pruned: number }>();
   let lastHistoryPersist = 0;
-  const preferences: Table = await db.define(hostMetricsPreferences);
-  const checks: Table = await db.define(hostHealthChecks);
-  const health: Table = await db.define(hostHealthHistory);
-  const history: Table = await db.define(hostMetricsHistory);
-  const definedTemplates: Table = await db.define(layoutTemplates);
-  // The SDK returns sqlite-core tables; MySQL $returningId needs native autoIncrement metadata.
-  const templates: Table =
+  const preferences = db.define<LayoutRow>(hostMetricsPreferences);
+  const checks = db.define<ChecksRow>(hostHealthChecks);
+  const health = db.define<HealthRow>(hostHealthHistory);
+  const history = db.define<SampleRow>(hostMetricsHistory);
+  const definedTemplates = db.define<TemplateRow>(layoutTemplates);
+  // define returns sqlite-core tables; MySQL $returningId needs native autoIncrement metadata.
+  const templates =
     db.dialect === "mysql"
-      ? mysqlTable(getTableName(definedTemplates), {
+      ? (mysqlTable(getTableName(definedTemplates), {
           id: int("id").primaryKey().autoincrement(),
           userId: varchar("user_id", { length: KEY_LENGTH }).notNull(),
           name: varchar("name", { length: 100 }).notNull(),
           layout: longtext("layout").notNull(),
-        })
+        }) as unknown as typeof definedTemplates)
       : definedTemplates;
   // shortcut: cap serialization is per backend instance; use DB locking before multi-process writers.
   const templateCreates = new Map<string, Promise<LayoutTemplateRow | null>>();
-  const client = () => db.client<Drizzle>();
-  async function findOne(table: Table, userId: string, hostId: number) {
-    const drizzle = await client();
+  async function findOne<Row extends Saved>(
+    table: FeatureTable<Row>,
+    userId: string,
+    hostId: number,
+  ) {
+    const drizzle = db.client();
     const rows = await drizzle
       .select()
       .from(table)
       .where(and(eq(table.userId, userId), eq(table.hostId, hostId)))
       .limit(1);
-    return rows[0] ?? null;
+    return (rows[0] as Row | undefined) ?? null;
   }
 
   async function upsert(
-    table: Table,
+    table: FeatureTable<Saved>,
     userId: string,
     hostId: number,
-    values: Record<string, unknown>,
+    values: Partial<LayoutRow & ChecksRow>,
   ) {
-    const drizzle = await client();
+    const drizzle = db.client();
     const now = sqlTimestamp(new Date());
     const existing = await findOne(table, userId, hostId);
     if (existing) {
@@ -148,6 +168,25 @@ export async function createHostMetricsRepository(db: PluginDatabase) {
       });
     }
     await db.persist();
+  }
+
+  async function readChecks(where?: SQL): Promise<HealthChecksRow[]> {
+    const rows = await db
+      .client()
+      .select({
+        userId: checks.userId,
+        hostId: checks.hostId,
+        checks: checks.checks,
+        intervalSeconds: checks.intervalSeconds,
+      })
+      .from(checks)
+      .where(where);
+    return rows.map((row) => ({
+      userId: String(row.userId),
+      hostId: Number(row.hostId),
+      checks: String(row.checks ?? ""),
+      intervalSeconds: Number(row.intervalSeconds) || 0,
+    }));
   }
 
   return {
@@ -182,12 +221,12 @@ export async function createHostMetricsRepository(db: PluginDatabase) {
     async listUserLayouts(
       userId: string,
     ): Promise<Array<{ hostId: number; layout: string }>> {
-      const drizzle = await client();
+      const drizzle = db.client();
       const rows = await drizzle
         .select({ hostId: preferences.hostId, layout: preferences.layout })
         .from(preferences)
         .where(eq(preferences.userId, userId));
-      return rows.map((row: Record<string, unknown>) => ({
+      return rows.map((row) => ({
         hostId: Number(row.hostId),
         layout: String(row.layout ?? ""),
       }));
@@ -199,7 +238,7 @@ export async function createHostMetricsRepository(db: PluginDatabase) {
       rows: MetricsHistoryRow[],
     ): Promise<number> {
       if (rows.length === 0) return 0;
-      const drizzle = await client();
+      const drizzle = db.client();
       const times = rows.map((row) => row.ts).sort();
       const have = new Set<string>(
         (
@@ -213,7 +252,7 @@ export async function createHostMetricsRepository(db: PluginDatabase) {
                 lte(history.ts, times[times.length - 1]),
               ),
             )
-        ).map((row: { ts: string }) => row.ts),
+        ).map((row) => row.ts),
       );
       const fresh = rows.filter((row) => !have.has(row.ts));
       for (let i = 0; i < fresh.length; i += 200) {
@@ -232,16 +271,14 @@ export async function createHostMetricsRepository(db: PluginDatabase) {
       rows: HealthHistoryRow[],
     ): Promise<number> {
       if (rows.length === 0) return 0;
-      const drizzle = await client();
+      const drizzle = db.client();
       const have = new Set<string>(
         (
           await drizzle
             .select({ ts: health.ts, checkId: health.checkId })
             .from(health)
             .where(and(eq(health.userId, userId), eq(health.hostId, hostId)))
-        ).map(
-          (row: { ts: string; checkId: string }) => `${row.checkId}|${row.ts}`,
-        ),
+        ).map((row) => `${row.checkId}|${row.ts}`),
       );
       const fresh = rows.filter((row) => !have.has(`${row.checkId}|${row.ts}`));
       for (let i = 0; i < fresh.length; i += 200) {
@@ -256,7 +293,7 @@ export async function createHostMetricsRepository(db: PluginDatabase) {
     },
 
     async listTemplates(userId: string): Promise<LayoutTemplateRow[]> {
-      const drizzle = await client();
+      const drizzle = db.client();
       return drizzle
         .select({
           id: templates.id,
@@ -272,7 +309,7 @@ export async function createHostMetricsRepository(db: PluginDatabase) {
       userId: string,
       id: number,
     ): Promise<LayoutTemplateRow | null> {
-      const drizzle = await client();
+      const drizzle = db.client();
       const rows = await drizzle
         .select({
           id: templates.id,
@@ -292,7 +329,7 @@ export async function createHostMetricsRepository(db: PluginDatabase) {
       const pending = (templateCreates.get(userId) ?? Promise.resolve())
         .catch(() => {})
         .then(async () => {
-          const drizzle = await client();
+          const drizzle = db.client();
           const [total] = await drizzle
             .select({ value: count() })
             .from(templates)
@@ -302,7 +339,7 @@ export async function createHostMetricsRepository(db: PluginDatabase) {
             .insert(templates)
             .values({ userId, ...values });
           const [row] = await (db.dialect === "mysql"
-            ? insert.$returningId()
+            ? (insert as unknown as MySqlInsertedId).$returningId()
             : insert.returning({ id: templates.id }));
           await db.persist();
           return { id: Number(row.id), ...values };
@@ -317,7 +354,7 @@ export async function createHostMetricsRepository(db: PluginDatabase) {
     },
 
     async deleteTemplate(userId: string, id: number): Promise<void> {
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle
         .delete(templates)
         .where(and(eq(templates.userId, userId), eq(templates.id, id)));
@@ -325,43 +362,10 @@ export async function createHostMetricsRepository(db: PluginDatabase) {
     },
 
     /** One user's saved sets of checks, for the dashboard summary. */
-    async listUserChecks(userId: string): Promise<HealthChecksRow[]> {
-      const drizzle = await client();
-      const rows = await drizzle
-        .select({
-          userId: checks.userId,
-          hostId: checks.hostId,
-          checks: checks.checks,
-          intervalSeconds: checks.intervalSeconds,
-        })
-        .from(checks)
-        .where(eq(checks.userId, userId));
-      return rows.map((row: Record<string, unknown>) => ({
-        userId: String(row.userId),
-        hostId: Number(row.hostId),
-        checks: String(row.checks ?? ""),
-        intervalSeconds: Number(row.intervalSeconds) || 0,
-      }));
-    },
+    listUserChecks: (userId: string) => readChecks(eq(checks.userId, userId)),
 
     /** Every saved set of checks, for the scheduler. */
-    async listAllChecks(): Promise<HealthChecksRow[]> {
-      const drizzle = await client();
-      const rows = await drizzle
-        .select({
-          userId: checks.userId,
-          hostId: checks.hostId,
-          checks: checks.checks,
-          intervalSeconds: checks.intervalSeconds,
-        })
-        .from(checks);
-      return rows.map((row: Record<string, unknown>) => ({
-        userId: String(row.userId),
-        hostId: Number(row.hostId),
-        checks: String(row.checks ?? ""),
-        intervalSeconds: Number(row.intervalSeconds) || 0,
-      }));
-    },
+    listAllChecks: () => readChecks(),
 
     /** Adds results and keeps only the newest `keep` rows for the host. */
     async recordHealth(
@@ -371,7 +375,7 @@ export async function createHostMetricsRepository(db: PluginDatabase) {
       keep: number,
     ): Promise<void> {
       if (results.length === 0) return;
-      const drizzle = await client();
+      const drizzle = db.client();
       const ts = sqlTimestamp(new Date());
       await drizzle
         .insert(health)
@@ -389,7 +393,7 @@ export async function createHostMetricsRepository(db: PluginDatabase) {
               scope,
               notInArray(
                 health.id,
-                retained.map((row: { id: number }) => row.id),
+                retained.map((row) => row.id),
               ),
             )
           : scope,
@@ -402,17 +406,17 @@ export async function createHostMetricsRepository(db: PluginDatabase) {
       hostId: number,
       limit: number,
     ): Promise<HealthHistoryRow[]> {
-      const drizzle = await client();
+      const drizzle = db.client();
       const rows = await drizzle
         .select()
         .from(health)
         .where(and(eq(health.userId, userId), eq(health.hostId, hostId)))
         .orderBy(desc(health.ts), desc(health.id))
         .limit(limit);
-      return rows.map((row: Record<string, unknown>) => ({
+      return rows.map((row) => ({
         checkId: row.checkId as string,
         ts: row.ts as string,
-        ok: row.ok === true || row.ok === 1,
+        ok: Boolean(row.ok),
         latencyMs: (row.latencyMs as number | null) ?? null,
         detail: (row.detail as string | null) ?? null,
       }));
@@ -420,8 +424,7 @@ export async function createHostMetricsRepository(db: PluginDatabase) {
 
     /**
      * Keeps at most one sample a minute per host and drops the ones past the
-     * retention. On SQLite every save rewrites the whole database, so history
-     * must stay small and must not cause a save for each sample.
+     * retention, so history stays small.
      */
     async recordSample(
       input: MetricsHistoryInput,
@@ -430,7 +433,7 @@ export async function createHostMetricsRepository(db: PluginDatabase) {
       const nowMs = Date.now();
       const last = sampleTimes.get(input.hostId);
       if (last && nowMs - last.written < SAMPLE_GAP_MS) return;
-      const drizzle = await client();
+      const drizzle = db.client();
       const now = new Date(nowMs);
       await drizzle.insert(history).values({ ...input, ts: sqlTimestamp(now) });
       const entry = last ?? { written: nowMs, pruned: 0 };
@@ -454,12 +457,17 @@ export async function createHostMetricsRepository(db: PluginDatabase) {
       }
     },
 
+    /** The host is gone, and its samples went with it. */
+    forgetHost(hostId: number): void {
+      sampleTimes.delete(hostId);
+    },
+
     async listSamples(
       hostId: number,
       fromTs: string,
       toTs: string,
     ): Promise<MetricsHistoryRow[]> {
-      const drizzle = await client();
+      const drizzle = db.client();
       return drizzle
         .select({
           ts: history.ts,
@@ -479,6 +487,61 @@ export async function createHostMetricsRepository(db: PluginDatabase) {
           ),
         )
         .orderBy(asc(history.ts));
+    },
+
+    /** The next `limit` samples after `after`, for the CSV export. */
+    async pageSamples(
+      hostId: number,
+      fromTs: string,
+      toTs: string,
+      after: string,
+      limit: number,
+    ): Promise<MetricsHistoryRow[]> {
+      return db
+        .client()
+        .select({
+          ts: history.ts,
+          cpuPercent: history.cpuPercent,
+          memPercent: history.memPercent,
+          swapPercent: history.swapPercent,
+          diskPercent: history.diskPercent,
+          netRxBytes: history.netRxBytes,
+          netTxBytes: history.netTxBytes,
+        })
+        .from(history)
+        .where(
+          and(
+            eq(history.hostId, hostId),
+            gte(history.ts, fromTs),
+            lte(history.ts, toTs),
+            gt(history.ts, after),
+          ),
+        )
+        .orderBy(asc(history.ts))
+        .limit(limit);
+    },
+
+    /** One column over a range, which is all a comparison reads. */
+    async listValues(
+      hostId: number,
+      column: Exclude<keyof MetricsHistoryRow, "ts">,
+      fromTs: string,
+      toTs: string,
+    ): Promise<Array<{ ts: string; value: number | null }>> {
+      return db
+        .client()
+        .select({ ts: history.ts, value: history[column] })
+        .from(history)
+        .where(
+          and(
+            eq(history.hostId, hostId),
+            gte(history.ts, fromTs),
+            lte(history.ts, toTs),
+          ),
+        )
+        .orderBy(asc(history.ts)) as Promise<
+        Array<{ ts: string; value: number | null }>
+      >;
     },
   };
 }

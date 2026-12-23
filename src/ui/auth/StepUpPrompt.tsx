@@ -1,8 +1,10 @@
 /* eslint-disable react-refresh/only-export-components */
+import { createListeners } from "@/lib/listeners";
 import {
   useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -16,6 +18,7 @@ import {
   type SecondFactorRef,
 } from "@/api/auth-methods-api";
 import { pluginKey } from "@/lib/plugin-i18n";
+import { getConnectedRemoteApi } from "@/lib/remote-server-api";
 import {
   canDrawSecondFactor,
   PluginSecondFactorView,
@@ -38,10 +41,10 @@ type Pending = { resolve: (ok: boolean) => void };
 let pending: Pending | null = null;
 let promise: Promise<boolean> | null = null;
 let mounted = 0;
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 function emit() {
-  for (const listener of listeners) listener();
+  listeners.emit();
 }
 
 /** True once the person proved a factor, false when they gave up. */
@@ -66,10 +69,7 @@ function settle(ok: boolean) {
 
 function usePending(): boolean {
   return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
+    listeners.subscribe,
     () => pending !== null,
     () => false,
   );
@@ -80,30 +80,42 @@ function errorText(error: unknown, fallback: string): string {
   return typeof message === "string" && message ? message : fallback;
 }
 
-function StepUpCard() {
+/** Open connect checks, which one proven factor answers all at once. */
+const connectChecks = new Set<() => void>();
+
+/**
+ * The factor prompt itself, over the surface it is drawn in. Hears true once
+ * the person proved a factor, false when they gave up.
+ */
+function StepUpPane({
+  description,
+  onDone,
+  linked = false,
+  layer,
+  backgroundColor,
+}: {
+  description: string;
+  onDone: (ok: boolean) => void;
+  /** Prove it to the server this desktop is linked to, when it is. */
+  linked?: boolean;
+  layer?: "pane" | "connection";
+  backgroundColor?: string;
+}) {
   const { t } = useTranslation();
   const titleId = useId();
   const uis = useSecondFactors();
   const [listed, setListed] = useState<SecondFactorRef[] | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const server = useRef<Parameters<typeof listStepUpFactors>>([]);
 
   useEffect(() => {
-    listStepUpFactors()
-      .then((factors) => setListed(factors))
-      .catch(() => setListed([]));
-  }, []);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      e.preventDefault();
-      e.stopPropagation();
-      settle(false);
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, []);
+    void (async () => {
+      const remote = linked ? await getConnectedRemoteApi() : null;
+      server.current = remote ? [remote] : [];
+      setListed(await listStepUpFactors(...server.current));
+    })().catch(() => setListed([]));
+  }, [linked]);
 
   const factors = useMemo(
     () =>
@@ -131,8 +143,8 @@ function StepUpCard() {
     if (!factor) return;
     setBusy(true);
     try {
-      await verifyStepUp(factor.id, body);
-      settle(true);
+      await verifyStepUp(factor.id, body, ...server.current);
+      onDone(true);
     } catch (error) {
       toast.error(errorText(error, t("auth.stepUp.failed")));
     } finally {
@@ -168,8 +180,8 @@ function StepUpCard() {
             rememberMe={false}
             disabled={busy}
             verify={verify}
-            challenge={() => challengeStepUp(factor.id)}
-            cancel={() => settle(false)}
+            challenge={() => challengeStepUp(factor.id, ...server.current)}
+            cancel={() => onDone(false)}
           />
         ) : (
           <PluginSecondFactorView
@@ -177,8 +189,7 @@ function StepUpCard() {
             factor={factor}
             disabled={busy}
             verify={verify}
-            challenge={() => challengeStepUp(factor.id)}
-            cancel={() => settle(false)}
+            challenge={() => challengeStepUp(factor.id, ...server.current)}
             onError={(error) =>
               toast.error(errorText(error, t("auth.stepUp.failed")))
             }
@@ -189,27 +200,93 @@ function StepUpCard() {
   }
 
   return (
+    <PanePrompt
+      open
+      title={t("auth.stepUp.title")}
+      titleId={titleId}
+      description={description}
+      icon={<ShieldCheckIcon className="size-4" />}
+      layer={layer}
+      backgroundColor={backgroundColor}
+      onCancel={() => onDone(false)}
+      actions={
+        <button
+          type="button"
+          onClick={() => onDone(false)}
+          className={PROMPT_BUTTON}
+        >
+          {t("common.cancel")}
+        </button>
+      }
+    >
+      {body}
+    </PanePrompt>
+  );
+}
+
+function StepUpCard() {
+  const { t } = useTranslation();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      settle(false);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, []);
+  return (
     <div className="fixed inset-0 z-500">
-      <PanePrompt
-        open
-        title={t("auth.stepUp.title")}
-        titleId={titleId}
-        description={t("auth.stepUp.description")}
-        icon={<ShieldCheckIcon className="size-4" />}
-        onCancel={() => settle(false)}
-        actions={
-          <button
-            type="button"
-            onClick={() => settle(false)}
-            className={PROMPT_BUTTON}
-          >
-            {t("common.cancel")}
-          </button>
-        }
-      >
-        {body}
-      </PanePrompt>
+      <StepUpPane description={t("auth.stepUp.description")} onDone={settle} />
     </div>
+  );
+}
+
+/** Whether a refused connect only waits for the person's second factor. */
+export function asksForFactor(refusal: {
+  requestTab?: unknown;
+  requestKind?: unknown;
+}): boolean {
+  return (
+    refusal.requestTab === "connect-verify" && refusal.requestKind === "verify"
+  );
+}
+
+/**
+ * Asks for the second factor inside the session that wants to connect. The
+ * answer counts for every host, so other sessions waiting on it go on too.
+ */
+export function ConnectVerifyPrompt({
+  onVerified,
+  onCancel,
+  backgroundColor,
+}: {
+  onVerified: () => void;
+  onCancel: () => void;
+  backgroundColor?: string;
+}) {
+  const { t } = useTranslation();
+  const verified = useRef(onVerified);
+  verified.current = onVerified;
+  useEffect(() => {
+    const go = () => verified.current();
+    connectChecks.add(go);
+    return () => {
+      connectChecks.delete(go);
+    };
+  }, []);
+  return (
+    <StepUpPane
+      linked
+      layer="connection"
+      backgroundColor={backgroundColor}
+      description={t("auth.stepUp.connect")}
+      onDone={(ok) => {
+        if (!ok) return onCancel();
+        for (const go of [...connectChecks]) go();
+      }}
+    />
   );
 }
 

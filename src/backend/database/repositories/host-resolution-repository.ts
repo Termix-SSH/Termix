@@ -1,7 +1,7 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { hosts, sshCredentials } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
-import { DataCrypto } from "../../utils/data-crypto.js";
+import { DataCrypto } from "../../crypto/data-crypto.js";
 
 export type HostResolutionHostRecord = typeof hosts.$inferSelect;
 export type HostResolutionCredentialRecord = typeof sshCredentials.$inferSelect;
@@ -66,6 +66,8 @@ export interface HostStatusTargetRow {
   syncId: string | null;
   connectionOrigin: string | null;
   localOnly: boolean;
+  useSocks5?: boolean | null;
+  portKnockSequence?: string | null;
 }
 
 export class HostResolutionRepository {
@@ -255,6 +257,27 @@ export class HostResolutionRepository {
     return row ? { ...row, localOnly: Boolean(row.localOnly) } : null;
   }
 
+  /** Where a host sits and who owns it, with nothing that needs decrypting. */
+  async findHostPlacement(hostId: number): Promise<{
+    ownerId: string;
+    name: string | null;
+    ip: string;
+    folder: string | null;
+  } | null> {
+    const rows = await this.context.drizzle
+      .select({
+        ownerId: hosts.userId,
+        name: hosts.name,
+        ip: hosts.ip,
+        folder: hosts.folder,
+      })
+      .from(hosts)
+      .where(eq(hosts.id, hostId))
+      .limit(1);
+
+    return rows[0] ?? null;
+  }
+
   async findHostOwnerId(hostId: number): Promise<string | null> {
     const rows = await this.context.drizzle
       .select({ ownerId: hosts.userId })
@@ -317,6 +340,8 @@ export class HostResolutionRepository {
         syncId: hosts.syncId,
         connectionOrigin: hosts.connectionOrigin,
         localOnly: hosts.localOnly,
+        useSocks5: hosts.useSocks5,
+        portKnockSequence: hosts.portKnockSequence,
       })
       .from(hosts)
       .where(conditions.length > 0 ? and(...conditions) : undefined);
@@ -365,6 +390,7 @@ export class HostResolutionRepository {
     fingerprint: string,
     keyType: string,
     algorithm: string,
+    trustedBy: string | null = null,
     now = new Date().toISOString(),
   ): Promise<void> {
     await this.context.drizzle
@@ -375,6 +401,8 @@ export class HostResolutionRepository {
         hostKeyAlgorithm: algorithm,
         hostKeyFirstSeen: now,
         hostKeyLastVerified: now,
+        hostKeyChangedAt: null,
+        hostKeyTrustedBy: trustedBy,
         updatedAt: sql`CURRENT_TIMESTAMP`,
       })
       .where(eq(hosts.id, hostId));
@@ -387,6 +415,7 @@ export class HostResolutionRepository {
     keyType: string,
     algorithm: string,
     currentChangeCount: number,
+    trustedBy: string | null = null,
     now = new Date().toISOString(),
   ): Promise<void> {
     await this.context.drizzle
@@ -397,6 +426,27 @@ export class HostResolutionRepository {
         hostKeyAlgorithm: algorithm,
         hostKeyLastVerified: now,
         hostKeyChangedCount: currentChangeCount + 1,
+        hostKeyChangedAt: now,
+        hostKeyTrustedBy: trustedBy,
+        updatedAt: sql`CURRENT_TIMESTAMP`,
+      })
+      .where(eq(hosts.id, hostId));
+    await this.afterWrite();
+  }
+
+  /** Forgets the saved key, so the next connect asks again. */
+  async clearHostKey(hostId: number): Promise<void> {
+    await this.context.drizzle
+      .update(hosts)
+      .set({
+        hostKeyFingerprint: null,
+        hostKeyType: null,
+        hostKeyAlgorithm: "sha256",
+        hostKeyFirstSeen: null,
+        hostKeyLastVerified: null,
+        hostKeyChangedCount: 0,
+        hostKeyChangedAt: null,
+        hostKeyTrustedBy: null,
         updatedAt: sql`CURRENT_TIMESTAMP`,
       })
       .where(eq(hosts.id, hostId));

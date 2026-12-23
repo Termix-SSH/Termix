@@ -1,14 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Client } from "ssh2";
+import { describe, expect, it } from "vitest";
 import { parseSwapMeminfo } from "../../../../../types/host-metrics/swap.js";
-import { collectSwapMetrics } from "../../../../features/host-metrics/widgets/swap-collector.js";
-
-const exec = vi.hoisted(() => vi.fn());
-vi.mock("../../../../hosts/commands.js", () => ({ execCommand: exec }));
-
-const client = {} as Client;
-const log = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() };
-beforeEach(() => vi.clearAllMocks());
 
 describe("swap collection", () => {
   it("calculates precise byte counts, including sub-MiB usage", () => {
@@ -51,38 +42,4 @@ describe("swap collection", () => {
   ])("rejects malformed or inconsistent readings: %s", (text) => {
     expect(() => parseSwapMeminfo(text)).toThrow();
   });
-
-  it("collects Linux metrics read-only", async () => {
-    exec.mockResolvedValue({
-      code: 0,
-      stdout: "SwapTotal: 100 kB\nSwapFree: 75 kB",
-    });
-    expect(await collectSwapMetrics(client, "linux", log)).toMatchObject({
-      percent: 25,
-    });
-    expect(exec).toHaveBeenCalledWith(client, "cat /proc/meminfo");
-  });
-
-  it.each(["darwin", "windows", "other"] as const)(
-    "marks %s unsupported without executing a command",
-    async (platform) => {
-      expect(await collectSwapMetrics(client, platform, log)).toBeNull();
-      expect(exec).not.toHaveBeenCalled();
-    },
-  );
-
-  it.each([
-    { code: 1, stdout: "" },
-    { code: 0, stdout: "SwapTotal: 5 kB\nSwapFree: 10 kB" },
-  ])(
-    "reports unavailable metrics and logs failed/invalid collection",
-    async (result) => {
-      exec.mockResolvedValue(result);
-      expect(await collectSwapMetrics(client, "linux", log)).toBeNull();
-      expect(log.warn).toHaveBeenCalledWith(
-        "Swap metrics unavailable",
-        expect.objectContaining({ error: expect.any(String) }),
-      );
-    },
-  );
 });

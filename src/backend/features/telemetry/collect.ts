@@ -1,16 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { sql } from "drizzle-orm";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import { hosts, users } from "../../database/db/schema.js";
+import { listInstalledPlugins } from "../../plugins/ctx-plugins.js";
 import { isBuiltInFeatureId } from "../list.js";
+import type { FeatureContext } from "../types.js";
 import { envOverride } from "./config.js";
 import { usageProperty, type UsageCounts, type UsageStore } from "./usage.js";
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-// ctx.db hands back the server's own drizzle handle and tables, untyped.
-type Table = any;
-type Drizzle = any;
-/* eslint-enable @typescript-eslint/no-explicit-any */
 
 interface TelemetrySettings {
   enabled: boolean;
@@ -29,7 +25,7 @@ interface TelemetryPayload {
 type Env = Record<string, string | undefined>;
 
 export async function readSettings(
-  ctx: PluginContext,
+  ctx: FeatureContext,
 ): Promise<TelemetrySettings> {
   const all = await ctx.settings.getAll("admin");
   return {
@@ -50,7 +46,7 @@ export function isEnabled(settings: TelemetrySettings, env?: Env): boolean {
  * Made on first use rather than on activate, so the boot copy of a 2.8
  * instance id is never shadowed by a new one.
  */
-async function ensureInstanceId(ctx: PluginContext): Promise<string> {
+async function ensureInstanceId(ctx: FeatureContext): Promise<string> {
   const existing = await ctx.settings.get<string>("instanceId");
   if (existing) return existing;
   const id = randomUUID();
@@ -68,13 +64,12 @@ export function detectDeployment(
   return "server";
 }
 
-async function countRows(ctx: PluginContext): Promise<{
+async function countRows(ctx: FeatureContext): Promise<{
   userCount: number;
   hostCount: number;
 }> {
-  const { users, hosts } = await ctx.db.refs<{ users: Table; hosts: Table }>();
-  const db = await ctx.db.client<Drizzle>();
-  const count = async (table: Table) => {
+  const db = ctx.db.client();
+  const count = async (table: typeof users | typeof hosts) => {
     const rows = await db.select({ count: sql<number>`count(*)` }).from(table);
     return Number(rows[0]?.count ?? 0);
   };
@@ -95,7 +90,7 @@ interface BuiltPayload {
 }
 
 export async function buildPayload(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   usage: UsageStore,
   env: Env = process.env,
 ): Promise<BuiltPayload> {
@@ -131,7 +126,7 @@ export async function buildPayload(
 
   if (settings.includePlugins) {
     // Built-in features are always on, so only real plugins are listed.
-    const running = (await ctx.plugins.list())
+    const running = (await listInstalledPlugins())
       .filter(
         (plugin) => plugin.state === "active" && !isBuiltInFeatureId(plugin.id),
       )

@@ -25,3 +25,23 @@ export async function setNotificationPrivateEndpoints(
     throw handleApiError(error, "update notification endpoint allowlist");
   }
 }
+
+/** Private hosts the backup bucket may be on. */
+export async function getBackupPrivateEndpoints(): Promise<string[]> {
+  try {
+    return (await authApi.get("/users/backup-private-endpoints")).data.hosts;
+  } catch (error) {
+    throw handleApiError(error, "get backup endpoint allowlist");
+  }
+}
+
+export async function setBackupPrivateEndpoints(
+  hosts: string[],
+): Promise<string[]> {
+  try {
+    return (await authApi.patch("/users/backup-private-endpoints", { hosts }))
+      .data.hosts;
+  } catch (error) {
+    throw handleApiError(error, "update backup endpoint allowlist");
+  }
+}

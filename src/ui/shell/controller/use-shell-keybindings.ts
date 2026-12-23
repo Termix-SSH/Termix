@@ -7,6 +7,7 @@ import {
   isShiftKey,
 } from "@/lib/app-keyboard-shortcuts";
 import { isElectron } from "@/lib/electron";
+import { lockApp } from "@/lib/app-lock";
 import { getUserPreferences } from "@/main-axios";
 import { parseCustomKeybindings } from "@/api/open-tabs-api";
 import {
@@ -24,6 +25,7 @@ import {
   SHELL_KEYBINDING_ACTION_IDS,
   runKeybindingAction,
 } from "@/shell/keybinding-registry";
+import { setCustomShortcuts } from "@/shell/shortcut-keys";
 import { globalShortcutHandler } from "@/lib/global-shortcut-handler";
 import { toggleCompanion } from "@/shell/terminal-side-list";
 import { getPaneNavDirection } from "@/lib/pane-nav-hotkey";
@@ -61,6 +63,7 @@ export function useShellKeybindings({
           globalKeybindingsRef.current = parseCustomKeybindings(
             prefs.customKeybindings,
           );
+          setCustomShortcuts(globalKeybindingsRef.current);
         })
         .catch(() => {});
     };
@@ -83,6 +86,14 @@ export function useShellKeybindings({
         if (!tabId) return;
         const termRef = tabsState.terminalRefs.current.get(tabId);
         (termRef?.current as TabHandle | null)?.reconnect?.();
+        return;
+      }
+      if (type === "lockApp") {
+        lockApp();
+        return;
+      }
+      if (type === "reopenClosedTab") {
+        tabsState.reopenClosed();
         return;
       }
       if (type === "toggleSidebar") {

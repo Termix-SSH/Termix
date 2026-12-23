@@ -11,41 +11,57 @@ import type {
 } from "@termix-ssh/plugin-sdk/backend";
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
 import { assertCapability } from "./permissions.js";
+import type { AuditCall } from "./audit-calls.js";
 import type { DisposableBag } from "./disposables.js";
 import * as localFs from "./desktop-local/local-fs.js";
 import { remoteJson, requestHeaders } from "../sync/client/http.js";
 import { spawnLocalPty } from "./desktop-local/local-pty.js";
 
-type AuditFn = (
-  action: string,
-  details: string,
-  outcome: { success: boolean; errorMessage?: string },
-) => Promise<void>;
-
-interface Deps {
-  manifest: PluginManifest;
+interface OwnDeps {
+  id: string;
   bag: DisposableBag;
-  audit: AuditFn;
+  audit: AuditCall;
+  /** Runs before each call. A plugin's capability check. */
+  check?: (action: string) => Promise<void>;
 }
 
-function isEmbedded(): boolean {
+export function isEmbedded(): boolean {
   return process.env.ELECTRON_EMBEDDED === "true";
 }
 
-export function createPluginDesktopLocal(deps: Deps): PluginDesktopLocal {
-  const { manifest, bag, audit } = deps;
+/** The same for a plugin, behind its desktop:local capability. */
+export function createPluginDesktopLocal(deps: {
+  manifest: PluginManifest;
+  bag: DisposableBag;
+  audit: AuditCall;
+}): PluginDesktopLocal {
+  const { id, capabilities } = deps.manifest;
+  const local = createDesktopLocal({
+    id,
+    bag: deps.bag,
+    audit: deps.audit,
+    check: (action) =>
+      assertCapability(id, "desktop:local", capabilities, action),
+  });
+  return {
+    ...local,
+    available: (() =>
+      isEmbedded() &&
+      capabilities.includes(
+        "desktop:local",
+      )) as unknown as PluginDesktopLocal["available"],
+  };
+}
+
+export function createDesktopLocal(deps: OwnDeps): PluginDesktopLocal {
+  const { id, bag, audit, check } = deps;
   const audited = new Set<string>();
 
   const guard = async (action: string, details: string, every = false) => {
-    await assertCapability(
-      manifest.id,
-      "desktop:local",
-      manifest.capabilities,
-      action,
-    );
+    await check?.(action);
     if (!isEmbedded()) {
       throw new Error(
-        `Plugin ${manifest.id} used the local machine outside the desktop app`,
+        `Plugin ${id} used the local machine outside the desktop app`,
       );
     }
     if (every || !audited.has(action)) {
@@ -64,11 +80,7 @@ export function createPluginDesktopLocal(deps: Deps): PluginDesktopLocal {
   };
 
   return {
-    available: (() =>
-      isEmbedded() &&
-      manifest.capabilities.includes(
-        "desktop:local",
-      )) as unknown as PluginDesktopLocal["available"],
+    available: isEmbedded as unknown as PluginDesktopLocal["available"],
 
     pluginFetch: async (origin, subPath, init) => {
       await guard("desktop_local_fetch", "called its own routes");
@@ -97,7 +109,7 @@ export function createPluginDesktopLocal(deps: Deps): PluginDesktopLocal {
       ) {
         throw new Error("Invalid plugin route path");
       }
-      const route = `/plugin-api/${manifest.id}${subPath}`;
+      const route = `/plugin-api/${id}${subPath}`;
       const headers: Record<string, string> = { ...init?.headers };
       for (const name of Object.keys(headers)) {
         if (/^(authorization|cookie|host)$/i.test(name)) delete headers[name];
@@ -118,11 +130,11 @@ export function createPluginDesktopLocal(deps: Deps): PluginDesktopLocal {
       const { getActor } = await import("./actor.js");
       const actor = getActor();
       if (!actor) throw new Error("No acting user");
-      const { AuthManager } = await import("../utils/auth-manager.js");
+      const { AuthManager } = await import("../auth/auth-manager.js");
       const session = await AuthManager.getInstance().issuePluginSession(
         actor,
         {
-          pluginId: manifest.id,
+          pluginId: id,
           purpose: "desktop local transfer",
           ttlSeconds: 900,
         },

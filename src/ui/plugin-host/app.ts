@@ -1,3 +1,4 @@
+import { createDisposerBag } from "./disposer-bag";
 import { useEffect, type ComponentType } from "react";
 import { openDiagnostics } from "@/diagnostics/open-diagnostics";
 import { startPluginDownload } from "./frames/download-link";
@@ -5,7 +6,7 @@ import { onDeepLink, startDeepLinks } from "@/lib/deep-links";
 import { dataReporter } from "@/components/data-view/data-reporter";
 import type { DataShape } from "@/components/data-view/data-value";
 import type { Tab } from "@/types/ui-types";
-import type { Disposer, PluginManifest, TermixApp } from "@/app-api";
+import type { PluginManifest, TermixApp } from "@/app-api";
 import {
   PLUGIN_SETTINGS_CHANGED_EVENT,
   type PluginContributions,
@@ -155,27 +156,7 @@ export function createPluginApp(
   contributes: PluginContributions | null,
   options: { guest?: boolean } = {},
 ): PluginAppHandle {
-  const bag: Disposer[] = [];
-  let disposed = false;
-
-  const track = (disposer: Disposer): Disposer => {
-    // An activate that outlived its timeout, or ran on after a disable, still
-    // registers things. Nothing will dispose them later, so undo them now.
-    if (disposed) {
-      try {
-        disposer();
-      } catch {
-        // A failing disposer must not throw into the plugin's activate.
-      }
-      return () => {};
-    }
-    bag.push(disposer);
-    return () => {
-      const index = bag.indexOf(disposer);
-      if (index >= 0) bag.splice(index, 1);
-      disposer();
-    };
-  };
+  const { track, onDispose, dispose } = createDisposerBag(pluginId);
 
   const scoped = <P extends object>(component: ComponentType<P>) =>
     withPluginScope(pluginId, component);
@@ -434,6 +415,12 @@ export function createPluginApp(
             : undefined,
           quickConnect: protocol.quickConnect && {
             ...protocol.quickConnect,
+            addressLabelKey:
+              protocol.quickConnect.addressLabelKey &&
+              key(protocol.quickConnect.addressLabelKey),
+            addressHintKey:
+              protocol.quickConnect.addressHintKey &&
+              key(protocol.quickConnect.addressHintKey),
             fields: protocol.quickConnect.fields?.map((field) => ({
               ...field,
               labelKey: key(field.labelKey),
@@ -948,27 +935,8 @@ export function createPluginApp(
       );
     },
 
-    onDispose(dispose) {
-      if (disposed) {
-        dispose();
-        return;
-      }
-      bag.push(dispose);
-    },
+    onDispose,
   };
 
-  return {
-    app,
-    dispose() {
-      disposed = true;
-      while (bag.length > 0) {
-        const disposer = bag.pop()!;
-        try {
-          disposer();
-        } catch (error) {
-          console.error(`[plugins] ${pluginId}: a disposer threw`, error);
-        }
-      }
-    },
-  };
+  return { app, dispose };
 }

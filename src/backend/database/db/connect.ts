@@ -1,7 +1,7 @@
 import type { DatabaseDialect } from "./dialect.js";
 import { guardMysqlPool, guardPgPool } from "./nan-params.js";
 import type { PortableDatabase } from "../repositories/database-context.js";
-import { databaseLogger } from "../../utils/logger.js";
+import { databaseLogger } from "../../logging/logger.js";
 
 export const DATABASE_URL_ENV = "DATABASE_URL";
 export const DATABASE_POOL_MAX_ENV = "DATABASE_POOL_MAX";
@@ -146,7 +146,9 @@ export async function connectRemoteDatabase(
       uri: url,
       connectionLimit: max,
       connectTimeout: DEFAULT_CONNECTION_TIMEOUT_MS,
-      ...(ssl ? { ssl } : {}),
+      // MySQL 8 logins without TLS fetch the server's public key first, which
+      // mysql2 3.26 and newer refuse unless told to.
+      ...(ssl ? { ssl } : { allowPublicKeyRetrieval: true }),
     }),
   );
   return drizzle({ client: pool }) as unknown as PortableDatabase;

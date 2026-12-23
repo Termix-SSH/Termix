@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   decodeWriteContent,
   restoreModeIfChanged,
-} from "../../../features/file-manager/content-routes.js";
+} from "../../../features/file-manager/write-content.js";
 
 describe("decodeWriteContent", () => {
   it("keeps text that happens to be valid base64", () => {

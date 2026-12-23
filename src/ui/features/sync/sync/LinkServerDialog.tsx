@@ -29,6 +29,7 @@ import {
   getSavedServerUrls,
   rememberServerUrl,
 } from "./saved-servers";
+import { desktopBridge } from "@/lib/desktop-bridge";
 
 type Step = "server" | "signin" | "choose" | "finishing";
 
@@ -130,10 +131,10 @@ export function LinkServerDialog({
       return;
     }
     // An older version of the app may have saved a server address.
-    window.electronAPI
+    desktopBridge()
       ?.invoke?.("get-previous-server-url")
       .then((result) => {
-        const url = (result as { serverUrl?: string | null } | null)?.serverUrl;
+        const url = result?.serverUrl;
         if (url) {
           setTarget((current) =>
             current.serverUrl ? current : { ...current, serverUrl: url },

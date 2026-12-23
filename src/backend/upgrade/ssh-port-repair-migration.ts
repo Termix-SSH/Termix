@@ -22,8 +22,8 @@ import {
   CORE_NAMESPACE,
   parseDefaultOverrides,
 } from "../../types/host-defaults.js";
-import { databaseLogger } from "../utils/logger.js";
-import { DatabaseSaveTrigger } from "../utils/database-save-trigger.js";
+import { databaseLogger } from "../logging/logger.js";
+import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
 import { getErrorMessage } from "../utils/error-message.js";
 
 interface SshPortRepairResult {

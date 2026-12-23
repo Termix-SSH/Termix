@@ -4,9 +4,11 @@ import { isElectron } from "@/lib/electron";
 import { isEmbeddedAuthFrame } from "@/lib/embedded-frame";
 import { rememberViewLink } from "@/lib/view-link-resume";
 import { appReadyPromise } from "@/api/client";
-import { getCurrentToken, getUserInfo } from "@/api/auth-api";
+import { getCurrentToken, getUserInfo, logoutUser } from "@/api/auth-api";
+import { IdleSignOut } from "@/auth/IdleSignOut";
 import { LoadingState } from "@/components/loading-state";
 import { Pane } from "@/components/pane";
+import { Toaster } from "@/components/sonner";
 import { Spinner } from "@/components/spinner";
 import { ReportLink } from "@/diagnostics/ReportLink";
 import { UiPreferencesProvider } from "@/contexts/UiPreferencesContext";
@@ -148,6 +150,14 @@ function FullscreenAppGate({ renderApp }: { renderApp: () => ReactNode }) {
     <ServerStatusProvider isAuthenticated>
       <StandaloneFrameState />
       <FullscreenApp />
+      <Toaster />
+      <IdleSignOut
+        onSignOut={() =>
+          void logoutUser()
+            .catch(() => {})
+            .then(() => window.location.reload())
+        }
+      />
     </ServerStatusProvider>
   );
 }
@@ -156,7 +166,7 @@ function FullscreenAppGate({ renderApp }: { renderApp: () => ReactNode }) {
 const GUEST_VIEW_WAIT_MS = 25_000;
 
 /**
- * An anonymous guest link (a shared session, a collab room). The view comes
+ * An anonymous guest link (a shared session). The view comes
  * from a guest plugin's standalone tab view, so the guest-capable plugins
  * load first, without a session.
  */
@@ -192,6 +202,7 @@ function GuestView({ view }: { view: string }) {
           them with FrameStateSync. */}
       <ForeignViewHost />
       <DataWatchHost />
+      <Toaster />
     </>
   );
 }

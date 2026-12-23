@@ -1,25 +1,10 @@
-import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import { expect, it, vi } from "vitest";
+import { routeCall } from "../fixtures/route-source.js";
 
-const source = readFileSync(
-  new URL("../../database/database.ts", import.meta.url),
-  "utf8",
-);
-const ast = ts.createSourceFile(
-  "database.ts",
-  source,
-  ts.ScriptTarget.Latest,
-  true,
-);
-const route = ast.statements.find(
-  (s) =>
-    ts.isExpressionStatement(s) &&
-    ts.isCallExpression(s.expression) &&
-    s.expression.arguments[0]?.getText(ast) === '"/version"',
-) as ts.ExpressionStatement;
-const callback = (route.expression as ts.CallExpression).arguments[2];
+const { ast, call: route } = routeCall("updates/version-routes.ts", "/version");
+const callback = route.arguments[2];
 
 async function invoke(
   fetchLatestRelease: ReturnType<typeof vi.fn>,

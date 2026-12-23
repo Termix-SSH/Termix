@@ -1,6 +1,8 @@
 import { RefreshIcon } from "@/components/spinner";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { SearchBox } from "@/components/search-box";
+import { ToolbarSelect } from "@/components/panel-layout";
+import type { SearchScope } from "./hooks/useFileSearch";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ChevronLeftIcon,
@@ -44,6 +46,12 @@ type FileManagerToolbarProps = {
   sshSessionId: string | null;
   selectedFiles: FileItem[];
   searchQuery: string;
+  searchScope?: SearchScope;
+  setSearchScope?: (scope: SearchScope) => void;
+  /** Enter in the search box, for searches below this folder. */
+  onSearch?: () => void;
+  /** Protocols without commands cannot search inside files. */
+  canSearchContents?: boolean;
   setSearchQuery: (query: string) => void;
   viewMode: ViewMode;
   setViewMode: (mode: ViewMode) => void;
@@ -237,6 +245,10 @@ export function FileManagerToolbar({
   selectedFiles,
   searchQuery,
   setSearchQuery,
+  searchScope = "folder",
+  setSearchScope,
+  onSearch,
+  canSearchContents = true,
   viewMode,
   setViewMode,
   density,
@@ -386,6 +398,25 @@ export function FileManagerToolbar({
   );
   // Narrow places (phones, the two SFTP sides) give the path its own row.
   const pathOwnRow = compact || mobile;
+  const scopeSelect = setSearchScope && sshSessionId && (
+    <ToolbarSelect<SearchScope>
+      value={searchScope}
+      onChange={setSearchScope}
+      label={t("fileManager.wideSearch.scope")}
+      options={[
+        { value: "folder", label: t("fileManager.wideSearch.folder") },
+        { value: "subfolders", label: t("fileManager.wideSearch.subfolders") },
+        ...(canSearchContents
+          ? [
+              {
+                value: "contents" as const,
+                label: t("fileManager.wideSearch.contents"),
+              },
+            ]
+          : []),
+      ]}
+    />
+  );
   const pathBar = (
     <PathBar
       t={t}
@@ -420,9 +451,15 @@ export function FileManagerToolbar({
           inputRef={searchInputRef}
           value={searchQuery}
           onChange={setSearchQuery}
-          placeholder={t("fileManager.searchFiles")}
+          placeholder={
+            searchScope === "folder"
+              ? t("fileManager.searchFiles")
+              : t("fileManager.wideSearch.pressEnter")
+          }
+          onEnter={searchScope === "folder" ? undefined : onSearch}
           className="min-w-control flex-1"
         />
+        {!pathOwnRow && scopeSelect}
         {protocolSwitch}
         {openFiles}
         {!mobile && actions}
@@ -507,7 +544,11 @@ export function FileManagerToolbar({
           </DropdownMenuContent>
         </DropdownMenu>
       </ActionRow>
-      {pathOwnRow && <ActionRow edge="top">{pathBar}</ActionRow>}
+      {pathOwnRow && (
+        <ActionRow edge="top" end={scopeSelect}>
+          {pathBar}
+        </ActionRow>
+      )}
       {mobile && (
         <ActionRow edge="top" className="order-last h-touch">
           {actions}

@@ -1,3 +1,5 @@
+import { credentialsChanged } from "@/lib/change-events";
+import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -23,7 +25,7 @@ import { isSecretManagerReference } from "@/lib/secret-reference";
 import { useSshAuthEditors } from "@/plugin-host/auth-registry";
 import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
 import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
-import { SshAuthProviderFields } from "@/features/classic-layout/sidebar/SshAuthProviderFields";
+import { SshAuthProviderFields } from "@/hosts/SshAuthProviderFields";
 import {
   adminCreateUserCredential,
   adminGetHostPassword,
@@ -35,6 +37,7 @@ import type { Host } from "@/types/ui-types";
 import type { PluginSettingsField } from "../../../../backend/plugins/sdk/manifest";
 import type { HostAuthType } from "../host-form-data";
 import type { HostFormState } from "../use-host-form";
+import { ConnectFactorSwitch } from "../connect-factor";
 import { Choice, Field, SwitchField } from "../fields";
 import {
   toCredentialOption,
@@ -94,6 +97,7 @@ function SecretInput({
       placeholder={value === saved ? savedLabel : placeholder}
       value={value === saved ? "" : value}
       onChange={(event) => onChange(event.target.value)}
+      onGenerate={onChange}
     />
   );
 }
@@ -123,20 +127,9 @@ export function LoginSection({
   const warpgateShown = useInstalledPlugins().some(
     (plugin) => plugin.id === WARPGATE && plugin.enabled,
   );
-  const warpgateOn = form.pluginSettings?.[WARPGATE]?.useWarpgate === true;
+  const warpgateOn = featureSettings(form, WARPGATE).useWarpgate === true;
   const setWarpgate = (on: boolean) =>
-    state.updateForm((current) => {
-      const all = (current.pluginSettings ?? {}) as Record<
-        string,
-        Record<string, unknown>
-      >;
-      return {
-        pluginSettings: {
-          ...all,
-          [WARPGATE]: { ...(all[WARPGATE] ?? {}), useWarpgate: on },
-        },
-      };
-    });
+    state.updateForm(patchFeatureSettings(WARPGATE, { useWarpgate: on }));
   const editors = useSshAuthEditors();
   const providers = useSshAuthProviders();
   const [externalUser, setExternalUser] = useState(false);
@@ -280,7 +273,7 @@ export function LoginSection({
       }));
       toast.success(t("hosts.credentialCreated"));
       if (!adminTargetUserId) {
-        window.dispatchEvent(new CustomEvent("termix:credentials-changed"));
+        credentialsChanged.notify();
       }
       setQuickName(null);
     } catch (err) {
@@ -720,6 +713,7 @@ export function LoginSection({
               />
             </HostOnly>
           )}
+          <ConnectFactorSwitch state={state} />
           <HostOnly>
             <FormRow
               label={t("hosts.sudoPasswordLabel")}

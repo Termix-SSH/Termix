@@ -324,7 +324,8 @@ export function PluginSecondFactorView({
   disabled: boolean;
   verify: (body: Record<string, unknown>) => Promise<void>;
   challenge: () => Promise<unknown>;
-  cancel: () => void;
+  /** Left out where the surface around it has its own Cancel. */
+  cancel?: () => void;
   onError: ShowError;
 }) {
   const { t } = useTranslation();
@@ -332,7 +333,7 @@ export function PluginSecondFactorView({
   const prompt = factor.prompt;
   if (!prompt) return null;
 
-  const cancelButton = (
+  const cancelButton = cancel && (
     <Button
       type="button"
       variant="ghost"

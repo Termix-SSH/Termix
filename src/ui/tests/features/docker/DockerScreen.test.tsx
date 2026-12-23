@@ -175,6 +175,36 @@ describe("DockerScreen", () => {
     expect(await screen.findByText("Verification code:")).toBeTruthy();
   });
 
+  it("asks for the second factor first when the server wants it", async () => {
+    const api = stubApi({ success: true, status: "success" });
+    api.post.mockRejectedValueOnce({
+      response: {
+        status: 403,
+        data: {
+          code: "access-required",
+          requestTab: "connect-verify",
+          requestKind: "verify",
+        },
+      },
+    });
+    rendered = await renderWithApp(plugin, {
+      manifest,
+      locales,
+      hosts: [host(true)],
+      api,
+    });
+    rendered.renderTab("docker", {
+      host: host(true),
+      label: "box",
+      isVisible: true,
+    });
+    expect(
+      await screen.findByText(featureStringsJson.auth.stepUp.connect),
+    ).toBeTruthy();
+    expect(api.post).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("Docker was not found")).toBeNull();
+  });
+
   it("says Docker was not found and offers the host settings", async () => {
     const api = stubApi(
       { success: true, status: "success" },

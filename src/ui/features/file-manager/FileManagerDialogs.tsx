@@ -38,6 +38,8 @@ type FileManagerDialogsProps = {
   permissionsDialogFile: FileItem | null;
   setPermissionsDialogFile: (file: FileItem | null) => void;
   handleSavePermissions: (file: FileItem, permissions: string) => Promise<void>;
+  permissionsSessionId?: string;
+  onPermissionsChanged: () => void;
   sudoDialogOpen: boolean;
   setSudoDialogOpen: (open: boolean) => void;
   setPendingSudoOperation: (operation: PendingSudoOperation | null) => void;
@@ -69,6 +71,8 @@ export function FileManagerDialogs({
   permissionsDialogFile,
   setPermissionsDialogFile,
   handleSavePermissions,
+  permissionsSessionId,
+  onPermissionsChanged,
   sudoDialogOpen,
   setSudoDialogOpen,
   setPendingSudoOperation,
@@ -132,6 +136,8 @@ export function FileManagerDialogs({
           if (!open) setPermissionsDialogFile(null);
         }}
         onSave={handleSavePermissions}
+        sessionId={permissionsSessionId}
+        onChanged={onPermissionsChanged}
       />
 
       <SudoPasswordDialog

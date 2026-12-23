@@ -8,6 +8,7 @@
  * sandboxed iframe, unless the page is on Termix's own host.
  */
 
+import { isHttpUrl } from "@/lib/values";
 import { useEffect, useRef, useState } from "react";
 import { createId } from "@/lib/create-id";
 import { useTranslation } from "react-i18next";
@@ -18,16 +19,6 @@ import { embeddedViewCoordinator } from "../embedded-view-coordinator";
 export interface WebPlace {
   rect: { x: number; y: number; width: number; height: number };
   hidden: boolean;
-}
-
-function isWebUrl(value: unknown): value is string {
-  if (typeof value !== "string") return false;
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
 }
 
 function canIsolate(): boolean {
@@ -157,7 +148,7 @@ export function GrantedWebView({
       .then(({ data }) => {
         if (!alive) return;
         const next = (data as { url?: unknown } | null)?.url;
-        if (!isWebUrl(next)) setMode("failed");
+        if (!isHttpUrl(next)) setMode("failed");
         else if (!canIsolate() && sharesCookieHost(next)) setMode("unisolated");
         else setUrl(next);
       })

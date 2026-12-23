@@ -11,10 +11,10 @@
 import crypto from "node:crypto";
 import { eq } from "drizzle-orm";
 import type {
-  PluginContext,
   PluginHostCreateInput,
   PluginSyncHost,
 } from "../../plugins/sdk/backend.js";
+import type { FeatureContext, FeatureTable } from "../types.js";
 
 interface SiteRecord {
   id: number;
@@ -63,9 +63,33 @@ interface RemoteSecret {
   keyType?: string | null;
 }
 
+export interface SiteRow {
+  id: number;
+  name: string;
+  baseUrl: string;
+  apiKey: string;
+  ownerId: string;
+  shareRoles: string | null;
+  options: string | null;
+  status: string;
+  lastError: string | null;
+  lastSeenAt: string | null;
+  hostCount: number | null;
+  createdAt: string;
+}
+
+export interface SiteHostRow {
+  id: number;
+  siteId: number;
+  remoteId: number;
+  hostId: number;
+  signature: string | null;
+  status: string | null;
+}
+
 interface SiteStores {
-  sites: any;
-  hosts: any;
+  sites: FeatureTable<SiteRow>;
+  hosts: FeatureTable<SiteHostRow>;
 }
 
 export class SiteError extends Error {
@@ -124,16 +148,15 @@ function mirrorable(host: RemoteHost): boolean {
 }
 
 export function createSites(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   host: PluginSyncHost,
   stores: SiteStores,
   log: { warn: (message: string, meta?: unknown) => void },
 ) {
-  const db = () => ctx.db.client<any>();
   /** Host id to the name of the site it mirrors, for the lock note. */
   const mirrored = new Map<number, string>();
 
-  const toRecord = (row: any, hostCount: number | null): SiteRecord => ({
+  const toRecord = (row: SiteRow, hostCount: number | null): SiteRecord => ({
     id: row.id,
     name: row.name,
     baseUrl: row.baseUrl,
@@ -146,9 +169,8 @@ export function createSites(
   });
 
   async function countOf(siteId: number): Promise<number> {
-    const rows = await (
-      await db()
-    )
+    const rows = await ctx.db
+      .client()
       .select()
       .from(stores.hosts)
       .where(eq(stores.hosts.siteId, siteId));
@@ -189,9 +211,8 @@ export function createSites(
   }
 
   async function getRow(id: number) {
-    const [row] = await (
-      await db()
-    )
+    const [row] = await ctx.db
+      .client()
       .select()
       .from(stores.sites)
       .where(eq(stores.sites.id, id))
@@ -199,13 +220,13 @@ export function createSites(
     return row ?? null;
   }
 
-  async function view(row: any): Promise<SiteRecord> {
+  async function view(row: SiteRow): Promise<SiteRecord> {
     return toRecord(row, await countOf(row.id));
   }
 
   async function list(): Promise<SiteRecord[]> {
-    const rows = await (await db()).select().from(stores.sites);
-    const out = await Promise.all(rows.map((row: any) => view(row)));
+    const rows = await ctx.db.client().select().from(stores.sites);
+    const out = await Promise.all(rows.map((row) => view(row)));
     return out.sort((a, b) => a.name.localeCompare(b.name));
   }
 
@@ -217,10 +238,10 @@ export function createSites(
 
   /** Rebuilds the lock lookup from what is mirrored now. */
   async function loadMirrored(): Promise<void> {
-    const client = await db();
+    const client = ctx.db.client();
     const siteRows = await client.select().from(stores.sites);
     const names = new Map<number, string>(
-      siteRows.map((row: any) => [row.id, row.name]),
+      siteRows.map((row) => [row.id, row.name]),
     );
     const rows = await client.select().from(stores.hosts);
     mirrored.clear();
@@ -271,7 +292,7 @@ export function createSites(
       folder,
       tags: parseTags(remote.tags),
       pluginSettings: {
-        [ctx.pluginId]: {
+        [ctx.id]: {
           siteId: site.id,
           remoteId: remote.id,
           remoteStatus: status ?? "unknown",
@@ -289,20 +310,18 @@ export function createSites(
 
   /** Brings the mirrored hosts in line with what the remote lists. */
   async function mirror(
-    row: any,
+    row: SiteRow,
     remoteHosts: RemoteHost[],
     statuses: Record<string, unknown>,
     secrets: Map<number, RemoteSecret>,
   ): Promise<number> {
-    const client = await db();
+    const client = ctx.db.client();
     const roles = parseRoles(row.shareRoles);
     const mapped = await client
       .select()
       .from(stores.hosts)
       .where(eq(stores.hosts.siteId, row.id));
-    const byRemote = new Map<number, any>(
-      mapped.map((entry: any) => [entry.remoteId, entry]),
-    );
+    const byRemote = new Map(mapped.map((entry) => [entry.remoteId, entry]));
     const seen = new Set<number>();
     let failed = 0;
 
@@ -400,7 +419,7 @@ export function createSites(
   }
 
   /** One alert when a site stops answering and one when it is back. */
-  async function alert(row: any, back: boolean, message: string) {
+  async function alert(row: SiteRow, back: boolean, message: string) {
     if ((await ctx.settings.get<boolean>("alertOnSiteErrors")) === false)
       return;
     await ctx.notify
@@ -413,6 +432,9 @@ export function createSites(
         category: `sync.${back ? "site-back" : "site-down"}`,
         audience: { userId: row.ownerId },
         dedupeKey: `sync:site:${row.id}:${back ? "back" : "down"}`,
+        context: back
+          ? { resolvesKey: `sync-site:${row.id}` }
+          : { problemKey: `sync-site:${row.id}` },
       })
       .catch(() => {});
   }
@@ -422,7 +444,7 @@ export function createSites(
     const row = await getRow(id);
     if (!row) throw new SiteError("No such site", 404);
     const wasDown = row.status === "error";
-    const client = await db();
+    const client = ctx.db.client();
     try {
       const remote = await call<RemoteHost[]>(row, "/host/db/host");
       if (!Array.isArray(remote)) {
@@ -465,7 +487,7 @@ export function createSites(
     ownerId: string;
     shareRoles: number[];
   }): Promise<SiteRecord> {
-    const client = await db();
+    const client = ctx.db.client();
     const [existing] = await client
       .select()
       .from(stores.sites)
@@ -500,9 +522,8 @@ export function createSites(
     if (input.apiKey) set.apiKey = await ctx.secrets.seal(input.apiKey);
     if (input.shareRoles) set.shareRoles = JSON.stringify(input.shareRoles);
     if (Object.keys(set).length > 0) {
-      await (
-        await db()
-      )
+      await ctx.db
+        .client()
         .update(stores.sites)
         .set(set)
         .where(eq(stores.sites.id, id));
@@ -511,9 +532,8 @@ export function createSites(
     // A new name moves the folder and new roles change who can see the hosts,
     // so both rewrite every host on the next pass.
     if (input.name || input.shareRoles) {
-      await (
-        await db()
-      )
+      await ctx.db
+        .client()
         .update(stores.hosts)
         .set({ signature: null })
         .where(eq(stores.hosts.siteId, id));
@@ -534,9 +554,8 @@ export function createSites(
   async function reshare(id: number, roles: number[]): Promise<void> {
     const row = await getRow(id);
     if (!row) return;
-    const mapped = await (
-      await db()
-    )
+    const mapped = await ctx.db
+      .client()
       .select()
       .from(stores.hosts)
       .where(eq(stores.hosts.siteId, id));
@@ -555,7 +574,7 @@ export function createSites(
 
   async function remove(id: number): Promise<void> {
     const row = await getRow(id);
-    const client = await db();
+    const client = ctx.db.client();
     if (row) {
       const mapped = await client
         .select()
@@ -576,14 +595,14 @@ export function createSites(
 
   async function overview(): Promise<Overview> {
     const sites = await list();
-    const rows = await (await db()).select().from(stores.hosts);
+    const rows = await ctx.db.client().select().from(stores.hosts);
     return {
       sites: sites.length,
       reachable: sites.filter((site) => site.status === "ok").length,
       unreachable: sites.filter((site) => site.status === "error").length,
       hosts: rows.length,
-      online: rows.filter((row: any) => row.status === "online").length,
-      offline: rows.filter((row: any) => row.status === "offline").length,
+      online: rows.filter((row) => row.status === "online").length,
+      offline: rows.filter((row) => row.status === "offline").length,
     };
   }
 
@@ -597,9 +616,8 @@ export function createSites(
   async function mappingOf(
     hostId: number,
   ): Promise<{ siteId: number; remoteId: number } | null> {
-    const [entry] = await (
-      await db()
-    )
+    const [entry] = await ctx.db
+      .client()
       .select()
       .from(stores.hosts)
       .where(eq(stores.hosts.hostId, hostId))

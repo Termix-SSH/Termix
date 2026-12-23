@@ -1,3 +1,4 @@
+import { readLocalJson, saveLocalJson } from "@/lib/local-storage";
 export const LOCAL_ADAPTIVE_ENGINE_KEY = "termix.local.adaptive-engine.v1";
 
 const VERSION = 1;
@@ -120,22 +121,12 @@ function sanitizeStore(value: unknown): AdaptiveStore {
 
 function readStore(): AdaptiveStore {
   if (typeof localStorage === "undefined") return emptyStore();
-  try {
-    return sanitizeStore(
-      JSON.parse(localStorage.getItem(LOCAL_ADAPTIVE_ENGINE_KEY) ?? "null"),
-    );
-  } catch {
-    return emptyStore();
-  }
+  return sanitizeStore(readLocalJson(LOCAL_ADAPTIVE_ENGINE_KEY));
 }
 
 function writeStore(store: AdaptiveStore): void {
   if (typeof localStorage === "undefined") return;
-  try {
-    localStorage.setItem(LOCAL_ADAPTIVE_ENGINE_KEY, JSON.stringify(store));
-  } catch {
-    // Local adaptation is optional and must never block the requested action.
-  }
+  saveLocalJson(LOCAL_ADAPTIVE_ENGINE_KEY, store);
 }
 
 function decayedWeight(stat: LocalAdaptiveActionStats, now: number): number {

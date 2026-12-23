@@ -2,7 +2,8 @@
  * Report sections plugins add with ctx.diagnostics.provide. Only admins read
  * them, and core masks and caps whatever a plugin hands back.
  */
-import { redactData } from "../utils/logger.js";
+import { redactData } from "../logging/logger.js";
+import { withTimeout } from "../utils/with-timeout.js";
 
 interface DiagnosticsSectionProvider {
   title?: string;
@@ -47,23 +48,6 @@ export function hasDiagnosticsSection(pluginId: string): boolean {
   return sections.has(pluginId);
 }
 
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("Timed out")), ms);
-    timer.unref?.();
-    promise.then(
-      (value) => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      (error) => {
-        clearTimeout(timer);
-        reject(error);
-      },
-    );
-  });
-}
-
 /** Plain JSON only, masked and cut to size. */
 export function cleanSectionData(raw: unknown): unknown {
   let json: string | undefined;
@@ -93,6 +77,7 @@ export async function collectDiagnosticsSections(
         const data = await withTimeout(
           Promise.resolve().then(() => provider.collect()),
           timeoutMs,
+          "Timed out",
         );
         return { pluginId, title, data: cleanSectionData(data) };
       } catch (error) {

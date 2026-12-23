@@ -30,10 +30,10 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
     palette: { open: vi.fn() },
   }),
 }));
-vi.mock("@/features/classic-layout/sidebar/use-host-policy", () => ({
+vi.mock("@/hosts/use-host-policy", () => ({
   useHostPolicy: () => ({ manualCreate: m.manualCreate }),
 }));
-vi.mock("@/features/classic-layout/sidebar/HostsPanel", () => ({
+vi.mock("@/sidebar/HostsPanel", () => ({
   HostsPanel: () => <div data-testid="hosts" />,
 }));
 vi.mock("@/shell/frame/pages", () => ({

@@ -1,19 +1,34 @@
-import type { Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import { readCoreSetting } from "../../plugins/settings.js";
+import type { FeatureContext } from "../types.js";
 import { createAnnouncements, REFRESH_MS } from "./announcements.js";
-import { TOPIC_ALERT_FIRED, createHub } from "./hub.js";
+import { createDelivery } from "./delivery.js";
+import {
+  createHostKeyAlerts,
+  createMaintenanceDeps,
+} from "./hosts.js";
+import { TOPIC_ALERT_FIRED, createHub, firedEvent } from "./hub.js";
+import { createMaintenance } from "./maintenance.js";
+import { createReadLinks } from "./read-link.js";
+import { createTimedRepository } from "./timed-repository.js";
+import { TOPIC_PROBLEM_RESOLVED } from "../shared/problems.js";
 import { readSmtp, sendMail } from "./mail.js";
 import { createAlertsRepository } from "./repository.js";
 import { registerRoutes } from "./routes.js";
+import { READ_PATH } from "./read-routes.js";
 import { registerOperations } from "./operations.js";
-import type { SenderDeps } from "./senders.js";
+import type { SenderDeps } from "./channels/types.js";
+import type { AlertItem } from "../../../types/alerts/types.js";
 import { ALERTS_TOPIC, createAlertStream } from "./stream.js";
+import { serveMail } from "../../notify/mail.js";
 import { userEvents } from "../../http/user-events.js";
+import { provideMaintenanceWindows } from "../../hosts/maintenance.js";
+import { TOPICS } from "../../plugins/events.js";
 
 /** The admin allowlist of private hosts a channel may reach. */
 const PRIVATE_ALLOWLIST_KEY = "notification_private_endpoint_allowlist";
 const PRUNE_MS = 6 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
+const TICK_MS = 60_000;
 
 export function parseAllowlist(raw: unknown): string[] {
   if (typeof raw !== "string" || !raw) return [];
@@ -30,7 +45,7 @@ export function parseAllowlist(raw: unknown): string[] {
   }
 }
 
-export async function activate(ctx: PluginContext) {
+export async function activate(ctx: FeatureContext) {
   const repository = await createAlertsRepository(ctx.db, ctx.secrets);
   const stream = createAlertStream();
   ctx.disposables.add(() => stream.closeAll());
@@ -38,10 +53,20 @@ export async function activate(ctx: PluginContext) {
   const senders: SenderDeps = {
     fetch: ctx.fetch,
     privateAllowlist: async () =>
-      parseAllowlist(await ctx.settings.readCore(PRIVATE_ALLOWLIST_KEY)),
+      parseAllowlist(await readCoreSetting(PRIVATE_ALLOWLIST_KEY)),
     smtp: () => readSmtp(ctx),
     sendMail,
   };
+  ctx.disposables.add(
+    serveMail({
+      ready: async () => (await readSmtp(ctx)) !== null,
+      send: async (message) => {
+        const smtp = await readSmtp(ctx);
+        if (!smtp) throw new Error("No mail server is set up");
+        await sendMail(smtp, message);
+      },
+    }),
+  );
   const announcements = createAnnouncements(ctx, repository, {
     onAdded: async (userId, added) => {
       for (const item of added) stream.publish(userId, "item", item);
@@ -62,22 +87,62 @@ export async function activate(ctx: PluginContext) {
     }),
   );
 
-  ctx.notify.serve(
-    createHub({
-      repository,
-      stream,
-      senders,
-      onFired: (event) => ctx.events.emit(TOPIC_ALERT_FIRED, event),
-    }),
+  const timed = createTimedRepository(ctx.db);
+  const maintenance = createMaintenance(createMaintenanceDeps(timed));
+  ctx.disposables.add(
+    provideMaintenanceWindows((hostId, from, to) =>
+      maintenance.intervals(hostId, from, to),
+    ),
   );
+  const readLinks = await createReadLinks(ctx);
+  const fired = (userId: string, item: AlertItem) =>
+    ctx.events.emit(TOPIC_ALERT_FIRED, firedEvent(userId, item));
+  const delivery = createDelivery({
+    repository,
+    timed,
+    stream,
+    senders,
+    maintenance,
+    readLink: readLinks.url,
+    onReleased: fired,
+    onError: (message, error) =>
+      ctx.log.warn(
+        `${message}: ${error instanceof Error ? error.message : String(error)}`,
+      ),
+  });
+  const hub = createHub({
+    repository,
+    stream,
+    delivery,
+    maintenance,
+    onFired: (event) => ctx.events.emit(TOPIC_ALERT_FIRED, event),
+  });
+  ctx.notify.serve(hub);
+  ctx.schedule.every(TICK_MS, () => delivery.tick(), { id: "delivery" });
+
+  // Sources that send no recovery alert say a trouble ended this way.
+  ctx.events.on(TOPIC_PROBLEM_RESOLVED, async (payload) => {
+    const key = (payload as { key?: unknown } | undefined)?.key;
+    if (typeof key === "string" && key) {
+      await repository.resolveEverywhere(key);
+    }
+  });
+  const hostKeys = createHostKeyAlerts(repository, hub);
+  ctx.events.on(TOPICS.hostKeyChanged, hostKeys.changed);
+  ctx.events.on(TOPICS.hostKeyUpdated, hostKeys.accepted);
   registerOperations(ctx, repository);
 
-  registerRoutes(ctx.http.router<Router>(), {
+  // A signed "mark as read" link works without a login.
+  const router = ctx.http.router({ public: [READ_PATH], publicRateLimit: 30 });
+  registerRoutes(router, {
     ctx,
     repository,
     stream,
     senders,
     announcements,
+    timed,
+    maintenance,
+    readLinks,
   });
 
   ctx.events.on("user.data_wiped", async (payload) => {
@@ -88,9 +153,9 @@ export async function activate(ctx: PluginContext) {
   const prune = async () => {
     const days = Number(await ctx.settings.get("retentionDays"));
     const keep = Number.isFinite(days) && days >= 1 ? days : 90;
-    await repository.pruneItems(
-      new Date(Date.now() - keep * DAY_MS).toISOString(),
-    );
+    const before = new Date(Date.now() - keep * DAY_MS).toISOString();
+    await repository.pruneItems(before);
+    await timed.pruneMaintenance(before);
   };
   ctx.schedule.after(60_000, prune);
   ctx.schedule.every(PRUNE_MS, prune, { id: "prune" });

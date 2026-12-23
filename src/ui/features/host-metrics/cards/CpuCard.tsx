@@ -12,6 +12,7 @@ import { useTranslation } from "@/app-api";
 import { useHistoryRange } from "./history-range";
 
 import { kit } from "@/components/kit-looks";
+import { ChartMenu } from "../compare/ChartMenu";
 export function CpuCard({
   metrics,
   history,
@@ -45,6 +46,7 @@ export function CpuCard({
   return (
     <Card
       maxBodyHeight={activeTab === "live" ? 360 : undefined}
+      actions={<ChartMenu hostId={hostId} metric="cpu" />}
       title={t("hostMetrics.cpuUsage")}
       icon={<CpuIcon className="size-icon" />}
     >

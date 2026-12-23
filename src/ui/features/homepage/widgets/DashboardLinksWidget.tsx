@@ -1,4 +1,6 @@
-import { useEffect, useState, useRef } from "react";
+import { WidgetLink } from "./widget-link";
+import { getFaviconUrl } from "./favicon";
+import { useEffect, useState } from "react";
 import { LinkExternalIcon, LinkIcon } from "@/components/icons";
 import { usePluginApi, useTranslation } from "@/app-api";
 import { registerWidget } from "./WidgetRegistry";
@@ -13,15 +15,6 @@ import { LoadingState } from "@/components/loading-state";
 import { useRemoteImage } from "@/lib/remote-image";
 
 import { kit } from "@/components/kit-looks";
-function getFaviconUrl(url: string): string {
-  try {
-    const domain = new URL(url).hostname;
-    return `https://www.google.com/s2/favicons?sz=32&domain_url=${encodeURIComponent(domain)}`;
-  } catch {
-    return "";
-  }
-}
-
 function LinkTile({
   link,
   showIcons,
@@ -32,54 +25,30 @@ function LinkTile({
   isReadOnly?: boolean;
 }) {
   const [imgFailed, setImgFailed] = useState(false);
-  const mouseDownRef = useRef<{ x: number; y: number } | null>(null);
-  const faviconUrl = showIcons ? getFaviconUrl(link.url) : null;
+  const faviconUrl = showIcons ? getFaviconUrl(link.url, 32) : null;
   const faviconSrc = useRemoteImage(faviconUrl, "/plugins/homepage/image");
 
-  const content = (
-    <div
-      className={`group flex items-center gap-2 px-2 py-1 overflow-hidden ${kit.hover} ${kit.lineBottom}`}
-    >
-      {showIcons &&
-        (faviconSrc && !imgFailed ? (
-          <img
-            src={faviconSrc}
-            alt=""
-            className="w-4 h-4 shrink-0 object-contain"
-            onError={() => setImgFailed(true)}
-          />
-        ) : (
-          <LinkExternalIcon size={12} className="shrink-0 text-fg-dim" />
-        ))}
-      <span className="text-small font-strong text-fg truncate flex-1">
-        {link.label}
-      </span>
-    </div>
-  );
-
-  if (isReadOnly || !link.url) return content;
-
   return (
-    <a
-      href={link.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="block no-underline"
-      onMouseDown={(e) => {
-        mouseDownRef.current = { x: e.clientX, y: e.clientY };
-      }}
-      onClick={(e) => {
-        const s = mouseDownRef.current;
-        if (
-          s &&
-          (Math.abs(e.clientX - s.x) > 4 || Math.abs(e.clientY - s.y) > 4)
-        )
-          e.preventDefault();
-        mouseDownRef.current = null;
-      }}
-    >
-      {content}
-    </a>
+    <WidgetLink url={link.url} off={isReadOnly} className="block no-underline">
+      <div
+        className={`group flex items-center gap-2 px-2 py-1 overflow-hidden ${kit.hover} ${kit.lineBottom}`}
+      >
+        {showIcons &&
+          (faviconSrc && !imgFailed ? (
+            <img
+              src={faviconSrc}
+              alt=""
+              className="w-4 h-4 shrink-0 object-contain"
+              onError={() => setImgFailed(true)}
+            />
+          ) : (
+            <LinkExternalIcon size={12} className="shrink-0 text-fg-dim" />
+          ))}
+        <span className="text-small font-strong text-fg truncate flex-1">
+          {link.label}
+        </span>
+      </div>
+    </WidgetLink>
   );
 }
 

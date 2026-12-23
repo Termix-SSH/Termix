@@ -11,7 +11,8 @@ import os from "node:os";
 import path from "node:path";
 import * as tar from "tar";
 import { createFixturePlugin } from "./fixture-plugin.js";
-import { BuiltInFeatureIdError, PluginLoader } from "../../plugins/loader.js";
+import { BuiltInFeatureIdError } from "../../plugins/install-checks.js";
+import { PluginLoader } from "../../plugins/loader.js";
 import { BUILT_IN_FEATURES } from "../../features/list.js";
 
 const testKey = vi.hoisted(() => ({

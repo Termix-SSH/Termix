@@ -7,7 +7,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { authLogger } from "../utils/logger.js";
+import { authLogger } from "../logging/logger.js";
+import { coreTimers } from "../schedule/timers.js";
 
 const RECOVERY_ACTOR = "server console";
 const POLL_MS = 5000;
@@ -16,7 +17,10 @@ const MAX_AGE_MS = 10 * 60 * 1000;
 const ID_PATTERN = /^[a-f0-9]{32}$/;
 
 type RecoveryCommand =
-  "list-admins" | "reset-second-factor" | "revoke-sessions";
+  | "list-admins"
+  | "reset-second-factor"
+  | "revoke-sessions"
+  | "allow-all-addresses";
 
 interface RecoveryRequest {
   id: string;
@@ -32,7 +36,6 @@ interface RecoveryResult {
   admins?: string[];
 }
 
-let timer: ReturnType<typeof setInterval> | null = null;
 let running = false;
 
 export function recoveryDir(): string {
@@ -61,9 +64,12 @@ function readRequest(file: string): RecoveryRequest | string {
   const parsed = JSON.parse(fs.readFileSync(file, "utf8")) as RecoveryRequest;
   if (!ID_PATTERN.test(String(parsed.id))) return "bad id";
   if (
-    !["list-admins", "reset-second-factor", "revoke-sessions"].includes(
-      parsed.command,
-    )
+    ![
+      "list-admins",
+      "reset-second-factor",
+      "revoke-sessions",
+      "allow-all-addresses",
+    ].includes(parsed.command)
   ) {
     return "unknown command";
   }
@@ -86,7 +92,7 @@ async function audit(
   target: { id?: string; name?: string },
   details: Record<string, unknown>,
 ): Promise<void> {
-  const { logAudit } = await import("../utils/audit-logger.js");
+  const { logAudit } = await import("../audit/audit-logger.js");
   await logAudit({
     userId: null,
     username: RECOVERY_ACTOR,
@@ -112,7 +118,19 @@ async function runRecoveryRequest(
     return { ok: true, message: `${admins.length} admin(s)`, admins };
   }
 
-  const { AuthManager } = await import("../utils/auth-manager.js");
+  if (request.command === "allow-all-addresses") {
+    const { getAllowedAddresses, saveAllowedAddresses } =
+      await import("../http/allowed-addresses.js");
+    const { scope, addresses } = getAllowedAddresses();
+    await saveAllowedAddresses({ scope, addresses: [] });
+    await audit("recovery_allow_all_addresses", {}, { scope, addresses });
+    return {
+      ok: true,
+      message: `Removed ${addresses.length} allowed address(es). Termix can be used from anywhere again.`,
+    };
+  }
+
+  const { AuthManager } = await import("../auth/auth-manager.js");
 
   if (request.command === "reset-second-factor") {
     const user = await findUser(request.username);
@@ -203,8 +221,8 @@ export async function processRecoveryRequests(): Promise<number> {
 }
 
 export function startRecoveryWatch(): void {
-  if (timer) return;
-  void processRecoveryRequests();
-  timer = setInterval(() => void processRecoveryRequests(), POLL_MS);
-  timer.unref?.();
+  coreTimers.every(POLL_MS, () => processRecoveryRequests(), {
+    id: "recovery_request",
+    runNow: true,
+  });
 }

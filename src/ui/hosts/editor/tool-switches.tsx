@@ -1,3 +1,4 @@
+import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { ToolsIcon } from "@/components/icons";
 /* eslint-disable react-refresh/only-export-components */
 import { useMemo } from "react";
@@ -27,6 +28,9 @@ const TOOL_NAMES: Record<string, string> = {
 };
 const ORDER = Object.keys(TOOL_NAMES);
 
+// Not something to open on a host, so its switch stays with its settings.
+const NOT_TOOLS = new Set(["session-recording"]);
+
 /** Every tool with an on and off switch for one host. */
 export function useToolSwitches(): ToolSwitch[] {
   const { t } = useTranslation();
@@ -35,7 +39,7 @@ export function useToolSwitches(): ToolSwitch[] {
     const list: ToolSwitch[] = [];
     for (const plugin of plugins) {
       const host = plugin.contributes?.settings?.host;
-      if (!host) continue;
+      if (!host || NOT_TOOLS.has(plugin.id)) continue;
       // Host Metrics keeps its switch as a plain field.
       const metrics =
         plugin.id === "host-metrics"
@@ -61,23 +65,12 @@ export function useToolSwitches(): ToolSwitch[] {
 
 /** Whether a tool is on for the host the form holds. */
 export function toolOn(state: HostFormState, tool: ToolSwitch): boolean {
-  const value = state.form.pluginSettings?.[tool.pluginId]?.[tool.key];
+  const value = featureSettings(state.form, tool.pluginId)[tool.key];
   return value === undefined ? tool.defaultOn : value === true;
 }
 
 function setTool(state: HostFormState, tool: ToolSwitch, on: boolean) {
-  state.updateForm((current) => {
-    const all = (current.pluginSettings ?? {}) as Record<
-      string,
-      Record<string, unknown>
-    >;
-    return {
-      pluginSettings: {
-        ...all,
-        [tool.pluginId]: { ...(all[tool.pluginId] ?? {}), [tool.key]: on },
-      },
-    };
-  });
+  state.updateForm(patchFeatureSettings(tool.pluginId, { [tool.key]: on }));
 }
 
 /** Tools on this host: one checkbox per tool. */

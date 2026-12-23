@@ -1,3 +1,4 @@
+import { hostsChanged } from "@/lib/change-events";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import { Button } from "@/components/button";
 import { Switch } from "@/components/switch";
@@ -45,8 +46,10 @@ import {
   XIcon,
 } from "@/components/icons";
 import { Spinner } from "@/components/spinner";
+import { desktopBridge } from "@/lib/desktop-bridge";
+import type { DesktopPageSettings } from "@/types/desktop-bridge";
 
-type DesktopSettings = { defaultConnectionOrigin: "local" | "remote" };
+type DesktopSettings = Pick<DesktopPageSettings, "defaultConnectionOrigin">;
 
 function Section({
   title,
@@ -156,10 +159,10 @@ export function SyncPanel() {
   }, []);
 
   useEffect(() => {
-    window.electronAPI
+    desktopBridge()
       ?.invoke?.("get-desktop-settings")
       .then((settings) => {
-        if (settings) setDesktopSettings(settings as DesktopSettings);
+        if (settings) setDesktopSettings(settings);
       })
       .catch(() => {});
   }, []);
@@ -287,9 +290,9 @@ export function SyncPanel() {
   const handleOriginChange = async (origin: "local" | "remote") => {
     const next = { ...desktopSettings, defaultConnectionOrigin: origin };
     setDesktopSettings(next);
-    await window.electronAPI?.invoke?.("save-desktop-settings", next);
+    await desktopBridge()?.invoke?.("save-desktop-settings", next);
     invalidateServerStatusCache();
-    window.dispatchEvent(new CustomEvent("hosts:refresh"));
+    hostsChanged.notify();
   };
 
   const draft = proxyDraft ?? {

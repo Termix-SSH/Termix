@@ -69,6 +69,7 @@ export interface RestoreTarget {
   instanceId: string;
   restoredSessionId: string | null;
   savedLabel?: string;
+  group?: string;
 }
 
 export interface ShellTabs {
@@ -88,6 +89,8 @@ export interface ShellTabs {
     next: OpenTabRecord[] | ((prev: OpenTabRecord[]) => OpenTabRecord[]),
   ) => void;
   setActive: (id: string) => void;
+  /** Puts a tab in a named group, or takes it out with null. */
+  setGroup: (tabId: string, group: string | null) => void;
   setList: (next: Tab[] | ((prev: Tab[]) => Tab[])) => void;
   reorder: (topLevel: Tab[]) => void;
   open: (
@@ -111,6 +114,10 @@ export interface ShellTabs {
   close: (id: string) => Promise<void>;
   rename: (id: string, label: string) => void;
   refresh: (id: string) => void;
+  /** Moves a connected terminal into its own window, until that one closes. */
+  moveToWindow: (id: string) => void;
+  /** The newest closed tab, or the one with this id. */
+  reopenClosed: (entryId?: string) => void;
   reconnectAll: () => void;
   handleFor: (id: string) => TabHandle | null | undefined;
 }

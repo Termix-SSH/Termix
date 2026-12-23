@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => ({
   createSocks5Connection: vi.fn(),
 }));
 
-vi.mock("../../../utils/logger.js", () => {
+vi.mock("../../../logging/logger.js", () => {
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() };
   return { logger: log, sshLogger: log };
 });
@@ -17,7 +17,7 @@ vi.mock("../../../hosts/terminal-auth-helpers.js", () => ({
 vi.mock("../../../hosts/jump-host-chain.js", () => ({
   createJumpHostChain: mocks.createJumpHostChain,
 }));
-vi.mock("../../../utils/socks5-helper.js", () => ({
+vi.mock("../../../network/socks5-helper.js", () => ({
   createSocks5Connection: mocks.createSocks5Connection,
 }));
 vi.mock("../../../hosts/ssh-dns.js", () => ({

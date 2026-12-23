@@ -12,28 +12,13 @@ import type {
   PluginBrowserSignInRound,
   PluginKeyboardInteractiveDecision,
   PluginKeyboardInteractivePrompt,
-  PluginSsh,
-  PluginSshHost,
 } from "../../plugins/sdk/backend.js";
-import type { TerminalLogger } from "./helpers.js";
+import { type FeatureLogger } from "../shared/logger.js";
+import type { FeatureSsh } from "../ssh.js";
+import type { SshConnectHost } from "../../hosts/connect/types.js";
+import { responsesWithAnswer } from "../../hosts/connect/keyboard-interactive.js";
 
 type KeyboardInteractivePrompt = PluginKeyboardInteractivePrompt;
-
-const PASSWORD_PATTERN = /password/i;
-
-/** The answer at one index, the stored password for password prompts, else empty. */
-function responsesWithAnswer(
-  prompts: KeyboardInteractivePrompt[],
-  answerIndex: number,
-  answer: string,
-  password: string | null | undefined,
-): string[] {
-  return prompts.map((p, index) => {
-    if (index === answerIndex) return answer;
-    if (PASSWORD_PATTERN.test(p.prompt) && password) return password;
-    return "";
-  });
-}
 
 interface ResolvedCredentials {
   username: string;
@@ -46,8 +31,8 @@ interface HostFlags {
 }
 
 interface AuthContext {
-  ssh: Pick<PluginSsh, "classifyKeyboardInteractive">;
-  log: TerminalLogger;
+  ssh: Pick<FeatureSsh, "classifyKeyboardInteractive">;
+  log: FeatureLogger;
   userId: string;
   ws: WebSocket;
   hostId: number;
@@ -91,7 +76,7 @@ export class SSHAuthManager {
       username: resolvedCredentials.username,
       password: resolvedCredentials.password,
       authType: resolvedCredentials.authType,
-    } as PluginSshHost;
+    } as SshConnectHost;
 
     // A handler in a plugin process answers with a Promise.
     return Promise.resolve(
@@ -109,7 +94,7 @@ export class SSHAuthManager {
     decision: PluginKeyboardInteractiveDecision,
     prompts: KeyboardInteractivePrompt[],
     finish: (responses: string[]) => void,
-    host: PluginSshHost,
+    host: SshConnectHost,
   ): void {
     switch (decision.kind) {
       case "auto":

@@ -1,3 +1,5 @@
+import { saveLocal } from "@/lib/local-storage";
+import type { SearchScope } from "./hooks/useFileSearch";
 import type { UndoAction } from "./file-manager-types";
 
 import { usePluginUiPreferences, useSettings, useTranslation } from "@/app-api";
@@ -105,6 +107,7 @@ export function useFilesState({
   } | null>(null);
   const [isReconnecting, setIsReconnecting] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchScope, setSearchScope] = useState<SearchScope>("folder");
   const [lastRefreshTime, setLastRefreshTime] = useState<number>(0);
   // An interface preset sets this too, so it is a plugin UI preference.
   const { values: fmPrefs, set: setFmPref } = usePluginUiPreferences<{
@@ -142,6 +145,7 @@ export function useFilesState({
   const [browserSignInCode, setBrowserSignInCode] = useState<string>("");
   const [browserSignInLabel, setBrowserSignInLabel] = useState<string>("");
   const [showAuthDialog, setShowAuthDialog] = useState(false);
+  const [askFactor, setAskFactor] = useState(false);
   const [authDialogReason, setAuthDialogReason] = useState<
     "no_keyboard" | "auth_failed" | "timeout"
   >("no_keyboard");
@@ -172,11 +176,7 @@ export function useFilesState({
   const toggleSidebar = useCallback(() => {
     setSidebarOpen((prev) => {
       const next = !prev;
-      try {
-        localStorage.setItem(SIDEBAR_OPEN_STORAGE_KEY, String(next));
-      } catch {
-        // storage unavailable
-      }
+      saveLocal(SIDEBAR_OPEN_STORAGE_KEY, String(next));
       return next;
     });
   }, []);
@@ -198,11 +198,7 @@ export function useFilesState({
   const toggleLocalPane = useCallback(() => {
     setLocalPaneOpen((prev) => {
       const next = !prev;
-      try {
-        localStorage.setItem(LOCAL_PANE_OPEN_STORAGE_KEY, String(next));
-      } catch {
-        // storage unavailable
-      }
+      saveLocal(LOCAL_PANE_OPEN_STORAGE_KEY, String(next));
       return next;
     });
   }, []);
@@ -332,6 +328,8 @@ export function useFilesState({
     totpRequired,
     browserSignInRequired,
     showAuthDialog,
+    askFactor,
+    setAskFactor,
     showPassphraseDialog,
     hostKeyChanged,
     isVisible,
@@ -379,6 +377,8 @@ export function useFilesState({
     lastRefreshTime,
     setDiskInfo,
     searchQuery,
+    searchScope,
+    setSearchScope,
     sortBy,
     sortOrder,
     setSidebarRefreshTrigger,

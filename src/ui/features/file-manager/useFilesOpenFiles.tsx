@@ -18,12 +18,14 @@ import {
   uploadSSHFile,
   writeSSHFile,
 } from "./api/ssh-file-operations-api";
-import { base64ToBytes, formatFileSize } from "./file-manager-utils.ts";
+import { base64ToBytes } from "@/lib/base64";
+import { formatFileSize } from "./file-manager-utils.ts";
 import {
   markFilePreviewUsed,
   preloadFilePreview,
 } from "./file-preview-preload";
 import type { FileItem } from "./host-types";
+import type { DocumentView } from "./useFileDocuments";
 import { shouldPrefetchFileContent } from "./lib/file-content-request-cache";
 import { asHttpError } from "./lib/http-error";
 import { subscribeLocalEvents } from "./lib/local-events";
@@ -39,7 +41,7 @@ export function useFilesOpenFiles(
   bookmarksActions: ReturnType<typeof useFilesBookmarks>,
   directoryActions: ReturnType<typeof useFilesDirectory>,
   sessionActions: ReturnType<typeof useFilesSession>,
-  openDocument: (file: FileItem) => void,
+  openDocument: (file: FileItem, view?: DocumentView) => void,
 ) {
   const {
     sshSessionId,
@@ -275,7 +277,7 @@ export function useFilesOpenFiles(
       );
     }
   }
-  async function handleFileOpen(file: FileItem) {
+  async function handleFileOpen(file: FileItem, view?: DocumentView) {
     if (file.type === "directory") {
       directoryPrefetchRef.current?.setForeground(
         file.path !== currentPathRef.current,
@@ -302,6 +304,13 @@ export function useFilesOpenFiles(
       return;
     }
 
+    // Following reads only the end, so neither check below applies.
+    if (view?.follow) {
+      await recordRecentFile(file);
+      openDocument(file, view);
+      return;
+    }
+
     if (
       canOpenInExternalEditor() &&
       opensExternally(file.name, openExternallyTypes)
@@ -320,7 +329,7 @@ export function useFilesOpenFiles(
         : "file-content:small",
     );
     await recordRecentFile(file);
-    openDocument(file);
+    openDocument(file, view);
   }
 
   const prefetchFileIntent = useCallback(

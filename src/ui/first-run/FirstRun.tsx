@@ -21,9 +21,12 @@ const LinkServer = lazy(() => import("./LinkServer"));
 const FirstHostForm = lazyPart(() =>
   import("@/hosts/editor/AddHostPage").then((m) => m.FirstHostForm),
 );
+const RestoreBackup = lazyPart(() =>
+  import("./RestoreBackup").then((m) => m.RestoreBackup),
+);
 
 type Screen = "host" | "done";
-type Start = "host" | "link";
+type Start = "host" | "link" | "restore";
 
 function Heading({ title, text }: { title: string; text: string }) {
   return (
@@ -36,7 +39,7 @@ function Heading({ title, text }: { title: string; text: string }) {
 
 /**
  * The first run, over the shell: add a first host (or import), or on the
- * desktop link a remote server instead, then done. Two short screens after
+ * desktop link a remote server or restore a backup instead, then done. Two short screens after
  * making the account, every one skippable. Shown once, never to updated installs.
  */
 export function FirstRun() {
@@ -83,6 +86,19 @@ export function FirstRun() {
     </Button>
   );
 
+  const starts = localDesktop && (
+    <ViewTabs<Start>
+      label={t("firstRun.startLabel")}
+      value={start}
+      onChange={setStart}
+      tabs={[
+        { id: "host", label: t("firstRun.addHost") },
+        { id: "link", label: t("firstRun.linkServer") },
+        { id: "restore", label: t("firstRun.restore") },
+      ]}
+    />
+  );
+
   return (
     <Pane
       role="dialog"
@@ -110,22 +126,16 @@ export function FirstRun() {
             {t("firstRun.doneHint")}
           </p>
         </ShortFormLayout>
+      ) : start === "restore" ? (
+        <ShortFormLayout header={starts} footer={skip}>
+          <RestoreBackup />
+        </ShortFormLayout>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col">
           <FirstHostForm
             header={
               <div className="flex flex-col gap-3">
-                {localDesktop && (
-                  <ViewTabs<Start>
-                    label={t("firstRun.startLabel")}
-                    value={start}
-                    onChange={setStart}
-                    tabs={[
-                      { id: "host", label: t("firstRun.addHost") },
-                      { id: "link", label: t("firstRun.linkServer") },
-                    ]}
-                  />
-                )}
+                {starts}
                 <Heading
                   title={t("firstRun.hostTitle")}
                   text={t("firstRun.hostText")}

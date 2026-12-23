@@ -11,7 +11,7 @@
 import {
   PERMISSION_CATALOG,
   getPermissionCatalog,
-} from "../utils/permission-catalog.js";
+} from "../rbac/permission-catalog.js";
 import type { PluginManifest } from "./manifest.js";
 
 function coreGroups(): Set<string> {

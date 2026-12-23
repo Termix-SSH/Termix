@@ -71,7 +71,7 @@ vi.mock("@/plugin-host/component-registry", () => ({
     return <div data-testid={props.id as string} />;
   },
 }));
-vi.mock("@/features/classic-layout/sidebar/SshAuthProviderFields", () => ({
+vi.mock("@/hosts/SshAuthProviderFields", () => ({
   SshAuthProviderFields: (props: { pluginId: string; hostId?: number }) => (
     <div data-testid="provider-fields">
       {props.pluginId}:{String(props.hostId)}

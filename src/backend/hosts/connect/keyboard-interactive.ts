@@ -50,7 +50,7 @@ function autoResponses(
 }
 
 /** Puts the user's answer at one index and auto-fills the rest. */
-function responsesWithAnswer(
+export function responsesWithAnswer(
   prompts: KeyboardInteractivePrompt[],
   answerIndex: number,
   answer: string,

@@ -8,6 +8,7 @@ import { ListRow } from "@/components/list";
 import { Facts } from "@/components/panel-layout";
 import { useConfirm } from "@/components/surface/surface-scope";
 import {
+  apiKeyAddresses,
   deleteApiKey,
   getApiKeys,
   getUserList,
@@ -103,6 +104,7 @@ export function ServerApiKeys({ userId }: { userId: string }) {
                         : "admin.apiKeyScopeActionsRead",
                     )
                   : null}
+                {apiKeyAddresses(key).join(", ") || null}
                 {key.expiresAt ? day(key.expiresAt) : t("admin.apiKeyNoExpiry")}
               </Facts>
             }

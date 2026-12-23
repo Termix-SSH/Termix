@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 import type { ShellController } from "./types";
 
@@ -8,20 +9,17 @@ import type { ShellController } from "./types";
  * one render of lag.
  */
 let current: ShellController | null = null;
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 export function publishShellController(next: ShellController | null): void {
   if (next === current) return;
   current = next;
-  for (const listener of listeners) listener();
+  listeners.emit();
 }
 
 export function useShellSnapshot(): ShellController | null {
   return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
+    listeners.subscribe,
     () => current,
     () => current,
   );

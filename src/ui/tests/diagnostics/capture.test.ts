@@ -97,6 +97,22 @@ describe("page capture", () => {
     expect(errors.map((e) => e.kind)).toEqual(["error", "rejection"]);
     expect(errors[0].message).toBe("Error: boom");
   });
+
+  it("tells a report of the page policy from a block", () => {
+    for (const disposition of ["enforce", "report"])
+      document.dispatchEvent(
+        Object.assign(new Event("securitypolicyviolation"), {
+          disposition,
+          effectiveDirective: "style-src-elem",
+          blockedURI: "inline",
+        }),
+      );
+    const [blocked, reported] = captureSnapshot().errors.slice(-2);
+    expect(blocked.message).toBe("Blocked by style-src-elem");
+    expect(blocked.reportOnly).toBeUndefined();
+    expect(reported).toMatchObject({ kind: "csp", reportOnly: true });
+    expect(reported.message).toContain("not blocked");
+  });
 });
 
 describe("frames", () => {

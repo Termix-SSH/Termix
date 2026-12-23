@@ -25,12 +25,12 @@ vi.mock("../../database/repositories/factory.js", () => ({
     },
   }),
 }));
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   databaseLogger: { info: vi.fn(), warn: state.warn },
 }));
 
 const { DatabaseSaveTrigger } =
-  await import("../../utils/database-save-trigger.js");
+  await import("../../database/database-save-trigger.js");
 const { runSshPortRepairMigration } =
   await import("../../upgrade/ssh-port-repair-migration.js");
 const save = vi.fn(async () => {});

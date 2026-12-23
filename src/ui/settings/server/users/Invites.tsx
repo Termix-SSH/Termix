@@ -17,7 +17,7 @@ import {
   type UserInvite,
 } from "../../user-admin-api";
 import { Muted, SettingRow } from "../../parts";
-import { apiErrorMessage } from "./shared";
+import { apiErrorMessage } from "@/lib/error-message";
 
 const EXPIRY_HOURS = ["24", "72", "168", "720"];
 const NO_ROLE = "none";

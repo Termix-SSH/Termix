@@ -13,6 +13,7 @@ import {
 } from "../../look/terminal-global-styles";
 import { fontSizeStorageKey, readFontSize } from "../font-size-storage";
 import { applyTerminalPadding } from "../terminal-padding";
+import { markGutter } from "../shell/session-shell";
 
 /** The host's saved theme pick wins over the settings one. */
 export function effectiveConfig(
@@ -146,7 +147,7 @@ export function applyTerminalOptions(s: TerminalSession): void {
       (term.options as Record<string, unknown>)[key] = options[key];
     }
   }
-  applyTerminalPadding(term, s.env.config.padding);
+  applyTerminalPadding(term, s.env.config.padding, markGutter(s));
   if (s.fitAddon && s.state.isFitted) s.performFit();
   s.hardRefresh();
 }

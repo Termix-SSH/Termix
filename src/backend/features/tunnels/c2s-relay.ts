@@ -1,7 +1,6 @@
 import type { Duplex } from "node:stream";
 import type { ClientChannel } from "ssh2";
 import type { WebSocket } from "ws";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { createC2SConnections } from "./c2s-connections.js";
 import type { TunnelMode } from "./types.js";
 import {
@@ -10,6 +9,9 @@ import {
   unbindForwardIn,
 } from "./ssh-primitives.js";
 import { getTunnelMode } from "./utils.js";
+import { eq } from "drizzle-orm";
+import { hosts } from "../../database/db/schema.js";
+import type { FeatureContext } from "../types.js";
 
 /** What the desktop app sends in the first message on the relay socket. */
 interface C2SRelayTunnel {
@@ -191,17 +193,13 @@ interface ResolvedRelay {
  * connection over this socket, and the server forwards it through one of the
  * user's hosts. Runs as the socket's user for every host lookup and connect.
  */
-export function createC2SRelay(ctx: PluginContext) {
+export function createC2SRelay(ctx: FeatureContext) {
   let streamCounter = 0;
   const connectSource = createC2SConnections(ctx);
 
   async function findHostIdBySyncId(syncId: string): Promise<number | null> {
-    /* eslint-disable @typescript-eslint/no-explicit-any */
-    const { hosts } = await ctx.db.refs<{ hosts: any }>();
-    const drizzle = await ctx.db.client<any>();
-    /* eslint-enable @typescript-eslint/no-explicit-any */
-    const { eq } = await import("drizzle-orm");
-    const rows = await drizzle
+    const rows = await ctx.db
+      .client()
       .select({ id: hosts.id })
       .from(hosts)
       .where(eq(hosts.syncId, syncId))

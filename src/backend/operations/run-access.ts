@@ -5,7 +5,7 @@
 
 import { createCurrentOperationRepository } from "../database/repositories/factory.js";
 import type { OperationRunRecord } from "../database/repositories/operation-repository.js";
-import { PermissionManager } from "../utils/permission-manager.js";
+import { PermissionManager } from "../rbac/permission-manager.js";
 import type { ActorOrigin } from "../plugins/actor.js";
 import { getAction } from "./registry.js";
 import type { ApiKeyGrant } from "./key-scopes.js";

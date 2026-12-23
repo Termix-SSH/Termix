@@ -1,4 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
+import { readLocalJson, saveLocalJson } from "@/lib/local-storage";
 import {
   createContext,
   useCallback,
@@ -34,21 +35,8 @@ const SAVE_DEBOUNCE_MS = 500;
 const LS_KEY = "uiPreferences";
 
 function readCache(): UiPreferences | null {
-  try {
-    const raw = localStorage.getItem(LS_KEY);
-    if (!raw) return null;
-    return sanitizeUiPreferences(JSON.parse(raw));
-  } catch {
-    return null;
-  }
-}
-
-function writeCache(preferences: UiPreferences) {
-  try {
-    localStorage.setItem(LS_KEY, JSON.stringify(preferences));
-  } catch {
-    /* ignore */
-  }
+  const saved = readLocalJson(LS_KEY);
+  return saved ? sanitizeUiPreferences(saved) : null;
 }
 
 interface UiPreferencesContextValue {
@@ -119,7 +107,7 @@ export function UiPreferencesProvider({
 
   useEffect(() => {
     if (initial) {
-      writeCache(initial);
+      saveLocalJson(LS_KEY, initial);
       return;
     }
     let cancelled = false;
@@ -128,7 +116,7 @@ export function UiPreferencesProvider({
       .then((remote) => {
         if (cancelled) return;
         setPreferences(remote);
-        writeCache(remote);
+        saveLocalJson(LS_KEY, remote);
       })
       .catch(() => {
         /* keep cache/default */
@@ -237,7 +225,7 @@ export function UiPreferencesProvider({
     ) => {
       setPreferences((prev) => {
         const next = sanitizeUiPreferences(mutate(prev));
-        writeCache(next);
+        saveLocalJson(LS_KEY, next);
         return next;
       });
       queueSave(patch);

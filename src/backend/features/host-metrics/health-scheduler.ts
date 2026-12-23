@@ -1,11 +1,9 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import {
   MANAGER_CONNECTION,
   supportsMetrics,
   type MetricsHost,
 } from "./helpers.js";
-import { keepAwake } from "../shared/keep-awake.js";
-import type { MetricsLogger } from "./log.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import {
   DEFAULT_HEALTH_INTERVAL,
   MIN_HEALTH_INTERVAL,
@@ -16,7 +14,8 @@ import {
 } from "./managers/health.js";
 import type { HostMetricsRepository } from "./repository.js";
 import { metricsConcurrencyFor } from "./state.js";
-import { ConcurrentLimiter } from "../shared/limiter.js";
+import { ConcurrentLimiter } from "../../utils/limiter.js";
+import type { FeatureContext } from "../types.js";
 
 /** How often the scheduler looks for checks that are due. */
 export const HEALTH_TICK_MS = 15_000;
@@ -24,14 +23,14 @@ export const HEALTH_TICK_MS = 15_000;
 const FIRST_RUN_SPREAD_MS = 60_000;
 
 interface HealthSchedulerDeps {
-  ctx: Pick<PluginContext, "asUser" | "hosts" | "ssh" | "schedule">;
+  ctx: Pick<FeatureContext, "asUser" | "hosts" | "ssh" | "schedule">;
   repository: Pick<HostMetricsRepository, "listAllChecks" | "findChecks">;
   poller: {
     resolve: (hostId: number, userId: string) => Promise<MetricsHost | null>;
     settingsFor: (hostId: number) => Promise<{ metricsEnabled: boolean }>;
   };
   record: HealthRecorder;
-  log: MetricsLogger;
+  log: FeatureLogger;
   random?: () => number;
 }
 
@@ -50,7 +49,6 @@ export class HealthScheduler {
   constructor(private readonly deps: HealthSchedulerDeps) {}
 
   start(): void {
-    keepAwake(this.deps.ctx, "health-tick", true);
     this.stopTick = this.deps.ctx.schedule.every(
       HEALTH_TICK_MS,
       () => this.tick(),
@@ -83,12 +81,6 @@ export class HealthScheduler {
       return;
     }
     if (this.disposed) return;
-    // No saved health checks: nothing keeps the process running.
-    keepAwake(
-      this.deps.ctx,
-      "health-tick",
-      rows.some((row) => parseChecks(row.checks).length > 0),
-    );
 
     const now = Date.now();
     const random = this.deps.random ?? Math.random;
@@ -177,8 +169,8 @@ function intervalMsOf(seconds: number | undefined): number {
 
 /** Sends the check's owner an alert when a check starts failing or recovers. */
 export function createHealthAlerts(
-  ctx: Pick<PluginContext, "asUser" | "hosts" | "notify">,
-  log: MetricsLogger,
+  ctx: Pick<FeatureContext, "asUser" | "hosts" | "notify">,
+  log: FeatureLogger,
 ): (change: HealthChange) => Promise<void> {
   return async ({ userId, hostId, check, result }) => {
     try {
@@ -197,7 +189,11 @@ export function createHealthAlerts(
               audience: { userId },
               link: { tab: "host-metrics" },
               dedupeKey: `host-metrics:health:${hostId}:${check.id}:up`,
-              context: { hostId, hostName },
+              context: {
+                hostId,
+                hostName,
+                resolvesKey: `health:${hostId}:${check.id}`,
+              },
             }
           : {
               title: `${name} is failing on ${hostName}`,
@@ -207,7 +203,11 @@ export function createHealthAlerts(
               audience: { userId },
               link: { tab: "host-metrics" },
               dedupeKey: `host-metrics:health:${hostId}:${check.id}:down`,
-              context: { hostId, hostName },
+              context: {
+                hostId,
+                hostName,
+                problemKey: `health:${hostId}:${check.id}`,
+              },
             },
       );
     } catch (error) {

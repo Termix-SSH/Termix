@@ -118,6 +118,25 @@ export function pluginFetch(
   return coreFetch(pluginApiPath(pluginId, path), init);
 }
 
+/**
+ * The address of a plugin route for a frame or a link, which sends no login.
+ * Null when the origin is a linked server and none is linked.
+ */
+export async function pluginHttpUrl(
+  pluginId: string,
+  path: string,
+  origin: ConnectionOrigin = "local",
+): Promise<string | null> {
+  const route = pluginApiPath(pluginId, path);
+  if (isElectron() && origin === "remote") {
+    const { getLinkedServerUrl } = await import("@/lib/linked-server");
+    const server = await getLinkedServerUrl();
+    return server ? `${server.replace(/\/+$/, "")}${route}` : null;
+  }
+  const base = (authApi.defaults.baseURL ?? "").replace(/\/+$/, "");
+  return new URL(`${base}${route}`, location.href).toString();
+}
+
 /** The same raw fetch on a core path, like the /events stream. */
 export function coreFetch(
   path: string,
@@ -191,7 +210,11 @@ async function fetchSocketTicket(): Promise<string | null> {
 export async function pluginWsUrl(
   pluginId: string,
   path: string,
-  options: { origin?: ConnectionOrigin } = {},
+  options: {
+    origin?: ConnectionOrigin;
+    /** False when the address carries its own one time token. */
+    login?: boolean;
+  } = {},
 ): Promise<WebSocketConnectionTarget | null> {
   if (frameTransport) return frameTransport.wsUrl(pluginId, path, options);
   const suffix = path.startsWith("/") ? path : `/${path}`;
@@ -203,10 +226,14 @@ export async function pluginWsUrl(
       localPort: localBackendPort(),
       localPath: route,
       remotePath: route,
+      ...(options.login === false ? { includeJwt: false } : {}),
     });
   }
 
-  const token = (await fetchSocketTicket()) ?? localStorage.getItem("jwt");
+  const token =
+    options.login === false
+      ? null
+      : ((await fetchSocketTicket()) ?? localStorage.getItem("jwt"));
   const protocols = websocketAuthProtocols(token);
 
   // Dev without a configured API host goes through Vite's proxy, which is

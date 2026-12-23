@@ -1,6 +1,6 @@
 import type { TOTPResponseData } from "./terminal-connection.js";
 import type { ConnectToHostData } from "./terminal-connection.js";
-import { getErrorMessage } from "./helpers.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 import { PluginSshInteractionError } from "../../plugins/sdk/backend.js";
 import { isAtPasswordPrompt } from "../../../types/ssh-terminal/password-prompt.js";
 import { stripAnsi } from "../../../types/ssh-terminal/password-prompt.js";
@@ -367,7 +367,7 @@ export async function fillSavedPassword(
   c: TerminalConnection,
   kind: "sudo" | "login",
 ): Promise<boolean> {
-  if (c.isJoiner || !c.currentSessionId) return false;
+  if (!c.currentSessionId) return false;
   const session = c.sessionManager.getSession(c.currentSessionId);
   if (!session || session.userId !== c.userId) return false;
   if (!isAtPasswordPrompt(stripAnsi(session.outputTail))) return false;
@@ -376,7 +376,7 @@ export async function fillSavedPassword(
   const host = (await c.ctx.ssh
     .resolveHost(session.hostId, {
       syncId: session.hostSyncId ?? null,
-    } as { syncId?: string | null })
+    })
     .catch(() => null)) as {
     password?: unknown;
     sudoPassword?: unknown;

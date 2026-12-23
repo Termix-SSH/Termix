@@ -2,7 +2,7 @@ import type { Client } from "ssh2";
 import type { PluginSchedule } from "../../plugins/sdk/backend.js";
 import type { ContainerRuntime } from "./container-runtime.js";
 import { prepareExec, type DockerCli } from "./docker-cli.js";
-import type { DockerLogger } from "./helpers.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import { collectExec } from "../shared/exec.js";
 
 const SESSION_IDLE_MS = 60 * 60 * 1000;
@@ -76,7 +76,7 @@ export async function execOnClient(
 
 export function createDockerSessions(
   schedule: PluginSchedule,
-  log: DockerLogger,
+  log: FeatureLogger,
 ): DockerSessions {
   const sessions = new Map<string, DockerSession>();
   const pending = new Map<string, PendingEntry>();
