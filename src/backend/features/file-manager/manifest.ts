@@ -46,7 +46,10 @@ export const manifest: PluginManifest = {
   ],
   sandbox: {
     events: ["user.data_wiped"],
-    schedules: [{ id: "file-tasks", every: 10000 }],
+    schedules: [
+      { id: "file-tasks", every: 10000 },
+      { id: "unfinished-uploads", every: 600000 },
+    ],
   },
   provides: [
     {
@@ -102,6 +105,14 @@ export const manifest: PluginManifest = {
           min: 1,
           max: 8,
           default: 4,
+        },
+        {
+          key: "transferSpeedLimit",
+          type: "number",
+          labelKey: "settings.user.transferSpeedLimit.label",
+          descriptionKey: "settings.user.transferSpeedLimit.description",
+          min: 0,
+          default: 0,
         },
         {
           key: "confirmBeforeTrash",

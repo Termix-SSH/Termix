@@ -1,5 +1,6 @@
 import type { Express, Request, Response } from "express";
 import { pipeCommandDownload } from "./command-download.js";
+import { speedLimits, transferIdOf } from "./speed-limit.js";
 import { contentDisposition } from "./download-routes.js";
 import { execChannel, type SSHSession } from "./session.js";
 import { shellQuote } from "../../../types/shell-quote.js";
@@ -254,7 +255,12 @@ export function registerFolderDownloadRoutes(
             res.status(500).json({ error: "Download failed" });
           return;
         }
-        pipeCommandDownload(stream, res);
+        pipeCommandDownload(stream, res, {
+          flow: speedLimits.flow(
+            ctx.currentActor()!,
+            transferIdOf(params.transfer),
+          ),
+        });
       },
     );
   };

@@ -39,6 +39,7 @@ import {
   type SSHSessionLike,
   type SFTPWrapper,
   updateTransfer,
+  activeTransfers,
   type ActiveXferControl,
   activeXferControls,
   pauseGates,
@@ -60,6 +61,7 @@ import {
 } from "./transfer-tuning.js";
 import { TransferPause } from "./transfer-pause.js";
 import { setTransferPausable } from "./transfer-jobs.js";
+import { speedLimits } from "./speed-limit.js";
 
 /** Files above this size use segmented copy; smaller files use a single scheduler run. */
 const SFTP_XFER_SEGMENT_THRESHOLD = 32 * 1024 * 1024;
@@ -690,6 +692,8 @@ export async function transferFileData(
       : undefined,
     parallelSegmentCount,
   );
+  const owner = transferId && activeTransfers.get(transferId)?.userId;
+  const flow = owner ? speedLimits.flow(owner, transferId) : undefined;
   const pipeOptions: PipelinedXferOptions = {
     fileSize,
     onProgress,
@@ -697,6 +701,7 @@ export async function transferFileData(
     transferId,
     reconnect,
     onResumeOffset,
+    flow,
     parallelSegmentCount: tuning.parallelSegmentCount,
     pipelineConcurrency: tuning.pipelineConcurrency,
   };
@@ -708,7 +713,9 @@ export async function transferFileData(
   }
 
   const startedAt = Date.now();
-  const shouldProfile = fileSize >= SFTP_XFER_SEGMENT_THRESHOLD;
+  // A limited copy says nothing about how fast the line is.
+  const shouldProfile =
+    fileSize >= SFTP_XFER_SEGMENT_THRESHOLD && !(await flow?.limited());
   pluginCtx().log.info(
     `Selected adaptive transfer tuning: ${transferId} (fileSize=${fileSize}, parallelSegmentCount=${tuning.parallelSegmentCount}, pipelineConcurrency=${tuning.pipelineConcurrency}, explicitParallelOverride=${parallelSegmentCount !== undefined})`,
   );
@@ -723,7 +730,7 @@ export async function transferFileData(
       destPath,
       pipeOptions,
     );
-    if (shouldProfile && reconnect?.profileKey) {
+    if (shouldProfile && reconnect?.profileKey && !(await flow?.limited())) {
       recordTransferProfile(reconnect.profileKey, {
         bytes: stats.bytes,
         durationMs: Math.max(1, Date.now() - startedAt),
@@ -751,6 +758,7 @@ export async function transferFileData(
     }
     throw err;
   } finally {
+    flow?.close();
     letGo?.();
   }
 }

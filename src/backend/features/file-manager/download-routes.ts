@@ -2,6 +2,7 @@ import type { Express, Request, Response } from "express";
 import { getMimeType } from "./utils.js";
 import { createDownloadStream } from "./download-stream.js";
 import { isPermissionDenied, pipeCommandDownload } from "./command-download.js";
+import { speedLimits, transferIdOf } from "./speed-limit.js";
 import type { SFTPWrapper } from "ssh2";
 import {
   execChannel,
@@ -362,6 +363,8 @@ export function registerFileDownloadRoutes(
     }
 
     sshConn.lastActive = Date.now();
+    const flow = speedLimits.flow(userId, transferIdOf(params.transfer));
+    res.once("close", () => flow.close());
 
     const fileName = filePath.split("/").pop() || "download";
     res.setHeader("Content-Type", "application/octet-stream");
@@ -380,7 +383,7 @@ export function registerFileDownloadRoutes(
           }
           return;
         }
-        pipeCommandDownload(stream, res);
+        pipeCommandDownload(stream, res, { flow });
       });
       return;
     }
@@ -409,6 +412,7 @@ export function registerFileDownloadRoutes(
           // stdin, not argv: keeps the password out of the process list
           pipeCommandDownload(stream, res, {
             stdin: `${sshConn.sudoPassword}\n`,
+            flow,
           });
         },
       );
@@ -516,7 +520,10 @@ export function registerFileDownloadRoutes(
           res.destroy();
         }
       });
-      readStream.pipe(res);
+      const slowed = flow.through(readStream);
+      res.on("close", () => slowed.destroy());
+      slowed.on("error", () => {});
+      slowed.pipe(res);
     } catch (err) {
       release();
       if (!res.headersSent && isPermissionDenied(err)) {

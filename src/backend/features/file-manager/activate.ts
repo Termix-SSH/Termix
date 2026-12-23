@@ -28,7 +28,7 @@ import { createFilesService } from "./service.js";
 import { registerOperations } from "./operations.js";
 import * as tables from "./tables.js";
 import { registerLocalDesktop } from "./local-desktop.js";
-import type { FeatureContext } from "../types.js";
+import type { FeatureContext, FeatureTable } from "../types.js";
 
 import { createSessionStore } from "./session-store.js";
 import { registerConnectRoute } from "./connect-routes.js";
@@ -40,6 +40,8 @@ import { registerTaskRoutes } from "./task-routes.js";
 import { HostTasks } from "./tasks.js";
 import { registerToolRoutes } from "./tool-routes.js";
 import { registerHexRoutes } from "./hex-routes.js";
+import { registerResumableUploadRoutes } from "./resumable-upload-routes.js";
+import { limitFromSetting, speedLimits } from "./speed-limit.js";
 
 const TRANSFER_PROFILES_KEY = "transfer-profiles";
 
@@ -64,6 +66,12 @@ export async function activate(ctx: FeatureContext) {
     shortcuts: ctx.db.define(tables.shortcuts),
     transferRecent: ctx.db.define(tables.transferRecent),
   };
+  const uploads: FeatureTable<tables.UploadRow> = ctx.db.define(tables.uploads);
+
+  speedLimits.setSource(async (userId) =>
+    limitFromSetting(await ctx.settings.getUser(userId, "transferSpeedLimit")),
+  );
+  ctx.disposables.add(() => speedLimits.setSource(async () => 0));
 
   // The user row survives a password-reset data wipe (the DEK could not be
   // recovered, not that the account is gone), so a refUser() cascade never
@@ -74,7 +82,8 @@ export async function activate(ctx: FeatureContext) {
     if (!userId) return;
     void (async () => {
       try {
-        for (const table of Object.values(bookmarks)) {
+        unfinished.forgetUser(userId);
+        for (const table of [...Object.values(bookmarks), uploads]) {
           await ctx.db.client().delete(table).where(eq(table.userId, userId));
         }
         await ctx.db.persist();
@@ -138,6 +147,12 @@ export async function activate(ctx: FeatureContext) {
     verifySessionOwnership,
   });
   registerFileContentRoutes(app, { ctx, sshSessions, verifySessionOwnership });
+  const unfinished = registerResumableUploadRoutes(app, {
+    ctx,
+    sshSessions,
+    verifySessionOwnership,
+    table: uploads,
+  });
   registerFileOperationRoutes(app, {
     ctx,
     sshSessions,

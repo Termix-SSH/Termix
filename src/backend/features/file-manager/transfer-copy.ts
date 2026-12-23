@@ -1,5 +1,10 @@
 import type { TransferReconnectContext } from "./transfer-sessions.js";
-import { type SFTPWrapper, pauseGates } from "./transfer-state.js";
+import {
+  type SFTPWrapper,
+  pauseGates,
+  updateTransfer,
+} from "./transfer-state.js";
+import type { Flow } from "./speed-limit.js";
 import {
   promisifySftpOpen,
   SFTP_OPEN_READ,
@@ -47,6 +52,7 @@ export interface PipelinedXferOptions {
   segmentIndex?: number;
   reconnect?: TransferReconnectContext;
   onResumeOffset?: (offset: number) => void;
+  flow?: Flow;
 }
 
 export interface TransferFileHandles {
@@ -128,6 +134,8 @@ export async function runFastSftpCopy(
     let hadError = false;
     let pdst = 0;
     let total = 0;
+    /** Reads that wait for the speed limit. */
+    let held = 0;
 
     const fail = (err: Error) => {
       if (hadError) return;
@@ -152,6 +160,12 @@ export async function runFastSftpCopy(
       }
       if (options.transferId && pauseGates.get(options.transferId)?.waiting) {
         lastActivity = Date.now();
+        return;
+      }
+      if (held > 0) {
+        lastActivity = Date.now();
+        if (options.transferId)
+          updateTransfer(options.transferId, { lastActivityAt: lastActivity });
         return;
       }
       if (Date.now() - lastActivity > 45000) {
@@ -231,7 +245,12 @@ export async function runFastSftpCopy(
         onread(err, nb ?? 0, data, localFilePos, psrc, chunk);
       };
 
-    const singleRead = (psrc: number, localFilePos: number, chunk: number) => {
+    const singleRead = (
+      psrc: number,
+      localFilePos: number,
+      chunk: number,
+      paid = false,
+    ) => {
       if (options.shouldAbort?.()) {
         fail(new TransferCancelledError());
         return;
@@ -242,7 +261,22 @@ export async function runFastSftpCopy(
       if (waiting) {
         void waiting.then(() => {
           lastActivity = Date.now();
-          singleRead(psrc, localFilePos, chunk);
+          singleRead(psrc, localFilePos, chunk, paid);
+        });
+        return;
+      }
+      const turn = paid
+        ? undefined
+        : options.flow?.take(
+            chunk,
+            () => !finished && !options.shouldAbort?.(),
+          );
+      if (turn) {
+        held += 1;
+        void turn.then(() => {
+          held -= 1;
+          lastActivity = Date.now();
+          singleRead(psrc, localFilePos, chunk, true);
         });
         return;
       }

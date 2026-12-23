@@ -1,6 +1,7 @@
 import type { Response } from "express";
 import type { ClientChannel } from "ssh2";
 import { sendRemoteFailure } from "./error-message.js";
+import type { Flow } from "./speed-limit.js";
 
 export function isPermissionDenied(error: unknown): boolean {
   const code = (error as { code?: unknown })?.code;
@@ -25,7 +26,12 @@ function isSudoRejected(stderr: string): boolean {
 export function pipeCommandDownload(
   stream: ClientChannel,
   res: Response,
-  options: { stdin?: string; size?: number; onClose?: () => void } = {},
+  options: {
+    stdin?: string;
+    size?: number;
+    onClose?: () => void;
+    flow?: Flow;
+  } = {},
 ): void {
   let started = false;
   let stderr = "";
@@ -39,15 +45,32 @@ export function pipeCommandDownload(
   stream.stderr?.on("data", (chunk: Buffer) => {
     if (stderr.length < 4096) stderr += chunk.toString("utf8");
   });
-  stream.on("data", (chunk: Buffer) => {
-    start();
+  const send = (chunk: Buffer) => {
     if (!res.write(chunk)) {
       stream.pause();
       res.once("drain", () => stream.resume());
     }
+  };
+  let turn: Promise<void> | undefined;
+  stream.on("data", (chunk: Buffer) => {
+    start();
+    // Not wanted any more once the browser is gone.
+    turn = options.flow?.take(chunk.length, () => !res.destroyed);
+    if (!turn) return send(chunk);
+    stream.pause();
+    void turn.then(() => {
+      turn = undefined;
+      stream.resume();
+      send(chunk);
+    });
   });
   stream.on("close", (code: number | null) => {
+    if (turn) void turn.then(() => ended(code));
+    else ended(code);
+  });
+  const ended = (code: number | null) => {
     options.onClose?.();
+    options.flow?.close();
     if (started) {
       res.end();
       return;
@@ -71,7 +94,7 @@ export function pipeCommandDownload(
     } else {
       res.status(500).json({ error: `Download failed: ${clean || code}` });
     }
-  });
+  };
   stream.on("error", (err: Error) => {
     if (!started && !res.headersSent)
       sendRemoteFailure(res, "Download failed", err);

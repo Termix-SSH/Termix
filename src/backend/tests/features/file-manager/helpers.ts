@@ -50,7 +50,7 @@ export interface TestServer {
     // Route bodies vary per test; asserting on them is the point.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ) => Promise<{ status: number; body: any }>;
-  close: () => Promise<void>;
+  close: (keepDb?: boolean) => Promise<void>;
 }
 
 /**
@@ -62,15 +62,17 @@ export async function startServer(
   options: {
     permissions?: string[];
     users?: string[];
+    /** An earlier server's database, to act like a restart. */
+    db?: TestDb;
     sshHosts?: PluginSshHost[];
     /** Replaces ctx.ssh.connect, for tests that dial a real server. */
     sshConnect?: MockPluginContext["ctx"]["ssh"]["connect"];
   } = {},
 ): Promise<TestServer> {
-  const db = await createFeatureDb();
+  const db = options.db ?? (await createFeatureDb());
   for (const user of options.users ?? ["user-1", "user-2"]) {
     db.sqlite
-      .prepare("INSERT INTO users (id, username) VALUES (?, ?)")
+      .prepare("INSERT OR IGNORE INTO users (id, username) VALUES (?, ?)")
       .run(user, user);
   }
 
@@ -124,9 +126,9 @@ export async function startServer(
       const text = await response.text();
       return { status: response.status, body: text ? JSON.parse(text) : null };
     },
-    async close() {
+    async close(keepDb = false) {
       await new Promise<void>((resolve) => server.close(() => resolve()));
-      db.close();
+      if (!keepDb) db.close();
     },
   };
 }

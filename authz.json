@@ -820,6 +820,11 @@
       "allowed": "any",
       "note": "Jobs live in memory and only the owner's ids match; any other id answers 404"
     },
+    "POST /jobs/:id/speed": {
+      "access": "user",
+      "allowed": "any",
+      "note": "Jobs live in memory and only the owner's ids match; any other id answers 404"
+    },
     "POST /jobs/:id/resume": {
       "access": "user",
       "allowed": "any",
@@ -2205,6 +2210,36 @@
     "GET /plugin-api/file-manager/activeTransfers": {
       "access": "user",
       "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/uploads/start": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; only finds the caller's own uploads"
+    },
+    "PUT /plugin-api/file-manager/uploads/:id/chunk": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session, and only the caller's own upload on that host; any other id answers 404"
+    },
+    "POST /plugin-api/file-manager/uploads/:id/finish": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session, and only the caller's own upload on that host; any other id answers 404"
+    },
+    "GET /plugin-api/file-manager/uploads": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; lists only the caller's uploads"
+    },
+    "DELETE /plugin-api/file-manager/uploads/:id": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session, and only the caller's own upload on that host; any other id answers 404"
+    },
+    "POST /plugin-api/file-manager/speed": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Only changes the caller's own transfers"
     },
     "POST /plugin-api/file-manager/search": {
       "access": "user",

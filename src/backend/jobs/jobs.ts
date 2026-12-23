@@ -30,6 +30,8 @@ interface JobEntry {
   ownerId: string;
   persist: boolean;
   setPaused?: StartJobInput["setPaused"];
+  setSpeedLimit?: StartJobInput["setSpeedLimit"];
+  speedLimit?: number | null;
   stop?: () => void | Promise<void>;
   retry?: () => boolean | Promise<boolean>;
   cleanup?: () => Promise<boolean>;
@@ -108,6 +110,7 @@ export function createJobs(
         hostIds: [],
         link: null,
         progress: null,
+        speedLimit: undefined,
         can: { stop: false, retry: false, cleanup: false },
       };
     }
@@ -172,6 +175,7 @@ export function createJobs(
     job.state = state;
     delete job.paused;
     delete job.bytesPerSecond;
+    delete job.speedLimit;
     job.endedAt = nowIso();
     if (detail !== undefined) job.detail = detail;
     if (state === "done") job.percent = job.percent === null ? null : 100;
@@ -199,6 +203,10 @@ export function createJobs(
           job.can.pause = patch.canPause && !job.paused;
           job.can.resume = patch.canPause && !!job.paused;
           if (!patch.canPause) delete job.paused;
+        }
+        if (patch.canLimitSpeed !== undefined && entry.setSpeedLimit) {
+          if (patch.canLimitSpeed) job.speedLimit = entry.speedLimit ?? null;
+          else delete job.speedLimit;
         }
         if (patch.percent !== undefined) {
           job.percent =
@@ -258,6 +266,7 @@ export function createJobs(
         ownerId: input.ownerId,
         persist: input.persist ?? false,
         setPaused: input.setPaused,
+        setSpeedLimit: input.setSpeedLimit,
         stop: input.stop,
         retry: input.retry,
         cleanup: input.cleanup,
@@ -329,6 +338,28 @@ export function createJobs(
       entry.job.paused = paused;
       entry.job.can.pause = !paused;
       entry.job.can.resume = paused;
+      changed(ownerId, id);
+      return true;
+    },
+
+    async setSpeedLimit(
+      ownerId: string,
+      id: string,
+      limit: number | null,
+    ): Promise<boolean | null> {
+      const entry = entries.get(id);
+      if (!entry || entry.ownerId !== ownerId) return null;
+      const shown = await visible(entry);
+      if (
+        entries.get(id) !== entry ||
+        !entry.setSpeedLimit ||
+        shown.speedLimit === undefined ||
+        entry.job.speedLimit === undefined
+      )
+        return false;
+      entry.setSpeedLimit(limit);
+      entry.speedLimit = limit;
+      entry.job.speedLimit = limit;
       changed(ownerId, id);
       return true;
     },

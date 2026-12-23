@@ -214,6 +214,56 @@ describe("transfers between two hosts", { timeout: 60_000 }, () => {
     expect(fs.readdirSync(path.join(to, "pause-from"))).toHaveLength(300);
   });
 
+  it("keeps to the owner's speed, and to one set while it runs", async () => {
+    const { jobs } = await import("../../../jobs/jobs.js");
+    const { speedLimits } =
+      await import("../../../features/file-manager/speed-limit.js");
+    const MB = 1024 * 1024;
+    speedLimits.setSource(async () => 4 * MB);
+    try {
+      const from = folder("slow-from");
+      const data = crypto.randomBytes(24 * MB);
+      fs.writeFileSync(path.join(from, "s.bin"), data);
+      const to = path.join(folder("slow-to"), "s.bin");
+      const start = await server.request("POST", "/transferToHost", {
+        body: {
+          sourceSessionId: "src",
+          destSessionId: "dst",
+          sourcePaths: [path.join(from, "s.bin")],
+          destPath: to,
+        },
+      });
+      const { transferId } = start.body;
+      const bytes = async () =>
+        (await server.request("GET", `/transferStatus/${transferId}`)).body
+          .bytesTransferred ?? 0;
+      await vi.waitFor(async () => expect(await bytes()).toBeGreaterThan(0), {
+        timeout: 10_000,
+        interval: 20,
+      });
+      const speed = async (ms: number) => {
+        const before = await bytes();
+        const at = Date.now();
+        await new Promise((resolve) => setTimeout(resolve, ms));
+        return ((await bytes()) - before) / ((Date.now() - at) / 1000) / MB;
+      };
+      // Progress moves in 256 KB steps, so leave room for one or two.
+      const shared = await speed(2_000);
+      expect(shared).toBeGreaterThan(3.2);
+      expect(shared).toBeLessThan(4.8);
+      expect((await jobs.get("user-1", transferId))?.speedLimit).toBeNull();
+      expect(await jobs.setSpeedLimit("user-1", transferId, MB)).toBe(true);
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      expect(await speed(2_000)).toBeLessThan(1.6);
+      expect(await jobs.setSpeedLimit("user-1", transferId, 0)).toBe(true);
+      const done = await waitForTransfer(transferId);
+      expect(done.status, JSON.stringify(done)).toBe("success");
+      expect(fs.readFileSync(to).equals(data)).toBe(true);
+    } finally {
+      speedLimits.setSource(async () => 0);
+    }
+  }, 60_000);
+
   it("moves files and removes the source", async () => {
     const from = folder("move-from");
     fs.writeFileSync(path.join(from, "m.txt"), "m");

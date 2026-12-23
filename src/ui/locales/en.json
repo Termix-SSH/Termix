@@ -4530,6 +4530,10 @@
           }
         },
         "user": {
+          "transferSpeedLimit": {
+            "label": "Transfer speed limit (MB/s)",
+            "description": "Shared by all your running uploads, downloads and copies between hosts. 0 means no limit. A running transfer can get its own speed in the jobs list."
+          },
           "transferConcurrency": {
             "label": "Simultaneous file transfers",
             "description": "How many files the side by side local/remote manager uploads or downloads at the same time. Lower this if your server limits SFTP channels."

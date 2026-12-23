@@ -139,6 +139,32 @@ describe("jobs routes", () => {
     expect(stop).toHaveBeenCalledOnce();
   });
 
+  it("sets the speed of a running transfer", async () => {
+    const setSpeedLimit = vi.fn();
+    const handle = jobs.start({
+      ownerId: "alice",
+      kind: "file-copy",
+      featureId: "file-manager",
+      title: { key: "jobs.title.copying", params: { name: "s.txt" } },
+      setSpeedLimit,
+    });
+    const send = (user: string, limit: unknown, id = handle.id) =>
+      fetch(`${baseUrl}/jobs/${id}/speed`, {
+        method: "POST",
+        headers: { "x-user": user, "content-type": "application/json" },
+        body: JSON.stringify({ limit }),
+      }).then((res) => res.status);
+    expect(await send("alice", 1000)).toBe(409);
+    handle.update({ canLimitSpeed: true });
+    expect(await send("bob", 1000)).toBe(404);
+    expect(await send("alice", 1000, "nope")).toBe(404);
+    for (const bad of [-1, 1.5, "1000", {}, true])
+      expect(await send("alice", bad), String(bad)).toBe(400);
+    expect(await send("alice", 1000)).toBe(200);
+    expect(await send("alice", null)).toBe(200);
+    expect(setSpeedLimit.mock.calls).toEqual([[1000], [null]]);
+  });
+
   it("needs a signed in user", async () => {
     expect((await fetch(`${baseUrl}/jobs`)).status).toBe(401);
     expect((await fetch(`${baseUrl}/events`)).status).toBe(401);

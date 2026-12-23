@@ -31,6 +31,7 @@ import {
 import { allowedOnHost } from "../host-access.js";
 import { cleanRoot, searchByWalking, searchProblem } from "../search.js";
 import { HostTasks } from "../tasks.js";
+import { speedLimits, transferIdOf } from "../speed-limit.js";
 import { isRecord } from "../../../utils/values.js";
 
 const IDLE_MS = 30 * 60 * 1000;
@@ -809,7 +810,25 @@ export function registerRemoteRoutes<S>(
         res.on("close", () => {
           if (!res.writableEnded) fs.close();
         });
-        await fs.downloadTo(res, path, start);
+        const flow = speedLimits.flow(
+          found.session.userId,
+          transferIdOf(
+            req.method === "GET" ? req.query.transfer : req.body?.transfer,
+          ),
+        );
+        const slowed = flow.stream();
+        res.once("close", () => {
+          slowed.destroy();
+          flow.close();
+        });
+        slowed.on("error", () => {});
+        slowed.pipe(res);
+        try {
+          await fs.downloadTo(slowed, path, start);
+        } catch (error) {
+          slowed.unpipe(res);
+          throw error;
+        }
       });
     } catch (error) {
       if (!res.headersSent) {
@@ -867,15 +886,21 @@ export function registerRemoteRoutes<S>(
         return fail(400, "File name is required");
       }
       const remote = joinPath(dir, name);
-      run(session, (fs) => fs.uploadFrom(stream, remote)).then(
+      const flow = speedLimits.flow(userId, transferIdOf(field("transfer")));
+      res.once("close", () => flow.close());
+      const body = flow.through(stream);
+      // The upload reports the error; a late one here has no other listener.
+      body.on("error", () => {});
+      run(session, (fs) => fs.uploadFrom(body, remote)).then(
         () => {
           if (!failed)
             res.json({ message: "File uploaded successfully", path: remote });
         },
-        (error) =>
-          error instanceof RemoteStopError
-            ? fail(422, error.message)
-            : fail(500, message(error, "Upload failed")),
+        (error) => {
+          body.destroy();
+          if (error instanceof RemoteStopError) fail(422, error.message);
+          else fail(500, message(error, "Upload failed"));
+        },
       );
     };
     req.on("aborted", () => close(activeSession));

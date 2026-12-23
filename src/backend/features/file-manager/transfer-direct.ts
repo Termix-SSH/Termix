@@ -41,6 +41,7 @@ import {
 import { computeTransferMbPerSec } from "./transfer-stats.js";
 import { TransferCancelledError } from "./transfer-errors.js";
 import { pluginCtx } from "./plugin-ctx.js";
+import { speedLimits } from "./speed-limit.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 import { ExpiringMap } from "../../utils/expiring-map.js";
 
@@ -220,6 +221,12 @@ export async function tryAdaptiveDirectTransfer(
 ): Promise<TransferProgress | null> {
   const endpoint = getDirectEndpoint(sourceSession, destSession);
   if (!endpoint) return null;
+
+  // The hosts talk to each other there, out of reach of the speed limit.
+  const flow = speedLimits.flow(reconnectMeta.userId, transferId);
+  const limited = await flow.limited();
+  flow.close();
+  if (limited) return null;
 
   const sourceSftp = await deps.getSessionSftp(sourceSession);
   const firstStats = await promisifySftpStat(sourceSftp, sourcePaths[0]);

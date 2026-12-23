@@ -103,7 +103,11 @@ function serveSftp(sftp: SFTPWrapper, home: string, tmp?: string): void {
 
   sftp.on("REALPATH", (reqid, p) =>
     attempt(reqid, () => {
-      const resolved = full(p);
+      const asked = full(p);
+      const isLink = fs
+        .lstatSync(asked, { throwIfNoEntry: false })
+        ?.isSymbolicLink();
+      const resolved = isLink ? fs.realpathSync(asked) : asked;
       sftp.name(reqid, [
         { filename: resolved, longname: resolved, attrs: NO_ATTRS },
       ]);
@@ -212,6 +216,8 @@ function serveSftp(sftp: SFTPWrapper, home: string, tmp?: string): void {
   sftp.on("SETSTAT", (reqid, p, attrs) =>
     attempt(reqid, () => {
       if (attrs.mode !== undefined) fs.chmodSync(full(p), attrs.mode);
+      if (attrs.mtime !== undefined)
+        fs.utimesSync(full(p), Number(attrs.atime), Number(attrs.mtime));
       ok(reqid);
     }),
   );
