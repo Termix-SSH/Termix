@@ -152,7 +152,7 @@
     "@types/ws": "^8.18.2",
     "@typescript/native": "npm:typescript@^7.1.2",
     "@uiw/codemirror-extensions-langs": "^4.25.14",
-    "@uiw/react-codemirror": "^4.25.14",
+    "@uiw/react-codemirror": "^4.25.15",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/ui": "^5.1.2",
