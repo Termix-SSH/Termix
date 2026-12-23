@@ -1,3 +1,4 @@
+import { saveLocal } from "@/lib/local-storage";
 import {
   useCallback,
   useEffect,
@@ -138,11 +139,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
   };
 
   useEffect(() => {
-    try {
-      localStorage.setItem("rememberMe", String(rememberMe));
-    } catch {
-      // The choice only lasts for this page then.
-    }
+    saveLocal("rememberMe", String(rememberMe));
   }, [rememberMe]);
 
   useEffect(() => {

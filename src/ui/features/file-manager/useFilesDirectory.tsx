@@ -7,7 +7,7 @@ import { getDirectorySizes } from "./api/properties-api";
 import { listSSHFiles, resolveSSHPath } from "./api/ssh-file-operations-api";
 import { type HostDiskInfo } from "./disk-info";
 import { filterAndSortFiles } from "./file-list.ts";
-import { runWithConcurrency } from "./file-manager-utils.ts";
+import { runWithConcurrency } from "./local-transfer-utils";
 import { createDirectoryPrefetch } from "./lib/directory-prefetch";
 import {
   invalidateCachedFileList,

@@ -1,3 +1,4 @@
+import { readLocal } from "@/lib/local-storage";
 import {
   getClientPreference,
   setClientPreference,
@@ -64,11 +65,7 @@ export async function moveClipboardPreferences(
 }
 
 function readStorage(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
+  return readLocal(key);
 }
 
 /**

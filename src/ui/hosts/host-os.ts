@@ -1,3 +1,4 @@
+import { readLocalJson, saveLocalJson } from "@/lib/local-storage";
 import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 
@@ -13,13 +14,12 @@ const listeners = createListeners();
 
 function read(): Record<string, string> {
   if (names) return names;
-  try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? "{}");
-    names = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
-  } catch {
-    names = {};
-  }
-  return names!;
+  const raw = readLocalJson(KEY);
+  names =
+    raw && typeof raw === "object" && !Array.isArray(raw)
+      ? (raw as Record<string, string>)
+      : {};
+  return names;
 }
 
 export function rememberHostOs(hostId: number | string, os: unknown): void {
@@ -32,11 +32,7 @@ export function rememberHostOs(hostId: number | string, os: unknown): void {
   const ids = Object.keys(next);
   if (ids.length > MAX_HOSTS) delete next[ids[0]];
   names = next;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(next));
-  } catch {
-    // Storage full or blocked: keep it for this visit only.
-  }
+  saveLocalJson(KEY, next);
   listeners.emit();
 }
 

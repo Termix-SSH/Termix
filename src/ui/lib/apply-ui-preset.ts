@@ -1,3 +1,4 @@
+import { saveLocal } from "@/lib/local-storage";
 import {
   getUserPreferences,
   saveUserPreferences,
@@ -68,11 +69,7 @@ export function buildDashboardSlots(cardIds: string[]) {
 }
 
 function writeLocal(key: string, value: string) {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    /* ignore */
-  }
+  saveLocal(key, value);
 }
 
 /**

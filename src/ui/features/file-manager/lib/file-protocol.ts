@@ -1,3 +1,4 @@
+import { saveLocal } from "@/lib/local-storage";
 import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 
@@ -34,11 +35,7 @@ export function setPreferredProtocol(
 ) {
   const k = key(hostId);
   if (!k) return;
-  try {
-    localStorage.setItem(k, protocol);
-  } catch {
-    // Storage blocked, the choice lasts until reload.
-  }
+  saveLocal(k, protocol);
   listeners.emit();
 }
 

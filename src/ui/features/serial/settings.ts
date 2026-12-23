@@ -1,3 +1,4 @@
+import { readLocalJson, saveLocalJson } from "@/lib/local-storage";
 import {
   DEFAULT_LINE_SETTINGS,
   readLineSettings,
@@ -29,13 +30,8 @@ const STORAGE_KEY = "termix_serial_last";
 
 /** The settings of the last session on this device. */
 export function readRemembered(): RememberedSettings {
-  let saved: Partial<RememberedSettings> = {};
-  try {
-    const value = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
-    if (value && typeof value === "object") saved = value;
-  } catch {
-    // Storage off or damaged: start with the defaults.
-  }
+  const saved = (readLocalJson(STORAGE_KEY) ??
+    {}) as Partial<RememberedSettings>;
   return {
     line: readLineSettings(saved.line ?? {}) ?? DEFAULT_LINE_SETTINGS,
     path: typeof saved.path === "string" ? saved.path : "",
@@ -45,12 +41,5 @@ export function readRemembered(): RememberedSettings {
 }
 
 export function remember(changes: Partial<RememberedSettings>): void {
-  try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ ...readRemembered(), ...changes }),
-    );
-  } catch {
-    // Private mode or storage off.
-  }
+  saveLocalJson(STORAGE_KEY, { ...readRemembered(), ...changes });
 }

@@ -1,3 +1,4 @@
+import { saveLocal } from "@/lib/local-storage";
 import type { UndoAction } from "./file-manager-types";
 
 import { usePluginUiPreferences, useSettings, useTranslation } from "@/app-api";
@@ -173,11 +174,7 @@ export function useFilesState({
   const toggleSidebar = useCallback(() => {
     setSidebarOpen((prev) => {
       const next = !prev;
-      try {
-        localStorage.setItem(SIDEBAR_OPEN_STORAGE_KEY, String(next));
-      } catch {
-        // storage unavailable
-      }
+      saveLocal(SIDEBAR_OPEN_STORAGE_KEY, String(next));
       return next;
     });
   }, []);
@@ -199,11 +196,7 @@ export function useFilesState({
   const toggleLocalPane = useCallback(() => {
     setLocalPaneOpen((prev) => {
       const next = !prev;
-      try {
-        localStorage.setItem(LOCAL_PANE_OPEN_STORAGE_KEY, String(next));
-      } catch {
-        // storage unavailable
-      }
+      saveLocal(LOCAL_PANE_OPEN_STORAGE_KEY, String(next));
       return next;
     });
   }, []);

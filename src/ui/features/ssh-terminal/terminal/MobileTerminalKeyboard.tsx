@@ -1,3 +1,4 @@
+import { readLocalJson, saveLocalJson } from "@/lib/local-storage";
 import { useEffect, useRef, useState } from "react";
 import {
   ChevronDownIcon,
@@ -72,25 +73,14 @@ const DEFAULT_QUICK_KEYS = [
 const LS_KEY = "termix:mobileQuickKeys";
 
 function loadQuickKeys(): string[] {
-  try {
-    const raw = localStorage.getItem(LS_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.every((v) => typeof v === "string"))
-        return parsed;
-    }
-  } catch {
-    /* ignore */
-  }
-  return DEFAULT_QUICK_KEYS;
+  const saved = readLocalJson(LS_KEY);
+  return Array.isArray(saved) && saved.every((v) => typeof v === "string")
+    ? saved
+    : DEFAULT_QUICK_KEYS;
 }
 
 function saveQuickKeys(keys: string[]) {
-  try {
-    localStorage.setItem(LS_KEY, JSON.stringify(keys));
-  } catch {
-    /* ignore */
-  }
+  saveLocalJson(LS_KEY, keys);
 }
 
 // Shared button styles

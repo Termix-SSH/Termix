@@ -1,3 +1,4 @@
+import { readLocalJson, saveLocalJson } from "@/lib/local-storage";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   getHostSidebarPreferences,
@@ -15,21 +16,8 @@ const LS_KEY = "hostSidebarPreferences";
 const SYNC_EVENT = "hostSidebarPreferencesChanged";
 
 function readCache(): HostSidebarPreferences | null {
-  try {
-    const raw = localStorage.getItem(LS_KEY);
-    if (!raw) return null;
-    return sanitizeHostSidebarPreferences(JSON.parse(raw));
-  } catch {
-    return null;
-  }
-}
-
-function writeCache(preferences: HostSidebarPreferences) {
-  try {
-    localStorage.setItem(LS_KEY, JSON.stringify(preferences));
-  } catch {
-    /* ignore */
-  }
+  const saved = readLocalJson(LS_KEY);
+  return saved ? sanitizeHostSidebarPreferences(saved) : null;
 }
 
 /**
@@ -64,7 +52,7 @@ export function useHostSidebarPreferences() {
         if (cancelled || changed.current) return;
         current.current = remote;
         setPreferences(remote);
-        writeCache(remote);
+        saveLocalJson(LS_KEY, remote);
       })
       .catch(() => {
         /* keep cache/default */
@@ -104,7 +92,7 @@ export function useHostSidebarPreferences() {
       changed.current = true;
       current.current = next;
       setPreferences(next);
-      writeCache(next);
+      saveLocalJson(LS_KEY, next);
       window.dispatchEvent(new Event(SYNC_EVENT));
 
       if (saveTimer.current) clearTimeout(saveTimer.current);

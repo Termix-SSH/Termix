@@ -1,3 +1,4 @@
+import { saveLocalJson } from "@/lib/local-storage";
 import { createListeners } from "@/lib/listeners";
 import { getBasePath } from "@/lib/base-path";
 import { useSyncExternalStore } from "react";
@@ -86,18 +87,11 @@ function publish(next: State) {
 }
 
 function cache() {
-  try {
-    localStorage.setItem(
-      cacheKey,
-      JSON.stringify({
-        layout: state.stored,
-        pins: state.pinnedSet ? state.pinned : undefined,
-        dirty,
-      }),
-    );
-  } catch {
-    // Saving to the server still works in private browsing.
-  }
+  saveLocalJson(cacheKey, {
+    layout: state.stored,
+    pins: state.pinnedSet ? state.pinned : undefined,
+    dirty,
+  });
 }
 
 async function flush() {

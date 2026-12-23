@@ -1,3 +1,4 @@
+import { readLocalJson, saveLocalJson } from "@/lib/local-storage";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ConsoleLook } from "@/features/docker/components/console-look";
 import type { Recording } from "@/types/session-recording/api";
@@ -18,23 +19,15 @@ interface Choices {
 }
 
 function savedChoices(): Choices {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORED) ?? "{}");
-    return {
-      speed: Number(saved.speed) > 0 ? Number(saved.speed) : 1,
-      skipIdle: saved.skipIdle !== false,
-    };
-  } catch {
-    return { speed: 1, skipIdle: true };
-  }
+  const saved = readLocalJson(STORED) as Partial<Choices> | null;
+  return {
+    speed: Number(saved?.speed) > 0 ? Number(saved?.speed) : 1,
+    skipIdle: saved?.skipIdle !== false,
+  };
 }
 
 export function saveChoices(choices: Choices): void {
-  try {
-    localStorage.setItem(STORED, JSON.stringify(choices));
-  } catch {
-    // Storage off.
-  }
+  saveLocalJson(STORED, choices);
 }
 
 export function terminalLook(look: ConsoleLook) {

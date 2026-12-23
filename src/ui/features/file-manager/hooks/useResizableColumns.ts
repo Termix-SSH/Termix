@@ -1,3 +1,4 @@
+import { saveLocalJson } from "@/lib/local-storage";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type React from "react";
 
@@ -113,14 +114,7 @@ export function useResizableColumns({
         const next = new Set(prev);
         if (next.has(key)) next.delete(key);
         else next.add(key);
-        try {
-          localStorage.setItem(
-            `${storageKey}:hidden`,
-            JSON.stringify(Array.from(next)),
-          );
-        } catch {
-          // storage unavailable
-        }
+        saveLocalJson(`${storageKey}:hidden`, Array.from(next));
         return next;
       });
     },
@@ -129,11 +123,7 @@ export function useResizableColumns({
 
   const persist = useCallback(
     (next: Record<string, number>) => {
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(next));
-      } catch {
-        // storage unavailable
-      }
+      saveLocalJson(storageKey, next);
     },
     [storageKey],
   );

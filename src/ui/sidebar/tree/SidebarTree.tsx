@@ -1,3 +1,4 @@
+import { saveLocalJson } from "@/lib/local-storage";
 import { lazyPart } from "@/lib/lazy-part";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { duplicateHost } from "@/hosts/duplicate-host";
@@ -624,19 +625,11 @@ export function SidebarTree({
   }, [children]);
 
   function persistOpenFolders(next: Set<string>) {
-    try {
-      localStorage.setItem("hostOpenFolders", JSON.stringify([...next]));
-    } catch {
-      // ignore quota/serialization failures
-    }
+    saveLocalJson("hostOpenFolders", [...next]);
   }
 
   function persistClosedHostParents(next: Set<string>) {
-    try {
-      localStorage.setItem("hostClosedParents", JSON.stringify([...next]));
-    } catch {
-      // ignore quota/serialization failures
-    }
+    saveLocalJson("hostClosedParents", [...next]);
   }
 
   function toggleFolder(name: string) {

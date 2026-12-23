@@ -1,3 +1,4 @@
+import { saveLocal } from "@/lib/local-storage";
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useTranslation } from "@/app-api";
@@ -74,11 +75,7 @@ export function HistoryRangeProvider({
   const current = result?.key === key ? result : null;
   const setRange = (next: HistoryTab) => {
     setRangeState(next);
-    try {
-      localStorage.setItem(STORE_KEY, next);
-    } catch {
-      /* ignore */
-    }
+    saveLocal(STORE_KEY, next);
   };
   return (
     <HistoryRangeContext.Provider

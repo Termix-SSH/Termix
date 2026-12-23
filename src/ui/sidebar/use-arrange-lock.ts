@@ -1,3 +1,4 @@
+import { saveLocal } from "@/lib/local-storage";
 import { useCallback, useEffect, useState } from "react";
 
 /**
@@ -38,11 +39,7 @@ export function useArrangeLock(storageKey: string) {
 
   const toggle = useCallback(() => {
     const next = !read();
-    try {
-      localStorage.setItem(storageKey, next ? "false" : "true");
-    } catch {
-      /* ignore */
-    }
+    saveLocal(storageKey, next ? "false" : "true");
     setUnlocked(next);
     window.dispatchEvent(new Event(syncEvent));
     return next;

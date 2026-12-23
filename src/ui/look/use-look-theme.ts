@@ -1,3 +1,4 @@
+import { readLocal } from "@/lib/local-storage";
 import { useCallback, useLayoutEffect } from "react";
 import { useTheme } from "@/components/theme-provider";
 import { getUserPreferences, saveUserPreferences } from "@/api/open-tabs-api";
@@ -12,11 +13,7 @@ import {
 const LOCAL_THEME_KEY = "vite-ui-theme";
 
 function readLocalTheme(): string | null {
-  try {
-    return localStorage.getItem(LOCAL_THEME_KEY);
-  } catch {
-    return null;
-  }
+  return readLocal(LOCAL_THEME_KEY);
 }
 
 /**

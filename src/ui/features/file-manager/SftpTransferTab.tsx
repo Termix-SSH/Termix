@@ -1,3 +1,4 @@
+import { readLocalJson } from "@/lib/local-storage";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useHosts, useTranslation } from "@/app-api";
@@ -31,15 +32,14 @@ const OTHER: Record<SideId, SideId> = { left: "right", right: "left" };
 type Sources = Record<SideId, SideSource | null>;
 
 function readSides(): Sources {
-  try {
-    const raw = JSON.parse(localStorage.getItem(SIDES_STORAGE_KEY) ?? "{}");
-    return {
-      left: parseSourceValue(String(raw?.left ?? "")),
-      right: parseSourceValue(String(raw?.right ?? "")),
-    };
-  } catch {
-    return { left: null, right: null };
-  }
+  const saved = readLocalJson(SIDES_STORAGE_KEY) as Record<
+    SideId,
+    unknown
+  > | null;
+  return {
+    left: parseSourceValue(String(saved?.left ?? "")),
+    right: parseSourceValue(String(saved?.right ?? "")),
+  };
 }
 
 interface LocalState {

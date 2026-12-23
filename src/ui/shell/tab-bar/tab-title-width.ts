@@ -1,3 +1,4 @@
+import { saveLocal } from "@/lib/local-storage";
 import { useEffect, useState } from "react";
 
 export const TAB_TITLE_WIDTHS = ["small", "medium", "large", "none"] as const;
@@ -31,11 +32,7 @@ export function readTabTitleWidth(): TabTitleWidth {
 }
 
 export function saveTabTitleWidth(width: TabTitleWidth): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, width);
-  } catch {
-    // Only lasts until a reload then.
-  }
+  saveLocal(STORAGE_KEY, width);
   window.dispatchEvent(new Event(CHANGED_EVENT));
 }
 

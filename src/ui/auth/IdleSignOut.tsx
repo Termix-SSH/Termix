@@ -1,3 +1,4 @@
+import { saveLocal } from "@/lib/local-storage";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
@@ -37,11 +38,7 @@ function readLastActive(own: number): number {
 }
 
 function writeLastActive(at: number): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, String(at));
-  } catch {
-    // Private windows can refuse storage; this tab still tracks itself.
-  }
+  saveLocal(STORAGE_KEY, String(at));
 }
 
 /**

@@ -1,3 +1,4 @@
+import { saveLocal } from "@/lib/local-storage";
 import { useEffect, useState } from "react";
 import type { GridSize, PanelViewMode } from "@/components/panel-layout";
 import type { PluginEntry, PluginKind } from "./plugin-model";
@@ -21,11 +22,7 @@ export function useStoredChoice<T extends string>(
     }
   });
   useEffect(() => {
-    try {
-      localStorage.setItem(key, value);
-    } catch {
-      // blocked storage just means the choice won't stick
-    }
+    saveLocal(key, value);
   }, [key, value]);
   return [value, setValue] as const;
 }
