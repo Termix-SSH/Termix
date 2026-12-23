@@ -3,6 +3,7 @@ import {
   DIAL_ADDRESS_SETTING,
   TYPED_SERVERS_SETTING,
 } from "./engine/worker/remote.js";
+import { ExpiringMap } from "../../utils/expiring-map.js";
 
 interface TokenLogger {
   warn: (message: string, meta?: Record<string, unknown>) => void;
@@ -132,7 +133,7 @@ export class GuacamoleTokenService {
   private encryptionKey: Buffer;
   private macKey: Buffer;
   /** Hashes of host tokens already used to open a display, with their expiry. */
-  private readonly spent = new Map<string, number>();
+  private readonly spent = new ExpiringMap<true>(TOKEN_TTL_MS);
 
   constructor(
     private readonly log: TokenLogger = silentLogger,
@@ -238,12 +239,9 @@ export class GuacamoleTokenService {
     const decoded = this.verifyToken(token);
     if (!decoded || decoded.connection.join) return decoded;
     const now = this.now();
-    for (const [id, exp] of this.spent) {
-      if (exp <= now) this.spent.delete(id);
-    }
     const id = crypto.createHash("sha256").update(token).digest("base64");
-    if (this.spent.has(id)) return null;
-    this.spent.set(id, decoded.exp as number);
+    if (this.spent.get(id, now)) return null;
+    this.spent.set(id, true, { ttlMs: (decoded.exp as number) - now, now });
     return decoded;
   }
 

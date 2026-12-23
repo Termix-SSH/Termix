@@ -59,22 +59,14 @@ import {
 } from "./types.js";
 import { recordLogin } from "./login-history.js";
 import { setAuthCookie, clearAuthCookie } from "./session-cookie.js";
+import { ExpiringMap } from "../utils/expiring-map.js";
 
 const PENDING_TTL_MS = 10 * 60 * 1000;
 const PENDING_LOGIN_COOKIE = "termix_pending_login";
 
-const pendingLogins = new Map<string, PendingLogin>();
+const pendingLogins = new ExpiringMap<PendingLogin>(PENDING_TTL_MS);
 // Tokens that already finished a login, kept until they expire on their own.
-const usedPending = new Map<string, number>();
-
-function prunePending(now = Date.now()): void {
-  for (const [key, pending] of pendingLogins) {
-    if (now - pending.createdAt > PENDING_TTL_MS) pendingLogins.delete(key);
-  }
-  for (const [key, usedAt] of usedPending) {
-    if (now - usedAt > PENDING_TTL_MS) usedPending.delete(key);
-  }
-}
+const usedPending = new ExpiringMap<true>(PENDING_TTL_MS);
 
 function pendingKey(token: string): string {
   return crypto.createHash("sha256").update(token).digest("hex");
@@ -433,7 +425,6 @@ async function loginUser(
       user.id,
       { pendingTOTP: true, expiresIn: "10m" },
     );
-    prunePending();
     pendingLogins.set(pendingKey(tempToken), {
       userId: user.id,
       methodId: context.methodId,
@@ -442,7 +433,6 @@ async function loginUser(
       maxSessionSeconds: policy.maxSessionSeconds,
       idleTimeoutSeconds: policy.idleTimeoutSeconds,
       ...ssoClaims,
-      createdAt: Date.now(),
     });
     return {
       kind: "second-factor",
@@ -536,9 +526,8 @@ export async function readPendingLogin(
   if (!token) return null;
   const decoded = await AuthManager.getInstance().verifyJWTToken(token);
   if (!decoded || !decoded.pendingTOTP) return null;
-  prunePending();
   const key = pendingKey(token);
-  if (usedPending.has(key)) return null;
+  if (usedPending.get(key)) return null;
   const pending = pendingLogins.get(key);
   if (!pending || pending.userId !== decoded.userId) return null;
   return { userId: decoded.userId, token, pending };
@@ -547,7 +536,7 @@ export async function readPendingLogin(
 function consumePendingLogin(token: string): boolean {
   const key = pendingKey(token);
   const existed = pendingLogins.delete(key);
-  usedPending.set(key, Date.now());
+  usedPending.set(key, true);
   return existed;
 }
 

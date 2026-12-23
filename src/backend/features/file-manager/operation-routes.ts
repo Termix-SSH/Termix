@@ -24,6 +24,7 @@ import { sendRemoteFailure } from "./error-message.js";
 import type { FeatureContext } from "../types.js";
 
 import { registerFileEntryRoutes } from "./entry-routes.js";
+import { ExpiringMap } from "../../utils/expiring-map.js";
 
 type FileOperationRoutesDeps = {
   ctx: FeatureContext;
@@ -60,7 +61,7 @@ export function registerFileOperationRoutes(
   const lastPurge = new WeakMap<SSHSession, number>();
   // Delete operations the user cancelled: batches still queued stop starting
   // items, so Cancel does not leave hundreds of requests running.
-  const cancelledOps = new Map<string, number>();
+  const cancelledOps = new ExpiringMap<true>(CANCELLED_OP_TTL_MS);
   const opKey = (session: SSHSession, req: Request) => {
     const opId = req.body?.opId;
     return typeof opId === "string" && opId
@@ -460,7 +461,7 @@ export function registerFileOperationRoutes(
     }
     const unique = [...new Set(paths as string[])];
     const key = opKey(session, req);
-    const shouldStop = () => (key ? cancelledOps.has(key) : false);
+    const shouldStop = () => (key ? cancelledOps.get(key) === true : false);
     const dirs = new Set<unknown>(
       Array.isArray(req.body?.directories) ? req.body.directories : [],
     );
@@ -560,10 +561,7 @@ export function registerFileOperationRoutes(
     if (!session) return;
     const key = opKey(session, req);
     if (!key) return res.status(400).json({ error: "opId is required" });
-    const now = Date.now();
-    for (const [k, at] of cancelledOps)
-      if (now - at > CANCELLED_OP_TTL_MS) cancelledOps.delete(k);
-    cancelledOps.set(key, now);
+    cancelledOps.set(key, true);
     res.json({ ok: true });
   });
 }

@@ -4,13 +4,13 @@ import {
   isElectronIpcAvailable,
   requestFromElectronMain,
 } from "../utils/electron-ipc-bridge.js";
+import { ExpiringMap } from "../utils/expiring-map.js";
 let directAgent: Agent | undefined;
 
 const SYSTEM_PROXY_CACHE_TTL_MS = 5_000;
-const systemProxyCache = new Map<
-  string,
-  { proxyUrl: string | null; expiresAt: number }
->();
+const systemProxyCache = new ExpiringMap<string | null>(
+  SYSTEM_PROXY_CACHE_TTL_MS,
+);
 
 export function clearResolvedProxyCache(): void {
   systemProxyCache.clear();
@@ -97,11 +97,8 @@ export async function resolveProxyUrl(
     return null;
   }
 
-  const now = Date.now();
   const cached = systemProxyCache.get(origin);
-  if (cached && cached.expiresAt > now) {
-    return cached.proxyUrl;
-  }
+  if (cached !== undefined) return cached;
 
   try {
     const resolved = await requestFromElectronMain<string | null>(
@@ -109,10 +106,7 @@ export async function resolveProxyUrl(
       { url: targetUrl },
     );
     const proxyUrl = typeof resolved === "string" && resolved ? resolved : null;
-    systemProxyCache.set(origin, {
-      proxyUrl,
-      expiresAt: now + SYSTEM_PROXY_CACHE_TTL_MS,
-    });
+    systemProxyCache.set(origin, proxyUrl);
     return proxyUrl;
   } catch {
     return null;

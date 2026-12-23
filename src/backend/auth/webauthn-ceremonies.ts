@@ -11,6 +11,7 @@
 import crypto from "node:crypto";
 import { getWebAuthnCeremony } from "./registry.js";
 import { checkWebAuthnOptions } from "./login-descriptors.js";
+import { ExpiringMap } from "../utils/expiring-map.js";
 
 const RUN_TTL_MS = 5 * 60 * 1000;
 const MAX_RUNS = 1000;
@@ -35,10 +36,9 @@ interface Run {
   origin: string;
   extra: Record<string, unknown>;
   context: Record<string, unknown>;
-  expiresAt: number;
 }
 
-const runs = new Map<string, Run>();
+const runs = new ExpiringMap<Run>(RUN_TTL_MS, MAX_RUNS);
 
 function isPlain(value: unknown): value is Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
@@ -74,13 +74,6 @@ function plainJson(value: unknown, max: number): Record<string, unknown> {
   return JSON.parse(text) as Record<string, unknown>;
 }
 
-function sweep(now: number): void {
-  for (const [ticket, run] of runs) {
-    if (run.expiresAt <= now) runs.delete(ticket);
-  }
-  while (runs.size >= MAX_RUNS) runs.delete(runs.keys().next().value!);
-}
-
 export async function startCeremony(input: {
   pluginId: string;
   ceremonyId: string;
@@ -104,8 +97,6 @@ export async function startCeremony(input: {
     }),
   );
   if (!options) throw new CeremonyError("The plugin gave no options", 502);
-  const now = Date.now();
-  sweep(now);
   const ticket = crypto.randomBytes(24).toString("hex");
   runs.set(ticket, {
     pluginId: input.pluginId,
@@ -115,7 +106,6 @@ export async function startCeremony(input: {
     origin: input.origin,
     extra,
     context: options.context ?? {},
-    expiresAt: now + RUN_TTL_MS,
   });
   return { ticket, type: ceremony.type, publicKey: options.publicKey };
 }
@@ -128,12 +118,10 @@ export async function finishCeremony(input: {
   sessionId?: string;
   response: unknown;
 }): Promise<Record<string, unknown>> {
-  const run = typeof input.ticket === "string" ? runs.get(input.ticket) : null;
   // One use only, whatever happens next.
-  if (run) runs.delete(input.ticket as string);
+  const run = typeof input.ticket === "string" ? runs.take(input.ticket) : null;
   if (
     !run ||
-    run.expiresAt <= Date.now() ||
     run.pluginId !== input.pluginId ||
     run.ceremonyId !== input.ceremonyId ||
     run.userId !== input.userId ||

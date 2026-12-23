@@ -5,6 +5,7 @@ import {
   getCurrentSettingValue,
 } from "../database/repositories/factory.js";
 import { authLogger } from "../logging/logger.js";
+import { ExpiringMap } from "../utils/expiring-map.js";
 
 const DEK_LENGTH = 32;
 const WRAP_VERSION = 3;
@@ -37,11 +38,6 @@ interface WrappedDek {
   createdAt: string;
 }
 
-interface CacheEntry {
-  dek: Buffer;
-  expiresAt: number;
-}
-
 const USER_DEK_PREFIX = "user_dek_v3_";
 
 export function userDekSettingsKey(userId: string): string {
@@ -59,7 +55,7 @@ export class UserKeyManager {
   private masterKey: Buffer | null = null;
   /** Keys a rotation replaced, so wraps made with them still open. */
   private previousKeys: Buffer[] = [];
-  private cache = new Map<string, CacheEntry>();
+  private cache = new ExpiringMap<Buffer>(CACHE_TTL_MS);
 
   static getInstance(): UserKeyManager {
     if (!UserKeyManager.instance) {
@@ -79,9 +75,7 @@ export class UserKeyManager {
 
   getUserDEK(userId: string): Buffer {
     const cached = this.cache.get(userId);
-    if (cached && cached.expiresAt > Date.now()) {
-      return cached.dek;
-    }
+    if (cached) return cached;
 
     const raw = getCurrentSettingValue(userDekSettingsKey(userId));
     if (!raw) {
@@ -108,7 +102,7 @@ export class UserKeyManager {
   }
 
   hasUserDEK(userId: string): boolean {
-    if (this.cache.has(userId)) return true;
+    if (this.cache.get(userId)) return true;
     return getCurrentSettingValue(userDekSettingsKey(userId)) !== null;
   }
 
@@ -165,7 +159,7 @@ export class UserKeyManager {
   }
 
   private cacheDek(userId: string, dek: Buffer): void {
-    this.cache.set(userId, { dek, expiresAt: Date.now() + CACHE_TTL_MS });
+    this.cache.set(userId, dek);
   }
 
   /**

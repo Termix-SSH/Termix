@@ -2,6 +2,7 @@ import type { FeatureContext } from "../types.js";
 import { fetchWithOptions, providerFetchOptions } from "./oidc-protocol.js";
 import type { ProviderStore } from "./providers.js";
 import type { ResolvedProvider } from "./types.js";
+import { ExpiringMap } from "../../utils/expiring-map.js";
 
 /** What core gives a login method's logoutRedirect (Termix 26.11.3). */
 interface LogoutSession {
@@ -18,7 +19,7 @@ const DISCOVERY_TTL_MS = 60 * 60_000;
  * with the client id and a way back, so the provider ends its own session.
  */
 export function createLogout(ctx: FeatureContext, store: ProviderStore) {
-  const endpoints = new Map<string, { url: string | null; at: number }>();
+  const endpoints = new ExpiringMap<string | null>(DISCOVERY_TTL_MS);
 
   async function discovered(
     provider: ResolvedProvider,
@@ -26,7 +27,7 @@ export function createLogout(ctx: FeatureContext, store: ProviderStore) {
     const issuer = provider.config.issuer_url?.replace(/\/+$/, "");
     if (!issuer) return null;
     const cached = endpoints.get(issuer);
-    if (cached && Date.now() - cached.at < DISCOVERY_TTL_MS) return cached.url;
+    if (cached !== undefined) return cached;
     let url: string | null = null;
     try {
       const res = await fetchWithOptions(
@@ -43,7 +44,7 @@ export function createLogout(ctx: FeatureContext, store: ProviderStore) {
       ctx.log.warn(`OIDC discovery for sign out failed: ${String(error)}`);
       return null;
     }
-    endpoints.set(issuer, { url, at: Date.now() });
+    endpoints.set(issuer, url);
     return url;
   }
 

@@ -42,14 +42,15 @@ import { computeTransferMbPerSec } from "./transfer-stats.js";
 import { TransferCancelledError } from "./transfer-errors.js";
 import { pluginCtx } from "./plugin-ctx.js";
 import { getErrorMessage } from "./error-message.js";
-
-const directRouteCache = new Map<
-  string,
-  { useDirect: boolean; expiresAt: number; directMs?: number; relayMs?: number }
->();
+import { ExpiringMap } from "../../utils/expiring-map.js";
 
 const DIRECT_BENCHMARK_BYTES = 8 * 1024 * 1024;
 const DIRECT_ROUTE_CACHE_MS = 10 * 60 * 1000;
+const directRouteCache = new ExpiringMap<{
+  useDirect: boolean;
+  directMs?: number;
+  relayMs?: number;
+}>(DIRECT_ROUTE_CACHE_MS);
 
 function getDirectEndpoint(
   sourceSession: SSHSessionLike,
@@ -98,14 +99,13 @@ async function benchmarkTransferRoutes(
 ): Promise<{ useDirect: boolean; directMs?: number; relayMs?: number }> {
   const key = directRouteKey(sourceSession, endpoint);
   const cached = directRouteCache.get(key);
-  if (cached && cached.expiresAt > Date.now()) return cached;
+  if (cached) return cached;
   const learned = profileKey
     ? getRecentDirectRouteDecision(profileKey, DIRECT_ROUTE_CACHE_MS)
     : undefined;
   if (learned) {
     const result = {
       ...learned,
-      expiresAt: Date.now() + DIRECT_ROUTE_CACHE_MS,
     };
     directRouteCache.set(key, result);
     return result;
@@ -121,7 +121,6 @@ async function benchmarkTransferRoutes(
   if (probe.code !== 0) {
     const result = {
       useDirect: false,
-      expiresAt: Date.now() + DIRECT_ROUTE_CACHE_MS,
     };
     directRouteCache.set(key, result);
     return result;
@@ -188,7 +187,6 @@ async function benchmarkTransferRoutes(
       useDirect,
       directMs,
       relayMs,
-      expiresAt: Date.now() + DIRECT_ROUTE_CACHE_MS,
     };
     directRouteCache.set(key, result);
     updateTransfer(transferId, {
@@ -202,7 +200,6 @@ async function benchmarkTransferRoutes(
   } catch {
     const result = {
       useDirect: false,
-      expiresAt: Date.now() + DIRECT_ROUTE_CACHE_MS,
     };
     directRouteCache.set(key, result);
     return result;
@@ -365,7 +362,6 @@ export async function tryAdaptiveDirectTransfer(
     }
     directRouteCache.set(directRouteKey(sourceSession, endpoint), {
       useDirect: false,
-      expiresAt: Date.now() + DIRECT_ROUTE_CACHE_MS,
     });
     updateTransfer(transferId, {
       method: undefined,

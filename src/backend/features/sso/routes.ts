@@ -14,6 +14,7 @@ import { samlMetadata } from "./saml.js";
 
 import { fail } from "./route-fail.js";
 import { registerProviderRoutes } from "./provider-routes.js";
+import { ExpiringMap } from "../../utils/expiring-map.js";
 
 export const PUBLIC_PATHS = [
   "/start",
@@ -32,7 +33,7 @@ export function registerSsoRoutes(
   login: SsoLogin,
 ): void {
   // Replayed logout tokens are answered but not acted on twice.
-  const seenLogoutJti = new Map<string, number>();
+  const seenLogoutJti = new ExpiringMap<true>(LOGOUT_JTI_TTL_MS);
 
   /**
    * @openapi
@@ -446,11 +447,7 @@ export function registerSsoRoutes(
       }
       const claims = await validateLogoutToken(logoutToken, provider.config);
 
-      const now = Date.now();
-      for (const [key, expiry] of seenLogoutJti) {
-        if (expiry <= now) seenLogoutJti.delete(key);
-      }
-      if (seenLogoutJti.has(claims.jti)) {
+      if (seenLogoutJti.get(claims.jti)) {
         res.status(200).json({ ok: true });
         return;
       }
@@ -465,7 +462,7 @@ export function registerSsoRoutes(
         fail(ctx, res, "logout processing failed", error);
         return;
       }
-      seenLogoutJti.set(claims.jti, now + LOGOUT_JTI_TTL_MS);
+      seenLogoutJti.set(claims.jti, true);
       res.status(200).json({ ok: true });
     } catch (error) {
       ctx.log.warn(`Back-channel logout failed: ${String(error)}`);

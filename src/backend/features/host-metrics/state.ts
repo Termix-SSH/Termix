@@ -3,9 +3,11 @@ import type { PluginHostStatus } from "../../plugins/sdk/backend.js";
 import type { CpuSamples } from "./widgets/cpu-collector.js";
 import { createNetworkSamples } from "./widgets/network-collector.js";
 import { ConcurrentLimiter } from "../../utils/limiter.js";
+import { ExpiringMap } from "../../utils/expiring-map.js";
 import { withTimeout } from "../../utils/with-timeout.js";
 
 const REQUEST_TIMEOUT_MS = 60_000;
+const METRICS_TTL_MS = 30_000;
 
 /** One request per host at a time, each with a minute to answer. */
 class RequestQueue {
@@ -21,41 +23,6 @@ class RequestQueue {
         `Request timeout after ${REQUEST_TIMEOUT_MS}ms for host ${hostId}`,
       ),
     );
-  }
-}
-
-interface CachedMetrics {
-  data: unknown;
-  timestamp: number;
-  hostId: number;
-}
-
-class MetricsCache {
-  private cache = new Map<number, CachedMetrics>();
-  private ttl = 30000;
-
-  get(hostId: number): unknown | null {
-    const cached = this.cache.get(hostId);
-    if (cached && Date.now() - cached.timestamp < this.ttl) {
-      return cached.data;
-    }
-    return null;
-  }
-
-  set(hostId: number, data: unknown): void {
-    this.cache.set(hostId, {
-      data,
-      timestamp: Date.now(),
-      hostId,
-    });
-  }
-
-  clear(hostId?: number): void {
-    if (hostId) {
-      this.cache.delete(hostId);
-    } else {
-      this.cache.clear();
-    }
   }
 }
 
@@ -256,37 +223,27 @@ export function metricsConcurrencyFor(
 
 /** Short-lived host snapshots for polling, avoids decrypting host rows every tick. */
 export class HostPollCache<THost extends { id: number } = { id: number }> {
-  private cache = new Map<
-    number,
-    { host: THost; userId: string; expiresAt: number }
-  >();
+  private readonly cache: ExpiringMap<{ host: THost; userId: string }, number>;
 
-  constructor(private readonly ttlMs = 30_000) {}
+  constructor(ttlMs = 30_000) {
+    this.cache = new ExpiringMap(ttlMs);
+  }
 
   get(hostId: number, userId: string): THost | null {
     const entry = this.cache.get(hostId);
     if (!entry) return null;
-    if (entry.userId !== userId || Date.now() >= entry.expiresAt) {
-      this.cache.delete(hostId);
-      return null;
-    }
-    return entry.host;
+    if (entry.userId === userId) return entry.host;
+    this.cache.delete(hostId);
+    return null;
   }
 
   set(hostId: number, userId: string, host: THost): void {
-    this.cache.set(hostId, {
-      host,
-      userId,
-      expiresAt: Date.now() + this.ttlMs,
-    });
+    this.cache.set(hostId, { host, userId });
   }
 
   invalidate(hostId?: number): void {
-    if (hostId === undefined) {
-      this.cache.clear();
-      return;
-    }
-    this.cache.delete(hostId);
+    if (hostId === undefined) this.cache.clear();
+    else this.cache.delete(hostId);
   }
 }
 
@@ -345,7 +302,7 @@ export function createMetricsState() {
     initialLimiter: new ConcurrentLimiter(2),
     hostCache: new HostPollCache(30_000),
     requestQueue: new RequestQueue(),
-    metricsCache: new MetricsCache(),
+    metricsCache: new ExpiringMap<unknown, number>(METRICS_TTL_MS),
     authFailures: new AuthFailureTracker(),
     backoff: new PollingBackoff(),
   };

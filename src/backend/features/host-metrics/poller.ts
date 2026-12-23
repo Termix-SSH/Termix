@@ -175,7 +175,7 @@ export class MetricsPoller {
   /** A host's details changed: drop what was cached and start over. */
   async hostUpdated(hostId: number): Promise<void> {
     this.state.hostCache.invalidate(hostId);
-    this.state.metricsCache.clear(hostId);
+    this.state.metricsCache.delete(hostId);
     this.ctx.ssh.dropPooled("stats", hostId);
     const polled = this.polled.get(hostId);
     if (polled) await this.start(hostId, polled.viewerUserId);
@@ -386,7 +386,7 @@ export class MetricsPoller {
 
   private clearSnapshot(hostId: number): void {
     this.metrics.delete(hostId);
-    this.state.metricsCache.clear(hostId);
+    this.state.metricsCache.delete(hostId);
     this.state.rateSamples.clear(hostId);
     this.state.backoff.reset(hostId);
   }

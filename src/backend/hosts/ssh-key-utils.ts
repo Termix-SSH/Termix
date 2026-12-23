@@ -2,6 +2,7 @@ import { createHash, createPrivateKey } from "node:crypto";
 import { getErrorMessage } from "../utils/error-message.js";
 import { toOpenSshPrivateKey } from "./openssh-key.js";
 import ssh2Pkg from "ssh2";
+import { ExpiringMap } from "../utils/expiring-map.js";
 const ssh2Utils = ssh2Pkg.utils;
 
 function detectKeyTypeFromContent(keyContent: string): string {
@@ -268,7 +269,10 @@ export function isSecurityKeyFile(privateKeyData: string): boolean {
 // in memory for a short while so a burst of connects pays for it once.
 const UNLOCKED_KEY_TTL_MS = 15 * 60 * 1000;
 const UNLOCKED_KEY_MAX = 64;
-const unlockedKeys = new Map<string, { text: string; expires: number }>();
+const unlockedKeys = new ExpiringMap<string>(
+  UNLOCKED_KEY_TTL_MS,
+  UNLOCKED_KEY_MAX,
+);
 
 function unlockOpenSSHKey(cleanKey: string, passphrase?: string): string {
   if (
@@ -281,10 +285,8 @@ function unlockOpenSSHKey(cleanKey: string, passphrase?: string): string {
     .update("\n")
     .update(passphrase)
     .digest("hex");
-  const now = Date.now();
   const hit = unlockedKeys.get(id);
-  if (hit && hit.expires > now) return hit.text;
-  unlockedKeys.delete(id);
+  if (hit !== undefined) return hit;
   let text: string;
   try {
     const parsed = ssh2Utils.parseKey(cleanKey, passphrase);
@@ -295,11 +297,7 @@ function unlockOpenSSHKey(cleanKey: string, passphrase?: string): string {
     return cleanKey;
   }
   if (ssh2Utils.parseKey(text) instanceof Error) return cleanKey;
-  if (unlockedKeys.size >= UNLOCKED_KEY_MAX) {
-    const oldest = unlockedKeys.keys().next().value;
-    if (oldest !== undefined) unlockedKeys.delete(oldest);
-  }
-  unlockedKeys.set(id, { text, expires: now + UNLOCKED_KEY_TTL_MS });
+  unlockedKeys.set(id, text);
   return text;
 }
 

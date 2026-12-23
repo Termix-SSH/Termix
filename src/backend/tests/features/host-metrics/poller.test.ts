@@ -347,7 +347,7 @@ describe("MetricsPoller", () => {
     state.metricsCache.set(7, sample);
     poller.registerViewer(7, "second", "user-1");
     expect(poller.getMetrics(7)).toBeUndefined();
-    expect(state.metricsCache.get(7)).toBeNull();
+    expect(state.metricsCache.get(7)).toBeUndefined();
     await flush();
     expect(poller.getMetrics(7)?.data.cpu.cores).toBe(4);
     poller.dispose();

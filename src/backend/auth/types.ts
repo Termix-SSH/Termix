@@ -41,5 +41,4 @@ export interface PendingLogin {
   allowRememberDevice?: boolean;
   maxSessionSeconds?: number | null;
   idleTimeoutSeconds?: number | null;
-  createdAt: number;
 }

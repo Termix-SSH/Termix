@@ -1,6 +1,7 @@
 import type { FeatureLog } from "../types.js";
 import type { ShareRepository, ShareRow } from "./repository.js";
 import { newToken } from "./secrets.js";
+import { ExpiringMap } from "../../utils/expiring-map.js";
 
 /** Who is coming in. A link guest has no account. */
 export interface Viewer {
@@ -55,10 +56,9 @@ export function createVisits(deps: {
   onJoin: (share: ShareRow, viewer: Viewer) => void;
   log: Pick<FeatureLog, "error">;
 }) {
-  const tickets = new Map<
-    string,
-    { shareId: string; viewer: Viewer; expiresAt: number }
-  >();
+  const tickets = new ExpiringMap<{ shareId: string; viewer: Viewer }>(
+    TICKET_TTL_MS,
+  );
   const open = new Set<OpenVisit>();
   // Closes the gap between reading a share as active and letting someone in.
   const ended = new Set<string>();
@@ -117,19 +117,14 @@ export function createVisits(deps: {
 
     /** A one time pass for the session's socket. */
     issue(shareId: string, viewer: Viewer): string {
-      const now = Date.now();
-      for (const [key, ticket] of tickets) {
-        if (ticket.expiresAt <= now) tickets.delete(key);
-      }
       const ticket = newToken();
-      tickets.set(ticket, { shareId, viewer, expiresAt: now + TICKET_TTL_MS });
+      tickets.set(ticket, { shareId, viewer });
       return ticket;
     },
 
     async admit(ticket: string): Promise<ShareVisit | null> {
-      const pass = tickets.get(ticket);
-      tickets.delete(ticket);
-      if (!pass || pass.expiresAt <= Date.now()) return null;
+      const pass = tickets.take(ticket);
+      if (!pass) return null;
       const share = await deps.repository.findActiveById(pass.shareId);
       if (!share || !(await deps.allowed(share, pass.viewer))) return null;
       // Nothing below waits, so a share can't end in between.
