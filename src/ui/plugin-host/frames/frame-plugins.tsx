@@ -16,14 +16,30 @@
  * subscriptions started in activate) always run.
  */
 
-import { useEffect, useMemo, type ComponentType } from "react";
+import {
+  hashText,
+  atPath,
+  markFunctions,
+  hostSlot,
+  stableKey,
+  sameShape,
+} from "./frame-args";
+import {
+  runningFrames,
+  takeFrameSlot,
+  trimIdleFrames,
+  COLD_LINGER_MS,
+} from "./frame-slots";
+import {
+  framed,
+  plainProps,
+  companionProps,
+  hostSectionProps,
+} from "./frame-views";
+import { useEffect } from "react";
 import type { PluginSummary } from "@/api/plugins-api";
 import type { PluginManifest } from "@/app-api";
-import {
-  isWireComponent,
-  isWireFn,
-  type WireComponent,
-} from "@/plugin-frame/protocol";
+import { isWireFn, type WireComponent } from "@/plugin-frame/protocol";
 import { decode } from "@/plugin-frame/wire";
 import { decodeHostIconValue } from "./host-icons";
 import { answerAsked, answerDone } from "./answer-pending";
@@ -34,12 +50,10 @@ import { createPluginApp, type PluginAppHandle } from "../app";
 import {
   connectFrame,
   frameUrl,
-  mayCallHandle,
   type FrameConnection,
 } from "./frame-connection";
-import { SANDBOX, type FrameFit } from "./PluginFrameView";
+import { SANDBOX } from "./PluginFrameView";
 import { FRAME_ALLOW } from "./frame-allow";
-import { FramedView, SlotFramedView } from "./framed-view";
 import {
   clearFrameValues,
   getFrameValue,
@@ -48,7 +62,6 @@ import {
 } from "./frame-values";
 import { toPluginHostRecord } from "../bridge";
 import { addDataRow } from "./data-rows";
-import { setFrameMeta } from "./frame-meta";
 import { setFrameDemand } from "./frame-demand";
 import {
   isPlainValue,
@@ -58,11 +71,16 @@ import {
 } from "./registration-cache";
 import { trackColdBoot } from "./cold-boot";
 import { frameBlockedReason } from "./frames-blocked";
-import { setTabHandleOwner } from "./tab-handle-owners";
 import { isGuestRuntime } from "../guest-runtime";
-
 import { extensionFit } from "./slot-fit";
 import { hasUserActivation } from "./user-activation";
+export {
+  MAX_STARTING_FRAMES,
+  COLD_LINGER_MS,
+  resetFrameSlots,
+} from "./frame-slots";
+export { useFrameHandle } from "./frame-views";
+
 type UseNeed = () => void;
 
 /** A host value the frame sent, as a hook. */
@@ -120,8 +138,6 @@ export const FRAME_IDLE_MS = 15_000;
 const IDLE_CHECK_MS = 5_000;
 /** A frame that called the shell this recently is still working. */
 export const FRAME_BUSY_MS = 3_000;
-/** Idle background frames kept at once; the least recently used stop first. */
-const MAX_IDLE_FRAMES = 4;
 /** Registrations a fresh frame did not report again by then are dropped. */
 const STALE_GRACE_MS = 1_500;
 /**
@@ -145,7 +161,7 @@ interface FramedPlugin {
   ready: Promise<void>;
 }
 
-type AsyncFn = (...args: unknown[]) => Promise<unknown>;
+export type AsyncFn = (...args: unknown[]) => Promise<unknown>;
 
 interface Registration {
   rid: string;
@@ -227,106 +243,6 @@ const ASKING_KINDS = new Set([
 ]);
 const OVERLAY_ASK_MS = 10_000;
 
-/**
- * Host fields that change all the time and would make every answer new, which
- * boots every plugin's frame again. Answers are not redone when these change.
- */
-const LIVE_HOST_FIELDS = new Set([
-  "cpu",
-  "ram",
-  "lastAccess",
-  "status",
-  "online",
-  "childHosts",
-  "sortOrder",
-]);
-
-/**
- * An answer key with each host cut down to its id, so a host whose fields
- * changed finds its last answer. Null when the key holds no host.
- */
-function hostSlot(key: string): string | null {
-  try {
-    const args = JSON.parse(key) as unknown;
-    if (!Array.isArray(args)) return null;
-    let found = false;
-    const slot = args.map((arg) => {
-      if (arg && typeof arg === "object" && "id" in arg && "ip" in arg) {
-        found = true;
-        return { host: String((arg as { id: unknown }).id) };
-      }
-      return arg;
-    });
-    return found ? JSON.stringify(slot) : null;
-  } catch {
-    return null;
-  }
-}
-
-function stableKey(args: unknown[]): string {
-  try {
-    return JSON.stringify(args, function (this: unknown, key, value) {
-      if (typeof value === "function") return undefined;
-      const holder = this as Record<string, unknown>;
-      if (LIVE_HOST_FIELDS.has(key) && "id" in holder && "ip" in holder) {
-        return undefined;
-      }
-      return value;
-    });
-  } catch {
-    return String(Math.random());
-  }
-}
-
-/** Same registration, apart from the function reference ids. */
-function sameShape(a: unknown, b: unknown): boolean {
-  try {
-    const shape = (value: unknown) =>
-      JSON.stringify(value, (_key, item) =>
-        isWireFn(item) ? "\u0000fn" : item,
-      );
-    return shape(a) === shape(b);
-  } catch {
-    return false;
-  }
-}
-
-/** Swaps each function reference for its path, so it survives a new frame. */
-function markFunctions(value: unknown, path: string[] = []): unknown {
-  if (value === null || typeof value !== "object") return value;
-  if (isWireFn(value)) return { $fn: JSON.stringify(path) };
-  if (Array.isArray(value)) {
-    return value.map((item, index) =>
-      markFunctions(item, [...path, String(index)]),
-    );
-  }
-  const proto = Object.getPrototypeOf(value);
-  if (proto !== Object.prototype && proto !== null) return value;
-  const out: Record<string, unknown> = {};
-  for (const [key, item] of Object.entries(value)) {
-    out[key] = markFunctions(item, [...path, key]);
-  }
-  return out;
-}
-
-function atPath(value: unknown, path: string[]): unknown {
-  let current = value;
-  for (const key of path) {
-    if (current === null || typeof current !== "object") return undefined;
-    current = (current as Record<string, unknown>)[key];
-  }
-  return current;
-}
-
-function hashText(text: string): string {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) {
-    hash ^= text.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193);
-  }
-  return (hash >>> 0).toString(16);
-}
-
 let userKeyPromise: Promise<string | null> | null = null;
 
 /**
@@ -357,162 +273,6 @@ if (typeof window !== "undefined") {
   window.addEventListener("permissionsChanged", forget);
 }
 
-const views = new Map<string, ComponentType<Record<string, unknown>>>();
-
-/**
- * One component per plugin, key and fit, so re-registering never remounts.
- * A fit of `{ slot }` follows what that slot's owner declares.
- */
-function framed(
-  pluginId: string,
-  ref: unknown,
-  fit: FrameFit | { slot: string },
-  adapt?: (props: Record<string, unknown>) => Record<string, unknown>,
-  variant = "",
-): ComponentType<Record<string, unknown>> | undefined {
-  if (!isWireComponent(ref)) return undefined;
-  const key = (ref as WireComponent).$component;
-  const fitKey = typeof fit === "string" ? fit : `slot:${fit.slot}`;
-  const id = `${pluginId}\u0000${key}\u0000${fitKey}\u0000${variant}`;
-  let view = views.get(id);
-  if (!view) {
-    view =
-      typeof fit === "string"
-        ? function Framed(props: Record<string, unknown>) {
-            const sent = useFrameHandle(pluginId, props);
-            return (
-              <FramedView
-                pluginId={pluginId}
-                frameKey={key}
-                how={fit}
-                // A rail panel lies on the sidebar; a dashboard card lets the
-                // layout's card color show.
-                transparent={variant === "panel" || variant === "card"}
-                onSidebar={variant === "panel"}
-                adapt={adapt}
-                props={sent}
-              />
-            );
-          }
-        : function Framed(props: Record<string, unknown>) {
-            const sent = useFrameHandle(pluginId, props);
-            return (
-              <SlotFramedView
-                pluginId={pluginId}
-                frameKey={key}
-                slotId={fit.slot}
-                adapt={adapt}
-                props={sent}
-              />
-            );
-          };
-    view.displayName = `Framed(${pluginId}:${key})`;
-    setFrameMeta(view, { pluginId, frameKey: key, adapt });
-    views.set(id, view);
-  }
-  return view;
-}
-
-function assignHandle(ref: unknown, value: unknown): void {
-  if (typeof ref === "function") (ref as (value: unknown) => void)(value);
-  else if (ref && typeof ref === "object" && "current" in ref) {
-    (ref as { current: unknown }).current = value;
-  }
-}
-
-/**
- * A ref can't reach a frame, so a view that hands back a handle (a session
- * tab) gets __setHandle instead. What it sends is the frame's handle, with
- * async methods, and goes away with the view.
- */
-export function useFrameHandle(
-  pluginId: string,
-  props: Record<string, unknown>,
-): Record<string, unknown> {
-  const handleRef = props.handleRef;
-  const setHandle = useMemo(
-    () =>
-      handleRef
-        ? (value: unknown) => {
-            const handle = value && typeof value === "object" ? value : null;
-            if (handle) setTabHandleOwner(handle, pluginId);
-            assignHandle(handleRef, handle);
-          }
-        : undefined,
-    [handleRef, pluginId],
-  );
-  useEffect(
-    () => () => {
-      if (handleRef) assignHandle(handleRef, null);
-    },
-    [handleRef],
-  );
-  return useMemo(() => {
-    if (!setHandle) return props;
-    const { handleRef: _ref, ...rest } = props;
-    void _ref;
-    return { ...rest, __setHandle: setHandle };
-  }, [props, setHandle]);
-}
-
-/** Things a frame can't be handed: refs, DOM nodes, React children. */
-function plainProps(props: Record<string, unknown>): Record<string, unknown> {
-  const { handleRef, children, ...rest } = props;
-  void handleRef;
-  void children;
-  // A standalone view's query can't be cloned; the frame rebuilds it.
-  if (rest.params instanceof URLSearchParams) {
-    const { params, ...others } = rest;
-    return { ...others, __params: params.toString() };
-  }
-  return rest;
-}
-
-function companionProps(pluginId: string) {
-  return (props: Record<string, unknown>) => {
-    const { getHandle, ...rest } = plainProps(props);
-    return {
-      ...rest,
-      // The frame turns this back into getHandle(), with async methods.
-      handleCall: (method: unknown, ...args: unknown[]) => {
-        if (!mayCallHandle(pluginId, method)) {
-          throw new Error("Not allowed on this tab");
-        }
-        const handle = (getHandle as (() => unknown) | undefined)?.() as
-          Record<string, unknown> | null | undefined;
-        const fn = handle?.[method as string];
-        return typeof fn === "function"
-          ? (fn as (...a: unknown[]) => unknown).apply(handle, args)
-          : undefined;
-      },
-    };
-  };
-}
-
-/** A host editor section sends a patch function; it runs on the latest form. */
-function hostSectionProps(props: Record<string, unknown>) {
-  const rest = plainProps(props);
-  const form = rest.form as Record<string, unknown> | undefined;
-  const updateForm = rest.updateForm as
-    | ((
-        patch: (form: Record<string, unknown>) => Record<string, unknown>,
-      ) => void)
-    | undefined;
-  return {
-    ...rest,
-    updateForm: async (patch: unknown) => {
-      if (typeof patch !== "function" || !updateForm || !form) return;
-      const next = (await (patch as AsyncFn)(form)) as Record<string, unknown>;
-      if (!next || typeof next !== "object") return;
-      const changed: Record<string, unknown> = {};
-      for (const [name, value] of Object.entries(next)) {
-        if (form[name] !== value) changed[name] = value;
-      }
-      updateForm((latest) => ({ ...latest, ...changed }));
-    },
-  };
-}
-
 function manifestFor(summary: PluginSummary): PluginManifest {
   return {
     id: summary.id,
@@ -530,95 +290,8 @@ function manifestFor(summary: PluginSummary): PluginManifest {
     icon: summary.icon,
   };
 }
-
-/** Background frames that may boot at once; the rest wait their turn. */
-export const MAX_STARTING_FRAMES = 3;
-/** A frame booted only to learn what its plugin registers stops this soon. */
-export const COLD_LINGER_MS = 1_000;
 /** Longest a cold frame keeps its slot while it still answers calls. */
 const COLD_ANSWER_MS = 5_000;
-
-interface SlotTicket {
-  urgent: boolean;
-  go: () => void;
-}
-
-let startingFrames = 0;
-const slotQueue: SlotTicket[] = [];
-
-interface RunningFrame {
-  lastUse: () => number;
-  /** Up, with nothing that needs it running. */
-  idle: () => boolean;
-  stop: () => void;
-}
-const runningFrames = new Map<string, RunningFrame>();
-
-/** Stops the least recently used idle frames past MAX_IDLE_FRAMES. */
-function trimIdleFrames(): void {
-  const idle = [...runningFrames.values()]
-    .filter((entry) => entry.idle())
-    .sort((a, b) => a.lastUse() - b.lastUse());
-  for (const entry of idle.slice(
-    0,
-    Math.max(0, idle.length - MAX_IDLE_FRAMES),
-  )) {
-    entry.stop();
-  }
-}
-
-function nextSlot(): void {
-  for (;;) {
-    // Frames something on screen needs get a lane of their own on top.
-    const index = slotQueue.findIndex((ticket) => ticket.urgent);
-    const urgent = index >= 0;
-    const limit = urgent ? MAX_STARTING_FRAMES * 2 : MAX_STARTING_FRAMES;
-    if (slotQueue.length === 0 || startingFrames >= limit) return;
-    const [ticket] = slotQueue.splice(urgent ? index : 0, 1);
-    startingFrames++;
-    ticket.go();
-  }
-}
-
-/**
- * Waits for a boot slot. Frames something on screen needs go before frames
- * that only report registrations. Call the result once the frame is up.
- */
-function takeFrameSlot(ticket: Omit<SlotTicket, "go">): {
-  ready: Promise<() => void>;
-  promote: () => void;
-} {
-  let entry: SlotTicket | null = null;
-  const ready = new Promise<() => void>((resolve) => {
-    entry = {
-      ...ticket,
-      go: () => {
-        let released = false;
-        resolve(() => {
-          if (released) return;
-          released = true;
-          startingFrames--;
-          nextSlot();
-        });
-      },
-    };
-    slotQueue.push(entry);
-    nextSlot();
-  });
-  return {
-    ready,
-    promote: () => {
-      if (entry) entry.urgent = true;
-    },
-  };
-}
-
-/** Test seam. */
-export function resetFrameSlots(): void {
-  startingFrames = 0;
-  slotQueue.length = 0;
-  runningFrames.clear();
-}
 
 /**
  * Starts a framed plugin. Resolves once its registrations are in place:
