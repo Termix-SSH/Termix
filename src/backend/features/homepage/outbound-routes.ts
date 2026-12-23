@@ -1,5 +1,5 @@
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import { parseFeed, type FeedItem } from "./feed-parse.js";
 import {
   readBodyLimited as readBufferLimited,
@@ -19,7 +19,7 @@ const MAX_CACHE_TTL_SECONDS = 24 * 60 * 60;
  */
 export function registerOutboundRoutes(
   router: Router,
-  ctx: PluginContext,
+  ctx: FeatureContext,
 ): void {
   const faviconCache = new Map<
     string,

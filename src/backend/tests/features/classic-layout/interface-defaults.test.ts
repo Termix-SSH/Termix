@@ -13,6 +13,7 @@ import {
   parseDefaults,
   parseTemplate,
 } from "../../../features/classic-layout/interface-defaults.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
 const manifest = manifestJson as unknown as PluginManifest;
 
@@ -31,7 +32,7 @@ async function start(permissions: string[]) {
     permissions,
     dataDir: dir,
   });
-  await activate(mock.ctx);
+  await activate(await featureContextOf(mock));
   const app = express();
   app.use(express.json());
   app.use((req, res, next) => router!(req, res, next));

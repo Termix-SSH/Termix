@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, eq } from "drizzle-orm";
-import type { PluginDatabase } from "../../plugins/sdk/backend.js";
+import type { FeatureDatabase, FeatureTable } from "../types.js";
 
-interface HomepageItemRecord {
+export interface HomepageItemRecord {
   id: number;
   userId: string;
   typeId: string;
@@ -14,14 +14,14 @@ interface HomepageItemRecord {
   updatedAt: string;
 }
 
-interface HomepageLayoutRecord {
+export interface HomepageLayoutRecord {
   id: number;
   userId: string;
   layout: string;
   updatedAt: string;
 }
 
-interface ServiceLinkRecord {
+export interface ServiceLinkRecord {
   id: number;
   userId: string;
   label: string;
@@ -32,49 +32,44 @@ interface ServiceLinkRecord {
   updatedAt: string;
 }
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-// Tables come from ctx.db.define, which the SDK hands back untyped, and the
-// drizzle handle is the server's own. Typed at this module's edge instead.
-type Table = any;
-type Drizzle = any;
-/* eslint-enable @typescript-eslint/no-explicit-any */
-
 export type HomepageRepository = ReturnType<typeof createHomepageRepository>;
 
 export function createHomepageRepository(
-  db: PluginDatabase,
-  tables: { items: Table; layouts: Table; serviceLinks: Table },
+  db: FeatureDatabase,
+  tables: {
+    items: FeatureTable<HomepageItemRecord>;
+    layouts: FeatureTable<HomepageLayoutRecord>;
+    serviceLinks: FeatureTable<ServiceLinkRecord>;
+  },
 ) {
-  const client = () => db.client<Drizzle>();
-
   async function findItemById(
     userId: string,
     id: number,
   ): Promise<HomepageItemRecord | null> {
-    const drizzle = await client();
+    const drizzle = db.client();
     const rows = await drizzle
       .select()
       .from(tables.items)
       .where(and(eq(tables.items.id, id), eq(tables.items.userId, userId)))
       .limit(1);
-    return (rows[0] as HomepageItemRecord) ?? null;
+    return rows[0] ?? null;
   }
 
   async function findItemBySyncId(syncId: string): Promise<HomepageItemRecord> {
-    const drizzle = await client();
+    const drizzle = db.client();
     const rows = await drizzle
       .select()
       .from(tables.items)
       .where(eq(tables.items.syncId, syncId))
       .limit(1);
-    return rows[0] as HomepageItemRecord;
+    return rows[0];
   }
 
   async function findServiceLinkById(
     userId: string,
     id: number,
   ): Promise<ServiceLinkRecord | null> {
-    const drizzle = await client();
+    const drizzle = db.client();
     const rows = await drizzle
       .select()
       .from(tables.serviceLinks)
@@ -85,26 +80,26 @@ export function createHomepageRepository(
         ),
       )
       .limit(1);
-    return (rows[0] as ServiceLinkRecord) ?? null;
+    return rows[0] ?? null;
   }
 
   async function findServiceLinkBySyncId(
     syncId: string,
   ): Promise<ServiceLinkRecord> {
-    const drizzle = await client();
+    const drizzle = db.client();
     const rows = await drizzle
       .select()
       .from(tables.serviceLinks)
       .where(eq(tables.serviceLinks.syncId, syncId))
       .limit(1);
-    return rows[0] as ServiceLinkRecord;
+    return rows[0];
   }
 
   return {
     findItemById,
 
     async listItemsByUser(userId: string): Promise<HomepageItemRecord[]> {
-      const drizzle = await client();
+      const drizzle = db.client();
       return drizzle
         .select()
         .from(tables.items)
@@ -117,7 +112,7 @@ export function createHomepageRepository(
     ): Promise<HomepageItemRecord> {
       const syncId = randomUUID();
       const now = new Date().toISOString();
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle.insert(tables.items).values({
         userId,
         typeId: input.typeId,
@@ -138,7 +133,7 @@ export function createHomepageRepository(
     ): Promise<HomepageItemRecord | null> {
       const existing = await findItemById(userId, id);
       if (!existing) return null;
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle
         .update(tables.items)
         .set({ ...updates, updatedAt: new Date().toISOString() })
@@ -153,7 +148,7 @@ export function createHomepageRepository(
     ): Promise<HomepageItemRecord | null> {
       const existing = await findItemById(userId, id);
       if (!existing) return null;
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle
         .delete(tables.items)
         .where(and(eq(tables.items.id, id), eq(tables.items.userId, userId)));
@@ -164,13 +159,13 @@ export function createHomepageRepository(
     async findLayoutByUser(
       userId: string,
     ): Promise<HomepageLayoutRecord | null> {
-      const drizzle = await client();
+      const drizzle = db.client();
       const rows = await drizzle
         .select()
         .from(tables.layouts)
         .where(eq(tables.layouts.userId, userId))
         .limit(1);
-      return (rows[0] as HomepageLayoutRecord) ?? null;
+      return rows[0] ?? null;
     },
 
     async upsertLayout(
@@ -178,7 +173,7 @@ export function createHomepageRepository(
       layout: string,
       now: string,
     ): Promise<HomepageLayoutRecord> {
-      const drizzle = await client();
+      const drizzle = db.client();
       const existing = await drizzle
         .select()
         .from(tables.layouts)
@@ -203,13 +198,13 @@ export function createHomepageRepository(
         .from(tables.layouts)
         .where(eq(tables.layouts.userId, userId))
         .limit(1);
-      return rows[0] as HomepageLayoutRecord;
+      return rows[0];
     },
 
     findServiceLinkById,
 
     async listServiceLinksByUser(userId: string): Promise<ServiceLinkRecord[]> {
-      const drizzle = await client();
+      const drizzle = db.client();
       return drizzle
         .select()
         .from(tables.serviceLinks)
@@ -221,7 +216,7 @@ export function createHomepageRepository(
       userId: string,
       input: { label: string; url: string },
     ): Promise<ServiceLinkRecord> {
-      const drizzle = await client();
+      const drizzle = db.client();
       const existing = await drizzle
         .select({ order: tables.serviceLinks.order })
         .from(tables.serviceLinks)
@@ -252,7 +247,7 @@ export function createHomepageRepository(
     ): Promise<ServiceLinkRecord | null> {
       const existing = await findServiceLinkById(userId, id);
       if (!existing) return null;
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle
         .update(tables.serviceLinks)
         .set({ ...updates, updatedAt: new Date().toISOString() })
@@ -272,7 +267,7 @@ export function createHomepageRepository(
     ): Promise<ServiceLinkRecord | null> {
       const existing = await findServiceLinkById(userId, id);
       if (!existing) return null;
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle
         .delete(tables.serviceLinks)
         .where(

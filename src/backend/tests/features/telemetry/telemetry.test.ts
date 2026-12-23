@@ -24,6 +24,16 @@ import {
 } from "../../../features/telemetry/usage.js";
 import { CHECK_INTERVAL_MS } from "../../../features/telemetry/reporter.js";
 import { getBuiltInFeature } from "../../../features/list.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
+
+vi.mock("../../../plugins/ctx-plugins.js", () => ({
+  listInstalledPlugins: async () => [
+    { id: "telemetry", version: "1.1.0", source: "bundled", state: "active" },
+    { id: "docker", version: "1.6.0", source: "bundled", state: "active" },
+    { id: "example", version: "1.0.0", source: "registry", state: "active" },
+    { id: "stopped", version: "1.0.0", source: "registry", state: "stopped" },
+  ],
+}));
 
 const manifest = manifestJson as unknown as PluginManifest;
 
@@ -68,12 +78,6 @@ async function setup(
     router: () => (router = express.Router()),
     settings: options.settings,
     permissions: options.permissions ?? ["manage"],
-    installedPlugins: [
-      { id: "telemetry", version: "1.1.0", source: "bundled", state: "active" },
-      { id: "docker", version: "1.6.0", source: "bundled", state: "active" },
-      { id: "example", version: "1.0.0", source: "registry", state: "active" },
-      { id: "stopped", version: "1.0.0", source: "registry", state: "stopped" },
-    ],
     fetch: async (url, init) => {
       sent.push({ url, body: JSON.parse(String(init?.body)) });
       return new Response("{}", { status: options.status ?? 200 });
@@ -82,7 +86,7 @@ async function setup(
   mock.setActor("u1");
 
   const env = { VERSION: "2.9.0", ...options.env };
-  const { reporter, usage } = await activate(mock.ctx, {
+  const { reporter, usage } = await activate(await featureContextOf(mock), {
     env,
     pluginWasOff: options.pluginWasOff,
   });

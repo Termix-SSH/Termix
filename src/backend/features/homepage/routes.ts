@@ -1,12 +1,12 @@
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import type { HomepageRepository } from "./repository.js";
 import {
   isValidServiceLinkUrl,
   normalizeServiceLinkUrl,
 } from "../../../types/service-link-url.js";
 
-function actor(ctx: PluginContext): string {
+function actor(ctx: FeatureContext): string {
   // Core's plugin router authenticates every request and runs it as that user.
   return ctx.currentActor() as string;
 }
@@ -21,7 +21,7 @@ function isNonEmptyString(val: unknown): val is string {
 }
 
 function logError(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   message: string,
   error: unknown,
   operation: string,
@@ -39,7 +39,7 @@ function logError(
 export function registerHomepageRoutes(
   router: Router,
   repo: HomepageRepository,
-  ctx: PluginContext,
+  ctx: FeatureContext,
 ): void {
   router.use(ctx.rbac.require("use") as never);
 
