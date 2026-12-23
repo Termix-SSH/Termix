@@ -4,6 +4,10 @@ import type { DriveFolder } from "./filesystem.js";
 import type { LogLevel } from "../messages.js";
 import type { Wasm } from "./wasm.js";
 import type { GatewayQuestion } from "./rdp/gateway/certificate.js";
+import type {
+  ClipboardPeer,
+  ClipboardTransfers,
+} from "./clipboard-transfers.js";
 
 /** Connection parameters by guacd's names, with typed reads. */
 export class Settings {
@@ -65,6 +69,8 @@ export interface RemoteHost {
   ask(question: GatewayQuestion): void;
   /** Text the remote copied, for every user. */
   clipboard(text: string): void;
+  /** Pictures and files, for a client that has a `clipboardPeer`. */
+  readonly transfers: ClipboardTransfers | null;
   /** A file for the owner to download (RDP Download folder, printing). */
   sendFile(name: string, mimetype: string, bytes: Uint8Array): void;
   /** PCM from the remote, 16-bit little endian. */
@@ -85,6 +91,10 @@ export interface RemoteClient {
   /** A dpi of 0 keeps the current one. */
   resize(width: number, height: number, dpi: number): void;
   clipboard(text: string): void;
+  /** Set when the protocol carries pictures and files too. */
+  readonly clipboardPeer?: ClipboardPeer;
+  /** How many monitors the session may have. 1 when it can't have more. */
+  readonly maxMonitors?: number;
   /** Extra instructions a user joining a running session needs. */
   joined?(): string;
   /**

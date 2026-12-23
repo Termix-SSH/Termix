@@ -24,11 +24,21 @@ import { gatewayOptions } from "./gateway/options.js";
 import { connectGateway } from "./gateway/tunnel.js";
 import { GatewayQuestionError } from "./gateway/certificate.js";
 import { GatewayError } from "./gateway/packets.js";
+import { RdpClipboard, type ClipboardRequest } from "./clipboard.js";
+import {
+  MAX_MONITORS,
+  monitorBounds,
+  MONITORS_ARGUMENT,
+  parseMonitors,
+  type RdpMonitor,
+} from "./monitors.js";
 
 /** Graphics commands for the browser, see rdp-graphics.ts there. */
 export const GRAPHICS_MIMETYPE = "video/x-termix-rdp-graphics";
 /** How long the server may take to start its graphics over. */
 const SWITCH_MS = 4000;
+/** How long the server may take to show the monitors it was asked for. */
+const LAYOUT_MS = 5000;
 
 type RdpEvent =
   | { k: "send"; data: Uint8Array }
@@ -62,6 +72,13 @@ type RdpEvent =
   | { k: "pointerHidden" }
   | { k: "pointerPosition"; x: number; y: number }
   | { k: "clipboard"; text: string }
+  | { k: "clipGone" }
+  | { k: "clipPicture"; png: Uint8Array }
+  | { k: "clipFiles"; files: unknown[]; lock?: number }
+  | { k: "clipData"; id: number; data?: Uint8Array }
+  | ClipboardRequest
+  | { k: "clipLock"; id: number }
+  | { k: "clipUnlock"; id: number }
   | { k: "audio"; rate: number; channels: number; data: Uint8Array }
   | { k: "logon" }
   | { k: "log"; message: string }
@@ -311,6 +328,7 @@ export function rdpConfig(s: Settings, layoutId: number, drive: boolean) {
     remoteAppDir: s.get("remote-app-dir"),
     remoteAppArgs: s.get("remote-app-args"),
     lossy: !on(s, "force-lossless", false),
+    monitors: [] as RdpMonitor[],
     h264: s.has(H264_SETTING) && !on(s, "force-lossless", false),
     plain: false,
   };
@@ -411,10 +429,23 @@ export class RdpClient implements RemoteClient, PixelSource {
   private painted = true;
   private videoStream: number | null = null;
   private switchTimer: NodeJS.Timeout | null = null;
+  /** More than one when the owner's page opened windows for them. */
+  private monitors: RdpMonitor[] = [];
+  private layoutTimer: NodeJS.Timeout | null = null;
+  readonly clipboardPeer: RdpClipboard;
+  readonly maxMonitors: number;
   width = 0;
   height = 0;
 
   constructor(private readonly host: RemoteHost) {
+    // A RemoteApp has windows of its own instead of a desktop.
+    this.maxMonitors = host.settings.has("remote-app") ? 1 : MAX_MONITORS;
+    this.clipboardPeer = new RdpClipboard(
+      () => (this.connected ? this.rdp : null),
+      () => this.pump(),
+      () => this.holdKeys(),
+      host,
+    );
     this.keyboard = new Keyboard(
       host.settings.get("server-layout", DEFAULT_LAYOUT),
     );
@@ -463,6 +494,7 @@ export class RdpClient implements RemoteClient, PixelSource {
     config.width = this.size.width;
     config.height = this.size.height;
     config.scale = scaleFromDpi(this.size.dpi);
+    config.monitors = this.monitors;
     config.plain = !this.wantsH264;
     this.h264Asked = this.wantsH264;
     this.graphicsUp = false;
@@ -703,6 +735,7 @@ export class RdpClient implements RemoteClient, PixelSource {
         display.setSource(this);
         display.resize(event.w, event.h);
         this.syncLocks(this.keyboard.locks);
+        this.clipboardPeer.connected();
         this.host.ready();
         break;
       case "resize":
@@ -753,6 +786,15 @@ export class RdpClient implements RemoteClient, PixelSource {
         break;
       case "clipboard":
         this.host.clipboard(event.text);
+        break;
+      case "clipGone":
+      case "clipPicture":
+      case "clipFiles":
+      case "clipData":
+      case "clipRequest":
+      case "clipLock":
+      case "clipUnlock":
+        this.clipboardPeer.handle(event);
         break;
       case "audio":
         this.host.audio(event.rate, event.channels, event.data);
@@ -913,6 +955,8 @@ export class RdpClient implements RemoteClient, PixelSource {
     const next = nextSize(this.size, width, height, askedDpi);
     if (!next) return;
     this.size = next;
+    // The monitors say how large the desktop is.
+    if (this.monitors.length > 0) return;
     const { dpi } = next;
     const method = this.host.settings.get("resize-method", "display-update");
     if (method !== "display-update" && method !== "reconnect") return;
@@ -929,6 +973,55 @@ export class RdpClient implements RemoteClient, PixelSource {
       }
       this.reconnect();
     }, 400);
+  }
+
+  argument(name: string, value: string): void {
+    if (name !== MONITORS_ARGUMENT || this.maxMonitors < 2) return;
+    if (this.host.settings.bool("read-only")) return;
+    const monitors = parseMonitors(value);
+    if (!monitors) {
+      this.host.log("warn", "Refused a monitor layout");
+      return;
+    }
+    if (JSON.stringify(monitors) === JSON.stringify(this.monitors)) return;
+    this.monitors = monitors;
+    if (this.resizeTimer) clearTimeout(this.resizeTimer);
+    this.resizeTimer = setTimeout(() => {
+      this.resizeTimer = null;
+      this.applyMonitors();
+    }, 400);
+  }
+
+  /** Asks the server for the monitors, or for one again when there are none. */
+  private applyMonitors(): void {
+    if (!this.connected || this.stopped) return;
+    const { width, height, dpi } = this.size;
+    const wanted =
+      this.monitors.length > 0
+        ? monitorBounds(this.monitors)
+        : { width, height };
+    const asked =
+      this.monitors.length > 0
+        ? this.rdp?.set_monitors(JSON.stringify(this.monitors))
+        : this.rdp?.resize(width, height, scaleFromDpi(dpi));
+    this.host.log("info", "RDP monitors changed", {
+      monitors: this.monitors.length || 1,
+      ...wanted,
+      live: !!asked,
+    });
+    if (!asked) {
+      this.reconnect();
+      return;
+    }
+    this.pump();
+    if (this.layoutTimer) clearTimeout(this.layoutTimer);
+    this.layoutTimer = setTimeout(() => {
+      this.layoutTimer = null;
+      if (!this.connected || this.stopped) return;
+      if (this.width === wanted.width && this.height === wanted.height) return;
+      this.host.log("info", "The RDP server kept its size, reconnecting");
+      this.reconnect();
+    }, LAYOUT_MS);
   }
 
   /** Server redirection (GNOME Remote Login): reconnect to the new target. */
@@ -961,6 +1054,9 @@ export class RdpClient implements RemoteClient, PixelSource {
     this.connected = false;
     this.clearSwitch();
     this.closeVideo();
+    if (this.layoutTimer) clearTimeout(this.layoutTimer);
+    this.layoutTimer = null;
+    this.clipboardPeer.reset();
     this.h264 = false;
     this.painted = false;
     this.rdp?.shutdown();
@@ -977,8 +1073,10 @@ export class RdpClient implements RemoteClient, PixelSource {
   }
 
   clipboard(text: string): void {
-    this.rdp?.clipboard_set(text);
-    this.pump();
+    this.clipboardPeer.setText(text);
+  }
+
+  private holdKeys(): void {
     // Windows has to take the new format list before a Ctrl+V reaches it,
     // or it pastes the old clipboard (#29). Keys wait a moment, in order.
     this.heldKeys ??= [];
@@ -1005,6 +1103,8 @@ export class RdpClient implements RemoteClient, PixelSource {
     if (this.timer) clearInterval(this.timer);
     if (this.resizeTimer) clearTimeout(this.resizeTimer);
     if (this.holdTimer) clearTimeout(this.holdTimer);
+    if (this.layoutTimer) clearTimeout(this.layoutTimer);
+    this.clipboardPeer.reset();
     this.clearSwitch();
     try {
       this.rdp?.shutdown();

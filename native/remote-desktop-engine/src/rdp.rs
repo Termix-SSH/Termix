@@ -36,12 +36,20 @@ use js_sys::{Array, Function, Object, Reflect, Uint8Array};
 use serde::Deserialize;
 use wasm_bindgen::prelude::*;
 
-use crate::clipboard::{ClipEvent, ClipboardBackend};
+use crate::clipboard::{ClipboardBackend, SharedClip};
 use crate::drive::{DriveBackend, DriveHost};
 use crate::encode;
 use crate::graphics::{BrowserGraphics, Canvas, GraphicsEvent, Switch};
 use crate::rail::RailApp;
 use crate::sound::SoundBackend;
+
+#[path = "rdp_clipboard.rs"]
+mod clipboard;
+#[path = "rdp_monitors.rs"]
+mod monitors;
+
+use clipboard::LocalClip;
+use monitors::MonitorSpec;
 
 /// Asks JS for one KDC round trip, which blocks in the worker.
 pub(crate) fn network_request(f: &Function, protocol: u8, url: &str, data: &[u8]) -> Result<Vec<u8>, String> {
@@ -94,6 +102,8 @@ pub struct Config {
     pub printer_name: Option<String>,
     pub printer_driver: Option<String>,
     pub display_control: bool,
+    /// More than one: they make up the desktop instead of width and height.
+    pub monitors: Vec<MonitorSpec>,
     pub initial_program: String,
     pub work_dir: String,
     pub load_balance_info: String,
@@ -173,9 +183,11 @@ pub struct RdpClient {
     inbuf: Vec<u8>,
     events: Vec<JsValue>,
     host: Object,
-    clip_events: Arc<Mutex<Vec<ClipEvent>>>,
+    clip: SharedClip,
     sound_events: Arc<Mutex<Vec<JsValue>>>,
-    local_text: Option<String>,
+    local_clip: LocalClip,
+    wants_pictures: bool,
+    wants_files: bool,
     buttons: u32,
     last_x: u16,
     last_y: u16,
@@ -207,9 +219,11 @@ impl RdpClient {
             inbuf: Vec::new(),
             events: Vec::new(),
             host,
-            clip_events: Arc::new(Mutex::new(Vec::new())),
+            clip: SharedClip::default(),
             sound_events: Arc::new(Mutex::new(Vec::new())),
-            local_text: None,
+            local_clip: LocalClip::Nothing,
+            wants_pictures: false,
+            wants_files: false,
             buttons: 0,
             last_x: 0,
             last_y: 0,
@@ -488,12 +502,6 @@ impl RdpClient {
         }
     }
 
-    /// Text from the browser's clipboard, offered to the server.
-    pub fn clipboard_set(&mut self, text: String) {
-        self.local_text = Some(text);
-        self.offer_clipboard();
-    }
-
     pub fn shutdown(&mut self) {
         if let Phase::Active(session) = &mut self.phase {
             if let Ok(outputs) = session.stage.graceful_shutdown() {
@@ -609,11 +617,11 @@ impl RdpClient {
             connection_type: ironrdp::pdu::gcc::ConnectionType::Lan,
             ime_file_name: String::new(),
             dig_product_id: String::new(),
-            desktop_size: DesktopSize {
+            desktop_size: monitors::bounds(&c.monitors).unwrap_or(DesktopSize {
                 width: c.width.max(200),
                 height: c.height.max(200),
-            },
-            monitor_layout: None,
+            }),
+            monitor_layout: monitors::first_layout(&c.monitors),
             bitmap: Some(BitmapConfig {
                 color_depth,
                 lossy_compression: c.lossy,
@@ -674,7 +682,7 @@ impl RdpClient {
         }
         if c.clipboard {
             connector.attach_static_channel(ironrdp::cliprdr::CliprdrClient::new(Box::new(ClipboardBackend::new(
-                Arc::clone(&self.clip_events),
+                Arc::clone(&self.clip),
             ))));
         }
         // Windows only talks RDPDR when RDPSND is offered too, so sound is
@@ -1318,81 +1326,9 @@ impl RdpClient {
         }
     }
 
-    fn offer_clipboard(&mut self) {
-        let has_text = self.local_text.is_some();
-        let Phase::Active(session) = &mut self.phase else {
-            return;
-        };
-        let Some(cliprdr) = session.stage.get_svc_processor_mut::<ironrdp::cliprdr::CliprdrClient>() else {
-            return;
-        };
-        let formats = if has_text {
-            vec![ironrdp::cliprdr::pdu::ClipboardFormat::new(
-                ironrdp::cliprdr::pdu::ClipboardFormatId::CF_UNICODETEXT,
-            )]
-        } else {
-            Vec::new()
-        };
-        if let Ok(messages) = cliprdr.initiate_copy(&formats) {
-            if let Ok(frame) = session.stage.process_svc_processor_messages(messages) {
-                if !frame.is_empty() {
-                    self.events.push(send_event(frame));
-                }
-            }
-        }
-    }
-
     /// Acts on what the clipboard and sound backends queued while a PDU was processed.
     fn drain_side_channels(&mut self) {
-        let clip: Vec<ClipEvent> = self.clip_events.lock().map(|mut q| q.drain(..).collect()).unwrap_or_default();
-        for event in clip {
-            match event {
-                ClipEvent::Ready | ClipEvent::FormatListRequested => self.offer_clipboard(),
-                ClipEvent::RemoteCopy(has_text) => {
-                    if !has_text {
-                        continue;
-                    }
-                    if let Phase::Active(session) = &mut self.phase {
-                        if let Some(cliprdr) =
-                            session.stage.get_svc_processor_mut::<ironrdp::cliprdr::CliprdrClient>()
-                        {
-                            if let Ok(messages) =
-                                cliprdr.initiate_paste(ironrdp::cliprdr::pdu::ClipboardFormatId::CF_UNICODETEXT)
-                            {
-                                if let Ok(frame) = session.stage.process_svc_processor_messages(messages) {
-                                    if !frame.is_empty() {
-                                        self.events.push(send_event(frame));
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                ClipEvent::DataRequested => {
-                    let text = self.local_text.clone().unwrap_or_default();
-                    if let Phase::Active(session) = &mut self.phase {
-                        if let Some(cliprdr) =
-                            session.stage.get_svc_processor_mut::<ironrdp::cliprdr::CliprdrClient>()
-                        {
-                            let response =
-                                ironrdp::cliprdr::pdu::OwnedFormatDataResponse::new_unicode_string(&text);
-                            if let Ok(messages) = cliprdr.submit_format_data(response) {
-                                if let Ok(frame) = session.stage.process_svc_processor_messages(messages) {
-                                    if !frame.is_empty() {
-                                        self.events.push(send_event(frame));
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                ClipEvent::Text(text) => {
-                    let e = obj("clipboard");
-                    set(&e, "text", text);
-                    self.events.push(e.into());
-                }
-            }
-        }
+        self.drain_clipboard();
         let sound: Vec<JsValue> = self.sound_events.lock().map(|mut q| q.drain(..).collect()).unwrap_or_default();
         self.events.extend(sound);
     }

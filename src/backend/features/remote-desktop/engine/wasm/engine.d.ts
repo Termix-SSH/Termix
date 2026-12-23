@@ -36,6 +36,37 @@ export class Inflater {
 export class RdpClient {
   free(): void;
   [Symbol.dispose](): void;
+  /**
+   * Text from the browser's clipboard, offered to the server.
+   */
+  clipboard_set(text: string): void;
+  /**
+   * Asks for part of a remote file, answered by a "clipData" event with
+   * the same id. A length of 0 asks for the size, as 8 bytes.
+   */
+  clipboard_read(id: number, index: number, offset: number, length: number, lock?: number | null): void;
+  /**
+   * Which kinds to fetch when the server copies them. Text always is.
+   */
+  clipboard_wants(pictures: boolean, files: boolean): void;
+  /**
+   * Answers a "clipRequest" event. No data means the file can't be read.
+   */
+  clipboard_answer(id: number, data?: Uint8Array | null): void;
+  /**
+   * Files the browser can hand over: a JSON list of path, size, modified
+   * and directory. False when the server takes no files.
+   */
+  clipboard_set_files(files_json: string): boolean;
+  /**
+   * A PNG from the browser's clipboard, offered to the server.
+   */
+  clipboard_set_picture(png: Uint8Array): void;
+  /**
+   * Changes the monitors while connected. False when the server can't, so
+   * the caller reconnects with them in the first settings instead.
+   */
+  set_monitors(monitors_json: string): boolean;
   encode_png(x: number, y: number, w: number, h: number): Uint8Array;
   /**
    * The browser drew this frame, so the server may send more.
@@ -47,10 +78,6 @@ export class RdpClient {
    * Drains the events produced since the last call.
    */
   take_events(): Array<any>;
-  /**
-   * Text from the browser's clipboard, offered to the server.
-   */
-  clipboard_set(text: string): void;
   /**
    * A key by scancode. Bit 8 set means an extended (0xE0) key.
    */
@@ -142,7 +169,12 @@ export interface InitOutput {
   readonly inflater_new: () => number;
   readonly inflater_reset: (a: number) => void;
   readonly out_of_memory: () => number;
+  readonly rdpclient_clipboard_answer: (a: number, b: number, c: number, d: number) => void;
+  readonly rdpclient_clipboard_read: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
   readonly rdpclient_clipboard_set: (a: number, b: number, c: number) => void;
+  readonly rdpclient_clipboard_set_files: (a: number, b: number, c: number) => number;
+  readonly rdpclient_clipboard_set_picture: (a: number, b: number, c: number) => void;
+  readonly rdpclient_clipboard_wants: (a: number, b: number, c: number) => void;
   readonly rdpclient_encode_jpeg: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
   readonly rdpclient_encode_png: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
   readonly rdpclient_feed: (a: number, b: number, c: number) => void;
@@ -153,6 +185,7 @@ export interface InitOutput {
   readonly rdpclient_new: (a: number, b: number, c: number, d: number) => void;
   readonly rdpclient_resize: (a: number, b: number, c: number, d: number) => number;
   readonly rdpclient_set_h264: (a: number, b: number) => void;
+  readonly rdpclient_set_monitors: (a: number, b: number, c: number) => number;
   readonly rdpclient_shutdown: (a: number) => void;
   readonly rdpclient_start: (a: number) => void;
   readonly rdpclient_sync_locks: (a: number, b: number, c: number, d: number) => void;

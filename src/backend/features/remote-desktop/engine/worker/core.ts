@@ -15,6 +15,15 @@ import {
 } from "./remote.js";
 import type { Wasm } from "./wasm.js";
 import { MEMORY_MESSAGE } from "./memory.js";
+import {
+  CLIPBOARD_OBJECT,
+  ClipboardTransfers,
+  DATA_ARGUMENT,
+  OFFER_ARGUMENT,
+  PAGE_ARGUMENT,
+  PICTURE_LIMIT,
+  SESSION_OPCODE,
+} from "./clipboard-transfers.js";
 import { normalizeLineEndings } from "./line-endings.js";
 
 export type ClientFactory = (host: RemoteHost) => RemoteClient;
@@ -25,6 +34,9 @@ interface InboundStream {
   name?: string;
   chunks: Buffer[];
   size: number;
+  /** Bytes past this are dropped. */
+  limit: number;
+  mimetype?: string;
   fd?: number;
   file?: string;
 }
@@ -65,6 +77,7 @@ function diskFile(user: string, full: string): OutboundFile {
 const FILESYSTEM_OBJECT = 1;
 const BLOB_SIZE = 6048;
 const CLIPBOARD_LIMIT = 256 * 1024;
+const PICTURE = "image/png";
 /** How long a picture may take to come here from the owner's browser. */
 const SCREEN_WAIT_MS = 5000;
 /** The owner's browser gets the picture back this long after the last need. */
@@ -79,6 +92,7 @@ export class EngineCore implements RemoteHost {
   readonly display: Display;
   settings = new Settings({});
   drive: DriveFolder | null = null;
+  transfers: ClipboardTransfers | null = null;
   private client: RemoteClient | null = null;
   private owner: string | null = null;
   private readonly users = new Map<string, { readOnly: boolean }>();
@@ -221,6 +235,14 @@ export class EngineCore implements RemoteHost {
       return;
     }
     this.client = factory(this);
+    if (this.client.clipboardPeer) {
+      this.transfers = new ClipboardTransfers(
+        this.out,
+        this.settings,
+        this.client.clipboardPeer,
+        (level, message, meta) => this.log(level, message, meta),
+      );
+    }
     if (this.recording) this.client.drawHere?.(true);
     this.client.start();
   }
@@ -238,9 +260,7 @@ export class EngineCore implements RemoteHost {
         this.display.snapshot() + (this.client?.joined?.() ?? ""),
       );
     }
-    if (this.isReady && owner && this.drive) {
-      this.out.to(user, this.filesystemInstruction());
-    }
+    if (this.isReady && owner) this.welcomeOwner();
   }
 
   private leave(user: string): void {
@@ -282,7 +302,7 @@ export class EngineCore implements RemoteHost {
         }
         break;
       case "clipboard":
-        this.openInbound(user, args[0], "clipboard");
+        this.openInbound(user, args[0], "clipboard", undefined, args[1]);
         break;
       case "argv":
         if (user === this.owner) {
@@ -296,7 +316,11 @@ export class EngineCore implements RemoteHost {
         this.openUpload(user, args[1], args[3] ?? "upload");
         break;
       case "get":
-        this.get(user, args[1] ?? "/");
+        if (Number(args[0]) === CLIPBOARD_OBJECT) {
+          this.transfers?.get(user, args[1] ?? "");
+        } else {
+          this.get(user, args[1] ?? "/");
+        }
         break;
       case "blob":
         this.blob(user, args[0], args[1] ?? "");
@@ -305,6 +329,7 @@ export class EngineCore implements RemoteHost {
         this.endInbound(user, args[0]);
         break;
       case "ack":
+        if (this.transfers?.ack(user, Number(args[0]), Number(args[2]))) break;
         if (this.downloads.has(Number(args[0]))) {
           this.ack(user, Number(args[0]), Number(args[2]));
         } else if (user === this.owner) {
@@ -327,6 +352,7 @@ export class EngineCore implements RemoteHost {
       // The module may have aborted; the worker exits after this anyway.
     }
     this.client = null;
+    this.transfers?.close();
     this.display.stop();
     for (const key of [...this.inbound.keys()]) this.closeInbound(key);
     for (const [index, file] of [...this.downloads]) {
@@ -352,8 +378,26 @@ export class EngineCore implements RemoteHost {
         );
       }
     }
-    if (this.drive && this.owner) {
-      this.out.to(this.owner, this.filesystemInstruction());
+    this.welcomeOwner();
+  }
+
+  /** What only the owner's page gets: the drive and what the session can do. */
+  private welcomeOwner(): void {
+    if (!this.owner) return;
+    if (this.drive) this.out.to(this.owner, this.filesystemInstruction());
+    if (this.users.get(this.owner)?.readOnly) return;
+    const monitors = this.client?.maxMonitors ?? 1;
+    if (monitors > 1 || this.transfers) {
+      this.out.to(
+        this.owner,
+        encode(
+          SESSION_OPCODE,
+          JSON.stringify({
+            monitors,
+            clipboard: this.transfers?.allowed ?? null,
+          }),
+        ),
+      );
     }
   }
 
@@ -459,13 +503,34 @@ export class EngineCore implements RemoteHost {
     index: string,
     kind: "clipboard" | "argv",
     name?: string,
+    mimetype?: string,
   ): void {
+    let limit = CLIPBOARD_LIMIT;
+    if (kind === "clipboard" && mimetype === PICTURE) {
+      if (user !== this.owner || !this.transfers?.allowed.pictureIn) {
+        this.out.to(
+          user,
+          encode("ack", index, "Not allowed", Status.CLIENT_FORBIDDEN),
+        );
+        return;
+      }
+      limit = PICTURE_LIMIT;
+      // One picture at a time, the last one is the one that counts.
+      for (const [key, stream] of this.inbound) {
+        if (stream.mimetype === PICTURE) this.closeInbound(key);
+      }
+    }
+    if (kind === "argv" && name?.startsWith(DATA_ARGUMENT)) {
+      limit = this.transfers?.expected(user, name) ?? 0;
+    }
     this.inbound.set(this.key(user, index), {
       user,
       kind,
       name,
+      mimetype,
       chunks: [],
       size: 0,
+      limit,
     });
     this.out.to(user, encode("ack", index, "OK", Status.SUCCESS));
   }
@@ -495,6 +560,7 @@ export class EngineCore implements RemoteHost {
       kind: "upload",
       chunks: [],
       size: 0,
+      limit: Infinity,
       fd,
       file: target,
     });
@@ -506,7 +572,7 @@ export class EngineCore implements RemoteHost {
     if (!stream) return;
     const bytes = Buffer.from(data, "base64");
     if (stream.kind === "clipboard" || stream.kind === "argv") {
-      if (stream.size + bytes.length <= CLIPBOARD_LIMIT) {
+      if (stream.size + bytes.length <= stream.limit) {
         stream.chunks.push(bytes);
         stream.size += bytes.length;
       }
@@ -529,13 +595,10 @@ export class EngineCore implements RemoteHost {
     const key = this.key(user, index);
     const stream = this.inbound.get(key);
     if (!stream) return;
-    if (stream.kind === "argv") {
-      this.client?.argument?.(
-        stream.name ?? "",
-        Buffer.concat(stream.chunks).toString("utf8"),
-      );
-    }
-    if (stream.kind === "clipboard" && !this.disablePaste) {
+    if (stream.kind === "argv") this.argument(stream);
+    if (stream.kind === "clipboard" && stream.mimetype === PICTURE) {
+      this.transfers?.localPicture(user, Buffer.concat(stream.chunks));
+    } else if (stream.kind === "clipboard" && !this.disablePaste) {
       this.client?.clipboard(
         normalizeLineEndings(
           Buffer.concat(stream.chunks).toString("utf8"),
@@ -544,6 +607,19 @@ export class EngineCore implements RemoteHost {
       );
     }
     this.closeInbound(key);
+  }
+
+  private argument({ user, name = "", chunks }: InboundStream): void {
+    const bytes = Buffer.concat(chunks);
+    if (name.startsWith(DATA_ARGUMENT)) {
+      this.transfers?.answered(user, name, bytes);
+    } else if (name === PAGE_ARGUMENT) {
+      this.transfers?.open(user);
+    } else if (name === OFFER_ARGUMENT) {
+      this.transfers?.offer(user, bytes.toString("utf8"));
+    } else {
+      this.client?.argument?.(name, bytes.toString("utf8"));
+    }
   }
 
   private closeInbound(key: string): void {

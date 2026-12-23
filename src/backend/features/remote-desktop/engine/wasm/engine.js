@@ -432,6 +432,78 @@ export class RdpClient {
         wasm.__wbg_rdpclient_free(ptr, 0);
     }
     /**
+     * Text from the browser's clipboard, offered to the server.
+     * @param {string} text
+     */
+    clipboard_set(text) {
+        const ptr0 = passStringToWasm0(text, wasm.__wbindgen_export_1, wasm.__wbindgen_export_2);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.rdpclient_clipboard_set(this.__wbg_ptr, ptr0, len0);
+    }
+    /**
+     * Asks for part of a remote file, answered by a "clipData" event with
+     * the same id. A length of 0 asks for the size, as 8 bytes.
+     * @param {number} id
+     * @param {number} index
+     * @param {number} offset
+     * @param {number} length
+     * @param {number | null} [lock]
+     */
+    clipboard_read(id, index, offset, length, lock) {
+        wasm.rdpclient_clipboard_read(this.__wbg_ptr, id, index, offset, length, isLikeNone(lock) ? 0x100000001 : (lock) >>> 0);
+    }
+    /**
+     * Which kinds to fetch when the server copies them. Text always is.
+     * @param {boolean} pictures
+     * @param {boolean} files
+     */
+    clipboard_wants(pictures, files) {
+        wasm.rdpclient_clipboard_wants(this.__wbg_ptr, pictures, files);
+    }
+    /**
+     * Answers a "clipRequest" event. No data means the file can't be read.
+     * @param {number} id
+     * @param {Uint8Array | null} [data]
+     */
+    clipboard_answer(id, data) {
+        var ptr0 = isLikeNone(data) ? 0 : passArray8ToWasm0(data, wasm.__wbindgen_export_1);
+        var len0 = WASM_VECTOR_LEN;
+        wasm.rdpclient_clipboard_answer(this.__wbg_ptr, id, ptr0, len0);
+    }
+    /**
+     * Files the browser can hand over: a JSON list of path, size, modified
+     * and directory. False when the server takes no files.
+     * @param {string} files_json
+     * @returns {boolean}
+     */
+    clipboard_set_files(files_json) {
+        const ptr0 = passStringToWasm0(files_json, wasm.__wbindgen_export_1, wasm.__wbindgen_export_2);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.rdpclient_clipboard_set_files(this.__wbg_ptr, ptr0, len0);
+        return ret !== 0;
+    }
+    /**
+     * A PNG from the browser's clipboard, offered to the server.
+     * @param {Uint8Array} png
+     */
+    clipboard_set_picture(png) {
+        const ptr0 = passArray8ToWasm0(png, wasm.__wbindgen_export_1);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.rdpclient_clipboard_set_picture(this.__wbg_ptr, ptr0, len0);
+    }
+    /**
+     * Changes the monitors while connected. False when the server can't, so
+     * the caller reconnects with them in the first settings instead.
+     * @param {string} monitors_json
+     * @returns {boolean}
+     */
+    set_monitors(monitors_json) {
+        const ptr0 = passStringToWasm0(monitors_json, wasm.__wbindgen_export_1, wasm.__wbindgen_export_2);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.rdpclient_set_monitors(this.__wbg_ptr, ptr0, len0);
+        return ret !== 0;
+    }
+    /**
      * @param {number} x
      * @param {number} y
      * @param {number} w
@@ -494,15 +566,6 @@ export class RdpClient {
     take_events() {
         const ret = wasm.rdpclient_take_events(this.__wbg_ptr);
         return takeObject(ret);
-    }
-    /**
-     * Text from the browser's clipboard, offered to the server.
-     * @param {string} text
-     */
-    clipboard_set(text) {
-        const ptr0 = passStringToWasm0(text, wasm.__wbindgen_export_1, wasm.__wbindgen_export_2);
-        const len0 = WASM_VECTOR_LEN;
-        wasm.rdpclient_clipboard_set(this.__wbg_ptr, ptr0, len0);
     }
     /**
      * A key by scancode. Bit 8 set means an extended (0xE0) key.
