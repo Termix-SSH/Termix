@@ -82,6 +82,15 @@ import { getLayout } from "@/shell/layout/use-layout";
 
 const PENDING_TARGET_MS = 60_000;
 
+/** A tab named after its host follows a rename. A name the user gave stays. */
+function renamedLabel(tab: Tab, host: Host): string {
+  const number = / \(\d+\)$/.exec(tab.label)?.[0] ?? "";
+  const named = tab.label.slice(0, tab.label.length - number.length);
+  return !tab.customLabel && named === tab.host?.name
+    ? host.name + number
+    : tab.label;
+}
+
 export function dashboardTab(label: string): Tab {
   return {
     id: "dashboard",
@@ -326,10 +335,17 @@ export function useTabs({
         // untouched tabs keep their identity and skip a re-render.
         if (JSON.stringify(fresh) === JSON.stringify(t.host)) return t;
         changed = true;
-        return { ...t, host: fresh };
+        return { ...t, host: fresh, label: renamedLabel(t, fresh) };
       });
       return changed ? next : prev;
     });
+    for (const t of tabsRef.current) {
+      const fresh = t.host ? byId.get(t.host.id) : undefined;
+      if (!fresh || !t.instanceId) continue;
+      const label = renamedLabel(t, fresh);
+      if (label !== t.label)
+        patchOpenTab(t.instanceId, { label }).catch(() => {});
+    }
   }, [hosts]);
 
   // On load: always read saved tabs from DB so background sessions are preserved across refreshes.

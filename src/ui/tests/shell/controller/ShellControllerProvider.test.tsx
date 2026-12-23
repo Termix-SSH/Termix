@@ -355,6 +355,33 @@ describe("ShellControllerProvider", () => {
     expect(back.instanceId).not.toBe(tab.instanceId);
   });
 
+  it("renames the tabs of a renamed host, but not a name the user gave", async () => {
+    registerTabType({ id: "terminal", component: () => null, session: true });
+    const web = { id: 5, ip: "10.0.0.5", username: "root", port: 22 };
+    api.getSSHHosts.mockResolvedValue([{ ...web, name: "web" }]);
+    mount();
+    await waitFor(() => expect(shell?.hosts.list).toHaveLength(1));
+    const ids: string[] = [];
+    for (let i = 0; i < 3; i++)
+      act(() => {
+        ids.push(
+          shell!.tabs.open(shell!.hosts.list[0], "terminal", undefined, {
+            forceNewTab: true,
+          })!,
+        );
+      });
+    act(() => shell!.tabs.rename(ids[2], "mine"));
+    api.getSSHHosts.mockResolvedValue([{ ...web, name: "web-2" }]);
+    await act(async () => {
+      window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
+    });
+    const labels = () =>
+      ids.map((id) => shell!.tabs.list.find((tab) => tab.id === id)!.label);
+    await waitFor(() =>
+      expect(labels()).toEqual(["web-2 (1)", "web-2 (2)", "mine"]),
+    );
+  });
+
   it("takes back a session the server still holds", async () => {
     registerTabType({ id: "terminal", component: () => null, session: true });
     api.getSSHHosts.mockResolvedValue([
