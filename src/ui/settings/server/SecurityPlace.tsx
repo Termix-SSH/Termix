@@ -16,6 +16,7 @@ import { AdminWaitMinutes, WaitingChanges } from "./AdminWait";
 import { AllowedAddresses } from "./AllowedAddresses";
 import { AuditForwarding } from "./AuditForwarding";
 import { AuditLog } from "./AuditLog";
+import { ScanPublic } from "./ScanPublic";
 import { Sessions } from "./Sessions";
 import { ServerApiKeys } from "./ServerApiKeys";
 import { Tls } from "./Tls";
@@ -95,6 +96,7 @@ export default function SecurityPlace() {
               />
               <AdminWaitMinutes />
               <AllowedAddresses />
+              <ScanPublic />
             </Advanced>
           </Block>
           <PlaceFields place="security" />

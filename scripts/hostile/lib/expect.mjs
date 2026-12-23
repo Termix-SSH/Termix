@@ -487,6 +487,22 @@ export const IN_PROCESS = {
     file: "src/backend/tests/users/routes/login-history-routes.test.ts",
     test: "keeps other people's sign ins for session admins",
   },
+  "scan.hidden-target": {
+    file: "src/backend/tests/hosts/scan/targets.test.ts",
+    test: "refuses %s",
+  },
+  "scan.metadata-inside-range": {
+    file: "src/backend/tests/hosts/scan/targets.test.ts",
+    test: "leaves a metadata address out of an allowed range",
+  },
+  "scan.no-permission": {
+    file: "src/backend/tests/hosts/routes/host-scan-routes.test.ts",
+    test: "answers 403 without network.scan",
+  },
+  "scan.flood": {
+    file: "src/backend/tests/hosts/routes/host-scan-routes.test.ts",
+    test: "limits how often one user scans",
+  },
   "desktop.process-attacks": {
     file: "src/backend/tests/plugins/sandbox/desktop-fence.test.ts",
     test: "refuses the hostile suite's process attacks",

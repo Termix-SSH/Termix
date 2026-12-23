@@ -9,6 +9,7 @@ import {
   SyncIcon,
   TagIcon,
   TrashIcon,
+  SearchIcon,
 } from "@/components/icons";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -65,7 +66,13 @@ import { useHostPolicy } from "@/hosts/use-host-policy";
 import type { Host } from "@/types/ui-types";
 import type { UpdateStatus } from "../../types/host-metrics/metrics";
 import { cn } from "@/lib/utils";
-import { clearShareRequest, useShareRequest } from "./page-requests";
+import {
+  clearShareRequest,
+  useShareRequest,
+  clearScanRequest,
+  requestScan,
+  useScanRequest,
+} from "./page-requests";
 import {
   clearSourcesRequest,
   requestBulkEdit,
@@ -85,6 +92,9 @@ const BulkEditView = lazyPart(() =>
 
 const SourcesView = lazyPart(() =>
   import("./sources/SourcesView").then((m) => m.SourcesView),
+);
+const ScanView = lazyPart(() =>
+  import("./scan/ScanView").then((m) => m.ScanView),
 );
 const TrashPage = lazyPart(() =>
   import("@/trash/TrashPage").then((m) => m.TrashPage),
@@ -373,6 +383,7 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
   const addHost = () => requestManage({ kind: "host", hostId: null });
   const sources = useSourcesRequest();
   const bulkEdit = useBulkEditRequest();
+  const scan = useScanRequest();
   const folders = [
     ...new Set(hosts.list.map((h) => h.folder).filter(Boolean)),
   ].sort((a, b) => a.localeCompare(b));
@@ -387,6 +398,7 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
     );
   if (sources)
     return <SourcesView request={sources} onClose={clearSourcesRequest} />;
+  if (scan) return <ScanView onClose={clearScanRequest} />;
   if (trash) return <TrashPage area="hosts" onBack={() => setTrash(false)} />;
   return (
     <TableLayout
@@ -426,6 +438,12 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
                 slotId="hosts.importMenu"
                 props={{ hosts: hosts.list }}
               />
+              {has("network.scan") && (
+                <DropdownMenuItem onSelect={requestScan}>
+                  <SearchIcon />
+                  {t("hostsPage.findOnNetwork")}
+                </DropdownMenuItem>
+              )}
               {has("hosts.create") && (
                 <>
                   <DropdownMenuSeparator className="first:hidden" />

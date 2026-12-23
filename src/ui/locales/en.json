@@ -73,7 +73,8 @@
     "selected": "Selected ({{count}})",
     "openConnections": "Open connections",
     "online30": "Online 30 days",
-    "trash": "Trash"
+    "trash": "Trash",
+    "findOnNetwork": "Find on network"
   },
   "connection": {
     "retryingIn": "Retrying in {{seconds}}s ({{attempt}}/{{max}})",
@@ -1404,7 +1405,8 @@
       "groups": {
         "hosts": "Hosts",
         "credentials": "Credentials",
-        "admin": "Administration"
+        "admin": "Administration",
+        "network": "Network"
       },
       "editAction": "Edit permissions",
       "loadError": "Failed to load the permissions catalog",
@@ -2969,7 +2971,9 @@
       "allowedOff": "Not checked right now, ALLOWED_ADDRESSES_OFF is set on the server.",
       "allowedLockout": "Lock yourself out?",
       "allowedLockoutText": "Your address {{address}} is not on the list, so you lose access as soon as you save. Setting ALLOWED_ADDRESSES_OFF=true on the server lets you back in.",
-      "allowedLockoutButton": "Save anyway"
+      "allowedLockoutButton": "Save anyway",
+      "scanPublic": "Scan public addresses",
+      "scanPublicHint": "Let Find on network reach ranges outside private networks. Loopback and cloud metadata stay blocked."
     },
     "terminal": {
       "remoteDesktop": "Remote desktop",
@@ -2998,7 +3002,8 @@
         "settingsManage": "Manage settings",
         "sessionsManage": "Manage sessions",
         "operationsView": "View operations",
-        "pluginsManage": "Manage plugins"
+        "pluginsManage": "Manage plugins",
+        "networkScan": "Scan networks for hosts"
       }
     }
   },
@@ -12236,5 +12241,72 @@
     "connectSaved": "Connect to {{name}}",
     "save": "Save as host",
     "protocolOff": "You can't use Remote desktop here, so Termix can't open this."
+  },
+  "networkScan": {
+    "job": {
+      "title": "Scanning {{range}}",
+      "found_one": "{{count}} machine found",
+      "found_other": "{{count}} machines found"
+    },
+    "error": {
+      "invalidRange": "Type an address, a range like 192.168.1.10-50 or a CIDR like 192.168.1.0/24.",
+      "ipv4Only": "Only IPv4 ranges can be scanned.",
+      "tooLarge": "One scan takes at most a /20, which is 4096 addresses.",
+      "blockedRange": "Loopback, link local, metadata and multicast addresses can't be scanned.",
+      "publicRange": "Only private ranges can be scanned. An admin can allow others under Settings, Security.",
+      "invalidPorts": "Type up to 16 ports between 1 and 65535.",
+      "busy": "A scan is already running.",
+      "tooMany": "Too many scans. Try again in a few minutes.",
+      "noAccess": "You can't connect to that host.",
+      "connectFailed": "Could not connect to that SSH host. Open a terminal on it to see why.",
+      "forwardingRefused": "That host does not allow TCP forwarding.",
+      "connectionLost": "The connection to the SSH host was lost.",
+      "failed": "The scan failed."
+    }
+  },
+  "networkScanForm": {
+    "title": "Find on network",
+    "what": "Where to look",
+    "range": "Addresses",
+    "rangeHint": "A CIDR, a range like 192.168.1.10-50 or one address. Private IPv4, at most a /20.",
+    "rangeHintPublic": "A CIDR, a range like 192.168.1.10-50 or one address. IPv4, at most a /20.",
+    "containerHint": "Termix runs in a container, so these may be the container's networks. Type the range of your own network.",
+    "ports": "Ports",
+    "from": "Scan from",
+    "thisServer": "This server",
+    "thisComputer": "This computer",
+    "viaHint": "Connects are forwarded through this host over SSH. Nothing is installed on it.",
+    "scan": "Scan",
+    "stop": "Stop",
+    "found": "Found",
+    "scanning_one": "Scanning, {{percent}}%, {{count}} machine found",
+    "scanning_other": "Scanning, {{percent}}%, {{count}} machines found",
+    "finished_one": "{{count}} machine found",
+    "finished_other": "{{count}} machines found",
+    "stopped_one": "Stopped, {{count}} machine found",
+    "stopped_other": "Stopped, {{count}} machines found",
+    "nothing": "Nothing found",
+    "nothingHint": "No address in the range answered on these ports.",
+    "address": "Address",
+    "name": "Name",
+    "protocols": "Protocols",
+    "banner": "Banner",
+    "saved": "Saved host",
+    "new": "Not saved",
+    "addTitle": "Add as hosts",
+    "folder": "Folder",
+    "credential": "Credential",
+    "credentialHint": "Used for SSH logins. RDP and VNC logins are set on each host.",
+    "noCredential": "None",
+    "username": "Username",
+    "tags": "Tags",
+    "tagsHint": "Separate tags with commas.",
+    "add_one": "Add {{count}} host",
+    "add_other": "Add {{count}} hosts",
+    "added_one": "Added {{count}} host.",
+    "added_other": "Added {{count}} hosts.",
+    "addFailed_one": "{{count}} could not be added.",
+    "addFailed_other": "{{count}} could not be added.",
+    "addError": "Could not add the hosts."
   }
 }

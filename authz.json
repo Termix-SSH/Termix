@@ -544,6 +544,37 @@
     "GET /host/policy": {
       "access": "user"
     },
+    "GET /host/scan": {
+      "access": "admin",
+      "note": "network.scan, which only admins have until a role is given it"
+    },
+    "POST /host/scan": {
+      "access": "admin",
+      "note": "network.scan. Loopback is refused for everyone",
+      "body": {
+        "range": "127.0.0.1"
+      }
+    },
+    "POST /host/scan/add": {
+      "access": "admin",
+      "note": "network.scan and hosts.create. Only adds from the caller's own last scan",
+      "body": {
+        "addresses": []
+      }
+    },
+    "GET /host/scan/settings": {
+      "access": "admin"
+    },
+    "PUT /host/scan/settings": {
+      "access": "admin",
+      "body": {
+        "allowPublic": false
+      }
+    },
+    "POST /host/scan/stop": {
+      "access": "admin",
+      "note": "Only the caller's own scan"
+    },
     "GET /host/sources": {
       "access": "user",
       "permission": "hosts.view"

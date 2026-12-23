@@ -20,6 +20,7 @@ export const CORE_PERMISSION_NAMES: Record<string, string> = {
   "credentials.edit": "settings.users.perm.credentialsEdit",
   "credentials.delete": "settings.users.perm.credentialsDelete",
   "credentials.share": "settings.users.perm.credentialsShare",
+  "network.scan": "settings.users.perm.networkScan",
   "admin.users.view": "settings.users.perm.usersView",
   "admin.users.manage": "settings.users.perm.usersManage",
   "admin.audit.view": "settings.users.perm.auditView",

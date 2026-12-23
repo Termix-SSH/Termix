@@ -46,6 +46,13 @@ export const PERMISSION_CATALOG: PermissionCatalogEntry[] = [
     ],
   },
   {
+    // Its own group, so "hosts.*" does not carry it: only admins have it
+    // until a role is given it.
+    group: "network",
+    labelKey: "admin.rolePermissions.groups.network",
+    permissions: ["network.scan"],
+  },
+  {
     group: "admin",
     labelKey: "admin.rolePermissions.groups.admin",
     permissions: [

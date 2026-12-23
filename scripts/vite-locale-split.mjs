@@ -22,6 +22,7 @@ const PARTS = [
   "editConflict",
   "hostLinkDialog",
   "knownHosts",
+  "networkScanForm",
   "plugins.manager",
   "serverBackup",
   "smartFolderForm",

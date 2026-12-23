@@ -43,3 +43,8 @@ const bulk = createPageRequest<{ hostIds: string[] }>();
 export const requestBulkEdit = bulk.request;
 export const clearBulkEditRequest = bulk.clear;
 export const useBulkEditRequest = bulk.useRequest;
+
+const scan = createPageRequest<true>();
+export const requestScan = () => scan.request(true);
+export const clearScanRequest = scan.clear;
+export const useScanRequest = scan.useRequest;
