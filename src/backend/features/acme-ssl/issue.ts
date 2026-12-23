@@ -3,6 +3,7 @@
  * guard: only a directory an admin typed may be on a private address.
  */
 
+import { isIP } from "node:net";
 import { sealForPlugin, unsealForPlugin } from "../../plugins/plugin-seal.js";
 import { publishChallenge } from "../../tls/acme-challenges.js";
 import {
@@ -155,6 +156,15 @@ export function createTransport(
   };
 }
 
+async function hasProfile(
+  send: ReturnType<typeof createTransport>,
+  directoryUrl: string,
+): Promise<boolean> {
+  const { data } = await send({ url: directoryUrl });
+  const meta = (JSON.parse(data) as { meta?: { profiles?: object } }).meta;
+  return ADDRESS_PROFILE in (meta?.profiles ?? {});
+}
+
 interface StoredAccount {
   directoryUrl: string;
   sealedKey: string;
@@ -179,26 +189,35 @@ async function accountKey(
   return key;
 }
 
-/** Runs one order for the domain. Throws an AcmeFailure. */
+/** The profile Let's Encrypt gives IP addresses, about six days long. */
+const ADDRESS_PROFILE = "shortlived";
+
+/**
+ * Runs one order for the domain or IP address. `replaces` is the id of the
+ * certificate it takes over from. Throws an AcmeFailure.
+ */
 export async function issueCertificate(
   settings: AcmeSettings,
   deps: IssueDeps,
+  replaces: string | null = null,
 ): Promise<IssuedCertificate> {
   // Loaded here, so a server that never asks for one never pays for it.
   const acme = await import("acme-client");
   const fetch = deps.fetch ?? safeOutboundFetch;
   const directoryUrl = directoryUrlFor(settings);
   const http = settings.challengeType === "http-01";
+  const address = isIP(settings.domain) !== 0;
 
   let problem: AcmeProblem | null = null;
-  acme.axios.defaults.adapter = createTransport(
+  const transport = createTransport(
     fetch,
     settings.provider === "custom" ? [new URL(directoryUrl).hostname] : [],
     (found) => {
       problem = found;
     },
     deps.networkWaitMs,
-  ) as never;
+  );
+  acme.axios.defaults.adapter = transport as never;
 
   // No account URL: the CA finds the account by its key, and makes it again
   // if it no longer knows it.
@@ -222,6 +241,28 @@ export async function issueCertificate(
       termsOfServiceAgreed: true,
       contact: settings.email ? [`mailto:${settings.email}`] : [],
     });
+    const profile =
+      address && (await hasProfile(transport, directoryUrl))
+        ? ADDRESS_PROFILE
+        : undefined;
+    // auto() knows no IP addresses, profiles or replaced certificates.
+    const createOrder = client.createOrder.bind(client);
+    client.createOrder = async () => {
+      const order = {
+        identifiers: [{ type: address ? "ip" : "dns", value: settings.domain }],
+        ...(profile ? { profile } : {}),
+      };
+      if (replaces) {
+        try {
+          return await createOrder({ ...order, replaces } as typeof order);
+        } catch (error) {
+          if (error instanceof AcmeFailure) throw error;
+          // Replaced before, or by another account. A plain order still works.
+          problem = null;
+        }
+      }
+      return createOrder(order);
+    };
     const certificate = await client.auto({
       csr,
       // Asking ourselves first says little: the domain often does not lead

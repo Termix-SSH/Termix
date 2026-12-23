@@ -18,7 +18,8 @@ export const manifest: PluginManifest = {
   features: [
     "Certificates from Let's Encrypt or any ACME directory",
     "HTTP check on port 80, or Cloudflare DNS when port 80 is closed",
-    "Renews before the certificate ends",
+    "Certificates for an IP address",
+    "Renews when the certificate authority says, before the certificate ends",
     "Uses the new certificate without a restart",
   ],
   engine: {

@@ -115,7 +115,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - Tailscale and Headscale devices imported as hosts and kept in sync
 - Import from SSH config, Termius, MobaXterm, PuTTY, SecureCRT, mRemoteNG, Royal TS, Remmina, Tabby, Asbru and .rdp files, export to an SSH config, and host backups to S3
 - The whole server backed up to one encrypted file, by hand or on a schedule, copied to S3 and restored from the first screen
-- HTTPS certificates from Let's Encrypt, renewed on their own
+- HTTPS certificates from Let's Encrypt for a domain or IP address, renewed on their own
 - Sync between the desktop app and one or more servers, with an offline copy
 - A dashboard you can arrange, dark, light and community themes, and about 30 languages
 - SQLite, PostgreSQL or MySQL, and a command to move a server from one to another

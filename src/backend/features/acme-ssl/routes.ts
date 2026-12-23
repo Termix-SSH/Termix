@@ -6,7 +6,6 @@ import { getAuditUsername, getRequestMeta } from "../../audit/audit-logger.js";
 import type { FeatureContext } from "../types.js";
 import { AcmeFailure, describeFailure } from "./failure.js";
 import type { AcmeRunner } from "./runner.js";
-import { renewAt } from "./schedule.js";
 import { readSettings } from "./settings.js";
 
 const failureText = (error: unknown, domain: string): JobText => ({
@@ -27,7 +26,7 @@ export function registerRoutes(
    * /plugin-api/acme-ssl/status:
    *   get:
    *     summary: Automatic certificate status
-   *     description: The certificate Termix serves, whether it renews by itself, and how the last request went. Needs acme-ssl.manage.
+   *     description: The certificate Termix serves, whether and when it renews by itself, and how the last request went. Needs acme-ssl.manage.
    *     tags:
    *       - Automatic certificate
    *     responses:
@@ -53,10 +52,7 @@ export function registerRoutes(
         running: runner.running(),
         autoRenew: settings.autoRenew,
         needsNewCheck: settings.challengeType === "dns-plugin",
-        renewsAt:
-          tls.certificate && settings.autoRenew
-            ? renewAt(tls.certificate).toISOString()
-            : null,
+        renewsAt: (await runner.renewsAt())?.toISOString() ?? null,
       });
     } catch (error) {
       ctx.log.error("Failed to read the certificate status", error);

@@ -50,6 +50,7 @@ function certificateAuthority(
     account: null as Record<string, unknown> | null,
     accountKey: null as unknown,
     names: null as unknown,
+    orders: [] as Array<Record<string, unknown>>,
     answer: null as string | null,
     privateHosts: [] as unknown[],
     cloudflare: [] as Array<{ method: string; url: string; body: unknown }>,
@@ -64,6 +65,7 @@ function certificateAuthority(
         newNonce: "https://ca.lan/nonce",
         newAccount: "https://ca.lan/account",
         newOrder: "https://ca.lan/order",
+        meta: { profiles: { classic: "", shortlived: "" } },
       }),
     nonce: () => json({}),
     account: (body) => {
@@ -79,6 +81,7 @@ function certificateAuthority(
         : refusal("malformed"),
     order: (body) => {
       seen.names = body.identifiers;
+      seen.orders.push(body);
       return json(
         {
           status: "pending",
@@ -153,6 +156,7 @@ const warn = vi.fn();
 const issue = (
   fetch: OutboundFetch,
   settings: Partial<AcmeSettings> = {},
+  replaces: string | null = null,
 ): ReturnType<typeof issueCertificate> =>
   issueCertificate(
     { ...base, ...settings },
@@ -166,6 +170,7 @@ const issue = (
       dnsWaitMs: 0,
       networkWaitMs: 1,
     },
+    replaces,
   );
 
 const refusal = (type: string, status = 400, headers = {}) =>
@@ -210,6 +215,65 @@ describe("an order", () => {
       ),
     ).rejects.toMatchObject({ code: "directoryPrivate" });
     expect(seen).toEqual([[]]);
+  });
+
+  it("for an IP address asks for the short profile", async () => {
+    for (const domain of ["203.0.113.7", "2a00:1450::1"]) {
+      const { fetch, seen } = certificateAuthority();
+      await issue(fetch, { domain });
+      expect(seen.orders).toEqual([
+        {
+          identifiers: [{ type: "ip", value: domain }],
+          profile: "shortlived",
+        },
+      ]);
+    }
+    // step-ca knows no profiles.
+    const own = certificateAuthority({
+      directory: () =>
+        json({
+          newNonce: "https://ca.lan/nonce",
+          newAccount: "https://ca.lan/account",
+          newOrder: "https://ca.lan/order",
+        }),
+    });
+    await issue(own.fetch, { domain: "192.168.1.5" });
+    expect(own.seen.orders[0]).not.toHaveProperty("profile");
+  });
+
+  it("names the certificate it replaces", async () => {
+    const { fetch, seen } = certificateAuthority();
+    await issue(fetch, {}, "key.serial");
+    expect(seen.orders).toEqual([
+      {
+        identifiers: [{ type: "dns", value: base.domain }],
+        replaces: "key.serial",
+      },
+    ]);
+  });
+
+  it("goes on without that when it was replaced before", async () => {
+    const orders: unknown[] = [];
+    const authority = certificateAuthority({
+      order: (body) => {
+        orders.push(body.replaces);
+        return body.replaces
+          ? refusal("alreadyReplaced", 409)
+          : json(
+              {
+                status: "pending",
+                identifiers: body.identifiers,
+                authorizations: ["https://ca.lan/authz"],
+                finalize: "https://ca.lan/finalize",
+              },
+              201,
+              { location: "https://ca.lan/order/1" },
+            );
+      },
+    });
+    const issued = await issue(authority.fetch, {}, "key.serial");
+    expect(issued.certificate).toBe("THE CERTIFICATE");
+    expect(orders).toEqual(["key.serial", undefined]);
   });
 
   it("goes without an email", async () => {

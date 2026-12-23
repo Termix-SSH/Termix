@@ -71,7 +71,7 @@ describe("reloadNginxWithSSL", () => {
     expect((await reload()).applied).toBe(true);
     expect(calls()).toEqual(["-t", "-s"]);
     const written = fs.readFileSync(conf, "utf8");
-    expect(written).toContain("listen 8443 ssl;");
+    expect(written).toContain("listen 8443 ssl default_server;");
     expect(written).toContain("set_real_ip_from 10.0.0.0/8;");
     expect(written).toContain("root /app/html;");
     expect(written).toContain("BEGIN HTTP_REDIRECT_SERVER");

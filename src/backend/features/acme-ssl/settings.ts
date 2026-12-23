@@ -1,6 +1,8 @@
 import { isIP } from "node:net";
 import { domainToASCII } from "node:url";
+import { isPrivateAddress } from "../../hosts/net-guard.js";
 import { isRedactedSecret } from "../../plugins/sdk/settings.js";
+import { plainAddress } from "../../tls/certificate.js";
 import type { FeatureContext } from "../types.js";
 
 export type AcmeProvider = "letsencrypt" | "letsencrypt-staging" | "custom";
@@ -35,17 +37,22 @@ const DIRECTORIES: Record<Exclude<AcmeProvider, "custom">, string> = {
 
 const LABEL = /^(?!-)[a-z0-9-]{1,63}(?<!-)$/;
 
-/** The plain name in what someone typed: no scheme, port, path or capitals. */
+/** The plain name or address in what someone typed, with nothing around it. */
 export function cleanDomain(value: unknown): string {
   if (typeof value !== "string") return "";
-  const name = value
+  const typed = value
     .trim()
     .replace(/^https?:\/\//i, "")
-    .replace(/[/?#].*$/, "")
-    .replace(/:\d+$/, "")
-    .replace(/\.$/, "")
-    .toLowerCase();
+    .replace(/[/?#].*$/, "");
+  const address = /^\[([^\]]+)\](:\d+)?$/.exec(typed)?.[1] ?? typed;
+  if (isIP(address) === 6) return plainAddress(address);
+  const name = typed.replace(/:\d+$/, "").replace(/\.$/, "").toLowerCase();
   return domainToASCII(name) || name;
+}
+
+/** An address a public authority can't reach is only good for your own. */
+export function isAddress(name: string, options: { local: boolean }): boolean {
+  return isIP(name) !== 0 && (options.local || !isPrivateAddress(name));
 }
 
 export function isDomain(
@@ -80,17 +87,20 @@ export async function readSettings(
   };
   const provider = await text("provider");
   const challengeType = await text("challengeType");
+  const domain = cleanDomain(await text("domain"));
   return {
     autoRenew: (await ctx.settings.get("autoRenew")) === true,
-    domain: cleanDomain(await text("domain")),
+    domain,
     email: await text("email"),
     provider:
       provider === "letsencrypt-staging" || provider === "custom"
         ? provider
         : "letsencrypt",
     directoryUrl: await text("directoryUrl"),
+    // An address is not in DNS, so only port 80 can prove it.
     challengeType:
-      challengeType === "dns-cloudflare" || challengeType === "dns-plugin"
+      !isIP(domain) &&
+      (challengeType === "dns-cloudflare" || challengeType === "dns-plugin")
         ? challengeType
         : "http-01",
     // One that no longer opens counts as missing, so the admin hears of it.
@@ -137,15 +147,22 @@ export function checkSettings(
     typeof values[key] === "string" ? (values[key] as string).trim() : "";
 
   const domain = cleanDomain(values.domain);
-  if (
+  const local = (values.provider ?? saved.provider) === "custom";
+  if (isIP(domain)) {
+    if (!isAddress(domain, { local })) {
+      errors.domain =
+        "A public certificate authority can't check a private address";
+    }
+  } else if (
     domain &&
     !isDomain(domain, {
-      local: (values.provider ?? saved.provider) === "custom",
+      local,
       wildcard:
         (values.challengeType ?? saved.challengeType) === "dns-cloudflare",
     })
   ) {
-    errors.domain = "Enter a domain name, like termix.example.com";
+    errors.domain =
+      "Enter a domain name, like termix.example.com, or an IP address";
   }
   const email = text("email");
   if (email && !/^[^\s@,<>]+@[^\s@,<>]+$/.test(email)) {

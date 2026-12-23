@@ -3,6 +3,7 @@
 import "reflect-metadata";
 
 import { webcrypto } from "node:crypto";
+import { isIP } from "node:net";
 import * as x509 from "@peculiar/x509";
 
 x509.cryptoProvider.set(webcrypto as unknown as Crypto);
@@ -33,7 +34,7 @@ async function keyPem(key: webcrypto.CryptoKey): Promise<string> {
 
 function sans(names: string[]) {
   return new x509.SubjectAlternativeNameExtension(
-    names.map((value) => ({ type: "dns" as const, value })),
+    names.map((value) => ({ type: isIP(value) ? "ip" : "dns", value })),
   );
 }
 
