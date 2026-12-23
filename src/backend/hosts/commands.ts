@@ -223,7 +223,9 @@ export async function detectHostPlatform(
     const kernel = stdout.trim().toLowerCase();
     if (kernel === "darwin") return "darwin";
     if (kernel === "linux") return "linux";
-    if (code === 0 && kernel) return "other";
+    // Git and Cygwin put a uname on Windows servers too.
+    const windows = /^(mingw|msys|cygwin)/.test(kernel);
+    if (code === 0 && kernel && !windows) return "other";
   } catch {
     // expected on hosts with no POSIX shell (e.g. Windows via cmd.exe)
   }

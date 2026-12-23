@@ -409,6 +409,7 @@
 ### Fixed
 
 - A connection the server closes during the login fails right away instead of after 30 seconds
+- Host metrics works on Windows servers that have the tools of Git or Cygwin on their path
 - Properties and other floating windows in Files fit on a phone screen
 - Undoing a paste in Files offers to delete permanently when the copy cannot go to Trash
 - Hosts that hang no longer hold up the stats of every other host

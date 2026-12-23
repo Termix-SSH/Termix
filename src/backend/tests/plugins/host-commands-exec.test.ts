@@ -153,6 +153,10 @@ describe("platform detection", () => {
     expect(windows.commands[1].command).toMatch(
       /^powershell -NoProfile -NonInteractive -EncodedCommand [A-Za-z0-9+/=]+$/,
     );
+    const withGit = fakeClient((c) => ({
+      stdout: c === "uname -s" ? "MINGW64_NT-10.0-26100\n" : "WIN_OK\r\n",
+    }));
+    expect(await detectHostPlatform(withGit.client)).toBe("windows");
     const nothing = fakeClient(() => ({ error: new Error("down") }));
     expect(await detectHostPlatform(nothing.client)).toBe("other");
   });
