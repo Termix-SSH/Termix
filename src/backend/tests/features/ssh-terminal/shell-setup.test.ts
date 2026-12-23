@@ -7,7 +7,7 @@ import {
 beforeEach(() => void vi.useFakeTimers());
 afterEach(() => void vi.useRealTimers());
 
-function setup(shell: "bash" | "zsh" | "fish" = "bash") {
+function setup(shell: "bash" | "zsh" | "fish" | "powershell" = "bash") {
   const write = vi.fn();
   const show = vi.fn();
   const onDone = vi.fn();
@@ -48,6 +48,20 @@ describe("typing the hook", () => {
     vi.advanceTimersByTime(150);
     other.s.output("\x1b]633;tmx;n1;5.2//;99999\x07");
     expect(other.show).toHaveBeenCalledWith("\r\x1b[20A\x1b[J");
+  });
+
+  it("only waits for PowerShell, which started with its hook", () => {
+    const { s, write, onDone } = setup("powershell");
+    s.output("PowerShell 7> ");
+    vi.advanceTimersByTime(1_000);
+    expect(onDone).not.toHaveBeenCalled();
+    // Its question about the cursor has to be answered at once.
+    expect(s.input("\x1b[1;1R")).toBe(false);
+    expect(s.input("cd /srv\r")).toBe(true);
+    s.output("\x1b]133;A\x07PS /root> ");
+    vi.advanceTimersByTime(150);
+    expect(onDone).toHaveBeenCalledExactlyOnceWith("ready");
+    expect(write).toHaveBeenCalledExactlyOnceWith("cd /srv\r");
   });
 
   it("types again when .bashrc started another shell", () => {

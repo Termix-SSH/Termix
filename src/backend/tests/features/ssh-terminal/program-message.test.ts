@@ -69,22 +69,25 @@ describe("POST /program-message", () => {
 
 describe("a watch alert about a command", () => {
   it.each([
-    [{ exit: 0, ms: 31_000 }, "info", "The command finished after 31 seconds"],
+    [{ exit: 0, ms: 31_000 }, "The command finished after 31 seconds"],
     [
       { exit: 2, ms: 125_000 },
-      "warning",
       "The command failed with exit code 2 after 2 min 5 s",
     ],
-    [{ exit: "rm", ms: 31_000 }, "info", "The command ended after 31 seconds"],
-    [{ exit: 0, ms: "soon" }, "info", undefined],
-  ])("says how %j went", async (command, severity, body) => {
+    [{ exit: "rm", ms: 31_000 }, "The command ended after 31 seconds"],
+    [{ exit: 0, ms: "soon" }, undefined],
+  ])("says how %j went", async (command, body) => {
     server = await startServer({ hosts: [host] });
     await server.request("POST", "/watch-alert", {
       user: `cmd-user-${body}`,
       body: { hostId: 1, rule: "Build", command },
     });
     const sent = server.mock.notifications[0].notification;
-    expect(sent).toMatchObject({ title: "Build on web-01", severity });
+    expect(sent).toMatchObject({
+      title: "Build on web-01",
+      // Anything louder would show a second message in the app.
+      severity: "info",
+    });
     expect(sent.body).toBe(body);
   });
 });

@@ -29,7 +29,7 @@ interface MarkOptions {
 }
 
 const BASE =
-  "tmx-command-mark cursor-pointer after:absolute after:inset-y-0.5 after:left-1 after:w-1 after:rounded-control";
+  "tmx-command-mark cursor-pointer after:absolute after:inset-y-1 after:left-1 after:w-1 after:rounded-control";
 
 function look(mark: CommandMark, current: boolean): string {
   const color = !mark.end

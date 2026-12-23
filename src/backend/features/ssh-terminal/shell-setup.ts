@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { typedHook, type TypedShell } from "./shell-hooks.js";
+import { typedHook, type HookShell, type TypedShell } from "./shell-hooks.js";
 
 /** Output has to be quiet this long before the prompt counts as waiting. */
 const QUIET_MS = 150;
@@ -32,7 +32,8 @@ export type SetupResult =
   | "closed";
 
 interface ShellSetupOptions {
-  shell: TypedShell;
+  /** PowerShell started with its hook, so it is only waited for. */
+  shell: HookShell;
   write: (data: string) => void;
   /** Shows output that was held back. */
   show: (text: string) => void;
@@ -70,7 +71,8 @@ export class ShellSetup {
       return "";
     }
     this.tail = (this.tail + text).slice(-TAIL);
-    if (OWN_MARKS.test(this.tail)) this.finish("own-marks");
+    const marked = OWN_MARKS.test(this.tail);
+    if (marked && this.options.shell !== "powershell") this.finish("own-marks");
     else if (ALT_SCREEN.test(this.tail)) this.finish("full-screen");
     else {
       if (this.quiet) clearTimeout(this.quiet);
@@ -82,6 +84,9 @@ export class ShellSetup {
   /** True when the keys were kept, to be sent once the hook is in. */
   input(data: string): boolean {
     if (this.state === "done") return false;
+    // PowerShell asks the terminal for the cursor and waits for the answer.
+    if (this.options.shell === "powershell" && data.startsWith("\x1b"))
+      return false;
     if (this.state === "waiting" && this.keys.length === 0) {
       clearTimeout(this.limit);
       this.limit = setTimeout(() => this.finish("no-prompt"), TYPING_WAIT_MS);
@@ -95,9 +100,11 @@ export class ShellSetup {
   }
 
   private onQuiet(): void {
-    if (this.state === "waiting" && atPrompt(this.tail)) {
-      this.type(this.options.shell);
-    }
+    if (this.state !== "waiting") return;
+    const { shell } = this.options;
+    if (shell === "powershell") {
+      if (OWN_MARKS.test(this.tail)) this.finish("ready");
+    } else if (atPrompt(this.tail)) this.type(shell);
   }
 
   private type(shell: TypedShell): void {

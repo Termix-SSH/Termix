@@ -150,9 +150,11 @@ describe("the terminal's handle and keys", () => {
     const { s, write } = open();
     await write("\x1b]7;file://web/root\x07");
     await expect(s.handle.movedTo!()).resolves.toBeNull();
+    expect(s.handle.shellFolder!()).toBeNull();
     s.send({ type: "input", data: "cd /srv\r" });
     await write(command());
     await expect(s.handle.movedTo!()).resolves.toBe("/srv");
+    expect(s.handle.shellFolder!()).toBe("/srv");
   });
 
   it("hands out the last output, and takes the jump keys", async () => {

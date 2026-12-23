@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 
 const m = vi.hoisted(() => {
   const host = { id: "9", name: "Testing" };
@@ -16,6 +22,8 @@ const m = vi.hoisted(() => {
     close: vi.fn(),
     toggle: vi.fn(),
     sideOpen: null as null | string,
+    folder: null as null | string,
+    invoke: vi.fn(),
     host,
     tool,
     split: {
@@ -50,7 +58,7 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
       reconnectAll: vi.fn(),
       close: m.close,
       open: vi.fn(),
-      handleFor: () => ({}),
+      handleFor: () => ({ shellFolder: () => m.folder }),
     },
     split: m.split,
     hosts: { edit: vi.fn(), list: [m.host] },
@@ -76,6 +84,10 @@ vi.mock("@/sidebar/host-contributions", () => ({
     m.tool("Terminal again", "terminal"),
   ],
   runHostAction: vi.fn(),
+}));
+vi.mock("@/shell/action-registry", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shell/action-registry")>()),
+  invokeAction: m.invoke,
 }));
 vi.mock("@/shell/ActionSlot", () => ({
   ActionSlot: ({
@@ -133,6 +145,7 @@ vi.mock("@/shell/tab-registry", async (importOriginal) => ({
     type === "terminal" ? { titleKey: "Terminal" } : undefined,
 }));
 
+import { runHostAction } from "@/sidebar/host-contributions";
 import { HostTools } from "@/shell/frame/HostTools";
 
 function openMore() {
@@ -271,6 +284,42 @@ describe("HostTools more menu", () => {
     openMore();
     fireEvent.click(screen.getByRole("menuitem", { name: "Status page" }));
     expect(m.target).toHaveBeenCalledWith(m.host, expect.anything());
+  });
+});
+
+describe("HostTools beside a terminal", () => {
+  it("opens Files in the folder the shell went to", () => {
+    const openTab = vi.fn();
+    const files = () => {
+      vi.mocked(runHostAction).mockClear();
+      render(<HostTools side={false} />);
+      fireEvent.click(within(row()).getByRole("tab", { name: /^Files/ }));
+      cleanup();
+      return vi.mocked(runHostAction).mock.calls[0][0];
+    };
+    expect(files().run).toBeUndefined();
+    m.folder = "/srv/app";
+    try {
+      files().run?.(m.host as never, { openTab } as never);
+    } finally {
+      m.folder = null;
+    }
+    expect(openTab).toHaveBeenCalledWith(m.host, "files", {
+      data: { initialPath: "/srv/app" },
+    });
+  });
+
+  it("leaves a copy of a terminal to the terminal, which knows its folder", () => {
+    render(<HostTools side={false} />);
+    openMore();
+    fireEvent.click(
+      screen.getByRole("menuitem", { name: "frame.duplicateTab" }),
+    );
+    expect(m.invoke).toHaveBeenCalledWith(
+      "terminal.duplicateTab",
+      expect.anything(),
+      expect.objectContaining({ id: "t1" }),
+    );
   });
 });
 

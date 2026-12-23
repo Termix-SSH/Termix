@@ -83,6 +83,8 @@ export interface TerminalHandle {
   openSidePanel: (panelId: string, props?: Record<string, unknown>) => void;
   openFileManager: () => void;
   getCwd: () => Promise<string | null>;
+  /** The folder the shell went to, when it says so and waits there. */
+  shellFolder?: () => string | null;
   /** The folder a copy of this terminal should open in. */
   movedTo?: () => Promise<string | null>;
   /** The shell marks its commands. */

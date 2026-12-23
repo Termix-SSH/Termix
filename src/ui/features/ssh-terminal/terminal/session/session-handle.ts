@@ -378,6 +378,7 @@ export function createSessionHandle(s: TerminalSession): TerminalHandle {
       const folder = s.shell?.folder();
       return folder ? Promise.resolve(folder) : requestCwd(s);
     },
+    shellFolder: () => s.shell?.movedTo() ?? null,
     movedTo: () => movedTo(s),
     hasCommands: () => s.shell?.marks.has() ?? false,
     jumpToCommand: (direction) => s.shell?.marks.jump(direction) ?? false,

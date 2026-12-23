@@ -47,6 +47,7 @@ import {
   useCompanionState,
 } from "../terminal-side-list";
 import { ActionSlot, ComponentSlot } from "../ActionSlot";
+import { invokeAction } from "../action-registry";
 import { getTabType } from "../tab-registry";
 import { tabIcon } from "../tabUtils";
 import { frontTab } from "./open-page";
@@ -120,12 +121,25 @@ export function HostTools({ side }: { side: boolean }) {
   const aim = () => {
     if (paneId) split.aimFocusedPane();
   };
+  /** Files opened beside a terminal start in the folder its shell went to. */
+  const inShellFolder = ({ action }: ToolSlot) => {
+    if (!action || active.type !== "terminal") return action;
+    const handle = tabs.handleFor(active.id) as {
+      shellFolder?: () => string | null;
+    } | null;
+    const path = handle?.shellFolder?.();
+    if (!path) return action;
+    const run: typeof action.run = (target, shell) =>
+      shell.openTab(target, "files", { data: { initialPath: path } });
+    return { ...action, run };
+  };
   const titleOf = (slot: ToolSlot) =>
     slot.action ? t(slot.action.titleKey) : t("frame.overview");
   const select = (slot: ToolSlot) => {
-    if (paneId) split.showTool(paneId, host, { type: slot.type }, slot.action);
+    const action = slot.type === "files" ? inShellFolder(slot) : slot.action;
+    if (paneId) split.showTool(paneId, host, { type: slot.type }, action);
     else if (slot.open) tabs.setActive(slot.open.id);
-    else if (slot.action) runHostAction(slot.action, host, callbacks);
+    else if (action) runHostAction(action, host, callbacks);
     else tabs.open(host, "host-overview");
   };
   const show = (tab: Tab) => {
@@ -200,7 +214,14 @@ export function HostTools({ side }: { side: boolean }) {
         <DropdownMenuItem
           onSelect={() => {
             aim();
-            tabs.connectHost(host, active.type, { forceNewTab: true });
+            // The terminal's own action starts the copy in the same folder.
+            if (active.type === "terminal")
+              void invokeAction(
+                "terminal.duplicateTab",
+                tabs.handleFor(active.id),
+                active,
+              );
+            else tabs.connectHost(host, active.type, { forceNewTab: true });
           }}
         >
           <CopyIcon />

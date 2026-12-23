@@ -250,8 +250,8 @@ export function onShellOpened(
 }
 
 /**
- * Types the hook at the first prompt. Resolves once the shell is free, or is
- * null when there is nothing to set up.
+ * Types the hook at the first prompt, or waits for the one PowerShell started
+ * with. Resolves once the shell is free, or is null with nothing to set up.
  */
 function setUpShell(
   c: TerminalConnection,
@@ -262,10 +262,6 @@ function setUpShell(
   const session = c.sessionManager.getSession(a.boundSessionId);
   const shell = a.probedShell?.shell;
   if (!session || !shell) return null;
-  if (shell === "powershell") {
-    logShellSetup(c, a, "ready");
-    return null;
-  }
   return new Promise((resolve) => {
     session.shellSetup = new ShellSetup({
       shell,

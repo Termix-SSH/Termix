@@ -43,7 +43,7 @@ function readCommand(
 }
 
 function describeCommand({ exit, ms }: { exit: number | null; ms: number }) {
-  const seconds = Math.round(ms / 1000);
+  const seconds = Math.floor(ms / 1000);
   const time =
     seconds < 60
       ? `${seconds} seconds`
@@ -253,7 +253,8 @@ export function registerSettingsRoutes(
       await ctx.notify.send({
         title: `${rule} on ${hostName}`,
         ...(command ? { body: describeCommand(command) } : {}),
-        severity: command?.exit ? "warning" : "info",
+        // A warning would show a second message in the app, which has its own.
+        severity: "info",
         category: "ssh-terminal.watch_rule",
         audience: { userId },
         dedupeKey: `ssh-terminal:watch:${id}:${rule}`,
