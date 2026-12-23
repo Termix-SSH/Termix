@@ -59,7 +59,8 @@
     "import": "Import",
     "empty": "No hosts yet",
     "noMatch": "No matching hosts",
-    "selected": "Selected ({{count}})"
+    "selected": "Selected ({{count}})",
+    "openConnections": "Open connections"
   },
   "connection": {
     "retryingIn": "Retrying in {{seconds}}s ({{attempt}}/{{max}})",
@@ -250,7 +251,8 @@
     "deployNewKey": "The host key is not trusted yet. Connect to the host once to check it, then try again.",
     "sectionGeneral": "General",
     "typedHere": "Typed here",
-    "referenceRequired": "Pick or paste a secret reference"
+    "referenceRequired": "Pick or paste a secret reference",
+    "knownHosts": "Known hosts"
   },
   "versionCheck": {
     "updateLinkLabel": "Update available. Open the release notes on GitHub"
@@ -2729,7 +2731,8 @@
       "editOwn": "Edit your theme",
       "replaceOwnConfirm": "Replace {{name}} with this theme?",
       "replace": "Replace",
-      "saveOwn": "Save as your theme"
+      "saveOwn": "Save as your theme",
+      "density": "Density"
     },
     "hosts": {
       "tags": "Show host tags",
@@ -11022,7 +11025,6 @@
     }
   },
   "knownHosts": {
-    "title": "Known hosts",
     "host": "Host",
     "address": "Address",
     "keyType": "Key type",
@@ -11095,7 +11097,6 @@
   },
   "connectionDetails": {
     "title": "Connection details",
-    "cardTitle": "Open connections",
     "server": "Server",
     "keyExchange": "Key exchange",
     "cipher": "Cipher",

@@ -394,7 +394,7 @@ export function OpenConnectionsCard({
 }) {
   const { t } = useTranslation();
   return (
-    <Card className="h-full" flush title={t("connectionDetails.cardTitle")}>
+    <Card className="h-full" flush title={t("hostsPage.openConnections")}>
       {/* Read again each time the page is shown. */}
       {isVisible && (
         <Suspense fallback={<LoadingState compact />}>

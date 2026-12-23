@@ -351,7 +351,7 @@ describe("HostOverview", () => {
     const connectionDetails = vi.fn(async () => null);
     m.handle = { connectionDetails };
     show();
-    expect(screen.getByText("connectionDetails.cardTitle")).toBeTruthy();
+    expect(screen.getByText("hostsPage.openConnections")).toBeTruthy();
     expect(await screen.findByText("connectionDetails.none")).toBeTruthy();
     expect(connectionDetails).toHaveBeenCalled();
     expect(m.connections).toHaveBeenCalledWith(1);
@@ -359,7 +359,7 @@ describe("HostOverview", () => {
 
   it("has no connection card without a terminal", () => {
     show();
-    expect(screen.queryByText("connectionDetails.cardTitle")).toBeNull();
+    expect(screen.queryByText("hostsPage.openConnections")).toBeNull();
   });
 
   it("shows a lock note from a host lock plugin", () => {

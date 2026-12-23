@@ -505,7 +505,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
             onClick={() => edit(null)}
           />
           <Button onClick={() => setPageId(KNOWN_HOSTS_PAGE)}>
-            {t("knownHosts.title")}
+            {t("credentials.knownHosts")}
           </Button>
           {pages.map((page) => (
             <Button

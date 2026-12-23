@@ -222,7 +222,7 @@ export function useFindSections(
       },
       {
         id: "known-hosts",
-        label: t("knownHosts.title"),
+        label: t("credentials.knownHosts"),
         icon: KeyIcon,
         run: () =>
           requestManage({ kind: "credential-page", pageId: KNOWN_HOSTS_PAGE }),

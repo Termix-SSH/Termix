@@ -144,7 +144,7 @@ export const PLACES: PlaceDef[] = [
       {
         accent: "accent.label|accent.hint",
         uiFont: "uiFont.label|uiFont.hint",
-        density: "themeEditor.density",
+        density: "settings.look.density",
         ownTheme: "settings.look.ownTheme|settings.look.ownThemeHint",
         community: "communityThemes.title|communityThemes.hint",
       },

@@ -137,7 +137,7 @@ function HostCards({ host, isVisible }: { host: Host; isVisible: boolean }) {
   if (actions.some((a) => a.tabType === "terminal"))
     core(
       "connection",
-      t("connectionDetails.cardTitle"),
+      t("hostsPage.openConnections"),
       <OpenConnectionsCard
         hostId={id}
         handles={tabs.list
