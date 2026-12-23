@@ -96,7 +96,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - Remote desktop over RDP, VNC, RustDesk, Moonlight and Telnet right in the browser, also through an RD Gateway, with several monitors and copied pictures and files for RDP
 - Web pages of your hosts, like a router, NAS or iDRAC, in a tab through SSH
 - Serial console to routers, switches and boards plugged into your computer
-- Docker containers, images, volumes, networks and stacks
+- Docker and Podman: new and updated containers, images, volumes, networks and stacks
 - SSH tunnels, host stats and online status
 - Alerts by email, chat, webhook or phone push, with maintenance windows, quiet hours, repeats until read and daily or weekly summaries
 - Online history per host, CSV export and charts that compare hosts

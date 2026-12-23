@@ -141,6 +141,12 @@
 - A daily or weekly summary for a channel in place of single messages, grouped by host with what is still open
 - A critical alert when a host's key changes, with the old and new fingerprint
 - An alert for many failed logins on a host, off by default, set in the host's metrics settings
+- Create a Docker or Podman container from an image with a form, with a preview of the run command and Copy as compose
+- Change a container's restart policy from its page
+- Disk use page for Docker and Podman, showing what each prune would free
+- Go back to the previous image after a container or compose service update, kept for 14 days
+- Updating a container that did not come from compose can make it again with the same settings
+- Log in to private registries with a saved credential or a typed password, without the login staying on the host
 
 ### Changed
 
