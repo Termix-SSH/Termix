@@ -1,6 +1,6 @@
+import { base64ToBytes } from "@/lib/base64";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  base64ToBytes,
   bytesToBase64,
   ZmodemController,
   type ZmodemState,

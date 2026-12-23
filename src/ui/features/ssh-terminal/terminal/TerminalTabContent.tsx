@@ -9,7 +9,7 @@ import { useTranslation, invokeAction, type TabProps } from "@/app-api";
 import type { Host } from "../types";
 import { hostTerminalValues } from "../terminal-settings";
 import { tmuxAttachCommand } from "./tmux-attach-command";
-import { assignRef } from "../lib/assign-ref";
+import { assignRef } from "@/lib/assign-ref";
 import { readHostTerminalSettings } from "../../../../types/ssh-terminal/terminal-settings";
 
 import { kit } from "@/components/kit-looks";

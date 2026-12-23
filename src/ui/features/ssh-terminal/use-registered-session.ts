@@ -6,7 +6,7 @@ import {
   updateSession,
   type TerminalSessionInfo,
 } from "./session-registry";
-import { assignRef } from "./lib/assign-ref";
+import { assignRef } from "@/lib/assign-ref";
 
 /**
  * Keeps a tab's terminal in the session registry, so sending to a terminal,

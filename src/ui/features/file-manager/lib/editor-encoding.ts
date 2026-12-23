@@ -1,4 +1,4 @@
-import { base64ToBytes } from "../file-manager-utils";
+import { base64ToBytes } from "@/lib/base64";
 export type EditorEncoding = "UTF-8" | "UTF-16LE" | "UTF-16BE" | "ISO-8859-1";
 export const editorEncodings: EditorEncoding[] = [
   "UTF-8",

@@ -37,7 +37,7 @@ import {
   inputSessionsSnapshot,
   subscribeInputSessions,
 } from "../session-registry";
-import { useOpenSettingsPage } from "../panel-settings";
+import { useOpenSettingsPage } from "@/lib/use-open-settings-page";
 
 /**
  * Macros: a saved series of steps typed into the terminal the user is
@@ -297,7 +297,7 @@ export function MacrosPanel({
       >
         <IconButton
           label={t("macros.settingsTitle")}
-          onClick={() => openSettingsPage()}
+          onClick={() => openSettingsPage("plugin:ssh-terminal")}
         >
           <GearIcon />
         </IconButton>

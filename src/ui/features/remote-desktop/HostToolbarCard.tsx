@@ -10,11 +10,8 @@ import { Select } from "@/components/select";
 import { useTranslation } from "@/app-api";
 import type { RemoteDesktopForm, RemoteFormSetField } from "./remote-form";
 import { useToolbarItems } from "./toolbar-items";
-import {
-  arrangeButtons,
-  DEFAULT_TOOLBAR_SETTINGS,
-  type ToolbarButtonLayout,
-} from "./toolbar-settings";
+import { DEFAULT_TOOLBAR_SETTINGS } from "./toolbar-settings";
+import { arrangeButtons, type ButtonLayout } from "@/lib/button-layout";
 
 /** The host editor's toolbar card: whether it shows, where, and which buttons. */
 export function HostToolbarCard({
@@ -33,8 +30,7 @@ export function HostToolbarCard({
   const ordered = arrangeButtons(catalog, layout);
   const hidden = new Set(layout.hidden);
 
-  const writeButtons = (next: ToolbarButtonLayout) =>
-    setField("toolbarButtons", next);
+  const writeButtons = (next: ButtonLayout) => setField("toolbarButtons", next);
   const move = (index: number, offset: number) => {
     const ids = ordered.map((item) => item.id);
     const target = index + offset;

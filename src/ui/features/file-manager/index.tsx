@@ -24,7 +24,7 @@ import { setFileManagerApp } from "./api/client";
 
 // Screens load when first drawn.
 const FtpHostSection = lazyPart(() =>
-  import("./FtpHostSection.tsx").then((m) => m.FtpHostSection),
+  import("./RemoteHostSections.tsx").then((m) => m.FtpHostSection),
 );
 const SmbHostSection = lazyPart(() =>
   import("./RemoteHostSections.tsx").then((m) => m.SmbHostSection),

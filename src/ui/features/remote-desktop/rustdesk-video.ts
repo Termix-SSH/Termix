@@ -1,3 +1,4 @@
+import { base64ToBytes } from "@/lib/base64";
 import type Guacamole from "guacamole-common-js";
 
 /** What the built-in engine sends RustDesk video as; matches the worker. */
@@ -30,13 +31,6 @@ export async function supportedRustdeskCodecs(): Promise<string> {
     }
   }
   return out.join(",");
-}
-
-function base64Bytes(data: string): Uint8Array {
-  const binary = atob(data);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  return bytes;
 }
 
 function join(chunks: Uint8Array[]): Uint8Array {
@@ -123,7 +117,7 @@ export function rustdeskVideoPlayer(
 
   stream.onblob = (data) => {
     if (closed || decoder.state === "closed") return;
-    const bytes = base64Bytes(data);
+    const bytes = base64ToBytes(data);
     if (bytes.length === 0) return;
     const flags = bytes[0];
     pending.push(bytes.subarray(1));

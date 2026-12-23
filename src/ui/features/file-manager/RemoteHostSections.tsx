@@ -150,6 +150,60 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+export function FtpHostSection(props: HostEditorSectionProps) {
+  const { t } = useTranslation();
+  const { mine, setSetting } = useHostSettings(props);
+  const secure = String(mine.ftpSecure ?? "none");
+  return (
+    <>
+      <SectionCard
+        title={t("ftp.connection")}
+        icon={<GlobeIcon className="size-icon" />}
+      >
+        <div className="flex flex-col gap-4 py-3">
+          <div className="flex flex-col gap-1">
+            <label className={LABEL}>{t("ftp.port")}</label>
+            <Input
+              type="number"
+              placeholder="21"
+              value={Number(mine.ftpPort ?? 21)}
+              onChange={(e) => setSetting("ftpPort", Number(e.target.value))}
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <label className={LABEL}>{t("ftp.security")}</label>
+            <Select
+              value={secure}
+              onChange={(e) => setSetting("ftpSecure", e.target.value)}
+            >
+              <option value="none">{t("ftp.securityNone")}</option>
+              <option value="explicit">{t("ftp.securityExplicit")}</option>
+              <option value="implicit">{t("ftp.securityImplicit")}</option>
+            </Select>
+          </div>
+          {secure !== "none" && (
+            <SettingRow
+              label={t("ftp.allowSelfSigned")}
+              description={t("ftp.allowSelfSignedDesc")}
+            >
+              <FakeSwitch
+                checked={mine.ftpAllowSelfSigned === true}
+                onChange={(v) => setSetting("ftpAllowSelfSigned", v)}
+              />
+            </SettingRow>
+          )}
+        </div>
+      </SectionCard>
+      <ProtocolLogin
+        protocol="ftp"
+        props={props}
+        anonymousNoteKey="ftp.anonymousNote"
+        usernamePlaceholder="anonymous"
+      />
+    </>
+  );
+}
+
 export function WebdavHostSection(props: HostEditorSectionProps) {
   const { t } = useTranslation();
   const { mine, setSetting } = useHostSettings(props);

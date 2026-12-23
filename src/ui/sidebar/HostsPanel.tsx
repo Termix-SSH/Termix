@@ -60,7 +60,7 @@ import {
 } from "@/components/icons";
 import { toast } from "sonner";
 import { SidebarTree, isFolder } from "./tree";
-import { useOpenSettingsPage } from "../settings/open-settings";
+import { useOpenSettingsPage } from "@/lib/use-open-settings-page";
 import { sortHostTree, type SortKey } from "./host-sort";
 import { withLiveStatus } from "./live-host-status";
 import { useHostSidebarPreferences } from "./tree/hooks/useHostSidebarPreferences";

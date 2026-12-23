@@ -18,7 +18,8 @@ import {
   uploadSSHFile,
   writeSSHFile,
 } from "./api/ssh-file-operations-api";
-import { base64ToBytes, formatFileSize } from "./file-manager-utils.ts";
+import { base64ToBytes } from "@/lib/base64";
+import { formatFileSize } from "./file-manager-utils.ts";
 import {
   markFilePreviewUsed,
   preloadFilePreview,

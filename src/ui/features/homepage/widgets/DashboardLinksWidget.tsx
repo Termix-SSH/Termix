@@ -1,3 +1,4 @@
+import { getFaviconUrl } from "./favicon";
 import { useEffect, useState, useRef } from "react";
 import { LinkExternalIcon, LinkIcon } from "@/components/icons";
 import { usePluginApi, useTranslation } from "@/app-api";
@@ -13,15 +14,6 @@ import { LoadingState } from "@/components/loading-state";
 import { useRemoteImage } from "@/lib/remote-image";
 
 import { kit } from "@/components/kit-looks";
-function getFaviconUrl(url: string): string {
-  try {
-    const domain = new URL(url).hostname;
-    return `https://www.google.com/s2/favicons?sz=32&domain_url=${encodeURIComponent(domain)}`;
-  } catch {
-    return "";
-  }
-}
-
 function LinkTile({
   link,
   showIcons,
@@ -33,7 +25,7 @@ function LinkTile({
 }) {
   const [imgFailed, setImgFailed] = useState(false);
   const mouseDownRef = useRef<{ x: number; y: number } | null>(null);
-  const faviconUrl = showIcons ? getFaviconUrl(link.url) : null;
+  const faviconUrl = showIcons ? getFaviconUrl(link.url, 32) : null;
   const faviconSrc = useRemoteImage(faviconUrl, "/plugins/homepage/image");
 
   const content = (

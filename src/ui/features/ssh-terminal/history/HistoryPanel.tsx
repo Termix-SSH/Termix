@@ -27,7 +27,7 @@ import {
   hostSetting,
   subscribeCommandHistory,
 } from "../terminal-api";
-import { useOpenSettingsPage } from "../panel-settings";
+import { useOpenSettingsPage } from "@/lib/use-open-settings-page";
 
 const FOLLOW = "";
 
@@ -186,7 +186,7 @@ export function HistoryPanel({
         </IconButton>
         <IconButton
           label={t("history.settingsTitle")}
-          onClick={() => openSettingsPage()}
+          onClick={() => openSettingsPage("plugin:ssh-terminal")}
         >
           <SlidersHorizontal />
         </IconButton>

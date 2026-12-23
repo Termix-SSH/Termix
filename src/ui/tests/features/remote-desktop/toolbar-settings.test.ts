@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  arrangeButtons,
   countFittingButtons,
-  readButtonLayout,
   readToolbarValues,
   visibleButtons,
 } from "@/features/remote-desktop/toolbar-settings.js";
+import { arrangeButtons, readButtonLayout } from "@/lib/button-layout";
 import { KEY_ITEM_IDS } from "@/features/remote-desktop/toolbar-items.js";
 
 const items = ["a", "b", "c", "d"].map((id) => ({ id }));
@@ -28,7 +27,7 @@ describe("toolbar settings", () => {
       labels: "icons",
       buttons: { order: ["b"], hidden: ["c"] },
     });
-    expect(readButtonLayout("not json")).toEqual({
+    expect(readButtonLayout("not json", KEY_ITEM_IDS)).toEqual({
       order: [],
       hidden: KEY_ITEM_IDS,
     });

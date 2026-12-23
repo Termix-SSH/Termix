@@ -7,10 +7,10 @@ import {
 } from "./host-remote";
 import {
   readToolbarValues,
-  type ToolbarButtonLayout,
   type ToolbarLabels,
   type ToolbarPosition,
 } from "./toolbar-settings";
+import { type ButtonLayout } from "@/lib/button-layout";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -46,7 +46,7 @@ export interface RemoteDesktopForm {
   enableToolbar: boolean;
   toolbarPosition: ToolbarPosition;
   toolbarLabels: ToolbarLabels;
-  toolbarButtons: ToolbarButtonLayout;
+  toolbarButtons: ButtonLayout;
   rdpAuthType: "direct" | "credential" | "none";
   rdpCredentialId: string;
   rdpUser: string;

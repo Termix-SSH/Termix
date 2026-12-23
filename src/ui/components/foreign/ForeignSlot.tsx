@@ -5,6 +5,7 @@
  * other plugin's own view over it, clipped to this frame.
  */
 
+import { assignRef } from "@/lib/assign-ref";
 import {
   createContext,
   useCallback,
@@ -75,11 +76,6 @@ export function ForeignSlot({
   }
   const Component = of;
   return <Component {...(props ?? {})} />;
-}
-
-function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
-  if (typeof ref === "function") ref(value);
-  else if (ref) (ref as { current: T | null }).current = value;
 }
 
 /**

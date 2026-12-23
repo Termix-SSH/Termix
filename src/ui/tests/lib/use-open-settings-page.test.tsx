@@ -5,15 +5,14 @@ const openSingletonTab = vi.fn();
 vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useTabs: () => ({ openSingletonTab }),
-  usePluginId: () => "alerts",
 }));
 
-import { useOpenSettingsPage } from "@/features/alerts/AlertSettings";
+import { useOpenSettingsPage } from "@/lib/use-open-settings-page";
 
 describe("useOpenSettingsPage", () => {
-  it("opens this plugin's page in Settings", () => {
+  it("opens the asked page in Settings", () => {
     const { result } = renderHook(() => useOpenSettingsPage());
-    result.current();
+    result.current("plugin:alerts");
     expect(openSingletonTab).toHaveBeenCalledWith("settings", {
       data: { section: "plugin:alerts" },
     });

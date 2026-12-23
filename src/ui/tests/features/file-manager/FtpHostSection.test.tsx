@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { HOST_PROTOCOL_SECRET_KEPT } from "@/app-api";
-import { FtpHostSection } from "@/features/file-manager/FtpHostSection";
+import { FtpHostSection } from "@/features/file-manager/RemoteHostSections";
 
 vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/app-api")>()),

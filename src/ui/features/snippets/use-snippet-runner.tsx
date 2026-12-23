@@ -1,6 +1,11 @@
 import { useCallback, useMemo, useState } from "react";
 import { useConfirm } from "@/components/surface/surface-scope";
-import { invokeAction, usePluginApi, useTranslation } from "@/app-api";
+import {
+  invokeAction,
+  usePluginApi,
+  useTranslation,
+  type PluginHostRecord,
+} from "@/app-api";
 import { toast } from "sonner";
 import {
   hasSnippetInputs,
@@ -10,7 +15,7 @@ import {
 import { SnippetVariablesDialog } from "./SnippetVariablesDialog";
 import { createSnippetsApi } from "./snippets-api";
 import { MissingSecretsError, secretValuesFor } from "./secret-values";
-import { type Snippet } from "./types";
+import { parseHostFilter, type Snippet } from "./types";
 import { apiErrorMessage } from "@/lib/error-message";
 
 export interface TargetHost {
@@ -19,6 +24,28 @@ export interface TargetHost {
   ip?: string;
   username?: string;
   port?: number;
+}
+
+/** The saved target hosts of a snippet that still exist. */
+export function targetHostsOf(
+  snippet: Snippet,
+  hosts: PluginHostRecord[],
+): TargetHost[] {
+  if (snippet.isNote) return [];
+  return parseHostFilter(snippet.hostFilter).flatMap((id) => {
+    const host = hosts.find((entry) => Number(entry.id) === id);
+    return host
+      ? [
+          {
+            id,
+            name: host.name,
+            ip: host.ip,
+            username: host.username,
+            port: host.port,
+          },
+        ]
+      : [];
+  });
 }
 
 export interface RunTarget {

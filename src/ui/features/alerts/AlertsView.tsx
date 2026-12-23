@@ -5,7 +5,7 @@ import { SlidersIcon } from "@/components/icons";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { ViewTabs } from "@/components/view-tabs";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useOpenSettingsPage } from "./AlertSettings";
+import { useOpenSettingsPage } from "@/lib/use-open-settings-page";
 import { createAlertsApi } from "./api";
 import { ChannelsView } from "./ChannelsView";
 import { HistoryView } from "./HistoryView";
@@ -65,7 +65,10 @@ export function AlertsView({
     />
   );
   const end = (
-    <IconButton label={t("alertSettings.title")} onClick={openSettingsPage}>
+    <IconButton
+      label={t("alertSettings.title")}
+      onClick={() => openSettingsPage("plugin:alerts")}
+    >
       <SlidersIcon />
     </IconButton>
   );
