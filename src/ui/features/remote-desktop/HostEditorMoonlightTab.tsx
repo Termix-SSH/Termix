@@ -6,9 +6,8 @@ import { SyncIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { AdvancedBlock, SectionCard } from "@/components/section-card";
 import { Select } from "@/components/select";
-import { docsUrl } from "@/lib/docs";
 import {
-  DocsLinkAction,
+  DocsAction,
   type HostEditorForm,
   type HostEditorSetField,
 } from "./host-editor-shared";
@@ -196,12 +195,7 @@ export function HostEditorMoonlightTab({
     <SectionCard
       title={protocolLabel("moonlight")}
       icon={null}
-      action={
-        <DocsLinkAction
-          href={docsUrl("remoteDesktop")}
-          label={t("hosts.docsLink")}
-        />
-      }
+      action={<DocsAction page="remoteDesktop" />}
     >
       <FormRow
         label={t("hosts.moonlight.pc")}

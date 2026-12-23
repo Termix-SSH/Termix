@@ -21,6 +21,7 @@ import { HostFeatureFields } from "@/settings/HostPluginSections";
 import { SectionCard } from "@/components/section-card";
 import { isElectron } from "@/lib/electron";
 import { toast } from "sonner";
+import type { HostEditorTabProps } from "./host-editor-shared";
 import type { GuacamoleAppHandle, OpenScreen } from "./GuacamoleApp";
 import type { MoonlightAppHandle } from "./MoonlightApp";
 import { editHostAction } from "@/components/connection/connection-status";
@@ -336,100 +337,38 @@ function isBasic(props: HostEditorSectionProps): boolean {
   return (props as { part?: string }).part !== "rest";
 }
 
-function RdpSection(props: HostEditorSectionProps) {
-  const { form, setField, setGuacField } = remoteDesktopForm(props);
-  return (
-    <>
-      <HostEditorRdpTab
-        advanced={isAdvanced(props)}
-        basic={isBasic(props)}
-        form={form}
-        setField={setField}
-        setGuacField={setGuacField}
-        hostId={props.host?.id}
-        credentials={props.credentials as never}
-      />
-      {isAdvanced(props) && <HostToolbarCard form={form} setField={setField} />}
-      {isAdvanced(props) && <SectionNotes />}
-    </>
-  );
+type EditorTab = ComponentType<HostEditorTabProps>;
+
+function remoteSection(Tab: EditorTab) {
+  return function RemoteSection(props: HostEditorSectionProps) {
+    const { form, setField, setGuacField } = remoteDesktopForm(props);
+    return (
+      <>
+        <Tab
+          advanced={isAdvanced(props)}
+          basic={isBasic(props)}
+          form={form}
+          setField={setField}
+          setGuacField={setGuacField}
+          hostId={props.host?.id}
+          credentials={props.credentials as never}
+        />
+        {isAdvanced(props) && (
+          <HostToolbarCard form={form} setField={setField} />
+        )}
+        {isAdvanced(props) && <SectionNotes />}
+      </>
+    );
+  };
 }
 
-function VncSection(props: HostEditorSectionProps) {
-  const { form, setField, setGuacField } = remoteDesktopForm(props);
-  return (
-    <>
-      <HostEditorVncTab
-        advanced={isAdvanced(props)}
-        basic={isBasic(props)}
-        form={form}
-        setField={setField}
-        setGuacField={setGuacField}
-        hostId={props.host?.id}
-        credentials={props.credentials as never}
-      />
-      {isAdvanced(props) && <HostToolbarCard form={form} setField={setField} />}
-      {isAdvanced(props) && <SectionNotes />}
-    </>
-  );
-}
-
-function ArdSection(props: HostEditorSectionProps) {
-  const { form, setField, setGuacField } = remoteDesktopForm(props);
-  return (
-    <>
-      <HostEditorVncTab
-        advanced={isAdvanced(props)}
-        basic={isBasic(props)}
-        variant="ard"
-        form={form}
-        setField={setField}
-        setGuacField={setGuacField}
-        hostId={props.host?.id}
-        credentials={props.credentials as never}
-      />
-      {isAdvanced(props) && <HostToolbarCard form={form} setField={setField} />}
-      {isAdvanced(props) && <SectionNotes />}
-    </>
-  );
-}
-
-function TelnetSection(props: HostEditorSectionProps) {
-  const { form, setField, setGuacField } = remoteDesktopForm(props);
-  return (
-    <>
-      <HostEditorTelnetTab
-        advanced={isAdvanced(props)}
-        basic={isBasic(props)}
-        form={form}
-        setField={setField}
-        setGuacField={setGuacField}
-        hostId={props.host?.id}
-        credentials={props.credentials as never}
-      />
-      {isAdvanced(props) && <HostToolbarCard form={form} setField={setField} />}
-      {isAdvanced(props) && <SectionNotes />}
-    </>
-  );
-}
-
-function RustdeskSection(props: HostEditorSectionProps) {
-  const { form, setField, setGuacField } = remoteDesktopForm(props);
-  return (
-    <>
-      <HostEditorRustdeskTab
-        advanced={isAdvanced(props)}
-        basic={isBasic(props)}
-        form={form}
-        setField={setField}
-        setGuacField={setGuacField}
-        credentials={props.credentials as never}
-      />
-      {isAdvanced(props) && <HostToolbarCard form={form} setField={setField} />}
-      {isAdvanced(props) && <SectionNotes />}
-    </>
-  );
-}
+const RdpSection = remoteSection(HostEditorRdpTab);
+const VncSection = remoteSection(HostEditorVncTab);
+const ArdSection = remoteSection((props) => (
+  <HostEditorVncTab {...props} variant="ard" />
+));
+const TelnetSection = remoteSection(HostEditorTelnetTab);
+const RustdeskSection = remoteSection(HostEditorRustdeskTab);
 
 function MoonlightSection(props: HostEditorSectionProps) {
   const { form, setField } = remoteDesktopForm(props);

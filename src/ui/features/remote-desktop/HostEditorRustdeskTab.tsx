@@ -1,4 +1,4 @@
-import { HOST_PROTOCOL_SECRET_KEPT, useTranslation } from "@/app-api";
+import { useTranslation } from "@/app-api";
 import {
   AdvancedBlock,
   FakeSwitch,
@@ -6,25 +6,15 @@ import {
   SettingRow,
 } from "@/components/section-card";
 import { Input } from "@/components/input";
-import { Button, ButtonGroup } from "@/components/button";
 import { FormRow } from "@/components/form-row";
-import { PasswordInput } from "@/components/password-input";
-import { Select } from "@/components/select";
-import { docsUrl } from "@/lib/docs";
 import { DEFAULT_PORT } from "./host-remote";
 import {
-  DocsLinkAction,
-  type GuacFieldSetter,
-  type HostEditorForm,
-  type HostEditorSetField,
+  ConnectionCard,
+  RemoteLoginCard,
+  RemotePasswordField,
+  useGuacFields,
+  type HostEditorTabProps,
 } from "./host-editor-shared";
-
-/** Session switches RustDesk has. The other display settings do not apply. */
-const SESSION_SWITCHES = [
-  ["disable-audio", "disableAudio"],
-  ["disable-copy", "disableCopy"],
-  ["disable-paste", "disablePaste"],
-] as const;
 
 export function HostEditorRustdeskTab({
   advanced = true,
@@ -32,35 +22,17 @@ export function HostEditorRustdeskTab({
   form,
   setField,
   setGuacField,
-  credentials = [],
-}: {
-  /** False in the simple host editor: connection and login only. */
-  advanced?: boolean;
-  /** False to leave out the connection and login cards shown elsewhere. */
-  basic?: boolean;
-  form: HostEditorForm;
-  setField: HostEditorSetField;
-  setGuacField: GuacFieldSetter;
-  credentials?: { id: string; name: string; username: string }[];
-}) {
+  credentials,
+}: HostEditorTabProps) {
   const { t } = useTranslation();
+  const guac = useGuacFields(form, setGuacField);
   const direct = form.rustdeskDirect;
-  const savedPassword = form.rustdeskPassword === HOST_PROTOCOL_SECRET_KEPT;
 
   return (
     <>
       {basic && (
         <>
-          <SectionCard
-            title={t("hosts.guac.connection")}
-            icon={null}
-            action={
-              <DocsLinkAction
-                href={docsUrl("remoteDesktop")}
-                label={t("hosts.docsLink")}
-              />
-            }
-          >
+          <ConnectionCard>
             {direct ? (
               <FormRow label={t("hosts.rustdesk.port")}>
                 <Input
@@ -149,78 +121,29 @@ export function HostEditorRustdeskTab({
                 </SettingRow>
               )}
             </AdvancedBlock>
-          </SectionCard>
-          <SectionCard title={t("hosts.guac.authentication")} icon={null}>
-            {credentials.length > 0 && (
-              <FormRow label={t("hosts.guac.authMethod")}>
-                <ButtonGroup label={t("hosts.guac.authMethod")}>
-                  <Button
-                    aria-pressed={form.rustdeskAuthType === "direct"}
-                    onClick={() => setField("rustdeskAuthType", "direct")}
-                  >
-                    {t("hosts.guac.authTypeDirect")}
-                  </Button>
-                  <Button
-                    aria-pressed={form.rustdeskAuthType === "credential"}
-                    onClick={() => setField("rustdeskAuthType", "credential")}
-                  >
-                    {t("hosts.guac.authTypeCredential")}
-                  </Button>
-                </ButtonGroup>
-              </FormRow>
-            )}
-            {form.rustdeskAuthType === "credential" &&
-            credentials.length > 0 ? (
-              <FormRow label={t("hosts.guac.storedCredential")}>
-                <Select
-                  value={form.rustdeskCredentialId}
-                  onChange={(e) =>
-                    setField("rustdeskCredentialId", e.target.value)
-                  }
-                >
-                  <option value="">{t("hosts.guac.selectCredential")}</option>
-                  {credentials.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.username ? `${c.name} (${c.username})` : c.name}
-                    </option>
-                  ))}
-                </Select>
-              </FormRow>
-            ) : (
-              <FormRow
-                label={t("hosts.guac.password")}
-                hint={t("hosts.rustdesk.passwordDesc")}
-              >
-                <PasswordInput
-                  placeholder={
-                    savedPassword ? t("hosts.guac.passwordSaved") : "••••••••"
-                  }
-                  value={savedPassword ? "" : form.rustdeskPassword}
-                  onFocus={() => {
-                    if (savedPassword) setField("rustdeskPassword", "");
-                  }}
-                  onChange={(e) => setField("rustdeskPassword", e.target.value)}
-                />
-              </FormRow>
-            )}
-          </SectionCard>
+          </ConnectionCard>
+          <RemoteLoginCard
+            protocol="rustdesk"
+            form={form}
+            setField={setField}
+            credentials={credentials}
+          >
+            <RemotePasswordField
+              protocol="rustdesk"
+              label={t("hosts.guac.password")}
+              hint={t("hosts.rustdesk.passwordDesc")}
+              form={form}
+              setField={setField}
+            />
+          </RemoteLoginCard>
         </>
       )}
 
       {advanced && (
         <SectionCard title={t("hosts.guac.displaySettings")} icon={null}>
-          {SESSION_SWITCHES.map(([key, label]) => (
-            <SettingRow
-              key={key}
-              label={t(`hosts.guac.${label}`)}
-              description={t(`hosts.guac.${label}Desc`)}
-            >
-              <FakeSwitch
-                checked={!!form.guacamoleConfig[key]}
-                onChange={(on) => setGuacField(key, on)}
-              />
-            </SettingRow>
-          ))}
+          {guac.toggle("disable-audio", "disableAudio")}
+          {guac.toggle("disable-copy", "disableCopy")}
+          {guac.toggle("disable-paste", "disablePaste")}
         </SectionCard>
       )}
     </>
