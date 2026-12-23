@@ -158,3 +158,74 @@ export async function connectRemoteDatabase(
   );
   return drizzle({ client: pool }) as unknown as PortableDatabase;
 }
+
+export interface LockConnection {
+  query(
+    sql: string,
+    values?: unknown[],
+  ): Promise<{ rows: Array<Record<string, unknown>>; changed: number }>;
+  close(): Promise<void>;
+}
+
+/**
+ * One connection kept apart from the pool for the instance lock, so busy
+ * queries never hold back a heartbeat. SQL is written with ? for both engines.
+ */
+export async function openLockConnection(
+  dialect: Exclude<DatabaseDialect, "sqlite">,
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<LockConnection> {
+  const url = databaseUrl(env);
+  if (!url) {
+    throw new Error(
+      `${DATABASE_URL_ENV} must be set when DATABASE_DIALECT is "${dialect}".`,
+    );
+  }
+  assertUrlMatchesDialect(url, dialect);
+  const ssl = sslOption(env);
+
+  if (dialect === "postgres") {
+    const pg = await import("pg");
+    const Pool = pg.default?.Pool ?? pg.Pool;
+    const pool = new Pool({
+      connectionString: url,
+      max: 1,
+      connectionTimeoutMillis: DEFAULT_CONNECTION_TIMEOUT_MS,
+      ...(ssl ? { ssl } : {}),
+    });
+    // A dropped connection is made again by the next heartbeat.
+    pool.on("error", () => {});
+    return {
+      async query(sql, values = []) {
+        let n = 0;
+        const result = await pool.query(
+          sql.replace(/\?/g, () => `$${++n}`),
+          values,
+        );
+        return { rows: result.rows, changed: result.rowCount ?? 0 };
+      },
+      close: () => pool.end(),
+    };
+  }
+
+  const mysql = await import("mysql2");
+  const createPool = mysql.default?.createPool ?? mysql.createPool;
+  const pool = createPool({
+    uri: url,
+    connectionLimit: 1,
+    connectTimeout: DEFAULT_CONNECTION_TIMEOUT_MS,
+    ...(ssl ? { ssl } : { allowPublicKeyRetrieval: true }),
+  }).promise();
+  return {
+    async query(sql, values = []) {
+      const [result] = await pool.query(sql, values);
+      return Array.isArray(result)
+        ? { rows: result as Array<Record<string, unknown>>, changed: 0 }
+        : {
+            rows: [],
+            changed: (result as { affectedRows: number }).affectedRows,
+          };
+    },
+    close: () => pool.end(),
+  };
+}

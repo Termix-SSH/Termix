@@ -10,6 +10,7 @@ import { timeSqlite } from "./slow-queries.js";
 import { DatabaseSaveTrigger } from "../database-save-trigger.js";
 import { resolveDatabaseDialect, type DatabaseDialect } from "./dialect.js";
 import { connectRemoteDatabase } from "./connect.js";
+import { holdDatabase } from "../instance-lock.js";
 import { runRemoteMigrations } from "./migrate.js";
 import { assertDatabaseNotTooOld, sqliteVersionProbe } from "./upgrade-guard.js";
 import type { SQL } from "drizzle-orm";
@@ -151,6 +152,7 @@ async function initializeRemoteDatabase(
   const remote = db as unknown as { execute: (query: SQL) => Promise<unknown> };
   const probe = remoteVersionProbe(remote);
   await assertDatabaseNotTooOld(probe);
+  await holdDatabase(dialect);
   const { noteRemoteUpgrade } = await import("../../upgrade/before-upgrade.js");
   await noteRemoteUpgrade(dialect, probe);
   await runRemoteMigrations(dialect, db);

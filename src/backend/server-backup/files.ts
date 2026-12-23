@@ -34,6 +34,8 @@ const LEFT_OUT = [
   // Which Linux user runs which plugin on this one machine.
   /^\.plugin-uids\.json/,
   /^\.plugin-data-owners\.json/,
+  // This machine's hold on the data folder.
+  /^\.instance/,
   // Pictures a terminal showed, kept for a short time.
   /^termix-image/,
   /\.(part|tmp)$/,

@@ -86,6 +86,9 @@ const gracefulShutdown = createShutdown(
         }
         const { closeDatabase } = await import("./database/db/index.js");
         closeDatabase();
+        const { releaseInstanceLock } =
+          await import("./database/instance-lock.js");
+        await releaseInstanceLock();
       },
     },
   ],
@@ -188,6 +191,8 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
     dotenv.config({ quiet: true });
 
     const dataDir = process.env.DATA_DIR || "./db/data";
+    const { holdDataFolder } = await import("./database/instance-lock.js");
+    await holdDataFolder(dataDir);
     putRestoredDataInPlace(dataDir);
     const envPath = path.join(dataDir, ".env");
     try {
