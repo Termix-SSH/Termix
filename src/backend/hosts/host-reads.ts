@@ -20,6 +20,7 @@ import {
   loadHostPluginSettings,
   withHostPluginSettings,
 } from "./host-plugin-settings.js";
+import { hostEditVersion } from "../edits/edit-version.js";
 import { applyPersonalHostValues } from "./defaults/personal.js";
 import {
   attachProtocolAuth,
@@ -143,6 +144,8 @@ export async function listHostsForUser(userId: string) {
 /** One host as this user may see it, or null when they may not. */
 export async function readHostForUser(userId: string, hostId: string) {
   const hostResolutionRepository = createCurrentHostResolutionRepository();
+  // Before the host: a version that is too old only asks twice.
+  const editVersion = await hostEditVersion(Number(hostId));
   const host = await hostResolutionRepository.findHostByIdForUser(
     Number(hostId),
     userId,
@@ -152,9 +155,12 @@ export async function readHostForUser(userId: string, hostId: string) {
     const result = transformHostResponse(host);
     const resolved = (await resolveHostCredentials(result, userId)) || result;
 
-    return withHostPluginSettings(
-      await withProtocolAuth(stripSensitiveFields(resolved)),
-    );
+    return {
+      ...(await withHostPluginSettings(
+        await withProtocolAuth(stripSensitiveFields(resolved)),
+      )),
+      editVersion,
+    };
   }
 
   // Not the owner: shared recipients get a sanitized view of the host.
@@ -205,8 +211,11 @@ export async function readHostForUser(userId: string, hostId: string) {
     (await resolveHostCredentials(sharedResult, userId)) || sharedResult,
   );
 
-  return withHostPluginSettings(
+  const shared = await withHostPluginSettings(
     sanitizeHostForRecipient(resolvedSharedResult, accessInfo.permissionLevel),
     userId,
   );
+  return ["edit", "manage"].includes(accessInfo.permissionLevel ?? "")
+    ? { ...shared, editVersion }
+    : shared;
 }

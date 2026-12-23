@@ -6,6 +6,12 @@ import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { Request, Response, Router } from "express";
 import { authLogger } from "../../logging/logger.js";
 import { parseKeyForStorage } from "../../hosts/stored-ssh-key.js";
+import {
+  changedFields,
+  credentialEditVersion,
+  editConflict,
+  withEditLock,
+} from "../../edits/edit-version.js";
 import { readDeleteMode } from "../../trash/routes.js";
 import { deleteOwnedCredential } from "../../hosts/delete-credential.js";
 import {
@@ -16,7 +22,10 @@ import {
 import { createCurrentCredentialRepository } from "../../database/repositories/factory.js";
 import { getCredentialTypes } from "../credential-types.js";
 import { formatCredentialOutput } from "../credential-output.js";
-import { resolveEditableCredentialOwner } from "../shared-credentials.js";
+import {
+  findSharedCredentialForUser,
+  resolveEditableCredentialOwner,
+} from "../shared-credentials.js";
 import {
   authenticateJWT,
   permissionManager,
@@ -31,7 +40,7 @@ export function registerCredentialChangeRoutes(router: Router) {
    * /credentials/{id}:
    *   put:
    *     summary: Update a credential
-   *     description: Updates a specific credential by its ID.
+   *     description: Updates a specific credential by its ID. Send editVersion from GET /credentials to be told when someone else saved the credential in between.
    *     tags:
    *       - Credentials
    *     parameters:
@@ -62,6 +71,8 @@ export function registerCredentialChangeRoutes(router: Router) {
    *         description: Invalid request.
    *       404:
    *         description: Credential not found.
+   *       409:
+   *         description: The credential changed since editVersion was read. The answer has code EDIT_CONFLICT, the changed field names and the current credential. Secrets are only named.
    *       500:
    *         description: Failed to update credential.
    */
@@ -187,13 +198,46 @@ export function registerCredentialChangeRoutes(router: Router) {
         }
 
         const credentialRepository = createCurrentCredentialRepository();
-        const updated = await credentialRepository.updateEncryptedForUser(
-          editableOwnerId,
-          credentialId,
-          updateFields,
+        const saved = await withEditLock(
+          `credential:${credentialId}`,
+          async () => {
+            const changed =
+              updateData.editVersion === undefined
+                ? null
+                : changedFields(
+                    updateData.editVersion,
+                    await credentialEditVersion(credentialId),
+                  );
+            if (changed) return { changed };
+            return {
+              updated: await credentialRepository.updateEncryptedForUser(
+                editableOwnerId,
+                credentialId,
+                updateFields,
+              ),
+            };
+          },
         );
+        if (saved.changed) {
+          const editVersion = await credentialEditVersion(credentialId);
+          const current =
+            editableOwnerId === userId
+              ? await credentialRepository.findDecryptedByIdForUser(
+                  userId,
+                  credentialId,
+                )
+              : await findSharedCredentialForUser(credentialId, userId);
+          if (!current)
+            return res.status(404).json({ error: "Credential not found" });
+          return res.status(409).json(
+            editConflict(saved.changed, {
+              ...formatCredentialOutput(current),
+              editVersion,
+            }),
+          );
+        }
         const updatedCredential =
-          updated ??
+          saved.updated ??
           (await credentialRepository.findDecryptedByIdForUser(
             editableOwnerId,
             credentialId,
@@ -231,9 +275,10 @@ export function registerCredentialChangeRoutes(router: Router) {
           success: true,
         });
 
-        res.json(
-          formatCredentialOutput(updatedCredential ?? existingCredential),
-        );
+        res.json({
+          ...formatCredentialOutput(updatedCredential ?? existingCredential),
+          editVersion: await credentialEditVersion(credentialId),
+        });
       } catch (err) {
         if (err instanceof CredentialStorageError) {
           return sendCredentialStorageOff(res);

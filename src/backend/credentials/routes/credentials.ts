@@ -13,6 +13,7 @@ import {
   createCurrentHostRepository,
 } from "../../database/repositories/factory.js";
 import { rejectSharedCopyWrites } from "../../sync/shared-copy-guard.js";
+import { credentialRowVersion } from "../../edits/edit-version.js";
 import {
   formatCredentialOutput,
   formatSSHHostOutput,
@@ -71,9 +72,19 @@ router.get(
     }
 
     try {
-      const credentials =
-        await createCurrentCredentialRepository().listDecryptedByUserId(userId);
-      const own = credentials.map((cred) => formatCredentialOutput(cred));
+      const repository = createCurrentCredentialRepository();
+      const versions = new Map(
+        await Promise.all(
+          (await repository.listByUserId(userId)).map(
+            async (row) => [row.id, await credentialRowVersion(row)] as const,
+          ),
+        ),
+      );
+      const credentials = await repository.listDecryptedByUserId(userId);
+      const own = credentials.map((cred) => ({
+        ...formatCredentialOutput(cred),
+        editVersion: versions.get(cred.id),
+      }));
 
       // Credentials shared with this user, read from their own snapshots.
       const shared = await listSharedCredentialsForUser(userId);

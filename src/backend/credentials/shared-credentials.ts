@@ -4,6 +4,7 @@ import {
   createCurrentCredentialAccessRepository,
   createCurrentRoleRepository,
 } from "../database/repositories/factory.js";
+import { credentialRowVersion } from "../edits/edit-version.js";
 import { formatCredentialOutput } from "./credential-output.js";
 
 /** The owner id if the caller may edit this credential (owner or "manage"), else null. */
@@ -73,6 +74,9 @@ export async function listSharedCredentialsForUser(
       ownerUsername: owner?.username ?? null,
       permissionLevel: grant.permissionLevel,
       sharedExpiresAt: grant.expiresAt,
+      ...(grant.permissionLevel === "manage"
+        ? { editVersion: await credentialRowVersion(row) }
+        : {}),
     });
   }
   return results;

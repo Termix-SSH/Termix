@@ -62,6 +62,34 @@ describe("snippet routes", () => {
     expect((await server.request("GET", `/${created.id}`)).status).toBe(404);
   });
 
+  it("refuses a save made from an older copy", async () => {
+    const created = await create();
+    const path = `/${created.id}`;
+    const { editVersion } = (await server.request("GET", path)).body;
+    const first = await server.request("PUT", path, {
+      body: { content: "echo theirs", editVersion },
+    });
+    expect(first.status).toBe(200);
+
+    const second = await server.request("PUT", path, {
+      body: { name: "Mine", editVersion },
+    });
+    expect(second.status).toBe(409);
+    expect(second.body).toMatchObject({
+      code: "EDIT_CONFLICT",
+      changed: ["content"],
+      current: { name: "Deploy", content: "echo theirs" },
+    });
+    const third = await server.request("PUT", path, {
+      body: { name: "Mine", editVersion: second.body.current.editVersion },
+    });
+    expect(third.body).toMatchObject({ name: "Mine", content: "echo theirs" });
+
+    // An app that knows no versions saves as before.
+    const old = await server.request("PUT", path, { body: { name: "Old" } });
+    expect(old.status).toBe(200);
+  });
+
   it("keeps snippets isolated per user", async () => {
     await create({ name: "Owner snippet" }, "user-1");
     const list = await server.request("GET", "/", { user: "user-2" });

@@ -15,6 +15,13 @@ import {
   CredentialStorageError,
   sendCredentialStorageOff,
 } from "../credential-storage.js";
+import {
+  changedFields,
+  editConflict,
+  hostEditVersion,
+  withEditLock,
+} from "../../edits/edit-version.js";
+import { readHostForUser } from "../host-reads.js";
 import { readDeleteMode } from "../../trash/routes.js";
 import { deleteOwnedHost } from "../delete-host.js";
 import {
@@ -51,7 +58,7 @@ export function registerHostUpdateRoutes(
    * /host/db/host/{id}:
    *   put:
    *     summary: Update SSH host
-   *     description: Updates an existing SSH host configuration.
+   *     description: Updates an existing SSH host configuration. Send editVersion from GET /host/db/host/{id} to be told when someone else saved the host in between.
    *     tags:
    *       - SSH
    *     parameters:
@@ -69,6 +76,8 @@ export function registerHostUpdateRoutes(
    *         description: Access denied.
    *       404:
    *         description: Host not found.
+   *       409:
+   *         description: The host changed since editVersion was read. The answer has code EDIT_CONFLICT, the changed field names and the current host. Secrets are only named.
    *       500:
    *         description: Failed to update SSH data.
    */
@@ -167,19 +176,38 @@ export function registerHostUpdateRoutes(
       }
 
       try {
-        const saved = await saveHostEdit({
-          userId,
-          hostId,
-          hostData,
-          columns: built.columns,
-          protocolAuthPatch,
-          requestMeta: getRequestMeta(req),
+        const saved = await withEditLock(`host:${hostId}`, async () => {
+          const changed =
+            hostData.editVersion === undefined
+              ? null
+              : changedFields(
+                  hostData.editVersion,
+                  await hostEditVersion(Number(hostId)),
+                );
+          if (changed) return { changed };
+          return saveHostEdit({
+            userId,
+            hostId,
+            hostData,
+            columns: built.columns,
+            protocolAuthPatch,
+            requestMeta: getRequestMeta(req),
+          });
         });
+        if ("changed" in saved) {
+          const current = await readHostForUser(userId, hostId);
+          if (!current)
+            return res.status(404).json({ error: "Host not found" });
+          return res.status(409).json(editConflict(saved.changed, current));
+        }
         if ("error" in saved) {
           return res.status(saved.status).json({ error: saved.error });
         }
 
-        res.json(await withProtocolAuth(stripSensitiveFields(saved.host)));
+        res.json({
+          ...(await withProtocolAuth(stripSensitiveFields(saved.host))),
+          editVersion: await hostEditVersion(Number(hostId)),
+        });
         notifyStatsHostUpdated(parseInt(hostId), userId, "host_update");
       } catch (err) {
         if (err instanceof CredentialStorageError) {
@@ -216,11 +244,13 @@ export function registerHostUpdateRoutes(
    *             required: [notes]
    *             properties:
    *               notes: { type: string }
+   *               base: { type: string, description: The notes the edit started from. A save over other notes then gets a 409. }
    *     responses:
    *       204: { description: Notes saved }
    *       400: { description: Invalid notes }
    *       403: { description: Access denied }
    *       404: { description: Host not found }
+   *       409: { description: The notes are not the ones in base any more. The answer carries the current ones. }
    */
   router.patch(
     "/db/host/:id/notes",
@@ -249,9 +279,30 @@ export function registerHostUpdateRoutes(
         const owner =
           await createCurrentHostResolutionRepository().findHostOwnerId(hostId);
         if (!owner) return res.sendStatus(404);
-        await createCurrentHostRepository().updateManyForUser(owner, [hostId], {
-          notes: req.body.notes || null,
+        const { base } = req.body;
+        const other = await withEditLock(`host:${hostId}`, async () => {
+          if (typeof base === "string") {
+            const stored =
+              (
+                await createCurrentHostResolutionRepository().findHostById(
+                  hostId,
+                  owner,
+                )
+              )?.notes ?? "";
+            if (stored !== base && stored !== req.body.notes) return { stored };
+          }
+          await createCurrentHostRepository().updateManyForUser(
+            owner,
+            [hostId],
+            { notes: req.body.notes || null },
+          );
+          return null;
         });
+        if (other) {
+          return res
+            .status(409)
+            .json(editConflict(["notes"], { notes: other.stored }));
+        }
         await logAudit({
           userId,
           username: await getAuditUsername(userId),
