@@ -224,6 +224,7 @@ function databaseImportRoute() {
       DataCrypto: { getUserDataKey: () => Buffer.alloc(32, 3) },
       apiLogger: quiet,
       legacyStatusCheck: () => ({}),
+      storedCustomFields: () => null,
       sshOptionsForWrite,
       applyHostDefaultsToWrite,
       applyDefaultsAfterHostWrites,

@@ -160,12 +160,16 @@ export async function recordHostActivity(
   const userId = actingUser("ctx.hosts");
   if (!(await actorMayReach(hostId))) return;
   await recentActivity.record(userId, { type, hostId, hostName });
-  // For the "last used" rule of smart folders.
-  const { createCurrentHostUsageRepository } =
-    await import("../database/repositories/factory.js");
-  await createCurrentHostUsageRepository().record(userId, hostId, {
-    lastUsedAt: new Date().toISOString(),
-  });
+  // For the "last used" rule of smart folders. The activity counts without it.
+  try {
+    const { createCurrentHostUsageRepository } =
+      await import("../database/repositories/factory.js");
+    await createCurrentHostUsageRepository().record(userId, hostId, {
+      lastUsedAt: new Date().toISOString(),
+    });
+  } catch {
+    // Only the smart folder rule misses this one use.
+  }
 }
 
 export async function visibleProbeTargets(filter?: {

@@ -191,6 +191,7 @@ describe("core sync entities", () => {
       "sshCredentials",
       "sharedCredentials",
       "sshFolders",
+      "smartFolders",
       "hosts",
       "sharedHosts",
       "hostDefaults",

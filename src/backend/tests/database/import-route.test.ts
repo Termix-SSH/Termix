@@ -6,6 +6,7 @@ import { runInNewContext } from "node:vm";
 import Database from "better-sqlite3";
 import ts from "typescript";
 import { expect, it, vi } from "vitest";
+import { storedCustomFields } from "../../../types/custom-fields.js";
 import { routeCall } from "../fixtures/route-source.js";
 
 const { ast, call: route } = routeCall(
@@ -73,6 +74,7 @@ async function invoke(path: string, user: unknown = { isExternal: false }) {
         },
       }),
       legacyStatusCheck: () => ({}),
+      storedCustomFields,
       sshOptionsForWrite: () => null,
       applyHostDefaultsToWrite: async () => ({}),
       applyPluginHostImportSettings: async () => {},

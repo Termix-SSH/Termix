@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
     isOwner: true,
     isShared: false,
   } as Record<string, unknown>,
+  used: [] as Array<{ userId: string; hostId: number }>,
   ownedHosts: [] as Array<Record<string, unknown>>,
   sharedRows: [] as Array<Record<string, unknown>>,
   visibleGrants: [] as Array<{ hostId: number }>,
@@ -81,6 +82,11 @@ vi.mock("../../rbac/permission-manager.js", () => ({
   },
 }));
 vi.mock("../../database/repositories/factory.js", () => ({
+  createCurrentHostUsageRepository: () => ({
+    record: async (userId: string, hostId: number) => {
+      h.used.push({ userId, hostId });
+    },
+  }),
   createCurrentHostDefaultsRepository: () => ({
     listHosts: async () => [],
   }),
@@ -824,6 +830,7 @@ describe("ctx.hosts session tracking and activity", () => {
 
   it("records activity for the acting user only", async () => {
     h.activities = [];
+    h.used = [];
     h.granted = new Set(["hosts:read"]);
     h.actor = "user-7";
     const hosts = createPluginHosts({
@@ -834,6 +841,7 @@ describe("ctx.hosts session tracking and activity", () => {
     expect(h.activities).toEqual([
       { userId: "user-7", type: "terminal", hostId: 4, hostName: "web-01" },
     ]);
+    expect(h.used).toEqual([{ userId: "user-7", hostId: 4 }]);
   });
 });
 
