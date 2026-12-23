@@ -5,6 +5,7 @@ import type { ClientJob } from "@/jobs/store";
 const m = vi.hoisted(() => ({
   jobs: [] as ClientJob[],
   act: vi.fn(async () => undefined),
+  openSingletonTab: vi.fn(),
 }));
 
 vi.mock("react-i18next", () => ({
@@ -19,7 +20,7 @@ vi.mock("@/jobs/index", () => ({
 }));
 vi.mock("@/shell/controller/ShellControllerProvider", () => ({
   useShellController: () => ({
-    callbacks: { openTab: vi.fn(), openSingletonTab: vi.fn() },
+    callbacks: { openTab: vi.fn(), openSingletonTab: m.openSingletonTab },
     hosts: { list: [] },
   }),
 }));
@@ -83,6 +84,19 @@ describe("jobs in the bottom bar", () => {
       screen.getByText(text).classList.contains("truncate");
     expect(cut("jobs.state.failed, why")).toBe(false);
     expect(cut("jobs.state.running, why")).toBe(true);
+  });
+
+  it("passes the page new data on each click, so it opens again", () => {
+    const link = { tabType: "credentials", data: { changeId: "c1" } };
+    m.jobs = [job("a", { link })];
+    render(<JobsButton />);
+    for (let click = 0; click < 2; click++) {
+      fireEvent.click(screen.getAllByRole("button")[0]);
+      fireEvent.click(screen.getByText("frame.open"));
+    }
+    const [first, second] = m.openSingletonTab.mock.calls.map((c) => c[1].data);
+    expect(second).toEqual(link.data);
+    expect(second).not.toBe(first);
   });
 
   it("shows nothing when no job runs", () => {

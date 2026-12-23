@@ -52,9 +52,10 @@ function JobsMenu({
   const openLink = (j: ClientJob) => {
     const link = j.link!;
     const host = hosts.list.find((h) => Number(h.id) === link.hostId);
-    if (host) callbacks.openTab(host, link.tabType, { data: link.data });
-    else if (!link.hostId)
-      callbacks.openSingletonTab(link.tabType, { data: link.data });
+    // A new object, so a tab that is open already sees the second click too.
+    const data = link.data && { ...link.data };
+    if (host) callbacks.openTab(host, link.tabType, { data });
+    else if (!link.hostId) callbacks.openSingletonTab(link.tabType, { data });
     menu.setOpen(false);
   };
   return (
