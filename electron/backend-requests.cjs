@@ -3,6 +3,7 @@
 
 const path = require("path");
 const { openInEditor } = require("./open-in-editor.cjs");
+const { openRemoteDesktop } = require("./remote-desktop-client.cjs");
 const linkedServer = require("./linked-server.cjs");
 const {
   parseResolvedProxy,
@@ -73,6 +74,8 @@ function createBackendRequests({
         editorPath: settingsFile.externalEditor,
         openPath: (target) => shell.openPath(target),
       }),
+    // Windows Remote Desktop for an address, started without a .rdp file.
+    "open-remote-desktop": (payload) => openRemoteDesktop(payload),
     "sync-proxy-config": (payload) => {
       if (payload !== null && typeof payload !== "object") {
         throw new Error("Bad link config");

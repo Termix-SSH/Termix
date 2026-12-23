@@ -16,6 +16,8 @@ import {
 } from "./host-settings.js";
 import { registerMoonlightRoutes } from "./moonlight/routes.js";
 import { getErrorMessage } from "../../utils/error-message.js";
+import { requestFromElectronMain } from "../../utils/electron-ipc-bridge.js";
+import { parseObject } from "../../utils/values.js";
 
 import {
   ADMIN_PERMISSION,
@@ -474,7 +476,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *         description: Availability.
    *   post:
    *     summary: Open the native RDP client
-   *     description: Opens the operating system's own RDP client (mstsc) for an address. The password is never passed; the client asks for it. Windows desktop app only.
+   *     description: Opens the operating system's own RDP client (mstsc) for an address, without a .rdp file unless a setting needs one. The password is never passed; the client asks for it. Windows desktop app only.
    *     tags:
    *       - Remote Desktop
    *     security:
@@ -499,9 +501,12 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *               hostId:
    *                 type: integer
    *                 description: The saved host, to see if it has to be recorded.
+   *               settings:
+   *                 type: object
+   *                 description: The host's RDP settings mstsc can use, like console, width, gateway-hostname or remote-app.
    *     responses:
    *       200:
-   *         description: Whether the client opened.
+   *         description: Whether the client opened, who to sign in as, and whether it needed a .rdp file.
    *       400:
    *         description: Missing host.
    *       403:
@@ -540,10 +545,13 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
           username:
             typeof body.username === "string" ? body.username : undefined,
           domain: typeof body.domain === "string" ? body.domain : undefined,
+          settings: parseObject(body.settings) ?? undefined,
         },
         {
           dataDir: async () => ctx.files.dataDir(),
           open: (filePath) => ctx.desktop.local.fs.open(filePath),
+          start: (target) =>
+            requestFromElectronMain("open-remote-desktop", target),
         },
       );
       res.json(result);
