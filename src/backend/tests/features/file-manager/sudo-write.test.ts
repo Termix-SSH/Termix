@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   SUDO_INLINE_MAX_BYTES,
   sudoWriteViaTempFile,
-} from "../../../features/file-manager/content-routes.js";
+} from "../../../features/file-manager/write-content.js";
 import type { SSHSession } from "../../../features/file-manager/session.js";
 
 const { getSessionSftp, execWithSudo } = vi.hoisted(() => ({
