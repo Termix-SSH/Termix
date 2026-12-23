@@ -1,28 +1,42 @@
 /**
- * Builds a 2.9.1 database on a real Postgres or MySQL server, seeds the rows
- * 26.10.0 rewrites or drops, then runs the real startup over it and checks
- * the result. 2.9.1 is the oldest database this version opens.
+ * Runs the real startup over a copy of a 26.12.2 database on Postgres or MySQL
+ * and checks nothing was lost. With "refuse" it first makes the copy look like
+ * one from before 26.10 and checks it is turned away untouched.
  *
- * Run through scripts/upgrade-check.sh, which starts the servers:
- *   tsx scripts/upgrade-check.mjs <postgres|mysql> <url> <legacy drizzle dir>
- *
- * Wipes the target database first.
+ * Run through scripts/upgrade-check.sh, which starts the servers and loads the
+ * copies:
+ *   tsx scripts/upgrade-check.mjs <upgrade|refuse> <postgres|mysql> <url>
  */
 
+import crypto from "crypto";
+import fs from "fs";
 import path from "path";
 import { fileURLToPath, pathToFileURL } from "url";
 import { getTableColumns, getTableName, is, sql, Table } from "drizzle-orm";
 
-const [dialect, url, legacyRoot] = process.argv.slice(2);
-if (!["postgres", "mysql"].includes(dialect) || !url || !legacyRoot) {
+const [mode, dialect, url] = process.argv.slice(2);
+if (
+  !["upgrade", "refuse"].includes(mode) ||
+  !["postgres", "mysql"].includes(dialect) ||
+  !url
+) {
   console.error(
-    "usage: tsx scripts/upgrade-check.mjs <postgres|mysql> <url> <legacy drizzle dir>",
+    "usage: tsx scripts/upgrade-check.mjs <upgrade|refuse> <postgres|mysql> <url>",
   );
   process.exit(2);
 }
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const load = (file) => import(pathToFileURL(path.join(ROOT, file)).href);
+const keys = JSON.parse(
+  fs.readFileSync(
+    path.join(ROOT, "src/backend/tests/fixtures/upgrade/keys.json"),
+    "utf8",
+  ),
+);
+/** sha256 of the password the 26.12.2 databases keep for prod-deploy-password. */
+const DEPLOY_PASSWORD =
+  "1079719404d627d7dcef990622570da2262e31e500ac446549d149d09240d65a";
 
 const { drizzle } = await import(
   dialect === "postgres" ? "drizzle-orm/node-postgres" : "drizzle-orm/mysql2"
@@ -31,67 +45,13 @@ const db = drizzle(url);
 const rows = (result) =>
   Array.isArray(result) ? result[0] : (result.rows ?? []);
 // Written with Postgres quoting; MySQL gets backticks.
-const exec = (text) =>
-  db.execute(sql.raw(dialect === "postgres" ? text : text.replace(/"/g, "`")));
-const one = async (text) => rows(await exec(text))[0];
-
-if (dialect === "postgres") {
-  await exec(`DROP SCHEMA public CASCADE`);
-  await exec(`CREATE SCHEMA public`);
-  await exec(`DROP SCHEMA IF EXISTS drizzle CASCADE`);
-} else {
-  const tables = rows(
-    await exec(
-      `SELECT table_name AS name FROM information_schema.tables WHERE table_schema = DATABASE()`,
+const exec = async (text) =>
+  rows(
+    await db.execute(
+      sql.raw(dialect === "postgres" ? text : text.replace(/"/g, "`")),
     ),
   );
-  await exec(`SET FOREIGN_KEY_CHECKS = 0`);
-  for (const { name } of tables) await exec(`DROP TABLE IF EXISTS "${name}"`);
-  await exec(`SET FOREIGN_KEY_CHECKS = 1`);
-}
-
-const { migrate } =
-  dialect === "postgres"
-    ? await import("drizzle-orm/node-postgres/migrator")
-    : await import("drizzle-orm/mysql2/migrator");
-await migrate(db, { migrationsFolder: path.join(legacyRoot, dialect) });
-console.log(`${dialect}: 2.9.1 schema built`);
-
-const yes = dialect === "postgres" ? "true" : "1";
-await exec(
-  `INSERT INTO "users" ("id", "username", "password_hash", "is_admin", "is_oidc", "oidc_identifier", "client_id") VALUES ('u1', 'alice', 'x', ${yes}, ${yes}, 'sub-1', 'cid')`,
-);
-await exec(
-  `INSERT INTO "plugins" ("id", "name", "version", "state", "manifest_json") VALUES ('snippets', 'Snippets', '1.0.0', 'enabled', '{}')`,
-);
-await exec(
-  `INSERT INTO "ssh_credentials" ("id", "user_id", "name", "auth_type", "username") VALUES (1, 'u1', 'cred', 'password', '$oidc.preferred_username')`,
-);
-await exec(
-  `INSERT INTO "ssh_folders" ("id", "user_id", "name", "credential_id") VALUES (1, 'u1', 'f', 1)`,
-);
-await exec(
-  `INSERT INTO "ssh_data" ("id", "user_id", "name", "ip", "port", "username", "auth_type", "enable_rdp", "folder") VALUES (1, 'u1', 'h', '10.0.0.1', 22, '$oidc.preferred_username', 'password', ${yes}, 'f')`,
-);
-// Its JSON quotes must not become backticks.
-await db.execute(
-  sql`UPDATE ssh_data SET terminal_config = ${JSON.stringify({ sudoPassword: "s3cret" })} WHERE id = 1`,
-);
-await exec(
-  `INSERT INTO "sessions" ("id", "user_id", "jwt_token", "device_type", "device_info", "expires_at", "oidc_sub") VALUES ('s1', 'u1', 'jwt', 'web', 'ua', '2099-01-01', 'sub')`,
-);
-await exec(
-  `INSERT INTO "settings" ("key", "value") VALUES ('host_defaults', '{}'), ('allow_registration', 'true'), ('guac_url', 'x')`,
-);
-await exec(
-  `INSERT INTO "user_preferences" ("user_id", "terminal_macros", "rdp_defaults") VALUES ('u1', '[]', '{}')`,
-);
-
-process.env.DATABASE_DIALECT = dialect;
-process.env.DATABASE_URL = url;
-process.env.DRIZZLE_MIGRATIONS_DIR = path.join(ROOT, "drizzle");
-const { initializeDatabase } = await load("src/backend/database/db/index.ts");
-await initializeDatabase();
+const schemaName = dialect === "postgres" ? "current_schema()" : "DATABASE()";
 
 let failures = 0;
 const check = (label, ok, detail) => {
@@ -101,93 +61,112 @@ const check = (label, ok, detail) => {
   );
 };
 
-const schemaName = dialect === "postgres" ? "current_schema()" : "DATABASE()";
-const columns = new Set(
-  rows(
+/** Every table with its row count, and every column. */
+async function look() {
+  const columns = (
     await exec(
-      `SELECT table_name AS t, column_name AS c FROM information_schema.columns WHERE table_schema = ${schemaName}`,
-    ),
-  ).map((row) => `${row.t}.${row.c}`),
-);
+      `SELECT table_name AS t, column_name AS c FROM information_schema.columns WHERE table_schema = ${schemaName} ORDER BY table_name, column_name`,
+    )
+  ).map((row) => `${row.t}.${row.c}`);
+  const counts = {};
+  for (const table of new Set(columns.map((key) => key.split(".")[0]))) {
+    const [row] = await exec(`SELECT COUNT(*) AS n FROM "${table}"`);
+    counts[table] = Number(row.n);
+  }
+  return { columns, counts };
+}
 
-const { RETIRED_COLUMNS, REMOTE_RETIRED_COLUMNS } = await load(
-  "src/backend/database/db/retired-columns.ts",
-);
-const leftover = [RETIRED_COLUMNS, REMOTE_RETIRED_COLUMNS].flatMap((group) =>
-  Object.entries(group).flatMap(([table, names]) =>
-    names.map((name) => `${table}.${name}`).filter((key) => columns.has(key)),
-  ),
-);
-check("retired columns are gone", leftover.length === 0, leftover);
+process.env.DATABASE_DIALECT = dialect;
+process.env.DATABASE_URL = url;
+process.env.DRIZZLE_MIGRATIONS_DIR = path.join(ROOT, "drizzle");
+process.env.VERSION = JSON.parse(
+  fs.readFileSync(path.join(ROOT, "package.json"), "utf8"),
+).version;
+process.env.ENCRYPTION_KEY = keys[`26.12.2-${dialect}`];
+process.env.DATABASE_KEY = crypto.randomBytes(32).toString("hex");
+process.env.JWT_SECRET = crypto.randomBytes(32).toString("hex");
 
-const schema = await load(
-  `src/backend/database/db/schema.${dialect === "postgres" ? "pg" : "mysql"}.ts`,
-);
-const missing = Object.values(schema)
-  .filter((value) => is(value, Table))
-  .flatMap((table) =>
-    Object.values(getTableColumns(table))
-      .map((column) => `${getTableName(table)}.${column.name}`)
-      .filter((key) => !columns.has(key)),
+if (mode === "refuse") {
+  // 26.10.0 added this column, and the start check looks for it.
+  await exec(`ALTER TABLE "sessions" DROP COLUMN "external_session_ref"`);
+}
+const before = await look();
+const { initializeDatabase } = await load("src/backend/database/db/index.ts");
+
+if (mode === "refuse") {
+  const { TOO_OLD_DATABASE_ERROR } = await load(
+    "src/backend/database/db/upgrade-guard.ts",
   );
-check("every schema column exists", missing.length === 0, missing);
-
-check(
-  "user kept",
-  (await one(`SELECT "username" FROM "users" WHERE "id" = 'u1'`))?.username ===
-    "alice",
-);
-const host = await one(
-  `SELECT "username", "sudo_password" FROM "ssh_data" WHERE "id" = 1`,
-);
-check(
-  "host username placeholder rewritten",
-  host?.username === "$external.username",
-  host,
-);
-check(
-  "sudo password moved out of terminal_config",
-  host?.sudo_password === "s3cret",
-  host,
-);
-const credential = await one(
-  `SELECT "username" FROM "ssh_credentials" WHERE "id" = 1`,
-);
-check(
-  "credential username placeholder rewritten",
-  credential?.username === "$external.username",
-  credential,
-);
-check(
-  "folder kept",
-  !!(await one(`SELECT "id" FROM "ssh_folders" WHERE "id" = 1`)),
-);
-check(
-  "session kept",
-  !!(await one(`SELECT "id" FROM "sessions" WHERE "id" = 's1'`)),
-);
-const keys = rows(await exec(`SELECT "key" FROM "settings"`)).map(
-  (row) => row.key,
-);
-check(
-  "retired settings deleted",
-  !keys.includes("host_defaults") && !keys.includes("guac_url"),
-  keys,
-);
-check("other settings kept", keys.includes("allow_registration"), keys);
-check(
-  "system roles seeded",
-  rows(await exec(`SELECT "id" FROM "roles"`)).length > 0,
-);
-
-try {
+  const message = await initializeDatabase().then(
+    () => "it started",
+    (error) => error.message,
+  );
+  check("turned away", message === TOO_OLD_DATABASE_ERROR, message);
+  const after = await look();
+  check(
+    "nothing changed",
+    JSON.stringify(after) === JSON.stringify(before),
+    after,
+  );
+} else {
+  const { runCoreBootMigrations } = await load("src/backend/boot.ts");
   await initializeDatabase();
-  check("a second start changes nothing", true);
-} catch (error) {
-  check("a second start changes nothing", false, String(error));
+  await runCoreBootMigrations();
+
+  const after = await look();
+  // Settings and sessions change on a normal start.
+  const lost = Object.entries(before.counts).filter(
+    ([table, count]) =>
+      !["sessions", "settings", "__drizzle_migrations"].includes(table) &&
+      after.counts[table] !== count,
+  );
+  check(
+    `${Object.keys(before.counts).length} tables kept their rows`,
+    lost.length === 0,
+    lost.map(([table, count]) => [table, count, after.counts[table]]),
+  );
+
+  const schema = await load(
+    `src/backend/database/db/schema.${dialect === "postgres" ? "pg" : "mysql"}.ts`,
+  );
+  const missing = Object.values(schema)
+    .filter((value) => is(value, Table))
+    .flatMap((table) =>
+      Object.values(getTableColumns(table))
+        .map((column) => `${getTableName(table)}.${column.name}`)
+        .filter((key) => !after.columns.includes(key)),
+    );
+  check("every schema column exists", missing.length === 0, missing);
+
+  const [login] = await exec(
+    `SELECT * FROM "ssh_credentials" WHERE "name" = 'prod-deploy-password'`,
+  );
+  const { DataCrypto } = await load("src/backend/crypto/data-crypto.ts");
+  const opened = DataCrypto.decryptRecordForUser(
+    "ssh_credentials",
+    login,
+    login.user_id,
+  );
+  check(
+    "a saved login still opens",
+    crypto
+      .createHash("sha256")
+      .update(String(opened?.password))
+      .digest("hex") === DEPLOY_PASSWORD,
+    "wrong password",
+  );
+
+  const again = await initializeDatabase()
+    .then(runCoreBootMigrations)
+    .then(look, (error) => String(error));
+  check(
+    "a second start changes nothing",
+    JSON.stringify(again) === JSON.stringify(after),
+    again,
+  );
 }
 
 console.log(
-  `\n${dialect}: ${failures ? `${failures} check(s) failed` : "all checks passed"}`,
+  `\n${mode} on ${dialect}: ${failures ? `${failures} check(s) failed` : "all checks passed"}`,
 );
 process.exit(failures ? 1 : 0);
