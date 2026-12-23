@@ -1,5 +1,5 @@
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import type { SnippetRepository } from "./repository.js";
 import {
   actor,
@@ -12,7 +12,7 @@ import {
 export function registerEntriesRoutes(
   router: Router,
   repo: SnippetRepository,
-  ctx: PluginContext,
+  ctx: FeatureContext,
 ): void {
   /**
    * @openapi

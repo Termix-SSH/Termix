@@ -1,5 +1,5 @@
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import type { SnippetRepository } from "./repository.js";
 import type { ClientChannel } from "ssh2";
 import {
@@ -27,7 +27,7 @@ import {
 
 /** The sudo password a host's terminal would fill, or its SSH password. */
 async function hostSudoPassword(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
 ): Promise<string | undefined> {
   const host = await ctx.ssh.resolveHost(hostId).catch(() => null);
@@ -45,7 +45,7 @@ export interface ExecOutcome {
  * answer: the result, or the error status and body. Never throws.
  */
 export async function executeOnHost(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   userId: string,
   content: string,
   targetId: number,
@@ -172,7 +172,7 @@ export async function executeOnHost(
 export function registerExecuteRoutes(
   router: Router,
   repo: SnippetRepository,
-  ctx: PluginContext,
+  ctx: FeatureContext,
   secrets?: SecretStore,
 ): void {
   /**

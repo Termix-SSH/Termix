@@ -1,10 +1,10 @@
 import type { Client } from "ssh2";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { execCommand } from "../../hosts/commands.js";
 import {
   extractSecretNames,
   resolveSnippetContent,
 } from "../../../types/snippets/variables.js";
+import type { FeatureContext } from "../types.js";
 import { maskSecrets } from "./execution.js";
 
 const TIMEOUT_MS = 5 * 60 * 1000;
@@ -30,14 +30,14 @@ interface Deps {
   ) => Promise<Record<string, string>>;
 }
 
-function actor(ctx: PluginContext): string {
+function actor(ctx: FeatureContext): string {
   const userId = ctx.currentActor();
   if (!userId) throw new Error("This needs a user");
   return userId;
 }
 
 /** Everything Snippets offers to the rest of Termix. */
-export function registerOperations(ctx: PluginContext, deps: Deps): void {
+export function registerOperations(ctx: FeatureContext, deps: Deps): void {
   if (typeof ctx.operations?.register !== "function") return;
 
   ctx.operations.register("snippets.list", {

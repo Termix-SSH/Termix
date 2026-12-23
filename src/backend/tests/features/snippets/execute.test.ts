@@ -3,6 +3,7 @@ import express from "express";
 import { EventEmitter } from "node:events";
 import { createMockCtx, type TestDb } from "../../../plugins/sdk/testing.js";
 import { manifest, createFeatureDb } from "./helpers.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
 let db: TestDb | null = null;
 
@@ -84,7 +85,7 @@ async function startExecuteServer(
   }
 
   const { activate } = await import("../../../features/snippets/activate.js");
-  await activate(mock.ctx);
+  await activate(await featureContextOf(mock));
 
   const app = express();
   app.use(express.json());

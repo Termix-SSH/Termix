@@ -1,11 +1,10 @@
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import {
   BackupPassphraseError,
   openBackup,
   sealBackup,
 } from "./backup-crypto.js";
-import { keepAwake } from "../shared/keep-awake.js";
 
 /** What Object Storage's object-storage.files 1.x gives. */
 interface ObjectStorageFiles {
@@ -119,7 +118,7 @@ export function backupFiles(
     .sort((a, b) => b.key.localeCompare(a.key));
 }
 
-export function createBackups(ctx: PluginContext) {
+export function createBackups(ctx: FeatureContext) {
   const keyOf = (userId: string) => `${KEY_PREFIX}${userId}`;
 
   // Core's providers() answers with a plain list, the SDK mock with a
@@ -211,7 +210,6 @@ export function createBackups(ctx: PluginContext) {
       nextRunAt: nextBackupAt(schedule, hour),
     };
     await write(userId, config);
-    if (config.nextRunAt) keepAwake(ctx, "backups", true);
     return view(config)!;
   }
 
@@ -339,12 +337,10 @@ export function createBackups(ctx: PluginContext) {
 
   /** Runs the scheduled backups that are due, each as its owner. */
   async function runDue(now = new Date()) {
-    let scheduled = false;
     for (const name of await ctx.kv.list()) {
       if (!name.startsWith(KEY_PREFIX)) continue;
       const userId = name.slice(KEY_PREFIX.length);
       const config = await read(userId);
-      if (config?.nextRunAt) scheduled = true;
       if (!config?.nextRunAt || config.nextRunAt > now.toISOString()) continue;
       await write(userId, {
         ...config,
@@ -365,8 +361,6 @@ export function createBackups(ctx: PluginContext) {
           .catch(() => {});
       }
     }
-    // A scheduled backup keeps the process up so it starts on time.
-    keepAwake(ctx, "backups", scheduled);
   }
 
   async function remove(userId: string) {
@@ -392,7 +386,7 @@ type Backups = ReturnType<typeof createBackups>;
 /** The routes for the bucket backup, under /backup. */
 export function registerBackupRoutes(
   router: Router,
-  ctx: PluginContext,
+  ctx: FeatureContext,
   backups: Backups,
 ): void {
   const actor = () => ctx.currentActor()!;

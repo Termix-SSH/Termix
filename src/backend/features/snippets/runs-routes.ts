@@ -1,5 +1,5 @@
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import type { SnippetRepository } from "./repository.js";
 import {
   MissingSecretsError,
@@ -27,7 +27,7 @@ function hostIdList(raw: unknown): number[] | null {
 export function registerRunsRoutes(
   router: Router,
   repo: SnippetRepository,
-  ctx: PluginContext,
+  ctx: FeatureContext,
   secrets?: SecretStore,
   store: RunStore = createRunStore(),
 ): void {

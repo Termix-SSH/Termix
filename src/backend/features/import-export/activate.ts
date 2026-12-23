@@ -1,13 +1,12 @@
-import type { Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import { registerRoutes } from "./routes.js";
 import { registerOperations } from "./operations.js";
 import { createBackups, registerBackupRoutes } from "./s3-backup.js";
 
 const TICK_MS = 60_000;
 
-export async function activate(ctx: PluginContext) {
-  const router = ctx.http.router<Router>();
+export async function activate(ctx: FeatureContext) {
+  const router = ctx.http.router();
   registerRoutes(router, ctx);
   registerOperations(ctx);
   const backups = createBackups(ctx);

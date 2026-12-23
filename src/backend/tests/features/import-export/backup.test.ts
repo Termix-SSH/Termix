@@ -18,6 +18,7 @@ import {
   cleanPrefix,
   nextBackupAt,
 } from "../../../features/import-export/s3-backup.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
 const job = vi.hoisted(() => ({ done: vi.fn(), fail: vi.fn() }));
 const startJob = vi.hoisted(() => vi.fn(() => job));
@@ -115,7 +116,7 @@ describe("backup routes", () => {
       permissions: ["import-export.use"],
       services: withStorage ? { "object-storage.files": files } : {},
     });
-    await activate(mock.ctx);
+    await activate(await featureContextOf(mock));
     const app = express();
     app.use(express.json());
     app.use((_req, _res, next) => {

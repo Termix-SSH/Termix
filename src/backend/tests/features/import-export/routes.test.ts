@@ -10,6 +10,7 @@ import { PluginCapabilityError } from "../../../plugins/sdk/backend.js";
 import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as manifestJson } from "../../../features/import-export/manifest.js";
 import { activate } from "../../../features/import-export/activate.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
 const manifest = manifestJson as unknown as PluginManifest;
 
@@ -27,7 +28,7 @@ async function start(permissions: string[] = ["import-export.use"]) {
     router: () => (router = express.Router()),
     permissions,
   });
-  await activate(mock.ctx);
+  await activate(await featureContextOf(mock));
 
   const app = express();
   app.use(express.json());

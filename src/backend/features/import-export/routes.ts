@@ -1,9 +1,9 @@
 import type { Request, Response, Router } from "express";
 import {
   PluginCapabilityError,
-  type PluginContext,
   type PluginHostImportResult,
 } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import type { ImportFile } from "./importers/types.js";
 
 const MAX_IMPORT_HOSTS = 100;
@@ -37,7 +37,7 @@ function fail(res: Response, error: unknown, fallback: number) {
   return res.status(fallback).json({ error: message });
 }
 
-export function registerRoutes(router: Router, ctx: PluginContext): void {
+export function registerRoutes(router: Router, ctx: FeatureContext): void {
   router.use(ctx.rbac.require("use") as never);
 
   /**

@@ -1,15 +1,23 @@
-import type { Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import {
   snippetAccess,
   snippetFolders,
   snippetSecrets,
   snippets,
 } from "./tables.js";
-import { createSnippetRepository } from "./repository.js";
+import {
+  createSnippetRepository,
+  type SnippetAccessRow,
+  type SnippetFolderRecord,
+  type SnippetRecord,
+} from "./repository.js";
 import { registerOperations } from "./operations.js";
 import { registerSnippetRoutes } from "./routes.js";
-import { createSecretStore, registerSecretRoutes } from "./secrets.js";
+import {
+  createSecretStore,
+  registerSecretRoutes,
+  type SnippetSecretRow,
+} from "./secrets.js";
 import {
   extractSecretNames,
   extractSnippetInputs,
@@ -67,11 +75,11 @@ interface SnippetsService {
   remove: (id: number) => Promise<boolean>;
 }
 
-export async function activate(ctx: PluginContext) {
-  const snippetsTable = await ctx.db.define(snippets);
-  const foldersTable = await ctx.db.define(snippetFolders);
-  const accessTable = await ctx.db.define(snippetAccess);
-  const secretsTable = await ctx.db.define(snippetSecrets);
+export async function activate(ctx: FeatureContext) {
+  const snippetsTable = ctx.db.define<SnippetRecord>(snippets);
+  const foldersTable = ctx.db.define<SnippetFolderRecord>(snippetFolders);
+  const accessTable = ctx.db.define<SnippetAccessRow>(snippetAccess);
+  const secretsTable = ctx.db.define<SnippetSecretRow>(snippetSecrets);
   const secretStore = createSecretStore(ctx, secretsTable);
 
   const repo = createSnippetRepository(
@@ -81,7 +89,7 @@ export async function activate(ctx: PluginContext) {
     accessTable,
   );
 
-  const router = ctx.http.router<Router>();
+  const router = ctx.http.router();
   registerSecretRoutes(router, secretStore, ctx);
   registerSnippetRoutes(router, repo, ctx, secretStore);
 
