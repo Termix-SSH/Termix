@@ -72,6 +72,97 @@ const input = (
   ...args: string[]
 ) => core.handle({ t: "input", user, opcode, args });
 
+describe("who draws the picture", () => {
+  afterEach(() => vi.useRealTimers());
+
+  function drawing(drawsHere = false) {
+    vi.useFakeTimers();
+    const made = setup();
+    const drawHere = vi.fn();
+    const state = { here: drawsHere };
+    Object.assign(made.client, {
+      drawHere,
+      drawsHere: () => state.here,
+      acked: vi.fn(),
+    });
+    made.host().ready();
+    return { ...made, drawHere, state };
+  }
+  const snapshots = (posted: FromWorker[]) =>
+    posted.filter((m) => m.t === "snapshot").length;
+
+  it("draws here for viewers and recordings, and hands back a bit later", () => {
+    const { core, drawHere } = drawing();
+    core.handle({ t: "join", user: "viewer", owner: false, readOnly: true });
+    expect(drawHere).toHaveBeenLastCalledWith(true);
+    core.handle({ t: "recording", on: true });
+    core.handle({ t: "leave", user: "viewer" });
+    vi.advanceTimersByTime(5000);
+    expect(drawHere).not.toHaveBeenCalledWith(false);
+    core.handle({ t: "recording", on: false });
+    vi.advanceTimersByTime(2000);
+    expect(drawHere).not.toHaveBeenCalledWith(false);
+    vi.advanceTimersByTime(2000);
+    expect(drawHere).toHaveBeenLastCalledWith(false);
+  });
+
+  it("starts plain when a recording runs from the first moment", () => {
+    const drawHere = vi.fn();
+    const client = { start: vi.fn(), stop: vi.fn(), drawHere };
+    const core = new EngineCore({ post: () => {} }, wasm, {
+      rdp: () => client as unknown as RemoteClient,
+    });
+    core.handle({ t: "recording", on: true });
+    core.handle({ t: "start", config: { protocol: "rdp", settings: {} } });
+    expect(drawHere).toHaveBeenCalledWith(true);
+    expect(drawHere.mock.invocationCallOrder[0]).toBeLessThan(
+      client.start.mock.invocationCallOrder[0],
+    );
+  });
+
+  it("waits for the picture before it answers a snapshot", () => {
+    const { core, drawHere, host, posted, state } = drawing();
+    core.handle({ t: "snapshot" });
+    core.handle({ t: "snapshot" });
+    expect(drawHere).toHaveBeenLastCalledWith(true);
+    expect(snapshots(posted)).toBe(0);
+    state.here = true;
+    host().drawn();
+    host().drawn();
+    expect(snapshots(posted)).toBe(1);
+    core.handle({ t: "snapshot" });
+    expect(snapshots(posted)).toBe(2);
+  });
+
+  it("answers a snapshot anyway when no picture comes or the session ends", () => {
+    const { core, posted } = drawing();
+    core.handle({ t: "snapshot" });
+    vi.advanceTimersByTime(6000);
+    expect(snapshots(posted)).toBe(1);
+    core.handle({ t: "snapshot" });
+    core.handle({ t: "stop" });
+    expect(snapshots(posted)).toBe(2);
+  });
+
+  it("passes on what the owner's browser answers, not a viewer's", () => {
+    const { core, client } = drawing();
+    core.handle({ t: "join", user: "viewer", owner: false, readOnly: false });
+    input(core, "viewer", "ack", "3", "1", "0");
+    input(core, "owner", "ack", "3", "2", "0");
+    expect(client.acked).toHaveBeenCalledOnce();
+    expect(client.acked).toHaveBeenCalledWith(3, "2", 0);
+  });
+
+  it("sends the owner's graphics to nobody else", () => {
+    const { core, host, to } = drawing();
+    core.handle({ t: "join", user: "viewer", owner: false, readOnly: false });
+    host().toOwner("5.video;");
+    host().out.flush();
+    expect(to("owner")).toContain("5.video;");
+    expect(to("viewer")).not.toContain("5.video;");
+  });
+});
+
 describe("EngineCore", () => {
   it("passes input to the client and resizes only for the owner", () => {
     const { core, client } = setup();

@@ -20,7 +20,11 @@ import {
 import { withRecordingSettings } from "./recording-settings.js";
 import { withDriveSettings } from "./drive-settings.js";
 import { resolveJumpTunnelEndpoint } from "./jump-tunnel-endpoint.js";
-import { buildRdpSettings, resolveRdpDomain } from "./rdp-settings.js";
+import {
+  buildRdpSettings,
+  rdpGraphics,
+  resolveRdpDomain,
+} from "./rdp-settings.js";
 import { createMacosVncCompatibilityProxy } from "./macos-vnc-proxy.js";
 import { openJumpTunnel, refusePeer } from "./jump-tunnel.js";
 import { tunnelPeerCheck } from "./tunnel-peers.js";
@@ -231,6 +235,9 @@ export function registerConnectRoutes(
    *               canAnswerGateway:
    *                 type: boolean
    *                 description: RDP only. The client shows the RD Gateway's questions. Without it a gateway message is accepted and logged.
+   *               h264:
+   *                 type: boolean
+   *                 description: RDP only. The client decodes H.264 and draws the remote graphics itself. Without it the server draws the picture.
    *     responses:
    *       200:
    *         description: The encrypted token, and limits (copy, download, upload, drive) that say what the session may do.
@@ -421,6 +428,7 @@ export function registerConnectRoutes(
               port: targetPort,
               domain: domain ? String(domain) : undefined,
               ...options,
+              ...rdpGraphics(raw, options),
             },
             recording,
             undefined,
@@ -527,6 +535,9 @@ export function registerConnectRoutes(
    *               canAnswerGateway:
    *                 type: boolean
    *                 description: RDP only. The client shows the RD Gateway's questions. Without it a gateway message is accepted and logged.
+   *               h264:
+   *                 type: boolean
+   *                 description: RDP only. The client decodes H.264 and draws the remote graphics itself. Without it the server draws the picture.
    *               canWait:
    *                 type: boolean
    *                 description: The client asks again after a 202. Without it the request is held for a while when the host is being woken.
@@ -771,7 +782,10 @@ export function registerConnectRoutes(
               domain,
               security: currentSecurity(settings.rdpSecurity) || undefined,
               ignoreCert: settings.rdpIgnoreCert,
-              guacConfig: withDriveSettings(guacConfig, userId),
+              guacConfig: {
+                ...withDriveSettings(guacConfig, userId),
+                ...rdpGraphics(body, guacConfig),
+              },
               guacdOverrides,
             }),
             recording,

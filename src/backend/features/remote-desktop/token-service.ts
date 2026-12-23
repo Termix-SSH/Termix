@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import {
   DIAL_ADDRESS_SETTING,
+  H264_SETTING,
   TYPED_SERVERS_SETTING,
 } from "./engine/worker/remote.js";
 import { GATEWAY_SETTING_PREFIX } from "./engine/worker/rdp/gateway/settings.js";
@@ -121,6 +122,7 @@ export function isServerOwnedSetting(key: string): boolean {
     key === "listen-timeout" ||
     key.startsWith(GATEWAY_SETTING_PREFIX) ||
     key === DIAL_ADDRESS_SETTING ||
+    key === H264_SETTING ||
     key === TYPED_SERVERS_SETTING
   );
 }

@@ -119,6 +119,9 @@ export class EngineSession {
       if (!this.ended)
         this.fail("The remote desktop engine stopped", Status.SERVER_ERROR);
     });
+    if (options.recorder?.state.recording) {
+      worker.postMessage({ t: "recording", on: true });
+    }
     worker.postMessage({ t: "start", config: options.config });
     this.ownerViewOnly = options.viewOnly === true;
 
@@ -236,6 +239,12 @@ export class EngineSession {
   showRecording(): void {
     const { recorder } = this.options;
     if (!recorder) return;
+    if (!this.ended) {
+      this.options.worker.postMessage({
+        t: "recording",
+        on: recorder.state.recording,
+      });
+    }
     const data = recordingInstruction(recorder.state);
     for (const user of [...this.users.values()]) this.sendTo(user, data);
   }

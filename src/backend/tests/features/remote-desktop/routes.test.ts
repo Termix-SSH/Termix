@@ -1224,6 +1224,28 @@ describe("built-in engine", () => {
     ).toMatchObject({ hostname: "127.0.0.1", port: 4444 });
   });
 
+  it("sends H.264 to a browser that can play it, unless the host says no", async () => {
+    server = await start({ protocolTargets: { "7:rdp": target() } });
+    await server.mock.ctx.settings.setHost(7, "enableRdp", true);
+    const setting = async (body: object) => {
+      const { body: answer } = await server!.request(
+        "POST",
+        "/connect-host/7",
+        { protocol: "rdp", ...body },
+      );
+      return tokens.decryptToken(answer.token)?.connection.settings[
+        "termix-h264"
+      ];
+    };
+    expect(await setting({ h264: true })).toBe("auto");
+    expect(await setting({})).toBeUndefined();
+    await server.mock.ctx.settings.setHost(7, "guacamoleConfig", {
+      graphics: "compatible",
+      "termix-h264": "always",
+    });
+    expect(await setting({ h264: true })).toBeUndefined();
+  });
+
   describe("RD Gateway", () => {
     const GATEWAY = { "gateway-hostname": "gw.example.com" };
     const FINGERPRINT = "c".repeat(64);

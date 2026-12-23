@@ -36,6 +36,12 @@ export const DIAL_ADDRESS_SETTING = "termix-dial-address";
 /** "true" when a user typed the RustDesk servers in Quick Connect. */
 export const TYPED_SERVERS_SETTING = "termix-typed-servers";
 
+/**
+ * Set when the browser of the session's owner decodes H.264: "auto" goes back
+ * to plain pictures when it can't keep up, "always" stays.
+ */
+export const H264_SETTING = "termix-h264";
+
 /** Where to open the connection. TLS and logins still use the host name. */
 export function dialHost(s: Settings): string {
   return s.get(DIAL_ADDRESS_SETTING) || s.get("hostname");
@@ -63,6 +69,10 @@ export interface RemoteHost {
   sendFile(name: string, mimetype: string, bytes: Uint8Array): void;
   /** PCM from the remote, 16-bit little endian. */
   audio(rate: number, channels: number, pcm: Uint8Array): void;
+  /** Instructions for the owner's browser alone. */
+  toOwner(data: string): void;
+  /** The picture is drawn here (again), see `RemoteClient.drawHere`. */
+  drawn(): void;
 }
 
 /** The argv name a browser that lost video frames asks for a new picture with. */
@@ -77,6 +87,15 @@ export interface RemoteClient {
   clipboard(text: string): void;
   /** Extra instructions a user joining a running session needs. */
   joined?(): string;
+  /**
+   * On while someone besides the owner needs the picture: a viewer or a
+   * recording. Off, the owner's browser may draw it by itself.
+   */
+  drawHere?(on: boolean): void;
+  /** False while only the owner's browser has the picture. */
+  drawsHere?(): boolean;
+  /** The owner's browser answered on a stream this client opened. */
+  acked?(index: number, message: string, status: number): void;
   /** A named value a user sent with argv. */
   argument?(name: string, value: string): void;
   stop(): void;

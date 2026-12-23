@@ -5,9 +5,12 @@ import type { Duplex } from "node:stream";
 import { Status } from "../../protocol.js";
 import type { RdpClient as WasmRdpClient } from "../../wasm/engine.js";
 import type { PixelSource } from "../display.js";
+import { blobInstructions } from "../output.js";
+import { encode } from "../../protocol.js";
 import { screenTooLarge } from "../limits.js";
 import {
   dialHost,
+  H264_SETTING,
   type RemoteClient,
   type RemoteHost,
   type Settings,
@@ -21,6 +24,11 @@ import { gatewayOptions } from "./gateway/options.js";
 import { connectGateway } from "./gateway/tunnel.js";
 import { GatewayQuestionError } from "./gateway/certificate.js";
 import { GatewayError } from "./gateway/packets.js";
+
+/** Graphics commands for the browser, see rdp-graphics.ts there. */
+export const GRAPHICS_MIMETYPE = "video/x-termix-rdp-graphics";
+/** How long the server may take to start its graphics over. */
+const SWITCH_MS = 4000;
 
 type RdpEvent =
   | { k: "send"; data: Uint8Array }
@@ -38,6 +46,9 @@ type RdpEvent =
     }
   | { k: "connected"; w: number; h: number }
   | { k: "resize"; w: number; h: number }
+  | { k: "graphics"; h264: boolean; version: number }
+  | { k: "graphicsStuck" }
+  | { k: "video"; data: Uint8Array; frame?: number }
   | { k: "dirty"; x: number; y: number; w: number; h: number }
   | {
       k: "pointer";
@@ -300,6 +311,8 @@ export function rdpConfig(s: Settings, layoutId: number, drive: boolean) {
     remoteAppDir: s.get("remote-app-dir"),
     remoteAppArgs: s.get("remote-app-args"),
     lossy: !on(s, "force-lossless", false),
+    h264: s.has(H264_SETTING) && !on(s, "force-lossless", false),
+    plain: false,
   };
 }
 
@@ -386,6 +399,18 @@ export class RdpClient implements RemoteClient, PixelSource {
   /** Set after an old server broke off the handshake. */
   private legacyTls = false;
   private size = { width: 0, height: 0, dpi: 96 };
+  /** The owner's browser can draw the picture itself. */
+  private h264Allowed = false;
+  /** Someone else needs the picture too, so it is drawn here. */
+  private needed = false;
+  /** What the server was last asked for, and what it does. */
+  private h264Asked = false;
+  private h264 = false;
+  private graphicsUp = false;
+  /** False from a switch to the first pixels drawn here. */
+  private painted = true;
+  private videoStream: number | null = null;
+  private switchTimer: NodeJS.Timeout | null = null;
   width = 0;
   height = 0;
 
@@ -411,6 +436,7 @@ export class RdpClient implements RemoteClient, PixelSource {
               this.host.sendFile(name, "application/octet-stream", bytes),
       );
     }
+    this.h264Allowed = rdpConfig(s, 0, false).h264;
     this.connect();
     this.timer = setInterval(() => {
       if (!this.rdp || !this.connected) return;
@@ -437,6 +463,9 @@ export class RdpClient implements RemoteClient, PixelSource {
     config.width = this.size.width;
     config.height = this.size.height;
     config.scale = scaleFromDpi(this.size.dpi);
+    config.plain = !this.wantsH264;
+    this.h264Asked = this.wantsH264;
+    this.graphicsUp = false;
     const callbacks = {
       network: kerberosRequest,
       print: (bytes: Uint8Array) => {
@@ -684,6 +713,28 @@ export class RdpClient implements RemoteClient, PixelSource {
         break;
       case "dirty":
         display.damage({ x: event.x, y: event.y, w: event.w, h: event.h });
+        if (!this.painted) {
+          this.painted = true;
+          this.host.drawn();
+        }
+        break;
+      case "graphics":
+        this.graphicsMode(event.h264, event.version);
+        break;
+      case "graphicsStuck":
+        this.reconnect();
+        break;
+      case "video":
+        if (this.videoStream !== null) {
+          const length = Buffer.alloc(4);
+          length.writeUInt32LE(event.data.length);
+          this.host.toOwner(
+            blobInstructions(
+              this.videoStream,
+              Buffer.concat([length, event.data]),
+            ),
+          );
+        }
         break;
       case "pointer":
         display.setCursor({
@@ -732,6 +783,88 @@ export class RdpClient implements RemoteClient, PixelSource {
       default:
         break;
     }
+  }
+
+  private get wantsH264(): boolean {
+    return this.h264Allowed && !this.needed;
+  }
+
+  private graphicsMode(h264: boolean, version: number): void {
+    this.clearSwitch();
+    this.graphicsUp = true;
+    this.h264 = h264;
+    this.painted = false;
+    this.host.log("info", "RDP graphics", {
+      h264,
+      version: version.toString(16),
+    });
+    // The server forgot its surfaces, so the browser's player starts new too.
+    this.closeVideo();
+    if (h264) {
+      this.videoStream = this.host.out.openStream();
+      this.host.toOwner(
+        encode(
+          "video",
+          this.videoStream,
+          0,
+          `${GRAPHICS_MIMETYPE};mode=${this.host.settings.get(H264_SETTING)}`,
+        ),
+      );
+    }
+    if (this.h264Asked !== this.wantsH264) this.switchGraphics();
+  }
+
+  /** Asks the server to start its graphics over, in the mode wanted now. */
+  private switchGraphics(): void {
+    // Before the first answer there is nothing to switch, it follows then.
+    if (!this.rdp || !this.graphicsUp || this.stopped) return;
+    this.h264Asked = this.wantsH264;
+    this.clearSwitch();
+    this.switchTimer = setTimeout(() => {
+      this.host.log("warn", "The RDP server did not restart its graphics");
+      this.reconnect();
+    }, SWITCH_MS);
+    this.rdp.set_h264(this.h264Asked);
+    this.pump();
+  }
+
+  private clearSwitch(): void {
+    if (this.switchTimer) clearTimeout(this.switchTimer);
+    this.switchTimer = null;
+  }
+
+  private closeVideo(): void {
+    if (this.videoStream === null) return;
+    this.host.toOwner(encode("end", this.videoStream));
+    this.host.out.closeStream(this.videoStream);
+    this.videoStream = null;
+  }
+
+  drawHere(on: boolean): void {
+    if (this.needed === on) return;
+    this.needed = on;
+    if (this.h264Asked !== this.wantsH264) this.switchGraphics();
+  }
+
+  drawsHere(): boolean {
+    return !this.h264 && this.painted;
+  }
+
+  /** The browser drew a frame, lost its picture or can't play it at all. */
+  acked(index: number, message: string, status: number): void {
+    if (index !== this.videoStream) return;
+    if (status === Status.SUCCESS) {
+      // The player also says OK once, when it opens.
+      if (!/^\d+$/.test(message)) return;
+      this.rdp?.frame_done(Number(message));
+      this.pump();
+      return;
+    }
+    this.host.log("warn", "The browser could not play the RDP video", {
+      asked: message,
+    });
+    if (message !== "restart") this.h264Allowed = false;
+    this.switchGraphics();
   }
 
   png(x: number, y: number, w: number, h: number): Uint8Array {
@@ -826,6 +959,10 @@ export class RdpClient implements RemoteClient, PixelSource {
   private reconnect(): void {
     this.reconnecting = true;
     this.connected = false;
+    this.clearSwitch();
+    this.closeVideo();
+    this.h264 = false;
+    this.painted = false;
     this.rdp?.shutdown();
     this.pump();
     this.gateway?.abort();
@@ -868,6 +1005,7 @@ export class RdpClient implements RemoteClient, PixelSource {
     if (this.timer) clearInterval(this.timer);
     if (this.resizeTimer) clearTimeout(this.resizeTimer);
     if (this.holdTimer) clearTimeout(this.holdTimer);
+    this.clearSwitch();
     try {
       this.rdp?.shutdown();
       this.pump();

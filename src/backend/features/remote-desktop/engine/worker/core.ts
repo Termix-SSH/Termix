@@ -65,6 +65,10 @@ function diskFile(user: string, full: string): OutboundFile {
 const FILESYSTEM_OBJECT = 1;
 const BLOB_SIZE = 6048;
 const CLIPBOARD_LIMIT = 256 * 1024;
+/** How long a picture may take to come here from the owner's browser. */
+const SCREEN_WAIT_MS = 5000;
+/** The owner's browser gets the picture back this long after the last need. */
+const HAND_BACK_MS = 3000;
 
 /**
  * One remote desktop session inside its worker: the client for the
@@ -88,6 +92,10 @@ export class EngineCore implements RemoteHost {
   private stopped = false;
   private disableCopy = false;
   private disablePaste = false;
+  private recording = false;
+  /** Set while a screen was asked for that is not drawn here yet. */
+  private screenWait: NodeJS.Timeout | null = null;
+  private handBack: NodeJS.Timeout | null = null;
 
   constructor(
     private readonly port: Port,
@@ -113,15 +121,19 @@ export class EngineCore implements RemoteHost {
           this.leave(message.user);
           break;
         case "snapshot":
-          this.out.flush();
-          this.port.post({
-            t: "snapshot",
-            data: this.isReady
-              ? this.display.snapshot() +
-                this.audioInstruction() +
-                (this.client?.joined?.() ?? "")
-              : "",
-          });
+          if (this.isReady && this.client?.drawsHere?.() === false) {
+            this.screenWait ??= setTimeout(
+              () => this.sendScreen(),
+              SCREEN_WAIT_MS,
+            );
+            this.choosePicture();
+          } else {
+            this.sendScreen();
+          }
+          break;
+        case "recording":
+          this.recording = message.on;
+          this.choosePicture();
           break;
         case "refresh":
           this.client?.argument?.(REFRESH_ARGUMENT, "");
@@ -148,6 +160,36 @@ export class EngineCore implements RemoteHost {
         );
       }
     }
+  }
+
+  private sendScreen(): void {
+    if (this.screenWait) clearTimeout(this.screenWait);
+    this.screenWait = null;
+    this.out.flush();
+    this.port.post({
+      t: "snapshot",
+      data: this.isReady
+        ? this.display.snapshot() +
+          this.audioInstruction() +
+          (this.client?.joined?.() ?? "")
+        : "",
+    });
+    this.choosePicture();
+  }
+
+  /** Says who draws. Not back to the browser at once, a recording may follow. */
+  private choosePicture(): void {
+    if (this.handBack) clearTimeout(this.handBack);
+    this.handBack = null;
+    if (!this.client?.drawHere) return;
+    if (this.recording || this.users.size > 1 || this.screenWait) {
+      this.client.drawHere(true);
+      return;
+    }
+    this.handBack = setTimeout(
+      () => this.client?.drawHere?.(false),
+      HAND_BACK_MS,
+    );
   }
 
   /** Something no client caught, or the module aborted: nothing can go on. */
@@ -179,6 +221,7 @@ export class EngineCore implements RemoteHost {
       return;
     }
     this.client = factory(this);
+    if (this.recording) this.client.drawHere?.(true);
     this.client.start();
   }
 
@@ -188,6 +231,7 @@ export class EngineCore implements RemoteHost {
     if (owner) this.display.addUser(user);
     if (this.audioStream) this.out.to(user, this.audioInstruction());
     if (owner) this.owner = user;
+    this.choosePicture();
     if (this.isReady && !owner) {
       this.out.to(
         user,
@@ -202,6 +246,7 @@ export class EngineCore implements RemoteHost {
   private leave(user: string): void {
     this.users.delete(user);
     this.display.removeUser(user);
+    this.choosePicture();
     for (const [key, stream] of this.inbound) {
       if (stream.user === user) this.closeInbound(key);
     }
@@ -260,7 +305,11 @@ export class EngineCore implements RemoteHost {
         this.endInbound(user, args[0]);
         break;
       case "ack":
-        this.ack(user, Number(args[0]), Number(args[2]));
+        if (this.downloads.has(Number(args[0]))) {
+          this.ack(user, Number(args[0]), Number(args[2]));
+        } else if (user === this.owner) {
+          client?.acked?.(Number(args[0]), args[1] ?? "", Number(args[2]));
+        }
         break;
       default:
         break;
@@ -269,6 +318,9 @@ export class EngineCore implements RemoteHost {
 
   private stop(): void {
     this.stopped = true;
+    if (this.screenWait) this.sendScreen();
+    if (this.handBack) clearTimeout(this.handBack);
+    this.handBack = null;
     try {
       this.client?.stop();
     } catch {
@@ -386,6 +438,14 @@ export class EngineCore implements RemoteHost {
       this.audioLoggedAt = now;
       this.log("debug", "rdpsnd audio sent", { bytes: this.audioBytes });
     }
+  }
+
+  toOwner(data: string): void {
+    if (this.owner) this.out.to(this.owner, data);
+  }
+
+  drawn(): void {
+    if (this.screenWait) this.sendScreen();
   }
 
   // Streams the clients open

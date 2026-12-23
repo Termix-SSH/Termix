@@ -19,6 +19,8 @@ export type ToWorker =
   | { t: "snapshot" }
   /** Asks for a whole new picture, for a recording to seek to. */
   | { t: "refresh" }
+  /** Whether a recording runs, which needs a picture drawn in the worker. */
+  | { t: "recording"; on: boolean }
   | { t: "stop" };
 
 export type LogLevel = "debug" | "info" | "warn" | "error";

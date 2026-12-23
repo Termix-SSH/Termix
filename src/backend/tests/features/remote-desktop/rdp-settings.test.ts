@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildRdpSettings,
+  rdpGraphics,
   resolveRdpDomain,
 } from "../../../features/remote-desktop/rdp-settings.js";
 
@@ -50,5 +51,19 @@ describe("buildRdpSettings", () => {
   it("keeps the stored domain for saved authentication", () => {
     expect(resolveRdpDomain("direct", "EXAMPLE", "SAVED")).toBe("SAVED");
     expect(resolveRdpDomain("none", undefined, "SAVED")).toBe("SAVED");
+  });
+});
+
+describe("rdpGraphics", () => {
+  it.each([
+    [{ h264: true }, {}, { "termix-h264": "auto" }],
+    [{ h264: true }, { graphics: "auto" }, { "termix-h264": "auto" }],
+    [{ h264: true }, { graphics: "h264" }, { "termix-h264": "always" }],
+    [{ h264: true }, { graphics: "compatible" }, {}],
+    // The phone app and old browsers don't say they can.
+    [{}, { graphics: "h264" }, {}],
+    [{ h264: "true" }, { graphics: "h264" }, {}],
+  ])("%j with %j gives %j", (body, config, wanted) => {
+    expect(rdpGraphics(body, config)).toEqual(wanted);
   });
 });
