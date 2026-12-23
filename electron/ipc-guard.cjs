@@ -30,6 +30,7 @@ function refuse(message) {
  *   getMainWindow: () => import("electron").BrowserWindow | null,
  *   getPopouts?: () => Iterable<import("electron").BrowserWindow>,
  *   isAppUrl: (url: string) => boolean,
+ *   isLocked?: () => boolean,
  *   args?: Record<string, Validator>,
  *   log?: import("./types").Log,
  * }} deps
@@ -39,6 +40,7 @@ function createIpcGuard({
   getMainWindow,
   getPopouts = () => [],
   isAppUrl,
+  isLocked = () => false,
   args = {},
   log = () => {},
 }) {
@@ -81,6 +83,7 @@ function createIpcGuard({
       log(`[ipc] refused ${channel} from ${event?.senderFrame?.url ?? "?"}`);
       refuse("Not allowed");
     }
+    if (isLocked()) refuse("Termix is locked");
     if (!validate) return [];
     // A validator returns the full list of arguments the handler gets.
     const checked = validate(...input);
@@ -310,6 +313,14 @@ function tempIds(value) {
 const CSS_COLOR =
   /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%deg]+\)|[a-z]{3,20})$/i;
 
+/**
+ * @param {unknown} value
+ * @param {string} name
+ */
+function color(value, name) {
+  return string(value, { max: 64, pattern: CSS_COLOR, name });
+}
+
 /** @param {any} colors */
 function titleBarColors(colors) {
   if (!colors || typeof colors !== "object") return {};
@@ -407,6 +418,7 @@ module.exports = {
   validators: {
     bounds,
     clipboardText,
+    color,
     dialogOptions,
     plainObject,
     settingKey,

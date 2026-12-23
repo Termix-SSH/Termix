@@ -87,6 +87,17 @@ const electronAPI = {
         onState: (callback) => listen("desktop-update-state", callback),
       },
 
+  // The app lock: its settings, and locking by hand. Nothing here opens it.
+  appLock: {
+    get: () => ipcRenderer.invoke("app-lock:get"),
+    lock: () => ipcRenderer.invoke("app-lock:lock"),
+    setPin: (next, current) =>
+      ipcRenderer.invoke("app-lock:set-pin", next, current),
+    turnOff: (pin) => ipcRenderer.invoke("app-lock:turn-off", pin),
+    choose: (choices) => ipcRenderer.invoke("app-lock:choose", choices),
+    setLook: (look) => ipcRenderer.send("app-lock:look", look),
+  },
+
   removeAllListeners: (channel) => {
     ipcRenderer.removeAllListeners(channel);
   },

@@ -1,12 +1,35 @@
 // The argument check for every IPC channel that takes arguments. Each one
 // returns the list of arguments its handler gets.
 
+const { DELAYS } = require("./app-lock-store.cjs");
+const { appLockLook } = require("./app-lock-look.cjs");
 const { validators: v } = require("./ipc-guard.cjs");
 
 const UPDATE_MODES = new Set(["automatic", "prompt", "never"]);
 
+/** @param {unknown} value */
+const pin = (value) => v.string(value, { max: 64, name: "pin" });
+
+/** @param {any} choices */
+function lockChoices(choices) {
+  /** @type {Record<string, unknown>} */
+  const picked = {};
+  if (DELAYS.includes(choices?.delay)) picked.delay = choices.delay;
+  for (const key of ["onSleep", "biometrics"]) {
+    if (typeof choices?.[key] === "boolean") picked[key] = choices[key];
+  }
+  return picked;
+}
+
 /** @type {Record<string, (...args: any[]) => unknown[]>} */
 const IPC_ARGS = {
+  "app-lock:set-pin": (next, current) => [
+    pin(next),
+    current === undefined ? undefined : pin(current),
+  ],
+  "app-lock:turn-off": (current) => [pin(current)],
+  "app-lock:choose": (choices) => [lockChoices(choices)],
+  "app-lock:look": (look) => [appLockLook(look)],
   "embedded-view-open": (options) => [v.viewOpen(options)],
   "embedded-view-bounds": (id, bounds) => [v.viewId(id), v.bounds(bounds)],
   "embedded-view-visible": (id, visible) => [v.viewId(id), visible === true],

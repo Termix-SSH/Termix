@@ -34,6 +34,7 @@ const {
  * @property {import("./types").LinkQueue} links
  * @property {import("./types").AppTray} appTray
  * @property {import("./types").LocalShells} localShells
+ * @property {import("./types").AppLock} appLock
  * @property {() => import("./types").AppUpdater | null} getUpdater
  * @property {string} logFile
  * @property {import("./types").Log} log
@@ -387,6 +388,20 @@ function registerLocalShells({ electron, ipc, state, localShells }) {
   });
 }
 
+// Setting the app lock up. Opening it again is the lock window's own work
+// (app-lock-window.cjs), and the guard refuses all of these while locked.
+/** @param {IpcDeps} deps */
+function registerAppLock({ ipc, appLock }) {
+  ipc.handle("app-lock:get", () => appLock.settings());
+  ipc.handle("app-lock:lock", () => appLock.lock());
+  ipc.handle("app-lock:set-pin", (_event, next, current) =>
+    appLock.setPin(next, current),
+  );
+  ipc.handle("app-lock:turn-off", (_event, pin) => appLock.turnOff(pin));
+  ipc.handle("app-lock:choose", (_event, choices) => appLock.choose(choices));
+  ipc.on("app-lock:look", (_event, look) => appLock.setLook(look));
+}
+
 /** @param {IpcDeps} deps */
 function registerIpcHandlers(deps) {
   registerEmbeddedViews(deps);
@@ -396,6 +411,7 @@ function registerIpcHandlers(deps) {
   registerSettings(deps);
   registerFiles(deps);
   registerLocalShells(deps);
+  registerAppLock(deps);
 }
 
 module.exports = { registerIpcHandlers };

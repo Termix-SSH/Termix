@@ -60,11 +60,12 @@ function createLinkQueue() {
   const pending = [];
   /** @type {((link: import("./types").DeepLink) => void) | null} */
   let send = null;
+  let holding = false;
   return {
     /** @param {import("./types").DeepLink | null} link */
     push(link) {
       if (!link) return;
-      if (send) send(link);
+      if (send && !holding) send(link);
       else if (pending.length < 20) pending.push(link);
     },
     /** The renderer asks once it listens; it gets what came before. */
@@ -77,6 +78,14 @@ function createLinkQueue() {
     },
     detach() {
       send = null;
+    },
+    /** While the app is locked, links wait. */
+    hold() {
+      holding = true;
+    },
+    release() {
+      holding = false;
+      if (send) for (const link of pending.splice(0)) send(link);
     },
   };
 }

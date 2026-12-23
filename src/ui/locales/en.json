@@ -352,6 +352,28 @@
     "doneHint": "Your first host is in the host list.",
     "open": "Open Termix"
   },
+  "appLock": {
+    "screen": {
+      "title": "Termix is locked",
+      "intro": "Your sessions keep running.",
+      "pin": "PIN",
+      "unlock": "Unlock",
+      "wrong": "That PIN is not right.",
+      "wait": "Too many wrong tries. Try again in {{time}}.",
+      "touchId": "Use Touch ID",
+      "touchIdReason": "unlock the app",
+      "hello": "Use Windows Hello",
+      "helloFailed": "Windows Hello did not work. Use your PIN.",
+      "touchIdFailed": "Touch ID did not work. Use your PIN.",
+      "forgot": "Forgot PIN",
+      "startOverTitle": "Start over on this computer?",
+      "startOverText": "Nobody can read your PIN back. Termix can start empty instead, which ends your open sessions. What it has now moves to a folder named set-aside in its data folder, still locked. Hosts you sync with a server come back when you sign in again.",
+      "startOver": "Start over",
+      "cancel": "Cancel",
+      "startOverFailed": "Termix could not start over. Quit it and try again.",
+      "broken": "Termix can't read its lock on this computer. Unlock your system's keyring and start Termix again, or start over."
+    }
+  },
   "desktopTray": {
     "noticeTitle": "Termix is still running",
     "noticeBody": "Closing the window keeps Termix running in the tray. To quit, open the tray icon menu and pick Quit. You can turn this off in Settings."

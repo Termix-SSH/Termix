@@ -17,9 +17,7 @@ function collectLinks(app, state, argv = process.argv) {
     event.preventDefault();
     const link = deepLink.parseLink(url);
     if (link) links.push({ url: link, source: "os-scheme" });
-    if (state.mainWindow && !state.mainWindow.isDestroyed()) {
-      state.mainWindow.show();
-    }
+    showMainWindow(state);
   });
   return links;
 }

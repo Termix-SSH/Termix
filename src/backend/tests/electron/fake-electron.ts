@@ -18,6 +18,7 @@ export class FakeWindow extends EventEmitter {
   fullScreen = false;
   webContents = Object.assign(new EventEmitter(), {
     mainFrame: { url: "app://termix/index.html" },
+    closeDevTools: vi.fn(),
     session: {
       setPermissionRequestHandler: vi.fn(),
       setPermissionCheckHandler: vi.fn(),
@@ -39,12 +40,19 @@ export class FakeWindow extends EventEmitter {
   maximize = vi.fn();
   setMenuBarVisibility = vi.fn();
   setTitleBarOverlay = vi.fn();
+  setOpacity = vi.fn();
+  setFullScreen = vi.fn((on: boolean) => {
+    this.fullScreen = on;
+    this.emit("leave-full-screen");
+  });
   focus = vi.fn();
   destroy = vi.fn(() => {
     this.destroyed = true;
+    this.emit("closed");
   });
   show = vi.fn(() => {
     this.visible = true;
+    this.emit("show");
   });
   hide = vi.fn(() => {
     this.visible = false;
@@ -114,6 +122,7 @@ export function fakeElectron(options: { userData?: string } = {}) {
     getPath: (name: string) => (name === "userData" ? userData : os.tmpdir()),
     setPath: vi.fn(),
     quit: vi.fn(),
+    relaunch: vi.fn(),
     requestSingleInstanceLock: vi.fn(() => true),
     setAsDefaultProtocolClient: vi.fn(),
     setAppUserModelId: vi.fn(),
@@ -126,6 +135,9 @@ export function fakeElectron(options: { userData?: string } = {}) {
     whenReady: vi.fn(async () => {}),
   });
   const session = {
+    webRequest: { onBeforeRequest: vi.fn() },
+    setPermissionRequestHandler: vi.fn(),
+    setPermissionCheckHandler: vi.fn(),
     clearCache: vi.fn(async () => {}),
     clearCodeCaches: vi.fn(async () => {}),
     clearAuthCache: vi.fn(async () => {}),
@@ -199,6 +211,11 @@ export function fakeElectron(options: { userData?: string } = {}) {
         [...sealed.toString()].reverse().join(""),
       ),
     },
+    powerMonitor: new EventEmitter(),
+    systemPreferences: {
+      canPromptTouchID: vi.fn(() => false),
+      promptTouchID: vi.fn(async (_reason: string) => {}),
+    },
     utilityProcess: {
       fork: vi.fn(() => {
         const backend = new FakeBackend();
@@ -220,6 +237,13 @@ export function fakeState(patch: Record<string, unknown> = {}) {
     canOpenWindow: true,
     movingStorage: false,
     backendPort: 30001,
+    appLock: null as {
+      isLocked: () => boolean;
+      show: () => void;
+      toggle: () => void;
+      lock: () => void;
+      settings: () => { on: boolean };
+    } | null,
     ...patch,
   };
 }

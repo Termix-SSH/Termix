@@ -12,6 +12,7 @@ const {
   isOnlyInstance,
   registerLinkScheme,
 } = require("./app-links.cjs");
+const { createAppLock } = require("./app-lock.cjs");
 const { createAppMenu } = require("./app-menu.cjs");
 const appProtocol = require("./app-protocol.cjs");
 const { createAppTray } = require("./app-tray.cjs");
@@ -49,6 +50,7 @@ const {
 const { createRequestHeaders } = require("./request-headers.cjs");
 const { createSettingsFile } = require("./settings-file.cjs");
 const { createLocalShells } = require("./local-shells.cjs");
+const { LOCK_FILE, startOverIfAsked } = require("./start-over.cjs");
 const { applyStartupSwitches } = require("./startup-switches.cjs");
 const { migrateFileStorage } = require("./storage-migrate.cjs");
 const { createTempFileManager } = require("./temp-files.cjs");
@@ -79,7 +81,9 @@ const state = {
   canOpenWindow: false,
   movingStorage: false,
   backendPort: DEFAULT_PORT,
+  appLock: null,
 };
+const isLocked = () => state.appLock?.isLocked() === true;
 /** @type {import("./types").AppUpdater | null} */
 let updater = null;
 
@@ -136,6 +140,7 @@ const handleBackendRequest = createBackendRequests({
   isolatedWindows,
   embeddedViews,
   settingsFile,
+  isLocked,
   log,
 });
 const backend = createBackendService({
@@ -163,6 +168,9 @@ if (!isOnlyInstance(app, state, links)) {
   process.exit(0);
 }
 
+// Before anything opens its files, and only in the one running copy.
+startOverIfAsked(userData(), log);
+
 lockDownWebContents(app);
 
 const appTray = createAppTray({
@@ -172,7 +180,20 @@ const appTray = createAppTray({
   desktopSettings,
   log,
 });
-const createWindow = createMainWindow({
+const appLock = createAppLock({
+  electron,
+  state,
+  file: userData(LOCK_FILE),
+  dataDir: userData(),
+  appRoot,
+  desktopSettings,
+  links,
+  onTurned: appTray.updateMenu,
+  log,
+});
+state.appLock = appLock;
+appLock.watch();
+const openMainWindow = createMainWindow({
   electron,
   state,
   appRoot,
@@ -190,6 +211,8 @@ const createWindow = createMainWindow({
   onHidden: appTray.showNoticeOnce,
   log,
 });
+// While locked it opens after the PIN, so no page loads behind the lock.
+const createWindow = () => appLock.whenOpen(openMainWindow);
 const createMenu = createAppMenu({
   electron,
   state,
@@ -206,6 +229,7 @@ registerIpcHandlers({
     getMainWindow,
     getPopouts: () => state.popouts,
     isAppUrl: (url) => isOwnPageUrl(url, isDev),
+    isLocked,
     args: IPC_ARGS,
     log,
   }),
@@ -220,6 +244,7 @@ registerIpcHandlers({
   links,
   appTray,
   localShells,
+  appLock,
   getUpdater: () => updater,
   logFile,
   log,
@@ -297,6 +322,8 @@ void app.whenReady().then(async () => {
   }
 
   state.canOpenWindow = true;
+  appLock.holdRequests(pageSession);
+  appLock.start();
   createWindow();
   appTray.create();
   updater = startAppUpdater({

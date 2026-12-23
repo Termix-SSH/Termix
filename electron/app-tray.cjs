@@ -79,20 +79,10 @@ function createAppTray({
       const tray = new Tray(icon);
       state.tray = tray;
       tray.setToolTip("Termix");
-      tray.setContextMenu(
-        Menu.buildFromTemplate([
-          { label: "Show Window", click: () => showMainWindow(state) },
-          {
-            label: "Quit",
-            click: () => {
-              state.isQuitting = true;
-              quitApp(app, state.mainWindow);
-            },
-          },
-        ]),
-      );
+      setMenu();
       tray.on("click", () => {
-        if (state.mainWindow?.isVisible()) state.mainWindow.hide();
+        if (state.appLock?.isLocked()) state.appLock.toggle();
+        else if (state.mainWindow?.isVisible()) state.mainWindow.hide();
         else showMainWindow(state);
       });
       log("System tray created");
@@ -102,8 +92,29 @@ function createAppTray({
     }
   }
 
+  function setMenu() {
+    state.tray?.setContextMenu(
+      Menu.buildFromTemplate([
+        { label: "Show Window", click: () => showMainWindow(state) },
+        ...(state.appLock?.settings().on
+          ? [{ label: "Lock", click: () => void state.appLock?.lock() }]
+          : []),
+        {
+          label: "Quit",
+          click: () => {
+            state.isQuitting = true;
+            quitApp(app, state.mainWindow);
+          },
+        },
+      ]),
+    );
+  }
+
   return {
     create,
+
+    /** The menu has Lock in it only while the app lock is on. */
+    updateMenu: setMenu,
 
     /** @param {import("./types").MacTrayIcon} style */
     setMacIcon(style) {

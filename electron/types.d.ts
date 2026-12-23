@@ -1,6 +1,7 @@
 // Shared types of the desktop main process. Checked by tsconfig.electron.json,
 // never shipped.
 import type * as Electron from "electron";
+import type { DesktopLockLook } from "../src/types/desktop-bridge.js";
 
 /** The parts of Electron a module gets handed, so a test can stand in. */
 export type ElectronModule = typeof Electron;
@@ -25,6 +26,8 @@ export interface AppState {
    */
   movingStorage: boolean;
   backendPort: number;
+  /** Set when the app starts; every way to a window goes through it. */
+  appLock: AppLock | null;
 }
 
 export interface WindowPlace {
@@ -62,6 +65,62 @@ export interface BackendFailure {
 export interface DeepLink {
   url: string;
   source: "os-scheme" | "command-line";
+}
+
+export interface PinHash {
+  salt: string;
+  hash: string;
+}
+
+/** The key Windows Hello signs with, made in the lock window. */
+export interface HelloKey {
+  id: string;
+  publicKey: string;
+}
+
+/** What the app lock keeps, see app-lock-store.cjs. */
+export interface AppLockRecord {
+  pin: PinHash;
+  /** Minutes without input, 0 for never. */
+  delay: number;
+  /** Lock when the computer sleeps or its screen locks. */
+  onSleep: boolean;
+  /** Touch ID or Windows Hello next to the PIN. */
+  biometrics: boolean;
+  helloKey: HelloKey | null;
+  fails: number;
+  waitUntil: number;
+  look: AppLockLook | null;
+}
+
+export interface PinResult {
+  ok: boolean;
+  reason?: "wrong" | "wait" | "busy" | "broken" | "bad";
+  waitMs?: number;
+  createHello?: { challenge: string };
+}
+
+export type AppLockTexts = DesktopLockLook["texts"];
+export type AppLockColors = DesktopLockLook["colors"];
+export type AppLockLook = DesktopLockLook;
+
+export interface LockPageState {
+  look: AppLockLook;
+  broken: boolean;
+  waitMs: number;
+  touchId: boolean;
+  hello: boolean;
+}
+
+/** What electron/lock-page/preload.js gives the lock window's page. */
+export interface LockPageBridge {
+  state: () => Promise<LockPageState>;
+  pin: (pin: string) => Promise<PinResult>;
+  touchId: () => Promise<boolean>;
+  helloAsk: () => Promise<{ id: string; challenge: string } | null>;
+  helloUnlock: (answer: object) => Promise<boolean>;
+  helloCreated: (answer: object | null) => Promise<void>;
+  startOver: () => Promise<boolean>;
 }
 
 export interface TrayNoticeText {
@@ -126,6 +185,7 @@ export type LocalShells = ReturnType<
   typeof import("./local-shells.cjs").createLocalShells
 >;
 export type AppTray = ReturnType<typeof import("./app-tray.cjs").createAppTray>;
+export type AppLock = ReturnType<typeof import("./app-lock.cjs").createAppLock>;
 export type AppUpdater = ReturnType<
   typeof import("./auto-updater.cjs").createUpdater
 >;

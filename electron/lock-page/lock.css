@@ -1,0 +1,102 @@
+/* The Short form layout of the app, 400 wide. Colors come from the theme. */
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 44px 16px 16px;
+  background: var(--background);
+  color: var(--text);
+  font:
+    13px/1.5 system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+}
+.title-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 28px;
+  -webkit-app-region: drag;
+}
+main {
+  width: 100%;
+  max-width: 400px;
+}
+h1 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 600;
+}
+p {
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+}
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+form p {
+  margin: 0;
+  min-height: 20px;
+}
+label {
+  font-weight: 500;
+}
+input,
+button {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+}
+input:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+button:disabled,
+input:disabled {
+  opacity: 0.5;
+}
+.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.destructive {
+  color: var(--danger);
+}
+.plain {
+  width: auto;
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+.plain:hover {
+  color: var(--text);
+}
+.muted {
+  color: var(--muted);
+}
+.danger {
+  color: var(--danger);
+}
+.row {
+  display: flex;
+  gap: 8px;
+}

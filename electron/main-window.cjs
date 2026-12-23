@@ -110,10 +110,15 @@ function sendToPage(state, channel, value) {
 }
 
 /**
- * Brings the main window to the front. False when there is none.
- * @param {Pick<import("./types").AppState, "mainWindow">} state
+ * Brings the main window to the front, or the lock window while the app is
+ * locked. False when there is none.
+ * @param {Pick<import("./types").AppState, "mainWindow" | "appLock">} state
  */
 function showMainWindow(state) {
+  if (state.appLock?.isLocked()) {
+    state.appLock.show();
+    return true;
+  }
   const window = openWindow(state);
   if (!window) return false;
   if (window.isMinimized()) window.restore();

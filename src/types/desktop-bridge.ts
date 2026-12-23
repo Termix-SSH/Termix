@@ -132,6 +132,60 @@ export interface DesktopShellAdded {
   reason?: "cancelled" | "folder" | "limit";
 }
 
+/** The words and colors of the lock window, which has no page of ours in it. */
+export interface DesktopLockLook {
+  texts: {
+    title: string;
+    intro: string;
+    pin: string;
+    unlock: string;
+    wrong: string;
+    /** Holds {time}, filled in as it counts down. */
+    wait: string;
+    touchId: string;
+    /** macOS shows it after "Termix is trying to". */
+    touchIdReason: string;
+    touchIdFailed: string;
+    hello: string;
+    helloFailed: string;
+    forgot: string;
+    startOverTitle: string;
+    startOverText: string;
+    startOver: string;
+    startOverFailed: string;
+    cancel: string;
+    broken: string;
+  };
+  colors: {
+    background: string;
+    field: string;
+    text: string;
+    muted: string;
+    border: string;
+    accent: string;
+    accentText: string;
+    danger: string;
+  };
+}
+
+export interface DesktopLockSettings {
+  on: boolean;
+  /** Minutes without input before it locks, 0 for never. */
+  delay: number;
+  /** Lock when the computer sleeps or its screen locks. */
+  onSleep: boolean;
+  /** Touch ID or Windows Hello next to the PIN. */
+  biometrics: boolean;
+  /** Whether this Mac has Touch ID set up. */
+  touchId: boolean;
+}
+
+export interface DesktopPinResult {
+  ok: boolean;
+  reason?: "wrong" | "wait" | "busy" | "broken" | "bad";
+  waitMs?: number;
+}
+
 export interface DesktopBridge {
   isElectron: true;
   isDev: boolean;
@@ -229,6 +283,21 @@ export interface DesktopBridge {
     signIn: (id: string, username: string, password: string) => Promise<void>;
     /** A page asked for a login with HTTP auth. */
     onLogin: (callback: (id: string) => void) => () => void;
+  };
+
+  /** The app lock. The page sets it up and can lock, but never unlock. */
+  appLock: {
+    get: () => Promise<DesktopLockSettings>;
+    lock: () => Promise<boolean>;
+    /** Turns it on, or changes the PIN when `current` is right. */
+    setPin: (next: string, current?: string) => Promise<DesktopPinResult>;
+    turnOff: (pin: string) => Promise<DesktopPinResult>;
+    choose: (
+      choices: Partial<
+        Pick<DesktopLockSettings, "delay" | "onSleep" | "biometrics">
+      >,
+    ) => Promise<DesktopLockSettings>;
+    setLook: (look: DesktopLockLook) => void;
   };
 
   removeAllListeners: (channel: string) => void;

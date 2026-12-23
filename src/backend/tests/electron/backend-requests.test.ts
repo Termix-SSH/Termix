@@ -15,6 +15,7 @@ function harness() {
     isolatedWindows: { open: vi.fn(() => ({ opened: true })) },
     embeddedViews: { addGrant: vi.fn(() => ({ grant: "g" })) },
     settingsFile: { externalEditor: vi.fn(() => null) },
+    isLocked: vi.fn(() => false),
     log: vi.fn(),
   };
   const handle = createBackendRequests(deps);
@@ -35,6 +36,26 @@ function harness() {
 afterEach(() => linkedServer.setLinkedServer(null));
 
 describe("what the backend may ask of main", () => {
+  it("shows nothing while the app is locked, and still answers the rest", async () => {
+    const { ask, isLocked, isolatedWindows, electron } = harness();
+    isLocked.mockReturnValue(true);
+    for (const channel of [
+      "open-isolated-window",
+      "shell-show-item",
+      "shell-open-path",
+      "shell-open-editor",
+      "open-remote-desktop",
+    ]) {
+      expect(await ask(channel, { path: "/tmp/a" })).toEqual({
+        ok: false,
+        error: "Termix is locked",
+      });
+    }
+    expect(isolatedWindows.open).not.toHaveBeenCalled();
+    expect(electron.shell.openPath).not.toHaveBeenCalled();
+    expect((await ask("web-view-grant", {})).ok).toBe(true);
+  });
+
   it("passes windows and web view grants on", async () => {
     const { ask, isolatedWindows, embeddedViews } = harness();
     expect(await ask("open-isolated-window", { url: "x" })).toEqual({
