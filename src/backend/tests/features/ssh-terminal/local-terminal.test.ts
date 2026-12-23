@@ -81,7 +81,13 @@ describe("local terminal socket", () => {
       rows: 30,
       shell: undefined,
     });
-    expect(socket.messages()[0]).toMatchObject({ type: "started" });
+    const [shells, started] = socket.messages();
+    expect(started).toMatchObject({ type: "started" });
+    // The page gets ids and names, never a path.
+    expect(shells.type).toBe("shells");
+    for (const shell of shells.shells as object[]) {
+      expect(Object.keys(shell)).toEqual(["id", "name", "custom"]);
+    }
 
     pty.emitData("early");
     expect(socket.messages().some((m) => m.type === "data")).toBe(false);
@@ -168,7 +174,10 @@ describe("local terminal socket", () => {
     const { handler, connection, socket, spawn } = setup();
     spawn.mockRejectedValueOnce(new Error("no pty"));
     await handler.handleConnection(connection);
-    expect(socket.messages()[0]).toEqual({ type: "error", message: "no pty" });
+    expect(socket.messages().at(-1)).toEqual({
+      type: "error",
+      message: "no pty",
+    });
     expect(socket.closedWith).toBe(1011);
   });
 

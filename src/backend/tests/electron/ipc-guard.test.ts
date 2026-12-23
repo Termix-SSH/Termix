@@ -276,3 +276,14 @@ describe("the desktop app's IPC", () => {
     expect(sources).not.toContain("storage-blank.html");
   });
 });
+
+describe("local shell arguments", () => {
+  it("takes text only, and only an added shell's id", () => {
+    expect(IPC_ARGS["local-shells-add"]({ name: "a", path: "/x" })).toEqual([
+      { name: "a", args: "", cwd: "" },
+    ]);
+    expect(() => IPC_ARGS["local-shells-add"]({ args: ["-c"] })).toThrow();
+    expect(IPC_ARGS["local-shells-remove"]("user:ab-1")).toEqual(["user:ab-1"]);
+    expect(() => IPC_ARGS["local-shells-remove"]("default")).toThrow();
+  });
+});

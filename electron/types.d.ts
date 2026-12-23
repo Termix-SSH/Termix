@@ -122,6 +122,9 @@ export type BackendService = ReturnType<
 export type SettingsFile = ReturnType<
   typeof import("./settings-file.cjs").createSettingsFile
 >;
+export type LocalShells = ReturnType<
+  typeof import("./local-shells.cjs").createLocalShells
+>;
 export type AppTray = ReturnType<typeof import("./app-tray.cjs").createAppTray>;
 export type AppUpdater = ReturnType<
   typeof import("./auto-updater.cjs").createUpdater

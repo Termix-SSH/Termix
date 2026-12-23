@@ -3,6 +3,7 @@ import type {
   PluginLocalPty,
   PluginWebSocketConnection,
 } from "../../plugins/sdk/backend.js";
+import { listLocalShells } from "../../plugins/desktop-local/local-shells.js";
 import {
   recordSocketTerminal,
   setRecording,
@@ -34,7 +35,8 @@ function clampSize(value: unknown, min: number, max: number, fallback: number) {
  *
  * Client sends: {type:"ready"}, {type:"input",data}, {type:"resize",cols,rows},
  * {type:"set_recording",on}
- * Server sends: {type:"started",shell}, {type:"data",data}, {type:"exit",exitCode},
+ * Server sends: {type:"shells",shells}, {type:"started",shell},
+ * {type:"data",data}, {type:"exit",exitCode},
  * {type:"error",message,code?}, {type:"recording",active,required,cutShort?}
  */
 export function createLocalTerminalSocket(ctx: FeatureContext) {
@@ -70,6 +72,15 @@ export function createLocalTerminalSocket(ctx: FeatureContext) {
     const rows = clampSize(params.get("rows"), 1, 300, 24);
     const shell = params.get("shell") ?? undefined;
     const integration = params.get("integration") === "auto";
+    // What this machine can start, by id. Paths stay here.
+    send({
+      type: "shells",
+      shells: listLocalShells().map(({ id, name, custom }) => ({
+        id,
+        name,
+        custom: !!custom,
+      })),
+    });
 
     let recorder: TerminalRecorder | null = null;
     ws.on("close", (() => void recorder?.end()) as never);

@@ -50,6 +50,10 @@ function harness() {
     },
     links: { attach: vi.fn(), take: vi.fn(() => ["link"]) },
     appTray: { setNoticeText: vi.fn() },
+    localShells: {
+      add: vi.fn(async () => ({ id: "user:1" })),
+      remove: vi.fn(),
+    },
   };
   let updater: Record<string, unknown> | null = null;
   const log = vi.fn();
@@ -288,5 +292,16 @@ describe("files", () => {
     expect(startDrag).toHaveBeenLastCalledWith(
       expect.objectContaining({ file, files: [file] }),
     );
+  });
+});
+
+describe("local shells", () => {
+  it("adds through the window that asked and removes by id", async () => {
+    const { call, localShells } = harness();
+    const shell = { name: "Nu", args: "", cwd: "" };
+    expect(await call("local-shells-add", shell)).toEqual({ id: "user:1" });
+    expect(localShells.add).toHaveBeenCalledWith(expect.anything(), shell);
+    call("local-shells-remove", "user:1");
+    expect(localShells.remove).toHaveBeenCalledWith("user:1");
   });
 });

@@ -32,6 +32,7 @@ const {
  * @property {import("./types").TempFiles} tempFiles
  * @property {import("./types").LinkQueue} links
  * @property {import("./types").AppTray} appTray
+ * @property {import("./types").LocalShells} localShells
  * @property {() => import("./types").AppUpdater | null} getUpdater
  * @property {string} logFile
  * @property {import("./types").Log} log
@@ -355,6 +356,19 @@ function registerFiles({
   });
 }
 
+// Shells of the local terminal. Adding one asks on this computer, in main.
+/** @param {IpcDeps} deps */
+function registerLocalShells({ electron, ipc, state, localShells }) {
+  ipc.handle("local-shells-add", async (event, shell) => {
+    const window =
+      electron.BrowserWindow.fromWebContents(event.sender) ?? openWindow(state);
+    return window ? localShells.add(window, shell) : { reason: "cancelled" };
+  });
+  ipc.handle("local-shells-remove", (_event, id) => {
+    localShells.remove(id);
+  });
+}
+
 /** @param {IpcDeps} deps */
 function registerIpcHandlers(deps) {
   registerEmbeddedViews(deps);
@@ -363,6 +377,7 @@ function registerIpcHandlers(deps) {
   registerLogins(deps);
   registerSettings(deps);
   registerFiles(deps);
+  registerLocalShells(deps);
 }
 
 module.exports = { registerIpcHandlers };

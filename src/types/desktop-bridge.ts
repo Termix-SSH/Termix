@@ -126,6 +126,12 @@ export interface ProxySignInResult {
   error?: string;
 }
 
+/** An added shell's id, or why nothing was added. */
+export interface DesktopShellAdded {
+  id?: string;
+  reason?: "cancelled" | "folder" | "limit";
+}
+
 export interface DesktopBridge {
   isElectron: true;
   isDev: boolean;
@@ -197,6 +203,19 @@ export interface DesktopBridge {
   }) => Promise<DesktopActionResult>;
   /** Starts a native drag. Call it synchronously in dragstart. */
   startDragFiles: (tempIds: string[]) => void;
+
+  /**
+   * Shells of the local terminal that the user added. The program is picked
+   * and confirmed in the app's own dialogs, never named by the page.
+   */
+  localShells: {
+    add: (shell: {
+      name: string;
+      args: string;
+      cwd: string;
+    }) => Promise<DesktopShellAdded>;
+    remove: (id: string) => Promise<void>;
+  };
 
   /** Native web views placed over an element of the page. */
   embeddedView: {

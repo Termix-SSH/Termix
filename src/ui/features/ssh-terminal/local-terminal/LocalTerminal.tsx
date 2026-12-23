@@ -23,7 +23,6 @@ import {
 import { useTheme } from "@/components/theme-provider";
 import { RobustClipboardProvider } from "@/lib/clipboard-provider";
 import { copyToClipboard, readFromClipboard } from "@/lib/clipboard";
-import { ToolbarSelect } from "@/components/panel-layout";
 import {
   readRecording,
   recordControl,
@@ -57,14 +56,15 @@ import { createTerminalInputAccess } from "../terminal/terminal-input-access";
 import { CommandMarkMenu } from "../terminal/shell/CommandMarkMenu";
 import { commandJumpDirection } from "../terminal/shell/jump-key";
 import { useLocalShell } from "./use-local-shell";
+import { ShellPicker, type ShellChoice } from "./ShellPicker";
 import { wait } from "@/lib/wait";
 import { loadRendererAddons } from "../terminal/terminal-renderers";
 import { peekTerminalClientSettings } from "../terminal-settings";
 
 import { kit } from "@/components/kit-looks";
 import { layoutDragging, onLayoutDragEnd } from "@/lib/layout-drag";
-import { desktopBridge } from "@/lib/desktop-bridge";
 const INTEGRATION_WAIT_MS = 1_500;
+const SHELL_KEY = "termix_localShell";
 
 export function LocalTerminal({
   instanceId,
@@ -143,8 +143,15 @@ export function LocalTerminal({
   visibleRef.current = isVisible;
   const outputListeners = useRef(new Set<(data: string) => void>());
   const focusFrameRef = useRef<number | null>(null);
-  const [isWindows, setIsWindows] = useState(false);
-  const [shell, setShell] = useState<"default" | "wsl">("default");
+  // The last shell picked on this computer.
+  const [shell, setShell] = useState(
+    () => localStorage.getItem(SHELL_KEY) ?? "default",
+  );
+  const [shells, setShells] = useState<ShellChoice[]>([]);
+  const pickShell = useCallback((id: string) => {
+    localStorage.setItem(SHELL_KEY, id);
+    setShell(id);
+  }, []);
   const [recording, setRecording] = useState<SessionRecording | null>(null);
 
   useEffect(() => {
@@ -168,18 +175,6 @@ export function LocalTerminal({
     if (isFocusedPane) setActiveSession(sessionId);
     return unregister;
   }, [sessionId, label, terminal, sendFrame, isFocusedPane]);
-
-  useEffect(() => {
-    // A plugin frame has no electronAPI; the user agent says the same.
-    const electron = desktopBridge();
-    if (electron?.getPlatform) {
-      void electron
-        .getPlatform()
-        .then((platform) => setIsWindows(platform === "win32"));
-    } else {
-      setIsWindows(/Windows/i.test(navigator.userAgent));
-    }
-  }, []);
 
   // The same overlay slot as SSH terminals, so plugins that work at the
   // prompt (a command editor) work here too. There is no host and no
@@ -376,7 +371,9 @@ export function LocalTerminal({
           } catch {
             return;
           }
-          if (frame.type === "data" && typeof frame.data === "string") {
+          if (frame.type === "shells" && Array.isArray(frame.shells)) {
+            setShells(frame.shells as ShellChoice[]);
+          } else if (frame.type === "data" && typeof frame.data === "string") {
             terminal.write(frame.data);
             for (const listener of outputListeners.current)
               listener(frame.data);
@@ -469,19 +466,7 @@ export function LocalTerminal({
 
   return (
     <div className={`flex h-full w-full flex-col ${kit.content}`}>
-      {isWindows && (
-        <div className="flex h-tool-row items-center justify-end px-2">
-          <ToolbarSelect
-            value={shell}
-            label={t("terminal.localShell")}
-            onChange={setShell}
-            options={[
-              { value: "default", label: t("terminal.powershell") },
-              { value: "wsl", label: t("terminal.wsl") },
-            ]}
-          />
-        </div>
-      )}
+      <ShellPicker shells={shells} value={shell} onChange={pickShell} />
       <div className="relative min-h-0 flex-1">
         <div ref={xtermRef} className="h-full w-full" />
         <ComponentSlot

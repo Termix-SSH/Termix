@@ -48,6 +48,7 @@ const {
 } = require("./main-window.cjs");
 const { createRequestHeaders } = require("./request-headers.cjs");
 const { createSettingsFile } = require("./settings-file.cjs");
+const { createLocalShells } = require("./local-shells.cjs");
 const { applyStartupSwitches } = require("./startup-switches.cjs");
 const { migrateFileStorage } = require("./storage-migrate.cjs");
 const { createTempFileManager } = require("./temp-files.cjs");
@@ -116,6 +117,10 @@ const embeddedViews = createEmbeddedViews({
   log,
 });
 const settingsFile = createSettingsFile(userData());
+const localShells = createLocalShells({
+  dialog: electron.dialog,
+  dir: userData(),
+});
 const tempFiles = createTempFileManager({
   getTempRoot: () => path.join(app.getPath("temp"), "termix"),
   log,
@@ -214,6 +219,7 @@ registerIpcHandlers({
   tempFiles,
   links,
   appTray,
+  localShells,
   getUpdater: () => updater,
   logFile,
   log,

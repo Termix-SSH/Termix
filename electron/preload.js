@@ -121,6 +121,12 @@ const electronAPI = {
   startDragFiles: (tempIds) => ipcRenderer.send("start-drag-files", tempIds),
   cleanupTempFile: (tempId) => ipcRenderer.invoke("cleanup-temp-file", tempId),
 
+  // Shells the user added. Main asks for the program in its own dialog.
+  localShells: {
+    add: (shell) => ipcRenderer.invoke("local-shells-add", shell),
+    remove: (id) => ipcRenderer.invoke("local-shells-remove", id),
+  },
+
   // Native web views placed over an element of the page (WebContentsView).
   embeddedView: {
     open: (options) => ipcRenderer.invoke("embedded-view-open", options),

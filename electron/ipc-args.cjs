@@ -47,6 +47,16 @@ const IPC_ARGS = {
   "start-drag-to-desktop": (data) => [{ tempId: v.tempId(data?.tempId) }],
   "start-drag-files": (ids) => [v.tempIds(ids)],
   "cleanup-temp-file": (id) => [v.tempId(id)],
+  "local-shells-add": (shell) => [
+    {
+      name: v.string(shell?.name ?? "", { max: 40, name: "name" }),
+      args: v.string(shell?.args ?? "", { max: 2048, name: "args" }),
+      cwd: v.string(shell?.cwd ?? "", { max: 4096, name: "cwd" }),
+    },
+  ],
+  "local-shells-remove": (id) => [
+    v.string(id, { max: 64, pattern: /^user:[\w-]+$/, name: "id" }),
+  ],
 };
 
 module.exports = { IPC_ARGS };

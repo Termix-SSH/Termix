@@ -3376,6 +3376,17 @@
         "fileDropFolder": "Folders can't be uploaded. Drop the files in them instead",
         "fileTooLarge": "{{name}} is larger than 50 MB. Upload larger files with rz or a file manager",
         "localShell": "Local terminal shell",
+        "addShell": "Add a shell…",
+        "removeShell": "Remove this shell",
+        "addShellHint": "Termix then asks for the program on this computer and shows what it will run",
+        "shellName": "Name",
+        "shellNamePlaceholder": "Same as the program",
+        "shellArgs": "Arguments",
+        "shellFolder": "Start folder",
+        "shellFolderPlaceholder": "Home folder",
+        "chooseProgram": "Choose program…",
+        "shellFolderMissing": "That start folder does not exist",
+        "shellLimit": "Remove a shell first. There is room for 20",
         "localBackendUnreachable": "The local backend is not reachable",
         "processExited": "Process exited ({{code}})",
         "sharedAuthLoadFailed": "Could not load the shared SSH login",
@@ -3411,9 +3422,7 @@
         "sendFile": "Send file",
         "splitPane": "Split pane",
         "find": "Find",
-        "alt": "Alt",
-        "powershell": "PowerShell",
-        "wsl": "WSL"
+        "alt": "Alt"
       },
       "terminalToolbar": {
         "detachTmux": "Detach tmux",

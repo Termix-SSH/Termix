@@ -119,6 +119,7 @@
 - Color a host from its menu, or a folder in Edit folder, and the color shows on its hosts in the tree, the tab bar and the tool row
 - Group tabs from the tab menu and fold a group in the tab bar or the open sessions list
 - Move a connected terminal into its own window from the tab menu, and back, without reconnecting
+- Git Bash in the desktop local terminal on Windows, the shells from /etc/shells on macOS and Linux, and your own shells by program, arguments and start folder
 
 ### Changed
 
