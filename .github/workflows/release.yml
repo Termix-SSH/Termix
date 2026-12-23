@@ -661,6 +661,18 @@ jobs:
       DOCKERHUB_BUGATTIGUY527_TOKEN: ${{ secrets.DOCKERHUB_BUGATTIGUY527_TOKEN }}
       DOCKERHUB_TERMIXSSH_TOKEN: ${{ secrets.DOCKERHUB_TERMIXSSH_TOKEN }}
 
+  # A backup from the new image goes back onto an empty server. A dry run
+  # pushes no image, so it builds one.
+  restore-check:
+    needs: [prep, translate, merge-to-main, docker]
+    if: ${{ always() && needs.prep.result == 'success' && needs.docker.result == 'success' }}
+    uses: ./.github/workflows/restore-check.yml
+    permissions:
+      contents: read
+    with:
+      source_ref: ${{ needs.merge-to-main.outputs.build_ref || needs.translate.outputs.sha || needs.prep.outputs.sha }}
+      image: ${{ needs.docker.outputs.digest && format('ghcr.io/termix-ssh/termix@{0}', needs.docker.outputs.digest) || '' }}
+
   # The release starts as a draft so nobody sees it before every file is up.
   # Its tag is only made when it is published.
   create-draft:
@@ -1023,8 +1035,9 @@ jobs:
         flatpak,
         checksums,
         sign-sums,
+        restore-check,
       ]
-    if: ${{ always() && needs.prep.result == 'success' && needs.security-gate.result == 'success' && needs.checksums.result == 'success' && needs.sign-sums.result == 'success' && needs.docker.result == 'success' && needs.electron-release.result == 'success' && needs.flatpak.result == 'success' && (needs.create-draft.result == 'success' || (needs.create-draft.result == 'skipped' && needs.prep.outputs.mode == 'Dry run')) }}
+    if: ${{ always() && needs.prep.result == 'success' && needs.security-gate.result == 'success' && needs.checksums.result == 'success' && needs.sign-sums.result == 'success' && needs.docker.result == 'success' && needs.restore-check.result == 'success' && needs.electron-release.result == 'success' && needs.flatpak.result == 'success' && (needs.create-draft.result == 'success' || (needs.create-draft.result == 'skipped' && needs.prep.outputs.mode == 'Dry run')) }}
     runs-on: blacksmith-2vcpu-ubuntu-2404
     environment: build
     permissions:
