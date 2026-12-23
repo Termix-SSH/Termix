@@ -6,6 +6,7 @@ import {
 import type { FeatureContext } from "../types.js";
 import { logAndFail } from "../shared/responses.js";
 import { jumpChains } from "../../hosts/import/jump-chains.js";
+import { renderSshConfig } from "../../hosts/import/ssh-config-export.js";
 import type { ImportFile } from "./importers/types.js";
 
 const MAX_IMPORT_HOSTS = 100;
@@ -294,6 +295,76 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
       });
     } catch (error) {
       fail(ctx, res, error);
+    }
+  });
+
+  /**
+   * @openapi
+   * /plugin-api/import-export/ssh-config-export:
+   *   post:
+   *     summary: Export SSH hosts as an OpenSSH config
+   *     description: Writes the signed-in user's SSH hosts as an OpenSSH client config, with their jump hosts. Passwords are never included. Private keys come back as separate files only when includeKeys is set, only for keys the user may reveal, and that is written to the audit log.
+   *     tags:
+   *       - Import and Export
+   *     requestBody:
+   *       required: false
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               hostIds:
+   *                 type: array
+   *                 description: The hosts to write, all of them when left out. Their jump hosts are added.
+   *                 items:
+   *                   type: integer
+   *               includeKeys:
+   *                 type: boolean
+   *     responses:
+   *       200:
+   *         description: The config text, the key files and the number of hosts written.
+   *       400:
+   *         description: Invalid request body.
+   *       403:
+   *         description: Not allowed to export hosts.
+   *       500:
+   *         description: Export failed.
+   */
+  router.post("/ssh-config-export", async (req: Request, res: Response) => {
+    const { hostIds, includeKeys } = req.body ?? {};
+    if (
+      hostIds !== undefined &&
+      !(
+        Array.isArray(hostIds) &&
+        hostIds.every((id) => Number.isInteger(id) && id > 0)
+      )
+    ) {
+      return res.status(400).json({ error: "Invalid host ids" });
+    }
+    try {
+      // All hosts, since a chosen host can jump through any of them.
+      const exported = await ctx.hosts.exportMany();
+      const result = renderSshConfig(
+        exported.hosts as Record<string, unknown>[],
+        { hostIds, includeKeys: includeKeys === true },
+      );
+      if (result.keys.length) {
+        await ctx.audit.record({
+          action: "reveal_secret",
+          resourceType: "host",
+          resourceId: "all",
+          resourceName: "SSH config export",
+          details: JSON.stringify({
+            fields: ["key"],
+            hosts: result.keys.length,
+          }),
+          success: true,
+          request: req,
+        });
+      }
+      res.json(result);
+    } catch (error) {
+      fail(ctx, res, error, 500);
     }
   });
 

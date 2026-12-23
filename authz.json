@@ -4003,6 +4003,10 @@
       "access": "user",
       "permission": "import-export.use"
     },
+    "POST /plugin-api/import-export/ssh-config-export": {
+      "access": "user",
+      "permission": "import-export.use"
+    },
     "PUT /plugin-api/import-export/backup": {
       "access": "user",
       "permission": "import-export.use",

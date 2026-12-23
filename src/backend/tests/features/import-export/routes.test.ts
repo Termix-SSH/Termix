@@ -333,3 +333,52 @@ describe("app import", () => {
     expect(badFormat.status).toBe(400);
   });
 });
+
+describe("SSH config export", () => {
+  const hosts = [
+    {
+      exportId: 1,
+      connectionType: "ssh",
+      enableSsh: true,
+      name: "web",
+      ip: "10.0.0.1",
+      port: 22,
+      username: "root",
+      authType: "key",
+      key: "-----BEGIN OPENSSH PRIVATE KEY-----\nabc",
+    },
+  ];
+  const stub = () => {
+    vi.spyOn(mock.ctx.hosts, "exportMany").mockResolvedValue({ hosts });
+    return vi.spyOn(mock.ctx.audit, "record");
+  };
+
+  it("returns the config without keys and logs no reveal", async () => {
+    const audit = stub();
+    const result = await request("POST", "/ssh-config-export", {});
+    expect(result.status).toBe(200);
+    expect(result.body).toMatchObject({ count: 1, keys: [] });
+    expect(result.body.config).toContain("Host web");
+    expect(JSON.stringify(result.body)).not.toContain("PRIVATE KEY-----");
+    expect(audit).not.toHaveBeenCalled();
+  });
+
+  it("logs a reveal when key files go out", async () => {
+    const audit = stub();
+    const result = await request("POST", "/ssh-config-export", {
+      hostIds: [1],
+      includeKeys: true,
+    });
+    expect(result.body.keys).toHaveLength(1);
+    expect(audit).toHaveBeenCalledWith(
+      expect.objectContaining({ action: "reveal_secret", success: true }),
+    );
+  });
+
+  it("refuses bad host ids", async () => {
+    const result = await request("POST", "/ssh-config-export", {
+      hostIds: ["1"],
+    });
+    expect(result.status).toBe(400);
+  });
+});

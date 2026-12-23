@@ -192,6 +192,11 @@ const ALSO_AUDITED: Array<[string, string, string]> = [
     "reveal_secret",
   ],
   [
+    "POST /plugin-api/import-export/ssh-config-export",
+    "features/import-export/routes.ts",
+    "reveal_secret",
+  ],
+  [
     "POST /plugin-api/snippets/secrets/resolve",
     "features/snippets/secrets.ts",
     "snippets_secret_use",
