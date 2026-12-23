@@ -1,6 +1,7 @@
 /** Reads and writes the OpenSSH known_hosts format. Keys are blob hex. */
 import { createHmac } from "crypto";
 import ssh2 from "ssh2";
+import type { KnownHostsSkipReason as SkipReason } from "../../types/known-hosts.js";
 
 export const MAX_KNOWN_HOSTS_BYTES = 1024 * 1024;
 const MAX_LINE_LENGTH = 16 * 1024;
@@ -18,16 +19,6 @@ const KEY_TYPES = new Set([
   "ssh-rsa",
   "ssh-dss",
 ]);
-
-export type SkipReason =
-  | "too_long"
-  | "invalid"
-  | "bad_key"
-  | "unsupported_type"
-  | "cert_authority"
-  | "revoked"
-  | "pattern"
-  | "too_many";
 
 export interface KnownHostName {
   host: string;

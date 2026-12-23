@@ -9,6 +9,13 @@ import {
 } from "../database/repositories/factory.js";
 import { pluginEvents, TOPICS } from "../plugins/events.js";
 import { PermissionManager } from "../rbac/permission-manager.js";
+import type {
+  ForgetResult,
+  KnownHostImportPreview,
+  KnownHostImportResult,
+  KnownHostImportRow,
+  KnownHostRow,
+} from "../../types/known-hosts.js";
 import { sshPortOf } from "./defaults/core-columns.js";
 import { parseSharedSource } from "./host-normalizers.js";
 import { clearHostKeyMismatch } from "./host-key-verifier.js";
@@ -19,47 +26,9 @@ import {
   keyBlobType,
   isValidPublicKey,
   type KnownHostEntry,
-  type SkipReason,
 } from "./known-hosts-file.js";
 import { hostLock } from "./locks.js";
 import { buildSSHAlgorithms } from "./ssh-algorithms.js";
-
-export interface KnownHostRow {
-  hostId: number;
-  name: string;
-  address: string;
-  port: number;
-  keyType: string;
-  fingerprint: string;
-  firstSeen: string | null;
-  changedAt: string | null;
-  changedCount: number;
-  trustedBy: string | null;
-  canForget: boolean;
-  exportable: boolean;
-}
-
-export interface KnownHostImportRow {
-  hostId: number;
-  name: string;
-  address: string;
-  port: number;
-  status: "new" | "same" | "conflict";
-  keyType: string;
-  fingerprint: string;
-  storedKeyType: string | null;
-  storedFingerprint: string | null;
-  canImport: boolean;
-}
-
-export interface KnownHostImportPreview {
-  rows: KnownHostImportRow[];
-  skipped: Array<{ line: number; reason: SkipReason }>;
-  unmatched: number;
-  truncated: boolean;
-  /** Hosts whose saved key a @revoked line in the file names. */
-  revokedHosts: string[];
-}
 
 export interface KnownHostsActor {
   userId: string;
@@ -181,20 +150,15 @@ async function audit(
   });
 }
 
-export type ForgetRefusal = "not_found" | "forbidden" | "locked";
-
 export async function forgetHostKeys(
   actor: KnownHostsActor,
   hostIds: number[],
-): Promise<{
-  forgotten: number[];
-  refused: Array<{ hostId: number; reason: ForgetRefusal }>;
-}> {
+): Promise<ForgetResult> {
   const byId = new Map(
     (await visibleHosts(actor.userId)).map((host) => [host.id, host]),
   );
   const forgotten: number[] = [];
-  const refused: Array<{ hostId: number; reason: ForgetRefusal }> = [];
+  const refused: ForgetResult["refused"] = [];
 
   for (const hostId of new Set(hostIds)) {
     const host = byId.get(hostId);
@@ -293,7 +257,7 @@ export async function applyKnownHostsImport(
   actor: KnownHostsActor,
   content: string,
   replace: number[],
-): Promise<{ added: number; replaced: number; kept: number }> {
+): Promise<KnownHostImportResult> {
   const { chosen } = await readImport(actor.userId, content);
   const ticked = new Set(replace);
   const repository = createCurrentHostResolutionRepository();

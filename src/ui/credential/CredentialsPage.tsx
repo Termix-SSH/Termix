@@ -58,6 +58,8 @@ import { useUnsavedGuard } from "@/hosts/editor/HostEditPage";
 import type { Credential, Host } from "@/types/ui-types";
 import { CredentialForm } from "./CredentialForm";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { lazyPart } from "@/lib/lazy-part";
+import { KNOWN_HOSTS_PAGE } from "@/hosts/known-hosts/page-id";
 import {
   deployKeyCommand,
   filterCredentials,
@@ -69,6 +71,10 @@ type Editing = {
   forHost: Host | null;
   round: number;
 };
+
+const KnownHostsPage = lazyPart(() =>
+  import("@/hosts/known-hosts/KnownHostsPage").then((m) => m.KnownHostsPage),
+);
 
 declareActionSlot({
   id: "credentials.pages",
@@ -419,6 +425,10 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     },
   ];
 
+  if (pageId === KNOWN_HOSTS_PAGE) {
+    return <KnownHostsPage onBack={() => setPageId(null)} />;
+  }
+
   if (openPage) {
     const Page = openPage;
     return <Page onBack={() => setPageId(null)} />;
@@ -494,6 +504,9 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
             label={t("credentials.addCredential")}
             onClick={() => edit(null)}
           />
+          <Button onClick={() => setPageId(KNOWN_HOSTS_PAGE)}>
+            {t("knownHosts.title")}
+          </Button>
           {pages.map((page) => (
             <Button
               key={page.actionId}

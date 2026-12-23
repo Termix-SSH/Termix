@@ -1,4 +1,5 @@
 import { requestManage } from "@/manage/manage-requests";
+import { KNOWN_HOSTS_PAGE } from "@/hosts/known-hosts/page-id";
 import { activityTarget } from "@/lib/activity-types";
 import {
   getRecentActivity,
@@ -218,6 +219,13 @@ export function useFindSections(
         label: t("commandPalette.addCredential"),
         icon: KeyIcon,
         run: () => requestManage({ kind: "credential", credentialId: null }),
+      },
+      {
+        id: "known-hosts",
+        label: t("knownHosts.title"),
+        icon: KeyIcon,
+        run: () =>
+          requestManage({ kind: "credential-page", pageId: KNOWN_HOSTS_PAGE }),
       },
       {
         id: "settings",
