@@ -3,9 +3,9 @@ import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import { nanoid } from "nanoid";
 import { recentActivity } from "../../plugins/activity-provider.js";
-import { AuthManager } from "../../utils/auth-manager.js";
-import { authLogger } from "../../utils/logger.js";
-import { loginRateLimiter } from "../../utils/login-rate-limiter.js";
+import { AuthManager } from "../../auth/auth-manager.js";
+import { authLogger } from "../../logging/logger.js";
+import { loginRateLimiter } from "../../auth/login-rate-limiter.js";
 import {
   createCurrentCredentialRepository,
   createCurrentHostRepository,
@@ -82,10 +82,10 @@ export async function resetUserPassword(
   // refUser()) wipes it on this topic, since the user row itself survives.
   pluginEvents.emit(TOPICS.userDataWiped, { userId });
 
-  const { UserKeyManager } = await import("../../utils/user-keys.js");
+  const { UserKeyManager } = await import("../../crypto/user-keys.js");
   await UserKeyManager.getInstance().rotateUserDEK(userId);
   const { deleteLegacyWraps } =
-    await import("../../utils/crypto-migration/dek-migration.js");
+    await import("../../crypto/migration/dek-migration.js");
   await deleteLegacyWraps(userId);
   await authManager.logoutUser(userId);
 

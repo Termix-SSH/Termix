@@ -7,7 +7,7 @@ import type {
   PluginFetch,
   PluginFetchInit,
 } from "../../plugins/sdk/backend.js";
-import { readResponseTextLimited } from "../../utils/safe-outbound-fetch.js";
+import { readResponseTextLimited } from "../../network/safe-outbound-fetch.js";
 import { SourceError } from "../../hosts/sources/types.js";
 
 const TAILSCALE_API = "https://api.tailscale.com/api/v2";

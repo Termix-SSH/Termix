@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AuthManager } from "../../../utils/auth-manager.js";
+import type { AuthManager } from "../../../auth/auth-manager.js";
 
 const calls = vi.hoisted(() => ({
   userUpdates: [] as Array<[string, Record<string, unknown>]>,
@@ -50,7 +50,7 @@ vi.mock("../../../plugins/events.js", () => ({
   TOPICS: { userDataWiped: "user.data_wiped" },
 }));
 
-vi.mock("../../../utils/user-keys.js", () => ({
+vi.mock("../../../crypto/user-keys.js", () => ({
   UserKeyManager: {
     getInstance: () => ({
       rotateUserDEK: async (userId: string) => {
@@ -61,7 +61,7 @@ vi.mock("../../../utils/user-keys.js", () => ({
   },
 }));
 
-vi.mock("../../../utils/crypto-migration/dek-migration.js", () => ({
+vi.mock("../../../crypto/migration/dek-migration.js", () => ({
   deleteLegacyWraps: async (userId: string) => {
     calls.legacyWrapsDeletedFor.push(userId);
   },

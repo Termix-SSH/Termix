@@ -18,7 +18,7 @@ import { matchesWhen } from "../plugins/sdk/operations.js";
 import { loadOperationHost } from "./hosts.js";
 import type { ActorOrigin } from "../plugins/actor.js";
 import { hostStatus } from "../plugins/host-status-provider.js";
-import { PermissionManager } from "../utils/permission-manager.js";
+import { PermissionManager } from "../rbac/permission-manager.js";
 import { loadProbeTargets } from "../plugins/ctx-probe.js";
 
 type HostReadState =

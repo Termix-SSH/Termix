@@ -11,7 +11,7 @@ vi.mock("../../../database/repositories/factory.js", () => ({
     },
   }),
 }));
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   databaseLogger: { error: vi.fn() },
 }));
 import { registerHostTagRoutes } from "../../../database/routes/host-tag-routes.js";

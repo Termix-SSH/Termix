@@ -60,11 +60,11 @@ vi.mock("../../../database/routes/delete-user-data.js", () => ({
     h.users.delete(userId);
   },
 }));
-vi.mock("../../../utils/database-save-trigger.js", () => ({
+vi.mock("../../../database/database-save-trigger.js", () => ({
   DatabaseSaveTrigger: { forceSave: vi.fn(async () => {}) },
 }));
-vi.mock("../../../utils/auth-manager.js", () => ({ AuthManager: {} }));
-vi.mock("../../../utils/logger.js", () => {
+vi.mock("../../../auth/auth-manager.js", () => ({ AuthManager: {} }));
+vi.mock("../../../logging/logger.js", () => {
   const log = {
     info: vi.fn(),
     warn: vi.fn(),

@@ -7,7 +7,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { authLogger } from "../utils/logger.js";
+import { authLogger } from "../logging/logger.js";
 
 const RECOVERY_ACTOR = "server console";
 const POLL_MS = 5000;
@@ -86,7 +86,7 @@ async function audit(
   target: { id?: string; name?: string },
   details: Record<string, unknown>,
 ): Promise<void> {
-  const { logAudit } = await import("../utils/audit-logger.js");
+  const { logAudit } = await import("../audit/audit-logger.js");
   await logAudit({
     userId: null,
     username: RECOVERY_ACTOR,
@@ -112,7 +112,7 @@ async function runRecoveryRequest(
     return { ok: true, message: `${admins.length} admin(s)`, admins };
   }
 
-  const { AuthManager } = await import("../utils/auth-manager.js");
+  const { AuthManager } = await import("../auth/auth-manager.js");
 
   if (request.command === "reset-second-factor") {
     const user = await findUser(request.username);

@@ -4,17 +4,17 @@ import { promises as fs, readFileSync } from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { AutoSSLSetup } from "./tls/self-signed.js";
-import { DatabaseSaveTrigger } from "./utils/database-save-trigger.js";
-import { SystemCrypto } from "./utils/system-crypto.js";
+import { DatabaseSaveTrigger } from "./database/database-save-trigger.js";
+import { SystemCrypto } from "./crypto/system-crypto.js";
 import {
   systemLogger,
   versionLogger,
   setGlobalLogLevel,
-} from "./utils/logger.js";
-import { getTrustedProxyAuthConfig } from "./utils/trusted-proxy-auth.js";
+} from "./logging/logger.js";
+import { getTrustedProxyAuthConfig } from "./auth/trusted-proxy-auth.js";
 import { createShutdown, exitWithParent } from "./utils/shutdown.js";
 import { onParentMessage, sendToParent } from "./utils/parent-channel.js";
-import { installConsoleCapture } from "./utils/log-buffer.js";
+import { installConsoleCapture } from "./logging/log-buffer.js";
 
 installConsoleCapture();
 
@@ -119,7 +119,7 @@ function describeDatabaseHost(): string {
 async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
   const { createCurrentUserRepository, createCurrentRoleRepository } =
     await import("./database/repositories/factory.js");
-  const { AuthManager } = await import("./utils/auth-manager.js");
+  const { AuthManager } = await import("./auth/auth-manager.js");
   const crypto = await import("crypto");
 
   const userRepository = createCurrentUserRepository();
@@ -191,7 +191,7 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
 
     // The desktop app's fuses stop Node reading NODE_EXTRA_CA_CERTS itself.
     const { cachedExtraCaCertificates, trustExtraCertificates } =
-      await import("./utils/extra-ca.js");
+      await import("./network/extra-ca.js");
     if (!trustExtraCertificates(cachedExtraCaCertificates())) {
       if (process.env.NODE_EXTRA_CA_CERTS) {
         systemLogger.warn(
@@ -338,7 +338,7 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
     // plugin is disabled or gone, and PUT /rbac/roles/:id has to keep
     // accepting it.
     const { primeKnownPermissions } =
-      await import("./utils/known-permissions.js");
+      await import("./rbac/known-permissions.js");
     await primeKnownPermissions();
     // Plugins serve their routes under /plugin-api/<id>/ and /plugin-ws/<id>/
     // through ctx on activate, and start their own schedulers there, so
@@ -383,7 +383,7 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
       startAdminAlerts();
       const { startMemoryWatch } = await import("./plugins/sandbox/memory.js");
       startMemoryWatch();
-      const { startAuditChainChecks } = await import("./utils/audit-chain.js");
+      const { startAuditChainChecks } = await import("./audit/audit-chain.js");
       startAuditChainChecks();
       const { startAdminHolds } = await import("./auth/admin-holds.js");
       startAdminHolds();

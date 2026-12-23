@@ -7,7 +7,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { sshCredentials, sshCredentialUsage } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
-import { DataCrypto, splitSecrets } from "../../utils/data-crypto.js";
+import { DataCrypto, splitSecrets } from "../../crypto/data-crypto.js";
 import { rowsAffected } from "./mutation-result.js";
 import {
   deleteReturning,

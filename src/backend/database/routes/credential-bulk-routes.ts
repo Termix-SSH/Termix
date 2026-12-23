@@ -1,6 +1,6 @@
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { Request, RequestHandler, Response, Router } from "express";
-import { authLogger } from "../../utils/logger.js";
+import { authLogger } from "../../logging/logger.js";
 import { createCurrentCredentialRepository } from "../repositories/factory.js";
 
 export function registerCredentialBulkRoutes(

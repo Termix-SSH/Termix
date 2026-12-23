@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({ linked: false }));
 vi.mock("../../../plugins/manage.js", () => ({
   isLinkedDesktop: async () => mocks.linked,
 }));
-vi.mock("../../../utils/user-keys.js", () => {
+vi.mock("../../../crypto/user-keys.js", () => {
   const key = Buffer.alloc(32, 7);
   return {
     UserKeyManager: {
@@ -21,7 +21,7 @@ vi.mock("../../../utils/user-keys.js", () => {
   };
 });
 
-const { DataCrypto } = await import("../../../utils/data-crypto.js");
+const { DataCrypto } = await import("../../../crypto/data-crypto.js");
 DataCrypto.initialize();
 const { reconcile } = await import("../../../hosts/sources/reconcile.js");
 const { adoptAccounts, splitKeys } =

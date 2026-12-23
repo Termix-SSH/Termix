@@ -20,7 +20,7 @@ vi.mock("../../database/db/index.js", () => ({
   getDb: () => state.db!.drizzle,
   getSqlite: () => null,
 }));
-vi.mock("../../utils/database-save-trigger.js", () => ({
+vi.mock("../../database/database-save-trigger.js", () => ({
   DatabaseSaveTrigger: {
     triggerSave: vi.fn(),
     forceSave: vi.fn(async () => {}),

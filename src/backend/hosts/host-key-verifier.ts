@@ -1,7 +1,7 @@
 import { pluginEvents, TOPICS } from "../plugins/events.js";
 import type { WebSocket } from "ws";
 import { createCurrentHostResolutionRepository } from "../database/repositories/factory.js";
-import { sshLogger } from "../utils/logger.js";
+import { sshLogger } from "../logging/logger.js";
 import {
   HOST_KEY_MESSAGES,
   hostKeyTrustOnFirstUse,
@@ -440,7 +440,7 @@ export class SSHHostKeyVerifier {
     fingerprint: string,
   ): Promise<void> {
     try {
-      const audit = await import("../utils/audit-logger.js");
+      const audit = await import("../audit/audit-logger.js");
       const username = await audit.getAuditUsername(userId).catch(() => userId);
       await audit.logAudit({
         userId,

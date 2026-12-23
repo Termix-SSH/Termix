@@ -10,8 +10,8 @@ import type {
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
 import { assertCapability, capabilityRefused } from "./permissions.js";
 import type { DisposableBag } from "./disposables.js";
-import { onAuditEntry } from "../utils/audit-hooks.js";
-import { auditEntry } from "../utils/audit-entry.js";
+import { onAuditEntry } from "../audit/audit-hooks.js";
+import { auditEntry } from "../audit/audit-entry.js";
 
 type AuditFn = (
   action: string,
@@ -103,12 +103,12 @@ export function createPluginAuditReader(
       status: async () => {
         await require("audit_chain_status");
         const { lastAuditChainResult } =
-          await import("../utils/audit-chain.js");
+          await import("../audit/audit-chain.js");
         return lastAuditChainResult();
       },
       verify: async () => {
         await require("audit_chain_verify");
-        const { runAuditChainCheck } = await import("../utils/audit-chain.js");
+        const { runAuditChainCheck } = await import("../audit/audit-chain.js");
         const result = await runAuditChainCheck();
         await audit("audit_chain_verify", "checked the audit log chain", {
           success: true,
@@ -126,7 +126,7 @@ export function createPluginAuditReader(
         ) {
           throw new Error("A head needs a whole number id and a sha256 hash");
         }
-        const { checkSavedHead } = await import("../utils/audit-chain.js");
+        const { checkSavedHead } = await import("../audit/audit-chain.js");
         const result = await checkSavedHead({ id: head.id, hash: head.hash });
         await audit(
           "audit_chain_check_head",

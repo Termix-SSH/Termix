@@ -17,7 +17,7 @@ import path from "node:path";
 import { PluginLoader } from "../../plugins/loader.js";
 import { createFixturePlugin } from "./fixture-plugin.js";
 
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   pluginLogger: {
     debug: vi.fn(),
     info: vi.fn(),

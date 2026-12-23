@@ -5,7 +5,7 @@ import {
 import {
   isAcceptableUsername,
   USERNAME_RULE_ERROR,
-} from "../../utils/username.js";
+} from "../../users/username.js";
 import {
   CREDENTIAL_STORAGE_SETTING,
   credentialStorageAllowed,
@@ -19,10 +19,10 @@ import express, {
 } from "express";
 import bcrypt from "bcryptjs";
 import { nanoid } from "nanoid";
-import { authLogger } from "../../utils/logger.js";
-import { AuthManager } from "../../utils/auth-manager.js";
-import { DatabaseSaveTrigger } from "../../utils/database-save-trigger.js";
-import { parseUserAgent } from "../../utils/user-agent-parser.js";
+import { authLogger } from "../../logging/logger.js";
+import { AuthManager } from "../../auth/auth-manager.js";
+import { DatabaseSaveTrigger } from "../database-save-trigger.js";
+import { parseUserAgent } from "../../auth/user-agent-parser.js";
 import { deleteUserAndRelatedData } from "./delete-user-data.js";
 import {
   desktopAutoSessionRefusal,
@@ -33,7 +33,7 @@ import {
 import {
   PermissionManager,
   isActiveAdmin,
-} from "../../utils/permission-manager.js";
+} from "../../rbac/permission-manager.js";
 import { registerUserApiKeyRoutes } from "./user-api-key-routes.js";
 import { registerBrandingRoutes } from "./branding-routes.js";
 import { registerUserSettingsRoutes } from "./user-settings-routes.js";
@@ -55,7 +55,7 @@ import {
   auditSettingChange,
   logAudit,
   getRequestMeta,
-} from "../../utils/audit-logger.js";
+} from "../../audit/audit-logger.js";
 import {
   createCurrentSettingsRepository,
   getCurrentSettingValue,
@@ -73,7 +73,7 @@ import {
   isTrustedProxyAddress,
   isTrustedProxyAuthEnabled,
   resolveTrustedProxyRoles,
-} from "../../utils/trusted-proxy-auth.js";
+} from "../../auth/trusted-proxy-auth.js";
 
 import { getPasswordLoginStatus } from "../../auth/core-auth.js";
 import {

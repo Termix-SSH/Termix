@@ -9,7 +9,7 @@ import express, {
   type Response,
   type Router,
 } from "express";
-import { databaseLogger } from "../../utils/logger.js";
+import { databaseLogger } from "../../logging/logger.js";
 import {
   MAX_OFFLINE_BYTES,
   OFFLINE_FILE_NAME,

@@ -1,9 +1,9 @@
 import { getErrorMessage } from "../../utils/error-message.js";
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { RequestHandler, Router } from "express";
-import { isActiveAdmin } from "../../utils/permission-manager.js";
-import { authLogger } from "../../utils/logger.js";
-import { logAudit, getRequestMeta } from "../../utils/audit-logger.js";
+import { isActiveAdmin } from "../../rbac/permission-manager.js";
+import { authLogger } from "../../logging/logger.js";
+import { logAudit, getRequestMeta } from "../../audit/audit-logger.js";
 import { createCurrentUserRepository } from "../repositories/factory.js";
 import type { UserRecord } from "../repositories/user-repository.js";
 import { TlsValidationError } from "../../tls/certificate.js";

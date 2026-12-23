@@ -17,11 +17,11 @@ const state = vi.hoisted(() => ({
   cancel: vi.fn(async () => true),
 }));
 
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   databaseLogger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
   pluginLogger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() },
 }));
-vi.mock("../../../utils/auth-manager.js", () => ({
+vi.mock("../../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       createAuthMiddleware:
@@ -41,7 +41,7 @@ vi.mock("../../../utils/auth-manager.js", () => ({
     }),
   },
 }));
-vi.mock("../../../utils/permission-manager.js", () => ({
+vi.mock("../../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       hasPermission: async () => state.viewAll,

@@ -20,7 +20,7 @@ const state = vi.hoisted(() => ({
   deleted: [] as string[],
 }));
 
-vi.mock("../../../utils/logger.js", () => {
+vi.mock("../../../logging/logger.js", () => {
   const log = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() };
   return { pluginLogger: log };
 });

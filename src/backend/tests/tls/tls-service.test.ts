@@ -17,7 +17,7 @@ const nginx = vi.hoisted(() => ({
   reload: vi.fn(() => ({ applied: true, message: "nginx reloaded" })),
 }));
 
-vi.mock("../../utils/logger.js", () => {
+vi.mock("../../logging/logger.js", () => {
   const logger = {
     info: vi.fn(),
     warn: vi.fn(),

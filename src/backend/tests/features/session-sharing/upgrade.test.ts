@@ -9,13 +9,13 @@ import {
 } from "../../fixtures/feature-harness.js";
 import { core } from "./fake-core.js";
 
-vi.mock("../../../utils/system-crypto.js", () =>
+vi.mock("../../../crypto/system-crypto.js", () =>
   import("../../fixtures/feature-harness.js").then((m) => m.mockSystemCrypto),
 );
 vi.mock("../../../database/repositories/factory.js", () =>
   import("./fake-core.js").then((m) => m.repositoryFactory),
 );
-vi.mock("../../../utils/audit-logger.js", () =>
+vi.mock("../../../audit/audit-logger.js", () =>
   import("./fake-core.js").then((m) => m.auditLogger),
 );
 vi.mock("../../../plugins/service-registry.js", () =>

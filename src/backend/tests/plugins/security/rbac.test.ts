@@ -22,7 +22,7 @@ vi.mock("../../../upgrade/boot-migrations.js", () => ({
   runPluginDataMigrations: async () => {},
 }));
 
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   pluginLogger: {
     debug: vi.fn(),
     info: vi.fn(),
@@ -43,12 +43,12 @@ vi.mock("../../../utils/logger.js", () => ({
   },
 }));
 
-vi.mock("../../../utils/audit-logger.js", () => ({
+vi.mock("../../../audit/audit-logger.js", () => ({
   logAudit: vi.fn(async () => {}),
   getAuditUsername: vi.fn(async (userId: string) => `user:${userId}`),
 }));
 
-vi.mock("../../../utils/permission-manager.js", () => ({
+vi.mock("../../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       hasPermission: async () => true,
@@ -113,7 +113,7 @@ vi.mock("../../../database/repositories/factory.js", () => ({
 const { PluginLoader } = await import("../../../plugins/loader.js");
 const { createFixturePlugin } = await import("../fixture-plugin.js");
 const { registerPluginPermissions, resetPermissionCatalog, isValidPermission } =
-  await import("../../../utils/permission-catalog.js");
+  await import("../../../rbac/permission-catalog.js");
 const { resolvePermission } = await import("../../../plugins/rbac.js");
 const { parseManifest } = await import("../../../plugins/manifest.js");
 

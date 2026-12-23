@@ -5,7 +5,7 @@ import {
   sharedLoginWithheld,
 } from "../../sync/withheld-login.js";
 import type { WebSocket } from "ws";
-import { buildSSHAlgorithms } from "../../utils/ssh-algorithms.js";
+import { buildSSHAlgorithms } from "../ssh-algorithms.js";
 import { SSHHostKeyVerifier } from "../host-key-verifier.js";
 import { resolveSshKeepalive } from "../ssh-keepalive.js";
 import {

@@ -71,7 +71,7 @@ vi.mock("../../plugins/actor.js", () => ({
   getActor: () => h.actor,
   getActorTrail: () => ({ apiKeyGrant: h.grant }),
 }));
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       canAccessHost: async () => h.access,
@@ -220,7 +220,7 @@ vi.mock("../../database/routes/host-plugin-settings.js", () => ({
     h.importRows.push({ hostId, row: { [manifest.id]: values } });
   },
 }));
-vi.mock("../../utils/shared-host-secrets-manager.js", () => ({
+vi.mock("../../rbac/shared-host-secrets-manager.js", () => ({
   SharedHostSecretsManager: {
     getInstance: () => ({
       snapshotForUser: async () => {},

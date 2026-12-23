@@ -6,7 +6,7 @@ const net = vi.hoisted(() => ({
   outbound: vi.fn<(url: string) => Promise<Response>>(),
 }));
 
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   pluginLogger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
 vi.mock("../../plugins/registry-index.js", () => ({
@@ -17,7 +17,7 @@ vi.mock("../../plugins/registry-index.js", () => ({
     return body;
   },
 }));
-vi.mock("../../utils/safe-outbound-fetch.js", () => ({
+vi.mock("../../network/safe-outbound-fetch.js", () => ({
   safeOutboundFetch: net.outbound,
 }));
 

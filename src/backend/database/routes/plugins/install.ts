@@ -2,7 +2,7 @@
 
 import type { AuthenticatedRequest } from "../../../../types/index.js";
 import { type Request, type Response, type Router } from "express";
-import { databaseLogger } from "../../../utils/logger.js";
+import { databaseLogger } from "../../../logging/logger.js";
 import { parsePluginChannel } from "../../../plugins/registry-index.js";
 import {
   authenticateJWT,

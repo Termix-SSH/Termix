@@ -1,4 +1,4 @@
-import { authLogger } from "../../utils/logger.js";
+import { authLogger } from "../../logging/logger.js";
 import { recentActivity } from "../../plugins/activity-provider.js";
 import {
   createCurrentApiKeyRepository,
@@ -34,7 +34,7 @@ export async function deleteUserAndRelatedData(
     // change owner instead of disappearing with the account.
     if (options.successorUserId) {
       const { transferOwnership } =
-        await import("../../utils/transfer-ownership.js");
+        await import("../../users/transfer-ownership.js");
       await transferOwnership(userId, options.successorUserId);
     }
 

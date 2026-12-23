@@ -9,8 +9,8 @@
 
 import type { SyncRow } from "../../plugins/sdk/backend.js";
 import { getEntity, rowSyncs } from "../../plugins/sync-registry.js";
-import { PermissionManager } from "../../utils/permission-manager.js";
-import { syncLogger } from "../../utils/logger.js";
+import { PermissionManager } from "../../rbac/permission-manager.js";
+import { syncLogger } from "../../logging/logger.js";
 import {
   hasHostLocks,
   hostLock,

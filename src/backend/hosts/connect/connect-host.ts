@@ -121,7 +121,7 @@ export async function resolveConnectHost(
   if (!host) {
     // A shared host with no login for this user also resolves to null.
     const { PermissionManager } =
-      await import("../../utils/permission-manager.js");
+      await import("../../rbac/permission-manager.js");
     const access = await PermissionManager.getInstance().canAccessHost(
       userId,
       target,

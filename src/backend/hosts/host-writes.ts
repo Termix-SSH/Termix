@@ -24,7 +24,7 @@ import type { AuditCall } from "../plugins/audit-calls.js";
 import { pluginEvents, TOPICS } from "../plugins/events.js";
 import { hostStatus } from "../plugins/host-status-provider.js";
 import { hostTerminalExport } from "../database/routes/host-normalizers.js";
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import { assertHostsUnlocked, assertManualCreateAllowed } from "./locks.js";
 import { parseSshOptions } from "./ssh-options.js";
 
@@ -343,7 +343,7 @@ async function grantHostShare(
   });
 
   const { SharedHostSecretsManager } =
-    await import("../utils/shared-host-secrets-manager.js");
+    await import("../rbac/shared-host-secrets-manager.js");
   const secretsManager = SharedHostSecretsManager.getInstance();
   try {
     if (target.type === "user") {
@@ -606,7 +606,7 @@ export function createHostWrites(owner: { id: string; audit: AuditCall }) {
         assertHostsUnlocked([hostId], pluginId);
         const userId = actingUser();
         const { PermissionManager } =
-          await import("../utils/permission-manager.js");
+          await import("../rbac/permission-manager.js");
         if (
           !(await PermissionManager.getInstance().hasPermission(
             userId,
@@ -660,7 +660,7 @@ export function createHostWrites(owner: { id: string; audit: AuditCall }) {
 
       const userId = actingUser();
       const { PermissionManager } =
-        await import("../utils/permission-manager.js");
+        await import("../rbac/permission-manager.js");
       const access = await PermissionManager.getInstance().canAccessHost(
         userId,
         hostId,

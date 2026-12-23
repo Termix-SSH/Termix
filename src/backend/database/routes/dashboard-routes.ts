@@ -1,8 +1,8 @@
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import express, { type Request, type Response } from "express";
-import { dashboardLogger } from "../../utils/logger.js";
-import { AuthManager } from "../../utils/auth-manager.js";
-import { DataCrypto } from "../../utils/data-crypto.js";
+import { dashboardLogger } from "../../logging/logger.js";
+import { AuthManager } from "../../auth/auth-manager.js";
+import { DataCrypto } from "../../crypto/data-crypto.js";
 import { recentActivity } from "../../plugins/activity-provider.js";
 
 const router = express.Router();

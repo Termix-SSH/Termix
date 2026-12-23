@@ -3,7 +3,7 @@ import type { AddressInfo } from "node:net";
 import express from "express";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../utils/auth-manager.js", () => ({
+vi.mock("../../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       createAuthMiddleware:

@@ -16,7 +16,7 @@ const canManage = (grants: Grant[], userId: string) =>
   userId === "owner" ||
   grants.some((g) => g.userId === userId && g.permissionLevel === "manage");
 
-vi.mock("../../../utils/auth-manager.js", () => ({
+vi.mock("../../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       createAuthMiddleware: () => vi.fn(),
@@ -25,7 +25,7 @@ vi.mock("../../../utils/auth-manager.js", () => ({
   },
 }));
 
-vi.mock("../../../utils/permission-manager.js", () => ({
+vi.mock("../../../rbac/permission-manager.js", () => ({
   SHARE_PERMISSION_LEVELS: ["connect", "view", "edit", "manage"],
   PermissionManager: {
     getInstance: () => ({

@@ -18,10 +18,10 @@ vi.mock("../../../database/repositories/factory.js", async () => ({
       ["kv:own", "secrets:own"].map((capability) => ({ capability })),
   }),
 }));
-vi.mock("../../../utils/system-crypto.js", () =>
+vi.mock("../../../crypto/system-crypto.js", () =>
   import("../../fixtures/feature-harness.js").then((m) => m.mockSystemCrypto),
 );
-vi.mock("../../../utils/permission-manager.js", () => ({
+vi.mock("../../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       hasPermission: async (userId: string, permission: string) =>

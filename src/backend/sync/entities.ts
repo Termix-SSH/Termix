@@ -19,12 +19,12 @@ import {
   listEntities,
   registerEntity,
 } from "../plugins/sync-registry.js";
-import { FieldCrypto } from "../utils/field-crypto.js";
+import { FieldCrypto } from "../crypto/field-crypto.js";
 import {
   findHostProtocol,
   secretFieldKeys,
 } from "../hosts/protocol-auth/registry.js";
-import { syncLogger } from "../utils/logger.js";
+import { syncLogger } from "../logging/logger.js";
 import { getPluginRuntime } from "../plugins/index.js";
 import { pluginEvents, TOPICS } from "../plugins/events.js";
 import { singletonSyncId } from "./wire.js";
@@ -107,13 +107,13 @@ export function registerCoreSyncEntities(): void {
       afterWrite: async ({ id, userId, created }) => {
         if (id === null || created) return;
         const { SharedHostSecretsManager } =
-          await import("../utils/shared-host-secrets-manager.js");
+          await import("../rbac/shared-host-secrets-manager.js");
         await SharedHostSecretsManager.getInstance().resyncHostsForCredential(
           id,
           userId,
         );
         const { SharedCredentialSecretsManager } =
-          await import("../utils/shared-credential-secrets-manager.js");
+          await import("../rbac/shared-credential-secrets-manager.js");
         await SharedCredentialSecretsManager.getInstance().resyncCredential(
           id,
           userId,
@@ -211,7 +211,7 @@ export function registerCoreSyncEntities(): void {
           await applyDefaultsAfterHostWrite(id);
         }
         const { SharedHostSecretsManager } =
-          await import("../utils/shared-host-secrets-manager.js");
+          await import("../rbac/shared-host-secrets-manager.js");
         await SharedHostSecretsManager.getInstance().resyncHost(id);
         if (created) {
           pluginEvents.emit(TOPICS.hostCreated, { hostId: id, userId });
@@ -229,7 +229,7 @@ export function registerCoreSyncEntities(): void {
       matchUnsynced: ["connectionType", "name", "ip", "port"],
       canReference: async (userId, _ownerId, id) => {
         const { PermissionManager } =
-          await import("../utils/permission-manager.js");
+          await import("../rbac/permission-manager.js");
         const access = await PermissionManager.getInstance().canAccessHost(
           userId,
           id,
@@ -471,7 +471,7 @@ async function loadAccountProfile(userId: string): Promise<SyncRow[]> {
     await import("../database/repositories/factory.js");
   const user = await createCurrentUserRepository().findById(userId);
   if (!user) return [];
-  const { PermissionManager } = await import("../utils/permission-manager.js");
+  const { PermissionManager } = await import("../rbac/permission-manager.js");
   const roles = await createCurrentRoleRepository().listUserRoles(userId);
   return [
     {

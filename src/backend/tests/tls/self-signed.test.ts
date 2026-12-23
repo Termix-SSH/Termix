@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const execSync = vi.hoisted(() => vi.fn());
 vi.mock("child_process", () => ({ execSync }));
-vi.mock("../../utils/logger.js", () => {
+vi.mock("../../logging/logger.js", () => {
   const log = {
     info: vi.fn(),
     warn: vi.fn(),

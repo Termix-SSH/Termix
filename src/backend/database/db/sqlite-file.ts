@@ -4,11 +4,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
-import { SystemCrypto } from "../../utils/system-crypto.js";
-import { DatabaseFileEncryption } from "../../utils/database-file-encryption.js";
-import { assertDataDirIsNotMisconfigured, assertDataDirWritable } from "../../utils/data-dir-guard.js";
-import { DatabaseMigration } from "../../utils/database-migration.js";
-import { databaseLogger } from "../../utils/logger.js";
+import { SystemCrypto } from "../../crypto/system-crypto.js";
+import { DatabaseFileEncryption } from "../database-file-encryption.js";
+import { assertDataDirIsNotMisconfigured, assertDataDirWritable } from "../data-dir-guard.js";
+import { DatabaseMigration } from "../database-migration.js";
+import { databaseLogger } from "../../logging/logger.js";
 import { onDisk } from "../../utils/on-disk.js";
 import { copyNameFor, LAST_VERSION_KEY } from "../../upgrade/before-upgrade.js";
 

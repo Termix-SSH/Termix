@@ -30,8 +30,8 @@ import {
 } from "../actor.js";
 import { hasCapability } from "../permissions.js";
 import { HOST_SECRET_FIELDS } from "../ctx-hosts.js";
-import { pluginLogger } from "../../utils/logger.js";
-import { cachedExtraCaCertificates } from "../../utils/extra-ca.js";
+import { pluginLogger } from "../../logging/logger.js";
+import { cachedExtraCaCertificates } from "../../network/extra-ca.js";
 import { Endpoint, StreamPort, type Transport } from "./rpc.js";
 import { SandboxTokenStore, type ActorGrant } from "./tokens.js";
 import { checkPluginSql, type SqlDialect } from "./sql-guard.js";

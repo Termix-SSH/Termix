@@ -7,7 +7,7 @@ import {
   protocolAuthRecordId,
   type HostProtocolLogin,
 } from "../../../database/repositories/host-protocol-auth-repository.js";
-import { FieldCrypto } from "../../../utils/field-crypto.js";
+import { FieldCrypto } from "../../../crypto/field-crypto.js";
 
 const ownerKey = crypto.randomBytes(32);
 const otherKey = crypto.randomBytes(32);

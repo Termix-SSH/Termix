@@ -6,7 +6,7 @@
 
 import { randomUUID } from "node:crypto";
 import { userEvents, type UserEvents } from "../http/user-events.js";
-import { PermissionManager } from "../utils/permission-manager.js";
+import { PermissionManager } from "../rbac/permission-manager.js";
 import { writeJobEnd, writeJobReopen, writeJobStart } from "./history.js";
 import type {
   JobEndOptions,

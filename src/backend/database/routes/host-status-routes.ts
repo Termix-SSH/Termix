@@ -1,9 +1,9 @@
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { Request, RequestHandler, Response, Router } from "express";
-import { PermissionManager } from "../../utils/permission-manager.js";
+import { PermissionManager } from "../../rbac/permission-manager.js";
 import { hasHostKeyMismatch } from "../../hosts/host-key-verifier.js";
-import { DataCrypto } from "../../utils/data-crypto.js";
-import { sshLogger } from "../../utils/logger.js";
+import { DataCrypto } from "../../crypto/data-crypto.js";
+import { sshLogger } from "../../logging/logger.js";
 import {
   hostStatus,
   type HostStatusEntry,

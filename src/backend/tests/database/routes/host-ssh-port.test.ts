@@ -33,14 +33,14 @@ vi.mock("../../../database/db/index.js", () => ({
   getDb: () => state.ctx!.drizzle,
   getSqlite: () => null,
 }));
-vi.mock("../../../utils/database-save-trigger.js", () => ({
+vi.mock("../../../database/database-save-trigger.js", () => ({
   DatabaseSaveTrigger: {
     triggerSave: vi.fn(),
     forceSave: vi.fn(async () => {}),
     batched: <T>(work: T) => work,
   },
 }));
-vi.mock("../../../utils/system-crypto.js", () => ({
+vi.mock("../../../crypto/system-crypto.js", () => ({
   SystemCrypto: {
     getInstance: () => ({
       getEncryptionKey: async () => Buffer.alloc(32, 7),
@@ -48,7 +48,7 @@ vi.mock("../../../utils/system-crypto.js", () => ({
     }),
   },
 }));
-vi.mock("../../../utils/data-crypto.js", () => ({
+vi.mock("../../../crypto/data-crypto.js", () => ({
   DataCrypto: {
     getUserDataKey: () => Buffer.alloc(32, 3),
     validateUserAccess: () => Buffer.alloc(32, 3),
@@ -61,7 +61,7 @@ vi.mock("../../../utils/data-crypto.js", () => ({
     secrets: {},
   }),
 }));
-vi.mock("../../../utils/auth-manager.js", () => ({
+vi.mock("../../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       createAuthMiddleware:
@@ -74,7 +74,7 @@ vi.mock("../../../utils/auth-manager.js", () => ({
     }),
   },
 }));
-vi.mock("../../../utils/permission-manager.js", () => ({
+vi.mock("../../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       requirePermission: () => pass,
@@ -85,7 +85,7 @@ vi.mock("../../../utils/permission-manager.js", () => ({
     }),
   },
 }));
-vi.mock("../../../utils/audit-logger.js", () => ({
+vi.mock("../../../audit/audit-logger.js", () => ({
   logAudit: async () => {},
   getAuditUsername: async () => USER,
   getRequestMeta: () => ({ ipAddress: "127.0.0.1", userAgent: "test" }),
@@ -95,7 +95,7 @@ vi.mock("../../../sync/client/link-store.js", () => ({
   getLink: async () => state.links[0] ?? null,
   isLinked: async () => state.links.length > 0,
 }));
-vi.mock("../../../utils/shared-host-secrets-manager.js", () => ({
+vi.mock("../../../rbac/shared-host-secrets-manager.js", () => ({
   SharedHostSecretsManager: {
     getInstance: () => ({ resyncHost: async () => {} }),
   },

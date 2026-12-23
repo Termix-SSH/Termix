@@ -13,8 +13,8 @@ import { manifest as manifestJson } from "../../../features/sso/manifest.js";
 import { migrations } from "../../../features/sso/migrations.js";
 import { featureContextOf } from "../../fixtures/feature-context.js";
 
-vi.mock("../../../utils/request-origin.js", async (actual) => ({
-  ...(await actual<typeof import("../../../utils/request-origin.js")>()),
+vi.mock("../../../http/request-origin.js", async (actual) => ({
+  ...(await actual<typeof import("../../../http/request-origin.js")>()),
   getRequestBaseUrlWithForceHTTPS: () => "https://termix.test",
 }));
 

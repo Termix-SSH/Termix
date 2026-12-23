@@ -6,7 +6,7 @@
 import { and, asc, eq, gt, inArray, sql } from "drizzle-orm";
 import { syncConflicts, syncRecords } from "../database/db/schema.js";
 import { createCurrentRepositoryContext } from "../database/repositories/factory.js";
-import { DatabaseSaveTrigger } from "../utils/database-save-trigger.js";
+import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
 
 type SyncRecord = typeof syncRecords.$inferSelect;
 type SyncConflict = typeof syncConflicts.$inferSelect;

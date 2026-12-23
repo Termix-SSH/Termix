@@ -9,7 +9,7 @@
 import type { OperationRisk } from "../plugins/sdk/operations.js";
 import { riskRank } from "../plugins/sdk/operations.js";
 import { hasCapability } from "../plugins/permissions.js";
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import type { ActorOrigin } from "../plugins/actor.js";
 import type { PluginManifest } from "../plugins/manifest.js";
 

@@ -33,7 +33,7 @@ vi.mock("../../auth/second-factor-admin.js", () => ({
     return [{ pluginId: "totp", factorId: "totp" }];
   },
 }));
-vi.mock("../../utils/auth-manager.js", () => ({
+vi.mock("../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       revokeAllUserSessions: async (id: string) => {
@@ -43,7 +43,7 @@ vi.mock("../../utils/auth-manager.js", () => ({
     }),
   },
 }));
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     h.audits.push(entry);
   },

@@ -9,7 +9,7 @@
  * Stored as one JSON value in the settings table.
  */
 
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import {
   OFFICIAL_REGISTRY_ID,
   COMMUNITY_REGISTRY_ID,

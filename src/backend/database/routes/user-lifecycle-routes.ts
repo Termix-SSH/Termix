@@ -13,7 +13,7 @@ import {
   isUsernameTaken,
   type UserRecord,
 } from "../repositories/user-repository.js";
-import { authLogger } from "../../utils/logger.js";
+import { authLogger } from "../../logging/logger.js";
 import {
   AccountError,
   disableAccount,
@@ -24,14 +24,14 @@ import {
   getAuditUsername,
   getRequestMeta,
   logAudit,
-} from "../../utils/audit-logger.js";
-import { AuthManager } from "../../utils/auth-manager.js";
-import { PermissionManager } from "../../utils/permission-manager.js";
-import { DatabaseSaveTrigger } from "../../utils/database-save-trigger.js";
+} from "../../audit/audit-logger.js";
+import { AuthManager } from "../../auth/auth-manager.js";
+import { PermissionManager } from "../../rbac/permission-manager.js";
+import { DatabaseSaveTrigger } from "../database-save-trigger.js";
 import {
   isAcceptableUsername,
   USERNAME_RULE_ERROR,
-} from "../../utils/username.js";
+} from "../../users/username.js";
 import {
   createHold,
   getHoldSettings,
@@ -169,13 +169,13 @@ async function applyInviteRoles(
     });
     try {
       const { SharedHostSecretsManager } =
-        await import("../../utils/shared-host-secrets-manager.js");
+        await import("../../rbac/shared-host-secrets-manager.js");
       await SharedHostSecretsManager.getInstance().snapshotForRoleMember(
         roleId,
         userId,
       );
       const { SharedCredentialSecretsManager } =
-        await import("../../utils/shared-credential-secrets-manager.js");
+        await import("../../rbac/shared-credential-secrets-manager.js");
       await SharedCredentialSecretsManager.getInstance().snapshotForRoleMember(
         roleId,
         userId,

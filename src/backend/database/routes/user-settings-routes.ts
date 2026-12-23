@@ -4,13 +4,13 @@ import {
   authLogger,
   getGlobalLogLevel,
   setGlobalLogLevel,
-} from "../../utils/logger.js";
-import { isActiveAdmin } from "../../utils/permission-manager.js";
-import { logAudit, getRequestMeta } from "../../utils/audit-logger.js";
+} from "../../logging/logger.js";
+import { isActiveAdmin } from "../../rbac/permission-manager.js";
+import { logAudit, getRequestMeta } from "../../audit/audit-logger.js";
 import {
   NOTIFICATION_PRIVATE_ALLOWLIST_KEY,
   parseNotificationAllowlist,
-} from "../../utils/notification-egress.js";
+} from "../../network/notification-egress.js";
 import {
   createCurrentSettingsRepository,
   createCurrentUserRepository,

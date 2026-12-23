@@ -3,13 +3,13 @@ import { createCurrentAccessReviewRepository } from "../repositories/factory.js"
 import { attachmentHeader } from "../../http/content-disposition.js";
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import express, { type Response } from "express";
-import { databaseLogger } from "../../utils/logger.js";
-import { AuthManager } from "../../utils/auth-manager.js";
+import { databaseLogger } from "../../logging/logger.js";
+import { AuthManager } from "../../auth/auth-manager.js";
 import {
   getRequestMeta,
   getAuditUsername,
   logAudit,
-} from "../../utils/audit-logger.js";
+} from "../../audit/audit-logger.js";
 import { isAuthOverrideProtocol } from "../../hosts/protocol-auth/registry.js";
 import {
   assertHostsUnlocked,
@@ -21,16 +21,16 @@ import {
 import {
   SharedHostAuthOverrideService,
   SharedHostAuthOverrideServiceError,
-} from "../../utils/shared-host-auth-override-service.js";
+} from "../../rbac/shared-host-auth-override-service.js";
 import {
   PermissionManager,
   SHARE_PERMISSION_LEVELS,
   type SharePermissionLevel,
-} from "../../utils/permission-manager.js";
+} from "../../rbac/permission-manager.js";
 import {
   getPermissionCatalog,
   isValidPermission,
-} from "../../utils/permission-catalog.js";
+} from "../../rbac/permission-catalog.js";
 import {
   createCurrentHostFolderRepository,
   createCurrentFolderAccessRepository,
@@ -377,7 +377,7 @@ router.post(
 
       const rbacAccessRepository = createCurrentRbacAccessRepository();
       const { SharedHostSecretsManager } =
-        await import("../../utils/shared-host-secrets-manager.js");
+        await import("../../rbac/shared-host-secrets-manager.js");
       const secretsManager = SharedHostSecretsManager.getInstance();
 
       const results: Array<{
@@ -591,7 +591,7 @@ router.post(
       }
       const rbacAccessRepository = createCurrentRbacAccessRepository();
       const { SharedHostSecretsManager } =
-        await import("../../utils/shared-host-secrets-manager.js");
+        await import("../../rbac/shared-host-secrets-manager.js");
       const secretsManager = SharedHostSecretsManager.getInstance();
 
       const hostResults: Array<{
@@ -1804,13 +1804,13 @@ router.post(
 
       try {
         const { SharedHostSecretsManager } =
-          await import("../../utils/shared-host-secrets-manager.js");
+          await import("../../rbac/shared-host-secrets-manager.js");
         await SharedHostSecretsManager.getInstance().snapshotForRoleMember(
           roleId,
           targetUserId,
         );
         const { SharedCredentialSecretsManager } =
-          await import("../../utils/shared-credential-secrets-manager.js");
+          await import("../../rbac/shared-credential-secrets-manager.js");
         await SharedCredentialSecretsManager.getInstance().snapshotForRoleMember(
           roleId,
           targetUserId,
@@ -2132,7 +2132,7 @@ router.post(
       );
       const accessRepository = createCurrentCredentialAccessRepository();
       const { SharedCredentialSecretsManager } =
-        await import("../../utils/shared-credential-secrets-manager.js");
+        await import("../../rbac/shared-credential-secrets-manager.js");
       const manager = SharedCredentialSecretsManager.getInstance();
 
       for (const target of targets) {

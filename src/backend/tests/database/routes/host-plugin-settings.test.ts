@@ -37,7 +37,7 @@ const set = vi.fn(
   },
 );
 
-vi.mock("../../../utils/logger.js", () => {
+vi.mock("../../../logging/logger.js", () => {
   const logger = {
     debug: vi.fn(),
     info: vi.fn(),
@@ -59,13 +59,13 @@ vi.mock("../../../plugins/index.js", () => ({
   getPluginRuntime: () => ({ loader: { list: () => loaded } }),
 }));
 
-vi.mock("../../../utils/system-secret-crypto.js", () => ({
+vi.mock("../../../crypto/system-secret-crypto.js", () => ({
   isSystemEncrypted: (value: string) => value.startsWith("sysenc:v1:"),
   encryptSystemSecret: async (plaintext: string) => plaintext,
   decryptSystemSecret: async (stored: string) => stored,
 }));
 
-vi.mock("../../../utils/crypto-migration/raw-rows.js", () => ({
+vi.mock("../../../crypto/migration/raw-rows.js", () => ({
   runStatement: vi.fn(async () => {}),
 }));
 

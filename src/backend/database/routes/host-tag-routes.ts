@@ -1,6 +1,6 @@
 import type { Request, RequestHandler, Response, Router } from "express";
 import { createCurrentSettingsRepository } from "../repositories/factory.js";
-import { databaseLogger } from "../../utils/logger.js";
+import { databaseLogger } from "../../logging/logger.js";
 
 const CATALOG_KEY = "host_tag_catalog";
 

@@ -23,7 +23,7 @@ vi.mock("../../../plugins/permissions.js", () => ({
 }));
 
 const logged = vi.hoisted(() => [] as { text: string; meta: unknown }[]);
-vi.mock("../../../utils/logger.js", () => {
+vi.mock("../../../logging/logger.js", () => {
   const record = (text: string, a?: unknown, b?: unknown) =>
     logged.push({ text, meta: b ?? a });
   return {

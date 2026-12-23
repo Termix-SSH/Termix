@@ -2,11 +2,11 @@ import type { Express, Request, RequestHandler, Response } from "express";
 import {
   ExternalSecretError,
   SystemCrypto,
-} from "../../utils/system-crypto.js";
-import { rotateEncryptionKey } from "../../utils/key-rotation.js";
-import { logAudit } from "../../utils/audit-logger.js";
-import { apiLogger } from "../../utils/logger.js";
-import { getClientIp } from "../../utils/request-origin.js";
+} from "../../crypto/system-crypto.js";
+import { rotateEncryptionKey } from "../../crypto/key-rotation.js";
+import { logAudit } from "../../audit/audit-logger.js";
+import { apiLogger } from "../../logging/logger.js";
+import { getClientIp } from "../../http/request-origin.js";
 import {
   createCurrentSessionRepository,
   createCurrentUserRepository,

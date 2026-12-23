@@ -18,11 +18,8 @@
  */
 
 import { sql } from "drizzle-orm";
-import { databaseLogger } from "../utils/logger.js";
-import {
-  runStatement,
-  selectRows,
-} from "../utils/crypto-migration/raw-rows.js";
+import { databaseLogger } from "../logging/logger.js";
+import { runStatement, selectRows } from "../crypto/migration/raw-rows.js";
 
 const LEGACY_OIDC_PROVIDER_ID = "legacy-oidc";
 const SOURCES = ["p_sso_providers", "sso_providers"];

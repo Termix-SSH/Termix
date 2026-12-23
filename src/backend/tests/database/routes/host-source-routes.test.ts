@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   start: vi.fn((_source: object, _picks?: ReadonlySet<string>) => true),
 }));
 
-vi.mock("../../../utils/user-keys.js", () => {
+vi.mock("../../../crypto/user-keys.js", () => {
   const key = Buffer.alloc(32, 7);
   return {
     UserKeyManager: {
@@ -25,12 +25,12 @@ vi.mock("../../../utils/user-keys.js", () => {
 vi.mock("../../../database/repositories/factory.js", () => ({
   createCurrentHostSourceRepository: () => mocks.store,
 }));
-vi.mock("../../../utils/permission-manager.js", () => ({
+vi.mock("../../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({ hasPermission: async () => mocks.allowed }),
   },
 }));
-vi.mock("../../../utils/audit-logger.js", () => ({
+vi.mock("../../../audit/audit-logger.js", () => ({
   logAudit: mocks.audit,
   getAuditUsername: async () => "alice",
   getRequestMeta: () => ({ ipAddress: "127.0.0.1", userAgent: "test" }),
@@ -49,7 +49,7 @@ vi.mock("../../../hosts/sources/run.js", async (original) => ({
   isSourceRunning: () => mocks.running,
 }));
 
-const { DataCrypto } = await import("../../../utils/data-crypto.js");
+const { DataCrypto } = await import("../../../crypto/data-crypto.js");
 DataCrypto.initialize();
 const { registerHostSourceRoutes } =
   await import("../../../database/routes/host-source-routes.js");

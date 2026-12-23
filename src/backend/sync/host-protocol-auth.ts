@@ -15,7 +15,7 @@ import {
   toPortableLogins,
 } from "../hosts/protocol-auth/protocol-auth.js";
 import { findHostProtocol } from "../hosts/protocol-auth/registry.js";
-import { syncLogger } from "../utils/logger.js";
+import { syncLogger } from "../logging/logger.js";
 import { credentialStorageAllowed } from "../hosts/credential-storage.js";
 
 type ResolveSyncId = (entityType: string, id: number) => Promise<string | null>;

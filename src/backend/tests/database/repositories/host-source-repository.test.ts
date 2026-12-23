@@ -7,7 +7,7 @@ const keys: Record<string, Buffer> = {
   "user-1": randomBytes(32),
   "user-2": randomBytes(32),
 };
-vi.mock("../../../utils/user-keys.js", () => ({
+vi.mock("../../../crypto/user-keys.js", () => ({
   UserKeyManager: {
     getInstance: () => ({
       getUserDEK: (id: string) => keys[id],
@@ -16,7 +16,7 @@ vi.mock("../../../utils/user-keys.js", () => ({
   },
 }));
 
-const { DataCrypto } = await import("../../../utils/data-crypto.js");
+const { DataCrypto } = await import("../../../crypto/data-crypto.js");
 const { HostSourceRepository } =
   await import("../../../database/repositories/host-source-repository.js");
 DataCrypto.initialize();

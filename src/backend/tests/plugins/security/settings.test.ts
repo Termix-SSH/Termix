@@ -25,7 +25,7 @@ const state = vi.hoisted(() => ({
   normalizer: null as null | ((raw: Record<string, unknown>) => unknown),
 }));
 
-vi.mock("../../../utils/logger.js", () => {
+vi.mock("../../../logging/logger.js", () => {
   const log = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() };
   return { sshLogger: log, pluginLogger: log };
 });
@@ -64,7 +64,7 @@ vi.mock("../../../database/repositories/factory.js", () => ({
     },
   }),
 }));
-vi.mock("../../../utils/system-secret-crypto.js", () => ({
+vi.mock("../../../crypto/system-secret-crypto.js", () => ({
   isSystemEncrypted: (value: string) => value.startsWith("sysenc:v1:"),
   encryptSystemSecret: async (plaintext: string) =>
     `sysenc:v1:${Buffer.from(plaintext, "utf8").toString("base64")}`,

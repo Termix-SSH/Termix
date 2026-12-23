@@ -17,7 +17,7 @@ import type { PluginWebSocketConnection } from "../plugins/sdk/backend.js";
 import { resolveHostById, resolveHostBySyncId } from "./host-resolver.js";
 import { openSshTransport } from "./connect/transport.js";
 import type { MutableConnectConfig, SshConnectHost } from "./connect/types.js";
-import { sshLogger } from "../utils/logger.js";
+import { sshLogger } from "../logging/logger.js";
 import { registerCoreWsRoute } from "../plugins/ws.js";
 import { trackConnection } from "./open-connections.js";
 

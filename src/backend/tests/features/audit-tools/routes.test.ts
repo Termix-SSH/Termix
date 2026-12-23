@@ -3,10 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../../../database/repositories/factory.js", () =>
   import("./stubs.js").then((m) => m.factory),
 );
-vi.mock("../../../utils/permission-manager.js", () =>
+vi.mock("../../../rbac/permission-manager.js", () =>
   import("./stubs.js").then((m) => m.permissionManager),
 );
-vi.mock("../../../utils/system-crypto.js", () =>
+vi.mock("../../../crypto/system-crypto.js", () =>
   import("../../fixtures/feature-harness.js").then((m) => m.mockSystemCrypto),
 );
 

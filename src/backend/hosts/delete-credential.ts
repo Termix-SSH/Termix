@@ -41,7 +41,7 @@ export async function deleteOwnedCredential(
   }
 
   const { SharedHostSecretsManager } =
-    await import("../utils/shared-host-secrets-manager.js");
+    await import("../rbac/shared-host-secrets-manager.js");
   const sharedSecretsManager = SharedHostSecretsManager.getInstance();
   await sharedSecretsManager.deleteForCredential(credentialId);
 

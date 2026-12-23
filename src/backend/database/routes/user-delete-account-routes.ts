@@ -1,7 +1,7 @@
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { RequestHandler, Router } from "express";
 import bcrypt from "bcryptjs";
-import { authLogger } from "../../utils/logger.js";
+import { authLogger } from "../../logging/logger.js";
 import { createCurrentUserRepository } from "../repositories/factory.js";
 import { deleteUserAndRelatedData } from "./delete-user-data.js";
 

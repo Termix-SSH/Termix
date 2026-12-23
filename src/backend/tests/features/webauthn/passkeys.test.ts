@@ -14,7 +14,7 @@ vi.mock("@simplewebauthn/server", () => ({
   verifyAuthenticationResponse: webauthn.verifyAuthentication,
 }));
 
-vi.mock("../../../utils/system-crypto.js", () =>
+vi.mock("../../../crypto/system-crypto.js", () =>
   import("../../fixtures/feature-harness.js").then((m) => m.mockSystemCrypto),
 );
 vi.mock("../../../database/repositories/factory.js", () =>
@@ -25,12 +25,12 @@ vi.mock("../../../database/repositories/factory.js", () =>
 vi.mock("../../../auth/core-auth.js", () =>
   import("../../fixtures/feature-harness.js").then((m) => m.mockCoreAuth),
 );
-vi.mock("../../../utils/login-rate-limiter.js", () =>
+vi.mock("../../../auth/login-rate-limiter.js", () =>
   import("../../fixtures/feature-harness.js").then(
     (m) => m.mockLoginRateLimiter,
   ),
 );
-vi.mock("../../../utils/audit-logger.js", () =>
+vi.mock("../../../audit/audit-logger.js", () =>
   import("../../fixtures/feature-harness.js").then((m) => m.mockAuditLogger),
 );
 vi.mock("../../../database/db/index.js", () => ({ getDb: vi.fn() }));

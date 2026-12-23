@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   handler: null as null | ((connection: unknown) => Promise<void>),
 }));
 
-vi.mock("../../utils/logger.js", () => {
+vi.mock("../../logging/logger.js", () => {
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() };
   return { sshLogger: log, logger: log };
 });

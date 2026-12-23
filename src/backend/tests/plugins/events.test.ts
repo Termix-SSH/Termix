@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   pluginLogger: {
     debug: vi.fn(),
     info: vi.fn(),
@@ -64,7 +64,7 @@ describe("plugin event bus", () => {
     expect(() => pluginEvents.emit("topic.a", {})).not.toThrow();
     expect(after).toHaveBeenCalled();
 
-    const { pluginLogger } = await import("../../utils/logger.js");
+    const { pluginLogger } = await import("../../logging/logger.js");
     expect(pluginLogger.error).toHaveBeenCalled();
   });
 
@@ -76,7 +76,7 @@ describe("plugin event bus", () => {
     expect(() => pluginEvents.emit("topic.a", {})).not.toThrow();
     await new Promise((resolve) => setImmediate(resolve));
 
-    const { pluginLogger } = await import("../../utils/logger.js");
+    const { pluginLogger } = await import("../../logging/logger.js");
     expect(pluginLogger.error).toHaveBeenCalled();
   });
 

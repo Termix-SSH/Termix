@@ -8,7 +8,7 @@ import {
   type ShareProtocol,
 } from "../../../types/session-sharing/api.js";
 import { createCurrentUserRepository } from "../../database/repositories/factory.js";
-import { getAuditUsername } from "../../utils/audit-logger.js";
+import { getAuditUsername } from "../../audit/audit-logger.js";
 import type { FeatureContext } from "../types.js";
 import { viewerOf, type ShareAudit } from "./audit.js";
 import { endSession, liveSession, viewerToken } from "./live.js";

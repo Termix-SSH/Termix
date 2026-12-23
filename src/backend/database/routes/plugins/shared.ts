@@ -2,9 +2,9 @@
 
 import type { AuthenticatedRequest } from "../../../../types/index.js";
 import { type Request, type Response } from "express";
-import { databaseLogger } from "../../../utils/logger.js";
-import { AuthManager } from "../../../utils/auth-manager.js";
-import { PermissionManager } from "../../../utils/permission-manager.js";
+import { databaseLogger } from "../../../logging/logger.js";
+import { AuthManager } from "../../../auth/auth-manager.js";
+import { PermissionManager } from "../../../rbac/permission-manager.js";
 import {
   createCurrentPluginPermissionGrantRepository,
   createCurrentPluginRepository,
@@ -17,7 +17,7 @@ import {
   getAuditUsername,
   getRequestMeta,
   logAudit,
-} from "../../../utils/audit-logger.js";
+} from "../../../audit/audit-logger.js";
 
 /** A settings body is a flat object; an array or null is a client bug. */
 export function isPlainBody(body: unknown): body is Record<string, unknown> {

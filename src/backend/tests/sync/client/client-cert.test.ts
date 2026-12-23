@@ -22,13 +22,13 @@ vi.mock("../../../database/db/index.js", () => ({
   getDb: () => state.drizzle,
   getSqlite: () => null,
 }));
-vi.mock("../../../utils/database-save-trigger.js", () => ({
+vi.mock("../../../database/database-save-trigger.js", () => ({
   DatabaseSaveTrigger: {
     triggerSave: vi.fn(),
     forceSave: vi.fn(async () => {}),
   },
 }));
-vi.mock("../../../utils/system-crypto.js", () => ({
+vi.mock("../../../crypto/system-crypto.js", () => ({
   SystemCrypto: {
     getInstance: () => ({ getEncryptionKey: async () => Buffer.alloc(32, 5) }),
   },

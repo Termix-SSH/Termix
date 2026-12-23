@@ -130,7 +130,7 @@ export function createDesktopLocal(deps: OwnDeps): PluginDesktopLocal {
       const { getActor } = await import("./actor.js");
       const actor = getActor();
       if (!actor) throw new Error("No acting user");
-      const { AuthManager } = await import("../utils/auth-manager.js");
+      const { AuthManager } = await import("../auth/auth-manager.js");
       const session = await AuthManager.getInstance().issuePluginSession(
         actor,
         {

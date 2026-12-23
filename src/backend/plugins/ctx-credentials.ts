@@ -104,7 +104,7 @@ async function requireCorePermission(
   userId: string,
   permission: string,
 ): Promise<void> {
-  const { PermissionManager } = await import("../utils/permission-manager.js");
+  const { PermissionManager } = await import("../rbac/permission-manager.js");
   if (
     !(await PermissionManager.getInstance().hasPermission(userId, permission))
   ) {

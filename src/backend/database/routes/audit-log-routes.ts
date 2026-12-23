@@ -1,7 +1,7 @@
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { RequestHandler, Router } from "express";
 import { createCurrentAuditLogRepository } from "../repositories/factory.js";
-import { apiLogger } from "../../utils/logger.js";
+import { apiLogger } from "../../logging/logger.js";
 import { actorHas, AUDIT_VIEW } from "../../auth/user-admin-access.js";
 
 function canReadAudit(userId: string | undefined): Promise<boolean> {

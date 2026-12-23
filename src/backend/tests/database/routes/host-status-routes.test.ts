@@ -20,13 +20,13 @@ const service = vi.hoisted(() => ({
   setIntervalSeconds: vi.fn(),
 }));
 
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   sshLogger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
-vi.mock("../../../utils/data-crypto.js", () => ({
+vi.mock("../../../crypto/data-crypto.js", () => ({
   DataCrypto: { getUserDataKey: () => (state.locked ? null : "key") },
 }));
-vi.mock("../../../utils/permission-manager.js", () => ({
+vi.mock("../../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       filterAccessibleHostIds: async (_user: string, ids: number[]) =>

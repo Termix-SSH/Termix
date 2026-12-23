@@ -5,7 +5,7 @@ import { registerHostBulkRoutes } from "../../../database/routes/host-bulk-route
 import { registerHostFolderRoutes } from "../../../database/routes/host-folder-routes.js";
 
 vi.mock("../../../database/repositories/factory.js", () => ({}));
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   databaseLogger: { info: vi.fn(), error: vi.fn() },
   sshLogger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));

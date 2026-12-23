@@ -12,9 +12,9 @@ import { and, eq, isNotNull } from "drizzle-orm";
 import type { NextFunction, Request, Response } from "express";
 import type { PluginSyncHost, SyncRow } from "../plugins/sdk/backend.js";
 import { resolvePluginDesktopMode } from "../plugins/sdk/manifest.js";
-import { AuthManager } from "../utils/auth-manager.js";
+import { AuthManager } from "../auth/auth-manager.js";
 import { getLocalVersion } from "../utils/app-version.js";
-import { syncLogger } from "../utils/logger.js";
+import { syncLogger } from "../logging/logger.js";
 import { sendCoreAlert } from "../notify/core-notify.js";
 import { getPluginRuntime } from "../plugins/index.js";
 import {
@@ -490,7 +490,7 @@ export function createSyncHost(): PluginSyncHost {
           );
         if (hostId === null) return null;
         const { PermissionManager } =
-          await import("../utils/permission-manager.js");
+          await import("../rbac/permission-manager.js");
         const access = await PermissionManager.getInstance().canAccessHost(
           userId,
           hostId,
@@ -504,7 +504,7 @@ export function createSyncHost(): PluginSyncHost {
         const { hostStatus } =
           await import("../plugins/host-status-provider.js");
         const { PermissionManager } =
-          await import("../utils/permission-manager.js");
+          await import("../rbac/permission-manager.js");
         const statuses = await hostStatus.statusesFor(userId, null);
         const entries = [...statuses.entries()];
         const allowed =

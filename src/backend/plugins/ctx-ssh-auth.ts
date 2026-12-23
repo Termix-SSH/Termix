@@ -728,13 +728,13 @@ export function createPluginAuth({ manifest, bag, audit }: Deps): PluginAuth {
       isLocked: async (ip, key) => {
         await granted();
         const { loginRateLimiter } =
-          await import("../utils/login-rate-limiter.js");
+          await import("../auth/login-rate-limiter.js");
         return loginRateLimiter.isLocked(ip, rateLimitKeyFor(pluginId, key));
       },
       recordFailure: async (ip, key) => {
         await granted();
         const { loginRateLimiter } =
-          await import("../utils/login-rate-limiter.js");
+          await import("../auth/login-rate-limiter.js");
         loginRateLimiter.recordFailedAttempt(
           ip,
           rateLimitKeyFor(pluginId, key),

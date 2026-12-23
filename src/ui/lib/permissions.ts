@@ -2,7 +2,7 @@
  * Frontend copy of the permission matching rules.
  *
  * This mirrors PermissionManager.hasPermission in
- * src/backend/utils/permission-manager.ts and has to stay in step with it. It
+ * src/backend/rbac/permission-manager.ts and has to stay in step with it. It
  * is a second implementation of one rule, which is a real cost, accepted here
  * only because this copy is cosmetic: it decides what UI to show, never what
  * a request is allowed to do. The server checks again on every route.

@@ -6,7 +6,7 @@ import {
   getGlobalLogLevel,
   setGlobalLogLevel,
   systemLogger,
-} from "../src/backend/utils/logger";
+} from "../src/backend/logging/logger";
 
 const starter = readFileSync(
   new URL("../src/backend/starter.ts", import.meta.url),
@@ -57,13 +57,13 @@ function runBoot(env: Record<string, string>) {
   const noop = () => {};
   const modules: Record<string, unknown> = {
     "./database/database.js": { serverReady: http.opened },
-    "./utils/known-permissions.js": { primeKnownPermissions: async () => {} },
+    "./rbac/known-permissions.js": { primeKnownPermissions: async () => {} },
     "./database/repositories/factory.js": {
       getCurrentSettingValue: () => null,
     },
     "./notify/admin-alerts.js": { startAdminAlerts: noop },
     "./plugins/sandbox/memory.js": { startMemoryWatch: noop },
-    "./utils/audit-chain.js": { startAuditChainChecks: noop },
+    "./audit/audit-chain.js": { startAuditChainChecks: noop },
     "./auth/admin-holds.js": { startAdminHolds: noop },
     "./recovery/requests.js": { startRecoveryWatch: noop },
     "./operations/maintenance.js": {

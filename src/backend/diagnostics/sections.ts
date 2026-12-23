@@ -2,7 +2,7 @@
  * Report sections plugins add with ctx.diagnostics.provide. Only admins read
  * them, and core masks and caps whatever a plugin hands back.
  */
-import { redactData } from "../utils/logger.js";
+import { redactData } from "../logging/logger.js";
 
 interface DiagnosticsSectionProvider {
   title?: string;

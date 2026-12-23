@@ -25,7 +25,7 @@ const h = vi.hoisted(() => ({
   failView: false,
 }));
 
-vi.mock("../../../utils/logger.js", () => {
+vi.mock("../../../logging/logger.js", () => {
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
   return { databaseLogger: log, pluginLogger: log };
 });

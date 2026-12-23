@@ -11,7 +11,7 @@ import {
 import { startServer, type TestServer } from "./helpers.js";
 
 // Copies run as jobs; core's host check and job history need no database here.
-vi.mock("../../../utils/permission-manager.js", () => ({
+vi.mock("../../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({ canAccessHost: async () => ({ hasAccess: true }) }),
   },

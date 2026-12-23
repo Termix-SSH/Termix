@@ -11,7 +11,7 @@ import {
   decryptEncString,
   type SymmetricKey,
 } from "../providers/bitwarden-sm.js";
-import { base32Decode, hotp, type OtpAlgorithm } from "../../../utils/totp.js";
+import { base32Decode, hotp, type OtpAlgorithm } from "../../../auth/totp.js";
 
 /**
  * The client side of a Bitwarden or Vaultwarden account: the master key from

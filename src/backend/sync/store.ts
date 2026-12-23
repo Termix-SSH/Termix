@@ -10,10 +10,10 @@ import crypto from "crypto";
 import { and, eq, getTableColumns, type SQL } from "drizzle-orm";
 import type { SyncRow } from "../plugins/sdk/backend.js";
 import { createCurrentRepositoryContext } from "../database/repositories/factory.js";
-import { DataCrypto } from "../utils/data-crypto.js";
-import { SystemCrypto } from "../utils/system-crypto.js";
-import { DatabaseSaveTrigger } from "../utils/database-save-trigger.js";
-import { syncLogger } from "../utils/logger.js";
+import { DataCrypto } from "../crypto/data-crypto.js";
+import { SystemCrypto } from "../crypto/system-crypto.js";
+import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
+import { syncLogger } from "../logging/logger.js";
 import { stripSecrets } from "../hosts/credential-storage.js";
 import { getRecord } from "./records.js";
 import {

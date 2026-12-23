@@ -17,7 +17,7 @@ const h = vi.hoisted(() => ({
 
 const pass = (_req: unknown, _res: unknown, next: () => void) => next();
 
-vi.mock("../../../utils/auth-manager.js", () => ({
+vi.mock("../../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       createAuthMiddleware:
@@ -29,7 +29,7 @@ vi.mock("../../../utils/auth-manager.js", () => ({
     }),
   },
 }));
-vi.mock("../../../utils/permission-manager.js", () => ({
+vi.mock("../../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({ requirePermission: () => pass }),
   },
@@ -37,12 +37,12 @@ vi.mock("../../../utils/permission-manager.js", () => ({
 vi.mock("../../../sync/shared-copy-guard.js", () => ({
   rejectSharedCopyWrites: () => pass,
 }));
-vi.mock("../../../utils/audit-logger.js", () => ({
+vi.mock("../../../audit/audit-logger.js", () => ({
   logAudit: async () => {},
   getAuditUsername: async () => "u1",
   getRequestMeta: () => ({ ipAddress: null, userAgent: null }),
 }));
-vi.mock("../../../utils/logger.js", () => {
+vi.mock("../../../logging/logger.js", () => {
   const log = {
     info: vi.fn(),
     warn: vi.fn(),
@@ -64,12 +64,12 @@ vi.mock("../../../hosts/connect/core-providers.js", () => ({
 vi.mock("../../../hosts/connect/auth-provider-registry.js", () => ({
   listCredentialTypes: () => ["password", "key"],
 }));
-vi.mock("../../../utils/shared-host-secrets-manager.js", () => ({
+vi.mock("../../../rbac/shared-host-secrets-manager.js", () => ({
   SharedHostSecretsManager: {
     getInstance: () => ({ resyncHostsForCredential: async () => {} }),
   },
 }));
-vi.mock("../../../utils/shared-credential-secrets-manager.js", () => ({
+vi.mock("../../../rbac/shared-credential-secrets-manager.js", () => ({
   SharedCredentialSecretsManager: {
     getInstance: () => ({ resyncCredential: async () => {} }),
   },

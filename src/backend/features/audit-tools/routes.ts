@@ -6,14 +6,14 @@ import {
   checkSavedHead,
   lastAuditChainResult,
   runAuditChainCheck,
-} from "../../utils/audit-chain.js";
-import { auditEntry } from "../../utils/audit-entry.js";
+} from "../../audit/audit-chain.js";
+import { auditEntry } from "../../audit/audit-entry.js";
 import {
   getAuditUsername,
   getRequestMeta,
   logAudit,
-} from "../../utils/audit-logger.js";
-import { PermissionManager } from "../../utils/permission-manager.js";
+} from "../../audit/audit-logger.js";
+import { PermissionManager } from "../../rbac/permission-manager.js";
 import type { FeatureContext } from "../types.js";
 import {
   checkSettings,

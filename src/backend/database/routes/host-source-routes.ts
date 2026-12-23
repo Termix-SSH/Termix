@@ -27,9 +27,9 @@ import {
   getAuditUsername,
   getRequestMeta,
   logAudit,
-} from "../../utils/audit-logger.js";
+} from "../../audit/audit-logger.js";
 import { getErrorMessage } from "../../utils/error-message.js";
-import { sshLogger } from "../../utils/logger.js";
+import { sshLogger } from "../../logging/logger.js";
 import { createCurrentHostSourceRepository } from "../repositories/factory.js";
 import type {
   HostSourceLinkRecord,

@@ -15,7 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import semver from "semver";
 import * as tar from "tar";
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import { isTermixCompatible, parseManifest } from "./manifest.js";
 import {
   isOfficialPlugin,

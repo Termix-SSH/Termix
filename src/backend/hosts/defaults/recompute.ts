@@ -5,7 +5,7 @@
  */
 
 import { randomUUID } from "crypto";
-import { databaseLogger } from "../../utils/logger.js";
+import { databaseLogger } from "../../logging/logger.js";
 import type { HostDefaultsScope } from "../../database/repositories/host-defaults-repository.js";
 import {
   materializeHosts,

@@ -12,11 +12,11 @@ const state = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   dashboardLogger: { warn: vi.fn(), error: vi.fn(), success: vi.fn() },
 }));
 
-vi.mock("../../../utils/auth-manager.js", () => ({
+vi.mock("../../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       createAuthMiddleware:
@@ -28,7 +28,7 @@ vi.mock("../../../utils/auth-manager.js", () => ({
   },
 }));
 
-vi.mock("../../../utils/data-crypto.js", () => ({
+vi.mock("../../../crypto/data-crypto.js", () => ({
   DataCrypto: {
     getUserDataKey: () => (state.unlocked ? "key" : null),
   },

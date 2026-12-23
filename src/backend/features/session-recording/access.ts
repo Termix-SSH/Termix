@@ -3,7 +3,7 @@ import {
   getAuditUsername,
   getRequestMeta,
   logAudit,
-} from "../../utils/audit-logger.js";
+} from "../../audit/audit-logger.js";
 import type { FeatureContext } from "../types.js";
 import { adminSetting, AUDIT_PERMISSION } from "./policy.js";
 import type {

@@ -192,12 +192,12 @@ export function createFeatureAuth(
     loginRateLimit: {
       async isLocked(ip: string, key: string) {
         const { loginRateLimiter } =
-          await import("../utils/login-rate-limiter.js");
+          await import("../auth/login-rate-limiter.js");
         return loginRateLimiter.isLocked(ip, ownedRateLimitKey(id, key));
       },
       async recordFailure(ip: string, key: string) {
         const { loginRateLimiter } =
-          await import("../utils/login-rate-limiter.js");
+          await import("../auth/login-rate-limiter.js");
         loginRateLimiter.recordFailedAttempt(ip, ownedRateLimitKey(id, key));
       },
     },

@@ -28,9 +28,9 @@ import { getLocalVersion } from "../utils/app-version.js";
 import {
   isBlockedAddress,
   safeOutboundFetch,
-} from "../utils/safe-outbound-fetch.js";
-import { fetchWithProxy, resolveProxyAgent } from "../utils/proxy-agent.js";
-import { pluginLogger } from "../utils/logger.js";
+} from "../network/safe-outbound-fetch.js";
+import { fetchWithProxy, resolveProxyAgent } from "../network/proxy-agent.js";
+import { pluginLogger } from "../logging/logger.js";
 import {
   COMMUNITY_PLUGIN_KEYS,
   TRUSTED_PLUGIN_KEYS,

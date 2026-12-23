@@ -6,7 +6,7 @@ import {
 } from "../database/repositories/factory.js";
 import { pluginEvents, TOPICS } from "../plugins/events.js";
 import { recentActivity } from "../plugins/activity-provider.js";
-import { sshLogger } from "../utils/logger.js";
+import { sshLogger } from "../logging/logger.js";
 import { emitInternalEvent } from "./internal-events.js";
 
 interface DeletedHost {

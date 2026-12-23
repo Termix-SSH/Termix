@@ -18,7 +18,7 @@ const state = vi.hoisted(() => ({
 
 vi.mock("../../../database/db/index.js", () => ({ db: {} }));
 
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   authLogger: {
     error: vi.fn(),
     warn: vi.fn(),

@@ -16,7 +16,7 @@ const repo = vi.hoisted(() => ({
 vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentHostResolutionRepository: () => repo,
 }));
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   sshLogger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 

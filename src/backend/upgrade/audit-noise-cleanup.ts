@@ -5,10 +5,10 @@
  * so it runs on every boot, before plugins activate and audit again.
  */
 
-import { databaseLogger } from "../utils/logger.js";
+import { databaseLogger } from "../logging/logger.js";
 import { getErrorMessage } from "../utils/error-message.js";
 import { createCurrentAuditLogRepository } from "../database/repositories/factory.js";
-import { DatabaseSaveTrigger } from "../utils/database-save-trigger.js";
+import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
 
 export async function runAuditNoiseCleanup(): Promise<number> {
   try {

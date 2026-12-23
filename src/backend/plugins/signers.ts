@@ -5,7 +5,7 @@
  */
 
 import type { LoadedPlugin } from "./loader.js";
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import { COMMUNITY_PLUGIN_KEYS, TRUSTED_PLUGIN_KEYS } from "./trust.js";
 
 const SIGNERS_KEY = "plugin_signers";

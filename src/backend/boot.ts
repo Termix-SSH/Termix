@@ -4,10 +4,10 @@
  * the boot integration tests share it so they cannot drift apart.
  */
 
-import { AuthManager } from "./utils/auth-manager.js";
-import { DataCrypto } from "./utils/data-crypto.js";
-import { ensurePreupgradeBackup } from "./utils/database-layer-preupgrade-backup.js";
-import { systemLogger } from "./utils/logger.js";
+import { AuthManager } from "./auth/auth-manager.js";
+import { DataCrypto } from "./crypto/data-crypto.js";
+import { ensurePreupgradeBackup } from "./database/database-layer-preupgrade-backup.js";
+import { systemLogger } from "./logging/logger.js";
 
 /**
  * Copies the SQLite file before anything opens it, so the copy is the database
@@ -33,15 +33,15 @@ export async function backupBeforeUpgrade(options: {
 }
 
 export async function runCoreBootMigrations(): Promise<void> {
-  const { UserKeyManager } = await import("./utils/user-keys.js");
+  const { UserKeyManager } = await import("./crypto/user-keys.js");
   await UserKeyManager.getInstance().initialize();
 
   const { runBootDekMigration } =
-    await import("./utils/crypto-migration/dek-migration.js");
+    await import("./crypto/migration/dek-migration.js");
   await runBootDekMigration({ cleanupLegacy: true });
 
   const { runLegacySharedCredentialCleanup } =
-    await import("./utils/crypto-migration/legacy-share-cleanup.js");
+    await import("./crypto/migration/legacy-share-cleanup.js");
   await runLegacySharedCredentialCleanup();
 
   await AuthManager.getInstance().initialize();
@@ -61,15 +61,15 @@ export async function runCoreBootMigrations(): Promise<void> {
   await runProtocolAuthMigration();
 
   const { runLegacySharedSshAuthOptInMigration } =
-    await import("./utils/crypto-migration/legacy-shared-ssh-auth-opt-in-migration.js");
+    await import("./crypto/migration/legacy-shared-ssh-auth-opt-in-migration.js");
   await runLegacySharedSshAuthOptInMigration();
 
   const { runSharedHostSecretsMigration } =
-    await import("./utils/crypto-migration/shared-host-secrets-migration.js");
+    await import("./crypto/migration/shared-host-secrets-migration.js");
   await runSharedHostSecretsMigration();
 
   const { runPrivateSharedSshAuthMigration } =
-    await import("./utils/crypto-migration/private-shared-ssh-auth-migration.js");
+    await import("./crypto/migration/private-shared-ssh-auth-migration.js");
   await runPrivateSharedSshAuthMigration();
 
   const { runExternalAutoProvisionMigration } =
@@ -86,7 +86,7 @@ export async function runCoreBootMigrations(): Promise<void> {
   await runSshPortRepairMigration();
 
   // After a key rotation: move everything to the new keys.
-  const { runKeyRotation } = await import("./utils/key-rotation.js");
+  const { runKeyRotation } = await import("./crypto/key-rotation.js");
   try {
     await runKeyRotation();
   } catch (error) {

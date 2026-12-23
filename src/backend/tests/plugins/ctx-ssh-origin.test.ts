@@ -6,7 +6,7 @@ const h = vi.hoisted(() => ({
   dns: 0,
 }));
 
-vi.mock("../../utils/logger.js", () => {
+vi.mock("../../logging/logger.js", () => {
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() };
   return { pluginLogger: log, sshLogger: log, logger: log, authLogger: log };
 });

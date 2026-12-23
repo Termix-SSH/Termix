@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { LoginMethodError } from "../../auth/types.js";
 import { users } from "../../database/db/schema.js";
 import { getActor } from "../../plugins/actor.js";
-import { otpauthUrl } from "../../utils/totp.js";
+import { otpauthUrl } from "../../auth/totp.js";
 import type { FeatureAuth } from "../auth.js";
 import type { FeatureContext } from "../types.js";
 import { FACTOR_ID, normalizeCode, type TotpService } from "./totp.js";

@@ -6,11 +6,11 @@
 
 import { isExternalAccount } from "./external-account.js";
 import type { Request, Response } from "express";
-import { AuthManager } from "../utils/auth-manager.js";
-import { authLogger } from "../utils/logger.js";
-import { loginRateLimiter } from "../utils/login-rate-limiter.js";
-import { logAudit, getRequestMeta } from "../utils/audit-logger.js";
-import { parseUserAgent } from "../utils/user-agent-parser.js";
+import { AuthManager } from "./auth-manager.js";
+import { authLogger } from "../logging/logger.js";
+import { loginRateLimiter } from "./login-rate-limiter.js";
+import { logAudit, getRequestMeta } from "../audit/audit-logger.js";
+import { parseUserAgent } from "./user-agent-parser.js";
 import { emitInternalEvent } from "../hosts/internal-events.js";
 import {
   createCurrentSettingsRepository,
@@ -51,10 +51,10 @@ export async function syncSharedCredentialsForUserRoles(
 ): Promise<void> {
   try {
     const { SharedHostSecretsManager } =
-      await import("../utils/shared-host-secrets-manager.js");
+      await import("../rbac/shared-host-secrets-manager.js");
     await SharedHostSecretsManager.getInstance().snapshotForUserRoles(userId);
     const { SharedCredentialSecretsManager } =
-      await import("../utils/shared-credential-secrets-manager.js");
+      await import("../rbac/shared-credential-secrets-manager.js");
     await SharedCredentialSecretsManager.getInstance().snapshotForUserRoles(
       userId,
     );

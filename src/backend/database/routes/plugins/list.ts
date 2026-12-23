@@ -2,7 +2,7 @@
 
 import type { AuthenticatedRequest } from "../../../../types/index.js";
 import { type Request, type Response, type Router } from "express";
-import { databaseLogger } from "../../../utils/logger.js";
+import { databaseLogger } from "../../../logging/logger.js";
 import {
   createCurrentPluginPermissionGrantRepository,
   createCurrentPluginRepository,
@@ -290,7 +290,7 @@ export function registerListRoutes(router: Router): void {
         const { getLocalVersion } =
           await import("../../../utils/app-version.js");
         const { fetchLatestRelease, updateStatus } =
-          await import("../../../utils/latest-release.js");
+          await import("../../../updates/latest-release.js");
         const { getCoreChannel } =
           await import("../../../updates/update-channel.js");
         const { pluginsBlockedOn } =

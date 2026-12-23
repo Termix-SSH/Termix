@@ -27,14 +27,14 @@ vi.mock("../../../database/db/index.js", () => ({
   getDb: () => state.ctx!.drizzle,
   getSqlite: () => null,
 }));
-vi.mock("../../../utils/database-save-trigger.js", () => ({
+vi.mock("../../../database/database-save-trigger.js", () => ({
   DatabaseSaveTrigger: {
     triggerSave: vi.fn(),
     forceSave: vi.fn(async () => {}),
     batched: <T>(work: T) => work,
   },
 }));
-vi.mock("../../../utils/system-crypto.js", () => ({
+vi.mock("../../../crypto/system-crypto.js", () => ({
   SystemCrypto: {
     getInstance: () => ({
       getEncryptionKey: async () => Buffer.alloc(32, 7),
@@ -42,7 +42,7 @@ vi.mock("../../../utils/system-crypto.js", () => ({
     }),
   },
 }));
-vi.mock("../../../utils/data-crypto.js", () => ({
+vi.mock("../../../crypto/data-crypto.js", () => ({
   DataCrypto: {
     getUserDataKey: () => Buffer.alloc(32, 3),
     validateUserAccess: () => Buffer.alloc(32, 3),
@@ -51,25 +51,22 @@ vi.mock("../../../utils/data-crypto.js", () => ({
     decryptRecords: (_table: string, records: unknown) => records,
   },
 }));
-vi.mock(
-  "../../../utils/shared-credential-secrets-manager.js",
-  async (orig) => ({
-    ...(await orig<Record<string, unknown>>()),
-    SharedCredentialSecretsManager: {
-      getInstance: () => ({
-        getSecretForUser: async () => ({
-          username: "root",
-          authType: "password",
-          password: SECRET,
-          privateKey: null,
-          keyPassword: null,
-        }),
-        snapshotForUser: async () => {},
+vi.mock("../../../rbac/shared-credential-secrets-manager.js", async (orig) => ({
+  ...(await orig<Record<string, unknown>>()),
+  SharedCredentialSecretsManager: {
+    getInstance: () => ({
+      getSecretForUser: async () => ({
+        username: "root",
+        authType: "password",
+        password: SECRET,
+        privateKey: null,
+        keyPassword: null,
       }),
-    },
-  }),
-);
-vi.mock("../../../utils/auth-manager.js", () => ({
+      snapshotForUser: async () => {},
+    }),
+  },
+}));
+vi.mock("../../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       createAuthMiddleware:
@@ -82,7 +79,7 @@ vi.mock("../../../utils/auth-manager.js", () => ({
     }),
   },
 }));
-vi.mock("../../../utils/permission-manager.js", () => ({
+vi.mock("../../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       requirePermission: () => pass,
@@ -93,7 +90,7 @@ vi.mock("../../../utils/permission-manager.js", () => ({
     }),
   },
 }));
-vi.mock("../../../utils/audit-logger.js", () => ({
+vi.mock("../../../audit/audit-logger.js", () => ({
   logAudit: async () => {},
   getAuditUsername: async () => USER,
   getRequestMeta: () => ({ ipAddress: "127.0.0.1", userAgent: "test" }),

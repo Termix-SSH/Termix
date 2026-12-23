@@ -6,7 +6,7 @@ const forceSave = vi.fn<(reason: string) => Promise<void>>();
 vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentAuditLogRepository: () => ({ deleteRoutinePluginNoise }),
 }));
-vi.mock("../../utils/database-save-trigger.js", () => ({
+vi.mock("../../database/database-save-trigger.js", () => ({
   DatabaseSaveTrigger: { forceSave },
 }));
 

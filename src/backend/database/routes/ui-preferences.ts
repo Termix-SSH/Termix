@@ -1,7 +1,7 @@
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import express, { type Request, type Response } from "express";
-import { databaseLogger } from "../../utils/logger.js";
-import { AuthManager } from "../../utils/auth-manager.js";
+import { databaseLogger } from "../../logging/logger.js";
+import { AuthManager } from "../../auth/auth-manager.js";
 import {
   createCurrentUiPreferenceRepository,
   createCurrentUserRepository,

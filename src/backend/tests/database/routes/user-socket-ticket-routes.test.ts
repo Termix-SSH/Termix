@@ -7,14 +7,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import express, { type RequestHandler } from "express";
 import cookieParser from "cookie-parser";
 import request from "supertest";
-import type { AuthManager } from "../../../utils/auth-manager.js";
+import type { AuthManager } from "../../../auth/auth-manager.js";
 
 const state = vi.hoisted(() => ({
   sessionId: "s1" as string | undefined,
   apiKeyId: undefined as string | undefined,
 }));
 
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   authLogger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
 

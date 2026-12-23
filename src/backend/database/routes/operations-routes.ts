@@ -3,9 +3,9 @@ import type {
   ResourceListResult,
   SignalResult,
 } from "../../plugins/sdk/operations.js";
-import { AuthManager } from "../../utils/auth-manager.js";
-import { PermissionManager } from "../../utils/permission-manager.js";
-import { databaseLogger } from "../../utils/logger.js";
+import { AuthManager } from "../../auth/auth-manager.js";
+import { PermissionManager } from "../../rbac/permission-manager.js";
+import { databaseLogger } from "../../logging/logger.js";
 import { createCurrentOperationRepository } from "../repositories/factory.js";
 import type { OperationRunRecord } from "../repositories/operation-repository.js";
 import { buildCatalog } from "../../operations/catalog.js";

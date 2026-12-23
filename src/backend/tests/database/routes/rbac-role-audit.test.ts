@@ -24,13 +24,13 @@ const caller = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("../../../utils/audit-logger.js", () => ({
+vi.mock("../../../audit/audit-logger.js", () => ({
   logAudit: audit.logAudit,
   getAuditUsername: async () => "root",
   getRequestMeta: () => ({ ipAddress: "127.0.0.1", userAgent: "test" }),
 }));
 
-vi.mock("../../../utils/auth-manager.js", () => ({
+vi.mock("../../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       createAuthMiddleware:
@@ -45,7 +45,7 @@ vi.mock("../../../utils/auth-manager.js", () => ({
   },
 }));
 
-vi.mock("../../../utils/permission-manager.js", () => ({
+vi.mock("../../../rbac/permission-manager.js", () => ({
   SHARE_PERMISSION_LEVELS: ["connect", "view", "edit", "manage"],
   PermissionManager: {
     getInstance: () => ({
@@ -114,12 +114,12 @@ vi.mock("../../../database/repositories/factory.js", () => ({
   }),
 }));
 
-vi.mock("../../../utils/shared-host-secrets-manager.js", () => ({
+vi.mock("../../../rbac/shared-host-secrets-manager.js", () => ({
   SharedHostSecretsManager: {
     getInstance: () => ({ snapshotForRoleMember: async () => undefined }),
   },
 }));
-vi.mock("../../../utils/shared-credential-secrets-manager.js", () => ({
+vi.mock("../../../rbac/shared-credential-secrets-manager.js", () => ({
   SharedCredentialSecretsManager: {
     getInstance: () => ({ snapshotForRoleMember: async () => undefined }),
   },

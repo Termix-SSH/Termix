@@ -9,12 +9,12 @@ import {
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import { nanoid } from "nanoid";
-import { authLogger } from "../../utils/logger.js";
+import { authLogger } from "../../logging/logger.js";
 import {
   getAuditUsername,
   logAudit,
   getRequestMeta,
-} from "../../utils/audit-logger.js";
+} from "../../audit/audit-logger.js";
 import {
   createCurrentApiKeyRepository,
   createCurrentUserRepository,

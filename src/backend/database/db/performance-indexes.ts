@@ -1,4 +1,4 @@
-import { databaseLogger } from "../../utils/logger.js";
+import { databaseLogger } from "../../logging/logger.js";
 
 /**
  * Indexes for the columns the app filters, joins and sorts on.

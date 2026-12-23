@@ -16,7 +16,7 @@ import {
   resolvePluginDesktopMode,
   type PluginDesktopMode,
 } from "../../plugins/sdk/manifest.js";
-import { syncLogger } from "../../utils/logger.js";
+import { syncLogger } from "../../logging/logger.js";
 import { sendCoreAlert } from "../../notify/core-notify.js";
 import {
   getPluginRuntime,

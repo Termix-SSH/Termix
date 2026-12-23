@@ -37,7 +37,7 @@ vi.mock("../../../database/repositories/factory.js", async () => {
     createCurrentUserRepository: () => new UserRepository(h.context!),
   };
 });
-vi.mock("../../../utils/audit-logger.js", () => ({
+vi.mock("../../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     h.audits.push(entry);
   },

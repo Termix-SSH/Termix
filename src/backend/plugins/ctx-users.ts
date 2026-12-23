@@ -96,7 +96,7 @@ export function createPluginUsers(
     user: { id: string; username: string },
     details: Record<string, unknown> = {},
   ) {
-    const { logAudit } = await import("../utils/audit-logger.js");
+    const { logAudit } = await import("../audit/audit-logger.js");
     await logAudit({
       userId: getActor() ?? null,
       username: `plugin:${manifest.id}`,
@@ -310,7 +310,7 @@ export async function issueUserToken(
     manifest.capabilities,
     "user_token_issued",
   );
-  const { logAudit } = await import("../utils/audit-logger.js");
+  const { logAudit } = await import("../audit/audit-logger.js");
   const purpose = String(options?.purpose ?? "")
     .trim()
     .slice(0, MAX_PURPOSE_LENGTH);
@@ -344,7 +344,7 @@ export async function issueUserToken(
       : null;
     if (!user) throw new Error(`User "${userId}" does not exist`);
 
-    const { AuthManager } = await import("../utils/auth-manager.js");
+    const { AuthManager } = await import("../auth/auth-manager.js");
     const issued = await AuthManager.getInstance().issuePluginSession(user.id, {
       pluginId: manifest.id,
       purpose,

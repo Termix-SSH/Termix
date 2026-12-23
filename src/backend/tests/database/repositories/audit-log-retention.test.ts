@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const logs = vi.hoisted(() => ({ info: vi.fn(), warn: vi.fn() }));
 
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   databaseLogger: logs,
 }));
 

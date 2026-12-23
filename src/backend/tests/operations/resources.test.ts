@@ -18,7 +18,7 @@ vi.mock("../../plugins/index.js", () => ({
     loader: { get: () => ({ manifest: { id: "demo" } }) },
   }),
 }));
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       canAccessHost: async (_user: string, hostId: number) => {

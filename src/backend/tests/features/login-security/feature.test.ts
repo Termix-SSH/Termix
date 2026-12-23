@@ -37,10 +37,10 @@ vi.mock("../../../database/repositories/factory.js", async () => {
 vi.mock("../../../auth/core-auth.js", () => ({
   isSecondFactorAfterExternalLoginEnabled: () => afterExternal,
 }));
-vi.mock("../../../utils/embedded-host.js", () => ({
+vi.mock("../../../http/embedded-host.js", () => ({
   isEmbeddedBackend: () => h.embedded,
 }));
-vi.mock("../../../utils/audit-logger.js", () => ({
+vi.mock("../../../audit/audit-logger.js", () => ({
   logAudit: vi.fn(async () => {}),
   getAuditUsername: async (id: string) => id,
   getRequestMeta: () => ({}),

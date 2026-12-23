@@ -18,8 +18,8 @@ import {
   resolveFrameAsset,
 } from "../../plugins/assets.js";
 import { pluginFrameCsp } from "../../http/security-headers.js";
-import { getRequestBaseUrl } from "../../utils/request-origin.js";
-import { isEmbeddedBackend } from "../../utils/embedded-host.js";
+import { getRequestBaseUrl } from "../../http/request-origin.js";
+import { isEmbeddedBackend } from "../../http/embedded-host.js";
 
 let root = "";
 let frameDir = "";

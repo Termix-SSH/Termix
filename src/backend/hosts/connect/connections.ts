@@ -441,7 +441,7 @@ export function createHostConnections({ owner, bag, audit }: Deps) {
     ): Promise<void> => {
       ensureCoreSshAuthProviders();
       const { PermissionManager } =
-        await import("../../utils/permission-manager.js");
+        await import("../../rbac/permission-manager.js");
       const access = await PermissionManager.getInstance().canAccessHost(
         userId,
         request.hostId,

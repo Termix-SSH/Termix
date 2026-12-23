@@ -17,20 +17,20 @@ vi.mock("../../../auth/login-pipeline.js", () => ({
     blocked: [],
   }),
 }));
-vi.mock("../../../utils/login-rate-limiter.js", () => ({
+vi.mock("../../../auth/login-rate-limiter.js", () => ({
   loginRateLimiter: {
     isTOTPLocked: () => ({ locked: h.locked, remainingTime: 30 }),
     recordFailedTOTPAttempt: h.failed,
     resetTOTPAttempts: h.reset,
   },
 }));
-vi.mock("../../../utils/audit-logger.js", () => ({
+vi.mock("../../../audit/audit-logger.js", () => ({
   getAuditUsername: async () => "alice",
   logAudit: async (entry: Record<string, unknown>) => {
     h.audits.push(entry);
   },
 }));
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   authLogger: { error: vi.fn() },
 }));
 

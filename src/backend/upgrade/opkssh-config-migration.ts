@@ -10,7 +10,7 @@
 
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { databaseLogger } from "../utils/logger.js";
+import { databaseLogger } from "../logging/logger.js";
 import { createCurrentPluginRepository } from "../database/repositories/factory.js";
 
 const PLUGIN_ID = "opkssh";

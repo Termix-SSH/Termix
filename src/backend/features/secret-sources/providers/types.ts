@@ -1,5 +1,5 @@
 import type { PluginFetch } from "../../../plugins/sdk/backend.js";
-import { readResponseTextLimited } from "../../../utils/safe-outbound-fetch.js";
+import { readResponseTextLimited } from "../../../network/safe-outbound-fetch.js";
 import type { OpenVault } from "../bitwarden/vault-items.js";
 
 /** What a provider gets to reach its server. */

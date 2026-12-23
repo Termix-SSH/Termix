@@ -6,8 +6,8 @@ import { spawnSync } from "node:child_process";
 import Database from "better-sqlite3";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { openSqliteFile } from "../../../database/db/sqlite-file.js";
-import { DatabaseFileEncryption } from "../../../utils/database-file-encryption.js";
-import { SystemCrypto } from "../../../utils/system-crypto.js";
+import { DatabaseFileEncryption } from "../../../database/database-file-encryption.js";
+import { SystemCrypto } from "../../../crypto/system-crypto.js";
 
 let dir: string;
 let key: Buffer;

@@ -11,17 +11,17 @@ const state = vi.hoisted(() => ({
   folders: new Map<number, { id: number; userId: string; name: string }>(),
 }));
 
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   databaseLogger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
 }));
-vi.mock("../../../utils/audit-logger.js", () => ({
+vi.mock("../../../audit/audit-logger.js", () => ({
   logAudit: async (entry: unknown) => {
     state.audits.push(entry);
   },
   getAuditUsername: async () => "admin",
   getRequestMeta: () => ({ ipAddress: "127.0.0.1", userAgent: "test" }),
 }));
-vi.mock("../../../utils/permission-manager.js", () => ({
+vi.mock("../../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       canAccessHost: async () => state.access,

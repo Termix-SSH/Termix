@@ -8,7 +8,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PluginManageError } from "../../../plugins/manage.js";
 import { RegistryError } from "../../../plugins/registries.js";
-import { fetchLatestRelease } from "../../../utils/latest-release.js";
+import { fetchLatestRelease } from "../../../updates/latest-release.js";
 import { createViewGrant } from "../../../plugins/web-view-grants.js";
 import { registerWebAuthnCeremony } from "../../../auth/registry.js";
 import express from "express";
@@ -50,7 +50,7 @@ vi.mock("../../../upgrade/boot-migrations.js", () => ({
   runPluginDataMigrations: async () => {},
 }));
 
-vi.mock("../../../utils/latest-release.js", async (importOriginal) => ({
+vi.mock("../../../updates/latest-release.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   fetchLatestRelease: vi.fn(async () => {
     throw new Error("GitHub API rate limit exceeded");
@@ -61,11 +61,11 @@ vi.mock("../../../updates/update-channel.js", () => ({
   getCoreChannel: vi.fn(async () => "stable"),
 }));
 
-vi.mock("../../../utils/crypto-migration/raw-rows.js", () => ({
+vi.mock("../../../crypto/migration/raw-rows.js", () => ({
   runStatement: vi.fn(async () => {}),
 }));
 
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   databaseLogger: {
     debug: vi.fn(),
     info: vi.fn(),
@@ -80,7 +80,7 @@ vi.mock("../../../utils/logger.js", () => ({
  * mirroring the real JWT middleware's job of setting req.userId -- these
  * tests only need to vary which user is calling, not verify real tokens.
  */
-vi.mock("../../../utils/auth-manager.js", () => ({
+vi.mock("../../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       createAuthMiddleware:
@@ -107,7 +107,7 @@ vi.mock("../../../utils/auth-manager.js", () => ({
   },
 }));
 
-vi.mock("../../../utils/permission-manager.js", () => ({
+vi.mock("../../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       // The list route asks directly rather than gating the whole mount, so
@@ -262,7 +262,7 @@ vi.mock("../../../plugins/manage.js", async (importOriginal) => ({
   ...manageMock,
 }));
 
-vi.mock("../../../utils/audit-logger.js", () => ({
+vi.mock("../../../audit/audit-logger.js", () => ({
   logAudit: auditMock.logAudit,
   getAuditUsername: async () => "admin",
   getRequestMeta: () => ({ ipAddress: "127.0.0.1", userAgent: "test" }),

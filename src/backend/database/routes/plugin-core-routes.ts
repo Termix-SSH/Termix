@@ -2,7 +2,7 @@
 // reverse proxies already bypass for plugin traffic, like /plugin-ws/core.
 
 import express, { type Request, type Response } from "express";
-import { databaseLogger } from "../../utils/logger.js";
+import { databaseLogger } from "../../logging/logger.js";
 import {
   listGuestPlugins,
   listPreLoginPlugins,

@@ -33,7 +33,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
     },
   }),
 }));
-vi.mock("../../utils/auth-manager.js", () => ({
+vi.mock("../../auth/auth-manager.js", () => ({
   AuthManager: { getInstance: () => ({ registerUser: mocks.registerUser }) },
 }));
 vi.mock("../../database/routes/delete-user-data.js", () => ({

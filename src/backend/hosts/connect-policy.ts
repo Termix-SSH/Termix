@@ -12,7 +12,7 @@ import type {
   PluginConnectPolicyInput,
   PluginConnectPolicyProvider,
 } from "../plugins/sdk/backend.js";
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import { loginRulesRunning } from "../auth/policy.js";
 import { stepUpAt } from "../auth/step-up.js";
 
@@ -213,7 +213,7 @@ async function auditRefusal(
   input: PluginConnectPolicyInput,
   result: Exclude<ConnectPolicyResult, { decision: "allow" }>,
 ): Promise<void> {
-  const audit = await import("../utils/audit-logger.js");
+  const audit = await import("../audit/audit-logger.js");
   const username = await audit
     .getAuditUsername(input.userId)
     .catch(() => input.userId);

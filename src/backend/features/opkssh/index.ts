@@ -3,7 +3,7 @@ import { createPluginProcess } from "../../plugins/ctx-process.js";
 import { DisposableBag } from "../../plugins/disposables.js";
 import { getPluginDataDir } from "../../plugins/paths.js";
 import { sealForPlugin, unsealForPlugin } from "../../plugins/plugin-seal.js";
-import { getRequestBaseUrlWithForceHTTPS } from "../../utils/request-origin.js";
+import { getRequestBaseUrlWithForceHTTPS } from "../../http/request-origin.js";
 import type { FeatureContext } from "../types.js";
 import { createAuthSessions } from "./auth-session.js";
 import { binarySpec } from "./binary.js";
@@ -23,7 +23,7 @@ export function coreDeps(ctx: FeatureContext): OpksshDeps {
     outcome: { success: boolean; errorMessage?: string },
   ) => {
     try {
-      const { logAudit } = await import("../../utils/audit-logger.js");
+      const { logAudit } = await import("../../audit/audit-logger.js");
       await logAudit({
         userId: getActor() ?? null,
         username: `plugin:${ctx.id}`,
@@ -52,7 +52,7 @@ export function coreDeps(ctx: FeatureContext): OpksshDeps {
     actor: () => getActor(),
     canConnect: async (userId, hostId) => {
       const { PermissionManager } =
-        await import("../../utils/permission-manager.js");
+        await import("../../rbac/permission-manager.js");
       const access = await PermissionManager.getInstance().canAccessHost(
         userId,
         hostId,

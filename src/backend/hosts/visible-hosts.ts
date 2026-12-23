@@ -37,7 +37,7 @@ async function hostAccess(
   hostId: number,
   level: PluginHostShareLevel,
 ) {
-  const { PermissionManager } = await import("../utils/permission-manager.js");
+  const { PermissionManager } = await import("../rbac/permission-manager.js");
   return PermissionManager.getInstance().canAccessHost(userId, hostId, level);
 }
 

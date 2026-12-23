@@ -21,7 +21,7 @@ const state = vi.hoisted(() => ({
   granted: new Set<string>(["network:serve"]),
 }));
 
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   pluginLogger: {
     debug: vi.fn(),
     info: vi.fn(),
@@ -31,7 +31,7 @@ vi.mock("../../utils/logger.js", () => ({
   },
 }));
 
-vi.mock("../../utils/auth-manager.js", () => ({
+vi.mock("../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       verifyJWTToken: async (
@@ -56,7 +56,7 @@ vi.mock("../../utils/auth-manager.js", () => ({
   },
 }));
 
-vi.mock("../../utils/data-crypto.js", () => ({
+vi.mock("../../crypto/data-crypto.js", () => ({
   DataCrypto: {
     getUserDataKey: (userId: string) =>
       userId === state.userId ? Buffer.from("key") : null,

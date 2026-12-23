@@ -8,7 +8,7 @@ import {
 import { getErrorMessage } from "../../utils/error-message.js";
 import { isQuickConnectAuthType } from "../../hosts/connect/auth-provider-registry.js";
 import { ensureCoreSshAuthProviders } from "../../hosts/connect/core-providers.js";
-import { applyFolderAccessRules } from "../../utils/folder-access-inheritance.js";
+import { applyFolderAccessRules } from "../../rbac/folder-access-inheritance.js";
 import {
   canRevealCredential,
   findUsableCredential,
@@ -16,12 +16,12 @@ import {
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import express, { type Request, type Response } from "express";
 import multer from "multer";
-import { sshLogger, databaseLogger } from "../../utils/logger.js";
+import { sshLogger, databaseLogger } from "../../logging/logger.js";
 import { resolveHostCredentials } from "../../hosts/resolve-host-credentials.js";
 import { pluginEvents, TOPICS } from "../../plugins/events.js";
-import { AuthManager } from "../../utils/auth-manager.js";
-import { PermissionManager } from "../../utils/permission-manager.js";
-import { DataCrypto } from "../../utils/data-crypto.js";
+import { AuthManager } from "../../auth/auth-manager.js";
+import { PermissionManager } from "../../rbac/permission-manager.js";
+import { DataCrypto } from "../../crypto/data-crypto.js";
 import { parseKeyForStorage } from "../../hosts/stored-ssh-key.js";
 import { pickResolvedPassword } from "../../hosts/credential-username.js";
 import { emitInternalEvent } from "../../hosts/internal-events.js";
@@ -74,7 +74,7 @@ import {
   logAudit,
   getAuditUsername,
   getRequestMeta,
-} from "../../utils/audit-logger.js";
+} from "../../audit/audit-logger.js";
 import type { HostResolutionCredentialRecord } from "../repositories/host-resolution-repository.js";
 
 import { rejectSharedCopyWrites } from "../../sync/shared-copy-guard.js";
@@ -1226,7 +1226,7 @@ router.put(
       // the updated host record.
       try {
         const { SharedHostSecretsManager } =
-          await import("../../utils/shared-host-secrets-manager.js");
+          await import("../../rbac/shared-host-secrets-manager.js");
         await SharedHostSecretsManager.getInstance().resyncHost(Number(hostId));
       } catch (resyncError) {
         sshLogger.warn("Failed to resync shared host secrets after update", {

@@ -6,7 +6,7 @@
 import fs from "fs";
 import os from "os";
 import { getLocalVersion } from "../utils/app-version.js";
-import { getGlobalLogLevel, redactText } from "../utils/logger.js";
+import { getGlobalLogLevel, redactText } from "../logging/logger.js";
 
 /** Config whose value says how the server runs and never holds a secret. */
 const ENV_VALUES = new Set([

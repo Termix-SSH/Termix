@@ -35,7 +35,7 @@ vi.mock("../../../plugins/manage.js", async (original) => ({
   ...(await original<object>()),
   loadOfficialMirror: state.officialMirror,
 }));
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   syncLogger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() },
 }));
 vi.mock("../../../notify/core-notify.js", () => ({

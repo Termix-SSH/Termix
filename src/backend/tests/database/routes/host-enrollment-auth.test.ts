@@ -4,7 +4,7 @@ const mocks = vi.hoisted(() => ({
   isUserDataUnlocked: vi.fn(),
 }));
 
-vi.mock("../../../utils/data-crypto.js", () => ({
+vi.mock("../../../crypto/data-crypto.js", () => ({
   DataCrypto: {
     canUserAccessData: mocks.isUserDataUnlocked,
   },

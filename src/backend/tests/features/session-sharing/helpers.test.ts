@@ -13,7 +13,7 @@ import {
 } from "../../../features/session-sharing/secrets.js";
 
 vi.mock("../../../database/repositories/factory.js", () => ({}));
-vi.mock("../../../utils/audit-logger.js", () => ({}));
+vi.mock("../../../audit/audit-logger.js", () => ({}));
 vi.mock("../../../plugins/service-registry.js", () => ({}));
 
 afterEach(() => vi.useRealTimers());

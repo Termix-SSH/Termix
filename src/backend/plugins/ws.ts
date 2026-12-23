@@ -26,18 +26,18 @@ import type {
   PluginWebSocketHandler,
   PluginWebSocketOptions,
 } from "@termix-ssh/plugin-sdk/backend";
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import { recordConflict } from "./conflicts.js";
 import {
   extractWebSocketToken,
   isCookieOriginAllowed,
-} from "../utils/ws-auth.js";
+} from "../auth/ws-auth.js";
 import { runAsActor } from "./actor.js";
 import { sessionAccessRefusal } from "../auth/session-access.js";
 import { bindSocket } from "../auth/socket-sessions.js";
 import { isPluginInstalled, wakePlugin } from "./http.js";
 import { normalizeCookieHeader } from "../auth/session-cookie.js";
-import { embeddedHostRefused } from "../utils/embedded-host.js";
+import { embeddedHostRefused } from "../http/embedded-host.js";
 
 const PLUGIN_WS_PREFIX = "/plugin-ws/";
 
@@ -128,7 +128,7 @@ async function verifyToken(
   const token = extractWebSocketToken(request);
   if (!token) return null;
   try {
-    const { AuthManager } = await import("../utils/auth-manager.js");
+    const { AuthManager } = await import("../auth/auth-manager.js");
     const payload = await AuthManager.getInstance().verifyJWTToken(token, {
       allowSocketTicket: true,
       framePluginId,
@@ -256,8 +256,8 @@ async function handlePluginUpgrade(
   }
 
   const { getClientIp, getRequestBaseUrlWithForceHTTPS } =
-    await import("../utils/request-origin.js");
-  const { DataCrypto } = await import("../utils/data-crypto.js");
+    await import("../http/request-origin.js");
+  const { DataCrypto } = await import("../crypto/data-crypto.js");
   const connection = {
     userId,
     request,
@@ -500,7 +500,7 @@ function auditPublicSocket(pluginId: string, path: string): void {
     `Plugin ${pluginId} serves /plugin-ws/${pluginId}${path} without core authentication`,
     { operation: "plugin_ws_public" },
   );
-  void import("../utils/audit-logger.js")
+  void import("../audit/audit-logger.js")
     .then(({ logAudit }) =>
       logAudit({
         userId: null,

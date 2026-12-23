@@ -45,7 +45,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
   }),
 }));
 
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       hasPermission: async (userId: string, permission: string) =>
@@ -54,13 +54,13 @@ vi.mock("../../utils/permission-manager.js", () => ({
   },
 }));
 
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     auditEntries.push(entry);
   },
 }));
 
-vi.mock("../../utils/safe-outbound-fetch.js", () => ({
+vi.mock("../../network/safe-outbound-fetch.js", () => ({
   safeOutboundFetch: async (
     url: string,
     init: RequestInit,

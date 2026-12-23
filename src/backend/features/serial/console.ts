@@ -3,7 +3,7 @@ import { StringDecoder } from "node:string_decoder";
 import type { SerialPort } from "serialport";
 import type { WebSocket } from "ws";
 import type { PluginWebSocketConnection } from "../../plugins/sdk/backend.js";
-import { isEmbeddedBackend } from "../../utils/embedded-host.js";
+import { isEmbeddedBackend } from "../../http/embedded-host.js";
 import { toTerminalDimension } from "../docker/helpers.js";
 import {
   recordSocketTerminal,

@@ -4,7 +4,7 @@
  */
 
 import type { PluginFetch } from "../../../plugins/sdk/backend.js";
-import { readResponseTextLimited } from "../../../utils/safe-outbound-fetch.js";
+import { readResponseTextLimited } from "../../../network/safe-outbound-fetch.js";
 import { SourceError } from "../../../hosts/sources/types.js";
 import type { SourceMessage } from "../../../../types/host-sources.js";
 

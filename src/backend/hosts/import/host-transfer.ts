@@ -11,8 +11,8 @@ import type {
 } from "../../plugins/sdk/backend.js";
 import { getActor } from "../../plugins/actor.js";
 import type { AuditCall } from "../../plugins/audit-calls.js";
-import { DatabaseSaveTrigger } from "../../utils/database-save-trigger.js";
-import { PermissionManager } from "../../utils/permission-manager.js";
+import { DatabaseSaveTrigger } from "../../database/database-save-trigger.js";
+import { PermissionManager } from "../../rbac/permission-manager.js";
 
 function actingUser(): string {
   const actor = getActor();

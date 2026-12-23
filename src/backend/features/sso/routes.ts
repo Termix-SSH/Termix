@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import type { Request, Response, Router } from "express";
 import { LoginMethodError } from "../../plugins/sdk/backend.js";
-import { getRequestBaseUrlWithForceHTTPS } from "../../utils/request-origin.js";
+import { getRequestBaseUrlWithForceHTTPS } from "../../http/request-origin.js";
 import type { FeatureContext } from "../types.js";
 import {
   applyProviderDefaults,

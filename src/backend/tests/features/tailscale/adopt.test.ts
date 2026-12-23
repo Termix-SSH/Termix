@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../../../plugins/manage.js", () => ({
   isLinkedDesktop: async () => mocks.linked,
 }));
-vi.mock("../../../utils/user-keys.js", () => {
+vi.mock("../../../crypto/user-keys.js", () => {
   const key = Buffer.alloc(32, 7);
   return {
     UserKeyManager: {
@@ -18,7 +18,7 @@ vi.mock("../../../utils/user-keys.js", () => {
     },
   };
 });
-vi.mock("../../../utils/system-secret-crypto.js", () => ({
+vi.mock("../../../crypto/system-secret-crypto.js", () => ({
   decryptSystemSecret: async (value: string) => value.replace("sealed:", ""),
 }));
 vi.mock("../../../database/repositories/factory.js", () => ({
@@ -32,7 +32,7 @@ vi.mock("../../../database/repositories/factory.js", () => ({
   }),
 }));
 
-const { DataCrypto } = await import("../../../utils/data-crypto.js");
+const { DataCrypto } = await import("../../../crypto/data-crypto.js");
 DataCrypto.initialize();
 const { adoptDeviceList, oldSettings } =
   await import("../../../features/tailscale/adopt.js");

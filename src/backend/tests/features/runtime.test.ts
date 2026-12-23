@@ -12,8 +12,8 @@ const state = vi.hoisted(() => ({
   stop: vi.fn(),
   audit: vi.fn(async (_row: { success: boolean }) => undefined),
 }));
-vi.mock("../../utils/audit-logger.js", async (importActual) => ({
-  ...(await importActual<typeof import("../../utils/audit-logger.js")>()),
+vi.mock("../../audit/audit-logger.js", async (importActual) => ({
+  ...(await importActual<typeof import("../../audit/audit-logger.js")>()),
   logAudit: state.audit,
 }));
 

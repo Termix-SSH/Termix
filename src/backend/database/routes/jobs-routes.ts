@@ -1,7 +1,7 @@
 import express, { type Request, type Response } from "express";
-import { AuthManager } from "../../utils/auth-manager.js";
-import { PermissionManager } from "../../utils/permission-manager.js";
-import { databaseLogger } from "../../utils/logger.js";
+import { AuthManager } from "../../auth/auth-manager.js";
+import { PermissionManager } from "../../rbac/permission-manager.js";
+import { databaseLogger } from "../../logging/logger.js";
 import { jobs, JOBS_TOPIC } from "../../jobs/jobs.js";
 import { userEvents } from "../../http/user-events.js";
 

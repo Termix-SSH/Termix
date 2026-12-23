@@ -8,14 +8,14 @@ import type { AddressInfo } from "node:net";
 import express from "express";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../utils/logger.js", () => {
+vi.mock("../../../logging/logger.js", () => {
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() };
   return { authLogger: log, databaseLogger: log, logger: log };
 });
 vi.mock("../../../auth/core-auth.js", () => ({
   ensureCoreLoginProviders: () => {},
 }));
-vi.mock("../../../utils/trusted-proxy-auth.js", () => ({
+vi.mock("../../../auth/trusted-proxy-auth.js", () => ({
   isTrustedProxyAuthEnabled: () => false,
 }));
 

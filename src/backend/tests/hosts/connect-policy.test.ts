@@ -3,10 +3,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { clearStepUp, recordStepUp } from "../../auth/step-up.js";
 
 const logAudit = vi.fn();
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   pluginLogger: { warn: vi.fn() },
 }));
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: (params: unknown) => logAudit(params),
   getAuditUsername: async (userId: string) => `name-${userId}`,
 }));

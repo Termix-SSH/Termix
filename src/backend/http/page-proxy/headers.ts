@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
-import { DESKTOP_APP_ORIGIN } from "../../utils/cors-config.js";
-import { getRequestOrigin } from "../../utils/request-origin.js";
+import { DESKTOP_APP_ORIGIN } from "../cors-config.js";
+import { getRequestOrigin } from "../request-origin.js";
 
 /**
  * Headers for every answer of a page Termix proxies. The page comes from

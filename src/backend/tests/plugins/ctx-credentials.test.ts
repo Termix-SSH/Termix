@@ -93,7 +93,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
   }),
 }));
 
-vi.mock("../../utils/data-crypto.js", () => ({
+vi.mock("../../crypto/data-crypto.js", () => ({
   DataCrypto: {
     validateUserAccess: () => Buffer.alloc(32),
     getUserDataKey: () => Buffer.alloc(32),
@@ -104,13 +104,13 @@ vi.mock("../../hosts/usable-credential.js", () => ({
   findUsableCredential: async (id: number) => state.credentials.get(id) ?? null,
 }));
 
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     auditEntries.push(entry);
   },
 }));
 
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       canAccessHost: async () => ({ hasAccess: state.canConnect }),
@@ -120,7 +120,7 @@ vi.mock("../../utils/permission-manager.js", () => ({
   },
 }));
 
-vi.mock("../../utils/shared-host-auth-resolver.js", () => ({
+vi.mock("../../rbac/shared-host-auth-resolver.js", () => ({
   resolveRecipientSharedHostAuthentication: async (
     host: Record<string, unknown>,
   ) => {

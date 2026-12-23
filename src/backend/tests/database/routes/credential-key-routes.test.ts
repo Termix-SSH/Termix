@@ -13,7 +13,7 @@ const m = vi.hoisted(() => ({
   disposed: 0,
 }));
 
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   authLogger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 vi.mock("../../../hosts/usable-credential.js", () => ({

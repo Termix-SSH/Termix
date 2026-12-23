@@ -94,7 +94,7 @@ it("wires SQLite activity to the periodic flush and token changes to immediate p
   process.env[DATABASE_DIALECT_ENV] = "sqlite";
   const { getDb } = await import("../../../database/db/index.js");
   const { DatabaseSaveTrigger } =
-    await import("../../../utils/database-save-trigger.js");
+    await import("../../../database/database-save-trigger.js");
   const dirty = vi
     .spyOn(DatabaseSaveTrigger, "markDirty")
     .mockImplementation(() => {});
@@ -128,7 +128,7 @@ it("saves SQLite audit rows lazily instead of forcing a save per row", async () 
   process.env[DATABASE_DIALECT_ENV] = "sqlite";
   const { getDb } = await import("../../../database/db/index.js");
   const { DatabaseSaveTrigger } =
-    await import("../../../utils/database-save-trigger.js");
+    await import("../../../database/database-save-trigger.js");
   const lazy = vi.spyOn(DatabaseSaveTrigger, "triggerSave").mockResolvedValue();
   const force = vi.spyOn(DatabaseSaveTrigger, "forceSave").mockResolvedValue();
   // The chained insert runs in a synchronous transaction on SQLite.

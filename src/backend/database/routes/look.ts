@@ -1,9 +1,9 @@
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import express, { type Request, type Response } from "express";
-import { databaseLogger } from "../../utils/logger.js";
-import { AuthManager } from "../../utils/auth-manager.js";
-import { isActiveAdmin } from "../../utils/permission-manager.js";
-import { logAudit, getRequestMeta } from "../../utils/audit-logger.js";
+import { databaseLogger } from "../../logging/logger.js";
+import { AuthManager } from "../../auth/auth-manager.js";
+import { isActiveAdmin } from "../../rbac/permission-manager.js";
+import { logAudit, getRequestMeta } from "../../audit/audit-logger.js";
 import {
   createCurrentSettingsRepository,
   createCurrentUiPreferenceRepository,

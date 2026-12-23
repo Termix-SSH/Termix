@@ -6,11 +6,11 @@
 
 import type { Client } from "ssh2";
 import { getErrorMessage } from "../../utils/error-message.js";
-import { logger } from "../../utils/logger.js";
+import { logger } from "../../logging/logger.js";
 import {
   createSocks5Connection,
   type SOCKS5Config,
-} from "../../utils/socks5-helper.js";
+} from "../../network/socks5-helper.js";
 import type { ProxyNode } from "../../../types/index.js";
 import { createJumpHostChain } from "../jump-host-chain.js";
 import { openProvidedTransport } from "./transport-providers.js";

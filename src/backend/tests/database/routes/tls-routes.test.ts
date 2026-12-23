@@ -19,11 +19,11 @@ const state = vi.hoisted(() => ({
   audits: [] as Array<{ action: string; success: boolean }>,
 }));
 
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   authLogger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
 
-vi.mock("../../../utils/audit-logger.js", () => ({
+vi.mock("../../../audit/audit-logger.js", () => ({
   logAudit: async (entry: { action: string; success: boolean }) => {
     state.audits.push({ action: entry.action, success: entry.success });
   },

@@ -8,7 +8,7 @@ import {
   resolveTarget,
   TargetRefusedError,
 } from "../../hosts/net-guard.js";
-import { isBlockedAddress } from "../../utils/safe-outbound-fetch.js";
+import { isBlockedAddress } from "../../network/safe-outbound-fetch.js";
 
 function fakeLookup(answers: Record<string, string[][]>) {
   const calls: string[] = [];

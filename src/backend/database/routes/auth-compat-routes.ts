@@ -6,7 +6,7 @@
  */
 
 import type { Router } from "express";
-import { authLogger } from "../../utils/logger.js";
+import { authLogger } from "../../logging/logger.js";
 import {
   listLegacySsoProviders,
   startRedirectLogin,

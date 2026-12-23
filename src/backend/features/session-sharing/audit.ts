@@ -3,7 +3,7 @@ import {
   getAuditUsername,
   getRequestMeta,
   logAudit,
-} from "../../utils/audit-logger.js";
+} from "../../audit/audit-logger.js";
 import type { FeatureLog } from "../types.js";
 import { liveSession } from "./live.js";
 import type { ShareRow } from "./repository.js";

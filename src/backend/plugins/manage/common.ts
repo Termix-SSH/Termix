@@ -3,7 +3,7 @@
 import { isBuiltInFeatureId } from "../../features/list.js";
 import fs from "node:fs";
 import path from "node:path";
-import { pluginLogger } from "../../utils/logger.js";
+import { pluginLogger } from "../../logging/logger.js";
 import { getPluginRuntime } from "../index.js";
 import type { LoadedPlugin, PluginLoader } from "../loader.js";
 import { getBundledPluginsDir, getPluginsDir } from "../paths.js";

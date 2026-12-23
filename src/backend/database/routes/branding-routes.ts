@@ -1,5 +1,5 @@
 import type { Request, Response, Router } from "express";
-import { databaseLogger } from "../../utils/logger.js";
+import { databaseLogger } from "../../logging/logger.js";
 import { createCurrentSettingsRepository } from "../repositories/factory.js";
 import { resolveBrandingSettings } from "./branding-settings.js";
 

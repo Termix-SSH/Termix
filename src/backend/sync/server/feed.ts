@@ -11,7 +11,7 @@
 import type { Response } from "express";
 import type { SyncRow } from "../../plugins/sdk/backend.js";
 import { listEntities } from "../../plugins/sync-registry.js";
-import { syncLogger } from "../../utils/logger.js";
+import { syncLogger } from "../../logging/logger.js";
 import { registerCoreSyncEntities } from "../entities.js";
 import { createResolvers, loadWireRows } from "../store.js";
 import { allocateSeq, listRecords, putRecord, recordKey } from "../records.js";

@@ -4,7 +4,7 @@ import {
   reloadTls,
   writeTlsCertificate,
 } from "../../tls/tls-service.js";
-import { logAudit } from "../../utils/audit-logger.js";
+import { logAudit } from "../../audit/audit-logger.js";
 import type { FeatureContext } from "../types.js";
 import {
   AcmeFailure,

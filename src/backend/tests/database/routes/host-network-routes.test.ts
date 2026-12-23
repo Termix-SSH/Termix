@@ -10,10 +10,10 @@ const m = vi.hoisted(() => ({
   calls: [] as Array<{ hostId: number | null; input: unknown }>,
 }));
 
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   sshLogger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
-vi.mock("../../../utils/proxy-helper.js", () => ({
+vi.mock("../../../network/proxy-helper.js", () => ({
   testProxyConnectivity: async () => {
     if (m.proxyError) throw m.proxyError;
     return { success: true };

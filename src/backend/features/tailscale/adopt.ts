@@ -13,7 +13,7 @@ import {
 import type { HostSourceRepository } from "../../database/repositories/host-source-repository.js";
 import { sourceConfig } from "../../hosts/sources/run.js";
 import { DEFAULT_INTERVAL_MINUTES } from "../../hosts/sources/schedule.js";
-import { decryptSystemSecret } from "../../utils/system-secret-crypto.js";
+import { decryptSystemSecret } from "../../crypto/system-secret-crypto.js";
 import type { FeatureContext } from "../types.js";
 import { AUTH_TYPE } from "./provider.js";
 

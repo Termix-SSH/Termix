@@ -7,7 +7,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { databaseLogger } from "../utils/logger.js";
+import { databaseLogger } from "../logging/logger.js";
 
 /** Written at the end of every good start. Older releases never wrote it. */
 export const LAST_VERSION_KEY = "termix_last_version";

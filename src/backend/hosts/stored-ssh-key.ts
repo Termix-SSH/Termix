@@ -1,4 +1,4 @@
-import { parseSSHKey, type KeyInfo } from "../utils/ssh-key-utils.js";
+import { parseSSHKey, type KeyInfo } from "./ssh-key-utils.js";
 import {
   isSecretReference,
   resolveSecretReference,

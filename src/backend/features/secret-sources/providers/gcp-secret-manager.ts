@@ -1,5 +1,5 @@
 import type { PluginFetch } from "../../../plugins/sdk/backend.js";
-import { googleTokenRequest } from "../../../utils/cloud-sign-in.js";
+import { googleTokenRequest } from "../../../network/cloud-sign-in.js";
 import {
   credentialFields,
   matchesSearch,

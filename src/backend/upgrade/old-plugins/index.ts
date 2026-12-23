@@ -5,7 +5,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { systemLogger } from "../../utils/logger.js";
+import { systemLogger } from "../../logging/logger.js";
 import { getPluginsDir, getUnpackedPluginsDir } from "../../plugins/paths.js";
 import { getBuiltInFeature } from "../../features/list.js";
 import { PROVENANCE_SUFFIX } from "../../plugins/registry-index.js";

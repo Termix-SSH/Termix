@@ -10,7 +10,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const log = vi.hoisted(() => ({ info: vi.fn(), warn: vi.fn() }));
-vi.mock("../../utils/logger.js", () => ({ databaseLogger: log }));
+vi.mock("../../logging/logger.js", () => ({ databaseLogger: log }));
 
 const upgrade = await import("../../upgrade/before-upgrade.js");
 

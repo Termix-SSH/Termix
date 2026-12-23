@@ -1,7 +1,7 @@
 /** Startup sweep and periodic cleanup for runs, approvals and events. */
 
 import { RETENTION_DAYS } from "./constants.js";
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import { createCurrentOperationRepository } from "../database/repositories/factory.js";
 
 const SWEEP_MS = 10 * 60_000;

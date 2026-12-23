@@ -15,11 +15,11 @@ import {
   externalSignupApprovalRequired,
 } from "./user-access-settings.js";
 import { nanoid } from "nanoid";
-import { authLogger } from "../utils/logger.js";
-import { logAudit } from "../utils/audit-logger.js";
-import { AuthManager } from "../utils/auth-manager.js";
-import { DatabaseSaveTrigger } from "../utils/database-save-trigger.js";
-import { PermissionManager } from "../utils/permission-manager.js";
+import { authLogger } from "../logging/logger.js";
+import { logAudit } from "../audit/audit-logger.js";
+import { AuthManager } from "./auth-manager.js";
+import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
+import { PermissionManager } from "../rbac/permission-manager.js";
 import { afterAdminStatusChange } from "./admin-status.js";
 import {
   createCurrentRoleRepository,

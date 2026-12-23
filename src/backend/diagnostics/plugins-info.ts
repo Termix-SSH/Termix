@@ -2,7 +2,7 @@
  * Every installed plugin as the server sees it: saved state, loader state,
  * its process and recent errors. Errors are masked.
  */
-import { redactText } from "../utils/logger.js";
+import { redactText } from "../logging/logger.js";
 import { hasDiagnosticsSection } from "./sections.js";
 
 interface PluginDiagnostics {

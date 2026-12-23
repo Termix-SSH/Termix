@@ -9,7 +9,7 @@
  * here would close an import cycle through the repositories.
  */
 
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import {
   setPluginEnabledCheck,
   setPluginInstalledCheck,
@@ -31,7 +31,7 @@ import {
   safeModeOn,
   safeModePluginIds,
 } from "./safe-mode.js";
-import { setPluginImpersonationCheck } from "../utils/auth-manager.js";
+import { setPluginImpersonationCheck } from "../auth/auth-manager.js";
 import { setKeybindingActionSource } from "../database/routes/keybinding-validation.js";
 
 let loader: PluginLoader | null = null;
@@ -159,7 +159,7 @@ async function handlePluginFailed(plugin: LoadedPlugin): Promise<void> {
   try {
     if (plugin.manifest.contributes?.permissions?.length) {
       const { markPluginPermissionsDisabled } =
-        await import("../utils/permission-catalog.js");
+        await import("../rbac/permission-catalog.js");
       markPluginPermissionsDisabled(plugin.id);
     }
     await persistRuntimeState([plugin]);
@@ -422,7 +422,7 @@ async function registerPluginPermissions(plugin: LoadedPlugin): Promise<void> {
       PERMISSION_CATALOG,
       getPermissionCatalog,
       rememberPermissions,
-    } = await import("../utils/permission-catalog.js");
+    } = await import("../rbac/permission-catalog.js");
     const { qualifyPermission, RESERVED_PERMISSION_PREFIXES } =
       await import("./manifest.js");
 
@@ -544,7 +544,7 @@ async function applyRoleDefaults(
 
   const { createCurrentRoleRepository, createCurrentRbacPermissionRepository } =
     await import("../database/repositories/factory.js");
-  const { PermissionManager } = await import("../utils/permission-manager.js");
+  const { PermissionManager } = await import("../rbac/permission-manager.js");
   const { qualifyPermission, SYSTEM_ROLE_NAMES } =
     await import("./manifest.js");
 
@@ -663,7 +663,7 @@ export async function deactivatePlugin(pluginId: string): Promise<void> {
   // that held one unsaveable.
   if (plugin?.manifest.contributes?.permissions?.length) {
     const { markPluginPermissionsDisabled } =
-      await import("../utils/permission-catalog.js");
+      await import("../rbac/permission-catalog.js");
     markPluginPermissionsDisabled(pluginId);
   }
 }

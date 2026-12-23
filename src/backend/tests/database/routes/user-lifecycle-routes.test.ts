@@ -42,7 +42,7 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("../../../database/db/index.js", () => ({ db: {} }));
-vi.mock("../../../utils/logger.js", () => {
+vi.mock("../../../logging/logger.js", () => {
   const log = {
     error: vi.fn(),
     warn: vi.fn(),
@@ -52,10 +52,10 @@ vi.mock("../../../utils/logger.js", () => {
   };
   return { authLogger: log, databaseLogger: log };
 });
-vi.mock("../../../utils/database-save-trigger.js", () => ({
+vi.mock("../../../database/database-save-trigger.js", () => ({
   DatabaseSaveTrigger: { forceSave: vi.fn(async () => {}) },
 }));
-vi.mock("../../../utils/audit-logger.js", () => ({
+vi.mock("../../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     state.audits.push(entry);
   },
@@ -63,7 +63,7 @@ vi.mock("../../../utils/audit-logger.js", () => ({
   getAuditUsername: async (id: string) => id,
   getRequestMeta: () => ({ ipAddress: "", userAgent: "" }),
 }));
-vi.mock("../../../utils/auth-manager.js", () => ({
+vi.mock("../../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       revokeAllUserSessions: async (id: string) => {
@@ -166,12 +166,12 @@ vi.mock("../../../database/repositories/factory.js", () => ({
     releaseUse: async () => {},
   }),
 }));
-vi.mock("../../../utils/shared-host-secrets-manager.js", () => ({
+vi.mock("../../../rbac/shared-host-secrets-manager.js", () => ({
   SharedHostSecretsManager: {
     getInstance: () => ({ snapshotForRoleMember: async () => {} }),
   },
 }));
-vi.mock("../../../utils/shared-credential-secrets-manager.js", () => ({
+vi.mock("../../../rbac/shared-credential-secrets-manager.js", () => ({
   SharedCredentialSecretsManager: {
     getInstance: () => ({ snapshotForRoleMember: async () => {} }),
   },
@@ -180,7 +180,7 @@ vi.mock("../../../utils/shared-credential-secrets-manager.js", () => ({
 const { registerUserLifecycleRoutes, readProfileInput } =
   await import("../../../database/routes/user-lifecycle-routes.js");
 const { PermissionManager } =
-  await import("../../../utils/permission-manager.js");
+  await import("../../../rbac/permission-manager.js");
 
 type Registered = { method: string; path: string; handler: RequestHandler };
 const registered: Registered[] = [];

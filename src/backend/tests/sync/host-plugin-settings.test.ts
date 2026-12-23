@@ -29,7 +29,7 @@ vi.mock("../../database/routes/host-plugin-settings.js", () => ({
 vi.mock("../../plugins/registry.js", () => ({
   consume: (key: string) => h.hooks.get(key),
 }));
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   databaseLogger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() },
 }));
 vi.mock("../../plugins/settings.js", () => ({

@@ -20,13 +20,13 @@ vi.mock("../../database/db/dialect.js", async (orig) => ({
   ...(await orig<object>()),
   resolveDatabaseDialect: () => "sqlite",
 }));
-vi.mock("../../utils/database-save-trigger.js", () => ({
+vi.mock("../../database/database-save-trigger.js", () => ({
   DatabaseSaveTrigger: { forceSave: mocks.forceSave },
 }));
 
-const { SystemCrypto } = await import("../../utils/system-crypto.js");
+const { SystemCrypto } = await import("../../crypto/system-crypto.js");
 const { encryptSystemSecret } =
-  await import("../../utils/system-secret-crypto.js");
+  await import("../../crypto/system-secret-crypto.js");
 const { unsealForPlugin } = await import("../../plugins/plugin-seal.js");
 const { runPluginSealMigration, tableOwner } =
   await import("../../upgrade/plugin-seal-migration.js");

@@ -12,8 +12,8 @@ import {
   createCurrentLazyPluginStorageRepository,
 } from "../../database/repositories/factory.js";
 import { formatSqlTimestamp } from "../../database/repositories/sql-timestamp.js";
-import { auditEntry } from "../../utils/audit-entry.js";
-import { onAuditEntry } from "../../utils/audit-hooks.js";
+import { auditEntry } from "../../audit/audit-entry.js";
+import { onAuditEntry } from "../../audit/audit-hooks.js";
 import {
   describeFailure,
   deliver,

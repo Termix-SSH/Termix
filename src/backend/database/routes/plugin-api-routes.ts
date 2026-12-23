@@ -15,13 +15,13 @@
 // existing WS servers; A4 replaced that with the /plugin-ws prefix.)
 
 import express, { type Request, type Response } from "express";
-import { databaseLogger } from "../../utils/logger.js";
+import { databaseLogger } from "../../logging/logger.js";
 import {
   getPluginRouter,
   isPluginInstalled,
   wakePlugin,
 } from "../../plugins/http.js";
-import { getRequestBasePath } from "../../utils/request-origin.js";
+import { getRequestBasePath } from "../../http/request-origin.js";
 import type { PluginLegacyRedirect } from "../../plugins/sdk/manifest.js";
 
 const router = express.Router();

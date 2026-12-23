@@ -6,8 +6,8 @@
  */
 
 import type { Request, Response, Router } from "express";
-import { authLogger } from "../../utils/logger.js";
-import { isExternalTokenCallback } from "../../utils/external-login-callback.js";
+import { authLogger } from "../../logging/logger.js";
+import { isExternalTokenCallback } from "../../auth/external-login-callback.js";
 import { ensureCoreLoginProviders } from "../../auth/core-auth.js";
 import {
   readPendingLogin,
@@ -30,11 +30,11 @@ import type {
   PluginLoginField,
   PluginSecondFactorPrompt,
 } from "../../plugins/sdk/backend.js";
-import { isTrustedProxyAuthEnabled } from "../../utils/trusted-proxy-auth.js";
+import { isTrustedProxyAuthEnabled } from "../../auth/trusted-proxy-auth.js";
 import { LoginMethodError, type VerifiedIdentity } from "../../auth/types.js";
 import { rememberDeviceAllowed } from "../../auth/policy.js";
 import { redeemAppHandoff } from "../../auth/app-handoff.js";
-import { AuthManager } from "../../utils/auth-manager.js";
+import { AuthManager } from "../../auth/auth-manager.js";
 
 interface PublicLoginMethod {
   id: string;

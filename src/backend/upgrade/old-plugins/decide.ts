@@ -14,7 +14,7 @@ import { getPluginDataDir } from "../../plugins/paths.js";
 import { resolveDatabaseDialect } from "../../database/db/dialect.js";
 import type { DatabaseDialect } from "../../database/db/dialect.js";
 import type { PluginRecord } from "../../database/repositories/plugin-repository.js";
-import { pluginLogger } from "../../utils/logger.js";
+import { pluginLogger } from "../../logging/logger.js";
 import { upgradedFrom } from "../before-upgrade.js";
 import { SELF_WRITTEN_ROWS } from "./self-written.js";
 import {
@@ -51,8 +51,7 @@ function quote(dialect: DatabaseDialect, name: string): string {
 }
 
 async function rows<T>(query: string): Promise<T[]> {
-  const { selectRows } =
-    await import("../../utils/crypto-migration/raw-rows.js");
+  const { selectRows } = await import("../../crypto/migration/raw-rows.js");
   try {
     return await selectRows<T>(sql.raw(query));
   } catch {

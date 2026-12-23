@@ -3,7 +3,7 @@
 import { createCurrentHostSourceRepository } from "../../database/repositories/factory.js";
 import type { HostSourceRecord } from "../../database/repositories/host-source-repository.js";
 import { getErrorMessage } from "../../utils/error-message.js";
-import { sshLogger } from "../../utils/logger.js";
+import { sshLogger } from "../../logging/logger.js";
 import { sourceType } from "./registry.js";
 import { syncSource } from "./run.js";
 

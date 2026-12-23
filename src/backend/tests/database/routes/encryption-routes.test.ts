@@ -20,8 +20,8 @@ vi.mock("../../../database/repositories/factory.js", () => ({
     findById: async () => ({ username: "admin" }),
   }),
 }));
-vi.mock("../../../utils/audit-logger.js", () => ({ logAudit: vi.fn() }));
-vi.mock("../../../utils/key-rotation.js", () => ({
+vi.mock("../../../audit/audit-logger.js", () => ({ logAudit: vi.fn() }));
+vi.mock("../../../crypto/key-rotation.js", () => ({
   rotateEncryptionKey: vi.fn(async () => ({
     rewrappedKeys: 1,
     resealedValues: 2,
@@ -29,7 +29,7 @@ vi.mock("../../../utils/key-rotation.js", () => ({
   })),
 }));
 
-const { SystemCrypto } = await import("../../../utils/system-crypto.js");
+const { SystemCrypto } = await import("../../../crypto/system-crypto.js");
 const { registerEncryptionRoutes } =
   await import("../../../database/routes/encryption-routes.js");
 

@@ -13,13 +13,13 @@ const state = vi.hoisted(() => ({
   admin: true,
 }));
 
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   authLogger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
   databaseLogger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
   getGlobalLogLevel: () => "info",
   setGlobalLogLevel: vi.fn(),
 }));
-vi.mock("../../../utils/audit-logger.js", () => ({
+vi.mock("../../../audit/audit-logger.js", () => ({
   logAudit: vi.fn(async () => {}),
   getRequestMeta: () => ({ ipAddress: "127.0.0.1", userAgent: "test" }),
 }));

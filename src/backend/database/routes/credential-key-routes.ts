@@ -5,7 +5,7 @@ import {
   publicKeyFromPrivate,
   type SshKeyKind,
 } from "../../plugins/sdk/ssh-keys.js";
-import { authLogger } from "../../utils/logger.js";
+import { authLogger } from "../../logging/logger.js";
 import { findUsableCredential } from "../../hosts/usable-credential.js";
 
 const KEY_KINDS: SshKeyKind[] = [

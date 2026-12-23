@@ -23,7 +23,7 @@ const state = vi.hoisted(() => ({
 
 vi.mock("../../../database/db/index.js", () => ({ db: {} }));
 
-vi.mock("../../../utils/logger.js", () => {
+vi.mock("../../../logging/logger.js", () => {
   const log = {
     error: vi.fn(),
     warn: vi.fn(),
@@ -34,24 +34,24 @@ vi.mock("../../../utils/logger.js", () => {
   return { authLogger: log, databaseLogger: log };
 });
 
-vi.mock("../../../utils/database-save-trigger.js", () => ({
+vi.mock("../../../database/database-save-trigger.js", () => ({
   DatabaseSaveTrigger: { forceSave: vi.fn(async () => {}) },
 }));
 
-vi.mock("../../../utils/audit-logger.js", () => ({
+vi.mock("../../../audit/audit-logger.js", () => ({
   logAudit: async (params: Record<string, unknown>) => {
     state.auditCalls.push(params);
   },
   getRequestMeta: () => ({ ipAddress: "", userAgent: "" }),
 }));
 
-vi.mock("../../../utils/data-crypto.js", () => ({
+vi.mock("../../../crypto/data-crypto.js", () => ({
   DataCrypto: {
     canUserAccessData: (userId: string) => state.unlockedUsers.has(userId),
   },
 }));
 
-vi.mock("../../../utils/auth-manager.js", () => ({
+vi.mock("../../../auth/auth-manager.js", () => ({
   AuthManager: { getInstance: () => ({}) },
 }));
 
@@ -267,7 +267,7 @@ beforeEach(() => {
 
 async function asHelpdesk(): Promise<void> {
   const { PermissionManager } =
-    await import("../../../utils/permission-manager.js");
+    await import("../../../rbac/permission-manager.js");
   state.users.set("help1", {
     id: "help1",
     username: "help",

@@ -20,14 +20,14 @@ const state = vi.hoisted(() => ({
   hostOwner: true,
 }));
 
-vi.mock("../../utils/crypto-migration/raw-rows.js", () => ({
+vi.mock("../../crypto/migration/raw-rows.js", () => ({
   runStatement: vi.fn(async () => {}),
 }));
 
 vi.mock("../../hosts/defaults/overrides.js", () => ({
   changeHostOverrides: async () => {},
 }));
-vi.mock("../../utils/logger.js", () => {
+vi.mock("../../logging/logger.js", () => {
   const logger = {
     debug: vi.fn(),
     info: vi.fn(),
@@ -38,7 +38,7 @@ vi.mock("../../utils/logger.js", () => {
   return { pluginLogger: logger, databaseLogger: logger, apiLogger: logger };
 });
 
-vi.mock("../../utils/auth-manager.js", () => ({
+vi.mock("../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       createAuthMiddleware:
@@ -55,7 +55,7 @@ vi.mock("../../utils/auth-manager.js", () => ({
   },
 }));
 
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       hasPermission: async (_userId: string, permission: string) =>
@@ -82,7 +82,7 @@ vi.mock("../../utils/permission-manager.js", () => ({
   },
 }));
 
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: vi.fn(async () => {}),
   getAuditUsername: vi.fn(async (id: string) => id),
   getRequestMeta: () => ({ ipAddress: "127.0.0.1", userAgent: "test" }),
@@ -201,7 +201,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentSettingsRepository: () => ({ get: async () => null }),
 }));
 
-vi.mock("../../utils/system-secret-crypto.js", () => ({
+vi.mock("../../crypto/system-secret-crypto.js", () => ({
   isSystemEncrypted: (value: string) => value.startsWith("sysenc:v1:"),
   encryptSystemSecret: async (plaintext: string) =>
     !plaintext || plaintext.startsWith("sysenc:v1:")

@@ -15,16 +15,16 @@ vi.mock("../../auth/registry.js", () => ({
   listSecondFactors: () => [],
 }));
 vi.mock("../../auth/login-descriptors.js", () => ({}));
-vi.mock("../../utils/trusted-proxy-auth.js", () => ({
+vi.mock("../../auth/trusted-proxy-auth.js", () => ({
   isTrustedProxyAuthEnabled: () => false,
 }));
 vi.mock("../../auth/policy.js", () => ({
   rememberDeviceAllowed: async () => true,
 }));
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   authLogger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
 }));
-vi.mock("../../utils/auth-manager.js", () => ({
+vi.mock("../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       verifyJWTToken: async () => (h.valid ? { userId: "u1" } : null),

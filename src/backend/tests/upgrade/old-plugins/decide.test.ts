@@ -35,7 +35,7 @@ const h = vi.hoisted(() => ({
   failTables: new Set<string>(),
 }));
 
-vi.mock("../../../utils/logger.js", () => {
+vi.mock("../../../logging/logger.js", () => {
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
   return { pluginLogger: log, systemLogger: log, databaseLogger: log };
 });
@@ -66,7 +66,7 @@ vi.mock("../../../plugins/data.js", () => ({
     return (h.tables.get(id) ?? []).map((t) => ({ ...t }));
   },
 }));
-vi.mock("../../../utils/crypto-migration/raw-rows.js", () => ({
+vi.mock("../../../crypto/migration/raw-rows.js", () => ({
   selectRows: async (query: { queryChunks?: unknown[] }) => {
     const text = JSON.stringify(query);
     return h.rawRows.find((r) => r.match.test(text))?.rows ?? [];

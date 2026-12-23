@@ -5,7 +5,7 @@
  * core so turning a plugin off can't silence it.
  */
 
-import { onAuditEntry, type AuditHookEntry } from "../utils/audit-hooks.js";
+import { onAuditEntry, type AuditHookEntry } from "../audit/audit-hooks.js";
 import { sendCoreAlert } from "./core-notify.js";
 
 const BATCH_MS = 3000;

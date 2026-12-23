@@ -13,7 +13,7 @@ import type {
   PluginAuthPolicyInput,
   PluginAuthPolicyProvider,
 } from "../plugins/sdk/backend.js";
-import { authLogger } from "../utils/logger.js";
+import { authLogger } from "../logging/logger.js";
 import { LoginMethodError } from "./types.js";
 
 /** sessions.restriction of a session that may only set up a second factor. */

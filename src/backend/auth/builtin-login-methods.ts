@@ -5,9 +5,9 @@
 
 import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
-import { authLogger } from "../utils/logger.js";
-import { loginRateLimiter } from "../utils/login-rate-limiter.js";
-import { isTrustedProxyAuthEnabled } from "../utils/trusted-proxy-auth.js";
+import { authLogger } from "../logging/logger.js";
+import { loginRateLimiter } from "./login-rate-limiter.js";
+import { isTrustedProxyAuthEnabled } from "./trusted-proxy-auth.js";
 import { createCurrentUserRepository } from "../database/repositories/factory.js";
 import { getPasswordLoginStatus } from "./core-auth.js";
 import { registerLoginMethod, type LoginMethod } from "./registry.js";

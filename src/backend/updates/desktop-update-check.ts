@@ -5,9 +5,9 @@
 
 import { sendCoreAlert } from "../notify/core-notify.js";
 import { getLocalVersion } from "../utils/app-version.js";
-import { compareSemver, fetchLatestRelease } from "../utils/latest-release.js";
+import { compareSemver, fetchLatestRelease } from "./latest-release.js";
 import { getCoreChannel } from "./update-channel.js";
-import { systemLogger } from "../utils/logger.js";
+import { systemLogger } from "../logging/logger.js";
 import {
   createCurrentUserPreferenceRepository,
   createCurrentUserRepository,

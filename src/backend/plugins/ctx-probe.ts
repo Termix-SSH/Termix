@@ -105,7 +105,7 @@ async function probeRouted(
   const { getHostSocks5Config } = await import("../hosts/connect/transport.js");
   const proxy = getHostSocks5Config(host as never);
   if (!proxy) return tcpPing(host.ip, port, timeoutMs);
-  const { createSocks5Connection } = await import("../utils/proxy-helper.js");
+  const { createSocks5Connection } = await import("../network/proxy-helper.js");
   let timer: NodeJS.Timeout | undefined;
   const opening = createSocks5Connection(host.ip, port, proxy);
   const timeout = new Promise<null>((resolve) => {
@@ -215,7 +215,7 @@ export async function loadProbeTargets(
     createCurrentRbacAccessRepository,
     createCurrentRoleRepository,
   } = await import("../database/repositories/factory.js");
-  const { PermissionManager } = await import("../utils/permission-manager.js");
+  const { PermissionManager } = await import("../rbac/permission-manager.js");
   const hosts = createCurrentHostResolutionRepository();
 
   const own = await hosts.listStatusTargets({
@@ -254,8 +254,7 @@ export async function probeHost(
 ): Promise<boolean> {
   const actor = getActor();
   if (actor) {
-    const { PermissionManager } =
-      await import("../utils/permission-manager.js");
+    const { PermissionManager } = await import("../rbac/permission-manager.js");
     const access = await PermissionManager.getInstance().canAccessHost(
       actor,
       hostId,

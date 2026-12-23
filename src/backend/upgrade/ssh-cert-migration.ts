@@ -14,15 +14,12 @@
 
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
-import { databaseLogger } from "../utils/logger.js";
+import { databaseLogger } from "../logging/logger.js";
 import {
   createCurrentPluginSettingsRepository,
   createCurrentPluginStorageRepository,
 } from "../database/repositories/factory.js";
-import {
-  runStatement,
-  selectRows,
-} from "../utils/crypto-migration/raw-rows.js";
+import { runStatement, selectRows } from "../crypto/migration/raw-rows.js";
 
 const AUTH_TYPE = "ssh-cert";
 const VAULT_ID = "vault";

@@ -21,7 +21,7 @@ vi.mock("../../../plugins/events.js", () => ({
   pluginEvents: { emit: () => {} },
 }));
 vi.mock("../../../sync/server/feed.js", () => ({ markChanged: () => {} }));
-vi.mock("../../../utils/shared-host-secrets-manager.js", () => ({
+vi.mock("../../../rbac/shared-host-secrets-manager.js", () => ({
   SharedHostSecretsManager: {
     getInstance: () => ({ resyncHost: async () => {} }),
   },

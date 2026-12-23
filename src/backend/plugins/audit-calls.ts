@@ -30,7 +30,7 @@ export interface OwnAuditEntry {
 export function createAuditCall(manifest: PluginManifest): AuditCall {
   return async (action, details, outcome) => {
     try {
-      const { logAudit } = await import("../utils/audit-logger.js");
+      const { logAudit } = await import("../audit/audit-logger.js");
       await logAudit({
         userId: getActor() ?? null,
         username: `plugin:${manifest.id}`,
@@ -53,7 +53,7 @@ export async function recordOwnAudit(
   entry: OwnAuditEntry,
 ): Promise<void> {
   try {
-    const { logAudit } = await import("../utils/audit-logger.js");
+    const { logAudit } = await import("../audit/audit-logger.js");
     const actor = getActor();
     await logAudit({
       ...requestMeta(entry.request),

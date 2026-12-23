@@ -1,4 +1,4 @@
-import { googleTokenRequest } from "../../../utils/cloud-sign-in.js";
+import { googleTokenRequest } from "../../../network/cloud-sign-in.js";
 import { field } from "./fields.js";
 import { cloudError, labelsToTags, paged, stateOf, type Call } from "./http.js";
 import type { CloudInstance, Provider } from "./types.js";

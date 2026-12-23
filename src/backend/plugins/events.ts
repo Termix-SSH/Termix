@@ -15,7 +15,7 @@
  * topics it is allowed to see are pushed to it.
  */
 
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 
 export const TOPICS = {
   /** A terminal session opened or closed against a host. */

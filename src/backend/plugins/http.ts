@@ -26,8 +26,8 @@ import type {
   PluginRouterOptions,
 } from "@termix-ssh/plugin-sdk/backend";
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
-import { pluginLogger } from "../utils/logger.js";
-import { AuthManager } from "../utils/auth-manager.js";
+import { pluginLogger } from "../logging/logger.js";
+import { AuthManager } from "../auth/auth-manager.js";
 import { PLUGIN_CSP, PLUGIN_FRAME_CSP } from "../http/security-headers.js";
 import { runAsActor } from "./actor.js";
 import type { ApiKeyGrant } from "../operations/key-scopes.js";
@@ -512,7 +512,7 @@ async function writePublicRouteAudit(
   authorization = false,
 ): Promise<void> {
   try {
-    const { logAudit } = await import("../utils/audit-logger.js");
+    const { logAudit } = await import("../audit/audit-logger.js");
     await logAudit({
       userId: null,
       username: `plugin:${manifest.id}`,
@@ -564,7 +564,7 @@ export function createRbacMiddleware(
 
       try {
         const { PermissionManager } =
-          await import("../utils/permission-manager.js");
+          await import("../rbac/permission-manager.js");
         const allowed = await PermissionManager.getInstance().hasPermission(
           userId,
           required,

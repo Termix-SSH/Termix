@@ -80,7 +80,7 @@ function text(query: { queryChunks: unknown[] }): string {
     .join("");
 }
 
-vi.mock("../../utils/crypto-migration/raw-rows.js", () => ({
+vi.mock("../../crypto/migration/raw-rows.js", () => ({
   selectRows: async (query: { queryChunks: unknown[] }) => {
     const sqlText = text(query);
     if (sqlText.includes("FROM user_preferences")) return state.preferences;
@@ -102,14 +102,14 @@ vi.mock("../../utils/crypto-migration/raw-rows.js", () => ({
   },
 }));
 
-vi.mock("../../utils/data-crypto.js", () => ({
+vi.mock("../../crypto/data-crypto.js", () => ({
   DataCrypto: {
     getUserDataKey: (userId: string) =>
       state.deks.has(userId) ? Buffer.from(userId) : null,
   },
 }));
 
-vi.mock("../../utils/lazy-field-encryption.js", () => ({
+vi.mock("../../crypto/lazy-field-encryption.js", () => ({
   LazyFieldEncryption: {
     // Stands in for FieldCrypto: "enc:<plain>" decrypts, anything else is a
     // legacy plaintext value.
@@ -117,11 +117,11 @@ vi.mock("../../utils/lazy-field-encryption.js", () => ({
   },
 }));
 
-vi.mock("../../utils/system-secret-crypto.js", () => ({
+vi.mock("../../crypto/system-secret-crypto.js", () => ({
   encryptSystemSecret: async (value: string) => `sysenc:${value}`,
 }));
 
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   databaseLogger: { info: vi.fn(), warn: vi.fn() },
 }));
 

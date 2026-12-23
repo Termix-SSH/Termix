@@ -19,7 +19,7 @@ const state = vi.hoisted(() => ({
   auditCalls: [] as Array<Record<string, unknown>>,
 }));
 
-vi.mock("../../../utils/auth-manager.js", () => ({
+vi.mock("../../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       createAuthMiddleware:
@@ -48,7 +48,7 @@ vi.mock("../../../utils/auth-manager.js", () => ({
   },
 }));
 
-vi.mock("../../../utils/permission-manager.js", () => ({
+vi.mock("../../../rbac/permission-manager.js", () => ({
   SHARE_PERMISSION_LEVELS: ["connect", "view", "edit", "manage"],
   PermissionManager: {
     getInstance: () => ({
@@ -131,7 +131,7 @@ vi.mock("../../../database/repositories/factory.js", () => ({
   createCurrentSnippetRepository: vi.fn(),
 }));
 
-vi.mock("../../../utils/audit-logger.js", () => ({
+vi.mock("../../../audit/audit-logger.js", () => ({
   getRequestMeta: () => ({ ipAddress: "", userAgent: "" }),
   getAuditUsername: async (userId: string) => userId,
   logAudit: vi.fn(async (entry: Record<string, unknown>) => {
@@ -139,7 +139,7 @@ vi.mock("../../../utils/audit-logger.js", () => ({
   }),
 }));
 
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   databaseLogger: {
     info: vi.fn(),
     warn: vi.fn(),

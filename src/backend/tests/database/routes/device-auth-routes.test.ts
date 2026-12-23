@@ -21,7 +21,7 @@ const m = vi.hoisted(() => ({
   boom: false,
 }));
 
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   sshLogger: { error: m.error, warn: vi.fn(), info: vi.fn() },
 }));
 vi.mock("../../../hosts/protocol-auth/registry.js", () => ({

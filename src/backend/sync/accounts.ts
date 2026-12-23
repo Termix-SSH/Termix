@@ -12,7 +12,7 @@ import {
   createCurrentUserRepository,
 } from "../database/repositories/factory.js";
 import { resolveDesktopAutoSessionUser } from "../database/routes/desktop-auto-session.js";
-import { AuthManager } from "../utils/auth-manager.js";
+import { AuthManager } from "../auth/auth-manager.js";
 
 const ACTIVE_KEY = "desktop_active_user";
 

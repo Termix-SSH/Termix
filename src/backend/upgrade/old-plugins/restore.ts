@@ -7,7 +7,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { pluginLogger } from "../../utils/logger.js";
+import { pluginLogger } from "../../logging/logger.js";
 import { getPluginRuntime } from "../../plugins/index.js";
 import { getDownloadsDir } from "../../plugins/registry-index.js";
 import { loadOfflinePackages, type OfflinePackage } from "./offline.js";

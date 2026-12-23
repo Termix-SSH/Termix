@@ -1,5 +1,5 @@
 import type { PluginFetch } from "../../../plugins/sdk/backend.js";
-import { azureTokenRequest } from "../../../utils/cloud-sign-in.js";
+import { azureTokenRequest } from "../../../network/cloud-sign-in.js";
 import {
   credentialFields,
   matchesSearch,

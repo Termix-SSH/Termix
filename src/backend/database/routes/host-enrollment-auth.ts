@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import type { AuthenticatedRequest } from "../../../types/index.js";
-import { DataCrypto } from "../../utils/data-crypto.js";
+import { DataCrypto } from "../../crypto/data-crypto.js";
 
 export function applyHostEnrollmentDefaults(
   hostData: Record<string, unknown>,

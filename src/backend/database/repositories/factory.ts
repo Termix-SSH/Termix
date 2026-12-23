@@ -1,4 +1,4 @@
-import { DatabaseSaveTrigger } from "../../utils/database-save-trigger.js";
+import { DatabaseSaveTrigger } from "../database-save-trigger.js";
 import { getDb, getSqlite } from "../db/index.js";
 import { needsExplicitPersist, resolveDatabaseDialect } from "../db/dialect.js";
 import { primeSettingsCache, readCachedSetting } from "./settings-cache.js";

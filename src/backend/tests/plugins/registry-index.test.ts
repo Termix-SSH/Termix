@@ -8,9 +8,9 @@ import * as tar from "tar";
 const fetchMock = vi.hoisted(() => vi.fn());
 const testKey = vi.hoisted(() => ({ value: null as null | object }));
 
-vi.mock("../../utils/safe-outbound-fetch.js", async (importOriginal) => ({
+vi.mock("../../network/safe-outbound-fetch.js", async (importOriginal) => ({
   ...(await importOriginal<
-    typeof import("../../utils/safe-outbound-fetch.js")
+    typeof import("../../network/safe-outbound-fetch.js")
   >()),
   safeOutboundFetch: fetchMock,
 }));
@@ -20,7 +20,7 @@ const proxyMock = vi.hoisted(() => ({
   fetch: vi.fn(),
 }));
 
-vi.mock("../../utils/proxy-agent.js", () => ({
+vi.mock("../../network/proxy-agent.js", () => ({
   getProxyAgent: () => (proxyMock.on ? {} : undefined),
   resolveProxyAgent: async () => (proxyMock.on ? {} : undefined),
   fetchWithProxy: proxyMock.fetch,
@@ -524,8 +524,8 @@ describe("private registry hosts", () => {
   it("still blocks a redirect to a private host that is not listed", async () => {
     process.env.TERMIX_PLUGIN_REGISTRY_PRIVATE_HOSTS = "gitlab.lan";
     const actual = await vi.importActual<
-      typeof import("../../utils/safe-outbound-fetch.js")
-    >("../../utils/safe-outbound-fetch.js");
+      typeof import("../../network/safe-outbound-fetch.js")
+    >("../../network/safe-outbound-fetch.js");
     fetchMock
       .mockResolvedValueOnce(
         response("", 302, { location: "https://127.0.0.1/index.json" }),

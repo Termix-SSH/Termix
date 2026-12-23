@@ -21,10 +21,10 @@ import {
   getAuditUsername,
   getRequestMeta,
   logAudit,
-} from "../utils/audit-logger.js";
-import { isEmbeddedBackend } from "../utils/embedded-host.js";
-import { isActiveAdmin } from "../utils/permission-manager.js";
-import { authLogger } from "../utils/logger.js";
+} from "../audit/audit-logger.js";
+import { isEmbeddedBackend } from "../http/embedded-host.js";
+import { isActiveAdmin } from "../rbac/permission-manager.js";
+import { authLogger } from "../logging/logger.js";
 
 const ADMIN_HOLD_MINUTES_KEY = "admin_hold_minutes";
 export const ADMIN_HOLD_ENV = "TERMIX_ADMIN_HOLD_MINUTES";

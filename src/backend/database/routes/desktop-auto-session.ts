@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import type { Request } from "express";
 import type { UserRecord } from "../repositories/user-repository.js";
-import { isDesktopAppOrigin } from "../../utils/cors-config.js";
+import { isDesktopAppOrigin } from "../../http/cors-config.js";
 
 export function isLoopbackRequest(req: Request): boolean {
   // Requests relayed by the bundled nginx always carry X-Real-IP, which

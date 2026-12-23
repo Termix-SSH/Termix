@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import type { PluginFetch } from "../../../plugins/sdk/backend.js";
-import { readResponseLimited } from "../../../utils/safe-outbound-fetch.js";
+import { readResponseLimited } from "../../../network/safe-outbound-fetch.js";
 import type { KeepassEntry } from "../keepass/read-file.js";
 import {
   ANSWER_TIMEOUT_MS,

@@ -21,16 +21,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { sql } from "drizzle-orm";
-import { databaseLogger } from "../utils/logger.js";
+import { databaseLogger } from "../logging/logger.js";
 import {
   createCurrentPluginRepository,
   createCurrentPluginSettingsRepository,
   createCurrentSettingsRepository,
 } from "../database/repositories/factory.js";
-import {
-  runStatement,
-  selectRows,
-} from "../utils/crypto-migration/raw-rows.js";
+import { runStatement, selectRows } from "../crypto/migration/raw-rows.js";
 import { getPluginDataDir } from "../plugins/paths.js";
 
 const PLUGIN_ID = "session-recording";

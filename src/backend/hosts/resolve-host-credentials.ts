@@ -1,5 +1,5 @@
 import { getErrorMessage } from "../utils/error-message.js";
-import { sshLogger } from "../utils/logger.js";
+import { sshLogger } from "../logging/logger.js";
 import { findUsableCredential } from "./usable-credential.js";
 import {
   pickResolvedPassword,
@@ -10,7 +10,7 @@ import { listHostProtocols } from "./protocol-auth/registry.js";
 import {
   requiresPersonalHostAuthentication,
   resolveRecipientSharedHostAuthentication,
-} from "../utils/shared-host-auth-resolver.js";
+} from "../rbac/shared-host-auth-resolver.js";
 import type {
   HostResolutionCredentialRecord,
   HostResolutionHostRecord,

@@ -2,7 +2,7 @@
 
 import type { AuthenticatedRequest } from "../../../../types/index.js";
 import { type Request, type Response, type Router } from "express";
-import { databaseLogger } from "../../../utils/logger.js";
+import { databaseLogger } from "../../../logging/logger.js";
 import { getPluginRuntime } from "../../../plugins/index.js";
 import { describePluginFrontend } from "../../../plugins/assets.js";
 import { readViewGrant } from "../../../plugins/web-view-grants.js";
@@ -15,7 +15,7 @@ import {
   listGuestPlugins,
   listPreLoginPlugins,
 } from "../../../plugins/public-list.js";
-import { getAuditUsername, logAudit } from "../../../utils/audit-logger.js";
+import { getAuditUsername, logAudit } from "../../../audit/audit-logger.js";
 import { authManager, authenticateJWT } from "./shared.js";
 
 const MAX_FRAME_TOKEN_IDS = 200;

@@ -2,7 +2,7 @@ import type { Request, Response, Router } from "express";
 import { jobs } from "../../jobs/jobs.js";
 import type { JobText } from "../../jobs/types.js";
 import { getTlsStatus } from "../../tls/tls-service.js";
-import { getAuditUsername, getRequestMeta } from "../../utils/audit-logger.js";
+import { getAuditUsername, getRequestMeta } from "../../audit/audit-logger.js";
 import type { FeatureContext } from "../types.js";
 import { AcmeFailure, describeFailure } from "./failure.js";
 import type { AcmeRunner } from "./runner.js";

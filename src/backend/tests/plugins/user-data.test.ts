@@ -23,7 +23,7 @@ let sqlite: Database.Database;
 vi.mock("../../database/db/index.js", () => ({
   getDb: () => drizzle(sqlite),
 }));
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   pluginLogger: {
     debug: vi.fn(),
     info: vi.fn(),

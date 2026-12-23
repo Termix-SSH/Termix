@@ -2,7 +2,7 @@
 
 import type { AuthenticatedRequest } from "../../../../types/index.js";
 import { type Request, type Response, type Router } from "express";
-import { databaseLogger } from "../../../utils/logger.js";
+import { databaseLogger } from "../../../logging/logger.js";
 import { createCurrentPluginRepository } from "../../repositories/factory.js";
 import { getPluginRuntime } from "../../../plugins/index.js";
 import {
@@ -17,7 +17,7 @@ import {
   getAuditUsername,
   getRequestMeta,
   logAudit,
-} from "../../../utils/audit-logger.js";
+} from "../../../audit/audit-logger.js";
 import type {
   PluginManifest,
   PluginSettingsField,

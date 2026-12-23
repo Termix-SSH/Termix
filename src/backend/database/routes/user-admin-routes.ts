@@ -1,17 +1,17 @@
 import {
   isAcceptableUsername,
   USERNAME_RULE_ERROR,
-} from "../../utils/username.js";
+} from "../../users/username.js";
 import { isExternalAccount } from "../../auth/external-account.js";
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { RequestHandler, Router } from "express";
-import { authLogger } from "../../utils/logger.js";
-import { DatabaseSaveTrigger } from "../../utils/database-save-trigger.js";
+import { authLogger } from "../../logging/logger.js";
+import { DatabaseSaveTrigger } from "../database-save-trigger.js";
 import {
   getAuditUsername,
   logAudit,
   getRequestMeta,
-} from "../../utils/audit-logger.js";
+} from "../../audit/audit-logger.js";
 import { holdIfNeeded, registerHoldKind } from "../../auth/admin-holds.js";
 import { afterAdminStatusChange } from "../../auth/admin-status.js";
 import {
@@ -22,9 +22,9 @@ import {
 } from "../../auth/user-admin-access.js";
 import bcrypt from "bcryptjs";
 import { nanoid } from "nanoid";
-import { AuthManager } from "../../utils/auth-manager.js";
-import { isActiveAdmin } from "../../utils/permission-manager.js";
-import { DataCrypto } from "../../utils/data-crypto.js";
+import { AuthManager } from "../../auth/auth-manager.js";
+import { isActiveAdmin } from "../../rbac/permission-manager.js";
+import { DataCrypto } from "../../crypto/data-crypto.js";
 import {
   createCurrentRoleRepository,
   createCurrentUserAuthRepository,
@@ -931,8 +931,7 @@ export function registerUserAdminRoutes(
         });
       }
 
-      const { UserDataExport } =
-        await import("../../utils/user-data-export.js");
+      const { UserDataExport } = await import("../user-data-export.js");
       const exportData = await UserDataExport.exportUserData(targetUser.id, {
         format: "plaintext",
         includeCredentials: true,

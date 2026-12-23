@@ -7,22 +7,22 @@ import Database from "better-sqlite3";
 import * as schema from "./schema.js";
 import fs from "fs";
 import path from "path";
-import { databaseLogger } from "../../utils/logger.js";
+import { databaseLogger } from "../../logging/logger.js";
 import { openSqliteFile } from "./sqlite-file.js";
 import {
   ensureSharedHostAuthOverrideProtocolSchema,
   migrateLegacySharedHostAuthOverrides,
-} from "../../utils/shared-host-auth-override-migration.js";
-import { DatabaseSaveTrigger } from "../../utils/database-save-trigger.js";
-import { migrateAuditRetention } from "../../utils/audit-retention-migration.js";
+} from "../../rbac/shared-host-auth-override-migration.js";
+import { DatabaseSaveTrigger } from "../database-save-trigger.js";
+import { migrateAuditRetention } from "../../audit/audit-retention-migration.js";
 import { createPerformanceIndexes } from "./performance-indexes.js";
 import { resolveDatabaseDialect, type DatabaseDialect } from "./dialect.js";
-import { SYSTEM_ROLE_DEFAULTS } from "../../utils/permission-catalog.js";
+import { SYSTEM_ROLE_DEFAULTS } from "../../rbac/permission-catalog.js";
 import { connectRemoteDatabase } from "./connect.js";
 import { runRemoteMigrations } from "./migrate.js";
 import { assertNotPre29Database } from "./upgrade-guard.js";
 import type { VersionProbe } from "../../upgrade/before-upgrade.js";
-import { isEmbeddedBackend } from "../../utils/embedded-host.js";
+import { isEmbeddedBackend } from "../../http/embedded-host.js";
 import { syncIdIndexStatements } from "./sync-id-index.js";
 import {
   LEGACY_USERNAME_PLACEHOLDER_UPDATES,
@@ -2146,7 +2146,7 @@ async function initializeRemoteDatabase(
   // The SQLite bootstrap seeds system roles inline below; migrations for the
   // remote dialects never did, and route-level RBAC denies a user with no
   // usable role, so they are seeded (and backfilled) here.
-  const { ensureSystemRoles } = await import("../../utils/system-roles.js");
+  const { ensureSystemRoles } = await import("../../rbac/system-roles.js");
   await ensureSystemRoles();
 
   databaseLogger.info(`${dialect} database ready`, {

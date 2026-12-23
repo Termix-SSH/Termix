@@ -13,11 +13,11 @@ import { DISABLED_REASON_PENDING } from "./user-access-settings.js";
 import crypto from "crypto";
 import type { PluginSecondFactorPrompt } from "../plugins/sdk/backend.js";
 import type { Request, Response } from "express";
-import { AuthManager } from "../utils/auth-manager.js";
-import { loginRateLimiter } from "../utils/login-rate-limiter.js";
-import { authLogger } from "../utils/logger.js";
-import { parseUserAgent } from "../utils/user-agent-parser.js";
-import { logAudit, getRequestMeta } from "../utils/audit-logger.js";
+import { AuthManager } from "./auth-manager.js";
+import { loginRateLimiter } from "./login-rate-limiter.js";
+import { authLogger } from "../logging/logger.js";
+import { parseUserAgent } from "./user-agent-parser.js";
+import { logAudit, getRequestMeta } from "../audit/audit-logger.js";
 import {
   createCurrentUserAuthRepository,
   createCurrentUserRepository,

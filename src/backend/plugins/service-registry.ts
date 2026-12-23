@@ -36,7 +36,7 @@
  */
 
 import semver from "semver";
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import { recordConflict } from "./conflicts.js";
 import { runAsActor } from "./actor.js";
 import type { PluginManifest, PluginServiceRequire } from "./manifest.js";

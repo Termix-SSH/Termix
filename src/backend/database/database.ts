@@ -43,17 +43,14 @@ import frameRegistrationRoutes from "./routes/frame-registrations.js";
 import { createPluginAssetsRouter } from "../plugins/assets.js";
 import { getPluginRuntime } from "../plugins/index.js";
 import { pluginEvents, TOPICS } from "../plugins/events.js";
-import { createCorsMiddleware } from "../utils/cors-config.js";
-import {
-  embeddedHostGuard,
-  isEmbeddedBackend,
-} from "../utils/embedded-host.js";
-import { createCompressionMiddleware } from "../utils/compression-config.js";
+import { createCorsMiddleware } from "../http/cors-config.js";
+import { embeddedHostGuard, isEmbeddedBackend } from "../http/embedded-host.js";
+import { createCompressionMiddleware } from "../http/compression-config.js";
 import fs from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
 import "dotenv/config";
-import { databaseLogger, apiLogger } from "../utils/logger.js";
+import { databaseLogger, apiLogger } from "../logging/logger.js";
 import { getLocalVersion } from "../utils/app-version.js";
 import {
   fetchGitHubAPI,
@@ -63,18 +60,18 @@ import {
   REPO_NAME,
   REPO_OWNER,
   updateStatus,
-} from "../utils/latest-release.js";
+} from "../updates/latest-release.js";
 import {
   getCoreChannel,
   getStoredCoreChannel,
   parseChannel,
   setCoreChannel,
 } from "../updates/update-channel.js";
-import { AuthManager } from "../utils/auth-manager.js";
-import { DataCrypto } from "../utils/data-crypto.js";
-import { DatabaseFileEncryption } from "../utils/database-file-encryption.js";
-import { DatabaseMigration } from "../utils/database-migration.js";
-import { UserDataExport } from "../utils/user-data-export.js";
+import { AuthManager } from "../auth/auth-manager.js";
+import { DataCrypto } from "../crypto/data-crypto.js";
+import { DatabaseFileEncryption } from "./database-file-encryption.js";
+import { DatabaseMigration } from "./database-migration.js";
+import { UserDataExport } from "./user-data-export.js";
 import {
   createExportFile,
   exportDownloadName,
@@ -105,12 +102,12 @@ import {
 import {
   getRequestBaseUrl,
   getRequestBaseUrlWithForceHTTPS,
-} from "../utils/request-origin.js";
+} from "../http/request-origin.js";
 import { openApiEnabled, servedSpec } from "../openapi-served.js";
 import { normalizeCookiesMiddleware } from "../auth/session-cookie.js";
 import { finalErrorHandler } from "../http/error-handler.js";
 import { registerEncryptionRoutes } from "./routes/encryption-routes.js";
-import { CORE_RATE_LIMITS, rateLimitMiddleware } from "../utils/rate-limit.js";
+import { CORE_RATE_LIMITS, rateLimitMiddleware } from "../http/rate-limit.js";
 import {
   createCurrentCredentialRepository,
   createCurrentHostRepository,
@@ -124,7 +121,7 @@ import {
   isImportableSetting,
   selectExportableSettings,
   type SettingData,
-} from "../utils/export-settings.js";
+} from "./export-settings.js";
 import {
   keepUsableProtocolCredentials,
   listProtocolLogins,
@@ -132,8 +129,8 @@ import {
   toPortableLogins,
   writeProtocolAuth,
 } from "../hosts/protocol-auth/protocol-auth.js";
-import { parseUserAgent } from "../utils/user-agent-parser.js";
-import { staticCacheControl } from "../utils/static-cache.js";
+import { parseUserAgent } from "../auth/user-agent-parser.js";
+import { staticCacheControl } from "../http/static-cache.js";
 import type { GitHubRelease, AuthenticatedRequest } from "../../types/index.js";
 import { DatabaseSaveTrigger } from "./db/index.js";
 import Database from "better-sqlite3";

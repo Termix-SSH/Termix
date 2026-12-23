@@ -12,8 +12,8 @@ import { splitDefaultKey } from "../../../types/host-defaults.js";
 
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { Request, RequestHandler, Response, Router } from "express";
-import { sshLogger } from "../../utils/logger.js";
-import { DatabaseSaveTrigger } from "../../utils/database-save-trigger.js";
+import { sshLogger } from "../../logging/logger.js";
+import { DatabaseSaveTrigger } from "../database-save-trigger.js";
 import { createCurrentHostRepository } from "../repositories/factory.js";
 import { validateParentHostId } from "./host-parent-validation.js";
 import { assertHostsUnlocked, sendHostLocked } from "../../hosts/locks.js";

@@ -14,7 +14,7 @@ import type {
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
 import { assertCapability, capabilityRefused } from "./permissions.js";
 import { getActor } from "./actor.js";
-import { outboundRequest } from "../utils/outbound-request.js";
+import { outboundRequest } from "../network/outbound-request.js";
 import { activeNotifyHub, registerNotifyHub } from "./notify-hub.js";
 
 type AuditFn = (
@@ -88,7 +88,7 @@ export async function resolveAudience(
   if ("userId" in audience) {
     return (await users.findById(audience.userId)) ? [audience.userId] : [];
   }
-  const { PermissionManager } = await import("../utils/permission-manager.js");
+  const { PermissionManager } = await import("../rbac/permission-manager.js");
   const permissions = PermissionManager.getInstance();
   const recipients: string[] = [];
   for (const user of await users.listAll()) {

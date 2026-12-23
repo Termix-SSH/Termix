@@ -1,8 +1,8 @@
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { RequestHandler, Router } from "express";
-import type { AuthManager } from "../../utils/auth-manager.js";
-import { authLogger } from "../../utils/logger.js";
-import { isCookieOriginAllowed } from "../../utils/ws-auth.js";
+import type { AuthManager } from "../../auth/auth-manager.js";
+import { authLogger } from "../../logging/logger.js";
+import { isCookieOriginAllowed } from "../../auth/ws-auth.js";
 
 type UserSocketTicketRoutesDeps = {
   authenticateJWT: RequestHandler;

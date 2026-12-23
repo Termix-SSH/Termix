@@ -8,7 +8,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { importMapHashFromHtml, type ScriptHash } from "./security-headers.js";
-import { DESKTOP_APP_ORIGIN } from "../utils/cors-config.js";
+import { DESKTOP_APP_ORIGIN } from "./cors-config.js";
 
 /** The built page, served as /plugin-assets/<id>/_frame/. */
 const FRAME_PAGE = "frame.html";

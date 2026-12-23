@@ -1,12 +1,12 @@
 import type { Request, RequestHandler, Response, Router } from "express";
 import type { AuthenticatedRequest } from "../../../types/index.js";
-import { databaseLogger } from "../../utils/logger.js";
+import { databaseLogger } from "../../logging/logger.js";
 import {
   getRequestMeta,
   logAudit,
   getAuditUsername,
-} from "../../utils/audit-logger.js";
-import { PermissionManager } from "../../utils/permission-manager.js";
+} from "../../audit/audit-logger.js";
+import { PermissionManager } from "../../rbac/permission-manager.js";
 import { createCurrentHostDefaultsRepository } from "../repositories/factory.js";
 import type { HostDefaultsScope } from "../repositories/host-defaults-repository.js";
 import { findUsableCredential } from "../../hosts/usable-credential.js";

@@ -38,10 +38,10 @@ vi.mock("../../database/repositories/factory.js", async () => {
     ]),
   );
 });
-vi.mock("../../utils/auth-manager.js", () => ({
+vi.mock("../../auth/auth-manager.js", () => ({
   AuthManager: { getInstance: () => h.manager },
 }));
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async (entry: Record<string, unknown>) => {
     h.state.audits.push(entry);
   },
@@ -50,7 +50,7 @@ vi.mock("../../utils/audit-logger.js", () => ({
 vi.mock("../../hosts/internal-events.js", () => ({
   emitInternalEvent: vi.fn(),
 }));
-vi.mock("../../utils/logger.js", () => {
+vi.mock("../../logging/logger.js", () => {
   const log = {
     info: vi.fn(),
     warn: vi.fn(),
@@ -66,23 +66,23 @@ vi.mock("../../utils/logger.js", () => {
     systemLogger: log,
   };
 });
-vi.mock("../../utils/database-save-trigger.js", () => ({
+vi.mock("../../database/database-save-trigger.js", () => ({
   DatabaseSaveTrigger: { forceSave: vi.fn(async () => {}) },
 }));
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({ invalidateUserPermissionCache: vi.fn() }),
   },
 }));
-vi.mock("../../utils/trusted-proxy-auth.js", () => ({
+vi.mock("../../auth/trusted-proxy-auth.js", () => ({
   isTrustedProxyAuthEnabled: () => h.trustedProxy,
 }));
-vi.mock("../../utils/shared-host-secrets-manager.js", () => ({
+vi.mock("../../rbac/shared-host-secrets-manager.js", () => ({
   SharedHostSecretsManager: {
     getInstance: () => ({ snapshotForUserRoles: async () => {} }),
   },
 }));
-vi.mock("../../utils/shared-credential-secrets-manager.js", () => ({
+vi.mock("../../rbac/shared-credential-secrets-manager.js", () => ({
   SharedCredentialSecretsManager: {
     getInstance: () => ({ snapshotForUserRoles: async () => {} }),
   },
@@ -96,7 +96,7 @@ const { registerLoginMethod } = await import("../../auth/registry.js");
 const { redeemAppHandoff, clearAppHandoffs } =
   await import("../../auth/app-handoff.js");
 const { isExternalTokenCallback } =
-  await import("../../utils/external-login-callback.js");
+  await import("../../auth/external-login-callback.js");
 
 const VERIFIER = "v".repeat(64);
 const CHALLENGE = crypto

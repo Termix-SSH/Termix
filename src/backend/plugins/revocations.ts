@@ -11,7 +11,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import { getPluginsDir } from "./paths.js";
 import {
   canonicalJson,
@@ -147,7 +147,7 @@ async function noteCheckOutcome(failures: string[]): Promise<void> {
     }
     if (failing) return;
     await settings.set(FAILING_KEY, "true");
-    const { logAudit } = await import("../utils/audit-logger.js");
+    const { logAudit } = await import("../audit/audit-logger.js");
     await logAudit({
       userId: null,
       username: "system",

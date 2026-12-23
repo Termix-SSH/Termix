@@ -20,7 +20,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../../../database/repositories/factory.js", () => ({
   createCurrentHostSourceRepository: () => mocks.store,
 }));
-vi.mock("../../../utils/permission-manager.js", () => ({
+vi.mock("../../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       hasPermission: async (_user: string, permission: string) =>

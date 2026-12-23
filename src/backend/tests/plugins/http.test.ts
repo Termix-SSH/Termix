@@ -18,7 +18,7 @@ const state = vi.hoisted(() => ({
   granted: new Set<string>(["network:serve"]),
 }));
 
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   pluginLogger: {
     debug: vi.fn(),
     info: vi.fn(),
@@ -35,7 +35,7 @@ vi.mock("../../utils/logger.js", () => ({
   },
 }));
 
-vi.mock("../../utils/auth-manager.js", () => ({
+vi.mock("../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       createAuthMiddleware:
@@ -71,7 +71,7 @@ vi.mock("../../plugins/permissions.js", () => ({
   ) => declared.includes(capability) && state.granted.has(capability),
 }));
 
-vi.mock("../../utils/audit-logger.js", () => ({ logAudit: vi.fn() }));
+vi.mock("../../audit/audit-logger.js", () => ({ logAudit: vi.fn() }));
 
 const http = await import("../../plugins/http.js");
 const { mountPluginApi } =

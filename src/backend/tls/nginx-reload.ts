@@ -1,7 +1,7 @@
 import { execFileSync } from "child_process";
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import path from "path";
-import { authLogger } from "../utils/logger.js";
+import { authLogger } from "../logging/logger.js";
 
 // The Docker image's paths. An install outside Docker (a Proxmox LXC script,
 // a source checkout) points these at its own nginx instead.

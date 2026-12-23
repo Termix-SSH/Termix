@@ -1,7 +1,7 @@
 import { and, eq, inArray, isNotNull, ne, type SQL } from "drizzle-orm";
 import { hostSourceLinks, hostSources, users } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
-import { DataCrypto } from "../../utils/data-crypto.js";
+import { DataCrypto } from "../../crypto/data-crypto.js";
 import { rowsAffected } from "./mutation-result.js";
 import { insertReturning } from "./returning.js";
 

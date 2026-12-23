@@ -17,7 +17,7 @@ import { existsSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
-import { pluginLogger } from "../../utils/logger.js";
+import { pluginLogger } from "../../logging/logger.js";
 import { resolveDatabaseDialect } from "../../database/db/dialect.js";
 import type { PluginHandle } from "../ctx.js";
 import { getPluginDataDir } from "../paths.js";

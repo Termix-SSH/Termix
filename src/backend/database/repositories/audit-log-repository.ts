@@ -20,7 +20,7 @@ import {
   sqlTimestampDaysAgo,
   toSqlTimestamp,
 } from "./sql-timestamp.js";
-import { databaseLogger } from "../../utils/logger.js";
+import { databaseLogger } from "../../logging/logger.js";
 import { countValue, insertedId, rowsAffected } from "./mutation-result.js";
 import {
   AUDIT_CHAIN_ANCHOR_KEY,
@@ -29,7 +29,7 @@ import {
   auditRowHash,
   parseChainPoint,
   type AuditChainPoint,
-} from "../../utils/audit-chain-hash.js";
+} from "../../audit/audit-chain-hash.js";
 
 export type AuditLogRecord = typeof auditLogs.$inferSelect;
 type NewAuditLogRecord = typeof auditLogs.$inferInsert;

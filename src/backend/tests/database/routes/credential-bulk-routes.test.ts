@@ -13,7 +13,7 @@ vi.mock("../../../database/repositories/factory.js", () => ({
   }),
 }));
 
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   authLogger: { error: vi.fn() },
 }));
 

@@ -40,7 +40,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
       state.sharedIds.map((hostId) => ({ hostId })),
   }),
 }));
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({
       filterAccessibleHostIds: async (_user: string, ids: number[]) =>
@@ -55,7 +55,7 @@ const dns = vi.hoisted(() => ({
   lookup: vi.fn(),
 }));
 vi.mock("node:dns/promises", () => ({ lookup: dns.lookup }));
-vi.mock("../../utils/audit-logger.js", () => ({ logAudit: async () => {} }));
+vi.mock("../../audit/audit-logger.js", () => ({ logAudit: async () => {} }));
 const routed = vi.hoisted(() => ({
   host: null as Record<string, unknown> | null,
   knock: vi.fn(async () => {}),
@@ -67,7 +67,7 @@ vi.mock("../../hosts/host-resolver.js", () => ({
 vi.mock("../../hosts/terminal-auth-helpers.js", () => ({
   performPortKnocking: routed.knock,
 }));
-vi.mock("../../utils/proxy-helper.js", () => ({
+vi.mock("../../network/proxy-helper.js", () => ({
   createSocks5Connection: routed.socks,
 }));
 

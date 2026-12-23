@@ -2,7 +2,7 @@
 
 import type { PluginAuditEntry } from "../../plugins/sdk/backend.js";
 import { isRedactedSecret } from "../../plugins/sdk/settings.js";
-import { safeOutboundFetch } from "../../utils/safe-outbound-fetch.js";
+import { safeOutboundFetch } from "../../network/safe-outbound-fetch.js";
 
 export const FORWARD_URL_ENV = "AUDIT_LOG_FORWARD_URL";
 export const FORWARD_TOKEN_ENV = "AUDIT_LOG_FORWARD_TOKEN";

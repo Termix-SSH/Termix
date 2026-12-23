@@ -16,8 +16,8 @@ import {
   startAdminAlerts,
   stopAdminAlerts,
 } from "../../notify/admin-alerts.js";
-import { emitAuditEntry } from "../../utils/audit-hooks.js";
-import type { AuditHookEntry } from "../../utils/audit-hooks.js";
+import { emitAuditEntry } from "../../audit/audit-hooks.js";
+import type { AuditHookEntry } from "../../audit/audit-hooks.js";
 
 function entry(over: Partial<AuditHookEntry>): AuditHookEntry {
   return {

@@ -6,7 +6,7 @@
 
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 import type { PluginSyncProvider } from "../plugins/sdk/backend.js";
-import { syncLogger } from "../utils/logger.js";
+import { syncLogger } from "../logging/logger.js";
 
 interface Entry {
   pluginId: string;

@@ -14,10 +14,10 @@ vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentHostResolutionRepository: () => repo,
   getCurrentSettingValue: (key: string) => settings.get(key) ?? null,
 }));
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   sshLogger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
-vi.mock("../../utils/audit-logger.js", () => ({
+vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: audit.logAudit,
   getAuditUsername: async (id: string) => id,
 }));

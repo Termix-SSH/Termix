@@ -25,7 +25,7 @@ import {
 } from "../../plugins/sdk/settings.js";
 import { getPluginRuntime } from "../../plugins/index.js";
 import { consume } from "../../plugins/registry.js";
-import { sshLogger } from "../../utils/logger.js";
+import { sshLogger } from "../../logging/logger.js";
 import { canWriteSettingField } from "../../plugins/settings-access.js";
 
 export type HostPluginSettings = Record<string, Record<string, unknown>>;
@@ -37,8 +37,7 @@ export type HostPluginSettings = Record<string, Record<string, unknown>>;
 export async function touchHost(hostId: number): Promise<void> {
   try {
     const { sql } = await import("drizzle-orm");
-    const { runStatement } =
-      await import("../../utils/crypto-migration/raw-rows.js");
+    const { runStatement } = await import("../../crypto/migration/raw-rows.js");
     await runStatement(
       sql`UPDATE ssh_data SET updated_at = ${new Date().toISOString()} WHERE id = ${hostId}`,
     );

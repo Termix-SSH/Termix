@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   findStoredIds: vi.fn(),
 }));
 
-vi.mock("../../utils/auth-manager.js", () => ({
+vi.mock("../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       createAuthMiddleware: () => vi.fn(),
@@ -21,7 +21,7 @@ vi.mock("../../utils/auth-manager.js", () => ({
     }),
   },
 }));
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   syncLogger: { error: vi.fn(), warn: vi.fn() },
 }));
 vi.mock("../../utils/app-version.js", () => ({
@@ -49,7 +49,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
 vi.mock("../../database/routes/branding-settings.js", () => ({
   resolveBrandingSettings: async () => ({ appName: "Termix" }),
 }));
-vi.mock("../../utils/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({ canAccessHost: mocks.canAccessHost }),
   },

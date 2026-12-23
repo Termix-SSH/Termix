@@ -6,10 +6,10 @@
  */
 
 import { Worker } from "node:worker_threads";
-import { DatabaseFileEncryption } from "../../utils/database-file-encryption.js";
+import { DatabaseFileEncryption } from "../database-file-encryption.js";
 import { getErrorMessage } from "../../utils/error-message.js";
-import { databaseLogger } from "../../utils/logger.js";
-import { SystemCrypto } from "../../utils/system-crypto.js";
+import { databaseLogger } from "../../logging/logger.js";
+import { SystemCrypto } from "../../crypto/system-crypto.js";
 import { writeFileAtomic } from "./snapshot-save.js";
 
 const DEFAULT_IDLE_TIMEOUT_MS = 60_000;

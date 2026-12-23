@@ -1,5 +1,5 @@
 import express, { type Request, type Response } from "express";
-import { AuthManager } from "../../utils/auth-manager.js";
+import { AuthManager } from "../../auth/auth-manager.js";
 import {
   listSshAuthProviders,
   listSshAuthTypeOwners,

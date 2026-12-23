@@ -8,12 +8,12 @@ const state = vi.hoisted(() => ({
   folderHosts: [] as Array<{ id: number }>,
 }));
 
-vi.mock("../../../utils/logger.js", () => ({
+vi.mock("../../../logging/logger.js", () => ({
   databaseLogger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
   sshLogger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
   pluginLogger: { warn: vi.fn() },
 }));
-vi.mock("../../../utils/database-save-trigger.js", () => ({
+vi.mock("../../../database/database-save-trigger.js", () => ({
   DatabaseSaveTrigger: { batched: (fn: RequestHandler) => fn },
 }));
 vi.mock("../../../hosts/defaults/overrides.js", () => ({

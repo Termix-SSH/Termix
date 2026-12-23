@@ -20,8 +20,8 @@
  */
 
 import crypto from "crypto";
-import { pluginLogger } from "../utils/logger.js";
-import { getRequestBaseUrlWithForceHTTPS } from "../utils/request-origin.js";
+import { pluginLogger } from "../logging/logger.js";
+import { getRequestBaseUrlWithForceHTTPS } from "../http/request-origin.js";
 import { pluginEvents } from "./events.js";
 import { createPluginDesktopLocal } from "./ctx-desktop-local.js";
 import { createPluginAuditReader } from "./ctx-audit.js";
@@ -489,7 +489,7 @@ export function createPluginContext(
         await assertCapability(pluginId, "db:own", manifest.capabilities);
         if (!needsExplicitPersist(resolveDatabaseDialect())) return;
         const { DatabaseSaveTrigger } =
-          await import("../utils/database-save-trigger.js");
+          await import("../database/database-save-trigger.js");
         if (options?.lazy) {
           DatabaseSaveTrigger.triggerSave(`plugin_${pluginId}_write`);
           return;
@@ -883,7 +883,7 @@ async function writeSecretAudit(
   entry: secretRegistry.SecretAuditEntry,
 ): Promise<void> {
   try {
-    const { logAudit } = await import("../utils/audit-logger.js");
+    const { logAudit } = await import("../audit/audit-logger.js");
     await logAudit({
       userId: entry.userId,
       username: `plugin:${entry.consumerPluginId}`,

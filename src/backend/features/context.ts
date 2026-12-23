@@ -5,7 +5,7 @@
  */
 
 import type { RequestHandler } from "express";
-import { pluginLogger } from "../utils/logger.js";
+import { pluginLogger } from "../logging/logger.js";
 import { isElectronIpcAvailable } from "../utils/electron-ipc-bridge.js";
 import { getDb } from "../database/db/index.js";
 import {
@@ -65,7 +65,7 @@ import { registerNotifyHub } from "../plugins/notify-hub.js";
 import { sealForPlugin, unsealForPlugin } from "../plugins/plugin-seal.js";
 import { createSyncHost } from "../sync/host.js";
 import { provideSync } from "../sync/provider.js";
-import { outboundRequest } from "../utils/outbound-request.js";
+import { outboundRequest } from "../network/outbound-request.js";
 import { createFeatureAuth } from "./auth.js";
 import { createFeatureSsh } from "./ssh.js";
 import {
@@ -121,7 +121,7 @@ export function createFeatureContext(
       persist: async (options) => {
         if (!needsExplicitPersist(resolveDatabaseDialect())) return;
         const { DatabaseSaveTrigger } =
-          await import("../utils/database-save-trigger.js");
+          await import("../database/database-save-trigger.js");
         if (options?.lazy) {
           DatabaseSaveTrigger.triggerSave(`feature_${id}_write`);
           return;

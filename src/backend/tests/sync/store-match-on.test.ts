@@ -8,16 +8,16 @@ const state = vi.hoisted(() => ({ drizzle: null as unknown }));
 vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentRepositoryContext: () => ({ drizzle: state.drizzle }),
 }));
-vi.mock("../../utils/data-crypto.js", () => ({
+vi.mock("../../crypto/data-crypto.js", () => ({
   DataCrypto: { getUserDataKey: () => null },
 }));
-vi.mock("../../utils/system-crypto.js", () => ({
+vi.mock("../../crypto/system-crypto.js", () => ({
   SystemCrypto: { getInstance: () => ({ getEncryptionKey: async () => "k" }) },
 }));
-vi.mock("../../utils/database-save-trigger.js", () => ({
+vi.mock("../../database/database-save-trigger.js", () => ({
   DatabaseSaveTrigger: { triggerSave: vi.fn() },
 }));
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   syncLogger: { warn: vi.fn(), error: vi.fn() },
 }));
 

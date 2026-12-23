@@ -1,8 +1,8 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { hostProtocolAuth } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
-import { FieldCrypto } from "../../utils/field-crypto.js";
-import { databaseLogger } from "../../utils/logger.js";
+import { FieldCrypto } from "../../crypto/field-crypto.js";
+import { databaseLogger } from "../../logging/logger.js";
 
 export type HostProtocolAuthRecord = typeof hostProtocolAuth.$inferSelect;
 

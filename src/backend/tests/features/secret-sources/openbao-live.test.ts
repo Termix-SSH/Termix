@@ -12,7 +12,7 @@ import {
 } from "../../../features/secret-sources/providers/hashicorp-vault.js";
 import type { PluginFetch } from "../../../plugins/sdk/backend.js";
 import type { PickItem } from "../../../features/secret-sources/providers/types.js";
-import { safeOutboundFetch } from "../../../utils/safe-outbound-fetch.js";
+import { safeOutboundFetch } from "../../../network/safe-outbound-fetch.js";
 
 const URL_ = process.env.TERMIX_BAO_URL ?? "";
 

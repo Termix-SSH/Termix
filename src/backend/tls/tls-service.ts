@@ -7,7 +7,7 @@
 import { promises as fs } from "fs";
 import https from "https";
 import path from "path";
-import { systemLogger } from "../utils/logger.js";
+import { systemLogger } from "../logging/logger.js";
 import {
   readCertificateInfo,
   validateCertificatePair,

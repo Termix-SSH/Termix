@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TestSqliteDatabase } from "./test-support.js";
-import { DataCrypto } from "../../../utils/data-crypto.js";
+import { DataCrypto } from "../../../crypto/data-crypto.js";
 import { HostResolutionRepository } from "../../../database/repositories/host-resolution-repository.js";
 
-vi.mock("../../../utils/data-crypto.js", () => ({
+vi.mock("../../../crypto/data-crypto.js", () => ({
   DataCrypto: {
     getUserDataKey: vi.fn(),
     decryptRecord: vi.fn((_tableName, record) => record),

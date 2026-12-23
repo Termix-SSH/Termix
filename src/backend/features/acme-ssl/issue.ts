@@ -8,7 +8,7 @@ import { publishChallenge } from "../../tls/acme-challenges.js";
 import {
   readResponseTextLimited,
   safeOutboundFetch,
-} from "../../utils/safe-outbound-fetch.js";
+} from "../../network/safe-outbound-fetch.js";
 import type { FeatureContext } from "../types.js";
 import { createTxtRecord, type OutboundFetch } from "./cloudflare.js";
 import {

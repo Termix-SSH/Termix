@@ -10,9 +10,9 @@ import { listCredentialTypes } from "../../hosts/connect/auth-provider-registry.
 import { ensureCoreSshAuthProviders } from "../../hosts/connect/core-providers.js";
 import { deleteOwnedCredential } from "../../hosts/delete-credential.js";
 import express, { type Request, type Response } from "express";
-import { authLogger } from "../../utils/logger.js";
-import { PermissionManager } from "../../utils/permission-manager.js";
-import { AuthManager } from "../../utils/auth-manager.js";
+import { authLogger } from "../../logging/logger.js";
+import { PermissionManager } from "../../rbac/permission-manager.js";
+import { AuthManager } from "../../auth/auth-manager.js";
 import { parseKeyForStorage } from "../../hosts/stored-ssh-key.js";
 import { secretReferences } from "../../hosts/secret-references.js";
 import { registerCredentialBulkRoutes } from "./credential-bulk-routes.js";
@@ -21,7 +21,7 @@ import {
   logAudit,
   getAuditUsername,
   getRequestMeta,
-} from "../../utils/audit-logger.js";
+} from "../../audit/audit-logger.js";
 import {
   createCurrentCredentialRepository,
   createCurrentUserRepository,
@@ -775,13 +775,13 @@ router.put(
         ));
 
       const { SharedHostSecretsManager } =
-        await import("../../utils/shared-host-secrets-manager.js");
+        await import("../../rbac/shared-host-secrets-manager.js");
       await SharedHostSecretsManager.getInstance().resyncHostsForCredential(
         credentialId,
         editableOwnerId,
       );
       const { SharedCredentialSecretsManager } =
-        await import("../../utils/shared-credential-secrets-manager.js");
+        await import("../../rbac/shared-credential-secrets-manager.js");
       await SharedCredentialSecretsManager.getInstance().resyncCredential(
         credentialId,
         editableOwnerId,

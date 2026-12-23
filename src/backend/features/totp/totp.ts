@@ -4,7 +4,7 @@ import {
   generateTotpSecret,
   matchTotpStep,
   otpauthUrl,
-} from "../../utils/totp.js";
+} from "../../auth/totp.js";
 import type { EnrollmentRepository } from "./repository.js";
 
 const FEATURE_ID = "totp";

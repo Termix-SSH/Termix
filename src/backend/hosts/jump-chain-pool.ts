@@ -1,5 +1,5 @@
 import type { Client } from "ssh2";
-import { sshLogger } from "../utils/logger.js";
+import { sshLogger } from "../logging/logger.js";
 
 export type JumpHop = { hostId: number };
 

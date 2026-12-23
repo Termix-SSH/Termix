@@ -1,6 +1,6 @@
 import type { Request, RequestHandler, Response, Router } from "express";
 import type { AuthenticatedRequest } from "../../../types/index.js";
-import { databaseLogger, sshLogger } from "../../utils/logger.js";
+import { databaseLogger, sshLogger } from "../../logging/logger.js";
 import { pluginEvents, TOPICS } from "../../plugins/events.js";
 import { recentActivity } from "../../plugins/activity-provider.js";
 import {

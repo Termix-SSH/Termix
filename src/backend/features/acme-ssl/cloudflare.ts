@@ -3,7 +3,7 @@
 import {
   readResponseTextLimited,
   safeOutboundFetch,
-} from "../../utils/safe-outbound-fetch.js";
+} from "../../network/safe-outbound-fetch.js";
 import { AcmeFailure } from "./failure.js";
 
 const API = "https://api.cloudflare.com/client/v4";

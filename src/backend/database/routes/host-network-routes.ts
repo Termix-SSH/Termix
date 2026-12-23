@@ -1,6 +1,6 @@
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { RequestHandler, Response, Router } from "express";
-import { sshLogger } from "../../utils/logger.js";
+import { sshLogger } from "../../logging/logger.js";
 
 interface HostNetworkRoutesDeps {
   authenticateJWT: RequestHandler;
@@ -80,7 +80,7 @@ export function registerHostNetworkRoutes(
         }
 
         const { testProxyConnectivity } =
-          await import("../../utils/proxy-helper.js");
+          await import("../../network/proxy-helper.js");
 
         const result = await testProxyConnectivity({
           singleProxy,

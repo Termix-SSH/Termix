@@ -14,7 +14,7 @@ import {
   parseAwsReference,
   regionOf,
 } from "../../../features/secret-sources/providers/aws-secrets-manager.js";
-import { signV4 } from "../../../utils/cloud-sign-in.js";
+import { signV4 } from "../../../network/cloud-sign-in.js";
 import {
   azureKeyVaultProvider,
   parseAzureReference,

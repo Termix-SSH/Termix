@@ -11,7 +11,7 @@ import { describe, expect, it, vi } from "vitest";
 
 const sent = vi.hoisted(() => [] as unknown[]);
 
-vi.mock("../../utils/crypto-migration/raw-rows.js", () => ({
+vi.mock("../../crypto/migration/raw-rows.js", () => ({
   selectRows: async (query: unknown) => {
     sent.push(query);
     const text = JSON.stringify(query);
@@ -48,7 +48,7 @@ vi.mock("../../plugins/settings.js", () => ({
 vi.mock("../../hosts/defaults/overrides.js", () => ({
   changeHostOverrides: async () => undefined,
 }));
-vi.mock("../../utils/logger.js", () => ({
+vi.mock("../../logging/logger.js", () => ({
   databaseLogger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 

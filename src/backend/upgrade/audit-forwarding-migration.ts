@@ -9,13 +9,13 @@
  * exists (plugin_settings has a foreign key to plugins).
  */
 
-import { databaseLogger } from "../utils/logger.js";
+import { databaseLogger } from "../logging/logger.js";
 import {
   createCurrentPluginRepository,
   createCurrentPluginSettingsRepository,
   createCurrentSettingsRepository,
 } from "../database/repositories/factory.js";
-import { encryptSystemSecret } from "../utils/system-secret-crypto.js";
+import { encryptSystemSecret } from "../crypto/system-secret-crypto.js";
 import { clearPluginWasOff } from "../features/prior-state.js";
 
 const PLUGIN_ID = "audit-tools";

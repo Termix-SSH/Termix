@@ -11,7 +11,7 @@
  *   psenc:v1:<plugin id>:<iv>:<tag>:<data>
  */
 import crypto from "node:crypto";
-import { SystemCrypto } from "../utils/system-crypto.js";
+import { SystemCrypto } from "../crypto/system-crypto.js";
 
 export const PLUGIN_SEAL_PREFIX = "psenc:v1:";
 /** Finds sealed values inside any text, like a JSON column. */

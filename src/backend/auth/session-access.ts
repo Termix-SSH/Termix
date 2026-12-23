@@ -5,7 +5,7 @@
 
 import { listSecondFactors } from "./registry.js";
 import { SECOND_FACTOR_SETUP } from "./policy.js";
-import { routingPath } from "../utils/routing-path.js";
+import { routingPath } from "../http/routing-path.js";
 
 const PLUGIN_ROUTE_PATH = /^\/plugin-(?:api|ws)\/([a-z][a-z0-9-]*)(\/|$)/;
 

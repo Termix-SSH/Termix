@@ -130,7 +130,7 @@ export function createOwnSecrets(id: string) {
       ).get(id, "secret", secretOwner(), key);
       if (!row?.value) return null;
       const { decryptSystemSecret } =
-        await import("../utils/system-secret-crypto.js");
+        await import("../crypto/system-secret-crypto.js");
       return decryptSystemSecret(JSON.parse(row.value) as string);
     },
 
@@ -138,7 +138,7 @@ export function createOwnSecrets(id: string) {
       if (value === null || value === "") return remove(key);
       const owner = secretOwner();
       const { encryptSystemSecret } =
-        await import("../utils/system-secret-crypto.js");
+        await import("../crypto/system-secret-crypto.js");
       await (
         await settings()
       ).set(
@@ -254,7 +254,7 @@ export async function checkPermission(
   userId: string,
   permission: string,
 ): Promise<boolean> {
-  const { PermissionManager } = await import("../utils/permission-manager.js");
+  const { PermissionManager } = await import("../rbac/permission-manager.js");
   return PermissionManager.getInstance().hasPermission(userId, permission);
 }
 
@@ -348,7 +348,7 @@ async function writeServiceAudit(
   entry: serviceRegistry.ServiceAuditEntry,
 ): Promise<void> {
   try {
-    const { logAudit } = await import("../utils/audit-logger.js");
+    const { logAudit } = await import("../audit/audit-logger.js");
     await logAudit({
       userId: entry.userId,
       username: `plugin:${entry.consumerPluginId}`,

@@ -21,7 +21,7 @@ import {
   deviceLoginsAvailable,
   listDeviceCredentials,
 } from "../../hosts/device-auth.js";
-import { sshLogger } from "../../utils/logger.js";
+import { sshLogger } from "../../logging/logger.js";
 
 function onDesktop(_req: Request, res: Response, next: NextFunction): void {
   if (deviceLoginsAvailable()) return next();

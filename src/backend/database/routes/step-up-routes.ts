@@ -8,9 +8,9 @@ import { evaluateSecondFactors } from "../../auth/login-pipeline.js";
 import { recordStepUp } from "../../auth/step-up.js";
 import type { SecondFactor } from "../../auth/registry.js";
 import type { AuthenticatedRequest } from "../../../types/index.js";
-import { getAuditUsername, logAudit } from "../../utils/audit-logger.js";
-import { loginRateLimiter } from "../../utils/login-rate-limiter.js";
-import { authLogger } from "../../utils/logger.js";
+import { getAuditUsername, logAudit } from "../../audit/audit-logger.js";
+import { loginRateLimiter } from "../../auth/login-rate-limiter.js";
+import { authLogger } from "../../logging/logger.js";
 
 async function findFactor(
   userId: string,

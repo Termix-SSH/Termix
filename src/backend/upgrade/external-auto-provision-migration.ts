@@ -6,7 +6,7 @@
  * dropped.
  */
 
-import { databaseLogger } from "../utils/logger.js";
+import { databaseLogger } from "../logging/logger.js";
 import { createCurrentSettingsRepository } from "../database/repositories/factory.js";
 import { EXTERNAL_AUTO_PROVISION_KEY } from "../auth/provisioning.js";
 const LEGACY_KEY = "oidc_auto_provision";

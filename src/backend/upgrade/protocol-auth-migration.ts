@@ -16,18 +16,15 @@
  */
 
 import { sql } from "drizzle-orm";
-import { databaseLogger } from "../utils/logger.js";
-import { DataCrypto } from "../utils/data-crypto.js";
-import { FieldCrypto } from "../utils/field-crypto.js";
+import { databaseLogger } from "../logging/logger.js";
+import { DataCrypto } from "../crypto/data-crypto.js";
+import { FieldCrypto } from "../crypto/field-crypto.js";
 import {
   createCurrentHostProtocolAuthRepository,
   createCurrentSettingsRepository,
 } from "../database/repositories/factory.js";
 import type { HostProtocolLogin } from "../database/repositories/host-protocol-auth-repository.js";
-import {
-  selectLegacyRows,
-  selectRows,
-} from "../utils/crypto-migration/raw-rows.js";
+import { selectLegacyRows, selectRows } from "../crypto/migration/raw-rows.js";
 
 interface LegacyProtocol {
   id: string;

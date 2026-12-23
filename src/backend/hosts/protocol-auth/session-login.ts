@@ -93,7 +93,7 @@ export async function resolveSessionLogin(
   const shared = host.userId !== userId;
   if (shared) {
     const { PermissionManager } =
-      await import("../../utils/permission-manager.js");
+      await import("../../rbac/permission-manager.js");
     const access = await PermissionManager.getInstance().canAccessHost(
       userId,
       hostId,

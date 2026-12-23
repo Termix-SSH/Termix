@@ -34,7 +34,7 @@ export function createExternalAccounts({
 
     revokeSessions: async (match) => {
       if (!match.sub && !match.sid) return 0;
-      const { AuthManager } = await import("../utils/auth-manager.js");
+      const { AuthManager } = await import("./auth-manager.js");
       const revoked =
         await AuthManager.getInstance().revokeSessionsByExternalSession({
           providerId: match.providerId ?? null,

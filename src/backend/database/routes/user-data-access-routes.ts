@@ -1,7 +1,7 @@
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { RequestHandler, Router } from "express";
-import { AuthManager } from "../../utils/auth-manager.js";
-import { authLogger } from "../../utils/logger.js";
+import { AuthManager } from "../../auth/auth-manager.js";
+import { authLogger } from "../../logging/logger.js";
 import { setAuthCookie } from "../../auth/session-cookie.js";
 
 interface UserDataAccessRoutesDeps {

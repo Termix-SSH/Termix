@@ -5,7 +5,7 @@ import { setUp, USER } from "../../hosts/sources/support.js";
 import { fakeFetch, json, KEYS, provider, status } from "./fake-cloud.js";
 
 const mocks = vi.hoisted(() => ({ store: null as unknown }));
-vi.mock("../../../utils/user-keys.js", () => {
+vi.mock("../../../crypto/user-keys.js", () => {
   const key = Buffer.alloc(32, 7);
   return {
     UserKeyManager: {
@@ -16,14 +16,14 @@ vi.mock("../../../utils/user-keys.js", () => {
 vi.mock("../../../database/repositories/factory.js", () => ({
   createCurrentHostSourceRepository: () => mocks.store,
 }));
-vi.mock("../../../utils/permission-manager.js", () => ({
+vi.mock("../../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({ hasPermission: async () => true }),
   },
 }));
 vi.mock("../../../notify/core-notify.js", () => ({ sendCoreAlert: vi.fn() }));
 
-const { DataCrypto } = await import("../../../utils/data-crypto.js");
+const { DataCrypto } = await import("../../../crypto/data-crypto.js");
 DataCrypto.initialize();
 const { registerSourceType } =
   await import("../../../hosts/sources/registry.js");

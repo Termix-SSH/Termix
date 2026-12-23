@@ -12,7 +12,7 @@ import {
   setSetting,
 } from "../plugins/settings.js";
 import { canWriteSettingField } from "../plugins/settings-access.js";
-import { databaseLogger } from "../utils/logger.js";
+import { databaseLogger } from "../logging/logger.js";
 import type { DefaultOverrides } from "../../types/host-defaults.js";
 import {
   hostSettingsPlugins,
