@@ -158,6 +158,12 @@ jobs:
           TEST_DATABASE_URL: mysql://termix:termix@127.0.0.1:3306/termix_test?allowPublicKeyRetrieval=true
         run: npx vitest run src/backend/tests/database/repositories src/backend/tests/server-backup --no-file-parallelism
 
+      - name: Move a server between the three databases
+        env:
+          TEST_POSTGRES_URL: postgres://termix:termix@127.0.0.1:5432/termix_test
+          TEST_MYSQL_URL: mysql://termix:termix@127.0.0.1:3306/termix_test?allowPublicKeyRetrieval=true
+        run: npx vitest run src/backend/tests/server-backup/move-database.test.ts src/backend/tests/recovery/move.test.ts --no-file-parallelism
+
   # Lockfile lint (npm registry only, https, integrity) and known
   # vulnerabilities that already have a fix.
   supply-chain:
