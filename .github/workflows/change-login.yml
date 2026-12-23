@@ -45,6 +45,15 @@ jobs:
       - name: Build plugin SDK
         run: npm run build:sdk
 
+      # Here and not in the test, a slow package mirror can take minutes.
+      - name: Build the SSH server
+        env:
+          CHANGE_HOST: ${{ matrix.host }}
+        run: >
+          docker build -t "termix-change-$CHANGE_HOST"
+          -f "src/backend/tests/fixtures/change-hosts/$CHANGE_HOST.Dockerfile"
+          src/backend/tests/fixtures/change-hosts
+
       - name: Change logins
         env:
           TERMIX_CHANGE_HOSTS: ${{ matrix.host }}
@@ -92,8 +101,13 @@ jobs:
           # Server 2025 only lets one group in, and newer servers shut an address out after wrong logins.
           $lines = Get-Content $config | Where-Object { $_ -notmatch '^\s*AllowGroups' }
           Set-Content $config (@('PerSourcePenalties no') + $lines) -Encoding ascii
-          & "$env:WINDIR\System32\OpenSSH\sshd.exe" -t
-          if ($LASTEXITCODE -ne 0) { Set-Content $config $lines -Encoding ascii }
+          $sshd = "$env:WINDIR\System32\OpenSSH\sshd.exe"
+          & $sshd -t
+          if ($LASTEXITCODE -ne 0) {
+            # An older server does not know that option.
+            Set-Content $config $lines -Encoding ascii
+            & $sshd -t
+          }
           Restart-Service sshd
 
       - name: Change logins
