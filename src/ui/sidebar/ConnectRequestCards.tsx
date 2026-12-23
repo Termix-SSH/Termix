@@ -11,7 +11,7 @@ import type { RequestChoices } from "./connect-request";
 
 function Said({ children }: { children: ReactNode }) {
   return (
-    <span className="flex min-h-control min-w-0 items-center break-all text-normal text-fg">
+    <span className="flex min-h-control min-w-0 items-center wrap-anywhere text-normal text-fg">
       {children}
     </span>
   );
@@ -65,7 +65,7 @@ export function ConnectRequestCards({
           </Said>
         </FormRow>
         {request.hadPassword && (
-          <FormRow label={t("newUi.sidebar.quickConnect.passwordLabel")}>
+          <FormRow label={t("common.password")}>
             <Said>{t("connectRequest.passwordIgnored")}</Said>
           </FormRow>
         )}
@@ -92,7 +92,7 @@ export function ConnectRequestCards({
                 }
                 aria-label={t("connectRequest.program")}
               />
-              <span className="min-w-0 break-all font-mono text-normal text-fg">
+              <span className="min-w-0 wrap-anywhere font-mono text-normal text-fg">
                 {command}
               </span>
             </div>

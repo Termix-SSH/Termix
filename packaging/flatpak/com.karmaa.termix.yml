@@ -36,6 +36,7 @@ modules:
       - install -Dm755 run.sh /app/bin/run.sh
       - install -Dm644 com.karmaa.termix.desktop /app/share/applications/com.karmaa.termix.desktop
       - install -Dm644 com.karmaa.termix.metainfo.xml /app/share/metainfo/com.karmaa.termix.metainfo.xml
+      - install -Dm644 com.karmaa.termix.mime.xml /app/share/mime/packages/com.karmaa.termix.xml
       - install -Dm644 com.karmaa.termix.svg /app/share/icons/hicolor/scalable/apps/com.karmaa.termix.svg
       - install -Dm644 icon-256.png /app/share/icons/hicolor/256x256/apps/com.karmaa.termix.png
       - install -Dm644 icon-128.png /app/share/icons/hicolor/128x128/apps/com.karmaa.termix.png
@@ -64,6 +65,9 @@ modules:
 
       - type: file
         path: com.karmaa.termix.metainfo.xml
+
+      - type: file
+        path: com.karmaa.termix.mime.xml
 
       - type: file
         path: com.karmaa.termix.svg

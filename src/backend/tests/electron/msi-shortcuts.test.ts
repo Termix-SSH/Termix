@@ -74,6 +74,44 @@ describe("MSI desktop shortcut option", () => {
     ).toBe("TERMIX_DESKTOP_SHORTCUT");
   });
 
+  it("offers Termix for links and .rdp files without taking them", async () => {
+    dir = await mkdtemp(join(tmpdir(), "termix-msi-"));
+    const file = join(dir, "project.wxs");
+    await writeFile(file, project);
+    await customize(file);
+    const doc = new DOMParser().parseFromString(
+      await readFile(file, "utf8"),
+      "text/xml",
+    );
+    const values = (
+      Array.from(doc.getElementsByTagName("RegistryValue")) as Element[]
+    ).map((node) =>
+      ["Key", "Name", "Value"].map((name) => node.getAttribute(name) || ""),
+    );
+    const classes = "Software\\Classes";
+    const links = "Software\\Termix\\Capabilities\\URLAssociations";
+    for (const row of [
+      [links, "ssh", "Termix.link"],
+      [links, "rdp", "Termix.link"],
+      [links, "vnc", "Termix.link"],
+      [`${classes}\\.rdp\\OpenWithProgids`, "Termix.rdp", "Termix"],
+      [
+        `${classes}\\Termix.rdp\\shell\\open\\command`,
+        "",
+        '"[#mainExecutable]" "%1"',
+      ],
+    ])
+      expect(values).toContainEqual(row);
+    // These keys would make it the one that opens them.
+    for (const taken of ["ssh", "rdp", "vnc", ".rdp"])
+      expect(values.map(([key]) => key)).not.toContain(`${classes}\\${taken}`);
+    expect(
+      (Array.from(doc.getElementsByTagName("ComponentRef")) as Element[]).map(
+        (node) => node.getAttribute("Id"),
+      ),
+    ).toContain("TermixLinks");
+  });
+
   it("accepts the installed electron-builder MSI template", async () => {
     const template = await readFile(
       require.resolve("app-builder-lib/templates/msi/template.xml"),

@@ -147,6 +147,10 @@
 - Go back to the previous image after a container or compose service update, kept for 14 days
 - Updating a container that did not come from compose can make it again with the same settings
 - Log in to private registries with a saved credential or a typed password, without the login staying on the host
+- Lock the desktop app with a PIN, Touch ID or Windows Hello: after some minutes without input, when the computer sleeps, or by hand. Sessions keep running behind it
+- Open ssh://, rdp:// and vnc:// links with the desktop app, off until you turn a kind on in Settings under This device
+- Open .rdp files with the desktop app from Open with in the file manager
+- Links and .rdp files never connect by themselves. Termix shows the address, user and port and where they came from first, ignores passwords in them, and keeps drive, printer and clipboard sharing and programs off until you turn them on
 
 ### Changed
 

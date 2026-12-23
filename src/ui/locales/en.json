@@ -12141,6 +12141,6 @@
     "savedHint": "These connect with their own saved settings.",
     "connectSaved": "Connect to {{name}}",
     "save": "Save as host",
-    "protocolOff": "The Remote desktop feature is off, so Termix can't open this."
+    "protocolOff": "You can't use Remote desktop here, so Termix can't open this."
   }
 }

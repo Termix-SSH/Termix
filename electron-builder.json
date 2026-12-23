@@ -108,6 +108,20 @@
     "additionalLightArgs": ["-sice:ICE57"]
   },
   "linux": {
+    "protocols": [
+      {
+        "name": "Remote connection link",
+        "schemes": ["ssh", "rdp", "vnc"]
+      }
+    ],
+    "fileAssociations": [
+      {
+        "ext": "rdp",
+        "name": "Remote Desktop file",
+        "description": "Remote Desktop file",
+        "mimeType": "application/x-rdp"
+      }
+    ],
     "artifactName": "termix_linux_${arch}_portable.${ext}",
     "target": [
       {
@@ -143,6 +157,21 @@
     "artifactName": "termix_linux_${arch}_deb.${ext}"
   },
   "mac": {
+    "protocols": [
+      {
+        "name": "Remote connection link",
+        "schemes": ["ssh", "rdp", "vnc"],
+        "role": "Viewer"
+      }
+    ],
+    "fileAssociations": [
+      {
+        "ext": "rdp",
+        "name": "Remote Desktop file",
+        "role": "Viewer",
+        "rank": "Alternate"
+      }
+    ],
     "target": [
       {
         "target": "mas",

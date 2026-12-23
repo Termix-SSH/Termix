@@ -247,7 +247,7 @@ describe("a link or file that asks to connect", () => {
     fireEvent.keyDown(address(), { key: "Enter" });
     expect(onConnect).not.toHaveBeenCalled();
     expect(
-      screen.getByText(/protocolOff|Remote desktop feature is off/),
+      screen.getByText(/protocolOff|can't use Remote desktop/),
     ).toBeTruthy();
   });
 });
