@@ -1,6 +1,7 @@
 import type {
   AppFormat,
   ConnectionType,
+  ImportWarning,
   SkippedEntry,
 } from "../../../types/app-import.js";
 
@@ -12,12 +13,20 @@ export interface PreviewHost {
   folder: string[];
   connectionType: ConnectionType;
   hasPassword: boolean;
+  hasKey?: boolean;
+  /** A jump host the file only points at. */
+  implied?: boolean;
+  /** The host already in Termix that is used for it. */
+  existing?: string;
+  /** Jump hosts, first hop first. */
+  via?: string[];
 }
 
 export interface Preview {
   format: AppFormat;
   hosts: PreviewHost[];
   skipped: SkippedEntry[];
+  warnings?: ImportWarning[];
 }
 
 export interface AppImportResult {
@@ -26,6 +35,8 @@ export interface AppImportResult {
   skipped: number;
   failed: number;
   errors: string[];
+  notImported?: SkippedEntry[];
+  warnings?: ImportWarning[];
 }
 
 /**
@@ -52,15 +63,123 @@ export function decodeFileBytes(bytes: Uint8Array): string {
   return new TextDecoder("utf-8").decode(bytes);
 }
 
+/** The server takes up to this much text in one import. */
+const MAX_TOTAL_BYTES = 20 * 1024 * 1024;
+const MAX_ARCHIVE_ENTRIES = 200;
+
+export class ImportTooLargeError extends Error {}
+
+/** Collects chunks and stops once they pass the limit. */
+function collector(limit: number) {
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  return {
+    add(chunk: Uint8Array) {
+      size += chunk.length;
+      if (size > limit) throw new ImportTooLargeError();
+      chunks.push(chunk);
+    },
+    bytes() {
+      const out = new Uint8Array(size);
+      let at = 0;
+      for (const chunk of chunks) {
+        out.set(chunk, at);
+        at += chunk.length;
+      }
+      return out;
+    },
+  };
+}
+
+async function gunzip(bytes: Uint8Array, limit: number): Promise<Uint8Array> {
+  const out = collector(limit);
+  const reader = new Response(bytes as BodyInit)
+    .body!.pipeThrough(new DecompressionStream("gzip"))
+    .getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return out.bytes();
+    out.add(value);
+  }
+}
+
+interface EntryStream {
+  on(event: "data", listener: (chunk: Uint8Array) => void): EntryStream;
+  on(event: "error", listener: (error: Error) => void): EntryStream;
+  on(event: "end", listener: () => void): EntryStream;
+  pause(): EntryStream;
+  resume(): EntryStream;
+}
+
+/** The documents inside a zipped Royal TS file. */
+async function unzip(bytes: Uint8Array, limit: number): Promise<Uint8Array[]> {
+  const JSZip = (await import("jszip")).default;
+  const zip = await JSZip.loadAsync(bytes);
+  const entries = Object.values(zip.files).filter(
+    (entry) => !entry.dir && /\.(rtsz|rtsx|xml)$/i.test(entry.name),
+  );
+  if (entries.length > MAX_ARCHIVE_ENTRIES) throw new ImportTooLargeError();
+  const out: Uint8Array[] = [];
+  let left = limit;
+  for (const entry of entries) {
+    const chunks = collector(left);
+    const stream = (
+      entry as unknown as {
+        internalStream(type: "uint8array"): EntryStream;
+      }
+    ).internalStream("uint8array");
+    await new Promise<void>((resolve, reject) => {
+      stream
+        .on("data", (chunk) => {
+          try {
+            chunks.add(chunk);
+          } catch (error) {
+            stream.pause();
+            reject(error);
+          }
+        })
+        .on("error", reject)
+        .on("end", () => resolve())
+        .resume();
+    });
+    const content = chunks.bytes();
+    left -= content.length;
+    out.push(content);
+  }
+  return out;
+}
+
+/** Royal TS may save a document compressed. */
+async function unpack(
+  name: string,
+  bytes: Uint8Array,
+  limit: number,
+): Promise<Uint8Array[]> {
+  if (/\.(rtsz|rtsx)$/i.test(name)) {
+    if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+      return [await gunzip(bytes, limit)];
+    }
+    if (bytes[0] === 0x50 && bytes[1] === 0x4b) return unzip(bytes, limit);
+  }
+  return [bytes];
+}
+
 export async function readImportFiles(
   files: Iterable<File>,
 ): Promise<Array<{ name: string; content: string }>> {
   const out: Array<{ name: string; content: string }> = [];
+  let total = 0;
   for (const file of files) {
-    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (total + file.size > MAX_TOTAL_BYTES) throw new ImportTooLargeError();
     const relative = (file as File & { webkitRelativePath?: string })
       .webkitRelativePath;
-    out.push({ name: relative || file.name, content: decodeFileBytes(bytes) });
+    const name = relative || file.name;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    for (const part of await unpack(name, bytes, MAX_TOTAL_BYTES - total)) {
+      total += part.length;
+      if (total > MAX_TOTAL_BYTES) throw new ImportTooLargeError();
+      out.push({ name, content: decodeFileBytes(part) });
+    }
   }
   return out;
 }

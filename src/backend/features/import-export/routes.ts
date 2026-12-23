@@ -11,7 +11,8 @@ import type { ImportFile } from "./importers/types.js";
 
 const MAX_IMPORT_HOSTS = 100;
 const MAX_APP_HOSTS = 2000;
-const MAX_APP_FILES = 200;
+// Remmina and SecureCRT keep one file for each host.
+const MAX_APP_FILES = 2500;
 const MAX_APP_FILE_CHARS = 10 * 1024 * 1024;
 
 function summary(result: PluginHostImportResult): string {

@@ -6,7 +6,7 @@ export const manifest: PluginManifest = {
   name: "Import and Export",
   version: "1.3.1",
   description:
-    "Import hosts from Termix, SSH config, Termius, MobaXterm, PuTTY, SecureCRT or mRemoteNG and export them to share or back up.",
+    "Import hosts from Termix, SSH config and other apps, and export them to share or back up.",
   author: {
     name: "Termix",
   },
@@ -18,10 +18,11 @@ export const manifest: PluginManifest = {
   features: [
     "Import hosts from a Termix JSON file",
     "Import hosts from an SSH config file",
-    "Import from Termius, MobaXterm, PuTTY, SecureCRT and mRemoteNG, with folders and saved mRemoteNG passwords",
+    "Import from Termius, MobaXterm, PuTTY, SecureCRT, mRemoteNG, Royal TS, Remmina, Tabby and Asbru, with folders and jump hosts",
     "Skip or overwrite hosts that already exist",
     "Export all or some hosts and pick which fields to include",
     "Share an export without any passwords or keys",
+    "Export as an SSH config, with key files when you ask for them",
   ],
   env: [],
   engine: {

@@ -7573,7 +7573,7 @@
     "import-export": {
       "plugin": {
         "name": "Import and export",
-        "description": "Import hosts from Termix, SSH config, Termius, MobaXterm, PuTTY, SecureCRT or mRemoteNG and export them to share or back up."
+        "description": "Import hosts from Termix, SSH config and other apps, and export them to share or back up."
       },
       "permissions": {
         "use": {
@@ -7614,13 +7614,21 @@
           "cancel": "Cancel",
           "confirm": "Export",
           "fetchFailed": "Failed to load hosts for export",
-          "bulkButton": "Export"
+          "bulkButton": "Export",
+          "format": "Format",
+          "formatJson": "Termix JSON",
+          "formatSshConfig": "SSH config",
+          "noKeys": "No key files to include, so only the config was saved",
+          "includeKeys": "Include private key files",
+          "includeKeysHint": "Downloads a zip with the config and a termix folder of keys. Only keys you may see are in it, and this is written to the audit log.",
+          "sshHint": "Only SSH hosts and their jump hosts are written, never passwords. Save the file as ~/.ssh/config, or keep its name and add Include termix_config at the top of yours.",
+          "sshStatus_one": "{{count}} SSH host",
+          "sshStatus_other": "{{count}} SSH hosts"
         },
         "importNoHosts": "No hosts found in the file",
         "importTooMany": "You can import up to {{max}} hosts at once",
         "importSummary": "Import done: {{imported}} imported, {{updated}} updated, {{failed}} failed",
-        "importHostsFailed": "Failed to import hosts",
-        "importConfigFailed": "Failed to import SSH config"
+        "importHostsFailed": "Failed to import hosts"
       },
       "operations": {
         "export": {
@@ -7688,7 +7696,12 @@
           "mobaxterm": "MobaXterm",
           "putty": "PuTTY",
           "securecrt": "SecureCRT",
-          "mremoteng": "mRemoteNG"
+          "mremoteng": "mRemoteNG",
+          "royalts": "Royal TS or Royal TSX",
+          "remmina": "Remmina",
+          "tabby": "Tabby",
+          "asbru": "Asbru Connection Manager",
+          "sshconfig": "SSH config"
         },
         "hints": {
           "auto": "Pick the export file and Termix works out which app it came from.",
@@ -7696,7 +7709,12 @@
           "mobaxterm": "In MobaXterm, right click User sessions and pick Export all sessions to file, or pick your MobaXterm.ini.",
           "putty": "Export the sessions from the registry with reg export HKCU\\Software\\SimonTatham putty.reg and pick putty.reg.",
           "securecrt": "In SecureCRT, use Tools, Export Settings and pick the XML file, or pick your Config/Sessions folder.",
-          "mremoteng": "Pick confCons.xml from the mRemoteNG folder in AppData. Saved passwords come along."
+          "mremoteng": "Pick confCons.xml from the mRemoteNG folder in AppData. Saved passwords come along.",
+          "royalts": "Pick your Royal TS document (.rtsz or .rtsx). Royal encrypts saved passwords, so they are not read.",
+          "remmina": "Pick your .remmina files from ~/.local/share/remmina. Add remmina.pref from ~/.config/remmina to bring passwords along.",
+          "tabby": "Pick config.yaml from the Tabby folder. Saved passwords and keys need your vault passphrase.",
+          "asbru": "Export your connections from Asbru, or pick asbru.yml from ~/.config/asbru. Passwords are not read.",
+          "sshconfig": "Pick your SSH config, or the whole .ssh folder to bring keys and included files along. ProxyJump and ProxyCommand become jump hosts. Nothing in the file is run."
         },
         "files": "Files",
         "options": "Options",
@@ -7704,10 +7722,11 @@
         "pickFolder": "Pick folder",
         "filesPicked_one": "{{count}} file",
         "filesPicked_other": "{{count}} files",
-        "masterPassword": "Master password",
-        "masterPasswordHint": "This file is protected with a master password. It is only used to read the file.",
+        "password": "Password",
+        "passwordHint": "An mRemoteNG master password or a Tabby vault passphrase. It is only used to read the file.",
         "unlock": "Open",
         "readFailed": "Could not read the file",
+        "tooLarge": "The files are too big. Pick up to 20 MB at once.",
         "found_one": "{{count}} host found in {{app}}",
         "found_other": "{{count}} hosts found in {{app}}",
         "defaultUsername": "Username for hosts without one",
@@ -7716,6 +7735,22 @@
         "overwrite": "Update existing hosts",
         "overwriteHint": "A host with the same address, port and username is updated instead of skipped.",
         "withPassword": "password",
+        "withKey": "key",
+        "jumpHost": "jump host",
+        "existing": "already added as {{name}}",
+        "via": "via {{hosts}}",
+        "warnings_one": "{{count}} thing to check",
+        "warnings_other": "{{count}} things to check",
+        "warning": {
+          "proxyCommand": "ProxyCommand was not turned into a jump host",
+          "proxyJump": "Jump host could not be read: {{detail}}",
+          "jump": "Its jump host was not found",
+          "match": "Match blocks are not applied",
+          "include": "Included file was not picked",
+          "keyFile": "Key file was not picked: {{detail}}",
+          "password": "Password could not be read",
+          "vault": "Left in the Tabby vault"
+        },
         "notImported_one": "{{count}} entry left out",
         "notImported_other": "{{count}} entries left out",
         "skip": {
@@ -7739,8 +7774,7 @@
         "moreErrors_one": "and {{count}} more problem",
         "moreErrors_other": "and {{count}} more problems",
         "jsonHint": "Pick a Termix JSON file. Hosts you already have, with the same address, port and username, are skipped. Up to 100 hosts at once.",
-        "jsonOverwriteHint": "Pick a Termix JSON file. Hosts you already have, with the same address, port and username, are updated. Up to 100 hosts at once.",
-        "sshHint": "Pick an OpenSSH config file. Each Host entry becomes a host."
+        "jsonOverwriteHint": "Pick a Termix JSON file. Hosts you already have, with the same address, port and username, are updated. Up to 100 hosts at once."
       }
     },
     "sso": {

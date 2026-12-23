@@ -22,18 +22,16 @@ interface ImportResult {
 }
 
 /**
- * Imports a Termix JSON file or an SSH config file. A file picker only
- * opens from a click inside the plugin's own view, so this view holds it.
+ * Imports a Termix JSON file. A file picker only opens from a click inside
+ * the plugin's own view, so this view holds it.
  */
 export function FileImportView({
   api,
-  kind,
   overwrite,
   onClose,
   onImported,
 }: {
   api: PluginApiClient;
-  kind: "json" | "ssh";
   overwrite: boolean;
   onClose: () => void;
   onImported: () => void;
@@ -103,40 +101,17 @@ export function FileImportView({
     if (!file) return;
     setBusy(true);
     try {
-      const text = await file.text();
-      if (kind === "json") {
-        await importJson(text);
-      } else {
-        const { data } = await asLocalJob("jobs.title.hostImport", () =>
-          api.post<ImportResult>("/ssh-config-import", {
-            content: text,
-            overwrite,
-          }),
-        );
-        done(data);
-      }
+      await importJson(await file.text());
     } catch (error) {
-      toast.error(
-        getErrorMessage(
-          error,
-          t(
-            kind === "json"
-              ? "hosts.importHostsFailed"
-              : "hosts.importConfigFailed",
-          ),
-        ),
-      );
+      toast.error(getErrorMessage(error, t("hosts.importHostsFailed")));
     } finally {
       setBusy(false);
     }
   }
 
-  const title =
-    kind === "ssh"
-      ? t("hosts.importSSHConfig")
-      : overwrite
-        ? t("hosts.importOverwrite")
-        : t("hosts.importSkipExisting");
+  const title = overwrite
+    ? t("hosts.importOverwrite")
+    : t("hosts.importSkipExisting");
 
   return (
     <InlineView
@@ -153,11 +128,7 @@ export function FileImportView({
         <FormRow
           label={t("fileImport.file")}
           hint={t(
-            kind === "ssh"
-              ? "fileImport.sshHint"
-              : overwrite
-                ? "fileImport.jsonOverwriteHint"
-                : "fileImport.jsonHint",
+            overwrite ? "fileImport.jsonOverwriteHint" : "fileImport.jsonHint",
           )}
         >
           <div>
@@ -171,27 +142,25 @@ export function FileImportView({
             </Button>
           </div>
         </FormRow>
-        {kind === "json" && (
-          <FormRow
-            label={t("fileImport.sample")}
-            hint={t("fileImport.sampleHint")}
-          >
-            <div>
-              <Button
-                onClick={() =>
-                  downloadJson("termix-hosts-sample.json", SAMPLE_HOSTS)
-                }
-              >
-                <DownloadIcon />
-                {t("hosts.downloadSample")}
-              </Button>
-            </div>
-          </FormRow>
-        )}
+        <FormRow
+          label={t("fileImport.sample")}
+          hint={t("fileImport.sampleHint")}
+        >
+          <div>
+            <Button
+              onClick={() =>
+                downloadJson("termix-hosts-sample.json", SAMPLE_HOSTS)
+              }
+            >
+              <DownloadIcon />
+              {t("hosts.downloadSample")}
+            </Button>
+          </div>
+        </FormRow>
         <input
           ref={input}
           type="file"
-          accept={kind === "json" ? ".json" : ".conf,.config,*"}
+          accept=".json"
           className="hidden"
           onChange={(e) => void pick(e)}
         />
