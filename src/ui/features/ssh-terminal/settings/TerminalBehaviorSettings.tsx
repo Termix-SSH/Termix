@@ -8,6 +8,7 @@ import { useTranslation } from "@/app-api";
 import { FAST_SCROLL_MODIFIERS } from "../look/terminal-themes";
 import {
   type FastScrollModifier,
+  type ShellIntegration,
   type HostTerminalSettings as HostTerminalValues,
 } from "../../../../types/ssh-terminal/terminal-settings";
 
@@ -77,6 +78,36 @@ export function TerminalBehaviorSettings({
             />
           </SettingRow>
         )}
+        <SettingRow
+          label={t("hosts.shellIntegrationLabel")}
+          defaultKey="shellIntegration"
+          description={
+            form.autoTmux && form.shellIntegration === "auto"
+              ? t("hosts.shellIntegrationTmux")
+              : t("hosts.shellIntegrationDesc")
+          }
+        >
+          <Select
+            value={form.shellIntegration}
+            onChange={(e) =>
+              setField("shellIntegration", e.target.value as ShellIntegration)
+            }
+            className="w-full"
+          >
+            <option value="off">{t("hosts.shellIntegrationOff")}</option>
+            <option value="auto">{t("hosts.shellIntegrationAuto")}</option>
+          </Select>
+        </SettingRow>
+        <SettingRow
+          label={t("hosts.programNotificationsLabel")}
+          defaultKey="programNotifications"
+          description={t("hosts.programNotificationsDesc")}
+        >
+          <FakeSwitch
+            checked={form.programNotifications}
+            onChange={(v) => setField("programNotifications", v)}
+          />
+        </SettingRow>
         <SettingRow
           label={t("hosts.useSSHTitleLabel")}
           defaultKey="useSSHTitle"

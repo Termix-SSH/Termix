@@ -12,6 +12,7 @@ import type { SessionRecording } from "@/types/session-recording/live";
 import type { TerminalLink } from "@/types/ssh-terminal/terminal-link";
 import type { TerminalHostConfig } from "../terminal-types";
 import type { Host, TabType } from "../../types";
+import type { MarkView } from "../shell/mark-view";
 
 export type TerminalConfig = TerminalAppearance & TerminalBehavior;
 
@@ -111,6 +112,8 @@ export interface SessionState {
   isTmuxAttached: boolean;
   linkDialog: string | null;
   menuAt: { x: number; y: number } | null;
+  /** The command mark pointed at or clicked. */
+  mark: MarkView | null;
   showSearch: boolean;
   searchAll: boolean;
   searchQuery: string;
@@ -160,6 +163,7 @@ export const INITIAL_STATE: SessionState = {
   isTmuxAttached: false,
   linkDialog: null,
   menuAt: null,
+  mark: null,
   showSearch: false,
   searchAll: false,
   searchQuery: "",

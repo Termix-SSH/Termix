@@ -45,6 +45,7 @@ import {
   resetWatchStore,
   setWatchAlertSender,
 } from "./terminal-tools/watch/watch-store";
+import { describeCommand } from "./terminal/shell/describe-command";
 import { TabBarToolsButton } from "./terminal-tools/TabBarToolsButton";
 import {
   TERMINAL_KEYBINDING_DEFAULTS,
@@ -124,9 +125,16 @@ export function activate(app: TermixApp): void {
   app.registerAction(
     "terminal.duplicateTab",
     ((_handle: unknown, tab?: PluginTabRecord) => {
-      if (tab?.type === "terminal" && tab.host) {
-        app.tabs.openTab(tab.host, "terminal", { forceNewTab: true });
-      }
+      if (tab?.type !== "terminal" || !tab.host) return;
+      const { host, id } = tab;
+      const open = (path?: string | null) =>
+        app.tabs.openTab(host, "terminal", {
+          forceNewTab: true,
+          ...(path ? { data: { initialPath: path } } : {}),
+        });
+      const moved = getSessionHandle(id)?.movedTo?.();
+      if (moved) void moved.then(open, () => open());
+      else open();
     }) as never,
     { permission: "use" },
   );
@@ -332,6 +340,19 @@ export function activate(app: TermixApp): void {
       if (sessionId) toggleBroadcast(sessionId);
     },
   });
+  for (const id of ["previousCommand", "nextCommand", "copyLastOutput"]) {
+    app.registerKeybindingAction({
+      id,
+      titleKey: `keybindings.${id}`,
+      run: () => {
+        const sessionId = getActiveSessionId();
+        if (!sessionId) return;
+        toolsFor(sessionId)
+          .find((entry) => entry.key === id)
+          ?.run();
+      },
+    });
+  }
   for (const binding of TERMINAL_KEYBINDING_DEFAULTS) {
     app.registerKeybindingDefault(binding);
   }
@@ -431,12 +452,18 @@ export function activate(app: TermixApp): void {
   setWatchAlertSender((sessionId, rule, hit) => {
     const session = getSessionInfo(sessionId);
     const host = session?.hostName || session?.ip || "";
-    toast.info(app.t("terminalTools.watch.fired", { rule: rule.name, host }), {
-      description: hit.line,
+    const { command } = hit;
+    const show = command?.exit ? toast.error : toast.info;
+    show(app.t("terminalTools.watch.fired", { rule: rule.name, host }), {
+      description: command ? describeCommand(app.t, command) : hit.line,
     });
     if (app.guest || !session?.hostId) return;
     void app.api
-      .post("/watch-alert", { hostId: session.hostId, rule: rule.name })
+      .post("/watch-alert", {
+        hostId: session.hostId,
+        rule: rule.name,
+        ...(command ? { command } : {}),
+      })
       .catch(() => {
         // The toast already told the user.
       });

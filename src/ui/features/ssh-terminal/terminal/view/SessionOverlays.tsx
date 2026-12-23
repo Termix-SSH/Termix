@@ -17,6 +17,7 @@ import { ZmodemBar } from "../ZmodemBar";
 import { TERMINAL_OVERLAY_SLOT } from "../terminal-slots";
 import { textForCopy } from "../tmux-full-copy";
 import { sessionClipboard } from "../session/clipboard";
+import { CommandMarkMenu } from "../shell/CommandMarkMenu";
 import { createOverlayProps, openToolView } from "../session/session-handle";
 import { useSessionState } from "./use-session-state";
 import type { TerminalSession } from "../session/terminal-session";
@@ -122,6 +123,21 @@ function ContextMenu({ session }: { session: TerminalSession }) {
   );
 }
 
+function Mark({ session }: { session: TerminalSession }) {
+  const view = useSessionState(session, (s) => ({ mark: s.mark })).mark;
+  if (!view || !session.shell) return null;
+  return (
+    <CommandMarkMenu
+      view={view}
+      marks={session.shell.marks}
+      onClose={() => {
+        session.set({ mark: null });
+        focusLater(session);
+      }}
+    />
+  );
+}
+
 function Completion({ session }: { session: TerminalSession }) {
   const st = useSessionState(session, (s) => ({
     list: s.autocomplete,
@@ -184,6 +200,7 @@ export function SessionOverlays({
     dragOver: s.dragOver,
     completion: !!(s.autocomplete || s.autosuggestion),
     menu: !!s.menuAt,
+    mark: !!s.mark,
     search: s.showSearch,
     showWatch: s.showWatch,
     shared: s.sessionShared,
@@ -228,6 +245,7 @@ export function SessionOverlays({
         />
       )}
       {st.menu && <ContextMenu session={session} />}
+      {st.mark && <Mark session={session} />}
     </>
   );
 }

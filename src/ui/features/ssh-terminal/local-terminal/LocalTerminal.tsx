@@ -54,13 +54,18 @@ import {
 } from "../terminal/terminal-slots";
 import { registerLocalSession, setActiveSession } from "../session-registry";
 import { createTerminalInputAccess } from "../terminal/terminal-input-access";
-import { applyTerminalPadding } from "../terminal/terminal-padding";
+import { CommandMarkMenu } from "../terminal/shell/CommandMarkMenu";
+import { commandJumpDirection } from "../terminal/shell/jump-key";
+import { useLocalShell } from "./use-local-shell";
+import { wait } from "@/lib/wait";
 import { loadRendererAddons } from "../terminal/terminal-renderers";
 import { peekTerminalClientSettings } from "../terminal-settings";
 
 import { kit } from "@/components/kit-looks";
 import { layoutDragging, onLayoutDragEnd } from "@/lib/layout-drag";
 import { desktopBridge } from "@/lib/desktop-bridge";
+const INTEGRATION_WAIT_MS = 1_500;
+
 export function LocalTerminal({
   instanceId,
   isVisible,
@@ -91,9 +96,16 @@ export function LocalTerminal({
   const [appearance, setAppearance] = useState<Awaited<
     ReturnType<typeof getDefaultAppearance>
   > | null>(null);
+  const integrationRef = useRef<Promise<string> | null>(null);
   useEffect(() => {
     let cancelled = false;
-    getDefaultAppearance(api)
+    const loaded = getDefaultAppearance(api);
+    integrationRef.current = Promise.race([
+      loaded.then((value) => value.shellIntegration).catch(() => "off"),
+      // The shell opens without it when the server is slow to answer.
+      wait(INTEGRATION_WAIT_MS).then(() => "off"),
+    ]);
+    loaded
       .then((value) => {
         if (!cancelled) setAppearance(value);
       })
@@ -198,6 +210,13 @@ export function LocalTerminal({
     sendFrame({ type: "resize", cols: terminal.cols, rows: terminal.rows });
   }, [sendFrame, terminal]);
 
+  const { shellRef, mark, closeMark } = useLocalShell(terminal, {
+    appearance,
+    isVisible,
+    name: label || t("palette.localTerminal"),
+    fit,
+  });
+
   const focusWhenReady = useCallback(() => {
     if (!terminal || !sessionReadyRef.current || !visibleRef.current) return;
     if (focusFrameRef.current !== null) {
@@ -243,7 +262,6 @@ export function LocalTerminal({
     terminal.options.scrollback = appearance.scrollback;
     terminal.options.letterSpacing = appearance.letterSpacing;
     terminal.options.lineHeight = appearance.lineHeight;
-    applyTerminalPadding(terminal, appearance.padding);
     terminal.options.minimumContrastRatio = appearance.minimumContrastRatio;
     fit();
   }, [appTheme, appearance, fit, terminal]);
@@ -292,6 +310,12 @@ export function LocalTerminal({
         terminal.clear();
         return false;
       }
+      const jump = commandJumpDirection(e);
+      if (jump && shellRef.current?.marks.jump(jump)) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      }
       // No native "paste" event listener here (unlike the SSH terminal), so
       // plain Ctrl/Cmd+V reads the clipboard explicitly rather than relying
       // on the browser's own paste event.
@@ -316,7 +340,9 @@ export function LocalTerminal({
     let disposed = false;
     setRecording(null);
     sessionReadyRef.current = false;
+    shellRef.current?.restart();
     const input = terminal.onData((data) => {
+      shellRef.current?.noteInput(data);
       sendFrame({ type: "input", data });
     });
 
@@ -325,9 +351,13 @@ export function LocalTerminal({
       rows: String(terminal.rows),
       shell,
     });
-    pluginWsUrl("ssh-terminal", `/local-terminal?${query}`, {
-      origin: "local",
-    })
+    (integrationRef.current ?? Promise.resolve("off"))
+      .then((integration) => {
+        query.set("integration", integration);
+        return pluginWsUrl("ssh-terminal", `/local-terminal?${query}`, {
+          origin: "local",
+        });
+      })
       .then((target) => {
         if (disposed) return;
         if (!target)
@@ -422,6 +452,7 @@ export function LocalTerminal({
     instanceId,
     sendFrame,
     shell,
+    shellRef,
     terminal,
     xtermRef,
   ]);
@@ -459,6 +490,16 @@ export function LocalTerminal({
           props={overlayProps as unknown as Record<string, unknown>}
         />
         <RecordingMark recording={recording} tabId={sessionId} />
+        {mark && shellRef.current && (
+          <CommandMarkMenu
+            view={mark}
+            marks={shellRef.current.marks}
+            onClose={() => {
+              closeMark();
+              setTimeout(() => terminal?.focus(), 0);
+            }}
+          />
+        )}
         <TerminalContextMenu
           at={menuAt}
           onClose={() => {

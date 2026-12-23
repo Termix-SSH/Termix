@@ -83,4 +83,12 @@ export interface TerminalHandle {
   openSidePanel: (panelId: string, props?: Record<string, unknown>) => void;
   openFileManager: () => void;
   getCwd: () => Promise<string | null>;
+  /** The folder a copy of this terminal should open in. */
+  movedTo?: () => Promise<string | null>;
+  /** The shell marks its commands. */
+  hasCommands?: () => boolean;
+  /** False when no command is marked. */
+  jumpToCommand?: (direction: -1 | 1) => boolean;
+  /** What the last command printed. Null when no command is marked. */
+  lastOutput?: () => string | null;
 }

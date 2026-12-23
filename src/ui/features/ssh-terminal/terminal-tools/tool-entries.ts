@@ -1,5 +1,7 @@
 import { type ComponentType } from "react";
 import {
+  ArrowDownIcon,
+  ArrowUpIcon,
   BellIcon,
   BroadcastIcon,
   CopyIcon,
@@ -102,6 +104,44 @@ export function buildToolEntries(t: Translate, ctx: ToolContext): ToolEntry[] {
     });
   };
 
+  const jump = (direction: -1 | 1) =>
+    thenFocus((handle) => {
+      if (!handle.jumpToCommand?.(direction)) {
+        toast.info(t("terminalTools.commands.none"));
+      }
+    });
+  // The palette has no terminal yet when it lists these.
+  const commands: ToolEntry[] =
+    ctx.handle() && !ctx.handle()?.hasCommands?.()
+      ? []
+      : [
+          {
+            key: "previousCommand",
+            group: "find",
+            icon: ArrowUpIcon,
+            label: t("terminalTools.commands.previous"),
+            run: jump(-1),
+          },
+          {
+            key: "nextCommand",
+            group: "find",
+            icon: ArrowDownIcon,
+            label: t("terminalTools.commands.next"),
+            run: jump(1),
+          },
+          {
+            key: "copyLastOutput",
+            group: "output",
+            icon: CopyIcon,
+            label: t("terminalTools.commands.copyLast"),
+            run: withHandle((handle) => {
+              const text = handle.lastOutput?.() ?? null;
+              if (text === null) toast.info(t("terminalTools.commands.none"));
+              else copy(text);
+            }),
+          },
+        ];
+
   const session: ToolEntry[] = sessionId
     ? [
         {
@@ -146,6 +186,7 @@ export function buildToolEntries(t: Translate, ctx: ToolContext): ToolEntry[] {
   const entries: ToolEntry[] = [
     ...(ctx.handle()?.extraTools?.() ?? []),
     ...session,
+    ...commands,
     {
       key: "saveOutput",
       group: "output",

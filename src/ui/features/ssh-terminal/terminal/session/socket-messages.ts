@@ -106,7 +106,10 @@ function onData(s: TerminalSession, msg: Msg, acker: FlowAcker): void {
   for (const listener of s.outputListeners) listener(data);
   s.autocomplete.dismissList();
   const drawn = data.length;
-  term.write(s.output.process(data), () => acker.drawn(drawn));
+  const write = () =>
+    term.write(s.output.process(data), () => acker.drawn(drawn));
+  if (msg.replay === true && s.shell) s.shell.writeReplay(write);
+  else write();
   s.autocomplete.scheduleSuggestion();
   // Newer sudo colors its prompt; strip escapes before matching.
   const stripped = stripAnsi(data);
@@ -180,6 +183,7 @@ function onConnected(s: TerminalSession, msg: Msg, ws: WebSocket): void {
   }
   s.wasConnected = true;
   s.connecting = false;
+  if (shouldRunPostConnect(msg) || s.props.link) s.shell?.restart();
   s.setError(null);
   s.set({ isConnected: true, isConnecting: false, reconnectAttempt: 0 });
   s.clearConnectTimer();

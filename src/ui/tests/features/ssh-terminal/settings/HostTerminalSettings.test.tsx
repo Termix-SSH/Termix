@@ -85,4 +85,27 @@ describe("HostTerminalSettings", () => {
       (current().pluginSettings as Record<string, Form>)["ssh-terminal"],
     ).toMatchObject({ cursorBlink: false, autoTmux: true });
   });
+
+  it("keeps shell integration off and program messages on until changed", () => {
+    const { current } = renderSettings();
+    const row = screen
+      .getByText("hosts.shellIntegrationLabel")
+      .closest("[data-slot='form-row']")!;
+    const select = row.querySelector("select")!;
+    expect(select.value).toBe("off");
+    fireEvent.change(select, { target: { value: "auto" } });
+    fireEvent.click(switchFor("hosts.programNotificationsLabel"));
+    expect(
+      (current().pluginSettings as Record<string, Form>)["ssh-terminal"],
+    ).toMatchObject({ shellIntegration: "auto", programNotifications: false });
+  });
+
+  it("says that tmux leaves nothing to set up", () => {
+    renderSettings({
+      pluginSettings: {
+        "ssh-terminal": { autoTmux: true, shellIntegration: "auto" },
+      },
+    });
+    expect(screen.getByText("hosts.shellIntegrationTmux")).toBeTruthy();
+  });
 });

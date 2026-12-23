@@ -25,6 +25,8 @@ const state = vi.hoisted(() => ({
     onData: vi.fn(),
     paste: vi.fn(),
     hasSelection: () => false,
+    parser: { registerOscHandler: () => ({ dispose() {} }) },
+    element: undefined,
   },
 }));
 vi.mock("react-xtermjs", () => ({
@@ -67,7 +69,7 @@ vi.mock("@/lib/electron", () => ({
     !!window.electronAPI,
 }));
 vi.mock("../../../../features/ssh-terminal/terminal-api", () => ({
-  getDefaultAppearance: () => new Promise(() => {}),
+  getDefaultAppearance: () => Promise.reject(new Error("offline")),
 }));
 vi.mock(
   "../../../../features/ssh-terminal/terminal-tools/TerminalContextMenu",

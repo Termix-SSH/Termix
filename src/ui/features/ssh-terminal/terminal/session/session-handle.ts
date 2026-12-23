@@ -44,7 +44,18 @@ function requestCwd(s: TerminalSession): Promise<string | null> {
 
 /** Ctrl+click and the menu: files at the shell's directory. */
 export function openFilesAtCwd(s: TerminalSession): void {
+  const folder = s.shell?.folder();
+  if (folder) {
+    s.props.onOpenFileManager?.(folder);
+    return;
+  }
   if (!s.send({ type: "get_cwd" })) s.props.onOpenFileManager?.("/");
+}
+
+/** Where a copy of this terminal should start. Null for its usual folder. */
+async function movedTo(s: TerminalSession): Promise<string | null> {
+  if (!s.shell?.knowsFolders()) return null;
+  return s.shell.folder() === null ? requestCwd(s) : s.shell.movedTo();
 }
 
 function measureDelay(s: TerminalSession): Promise<number | undefined> {
@@ -363,7 +374,17 @@ export function createSessionHandle(s: TerminalSession): TerminalHandle {
     openSidePanel: (panelId, props) =>
       s.set({ dock: { id: panelId, props: props ?? {} } }),
     openFileManager: () => openFilesAtCwd(s),
-    getCwd: () => requestCwd(s),
+    getCwd: () => {
+      const folder = s.shell?.folder();
+      return folder ? Promise.resolve(folder) : requestCwd(s);
+    },
+    movedTo: () => movedTo(s),
+    hasCommands: () => s.shell?.marks.has() ?? false,
+    jumpToCommand: (direction) => s.shell?.marks.jump(direction) ?? false,
+    lastOutput: () => {
+      const mark = s.shell?.marks.last();
+      return mark ? (s.shell?.marks.text(mark) ?? "") : null;
+    },
     getInputModes: () => ({
       applicationCursor: s.term?.modes?.applicationCursorKeysMode ?? false,
       bracketedPaste: s.term?.modes?.bracketedPasteMode ?? false,
@@ -385,6 +406,7 @@ export function createSessionHandle(s: TerminalSession): TerminalHandle {
     },
     resetDisplay: () => {
       s.term?.reset();
+      s.shell?.marks.clear();
       s.hardRefresh();
     },
     openTool: (view) => openToolView(s, view),

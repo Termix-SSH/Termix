@@ -29,6 +29,7 @@ import {
 import * as connection from "./connection";
 import type { RememberedTmuxSession } from "../tmux-reattach";
 import type { FullCopy } from "../tmux-full-copy";
+import type { ShellTracker } from "../shell/shell-tracker";
 import type { TerminalHandle, TerminalHostConfig } from "../terminal-types";
 import type {
   TerminalSessionMessage,
@@ -63,6 +64,8 @@ export class TerminalSession {
   readonly autocomplete: Autocomplete;
   readonly search: TerminalSearch;
   readonly zmodem: ZmodemLink;
+  /** What the shell says about its commands and folder. */
+  shell: ShellTracker | null = null;
   readonly uploadedPath = createUploadedPathInput();
 
   // Connection flags. Each guards one of the many ways a socket can end.
@@ -480,6 +483,10 @@ export class TerminalSession {
   /** Raw socket send. False when the socket is not open. */
   send(message: unknown): boolean {
     if (this.ws?.readyState !== WebSocket.OPEN) return false;
+    const typed = message as { type?: unknown; data?: unknown };
+    if (typed.type === "input" && typeof typed.data === "string") {
+      this.shell?.noteInput(typed.data);
+    }
     this.ws.send(JSON.stringify(message));
     return true;
   }

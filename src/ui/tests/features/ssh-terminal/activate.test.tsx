@@ -1,3 +1,4 @@
+import { registerSession } from "../../../features/ssh-terminal/session-registry";
 import { screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -153,6 +154,25 @@ describe(`${manifest.id} activate`, () => {
       type: "local-terminal",
     });
     expect(rendered.shellCalls).toHaveLength(1);
+  });
+
+  it("duplicates a tab in the folder its shell moved to", async () => {
+    rendered = await renderWithApp(plugin, { manifest, locales });
+    const host = { id: 3, name: "web" };
+    const close = registerSession({ id: "moved", hostId: 3 }, {
+      movedTo: async () => "/srv/app",
+    } as never);
+    await rendered.app.invokeAction("terminal.duplicateTab", undefined, {
+      id: "moved",
+      type: "terminal",
+      host,
+    });
+    await vi.waitFor(() => expect(rendered!.shellCalls).toHaveLength(1));
+    expect(rendered.shellCalls[0].args[2]).toEqual({
+      forceNewTab: true,
+      data: { initialPath: "/srv/app" },
+    });
+    close();
   });
 
   it("owns the host editor's Terminal tab in the SSH group", async () => {

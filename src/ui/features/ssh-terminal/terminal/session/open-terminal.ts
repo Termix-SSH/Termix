@@ -8,6 +8,7 @@ import { initialOptions, loadFonts } from "./terminal-options";
 import { createKeyHandler } from "./key-handler";
 import { installDomEvents, installWheel } from "./dom-events";
 import { applyTerminalPadding } from "../terminal-padding";
+import { createSessionShell, markGutter } from "../shell/session-shell";
 import { repaintTerminal } from "../../look/terminal-global-styles";
 import { RobustClipboardProvider } from "@/lib/clipboard-provider";
 import { getCustomKeybindings } from "@/app-api";
@@ -75,7 +76,8 @@ export function openTerminal(
   term.unicode.activeVersion = "11";
 
   term.open(element);
-  applyTerminalPadding(term, s.env.config.padding);
+  s.shell = createSessionShell(s, term);
+  applyTerminalPadding(term, s.env.config.padding, markGutter(s));
   const textarea = element.querySelector("textarea");
   for (const [name, value] of Object.entries(TEXTAREA_ATTRIBUTES)) {
     textarea?.setAttribute(name, value);
@@ -106,6 +108,8 @@ export function openTerminal(
   s.loadRenderers();
 
   return () => {
+    s.shell?.dispose();
+    s.shell = null;
     title.dispose();
     undoWheel();
     undoDom();

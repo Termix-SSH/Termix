@@ -3616,6 +3616,12 @@
           "autoTmuxAskWhenOne": {
             "label": "Ask when one tmux session exists"
           },
+          "shellIntegration": {
+            "label": "Shell integration"
+          },
+          "programNotifications": {
+            "label": "Messages from programs"
+          },
           "useSSHTitle": {
             "label": "Use the SSH title"
           },
@@ -3809,6 +3815,13 @@
         "linkClickBehaviorDirect": "Open directly",
         "linkClickBehaviorModifier": "Open with Ctrl+click (Cmd+click on Mac)",
         "linkClickBehaviorLabel": "Link click behavior",
+        "shellIntegrationLabel": "Shell integration",
+        "shellIntegrationDesc": "Marks each command and follows the shell's folder. When connecting, Termix sets it up in bash, zsh, fish or PowerShell for that session only. Nothing is saved on the server.",
+        "shellIntegrationOff": "Off",
+        "shellIntegrationAuto": "Set up when connecting",
+        "shellIntegrationTmux": "Auto-Tmux is on, and tmux hides the marks, so nothing is set up on this host.",
+        "programNotificationsLabel": "Messages from programs",
+        "programNotificationsDesc": "Notify you when a program in this terminal asks for it and the tab is not in front",
         "localEchoAuto": "Automatic",
         "localEchoDesc": "Predict safe printable keystrokes locally on slow connections. Password prompts and control input are never echoed.",
         "localEchoLabel": "Local echo",
@@ -3897,9 +3910,14 @@
           "ctrlW": "Send Ctrl+W to shell (blocked from closing browser tab)",
           "ctrlT": "Send Ctrl+T to shell (blocked from opening browser tab)",
           "ctrlN": "Send Ctrl+N to shell (blocked from opening browser window)",
-          "ctrlQ": "Send Ctrl+Q to shell (blocked from quitting browser)"
+          "ctrlQ": "Send Ctrl+Q to shell (blocked from quitting browser)",
+          "previousCommand": "Go to the previous command (Ctrl+Shift+Up)",
+          "nextCommand": "Go to the next command (Ctrl+Shift+Down)"
         },
-        "toggleBroadcast": "Turn broadcast on or off"
+        "toggleBroadcast": "Turn broadcast on or off",
+        "previousCommand": "Go to the previous command",
+        "nextCommand": "Go to the next command",
+        "copyLastOutput": "Copy the last command's output"
       },
       "macros": {
         "title": "Macros",
@@ -4075,7 +4093,13 @@
           "fired": "{{rule}} on {{host}}",
           "saveFailed": "Could not save the watch rules",
           "active_one": "{{count}} watch rule on",
-          "active_other": "{{count}} watch rules on"
+          "active_other": "{{count}} watch rules on",
+          "kindCommand": "A command ends",
+          "commandSeconds": "Shortest run time in seconds",
+          "commandNote": "Only while this terminal is not in front.",
+          "commandUnmarked": "This needs shell integration, which is not on in this terminal. Turn it on in the host's terminal settings.",
+          "describeCommand_one": "A command of {{count}} second or more ends",
+          "describeCommand_other": "A command of {{count}} seconds or more ends"
         },
         "output": {
           "save": "Save output",
@@ -4105,7 +4129,19 @@
           "find": "Find",
           "clear": "Clear"
         },
-        "openTerminalFirst": "Open an SSH terminal to use its tools"
+        "openTerminalFirst": "Open an SSH terminal to use its tools",
+        "commands": {
+          "previous": "Previous command",
+          "next": "Next command",
+          "copyLast": "Copy last output",
+          "copyOutput": "Copy output",
+          "selectOutput": "Select output",
+          "none": "No commands are marked in this terminal",
+          "running": "Still running",
+          "ended": "Ended",
+          "exitCode": "Exit code {{code}}"
+        },
+        "programMessage": "Message from {{host}}"
       },
       "operations": {
         "check": {
