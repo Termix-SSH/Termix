@@ -6,6 +6,7 @@
 import fs from "fs";
 import os from "os";
 import { getLocalVersion } from "../utils/app-version.js";
+import { retiredEnvSet } from "../server/retired-env.js";
 import { getGlobalLogLevel, redactText } from "../logging/logger.js";
 
 /** Config whose value says how the server runs and never holds a secret. */
@@ -162,5 +163,6 @@ export async function describeServer(): Promise<Record<string, unknown>> {
     database: await databaseInfo(),
     tls: await tlsInfo(),
     env: describeEnv(),
+    retiredEnv: retiredEnvSet(),
   };
 }

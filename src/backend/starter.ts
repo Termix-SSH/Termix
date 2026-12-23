@@ -493,7 +493,11 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
     });
 
     const { afterGoodStart } = await import("./upgrade/old-plugins/index.js");
-    void afterGoodStart();
+    const { logRetiredEnv } = await import("./server/retired-env.js");
+    logRetiredEnv();
+    const { tellAdminsGuacdIsGone } =
+      await import("./upgrade/guacd-retirement.js");
+    void afterGoodStart().then(() => tellAdminsGuacdIsGone());
     void noteRestore(dataDir)
       .then(() => import("./server-backup/schedule.js"))
       .then(({ startServerBackupSchedule }) => startServerBackupSchedule());
