@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { Alert, AlertDescription } from "@/components/alert";
 import { Button } from "@/components/button";
 import { FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
@@ -15,8 +16,9 @@ import { usePasswordRules } from "./password-rules";
 type Step = "name" | "code" | "password";
 
 /**
- * Forgot password: the user name, then the code from the server log, then
- * a new password. Every answer reads the same whether the account exists.
+ * Forgot password: the user name, then the code from the email or the server
+ * log, then a new password and what happens to the saved data. The first
+ * answers read the same whether the account exists.
  */
 export function ResetPassword({
   username,
@@ -36,7 +38,9 @@ export function ResetPassword({
   const [step, setStep] = useState<Step>("name");
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState("");
+  const [byEmail, setByEmail] = useState(false);
   const [token, setToken] = useState("");
+  const [deletesData, setDeletesData] = useState(false);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [tried, setTried] = useState(false);
@@ -57,7 +61,8 @@ export function ResetPassword({
     setTried(true);
     if (!username.trim()) return;
     void run(async () => {
-      await initiatePasswordReset(username.trim());
+      const res = await initiatePasswordReset(username.trim());
+      setByEmail(res.byEmail === true);
       setTried(false);
       setStep("code");
     }, "errors.failedPasswordReset");
@@ -68,6 +73,7 @@ export function ResetPassword({
     void run(async () => {
       const res = await verifyPasswordResetCode(username.trim(), code);
       setToken(String(res.tempToken ?? ""));
+      setDeletesData(res.deletesData === true);
       setStep("password");
     }, "errors.failedVerifyCode");
   };
@@ -79,7 +85,12 @@ export function ResetPassword({
     setTried(true);
     if (short || mismatch) return;
     void run(async () => {
-      await completePasswordReset(username.trim(), token, password);
+      await completePasswordReset(
+        username.trim(),
+        token,
+        password,
+        deletesData,
+      );
       onDone();
     }, "errors.failedCompleteReset");
   };
@@ -118,7 +129,9 @@ export function ResetPassword({
   if (step === "code") {
     return (
       <form onSubmit={checkCode} className="flex flex-col gap-3" noValidate>
-        <p className="text-normal text-fg-dim">{t("auth.resetCodeSent")}</p>
+        <p className="text-normal text-fg-dim">
+          {t(byEmail ? "auth.resetCodeMailed" : "auth.resetCodeSent")}
+        </p>
         <FormRow label={t("auth.resetCode")} htmlFor="reset-code">
           <Input
             id="reset-code"
@@ -148,6 +161,13 @@ export function ResetPassword({
   }
   return (
     <form onSubmit={save} className="flex flex-col gap-3" noValidate>
+      {deletesData ? (
+        <Alert variant="destructive">
+          <AlertDescription>{t("auth.resetDeletesData")}</AlertDescription>
+        </Alert>
+      ) : (
+        <p className="text-normal text-fg-dim">{t("auth.resetKeepsData")}</p>
+      )}
       <FormRow
         label={t("auth.newPassword")}
         htmlFor="reset-pass"
@@ -182,8 +202,13 @@ export function ResetPassword({
           disabled={busy}
         />
       </FormRow>
-      <Button type="submit" variant="primary" busy={busy} className="w-full">
-        {t("auth.resetPasswordButton")}
+      <Button
+        type="submit"
+        variant={deletesData ? "danger" : "primary"}
+        busy={busy}
+        className="w-full"
+      >
+        {t(deletesData ? "auth.resetAndDelete" : "auth.resetPasswordButton")}
       </Button>
       {back}
     </form>

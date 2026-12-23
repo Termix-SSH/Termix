@@ -72,8 +72,9 @@ vi.mock("../../../database/repositories/factory.js", () => ({
     get: async (key: string) =>
       key.startsWith("temp_reset_token_")
         ? JSON.stringify({
-            token: "tok",
-            expiresAt: new Date(Date.now() + 60_000).toISOString(),
+            id: "r1",
+            hash: hashToken("tok"),
+            expiresAt: Date.now() + 60_000,
           })
         : null,
     set: async () => {},

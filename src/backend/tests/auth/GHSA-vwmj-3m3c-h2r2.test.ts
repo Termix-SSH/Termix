@@ -193,7 +193,10 @@ describe("GHSA-vwmj-3m3c-h2r2 usernames stay hidden", () => {
     }
     expect(bodies[1]).toEqual(bodies[0]);
     expect(bodies[2]).toEqual(bodies[0]);
-    expect(h.state.settings.has("reset_code_alice")).toBe(true);
+    // The code is made after the answer.
+    await vi.waitFor(() =>
+      expect(h.state.settings.has("reset_code_u1")).toBe(true),
+    );
   });
 
   it("gives the same reset code answer for known and unknown users", async () => {
@@ -205,6 +208,9 @@ describe("GHSA-vwmj-3m3c-h2r2 usernames stay hidden", () => {
     await request(app)
       .post("/users/initiate-reset")
       .send({ username: "alice" });
+    await vi.waitFor(() =>
+      expect(h.state.settings.has("reset_code_u1")).toBe(true),
+    );
     const answers = [];
     for (const username of ["alice", "nobody"]) {
       loginRateLimiter.resetResetCodeAttempts(username);
@@ -213,9 +219,10 @@ describe("GHSA-vwmj-3m3c-h2r2 usernames stay hidden", () => {
         .send({ username, resetCode: "000000" });
       answers.push({ status: res.status, error: res.body.error });
     }
+    loginRateLimiter.resetResetCodeAttempts("alice");
     h.state.settings.set(
-      "reset_code_alice",
-      JSON.stringify({ code: "123456", expiresAt: new Date(0).toISOString() }),
+      "reset_code_u1",
+      JSON.stringify({ id: "old", hash: "00", expiresAt: 1 }),
     );
     const expired = await request(app)
       .post("/users/verify-reset-code")

@@ -8,6 +8,7 @@ import { registerRoutes } from "./routes.js";
 import { registerOperations } from "./operations.js";
 import type { SenderDeps } from "./senders.js";
 import { ALERTS_TOPIC, createAlertStream } from "./stream.js";
+import { serveMail } from "../../notify/mail.js";
 import { userEvents } from "../../http/user-events.js";
 
 /** The admin allowlist of private hosts a channel may reach. */
@@ -42,6 +43,16 @@ export async function activate(ctx: FeatureContext) {
     smtp: () => readSmtp(ctx),
     sendMail,
   };
+  ctx.disposables.add(
+    serveMail({
+      ready: async () => (await readSmtp(ctx)) !== null,
+      send: async (message) => {
+        const smtp = await readSmtp(ctx);
+        if (!smtp) throw new Error("No mail server is set up");
+        await sendMail(smtp, message);
+      },
+    }),
+  );
   const announcements = createAnnouncements(ctx, repository, {
     onAdded: async (userId, added) => {
       for (const item of added) stream.publish(userId, "item", item);

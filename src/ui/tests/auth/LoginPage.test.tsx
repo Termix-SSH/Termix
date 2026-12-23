@@ -534,6 +534,43 @@ describe("forgot password", () => {
       "alice",
       "tmp",
       "secret-one",
+      false,
+    );
+  });
+
+  it("says when the code was mailed and when the reset deletes data", async () => {
+    authApi.initiatePasswordReset.mockResolvedValue({ byEmail: true });
+    authApi.verifyPasswordResetCode.mockResolvedValue({
+      tempToken: "tmp",
+      deletesData: true,
+    });
+    authApi.completePasswordReset.mockResolvedValue({});
+    renderLogin();
+    fireEvent.click(await screen.findByText("auth.forgotPassword"));
+    fireEvent.change(await screen.findByLabelText("common.username"), {
+      target: { value: "alice" },
+    });
+    fireEvent.click(screen.getByText("auth.sendResetCode"));
+    expect(await screen.findByText("auth.resetCodeMailed")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("auth.resetCode"), {
+      target: { value: "123456" },
+    });
+    fireEvent.click(screen.getByText("auth.verifyCodeButton"));
+    expect(await screen.findByText("auth.resetDeletesData")).toBeTruthy();
+    expect(screen.queryByText("auth.resetKeepsData")).toBeNull();
+    for (const label of ["auth.newPassword", "auth.confirmNewPassword"])
+      fireEvent.change(screen.getByLabelText(label), {
+        target: { value: "secret-one" },
+      });
+    expect(authApi.completePasswordReset).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("auth.resetAndDelete"));
+    await waitFor(() =>
+      expect(authApi.completePasswordReset).toHaveBeenCalledWith(
+        "alice",
+        "tmp",
+        "secret-one",
+        true,
+      ),
     );
   });
 

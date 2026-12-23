@@ -1,34 +1,40 @@
-import type { Router } from "express";
-import crypto from "crypto";
-import { nanoid } from "nanoid";
+import type { RequestHandler, Router } from "express";
 import { recentActivity } from "../../plugins/activity-provider.js";
 import { AuthManager } from "../../auth/auth-manager.js";
 import { answerIfBusy, hashPassword } from "../../auth/passwords.js";
 import { authLogger } from "../../logging/logger.js";
+import { logAudit, getRequestMeta } from "../../audit/audit-logger.js";
 import { loginRateLimiter } from "../../auth/login-rate-limiter.js";
 import {
   createCurrentCredentialRepository,
   createCurrentHostRepository,
   createCurrentHostSourceRepository,
-  createCurrentSettingsRepository,
   createCurrentSshCredentialUsageRepository,
   createCurrentUserRepository,
 } from "../../database/repositories/factory.js";
+import { mailReady } from "../../notify/mail.js";
+import { isPasswordResetAllowed } from "../auth-settings.js";
+import { isNonEmptyString } from "../current-user.js";
 import { checkNewPassword } from "../password-rules.js";
+import {
+  clearPasswordReset,
+  isResetTokenValid,
+  redeemResetCode,
+  sendResetCode,
+} from "../password-reset.js";
 import { pluginEvents, TOPICS } from "../../plugins/events.js";
 
 interface UserPasswordResetRoutesDeps {
   authManager: AuthManager;
 }
 
-// The same answer whether or not the user exists, so it can't be used to find usernames.
-const RESET_STARTED =
+// The same answers whether or not the user exists, so they can't be used to
+// find usernames. They only tell where this server sends codes.
+const CODE_IN_LOG =
   "If the user exists, a password reset code has been generated. Check docker logs for the code.";
+const CODE_BY_EMAIL =
+  "If the user exists and has an email address, a reset code is on its way. Without an address the code is in the server log.";
 const BAD_RESET_CODE = "Invalid or expired reset code";
-
-function isNonEmptyString(val: unknown): val is string {
-  return typeof val === "string" && val.trim().length > 0;
-}
 
 type PasswordResetOutcome =
   | { status: "reset"; dataWiped: false }
@@ -107,6 +113,11 @@ export async function resetUserPassword(
   return { status: "reset", dataWiped: true };
 }
 
+const whenAllowed: RequestHandler = (_req, res, next) => {
+  if (isPasswordResetAllowed()) return next();
+  res.status(403).json({ error: "Password reset is currently disabled" });
+};
+
 export function registerUserPasswordResetRoutes(
   router: Router,
   { authManager }: UserPasswordResetRoutesDeps,
@@ -116,7 +127,7 @@ export function registerUserPasswordResetRoutes(
    * /users/initiate-reset:
    *   post:
    *     summary: Initiate password reset
-   *     description: Initiates the password reset process for a user.
+   *     description: Makes a reset code and sends it to the account's email address, or to the server log when SMTP is not set up. The answer is the same for every username.
    *     tags:
    *       - Users
    *     requestBody:
@@ -130,78 +141,34 @@ export function registerUserPasswordResetRoutes(
    *                 type: string
    *     responses:
    *       200:
-   *         description: Password reset code has been generated.
+   *         description: Taken. byEmail says whether this server sends codes by email.
    *       400:
    *         description: Username is required.
    *       403:
-   *         description: Password reset not available for external authentication users.
-   *       404:
-   *         description: User not found.
-   *       500:
-   *         description: Failed to initiate password reset.
+   *         description: Password reset is turned off.
    */
-  router.post("/initiate-reset", async (req, res) => {
-    try {
-      const envVal = process.env.ALLOW_PASSWORD_RESET;
-      const allowed =
-        envVal !== undefined
-          ? envVal.trim().toLowerCase() === "true"
-          : await createCurrentSettingsRepository().getBoolean(
-              "allow_password_reset",
-              true,
-            );
-      if (!allowed) {
-        return res
-          .status(403)
-          .json({ error: "Password reset is currently disabled" });
-      }
-    } catch (e) {
-      authLogger.warn("Failed to check password reset status", {
-        operation: "password_reset_check",
-        error: e,
-      });
-    }
-
-    const { username } = req.body;
-
+  router.post("/initiate-reset", whenAllowed, async (req, res) => {
+    const { username } = req.body ?? {};
     if (!isNonEmptyString(username)) {
       return res.status(400).json({ error: "Username is required" });
     }
 
+    const byEmail = await mailReady();
+    res.json({ message: byEmail ? CODE_BY_EMAIL : CODE_IN_LOG, byEmail });
+
+    // After the answer, so the time it takes says nothing about the user.
     try {
       const user = await createCurrentUserRepository().findByUsername(username);
-
-      if (!user) {
-        authLogger.warn(
-          `Password reset attempted for non-existent user: ${username}`,
-        );
-        return res.json({ message: RESET_STARTED });
+      if (!user || user.isExternal || user.disabledAt) {
+        authLogger.warn("Password reset asked for a name that can't reset", {
+          operation: "password_reset_ignored",
+          username,
+        });
+        return;
       }
-
-      if (user.isExternal) {
-        return res.json({ message: RESET_STARTED });
-      }
-
-      const resetCode = crypto.randomInt(100000, 1000000).toString();
-      const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
-
-      await createCurrentSettingsRepository().set(
-        `reset_code_${username}`,
-        JSON.stringify({
-          code: resetCode,
-          expiresAt: expiresAt.toISOString(),
-        }),
-      );
-
-      authLogger.info(
-        `Password reset code generated for user ${username}: ${resetCode} (expires at ${expiresAt.toLocaleString()})`,
-        { private: true },
-      );
-
-      res.json({ message: RESET_STARTED });
+      await sendResetCode(user);
     } catch (err) {
-      authLogger.error("Failed to initiate password reset", err);
-      res.status(500).json({ error: "Failed to initiate password reset" });
+      authLogger.error("Failed to make a password reset code", err);
     }
   });
 
@@ -210,7 +177,7 @@ export function registerUserPasswordResetRoutes(
    * /users/verify-reset-code:
    *   post:
    *     summary: Verify reset code
-   *     description: Verifies the password reset code.
+   *     description: Trades a reset code for a token that sets the new password. A code takes 5 tries and works once.
    *     tags:
    *       - Users
    *     requestBody:
@@ -226,14 +193,16 @@ export function registerUserPasswordResetRoutes(
    *                 type: string
    *     responses:
    *       200:
-   *         description: Reset code verified.
+   *         description: Reset code verified. deletesData says whether the reset has to delete the account's saved hosts and credentials.
    *       400:
    *         description: Invalid or expired reset code.
+   *       403:
+   *         description: Password reset is turned off.
    *       500:
    *         description: Failed to verify reset code.
    */
-  router.post("/verify-reset-code", async (req, res) => {
-    const { username, resetCode } = req.body;
+  router.post("/verify-reset-code", whenAllowed, async (req, res) => {
+    const { username, resetCode } = req.body ?? {};
 
     if (!isNonEmptyString(username) || !isNonEmptyString(resetCode)) {
       return res
@@ -261,72 +230,27 @@ export function registerUserPasswordResetRoutes(
 
       loginRateLimiter.recordResetCodeAttempt(username);
 
-      const resetDataValue = await createCurrentSettingsRepository().get(
-        `reset_code_${username}`,
-      );
-      if (!resetDataValue) {
-        authLogger.warn("Reset code verification failed - no code found", {
+      const user = await createCurrentUserRepository().findByUsername(username);
+      const tempToken = user && (await redeemResetCode(user.id, resetCode));
+      if (!user || !tempToken) {
+        const remainingAttempts =
+          loginRateLimiter.getRemainingResetCodeAttempts(username);
+        authLogger.warn("Reset code verification failed", {
           operation: "reset_code_verify_failed",
           username,
-          remainingAttempts:
-            loginRateLimiter.getRemainingResetCodeAttempts(username),
+          remainingAttempts,
         });
-        return res.status(400).json({
-          error: BAD_RESET_CODE,
-          remainingAttempts:
-            loginRateLimiter.getRemainingResetCodeAttempts(username),
-        });
-      }
-
-      const resetData = JSON.parse(resetDataValue);
-      const now = new Date();
-      const expiresAt = new Date(resetData.expiresAt);
-
-      if (now > expiresAt) {
-        await createCurrentSettingsRepository().delete(
-          `reset_code_${username}`,
-        );
-        authLogger.warn("Reset code verification failed - code expired", {
-          operation: "reset_code_verify_failed",
-          username,
-          remainingAttempts:
-            loginRateLimiter.getRemainingResetCodeAttempts(username),
-        });
-        return res.status(400).json({
-          error: BAD_RESET_CODE,
-          remainingAttempts:
-            loginRateLimiter.getRemainingResetCodeAttempts(username),
-        });
-      }
-
-      if (resetData.code !== resetCode) {
-        authLogger.warn("Reset code verification failed - invalid code", {
-          operation: "reset_code_verify_failed",
-          username,
-          remainingAttempts:
-            loginRateLimiter.getRemainingResetCodeAttempts(username),
-        });
-        return res.status(400).json({
-          error: BAD_RESET_CODE,
-          remainingAttempts:
-            loginRateLimiter.getRemainingResetCodeAttempts(username),
-        });
+        return res
+          .status(400)
+          .json({ error: BAD_RESET_CODE, remainingAttempts });
       }
 
       loginRateLimiter.resetResetCodeAttempts(username);
-
-      const tempToken = nanoid();
-      const tempTokenExpiry = new Date(Date.now() + 10 * 60 * 1000);
-
-      await createCurrentSettingsRepository().set(
-        `temp_reset_token_${username}`,
-        JSON.stringify({
-          token: tempToken,
-          expiresAt: tempTokenExpiry.toISOString(),
-        }),
-      );
-
-      res.json({ message: "Reset code verified", tempToken });
+      res.json({
+        message: "Reset code verified",
+        tempToken,
+        deletesData: !authManager.isUserUnlocked(user.id),
+      });
     } catch (err) {
       authLogger.error("Failed to verify reset code", err);
       res.status(500).json({ error: "Failed to verify reset code" });
@@ -354,18 +278,22 @@ export function registerUserPasswordResetRoutes(
    *                 type: string
    *               newPassword:
    *                 type: string
+   *               confirmDataWipe:
+   *                 type: boolean
    *     responses:
    *       200:
    *         description: Password has been successfully reset.
    *       400:
-   *         description: Invalid or expired temporary token.
-   *       404:
-   *         description: User not found.
+   *         description: The token is invalid or expired, or the new password breaks a rule.
+   *       403:
+   *         description: Password reset is turned off.
+   *       409:
+   *         description: The reset would delete the account's saved data and confirmDataWipe was not set.
    *       500:
    *         description: Failed to complete password reset.
    */
-  router.post("/complete-reset", async (req, res) => {
-    const { username, tempToken, newPassword } = req.body;
+  router.post("/complete-reset", whenAllowed, async (req, res) => {
+    const { username, tempToken, newPassword } = req.body ?? {};
 
     if (
       !isNonEmptyString(username) ||
@@ -378,31 +306,9 @@ export function registerUserPasswordResetRoutes(
     }
 
     try {
-      const tempTokenValue = await createCurrentSettingsRepository().get(
-        `temp_reset_token_${username}`,
-      );
-      if (!tempTokenValue) {
-        return res.status(400).json({ error: "No temporary token found" });
-      }
-
-      const tempTokenData = JSON.parse(tempTokenValue);
-      const now = new Date();
-      const expiresAt = new Date(tempTokenData.expiresAt);
-
-      if (now > expiresAt) {
-        await createCurrentSettingsRepository().delete(
-          `temp_reset_token_${username}`,
-        );
-        return res.status(400).json({ error: "Temporary token has expired" });
-      }
-
-      if (tempTokenData.token !== tempToken) {
-        return res.status(400).json({ error: "Invalid temporary token" });
-      }
-
       const user = await createCurrentUserRepository().findByUsername(username);
-      if (!user) {
-        return res.status(404).json({ error: "User not found" });
+      if (!user || !(await isResetTokenValid(user.id, tempToken))) {
+        return res.status(400).json({ error: BAD_RESET_CODE });
       }
       const userId = user.id;
 
@@ -426,9 +332,20 @@ export function registerUserPasswordResetRoutes(
 
       authLogger.success(`Password successfully reset for user: ${username}`);
 
-      const settingsRepository = createCurrentSettingsRepository();
-      await settingsRepository.delete(`reset_code_${username}`);
-      await settingsRepository.delete(`temp_reset_token_${username}`);
+      await clearPasswordReset(userId);
+      const { ipAddress, userAgent } = getRequestMeta(req);
+      await logAudit({
+        userId,
+        username,
+        action: "reset_password",
+        resourceType: "user",
+        resourceId: userId,
+        resourceName: username,
+        details: JSON.stringify({ dataWiped: outcome.dataWiped }),
+        ipAddress,
+        userAgent,
+        success: true,
+      });
 
       res.json({
         message: "Password has been successfully reset",

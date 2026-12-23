@@ -1,5 +1,6 @@
 import { authLogger } from "../logging/logger.js";
 import { recentActivity } from "../plugins/activity-provider.js";
+import { clearPasswordReset } from "./password-reset.js";
 import {
   createCurrentApiKeyRepository,
   createCurrentAuditLogRepository,
@@ -85,6 +86,7 @@ export async function deleteUserAndRelatedData(
     await createCurrentUserPreferenceRepository().deleteByUserId(userId);
 
     await createCurrentSettingsRepository().deleteLike(`user_%_${userId}`);
+    await clearPasswordReset(userId);
 
     await createCurrentUserRepository().delete(userId);
 

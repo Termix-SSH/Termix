@@ -1,4 +1,4 @@
-import type { RequestHandler, Response, Router } from "express";
+import type { Request, RequestHandler, Response, Router } from "express";
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import {
   createCurrentSettingsRepository,
@@ -22,6 +22,8 @@ import {
 } from "../../audit/audit-logger.js";
 import { PermissionManager } from "../../rbac/permission-manager.js";
 import { holdIfNeeded, registerHoldKind } from "../../auth/admin-holds.js";
+import { answerIfBusy, verifyPassword } from "../../auth/passwords.js";
+import { hit } from "../../http/rate-limit.js";
 import { canManageAccount } from "../../auth/user-admin-access.js";
 import {
   ADMIN_HOST_BYPASS_SETTING,
@@ -36,6 +38,8 @@ import { registerUserInviteRoutes } from "./user-invite-routes.js";
 import { param } from "./route-param.js";
 
 export { readProfileInput };
+
+const EMAIL_PASSWORD_TRIES = { max: 10, windowMs: 15 * 60 * 1000 };
 
 async function setAdminHostBypass(enabled: boolean): Promise<void> {
   await createCurrentSettingsRepository().set(
@@ -75,6 +79,44 @@ async function saveProfile(
     }
     throw error;
   }
+}
+
+/**
+ * Reset codes go to the email address, so a borrowed session must not be
+ * able to move it. Answers the request itself when the change can't go on.
+ */
+async function mayChangeEmail(
+  req: Request,
+  res: Response,
+  userId: string,
+  email: string | null | undefined,
+): Promise<boolean> {
+  if (email === undefined) return true;
+  const user = await createCurrentUserRepository().findById(userId);
+  if (!user?.passwordHash || (user.email ?? null) === email) return true;
+  const password = (req.body as { currentPassword?: unknown }).currentPassword;
+  if (typeof password !== "string" || !password) {
+    res.status(400).json({
+      error: "Enter your password to change your email",
+      code: "PASSWORD_REQUIRED",
+    });
+    return false;
+  }
+  const wait = hit(`email-password:${userId}`, EMAIL_PASSWORD_TRIES);
+  if (wait) {
+    res.setHeader("Retry-After", String(wait));
+    res
+      .status(429)
+      .json({ error: "Too many requests. Try again later.", retryAfter: wait });
+    return false;
+  }
+  if (!(await verifyPassword(password, user.passwordHash))) {
+    res
+      .status(400)
+      .json({ error: "Incorrect password", code: "WRONG_PASSWORD" });
+    return false;
+  }
+  return true;
 }
 
 function profileBody(user: UserRecord) {
@@ -367,6 +409,7 @@ export function registerUserLifecycleRoutes(
    * /users/me/profile:
    *   patch:
    *     summary: Change your display name or email
+   *     description: Changing the email of an account with a password needs currentPassword, because reset codes go to that address.
    *     tags:
    *       - Users
    *     requestBody:
@@ -382,11 +425,13 @@ export function registerUserLifecycleRoutes(
    *               email:
    *                 type: string
    *                 nullable: true
+   *               currentPassword:
+   *                 type: string
    *     responses:
    *       200:
    *         description: Profile saved.
    *       400:
-   *         description: Invalid display name or email.
+   *         description: Invalid display name or email, or the password is missing (PASSWORD_REQUIRED) or wrong (WRONG_PASSWORD).
    *       409:
    *         description: The email is already in use.
    *       500:
@@ -397,10 +442,12 @@ export function registerUserLifecycleRoutes(
     const input = readProfileInput(req.body);
     if ("error" in input) return res.status(400).json({ error: input.error });
     try {
+      if (!(await mayChangeEmail(req, res, userId, input.update.email))) return;
       const saved = await saveProfile(res, userId, input.update);
       if (!saved) return;
       res.json(profileBody(saved));
     } catch (err) {
+      if (answerIfBusy(res, err)) return;
       authLogger.error("Failed to save a profile", err);
       res.status(500).json({ error: "Failed to save the profile" });
     }

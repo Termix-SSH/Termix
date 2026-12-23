@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Request, RequestHandler, Response } from "express";
+import { hashPassword } from "../../../auth/passwords.js";
 
 type FakeUser = {
   id: string;
@@ -9,6 +10,7 @@ type FakeUser = {
   disabledReason: string | null;
   displayName: string | null;
   email: string | null;
+  passwordHash?: string;
 };
 
 type FakeInvite = {
@@ -216,6 +218,7 @@ async function invoke(
   const res = {
     statusCode: 200,
     body: null as Record<string, unknown> | null,
+    setHeader() {},
     status(code: number) {
       this.statusCode = code;
       return this;
@@ -383,6 +386,38 @@ describe("profiles", () => {
       display_name: "Tara",
       email: "tara@example.com",
     });
+  });
+
+  it("asks for the password before an account with one moves its email", async () => {
+    const target = state.users.get("target1")!;
+    target.passwordHash = await hashPassword("her-password");
+    target.email = "tara@example.com";
+    state.currentUserId = "target1";
+    const change = (body: object) => invoke("patch", "/me/profile", { body });
+
+    const bare = await change({ email: "thief@example.com" });
+    expect(bare.statusCode).toBe(400);
+    expect(bare.body).toMatchObject({ code: "PASSWORD_REQUIRED" });
+    const wrong = await change({ email: null, currentPassword: "guess" });
+    expect(wrong.body).toMatchObject({ code: "WRONG_PASSWORD" });
+    expect(target.email).toBe("tara@example.com");
+
+    // The name, or the same email again, needs nothing.
+    const same = await change({ displayName: "T", email: "Tara@example.com" });
+    expect(same.statusCode).toBe(200);
+
+    const right = await change({
+      email: "new@example.com",
+      currentPassword: "her-password",
+    });
+    expect(right.statusCode).toBe(200);
+    expect(target.email).toBe("new@example.com");
+
+    let last = 0;
+    for (let i = 0; i < 10; i++)
+      last = (await change({ email: "x@y.zz", currentPassword: "guess" }))
+        .statusCode;
+    expect(last).toBe(429);
   });
 
   it("refuses an email someone else has", async () => {

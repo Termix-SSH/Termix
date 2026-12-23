@@ -64,6 +64,10 @@ function Profile({ info }: { info: UserInfo }) {
   const editable = hasUserAdminApi("updateMyProfile") && !isElectron();
   const [displayName, setDisplayName] = React.useState(info.display_name ?? "");
   const [email, setEmail] = React.useState(info.email ?? "");
+  const [savedEmail, setSavedEmail] = React.useState(
+    (info.email ?? "").toLowerCase(),
+  );
+  const [password, setPassword] = React.useState("");
   const [saving, setSaving] = React.useState(false);
   const [roles, setRoles] = React.useState<string[]>([]);
   const linked = info.linked ?? null;
@@ -81,13 +85,21 @@ function Profile({ info }: { info: UserInfo }) {
       .catch(() => {});
   }, [info.userId, linked]);
 
+  // Reset codes go to the email, so moving it takes the password.
+  const needsPassword =
+    (!info.is_external || !!info.is_dual_auth) &&
+    email.trim().toLowerCase() !== savedEmail;
+
   const save = async () => {
     setSaving(true);
     try {
       await requireUserAdminApi().updateMyProfile({
         displayName: displayName.trim() || null,
         email: email.trim() || null,
+        ...(needsPassword ? { currentPassword: password } : {}),
       });
+      setSavedEmail(email.trim().toLowerCase());
+      setPassword("");
       toast.success(t("settings.account.profileSaved"));
     } catch (error) {
       toast.error(serverError(error, t("settings.account.profileSaveFailed")));
@@ -136,15 +148,30 @@ function Profile({ info }: { info: UserInfo }) {
               onChange={(event) => setDisplayName(event.target.value)}
             />
           </FormRow>
-          <FormRow label={t("settings.account.email")}>
+          <FormRow
+            label={t("settings.account.email")}
+            hint={t("settings.account.emailHint")}
+          >
             <Input
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
             />
           </FormRow>
+          {needsPassword && (
+            <FormRow label={t("settings.account.emailPassword")}>
+              <PasswordInput
+                value={password}
+                autoComplete="current-password"
+                onChange={(event) => setPassword(event.target.value)}
+              />
+            </FormRow>
+          )}
           <FormActions>
-            <Button disabled={saving} onClick={() => void save()}>
+            <Button
+              disabled={saving || (needsPassword && !password)}
+              onClick={() => void save()}
+            >
               {t("common.save")}
             </Button>
           </FormActions>
