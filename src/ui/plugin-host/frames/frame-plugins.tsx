@@ -506,7 +506,7 @@ export async function startFramedPlugin(
       iframe.setAttribute("aria-hidden", "true");
       iframe.dataset.pluginFrame = pluginId;
       iframe.dataset.frameRole = "background";
-      iframe.setAttribute("style", HIDDEN_STYLE);
+      iframe.style.cssText = HIDDEN_STYLE;
       const current: LiveFrame = {
         iframe,
         connection: null,

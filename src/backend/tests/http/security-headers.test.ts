@@ -4,6 +4,7 @@ import express from "express";
 import request from "supertest";
 import {
   API_CSP,
+  APP_REPORT_ONLY_CSP,
   appCsp,
   COMMON_HEADERS,
   desktopMetaCsp,
@@ -60,7 +61,18 @@ describe("security headers", () => {
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("base-uri 'none'");
     expect(csp).toContain("frame-ancestors 'none'");
-    expect(csp).not.toMatch(/script-src[^;]*'unsafe-inline'/);
+    expect(csp).toContain("style-src 'self';");
+    expect(csp).not.toContain("'unsafe-inline'");
+  });
+
+  it("reports script sinks that got a plain string, without blocking", async () => {
+    const res = await request(app()).get("/");
+    expect(res.headers["content-security-policy-report-only"]).toBe(
+      APP_REPORT_ONLY_CSP,
+    );
+    expect(res.headers["content-security-policy"]).not.toContain("trusted");
+    const api = await request(app()).get("/users/me");
+    expect(api.headers["content-security-policy-report-only"]).toBeUndefined();
   });
 
   it("gives plugin routes a default they can replace", async () => {
@@ -123,6 +135,7 @@ describe("security headers", () => {
     const meta = desktopMetaCsp();
     expect(meta).toMatch(/script-src [^;]*http:\/\/localhost:\*/);
     expect(meta).not.toContain("sha256-");
+    expect(meta).not.toContain("'unsafe-inline'");
     // Ignored in a meta tag, and the header policy carries it.
     expect(meta).not.toContain("frame-ancestors");
     expect(meta).toContain("object-src 'none'");

@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import "@/diagnostics/install-page";
+import "@/lib/install-strict-csp";
 import { addError } from "@/diagnostics/store";
 import { prepareClientCacheVersion } from "@/lib/client-cache-version";
 import {

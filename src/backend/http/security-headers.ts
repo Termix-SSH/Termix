@@ -34,7 +34,7 @@ function appDirectives(extra: string[] = []): [string, string[]][] {
   return [
     ["default-src", ["'self'", ...extra]],
     ["script-src", ["'self'", "'wasm-unsafe-eval'", ...extra]],
-    ["style-src", ["'self'", "'unsafe-inline'", ...extra]],
+    ["style-src", ["'self'", ...extra]],
     ["img-src", ["'self'", "data:", "blob:", "http:", "https:"]],
     ["font-src", ["'self'", "data:", ...extra]],
     ["connect-src", ["'self'", "http:", "https:", "ws:", "wss:"]],
@@ -46,6 +46,15 @@ function appDirectives(extra: string[] = []): [string, string[]][] {
     ["form-action", ["'self'"]],
   ];
 }
+
+/**
+ * Reported, not enforced: script sinks that got a plain string. The one policy
+ * is in src/ui/lib/strict-csp.ts. Reports land in the page's own diagnostics
+ * through the securitypolicyviolation event, so no route takes them. A meta
+ * tag can't carry this, so the desktop sends it in electron/app-protocol.cjs.
+ */
+export const APP_REPORT_ONLY_CSP =
+  "require-trusted-types-for 'script'; trusted-types default";
 
 /** CSP for the app shell (index.html). */
 export function appCsp(): string {
@@ -228,5 +237,6 @@ export function securityHeadersMiddleware(
 
 export function setAppShellHeaders(res: Response): void {
   res.setHeader("Content-Security-Policy", appCsp());
+  res.setHeader("Content-Security-Policy-Report-Only", APP_REPORT_ONLY_CSP);
   res.setHeader("X-Frame-Options", "DENY");
 }

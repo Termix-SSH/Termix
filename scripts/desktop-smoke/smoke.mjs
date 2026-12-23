@@ -21,6 +21,8 @@ const output = path.resolve("desktop-result");
 fs.mkdirSync(output, { recursive: true });
 const report = { os: process.platform, arch: ARCH, format: FORMAT, checks: [] };
 let page;
+// What the page policy blocked or reported, from start to quit.
+const policyFaults = [];
 async function check(name, action) {
   try {
     await action();
@@ -295,6 +297,10 @@ const ready = await check("local-account", async () => {
       .find((p) => p.url().startsWith("app://termix/")),
   );
   page.setDefaultTimeout(12000);
+  page.on("console", (m) => {
+    if (/content security policy|trusted ?types?/i.test(m.text()))
+      policyFaults.push(m.text().slice(0, 300));
+  });
   startTimes.coldUsableMs = await timeToUsable(page, launchedAt);
   await page.waitForFunction(() =>
     Number.isInteger(window.electronAPI?.backendPort),
@@ -539,6 +545,10 @@ if (ready) {
       assert(!errors.length, errors.join("\n"));
     });
 }
+if (ready)
+  await check("page-policy", () => {
+    assert(!policyFaults.length, policyFaults.join("\n"));
+  });
 await check("quit", async () => {
   assert(page, "No desktop window");
   await page.evaluate(() =>

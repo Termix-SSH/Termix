@@ -502,8 +502,7 @@ export const GuacamoleDisplay = forwardRef<
     displayElementRef.current = displayElement;
 
     if (displayRef.current) {
-      displayRef.current.innerHTML = "";
-      displayRef.current.appendChild(displayElement);
+      displayRef.current.replaceChildren(displayElement);
       // The clipboard stays with the owner of a shared session.
       if (!viewer) {
         const pasteCatcher = bindPasteCapture(

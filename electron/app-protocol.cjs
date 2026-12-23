@@ -44,6 +44,10 @@ const TYPES = {
 // These are the ones a meta tag cannot carry or that never change.
 const HTML_CSP = "object-src 'none'; base-uri 'self'; frame-ancestors 'none'";
 
+// Same text as APP_REPORT_ONLY_CSP in src/backend/http/security-headers.ts.
+const HTML_REPORT_ONLY_CSP =
+  "require-trusted-types-for 'script'; trusted-types default";
+
 /** @param {Pick<import("electron").Protocol, "registerSchemesAsPrivileged">} protocol */
 function registerAppScheme(protocol) {
   protocol.registerSchemesAsPrivileged([
@@ -145,6 +149,7 @@ function headersFor(file) {
   };
   if (ext === ".html") {
     headers["Content-Security-Policy"] = HTML_CSP;
+    headers["Content-Security-Policy-Report-Only"] = HTML_REPORT_ONLY_CSP;
     headers["Cache-Control"] = "no-cache";
   }
   return headers;
@@ -197,6 +202,7 @@ module.exports = {
   APP_ORIGIN,
   APP_SCHEME,
   HTML_CSP,
+  HTML_REPORT_ONLY_CSP,
   createAppHandler,
   headersFor,
   isAppUrl,

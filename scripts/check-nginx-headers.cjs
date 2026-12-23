@@ -26,6 +26,7 @@ const CONFIGS = [
 // Headers this script owns. Cache-Control and others are left alone.
 const OWNED = [
   "content-security-policy",
+  "content-security-policy-report-only",
   "x-frame-options",
   "x-content-type-options",
   "referrer-policy",
@@ -42,6 +43,7 @@ function headerName(line) {
 function expectedHeaders(headers, https) {
   const list = [
     ["Content-Security-Policy", headers.appCsp()],
+    ["Content-Security-Policy-Report-Only", headers.APP_REPORT_ONLY_CSP],
     ["X-Frame-Options", "DENY"],
     ...Object.entries(headers.COMMON_HEADERS),
     ["Cross-Origin-Opener-Policy", https ? headers.COOP_VALUE : "$coop_header"],
