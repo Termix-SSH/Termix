@@ -9,7 +9,8 @@ const FEATURE_FRONTENDS: Record<string, () => Promise<FrontendModule>> = {
   alerts: () => import("./alerts"),
   "audit-tools": () => import("./audit-tools"),
   "classic-layout": () => import("./classic-layout"),
-  "classic-themes": () => import("./classic-themes"),
+  // The look lives in core (src/ui/theme), so it registers nothing.
+  "classic-themes": () => Promise.resolve({ activate: () => {} }),
   "cloud-providers": () => import("./cloud-providers"),
   docker: () => import("./docker"),
   "host-metrics": () => import("./host-metrics"),

@@ -52,9 +52,13 @@ const EXEMPT = {
     "src/ui/components/spinner.tsx",
   ],
   lucide: [
-    // Old plugins name Lucide icons in their manifests.
-    "src/ui/plugin-host/",
+    // Old plugins name Lucide icons in their manifests, and these draw or
+    // type them.
     "src/ui/plugin-frame/",
+    "src/ui/plugin-host/app.ts",
+    "src/ui/plugin-host/frames/host-icons.ts",
+    "src/ui/plugin-host/onboarding-registry.ts",
+    "src/ui/plugin-host/scope.tsx",
   ],
 };
 

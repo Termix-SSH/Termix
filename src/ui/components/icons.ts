@@ -29,6 +29,7 @@ export {
   ChevronLeftIcon,
   ChevronRightIcon,
   ChevronUpIcon,
+  CircleSlashIcon,
   ClockIcon,
   CloudIcon,
   CloudOfflineIcon,

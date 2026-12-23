@@ -53,7 +53,7 @@ export default tseslint.config([
   },
   {
     // Split a file by what it does before it gets this long.
-    files: ["src/backend/**/*.ts"],
+    files: ["src/backend/**/*.ts", "src/ui/**/*.{ts,tsx}"],
     ignores: [
       "src/backend/tests/**",
       "src/backend/database/db/schema.pg.ts",
