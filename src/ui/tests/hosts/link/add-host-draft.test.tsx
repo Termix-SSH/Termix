@@ -1,12 +1,16 @@
-import { StrictMode } from "react";
+import { Suspense, use } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import type { HostDraft, TabProps } from "@/app-api";
 
+// Like the real form, which waits for code on its first load: React then
+// throws the whole first render away and runs it again.
+const code = vi.hoisted(() => ({ ready: Promise.resolve() }));
 vi.mock("@/hosts/editor/HostEditView", () => ({
-  HostEditView: ({ draft }: { draft?: HostDraft }) => (
-    <p>address:{draft?.ip ?? ""}</p>
-  ),
+  HostEditView: ({ draft }: { draft?: HostDraft }) => {
+    use(code.ready);
+    return <p>address:{draft?.ip ?? ""}</p>;
+  },
 }));
 vi.mock("@/hosts/editor/HostEditPage", () => ({
   useUnsavedGuard: () => ({ setDirty: () => {} }),
@@ -24,26 +28,31 @@ import { takePendingManageRequest } from "@/manage/manage-requests";
 
 afterEach(cleanup);
 
-const page = () =>
-  render(
-    <StrictMode>
-      <AddHostPage {...({ tab: { id: "add-host" } } as TabProps)} />
-    </StrictMode>,
-  );
+const page = async () => {
+  code.ready = new Promise((done) => setTimeout(done, 5));
+  await act(async () => {
+    render(
+      <Suspense fallback={null}>
+        <AddHostPage {...({ tab: { id: "add-host" } } as TabProps)} />
+      </Suspense>,
+    );
+  });
+};
 
 describe("add host page", () => {
-  it("keeps a waiting draft when its first render is run again", () => {
+  it("keeps a waiting draft when its first render is run again", async () => {
     openHostLink("termix://add-host#v=1&address=box.lan");
-    page();
-    expect(screen.getByText("address:box.lan")).toBeTruthy();
+    await page();
+    expect(await screen.findByText("address:box.lan")).toBeTruthy();
     expect(takePendingManageRequest()).toBeNull();
   });
 
-  it("starts over for a link opened while it shows", () => {
-    page();
-    act(() => {
+  it("starts over for a link opened while it shows", async () => {
+    await page();
+    await screen.findByText("address:");
+    await act(async () => {
       openHostLink("termix://add-host#v=1&address=second.lan");
     });
-    expect(screen.getByText("address:second.lan")).toBeTruthy();
+    expect(await screen.findByText("address:second.lan")).toBeTruthy();
   });
 });
