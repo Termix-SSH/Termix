@@ -112,6 +112,7 @@ export async function saveHostEdit({
   columns: sshDataObj,
   protocolAuthPatch,
   requestMeta,
+  deferDefaults = false,
 }: {
   userId: string;
   hostId: string;
@@ -119,6 +120,8 @@ export async function saveHostEdit({
   columns: Record<string, unknown>;
   protocolAuthPatch: ReturnType<typeof readProtocolAuthPayload>;
   requestMeta: ReturnType<typeof getRequestMeta>;
+  /** A bulk edit applies the defaults once, after its last host. */
+  deferDefaults?: boolean;
 }) {
   const { name, ip } = hostData;
   const accessInfo = await permissionManager.canAccessHost(
@@ -212,16 +215,18 @@ export async function saveHostEdit({
     Number(hostId),
     sshDataObj,
   );
-  await applyDefaultsAfterHostWrite(Number(hostId), {
-    moved:
-      !!storedRow &&
-      ((sshDataObj.folder !== undefined &&
-        (sshDataObj.folder ?? null) !== (storedRow.folder ?? null)) ||
-        (sshDataObj.parentHostId !== undefined &&
-          (sshDataObj.parentHostId ?? null) !==
-            (storedRow.parentHostId ?? null))),
-    ownerId,
-  });
+  if (!deferDefaults) {
+    await applyDefaultsAfterHostWrite(Number(hostId), {
+      moved:
+        !!storedRow &&
+        ((sshDataObj.folder !== undefined &&
+          (sshDataObj.folder ?? null) !== (storedRow.folder ?? null)) ||
+          (sshDataObj.parentHostId !== undefined &&
+            (sshDataObj.parentHostId ?? null) !==
+              (storedRow.parentHostId ?? null))),
+      ownerId,
+    });
+  }
   if (protocolAuthPlan) {
     await applyProtocolAuthPlan(ownerId, Number(hostId), protocolAuthPlan);
   }
@@ -229,7 +234,10 @@ export async function saveHostEdit({
   await followHostUpdate(
     Number(hostId),
     ownerId,
-    sshDataObj.folder as string | null | undefined,
+    // A partial write that leaves the folder alone still follows its rules.
+    (sshDataObj.folder === undefined
+      ? storedRow?.folder
+      : sshDataObj.folder) as string | null | undefined,
   );
 
   const updatedHost =

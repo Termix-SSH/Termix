@@ -20,6 +20,14 @@ import { validateParentHostId } from "../host-parent-validation.js";
 import { assertHostsUnlocked, sendHostLocked } from "../locks.js";
 
 import { setHostPluginEnabled } from "../host-plugin-settings.js";
+import {
+  applyBulkEdit,
+  BulkEditInputError,
+  readBulkChanges,
+  readBulkHostIds,
+} from "../bulk-edit.js";
+import { getRequestMeta } from "../../audit/audit-logger.js";
+import { notifyStatsHostUpdated } from "./host-request.js";
 
 export function readAddTags(value: unknown): string[] | null {
   if (!Array.isArray(value) || value.length === 0 || value.length > 50) {
@@ -306,6 +314,103 @@ export function registerHostBulkRoutes(
       } catch (error) {
         sshLogger.error("Failed to bulk update hosts:", error);
         return res.status(500).json({ error: "Failed to bulk update hosts" });
+      }
+    }),
+  );
+
+  /**
+   * @openapi
+   * /host/bulk-edit:
+   *   post:
+   *     summary: Change the same settings on many hosts
+   *     description: Each host is saved like a single edit, so locks, access and host defaults apply, and the answer says per host whether it worked. A key left out of changes keeps what each host has. Changing sign in settings needs ownership of the host.
+   *     tags: [SSH]
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [hostIds, changes]
+   *             properties:
+   *               hostIds:
+   *                 type: array
+   *                 maxItems: 1000
+   *                 items:
+   *                   type: integer
+   *               changes:
+   *                 type: object
+   *                 properties:
+   *                   credentialId:
+   *                     type: integer
+   *                   username:
+   *                     type: string
+   *                   port:
+   *                     type: integer
+   *                   jumpHosts:
+   *                     type: array
+   *                     items:
+   *                       type: object
+   *                       properties:
+   *                         hostId:
+   *                           type: integer
+   *                   keepaliveInterval:
+   *                     type: integer
+   *                   keepaliveCountMax:
+   *                     type: integer
+   *                   allowLegacyAlgorithms:
+   *                     type: boolean
+   *                   agentForwarding:
+   *                     type: boolean
+   *                   forceKeyboardInteractive:
+   *                     type: boolean
+   *                   statusCheckEnabled:
+   *                     type: boolean
+   *                   statusCheckInterval:
+   *                     type: integer
+   *                     nullable: true
+   *                   pluginSettings:
+   *                     type: object
+   *                     description: Plugin id to host setting values, such as the terminal theme and font size.
+   *                     additionalProperties:
+   *                       type: object
+   *     responses:
+   *       200:
+   *         description: A result for each host, with updated and failed counts.
+   *       400:
+   *         description: Invalid request body.
+   *       403:
+   *         description: A referenced credential, jump host or setting is not available.
+   */
+  router.post(
+    "/bulk-edit",
+    authenticateJWT,
+    requireEditPermission,
+    requireDataAccess,
+    DatabaseSaveTrigger.batched(async (req: Request, res: Response) => {
+      const userId = (req as AuthenticatedRequest).userId;
+      try {
+        const results = await applyBulkEdit({
+          userId,
+          hostIds: readBulkHostIds(req.body?.hostIds),
+          changes: readBulkChanges(req.body?.changes),
+          requestMeta: getRequestMeta(req),
+        });
+        const saved = results.filter((result) => result.ok);
+        res.json({
+          results,
+          updated: saved.length,
+          failed: results.length - saved.length,
+        });
+        for (const { hostId } of saved) {
+          notifyStatsHostUpdated(hostId, userId, "host_bulk_edit");
+        }
+      } catch (error) {
+        if (error instanceof BulkEditInputError) {
+          return res.status(error.status).json({ error: error.message });
+        }
+        sshLogger.error("Failed to bulk edit hosts:", error);
+        res.status(500).json({ error: "Failed to edit the hosts" });
       }
     }),
   );

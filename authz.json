@@ -191,6 +191,11 @@
     "PATCH /host/bulk-update": {
       "access": "user"
     },
+    "POST /host/bulk-edit": {
+      "access": "user",
+      "permission": "hosts.edit",
+      "note": "Each host needs edit access; sign in settings need ownership"
+    },
     "GET /host/smart-folders": {
       "access": "user",
       "permission": "hosts.view",
