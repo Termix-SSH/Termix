@@ -89,7 +89,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - SSH terminal with split screen, snippets, macros, history and typing to many hosts at once
 - Marks for each command with its exit code, and a notification when a long one ends
 - File manager over SFTP, FTP, WebDAV and SMB, with an editor
-- Remote desktop over RDP, VNC, RustDesk, Moonlight and Telnet right in the browser
+- Remote desktop over RDP, VNC, RustDesk, Moonlight and Telnet right in the browser, also through an RD Gateway
 - Web pages of your hosts, like a router, NAS or iDRAC, in a tab through SSH
 - Serial console to routers, switches and boards plugged into your computer
 - Docker containers, images, volumes, networks and stacks
@@ -105,7 +105,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - Proxmox VE guests imported as hosts and kept in sync, with start, stop and console
 - Hosts imported from AWS, Azure, Google Cloud, Hetzner, DigitalOcean and other clouds and kept in sync
 - Tailscale and Headscale devices imported as hosts and kept in sync
-- Import from SSH config, Termius, MobaXterm, PuTTY, SecureCRT, mRemoteNG, Royal TS, Remmina, Tabby and Asbru, export to an SSH config, and backups to S3
+- Import from SSH config, Termius, MobaXterm, PuTTY, SecureCRT, mRemoteNG, Royal TS, Remmina, Tabby, Asbru and .rdp files, export to an SSH config, and backups to S3
 - HTTPS certificates from Let's Encrypt, renewed on their own
 - Sync between the desktop app and one or more servers, with an offline copy
 - A dashboard you can arrange, dark, light and community themes, and about 30 languages
