@@ -10,6 +10,7 @@ import {
 import type { Login } from "../../../credentials/change/types.js";
 import {
   DISTROS,
+  RUNS,
   FIRST_PASSWORD,
   startChangeHost,
   type ChangeHost,
@@ -32,7 +33,7 @@ vi.mock("../../../hosts/host-key-verifier.js", () => ({
   },
 }));
 
-describe.runIf(DISTROS.length).each(DISTROS)("on %s", (distro) => {
+describe.runIf(RUNS).each(DISTROS)("on %s", (distro) => {
   let box: ChangeHost;
   let w: ChangeWorld;
   let signIn: typeof import("../../../credentials/change/sign-in.js").signIn;

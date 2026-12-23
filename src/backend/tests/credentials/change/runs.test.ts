@@ -237,6 +237,19 @@ it("changes jump hosts after the hosts behind them", async () => {
   expect(names()).toEqual(["Ops"]);
 });
 
+it("changes the accounts of one server one after the other", async () => {
+  const credential = await w.credential(old);
+  const users = ["a", "b", "c", "d"];
+  const hosts: number[] = [];
+  for (const user of users) hosts.push(await w.host(user, credential, old));
+  const change = await w.change(credential, next, hosts, hosts[0]);
+  expect(Object.values(change.byHost)).toEqual(users.map(() => "done"));
+  const turns = w.server.steps
+    .map((step) => step.split(" ")[0])
+    .filter((user, at, all) => user !== all[at - 1]);
+  expect(turns.sort()).toEqual(users);
+});
+
 it("changes an account that is in Termix twice once, and both entries", async () => {
   const credential = await w.credential(old);
   const one = await w.host("web", credential, old);

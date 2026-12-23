@@ -18,7 +18,7 @@ import { jobs } from "../../jobs/jobs.js";
 import type { JobHandle, JobText } from "../../jobs/types.js";
 import { authLogger } from "../../logging/logger.js";
 import { coreTimers } from "../../schedule/timers.js";
-import { mapLimit } from "../../utils/limiter.js";
+import { ConcurrentLimiter, mapLimit } from "../../utils/limiter.js";
 import { HostChange, type HostRows, type Logins } from "./change-host.js";
 import { machineOf, planChange, turnsOf, type ChangePlan } from "./eligible.js";
 import { dropSecondLogin, loginOf, sameLogin, swapLogins } from "./logins.js";
@@ -288,10 +288,36 @@ async function settleLogins(
   }
 }
 
+interface Group {
+  rows: HostRows;
+  turn: number;
+  /** The address of the server the account is on. */
+  server: string;
+}
+
+const servers = new Map<string, ConcurrentLimiter>();
+
+/**
+ * One account at a time on a server. Some systems (busybox) lose a password
+ * when two are set in the same moment.
+ */
+async function inTurn(
+  server: string,
+  work: () => Promise<unknown>,
+): Promise<void> {
+  const line = servers.get(server) ?? new ConcurrentLimiter(1);
+  servers.set(server, line);
+  try {
+    await line.run(work);
+  } finally {
+    if (!line.activeCount && !line.pendingCount) servers.delete(server);
+  }
+}
+
 async function groupsOf(
   change: ChangeRecord,
   rows: ChangeHostRecord[],
-): Promise<Array<{ rows: HostRows; turn: number }>> {
+): Promise<Group[]> {
   const [all, credentials] = await Promise.all([
     createCurrentHostResolutionRepository().findHostsByUserId(change.userId),
     createCurrentCredentialRepository().listDecryptedByUserId(change.userId),
@@ -299,7 +325,7 @@ async function groupsOf(
   const byId = new Map(all.map((host) => [host.id, host]));
   const inRun = rows.flatMap((row) => byId.get(row.hostId) ?? []);
   const turns = turnsOf(inRun);
-  const groups = new Map<string, { rows: HostRows; turn: number }>();
+  const groups = new Map<string, Group>();
   for (const row of rows) {
     const host = byId.get(row.hostId);
     const machine = host ? machineOf(host, credentials) : `gone-${row.hostId}`;
@@ -311,7 +337,8 @@ async function groupsOf(
       group.rows.push(row);
       group.turn = Math.max(group.turn, turn);
     } else {
-      groups.set(key, { rows: [row], turn });
+      const server = host?.ip.trim().toLowerCase() ?? "";
+      groups.set(key, { rows: [row], turn, server });
     }
   }
   return [...groups.values()];
@@ -372,11 +399,12 @@ async function work(
 
   const waiting = rows.filter((row) => row.state === "waiting");
   const groups = await groupsOf(change, waiting);
-  const once = async (group: { rows: HostRows }) => {
-    if (run.stop) return;
-    await new HostChange(change, group.rows, logins).run();
-    progress();
-  };
+  const once = (group: Group) =>
+    inTurn(group.server, async () => {
+      if (run.stop) return;
+      await new HostChange(change, group.rows, logins).run();
+      progress();
+    });
 
   const trial = groups.find((group) => group.turn === 0) ?? groups[0];
   const proven = rows.some((row) => row.state === "done");

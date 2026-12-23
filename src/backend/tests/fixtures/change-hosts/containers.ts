@@ -15,10 +15,13 @@ const ALL = ["debian", "alpine", "rocky"] as const;
 export type Distro = (typeof ALL)[number];
 
 const wanted = process.env.TERMIX_CHANGE_HOSTS ?? "";
-/** Empty unless the tests were asked for. */
-export const DISTROS = ALL.filter(
+const picked = ALL.filter(
   (distro) => wanted === "all" || wanted.split(",").includes(distro),
 );
+/** Only when the tests were asked for. */
+export const RUNS = picked.length > 0;
+/** All of them when none is picked, so the file shows as skipped and not as empty. */
+export const DISTROS = RUNS ? picked : ALL;
 /** What every account starts with. */
 export const FIRST_PASSWORD = "Old-Pass-1x";
 

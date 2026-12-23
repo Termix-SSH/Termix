@@ -50,7 +50,12 @@ vi.mock("../../../logging/logger.js", () => {
     success: vi.fn(),
     debug: vi.fn(),
   };
-  return { authLogger: log, sshLogger: log, databaseLogger: log };
+  return {
+    logger: log,
+    authLogger: log,
+    sshLogger: log,
+    databaseLogger: log,
+  };
 });
 vi.mock("../../../credentials/routes/credential-bulk-routes.js", () => ({
   registerCredentialBulkRoutes: () => {},
@@ -93,6 +98,9 @@ vi.mock("../../../database/repositories/factory.js", () => ({
       h.updated.push(fields);
       return { ...h.existing, ...fields };
     },
+  }),
+  createCurrentCredentialChangeRepository: () => ({
+    findOpenFor: async () => null,
   }),
   createCurrentUserRepository: () => ({}),
   createCurrentCredentialAccessRepository: () => ({}),

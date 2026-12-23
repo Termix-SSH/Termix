@@ -4,6 +4,7 @@ import type { SshConnectHost } from "../../../hosts/connect/types.js";
 import type { Login } from "../../../credentials/change/types.js";
 import {
   DISTROS,
+  RUNS,
   FIRST_PASSWORD,
   startChangeHost,
   type ChangeHost,
@@ -43,7 +44,7 @@ const password = (value: string): Login => ({
   publicKey: null,
 });
 
-describe.runIf(DISTROS.length).each(DISTROS)("on %s", (distro) => {
+describe.runIf(RUNS).each(DISTROS)("on %s", (distro) => {
   let box: ChangeHost;
   beforeAll(async () => {
     box = await startChangeHost(distro);
