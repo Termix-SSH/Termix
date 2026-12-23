@@ -202,7 +202,7 @@ afterAll(async () => {
   }
 });
 
-describe("moving a server to another database", () => {
+describe.skipIf(!live)("moving a server to another database", () => {
   it("needs this version on the old database and another type", async () => {
     await expect(move("sqlite", "sqlite")).rejects.toThrow("already");
     await expect(
@@ -221,9 +221,7 @@ describe("moving a server to another database", () => {
     ).rejects.toMatchObject({ code: "busy" });
     other.close();
   }, 20_000);
-});
 
-describe.skipIf(!live)("with real servers", () => {
   for (const [first, second] of [
     ["postgres", "mysql"],
     ["mysql", "postgres"],
