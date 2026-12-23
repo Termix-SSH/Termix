@@ -10,6 +10,7 @@ export * from "./text.js";
 export * from "./shell.js";
 export * from "./docker.js";
 export * from "./metrics.js";
+export * from "./sample.js";
 export * from "./systemd.js";
 export * from "./journal.js";
 export * from "./openrc.js";

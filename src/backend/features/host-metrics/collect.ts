@@ -1,12 +1,13 @@
-import {
-  collectPerformance,
-  enrichPerformance,
-  type PerformanceGroup,
-} from "./widgets/performance-collector.js";
 import type { ServerMetrics } from "../../../types/host-metrics/metrics.js";
 import type { Client } from "ssh2";
 import { detectHostPlatform } from "../../hosts/commands.js";
-import { runCollectors, type Collected } from "./widgets/index.js";
+import {
+  collectByCommands,
+  collectUnix,
+  type Collected,
+  type CollectorTarget,
+} from "./widgets/index.js";
+import type { MetricsNeeds } from "./widgets/facts.js";
 import {
   sudoPasswordOf,
   supportsMetrics,
@@ -65,7 +66,7 @@ export async function collectMetrics(
     monitoredMounts: Array<{ path: string; label?: string }>;
     defaultMount?: string | null;
   },
-  onAuthenticated?: () => void,
+  needs: MetricsNeeds = null,
 ): Promise<CollectedMetrics> {
   const { ssh, state, sessions, collectors } = deps;
   const key = sessionKey(host.id, host.userId);
@@ -80,65 +81,44 @@ export async function collectMetrics(
     throw new Error(reason || "Authentication failed");
   }
 
-  const cached = state.metricsCache.get(host.id) as CollectedMetrics | null;
-  if (cached) {
-    onAuthenticated?.();
-    return cached;
-  }
-
   return state.requestQueue.queueRequest(host.id, async () => {
     const existing = sessions.get(key);
 
     try {
-      const routerOsSample = async (
-        client: Client,
-      ): Promise<CollectedMetrics> => {
-        const result = await collectRouterOsMetrics(client, host.id, state);
-        state.metricsCache.set(host.id, result);
-        return result;
-      };
       const collect = async (client: Client): Promise<CollectedMetrics> => {
-        onAuthenticated?.();
         if (isKnownRouterOs(host.id)) {
-          return routerOsSample(client);
+          return collectRouterOsMetrics(client, host.id, state);
         }
-        const platform = await detectHostPlatform(client);
-        if (platform === "other" && (await isRouterOs(client, host.id))) {
-          return routerOsSample(client);
-        }
-        const result: CollectedMetrics = await runCollectors({
+        const target: CollectorTarget = {
           client,
-          platform,
           hostId: host.id,
+          needs,
+          groups: (["cpu", "memory", "disk", "network"] as const).filter(
+            (group) =>
+              !mounts.enabledWidgets || mounts.enabledWidgets.includes(group),
+          ),
           sudoPassword: sudoPasswordOf(host),
-          samples: state.rateSamples,
+          state,
           excludedMounts: mounts.excludedMounts,
           monitoredMounts: mounts.monitoredMounts,
           defaultMount: mounts.defaultMount,
-          log: deps.log,
-        });
-
-        const groups = (
-          ["cpu", "memory", "disk", "network"] as PerformanceGroup[]
-        ).filter(
-          (group) =>
-            !mounts.enabledWidgets || mounts.enabledWidgets.includes(group),
-        );
-        enrichPerformance(
-          result,
-          await collectPerformance(
-            client,
-            platform,
-            host.id,
-            state.rateSamples.performance,
-            groups,
-          ),
-        );
+        };
+        const facts = state.facts.get(host.id);
+        let result: CollectedMetrics | null = facts.platform
+          ? null
+          : await collectUnix(target);
+        if (!result) {
+          const platform = facts.platform ?? (await detectHostPlatform(client));
+          if (platform === "other" && (await isRouterOs(client, host.id))) {
+            return collectRouterOsMetrics(client, host.id, state);
+          }
+          if (platform === "windows") facts.platform = platform;
+          result = await collectByCommands(target, platform);
+        }
 
         const extra = await collectors.run(host.id, host.userId);
         if (Object.keys(extra).length > 0) result.extra = extra;
 
-        state.metricsCache.set(host.id, result);
         return result;
       };
 

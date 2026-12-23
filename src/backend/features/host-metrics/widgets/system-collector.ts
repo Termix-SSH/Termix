@@ -5,11 +5,15 @@ import {
 } from "../../../hosts/commands.js";
 import type { Client } from "ssh2";
 
-async function collectWindowsSystemMetrics(client: Client): Promise<{
+interface SystemFacts {
   hostname: string | null;
   kernel: string | null;
   os: string | null;
-}> {
+}
+
+async function collectWindowsSystemMetrics(
+  client: Client,
+): Promise<SystemFacts> {
   let hostname: string | null = null;
   let kernel: string | null = null;
   let os: string | null = null;
@@ -32,38 +36,33 @@ async function collectWindowsSystemMetrics(client: Client): Promise<{
 
 export async function collectSystemMetrics(
   client: Client,
-  platform?: HostPlatform,
-): Promise<{
-  hostname: string | null;
-  kernel: string | null;
-  os: string | null;
-}> {
-  if (platform === "windows") {
-    return collectWindowsSystemMetrics(client);
-  }
-
-  let hostname: string | null = null;
-  let kernel: string | null = null;
-  let os: string | null = null;
-
+  platform: HostPlatform,
+): Promise<SystemFacts> {
+  if (platform === "windows") return collectWindowsSystemMetrics(client);
   try {
-    const hostnameOut = await execCommand(client, "hostname");
-    const kernelOut = await execCommand(client, "uname -r");
-    const osOut = await execCommand(
+    const { stdout } = await execCommand(
       client,
-      "command -v sw_vers >/dev/null 2>&1 && echo \"$(sw_vers -productName) $(sw_vers -productVersion)\" || (cat /etc/os-release 2>/dev/null | grep '^PRETTY_NAME=' | cut -d'\"' -f2)",
+      'hostname; uname -r; echo "$(sw_vers -productName) $(sw_vers -productVersion)"',
     );
-
-    hostname = hostnameOut.stdout.trim() || null;
-    kernel = kernelOut.stdout.trim() || null;
-    os = osOut.stdout.trim() || null;
+    const [hostname, kernel, os] = stdout.split("\n").map((l) => l.trim());
+    return {
+      hostname: hostname || null,
+      kernel: kernel || null,
+      os: os || null,
+    };
   } catch {
-    // expected
+    return { hostname: null, kernel: null, os: null };
   }
+}
 
+/** Name, kernel and system from the sample's sections. */
+export function readSystem(text: Record<string, string>): SystemFacts {
+  const os = (text.OSNAME ?? "")
+    .replace(/^PRETTY_NAME=/, "")
+    .replace(/^(["'])(.*)\1$/, "$2");
   return {
-    hostname,
-    kernel,
-    os,
+    hostname: text.HOSTNAME || null,
+    kernel: text.KERNEL || null,
+    os: os || null,
   };
 }

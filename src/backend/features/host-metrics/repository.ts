@@ -457,6 +457,11 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
       }
     },
 
+    /** The host is gone, and its samples went with it. */
+    forgetHost(hostId: number): void {
+      sampleTimes.delete(hostId);
+    },
+
     async listSamples(
       hostId: number,
       fromTs: string,

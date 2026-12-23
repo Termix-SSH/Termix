@@ -1,5 +1,6 @@
 import type { Client, ConnectConfig } from "ssh2";
 import type { PluginSchedule } from "../../plugins/sdk/backend.js";
+import type { MetricsNeeds } from "./widgets/facts.js";
 import { type FeatureLogger } from "../shared/logger.js";
 import { endQuietly } from "../../utils/end-quietly.js";
 
@@ -33,6 +34,7 @@ export interface MetricsViewer {
   sessionId: string;
   userId: string;
   hostId: number;
+  needs: MetricsNeeds;
   lastHeartbeat: number;
 }
 

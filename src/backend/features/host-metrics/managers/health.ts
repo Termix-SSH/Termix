@@ -10,7 +10,8 @@ import { shellQuote } from "../../../../types/shell-quote.js";
 export interface HealthCheck {
   id: string;
   name: string;
-  type: "tcp" | "http" | "script";
+  type: "tcp" | "http" | "script" | "disk";
+  /** disk: the path whose filesystem is checked. */
   target: string;
   port?: number;
   path?: string;
@@ -19,8 +20,9 @@ export interface HealthCheck {
   /**
    * script: status passes on exit code 0, number reads the last number it
    * prints and compares it with warn and crit, text shows what it prints.
+   * disk: whether space or inodes are compared with warn and crit, in percent.
    */
-  kind?: "status" | "number" | "text";
+  kind?: "status" | "number" | "text" | "space" | "inodes";
   unit?: string;
   warn?: number | null;
   crit?: number | null;
@@ -75,6 +77,13 @@ function isValidScriptCheck(o: Record<string, unknown>): boolean {
   return isOptionalNumber(o.warn) && isOptionalNumber(o.crit);
 }
 
+function isValidDiskCheck(o: Record<string, unknown>): boolean {
+  if (typeof o.target !== "string" || !/^\/[^\0\n]{0,1000}$/.test(o.target))
+    return false;
+  if (o.kind !== "space" && o.kind !== "inodes") return false;
+  return isOptionalNumber(o.warn) && isOptionalNumber(o.crit);
+}
+
 function isValidHealthCheck(c: unknown): c is HealthCheck {
   if (!c || typeof c !== "object") return false;
   const o = c as Record<string, unknown>;
@@ -83,6 +92,7 @@ function isValidHealthCheck(c: unknown): c is HealthCheck {
   if (o.dashboard !== undefined && typeof o.dashboard !== "boolean")
     return false;
   if (o.type === "script") return isValidScriptCheck(o);
+  if (o.type === "disk") return isValidDiskCheck(o);
   if (o.type !== "tcp" && o.type !== "http") return false;
   if (typeof o.target !== "string" || !TARGET_RE.test(o.target)) return false;
   if (o.type === "tcp" && !isValidPort(o.port)) return false;
@@ -101,6 +111,9 @@ export function buildHealthCheckCommand(check: HealthCheck): string {
     const port = check.port;
     // Prefer bash /dev/tcp; time it with date in ms.
     return `start=$(date +%s%3N); if timeout 3 bash -c '</dev/tcp/'${host}'/'${port} 2>/dev/null; then echo "ok $(( $(date +%s%3N) - start ))"; else echo "fail $(( $(date +%s%3N) - start ))"; fi`;
+  }
+  if (check.type === "disk") {
+    return `env LC_ALL=C df -P${check.kind === "inodes" ? "i" : ""} -- ${shellQuote(check.target)}`;
   }
   // http
   const scheme = check.target.includes("://") ? "" : "http://";
@@ -173,6 +186,31 @@ export function parseScriptResult(
   };
 }
 
+/** The result of a disk check from what df printed. */
+export function parseDiskResult(
+  check: HealthCheck,
+  output: { stdout: string; stderr: string },
+): HealthResult {
+  const line = output.stdout.trim().split("\n")[1] ?? "";
+  const base = { checkId: check.id, latencyMs: null };
+  // macOS prints both, the inodes last.
+  const used = /\s(\d+)%\s+\//.exec(line);
+  if (used) {
+    const value = Number(used[1]);
+    const level = numberLevel(value, { ...check, below: false });
+    return { ...base, ok: level !== "crit", detail: `${value}%`, value, level };
+  }
+  // btrfs and others make inodes as they need them.
+  if (check.kind === "inodes" && /\s-\s+\//.test(line))
+    return { ...base, ok: true, detail: "no inode limit", level: "ok" };
+  return {
+    ...base,
+    ok: false,
+    detail: firstLine(output.stderr) || "no answer from df",
+    level: "crit",
+  };
+}
+
 export function parseHealthResult(
   check: HealthCheck,
   output: string,
@@ -222,12 +260,14 @@ export async function runChecks(
         }
       }
       try {
-        const { stdout } = await execCommand(
+        const output = await execCommand(
           client,
           buildHealthCheckCommand(check),
           8000,
         );
-        return parseHealthResult(check, stdout);
+        return check.type === "disk"
+          ? parseDiskResult(check, output)
+          : parseHealthResult(check, output.stdout);
       } catch {
         return {
           checkId: check.id,
@@ -245,7 +285,10 @@ export function storedLevel(
   check: HealthCheck,
   row: { ok: boolean; detail: string | null },
 ): HealthLevel {
-  if (check.type === "script" && check.kind === "number") {
+  if (
+    (check.type === "script" && check.kind === "number") ||
+    (check.type === "disk" && row.detail?.endsWith("%"))
+  ) {
     const match = /^-?\d+(?:\.\d+)?/.exec(row.detail ?? "");
     return match ? numberLevel(Number(match[0]), check) : "crit";
   }
@@ -451,7 +494,7 @@ export function registerHealthRoutes(
    *             type: object
    *             required: [checks]
    *             properties:
-   *               checks: { type: array, items: { type: object, properties: { id: { type: string }, name: { type: string }, type: { type: string }, target: { type: string }, port: { type: integer }, path: { type: string }, dashboard: { type: boolean } } } }
+   *               checks: { type: array, items: { type: object, properties: { id: { type: string }, name: { type: string }, type: { type: string }, target: { type: string }, port: { type: integer }, path: { type: string }, command: { type: string }, kind: { type: string }, unit: { type: string }, warn: { type: number }, crit: { type: number }, below: { type: boolean }, dashboard: { type: boolean } } } }
    *               intervalSeconds: { type: integer }
    *     responses:
    *       200: { description: The saved checks. }

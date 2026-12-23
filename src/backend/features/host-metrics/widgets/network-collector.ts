@@ -5,6 +5,18 @@ import {
 } from "../../../hosts/commands.js";
 import type { Client } from "ssh2";
 
+interface NetworkUsage {
+  interfaces: Array<{
+    name: string;
+    ip: string;
+    state: string;
+    rxBytes: string | null;
+    txBytes: string | null;
+    rxRateBps: number | null;
+    txRateBps: number | null;
+  }>;
+}
+
 export interface NetworkCounters {
   rx: string;
   tx: string;
@@ -108,28 +120,10 @@ export function parseDarwinNetstat(
 
 async function collectDarwinNetworkMetrics(
   client: Client,
-  hostId: number | undefined,
+  hostId: number,
   samples: NetworkSamples,
-): Promise<{
-  interfaces: Array<{
-    name: string;
-    ip: string;
-    state: string;
-    rxBytes: string | null;
-    txBytes: string | null;
-    rxRateBps: number | null;
-    txRateBps: number | null;
-  }>;
-}> {
-  const interfaces: Array<{
-    name: string;
-    ip: string;
-    state: string;
-    rxBytes: string | null;
-    txBytes: string | null;
-    rxRateBps: number | null;
-    txRateBps: number | null;
-  }> = [];
+): Promise<NetworkUsage> {
+  const interfaces: NetworkUsage["interfaces"] = [];
 
   try {
     const ifconfigOut = await execCommand(client, "ifconfig -a 2>/dev/null");
@@ -139,8 +133,7 @@ async function collectDarwinNetworkMetrics(
       const readAt = Date.now();
       const netstatOut = await execCommand(client, "netstat -ib 2>/dev/null");
       const current = parseDarwinNetstat(netstatOut.stdout);
-      const previous =
-        hostId !== undefined ? samples.counters.get(hostId) : undefined;
+      const previous = samples.counters.get(hostId);
       const elapsedSeconds = previous
         ? (readAt - previous.timestamp) / 1000
         : 0;
@@ -162,9 +155,7 @@ async function collectDarwinNetworkMetrics(
           txRateBps: p ? counterRate(p.tx, c?.tx, elapsedSeconds) : null,
         });
       }
-      if (hostId !== undefined) {
-        samples.counters.set(hostId, { counters: current, timestamp: readAt });
-      }
+      samples.counters.set(hostId, { counters: current, timestamp: readAt });
     } catch {
       for (const [name, data] of ifMap.entries()) {
         interfaces.push({
@@ -222,35 +213,16 @@ export function parseWindowsAdapterJson(output: string): WindowsAdapterRow[] {
 
 async function collectWindowsNetworkMetrics(
   client: Client,
-  hostId: number | undefined,
+  hostId: number,
   samples: NetworkSamples,
-): Promise<{
-  interfaces: Array<{
-    name: string;
-    ip: string;
-    state: string;
-    rxBytes: string | null;
-    txBytes: string | null;
-    rxRateBps: number | null;
-    txRateBps: number | null;
-  }>;
-}> {
-  const interfaces: Array<{
-    name: string;
-    ip: string;
-    state: string;
-    rxBytes: string | null;
-    txBytes: string | null;
-    rxRateBps: number | null;
-    txRateBps: number | null;
-  }> = [];
+): Promise<NetworkUsage> {
+  const interfaces: NetworkUsage["interfaces"] = [];
 
   try {
     const readAt = Date.now();
     const result = await execPowerShell(client, WINDOWS_ADAPTER_SCRIPT);
     const currentRows = parseWindowsAdapterJson(result.stdout);
-    const previous =
-      hostId !== undefined ? samples.windows.get(hostId) : undefined;
+    const previous = samples.windows.get(hostId);
     const elapsedSeconds = previous ? (readAt - previous.timestamp) / 1000 : 0;
     const previousMap = new Map(
       (previous?.rows ?? []).map((row) => [row.name, row]),
@@ -273,12 +245,7 @@ async function collectWindowsNetworkMetrics(
       });
     }
 
-    if (hostId !== undefined) {
-      samples.windows.set(hostId, {
-        rows: currentRows,
-        timestamp: readAt,
-      });
-    }
+    samples.windows.set(hostId, { rows: currentRows, timestamp: readAt });
   } catch {
     // expected
   }
@@ -286,135 +253,68 @@ async function collectWindowsNetworkMetrics(
   return { interfaces };
 }
 
-export async function collectNetworkMetrics(
+export function collectNetworkMetrics(
   client: Client,
-  platform?: HostPlatform,
-  hostId?: number,
-  samples: NetworkSamples = createNetworkSamples(),
-): Promise<{
-  interfaces: Array<{
-    name: string;
-    ip: string;
-    state: string;
-    rxBytes: string | null;
-    txBytes: string | null;
-    rxRateBps: number | null;
-    txRateBps: number | null;
-  }>;
-}> {
-  if (platform === "darwin") {
-    return collectDarwinNetworkMetrics(client, hostId, samples);
-  }
-  if (platform === "windows") {
-    return collectWindowsNetworkMetrics(client, hostId, samples);
-  }
+  platform: HostPlatform,
+  hostId: number,
+  samples: NetworkSamples,
+): Promise<NetworkUsage> {
+  return platform === "windows"
+    ? collectWindowsNetworkMetrics(client, hostId, samples)
+    : collectDarwinNetworkMetrics(client, hostId, samples);
+}
 
-  const interfaces: Array<{
-    name: string;
-    ip: string;
-    state: string;
-    rxBytes: string | null;
-    txBytes: string | null;
-    rxRateBps: number | null;
-    txRateBps: number | null;
-  }> = [];
-
-  try {
-    const ifconfigOut = await execCommand(
-      client,
-      "ip -o addr show 2>/dev/null | awk '{print $2,$4}' | grep -v '^lo' || true",
-    );
-    const netStatOut = await execCommand(
-      client,
-      "ip -o link show 2>/dev/null | awk '{gsub(/:/, \"\", $2); print $2,$9}' || true",
-    );
-
-    const addrs = ifconfigOut.stdout
+/**
+ * Interfaces with an address first, in the order `ip` lists them, then the
+ * rest by index. History keeps the bytes of the first one.
+ */
+export function readNetwork(
+  text: { addrs?: string; states?: string; netdev?: string },
+  hostId: number,
+  samples: NetworkSamples,
+  at = Date.now(),
+): NetworkUsage {
+  const rows = (value = "") =>
+    value
       .split("\n")
-      .map((l) => l.trim())
-      .filter(Boolean);
-    const states = netStatOut.stdout
-      .split("\n")
-      .map((l) => l.trim())
-      .filter(Boolean);
-
-    const ifMap = new Map<string, { ip: string; state: string }>();
-    for (const line of addrs) {
-      const parts = line.split(/\s+/);
-      if (parts.length >= 2) {
-        const name = parts[0];
-        const ip = parts[1].split("/")[0];
-        if (!ifMap.has(name)) ifMap.set(name, { ip, state: "UNKNOWN" });
-      }
-    }
-    for (const line of states) {
-      const parts = line.split(/\s+/);
-      if (parts.length >= 2) {
-        const name = parts[0];
-        if (name === "lo") continue;
-        const state = parts[1];
-        const existing = ifMap.get(name);
-        if (existing) {
-          existing.state = state;
-        } else {
-          ifMap.set(name, { ip: "", state });
-        }
-      }
-    }
-
-    try {
-      const readAt = Date.now();
-      const procNet = await execCommand(client, "cat /proc/net/dev");
-      const rxTxMap = parseNetworkCounters(procNet.stdout);
-      const previous =
-        hostId !== undefined ? samples.counters.get(hostId) : undefined;
-      const elapsedSeconds = previous
-        ? (readAt - previous.timestamp) / 1000
-        : 0;
-      if (ifMap.size === 0) {
-        for (const name of rxTxMap.keys()) {
-          if (name !== "lo") ifMap.set(name, { ip: "", state: "UNKNOWN" });
-        }
-      }
-      for (const [name, data] of ifMap.entries()) {
-        const rxTx = rxTxMap.get(name);
-        const previousCounters = previous?.counters.get(name);
-        interfaces.push({
-          name,
-          ip: data.ip,
-          state: data.state,
-          rxBytes: rxTx?.rx ?? null,
-          txBytes: rxTx?.tx ?? null,
-          rxRateBps: previousCounters
-            ? counterRate(previousCounters.rx, rxTx?.rx, elapsedSeconds)
-            : null,
-          txRateBps: previousCounters
-            ? counterRate(previousCounters.tx, rxTx?.tx, elapsedSeconds)
-            : null,
-        });
-      }
-      if (hostId !== undefined) {
-        samples.counters.set(hostId, {
-          counters: rxTxMap,
-          timestamp: readAt,
-        });
-      }
-    } catch {
-      for (const [name, data] of ifMap.entries()) {
-        interfaces.push({
-          name,
-          ip: data.ip,
-          state: data.state,
-          rxBytes: null,
-          txBytes: null,
-          rxRateBps: null,
-          txRateBps: null,
-        });
-      }
-    }
-  } catch {
-    // expected
+      .map((line) => line.trim().split(/\s+/))
+      .filter((parts) => parts.length >= 2);
+  const found = new Map<string, { ip: string; state: string }>();
+  for (const [name, address] of rows(text.addrs)) {
+    if (!found.has(name))
+      found.set(name, { ip: address.split("/")[0], state: "UNKNOWN" });
   }
-
-  return { interfaces };
+  const states = rows(text.states).sort((a, b) => Number(a[0]) - Number(b[0]));
+  for (const [, name, state = "unknown"] of states) {
+    if (name === "lo") continue;
+    found.set(name, {
+      ip: found.get(name)?.ip ?? "",
+      state: state.toUpperCase(),
+    });
+  }
+  const counters = parseNetworkCounters(text.netdev ?? "");
+  if (found.size === 0) {
+    for (const name of counters.keys()) {
+      if (name !== "lo") found.set(name, { ip: "", state: "UNKNOWN" });
+    }
+  }
+  const previous = samples.counters.get(hostId);
+  const elapsed = previous ? (at - previous.timestamp) / 1000 : 0;
+  if (counters.size > 0)
+    samples.counters.set(hostId, { counters, timestamp: at });
+  return {
+    interfaces: [...found].map(([name, { ip, state }]) => {
+      const now = counters.get(name);
+      const before = previous?.counters.get(name);
+      return {
+        name,
+        ip,
+        state,
+        rxBytes: now?.rx ?? null,
+        txBytes: now?.tx ?? null,
+        rxRateBps: counterRate(before?.rx, now?.rx, elapsed),
+        txRateBps: counterRate(before?.tx, now?.tx, elapsed),
+      };
+    }),
+  };
 }

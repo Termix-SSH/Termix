@@ -6,10 +6,12 @@ import {
 } from "../../../hosts/commands.js";
 import type { Client } from "ssh2";
 
-async function collectDarwinUptimeMetrics(client: Client): Promise<{
+interface Uptime {
   seconds: number | null;
   formatted: string | null;
-}> {
+}
+
+async function collectDarwinUptimeMetrics(client: Client): Promise<Uptime> {
   let uptimeSeconds: number | null = null;
   let uptimeFormatted: string | null = null;
 
@@ -34,10 +36,7 @@ async function collectDarwinUptimeMetrics(client: Client): Promise<{
   };
 }
 
-async function collectWindowsUptimeMetrics(client: Client): Promise<{
-  seconds: number | null;
-  formatted: string | null;
-}> {
+async function collectWindowsUptimeMetrics(client: Client): Promise<Uptime> {
   let uptimeSeconds: number | null = null;
   let uptimeFormatted: string | null = null;
 
@@ -62,38 +61,19 @@ async function collectWindowsUptimeMetrics(client: Client): Promise<{
   };
 }
 
-export async function collectUptimeMetrics(
+export function collectUptimeMetrics(
   client: Client,
-  platform?: HostPlatform,
-): Promise<{
-  seconds: number | null;
-  formatted: string | null;
-}> {
-  if (platform === "darwin") {
-    return collectDarwinUptimeMetrics(client);
-  }
-  if (platform === "windows") {
-    return collectWindowsUptimeMetrics(client);
-  }
+  platform: HostPlatform,
+): Promise<Uptime> {
+  return platform === "windows"
+    ? collectWindowsUptimeMetrics(client)
+    : collectDarwinUptimeMetrics(client);
+}
 
-  let uptimeSeconds: number | null = null;
-  let uptimeFormatted: string | null = null;
-
-  try {
-    const uptimeOut = await execCommand(client, "cat /proc/uptime");
-    const uptimeParts = uptimeOut.stdout.trim().split(/\s+/);
-    if (uptimeParts.length >= 1) {
-      uptimeSeconds = Number(uptimeParts[0]);
-      if (Number.isFinite(uptimeSeconds)) {
-        uptimeFormatted = formatUptime(uptimeSeconds);
-      }
-    }
-  } catch {
-    // expected
-  }
-
-  return {
-    seconds: uptimeSeconds,
-    formatted: uptimeFormatted,
-  };
+/** Uptime from /proc/uptime. */
+export function readUptime(text = ""): Uptime {
+  const seconds = text ? Number(text.split(/\s+/)[0]) : NaN;
+  return Number.isFinite(seconds)
+    ? { seconds, formatted: formatUptime(seconds) }
+    : { seconds: null, formatted: null };
 }

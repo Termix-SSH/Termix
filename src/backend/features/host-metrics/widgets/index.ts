@@ -1,110 +1,64 @@
-import type { Client } from "ssh2";
 import type { HostPlatform } from "../../../hosts/commands.js";
-import type { FeatureLogger } from "../../shared/logger.js";
-import type { MetricsState } from "../state.js";
 import { collectCpuMetrics } from "./cpu-collector.js";
 import { collectDiskMetrics } from "./disk-collector.js";
-import { collectFirewallMetrics } from "./firewall-collector.js";
-import { collectGpuMetrics, type GpuMetrics } from "./gpu-collector.js";
-import { collectLoginStats } from "./login-stats-collector.js";
+import { wantsCard } from "./facts.js";
+import { readSample, type Collected, type CollectorTarget } from "./linux.js";
 import { collectMemoryMetrics } from "./memory-collector.js";
 import { collectNetworkMetrics } from "./network-collector.js";
-import { collectPortsMetrics } from "./ports-collector.js";
+import {
+  collectPerformance,
+  enrichPerformance,
+} from "./performance-collector.js";
 import { collectProcessesMetrics } from "./processes-collector.js";
-import { collectSwapMetrics } from "./swap-collector.js";
 import { collectSystemMetrics } from "./system-collector.js";
-import { collectTemperatureMetrics } from "./temperature-collector.js";
 import { collectUptimeMetrics } from "./uptime-collector.js";
-import type {
-  FirewallMetrics,
-  PortsMetrics,
-  WidgetType,
-} from "../../../../types/host-metrics/stats-widgets.js";
 
-export interface CollectorTarget {
-  client: Client;
-  platform: HostPlatform;
-  hostId: number;
-  sudoPassword?: string;
-  samples: MetricsState["rateSamples"];
-  excludedMounts: string[];
-  monitoredMounts: Array<{ path: string; label?: string }>;
-  defaultMount?: string | null;
-  log: FeatureLogger;
-}
-
-/** For a number a server may not have: any error gives the fallback. */
-function optional<T>(
-  collect: (target: CollectorTarget) => Promise<T>,
-  fallback: T,
-) {
-  return (target: CollectorTarget) => collect(target).catch(() => fallback);
-}
+export { collectUnix, type Collected, type CollectorTarget } from "./linux.js";
 
 /**
- * Everything one sample reads from a server, in this order. A new one is a
- * file in this folder, a line here, and its card in the UI's cards/index.tsx.
+ * A sample of a Mac or a Windows host, one command after another so a small
+ * host is not hit all at once. Anything else gives an empty sample. Linux
+ * goes through `collectUnix()`.
  */
-export const COLLECTORS = {
-  // First, so a restart is seen before the rates are worked out.
-  uptime: async ({ client, platform, hostId, samples }: CollectorTarget) => {
-    const uptime = await collectUptimeMetrics(client, platform);
-    samples.observeUptime(hostId, uptime.seconds);
-    return uptime;
-  },
-  cpu: (t: CollectorTarget) =>
-    collectCpuMetrics(t.client, t.platform, t.hostId, t.samples.cpu),
-  memory: (t: CollectorTarget) => collectMemoryMetrics(t.client, t.platform),
-  swap: (t: CollectorTarget) => collectSwapMetrics(t.client, t.platform, t.log),
-  disk: (t: CollectorTarget) =>
-    collectDiskMetrics(
-      t.client,
-      t.excludedMounts,
-      t.monitoredMounts,
-      t.platform,
-      t.defaultMount,
-    ),
-  network: (t: CollectorTarget) =>
-    collectNetworkMetrics(t.client, t.platform, t.hostId, t.samples.network),
-  processes: (t: CollectorTarget) => collectProcessesMetrics(t.client),
-  system: (t: CollectorTarget) => collectSystemMetrics(t.client, t.platform),
-  login_stats: optional((t) => collectLoginStats(t.client), {
-    recentLogins: [],
-    failedLogins: [],
-    totalLogins: 0,
-    uniqueIPs: 0,
-  }),
-  ports: optional<PortsMetrics>((t) => collectPortsMetrics(t.client), {
-    source: "none",
-    ports: [],
-  }),
-  firewall: optional<FirewallMetrics>(
-    (t) => collectFirewallMetrics(t.client, t.sudoPassword),
-    { type: "none", status: "unknown", chains: [] },
-  ),
-  temperature: optional((t) => collectTemperatureMetrics(t.client), {
-    source: "none",
-    highestCelsius: null,
-    sensors: [],
-  }),
-  gpu: optional<GpuMetrics>((t) => collectGpuMetrics(t.client), {
-    source: "none",
-    gpus: [],
-    processes: [],
-  }),
-} satisfies Record<WidgetType, (target: CollectorTarget) => Promise<unknown>>;
-
-export type Collected = {
-  [K in keyof typeof COLLECTORS]: Awaited<ReturnType<(typeof COLLECTORS)[K]>>;
-};
-
-/** Runs them one after another, so a small server is not hit all at once. */
-export async function runCollectors(
+export async function collectByCommands(
   target: CollectorTarget,
+  platform: HostPlatform,
 ): Promise<Collected> {
-  const out: Record<string, unknown> = {};
-  for (const [name, collect] of Object.entries(COLLECTORS)) {
-    out[name] = await collect(target);
-  }
-  return out as Collected;
+  const { client, hostId, needs, groups, state } = target;
+  const { rateSamples: samples } = state;
+  const sample = readSample(target, {});
+  if (platform !== "darwin" && platform !== "windows") return sample;
+
+  // First, so a restart is seen before the rates are worked out.
+  sample.uptime = await collectUptimeMetrics(client, platform);
+  samples.observeUptime(hostId, sample.uptime.seconds);
+  sample.cpu = await collectCpuMetrics(client, platform);
+  sample.memory = await collectMemoryMetrics(client, platform);
+  sample.disk = await collectDiskMetrics(
+    client,
+    target.excludedMounts,
+    target.monitoredMounts,
+    platform,
+    target.defaultMount,
+  );
+  sample.network = await collectNetworkMetrics(
+    client,
+    platform,
+    hostId,
+    samples.network,
+  );
+  if (platform === "darwin" && wantsCard(needs, "processes"))
+    sample.processes = await collectProcessesMetrics(client);
+  sample.system = await collectSystemMetrics(client, platform);
+  enrichPerformance(
+    sample,
+    await collectPerformance(
+      client,
+      platform,
+      hostId,
+      samples.performance,
+      groups.filter((group) => wantsCard(needs, group)),
+    ),
+  );
+  return sample;
 }

@@ -1,13 +1,13 @@
 import type { PerformanceSamples } from "./widgets/performance-collector.js";
 import type { PluginHostStatus } from "../../plugins/sdk/backend.js";
 import type { CpuSamples } from "./widgets/cpu-collector.js";
+import { FactStore } from "./widgets/facts.js";
 import { createNetworkSamples } from "./widgets/network-collector.js";
 import { ConcurrentLimiter } from "../../utils/limiter.js";
 import { ExpiringMap } from "../../utils/expiring-map.js";
 import { withTimeout } from "../../utils/with-timeout.js";
 
 const REQUEST_TIMEOUT_MS = 60_000;
-const METRICS_TTL_MS = 30_000;
 
 /** One request per host at a time, each with a minute to answer. */
 class RequestQueue {
@@ -23,6 +23,10 @@ class RequestQueue {
         `Request timeout after ${REQUEST_TIMEOUT_MS}ms for host ${hostId}`,
       ),
     );
+  }
+
+  forget(hostId: number): void {
+    this.lines.delete(hostId);
   }
 }
 
@@ -258,7 +262,6 @@ export function canStartInitialMetrics(
   return hasViewers && status !== "offline";
 }
 
-/** Everything one activation of the plugin polls with. */
 /** The last CPU and network sample per host, for rates between polls. */
 function createRateSamples() {
   const uptimes = new Map<number, number>();
@@ -269,11 +272,14 @@ function createRateSamples() {
     cpu,
     performance,
     network,
-    observeUptime(hostId: number, seconds: number | null) {
-      if (seconds === null || !Number.isFinite(seconds)) return;
+    /** Drops the samples of a host that restarted, and says so. */
+    observeUptime(hostId: number, seconds: number | null): boolean {
+      if (seconds === null || !Number.isFinite(seconds)) return false;
       const previous = uptimes.get(hostId);
-      if (previous !== undefined && seconds < previous) this.clear(hostId);
+      const restarted = previous !== undefined && seconds < previous;
+      if (restarted) this.clear(hostId);
       uptimes.set(hostId, seconds);
+      return restarted;
     },
     clear(hostId?: number) {
       if (hostId === undefined) {
@@ -293,16 +299,17 @@ function createRateSamples() {
   };
 }
 
+/** Everything one activation of the plugin polls with. */
 export function createMetricsState() {
   return {
     rateSamples: createRateSamples(),
+    facts: new FactStore(),
     /** SSH metrics execs are expensive; resized with the fleet. */
     metricsLimiter: new ConcurrentLimiter(5),
     /** Viewer registration is bursty; admit only two first samples at a time. */
     initialLimiter: new ConcurrentLimiter(2),
     hostCache: new HostPollCache(30_000),
     requestQueue: new RequestQueue(),
-    metricsCache: new ExpiringMap<unknown, number>(METRICS_TTL_MS),
     authFailures: new AuthFailureTracker(),
     backoff: new PollingBackoff(),
   };

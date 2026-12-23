@@ -3699,6 +3699,17 @@
       "filtered": true,
       "note": "Lists only what the caller may see"
     },
+    "GET /plugin-api/host-metrics/updates/summary": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "filtered": true,
+      "note": "Lists only what the caller may see"
+    },
     "GET /plugin-api/host-metrics/host-metrics/layout-templates": {
       "access": "user",
       "permission": "host-metrics.use"

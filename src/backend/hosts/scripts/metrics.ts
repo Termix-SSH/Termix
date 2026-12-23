@@ -251,6 +251,10 @@ export interface DiskFilesystem {
   usedBytes: number | null;
   totalBytes: number | null;
   availableBytes: number | null;
+  /** Left out for filesystems without a fixed number of inodes. */
+  inodesTotal?: number;
+  inodesUsed?: number;
+  inodesPercent?: number | null;
   label?: string;
 }
 
@@ -283,6 +287,46 @@ export function parseDfLines(output: string): DfRow[] {
       };
     })
     .filter((row) => row.parts.length >= 7 && !PSEUDO_FS_RE.test(row.type));
+}
+
+/** A size like `df -h` prints it: always rounded up, "9.4G" or "120M". */
+export function dfHuman(bytes: number): string {
+  const units = ["", "K", "M", "G", "T", "P", "E"];
+  let value = bytes;
+  let unit = 0;
+  for (; value >= 1024 && unit < units.length - 1; unit++) value /= 1024;
+  let rounded = value < 10 ? Math.ceil(value * 10) / 10 : Math.ceil(value);
+  if (rounded >= 1024 && unit < units.length - 1) {
+    rounded = 1;
+    unit++;
+  }
+  const text = unit > 0 && rounded < 10 ? rounded.toFixed(1) : String(rounded);
+  return `${text}${units[unit]}`;
+}
+
+/** Adds the inode counts of a `df -iP` to the filesystems it lists. */
+export function withInodes(
+  filesystems: DiskFilesystem[],
+  output: string,
+): DiskFilesystem[] {
+  const counts = new Map<string, { total: number; used: number }>();
+  for (const line of output.split("\n")) {
+    const parts = line.trim().split(/\s+/);
+    const total = Number(parts[1]);
+    const used = Number(parts[2]);
+    if (parts.length < 6 || !(total > 0) || !(used >= 0)) continue;
+    counts.set(parts.slice(5).join(" "), { total, used });
+  }
+  return filesystems.map((fs) => {
+    const count = counts.get(fs.mount);
+    if (!count) return fs;
+    return {
+      ...fs,
+      inodesTotal: count.total,
+      inodesUsed: count.used,
+      inodesPercent: toFixedNum((count.used / count.total) * 100, 0),
+    };
+  });
 }
 
 /** The most used real filesystem in a `df -TkP` row set. */
@@ -324,13 +368,16 @@ export function findWorstMountIndex(bytesRows: DfRow[]): {
  * Merges `df -TkP` size rows (parts[2..4] in `blockSizeBytes` units) and
  * `df -hT -P` human rows into one list. Human rows only supply the display
  * text, matched by mount point so a mismatched row count can't shift them.
+ * Without human rows the text is worked out from the sizes.
  */
 export function buildFilesystemList(
   bytesRows: DfRow[],
-  humanRows: DfRow[],
+  humanRows: DfRow[] | null,
   blockSizeBytes = 1,
 ): DiskFilesystem[] {
-  const aligned = humanRows.length === bytesRows.length;
+  const aligned = humanRows?.length === bytesRows.length;
+  const human = (bytes: number, text: string | undefined) =>
+    humanRows ? text || null : Number.isFinite(bytes) ? dfHuman(bytes) : null;
   return bytesRows
     .map((row, index) => {
       const totalBytes = Number(row.parts[2]) * blockSizeBytes;
@@ -338,8 +385,8 @@ export function buildFilesystemList(
       const availableBytes = Number(row.parts[4]) * blockSizeBytes;
       if (!Number.isFinite(totalBytes) || totalBytes <= 0) return null;
       const humanRow = aligned
-        ? humanRows[index]
-        : humanRows.find((h) => h.mount === row.mount);
+        ? humanRows?.[index]
+        : humanRows?.find((h) => h.mount === row.mount);
       const percent = Number.isFinite(usedBytes)
         ? Math.max(0, Math.min(100, (usedBytes / totalBytes) * 100))
         : null;
@@ -348,9 +395,9 @@ export function buildFilesystemList(
         type: row.type,
         mount: row.mount,
         percent: toFixedNum(percent, 0),
-        usedHuman: humanRow?.parts[3] || null,
-        totalHuman: humanRow?.parts[2] || null,
-        availableHuman: humanRow?.parts[4] || null,
+        usedHuman: human(usedBytes, humanRow?.parts[3]),
+        totalHuman: human(totalBytes, humanRow?.parts[2]),
+        availableHuman: human(availableBytes, humanRow?.parts[4]),
         usedBytes: Number.isFinite(usedBytes) ? usedBytes : null,
         totalBytes,
         availableBytes: Number.isFinite(availableBytes) ? availableBytes : null,

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createFakeContext } from "../../../plugins/sdk/testing.js";
+import { pluginEvents } from "../../../plugins/events.js";
 import { getActor, runAsActor } from "../../../plugins/actor.js";
 import type { MetricsHost } from "../../../features/host-metrics/helpers.js";
 
@@ -16,6 +17,8 @@ const { MetricsPoller, TOPIC_SNAPSHOT, TOPIC_STATUS } =
   await import("../../../features/host-metrics/poller.js");
 const { createMetricsState } =
   await import("../../../features/host-metrics/state.js");
+const { SavedUpdates } =
+  await import("../../../features/host-metrics/widgets/updates.js");
 const { createLogger } = await import("../../../features/shared/logger.js");
 
 const sample = {
@@ -52,6 +55,7 @@ function setup(hostIds = [7], sessions: unknown = {}, authType = "password") {
   const samples: unknown[] = [];
   const timers: Array<{ ms: number; fn: () => void; stopped: boolean }> = [];
   const state = createMetricsState();
+  const updates = new SavedUpdates(fake.ctx.kv);
   const poller = new MetricsPoller({
     ctx: fake.ctx,
     log: createLogger(fake.ctx.log),
@@ -59,7 +63,9 @@ function setup(hostIds = [7], sessions: unknown = {}, authType = "password") {
       recordSample: async (input: unknown) => {
         samples.push(input);
       },
+      forgetHost: () => {},
     } as never,
+    updates,
     ssh: fake.ctx.ssh,
     state,
     sessions: sessions as never,
@@ -72,7 +78,7 @@ function setup(hostIds = [7], sessions: unknown = {}, authType = "password") {
       };
     },
   });
-  return { fake, poller, state, samples, timers };
+  return { fake, poller, state, samples, timers, updates };
 }
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 10));
@@ -181,10 +187,7 @@ describe("MetricsPoller", () => {
   });
 
   it("polls from the first viewer and reports a working login", async () => {
-    collectMetrics.mockImplementation(async (_deps, _host, _mounts, onAuth) => {
-      onAuth?.();
-      return sample;
-    });
+    collectMetrics.mockResolvedValue(sample);
     const { fake, poller, samples, timers } = setup();
 
     poller.registerViewer(7, "viewer-a", "user-1");
@@ -336,7 +339,7 @@ describe("MetricsPoller", () => {
   });
 
   it("takes a fresh sample when the viewer reconnects", async () => {
-    const { poller, state } = setup();
+    const { poller } = setup();
     collectMetrics.mockResolvedValueOnce(sample).mockResolvedValueOnce({
       ...sample,
       cpu: { ...sample.cpu, cores: 4 },
@@ -344,10 +347,8 @@ describe("MetricsPoller", () => {
     poller.registerViewer(7, "first", "user-1");
     await flush();
     poller.unregisterViewer(7, "first");
-    state.metricsCache.set(7, sample);
     poller.registerViewer(7, "second", "user-1");
     expect(poller.getMetrics(7)).toBeUndefined();
-    expect(state.metricsCache.get(7)).toBeUndefined();
     await flush();
     expect(poller.getMetrics(7)?.data.cpu.cores).toBe(4);
     poller.dispose();
@@ -435,5 +436,139 @@ describe("MetricsPoller", () => {
     expect(poller.isPolling(7)).toBe(false);
     expect(poller.getMetrics(7)).toBeUndefined();
     expect(poller.hasViewers(7)).toBe(false);
+  });
+
+  describe("what viewers show", () => {
+    const needsOf = (call: number) => collectMetrics.mock.calls[call][3];
+
+    it("reads the cards of all viewers together", async () => {
+      collectMetrics.mockResolvedValue(sample);
+      const { poller, timers } = setup();
+      poller.registerViewer(7, "a", "user-1", new Set(["ports"]));
+      poller.registerViewer(7, "b", "user-1", new Set(["gpu"]));
+      await flush();
+      expect(collectMetrics).toHaveBeenCalledOnce();
+      expect(needsOf(0)).toEqual(new Set(["ports", "gpu"]));
+
+      poller.unregisterViewer(7, "a", "user-1");
+      timers[0].fn();
+      await flush();
+      expect(needsOf(1)).toEqual(new Set(["gpu"]));
+      poller.dispose();
+    });
+
+    it("reads everything for a viewer that does not say, or a plugin", async () => {
+      collectMetrics.mockResolvedValue(sample);
+      const { poller } = setup();
+      poller.registerViewer(7, "a", "user-1", new Set());
+      expect(poller.needsFor(7)).toEqual(new Set());
+      const leave = pluginEvents.on(TOPIC_SNAPSHOT, () => {});
+      expect(poller.needsFor(7)).toBeNull();
+      leave();
+      poller.registerViewer(7, "phone", "user-1");
+      expect(poller.needsFor(7)).toBeNull();
+      await flush();
+      poller.dispose();
+    });
+
+    it("polls at once when a viewer shows more, and only then", async () => {
+      collectMetrics.mockResolvedValue(sample);
+      const { poller } = setup();
+      poller.registerViewer(7, "a", "user-1", new Set(["ports"]));
+      await flush();
+      poller.updateHeartbeat("a", "user-1", new Set(["ports"]));
+      poller.updateHeartbeat("a", "user-1");
+      poller.registerViewer(7, "b", "user-1", new Set());
+      await flush();
+      expect(collectMetrics).toHaveBeenCalledTimes(1);
+
+      poller.updateHeartbeat("a", "user-1", new Set(["ports", "gpu"]));
+      await flush();
+      expect(collectMetrics).toHaveBeenCalledTimes(2);
+      poller.registerViewer(7, "c", "user-1", new Set(["firewall"]));
+      await flush();
+      expect(collectMetrics).toHaveBeenCalledTimes(3);
+      expect(needsOf(2)).toEqual(new Set(["ports", "gpu", "firewall"]));
+      poller.dispose();
+    });
+
+    it("polls once more when a card is added during a poll", async () => {
+      let finish = (_value: unknown) => {};
+      collectMetrics.mockImplementationOnce(
+        () => new Promise((resolve) => (finish = resolve)),
+      );
+      collectMetrics.mockResolvedValue(sample);
+      const { poller } = setup();
+      poller.registerViewer(7, "a", "user-1", new Set());
+      await flush();
+      poller.updateHeartbeat("a", "user-1", new Set(["gpu"]));
+      await flush();
+      finish(sample);
+      await flush();
+      expect(collectMetrics).toHaveBeenCalledTimes(2);
+      expect(needsOf(1)).toEqual(new Set(["gpu"]));
+      poller.dispose();
+    });
+
+    it("does not repeat a poll that failed", async () => {
+      collectMetrics.mockRejectedValue(new Error("Timed out while waiting"));
+      const { poller } = setup();
+      poller.registerViewer(7, "a", "user-1", new Set(["gpu"]));
+      await flush();
+      expect(collectMetrics).toHaveBeenCalledOnce();
+      poller.dispose();
+    });
+  });
+
+  describe("the update check", () => {
+    const status = {
+      pending: 2,
+      security: 1,
+      rebootNeeded: true,
+      checkedAt: "2026-12-23T10:00:00.000Z",
+    };
+
+    it("follows the first quick sample and is kept", async () => {
+      const { fake, poller, state, updates } = setup();
+      collectMetrics.mockImplementation(async () => {
+        const facts = state.facts.get(7);
+        if (!facts.answered) {
+          facts.answered = true;
+          return sample;
+        }
+        facts.at.updates = Date.now();
+        return { ...sample, updates: status };
+      });
+      const after = vi
+        .spyOn(fake.ctx.schedule, "after")
+        .mockImplementation((_ms, fn) => {
+          setTimeout(fn, 1);
+          return () => {};
+        });
+      poller.registerViewer(7, "a", "user-1", new Set(["updates"]));
+      await flush();
+      await flush();
+      expect(after).toHaveBeenCalledOnce();
+      expect(collectMetrics).toHaveBeenCalledTimes(2);
+      expect((await updates.all()).get(7)).toEqual(status);
+
+      poller.hostDeleted(7);
+      await flush();
+      expect((await updates.all()).has(7)).toBe(false);
+      poller.dispose();
+    });
+
+    it("uses the saved one after a restart of Termix", async () => {
+      collectMetrics.mockResolvedValue(sample);
+      const { poller, state, updates } = setup();
+      await updates.set(7, status);
+      poller.registerViewer(7, "a", "user-1", new Set(["updates"]));
+      await flush();
+      expect(state.facts.get(7)).toMatchObject({
+        values: { updates: status },
+        at: { updates: Date.parse(status.checkedAt) },
+      });
+      poller.dispose();
+    });
   });
 });

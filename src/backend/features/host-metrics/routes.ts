@@ -12,6 +12,7 @@ import {
   deriveEnabledWidgets,
   sanitizeLayout,
 } from "../../../types/host-metrics/host-metrics.js";
+import type { UpdateStatus } from "../../../types/host-metrics/metrics.js";
 import { newSessionId, supportsMetrics } from "./helpers.js";
 import {
   startInteractive,
@@ -38,6 +39,8 @@ import { sessionKey, type MetricsSessions } from "./sessions.js";
 import { MANAGER_CONNECTION, sudoPasswordOf } from "./helpers.js";
 import { registerLayoutTemplateRoutes } from "./layout-templates.js";
 import { registerTransferRoutes } from "./transfer.js";
+import type { MetricsNeeds } from "./widgets/facts.js";
+import type { SavedUpdates } from "./widgets/updates.js";
 import type { FeatureContext } from "../types.js";
 
 export interface RouteDeps {
@@ -46,6 +49,7 @@ export interface RouteDeps {
   poller: MetricsPoller;
   sessions: MetricsSessions;
   repository: HostMetricsRepository;
+  updates: SavedUpdates;
   recordHealth: HealthRecorder;
 }
 
@@ -65,9 +69,19 @@ function validateHostId(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
+/** The cards a viewer says it shows. Undefined when it does not say. */
+function readNeeds(body: unknown): MetricsNeeds | undefined {
+  const needs = (body as { needs?: unknown } | undefined)?.needs;
+  if (!Array.isArray(needs) || needs.length > 100) return undefined;
+  const ids = new Set(needs.filter((id) => typeof id === "string"));
+  // The System card has a line for them.
+  if (ids.has("system")) ids.add("updates");
+  return ids;
+}
+
 /** Everything under /plugin-api/host-metrics. Core authenticates first. */
 export function registerRoutes(router: Router, deps: RouteDeps): void {
-  const { ctx, log, poller, sessions, repository } = deps;
+  const { ctx, log, poller, sessions, repository, updates } = deps;
 
   router.use(ctx.rbac.require("use") as unknown as RequestHandler);
   router.use((_req, res, next) => {
@@ -78,14 +92,14 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
   const canConnect = async (hostId: number) =>
     (await ctx.hosts.checkAccess(hostId, "connect")).hasAccess;
 
-  const interactive: InteractiveDeps = {
+  const interactive = (req: Request): InteractiveDeps => ({
     ssh: ctx.ssh,
     sessions,
     log,
     registerViewer: (hostId, sessionId, userId) =>
-      poller.registerViewer(hostId, sessionId, userId),
+      poller.registerViewer(hostId, sessionId, userId, readNeeds(req.body)),
     sessionConnected: (hostId) => poller.sessionConnected(hostId),
-  };
+  });
 
   /**
    * @openapi
@@ -117,6 +131,27 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
         disk: sample.data.disk?.percent ?? null,
         lastChecked: new Date(sample.timestamp).toISOString(),
       });
+    }
+    res.json(out);
+  });
+
+  /**
+   * @openapi
+   * /plugin-api/host-metrics/updates/summary:
+   *   get:
+   *     summary: Waiting updates and needed restarts for every host
+   *     description: The last update check of each host the caller can connect to. A host is checked every few hours while something shows its metrics, and its package lists are never refreshed. A null means the host can't tell. This call checks nothing.
+   *     tags:
+   *       - Host Metrics
+   *     responses:
+   *       200:
+   *         description: One entry per host that was checked.
+   */
+  router.get("/updates/summary", async (_req, res) => {
+    if (!actorOr401(ctx, res)) return;
+    const out: Array<UpdateStatus & { hostId: number }> = [];
+    for (const [hostId, status] of await updates.all()) {
+      if (await canConnect(hostId)) out.push({ hostId, ...status });
     }
     res.json(out);
   });
@@ -209,6 +244,19 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *         required: true
    *         schema:
    *           type: integer
+   *     requestBody:
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               keyPassword:
+   *                 type: string
+   *               needs:
+   *                 type: array
+   *                 items:
+   *                   type: string
+   *                 description: The ids of the cards the viewer shows, plus updates for the update check. Only these are read from the host. Without it everything is.
    *     responses:
    *       200:
    *         description: Metrics collection started, or a TOTP code is required.
@@ -244,7 +292,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
           ? req.body.keyPassword
           : undefined;
       const result = await startInteractive(
-        interactive,
+        interactive(req),
         host,
         userId,
         keyPassword,
@@ -342,7 +390,12 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     if (typeof sessionId !== "string" || typeof totpCode !== "string") {
       return res.status(400).json({ error: "Missing sessionId or totpCode" });
     }
-    const result = await submitTotp(interactive, userId, sessionId, totpCode);
+    const result = await submitTotp(
+      interactive(req),
+      userId,
+      sessionId,
+      totpCode,
+    );
     res.status(result.status).json(result.body);
   });
 
@@ -363,6 +416,11 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *             properties:
    *               viewerSessionId:
    *                 type: string
+   *               needs:
+   *                 type: array
+   *                 items:
+   *                   type: string
+   *                 description: The ids of the cards the viewer shows, plus updates for the update check. Only these are read from the host. Without it everything is.
    *     responses:
    *       200:
    *         description: Heartbeat updated.
@@ -380,7 +438,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     if (typeof viewerSessionId !== "string" || !viewerSessionId) {
       return res.status(400).json({ error: "Invalid viewerSessionId" });
     }
-    if (poller.updateHeartbeat(viewerSessionId, userId)) {
+    if (poller.updateHeartbeat(viewerSessionId, userId, readNeeds(req.body))) {
       return res.json({ success: true });
     }
     res.status(404).json({ error: "Viewer session not found" });
@@ -403,6 +461,11 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *             properties:
    *               hostId:
    *                 type: integer
+   *               needs:
+   *                 type: array
+   *                 items:
+   *                   type: string
+   *                 description: The ids of the cards the viewer shows, plus updates for the update check. Only these are read from the host. Without it everything is.
    *     responses:
    *       200:
    *         description: Viewer registered, or skipped with a reason.
@@ -433,7 +496,12 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
         return skipped("metrics_disabled");
       }
       const viewerSessionId = newSessionId("viewer");
-      poller.registerViewer(hostId, viewerSessionId, userId);
+      poller.registerViewer(
+        hostId,
+        viewerSessionId,
+        userId,
+        readNeeds(req.body),
+      );
       res.json({ success: true, viewerSessionId });
     } catch (error) {
       log.warn("Failed to register viewer", {

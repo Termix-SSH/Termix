@@ -35,23 +35,35 @@ export function decodeCommandOutput(buf: Buffer): string {
 
 /**
  * Runs one non-interactive command over an existing ssh2 client. `stdin` is
- * written to the command and then closed.
+ * written to the command and then closed. With `partial`, a command that runs
+ * out of time gives what it printed so far and no exit code.
  */
 export function execCommand(
   client: Client,
   command: string,
   timeoutMs = 30000,
   stdin?: string,
+  partial = false,
 ): Promise<ExecResult> {
   return new Promise((resolve, reject) => {
     let settled = false;
     let stream: ClientChannel | null = null;
+    // Chunks are buffered and decoded once on close: a multi-byte character
+    // can be split across chunks, and charset detection needs it whole.
+    const stdout: Buffer[] = [];
+    const stderr: Buffer[] = [];
+    const result = (code: number | null): ExecResult => ({
+      stdout: decodeCommandOutput(Buffer.concat(stdout)),
+      stderr: decodeCommandOutput(Buffer.concat(stderr)),
+      code,
+    });
 
     const timeout = setTimeout(() => {
       if (!settled) {
         settled = true;
         cleanup();
-        reject(new Error(`Command timeout after ${timeoutMs}ms`));
+        if (partial && stdout.length) resolve(result(null));
+        else reject(new Error(`Command timeout after ${timeoutMs}ms`));
       }
     }, timeoutMs);
 
@@ -81,23 +93,12 @@ export function execCommand(
       }
 
       stream = _stream;
-      // Chunks are buffered and decoded once on close: a multi-byte character
-      // can be split across chunks, and charset detection needs it whole.
-      const stdout: Buffer[] = [];
-      const stderr: Buffer[] = [];
-      let exitCode: number | null = null;
-
       stream
         .on("close", (code: number | undefined) => {
           if (!settled) {
             settled = true;
-            exitCode = typeof code === "number" ? code : null;
             cleanup();
-            resolve({
-              stdout: decodeCommandOutput(Buffer.concat(stdout)),
-              stderr: decodeCommandOutput(Buffer.concat(stderr)),
-              code: exitCode,
-            });
+            resolve(result(typeof code === "number" ? code : null));
           }
         })
         .on("data", (data: Buffer) => {

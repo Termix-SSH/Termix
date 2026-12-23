@@ -70,6 +70,25 @@ fi
   return { command: scriptShell("plain"), stdin };
 }
 
+/**
+ * Runs a script in plain `sh`, for hosts with no bash. The first stdin line
+ * is the sudo password or empty, and the script finds it in `$TERMIX_PW`. It
+ * is never exported and never in argv. The rest of stdin is the script.
+ */
+export function posixScript(
+  script: string,
+  password = "",
+): { command: string; stdin: string } {
+  if (/[\r\n\0]/.test(password)) {
+    throw new Error("A sudo password can't contain a line break");
+  }
+  const run = `${SCRIPT_PRELUDE}IFS= read -r TERMIX_PW; TERMIX_S=$(cat); eval "$TERMIX_S"`;
+  return {
+    command: `sh -c ${shellQuote(run)}`,
+    stdin: `${password}\n${script}\n`,
+  };
+}
+
 /** sudo asked for a password or a terminal it did not get. */
 export const SUDO_REFUSED_RE =
   /password is required|a terminal is required|no tty present/i;

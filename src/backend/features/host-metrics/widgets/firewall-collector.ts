@@ -1,14 +1,15 @@
-import {
-  execCommand,
-  execElevated,
-  type ExecResult,
-} from "../../../hosts/commands.js";
-import type { Client } from "ssh2";
+import type { ExecResult } from "../../../hosts/commands.js";
 import type {
   FirewallMetrics,
   FirewallChain,
   FirewallRule,
 } from "../../../../types/host-metrics/stats-widgets.js";
+
+export const NO_FIREWALL: FirewallMetrics = {
+  type: "none",
+  status: "unknown",
+  chains: [],
+};
 
 function parseIptablesRule(line: string): FirewallRule | null {
   if (!line.startsWith("-A ")) return null;
@@ -251,44 +252,27 @@ export function parseUfwStatus(output: string): FirewallMetrics | null {
   };
 }
 
-// Firewall tools live in sbin, which a normal user's PATH often lacks.
-const SBIN_PATH = 'PATH="/usr/sbin:/usr/bin:/sbin:/bin"';
+/** What one firewall tool printed, or null when the host lacks it. */
+export type FirewallReader = (
+  tool: "firewall-cmd" | "ufw" | "iptables-save" | "ip6tables-save" | "nft",
+  acceptedCodes?: number[],
+) => ExecResult | null;
 
-// Never try `sudo -n` blindly: a failed attempt is logged and mailed to the
-// admin on every poll. Elevate only with the host's saved sudo password.
-async function readFirewall(
-  client: Client,
-  tool: string,
-  args: string,
-  sudoPassword?: string,
-  acceptedCodes = [0],
-): Promise<ExecResult | null> {
-  const which = await execCommand(
-    client,
-    `${SBIN_PATH} command -v ${tool} 2>/dev/null`,
-    15000,
-  );
-  if (which.code === 1 && !which.stdout.trim() && !which.stderr.trim())
+/** The reader over a sample's sections. The pass with sudo comes first. */
+function sectionReader(text: Record<string, string>): FirewallReader {
+  return (tool, acceptedCodes = [0]) => {
+    let failed = false;
+    for (const pass of ["R", ""]) {
+      const stdout = text[`FW${pass}:${tool}`];
+      if (stdout === undefined) continue;
+      const [code, ...stderr] = (text[`FW${pass}E:${tool}`] ?? "").split("\n");
+      if (code && acceptedCodes.includes(Number(code)))
+        return { stdout, stderr: stderr.join("\n"), code: Number(code) };
+      failed = true;
+    }
+    if (failed) throw new Error(`Cannot read ${tool}`);
     return null;
-  const path = which.stdout.trim();
-  if (which.code !== 0 || !/^\/[\w/+.-]+$/.test(path))
-    throw new Error(`Cannot locate ${tool}; firewall detection stopped`);
-
-  const command = `LC_ALL=C ${path} ${args}`.trimEnd();
-  let result = await execCommand(client, command, 15000);
-  if (result.code !== null && acceptedCodes.includes(result.code))
-    return result;
-  if (sudoPassword) {
-    result = await execElevated(client, command, sudoPassword, {
-      forceSudo: true,
-      timeoutMs: 15000,
-    });
-    if (result.code !== null && acceptedCodes.includes(result.code))
-      return result;
-  }
-  throw new Error(
-    `Cannot read ${tool} (exit ${result.code ?? "unknown"}); check host permissions and the saved sudo password`,
-  );
+  };
 }
 
 function hasPolicy(chains: FirewallChain[]): boolean {
@@ -297,185 +281,157 @@ function hasPolicy(chains: FirewallChain[]): boolean {
   );
 }
 
-export async function collectFirewallMetrics(
-  client: Client,
-  sudoPassword?: string,
-  strict = false,
-): Promise<FirewallMetrics> {
-  try {
-    const firewalld = await readFirewall(
-      client,
-      "firewall-cmd",
-      "--state",
-      sudoPassword,
-      [0, 252],
-    );
-    if (firewalld) {
-      if (firewalld.code === 0 && firewalld.stdout.trim() === "running")
-        throw new Error(
-          "firewalld is running; manage rules with firewalld, not its underlying iptables/nftables backend",
-        );
-      if (firewalld.code !== 252 || firewalld.stdout.trim() !== "not running")
-        throw new Error(
-          "Cannot determine firewalld state; firewall detection stopped",
-        );
-    }
-
-    const ufwResult = await readFirewall(
-      client,
-      "ufw",
-      "status verbose",
-      sudoPassword,
-    );
-    const ufw = ufwResult && parseUfwStatus(ufwResult.stdout);
-    if (ufwResult && !ufw)
-      throw new Error("Cannot parse UFW status; firewall detection stopped");
-    if (ufw?.status === "active") return ufw;
-
-    const iptablesResult = await readFirewall(
-      client,
-      "iptables-save",
-      "",
-      sudoPassword,
-    );
-    const iptables = (iptablesResult?.stdout ?? "").replace(/\r/g, "");
-    const tableBlock = /^\*(\w+)[ \t]*\n([\s\S]*?)^COMMIT[ \t]*$/gm;
-    const tables = [...iptables.matchAll(tableBlock)];
-    const dataLines = (text: string) =>
-      text
-        .split("\n")
-        .map((line) => line.trim())
-        .filter((line) => line && !line.startsWith("#"));
-    const unparseable = (
-      result: ExecResult | null,
-      text: string,
-      blocks: RegExpMatchArray[],
-    ) =>
-      result &&
-      (result.stderr.trim() ||
-        dataLines(text.replace(tableBlock, "")).length > 0 ||
-        blocks.some(([, , body]) =>
-          dataLines(body).some(
-            (line) =>
-              !/^:\S+\s+(ACCEPT|DROP|-)\s+\[\d+:\d+\]$/.test(line) &&
-              !/^-A\s+\S+\s+/.test(line),
-          ),
-        ));
-    if (unparseable(iptablesResult, iptables, tables))
+/**
+ * Works out which firewall the host uses. Throws when the output is not
+ * complete or could mean two things.
+ */
+export function detectFirewall(readFirewall: FirewallReader): FirewallMetrics {
+  const firewalld = readFirewall("firewall-cmd", [0, 252]);
+  if (firewalld) {
+    if (firewalld.code === 0 && firewalld.stdout.trim() === "running")
       throw new Error(
-        "Cannot parse complete iptables rules; firewall detection stopped",
+        "firewalld is running; manage rules with firewalld, not its underlying iptables/nftables backend",
       );
-    // IPv6 rules can be owned by a different backend than IPv4 and are invisible to nft when legacy.
-    const ip6Result = await readFirewall(
-      client,
-      "ip6tables-save",
-      "",
-      sudoPassword,
-    );
-    const ip6 = (ip6Result?.stdout ?? "").replace(/\r/g, "");
-    const ip6Tables = [...ip6.matchAll(tableBlock)];
-    if (unparseable(ip6Result, ip6, ip6Tables))
+    if (firewalld.code !== 252 || firewalld.stdout.trim() !== "not running")
       throw new Error(
-        "Cannot parse complete ip6tables rules; firewall detection stopped",
+        "Cannot determine firewalld state; firewall detection stopped",
       );
-    const filter = tables.find(([, name]) => name === "filter")?.[2] ?? "";
-    const ipChains = parseIptablesOutput(filter);
-    const ipActive = [...tables, ...ip6Tables].some(([, , body]) =>
-      hasPolicy(parseIptablesOutput(body)),
-    );
+  }
 
-    const nftResult = await readFirewall(
-      client,
-      "nft",
-      "list ruleset",
-      sudoPassword,
-    );
-    const nft = nftResult?.stdout ?? "";
-    const nftTables = [
-      ...nft.matchAll(/^table\s+(\S+)\s+("(?:\\.|[^"\\])*"|[^\s{]+)\s*\{/gm),
-    ];
-    const nftSyntax = nft
-      .replace(/"(?:\\.|[^"\\])*"/g, '""')
-      .replace(/#.*$/gm, "");
-    let depth = 0;
-    let balanced = true;
-    for (const char of nftSyntax) {
-      if (char === "{") depth++;
-      if (char === "}" && --depth < 0) balanced = false;
-    }
-    if (nft.trim() && (!nftTables.length || !balanced || depth !== 0))
-      throw new Error(
-        "Cannot parse nftables rules; firewall detection stopped",
-      );
-    if (/\bufw6?[-_]|\bfirewalld\b/i.test(iptables + "\n" + ip6 + "\n" + nft))
-      throw new Error(
-        "Raw rules still contain UFW/firewalld ownership markers; resolve the manager state on the host before making changes",
-      );
+  const ufwResult = readFirewall("ufw");
+  const ufw = ufwResult && parseUfwStatus(ufwResult.stdout);
+  if (ufwResult && !ufw)
+    throw new Error("Cannot parse UFW status; firewall detection stopped");
+  if (ufw?.status === "active") return ufw;
 
-    // Modern iptables/nft do not always print the "managed by iptables-nft" warning, so the proof is: nf_tables headers
-    // plus every nft table being an ip/ip6 table that iptables(6)-save also lists. shortcut: inet/bridge/arp stay ambiguous.
-    const compat =
-      nftTables.length > 0 &&
-      tables.length + ip6Tables.length > 0 &&
-      (!tables.length || /\(nf_tables\)/.test(iptables)) &&
-      (!ip6Tables.length || /\(nf_tables\)/.test(ip6)) &&
-      nftTables.every(([, family, name]) =>
-        (family === "ip" ? tables : family === "ip6" ? ip6Tables : []).some(
-          ([, ipName]) => ipName === name,
-        ),
-      );
-    const warnings = nftResult?.stderr.trim().split("\n").filter(Boolean) ?? [];
-    if (
-      warnings.length &&
-      (!compat ||
-        warnings.some(
+  const iptablesResult = readFirewall("iptables-save");
+  const iptables = (iptablesResult?.stdout ?? "").replace(/\r/g, "");
+  const tableBlock = /^\*(\w+)[ \t]*\n([\s\S]*?)^COMMIT[ \t]*$/gm;
+  const tables = [...iptables.matchAll(tableBlock)];
+  const dataLines = (text: string) =>
+    text
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith("#"));
+  const unparseable = (
+    result: ExecResult | null,
+    text: string,
+    blocks: RegExpMatchArray[],
+  ) =>
+    result &&
+    (result.stderr.trim() ||
+      dataLines(text.replace(tableBlock, "")).length > 0 ||
+      blocks.some(([, , body]) =>
+        dataLines(body).some(
           (line) =>
-            !nftTables.some(
-              ([, family, name]) =>
-                line.trim() ===
-                `# Warning: table ${family} ${name} is managed by iptables-nft, do not touch!`,
-            ),
-        ))
-    )
-      throw new Error(
-        "Cannot establish nftables ownership; firewall detection stopped",
-      );
-    if (ipActive && nftTables.length && !compat)
-      throw new Error(
-        "Mixed or ambiguous iptables/nftables policy; manage rules on the host",
-      );
-
-    if (ufw && !filter && !ipActive && !nftTables.length) return ufw;
-    if (
-      (iptablesResult || ip6Result) &&
-      (ipActive || compat || !nftTables.length)
-    ) {
-      return {
-        type: "iptables",
-        status: ipActive ? "active" : "inactive",
-        chains: ipChains.filter((c) =>
-          ["INPUT", "OUTPUT", "FORWARD"].includes(c.name),
+            !/^:\S+\s+(ACCEPT|DROP|-)\s+\[\d+:\d+\]$/.test(line) &&
+            !/^-A\s+\S+\s+/.test(line),
         ),
-      };
-    }
-    if (nftResult) {
-      const chains = parseNftablesOutput(nft);
-      return {
-        type: "nftables",
-        status: hasPolicy(chains) ? "active" : "inactive",
-        chains,
-      };
-    }
-    if (ufw) return ufw;
-    if (strict)
-      throw new Error("No supported firewall backend found; no changes made");
-    return { type: "none", status: "unknown", chains: [] };
-  } catch (error) {
-    if (strict) throw error;
+      ));
+  if (unparseable(iptablesResult, iptables, tables))
+    throw new Error(
+      "Cannot parse complete iptables rules; firewall detection stopped",
+    );
+  // IPv6 rules can be owned by a different backend than IPv4 and are invisible to nft when legacy.
+  const ip6Result = readFirewall("ip6tables-save");
+  const ip6 = (ip6Result?.stdout ?? "").replace(/\r/g, "");
+  const ip6Tables = [...ip6.matchAll(tableBlock)];
+  if (unparseable(ip6Result, ip6, ip6Tables))
+    throw new Error(
+      "Cannot parse complete ip6tables rules; firewall detection stopped",
+    );
+  const filter = tables.find(([, name]) => name === "filter")?.[2] ?? "";
+  const ipChains = parseIptablesOutput(filter);
+  const ipActive = [...tables, ...ip6Tables].some(([, , body]) =>
+    hasPolicy(parseIptablesOutput(body)),
+  );
+
+  const nftResult = readFirewall("nft");
+  const nft = nftResult?.stdout ?? "";
+  const nftTables = [
+    ...nft.matchAll(/^table\s+(\S+)\s+("(?:\\.|[^"\\])*"|[^\s{]+)\s*\{/gm),
+  ];
+  const nftSyntax = nft
+    .replace(/"(?:\\.|[^"\\])*"/g, '""')
+    .replace(/#.*$/gm, "");
+  let depth = 0;
+  let balanced = true;
+  for (const char of nftSyntax) {
+    if (char === "{") depth++;
+    if (char === "}" && --depth < 0) balanced = false;
+  }
+  if (nft.trim() && (!nftTables.length || !balanced || depth !== 0))
+    throw new Error("Cannot parse nftables rules; firewall detection stopped");
+  if (/\bufw6?[-_]|\bfirewalld\b/i.test(iptables + "\n" + ip6 + "\n" + nft))
+    throw new Error(
+      "Raw rules still contain UFW/firewalld ownership markers; resolve the manager state on the host before making changes",
+    );
+
+  // Modern iptables/nft do not always print the "managed by iptables-nft" warning, so the proof is: nf_tables headers
+  // plus every nft table being an ip/ip6 table that iptables(6)-save also lists. shortcut: inet/bridge/arp stay ambiguous.
+  const compat =
+    nftTables.length > 0 &&
+    tables.length + ip6Tables.length > 0 &&
+    (!tables.length || /\(nf_tables\)/.test(iptables)) &&
+    (!ip6Tables.length || /\(nf_tables\)/.test(ip6)) &&
+    nftTables.every(([, family, name]) =>
+      (family === "ip" ? tables : family === "ip6" ? ip6Tables : []).some(
+        ([, ipName]) => ipName === name,
+      ),
+    );
+  const warnings = nftResult?.stderr.trim().split("\n").filter(Boolean) ?? [];
+  if (
+    warnings.length &&
+    (!compat ||
+      warnings.some(
+        (line) =>
+          !nftTables.some(
+            ([, family, name]) =>
+              line.trim() ===
+              `# Warning: table ${family} ${name} is managed by iptables-nft, do not touch!`,
+          ),
+      ))
+  )
+    throw new Error(
+      "Cannot establish nftables ownership; firewall detection stopped",
+    );
+  if (ipActive && nftTables.length && !compat)
+    throw new Error(
+      "Mixed or ambiguous iptables/nftables policy; manage rules on the host",
+    );
+
+  if (ufw && !filter && !ipActive && !nftTables.length) return ufw;
+  if (
+    (iptablesResult || ip6Result) &&
+    (ipActive || compat || !nftTables.length)
+  ) {
     return {
-      type: "none",
-      status: "unknown",
-      chains: [],
+      type: "iptables",
+      status: ipActive ? "active" : "inactive",
+      chains: ipChains.filter((c) =>
+        ["INPUT", "OUTPUT", "FORWARD"].includes(c.name),
+      ),
     };
+  }
+  if (nftResult) {
+    const chains = parseNftablesOutput(nft);
+    return {
+      type: "nftables",
+      status: hasPolicy(chains) ? "active" : "inactive",
+      chains,
+    };
+  }
+  if (ufw) return ufw;
+  return NO_FIREWALL;
+}
+
+/** The firewall sections of a sample. In doubt it says none. */
+export function readFirewallMetrics(
+  text: Record<string, string>,
+): FirewallMetrics {
+  try {
+    return detectFirewall(sectionReader(text));
+  } catch {
+    return NO_FIREWALL;
   }
 }

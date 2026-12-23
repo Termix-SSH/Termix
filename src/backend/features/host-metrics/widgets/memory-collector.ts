@@ -4,14 +4,20 @@ import {
   type HostPlatform,
 } from "../../../hosts/commands.js";
 import { toFixedNum, kibToGiB } from "../util.js";
-import { ARC_SCRIPT, splitArc } from "./zfs-arc.js";
+import { parseArcReclaimableBytes } from "./zfs-arc.js";
 import type { Client } from "ssh2";
 
-async function collectDarwinMemoryMetrics(client: Client): Promise<{
+interface MemoryUsage {
   percent: number | null;
   usedGiB: number | null;
   totalGiB: number | null;
-}> {
+  /** Reclaimable ZFS ARC, left out of usedGiB. */
+  arcKb?: number;
+}
+
+async function collectDarwinMemoryMetrics(
+  client: Client,
+): Promise<MemoryUsage> {
   let memPercent: number | null = null;
   let usedGiB: number | null = null;
   let totalGiB: number | null = null;
@@ -65,11 +71,9 @@ async function collectDarwinMemoryMetrics(client: Client): Promise<{
 }
 
 // Win32_OperatingSystem reports TotalVisibleMemorySize/FreePhysicalMemory in KB.
-async function collectWindowsMemoryMetrics(client: Client): Promise<{
-  percent: number | null;
-  usedGiB: number | null;
-  totalGiB: number | null;
-}> {
+async function collectWindowsMemoryMetrics(
+  client: Client,
+): Promise<MemoryUsage> {
   let memPercent: number | null = null;
   let usedGiB: number | null = null;
   let totalGiB: number | null = null;
@@ -110,67 +114,32 @@ async function collectWindowsMemoryMetrics(client: Client): Promise<{
   };
 }
 
-export async function collectMemoryMetrics(
+export function collectMemoryMetrics(
   client: Client,
-  platform?: HostPlatform,
-): Promise<{
-  percent: number | null;
-  usedGiB: number | null;
-  totalGiB: number | null;
-  /** Reclaimable ZFS ARC, left out of usedGiB. */
-  arcKb?: number;
-}> {
-  if (platform === "darwin") {
-    return collectDarwinMemoryMetrics(client);
-  }
-  if (platform === "windows") {
-    return collectWindowsMemoryMetrics(client);
-  }
+  platform: HostPlatform,
+): Promise<MemoryUsage> {
+  return platform === "windows"
+    ? collectWindowsMemoryMetrics(client)
+    : collectDarwinMemoryMetrics(client);
+}
 
-  let memPercent: number | null = null;
-  let usedGiB: number | null = null;
-  let totalGiB: number | null = null;
-  let arcKb = 0;
-
-  try {
-    const memInfo = await execCommand(
-      client,
-      `cat /proc/meminfo; ${ARC_SCRIPT}`,
-    );
-    const { rest, arcBytes } = splitArc(memInfo.stdout);
-    const lines = rest.split("\n");
-    const getVal = (key: string) => {
-      const line = lines.find((l) => l.startsWith(key));
-      if (!line) return null;
-      const m = line.match(/\d+/);
-      return m ? Number(m[0]) : null;
-    };
-    const totalKb = getVal("MemTotal:");
-    const availKb = getVal("MemAvailable:");
-    if (
-      totalKb != null &&
-      availKb != null &&
-      totalKb > 0 &&
-      availKb >= 0 &&
-      availKb <= totalKb
-    ) {
-      arcKb = Math.min(Math.floor(arcBytes / 1024), totalKb - availKb);
-      const usedKb = totalKb - availKb - arcKb;
-      memPercent = Math.max(0, Math.min(100, (usedKb / totalKb) * 100));
-      usedGiB = kibToGiB(usedKb);
-      totalGiB = kibToGiB(totalKb);
-    }
-  } catch {
-    memPercent = null;
-    usedGiB = null;
-    totalGiB = null;
-    arcKb = 0;
-  }
-
+/** Memory from /proc/meminfo and, on ZFS hosts, arcstats. */
+export function readMemory(meminfo = "", arcstats = ""): MemoryUsage {
+  const value = (key: string) => {
+    const match = new RegExp(`^${key}:\\s+(\\d+)`, "m").exec(meminfo);
+    return match ? Number(match[1]) : null;
+  };
+  const totalKb = value("MemTotal");
+  const availKb = value("MemAvailable");
+  if (!totalKb || availKb === null || availKb > totalKb)
+    return { percent: null, usedGiB: null, totalGiB: null };
+  const arcBytes = parseArcReclaimableBytes(arcstats) ?? 0;
+  const arcKb = Math.min(Math.floor(arcBytes / 1024), totalKb - availKb);
+  const usedKb = totalKb - availKb - arcKb;
   return {
-    percent: toFixedNum(memPercent, 0),
-    usedGiB: usedGiB != null ? toFixedNum(usedGiB, 2) : null,
-    totalGiB: totalGiB ? toFixedNum(totalGiB, 2) : null,
+    percent: toFixedNum((usedKb / totalKb) * 100, 0),
+    usedGiB: toFixedNum(kibToGiB(usedKb), 2),
+    totalGiB: toFixedNum(kibToGiB(totalKb), 2),
     ...(arcKb > 0 && { arcKb }),
   };
 }

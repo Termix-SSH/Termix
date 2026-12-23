@@ -10,6 +10,7 @@ import { hostImportNormalizer, hostPayloadLegacy } from "./host-import.js";
 import { newSessionId, supportsMetrics } from "./helpers.js";
 import { createHealthRecorder } from "./managers/health.js";
 import { createHealthAlerts, HealthScheduler } from "./health-scheduler.js";
+import { SavedUpdates } from "./widgets/updates.js";
 import type { FeatureContext } from "../types.js";
 
 /** The "host-metrics.viewers" service, version 1. Runs as the caller's user. */
@@ -30,10 +31,12 @@ export async function activate(ctx: FeatureContext) {
   const state = createMetricsState();
   const sessions = new MetricsSessions(ctx.schedule, log);
   const collectors = new CollectorRegistry(ctx.services, log);
+  const updates = new SavedUpdates(ctx.kv);
   const poller = new MetricsPoller({
     ctx,
     log,
     repository,
+    updates,
     ssh: ctx.ssh,
     state,
     sessions,
@@ -65,6 +68,7 @@ export async function activate(ctx: FeatureContext) {
     poller,
     sessions,
     repository,
+    updates,
     recordHealth,
   });
 
@@ -73,9 +77,10 @@ export async function activate(ctx: FeatureContext) {
   });
   ctx.schedule.every(
     5 * 60_000,
-    () => {
+    async () => {
       state.authFailures.cleanup();
       state.backoff.cleanup();
+      await updates.save();
     },
     { id: "failure-cleanup" },
   );

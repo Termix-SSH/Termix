@@ -6,6 +6,7 @@ import {
   type CollectDeps,
   type CollectedMetrics,
 } from "./collect.js";
+import type { UpdateStatus } from "../../../types/host-metrics/metrics.js";
 import { supportsMetrics, type MetricsHost } from "./helpers.js";
 import { type FeatureLogger } from "../shared/logger.js";
 import type { HostMetricsRepository } from "./repository.js";
@@ -15,13 +16,18 @@ import {
   metricsConcurrencyFor,
   type MetricsState,
 } from "./state.js";
+import { coversNeeds, type MetricsNeeds } from "./widgets/facts.js";
+import type { SavedUpdates } from "./widgets/updates.js";
 import { runWithoutActor } from "../../plugins/actor.js";
+import { pluginEvents } from "../../plugins/events.js";
 import type { FeatureContext } from "../types.js";
 
 const DEFAULT_METRICS_INTERVAL = 30;
 const DEFAULT_RETENTION_DAYS = 7;
 /** Viewers that stop sending heartbeats are dropped after this long. */
 const VIEWER_TIMEOUT_MS = 120_000;
+/** The slow update check comes this long after the first quick sample. */
+const UPDATE_CHECK_DELAY_MS = 3000;
 
 export const TOPIC_SNAPSHOT = "plugin.host-metrics.snapshot";
 export const TOPIC_STATUS = "plugin.host-metrics.status";
@@ -54,6 +60,7 @@ interface PollerDeps extends CollectDeps {
   ctx: FeatureContext;
   log: FeatureLogger;
   repository: HostMetricsRepository;
+  updates: SavedUpdates;
   /** Repeating timer; tests swap it. */
   every?: typeof everyWithJitter;
 }
@@ -74,6 +81,8 @@ export class MetricsPoller {
   private readonly viewerDetails = new Map<string, MetricsViewer>();
   private readonly inFlight = new Set<number>();
   private readonly initialRequested = new Set<number>();
+  /** What the last poll of each host was asked for. */
+  private readonly sampledFor = new Map<number, MetricsNeeds>();
   private readonly collectionState = new Map<number, CollectionState>();
 
   constructor(private readonly deps: PollerDeps) {}
@@ -110,7 +119,26 @@ export class MetricsPoller {
     return (this.viewers.get(hostId)?.size ?? 0) > 0;
   }
 
-  registerViewer(hostId: number, sessionId: string, userId: string): void {
+  /** What a poll of this host has to read: what any viewer shows. */
+  needsFor(hostId: number): MetricsNeeds {
+    // Another plugin may use any part of a sample.
+    if (pluginEvents.listenerCount(TOPIC_SNAPSHOT) > 0) return null;
+    const needs = new Set<string>();
+    for (const sessionId of this.viewers.get(hostId) ?? []) {
+      const wanted = this.viewerDetails.get(sessionId)?.needs ?? null;
+      if (wanted === null) return null;
+      for (const id of wanted) needs.add(id);
+    }
+    return needs;
+  }
+
+  /** Without `needs` the viewer gets everything, like older apps expect. */
+  registerViewer(
+    hostId: number,
+    sessionId: string,
+    userId: string,
+    needs: MetricsNeeds = null,
+  ): void {
     let set = this.viewers.get(hostId);
     if (!set) {
       set = new Set();
@@ -121,8 +149,10 @@ export class MetricsPoller {
       sessionId,
       userId,
       hostId,
+      needs,
       lastHeartbeat: Date.now(),
     });
+    this.state.facts.reopened(hostId, needs);
 
     if (!this.starts.has(hostId)) {
       this.clearSnapshot(hostId);
@@ -134,14 +164,31 @@ export class MetricsPoller {
           error: error instanceof Error ? error.message : String(error),
         });
       });
-    }
+    } else this.pollForNeeds(hostId);
+  }
+
+  /** Polls right away when a viewer shows more than the last sample has. */
+  private pollForNeeds(hostId: number): void {
+    const polled = this.polled.get(hostId);
+    const had = this.sampledFor.get(hostId);
+    if (!polled || had === undefined) return;
+    if (!coversNeeds(had, this.needsFor(hostId)))
+      runWithoutActor(() => this.schedulePoll(polled.host));
   }
 
   /** False when the viewer is gone, so the caller registers again. */
-  updateHeartbeat(sessionId: string, userId?: string): boolean {
+  updateHeartbeat(
+    sessionId: string,
+    userId?: string,
+    needs?: MetricsNeeds,
+  ): boolean {
     const viewer = this.viewerDetails.get(sessionId);
     if (!viewer || (userId && viewer.userId !== userId)) return false;
     viewer.lastHeartbeat = Date.now();
+    if (needs !== undefined) {
+      viewer.needs = needs;
+      this.pollForNeeds(viewer.hostId);
+    }
     return true;
   }
 
@@ -175,7 +222,9 @@ export class MetricsPoller {
   /** A host's details changed: drop what was cached and start over. */
   async hostUpdated(hostId: number): Promise<void> {
     this.state.hostCache.invalidate(hostId);
-    this.state.metricsCache.delete(hostId);
+    // It can be another machine now.
+    this.state.facts.delete(hostId);
+    await this.deps.updates.delete(hostId);
     this.ctx.ssh.dropPooled("stats", hostId);
     const polled = this.polled.get(hostId);
     if (polled) await this.start(hostId, polled.viewerUserId);
@@ -190,6 +239,10 @@ export class MetricsPoller {
     this.collectionState.delete(hostId);
     this.state.authFailures.reset(hostId);
     this.state.backoff.reset(hostId);
+    this.state.facts.delete(hostId);
+    this.state.requestQueue.forget(hostId);
+    this.deps.repository.forgetHost(hostId);
+    void this.deps.updates.delete(hostId);
   }
 
   /** Core's status check says the host answers again. */
@@ -221,6 +274,7 @@ export class MetricsPoller {
     this.viewers.clear();
     this.viewerDetails.clear();
     this.state.rateSamples.clear();
+    this.state.facts.clear();
   }
 
   /** The host as `userId` may reach it, cached for a few minutes. */
@@ -312,6 +366,7 @@ export class MetricsPoller {
       this.syncConcurrency();
     }
     this.inFlight.delete(hostId);
+    this.sampledFor.delete(hostId);
     if (clearData) {
       this.metrics.delete(hostId);
       this.state.hostCache.invalidate(hostId);
@@ -359,6 +414,7 @@ export class MetricsPoller {
           await this.state.metricsLimiter.run(() => this.poll(host));
         } finally {
           this.inFlight.delete(host.id);
+          this.pollForNeeds(host.id);
         }
       })
       .catch((error) => {
@@ -381,12 +437,14 @@ export class MetricsPoller {
           hostId: host.id,
         });
       })
-      .finally(() => this.inFlight.delete(host.id));
+      .finally(() => {
+        this.inFlight.delete(host.id);
+        this.pollForNeeds(host.id);
+      });
   }
 
   private clearSnapshot(hostId: number): void {
     this.metrics.delete(hostId);
-    this.state.metricsCache.delete(hostId);
     this.state.rateSamples.clear(hostId);
     this.state.backoff.reset(hostId);
   }
@@ -408,8 +466,13 @@ export class MetricsPoller {
     const settings = await this.settingsFor(host.id);
     if (!settings.metricsEnabled) return;
 
+    const needs = this.needsFor(host.id);
+    // Set before the poll, so one that fails is not repeated right away.
+    this.sampledFor.set(host.id, needs);
+    await this.loadUpdates(host.id);
+
     try {
-      const metrics = await collectMetrics(this.deps, host, settings);
+      const metrics = await collectMetrics(this.deps, host, settings, needs);
       this.metrics.set(host.id, { data: metrics, timestamp: Date.now() });
       this.ctx.hosts.status.reportLogin(host.id, { ok: true });
       this.setCollectionState(host, "collecting");
@@ -421,6 +484,12 @@ export class MetricsPoller {
       } satisfies SnapshotPayload);
       state.backoff.reset(host.id);
       state.authFailures.reset(host.id);
+      await this.keepUpdates(host.id, metrics.updates);
+      if (state.facts.updatesWaiting(host.id, needs)) {
+        this.ctx.schedule.after(UPDATE_CHECK_DELAY_MS, () => {
+          if (this.polled.has(host.id)) this.schedulePoll(host);
+        });
+      }
     } catch (error) {
       const hostKeyChanged = isHostKeyVerificationError(error);
       const message = error instanceof Error ? error.message : "";
@@ -464,6 +533,25 @@ export class MetricsPoller {
         });
       }
     }
+  }
+
+  /** Uses the saved update check until it is too old. */
+  private async loadUpdates(hostId: number): Promise<void> {
+    const facts = this.state.facts.get(hostId);
+    if (facts.values.updates) return;
+    const saved = (await this.deps.updates.all()).get(hostId);
+    if (!saved) return;
+    facts.values.updates = saved;
+    facts.at.updates = Date.parse(saved.checkedAt) || 0;
+  }
+
+  private async keepUpdates(
+    hostId: number,
+    status: UpdateStatus | undefined,
+  ): Promise<void> {
+    const updates = this.deps.updates;
+    if (status && (await updates.all()).get(hostId) !== status)
+      await updates.set(hostId, status);
   }
 
   private setCollectionState(host: MetricsHost, next: CollectionState): void {

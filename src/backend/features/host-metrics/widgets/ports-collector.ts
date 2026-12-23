@@ -1,5 +1,3 @@
-import { execCommand } from "../../../hosts/commands.js";
-import type { Client } from "ssh2";
 import type {
   PortsMetrics,
   ListeningPort,
@@ -113,42 +111,15 @@ function parseNetstatOutput(output: string): ListeningPort[] {
   return ports;
 }
 
-export async function collectPortsMetrics(
-  client: Client,
-): Promise<PortsMetrics> {
-  try {
-    const ssResult = await execCommand(client, "ss -tulnp 2>/dev/null", 15000);
-
-    if (ssResult.stdout && ssResult.stdout.includes("Local")) {
-      const ports = parseSsOutput(ssResult.stdout);
-      return {
-        source: "ss",
-        ports: ports.sort((a, b) => a.localPort - b.localPort),
-      };
-    }
-
-    const netstatResult = await execCommand(
-      client,
-      "netstat -tulnp 2>/dev/null",
-      15000,
-    );
-
-    if (netstatResult.stdout && netstatResult.stdout.includes("Local")) {
-      const ports = parseNetstatOutput(netstatResult.stdout);
-      return {
-        source: "netstat",
-        ports: ports.sort((a, b) => a.localPort - b.localPort),
-      };
-    }
-
+/** The ports of a sample's SS section, or NETSTAT on hosts without ss. */
+export function readPorts(text: Record<string, string>): PortsMetrics {
+  const byPort = (ports: ListeningPort[]) =>
+    ports.sort((a, b) => a.localPort - b.localPort);
+  if (text.SS) return { source: "ss", ports: byPort(parseSsOutput(text.SS)) };
+  if (text.NETSTAT?.includes("Local"))
     return {
-      source: "none",
-      ports: [],
+      source: "netstat",
+      ports: byPort(parseNetstatOutput(text.NETSTAT)),
     };
-  } catch {
-    return {
-      source: "none",
-      ports: [],
-    };
-  }
+  return { source: "none", ports: [] };
 }
