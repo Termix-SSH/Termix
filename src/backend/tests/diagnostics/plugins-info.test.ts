@@ -52,7 +52,7 @@ vi.mock("../../plugins/index.js", () => ({
 vi.mock("../../plugins/sandbox/supervisor.js", () => ({
   getSandboxSupervisor: () => ({ status: () => [] }),
 }));
-vi.mock("../../plugins/loader.js", () => ({
+vi.mock("../../plugins/install-checks.js", () => ({
   isRetiredLookRecord: (_id: string, manifest: { capabilities?: string[] }) =>
     Boolean(manifest.capabilities?.includes("ui:layout")),
 }));

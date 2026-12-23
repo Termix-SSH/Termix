@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { sql } from "drizzle-orm";
 import type { LoadedPlugin } from "../../plugins/loader.js";
-import { isRetiredLookRecord } from "../../plugins/loader.js";
+import { isRetiredLookRecord } from "../../plugins/install-checks.js";
 import { isBuiltInFeatureId } from "../../features/list.js";
 import { getPluginDataDir } from "../../plugins/paths.js";
 import { resolveDatabaseDialect } from "../../database/db/dialect.js";

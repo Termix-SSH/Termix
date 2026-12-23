@@ -8,7 +8,7 @@ import {
   createCurrentPluginRepository,
 } from "../../database/repositories/factory.js";
 import { getPluginRuntime } from "../index.js";
-import { isRetiredLookRecord } from "../loader.js";
+import { isRetiredLookRecord } from "../install-checks.js";
 import {
   isLegacyPluginApi,
   resolvePluginDesktopMode,
