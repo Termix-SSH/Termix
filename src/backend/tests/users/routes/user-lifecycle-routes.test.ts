@@ -80,7 +80,7 @@ vi.mock("../../../auth/admin-holds.js", () => ({
   getHoldSettings: async () => ({ active: false, minutes: 0 }),
   createHold: async () => ({}),
 }));
-vi.mock("../../../users/routes/user-admin-routes.js", () => ({
+vi.mock("../../../users/admin-role.js", () => ({
   promoteToAdmin: async (_actor: string, id: string) => {
     state.promoted.push(id);
   },
