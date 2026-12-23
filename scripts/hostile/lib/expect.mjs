@@ -489,7 +489,7 @@ export const IN_PROCESS = {
   },
   "scan.hidden-target": {
     file: "src/backend/tests/hosts/scan/targets.test.ts",
-    test: "refuses %s",
+    test: "refuses ranges that hide a blocked address",
   },
   "scan.metadata-inside-range": {
     file: "src/backend/tests/hosts/scan/targets.test.ts",

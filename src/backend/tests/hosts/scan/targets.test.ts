@@ -68,6 +68,12 @@ describe("scan ranges", () => {
     expect(code(() => rangeAddresses(range, false))).toBe(expected);
   });
 
+  it("refuses ranges that hide a blocked address", () => {
+    for (const range of ["::ffff:127.0.0.1", "10.0.0.0/8", "localhost"]) {
+      expect(code(() => rangeAddresses(range, true))).not.toBeNull();
+    }
+  });
+
   it("allows public ranges with the setting, never the blocked ones", () => {
     expect(rangeAddresses("203.0.113.7", true)).toEqual(["203.0.113.7"]);
     for (const range of ["127.0.0.1", "169.254.1.1", "100.100.100.200"]) {
