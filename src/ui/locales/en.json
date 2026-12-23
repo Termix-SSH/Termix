@@ -3210,6 +3210,10 @@
           "alertOnOffline": {
             "label": "Alert when a host goes offline",
             "description": "Send the host's owner an alert when a checked host stops answering and when it is back."
+          },
+          "historyDays": {
+            "label": "Keep online history (days)",
+            "description": "How long outages and pauses are kept for each host. From 1 to 365."
           }
         }
       },

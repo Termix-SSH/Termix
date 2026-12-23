@@ -5,6 +5,7 @@ import {
   desc,
   eq,
   getTableName,
+  gt,
   gte,
   lt,
   lte,
@@ -486,6 +487,61 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
           ),
         )
         .orderBy(asc(history.ts));
+    },
+
+    /** The next `limit` samples after `after`, for the CSV export. */
+    async pageSamples(
+      hostId: number,
+      fromTs: string,
+      toTs: string,
+      after: string,
+      limit: number,
+    ): Promise<MetricsHistoryRow[]> {
+      return db
+        .client()
+        .select({
+          ts: history.ts,
+          cpuPercent: history.cpuPercent,
+          memPercent: history.memPercent,
+          swapPercent: history.swapPercent,
+          diskPercent: history.diskPercent,
+          netRxBytes: history.netRxBytes,
+          netTxBytes: history.netTxBytes,
+        })
+        .from(history)
+        .where(
+          and(
+            eq(history.hostId, hostId),
+            gte(history.ts, fromTs),
+            lte(history.ts, toTs),
+            gt(history.ts, after),
+          ),
+        )
+        .orderBy(asc(history.ts))
+        .limit(limit);
+    },
+
+    /** One column over a range, which is all a comparison reads. */
+    async listValues(
+      hostId: number,
+      column: Exclude<keyof MetricsHistoryRow, "ts">,
+      fromTs: string,
+      toTs: string,
+    ): Promise<Array<{ ts: string; value: number | null }>> {
+      return db
+        .client()
+        .select({ ts: history.ts, value: history[column] })
+        .from(history)
+        .where(
+          and(
+            eq(history.hostId, hostId),
+            gte(history.ts, fromTs),
+            lte(history.ts, toTs),
+          ),
+        )
+        .orderBy(asc(history.ts)) as Promise<
+        Array<{ ts: string; value: number | null }>
+      >;
     },
   };
 }

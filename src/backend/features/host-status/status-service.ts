@@ -72,6 +72,10 @@ export interface HostStatusDeps {
   writeInterval: (seconds: number) => Promise<void>;
   globalInterval: () => number;
   emit: (payload: HostStatusPayload) => void;
+  /** Every reading of a polled host, for online history. */
+  record?: (hostId: number, state: HostStatus | "paused") => void;
+  /** Whose hosts are polled, so polling goes on after a restart. */
+  remember?: (userId: string, hostIds: number[] | null) => void;
   warn: (message: string, error?: unknown) => void;
   /** Pause before a failed ping is tried again. */
   retryDelayMs?: number;
@@ -146,6 +150,20 @@ export class HostStatusService implements PluginHostStatusProvider {
     }
     if (started.length > 0) await this.waitFor(started);
     return this.store;
+  }
+
+  /**
+   * Picks up after a restart where the last run left off, so history and
+   * alerts don't wait for somebody to open the app.
+   */
+  async resume(saved: Record<string, number[] | null>): Promise<void> {
+    for (const [userId, hostIds] of Object.entries(saved)) {
+      try {
+        await this.statusesFor(userId, hostIds);
+      } catch (error) {
+        this.deps.warn(`Could not resume status checks for ${userId}`, error);
+      }
+    }
   }
 
   /** Drops every timer for a user's hosts and starts them again. */
@@ -233,6 +251,7 @@ export class HostStatusService implements PluginHostStatusProvider {
     for (const target of targets) {
       if (!this.polled.has(target.id)) this.track(started, target);
     }
+    this.deps.remember?.(userId, null);
   }
 
   private async reconcile(
@@ -245,6 +264,9 @@ export class HostStatusService implements PluginHostStatusProvider {
       if (!allowed.has(target.id)) {
         // Only the owner's request stops a host; a shared one is not theirs.
         if (target.ownerUserId === userId) {
+          if (this.polled.has(target.id)) {
+            this.deps.record?.(target.id, "paused");
+          }
           this.stopPolling(target.id);
           this.store.delete(target.id);
         }
@@ -252,6 +274,7 @@ export class HostStatusService implements PluginHostStatusProvider {
       }
       if (!this.polled.has(target.id)) this.track(started, target);
     }
+    this.deps.remember?.(userId, [...allowed]);
   }
 
   private async reload(hostId: number, userId?: string): Promise<void> {
@@ -299,6 +322,7 @@ export class HostStatusService implements PluginHostStatusProvider {
     this.stopPolling(target.id);
     this.owners.set(target.id, target.ownerUserId);
     if (!target.statusCheckEnabled) {
+      this.deps.record?.(target.id, "paused");
       this.store.delete(target.id);
       return undefined;
     }
@@ -369,6 +393,7 @@ export class HostStatusService implements PluginHostStatusProvider {
     let reachable = await this.pingOnce(target);
     if (reachable === null) {
       // No session and no safe port: say nothing rather than offline.
+      this.deps.record?.(target.id, "paused");
       this.store.delete(target.id);
       return;
     }
@@ -392,6 +417,9 @@ export class HostStatusService implements PluginHostStatusProvider {
       lastChecked: new Date().toISOString(),
     };
     this.store.set(hostId, next);
+    if (this.polled.has(hostId)) {
+      this.deps.record?.(hostId, next.status as HostStatus);
+    }
     if (previous === next.status) return;
     const ownerUserId = this.owners.get(hostId);
     if (!ownerUserId) return;

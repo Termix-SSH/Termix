@@ -22,6 +22,7 @@ import { migrations as homepageMigrations } from "./homepage/migrations.js";
 import { manifest as hostMetrics } from "./host-metrics/manifest.js";
 import { migrations as hostMetricsMigrations } from "./host-metrics/migrations.js";
 import { manifest as hostStatus } from "./host-status/manifest.js";
+import { migrations as hostStatusMigrations } from "./host-status/migrations.js";
 import { manifest as importExport } from "./import-export/manifest.js";
 import { manifest as ldap } from "./ldap/manifest.js";
 import { migrations as ldapMigrations } from "./ldap/migrations.js";
@@ -121,6 +122,7 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
   },
   {
     manifest: hostStatus,
+    migrations: hostStatusMigrations,
     load: () => import("./host-status/index.js"),
   },
   {

@@ -27,6 +27,8 @@ export interface TestServer {
     // Route bodies vary per test; asserting on them is the point.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ) => Promise<{ status: number; body: any }>;
+  /** A route that answers with a file rather than JSON. */
+  text: (path: string) => Promise<{ status: number; text: string }>;
   close: () => Promise<void>;
 }
 
@@ -126,6 +128,12 @@ export async function startServer(
       });
       const text = await response.text();
       return { status: response.status, body: text ? JSON.parse(text) : null };
+    },
+    async text(path) {
+      const response = await fetch(`http://127.0.0.1:${port}${path}`, {
+        headers: { "x-test-user": "user-1" },
+      });
+      return { status: response.status, text: await response.text() };
     },
     async close() {
       for (const dispose of mock.disposals.reverse()) await dispose();

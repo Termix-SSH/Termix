@@ -1,10 +1,10 @@
 import { actorOr401 } from "../shared/requests.js";
-import type {
-  NextFunction,
-  Request,
-  RequestHandler,
-  Response,
-  Router,
+import {
+  type NextFunction,
+  type Request,
+  type RequestHandler,
+  type Response,
+  type Router,
 } from "express";
 import type { PluginHostShareLevel } from "../../plugins/sdk/backend.js";
 import {
@@ -38,6 +38,7 @@ import { sqlTimestamp, type HostMetricsRepository } from "./repository.js";
 import { sessionKey, type MetricsSessions } from "./sessions.js";
 import { MANAGER_CONNECTION, sudoPasswordOf } from "./helpers.js";
 import { registerLayoutTemplateRoutes } from "./layout-templates.js";
+import { registerHistoryExportRoutes } from "./history-export.js";
 import { registerTransferRoutes } from "./transfer.js";
 import type { MetricsNeeds } from "./widgets/facts.js";
 import type { SavedUpdates } from "./widgets/updates.js";
@@ -134,6 +135,9 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     }
     res.json(out);
   });
+
+  // before /metrics/:id, which would take "compare" as a host
+  registerHistoryExportRoutes(router, { ctx, repository, log });
 
   /**
    * @openapi

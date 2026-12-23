@@ -298,6 +298,15 @@ export async function startFeature(
     logs.push({ level, message });
   };
 
+  const kv = new Map<string, unknown>();
+  const events = new Map<string, Set<(payload: unknown) => void>>();
+  const later = (timer: ReturnType<typeof setTimeout>) => {
+    timer.unref?.();
+    const stop = () => clearTimeout(timer);
+    disposers.push(stop);
+    return stop;
+  };
+
   const fakes: Partial<FeatureContext> = {
     log: {
       debug: log("debug"),
@@ -367,6 +376,27 @@ export async function startFeature(
       has: async (userId, permission) =>
         !!userId && permissions.has(permission),
     },
+    kv: {
+      get: async (key) => kv.get(key) ?? null,
+      set: async (key, value) => {
+        kv.set(key, value);
+      },
+    } as Partial<FeatureContext["kv"]> as FeatureContext["kv"],
+    events: {
+      emit: (topic, payload) => {
+        for (const listener of events.get(topic) ?? []) listener(payload);
+      },
+      on: (topic, listener) => {
+        const set = events.get(topic) ?? new Set();
+        set.add(listener);
+        events.set(topic, set);
+        return () => set.delete(listener);
+      },
+    },
+    schedule: {
+      every: (ms, run) => later(setInterval(() => void run(), ms)),
+      after: (ms, run) => later(setTimeout(() => void run(), ms)),
+    } as Partial<FeatureContext["schedule"]> as FeatureContext["schedule"],
   };
 
   // Core modules are loaded here: test files swap parts of them with the mocks

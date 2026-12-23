@@ -1,5 +1,8 @@
 import type { PluginAuditEntry } from "../../plugins/sdk/backend.js";
 import type { AuditLogFilters } from "../../database/repositories/audit-log-repository.js";
+import { escapeCsvField } from "../../utils/csv.js";
+
+export { escapeCsvField };
 
 export type ExportFormat = "csv" | "ndjson";
 
@@ -21,22 +24,6 @@ const COLUMNS = [
   "prevHash",
   "hash",
 ] as const satisfies ReadonlyArray<keyof PluginAuditEntry>;
-
-/**
- * RFC 4180 field escaping.
- *
- * A field starting with =, +, - or @ is a formula to spreadsheet software,
- * so an entry with an attacker chosen resource name could run on open. A
- * leading single quote stops that and keeps the value readable.
- */
-export function escapeCsvField(value: unknown): string {
-  if (value === null || value === undefined) return "";
-  let text = String(value);
-  // Spaces in front do not stop some of them from reading a formula.
-  if (/^\s*[=+\-@]|^[\t\r\n]/.test(text)) text = `'${text}`;
-  if (/[",\n\r]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
-  return text;
-}
 
 export function csvHeader(): string {
   return `${COLUMNS.join(",")}\n`;

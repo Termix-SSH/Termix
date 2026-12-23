@@ -471,10 +471,13 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
         "724eb38c19e7a8f8113143908a314375831cad4fec006119388290939f47ce96",
     },
   },
+  // Had no tables as a plugin.
+  "host-status": { sqlite: {}, postgres: {}, mysql: {} },
 };
 
 /** Migrations core added after the plugin's last release, run once on upgrade. */
 const ADDED_IN_CORE: Record<string, string[]> = {
+  "host-status": ["0001_status_changes"],
   "session-recording": ["0003_keep_without_host"],
   "session-sharing": ["0002_link_password"],
   vault: ["0003_certificate_authorities"],

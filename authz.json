@@ -736,6 +736,30 @@
     "GET /plugin-api/host-status": {
       "access": "user"
     },
+    "GET /plugin-api/host-status/history": {
+      "access": "user",
+      "note": "Online percent; hosts the caller cannot connect to are left out"
+    },
+    "GET /plugin-api/host-status/history/:id": {
+      "access": "user",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
+    "GET /plugin-api/host-status/history/:id/csv": {
+      "access": "user",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "id": "host"
+      }
+    },
     "POST /plugin-api/host-status/refresh": {
       "access": "user"
     },
@@ -3930,6 +3954,11 @@
         "id": "host"
       }
     },
+    "GET /plugin-api/host-metrics/metrics/compare": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "note": "Hosts the caller cannot connect to are left out"
+    },
     "POST /plugin-api/host-metrics/metrics/connect-totp": {
       "access": "user",
       "permission": "host-metrics.use"
@@ -3937,6 +3966,17 @@
     "POST /plugin-api/host-metrics/metrics/heartbeat": {
       "access": "user",
       "permission": "host-metrics.use"
+    },
+    "GET /plugin-api/host-metrics/metrics/export/:id": {
+      "access": "user",
+      "permission": "host-metrics.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "params": {
+        "id": "host"
+      }
     },
     "GET /plugin-api/host-metrics/metrics/history/:id": {
       "access": "user",
