@@ -52,7 +52,7 @@ function sweep(now: number): void {
   }
 }
 
-function createViewGrant(input: {
+export function createViewGrant(input: {
   pluginId: string;
   userId: string;
   sessionId?: string;
