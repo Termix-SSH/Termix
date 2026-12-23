@@ -1,4 +1,6 @@
 import type { Request, Response, Router } from "express";
+import { openListener, tunnelListener } from "./listener.js";
+import { guessScheme } from "./web-probe.js";
 import {
   CONNECTION_STATES,
   type TunnelConnectRequest,
@@ -185,6 +187,44 @@ export function registerTunnelRoutes(
 
   /**
    * @openapi
+   * /plugin-api/tunnels/web-target:
+   *   post:
+   *     summary: Ask whether a tunnel serves web pages
+   *     description: For a connected forward, sends a short greeting to its listening port to tell https from http.
+   *     tags:
+   *       - Tunnels
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               tunnelName:
+   *                 type: string
+   *     responses:
+   *       200:
+   *         description: The scheme, or null when it is not a web port or is not connected.
+   *       404:
+   *         description: No such tunnel, or the caller cannot see it.
+   */
+  router.post("/web-target", async (req: Request, res: Response) => {
+    const tunnelName = (req.body ?? {}).tunnelName;
+    if (
+      !isNonEmptyString(tunnelName) ||
+      !(await manager.canAccessTunnel(actor(ctx), tunnelName))
+    ) {
+      return res.status(404).json({ error: "Tunnel not found" });
+    }
+    const listener = tunnelListener(manager, tunnelName);
+    const scheme = listener
+      ? await guessScheme(openListener(manager, tunnelName, listener))
+      : null;
+    res.json({ scheme });
+  });
+
+  /**
+   * @openapi
    * /plugin-api/tunnels/connect:
    *   post:
    *     summary: Connect a tunnel
@@ -212,6 +252,12 @@ export function registerTunnelRoutes(
    *                 type: integer
    *               endpointPort:
    *                 type: integer
+   *               listenSocket:
+   *                 type: string
+   *                 description: A socket path on the SSH host to listen on.
+   *               targetSocket:
+   *                 type: string
+   *                 description: A socket path on the SSH host to send to.
    *     responses:
    *       200:
    *         description: Connection request received.

@@ -350,7 +350,7 @@ export default function HexView({
           <Input
             aria-label={t("fileManager.hex.offset")}
             placeholder={t("fileManager.hex.offset")}
-            className="w-32 font-mono"
+            className="w-short-field font-mono"
             value={goTo}
             onChange={(event) => setGoTo(event.target.value)}
           />
@@ -369,7 +369,7 @@ export default function HexView({
           <Input
             aria-label={t("fileManager.hex.find")}
             placeholder={mode === "hex" ? "de ad be ef" : ""}
-            className="w-40 font-mono"
+            className="w-short-field font-mono"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />

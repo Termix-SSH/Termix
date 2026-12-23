@@ -181,6 +181,24 @@ export async function registerC2SLocal(
 
   /**
    * @openapi
+   * /plugin-api/tunnels/c2s-local/web-target:
+   *   post:
+   *     summary: Ask whether a client tunnel serves web pages
+   *     description: Desktop app only. Tells https from http on a running tunnel's port on this computer.
+   *     tags:
+   *       - Tunnels
+   *     responses:
+   *       200:
+   *         description: The scheme, or null.
+   */
+  router.post("/c2s-local/web-target", async (req: Request, res: Response) => {
+    res.json({
+      scheme: await runtime.webScheme(String(req.body?.tunnelName ?? "")),
+    });
+  });
+
+  /**
+   * @openapi
    * /plugin-api/tunnels/c2s-local/preset-default-name:
    *   get:
    *     summary: Suggest a preset name

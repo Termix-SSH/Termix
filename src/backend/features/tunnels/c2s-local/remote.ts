@@ -12,10 +12,13 @@ import {
 } from "./addresses.js";
 import type { Runtime, StartResult, TunnelStatus } from "./runtime.js";
 import {
-  checkTcpConnection,
+  checkConnection,
   sendRemoteMessage,
   writeRemoteChunk,
+  type LocalTarget,
 } from "./streams.js";
+import { assertSocketsSupported } from "./socket-path.js";
+import { isSocketPath, socketOf } from "../../../../types/tunnels/sockets.js";
 
 /** What a remote tunnel needs from the runtime that owns it. */
 export interface RemoteContext {
@@ -39,24 +42,46 @@ export async function startRemote(
   const tunnelConfig = normalizeAddresses(tunnel);
   const localHost = localAddress(tunnelConfig);
   const remoteHost = remoteAddress(tunnelConfig);
+  const localSocket = socketOf(tunnel.targetSocket);
+  const hostSocket = socketOf(tunnel.listenSocket);
   const localPort = Number(tunnel.endpointPort);
-  const remotePort = Number(tunnel.sourcePort);
+  const remotePort = hostSocket ? 0 : Number(tunnel.sourcePort);
 
   if (!tunnel.sourceHostId) {
     return { success: false, error: "Endpoint SSH host is required" };
   }
-  if (!Number.isInteger(remotePort) || remotePort < 1 || remotePort > 65535) {
+  if (
+    !hostSocket &&
+    (!Number.isInteger(remotePort) || remotePort < 1 || remotePort > 65535)
+  ) {
     return { success: false, error: "Invalid remote port" };
   }
-  if (!Number.isInteger(localPort) || localPort < 1 || localPort > 65535) {
+  if (localSocket) {
+    try {
+      assertSocketsSupported();
+    } catch (error) {
+      return { success: false, error: (error as Error).message };
+    }
+    if (!isSocketPath(localSocket)) {
+      return { success: false, error: "Invalid local socket path" };
+    }
+  } else if (
+    !Number.isInteger(localPort) ||
+    localPort < 1 ||
+    localPort > 65535
+  ) {
     return { success: false, error: "Invalid local port" };
   }
 
-  const localTarget = await checkTcpConnection(localHost, localPort);
+  const target: LocalTarget = localSocket
+    ? { path: localSocket }
+    : { host: localHost, port: localPort };
+  const targetName = localSocket ?? `${localHost}:${localPort}`;
+  const localTarget = await checkConnection(target);
   if (!localTarget.success) {
     return {
       success: false,
-      error: `Local target ${localHost}:${localPort} is not reachable: ${localTarget.error}`,
+      error: `Local target ${targetName} is not reachable: ${localTarget.error}`,
     };
   }
 
@@ -66,12 +91,12 @@ export async function startRemote(
     if (
       runtime.mode === "remote" &&
       runtime.sourceHostId === Number(tunnel.sourceHostId) &&
-      runtime.remoteAddress === remoteHost &&
+      runtime.remoteAddress === (hostSocket ?? remoteHost) &&
       runtime.sourcePort === remotePort
     ) {
       return {
         success: false,
-        error: `Another client remote tunnel already uses ${remoteHost}:${remotePort} on this endpoint`,
+        error: `Another client remote tunnel already uses ${hostSocket ?? `${remoteHost}:${remotePort}`} on this endpoint`,
       };
     }
   }
@@ -99,7 +124,8 @@ export async function startRemote(
     sourceHostId: Number(tunnel.sourceHostId),
     sourcePort: remotePort,
     bindHost: localHost,
-    remoteAddress: remoteHost,
+    targetPort: localSocket ? undefined : localPort,
+    remoteAddress: hostSocket ?? remoteHost,
     status: { connected: false, status: "CONNECTING" },
     close: cleanup,
   });
@@ -123,8 +149,7 @@ export async function startRemote(
         url,
         remoteHost,
         remotePort,
-        localHost,
-        localPort,
+        localTarget: targetName,
       });
       ws.send(
         JSON.stringify({
@@ -177,16 +202,12 @@ export async function startRemote(
 
       if (message.type === "connection" && message.streamId) {
         const streamId = message.streamId;
-        const socket = netImpl.createConnection(
-          { host: localHost, port: localPort },
-          () => {
-            log(`[c2s] remote stream ${streamId} connected`, {
-              name,
-              localHost,
-              localPort,
-            });
-          },
-        );
+        const socket = netImpl.createConnection(target, () => {
+          log(`[c2s] remote stream ${streamId} connected`, {
+            name,
+            target: targetName,
+          });
+        });
         sockets.set(streamId, socket);
         socket.on("data", (chunk) => {
           sendRemoteMessage(

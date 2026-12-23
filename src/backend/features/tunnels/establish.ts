@@ -6,9 +6,13 @@ import type { TunnelRuntime } from "./manager.js";
 import type { TunnelConfig } from "./types.js";
 import {
   bindForwardIn,
+  bindSocketIn,
   forwardOut,
+  forwardOutSocket,
+  onSocketConnection,
   pipeTunnelStreams,
   unbindForwardIn,
+  unbindSocketIn,
 } from "./ssh-primitives.js";
 import { handleSocks5Connect } from "./socks5-relay.js";
 import {
@@ -81,6 +85,42 @@ export function createEstablisher({
     const targetHost = directTargetHost(config);
     const targetPort = config.endpointPort;
 
+    // The other end of a direct tunnel is this server, whose sockets no
+    // tunnel may touch. Every way of starting a tunnel passes here.
+    const serverSocket =
+      mode === "remote" ? config.targetSocket : config.listenSocket;
+    if (serverSocket) {
+      throw new Error("A socket can only be on an SSH host");
+    }
+
+    if (mode === "remote" && config.listenSocket) {
+      const path = config.listenSocket;
+      await bindSocketIn(sourceClient, path);
+      const sockets = new Set<Socket>();
+      const off = onSocketConnection(sourceClient, path, (accept) => {
+        const inbound = accept();
+        const local = new Socket();
+        sockets.add(local);
+        local.connect(targetPort, bindHost, () => {
+          pipeTunnelStreams(inbound, Promise.resolve(local), name, log);
+        });
+        local.on("error", () => inbound.destroy());
+        local.on("close", () => sockets.delete(local));
+      });
+      return {
+        sourceClient,
+        bindHost: path,
+        bindPort: 0,
+        close: () => {
+          off();
+          unbindSocketIn(sourceClient, path, log);
+          for (const socket of sockets) socket.destroy();
+          sockets.clear();
+          source.dispose();
+        },
+      };
+    }
+
     if (mode === "remote") {
       const remoteBindPort = await bindForwardIn(
         sourceClient,
@@ -146,7 +186,10 @@ export function createEstablisher({
           return;
         }
 
-        forwardOut(sourceClient, targetHost, targetPort)
+        (config.targetSocket
+          ? forwardOutSocket(sourceClient, config.targetSocket)
+          : forwardOut(sourceClient, targetHost, targetPort)
+        )
           .then((outbound) =>
             pipeTunnelStreams(socket, Promise.resolve(outbound), name, log),
           )
@@ -247,23 +290,12 @@ export function createEstablisher({
     const targetPort =
       mode === "remote" ? config.sourcePort : config.endpointPort;
 
-    let actualPort: number;
-    try {
-      actualPort = await bindForwardIn(bindClient, bindHost, bindPort);
-    } catch (error) {
-      endpoint.dispose();
-      throw error;
-    }
-
-    const onTcp = (
-      info: { destPort: number },
-      accept: () => ClientChannel,
-      reject: () => void,
-    ) => {
-      if (info.destPort !== actualPort) {
-        reject();
-        return;
-      }
+    const { listenSocket, targetSocket } = config;
+    const outbound = () =>
+      targetSocket
+        ? forwardOutSocket(outboundClient, targetSocket)
+        : forwardOut(outboundClient, targetHost, targetPort);
+    const take = (accept: () => ClientChannel) => {
       const inbound = accept();
       if (mode === "dynamic") {
         handleSocks5Connect(
@@ -274,14 +306,39 @@ export function createEstablisher({
         );
         return;
       }
-      pipeTunnelStreams(
-        inbound,
-        forwardOut(outboundClient, targetHost, targetPort),
-        name,
-        log,
-      );
+      pipeTunnelStreams(inbound, outbound(), name, log);
     };
-    bindClient.on("tcp connection", onTcp);
+
+    let actualPort = 0;
+    let stopListening: () => void;
+    try {
+      if (listenSocket) {
+        await bindSocketIn(bindClient, listenSocket);
+        const off = onSocketConnection(bindClient, listenSocket, take);
+        stopListening = () => {
+          off();
+          unbindSocketIn(bindClient, listenSocket, log);
+        };
+      } else {
+        actualPort = await bindForwardIn(bindClient, bindHost, bindPort);
+        const onTcp = (
+          info: { destPort: number },
+          accept: () => ClientChannel,
+          reject: () => void,
+        ) => {
+          if (info.destPort !== actualPort) reject();
+          else take(accept);
+        };
+        bindClient.on("tcp connection", onTcp);
+        stopListening = () => {
+          bindClient.off("tcp connection", onTcp);
+          unbindForwardIn(bindClient, bindHost, actualPort, log);
+        };
+      }
+    } catch (error) {
+      endpoint.dispose();
+      throw error;
+    }
 
     // Losing the endpoint leg makes the tunnel useless, so let the source
     // close too and the usual disconnect handling take it from there.
@@ -292,17 +349,16 @@ export function createEstablisher({
     });
 
     log.info(
-      `Tunnel ${name} bound ${bindHost}:${actualPort} (${mode}) to ${targetHost}:${targetPort}`,
+      `Tunnel ${name} bound ${listenSocket ?? `${bindHost}:${actualPort}`} (${mode}) to ${targetSocket ?? `${targetHost}:${targetPort}`}`,
     );
 
     return {
       sourceClient,
       endpointClient,
-      bindHost,
+      bindHost: listenSocket ?? bindHost,
       bindPort: actualPort,
       close: () => {
-        bindClient.off("tcp connection", onTcp);
-        unbindForwardIn(bindClient, bindHost, actualPort, log);
+        stopListening();
         endpoint.dispose();
         source.dispose();
       },

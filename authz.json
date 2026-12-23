@@ -3801,6 +3801,12 @@
       "unlisted": "Not served on a server (desktop app only)",
       "skip": "desktop only"
     },
+    "POST /plugin-api/tunnels/c2s-local/web-target": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
     "POST /plugin-api/tunnels/cancel": {
       "access": "user",
       "permission": "tunnels.use",
@@ -3943,6 +3949,18 @@
       ],
       "refuseReply": "Access denied",
       "note": "Permission and host access are checked on the first message"
+    },
+    "POST /plugin-api/tunnels/web-target": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "body": {
+        "tunnelName": "web:{{host}}:authz"
+      },
+      "note": "A tunnel the caller cannot see answers not found"
     },
     "GET /plugin-api/tunnels/x11/apps": {
       "access": "user",

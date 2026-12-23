@@ -32,7 +32,7 @@ import {
   type PageProblem,
 } from "./frame-messages";
 import { NativePage, type NativePageHandle } from "./NativePage";
-import { openPage, pagesOf } from "./pages";
+import { openPage, pagesOf, tunnelEndpoint, type TunnelPage } from "./pages";
 import { SignInDialog } from "./SignInDialog";
 
 type Session =
@@ -63,6 +63,8 @@ const HOST_KEY: Record<string, string> = {
 interface WebPageTabProps {
   host: PluginHostRecord;
   endpointId?: string;
+  /** A running tunnel to show, in place of a saved page. */
+  tunnel?: TunnelPage;
   isVisible?: boolean;
   /** Already in a window of its own. */
   standalone?: boolean;
@@ -71,12 +73,22 @@ interface WebPageTabProps {
 }
 
 /** One web page of a host, or the list to pick one from. */
-export function WebPageTab({ endpointId, ...props }: WebPageTabProps) {
+export function WebPageTab({ endpointId, tunnel, ...props }: WebPageTabProps) {
   const { t } = useTranslation();
   const tabs = useTabs();
   const pages = pagesOf(props.host);
   const page = pages.find((entry) => entry.id === endpointId);
 
+  if (tunnel) {
+    return (
+      <OpenPage
+        key={tunnel.name}
+        page={tunnelEndpoint(tunnel)}
+        tunnel={tunnel}
+        {...props}
+      />
+    );
+  }
   if (page) return <OpenPage key={page.id} page={page} {...props} />;
   if (endpointId || pages.length === 0) {
     return (
@@ -118,6 +130,7 @@ function OpenPage({
   standalone = false,
   tabId,
   onEditHost,
+  tunnel,
 }: Omit<WebPageTabProps, "endpointId"> & { page: WebEndpoint }) {
   const { t } = useTranslation();
   const tabs = useTabs();
@@ -141,7 +154,8 @@ function OpenPage({
   const run = useRef(0);
 
   const hostName = host.name || host.ip;
-  const address = `${page.scheme}://${host.ip}:${page.port}`;
+  // A tunnel's port is on the listening machine, not at the host's address.
+  const address = `${page.scheme}://${tunnel ? "localhost" : host.ip}:${page.port}`;
 
   const load = useCallback((path: string) => {
     asked.current = true;
@@ -157,7 +171,12 @@ function OpenPage({
       setAsking(null);
       setNotice(null);
       try {
-        const opened = await launchPage(host, page.id, options.trust);
+        const opened = await launchPage(
+          host,
+          page.id,
+          options.trust,
+          tunnel?.scheme,
+        );
         if (current !== run.current) return;
         const path =
           options.path ?? (opened.mode === "page" ? opened.start : "/");
@@ -179,7 +198,7 @@ function OpenPage({
         });
       }
     },
-    [host, page.id, load],
+    [host, page.id, tunnel?.scheme, load],
   );
 
   // An edited address opens anew. A renamed host or page doesn't.
@@ -377,6 +396,7 @@ function OpenPage({
         aria-label={t("tab.controls")}
         end={
           !standalone &&
+          !tunnel &&
           stuck !== "sameSite" && (
             <IconButton
               label={t("tab.openWindow")}

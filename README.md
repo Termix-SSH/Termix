@@ -98,7 +98,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - Web pages of your hosts, like a router, NAS or iDRAC, in a tab through SSH
 - Serial console to routers, switches and boards plugged into your computer
 - Docker and Podman: new and updated containers, images, volumes, networks and stacks
-- SSH tunnels, host stats and online status
+- SSH tunnels for ports and Unix sockets, host stats and online status
 - Alerts by email, chat, webhook or phone push, with maintenance windows, quiet hours, repeats until read and daily or weekly summaries
 - Online history per host, CSV export and charts that compare hosts
 - Wake-on-LAN from a host's menu or before connecting, also through another host

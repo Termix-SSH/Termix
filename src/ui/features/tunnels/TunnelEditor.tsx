@@ -17,12 +17,13 @@ import {
   draftFrom,
   draftProblem,
   newDraft,
+  LOCAL_SOCKET_FOLDER,
   NO_HOST,
+  socketEnds,
   tunnelFrom,
   type TunnelDraft,
 } from "./tunnel-draft";
 import {
-  isValidPort,
   tunnelEnds,
   tunnelSentence,
   tunnelTitle,
@@ -147,6 +148,13 @@ export function TunnelEditor({
   if (host && !hosts.some((candidate) => candidate.id === host.id))
     hostOptions.push({ value: String(host.id), label: host.name || host.ip });
 
+  const sockets = socketEnds(draft, draft.hostId, allHosts);
+  const listenIsSocket = !dynamic && draft.listenSocket !== null;
+  const sendIsSocket = !dynamic && draft.sendSocket !== null;
+  // Only the far end of a server tunnel names a machine beside its socket.
+  const farNames = (field: "listen" | "send") =>
+    draft.place === "server" && (field === "listen") === remote;
+
   // Problems show under their field after the first try to save.
   const fieldError = (field: "host" | "listen" | "send") => {
     if (!tried || !problem) return undefined;
@@ -154,10 +162,71 @@ export function TunnelEditor({
       return field === "host" ? t(problem) : undefined;
     if (problem === "screen.remoteNeedsHost")
       return field === "listen" ? t(problem) : undefined;
-    if (field === "listen" && !isValidPort(draft.listenPort)) return t(problem);
-    if (field === "send" && isValidPort(draft.listenPort)) return t(problem);
+    // The same check with a good second end tells whose problem it is.
+    const listenBad = !!draftProblem(
+      { ...draft, sendSocket: null, sendPort: "1" },
+      allHosts,
+    );
+    if (field === "listen" && listenBad) return t(problem);
+    if (field === "send" && !listenBad) return t(problem);
     return undefined;
   };
+
+  /** The port or socket choice of one end, with its box. */
+  const endInput = (field: "listen" | "send") => {
+    const listen = field === "listen";
+    const socketKey = listen ? "listenSocket" : "sendSocket";
+    const socket = dynamic ? null : draft[socketKey];
+    const allowed = !dynamic && (sockets[field] || socket !== null);
+    const ownFolder = draft.place === "client" && !remote && listen;
+    return (
+      <>
+        {allowed && (
+          <ToolbarSelect<"port" | "socket">
+            label={t(listen ? "screen.listenOnKind" : "screen.sendToKind")}
+            value={socket === null ? "port" : "socket"}
+            onChange={(kind) => set(socketKey, kind === "socket" ? "" : null)}
+            options={[
+              { value: "port", label: t("screen.endPort") },
+              { value: "socket", label: t("screen.endSocket") },
+            ]}
+          />
+        )}
+        {socket === null ? (
+          <Input
+            id={`tunnel-${field}-port`}
+            aria-label={t(listen ? "screen.listenPort" : "screen.sendPort")}
+            className="w-1/3 shrink-0"
+            inputMode="numeric"
+            value={listen ? draft.listenPort : draft.sendPort}
+            onChange={(e) =>
+              set(listen ? "listenPort" : "sendPort", e.target.value)
+            }
+          />
+        ) : (
+          <Input
+            id={`tunnel-${field}-socket`}
+            aria-label={t(listen ? "screen.listenSocket" : "screen.sendSocket")}
+            className="font-mono"
+            value={socket}
+            placeholder={ownFolder ? "docker.sock" : "/var/run/docker.sock"}
+            onChange={(e) => set(socketKey, e.target.value)}
+          />
+        )}
+      </>
+    );
+  };
+  const socketHint =
+    listenIsSocket || sendIsSocket
+      ? [
+          listenIsSocket && draft.place === "client" && !remote
+            ? t("screen.localSocketHint", { folder: LOCAL_SOCKET_FOLDER })
+            : null,
+          t("screen.dockerSocketHint"),
+        ]
+          .filter(Boolean)
+          .join(" ")
+      : null;
 
   return (
     <InlineView
@@ -302,28 +371,25 @@ export function TunnelEditor({
             error={fieldError("listen")}
           >
             <div className="flex gap-2">
-              <Input
-                id="tunnel-listen-address"
-                aria-label={t("screen.listenAddress")}
-                value={draft.listenAddress}
-                placeholder={
-                  remote && draft.place === "server" ? "localhost" : "127.0.0.1"
-                }
-                list={
-                  remote && draft.place === "server"
-                    ? "tunnel-host-names"
-                    : undefined
-                }
-                onChange={(e) => set("listenAddress", e.target.value)}
-              />
-              <Input
-                id="tunnel-listen-port"
-                aria-label={t("screen.listenPort")}
-                className="w-1/3 shrink-0"
-                inputMode="numeric"
-                value={draft.listenPort}
-                onChange={(e) => set("listenPort", e.target.value)}
-              />
+              {(!listenIsSocket || farNames("listen")) && (
+                <Input
+                  id="tunnel-listen-address"
+                  aria-label={t("screen.listenAddress")}
+                  value={draft.listenAddress}
+                  placeholder={
+                    remote && draft.place === "server"
+                      ? "localhost"
+                      : "127.0.0.1"
+                  }
+                  list={
+                    remote && draft.place === "server"
+                      ? "tunnel-host-names"
+                      : undefined
+                  }
+                  onChange={(e) => set("listenAddress", e.target.value)}
+                />
+              )}
+              {endInput("listen")}
             </div>
           </FormRow>
           {!dynamic && (
@@ -337,28 +403,28 @@ export function TunnelEditor({
               error={fieldError("send")}
             >
               <div className="flex gap-2">
-                <Input
-                  id="tunnel-send-host"
-                  aria-label={t("screen.sendHost")}
-                  value={draft.sendHost}
-                  placeholder="127.0.0.1"
-                  list={
-                    !remote && draft.place === "server"
-                      ? "tunnel-host-names"
-                      : undefined
-                  }
-                  onChange={(e) => set("sendHost", e.target.value)}
-                />
-                <Input
-                  id="tunnel-send-port"
-                  aria-label={t("screen.sendPort")}
-                  className="w-1/3 shrink-0"
-                  inputMode="numeric"
-                  value={draft.sendPort}
-                  onChange={(e) => set("sendPort", e.target.value)}
-                />
+                {(!sendIsSocket || farNames("send")) && (
+                  <Input
+                    id="tunnel-send-host"
+                    aria-label={t("screen.sendHost")}
+                    value={draft.sendHost}
+                    placeholder="127.0.0.1"
+                    list={
+                      !remote && draft.place === "server"
+                        ? "tunnel-host-names"
+                        : undefined
+                    }
+                    onChange={(e) => set("sendHost", e.target.value)}
+                  />
+                )}
+                {endInput("send")}
               </div>
             </FormRow>
+          )}
+          {socketHint && (
+            <p className="text-small text-fg-dim" data-testid="socket-hint">
+              {socketHint}
+            </p>
           )}
           <datalist id="tunnel-host-names">
             {allHosts.map((candidate) => (

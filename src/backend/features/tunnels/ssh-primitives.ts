@@ -55,6 +55,82 @@ export function unbindForwardIn(
   }
 }
 
+// The socket calls are OpenSSH extensions, so other servers refuse them.
+
+export function forwardOutSocket(
+  client: Client,
+  socketPath: string,
+): Promise<ClientChannel> {
+  return new Promise((resolve, reject) => {
+    client.openssh_forwardOutStreamLocal(socketPath, (err, stream) => {
+      if (err) {
+        reject(err);
+        return;
+      }
+      resolve(stream);
+    });
+  });
+}
+
+/** Listens on a socket on the SSH host. */
+export function bindSocketIn(
+  client: Client,
+  socketPath: string,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    client.openssh_forwardInStreamLocal(socketPath, (err) => {
+      if (err) {
+        reject(
+          new Error(
+            `${err.message} (socket ${socketPath}; an old socket file there must be removed first)`,
+          ),
+        );
+        return;
+      }
+      resolve();
+    });
+  });
+}
+
+export function unbindSocketIn(
+  client: Client,
+  socketPath: string,
+  log?: FeatureLog,
+): void {
+  try {
+    client.openssh_unforwardInStreamLocal(socketPath, (err) => {
+      if (err) {
+        log?.warn(
+          `Failed to unbind tunnel socket ${socketPath}: ${err.message}`,
+        );
+      }
+    });
+  } catch {
+    // The connection may already be gone.
+  }
+}
+
+/**
+ * Calls back for each connection to a socket bound with bindSocketIn. Other
+ * tunnels on a shared connection have their own paths.
+ */
+export function onSocketConnection(
+  client: Client,
+  socketPath: string,
+  take: (accept: () => ClientChannel) => void,
+): () => void {
+  const listener = (
+    info: { socketPath: string },
+    accept: () => ClientChannel,
+  ) => {
+    if (info.socketPath === socketPath) take(accept);
+  };
+  client.on("unix connection", listener);
+  return () => {
+    client.off("unix connection", listener);
+  };
+}
+
 export function pipeTunnelStreams(
   inbound: Duplex,
   outboundPromise: Promise<Duplex>,

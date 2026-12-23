@@ -1,5 +1,6 @@
 import path from "node:path";
 import { localAddress, remoteAddress, type C2STunnel } from "./addresses.js";
+import { socketOf } from "../../../../types/tunnels/sockets.js";
 import { checkLocalPortAvailable } from "./runtime.js";
 import type { FeatureContext } from "../../types.js";
 
@@ -70,6 +71,8 @@ export function createConfigStore(
     for (const tunnel of tunnels) {
       if (!tunnel?.autoStart) continue;
       const mode = tunnel.mode || tunnel.tunnelType || "local";
+      // Sockets are checked when the tunnel starts.
+      if (socketOf(tunnel.listenSocket)) continue;
       if (mode === "remote") {
         const sourceHostId = Number(tunnel.sourceHostId);
         const sourcePort = Number(tunnel.sourcePort);

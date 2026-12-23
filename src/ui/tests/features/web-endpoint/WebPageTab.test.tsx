@@ -139,6 +139,7 @@ describe("a page through Termix", () => {
       expect.objectContaining({ id: "1" }),
       "nas",
       undefined,
+      undefined,
     );
     expect(frame()!.getAttribute("src")).toBe(`${PAGE.url}/ui`);
     expect(frame()!.getAttribute("sandbox")).toBe(PAGE_SANDBOX);
@@ -281,6 +282,7 @@ describe("a page that does not open", () => {
       expect.anything(),
       "nas",
       "AA:BB",
+      undefined,
     );
   });
 

@@ -6,12 +6,20 @@ const WS_HIGH_WATERMARK = 1024 * 1024;
 const WS_LOW_WATERMARK = 256 * 1024;
 const STREAM_WRITE_LIMIT = 8 * 1024 * 1024;
 
+export type LocalTarget = { host: string; port: number } | { path: string };
+
 export function checkTcpConnection(
   host: string,
   port: number,
 ): Promise<{ success: boolean; error?: string }> {
+  return checkConnection({ host, port });
+}
+
+export function checkConnection(
+  target: LocalTarget,
+): Promise<{ success: boolean; error?: string }> {
   return new Promise((resolve) => {
-    const socket = net.createConnection({ host, port });
+    const socket = net.createConnection(target);
     const timer = setTimeout(() => {
       socket.destroy();
       resolve({ success: false, error: "Connection timed out" });

@@ -6,6 +6,7 @@ import type {
 } from "./types.js";
 import type { SavedTunnelStore } from "./saved-store.js";
 import { serverTunnelName } from "../../../types/tunnels/tunnel-naming.js";
+import { socketOf } from "../../../types/tunnels/sockets.js";
 import {
   findHostByTunnelEndpoint,
   getTunnelMode,
@@ -62,6 +63,8 @@ export function buildTunnelConfig(
     endpointHost: (request.endpointHost ?? "").trim(),
     sourcePort: Number(request.sourcePort),
     endpointPort: Number(request.endpointPort),
+    listenSocket: socketOf(request.listenSocket),
+    targetSocket: socketOf(request.targetSocket),
     maxRetries: Number(request.maxRetries) || 3,
     retryInterval: (Number(request.retryInterval) || 5) * 1000,
     autoStart: Boolean(request.autoStart),
@@ -84,6 +87,8 @@ export function connectionToRequest(
     endpointHost: connection.endpointHost,
     sourcePort: connection.sourcePort,
     endpointPort: connection.endpointPort,
+    listenSocket: connection.listenSocket,
+    targetSocket: connection.targetSocket,
     maxRetries: connection.maxRetries,
     retryInterval: connection.retryInterval,
     autoStart: connection.autoStart,

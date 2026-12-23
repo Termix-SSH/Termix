@@ -44,6 +44,7 @@ let page: { port: number };
 let base: string;
 
 const forward = vi.fn();
+const tunnelAt = vi.fn();
 const audit = vi.fn();
 const warn = vi.fn();
 const desktopRequest = vi.fn();
@@ -153,7 +154,7 @@ beforeEach(async () => {
   const router = express.Router();
   registerRoutes(router, {
     ctx,
-    tunnels: () => ({ forward }) as never,
+    tunnels: () => ({ forward, listener: tunnelAt }) as never,
     desktop: {
       available: () => desktopAvailable,
       request: desktopRequest,
@@ -706,5 +707,50 @@ describe("pages saved by the Web Endpoint plugin in 26.12", () => {
     expect(manifest.contributes.permissions?.map(({ name }) => name)).toEqual([
       "use",
     ]);
+  });
+});
+
+describe("the page of a running tunnel", () => {
+  const request = { endpointId: "tunnel:7::0::nas::80", scheme: "http" };
+  const listener = () => ({
+    on: "server",
+    hostId: 7,
+    address: "127.0.0.1",
+    port: page.port,
+  });
+
+  it("is served from the tunnel's own port on this server", async () => {
+    tunnelAt.mockResolvedValue(listener());
+    const { status, body } = await launch(request);
+    expect(status).toBe(200);
+    expect(tunnelAt).toHaveBeenCalledWith("7::0::nas::80");
+    // No second forward, and the port is the tunnel's, not the client's.
+    expect(forward).not.toHaveBeenCalled();
+    const shown = await show(body.path);
+    expect(await shown.text()).toContain("the page");
+    expect(served.at(-1)?.headers.host).toBe(`127.0.0.1:${page.port}`);
+  });
+
+  it("goes over SSH when the tunnel listens on a host", async () => {
+    tunnelAt.mockResolvedValue({ ...listener(), on: "host", port: 9000 });
+    expect((await launch(request)).status).toBe(200);
+    expect(forward).toHaveBeenCalledWith(
+      7,
+      { targetHost: "127.0.0.1", targetPort: 9000, bindHost: "127.0.0.1" },
+      expect.anything(),
+    );
+  });
+
+  it("is not there for a tunnel that is down or on another host", async () => {
+    tunnelAt.mockResolvedValue(null);
+    expect((await launch(request)).body.code).toBe("no-page");
+    tunnelAt.mockResolvedValue({ ...listener(), hostId: 8 });
+    expect((await launch(request)).body.code).toBe("no-page");
+  });
+
+  it("needs access to the host", async () => {
+    tunnelAt.mockResolvedValue(listener());
+    access.host.clear();
+    expect((await launch(request)).status).toBe(404);
   });
 });

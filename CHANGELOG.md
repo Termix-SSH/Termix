@@ -172,6 +172,8 @@
 - The terminal speaks the Kitty keyboard protocol, so Neovim, Helix and other programs see every key combination. A host setting turns it off
 - The editor marks mistakes in YAML and JSON files with their line, in Files and in compose files. Saving with a mistake asks once
 - Files opens binary and very large files in a hex view that reads only what is on screen, with go to offset and search. Open as hex is in the file menu
+- SSH tunnels can forward Unix sockets, like /var/run/docker.sock or a Postgres socket. Listening on a local socket file needs the desktop app
+- A tunnel to a web page opens in the browser with one click, or through Termix when the port cannot be reached
 
 ### Changed
 
