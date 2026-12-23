@@ -432,6 +432,10 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
         await import("./upgrade/boot-migrations.js");
       await runPluginDataMigrations();
 
+      // After the plugins, so the alerts feature is there to tell admins.
+      const { startDiskWatch } = await import("./notify/disk-watch.js");
+      startDiskWatch();
+
       const { startHostSourceSchedule } =
         await import("./hosts/sources/schedule.js");
       startHostSourceSchedule();

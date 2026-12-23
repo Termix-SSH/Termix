@@ -19,6 +19,7 @@ const PARTS = [
   "connectionDetails",
   "credentialChecks",
   "diagnostics",
+  "diskSpace",
   "editConflict",
   "hostLinkDialog",
   "knownHosts",

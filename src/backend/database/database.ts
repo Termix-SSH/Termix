@@ -67,6 +67,7 @@ import { registerImportRoute, uploadsDir } from "./import-routes.js";
 import {
   registerMigrationRoutes,
   registerRestoreRoute,
+  registerDiskSpaceRoute,
 } from "./maintenance-routes.js";
 import {
   registerHealthRoutes,
@@ -132,6 +133,7 @@ registerExportRoute(app, authenticateJWT);
 registerImportRoute(app, authenticateJWT);
 registerExportPreviewRoute(app, authenticateJWT);
 registerRestoreRoute(app, requireAdmin);
+registerDiskSpaceRoute(app, requireAdmin);
 registerServerBackupRoutes(app, requireAdmin);
 
 app.use("/users", userRoutes);

@@ -12145,6 +12145,11 @@
     "testLimited": "Too many tests. Wait a minute and try again.",
     "testNoHosts": "You have no SSH hosts of your own to test against."
   },
+  "diskSpace": {
+    "low": "Low disk space",
+    "full": "Disk almost full",
+    "free": "{{free}} free of {{total}} on the disk that holds the server's data"
+  },
   "editConflict": {
     "title": "Someone else saved this too",
     "intro": "You both changed the same thing since you opened this. Pick which one to keep. Everything else is already merged.",

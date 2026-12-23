@@ -206,6 +206,9 @@
     "PUT /server-backup/restore/upload/:id": {
       "access": "public"
     },
+    "GET /database/disk-space": {
+      "access": "admin"
+    },
     "POST /database/restore": {
       "access": "admin",
       "destructive": true
