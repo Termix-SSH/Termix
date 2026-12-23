@@ -3,7 +3,8 @@ name: Desktop plugin fence
 # Builds the desktop plugin runtime (pinned Node and the OS sandbox helper)
 # on each platform and checks a plugin process can't get past it. The release
 # build runs the same test on its packaged files (electron.yml). It also runs
-# the SQLite update tests, since the desktop app keeps its database on each OS.
+# the SQLite update tests, since the desktop app keeps its database on each OS,
+# and the Files host scripts, since macOS has the BSD find, grep and tail.
 
 on:
   push:
@@ -22,6 +23,13 @@ on:
       - "src/backend/upgrade/before-upgrade.ts"
       - "src/backend/tests/database/db/sqlite-file.test.ts"
       - "src/backend/tests/upgrade/before-upgrade.test.ts"
+      - "src/backend/features/file-manager/search-scripts.ts"
+      - "src/backend/features/file-manager/tree-scripts.ts"
+      - "src/backend/features/file-manager/follow.ts"
+      - "src/backend/features/file-manager/checksum.ts"
+      - "src/backend/tests/features/file-manager/search-scripts.test.ts"
+      - "src/backend/tests/features/file-manager/tree-scripts.test.ts"
+      - "src/backend/tests/features/file-manager/script-runner.ts"
       - ".github/workflows/desktop-fence.yml"
   # Every PR, since the jobs are required checks on dev branches.
   pull_request:
@@ -109,6 +117,13 @@ jobs:
           npx vitest run
           src/backend/tests/database/db/sqlite-file.test.ts
           src/backend/tests/upgrade/before-upgrade.test.ts
+
+      - name: Files host script tests
+        shell: bash
+        run: >-
+          npx vitest run
+          src/backend/tests/features/file-manager/search-scripts.test.ts
+          src/backend/tests/features/file-manager/tree-scripts.test.ts
 
       # What the macOS sandbox refused, when the fence tests fail there.
       - name: Sandbox diagnostics
