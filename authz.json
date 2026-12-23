@@ -2065,6 +2065,88 @@
       "access": "user",
       "permission": "file-manager.use"
     },
+    "POST /plugin-api/file-manager/search": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/follow": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/tasks/poll": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own tasks only"
+    },
+    "POST /plugin-api/file-manager/tasks/stop": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own tasks only"
+    },
+    "POST /plugin-api/file-manager/treeCount": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/changeTree": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true,
+      "note": "Own session; a shared host needs edit"
+    },
+    "POST /plugin-api/file-manager/readLink": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "POST /plugin-api/file-manager/createLink": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs edit"
+    },
+    "POST /plugin-api/file-manager/editLink": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true,
+      "note": "Own session; a shared host needs edit"
+    },
+    "POST /plugin-api/file-manager/checksum": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "POST /plugin-api/file-manager/ftp/search": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/ftp/follow": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/webdav/search": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/webdav/follow": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/smb/search": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/smb/follow": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
     "POST /plugin-api/file-manager/changePermissions": {
       "access": "user",
       "permission": "file-manager.use"

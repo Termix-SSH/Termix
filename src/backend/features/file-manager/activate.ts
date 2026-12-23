@@ -36,6 +36,9 @@ import { registerConnectAnswerRoutes } from "./connect-answer-routes.js";
 import { registerSessionRoutes } from "./session-routes.js";
 import { registerArchiveRoutes } from "./archive-routes.js";
 import { registerHostTransferRoutes } from "./host-transfer-routes.js";
+import { registerTaskRoutes } from "./task-routes.js";
+import { HostTasks } from "./tasks.js";
+import { registerToolRoutes } from "./tool-routes.js";
 
 const TRANSFER_PROFILES_KEY = "transfer-profiles";
 
@@ -163,9 +166,15 @@ export async function activate(ctx: FeatureContext) {
     scheduleSessionCleanup,
     verifySessionOwnership,
   });
-  registerRemoteRoutes(app, ctx, ftpProtocol);
-  registerRemoteRoutes(app, ctx, webdavProtocol);
-  registerRemoteRoutes(app, ctx, smbProtocol);
+  const tasks = new HostTasks();
+  ctx.schedule.every(10_000, () => tasks.sweep(), { id: "file-tasks" });
+  ctx.disposables.add(() => tasks.stopAll());
+  registerTaskRoutes(app, { ctx, sshSessions, tasks });
+  registerToolRoutes(app, { ctx, sshSessions });
+
+  registerRemoteRoutes(app, ctx, ftpProtocol, tasks);
+  registerRemoteRoutes(app, ctx, webdavProtocol, tasks);
+  registerRemoteRoutes(app, ctx, smbProtocol, tasks);
   registerBookmarkRoutes(app, ctx, bookmarks);
 
   registerArchiveRoutes(app, ctx, store);

@@ -20,9 +20,14 @@ import {
   type RemoteProtocol,
 } from "./types.js";
 import type { FeatureContext } from "../../types.js";
+import { followBySize } from "../follow.js";
+import { allowedOnHost } from "../host-access.js";
+import { cleanRoot, searchByWalking, searchProblem } from "../search.js";
+import { HostTasks } from "../tasks.js";
 import { isRecord } from "../../../utils/values.js";
 
 const IDLE_MS = 30 * 60 * 1000;
+const FOLLOW_INTERVAL_MS = 3000;
 const MAX_READ_BYTES = 10 * 1024 * 1024;
 
 interface Session {
@@ -42,6 +47,7 @@ export function registerRemoteRoutes<S>(
   app: Express,
   ctx: FeatureContext,
   protocol: RemoteProtocol<S>,
+  tasks: HostTasks = new HostTasks(),
 ): void {
   const at = (path: string) => `/${protocol.id}${path}`;
   const label = protocol.label;
@@ -366,6 +372,85 @@ export function registerRemoteRoutes<S>(
     } catch (error) {
       refuse(res, error);
     }
+  });
+
+  /**
+   * @openapi
+   * /plugin-api/file-manager/{protocol}/search:
+   *   post:
+   *     summary: Search names over FTP, WebDAV or SMB
+   *     description: Lists one folder after another, since these protocols run no commands. Results are read with tasks/poll. Needs view access on a shared host.
+   *     tags: [File Manager]
+   *     parameters:
+   *       - { in: path, name: protocol, required: true, schema: { type: string } }
+   *     responses:
+   *       200: { description: The id of the search task. }
+   *       400: { description: Bad session, folder or search text. }
+   *       403: { description: Session or host access denied. }
+   */
+  app.post(at("/search"), async (req, res) => {
+    const found = owned(req, res);
+    if (!found) return;
+    const { session, sessionId, userId } = found;
+    if (!(await allowedOnHost(ctx, session.hostId, "view", res))) return;
+    const problem = searchProblem({ ...req.body, mode: "names" });
+    if (problem) return res.status(400).json({ error: problem });
+    const taskId = tasks.start(userId, sessionId, (task) =>
+      searchByWalking(
+        task,
+        async (folder) => {
+          touch(sessionId);
+          return run(session, (fs) => fs.list(folder));
+        },
+        cleanRoot(req.body.path),
+        req.body.query,
+      ),
+    );
+    res.json({ taskId });
+  });
+
+  /**
+   * @openapi
+   * /plugin-api/file-manager/{protocol}/follow:
+   *   post:
+   *     summary: Follow a growing file over FTP, WebDAV or SMB
+   *     description: Reads what was added each time the size changes. New text is read with tasks/poll. Needs view access on a shared host.
+   *     tags: [File Manager]
+   *     parameters:
+   *       - { in: path, name: protocol, required: true, schema: { type: string } }
+   *     responses:
+   *       200: { description: The id of the follow task. }
+   *       400: { description: Bad session or path. }
+   *       403: { description: Session or host access denied. }
+   */
+  app.post(at("/follow"), async (req, res) => {
+    const found = owned(req, res);
+    if (!found) return;
+    const { session, sessionId, userId } = found;
+    if (!(await allowedOnHost(ctx, session.hostId, "view", res))) return;
+    const file = req.body?.path;
+    if (typeof file !== "string" || !file || file.includes("\0")) {
+      return res.status(400).json({ error: "File path is required" });
+    }
+    const taskId = tasks.start(userId, sessionId, (task) =>
+      followBySize(
+        task,
+        {
+          size: () => run(session, (fs) => fs.size(file)),
+          read: async (start, end) => {
+            touch(sessionId);
+            if (end <= start) return Buffer.alloc(0);
+            const chunks: Buffer[] = [];
+            const sink = new PassThrough();
+            sink.on("data", (chunk: Buffer) => chunks.push(chunk));
+            await run(session, (fs) => fs.downloadTo(sink, file, start));
+            return Buffer.concat(chunks);
+          },
+        },
+        FOLLOW_INTERVAL_MS,
+      ),
+    );
+    res.json({ taskId });
   });
 
   app.get(at("/identifySymlink"), (_req, res) => {

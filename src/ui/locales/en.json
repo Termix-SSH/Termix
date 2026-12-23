@@ -10826,6 +10826,8 @@
       "extracting": "Extracting {{name}}",
       "deleting": "Deleting {{count}} items",
       "trashing": "Moving {{count}} items to trash",
+      "permissions": "Changing permissions in {{name}}",
+      "checksum": "Checksum of {{name}}",
       "copying": "Copying {{name}}",
       "moving": "Moving {{name}}",
       "copyingItems_one": "Copying {{count}} item",
@@ -10868,6 +10870,8 @@
     },
     "detail": {
       "deleteFailed": "Some files could not be removed",
+      "changeFailed": "Some items could not be changed",
+      "checksumFailed": "Could not work out the checksum",
       "restarted": "Stopped because Termix restarted",
       "partial_one": "{{count}} item could not be copied",
       "partial_other": "{{count}} items could not be copied",
