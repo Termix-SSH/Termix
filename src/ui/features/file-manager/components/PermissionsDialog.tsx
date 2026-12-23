@@ -369,15 +369,16 @@ export function PermissionsDialog({
                 {row.label}
               </div>
               {[
-                { val: row.read, set: row.setRead },
-                { val: row.write, set: row.setWrite },
-                { val: row.execute, set: row.setExecute },
+                { val: row.read, set: row.setRead, name: "read" },
+                { val: row.write, set: row.setWrite, name: "write" },
+                { val: row.execute, set: row.setExecute, name: "execute" },
               ].map((perm, j) => (
                 <div
                   key={j}
                   className={`flex items-center justify-center py-3 ${kit.lineLeft}`}
                 >
                   <Checkbox
+                    aria-label={`${row.label} | ${t(`fileManager.${perm.name}`)}`}
                     checked={perm.val}
                     onCheckedChange={(checked) => perm.set(checked === true)}
                   />

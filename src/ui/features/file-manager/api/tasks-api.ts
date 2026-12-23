@@ -26,6 +26,9 @@ export interface TaskPage {
 
 type Client = ReturnType<typeof getFileManagerApiForSession>;
 
+// The server holds a poll until there is something to say.
+const POLL = { timeout: 30000, __longPoll: true };
+
 /**
  * Starts work that reports as it goes and hands each batch to onPage until it
  * ends. Aborting the signal stops it on the server too.
@@ -60,7 +63,7 @@ export async function runTask(
         const res = await base.post<TaskPage>(
           "/tasks/poll",
           { taskId, after },
-          { signal, timeout: 30000 },
+          { ...POLL, signal },
         );
         page = res.data;
         failures = 0;

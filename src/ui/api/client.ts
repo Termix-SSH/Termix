@@ -320,7 +320,7 @@ export function createApiInstance(
         );
       }
 
-      if (responseTime > 3000) {
+      if (responseTime > 3000 && !responseConfig.__longPoll) {
         logger.warn(`🐌 Slow request: ${responseTime}ms`, context);
       }
 
@@ -457,6 +457,8 @@ export interface AxiosRequestConfigExtended extends InternalAxiosRequestConfig {
   startTime?: number;
   requestId?: string;
   __silentRetry?: boolean;
+  /** The server holds the answer back, so it is not a slow request. */
+  __longPoll?: boolean;
 }
 
 export interface AxiosErrorExtended extends AxiosError {

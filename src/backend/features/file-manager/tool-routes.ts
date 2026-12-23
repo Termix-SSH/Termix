@@ -27,10 +27,12 @@ import {
   sftpWithin,
   type SSHSession,
 } from "./session.js";
+import { sftpLink, type LinkCalls } from "./sftp-link.js";
 import {
   changeTreeWork,
   parseChangeLine,
   treeCountWork,
+  treeGuardWork,
   treeProblem,
   type ChangeLine,
   type TreeChange,
@@ -145,6 +147,37 @@ export function registerToolRoutes(
     session.hostId && session.hostId > 0 ? [session.hostId] : [];
 
   /**
+   * The first thing a folder script says, or null when it said nothing.
+   * Undefined once the request is answered because no commands run here.
+   */
+  async function firstLine(
+    session: SSHSession,
+    res: Response,
+    work: string,
+  ): Promise<ChangeLine | null | undefined> {
+    let answer: ChangeLine | null = null;
+    const read = lines((line) => {
+      if (line.kind !== "error") answer ??= line;
+    });
+    try {
+      await runStreamScript(session, stoppableScript(work), {
+        signal: abortWithRequest(res).signal,
+        onData: (chunk) => {
+          read(chunk);
+          return answer !== null;
+        },
+      });
+    } catch (error) {
+      if (!(error instanceof NoShellError)) throw error;
+      res
+        .status(409)
+        .json({ error: "This host does not run commands", code: "noShell" });
+      return undefined;
+    }
+    return answer;
+  }
+
+  /**
    * @openapi
    * /plugin-api/file-manager/treeCount:
    *   post:
@@ -172,25 +205,8 @@ export function registerToolRoutes(
     if (!goodPath(folder) || isWindowsSftpPath(folder)) {
       return res.status(400).json({ error: "A full path is required" });
     }
-    let answer: ChangeLine | null = null;
-    const read = lines((line) => {
-      if (line.kind !== "error") answer ??= line;
-    });
-    try {
-      await runStreamScript(session, stoppableScript(treeCountWork(folder)), {
-        signal: abortWithRequest(res).signal,
-        onData: (chunk) => {
-          read(chunk);
-          return answer !== null;
-        },
-      });
-    } catch (error) {
-      if (!(error instanceof NoShellError)) throw error;
-      return res
-        .status(409)
-        .json({ error: "This host does not run commands", code: "noShell" });
-    }
-    const found = answer as ChangeLine | null;
+    const found = await firstLine(session, res, treeCountWork(folder));
+    if (found === undefined) return;
     if (found?.kind === "count") {
       const { folders, files, links } = found;
       return res.json({ folders, files, links });
@@ -249,6 +265,15 @@ export function registerToolRoutes(
         .status(400)
         .json({ error: "Windows hosts have no permissions to change" });
     }
+
+    // Checked before the job starts: asking for a name is not a failed job.
+    const checked = await firstLine(
+      session,
+      res,
+      treeGuardWork(change.path, change.confirmName ?? ""),
+    );
+    if (checked === undefined) return;
+    if (checked && refusal(res, checked)) return;
 
     const total = Number(req.body?.total) > 0 ? Number(req.body.total) : null;
     const controller = new AbortController();
@@ -376,13 +401,25 @@ export function registerToolRoutes(
     if (result.code !== 0) throw new Error(result.stderr || "ln failed");
   }
 
+  const linkCalls = (sftp: SFTPWrapper): LinkCalls => ({
+    symlink: (target, link) =>
+      call<void>((done) => sftp.symlink(target, link, done)),
+    readlink: (link) => call<string>((done) => sftp.readlink(link, done)),
+    exists: (file) =>
+      call<Stats>((done) => sftp.lstat(file, done)).then(
+        () => true,
+        () => false,
+      ),
+    unlink: (file) => call<void>((done) => sftp.unlink(file, done)),
+  });
+
   async function replaceLink(
     sftp: SFTPWrapper,
     target: string,
     link: string,
   ): Promise<void> {
     const temp = `${link}.termix-${crypto.randomBytes(6).toString("hex")}`;
-    await call<void>((done) => sftp.symlink(target, temp, done));
+    await sftpLink(linkCalls(sftp), target, temp);
     try {
       // Swaps the link in one step where the server can.
       await call<void>((done) => {
@@ -433,7 +470,7 @@ export function registerToolRoutes(
     }
     try {
       if (replace) await replaceLink(sftp, target, link);
-      else await call<void>((done) => sftp.symlink(target, link, done));
+      else await sftpLink(linkCalls(sftp), target, link);
     } catch (error) {
       const denied = (error as { code?: number })?.code === 3;
       return res.status(denied ? 403 : 409).json({

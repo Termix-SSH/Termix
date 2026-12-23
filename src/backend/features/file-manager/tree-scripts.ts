@@ -79,6 +79,12 @@ if [ -n "$SYSTEM" ] && [ "$NAME" != ${shellQuote(confirmName)} ]; then
 fi`;
 }
 
+/** Says why the change may not run, else "END". */
+export function treeGuardWork(path: string, confirmName: string): string {
+  return `${guard(path, confirmName)}
+printf 'END\\n'`;
+}
+
 /** Prints "COUNT <folders> <files> <links>". */
 export function treeCountWork(path: string): string {
   // One batch command: BusyBox find loses results with several of them.

@@ -12,6 +12,7 @@ import {
   type LocalSshServer,
 } from "../../fixtures/local-ssh-server.js";
 import { startServer, type TestServer } from "./helpers.js";
+import { jobs } from "../../../jobs/jobs.js";
 
 vi.mock("../../../rbac/permission-manager.js", () => ({
   PermissionManager: {
@@ -280,6 +281,7 @@ describe.skipIf(process.platform === "win32")(
     });
 
     it("asks for the name of a system folder and refuses links", async () => {
+      const started = vi.spyOn(jobs, "start");
       const refused = await post("/changeTree", {
         path: "/",
         recursive: true,
@@ -296,6 +298,8 @@ describe.skipIf(process.platform === "win32")(
         confirmName: "wrong",
       });
       expect(etc.status).toBe(409);
+      expect(started).not.toHaveBeenCalled();
+      started.mockRestore();
 
       const base = dir("alias");
       fs.symlinkSync("/etc", path.join(base, "etc"));
