@@ -1,3 +1,4 @@
+import { timeAgo } from "@/lib/format";
 import { useTabs, useTranslation } from "@/app-api";
 import { Button, IconButton } from "@/components/button";
 import { BellIcon, CheckIcon, ArrowRightIcon } from "@/components/icons";
@@ -8,7 +9,6 @@ import { EmptyState } from "@/components/empty-state";
 import { Card } from "@/components/card";
 import { cn } from "@/lib/utils";
 import type { AlertItem } from "../../../types/alerts/types.js";
-import { timeAgo } from "./format";
 import { SeverityIcon } from "./severity";
 import type { AlertsStore } from "./store";
 import { useAlertItems } from "./use-alert-items";

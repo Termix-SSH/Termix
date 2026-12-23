@@ -1,3 +1,4 @@
+import { timeAgo } from "@/lib/format";
 import { useTabs, useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { LinkExternalIcon } from "@/components/icons";
@@ -7,7 +8,7 @@ import {
   type AlertItem,
 } from "../../../types/alerts/types.js";
 import { ActionButtons, itemActions } from "./actions";
-import { sourceLabel, timeAgo } from "./format";
+import { sourceLabel } from "./format";
 import { Markdown } from "./markdown";
 import { SeverityIcon } from "./severity";
 

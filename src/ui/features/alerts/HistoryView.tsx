@@ -1,3 +1,4 @@
+import { timeAgo } from "@/lib/format";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useTabs, useTranslation } from "@/app-api";
@@ -19,7 +20,7 @@ import {
   type Severity,
 } from "../../../types/alerts/types.js";
 import { AlertDetail } from "./AlertDetail";
-import { sourceLabel, timeAgo } from "./format";
+import { sourceLabel } from "./format";
 import { SeverityIcon } from "./severity";
 import type { AlertsStore } from "./store";
 import { useAlertItems } from "./use-alert-items";

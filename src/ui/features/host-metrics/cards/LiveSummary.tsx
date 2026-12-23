@@ -1,4 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
+import { formatBytes, formatRate } from "@/lib/format";
 import { useRef, type ReactNode } from "react";
 import { Sparkline } from "@/components/charts";
 import { useTranslation } from "@/app-api";
@@ -46,23 +47,6 @@ export function LiveSummary({
 const percentText = (value: number | null | undefined) =>
   value == null ? "-" : `${Math.round(value)}%`;
 
-function rateText(bps: number): string {
-  if (bps >= 1024 * 1024) return `${(bps / 1024 / 1024).toFixed(1)} MB/s`;
-  if (bps >= 1024) return `${(bps / 1024).toFixed(1)} KB/s`;
-  return `${Math.round(bps)} B/s`;
-}
-
-function bytesText(bytes: number): string {
-  const units = ["B", "KiB", "MiB", "GiB", "TiB"];
-  let value = bytes;
-  let unit = 0;
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024;
-    unit++;
-  }
-  return `${value.toFixed(unit < 2 ? 0 : 1)} ${units[unit]}`;
-}
-
 const isLoopback = (name: string, type?: string | null) =>
   type === "loopback" || /^lo\d*$|^Loopback/i.test(name);
 
@@ -101,9 +85,10 @@ function NetworkSummary({ metrics }: { metrics: ServerMetrics | null }) {
   }
   return (
     <LiveSummary
-      value={rx == null ? "-" : rateText(rx)}
+      value={rx == null ? "-" : formatRate(rx)}
       caption={[
-        tx != null && t("hostMetrics.hostPage.upRate", { rate: rateText(tx) }),
+        tx != null &&
+          t("hostMetrics.hostPage.upRate", { rate: formatRate(tx) }),
         t("hostMetrics.hostPage.interfaces", { count: up }),
       ]
         .filter(Boolean)
@@ -198,8 +183,8 @@ function SwapSummary({ metrics, points }: SummaryProps) {
       caption={
         swap
           ? t("hostMetrics.hostPage.ofTotal", {
-              used: bytesText(swap.usedBytes),
-              total: bytesText(swap.totalBytes),
+              used: formatBytes(swap.usedBytes, { iec: true, digits: 1 }),
+              total: formatBytes(swap.totalBytes, { iec: true, digits: 1 }),
             })
           : undefined
       }

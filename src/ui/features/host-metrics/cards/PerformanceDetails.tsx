@@ -1,3 +1,4 @@
+import { formatBytes, splitDuration } from "@/lib/format";
 import { useEffect, useState } from "react";
 import { LineChart, type LineChartSeries } from "@/components/charts/LineChart";
 import { Sparkline } from "@/components/charts";
@@ -75,10 +76,10 @@ export function formatPerformanceValue(
   if (typeof value === "number") {
     if (!Number.isFinite(value)) return unavailable;
     if (byteKeys.has(key)) {
-      if (value >= 1073741824) return `${(value / 1073741824).toFixed(2)} GiB`;
-      if (value >= 1048576) return `${(value / 1048576).toFixed(1)} MiB`;
-      if (value >= 1024) return `${(value / 1024).toFixed(1)} KiB`;
-      return `${value} B`;
+      return formatBytes(value, {
+        iec: true,
+        digits: value >= 1024 ** 3 ? 2 : 1,
+      });
     }
     if (key.endsWith("GHz")) return `${value.toFixed(2)} GHz`;
     if (key.endsWith("Bps")) return `${(value / 1024).toFixed(1)} KiB/s`;
@@ -87,10 +88,8 @@ export function formatPerformanceValue(
     if (key === "linkMbps") return `${value.toLocaleString()} Mbps`;
     if (key === "speedMHz") return `${value} MHz`;
     if (key === "uptimeSeconds") {
-      const days = Math.floor(value / 86400),
-        hours = Math.floor((value % 86400) / 3600),
-        mins = Math.floor((value % 3600) / 60);
-      return `${days}d ${hours}h ${mins}m`;
+      const { days, hours, minutes } = splitDuration(value);
+      return `${days}d ${hours}h ${minutes}m`;
     }
   }
   return String(value);

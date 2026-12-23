@@ -1,3 +1,4 @@
+import { splitDuration } from "@/lib/format";
 import { useEffect, useState } from "react";
 import { StopwatchIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
@@ -9,20 +10,6 @@ import { tokenColor } from "@/theme/token-color";
 
 function getAccentColor(): string {
   return tokenColor("accent");
-}
-
-function decompose(ms: number): {
-  days: number;
-  hours: number;
-  minutes: number;
-  seconds: number;
-} {
-  const total = Math.max(0, Math.floor(ms / 1000));
-  const days = Math.floor(total / 86400);
-  const hours = Math.floor((total % 86400) / 3600);
-  const minutes = Math.floor((total % 3600) / 60);
-  const seconds = total % 60;
-  return { days, hours, minutes, seconds };
 }
 
 function UnitBlock({ value, label }: { value: number; label: string }) {
@@ -119,7 +106,7 @@ function CountdownWidget({
     );
   }
 
-  const { days, hours, minutes, seconds } = decompose(remaining);
+  const { days, hours, minutes, seconds } = splitDuration(remaining / 1000);
 
   return (
     <div className="flex flex-col w-full h-full overflow-hidden">

@@ -383,6 +383,7 @@
 - Host metrics keeps updating after the server sat idle for a while instead of failing until a restart (#2213)
 - Docker on hosts that need sudo uses the Sudo Password saved on the host instead of asking for it or failing
 - Copying files between hosts signs in with the username you picked when a host asks for one
+- The Homepage activity and feed widgets show times in your language, and new activity no longer reads as just now for hours
 
 ### Removed
 

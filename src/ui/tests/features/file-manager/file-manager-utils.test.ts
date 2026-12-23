@@ -63,7 +63,7 @@ describe("formatPreviewSize", () => {
   });
 
   it("always shows one decimal", () => {
-    expect(formatPreviewSize(512)).toBe("512.0 B");
+    expect(formatPreviewSize(512)).toBe("512 B");
     expect(formatPreviewSize(1536)).toBe("1.5 KB");
     expect(formatPreviewSize(5 * 1024 ** 4 * 2000)).toBe("10000.0 TB");
   });

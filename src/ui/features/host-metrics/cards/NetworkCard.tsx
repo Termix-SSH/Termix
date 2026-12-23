@@ -1,3 +1,4 @@
+import { formatRate } from "@/lib/format";
 import { SmoothLineChart as LineChart } from "./SmoothCharts";
 import { NetworkPerformance } from "./PerformanceDetails";
 import { useCardSettings, chartHeight } from "../card-settings";
@@ -61,12 +62,6 @@ function computeNetRates(rows: MetricsHistoryRow[]): {
   return { rxRates, txRates };
 }
 
-function formatBytes(bps: number): string {
-  if (bps >= 1024 * 1024) return `${(bps / 1024 / 1024).toFixed(1)} MB/s`;
-  if (bps >= 1024) return `${(bps / 1024).toFixed(1)} KB/s`;
-  return `${Math.round(bps)} B/s`;
-}
-
 export function NetworkCard({
   metrics,
   hostId,
@@ -111,7 +106,7 @@ export function NetworkCard({
   const rates = (iface: (typeof interfaces)[number]) =>
     iface.rxRateBps == null && iface.txRateBps == null
       ? null
-      : `\u2193 ${iface.rxRateBps == null ? "-" : formatBytes(iface.rxRateBps)}  \u2191 ${iface.txRateBps == null ? "-" : formatBytes(iface.txRateBps)}`;
+      : `\u2193 ${iface.rxRateBps == null ? "-" : formatRate(iface.rxRateBps)}  \u2191 ${iface.txRateBps == null ? "-" : formatRate(iface.txRateBps)}`;
 
   return (
     <Card
@@ -181,7 +176,7 @@ export function NetworkCard({
               series={[rxSeries, txSeries]}
               timestamps={timestamps}
               domain={[0, netMax]}
-              yFormatter={formatBytes}
+              yFormatter={formatRate}
               height={chartHeight(settings, 160)}
             />
           )}

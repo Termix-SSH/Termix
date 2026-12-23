@@ -1,3 +1,4 @@
+import { formatBytes } from "@/lib/format";
 import {
   usePermission,
   useTranslation,
@@ -142,13 +143,6 @@ export function createDashboardBadgeValue(health: HealthSummaryStore) {
   };
 }
 
-function formatBytes(n: number): string {
-  if (n >= 1073741824) return `${(n / 1073741824).toFixed(1)} GB`;
-  if (n >= 1048576) return `${(n / 1048576).toFixed(1)} MB`;
-  if (n >= 1024) return `${(n / 1024).toFixed(1)} KB`;
-  return `${n} B`;
-}
-
 /** Stats with a value; empty ones are left out. */
 function stats(items: Array<DataStat | false>): DataValue | null {
   const kept = items.filter(
@@ -249,7 +243,7 @@ export function createHomepageValue(store: MetricsSummaryStore) {
         })),
         (totalRx > 0 || totalTx > 0) && {
           label: "RX/TX",
-          value: `${formatBytes(totalRx)} / ${formatBytes(totalTx)}`,
+          value: `${formatBytes(totalRx, { digits: 1 })} / ${formatBytes(totalTx, { digits: 1 })}`,
         },
       ]);
       if (network) {

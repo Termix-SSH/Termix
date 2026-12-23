@@ -13,23 +13,10 @@ import {
   type DiskFilesystem,
   type MonitoredMount,
 } from "../../../hosts/scripts/index.js";
-import { toFixedNum } from "../util.js";
+import { humanBytes, toFixedNum } from "../util.js";
 import type { Client } from "ssh2";
 
 export { selectPrimaryFilesystem } from "../../../hosts/scripts/index.js";
-
-function humanizeBytes(bytes: number): string {
-  const units = ["B", "K", "M", "G", "T", "P"];
-  let value = Math.max(0, bytes);
-  let unitIndex = 0;
-  while (value >= 1024 && unitIndex < units.length - 1) {
-    value /= 1024;
-    unitIndex++;
-  }
-  const rounded =
-    unitIndex > 0 && value < 10 ? value.toFixed(1) : Math.round(value);
-  return `${rounded}${units[unitIndex]}`;
-}
 
 // BSD/macOS `df -T` takes a filesystem-type argument to *filter* by, unlike
 // GNU `df -T` which *prints* a type column - so macOS needs its own command
@@ -93,10 +80,10 @@ export function parseDarwinDfRows(
         type,
         mount,
         percent: toFixedNum(percent, 0),
-        usedHuman: usedBytes !== null ? humanizeBytes(usedBytes) : null,
-        totalHuman: humanizeBytes(totalBytes),
+        usedHuman: usedBytes !== null ? humanBytes(usedBytes) : null,
+        totalHuman: humanBytes(totalBytes),
         availableHuman:
-          availableBytes !== null ? humanizeBytes(availableBytes) : null,
+          availableBytes !== null ? humanBytes(availableBytes) : null,
         usedBytes,
         totalBytes,
         availableBytes,
@@ -227,9 +214,9 @@ async function collectWindowsDiskMetrics(
         type: "NTFS",
         mount: row.drive,
         percent: toFixedNum(percent, 0),
-        usedHuman: humanizeBytes(usedBytes),
-        totalHuman: humanizeBytes(row.total),
-        availableHuman: humanizeBytes(row.free),
+        usedHuman: humanBytes(usedBytes),
+        totalHuman: humanBytes(row.total),
+        availableHuman: humanBytes(row.free),
         usedBytes,
         totalBytes: row.total,
         availableBytes: row.free,

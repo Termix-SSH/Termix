@@ -1,3 +1,4 @@
+import { formatBytes } from "@/lib/format";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -38,7 +39,6 @@ import {
   betaFeedbackUrl,
   betaToTry,
   describeContributions,
-  formatBytes,
   hasSourceBadge,
   orderByRisk,
   reportIssueUrl,

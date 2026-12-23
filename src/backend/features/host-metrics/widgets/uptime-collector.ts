@@ -1,16 +1,10 @@
+import { formatUptime } from "../util.js";
 import {
   execCommand,
   execPowerShell,
   type HostPlatform,
 } from "../../../hosts/commands.js";
 import type { Client } from "ssh2";
-
-function formatUptime(uptimeSeconds: number): string {
-  const days = Math.floor(uptimeSeconds / 86400);
-  const hours = Math.floor((uptimeSeconds % 86400) / 3600);
-  const minutes = Math.floor((uptimeSeconds % 3600) / 60);
-  return `${days}d ${hours}h ${minutes}m`;
-}
 
 async function collectDarwinUptimeMetrics(client: Client): Promise<{
   seconds: number | null;

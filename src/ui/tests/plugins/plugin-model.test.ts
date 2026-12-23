@@ -1,3 +1,4 @@
+import { formatBytes } from "@/lib/format";
 import { describe, expect, it } from "vitest";
 import type { PluginSummary, RegistryPluginEntry } from "@/api/plugins-api";
 import {
@@ -5,7 +6,6 @@ import {
   betaToTry,
   categoriesOf,
   describeContributions,
-  formatBytes,
   formatCount,
   groupChanges,
   kindsOf,
