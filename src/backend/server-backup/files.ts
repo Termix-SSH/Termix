@@ -124,8 +124,13 @@ export function assertSafePath(
 }
 
 export function freeBytes(dir: string): number {
+  // A folder that is not made yet will be on its parent's disk.
+  let made = path.resolve(dir);
+  while (!fs.existsSync(made) && path.dirname(made) !== made) {
+    made = path.dirname(made);
+  }
   try {
-    const { bavail, bsize } = fs.statfsSync(dir);
+    const { bavail, bsize } = fs.statfsSync(made);
     return Number(bavail) * Number(bsize);
   } catch {
     return Infinity;
