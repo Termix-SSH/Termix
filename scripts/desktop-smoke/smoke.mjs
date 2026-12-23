@@ -371,7 +371,10 @@ if (ready) {
   });
   // Its process is plain Node, which reads nothing from inside app.asar.
   await check("sandboxed-plugin", async () => {
-    const result = await page.evaluate(async (id) => {
+    // Hosted Mac runners can miss the 15 s a plugin gets to start, and the
+    // server then starts it again. Anywhere else the first ask must work.
+    const patience = process.platform === "darwin" ? 60000 : 0;
+    const ask = async ([id, patience]) => {
       const base = "http://localhost:" + window.electronAPI.backendPort;
       const jwt = localStorage.getItem("jwt");
       const call = async (path, init = {}) => {
@@ -396,8 +399,17 @@ if (ready) {
         method: "POST",
         body: JSON.stringify({ capability: "network:serve" }),
       });
-      return call("/plugin-api/" + id + "/check");
-    }, smokePlugin);
+      const deadline = Date.now() + patience;
+      for (;;) {
+        try {
+          return await call("/plugin-api/" + id + "/check");
+        } catch (error) {
+          if (Date.now() >= deadline) throw error;
+          await new Promise((next) => setTimeout(next, 1000));
+        }
+      }
+    };
+    const result = await page.evaluate(ask, [smokePlugin, patience]);
     assert.deepEqual(result, { electron: false, failed: [] });
   });
   await check("find", async () => {
