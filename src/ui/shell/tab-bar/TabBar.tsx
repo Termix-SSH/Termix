@@ -1,5 +1,7 @@
 import { useRef, useEffect, useState, type ReactNode } from "react";
 import { IconButton } from "@/components/button";
+import { ColorMark } from "@/components/color-mark";
+import { useHostColor } from "@/sidebar/host-colors";
 import { BarTab, RowEndButton } from "@/components/frame-kit";
 import {
   ContextMenu,
@@ -64,6 +66,10 @@ function outOfBar(y: number, bar: DOMRect, bottom: boolean): boolean {
 /** The tab's number for the Alt+number keys, when numbers are on. */
 function tabNumber(tabs: Tab[], index: number): number {
   return tabs.slice(0, index).filter((t) => t.type !== "dashboard").length + 1;
+}
+
+function TabColorMark({ hostId }: { hostId?: string }) {
+  return <ColorMark color={useHostColor(hostId)} />;
 }
 
 /** A tab's right click menu: the same one the host tool row offers. */
@@ -311,6 +317,7 @@ export function TabBar({
           {tabNumber(tabs, index)}
         </span>
       )}
+      <TabColorMark hostId={tab.host?.id} />
       {tabIcon(tab.type)}
     </>
   );

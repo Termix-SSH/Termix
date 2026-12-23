@@ -420,7 +420,27 @@
     "plugins": "Plugins",
     "moveUp": "Move up",
     "moveDown": "Move down",
-    "theme": "Theme"
+    "theme": "Theme",
+    "color": "Color",
+    "colorNone": "No color",
+    "colorMark": "{{color}} mark",
+    "colorFailed": "The color could not be saved",
+    "colors": {
+      "red": "Red",
+      "orange": "Orange",
+      "yellow": "Yellow",
+      "green": "Green",
+      "blue": "Blue",
+      "purple": "Purple",
+      "gray": "Gray"
+    },
+    "group": "Group",
+    "noGroup": "No group",
+    "newGroup": "New group…",
+    "newGroupTitle": "New tab group",
+    "groupName": "Group name",
+    "groupTabs_one": "Group {{name}}, {{count}} tab",
+    "groupTabs_other": "Group {{name}}, {{count}} tabs"
   },
   "hosts": {
     "hosts": "Hosts",

@@ -28,6 +28,7 @@ import {
 } from "@/sidebar/host-contributions";
 import { authProtocolLabel } from "@/hosts/editor/host-permissions";
 import { pluginIcon } from "@/shell/plugin-icon";
+import { HostColorMenu } from "@/shell/frame/HostColorMenu";
 import {
   CopyIcon,
   CursorIcon,
@@ -334,6 +335,7 @@ export function HostRowMenu({
             </DropdownMenuSub>
           )}
         <DropdownMenuSeparator />
+        <HostColorMenu host={host} menu="dropdown" />
         {onEditHost && (
           <DropdownMenuItem
             onClick={(e) => {

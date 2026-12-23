@@ -1,5 +1,7 @@
 import { RowEndButton } from "@/components/frame-kit";
 /* eslint-disable react-refresh/only-export-components */
+import { ColorMark } from "@/components/color-mark";
+import { useHostColor } from "../../host-colors";
 import { HostLeadingIcon as LeadingIcon } from "@/sidebar/HostLeadingIcon";
 import {
   actionOrder,
@@ -266,6 +268,7 @@ export function HostItem({
   const dimmed = statusCheckOn && availability === "offline" && !markOpen;
   const previousAvailability = useRef(availability);
   const [statusLocking, setStatusLocking] = useState(false);
+  const color = useHostColor(host.id);
 
   useEffect(() => {
     const justCameOnline =
@@ -953,6 +956,7 @@ export function HostItem({
               }
             />
           )}
+          <ColorMark color={color} />
           <TooltipProvider delayDuration={300}>
             {/* Hidden while the host menu is open so it never covers it. */}
             <Tooltip open={isMenuOpen ? false : undefined}>

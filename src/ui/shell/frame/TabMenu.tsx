@@ -35,6 +35,7 @@ import { ActionSlot } from "../ActionSlot";
 import { useClosedTabs } from "../closed-tabs";
 import { useShortcutKeys } from "../shortcut-keys";
 import { useShellController } from "../controller/ShellControllerProvider";
+import { HostColorMenu } from "./HostColorMenu";
 import { canJoinSplit, isSplitTab } from "../split/split-tabs";
 import { MAX_PANES } from "../split/split-tree";
 import { getTabType, isSessionTabType } from "../tab-registry";
@@ -145,6 +146,7 @@ export function TabMenuItems({
           {t("hosts.editHostAction")}
         </Item>
       )}
+      {saved && <HostColorMenu host={saved} menu={menu} />}
       {canOpenMore && (
         <Item
           onSelect={() =>

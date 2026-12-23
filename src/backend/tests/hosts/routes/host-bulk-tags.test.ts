@@ -117,3 +117,19 @@ describe("bulk add tags", () => {
     expect(readAddTags([" a", "a ", "b"])).toEqual(["a", "b"]);
   });
 });
+
+describe("bulk color", () => {
+  it("saves a hex color and clears it with null or a bad value", async () => {
+    for (const color of ["#EF4444", null, "red; drop"]) {
+      await request(app())
+        .patch("/bulk-update")
+        .send({ hostIds: [1], updates: { color } })
+        .expect(200);
+    }
+    expect(state.updates.map((u) => u.update)).toEqual([
+      { color: "#ef4444" },
+      { color: null },
+      { color: null },
+    ]);
+  });
+});

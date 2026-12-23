@@ -9,6 +9,7 @@ import {
   type OverrideChange,
 } from "../defaults/overrides.js";
 import { recompute } from "../defaults/recompute.js";
+import { normalizeHostLookFields } from "../host-normalizers.js";
 import { splitDefaultKey } from "../../../types/host-defaults.js";
 
 import type { AuthenticatedRequest } from "../../../types/index.js";
@@ -103,6 +104,10 @@ export function registerHostBulkRoutes(
    *                     nullable: true
    *                   statusCheckEnabled:
    *                     type: boolean
+   *                   color:
+   *                     type: string
+   *                     nullable: true
+   *                     description: A hex tag color like "#ef4444", or null for none.
    *                   pin:
    *                     type: boolean
    *                   addTags:
@@ -255,6 +260,10 @@ export function registerHostBulkRoutes(
         }
         if (typeof updates.statusCheckEnabled === "boolean")
           simpleUpdates.statusCheckEnabled = updates.statusCheckEnabled;
+        Object.assign(
+          simpleUpdates,
+          normalizeHostLookFields({ color: updates.color }),
+        );
 
         if (Object.keys(simpleUpdates).length > 0) {
           await hostRepository.updateManyForUser(

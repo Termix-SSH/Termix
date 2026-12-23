@@ -54,6 +54,8 @@ export type Host = {
   keyType?: string;
   notes?: string;
   customFields?: CustomField[];
+  /** The host's own tag color, a hex. A folder's color is not copied here. */
+  color?: string | null;
   /** An OS logo or glyph name the user picked, drawn before the name. */
   icon?: string | null;
   pin?: boolean;

@@ -6,6 +6,7 @@ import { userEventsClient } from "@/lib/user-events";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { buildHostTree } from "@/sidebar/build-host-tree";
 import { setShellHosts } from "@/plugin-host/shell-bridge";
+import { setHostColors } from "@/sidebar/host-colors";
 
 /** The saved hosts and their folder tree, kept fresh on change events. */
 export function useHostList() {
@@ -29,6 +30,7 @@ export function useHostList() {
       if (request !== requestRef.current) return;
       const converted = raw.map(sshHostToHost);
       setList(converted);
+      setHostColors(raw, folders);
       const folderMeta = new Map<
         string,
         {

@@ -73,6 +73,7 @@ export function sshHostToHost(h: SSHHostWithStatus): Host {
     notes: h.notes,
     customFields: h.customFields ?? [],
     icon: h.icon,
+    color: h.color,
     pin: h.pin ?? false,
     sortOrder: h.sortOrder ?? null,
     connectionOrigin: h.connectionOrigin ?? null,

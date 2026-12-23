@@ -1,4 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
+import { folderColor } from "@/theme/tag-colors";
 import { rem } from "@/lib/rem";
 import { type Host, type HostFolder, type TabType } from "@/types/ui-types";
 import {
@@ -320,7 +321,9 @@ export function FolderItem({
             <FolderIconEl
               icon={folder.icon ?? "folder"}
               className={`size-4 shrink-0 ${folder.color ? "" : "text-accent"}`}
-              style={folder.color ? { color: folder.color } : undefined}
+              style={
+                folder.color ? { color: folderColor(folder.color) } : undefined
+              }
             />
           )}
           {

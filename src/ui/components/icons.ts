@@ -17,6 +17,7 @@ export {
   BeakerIcon,
   BellIcon,
   BookIcon,
+  BookmarkFillIcon,
   BookmarkIcon,
   BriefcaseIcon,
   BroadcastIcon,

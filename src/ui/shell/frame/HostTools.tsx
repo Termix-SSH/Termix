@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { useToolDrag } from "./tool-drag";
 import { useTranslation } from "@/app-api";
 import { Button, IconButton } from "@/components/button";
+import { ColorMark } from "@/components/color-mark";
+import { useHostColor } from "@/sidebar/host-colors";
 import { ToolTab } from "@/components/frame-kit";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 import { Pane, ToolRow } from "@/components/pane";
@@ -81,6 +83,7 @@ export function HostTools({ side }: { side: boolean }) {
   const host = active?.host;
   const drag = useToolDrag(tabs.list);
   const sideList = useCompanionState(active ? companionKey(active) : "");
+  const color = useHostColor(host?.id);
   const sideLists = active
     ? lists.filter((def) => companionApplies(def, active))
     : [];
@@ -260,6 +263,13 @@ export function HostTools({ side }: { side: boolean }) {
       </DropdownMenuContent>
     </DropdownMenu>
   );
+  // A colored host is named in its row, so it can't be mistaken for another.
+  const marked = color && (
+    <div className="flex min-w-0 shrink-0 items-center gap-1 px-1 text-small text-fg">
+      <ColorMark color={color} />
+      <span className="max-w-32 truncate">{host.name}</span>
+    </div>
+  );
   const buttons = (
     <div
       className={
@@ -330,6 +340,7 @@ export function HostTools({ side }: { side: boolean }) {
   if (side)
     return (
       <Pane className="flex w-list shrink-0 flex-col gap-1 overflow-y-auto p-2">
+        {marked}
         <div
           role="tablist"
           aria-label={t("frame.tools")}
@@ -345,6 +356,7 @@ export function HostTools({ side }: { side: boolean }) {
     );
   return (
     <ToolRow>
+      {marked}
       <div
         role="tablist"
         aria-label={t("frame.tools")}
