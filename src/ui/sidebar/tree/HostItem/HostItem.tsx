@@ -110,7 +110,12 @@ import {
 } from "./host-row-format";
 
 import { kit } from "@/components/kit-looks";
+import { lazyPart } from "@/lib/lazy-part";
 export { statusCheckEnabled, buildStatusTooltip, formatHostAddress };
+
+const HostLinkDialog = lazyPart(() =>
+  import("@/hosts/link/HostLinkDialog").then((m) => m.HostLinkDialog),
+);
 
 export function HostItem({
   host,
@@ -291,6 +296,7 @@ export function HostItem({
   );
   const [authOverrideProtocol, setAuthOverrideProtocol] =
     useState<AuthOverrideProtocol | null>(null);
+  const [showLink, setShowLink] = useState(false);
   const [contextMenuPosition, setContextMenuPosition] = useState<{
     x: number;
     y: number;
@@ -596,6 +602,7 @@ export function HostItem({
       allowDelete={allowDelete}
       onEditHost={onEditHost}
       onShareHost={onShareHost}
+      onLinkHost={() => setShowLink(true)}
       onDuplicate={onDuplicate}
       onDelete={onDelete}
     />
@@ -610,11 +617,15 @@ export function HostItem({
       protocol={authOverrideProtocol}
     />
   );
+  const linkDialog = showLink && (
+    <HostLinkDialog host={host} onClose={() => setShowLink(false)} />
+  );
   if (menuAnchor)
     return (
       <>
         {rowMenu}
         {overrideDialog}
+        {linkDialog}
       </>
     );
   const managementButtons = (
@@ -1143,6 +1154,7 @@ export function HostItem({
           </div>
         )}
         {overrideDialog}
+        {linkDialog}
       </div>
     </div>
   );

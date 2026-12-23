@@ -16,6 +16,7 @@ import "./ui/i18n/i18n";
 import { useTranslation } from "react-i18next";
 import { isElectron } from "@/lib/electron";
 import { captureAppReturn } from "@/lib/app-return";
+import { captureAddHostLink } from "@/lib/add-host-link";
 import { resumeViewLink } from "@/lib/view-link-resume";
 import { getEmbeddedServerFailure } from "@/lib/embedded-server-status";
 import {
@@ -47,6 +48,7 @@ import { kit } from "@/components/kit-looks";
 import { lazyPart } from "@/lib/lazy-part";
 import { desktopBridge } from "@/lib/desktop-bridge";
 enableShellEventStream();
+captureAddHostLink();
 
 // Dev only: every part of the kit in each state (/?gallery).
 const Gallery = import.meta.env.DEV

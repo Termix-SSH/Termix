@@ -11374,5 +11374,18 @@
       "shared_copy": "managed on the server",
       "failed": "could not be saved"
     }
+  },
+  "hostLink": {
+    "menu": "QR code or link",
+    "title": "Add {{name}} on another device",
+    "description": "Holds the name, address, port, user and tags. No password or key. The other device shows the add host form first.",
+    "opensIn": "Link opens in",
+    "web": "Browser",
+    "app": "Termix app",
+    "link": "Link",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "copyFailed": "Could not copy the link",
+    "qrAlt": "QR code for this host"
   }
 }

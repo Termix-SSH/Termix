@@ -31,6 +31,7 @@ import { pluginIcon } from "@/shell/plugin-icon";
 import {
   CopyIcon,
   CursorIcon,
+  DeviceMobileIcon,
   DuplicateIcon,
   KebabHorizontalIcon,
   KeyIcon,
@@ -127,6 +128,7 @@ export function HostRowMenu({
   allowDelete,
   onEditHost,
   onShareHost,
+  onLinkHost,
   onDuplicate,
   onDelete,
 }: {
@@ -163,6 +165,8 @@ export function HostRowMenu({
   allowDelete: boolean;
   onEditHost?: () => void;
   onShareHost?: () => void;
+  /** Opens the QR code and link that add this host elsewhere. */
+  onLinkHost: () => void;
   onDuplicate: () => void;
   onDelete: () => void;
 }) {
@@ -350,6 +354,17 @@ export function HostRowMenu({
           >
             <ShareAndroidIcon className="size-icon mr-2" />
             {t("hosts.shareHost")}
+          </DropdownMenuItem>
+        )}
+        {host.ip && (
+          <DropdownMenuItem
+            onClick={(e) => {
+              e.stopPropagation();
+              onLinkHost();
+            }}
+          >
+            <DeviceMobileIcon className="size-icon mr-2" />
+            {t("hostLink.menu")}
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />

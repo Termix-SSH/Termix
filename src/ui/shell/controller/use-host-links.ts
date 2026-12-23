@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import type { MutableRefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { hostIdOf, onDeepLink, startDeepLinks } from "@/lib/deep-links";
+import { onAddHostLink } from "@/lib/add-host-link";
+import { openHostLink } from "@/hosts/link/link-draft";
 import type { ConfirmOptions } from "@/components/surface/surface-scope";
 
 // Each link opens a host once, even when a remount replays it.
@@ -16,7 +18,8 @@ interface LinkHost {
 /**
  * termix://host/<id> and the --host=<id> shortcut open a saved host. A link
  * from anywhere else, like a web page, asks first; a shortcut on this
- * computer does not.
+ * computer does not. An add host link, from the desktop scheme or the page
+ * address, only fills in the add host form.
  */
 export function useHostLinks<H extends LinkHost>({
   hostsRef,
@@ -40,9 +43,14 @@ export function useHostLinks<H extends LinkHost>({
   useEffect(() => {
     if (!hostsLoaded) return;
     startDeepLinks();
-    return onDeepLink((link) => {
+    const stopWeb = onAddHostLink(openHostLink);
+    const stopApp = onDeepLink((link) => {
+      if (handled.has(link)) return;
       const id = hostIdOf(link.url);
-      if (id === null || handled.has(link)) return;
+      if (id === null) {
+        if (openHostLink(link.url)) handled.add(link);
+        return;
+      }
       handled.add(link);
       const host = hostsRef.current.find((h) => Number(h.id) === id);
       if (!host) return;
@@ -64,5 +72,9 @@ export function useHostLinks<H extends LinkHost>({
         if (ok) open();
       });
     });
+    return () => {
+      stopWeb();
+      stopApp();
+    };
   }, [hostsLoaded, hostsRef, confirmRef]);
 }

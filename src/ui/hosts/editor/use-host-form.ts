@@ -47,6 +47,7 @@ import {
   applyHostDraft,
   buildHostEditorPayload,
   createHostEditorForm,
+  draftProtocolFlags,
   omitOwnerSshAuthFromSharedEdit,
   type HostEditorForm,
 } from "./host-form-data";
@@ -91,7 +92,10 @@ export function useHostForm({
       : { ...initial, defaultOverrides: draftOwnKeys(draft) };
   });
   const [protocols, setProtocols] = useState<HostProtocols>(() => {
-    if (!defaultsTarget) return hostProtocolFlags(host);
+    if (!defaultsTarget) {
+      const flags = hostProtocolFlags(host);
+      return host ? flags : draftProtocolFlags(draft, flags);
+    }
     // Every type counts as on, so every section with defaults shows.
     const all = hostProtocolFlags(null);
     for (const key of Object.keys(all)) all[key] = true;
