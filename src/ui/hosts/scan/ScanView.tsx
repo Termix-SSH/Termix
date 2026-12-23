@@ -194,7 +194,7 @@ export function ScanView({ onClose }: { onClose: () => void }) {
     {
       id: "protocols",
       header: t("networkScanForm.protocols"),
-      width: 160,
+      width: 220,
       sortValue: protocols,
       title: protocols,
       cell: protocols,
