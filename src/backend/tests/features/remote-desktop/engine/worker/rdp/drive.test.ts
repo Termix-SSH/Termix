@@ -154,6 +154,15 @@ describe("DriveCallbacks", () => {
     expect(onDownload).toHaveBeenCalledOnce();
   });
 
+  it("keeps them on the drive when downloads are off", () => {
+    const { dir } = setup();
+    const drive = new DriveCallbacks(new DriveFolder(dir), null);
+    const handle = drive.create("\\Download\\r.pdf", CREATE, 0, WRITE).handle!;
+    drive.write(handle, 0, Buffer.from("%PDF"));
+    drive.close(handle);
+    expect(fs.existsSync(path.join(dir, "Download", "r.pdf"))).toBe(true);
+  });
+
   it("reports bad handles", () => {
     const { drive } = setup();
     expect(drive.read(99, 0, 1)).toBe(NT.INVALID_HANDLE);

@@ -114,6 +114,20 @@ describe("rdpConfig", () => {
     });
   });
 
+  it("has no printer without downloads, and no 8 bit color", () => {
+    const config = rdpConfig(
+      new Settings({
+        "enable-printing": "true",
+        "disable-download": "true",
+        "color-depth": "8",
+      }),
+      0x409,
+      false,
+    );
+    expect(config.printerName).toBeNull();
+    expect(config.colorDepth).toBe(16);
+  });
+
   it("leaves the drive and printer out unless asked", () => {
     const config = rdpConfig(new Settings({}), 0x409, false);
     expect(config.driveName).toBeNull();

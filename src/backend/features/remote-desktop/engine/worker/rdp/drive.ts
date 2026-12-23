@@ -112,7 +112,8 @@ export class DriveCallbacks {
 
   constructor(
     private readonly drive: DriveFolder,
-    private readonly onDownload: (name: string, bytes: Buffer) => void,
+    /** Null when downloads are off: files then stay on the drive. */
+    private readonly onDownload: ((name: string, bytes: Buffer) => void) | null,
   ) {
     try {
       fs.mkdirSync(path.join(drive.root, DOWNLOAD_FOLDER), { recursive: true });
@@ -274,7 +275,12 @@ export class DriveCallbacks {
       this.remove(handle);
       return;
     }
-    if (handle.written && !handle.dir && this.inDownloads(handle.client)) {
+    if (
+      this.onDownload &&
+      handle.written &&
+      !handle.dir &&
+      this.inDownloads(handle.client)
+    ) {
       this.download(handle);
     }
   }
@@ -289,7 +295,7 @@ export class DriveCallbacks {
     try {
       if (fs.statSync(handle.full).size > MAX_AUTO_DOWNLOAD) return;
       const bytes = fs.readFileSync(handle.full);
-      this.onDownload(path.basename(handle.full), bytes);
+      this.onDownload?.(path.basename(handle.full), bytes);
       fs.rmSync(handle.full, { force: true });
     } catch {
       // Leave it on the drive if it can't be read.

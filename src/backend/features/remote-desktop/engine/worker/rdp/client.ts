@@ -253,9 +253,13 @@ export function redirectTarget(
   };
 }
 
+/** 8 bit color is not in IronRDP, and hosts set up for guacd still have it. */
+const MIN_COLOR_DEPTH = 15;
+
 /** guacd's RDP parameters to the engine's config. */
 export function rdpConfig(s: Settings, layoutId: number, drive: boolean) {
   const timezone = s.get("timezone");
+  const depth = s.int("color-depth", 32);
   const { width, height } = clampRdpSize(
     s.int("width", 1280),
     s.int("height", 720),
@@ -269,7 +273,7 @@ export function rdpConfig(s: Settings, layoutId: number, drive: boolean) {
     height,
     scale: scaleFromDpi(s.int("dpi", 96)),
     security: s.get("security", "any"),
-    colorDepth: s.int("color-depth", 32),
+    colorDepth: depth < MIN_COLOR_DEPTH ? 16 : depth,
     clientName: s.get("client-name", "Termix"),
     keyboardLayout: layoutId,
     wallpaper: on(s, "enable-wallpaper", false),
@@ -281,9 +285,11 @@ export function rdpConfig(s: Settings, layoutId: number, drive: boolean) {
     audio: !on(s, "disable-audio", false),
     clipboard: !(on(s, "disable-copy", false) && on(s, "disable-paste", false)),
     driveName: drive ? s.get("drive-name", "Shared Drive") : null,
-    printerName: on(s, "enable-printing", false)
-      ? s.get("printer-name", "Termix Printer")
-      : null,
+    // Prints arrive as downloads.
+    printerName:
+      on(s, "enable-printing", false) && !on(s, "disable-download", false)
+        ? s.get("printer-name", "Termix Printer")
+        : null,
     printerDriver: s.get("printer-driver") || null,
     displayControl:
       s.get("resize-method", "display-update") === "display-update",
@@ -411,8 +417,12 @@ export class RdpClient implements RemoteClient, PixelSource {
       dpi: s.int("dpi", 96),
     };
     if (this.host.drive && s.bool("enable-drive")) {
-      this.drive = new DriveCallbacks(this.host.drive, (name, bytes) =>
-        this.host.sendFile(name, "application/octet-stream", bytes),
+      this.drive = new DriveCallbacks(
+        this.host.drive,
+        s.bool("disable-download")
+          ? null
+          : (name, bytes) =>
+              this.host.sendFile(name, "application/octet-stream", bytes),
       );
     }
     this.connect();
@@ -426,15 +436,6 @@ export class RdpClient implements RemoteClient, PixelSource {
   private connect(): void {
     const s = this.host.settings;
     const config = rdpConfig(s, this.keyboard.layoutId, !!this.drive);
-    if (config.security === "rdp") {
-      // Legacy RC4 "RDP" security isn't in IronRDP; every server since
-      // Windows Server 2003 SP1 also takes TLS.
-      this.host.log(
-        "warn",
-        "RDP security is not supported by the built-in engine, using TLS",
-      );
-      config.security = "tls";
-    }
     const target = this.redirect;
     if (target) {
       config.host = target.host;
