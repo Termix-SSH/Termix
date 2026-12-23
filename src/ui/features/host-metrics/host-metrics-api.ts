@@ -1,3 +1,8 @@
+import type {
+  CompareRange,
+  CompareResult,
+  HistoryMetric,
+} from "../../../types/host-metrics/series.js";
 import { useMemo } from "react";
 import { usePluginApi, type PluginApiClient } from "@/app-api";
 import { rememberHostOs } from "@/hosts/host-os";
@@ -216,6 +221,34 @@ export function createHostMetricsApi(api: PluginApiClient) {
 
     async saveHostMetricsLayout(hostId: number, layout: HostMetricsLayout) {
       await api.post(`/host-metrics/preferences/${hostId}`, layout);
+    },
+
+    async compareHosts(
+      hostIds: number[],
+      metric: HistoryMetric,
+      range: CompareRange,
+    ): Promise<CompareResult> {
+      return (
+        await api.get<CompareResult>(
+          `/metrics/compare?hostIds=${hostIds.join(",")}&metric=${metric}&range=${range}`,
+        )
+      ).data;
+    },
+
+    async exportHistoryCsv(
+      hostId: number,
+      {
+        days,
+        metrics,
+        zone,
+      }: { days: number; metrics: HistoryMetric[]; zone: string },
+    ): Promise<Blob> {
+      return (
+        await api.get<Blob>(
+          `/metrics/export/${hostId}?days=${days}&metrics=${metrics.join(",")}&zone=${encodeURIComponent(zone)}`,
+          { responseType: "blob" },
+        )
+      ).data;
     },
 
     async exportData(history: boolean) {

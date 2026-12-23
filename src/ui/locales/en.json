@@ -72,7 +72,8 @@
     "empty": "No hosts yet",
     "noMatch": "No matching hosts",
     "selected": "Selected ({{count}})",
-    "openConnections": "Open connections"
+    "openConnections": "Open connections",
+    "online30": "Online 30 days"
   },
   "connection": {
     "retryingIn": "Retrying in {{seconds}}s ({{attempt}}/{{max}})",
@@ -3230,6 +3231,21 @@
         "online": {
           "title": "Online"
         }
+      },
+      "history": {
+        "title": "Online history",
+        "exportCsv": "Export CSV",
+        "downloadFailed": "Couldn't export the history",
+        "failed": "Couldn't load the online history",
+        "lastDays_one": "Last {{count}} day",
+        "lastDays_other": "Last {{count}} days",
+        "barsLabel_one": "One bar for the last {{count}} day",
+        "barsLabel_other": "One bar for each of the last {{count}} days",
+        "noOutages": "No outages recorded",
+        "ongoing": "ongoing",
+        "unstable": "going up and down",
+        "noData": "not checked",
+        "maintenance": "maintenance"
       }
     },
     "ssh-terminal": {
@@ -7488,6 +7504,28 @@
           "send": "Send",
           "sent": "Sent {{signal}} to {{name}}",
           "failed": "Could not signal {{name}}"
+        },
+        "compare": {
+          "title": "Compare hosts",
+          "action": "Compare with other hosts",
+          "menu": "Chart options",
+          "metric": "Metric",
+          "hosts": "Hosts to compare",
+          "limit_one": "Pick up to {{count}} host",
+          "limit_other": "Pick up to {{count}} hosts",
+          "legend": "Lines in the chart",
+          "pick": "Pick a host below to draw its line",
+          "failed": "Couldn't load the comparison",
+          "netRx": "Network received",
+          "netTx": "Network sent"
+        },
+        "exportCsv": {
+          "title": "Export history",
+          "action": "Export CSV",
+          "hint": "One row for each stored sample, with times in your time zone. Network is in bytes per second.",
+          "metrics": "Metrics",
+          "download": "Download CSV",
+          "failed": "Couldn't export the history"
         }
       },
       "metricsHistory": {

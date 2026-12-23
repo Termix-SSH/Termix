@@ -18,6 +18,7 @@ import {
 import { useTranslation } from "@/app-api";
 import { type MetricsHistoryRow } from "../host-metrics-api";
 import { useHistoryRange } from "./history-range";
+import { ChartMenu } from "../compare/ChartMenu";
 
 function ifaceIcon(name: string) {
   if (/^(wl|wlan|wifi|ath)/.test(name)) return <BroadcastIcon />;
@@ -110,6 +111,7 @@ export function NetworkCard({
 
   return (
     <Card
+      actions={<ChartMenu hostId={hostId} metric="net_rx" />}
       title={t("hostMetrics.networkInterfaces")}
       icon={<GlobeIcon className="size-icon" />}
       maxBodyHeight={activeTab === "live" ? 360 : undefined}

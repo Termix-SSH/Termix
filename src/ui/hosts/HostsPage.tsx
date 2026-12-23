@@ -15,6 +15,8 @@ import { useTranslation } from "react-i18next";
 import { useHostStatus } from "@/lib/ServerStatusContext";
 import { Meter } from "@/components/meter";
 import { useHostStats } from "./host-stats";
+import { useHasHostUptime, useHostUptime } from "./host-uptime";
+import { formatPercent } from "../../types/host-status/history.js";
 import {
   address,
   customFieldNames,
@@ -208,6 +210,11 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
     setFields(next);
     localStorage.setItem("termix.hosts.fields", JSON.stringify(next));
   };
+  // Off until asked for, unlike the other columns.
+  const [showOnline, setShowOnline] = useState(
+    () => localStorage.getItem("termix.hosts.online") === "1",
+  );
+  const hasUptime = useHasHostUptime();
   const [visible, setVisible] = useState(new Set<string>());
   const report = useCallback(
     (rows: Host[]) =>
@@ -364,6 +371,18 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
       sortValue: (host: Host) => fieldValue(host, name),
       cell: (host: Host) => <CustomFieldValue value={fieldValue(host, name)} />,
     }));
+  const uptime = useHostUptime(
+    showOnline && !mobile && isVisible ? [...visible].sort().join(",") : "",
+  );
+  const onlineColumn: TableColumn<Host> = {
+    id: "online",
+    header: t("hostsPage.online30"),
+    width: 90,
+    sortValue: (h) => uptime[h.id] ?? -1,
+    cell: (h) => formatPercent(uptime[h.id] ?? null),
+  };
+  const shown = columns.filter((c) => !hidden.has(c.id));
+  if (showOnline && hasUptime) shown.splice(shown.length - 1, 0, onlineColumn);
   const addHost = () => requestManage({ kind: "host", hostId: null });
   const sources = useSourcesRequest();
   const bulkEdit = useBulkEditRequest();
@@ -584,6 +603,17 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
                     {name}
                   </DropdownMenuCheckboxItem>
                 ))}
+              {!mobile && hasUptime && (
+                <DropdownMenuCheckboxItem
+                  checked={showOnline}
+                  onCheckedChange={(v) => {
+                    setShowOnline(v);
+                    localStorage.setItem("termix.hosts.online", v ? "1" : "0");
+                  }}
+                >
+                  {onlineColumn.header}
+                </DropdownMenuCheckboxItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </>
@@ -631,11 +661,7 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
         }
       />
       <Table
-        columns={
-          mobile
-            ? columns.slice(0, 1)
-            : [...columns.filter((c) => !hidden.has(c.id)), ...fieldColumns]
-        }
+        columns={mobile ? columns.slice(0, 1) : [...shown, ...fieldColumns]}
         rows={rows}
         rowKey={keyOf}
         tall={mobile}

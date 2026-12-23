@@ -8,11 +8,13 @@ import { chartHeight, useCardSettings } from "../card-settings";
 import { SmoothLineChart as LineChart } from "./SmoothCharts";
 import { useHistoryRange } from "./history-range";
 import { LiveUsage } from "./LiveUsage";
+import { ChartMenu } from "../compare/ChartMenu";
 
 export function SwapCard({
   metrics,
   history,
   timestamps = [],
+  hostId,
 }: {
   metrics: ServerMetrics | null;
   history: Array<number | null>;
@@ -27,6 +29,7 @@ export function SwapCard({
   const hasHistory = rows?.some((row) => row.swap_percent != null);
   return (
     <Card
+      actions={<ChartMenu hostId={hostId} metric="swap" />}
       title={t("hostMetrics.swapUsage")}
       icon={<ArrowSwitchIcon className="size-icon" />}
       maxBodyHeight={activeTab === "live" ? 360 : undefined}

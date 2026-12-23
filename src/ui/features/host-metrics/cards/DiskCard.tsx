@@ -11,6 +11,7 @@ import { DatabaseIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { FilesystemPicker } from "./FilesystemPicker";
 import { useHistoryRange } from "./history-range";
+import { ChartMenu } from "../compare/ChartMenu";
 
 export function DiskCard({
   metrics,
@@ -91,6 +92,7 @@ export function DiskCard({
               onChange={setSelectedMount}
             />
           )}
+          <ChartMenu hostId={hostId} metric="disk" />
         </div>
       }
     >

@@ -12,6 +12,7 @@ import { memParts } from "../live-metrics";
 import { LiveUsage } from "./LiveUsage";
 
 import { kit } from "@/components/kit-looks";
+import { ChartMenu } from "../compare/ChartMenu";
 export function MemoryCard({
   metrics,
   history,
@@ -55,6 +56,7 @@ export function MemoryCard({
   return (
     <Card
       maxBodyHeight={activeTab === "live" ? 360 : undefined}
+      actions={<ChartMenu hostId={hostId} metric="memory" />}
       title={t("hostMetrics.memoryUsage")}
       icon={<MeterIcon className="size-icon" />}
     >

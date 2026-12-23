@@ -1,4 +1,9 @@
-import { lazy, Suspense, type ComponentType } from "react";
+import {
+  lazy,
+  Suspense,
+  useSyncExternalStore,
+  type ComponentType,
+} from "react";
 import { PulseIcon, ServerIcon } from "@/components/icons";
 import { editHostAction } from "@/components/connection/connection-status";
 import type {
@@ -11,7 +16,8 @@ import type {
 import type { HostMetricsTab as HostMetricsTabType } from "./HostMetricsTab";
 import { metricsChartWidget } from "./MetricsChartWidget";
 import { useTerminalStatusValue } from "./TerminalMetricsStatus";
-import { createHostMetricsApi } from "./host-metrics-api";
+import { createHostMetricsApi, type HostMetricsApi } from "./host-metrics-api";
+import { createListeners } from "@/lib/listeners";
 import { registerHostStats } from "@/hosts/host-stats";
 import { createMetricsSummaryStore } from "./summary-store";
 import { metricsEnabledFor } from "./host-filter";
@@ -59,6 +65,44 @@ const HostStatsTab = lazyPart(() =>
   import("./HostEditorStatsTab").then((m) => m.HostStatsTab),
 );
 
+const CompareView = lazyPart(() =>
+  import("./compare/CompareView").then((m) => m.CompareView),
+);
+
+/** Compare, picked from the hosts selected on the Hosts page. */
+function registerCompare(app: TermixApp, api: HostMetricsApi) {
+  let picked: number[] | null = null;
+  const listeners = createListeners();
+  const show = (next: number[] | null) => {
+    picked = next;
+    listeners.emit();
+  };
+  function Overlay() {
+    const ids = useSyncExternalStore(listeners.subscribe, () => picked);
+    return ids ? (
+      <CompareView api={api} initialHosts={ids} onClose={() => show(null)} />
+    ) : null;
+  }
+  app.registerAction(
+    "host-metrics.compareSelected",
+    (ids: string[]) => {
+      if (Array.isArray(ids) && ids.length) show(ids.map(Number));
+    },
+    { permission: "use" },
+  );
+  app.registerSlotContribution("hosts.selectionActions", {
+    actionId: "host-metrics.compareSelected",
+    titleKey: "hostMetrics.compare.action",
+    icon: PulseIcon,
+  });
+  app.registerSlotContribution("shell.overlay", {
+    actionId: "host-metrics.compare",
+    titleKey: "hostMetrics.compare.title",
+    kind: "component",
+    component: Overlay as never,
+  });
+}
+
 function MetricsHostSection(props: HostEditorSectionProps) {
   return <HostStatsTab {...props} />;
 }
@@ -80,6 +124,8 @@ export async function activate(app: TermixApp): Promise<void> {
       null) as never,
     { permission: "use" },
   );
+
+  if (allowed) registerCompare(app, metricsApi);
 
   app.registerTab("host-metrics", MetricsTab, {
     icon: ServerIcon,

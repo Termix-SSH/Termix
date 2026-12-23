@@ -501,7 +501,7 @@ export const PLACES: PlaceDef[] = [
         feature: "host-status",
         scope: "admin",
         headingKey: "settings.connections.status",
-        advanced: ["intervalSeconds"],
+        advanced: ["intervalSeconds", "historyDays"],
       },
       {
         feature: "opkssh",
