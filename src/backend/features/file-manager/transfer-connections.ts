@@ -45,6 +45,22 @@ export function createTransferConnections(
       throw new Error("Cannot open transfer connection: unknown host");
     }
 
+    // Asked once per file, so an open session only checks access again. Reading
+    // the login writes an audit row each time.
+    const existingSession = sshSessions[dedicatedSessionId];
+    if (
+      existingSession?.isConnected &&
+      verifySessionOwnership(existingSession, userId)
+    ) {
+      const access = await ctx.asUser(userId, () =>
+        ctx.hosts.checkAccess(hostId, "connect"),
+      );
+      if (!access.hasAccess) {
+        throw new Error("Host not found for transfer connection");
+      }
+      if (existingSession.isConnected) return existingSession;
+    }
+
     const resolved = await ctx.asUser(userId, () =>
       ctx.ssh.resolveHost(hostId),
     );
@@ -60,14 +76,6 @@ export function createTransferConnections(
       : resolved;
     if (!host.username || isAskUsername(host.username)) {
       throw new Error("Open the folder again to pick a username");
-    }
-
-    const existingSession = sshSessions[dedicatedSessionId];
-    if (
-      existingSession?.isConnected &&
-      verifySessionOwnership(existingSession, userId)
-    ) {
-      return existingSession;
     }
 
     fileLogger.info("Opening dedicated transfer SSH session", {

@@ -343,6 +343,7 @@
 - Going back to 26.12 by changing only the image and then updating again keeps what was done on 26.12. Termix converts the 26.12 database again and keeps the older 27.1 one for 30 days
 - With DB_FILE_ENCRYPTION=false, 26.12 can start again on the database after the update, like with Postgres and MySQL
 - A copy between hosts that loses its link part way no longer reports success with missing data
+- Copying a folder with thousands of files between hosts no longer fills the audit log and pushes out older entries
 - The dashboard no longer freezes when its saved layout differs from the one this browser last showed, like after arranging it on another device
 - Files no longer lists its short lived .termix-path-check file, and removes old ones a dropped connection left in the home folder
 - The desktop app no longer asks a made up address every few seconds for tunnel status when no server is linked
