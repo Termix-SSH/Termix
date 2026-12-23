@@ -41,7 +41,6 @@ import { useActionSlot } from "@/hooks/use-action-slot";
 import { copyToClipboard } from "@/lib/clipboard";
 import {
   applyCredentialToHost,
-  deleteCredential,
   duplicateCredential,
   getCredentialHealth,
   getCredentials,
@@ -66,6 +65,7 @@ import { TestCredentialRow } from "./TestCredentialRow";
 import { parseStamp, type CredentialHealth } from "@/types/credential-health";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { lazyPart } from "@/lib/lazy-part";
+import { deleteCredentials } from "@/trash/delete";
 import { KNOWN_HOSTS_PAGE } from "@/hosts/known-hosts/page-id";
 import {
   deployKeyCommand,
@@ -82,6 +82,11 @@ type Editing = {
 const KnownHostsPage = lazyPart(() =>
   import("@/hosts/known-hosts/KnownHostsPage").then((m) => m.KnownHostsPage),
 );
+
+const TrashPage = lazyPart(() =>
+  import("@/trash/TrashPage").then((m) => m.TrashPage),
+);
+const TRASH_PAGE = "trash";
 
 declareActionSlot({
   id: "credentials.pages",
@@ -213,25 +218,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
   const chosen = rows.filter((item) => selected.has(item.id) && !item.isShared);
 
   const remove = async (items: Credential[]) => {
-    const ok = await confirm({
-      title:
-        items.length === 1
-          ? t("credentials.deleteCredentialConfirm", { name: items[0].name })
-          : t("credentials.deleteSelected", { count: items.length }),
-      description: t("manage.cannotBeUndone"),
-    });
-    if (!ok) return;
-    let failed = 0;
-    for (const item of items) {
-      try {
-        await deleteCredential(Number(item.id));
-      } catch {
-        failed++;
-      }
-    }
-    if (failed) toast.error(t("credentials.failedToDeleteCredential"));
-    setSelected(new Set());
-    credentialsChanged.notify();
+    if (await deleteCredentials(confirm, items)) setSelected(new Set());
   };
 
   const clone = async (item: Credential) => {
@@ -476,6 +463,10 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     return <KnownHostsPage onBack={() => setPageId(null)} />;
   }
 
+  if (pageId === TRASH_PAGE) {
+    return <TrashPage area="credentials" onBack={() => setPageId(null)} />;
+  }
+
   if (openPage) {
     const Page = openPage;
     return <Page onBack={() => setPageId(null)} />;
@@ -563,6 +554,9 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
               {t(page.titleKey)}
             </Button>
           ))}
+          <Button onClick={() => setPageId(TRASH_PAGE)}>
+            {t("hostsPage.trash")}
+          </Button>
           {chosen.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

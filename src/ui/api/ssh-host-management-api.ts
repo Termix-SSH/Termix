@@ -194,11 +194,15 @@ export async function reorderSSHHosts(
   }
 }
 
+/** Into the trash, unless forGood. trashId says where it went. */
 export async function deleteSSHHost(
   hostId: number,
-): Promise<Record<string, unknown>> {
+  options: { forGood?: boolean } = {},
+): Promise<{ trashId?: number | null }> {
   try {
-    const response = await sshHostApi.delete(`/db/host/${hostId}`);
+    const response = await sshHostApi.delete(`/db/host/${hostId}`, {
+      params: options.forGood ? { forGood: true } : undefined,
+    });
     invalidateHostsAndStatusCaches();
     return response.data;
   } catch (error) {

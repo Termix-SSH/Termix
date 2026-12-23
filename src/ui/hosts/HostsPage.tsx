@@ -54,7 +54,8 @@ import { duplicateHost } from "./duplicate-host";
 import { CustomFieldValue } from "./CustomFieldValue";
 import { ActionSlot, ComponentSlot } from "@/shell/ActionSlot";
 import { useShellController } from "@/shell/controller/ShellControllerProvider";
-import { bulkUpdateSSHHosts, deleteSSHHost } from "@/main-axios";
+import { bulkUpdateSSHHosts } from "@/main-axios";
+import { deleteHosts } from "@/trash/delete";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { toast } from "sonner";
 import { requestManage } from "@/manage/manage-requests";
@@ -84,6 +85,9 @@ const BulkEditView = lazyPart(() =>
 
 const SourcesView = lazyPart(() =>
   import("./sources/SourcesView").then((m) => m.SourcesView),
+);
+const TrashPage = lazyPart(() =>
+  import("@/trash/TrashPage").then((m) => m.TrashPage),
 );
 const HostUpdateWatch = lazyPart(() =>
   import("./HostUpdateWatch").then((m) => m.HostUpdateWatch),
@@ -251,25 +255,8 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
     setValue("");
     setChange({ field, ids: chosen.map((h) => Number(h.id)) });
   };
-  const remove = async (list: Host[]) => {
-    if (
-      !(await confirm({
-        title: t("hostsPage.deleteSelected", { count: list.length }),
-        description: t("manage.cannotBeUndone"),
-      }))
-    )
-      return;
-    let failed = 0;
-    for (const h of list) {
-      try {
-        await deleteSSHHost(Number(h.id));
-      } catch {
-        failed++;
-      }
-    }
-    if (failed) toast.error(t("hosts.failedToDeleteCount", { count: failed }));
-    await hosts.reload();
-  };
+  const remove = (list: Host[]) => deleteHosts(confirm, list);
+  const [trash, setTrash] = useState(false);
   const save = async () => {
     if (!change || busy) return;
     setBusy(true);
@@ -400,6 +387,7 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
     );
   if (sources)
     return <SourcesView request={sources} onClose={clearSourcesRequest} />;
+  if (trash) return <TrashPage area="hosts" onBack={() => setTrash(false)} />;
   return (
     <TableLayout
       actions={
@@ -451,6 +439,7 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
               )}
             </DropdownMenuContent>
           </DropdownMenu>
+          <Button onClick={() => setTrash(true)}>{t("hostsPage.trash")}</Button>
           {chosen.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

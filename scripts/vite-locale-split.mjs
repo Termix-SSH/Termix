@@ -21,6 +21,7 @@ const PARTS = [
   "serverBackup",
   "smartFolderForm",
   "themeEditor",
+  "trash",
 ];
 
 export function localeSplit(root = process.cwd()) {

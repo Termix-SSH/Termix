@@ -10,13 +10,12 @@ import { EmptyState } from "@/components/empty-state";
 
 import {
   bulkUpdateSSHHosts,
-  deleteSSHHost,
   renameFolder,
   updateFolderMetadata,
-  deleteAllHostsInFolder,
   reorderSSHHosts,
   reorderFolders,
 } from "@/main-axios";
+import { deleteHostFolder, deleteHosts } from "@/trash/delete";
 import { type Host, type HostFolder, type TabType } from "@/types/ui-types";
 import {
   type HostDensity,
@@ -198,14 +197,6 @@ export function SidebarTree({
     if (!selectionMode) setSelectedHostIds(new Set());
   }, [selectionMode, setSelectedHostIds]);
   const confirm = useConfirm();
-  const setConfirmDialog = (
-    request: { message: string; onConfirm: () => Promise<void> | void } | null,
-  ) => {
-    if (!request) return;
-    void confirm({ title: request.message }).then((ok) => {
-      if (ok) void request.onConfirm();
-    });
-  };
   const { draggedHostIds, setDraggedHostIds, rootDragOver, setRootDragOver } =
     useSidebarDragState();
   const [folderDialog, setFolderDialog] = useState<{
@@ -550,25 +541,12 @@ export function SidebarTree({
     }
   }
 
-  function handleDeleteFolder(folder: HostFolder) {
-    const folderPath = folder.path ?? folder.name;
-    const total = folderHostCount(folder);
-    setConfirmDialog({
-      message: t("hosts.deleteFolderConfirm", {
-        name: folder.name,
-        count: total,
-      }),
-      onConfirm: async () => {
-        try {
-          await deleteAllHostsInFolder(folderPath);
-          hostsChanged.notify();
-          toast.success(t("hosts.folderDeleted", { name: folder.name }));
-        } catch {
-          toast.error(t("hosts.failedToDeleteFolder"));
-        }
-      },
+  const handleDeleteFolder = (folder: HostFolder) =>
+    deleteHostFolder(confirm, {
+      path: folder.path ?? folder.name,
+      name: folder.name,
+      hosts: folderHostCount(folder),
     });
-  }
 
   useEffect(() => {
     const open = openFoldersFromOriginal(collectAllFolderPaths(children));
@@ -655,20 +633,7 @@ export function SidebarTree({
     });
   }
 
-  function handleDeleteHost(host: Host) {
-    setConfirmDialog({
-      message: t("hosts.deleteHostConfirm", { name: host.name }),
-      onConfirm: async () => {
-        try {
-          await deleteSSHHost(Number(host.id));
-          hostsChanged.notify();
-          toast.success(t("hosts.deletedCount", { count: 1 }));
-        } catch {
-          toast.error(t("hosts.failedToDeleteCount", { count: 1 }));
-        }
-      },
-    });
-  }
+  const handleDeleteHost = (host: Host) => deleteHosts(confirm, [host]);
 
   const handleDuplicateHost = (host: Host) => duplicateHost(host, t);
 
@@ -1283,7 +1248,7 @@ export function SidebarTree({
           onMoveHostsToFolder={handleMoveHostsToFolder}
           onOpenTab={onOpenTab}
           onToggleSelectionMode={onToggleSelectionMode}
-          setConfirmDialog={setConfirmDialog}
+          onDelete={(hosts) => deleteHosts(confirm, hosts)}
           onBulkEdit={(hostIds) => {
             requestBulkEdit({ hostIds });
             tabs.openSingletonTab("hosts");

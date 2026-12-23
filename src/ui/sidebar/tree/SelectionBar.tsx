@@ -10,7 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
-import { bulkUpdateSSHHosts, deleteSSHHost } from "@/main-axios";
+import { bulkUpdateSSHHosts } from "@/main-axios";
 import { type Host, type TabType } from "@/types/ui-types";
 import { resolveHostTabType } from "@/lib/host-connection-tabs";
 import { useTranslation } from "@/app-api";
@@ -37,7 +37,7 @@ export function SelectionBar({
   onMoveHostsToFolder,
   onOpenTab,
   onToggleSelectionMode,
-  setConfirmDialog,
+  onDelete,
   onBulkEdit,
 }: {
   selectedHostIds: Set<string>;
@@ -48,10 +48,8 @@ export function SelectionBar({
   onMoveHostsToFolder: (hostIds: string[], folder: string) => void;
   onOpenTab: (host: Host, type: TabType) => void;
   onToggleSelectionMode: () => void;
-  setConfirmDialog: (request: {
-    message: string;
-    onConfirm: () => Promise<void> | void;
-  }) => void;
+  /** Asks and deletes. Answers false when the person said no. */
+  onDelete: (hosts: Host[]) => Promise<boolean>;
   /** Opens the form that changes the picked hosts at once. */
   onBulkEdit: (hostIds: string[]) => void;
 }) {
@@ -250,30 +248,11 @@ export function SelectionBar({
           className="text-small text-error hover:text-error px-1 py-1 rounded-control disabled:opacity-40"
           disabled={selectedHostIds.size === 0}
           onClick={() => {
-            setConfirmDialog({
-              message: t("hosts.deleteHostsConfirm", {
-                count: selectedHostIds.size,
-              }),
-              onConfirm: async () => {
-                const ids = Array.from(selectedHostIds);
-                const results = await Promise.allSettled(
-                  ids.map((id) => deleteSSHHost(Number(id))),
-                );
-                const succeeded = results.filter(
-                  (r) => r.status === "fulfilled",
-                ).length;
-                const failed = results.filter(
-                  (r) => r.status === "rejected",
-                ).length;
-                setSelectedHostIds(new Set());
-                hostsChanged.notify();
-                if (succeeded > 0)
-                  toast.success(t("hosts.deletedCount", { count: succeeded }));
-                if (failed > 0)
-                  toast.error(
-                    t("hosts.failedToDeleteCount", { count: failed }),
-                  );
-              },
+            const picked = allHosts.filter((h) =>
+              selectedHostIds.has(String(h.id)),
+            );
+            void onDelete(picked).then((deleted) => {
+              if (deleted) setSelectedHostIds(new Set());
             });
           }}
         >

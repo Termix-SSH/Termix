@@ -101,9 +101,12 @@ export async function duplicateCredential(
 
 export async function deleteCredential(
   credentialId: number,
-): Promise<Record<string, unknown>> {
+  options: { forGood?: boolean } = {},
+): Promise<{ trashId?: number | null }> {
   try {
-    const response = await authApi.delete(`/credentials/${credentialId}`);
+    const response = await authApi.delete(`/credentials/${credentialId}`, {
+      params: options.forGood ? { forGood: true } : undefined,
+    });
     return response.data;
   } catch (error) {
     throw handleApiError(error, "delete credential");
@@ -224,7 +227,8 @@ export async function reorderFolders(
 
 export async function deleteAllHostsInFolder(
   folderName: string,
-): Promise<{ deletedCount: number }> {
+  options: { forGood?: boolean } = {},
+): Promise<{ deletedCount: number; trashId?: number | null }> {
   try {
     sshLogger.info("Deleting all hosts in folder", {
       operation: "delete_folder_hosts",
@@ -233,6 +237,7 @@ export async function deleteAllHostsInFolder(
 
     const response = await authApi.delete(
       `/host/folders/${encodeURIComponent(folderName)}/hosts`,
+      { params: options.forGood ? { forGood: true } : undefined },
     );
 
     invalidateHostsAndStatusCaches();

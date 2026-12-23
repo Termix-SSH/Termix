@@ -85,9 +85,11 @@ export async function adminUpdateUserHost(
 export async function adminDeleteUserHost(
   targetUserId: string,
   hostId: number,
+  options: { forGood?: boolean } = {},
 ): Promise<Record<string, unknown>> {
   try {
     const response = await sshHostApi.delete(`/db/host/${hostId}`, {
+      params: options.forGood ? { forGood: true } : undefined,
       headers: adminHeaders(targetUserId),
     });
     return response.data;
@@ -159,9 +161,11 @@ export async function adminUpdateUserCredential(
 export async function adminDeleteUserCredential(
   targetUserId: string,
   credentialId: number,
+  options: { forGood?: boolean } = {},
 ): Promise<Record<string, unknown>> {
   try {
     const response = await authApi.delete(`/credentials/${credentialId}`, {
+      params: options.forGood ? { forGood: true } : undefined,
       headers: adminHeaders(targetUserId),
     });
     return response.data;

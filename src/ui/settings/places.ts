@@ -557,7 +557,7 @@ export const PLACES: PlaceDef[] = [
     icon: DatabaseIcon,
     audience: "admin",
     docs: "adminDatabase",
-    entries: entries("data", "backup"),
+    entries: entries("data", "backup trash"),
     fields: [
       {
         feature: "sync",

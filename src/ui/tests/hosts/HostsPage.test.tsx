@@ -17,7 +17,7 @@ const m = vi.hoisted(() => ({
   openSingleton: vi.fn(),
   reload: vi.fn(async () => undefined),
   bulk: vi.fn(async () => ({ failed: 0 })),
-  remove: vi.fn(async () => undefined),
+  remove: vi.fn(async () => true),
   mobile: false,
 }));
 
@@ -61,7 +61,10 @@ vi.mock("@/hosts/use-host-policy", () => ({
 }));
 vi.mock("@/main-axios", () => ({
   bulkUpdateSSHHosts: m.bulk,
-  deleteSSHHost: m.remove,
+}));
+vi.mock("@/trash/delete", () => ({ deleteHosts: m.remove }));
+vi.mock("@/trash/TrashPage", () => ({
+  TrashPage: ({ area }: { area: string }) => <div>trash of {area}</div>,
 }));
 vi.mock("@/components/surface/surface-scope", () => ({
   useConfirm: () => async () => true,
@@ -258,9 +261,18 @@ describe("HostsPage", () => {
     );
     openMenu("hostsPage.selected:2");
     fireEvent.click(await screen.findByText("common.delete"));
-    await waitFor(() => expect(m.remove).toHaveBeenCalledTimes(2));
-    expect(m.remove).toHaveBeenCalledWith(1);
-    expect(m.remove).toHaveBeenCalledWith(3);
+    await waitFor(() => expect(m.remove).toHaveBeenCalledTimes(1));
+    expect(m.remove).toHaveBeenCalledWith(expect.any(Function), [
+      m.list[0],
+      m.list[2],
+    ]);
+  });
+
+  it("opens the trash", async () => {
+    m.list = [host(1)];
+    render(<HostsPage />);
+    fireEvent.click(screen.getByRole("button", { name: "hostsPage.trash" }));
+    expect(await screen.findByText("trash of hosts")).toBeTruthy();
   });
 
   it("adds a tag to the selection", async () => {

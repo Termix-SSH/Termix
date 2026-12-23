@@ -51,6 +51,12 @@ vi.mock("@/main-axios", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   ...api,
 }));
+// The dialog and the toast have their own test.
+vi.mock("i18next", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  t: (key: string) => key,
+}));
+vi.mock("@/api/trash-api", () => ({ getTrash: async () => ({ days: 30 }) }));
 vi.mock("@/api/host-defaults-api", () => ({ resetHostToDefaults }));
 vi.mock("sonner", () => ({ toast }));
 const tabsApi = vi.hoisted(() => ({ openSingletonTab: vi.fn() }));
@@ -595,15 +601,22 @@ describe("SidebarTree folders and parents", () => {
     const prod = row("folder:Prod").folder;
     await act(async () => row("folder:Prod").onDeleteFolder(prod));
     await flush();
-    expect(api.deleteAllHostsInFolder).toHaveBeenCalledWith("Prod");
-    expect(toast.success).toHaveBeenCalledWith("hosts.folderDeleted");
+    expect(api.deleteAllHostsInFolder).toHaveBeenCalledWith("Prod", {
+      forGood: false,
+    });
+    expect(toast.success).toHaveBeenCalledWith(
+      "hosts.folderDeleted",
+      undefined,
+    );
 
     api.deleteAllHostsInFolder.mockRejectedValueOnce(new Error("no"));
     await act(async () =>
       row("folder:Prod").onDeleteFolder({ name: "Odd", children: [] }),
     );
     await flush();
-    expect(api.deleteAllHostsInFolder).toHaveBeenLastCalledWith("Odd");
+    expect(api.deleteAllHostsInFolder).toHaveBeenLastCalledWith("Odd", {
+      forGood: false,
+    });
     expect(toast.error).toHaveBeenCalledWith("hosts.failedToDeleteFolder");
 
     confirmAnswer.value = false;
@@ -617,8 +630,8 @@ describe("SidebarTree folders and parents", () => {
     renderTree();
     await act(async () => row("host:1").onDelete());
     await flush();
-    expect(api.deleteSSHHost).toHaveBeenCalledWith(1);
-    expect(toast.success).toHaveBeenCalledWith("hosts.deletedCount");
+    expect(api.deleteSSHHost).toHaveBeenCalledWith(1, { forGood: false });
+    expect(toast.success).toHaveBeenCalledWith("hosts.deletedHost", undefined);
     api.deleteSSHHost.mockRejectedValueOnce(new Error("no"));
     await act(async () => row("host:2").onDelete());
     await flush();
@@ -969,7 +982,7 @@ describe("SidebarTree selection bar", () => {
     );
     await flush();
     expect(api.deleteSSHHost).toHaveBeenCalledTimes(2);
-    expect(toast.success).toHaveBeenCalledWith("hosts.deletedCount");
+    expect(toast.success).toHaveBeenCalledWith("hosts.deletedCount", undefined);
     expect(toast.error).toHaveBeenCalledWith("hosts.failedToDeleteCount");
     expect(row("host:1").selected).toBe(false);
 
