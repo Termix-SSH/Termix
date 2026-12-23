@@ -4322,12 +4322,6 @@
       "access": "user",
       "permission": "import-export.use"
     },
-    "GET /plugin-api/import-export/backup/buckets": {
-      "access": "user",
-      "permission": "import-export.use",
-      "allowed": "any",
-      "note": "Needs the Object Storage plugin and a bucket"
-    },
     "GET /plugin-api/import-export/backup/files": {
       "access": "user",
       "permission": "import-export.use"

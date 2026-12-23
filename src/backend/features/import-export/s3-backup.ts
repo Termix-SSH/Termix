@@ -1,41 +1,45 @@
 import type { Request, Response, Router } from "express";
-import { daily, weekly, type Timing } from "../../schedule/timing.js";
+import { S3Error } from "../../network/s3/client.js";
+import {
+  cleanPrefix,
+  DestinationProblem,
+  openDestination,
+  parseDestination,
+  s3Message,
+  type S3Destination,
+} from "../../network/s3/destination.js";
+import {
+  checkTiming,
+  daily,
+  weekly,
+  type Timing,
+} from "../../schedule/timing.js";
 import type { FeatureContext } from "../types.js";
 import {
   BackupPassphraseError,
   openBackup,
   sealBackup,
 } from "./backup-crypto.js";
-
-/** What Object Storage's object-storage.files 1.x gives. */
-interface ObjectStorageFiles {
-  accounts: () => Promise<Array<{ id: number; name: string }>>;
-  buckets: (accountId: number) => Promise<string[]>;
-  putText: (
-    accountId: number,
-    bucket: string,
-    key: string,
-    text: string,
-    contentType?: string,
-  ) => Promise<void>;
-  list: (
-    accountId: number,
-    bucket: string,
-    prefix: string,
-  ) => Promise<Array<{ key: string; size: number; modifiedAt: string | null }>>;
-  getText: (accountId: number, bucket: string, key: string) => Promise<string>;
-  remove: (accountId: number, bucket: string, key: string) => Promise<void>;
-}
+import { keepReachable, readOldLogin } from "./from-object-storage.js";
 
 type BackupSchedule = "off" | "daily" | "weekly";
 
+interface SavedBucket extends S3Destination {
+  secretSealed: string;
+  tokenSealed?: string;
+  /**
+   * Copied from an Object Storage login someone else may have made, so the
+   * keys only go to the bucket and folder they were used with.
+   */
+  borrowed?: boolean;
+}
+
 interface BackupConfig {
-  accountId: number;
-  bucket: string;
-  prefix: string;
+  s3: SavedBucket | null;
   schedule: BackupSchedule;
-  /** Hour of the day, in UTC, for scheduled backups. */
+  /** Hour of the day in `zone`, for scheduled backups. */
   hour: number;
+  zone: string;
   keep: number;
   passphraseSealed: string;
   lastRunAt: string | null;
@@ -43,15 +47,26 @@ interface BackupConfig {
   lastError: string | null;
 }
 
-type BackupConfigView = Omit<BackupConfig, "passphraseSealed"> & {
+/** Saved before core talked to buckets itself, always with a UTC hour. */
+type OldConfig = Omit<BackupConfig, "s3" | "zone"> & {
+  accountId: number;
+  bucket: string;
+  prefix: string;
+};
+
+type BackupConfigView = Omit<BackupConfig, "passphraseSealed" | "s3"> & {
+  s3: S3Destination | null;
   hasPassphrase: boolean;
   nextRunAt: string | null;
 };
 
 const KEY_PREFIX = "backup:";
 const FILE = /^termix-hosts-\d{8}-\d{6}\.json$/;
-const SERVICE = "object-storage.files"; // plugin-id-ok: optional service the Object Storage plugin provides
 const IMPORT_CHUNK = 100;
+/** The most text one backup is read back with. */
+const MAX_BYTES = 64 * 1024 * 1024;
+const ENTER_AGAIN =
+  "Enter the bucket and keys again. Termix now connects to the bucket itself.";
 
 class BackupError extends Error {
   constructor(
@@ -62,13 +77,22 @@ class BackupError extends Error {
   }
 }
 
+/** A message for the user, never the provider's own text. */
+const messageOf = (error: unknown) =>
+  error instanceof S3Error
+    ? s3Message(error)
+    : error instanceof Error
+      ? error.message
+      : String(error);
+
 /** When a backup runs, or null when it is off. */
 export function backupTiming(
   schedule: BackupSchedule,
   hour: number,
+  zone: string,
 ): Timing | null {
   if (schedule === "off") return null;
-  const at = { hour, zone: "UTC" };
+  const at = { hour, zone };
   // Sundays, so a weekly backup lands on a quiet day.
   return schedule === "weekly" ? weekly([0], at) : daily(at);
 }
@@ -79,18 +103,6 @@ function backupFileName(now = new Date()): string {
     `termix-hosts-${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}` +
     `-${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}.json`
   );
-}
-
-/** A folder prefix in the bucket: no leading slash, one trailing slash. */
-export function cleanPrefix(value: unknown): string {
-  const text = String(value ?? "")
-    .trim()
-    .replace(/^\/+/, "")
-    .replace(/\/+$/, "");
-  if (text.length > 200 || /[\\\0-\x1f]|\.\./.test(text)) {
-    throw new BackupError("The folder is not valid");
-  }
-  return text ? `${text}/` : "";
 }
 
 /** The backups among a listing, newest first. */
@@ -108,30 +120,6 @@ export function backupFiles(
 export function createBackups(ctx: FeatureContext) {
   const keyOf = (userId: string) => `${KEY_PREFIX}${userId}`;
 
-  // Core's providers() answers with a plain list, the SDK mock with a
-  // promise, so it is awaited inside a try instead of chained.
-  async function providerCount(): Promise<number> {
-    try {
-      return (await ctx.services.providers(SERVICE)).length;
-    } catch {
-      return 0;
-    }
-  }
-
-  async function files(): Promise<ObjectStorageFiles> {
-    if ((await providerCount()) === 0) {
-      throw new BackupError(
-        "Install and turn on the Object Storage plugin to back up to a bucket",
-        409,
-      );
-    }
-    return ctx.services.get<ObjectStorageFiles>(SERVICE);
-  }
-
-  async function available(): Promise<boolean> {
-    return (await providerCount()) > 0;
-  }
-
   async function read(userId: string): Promise<BackupConfig | null> {
     const value = await ctx.kv.get(keyOf(userId));
     return value && typeof value === "object" ? (value as BackupConfig) : null;
@@ -144,24 +132,73 @@ export function createBackups(ctx: FeatureContext) {
   async function view(userId: string): Promise<BackupConfigView | null> {
     const config = await read(userId);
     if (!config) return null;
-    const { passphraseSealed, ...rest } = config;
+    const { passphraseSealed, s3, ...rest } = config;
+    const destination = s3 && {
+      endpoint: s3.endpoint,
+      region: s3.region,
+      bucket: s3.bucket,
+      prefix: s3.prefix,
+      pathStyle: s3.pathStyle,
+      accessKeyId: s3.accessKeyId,
+      ca: s3.ca,
+    };
     return {
       ...rest,
+      s3: destination,
       hasPassphrase: !!passphraseSealed,
       nextRunAt: (await schedule.get(userId))?.nextRunAt ?? null,
     };
   }
 
+  async function secretsOf(bucket: SavedBucket) {
+    const secret = await ctx.secrets.unseal(bucket.secretSealed);
+    if (!secret) throw new BackupError(ENTER_AGAIN, 409);
+    const token = bucket.tokenSealed
+      ? await ctx.secrets.unseal(bucket.tokenSealed)
+      : null;
+    return { secret, token: token ?? undefined };
+  }
+
+  async function open(bucket: SavedBucket) {
+    const { secret, token } = await secretsOf(bucket);
+    return openDestination(bucket, secret, token);
+  }
+
+  /** The bucket in the form, checked to answer. Saved keys stay when left out. */
+  async function bucketFrom(
+    input: Record<string, unknown>,
+    old: SavedBucket | null,
+  ): Promise<SavedBucket> {
+    const destination = parseDestination(input);
+    const secret = String(input.secretAccessKey ?? "").trim();
+    let saved: SavedBucket;
+    if (secret) {
+      saved = {
+        ...destination,
+        secretSealed: await ctx.secrets.seal(secret),
+      };
+    } else {
+      const same =
+        old &&
+        old.endpoint === destination.endpoint &&
+        old.accessKeyId === destination.accessKeyId &&
+        (!old.borrowed ||
+          (old.bucket === destination.bucket &&
+            old.prefix === destination.prefix));
+      if (!same) throw new BackupError("Enter the secret access key");
+      saved = {
+        ...destination,
+        secretSealed: old.secretSealed,
+        ...(old.tokenSealed && { tokenSealed: old.tokenSealed }),
+        ...(old.borrowed && { borrowed: true }),
+      };
+    }
+    await (await open(saved)).list(saved.prefix, 1);
+    return saved;
+  }
+
   async function save(userId: string, raw: Record<string, unknown>) {
     const old = await read(userId);
-    const accountId = Number(raw.accountId);
-    if (!Number.isSafeInteger(accountId) || accountId < 1) {
-      throw new BackupError("Pick an object storage login");
-    }
-    const bucket = String(raw.bucket ?? "").trim();
-    if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{1,62}$/.test(bucket)) {
-      throw new BackupError("Pick a bucket");
-    }
     const often: BackupSchedule =
       raw.schedule === "daily" || raw.schedule === "weekly"
         ? raw.schedule
@@ -169,6 +206,12 @@ export function createBackups(ctx: FeatureContext) {
     const hour = Number(raw.hour ?? 3);
     if (!Number.isInteger(hour) || hour < 0 || hour > 23) {
       throw new BackupError("The hour must be from 0 to 23");
+    }
+    const zone = String(raw.zone ?? old?.zone ?? "UTC").slice(0, 64);
+    try {
+      checkTiming(daily({ hour, zone }));
+    } catch {
+      throw new BackupError("The time zone is not known");
     }
     const keep = Number(raw.keep ?? 14);
     if (!Number.isInteger(keep) || keep < 1 || keep > 365) {
@@ -181,17 +224,14 @@ export function createBackups(ctx: FeatureContext) {
     if (!passphrase && !old?.passphraseSealed) {
       throw new BackupError("Set a passphrase to lock the backups");
     }
-    // The login and bucket must be ones this user can reach.
-    const service = await files();
-    if (!(await service.accounts()).some((a) => a.id === accountId)) {
-      throw new BackupError("That object storage login was not found", 404);
-    }
+    if (!raw.s3 && !old?.s3) throw new BackupError("Enter a bucket");
     const config: BackupConfig = {
-      accountId,
-      bucket,
-      prefix: cleanPrefix(raw.prefix),
+      s3: raw.s3
+        ? await bucketFrom(raw.s3 as Record<string, unknown>, old?.s3 ?? null)
+        : old!.s3,
       schedule: often,
       hour,
+      zone,
       keep,
       passphraseSealed: passphrase
         ? await ctx.secrets.seal(passphrase)
@@ -216,31 +256,32 @@ export function createBackups(ctx: FeatureContext) {
       title: { key: "jobs.title.backup" },
     });
     try {
+      if (!config.s3) throw new BackupError(ENTER_AGAIN, 409);
       const passphrase = await ctx.secrets.unseal(config.passphraseSealed);
       if (!passphrase)
         throw new Error("The saved passphrase could not be read");
-      const service = await files();
+      const client = await open(config.s3);
+      const { prefix } = config.s3;
       const exported = await ctx.hosts.exportMany();
-      const key = `${config.prefix}${backupFileName()}`;
+      const key = `${prefix}${backupFileName()}`;
       const body = sealBackup(
         JSON.stringify({ ...exported, exportedAt: new Date().toISOString() }),
         passphrase,
       );
-      await service.putText(
-        config.accountId,
-        config.bucket,
-        key,
-        body,
-        "application/json",
-      );
+      await client.put(key, Buffer.from(body));
+      // Read back and opened, so a backup that can't be used is noticed now.
+      const stored = JSON.parse(
+        openBackup(await client.getText(key, MAX_BYTES), passphrase),
+      ) as { hosts?: unknown[] };
+      if (stored.hosts?.length !== exported.hosts.length) {
+        throw new Error("The backup in the bucket does not hold every host");
+      }
       const all = backupFiles(
-        await service.list(config.accountId, config.bucket, config.prefix),
-        config.prefix,
+        await client.list(`${prefix}termix-hosts-`),
+        prefix,
       );
       for (const old of all.slice(config.keep)) {
-        await service
-          .remove(config.accountId, config.bucket, old.key)
-          .catch(() => {});
+        await client.remove(old.key).catch(() => {});
       }
       await write(userId, {
         ...config,
@@ -252,24 +293,30 @@ export function createBackups(ctx: FeatureContext) {
       return { key, hosts: exported.hosts.length };
     } catch (error) {
       job.fail();
-      const message = error instanceof Error ? error.message : String(error);
       await write(userId, {
         ...config,
         lastRunAt: new Date().toISOString(),
         lastStatus: "failed",
-        lastError: message.slice(0, 500),
+        lastError: messageOf(error).slice(0, 500),
       });
       throw error;
     }
   }
 
-  async function list(userId: string) {
+  async function bucketOf(userId: string): Promise<SavedBucket> {
     const config = await read(userId);
-    if (!config) return [];
-    const service = await files();
+    if (!config) throw new BackupError("Set up the backup first", 404);
+    if (!config.s3) throw new BackupError(ENTER_AGAIN, 409);
+    return config.s3;
+  }
+
+  async function list(userId: string) {
+    if (!(await read(userId))?.s3) return [];
+    const bucket = await bucketOf(userId);
+    const client = await open(bucket);
     return backupFiles(
-      await service.list(config.accountId, config.bucket, config.prefix),
-      config.prefix,
+      await client.list(`${bucket.prefix}termix-hosts-`),
+      bucket.prefix,
     );
   }
 
@@ -279,24 +326,21 @@ export function createBackups(ctx: FeatureContext) {
     passphrase: string,
     overwrite: boolean,
   ) {
-    const config = await read(userId);
-    if (!config) throw new BackupError("Set up the backup first", 404);
+    const bucket = await bucketOf(userId);
     if (
-      !key.startsWith(config.prefix) ||
-      !FILE.test(key.slice(config.prefix.length))
+      !key.startsWith(bucket.prefix) ||
+      !FILE.test(key.slice(bucket.prefix.length))
     ) {
       throw new BackupError("Pick one of the backups");
     }
-    const service = await files();
+    const config = (await read(userId))!;
+    const client = await open(bucket);
     const secret =
       passphrase || (await ctx.secrets.unseal(config.passphraseSealed)) || "";
     let parsed: { hosts?: unknown; credentials?: unknown };
     try {
       parsed = JSON.parse(
-        openBackup(
-          await service.getText(config.accountId, config.bucket, key),
-          secret,
-        ),
+        openBackup(await client.getText(key, MAX_BYTES), secret),
       );
     } catch (error) {
       if (error instanceof BackupPassphraseError) {
@@ -333,18 +377,69 @@ export function createBackups(ctx: FeatureContext) {
   });
 
   async function setSchedule(userId: string, config: BackupConfig) {
-    const timing = backupTiming(config.schedule, config.hour);
+    const timing = backupTiming(config.schedule, config.hour, config.zone);
     if (timing) await schedule.set(userId, timing);
     else await schedule.remove(userId);
   }
 
-  /** Setups saved before the schedule had its own table get their row. */
+  /** Moves a setup over from an Object Storage login. */
+  async function convert(
+    userId: string,
+    old: OldConfig,
+  ): Promise<BackupConfig> {
+    const { accountId, bucket, prefix, ...rest } = old;
+    const login = await readOldLogin(accountId, userId);
+    let s3: SavedBucket | null = null;
+    if (login) {
+      s3 = {
+        endpoint: login.endpoint.replace(/\/+$/, ""),
+        region: login.region,
+        bucket,
+        prefix: cleanPrefix(prefix),
+        pathStyle: login.pathStyle,
+        accessKeyId: login.accessKeyId,
+        ca: login.ca,
+        secretSealed: await ctx.secrets.seal(login.secretAccessKey),
+        ...(login.sessionToken && {
+          tokenSealed: await ctx.secrets.seal(login.sessionToken),
+        }),
+        borrowed: true,
+      };
+      const added = await keepReachable(s3.endpoint);
+      if (added) {
+        ctx.log.info(
+          `Allowed ${added} for backups, since a saved backup used it`,
+        );
+      }
+    }
+    return {
+      ...rest,
+      s3,
+      // The same moment every day as before.
+      zone: "UTC",
+      ...(!s3 && { lastStatus: "failed" as const, lastError: ENTER_AGAIN }),
+    };
+  }
+
+  /**
+   * Setups saved before the schedule had its own table get their row, and
+   * ones that used an Object Storage login get the login itself.
+   */
   async function restoreSchedules() {
     for (const name of await ctx.kv.list()) {
       if (!name.startsWith(KEY_PREFIX)) continue;
       const userId = name.slice(KEY_PREFIX.length);
-      const config = await read(userId);
-      if (config) await setSchedule(userId, config);
+      let config = await read(userId);
+      if (!config) continue;
+      try {
+        if ("accountId" in config) {
+          config = await convert(userId, config as unknown as OldConfig);
+          await write(userId, config);
+        }
+        await setSchedule(userId, config);
+      } catch (error) {
+        ctx.log.warn(`A backup setup could not be loaded: ${messageOf(error)}`);
+      }
     }
   }
 
@@ -355,8 +450,8 @@ export function createBackups(ctx: FeatureContext) {
     } catch (error) {
       await ctx.notify
         .send({
-          title: "Hosts backup to object storage failed",
-          body: error instanceof Error ? error.message : String(error),
+          title: "Hosts backup to S3 failed",
+          body: messageOf(error),
           severity: "warning",
           category: "import-export.backup_failed",
           audience: { userId },
@@ -372,8 +467,6 @@ export function createBackups(ctx: FeatureContext) {
   }
 
   return {
-    available,
-    files,
     view,
     save,
     run,
@@ -402,6 +495,13 @@ export function registerBackupRoutes(
         if (error instanceof BackupError) {
           return res.status(error.status).json({ error: error.message });
         }
+        if (error instanceof DestinationProblem) {
+          return res.status(400).json({ error: error.message });
+        }
+        if (error instanceof S3Error) {
+          ctx.log.warn(`The backup bucket refused: ${error.code}`);
+          return res.status(400).json({ error: s3Message(error) });
+        }
         ctx.log.warn(
           `Hosts backup failed: ${error instanceof Error ? error.message : String(error)}`,
         );
@@ -415,8 +515,8 @@ export function registerBackupRoutes(
    * @openapi
    * /plugin-api/import-export/backup:
    *   get:
-   *     summary: Your hosts backup to object storage
-   *     description: The backup setup of the signed in user without the passphrase, whether Object Storage is there, and the logins it can use.
+   *     summary: Your hosts backup to an S3 bucket
+   *     description: The backup setup of the signed in user, without the passphrase and secret key.
    *     tags:
    *       - Import and Export
    *     responses:
@@ -425,42 +525,7 @@ export function registerBackupRoutes(
    */
   router.get(
     "/backup",
-    handle(async () => {
-      const available = await backups.available();
-      return {
-        available,
-        config: await backups.view(actor()),
-        accounts: available
-          ? await (await backups.files()).accounts().catch(() => [])
-          : [],
-      };
-    }),
-  );
-
-  /**
-   * @openapi
-   * /plugin-api/import-export/backup/buckets:
-   *   get:
-   *     summary: Buckets of an object storage login
-   *     tags:
-   *       - Import and Export
-   *     parameters:
-   *       - in: query
-   *         name: accountId
-   *         required: true
-   *         schema:
-   *           type: integer
-   *     responses:
-   *       200:
-   *         description: The bucket names.
-   */
-  router.get(
-    "/backup/buckets",
-    handle(async (req) => ({
-      buckets: await (
-        await backups.files()
-      ).buckets(Number(req.query.accountId)),
-    })),
+    handle(async () => ({ config: await backups.view(actor()) })),
   );
 
   /**
@@ -468,7 +533,7 @@ export function registerBackupRoutes(
    * /plugin-api/import-export/backup:
    *   put:
    *     summary: Save the hosts backup setup
-   *     description: Where backups go, how often and how many to keep. A new passphrase replaces the saved one; leave it empty to keep it.
+   *     description: Where backups go, how often and how many to keep. A new passphrase or secret key replaces the saved one; leave it empty to keep it. The bucket has to answer before it is saved.
    *     tags:
    *       - Import and Export
    *     requestBody:
@@ -478,17 +543,27 @@ export function registerBackupRoutes(
    *           schema:
    *             type: object
    *             properties:
-   *               accountId:
-   *                 type: integer
-   *               bucket:
-   *                 type: string
-   *               prefix:
-   *                 type: string
+   *               s3:
+   *                 type: object
+   *                 description: An S3 compatible bucket. Private addresses have to be allowed by an admin.
+   *                 properties:
+   *                   endpoint: { type: string }
+   *                   region: { type: string }
+   *                   bucket: { type: string }
+   *                   prefix: { type: string }
+   *                   pathStyle: { type: boolean }
+   *                   accessKeyId: { type: string }
+   *                   secretAccessKey: { type: string }
+   *                   ca: { type: string }
    *               schedule:
    *                 type: string
    *                 enum: [off, daily, weekly]
    *               hour:
    *                 type: integer
+   *                 description: Hour of the day in the time zone, 0 to 23.
+   *               zone:
+   *                 type: string
+   *                 description: IANA time zone, like America/Chicago.
    *               keep:
    *                 type: integer
    *               passphrase:
@@ -511,7 +586,7 @@ export function registerBackupRoutes(
    * @openapi
    * /plugin-api/import-export/backup:
    *   delete:
-   *     summary: Stop backing up to object storage
+   *     summary: Stop backing up to the bucket
    *     description: Removes the setup. Backups already in the bucket stay.
    *     tags:
    *       - Import and Export

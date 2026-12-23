@@ -1,6 +1,6 @@
 import http from "node:http";
 import type { AddressInfo } from "node:net";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import express, { type Router } from "express";
 import {
   createMockCtx,
@@ -15,17 +15,49 @@ import {
 } from "../../../features/import-export/backup-crypto.js";
 import {
   backupFiles,
-  cleanPrefix,
   backupTiming,
   createBackups,
 } from "../../../features/import-export/s3-backup.js";
 import { nextRun } from "../../../schedule/timing.js";
 import { featureContextOf } from "../../fixtures/feature-context.js";
 import { fakeSavedSchedules } from "../../fixtures/saved-schedules.js";
+import { FAKE_KEYS, startFakeS3 } from "../../fixtures/fake-s3.js";
 
 const job = vi.hoisted(() => ({ done: vi.fn(), fail: vi.fn() }));
 const startJob = vi.hoisted(() => vi.fn(() => job));
 vi.mock("../../../jobs/jobs.js", () => ({ jobs: { start: startJob } }));
+
+const state = vi.hoisted(() => ({
+  settings: new Map<string, string>(),
+  allowed: true,
+  row: null as Record<string, unknown> | null,
+}));
+vi.mock("../../../database/repositories/factory.js", async (original) => ({
+  ...(await original<object>()),
+  createCurrentSettingsRepository: () => ({
+    get: async (key: string) => state.settings.get(key) ?? null,
+    set: async (key: string, value: string) =>
+      void state.settings.set(key, value),
+  }),
+}));
+vi.mock("../../../database/raw-query.js", () => ({
+  rawDb: async () => ({}),
+  query: async () => (state.row ? [state.row] : []),
+}));
+vi.mock("../../../rbac/permission-manager.js", async (original) => ({
+  ...(await original<object>()),
+  PermissionManager: {
+    getInstance: () => ({ hasPermission: async () => state.allowed }),
+  },
+}));
+vi.mock("../../../plugins/plugin-seal.js", async (original) => ({
+  ...(await original<object>()),
+  unsealForPlugin: async () =>
+    JSON.stringify({
+      accessKeyId: "old-access",
+      secretAccessKey: "old-secret",
+    }),
+}));
 
 const manifest = manifestJson as unknown as PluginManifest;
 
@@ -38,39 +70,27 @@ describe("backup files", () => {
     expect(() => openBackup("{}", "x")).toThrow(/not a Termix/);
   });
 
-  it("plans daily and weekly times in UTC", () => {
+  it("plans daily and weekly times in the saved zone", () => {
     const from = new Date("2026-11-19T10:00:00Z");
-    const next = (schedule: "daily" | "weekly", hour: number) =>
-      nextRun(backupTiming(schedule, hour)!, from)?.toISOString();
-    expect(backupTiming("off", 3)).toBeNull();
+    const next = (schedule: "daily" | "weekly", hour: number, zone = "UTC") =>
+      nextRun(backupTiming(schedule, hour, zone)!, from)?.toISOString();
+    expect(backupTiming("off", 3, "UTC")).toBeNull();
     expect(next("daily", 3)).toBe("2026-11-20T03:00:00.000Z");
     expect(next("daily", 12)).toBe("2026-11-19T12:00:00.000Z");
     expect(next("weekly", 3)).toBe("2026-11-22T03:00:00.000Z");
+    expect(next("daily", 3, "America/Chicago")).toBe(
+      "2026-11-20T09:00:00.000Z",
+    );
   });
 
-  it("cleans folders and picks only its own files, newest first", () => {
-    expect(cleanPrefix("/termix/backups/")).toBe("termix/backups/");
-    expect(cleanPrefix("")).toBe("");
-    expect(() => cleanPrefix("a/../b")).toThrow();
+  it("picks only its own files, newest first", () => {
     const files = backupFiles(
       [
-        {
-          key: "x/termix-hosts-20260101-000000.json",
-          size: 1,
-          modifiedAt: null,
-        },
-        {
-          key: "x/termix-hosts-20260102-000000.json",
-          size: 1,
-          modifiedAt: null,
-        },
-        { key: "x/other.json", size: 1, modifiedAt: null },
-        {
-          key: "y/termix-hosts-20260103-000000.json",
-          size: 1,
-          modifiedAt: null,
-        },
-      ],
+        "x/termix-hosts-20260101-000000.json",
+        "x/termix-hosts-20260102-000000.json",
+        "x/other.json",
+        "y/termix-hosts-20260103-000000.json",
+      ].map((key) => ({ key, size: 1, modifiedAt: null })),
       "x/",
     );
     expect(files.map((f) => f.key)).toEqual([
@@ -84,33 +104,14 @@ describe("backup routes", () => {
   let mock: MockPluginContext;
   let server: http.Server;
   let port: number;
-  const bucket = new Map<string, string>();
+  let s3: Awaited<ReturnType<typeof startFakeS3>>;
 
-  const files = {
-    accounts: vi.fn(async () => [{ id: 1, name: "MinIO" }]),
-    buckets: vi.fn(async () => ["backups"]),
-    putText: vi.fn(
-      async (_a: number, _b: string, key: string, text: string) => {
-        bucket.set(key, text);
-      },
-    ),
-    list: vi.fn(async (_a: number, _b: string, prefix: string) =>
-      [...bucket.keys()]
-        .filter((key) => key.startsWith(prefix))
-        .map((key) => ({ key, size: 1, modifiedAt: null })),
-    ),
-    getText: vi.fn(async (_a: number, _b: string, key: string) => {
-      const text = bucket.get(key);
-      if (!text) throw new Error("not found");
-      return text;
-    }),
-    remove: vi.fn(async (_a: number, _b: string, key: string) => {
-      bucket.delete(key);
-    }),
-  };
-
-  async function start(withStorage = true) {
-    bucket.clear();
+  beforeEach(async () => {
+    s3 = await startFakeS3();
+    state.settings.set(
+      "backup_private_endpoint_allowlist",
+      JSON.stringify(["127.0.0.1"]),
+    );
     let router: Router | null = null;
     mock = createMockCtx({
       sandbox: true,
@@ -119,7 +120,6 @@ describe("backup routes", () => {
       capabilities: manifest.capabilities,
       router: () => (router = express.Router()),
       permissions: ["import-export.use"],
-      services: withStorage ? { "object-storage.files": files } : {},
     });
     await activate(await featureContextOf(mock));
     const app = express();
@@ -132,10 +132,11 @@ describe("backup routes", () => {
     server = http.createServer(app);
     await new Promise<void>((resolve) => server.listen(0, resolve));
     port = (server.address() as AddressInfo).port;
-  }
+  });
 
   afterEach(async () => {
     await new Promise<void>((resolve) => server.close(() => resolve()));
+    await s3.close();
   });
 
   async function request(method: string, path: string, body?: unknown) {
@@ -147,54 +148,50 @@ describe("backup routes", () => {
     return { status: response.status, body: await response.json() };
   }
 
-  it("reads a plain provider list, as core's ctx gives it", async () => {
-    await start();
-    // Core answers synchronously; .catch on the result used to throw.
-    mock.ctx.services.providers = ((service: string) =>
-      service === "object-storage.files" ? [""] : []) as never;
-    const res = await request("GET", "/backup");
-    expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ available: true });
+  const bucket = () => ({
+    endpoint: s3.endpoint,
+    bucket: s3.bucket,
+    prefix: "termix",
+    ...FAKE_KEYS,
   });
 
-  it("says when Object Storage is missing", async () => {
-    await start(false);
-    const res = await request("GET", "/backup");
-    expect(res.body).toMatchObject({ available: false, config: null });
-    const save = await request("PUT", "/backup", {
-      accountId: 1,
-      bucket: "backups",
+  it("saves without showing secrets, backs up, keeps N and restores", async () => {
+    expect((await request("GET", "/backup")).body).toEqual({ config: null });
+    expect((await request("PUT", "/backup", { s3: bucket() })).status).toBe(
+      400,
+    );
+    const wrong = await request("PUT", "/backup", {
+      s3: { ...bucket(), bucket: "missing" },
       passphrase: "long enough",
     });
-    expect(save.status).toBe(409);
-  });
+    expect(wrong.body.error).toBe("There is no bucket with that name");
 
-  it("saves without showing the passphrase, backs up, keeps N and restores", async () => {
-    await start();
-    expect(
-      (await request("PUT", "/backup", { accountId: 1, bucket: "backups" }))
-        .status,
-    ).toBe(400);
     const saved = await request("PUT", "/backup", {
-      accountId: 1,
-      bucket: "backups",
-      prefix: "termix",
+      s3: bucket(),
       schedule: "daily",
       hour: 2,
+      zone: "America/Chicago",
       keep: 1,
       passphrase: "long enough",
     });
     expect(saved.status).toBe(200);
     expect(saved.body.config).toMatchObject({
-      prefix: "termix/",
+      zone: "America/Chicago",
+      s3: { prefix: "termix/", pathStyle: true },
       hasPassphrase: true,
     });
-    expect(JSON.stringify(saved.body)).not.toContain("long enough");
+    const text = JSON.stringify(saved.body);
+    expect(text).not.toContain("long enough");
+    expect(text).not.toContain(FAKE_KEYS.secretAccessKey);
+    expect(text).not.toContain("Sealed");
 
     vi.spyOn(mock.ctx.hosts, "exportMany").mockResolvedValue({
       hosts: [{ name: "web", ip: "10.0.0.1", password: "hunter2" }],
     });
-    bucket.set("termix/termix-hosts-20200101-000000.json", "old");
+    s3.objects.set(
+      "termix/termix-hosts-20200101-000000.json",
+      Buffer.from("old"),
+    );
     const run = await request("POST", "/backup/run");
     expect(run.status).toBe(200);
     expect(startJob).toHaveBeenCalledWith(
@@ -202,8 +199,8 @@ describe("backup routes", () => {
     );
     expect(job.done).toHaveBeenCalledOnce();
     expect(run.body.hosts).toBe(1);
-    expect([...bucket.keys()]).toEqual([run.body.key]);
-    expect(bucket.get(run.body.key)).not.toContain("hunter2");
+    expect([...s3.objects.keys()]).toEqual([run.body.key]);
+    expect(s3.objects.get(run.body.key)!.toString()).not.toContain("hunter2");
 
     const listed = await request("GET", "/backup/files");
     expect(listed.body.files).toHaveLength(1);
@@ -236,16 +233,130 @@ describe("backup routes", () => {
       key: "elsewhere/termix-hosts-20200101-000000.json",
     });
     expect(outside.status).toBe(400);
+
+    // The saved secret stays when the field is left empty.
+    const kept = await request("PUT", "/backup", {
+      s3: { ...bucket(), secretAccessKey: "" },
+      schedule: "off",
+    });
+    expect(kept.status).toBe(200);
+    const moved = await request("PUT", "/backup", {
+      s3: {
+        ...bucket(),
+        endpoint: "http://elsewhere.example",
+        secretAccessKey: "",
+      },
+    });
+    expect(moved.body.error).toBe("Enter the secret access key");
+  });
+});
+
+describe("setups made with an Object Storage login", () => {
+  const old = {
+    accountId: 1,
+    bucket: "backups",
+    prefix: "termix/",
+    schedule: "daily",
+    hour: 2,
+    keep: 3,
+    passphraseSealed: "sealed",
+    lastRunAt: null,
+    lastStatus: "success",
+    lastError: null,
+  };
+
+  async function load() {
+    vi.useFakeTimers({
+      now: new Date("2027-01-01T01:00:00Z"),
+      toFake: ["Date"],
+    });
+    const mock = createMockCtx({
+      pluginId: manifest.id,
+      manifest,
+      capabilities: manifest.capabilities,
+    });
+    const fake = fakeSavedSchedules();
+    const ctx = await featureContextOf(mock, fake);
+    await ctx.kv.set("backup:user-1", old);
+    const backups = createBackups(ctx);
+    await backups.restoreSchedules();
+    await backups.restoreSchedules();
+    vi.useRealTimers();
+    return {
+      rows: fake.rows,
+      saved: (await ctx.kv.get("backup:user-1")) as Record<string, never>,
+      view: await backups.view("user-1"),
+      backups,
+    };
+  }
+
+  beforeEach(() => {
+    state.settings.clear();
+    state.allowed = true;
+    state.row = {
+      endpoint: "http://192.168.1.20:9000/",
+      region: "garage",
+      path_style: 1,
+      credentials: "sealed-by-object-storage",
+      ca: null,
+    };
+  });
+
+  it("gets the login, keeps the same moment and stays reachable", async () => {
+    const { rows, saved, view } = await load();
+    expect(saved).not.toHaveProperty("accountId");
+    expect(view).toMatchObject({
+      zone: "UTC",
+      hour: 2,
+      lastStatus: "success",
+      s3: {
+        endpoint: "http://192.168.1.20:9000",
+        region: "garage",
+        bucket: "backups",
+        prefix: "termix/",
+        accessKeyId: "old-access",
+      },
+    });
+    expect(JSON.stringify(view)).not.toContain("old-secret");
+    expect(rows).toMatchObject([
+      { item: "user-1", nextRunAt: "2027-01-01T02:00:00.000Z" },
+    ]);
+    expect(state.settings.get("backup_private_endpoint_allowlist")).toBe(
+      '["192.168.1.20"]',
+    );
+  });
+
+  it("asks for the keys again when the user may not use the login", async () => {
+    state.allowed = false;
+    const { view } = await load();
+    expect(view).toMatchObject({
+      s3: null,
+      lastStatus: "failed",
+      lastError: expect.stringContaining("Enter the bucket and keys again"),
+    });
+    expect(state.settings.size).toBe(0);
+  });
+
+  it("only sends borrowed keys where they were used", async () => {
+    const { backups } = await load();
+    await expect(
+      backups.save("user-1", {
+        s3: {
+          endpoint: "http://192.168.1.20:9000",
+          bucket: "someone-elses",
+          accessKeyId: "old-access",
+        },
+      }),
+    ).rejects.toThrow("Enter the secret access key");
   });
 });
 
 describe("scheduled backups", () => {
   const config = {
-    accountId: 1,
-    bucket: "backups",
-    prefix: "",
+    s3: null,
     schedule: "daily",
     hour: 2,
+    zone: "UTC",
     keep: 3,
     passphraseSealed: "sealed",
     lastRunAt: null,
