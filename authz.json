@@ -216,6 +216,16 @@
       "permission": "hosts.view",
       "note": "Exports only hosts the caller can see"
     },
+    "GET /host/db/host/:id/connection-details": {
+      "access": "user",
+      "permission": "hosts.view",
+      "resource": {
+        "kind": "host",
+        "fixture": "host"
+      },
+      "filtered": true,
+      "note": "Only the caller's own open connections"
+    },
     "GET /host/db/host": {
       "access": "user",
       "permission": "hosts.view"

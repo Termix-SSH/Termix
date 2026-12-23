@@ -2,6 +2,7 @@ import { WebSocket, type RawData } from "ws";
 import { getErrorMessage } from "../../utils/error-message.js";
 import { parseWsMessage } from "../shared/socket-messages.js";
 import { measureSshDelay } from "./ssh-delay.js";
+import { connectionDetailsFor } from "../../hosts/connect/connection-details.js";
 import {
   onTmuxAttach,
   onTmuxDetach,
@@ -110,6 +111,10 @@ export async function onSocketMessage(c: TerminalConnection, msg: RawData) {
         onPing(c, data);
         break;
 
+      case "connection_details":
+        onConnectionDetails(c, data);
+        break;
+
       case "fill_password":
         onFillPassword(c, data);
         break;
@@ -180,6 +185,24 @@ export async function onSocketMessage(c: TerminalConnection, msg: RawData) {
       );
     }
   }
+}
+
+/** Answers only the user whose connection it is, so a guest gets nothing. */
+export function onConnectionDetails(
+  c: TerminalConnection,
+  data: unknown,
+): void {
+  const id = (data as { id?: unknown } | null)?.id;
+  if (typeof id !== "number") return;
+  const client =
+    c.sessionManager.getSession(c.currentSessionId)?.sshConn ?? c.sshConn;
+  c.ws.send(
+    JSON.stringify({
+      type: "connection_details",
+      id,
+      details: connectionDetailsFor(client, c.userId),
+    }),
+  );
 }
 
 /** A plain ping keeps the socket alive. One with an id also times the host. */

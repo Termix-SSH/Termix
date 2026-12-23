@@ -6,6 +6,7 @@ import { isNonEmptyString } from "../../utils/values.js";
 import { listHostsForUser, readHostForUser } from "../host-reads.js";
 import { revealHostSecret, sharedHostConnectionAuth } from "../host-reveal.js";
 import { findHostProtocol } from "../protocol-auth/registry.js";
+import { listConnectionDetails } from "../connect/connection-details.js";
 import { manualCreateBlockedBy } from "../locks.js";
 import type { HostRouteDeps } from "./host-request.js";
 
@@ -38,6 +39,41 @@ export function registerHostReadRoutes(
         : { manualCreate: true, credentialStorage },
     );
   });
+
+  /**
+   * @openapi
+   * /host/db/host/{id}/connection-details:
+   *   get:
+   *     summary: Details of the caller's open SSH connections to a host
+   *     description: Cipher, MAC, key exchange, host key, server version, compression, login method and jump path of each connection the caller has open.
+   *     tags:
+   *       - SSH
+   *     parameters:
+   *       - in: path
+   *         name: id
+   *         required: true
+   *         schema:
+   *           type: integer
+   *     responses:
+   *       200:
+   *         description: A list of connections, newest first. Empty when none are open.
+   *       400:
+   *         description: Invalid host id.
+   */
+  router.get(
+    "/db/host/:id/connection-details",
+    authenticateJWT,
+    hostGuards.view,
+    (req: Request, res: Response) => {
+      const hostId = Number(req.params.id);
+      if (!Number.isInteger(hostId) || hostId <= 0) {
+        return res.status(400).json({ error: "Invalid host id" });
+      }
+      res.json(
+        listConnectionDetails((req as AuthenticatedRequest).userId, hostId),
+      );
+    },
+  );
 
   /**
    * @openapi

@@ -4,6 +4,7 @@ import { createSocks5Connection } from "../network/socks5-helper.js";
 import { getErrorMessage } from "../utils/error-message.js";
 import { getJumpHostSocks5Config } from "./jump-host-proxy.js";
 import { buildConnectConfig } from "./connect/build-connect-config.js";
+import { noteTransport, proxyTransport } from "./connect/connection-details.js";
 import {
   createAutoKeyboardInteractiveHandler,
   createPromptKeyboardInteractiveHandler,
@@ -245,8 +246,9 @@ export async function createJumpHostChain(
           }
         };
 
-        if (currentClient) {
-          currentClient.forwardOut(
+        const hopBefore = currentClient;
+        if (hopBefore) {
+          hopBefore.forwardOut(
             "127.0.0.1",
             0,
             jumpHostConfig.ip,
@@ -261,11 +263,13 @@ export async function createJumpHostChain(
                 finish(false);
                 return;
               }
+              noteTransport(stream, { kind: "jump", through: hopBefore });
               connectConfig.sock = stream;
               startConnect();
             },
           );
         } else if (proxySocket) {
+          noteTransport(proxySocket, proxyTransport(firstHopSocks5Config!));
           connectConfig.sock = proxySocket;
           startConnect();
         } else {

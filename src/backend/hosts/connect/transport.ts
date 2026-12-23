@@ -16,6 +16,7 @@ import { createJumpHostChain } from "../jump-host-chain.js";
 import { openProvidedTransport } from "./transport-providers.js";
 import { resolveSshConnectConfigHost } from "../ssh-dns.js";
 import { performPortKnocking } from "../terminal-auth-helpers.js";
+import { noteTransport, proxyTransport } from "./connection-details.js";
 import type {
   MutableConnectConfig,
   SshAuthLog,
@@ -84,6 +85,7 @@ function forwardThrough(
           );
           return;
         }
+        noteTransport(stream, { kind: "jump", through: jumpClient });
         resolve(stream);
       },
     );
@@ -105,6 +107,7 @@ export async function openSshTransport(
     localOnly: Boolean(host.localOnly),
   });
   if (provided) {
+    noteTransport(provided, { kind: "provided" });
     config.sock = provided;
     return { jumpClient: null, via: "provided" };
   }
@@ -157,6 +160,7 @@ export async function openSshTransport(
         proxyConfig,
       );
       if (proxySocket) {
+        noteTransport(proxySocket, proxyTransport(proxyConfig));
         config.sock = proxySocket;
         via = "proxy";
       }
