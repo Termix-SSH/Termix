@@ -6,7 +6,11 @@ function jumpHostId(value: unknown): unknown {
     : value;
 }
 
-export function prepareHostImports(input: Record<string, unknown>[]) {
+export function prepareHostImports(
+  input: Record<string, unknown>[],
+  /** Ids rows may jump through without having a row of their own. */
+  known?: Map<unknown, number>,
+) {
   const hosts = input.map((value, index) => ({
     host: normalizeImportedHost(value),
     index,
@@ -37,6 +41,7 @@ export function prepareHostImports(input: Record<string, unknown>[]) {
       throw new Error(`Host ${entry.index + 1}: jumpHosts must be an array`);
     for (const jump of jumps) {
       const dependency = byId.get(jumpHostId(jump?.hostId));
+      if (!dependency && known?.has(jumpHostId(jump?.hostId))) continue;
       if (!dependency)
         throw new Error(
           `Host ${entry.index + 1}: jump host ${jump?.hostId} is missing from the export. Re-export and include all jump hosts.`,

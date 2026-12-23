@@ -13,6 +13,7 @@ import { actingUser } from "../../plugins/actor.js";
 import type { AuditCall } from "../../plugins/audit-calls.js";
 import { DatabaseSaveTrigger } from "../../database/database-save-trigger.js";
 import { PermissionManager } from "../../rbac/permission-manager.js";
+import type { GraphHost } from "./host-import.js";
 
 async function requirePermissions(userId: string, names: string[]) {
   const permissions = PermissionManager.getInstance();
@@ -90,6 +91,29 @@ export function createHostTransfer({ audit }: { audit: AuditCall }) {
           }),
         );
       }),
+
+    /**
+     * Core only: another app's hosts with the jumps between them, in one go.
+     * Not part of the plugin API.
+     */
+    importGraph: (
+      hosts: GraphHost[],
+      options: {
+        overwrite?: boolean;
+        anyUsernameOptional?: boolean;
+        matchJumps?: boolean;
+      },
+    ) =>
+      runImport("hosts_import", async (userId) => {
+        const { runGraphImport } = await import("./host-import.js");
+        return toResult(await runGraphImport(userId, { hosts, ...options }));
+      }),
+
+    /** Which implied jump hosts the user already has, by index. */
+    findImpliedHosts: async (hosts: GraphHost[]) => {
+      const { matchImpliedHosts } = await import("./host-import.js");
+      return matchImpliedHosts(actingUser("ctx.hosts"), hosts);
+    },
 
     exportMany: async (options?: {
       share?: boolean;

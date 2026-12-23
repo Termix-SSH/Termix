@@ -5,6 +5,11 @@ export const APP_FORMATS = [
   "putty",
   "securecrt",
   "mremoteng",
+  "royalts",
+  "remmina",
+  "tabby",
+  "asbru",
+  "sshconfig",
 ] as const;
 
 export type AppFormat = (typeof APP_FORMATS)[number];
@@ -15,5 +20,21 @@ export type ConnectionType = "ssh" | "telnet" | "rdp" | "vnc";
 export interface SkippedEntry {
   name: string;
   code: "noHost" | "protocol" | "password" | "invalid";
+  detail?: string;
+}
+
+/** Something about a host that could not be brought over. */
+export interface ImportWarning {
+  name: string;
+  code:
+    | "proxyCommand"
+    | "proxyJump"
+    | "jump"
+    | "match"
+    | "include"
+    | "keyFile"
+    | "password"
+    | "vault";
+  /** The line or path it is about. */
   detail?: string;
 }

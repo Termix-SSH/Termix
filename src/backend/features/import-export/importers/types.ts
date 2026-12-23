@@ -1,5 +1,6 @@
 import type {
   ConnectionType,
+  ImportWarning,
   SkippedEntry,
 } from "../../../../types/app-import.js";
 
@@ -7,6 +8,7 @@ export {
   APP_FORMATS,
   type AppFormat,
   type ConnectionType,
+  type ImportWarning,
   type SkippedEntry,
 } from "../../../../types/app-import.js";
 
@@ -28,11 +30,30 @@ export interface ParsedHost {
   notes: string;
   connectionType: ConnectionType;
   password?: string;
+  /** Windows domain of an RDP login. */
+  domain?: string;
+  /** Private key text, when it was in the import. */
+  key?: string;
+  keyPassword?: string;
+  /** Where the key is, when only its path was. */
+  keyPath?: string;
+  /** Logs in with the SSH agent. */
+  agent?: boolean;
+  sshOptions?: {
+    agentForwarding?: boolean;
+    keepaliveInterval?: number;
+    keepaliveCountMax?: number;
+  };
+  /** Direct jump hosts, first hop first, as indexes into the host list. */
+  hops?: number[];
+  /** Only there because another host jumps through it. */
+  implied?: boolean;
 }
 
 export interface ParseOutput {
   hosts: ParsedHost[];
   skipped: SkippedEntry[];
+  warnings?: ImportWarning[];
 }
 
 /** One app hosts can be imported from. */
@@ -81,4 +102,50 @@ export function splitUserHost(host: string): { user: string; host: string } {
   return at > 0
     ? { user: host.slice(0, at), host: host.slice(at + 1) }
     : { user: "", host };
+}
+
+/** The text of a picked key file that a path in the import points at. */
+export function findKeyFile(
+  files: ImportFile[],
+  path: string,
+): string | undefined {
+  const parts = (value: string) => value.split(/[\\/]/).filter(Boolean);
+  const wanted = parts(path);
+  const name = wanted[wanted.length - 1];
+  if (!name) return undefined;
+  let best: ImportFile | undefined;
+  let score = 0;
+  for (const file of files) {
+    const own = parts(file.name);
+    let same = 0;
+    while (
+      same < own.length &&
+      same < wanted.length &&
+      own[own.length - 1 - same] === wanted[wanted.length - 1 - same]
+    ) {
+      same++;
+    }
+    if (same > score && /PRIVATE KEY|PuTTY-User-Key-File/.test(file.content)) {
+      best = file;
+      score = same;
+    }
+  }
+  return best?.content;
+}
+
+/** Fills a host's key from the picked files, or says it has to be added. */
+export function attachKey(
+  host: ParsedHost,
+  files: ImportFile[],
+  path: string,
+  warnings: ImportWarning[],
+): void {
+  if (!path) return;
+  const key = findKeyFile(files, path);
+  if (key) {
+    host.key = key;
+    return;
+  }
+  host.keyPath = path;
+  warnings.push({ name: host.name, code: "keyFile", detail: path });
 }

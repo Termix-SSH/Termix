@@ -1,12 +1,17 @@
+import { looksLikeAsbru, parseAsbru } from "./asbru.js";
 import { looksLikeCsv, parseCsvHosts } from "./csv.js";
 import { looksLikeMobaXterm, parseMobaXterm } from "./mobaxterm.js";
 import { looksLikeMremoteng, parseMremoteng } from "./mremoteng.js";
 import { looksLikePutty, parsePutty } from "./putty.js";
+import { looksLikeRemmina, parseRemmina } from "./remmina.js";
+import { looksLikeRoyalTs, parseRoyalTs } from "./royalts.js";
 import {
   looksLikeSecureCrtIni,
   looksLikeSecureCrtXml,
   parseSecureCrt,
 } from "./securecrt.js";
+import { looksLikeSshConfig, parseSshConfigFiles } from "./sshconfig.js";
+import { looksLikeTabby, parseTabby } from "./tabby.js";
 import {
   APP_FORMATS,
   ImportFormatError,
@@ -24,6 +29,7 @@ export * from "./types.js";
  * loosest check comes last.
  */
 const IMPORTERS: Record<AppFormat, Importer> = {
+  royalts: { looksLike: looksLikeRoyalTs, parse: parseRoyalTs },
   mremoteng: { looksLike: looksLikeMremoteng, parse: parseMremoteng },
   securecrt: {
     looksLike: (text) =>
@@ -32,6 +38,10 @@ const IMPORTERS: Record<AppFormat, Importer> = {
   },
   putty: { looksLike: looksLikePutty, parse: parsePutty },
   mobaxterm: { looksLike: looksLikeMobaXterm, parse: parseMobaXterm },
+  remmina: { looksLike: looksLikeRemmina, parse: parseRemmina },
+  asbru: { looksLike: looksLikeAsbru, parse: parseAsbru },
+  tabby: { looksLike: looksLikeTabby, parse: parseTabby },
+  sshconfig: { looksLike: looksLikeSshConfig, parse: parseSshConfigFiles },
   termius: { looksLike: looksLikeCsv, parse: parseCsvHosts },
 };
 
@@ -39,11 +49,16 @@ export function isAppFormat(value: unknown): value is AppFormat {
   return APP_FORMATS.includes(value as AppFormat);
 }
 
-/** Guesses the app from the first file's content. */
+/** Guesses the app from the first file one of them recognizes. */
 export function detectFormat(files: ImportFile[]): AppFormat | null {
-  const text = files[0]?.content ?? "";
   const formats = Object.keys(IMPORTERS) as AppFormat[];
-  return formats.find((format) => IMPORTERS[format].looksLike(text)) ?? null;
+  for (const file of files.slice(0, 20)) {
+    const found = formats.find((format) =>
+      IMPORTERS[format].looksLike(file.content),
+    );
+    if (found) return found;
+  }
+  return null;
 }
 
 export function parseApp(
@@ -71,12 +86,22 @@ export function parseAuto(
 
 const FOLDER_SEPARATOR = " / ";
 
+/** How a host logs in, going by what the import had for it. */
+function authTypeOf(host: ParsedHost): string {
+  if (host.key) return "key";
+  if (host.password) return "password";
+  // A key that was only named: the host is set up for it and needs the file.
+  if (host.keyPath) return "key";
+  return host.agent ? "agent" : "none";
+}
+
 /** A Termix bulk import row. */
 export function toTermixRow(
   host: ParsedHost,
   defaultUsername: string,
 ): Record<string, unknown> {
-  const ssh = host.connectionType === "ssh";
+  const type = host.connectionType;
+  const ssh = type === "ssh";
   const username = host.username || (ssh ? defaultUsername : "");
   return {
     name: host.name,
@@ -86,9 +111,16 @@ export function toTermixRow(
     folder: host.folder.join(FOLDER_SEPARATOR) || undefined,
     tags: host.tags,
     notes: host.notes || undefined,
-    connectionType: host.connectionType,
-    authType: host.password ? "password" : "none",
+    connectionType: type,
+    authType: ssh ? authTypeOf(host) : host.password ? "password" : "none",
     ...(host.password ? { password: host.password } : {}),
+    ...(host.key ? { key: host.key } : {}),
+    ...(host.keyPassword ? { keyPassword: host.keyPassword } : {}),
+    ...(host.sshOptions ? { sshOptions: host.sshOptions } : {}),
+    // The login of the other protocols has its own fields.
+    ...(!ssh && username ? { [`${type}User`]: username } : {}),
+    ...(!ssh && host.password ? { [`${type}Password`]: host.password } : {}),
+    ...(host.domain ? { rdpDomain: host.domain } : {}),
     enableSsh: ssh,
     enableTerminal: ssh,
     enableFileManager: ssh,

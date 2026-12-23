@@ -5,6 +5,7 @@ import {
 } from "../../plugins/sdk/backend.js";
 import type { FeatureContext } from "../types.js";
 import { logAndFail } from "../shared/responses.js";
+import { jumpChains } from "../../hosts/import/jump-chains.js";
 import type { ImportFile } from "./importers/types.js";
 
 const MAX_IMPORT_HOSTS = 100;
@@ -157,7 +158,7 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
    * /plugin-api/import-export/app-import:
    *   post:
    *     summary: Import hosts from another app
-   *     description: Reads hosts from Termius or another CSV, MobaXterm, PuTTY, SecureCRT or mRemoteNG files. With preview set it only returns what it found. Otherwise the hosts are imported in batches of 100 with the same rules as bulk-import. The user needs the host create and edit permissions.
+   *     description: Reads hosts from an OpenSSH config, Termius or another CSV, MobaXterm, PuTTY, SecureCRT, mRemoteNG, Royal TS, Remmina, Tabby or Asbru files. With preview set it only returns what it found. Otherwise the hosts are imported with the same rules as bulk-import, up to 2000 at once, and jump hosts are matched to existing hosts or added. Nothing in a file is run. The user needs the host create and edit permissions.
    *     tags:
    *       - Import and Export
    *     requestBody:
@@ -178,12 +179,13 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
    *                       type: string
    *                     content:
    *                       type: string
+   *                       description: The text of the file. Include key files, an SSH config's Include files or remmina.pref to have them read.
    *               format:
    *                 type: string
-   *                 enum: [auto, termius, mobaxterm, putty, securecrt, mremoteng]
+   *                 enum: [auto, termius, mobaxterm, putty, securecrt, mremoteng, royalts, remmina, tabby, asbru, sshconfig]
    *               password:
    *                 type: string
-   *                 description: The mRemoteNG master password, when the file has one.
+   *                 description: The mRemoteNG master password or the Tabby vault passphrase.
    *               defaultUsername:
    *                 type: string
    *                 description: Used for SSH hosts the file has no username for.
@@ -193,7 +195,7 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
    *                 type: boolean
    *     responses:
    *       200:
-   *         description: What was found, or the import result. needsPassword is set when the file needs a master password.
+   *         description: What was found, or the import result, with what was left out and what could not be brought over. needsPassword is set when the file needs a password.
    *       400:
    *         description: The files could not be read.
    *       403:
@@ -245,50 +247,50 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
     }
     const fallbackUser =
       typeof defaultUsername === "string" ? defaultUsername.trim() : "";
-    if (preview === true) {
-      return res.json({
-        format: parsed.format,
-        hosts: parsed.hosts.map(({ password: secret, ...host }) => ({
-          ...host,
-          hasPassword: !!secret,
-        })),
-        skipped: parsed.skipped,
-      });
-    }
-    const rows = parsed.hosts.map((host) => toTermixRow(host, fallbackUser));
-    const total: PluginHostImportResult = {
-      success: 0,
-      updated: 0,
-      skipped: 0,
-      failed: 0,
-      errors: [],
-      createdHostIds: [],
-    };
+    const graph = parsed.hosts.map((host) => ({
+      row: toTermixRow(host, fallbackUser),
+      hops: host.hops ?? [],
+      implied: host.implied,
+    }));
+    const warnings = parsed.warnings ?? [];
     try {
-      for (let start = 0; start < rows.length; start += MAX_IMPORT_HOSTS) {
-        const result = await ctx.hosts.importMany(
-          rows.slice(start, start + MAX_IMPORT_HOSTS),
-          { overwrite: overwrite === true },
-        );
-        total.success += result.success;
-        total.updated += result.updated;
-        total.skipped += result.skipped;
-        total.failed += result.failed;
-        // Row numbers in core's errors count from each batch.
-        total.errors.push(
-          ...result.errors.map((message) =>
-            message.replace(
-              /^Host (\d+):/,
-              (_m, n) =>
-                `${rows[start + Number(n) - 1]?.name ?? `Host ${start + Number(n)}`}:`,
+      if (preview === true) {
+        const { chains } = jumpChains(graph.map((host) => host.hops));
+        const existing = await ctx.hosts.findImpliedHosts(graph);
+        return res.json({
+          format: parsed.format,
+          hosts: parsed.hosts.map((host, index) => ({
+            name: host.name,
+            ip: host.ip,
+            port: host.port,
+            username: host.username,
+            folder: host.folder,
+            connectionType: host.connectionType,
+            hasPassword: !!host.password,
+            hasKey: !!host.key,
+            implied: !!host.implied,
+            existing: existing.get(index)?.name,
+            via: chains[index].map(
+              (hop) => existing.get(hop)?.name ?? parsed.hosts[hop].name,
             ),
-          ),
-        );
+          })),
+          skipped: parsed.skipped,
+          warnings,
+        });
       }
+      const result = await ctx.hosts.importGraph(graph, {
+        overwrite: overwrite === true,
+        // ssh uses the local user name when a config gives none, and matched
+        // hosts in a config by address, port and user alone.
+        ...(parsed.format === "sshconfig"
+          ? { anyUsernameOptional: true, matchJumps: false }
+          : {}),
+      });
       res.json({
         format: parsed.format,
-        ...importResponse(total),
+        ...importResponse(result),
         notImported: parsed.skipped,
+        warnings,
       });
     } catch (error) {
       fail(ctx, res, error);
