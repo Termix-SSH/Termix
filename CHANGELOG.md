@@ -135,6 +135,12 @@
 - Change permissions and owner of a folder and everything in it, with execute only for folders and programs
 - Create symbolic links in Files, see and change where one points, and spot broken ones
 - SHA-256, SHA-1 and MD5 checksums in file properties, with a box to compare a pasted one
+- Mute alerts for a host or folder for 1 hour, 4 hours, until a time or every week, from its menu or the Alerts page. Muted alerts stay in history, the host shows who muted it and why, online history leaves that time out, and problems still there when it ends are sent then
+- Quiet hours for each alert channel, in your time zone. Only critical alerts get through, the rest come as one summary after
+- A rule can repeat an alert until someone reads it, then send it to another channel, with a link in the message that marks it read without signing in
+- A daily or weekly summary for a channel in place of single messages, grouped by host with what is still open
+- A critical alert when a host's key changes, with the old and new fingerprint
+- An alert for many failed logins on a host, off by default, set in the host's metrics settings
 
 ### Changed
 
