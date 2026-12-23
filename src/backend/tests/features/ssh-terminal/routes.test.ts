@@ -357,6 +357,7 @@ describe("terminal settings routes", () => {
     expect(body.user).toEqual({
       customThemes: [],
       commandAutocomplete: true,
+      pauseHistory: false,
       zmodem: true,
       rightClickAction: "copyPaste",
       ctrlVPaste: true,

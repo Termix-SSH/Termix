@@ -15,7 +15,11 @@ import { TerminalSearch } from "./search";
 import { ZmodemLink } from "./zmodem-link";
 import { openTerminal } from "./open-terminal";
 import { CommandTracker } from "../command-history/command-tracker";
-import { saveCommandToHistory, getCommandHistory } from "../../terminal-api";
+import {
+  getCommandHistory,
+  saveCommandToHistory,
+  subscribeCommandHistory,
+} from "../../terminal-api";
 import { createUploadedPathInput } from "../terminal-image-path";
 import { getNextTerminalFontSize } from "../../look/terminal-font-zoom";
 import { DEFAULT_TERMINAL_CONFIG } from "../../look/terminal-themes";
@@ -158,7 +162,8 @@ export class TerminalSession {
       },
       isPasswordInput: () => this.passwordInput,
       isFullScreen: () => this.output.alternateScreen,
-      onCommandExecuted: (command) => this.autocomplete.remember(command),
+      readsScreen: () => this.shell?.typed.known === true,
+      onCommandSaved: (command) => this.autocomplete.remember(command),
     });
     this.autocomplete = new Autocomplete(this);
     this.search = new TerminalSearch(this);
@@ -195,7 +200,7 @@ export class TerminalSession {
   private historyEnabled(): boolean {
     const value = (this.props.hostConfig as { enableCommandHistory?: unknown })
       .enableCommandHistory;
-    return value !== false;
+    return value !== false && !this.env.user.pauseHistory;
   }
 
   /** Called on every render with the latest props and app values. */
@@ -240,6 +245,13 @@ export class TerminalSession {
     if (this.term) return;
     this.wasHidden = !this.props.isVisible;
     this.teardown.push(openTerminal(this, element));
+    // A deleted command is not suggested again.
+    this.teardown.push(
+      subscribeCommandHistory(
+        () => this.loadAutocompleteHistory(),
+        ["deleted"],
+      ),
+    );
     this.loadAutocompleteHistory();
     this.queueAutoConnect();
   }
@@ -296,6 +308,7 @@ export class TerminalSession {
     this.shouldNotReconnect = true;
     this.isReconnecting = false;
     this.clearTimers();
+    this.tracker.dispose();
     if (this.visibilityTimer) clearTimeout(this.visibilityTimer);
     this.endRepaint?.();
     this.ws?.close();
@@ -512,7 +525,8 @@ export class TerminalSession {
     const trimmed = command.trim();
     if (!trimmed || this.ws?.readyState !== WebSocket.OPEN) return;
     this.autocomplete.clearSuggestion();
-    this.tracker.track(trimmed);
+    // Replaces what was typed so far, and is no typing of its own.
+    this.tracker.command = "";
     this.send({ type: "input", data: `${trimmed}\r` });
     setTimeout(() => this.term?.focus(), 50);
   }

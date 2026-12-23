@@ -2082,8 +2082,26 @@
     "GET /plugin-api/ssh-terminal/client-settings": {
       "access": "user"
     },
+    "GET /plugin-api/ssh-terminal/command-history": {
+      "access": "user",
+      "filtered": true,
+      "note": "History is per user, so this reaches only the caller own rows"
+    },
     "POST /plugin-api/ssh-terminal/command-history": {
       "access": "user"
+    },
+    "POST /plugin-api/ssh-terminal/command-history/delete-matching": {
+      "access": "user",
+      "destructive": true
+    },
+    "GET /plugin-api/ssh-terminal/command-history/secrets": {
+      "access": "user",
+      "filtered": true,
+      "note": "History is per user, so this reaches only the caller own rows"
+    },
+    "POST /plugin-api/ssh-terminal/command-history/secrets": {
+      "access": "user",
+      "destructive": true
     },
     "DELETE /plugin-api/ssh-terminal/command-history/:hostId": {
       "access": "user",

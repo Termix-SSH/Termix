@@ -33,6 +33,12 @@ export const ADMIN_KEYS = {
   x11Display: "x11Display",
 } as const;
 
+export const USER_KEYS = {
+  pauseHistory: "pauseHistory",
+  /** The old entries were checked for secrets, or the user kept them. */
+  historyChecked: "historyChecked",
+} as const;
+
 export const HOST_KEYS = {
   enableTerminal: "enableTerminal",
   enableTerminalToolbar: "enableTerminalToolbar",

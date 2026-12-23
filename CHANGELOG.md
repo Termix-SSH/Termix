@@ -163,6 +163,8 @@
 - Slow database queries are logged, and the slowest ones are in the diagnostics report. DATABASE_SLOW_QUERY_MS sets how slow
 - A second server on the same database is refused, so two never write over each other. TERMIX_ALLOW_MULTIPLE_INSTANCES turns that off
 - A /metrics page for Prometheus, off until you set a token or a list of addresses
+- Search command history across all your hosts by text, host and time, then insert a command into the open terminal or copy it. Delete everything a search finds
+- Pause command history from Settings, Terminal, and delete old commands that look like they hold a password in one go
 
 ### Changed
 
@@ -400,6 +402,7 @@
 - Host stats read a Linux host with one command instead of about 30, and only what an open card, column or plugin uses. Slow facts like hardware, ports, firewall and logins are read every few minutes
 - The export of one person's data is now called Your own hosts and settings and is only in Settings under Account. Data has the full server backup
 - The Docker image serves the app with brotli, and with HTTPS on also HTTP/2, so it loads faster on slow links
+- Command history skips lines that start with a space, lines typed while the terminal hides what you type, and lines that look like they hold a password, token or key
 
 ### Fixed
 

@@ -351,6 +351,7 @@ export function onTyped(s: TerminalSession, ws: WebSocket, data: string): void {
     : s.output.localEcho?.handleInput(data);
   if (predicted) term?.write(predicted);
   s.autocomplete.onTyped(data);
+  s.shell?.noteInput(data);
   ws.send(JSON.stringify({ type: "input", data }));
   s.mirrorInput(data);
 }

@@ -232,6 +232,8 @@ export type RightClickAction = "copyPaste" | "menu" | "native";
 export interface TerminalUserSettings {
   customThemes: SavedCustomTheme[];
   commandAutocomplete: boolean;
+  /** Save no commands to the history for now. */
+  pauseHistory: boolean;
   /** rz and sz file transfers in the browser. */
   zmodem: boolean;
   rightClickAction: RightClickAction;
@@ -246,6 +248,7 @@ export interface TerminalUserSettings {
 export const DEFAULT_USER_SETTINGS: TerminalUserSettings = {
   customThemes: [],
   commandAutocomplete: false,
+  pauseHistory: false,
   zmodem: true,
   rightClickAction: "copyPaste",
   ctrlVPaste: true,
@@ -406,6 +409,7 @@ export function readUserSettings(
         isObject(theme.colors),
     ),
     commandAutocomplete: source.commandAutocomplete === true,
+    pauseHistory: source.pauseHistory === true,
     zmodem: source.zmodem !== false,
     rightClickAction:
       source.rightClickAction === "menu" || source.rightClickAction === "native"

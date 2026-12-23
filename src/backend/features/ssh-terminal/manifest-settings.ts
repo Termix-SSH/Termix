@@ -659,6 +659,20 @@ export const terminalSettings: NonNullable<
       default: false,
     },
     {
+      key: "pauseHistory",
+      type: "boolean",
+      labelKey: "settings.user.pauseHistory.label",
+      descriptionKey: "settings.user.pauseHistory.description",
+      default: false,
+    },
+    {
+      key: "historyChecked",
+      type: "boolean",
+      labelKey: "history.title",
+      hidden: true,
+      default: false,
+    },
+    {
       key: "zmodem",
       type: "boolean",
       labelKey: "settings.user.zmodem.label",

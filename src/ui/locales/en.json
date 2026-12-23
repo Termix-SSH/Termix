@@ -3511,22 +3511,45 @@
       "history": {
         "title": "Command history",
         "host": "Host",
-        "pickHost": "Pick a host",
-        "noHost": "No host picked",
-        "noHostHint": "Pick a host to see the commands run in its terminals.",
+        "allHosts": "All hosts",
+        "removedHost": "Removed host",
+        "time": "Time",
+        "times": {
+          "any": "Any time",
+          "day": "Last 24 hours",
+          "week": "Last 7 days",
+          "month": "Last 30 days",
+          "beforeMonth": "Older than 30 days",
+          "beforeYear": "Older than a year"
+        },
         "noTerminalSelected": "No terminal selected",
         "noTerminalSelectedHint": "Open an SSH terminal tab to view its command history",
         "searchPlaceholder": "Search history",
-        "clearAll": "Clear all",
+        "more": "Show more",
+        "insert": "Insert into terminal",
+        "insertedInto": "Inserted into {{name}}",
+        "deleteMatching": "Delete everything shown",
+        "deleteAllTitle_one": "Delete your whole command history, {{count}} entry on every host?",
+        "deleteAllTitle_other": "Delete your whole command history, {{count}} entries on every host?",
+        "deleteMatchingTitle_one": "Delete {{count}} entry that matches?",
+        "deleteMatchingTitle_other": "Delete {{count}} entries that match?",
+        "deleteMatchingHint": "Also the ones further down that are not loaded yet. This can't be undone.",
+        "deleted_one": "Deleted {{count}} entry",
+        "deleted_other": "Deleted {{count}} entries",
         "noHistoryEntries": "No history entries",
+        "noMatches": "Nothing matches",
+        "loadFailed": "Could not load the history",
         "trackingDisabled": "History tracking is disabled",
         "trackingDisabledHint": "Turn on Command History in this host's SSH Terminal tab.",
-        "commandCount_one": "{{count}} command",
-        "commandCount_other": "{{count}} commands",
+        "paused": "History is paused, so new commands are not saved.",
+        "secretsFound_one": "{{count}} old entry looks like it holds a password or key. Delete it?",
+        "secretsFound_other": "{{count}} old entries look like they hold a password or key. Delete them?",
+        "secretsDelete_one": "Delete {{count}} entry",
+        "secretsDelete_other": "Delete {{count}} entries",
+        "secretsKeep": "Keep",
         "deleteConfirm": "Remove this command from history?",
-        "clearAllConfirm": "Clear the whole command history for this host?",
-        "clearFailed": "Could not clear the history",
         "deleteFailed": "Could not remove the command",
+        "clearFailed": "Could not delete the history",
         "settingsTitle": "History settings"
       },
       "terminalPanels": {
@@ -3816,6 +3839,10 @@
           "commandAutocomplete": {
             "label": "Command autocomplete",
             "description": "Press Tab while typing a command name to pick from commands you ran before. File names and arguments still complete in the shell"
+          },
+          "pauseHistory": {
+            "label": "Pause command history",
+            "description": "New commands are not saved. Lines that start with a space, typed passwords and commands that hold a password, token or key are never saved."
           },
           "customThemes": {
             "label": "Saved themes"

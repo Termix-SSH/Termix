@@ -1,22 +1,8 @@
 import { isNonEmptyString } from "../../utils/values.js";
 import type { TerminalRouteDeps } from "./routes.js";
 import { type RequestHandler, type Router } from "express";
-import { ADMIN_KEYS, HOST_KEYS } from "./settings.js";
-
-const SENSITIVE_COMMAND_PATTERNS = [
-  /passw(or)?d/i,
-  /\bsecret\b/i,
-  /\btoken\b/i,
-  /\bapi.?key\b/i,
-  /PASS(WORD)?=/i,
-  /AWS_SECRET/i,
-  /mysql\b.*-p/i,
-  /sudo\s+-S\b/,
-  /htpasswd/i,
-  /sshpass/i,
-  /curl\b.*-u\s/i,
-  /export\b.*(?:PASSWORD|SECRET|TOKEN|KEY)=/i,
-];
+import { historySkipReason } from "../../../types/command-secrets.js";
+import { ADMIN_KEYS, HOST_KEYS, USER_KEYS } from "./settings.js";
 
 export function registerHistoryRoutes(
   router: Router,
@@ -28,7 +14,7 @@ export function registerHistoryRoutes(
    * /plugin-api/ssh-terminal/command-history:
    *   post:
    *     summary: Save command to history
-   *     description: Saves a command to the caller's history for a host. Commands that look like they carry a secret, and anything while command history is off globally or for the host, are acknowledged but not stored.
+   *     description: Saves a command to the caller's history for a host. A line that starts with a space, a line that looks like it carries a secret, and anything while command history is off globally, for the host or paused by the caller, is acknowledged with saved false but not stored.
    *     tags:
    *       - Terminal
    *     requestBody:
@@ -75,12 +61,16 @@ export function registerHistoryRoutes(
       hostId: hostIdNum,
       command: trimmedCommand,
       executedAt: new Date().toISOString(),
+      saved: false,
     };
 
-    if (SENSITIVE_COMMAND_PATTERNS.some((p) => p.test(trimmedCommand))) {
+    if (historySkipReason(command)) {
       return res.status(201).json(skipped);
     }
     if ((await ctx.settings.get(ADMIN_KEYS.commandHistoryEnabled)) === false) {
+      return res.status(201).json(skipped);
+    }
+    if ((await ctx.settings.getUser(userId, USER_KEYS.pauseHistory)) === true) {
       return res.status(201).json(skipped);
     }
     if (
@@ -104,6 +94,7 @@ export function registerHistoryRoutes(
         hostId: hostIdNum,
         command: trimmedCommand,
         executedAt,
+        saved: true,
       });
     } catch (err) {
       log.error("Failed to save command to history", err);

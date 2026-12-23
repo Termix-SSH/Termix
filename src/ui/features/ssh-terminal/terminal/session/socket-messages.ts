@@ -105,6 +105,7 @@ function onData(s: TerminalSession, msg: Msg, acker: FlowAcker): void {
   const data: string = msg.data;
   for (const listener of s.outputListeners) listener(data);
   s.autocomplete.dismissList();
+  if (msg.replay !== true) s.tracker.output(data);
   const drawn = data.length;
   const write = () =>
     term.write(s.output.process(data), () => acker.drawn(drawn));

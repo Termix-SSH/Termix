@@ -53,7 +53,10 @@ describe("adopting command_history", () => {
       },
     });
 
-    expect(db.applied).toEqual(["0001_adopt_command_history"]);
+    expect(db.applied).toEqual([
+      "0001_adopt_command_history",
+      "0002_history_newest_first",
+    ]);
     expect(tableExists("command_history")).toBe(false);
     expect(
       db.sqlite
@@ -77,6 +80,7 @@ describe("adopting command_history", () => {
     ]);
     expect(indexesOn("p_ssh_terminal_command_history")).toEqual([
       "idx_command_history_user_host",
+      "idx_command_history_user_newest",
     ]);
   });
 
@@ -85,6 +89,7 @@ describe("adopting command_history", () => {
     expect(tableExists("p_ssh_terminal_command_history")).toBe(true);
     expect(indexesOn("p_ssh_terminal_command_history")).toEqual([
       "idx_command_history_user_host",
+      "idx_command_history_user_newest",
     ]);
   });
 

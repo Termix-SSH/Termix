@@ -81,6 +81,7 @@ describe("readUserSettings", () => {
     ).toEqual({
       customThemes: [{ id: "a", name: "A", colors: {} }],
       commandAutocomplete: false,
+      pauseHistory: false,
       zmodem: false,
       rightClickAction: "copyPaste",
       ctrlVPaste: true,
