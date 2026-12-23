@@ -6,6 +6,7 @@ import { registerCredentialBulkRoutes } from "./credential-bulk-routes.js";
 import { registerCredentialKeyRoutes } from "./credential-key-routes.js";
 import { registerCredentialCreateRoutes } from "./credential-create-routes.js";
 import { registerCredentialHealthRoutes } from "./credential-health-routes.js";
+import { registerCredentialHostChangeRoutes } from "./credential-host-change-routes.js";
 import { registerCredentialChangeRoutes } from "./credential-change-routes.js";
 import {
   createCurrentCredentialRepository,
@@ -151,8 +152,9 @@ registerCredentialKeyRoutes(
 );
 
 registerCredentialCreateRoutes(router);
-// Before /:id, which would take "health" for an id.
+// Before /:id, which would take "health" and "changes" for an id.
 registerCredentialHealthRoutes(router);
+registerCredentialHostChangeRoutes(router);
 
 /**
  * @openapi

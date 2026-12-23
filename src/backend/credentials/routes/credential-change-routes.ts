@@ -32,6 +32,7 @@ import {
   requireDataAccess,
 } from "./guards.js";
 import { isNonEmptyString } from "../../utils/values.js";
+import { changesLogin, refusedWhileChanging } from "../change/busy.js";
 import { isReminder } from "../../../types/credential-health.js";
 
 export function registerCredentialChangeRoutes(router: Router) {
@@ -72,7 +73,7 @@ export function registerCredentialChangeRoutes(router: Router) {
    *       404:
    *         description: Credential not found.
    *       409:
-   *         description: The credential changed since editVersion was read. The answer has code EDIT_CONFLICT, the changed field names and the current credential. Secrets are only named.
+   *         description: The credential changed since editVersion was read. The answer has code EDIT_CONFLICT, the changed field names and the current credential. Secrets are only named. The code LOGIN_CHANGING means the login is being changed on hosts.
    *       500:
    *         description: Failed to update credential.
    */
@@ -197,6 +198,13 @@ export function registerCredentialChangeRoutes(router: Router) {
           return res.json(formatCredentialOutput(existingCredential));
         }
 
+        if (
+          changesLogin(existingCredential, updateFields) &&
+          (await refusedWhileChanging(credentialId, res))
+        ) {
+          return;
+        }
+
         const credentialRepository = createCurrentCredentialRepository();
         const saved = await withEditLock(
           `credential:${credentialId}`,
@@ -317,6 +325,8 @@ export function registerCredentialChangeRoutes(router: Router) {
    *         description: Invalid request.
    *       404:
    *         description: Credential not found.
+   *       409:
+   *         description: The login is being changed on hosts. The code is LOGIN_CHANGING.
    *       500:
    *         description: Failed to delete credential.
    */
@@ -343,6 +353,7 @@ export function registerCredentialChangeRoutes(router: Router) {
 
       try {
         const credentialId = parseInt(id);
+        if (await refusedWhileChanging(credentialId, res)) return;
         const deleted = await deleteOwnedCredential(userId, credentialId, {
           mode: readDeleteMode(req),
         });

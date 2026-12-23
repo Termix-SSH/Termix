@@ -422,6 +422,9 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
       const { startSecretReminders } =
         await import("./credentials/secret-reminders.js");
       startSecretReminders();
+      const { startCredentialChanges } =
+        await import("./credentials/change/runs.js");
+      startCredentialChanges();
       const { initializePlugins } = await import("./plugins/index.js");
       const loaded = await initializePlugins({
         freshInstall,

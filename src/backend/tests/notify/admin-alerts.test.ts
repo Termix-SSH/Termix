@@ -58,6 +58,19 @@ describe("admin alerts", () => {
     ).toBe(text);
   });
 
+  it("says how many hosts get another login", async () => {
+    const text = (hosts: number) =>
+      describeAuditEntry(
+        entry({
+          action: "change_credential_on_hosts",
+          resourceName: "ops",
+          details: JSON.stringify({ hosts, kind: "key" }),
+        }),
+      );
+    expect(await text(1)).toBe("alice is changing the key ops on 1 host");
+    expect(await text(12)).toBe("alice is changing the key ops on 12 hosts");
+  });
+
   it("says from when a restored backup is", async () => {
     expect(
       await describeAuditEntry(

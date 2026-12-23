@@ -118,6 +118,79 @@
       "note": "Also needs hosts.view, and hostId must be the caller's own host",
       "destructive": true
     },
+    "GET /credentials/changes": {
+      "access": "user",
+      "permission": ["credentials.edit", "hosts.edit"],
+      "note": "Only the caller's own changes, never a secret"
+    },
+    "GET /credentials/changes/:changeId": {
+      "access": "user",
+      "permission": ["credentials.edit", "hosts.edit"],
+      "resource": { "kind": "credential-change" },
+      "params": { "changeId": "=no-such-change" },
+      "allowed": "any",
+      "note": "Someone else's change is a 404"
+    },
+    "POST /credentials/changes/:changeId/continue": {
+      "access": "user",
+      "permission": ["credentials.edit", "hosts.edit"],
+      "resource": { "kind": "credential-change" },
+      "params": { "changeId": "=no-such-change" },
+      "allowed": "any",
+      "note": "Someone else's change is a 404. Needs a fresh check"
+    },
+    "POST /credentials/changes/:changeId/stop": {
+      "access": "user",
+      "permission": ["credentials.edit", "hosts.edit"],
+      "resource": { "kind": "credential-change" },
+      "params": { "changeId": "=no-such-change" },
+      "allowed": "any",
+      "note": "Someone else's change is a 404"
+    },
+    "POST /credentials/changes/:changeId/finish": {
+      "access": "user",
+      "permission": ["credentials.edit", "hosts.edit"],
+      "resource": { "kind": "credential-change" },
+      "params": { "changeId": "=no-such-change" },
+      "allowed": "any",
+      "note": "Someone else's change is a 404"
+    },
+    "GET /credentials/:id/change": {
+      "access": "user",
+      "permission": ["credentials.edit", "hosts.edit"],
+      "resource": {
+        "kind": "own-credential",
+        "fixture": "credential",
+        "min": "manage"
+      },
+      "note": "Only the owner, whatever the share level"
+    },
+    "POST /credentials/:id/change": {
+      "access": "user",
+      "permission": ["credentials.edit", "hosts.edit"],
+      "resource": {
+        "kind": "own-credential",
+        "fixture": "credential",
+        "min": "manage"
+      },
+      "note": "Only the owner, only on their own hosts, and with a fresh check",
+      "body": { "kind": "password", "password": "authz-New-1", "hostIds": [] },
+      "allowed": "any",
+      "destructive": true
+    },
+    "POST /credentials/:id/change/look/:hostId": {
+      "access": "user",
+      "permission": ["credentials.edit", "hosts.edit"],
+      "resource": {
+        "kind": "own-credential",
+        "fixture": "credential",
+        "min": "manage"
+      },
+      "note": "hostId must be the caller's own host that uses this credential",
+      "body": { "kind": "key" },
+      "allowed": "any",
+      "destructive": true
+    },
     "GET /credentials/folders": {
       "access": "user",
       "permission": "credentials.view"
