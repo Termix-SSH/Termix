@@ -43,6 +43,10 @@ import type { createOwnActions } from "../operations/own-actions.js";
 import type { createHostWrites } from "../hosts/host-writes.js";
 import type { createHostTransfer } from "../hosts/import/host-transfer.js";
 import type { ActivityProvider } from "../plugins/activity-provider.js";
+import type {
+  SavedSchedule,
+  SavedScheduleOptions,
+} from "../schedule/saved-schedules.js";
 import type { FeatureAuth } from "./auth.js";
 import type { FeatureSsh } from "./ssh.js";
 
@@ -200,7 +204,13 @@ export interface FeatureContext {
   readonly auth: FeatureAuth;
   /** An outbound request behind the net guard. */
   readonly fetch: PluginFetch;
-  readonly schedule: PluginSchedule;
+  readonly schedule: PluginSchedule & {
+    /**
+     * Runs at a set time, in the user's time zone, and also after a restart.
+     * `name` is saved with every schedule, so it can't change later.
+     */
+    saved(name: string, options: SavedScheduleOptions): SavedSchedule;
+  };
   readonly operations: ReturnType<typeof createOwnActions>;
   readonly sync: {
     registerEntity(entity: SyncEntityRegistration): void;

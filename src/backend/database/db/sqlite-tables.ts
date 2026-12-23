@@ -614,6 +614,18 @@ export const CREATE_TABLES = `
     CREATE UNIQUE INDEX IF NOT EXISTS idx_frame_registrations_user_client_plugin
         ON frame_registrations (user_id, client, plugin_id);
 
+    CREATE TABLE IF NOT EXISTS saved_schedules (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        kind TEXT NOT NULL,
+        item TEXT NOT NULL,
+        timing TEXT NOT NULL,
+        next_run_at TEXT NOT NULL,
+        last_run_at TEXT
+    );
+
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_saved_schedules_kind_item
+        ON saved_schedules (kind, item);
+
     CREATE TABLE IF NOT EXISTS shared_host_auth_overrides (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         host_id INTEGER NOT NULL,

@@ -1062,6 +1062,25 @@ export const frameRegistrations = pgTable(
   ],
 );
 
+/**
+ * What runs at a set time, one row per thing (`item`) of a feature (`kind`).
+ * Only src/backend/schedule/saved-schedules.ts reads and writes it.
+ */
+export const savedSchedules = pgTable(
+  "saved_schedules",
+  {
+    id: serial("id").primaryKey(),
+    kind: varchar("kind", { length: 255 }).notNull(),
+    item: varchar("item", { length: 255 }).notNull(),
+    timing: text("timing").notNull(),
+    nextRunAt: text("next_run_at").notNull(),
+    lastRunAt: text("last_run_at"),
+  },
+  (table) => [
+    uniqueIndex("idx_saved_schedules_kind_item").on(table.kind, table.item),
+  ],
+);
+
 // --- sync begin ---
 /**
  * One row per synced record a user owns, on both ends of a sync link.

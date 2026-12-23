@@ -1,4 +1,5 @@
 import type { Request, Response, Router } from "express";
+import { daily, weekly, type Timing } from "../../schedule/timing.js";
 import type { FeatureContext } from "../types.js";
 import {
   BackupPassphraseError,
@@ -40,11 +41,11 @@ interface BackupConfig {
   lastRunAt: string | null;
   lastStatus: "success" | "failed" | null;
   lastError: string | null;
-  nextRunAt: string | null;
 }
 
 type BackupConfigView = Omit<BackupConfig, "passphraseSealed"> & {
   hasPassphrase: boolean;
+  nextRunAt: string | null;
 };
 
 const KEY_PREFIX = "backup:";
@@ -61,29 +62,15 @@ class BackupError extends Error {
   }
 }
 
-/** The next time a schedule is due after `from`, or null when it is off. */
-export function nextBackupAt(
+/** When a backup runs, or null when it is off. */
+export function backupTiming(
   schedule: BackupSchedule,
   hour: number,
-  from = new Date(),
-): string | null {
+): Timing | null {
   if (schedule === "off") return null;
-  const next = new Date(
-    Date.UTC(
-      from.getUTCFullYear(),
-      from.getUTCMonth(),
-      from.getUTCDate(),
-      hour,
-      0,
-      0,
-    ),
-  );
-  if (next.getTime() <= from.getTime()) next.setUTCDate(next.getUTCDate() + 1);
-  if (schedule === "weekly") {
-    // Sundays, so a weekly backup lands on a quiet day.
-    while (next.getUTCDay() !== 0) next.setUTCDate(next.getUTCDate() + 1);
-  }
-  return next.toISOString();
+  const at = { hour, zone: "UTC" };
+  // Sundays, so a weekly backup lands on a quiet day.
+  return schedule === "weekly" ? weekly([0], at) : daily(at);
 }
 
 function backupFileName(now = new Date()): string {
@@ -154,10 +141,15 @@ export function createBackups(ctx: FeatureContext) {
     await ctx.kv.set(keyOf(userId), config);
   }
 
-  function view(config: BackupConfig | null): BackupConfigView | null {
+  async function view(userId: string): Promise<BackupConfigView | null> {
+    const config = await read(userId);
     if (!config) return null;
     const { passphraseSealed, ...rest } = config;
-    return { ...rest, hasPassphrase: !!passphraseSealed };
+    return {
+      ...rest,
+      hasPassphrase: !!passphraseSealed,
+      nextRunAt: (await schedule.get(userId))?.nextRunAt ?? null,
+    };
   }
 
   async function save(userId: string, raw: Record<string, unknown>) {
@@ -170,7 +162,7 @@ export function createBackups(ctx: FeatureContext) {
     if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{1,62}$/.test(bucket)) {
       throw new BackupError("Pick a bucket");
     }
-    const schedule: BackupSchedule =
+    const often: BackupSchedule =
       raw.schedule === "daily" || raw.schedule === "weekly"
         ? raw.schedule
         : "off";
@@ -198,7 +190,7 @@ export function createBackups(ctx: FeatureContext) {
       accountId,
       bucket,
       prefix: cleanPrefix(raw.prefix),
-      schedule,
+      schedule: often,
       hour,
       keep,
       passphraseSealed: passphrase
@@ -207,10 +199,10 @@ export function createBackups(ctx: FeatureContext) {
       lastRunAt: old?.lastRunAt ?? null,
       lastStatus: old?.lastStatus ?? null,
       lastError: old?.lastError ?? null,
-      nextRunAt: nextBackupAt(schedule, hour),
     };
     await write(userId, config);
-    return view(config)!;
+    await setSchedule(userId, config);
+    return view(userId);
   }
 
   /** Exports the user's hosts with their secrets, locks and uploads it. */
@@ -335,48 +327,59 @@ export function createBackups(ctx: FeatureContext) {
     return total;
   }
 
-  /** Runs the scheduled backups that are due, each as its owner. */
-  async function runDue(now = new Date()) {
+  const schedule = ctx.schedule.saved("backup", {
+    missed: "run",
+    run: ({ item: userId }) => runScheduled(userId),
+  });
+
+  async function setSchedule(userId: string, config: BackupConfig) {
+    const timing = backupTiming(config.schedule, config.hour);
+    if (timing) await schedule.set(userId, timing);
+    else await schedule.remove(userId);
+  }
+
+  /** Setups saved before the schedule had its own table get their row. */
+  async function restoreSchedules() {
     for (const name of await ctx.kv.list()) {
       if (!name.startsWith(KEY_PREFIX)) continue;
       const userId = name.slice(KEY_PREFIX.length);
       const config = await read(userId);
-      if (!config?.nextRunAt || config.nextRunAt > now.toISOString()) continue;
-      await write(userId, {
-        ...config,
-        nextRunAt: nextBackupAt(config.schedule, config.hour, now),
-      });
-      try {
-        await ctx.asUser(userId, () => run(userId));
-      } catch (error) {
-        await ctx.notify
-          .send({
-            title: "Hosts backup to object storage failed",
-            body: error instanceof Error ? error.message : String(error),
-            severity: "warning",
-            category: "import-export.backup_failed",
-            audience: { userId },
-            dedupeKey: `import-export:backup:${userId}`,
-          })
-          .catch(() => {});
-      }
+      if (config) await setSchedule(userId, config);
+    }
+  }
+
+  async function runScheduled(userId: string) {
+    if (!(await read(userId))) return schedule.remove(userId);
+    try {
+      await ctx.asUser(userId, () => run(userId));
+    } catch (error) {
+      await ctx.notify
+        .send({
+          title: "Hosts backup to object storage failed",
+          body: error instanceof Error ? error.message : String(error),
+          severity: "warning",
+          category: "import-export.backup_failed",
+          audience: { userId },
+          dedupeKey: `import-export:backup:${userId}`,
+        })
+        .catch(() => {});
     }
   }
 
   async function remove(userId: string) {
+    await schedule.remove(userId);
     await ctx.kv.delete(keyOf(userId));
   }
 
   return {
     available,
     files,
-    read,
     view,
     save,
     run,
     list,
     restore,
-    runDue,
+    restoreSchedules,
     remove,
   };
 }
@@ -426,7 +429,7 @@ export function registerBackupRoutes(
       const available = await backups.available();
       return {
         available,
-        config: backups.view(await backups.read(actor())),
+        config: await backups.view(actor()),
         accounts: available
           ? await (await backups.files()).accounts().catch(() => [])
           : [],

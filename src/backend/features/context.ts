@@ -40,6 +40,7 @@ import { pluginEvents } from "../plugins/events.js";
 import { hostStatus } from "../plugins/host-status-provider.js";
 import * as registry from "../plugins/registry.js";
 import { createPluginSchedule } from "../plugins/schedule.js";
+import { savedSchedules } from "../schedule/saved-schedules.js";
 import { registerEntity } from "../plugins/sync-registry.js";
 import { createOwnActions } from "../operations/own-actions.js";
 import {
@@ -270,9 +271,19 @@ export function createFeatureContext(
     auth: createFeatureAuth({ id, manifest, disposables }),
     fetch: outboundRequest,
 
-    schedule: createPluginSchedule(bag, (message, error) =>
-      log.error(message, error),
-    ),
+    schedule: {
+      ...createPluginSchedule(bag, (message, error) =>
+        log.error(message, error),
+      ),
+      saved: (name, options) => {
+        const { schedule, stop } = savedSchedules.register(
+          `${id}.${name}`,
+          options,
+        );
+        bag.add(stop, `saved schedule "${name}"`);
+        return schedule;
+      },
+    },
 
     operations: createOwnActions(manifest, bag),
 

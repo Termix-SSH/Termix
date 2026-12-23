@@ -8,6 +8,8 @@ import type { PluginDatabase } from "../../plugins/sdk/backend.js";
 import { buildTable } from "../../plugins/sdk/table-builder.js";
 import type { PortableDatabase } from "../../database/repositories/database-context.js";
 import type { FeatureContext, FeatureDatabase } from "../../features/types.js";
+import type { SavedScheduleOptions } from "../../schedule/saved-schedules.js";
+import { fakeSavedSchedules } from "./saved-schedules.js";
 
 export async function featureDbOf(
   featureId: string,
@@ -24,11 +26,25 @@ export async function featureDbOf(
 
 export async function featureContextOf(
   mock: Pick<MockPluginContext, "ctx">,
+  {
+    savedSchedules,
+  }: Pick<
+    ReturnType<typeof fakeSavedSchedules>,
+    "savedSchedules"
+  > = fakeSavedSchedules(),
 ): Promise<FeatureContext> {
   const { ctx } = mock;
   return {
     ...ctx,
     id: ctx.pluginId,
     db: await featureDbOf(ctx.pluginId, ctx.db),
+    schedule: {
+      ...ctx.schedule,
+      saved: (name: string, options: SavedScheduleOptions) => {
+        const { schedule, stop } = savedSchedules.register(name, options);
+        ctx.disposables.add(stop);
+        return schedule;
+      },
+    },
   } as unknown as FeatureContext;
 }

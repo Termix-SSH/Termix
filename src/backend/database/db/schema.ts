@@ -906,6 +906,25 @@ export const frameRegistrations = sqliteTable(
   ],
 );
 
+/**
+ * What runs at a set time, one row per thing (`item`) of a feature (`kind`).
+ * Only src/backend/schedule/saved-schedules.ts reads and writes it.
+ */
+export const savedSchedules = sqliteTable(
+  "saved_schedules",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    kind: text("kind").notNull(),
+    item: text("item").notNull(),
+    timing: text("timing").notNull(),
+    nextRunAt: text("next_run_at").notNull(),
+    lastRunAt: text("last_run_at"),
+  },
+  (table) => [
+    uniqueIndex("idx_saved_schedules_kind_item").on(table.kind, table.item),
+  ],
+);
+
 // --- sync begin ---
 /**
  * One row per synced record a user owns, on both ends of a sync link.

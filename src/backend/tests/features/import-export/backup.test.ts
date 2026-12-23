@@ -16,9 +16,12 @@ import {
 import {
   backupFiles,
   cleanPrefix,
-  nextBackupAt,
+  backupTiming,
+  createBackups,
 } from "../../../features/import-export/s3-backup.js";
+import { nextRun } from "../../../schedule/timing.js";
 import { featureContextOf } from "../../fixtures/feature-context.js";
+import { fakeSavedSchedules } from "../../fixtures/saved-schedules.js";
 
 const job = vi.hoisted(() => ({ done: vi.fn(), fail: vi.fn() }));
 const startJob = vi.hoisted(() => vi.fn(() => job));
@@ -37,10 +40,12 @@ describe("backup files", () => {
 
   it("plans daily and weekly times in UTC", () => {
     const from = new Date("2026-11-19T10:00:00Z");
-    expect(nextBackupAt("off", 3, from)).toBeNull();
-    expect(nextBackupAt("daily", 3, from)).toBe("2026-11-20T03:00:00.000Z");
-    expect(nextBackupAt("daily", 12, from)).toBe("2026-11-19T12:00:00.000Z");
-    expect(nextBackupAt("weekly", 3, from)).toBe("2026-11-22T03:00:00.000Z");
+    const next = (schedule: "daily" | "weekly", hour: number) =>
+      nextRun(backupTiming(schedule, hour)!, from)?.toISOString();
+    expect(backupTiming("off", 3)).toBeNull();
+    expect(next("daily", 3)).toBe("2026-11-20T03:00:00.000Z");
+    expect(next("daily", 12)).toBe("2026-11-19T12:00:00.000Z");
+    expect(next("weekly", 3)).toBe("2026-11-22T03:00:00.000Z");
   });
 
   it("cleans folders and picks only its own files, newest first", () => {
@@ -231,5 +236,81 @@ describe("backup routes", () => {
       key: "elsewhere/termix-hosts-20200101-000000.json",
     });
     expect(outside.status).toBe(400);
+  });
+});
+
+describe("scheduled backups", () => {
+  const config = {
+    accountId: 1,
+    bucket: "backups",
+    prefix: "",
+    schedule: "daily",
+    hour: 2,
+    keep: 3,
+    passphraseSealed: "sealed",
+    lastRunAt: null,
+    lastStatus: null,
+    lastError: null,
+  };
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  async function setUp(saved: Record<string, unknown>) {
+    vi.useFakeTimers({ now: new Date("2027-01-01T01:59:30Z") });
+    const mock = createMockCtx({
+      pluginId: manifest.id,
+      manifest,
+      capabilities: manifest.capabilities,
+    });
+    const fake = fakeSavedSchedules();
+    const { rows } = fake;
+    const ctx = await featureContextOf(mock, fake);
+    for (const [key, value] of Object.entries(saved)) {
+      await ctx.kv.set(key, value);
+    }
+    const asUser = vi
+      .spyOn(ctx, "asUser")
+      .mockRejectedValue(new Error("The bucket is gone"));
+    const send = vi
+      .spyOn(ctx.notify, "send")
+      .mockResolvedValue({ delivered: 1 } as never);
+    const backups = createBackups(ctx);
+    await backups.restoreSchedules();
+    return { ctx, rows, asUser, send, backups };
+  }
+
+  it("gives setups saved before a schedule, runs as the owner and says when it fails", async () => {
+    const { rows, asUser, send } = await setUp({
+      "backup:user-1": config,
+      "backup:user-2": { ...config, schedule: "off" },
+    });
+    expect(rows).toMatchObject([
+      { item: "user-1", nextRunAt: "2027-01-01T02:00:00.000Z" },
+    ]);
+    await vi.advanceTimersByTimeAsync(2 * 60_000);
+    expect(asUser).toHaveBeenCalledOnce();
+    expect(asUser).toHaveBeenCalledWith("user-1", expect.any(Function));
+    expect(send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: "The bucket is gone",
+        audience: { userId: "user-1" },
+      }),
+    );
+    expect(rows[0].nextRunAt).toBe("2027-01-02T02:00:00.000Z");
+  });
+
+  it("forgets the schedule with the setup", async () => {
+    const { ctx, rows, asUser, backups } = await setUp({
+      "backup:user-1": config,
+      "backup:user-2": config,
+    });
+    await backups.remove("user-1");
+    expect(rows.map((row) => row.item)).toEqual(["user-2"]);
+    await ctx.kv.delete("backup:user-2");
+    await vi.advanceTimersByTimeAsync(2 * 60_000);
+    expect(asUser).not.toHaveBeenCalled();
+    expect(rows).toEqual([]);
   });
 });
