@@ -121,13 +121,6 @@ export async function activate(ctx: FeatureContext) {
     recordingsDir,
     engineMode,
     recordingControl: engine,
-    guacdConfigured: () =>
-      !!(
-        process.env.GUACD_URL ||
-        process.env.GUACD_HOST ||
-        process.env.GUACD_PORT ||
-        guacdUrl
-      ),
   });
 
   const displays = createConsoleService({

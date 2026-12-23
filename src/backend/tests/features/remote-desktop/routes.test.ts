@@ -25,6 +25,13 @@ import { writeGuacdHost } from "../../../features/remote-desktop/guacd-host.js";
 import { activate } from "../../../features/remote-desktop/activate.js";
 import { featureContextOf } from "../../fixtures/feature-context.js";
 import { GuacamoleTokenService } from "../../../features/remote-desktop/token-service.js";
+import {
+  GATEWAY_CAN_ASK,
+  GATEWAY_CERTIFICATE,
+  GATEWAY_CONSENT,
+  GATEWAY_DIAL_HOST,
+  GATEWAY_DIAL_PORT,
+} from "../../../features/remote-desktop/engine/worker/rdp/gateway/settings.js";
 import { recording } from "../../fixtures/recording.js";
 import {
   setWakeOnLan,
@@ -417,6 +424,8 @@ describe("POST /connect-host/:hostId", () => {
     for (const extra of [
       { "gateway-hostname": "127.0.0.1" },
       { "sftp-hostname": "169.254.169.254" },
+      { "kdc-url": "https://127.0.0.1/KdcProxy" },
+      { "kdc-url": "169.254.169.254" },
     ]) {
       const response = await server.request("POST", "/token", {
         type: "rdp",
@@ -431,6 +440,34 @@ describe("POST /connect-host/:hostId", () => {
       "gateway-hostname": "10.0.0.1",
     });
     expect(allowed.status).toBe(200);
+  });
+
+  it("dials only the gateway of a quick connect, which looks the host up", async () => {
+    server = await start();
+    const fingerprint = "a".repeat(64);
+    const response = await server.request("POST", "/token", {
+      type: "rdp",
+      hostname: "desktop.only-inside.invalid",
+      "gateway-hostname": "10.0.0.1",
+      "gateway-port": 8443,
+      gatewayCertificate: fingerprint,
+      gatewayConsent: "not a digest",
+      canAnswerGateway: true,
+      "termix-gateway-dial-host": "127.0.0.1",
+    });
+    expect(response.status).toBe(200);
+    const settings = tokens.decryptToken(response.body.token)?.connection
+      .settings;
+    expect(settings).toMatchObject({
+      hostname: "desktop.only-inside.invalid",
+      "gateway-hostname": "10.0.0.1",
+      "gateway-port": 8443,
+      [GATEWAY_DIAL_HOST]: "10.0.0.1",
+      [GATEWAY_CERTIFICATE]: fingerprint,
+      [GATEWAY_CAN_ASK]: "true",
+    });
+    expect(settings).not.toHaveProperty(GATEWAY_CONSENT);
+    expect(settings).not.toHaveProperty("termix-dial-address");
   });
 
   it("opens a saved credential for a quick connect on the server", async () => {
@@ -1187,24 +1224,105 @@ describe("built-in engine", () => {
     ).toMatchObject({ hostname: "127.0.0.1", port: 4444 });
   });
 
-  it("sends RD Gateway hosts to a configured guacd", async () => {
-    process.env.GUACD_HOST = "guacd.lan";
-    try {
-      server = await start({ protocolTargets: { "7:rdp": target() } });
+  describe("RD Gateway", () => {
+    const GATEWAY = { "gateway-hostname": "gw.example.com" };
+    const FINGERPRINT = "c".repeat(64);
+
+    async function gatewayHost(to = target()) {
+      server = await start({ protocolTargets: { "7:rdp": to } });
       await server.mock.ctx.settings.setHost(7, "enableRdp", true);
-      await server.mock.ctx.settings.setHost(7, "guacamoleConfig", {
-        "gateway-hostname": "gw.example.com",
-      });
-      const response = await server.request("POST", "/connect-host/7", {
-        protocol: "rdp",
-      });
-      expect(
-        tokens.decryptToken(response.body.token)?.connection.guacdHost,
-      ).toBe("guacd.lan");
-      expect(response.body.guacamoleConnectionId).toBeNull();
-    } finally {
-      delete process.env.GUACD_HOST;
+      await server.mock.ctx.settings.setHost(7, "guacamoleConfig", GATEWAY);
+      return server;
     }
+
+    const connect = async (body: Record<string, unknown> = {}) => {
+      const response = await server!.request("POST", "/connect-host/7", {
+        protocol: "rdp",
+        ...body,
+      });
+      expect(response.status).toBe(200);
+      const connection = tokens.decryptToken(response.body.token)?.connection;
+      return { response, connection, settings: connection?.settings };
+    };
+
+    const saved = async () =>
+      (await server!.mock.ctx.settings.getAll("host", 7)).rdpGatewayCertificate;
+
+    it("stays in the built-in engine even with a guacd set up", async () => {
+      process.env.GUACD_HOST = "guacd.lan";
+      onTestFinished(() => void delete process.env.GUACD_HOST);
+      await gatewayHost();
+      const { response, connection, settings } = await connect();
+      expect(connection?.guacdHost).toBeUndefined();
+      expect(response.body.guacamoleConnectionId).toBe(
+        `$${response.body.termixConnectId}`,
+      );
+      expect(settings).toMatchObject({
+        hostname: "10.0.0.7",
+        "gateway-hostname": "gw.example.com",
+        "gateway-port": 443,
+      });
+      expect(settings).not.toHaveProperty(GATEWAY_CERTIFICATE);
+    });
+
+    it("keeps a trusted certificate for this gateway only", async () => {
+      await gatewayHost();
+      const first = await connect({ gatewayCertificate: FINGERPRINT });
+      expect(first.settings).toMatchObject({
+        [GATEWAY_CERTIFICATE]: FINGERPRINT,
+      });
+      expect(await saved()).toEqual({
+        gateway: "gw.example.com:443",
+        fingerprint: FINGERPRINT,
+      });
+      expect((await connect()).settings).toMatchObject({
+        [GATEWAY_CERTIFICATE]: FINGERPRINT,
+      });
+
+      await server!.mock.ctx.settings.setHost(7, "guacamoleConfig", {
+        "gateway-hostname": "other.example.com",
+      });
+      expect((await connect()).settings).not.toHaveProperty(
+        GATEWAY_CERTIFICATE,
+      );
+    });
+
+    it("trusts it for one session when the person can't edit the host", async () => {
+      await gatewayHost();
+      vi.spyOn(server!.mock.ctx.hosts, "checkAccess").mockImplementation(
+        async (_id, level) =>
+          ({ hasAccess: level !== "edit", isOwner: false }) as never,
+      );
+      const { settings } = await connect({ gatewayCertificate: FINGERPRINT });
+      expect(settings).toMatchObject({ [GATEWAY_CERTIFICATE]: FINGERPRINT });
+      expect(await saved()).toBeUndefined();
+    });
+
+    it("leads jump hosts to the gateway, not to the host", async () => {
+      const forward = vi.fn(
+        async (_hop: number, to: { bindHost?: string }) => ({
+          bindHost: to.bindHost ?? "",
+          bindPort: 4444,
+          close: async () => {},
+        }),
+      );
+      setRunningTunnelsAccess({ forward } as never);
+      onTestFinished(() => setRunningTunnelsAccess(null));
+      const jumped = target();
+      jumped.host.jumpHosts = [{ hostId: 3 }] as never;
+      await gatewayHost(jumped);
+      const { settings } = await connect();
+      expect(forward.mock.calls[0][1]).toMatchObject({
+        targetHost: "gw.example.com",
+        targetPort: 443,
+      });
+      expect(settings).toMatchObject({
+        hostname: "10.0.0.7",
+        "gateway-hostname": "gw.example.com",
+        [GATEWAY_DIAL_HOST]: "127.0.0.1",
+        [GATEWAY_DIAL_PORT]: 4444,
+      });
+    });
   });
 
   it("dials a VNC host itself, without the macOS banner proxy", async () => {

@@ -32,6 +32,7 @@ interface RemoteDesktopHostSettings {
   moonlightTransport: string;
   rdpSecurity: string;
   rdpIgnoreCert: boolean;
+  rdpGatewayCertificate: unknown;
   guacamoleConfig: Record<string, unknown>;
   enableToolbar: boolean;
 }
@@ -122,6 +123,7 @@ export async function readHostSettings(
     rdpSecurity:
       typeof values.rdpSecurity === "string" ? values.rdpSecurity : "",
     rdpIgnoreCert: values.rdpIgnoreCert === true,
+    rdpGatewayCertificate: values.rdpGatewayCertificate,
     guacamoleConfig: parseObject(values.guacamoleConfig) ?? {},
     enableToolbar: values.enableToolbar !== false,
   };

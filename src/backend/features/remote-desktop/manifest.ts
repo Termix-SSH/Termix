@@ -587,6 +587,15 @@ export const manifest: PluginManifest = {
             defaultable: false,
           },
           {
+            // Set when someone trusts the gateway's certificate.
+            key: "rdpGatewayCertificate",
+            type: "json",
+            labelKey: "settings.host.rdpGatewayCertificate.label",
+            default: {},
+            hidden: true,
+            defaultable: false,
+          },
+          {
             key: "enableToolbar",
             type: "boolean",
             labelKey: "settings.host.enableToolbar.label",

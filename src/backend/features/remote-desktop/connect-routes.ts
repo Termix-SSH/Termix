@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { DIAL_ADDRESS_SETTING } from "./engine/worker/remote.js";
+import { normalizeKdcUrl } from "./engine/worker/rdp/kdc-url.js";
 import {
   typedAddress,
   typedAddressAllowed,
@@ -35,6 +36,18 @@ import {
 } from "./host-settings.js";
 import { rustdeskSettings, typedRustdesk } from "./rustdesk-settings.js";
 import { withSessionChoices } from "./session-choices.js";
+import {
+  answerSettings,
+  gatewayAnswers,
+  gatewayIn,
+  rememberCertificate,
+  trustedCertificate,
+  withGateway,
+} from "./rd-gateway.js";
+import {
+  GATEWAY_DIAL_HOST,
+  GATEWAY_DIAL_PORT,
+} from "./engine/worker/rdp/gateway/settings.js";
 import { currentSecurity, withoutRetired } from "./retired-options.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 import { wakeOnLan, type WakeStep } from "../wake-on-lan/waker.js";
@@ -105,6 +118,15 @@ function cleanGuacConfig(
     if (width > 0 && height > 0) config["fixed-size"] = `${width}x${height}`;
   }
   return config;
+}
+
+/** Other addresses a session dials, which get the same check as the host. */
+function otherHosts(options: Record<string, unknown>): string[] {
+  const kdc = normalizeKdcUrl(String(options["kdc-url"] ?? ""));
+  return [
+    String(options["sftp-hostname"] ?? ""),
+    kdc ? new URL(kdc).hostname : "",
+  ].filter(Boolean);
 }
 
 /** What the page may do with the session's content. The engine checks too. */
@@ -197,6 +219,18 @@ export function registerConnectRoutes(
    *               promptedCode:
    *                 type: string
    *                 description: RustDesk only. The device's two factor code.
+   *               gateway-hostname:
+   *                 type: string
+   *                 description: RDP only. The RD Gateway to go through. gateway-port, gateway-username, gateway-password and gateway-domain go with it; without a user name the host's login is used.
+   *               gatewayCertificate:
+   *                 type: string
+   *                 description: RDP only. SHA-256 fingerprint of the RD Gateway certificate the person trusted.
+   *               gatewayConsent:
+   *                 type: string
+   *                 description: RDP only. SHA-256 of the RD Gateway message the person accepted.
+   *               canAnswerGateway:
+   *                 type: boolean
+   *                 description: RDP only. The client shows the RD Gateway's questions. Without it a gateway message is accepted and logged.
    *     responses:
    *       200:
    *         description: The encrypted token, and limits (copy, download, upload, drive) that say what the session may do.
@@ -222,6 +256,9 @@ export function registerConnectRoutes(
           domain,
           credentialId,
           viewOnly,
+          gatewayCertificate,
+          gatewayConsent,
+          canAnswerGateway,
           ...raw
         } = (req.body ?? {}) as Record<string, unknown>;
         if (!type || !hostname) {
@@ -235,7 +272,7 @@ export function registerConnectRoutes(
               "Invalid connection type. Must be rdp, vnc, ard, telnet or rustdesk",
           });
         }
-        const options: Record<string, unknown> = {};
+        let options: Record<string, unknown> = {};
         for (const [key, value] of Object.entries(withoutRetired(raw, type))) {
           // A quick connect names a host, never where guacd is or what paths
           // it writes to: those would let any user aim guacd anywhere.
@@ -254,14 +291,16 @@ export function registerConnectRoutes(
                 raw,
               )
             : null;
-        const address = rustdesk ? host : await typedAddress(host);
+        const gateway = type === "rdp" ? gatewayIn(options) : null;
+        options = withGateway(options, gateway);
+        // Behind a gateway only the gateway is dialed, and it looks the host
+        // up itself. The name may not even exist here.
+        const address = rustdesk
+          ? host
+          : await typedAddress(gateway ? gateway.host : host);
         let otherHostsAllowed = true;
-        // guacd dials these itself, so they get the same check.
-        for (const key of ["gateway-hostname", "sftp-hostname"]) {
-          const other = options[key];
-          if (other !== undefined && other !== "") {
-            otherHostsAllowed &&= await typedAddressAllowed(String(other));
-          }
+        for (const other of otherHosts(options)) {
+          otherHostsAllowed &&= await typedAddressAllowed(other);
         }
         if (
           !address ||
@@ -272,7 +311,21 @@ export function registerConnectRoutes(
             .status(400)
             .json({ error: "Quick Connect cannot reach this address" });
         }
-        options[DIAL_ADDRESS_SETTING] = address;
+        if (gateway) {
+          Object.assign(
+            options,
+            answerSettings(
+              gatewayAnswers({
+                gatewayCertificate,
+                gatewayConsent,
+                canAnswerGateway,
+              }),
+            ),
+            { [GATEWAY_DIAL_HOST]: address },
+          );
+        } else {
+          options[DIAL_ADDRESS_SETTING] = address;
+        }
         let user = username ? String(username) : "";
         let pass = password ? String(password) : "";
         // A saved credential is opened here, so its secret never passes
@@ -465,6 +518,15 @@ export function registerConnectRoutes(
    *               sound:
    *                 type: boolean
    *                 description: false turns RDP or RustDesk sound off for this session only.
+   *               gatewayCertificate:
+   *                 type: string
+   *                 description: RDP only. SHA-256 fingerprint of the RD Gateway certificate the person trusted. Saved on the host when the caller may edit it.
+   *               gatewayConsent:
+   *                 type: string
+   *                 description: RDP only. SHA-256 of the RD Gateway message the person accepted.
+   *               canAnswerGateway:
+   *                 type: boolean
+   *                 description: RDP only. The client shows the RD Gateway's questions. Without it a gateway message is accepted and logged.
    *               canWait:
    *                 type: boolean
    *                 description: The client asks again after a 202. Without it the request is held for a while when the host is being woken.
@@ -527,22 +589,23 @@ export function registerConnectRoutes(
           protocol,
         );
         guacConfig = withSessionChoices(guacConfig, protocol, body);
-        let guacdOverrides = await guacdOverridesFor(
+        const guacdOverrides = await guacdOverridesFor(
           ctx,
           hostId,
           settings.guacamoleConfig,
         );
-        const viaGateway =
-          protocol === "rdp" && !!guacConfig["gateway-hostname"];
-        // The built-in engine has no RD Gateway yet, so a gateway host uses
-        // a configured guacd instead.
-        if (
-          viaGateway &&
-          !hostUsesGuacd(deps.engineMode(), guacdOverrides) &&
-          deps.guacdConfigured?.()
-        ) {
-          const { host, port } = deps.guacd();
-          guacdOverrides = { guacdHost: host, guacdPort: port };
+        const gateway = protocol === "rdp" ? gatewayIn(guacConfig) : null;
+        guacConfig = withGateway(guacConfig, gateway);
+        if (gateway) {
+          const answers = gatewayAnswers(body);
+          Object.assign(
+            guacConfig,
+            answerSettings(
+              answers,
+              trustedCertificate(settings.rdpGatewayCertificate, gateway),
+            ),
+          );
+          await rememberCertificate(ctx, hostId, gateway, answers.certificate);
         }
 
         const promptForLogin =
@@ -574,7 +637,7 @@ export function registerConnectRoutes(
         const wake = await wakeFirst(hostId, {
           port,
           // A relay or a gateway answers in place of the host.
-          checkable: !(isRustdesk && !settings.rustdeskDirect) && !viaGateway,
+          checkable: !(isRustdesk && !settings.rustdeskDirect) && !gateway,
           canWait: body.canWait === true,
         });
         if (wake.waking) return res.status(202).json({ waking: true });
@@ -624,15 +687,24 @@ export function registerConnectRoutes(
           if (jumpHosts.length > 0 && endpoint) {
             const tunnel = await openJumpTunnel(ctx, log, {
               jumpHosts,
-              targetHost: hostname,
-              targetPort: port,
+              // The jump hosts lead to the gateway, which knows the host.
+              targetHost: gateway?.host ?? hostname,
+              targetPort: gateway?.port ?? port,
               bindHost: endpoint.bindHost,
               connectId: termixConnectId,
               allowPeer,
             });
             cleanups.push(tunnel.close);
-            hostname = endpoint.advertisedHost;
-            port = tunnel.port;
+            if (gateway && viaGuacd) {
+              guacConfig["gateway-hostname"] = endpoint.advertisedHost;
+              guacConfig["gateway-port"] = tunnel.port;
+            } else if (gateway) {
+              guacConfig[GATEWAY_DIAL_HOST] = endpoint.advertisedHost;
+              guacConfig[GATEWAY_DIAL_PORT] = tunnel.port;
+            } else {
+              hostname = endpoint.advertisedHost;
+              port = tunnel.port;
+            }
           }
 
           if (needsVncProxy && endpoint) {

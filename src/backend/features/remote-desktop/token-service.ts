@@ -3,6 +3,7 @@ import {
   DIAL_ADDRESS_SETTING,
   TYPED_SERVERS_SETTING,
 } from "./engine/worker/remote.js";
+import { GATEWAY_SETTING_PREFIX } from "./engine/worker/rdp/gateway/settings.js";
 import { ExpiringMap } from "../../utils/expiring-map.js";
 
 interface TokenLogger {
@@ -118,6 +119,7 @@ export function isServerOwnedSetting(key: string): boolean {
     key.startsWith("typescript-") ||
     key === "reverse-connect" ||
     key === "listen-timeout" ||
+    key.startsWith(GATEWAY_SETTING_PREFIX) ||
     key === DIAL_ADDRESS_SETTING ||
     key === TYPED_SERVERS_SETTING
   );

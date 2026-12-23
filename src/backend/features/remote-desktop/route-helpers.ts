@@ -15,8 +15,6 @@ export interface RouteDeps {
   tokens: GuacamoleTokenService;
   sessions: RemoteSessions;
   guacd: () => GuacdOptions;
-  /** Whether an admin pointed Termix at a guacd (setting or GUACD_* env). */
-  guacdConfigured?: () => boolean;
   enabled: () => Promise<boolean>;
   /** Where Termix reads what an external guacd records. */
   recordingsDir: string;

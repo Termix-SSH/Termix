@@ -5502,6 +5502,9 @@
           "guacamoleConfig": {
             "label": "Connection settings"
           },
+          "rdpGatewayCertificate": {
+            "label": "Trusted RD Gateway certificate"
+          },
           "enableToolbar": {
             "label": "Remote desktop toolbar",
             "description": "Show the toolbar in RDP, VNC, ARD and Telnet sessions."
