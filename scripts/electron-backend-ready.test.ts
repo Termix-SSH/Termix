@@ -23,7 +23,7 @@ const boot = starter
       starter.indexOf("const { listenForDevReloads }"),
     ),
   )
-  .replaceAll("await import(", "await load(");
+  .replaceAll(/\bimport\(/g, "load(");
 
 function gate() {
   let open!: () => void;
@@ -74,6 +74,7 @@ function runBoot(env: Record<string, string>) {
     "./upgrade/boot-migrations.js": { runPluginDataMigrations: async () => {} },
     "./hosts/sources/schedule.js": { startHostSourceSchedule: noop },
     "./trash/schedule.js": { startTrashExpiry: noop },
+    "./server-backup/schedule.js": { startServerBackupSchedule: noop },
     "./plugins/auto-update.js": { startPluginAutoUpdate: noop },
     "./plugins/revocations.js": { startTrustChecks: noop },
     "./updates/desktop-update-check.js": { startDesktopUpdateCheck: noop },
