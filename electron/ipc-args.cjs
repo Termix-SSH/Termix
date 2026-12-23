@@ -62,6 +62,10 @@ const IPC_ARGS = {
   "get-setting": (key) => [v.settingKey(key)],
   "set-setting": (key, value) => [v.settingKey(key), v.settingValue(value)],
   "clipboard-write-text": (text) => [v.clipboardText(text)],
+  "clipboard-write-secret": (text, seconds) => [
+    v.clipboardText(text),
+    Number.isInteger(seconds) && seconds > 0 ? seconds : 0,
+  ],
   "download-url": (url) => [v.string(url, { min: 1, max: 4096, name: "url" })],
   "show-save-dialog": (options) => [v.dialogOptions(options)],
   "show-open-dialog": (options) => [v.dialogOptions(options)],

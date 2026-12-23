@@ -58,7 +58,7 @@ export function PasswordGenerator({
   const again = () => void make(kind, options, length, count);
 
   const copy = async () => {
-    if (await copyToClipboard(result)) {
+    if (await copyToClipboard(result, { secret: true })) {
       toast.success(t("credentialChecks.copied"));
     } else toast.error(t("common.copyFailed"));
   };

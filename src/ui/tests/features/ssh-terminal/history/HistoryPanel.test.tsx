@@ -152,7 +152,7 @@ describe("HistoryPanel", () => {
     await settle();
     fireEvent.click(screen.getByText("ls -la"));
     await settle();
-    expect(h.copy).toHaveBeenCalledWith("ls -la");
+    expect(h.copy).toHaveBeenCalledWith("ls -la", { secret: false });
     rerender(<HistoryPanel targetTab={tab} placement="tab" />);
     await settle();
     fireEvent.click(screen.getByText("uptime"));

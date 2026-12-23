@@ -26,6 +26,7 @@ const desktopSettings = require("./desktop-settings.cjs");
 const { createEmbeddedViews } = require("./embedded-view.cjs");
 const { IPC_ARGS } = require("./ipc-args.cjs");
 const { createIpcGuard } = require("./ipc-guard.cjs");
+const { createSecretClipboard } = require("./secret-clipboard.cjs");
 const { registerIpcHandlers } = require("./ipc-handlers.cjs");
 const { createIsolatedWindows } = require("./isolated-window.cjs");
 const { createKeptWebLogins } = require("./kept-web-logins.cjs");
@@ -128,6 +129,11 @@ const localShells = createLocalShells({
 });
 const tempFiles = createTempFileManager({
   getTempRoot: () => path.join(app.getPath("temp"), "termix"),
+  log,
+});
+const secretClipboard = createSecretClipboard({
+  clipboard: electron.clipboard,
+  ClipboardItem: electron.ClipboardItem,
   log,
 });
 const loginCookies = createLoginCookies({
@@ -248,6 +254,7 @@ registerIpcHandlers({
   loginCookies,
   backend,
   tempFiles,
+  secretClipboard,
   links,
   linkSchemes,
   appTray,
@@ -366,6 +373,7 @@ app.on("before-quit", () => {
 
 app.on("will-quit", (event) => {
   tempFiles.cleanupAll();
+  void secretClipboard.clear();
   backend.holdQuit(event);
 });
 

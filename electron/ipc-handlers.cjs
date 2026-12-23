@@ -31,6 +31,7 @@ const {
  * @property {import("./types").LoginCookies} loginCookies
  * @property {import("./types").BackendService} backend
  * @property {import("./types").TempFiles} tempFiles
+ * @property {import("./types").SecretClipboard} secretClipboard
  * @property {import("./types").LinkQueue} links
  * @property {import("./types").LinkSchemes} linkSchemes
  * @property {import("./types").AppTray} appTray
@@ -274,12 +275,16 @@ function registerFiles({
   state,
   settingsFile,
   tempFiles,
+  secretClipboard,
   log,
 }) {
   ipc.handle("clipboard-write-text", (_event, text) => {
     clipboard.writeText(text);
     return true;
   });
+  ipc.handle("clipboard-write-secret", (_event, text, seconds) =>
+    secretClipboard.write(text, seconds),
+  );
   ipc.handle("clipboard-read-text", () => clipboard.readText());
 
   // A plugin's big download: the browser saves it straight from the backend.

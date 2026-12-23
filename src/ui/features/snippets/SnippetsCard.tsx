@@ -10,6 +10,7 @@ import {
 } from "@/app-api";
 import { List, ListRow, ListRowAction } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
+import { looksLikeSecret } from "@/types/command-secrets";
 import { copyToClipboard } from "@/lib/clipboard";
 import { readSnippetSettings } from "./settings";
 import { createSnippetsApi } from "./snippets-api";
@@ -46,7 +47,9 @@ export function SnippetsCard({ isVisible, shell }: DashboardCardProps) {
   }, [isVisible, load]);
 
   const copy = (snippet: Snippet) => {
-    void copyToClipboard(snippet.content).then((ok) =>
+    void copyToClipboard(snippet.content, {
+      secret: looksLikeSecret(snippet.content),
+    }).then((ok) =>
       ok ? toast.success(t("copySuccess")) : toast.error(t("copyFailed")),
     );
   };

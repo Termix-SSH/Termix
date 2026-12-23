@@ -1,3 +1,33 @@
+import type { DesktopClipboard } from "@/types/desktop-bridge";
+import { readLocal, saveLocal } from "./local-storage";
+
+const CLEAR_KEY = "termix.clearCopiedSecrets";
+/** Seconds a copied password stays on the clipboard. 0 leaves it there. */
+export const CLEAR_AFTER_CHOICES = [10, 30, 60, 120, 300, 0];
+const CLEAR_AFTER_DEFAULT = 30;
+
+export function clearAfter(): number {
+  const saved = readLocal(CLEAR_KEY);
+  return saved !== null && CLEAR_AFTER_CHOICES.includes(Number(saved))
+    ? Number(saved)
+    : CLEAR_AFTER_DEFAULT;
+}
+
+export function setClearAfter(seconds: number): void {
+  saveLocal(CLEAR_KEY, String(seconds));
+}
+
+let copies = 0;
+
+/** Every copy Termix makes counts, so clearing a password never eats a later one. */
+export function noteCopy(): void {
+  copies += 1;
+}
+
+export function copyCount(): number {
+  return copies;
+}
+
 /**
  * Copies text to the clipboard, working around environments where the async
  * Clipboard API is unavailable - notably Brave and any non-HTTPS origin, where
@@ -5,9 +35,35 @@
  * async Clipboard API, then a hidden-textarea execCommand fallback.
  *
  * Returns true on success so callers can decide whether to show a success or
- * error toast.
+ * error toast. `secret` is for passwords, tokens and keys: they leave the
+ * clipboard again after the time picked in Settings.
  */
-export async function copyToClipboard(text: string): Promise<boolean> {
+export async function copyToClipboard(
+  text: string,
+  { secret = false }: { secret?: boolean } = {},
+): Promise<boolean> {
+  const desktop: DesktopClipboard | undefined = window.electronClipboard;
+  if (secret && desktop?.writeSecret) {
+    try {
+      await desktop.writeSecret(text, clearAfter());
+      return true;
+    } catch {
+      // fall through to a plain copy
+    }
+  }
+  const copied = await writeText(text);
+  if (!copied) return false;
+  noteCopy();
+  if (secret && clearAfter() > 0) {
+    const mine = copyCount();
+    void import("./secret-clipboard").then(({ clearLater }) => {
+      if (copyCount() === mine) clearLater(text, clearAfter());
+    });
+  }
+  return true;
+}
+
+async function writeText(text: string): Promise<boolean> {
   if (window.electronClipboard) {
     try {
       await window.electronClipboard.writeText(text);
@@ -119,6 +175,7 @@ export async function copyImageToClipboard(
     await navigator.clipboard.write([
       new ClipboardItem({ "image/png": picture }),
     ]);
+    noteCopy();
     return true;
   } catch {
     return false;

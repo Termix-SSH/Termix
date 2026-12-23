@@ -295,7 +295,7 @@ describe("useSnippetLibrary", () => {
     await act(async () => {
       await result.current.copySnippet(snip(1));
     });
-    expect(h.copy).toHaveBeenCalledWith("echo 1");
+    expect(h.copy).toHaveBeenCalledWith("echo 1", { secret: false });
     expect(h.toast.success).toHaveBeenCalledWith("copySuccess");
     h.copy.mockResolvedValueOnce(false);
     await act(async () => {

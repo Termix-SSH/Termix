@@ -194,6 +194,9 @@ export type IpcGuard = ReturnType<
 export type TempFiles = ReturnType<
   typeof import("./temp-files.cjs").createTempFileManager
 >;
+export type SecretClipboard = ReturnType<
+  typeof import("./secret-clipboard.cjs").createSecretClipboard
+>;
 export type LoginCookies = ReturnType<
   typeof import("./login-cookies.cjs").createLoginCookies
 >;

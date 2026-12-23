@@ -357,7 +357,7 @@ export function HostItem({
         toast.error(t("nav.failedToCopyPassword"));
         return;
       }
-      await writeClipboardText(password);
+      await writeClipboardText(password, { secret: true });
       toast.success(t("nav.passwordCopied"));
     } catch {
       toast.error(t("nav.failedToCopyPassword"));

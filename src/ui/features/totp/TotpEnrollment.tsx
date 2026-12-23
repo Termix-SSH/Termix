@@ -287,7 +287,7 @@ export function TotpEnrollment() {
             </span>
             <button
               onClick={() => {
-                copyToClipboard(secret);
+                copyToClipboard(secret, { secret: true });
                 toast.info(t("enrollment.secretCopied"));
               }}
               className="text-fg-dim hover:text-link shrink-0"

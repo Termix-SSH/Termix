@@ -357,5 +357,7 @@ export interface DesktopBridge {
 
 export interface DesktopClipboard {
   writeText: (text: string) => Promise<boolean>;
+  /** Kept out of clipboard history, and cleared after a while unless 0. */
+  writeSecret?: (text: string, seconds: number) => Promise<boolean>;
   readText: () => Promise<string>;
 }

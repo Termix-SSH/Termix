@@ -6,6 +6,7 @@ import { Input } from "@/components/input";
 import { List, ListRow, ListRowAction } from "@/components/list";
 import { WidgetTitle } from "@/lib/widget-title";
 import { LoadingState } from "@/components/loading-state";
+import { looksLikeSecret } from "@/types/command-secrets";
 import { copyToClipboard } from "@/lib/clipboard";
 import {
   GRID_SIZE,
@@ -41,7 +42,11 @@ function SnippetsWidget({
 
   const max = config.maxItems > 0 ? config.maxItems : DEFAULT_MAX;
   const copy = async (snippet: Snippet) => {
-    if (await copyToClipboard(snippet.content))
+    if (
+      await copyToClipboard(snippet.content, {
+        secret: looksLikeSecret(snippet.content),
+      })
+    )
       toast.success(t("widget.copied"));
   };
 

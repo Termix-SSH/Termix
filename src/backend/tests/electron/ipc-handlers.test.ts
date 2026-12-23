@@ -49,6 +49,7 @@ function harness() {
         id === "real" ? path.join(electron.userData, "real") : undefined,
       ),
     },
+    secretClipboard: { write: vi.fn(async () => true) },
     linkSchemes: { apply: vi.fn(async () => ({ pickInSystem: false })) },
     links: { attach: vi.fn(), take: vi.fn(() => ["link"]) },
     appTray: { setNoticeText: vi.fn() },
@@ -286,6 +287,11 @@ describe("files", () => {
       error: "disk full",
     });
     expect(h.call("cleanup-temp-file", "1")).toEqual({ success: true });
+  });
+
+  it("hands a copied password to the part that clears it", async () => {
+    await h.call("clipboard-write-secret", "fixture", 30);
+    expect(h.secretClipboard.write).toHaveBeenCalledWith("fixture", 30);
   });
 
   it("puts what is in a temp folder on the clipboard as files", async () => {

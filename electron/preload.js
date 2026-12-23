@@ -161,6 +161,8 @@ contextBridge.exposeInMainWorld("electronAPI", electronAPI);
 /** @type {import("../src/types/desktop-bridge.js").DesktopClipboard} */
 const electronClipboard = {
   writeText: (text) => ipcRenderer.invoke("clipboard-write-text", text),
+  writeSecret: (text, seconds) =>
+    ipcRenderer.invoke("clipboard-write-secret", text, seconds),
   readText: () => ipcRenderer.invoke("clipboard-read-text"),
 };
 contextBridge.exposeInMainWorld("electronClipboard", electronClipboard);

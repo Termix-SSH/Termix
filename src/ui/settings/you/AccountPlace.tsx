@@ -29,6 +29,7 @@ import { roleLabel } from "@/lib/role-label";
 import { useLoginMethods, useSecondFactors } from "@/plugin-host/auth-registry";
 import { hasUserAdminApi, requireUserAdminApi } from "../user-admin-api";
 import { NewApiKeyForm } from "./NewApiKeyForm";
+import { CopiedPasswords } from "./CopiedPasswords";
 import { YourData } from "./YourData";
 import { LoginHistory } from "../server/LoginHistory";
 import { Sessions } from "../server/Sessions";
@@ -498,23 +499,26 @@ export default function AccountPlace() {
           <SignInMethods />
         </Block>
       )}
-      {info && !local && (
-        <Block title={t("settings.account.access")}>
-          <ApiKeys info={info} />
-          <Advanced>
-            <NewDeviceAlert />
-            <Sessions userId={info.userId} />
-            <SettingRow
-              id="account.loginHistory"
-              label={t("settings.account.loginHistory")}
-              hint={t("settings.account.loginHistoryHint")}
-              wide
-            >
-              <LoginHistory />
-            </SettingRow>
-          </Advanced>
-        </Block>
-      )}
+      <Block title={t("settings.account.access")}>
+        {info && !local && <ApiKeys info={info} />}
+        <Advanced>
+          {info && !local && (
+            <>
+              <NewDeviceAlert />
+              <Sessions userId={info.userId} />
+              <SettingRow
+                id="account.loginHistory"
+                label={t("settings.account.loginHistory")}
+                hint={t("settings.account.loginHistoryHint")}
+                wide
+              >
+                <LoginHistory />
+              </SettingRow>
+            </>
+          )}
+          <CopiedPasswords />
+        </Advanced>
+      </Block>
       <YourData />
       <PlaceFields place="account" />
       {info && !local && !info.linked && <DeleteAccount />}

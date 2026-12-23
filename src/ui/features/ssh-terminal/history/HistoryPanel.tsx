@@ -8,6 +8,7 @@ import {
   TrashIcon,
 } from "@/components/icons";
 import { getSessionHandle } from "../session-registry";
+import { looksLikeSecret } from "@/types/command-secrets";
 import { copyToClipboard } from "@/lib/clipboard";
 import { timeAgo } from "@/lib/format";
 import { Button, IconButton } from "@/components/button";
@@ -78,7 +79,8 @@ export function HistoryPanel({
   };
 
   async function copy(command: string) {
-    if (await copyToClipboard(command)) toast.success(t("common.copied"));
+    if (await copyToClipboard(command, { secret: looksLikeSecret(command) }))
+      toast.success(t("common.copied"));
     else toast.error(t("common.copyFailed"));
   }
 

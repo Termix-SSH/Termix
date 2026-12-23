@@ -37,8 +37,11 @@ export function buildStatusTooltip(
   return `${protocols.join(", ")}: ${statusLabel}`;
 }
 
-export async function writeClipboardText(value: string): Promise<void> {
-  if (!(await copyToClipboard(value))) throw new Error("copy failed");
+export async function writeClipboardText(
+  value: string,
+  options?: { secret?: boolean },
+): Promise<void> {
+  if (!(await copyToClipboard(value, options))) throw new Error("copy failed");
 }
 
 export function canCopyHostPassword(host: Host): boolean {

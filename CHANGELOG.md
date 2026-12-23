@@ -165,6 +165,7 @@
 - A /metrics page for Prometheus, off until you set a token or a list of addresses
 - Search command history across all your hosts by text, host and time, then insert a command into the open terminal or copy it. Delete everything a search finds
 - Pause command history from Settings, Terminal, and delete old commands that look like they hold a password in one go
+- Copied passwords, tokens and keys leave the clipboard after 30 seconds if they are still on it. Change the time or turn it off in Settings under Account. The desktop app also keeps them out of the clipboard history
 
 ### Changed
 
