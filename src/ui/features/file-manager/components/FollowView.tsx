@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { kit } from "@/components/kit-looks";
 import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { ToolbarSelect } from "@/components/panel-layout";
@@ -156,7 +157,10 @@ export default function FollowView({
               <div key={line.id}>
                 {highlightParts(line.text, filter).map((part, index) =>
                   part.hit ? (
-                    <mark key={index} className="bg-selected text-selected-fg">
+                    <mark
+                      key={index}
+                      className={`${kit.selected} text-selected-fg`}
+                    >
                       {part.text}
                     </mark>
                   ) : (

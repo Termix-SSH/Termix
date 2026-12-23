@@ -63,7 +63,7 @@ function TextAtLine({ text, line }: { text: string; line?: number }) {
     <>
       {lines.slice(0, line - 1).join("\n")}
       {line > 1 && "\n"}
-      <mark ref={mark} className="bg-selected text-selected-fg">
+      <mark ref={mark} className={`${kit.selected} text-selected-fg`}>
         {lines[line - 1]}
       </mark>
       {line < lines.length && "\n"}
