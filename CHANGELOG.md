@@ -415,6 +415,7 @@
 
 ### Fixed
 
+- Uploads that take longer than 5 minutes are no longer cut off
 - A connection the server closes during the login fails right away instead of after 30 seconds
 - Host metrics works on Windows servers that have the tools of Git or Cygwin on their path
 - Properties and other floating windows in Files fit on a phone screen

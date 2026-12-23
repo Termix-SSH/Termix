@@ -1,6 +1,7 @@
 import express from "express";
 import http from "http";
 import https from "https";
+import { allowLongRequests } from "../http/long-requests.js";
 import cookieParser from "cookie-parser";
 import userRoutes from "../users/routes/users.js";
 import hostRoutes from "../hosts/routes/host.js";
@@ -221,6 +222,7 @@ async function initializeSecurity() {
 registerMigrationRoutes(app, authenticateJWT, requireAdmin);
 
 const httpServer = http.createServer(app);
+allowLongRequests(httpServer);
 
 // Plugin sockets ride this server at /plugin-ws/<id>/<path>. Anything else is
 // left alone, so core's own upgrade handling is unaffected.
@@ -269,6 +271,7 @@ let activeHttpsServer: https.Server | null = null;
 void configureDirectHttps((options) => {
   const port = getTlsConfig().port;
   const httpsServer = https.createServer(options, app);
+  allowLongRequests(httpsServer);
   activeHttpsServer = httpsServer;
 
   attachPluginWebSockets(httpsServer);
