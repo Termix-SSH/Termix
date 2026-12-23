@@ -15,6 +15,7 @@ import {
   setWatchRule,
   useWatchCount,
 } from "./watch-store";
+import { getSessionHandle } from "../../session-registry";
 
 import { kit } from "@/components/kit-looks";
 function readRules(value: unknown): WatchRule[] {
@@ -32,7 +33,7 @@ function readRules(value: unknown): WatchRule[] {
           !!rule &&
           typeof rule.id === "string" &&
           typeof rule.name === "string" &&
-          ["match", "quiet", "activity"].includes(rule.kind),
+          ["match", "quiet", "activity", "command"].includes(rule.kind),
       )
     : [];
 }
@@ -59,6 +60,14 @@ export function WatchEditor({
   const [regex, setRegex] = useState(false);
   const [seconds, setSeconds] = useState("30");
   const [error, setError] = useState<string | null>(null);
+  const timed = kind === "quiet" || kind === "command";
+  const unmarked = !getSessionHandle(tabId)?.hasCommands?.();
+
+  const secondsLabel = t(
+    kind === "command"
+      ? "terminalTools.watch.commandSeconds"
+      : "terminalTools.watch.seconds",
+  );
 
   function saveRules(next: WatchRule[]) {
     return settings
@@ -76,7 +85,7 @@ export function WatchEditor({
       name: name.trim(),
       kind,
       ...(kind === "match" ? { pattern, regex } : {}),
-      ...(kind === "quiet" ? { seconds: Number(seconds) } : {}),
+      ...(timed ? { seconds: Number(seconds) } : {}),
     };
     const problem = validateWatchRule(rule);
     setError(problem);
@@ -97,6 +106,11 @@ export function WatchEditor({
     }
     if (rule.kind === "quiet") {
       return t("terminalTools.watch.describeQuiet", {
+        count: rule.seconds ?? 0,
+      });
+    }
+    if (rule.kind === "command") {
+      return t("terminalTools.watch.describeCommand", {
         count: rule.seconds ?? 0,
       });
     }
@@ -182,6 +196,7 @@ export function WatchEditor({
               value: "activity",
               label: t("terminalTools.watch.kindActivity"),
             },
+            { value: "command", label: t("terminalTools.watch.kindCommand") },
           ]}
         />
         {kind === "match" && (
@@ -203,16 +218,25 @@ export function WatchEditor({
             </Label>
           </>
         )}
-        {kind === "quiet" && (
+        {timed && (
           <Input
             value={seconds}
             type="number"
             min={1}
             className="h-control"
-            aria-label={t("terminalTools.watch.seconds")}
-            placeholder={t("terminalTools.watch.seconds")}
+            aria-label={secondsLabel}
+            placeholder={secondsLabel}
             onChange={(e) => setSeconds(e.target.value)}
           />
+        )}
+        {kind === "command" && (
+          <p className="text-small text-fg-dim">
+            {t(
+              unmarked
+                ? "terminalTools.watch.commandUnmarked"
+                : "terminalTools.watch.commandNote",
+            )}
+          </p>
         )}
         {error && <p className="text-small text-error">{t(error)}</p>}
         <Button size="xs" variant="outline" onClick={addRule}>

@@ -8,6 +8,7 @@ import {
 } from "../../session-registry";
 import {
   createWatchTracker,
+  type EndedCommand,
   type WatchHit,
   type WatchRule,
   type WatchTracker,
@@ -41,11 +42,15 @@ function changed(): void {
   listeners.emit();
 }
 
+/** The user does not look at Termix now. */
+export function isWindowAway(): boolean {
+  return (
+    typeof document !== "undefined" && (document.hidden || !document.hasFocus())
+  );
+}
+
 function isAway(sessionId: string): boolean {
-  if (typeof document !== "undefined") {
-    if (document.hidden || !document.hasFocus()) return true;
-  }
-  return getSessionInfo(sessionId)?.visible === false;
+  return isWindowAway() || getSessionInfo(sessionId)?.visible === false;
 }
 
 function deliver(sessionId: string, rule: WatchRule, hit: WatchHit | null) {
@@ -149,6 +154,16 @@ export function noteWatchInput(sessionId: string): void {
   if (!tab) return;
   const now = Date.now();
   for (const { tracker } of tab.rules.values()) tracker.noteInput(now);
+}
+
+/** A command ended in a terminal whose shell marks its commands. */
+export function noteCommandEnd(sessionId: string, command: EndedCommand): void {
+  const tab = tabs.get(sessionId);
+  if (!tab) return;
+  const away = isAway(sessionId);
+  for (const { rule, tracker } of tab.rules.values()) {
+    deliver(sessionId, rule, tracker.ended(command, away));
+  }
 }
 
 /** How many rules are on for a terminal, kept current. */
