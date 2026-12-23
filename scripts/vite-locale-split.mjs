@@ -13,6 +13,7 @@ const FEATURES = "virtual:termix-en-features";
 const ONE = "virtual:termix-en-feature/";
 const PART = "virtual:termix-en-part/";
 const PARTS = [
+  "appLock",
   "bulkEditForm",
   "connectionDetails",
   "credentialChecks",

@@ -15,6 +15,7 @@ import {
 } from "@/lib/desktop-updates";
 import { invalidateServerStatusCache } from "@/lib/hosts-request-cache";
 import { Advanced, Block, PlaceBody, SettingRow } from "../parts";
+import { AppLockBlock } from "./AppLockBlock";
 import { desktopBridge } from "@/lib/desktop-bridge";
 import type { DesktopPageSettings } from "@/types/desktop-bridge";
 
@@ -214,6 +215,7 @@ export default function DevicePlace() {
           </>
         )}
       </Block>
+      <AppLockBlock />
     </PlaceBody>
   );
 }

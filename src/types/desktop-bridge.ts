@@ -161,9 +161,11 @@ export interface DesktopLockLook {
     field: string;
     text: string;
     muted: string;
-    border: string;
-    accent: string;
-    accentText: string;
+    line: string;
+    button: string;
+    primary: string;
+    primaryText: string;
+    focus: string;
     danger: string;
   };
 }

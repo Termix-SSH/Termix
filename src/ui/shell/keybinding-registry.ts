@@ -96,6 +96,10 @@ const SHELL_ACTIONS: KeybindingActionDef[] = [
     "newUi.sidebar.keybindings.actionReopenClosedTab",
     1005,
   ),
+  // The lock is only in the desktop app.
+  ...(isElectron()
+    ? [shellAction("lockApp", "newUi.sidebar.keybindings.actionLockApp", 1006)]
+    : []),
 ];
 
 /**

@@ -54,17 +54,20 @@ label {
 input,
 button {
   width: 100%;
-  height: 32px;
+  height: 28px;
   padding: 0 10px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
   background: var(--field);
   color: var(--text);
   font: inherit;
 }
+button {
+  background: var(--button);
+}
 input:focus-visible,
 button:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 1px;
 }
 button:disabled,
@@ -72,9 +75,9 @@ input:disabled {
   opacity: 0.5;
 }
 .primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--primary);
+  font-weight: 600;
+  color: var(--primary-text);
 }
 .destructive {
   color: var(--danger);

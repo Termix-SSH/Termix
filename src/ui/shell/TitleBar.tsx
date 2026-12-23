@@ -185,7 +185,7 @@ function canvasHex(color: string): string {
 }
 
 /** Turns a CSS or computed color into a hex string. */
-function toHexColor(color: string): string {
+export function toHexColor(color: string): string {
   const trimmed = color.trim();
   if (!trimmed || trimmed === "transparent") return "";
 

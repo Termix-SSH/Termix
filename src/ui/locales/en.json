@@ -353,6 +353,31 @@
     "open": "Open Termix"
   },
   "appLock": {
+    "again": "Repeat the PIN",
+    "change": "Change PIN",
+    "changed": "PIN changed",
+    "current": "Current PIN",
+    "hello": "Unlock with Windows Hello",
+    "helloHint": "Windows asks for your face, finger or Windows PIN the next time you unlock with your PIN. After that either one works.",
+    "lockNow": "Lock now",
+    "mismatch": "The two PINs are not the same",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "never": "Never",
+    "newPin": "New PIN",
+    "onSleepHint": "Also lock when the computer sleeps or its screen locks.",
+    "onSleepHintLinux": "Also lock when the computer sleeps. Linux does not tell Termix when only the screen locks.",
+    "pin": "PIN",
+    "pinRule": "At least 4 characters. Letters work too. Nobody can read it back if you forget it.",
+    "tooShort": "Use at least 4 characters",
+    "touchId": "Unlock with Touch ID",
+    "touchIdHint": "Your PIN keeps working too.",
+    "turnOff": "Turn off",
+    "turnOn": "Turn on",
+    "turnedOff": "App lock is off",
+    "turnedOn": "App lock is on",
+    "wrong": "That PIN is not right",
+    "wait": "Too many wrong tries. Try again in {{seconds}} seconds.",
     "screen": {
       "title": "Termix is locked",
       "intro": "Your sessions keep running.",
@@ -1692,7 +1717,8 @@
         "actionOpenCommandPalette": "Open quick search",
         "actionReconnectSession": "Reconnect current session",
         "actionToggleSidebar": "Toggle sidebar",
-        "actionReopenClosedTab": "Reopen closed tab"
+        "actionReopenClosedTab": "Reopen closed tab",
+        "actionLockApp": "Lock Termix"
       },
       "userProfile": {
         "preset_simple": "Simple",
@@ -2720,7 +2746,12 @@
       "fromServer": "Termix server",
       "keepWebLogins": "Remember web page logins",
       "keepWebLoginsHint": "Keep web page sessions when you close Termix.",
-      "keepWebLoginsUnavailable": "Login storage is unavailable on this device."
+      "keepWebLoginsUnavailable": "Login storage is unavailable on this device.",
+      "lock": "App lock",
+      "lockHint": "Hides Termix behind a PIN when you step away. Your sessions keep running. It covers a screen nobody watches and does not protect the files on this computer.",
+      "lockAfter": "Lock without input after",
+      "lockOnSleep": "Lock with the computer",
+      "lockBiometrics": "Unlock with Touch ID or Windows Hello"
     },
     "layout": {
       "confirmTabClose": "Confirm tab close",
@@ -11319,6 +11350,7 @@
     }
   },
   "frame": {
+    "lockApp": "Lock Termix",
     "spaceFree": "{{size}} free",
     "allHosts": "Hosts",
     "overview": "Overview",

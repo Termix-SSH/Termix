@@ -1,6 +1,6 @@
 // The words and colors of the lock window. Main has no translations, so the
 // app's page sends them while it is open and they are kept with the lock.
-// These are what shows before that. The texts match appLock.screen in en.json.
+// These, the dark theme's, are what shows before that. The texts match appLock.screen in en.json.
 
 const { validators: v } = require("./ipc-guard.cjs");
 
@@ -30,14 +30,16 @@ const TEXTS = {
 
 /** @type {import("./types").AppLockColors} */
 const COLORS = {
-  background: "#0f0f14",
-  field: "#0f0f14",
-  text: "#e6e6ea",
-  muted: "#a0a0ab",
-  border: "#33333d",
-  accent: "#3574f0",
-  accentText: "#ffffff",
-  danger: "#f2777a",
+  background: "#1e1f22",
+  field: "#161719",
+  text: "#dfe1e5",
+  muted: "#a8abb3",
+  line: "#43454a",
+  button: "#393b40",
+  primary: "#4a4d55",
+  primaryText: "#ffffff",
+  focus: "#3574f0",
+  danger: "#f4868b",
 };
 
 const DEFAULT_LOOK = { texts: TEXTS, colors: COLORS };

@@ -7,6 +7,7 @@ import {
   isShiftKey,
 } from "@/lib/app-keyboard-shortcuts";
 import { isElectron } from "@/lib/electron";
+import { lockApp } from "@/lib/app-lock";
 import { getUserPreferences } from "@/main-axios";
 import { parseCustomKeybindings } from "@/api/open-tabs-api";
 import {
@@ -85,6 +86,10 @@ export function useShellKeybindings({
         if (!tabId) return;
         const termRef = tabsState.terminalRefs.current.get(tabId);
         (termRef?.current as TabHandle | null)?.reconnect?.();
+        return;
+      }
+      if (type === "lockApp") {
+        lockApp();
         return;
       }
       if (type === "reopenClosedTab") {

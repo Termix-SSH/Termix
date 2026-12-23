@@ -30,6 +30,7 @@ import {
 import { useShellController } from "@/shell/controller/ShellControllerProvider";
 import { useTranslation } from "@/app-api";
 import { isElectron } from "@/lib/electron";
+import { lockApp, useAppLock } from "@/lib/app-lock";
 import { pluginIcon } from "@/shell/plugin-icon";
 import { labelKeyOf } from "@/settings/places";
 import { pluginPageIds, searchItems, searchSettings } from "@/settings/search";
@@ -40,6 +41,7 @@ import {
   GearIcon,
   HistoryIcon,
   KeyIcon,
+  LockIcon,
   PlusIcon,
   ServerIcon,
   ShieldIcon,
@@ -127,6 +129,7 @@ export function useFindSections(
   const { tabs, hosts, isAdmin, callbacks } = shell;
   const target = tabs.targetTerminal;
   const closed = useClosedTabs();
+  const lockOn = useAppLock()?.on === true;
   const [recent, setRecent] = useState<RecentActivityItem[]>([]);
   useEffect(() => {
     if (!withHosts) return;
@@ -265,6 +268,16 @@ export function useFindSections(
         icon: GearIcon,
         run: () => tabs.openSingleton("settings"),
       },
+      ...(lockOn
+        ? [
+            {
+              id: "lock",
+              label: t("frame.lockApp"),
+              icon: LockIcon,
+              run: lockApp,
+            },
+          ]
+        : []),
       ...(isAdmin
         ? [
             {
@@ -449,6 +462,7 @@ export function useFindSections(
     tabs,
     pages,
     isAdmin,
+    lockOn,
     paletteGroups,
     groupItems,
     paletteEntries,
