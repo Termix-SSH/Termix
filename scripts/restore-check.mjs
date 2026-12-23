@@ -190,8 +190,13 @@ async function snapshot(loginId) {
   const snippets = await get("/plugin-api/snippets");
   const hosts = await get("/users/notification-private-endpoints");
   const { schedule } = await get("/server-backup");
-  const state = { exported, saved, snippets, hosts, schedule };
-  const text = JSON.stringify(state);
+  // editVersion is hashed with the login key, which a restored server keeps
+  // its own of, so it is left out.
+  const text = JSON.stringify(
+    { exported, saved, snippets, hosts, schedule },
+    (key, value) => (key === "editVersion" ? undefined : value),
+  );
+  const state = JSON.parse(text);
   for (const value of [
     "kept-host-pass",
     "kept-login-pass",
@@ -289,6 +294,9 @@ async function main() {
   const after = await snapshot(loginId);
   for (const key of Object.keys(before)) {
     if (!isDeepStrictEqual(before[key], after[key])) {
+      // Test data only, so it is safe to show.
+      console.error("before:", JSON.stringify(before[key]));
+      console.error("after:", JSON.stringify(after[key]));
       throw new Error(`${key} is not the same after the restore`);
     }
   }
