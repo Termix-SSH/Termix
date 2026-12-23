@@ -14,6 +14,8 @@ export interface ConnectionRow {
   /** Why the value is weak, in words. */
   warning?: string;
   mono?: boolean;
+  /** Read in full, so it takes a second line when it has to. */
+  wrap?: boolean;
 }
 
 const WEAK_KEYS: Record<Weakness, string> = {
@@ -81,6 +83,7 @@ export function connectionRows(
       key: "server",
       label: t("connectionDetails.server"),
       value: details.serverVersion.replace(/^SSH-[\d.]+-/, ""),
+      wrap: true,
     },
     {
       key: "kex",
@@ -115,6 +118,7 @@ export function connectionRows(
       label: t("connectionDetails.fingerprint"),
       value: details.hostKeyFingerprint,
       mono: true,
+      wrap: true,
     },
     {
       key: "compression",
@@ -139,6 +143,7 @@ export function connectionRows(
       key: `hop-${index}`,
       label: t("connectionDetails.hop", { number: index + 1 }),
       value: hopText(t, hop),
+      wrap: true,
     }),
   );
   return rows.filter((row) => row.value);

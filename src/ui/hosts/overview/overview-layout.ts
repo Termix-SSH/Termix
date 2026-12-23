@@ -46,7 +46,7 @@ const SIZES: Record<string, { w: number; h: number }> = {
   activity: { w: 6, h: 300 },
   notes: { w: 3, h: 300 },
   containers: { w: 3, h: 300 },
-  connection: { w: 6, h: 300 },
+  connection: { w: 6, h: 360 },
 };
 
 export function overviewCardSize(id: string): { w: number; h: number } {

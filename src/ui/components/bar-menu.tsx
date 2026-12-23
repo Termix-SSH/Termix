@@ -65,9 +65,9 @@ export function BarMenuFacts({
       {facts.map((fact) => (
         <div
           key={fact.label}
-          className="flex h-row items-center justify-between gap-6 px-2"
+          className="flex min-h-row items-center justify-between gap-6 px-2"
         >
-          <dt className="text-fg-dim">{fact.label}</dt>
+          <dt className="shrink-0 text-fg-dim">{fact.label}</dt>
           <dd className="min-w-0 truncate text-right tabular-nums">
             {fact.value}
           </dd>

@@ -48,10 +48,14 @@ export function ConnectionDetailsCard({
             {
               key: "openedBy",
               label: t("connectionDetails.openedBy"),
-              value: t("connectionDetails.openedValue", {
-                purpose: purposeText(t, details.purpose),
-                time: new Date(details.since).toLocaleTimeString(),
-              }),
+              value: (
+                <span className="whitespace-normal">
+                  {t("connectionDetails.openedValue", {
+                    purpose: purposeText(t, details.purpose),
+                    time: new Date(details.since).toLocaleTimeString(),
+                  })}
+                </span>
+              ),
             },
             ...connectionRows(t, details).map((row) => ({
               key: row.key,
