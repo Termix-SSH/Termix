@@ -537,7 +537,8 @@ describe("bodies sent on to a plugin process", () => {
   // The router gives every request req.body = {}, so the bridge must still
   // stream a body no parser read instead of sending that empty object.
   async function seen(init: RequestInit) {
-    const { streamsBody } = await import("../../plugins/sandbox/bridge.js");
+    const { streamsBody } =
+      await import("../../plugins/sandbox/http-headers.js");
     const router = http.createPluginRouter({
       manifest: manifest(),
       reportError: () => {},
