@@ -3,8 +3,6 @@ import { Terminal } from "./Terminal";
 import { tmuxAttachCommand } from "./tmux-attach-command";
 import { CommandHistoryProvider } from "./command-history/CommandHistoryContext";
 import { StandaloneWindow } from "@/components/standalone-window";
-import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
-import { useTranslation } from "@/app-api";
 
 interface TerminalAppProps {
   hostId?: string;
@@ -13,54 +11,27 @@ interface TerminalAppProps {
 }
 
 const TerminalApp: React.FC<TerminalAppProps> = ({ hostId, tmuxSession }) => {
-  const { t } = useTranslation();
   return (
     <StandaloneWindow hostId={hostId}>
-      {(hostConfig, phase) => {
-        if (phase === "loading") {
-          return (
-            <div className="relative h-full w-full">
-              <ConnectionScreen
-                status="connecting"
-                message={t("hosts.loadingHost")}
-              />
-            </div>
-          );
-        }
-
-        if (!hostConfig) {
-          return (
-            <div className="relative h-full w-full">
-              <ConnectionScreen
-                status="error"
-                unavailable={{ title: t("hosts.hostNotFound") }}
-              />
-            </div>
-          );
-        }
-
-        return (
-          <CommandHistoryProvider>
-            <Terminal
-              hostConfig={hostConfig}
-              isVisible={true}
-              title={
-                hostConfig.name || `${hostConfig.username}@${hostConfig.ip}`
-              }
-              showTitle={false}
-              splitScreen={false}
-              onClose={() => {}}
-              executeCommand={
-                tmuxSession ? tmuxAttachCommand(tmuxSession) : undefined
-              }
-              // Direct attach, so Auto tmux does not show the session picker
-              // instead; executeCommand is the fallback (see TerminalTabContent).
-              tmuxAttachSession={tmuxSession || undefined}
-              tmuxSession={tmuxSession || undefined}
-            />
-          </CommandHistoryProvider>
-        );
-      }}
+      {(hostConfig) => (
+        <CommandHistoryProvider>
+          <Terminal
+            hostConfig={hostConfig}
+            isVisible={true}
+            title={hostConfig.name || `${hostConfig.username}@${hostConfig.ip}`}
+            showTitle={false}
+            splitScreen={false}
+            onClose={() => {}}
+            executeCommand={
+              tmuxSession ? tmuxAttachCommand(tmuxSession) : undefined
+            }
+            // Direct attach, so Auto tmux does not show the session picker
+            // instead; executeCommand is the fallback (see TerminalTabContent).
+            tmuxAttachSession={tmuxSession || undefined}
+            tmuxSession={tmuxSession || undefined}
+          />
+        </CommandHistoryProvider>
+      )}
     </StandaloneWindow>
   );
 };

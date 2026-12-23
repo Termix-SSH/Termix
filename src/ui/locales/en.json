@@ -94,7 +94,9 @@
       "unreachable": "Network unreachable. Check the network and routing.",
       "reset": "The connection was reset by the network or the host.",
       "algorithms": "The server offers no algorithm Termix can use. For older servers, turn on Allow Legacy Algorithms in the host settings."
-    }
+    },
+    "loadingHost": "Loading host...",
+    "hostNotFound": "Host not found"
   },
   "credentials": {
     "folders": "Folders",
@@ -3776,7 +3778,6 @@
         "fontFamilyLabel": "Font family",
         "fontSize": "Font size",
         "fontSizeLabel": "Font size",
-        "hostNotFound": "Host not found",
         "letterSpacing": "Letter spacing",
         "letterSpacingPx": "Letter spacing (px)",
         "paddingPx": "Padding (px)",
@@ -3787,7 +3788,6 @@
         "linkClickBehaviorDirect": "Open directly",
         "linkClickBehaviorModifier": "Open with Ctrl+click (Cmd+click on Mac)",
         "linkClickBehaviorLabel": "Link click behavior",
-        "loadingHost": "Loading host...",
         "localEchoAuto": "Automatic",
         "localEchoDesc": "Predict safe printable keystrokes locally on slow connections. Password prompts and control input are never echoed.",
         "localEchoLabel": "Local echo",
@@ -4706,9 +4706,7 @@
       },
       "hosts": {
         "fileManager": "File manager",
-        "docsLink": "View docs",
-        "hostNotFound": "Host not found",
-        "loadingHost": "Loading host..."
+        "docsLink": "View docs"
       },
       "terminal": {
         "runTitle": "Running {{command}} | {{host}}",
@@ -5969,9 +5967,7 @@
         "remoteServerRequired": "Remote server required. Connect a remote server in Settings to use this connection type."
       },
       "hosts": {
-        "docsLink": "View docs",
-        "hostNotFound": "Host not found",
-        "loadingHost": "Loading host..."
+        "docsLink": "View docs"
       },
       "common": {
         "remove": "Remove",
@@ -6490,8 +6486,6 @@
         "tunnelType": "Tunnel type",
         "bindHost": "Bind host",
         "docsLink": "View docs",
-        "hostNotFound": "Host not found",
-        "loadingHost": "Loading host...",
         "tunnelsMoved": "Add and edit this host's tunnels in the Tunnels tab.",
         "enableTunneling": "Enable tunneling",
         "enableTunnelingDesc": "Enable SSH tunnel functionality for this host",
@@ -7431,9 +7425,7 @@
         "excludedMountsEmpty": "No mounts excluded. All detected filesystems are shown.",
         "addExcludedMount": "Add",
         "visibleWidgets": "Visible widgets",
-        "widgetsMovedToHostMetrics": "Cards are now added, arranged, and resized directly in the Host Metrics tab. Open Host Metrics for this host and use Customize to choose which cards are shown.",
-        "hostNotFound": "Host not found",
-        "loadingHost": "Loading host..."
+        "widgetsMovedToHostMetrics": "Cards are now added, arranged, and resized directly in the Host Metrics tab. Open Host Metrics for this host and use Customize to choose which cards are shown."
       },
       "homeWidgets": {
         "noData": "No data available",

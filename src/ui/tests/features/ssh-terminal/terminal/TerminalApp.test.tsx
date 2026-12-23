@@ -17,8 +17,8 @@ vi.mock("@/components/standalone-window", () => ({
   StandaloneWindow: ({
     children,
   }: {
-    children: (host: unknown, phase: string) => ReactNode;
-  }) => <>{children({ id: 15, name: "web", ip: "10.0.0.1" }, "ready")}</>,
+    children: (host: unknown) => ReactNode;
+  }) => <>{children({ id: 15, name: "web", ip: "10.0.0.1" })}</>,
 }));
 vi.mock("@/components/connection/ConnectionScreen", () => ({
   ConnectionScreen: () => null,

@@ -14,14 +14,10 @@ import { getEmbeddedServerFailure } from "@/lib/embedded-server-status.ts";
 import { useTranslation } from "react-i18next";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen.tsx";
 
-type StandaloneWindowPhase = "loading" | "not-found" | "ready";
-
 interface StandaloneWindowProps {
   hostId?: string;
-  children: (
-    hostConfig: SSHHost | null,
-    phase: StandaloneWindowPhase,
-  ) => React.ReactNode;
+  /** Drawn once the host is loaded. */
+  children: (host: SSHHost) => React.ReactNode;
 }
 
 /** Wraps a pop-out window (`?view=`): signs in and loads the host. */
@@ -184,12 +180,6 @@ export const StandaloneWindow: React.FC<StandaloneWindowProps> = ({
     );
   }
 
-  const phase: StandaloneWindowPhase = loading
-    ? "loading"
-    : !hostConfig && hostId
-      ? "not-found"
-      : "ready";
-
   return (
     <TabProvider>
       <>
@@ -197,7 +187,19 @@ export const StandaloneWindow: React.FC<StandaloneWindowProps> = ({
           className="w-full h-screen overflow-hidden"
           style={{ backgroundColor: "var(--tmx-content)" }}
         >
-          {children(hostConfig, phase)}
+          {hostConfig ? (
+            children(hostConfig)
+          ) : (
+            <div className="relative h-full w-full">
+              <ConnectionScreen
+                status={loading ? "connecting" : "error"}
+                message={t("connection.loadingHost")}
+                unavailable={
+                  loading ? null : { title: t("connection.hostNotFound") }
+                }
+              />
+            </div>
+          )}
         </div>
       </>
     </TabProvider>

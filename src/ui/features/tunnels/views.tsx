@@ -4,7 +4,6 @@ import {
   type PluginHostRecord,
   type StandaloneViewProps,
 } from "@/app-api";
-import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import { EmptyState } from "@/components/empty-state";
 import { FormRow } from "@/components/form-row";
 import { StandaloneWindow } from "@/components/standalone-window";
@@ -16,30 +15,9 @@ import { TunnelsScreen } from "./TunnelsScreen";
 
 /** The `?view=tunnel` full-screen page for one host. */
 export function TunnelStandalone({ hostId }: StandaloneViewProps) {
-  const { t } = useTranslation();
   return (
     <StandaloneWindow hostId={hostId}>
-      {(hostConfig, phase) => {
-        if (phase === "loading") {
-          return (
-            <div className="relative h-full w-full">
-              <ConnectionScreen
-                status="connecting"
-                message={t("hosts.loadingHost")}
-              />
-            </div>
-          );
-        }
-        if (!hostConfig) {
-          return (
-            <div className="relative h-full w-full">
-              <ConnectionScreen
-                status="error"
-                unavailable={{ title: t("hosts.hostNotFound") }}
-              />
-            </div>
-          );
-        }
+      {(hostConfig) => {
         const host = {
           ...hostConfig,
           id: String(hostConfig.id),
