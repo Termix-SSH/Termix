@@ -104,10 +104,10 @@ vi.mock("@/hosts/sources/SourcesView", () => ({
 }));
 
 import { HostsPage } from "@/hosts/HostsPage";
-import { requestSources } from "@/hosts/sources/source-request";
+import { requestSources } from "@/hosts/page-requests";
 import { filterHosts, statSort } from "@/hosts/host-columns";
 import { registerHostStats } from "@/hosts/host-stats";
-import { clearShareRequest, requestShare } from "@/hosts/share-request";
+import { clearShareRequest, requestShare } from "@/hosts/page-requests";
 
 const host = (id: number, extra: Partial<Host> = {}) =>
   ({

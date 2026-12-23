@@ -1,5 +1,5 @@
 import type { ShellApi } from "@/app-api";
-import { requestSources } from "@/hosts/sources/source-request";
+import { requestSources } from "@/hosts/page-requests";
 import { PLUGIN_ID } from "./api";
 
 /** The shared import screen, with this Proxmox host already picked. */

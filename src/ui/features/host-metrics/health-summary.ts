@@ -1,3 +1,4 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { createListeners } from "@/lib/listeners";
 import { useCallback, useSyncExternalStore } from "react";
 import type { DashboardHealth, HostMetricsApi } from "./host-metrics-api";
@@ -11,7 +12,7 @@ const REFRESH_MS = 60_000;
 export function createHealthSummaryStore(api: HostMetricsApi) {
   let data = new Map<number, DashboardHealth>();
   const listeners = createListeners();
-  let timer: ReturnType<typeof setInterval> | null = null;
+  let stopPolling: (() => void) | null = null;
   let loading: Promise<void> | null = null;
 
   function refresh(): Promise<void> {
@@ -31,19 +32,16 @@ export function createHealthSummaryStore(api: HostMetricsApi) {
   }
 
   function stop() {
-    if (timer) clearInterval(timer);
-    timer = null;
+    stopPolling?.();
+    stopPolling = null;
   }
 
   return {
     subscribe(listener: () => void): () => void {
       const leave = listeners.subscribe(listener);
-      if (!timer) {
+      if (!stopPolling) {
         void refresh();
-        timer = setInterval(() => {
-          if (typeof document === "undefined" || !document.hidden)
-            void refresh();
-        }, REFRESH_MS);
+        stopPolling = runVisibleInterval(() => void refresh(), REFRESH_MS);
       }
       return () => {
         leave();

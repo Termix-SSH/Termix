@@ -1,3 +1,4 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { useEffect, useRef, useState } from "react";
 import {
   usePluginApi,
@@ -89,10 +90,10 @@ function useLinkChecks(links: ServiceLinkRecord[], isVisible: boolean) {
       await Promise.all(Array.from({ length: CHECKS_AT_ONCE }, worker));
     };
     void run();
-    const timer = setInterval(() => void run(), CHECK_EVERY);
+    const stopPolling = runVisibleInterval(() => void run(), CHECK_EVERY);
     return () => {
       stop = true;
-      clearInterval(timer);
+      stopPolling();
     };
     // key stands in for the links, whose identity changes on each load.
     // eslint-disable-next-line react-hooks/exhaustive-deps

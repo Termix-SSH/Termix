@@ -1,3 +1,4 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { getActiveSessions } from "@/api/open-tabs-api";
 import { useEffect, useMemo, useState } from "react";
 import { appendTile } from "@/components/card-grid/layout";
@@ -171,12 +172,10 @@ export function useDashboardData(isVisible: boolean) {
       return () => {
         mounted = false;
       };
-    const timer = setInterval(() => {
-      if (document.visibilityState !== "hidden") refresh();
-    }, 30000);
+    const stopPolling = runVisibleInterval(() => void refresh(), 30_000);
     return () => {
       mounted = false;
-      clearInterval(timer);
+      stopPolling();
     };
   }, [isVisible]);
 

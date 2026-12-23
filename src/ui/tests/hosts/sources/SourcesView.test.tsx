@@ -125,7 +125,7 @@ vi.mock("@/components/form-fields", async (original) => ({
 }));
 
 import { SourcesView } from "@/hosts/sources/SourcesView";
-import type { SourcesRequest } from "@/hosts/sources/source-request";
+import type { SourcesRequest } from "@/hosts/page-requests";
 
 const fake: SourceTypeInfo = {
   id: "fake",

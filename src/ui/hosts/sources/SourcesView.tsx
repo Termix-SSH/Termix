@@ -26,7 +26,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useAppJobs } from "@/jobs";
 import type { HostSourceInfo, SourceTypeInfo } from "@/types/host-sources";
 import { SourceForm } from "./SourceForm";
-import type { SourcesRequest } from "./source-request";
+import type { SourcesRequest } from "../page-requests";
 
 type T = (key: string, params?: Record<string, unknown>) => string;
 

@@ -102,7 +102,7 @@ vi.mock("@/sidebar/HostManagerData", () => ({
 vi.mock("@/jobs", () => ({ useAppJobs: () => [] }));
 
 import { HostOverview } from "@/hosts/HostOverview";
-import { useSourcesRequest } from "@/hosts/sources/source-request";
+import { useSourcesRequest } from "@/hosts/page-requests";
 
 const dockerTool = {
   id: "docker",

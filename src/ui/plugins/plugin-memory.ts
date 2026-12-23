@@ -1,3 +1,4 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { useEffect, useState } from "react";
 import {
   getPluginProcesses,
@@ -24,10 +25,10 @@ export function usePluginMemory(enabled: boolean): PluginProcessReport | null {
         },
       );
     void load();
-    const timer = setInterval(() => void load(), REFRESH_MS);
+    const stopPolling = runVisibleInterval(() => void load(), REFRESH_MS);
     return () => {
       cancelled = true;
-      clearInterval(timer);
+      stopPolling();
     };
   }, [enabled]);
   return report;

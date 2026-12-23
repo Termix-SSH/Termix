@@ -1,3 +1,4 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -40,8 +41,7 @@ export function useAfterUpdate(enabled: boolean) {
   const waiting = !!view?.plugins.some((p) => p.status === "waiting");
   useEffect(() => {
     if (!enabled || !waiting) return;
-    const timer = setInterval(() => void reload(), POLL_MS);
-    return () => clearInterval(timer);
+    return runVisibleInterval(() => void reload(), POLL_MS);
   }, [enabled, waiting, reload]);
   return { view, loaded, reload };
 }

@@ -1,3 +1,4 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { anyErrorMessage } from "@/lib/error-message";
 import { useEffect, useState } from "react";
 import {
@@ -88,10 +89,10 @@ function useDockerTreeChildren(host: PluginHostRecord): TreeResult {
       }
     };
     void load();
-    const timer = setInterval(() => void load(), POLL_MS);
+    const stopPolling = runVisibleInterval(() => void load(), POLL_MS);
     return () => {
       stopped = true;
-      clearInterval(timer);
+      stopPolling();
     };
   }, [api, hostId, allowed]);
 

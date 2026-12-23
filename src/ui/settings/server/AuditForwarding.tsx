@@ -1,3 +1,4 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import * as React from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -100,10 +101,7 @@ export function AuditForwarding() {
       .then(show)
       .catch(() => {});
     void refresh();
-    const timer = window.setInterval(() => {
-      if (!document.hidden) void refresh();
-    }, REFRESH_MS);
-    return () => window.clearInterval(timer);
+    return runVisibleInterval(() => void refresh(), REFRESH_MS);
   }, [refresh, show]);
 
   if (!form || !saved) return null;

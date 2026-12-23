@@ -1,3 +1,4 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "@/app-api";
 import { HistoryIcon } from "@/components/icons";
@@ -69,8 +70,7 @@ export function RunsView({
   }, [load]);
   useEffect(() => {
     if (!running) return;
-    const timer = setInterval(() => void load(), POLL_MS);
-    return () => clearInterval(timer);
+    return runVisibleInterval(() => void load(), POLL_MS);
   }, [running, load]);
 
   const stateLabel = (run: SnippetRun) => {

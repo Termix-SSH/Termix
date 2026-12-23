@@ -1,3 +1,4 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { useEffect, useState } from "react";
 import { invokeAction, useShell, useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
@@ -44,10 +45,10 @@ export function useOpenTerminals(enabled = true): OpenTerminal[] {
         });
     };
     load();
-    const timer = setInterval(load, POLL_MS);
+    const stopPolling = runVisibleInterval(load, POLL_MS);
     return () => {
       cancelled = true;
-      clearInterval(timer);
+      stopPolling();
     };
   }, [enabled]);
   if (!tabs) return terminals;

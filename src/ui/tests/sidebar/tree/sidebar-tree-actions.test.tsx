@@ -65,7 +65,7 @@ vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
 }));
 vi.mock("@/hosts/duplicate-host", () => ({ duplicateHost }));
 const shareRequest = vi.hoisted(() => ({ current: null as unknown }));
-vi.mock("@/hosts/share-request", () => ({
+vi.mock("@/hosts/page-requests", () => ({
   requestShare: (request: unknown) => {
     shareRequest.current = request;
   },

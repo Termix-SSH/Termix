@@ -1,3 +1,4 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import React from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
@@ -83,10 +84,7 @@ export function LogPane({
   React.useEffect(() => {
     void fetchLogs();
     if (!follow) return;
-    const timer = setInterval(() => {
-      if (document.visibilityState === "visible") void fetchLogs();
-    }, FOLLOW_MS);
-    return () => clearInterval(timer);
+    return runVisibleInterval(() => void fetchLogs(), FOLLOW_MS);
   }, [fetchLogs, follow]);
 
   const all = lines ?? [];

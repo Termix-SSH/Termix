@@ -25,7 +25,7 @@ import {
 import { resolveHostTabType } from "@/lib/host-connection-tabs";
 import { LoadingState } from "@/components/loading-state";
 import { useTabs, useTranslation } from "@/app-api";
-import { requestShare } from "@/hosts/share-request";
+import { requestShare } from "@/hosts/page-requests";
 import { useHostSpeedSearch } from "./hooks/useHostSpeedSearch";
 import {
   memo,

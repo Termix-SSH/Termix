@@ -57,12 +57,12 @@ import { canDeleteHost, canShareHost } from "@/hosts/editor/host-permissions";
 import { useHostPolicy } from "@/hosts/use-host-policy";
 import type { Host } from "@/types/ui-types";
 import { cn } from "@/lib/utils";
-import { clearShareRequest, useShareRequest } from "./share-request";
+import { clearShareRequest, useShareRequest } from "./page-requests";
 import {
   clearSourcesRequest,
   requestSources,
   useSourcesRequest,
-} from "./sources/source-request";
+} from "./page-requests";
 
 const SourcesView = lazyPart(() =>
   import("./sources/SourcesView").then((m) => m.SourcesView),

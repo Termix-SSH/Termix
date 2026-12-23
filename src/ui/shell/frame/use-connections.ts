@@ -1,3 +1,4 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { useEffect, useRef, useState } from "react";
 import type { Tab, TabType } from "@/types/ui-types";
 import { getActiveSessions, type OpenTabRecord } from "@/api/open-tabs-api";
@@ -95,7 +96,7 @@ export function useConnections(
       }
     };
     const refresh = () => {
-      if (!document.hidden) tabs.forEach((tab) => void probe(tab));
+      tabs.forEach((tab) => void probe(tab));
     };
     const unsubscribe = tabs.flatMap((tab) => {
       const watch = tab.host
@@ -104,13 +105,11 @@ export function useConnections(
       return typeof watch === "function" ? [watch(() => void probe(tab))] : [];
     });
     refresh();
-    const timer = window.setInterval(refresh, 5000);
-    document.addEventListener("visibilitychange", refresh);
+    const stopPolling = runVisibleInterval(refresh, 5000);
     return () => {
       live = false;
       unsubscribe.forEach((stop) => stop());
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", refresh);
+      stopPolling();
     };
   }, [tabs, version, enabled]);
   return states;
@@ -132,7 +131,7 @@ export function useDelay(
     let live = true;
     let busy = false;
     const check = async () => {
-      if (busy || document.hidden) return;
+      if (busy) return;
       busy = true;
       try {
         const ms = await (measure as () => Promise<unknown>)();
@@ -144,12 +143,10 @@ export function useDelay(
       }
     };
     void check();
-    const timer = window.setInterval(check, 5000);
-    document.addEventListener("visibilitychange", check);
+    const stopPolling = runVisibleInterval(() => void check(), 5000);
     return () => {
       live = false;
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", check);
+      stopPolling();
     };
   }, [handle, connected]);
   return delay;
@@ -173,7 +170,6 @@ export function useLiveBackground(
     if (!key) return;
     let alive = true;
     const check = async () => {
-      if (document.hidden) return;
       const sessions = await getActiveSessions().catch(() => []);
       if (!alive) return;
       setLive(
@@ -193,10 +189,10 @@ export function useLiveBackground(
       );
     };
     void check();
-    const timer = window.setInterval(check, 15000);
+    const stopPolling = runVisibleInterval(() => void check(), 15_000);
     return () => {
       alive = false;
-      window.clearInterval(timer);
+      stopPolling();
     };
   }, [key]);
   return waiting.flatMap((record) => {

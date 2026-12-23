@@ -13,7 +13,7 @@ const toast = vi.hoisted(() => vi.fn());
 vi.mock("sonner", () => ({ toast: { error: toast } }));
 
 import * as proxmox from "@/features/proxmox";
-import { useSourcesRequest } from "@/hosts/sources/source-request";
+import { useSourcesRequest } from "@/hosts/page-requests";
 import { renderHook } from "@testing-library/react";
 
 const manifest = manifestJson as unknown as PluginManifest;

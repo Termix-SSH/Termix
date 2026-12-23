@@ -1,3 +1,4 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { useCallback, useEffect, useState } from "react";
 import { useHosts, useToast, useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
@@ -51,8 +52,7 @@ export function X11AppsView({
 
   useEffect(() => {
     void load();
-    const timer = setInterval(() => void load(), POLL_MS);
-    return () => clearInterval(timer);
+    return runVisibleInterval(() => void load(), POLL_MS);
   }, [load]);
 
   const start = async () => {

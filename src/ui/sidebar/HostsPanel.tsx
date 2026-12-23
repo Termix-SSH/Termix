@@ -71,7 +71,7 @@ import { slotMenuItems } from "./slot-menu-items";
 import { pluginIcon } from "../shell/plugin-icon";
 
 import { kit } from "@/components/kit-looks";
-import { requestShare } from "@/hosts/share-request";
+import { requestShare } from "@/hosts/page-requests";
 
 type FilterState = HostSidebarFilterState;
 

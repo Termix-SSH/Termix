@@ -1,3 +1,4 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { usePluginApi, useTranslation } from "@/app-api";
@@ -88,8 +89,7 @@ export function SitesSetting(_props: SettingsComponentProps) {
 
   useEffect(() => {
     void load();
-    const timer = setInterval(() => void load(), 30_000);
-    return () => clearInterval(timer);
+    return runVisibleInterval(() => void load(), 30_000);
   }, [load]);
 
   useEffect(() => {

@@ -1,3 +1,4 @@
+import { runVisibleInterval } from "@/lib/visible-interval";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -146,8 +147,7 @@ export function Tls() {
   const running = auto?.running ?? false;
   React.useEffect(() => {
     if (!running) return;
-    const timer = window.setInterval(() => void refresh(), POLL_MS);
-    return () => window.clearInterval(timer);
+    return runVisibleInterval(() => void refresh(), POLL_MS);
   }, [running, refresh]);
 
   const info = tls?.certificate ?? null;
