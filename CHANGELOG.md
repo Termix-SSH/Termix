@@ -362,6 +362,9 @@
 - On a phone, the close button of an open file in Files stays on the screen
 - Big files downloaded from an SMB share could miss the end
 - An empty file could not be uploaded over FTPS to some servers
+- Host metrics keeps updating after the server sat idle for a while instead of failing until a restart (#2213)
+- Docker on hosts that need sudo uses the Sudo Password saved on the host instead of asking for it or failing
+- Copying files between hosts signs in with the username you picked when a host asks for one
 
 ### Removed
 
