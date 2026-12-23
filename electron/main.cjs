@@ -854,18 +854,16 @@ app.on(
     );
     let chosen = remembered || (list.length === 1 ? list[0] : null);
     if (!chosen) {
+      const offered = list.slice(0, 8);
       const { response } = await dialog.showMessageBox(mainWindow, {
         type: "question",
         title: "Client certificate",
         message: "Choose the certificate for this server",
         detail: origin,
-        buttons: [
-          ...list.slice(0, 8).map((cert) => cert.subjectName),
-          "Cancel",
-        ],
-        cancelId: Math.min(list.length, 8),
+        buttons: [...offered.map((cert) => cert.subjectName), "Cancel"],
+        cancelId: offered.length,
       });
-      chosen = list[response] || null;
+      chosen = offered[response] || null;
     }
     if (chosen) chosenClientCerts.set(origin, chosen.fingerprint);
     callback(chosen || undefined);
@@ -2241,7 +2239,7 @@ ipc.handle("start-drag-to-desktop", (event, dragData) => {
 
     event.sender.startDrag({
       file: tempPath,
-      icon: nativeImage.createEmpty(),
+      icon: dragIcon(),
     });
     return { success: true };
   } catch (error) {
