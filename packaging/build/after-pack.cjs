@@ -1,35 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const { chmodSpawnHelpers } = require("../../scripts/patch-node-pty.cjs");
-const { fileArchitectures } = require("../../scripts/binary-arch.cjs");
-
-const repoRoot = path.resolve(__dirname, "..", "..");
-
-/**
- * The SDK is a workspace package, so electron-builder skips it, yet core and
- * every plugin import it at runtime. Ship its package.json and dist the way
- * the Docker image does.
- */
-function copyPluginSdk(resourcesDir, sdkDir = path.join(repoRoot, "packages", "plugin-sdk")) {
-  const target = path.join(
-    resourcesDir,
-    "app.asar.unpacked",
-    "node_modules",
-    "@termix-ssh",
-    "plugin-sdk",
-  );
-  const dist = path.join(sdkDir, "dist");
-  if (!fs.existsSync(dist)) {
-    throw new Error(`Plugin SDK is not built (${dist}). Run: npm run build:sdk`);
-  }
-  fs.rmSync(target, { recursive: true, force: true });
-  fs.mkdirSync(target, { recursive: true });
-  fs.copyFileSync(path.join(sdkDir, "package.json"), path.join(target, "package.json"));
-  fs.cpSync(dist, path.join(target, "dist"), { recursive: true });
-  return target;
-}
-
-exports.copyPluginSdk = copyPluginSdk;
+const { fileArchitectures, foreign } = require("../../scripts/binary-arch.cjs");
 
 /** Mac App Store builds report "mas", not "darwin", but are still .app bundles. */
 function resourcesDirFor({ electronPlatformName, appOutDir, packager }) {
@@ -125,6 +97,36 @@ function dropForeignBuilds(resourcesDir, { electronPlatformName, arch }) {
 exports.dropForeignBuilds = dropForeignBuilds;
 
 /**
+ * Packages bring compiled files for every system. Only this one's are kept.
+ * The two halves of a universal macOS build must hold the same files, so
+ * those keep both chips.
+ */
+function dropForeignFiles(resourcesDir, { electronPlatformName, arch, appOutDir }) {
+  const platform = electronPlatformName === "mas" ? "darwin" : electronPlatformName;
+  const archName = typeof arch === "number" ? ARCH_NAMES[arch] : arch;
+  const arches = /-temp$/.test(appOutDir) ? ["x64", "arm64"] : [archName];
+  const modules = path.join(resourcesDir, "app.asar.unpacked", "node_modules");
+  const dropped = [];
+  function walk(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const file = path.join(dir, entry.name);
+      const name = path.relative(resourcesDir, file);
+      const muslOnly = platform === "linux" && /linuxmusl|\.musl\.node$/.test(entry.name);
+      if (muslOnly || arches.every((cpu) => foreign(name, platform, cpu))) {
+        fs.rmSync(file, { recursive: true, force: true });
+        dropped.push(name);
+      } else if (entry.isDirectory()) {
+        walk(file);
+      }
+    }
+  }
+  if (fs.existsSync(modules)) walk(modules);
+  return dropped;
+}
+
+exports.dropForeignFiles = dropForeignFiles;
+
+/**
  * Node looks up from the unpacked packages for a package.json, and a plugin's
  * process may not read the folders above the app. This one ends the search.
  */
@@ -147,12 +149,14 @@ exports.default = async function afterPack(context) {
 
   const resourcesDir = resourcesDirFor(context);
 
-  copyPluginSdk(resourcesDir);
   endPackageSearch(resourcesDir);
   checkPluginRuntime(resourcesDir, context);
   for (const dir of dropForeignBuilds(resourcesDir, context)) {
     console.log(`[afterPack] Dropped ${dir}/build built for another arch`);
   }
+  console.log(
+    `[afterPack] Dropped ${dropForeignFiles(resourcesDir, context).length} files and folders for other systems`,
+  );
 
   if (context.electronPlatformName === "win32") {
     return;

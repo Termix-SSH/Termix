@@ -155,6 +155,27 @@ describe("desktop plugin sandbox host", () => {
     expect(posted[0].transfer).toEqual([ports[1]]);
   });
 
+  it("reads the child from disk when the app is an asar", async () => {
+    const appRoot = path.resolve("/opt/Termix/resources");
+    const inApp = "dist/backend/backend/plugins/sandbox/child";
+    const unpacked = path.join(appRoot, "app.asar.unpacked", inApp);
+    const { host, backend, spawns } = setup({
+      backendDir: path.join(appRoot, "app.asar/dist/backend/backend"),
+    });
+    vi.spyOn(require("fs"), "mkdirSync").mockImplementation(() => undefined);
+    const execArgv = [
+      ...spawnMessage().execArgv.slice(0, -1),
+      `--import=${pathToFileURL(path.join(unpacked, "harden.js")).href}`,
+    ];
+    host.handle(spawnMessage({ execArgv }), backend);
+    await settle();
+    const { args } = spawns[0];
+    expect(args.at(-2)).toBe(path.join(unpacked, "runtime.js"));
+    const jailPolicy = JSON.parse(args[args.indexOf("--") - 1]);
+    expect(jailPolicy.read).toContain(unpacked);
+    expect(JSON.stringify(jailPolicy)).not.toMatch(/app\.asar[\\/]/);
+  });
+
   it("moves frames between the port and the child's stdio unread", async () => {
     const { host, backend, spawns, ports } = setup();
     vi.spyOn(require("fs"), "mkdirSync").mockImplementation(() => undefined);

@@ -9,6 +9,7 @@ import { DatabaseFileEncryption } from "../../utils/database-file-encryption.js"
 import { assertDataDirIsNotMisconfigured, assertDataDirWritable } from "../../utils/data-dir-guard.js";
 import { DatabaseMigration } from "../../utils/database-migration.js";
 import { databaseLogger } from "../../utils/logger.js";
+import { onDisk } from "../../utils/on-disk.js";
 import { copyNameFor, LAST_VERSION_KEY } from "../../upgrade/before-upgrade.js";
 
 const require = createRequire(import.meta.url);
@@ -108,7 +109,7 @@ function writeDatabase(file: string, key: Buffer, legacy?: Buffer) {
         throw new Error("Not enough space to convert the encrypted database.");
       const node = process.versions.electron ? process.env.TERMIX_CONVERSION_NODE : process.execPath;
       if (!node) throw new Error("The desktop database converter needs the bundled Node runtime.");
-      const result = spawnSync(node, ["-e", convert, require.resolve("better-sqlite3"), temp], {
+      const result = spawnSync(node, ["-e", convert, onDisk(require.resolve("better-sqlite3")), temp], {
         env: { ...process.env, SQLITE_USE_URI: "1" },
         input: Buffer.concat([key, legacy]), stdio: ["pipe", "ignore", "ignore"],
       });

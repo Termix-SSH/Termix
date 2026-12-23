@@ -74,13 +74,7 @@ function createBackendService({
 }) {
   const userData = app.getPath("userData");
   const pidFile = path.join(userData, "backend.pid");
-  // Native modules and plugin processes need real files, not the asar.
-  const backendDir = path.join(
-    isDev ? appRoot : getUnpackedAppRoot(appRoot),
-    "dist",
-    "backend",
-    "backend",
-  );
+  const backendDir = path.join(appRoot, "dist", "backend", "backend");
 
   /** @type {import("./types").BackendChild | null} */
   let child = null;
@@ -194,7 +188,8 @@ function createBackendService({
     // stays off and the app binary can never be used as a plain node.
     const spawned = wrapUtilityProcess(
       utilityProcess.fork(entry, [], {
-        cwd: backendDir,
+        // A process can't start in a folder inside the asar.
+        cwd: getUnpackedAppRoot(backendDir),
         env: backendEnv(dir),
         stdio: "pipe",
         serviceName: "Termix backend",

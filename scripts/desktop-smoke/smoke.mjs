@@ -9,6 +9,7 @@ import { createRequire } from "node:module";
 import { setTimeout as delay } from "node:timers/promises";
 import { connectTarget, typeInTerminal, hasMarker } from "./frame.mjs";
 import { scan, checkBinary } from "./architecture.mjs";
+import { addPlugin } from "./plugin.mjs";
 
 const { APP, RESOURCES, ARCH, FORMAT, RUNNER_TEMP } = process.env;
 const requireTool = createRequire(
@@ -55,22 +56,28 @@ async function until(action, ms = 30000) {
 }
 
 async function trustRoot() {
-  const { extractFile } = await import(
+  const { extractFile, listPackage, statFile } = await import(
     pathToFileURL(requireTool.resolve("@electron/asar")).href
   );
+  const asar = path.join(RESOURCES, "app.asar");
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "termix-trust-"));
-  for (const file of ["update-verify.cjs", "trust-chain.cjs"])
-    fs.writeFileSync(
-      path.join(scratch, file),
-      extractFile(path.join(RESOURCES, "app.asar"), "electron/" + file),
-    );
-  fs.symlinkSync(
+  // The sigstore packages come from the packaged app too.
+  fs.cpSync(
     path.join(RESOURCES, "app.asar.unpacked/node_modules"),
     path.join(scratch, "node_modules"),
-    "junction",
+    { recursive: true },
   );
+  for (const entry of listPackage(asar)) {
+    const file = entry.replaceAll("\\", "/").slice(1);
+    if (!/^(node_modules|electron)\//.test(file)) continue;
+    const stat = statFile(asar, path.normalize(file));
+    if (stat.files || stat.link || stat.unpacked) continue;
+    const copy = path.join(scratch, file);
+    fs.mkdirSync(path.dirname(copy), { recursive: true });
+    fs.writeFileSync(copy, extractFile(asar, path.normalize(file)));
+  }
   const verifier = createRequire(import.meta.url)(
-    path.join(scratch, "update-verify.cjs"),
+    path.join(scratch, "electron/update-verify.cjs"),
   ).sigstoreBundleVerifier({ cachePath: path.join(scratch, "cache") });
   async function asset(name) {
     const response = await fetch(
@@ -254,6 +261,7 @@ await check("architecture", () => {
   scan(RESOURCES, ARCH);
 });
 await check("sigstore", trustRoot);
+const smokePlugin = addPlugin(path.join(data, "server-data/plugins"));
 const launchedAt = Date.now();
 const child = spawn(
   APP,
@@ -324,6 +332,37 @@ if (ready) {
       [],
     );
     assert(plugins.some((p) => p.source === "builtin"));
+  });
+  // Its process is plain Node, which reads nothing from inside app.asar.
+  await check("sandboxed-plugin", async () => {
+    const result = await page.evaluate(async (id) => {
+      const base = "http://localhost:" + window.electronAPI.backendPort;
+      const jwt = localStorage.getItem("jwt");
+      const call = async (path, init = {}) => {
+        const response = await fetch(base + path, {
+          credentials: "include",
+          ...init,
+          headers: {
+            "Content-Type": "application/json",
+            ...(jwt ? { Authorization: "Bearer " + jwt } : {}),
+          },
+        });
+        const text = await response.text();
+        if (!response.ok)
+          throw Error(path + " " + response.status + " " + text);
+        return JSON.parse(text);
+      };
+      await call("/plugins/" + id + "/state", {
+        method: "PATCH",
+        body: JSON.stringify({ enabled: true }),
+      });
+      await call("/plugins/" + id + "/grants", {
+        method: "POST",
+        body: JSON.stringify({ capability: "network:serve" }),
+      });
+      return call("/plugin-api/" + id + "/check");
+    }, smokePlugin);
+    assert.deepEqual(result, { electron: false, failed: [] });
   });
   await check("find", async () => {
     try {

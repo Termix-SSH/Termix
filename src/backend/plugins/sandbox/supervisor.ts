@@ -35,8 +35,10 @@ import { unregisterPluginHttp } from "../http.js";
 import type { SqlDialect } from "./sql-guard.js";
 import { explainStartError } from "./unreadable.js";
 import { runWithoutActor } from "../actor.js";
+import { onDisk } from "../../utils/on-disk.js";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
+// Plugin processes run on plain Node and read these files themselves.
+const here = onDisk(path.dirname(fileURLToPath(import.meta.url)));
 
 const ACTIVATE_TIMEOUT_MS = 30_000;
 const STOP_TIMEOUT_MS = 1500;

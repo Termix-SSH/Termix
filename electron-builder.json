@@ -16,18 +16,31 @@
   },
   "asar": true,
   "asarUnpack": [
-    "dist/backend/**/*",
-    "dist/frame/**/*",
-    "dist/fonts/**/*",
-    "node_modules/**/*",
+    "dist/backend/package.json",
+    "dist/backend/backend/plugins/sandbox/**/*",
+    "!dist/backend/backend/plugins/sandbox/launcher/**/*",
+    "dist/backend/backend/database/db/schema.js",
+    "packages/plugin-sdk/**/*",
+    "node_modules/better-sqlite3/**/*",
+    "node_modules/node-pty/**/*",
+    "node_modules/@serialport/bindings-cpp/**/*",
+    "node_modules/sharp/**/*",
+    "node_modules/@img/**/*",
     "public/icons/**/*",
     "public/icon.*"
   ],
   "files": [
     "dist/**/*",
     "!dist/plugins/**/*",
+    "!dist/backend/backend/tests/**/*",
     "electron/**/*",
-    "public/**/*",
+    "public/icon.*",
+    "public/icons/**/*",
+    {
+      "from": "packages/plugin-sdk",
+      "to": "node_modules/@termix-ssh/plugin-sdk",
+      "filter": ["package.json", "dist/**/*", "!dist/host/**/*", "!**/*.d.ts"]
+    },
     "!src/**/*",
     "!*.md",
     "!tsconfig*.json",
@@ -37,6 +50,12 @@
     "!node_modules/@rollup/rollup-darwin-*/**/*",
     "!node_modules/@rollup/rollup-linux-*/**/*",
     "!node_modules/@rollup/rollup-win32-*/**/*",
+    "!node_modules/**/*.{map,d.cts,d.mts}",
+    "!node_modules/**/{README,readme,CHANGELOG,changelog}.md",
+    "!node_modules/{nan,node-addon-api}/**/*",
+    "!node_modules/xml2js/lib/xml2js.bc.js",
+    "!node_modules/better-sqlite3/{deps,src}/**/*",
+    "!node_modules/@serialport/bindings-cpp/{build,src}/**/*",
     "!dist/icon.ico",
     "!dist/icon.icns",
     "!public/icon.icns"
@@ -157,6 +176,7 @@
     "artifactName": "termix_macos_${arch}_dmg.${ext}",
     "sign": true
   },
+  "beforePack": "packaging/build/before-pack.cjs",
   "afterPack": "packaging/build/after-pack.cjs",
   "electronFuses": {
     "runAsNode": false,

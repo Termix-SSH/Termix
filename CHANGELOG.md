@@ -264,6 +264,7 @@
 - The hosts page shows about twice as fast after sign in or a reload. Each screen loads its code and English text only when you open it, and the host list loads while the app starts
 - With hundreds of hosts, a host going online or offline redraws only its own row, and typing in Find or opening Hosts no longer stalls
 - The app sends fewer requests while it starts
+- The desktop app takes less space once installed
 - The desktop app opens its window while its local server starts, and its first start takes about half as long
 - The app says sign in, sign out and folder the same way on every screen
 - One stable release a month after a beta of at least a week, and security fixes any day. 27.1.0 stays in beta for at least 4 weeks

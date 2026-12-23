@@ -10,6 +10,7 @@
 const fs = require("fs");
 const path = require("path");
 const { pathToFileURL } = require("url");
+const { getUnpackedAppRoot } = require("./backend-paths.cjs");
 
 const SANDBOX_MESSAGE = "tmx-sandbox";
 
@@ -63,20 +64,12 @@ function createPluginSandboxHost(deps) {
     loadFrames = () =>
       require(path.join(backendDir, "plugins", "sandbox", "frames.js")),
   } = deps;
-  const runtimeScript = path.join(
-    backendDir,
-    "plugins",
-    "sandbox",
-    "child",
-    "runtime.js",
-  );
-  const harden = path.join(
-    backendDir,
-    "plugins",
-    "sandbox",
-    "child",
-    "harden.js",
-  );
+  // The pinned Node can't read the asar. What main itself loads stays in it,
+  // where the app's integrity check covers it.
+  const diskDir = getUnpackedAppRoot(backendDir);
+  const childDir = path.join(diskDir, "plugins", "sandbox", "child");
+  const runtimeScript = path.join(childDir, "runtime.js");
+  const harden = path.join(childDir, "harden.js");
   /** @type {Map<string, import("child_process").ChildProcessWithoutNullStreams>} */
   const children = new Map();
   /** @type {Policy | null} */
@@ -152,7 +145,7 @@ function createPluginSandboxHost(deps) {
     // folders the fence keeps closed and fails there.
     const jailPolicy = rules.buildJailPolicy(request, [
       path.dirname(runtimeScript),
-      path.resolve(backendDir, "..", "package.json"),
+      path.resolve(diskDir, "..", "package.json"),
     ]);
     const nodeArgs = [
       ...request.execArgv,

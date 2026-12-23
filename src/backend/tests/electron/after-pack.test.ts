@@ -6,18 +6,25 @@ import { afterEach, describe, expect, it } from "vitest";
 
 const require = createRequire(import.meta.url);
 const {
-  copyPluginSdk,
   resourcesDirFor,
   checkPluginRuntime,
   dropForeignBuilds,
+  dropForeignFiles,
   endPackageSearch,
 } = require("../../../../packaging/build/after-pack.cjs") as {
   dropForeignBuilds: (
     resourcesDir: string,
     context: { electronPlatformName: string; arch: number | string },
   ) => string[];
+  dropForeignFiles: (
+    resourcesDir: string,
+    context: {
+      electronPlatformName: string;
+      arch: number | string;
+      appOutDir: string;
+    },
+  ) => string[];
   endPackageSearch: (resourcesDir: string) => string;
-  copyPluginSdk: (resourcesDir: string, sdkDir?: string) => string;
   checkPluginRuntime: (
     resourcesDir: string,
     context: { electronPlatformName: string; arch: number | string },
@@ -38,47 +45,9 @@ afterEach(() => {
   if (dir) fs.rmSync(dir, { recursive: true, force: true });
 });
 
-describe("afterPack plugin SDK copy", () => {
-  it("ships the SDK package.json and dist where the packaged backend resolves it", () => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), "termix-after-pack-"));
-    const sdk = path.join(dir, "sdk");
-    fs.mkdirSync(path.join(sdk, "dist"), { recursive: true });
-    fs.mkdirSync(path.join(sdk, "src"));
-    fs.writeFileSync(
-      path.join(sdk, "package.json"),
-      '{"name":"@termix-ssh/plugin-sdk"}',
-    );
-    fs.writeFileSync(path.join(sdk, "dist", "settings.js"), "export {};");
-    fs.writeFileSync(path.join(sdk, "src", "settings.ts"), "");
-    const resources = path.join(dir, "resources");
-
-    const target = copyPluginSdk(resources, sdk);
-
-    expect(target).toBe(
-      path.join(
-        resources,
-        "app.asar.unpacked",
-        "node_modules",
-        "@termix-ssh",
-        "plugin-sdk",
-      ),
-    );
-    expect(fs.readdirSync(target).sort()).toEqual(["dist", "package.json"]);
-    expect(fs.existsSync(path.join(target, "dist", "settings.js"))).toBe(true);
-  });
-
-  it("stops the build when the SDK was never built", () => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), "termix-after-pack-"));
-    const sdk = path.join(dir, "sdk");
-    fs.mkdirSync(sdk);
-    fs.writeFileSync(path.join(sdk, "package.json"), "{}");
-    expect(() => copyPluginSdk(path.join(dir, "resources"), sdk)).toThrow(
-      "npm run build:sdk",
-    );
-  });
-
+describe("afterPack resources folder", () => {
   it.each(["darwin", "mas"])(
-    "copies into the app bundle for %s builds",
+    "is inside the app bundle for %s builds",
     (electronPlatformName) => {
       const context = {
         electronPlatformName,
@@ -92,7 +61,7 @@ describe("afterPack plugin SDK copy", () => {
   );
 
   it.each(["win32", "linux"])(
-    "copies into resources for %s builds",
+    "is resources for %s builds",
     (electronPlatformName) => {
       const context = {
         electronPlatformName,
@@ -223,6 +192,65 @@ describe("afterPack foreign native builds", () => {
       dropForeignBuilds(dir, { electronPlatformName: "linux", arch: "arm64" }),
     ).toEqual([]);
     expect(fs.existsSync(path.join(pkg, "build", "Release"))).toBe(true);
+  });
+});
+
+describe("afterPack files for other systems", () => {
+  const files = [
+    "node-pty/prebuilds/darwin-arm64/pty.node",
+    "node-pty/prebuilds/darwin-x64/pty.node",
+    "node-pty/prebuilds/win32-x64/pty.node",
+    "node-pty/lib/index.js",
+    "@serialport/bindings-cpp/prebuilds/linux-x64/node.glibc.node",
+    "@serialport/bindings-cpp/prebuilds/linux-x64/node.musl.node",
+    "@img/sharp-linux-x64/lib/sharp.node",
+    "@img/sharp-linuxmusl-x64/lib/sharp.node",
+    "@img/sharp-win32-x64/lib/sharp.node",
+  ];
+
+  function left(electronPlatformName: string, arch: string, out = "/out") {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "termix-after-pack-"));
+    const modules = path.join(dir, "app.asar.unpacked", "node_modules");
+    for (const file of files) {
+      fs.mkdirSync(path.dirname(path.join(modules, file)), { recursive: true });
+      fs.writeFileSync(path.join(modules, file), "");
+    }
+    dropForeignFiles(dir, { electronPlatformName, arch, appOutDir: out });
+    return files.filter((file) => fs.existsSync(path.join(modules, file)));
+  }
+
+  it("keeps only glibc x64 files in a Linux x64 package", () => {
+    expect(left("linux", "x64")).toEqual([
+      "node-pty/lib/index.js",
+      "@serialport/bindings-cpp/prebuilds/linux-x64/node.glibc.node",
+      "@img/sharp-linux-x64/lib/sharp.node",
+    ]);
+  });
+
+  it("keeps only x64 Windows files in a Windows x64 package", () => {
+    expect(left("win32", "x64")).toEqual([
+      "node-pty/prebuilds/win32-x64/pty.node",
+      "node-pty/lib/index.js",
+      "@img/sharp-win32-x64/lib/sharp.node",
+    ]);
+  });
+
+  it("keeps one chip in a single chip macOS package", () => {
+    expect(left("darwin", "arm64")).toEqual([
+      "node-pty/prebuilds/darwin-arm64/pty.node",
+      "node-pty/lib/index.js",
+    ]);
+  });
+
+  it("keeps the same files in both halves of a universal macOS build", () => {
+    const both = [
+      "node-pty/prebuilds/darwin-arm64/pty.node",
+      "node-pty/prebuilds/darwin-x64/pty.node",
+      "node-pty/lib/index.js",
+    ];
+    expect(left("darwin", "x64", "/out/mac-universal-x64-temp")).toEqual(both);
+    fs.rmSync(dir, { recursive: true });
+    expect(left("mas", "arm64", "/out/mas-universal-arm64-temp")).toEqual(both);
   });
 });
 

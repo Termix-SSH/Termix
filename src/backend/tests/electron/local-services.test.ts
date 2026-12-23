@@ -9,9 +9,11 @@ const { createBackendService, findBackendPort } = createRequire(
   import.meta.url,
 )("../../../../electron/local-services.cjs");
 
-function service(options: { isDev?: boolean; entry?: boolean } = {}) {
+function service(
+  options: { isDev?: boolean; entry?: boolean; app?: string } = {},
+) {
   const electron = fakeElectron();
-  const appRoot = path.join(electron.userData, "app");
+  const appRoot = path.join(electron.userData, options.app ?? "app");
   if (options.entry !== false) {
     const dir = path.join(appRoot, "dist/backend/backend");
     fs.mkdirSync(dir, { recursive: true });
@@ -63,6 +65,17 @@ describe("the embedded backend's start", () => {
       VERSION: "27.1.0",
     });
     expect(options.execArgv).toEqual(["--disable-sigusr1"]);
+  });
+
+  it("runs from the asar with a real folder as its working directory", () => {
+    const h = service({ app: "app.asar" });
+    void h.backend.start();
+    const [entry, , options] = h.electron.utilityProcess.fork.mock
+      .calls[0] as unknown as [string, string[], { cwd: string }];
+    const inApp = "dist/backend/backend";
+    const { userData } = h.electron;
+    expect(entry).toBe(path.join(userData, "app.asar", inApp, "starter.js"));
+    expect(options.cwd).toBe(path.join(userData, "app.asar.unpacked", inApp));
   });
 
   it("passes the verified runtime for a legacy database conversion only", () => {
