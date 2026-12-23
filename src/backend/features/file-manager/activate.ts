@@ -56,13 +56,13 @@ import {
   startHostTransfer,
   getTransferStatus,
   listActiveTransfers,
-  probeHungStreamTransfers,
-  requestTransferCancel,
   cleanupCancelledTransfer,
   retryHostTransfer,
   previewArchiveTransferMethod,
-  type HostTransferDeps,
 } from "./transfer-engine.js";
+import { probeHungStreamTransfers } from "./transfer-hung.js";
+import { requestTransferCancel } from "./transfer-cancel.js";
+import { type HostTransferDeps } from "./transfer-state.js";
 import { createFilesService } from "./service.js";
 import { registerOperations } from "./operations.js";
 import * as tables from "./tables.js";
