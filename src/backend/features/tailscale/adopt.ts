@@ -5,7 +5,6 @@
  * stays.
  */
 
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import {
   createCurrentHostSourceRepository,
   createCurrentPluginSettingsRepository,
@@ -15,6 +14,7 @@ import type { HostSourceRepository } from "../../database/repositories/host-sour
 import { sourceConfig } from "../../hosts/sources/run.js";
 import { DEFAULT_INTERVAL_MINUTES } from "../../hosts/sources/schedule.js";
 import { decryptSystemSecret } from "../../utils/system-secret-crypto.js";
+import type { FeatureContext } from "../types.js";
 import { AUTH_TYPE } from "./provider.js";
 
 const OLD_KEYS = ["provider", "apiBaseUrl", "alertOffline", "apiKey"];
@@ -45,7 +45,7 @@ export function oldSettings(): OldSettings {
 }
 
 /** The admin whose hosts came from the list, else the first one. */
-async function ownerOf(ctx: PluginContext): Promise<string | null> {
+async function ownerOf(ctx: FeatureContext): Promise<string | null> {
   const admins = (await createCurrentUserRepository().listAll()).filter(
     (user) => user.isAdmin && !user.disabledAt,
   );
@@ -57,13 +57,13 @@ async function ownerOf(ctx: PluginContext): Promise<string | null> {
 }
 
 export async function adoptDeviceList(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   old: OldSettings = oldSettings(),
   store: Pick<
     HostSourceRepository,
     "create" | "listByUser" | "delete"
   > = createCurrentHostSourceRepository(),
-  owner: (ctx: PluginContext) => Promise<string | null> = ownerOf,
+  owner: (ctx: FeatureContext) => Promise<string | null> = ownerOf,
 ): Promise<void> {
   const { isLinkedDesktop } = await import("../../plugins/manage.js");
   // Its server has the sources.

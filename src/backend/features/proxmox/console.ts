@@ -9,10 +9,7 @@ import { AsyncResource } from "node:async_hooks";
 import { StringDecoder } from "node:string_decoder";
 import type { Client, ClientChannel } from "ssh2";
 import { WebSocket, type RawData } from "ws";
-import type {
-  PluginContext,
-  PluginWebSocketConnection,
-} from "../../plugins/sdk/backend.js";
+import type { PluginWebSocketConnection } from "../../plugins/sdk/backend.js";
 import { execCommand } from "../../hosts/commands.js";
 import { SourceError } from "../../hosts/sources/types.js";
 import {
@@ -26,6 +23,7 @@ import {
   type TerminalRecorder,
 } from "../session-recording/terminal.js";
 import { runningConsoleService } from "../remote-desktop/console-service.js";
+import type { FeatureContext } from "../types.js";
 import {
   connectError,
   createPveshRunner,
@@ -137,7 +135,7 @@ interface OpenGuest {
  * a login on the guest, so it needs edit access to the node's host.
  */
 async function openGuest(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
   vmid: number,
   kind: ConsoleKind,
@@ -150,7 +148,7 @@ async function openGuest(
   if (!host) throw new SourceError("features.proxmox.errors.noHost");
   const sudoPassword = (host.sudoPassword as string | undefined) || undefined;
   const { client, dispose } = await ctx.ssh
-    .connect<Client>(host, {
+    .connect(host, {
       purpose: "proxmox-console",
       profile: "stream",
       timeoutMs: 65_000,
@@ -202,7 +200,7 @@ async function openGuest(
 
 /** A VM's screen, as a token remote desktop draws. */
 export async function openScreen(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
   vmid: number,
 ): Promise<{ token: string; sessionId?: string }> {
@@ -240,7 +238,7 @@ export async function openScreen(
 }
 
 /** Text consoles. The first message says which guest. */
-export function registerConsole(ctx: PluginContext): void {
+export function registerConsole(ctx: FeatureContext): void {
   const live = new Set<() => void>();
   ctx.disposables.add(() => {
     for (const end of [...live]) end();

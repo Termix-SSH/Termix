@@ -6,13 +6,6 @@ const warn = vi.hoisted(() => vi.fn());
 vi.mock("../../../features/tailscale/adopt.js", () => ({
   adoptDeviceList: adopt,
 }));
-vi.mock("../../../features/plugin-context.js", () => ({
-  pluginContextFor: (feature: object) => ({
-    ...feature,
-    hosts: {},
-    log: { warn },
-  }),
-}));
 
 import { manifest } from "../../../features/tailscale/manifest.js";
 import { start } from "../../../features/tailscale/index.js";
@@ -53,7 +46,11 @@ const FAILED = new Error("All configured authentication methods failed");
 let stop: (() => Promise<void>) | null = null;
 
 async function register(): Promise<SshAuthProvider> {
-  stop = (await startAuthFeature(manifest, start)).stop;
+  stop = (
+    await startAuthFeature(manifest, (ctx) =>
+      start({ ...ctx, hosts: {}, log: { warn } } as never),
+    )
+  ).stop;
   return getSshAuthProvider("tailscale")!;
 }
 

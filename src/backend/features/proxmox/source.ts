@@ -1,9 +1,6 @@
 /** Proxmox as a host source: a node lists every guest of its cluster. */
 
-import type {
-  PluginContext,
-  PluginHostRecord,
-} from "../../plugins/sdk/backend.js";
+import type { PluginHostRecord } from "../../plugins/sdk/backend.js";
 import { eachOf } from "../../hosts/sources/each-of.js";
 import type {
   ListInput,
@@ -12,6 +9,7 @@ import type {
   SourceType,
 } from "../../hosts/sources/types.js";
 import { SourceError } from "../../hosts/sources/types.js";
+import type { FeatureContext } from "../types.js";
 import { containerAddresses, isWindows, vmAddresses } from "./addresses.js";
 import {
   asObject,
@@ -127,7 +125,7 @@ async function readAddresses(
 }
 
 async function list(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   input: ListInput,
   onNode: (node: Pick<PluginHostRecord, "id" | "syncId">) => void,
 ): Promise<SourceMachines> {
@@ -191,7 +189,7 @@ async function list(
   });
 }
 
-export function proxmoxSource(ctx: PluginContext): SourceType {
+export function proxmoxSource(ctx: FeatureContext): SourceType {
   // A guest imported on a linked desktop knows its node by the sync id only.
   const syncIds = new Map<number, string | null>();
   return {

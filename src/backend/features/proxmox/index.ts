@@ -1,15 +1,12 @@
-import type { Router } from "express";
 import { registerSourceType } from "../../hosts/sources/registry.js";
-import { pluginContextFor } from "../plugin-context.js";
 import type { FeatureContext } from "../types.js";
 import { adoptOldSources } from "./adopt.js";
 import { registerConsole } from "./console.js";
 import { registerRoutes } from "./routes.js";
 import { proxmoxSource } from "./source.js";
 
-export async function start(feature: FeatureContext): Promise<void> {
-  const ctx = pluginContextFor(feature);
-  registerRoutes(ctx.http.router<Router>(), ctx);
+export async function start(ctx: FeatureContext): Promise<void> {
+  registerRoutes(ctx.http.router(), ctx);
   registerConsole(ctx);
   ctx.disposables.add(registerSourceType(proxmoxSource(ctx)));
   await adoptOldSources(ctx).catch((error: unknown) =>

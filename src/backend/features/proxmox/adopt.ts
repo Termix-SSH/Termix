@@ -4,7 +4,6 @@
  * sync finds them by those links, so nothing is imported twice.
  */
 
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { createCurrentHostSourceRepository } from "../../database/repositories/factory.js";
 import type {
   HostSourceRecord,
@@ -15,6 +14,7 @@ import {
   MIN_INTERVAL_MINUTES,
 } from "../../hosts/sources/schedule.js";
 import { findUsableCredential } from "../../hosts/usable-credential.js";
+import type { FeatureContext } from "../types.js";
 import { scopeOf } from "./source.js";
 import { asObject, claimOf, guestLinkOf } from "./guest-link.js";
 
@@ -86,7 +86,7 @@ export function sourceFromNode(
 type Store = Pick<HostSourceRepository, "create" | "listByUser" | "saveLink">;
 
 async function adoptForUser(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   store: Store,
   userId: string,
   usable: typeof findUsableCredential,
@@ -147,7 +147,7 @@ async function adoptForUser(
 
 /** Runs on every start until it got through once. */
 export async function adoptOldSources(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   store: Store = createCurrentHostSourceRepository(),
   usable = findUsableCredential,
 ): Promise<void> {

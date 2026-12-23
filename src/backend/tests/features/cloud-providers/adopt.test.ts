@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { PluginContext } from "../../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../../../features/types.js";
 import { buildTable } from "../../../plugins/sdk/table-builder.js";
 import type { PluginTableDefinition } from "../../../plugins/sdk/db.js";
 import { migrations } from "../../../features/cloud-providers/migrations.js";
@@ -30,7 +30,7 @@ const { cloudSource } =
   await import("../../../features/cloud-providers/source.js");
 
 let t: Awaited<ReturnType<typeof setUp>>;
-let ctx: PluginContext;
+let ctx: FeatureContext;
 const log = { info: vi.fn(), warn: vi.fn() };
 
 beforeEach(async () => {
@@ -51,12 +51,12 @@ beforeEach(async () => {
         value.startsWith("sealed:") ? value.slice(7) : null,
     },
     db: {
-      define: async (table: PluginTableDefinition) =>
+      define: (table: PluginTableDefinition) =>
         buildTable("cloud-providers", table, "sqlite"),
-      client: async () => t.context.drizzle,
+      client: () => t.context.drizzle,
       persist: async () => {},
     },
-  } as unknown as PluginContext;
+  } as unknown as FeatureContext;
 });
 afterEach(() => t.adapter.close());
 

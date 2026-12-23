@@ -4,10 +4,10 @@
  */
 
 import type { Client } from "ssh2";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { execCommand, execElevated } from "../../hosts/commands.js";
 import { isHostKeyRefusal } from "../shared/host-key-refusal.js";
 import { SourceError } from "../../hosts/sources/types.js";
+import type { FeatureContext } from "../types.js";
 
 type ExecResult = Awaited<ReturnType<typeof execCommand>>;
 
@@ -102,7 +102,7 @@ export function connectError(error: unknown): SourceError {
 
 /** Runs pvesh on a host as the acting user, with the saved sudo password. */
 export async function withPvesh<T>(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
   fn: (run: PveshRunner) => Promise<T>,
 ): Promise<T> {
@@ -110,7 +110,7 @@ export async function withPvesh<T>(
   const sudoPassword = (host?.sudoPassword as string | undefined) || undefined;
   let connected = false;
   try {
-    return await ctx.ssh.withConnection<T, Client>(
+    return await ctx.ssh.withConnection<T>(
       hostId,
       { pool: "proxmox" },
       (client) => {

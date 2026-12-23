@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { PluginContext } from "../../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../../../features/types.js";
 import { setUp, USER } from "../../hosts/sources/support.js";
 
 const mocks = vi.hoisted(() => ({
@@ -38,7 +38,7 @@ const { adoptDeviceList, oldSettings } =
   await import("../../../features/tailscale/adopt.js");
 
 let t: Awaited<ReturnType<typeof setUp>>;
-let ctx: PluginContext;
+let ctx: FeatureContext;
 let acting: string;
 const log = { info: vi.fn(), warn: vi.fn() };
 
@@ -72,7 +72,7 @@ beforeEach(async () => {
     hosts: {
       listOwned: async () => (acting === USER ? t.fake.hosts.listOwned() : []),
     },
-  } as unknown as PluginContext;
+  } as unknown as FeatureContext;
 });
 afterEach(() => t.adapter.close());
 

@@ -1,7 +1,7 @@
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { SourceError } from "../../hosts/sources/types.js";
 import { jobs } from "../../jobs/jobs.js";
+import type { FeatureContext } from "../types.js";
 import { openScreen } from "./console.js";
 import { guestLinkOf, isFrom, machineId } from "./guest-link.js";
 import {
@@ -30,7 +30,7 @@ export interface GuestRow extends Guest {
 }
 
 export async function readGuests(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
 ): Promise<GuestRow[]> {
   const { guests, clusterName } = await withPvesh(ctx, hostId, async (run) => ({
@@ -82,7 +82,7 @@ async function waitForList(
 }
 
 async function runPower(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
   guest: Guest,
   action: PowerAction,
@@ -128,7 +128,7 @@ async function runPower(
   });
 }
 
-export function registerRoutes(router: Router, ctx: PluginContext): void {
+export function registerRoutes(router: Router, ctx: FeatureContext): void {
   router.use(ctx.rbac.require("guests") as never);
 
   const route =

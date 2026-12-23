@@ -2,7 +2,7 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WebSocket, WebSocketServer } from "ws";
-import type { PluginContext } from "../../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../../../features/types.js";
 import {
   consoleCommand,
   kindAllowed,
@@ -211,7 +211,7 @@ describe("a text console", () => {
           );
         },
       },
-    } as unknown as PluginContext;
+    } as unknown as FeatureContext;
     registerConsole(ctx);
     await new Promise<void>((resolve) =>
       server.listen(0, "127.0.0.1", resolve),

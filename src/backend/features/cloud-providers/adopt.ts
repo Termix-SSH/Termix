@@ -6,10 +6,7 @@
 
 import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
-import type {
-  PluginContext,
-  PluginHostRecord,
-} from "../../plugins/sdk/backend.js";
+import type { PluginHostRecord } from "../../plugins/sdk/backend.js";
 import { createCurrentHostSourceRepository } from "../../database/repositories/factory.js";
 import type { HostSourceRepository } from "../../database/repositories/host-source-repository.js";
 import type { Written } from "../../hosts/sources/reconcile.js";
@@ -20,6 +17,7 @@ import {
 } from "../../hosts/sources/schedule.js";
 import { findUsableCredential } from "../../hosts/usable-credential.js";
 import { getErrorMessage } from "../../utils/error-message.js";
+import type { FeatureContext } from "../types.js";
 import { PROVIDERS } from "./providers/index.js";
 import type { Provider } from "./providers/types.js";
 import { GONE_TAG, machineId } from "./source.js";
@@ -127,19 +125,17 @@ type Store = Pick<
 
 /** Runs on every start. There is nothing to do once every account moved. */
 export async function adoptAccounts(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   store: Store = createCurrentHostSourceRepository(),
   usable = findUsableCredential,
 ): Promise<void> {
   const { isLinkedDesktop } = await import("../../plugins/manage.js");
   // Its server has the sources.
   if (await isLinkedDesktop()) return;
-  /* eslint-disable @typescript-eslint/no-explicit-any */
-  const accountTable: any = await ctx.db.define(accounts);
-  const instanceTable: any = await ctx.db.define(instances);
-  const db = await ctx.db.client<any>();
-  /* eslint-enable @typescript-eslint/no-explicit-any */
-  const rows: AccountRow[] = await db.select().from(accountTable);
+  const accountTable = ctx.db.define<AccountRow>(accounts);
+  const instanceTable = ctx.db.define<InstanceRow>(instances);
+  const db = ctx.db.client();
+  const rows = await db.select().from(accountTable);
 
   const move = async (row: AccountRow) => {
     const provider = PROVIDERS.find(({ id }) => id === row.provider);
@@ -177,7 +173,7 @@ export async function adoptAccounts(
       scope: null,
     });
 
-    const links: InstanceRow[] = await db
+    const links = await db
       .select()
       .from(instanceTable)
       .where(eq(instanceTable.accountId, row.id));

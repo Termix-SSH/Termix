@@ -1,7 +1,7 @@
 /** A fake Proxmox cluster behind an SSH client, and the ctx around it. */
 
 import { vi } from "vitest";
-import type { PluginContext } from "../../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../../../features/types.js";
 import { FakeClient, type FakeStream } from "../docker/fake-ssh.js";
 import { setUp as setUpSources, USER } from "../../hosts/sources/support.js";
 
@@ -204,6 +204,6 @@ export async function setUp() {
     state,
     dispose,
     record,
-    ctx: ctx as unknown as PluginContext,
+    ctx: ctx as unknown as FeatureContext,
   };
 }

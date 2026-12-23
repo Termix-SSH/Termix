@@ -1,6 +1,5 @@
 /** Tailnet devices as a host source. The shared engine does the importing. */
 
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type {
   ListInput,
   SourceMachine,
@@ -9,6 +8,7 @@ import type {
 } from "../../hosts/sources/types.js";
 import type { SourceField } from "../../../types/host-sources.js";
 import { parseAllowlist } from "../secret-sources/egress.js";
+import type { FeatureContext } from "../types.js";
 import {
   headscaleDevices,
   headscaleUrl,
@@ -28,7 +28,7 @@ const NO_LOGIN = new Set([
 ]);
 
 type SourceContext = Pick<
-  PluginContext,
+  FeatureContext,
   "fetch" | "hosts" | "rbac" | "settings"
 >;
 

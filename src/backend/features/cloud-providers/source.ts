@@ -1,13 +1,13 @@
 /** Each cloud as a host source. The shared engine does the importing. */
 
 import { createHash } from "node:crypto";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type {
   ListInput,
   SourceMachine,
   SourceMachines,
   SourceType,
 } from "../../hosts/sources/types.js";
+import type { FeatureContext } from "../types.js";
 import { field } from "./providers/fields.js";
 import { createCall } from "./providers/http.js";
 import type { CloudInstance, Provider } from "./providers/types.js";
@@ -70,7 +70,7 @@ function toMachine(
 }
 
 async function list(
-  ctx: Pick<PluginContext, "fetch">,
+  ctx: Pick<FeatureContext, "fetch">,
   provider: Provider,
   input: ListInput,
 ): Promise<SourceMachines> {
@@ -95,7 +95,7 @@ async function list(
 }
 
 export function cloudSource(
-  ctx: Pick<PluginContext, "fetch" | "hosts">,
+  ctx: Pick<FeatureContext, "fetch" | "hosts">,
   provider: Provider,
 ): SourceType {
   return {
