@@ -84,6 +84,11 @@ export function loginScript(
       env += ' DOCKER_HOST="$h"';
     }
   }
+  // Docker warns about the temporary file on every login, so say it only when
+  // the login failed. A $( ) here would lose sudo's ticket.
+  const quiet = keep
+    ? "2>&1 || exit 1"
+    : '>"$d/login.log" 2>&1 || { cat "$d/login.log"; exit 1; }';
   let stdin = "";
   for (const { registry, username, password } of logins) {
     if (!REGISTRY_RE.test(registry)) throw new Error("Bad registry name");
@@ -99,7 +104,7 @@ export function loginScript(
     );
     lines.push(
       "IFS= read -r p",
-      `printf '%s' "$p" | ${login} 2>&1 || exit 1`,
+      `printf '%s' "$p" | ${login} ${quiet}`,
       "unset p",
     );
     stdin += `${password}\n`;

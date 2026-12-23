@@ -306,6 +306,15 @@ describe("registry logins", () => {
     expect(script.env).toContain('REGISTRY_AUTH_FILE="$d/config.json"');
     expect(script.setup).not.toContain(PASSWORD);
     expect(script.stdin).toBe(`${PASSWORD}\n`);
+    // Login chatter is only shown when it fails.
+    expect(script.setup).toContain('>"$d/login.log" 2>&1 || { cat');
+    expect(
+      loginScript(
+        cli,
+        [{ registry: "quay.io", username: "u", password: PASSWORD }],
+        true,
+      ).setup,
+    ).not.toContain("login.log");
     expect(() =>
       loginScript(cli, [
         { registry: "quay.io", username: "u", password: "a\nb" },
