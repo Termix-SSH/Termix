@@ -17,6 +17,7 @@ import { InlineView } from "@/components/surface/surface-scope";
 import { Input } from "@/components/input";
 import { LoadingState } from "@/components/loading-state";
 import { SectionCard } from "@/components/section-card";
+import { Card } from "@/components/card";
 import { SelectField, SwitchRow, TextField } from "@/components/form-fields";
 import { getErrorMessage } from "@/lib/error-message";
 import {
@@ -344,13 +345,15 @@ export function AppImportView({
       )}
 
       {preview && (
-        <SectionCard
+        <Card
           title={t("appImport.found", {
             count: preview.hosts.length,
             app: t(`appImport.apps.${preview.format}`),
           })}
           icon={<ServerIcon />}
-          bodyClassName="gap-0 p-0"
+          as="section"
+          titleAs="h2"
+          flush
         >
           <List
             empty={
@@ -375,14 +378,16 @@ export function AppImportView({
               />
             ))}
           </List>
-        </SectionCard>
+        </Card>
       )}
 
       {warnings.length > 0 && (
-        <SectionCard
+        <Card
           title={t("appImport.warnings", { count: warnings.length })}
           icon={<AlertIcon />}
-          bodyClassName="gap-0 p-0"
+          as="section"
+          titleAs="h2"
+          flush
         >
           <List>
             {warnings.map((warning, index) => (
@@ -395,20 +400,22 @@ export function AppImportView({
             ))}
           </List>
           {commands.length > 0 && (
-            <pre className="max-h-side-list min-w-0 overflow-auto whitespace-pre-wrap break-all p-3 font-mono text-small text-fg-dim">
+            <pre className="max-h-side-list min-w-0 overflow-auto whitespace-pre-wrap break-all line-t p-3 font-mono text-small text-fg-dim">
               {commands
                 .map((w) => `${w.name}\n    ${w.detail ?? ""}`)
                 .join("\n")}
             </pre>
           )}
-        </SectionCard>
+        </Card>
       )}
 
       {skipped.length > 0 && (
-        <SectionCard
+        <Card
           title={t("appImport.notImported", { count: skipped.length })}
           icon={<AlertIcon />}
-          bodyClassName="gap-0 p-0"
+          as="section"
+          titleAs="h2"
+          flush
         >
           <List>
             {skipped.map((entry, index) => (
@@ -419,14 +426,16 @@ export function AppImportView({
               />
             ))}
           </List>
-        </SectionCard>
+        </Card>
       )}
 
       {errors.length > 0 && (
-        <SectionCard
+        <Card
           title={t("appImport.errors", { count: errors.length })}
           icon={<AlertIcon />}
-          bodyClassName="gap-0 p-0"
+          as="section"
+          titleAs="h2"
+          flush
         >
           <List>
             {errors.map((error, index) => (
@@ -437,7 +446,7 @@ export function AppImportView({
               />
             ))}
           </List>
-        </SectionCard>
+        </Card>
       )}
     </InlineView>
   );
