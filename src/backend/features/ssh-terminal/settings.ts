@@ -45,6 +45,8 @@ export const HOST_KEYS = {
   autoTmux: "autoTmux",
   autoTmuxAskWhenOne: "autoTmuxAskWhenOne",
   forwardX11: "forwardX11",
+  shellIntegration: "shellIntegration",
+  programNotifications: "programNotifications",
   cloudflareTunnelEnabled: "cloudflareTunnelEnabled",
   cloudflareTunnelHostname: "cloudflareTunnelHostname",
   cloudflareTunnelPort: "cloudflareTunnelPort",

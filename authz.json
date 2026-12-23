@@ -1880,6 +1880,18 @@
     "PUT /plugin-api/ssh-terminal/user-settings": {
       "access": "user"
     },
+    "POST /plugin-api/ssh-terminal/program-message": {
+      "access": "user",
+      "resource": {
+        "kind": "host",
+        "min": "connect",
+        "key": "hostId"
+      },
+      "body": {
+        "hostId": "{{host}}",
+        "text": "authz message"
+      }
+    },
     "POST /plugin-api/ssh-terminal/watch-alert": {
       "access": "user",
       "resource": {
