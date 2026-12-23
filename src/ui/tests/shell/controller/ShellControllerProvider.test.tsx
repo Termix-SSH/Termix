@@ -385,4 +385,47 @@ describe("ShellControllerProvider", () => {
     expect(back.instanceId).toBe(tab.instanceId);
     expect(back.restoredSessionId).toBe("s-9");
   });
+
+  it("moves a terminal to its own window and takes it back", async () => {
+    registerTabType({ id: "terminal", component: () => null, session: true });
+    api.getSSHHosts.mockResolvedValue([
+      { id: 5, name: "web", ip: "10.0.0.5", username: "root", port: 22 },
+    ]);
+    api.getActiveSessions.mockResolvedValue([]);
+    const child = { closed: false, close: vi.fn() };
+    const opened = vi
+      .spyOn(window, "open")
+      .mockReturnValue(child as unknown as Window);
+    mount();
+    await waitFor(() => expect(shell?.hosts.list).toHaveLength(1));
+    let id = "";
+    act(() => {
+      id = shell!.tabs.open(shell!.hosts.list[0], "terminal");
+    });
+    const tab = shell!.tabs.list.find((t) => t.id === id)!;
+    const disconnect = vi.fn();
+    (tab.terminalRef as { current: unknown }).current = {
+      disconnect,
+      getShareTarget: () => ({
+        hostId: 5,
+        sessionId: "s-3",
+        tabInstanceId: tab.instanceId,
+      }),
+    };
+    api.deleteOpenTab.mockClear();
+
+    act(() => shell!.tabs.moveToWindow(id));
+    expect(shell!.tabs.list.some((t) => t.type === "terminal")).toBe(false);
+    expect(disconnect).not.toHaveBeenCalled();
+    expect(api.deleteOpenTab).not.toHaveBeenCalled();
+
+    child.closed = true;
+    await waitFor(() =>
+      expect(shell!.tabs.list.some((t) => t.type === "terminal")).toBe(true),
+    );
+    const back = shell!.tabs.list.find((t) => t.type === "terminal")!;
+    expect(back.instanceId).toBe(tab.instanceId);
+    expect(back.restoredSessionId).toBe("s-3");
+    opened.mockRestore();
+  });
 });

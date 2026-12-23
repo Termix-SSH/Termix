@@ -64,6 +64,17 @@ function isOwnPageUrl(url, isDev) {
 }
 
 /**
+ * A terminal moved into its own window: the app's page asking for it.
+ * @param {string} value
+ * @param {boolean} isDev
+ */
+function isPopoutUrl(value, isDev) {
+  if (!isOwnPageUrl(value, isDev)) return false;
+  const params = new URL(value).searchParams;
+  return params.get("view") === "terminal" && params.get("popout") === "1";
+}
+
+/**
  * The main window while it is open.
  * @param {Pick<import("./types").AppState, "mainWindow">} state
  */
@@ -185,17 +196,58 @@ function createMainWindow({
       }
     });
     window.on("closed", () => {
+      // A moved tab's window never outlives the app's own.
+      for (const popout of state.popouts) {
+        if (!popout.isDestroyed()) popout.destroy();
+      }
+      state.popouts.clear();
       embeddedViews.destroyAll();
       links.detach();
       state.mainWindow = null;
     });
   }
 
-  /** @param {import("electron").WebContents} contents */
-  function guardNavigation(contents) {
-    // Links open in the system browser; the app never opens a window of its
-    // own for them.
+  const icon = path.join(
+    appRoot,
+    "public",
+    platform === "win32" ? "icon.ico" : "icon.png",
+  );
+  const webPreferences = () => ({
+    nodeIntegration: false,
+    contextIsolation: true,
+    sandbox: true,
+    webSecurity: true,
+    preload: path.join(__dirname, "preload.js"),
+    additionalArguments: [`--termix-backend-port=${state.backendPort}`],
+    partition: SESSION_PARTITION,
+    allowRunningInsecureContent: false,
+    webviewTag: false,
+    offscreen: false,
+  });
+
+  /**
+   * @param {import("electron").WebContents} contents
+   * @param {boolean} popouts whether this page may move a tab into a window
+   */
+  function guardNavigation(contents, popouts) {
+    // Links open in the system browser; the only window the app opens of its
+    // own is for a terminal moved out of the main one.
     contents.setWindowOpenHandler(({ url }) => {
+      if (popouts && isPopoutUrl(url, isDev)) {
+        return {
+          action: "allow",
+          overrideBrowserWindowOptions: {
+            title: "Termix",
+            titleBarStyle: "default",
+            titleBarOverlay: false,
+            autoHideMenuBar: true,
+            minWidth: 400,
+            minHeight: 240,
+            icon,
+            webPreferences: webPreferences(),
+          },
+        };
+      }
       if (isExternalLinkUrl(url)) void shell.openExternal(url);
       return { action: "deny" };
     });
@@ -207,6 +259,19 @@ function createMainWindow({
     };
     contents.on("will-navigate", stayOnPage);
     contents.on("will-redirect", stayOnPage);
+  }
+
+  /** @param {import("electron").BrowserWindow} popout */
+  function adoptPopout(popout) {
+    state.popouts.add(popout);
+    if (!isMac) popout.setMenuBarVisibility(false);
+    popout.webContents.setUserAgent(desktopUserAgent(app));
+    guardNavigation(popout.webContents, false);
+    // Closing it returns the tab, so the page's guard never holds it open.
+    popout.webContents.on("will-prevent-unload", (event) =>
+      event.preventDefault(),
+    );
+    popout.on("closed", () => state.popouts.delete(popout));
   }
 
   return function createWindow() {
@@ -232,23 +297,8 @@ function createMainWindow({
               height: TITLE_BAR_HEIGHT,
             },
           }),
-      icon: path.join(
-        appRoot,
-        "public",
-        platform === "win32" ? "icon.ico" : "icon.png",
-      ),
-      webPreferences: {
-        nodeIntegration: false,
-        contextIsolation: true,
-        sandbox: true,
-        webSecurity: true,
-        preload: path.join(__dirname, "preload.js"),
-        additionalArguments: [`--termix-backend-port=${state.backendPort}`],
-        partition: SESSION_PARTITION,
-        allowRunningInsecureContent: false,
-        webviewTag: false,
-        offscreen: false,
-      },
+      icon,
+      webPreferences: webPreferences(),
       show: true,
     });
     state.mainWindow = window;
@@ -266,7 +316,8 @@ function createMainWindow({
     contents.setUserAgent(desktopUserAgent(app));
     // Before the page loads, so its first request already carries the login.
     requestHeaders.attach(contents.session);
-    guardNavigation(contents);
+    guardNavigation(contents, true);
+    contents.on("did-create-window", adoptPopout);
     onClose(window);
 
     contents.on("did-fail-load", (_event, code, description, url) =>
@@ -313,6 +364,7 @@ module.exports = {
   desktopUserAgent,
   isExternalLinkUrl,
   isOwnPageUrl,
+  isPopoutUrl,
   lockDownWebContents,
   openWindow,
   sendToPage,

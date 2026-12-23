@@ -8,6 +8,12 @@ import {
   useState,
   type MutableRefObject,
 } from "react";
+import {
+  closePopouts,
+  openPopout,
+  popoutTarget,
+  type PopoutTarget,
+} from "../popout";
 import { clusterGroups, setGroupFolded } from "../tab-groups";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
@@ -1086,6 +1092,70 @@ export function useTabs({
     }
   }
 
+  /**
+   * Moves a terminal into its own window. The tab leaves this one without
+   * ending the session, and comes back when that window closes.
+   */
+  function moveToWindow(id: string) {
+    const tab = tabsRef.current.find((t) => t.id === id);
+    const target = tab && popoutTarget(tab);
+    if (!tab || !target) return;
+    const closed = (ended: boolean) => {
+      if (!ended) return void takeBackRef.current(tab, target);
+      deleteOpenTab(target.instanceId).catch(() => {});
+    };
+    if (!openPopout(target, closed)) {
+      toast.error(t("nav.popupBlocked"));
+      return;
+    }
+    terminalRefs.current.delete(id);
+    if (id === activeTabIdRef.current) {
+      const previous = tabHistory.recent(id);
+      setActiveTabId(
+        previous && tabsRef.current.some((other) => other.id === previous)
+          ? previous
+          : "dashboard",
+      );
+    }
+    setTabs((prev) => {
+      const next = removeTab(prev, id);
+      if (next.length === 0) return [dashboardTab(t("nav.dashboard"))];
+      return next;
+    });
+  }
+
+  async function takeBack(tab: Tab, target: PopoutTarget) {
+    const host = hostsRef.current.find((h) => h.id === String(target.hostId));
+    if (!host) return;
+    // The other window may have reconnected into a new session.
+    const live = (await getActiveSessions().catch(() => [])).find(
+      (s) => s.tabInstanceId === target.instanceId,
+    );
+    openTab(
+      host,
+      tab.type,
+      {
+        instanceId: target.instanceId,
+        restoredSessionId: live?.sessionId ?? target.sessionId,
+        savedLabel: tab.customLabel,
+        group: tab.group,
+      },
+      { label: tab.label },
+    );
+    if (tab.group) setTabGroup(`group:${tab.group}`, tab.group);
+  }
+  const takeBackRef = useRef(takeBack);
+  takeBackRef.current = takeBack;
+
+  // A moved window never outlives this page: the tabs come back on reload.
+  useEffect(() => {
+    window.addEventListener("pagehide", closePopouts);
+    return () => {
+      window.removeEventListener("pagehide", closePopouts);
+      closePopouts();
+    };
+  }, []);
+
   function reorderTopLevelTabs(reordered: Tab[]) {
     setTabs((prev) => [
       ...clusterGroups(reordered),
@@ -1146,6 +1216,7 @@ export function useTabs({
     closeTab,
     renameTab,
     refreshTab,
+    moveToWindow,
     reopenClosed,
     reconnectAllDisconnected,
     reorderTopLevelTabs,

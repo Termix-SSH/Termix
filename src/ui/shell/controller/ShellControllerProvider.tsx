@@ -344,6 +344,7 @@ export function ShellControllerProvider({
       close: tabsState.closeTab,
       rename: tabsState.renameTab,
       refresh: tabsState.refreshTab,
+      moveToWindow: tabsState.moveToWindow,
       reopenClosed: tabsState.reopenClosed,
       reconnectAll: tabsState.reconnectAllDisconnected,
       handleFor: tabsState.handleFor,

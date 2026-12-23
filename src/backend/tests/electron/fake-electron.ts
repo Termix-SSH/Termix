@@ -206,6 +206,7 @@ export type FakeElectron = ReturnType<typeof fakeElectron>;
 export function fakeState(patch: Record<string, unknown> = {}) {
   return {
     mainWindow: null as FakeWindow | null,
+    popouts: new Set<FakeWindow>(),
     tray: null as FakeTray | null,
     isQuitting: false,
     canOpenWindow: true,

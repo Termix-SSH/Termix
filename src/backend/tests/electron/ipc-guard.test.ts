@@ -58,6 +58,35 @@ describe("IPC guard", () => {
     );
   });
 
+  it("lets a moved tab's window call, only its top frame on the app", () => {
+    const mainFrame = { url: "app://termix/index.html" };
+    const popoutFrame = { url: "app://termix/index.html?view=terminal" };
+    const popout = { webContents: { mainFrame: popoutFrame } };
+    const handlers = new Map<string, (...args: unknown[]) => unknown>();
+    const guard = createIpcGuard({
+      ipcMain: {
+        handle: (channel: string, fn: (...args: unknown[]) => unknown) =>
+          handlers.set(channel, fn),
+        on: () => {},
+      },
+      getMainWindow: () => ({ webContents: { mainFrame } }),
+      getPopouts: () => [popout],
+      isAppUrl: (url: string) => url.startsWith("app://termix/"),
+      args: IPC_ARGS,
+    });
+    guard.handle("get-app-version", () => "1");
+    const call = handlers.get("get-app-version")!;
+    const sender = popout.webContents;
+    expect(call({ sender, senderFrame: popoutFrame })).toBe("1");
+    expect(() =>
+      call({ sender, senderFrame: { url: popoutFrame.url } }),
+    ).toThrow(/Not allowed/);
+    popoutFrame.url = "https://evil.example/";
+    expect(() => call({ sender, senderFrame: popoutFrame })).toThrow(
+      /Not allowed/,
+    );
+  });
+
   it("refuses the main frame once it shows a foreign page", () => {
     const { guard, handlers, fromApp, mainFrame } = setup();
     guard.handle("get-app-version", () => "1");

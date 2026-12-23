@@ -114,6 +114,8 @@ export interface ShellTabs {
   close: (id: string) => Promise<void>;
   rename: (id: string, label: string) => void;
   refresh: (id: string) => void;
+  /** Moves a connected terminal into its own window, until that one closes. */
+  moveToWindow: (id: string) => void;
   /** The newest closed tab, or the one with this id. */
   reopenClosed: (entryId?: string) => void;
   reconnectAll: () => void;

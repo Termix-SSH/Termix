@@ -20,6 +20,8 @@ const m = vi.hoisted(() => ({
   refresh: vi.fn(),
   close: vi.fn(),
   setGroup: vi.fn(),
+  moveToWindow: vi.fn(),
+  isMobile: false,
   list: [] as unknown[],
 }));
 
@@ -36,7 +38,9 @@ vi.mock("@/shell/tab-registry", async (importOriginal) => ({
 }));
 vi.mock("@/shell/controller/ShellControllerProvider", () => ({
   useShellController: () => ({
+    isMobile: m.isMobile,
     tabs: {
+      moveToWindow: m.moveToWindow,
       refresh: m.refresh,
       reconnectAll: m.reconnectAll,
       close: m.close,
@@ -58,6 +62,7 @@ afterEach(() => {
   m.hosts = [];
   m.summaries = [];
   m.list = [];
+  m.isMobile = false;
 });
 
 const host = { id: "7", name: "web-01" } as unknown as Host;
@@ -83,6 +88,30 @@ describe("tab menu", () => {
       { id: "p2", index: 2, tabId: null, label: null },
     ],
   };
+
+  it("moves a connected terminal to its own window, not on a phone", () => {
+    const connected = {
+      ...terminal,
+      terminalRef: {
+        current: {
+          getShareTarget: () => ({ hostId: 7, sessionId: "s-1" }),
+        },
+      },
+    } as unknown as Tab;
+    menu(connected);
+    fireEvent.click(screen.getByText("nav.moveToWindow"));
+    expect(m.moveToWindow).toHaveBeenCalledWith("terminal-1");
+    cleanup();
+
+    m.isMobile = true;
+    menu(connected);
+    expect(screen.queryByText("nav.moveToWindow")).toBeNull();
+    cleanup();
+
+    m.isMobile = false;
+    menu(terminal);
+    expect(screen.queryByText("nav.moveToWindow")).toBeNull();
+  });
 
   it("splits the tab right or down", () => {
     menu(terminal);

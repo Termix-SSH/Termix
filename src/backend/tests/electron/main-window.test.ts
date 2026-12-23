@@ -12,6 +12,7 @@ const {
   desktopUserAgent,
   isExternalLinkUrl,
   isOwnPageUrl,
+  isPopoutUrl,
   lockDownWebContents,
   sendToPage,
   showMainWindow,
@@ -108,6 +109,57 @@ describe("the main window", () => {
       expect(contents.openHandler!({ url })).toEqual({ action: "deny" });
     }
     expect(electron.shell.openExternal).toHaveBeenCalledOnce();
+  });
+
+  const popoutUrl =
+    "app://termix/index.html?view=terminal&popout=1&hostId=1&sessionId=s";
+
+  it("opens a window of its own only for a moved terminal", () => {
+    const { contents } = harness({});
+    expect(contents.openHandler!({ url: popoutUrl })).toMatchObject({
+      action: "allow",
+      overrideBrowserWindowOptions: {
+        webPreferences: { sandbox: true, nodeIntegration: false },
+      },
+    });
+    for (const url of [
+      "app://termix/index.html",
+      "app://termix/index.html?view=terminal",
+      "app://termix/index.html?view=files&popout=1",
+    ]) {
+      expect(contents.openHandler!({ url })).toEqual({ action: "deny" });
+    }
+    expect(isPopoutUrl("https://evil.example/?view=terminal&popout=1")).toBe(
+      false,
+    );
+  });
+
+  it("guards a moved tab's window and ends it with the main one", () => {
+    const { contents, window, state } = harness({});
+    const popout = new FakeWindow();
+    contents.emit("did-create-window", popout);
+    expect([...state.popouts]).toEqual([popout]);
+    expect(popout.webContents.openHandler!({ url: popoutUrl })).toEqual({
+      action: "deny",
+    });
+    const away = event({ url: "https://x.example/", isMainFrame: true });
+    popout.webContents.emit("will-navigate", away);
+    expect(away.preventDefault).toHaveBeenCalledOnce();
+    const unload = event();
+    popout.webContents.emit("will-prevent-unload", unload);
+    expect(unload.preventDefault).toHaveBeenCalledOnce();
+
+    window.emit("closed");
+    expect(popout.destroy).toHaveBeenCalledOnce();
+    expect(state.popouts.size).toBe(0);
+  });
+
+  it("forgets a moved tab's window once it closes", () => {
+    const { contents, state } = harness({});
+    const popout = new FakeWindow();
+    contents.emit("did-create-window", popout);
+    popout.emit("closed");
+    expect(state.popouts.size).toBe(0);
   });
 
   it.each(["will-navigate", "will-redirect"])("stays on its page: %s", (on) => {

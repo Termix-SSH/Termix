@@ -23,6 +23,7 @@ import {
 import {
   ColumnsIcon,
   HistoryIcon,
+  LinkExternalIcon,
   PencilIcon,
   PlusIcon,
   RowsIcon,
@@ -36,6 +37,7 @@ import { canOpenHostEditor } from "@/hosts/editor/host-permissions";
 import type { Tab } from "@/types/ui-types";
 import { ActionSlot } from "../ActionSlot";
 import { useClosedTabs } from "../closed-tabs";
+import { popoutTarget } from "../popout";
 import { useShortcutKeys } from "../shortcut-keys";
 import { useShellController } from "../controller/ShellControllerProvider";
 import { HostColorMenu } from "./HostColorMenu";
@@ -149,7 +151,7 @@ export function TabMenuItems({
   hostTool?: boolean;
 }) {
   const { t } = useTranslation();
-  const { tabs, hosts, split } = useShellController();
+  const { tabs, hosts, split, isMobile } = useShellController();
   const { Item, Label, Separator } = PARTS[menu];
   const saved = hosts.list.find((host) => host.id === tab.host?.id);
   const editable = saved && canOpenHostEditor(saved) ? saved : undefined;
@@ -226,6 +228,12 @@ export function TabMenuItems({
           );
         }}
       />
+      {!isMobile && popoutTarget(tab) && (
+        <Item onSelect={() => tabs.moveToWindow(tab.id)}>
+          <LinkExternalIcon className="size-icon mr-2" />
+          {t("nav.moveToWindow")}
+        </Item>
+      )}
       {onRename && (
         <Item onSelect={onRename}>
           <PencilIcon />

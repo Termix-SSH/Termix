@@ -1,6 +1,7 @@
 // Every IPC call from a renderer goes through here. Only the app's own page,
-// in the main window's top frame, may call; the arguments are checked before
-// the handler sees them. A bad call is refused, never passed through.
+// in the top frame of the main window or of a tab moved out of it, may call;
+// the arguments are checked before the handler sees them. A bad call is
+// refused, never passed through.
 
 /**
  * @typedef {(...args: any[]) => unknown[]} Validator
@@ -27,6 +28,7 @@ function refuse(message) {
  * @param {{
  *   ipcMain: Pick<import("electron").IpcMain, "handle" | "on">,
  *   getMainWindow: () => import("electron").BrowserWindow | null,
+ *   getPopouts?: () => Iterable<import("electron").BrowserWindow>,
  *   isAppUrl: (url: string) => boolean,
  *   args?: Record<string, Validator>,
  *   log?: import("./types").Log,
@@ -35,6 +37,7 @@ function refuse(message) {
 function createIpcGuard({
   ipcMain,
   getMainWindow,
+  getPopouts = () => [],
   isAppUrl,
   args = {},
   log = () => {},
@@ -43,9 +46,12 @@ function createIpcGuard({
   function allowed(event) {
     const main = getMainWindow();
     if (!main || main.isDestroyed?.()) return false;
+    const window = [main, ...getPopouts()].find(
+      (each) => !each.isDestroyed?.() && each.webContents === event?.sender,
+    );
+    if (!window) return false;
     const frame = event?.senderFrame;
-    if (!frame || frame !== main.webContents.mainFrame) return false;
-    if (event.sender !== main.webContents) return false;
+    if (!frame || frame !== window.webContents.mainFrame) return false;
     return isAppUrl(frame.url);
   }
 

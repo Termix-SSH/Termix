@@ -72,6 +72,7 @@ const log = createLog(logFile);
 /** @type {import("./types").AppState} */
 const state = {
   mainWindow: null,
+  popouts: new Set(),
   tray: null,
   isQuitting: false,
   canOpenWindow: false,
@@ -198,6 +199,7 @@ registerIpcHandlers({
   ipc: createIpcGuard({
     ipcMain: electron.ipcMain,
     getMainWindow,
+    getPopouts: () => state.popouts,
     isAppUrl: (url) => isOwnPageUrl(url, isDev),
     args: IPC_ARGS,
     log,

@@ -10,6 +10,8 @@ export type Log = (...args: unknown[]) => void;
 /** What the parts of the main process share. */
 export interface AppState {
   mainWindow: Electron.BrowserWindow | null;
+  /** Windows holding a tab that was moved out of the main one. */
+  popouts: Set<Electron.BrowserWindow>;
   tray: Electron.Tray | null;
   isQuitting: boolean;
   /**

@@ -49,9 +49,16 @@ const LocalTerminal = lazy(() =>
 
 /** `?view=terminal` full-screen links. */
 export function TerminalStandalone({ hostId, params }: StandaloneViewProps) {
+  const sessionId = params.get("sessionId");
+  const instanceId = params.get("instanceId");
   return (
     <TerminalApp
       hostId={hostId}
+      moved={
+        params.get("popout") === "1" && sessionId && instanceId
+          ? { sessionId, instanceId }
+          : undefined
+      }
       tmuxSession={params.get("tmuxSession") ?? undefined}
     />
   );

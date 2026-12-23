@@ -441,7 +441,10 @@
     "groupName": "Group name",
     "groupTabs_one": "Group {{name}}, {{count}} tab",
     "groupTabs_other": "Group {{name}}, {{count}} tabs",
-    "inGroup": "In group {{name}}"
+    "inGroup": "In group {{name}}",
+    "moveToWindow": "Move to new window",
+    "moveBack": "Move back to main window",
+    "popupBlocked": "Your browser blocked the new window. Allow pop-ups for this site and try again."
   },
   "hosts": {
     "hosts": "Hosts",
