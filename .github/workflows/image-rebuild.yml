@@ -160,12 +160,7 @@ jobs:
       # its data. Also fails when the image grew.
       - name: Image smoke and upgrade check
         if: ${{ steps.compare.outputs.improved == 'true' || env.FORCE == 'true' }}
-        env:
-          IMAGE: ${{ steps.current.outputs.image }}
-        run: |
-          for built in $(jq -r '.variants[].local' "$RUNNER_TEMP/plan.json"); do
-            node scripts/image-rebuild.mjs verify "$IMAGE" "$built"
-          done
+        run: node scripts/image-rebuild.mjs verify "$RUNNER_TEMP/plan.json"
 
       # Lines before 27.1 measured plugin dev builds, not the image.
       - name: Look for image budgets

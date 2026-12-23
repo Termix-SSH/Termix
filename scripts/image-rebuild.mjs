@@ -600,7 +600,15 @@ const commands = {
     output("improved", improved(plan.before, after));
   },
 
-  verify,
+  /** Each built image against the published one of the same profile. */
+  async verify(planFile) {
+    const { version, variants } = readJson(planFile);
+    for (const variant of variants) {
+      const published = `${PRIMARY}:${version}${variant.suffixes[0]}`;
+      docker("pull", "-q", published);
+      await verify(published, variant.local);
+    }
+  },
 
   /** Pushes one variant for both chips and checks it is what was tested. */
   push(source, planFile, index) {
