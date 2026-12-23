@@ -64,7 +64,9 @@ function fail(res: Response, error: unknown, operation: string): void {
     return;
   }
   if (error instanceof DestinationProblem) {
-    res.status(400).json({ error: error.message, code: "DESTINATION" });
+    res
+      .status(400)
+      .json({ error: error.message, code: "DESTINATION", problem: error.code });
     return;
   }
   if (error instanceof S3Error) {

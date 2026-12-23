@@ -128,7 +128,7 @@ export const S3_MESSAGES: Record<S3Problem, string> = {
   noBucket: "There is no bucket with that name",
   notFound: "That file is not in the bucket",
   privateAddress:
-    "The endpoint is a private address. An admin can allow it under private backup endpoints in Settings, Data",
+    "The endpoint is a private address. An admin can add it under Allowed private hosts in Settings, Data",
   blockedAddress: "That endpoint address is not allowed",
   certificate:
     "The certificate of the endpoint is not trusted. Add its CA certificate",

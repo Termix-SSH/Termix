@@ -16,6 +16,52 @@ export interface ServerBackupState {
   outsideKeys: string[];
   freeBytes: number;
   running: boolean;
+  folder: string;
+  schedule: BackupSchedule;
+  nextRunAt: string | null;
+  history: BackupRun[];
+}
+
+export interface BackupBucket {
+  endpoint: string;
+  region: string;
+  bucket: string;
+  prefix: string;
+  pathStyle: boolean;
+  accessKeyId: string;
+  ca: string;
+}
+
+export interface BackupSchedule {
+  schedule: "off" | "daily" | "weekly";
+  hour: number;
+  zone: string | null;
+  keep: number;
+  recordings: boolean;
+  outsideKeys: boolean;
+  hasPassphrase: boolean;
+  s3: BackupBucket | null;
+}
+
+export interface NewBackupSchedule extends Omit<
+  BackupSchedule,
+  "hasPassphrase" | "s3" | "zone"
+> {
+  zone: string;
+  /** Left out keeps the saved one */
+  passphrase?: string;
+  s3: (BackupBucket & { secretAccessKey?: string }) | null;
+  currentPassword?: string;
+}
+
+export interface BackupRun {
+  at: string;
+  trigger: "now" | "schedule";
+  name: string | null;
+  size: number | null;
+  ok: boolean;
+  problem: string | null;
+  copy: "ok" | "failed" | null;
 }
 
 export interface NewServerBackup {
@@ -39,6 +85,18 @@ export type RestoreState =
       undone: { createdAt: string; version: string } | null;
     };
 
+/** A refusal, with what was wrong about a bucket. */
+export class BackupError extends ApiError {
+  constructor(
+    message: string,
+    status?: number,
+    code?: string,
+    readonly problem?: string,
+  ) {
+    super(message, status, code);
+  }
+}
+
 /** Keeps the server's code, which says what to tell the person. */
 async function ask<T>(work: Promise<{ data: T }>): Promise<T> {
   try {
@@ -46,11 +104,12 @@ async function ask<T>(work: Promise<{ data: T }>): Promise<T> {
   } catch (error) {
     if (!isAxiosError(error)) throw error;
     const body = error.response?.data as
-      { error?: string; code?: string } | undefined;
-    throw new ApiError(
+      { error?: string; code?: string; problem?: string } | undefined;
+    throw new BackupError(
       body?.error ?? error.message,
       error.response?.status,
       body?.code,
+      body?.problem,
     );
   }
 }
@@ -63,6 +122,25 @@ export const startServerBackup = (input: NewServerBackup) =>
     authApi.post<{ name: string; jobId: string }>("/server-backup", input, {
       timeout: 120_000,
     }),
+  );
+
+export const saveBackupSchedule = (input: NewBackupSchedule) =>
+  ask(
+    authApi.put<{ schedule: BackupSchedule; nextRunAt: string | null }>(
+      "/server-backup/schedule",
+      input,
+      { timeout: 120_000 },
+    ),
+  );
+
+/** A backup with the saved passphrase and bucket. */
+export const runServerBackup = (currentPassword?: string) =>
+  ask(
+    authApi.post<{ name: string; jobId: string }>(
+      "/server-backup/run",
+      currentPassword ? { currentPassword } : {},
+      { timeout: 120_000 },
+    ),
   );
 
 export const deleteServerBackup = (name: string) =>
