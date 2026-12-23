@@ -88,6 +88,7 @@ export interface UndoAction {
       originalPath: string;
       targetPath: string;
       targetName: string;
+      isDirectory?: boolean;
     }[];
     deletedFiles?: { path: string; name: string }[];
     targetDirectory?: string;
