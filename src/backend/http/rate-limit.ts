@@ -125,6 +125,13 @@ const MINUTE = 60 * 1000;
 /** Core's limits. Generous for people, tight for scripts. */
 export const CORE_RATE_LIMITS: RateLimitRule[] = [
   {
+    // A scrape every few seconds fits. Guessing a metrics token does not.
+    name: "metrics",
+    methods: ["GET"],
+    path: /^\/metrics$/,
+    perIp: { max: 120, windowMs: MINUTE },
+  },
+  {
     name: "login",
     methods: ["POST"],
     path: /^\/users\/(login|proxy-login|[^/]+\/login|auth\/[^/]+\/(verify|callback|options))$/,

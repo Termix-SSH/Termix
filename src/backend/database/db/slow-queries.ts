@@ -6,6 +6,7 @@
 import { performance } from "node:perf_hooks";
 import { databaseLogger } from "../../logging/logger.js";
 import { provideDiagnosticsSection } from "../../diagnostics/sections.js";
+import { metricsOn, observeQuery } from "../../metrics/registry.js";
 import type { DatabaseDialect } from "./dialect.js";
 
 export const SLOW_QUERY_ENV = "DATABASE_SLOW_QUERY_MS";
@@ -20,6 +21,7 @@ interface SlowShape {
 }
 
 const slowest = new Map<string, SlowShape>();
+let slowCount = 0;
 
 export function slowQueryMs(env: NodeJS.ProcessEnv = process.env): number {
   const raw = env[SLOW_QUERY_ENV]?.trim();
@@ -63,8 +65,10 @@ export function noteQuery(
   ms: number,
   dialect: DatabaseDialect,
 ): void {
+  observeQuery(sql, ms / 1000);
   const limit = slowQueryMs();
   if (!limit || ms < limit) return;
+  slowCount++;
   const shape = queryShape(sql, dialect);
   const took = Math.round(ms);
   const now = new Date().toISOString();
@@ -95,8 +99,11 @@ export function slowQueries(): Array<SlowShape & { sql: string }> {
     .sort((a, b) => b.maxMs - a.maxMs);
 }
 
+export const slowQueryCount = () => slowCount;
+
 export function clearSlowQueriesForTests(): void {
   slowest.clear();
+  slowCount = 0;
 }
 
 provideDiagnosticsSection("slow-queries", {
@@ -106,12 +113,15 @@ provideDiagnosticsSection("slow-queries", {
 
 type Method = (...args: unknown[]) => unknown;
 
+// Both the slow log and the metrics need every query timed.
+const timing = () => slowQueryMs() > 0 || metricsOn();
+
 /**
  * better-sqlite3: times every statement prepared from here on. iterate() is
  * left alone, its time is mostly whatever the caller does between rows.
  */
 export function timeSqlite<T extends { prepare: unknown }>(db: T): T {
-  if (!slowQueryMs()) return db;
+  if (!timing()) return db;
   const target = db as unknown as Record<string, Method>;
   const prepare = target.prepare.bind(db);
   target.prepare = (...args: unknown[]) => {
@@ -195,14 +205,14 @@ interface EventSource {
 }
 
 export function timePgPool<T extends object>(pool: T): T {
-  if (slowQueryMs()) {
+  if (timing()) {
     (pool as unknown as EventSource).on("connect", timePgClient);
   }
   return pool;
 }
 
 export function timeMysqlPool<T extends object>(pool: T): T {
-  if (slowQueryMs()) {
+  if (timing()) {
     (pool as unknown as EventSource).on("connection", timeMysqlConnection);
   }
   return pool;

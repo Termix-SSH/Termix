@@ -240,6 +240,10 @@
     "GET /encryption/status": {
       "access": "admin"
     },
+    "GET /metrics": {
+      "access": "public",
+      "note": "Off unless METRICS_TOKEN or METRICS_ALLOWED_ADDRESSES is set. The run turns it on for loopback; the token is tested in metrics.test.ts."
+    },
     "GET /health": {
       "access": "public"
     },

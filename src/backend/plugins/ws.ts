@@ -27,6 +27,7 @@ import type {
   PluginWebSocketOptions,
 } from "@termix-ssh/plugin-sdk/backend";
 import { pluginLogger } from "../logging/logger.js";
+import { socketOpened } from "../metrics/registry.js";
 import { recordConflict } from "./conflicts.js";
 import {
   extractWebSocketToken,
@@ -274,6 +275,7 @@ async function handlePluginUpgrade(
       });
       socket.once("close", () => bound.unbind());
     }
+    socket.once("close", socketOpened(route.pluginId));
     asCaller(() => rawHandler(request, socket, head, userId));
     return true;
   }
@@ -295,6 +297,7 @@ async function handlePluginUpgrade(
   };
 
   server.handleUpgrade(request, socket, head, (ws: WebSocket) => {
+    ws.once("close", socketOpened(route.pluginId));
     if (caller) {
       const bound = bindSocket({
         ...caller,

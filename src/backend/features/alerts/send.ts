@@ -3,6 +3,7 @@ import type { DeliverableChannel } from "./repository.js";
 import { DeviceGoneError } from "./channels/mobile.js";
 import type { OutgoingAlert, SenderDeps } from "./channels/types.js";
 import { describeSendError, sendToChannel } from "./senders.js";
+import { countAlert } from "../../metrics/registry.js";
 
 /**
  * Sends to each channel and reports how each one went. onGone hears about
@@ -31,8 +32,10 @@ export async function deliverToChannels(
         alert,
         senders,
       );
+      countAlert(channel.type, true);
       results.push({ channelId: channel.id, name: channel.name, ok: true });
     } catch (error) {
+      countAlert(channel.type, false);
       if (error instanceof DeviceGoneError && onGone) {
         await onGone(channel.id).catch(() => undefined);
       }

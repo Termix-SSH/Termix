@@ -4,6 +4,7 @@ import type { ContainerRuntime } from "./container-runtime.js";
 import { prepareExec, type DockerCli } from "./docker-cli.js";
 import { type FeatureLogger } from "../shared/logger.js";
 import { collectExec } from "../shared/exec.js";
+import { countSessions } from "../../metrics/registry.js";
 
 const SESSION_IDLE_MS = 60 * 60 * 1000;
 const PENDING_SWEEP_MS = 60 * 1000;
@@ -80,6 +81,7 @@ export function createDockerSessions(
 ): DockerSessions {
   const sessions = new Map<string, DockerSession>();
   const pending = new Map<string, PendingEntry>();
+  countSessions("docker", () => sessions.size);
 
   const end = (session: DockerSession) => {
     session.cancelIdle?.();

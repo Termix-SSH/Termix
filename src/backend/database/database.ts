@@ -76,6 +76,7 @@ import {
 import { serveFrontend } from "../server/frontend.js";
 import { registerServerBackupRoutes } from "../server-backup/routes.js";
 import { registerVersionRoutes } from "../updates/version-routes.js";
+import { countRequests, registerMetricsRoute } from "../metrics/routes.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -84,6 +85,8 @@ app.set("trust proxy", "loopback");
 app.use(embeddedHostGuard);
 app.use(httpsPolicyMiddleware);
 app.use(securityHeadersMiddleware(isBuiltInFeatureId));
+// Before anything that answers, so refusals are counted too.
+app.use(countRequests());
 
 const authManager = AuthManager.getInstance();
 const authenticateJWT = authManager.createAuthMiddleware();
@@ -125,6 +128,7 @@ app.use((_req, res, next) => {
 app.use(syncChangeWatcher);
 
 registerHealthRoutes(app);
+registerMetricsRoute(app);
 registerVersionRoutes(app, authenticateJWT, requireAdmin);
 
 registerEncryptionRoutes(app, requireAdmin);

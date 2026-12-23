@@ -1,4 +1,5 @@
 import type { TermixGuacMeta } from "./token-service.js";
+import { countSessions } from "../../metrics/registry.js";
 
 export interface RemoteSession {
   guacamoleConnectionId: string;
@@ -33,7 +34,9 @@ export class RemoteSessions {
   private readonly byGuacamoleId = new Map<string, RemoteSession>();
   private readonly cleanupsByConnectId = new Map<string, Cleanup[]>();
 
-  constructor(private readonly pendingTimeoutMs = PENDING_TIMEOUT_MS) {}
+  constructor(private readonly pendingTimeoutMs = PENDING_TIMEOUT_MS) {
+    countSessions("remote_desktop", () => this.byConnectId.size);
+  }
 
   /** Resources for a connection that guacd has not opened yet. */
   park(termixConnectId: string, cleanups: Cleanup[]): void {

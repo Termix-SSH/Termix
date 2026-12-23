@@ -2,6 +2,7 @@ import { type ClientChannel } from "ssh2";
 import { WebSocket } from "ws";
 import { type FeatureLogger } from "../shared/logger.js";
 import { type LivenessTiming } from "./liveness.js";
+import { countSessions } from "../../metrics/registry.js";
 import { recordingMessage } from "../session-recording/terminal.js";
 import {
   MAX_BUFFER_BYTES,
@@ -43,6 +44,7 @@ export abstract class TerminalSessionStore {
       () => this.healthCheck(),
       HEALTH_CHECK_INTERVAL_MS,
     );
+    countSessions("ssh_terminal", () => this.sessions.size);
   }
 
   getSession(sessionId: string | null): TerminalSession | null {

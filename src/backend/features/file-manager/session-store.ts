@@ -4,6 +4,7 @@ import type { PendingTOTPSession, SSHSession } from "./session.js";
 import { runDetached } from "./detached.js";
 import type { FeatureContext } from "../types.js";
 import { endQuietly } from "../../utils/end-quietly.js";
+import { countSessions } from "../../metrics/registry.js";
 
 export type SessionStore = ReturnType<typeof createSessionStore>;
 
@@ -14,6 +15,7 @@ export function createSessionStore(ctx: FeatureContext) {
   const sshSessions: Record<string, SSHSession> = Object.create(null);
   const pendingTOTPSessions: Record<string, PendingTOTPSession> =
     Object.create(null);
+  countSessions("file_manager", () => Object.keys(sshSessions).length);
 
   function cleanupSession(sessionId: string) {
     const session = sshSessions[sessionId];

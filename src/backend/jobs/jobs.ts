@@ -222,6 +222,15 @@ export function createJobs(
   }
 
   return {
+    /** How many jobs there are in each state, for /metrics. */
+    counts(): Record<string, number> {
+      const out: Record<string, number> = {};
+      for (const { job } of entries.values()) {
+        out[job.state] = (out[job.state] ?? 0) + 1;
+      }
+      return out;
+    },
+
     start(input: StartJobInput): JobHandle {
       const id = input.id ?? randomUUID();
       const existing = entries.get(id);

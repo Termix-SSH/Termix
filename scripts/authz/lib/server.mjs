@@ -98,6 +98,8 @@ export async function startServer({
       ...(process.env.NODE_V8_COVERAGE
         ? { NODE_V8_COVERAGE: process.env.NODE_V8_COVERAGE }
         : {}),
+      // Metrics on for loopback, so the matrix can reach the route.
+      METRICS_ALLOWED_ADDRESSES: "127.0.0.1, ::1",
       ...env,
     },
     stdio: ["ignore", out, out, "ipc"],
