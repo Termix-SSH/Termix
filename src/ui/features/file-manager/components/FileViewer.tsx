@@ -450,6 +450,7 @@ export function FileViewer({
                 <CodeEditor
                   ref={editorRef}
                   fileName={file.name}
+                  filePath={file.path}
                   value={editedContent}
                   onChange={handleContentChange}
                   onFocus={() => setEditorFocused(true)}

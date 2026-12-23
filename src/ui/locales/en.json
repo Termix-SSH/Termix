@@ -12535,5 +12535,30 @@
       "STEP_UP_REQUIRED": "Confirm with your second factor first.",
       "other": "That did not work. Try again."
     }
+  },
+  "editorLint": {
+    "atLine": "Line {{line}}: {{message}}",
+    "more": "+{{total}} more",
+    "saveTitle": "Save with mistakes?",
+    "saveDescription": "{{name}} has a mistake on line {{line}}: {{message}}",
+    "saveAnyway": "Save anyway",
+    "json": {
+      "InvalidSymbol": "Unexpected text",
+      "InvalidNumberFormat": "Invalid number",
+      "PropertyNameExpected": "A property name is expected",
+      "ValueExpected": "A value is expected",
+      "ColonExpected": "A colon is expected",
+      "CommaExpected": "A comma is expected",
+      "CloseBraceExpected": "A closing } is expected",
+      "CloseBracketExpected": "A closing ] is expected",
+      "EndOfFileExpected": "Unexpected text after the end",
+      "InvalidCommentToken": "Comments are not allowed here",
+      "UnexpectedEndOfComment": "A comment is not closed",
+      "UnexpectedEndOfString": "A string is not closed",
+      "UnexpectedEndOfNumber": "A number is cut off",
+      "InvalidUnicode": "Invalid unicode escape",
+      "InvalidEscapeCharacter": "Invalid escape in a string",
+      "InvalidCharacter": "Invalid character in a string"
+    }
   }
 }

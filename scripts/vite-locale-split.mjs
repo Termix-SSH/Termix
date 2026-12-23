@@ -22,6 +22,7 @@ const PARTS = [
   "diagnostics",
   "diskSpace",
   "editConflict",
+  "editorLint",
   "features.ssh-terminal.terminalLook",
   "hostLinkDialog",
   "knownHosts",

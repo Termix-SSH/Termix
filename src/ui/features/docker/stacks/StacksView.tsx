@@ -22,6 +22,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { getErrorMessage } from "@/lib/error-message";
 import { useDockerApi } from "../docker-api";
 import type { DockerHost, StackSummary } from "../types";
+import { useSaveCheck } from "@/components/editor-lint/use-save-check";
 import { ComposeEditor } from "./ComposeEditor";
 import { StackDetail } from "./StackDetail";
 import { StackStateBadge } from "./StackStateBadge";
@@ -45,6 +46,7 @@ export function StacksView({
   const { t } = useTranslation();
   const isMobile = useIsMobile();
   const docker = useDockerApi();
+  const saveCheck = useSaveCheck();
   const [stacks, setStacks] = React.useState<StackSummary[]>([]);
   const [root, setRoot] = React.useState("");
   const [loaded, setLoaded] = React.useState(false);
@@ -86,6 +88,7 @@ export function StacksView({
   const nameValid = STACK_NAME_RE.test(newName);
 
   const create = async () => {
+    if (!(await saveCheck.ask("compose.yaml", newCompose))) return;
     setSaving(true);
     try {
       await docker.createStack(sessionId, {

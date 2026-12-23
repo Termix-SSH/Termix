@@ -1,5 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useTranslation } from "@/app-api";
+import { useSaveCheck } from "@/components/editor-lint/use-save-check";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { fileManagerApi } from "../api/client";
@@ -80,6 +81,7 @@ export function FileDocument({
   const [isSaving, setIsSaving] = useState(false);
   const [isEditable, setIsEditable] = useState(false);
   const editLocked = useEditLocked(sshHost?.id);
+  const saveCheck = useSaveCheck();
   // null means no unsaved edit, so an emptied file still counts as a change.
   const [pendingContent, setPendingContent] = useState<string | null>(null);
   const [resetKey, setResetKey] = useState(0);
@@ -315,6 +317,9 @@ export function FileDocument({
       return;
     }
     try {
+      if (auto) {
+        if (!(await saveCheck.quiet(file.path, newContent))) return;
+      } else if (!(await saveCheck.ask(file.path, newContent))) return;
       setIsSaving(true);
 
       await ensureSSHConnection();

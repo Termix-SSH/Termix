@@ -170,6 +170,7 @@
 - A font ligatures setting for the terminal, off by default
 - A screen reader mode setting for the terminal. The desktop app offers it when a screen reader is running
 - The terminal speaks the Kitty keyboard protocol, so Neovim, Helix and other programs see every key combination. A host setting turns it off
+- The editor marks mistakes in YAML and JSON files with their line, in Files and in compose files. Saving with a mistake asks once
 
 ### Changed
 

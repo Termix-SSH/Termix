@@ -23,6 +23,11 @@ import {
 } from "@codemirror/commands";
 import { autocompletion, completionKeymap } from "@codemirror/autocomplete";
 import { useTheme } from "@/components/theme-provider";
+import { useTranslation } from "react-i18next";
+import { Pane } from "@/components/pane";
+import { lintExtension } from "@/components/editor-lint/extension";
+import { lintKind } from "@/components/editor-lint/lint-kind";
+import type { Problem } from "@/components/editor-lint/problems";
 
 export interface CodeEditorHandle {
   openSearchPanel: () => void;
@@ -30,6 +35,8 @@ export interface CodeEditorHandle {
 
 interface CodeEditorProps {
   fileName: string;
+  /** The full path, when the checks for mistakes depend on the folder. */
+  filePath?: string;
   value: string;
   placeholder: string;
   onChange: (value: string) => void;
@@ -91,6 +98,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
   function CodeEditor(
     {
       fileName,
+      filePath,
       value,
       placeholder,
       onChange,
@@ -118,12 +126,39 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
       });
     }, [view, value, line, lineNonce]);
     const { mode } = useTheme();
+    const { t } = useTranslation();
+    const kind = lintKind(filePath ?? fileName);
+    const [problems, setProblems] = useState<(Problem & { message: string })[]>(
+      [],
+    );
+    useEffect(() => setProblems([]), [fileName, kind]);
+    const translate = useRef(t);
+    translate.current = t;
+    const showProblem = (problem: Problem) => {
+      view?.dispatch({
+        selection: { anchor: Math.min(problem.from, view.state.doc.length) },
+        scrollIntoView: true,
+      });
+      view?.focus();
+    };
 
     const extensions = useMemo(() => {
       const languageExtension = getLanguageExtension(fileName);
 
       return [
         ...(languageExtension ? [languageExtension] : []),
+        ...(kind
+          ? [
+              lintExtension(
+                kind,
+                (problem) =>
+                  problem.key
+                    ? translate.current(`editorLint.${problem.key}`)
+                    : problem.text,
+                setProblems,
+              ),
+            ]
+          : []),
         history(),
         search(),
         autocompletion(),
@@ -178,7 +213,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
           },
         }),
       ];
-    }, [fileName, fontSize]);
+    }, [fileName, fontSize, kind]);
 
     useImperativeHandle(
       ref,
@@ -193,7 +228,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
       [],
     );
 
-    return (
+    const editor = (
       <CodeMirror
         ref={editorRef}
         onCreateEditor={setView}
@@ -217,6 +252,34 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
           highlightSelectionMatches: false,
         }}
       />
+    );
+    if (!kind) return editor;
+    const first = problems[0];
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <div className="min-h-0 flex-1">{editor}</div>
+        {first && (
+          <Pane edge="top" className="shrink-0">
+            <button
+              type="button"
+              className="flex w-full items-center gap-2 px-3 py-1 text-left text-small text-error hover:bg-hover"
+              onClick={() => showProblem(first)}
+            >
+              <span className="min-w-0 flex-1">
+                {t("editorLint.atLine", {
+                  line: first.line,
+                  message: first.message,
+                })}
+              </span>
+              {problems.length > 1 && (
+                <span className="shrink-0 text-fg-dim">
+                  {t("editorLint.more", { total: problems.length - 1 })}
+                </span>
+              )}
+            </button>
+          </Pane>
+        )}
+      </div>
     );
   },
 );

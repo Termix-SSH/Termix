@@ -19,6 +19,7 @@ import { ActionRow, Pane } from "@/components/pane";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { RowMenuButton, type RowAction } from "@/components/row-actions";
 import { useConfirm } from "@/components/surface/surface-scope";
+import { useSaveCheck } from "@/components/editor-lint/use-save-check";
 import { ViewTabs } from "@/components/view-tabs";
 import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -56,6 +57,7 @@ export function StackDetail({
   const isMobile = useIsMobile();
   const docker = useDockerApi();
   const confirm = useConfirm();
+  const saveCheck = useSaveCheck();
   const [data, setData] = React.useState<StackDetailData | null>(null);
   const [tab, setTab] = React.useState<DetailTab>("overview");
   const [compose, setCompose] = React.useState("");
@@ -216,6 +218,11 @@ export function StackDetail({
   };
 
   const save = async (deployAfter: boolean) => {
+    if (
+      compose !== savedCompose &&
+      !(await saveCheck.ask(data?.composeFile || "compose.yaml", compose))
+    )
+      return;
     setBusy("save");
     try {
       if (compose !== savedCompose) {
