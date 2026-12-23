@@ -383,6 +383,7 @@ export function registerImportRoute(
                   keyPassword: cred.key_password,
                   keyType: cred.key_type,
                   detectedKeyType: cred.detected_key_type,
+                  certPublicKey: cred.cert_public_key ?? null,
                   usageCount: cred.usage_count || 0,
                   lastUsed: cred.last_used,
                   createdAt: cred.created_at || new Date().toISOString(),

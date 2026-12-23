@@ -39,6 +39,7 @@ async function invoke(path: string, user: unknown = { isExternal: false }) {
   const writes: string[] = [];
   const events: Array<[string, unknown]> = [];
   const hosts: Array<Record<string, unknown>> = [];
+  const credentials: Array<Record<string, unknown>> = [];
   const importHostProtocolLogins = vi.fn();
   const handler = runInNewContext(
     ts.transpileModule(`(${callback.getText(ast)})`, {
@@ -60,8 +61,9 @@ async function invoke(path: string, user: unknown = { isExternal: false }) {
       createCurrentCredentialRepository: () => ({
         findIdForImportIdentity: async (_: string, name: string) =>
           name === "kept" ? 42 : null,
-        createEncryptedForUser: async () => {
+        createEncryptedForUser: async (_: string, credential: never) => {
           writes.push("credential");
+          credentials.push(credential);
           return { id: 100 };
         },
       }),
@@ -102,7 +104,14 @@ async function invoke(path: string, user: unknown = { isExternal: false }) {
     { userId: "user-1", file: { path, originalname: "export.db" } },
     res,
   );
-  return { res, writes, hosts, events, importHostProtocolLogins };
+  return {
+    res,
+    writes,
+    hosts,
+    credentials,
+    events,
+    importHostProtocolLogins,
+  };
 }
 
 it("points imported hosts at the credentials imported with them", async () => {
@@ -116,6 +125,18 @@ it("points imported hosts at the credentials imported with them", async () => {
     [7, 100],
     [8, 42],
   ]);
+});
+
+it("keeps a credential's certificate", async () => {
+  const path = exportFile();
+  const db = new Database(path);
+  db.exec(`
+    ALTER TABLE ssh_credentials ADD COLUMN cert_public_key TEXT;
+    UPDATE ssh_credentials SET cert_public_key = 'cert line';
+  `);
+  db.close();
+  const { credentials } = await invoke(path);
+  expect(credentials[0].certPublicKey).toBe("cert line");
 });
 
 it("keeps the connection type and port knock sequence", async () => {

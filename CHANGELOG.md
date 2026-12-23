@@ -437,6 +437,7 @@
 - SSH config import keeps the whole chain when a jump host has a jump host of its own
 - Exporting selected hosts no longer loses the selection while the list loads
 - The terminal status bar keeps updating disk use after the first two minutes
+- Database export and import keep a credential's certificate
 
 ### Removed
 

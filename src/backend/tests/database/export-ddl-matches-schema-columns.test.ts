@@ -84,3 +84,13 @@ describe("the encrypted-export ssh_data DDL agrees with its INSERT", () => {
     expect(text).toContain("if (row.encrypted) continue;");
   });
 });
+
+it("exports a credential's certificate", () => {
+  const text = source("src/backend/database/export-routes.ts");
+  const insert = text.match(/INSERT INTO ssh_credentials \(([^)]+)\)/)?.[1];
+  const values = text
+    .slice(text.indexOf("INSERT INTO ssh_credentials"))
+    .match(/VALUES \(([^)]+)\)/)?.[1];
+  expect(insert).toContain("cert_public_key");
+  expect(values?.split("?").length).toBe((insert?.split(",").length ?? 0) + 1);
+});
