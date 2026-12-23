@@ -14,6 +14,9 @@ import { resolveRemoteHostId } from "@/lib/remote-server-api";
 import type { DataResult } from "@/app-api";
 import { liveIntervalMs, useLiveMetrics } from "./live-metrics";
 
+/** The server drops a viewer it has not heard from in two minutes. */
+const HEARTBEAT_MS = 30_000;
+
 /** What the ssh-terminal plugin hands a "terminal.toolbarStatus" component. */
 interface TerminalToolbarStatusProps {
   host: {
@@ -69,6 +72,7 @@ export function useTerminalStatusValue(
     }
     let cancelled = false;
     let stopPolling: (() => void) | undefined;
+    let beat: ReturnType<typeof setInterval> | undefined;
     let viewerSessionId: string | undefined;
     let previous: Sample | null = null;
     // A host on the desktop app's remote server has its own id there.
@@ -126,7 +130,7 @@ export function useTerminalStatusValue(
         const { data } = await api.post<{
           requires_totp?: boolean;
           viewerSessionId?: string;
-        }>(`/metrics/start/${targetId}`);
+        }>(`/metrics/start/${targetId}`, { needs: [] });
         if (cancelled) {
           if (data.viewerSessionId) {
             void api
@@ -142,6 +146,11 @@ export function useTerminalStatusValue(
           return;
         }
         viewerSessionId = data.viewerSessionId;
+        beat = setInterval(() => {
+          void api
+            .post("/metrics/heartbeat", { viewerSessionId, needs: [] })
+            .catch(() => {});
+        }, HEARTBEAT_MS);
         stopPolling = runAdaptivePolling(
           poll,
           {
@@ -161,6 +170,7 @@ export function useTerminalStatusValue(
     return () => {
       cancelled = true;
       stopPolling?.();
+      clearInterval(beat);
       void api
         .post(`/metrics/stop/${targetId}`, { viewerSessionId })
         .catch(() => {});

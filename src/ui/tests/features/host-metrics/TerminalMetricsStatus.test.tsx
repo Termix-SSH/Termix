@@ -96,7 +96,7 @@ describe("TerminalMetricsStatus", () => {
     render(<TerminalMetricsStatus host={{ id: 7 }} isConnected active />);
 
     await waitFor(() => expect(screen.getByText("91%")).toBeInTheDocument());
-    expect(api.post).toHaveBeenCalledWith("/metrics/start/7");
+    expect(api.post).toHaveBeenCalledWith("/metrics/start/7", { needs: [] });
     expect(screen.getByText("12%")).toBeInTheDocument();
     expect(screen.getByText("hostMetrics.cpu")).toBeInTheDocument();
   });
@@ -208,7 +208,9 @@ describe("TerminalMetricsStatus", () => {
     );
 
     await waitFor(() => expect(screen.getByText("33%")).toBeInTheDocument());
-    expect(remote.api.post).toHaveBeenCalledWith("/metrics/start/70");
+    expect(remote.api.post).toHaveBeenCalledWith("/metrics/start/70", {
+      needs: [],
+    });
     expect(api.post).not.toHaveBeenCalled();
   });
 });
@@ -221,7 +223,7 @@ describe("terminal status as data", () => {
     });
     render(<TerminalMetricsStatus hostId={7} isConnected active />);
     await waitFor(() => expect(screen.getByText("50%")).toBeInTheDocument());
-    expect(api.post).toHaveBeenCalledWith("/metrics/start/7");
+    expect(api.post).toHaveBeenCalledWith("/metrics/start/7", { needs: [] });
     expect(screen.getByText("--")).toBeInTheDocument();
   });
 });
