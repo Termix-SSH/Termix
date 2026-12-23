@@ -13,7 +13,7 @@ vi.mock(
   }),
 );
 
-const { MetricsPoller, TOPIC_SNAPSHOT, TOPIC_STATUS } =
+const { MetricsPoller, POLL_TURN_MS, TOPIC_SNAPSHOT, TOPIC_STATUS } =
   await import("../../../features/host-metrics/poller.js");
 const { createMetricsState } =
   await import("../../../features/host-metrics/state.js");
@@ -413,6 +413,30 @@ describe("MetricsPoller", () => {
     await flush();
 
     expect(state.metricsLimiter.limit).toBe(10);
+  });
+
+  it("polls the other hosts while some hang, and a hanging one only once", async () => {
+    vi.useFakeTimers();
+    const hanging = 5;
+    const ids = Array.from({ length: 20 }, (_, index) => index + 1);
+    const polls = new Map<number, number>();
+    collectMetrics.mockImplementation(async (_deps, { id }: MetricsHost) => {
+      polls.set(id, (polls.get(id) ?? 0) + 1);
+      return id <= hanging ? new Promise(() => {}) : sample;
+    });
+    const { poller, timers } = setup(ids);
+    for (const id of ids) poller.registerViewer(id, `v${id}`, "user-1");
+
+    await vi.advanceTimersByTimeAsync(POLL_TURN_MS - 1000);
+    expect(poller.latestSamples()).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(POLL_TURN_MS * hanging);
+    expect(poller.latestSamples()).toHaveLength(ids.length - hanging);
+
+    for (const timer of timers) timer.fn();
+    await vi.advanceTimersByTimeAsync(POLL_TURN_MS);
+    expect(polls.get(1)).toBe(1);
+    expect(polls.get(20)).toBe(2);
+    poller.dispose();
   });
 
   it("drops a pooled connection when a host changes", async () => {

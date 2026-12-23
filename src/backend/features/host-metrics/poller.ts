@@ -28,6 +28,8 @@ const DEFAULT_RETENTION_DAYS = 7;
 const VIEWER_TIMEOUT_MS = 120_000;
 /** The slow update check comes this long after the first quick sample. */
 const UPDATE_CHECK_DELAY_MS = 3000;
+/** A host that hangs lets the next one start after this long. */
+export const POLL_TURN_MS = 10_000;
 
 export const TOPIC_SNAPSHOT = "plugin.host-metrics.snapshot";
 export const TOPIC_STATUS = "plugin.host-metrics.status";
@@ -408,14 +410,7 @@ export class MetricsPoller {
         if (!canStartInitialMetrics(status?.status, this.hasViewers(host.id))) {
           return;
         }
-        if (this.inFlight.has(host.id)) return;
-        this.inFlight.add(host.id);
-        try {
-          await this.state.metricsLimiter.run(() => this.poll(host));
-        } finally {
-          this.inFlight.delete(host.id);
-          this.pollForNeeds(host.id);
-        }
+        await this.pollInTurn(host);
       })
       .catch((error) => {
         this.deps.log.error("Initial metrics polling failed", error, {
@@ -427,20 +422,36 @@ export class MetricsPoller {
   }
 
   private schedulePoll(host: MetricsHost): void {
+    void this.pollInTurn(host);
+  }
+
+  /**
+   * Polls a host once a place is free. Resolves when the poll gives that
+   * place back, which for a hanging host is before it ends.
+   */
+  private async pollInTurn(host: MetricsHost): Promise<void> {
     if (this.inFlight.has(host.id)) return;
     this.inFlight.add(host.id);
-    void this.state.metricsLimiter
-      .run(() => this.poll(host))
-      .catch((error) => {
-        this.deps.log.error("Metrics polling failed", error, {
-          operation: "metrics_poll_unhandled",
-          hostId: host.id,
+    await this.state.metricsLimiter.run(() => {
+      const polling = this.poll(host)
+        .catch((error) => {
+          this.deps.log.error("Metrics polling failed", error, {
+            operation: "metrics_poll_unhandled",
+            hostId: host.id,
+          });
+        })
+        .finally(() => {
+          this.inFlight.delete(host.id);
+          this.pollForNeeds(host.id);
         });
-      })
-      .finally(() => {
-        this.inFlight.delete(host.id);
-        this.pollForNeeds(host.id);
+      return new Promise<void>((resolve) => {
+        const timer = setTimeout(resolve, POLL_TURN_MS);
+        void polling.then(() => {
+          clearTimeout(timer);
+          resolve();
+        });
       });
+    });
   }
 
   private clearSnapshot(hostId: number): void {
