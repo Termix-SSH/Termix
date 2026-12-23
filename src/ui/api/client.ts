@@ -680,12 +680,11 @@ export function handleApiError(error: unknown, operation: string): never {
     } else if (status === 409) {
       apiLogger.warn(`Conflict: ${method} ${url}`, errorContext);
       const edited = code === "EDIT_CONFLICT";
+      const known = edited || code === "LOGIN_CHANGING";
       const apiError = new ApiError(
-        edited
-          ? message
-          : "Conflict. The resource already exists or is in use.",
+        known ? message : "Conflict. The resource already exists or is in use.",
         409,
-        edited ? code : "CONFLICT",
+        known ? code : "CONFLICT",
       );
       // The form needs what the record looks like now.
       if (edited)

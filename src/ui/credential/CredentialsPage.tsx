@@ -27,6 +27,7 @@ import {
   PencilIcon,
   PeopleIcon,
   PlugIcon,
+  ServerIcon,
   SyncIcon,
   TrashIcon,
 } from "@/components/icons";
@@ -88,6 +89,10 @@ const TrashPage = lazyPart(() =>
 );
 const TRASH_PAGE = "trash";
 
+const LoginChangePage = lazyPart(() =>
+  import("./change/LoginChangePage").then((m) => m.LoginChangePage),
+);
+
 declareActionSlot({
   id: "credentials.pages",
   accepts: ["component"],
@@ -129,6 +134,18 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     (item) => item.kind === "component" && item.component,
   );
   const [pageId, setPageId] = useState<string | null>(null);
+  const [loginChange, setLoginChange] = useState<{
+    credentialId?: number;
+    changeId?: string;
+  } | null>(null);
+  // A click on its job brings the change here, also when the tab was open.
+  const jobData = tab?.data;
+  useEffect(() => {
+    if (typeof jobData?.changeId !== "string") return;
+    setEditing(null);
+    setPageId(null);
+    setLoginChange({ changeId: jobData.changeId });
+  }, [jobData]);
   const openPage = pages.find((page) => page.actionId === pageId)?.component;
 
   const reload = useCallback(async () => {
@@ -305,6 +322,14 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
       icon: <SyncIcon />,
       onSelect: () => setTesting(item),
     });
+    if (own) {
+      actions.push({
+        id: "change-on-hosts",
+        label: t("credentials.changeOnHosts"),
+        icon: <ServerIcon />,
+        onSelect: () => setLoginChange({ credentialId: Number(item.id) }),
+      });
+    }
     if (canEdit) {
       actions.push({
         id: "share",
@@ -458,6 +483,16 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
       dim: true,
     },
   ];
+
+  if (loginChange) {
+    return (
+      <LoginChangePage
+        key={loginChange.changeId ?? loginChange.credentialId}
+        {...loginChange}
+        onBack={() => setLoginChange(null)}
+      />
+    );
+  }
 
   if (pageId === KNOWN_HOSTS_PAGE) {
     return <KnownHostsPage onBack={() => setPageId(null)} />;
