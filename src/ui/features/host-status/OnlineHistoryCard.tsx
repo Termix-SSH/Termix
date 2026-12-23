@@ -196,7 +196,8 @@ export function createOnlineHistoryCard(
               ))}
             </dl>
             <div
-              className="flex h-control w-full gap-px"
+              className="flex h-control w-full"
+              style={{ gap: "var(--tmx-line-width)" }}
               role="img"
               aria-label={t("history.barsLabel", { count: days.length })}
             >

@@ -138,7 +138,7 @@ export function CompareView({
     >
       <div className="flex min-w-0 flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="w-48 max-w-full">
+          <div className="w-form-label max-w-full">
             <Select
               aria-label={t("hostMetrics.compare.metric")}
               value={metric}
