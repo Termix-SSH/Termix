@@ -13,10 +13,10 @@
 import type { Duplex } from "node:stream";
 import WebSocket, { createWebSocketStream } from "ws";
 import type {
-  PluginContext,
   PluginSyncHost,
   SyncLinkInfo,
 } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 
 const RELAY_PATH = "/plugin-ws/core/ssh-relay";
 const JWT_PROTOCOL_PREFIX = "termix.jwt.";
@@ -138,7 +138,7 @@ export function createOriginTransport(options: {
 }
 
 export function registerOriginTransport(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   host: PluginSyncHost,
 ): void {
   if (!host.embedded) return;

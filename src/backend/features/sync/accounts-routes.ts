@@ -10,13 +10,11 @@
 import crypto from "crypto";
 import express, { type Request, type Response } from "express";
 import { and, eq } from "drizzle-orm";
-import type {
-  PluginContext,
-  PluginSyncHost,
-} from "../../plugins/sdk/backend.js";
+import type { PluginSyncHost } from "../../plugins/sdk/backend.js";
+import type { FeatureContext, FeatureTable } from "../types.js";
 import type { EngineManager } from "./engines.js";
 
-// Plugin cookies start with tmxp_<id>_, the only ones a plugin process gets.
+// Browsers already hold this name from when Sync was a plugin.
 const RING_COOKIE = "tmxp_sync_accounts";
 const RING_DAYS = 365;
 
@@ -34,11 +32,20 @@ function hostOf(url: string): string {
   }
 }
 
+export interface WebAccountRow {
+  id: number;
+  ringId: string;
+  ownerId: string;
+  username: string;
+  token: string;
+  createdAt: string;
+}
+
 interface AccountsDeps {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   host: PluginSyncHost;
   manager: EngineManager;
-  webTable: any;
+  webTable: FeatureTable<WebAccountRow>;
   log: { error: (message: string, meta?: unknown) => void };
 }
 
@@ -226,8 +233,6 @@ export function createAccountsRouter(
 
   // Same server accounts in a browser.
 
-  const db = () => ctx.db.client<any>();
-
   function cookieOf(req: Request, name: string): string | null {
     const value = (req as Request & { cookies?: Record<string, string> })
       .cookies?.[name];
@@ -245,7 +250,7 @@ export function createAccountsRouter(
     username: string,
     token: string,
   ): Promise<void> {
-    const client = await db();
+    const client = ctx.db.client();
     const sealed = await ctx.secrets.seal(token);
     await client
       .delete(webTable)
@@ -262,7 +267,7 @@ export function createAccountsRouter(
 
   /** The ring's accounts whose sessions still work. */
   async function liveAccounts(ringId: string) {
-    const client = await db();
+    const client = ctx.db.client();
     const rows = await client
       .select()
       .from(webTable)
@@ -442,7 +447,7 @@ export function createAccountsRouter(
         const live = await liveAccounts(ringId);
         const target = live.find(({ row }) => row.ownerId === userId);
         if (target?.sessionId) await host.sessions.revoke(target.sessionId);
-        const client = await db();
+        const client = ctx.db.client();
         await client
           .delete(webTable)
           .where(

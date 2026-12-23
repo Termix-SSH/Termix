@@ -30,6 +30,7 @@ import { EngineManager } from "../../../features/sync/engines.js";
 import { createClientRouter } from "../../../features/sync/client-routes.js";
 import { createSyncDb } from "./sync-db.js";
 import { DESKTOP_USER, SERVER_USER, Side, createHost } from "./fake-host.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
 const manifest = manifestJson as unknown as PluginManifest;
 
@@ -170,6 +171,7 @@ async function newServer() {
     `INSERT INTO users (id, username) VALUES ('${SERVER_USER}', 'compat')`,
   );
   const mock = createMockCtx({
+    pluginId: "sync",
     db: db.database,
     manifest,
     capabilities: manifest.capabilities,
@@ -177,7 +179,7 @@ async function newServer() {
   });
   let handle: Handle | null = null;
   const ctx = {
-    ...mock.ctx,
+    ...(await featureContextOf(mock)),
     sync: {
       ...mock.ctx.sync,
       provide: (provider: { handle: Handle }) => {

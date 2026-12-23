@@ -6,6 +6,7 @@ import { createMockCtx } from "../../../plugins/sdk/testing.js";
 import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as manifestJson } from "../../../features/sync/manifest.js";
 import { activate } from "../../../features/sync/activate.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
 const manifest = manifestJson as unknown as PluginManifest;
 
@@ -13,10 +14,11 @@ const passThrough = () => (_req: unknown, _res: unknown, next: () => void) =>
   next();
 
 describe("sync activate", () => {
-  it("starts in a plugin process with every provider it registers", async () => {
+  it("starts with every provider it registers", async () => {
     const db = await createSyncDb();
     const mock = createMockCtx({
       sandbox: true,
+      pluginId: "sync",
       db: db.database,
       manifest,
       capabilities: manifest.capabilities,
@@ -31,7 +33,7 @@ describe("sync activate", () => {
         desktop: { deviceName: () => "here" } as never,
       },
     });
-    await activate(mock.ctx);
+    await activate(await featureContextOf(mock));
     expect(mock.hostLockProviders).toHaveLength(1);
     expect(mock.hostLockProviders[0].lockedHosts?.()).toEqual([]);
   });
@@ -42,6 +44,7 @@ type Handle = (req: unknown, res: unknown, next: () => void) => unknown;
 async function startServer(pluginWasOff: boolean) {
   const db = await createSyncDb();
   const mock = createMockCtx({
+    pluginId: "sync",
     db: db.database,
     manifest,
     capabilities: manifest.capabilities,
@@ -55,7 +58,7 @@ async function startServer(pluginWasOff: boolean) {
   });
   let handle: Handle | null = null;
   const ctx = {
-    ...mock.ctx,
+    ...(await featureContextOf(mock)),
     sync: {
       ...mock.ctx.sync,
       provide: (provider: { handle: Handle }) => {

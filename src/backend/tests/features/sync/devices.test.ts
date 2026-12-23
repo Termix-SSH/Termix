@@ -6,6 +6,7 @@ import {
   type DeviceStore,
 } from "../../../features/sync/devices.js";
 import { devices } from "../../../features/sync/tables.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
 let db: TestDb;
 let store: DeviceStore;
@@ -21,7 +22,8 @@ beforeEach(async () => {
     capabilities: ["db:own"],
     db: db.database,
   });
-  store = createDeviceStore(mock.ctx, await mock.ctx.db.define(devices));
+  const ctx = await featureContextOf(mock);
+  store = createDeviceStore(ctx, ctx.db.define(devices));
 });
 
 afterEach(async () => {
