@@ -72,16 +72,24 @@ const manualChunkGroups: Record<string, string[]> = {
  * own ones import, so React must be claimed first or it lands in codemirror
  * and the login page downloads the editor.
  */
-const chunkGroups = Object.entries(manualChunkGroups).map(
-  ([name, packages], index, all) => ({
+const chunkGroups = [
+  ...Object.entries(manualChunkGroups).map(([name, packages], index, all) => ({
     name,
     priority: all.length - index,
     test: (id: string) => {
       const normalized = id.replaceAll("\\", "/");
       return packages.some((p) => normalized.includes(`/node_modules/${p}/`));
     },
-  }),
-);
+  })),
+  // Shared icons in one file. One file each costs more to download than the
+  // icons do.
+  {
+    name: "icons",
+    priority: 0,
+    test: /[\\/]octicons-react[\\/]dist[\\/]icons[\\/]/,
+    minShareCount: 2,
+  },
+];
 
 /**
  * The desktop loads index.html from file://, where a header can't be set, so
