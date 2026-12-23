@@ -123,7 +123,8 @@ class Fitting {
 
   row(row: RowValue[]): RowValue[] {
     for (const { name, at } of this.dropped) {
-      if (row[at] !== null) this.lost.set(name, (this.lost.get(name) ?? 0) + 1);
+      // Off, zero and empty say nothing in a column nobody reads any more.
+      if (row[at]) this.lost.set(name, (this.lost.get(name) ?? 0) + 1);
     }
     const fitted = this.from.map((at, i) => {
       if (!this.convert) return row[at];

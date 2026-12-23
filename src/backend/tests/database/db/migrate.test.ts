@@ -1,3 +1,4 @@
+import os from "node:os";
 import fs from "fs";
 import path from "path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -62,6 +63,13 @@ describe("migrationsFolder", () => {
       path.resolve(process.cwd(), "drizzle", "mysql"),
     );
   });
+  it("finds them when started from another folder", () => {
+    const here = migrationsFolder("mysql", {});
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(os.tmpdir());
+    expect(migrationsFolder("mysql", {})).toBe(here);
+    cwd.mockRestore();
+  });
+
 });
 
 describe("runRemoteMigrations", () => {

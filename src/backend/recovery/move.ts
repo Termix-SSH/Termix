@@ -8,6 +8,7 @@ import {
   resolveDatabaseDialect,
   type DatabaseDialect,
 } from "../database/db/dialect.js";
+import { setGlobalLogLevel } from "../logging/logger.js";
 import { isEmbeddedBackend } from "../http/embedded-host.js";
 import {
   moveDatabase,
@@ -174,6 +175,7 @@ export async function runMove(
       return 1;
     }
     loadSettings(dataDir);
+    if (!process.env.LOG_LEVEL) setGlobalLogLevel("warn");
     const from = resolveDatabaseDialect();
 
     console.log("Checking that Termix is stopped");
