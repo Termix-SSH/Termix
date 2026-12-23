@@ -37,6 +37,15 @@ describe("withLiveStatus", () => {
     expect(live.online).toBe(false);
   });
 
+  it("copies a host whose saved status is dropped by checks being off", () => {
+    const [live] = withLiveHostStatus(
+      [host(1, { statusCheckEnabled: false, status: "unknown" })],
+      getStatus,
+    );
+    expect(live).toMatchObject({ id: "1", online: false });
+    expect(live.status).toBeUndefined();
+  });
+
   it("keeps the same object when nothing changed", () => {
     const same = host(1, { status: "online", online: true });
     expect(withLiveHostStatus([same], getStatus)[0]).toBe(same);

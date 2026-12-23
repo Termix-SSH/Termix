@@ -25,7 +25,7 @@ export function withLiveStatus(
       if (host.status === status) return host;
       // Same source host and status gives the same object, so memo rows skip.
       const kept = withStatus.get(host);
-      if (kept?.status === status) return kept;
+      if (kept && kept.status === status) return kept;
       const next = { ...host, status, online: status === "online" };
       withStatus.set(host, next);
       return next;
