@@ -55,8 +55,14 @@ function Write-Keys($lines) {
     $temp = Join-Path $dir ".termix-keys.$PID"
     [IO.File]::WriteAllText($temp, (@($lines | ForEach-Object { "$_\`n" }) -join ''), (New-Object Text.UTF8Encoding($false)))
     if ([IO.File]::Exists($file)) {
-      # Replace keeps the file's own access list.
+      $was = [IO.File]::GetAccessControl($file, 'Access').GetSecurityDescriptorSddlForm('Access')
       [IO.File]::Replace($temp, $file, [NullString]::Value)
+      # Replace keeps who may read it, but writes inherited rights down as the file's own.
+      try {
+        $acl = New-Object Security.AccessControl.FileSecurity
+        $acl.SetSecurityDescriptorSddlForm($was, 'Access')
+        [IO.File]::SetAccessControl($file, $acl)
+      } catch {}
     } else {
       if ($shared) { & icacls.exe $temp /inheritance:r /grant '*S-1-5-32-544:F' /grant '*S-1-5-18:F' | Out-Null }
       [IO.File]::Move($temp, $file)

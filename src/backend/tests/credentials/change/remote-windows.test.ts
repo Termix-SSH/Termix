@@ -106,7 +106,13 @@ describe.runIf(wanted).each([
     const remote = await RemoteLogin.open(session.client, null);
     await remote.addKey(old, first);
     expect(await works(user, old)).toBe("yes");
-    const before = shell(`[IO.File]::GetAccessControl('${file}').Sddl`);
+    const rights = () =>
+      // AI only notes that Windows worked out the inherited ones.
+      shell(`[IO.File]::GetAccessControl('${file}').Sddl`).replace(
+        /D:(P?)AI/,
+        "D:$1",
+      );
+    const before = rights();
     await remote.addKey(next, old);
     await remote.addKey(next, old);
     expect(await works(user, next)).toBe("yes");
@@ -114,7 +120,7 @@ describe.runIf(wanted).each([
     expect(await remote.dropKey(old, next)).toBe(false);
     expect(await works(user, next)).toBe("yes");
     expect(await works(user, old)).toBe("refused");
-    expect(shell(`[IO.File]::GetAccessControl('${file}').Sddl`)).toBe(before);
+    expect(rights()).toBe(before);
     expect(shell(`[IO.File]::ReadAllText('${file}')`).trim()).toBe(
       `${next.publicKey} termix`,
     );
