@@ -1,3 +1,4 @@
+import { updateText } from "../update-text";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -53,6 +54,7 @@ export function StatusCard({
   const tone: StatusTone = keyChanged
     ? "warn"
     : (STATUS_TONES[status ?? ""] ?? "idle");
+  const updates = updateText(t, sample?.updates);
   const stats = [
     {
       key: "status",
@@ -80,6 +82,11 @@ export function StatusCard({
       key: "kernel",
       label: t("hostsPage.kernel"),
       value: sample.system.kernel,
+    },
+    updates && {
+      key: "updates",
+      label: t("hostsPage.updates"),
+      value: updates,
     },
   ].filter((stat): stat is Exclude<typeof stat, false | null | undefined> =>
     Boolean(stat),

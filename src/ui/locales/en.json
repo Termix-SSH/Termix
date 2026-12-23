@@ -1,5 +1,17 @@
 {
   "hostsPage": {
+    "updates": "Updates",
+    "upToDate": "Up to date",
+    "updatesWaiting_one": "{{count}} waiting",
+    "updatesWaiting_other": "{{count}} waiting",
+    "securityUpdates_one": "{{count}} for security",
+    "securityUpdates_other": "{{count}} for security",
+    "restartNeeded": "Restart needed",
+    "only": {
+      "updates": "Only hosts with updates waiting",
+      "restart": "Only hosts that need a restart",
+      "hint": "Hosts that are online are checked every few hours. New results show up here as they come in."
+    },
     "emptyHint": "Add a host or import a file, including ~/.ssh/config.",
     "linkServer": "Link another server",
     "shareSelected": "Share {{count}} hosts",
@@ -7143,6 +7155,7 @@
         "totpFailed": "TOTP verification failed",
         "incorrectPassphrase": "Incorrect passphrase. Please try again.",
         "noHostSelected": "No host selected",
+        "inodes": "Inodes used",
         "systemInfo": "System information",
         "hostname": "Hostname",
         "operatingSystem": "Operating system",
@@ -7313,6 +7326,10 @@
           "healthInterval": "Check every (minutes)",
           "healthSaved": "Health checks saved",
           "healthMissingFields": "Each check needs a name and a target or command",
+          "healthDisk": "Disk",
+          "healthPath": "Path, like / or /var",
+          "healthSpace": "Space used",
+          "healthDiskHint": "Fails when the disk holding this path reaches the limit, in percent",
           "healthScript": "Script",
           "healthCommand": "Command to run on the host",
           "healthKindStatus": "Pass on exit code 0",

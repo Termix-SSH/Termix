@@ -63,6 +63,8 @@ import {
 } from "./live-metrics";
 
 const HISTORY_LEN = 30;
+/** About how long the host takes to answer for a card that was just added. */
+const NEW_CARD_READ_MS = 3000;
 /** How long a live GPU reading keeps the slow poll out of the GPU sparklines. */
 const LIVE_GPU_FRESH_MS = 10_000;
 
@@ -187,6 +189,13 @@ function HostMetricsInner({
       ),
     [effectiveLayout.slots, pluginManagerDefs],
   );
+  // Only what the cards show is read from the host.
+  const needsKey = visibleSlots
+    .map((slot) => slot.id)
+    .sort()
+    .join(",");
+  const needsRef = React.useRef<string[]>([]);
+  needsRef.current = needsKey ? needsKey.split(",") : [];
   // A stable object, so a metrics poll does not cancel a drag in progress.
   const gridLayout = React.useMemo(
     () => ({ ...effectiveLayout, slots: visibleSlots }),
@@ -287,10 +296,28 @@ function HostMetricsInner({
   React.useEffect(() => {
     if (!viewerSessionId || !isActuallyVisible) return;
     const interval = setInterval(() => {
-      metricsApi.heartbeat(viewerSessionId).catch(() => {});
+      metricsApi.heartbeat(viewerSessionId, needsRef.current).catch(() => {});
     }, 30000);
     return () => clearInterval(interval);
   }, [viewerSessionId, isActuallyVisible]);
+
+  // A card was added: ask the host for it now, not at the next poll.
+  const sentNeedsRef = React.useRef(needsKey);
+  React.useEffect(() => {
+    if (!viewerSessionId || !hostId || sentNeedsRef.current === needsKey)
+      return;
+    sentNeedsRef.current = needsKey;
+    metricsApi.heartbeat(viewerSessionId, needsRef.current).catch(() => {});
+    const timer = setTimeout(() => {
+      metricsApi
+        .getMetrics(hostId)
+        .then((data) => {
+          if (data) setMetrics(data);
+        })
+        .catch(() => {});
+    }, NEW_CARD_READ_MS);
+    return () => clearTimeout(timer);
+  }, [viewerSessionId, hostId, needsKey, metricsApi]);
 
   React.useEffect(() => {
     if (hostConfig?.id !== currentHostConfig?.id) {
@@ -349,7 +376,11 @@ function HostMetricsInner({
   const handleTOTPSubmit = async (totpCode: string) => {
     if (!totpSessionId || !currentHostConfig) return;
     try {
-      const result = await metricsApi.submitTotp(totpSessionId, totpCode);
+      const result = await metricsApi.submitTotp(
+        totpSessionId,
+        totpCode,
+        needsRef.current,
+      );
       if (result.success) {
         setTotpRequired(false);
         setTotpSessionId(null);
@@ -420,10 +451,11 @@ function HostMetricsInner({
         stage: "stats_connecting",
         message: `Connecting to ${currentHostConfig.username}@${currentHostConfig.ip}:${currentHostConfig.port}`,
       });
-      const result = await metricsApi.startMetrics(
-        currentHostConfig.id,
-        keyPasswordRef.current,
-      );
+      sentNeedsRef.current = needsRef.current.join(",");
+      const result = await metricsApi.startMetrics(currentHostConfig.id, {
+        keyPassword: keyPasswordRef.current,
+        needs: needsRef.current,
+      });
       result?.connectionLogs?.forEach((log) =>
         addLog(log as ConnectionLogPayload),
       );

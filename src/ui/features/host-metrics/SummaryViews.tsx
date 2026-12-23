@@ -25,6 +25,8 @@ const MAX_ROW_CHECKS = 3;
 /** The widget fields the live sample can refresh; the rest keep the regular value. */
 const LIVE_METRICS = ["cpu", "memory", "network", "processes"];
 
+const PROCESSES = ["processes"];
+
 type MetricKey =
   "cpu" | "memory" | "disk" | "uptime" | "system" | "network" | "processes";
 
@@ -171,6 +173,7 @@ export function createHomepageValue(store: MetricsSummaryStore) {
       store,
       allowed ? hostId : null,
       online && shown.some((m) => LIVE_METRICS.includes(m)),
+      shown.includes("processes") ? PROCESSES : undefined,
     );
     if (!allowed || shown.length === 0) return null;
     if (!metrics) {

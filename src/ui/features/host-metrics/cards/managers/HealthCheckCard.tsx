@@ -21,16 +21,17 @@ import { fieldClass, fieldHeightClass } from "@/components/control-styles";
 import { cn } from "@/lib/utils";
 import { kit } from "@/components/kit-looks";
 type ScriptKind = "status" | "number" | "text";
+type DiskKind = "space" | "inodes";
 
 interface HealthCheck {
   id: string;
   name: string;
-  type: "tcp" | "http" | "script";
+  type: "tcp" | "http" | "script" | "disk";
   target: string;
   port?: number;
   path?: string;
   command?: string;
-  kind?: ScriptKind;
+  kind?: ScriptKind | DiskKind;
   unit?: string;
   warn?: number | null;
   crit?: number | null;
@@ -68,10 +69,25 @@ function checkSummary(check: HealthCheck): string {
   return check.target;
 }
 
+/** Changing the type keeps only what the new one uses. */
+function typePatch(
+  check: HealthCheck,
+  type: HealthCheck["type"],
+): Partial<HealthCheck> {
+  const target = check.type === "disk" ? "" : check.target;
+  if (type === "script") return { type, target, kind: "status" };
+  if (type === "disk")
+    return { type, target: "/", kind: "inodes", warn: 80, crit: 90 };
+  return { type, target, kind: undefined };
+}
+
+const hasDetail = (check: HealthCheck) =>
+  check.type === "script" || check.type === "disk";
+
 /** The numbers to chart for a check: latency, or a script's value. */
 function chartValues(check: HealthCheck, rows: HistoryRow[]): number[] {
-  if (check.type !== "script") return rows.map((h) => h.latencyMs ?? 0);
-  if (check.kind !== "number") return [];
+  if (!hasDetail(check)) return rows.map((h) => h.latencyMs ?? 0);
+  if (check.type === "script" && check.kind !== "number") return [];
   return rows
     .map((h) => Number.parseFloat(h.detail ?? ""))
     .filter((v) => Number.isFinite(v));
@@ -91,6 +107,33 @@ function newCheck(): HealthCheck {
     target: "",
     port: 80,
   };
+}
+
+/** Where a value starts to warn and to fail. */
+function LimitFields({
+  check,
+  onChange,
+}: {
+  check: HealthCheck;
+  onChange: (id: string, patch: Partial<HealthCheck>) => void;
+}) {
+  const { t } = useTranslation();
+  return (["warn", "crit"] as const).map((field) => (
+    <input
+      key={field}
+      type="number"
+      value={check[field] ?? ""}
+      onChange={(e) =>
+        onChange(check.id, { [field]: optionalNumber(e.target.value) })
+      }
+      placeholder={t(
+        field === "warn"
+          ? "hostMetrics.managers.healthWarn"
+          : "hostMetrics.managers.healthCrit",
+      )}
+      className={`${inputClass} w-short-field`}
+    />
+  ));
 }
 
 export function HealthCheckCard({ hostId }: { hostId: number | null }) {
@@ -257,18 +300,16 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                   value={c.type}
                   onChange={(e) => {
                     const type = e.target.value as HealthCheck["type"];
-                    updateDraft(
-                      c.id,
-                      type === "script"
-                        ? { type, kind: c.kind ?? "status" }
-                        : { type },
-                    );
+                    updateDraft(c.id, typePatch(c, type));
                   }}
                 >
                   <option value="tcp">TCP</option>
                   <option value="http">HTTP</option>
                   <option value="script">
                     {t("hostMetrics.managers.healthScript")}
+                  </option>
+                  <option value="disk">
+                    {t("hostMetrics.managers.healthDisk")}
                   </option>
                 </Select>
                 <button
@@ -323,28 +364,7 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                           placeholder={t("hostMetrics.managers.healthUnit")}
                           className={`${inputClass} w-touch`}
                         />
-                        <input
-                          type="number"
-                          value={c.warn ?? ""}
-                          onChange={(e) =>
-                            updateDraft(c.id, {
-                              warn: optionalNumber(e.target.value),
-                            })
-                          }
-                          placeholder={t("hostMetrics.managers.healthWarn")}
-                          className={`${inputClass} w-short-field`}
-                        />
-                        <input
-                          type="number"
-                          value={c.crit ?? ""}
-                          onChange={(e) =>
-                            updateDraft(c.id, {
-                              crit: optionalNumber(e.target.value),
-                            })
-                          }
-                          placeholder={t("hostMetrics.managers.healthCrit")}
-                          className={`${inputClass} w-short-field`}
-                        />
+                        <LimitFields check={c} onChange={updateDraft} />
                         <label className="flex items-center gap-1 text-small text-fg-dim">
                           <input
                             type="checkbox"
@@ -362,6 +382,34 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                     {t(
                       `hostMetrics.managers.healthKindHint.${c.kind ?? "status"}`,
                     )}
+                  </span>
+                </div>
+              ) : c.type === "disk" ? (
+                <div className="flex flex-col gap-1">
+                  <div className="flex flex-wrap items-center gap-1">
+                    <input
+                      value={c.target}
+                      onChange={(e) =>
+                        updateDraft(c.id, { target: e.target.value })
+                      }
+                      placeholder={t("hostMetrics.managers.healthPath")}
+                      className={cn(fieldClass, "h-control flex-1 font-mono")}
+                    />
+                    <Select
+                      value={c.kind}
+                      onChange={(e) =>
+                        updateDraft(c.id, { kind: e.target.value as DiskKind })
+                      }
+                    >
+                      <option value="space">
+                        {t("hostMetrics.managers.healthSpace")}
+                      </option>
+                      <option value="inodes">{t("hostMetrics.inodes")}</option>
+                    </Select>
+                    <LimitFields check={c} onChange={updateDraft} />
+                  </div>
+                  <span className="text-small text-fg-dim">
+                    {t("hostMetrics.managers.healthDiskHint")}
                   </span>
                 </div>
               ) : (
@@ -465,12 +513,12 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
                       className={
                         level === "warn"
                           ? "text-warn"
-                          : level === "crit" && check.type === "script"
+                          : level === "crit" && hasDetail(check)
                             ? "text-error"
                             : undefined
                       }
                     >
-                      {check.type === "script"
+                      {hasDetail(check)
                         ? (result?.detail ?? "-")
                         : result?.latencyMs != null
                           ? `${result.latencyMs}ms`

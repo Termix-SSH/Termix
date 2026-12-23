@@ -22,6 +22,8 @@ export interface OverviewEvent {
   at: string;
 }
 
+/** The status card has a line for these. */
+const NEEDS = ["updates"];
 const READ_TRIES = 12;
 const READ_RETRY_MS = 5000;
 
@@ -30,7 +32,7 @@ export function useOverviewSample(
   id: number,
   isVisible = true,
 ): ServerMetrics | null {
-  const live = useHostStats(isVisible ? id : null);
+  const live = useHostStats(isVisible ? id : null, NEEDS);
   const [read, setRead] = useState(() => cachedHostStats(id));
   const mayRead = usePermissions().has("host-metrics.use");
   useEffect(() => {
@@ -64,6 +66,7 @@ export function useOverviewSample(
     ...live,
     system: live.system ?? read.system,
     uptime: live.uptime ?? read.uptime,
+    updates: live.updates ?? read.updates,
   };
 }
 

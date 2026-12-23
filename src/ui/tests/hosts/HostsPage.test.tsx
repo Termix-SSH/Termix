@@ -103,6 +103,25 @@ vi.mock("@/hosts/sources/SourcesView", () => ({
   ),
 }));
 
+vi.mock("@/hosts/HostUpdateWatch", () => ({
+  HostUpdateWatch: (props: {
+    onChange: (updates: Map<number, object>) => void;
+  }) => (
+    <button
+      onClick={() =>
+        props.onChange(
+          new Map([
+            [1, { pending: 3, rebootNeeded: false }],
+            [2, { pending: 0, rebootNeeded: true }],
+          ]),
+        )
+      }
+    >
+      updates arrive
+    </button>
+  ),
+}));
+
 import { HostsPage } from "@/hosts/HostsPage";
 import { requestSources } from "@/hosts/page-requests";
 import { filterHosts, statSort } from "@/hosts/host-columns";
@@ -327,6 +346,22 @@ describe("HostsPage", () => {
     render(<HostsPage />);
     expect(screen.getAllByText("odd")).toHaveLength(2);
     expect(screen.queryByText("hostsPage.tags")).toBeNull();
+  });
+
+  it("can show only hosts with updates or a restart waiting", async () => {
+    m.list = [host(1), host(2), host(3)];
+    render(<HostsPage />);
+    openMenu("hostsPage.view");
+    fireEvent.click(await screen.findByText("hostsPage.only.updates"));
+    fireEvent.click(await screen.findByText("updates arrive"));
+    expect(screen.getByText("host001")).toBeTruthy();
+    expect(screen.queryByText("host002")).toBeNull();
+
+    openMenu("hostsPage.view");
+    fireEvent.click(await screen.findByText("hostsPage.only.restart"));
+    expect(screen.queryByText("host001")).toBeNull();
+    expect(screen.getByText("host002")).toBeTruthy();
+    expect(screen.queryByText("host003")).toBeNull();
   });
 
   it("sorts stat columns by the cached sample only", () => {

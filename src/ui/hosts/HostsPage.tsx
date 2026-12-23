@@ -56,6 +56,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { canDeleteHost, canShareHost } from "@/hosts/editor/host-permissions";
 import { useHostPolicy } from "@/hosts/use-host-policy";
 import type { Host } from "@/types/ui-types";
+import type { UpdateStatus } from "../../types/host-metrics/metrics";
 import { cn } from "@/lib/utils";
 import { clearShareRequest, useShareRequest } from "./page-requests";
 import {
@@ -66,6 +67,9 @@ import {
 
 const SourcesView = lazyPart(() =>
   import("./sources/SourcesView").then((m) => m.SourcesView),
+);
+const HostUpdateWatch = lazyPart(() =>
+  import("./HostUpdateWatch").then((m) => m.HostUpdateWatch),
 );
 const HostShareModal = lazyPart(() =>
   import("@/hosts/HostShareModal").then((m) => m.HostShareModal),
@@ -180,10 +184,19 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
       ),
     [],
   );
-  const rows = useMemo(
-    () => filterHosts(hosts.list, query),
-    [hosts.list, query],
+  const [attention, setAttention] = useState<"updates" | "restart" | null>(
+    null,
   );
+  const [updates, setUpdates] = useState(new Map<number, UpdateStatus>());
+  const rows = useMemo(() => {
+    const found = filterHosts(hosts.list, query);
+    if (!attention) return found;
+    return found.filter((host) => {
+      const status = updates.get(Number(host.id));
+      return attention === "updates" ? !!status?.pending : status?.rebootNeeded;
+    });
+  }, [hosts.list, query, attention, updates]);
+  const filtered = !!query || !!attention;
   const chosen = rows.filter((h) => selected.has(h.id));
   const confirm = useConfirm();
   const [change, setChange] = useState<{
@@ -463,6 +476,16 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
               >
                 {t("hostsPage.group")}
               </DropdownMenuCheckboxItem>
+              {has("host-metrics.use") &&
+                (["updates", "restart"] as const).map((id) => (
+                  <DropdownMenuCheckboxItem
+                    key={id}
+                    checked={attention === id}
+                    onCheckedChange={(v) => setAttention(v ? id : null)}
+                  >
+                    {t(`hostsPage.only.${id}`)}
+                  </DropdownMenuCheckboxItem>
+                ))}
               {!mobile &&
                 columns.slice(1).map((c) => (
                   <DropdownMenuCheckboxItem
@@ -543,10 +566,16 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
           ) : (
             <EmptyState
               icon={ServerIcon}
-              title={t(query ? "hostsPage.noMatch" : "hostsPage.empty")}
-              hint={query ? undefined : t("hostsPage.emptyHint")}
+              title={t(filtered ? "hostsPage.noMatch" : "hostsPage.empty")}
+              hint={
+                attention
+                  ? t("hostsPage.only.hint")
+                  : filtered
+                    ? undefined
+                    : t("hostsPage.emptyHint")
+              }
               action={
-                !query &&
+                !filtered &&
                 policy.manualCreate && (
                   <AddButton label={t("hosts.addHost")} onClick={addHost} />
                 )
@@ -572,6 +601,9 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
           onDuplicate={() => void duplicateHost(menu.host, t)}
           onDelete={() => void remove([menu.host])}
         />
+      )}
+      {attention && isVisible && (
+        <HostUpdateWatch hosts={hosts.list} onChange={setUpdates} />
       )}
       <ComponentSlot slotId="hosts.view" />
       {share && (

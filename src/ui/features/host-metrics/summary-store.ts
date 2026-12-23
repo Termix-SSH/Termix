@@ -39,6 +39,8 @@ interface Entry {
   viewerSessionId?: string;
   data: ServerMetrics | null;
   listeners: Set<() => void>;
+  /** What each watcher shows besides the basic numbers. */
+  needs: Array<readonly string[]>;
 }
 
 /**
@@ -69,15 +71,16 @@ export function createMetricsSummaryStore(api: HostMetricsApi) {
     const entry = entries.get(hostId);
     if (!entry) return false;
     const before = changeKey(entry.data);
+    const needs = [...new Set(entry.needs.flat())];
     try {
       if (
         entry.viewerSessionId &&
-        !(await api.heartbeat(entry.viewerSessionId))
+        !(await api.heartbeat(entry.viewerSessionId, needs))
       ) {
         entry.viewerSessionId = undefined;
       }
       if (!entry.viewerSessionId) {
-        const registered = await api.registerViewer(hostId);
+        const registered = await api.registerViewer(hostId, needs);
         if (entries.get(hostId) !== entry) {
           if (registered.viewerSessionId)
             await api.unregisterViewer(hostId, registered.viewerSessionId);
@@ -130,23 +133,33 @@ export function createMetricsSummaryStore(api: HostMetricsApi) {
   }
 
   return {
-    watch(hostId: number, listener: () => void): () => void {
-      let entry = entries.get(hostId);
-      if (!entry) {
-        entry = { refs: 0, data: null, listeners: new Set() };
-        entries.set(hostId, entry);
-        void schedule(hostId);
-      }
+    watch(
+      hostId: number,
+      listener: () => void,
+      needs: readonly string[] = [],
+    ): () => void {
+      const entry: Entry = entries.get(hostId) ?? {
+        refs: 0,
+        data: null,
+        listeners: new Set(),
+        needs: [],
+      };
+      const known = entry.needs.flat();
+      const read =
+        !entries.has(hostId) || needs.some((n) => !known.includes(n));
+      entries.set(hostId, entry);
       entry.refs++;
       entry.listeners.add(listener);
+      entry.needs.push(needs);
+      if (read) void schedule(hostId);
       stopPolling ??= runAdaptivePolling(tick, REFRESH_POLICY, {
         runImmediately: false,
       });
-      const held = entry;
       return () => {
-        held.listeners.delete(listener);
-        held.refs--;
-        if (held.refs <= 0) release(hostId, held);
+        entry.listeners.delete(listener);
+        entry.needs.splice(entry.needs.indexOf(needs), 1);
+        entry.refs--;
+        if (entry.refs <= 0) release(hostId, entry);
       };
     },
 
@@ -182,12 +195,14 @@ export function useMetricsSummary(
   hostId: number | null | undefined,
   /** False when nothing shown needs live values (offline host, slow-only fields). */
   wantLive = true,
+  /** Card ids shown besides the basic numbers, the same array every render. */
+  needs?: readonly string[],
 ): ServerMetrics | null {
   // Stable per host, or every render would drop and re-add the viewer.
   const subscribe = useCallback(
     (onChange: () => void) =>
-      hostId ? store.watch(hostId, onChange) : () => {},
-    [store, hostId],
+      hostId ? store.watch(hostId, onChange, needs) : () => {},
+    [store, hostId, needs],
   );
   const slow = useSyncExternalStore(
     subscribe,
