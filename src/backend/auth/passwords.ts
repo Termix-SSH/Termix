@@ -19,17 +19,19 @@ const HASH_BYTES = 32;
 const MAX_AT_ONCE = 2;
 const MAX_WAITING = 100;
 
+const BUSY = "The server is busy. Try again in a moment.";
+
 /** The server has too many password checks waiting. Try again soon. */
 export class PasswordBusyError extends Error {
   constructor() {
-    super("The server is busy. Try again in a moment.");
+    super(BUSY);
   }
 }
 
 /** Answers 503 when the hashing queue was full. False for any other error. */
 export function answerIfBusy(res: Response, error: unknown): boolean {
   if (!(error instanceof PasswordBusyError)) return false;
-  res.status(503).json({ error: error.message, code: "SERVER_BUSY" });
+  res.status(503).json({ error: BUSY, code: "SERVER_BUSY" });
   return true;
 }
 
