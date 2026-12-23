@@ -1,6 +1,7 @@
 import React from "react";
 import {
   DownloadIcon,
+  HistoryIcon,
   MoveToBottomIcon,
   PauseIcon,
   PlayIcon,
@@ -33,6 +34,10 @@ import { StackEvents, type StackEvent } from "./StackEvents";
 import { StackLogs } from "./StackLogs";
 import { StackServices } from "./StackServices";
 import { StackStateBadge } from "./StackStateBadge";
+
+const HistoryView = React.lazy(() =>
+  import("./HistoryView").then((module) => ({ default: module.HistoryView })),
+);
 
 type DetailTab =
   "overview" | "compose" | "env" | "logs" | "terminal" | "events";
@@ -90,6 +95,7 @@ export function StackDetail({
   const [logService, setLogService] = React.useState("");
   const [terminalService, setTerminalService] = React.useState("");
   const [missing, setMissing] = React.useState(false);
+  const [showHistory, setShowHistory] = React.useState(false);
 
   const dirtyRef = React.useRef(false);
   const dirty = compose !== savedCompose || env !== savedEnv;
@@ -144,6 +150,7 @@ export function StackDetail({
     setEvents([]);
     servicesRef.current = null;
     setMissing(false);
+    setShowHistory(false);
     setTab("overview");
     void load(true);
   }, [load]);
@@ -244,6 +251,31 @@ export function StackDetail({
     else await load(false);
   };
 
+  /** Shows the file that was put back, then offers to deploy it. */
+  const restored = async (kind: "compose" | "env") => {
+    try {
+      const next = await docker.getStack(sessionId, name);
+      setData(next);
+      if (kind === "compose") {
+        setCompose(next.compose ?? "");
+        setSavedCompose(next.compose ?? "");
+        setValidation(null);
+      } else {
+        setEnv(next.env ?? "");
+        setSavedEnv(next.env ?? "");
+      }
+    } catch (error) {
+      toast.error(getErrorMessage(error, t("docker.stacks.loadFailed")));
+      return;
+    }
+    const deploy = await confirm({
+      title: t("docker.stacks.history.deployNow", { name }),
+      confirmLabel: t("docker.stacks.deploy"),
+      cancelLabel: t("docker.stacks.history.later"),
+    });
+    if (deploy) await run("deploy");
+  };
+
   const validate = async () => {
     setBusy("validate");
     try {
@@ -260,6 +292,20 @@ export function StackDetail({
       <SubPage onBack={onBack} title={t("docker.stacks.notFound")}>
         {null}
       </SubPage>
+    );
+  }
+
+  if (showHistory && data) {
+    return (
+      <React.Suspense fallback={<LoadingState />}>
+        <HistoryView
+          sessionId={sessionId}
+          name={name}
+          composeFile={data.composeFile || "compose.yaml"}
+          onBack={() => setShowHistory(false)}
+          onRestored={(kind) => void restored(kind)}
+        />
+      </React.Suspense>
     );
   }
 
@@ -363,6 +409,12 @@ export function StackDetail({
   );
 
   const editing = tab === "compose" || tab === "env";
+  const historyButton = (
+    <Button onClick={() => setShowHistory(true)}>
+      <HistoryIcon />
+      {t("docker.stacks.history.open")}
+    </Button>
+  );
 
   return (
     <SubPage
@@ -408,13 +460,16 @@ export function StackDetail({
             <>
               <ActionRow
                 end={
-                  <Button
-                    disabled={isBusy}
-                    busy={busy === "validate"}
-                    onClick={() => void validate()}
-                  >
-                    {t("docker.stacks.validate")}
-                  </Button>
+                  <>
+                    {historyButton}
+                    <Button
+                      disabled={isBusy}
+                      busy={busy === "validate"}
+                      onClick={() => void validate()}
+                    >
+                      {t("docker.stacks.validate")}
+                    </Button>
+                  </>
                 }
               >
                 {data.composeFile && (
@@ -451,7 +506,7 @@ export function StackDetail({
               )}
             </>
           ) : (
-            <EnvEditor value={env} onChange={setEnv} />
+            <EnvEditor value={env} onChange={setEnv} actions={historyButton} />
           )}
           <Pane
             as="footer"

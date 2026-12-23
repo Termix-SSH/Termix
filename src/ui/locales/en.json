@@ -6195,7 +6195,25 @@
           "open": "Open",
           "services": "Services",
           "source": "Source",
-          "time": "Time"
+          "time": "Time",
+          "history": {
+            "open": "History",
+            "title": "History of {{name}}",
+            "versions": "Versions",
+            "empty": "No versions yet. One is kept each time Termix saves a file.",
+            "pick": "Pick a version to compare.",
+            "onHost": "Changed on the host",
+            "compared": "This version against {{file}} now",
+            "same": "Same as the file now",
+            "restore": "Restore this version",
+            "confirmRestore": "Put this version of {{file}} back?",
+            "confirmRestoreHint": "The file on the host is replaced. Nothing is redeployed.",
+            "restored": "{{file}} restored",
+            "restoreFailed": "Could not restore the file",
+            "loadFailed": "Could not load the history",
+            "deployNow": "Deploy {{name}} now?",
+            "later": "Later"
+          }
         },
         "updates": {
           "badge": "Update",

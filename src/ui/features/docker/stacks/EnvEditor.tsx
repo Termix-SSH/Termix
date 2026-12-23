@@ -11,11 +11,14 @@ import { parseEnv, serializeEnv } from "./stack-utils";
 interface EnvEditorProps {
   value: string;
   onChange: (value: string) => void;
+  /** More buttons for the action row. */
+  actions?: React.ReactNode;
 }
 
 export function EnvEditor({
   value,
   onChange,
+  actions,
 }: EnvEditorProps): React.ReactElement {
   const { t } = useTranslation();
   const [mode, setMode] = React.useState<"table" | "raw">("table");
@@ -44,15 +47,18 @@ export function EnvEditor({
     <div className="flex min-h-0 flex-1 flex-col">
       <ActionRow
         end={
-          mode === "table" && (
-            <Button
-              onClick={() =>
-                update([...lines, { kind: "kv", key: "", value: "" }])
-              }
-            >
-              {t("docker.stacks.addVariable")}
-            </Button>
-          )
+          <>
+            {actions}
+            {mode === "table" && (
+              <Button
+                onClick={() =>
+                  update([...lines, { kind: "kv", key: "", value: "" }])
+                }
+              >
+                {t("docker.stacks.addVariable")}
+              </Button>
+            )}
+          </>
         }
       >
         <ViewTabs

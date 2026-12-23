@@ -24,7 +24,9 @@ import type {
   ImageUpdate,
   StackAction,
   StackDetailData,
+  StackHistory,
   StackSummary,
+  StackVersion,
 } from "./types";
 
 export interface ApiConnectionLog {
@@ -367,6 +369,22 @@ function createDockerApi(api: PluginApiClient) {
     validateStack: (sessionId: string, compose: string, name?: string) =>
       call<{ valid: boolean; output: string }>("check the file", () =>
         api.post(`/stacks/${sessionId}/validate`, { compose, name }),
+      ),
+
+    stackHistory: (sessionId: string, name: string) =>
+      call<StackHistory>("load the history", () =>
+        api.get(`/stacks/${sessionId}/${name}/history`),
+      ),
+
+    stackVersion: (sessionId: string, name: string, id: number) =>
+      call<StackVersion>("load the version", () =>
+        api.get(`/stacks/${sessionId}/${name}/history/${id}`),
+      ),
+
+    restoreStackVersion: (sessionId: string, name: string, id: number) =>
+      call<{ success: boolean; kind: "compose" | "env" }>(
+        "restore the file",
+        () => api.post(`/stacks/${sessionId}/${name}/history/${id}/restore`),
       ),
 
     stackAction: (

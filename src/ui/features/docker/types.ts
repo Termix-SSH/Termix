@@ -165,6 +165,27 @@ export interface StackDetailData {
   total: number;
 }
 
+export interface StackVersionInfo {
+  id: number;
+  kind: "compose" | "env";
+  origin: "create" | "save" | "restore" | "git" | "host";
+  savedBy: string | null;
+  createdAt: string;
+}
+
+export interface StackHistory {
+  canEdit: boolean;
+  versions: StackVersionInfo[];
+}
+
+export interface StackVersion {
+  id: number;
+  kind: "compose" | "env";
+  content: string;
+  /** The file on the host now. */
+  current: string;
+}
+
 export type StackAction =
   | "deploy"
   | "redeploy"
