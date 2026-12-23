@@ -2878,6 +2878,7 @@
     },
     "data": {
       "backup": "Full backup",
+      "database": "Database",
       "sync": "Sync",
       "trash": "Keep deleted items for",
       "trashHint": "Deleted hosts, credentials and folders can be restored for this long. 0 turns the trash off.",
@@ -8393,8 +8394,6 @@
         "deleted": "Deleted",
         "deleteFailed": "Failed to delete",
         "loadFailed": "Failed to load SSO providers",
-        "copy": "Copy",
-        "copied": "Copied",
         "redirectUri": "Redirect URI",
         "redirectUriDesc": "Register this URL as the redirect or callback URL in your identity provider.",
         "legacyCallback": "Keep the old redirect URI",
@@ -11981,6 +11980,14 @@
       "clock": "The storage says the clock of this server is wrong",
       "unreachable": "The endpoint could not be reached",
       "refused": "The storage refused the request"
+    },
+    "database": {
+      "type": "Type",
+      "what": "Termix can move everything on this server to another type of database. The old one is not changed.",
+      "stop": "Stop Termix. The command refuses while it runs",
+      "empty": "For PostgreSQL or MySQL, make an empty database and a user who owns it",
+      "run": "In the folder of your compose file, run one of these with the address of the new database. It asks for the password",
+      "settings": "Set the lines it prints and start Termix"
     },
     "restoreSteps": {
       "title": "Restore steps",

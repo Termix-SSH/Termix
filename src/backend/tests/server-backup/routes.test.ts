@@ -342,6 +342,21 @@ describe("making a backup", () => {
     expect(folder.filter((name) => name.endsWith(".part"))).toEqual([]);
   });
 
+  it("knows the free space before the first backup makes the folder", async () => {
+    const { freeBytes } = (await call("GET", "")).body as {
+      freeBytes: number;
+    };
+    expect(freeBytes).toBeGreaterThan(0);
+  });
+
+  it("says which database is in use and if it can move", async () => {
+    const database = async () =>
+      ((await call("GET", "")).body as { database: unknown }).database;
+    expect(await database()).toEqual({ type: "sqlite", canMove: true });
+    vi.stubEnv("ELECTRON_EMBEDDED", "true");
+    expect(await database()).toEqual({ type: "sqlite", canMove: false });
+  });
+
   it("gives and deletes only its own files", async () => {
     const name = await makeBackup();
     fs.writeFileSync(path.join(from.dir, "backups", "other.txt"), "");

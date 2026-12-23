@@ -99,6 +99,7 @@ const state: ServerBackupState = {
   schedule: off,
   nextRunAt: null,
   history: [],
+  database: { type: "sqlite", canMove: true },
 };
 
 async function open(patch: Partial<ServerBackupState> = {}) {
@@ -379,6 +380,27 @@ describe("ServerBackup", () => {
     expect(screen.getByText("byHand | problem.noSpace")).toBeTruthy();
     expect(screen.getByText("scheduled | copyFailed")).toBeTruthy();
     expect(screen.getByText(/^nextRun /)).toBeTruthy();
+  });
+
+  it("shows the database and the command that moves it", async () => {
+    await open();
+    expect(screen.getByText("SQLite")).toBeTruthy();
+    expect(screen.queryByText(/move-database sqlite$/)).toBeNull();
+    expect(
+      screen.getByText(
+        "docker compose run --rm termix termix-recover move-database postgres://termix@db-host:5432/termix",
+      ),
+    ).toBeTruthy();
+    cleanup();
+    await open({ database: { type: "mysql", canMove: true } });
+    expect(screen.getByText("MySQL")).toBeTruthy();
+    expect(screen.getByText(/move-database sqlite$/)).toBeTruthy();
+  });
+
+  it("only names the database in the desktop app", async () => {
+    await open({ database: { type: "sqlite", canMove: false } });
+    expect(screen.getByText("SQLite")).toBeTruthy();
+    expect(screen.queryByText(/move-database/)).toBeNull();
   });
 
   it("says when the list does not load", async () => {

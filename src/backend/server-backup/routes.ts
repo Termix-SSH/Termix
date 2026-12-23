@@ -13,6 +13,7 @@ import {
   logAudit,
 } from "../audit/audit-logger.js";
 import { passesFreshCheck } from "../auth/fresh-check.js";
+import { resolveDatabaseDialect } from "../database/db/dialect.js";
 import { databaseLogger } from "../logging/logger.js";
 import { S3Error } from "../network/s3/client.js";
 import { DestinationProblem, s3Message } from "../network/s3/destination.js";
@@ -75,13 +76,11 @@ function fail(res: Response, error: unknown, operation: string): void {
       code: error.code,
       status: error.status,
     });
-    res
-      .status(400)
-      .json({
-        error: s3Message(error),
-        code: "BUCKET",
-        problem: error.problem,
-      });
+    res.status(400).json({
+      error: s3Message(error),
+      code: "BUCKET",
+      problem: error.problem,
+    });
     return;
   }
   databaseLogger.error("Server backup request failed", error, { operation });
@@ -125,12 +124,13 @@ export function registerServerBackupRoutes(
    *       The backups in the backup folder, how big a new one gets before it
    *       is packed, which keys come from outside the data folder, the saved
    *       schedule without its secrets, the next run and the last results.
-   *       Admin only.
+   *       Also the type of database in use, and whether termix-recover can
+   *       move it to another type (never in the desktop app). Admin only.
    *     tags:
    *       - Server backup
    *     responses:
    *       200:
-   *         description: "{ backups, size, outsideKeys, freeBytes, running, folder, schedule, nextRunAt, history }"
+   *         description: "{ backups, size, outsideKeys, freeBytes, running, folder, schedule, nextRunAt, history, database }"
    *       403:
    *         description: Admin access required.
    */
@@ -156,6 +156,10 @@ export function registerServerBackupRoutes(
         schedule: scheduleView(schedule),
         nextRunAt,
         history,
+        database: {
+          type: resolveDatabaseDialect(),
+          canMove: process.env.ELECTRON_EMBEDDED !== "true",
+        },
       });
     } catch (error) {
       fail(res, error, "server_backup_list");

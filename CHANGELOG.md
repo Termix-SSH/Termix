@@ -123,6 +123,7 @@
 - Move a connected terminal into its own window from the tab menu, and back, without reconnecting
 - Git Bash in the desktop local terminal on Windows, the shells from /etc/shells on macOS and Linux, and your own shells by program, arguments and start folder
 - Back up the whole server to one file in Settings under Server, Data: database, keys, settings, plugins with their data, certificates, and recordings if you want them. The file is always encrypted with a passphrase you pick, making one asks for your password again, and admins get an alert. Whoever has the file and the passphrase can open every saved password
+- Move a whole server between SQLite, Postgres and MySQL with `termix-recover move-database`, in either direction. Termix has to be stopped, every table is compared after the copy, and the old database is not changed. Settings under Data shows the database in use and the command
 - Restore a full backup on an empty server from its first screen, on a fresh desktop app from its first start, or with `termix-recover restore`. Everything is checked before anything changes, a backup from an older 27 version is upgraded, everyone signs in again, and the old data comes back if the restored server does not start
 - Full backups can run by themselves every day or every Sunday at an hour in your time zone. Each one is opened and checked, the last 7 are kept, and admins get an alert when one fails or is missed
 - Copy full backups to Amazon S3 or another S3 compatible bucket, with your own CA and private hosts if needed

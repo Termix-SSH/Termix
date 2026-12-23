@@ -8,7 +8,11 @@ export interface ServerBackup {
   createdAt: string;
 }
 
+export type DatabaseType = "sqlite" | "postgres" | "mysql";
+
 export interface ServerBackupState {
+  /** The desktop app can not use another type. */
+  database: { type: DatabaseType; canMove: boolean };
   backups: ServerBackup[];
   /** Bytes before packing. */
   size: { data: number; recordings: number };

@@ -21,7 +21,7 @@ import {
   type Directory,
   type DirectoryKind,
 } from "../ldap/ldap-api";
-import { CopyLine } from "./CopyLine";
+import { CopyLine } from "@/components/copy-line";
 import { SsoProviderForm } from "./SsoProviderForm";
 import {
   createSsoApi,

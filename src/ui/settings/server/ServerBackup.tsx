@@ -17,6 +17,7 @@ import { AdvancedBlock } from "@/components/section-card";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { isJobEnded, useAppJobs } from "@/jobs";
 import { formatBytes } from "@/lib/format";
+import { MoveDatabase } from "./MoveDatabase";
 import { Block, Muted, SettingRow } from "../parts";
 import { BackupSettings } from "./BackupSettings";
 
@@ -183,6 +184,7 @@ export function ServerBackup() {
           />
         </Block>
       )}
+      {state && <MoveDatabase database={state.database} />}
     </>
   );
 }
