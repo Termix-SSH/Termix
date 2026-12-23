@@ -2,7 +2,8 @@ import type { Request, Response, Router } from "express";
 import { containerCommand } from "./container-runtime.js";
 import { CONTAINER_ID_RE, sendFailure, type DockerLogger } from "./helpers.js";
 import type { DockerSession, DockerSessions } from "./sessions.js";
-import { runCommand, shellQuote } from "./stacks.js";
+import { runCommand } from "./stack-io.js";
+import { shellQuote } from "./stacks.js";
 import { asDockerJob } from "./jobs.js";
 
 const IMAGE_RE = /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,254}$/;
