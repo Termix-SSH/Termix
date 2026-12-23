@@ -28,6 +28,7 @@ import {
 } from "../../metrics/registry.js";
 import {
   countRequests,
+  loopDelaySeconds,
   metricsAccess,
   registerMetricsRoute,
 } from "../../metrics/routes.js";
@@ -181,6 +182,12 @@ describe("what metrics say", () => {
     expect(text).toContain("nodejs_eventloop_lag_p99_seconds ");
     expect(text).not.toContain("4711");
     await app.close();
+  });
+
+  it("leaves the sample interval out of the event loop delay", () => {
+    expect(loopDelaySeconds(21_000_000)).toBeCloseTo(0.001);
+    expect(loopDelaySeconds(19_000_000)).toBe(0);
+    expect(loopDelaySeconds(Number.NaN)).toBe(0);
   });
 
   it("escapes labels and caps how many there can be", async () => {

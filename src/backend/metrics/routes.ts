@@ -67,11 +67,18 @@ export function metricsAccess(
 const digest = (value: string) =>
   crypto.createHash("sha256").update(value).digest();
 
+const LOOP_SAMPLE_MS = 20;
+
+/** Each sample holds the wait until the next one, which is not delay. */
+export function loopDelaySeconds(ns: number): number {
+  return Number.isFinite(ns) ? Math.max(0, ns / 1e9 - LOOP_SAMPLE_MS / 1e3) : 0;
+}
+
 function loopDelay() {
-  const delay = monitorEventLoopDelay({ resolution: 20 });
+  const delay = monitorEventLoopDelay({ resolution: LOOP_SAMPLE_MS });
   delay.enable();
   return () => {
-    const seconds = (ns: number) => (Number.isFinite(ns) ? ns / 1e9 : 0);
+    const seconds = loopDelaySeconds;
     const lines = [
       ...family(
         "nodejs_eventloop_lag_mean_seconds",
