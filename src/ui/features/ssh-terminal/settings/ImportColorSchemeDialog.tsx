@@ -1,3 +1,4 @@
+import "@/i18n/parts/terminal-look";
 import { useRef, useState } from "react";
 import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
@@ -62,7 +63,7 @@ export default function ImportColorSchemeDialog({
       setSchemes([]);
       const problem =
         cause instanceof SchemeImportError ? cause.problem : "unreadable";
-      setError(t(`hosts.importScheme.${problem}`));
+      setError(t(`terminalLook.importScheme.${problem}`));
     }
   }
 
@@ -86,8 +87,10 @@ export default function ImportColorSchemeDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("hosts.importScheme.title")}</DialogTitle>
-          <DialogDescription>{t("hosts.importScheme.hint")}</DialogDescription>
+          <DialogTitle>{t("terminalLook.importScheme.title")}</DialogTitle>
+          <DialogDescription>
+            {t("terminalLook.importScheme.hint")}
+          </DialogDescription>
         </DialogHeader>
         <form
           className="flex flex-col gap-3"
@@ -101,7 +104,7 @@ export default function ImportColorSchemeDialog({
             type="file"
             accept=".itermcolors,.json,.toml,.yml,.yaml"
             className="hidden"
-            aria-label={t("hosts.importScheme.choose")}
+            aria-label={t("terminalLook.importScheme.choose")}
             onChange={(event) => {
               const file = event.target.files?.[0];
               event.target.value = "";
@@ -113,13 +116,13 @@ export default function ImportColorSchemeDialog({
             variant="outline"
             onClick={() => fileRef.current?.click()}
           >
-            {t("hosts.importScheme.choose")}
+            {t("terminalLook.importScheme.choose")}
           </Button>
           {scheme && (
             <FormStackContext.Provider value={true}>
               {schemes.length > 1 && (
                 <SelectField
-                  label={t("hosts.importScheme.scheme")}
+                  label={t("terminalLook.importScheme.scheme")}
                   value={String(picked)}
                   onChange={(value) => pick(schemes, Number(value))}
                   options={schemes.map((entry, index) => ({
@@ -129,7 +132,7 @@ export default function ImportColorSchemeDialog({
                 />
               )}
               <TextField
-                label={t("hosts.importScheme.name")}
+                label={t("terminalLook.importScheme.name")}
                 value={name}
                 onChange={setName}
               />
@@ -147,7 +150,7 @@ export default function ImportColorSchemeDialog({
               {t("common.cancel")}
             </Button>
             <Button type="submit" disabled={!scheme || busy}>
-              {t("hosts.importScheme.save")}
+              {t("terminalLook.importScheme.save")}
             </Button>
           </DialogFooter>
         </form>

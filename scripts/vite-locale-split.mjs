@@ -4,7 +4,8 @@
 //   virtual:termix-en             core strings, without "features" and PARTS
 //   virtual:termix-en-features    { <id>: () => import(<that feature's strings>) }
 //   virtual:termix-en-part/<key>  a core part only a screen that loads later
-//                                 needs, added by src/ui/i18n/parts
+//                                 needs, added by src/ui/i18n/parts. A key
+//                                 under features.<id> leaves that feature's part
 import fs from "node:fs";
 import path from "node:path";
 
@@ -21,6 +22,7 @@ const PARTS = [
   "diagnostics",
   "diskSpace",
   "editConflict",
+  "features.ssh-terminal.terminalLook",
   "hostLinkDialog",
   "knownHosts",
   "loginChange",
@@ -91,6 +93,8 @@ export function localeSplit(root = process.cwd()) {
         return `export default ${JSON.stringify(part)};`;
       }
       const key = name.slice(ONE.length);
+      for (const part of PARTS)
+        if (part.startsWith(`features.${key}.`)) cut(en, part);
       return `export default ${JSON.stringify(en.features?.[key] ?? {})};`;
     },
   };

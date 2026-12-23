@@ -1,3 +1,4 @@
+import "@/i18n/parts/terminal-look";
 import { useState } from "react";
 import { toast } from "sonner";
 import { TrashIcon, XIcon } from "@/components/icons";
@@ -233,13 +234,13 @@ export function WatchEditor({
               onValueChange={(value) =>
                 setColor(value === NO_COLOR ? "" : (value as HighlightColor))
               }
-              aria-label={t("terminalTools.watch.color")}
+              aria-label={t("terminalLook.watchColor")}
               contentClassName="z-[140]"
               options={[
-                { value: NO_COLOR, label: t("terminalTools.watch.noColor") },
+                { value: NO_COLOR, label: t("terminalLook.watchNoColor") },
                 ...HIGHLIGHT_COLORS.map((value) => ({
                   value,
-                  label: t(`hosts.highlightColors.${value}`),
+                  label: t(`terminalLook.highlightColors.${value}`),
                 })),
               ]}
             />

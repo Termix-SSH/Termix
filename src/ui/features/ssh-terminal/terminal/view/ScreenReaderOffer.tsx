@@ -1,3 +1,4 @@
+import "@/i18n/parts/terminal-look";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
@@ -30,8 +31,8 @@ export function ScreenReaderOffer() {
   turnOn.current = () => {
     void settings
       .save({ screenReaderMode: true })
-      .then(() => toast.success(t("terminal.screenReaderOn")))
-      .catch(() => toast.error(t("terminal.screenReaderFailed")));
+      .then(() => toast.success(t("terminalLook.screenReaderOn")))
+      .catch(() => toast.error(t("terminalLook.screenReaderFailed")));
   };
 
   useEffect(() => {
@@ -42,12 +43,12 @@ export function ScreenReaderOffer() {
       .then((found) => {
         if (!active || !found || asked()) return;
         localStorage.setItem(ASKED, "true");
-        toast(t("terminal.screenReaderFound"), {
+        toast(t("terminalLook.screenReaderFound"), {
           id: ASKED,
           duration: Infinity,
           closeButton: true,
           action: {
-            label: t("terminal.screenReaderTurnOn"),
+            label: t("terminalLook.screenReaderTurnOn"),
             onClick: () => turnOn.current(),
           },
         });
@@ -67,7 +68,7 @@ export function ScreenReaderOffer() {
         size="sm"
         onClick={() => turnOn.current()}
       >
-        {t("terminal.screenReaderOffer")}
+        {t("terminalLook.screenReaderOffer")}
       </Button>
     </div>
   );

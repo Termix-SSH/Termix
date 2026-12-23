@@ -1,3 +1,4 @@
+import "@/i18n/parts/terminal-look";
 import { useState } from "react";
 import { TrashIcon } from "@/components/icons";
 import { Button } from "@/components/button";
@@ -40,7 +41,7 @@ export function HighlightRules({
   const [error, setError] = useState<string | null>(null);
 
   const colorName = (value: HighlightColor) =>
-    t(`hosts.highlightColors.${value}`);
+    t(`terminalLook.highlightColors.${value}`);
 
   const swatch = (value: HighlightColor) => (
     <span
@@ -54,13 +55,15 @@ export function HighlightRules({
   async function add() {
     if (!pattern) return;
     if (rules.length >= MAX_HIGHLIGHT_RULES) {
-      setError(t("hosts.highlightLimit", { count: MAX_HIGHLIGHT_RULES }));
+      setError(
+        t("terminalLook.highlightLimit", { count: MAX_HIGHLIGHT_RULES }),
+      );
       return;
     }
     if (regex) {
       await loadLinearRegex().catch(() => {});
       if (!regexMatcher(pattern, matchCase)) {
-        setError(t("hosts.highlightBadRegex"));
+        setError(t("terminalLook.highlightBadRegex"));
         return;
       }
     }
@@ -87,8 +90,8 @@ export function HighlightRules({
               <span className="truncate text-small text-fg-dim">
                 {[
                   colorName(rule.color),
-                  rule.regex && t("hosts.highlightRegex"),
-                  rule.matchCase && t("hosts.highlightMatchCase"),
+                  rule.regex && t("terminalLook.highlightRegex"),
+                  rule.matchCase && t("terminalLook.highlightMatchCase"),
                 ]
                   .filter(Boolean)
                   .join(" | ")}
@@ -97,7 +100,7 @@ export function HighlightRules({
                 type="button"
                 variant="ghost"
                 size="icon-xs"
-                aria-label={t("hosts.highlightRemove", {
+                aria-label={t("terminalLook.highlightRemove", {
                   pattern: rule.pattern,
                 })}
                 onClick={() =>
@@ -116,8 +119,8 @@ export function HighlightRules({
           maxLength={MAX_HIGHLIGHT_PATTERN}
           spellCheck={false}
           className="h-control min-w-0 flex-1 basis-form-label font-mono text-small"
-          aria-label={t("hosts.highlightPattern")}
-          placeholder={t("hosts.highlightPattern")}
+          aria-label={t("terminalLook.highlightPattern")}
+          placeholder={t("terminalLook.highlightPattern")}
           onChange={(e) => setPattern(e.target.value)}
           onKeyDown={(e) => {
             if (e.key !== "Enter") return;
@@ -130,7 +133,7 @@ export function HighlightRules({
           <Select
             value={color}
             onValueChange={(value) => setColor(value as HighlightColor)}
-            aria-label={t("hosts.highlightColor")}
+            aria-label={t("terminalLook.highlightColor")}
             options={HIGHLIGHT_COLORS.map((value) => ({
               value,
               label: colorName(value),
@@ -142,14 +145,14 @@ export function HighlightRules({
             checked={regex}
             onCheckedChange={(next) => setRegex(next === true)}
           />
-          {t("hosts.highlightRegex")}
+          {t("terminalLook.highlightRegex")}
         </Label>
         <Label className="flex items-center gap-1 text-small font-normal">
           <Checkbox
             checked={matchCase}
             onCheckedChange={(next) => setMatchCase(next === true)}
           />
-          {t("hosts.highlightMatchCase")}
+          {t("terminalLook.highlightMatchCase")}
         </Label>
         <Button
           type="button"
@@ -159,7 +162,7 @@ export function HighlightRules({
           disabled={!pattern}
           onClick={() => void add()}
         >
-          {t("hosts.highlightAdd")}
+          {t("terminalLook.highlightAdd")}
         </Button>
       </div>
       {error && <p className="text-small text-error">{error}</p>}

@@ -20,12 +20,12 @@ export function HostHighlightsCard({
   const { t } = useTranslation();
   return (
     <SectionCard
-      title={t("hosts.highlights")}
+      title={t("terminalLook.highlights")}
       icon={<PaintbrushIcon className="size-icon" />}
     >
       <div className="flex flex-col gap-2 py-3">
         <p className="text-small text-fg-dim">
-          {t("hosts.highlightsHostDesc")}
+          {t("terminalLook.highlightsHostDesc")}
         </p>
         <HighlightRules
           rules={value.rules}
@@ -33,9 +33,9 @@ export function HostHighlightsCard({
           colors={colors}
         />
         <SettingRow
-          label={t("hosts.highlightsOnlyHost")}
+          label={t("terminalLook.highlightsOnlyHost")}
           defaultKey="hostHighlights"
-          description={t("hosts.highlightsOnlyHostDesc")}
+          description={t("terminalLook.highlightsOnlyHostDesc")}
         >
           <FakeSwitch
             checked={value.replace}

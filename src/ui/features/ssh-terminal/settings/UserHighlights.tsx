@@ -23,16 +23,18 @@ export function UserHighlights({ look }: { look: HostTerminalSettings }) {
     void settings
       .save({ highlights })
       .then(invalidateTerminalClientSettings)
-      .catch(() => toast.error(t("hosts.highlightSaveFailed")));
+      .catch(() => toast.error(t("terminalLook.highlightSaveFailed")));
   };
 
   return (
     <SectionCard
-      title={t("hosts.highlights")}
+      title={t("terminalLook.highlights")}
       icon={<PaintbrushIcon className="size-icon" />}
     >
       <div className="flex flex-col gap-2 py-3">
-        <p className="text-small text-fg-dim">{t("hosts.highlightsDesc")}</p>
+        <p className="text-small text-fg-dim">
+          {t("terminalLook.highlightsDesc")}
+        </p>
         <HighlightRules
           rules={rules}
           onChange={save}

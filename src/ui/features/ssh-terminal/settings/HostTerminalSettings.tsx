@@ -1,3 +1,4 @@
+import "@/i18n/parts/terminal-look";
 import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { TerminalBehaviorSettings } from "./TerminalBehaviorSettings";
 import { lazy, Suspense, useMemo, useState, useEffect } from "react";
@@ -108,7 +109,7 @@ export function HostTerminalSettings({
     await saveThemes([...savedThemes, { id: newThemeId(), ...scheme }]);
     writeValues({ theme: "custom", customThemeColors: { ...scheme.colors } });
     setThemePreview("custom");
-    toast.success(t("hosts.importScheme.done"));
+    toast.success(t("terminalLook.importScheme.done"));
   };
 
   const handleSaveAsGlobalTheme = async () => {
@@ -210,7 +211,7 @@ export function HostTerminalSettings({
                     variant="outline"
                     onClick={() => setImporting(true)}
                   >
-                    {t("hosts.importScheme.button")}
+                    {t("terminalLook.importScheme.button")}
                   </Button>
                 </div>
               </SettingRow>
@@ -557,9 +558,9 @@ export function HostTerminalSettings({
           {advanced && (
             <>
               <SettingRow
-                label={t("hosts.fontLigatures")}
+                label={t("terminalLook.fontLigatures")}
                 defaultKey="fontLigatures"
-                description={t("hosts.fontLigaturesDesc")}
+                description={t("terminalLook.fontLigaturesDesc")}
               >
                 <FakeSwitch
                   checked={form.fontLigatures}

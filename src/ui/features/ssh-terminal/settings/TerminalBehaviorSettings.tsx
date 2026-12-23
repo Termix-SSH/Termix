@@ -1,3 +1,4 @@
+import "@/i18n/parts/terminal-look";
 import { DocsLink } from "@/components/docs-link";
 import { ZapIcon } from "@/components/icons";
 import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
@@ -119,9 +120,9 @@ export function TerminalBehaviorSettings({
           />
         </SettingRow>
         <SettingRow
-          label={t("hosts.kittyKeyboard")}
+          label={t("terminalLook.kittyKeyboard")}
           defaultKey="kittyKeyboard"
-          description={t("hosts.kittyKeyboardDesc")}
+          description={t("terminalLook.kittyKeyboardDesc")}
         >
           <FakeSwitch
             checked={form.kittyKeyboard}
