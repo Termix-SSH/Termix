@@ -97,6 +97,57 @@ describe("Royal TS", () => {
     });
   });
 
+  describe("RD Gateway", () => {
+    const read = (connection: string, rest = "") =>
+      parseApp("royalts", [
+        {
+          name: "gw.rtsz",
+          content: `<RTSZDocument>
+  <RoyalFolder><ID>f</ID><Name>F</Name><GatewayUsageMethod>1</GatewayUsageMethod><GatewayHostName>folder.example</GatewayHostName><GatewayCredentialMode>1</GatewayCredentialMode></RoyalFolder>
+  <RoyalCredential><ID>c</ID><Name>Edge</Name><UserName>EDGE\\gw</UserName><Password>x</Password></RoyalCredential>
+  <RoyalRDSConnection><ID>r</ID><ParentID>f</ParentID><Name>pc</Name><URI>pc.example</URI>${connection}</RoyalRDSConnection>
+  ${rest}</RTSZDocument>`,
+        },
+      ]);
+
+    it("reads the connection's own gateway", () => {
+      const out = read(
+        "<GatewayUsageMethod>2</GatewayUsageMethod><GatewayHostName>gw.example:8443</GatewayHostName><GatewayUserName>EDGE\\me</GatewayUserName><GatewayPassword>x</GatewayPassword>",
+      );
+      expect(out.hosts[0].guacamoleConfig).toEqual({
+        "gateway-hostname": "gw.example",
+        "gateway-port": "8443",
+        "gateway-username": "me",
+        "gateway-domain": "EDGE",
+      });
+      expect(out.warnings).toEqual([{ name: "pc", code: "password" }]);
+    });
+
+    it("reads a shared gateway with its credential", () => {
+      const out = read(
+        "<GatewayMode>1</GatewayMode><RDSGatewayUsageMode>1</RDSGatewayUsageMode><RDSGatewayID>g</RDSGatewayID>",
+        "<RoyalRDSGateway><ID>g</ID><Name>Shared</Name><GatewayHostName>shared.example</GatewayHostName><GatewayCredentialName>Edge</GatewayCredentialName></RoyalRDSGateway>",
+      );
+      expect(out.hosts[0].guacamoleConfig).toEqual({
+        "gateway-hostname": "shared.example",
+        "gateway-username": "gw",
+        "gateway-domain": "EDGE",
+      });
+    });
+
+    it("takes the folder's gateway, and none when it is off", () => {
+      expect(
+        read("<RDSGatewayFromParent>True</RDSGatewayFromParent>").hosts[0]
+          .guacamoleConfig,
+      ).toEqual({ "gateway-hostname": "folder.example" });
+      expect(
+        read(
+          "<GatewayUsageMethod>0</GatewayUsageMethod><GatewayHostName>gw.example</GatewayHostName>",
+        ).hosts[0].guacamoleConfig,
+      ).toBeUndefined();
+    });
+  });
+
   it("refuses a document with nothing readable in it", () => {
     expect(() =>
       parseApp("royalts", [{ name: "x.rtsz", content: "<RTSZDocument/>" }]),
@@ -125,6 +176,32 @@ describe("Remmina", () => {
     name: `${name}.remmina`,
     content: lines("[remmina]", `name=${name}`, ...rest),
   });
+
+  it("brings the RD Gateway of an RDP profile", () => {
+    const { hosts } = parseApp("remmina", [
+      profile(
+        "pc",
+        "protocol=RDP",
+        "server=pc.example",
+        "gateway_server=gw.example:8443",
+        "gateway_username=gw",
+        `gateway_password=${remminaPassword("gw-pass")}`,
+        "gateway_domain=EDGE",
+      ),
+      {
+        name: "remmina.pref",
+        content: lines("[remmina_pref]", `secret=${secret.toString("base64")}`),
+      },
+    ]);
+    expect(hosts[0].guacamoleConfig).toEqual({
+      "gateway-hostname": "gw.example",
+      "gateway-port": "8443",
+      "gateway-username": "gw",
+      "gateway-password": "gw-pass",
+      "gateway-domain": "EDGE",
+    });
+  });
+
   const files = [
     profile(
       "web",

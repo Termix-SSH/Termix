@@ -447,7 +447,8 @@ describe("mRemoteNG", () => {
       expect.objectContaining({
         name: "dc",
         connectionType: "rdp",
-        notes: "Domain: CORP",
+        domain: "CORP",
+        notes: "",
       }),
     ]);
     expect(out.hosts[1].password).toBeUndefined();

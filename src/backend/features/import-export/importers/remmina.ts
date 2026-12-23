@@ -6,6 +6,7 @@
  */
 
 import { createDecipheriv } from "node:crypto";
+import { gatewaySettings } from "./rdp.js";
 import {
   attachKey,
   folderParts,
@@ -136,6 +137,14 @@ export function parseRemmina(files: ImportFile[]): ParseOutput {
     if (get("domain")) host.domain = get("domain");
     const saved = password(name, get("password"));
     if (saved) host.password = saved;
+    if (type === "rdp" && get("gateway_server")) {
+      host.guacamoleConfig = gatewaySettings({
+        host: get("gateway_server"),
+        username: get("gateway_username"),
+        password: password(name, get("gateway_password")),
+        domain: get("gateway_domain"),
+      });
+    }
     if (type === "ssh") {
       // ssh_auth: 0 password, 1 and 2 keys, 3 agent.
       if (get("ssh_auth") === "3") host.agent = true;

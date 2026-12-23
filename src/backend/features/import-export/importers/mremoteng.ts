@@ -186,12 +186,13 @@ function walk(
       tags: [],
       notes: [
         (node.getAttribute("Descr") ?? "").trim(),
-        domain ? `Domain: ${domain}` : "",
+        domain && type !== "rdp" ? `Domain: ${domain}` : "",
       ]
         .filter(Boolean)
         .join("\n"),
       connectionType: type,
       ...(password ? { password } : {}),
+      ...(domain && type === "rdp" ? { domain } : {}),
       ...(gateway?.settings["gateway-hostname"]
         ? { guacamoleConfig: gateway.settings }
         : {}),

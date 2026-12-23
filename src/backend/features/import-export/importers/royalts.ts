@@ -6,6 +6,7 @@
  */
 
 import type { Element } from "@xmldom/xmldom";
+import { gatewaySettings } from "./rdp.js";
 import {
   attachKey,
   folderParts,
@@ -226,6 +227,51 @@ function readDocument(
     );
   };
 
+  /** The RD Gateway an RDP connection goes through, its own or a shared one. */
+  const rdGatewayOf = (
+    object: RoyalObject,
+  ): { settings: Record<string, string>; hasPassword: boolean } => {
+    const none = { settings: {}, hasPassword: false };
+    const source = lineage(object).find(
+      (level) => !flag(level, "RDSGatewayFromParent"),
+    );
+    if (!source) return none;
+    const shared = get(source, "GatewayMode") === "1";
+    const gateway = shared
+      ? (byId.get(get(source, "RDSGatewayID")) ??
+        objects.find(
+          (other) =>
+            other.type === "RoyalRDSGateway" &&
+            get(other, "Name") === get(source, "RDSGatewayName"),
+        ))
+      : source;
+    // 0 never, 1 always, 2 when the host can't be reached directly.
+    const usage = get(
+      source,
+      shared ? "RDSGatewayUsageMode" : "GatewayUsageMethod",
+    );
+    if (!gateway || !["1", "2"].includes(usage)) return none;
+    const host = get(gateway, "GatewayHostName");
+    // Mode 1 logs in to the gateway as the host does.
+    if (get(gateway, "GatewayCredentialMode") === "1") {
+      return { settings: gatewaySettings({ host }), hasPassword: false };
+    }
+    const credential =
+      byId.get(get(gateway, "GatewayCredentialID")) ??
+      byName.get(get(gateway, "GatewayCredentialName"));
+    return {
+      settings: gatewaySettings({
+        host,
+        username: credential
+          ? get(credential, "UserName")
+          : get(gateway, "GatewayUserName"),
+      }),
+      hasPassword: credential
+        ? !!get(credential, "Password")
+        : !!get(gateway, "GatewayPassword"),
+    };
+  };
+
   for (const object of objects) {
     const type = protocolOf(object);
     if (type === null) continue;
@@ -272,7 +318,11 @@ function readDocument(
       host.domain = domain[1];
       host.username = domain[2];
     }
-    if (login?.hasPassword) {
+    const rdGateway = type === "rdp" ? rdGatewayOf(object) : null;
+    if (rdGateway?.settings["gateway-hostname"]) {
+      host.guacamoleConfig = rdGateway.settings;
+    }
+    if (login?.hasPassword || rdGateway?.hasPassword) {
       out.warnings.push({ name, code: "password" });
     }
     if (type === "ssh") {
