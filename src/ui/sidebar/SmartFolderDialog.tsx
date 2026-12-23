@@ -327,7 +327,7 @@ function RuleRow({
                 type="number"
                 min={1}
                 max={MAX_SMART_DAYS}
-                className="w-20"
+                className="w-short-field"
                 aria-label={t("smartFolders.days")}
                 value={draft.days}
                 onChange={(event) => onChange({ days: event.target.value })}

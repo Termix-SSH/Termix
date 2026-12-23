@@ -113,7 +113,7 @@ export function HostLinkDialog({
           <img
             src={image}
             alt={t("hostLink.qrAlt")}
-            className="size-60 self-center rounded-control"
+            className="w-full max-w-side-list self-center rounded-control"
           />
         )}
         <Input
