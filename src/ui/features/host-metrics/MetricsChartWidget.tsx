@@ -14,29 +14,39 @@ import {
 } from "../../../types/host-metrics/homepage.js";
 import { type MetricsHistoryRow, useHostMetricsApi } from "./host-metrics-api";
 import { tokenColor } from "@/theme/token-color";
+import { netRate } from "../../../types/host-metrics/net-rate.js";
 
 function getAccentColor(): string {
   return tokenColor("accent");
 }
 
-function getMetricValue(
-  row: MetricsHistoryRow,
+/** The values to draw. Network samples are counters, so they become MB/s. */
+export function metricValues(
+  rows: MetricsHistoryRow[],
   metric: MetricsChartMetric,
-): number | null {
-  switch (metric) {
-    case "cpu":
-      return row.cpu_percent;
-    case "memory":
-      return row.mem_percent;
-    case "swap":
-      return row.swap_percent ?? null;
-    case "disk":
-      return row.disk_percent;
-    case "net_rx":
-      return row.net_rx_bytes != null ? row.net_rx_bytes / 1_000_000 : null;
-    case "net_tx":
-      return row.net_tx_bytes != null ? row.net_tx_bytes / 1_000_000 : null;
-  }
+): number[] {
+  const value = (row: MetricsHistoryRow, i: number): number | null => {
+    switch (metric) {
+      case "cpu":
+        return row.cpu_percent;
+      case "memory":
+        return row.mem_percent;
+      case "swap":
+        return row.swap_percent ?? null;
+      case "disk":
+        return row.disk_percent;
+      case "net_rx":
+      case "net_tx": {
+        if (i === 0) return null;
+        const column = metric === "net_rx" ? "net_rx_bytes" : "net_tx_bytes";
+        const seconds =
+          (Date.parse(row.ts) - Date.parse(rows[i - 1].ts)) / 1000;
+        const rate = netRate(rows[i - 1][column], row[column], seconds);
+        return rate === null ? null : rate / 1_000_000;
+      }
+    }
+  };
+  return rows.map(value).filter((v): v is number => v != null);
 }
 
 function getMetricLabel(
@@ -69,11 +79,13 @@ interface SparklineProps {
   width: number;
   height: number;
   color: string;
+  /** The lowest top of the scale, so noise does not fill the chart. */
+  floor: number;
 }
 
-function Sparkline({ values, width, height, color }: SparklineProps) {
+function Sparkline({ values, width, height, color, floor }: SparklineProps) {
   if (values.length < 2) return null;
-  const max = Math.max(...values, 1);
+  const max = Math.max(...values, floor);
   const min = 0;
   const range = max - min;
   const pts = values.map((v, i) => {
@@ -143,10 +155,7 @@ function MetricsChartWidget({
     if (!hostId) return;
     getMetricsHistory(hostId, { range })
       .then((res) => {
-        const vals = res.rows
-          .map((r) => getMetricValue(r, metric))
-          .filter((v): v is number => v != null);
-        setValues(vals);
+        setValues(metricValues(res.rows, metric));
         setLoading(false);
       })
       .catch(() => setLoading(false));
@@ -214,6 +223,7 @@ function MetricsChartWidget({
                 width={dims.w}
                 height={dims.h}
                 color={accent}
+                floor={metric.startsWith("net_") ? 0.01 : 1}
               />
             )
           )}

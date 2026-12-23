@@ -349,6 +349,7 @@
 
 ### Fixed
 
+- The metrics chart widget shows network speed instead of the total bytes since the host started
 - OpenBao, step-ca and OPKSSH sign-in links send the browser back to the address Termix was opened on, including a base path
 - Hosts behind a SOCKS or HTTP proxy, a proxy chain or a port knock show online without an open session
 - Status checks no longer connect to VNC ports. TigerVNC counted each check as a failed login and blocked the Termix server with "Too many security failures"
