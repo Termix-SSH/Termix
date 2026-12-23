@@ -56,7 +56,9 @@ describe("formChanges", () => {
 
 describe("splitHosts", () => {
   const mine = host("1");
-  const managed = host("2", { lock: { pluginId: "x", pluginName: "X" } });
+  const managed = host("2", {
+    lock: { pluginId: "x", pluginName: "X", note: null },
+  });
   const view = host("3", { isShared: true, permissionLevel: "view" } as never);
   const editor = host("4", {
     isShared: true,
