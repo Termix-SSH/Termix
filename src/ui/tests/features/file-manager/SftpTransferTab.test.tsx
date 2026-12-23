@@ -67,6 +67,12 @@ vi.mock("@/features/file-manager/lib/pane-copy-api", () => ({
   },
 }));
 
+vi.mock("@/features/file-manager/sync/FolderSync", () => ({
+  default: (props: { localPath: string; remotePath: string }) => (
+    <p>{`${props.localPath} > ${props.remotePath}`}</p>
+  ),
+}));
+
 vi.mock("@/features/file-manager/api/transfer-api", () => ({
   addTransferRecent: api.addTransferRecent,
 }));
@@ -369,6 +375,25 @@ describe("SftpTransferTab", () => {
       ["/home/h1/a.bin"],
       "/local/dir",
     );
+  });
+
+  it("offers folder sync next to an SSH host only", async () => {
+    state.electron = true;
+    saveSides("local", "host:2");
+    const { unmount } = render(<SftpTransferTab />);
+    const open = await screen.findByRole("button", {
+      name: "sftpTransfer.sync.open",
+    });
+    fireEvent.click(open);
+    expect(await screen.findByText("/local/dir > /home/h2")).toBeTruthy();
+    unmount();
+
+    saveSides("host:1", "host:2");
+    render(<SftpTransferTab />);
+    await screen.findByTestId("files-2");
+    expect(
+      screen.queryByRole("button", { name: "sftpTransfer.sync.open" }),
+    ).toBeNull();
   });
 
   it("shows one side at a time on a phone", async () => {

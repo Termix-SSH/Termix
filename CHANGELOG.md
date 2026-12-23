@@ -176,6 +176,7 @@
 - A tunnel to a web page opens in the browser with one click, or through Termix when the port cannot be reached
 - Big uploads in the browser go on where they stopped after a dropped connection or a restart of Termix. After a reload, pick the same file again. Unfinished uploads can be listed, continued and deleted in the file manager
 - Set a speed limit for file transfers in Settings under Files, shared by uploads, downloads and copies between hosts. A running transfer can get its own speed in the jobs list
+- Desktop app: sync a folder between your computer and an SSH host, either way, from the transfer view. A preview shows what is new, changed, extra or skipped before anything happens, files are compared by size and time or by checksum, and extra files are only deleted when you turn that on and confirm. Folder pairs can be saved and run again
 
 ### Changed
 

@@ -309,7 +309,8 @@ export function planSync(
   const changed: SyncCopy[] = [];
   let same = 0;
   for (const { source: a, target: b } of pairs) {
-    const later = b.modified - a.modified - shiftMs;
+    const apart = b.modified - a.modified;
+    const later = apart - shiftMs;
     let equal = a.size === b.size;
     if (equal && hashes) {
       const left = hashes.source.get(a.path);
@@ -319,7 +320,11 @@ export function planSync(
         continue;
       }
       equal = left === right;
-    } else if (equal) equal = Math.abs(later) <= TIME_STEP_MS;
+    } else if (equal) {
+      // Files copied by an earlier sync have the right time already.
+      equal =
+        Math.abs(later) <= TIME_STEP_MS || Math.abs(apart) <= TIME_STEP_MS;
+    }
     if (equal) {
       same++;
       continue;

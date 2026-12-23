@@ -2246,6 +2246,16 @@
       "permission": "file-manager.use",
       "note": "Own session; a shared host needs view"
     },
+    "POST /plugin-api/file-manager/listTree": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/hashFiles": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
     "POST /plugin-api/file-manager/follow": {
       "access": "user",
       "permission": "file-manager.use",
@@ -2594,6 +2604,14 @@
       "permission": "file-manager.use"
     },
     "POST /plugin-api/file-manager/local/trash": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/local/tree": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/local/hashes": {
       "access": "user",
       "permission": "file-manager.use"
     },
