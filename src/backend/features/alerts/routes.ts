@@ -10,6 +10,12 @@ import type { AlertsRepository } from "./repository.js";
 import type { SenderDeps } from "./channels/types.js";
 
 import type { AlertStream } from "./stream.js";
+import type { Maintenance } from "./maintenance.js";
+import type { TimedRepository } from "./timed-repository.js";
+import type { ReadLinks } from "./read-link.js";
+import { getRequestBaseUrl } from "../../http/request-origin.js";
+import { registerMaintenanceRoutes } from "./maintenance-routes.js";
+import { registerReadRoutes } from "./read-routes.js";
 
 import { idList, positiveInt } from "./route-values.js";
 import { actor } from "../shared/requests.js";
@@ -22,10 +28,17 @@ interface RouteDeps {
   stream: AlertStream;
   senders: SenderDeps;
   announcements: Announcements;
+  timed: TimedRepository;
+  maintenance: Maintenance;
+  readLinks: ReadLinks;
 }
 
 export function registerRoutes(router: Router, deps: RouteDeps): void {
   const { ctx, repository, stream, senders, announcements } = deps;
+  const { timed, maintenance, readLinks } = deps;
+
+  // Before the permission check: a signed link is opened with no login.
+  registerReadRoutes(router, { repository, readLinks, stream });
 
   router.use(ctx.rbac.require("use") as never);
 
@@ -258,6 +271,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
   });
 
   registerChannelRoutes(router, { ctx, repository, senders });
+  registerMaintenanceRoutes(router, { ctx, timed, maintenance, stream });
 
   const readRule = async (
     userId: string,
@@ -279,10 +293,17 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     if (channelIds.length === 0) {
       return { error: "Pick at least one channel" };
     }
-    if (channelIds.some((id) => !owned.has(id))) {
+    const escalateChannelId = positiveInt(body.escalateChannelId);
+    if ([...channelIds, escalateChannelId].some((id) => id && !owned.has(id))) {
       return { error: "Unknown channel" };
     }
+    const repeatMinutes = Math.min(positiveInt(body.repeatMinutes) ?? 0, 1440);
     return {
+      repeatMinutes,
+      repeatCount: repeatMinutes
+        ? Math.min(positiveInt(body.repeatCount) ?? 0, 20)
+        : 0,
+      escalateChannelId: repeatMinutes ? escalateChannelId : null,
       name: name.slice(0, 100),
       match,
       minSeverity,
@@ -290,6 +311,10 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
       enabled: body.enabled !== false,
     };
   };
+
+  /** Read links in this person's messages point where they are now. */
+  const rememberAddress = (userId: string, req: Request) =>
+    readLinks.remember(userId, getRequestBaseUrl(req));
 
   /**
    * @openapi
@@ -336,6 +361,15 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *                   type: integer
    *               enabled:
    *                 type: boolean
+   *               repeatMinutes:
+   *                 type: integer
+   *                 description: Repeat until read. 0 is off.
+   *               repeatCount:
+   *                 type: integer
+   *               escalateChannelId:
+   *                 type: integer
+   *                 nullable: true
+   *                 description: Sent here if still unread after the repeats.
    *     responses:
    *       201:
    *         description: The new rule.
@@ -350,6 +384,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     );
     if ("error" in input) return res.status(400).json(input);
     const id = await repository.createRule(userId, input);
+    await rememberAddress(userId, req);
     res.status(201).json({ id, ...input });
   });
 
@@ -386,6 +421,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     if (!(await repository.updateRule(userId, id, input))) {
       return res.status(404).json({ error: "Rule not found" });
     }
+    await rememberAddress(userId, req);
     res.json({ id, ...input });
   });
 

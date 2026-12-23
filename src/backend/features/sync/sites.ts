@@ -432,6 +432,9 @@ export function createSites(
         category: `sync.${back ? "site-back" : "site-down"}`,
         audience: { userId: row.ownerId },
         dedupeKey: `sync:site:${row.id}:${back ? "back" : "down"}`,
+        context: back
+          ? { resolvesKey: `sync-site:${row.id}` }
+          : { problemKey: `sync-site:${row.id}` },
       })
       .catch(() => {});
   }

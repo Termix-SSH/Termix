@@ -3875,6 +3875,54 @@
       },
       "destructive": true
     },
+    "GET /plugin-api/alerts/maintenance": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "GET /plugin-api/alerts/maintenance/hosts": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "POST /plugin-api/alerts/maintenance": {
+      "access": "user",
+      "permission": "alerts.use",
+      "resource": {
+        "kind": "host",
+        "min": "edit",
+        "key": "hostId"
+      },
+      "body": {
+        "hostId": "{{host}}",
+        "minutes": 5
+      },
+      "note": "Muting a host is for those who may edit it."
+    },
+    "DELETE /plugin-api/alerts/maintenance/:id": {
+      "access": "user",
+      "permission": "alerts.use",
+      "resource": {
+        "kind": "host",
+        "min": "edit"
+      },
+      "params": {
+        "id": "alerts.maintenance"
+      },
+      "destructive": true
+    },
+    "GET /plugin-api/alerts/read/:token": {
+      "access": "public",
+      "params": {
+        "token": "=authz-forged"
+      },
+      "note": "The signature in the link is the key. A forged one gets 404."
+    },
+    "POST /plugin-api/alerts/read/:token": {
+      "access": "public",
+      "params": {
+        "token": "=authz-forged"
+      },
+      "note": "The signature in the link is the key. A forged one gets 404."
+    },
     "PUT /plugin-api/alerts/rules/:id": {
       "access": "user",
       "permission": "alerts.use",
@@ -5191,6 +5239,19 @@
       },
       "capture": {
         "alerts.rules": "id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/alerts/maintenance",
+      "body": {
+        "hostId": "{{host}}",
+        "reason": "authz-own-window",
+        "minutes": 60
+      },
+      "capture": {
+        "alerts.maintenance": "id"
       }
     },
     {

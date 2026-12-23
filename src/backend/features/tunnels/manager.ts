@@ -13,6 +13,7 @@ import {
 } from "./utils.js";
 import type { FeatureContext } from "../types.js";
 import { getErrorMessage } from "../../utils/error-message.js";
+import { TOPIC_PROBLEM_RESOLVED } from "../shared/problems.js";
 
 export interface TunnelRuntime {
   sourceClient: Client;
@@ -102,10 +103,15 @@ export function createTunnelManager(ctx: FeatureContext) {
           audience: { userId: config.requestingUserId },
           link: { tab: "tunnel" },
           dedupeKey: `tunnels.tunnel_down:${name}`,
-          context: { hostId, hostName: config.hostName },
+          context: {
+            hostId,
+            hostName: config.hostName,
+            problemKey: `tunnel:${name}`,
+          },
         })
         .catch(() => undefined);
     } else if (back && alerted.delete(name)) {
+      ctx.events.emit(TOPIC_PROBLEM_RESOLVED, { key: `tunnel:${name}` });
       void ctx.operations
         .emit("tunnels.tunnel-up", { name }, { hostId })
         .catch(() => undefined);

@@ -212,6 +212,9 @@ export function registerDeviceRoutes(
         minSeverity,
         channelIds: [channelId],
         enabled: true,
+        repeatMinutes: rule?.repeatMinutes ?? 0,
+        repeatCount: rule?.repeatCount ?? 0,
+        escalateChannelId: rule?.escalateChannelId ?? null,
       };
       if (rule) {
         await repository.updateRule(userId, rule.id, ruleInput);

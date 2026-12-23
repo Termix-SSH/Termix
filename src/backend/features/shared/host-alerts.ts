@@ -1,4 +1,5 @@
 import type { FeatureContext } from "../types.js";
+import { TOPIC_PROBLEM_RESOLVED } from "./problems.js";
 
 interface HostProblem {
   /** Stable per problem, so a repeat is not sent twice. */
@@ -72,10 +73,21 @@ export function startHostAlerts(options: HostAlertsOptions): {
         audience: { userId: owner },
         link: { tab },
         dedupeKey: `${category}:${hostId}:${problem.key}`,
-        context: { hostId, hostName: name },
+        context: {
+          hostId,
+          hostName: name,
+          problemKey: `${category}:${hostId}:${problem.key}`,
+        },
       });
     }
-    known.set(hostId, new Set(problems.map((problem) => problem.key)));
+    const now = new Set(problems.map((problem) => problem.key));
+    for (const key of seen) {
+      if (now.has(key)) continue;
+      ctx.events.emit(TOPIC_PROBLEM_RESOLVED, {
+        key: `${category}:${hostId}:${key}`,
+      });
+    }
+    known.set(hostId, now);
   };
 
   const tick = async () => {

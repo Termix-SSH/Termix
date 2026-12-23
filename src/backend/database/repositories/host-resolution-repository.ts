@@ -257,6 +257,27 @@ export class HostResolutionRepository {
     return row ? { ...row, localOnly: Boolean(row.localOnly) } : null;
   }
 
+  /** Where a host sits and who owns it, with nothing that needs decrypting. */
+  async findHostPlacement(hostId: number): Promise<{
+    ownerId: string;
+    name: string | null;
+    ip: string;
+    folder: string | null;
+  } | null> {
+    const rows = await this.context.drizzle
+      .select({
+        ownerId: hosts.userId,
+        name: hosts.name,
+        ip: hosts.ip,
+        folder: hosts.folder,
+      })
+      .from(hosts)
+      .where(eq(hosts.id, hostId))
+      .limit(1);
+
+    return rows[0] ?? null;
+  }
+
   async findHostOwnerId(hostId: number): Promise<string | null> {
     const rows = await this.context.drizzle
       .select({ ownerId: hosts.userId })

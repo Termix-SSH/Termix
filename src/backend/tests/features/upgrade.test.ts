@@ -477,6 +477,7 @@ const RELEASED: Record<string, Record<Dialect, Record<string, string>>> = {
 
 /** Migrations core added after the plugin's last release, run once on upgrade. */
 const ADDED_IN_CORE: Record<string, string[]> = {
+  alerts: ["0002_quiet_hours_maintenance_repeats"],
   "host-status": ["0001_status_changes"],
   "session-recording": ["0003_keep_without_host"],
   "session-sharing": ["0002_link_password"],
