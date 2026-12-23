@@ -592,17 +592,6 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
                     {c.header}
                   </DropdownMenuCheckboxItem>
                 ))}
-              {!mobile && fieldNames.length > 0 && <DropdownMenuSeparator />}
-              {!mobile &&
-                fieldNames.map((name) => (
-                  <DropdownMenuCheckboxItem
-                    key={`field:${name}`}
-                    checked={fields.includes(name.toLowerCase())}
-                    onCheckedChange={(on) => showField(name.toLowerCase(), on)}
-                  >
-                    {name}
-                  </DropdownMenuCheckboxItem>
-                ))}
               {!mobile && hasUptime && (
                 <DropdownMenuCheckboxItem
                   checked={showOnline}
@@ -614,6 +603,17 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
                   {onlineColumn.header}
                 </DropdownMenuCheckboxItem>
               )}
+              {!mobile && fieldNames.length > 0 && <DropdownMenuSeparator />}
+              {!mobile &&
+                fieldNames.map((name) => (
+                  <DropdownMenuCheckboxItem
+                    key={`field:${name}`}
+                    checked={fields.includes(name.toLowerCase())}
+                    onCheckedChange={(on) => showField(name.toLowerCase(), on)}
+                  >
+                    {name}
+                  </DropdownMenuCheckboxItem>
+                ))}
             </DropdownMenuContent>
           </DropdownMenu>
         </>
