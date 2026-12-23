@@ -18,6 +18,7 @@ const PARTS = [
   "connectRequest",
   "connectionDetails",
   "credentialChecks",
+  "diagnostics",
   "editConflict",
   "hostLinkDialog",
   "knownHosts",
@@ -28,7 +29,10 @@ const PARTS = [
   "trash",
 ];
 /** Strings of a part that core shows before that screen loads. */
-const KEPT = { "plugins.manager": ["browsePlugins", "developer"] };
+const KEPT = {
+  diagnostics: ["makeReport", "slowBoot"],
+  "plugins.manager": ["browsePlugins", "developer"],
+};
 
 const find = (tree, keys) => keys.reduce((level, key) => level?.[key], tree);
 

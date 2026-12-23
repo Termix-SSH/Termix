@@ -6,6 +6,7 @@ describe("English strings that load with their screen", () => {
     ["known-hosts", "knownHosts.none"],
     ["connection-details", "connectionDetails.title"],
     ["theme-editor", "themeEditor.import"],
+    ["diagnostics", "diagnostics.title"],
     ["plugin-manager", "plugins.manager.searchPlugins"],
   ])("%s adds its strings", async (part, key) => {
     await i18n.changeLanguage("en");
@@ -15,6 +16,7 @@ describe("English strings that load with their screen", () => {
   });
 
   it("keeps the strings core shows before a screen loads", () => {
+    expect(i18n.exists("diagnostics.slowBoot")).toBe(true);
     expect(i18n.exists("plugins.manager.browsePlugins")).toBe(true);
     expect(i18n.exists("plugins.manager.developer.title")).toBe(true);
   });
