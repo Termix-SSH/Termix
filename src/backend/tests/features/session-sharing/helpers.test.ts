@@ -1,5 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { createRateLimiter } from "../../../features/session-sharing/rate-limit.js";
+import { describe, expect, it, vi } from "vitest";
 import {
   expiryFrom,
   normalizePublicUrl,
@@ -15,8 +14,6 @@ import {
 vi.mock("../../../database/repositories/factory.js", () => ({}));
 vi.mock("../../../audit/audit-logger.js", () => ({}));
 vi.mock("../../../plugins/service-registry.js", () => ({}));
-
-afterEach(() => vi.useRealTimers());
 
 describe("tokens and passwords", () => {
   it("makes long tokens that never repeat", () => {
@@ -35,29 +32,6 @@ describe("tokens and passwords", () => {
     for (const broken of ["", "scrypt::", "scrypt:aa:bb", "plain:aa:bb"]) {
       expect(await checkPassword("", broken)).toBe(false);
     }
-  });
-});
-
-describe("rate limiter", () => {
-  it("counts per key in a window", () => {
-    vi.useFakeTimers();
-    const limiter = createRateLimiter({ windowMs: 1000, maxAttempts: 2 });
-    expect([1, 2, 3].map(() => limiter.hit("a"))).toEqual([false, false, true]);
-    expect(limiter.hit("b")).toBe(false);
-    limiter.forgive("b");
-    limiter.forgive("nobody");
-    expect([1, 2, 3].map(() => limiter.hit("b"))).toEqual([false, false, true]);
-    vi.advanceTimersByTime(1001);
-    expect(limiter.hit("a")).toBe(false);
-  });
-
-  it("forgets old keys instead of growing", () => {
-    vi.useFakeTimers();
-    const limiter = createRateLimiter({ windowMs: 1000, maxAttempts: 1 });
-    for (let i = 0; i < 5001; i++) limiter.hit(`k${i}`);
-    vi.advanceTimersByTime(1001);
-    expect(limiter.hit("new")).toBe(false);
-    expect(limiter.hit("new")).toBe(true);
   });
 });
 

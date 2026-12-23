@@ -9,10 +9,10 @@ import {
 } from "../../../types/session-sharing/api.js";
 import { createCurrentUserRepository } from "../../database/repositories/factory.js";
 import { getAuditUsername } from "../../audit/audit-logger.js";
+import { forgiveHit, hit } from "../../http/rate-limit.js";
 import type { FeatureContext } from "../types.js";
 import { viewerOf, type ShareAudit } from "./audit.js";
 import { endSession, liveSession, viewerToken } from "./live.js";
-import { createRateLimiter } from "./rate-limit.js";
 import type { ShareRepository, ShareRow } from "./repository.js";
 import { checkPassword, hashPassword, newToken } from "./secrets.js";
 import type { Viewer, Visits } from "./visits.js";
@@ -24,6 +24,10 @@ const MAX_HOURS = 24 * 30;
 const MIN_PASSWORD = 6;
 const MAX_PASSWORD = 200;
 const GONE = "Link not found or expired";
+/** Per address. */
+const OPENS = { max: 30, windowMs: 60_000 };
+/** Per share, so guessing from many addresses is no faster. */
+const WRONG_PASSWORDS = { max: 20, windowMs: 10 * 60_000 };
 
 const userIdOf = (req: Request) =>
   (req as Request & { userId?: string }).userId ?? "";
@@ -63,13 +67,6 @@ export function registerRoutes(
   },
 ): void {
   const { repository, visits, audit } = deps;
-  const resolves = createRateLimiter({ windowMs: 60_000, maxAttempts: 30 });
-  // Per share, so guessing from many addresses is no faster.
-  const wrongPasswords = createRateLimiter({
-    windowMs: 10 * 60_000,
-    maxAttempts: 20,
-  });
-
   const handle =
     (what: string, run: (req: Request, res: Response) => Promise<unknown>) =>
     (req: Request, res: Response) => {
@@ -144,7 +141,7 @@ export function registerRoutes(
   const resolve = handle("open the shared session", async (req, res) => {
     // A signed in browser is still only a guest here.
     const viewer = { ...viewerOf(req), userId: null };
-    if (resolves.hit(viewer.ipAddress ?? "")) {
+    if (hit(`share-open:${viewer.ipAddress ?? ""}`, OPENS)) {
       return res.status(429).json({ error: "Too many requests" });
     }
     const share = await repository.findByLinkToken(
@@ -162,8 +159,9 @@ export function registerRoutes(
       if (typeof password !== "string" || !password) {
         return res.json({ passwordRequired: true });
       }
+      const tries = `share-password:${share.id}`;
       // Counted before the check, so a burst can't slip past the limit.
-      if (wrongPasswords.hit(share.id)) {
+      if (hit(tries, WRONG_PASSWORDS)) {
         return res.status(429).json({ error: "Too many requests" });
       }
       if (
@@ -173,7 +171,7 @@ export function registerRoutes(
         audit("wrong_password", share, viewer);
         return res.status(403).json({ error: "Wrong password" });
       }
-      wrongPasswords.forgive(share.id);
+      forgiveHit(tries);
     }
     res.json(await letIn(share, viewer));
   });

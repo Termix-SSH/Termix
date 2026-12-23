@@ -1,287 +1,142 @@
+/**
+ * Locks a login out after too many wrong tries. How many requests may reach
+ * these checks at all is http/rate-limit.ts.
+ */
+
 import { coreTimers } from "../schedule/timers.js";
 
-interface LoginAttempt {
+const MINUTE = 60 * 1000;
+
+interface Attempt {
   count: number;
   firstAttempt: number;
   lockedUntil?: number;
 }
 
-class LoginRateLimiter {
-  private ipAttempts = new Map<string, LoginAttempt>();
-  private usernameAttempts = new Map<string, LoginAttempt>();
-  private totpAttempts = new Map<string, LoginAttempt>();
-  private resetCodeAttempts = new Map<string, LoginAttempt>();
+export interface LockStatus {
+  locked: boolean;
+  remainingTime?: number;
+}
 
-  private readonly MAX_ATTEMPTS = 5;
-  private readonly WINDOW_MS = 10 * 60 * 1000;
-  private readonly LOCKOUT_MS = 10 * 60 * 1000;
+/** Tries per key: too many inside the window lock the key for a while. */
+class Lockout {
+  private readonly attempts = new Map<string, Attempt>();
 
-  private readonly TOTP_MAX_ATTEMPTS = 5;
-  private readonly TOTP_WINDOW_MS = 1 * 60 * 1000;
-  private readonly TOTP_LOCKOUT_MS = 5 * 60 * 1000;
-
-  private readonly RESET_CODE_MAX_ATTEMPTS = 5;
-  private readonly RESET_CODE_WINDOW_MS = 1 * 60 * 1000;
-  private readonly RESET_CODE_LOCKOUT_MS = 5 * 60 * 1000;
-
-  constructor() {
-    coreTimers.every(5 * 60 * 1000, () => this.cleanup());
+  constructor(
+    private readonly limit: {
+      tries: number;
+      windowMs: number;
+      lockMs: number;
+    },
+  ) {
+    coreTimers.every(5 * MINUTE, () => {
+      const now = Date.now();
+      for (const [key, attempt] of this.attempts) {
+        if (!this.counts(attempt, now)) this.attempts.delete(key);
+      }
+    });
   }
 
-  private cleanup(): void {
+  record(key: string): void {
     const now = Date.now();
-
-    for (const [ip, attempt] of this.ipAttempts.entries()) {
-      if (attempt.lockedUntil && attempt.lockedUntil < now) {
-        this.ipAttempts.delete(ip);
-      } else if (
-        !attempt.lockedUntil &&
-        now - attempt.firstAttempt > this.WINDOW_MS
-      ) {
-        this.ipAttempts.delete(ip);
-      }
+    const attempt = this.attempts.get(key);
+    if (!attempt || !this.counts(attempt, now)) {
+      this.attempts.set(key, { count: 1, firstAttempt: now });
+      return;
     }
-
-    for (const [username, attempt] of this.usernameAttempts.entries()) {
-      if (attempt.lockedUntil && attempt.lockedUntil < now) {
-        this.usernameAttempts.delete(username);
-      } else if (
-        !attempt.lockedUntil &&
-        now - attempt.firstAttempt > this.WINDOW_MS
-      ) {
-        this.usernameAttempts.delete(username);
-      }
-    }
-
-    for (const [userId, attempt] of this.totpAttempts.entries()) {
-      if (attempt.lockedUntil && attempt.lockedUntil < now) {
-        this.totpAttempts.delete(userId);
-      } else if (
-        !attempt.lockedUntil &&
-        now - attempt.firstAttempt > this.TOTP_WINDOW_MS
-      ) {
-        this.totpAttempts.delete(userId);
-      }
-    }
-
-    for (const [username, attempt] of this.resetCodeAttempts.entries()) {
-      if (attempt.lockedUntil && attempt.lockedUntil < now) {
-        this.resetCodeAttempts.delete(username);
-      } else if (
-        !attempt.lockedUntil &&
-        now - attempt.firstAttempt > this.RESET_CODE_WINDOW_MS
-      ) {
-        this.resetCodeAttempts.delete(username);
-      }
+    attempt.count++;
+    if (attempt.count >= this.limit.tries) {
+      attempt.lockedUntil = now + this.limit.lockMs;
     }
   }
+
+  reset(key: string): void {
+    this.attempts.delete(key);
+  }
+
+  status(key: string): LockStatus {
+    const now = Date.now();
+    const until = this.attempts.get(key)?.lockedUntil;
+    return until && until > now
+      ? { locked: true, remainingTime: Math.ceil((until - now) / 1000) }
+      : { locked: false };
+  }
+
+  remaining(key: string): number {
+    const attempt = this.attempts.get(key);
+    const used =
+      attempt && this.counts(attempt, Date.now()) ? attempt.count : 0;
+    return Math.max(0, this.limit.tries - used);
+  }
+
+  /** A lock holds until it ends, also when the window ended before it. */
+  private counts(attempt: Attempt, now: number): boolean {
+    return (
+      (attempt.lockedUntil ?? 0) > now ||
+      now - attempt.firstAttempt <= this.limit.windowMs
+    );
+  }
+}
+
+const LOGIN = { tries: 5, windowMs: 10 * MINUTE, lockMs: 10 * MINUTE };
+const CODE = { tries: 5, windowMs: MINUTE, lockMs: 5 * MINUTE };
+
+class LoginRateLimiter {
+  private readonly ips = new Lockout(LOGIN);
+  private readonly usernames = new Lockout(LOGIN);
+  private readonly totp = new Lockout(CODE);
+  private readonly resetCodes = new Lockout(CODE);
 
   recordFailedAttempt(ip: string, username?: string): void {
-    const now = Date.now();
-
-    const ipAttempt = this.ipAttempts.get(ip);
-    if (!ipAttempt) {
-      this.ipAttempts.set(ip, {
-        count: 1,
-        firstAttempt: now,
-      });
-    } else if (now - ipAttempt.firstAttempt > this.WINDOW_MS) {
-      this.ipAttempts.set(ip, {
-        count: 1,
-        firstAttempt: now,
-      });
-    } else {
-      ipAttempt.count++;
-      if (ipAttempt.count >= this.MAX_ATTEMPTS) {
-        ipAttempt.lockedUntil = now + this.LOCKOUT_MS;
-      }
-    }
-
-    if (username) {
-      const userAttempt = this.usernameAttempts.get(username);
-      if (!userAttempt) {
-        this.usernameAttempts.set(username, {
-          count: 1,
-          firstAttempt: now,
-        });
-      } else if (now - userAttempt.firstAttempt > this.WINDOW_MS) {
-        this.usernameAttempts.set(username, {
-          count: 1,
-          firstAttempt: now,
-        });
-      } else {
-        userAttempt.count++;
-        if (userAttempt.count >= this.MAX_ATTEMPTS) {
-          userAttempt.lockedUntil = now + this.LOCKOUT_MS;
-        }
-      }
-    }
+    this.ips.record(ip);
+    if (username) this.usernames.record(username);
   }
 
   resetAttempts(ip: string, username?: string): void {
-    this.ipAttempts.delete(ip);
-    if (username) {
-      this.usernameAttempts.delete(username);
-    }
+    this.ips.reset(ip);
+    if (username) this.usernames.reset(username);
   }
 
-  isLocked(
-    ip: string,
-    username?: string,
-  ): { locked: boolean; remainingTime?: number } {
-    const now = Date.now();
-
-    const ipAttempt = this.ipAttempts.get(ip);
-    if (ipAttempt?.lockedUntil && ipAttempt.lockedUntil > now) {
-      return {
-        locked: true,
-        remainingTime: Math.ceil((ipAttempt.lockedUntil - now) / 1000),
-      };
-    }
-
-    if (username) {
-      const userAttempt = this.usernameAttempts.get(username);
-      if (userAttempt?.lockedUntil && userAttempt.lockedUntil > now) {
-        return {
-          locked: true,
-          remainingTime: Math.ceil((userAttempt.lockedUntil - now) / 1000),
-        };
-      }
-    }
-
-    return { locked: false };
+  isLocked(ip: string, username?: string): LockStatus {
+    const byIp = this.ips.status(ip);
+    return byIp.locked || !username ? byIp : this.usernames.status(username);
   }
 
   getRemainingAttempts(ip: string, username?: string): number {
-    const now = Date.now();
-    let minRemaining = this.MAX_ATTEMPTS;
-
-    const ipAttempt = this.ipAttempts.get(ip);
-    if (ipAttempt && now - ipAttempt.firstAttempt <= this.WINDOW_MS) {
-      const ipRemaining = Math.max(0, this.MAX_ATTEMPTS - ipAttempt.count);
-      minRemaining = Math.min(minRemaining, ipRemaining);
-    }
-
-    if (username) {
-      const userAttempt = this.usernameAttempts.get(username);
-      if (userAttempt && now - userAttempt.firstAttempt <= this.WINDOW_MS) {
-        const userRemaining = Math.max(
-          0,
-          this.MAX_ATTEMPTS - userAttempt.count,
-        );
-        minRemaining = Math.min(minRemaining, userRemaining);
-      }
-    }
-
-    return minRemaining;
+    const byIp = this.ips.remaining(ip);
+    return username ? Math.min(byIp, this.usernames.remaining(username)) : byIp;
   }
 
   recordFailedTOTPAttempt(userId: string): void {
-    const now = Date.now();
-
-    const totpAttempt = this.totpAttempts.get(userId);
-    if (!totpAttempt) {
-      this.totpAttempts.set(userId, {
-        count: 1,
-        firstAttempt: now,
-      });
-    } else if (now - totpAttempt.firstAttempt > this.TOTP_WINDOW_MS) {
-      this.totpAttempts.set(userId, {
-        count: 1,
-        firstAttempt: now,
-      });
-    } else {
-      totpAttempt.count++;
-      if (totpAttempt.count >= this.TOTP_MAX_ATTEMPTS) {
-        totpAttempt.lockedUntil = now + this.TOTP_LOCKOUT_MS;
-      }
-    }
+    this.totp.record(userId);
   }
 
   resetTOTPAttempts(userId: string): void {
-    this.totpAttempts.delete(userId);
+    this.totp.reset(userId);
   }
 
-  isTOTPLocked(userId: string): { locked: boolean; remainingTime?: number } {
-    const now = Date.now();
-
-    const totpAttempt = this.totpAttempts.get(userId);
-    if (totpAttempt?.lockedUntil && totpAttempt.lockedUntil > now) {
-      return {
-        locked: true,
-        remainingTime: Math.ceil((totpAttempt.lockedUntil - now) / 1000),
-      };
-    }
-
-    return { locked: false };
+  isTOTPLocked(userId: string): LockStatus {
+    return this.totp.status(userId);
   }
 
   getRemainingTOTPAttempts(userId: string): number {
-    const now = Date.now();
-
-    const totpAttempt = this.totpAttempts.get(userId);
-    if (totpAttempt && now - totpAttempt.firstAttempt <= this.TOTP_WINDOW_MS) {
-      return Math.max(0, this.TOTP_MAX_ATTEMPTS - totpAttempt.count);
-    }
-
-    return this.TOTP_MAX_ATTEMPTS;
+    return this.totp.remaining(userId);
   }
 
   recordResetCodeAttempt(username: string): void {
-    const now = Date.now();
-
-    const resetAttempt = this.resetCodeAttempts.get(username);
-    if (!resetAttempt) {
-      this.resetCodeAttempts.set(username, {
-        count: 1,
-        firstAttempt: now,
-      });
-    } else if (now - resetAttempt.firstAttempt > this.RESET_CODE_WINDOW_MS) {
-      this.resetCodeAttempts.set(username, {
-        count: 1,
-        firstAttempt: now,
-      });
-    } else {
-      resetAttempt.count++;
-      if (resetAttempt.count >= this.RESET_CODE_MAX_ATTEMPTS) {
-        resetAttempt.lockedUntil = now + this.RESET_CODE_LOCKOUT_MS;
-      }
-    }
+    this.resetCodes.record(username);
   }
 
   resetResetCodeAttempts(username: string): void {
-    this.resetCodeAttempts.delete(username);
+    this.resetCodes.reset(username);
   }
 
-  isResetCodeLocked(username: string): {
-    locked: boolean;
-    remainingTime?: number;
-  } {
-    const now = Date.now();
-
-    const resetAttempt = this.resetCodeAttempts.get(username);
-    if (resetAttempt?.lockedUntil && resetAttempt.lockedUntil > now) {
-      return {
-        locked: true,
-        remainingTime: Math.ceil((resetAttempt.lockedUntil - now) / 1000),
-      };
-    }
-
-    return { locked: false };
+  isResetCodeLocked(username: string): LockStatus {
+    return this.resetCodes.status(username);
   }
 
   getRemainingResetCodeAttempts(username: string): number {
-    const now = Date.now();
-
-    const resetAttempt = this.resetCodeAttempts.get(username);
-    if (
-      resetAttempt &&
-      now - resetAttempt.firstAttempt <= this.RESET_CODE_WINDOW_MS
-    ) {
-      return Math.max(0, this.RESET_CODE_MAX_ATTEMPTS - resetAttempt.count);
-    }
-
-    return this.RESET_CODE_MAX_ATTEMPTS;
+    return this.resetCodes.remaining(username);
   }
 }
 

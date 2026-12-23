@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loginRateLimiter } from "../../auth/login-rate-limiter.js";
 
 // The limiter is a shared singleton, so each test uses unique ip/username keys
@@ -101,5 +101,42 @@ describe("loginRateLimiter password-reset-code attempts", () => {
 
     loginRateLimiter.resetResetCodeAttempts(username);
     expect(loginRateLimiter.isResetCodeLocked(username).locked).toBe(false);
+  });
+});
+
+describe("loginRateLimiter over time", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+  const after = (minutes: number) => vi.advanceTimersByTime(minutes * 60_000);
+
+  it("counts login tries for 10 minutes and locks for 10", () => {
+    const [ip, name] = ["10.7.7.7", "timed"];
+    for (let i = 0; i < 4; i++) loginRateLimiter.recordFailedAttempt(ip, name);
+    after(10.1);
+    expect(loginRateLimiter.getRemainingAttempts(ip, name)).toBe(5);
+    for (let i = 0; i < 5; i++) loginRateLimiter.recordFailedAttempt(ip, name);
+    after(9.9);
+    expect(loginRateLimiter.isLocked("10.7.7.8", name)).toEqual({
+      locked: true,
+      remainingTime: 6,
+    });
+    after(0.2);
+    expect(loginRateLimiter.isLocked(ip, name)).toEqual({ locked: false });
+    expect(loginRateLimiter.getRemainingAttempts(ip, name)).toBe(5);
+  });
+
+  it("counts codes for a minute, and a lock outlives that minute", () => {
+    const user = "timed-totp";
+    const fail = () => loginRateLimiter.recordFailedTOTPAttempt(user);
+    for (let i = 0; i < 4; i++) fail();
+    after(1.1);
+    expect(loginRateLimiter.getRemainingTOTPAttempts(user)).toBe(5);
+    for (let i = 0; i < 5; i++) fail();
+    after(4);
+    // One more wrong code must not start a fresh count.
+    fail();
+    expect(loginRateLimiter.isTOTPLocked(user).locked).toBe(true);
+    after(5.1);
+    expect(loginRateLimiter.isTOTPLocked(user).locked).toBe(false);
   });
 });

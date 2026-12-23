@@ -5,6 +5,7 @@ import request from "supertest";
 import {
   apiKeyFailureWait,
   CORE_RATE_LIMITS,
+  forgiveHit,
   hit,
   rateLimitMiddleware,
   recordApiKeyFailure,
@@ -42,6 +43,15 @@ describe("rate limits", () => {
     expect(hit("k", limit, 1)).toBe(0);
     expect(hit("k", limit, 2)).toBe(10);
     expect(hit("k", limit, 10_001)).toBe(0);
+  });
+
+  it("takes a hit back", () => {
+    const limit = { max: 1, windowMs: 10_000 };
+    forgiveHit("nobody");
+    expect(hit("f", limit, 0)).toBe(0);
+    forgiveHit("f");
+    expect(hit("f", limit, 1)).toBe(0);
+    expect(hit("f", limit, 2)).toBe(10);
   });
 
   it("stops login floods against one account", async () => {

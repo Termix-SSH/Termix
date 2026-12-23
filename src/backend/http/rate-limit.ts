@@ -1,5 +1,5 @@
 /**
- * Volume limits for routes that are easy to abuse: logins, second factors,
+ * The one request counter, and the volume limits for routes that are easy to abuse: logins, second factors,
  * password resets, API keys, exports and other work that costs a lot of CPU.
  * Counted per client IP and per account (the username a request names, or
  * the session it is signed in with). Kept in memory, so each backend
@@ -54,6 +54,12 @@ export function hit(key: string, limit: RateLimit, now = Date.now()): number {
   bucket.count += 1;
   if (bucket.count <= limit.max) return 0;
   return Math.max(1, Math.ceil((bucket.resetAt - now) / 1000));
+}
+
+/** Takes one hit back, when it turned out not to count. */
+export function forgiveHit(key: string): void {
+  const bucket = buckets.get(key);
+  if (bucket && bucket.count > 0) bucket.count -= 1;
 }
 
 export function resetRateLimits(): void {

@@ -25,6 +25,7 @@ const { manifest } =
   await import("../../../features/session-sharing/manifest.js");
 const { migrations } =
   await import("../../../features/session-sharing/migrations.js");
+const { resetRateLimits } = await import("../../../http/rate-limit.js");
 const feature = await import("../../../features/session-sharing/index.js");
 const { admitViewer } =
   await import("../../../features/session-sharing/visits.js");
@@ -32,6 +33,7 @@ const { admitViewer } =
 let server: FeatureServer;
 
 beforeEach(async () => {
+  resetRateLimits();
   core.reset();
   core.open("s1");
   server = await startFeature({

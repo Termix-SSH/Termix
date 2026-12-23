@@ -74,6 +74,7 @@ vi.mock("../../plugins/permissions.js", () => ({
 vi.mock("../../audit/audit-logger.js", () => ({ logAudit: vi.fn() }));
 
 const http = await import("../../plugins/http.js");
+const { resetRateLimits } = await import("../../http/rate-limit.js");
 const { mountPluginApi } =
   await import("../../plugins/routes/plugin-api-routes.js");
 
@@ -497,7 +498,7 @@ describe("ctx.http streaming", () => {
 
 describe("public route rate limit", () => {
   afterEach(() => {
-    http.resetPublicRateLimits();
+    resetRateLimits();
     delete process.env.TERMIX_PLUGIN_PUBLIC_RATE_LIMIT;
   });
 
@@ -518,9 +519,9 @@ describe("public route rate limit", () => {
         http.overPublicRateLimit("proxy", "ip", 0, limit),
       ).filter(Boolean).length;
     expect(hits(500, 500)).toBe(0);
-    http.resetPublicRateLimits();
+    resetRateLimits();
     expect(hits(50_000, 10_001)).toBe(1);
-    http.resetPublicRateLimits();
+    resetRateLimits();
     process.env.TERMIX_PLUGIN_PUBLIC_RATE_LIMIT = "2";
     expect(hits(500, 3)).toBe(1);
   });

@@ -28,6 +28,7 @@ import type {
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
 import { pluginLogger } from "../logging/logger.js";
 import { AuthManager } from "../auth/auth-manager.js";
+import { hit } from "../http/rate-limit.js";
 import { PLUGIN_CSP, PLUGIN_FRAME_CSP } from "../http/security-headers.js";
 import { runAsActor } from "./actor.js";
 import type { ApiKeyGrant } from "../operations/key-scopes.js";
@@ -56,7 +57,6 @@ function publicRateLimit(pluginLimit?: number): number {
   return 120;
 }
 const PUBLIC_RATE_WINDOW_MS = 60_000;
-const publicHits = new Map<string, { count: number; resetAt: number }>();
 
 /** True when this request is over the public route limit. */
 export function overPublicRateLimit(
@@ -65,24 +65,11 @@ export function overPublicRateLimit(
   now = Date.now(),
   pluginLimit?: number,
 ): boolean {
-  if (publicHits.size > 10_000) {
-    for (const [hitKey, entry] of publicHits) {
-      if (entry.resetAt <= now) publicHits.delete(hitKey);
-    }
-  }
-  const hitKey = `${pluginId}|${ip}`;
-  const entry = publicHits.get(hitKey);
-  if (!entry || entry.resetAt <= now) {
-    publicHits.set(hitKey, { count: 1, resetAt: now + PUBLIC_RATE_WINDOW_MS });
-    return false;
-  }
-  entry.count++;
-  return entry.count > publicRateLimit(pluginLimit);
-}
-
-/** Test seam. */
-export function resetPublicRateLimits(): void {
-  publicHits.clear();
+  const limit = {
+    max: publicRateLimit(pluginLimit),
+    windowMs: PUBLIC_RATE_WINDOW_MS,
+  };
+  return hit(`public:${pluginId}|${ip}`, limit, now) > 0;
 }
 
 /** Declared public paths by plugin id, for the admin plugin details. */
