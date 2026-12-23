@@ -6,6 +6,12 @@ const MIN_HEIGHT = 600;
 const MIN_VISIBLE = 100;
 const TOP_EDGE = 40;
 
+/**
+ * @param {number} start
+ * @param {number} size
+ * @param {number} otherStart
+ * @param {number} otherSize
+ */
 function overlap(start, size, otherStart, otherSize) {
   return Math.max(
     0,
@@ -14,14 +20,18 @@ function overlap(start, size, otherStart, otherSize) {
   );
 }
 
-// The saved place, or null when it is broken or off every screen (a monitor
-// was unplugged). A window larger than its screen is shrunk to fit.
+/**
+ * The saved place, or null when it is broken or off every screen (a monitor
+ * was unplugged). A window larger than its screen is shrunk to fit.
+ * @param {any} saved
+ * @param {import("electron").Rectangle[]} workAreas
+ * @returns {import("./types").WindowPlace | null}
+ */
 function restorePlace(saved, workAreas) {
   if (!saved || typeof saved !== "object") return null;
-  const [x, y, width, height] = ["x", "y", "width", "height"].map((key) =>
-    Number.isFinite(saved[key]) ? Math.round(saved[key]) : null,
-  );
-  if ([x, y, width, height].includes(null)) return null;
+  const place = [saved.x, saved.y, saved.width, saved.height];
+  if (!place.every(Number.isFinite)) return null;
+  const [x, y, width, height] = place.map(Math.round);
   if (width < MIN_WIDTH || height < MIN_HEIGHT) return null;
   const area = (Array.isArray(workAreas) ? workAreas : []).find(
     (a) =>
@@ -38,8 +48,12 @@ function restorePlace(saved, workAreas) {
   };
 }
 
-// The window's place to save. Normal bounds keep the size it had before it
-// was maximized or put in full screen.
+/**
+ * The window's place to save. Normal bounds keep the size it had before it
+ * was maximized or put in full screen.
+ * @param {Pick<import("electron").BrowserWindow, "getNormalBounds" | "isMaximized">} win
+ * @returns {import("./types").WindowPlace}
+ */
 function placeOf(win) {
   const bounds = win.getNormalBounds();
   return {

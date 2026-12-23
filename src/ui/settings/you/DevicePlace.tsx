@@ -14,23 +14,8 @@ import {
 } from "@/lib/desktop-updates";
 import { invalidateServerStatusCache } from "@/lib/hosts-request-cache";
 import { Advanced, Block, PlaceBody, SettingRow } from "../parts";
-
-type Bridge = {
-  invoke?: (channel: string, ...args: unknown[]) => Promise<unknown>;
-};
-
-interface DesktopSettings {
-  defaultConnectionOrigin: "local" | "remote";
-  closeToTray: boolean;
-  hardwareAcceleration: boolean;
-  /** Missing on a desktop app too old to keep web page logins. */
-  keepWebLogins?: boolean;
-  keepWebLoginsAvailable?: boolean;
-}
-
-function bridge(): Bridge | undefined {
-  return (window as { electronAPI?: Bridge }).electronAPI;
-}
+import { desktopBridge } from "@/lib/desktop-bridge";
+import type { DesktopPageSettings } from "@/types/desktop-bridge";
 
 function statusText(t: TFunction, state: DesktopUpdateState): string {
   const version = state.version;
@@ -131,39 +116,27 @@ export function DeviceUpdates() {
 /** Settings > This device: the desktop app on this computer. */
 export default function DevicePlace() {
   const { t } = useTranslation();
-  const [settings, setSettings] = React.useState<DesktopSettings | null>(null);
+  const [settings, setSettings] = React.useState<DesktopPageSettings | null>(
+    null,
+  );
 
   React.useEffect(() => {
-    bridge()
+    desktopBridge()
       ?.invoke?.("get-desktop-settings")
-      .then((saved) => {
-        const value = (saved ?? {}) as Partial<DesktopSettings>;
-        setSettings({
-          defaultConnectionOrigin:
-            value.defaultConnectionOrigin === "remote" ? "remote" : "local",
-          closeToTray: value.closeToTray !== false,
-          hardwareAcceleration: value.hardwareAcceleration !== false,
-          ...(typeof value.keepWebLogins === "boolean"
-            ? {
-                keepWebLogins: value.keepWebLogins,
-                keepWebLoginsAvailable: value.keepWebLoginsAvailable !== false,
-              }
-            : {}),
-        });
-      })
+      .then((saved) => setSettings(saved ?? null))
       .catch(() => setSettings(null));
   }, []);
 
-  const change = async <K extends keyof DesktopSettings>(
+  const change = async <K extends keyof DesktopPageSettings>(
     key: K,
-    next: DesktopSettings[K],
+    next: DesktopPageSettings[K],
   ) => {
     const before = settings;
     setSettings((current) => (current ? { ...current, [key]: next } : current));
     try {
-      const result = (await bridge()?.invoke?.("save-desktop-settings", {
+      const result = await desktopBridge()?.invoke?.("save-desktop-settings", {
         [key]: next,
-      })) as { success?: boolean } | undefined;
+      });
       if (result?.success === false) throw new Error("Not saved");
       if (key === "defaultConnectionOrigin") {
         invalidateServerStatusCache();
@@ -221,23 +194,21 @@ export default function DevicePlace() {
                   }
                 />
               </SettingRow>
-              {settings.keepWebLogins !== undefined && (
-                <SettingRow
-                  id="device.keepWebLogins"
-                  label={t("settings.device.keepWebLogins")}
-                  hint={
-                    settings.keepWebLoginsAvailable
-                      ? t("settings.device.keepWebLoginsHint")
-                      : t("settings.device.keepWebLoginsUnavailable")
-                  }
-                >
-                  <Switch
-                    checked={settings.keepWebLogins}
-                    disabled={!settings.keepWebLoginsAvailable}
-                    onCheckedChange={(on) => void change("keepWebLogins", on)}
-                  />
-                </SettingRow>
-              )}
+              <SettingRow
+                id="device.keepWebLogins"
+                label={t("settings.device.keepWebLogins")}
+                hint={
+                  settings.keepWebLoginsAvailable
+                    ? t("settings.device.keepWebLoginsHint")
+                    : t("settings.device.keepWebLoginsUnavailable")
+                }
+              >
+                <Switch
+                  checked={settings.keepWebLogins}
+                  disabled={!settings.keepWebLoginsAvailable}
+                  onCheckedChange={(on) => void change("keepWebLogins", on)}
+                />
+              </SettingRow>
             </Advanced>
           </>
         )}

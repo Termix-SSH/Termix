@@ -32,12 +32,29 @@ const ROOT_KEYS = {
   ],
 };
 
+/**
+ * @typedef {{ id: string, publicKey: string }} RootKey
+ * @typedef {typeof ROOT_KEYS} Roots
+ * @typedef {{ ok: false, reason: string }} Refused
+ * @typedef {object} Check
+ * @property {keyof Roots} tier
+ * @property {string} role
+ * @property {boolean} [checkDates]
+ * @property {number} [now]
+ * @property {Set<string>} [revokedKeys]
+ * @property {Roots} [roots]
+ */
+
 const CERT_TYPE = "termix-key-cert";
 const REVOCATIONS_TYPE = "termix-revocations";
 const SK_ED25519 = "sk-ssh-ed25519@openssh.com";
 const SSH_ED25519 = "ssh-ed25519";
 const SPKI_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
 
+/**
+ * @param {unknown} value
+ * @returns {string}
+ */
 function canonicalJson(value) {
   if (value === null || typeof value === "boolean")
     return JSON.stringify(value);
@@ -59,6 +76,7 @@ function canonicalJson(value) {
   throw new Error(`canonical JSON can't hold a ${typeof value}`);
 }
 
+/** @param {string} publicKey */
 function onlineKeyId(publicKey) {
   return crypto
     .createHash("sha256")
@@ -67,6 +85,7 @@ function onlineKeyId(publicKey) {
     .slice(0, 16);
 }
 
+/** @param {unknown} base64 */
 function rawPublicKey(base64) {
   if (typeof base64 !== "string" || !/^[A-Za-z0-9+/]{43}=$/.test(base64)) {
     return null;
@@ -82,8 +101,10 @@ function rawPublicKey(base64) {
   }
 }
 
+/** @param {Buffer} buf */
 function reader(buf) {
   let offset = 0;
+  /** @param {number} length */
   const bytes = (length) => {
     if (offset + length > buf.length) throw new Error("truncated");
     const out = buf.subarray(offset, offset + length);
@@ -100,6 +121,7 @@ function reader(buf) {
   };
 }
 
+/** @param {string | Buffer} data */
 function sshString(data) {
   const body = typeof data === "string" ? Buffer.from(data) : data;
   const length = Buffer.alloc(4);
@@ -107,6 +129,10 @@ function sshString(data) {
   return Buffer.concat([length, body]);
 }
 
+/**
+ * @param {Buffer} blob
+ * @returns {{ type: string, blob: Buffer, ed25519: Buffer, application?: Buffer }}
+ */
 function parseKeyBlob(blob) {
   const r = reader(blob);
   const type = r.string().toString("latin1");
@@ -124,6 +150,7 @@ function parseKeyBlob(blob) {
   throw new Error(`unsupported key type ${type}`);
 }
 
+/** @param {string} line */
 function parseSshPublicKey(line) {
   const [type, base64] = String(line).trim().split(/\s+/);
   const key = parseKeyBlob(Buffer.from(base64 || "", "base64"));
@@ -131,6 +158,13 @@ function parseSshPublicKey(line) {
   return key;
 }
 
+/**
+ * @param {unknown} armored
+ * @param {Buffer} message
+ * @param {RootKey[]} keys
+ * @param {string} [namespace]
+ * @returns {{ ok: true, keyId: string } | Refused}
+ */
 function verifySshSignature(
   armored,
   message,
@@ -194,7 +228,10 @@ function verifySshSignature(
       const counterBytes = Buffer.alloc(4);
       counterBytes.writeUInt32BE(counter, 0);
       data = Buffer.concat([
-        crypto.createHash("sha256").update(key.application).digest(),
+        crypto
+          .createHash("sha256")
+          .update(key.application ?? "")
+          .digest(),
         Buffer.from([flags]),
         counterBytes,
         crypto.createHash("sha256").update(signedData).digest(),
@@ -212,10 +249,20 @@ function verifySshSignature(
   }
 }
 
+/**
+ * @param {keyof Roots} tier
+ * @param {Set<string>} revokedKeys
+ * @param {Roots} [roots]
+ */
 function liveRoots(tier, revokedKeys, roots = ROOT_KEYS) {
   return roots[tier].filter((root) => !revokedKeys.has(root.id));
 }
 
+/**
+ * @param {any} doc
+ * @param {RootKey[]} roots
+ * @returns {{ ok: true, rootId: string } | Refused}
+ */
 function verifyRootSigned(doc, roots) {
   if (!doc || typeof doc !== "object" || !Array.isArray(doc.signatures)) {
     return { ok: false, reason: "document has no signatures" };
@@ -237,6 +284,11 @@ function verifyRootSigned(doc, roots) {
   return { ok: false, reason };
 }
 
+/**
+ * @param {any} cert
+ * @param {Check} check
+ * @returns {{ ok: true, keyId: string, publicKey: crypto.KeyObject, rootId: string } | Refused}
+ */
 function verifyCertificate(cert, check) {
   const body = cert && cert.signed;
   if (!body || body.type !== CERT_TYPE)
@@ -277,7 +329,13 @@ function verifyCertificate(cert, check) {
   return { ok: true, keyId: body.keyId, publicKey, rootId: signed.rootId };
 }
 
-/** Checks an envelope over a file; like plugins, it signs the file's sha256. */
+/**
+ * Checks an envelope over a file; like plugins, it signs the file's sha256.
+ * @param {Buffer} data
+ * @param {any} envelope
+ * @param {Check} check
+ * @returns {{ ok: true, keyId: string, rootId: string } | Refused}
+ */
 function verifyEnvelopeFor(data, envelope, check) {
   if (!envelope || envelope.v !== 2 || typeof envelope.sig !== "string") {
     return { ok: false, reason: "signature file is not valid" };
@@ -294,7 +352,11 @@ function verifyEnvelopeFor(data, envelope, check) {
   return { ok: true, keyId: cert.keyId, rootId: cert.rootId };
 }
 
-/** Revoked key ids from an official revocation list, or null when not valid. */
+/**
+ * Revoked key ids from an official revocation list, or null when not valid.
+ * @param {any} doc
+ * @param {Roots} [roots]
+ */
 function revokedKeysFrom(doc, roots = ROOT_KEYS) {
   const body = doc && doc.signed;
   if (!body || body.type !== REVOCATIONS_TYPE || body.tier !== "official")
@@ -302,8 +364,8 @@ function revokedKeysFrom(doc, roots = ROOT_KEYS) {
   if (!Number.isSafeInteger(body.version) || body.version < 1) return null;
   const ids = new Set(
     (Array.isArray(body.keys) ? body.keys : [])
-      .map((key) => key && key.keyId)
-      .filter((id) => typeof id === "string"),
+      .map((/** @type {any} */ key) => key && key.keyId)
+      .filter((/** @type {unknown} */ id) => typeof id === "string"),
   );
   return verifyRootSigned(doc, liveRoots("official", ids, roots)).ok
     ? ids

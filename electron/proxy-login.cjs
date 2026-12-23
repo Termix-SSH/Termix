@@ -8,7 +8,10 @@ const crypto = require("node:crypto");
 
 const SIGN_IN_TIMEOUT_MS = 10 * 60 * 1000;
 
-/** The server's base URL as http(s) without query or hash, or null. */
+/**
+ * The server's base URL as http(s) without query or hash, or null.
+ * @param {unknown} value
+ */
 function proxyLoginBase(value) {
   try {
     const url = new URL(String(value));
@@ -21,7 +24,10 @@ function proxyLoginBase(value) {
   }
 }
 
-/** The proxy's cookies as a Cookie header value. Termix's own are left out. */
+/**
+ * The proxy's cookies as a Cookie header value. Termix's own are left out.
+ * @param {{ name: string, value?: string }[]} cookies
+ */
 function cookieHeader(cookies) {
   return (Array.isArray(cookies) ? cookies : [])
     .filter(
@@ -36,7 +42,11 @@ function cookieHeader(cookies) {
     .join("; ");
 }
 
-/** True once Termix itself answers, not the proxy's login page. */
+/**
+ * True once Termix itself answers, not the proxy's login page.
+ * @param {Pick<import("electron").Session, "fetch">} ses
+ * @param {string} base
+ */
 async function reachesTermix(ses, base) {
   try {
     const response = await ses.fetch(`${base}/health`, {
@@ -53,6 +63,15 @@ async function reachesTermix(ses, base) {
  * Opens the proxy's sign in page and resolves with { cookie } once Termix
  * answers through it, or { cancelled: true } when the window is closed or
  * the time runs out.
+ * @param {{
+ *   BrowserWindow: typeof import("electron").BrowserWindow,
+ *   session: typeof import("electron").session,
+ *   parent?: import("electron").BrowserWindow | null,
+ *   serverUrl: string,
+ *   title?: string,
+ *   timeoutMs?: number,
+ * }} options
+ * @returns {Promise<import("../src/types/desktop-bridge.js").ProxySignInResult>}
  */
 function signInThroughProxy({
   BrowserWindow,
@@ -85,6 +104,7 @@ function signInThroughProxy({
 
   return new Promise((resolve) => {
     let done = false;
+    /** @param {import("../src/types/desktop-bridge.js").ProxySignInResult} result */
     const finish = (result) => {
       if (done) return;
       done = true;

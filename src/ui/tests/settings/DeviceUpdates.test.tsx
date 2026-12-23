@@ -20,6 +20,9 @@ function state(patch: Partial<DesktopUpdateState> = {}): DesktopUpdateState {
     version: null,
     releaseUrl: null,
     progress: null,
+    transferred: null,
+    total: null,
+    bytesPerSecond: null,
     error: null,
     ...patch,
   };

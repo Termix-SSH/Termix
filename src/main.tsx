@@ -44,6 +44,7 @@ import { enableShellEventStream } from "@/lib/user-events";
 
 import { kit } from "@/components/kit-looks";
 import { lazyPart } from "@/lib/lazy-part";
+import { desktopBridge } from "@/lib/desktop-bridge";
 enableShellEventStream();
 
 // Dev only: every part of the kit in each state (/?gallery).
@@ -265,7 +266,9 @@ function App() {
     if (isElectron() && options?.manual) markDesktopManualLogout();
     if (isElectron()) {
       void serverLogout.finally(() => {
-        window.electronAPI?.clearSessionCookies?.().catch(() => {});
+        desktopBridge()
+          ?.clearSessionCookies?.()
+          .catch(() => {});
       });
     } else {
       const secure = window.location.protocol === "https:" ? " Secure;" : "";

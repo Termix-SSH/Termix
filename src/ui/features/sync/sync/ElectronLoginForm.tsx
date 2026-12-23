@@ -6,6 +6,7 @@ import { getErrorMessage } from "@/lib/error-message";
 import { LoadingState } from "@/components/loading-state";
 import { useTranslation } from "@/app-api";
 import { ArrowLeftIcon, SyncIcon } from "@/components/icons";
+import { desktopBridge } from "@/lib/desktop-bridge";
 
 interface ElectronLoginFormProps {
   serverUrl: string;
@@ -131,31 +132,15 @@ export function ElectronLoginForm({
               serverOrigin,
             );
           };
-          const electronAPI = (
-            window as unknown as {
-              electronAPI?: {
-                externalBrowserLogin?: (
-                  url: string,
-                  port: number,
-                ) => Promise<{
-                  success: boolean;
-                  token?: string;
-                  error?: string;
-                  secondFactor?: boolean;
-                  tempToken?: string;
-                  factors?: string;
-                }>;
-              };
-            }
-          ).electronAPI;
-          if (!electronAPI?.externalBrowserLogin) {
+          const bridge = desktopBridge();
+          if (!bridge?.externalBrowserLogin) {
             sendResultToIframe({
               success: false,
               error: t("errors.failedExternalLogin"),
             });
             return;
           }
-          const result = await electronAPI.externalBrowserLogin(
+          const result = await bridge.externalBrowserLogin(
             authUrl,
             callbackPort,
           );

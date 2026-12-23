@@ -9,24 +9,7 @@ import {
 import type { FinishHandlers } from "./finish-login";
 import { parseSecondFactorIds } from "./url-login";
 import { LoginPageError } from "./login-errors";
-
-interface ExternalLoginResult {
-  success: boolean;
-  token?: string;
-  error?: string;
-  secondFactor?: boolean;
-  tempToken?: string;
-  factors?: string;
-}
-
-type DesktopBridge = {
-  electronAPI?: {
-    externalBrowserLogin?: (
-      authUrl: string,
-      port: number,
-    ) => Promise<ExternalLoginResult>;
-  };
-};
+import { desktopBridge } from "@/lib/desktop-bridge";
 
 /**
  * Sends the browser to a redirect login (SSO). Inside the desktop app the
@@ -61,7 +44,7 @@ export async function startRedirectLogin(
     );
     return;
   }
-  const bridge = (window as unknown as DesktopBridge).electronAPI;
+  const bridge = desktopBridge();
   if (isElectron() && bridge?.externalBrowserLogin) {
     const authUrl = await startLoginRedirect(methodId, {
       instanceId,

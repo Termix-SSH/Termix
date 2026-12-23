@@ -25,7 +25,8 @@ import {
   noteCoreRequest,
 } from "@/plugin-host/frames/core-read-cache";
 
-import type { ElectronWindow } from "./types";
+import type { EmbeddedFrameWindow } from "@/lib/embedded-frame";
+import { desktopBridge } from "@/lib/desktop-bridge";
 
 export { isElectron };
 
@@ -53,13 +54,13 @@ export const electronSettingsCache = new Map<string, string>();
 if (isElectron()) {
   (async () => {
     try {
-      const electronAPI = (window as ElectronWindow).electronAPI;
+      const electronAPI = desktopBridge();
 
       if (electronAPI?.getSetting) {
         const settingsToLoad = ["rightClickCopyPaste", "copyOnSelect"];
         for (const key of settingsToLoad) {
           const value = await electronAPI.getSetting(key);
-          if (value !== null && value !== undefined) {
+          if (typeof value === "string") {
             // Only populate if not already set to prevent overwriting new values during login
             if (!localStorage.getItem(key)) {
               electronSettingsCache.set(key, value);
@@ -88,7 +89,7 @@ export function setCookie(
         return;
       }
 
-      const electronAPI = (window as ElectronWindow).electronAPI;
+      const electronAPI = desktopBridge();
 
       if (electronAPI?.setSetting) {
         electronSettingsCache.set(name, value);
@@ -166,12 +167,9 @@ export function clearClientAuthState(): void {
   }
 
   if (isElectron()) {
-    const electronAPI = (
-      window as unknown as {
-        electronAPI?: { clearSessionCookies?: () => Promise<void> };
-      }
-    ).electronAPI;
-    electronAPI?.clearSessionCookies?.().catch(() => {});
+    desktopBridge()
+      ?.clearSessionCookies?.()
+      .catch(() => {});
   } else if (typeof window !== "undefined") {
     const isSecure = window.location.protocol === "https:";
     document.cookie = isSecure
@@ -263,7 +261,7 @@ export function createApiInstance(
 
     if (
       typeof window !== "undefined" &&
-      (window as ElectronWindow).ReactNativeWebView
+      (window as EmbeddedFrameWindow).ReactNativeWebView
     ) {
       let platform = "Unknown";
       if (typeof navigator !== "undefined" && navigator.userAgent) {

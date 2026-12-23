@@ -159,8 +159,8 @@ describe("embedded views", () => {
     });
     view.webContents.emit("did-create-window", popup);
     expect(popupContents.setWindowOpenHandler).toHaveBeenCalled();
-    const navigation = { preventDefault: vi.fn() };
-    popupContents.emit("will-navigate", navigation, "file:///tmp/secret");
+    const navigation = { url: "file:///tmp/secret", preventDefault: vi.fn() };
+    popupContents.emit("will-navigate", navigation);
     expect(navigation.preventDefault).toHaveBeenCalled();
 
     // Its certificate errors follow the view's own origin rule.

@@ -98,16 +98,3 @@ export interface LinkedAccountInfo {
   permissions: string[];
   status: string;
 }
-
-export type ElectronApi = {
-  isElectron?: boolean;
-  getSetting?: (key: string) => Promise<string | null | undefined>;
-  setSetting?: (key: string, value: string) => Promise<void>;
-};
-
-export type ElectronWindow = Window &
-  typeof globalThis & {
-    IS_ELECTRON?: boolean;
-    electronAPI?: ElectronApi;
-    ReactNativeWebView?: unknown;
-  };

@@ -4,7 +4,10 @@
 const SCHEME = "termix";
 const MAX_LENGTH = 2048;
 
-/** The link as a string when it is a termix:// link of a sane shape, or null. */
+/**
+ * The link as a string when it is a termix:// link of a sane shape, or null.
+ * @param {unknown} raw
+ */
 function parseLink(raw) {
   if (typeof raw !== "string") return null;
   const text = raw.trim();
@@ -26,8 +29,11 @@ function parseLink(raw) {
  * pass when a link opens the app) or --host=<id> from a shortcut, which is
  * turned into termix://host/<id>. A browser can only send the first kind,
  * so only --host counts as typed on this computer.
+ * @param {unknown} argv
+ * @returns {import("./types").DeepLink[]}
  */
 function linksFromArgv(argv) {
+  /** @type {import("./types").DeepLink[]} */
   const links = [];
   for (const arg of Array.isArray(argv) ? argv : []) {
     if (typeof arg !== "string") continue;
@@ -50,9 +56,12 @@ function linksFromArgv(argv) {
  * to the renderer; a link that arrives before it is up waits in the queue.
  */
 function createLinkQueue() {
+  /** @type {import("./types").DeepLink[]} */
   const pending = [];
+  /** @type {((link: import("./types").DeepLink) => void) | null} */
   let send = null;
   return {
+    /** @param {import("./types").DeepLink | null} link */
     push(link) {
       if (!link) return;
       if (send) send(link);
@@ -62,6 +71,7 @@ function createLinkQueue() {
     take() {
       return pending.splice(0, pending.length);
     },
+    /** @param {(link: import("./types").DeepLink) => void} next */
     attach(next) {
       send = next;
     },

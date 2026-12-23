@@ -6,6 +6,7 @@ import { useBranding } from "@/contexts/BrandingContext";
 import { cleanColor } from "@/theme/theme-file";
 import { tokenColor } from "@/theme/token-color";
 import { kit } from "@/components/kit-looks";
+import { desktopBridge } from "@/lib/desktop-bridge";
 /**
  * The height of the bar the desktop app draws on top of its window. The
  * Electron main process uses the same number for the window controls the
@@ -39,7 +40,7 @@ export function TitleBar() {
   useEffect(() => {
     if (!isElectron()) return;
     let cancelled = false;
-    const api = window.electronAPI;
+    const api = desktopBridge();
     if (typeof api?.getPlatform === "function") {
       void api
         .getPlatform()
@@ -137,7 +138,7 @@ function TitleLabel() {
 export function useTitleBarOverlayColors() {
   useEffect(() => {
     if (!isElectron()) return;
-    const api = window.electronAPI;
+    const api = desktopBridge();
     if (typeof api?.setTitleBarOverlay !== "function") return;
 
     const send = () => {

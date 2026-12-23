@@ -5,6 +5,7 @@ const { validators: v } = require("./ipc-guard.cjs");
 
 const UPDATE_MODES = new Set(["automatic", "prompt", "never"]);
 
+/** @type {Record<string, (...args: any[]) => unknown[]>} */
 const IPC_ARGS = {
   "embedded-view-open": (options) => [v.viewOpen(options)],
   "embedded-view-bounds": (id, bounds) => [v.viewId(id), v.bounds(bounds)],

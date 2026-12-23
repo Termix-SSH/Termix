@@ -1,6 +1,7 @@
 import { isElectron } from "@/lib/electron";
 import { websocketAuthProtocols } from "@/lib/ws-auth";
 import { getLinkedServerUrl, getLinkedSession } from "@/lib/linked-server";
+import { desktopBridge } from "@/lib/desktop-bridge";
 
 export type ConnectionOrigin = "local" | "remote";
 
@@ -49,9 +50,7 @@ export async function resolveConnectionOrigin(
     if (frameDefaultOrigin) {
       return (await frameDefaultOrigin()) === "remote" ? "remote" : "local";
     }
-    const settings = (await window.electronAPI?.invoke?.(
-      "get-desktop-settings",
-    )) as { defaultConnectionOrigin?: ConnectionOrigin } | null;
+    const settings = await desktopBridge()?.invoke?.("get-desktop-settings");
     return settings?.defaultConnectionOrigin === "remote" ? "remote" : "local";
   } catch {
     return "local";

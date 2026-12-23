@@ -31,6 +31,7 @@ import {
   type EditorEncoding,
 } from "../lib/editor-encoding";
 import { FileViewer } from "./FileViewer.tsx";
+import { desktopBridge } from "@/lib/desktop-bridge";
 
 export function FileDocument({
   file,
@@ -80,23 +81,11 @@ export function FileDocument({
   useEffect(() => {
     onDirtyChange?.(pendingContent !== null && pendingContent !== content);
   }, [onDirtyChange, content, pendingContent]);
-  const [externalEditorPath, setExternalEditorPath] = useState<string>("");
   const autoSaveTimerRef = useRef<NodeJS.Timeout | null>(null);
   const externalEditorRef = useRef<{
     editId: string;
     unsubscribe?: () => void;
   } | null>(null);
-
-  useEffect(() => {
-    if (!window.electronAPI?.getSetting) return;
-
-    window.electronAPI
-      .getSetting("fileManager.externalEditorPath")
-      .then((value) => {
-        if (typeof value === "string") setExternalEditorPath(value);
-      })
-      .catch(() => {});
-  }, []);
 
   const ensureSSHConnection = async () => {
     const status = await getSSHStatus(sshSessionId);
@@ -449,24 +438,21 @@ export function FileDocument({
   };
 
   const handleChooseExternalEditor = async () => {
-    if (!window.electronAPI || !canChooseExternalEditor()) {
+    const bridge = desktopBridge();
+    if (!bridge || !canChooseExternalEditor()) {
       toast.error(t("fileManager.externalEditorDesktopOnly"));
       return;
     }
 
     try {
-      const result = await window.electronAPI.showOpenDialog({
+      const result = await bridge.showOpenDialog({
         title: t("fileManager.chooseExternalEditor"),
         properties: ["openFile"],
       });
       const editorPath = result.filePaths?.[0];
       if (result.canceled || !editorPath) return;
 
-      await window.electronAPI.setSetting?.(
-        "fileManager.externalEditorPath",
-        editorPath,
-      );
-      setExternalEditorPath(editorPath);
+      await bridge.setSetting("fileManager.externalEditorPath", editorPath);
       toast.success(t("fileManager.externalEditorSelected"));
     } catch (error: unknown) {
       const err = error as { message?: string };

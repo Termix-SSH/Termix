@@ -2493,5 +2493,3 @@ export function useConnectionRetry({
 }
 
 export type { PluginManifest } from "../../backend/plugins/sdk/manifest.js";
-// The desktop bridge types, and the window.electronAPI global they declare.
-export type * from "../../backend/plugins/sdk/desktop.js";

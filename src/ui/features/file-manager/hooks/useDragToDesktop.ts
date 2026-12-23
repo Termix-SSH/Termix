@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
 import { downloadSSHFile } from "../api/ssh-file-operations-api";
 import type { FileItem, SSHHost } from "../host-types";
+import { desktopBridge } from "@/lib/desktop-bridge";
 
 interface DragToDesktopState {
   isDragging: boolean;
@@ -31,19 +32,12 @@ export function useDragToDesktop({ sshSessionId }: UseDragToDesktopProps) {
     error: null,
   });
 
-  const isElectron = () => {
-    return (
-      typeof window !== "undefined" &&
-      window.electronAPI &&
-      window.electronAPI.isElectron
-    );
-  };
-
   const dragFileToDesktop = useCallback(
     async (file: FileItem, options: DragToDesktopOptions = {}) => {
       const { enableToast = true, onSuccess, onError } = options;
 
-      if (!isElectron()) {
+      const bridge = desktopBridge();
+      if (!bridge) {
         const error = t("fileManager.desktopAppOnly");
         if (enableToast) toast.error(error);
         onError?.(error);
@@ -73,7 +67,7 @@ export function useDragToDesktop({ sshSessionId }: UseDragToDesktopProps) {
 
         setState((prev) => ({ ...prev, progress: 50 }));
 
-        const tempResult = await window.electronAPI.createTempFile({
+        const tempResult = await bridge.createTempFile({
           fileName: file.name,
           content: response.content,
           encoding: "base64",
@@ -87,7 +81,7 @@ export function useDragToDesktop({ sshSessionId }: UseDragToDesktopProps) {
 
         setState((prev) => ({ ...prev, progress: 80, isDragging: true }));
 
-        const dragResult = await window.electronAPI.startDragToDesktop({
+        const dragResult = await bridge.startDragToDesktop({
           tempId: tempResult.tempId,
           fileName: file.name,
         });
@@ -105,7 +99,7 @@ export function useDragToDesktop({ sshSessionId }: UseDragToDesktopProps) {
         onSuccess?.();
 
         setTimeout(async () => {
-          await window.electronAPI.cleanupTempFile(tempResult.tempId);
+          await bridge.cleanupTempFile(tempResult.tempId);
           setState((prev) => ({
             ...prev,
             isDragging: false,
@@ -144,7 +138,8 @@ export function useDragToDesktop({ sshSessionId }: UseDragToDesktopProps) {
     async (files: FileItem[], options: DragToDesktopOptions = {}) => {
       const { enableToast = true, onSuccess, onError } = options;
 
-      if (!isElectron()) {
+      const bridge = desktopBridge();
+      if (!bridge) {
         const error = t("fileManager.desktopAppOnly");
         if (enableToast) toast.error(error);
         onError?.(error);
@@ -187,7 +182,7 @@ export function useDragToDesktop({ sshSessionId }: UseDragToDesktopProps) {
         setState((prev) => ({ ...prev, progress: 40 }));
         const folderName = `Files_${Date.now()}`;
 
-        const tempResult = await window.electronAPI.createTempFolder({
+        const tempResult = await bridge.createTempFolder({
           folderName,
           files: filesData,
         });
@@ -200,7 +195,7 @@ export function useDragToDesktop({ sshSessionId }: UseDragToDesktopProps) {
 
         setState((prev) => ({ ...prev, progress: 80, isDragging: true }));
 
-        const dragResult = await window.electronAPI.startDragToDesktop({
+        const dragResult = await bridge.startDragToDesktop({
           tempId: tempResult.tempId,
           fileName: folderName,
         });
@@ -220,7 +215,7 @@ export function useDragToDesktop({ sshSessionId }: UseDragToDesktopProps) {
         onSuccess?.();
 
         setTimeout(async () => {
-          await window.electronAPI.cleanupTempFile(tempResult.tempId);
+          await bridge.cleanupTempFile(tempResult.tempId);
           setState((prev) => ({
             ...prev,
             isDragging: false,
@@ -258,7 +253,8 @@ export function useDragToDesktop({ sshSessionId }: UseDragToDesktopProps) {
     async (folder: FileItem, options: DragToDesktopOptions = {}) => {
       const { enableToast = true, onError } = options;
 
-      if (!isElectron()) {
+      const bridge = desktopBridge();
+      if (!bridge) {
         const error = t("fileManager.desktopAppOnly");
         if (enableToast) toast.error(error);
         onError?.(error);
@@ -283,7 +279,7 @@ export function useDragToDesktop({ sshSessionId }: UseDragToDesktopProps) {
 
   return {
     ...state,
-    isElectron: isElectron(),
+    isElectron: !!desktopBridge(),
     dragFileToDesktop,
     dragFilesToDesktop,
     dragFolderToDesktop,

@@ -60,6 +60,7 @@ import { peekTerminalClientSettings } from "../terminal-settings";
 
 import { kit } from "@/components/kit-looks";
 import { layoutDragging, onLayoutDragEnd } from "@/lib/layout-drag";
+import { desktopBridge } from "@/lib/desktop-bridge";
 export function LocalTerminal({
   instanceId,
   isVisible,
@@ -158,7 +159,7 @@ export function LocalTerminal({
 
   useEffect(() => {
     // A plugin frame has no electronAPI; the user agent says the same.
-    const electron = window.electronAPI;
+    const electron = desktopBridge();
     if (electron?.getPlatform) {
       void electron
         .getPlatform()

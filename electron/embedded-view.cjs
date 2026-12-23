@@ -3,9 +3,35 @@ const {
   acceptedCertificate,
   isolatedUrl,
   KEPT_LOGIN_PARTITION_PREFIX,
+  stayOnPages,
 } = require("./isolated-window.cjs");
 
+/**
+ * @typedef {object} Target the page a view shows
+ * @property {string} url
+ * @property {boolean} ignoreCert
+ * @property {string | null} [certificate]
+ * @property {boolean} [downloads]
+ * @property {string | null} [userId]
+ * @property {string} [pluginId]
+ *
+ * @typedef {Target & { pluginId: string, expiresAt: number }} Grant
+ *
+ * @typedef {object} View
+ * @property {import("electron").WebContentsView} view
+ * @property {import("electron").Session} session
+ * @property {string | null} partition
+ * @property {string} url
+ * @property {string} origin
+ * @property {boolean} ignoreCert
+ * @property {string | null} certificate
+ * @property {{ username: string, password: string } | null} login
+ * @property {Set<import("electron").BrowserWindow>} popups
+ */
+
+/** @param {Partial<import("electron").Rectangle>} [bounds] */
 function cleanBounds(bounds) {
+  /** @param {unknown} n */
   const value = (n) => Math.max(0, Math.round(Number(n) || 0));
   return {
     x: value(bounds?.x),
@@ -18,6 +44,7 @@ function cleanBounds(bounds) {
 // This machine. Ports here change and get reused (desktop tunnels), so an
 // address on it is no lasting identity for a login. Hosts are as URL writes
 // them, so ::ffff:127.0.0.1 reads [::ffff:7f00:1].
+/** @param {string} host */
 function isLoopbackHost(host) {
   if (["[::1]", "[::]", "0.0.0.0"].includes(host)) return true;
   if (/^127\.\d+\.\d+\.\d+$/.test(host)) return true;
@@ -25,6 +52,14 @@ function isLoopbackHost(host) {
   const name = host.endsWith(".") ? host.slice(0, -1) : host;
   return name === "localhost" || name.endsWith(".localhost");
 }
+
+const MAX_GRANTS = 500;
+const CLEAR_METHODS = /** @type {const} */ ([
+  "clearStorageData",
+  "clearCache",
+  "clearAuthCache",
+  "closeAllConnections",
+]);
 
 /**
  * Native web views drawn inside the main window, for pages that do not work
@@ -50,9 +85,20 @@ function isLoopbackHost(host) {
  * With "Keep logins of web pages after restart" on (keptLogins), those
  * shared sessions are persistent instead, named from a secret kept sealed on
  * disk (kept-web-logins.cjs), and sign-out clears them too.
+ * @param {{
+ *   WebContentsView: typeof import("electron").WebContentsView,
+ *   session: Pick<typeof import("electron").session, "fromPartition">,
+ *   getMainWindow: () => import("electron").BrowserWindow | null,
+ *   keptLogins?: {
+ *     enabled: () => boolean,
+ *     secret: () => string | null,
+ *     remember: (partition: string) => void,
+ *     clear: () => Promise<import("./types").ClearResult>,
+ *   } | null,
+ *   onLogin?: (id: string) => void,
+ *   log?: import("./types").Log,
+ * }} deps
  */
-const MAX_GRANTS = 500;
-
 function createEmbeddedViews({
   WebContentsView,
   session,
@@ -61,7 +107,9 @@ function createEmbeddedViews({
   onLogin = () => {},
   log = () => {},
 }) {
+  /** @type {Map<string, View>} */
   const views = new Map();
+  /** @type {Map<string, Grant>} */
   const grants = new Map();
   let generation = 1;
   // Part of every kept login's name, so nothing else can work one out and
@@ -69,9 +117,12 @@ function createEmbeddedViews({
   const secret = randomBytes(32).toString("hex");
   // Shared sessions of this generation, cleared at the next sign-out even
   // when no view uses them any more.
+  /** @type {Set<import("electron").Session>} */
   const sharedSessions = new Set();
+  /** @type {WeakSet<import("electron").Session>} */
   const lockedDown = new WeakSet();
 
+  /** @param {Record<string, any>} [payload] */
   function addGrant(payload = {}) {
     const grant = String(payload.grant || "");
     const pluginId = String(payload.pluginId || "");
@@ -87,8 +138,10 @@ function createEmbeddedViews({
     for (const [id, entry] of grants) {
       if (entry.expiresAt <= now) grants.delete(id);
     }
-    while (grants.size >= MAX_GRANTS) {
-      grants.delete(grants.keys().next().value);
+    // The oldest go first.
+    for (const id of grants.keys()) {
+      if (grants.size < MAX_GRANTS) break;
+      grants.delete(id);
     }
     grants.set(grant, {
       pluginId,
@@ -106,6 +159,10 @@ function createEmbeddedViews({
     return { success: true };
   }
 
+  /**
+   * @param {unknown} grant
+   * @param {unknown} pluginId
+   */
   function grantFor(grant, pluginId) {
     const entry = grants.get(String(grant || ""));
     if (!entry) return null;
@@ -116,7 +173,11 @@ function createEmbeddedViews({
     return entry.pluginId === String(pluginId || "") ? entry : null;
   }
 
-  // The shared session a target's view uses, or null for one of its own.
+  /**
+   * The shared session a target's view uses, or null for one of its own.
+   * @param {Target} target
+   * @param {URL} url
+   */
   function partitionFor(target, url) {
     if (!target.userId || isLoopbackHost(url.hostname)) return null;
     let keptSecret = null;
@@ -139,7 +200,7 @@ function createEmbeddedViews({
     const hash = createHash("sha256").update(scope).digest("hex");
     if (!keptSecret) return `${KEPT_LOGIN_PARTITION_PREFIX}${hash}`;
     const name = `persist:${KEPT_LOGIN_PARTITION_PREFIX}${hash}`;
-    keptLogins.remember(name);
+    keptLogins?.remember(name);
     return name;
   }
 
@@ -156,7 +217,11 @@ function createEmbeddedViews({
       : Promise.resolve({ cleared: true, saved: true });
   }
 
-  // The same limits as an isolated window, set once per session.
+  /**
+   * The same limits as an isolated window, set once per session.
+   * @param {import("electron").Session} isolated
+   * @param {boolean} downloads
+   */
   function lockDown(isolated, downloads) {
     if (lockedDown.has(isolated)) return;
     lockedDown.add(isolated);
@@ -175,8 +240,10 @@ function createEmbeddedViews({
   }
   // Popups opened from a view, so a certificate error there is judged by
   // the view's rules.
+  /** @type {WeakMap<import("electron").WebContents, View>} */
   const popupContents = new WeakMap();
 
+  /** @param {string} id */
   function destroy(id) {
     const entry = views.get(id);
     if (!entry) return;
@@ -223,26 +290,34 @@ function createEmbeddedViews({
     const kept = keptLogins ? keptLogins.clear() : Promise.resolve(undefined);
     return Promise.all(
       retired.flatMap((isolated) =>
-        [
-          "clearStorageData",
-          "clearCache",
-          "clearAuthCache",
-          "closeAllConnections",
-        ].map((method) =>
-          new Promise((resolve) => resolve(isolated[method]())).catch((error) =>
-            log(`[embedded-view] ${method} failed: ${error}`),
-          ),
-        ),
+        CLEAR_METHODS.map(async (method) => {
+          try {
+            await isolated[method]();
+          } catch (error) {
+            log(`[embedded-view] ${method} failed: ${error}`);
+          }
+        }),
       ),
     ).then(() => kept);
   }
 
+  /**
+   * @param {{
+   *   id?: string,
+   *   url?: string,
+   *   grant?: string,
+   *   pluginId?: string,
+   *   bounds?: Partial<import("electron").Rectangle>,
+   *   visible?: boolean,
+   * }} [options]
+   */
   function open(options = {}) {
     const main = getMainWindow();
     if (!main) throw new Error("No window to attach a view to");
     const id = String(options.id || "");
     if (!id) throw new Error("A view needs an id");
-    let target = { url: options.url, ignoreCert: false };
+    /** @type {Target} */
+    let target = { url: options.url ?? "", ignoreCert: false };
     if (options.grant !== undefined) {
       const granted = grantFor(options.grant, options.pluginId);
       // The renderer falls back to a sandboxed iframe from its server.
@@ -277,6 +352,7 @@ function createEmbeddedViews({
     lockDown(isolated, target.downloads === true);
     if (partition) sharedSessions.add(isolated);
 
+    /** @type {import("electron").WebPreferences} */
     const preferences = {
       session: isolated,
       sandbox: true,
@@ -290,6 +366,7 @@ function createEmbeddedViews({
       disableBlinkFeatures: "Auxclick",
     };
     const view = new WebContentsView({ webPreferences: preferences });
+    /** @type {View} */
     const entry = {
       view,
       session: isolated,
@@ -301,6 +378,7 @@ function createEmbeddedViews({
       login: null,
       popups: new Set(),
     };
+    /** @param {string} target */
     const canNavigate = (target) => {
       try {
         return target === "about:blank" || !!isolatedUrl(target);
@@ -309,12 +387,9 @@ function createEmbeddedViews({
       }
     };
     // The view and every popup it opens follow the same rules.
+    /** @param {import("electron").WebContents} contents */
     const guard = (contents) => {
-      for (const name of ["will-navigate", "will-redirect"]) {
-        contents.on(name, (event, target) => {
-          if (!canNavigate(target)) event.preventDefault();
-        });
-      }
+      stayOnPages(contents, canNavigate);
       contents.on("will-attach-webview", (event) => event.preventDefault());
       contents.setWindowOpenHandler(({ url: target }) =>
         canNavigate(target)
@@ -342,17 +417,29 @@ function createEmbeddedViews({
     return { success: true };
   }
 
+  /**
+   * @param {string} id
+   * @param {Partial<import("electron").Rectangle>} [bounds]
+   */
   function setBounds(id, bounds) {
     const entry = views.get(id);
     if (entry) entry.view.setBounds(cleanBounds(bounds));
   }
 
+  /**
+   * @param {string} id
+   * @param {boolean} visible
+   */
   function setVisible(id, visible) {
     const entry = views.get(id);
     if (entry) entry.view.setVisible(!!visible);
   }
 
-  /** The tab's own buttons. */
+  /**
+   * The tab's own buttons.
+   * @param {string} id
+   * @param {"reload" | "back"} action
+   */
   function navigate(id, action) {
     const contents = views.get(id)?.view.webContents;
     if (!contents || contents.isDestroyed()) return;
@@ -362,7 +449,12 @@ function createEmbeddedViews({
     }
   }
 
-  /** What the person typed for a page that asked with HTTP auth. */
+  /**
+   * What the person typed for a page that asked with HTTP auth.
+   * @param {string} id
+   * @param {string} username
+   * @param {string} password
+   */
   function signIn(id, username, password) {
     const entry = views.get(id);
     if (!entry || entry.view.webContents.isDestroyed()) return;
@@ -370,7 +462,13 @@ function createEmbeddedViews({
     entry.view.webContents.reload();
   }
 
-  /** Answers a page's HTTP auth once, else asks for a login in the tab. */
+  /**
+   * Answers a page's HTTP auth once, else asks for a login in the tab.
+   * @param {{ preventDefault: () => void }} event
+   * @param {import("electron").WebContents | null} contents
+   * @param {Partial<import("electron").AuthInfo> | undefined} authInfo
+   * @param {(username?: string, password?: string) => void} callback
+   */
   function handleLogin(event, contents, authInfo, callback) {
     for (const [id, entry] of views) {
       if (entry.view.webContents !== contents) continue;
@@ -393,6 +491,13 @@ function createEmbeddedViews({
     return false;
   }
 
+  /**
+   * @param {{ preventDefault: () => void }} event
+   * @param {import("electron").WebContents} contents
+   * @param {string} url
+   * @param {(allowed: boolean) => void} callback
+   * @param {Pick<import("electron").Certificate, "fingerprint">} [shown]
+   */
   function handleCertificateError(event, contents, url, callback, shown) {
     const candidates = [...views.values()];
     const popupOwner = popupContents.get(contents);

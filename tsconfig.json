@@ -8,6 +8,9 @@
       "path": "./tsconfig.node.json"
     },
     {
+      "path": "./tsconfig.electron.json"
+    },
+    {
       "path": "./packages/plugin-kit/tsconfig.json"
     }
   ],

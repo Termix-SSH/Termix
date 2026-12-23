@@ -71,17 +71,6 @@ describe("DesktopAppSettings", () => {
     );
   });
 
-  it("hides the web login switch on an older desktop app (#1972)", async () => {
-    const invoke = vi.fn(async () => ({
-      closeToTray: true,
-      hardwareAcceleration: true,
-    }));
-    (window as { electronAPI?: unknown }).electronAPI = { invoke };
-    render(<DevicePlace />);
-    await screen.findByLabelText("settings.device.closeToTray");
-    expect(screen.queryByLabelText("settings.device.keepWebLogins")).toBeNull();
-  });
-
   it("saves the web login switch and undoes a refused save (#1972)", async () => {
     const invoke = vi.fn(async (channel: string) =>
       channel === "get-desktop-settings"

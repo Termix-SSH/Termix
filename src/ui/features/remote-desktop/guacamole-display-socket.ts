@@ -1,8 +1,6 @@
 import { getGuacamoleToken, remoteByDefault } from "./guacamole-api";
-import {
-  buildGuacamoleWebSocketBaseUrl,
-  localBackendPort,
-} from "./guacamole-websocket-url.ts";
+import { buildGuacamoleWebSocketBaseUrl } from "./guacamole-websocket-url.ts";
+import { localBackendPort } from "@/lib/electron";
 import {
   buildOriginWsUrl,
   resolveConnectionOrigin,

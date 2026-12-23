@@ -123,8 +123,8 @@ describe("isolated windows", () => {
         .webPreferences.session,
     ).toBe(sessions[0]);
     expect(open({ url: "file:///tmp/secret" }).action).toBe("deny");
-    const navigation = { preventDefault: vi.fn() };
-    win.webContents.emit("will-redirect", navigation, "file:///tmp/secret");
+    const navigation = { url: "file:///tmp/secret", preventDefault: vi.fn() };
+    win.webContents.emit("will-redirect", navigation);
     expect(navigation.preventDefault).toHaveBeenCalled();
     const callback = vi.fn();
     sessions[0].webRequest.onBeforeRequest.mock.calls[0][0](

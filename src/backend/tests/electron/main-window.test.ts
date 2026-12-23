@@ -1,0 +1,211 @@
+import { createRequire } from "node:module";
+import { describe, expect, it, vi } from "vitest";
+import {
+  FakeWindow,
+  fakeElectron,
+  fakeSettings,
+  fakeState,
+} from "./fake-electron";
+
+const {
+  createMainWindow,
+  desktopUserAgent,
+  isExternalLinkUrl,
+  isOwnPageUrl,
+  lockDownWebContents,
+  sendToPage,
+  showMainWindow,
+  titleBarVisible,
+} = createRequire(import.meta.url)("../../../../electron/main-window.cjs");
+
+function harness(options: {
+  state?: Record<string, unknown>;
+  settings?: Record<string, unknown>;
+  platform?: string;
+  isDev?: boolean;
+}) {
+  const electron = fakeElectron();
+  const state = fakeState(options.state);
+  const deps = {
+    electron,
+    state,
+    appRoot: "/app",
+    isDev: options.isDev ?? false,
+    desktopSettings: fakeSettings(options.settings),
+    requestHeaders: { attach: vi.fn() },
+    embeddedViews: { destroyAll: vi.fn() },
+    links: { detach: vi.fn() },
+    onHidden: vi.fn(),
+    log: vi.fn(),
+    platform: options.platform ?? "linux",
+    env: {},
+  };
+  createMainWindow(deps)();
+  const window = FakeWindow.made[0];
+  return { ...deps, window, contents: window?.webContents };
+}
+
+const event = (patch: object = {}) => ({ preventDefault: vi.fn(), ...patch });
+
+describe("the main window", () => {
+  it("keeps the page sandboxed", () => {
+    const { window } = harness({});
+    expect(window.options.webPreferences).toMatchObject({
+      nodeIntegration: false,
+      contextIsolation: true,
+      sandbox: true,
+      webSecurity: true,
+      allowRunningInsecureContent: false,
+      webviewTag: false,
+    });
+    expect(window.loadURL).toHaveBeenCalledWith("app://termix/index.html");
+  });
+
+  it("tells the preload script the backend's port", () => {
+    const { window } = harness({ state: { backendPort: 40123 } });
+    expect(window.options.webPreferences).toMatchObject({
+      additionalArguments: ["--termix-backend-port=40123"],
+    });
+  });
+
+  it("has the login on the first request, before the page loads", () => {
+    const { requestHeaders, contents, window } = harness({});
+    expect(requestHeaders.attach).toHaveBeenCalledWith(contents.session);
+    expect(requestHeaders.attach.mock.invocationCallOrder[0]).toBeLessThan(
+      window.loadURL.mock.invocationCallOrder[0],
+    );
+  });
+
+  it("opens where it was, but only on a screen that is there", () => {
+    const place = { x: 40, y: 50, width: 900, height: 700, maximized: true };
+    const { window } = harness({ settings: { windowPlace: place } });
+    expect(window.options).toMatchObject({ x: 40, y: 50, width: 900 });
+    expect(window.maximize).toHaveBeenCalledOnce();
+    const away = harness({
+      settings: { windowPlace: { ...place, x: 9000, y: 9000 } },
+    });
+    expect(away.window.options).not.toMatchObject({ x: 9000 });
+  });
+
+  it("only allows clipboard permissions", () => {
+    const { session } = harness({}).contents;
+    const check = session.setPermissionCheckHandler.mock.calls[0][0];
+    expect(check(null, "clipboard-read")).toBe(true);
+    expect(check(null, "media")).toBe(false);
+    const request = session.setPermissionRequestHandler.mock.calls[0][0];
+    const answer = vi.fn();
+    request(null, "geolocation", answer);
+    expect(answer).toHaveBeenCalledWith(false);
+  });
+
+  it("opens links in the browser and never in a window of its own", () => {
+    const { contents, electron } = harness({});
+    expect(contents.openHandler!({ url: "https://termix.site/" })).toEqual({
+      action: "deny",
+    });
+    expect(electron.shell.openExternal).toHaveBeenCalledOnce();
+    for (const url of ["file:///etc/passwd", "https://a:b@termix.site/"]) {
+      expect(contents.openHandler!({ url })).toEqual({ action: "deny" });
+    }
+    expect(electron.shell.openExternal).toHaveBeenCalledOnce();
+  });
+
+  it.each(["will-navigate", "will-redirect"])("stays on its page: %s", (on) => {
+    const { contents } = harness({});
+    const own = event({ url: "app://termix/index.html", isMainFrame: true });
+    contents.emit(on, own);
+    expect(own.preventDefault).not.toHaveBeenCalled();
+    const other = event({ url: "https://evil.example/", isMainFrame: true });
+    contents.emit(on, other);
+    expect(other.preventDefault).toHaveBeenCalledOnce();
+    // A linked server's login moves inside its own frame.
+    const frame = event({ url: "https://sso.example/", isMainFrame: false });
+    contents.emit(on, frame);
+    expect(frame.preventDefault).not.toHaveBeenCalled();
+  });
+
+  it("closes the web views when the page goes away", () => {
+    const { contents, window, embeddedViews, links, state } = harness({});
+    contents.emit("did-start-navigation", {
+      isMainFrame: true,
+      isSameDocument: true,
+    });
+    expect(embeddedViews.destroyAll).not.toHaveBeenCalled();
+    contents.emit("did-start-navigation", {
+      isMainFrame: true,
+      isSameDocument: false,
+    });
+    expect(embeddedViews.destroyAll).toHaveBeenCalledOnce();
+    window.emit("closed");
+    expect(embeddedViews.destroyAll).toHaveBeenCalledTimes(2);
+    expect(links.detach).toHaveBeenCalledOnce();
+    expect(state.mainWindow).toBeNull();
+  });
+
+  it("hides the app's title bar in full screen", () => {
+    const { window, contents, state } = harness({});
+    window.fullScreen = true;
+    window.emit("enter-full-screen");
+    expect(contents.send).toHaveBeenLastCalledWith(
+      "title-bar-visible-changed",
+      false,
+    );
+    window.fullScreen = false;
+    window.emit("leave-full-screen");
+    expect(contents.send).toHaveBeenLastCalledWith(
+      "title-bar-visible-changed",
+      true,
+    );
+    expect(titleBarVisible(state, null)).toBe(false);
+  });
+
+  it("uses the dev server only in development", () => {
+    const { window, contents } = harness({ isDev: true });
+    expect(window.loadURL).toHaveBeenCalledWith("http://localhost:5173");
+    expect(contents.openDevTools).toHaveBeenCalledOnce();
+    expect(harness({}).contents.openDevTools).not.toHaveBeenCalled();
+  });
+});
+
+describe("helpers", () => {
+  it("sends to the page and shows the window only while there is one", () => {
+    const { state, window, contents } = harness({});
+    window.minimized = true;
+    expect(showMainWindow(state)).toBe(true);
+    expect(window.restore).toHaveBeenCalledOnce();
+    sendToPage(state, "deep-link", 1);
+    expect(contents.send).toHaveBeenCalledWith("deep-link", 1);
+    window.destroyed = true;
+    expect(showMainWindow(state)).toBe(false);
+    sendToPage(state, "deep-link", 2);
+    expect(contents.send).toHaveBeenCalledOnce();
+  });
+
+  it("knows its own page from any other", () => {
+    expect(isOwnPageUrl("app://termix/index.html", false)).toBe(true);
+    expect(isOwnPageUrl("http://localhost:5173/x", false)).toBe(false);
+    expect(isOwnPageUrl("http://localhost:5173/x", true)).toBe(true);
+    expect(isOwnPageUrl("http://localhost:5174/", true)).toBe(false);
+    expect(isOwnPageUrl("nope", true)).toBe(false);
+    expect(isExternalLinkUrl("not a url")).toBe(false);
+  });
+
+  it("names itself to servers", () => {
+    expect(desktopUserAgent({ getVersion: () => "27.1.0" })).toMatch(
+      /^Termix-Desktop\/27\.1\.0 \((Linux|macOS|Windows); Electron\//,
+    );
+  });
+
+  it("denies webviews and windows for any other contents", () => {
+    const { app } = fakeElectron();
+    lockDownWebContents(app);
+    const { webContents } = new FakeWindow();
+    app.emit("web-contents-created", {}, webContents);
+    const attach = event();
+    webContents.emit("will-attach-webview", attach);
+    expect(attach.preventDefault).toHaveBeenCalledOnce();
+    expect(webContents.openHandler!({ url: "https://x.example" })).toEqual({
+      action: "deny",
+    });
+  });
+});

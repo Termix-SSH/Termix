@@ -244,9 +244,13 @@ describe("desktop plugin sandbox host", () => {
   });
 
   it("stays out of the main window's IPC: only the backend can ask", async () => {
+    const { IPC_ARGS } = require("../electron/ipc-args.cjs");
+    expect(Object.keys(IPC_ARGS)).not.toContain("tmx-sandbox");
     const { readFileSync } = await import("node:fs");
-    const main = readFileSync("electron/main.cjs", "utf8");
-    expect(main).toContain("pluginSandbox?.handle(msg, spawned)");
-    expect(main).not.toMatch(/ipcMain\.\w+\([^)]*tmx-sandbox/);
+    for (const file of ["preload.js", "ipc-handlers.cjs"]) {
+      expect(readFileSync(`electron/${file}`, "utf8")).not.toContain(
+        "tmx-sandbox",
+      );
+    }
   });
 });
