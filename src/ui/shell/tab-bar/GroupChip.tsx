@@ -34,7 +34,7 @@ export function GroupChip({
       )}
     >
       <Chevron aria-hidden className="size-3 shrink-0 text-fg-dim" />
-      <span className="max-w-32 truncate">{name}</span>
+      <span className="max-w-tab truncate">{name}</span>
       {folded && <span className="tabular-nums text-fg-dim">{count}</span>}
     </button>
   );

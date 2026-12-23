@@ -267,7 +267,7 @@ export function HostTools({ side }: { side: boolean }) {
   const marked = color && (
     <div className="flex min-w-0 shrink-0 items-center gap-1 px-1 text-small text-fg">
       <ColorMark color={color} />
-      <span className="max-w-32 truncate">{host.name}</span>
+      <span className="max-w-tab truncate">{host.name}</span>
     </div>
   );
   const buttons = (
