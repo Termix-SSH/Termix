@@ -158,6 +158,10 @@
 - Open ssh://, rdp:// and vnc:// links with the desktop app, off until you turn a kind on in Settings under This device
 - Open .rdp files with the desktop app from Open with in the file manager
 - Links and .rdp files never connect by themselves. Termix shows the address, user and port and where they came from first, ignores passwords in them, and keeps drive, printer and clipboard sharing and programs off until you turn them on
+- Admins are warned when the disk that holds the server's data is nearly full, in alerts and in Settings under Data
+- Slow database queries are logged, and the slowest ones are in the diagnostics report. DATABASE_SLOW_QUERY_MS sets how slow
+- A second server on the same database is refused, so two never write over each other. TERMIX_ALLOW_MULTIPLE_INSTANCES turns that off
+- A /metrics page for Prometheus, off until you set a token or a list of addresses
 
 ### Changed
 
@@ -394,6 +398,7 @@
 - Import from SSH config shows a preview before anything is saved, and can read the whole .ssh folder with its keys and included files
 - Host stats read a Linux host with one command instead of about 30, and only what an open card, column or plugin uses. Slow facts like hardware, ports, firewall and logins are read every few minutes
 - The export of one person's data is now called Your own hosts and settings and is only in Settings under Account. Data has the full server backup
+- The Docker image serves the app with brotli, and with HTTPS on also HTTP/2, so it loads faster on slow links
 
 ### Fixed
 
@@ -483,6 +488,7 @@
 - The terminal status bar keeps updating disk use after the first two minutes
 - Database export and import keep a credential's certificate
 - Changing permissions of a folder or link in Files starts from its real permissions instead of the wrong ones
+- The web server in the Docker image no longer runs out of connections with a few hundred tabs and terminals open
 
 ### Removed
 

@@ -120,6 +120,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - Sync between the desktop app and one or more servers, with an offline copy
 - A dashboard you can arrange, dark, light and community themes, and about 30 languages
 - SQLite, PostgreSQL or MySQL, and a command to move a server from one to another
+- Low disk warnings and a Prometheus metrics page for the server itself
 
 <br />
 
