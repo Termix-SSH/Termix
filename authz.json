@@ -546,7 +546,7 @@
     },
     "GET /host/scan": {
       "access": "admin",
-      "note": "network.scan, which only admins have until a role is given it"
+      "note": "network.scan and hosts.view. Only admins have network.scan until a role is given it"
     },
     "POST /host/scan": {
       "access": "admin",

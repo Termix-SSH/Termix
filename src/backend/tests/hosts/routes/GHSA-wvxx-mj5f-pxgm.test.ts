@@ -161,6 +161,7 @@ describe("GHSA-wvxx-mj5f-pxgm host secret copy needs hosts.view", () => {
       "/defaults/folders/:folderId",
       "/defaults/resolve",
       "/defaults/jobs/:id",
+      "/scan/settings",
     ]);
     type Layer = {
       route?: {

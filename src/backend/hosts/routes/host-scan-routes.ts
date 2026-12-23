@@ -37,6 +37,8 @@ const SCANS = { max: 20, windowMs: 10 * 60 * 1000 };
 interface HostScanRoutesDeps {
   authenticateJWT: RequestHandler;
   requireScanPermission: RequestHandler;
+  /** Rows name the saved hosts they match. */
+  requireViewPermission: RequestHandler;
   requireCreatePermission: RequestHandler;
   requireDataAccess: RequestHandler;
   requireAdminSettings: RequestHandler;
@@ -86,7 +88,11 @@ export function registerHostScanRoutes(
   router: Router,
   deps: HostScanRoutesDeps,
 ): void {
-  const guard = [deps.authenticateJWT, deps.requireScanPermission];
+  const guard = [
+    deps.authenticateJWT,
+    deps.requireScanPermission,
+    deps.requireViewPermission,
+  ];
   const admin = [deps.authenticateJWT, deps.requireAdminSettings];
 
   const route =
@@ -118,7 +124,7 @@ export function registerHostScanRoutes(
    * /host/scan:
    *   get:
    *     summary: Get the network scan screen's state
-   *     description: The private networks the server is on, whether it runs in a container, whether public ranges are allowed, and the caller's running or last scan with what it found. Requires network.scan.
+   *     description: The private networks the server is on, whether it runs in a container, whether public ranges are allowed, and the caller's running or last scan with what it found. Requires network.scan and hosts.view.
    *     tags:
    *       - Network scan
    *     responses:
@@ -148,7 +154,7 @@ export function registerHostScanRoutes(
    * /host/scan:
    *   post:
    *     summary: Scan a network for SSH, RDP and VNC
-   *     description: Starts a TCP connect scan as a job. Takes IPv4 only, at most 4096 addresses and 16 ports. Loopback, link local, metadata and multicast addresses are never scanned, and public ones only when an admin allows it. With viaHostId the connects are forwarded through that SSH host, which needs connect access to it. Requires network.scan.
+   *     description: Starts a TCP connect scan as a job. Takes IPv4 only, at most 4096 addresses and 16 ports. Loopback, link local, metadata and multicast addresses are never scanned, and public ones only when an admin allows it. With viaHostId the connects are forwarded through that SSH host, which needs connect access to it. Requires network.scan and hosts.view.
    *     tags:
    *       - Network scan
    *     requestBody:
@@ -242,7 +248,7 @@ export function registerHostScanRoutes(
    * /host/scan/stop:
    *   post:
    *     summary: Stop your running network scan
-   *     description: What was found so far stays. Requires network.scan.
+   *     description: What was found so far stays. Requires network.scan and hosts.view.
    *     tags:
    *       - Network scan
    *     responses:

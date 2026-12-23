@@ -68,6 +68,7 @@ registerHostScanRoutes(router, {
     next();
   },
   requireScanPermission: needs("network.scan"),
+  requireViewPermission: needs("hosts.view"),
   requireCreatePermission: needs("hosts.create"),
   requireDataAccess: (_req, _res, next) => next(),
   requireAdminSettings: needs("admin.settings.manage"),
@@ -76,7 +77,7 @@ app.use("/host", router);
 
 beforeEach(() => {
   userId = `u${++users}`;
-  mocks.permissions = new Set(["network.scan", "hosts.create"]);
+  mocks.permissions = new Set(["network.scan", "hosts.view", "hosts.create"]);
   mocks.settings.clear();
   mocks.hostAccess = true;
   mocks.credential = null;
@@ -106,6 +107,11 @@ describe("scan routes", () => {
       expect((await call).status).toBe(403);
     }
     expect(mocks.start).not.toHaveBeenCalled();
+  });
+
+  it("needs hosts.view too, since rows name saved hosts", async () => {
+    mocks.permissions = new Set(["network.scan"]);
+    await request(app).get("/host/scan").expect(403);
   });
 
   it("starts a scan and audits the range and count", async () => {

@@ -51,6 +51,7 @@ registerHostSourceRoutes(router, {
 registerHostScanRoutes(router, {
   authenticateJWT,
   requireScanPermission: permissionManager.requirePermission("network.scan"),
+  requireViewPermission: hostGuards.view,
   requireCreatePermission: hostGuards.create,
   requireDataAccess,
   requireAdminSettings: permissionManager.requirePermission(
