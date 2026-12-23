@@ -7,7 +7,7 @@ import { normalizeMac } from "../../../types/wake-on-lan/host-settings.js";
 import { touchHost } from "../../database/routes/host-plugin-settings.js";
 import { powerShellCommand } from "../../hosts/commands.js";
 import { hostLock } from "../../hosts/locks.js";
-import { runExec, type ExecClient } from "../../plugins/ctx-ssh-exec.js";
+import { runExec, type ExecClient } from "../../hosts/connect/run-exec.js";
 import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type { Waker } from "./waker.js";
 

@@ -3,14 +3,10 @@ import type {
   SharePermission,
   ShareProtocol,
 } from "../../../types/session-sharing/api.js";
+import { hosts } from "../../database/db/schema.js";
 import type { FeatureContext } from "../types.js";
 import { hashToken, isHashedToken } from "./secrets.js";
 import { shareParticipants, shares } from "./tables.js";
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-// ctx.db.define hands the table back untyped. Typed at this module's edge.
-type Table = any;
-/* eslint-enable @typescript-eslint/no-explicit-any */
 
 export interface ShareRow {
   id: string;
@@ -30,6 +26,15 @@ export interface ShareRow {
   lastJoinedAt: string | null;
   joinCount: number;
   passwordHash: string | null;
+}
+
+interface ParticipantRow {
+  id: number;
+  shareId: string;
+  userId: string | null;
+  guestLabel: string | null;
+  joinedAt: string;
+  leftAt: string | null;
 }
 
 export type NewShare = Pick<
@@ -54,8 +59,8 @@ export type ShareRepository = ReturnType<typeof createRepository>;
 
 export function createRepository(ctx: Pick<FeatureContext, "db">) {
   const { db } = ctx;
-  const table = db.define<Table>(shares);
-  const participants = db.define<Table>(shareParticipants);
+  const table = db.define<ShareRow>(shares);
+  const participants = db.define<ParticipantRow>(shareParticipants);
 
   // Expiry is stored and compared as ISO text.
   const active = () =>
@@ -150,9 +155,9 @@ export function createRepository(ctx: Pick<FeatureContext, "db">) {
     async hostName(hostId: number): Promise<string | null> {
       const [row] = await db
         .client()
-        .select({ name: sql<string | null>`name` })
-        .from(sql`ssh_data`)
-        .where(sql`id = ${hostId}`);
+        .select({ name: hosts.name })
+        .from(hosts)
+        .where(eq(hosts.id, hostId));
       return row?.name || null;
     },
 

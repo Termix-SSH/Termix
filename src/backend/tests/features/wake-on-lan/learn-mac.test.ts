@@ -7,7 +7,9 @@ const mocks = vi.hoisted(() => ({
   touch: vi.fn(),
   lock: null as object | null,
 }));
-vi.mock("../../../plugins/ctx-ssh-exec.js", () => ({ runExec: mocks.runExec }));
+vi.mock("../../../hosts/connect/run-exec.js", () => ({
+  runExec: mocks.runExec,
+}));
 vi.mock("../../../database/routes/host-plugin-settings.js", () => ({
   touchHost: mocks.touch,
 }));

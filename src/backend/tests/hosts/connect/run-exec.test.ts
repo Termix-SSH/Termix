@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { runExec, type ExecClient } from "../../plugins/ctx-ssh-exec.js";
+import { runExec, type ExecClient } from "../../../hosts/connect/run-exec.js";
 
 function fakeClient(
   script: (stream: FakeStream) => void,

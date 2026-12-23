@@ -12,14 +12,10 @@ import {
   sql,
   type SQL,
 } from "drizzle-orm";
+import { hosts, users } from "../../database/db/schema.js";
 import type { FeatureContext } from "../types.js";
 import type { RecordingSort } from "../../../types/session-recording/api.js";
 import { recordingAccess, sessionRecordings } from "./tables.js";
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-// ctx.db.define hands the table back untyped. Typed at this module's edge.
-type Table = any;
-/* eslint-enable @typescript-eslint/no-explicit-any */
 
 export interface RecordingRow {
   id: number;
@@ -41,6 +37,16 @@ export interface RecordingRow {
   target: string | null;
   sizeBytes: number | null;
   cutShort: string | null;
+}
+
+interface AccessRow {
+  id: number;
+  recordingId: number;
+  userId: string | null;
+  username: string | null;
+  action: string;
+  at: string;
+  ip: string | null;
 }
 
 export type NewRecording = Pick<
@@ -76,16 +82,16 @@ export type RecordingRepository = ReturnType<typeof createRepository>;
 /** Written without RETURNING so it runs the same on all three engines. */
 export function createRepository(ctx: Pick<FeatureContext, "db">) {
   const { db } = ctx;
-  const table: Table = db.define(sessionRecordings);
-  const access: Table = db.define(recordingAccess);
+  const table = db.define<RecordingRow>(sessionRecordings);
+  const access = db.define<AccessRow>(recordingAccess);
 
   const usernameFor = async (userId: string | null): Promise<string | null> => {
     if (!userId) return null;
     const rows = await db
       .client()
-      .select({ username: sql<string>`username` })
-      .from(sql`users`)
-      .where(sql`id = ${userId}`);
+      .select({ username: users.username })
+      .from(users)
+      .where(eq(users.id, userId));
     return rows[0]?.username ?? null;
   };
 
@@ -94,20 +100,20 @@ export function createRepository(ctx: Pick<FeatureContext, "db">) {
     if (!hostId) return null;
     const rows = await db
       .client()
-      .select({ id: sql<number>`id` })
-      .from(sql`ssh_data`)
-      .where(sql`id = ${hostId}`);
+      .select({ id: hosts.id })
+      .from(hosts)
+      .where(eq(hosts.id, hostId));
     return rows.length > 0 ? hostId : null;
   };
 
   /** A host's name now, or its address when it has none. */
   const hostNameOf = async (hostId: number): Promise<string | null> => {
-    for (const column of [sql<string>`name`, sql<string>`ip`]) {
+    for (const column of [hosts.name, hosts.ip]) {
       const rows = await db
         .client()
         .select({ value: column })
-        .from(sql`ssh_data`)
-        .where(sql`id = ${hostId}`);
+        .from(hosts)
+        .where(eq(hosts.id, hostId));
       if (rows.length === 0) return null;
       if (rows[0].value) return rows[0].value;
     }

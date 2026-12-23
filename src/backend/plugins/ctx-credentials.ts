@@ -30,21 +30,17 @@ import { assertCapability, capabilityRefused } from "./permissions.js";
 import { getActor } from "./actor.js";
 import type { DisposableBag } from "./disposables.js";
 import { registerSecretResolver } from "../hosts/connect/secret-resolver-registry.js";
-import { findHostProtocol } from "../hosts/protocol-auth/registry.js";
-
-type AuditFn = (
-  action: string,
-  details: string,
-  outcome: { success: boolean; errorMessage?: string },
-) => Promise<void>;
+import type { AuditCall } from "./audit-calls.js";
+import {
+  resolveCredentialLogin,
+  resolveSessionLogin,
+} from "../hosts/protocol-auth/session-login.js";
 
 interface Deps {
   manifest: PluginManifest;
   bag: DisposableBag;
-  audit: AuditFn;
+  audit: AuditCall;
 }
-
-type HostRow = Record<string, unknown>;
 
 /** A plain tab id, or nothing. */
 function unlockTabOf(options: unknown): string | undefined {
@@ -56,22 +52,6 @@ function unlockTabOf(options: unknown): string | undefined {
 
 function str(value: unknown): string {
   return typeof value === "string" ? value : "";
-}
-
-function parseJumpHosts(value: unknown): Array<{ hostId: number }> {
-  let parsed: unknown = value;
-  if (typeof value === "string") {
-    try {
-      parsed = JSON.parse(value);
-    } catch {
-      return [];
-    }
-  }
-  if (!Array.isArray(parsed)) return [];
-  return parsed
-    .map((hop) => Number((hop as { hostId?: unknown })?.hostId))
-    .filter((id) => Number.isInteger(id) && id > 0)
-    .map((hostId) => ({ hostId }));
 }
 
 function derivePublicKey(
@@ -149,6 +129,19 @@ export function createPluginCredentials({
 }: Deps): PluginCredentials {
   const pluginId = manifest.id;
   const declared = manifest.capabilities;
+
+  /** credentials:read, with a refusal on the audit page. */
+  const assertRead = async (details: string) => {
+    try {
+      await assertCapability(pluginId, "credentials:read", declared);
+    } catch (error) {
+      await audit("credentials_read", details, {
+        success: false,
+        errorMessage: errorText(error),
+      });
+      throw error;
+    }
+  };
 
   return {
     listSshKeys: async () => {
@@ -349,34 +342,8 @@ export function createPluginCredentials({
     },
 
     resolveLogin: async (credentialId) => {
-      const details = `login of credential ${credentialId}`;
-      try {
-        await assertCapability(pluginId, "credentials:read", declared);
-        const userId = actingUser();
-        if (!Number.isInteger(credentialId) || credentialId <= 0) {
-          throw new Error("A credential id is required");
-        }
-        // Same rule as a saved host's login: the user's own credential, or
-        // one shared with them.
-        const { findUsableCredential } =
-          await import("../hosts/usable-credential.js");
-        const credential = (await findUsableCredential(
-          credentialId,
-          userId,
-        )) as unknown as Record<string, unknown> | null;
-        await audit("credentials_read", details, { success: !!credential });
-        if (!credential) return null;
-        return {
-          username: str(credential.username),
-          password: str(credential.password),
-        };
-      } catch (error) {
-        await audit("credentials_read", details, {
-          success: false,
-          errorMessage: errorText(error),
-        });
-        throw error;
-      }
+      await assertRead(`login of credential ${credentialId}`);
+      return resolveCredentialLogin({ id: pluginId, audit }, credentialId);
     },
 
     resolveKeyRefs: async (key, passphrase) => {
@@ -432,109 +399,8 @@ export function createPluginCredentials({
     },
 
     resolveHostProtocol: async (hostId, protocol) => {
-      const details = `${protocol} credentials for host ${hostId}`;
-      try {
-        await assertCapability(pluginId, "credentials:read", declared);
-        // Another plugin that declared the same id first owns it.
-        const own =
-          manifest.contributes?.protocols?.some(
-            (entry) => entry.id === protocol,
-          ) && findHostProtocol(protocol)?.pluginId === pluginId;
-        if (!own) {
-          throw new Error(
-            `Plugin ${pluginId} does not declare protocol "${String(protocol)}" in contributes.protocols`,
-          );
-        }
-      } catch (error) {
-        await audit("credentials_read", details, {
-          success: false,
-          errorMessage: error instanceof Error ? error.message : String(error),
-        });
-        throw error;
-      }
-
-      const userId = getActor();
-      if (!userId) {
-        throw new Error(
-          "ctx.credentials needs an acting user: call it inside a request or ctx.asUser",
-        );
-      }
-
-      // Same connect policy as SSH: a remote desktop login is a session.
-      const { assertConnectAllowed } =
-        await import("../hosts/connect-policy.js");
-      try {
-        await assertConnectAllowed({
-          userId,
-          hostId,
-          protocol: String(protocol),
-          purpose: "desktop-login",
-          profile: "desktop",
-          interactive: true,
-          origin: pluginId,
-        });
-      } catch (error) {
-        await audit("credentials_read", details, {
-          success: false,
-          errorMessage: error instanceof Error ? error.message : String(error),
-        });
-        throw error;
-      }
-
-      const { createCurrentHostResolutionRepository } =
-        await import("../database/repositories/factory.js");
-      const repository = createCurrentHostResolutionRepository();
-      // Shared hosts carry fields encrypted under the owner's key.
-      const ownerId = await repository.findHostOwnerId(hostId);
-      const host = ownerId
-        ? ((await repository.findHostById(hostId, ownerId)) as HostRow | null)
-        : null;
-      if (!host) {
-        await audit("credentials_read", details, {
-          success: false,
-          errorMessage: "Host not found",
-        });
-        return null;
-      }
-
-      const shared = host.userId !== userId;
-      if (shared) {
-        const { PermissionManager } =
-          await import("../utils/permission-manager.js");
-        const access = await PermissionManager.getInstance().canAccessHost(
-          userId,
-          hostId,
-          "connect",
-        );
-        if (!access.hasAccess) {
-          await audit("credentials_read", details, {
-            success: false,
-            errorMessage: "No connect access",
-          });
-          return null;
-        }
-      }
-
-      const declaredProtocol = findHostProtocol(protocol)!;
-      const { resolveOwnerProtocolLogin, resolveRecipientProtocolLogin } =
-        await import("../hosts/protocol-auth/protocol-auth.js");
-      const auth = shared
-        ? await resolveRecipientProtocolLogin(host, userId, declaredProtocol)
-        : await resolveOwnerProtocolLogin(host, declaredProtocol);
-
-      await audit("credentials_read", details, { success: true });
-      return {
-        host: {
-          id: hostId,
-          name: (host.name as string | null) ?? null,
-          ip: str(host.ip),
-          port: Number(host.port) || 0,
-          ownerUserId: host.userId as string,
-          jumpHosts: parseJumpHosts(host.jumpHosts),
-        },
-        shared,
-        auth,
-      };
+      await assertRead(`${protocol} credentials for host ${hostId}`);
+      return resolveSessionLogin({ id: pluginId, audit }, hostId, protocol);
     },
   };
 }

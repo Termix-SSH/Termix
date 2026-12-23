@@ -9,11 +9,9 @@
 
 import type {
   PluginHosts,
-  PluginHostSummary,
   PluginHostRecord,
   PluginHostCreateInput,
   PluginHostUpdateInput,
-  PluginHostAccess,
   PluginHostShareLevel,
   PluginHostShareResult,
   PluginShareTarget,
@@ -26,14 +24,13 @@ import { PLUGIN_HOST_INPUT_KEYS } from "@termix-ssh/plugin-sdk/backend";
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
 import { assertCapability, capabilityRefused } from "./permissions.js";
 import { hostSessionStatus } from "../hosts/host-session-status.js";
-import { getActor, getActorTrail } from "./actor.js";
-import { keyGrantAllowsHost } from "../operations/key-scopes.js";
+import { getActor } from "./actor.js";
 import { hostStatus, provideHostStatus } from "./host-status-provider.js";
-import { provideActivity, recentActivity } from "./activity-provider.js";
-import { loadProbeTargets } from "./ctx-probe.js";
+import { provideActivity } from "./activity-provider.js";
 import { createPluginHostImport } from "./ctx-host-import.js";
 import { parseSshOptions } from "../hosts/ssh-options.js";
 import { hostTerminalExport } from "../database/routes/host-normalizers.js";
+import type { AuditCall } from "./audit-calls.js";
 import type { DisposableBag } from "./disposables.js";
 import { pluginEvents, TOPICS } from "./events.js";
 import { pluginLogger } from "../utils/logger.js";
@@ -42,47 +39,23 @@ import {
   assertManualCreateAllowed,
   provideHostLocks,
 } from "../hosts/locks.js";
+import { provideConnectPolicy } from "../hosts/connect-policy.js";
 import {
-  probeAllowedHostIds,
-  provideConnectPolicy,
-} from "../hosts/connect-policy.js";
+  checkHostAccess,
+  getVisibleHost,
+  listVisibleHosts,
+  recordHostActivity,
+  trackHostSession,
+  visibleHostStatus,
+  visibleProbeTargets,
+} from "../hosts/visible-hosts.js";
 import { endHostConnections } from "../hosts/open-connections.js";
-
-type AuditFn = (
-  action: string,
-  details: string,
-  outcome: { success: boolean; errorMessage?: string },
-) => Promise<void>;
 
 interface Deps {
   manifest: PluginManifest;
   /** Where registerPort entries go, so deactivate removes them. */
   bag?: DisposableBag;
-  audit: AuditFn;
-}
-
-function toSummary(host: {
-  id: number;
-  userId: string;
-  name: string | null;
-  ip: string;
-  port: number;
-  username: string;
-  tags: string | null;
-  folder: string | null;
-  authType: string;
-}): PluginHostSummary {
-  return {
-    id: host.id,
-    userId: host.userId,
-    name: host.name,
-    ip: host.ip,
-    port: host.port,
-    username: host.username,
-    tags: host.tags,
-    folder: host.folder,
-    authType: host.authType,
-  };
+  audit: AuditCall;
 }
 
 /**
@@ -513,21 +486,6 @@ export function createPluginHosts({ manifest, bag, audit }: Deps): PluginHosts {
   const requireWrite = () =>
     assertCapability(pluginId, "hosts:write", declared);
 
-  // With an actor, a host the actor cannot reach is out of bounds. With none,
-  // it is the plugin's own background work (a poller, a guacd session).
-  const actorMayReach = async (hostId: number): Promise<boolean> => {
-    const actor = getActor();
-    if (!actor) return true;
-    const { PermissionManager } =
-      await import("../utils/permission-manager.js");
-    const access = await PermissionManager.getInstance().canAccessHost(
-      actor,
-      hostId,
-      "connect",
-    );
-    return access.hasAccess;
-  };
-
   // The calling plugin's own host settings, one query for the whole list.
   const toRecords = async (
     rows: Record<string, unknown>[],
@@ -595,91 +553,17 @@ export function createPluginHosts({ manifest, bag, audit }: Deps): PluginHosts {
 
     list: async () => {
       await requireRead();
-      const userId = actingUser();
-      const {
-        createCurrentHostResolutionRepository,
-        createCurrentRoleRepository,
-        createCurrentRbacAccessRepository,
-      } = await import("../database/repositories/factory.js");
-      const repository = createCurrentHostResolutionRepository();
-
-      const owned = await repository.findHostsByUserId(userId);
-      const roleIds =
-        await createCurrentRoleRepository().listUserRoleIds(userId);
-      const grants =
-        await createCurrentRbacAccessRepository().listVisibleHostAccessEntries(
-          userId,
-          roleIds,
-        );
-      const sharedRows = await repository.listHostRowsForAccessList(
-        userId,
-        grants,
-      );
-
-      const byId = new Map<number, PluginHostSummary>();
-      for (const host of owned) byId.set(host.id, toSummary(host));
-      for (const host of sharedRows) {
-        if (!byId.has(host.id)) byId.set(host.id, toSummary(host));
-      }
-      // A key held to some hosts sees only those.
-      const grant = getActorTrail().apiKeyGrant;
-      return [...byId.values()].filter((host) =>
-        keyGrantAllowsHost(grant, host.id),
-      );
+      return listVisibleHosts();
     },
 
     get: async (hostId) => {
       await requireRead();
-      if (!keyGrantAllowsHost(getActorTrail().apiKeyGrant, hostId)) {
-        return null;
-      }
-      const userId = actingUser();
-      const { PermissionManager } =
-        await import("../utils/permission-manager.js");
-      const access = await PermissionManager.getInstance().canAccessHost(
-        userId,
-        hostId,
-        "connect",
-      );
-      if (!access.hasAccess) return null;
-
-      const { createCurrentHostResolutionRepository } =
-        await import("../database/repositories/factory.js");
-      const ownerId =
-        (await createCurrentHostResolutionRepository().findHostOwnerId(
-          hostId,
-        )) ?? userId;
-      const host = await createCurrentHostResolutionRepository().findHostById(
-        hostId,
-        ownerId,
-      );
-      return host ? toSummary(host) : null;
+      return getVisibleHost(hostId);
     },
 
-    checkAccess: async (
-      hostId: number,
-      level: PluginHostShareLevel,
-    ): Promise<PluginHostAccess> => {
+    checkAccess: async (hostId, level) => {
       await requireRead();
-      if (!keyGrantAllowsHost(getActorTrail().apiKeyGrant, hostId)) {
-        return { hasAccess: false, isOwner: false, isShared: false };
-      }
-      const userId = actingUser();
-      const { PermissionManager } =
-        await import("../utils/permission-manager.js");
-      const access = await PermissionManager.getInstance().canAccessHost(
-        userId,
-        hostId,
-        level,
-      );
-      return {
-        hasAccess: access.hasAccess,
-        isOwner: access.isOwner,
-        isShared: access.isShared,
-        permissionLevel: access.permissionLevel as
-          PluginHostShareLevel | undefined,
-        expiresAt: access.expiresAt,
-      };
+      return checkHostAccess(hostId, level);
     },
 
     create: async (host: PluginHostCreateInput): Promise<PluginHostRecord> => {
@@ -1041,47 +925,20 @@ export function createPluginHosts({ manifest, bag, audit }: Deps): PluginHosts {
         .map((r) => ({ id: r.id, name: r.name, displayName: r.displayName }));
     },
 
-    // Synchronous so a transport can call it from an ssh2 "ready" handler, so
-    // only the declaration is checked up front, like ctx.http.router. The
-    // session only counts once the actor's access to the host is confirmed.
+    // Only the declaration is checked up front, like ctx.http.router.
     trackSession: (hostId: number) => {
-      if (!declared.includes("hosts:read")) {
-        throw capabilityRefused(pluginId, "hosts:read");
-      }
-      let release: (() => void) | null = null;
-      let stopped = false;
-      void actorMayReach(hostId)
-        .then((allowed) => {
-          if (allowed && !stopped) release = hostSessionStatus.register(hostId);
-        })
-        .catch(() => {});
-      return () => {
-        stopped = true;
-        release?.();
-        release = null;
-      };
+      requireReadSync();
+      return trackHostSession(hostId);
     },
 
     recordActivity: async (hostId, type, hostName) => {
       await requireRead();
-      const userId = actingUser();
-      if (!(await actorMayReach(hostId))) return;
-      await recentActivity.record(userId, { type, hostId, hostName });
+      return recordHostActivity(hostId, type, hostName);
     },
 
     probeTargets: async (filter) => {
       await requireRead();
-      const actor = getActor();
-      if (!actor) {
-        throw new Error("ctx.hosts.probeTargets needs an acting user");
-      }
-      const ids = filter?.hostIds?.filter((id) => Number.isInteger(id));
-      const targets = await loadProbeTargets(actor, ids);
-      const allowed = await probeAllowedHostIds(
-        actor,
-        targets.map((target) => Number(target.id)),
-      );
-      return targets.filter((target) => allowed.has(Number(target.id)));
+      return visibleProbeTargets(filter);
     },
 
     sessionActive: ((hostId: number) => {
@@ -1229,22 +1086,15 @@ export function createPluginHosts({ manifest, bag, audit }: Deps): PluginHosts {
       },
       get: async (hostId) => {
         await requireRead();
-        if (!(await actorMayReach(hostId))) return null;
-        return hostStatus.get(hostId);
+        return visibleHostStatus.get(hostId);
       },
       check: async (hostId) => {
         await requireRead();
-        if (!(await actorMayReach(hostId))) return null;
-        return hostStatus.check(hostId);
+        return visibleHostStatus.check(hostId);
       },
-      // Synchronous for the same reason as trackSession.
       reportLogin: (hostId, outcome) => {
         requireReadSync();
-        void actorMayReach(hostId)
-          .then((allowed) => {
-            if (allowed) hostStatus.reportLogin(hostId, outcome);
-          })
-          .catch(() => {});
+        visibleHostStatus.reportLogin(hostId, outcome);
       },
       registerPort: (connectionType, resolve) => {
         requireReadSync();

@@ -1,5 +1,5 @@
 /**
- * Runs one command on an open ssh2 client for ctx.ssh.exec, with a time limit
+ * Runs one command on an open ssh2 client with a time limit
  * and caps on how much output is kept.
  */
 

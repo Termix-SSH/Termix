@@ -3,7 +3,7 @@ import {
   isIpv4,
   normalizeMac,
 } from "../../../types/wake-on-lan/host-settings.js";
-import type { ExecClient } from "../../plugins/ctx-ssh-exec.js";
+import type { ExecClient } from "../../hosts/connect/run-exec.js";
 import { pluginContextFor } from "../plugin-context.js";
 import type { FeatureContext } from "../types.js";
 import { hostImportNormalizer, mergeOldSettings } from "./adopt.js";

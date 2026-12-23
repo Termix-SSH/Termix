@@ -277,7 +277,8 @@ export async function startFeature(
     logs.push({ level, message });
   };
 
-  const ctx: FeatureContext = {
+  // Only what the features tested here use.
+  const partial: Partial<FeatureContext> = {
     id,
     manifest: options.manifest,
     log: {
@@ -313,7 +314,7 @@ export async function startFeature(
         listeners.set(key, set);
         return () => set.delete(listener);
       },
-    },
+    } as Partial<FeatureContext["settings"]> as FeatureContext["settings"],
     permissions: {
       has: async (userId, permission) =>
         !!userId && permissions.has(permission),
@@ -328,7 +329,7 @@ export async function startFeature(
       provide: (service, implementation) => {
         services.push({ service, implementation });
       },
-    },
+    } as Partial<FeatureContext["services"]> as FeatureContext["services"],
     disposables: {
       add: (dispose) => {
         disposers.push(dispose);
@@ -342,6 +343,7 @@ export async function startFeature(
     },
   };
 
+  const ctx = partial as FeatureContext;
   const module = await options.load();
   try {
     await module.start(ctx);
