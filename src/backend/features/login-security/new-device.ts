@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 
 const MAX_DEVICES = 30;
 // Only rewrite a known device's last seen time this often.
@@ -46,8 +46,8 @@ function readDevices(value: unknown): KnownDevice[] {
  * always use.
  */
 export async function noteLogin(
-  ctx: Pick<PluginContext, "kv" | "settings"> & {
-    notify: Pick<PluginContext["notify"], "send">;
+  ctx: Pick<FeatureContext, "kv" | "settings"> & {
+    notify: Pick<FeatureContext["notify"], "send">;
   },
   userId: string,
   details: LoginEventDetails,

@@ -1,4 +1,4 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import { fetchWithOptions, providerFetchOptions } from "./oidc-protocol.js";
 import type { ProviderStore } from "./providers.js";
 import type { ResolvedProvider } from "./types.js";
@@ -17,7 +17,7 @@ const DISCOVERY_TTL_MS = 60 * 60_000;
  * RP initiated sign out: sends the browser to the provider's sign out page
  * with the client id and a way back, so the provider ends its own session.
  */
-export function createLogout(ctx: PluginContext, store: ProviderStore) {
+export function createLogout(ctx: FeatureContext, store: ProviderStore) {
   const endpoints = new Map<string, { url: string | null; at: number }>();
 
   async function discovered(

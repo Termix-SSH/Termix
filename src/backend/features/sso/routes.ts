@@ -1,9 +1,8 @@
 import crypto from "node:crypto";
 import type { Request, Response, Router } from "express";
-import {
-  LoginMethodError,
-  type PluginContext,
-} from "../../plugins/sdk/backend.js";
+import { LoginMethodError } from "../../plugins/sdk/backend.js";
+import { getRequestBaseUrlWithForceHTTPS } from "../../utils/request-origin.js";
+import type { FeatureContext } from "../types.js";
 import {
   applyProviderDefaults,
   fetchWithOptions,
@@ -64,7 +63,7 @@ function isHttpUrl(value: unknown): boolean {
 }
 
 function fail(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   res: Response,
   message: string,
   error: unknown,
@@ -78,7 +77,7 @@ function fail(
 
 export function registerSsoRoutes(
   router: Router,
-  ctx: PluginContext,
+  ctx: FeatureContext,
   store: ProviderStore,
   login: SsoLogin,
 ): void {
@@ -92,7 +91,7 @@ export function registerSsoRoutes(
       saml_sp_private_key: spKey,
       ...rest
     } = config;
-    const baseUrl = ctx.http.baseUrl(req);
+    const baseUrl = getRequestBaseUrlWithForceHTTPS(req);
     return {
       id: row.id,
       name: row.name,
@@ -262,7 +261,9 @@ export function registerSsoRoutes(
         res.status(400).json({ error: "No login is waiting for this answer" });
         return;
       }
-      const next = new URL(`${ctx.http.baseUrl(req)}/plugin-api/sso/callback`);
+      const next = new URL(
+        `${getRequestBaseUrlWithForceHTTPS(req)}/plugin-api/sso/callback`,
+      );
       next.searchParams.set("state", String(relayState));
       next.searchParams.set("saml", token);
       res.redirect(303, next.toString());
@@ -302,7 +303,7 @@ export function registerSsoRoutes(
       const xml = await samlMetadata(
         ctx,
         provider.config,
-        ctx.http.baseUrl(req),
+        getRequestBaseUrlWithForceHTTPS(req),
       );
       res.type("application/samlmetadata+xml").send(xml);
     } catch (error) {
@@ -396,7 +397,7 @@ export function registerSsoRoutes(
         provider,
         createdAt: Date.now(),
       });
-      const base = ctx.http.baseUrl(req).replace(/\/+$/, "");
+      const base = getRequestBaseUrlWithForceHTTPS(req).replace(/\/+$/, "");
       res.json({ redirectUrl: `${base}/plugin-api/sso/links/go/${token}` });
     } catch (error) {
       if (error instanceof LoginMethodError) {
@@ -451,7 +452,7 @@ export function registerSsoRoutes(
       if (!(await selfLinkAllowed())) {
         return res.status(403).json({ error: "Linking is turned off" });
       }
-      const base = ctx.http.baseUrl(req).replace(/\/+$/, "");
+      const base = getRequestBaseUrlWithForceHTTPS(req).replace(/\/+$/, "");
       const { redirectUrl } = await login.start(req as never, entry.provider, {
         linkUserId: userId,
         returnTo: `${base}/`,
@@ -656,7 +657,7 @@ export function registerSsoRoutes(
         return void res.status(400).json({ ok: false });
       }
       if (row.type === "saml")
-        await samlMetadata(ctx, config, ctx.http.baseUrl(req));
+        await samlMetadata(ctx, config, getRequestBaseUrlWithForceHTTPS(req));
       res.json({ ok: true });
     } catch {
       res.status(400).json({ ok: false });
@@ -682,7 +683,7 @@ export function registerSsoRoutes(
       const rows = await store.listRows();
       res.json({
         providers: await Promise.all(rows.map((row) => present(req, row))),
-        newRedirectUri: redirectUriFor(ctx.http.baseUrl(req), {
+        newRedirectUri: redirectUriFor(getRequestBaseUrlWithForceHTTPS(req), {
           legacyCallback: false,
         }),
       });

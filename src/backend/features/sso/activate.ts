@@ -1,11 +1,11 @@
-import type { Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import { providers } from "./tables.js";
 import {
   createProviderStore,
   getOidcConfigFromEnv,
   type ProviderStore,
 } from "./providers.js";
+import type { ProviderRow } from "./types.js";
 import { createSsoLogin, METHOD_ID } from "./login.js";
 import { PUBLIC_PATHS, registerSsoRoutes } from "./routes.js";
 import { setOidcFetch } from "./oidc-protocol.js";
@@ -15,7 +15,7 @@ import { createLogout } from "./logout.js";
  * Whether the login page starts the first provider without a click. The
  * OIDC_SILENT_LOGIN_DEFAULT environment variable pins it either way.
  */
-async function silentLoginDefault(ctx: PluginContext): Promise<boolean> {
+async function silentLoginDefault(ctx: FeatureContext): Promise<boolean> {
   const pinned = process.env.OIDC_SILENT_LOGIN_DEFAULT;
   if (pinned !== undefined) return pinned.trim().toLowerCase() === "true";
   return (await ctx.settings.get("silentLoginDefault")) === true;
@@ -25,7 +25,7 @@ async function silentLoginDefault(ctx: PluginContext): Promise<boolean> {
  * SSO that was off before it became built in stays off, but only when there
  * is a provider it would turn back on.
  */
-async function keepOff(ctx: PluginContext, store: ProviderStore) {
+async function keepOff(ctx: FeatureContext, store: ProviderStore) {
   const rows = await store.listRows();
   if (getOidcConfigFromEnv() || rows.some((row) => row.enabled)) {
     await ctx.settings.set("enabled", false);
@@ -33,11 +33,11 @@ async function keepOff(ctx: PluginContext, store: ProviderStore) {
 }
 
 export async function activate(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   options: { pluginWasOff?: boolean } = {},
 ) {
   setOidcFetch(ctx.fetch);
-  const table = await ctx.db.define(providers);
+  const table = ctx.db.define<ProviderRow>(providers);
   const store = createProviderStore(ctx, table);
   if (options.pluginWasOff) await keepOff(ctx, store);
   const login = createSsoLogin(ctx, store);
@@ -64,7 +64,7 @@ export async function activate(
   });
 
   registerSsoRoutes(
-    ctx.http.router<Router>({ public: PUBLIC_PATHS }),
+    ctx.http.router({ public: PUBLIC_PATHS }),
     ctx,
     store,
     login,

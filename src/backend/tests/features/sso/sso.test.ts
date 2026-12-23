@@ -641,25 +641,3 @@ describe("back-channel logout", () => {
     expect(s.mock.auth.revokedSessions).toHaveLength(0);
   });
 });
-
-describe("capabilities", () => {
-  it.each(["db:own", "auth:provide", "network:serve"])(
-    "activate fails closed without %s",
-    async (capability) => {
-      const { manifest } = await import("./helpers.js");
-      await expect(
-        startServer({
-          capabilities: manifest.capabilities.filter((c) => c !== capability),
-        }),
-      ).rejects.toThrow();
-    },
-  );
-
-  it("cannot start a login without kv:own", async () => {
-    const { manifest } = await import("./helpers.js");
-    const s = await startLegacy({
-      capabilities: manifest.capabilities.filter((c) => c !== "kv:own"),
-    });
-    expect((await s.request("GET", "/start?provider=3")).status).toBe(500);
-  });
-});

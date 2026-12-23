@@ -1,3 +1,4 @@
+import type { IncomingMessage } from "node:http";
 /**
  * The OIDC, GitHub and Google sign-in. start builds the provider's authorize
  * URL; callback turns the provider's answer into a verified identity. Core
@@ -7,10 +8,11 @@
 import crypto from "node:crypto";
 import {
   LoginMethodError,
-  type PluginContext,
   type PluginLoginRequest,
   type PluginVerifiedIdentity,
 } from "../../plugins/sdk/backend.js";
+import { getRequestBaseUrlWithForceHTTPS } from "../../utils/request-origin.js";
+import type { FeatureContext } from "../types.js";
 import {
   OIDCTokenFormatError,
   fetchWithOptions,
@@ -174,7 +176,7 @@ function bindingCookiePath(backendCallback: string): string {
 
 export type SsoLogin = ReturnType<typeof createSsoLogin>;
 
-export function createSsoLogin(ctx: PluginContext, store: ProviderStore) {
+export function createSsoLogin(ctx: FeatureContext, store: ProviderStore) {
   async function saveState(state: string, pending: PendingState) {
     // Drop anything abandoned so the store does not grow.
     const now = Date.now();
@@ -247,7 +249,9 @@ export function createSsoLogin(ctx: PluginContext, store: ProviderStore) {
     const provider = await store.resolve(rowId);
     if (!provider) throw new LoginMethodError("OIDC not configured", 404);
 
-    const baseUrl = ctx.http.baseUrl(request);
+    const baseUrl = getRequestBaseUrlWithForceHTTPS(
+      request as unknown as IncomingMessage,
+    );
     const backendCallback = redirectUriFor(baseUrl, provider);
     const { returnTo: frontendOrigin, sameBrowser } = options.returnTo
       ? { returnTo: options.returnTo, sameBrowser: true }

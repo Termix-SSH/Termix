@@ -108,6 +108,7 @@ async function run(options: { pluginWasOff?: boolean } = {}) {
   server = await startFeature({
     manifest,
     load: async () => ({ start }),
+    coreServices: true,
     ...options,
   });
   return server;

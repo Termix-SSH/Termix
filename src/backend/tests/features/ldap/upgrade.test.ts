@@ -83,6 +83,7 @@ async function upgrade(pluginWasOff = false) {
   server = await startFeature({
     manifest,
     migrations,
+    coreServices: true,
     load: () => import("../../../features/ldap/index.js"),
     pluginWasOff,
     before: (sqlite) => {

@@ -5,7 +5,7 @@
  */
 
 import type { CacheProvider, Profile, SAML } from "@node-saml/node-saml";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import type { OidcConfig } from "./types.js";
 
 export const SAML_ACS_PATH = "/plugin-api/sso/saml/acs";
@@ -64,7 +64,7 @@ export function samlEntityId(baseUrl: string, config: OidcConfig): string {
 }
 
 /** Request ids and seen assertion ids live in kv, so a restart keeps them. */
-function kvCache(ctx: PluginContext): CacheProvider {
+function kvCache(ctx: FeatureContext): CacheProvider {
   async function sweep() {
     const now = Date.now();
     for (const key of await ctx.kv.list()) {
@@ -115,7 +115,7 @@ function kvCache(ctx: PluginContext): CacheProvider {
 
 /** node-saml loads only when a SAML provider is used. */
 export async function createSamlClient(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   config: OidcConfig,
   baseUrl: string,
 ): Promise<SAML> {
@@ -152,7 +152,7 @@ export async function createSamlClient(
 
 /** This server's SP metadata for one provider. */
 export async function samlMetadata(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   config: OidcConfig,
   baseUrl: string,
 ): Promise<string> {

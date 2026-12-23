@@ -1,5 +1,5 @@
 import { and, asc, desc, eq } from "drizzle-orm";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext, FeatureTable } from "../types.js";
 import { applyProviderDefaults, normalizeIssuer } from "./oidc-protocol.js";
 import {
   SSO_PROVIDER_TYPES,
@@ -8,13 +8,6 @@ import {
   type ResolvedProvider,
   type SsoProviderType,
 } from "./types.js";
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-// ctx.db.define hands the table back untyped and the drizzle handle is the
-// server's own, so both are typed at this module's edge.
-type Table = any;
-type Drizzle = any;
-/* eslint-enable @typescript-eslint/no-explicit-any */
 
 /** Identities from the env-configured provider use this provider id. */
 export const ENV_PROVIDER_ID = "legacy-oidc";
@@ -76,9 +69,10 @@ function envProvider(config: OidcConfig): ResolvedProvider {
 
 export type ProviderStore = ReturnType<typeof createProviderStore>;
 
-export function createProviderStore(ctx: PluginContext, table: Table) {
-  const client = () => ctx.db.client<Drizzle>();
-
+export function createProviderStore(
+  ctx: FeatureContext,
+  table: FeatureTable<ProviderRow>,
+) {
   /** Opens a stored secret: sealed, or the 2.8 base64 forms. */
   async function openSecret(value: string): Promise<string> {
     const prefix = LEGACY_PREFIXES.find((p) => value.startsWith(p));
@@ -124,21 +118,21 @@ export function createProviderStore(ctx: PluginContext, table: Table) {
   }
 
   async function listRows(): Promise<ProviderRow[]> {
-    const drizzle = await client();
-    const rows = (await drizzle
+    const drizzle = ctx.db.client();
+    const rows = await drizzle
       .select()
       .from(table)
-      .orderBy(asc(table.displayOrder), asc(table.id))) as ProviderRow[];
+      .orderBy(asc(table.displayOrder), asc(table.id));
     return rows.filter((row) => isSsoType(row.type));
   }
 
   async function findRow(id: number): Promise<ProviderRow | null> {
-    const drizzle = await client();
-    const rows = (await drizzle
+    const drizzle = ctx.db.client();
+    const rows = await drizzle
       .select()
       .from(table)
       .where(eq(table.id, id))
-      .limit(1)) as ProviderRow[];
+      .limit(1);
     const row = rows[0];
     return row && isSsoType(row.type) ? row : null;
   }
@@ -235,7 +229,7 @@ export function createProviderStore(ctx: PluginContext, table: Table) {
       displayOrder: number;
       config: Record<string, unknown>;
     }): Promise<ProviderRow> {
-      const drizzle = await client();
+      const drizzle = ctx.db.client();
       const now = new Date().toISOString();
       await drizzle.insert(table).values({
         name: input.name,
@@ -249,12 +243,12 @@ export function createProviderStore(ctx: PluginContext, table: Table) {
       });
       await ctx.db.persist();
       // No returning() on every engine: find the row by what was written.
-      const rows = (await drizzle
+      const rows = await drizzle
         .select()
         .from(table)
         .where(and(eq(table.name, input.name), eq(table.createdAt, now)))
         .orderBy(desc(table.id))
-        .limit(1)) as ProviderRow[];
+        .limit(1);
       return rows[0];
     },
 
@@ -268,7 +262,7 @@ export function createProviderStore(ctx: PluginContext, table: Table) {
         legacyCallback: boolean;
       }>,
     ): Promise<ProviderRow | null> {
-      const drizzle = await client();
+      const drizzle = ctx.db.client();
       const { config, ...rest } = values;
       await drizzle
         .update(table)
@@ -283,7 +277,7 @@ export function createProviderStore(ctx: PluginContext, table: Table) {
     },
 
     async remove(id: number): Promise<void> {
-      const drizzle = await client();
+      const drizzle = ctx.db.client();
       await drizzle.delete(table).where(eq(table.id, id));
       await ctx.db.persist();
     },

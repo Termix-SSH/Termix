@@ -1,8 +1,6 @@
 import { isSecondFactorAfterExternalLoginEnabled } from "../../auth/core-auth.js";
 import { sessionTimeoutHours } from "../../auth/session-issuer.js";
 import { isEmbeddedBackend } from "../../utils/embedded-host.js";
-import { createFeatureAuth } from "../auth.js";
-import { pluginContextFor } from "../plugin-context.js";
 import type { FeatureContext } from "../types.js";
 import { noteLogin, type LoginEventDetails } from "./new-device.js";
 import {
@@ -15,8 +13,6 @@ import { registerRoutes } from "./routes.js";
 import { mergeSavedRules } from "./upgrade.js";
 
 export async function start(ctx: FeatureContext): Promise<void> {
-  const plugin = pluginContextFor(ctx);
-
   // The local desktop app has no login to guard.
   if (isEmbeddedBackend()) {
     registerRoutes(ctx.http.router(), async () => null);
@@ -28,9 +24,9 @@ export async function start(ctx: FeatureContext): Promise<void> {
   await ctx.pluginWasOff.clear();
 
   // Read every time, so a change on another replica counts right away.
-  const rules = async () => readRules(await plugin.settings.getAll("admin"));
+  const rules = async () => readRules(await ctx.settings.getAll("admin"));
 
-  createFeatureAuth(ctx).providePolicy({
+  ctx.auth.providePolicy({
     evaluate: async (input) =>
       decide(await rules(), input, {
         sessionHours: await sessionTimeoutHours(),
@@ -40,14 +36,14 @@ export async function start(ctx: FeatureContext): Promise<void> {
   });
 
   // Background work (metrics, tunnels) never stops for a prompt.
-  plugin.hosts.connectPolicy.provide({
+  ctx.hosts.connectPolicy.provide({
     check: async (input) => {
       if (!input.interactive) return { decision: "allow" };
       const current = await rules();
       if (!connectFactorApplies(current, input)) return { decision: "allow" };
       if (
         current.connectFactor === "marked" &&
-        (await plugin.settings.getHost<boolean>(
+        (await ctx.settings.getHost<boolean>(
           input.hostId,
           "requireConnectFactor",
         )) !== true
@@ -58,7 +54,7 @@ export async function start(ctx: FeatureContext): Promise<void> {
     },
   });
 
-  plugin.events.on("internal.event", (payload) => {
+  ctx.events.on("internal.event", (payload) => {
     const event = payload as {
       event?: string;
       userId?: string;
@@ -68,11 +64,7 @@ export async function start(ctx: FeatureContext): Promise<void> {
     const { userId, details = {} } = event;
     void (async () => {
       if ((await rules()).newDeviceNotice) {
-        await noteLogin(
-          { kv: plugin.kv, settings: plugin.settings, notify: ctx.notify },
-          userId,
-          details,
-        );
+        await noteLogin(ctx, userId, details);
       }
     })().catch((error) =>
       ctx.log.warn(

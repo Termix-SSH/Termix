@@ -1,5 +1,5 @@
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import { ConfigError, mergeConfig } from "./config.js";
 import { identityProvider } from "./login.js";
 import type { ProviderStore } from "./providers.js";
@@ -7,7 +7,7 @@ import { testDirectory } from "./test-connection.js";
 import type { ProviderRow } from "./types.js";
 
 function fail(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   res: Response,
   message: string,
   error: unknown,
@@ -35,7 +35,7 @@ function nameFrom(value: unknown): string {
 
 export function registerLdapRoutes(
   router: Router,
-  ctx: PluginContext,
+  ctx: FeatureContext,
   store: ProviderStore,
 ): void {
   const manage = ctx.rbac.require("manage") as never;

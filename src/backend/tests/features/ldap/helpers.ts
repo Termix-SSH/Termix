@@ -13,6 +13,7 @@ import { refusal } from "../../../features/ldap/login.js";
 import { manifest as manifestJson } from "../../../features/ldap/manifest.js";
 import { migrations } from "../../../features/ldap/migrations.js";
 import type { FakeEntry } from "./fake-directory.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
 // Tests of the wait itself set it back.
 refusal.minMs = 0;
@@ -102,7 +103,9 @@ export async function startServer(
     linkedUsers: options.linkedUsers,
     loginAttemptLimit: options.loginAttemptLimit,
   });
-  await activate(mock.ctx, { pluginWasOff: options.pluginWasOff });
+  await activate(await featureContextOf(mock), {
+    pluginWasOff: options.pluginWasOff,
+  });
 
   const app = express();
   app.use(express.json());
