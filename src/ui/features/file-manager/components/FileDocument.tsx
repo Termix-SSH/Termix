@@ -39,6 +39,7 @@ export function FileDocument({
   sshSessionId,
   sshHost,
   onFileNotFound,
+  onTooLarge,
   onClose,
   onDirtyChange,
   line,
@@ -51,6 +52,8 @@ export function FileDocument({
   sshSessionId: string;
   sshHost: SSHHost;
   onFileNotFound?: (file: FileItem) => void;
+  /** Too big to edit, so it is shown another way. */
+  onTooLarge?: () => void;
   onClose: () => void;
   onDirtyChange?: (dirty: boolean) => void;
 }) {
@@ -195,7 +198,9 @@ export function FileDocument({
           };
         };
         const errorData = err?.response?.data;
-        if (errorData?.tooLarge) {
+        if (errorData?.tooLarge && onTooLarge) {
+          onTooLarge();
+        } else if (errorData?.tooLarge) {
           toast.error(
             t("fileManager.fileTooLarge", { error: errorData.error }),
             {

@@ -8,6 +8,8 @@ import type { FileItem } from "./host-types";
 export interface DocumentView {
   line?: number;
   follow?: boolean;
+  /** Its bytes, for binary files or on request. */
+  hex?: boolean;
   /** Changes each time, so asking for the same line again still moves. */
   nonce?: number;
 }
@@ -38,9 +40,10 @@ export function useFileDocuments(tabId?: string) {
   );
   async function showDocument(file: FileItem | null, next: DocumentView = {}) {
     const same = file?.path === active?.path;
-    if (same && next.line === undefined && next.follow === undefined) return;
+    const asked = next.line ?? next.follow ?? next.hex;
+    if (same && asked === undefined) return;
     // Jumping to a line of the open file keeps what was typed in it.
-    if (!same || next.follow) {
+    if (!same || next.follow || next.hex) {
       if (!(await confirmLeave())) return;
       dirty.current = false;
     }

@@ -131,7 +131,7 @@ describe.skipIf(process.platform === "win32")("hex routes", () => {
       });
       const { taskId } = (await started.json()) as { taskId: string };
       const page = await tasks.poll("user-1", taskId, 0, 2000);
-      expect(page?.events).toEqual([{ type: "match", offset: 10 }]);
+      expect(page?.events).toEqual([{ kind: "match", offset: 10 }]);
     } finally {
       server.close();
       tasks.stopAll();

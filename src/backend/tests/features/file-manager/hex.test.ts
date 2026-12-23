@@ -31,15 +31,15 @@ describe("findBytes", () => {
   const data = Buffer.from("0123456789abcdefabc");
 
   it("finds a match that crosses two reads", async () => {
-    expect(await search(data, "345")).toEqual([{ type: "match", offset: 3 }]);
+    expect(await search(data, "345")).toEqual([{ kind: "match", offset: 3 }]);
     expect(await search(data, "789abcd")).toEqual([
-      { type: "match", offset: 7 },
+      { kind: "match", offset: 7 },
     ]);
   });
 
   it("goes on from an offset", async () => {
     expect(await search(data, "abc", 11)).toEqual([
-      { type: "match", offset: 16 },
+      { kind: "match", offset: 16 },
     ]);
     expect(await search(data, "abc", 17)).toEqual([]);
     expect(await search(data, "abc", 100)).toEqual([]);
@@ -49,9 +49,9 @@ describe("findBytes", () => {
     const big = Buffer.alloc(40 * 1024 * 1024);
     big.write("needle", 39 * 1024 * 1024);
     const events = await search(big, "needle", 0, 1024 * 1024);
-    expect(events.filter((e) => e.type === "progress").length).toBe(2);
+    expect(events.filter((e) => e.kind === "progress").length).toBe(2);
     expect(events.at(-1)).toEqual({
-      type: "match",
+      kind: "match",
       offset: 39 * 1024 * 1024,
     });
   });

@@ -9,6 +9,8 @@ import { useCallback, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { type SidebarItem } from "./FileManagerSidebar.tsx";
 import { fileManagerApi } from "./api/client";
+import { looksBinary } from "./lib/hex";
+import { readRange } from "./lib/use-hex-blocks";
 import {
   connectSSH,
   downloadSSHFile,
@@ -23,6 +25,7 @@ import { formatFileSize } from "./file-manager-utils.ts";
 import {
   markFilePreviewUsed,
   preloadFilePreview,
+  resolveFilePreviewKind,
 } from "./file-preview-preload";
 import type { FileItem } from "./host-types";
 import type { DocumentView } from "./useFileDocuments";
@@ -134,6 +137,19 @@ export function useFilesOpenFiles(
       );
     }
   };
+
+  /** Looks at the start of a file whose name doesn't say what it is. */
+  async function isBinaryFile(file: FileItem): Promise<boolean> {
+    if (resolveFilePreviewKind(file.name) !== "unknown") return false;
+    try {
+      await ensureSSHConnection();
+      const head = await readRange(sshSessionId!, file.path, 0, 4096);
+      return looksBinary(head.data);
+    } catch {
+      // The editor says what is wrong, and asks for sudo if it has to.
+      return false;
+    }
+  }
 
   async function confirmLargeFileOpen(file: FileItem) {
     if (!file.size || file.size <= LARGE_FILE_WARNING_SIZE) return true;
@@ -308,6 +324,14 @@ export function useFilesOpenFiles(
     if (view?.follow) {
       await recordRecentFile(file);
       openDocument(file, view);
+      return;
+    }
+
+    // The hex view reads only what is on screen, so size doesn't matter. A
+    // line number means a search found text, so it isn't binary.
+    if (view?.hex || (!view?.line && (await isBinaryFile(file)))) {
+      await recordRecentFile(file);
+      openDocument(file, { hex: true });
       return;
     }
 

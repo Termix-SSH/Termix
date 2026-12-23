@@ -83,7 +83,7 @@ export async function findBytes(
     const data = tail.length ? Buffer.concat([tail, chunk]) : chunk;
     const found = data.indexOf(needle);
     if (found !== -1) {
-      task.emit({ type: "match", offset: tailAt + found });
+      task.emit({ kind: "match", offset: tailAt + found });
       return;
     }
     const keep = Math.min(data.length, needle.length - 1);
@@ -91,7 +91,7 @@ export async function findBytes(
     tailAt += data.length - keep;
     if (tailAt - reported >= PROGRESS_EVERY) {
       reported = tailAt;
-      task.emit({ type: "progress", at: tailAt });
+      task.emit({ kind: "progress", at: tailAt });
     }
   }
 }

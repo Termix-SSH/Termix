@@ -7,7 +7,18 @@ import {
 
 /** One result, or a piece of a followed file. */
 export interface TaskEvent {
-  kind: "file" | "directory" | "link" | "match" | "text" | "reset" | "skipped";
+  kind:
+    | "file"
+    | "directory"
+    | "link"
+    | "match"
+    | "text"
+    | "reset"
+    | "skipped"
+    | "progress";
+  /** Where a byte search matched, and how far it has read. */
+  offset?: number;
+  at?: number;
   path?: string;
   line?: number;
   text?: string;
@@ -35,7 +46,7 @@ const POLL = { timeout: 30000, __longPoll: true };
  */
 export async function runTask(
   sessionId: string,
-  route: "/search" | "/follow",
+  route: "/search" | "/follow" | "/findBytes",
   body: Record<string, unknown>,
   onPage: (page: TaskPage) => void,
   signal: AbortSignal,

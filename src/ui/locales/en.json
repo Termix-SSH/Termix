@@ -5087,6 +5087,25 @@
           "copy": "Copy checksum",
           "failed": "Could not read the file",
           "denied": "You may not read this file"
+        },
+        "openAsHex": "Open as hex",
+        "hex": {
+          "offset": "Offset",
+          "go": "Go",
+          "find": "Find",
+          "findAs": "Find as",
+          "asText": "Text",
+          "asHex": "Hex",
+          "stop": "Stop",
+          "bytes": "File bytes",
+          "badOffset": "Not an offset in this file",
+          "badSearch": "Enter text, or bytes like de ad be ef",
+          "searching": "Searching, {{percent}}%",
+          "foundAt": "Found at {{offset}}",
+          "notFound": "Not found",
+          "notFoundAfter": "Not found after here. Find again to start from the top",
+          "searchFailed": "Could not search the file",
+          "readFailed": "Could not read the file"
         }
       },
       "sftpTransfer": {

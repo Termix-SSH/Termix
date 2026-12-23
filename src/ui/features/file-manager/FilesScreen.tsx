@@ -60,6 +60,7 @@ import { useFilesWindows } from "./useFilesWindows";
 import { useFilesPaneLink } from "./useFilesPaneLink";
 const SearchResults = lazy(() => import("./components/SearchResults"));
 const FollowView = lazy(() => import("./components/FollowView"));
+const HexView = lazy(() => import("./components/HexView"));
 const LinkDialog = lazy(() => import("./components/LinkDialog"));
 
 const LOCAL_PANE_MIN_WIDTH = 300;
@@ -471,6 +472,14 @@ function FileManagerContent(props: FileManagerProps) {
                 sessionId={sshSessionId}
               />
             </Suspense>
+          ) : view.hex ? (
+            <Suspense fallback={<LoadingState />}>
+              <HexView
+                key={active.path}
+                path={active.path}
+                sessionId={sshSessionId}
+              />
+            </Suspense>
           ) : (
             <FileDocument
               key={active.path}
@@ -480,6 +489,7 @@ function FileManagerContent(props: FileManagerProps) {
               sshHost={currentHost}
               sshSessionId={sshSessionId}
               onFileNotFound={bookmarksActions.handleFileNotFound}
+              onTooLarge={() => void showDocument(active, { hex: true })}
               onDirtyChange={(value) => {
                 dirty.current = value;
               }}
@@ -777,6 +787,7 @@ function FileManagerContent(props: FileManagerProps) {
                   onFollow={(file) =>
                     void handleFileOpen(file, { follow: true })
                   }
+                  onOpenHex={(file) => void handleFileOpen(file, { hex: true })}
                   onChangePermissions={
                     isFtp ? undefined : handleOpenPermissionsDialog
                   }

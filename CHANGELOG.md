@@ -171,6 +171,7 @@
 - A screen reader mode setting for the terminal. The desktop app offers it when a screen reader is running
 - The terminal speaks the Kitty keyboard protocol, so Neovim, Helix and other programs see every key combination. A host setting turns it off
 - The editor marks mistakes in YAML and JSON files with their line, in Files and in compose files. Saving with a mistake asks once
+- Files opens binary and very large files in a hex view that reads only what is on screen, with go to offset and search. Open as hex is in the file menu
 
 ### Changed
 
