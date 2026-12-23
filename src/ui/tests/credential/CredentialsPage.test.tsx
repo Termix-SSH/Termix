@@ -61,6 +61,11 @@ vi.mock("@/shell/ActionSlot", () => ({
 vi.mock("@/credential/CredentialShareModal", () => ({
   CredentialShareModal: () => null,
 }));
+vi.mock("@/credential/change/LoginChangePage", () => ({
+  LoginChangePage: (props: { credentialId?: number; changeId?: string }) => (
+    <div>{`change page ${props.credentialId ?? props.changeId}`}</div>
+  ),
+}));
 vi.mock("@/hosts/editor/HostEditPage", () => ({
   useUnsavedGuard: () => ({ setDirty: vi.fn(), ask: async () => true }),
 }));
@@ -167,6 +172,30 @@ describe("CredentialsPage", () => {
       screen.getByRole("button", { name: "credentialChecks.testButton" }),
     );
     expect(await screen.findByText("credentialChecks.testOk")).toBeTruthy();
+  });
+
+  it("changes a login on its hosts from the row, only for the owner", async () => {
+    m.credentials = [
+      ...m.credentials,
+      { id: 3, name: "Lent", authType: "password", isShared: true },
+    ];
+    render(<CredentialsPage />);
+    const name = "credentials.changeOnHosts";
+    fireEvent.contextMenu(await screen.findByText("Lent"));
+    expect(screen.queryByRole("menuitem", { name })).toBeNull();
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    fireEvent.contextMenu(screen.getByText("Backup"));
+    fireEvent.click(await screen.findByRole("menuitem", { name }));
+    expect(await screen.findByText("change page 2")).toBeTruthy();
+  });
+
+  it("opens a change its job asked for, also in an open tab", async () => {
+    const tab = (data?: Record<string, unknown>) =>
+      ({ tab: { data } }) as unknown as Parameters<typeof CredentialsPage>[0];
+    const view = render(<CredentialsPage {...tab()} />);
+    await screen.findByText("Main Key");
+    view.rerender(<CredentialsPage {...tab({ changeId: "c9" })} />);
+    expect(await screen.findByText("change page c9")).toBeTruthy();
   });
 
   it("opens the short form from Add credential", async () => {
