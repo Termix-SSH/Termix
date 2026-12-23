@@ -38,7 +38,7 @@ describe("HostLinkDialog", () => {
     expect(toDataURL).toHaveBeenLastCalledWith(value(), expect.anything());
 
     fireEvent.click(
-      screen.getByRole("radio", { name: /hostLink\.app|termix app/i }),
+      screen.getByRole("radio", { name: /hostLinkDialog\.app|termix app/i }),
     );
     await waitFor(() =>
       expect(value().startsWith("termix://add-host#")).toBe(true),

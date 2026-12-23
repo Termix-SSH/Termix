@@ -1,3 +1,4 @@
+import "@/i18n/parts/bulk-edit-form";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
@@ -67,13 +68,13 @@ export function BulkEditView({
   const ready =
     hasChanges && invalid.size === 0 && changing.length > 0 && !busy;
 
-  const reason = (code: BulkEditFailure) => t(`bulkEdit.reason.${code}`);
+  const reason = (code: BulkEditFailure) => t(`bulkEditForm.reason.${code}`);
 
   async function save() {
     if (!ready) return;
     setBusy(true);
     try {
-      const response = await asLocalJob("bulkEdit.job", () =>
+      const response = await asLocalJob("bulkEditForm.job", () =>
         bulkEditSSHHosts(
           changing.map((host) => Number(host.id)),
           changes,
@@ -83,7 +84,7 @@ export function BulkEditView({
       setDone(response);
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : t("bulkEdit.failed"),
+        error instanceof Error ? error.message : t("bulkEditForm.failed"),
       );
     } finally {
       setBusy(false);
@@ -95,18 +96,20 @@ export function BulkEditView({
     return (
       <FormPage
         subPage
-        title={t("bulkEdit.doneTitle", { count: done.updated })}
+        title={t("bulkEditForm.doneTitle", { count: done.updated })}
         actions={
           <Button variant="primary" onClick={onClose}>
-            {t("bulkEdit.done")}
+            {t("bulkEditForm.done")}
           </Button>
         }
         onCancel={onClose}
       >
         {failed.length === 0 ? (
-          <p className="text-fg-dim">{t("bulkEdit.allSaved")}</p>
+          <p className="text-fg-dim">{t("bulkEditForm.allSaved")}</p>
         ) : (
-          <SectionCard title={t("bulkEdit.notSaved", { count: failed.length })}>
+          <SectionCard
+            title={t("bulkEditForm.notSaved", { count: failed.length })}
+          >
             <ul className="flex flex-col gap-1">
               {failed.map((result) => (
                 <li key={result.hostId} className="flex flex-wrap gap-2">
@@ -127,13 +130,13 @@ export function BulkEditView({
     );
   }
 
-  const keep = t("bulkEdit.keep");
+  const keep = t("bulkEditForm.keep");
   const number = (field: NumberField, label: string) => (
     <FormRow
       label={label}
       error={
         invalid.has(field)
-          ? t("bulkEdit.range", {
+          ? t("bulkEditForm.range", {
               min: NUMBER_RANGES[field][0],
               max: NUMBER_RANGES[field][1],
             })
@@ -160,8 +163,8 @@ export function BulkEditView({
         onChange={(event) => set(field, event.target.value as Toggle)}
       >
         <option value="keep">{keep}</option>
-        <option value="on">{t("bulkEdit.on")}</option>
-        <option value="off">{t("bulkEdit.off")}</option>
+        <option value="on">{t("bulkEditForm.on")}</option>
+        <option value="off">{t("bulkEditForm.off")}</option>
       </Select>
     </FormRow>
   );
@@ -170,7 +173,7 @@ export function BulkEditView({
   return (
     <FormPage
       subPage
-      title={t("bulkEdit.title", { count: picked.length })}
+      title={t("bulkEditForm.title", { count: picked.length })}
       onCancel={onClose}
       actions={
         <>
@@ -186,25 +189,25 @@ export function BulkEditView({
       }
       status={
         hasChanges
-          ? t("bulkEdit.willChange", { count: changing.length })
-          : t("bulkEdit.nothingYet")
+          ? t("bulkEditForm.willChange", { count: changing.length })
+          : t("bulkEditForm.nothingYet")
       }
     >
       {skipped.length > 0 && (
         <ErrorLine>
-          {t("bulkEdit.skipped", { count: skipped.length })}{" "}
+          {t("bulkEditForm.skipped", { count: skipped.length })}{" "}
           {skipped
             .slice(0, NAMED)
             .map(({ host, code }) => `${nameOf(host)} (${reason(code)})`)
             .join(", ")}
           {skipped.length > NAMED &&
-            ` ${t("bulkEdit.andMore", { count: skipped.length - NAMED })}`}
+            ` ${t("bulkEditForm.andMore", { count: skipped.length - NAMED })}`}
         </ErrorLine>
       )}
-      <SectionCard title={t("bulkEdit.signIn")} icon={<KeyIcon />}>
+      <SectionCard title={t("bulkEditForm.signIn")} icon={<KeyIcon />}>
         <FormRow
-          label={t("bulkEdit.credential")}
-          hint={form.credential ? t("bulkEdit.credentialHint") : undefined}
+          label={t("bulkEditForm.credential")}
+          hint={form.credential ? t("bulkEditForm.credentialHint") : undefined}
         >
           <Select
             value={form.credential}
@@ -220,7 +223,7 @@ export function BulkEditView({
             ))}
           </Select>
         </FormRow>
-        <FormRow label={t("bulkEdit.username")}>
+        <FormRow label={t("bulkEditForm.username")}>
           <Input
             placeholder={keep}
             autoComplete="off"
@@ -228,7 +231,7 @@ export function BulkEditView({
             onChange={(event) => set("username", event.target.value)}
           />
         </FormRow>
-        {number("port", t("bulkEdit.port"))}
+        {number("port", t("bulkEditForm.port"))}
         <FormRow label={t("hostEditor.goThrough")}>
           <Select
             value={form.jump}
@@ -237,13 +240,13 @@ export function BulkEditView({
             }
           >
             <option value="keep">{keep}</option>
-            <option value="none">{t("bulkEdit.direct")}</option>
-            <option value="via">{t("bulkEdit.via")}</option>
+            <option value="none">{t("bulkEditForm.direct")}</option>
+            <option value="via">{t("bulkEditForm.via")}</option>
           </Select>
         </FormRow>
         {form.jump === "via" && (
           <FormRow
-            label={t("bulkEdit.through")}
+            label={t("bulkEditForm.through")}
             hint={
               form.hops.length > 1 ? t("hostEditor.goThroughOrder") : undefined
             }
@@ -253,7 +256,7 @@ export function BulkEditView({
                 <div key={index} className="flex items-center gap-1">
                   <Select
                     className="min-w-0 flex-1"
-                    aria-label={t("bulkEdit.through")}
+                    aria-label={t("bulkEditForm.through")}
                     value={hop}
                     onChange={(event) =>
                       set(
@@ -264,7 +267,7 @@ export function BulkEditView({
                       )
                     }
                   >
-                    <option value="">{t("bulkEdit.pickHost")}</option>
+                    <option value="">{t("bulkEditForm.pickHost")}</option>
                     {others.map((host) => (
                       <option key={host.id} value={host.id}>
                         {nameOf(host)}
@@ -289,7 +292,7 @@ export function BulkEditView({
               {form.hops.length < 10 && (
                 <AddButton
                   className="self-start"
-                  label={t("bulkEdit.addHop")}
+                  label={t("bulkEditForm.addHop")}
                   onClick={() => set("hops", [...form.hops, ""])}
                 />
               )}
@@ -298,8 +301,8 @@ export function BulkEditView({
         )}
       </SectionCard>
       {terminal && (
-        <SectionCard title={t("bulkEdit.terminal")} icon={<TerminalIcon />}>
-          <FormRow label={t("bulkEdit.theme")}>
+        <SectionCard title={t("bulkEditForm.terminal")} icon={<TerminalIcon />}>
+          <FormRow label={t("bulkEditForm.theme")}>
             <Select
               value={form.theme}
               onChange={(event) => set("theme", event.target.value)}
@@ -312,19 +315,19 @@ export function BulkEditView({
               ))}
             </Select>
           </FormRow>
-          {number("fontSize", t("bulkEdit.fontSize"))}
+          {number("fontSize", t("bulkEditForm.fontSize"))}
         </SectionCard>
       )}
-      <SectionCard title={t("bulkEdit.connection")} icon={<GearIcon />}>
-        {number("keepaliveInterval", t("bulkEdit.keepaliveInterval"))}
-        {number("keepaliveCountMax", t("bulkEdit.keepaliveCountMax"))}
-        {toggle("legacy", t("bulkEdit.legacy"))}
-        {toggle("forwarding", t("bulkEdit.forwarding"))}
-        {toggle("keyboard", t("bulkEdit.keyboard"))}
+      <SectionCard title={t("bulkEditForm.connection")} icon={<GearIcon />}>
+        {number("keepaliveInterval", t("bulkEditForm.keepaliveInterval"))}
+        {number("keepaliveCountMax", t("bulkEditForm.keepaliveCountMax"))}
+        {toggle("legacy", t("bulkEditForm.legacy"))}
+        {toggle("forwarding", t("bulkEditForm.forwarding"))}
+        {toggle("keyboard", t("bulkEditForm.keyboard"))}
       </SectionCard>
-      <SectionCard title={t("bulkEdit.statusChecks")} icon={<PulseIcon />}>
-        {toggle("statusCheck", t("bulkEdit.statusCheck"))}
-        <FormRow label={t("bulkEdit.interval")}>
+      <SectionCard title={t("bulkEditForm.statusChecks")} icon={<PulseIcon />}>
+        {toggle("statusCheck", t("bulkEditForm.statusCheck"))}
+        <FormRow label={t("bulkEditForm.interval")}>
           <Select
             value={form.interval}
             onChange={(event) =>
@@ -332,12 +335,12 @@ export function BulkEditView({
             }
           >
             <option value="keep">{keep}</option>
-            <option value="default">{t("bulkEdit.serverInterval")}</option>
-            <option value="custom">{t("bulkEdit.customInterval")}</option>
+            <option value="default">{t("bulkEditForm.serverInterval")}</option>
+            <option value="custom">{t("bulkEditForm.customInterval")}</option>
           </Select>
         </FormRow>
         {form.interval === "custom" &&
-          number("intervalSeconds", t("bulkEdit.seconds"))}
+          number("intervalSeconds", t("bulkEditForm.seconds"))}
       </SectionCard>
     </FormPage>
   );

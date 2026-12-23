@@ -1,3 +1,4 @@
+import "@/i18n/parts/smart-folder-form";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
@@ -148,15 +149,15 @@ export function SmartFolderDialog({
         rules: checked,
       });
       smartFoldersChanged.notify();
-      toast.success(t("smartFolders.saved"));
+      toast.success(t("smartFolderForm.saved"));
       onClose();
     } catch (error) {
       const status = (error as { response?: { status?: number } }).response
         ?.status;
       toast.error(
         status === 409
-          ? t("smartFolders.tooMany")
-          : t("smartFolders.saveFailed"),
+          ? t("smartFolderForm.tooMany")
+          : t("smartFolderForm.saveFailed"),
       );
       setSaving(false);
     }
@@ -170,7 +171,9 @@ export function SmartFolderDialog({
             <FilterIcon className="size-icon shrink-0 text-accent" />
             {folder ? t("smartFolders.edit") : t("smartFolders.new")}
           </DialogTitle>
-          <DialogDescription>{t("smartFolders.description")}</DialogDescription>
+          <DialogDescription>
+            {t("smartFolderForm.description")}
+          </DialogDescription>
         </DialogHeader>
         <form
           className="flex flex-col gap-3"
@@ -180,7 +183,7 @@ export function SmartFolderDialog({
           }}
         >
           <FormStackContext.Provider value>
-            <FormRow label={t("smartFolders.name")}>
+            <FormRow label={t("smartFolderForm.name")}>
               <Input
                 autoFocus
                 value={name}
@@ -188,7 +191,7 @@ export function SmartFolderDialog({
                 onChange={(event) => setName(event.target.value)}
               />
             </FormRow>
-            <FormRow label={t("smartFolders.match")}>
+            <FormRow label={t("smartFolderForm.match")}>
               <Select
                 className="w-full"
                 value={match}
@@ -196,8 +199,8 @@ export function SmartFolderDialog({
                   setMatch(event.target.value === "any" ? "any" : "all")
                 }
               >
-                <option value="all">{t("smartFolders.matchAll")}</option>
-                <option value="any">{t("smartFolders.matchAny")}</option>
+                <option value="all">{t("smartFolderForm.matchAll")}</option>
+                <option value="any">{t("smartFolderForm.matchAny")}</option>
               </Select>
             </FormRow>
           </FormStackContext.Provider>
@@ -229,7 +232,7 @@ export function SmartFolderDialog({
             <AddButton
               type="button"
               className="self-start"
-              label={t("smartFolders.addRule")}
+              label={t("smartFolderForm.addRule")}
               onClick={() => setDrafts((all) => [...all, blankDraft("status")])}
             />
           )}
@@ -271,29 +274,29 @@ function RuleRow({
       <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row">
         <Select
           className="w-full sm:w-form-label"
-          aria-label={t("smartFolders.field")}
+          aria-label={t("smartFolderForm.field")}
           value={draft.field}
           onChange={(event) => onField(event.target.value as SmartRuleField)}
         >
           {FIELDS.map((field) => (
             <option key={field} value={field}>
-              {t(`smartFolders.fields.${field}`)}
+              {t(`smartFolderForm.fields.${field}`)}
             </option>
           ))}
         </Select>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           {draft.field === "text" ? (
             <Input
-              aria-label={t("smartFolders.fields.text")}
-              placeholder={t("smartFolders.textPlaceholder")}
+              aria-label={t("smartFolderForm.fields.text")}
+              placeholder={t("smartFolderForm.textPlaceholder")}
               value={draft.text}
               onChange={(event) => onChange({ text: event.target.value })}
             />
           ) : draft.field === "customField" ? (
             <>
               <Input
-                aria-label={t("smartFolders.fieldName")}
-                placeholder={t("smartFolders.fieldName")}
+                aria-label={t("smartFolderForm.fieldName")}
+                placeholder={t("smartFolderForm.fieldName")}
                 value={draft.name}
                 list="smart-field-names"
                 onChange={(event) => onChange({ name: event.target.value })}
@@ -304,8 +307,8 @@ function RuleRow({
                 ))}
               </datalist>
               <Input
-                aria-label={t("smartFolders.fieldValue")}
-                placeholder={t("smartFolders.anyValue")}
+                aria-label={t("smartFolderForm.fieldValue")}
+                placeholder={t("smartFolderForm.anyValue")}
                 value={draft.text}
                 onChange={(event) => onChange({ text: event.target.value })}
               />
@@ -314,26 +317,30 @@ function RuleRow({
             <div className="flex items-center gap-1">
               <Select
                 className="min-w-0 flex-1"
-                aria-label={t("smartFolders.fields.lastUsed")}
+                aria-label={t("smartFolderForm.fields.lastUsed")}
                 value={draft.older ? "older" : "within"}
                 onChange={(event) =>
                   onChange({ older: event.target.value === "older" })
                 }
               >
-                <option value="within">{t("smartFolders.usedWithin")}</option>
-                <option value="older">{t("smartFolders.notUsedWithin")}</option>
+                <option value="within">
+                  {t("smartFolderForm.usedWithin")}
+                </option>
+                <option value="older">
+                  {t("smartFolderForm.notUsedWithin")}
+                </option>
               </Select>
               <Input
                 type="number"
                 min={1}
                 max={MAX_SMART_DAYS}
                 className="w-short-field"
-                aria-label={t("smartFolders.days")}
+                aria-label={t("smartFolderForm.days")}
                 value={draft.days}
                 onChange={(event) => onChange({ days: event.target.value })}
               />
               <span className="text-small text-fg-dim">
-                {t("smartFolders.days")}
+                {t("smartFolderForm.days")}
               </span>
             </div>
           ) : (
@@ -345,7 +352,7 @@ function RuleRow({
                       {labelOf(value)}
                       <button
                         type="button"
-                        aria-label={t("smartFolders.removeValue", {
+                        aria-label={t("smartFolderForm.removeValue", {
                           value: labelOf(value),
                         })}
                         title={t("common.remove")}
@@ -364,7 +371,7 @@ function RuleRow({
               )}
               <Select
                 className="w-full"
-                aria-label={t("smartFolders.addValue")}
+                aria-label={t("smartFolderForm.addValue")}
                 value=""
                 disabled={rest.length === 0}
                 onChange={(event) =>
@@ -372,7 +379,7 @@ function RuleRow({
                   onChange({ values: [...draft.values, event.target.value] })
                 }
               >
-                <option value="">{t("smartFolders.addValue")}</option>
+                <option value="">{t("smartFolderForm.addValue")}</option>
                 {rest.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
@@ -386,7 +393,7 @@ function RuleRow({
       {onRemove && (
         <IconButton
           type="button"
-          label={t("smartFolders.removeRule")}
+          label={t("smartFolderForm.removeRule")}
           onClick={onRemove}
         >
           <XIcon />

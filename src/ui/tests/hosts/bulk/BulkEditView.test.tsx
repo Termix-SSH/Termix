@@ -57,7 +57,7 @@ describe("BulkEditView", () => {
     await screen.findByText("two");
     expect(apply).toHaveBeenCalledWith([1, 2], { port: 2200 });
     fireEvent.click(
-      screen.getByRole("button", { name: /bulkEdit\.done|^done$/i }),
+      screen.getByRole("button", { name: /bulkEditForm\.done|^done$/i }),
     );
     await waitFor(() => expect(onClose).toHaveBeenCalled());
   });

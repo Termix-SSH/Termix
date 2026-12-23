@@ -12,7 +12,14 @@ const CORE = "virtual:termix-en";
 const FEATURES = "virtual:termix-en-features";
 const ONE = "virtual:termix-en-feature/";
 const PART = "virtual:termix-en-part/";
-const PARTS = ["connectionDetails", "knownHosts", "themeEditor"];
+const PARTS = [
+  "bulkEditForm",
+  "connectionDetails",
+  "hostLinkDialog",
+  "knownHosts",
+  "smartFolderForm",
+  "themeEditor",
+];
 
 export function localeSplit(root = process.cwd()) {
   const file = path.join(root, "src/ui/locales/en.json");

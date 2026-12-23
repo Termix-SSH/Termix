@@ -1,3 +1,4 @@
+import "@/i18n/parts/host-link-dialog";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
@@ -79,8 +80,8 @@ export function HostLinkDialog({
   }, [link]);
 
   async function copy() {
-    if (await copyToClipboard(link)) toast.success(t("hostLink.copied"));
-    else toast.error(t("hostLink.copyFailed"));
+    if (await copyToClipboard(link)) toast.success(t("hostLinkDialog.copied"));
+    else toast.error(t("hostLinkDialog.copyFailed"));
   }
 
   return (
@@ -94,31 +95,33 @@ export function HostLinkDialog({
       >
         <DialogHeader>
           <DialogTitle>
-            {t("hostLink.title", { name: host.name || host.ip })}
+            {t("hostLinkDialog.title", { name: host.name || host.ip })}
           </DialogTitle>
-          <DialogDescription>{t("hostLink.description")}</DialogDescription>
+          <DialogDescription>
+            {t("hostLinkDialog.description")}
+          </DialogDescription>
         </DialogHeader>
         {server && (
           <ButtonGroup
-            label={t("hostLink.opensIn")}
+            label={t("hostLinkDialog.opensIn")}
             value={kind}
             onChange={(next) => setKind(next as Kind)}
             items={[
-              { value: "web", label: t("hostLink.web") },
-              { value: "app", label: t("hostLink.app") },
+              { value: "web", label: t("hostLinkDialog.web") },
+              { value: "app", label: t("hostLinkDialog.app") },
             ]}
           />
         )}
         {image && (
           <img
             src={image}
-            alt={t("hostLink.qrAlt")}
+            alt={t("hostLinkDialog.qrAlt")}
             className="w-full max-w-side-list self-center rounded-control"
           />
         )}
         <Input
           readOnly
-          aria-label={t("hostLink.link")}
+          aria-label={t("hostLinkDialog.link")}
           value={link}
           onFocus={(event) => event.target.select()}
         />
@@ -128,7 +131,7 @@ export function HostLinkDialog({
           </Button>
           <Button type="button" variant="primary" onClick={() => void copy()}>
             <CopyIcon />
-            {t("hostLink.copy")}
+            {t("hostLinkDialog.copy")}
           </Button>
         </DialogFooter>
       </DialogContent>
