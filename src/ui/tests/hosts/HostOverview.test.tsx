@@ -68,7 +68,9 @@ vi.mock("@/lib/hosts-request-cache", () => ({
 vi.mock("@/hooks/use-permissions", () => ({
   usePermissions: () => ({ has: () => true }),
 }));
-vi.mock("@/hooks/use-action-slot", () => ({ useActionSlot: () => m.tiles }));
+vi.mock("@/hooks/use-action-slot", () => ({
+  useActionSlot: (slot: string) => (slot === "host-page.tiles" ? m.tiles : []),
+}));
 vi.mock("@/components/foreign/ForeignSlot", () => ({
   ForeignSlot: ({ of: Of }: { of: () => React.ReactNode }) => <Of />,
   ForeignInteractive: ({ children }: { children: React.ReactNode }) => children,

@@ -1,6 +1,6 @@
 import { createListeners } from "@/lib/listeners";
 
-export type Section = "inbox" | "channels" | "rules";
+export type Section = "inbox" | "channels" | "rules" | "maintenance";
 
 /** Lets an action open the tab on a given section. */
 export function createSectionRequests() {

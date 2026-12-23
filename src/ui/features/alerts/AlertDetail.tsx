@@ -66,6 +66,7 @@ export function AlertDetail({
             {timeAgo(item.createdAt, language)}
           </dd>
         </dl>
+        {item.muted && <p className="text-fg-dim">{t("inbox.muted")}</p>}
         {item.body &&
           (item.source === ANNOUNCEMENT_SOURCE ? (
             <Markdown text={item.body} className="text-normal" />

@@ -170,6 +170,9 @@ function fakeApi(overrides: Partial<Record<keyof AlertsApi, unknown>> = {}) {
         minSeverity: "warning",
         channelIds: [1],
         enabled: true,
+        repeatMinutes: 0,
+        repeatCount: 0,
+        escalateChannelId: null,
       },
     ]),
     categories: vi.fn(async () => [
@@ -301,6 +304,9 @@ describe("RulesView", () => {
         minSeverity: "critical",
         channelIds: [1],
         enabled: true,
+        repeatMinutes: 0,
+        repeatCount: 0,
+        escalateChannelId: null,
       }),
     );
   });
@@ -335,6 +341,9 @@ describe("RulesView", () => {
         minSeverity: "warning",
         channelIds: [1],
         enabled: true,
+        repeatMinutes: 0,
+        repeatCount: 0,
+        escalateChannelId: null,
       }),
     );
   });

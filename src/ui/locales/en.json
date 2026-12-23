@@ -7113,6 +7113,11 @@
             "label": "From address",
             "description": "The sender alerts come from.",
             "placeholder": "Termix <alerts@example.com>"
+          },
+          "publicUrl": {
+            "label": "Termix address",
+            "description": "Used for the mark as read link in messages. Empty uses the address a rule was saved from.",
+            "placeholder": "https://termix.example.com"
           }
         },
         "user": {
@@ -7133,7 +7138,8 @@
       "sections": {
         "channels": "Channels",
         "rules": "Rules",
-        "history": "History"
+        "history": "History",
+        "maintenance": "Maintenance"
       },
       "severity": {
         "info": "Info",
@@ -7166,7 +7172,8 @@
         "deleteConfirm": "Delete the alert {{title}}?",
         "clearReadConfirm": "Delete every read alert?",
         "search": "Search alerts",
-        "noMatches": "No alerts match your search."
+        "noMatches": "No alerts match your search.",
+        "muted": "Muted during maintenance"
       },
       "channels": {
         "intro": "Channels are where alerts can go outside Termix. Delivery rules pick which alerts use them.",
@@ -7238,7 +7245,20 @@
         "privateNetworkHint": "Only works for hosts an admin allows in the private endpoint list.",
         "off": "Off",
         "turnOff": "Turn off",
-        "turnOn": "Turn on"
+        "turnOn": "Turn on",
+        "quiet": "Quiet hours",
+        "quietHint": "Only critical alerts come through. The rest arrive as one summary after.",
+        "summary": "Summary",
+        "summaryHint": "One message with everything instead of one per alert.",
+        "summaries": {
+          "off": "Off",
+          "daily": "Daily",
+          "weekly": "Weekly"
+        },
+        "summaryDay": "Day",
+        "summaryTime": "Time",
+        "summaryUrgent": "Send critical alerts right away",
+        "summaryEmpty": "Send when there is nothing"
       },
       "rules": {
         "intro": "A delivery rule sends matching alerts to your channels. Alerts always stay in the inbox too.",
@@ -7263,7 +7283,18 @@
         "pickChannels": "pick channels",
         "sentenceSend": "Send",
         "sentenceAbout": "and higher alerts about",
-        "sentenceTo": "to"
+        "sentenceTo": "to",
+        "repeat": "Repeat until read",
+        "repeatHint": "Reading it or the trouble ending stops it.",
+        "repeatOff": "Off",
+        "everyMinutes_one": "Every {{count}} minute",
+        "everyMinutes_other": "Every {{count}} minutes",
+        "repeatCount": "Up to",
+        "times_one": "{{count}} time",
+        "times_other": "{{count}} times",
+        "escalate": "Then send to",
+        "escalateHint": "Used if it is still unread after the repeats.",
+        "escalateNone": "Nobody else"
       },
       "actions": {
         "cancel": "Cancel",
@@ -7313,6 +7344,46 @@
         "severity": "Severity",
         "time": "When",
         "more": "More"
+      },
+      "maintenance": {
+        "menu": "Mute alerts",
+        "title": "Mute alerts",
+        "titleFor": "Mute alerts for {{name}}",
+        "hint": "Nothing is sent while muted, for everyone. Alerts still show in History.",
+        "target": "Host or folder",
+        "folderTarget": "Folder {{folder}}",
+        "pickTarget": "Pick a host or folder",
+        "when": "When",
+        "whens": {
+          "1h": "For 1 hour",
+          "4h": "For 4 hours",
+          "until": "Until a time",
+          "repeat": "Every week"
+        },
+        "until": "Until",
+        "badTime": "Pick a time in the future and at least one day",
+        "reason": "Reason",
+        "reasonPlaceholder": "Updates, hardware swap",
+        "mute": "Mute",
+        "muted": "Alerts muted",
+        "mutedBy": "Muted until {{until}} by {{by}}",
+        "badge": "Muted",
+        "end": "End now",
+        "endConfirm": "End the mute for {{name}}?",
+        "add": "Mute",
+        "empty": "Nothing is muted",
+        "untilTime": "Until {{until}}",
+        "activeUntil": "Muted now, until {{until}}",
+        "by": "By",
+        "goneHost": "Removed host"
+      },
+      "schedule": {
+        "days": "Days",
+        "from": "From",
+        "to": "To",
+        "zone": "Time zone",
+        "everyDay": "Every day",
+        "window": "{{days}}, {{from}} to {{to}}"
       }
     },
     "host-metrics": {
@@ -7832,7 +7903,12 @@
           },
           "defaultMount": {
             "label": "Main mount"
-          }
+          },
+          "failedLoginGroup": "Alerts",
+          "failedLoginAlert": "Failed logins",
+          "failedLoginAlertDescription": "Alert when many logins fail. Needs access to the login log.",
+          "failedLoginCount": "How many",
+          "failedLoginMinutes": "Within minutes"
         }
       },
       "plugin": {

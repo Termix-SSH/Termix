@@ -4,38 +4,14 @@ import { ErrorLine, FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { PasswordInput } from "@/components/password-input";
-import { Switch } from "@/components/switch";
 import { Textarea } from "@/components/textarea";
 import {
   CREATABLE_CHANNEL_TYPES,
   type ChannelType,
 } from "../../../types/alerts/types.js";
 import { CHANNEL_FORMS } from "./channel-fields";
+import { DeliveryTimes, SwitchRow } from "./DeliveryTimes";
 import type { useChannelDraft } from "./use-channel-draft";
-
-function SwitchRow({
-  label,
-  hint,
-  checked,
-  onChange,
-}: {
-  label: string;
-  hint?: string;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-}) {
-  return (
-    <FormRow label={label} hint={hint}>
-      <span className="flex min-h-control items-center">
-        <Switch
-          checked={checked}
-          onCheckedChange={onChange}
-          aria-label={label}
-        />
-      </span>
-    </FormRow>
-  );
-}
 
 /** The fields of one channel. The caller pins Save under it. */
 export function ChannelForm({
@@ -149,6 +125,12 @@ export function ChannelForm({
           onChange={(checked) => set("allowPrivateNetwork", checked)}
         />
       )}
+      <DeliveryTimes
+        quiet={draft.quiet}
+        summary={draft.summary}
+        onQuiet={(quiet) => set("quiet", quiet)}
+        onSummary={(summary) => set("summary", summary)}
+      />
       <SwitchRow
         label={t("channels.enabled")}
         checked={draft.enabled}

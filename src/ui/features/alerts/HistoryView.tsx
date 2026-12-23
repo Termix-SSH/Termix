@@ -2,7 +2,7 @@ import { timeAgo } from "@/lib/format";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useTabs, useTranslation } from "@/app-api";
-import { BellIcon } from "@/components/icons";
+import { BellIcon, BellSlashIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { TableLayout } from "@/components/layouts/layouts";
@@ -158,6 +158,16 @@ export function HistoryView({
           >
             {item.title}
           </span>
+          {item.muted && (
+            <span
+              role="img"
+              aria-label={t("inbox.muted")}
+              title={t("inbox.muted")}
+              className="flex shrink-0 text-fg-dim"
+            >
+              <BellSlashIcon className="size-3" />
+            </span>
+          )}
         </span>
       ),
     },

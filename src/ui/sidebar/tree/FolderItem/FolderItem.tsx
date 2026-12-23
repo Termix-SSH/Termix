@@ -366,6 +366,7 @@ export function FolderItem({
               {!isGroup && (
                 <FolderActions
                   folder={folder}
+                  hosts={folderHosts}
                   smart={isSmart}
                   managed={!!managedBy}
                   onOpenAllSessions={onOpenAllSessions}

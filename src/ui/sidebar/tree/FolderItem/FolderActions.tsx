@@ -1,4 +1,5 @@
-import { type HostFolder } from "@/types/ui-types";
+import { type Host, type HostFolder } from "@/types/ui-types";
+import { useFolderMenuItems } from "@/sidebar/host-contributions";
 import { useTranslation } from "@/app-api";
 import {
   FileDirectoryOpenFillIcon,
@@ -26,8 +27,11 @@ export function FolderActions({
   onPersonalLogin,
   onManageFolder,
   onDeleteFolder,
+  hosts,
 }: {
   folder: HostFolder;
+  /** Every host in it, for what features add to the menu. */
+  hosts?: Host[];
   /** A saved filter: only opening, editing and deleting apply. */
   smart?: boolean;
   managed?: boolean;
@@ -39,6 +43,7 @@ export function FolderActions({
   onDeleteFolder: (folder: HostFolder) => void;
 }) {
   const { t } = useTranslation();
+  const extra = useFolderMenuItems();
   const actions: RowAction[] = [
     {
       id: "open-all",
@@ -73,6 +78,18 @@ export function FolderActions({
           }),
         ),
     });
+  if (!smart && hosts) {
+    const path = folder.path ?? folder.name;
+    for (const item of extra) {
+      if (!item.when({ path, hosts })) continue;
+      actions.push({
+        id: item.id,
+        label: t(item.titleKey),
+        icon: <item.icon />,
+        onSelect: () => item.run({ path }),
+      });
+    }
+  }
   if (!managed)
     actions.push(
       {

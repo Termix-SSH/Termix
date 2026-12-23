@@ -22,6 +22,9 @@ const EMPTY: RuleInput = {
   minSeverity: "warning",
   channelIds: [],
   enabled: true,
+  repeatMinutes: 0,
+  repeatCount: 0,
+  escalateChannelId: null,
 };
 
 function inputOf(rule: AlertRule): RuleInput {
@@ -31,6 +34,9 @@ function inputOf(rule: AlertRule): RuleInput {
     minSeverity: rule.minSeverity,
     channelIds: rule.channelIds,
     enabled: rule.enabled,
+    repeatMinutes: rule.repeatMinutes,
+    repeatCount: rule.repeatCount,
+    escalateChannelId: rule.escalateChannelId,
   };
 }
 
