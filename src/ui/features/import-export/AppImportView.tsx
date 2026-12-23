@@ -389,7 +389,7 @@ export function AppImportView({
           titleAs="h2"
           flush
         >
-          <List>
+          <List endLine={commands.length > 0}>
             {warnings.map((warning, index) => (
               <ListRow
                 key={`${warning.name}/${index}`}
@@ -400,7 +400,7 @@ export function AppImportView({
             ))}
           </List>
           {commands.length > 0 && (
-            <pre className="max-h-side-list min-w-0 overflow-auto whitespace-pre-wrap break-all line-t p-3 font-mono text-small text-fg-dim">
+            <pre className="max-h-side-list min-w-0 overflow-auto whitespace-pre-wrap break-all p-3 font-mono text-small text-fg-dim">
               {commands
                 .map((w) => `${w.name}\n    ${w.detail ?? ""}`)
                 .join("\n")}
