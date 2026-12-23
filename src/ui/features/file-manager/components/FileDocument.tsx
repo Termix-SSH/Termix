@@ -452,7 +452,11 @@ export function FileDocument({
       const editorPath = result.filePaths?.[0];
       if (result.canceled || !editorPath) return;
 
-      await bridge.setSetting("fileManager.externalEditorPath", editorPath);
+      const saved = await bridge.setSetting(
+        "fileManager.externalEditorPath",
+        editorPath,
+      );
+      if (!saved.success) throw new Error(saved.error);
       toast.success(t("fileManager.externalEditorSelected"));
     } catch (error: unknown) {
       const err = error as { message?: string };

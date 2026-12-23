@@ -138,6 +138,32 @@ describe("FileDocument in a desktop frame", () => {
     expect(props.onChooseExternalEditor).toBeUndefined();
   });
 
+  it("says when the app would not save the picked editor", async () => {
+    const setSetting = vi.fn(async () => ({
+      success: false,
+      error: "not picked",
+    }));
+    vi.stubGlobal("electronAPI", {
+      showOpenDialog: async () => ({
+        canceled: false,
+        filePaths: ["/usr/bin/editor"],
+      }),
+      setSetting,
+    });
+    await open();
+    const props = viewer as unknown as Record<string, () => Promise<void>>;
+    await act(() => props.onChooseExternalEditor());
+    expect(setSetting).toHaveBeenCalledWith(
+      "fileManager.externalEditorPath",
+      "/usr/bin/editor",
+    );
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith(
+      expect.stringContaining("not picked"),
+    );
+    vi.unstubAllGlobals();
+  });
+
   it("hides it in a browser", async () => {
     await open();
     const props = viewer as unknown as Record<string, unknown>;
