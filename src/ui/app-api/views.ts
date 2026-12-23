@@ -1,7 +1,7 @@
-import type { ShellApi, PluginTabRecord } from "./shell";
-import type { IconComponent, PluginHostRecord } from "./hosts";
-import type { TabHandle } from "./contributions";
-import type { DataShape, DataResult } from "./host-data";
+import type { ShellApi, PluginTabRecord } from "./shell.js";
+import type { IconComponent, PluginHostRecord } from "./hosts.js";
+import type { TabHandle } from "./contributions.js";
+import type { DataShape, DataResult } from "./host-data.js";
 import type { ComponentType } from "react";
 
 export interface DashboardCardProps {

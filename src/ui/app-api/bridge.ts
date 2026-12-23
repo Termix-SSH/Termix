@@ -1,13 +1,13 @@
-import type { PluginHostRecord, IconComponent } from "./hosts";
-import type { ShellController, TabsApi } from "./shell";
-import type { PluginApiClient } from "./app";
+import type { PluginHostRecord, IconComponent } from "./hosts.js";
+import type { ShellController, TabsApi } from "./shell.js";
+import type { PluginApiClient } from "./app.js";
 import type {
   SlotContribution,
   CompanionInfo,
   ExtensionContribution,
-} from "./views";
-import type { HostActionContribution } from "./contributions";
-import type { KeybindingRunContext } from "./palette-and-keys";
+} from "./views.js";
+import type { HostActionContribution } from "./contributions.js";
+import type { KeybindingRunContext } from "./palette-and-keys.js";
 import type { ComponentType } from "react";
 
 export type TranslateFn = (

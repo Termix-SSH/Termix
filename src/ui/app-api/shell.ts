@@ -1,4 +1,4 @@
-import type { PluginHostRecord, Disposer } from "./hosts";
+import type { PluginHostRecord, Disposer } from "./hosts.js";
 import type { ComponentType } from "react";
 
 /** An open tab as the shell holds it. `data` is the plugin's own payload. */

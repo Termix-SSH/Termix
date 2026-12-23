@@ -1,5 +1,5 @@
-import type { IconComponent, PluginHostRecord } from "./hosts";
-import type { PluginTabRecord, ShellApi } from "./shell";
+import type { IconComponent, PluginHostRecord } from "./hosts.js";
+import type { PluginTabRecord, ShellApi } from "./shell.js";
 import type { ComponentType, Ref } from "react";
 
 // ---------------------------------------------------------------------------

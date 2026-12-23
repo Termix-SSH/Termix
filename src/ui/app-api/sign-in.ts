@@ -1,4 +1,4 @@
-import type { IconComponent } from "./hosts";
+import type { IconComponent } from "./hosts.js";
 import type { ComponentType } from "react";
 
 export type OnboardingMode = "full" | "partial" | "rerun";

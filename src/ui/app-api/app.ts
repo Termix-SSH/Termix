@@ -1,4 +1,4 @@
-import type { Disposer, PluginHostRecord } from "./hosts";
+import type { Disposer, PluginHostRecord } from "./hosts.js";
 import type {
   RailItemContribution,
   PanelProps,
@@ -7,7 +7,7 @@ import type {
   TabOptions,
   HostEditorSectionContribution,
   HostActionContribution,
-} from "./contributions";
+} from "./contributions.js";
 import type {
   CompanionProps,
   CompanionOptions,
@@ -18,15 +18,15 @@ import type {
   ActionHandler,
   ActionSlotDefinition,
   SlotContribution,
-} from "./views";
+} from "./views.js";
 import type {
   PluginTabRecord,
   LayoutContribution,
   TabsApi,
   ConfirmRequest,
   DeepLinkEvent,
-} from "./shell";
-import type { HostProtocolContribution } from "./protocols";
+} from "./shell.js";
+import type { HostProtocolContribution } from "./protocols.js";
 import type {
   HostBadgeContribution,
   HostStatusIndicatorContribution,
@@ -35,21 +35,21 @@ import type {
   HostIconContribution,
   HostSectionContribution,
   HostTreeChildrenContribution,
-} from "./host-data";
+} from "./host-data.js";
 import type {
   PaletteEntryContribution,
   PaletteGroupContribution,
   KeybindingActionContribution,
   KeybindingDefaultContribution,
-} from "./palette-and-keys";
+} from "./palette-and-keys.js";
 import type {
   OnboardingStepContribution,
   SshAuthEditorContribution,
   LoginMethodContribution,
   SecondFactorContribution,
   SerialApi,
-} from "./sign-in";
-import type { TranslateFn } from "./bridge";
+} from "./sign-in.js";
+import type { TranslateFn } from "./bridge.js";
 import type { ComponentType } from "react";
 import type { PluginManifest } from "../../backend/plugins/sdk/manifest.js";
 

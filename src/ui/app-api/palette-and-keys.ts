@@ -1,6 +1,6 @@
-import type { IconComponent, PluginHostRecord } from "./hosts";
-import type { ShellApi, PluginTabRecord } from "./shell";
-import type { KeybindingAction, KeyCombo } from "./bridge";
+import type { IconComponent, PluginHostRecord } from "./hosts.js";
+import type { ShellApi, PluginTabRecord } from "./shell.js";
+import type { KeybindingAction, KeyCombo } from "./bridge.js";
 import type { ComponentType } from "react";
 
 export interface PaletteEntryContribution {

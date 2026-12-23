@@ -10,17 +10,17 @@ import {
   type CustomKeybinding,
   type KeybindingAction,
   type ActivityTargetInfo,
-} from "./bridge";
-import type { PluginHostRecord } from "./hosts";
-import type { ShellController, TabsApi } from "./shell";
-import type { KeybindingRunContext } from "./palette-and-keys";
-import type { PluginApiClient } from "./app";
+} from "./bridge.js";
+import type { PluginHostRecord } from "./hosts.js";
+import type { ShellController, TabsApi } from "./shell.js";
+import type { KeybindingRunContext } from "./palette-and-keys.js";
+import type { PluginApiClient } from "./app.js";
 import type {
   SlotContribution,
   CompanionInfo,
   ExtensionContribution,
-} from "./views";
-import type { HostActionContribution } from "./contributions";
+} from "./views.js";
+import type { HostActionContribution } from "./contributions.js";
 import type { ComponentType } from "react";
 
 /** The id of the plugin that registered the component being rendered. */

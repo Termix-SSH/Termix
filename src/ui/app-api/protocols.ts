@@ -1,4 +1,4 @@
-import type { IconComponent } from "./hosts";
+import type { IconComponent } from "./hosts.js";
 
 /** One more field a protocol asks for in Quick Connect, like an SMB share. */
 export interface QuickConnectField {

@@ -15,7 +15,7 @@
 
 export type { HostSshOptions } from "../../types/ssh-options.js";
 export type { PluginManifest } from "../../backend/plugins/sdk/manifest.js";
-export { HOST_PROTOCOL_SECRET_KEPT } from "./hosts";
+export { HOST_PROTOCOL_SECRET_KEPT } from "./hosts.js";
 export type {
   Disposer,
   IconComponent,
@@ -25,7 +25,7 @@ export type {
   HostProtocolAuthType,
   HostProtocolAuthSummary,
   HostProtocolAuthForm,
-} from "./hosts";
+} from "./hosts.js";
 export type {
   PluginTabRecord,
   OpenTabOptions,
@@ -38,7 +38,7 @@ export type {
   ShellTabState,
   ShellDockState,
   ShellController,
-} from "./shell";
+} from "./shell.js";
 export type {
   RailItemContribution,
   PanelProps,
@@ -50,12 +50,12 @@ export type {
   HostEditorSectionProps,
   HostEditorSectionContribution,
   HostActionContribution,
-} from "./contributions";
+} from "./contributions.js";
 export type {
   QuickConnectField,
   QuickConnectOptions,
   HostProtocolContribution,
-} from "./protocols";
+} from "./protocols.js";
 export type {
   DataTone,
   DataBadgeVariant,
@@ -70,7 +70,7 @@ export type {
   HostTreeChildrenContribution,
   HostSectionContribution,
   HostContextMenuItemContribution,
-} from "./host-data";
+} from "./host-data.js";
 export type {
   PaletteEntryContribution,
   PaletteRunContext,
@@ -80,7 +80,7 @@ export type {
   KeybindingRunContext,
   KeybindingActionContribution,
   KeybindingDefaultContribution,
-} from "./palette-and-keys";
+} from "./palette-and-keys.js";
 export type {
   DashboardCardProps,
   DashboardCardContribution,
@@ -94,7 +94,7 @@ export type {
   ActionHandler,
   ActionSlotDefinition,
   SlotContribution,
-} from "./views";
+} from "./views.js";
 export type {
   OnboardingMode,
   OnboardingSection,
@@ -107,7 +107,7 @@ export type {
   SecondFactorUIProps,
   SecondFactorContribution,
   SerialApi,
-} from "./sign-in";
+} from "./sign-in.js";
 export type {
   PluginApiClient,
   PluginWsTarget,
@@ -117,8 +117,8 @@ export type {
   TermixApp,
   FrontendActivate,
   FrontendModule,
-} from "./app";
-export { __setPluginHost } from "./bridge";
+} from "./app.js";
+export { __setPluginHost } from "./bridge.js";
 export type {
   TranslateFn,
   CurrentUser,
@@ -133,7 +133,7 @@ export type {
   PluginCoreApi,
   ActivityTargetInfo,
   HostStatusInfo,
-} from "./bridge";
+} from "./bridge.js";
 export {
   usePluginId,
   useTranslation,
@@ -167,5 +167,5 @@ export {
   getExtension,
   usePluginComponent,
   invokeAction,
-} from "./hooks";
-export { useConnectionRetry } from "./connection-retry";
+} from "./hooks.js";
+export { useConnectionRetry } from "./connection-retry.js";

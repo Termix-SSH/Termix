@@ -1,5 +1,5 @@
-import type { PluginHostRecord, IconComponent } from "./hosts";
-import type { ShellApi } from "./shell";
+import type { PluginHostRecord, IconComponent } from "./hosts.js";
+import type { ShellApi } from "./shell.js";
 import type { ComponentType } from "react";
 
 /** A problem shown as the host row's status dot. */
