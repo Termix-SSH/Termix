@@ -45,11 +45,12 @@ function Results({ history }: { history: BackupRun[] }) {
               dateStyle: "medium",
               timeStyle: "short",
             })}
-            detail={`${t(
+            // The outcome comes first: a phone cuts the end off.
+            detail={`${outcome(run)} | ${t(
               run.trigger === "schedule"
                 ? "serverBackup.scheduled"
                 : "serverBackup.byHand",
-            )} | ${outcome(run)}`}
+            )}`}
           />
         ))}
       </List>

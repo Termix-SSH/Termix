@@ -11953,12 +11953,12 @@
     "byHand": "By hand",
     "checked": "Made and checked",
     "copied": "Made, checked and copied to the bucket",
-    "copyFailed": "Made and checked, but the copy to the bucket failed",
+    "copyFailed": "Copy to the bucket failed",
     "problem": {
       "noSpace": "Not enough free space",
-      "damaged": "The backup could not be opened again, so it was deleted",
+      "damaged": "Did not open, so it was deleted",
       "notChecked": "Made, but it could not be checked",
-      "interrupted": "The server stopped while it was running",
+      "interrupted": "The server stopped",
       "busy": "Another backup was still running",
       "passphrase": "The saved passphrase could not be read. Set it again",
       "failed": "Failed. The server log says why"
