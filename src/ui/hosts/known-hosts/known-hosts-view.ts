@@ -10,11 +10,6 @@ export function addressOf(row: { address: string; port: number }): string {
   return `${host}:${row.port}`;
 }
 
-export function shortDate(value: string): string {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString();
-}
-
 /** Changed with no date sorts above never changed. */
 export function changedSortValue(row: KnownHostRow): string | null {
   return row.changedAt ?? (row.changedCount > 0 ? "0" : null);

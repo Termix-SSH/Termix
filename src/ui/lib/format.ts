@@ -54,3 +54,10 @@ export function timeAgo(
   if (abs < 86400) return format.format(Math.round(seconds / 3600), "hour");
   return format.format(Math.round(seconds / 86400), "day");
 }
+
+/** The day in the user's own format, or the text as it is when not a date. */
+export function shortDate(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString();
+}

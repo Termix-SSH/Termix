@@ -33,6 +33,7 @@ import { useConfirm } from "@/components/surface/surface-scope";
 import { Table, type TableColumn } from "@/components/table";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { copyToClipboard } from "@/lib/clipboard";
+import { shortDate } from "@/lib/format";
 import { saveFile } from "@/lib/save-file";
 import type { KnownHostImportPreview, KnownHostRow } from "@/types/known-hosts";
 import { KnownHostsImport } from "./KnownHostsImport";
@@ -41,7 +42,6 @@ import {
   changedSortValue,
   filterKnownHosts,
   MAX_FILE_BYTES,
-  shortDate,
   type KnownHostsFilter,
 } from "./known-hosts-view";
 
