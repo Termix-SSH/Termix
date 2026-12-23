@@ -197,17 +197,12 @@ export async function loadServerHost(
       // Prefer the sync identity. A numeric id belongs to whichever database
       // produced it, so on a sync server it names a different host than the
       // desktop app meant; syncId is the same string on both sides.
-      // allowMissingLogin is newer than the SDK types; older cores ignore it.
       a.resolvedHostData = (await c.ctx.ssh.resolveHost(a.id, {
         syncId: a.hostSyncId,
         allowMissingLogin: true,
-      } as { syncId?: string | null })) as unknown as
-        typeof a.resolvedHostData | null;
+      })) as typeof a.resolvedHostData | null;
 
-      if (
-        (a.resolvedHostData as { loginRequired?: boolean } | null)
-          ?.loginRequired === true
-      ) {
+      if (a.resolvedHostData?.loginRequired === true) {
         c.ws.send(
           JSON.stringify({
             type: "error",

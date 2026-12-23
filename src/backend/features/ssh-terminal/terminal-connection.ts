@@ -3,8 +3,6 @@ import type { WebSocket } from "ws";
 import type { Client as SSHClientType, ClientChannel } from "ssh2";
 import type {
   HostSshOptions,
-  PluginContext,
-  PluginSshHost,
   PluginSshPrepared,
   PluginSshPromptChannel,
   PluginWebSocketConnection,
@@ -22,6 +20,8 @@ import type { ZmodemGate } from "./zmodem.js";
 import type { X11Display } from "../shared/x11.js";
 import type { SSHAuthManager } from "./keyboard-prompt.js";
 import type { TunnelSettings } from "./cloudflare-tunnel.js";
+import type { FeatureContext } from "../types.js";
+import type { SshConnectHost } from "../../hosts/connect/types.js";
 
 export interface ConnectToHostData {
   cols: number;
@@ -82,7 +82,7 @@ export interface TOTPResponseData {
 }
 
 export interface TerminalSocketDeps {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   log: TerminalLogger;
   sessionManager: TerminalSessionManager;
   /** The optional tmux.sessions service, as the acting user. */
@@ -109,7 +109,7 @@ export type TerminalShared = Pick<
 /** Everything one terminal socket keeps while it is open. */
 export interface TerminalConnection {
   deps: TerminalSocketDeps;
-  ctx: PluginContext;
+  ctx: FeatureContext;
   sshLogger: TerminalLogger;
   authLogger: TerminalLogger;
   sessionManager: TerminalSessionManager;
@@ -185,7 +185,7 @@ export interface ConnectAttempt {
   authRetries: number;
   isAuthRetrying: boolean;
   prepared: PluginSshPrepared | null;
-  connectTarget: PluginSshHost | null;
+  connectTarget: SshConnectHost | null;
   clearOnlineStatus: (() => void) | null;
   resolvedHostData:
     | (Record<string, unknown> & {
@@ -239,7 +239,7 @@ export interface ConnectAttempt {
   proxyChain: unknown[];
   viaProxy: boolean;
   jumpHostPrompt: PluginSshPromptChannel;
-  transport: Awaited<ReturnType<PluginContext["ssh"]["openTransport"]>>;
+  transport: Awaited<ReturnType<FeatureContext["ssh"]["openTransport"]>>;
   dropTransport: () => void;
   viaType: string;
   hostDisplayName: string;

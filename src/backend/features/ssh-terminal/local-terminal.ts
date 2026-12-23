@@ -1,6 +1,5 @@
 import { hostname } from "node:os";
 import type {
-  PluginContext,
   PluginLocalPty,
   PluginWebSocketConnection,
 } from "../../plugins/sdk/backend.js";
@@ -9,6 +8,7 @@ import {
   setRecording,
   type TerminalRecorder,
 } from "../session-recording/terminal.js";
+import type { FeatureContext } from "../types.js";
 
 interface Socket {
   readyState: number;
@@ -35,7 +35,7 @@ function clampSize(value: unknown, min: number, max: number, fallback: number) {
  * Server sends: {type:"started",shell}, {type:"data",data}, {type:"exit",exitCode},
  * {type:"error",message,code?}, {type:"recording",active,required,cutShort?}
  */
-export function createLocalTerminalSocket(ctx: PluginContext) {
+export function createLocalTerminalSocket(ctx: FeatureContext) {
   const sockets = new Set<Socket>();
 
   async function handleConnection(

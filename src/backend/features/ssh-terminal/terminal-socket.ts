@@ -102,28 +102,7 @@ export function createTerminalSocket(deps: TerminalSocketDeps) {
       return;
     }
     c.userId = c.connection.userId;
-    c.asSessionOwner = async (run: () => Promise<void>) => {
-      let entered = false;
-      try {
-        await c.ctx.asUser(c.userId, () => {
-          entered = true;
-          return run();
-        });
-      } catch (error) {
-        // Older cores require the impersonation grant even for the same user.
-        if (
-          entered ||
-          !error ||
-          typeof error !== "object" ||
-          !("code" in error) ||
-          error.code !== "EPLUGINCAP" ||
-          (await c.ctx.currentActor()) !== c.userId
-        ) {
-          throw error;
-        }
-        await run();
-      }
-    };
+    c.asSessionOwner = (run) => c.ctx.asUser(c.userId, run);
 
     if (!c.connection.isDataUnlocked()) {
       c.ws.send(

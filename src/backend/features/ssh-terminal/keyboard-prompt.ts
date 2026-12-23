@@ -12,10 +12,10 @@ import type {
   PluginBrowserSignInRound,
   PluginKeyboardInteractiveDecision,
   PluginKeyboardInteractivePrompt,
-  PluginSsh,
-  PluginSshHost,
 } from "../../plugins/sdk/backend.js";
 import type { TerminalLogger } from "./helpers.js";
+import type { FeatureSsh } from "../ssh.js";
+import type { SshConnectHost } from "../../hosts/connect/types.js";
 
 type KeyboardInteractivePrompt = PluginKeyboardInteractivePrompt;
 
@@ -46,7 +46,7 @@ interface HostFlags {
 }
 
 interface AuthContext {
-  ssh: Pick<PluginSsh, "classifyKeyboardInteractive">;
+  ssh: Pick<FeatureSsh, "classifyKeyboardInteractive">;
   log: TerminalLogger;
   userId: string;
   ws: WebSocket;
@@ -91,7 +91,7 @@ export class SSHAuthManager {
       username: resolvedCredentials.username,
       password: resolvedCredentials.password,
       authType: resolvedCredentials.authType,
-    } as PluginSshHost;
+    } as SshConnectHost;
 
     // A handler in a plugin process answers with a Promise.
     return Promise.resolve(
@@ -109,7 +109,7 @@ export class SSHAuthManager {
     decision: PluginKeyboardInteractiveDecision,
     prompts: KeyboardInteractivePrompt[],
     finish: (responses: string[]) => void,
-    host: PluginSshHost,
+    host: SshConnectHost,
   ): void {
     switch (decision.kind) {
       case "auto":

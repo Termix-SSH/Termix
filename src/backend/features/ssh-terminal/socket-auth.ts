@@ -376,7 +376,7 @@ export async function fillSavedPassword(
   const host = (await c.ctx.ssh
     .resolveHost(session.hostId, {
       syncId: session.hostSyncId ?? null,
-    } as { syncId?: string | null })
+    })
     .catch(() => null)) as {
     password?: unknown;
     sudoPassword?: unknown;

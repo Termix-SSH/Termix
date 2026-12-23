@@ -1,14 +1,14 @@
 import express, { type Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type { TerminalLogger } from "./helpers.js";
 import type { HistoryRepository } from "./history-repository.js";
 import { registerHistoryRoutes } from "./routes-history.js";
 import { registerSettingsRoutes } from "./routes-settings.js";
 import { registerUploadRoutes } from "./routes-uploads.js";
 import type { TerminalSessionManager } from "./session-manager.js";
+import type { FeatureContext } from "../types.js";
 
 export interface TerminalRouteDeps {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   log: TerminalLogger;
   sessionManager: TerminalSessionManager;
   history: HistoryRepository;

@@ -1,10 +1,8 @@
-import type {
-  PluginContext,
-  PluginOperationContext,
-} from "../../plugins/sdk/backend.js";
+import type { PluginOperationContext } from "../../plugins/sdk/backend.js";
 import type { createHistoryRepository } from "./history-repository.js";
 import type { AgentSessions } from "./agent-sessions.js";
 import type { LiveSessionRow } from "./live-list.js";
+import type { FeatureContext } from "../types.js";
 
 type History = ReturnType<typeof createHistoryRepository>;
 
@@ -18,7 +16,7 @@ const MAX_COMMAND_OUTPUT = 64 * 1024;
 
 /** Terminal actions that need no open terminal. */
 export function registerOperations(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   history: History,
   listSessions: (userId: string) => LiveSessionRow[] = () => [],
   agent?: AgentSessions,

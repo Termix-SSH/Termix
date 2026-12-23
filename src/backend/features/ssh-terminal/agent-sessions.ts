@@ -1,11 +1,11 @@
 import { StringDecoder } from "node:string_decoder";
 import type { Client, ClientChannel } from "ssh2";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { RecordingRequiredError } from "../session-recording/policy.js";
 import type {
   TerminalSession,
   TerminalSessionManager,
 } from "./session-manager.js";
+import type { FeatureContext } from "../types.js";
 
 const COLS = 120;
 const ROWS = 32;
@@ -37,7 +37,7 @@ function openShell(client: Client): Promise<ClientChannel> {
  * tab to watch it or take over.
  */
 export function createAgentSessions(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   manager: () => TerminalSessionManager,
 ) {
   const owned = (sessionId: string | undefined, hostId: number) => {
@@ -56,7 +56,7 @@ export function createAgentSessions(
     async open(hostId: number): Promise<string> {
       const userId = ctx.currentActor();
       if (!userId) throw new Error("This needs a user");
-      const connection = await ctx.ssh.connect<Client>(hostId, {
+      const connection = await ctx.ssh.connect(hostId, {
         purpose: "terminal",
         profile: "terminal",
       });

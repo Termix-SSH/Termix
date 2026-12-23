@@ -1,9 +1,9 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type {
   TerminalSession,
   TerminalSessionManager,
 } from "./session-manager.js";
 import type { LiveSessionInfo, LiveSessionsV1 } from "./services.js";
+import type { FeatureContext } from "../types.js";
 
 function toInfo(session: TerminalSession): LiveSessionInfo {
   return {
@@ -25,7 +25,7 @@ function toInfo(session: TerminalSession): LiveSessionInfo {
 
 /** sessions.live as the "ssh" provider. */
 export function createLiveSessions(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   sessionManager: TerminalSessionManager,
   timeoutMinutes: () => number,
 ): LiveSessionsV1 {

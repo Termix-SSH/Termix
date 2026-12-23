@@ -8,8 +8,9 @@ import ssh2Pkg, {
   type SignCallback,
   type SigningRequestOptions,
 } from "ssh2";
-import type { HostIpFamily, PluginLogger } from "../../plugins/sdk/backend.js";
+import type { HostIpFamily } from "../../plugins/sdk/backend.js";
 import { escapeSingleQuoted } from "../../../types/shell-quote.js";
+import type { FeatureLog } from "../types.js";
 
 const { AgentProtocol, BaseAgent } = ssh2Pkg;
 
@@ -41,7 +42,7 @@ function withMeta(message: string, meta?: Record<string, unknown>): string {
   }
 }
 
-export function createTerminalLogger(log: PluginLogger): TerminalLogger {
+export function createTerminalLogger(log: FeatureLog): TerminalLogger {
   return {
     info: (message, meta) => log.info(withMeta(message, meta)),
     success: (message, meta) => log.info(withMeta(message, meta)),

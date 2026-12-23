@@ -1,19 +1,13 @@
 import { and, desc, eq, sql } from "drizzle-orm";
-import type { PluginDatabase } from "../../plugins/sdk/backend.js";
+import type { FeatureDatabase, FeatureTable } from "../types.js";
+import type { CommandHistoryRow } from "./tables.js";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-// The table comes from ctx.db.define, which the SDK hands back untyped, and
-// the drizzle handle is the server's own. Typed at this module's edge instead.
-type Table = any;
-type Drizzle = any;
-/* eslint-enable @typescript-eslint/no-explicit-any */
+type Table = FeatureTable<CommandHistoryRow>;
 
 export type HistoryRepository = ReturnType<typeof createHistoryRepository>;
 
 /** Command history storage. Writes are followed by persist(), reads are not. */
-export function createHistoryRepository(db: PluginDatabase, table: Table) {
-  const client = () => db.client<Drizzle>();
-
+export function createHistoryRepository(db: FeatureDatabase, table: Table) {
   return {
     async create(
       userId: string,
@@ -21,8 +15,8 @@ export function createHistoryRepository(db: PluginDatabase, table: Table) {
       command: string,
       executedAt = new Date().toISOString(),
     ): Promise<void> {
-      const drizzle = await client();
-      await drizzle
+      await db
+        .client()
         .insert(table)
         .values({ userId, hostId, command, executedAt });
       await db.persist();
@@ -33,8 +27,8 @@ export function createHistoryRepository(db: PluginDatabase, table: Table) {
       hostId: number,
       limit = 500,
     ): Promise<string[]> {
-      const drizzle = await client();
-      const rows = await drizzle
+      const rows = await db
+        .client()
         .select({
           command: table.command,
           maxExecutedAt: sql<number>`MAX(${table.executedAt})`,
@@ -44,7 +38,7 @@ export function createHistoryRepository(db: PluginDatabase, table: Table) {
         .groupBy(table.command)
         .orderBy(desc(sql`MAX(${table.executedAt})`))
         .limit(limit);
-      return rows.map((row: { command: string }) => row.command);
+      return rows.map((row) => row.command);
     },
 
     async listCommandsForHost(
@@ -52,14 +46,14 @@ export function createHistoryRepository(db: PluginDatabase, table: Table) {
       hostId: number,
       limit = 200,
     ): Promise<Array<{ command: string; executedAt: string }>> {
-      const drizzle = await client();
-      const rows = await drizzle
+      const rows = await db
+        .client()
         .select({ command: table.command, executedAt: table.executedAt })
         .from(table)
         .where(and(eq(table.userId, userId), eq(table.hostId, hostId)))
         .orderBy(desc(table.executedAt))
         .limit(limit);
-      return rows as Array<{ command: string; executedAt: string }>;
+      return rows;
     },
 
     async deleteCommandForHost(
@@ -67,8 +61,8 @@ export function createHistoryRepository(db: PluginDatabase, table: Table) {
       hostId: number,
       command: string,
     ): Promise<void> {
-      const drizzle = await client();
-      await drizzle
+      await db
+        .client()
         .delete(table)
         .where(
           and(
@@ -81,8 +75,8 @@ export function createHistoryRepository(db: PluginDatabase, table: Table) {
     },
 
     async deleteByUserAndHost(userId: string, hostId: number): Promise<void> {
-      const drizzle = await client();
-      await drizzle
+      await db
+        .client()
         .delete(table)
         .where(and(eq(table.userId, userId), eq(table.hostId, hostId)));
       await db.persist();
