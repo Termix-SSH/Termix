@@ -1046,8 +1046,7 @@ export interface PluginWebSockets {
   ) => void;
   /**
    * Hands the raw upgrade to the plugin, for a library that insists on owning
-   * its own WebSocket server (guacamole-lite attaches this way). Auth and the
-   * actor still run first.
+   * its own WebSocket server. Auth and the actor still run first.
    */
   upgrade: (
     path: string,
@@ -3153,8 +3152,8 @@ export type PluginHostProtocol = string;
 
 /**
  * What a plugin needs to hand a host's protocol login to something core
- * does not run (guacd): the address and the plaintext credentials the acting
- * user is allowed to use. A shared recipient gets the owner's shared
+ * does not run: the address and the plaintext credentials the acting user is
+ * allowed to use. A shared recipient gets the owner's shared
  * snapshot or their own override, never the owner's raw secret.
  */
 export interface PluginProtocolTarget {
