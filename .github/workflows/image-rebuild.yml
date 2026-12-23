@@ -1,0 +1,350 @@
+name: Rebuild image
+
+# Every Monday: when a released Docker image has Debian, Node or nginx security
+# fixes it could have, its tag is built again with newer base images and
+# packages, tested, and published over the same version as -r2, -r3 and so on.
+# Termix's own code and version never change, and nothing here can start a
+# release: no job can write to the repository. Scheduled workflows run from
+# main. A push to a dev branch that changes this is a test run: it builds and
+# tests and pushes nothing.
+
+on:
+  schedule:
+    - cron: "0 14 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "Build and test, push nothing"
+        required: false
+        default: true
+        type: boolean
+      force:
+        description: "Build even when there is nothing to fix"
+        required: false
+        default: false
+        type: boolean
+      version:
+        description: "Only this version (default: every maintained one)"
+        required: false
+        default: ""
+        type: string
+  push:
+    branches: ["dev-*"]
+    paths:
+      - ".github/workflows/image-rebuild.yml"
+      - "scripts/image-rebuild.mjs"
+
+permissions: {}
+
+concurrency:
+  group: image-rebuild-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DRY_RUN: ${{ github.ref != 'refs/heads/main' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.dry-run) }}
+  FORCE: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.force) }}
+
+jobs:
+  targets:
+    name: Versions to check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      versions: ${{ steps.targets.outputs.versions }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Pick versions
+        id: targets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_INPUT: ${{ inputs.version }}
+        run: node scripts/image-rebuild.mjs targets
+
+  test:
+    name: Check ${{ matrix.version }}
+    needs: targets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.targets.outputs.versions) }}
+    env:
+      VERSION: ${{ matrix.version }}
+      NODE_OPTIONS: "--max-old-space-size=4096"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Checkout the released source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/v${{ matrix.version }}
+          path: source
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Find the published image
+        id: current
+        run: |
+          node scripts/image-rebuild.mjs current "$VERSION"
+
+      - name: Pull it
+        env:
+          IMAGE: ${{ steps.current.outputs.image }}
+        run: docker pull -q "$IMAGE"
+
+      - name: Scan the published image
+        id: scan
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: ${{ steps.current.outputs.image }}
+          only-fixed: true
+          fail-build: false
+          output-format: json
+
+      - name: Anything to fix?
+        id: decide
+        env:
+          REPORT: ${{ steps.scan.outputs.json }}
+          IMAGE: ${{ steps.current.outputs.image }}
+        run: node scripts/image-rebuild.mjs decide "$REPORT" "$IMAGE" "$RUNNER_TEMP/plan.json"
+
+      - name: Set up Docker Buildx
+        if: ${{ steps.decide.outputs.needed == 'true' || env.FORCE == 'true' }}
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build with newer bases and packages
+        id: build
+        if: ${{ steps.decide.outputs.needed == 'true' || env.FORCE == 'true' }}
+        env:
+          REBUILD: ${{ steps.current.outputs.rebuild }}
+        run: |
+          node scripts/image-rebuild.mjs prepare source "$RUNNER_TEMP/plan.json" "$VERSION" "$REBUILD"
+          node scripts/image-rebuild.mjs build source "$RUNNER_TEMP/plan.json"
+
+      - name: Scan the rebuilt image
+        if: ${{ steps.decide.outputs.needed == 'true' || env.FORCE == 'true' }}
+        id: rescan
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: ${{ steps.build.outputs.image }}
+          only-fixed: true
+          fail-build: false
+          output-format: json
+
+      - name: Did it fix something?
+        if: ${{ steps.decide.outputs.needed == 'true' || env.FORCE == 'true' }}
+        id: compare
+        env:
+          REPORT: ${{ steps.rescan.outputs.json }}
+          IMAGE: ${{ steps.current.outputs.image }}
+        run: node scripts/image-rebuild.mjs compare "$REPORT" "$IMAGE" "$RUNNER_TEMP/plan.json"
+
+      # The published image makes a user and a host, the rebuilt one takes over
+      # its data. Also fails when the image grew.
+      - name: Image smoke and upgrade check
+        if: ${{ steps.compare.outputs.improved == 'true' || env.FORCE == 'true' }}
+        env:
+          IMAGE: ${{ steps.current.outputs.image }}
+        run: |
+          for built in $(jq -r '.variants[].local' "$RUNNER_TEMP/plan.json"); do
+            node scripts/image-rebuild.mjs verify "$IMAGE" "$built"
+          done
+
+      # Lines before 27.1 measured plugin dev builds, not the image.
+      - name: Look for image budgets
+        if: ${{ steps.compare.outputs.improved == 'true' || env.FORCE == 'true' }}
+        id: budgets
+        run: |
+          if [ -f source/scripts/budgets/server.mjs ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install the released source for the budgets
+        if: ${{ steps.budgets.outputs.found == 'true' }}
+        working-directory: source
+        run: |
+          npm run ci:install
+          npx playwright install --with-deps chromium
+
+      - name: Budgets
+        if: ${{ steps.budgets.outputs.found == 'true' }}
+        working-directory: source
+        env:
+          BUILT: ${{ steps.build.outputs.image }}
+        run: |
+          docker tag "$BUILT" termix-budget
+          docker network create budget
+          docker run -d --name target --network budget \
+            debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 \
+            sh -ec 'apt-get update && apt-get install -y --no-install-recommends openssh-server && useradd -m -s /bin/sh bench && echo bench:fixture-pass | chpasswd && mkdir -p /run/sshd && exec /usr/sbin/sshd -D -e -o PerSourcePenalties=no -o MaxStartups=128'
+          timeout 120 sh -c 'until docker exec target test -s /run/sshd.pid; do sleep 1; done'
+          docker create --name termix --network budget -p 127.0.0.1:8080:8080 \
+            -e ENABLE_TELEMETRY=false termix-budget
+          node --input-type=module -e '
+            import { measureStart } from "./scripts/budgets/server.mjs";
+            console.log(await measureStart("termix", "http://localhost:8080"));
+          ' > fresh-start-ms
+          node scripts/budgets/seed.mjs --target "$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' target)"
+          node scripts/budgets/measure.mjs \
+            --url http://localhost:8080 \
+            --user budget --pass budget-pass-123 \
+            --container termix --image termix-budget \
+            --server-budget --fresh-start-ms "$(cat fresh-start-ms)" --out budget-result.json
+          node scripts/budgets/check.mjs budget-result.json
+
+      # A real run builds arm64 when it publishes, a test run does it here.
+      - name: Set up QEMU
+        if: ${{ env.DRY_RUN == 'true' && (steps.decide.outputs.needed == 'true' || env.FORCE == 'true') }}
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          platforms: linux/arm64
+
+      - name: Build for arm64
+        if: ${{ env.DRY_RUN == 'true' && (steps.decide.outputs.needed == 'true' || env.FORCE == 'true') }}
+        run: node scripts/image-rebuild.mjs build-arm source "$RUNNER_TEMP/plan.json"
+
+      - name: Hand the plan to publishing
+        if: ${{ env.DRY_RUN == 'false' && steps.compare.outputs.improved == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plan-${{ matrix.version }}
+          path: ${{ runner.temp }}/plan.json
+          retention-days: 7
+
+  gather:
+    name: What to publish
+    needs: test
+    # A version that failed its checks does not hold back the others.
+    if: ${{ !cancelled() && needs.test.result != 'skipped' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: {}
+    outputs:
+      versions: ${{ steps.list.outputs.versions }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: plan-*
+          path: plans
+
+      - name: List versions
+        id: list
+        run: |
+          versions=$(find plans -name plan.json -exec jq -r .version {} + 2>/dev/null | jq -Rnc '[inputs]')
+          echo "versions=${versions:-[]}" >> "$GITHUB_OUTPUT"
+
+  publish:
+    name: Publish ${{ matrix.version }}
+    needs: gather
+    if: ${{ !cancelled() && needs.gather.outputs.versions != '[]' && needs.gather.outputs.versions != '' && github.ref == 'refs/heads/main' }}
+    runs-on: blacksmith-8vcpu-ubuntu-2404
+    # Holds the registry tokens. No reviewer, so a fix does not wait for one.
+    environment: build
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        version: ${{ fromJSON(needs.gather.outputs.versions) }}
+    env:
+      VERSION: ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Checkout the released source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/v${{ matrix.version }}
+          path: source
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plan-${{ matrix.version }}
+          path: ${{ runner.temp }}
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          platforms: linux/amd64,linux/arm64
+
+      - name: Setup Docker Buildx
+        uses: useblacksmith/setup-docker-builder@9657a6e02ca6445e6d6ce5ffaf370f4828dea50d # v2.4.0
+        with:
+          cache-key: termix-ssh/termix
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Login to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: lukegus
+          password: ${{ secrets.GHCR_LUKEGUS_TOKEN }}
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: bugattiguy527
+          password: ${{ secrets.DOCKERHUB_BUGATTIGUY527_TOKEN }}
+
+      - name: Build and push what was tested
+        run: |
+          node scripts/image-rebuild.mjs apply source "$RUNNER_TEMP/plan.json"
+          for i in $(jq -r '.variants | keys[]' "$RUNNER_TEMP/plan.json"); do
+            node scripts/image-rebuild.mjs push source "$RUNNER_TEMP/plan.json" "$i"
+          done
+
+      # The main repository goes last, since the next run reads it to see what
+      # is published.
+      - name: Tag and sign
+        run: |
+          node scripts/image-rebuild.mjs tags "$RUNNER_TEMP/plan.json" ghcr.io/lukegus/termix
+          node scripts/image-rebuild.mjs tags "$RUNNER_TEMP/plan.json" docker.io/bugattiguy527/termix
+
+      - name: Login to Docker Hub as termixssh
+        id: termix_hub
+        env:
+          TOKEN: ${{ secrets.DOCKERHUB_TERMIXSSH_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "DOCKERHUB_TERMIXSSH_TOKEN is not set, skipping docker.io/termixssh"
+            exit 0
+          fi
+          echo "$TOKEN" | docker login docker.io --username termixssh --password-stdin
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Tag and sign docker.io/termixssh
+        if: ${{ steps.termix_hub.outputs.ready == 'true' }}
+        run: node scripts/image-rebuild.mjs tags "$RUNNER_TEMP/plan.json" docker.io/termixssh/termix
+
+      - name: Tag and sign ghcr.io/termix-ssh
+        run: node scripts/image-rebuild.mjs tags "$RUNNER_TEMP/plan.json" ghcr.io/termix-ssh/termix

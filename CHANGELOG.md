@@ -82,6 +82,7 @@
 - Password rules in Settings under Login: the shortest password allowed, and an optional check that refuses passwords known from data leaks. Only the first 5 characters of a hash leave the server, and the check is off until you turn it on
 - Password reset codes go to the account's email address when SMTP is set up. Without it they stay in the server log. The reset says first when it has to delete saved data
 - Sign in history: time, address, device, method and failed tries, for yourself in Settings under Account and for admins on the user's page
+- The Docker image is rebuilt and published again under the same version when Debian, Node or nginx get security fixes
 
 ### Changed
 
