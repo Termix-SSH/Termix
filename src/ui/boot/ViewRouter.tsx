@@ -8,6 +8,7 @@ import { getCurrentToken, getUserInfo, logoutUser } from "@/api/auth-api";
 import { IdleSignOut } from "@/auth/IdleSignOut";
 import { LoadingState } from "@/components/loading-state";
 import { Pane } from "@/components/pane";
+import { Toaster } from "@/components/sonner";
 import { Spinner } from "@/components/spinner";
 import { ReportLink } from "@/diagnostics/ReportLink";
 import { UiPreferencesProvider } from "@/contexts/UiPreferencesContext";
@@ -149,6 +150,7 @@ function FullscreenAppGate({ renderApp }: { renderApp: () => ReactNode }) {
     <ServerStatusProvider isAuthenticated>
       <StandaloneFrameState />
       <FullscreenApp />
+      <Toaster />
       <IdleSignOut
         onSignOut={() =>
           void logoutUser()
@@ -200,6 +202,7 @@ function GuestView({ view }: { view: string }) {
           them with FrameStateSync. */}
       <ForeignViewHost />
       <DataWatchHost />
+      <Toaster />
     </>
   );
 }
