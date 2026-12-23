@@ -100,6 +100,11 @@
 - Overview and the System card show how many updates wait on a Linux host, how many are for security and if it needs a restart. The check runs every few hours and never refreshes the package lists
 - The View menu on the Hosts page can show only hosts with updates waiting or only hosts that need a restart
 - Health checks can watch the space or inodes of a disk and warn or fail at a percent you set
+- Shell integration, a new choice in a host's terminal settings and in the host defaults: Set up when connecting marks each command beside the terminal with its exit code and run time, in bash, zsh, fish and PowerShell. It lasts for that session and saves nothing on the server. It starts Off, and shells that already mark their commands just work
+- Go to the previous or next command with Ctrl+Shift+Up and Down (Cmd+Up and Down on a Mac), copy the last output from the terminal tools, or click a mark to copy or select what that command printed
+- With shell integration on, Files and Duplicate tab open in the folder the terminal is in
+- A watch rule for when a command ends: pick a shortest run time and get told, with the exit code, while the terminal is not in front
+- Programs in a terminal can send you a notification while its tab is not in front. It is plain text under the host's name, and Messages from programs in the host's terminal settings turns it off
 
 ### Changed
 

@@ -87,6 +87,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 ## Features
 
 - SSH terminal with split screen, snippets, macros, history and typing to many hosts at once
+- Marks for each command with its exit code, and a notification when a long one ends
 - File manager over SFTP, FTP, WebDAV and SMB, with an editor
 - Remote desktop over RDP, VNC, RustDesk, Moonlight and Telnet right in the browser
 - Web pages of your hosts, like a router, NAS or iDRAC, in a tab through SSH
