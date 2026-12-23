@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import HexView from "@/features/file-manager/components/HexView";
 
@@ -60,6 +66,33 @@ describe("HexView", () => {
     fireEvent.click(screen.getByText("fileManager.hex.go"));
     expect(await screen.findByText("13fffff00")).toBeTruthy();
     expect(get.mock.calls.length).toBeLessThan(6);
+  });
+
+  it("stays at the same offset when the view gets narrow", async () => {
+    let resized = () => {};
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(run: () => void) {
+          resized = run;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    render(<HexView sessionId="s" path="/disk.img" />);
+    await screen.findByText("000000000");
+    fireEvent.change(screen.getByLabelText("fileManager.hex.offset"), {
+      target: { value: "0x13fffff00" },
+    });
+    fireEvent.click(screen.getByText("fileManager.hex.go"));
+    await screen.findByText("13fffff00");
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(400);
+    act(() => resized());
+    // Eight bytes a row now, with the same first byte on top.
+    expect(await screen.findByText("13ffffed0")).toBeTruthy();
+    expect(screen.queryByText("09fffff68")).toBeNull();
+    vi.unstubAllGlobals();
   });
 
   it("finds bytes and shows where", async () => {

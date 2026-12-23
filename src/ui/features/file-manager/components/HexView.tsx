@@ -92,6 +92,15 @@ export default function HexView({
     [maxTop, squeezed],
   );
 
+  // A narrower view holds fewer bytes a row: stay at the same offset.
+  const laidOut = useRef(perRow);
+  useLayoutEffect(() => {
+    const before = laidOut.current;
+    if (before === perRow) return;
+    laidOut.current = perRow;
+    showRow(Math.floor((top.current * before) / perRow));
+  }, [perRow, showRow]);
+
   const ready = size !== null;
   useLayoutEffect(() => {
     const element = box.current;
