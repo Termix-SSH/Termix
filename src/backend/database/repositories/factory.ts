@@ -23,6 +23,7 @@ import { PluginRepository } from "./plugin-repository.js";
 import { PluginStorageRepository } from "./plugin-storage-repository.js";
 import { PluginSettingsRepository } from "./plugin-settings-repository.js";
 import { HostDefaultsRepository } from "./host-defaults-repository.js";
+import { CredentialChangeRepository } from "./credential-change-repository.js";
 import { HostSourceRepository } from "./host-source-repository.js";
 import { HostUsageRepository } from "./host-usage-repository.js";
 import { SmartFolderRepository } from "./smart-folder-repository.js";
@@ -309,6 +310,13 @@ export function createCurrentSavedScheduleRepository(): SavedScheduleRepository 
   return new SavedScheduleRepository(
     createCurrentRepositoryContext(),
     createCurrentRepositoryLazyWriteHook("saved_schedule_repository_write"),
+  );
+}
+
+export function createCurrentCredentialChangeRepository(): CredentialChangeRepository {
+  return new CredentialChangeRepository(
+    createCurrentRepositoryContext(),
+    createCurrentRepositoryWriteHook("credential_change_repository_write"),
   );
 }
 

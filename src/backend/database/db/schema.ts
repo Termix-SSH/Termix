@@ -1239,6 +1239,66 @@ export const folderAccess = sqliteTable(
 // --- trash ---
 
 /**
+ * A password or key being changed on many hosts. Both logins stay sealed here
+ * until the owner is done with it, so a restart can tell which one a host has.
+ */
+export const credentialChanges = sqliteTable(
+  "credential_changes",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // No foreign key: a host or login that is gone must not take the record.
+    credentialId: integer("credential_id").notNull(),
+    credentialName: text("credential_name").notNull(),
+    // password or key.
+    kind: text("kind").notNull(),
+    // running, interrupted or ended.
+    status: text("status").notNull(),
+    // moving, swapped or apart, explained where the logins are moved.
+    phase: text("phase").notNull().default("moving"),
+    newCredentialId: integer("new_credential_id"),
+    oldCredentialId: integer("old_credential_id"),
+    // Given to the two saved logins, so a second try finds the first one.
+    newSyncId: text("new_sync_id").notNull(),
+    oldSyncId: text("old_sync_id").notNull(),
+    oldSecret: text("old_secret", { length: 65535 }),
+    newSecret: text("new_secret", { length: 65535 }),
+    startedAt: text("started_at").notNull(),
+    endedAt: text("ended_at"),
+  },
+  (table) => [index("idx_credential_changes_user").on(table.userId)],
+);
+
+export const credentialChangeHosts = sqliteTable(
+  "credential_change_hosts",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    changeId: text("change_id")
+      .notNull()
+      .references(() => credentialChanges.id, { onDelete: "cascade" }),
+    hostId: integer("host_id").notNull(),
+    name: text("name").notNull(),
+    position: integer("position").notNull(),
+    // waiting, changing, removing, done, kept or unsure.
+    state: text("state").notNull().default("waiting"),
+    reason: text("reason"),
+    // The new key was on the host before, so it is not ours to take back.
+    hadNewKey: integer("had_new_key", { mode: "boolean" }),
+    // The host took its login from its folder or the user's defaults.
+    followed: integer("followed", { mode: "boolean" }),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [
+    uniqueIndex("idx_credential_change_hosts_host").on(
+      table.changeId,
+      table.hostId,
+    ),
+  ],
+);
+
+/**
  * Deleted hosts, credentials and folders, kept until they expire. The rows
  * leave their own tables, so nothing that reads those can see them. `payload`
  * is every row as it was stored, secrets still sealed for the same ids.
