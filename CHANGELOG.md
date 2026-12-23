@@ -132,6 +132,7 @@
 - Copy full backups to Amazon S3 or another S3 compatible bucket, with your own CA and private hosts if needed
 - TERMIX_BACKUP_DIR sets the folder backups are kept in
 - A password generator in the password fields of credentials and hosts, with characters or words
+- Change on hosts, in a credential's menu, changes a password or key on every host that uses it. It signs in with the new login before it takes out the old one, starts with one host, and a host where it fails keeps its old login
 - The Credentials page marks DSA and short RSA keys, SHA-1 certificates and passwords used on three or more hosts, with a Needs attention filter
 - Credentials show when the secret was last changed, or when the certificate ends, and can remind you to change it
 - Test a saved credential against one of your hosts from the Credentials page

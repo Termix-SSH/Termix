@@ -104,6 +104,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - Wake-on-LAN from a host's menu or before connecting, also through another host
 - Saved credentials and keys, Tailscale SSH, OPKSSH, Warpgate and SSH certificate (Vault, OpenBao, step-ca) logins, and sharing hosts with users and roles
 - A password generator, weak key and reused password warnings, and reminders to change secrets
+- A password or key changed on many hosts at once, with the old login kept until the new one works
 - Logins read from 1Password, Bitwarden, KeePass, HashiCorp Vault, OpenBao, Infisical, AWS, Azure or Google Cloud when you connect
 - Sign in with a password, a passkey, SSO (OpenID Connect, SAML, GitHub, Google), LDAP or Active Directory, and two step codes, with rules for passwords, idle time and two-step login, password reset by email and a sign in history
 - An audit log you can filter, export and send to a SIEM
