@@ -1,11 +1,11 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
-
 /**
  * A host's own guacd address. Only admins may set one: it makes the server
  * open a TCP connection wherever it points, so it lives in a hidden admin
  * setting (hostId to address) that only the admin route below writes, not in
  * the host's guacamoleConfig, which anyone with edit access can change.
  */
+import type { FeatureContext } from "../types.js";
+
 interface GuacdHostAddress {
   hostname?: string;
   port?: number;
@@ -51,7 +51,7 @@ function guacdFromConfig(
   });
 }
 
-async function readMap(ctx: PluginContext): Promise<GuacdHostMap> {
+async function readMap(ctx: FeatureContext): Promise<GuacdHostMap> {
   const value = await ctx.settings.get<unknown>(GUACD_HOSTS_KEY);
   return value && typeof value === "object" && !Array.isArray(value)
     ? (value as GuacdHostMap)
@@ -64,7 +64,7 @@ async function readMap(ctx: PluginContext): Promise<GuacdHostMap> {
  * guacamoleConfig still counts, which is how a synced host keeps its address.
  */
 export async function readGuacdHost(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
   guacamoleConfig: Record<string, unknown>,
 ): Promise<GuacdHostAddress | null> {
@@ -80,7 +80,7 @@ export async function readGuacdHost(
  * desktop app's synced copy of the host has it. Callers check for an admin.
  */
 export async function writeGuacdHost(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
   address: GuacdHostAddress | null,
 ): Promise<void> {
@@ -107,7 +107,7 @@ export async function writeGuacdHost(
  * Once per install: hosts that already had a guacd address in their
  * guacamoleConfig keep it. After this only the admin route adds one.
  */
-export async function migrateGuacdHosts(ctx: PluginContext): Promise<void> {
+export async function migrateGuacdHosts(ctx: FeatureContext): Promise<void> {
   if ((await ctx.settings.get<boolean>(MIGRATED_KEY)) === true) return;
   const map = { ...(await readMap(ctx)) };
   for (const { hostId, value } of await ctx.settings.listHostValues<unknown>(

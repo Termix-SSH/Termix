@@ -23,6 +23,7 @@ import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as manifestJson } from "../../../features/remote-desktop/manifest.js";
 import { writeGuacdHost } from "../../../features/remote-desktop/guacd-host.js";
 import { activate } from "../../../features/remote-desktop/activate.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 import { GuacamoleTokenService } from "../../../features/remote-desktop/token-service.js";
 import { recording } from "../../fixtures/recording.js";
 import {
@@ -90,7 +91,6 @@ async function start(
   options: {
     protocolTargets?: Record<string, PluginProtocolTarget>;
     services?: Record<string, object>;
-    capabilities?: string[];
     permissions?: string[];
   } = {},
 ): Promise<Server> {
@@ -99,7 +99,7 @@ async function start(
     sandbox: true,
     pluginId: manifest.id,
     manifest,
-    capabilities: options.capabilities ?? manifest.capabilities,
+    capabilities: manifest.capabilities,
     router: () => (router = express.Router()),
     protocolTargets: options.protocolTargets,
     services: options.services,
@@ -118,7 +118,7 @@ async function start(
       },
     ],
   });
-  await activate(mock.ctx as PluginContext);
+  await activate(await featureContextOf(mock));
 
   const app = express();
   app.use(express.json());
@@ -876,31 +876,6 @@ describe("the rest of the routes", () => {
 });
 
 describe("activate", () => {
-  it("fails closed without network:serve", async () => {
-    await expect(
-      start({
-        capabilities: manifest.capabilities.filter(
-          (capability) => capability !== "network:serve",
-        ),
-      }),
-    ).rejects.toThrow(/network:serve/);
-  });
-
-  it("cannot read a host's login without credentials:read", async () => {
-    server = await start({
-      protocolTargets: { "7:rdp": target() },
-      capabilities: manifest.capabilities.filter(
-        (capability) => capability !== "credentials:read",
-      ),
-    });
-    await server.mock.ctx.settings.setHost(7, "enableRdp", true);
-    const response = await server.request("POST", "/connect-host/7", {
-      protocol: "rdp",
-    });
-    expect(response.status).toBe(500);
-    expect(server.mock.checked).toContain("credentials:read");
-  });
-
   it("provides sessions.live for rdp, vnc, ard and telnet", async () => {
     server = await start();
     expect([...server.mock.services.keys()].sort()).toEqual(

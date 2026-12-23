@@ -7,7 +7,6 @@ import {
 import { launchNativeRdp } from "./native-rdp.js";
 import net from "net";
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import {
   isServerOwnedSetting,
   VIEW_ONLY_SETTING,
@@ -55,9 +54,10 @@ import {
   readGuacdHost,
   writeGuacdHost,
 } from "./guacd-host.js";
+import type { FeatureContext } from "../types.js";
 
 interface RouteDeps {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   log: RemoteDesktopLogger;
   tokens: GuacamoleTokenService;
   sessions: RemoteSessions;
@@ -110,7 +110,7 @@ function recordOnGuacd(
   };
 }
 
-function actor(ctx: PluginContext, res: Response): string | null {
+function actor(ctx: FeatureContext, res: Response): string | null {
   const userId = ctx.currentActor();
   if (!userId) res.status(401).json({ error: "Authentication required" });
   return userId ?? null;
@@ -194,7 +194,7 @@ function accessRefusal(error: unknown): Record<string, unknown> | null {
 }
 
 async function resolveTarget(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   res: Response,
   hostId: number,
   protocol: RemoteProtocol | "moonlight",
@@ -213,7 +213,7 @@ async function resolveTarget(
 
 /** A host's admin-set guacd address, as token settings. */
 async function guacdOverridesFor(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
   guacamoleConfig: Record<string, unknown>,
 ): Promise<{ guacdHost?: string; guacdPort?: number }> {
@@ -531,20 +531,8 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
         // through the browser. Only the caller's own or shared ones.
         if (credentialId !== undefined && credentialId !== null) {
           const id = Number(credentialId);
-          const resolveLogin = (
-            ctx.credentials as {
-              resolveLogin?: (
-                id: number,
-              ) => Promise<{ username: string; password: string } | null>;
-            }
-          ).resolveLogin;
-          if (typeof resolveLogin !== "function") {
-            return res
-              .status(400)
-              .json({ error: "Update Termix to use a saved credential here" });
-          }
           const login = Number.isSafeInteger(id)
-            ? await resolveLogin.call(ctx.credentials, id)
+            ? await ctx.credentials.resolveLogin(id)
             : null;
           if (!login) {
             return res.status(404).json({ error: "Credential not found" });
@@ -1338,7 +1326,6 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
           .status(403)
           .json({ error: REQUIRED_MESSAGE, code: REQUIRED_CODE });
       }
-      await ctx.capabilities.require("desktop:local");
       const result = await launchNativeRdp(
         {
           host: body.host,

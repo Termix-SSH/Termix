@@ -1,8 +1,5 @@
 import net from "node:net";
-import type {
-  PluginContext,
-  PluginOperationContext,
-} from "../../plugins/sdk/backend.js";
+import type { PluginOperationContext } from "../../plugins/sdk/backend.js";
 import {
   ENABLE_KEY,
   PORT_KEY,
@@ -10,6 +7,7 @@ import {
   type RemoteProtocol,
 } from "./host-settings.js";
 import type { RemoteSessions } from "./sessions.js";
+import type { FeatureContext } from "../types.js";
 
 function requireHost(context: PluginOperationContext): number {
   if (context.hostId === undefined) throw new Error("This needs a host");
@@ -52,7 +50,7 @@ export function parseListening(output: string): Set<number> {
 }
 
 async function listeningPorts(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
 ): Promise<Set<number> | null> {
   try {
@@ -69,7 +67,7 @@ async function listeningPorts(
 
 /** Checks the enabled remote desktop ports with no session. */
 export function registerOperations(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   sessions?: Pick<RemoteSessions, "listByOwner">,
 ): void {
   if (typeof ctx.operations?.register !== "function") return;

@@ -1,6 +1,4 @@
 import path from "node:path";
-import type { Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { GuacamoleTokenService } from "./token-service.js";
 import { RemoteSessions } from "./sessions.js";
 import { createGuacamoleServer } from "./guacamole-server.js";
@@ -33,8 +31,9 @@ import {
   createConsoleService,
   setRunningConsoleService,
 } from "./console-service.js";
+import type { FeatureContext } from "../types.js";
 
-export async function activate(ctx: PluginContext) {
+export async function activate(ctx: FeatureContext) {
   const log = createLogger(ctx.log);
   // Drive folders stay where the plugin kept them.
   const dataDir = await ctx.files.dataDir();
@@ -106,7 +105,7 @@ export async function activate(ctx: PluginContext) {
     }),
   );
 
-  const router = ctx.http.router<Router>({
+  const router = ctx.http.router({
     // The stream page has no login of its own, only its launch ticket.
     public: [`${PAGE_PATH}/*`],
     // It loads a few dozen files, then sends its ICE candidates one by one.

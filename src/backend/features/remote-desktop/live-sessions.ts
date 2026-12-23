@@ -1,7 +1,7 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type { GuacamoleTokenService } from "./token-service.js";
 import type { RemoteSession, RemoteSessions } from "./sessions.js";
 import type { RemoteProtocol } from "./host-settings.js";
+import type { FeatureContext } from "../types.js";
 
 /** sessions.live v1, as session sharing reads it. */
 interface LiveSessionInfo {
@@ -42,7 +42,7 @@ interface RemoteLiveSessions {
 export function createLiveSessions(
   protocol: RemoteProtocol,
   deps: {
-    ctx: Pick<PluginContext, "currentActor" | "rbac">;
+    ctx: Pick<FeatureContext, "currentActor" | "rbac">;
     sessions: RemoteSessions;
     isRecording?: (guacamoleConnectionId: string) => boolean;
     tokens: GuacamoleTokenService;

@@ -1,4 +1,4 @@
-import type { PluginLogger } from "../../plugins/sdk/backend.js";
+import type { FeatureLog } from "../types.js";
 
 type Meta = Record<string, unknown>;
 
@@ -16,7 +16,7 @@ function withMeta(message: string, meta?: Meta): string {
 }
 
 /** ctx.log with the structured context the old guac logger carried. */
-export function createLogger(log: PluginLogger): RemoteDesktopLogger {
+export function createLogger(log: FeatureLog): RemoteDesktopLogger {
   return {
     debug: (message, meta) => log.debug(withMeta(message, meta)),
     info: (message, meta) => log.info(withMeta(message, meta)),

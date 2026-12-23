@@ -1,4 +1,3 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { typedAddress } from "../../hosts/typed-address.js";
 import {
   DIAL_ADDRESS_SETTING,
@@ -9,6 +8,7 @@ import {
   parseAddress,
 } from "./engine/worker/rustdesk/address.js";
 import { readSessionQuality } from "./session-choices.js";
+import type { FeatureContext } from "../types.js";
 
 /** A RustDesk device and the server that finds it. */
 interface RustdeskTarget {
@@ -36,7 +36,7 @@ function loginCode(value: unknown): string {
 
 /** What the RustDesk client needs: the host's own server, else the admin's. */
 export async function rustdeskSettings(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   target: RustdeskTarget,
   password: string,
   /** The connect request: codecs, 2FA code, quality and sound. */

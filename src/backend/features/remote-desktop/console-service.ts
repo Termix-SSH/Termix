@@ -1,6 +1,5 @@
 import crypto from "crypto";
 import type { Duplex } from "stream";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type { GuacdOptions } from "./guacd-config.js";
 import type { EngineMode } from "./engine/index.js";
 import { builtinSessionId } from "./engine/index.js";
@@ -11,6 +10,7 @@ import { tunnelPeerCheck, type PeerCheck } from "./tunnel-peers.js";
 import type { RemoteDesktopLogger } from "./log.js";
 import type { RemoteSessions } from "./sessions.js";
 import type { GuacamoleTokenService } from "./token-service.js";
+import type { FeatureContext } from "../types.js";
 
 interface ConsoleRequest {
   /** The SSH host the display is reached through. */
@@ -22,7 +22,7 @@ interface ConsoleRequest {
 }
 
 interface ConsoleDeps {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   log: RemoteDesktopLogger;
   tokens: GuacamoleTokenService;
   sessions: RemoteSessions;

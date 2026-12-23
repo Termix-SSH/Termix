@@ -1,4 +1,4 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 
 export type RemoteProtocol = "rdp" | "vnc" | "ard" | "telnet" | "rustdesk";
 
@@ -120,7 +120,7 @@ function asBool(value: unknown): boolean | undefined {
 }
 
 export async function readHostSettings(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
 ): Promise<RemoteDesktopHostSettings> {
   const values = await ctx.settings.getAll("host", hostId);
@@ -323,7 +323,7 @@ export function userDefaultParams(
  * defaults), or with no host, this user's defaults.
  */
 export async function readDisplayDefaults(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   userId: string,
   hostId?: number,
 ): Promise<Record<string, unknown>> {

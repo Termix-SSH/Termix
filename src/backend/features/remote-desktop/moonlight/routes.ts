@@ -1,5 +1,4 @@
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import { createPageTickets } from "../../../http/page-proxy/tickets.js";
 import { recordingPolicy } from "../../session-recording/policy.js";
 import { DEFAULT_MOONLIGHT_PORT, readHostSettings } from "../host-settings.js";
@@ -19,11 +18,12 @@ import {
   SOCKET_PATH,
   type MoonlightTarget,
 } from "./stream-page.js";
+import type { FeatureContext } from "../../types.js";
 
 const SET_UP_PERMISSION = "moonlight";
 
 export interface MoonlightDeps {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   log: RemoteDesktopLogger;
   enabled: () => Promise<boolean>;
   /** Checks access and connect policy, answering the request when refused. */
@@ -58,7 +58,7 @@ function httpUrl(value: unknown): string {
 }
 
 export async function readMoonlightConfig(
-  ctx: PluginContext,
+  ctx: FeatureContext,
 ): Promise<MoonlightConfig | null> {
   const all = await ctx.settings.getAll("admin");
   const url = httpUrl(all.moonlightUrl);

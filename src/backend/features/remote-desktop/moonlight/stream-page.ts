@@ -1,4 +1,3 @@
-import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import {
   createPageHttpProxy,
   createPageSocketProxy,
@@ -10,6 +9,7 @@ import type {
 } from "../../../http/page-proxy/tickets.js";
 import type { RemoteDesktopLogger } from "../log.js";
 import type { MoonlightClient } from "./client.js";
+import type { FeatureContext } from "../../types.js";
 
 /**
  * Moonlight Web's stream page through Termix, so a tab can frame it: its own
@@ -179,7 +179,7 @@ export function configScript(ticket: string): string {
 }
 
 interface StreamPageDeps {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   log: RemoteDesktopLogger;
   client: MoonlightClient;
   tickets: PageTickets<MoonlightTarget>;

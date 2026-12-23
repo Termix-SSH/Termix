@@ -1,10 +1,9 @@
 import net from "net";
 import type { Duplex } from "stream";
-import type { Client } from "ssh2";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type { RemoteDesktopLogger } from "./log.js";
 import { runningTunnelsAccess } from "../tunnels/service.js";
 import type { PeerCheck } from "./tunnel-peers.js";
+import type { FeatureContext } from "../types.js";
 
 /** The tunnels plugin keeps these names for on-demand forwards. */
 const TUNNEL_NAME_PREFIX = "web:";
@@ -37,7 +36,7 @@ interface JumpTunnelRequest {
  * way the caller closes it when the session ends.
  */
 export async function openJumpTunnel(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   log: RemoteDesktopLogger,
   request: JumpTunnelRequest,
 ): Promise<JumpTunnel> {
@@ -85,15 +84,13 @@ async function forwardThroughTunnels(
 }
 
 async function forwardThroughChain(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   log: RemoteDesktopLogger,
   request: JumpTunnelRequest,
 ): Promise<JumpTunnel> {
   // The chain dials the first hop through that hop's own SOCKS5 settings;
   // the target host's proxy config does not apply to it.
-  const { client, dispose } = await ctx.ssh.jumpChain<Client>(
-    request.jumpHosts,
-  );
+  const { client, dispose } = await ctx.ssh.jumpChain(request.jumpHosts);
   return listenForDisplay(log, {
     bindHost: request.bindHost,
     allowPeer: request.allowPeer,
