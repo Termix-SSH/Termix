@@ -427,6 +427,14 @@ export const terminalSettings: NonNullable<
         personal: true,
       },
       {
+        key: "fontLigatures",
+        type: "boolean",
+        labelKey: "settings.host.fontLigatures.label",
+        hidden: true,
+        default: false,
+        personal: true,
+      },
+      {
         key: "rightClickSelectsWord",
         type: "boolean",
         labelKey: "settings.host.rightClickSelectsWord.label",
@@ -641,6 +649,20 @@ export const terminalSettings: NonNullable<
         hidden: true,
         default: false,
       },
+      {
+        key: "kittyKeyboard",
+        type: "boolean",
+        labelKey: "settings.host.kittyKeyboard.label",
+        hidden: true,
+        default: true,
+      },
+      {
+        key: "hostHighlights",
+        type: "json",
+        labelKey: "settings.host.hostHighlights.label",
+        hidden: true,
+        personal: true,
+      },
     ],
   },
   user: [
@@ -650,6 +672,20 @@ export const terminalSettings: NonNullable<
       labelKey: "settings.user.customThemes.label",
       hidden: true,
       default: [],
+    },
+    {
+      key: "highlights",
+      type: "json",
+      labelKey: "settings.user.highlights.label",
+      hidden: true,
+      default: [],
+    },
+    {
+      key: "screenReaderMode",
+      type: "boolean",
+      labelKey: "settings.user.screenReaderMode.label",
+      descriptionKey: "settings.user.screenReaderMode.description",
+      default: false,
     },
     {
       key: "commandAutocomplete",

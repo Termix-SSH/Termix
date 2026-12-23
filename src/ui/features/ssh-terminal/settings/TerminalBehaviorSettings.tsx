@@ -119,6 +119,16 @@ export function TerminalBehaviorSettings({
           />
         </SettingRow>
         <SettingRow
+          label={t("hosts.kittyKeyboard")}
+          defaultKey="kittyKeyboard"
+          description={t("hosts.kittyKeyboardDesc")}
+        >
+          <FakeSwitch
+            checked={form.kittyKeyboard}
+            onChange={(v) => setField("kittyKeyboard", v)}
+          />
+        </SettingRow>
+        <SettingRow
           label={t("hosts.enableAutoMosh")}
           defaultKey="autoMosh"
           description={t("hosts.enableAutoMoshDesc")}

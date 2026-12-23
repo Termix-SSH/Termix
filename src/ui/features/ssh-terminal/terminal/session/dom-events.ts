@@ -13,6 +13,7 @@ import { selectedTextToCopy } from "../terminal-clipboard-actions";
 import { createTerminalNativePasteHandler } from "../terminal-native-paste";
 import { isWholeAltScreenSelected, textForCopy } from "../tmux-full-copy";
 import { isTabKeyEvent } from "../terminal-key-event";
+import { ALL_KEYS } from "../keyboard/kitty-encode";
 import {
   createWheelGesture,
   terminalWheelAction,
@@ -247,6 +248,8 @@ export function installDomEvents(
     (e) => {
       if (e.key !== "Backspace" || e.ctrlKey || e.metaKey || e.altKey) return;
       if (s.env.config.backspaceMode !== "control-h") return;
+      // The program asked for every key itself.
+      if ((s.kitty?.flags() ?? 0) & ALL_KEYS) return;
       e.preventDefault();
       e.stopPropagation();
       s.sendUserInput("\x08");

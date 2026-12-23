@@ -129,8 +129,15 @@ function onData(s: TerminalSession, msg: Msg, acker: FlowAcker): void {
   const drawn = data.length;
   const write = () =>
     term.write(s.output.process(data), () => acker.drawn(drawn));
-  if (msg.replay === true && s.shell) s.shell.writeReplay(write);
-  else write();
+  if (msg.replay !== true) write();
+  else {
+    const redraw = () => {
+      if (s.shell) s.shell.writeReplay(write);
+      else write();
+    };
+    if (s.kitty) s.kitty.writeReplay(redraw);
+    else redraw();
+  }
   s.autocomplete.scheduleSuggestion();
   // Newer sudo colors its prompt; strip escapes before matching.
   const stripped = stripAnsi(data);

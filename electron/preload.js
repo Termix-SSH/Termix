@@ -53,6 +53,7 @@ const electronAPI = {
     webFrame.setZoomFactor(Math.min(2, Math.max(0.5, value)));
   },
   getPlatform: () => ipcRenderer.invoke("get-platform"),
+  isScreenReaderActive: () => ipcRenderer.invoke("screen-reader-active"),
 
   // termix:// links and --host shortcuts. The callback gets every new one,
   // and the returned promise the ones that came before it listened.

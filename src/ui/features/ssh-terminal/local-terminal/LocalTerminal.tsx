@@ -59,7 +59,13 @@ import { useLocalShell } from "./use-local-shell";
 import { ShellPicker, type ShellChoice } from "./ShellPicker";
 import { wait } from "@/lib/wait";
 import { loadRendererAddons } from "../terminal/terminal-renderers";
-import { peekTerminalClientSettings } from "../terminal-settings";
+import { KittyKeyboard } from "../terminal/keyboard/kitty-keyboard";
+import { HighlightLayer } from "../look/highlight-layer";
+import { setLigatures } from "../look/ligatures";
+import {
+  loadTerminalClientSettings,
+  peekTerminalClientSettings,
+} from "../terminal-settings";
 
 import { kit } from "@/components/kit-looks";
 import { layoutDragging, onLayoutDragEnd } from "@/lib/layout-drag";
@@ -117,6 +123,8 @@ export function LocalTerminal({
   const { instance: terminal, ref: xtermRef } = useXTerm();
   const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
   const fitAddonRef = useRef<FitAddon | null>(null);
+  const kittyAllowedRef = useRef(true);
+  kittyAllowedRef.current = appearance?.kittyKeyboard !== false;
   const socketRef = useRef<WebSocket | null>(null);
   const sendFrame = useCallback((payload: Record<string, unknown>) => {
     const socket = socketRef.current;
@@ -258,6 +266,7 @@ export function LocalTerminal({
     terminal.options.letterSpacing = appearance.letterSpacing;
     terminal.options.lineHeight = appearance.lineHeight;
     terminal.options.minimumContrastRatio = appearance.minimumContrastRatio;
+    setLigatures(terminal, !!appearance.fontLigatures);
     fit();
   }, [appTheme, appearance, fit, terminal]);
 
@@ -290,7 +299,28 @@ export function LocalTerminal({
 
     const clipboardActions = { writeTextToClipboard, readTextFromClipboard };
 
+    terminal.options.allowProposedApi = true;
+    const highlights = new HighlightLayer(terminal);
+    void loadTerminalClientSettings(api)
+      .then(({ user }) => {
+        if (disposed) return;
+        highlights.set(user.highlights);
+        terminal.options.screenReaderMode = user.screenReaderMode === true;
+      })
+      .catch(() => {});
+
+    const kitty = new KittyKeyboard(terminal, {
+      enabled: () => kittyAllowedRef.current,
+      reply: (data) => sendFrame({ type: "input", data }),
+      macOptionIsMeta: () => !!terminal.options.macOptionIsMeta,
+      send: (data, legacy) => {
+        if (legacy !== null) shellRef.current?.noteInput(legacy);
+        sendFrame({ type: "input", data });
+      },
+    });
+
     terminal.attachCustomKeyEventHandler((e: KeyboardEvent): boolean => {
+      if (e.type === "keyup") kitty.handleKeyUp(e);
       if (e.type !== "keydown") return true;
       const sequence = getMacLineNavigationSequence(e);
       if (sequence) {
@@ -314,9 +344,13 @@ export function LocalTerminal({
       // No native "paste" event listener here (unlike the SSH terminal), so
       // plain Ctrl/Cmd+V reads the clipboard explicitly rather than relying
       // on the browser's own paste event.
-      return handleTerminalClipboardKeyEvent(e, terminal, clipboardActions, {
-        plainPasteMode: "explicit",
-      });
+      const passed = handleTerminalClipboardKeyEvent(
+        e,
+        terminal,
+        clipboardActions,
+        { plainPasteMode: "explicit" },
+      );
+      return passed && !kitty.handleKeyDown(e);
     });
 
     const handleContextMenu = createTerminalContextMenuHandler(
@@ -429,6 +463,8 @@ export function LocalTerminal({
         focusFrameRef.current = null;
       }
       terminal.attachCustomKeyEventHandler(() => true);
+      kitty.dispose();
+      highlights.dispose();
       observer.disconnect();
       stopDragWatch();
       input.dispose();
@@ -443,6 +479,7 @@ export function LocalTerminal({
       fitAddon.dispose();
     };
   }, [
+    api,
     emitSessionMessage,
     fit,
     focusWhenReady,

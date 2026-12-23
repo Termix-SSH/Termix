@@ -62,6 +62,14 @@ const TERMINAL_STYLES = `
 .xterm .xterm-screen .xterm-char {
   font-feature-settings: "liga" 0, "calt" 0;
 }
+
+.xterm.termix-ligatures,
+.xterm.termix-ligatures .xterm-screen,
+.xterm.termix-ligatures .xterm-screen .xterm-char,
+.xterm.termix-ligatures .xterm-rows span {
+  font-feature-settings: "liga" 1, "calt" 1;
+  font-variant-ligatures: normal;
+}
 `;
 
 /**

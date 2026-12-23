@@ -2,6 +2,7 @@ import { recordControl } from "@/features/session-recording/live";
 import type { ConnectionDetails } from "@/types/connection-details";
 import { shareAction } from "@/features/session-sharing/sharing-store";
 import type { TerminalSession } from "./terminal-session";
+import { kittyFromLegacy } from "../keyboard/kitty-encode";
 import type { TerminalHandle, TerminalToolView } from "../terminal-types";
 import type { TerminalOverlayProps, TerminalSlotApi } from "../terminal-slots";
 import type { ToolEntry } from "../../terminal-tools/tool-entries";
@@ -338,6 +339,10 @@ export function createSessionHandle(s: TerminalSession): TerminalHandle {
     focus: () => s.term?.focus(),
     sendInput: (data) => void s.send({ type: "input", data }),
     typeInput: (data) => s.sendUserInput(data),
+    typeKey: (data) => {
+      const encoded = kittyFromLegacy(data, s.kitty?.flags() ?? 0);
+      if (s.send({ type: "input", data: encoded })) s.mirrorInput(data);
+    },
     injectInput: (data) => {
       if (s.ws?.readyState !== WebSocket.OPEN) return;
       s.tracker.track(data);
@@ -407,6 +412,7 @@ export function createSessionHandle(s: TerminalSession): TerminalHandle {
     },
     resetDisplay: () => {
       s.term?.reset();
+      s.kitty?.reset();
       s.shell?.marks.clear();
       s.hardRefresh();
     },

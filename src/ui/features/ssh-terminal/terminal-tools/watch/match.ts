@@ -1,4 +1,10 @@
 import { stripAnsi } from "../../../../../types/ssh-terminal/password-prompt";
+import type { HighlightColor } from "../../../../../types/ssh-terminal/terminal-settings";
+import {
+  linearRegexReady,
+  literalMatcher,
+  regexMatcher,
+} from "../../lib/linear-regex";
 
 export type WatchKind = "match" | "quiet" | "activity" | "command";
 
@@ -20,6 +26,8 @@ export interface WatchRule {
    * command a command rule tells about.
    */
   seconds?: number;
+  /** Colors a match rule's text while the rule is on. */
+  color?: HighlightColor;
 }
 
 export const ALERT_GAP_MS = 30_000;
@@ -29,13 +37,15 @@ const ECHO_WINDOW_MS = 500;
 // An escape code cut off at the end of a chunk continues in the next one.
 const PARTIAL_ESCAPE = /\x1b(?:\[[0-9:;<=>?!]*|\][^\x07\x1b]*|[()#%*+])?$/;
 
-function compile(rule: WatchRule): RegExp | null {
+function compile(rule: WatchRule): { test(text: string): boolean } | null {
   if (!rule.pattern) return null;
-  const source = rule.regex
-    ? rule.pattern
-    : rule.pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (!rule.regex) return literalMatcher(rule.pattern, false);
+  const linear = regexMatcher(rule.pattern, false);
+  if (linear) return linear;
+  // A rule saved before with syntax RE2 lacks (lookaround, back references),
+  // or RE2 not loaded yet.
   try {
-    return new RegExp(source, "i");
+    return new RegExp(rule.pattern, "i");
   } catch {
     return null;
   }
@@ -46,7 +56,12 @@ export function validateWatchRule(rule: WatchRule): string | null {
   if (!rule.name.trim()) return "terminalTools.watch.nameRequired";
   if (rule.kind === "match") {
     if (!rule.pattern) return "terminalTools.watch.patternRequired";
-    if (!compile(rule)) return "terminalTools.watch.badRegex";
+    // A new rule must be one RE2 can run.
+    const usable =
+      rule.regex && linearRegexReady()
+        ? regexMatcher(rule.pattern, false)
+        : compile(rule);
+    if (!usable) return "terminalTools.watch.badRegex";
   }
   const timed = rule.kind === "quiet" || rule.kind === "command";
   if (timed && !((rule.seconds ?? 0) >= 1)) {

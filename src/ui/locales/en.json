@@ -3522,7 +3522,12 @@
         "sendFile": "Send file",
         "splitPane": "Split pane",
         "find": "Find",
-        "alt": "Alt"
+        "alt": "Alt",
+        "screenReaderOffer": "Turn on screen reader mode",
+        "screenReaderFound": "A screen reader is running. Screen reader mode reads terminal output to it.",
+        "screenReaderTurnOn": "Turn on",
+        "screenReaderOn": "Screen reader mode is on",
+        "screenReaderFailed": "Could not turn on screen reader mode"
       },
       "terminalToolbar": {
         "detachTmux": "Detach tmux",
@@ -3860,6 +3865,15 @@
           "forwardX11": {
             "label": "X11 forwarding",
             "description": "Show windows of graphical programs you start in the terminal, like xclock or a settings tool. Needs an X server set in Settings, SSH Terminal, and X11Forwarding yes on the host."
+          },
+          "fontLigatures": {
+            "label": "Ligatures"
+          },
+          "kittyKeyboard": {
+            "label": "Enhanced keyboard protocol"
+          },
+          "hostHighlights": {
+            "label": "Highlights"
           }
         },
         "user": {
@@ -3908,6 +3922,13 @@
           "inlineImages": {
             "label": "Inline images",
             "description": "Show pictures that programs print with sixel or the iTerm image format, like chafa or yazi previews."
+          },
+          "highlights": {
+            "label": "Highlights"
+          },
+          "screenReaderMode": {
+            "label": "Screen reader mode",
+            "description": "Read terminal output and typed text to a screen reader"
           }
         }
       },
@@ -4077,7 +4098,52 @@
         },
         "deleteGlobalThemeConfirm": "Delete the theme {{name}}?",
         "keepOpenOnExitLabel": "Keep tab open on exit",
-        "keepOpenOnExitDesc": "When the shell exits or the connection closes, keep the tab and its output. Press Enter to reconnect."
+        "keepOpenOnExitDesc": "When the shell exits or the connection closes, keep the tab and its output. Press Enter to reconnect.",
+        "fontLigatures": "Ligatures",
+        "fontLigaturesDesc": "Draw arrows and comparisons as one symbol, with fonts that have them",
+        "kittyKeyboard": "Enhanced keyboard protocol",
+        "kittyKeyboardDesc": "Lets programs like Neovim and Helix tell every key combination apart (kitty protocol)",
+        "highlights": "Highlights",
+        "highlightsDesc": "Color your own words or patterns in every terminal. Copied text does not change.",
+        "highlightsHostDesc": "Highlights for this host, added to your own",
+        "highlightsOnlyHost": "Only these highlights",
+        "highlightsOnlyHostDesc": "Leave your own highlights out on this host",
+        "highlightPattern": "Text or regex",
+        "highlightColor": "Color",
+        "highlightRegex": "Regex",
+        "highlightMatchCase": "Match case",
+        "highlightAdd": "Add highlight",
+        "highlightRemove": "Remove highlight {{pattern}}",
+        "highlightBadRegex": "This regex can't be used. Lookarounds and back references are not supported.",
+        "highlightLimit": "You can have up to {{count}} highlights",
+        "highlightSaveFailed": "Could not save your highlights",
+        "highlightColors": {
+          "red": "Red",
+          "green": "Green",
+          "yellow": "Yellow",
+          "blue": "Blue",
+          "magenta": "Magenta",
+          "cyan": "Cyan",
+          "brightRed": "Bright red",
+          "brightGreen": "Bright green",
+          "brightYellow": "Bright yellow",
+          "brightBlue": "Bright blue",
+          "brightMagenta": "Bright magenta",
+          "brightCyan": "Bright cyan"
+        },
+        "importScheme": {
+          "button": "Import",
+          "title": "Import a color scheme",
+          "hint": "Takes iTerm2 (.itermcolors), Windows Terminal (.json) and Alacritty (.toml or .yml) files. Only the colors are read.",
+          "choose": "Choose a file",
+          "scheme": "Scheme",
+          "name": "Name",
+          "save": "Import",
+          "tooLarge": "That file is too big for a color scheme",
+          "unreadable": "That file could not be read",
+          "noColors": "No color scheme was found in that file",
+          "done": "Color scheme imported"
+        }
       },
       "nav": {
         "history": "History",
@@ -4295,7 +4361,9 @@
           "commandNote": "Only while this terminal is not in front.",
           "commandUnmarked": "This needs shell integration, which is not on in this terminal. Turn it on in the host's terminal settings.",
           "describeCommand_one": "A command of {{count}} second or more ends",
-          "describeCommand_other": "A command of {{count}} seconds or more ends"
+          "describeCommand_other": "A command of {{count}} seconds or more ends",
+          "color": "Highlight color",
+          "noColor": "No highlight"
         },
         "output": {
           "save": "Save output",

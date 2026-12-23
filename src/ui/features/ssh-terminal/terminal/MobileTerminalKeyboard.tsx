@@ -265,7 +265,8 @@ export function MobileTerminalKeyboard({
       setAltActive(false);
     }
     const terminal = terminalRef.current;
-    if (terminal?.typeInput) terminal.typeInput(seq);
+    if (terminal?.typeKey) terminal.typeKey(seq);
+    else if (terminal?.typeInput) terminal.typeInput(seq);
     else terminal?.sendInput?.(seq);
   }
 

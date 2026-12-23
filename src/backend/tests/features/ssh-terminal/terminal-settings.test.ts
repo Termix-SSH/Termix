@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  activeHighlightRules,
   DEFAULT_HOST_TERMINAL_SETTINGS,
+  MAX_HIGHLIGHT_PATTERN,
+  MAX_HIGHLIGHT_RULES,
+  readHighlightRules,
   hostSettingsFromTerminalConfig,
   readHostTerminalSettings,
   readUserSettings,
@@ -88,6 +92,8 @@ describe("readUserSettings", () => {
       copyOnSelect: false,
       gpuRendering: true,
       inlineImages: true,
+      screenReaderMode: false,
+      highlights: [],
     });
   });
 
@@ -109,5 +115,44 @@ describe("readUserSettings", () => {
     expect(readUserSettings({ rightClickAction: "x" }).rightClickAction).toBe(
       "copyPaste",
     );
+  });
+});
+
+describe("highlight settings", () => {
+  const rule = {
+    id: "a",
+    pattern: "ERROR",
+    regex: false,
+    matchCase: false,
+    color: "red",
+  };
+
+  it("keeps good rules and drops the rest", () => {
+    const rules = readHighlightRules([
+      rule,
+      { ...rule, id: "b", color: "pink" },
+      { ...rule, id: "c", pattern: "" },
+      { ...rule, id: "d", pattern: "x".repeat(MAX_HIGHLIGHT_PATTERN + 1) },
+      "nope",
+    ]);
+    expect(rules.map((entry) => entry.id)).toEqual(["a"]);
+    expect(readHighlightRules(JSON.stringify([rule]))).toHaveLength(1);
+    expect(readHighlightRules("{")).toEqual([]);
+    expect(
+      readHighlightRules(
+        Array.from({ length: MAX_HIGHLIGHT_RULES + 5 }, () => rule),
+      ),
+    ).toHaveLength(MAX_HIGHLIGHT_RULES);
+  });
+
+  it("puts a host's rules before the user's, or in their place", () => {
+    const mine = { ...rule, id: "u" };
+    const host = { ...rule, id: "h" };
+    const ids = (replace: boolean) =>
+      activeHighlightRules({ rules: [host], replace }, [mine]).map(
+        (entry) => entry.id,
+      );
+    expect(ids(false)).toEqual(["h", "u"]);
+    expect(ids(true)).toEqual(["h"]);
   });
 });

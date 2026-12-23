@@ -1,6 +1,6 @@
 import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { TerminalBehaviorSettings } from "./TerminalBehaviorSettings";
-import { useMemo, useState, useEffect } from "react";
+import { lazy, Suspense, useMemo, useState, useEffect } from "react";
 import { setThemePreview } from "../look/theme-preview";
 import { PaintbrushIcon, XIcon } from "@/components/icons";
 import { toast } from "sonner";
@@ -17,6 +17,7 @@ import {
   type HostEditorSectionProps,
 } from "@/app-api";
 import { TerminalPreview } from "../look/TerminalPreview";
+import type { ImportedScheme } from "../look/color-scheme-import";
 import {
   TERMINAL_THEMES,
   TERMINAL_FONTS,
@@ -38,10 +39,15 @@ import {
 } from "../../../../types/ssh-terminal/terminal-settings";
 import { invalidateTerminalClientSettings } from "../terminal-settings";
 import { MAX_TERMINAL_PADDING } from "../terminal/terminal-padding";
+import { useTheme } from "@/components/theme-provider";
+import { resolveTermixThemeColors } from "../look/terminal-theme";
+import { HostHighlightsCard } from "./HostHighlightsCard";
 
 import { kit } from "@/components/kit-looks";
 const PLUGIN_ID = "ssh-terminal";
 const CUSTOM_FONT_OPTION = "__custom__";
+// The parsers load only when someone imports a file.
+const ImportColorSchemeDialog = lazy(() => import("./ImportColorSchemeDialog"));
 
 /**
  * The host editor's terminal appearance and behavior cards. The values are
@@ -52,11 +58,15 @@ export function HostTerminalSettings({
   form: editorForm,
   updateForm,
   advanced = true,
+  userDefaults = false,
 }: Pick<HostEditorSectionProps, "form" | "setField" | "updateForm" | "host"> & {
   /** False in the simple host editor: theme, font and size only. */
   advanced?: boolean;
+  /** Settings, Terminal: the defaults for every host, not one host. */
+  userDefaults?: boolean;
 }) {
   const { t } = useTranslation();
+  const { mode: appTheme } = useTheme();
   const confirm = useConfirm();
   const [themeName, setThemeName] = useState("");
   const userSettings = useSettings("user");
@@ -83,10 +93,22 @@ export function HostTerminalSettings({
     [userSettings.values],
   );
   const [savingTheme, setSavingTheme] = useState(false);
+  const [importing, setImporting] = useState(false);
 
   const saveThemes = async (updated: SavedCustomTheme[]) => {
     await userSettings.save({ customThemes: updated });
     invalidateTerminalClientSettings();
+  };
+
+  const newThemeId = () =>
+    "theme-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+
+  /** Keeps the scheme with the own ones and puts it to use. */
+  const handleImportScheme = async (scheme: ImportedScheme) => {
+    await saveThemes([...savedThemes, { id: newThemeId(), ...scheme }]);
+    writeValues({ theme: "custom", customThemeColors: { ...scheme.colors } });
+    setThemePreview("custom");
+    toast.success(t("hosts.importScheme.done"));
   };
 
   const handleSaveAsGlobalTheme = async () => {
@@ -99,11 +121,7 @@ export function HostTerminalSettings({
       await saveThemes([
         ...savedThemes,
         {
-          id:
-            "theme-" +
-            Date.now() +
-            "-" +
-            Math.random().toString(36).slice(2, 8),
+          id: newThemeId(),
           name: name.trim(),
           colors,
         },
@@ -161,30 +179,40 @@ export function HostTerminalSettings({
             </div>
             <div className="flex flex-col gap-3">
               <SettingRow label={t("hosts.colorTheme")} defaultKey="theme">
-                <Select
-                  value={form.theme}
-                  onChange={(e) => {
-                    const newTheme = e.target.value;
-                    setField("theme", newTheme);
-                    setThemePreview(newTheme);
-                    if (newTheme === "custom" && !form.customThemeColors) {
-                      setField("customThemeColors", {
-                        ...TERMINAL_THEMES.termixDark.colors,
-                      });
-                    }
-                  }}
-                  className="w-full"
-                >
-                  {Object.entries(TERMINAL_THEMES)
-                    .filter(
-                      ([key]) => key !== "termixDark" && key !== "termixLight",
-                    )
-                    .map(([key, theme]) => (
-                      <option key={key} value={key}>
-                        {theme.name}
-                      </option>
-                    ))}
-                </Select>
+                <div className="flex items-center gap-2">
+                  <Select
+                    value={form.theme}
+                    onChange={(e) => {
+                      const newTheme = e.target.value;
+                      setField("theme", newTheme);
+                      setThemePreview(newTheme);
+                      if (newTheme === "custom" && !form.customThemeColors) {
+                        setField("customThemeColors", {
+                          ...TERMINAL_THEMES.termixDark.colors,
+                        });
+                      }
+                    }}
+                    className="min-w-0 flex-1"
+                  >
+                    {Object.entries(TERMINAL_THEMES)
+                      .filter(
+                        ([key]) =>
+                          key !== "termixDark" && key !== "termixLight",
+                      )
+                      .map(([key, theme]) => (
+                        <option key={key} value={key}>
+                          {theme.name}
+                        </option>
+                      ))}
+                  </Select>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setImporting(true)}
+                  >
+                    {t("hosts.importScheme.button")}
+                  </Button>
+                </div>
               </SettingRow>
               <SettingRow
                 label={t("hosts.fontFamilyLabel")}
@@ -529,6 +557,16 @@ export function HostTerminalSettings({
           {advanced && (
             <>
               <SettingRow
+                label={t("hosts.fontLigatures")}
+                defaultKey="fontLigatures"
+                description={t("hosts.fontLigaturesDesc")}
+              >
+                <FakeSwitch
+                  checked={form.fontLigatures}
+                  onChange={(v) => setField("fontLigatures", v)}
+                />
+              </SettingRow>
+              <SettingRow
                 label={t("hosts.cursorBlinking")}
                 defaultKey="cursorBlink"
                 description={t("hosts.cursorBlinkingDesc")}
@@ -664,6 +702,29 @@ export function HostTerminalSettings({
           )}
         </div>
       </SectionCard>
+
+      {importing && (
+        <Suspense fallback={null}>
+          <ImportColorSchemeDialog
+            fontFamily={form.fontFamily}
+            fontSize={form.fontSize}
+            onImport={handleImportScheme}
+            onClose={() => setImporting(false)}
+          />
+        </Suspense>
+      )}
+
+      {advanced && !userDefaults && (
+        <HostHighlightsCard
+          value={form.hostHighlights}
+          onChange={(value) => setField("hostHighlights", value)}
+          colors={resolveTermixThemeColors(
+            form.theme,
+            appTheme,
+            form.customThemeColors,
+          )}
+        />
+      )}
 
       {advanced && <TerminalBehaviorSettings form={form} setField={setField} />}
     </>

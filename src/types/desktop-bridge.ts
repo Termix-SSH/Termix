@@ -237,6 +237,8 @@ export interface DesktopBridge {
   backendPort: number | undefined;
   getAppVersion: () => Promise<string>;
   getPlatform: () => Promise<string>;
+  /** Whether a screen reader or other assistive tool is running. */
+  isScreenReaderActive: () => Promise<boolean>;
   /** Kept so the interface size can reset a zoom an earlier build applied. */
   setZoomFactor: (factor: number) => void;
 

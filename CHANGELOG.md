@@ -167,6 +167,11 @@
 - Pause command history from Settings, Terminal, and delete old commands that look like they hold a password in one go
 - Copied passwords, tokens and keys leave the clipboard after 30 seconds if they are still on it. Change the time or turn it off in Settings under Account. The desktop app also keeps them out of the clipboard history
 - Termix asks before a server uses your forwarded SSH key, and shows the key and what it is for. Allow once, allow for the session or refuse. New hosts ask, and existing hosts can turn it on next to SSH agent forwarding
+- Highlight your own words or patterns in the terminal, in Settings under Terminal, with extra ones per host. Watch rules can color what they match
+- Import color schemes from iTerm2, Windows Terminal and Alacritty, with a preview before saving
+- A font ligatures setting for the terminal, off by default
+- A screen reader mode setting for the terminal. The desktop app offers it when a screen reader is running
+- The terminal speaks the Kitty keyboard protocol, so Neovim, Helix and other programs see every key combination. A host setting turns it off
 
 ### Changed
 

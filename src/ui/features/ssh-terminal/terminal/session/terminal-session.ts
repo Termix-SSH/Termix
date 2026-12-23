@@ -34,6 +34,10 @@ import * as connection from "./connection";
 import type { RememberedTmuxSession } from "../tmux-reattach";
 import type { FullCopy } from "../tmux-full-copy";
 import type { ShellTracker } from "../shell/shell-tracker";
+import type { KittyKeyboard } from "../keyboard/kitty-keyboard";
+import type { HighlightLayer } from "../../look/highlight-layer";
+import { activeHighlightRules } from "../../../../../types/ssh-terminal/terminal-settings";
+import { watchHighlights } from "../../terminal-tools/watch/watch-store";
 import type { TerminalHandle, TerminalHostConfig } from "../terminal-types";
 import type {
   TerminalSessionMessage,
@@ -70,6 +74,9 @@ export class TerminalSession {
   readonly zmodem: ZmodemLink;
   /** What the shell says about its commands and folder. */
   shell: ShellTracker | null = null;
+  /** The kitty keyboard protocol, while the terminal is open. */
+  kitty: KittyKeyboard | null = null;
+  highlights: HighlightLayer | null = null;
   readonly uploadedPath = createUploadedPathInput();
 
   // Connection flags. Each guards one of the many ways a socket can end.
@@ -220,9 +227,21 @@ export class TerminalSession {
     if (
       envBefore.config !== env.config ||
       envBefore.appTheme !== env.appTheme ||
+      envBefore.user.screenReaderMode !== env.user.screenReaderMode ||
       before.previewTheme !== props.previewTheme
     ) {
       this.applyOptions();
+    }
+    if (
+      envBefore.config !== env.config ||
+      envBefore.user.highlights !== env.user.highlights
+    ) {
+      this.updateHighlights();
+    } else if (
+      envBefore.appTheme !== env.appTheme ||
+      before.previewTheme !== props.previewTheme
+    ) {
+      this.highlights?.refresh();
     }
     if (
       envBefore.user.gpuRendering !== env.user.gpuRendering ||
@@ -237,6 +256,17 @@ export class TerminalSession {
     ) {
       this.loadAutocompleteHistory();
     }
+  }
+
+  /** The user's and host's highlights, plus the watch rules that are on. */
+  updateHighlights(): void {
+    this.highlights?.set([
+      ...activeHighlightRules(
+        this.env.config.hostHighlights,
+        this.env.user.highlights,
+      ),
+      ...watchHighlights(this.props.sessionTabId),
+    ]);
   }
 
   /** Opens xterm in the element once; later mounts only move it. */

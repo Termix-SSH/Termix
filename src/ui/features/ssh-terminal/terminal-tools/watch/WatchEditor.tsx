@@ -18,6 +18,14 @@ import {
 import { getSessionHandle } from "../../session-registry";
 
 import { kit } from "@/components/kit-looks";
+import { loadLinearRegex } from "../../lib/linear-regex";
+import {
+  HIGHLIGHT_COLORS,
+  type HighlightColor,
+} from "../../../../../types/ssh-terminal/terminal-settings";
+
+const NO_COLOR = "none";
+
 function readRules(value: unknown): WatchRule[] {
   let parsed = value;
   if (typeof parsed === "string") {
@@ -58,6 +66,7 @@ export function WatchEditor({
   const [kind, setKind] = useState<WatchKind>("match");
   const [pattern, setPattern] = useState("");
   const [regex, setRegex] = useState(false);
+  const [color, setColor] = useState<HighlightColor | "">("");
   const [seconds, setSeconds] = useState("30");
   const [error, setError] = useState<string | null>(null);
   const timed = kind === "quiet" || kind === "command";
@@ -79,14 +88,17 @@ export function WatchEditor({
       });
   }
 
-  function addRule() {
+  async function addRule() {
     const rule: WatchRule = {
       id: newRuleId(),
       name: name.trim(),
       kind,
-      ...(kind === "match" ? { pattern, regex } : {}),
+      ...(kind === "match"
+        ? { pattern, regex, ...(color ? { color } : {}) }
+        : {}),
       ...(timed ? { seconds: Number(seconds) } : {}),
     };
+    if (rule.regex) await loadLinearRegex().catch(() => {});
     const problem = validateWatchRule(rule);
     setError(problem);
     if (problem) return;
@@ -216,6 +228,21 @@ export function WatchEditor({
               />
               {t("terminal.searchRegex")}
             </Label>
+            <Select
+              value={color || NO_COLOR}
+              onValueChange={(value) =>
+                setColor(value === NO_COLOR ? "" : (value as HighlightColor))
+              }
+              aria-label={t("terminalTools.watch.color")}
+              contentClassName="z-[140]"
+              options={[
+                { value: NO_COLOR, label: t("terminalTools.watch.noColor") },
+                ...HIGHLIGHT_COLORS.map((value) => ({
+                  value,
+                  label: t(`hosts.highlightColors.${value}`),
+                })),
+              ]}
+            />
           </>
         )}
         {timed && (
@@ -239,7 +266,7 @@ export function WatchEditor({
           </p>
         )}
         {error && <p className="text-small text-error">{t(error)}</p>}
-        <Button size="xs" variant="outline" onClick={addRule}>
+        <Button size="xs" variant="outline" onClick={() => void addRule()}>
           {t("terminalTools.watch.add")}
         </Button>
       </div>

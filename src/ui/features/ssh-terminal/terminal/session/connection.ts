@@ -257,6 +257,8 @@ export function onOpen(
   // Before anything else, so the server counts every chunk it sends.
   ws.send(JSON.stringify({ type: "flow_control" }));
   s.output.reset();
+  // A new shell asked for nothing yet; a replay says what a live one asked.
+  s.kitty?.reset();
   armConnectTimer(s);
   s.currentHostConfig = hc;
 
@@ -329,33 +331,39 @@ export function onOpen(
 }
 
 /** Keys and pastes from xterm. */
-export function onTyped(s: TerminalSession, ws: WebSocket, data: string): void {
+export function onTyped(
+  s: TerminalSession,
+  ws: WebSocket,
+  data: string,
+  /** What a key encoded for the kitty protocol types in plain terms. */
+  typed = data,
+): void {
   if (s.sessionEnded) {
-    if (data === "\r") s.reconnectAfterEnd();
+    if (typed === "\r") s.reconnectAfterEnd();
     return;
   }
   if (ws.readyState !== WebSocket.OPEN) return;
-  s.uploadedPath.userTyped(data);
+  s.uploadedPath.userTyped(typed);
   const term = s.term;
-  if ((data === "\r" || data === "\n") && s.props.onOpenFileInEditor) {
+  if ((typed === "\r" || typed === "\n") && s.props.onOpenFileInEditor) {
     const match = s.tracker.command.trim().match(/^termix\s+(.+)$/);
     if (match) {
-      s.tracker.track(data);
+      s.tracker.track(typed);
       s.autocomplete.clearSuggestion();
       term?.write("\r\n");
       s.send({ type: "open_file_in_editor", path: match[1].trim() });
       return;
     }
   }
-  s.tracker.track(data);
+  s.tracker.track(typed);
   const predicted = s.output.alternateScreen
     ? ""
-    : s.output.localEcho?.handleInput(data);
+    : s.output.localEcho?.handleInput(typed);
   if (predicted) term?.write(predicted);
-  s.autocomplete.onTyped(data);
-  s.shell?.noteInput(data);
+  s.autocomplete.onTyped(typed);
+  s.shell?.noteInput(typed);
   ws.send(JSON.stringify({ type: "input", data }));
-  s.mirrorInput(data);
+  s.mirrorInput(typed);
 }
 
 export function onClose(s: TerminalSession, event: CloseEvent): void {

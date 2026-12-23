@@ -364,6 +364,8 @@ describe("terminal settings routes", () => {
       copyOnSelect: false,
       gpuRendering: true,
       inlineImages: true,
+      screenReaderMode: false,
+      highlights: [],
     });
     expect(body).not.toHaveProperty("newHostDefaults");
     const other = await server.request("GET", "/client-settings", {

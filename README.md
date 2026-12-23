@@ -88,7 +88,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 
 - Hosts in folders and smart folders with tags and your own fields, edited many at once and shared to another device by QR code
 - A trash for deleted hosts and credentials, and a clear choice when two people edit the same one
-- SSH terminal with split screen, snippets, macros, history and typing to many hosts at once
+- SSH terminal with split screen, snippets, macros, history, your own highlights and typing to many hosts at once
 - Marks for each command with its exit code, and a notification when a long one ends
 - Tabs you can reopen, group, color by host and move into their own window
 - Local shells in the desktop app, with PowerShell, WSL, Git Bash and your own
@@ -119,7 +119,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - The whole server backed up to one encrypted file, by hand or on a schedule, copied to S3 and restored from the first screen
 - HTTPS certificates from Let's Encrypt for a domain or IP address, renewed on their own
 - Sync between the desktop app and one or more servers, with an offline copy
-- A dashboard you can arrange, dark, light and community themes, and about 30 languages
+- A dashboard you can arrange, dark, light and community themes, color schemes from other terminals, and about 30 languages
 - SQLite, PostgreSQL or MySQL, and a command to move a server from one to another
 - Low disk warnings and a Prometheus metrics page for the server itself
 

@@ -95,6 +95,7 @@ export function createKeyHandler(s: TerminalSession) {
   };
   return (e: KeyboardEvent): boolean => {
     const term = s.term;
+    if (e.type === "keyup") s.kitty?.handleKeyUp(e);
     if (e.type !== "keydown" || !term) return true;
 
     // Bindings never take the keys of an open completion list.
@@ -192,8 +193,9 @@ export function createKeyHandler(s: TerminalSession) {
       return false;
     }
 
-    // Browser shortcuts the shell should get as control keys.
-    if (only(e, { ctrl: true, alt: true })) {
+    // Browser shortcuts the shell should get as control keys. With the kitty
+    // protocol on, the program gets the key itself below.
+    if (only(e, { ctrl: true, alt: true }) && !s.kitty?.flags()) {
       const key = e.key.toLowerCase();
       if (["w", "t", "n", "q"].includes(key)) {
         s.sendUserInput(String.fromCharCode(key.charCodeAt(0) - 96));
@@ -201,6 +203,8 @@ export function createKeyHandler(s: TerminalSession) {
       }
     }
 
-    return s.autocomplete.handleKey(e) ?? true;
+    const passed = s.autocomplete.handleKey(e);
+    if (passed === false) return false;
+    return s.kitty?.handleKeyDown(e) ? false : (passed ?? true);
   };
 }

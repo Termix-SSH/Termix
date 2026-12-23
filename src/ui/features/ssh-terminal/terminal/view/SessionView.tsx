@@ -17,6 +17,7 @@ import { useSessionState } from "./use-session-state";
 import { TerminalConnection } from "./TerminalConnection";
 import { BroadcastMark, SessionOverlays } from "./SessionOverlays";
 import { SessionPrompts } from "./SessionPrompts";
+import { ScreenReaderOffer } from "./ScreenReaderOffer";
 
 export function SessionView({
   session,
@@ -85,6 +86,7 @@ export function SessionView({
             }}
           />
         )}
+        <ScreenReaderOffer />
         <div
           ref={ref}
           className="relative h-full w-full"

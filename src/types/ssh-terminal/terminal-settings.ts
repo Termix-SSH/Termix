@@ -40,6 +40,41 @@ interface SyntaxHighlightingOptions {
   numbers: boolean;
 }
 
+/** The palette colors a highlight can use, so it follows the theme. */
+export const HIGHLIGHT_COLORS = [
+  "red",
+  "green",
+  "yellow",
+  "blue",
+  "magenta",
+  "cyan",
+  "brightRed",
+  "brightGreen",
+  "brightYellow",
+  "brightBlue",
+  "brightMagenta",
+  "brightCyan",
+] as const;
+export type HighlightColor = (typeof HIGHLIGHT_COLORS)[number];
+
+export const MAX_HIGHLIGHT_RULES = 50;
+export const MAX_HIGHLIGHT_PATTERN = 200;
+
+/** Text the user wants colored in the terminal. */
+export interface HighlightRule {
+  id: string;
+  pattern: string;
+  regex: boolean;
+  matchCase: boolean;
+  color: HighlightColor;
+}
+
+/** A host's own highlights, added to the user's or used instead of them. */
+export interface HostHighlights {
+  rules: HighlightRule[];
+  replace: boolean;
+}
+
 export type CursorStyle = "block" | "underline" | "bar";
 export type BellStyle = "none" | "sound" | "visual" | "both";
 export type FastScrollModifier = "alt" | "ctrl" | "shift";
@@ -65,6 +100,8 @@ export interface TerminalAppearance {
   backgroundImage: string;
   backgroundImageOpacity: number;
   customThemeColors: TerminalThemeColors | null;
+  /** Draw programming ligatures such as arrows and comparisons. */
+  fontLigatures: boolean;
 }
 
 /** How a terminal behaves on one host. */
@@ -101,6 +138,9 @@ export interface TerminalBehavior {
   cloudflareTunnelPort: number;
   cloudflareTunnelClientId: string;
   cloudflareTunnelClientSecret: string;
+  /** The kitty keyboard protocol, so programs can tell every key apart. */
+  kittyKeyboard: boolean;
+  hostHighlights: HostHighlights;
 }
 
 /** Everything the host editor's Terminal tab edits. */
@@ -121,6 +161,7 @@ const APPEARANCE_KEYS = [
   "backgroundImage",
   "backgroundImageOpacity",
   "customThemeColors",
+  "fontLigatures",
 ] as const satisfies readonly (keyof TerminalAppearance)[];
 
 /** The look of a terminal, which a host-less one like the local terminal reads from defaults. */
@@ -154,6 +195,8 @@ const BEHAVIOR_KEYS = [
   "cloudflareTunnelPort",
   "cloudflareTunnelClientId",
   "cloudflareTunnelClientSecret",
+  "kittyKeyboard",
+  "hostHighlights",
 ] as const satisfies readonly (keyof TerminalBehavior)[];
 
 export const DEFAULT_MOSH_COMMAND = "mosh-server new -s -l LANG=en_US.UTF-8";
@@ -183,6 +226,7 @@ export const DEFAULT_APPEARANCE: TerminalAppearance = {
   backgroundImage: "",
   backgroundImageOpacity: 0.15,
   customThemeColors: null,
+  fontLigatures: false,
 };
 
 export const DEFAULT_BEHAVIOR: TerminalBehavior = {
@@ -213,6 +257,8 @@ export const DEFAULT_BEHAVIOR: TerminalBehavior = {
   cloudflareTunnelPort: 443,
   cloudflareTunnelClientId: "",
   cloudflareTunnelClientSecret: "",
+  kittyKeyboard: true,
+  hostHighlights: { rules: [], replace: false },
 };
 
 export const DEFAULT_HOST_TERMINAL_SETTINGS: HostTerminalSettings = {
@@ -243,6 +289,9 @@ export interface TerminalUserSettings {
   gpuRendering: boolean;
   /** Show sixel and iTerm inline images. */
   inlineImages: boolean;
+  /** Read terminal output to a screen reader. */
+  screenReaderMode: boolean;
+  highlights: HighlightRule[];
 }
 
 export const DEFAULT_USER_SETTINGS: TerminalUserSettings = {
@@ -255,6 +304,8 @@ export const DEFAULT_USER_SETTINGS: TerminalUserSettings = {
   copyOnSelect: false,
   gpuRendering: true,
   inlineImages: true,
+  screenReaderMode: false,
+  highlights: [],
 };
 
 const ENUMS: Record<string, readonly string[]> = {
@@ -289,6 +340,46 @@ function finite(value: unknown): number | undefined {
   if (value === null || value === undefined || value === "") return undefined;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+/** Stored highlight rules, without the ones that don't fit. */
+export function readHighlightRules(value: unknown): HighlightRule[] {
+  let parsed = value;
+  if (typeof parsed === "string") {
+    try {
+      parsed = JSON.parse(parsed);
+    } catch {
+      return [];
+    }
+  }
+  if (!Array.isArray(parsed)) return [];
+  const rules: HighlightRule[] = [];
+  for (const item of parsed) {
+    if (rules.length >= MAX_HIGHLIGHT_RULES) break;
+    if (!isObject(item)) continue;
+    const { id, pattern, color } = item;
+    if (typeof id !== "string" || !id) continue;
+    if (typeof pattern !== "string" || !pattern) continue;
+    if (pattern.length > MAX_HIGHLIGHT_PATTERN) continue;
+    if (!HIGHLIGHT_COLORS.includes(color as HighlightColor)) continue;
+    rules.push({
+      id,
+      pattern,
+      color: color as HighlightColor,
+      regex: item.regex === true,
+      matchCase: item.matchCase === true,
+    });
+  }
+  return rules;
+}
+
+/** The rules a terminal colors: the host's first, then the user's. */
+export function activeHighlightRules(
+  host: HostHighlights | null | undefined,
+  user: HighlightRule[] | null | undefined,
+): HighlightRule[] {
+  const own = host?.rules ?? [];
+  return host?.replace ? own : [...own, ...(user ?? [])];
 }
 
 /** One key's value, typed, or undefined when it does not fit the key. */
@@ -328,6 +419,15 @@ function pick(key: string, value: unknown): unknown {
           : undefined;
     case "customThemeColors":
       return value === null ? null : isObject(value) ? value : undefined;
+    case "hostHighlights": {
+      const stored = asObject(value);
+      return stored
+        ? {
+            rules: readHighlightRules(stored.rules),
+            replace: stored.replace === true,
+          }
+        : undefined;
+    }
     case "syntaxHighlightingOptions":
       return isObject(value)
         ? { ...DEFAULT_SYNTAX_HIGHLIGHTING, ...value }
@@ -419,6 +519,8 @@ export function readUserSettings(
     copyOnSelect: source.copyOnSelect === true,
     gpuRendering: source.gpuRendering !== false,
     inlineImages: source.inlineImages !== false,
+    screenReaderMode: source.screenReaderMode === true,
+    highlights: readHighlightRules(source.highlights),
   };
 }
 

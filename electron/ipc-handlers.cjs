@@ -106,6 +106,8 @@ function registerAppInfo({
 }) {
   ipc.handle("get-app-version", () => app.getVersion());
   ipc.handle("get-platform", () => process.platform);
+  // True when a screen reader or other assistive tool is running.
+  ipc.handle("screen-reader-active", () => app.accessibilitySupportEnabled);
   ipc.handle("get-embedded-server-status", () => backend.status());
 
   ipc.handle("diagnostics-desktop-log", () => readLogTail(fs, logFile));

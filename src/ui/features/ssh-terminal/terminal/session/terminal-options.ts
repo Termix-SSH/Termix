@@ -1,3 +1,4 @@
+import { setLigatures } from "../../look/ligatures";
 import type { ITerminalOptions, ITheme } from "@xterm/xterm";
 import type { TerminalSession } from "./terminal-session";
 import type { SessionEnv, TerminalConfig } from "./session-types";
@@ -108,6 +109,7 @@ function sharedOptions(s: TerminalSession): ITerminalOptions {
     fontFamily: resolveTerminalFontFamily(config.fontFamily),
     rightClickSelectsWord: config.rightClickSelectsWord,
     macOptionIsMeta: config.macOptionIsMeta,
+    screenReaderMode: s.env.user.screenReaderMode === true,
     fastScrollSensitivity: config.fastScrollSensitivity,
     minimumContrastRatio: config.minimumContrastRatio,
     letterSpacing: config.letterSpacing,
@@ -147,6 +149,7 @@ export function applyTerminalOptions(s: TerminalSession): void {
       (term.options as Record<string, unknown>)[key] = options[key];
     }
   }
+  setLigatures(term, !!s.env.config.fontLigatures);
   applyTerminalPadding(term, s.env.config.padding, markGutter(s));
   if (s.fitAddon && s.state.isFitted) s.performFit();
   s.hardRefresh();
