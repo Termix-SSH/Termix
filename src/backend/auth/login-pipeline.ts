@@ -14,6 +14,7 @@ import crypto from "crypto";
 import type { PluginSecondFactorPrompt } from "../plugins/sdk/backend.js";
 import type { Request, Response } from "express";
 import { AuthManager } from "./auth-manager.js";
+import { adminAddressRefused } from "../http/allowed-addresses.js";
 import { answerIfBusy } from "./passwords.js";
 import { loginRateLimiter } from "./login-rate-limiter.js";
 import { authLogger } from "../logging/logger.js";
@@ -230,6 +231,16 @@ function assertAccountEnabled(user: {
   );
 }
 
+/** An admin account limited to some addresses can't sign in from others. */
+async function assertAdminAddress(req: Request, userId: string): Promise<void> {
+  if (!(await adminAddressRefused(req, userId))) return;
+  throw new LoginMethodError(
+    "Admin accounts can't sign in from this address",
+    403,
+    "address_not_allowed",
+  );
+}
+
 async function resolveUser(
   identity: VerifiedIdentity,
   deviceType: DeviceType,
@@ -340,6 +351,7 @@ async function loginUser(
 ): Promise<LoginResult> {
   assertAccountEnabled(user);
   assertMethodAllowedFor(user, identity, context.methodId);
+  await assertAdminAddress(req, user.id);
 
   await unlockUser(user, identity, deviceType);
   if ("password" in identity && identity.password) {
@@ -555,6 +567,7 @@ export async function verifySecondFactorAndRespond(
   if (!user) return res.status(404).json({ error: "User not found" });
   try {
     assertAccountEnabled(user);
+    await assertAdminAddress(req, user.id);
   } catch (error) {
     return sendLoginError(res, error);
   }

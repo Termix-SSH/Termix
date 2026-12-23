@@ -17,7 +17,10 @@ const MAX_AGE_MS = 10 * 60 * 1000;
 const ID_PATTERN = /^[a-f0-9]{32}$/;
 
 type RecoveryCommand =
-  "list-admins" | "reset-second-factor" | "revoke-sessions";
+  | "list-admins"
+  | "reset-second-factor"
+  | "revoke-sessions"
+  | "allow-all-addresses";
 
 interface RecoveryRequest {
   id: string;
@@ -61,9 +64,12 @@ function readRequest(file: string): RecoveryRequest | string {
   const parsed = JSON.parse(fs.readFileSync(file, "utf8")) as RecoveryRequest;
   if (!ID_PATTERN.test(String(parsed.id))) return "bad id";
   if (
-    !["list-admins", "reset-second-factor", "revoke-sessions"].includes(
-      parsed.command,
-    )
+    ![
+      "list-admins",
+      "reset-second-factor",
+      "revoke-sessions",
+      "allow-all-addresses",
+    ].includes(parsed.command)
   ) {
     return "unknown command";
   }
@@ -110,6 +116,18 @@ async function runRecoveryRequest(
       .filter((user) => user.isAdmin)
       .map((user) => user.username);
     return { ok: true, message: `${admins.length} admin(s)`, admins };
+  }
+
+  if (request.command === "allow-all-addresses") {
+    const { getAllowedAddresses, saveAllowedAddresses } =
+      await import("../http/allowed-addresses.js");
+    const { scope, addresses } = getAllowedAddresses();
+    await saveAllowedAddresses({ scope, addresses: [] });
+    await audit("recovery_allow_all_addresses", {}, { scope, addresses });
+    return {
+      ok: true,
+      message: `Removed ${addresses.length} allowed address(es). Termix can be used from anywhere again.`,
+    };
   }
 
   const { AuthManager } = await import("../auth/auth-manager.js");

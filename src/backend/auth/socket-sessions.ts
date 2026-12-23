@@ -16,6 +16,8 @@ interface SocketBinding {
   userId: string;
   /** Set when an API key opened the socket through a carrier session. */
   apiKeyId?: string;
+  /** Where the socket came from. */
+  address?: string;
   close(): void;
   /** Bytes read so far, for sockets whose frames core never sees. */
   bytesRead?(): number;
@@ -147,6 +149,19 @@ export function endUserSocketSessions(
     if ([...set].some((entry) => entry.binding.userId === userId)) {
       endSocketSession(sessionId);
     }
+  }
+}
+
+/** Closes every socket the test picks. */
+export function endSocketsWhere(
+  test: (binding: SocketBinding) => boolean,
+): void {
+  const picked = [...bySession.values()]
+    .flatMap((set) => [...set])
+    .filter((entry) => test(entry.binding));
+  for (const entry of picked) {
+    remove(entry);
+    closeEntry(entry);
   }
 }
 

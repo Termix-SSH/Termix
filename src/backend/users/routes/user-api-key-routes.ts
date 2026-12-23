@@ -8,6 +8,7 @@ import {
 } from "../../operations/key-scopes.js";
 import crypto from "crypto";
 import { nanoid } from "nanoid";
+import { addressListError, readAddressList } from "../../http/address-list.js";
 import { hashToken } from "../../crypto/token-hash.js";
 import { authLogger } from "../../logging/logger.js";
 import {
@@ -185,6 +186,11 @@ export function registerUserApiKeyRoutes(
    *               autoApprove:
    *                 type: boolean
    *                 description: Run what approval rules would hold for a person. Refusals still apply. Only for keys limited to actions.
+   *               allowedAddresses:
+   *                 type: array
+   *                 items:
+   *                   type: string
+   *                 description: IP addresses and CIDR ranges the key works from. Left out means from anywhere.
    *     responses:
    *       201:
    *         description: API key created. Contains the full token (shown only once).
@@ -200,7 +206,7 @@ export function registerUserApiKeyRoutes(
   async function createKey(req: Request, res: Response, self: boolean) {
     try {
       const { name, expiresAt, scopes } = req.body;
-      const { hostIds, autoApprove } = req.body;
+      const { hostIds, autoApprove, allowedAddresses } = req.body;
       const targetUserId: unknown = self
         ? (req as AuthenticatedRequest).userId
         : req.body.userId;
@@ -283,6 +289,17 @@ export function registerUserApiKeyRoutes(
       }
       const hostIdsValue: number[] | null = hostIds ?? null;
 
+      const addressInput = readAddressList(allowedAddresses ?? []);
+      const addressProblem = addressListError(addressInput);
+      if (addressProblem) {
+        return res
+          .status(400)
+          .json({ error: addressProblem, code: "INVALID_ADDRESS" });
+      }
+      const addressesValue = addressInput?.addresses.length
+        ? addressInput.addresses
+        : null;
+
       const rawToken = "tmx_" + crypto.randomBytes(32).toString("hex");
       const tokenPrefix = rawToken.substring(0, 12);
       const tokenHash = hashToken(rawToken);
@@ -302,6 +319,9 @@ export function registerUserApiKeyRoutes(
         scopes: scopesValue ? JSON.stringify(scopesValue) : null,
         hostIds: hostIdsValue ? JSON.stringify(hostIdsValue) : null,
         autoApprove: autoApprove === true,
+        allowedAddresses: addressesValue
+          ? JSON.stringify(addressesValue)
+          : null,
       });
 
       const actorId = (req as AuthenticatedRequest).userId;
@@ -322,6 +342,7 @@ export function registerUserApiKeyRoutes(
           scopes: scopesValue,
           hostIds: hostIdsValue,
           autoApprove: autoApprove === true,
+          allowedAddresses: addressesValue,
         }),
         ipAddress,
         userAgent,
@@ -339,6 +360,7 @@ export function registerUserApiKeyRoutes(
         scopes: scopesValue,
         hostIds: hostIdsValue,
         autoApprove: autoApprove === true,
+        allowedAddresses: addressesValue,
         token: rawToken,
       });
     } catch (err) {
@@ -389,6 +411,11 @@ export function registerUserApiKeyRoutes(
    *               autoApprove:
    *                 type: boolean
    *                 description: Run what approval rules would hold for a person. Refusals still apply.
+   *               allowedAddresses:
+   *                 type: array
+   *                 items:
+   *                   type: string
+   *                 description: IP addresses and CIDR ranges the key works from. Left out means from anywhere.
    *     responses:
    *       201:
    *         description: API key created. Contains the full token (shown only once).

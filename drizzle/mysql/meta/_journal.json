@@ -155,6 +155,13 @@
       "when": 1798006349487,
       "tag": "0091_worthless_black_knight",
       "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "5",
+      "when": 1798008626998,
+      "tag": "0092_lean_sunspot",
+      "breakpoints": true
     }
   ]
 }

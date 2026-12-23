@@ -38,6 +38,15 @@ import { bindSocket } from "../auth/socket-sessions.js";
 import { isPluginInstalled, wakePlugin } from "./http.js";
 import { normalizeCookieHeader } from "../auth/session-cookie.js";
 import { embeddedHostRefused } from "../http/embedded-host.js";
+import {
+  adminAddressRefused,
+  auditRefusal,
+  isAddressAllowed,
+} from "../http/allowed-addresses.js";
+import {
+  getClientIp,
+  getRequestBaseUrlWithForceHTTPS,
+} from "../http/request-origin.js";
 
 const PLUGIN_WS_PREFIX = "/plugin-ws/";
 
@@ -136,6 +145,13 @@ async function verifyToken(
     if (!payload?.userId || !payload.sessionId) return null;
     const path = (request.url ?? "").split("?")[0];
     if (sessionAccessRefusal(payload, path)) return null;
+    if (
+      payload.apiKeyId &&
+      !(await apiKeyUsableFrom(payload.apiKeyId, getClientIp(request)))
+    ) {
+      return null;
+    }
+    if (await adminAddressRefused(request, payload.userId)) return null;
     return {
       userId: payload.userId,
       sessionId: payload.sessionId,
@@ -144,6 +160,18 @@ async function verifyToken(
   } catch {
     return null;
   }
+}
+
+/** A ticket made with a key works only where the key itself would. */
+async function apiKeyUsableFrom(
+  keyId: string,
+  address: string,
+): Promise<boolean> {
+  const { createCurrentApiKeyRepository } =
+    await import("../database/repositories/factory.js");
+  const { apiKeyAddressAllowed } = await import("../auth/api-key-auth.js");
+  const key = await createCurrentApiKeyRepository().findById(keyId);
+  return !!key && apiKeyAddressAllowed(key, address);
 }
 
 function reject(socket: Duplex, status: number, message: string): void {
@@ -239,6 +267,7 @@ async function handlePluginUpgrade(
     if (caller) {
       const bound = bindSocket({
         ...caller,
+        address: getClientIp(request),
         close: () => socket.destroy(),
         bytesRead: () =>
           (socket as Duplex & { bytesRead?: number }).bytesRead ?? 0,
@@ -255,13 +284,11 @@ async function handlePluginUpgrade(
     return true;
   }
 
-  const { getClientIp, getRequestBaseUrlWithForceHTTPS } =
-    await import("../http/request-origin.js");
   const { DataCrypto } = await import("../crypto/data-crypto.js");
   const connection = {
     userId,
     request,
-    clientIp: getClientIp(request as never),
+    clientIp: getClientIp(request),
     requestOrigin: getRequestBaseUrlWithForceHTTPS(request as never),
     ...(apiKeyId ? { apiKeyId } : {}),
     isDataUnlocked: () => !!userId && !!DataCrypto.getUserDataKey(userId),
@@ -271,6 +298,7 @@ async function handlePluginUpgrade(
     if (caller) {
       const bound = bindSocket({
         ...caller,
+        address: getClientIp(request),
         close: () => {
           ws.close(1008, "Session ended");
           // A peer that never answers the close still loses the socket.
@@ -328,6 +356,12 @@ export function attachPluginWebSockets(server: HttpServer): void {
 
   server.on("upgrade", (request, socket, head) => {
     if (embeddedHostRefused(request as IncomingMessage)) {
+      reject(socket as Duplex, 403, "Forbidden");
+      return;
+    }
+    const address = getClientIp(request as IncomingMessage);
+    if (!isAddressAllowed(address)) {
+      auditRefusal(address);
       reject(socket as Duplex, 403, "Forbidden");
       return;
     }

@@ -329,6 +329,10 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
       setLoginRulesCheck(loginRulesStarted);
     }
 
+    const { loadAllowedAddresses } =
+      await import("./http/allowed-addresses.js");
+    await loadAllowedAddresses();
+
     const { serverReady } = await import("./database/database.js");
     httpServerLoaded = true;
     await serverReady;

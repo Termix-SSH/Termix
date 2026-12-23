@@ -1,5 +1,6 @@
 import type { Request } from "express";
 import type { IncomingMessage } from "http";
+import { BlockList, isIP } from "node:net";
 
 function firstHeaderValue(value: string | string[] | undefined): string {
   if (!value) return "";
@@ -68,11 +69,37 @@ export function normalizeBasePath(value: unknown): string {
   return basePath.slice(0, end);
 }
 
-/** Real client IP after Express has applied its configured proxy trust policy. */
+const loopback = new BlockList();
+loopback.addSubnet("127.0.0.0", 8, "ipv4");
+loopback.addAddress("::1", "ipv6");
+
+function isLoopback(address: string): boolean {
+  const family = isIP(address);
+  return (
+    family !== 0 && loopback.check(address, family === 4 ? "ipv4" : "ipv6")
+  );
+}
+
+/**
+ * Real client IP after Express has applied its configured proxy trust policy.
+ * A socket upgrade never went through Express, so it gets the same policy
+ * here: X-Forwarded-For counts only as far back as loopback proxies wrote it.
+ */
 export function getClientIp(req: Request | IncomingMessage): string {
   if ("ip" in req && req.ip) return req.ip;
 
-  return req.socket?.remoteAddress ?? "unknown";
+  let address = req.socket?.remoteAddress;
+  if (!address) return "unknown";
+  const forwarded = [req.headers?.["x-forwarded-for"] ?? []]
+    .flat()
+    .join(",")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  while (isLoopback(address) && forwarded.length > 0) {
+    address = forwarded.pop() as string;
+  }
+  return address;
 }
 
 export function getRequestOrigin(req: Request | IncomingMessage): string {

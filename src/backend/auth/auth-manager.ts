@@ -23,6 +23,7 @@ import {
   requestToken,
 } from "./auth-request.js";
 import { applyAdminImpersonation } from "./admin-impersonation.js";
+import { refuseAdminAddress } from "../http/allowed-addresses.js";
 import { handleApiKeyAuth } from "./api-key-auth.js";
 import { coreTimers } from "../schedule/timers.js";
 import { SessionTokens } from "./session-tokens.js";
@@ -175,6 +176,7 @@ class AuthManager extends SessionTokens {
       }
 
       if (this.refuseSession(req, res, payload)) return;
+      if (await refuseAdminAddress(req, res, payload.userId)) return;
 
       if (payload.sessionId) {
         try {
@@ -351,6 +353,8 @@ class AuthManager extends SessionTokens {
           );
           return res.status(403).json({ error: "Admin access required" });
         }
+
+        if (await refuseAdminAddress(req, res, payload.userId)) return;
 
         const authReq = req as AuthenticatedRequest;
         authReq.userId = payload.userId;

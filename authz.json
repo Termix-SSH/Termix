@@ -1425,6 +1425,12 @@
         "newPassword": "Authz-unused-123!"
       }
     },
+    "GET /users/allowed-addresses": {
+      "access": "admin"
+    },
+    "PUT /users/allowed-addresses": {
+      "access": "admin"
+    },
     "GET /users/api-keys": {
       "access": "admin"
     },

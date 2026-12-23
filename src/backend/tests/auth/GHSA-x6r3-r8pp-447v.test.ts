@@ -39,6 +39,12 @@ vi.mock("../../plugins/permissions.js", () => ({
   hasCapability: async () => true,
 }));
 
+vi.mock("../../database/repositories/factory.js", () => ({
+  createCurrentApiKeyRepository: () => apiKeys,
+  createCurrentUserRepository: () => ({ findById: async () => null }),
+  createCurrentSettingsRepository: () => ({ get: async () => null }),
+}));
+
 const { TestSqliteDatabase } =
   await import("../database/repositories/test-support.js");
 const { SessionRepository } =

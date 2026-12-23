@@ -821,6 +821,8 @@ export const apiKeys = mysqlTable(
     hostIds: text("host_ids"),
     // Runs what rules would send for approval. Never what they refuse.
     autoApprove: boolean("auto_approve").notNull().default(false),
+    // JSON list of addresses and CIDR ranges. Null means from anywhere.
+    allowedAddresses: text("allowed_addresses"),
   },
   (table) => [index("idx_api_keys_user_id").on(table.userId)],
 );

@@ -14,6 +14,7 @@ const NEW_COLUMNS: Array<[table: string, column: string, definition: string]> = 
   ["api_keys", "scopes", "TEXT"],
   ["api_keys", "host_ids", "TEXT"],
   ["api_keys", "auto_approve", "INTEGER NOT NULL DEFAULT 0"],
+  ["api_keys", "allowed_addresses", "TEXT"],
   ["audit_logs", "prev_hash", "TEXT"],
   ["audit_logs", "hash", "TEXT"],
   ["plugins", "run_unisolated", "INTEGER NOT NULL DEFAULT 0"],

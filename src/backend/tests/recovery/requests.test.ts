@@ -26,6 +26,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
       return 4;
     },
   }),
+  createCurrentSettingsRepository: () => ({ set: async () => undefined }),
 }));
 vi.mock("../../auth/second-factor-admin.js", () => ({
   resetUserSecondFactors: async (id: string) => {
@@ -129,6 +130,20 @@ describe("termix-recover", () => {
     const { code } = await runCli(["revoke-sessions", "--all"]);
     expect(code).toBe(0);
     expect(h.revokedAll).toBe(1);
+  });
+
+  it("clears the allowed address list", async () => {
+    const allowed = await import("../../http/allowed-addresses.js");
+    allowed.setAllowedAddressesForTests({
+      scope: "admins",
+      addresses: ["10.0.0.1"],
+    });
+    const { code } = await runCli(["allow-all-addresses"]);
+    expect(code).toBe(0);
+    expect(allowed.getAllowedAddresses().addresses).toEqual([]);
+    expect(h.audits[0]).toMatchObject({
+      action: "recovery_allow_all_addresses",
+    });
   });
 
   it("reports an unknown user", async () => {

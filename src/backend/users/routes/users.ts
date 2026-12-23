@@ -15,6 +15,7 @@ import {
   registerChangePasswordRoute,
   registerDeleteUserRoute,
 } from "./user-account-routes.js";
+import { registerAllowedAddressRoutes } from "./allowed-address-routes.js";
 import { registerUserApiKeyRoutes } from "./user-api-key-routes.js";
 import { registerUserSettingsRoutes } from "./user-settings-routes.js";
 import { registerUserSessionRoutes } from "./user-session-routes.js";
@@ -79,6 +80,7 @@ registerUserSettingsRoutes(router, authenticateJWT);
 registerUserSocketTicketRoutes(router, { authenticateJWT, authManager });
 registerTlsRoutes(router, authenticateJWT);
 
+registerAllowedAddressRoutes(router, requireAdmin);
 registerUserApiKeyRoutes(router, requireAdmin, authenticateJWT);
 registerBrandingRoutes(router);
 

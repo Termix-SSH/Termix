@@ -521,6 +521,7 @@ export const CREATE_TABLES = `
         scopes TEXT,
         host_ids TEXT,
         auto_approve INTEGER NOT NULL DEFAULT 0,
+        allowed_addresses TEXT,
         FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
     );
 

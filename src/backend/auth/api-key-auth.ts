@@ -10,6 +10,7 @@ import {
 import { verifyPassword } from "./passwords.js";
 import {
   keyScopeAllows,
+  parseKeyAddresses,
   parseKeyGrant,
   parseKeyScopes,
 } from "../operations/key-scopes.js";
@@ -19,9 +20,12 @@ import {
 } from "../database/repositories/factory.js";
 import {
   apiKeyFailureWait,
+  hit,
   recordApiKeyFailure,
   sendRateLimited,
 } from "../http/rate-limit.js";
+import { addressInList } from "../http/address-list.js";
+import { refuseAdminAddress } from "../http/allowed-addresses.js";
 import { getClientIp } from "../http/request-origin.js";
 import {
   type AuthenticatedRequest,
@@ -52,6 +56,48 @@ async function matchesApiKey(
     });
   }
   return true;
+}
+
+const REFUSAL_AUDIT = { max: 1, windowMs: 10 * 60 * 1000 };
+
+/**
+ * Whether a key may be used from this address. A refusal is written to the
+ * audit log once per key and address every ten minutes.
+ */
+export function apiKeyAddressAllowed(
+  key: {
+    id: string;
+    name: string;
+    userId: string;
+    allowedAddresses: string | null;
+  },
+  address: string,
+): boolean {
+  if (!key.allowedAddresses) return true;
+  if (addressInList(address, parseKeyAddresses(key.allowedAddresses))) {
+    return true;
+  }
+  if (
+    !hit(`api-key-address:${key.id}:${address}`, REFUSAL_AUDIT) &&
+    !hit(`api-key-address:${key.id}`, { ...REFUSAL_AUDIT, max: 20 })
+  ) {
+    void import("../audit/audit-logger.js")
+      .then(async ({ logAudit, getAuditUsername }) =>
+        logAudit({
+          userId: key.userId,
+          username: await getAuditUsername(key.userId),
+          action: "api_key_address_refused",
+          resourceType: "api_key",
+          resourceId: key.id,
+          resourceName: key.name,
+          ipAddress: address,
+          success: false,
+          errorMessage: "Address not allowed for this key",
+        }),
+      )
+      .catch(() => {});
+  }
+  return false;
 }
 
 export async function handleApiKeyAuth(
@@ -101,6 +147,11 @@ export async function handleApiKeyAuth(
       return;
     }
 
+    if (!apiKeyAddressAllowed(matchedKey, clientIp)) {
+      res.status(401).json({ error: "Invalid API key" });
+      return;
+    }
+
     if (matchedKey.expiresAt && new Date(matchedKey.expiresAt) < new Date()) {
       res.status(401).json({ error: "API key has expired" });
       return;
@@ -120,6 +171,8 @@ export async function handleApiKeyAuth(
       res.status(403).json({ error: "Admin access required" });
       return;
     }
+
+    if (await refuseAdminAddress(req, res, matchedKey.userId)) return;
 
     apiKeyRepository
       .updateLastUsedAt(matchedKey.id, new Date().toISOString())

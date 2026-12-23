@@ -23,6 +23,8 @@ interface ApiKeyListRecord {
   /** JSON list of host ids, or null for every host. */
   hostIds: string | null;
   autoApprove: boolean;
+  /** JSON list of addresses and ranges, or null for anywhere. */
+  allowedAddresses: string | null;
 }
 
 export class ApiKeyRepository {
@@ -53,6 +55,7 @@ export class ApiKeyRepository {
         scopes: apiKeys.scopes,
         hostIds: apiKeys.hostIds,
         autoApprove: apiKeys.autoApprove,
+        allowedAddresses: apiKeys.allowedAddresses,
       })
       .from(apiKeys)
       .leftJoin(users, eq(apiKeys.userId, users.id))
@@ -98,6 +101,7 @@ export class ApiKeyRepository {
         scopes: apiKeys.scopes,
         hostIds: apiKeys.hostIds,
         autoApprove: apiKeys.autoApprove,
+        allowedAddresses: apiKeys.allowedAddresses,
       })
       .from(apiKeys)
       .leftJoin(users, eq(apiKeys.userId, users.id))

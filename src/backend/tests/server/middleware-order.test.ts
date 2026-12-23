@@ -104,6 +104,7 @@ describe("the order of the server's middleware and routes", () => {
         "use securityHeadersMiddleware(...)",
         "use createCompressionMiddleware(...)",
         "use createCorsMiddleware(...)",
+        "use allowedAddressesGuard",
         "use inline { if (req.path.startsWith("/plugin-api/")) return next(); coreJsonPars",
         "use inline { if (req.path.startsWith("/plugin-api/")) return next(); coreUrlencod",
         "use inline { if (!req.path.startsWith("/plugin-api/")) req.body ??= {}; next(); }",

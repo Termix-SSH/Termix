@@ -87,6 +87,10 @@ const DESCRIBE: Record<string, Describe> = {
     `${e.username} set ${target(e)} to ${detail(e, "value")}`,
   create_api_key: (e) =>
     `${e.username} created the API key ${target(e)} for ${detail(e, "targetUsername") ?? "a user"}`,
+  update_allowed_addresses: (e) =>
+    `${e.username} changed the addresses this server can be used from`,
+  recovery_allow_all_addresses: () =>
+    "Someone on the server removed the allowed address list",
   revoke_everyone_sessions: (e) => `${e.username} signed everyone out`,
   user_pending_approval: (e) =>
     `${target(e)} signed in for the first time and is waiting for approval`,

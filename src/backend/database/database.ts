@@ -40,6 +40,7 @@ import { databaseLogger } from "../logging/logger.js";
 import { AuthManager } from "../auth/auth-manager.js";
 import { DataCrypto } from "../crypto/data-crypto.js";
 import { configureDirectHttps, getTlsConfig } from "../tls/tls-service.js";
+import { allowedAddressesGuard } from "../http/allowed-addresses.js";
 import { httpsPolicyMiddleware } from "../tls/https-policy.js";
 import { isBuiltInFeatureId } from "../features/list.js";
 import {
@@ -87,6 +88,7 @@ const authenticateJWT = authManager.createAuthMiddleware();
 const requireAdmin = authManager.createAdminMiddleware();
 app.use(createCompressionMiddleware());
 app.use(createCorsMiddleware());
+app.use(allowedAddressesGuard);
 
 // Skipped for /plugin-api: a plugin router brings its own parsers with its own
 // limit (see plugins/http.ts), and parsing here first would consume the body

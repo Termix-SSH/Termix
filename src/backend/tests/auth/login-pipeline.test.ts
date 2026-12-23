@@ -100,6 +100,9 @@ const { loginRateLimiter } = await import("../../auth/login-rate-limiter.js");
 const { provideAuthPolicy, clearAuthPolicies, SECOND_FACTOR_SETUP } =
   await import("../../auth/policy.js");
 
+const { setAllowedAddressesForTests } =
+  await import("../../http/allowed-addresses.js");
+
 const PASSWORD = "correct-horse";
 // Stands in for the totp plugin's factor: core only sees the registration.
 const TOTP_CODE = "123456";
@@ -194,6 +197,22 @@ describe("password login through the pipeline", () => {
         success: true,
       }),
     ]);
+  });
+
+  it("refuses an admin outside the allowed addresses, not other users", async () => {
+    setAllowedAddressesForTests({ scope: "admins", addresses: ["192.0.2.1"] });
+    try {
+      addUser({ isAdmin: true });
+      addUser({ id: "u2", username: "bob" });
+      await expect(
+        passwordLogin({ username: "alice", password: PASSWORD }),
+      ).rejects.toMatchObject({ status: 403, code: "address_not_allowed" });
+      expect(h.manager.generateJWTToken).not.toHaveBeenCalled();
+      const res = await passwordLogin({ username: "bob", password: PASSWORD });
+      expect(res.body).toMatchObject({ success: true });
+    } finally {
+      setAllowedAddressesForTests();
+    }
   });
 
   it("signs in a 26.12 user and moves the hash to argon2id", async () => {

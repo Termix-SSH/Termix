@@ -11,6 +11,7 @@ import { AuthManager } from "./auth-manager.js";
 import { parseUserAgent } from "./user-agent-parser.js";
 import type { getTrustedProxyAuthConfig } from "./trusted-proxy-auth.js";
 import { listExternalLoginMethods } from "./routes/auth-routes.js";
+import { adminAddressRefused } from "../http/allowed-addresses.js";
 import { recordLogin } from "./login-history.js";
 import { syncSharedCredentialsForUserRoles } from "./session-issuer.js";
 import { evaluateAuthPolicy } from "./policy.js";
@@ -39,6 +40,12 @@ export async function loginProxyUser(
   }
   if (!userRecord) {
     return { status: 403, error: "Proxy user must already exist" };
+  }
+  if (await adminAddressRefused(req, userRecord.id)) {
+    return {
+      status: 403,
+      error: "Admin accounts can't sign in from this address",
+    };
   }
   if (
     userRecord.isExternal ||

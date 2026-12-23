@@ -6,6 +6,7 @@
  *   termix-recover reset-second-factor <username>
  *   termix-recover revoke-sessions <username>
  *   termix-recover revoke-sessions --all
+ *   termix-recover allow-all-addresses
  */
 
 import crypto from "node:crypto";
@@ -18,17 +19,27 @@ const USAGE = `Usage:
   termix-recover list-admins
   termix-recover reset-second-factor <username>
   termix-recover revoke-sessions <username>
-  termix-recover revoke-sessions --all`;
+  termix-recover revoke-sessions --all
+  termix-recover allow-all-addresses`;
 
 export interface ParsedArgs {
-  command: "list-admins" | "reset-second-factor" | "revoke-sessions";
+  command:
+    | "list-admins"
+    | "reset-second-factor"
+    | "revoke-sessions"
+    | "allow-all-addresses";
   username?: string;
   all?: boolean;
 }
 
 export function parseArgs(argv: string[]): ParsedArgs | null {
   const [command, target] = argv;
-  if (command === "list-admins" && argv.length === 1) return { command };
+  if (
+    (command === "list-admins" || command === "allow-all-addresses") &&
+    argv.length === 1
+  ) {
+    return { command };
+  }
   if (command === "reset-second-factor" && target && argv.length === 2) {
     return { command, username: target };
   }
