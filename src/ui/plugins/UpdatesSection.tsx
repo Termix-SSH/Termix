@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { CheckIcon, DownloadIcon } from "@/components/icons";
 import { Button } from "@/components/button";
-import { Card } from "@/components/card";
+import { List, ListRow } from "@/components/list";
 import { EmptyState } from "@/components/empty-state";
-import { FakeSwitch } from "@/components/section-card";
+import { FakeSwitch, SectionCard } from "@/components/section-card";
 import { PANEL } from "@/components/panel-layout";
 import { PluginIconBox } from "./plugin-bits";
 import { type PluginEntry } from "./plugin-model";
@@ -44,34 +44,43 @@ export function UpdatesSection({
   }
 
   return (
-    <div className={`flex flex-col ${kit.lineBottom} ${kit.linesBetween}`}>
-      {plain.length > 0 && (
-        <div className="flex items-center gap-3 px-3 py-2">
-          <span className="flex-1 text-small text-fg-dim">
+    <div className={`flex flex-col ${PANEL.gap} ${PANEL.body}`}>
+      <SectionCard
+        title={t("plugins.manager.tabs.updates")}
+        icon={<DownloadIcon />}
+        actions={
+          plain.length > 0 ? (
+            <Button
+              variant="outline"
+              size="xs"
+              className={`gap-1 text-link hover:text-link dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
+              disabled={manager.busy.size > 0 || manager.managedByServer}
+              onClick={() => void manager.updateAll()}
+            >
+              <DownloadIcon className="size-icon" />
+              {t("plugins.manager.updateAll")}
+            </Button>
+          ) : undefined
+        }
+      >
+        {plain.length > 0 && (
+          <p className="text-small text-fg-dim">
             {t("plugins.manager.updatesReady", { count: plain.length })}
             {gated.length > 0 &&
               ` ${t("plugins.manager.updatesNeedReview", { count: gated.length })}`}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            className={`gap-1 text-link hover:text-link dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
-            disabled={manager.busy.size > 0 || manager.managedByServer}
-            onClick={() => void manager.updateAll()}
-          >
-            <DownloadIcon className="size-icon" />
-            {t("plugins.manager.updateAll")}
-          </Button>
-        </div>
-      )}
-      {[...gated, ...plain, ...pinned].map((p) => (
-        <UpdateRow
-          key={p.id}
-          plugin={p}
-          manager={manager}
-          onOpen={() => onOpen(p.id)}
-        />
-      ))}
+          </p>
+        )}
+        <List separated>
+          {[...gated, ...plain, ...pinned].map((p) => (
+            <UpdateRow
+              key={p.id}
+              plugin={p}
+              manager={manager}
+              onOpen={() => onOpen(p.id)}
+            />
+          ))}
+        </List>
+      </SectionCard>
     </div>
   );
 }
@@ -89,49 +98,42 @@ export function UpdateRow({
   const gated = plugin.addedCapabilities.length > 0;
   const busy = manager.busy.has(plugin.id) || manager.busy.has("*");
   const notes = plugin.versions.find((v) => v.version === plugin.latestVersion);
+  const note = plugin.pinnedVersion
+    ? t("plugins.manager.pinnedTo", { version: plugin.pinnedVersion })
+    : gated
+      ? t("plugins.manager.updateAsksMore")
+      : null;
 
   return (
-    <Card className="gap-0 overflow-hidden py-0">
-      <div className="flex flex-wrap items-start gap-3 p-3">
-        <PluginIconBox name={plugin.icon} />
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-1">
-            <button
-              type="button"
-              onClick={onOpen}
-              className="truncate text-normal font-strong hover:text-link"
-            >
-              {plugin.name}
-            </button>
-            <span className="shrink-0 text-small text-fg-dim">
-              {t("plugins.manager.versionChange", {
-                from: plugin.version,
-                to: plugin.latestVersion,
-              })}
-            </span>
-          </div>
-          {plugin.pinnedVersion ? (
-            <span className="text-small text-fg-dim">
-              {t("plugins.manager.pinnedTo", { version: plugin.pinnedVersion })}
-            </span>
-          ) : gated ? (
-            <span className="text-small text-fg-dim">
-              {t("plugins.manager.updateAsksMore")}
-            </span>
-          ) : null}
+    <ListRow
+      boxed
+      icon={<PluginIconBox name={plugin.icon} size="row" />}
+      title={plugin.name}
+      detail={
+        note
+          ? `${t("plugins.manager.versionChange", {
+              from: plugin.version,
+              to: plugin.latestVersion,
+            })} | ${note}`
+          : t("plugins.manager.versionChange", {
+              from: plugin.version,
+              to: plugin.latestVersion,
+            })
+      }
+      onSelect={onOpen}
+      end={
+        <>
           {notes?.releaseNotesUrl && (
             <a
               href={notes.releaseNotesUrl}
               target="_blank"
               rel="noreferrer"
-              className="w-fit text-small text-fg-dim hover:text-link"
+              className="text-small text-fg-dim hover:text-link"
             >
               {t("plugins.manager.releaseNotes")}
             </a>
           )}
-        </div>
-        <div className="flex shrink-0 items-center gap-3">
-          <label className="flex items-center gap-1">
+          <label className="flex items-center gap-1 pl-2">
             <span className="text-small text-fg-dim">
               {t("plugins.manager.auto")}
             </span>
@@ -145,21 +147,21 @@ export function UpdateRow({
               }
             />
           </label>
-          {!plugin.pinnedVersion && (
-            <Button
-              variant="outline"
-              size="xs"
-              disabled={busy || manager.managedByServer}
-              onClick={() => void manager.requestUpdate(plugin)}
-              className={`text-link hover:text-link dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
-            >
-              {gated
-                ? t("plugins.manager.review")
-                : t("plugins.manager.update")}
-            </Button>
-          )}
-        </div>
-      </div>
-    </Card>
+        </>
+      }
+      actions={
+        !plugin.pinnedVersion ? (
+          <Button
+            variant="outline"
+            size="xs"
+            disabled={busy || manager.managedByServer}
+            onClick={() => void manager.requestUpdate(plugin)}
+            className={`ml-2 text-link hover:text-link dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
+          >
+            {gated ? t("plugins.manager.review") : t("plugins.manager.update")}
+          </Button>
+        ) : undefined
+      }
+    />
   );
 }
