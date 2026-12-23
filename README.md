@@ -92,7 +92,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - Marks for each command with its exit code, and a notification when a long one ends
 - Tabs you can reopen, group, color by host and move into their own window
 - Local shells in the desktop app, with PowerShell, WSL, Git Bash and your own
-- File manager over SFTP, FTP, WebDAV and SMB, with an editor
+- File manager over SFTP, FTP, WebDAV and SMB, with an editor, search by name or inside files, log following, links, checksums and folder permissions
 - Remote desktop over RDP, VNC, RustDesk, Moonlight and Telnet right in the browser, also through an RD Gateway
 - Web pages of your hosts, like a router, NAS or iDRAC, in a tab through SSH
 - Serial console to routers, switches and boards plugged into your computer

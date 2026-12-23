@@ -40,8 +40,13 @@ export function FileDocument({
   onFileNotFound,
   onClose,
   onDirtyChange,
+  line,
+  lineNonce,
 }: {
   file: FileItem;
+  /** Opens at this line. lineNonce asks for it again. */
+  line?: number;
+  lineNonce?: number;
   sshSessionId: string;
   sshHost: SSHHost;
   onFileNotFound?: (file: FileItem) => void;
@@ -568,6 +573,8 @@ export function FileDocument({
           )
         }
         onRevert={handleRevert}
+        line={line}
+        lineNonce={lineNonce}
         isEditable={isEditable && !editLocked}
         onContentChange={handleContentChange}
         onSave={(newContent) => handleSave(newContent)}

@@ -61,6 +61,7 @@ export {
   FileDirectoryIcon,
   FileDirectoryOpenFillIcon,
   FileIcon,
+  FileSymlinkFileIcon,
   FileZipIcon,
   FilterIcon,
   FlagIcon,

@@ -1,10 +1,21 @@
 import React, { useState, useEffect } from "react";
+import { toast } from "sonner";
 import { Input } from "@/components/input";
 import { InlineView } from "@/components/surface/surface-scope";
 import { Checkbox } from "@/components/checkbox";
 import { FormFooter } from "@/components/form-row";
 import { useTranslation } from "@/app-api";
 import { LockIcon } from "@/components/icons";
+import { Label } from "@/components/label";
+import { ToolbarSelect } from "@/components/panel-layout";
+import { wait } from "@/lib/wait";
+import {
+  changeTree,
+  countTree,
+  refusalOf,
+  type TreeChangeRequest,
+  type TreeCounts,
+} from "../api/tools-api";
 
 import { kit } from "@/components/kit-looks";
 interface FileItem {
@@ -21,7 +32,12 @@ interface PermissionsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSave: (file: FileItem, permissions: string) => Promise<void>;
+  /** Set when the host runs commands: owner, and folders with their contents. */
+  sessionId?: string;
+  onChanged?: () => void;
 }
+
+type Items = TreeChangeRequest["items"];
 
 const parsePermissions = (
   perms: string,
@@ -66,9 +82,21 @@ export function PermissionsDialog({
   open,
   onOpenChange,
   onSave,
+  sessionId,
+  onChanged,
 }: PermissionsDialogProps) {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
+  const [recursive, setRecursive] = useState(false);
+  const [items, setItems] = useState<Items>("both");
+  const [smartExecute, setSmartExecute] = useState(true);
+  const [changeMode, setChangeMode] = useState(true);
+  const [newOwner, setNewOwner] = useState("");
+  const [newGroup, setNewGroup] = useState("");
+  const [counts, setCounts] = useState<TreeCounts | null>(null);
+  /** The folder the server wants named again. */
+  const [systemPath, setSystemPath] = useState<string | null>(null);
+  const [confirmName, setConfirmName] = useState("");
 
   const initialPerms = parsePermissions(file?.permissions || "644");
   const [ownerRead, setOwnerRead] = useState((initialPerms.owner & 4) !== 0);
@@ -90,6 +118,14 @@ export function PermissionsDialog({
   );
 
   useEffect(() => {
+    setRecursive(false);
+    setItems("both");
+    setSmartExecute(true);
+    setChangeMode(true);
+    setNewOwner("");
+    setNewGroup("");
+    setSystemPath(null);
+    setConfirmName("");
     if (file) {
       const perms = parsePermissions(file.permissions || "644");
       setOwnerRead((perms.owner & 4) !== 0);
@@ -114,12 +150,82 @@ export function PermissionsDialog({
     return toNumeric(owner, group, other);
   };
 
+  useEffect(() => {
+    setCounts(null);
+    if (!recursive || !sessionId || !file) return;
+    let cancelled = false;
+    countTree(sessionId, file.path).then(
+      (found) => !cancelled && setCounts(found),
+      () => {},
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [recursive, sessionId, file?.path]);
+
+  /** Runs the change as a job. Gives false to keep the view open. */
+  const runChange = async (session: string, change: TreeChangeRequest) => {
+    const request = changeTree(session, change).then(
+      (result) => {
+        if (result.failed > 0) {
+          toast.error(
+            `${t("fileManager.tree.someFailed", { count: result.failed })} ${result.errors[0] ?? ""}`,
+          );
+        } else if (!result.cancelled) {
+          toast.success(t("fileManager.permissionsChangedSuccessfully"));
+        }
+        onChanged?.();
+        return true;
+      },
+      (error: unknown) => {
+        const { code, reason } = refusalOf(error);
+        if (code === "system") {
+          const path = (error as { response?: { data?: { path?: string } } })
+            .response?.data?.path;
+          setSystemPath(path ?? change.path);
+          return false;
+        }
+        toast.error(reason ?? t("fileManager.failedToChangePermissions"));
+        return false;
+      },
+    );
+    // A long change carries on in the bottom bar.
+    return Promise.race([request, wait(1500).then(() => true)]);
+  };
+
   const handleSave = async () => {
     if (!file) return;
 
     setLoading(true);
     try {
       const permissions = calculateOctal();
+      const owner = newOwner.trim() || undefined;
+      const group = newGroup.trim() || undefined;
+      if (sessionId && (recursive || owner || group)) {
+        const before = parsePermissions(file.permissions || "644");
+        const changed =
+          permissions !== toNumeric(before.owner, before.group, before.other);
+        const mode = (recursive ? changeMode : changed)
+          ? permissions
+          : undefined;
+        if (!mode && !owner && !group) return onOpenChange(false);
+        const done = await runChange(sessionId, {
+          path: file.path,
+          recursive,
+          items,
+          mode,
+          smartExecute: recursive && !!mode && smartExecute,
+          owner,
+          group,
+          total: counts
+            ? (items === "folders" ? 0 : counts.files) +
+              (items === "files" ? 0 : counts.folders)
+            : undefined,
+          confirmName: confirmName || undefined,
+        });
+        if (done) onOpenChange(false);
+        return;
+      }
       await onSave(file, permissions);
       onOpenChange(false);
     } catch (error) {
@@ -178,6 +284,64 @@ export function PermissionsDialog({
     >
       <p className="text-small text-fg-dim">{file.path}</p>
       <div className="py-3 flex flex-col gap-4">
+        {sessionId && file.type === "directory" && (
+          <div className="flex flex-col gap-3">
+            <label className="flex items-center gap-2 text-normal">
+              <Checkbox
+                checked={recursive}
+                onCheckedChange={(checked) => setRecursive(checked === true)}
+              />
+              {t("fileManager.tree.recursive")}
+            </label>
+            {recursive && (
+              <>
+                <div className="flex flex-wrap items-center gap-3">
+                  <ToolbarSelect<Items>
+                    value={items}
+                    onChange={setItems}
+                    label={t("fileManager.tree.items")}
+                    options={[
+                      { value: "both", label: t("fileManager.tree.both") },
+                      { value: "files", label: t("fileManager.tree.files") },
+                      {
+                        value: "folders",
+                        label: t("fileManager.tree.folders"),
+                      },
+                    ]}
+                  />
+                  <span className="text-small text-fg-dim" role="status">
+                    {counts
+                      ? t("fileManager.tree.count", {
+                          files: counts.files.toLocaleString(),
+                          folders: counts.folders.toLocaleString(),
+                        })
+                      : t("fileManager.tree.counting")}
+                  </span>
+                </div>
+                <label className="flex items-center gap-2 text-normal">
+                  <Checkbox
+                    checked={changeMode}
+                    onCheckedChange={(checked) =>
+                      setChangeMode(checked === true)
+                    }
+                  />
+                  {t("fileManager.changePermissions")}
+                </label>
+                {changeMode && (
+                  <label className="flex items-center gap-2 text-normal">
+                    <Checkbox
+                      checked={smartExecute}
+                      onCheckedChange={(checked) =>
+                        setSmartExecute(checked === true)
+                      }
+                    />
+                    {t("fileManager.tree.smartExecute")}
+                  </label>
+                )}
+              </>
+            )}
+          </div>
+        )}
         <div className={`overflow-hidden ${kit.lineBox}`}>
           <div
             className={`grid grid-cols-[1fr_64px_64px_64px] ${kit.hoverFill} ${kit.lineBottom}`}
@@ -236,6 +400,46 @@ export function PermissionsDialog({
             {t("fileManager.currentPermissions")}: {file.permissions || "-"}
           </span>
         </div>
+
+        {sessionId && (
+          <div className="flex flex-wrap gap-3">
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <Label htmlFor="file-owner">{t("fileManager.owner")}</Label>
+              <Input
+                id="file-owner"
+                value={newOwner}
+                placeholder={file.owner || t("fileManager.tree.unchanged")}
+                onChange={(event) => setNewOwner(event.target.value)}
+              />
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <Label htmlFor="file-group">{t("fileManager.group")}</Label>
+              <Input
+                id="file-group"
+                value={newGroup}
+                placeholder={file.group || t("fileManager.tree.unchanged")}
+                onChange={(event) => setNewGroup(event.target.value)}
+              />
+            </div>
+          </div>
+        )}
+
+        {systemPath && (
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="file-confirm">
+              {t("fileManager.tree.typeName", {
+                path: systemPath,
+                name: systemPath.split("/").pop() || "/",
+              })}
+            </Label>
+            <Input
+              id="file-confirm"
+              autoFocus
+              value={confirmName}
+              onChange={(event) => setConfirmName(event.target.value)}
+            />
+          </div>
+        )}
       </div>
     </InlineView>
   );

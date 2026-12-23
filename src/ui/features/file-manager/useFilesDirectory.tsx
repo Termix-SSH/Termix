@@ -61,6 +61,7 @@ export function useFilesDirectory(
     lastRefreshTime,
     setDiskInfo,
     searchQuery,
+    searchScope,
     sortBy,
     sortOrder,
   } = stateActions;
@@ -539,8 +540,16 @@ export function useFilesDirectory(
   }, [currentHost?.id, lastRefreshTime]);
 
   const filteredFiles = useMemo(
-    () => filterAndSortFiles(files, searchQuery, sortBy, sortOrder, dirSizes),
-    [files, searchQuery, sortBy, sortOrder, dirSizes],
+    // A wider search has its own results, so the folder stays whole.
+    () =>
+      filterAndSortFiles(
+        files,
+        searchScope === "folder" ? searchQuery : "",
+        sortBy,
+        sortOrder,
+        dirSizes,
+      ),
+    [files, searchQuery, searchScope, sortBy, sortOrder, dirSizes],
   );
   return {
     handleRefreshDirectory,

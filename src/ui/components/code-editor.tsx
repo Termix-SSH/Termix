@@ -1,4 +1,11 @@
-import React, { forwardRef, useImperativeHandle, useMemo, useRef } from "react";
+import React, {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import CodeMirror from "@uiw/react-codemirror";
 import { oneDark } from "@codemirror/theme-one-dark";
 import {
@@ -29,6 +36,9 @@ interface CodeEditorProps {
   onFocus: () => void;
   onBlur: () => void;
   fontSize?: number;
+  /** Puts the cursor on this line and scrolls to it, once per lineNonce. */
+  line?: number;
+  lineNonce?: number;
 }
 
 export function getLanguageExtension(filename: string) {
@@ -79,10 +89,34 @@ export function getLanguageExtension(filename: string) {
 
 export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
   function CodeEditor(
-    { fileName, value, placeholder, onChange, onFocus, onBlur, fontSize = 14 },
+    {
+      fileName,
+      value,
+      placeholder,
+      onChange,
+      onFocus,
+      onBlur,
+      fontSize = 14,
+      line,
+      lineNonce,
+    },
     ref,
   ) {
     const editorRef = useRef<{ view?: EditorView } | null>(null);
+    const [view, setView] = useState<EditorView | null>(null);
+    const shown = useRef<string | null>(null);
+    useEffect(() => {
+      const wanted = `${lineNonce}:${line}`;
+      // The text can arrive after the editor does.
+      if (!view || !line || shown.current === wanted) return;
+      if (line > view.state.doc.lines) return;
+      shown.current = wanted;
+      const at = view.state.doc.line(line);
+      view.dispatch({
+        selection: { anchor: at.from, head: at.to },
+        effects: EditorView.scrollIntoView(at.from, { y: "center" }),
+      });
+    }, [view, value, line, lineNonce]);
     const { mode } = useTheme();
 
     const extensions = useMemo(() => {
@@ -162,6 +196,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
     return (
       <CodeMirror
         ref={editorRef}
+        onCreateEditor={setView}
         value={value}
         onChange={onChange}
         onFocus={onFocus}

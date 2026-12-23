@@ -1,4 +1,5 @@
 import { saveLocal } from "@/lib/local-storage";
+import type { SearchScope } from "./hooks/useFileSearch";
 import type { UndoAction } from "./file-manager-types";
 
 import { usePluginUiPreferences, useSettings, useTranslation } from "@/app-api";
@@ -106,6 +107,7 @@ export function useFilesState({
   } | null>(null);
   const [isReconnecting, setIsReconnecting] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchScope, setSearchScope] = useState<SearchScope>("folder");
   const [lastRefreshTime, setLastRefreshTime] = useState<number>(0);
   // An interface preset sets this too, so it is a plugin UI preference.
   const { values: fmPrefs, set: setFmPref } = usePluginUiPreferences<{
@@ -375,6 +377,8 @@ export function useFilesState({
     lastRefreshTime,
     setDiskInfo,
     searchQuery,
+    searchScope,
+    setSearchScope,
     sortBy,
     sortOrder,
     setSidebarRefreshTrigger,

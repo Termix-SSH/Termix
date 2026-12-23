@@ -50,6 +50,28 @@ function PreviewFallback({ label }: { label: string }) {
   );
 }
 
+/** Read-only text with one line marked and brought into view. */
+function TextAtLine({ text, line }: { text: string; line?: number }) {
+  const mark = useRef<HTMLElement>(null);
+  const lines = line ? text.split("\n") : null;
+  const found = !!lines && !!line && line <= lines.length;
+  useEffect(() => {
+    mark.current?.scrollIntoView({ block: "center" });
+  }, [found]);
+  if (!lines || !line || !found) return text;
+  return (
+    <>
+      {lines.slice(0, line - 1).join("\n")}
+      {line > 1 && "\n"}
+      <mark ref={mark} className="bg-selected text-selected-fg">
+        {lines[line - 1]}
+      </mark>
+      {line < lines.length && "\n"}
+      {lines.slice(line).join("\n")}
+    </>
+  );
+}
+
 export function FileViewer({
   file,
   content = "",
@@ -58,6 +80,8 @@ export function FileViewer({
   isSaving = false,
   isEditable = false,
   resetKey,
+  line,
+  lineNonce,
   onContentChange,
   onSave,
   encodingControl,
@@ -106,7 +130,11 @@ export function FileViewer({
   const WARNING_SIZE = 50 * 1024 * 1024;
   const MAX_SIZE = Number.MAX_SAFE_INTEGER;
 
+  // A line number means the source, not rendered Markdown.
+  const rendered = fileTypeInfo.type === "markdown" && line === undefined;
+
   const shouldShowAsText =
+    (fileTypeInfo.type === "markdown" && !rendered) ||
     fileTypeInfo.type === "text" ||
     fileTypeInfo.type === "code" ||
     (fileTypeInfo.type === "unknown" &&
@@ -428,13 +456,21 @@ export function FileViewer({
                   onBlur={() => setEditorFocused(false)}
                   placeholder={t("fileManager.startTyping")}
                   fontSize={editorFontSize}
+                  line={line}
+                  lineNonce={lineNonce}
                 />
               </Suspense>
             ) : (
               <div
                 className={`h-full p-4 font-mono text-normal whitespace-pre-wrap overflow-auto thin-scrollbar text-fg ${kit.content}`}
               >
-                {editedContent || content || t("fileManager.fileIsEmpty")}
+                <TextAtLine
+                  key={lineNonce}
+                  text={
+                    editedContent || content || t("fileManager.fileIsEmpty")
+                  }
+                  line={line}
+                />
               </div>
             )}
           </div>
@@ -515,7 +551,7 @@ export function FileViewer({
           </div>
         )}
 
-        {fileTypeInfo.type === "markdown" && !showLargeFileWarning && (
+        {rendered && !showLargeFileWarning && (
           <div className="h-full flex flex-col">
             <div
               className={`flex-shrink-0 p-2 ${kit.content} ${kit.lineBottom}`}

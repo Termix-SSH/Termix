@@ -1,10 +1,17 @@
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import { connectionTarget } from "@/components/connection/connection-status";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { useFileDocuments } from "./useFileDocuments";
 import { FileDocument } from "./components/FileDocument";
+import { useFileSearch, type SearchScope } from "./hooks/useFileSearch";
+import { resolveFilePreviewKind } from "./file-preview-preload";
+import { getFileProperties } from "./api/properties-api";
+import type { TaskEvent } from "./api/tasks-api";
+import type { LinkRequest } from "./components/LinkDialog";
+import type { FileItem } from "./host-types";
+import { LoadingState } from "@/components/loading-state";
 import { Button } from "@/components/button";
 import { ArrowLeftIcon, XIcon } from "@/components/icons";
 import { ActionRow, Pane } from "@/components/pane";
@@ -51,6 +58,10 @@ import { useFilesState } from "./useFilesState";
 import { useFilesTransfers } from "./useFilesTransfers";
 import { useFilesWindows } from "./useFilesWindows";
 import { useFilesPaneLink } from "./useFilesPaneLink";
+const SearchResults = lazy(() => import("./components/SearchResults"));
+const FollowView = lazy(() => import("./components/FollowView"));
+const LinkDialog = lazy(() => import("./components/LinkDialog"));
+
 const LOCAL_PANE_MIN_WIDTH = 300;
 const SIDEBAR_MIN_WIDTH = 160;
 function FileManagerContent(props: FileManagerProps) {
@@ -98,7 +109,7 @@ function FileManagerContent(props: FileManagerProps) {
   );
   const loginActions = useFilesLogin(stateActions, sessionActions);
   const bookmarksActions = useFilesBookmarks(stateActions);
-  const { documents, active, showDocument, closeDocument, dirty } =
+  const { documents, active, view, showDocument, closeDocument, dirty } =
     useFileDocuments(props.tabId);
   const openFilesActions = useFilesOpenFiles(
     stateActions,
@@ -130,6 +141,8 @@ function FileManagerContent(props: FileManagerProps) {
     selectedFiles,
     searchQuery,
     setSearchQuery,
+    searchScope,
+    setSearchScope,
     viewMode,
     setViewMode,
     density,
@@ -232,6 +245,7 @@ function FileManagerContent(props: FileManagerProps) {
     handleCancelCreate,
     handleRenameFile,
     handleSavePermissions,
+    handleOpenPermissionsDialog,
   } = editActions;
   const {
     handleSidebarFileOpen,
@@ -273,6 +287,58 @@ function FileManagerContent(props: FileManagerProps) {
     uploadLocal: handleLocalFilesDrop,
     downloadToLocal: handleRemoteItemsDroppedToLocal,
   });
+
+  const [linkRequest, setLinkRequest] = useState<LinkRequest | null>(null);
+  // Links and owners need a connection that runs on the host, not Windows.
+  const hostTools = !isFtp && !/^\/[A-Za-z]:/.test(currentPath);
+  const createLinkTo = (file?: FileItem) =>
+    setLinkRequest({
+      folder: currentPath,
+      target: file?.path ?? "",
+      name: file ? `${file.name}-link` : "",
+    });
+
+  const search = useFileSearch(sshSessionId, currentPath, searchScope);
+  const clearSearch = search.clear;
+  useEffect(() => {
+    if (!searchQuery) clearSearch();
+  }, [searchQuery, clearSearch]);
+
+  const changeSearchScope = (scope: SearchScope) => {
+    setSearchScope(scope);
+    if (scope === "folder") clearSearch();
+    else if (searchQuery) search.start(searchQuery, scope);
+  };
+
+  const showSearchFolder = (folder: string) => {
+    setSearchQuery("");
+    clearSearch();
+    navigateTo(folder);
+  };
+
+  const openSearchResult = async (result: TaskEvent) => {
+    const path = result.path ?? "";
+    if (result.kind === "directory") return showSearchFolder(path);
+    const file: FileItem = {
+      name: path.slice(path.lastIndexOf("/") + 1),
+      path,
+      type: result.kind === "link" ? "link" : "file",
+    };
+    // The size decides whether a big file is asked about first.
+    if (file.type === "file" && !isFtp && sshSessionId) {
+      file.size = await getFileProperties(sshSessionId, path).then(
+        (found) => found.size,
+        () => undefined,
+      );
+    }
+    await handleFileOpen(file, result.line ? { line: result.line } : undefined);
+  };
+
+  const canFollow =
+    !!active &&
+    ["code", "text", "markdown", "unknown"].includes(
+      resolveFilePreviewKind(active.name),
+    );
 
   if (!currentHost) {
     return (
@@ -375,6 +441,18 @@ function FileManagerContent(props: FileManagerProps) {
             <ArrowLeftIcon />
             {t("common.back")}
           </Button>
+          {canFollow && (
+            <Button
+              aria-pressed={!!view.follow}
+              onClick={() =>
+                void showDocument(active, { follow: !view.follow })
+              }
+            >
+              {view.follow
+                ? t("fileManager.follow.stopFollowing")
+                : t("fileManager.follow.follow")}
+            </Button>
+          )}
           <span
             className="min-w-0 truncate font-mono text-small"
             title={active.path}
@@ -385,17 +463,29 @@ function FileManagerContent(props: FileManagerProps) {
       )}
       {active && sshSessionId ? (
         <Pane edge="top" className="flex-1 overflow-hidden">
-          <FileDocument
-            key={active.path}
-            file={active}
-            sshHost={currentHost}
-            sshSessionId={sshSessionId}
-            onFileNotFound={bookmarksActions.handleFileNotFound}
-            onDirtyChange={(value) => {
-              dirty.current = value;
-            }}
-            onClose={() => void closeDocument()}
-          />
+          {view.follow ? (
+            <Suspense fallback={<LoadingState />}>
+              <FollowView
+                key={active.path}
+                path={active.path}
+                sessionId={sshSessionId}
+              />
+            </Suspense>
+          ) : (
+            <FileDocument
+              key={active.path}
+              file={active}
+              line={view.line}
+              lineNonce={view.nonce}
+              sshHost={currentHost}
+              sshSessionId={sshSessionId}
+              onFileNotFound={bookmarksActions.handleFileNotFound}
+              onDirtyChange={(value) => {
+                dirty.current = value;
+              }}
+              onClose={() => void closeDocument()}
+            />
+          )}
         </Pane>
       ) : (
         <div
@@ -414,6 +504,10 @@ function FileManagerContent(props: FileManagerProps) {
             selectedFiles={selectedFiles}
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
+            searchScope={searchScope}
+            setSearchScope={changeSearchScope}
+            onSearch={() => search.start(searchQuery)}
+            canSearchContents={!isFtp}
             viewMode={viewMode}
             setViewMode={setViewMode}
             density={density}
@@ -571,86 +665,102 @@ function FileManagerContent(props: FileManagerProps) {
               className="flex-1 basis-0 relative overflow-hidden min-h-0 flex flex-col"
             >
               <div className="flex-1 relative min-h-0 h-full">
-                <FileManagerGrid
-                  files={filteredFiles}
-                  availableSpace={
-                    mountForPath(diskInfo?.filesystems ?? [], currentPath)
-                      ?.availableHuman
-                  }
-                  searchQuery={searchQuery}
-                  isLoading={isLoading}
-                  listError={listError}
-                  selectedFiles={selectedFiles}
-                  deletingPaths={deletingPaths}
-                  onFileOpen={handleFileOpen}
-                  onFileIntent={prefetchFileIntent}
-                  onDirectoryHover={(file) =>
-                    isVisible && directoryPrefetchRef.current?.hover(file.path)
-                  }
-                  onDirectoryLeave={(file) =>
-                    directoryPrefetchRef.current?.cancelIntent(file.path)
-                  }
-                  onSelectionChange={setSelection}
-                  onRefresh={handleRefreshDirectory}
-                  onUpload={handleFilesDropped}
-                  onUploadItems={handleItemsDropped}
-                  onLocalFilesDrop={
-                    localPaneAvailable || props.link
-                      ? handleLocalFilesDrop
-                      : undefined
-                  }
-                  parentPath={
-                    currentPath === "/"
-                      ? null
-                      : currentPath.substring(
-                          0,
-                          currentPath.lastIndexOf("/"),
-                        ) || "/"
-                  }
-                  onNavigateUp={goUp}
-                  sortBy={sortBy}
-                  sortOrder={sortOrder}
-                  onSortChange={(field) => {
-                    if (field === sortBy) {
-                      setSortOrder(sortOrder === "asc" ? "desc" : "asc");
-                    } else {
-                      setSortBy(field);
-                      setSortOrder("asc");
+                {search.run ? (
+                  <Suspense fallback={<LoadingState />}>
+                    <SearchResults
+                      run={search.run}
+                      onStop={search.stop}
+                      onClose={() => {
+                        setSearchQuery("");
+                        clearSearch();
+                      }}
+                      onOpen={(result) => void openSearchResult(result)}
+                      onShowFolder={showSearchFolder}
+                    />
+                  </Suspense>
+                ) : (
+                  <FileManagerGrid
+                    files={filteredFiles}
+                    availableSpace={
+                      mountForPath(diskInfo?.filesystems ?? [], currentPath)
+                        ?.availableHuman
                     }
-                  }}
-                  onDownload={handleDownloadSelection}
-                  onContextMenu={handleContextMenu}
-                  viewMode={mobile ? "list" : viewMode}
-                  density={density}
-                  onRename={handleRenameConfirm}
-                  editingFile={editingFile}
-                  onStartEdit={handleStartEdit}
-                  onCancelEdit={handleCancelEdit}
-                  onDelete={handleDeleteFiles}
-                  onCopy={isFtp ? undefined : handleCopyFiles}
-                  onCut={handleCutFiles}
-                  onPaste={handlePasteFiles}
-                  onUndo={handleUndo}
-                  hasClipboard={!!clipboard}
-                  sessionId={isFtp ? undefined : (sshSessionId ?? undefined)}
-                  onPaneDrop={
-                    isFtp
-                      ? undefined
-                      : (props.link?.onDropFromPane ??
-                        clipboardActions.handlePaneDrop)
-                  }
-                  onFileDrop={handleFileDrop}
-                  onFileDiff={handleFileDiff}
-                  onSystemPrefetch={nativeDrag.prefetch}
-                  dirSizes={dirSizes}
-                  onSystemDragStart={handleFileDragStart}
-                  onSystemDragEnd={handleFileDragEnd}
-                  createIntent={createIntent}
-                  onConfirmCreate={handleConfirmCreate}
-                  onCancelCreate={handleCancelCreate}
-                  onNewFile={handleCreateNewFile}
-                  onNewFolder={handleCreateNewFolder}
-                />
+                    searchQuery={searchScope === "folder" ? searchQuery : ""}
+                    isLoading={isLoading}
+                    listError={listError}
+                    selectedFiles={selectedFiles}
+                    deletingPaths={deletingPaths}
+                    onFileOpen={handleFileOpen}
+                    onFileIntent={prefetchFileIntent}
+                    onDirectoryHover={(file) =>
+                      isVisible &&
+                      directoryPrefetchRef.current?.hover(file.path)
+                    }
+                    onDirectoryLeave={(file) =>
+                      directoryPrefetchRef.current?.cancelIntent(file.path)
+                    }
+                    onSelectionChange={setSelection}
+                    onRefresh={handleRefreshDirectory}
+                    onUpload={handleFilesDropped}
+                    onUploadItems={handleItemsDropped}
+                    onLocalFilesDrop={
+                      localPaneAvailable || props.link
+                        ? handleLocalFilesDrop
+                        : undefined
+                    }
+                    parentPath={
+                      currentPath === "/"
+                        ? null
+                        : currentPath.substring(
+                            0,
+                            currentPath.lastIndexOf("/"),
+                          ) || "/"
+                    }
+                    onNavigateUp={goUp}
+                    sortBy={sortBy}
+                    sortOrder={sortOrder}
+                    onSortChange={(field) => {
+                      if (field === sortBy) {
+                        setSortOrder(sortOrder === "asc" ? "desc" : "asc");
+                      } else {
+                        setSortBy(field);
+                        setSortOrder("asc");
+                      }
+                    }}
+                    onDownload={handleDownloadSelection}
+                    onContextMenu={handleContextMenu}
+                    viewMode={mobile ? "list" : viewMode}
+                    density={density}
+                    onRename={handleRenameConfirm}
+                    editingFile={editingFile}
+                    onStartEdit={handleStartEdit}
+                    onCancelEdit={handleCancelEdit}
+                    onDelete={handleDeleteFiles}
+                    onCopy={isFtp ? undefined : handleCopyFiles}
+                    onCut={handleCutFiles}
+                    onPaste={handlePasteFiles}
+                    onUndo={handleUndo}
+                    hasClipboard={!!clipboard}
+                    sessionId={isFtp ? undefined : (sshSessionId ?? undefined)}
+                    onPaneDrop={
+                      isFtp
+                        ? undefined
+                        : (props.link?.onDropFromPane ??
+                          clipboardActions.handlePaneDrop)
+                    }
+                    onFileDrop={handleFileDrop}
+                    onFileDiff={handleFileDiff}
+                    onSystemPrefetch={nativeDrag.prefetch}
+                    dirSizes={dirSizes}
+                    onSystemDragStart={handleFileDragStart}
+                    onSystemDragEnd={handleFileDragEnd}
+                    createIntent={createIntent}
+                    onConfirmCreate={handleConfirmCreate}
+                    onCancelCreate={handleCancelCreate}
+                    onNewFile={handleCreateNewFile}
+                    onNewFolder={handleCreateNewFolder}
+                  />
+                )}
 
                 <FileManagerContextMenu
                   x={contextMenu.x}
@@ -664,6 +774,18 @@ function FileManagerContent(props: FileManagerProps) {
                   canDownloadFolders={!isFtp}
                   downloadFoldersToLocalPane={localPaneAvailable}
                   onPreview={handleFileOpen}
+                  onFollow={(file) =>
+                    void handleFileOpen(file, { follow: true })
+                  }
+                  onChangePermissions={
+                    isFtp ? undefined : handleOpenPermissionsDialog
+                  }
+                  onCreateLink={isFtp ? undefined : createLinkTo}
+                  onEditLink={
+                    isFtp
+                      ? undefined
+                      : (file) => setLinkRequest({ path: file.path })
+                  }
                   onOpenExternally={
                     canOpenInExternalEditor() ? handleOpenExternally : undefined
                   }
@@ -777,6 +899,10 @@ function FileManagerContent(props: FileManagerProps) {
         permissionsDialogFile={permissionsDialogFile}
         setPermissionsDialogFile={setPermissionsDialogFile}
         handleSavePermissions={handleSavePermissions}
+        permissionsSessionId={
+          hostTools ? (sshSessionId ?? undefined) : undefined
+        }
+        onPermissionsChanged={handleRefreshDirectory}
         sudoDialogOpen={sudoDialogOpen}
         setSudoDialogOpen={setSudoDialogOpen}
         setPendingSudoOperation={(op) =>
@@ -784,6 +910,16 @@ function FileManagerContent(props: FileManagerProps) {
         }
         handleSudoPasswordSubmit={handleSudoPasswordSubmit}
       />
+      {linkRequest && sshSessionId && (
+        <Suspense fallback={null}>
+          <LinkDialog
+            request={linkRequest}
+            sessionId={sshSessionId}
+            onClose={() => setLinkRequest(null)}
+            onSaved={handleRefreshDirectory}
+          />
+        </Suspense>
+      )}
       {askFactor && (
         <ConnectVerifyPrompt
           backgroundColor="var(--tmx-content)"

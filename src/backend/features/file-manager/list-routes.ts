@@ -221,6 +221,7 @@ export function registerFileListingRoutes(
                   group: string;
                   linkTarget: string | undefined;
                   linkTargetType?: "file" | "directory";
+                  linkBroken?: boolean;
                   path: string;
                   executable: boolean;
                 }> = [];
@@ -300,7 +301,12 @@ export function registerFileListingRoutes(
                     settleOne();
                   });
                   sftp.stat(link.path, (statErr, stats) => {
-                    if (!statErr && stats) {
+                    // 2 is "no such file": the link leads nowhere.
+                    if (
+                      (statErr as { code?: number } | undefined)?.code === 2
+                    ) {
+                      files[link.index].linkBroken = true;
+                    } else if (!statErr && stats) {
                       const file = files[link.index];
                       if (stats.isDirectory()) {
                         file.linkTargetType = "directory";

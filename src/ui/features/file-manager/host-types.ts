@@ -61,5 +61,7 @@ export interface FileItem {
   linkTarget?: string;
   /** What a link points at, when the server could tell. */
   linkTargetType?: "file" | "directory";
+  /** A link with nothing at the other end. */
+  linkBroken?: boolean;
   executable?: boolean;
 }

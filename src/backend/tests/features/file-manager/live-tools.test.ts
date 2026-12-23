@@ -365,6 +365,25 @@ describe.skipIf(process.platform === "win32")(
       expect(badName.status).toBe(400);
     });
 
+    it("marks a link with nothing behind it in the list", async () => {
+      const base = dir("listing");
+      fs.writeFileSync(path.join(base, "there.txt"), "x");
+      fs.symlinkSync("there.txt", path.join(base, "good"));
+      fs.symlinkSync("gone.txt", path.join(base, "dead"));
+
+      const res = await server.request(
+        "GET",
+        `/listFiles?sessionId=${S}&path=${encodeURIComponent(base)}`,
+      );
+      expect(res.status, JSON.stringify(res.body)).toBe(200);
+      const byName = Object.fromEntries(
+        (res.body.files as { name: string; linkBroken?: boolean }[]).map(
+          (file) => [file.name, file.linkBroken ?? false],
+        ),
+      );
+      expect(byName).toMatchObject({ good: false, dead: true });
+    });
+
     it("works out checksums", async () => {
       const file = path.join(dir("sum"), "-data file");
       const data = crypto.randomBytes(100_000);

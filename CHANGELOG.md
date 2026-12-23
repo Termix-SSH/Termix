@@ -128,6 +128,11 @@
 - Test a saved credential against one of your hosts from the Credentials page
 - Deleted hosts, credentials and folders go to a trash for 30 days. Undo brings one back with its shares, logins and settings, and Delete for good skips the trash. Admins set the days in Settings, 0 turns it off
 - When two people edit the same host, credential or snippet, different changes are merged and the same field asks which one to keep. A save no longer overwrites the other one without a word
+- Files searches subfolders by name and inside files, shows results as they come and opens them at the matching line
+- Follow a growing log file in Files, with pause and a filter. It keeps going when the log is rotated
+- Change permissions and owner of a folder and everything in it, with execute only for folders and programs
+- Create symbolic links in Files, see and change where one points, and spot broken ones
+- SHA-256, SHA-1 and MD5 checksums in file properties, with a box to compare a pasted one
 
 ### Changed
 
