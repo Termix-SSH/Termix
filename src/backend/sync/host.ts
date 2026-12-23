@@ -559,8 +559,8 @@ export function createSyncHost(): PluginSyncHost & { trash: SyncTrash } {
     },
 
     alerts: {
-      send: (alert) =>
-        sendCoreAlert({
+      send: async (alert) => {
+        await sendCoreAlert({
           title: alert.title,
           body: alert.body,
           severity: alert.severity,
@@ -568,7 +568,8 @@ export function createSyncHost(): PluginSyncHost & { trash: SyncTrash } {
           dedupeKey: alert.dedupeKey,
           audience: "admins",
           link: alert.link,
-        } as never),
+        } as never);
+      },
     },
   };
 }

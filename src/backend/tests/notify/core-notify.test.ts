@@ -20,7 +20,9 @@ beforeEach(() => {
 
 describe("core alerts", () => {
   it("hands the alert to the hub as coming from Termix", async () => {
-    await sendCoreAlert({ title: "t", audience: "admins" });
+    await expect(
+      sendCoreAlert({ title: "t", audience: "admins" }),
+    ).resolves.toBe(2);
     expect(hub.value!.deliver).toHaveBeenCalledWith({
       source: CORE_ALERT_SOURCE,
       recipients: ["u1", "u2"],
@@ -32,11 +34,11 @@ describe("core alerts", () => {
     hub.value = null;
     await expect(
       sendCoreAlert({ title: "t", audience: "admins" }),
-    ).resolves.toBeUndefined();
+    ).resolves.toBe(0);
 
     hub.value = { deliver: vi.fn(async () => Promise.reject(new Error("x"))) };
     await expect(
       sendCoreAlert({ title: "t", audience: "admins" }),
-    ).resolves.toBeUndefined();
+    ).resolves.toBe(0);
   });
 });

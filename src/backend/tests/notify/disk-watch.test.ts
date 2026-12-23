@@ -38,6 +38,7 @@ const titles = () => sendCoreAlert.mock.calls.map((call) => call[0].title);
 describe("disk space", () => {
   beforeEach(() => {
     sendCoreAlert.mockReset();
+    sendCoreAlert.mockResolvedValue(1);
     settings.clear();
     resetDiskWatchForTests();
     delete process.env.ELECTRON_EMBEDDED;
@@ -83,6 +84,15 @@ describe("disk space", () => {
       "The server's disk is almost full",
     ]);
     expect(sendCoreAlert.mock.calls[1][0].severity).toBe("critical");
+  });
+
+  it("keeps trying until there is an admin to tell", async () => {
+    sendCoreAlert.mockResolvedValueOnce(0);
+    disk(50);
+    await checkDiskSpace();
+    await checkDiskSpace();
+    await checkDiskSpace();
+    expect(sendCoreAlert).toHaveBeenCalledTimes(2);
   });
 
   it("does not repeat after a restart", async () => {

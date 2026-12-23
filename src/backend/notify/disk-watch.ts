@@ -59,6 +59,7 @@ export async function readDiskSpace(
 }
 
 let alerted: DiskLevel | null = null;
+let logged: DiskLevel = "ok";
 
 function lastAlerted(): DiskLevel {
   if (alerted) return alerted;
@@ -93,11 +94,13 @@ export async function checkDiskSpace(): Promise<void> {
 
   if (RANK[space.level] > RANK[before]) {
     const full = space.level === "full";
-    systemLogger.warn(`Low disk space: ${detail}`, {
-      operation: "disk_space_low",
-    });
-    await remember(space.level);
-    await sendCoreAlert({
+    if (logged !== space.level) {
+      logged = space.level;
+      systemLogger.warn(`Low disk space: ${detail}`, {
+        operation: "disk_space_low",
+      });
+    }
+    const told = await sendCoreAlert({
       title: full
         ? "The server's disk is almost full"
         : "The server is low on disk space",
@@ -109,6 +112,8 @@ export async function checkDiskSpace(): Promise<void> {
       audience: "admins",
       context: { problemKey: PROBLEM },
     });
+    // A new server has no admin yet, so it tries again at the next check.
+    if (told > 0) await remember(space.level);
     return;
   }
 
@@ -137,4 +142,5 @@ export function startDiskWatch(): void {
 /** Test seam: forgets what was alerted in this process. */
 export function resetDiskWatchForTests(): void {
   alerted = null;
+  logged = "ok";
 }
