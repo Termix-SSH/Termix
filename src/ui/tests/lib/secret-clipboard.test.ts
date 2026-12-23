@@ -157,3 +157,29 @@ describe("a copied password in the browser", () => {
     expect(clearAfter()).toBe(30);
   });
 });
+
+describe("copying a command", () => {
+  const copyCommand = async (text: string) => {
+    await copyToClipboard(text, { secret: "check" });
+    await vi.dynamicImportSettled();
+  };
+
+  it("clears one that holds a password and leaves the others", async () => {
+    await copyCommand("mysql -phunter2x");
+    expect(content).toBe("mysql -phunter2x");
+    await wait(31);
+    expect(content).toBe("");
+    await copyCommand("ls -la");
+    await wait(31);
+    expect(content).toBe("ls -la");
+  });
+
+  it("marks only the one with a password in the desktop app", async () => {
+    const app = { writeText: vi.fn(), writeSecret: vi.fn() };
+    (window as { electronClipboard?: unknown }).electronClipboard = app;
+    await copyCommand("ls -la");
+    expect(app.writeSecret).not.toHaveBeenCalled();
+    await copyCommand("mysql -phunter2x");
+    expect(app.writeSecret).toHaveBeenCalledWith("mysql -phunter2x", 30);
+  });
+});

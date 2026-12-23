@@ -100,6 +100,16 @@ describe("a server asks to use the forwarded key", () => {
     });
   });
 
+  it("gives the focus back to the terminal once answered", async () => {
+    const { f, ask } = open();
+    const focus = vi.fn();
+    f.session.term = { focus } as never;
+    ask("1");
+    expect(focus).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText(text("once")));
+    await vi.waitFor(() => expect(focus).toHaveBeenCalledOnce());
+  });
+
   it("goes away when the server is done with it", () => {
     const { f, ask } = open();
     ask("1");

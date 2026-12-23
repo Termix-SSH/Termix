@@ -1,3 +1,4 @@
+import "@/i18n/parts/plugin-capabilities";
 import { useTranslation } from "react-i18next";
 import { PluginIcon } from "@/lib/plugin-icon";
 import { cn } from "@/lib/utils";

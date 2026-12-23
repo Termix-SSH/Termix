@@ -15,6 +15,17 @@ describe("English strings that load with their screen", () => {
     expect(i18n.exists(key)).toBe(true);
   });
 
+  it("plugin-capabilities adds names with a colon in them", async () => {
+    const title = () =>
+      i18n.t("plugins.capabilities.ssh:connect.title", {
+        nsSeparator: false,
+        defaultValue: "none",
+      });
+    expect(title()).toBe("none");
+    await import("../../i18n/parts/plugin-capabilities.ts");
+    expect(title()).toBe("Run commands on your servers");
+  });
+
   it("keeps the strings core shows before a screen loads", () => {
     expect(i18n.exists("diagnostics.slowBoot")).toBe(true);
     expect(i18n.exists("plugins.manager.browsePlugins")).toBe(true);

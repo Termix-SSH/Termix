@@ -1,3 +1,4 @@
+import "@/i18n/parts/plugin-capabilities";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CheckIcon, PlugIcon } from "@/components/icons";

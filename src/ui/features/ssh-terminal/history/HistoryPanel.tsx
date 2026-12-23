@@ -8,7 +8,6 @@ import {
   TrashIcon,
 } from "@/components/icons";
 import { getSessionHandle } from "../session-registry";
-import { looksLikeSecret } from "@/types/command-secrets";
 import { copyToClipboard } from "@/lib/clipboard";
 import { timeAgo } from "@/lib/format";
 import { Button, IconButton } from "@/components/button";
@@ -79,7 +78,7 @@ export function HistoryPanel({
   };
 
   async function copy(command: string) {
-    if (await copyToClipboard(command, { secret: looksLikeSecret(command) }))
+    if (await copyToClipboard(command, { secret: "check" }))
       toast.success(t("common.copied"));
     else toast.error(t("common.copyFailed"));
   }
@@ -130,7 +129,7 @@ export function HistoryPanel({
   }
 
   const filters = (
-    <div className="flex min-w-0 flex-wrap items-center gap-2">
+    <div className="flex min-w-0 items-center gap-2">
       {isPage && (
         <Select
           aria-label={t("history.host")}

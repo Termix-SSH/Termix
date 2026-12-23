@@ -7,6 +7,7 @@ Plugin API 2.9.0. Needs Termix 26.11.2.
 ### Added
 
 - Report progress in the bottom bar with `ctx.jobs`
+- `sshOptions.agentAsk` says whether Termix asks before a server uses the forwarded SSH key
 - Hosts carry `customFields` in the UI and from `ctx.hosts.get`
 
 - `stable-api.json` lists every `ctx` and `app` member, bridge message, `/ui` export, theme token, service id, slot, `uses` id, action and extension plugins can rely on. Removing or changing one needs a deprecation at least 6 months ahead, or a security reason

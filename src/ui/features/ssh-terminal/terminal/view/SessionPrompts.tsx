@@ -332,9 +332,10 @@ export function SessionPrompts({
           key={st.agentQuestion.id}
           question={st.agentQuestion}
           host={hc.name || hc.ip}
-          onAnswer={(answer) =>
-            prompts.answerAgentQuestion(session, st.agentQuestion.id, answer)
-          }
+          onAnswer={(answer) => {
+            prompts.answerAgentQuestion(session, st.agentQuestion.id, answer);
+            focusLater(session);
+          }}
         />
       )}
       {st.tmuxPicker && (

@@ -6,7 +6,6 @@ import { Input } from "@/components/input";
 import { List, ListRow, ListRowAction } from "@/components/list";
 import { WidgetTitle } from "@/lib/widget-title";
 import { LoadingState } from "@/components/loading-state";
-import { looksLikeSecret } from "@/types/command-secrets";
 import { copyToClipboard } from "@/lib/clipboard";
 import {
   GRID_SIZE,
@@ -44,7 +43,7 @@ function SnippetsWidget({
   const copy = async (snippet: Snippet) => {
     if (
       await copyToClipboard(snippet.content, {
-        secret: looksLikeSecret(snippet.content),
+        secret: "check",
       })
     )
       toast.success(t("widget.copied"));

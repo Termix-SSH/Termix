@@ -36,14 +36,15 @@ export function copyCount(): number {
  *
  * Returns true on success so callers can decide whether to show a success or
  * error toast. `secret` is for passwords, tokens and keys: they leave the
- * clipboard again after the time picked in Settings.
+ * clipboard again after the time picked in Settings. "check" is for commands,
+ * which are only treated that way when they hold one.
  */
 export async function copyToClipboard(
   text: string,
-  { secret = false }: { secret?: boolean } = {},
+  { secret = false }: { secret?: boolean | "check" } = {},
 ): Promise<boolean> {
   const desktop: DesktopClipboard | undefined = window.electronClipboard;
-  if (secret && desktop?.writeSecret) {
+  if (desktop?.writeSecret && (await holdsSecret(text, secret))) {
     try {
       await desktop.writeSecret(text, clearAfter());
       return true;
@@ -56,11 +57,22 @@ export async function copyToClipboard(
   noteCopy();
   if (secret && clearAfter() > 0) {
     const mine = copyCount();
-    void import("./secret-clipboard").then(({ clearLater }) => {
+    // The copy came first: browsers only allow it right after the click.
+    void (async () => {
+      if (!(await holdsSecret(text, secret))) return;
+      const { clearLater } = await import("./secret-clipboard");
       if (copyCount() === mine) clearLater(text, clearAfter());
-    });
+    })();
   }
   return true;
+}
+
+async function holdsSecret(
+  text: string,
+  secret: boolean | "check",
+): Promise<boolean> {
+  if (secret !== "check") return secret;
+  return (await import("@/types/command-secrets")).looksLikeSecret(text);
 }
 
 async function writeText(text: string): Promise<boolean> {

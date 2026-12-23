@@ -25,6 +25,7 @@ const PARTS = [
   "knownHosts",
   "loginChange",
   "networkScanForm",
+  "plugins.capabilities",
   "plugins.manager",
   "serverBackup",
   "smartFolderForm",
