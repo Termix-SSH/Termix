@@ -55,6 +55,8 @@ import type { FeatureContext } from "../../features/types.js";
 import { hasConnectPolicies } from "../../hosts/connect-policy.js";
 import { getSecretResolver } from "../../hosts/connect/secret-resolver-registry.js";
 import { hasHostLocks } from "../../hosts/locks.js";
+import { runAsActor } from "../../plugins/actor.js";
+import { readViewGrant } from "../../plugins/web-view-grants.js";
 import { disposePluginHandle } from "../../plugins/ctx.js";
 import { pluginEvents } from "../../plugins/events.js";
 import { getPluginRouter } from "../../plugins/http.js";
@@ -233,6 +235,25 @@ describe("turning a feature off and on", () => {
     const rows = state.audit.mock.calls.map(([row]) => row);
     expect(rows.map((row) => row.success)).toEqual([true, false]);
     expect(JSON.stringify(rows)).not.toContain("hunter2");
+  });
+
+  it("lets its page show an address only to the person who asked", async () => {
+    let ctx!: FeatureContext;
+    state.start.mockImplementation((given: FeatureContext) => {
+      ctx = given;
+    });
+    const handle = await startBuiltInFeature(full);
+    const { grant } = await runAsActor("user-1", "request", () =>
+      ctx.desktop.grantView({ url: "https://example.test/" }),
+    );
+    expect(readViewGrant("sample", grant, "user-1")?.url).toBe(
+      "https://example.test/",
+    );
+    expect(readViewGrant("sample", grant, "user-2")).toBeNull();
+    await expect(
+      ctx.desktop.grantView({ url: "https://example.test/" }),
+    ).rejects.toThrow(/person's request/);
+    await disposePluginHandle(handle, "sample");
   });
 
   it("refuses a service its manifest does not list", async () => {

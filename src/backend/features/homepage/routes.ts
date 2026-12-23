@@ -269,23 +269,11 @@ export function registerHomepageRoutes(
    *         description: Not an embed widget, or it has no address.
    *       404:
    *         description: No such widget of the caller's.
-   *       501:
-   *         description: This Termix can't draw embedded pages.
    */
   router.post("/items/:id/view", async (req: Request, res: Response) => {
     const userId = actor(ctx);
     const id = parseId(req.params.id);
     if (id === null) return res.status(404).json({ error: "Not found" });
-    const grantView = (
-      ctx.desktop as {
-        grantView?: (request: {
-          url: string;
-        }) => Promise<{ grant: string; expiresAt: number }>;
-      }
-    ).grantView;
-    if (typeof grantView !== "function") {
-      return res.status(501).json({ error: "Not available" });
-    }
     try {
       const item = await repo.findItemById(userId, id);
       if (!item) return res.status(404).json({ error: "Not found" });
@@ -298,7 +286,7 @@ export function registerHomepageRoutes(
       if (item.typeId !== "iframe_embed" || !isNonEmptyString(url)) {
         return res.status(400).json({ error: "Not an embedded page" });
       }
-      const { grant } = await grantView.call(ctx.desktop, { url });
+      const { grant } = await ctx.desktop.grantView({ url });
       res.json({ grant });
     } catch (err) {
       logError(

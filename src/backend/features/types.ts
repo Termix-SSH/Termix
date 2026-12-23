@@ -14,6 +14,7 @@ import type {
 import type {
   PluginCredentials,
   PluginDesktopLocal,
+  PluginViewGrantRequest,
   PluginHosts,
   PluginHostStatusApi,
   PluginConnectPolicyProvider,
@@ -212,6 +213,10 @@ export interface FeatureContext {
     available(): boolean;
     /** The user's own machine, on the desktop app's own backend only. */
     readonly local: PluginDesktopLocal;
+    /** Lets the feature's page show one address to the person asking. */
+    grantView(
+      request: PluginViewGrantRequest,
+    ): Promise<{ grant: string; expiresAt: number }>;
   };
   readonly notify: {
     send(notification: PluginNotification): Promise<PluginNotifyResult>;

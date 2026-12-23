@@ -36,7 +36,7 @@ import {
   capabilityRefused,
   hasCapability,
 } from "./permissions.js";
-import { getActor, getActorSessionId } from "./actor.js";
+import { getActor } from "./actor.js";
 import { createAuditCall, recordOwnAudit } from "./audit-calls.js";
 import {
   checkPermission,
@@ -49,7 +49,7 @@ import {
   ownDataDir,
   runAsUser,
 } from "./own-api.js";
-import { createViewGrant } from "./web-view-grants.js";
+import { grantPageView } from "./web-view-grants.js";
 import { DisposableBag } from "./disposables.js";
 import {
   createPluginRouter,
@@ -359,37 +359,7 @@ export function createPluginContext(
   const desktopGrantView = guarded(
     manifest,
     "desktop:window",
-    async (request: PluginViewGrantRequest) => {
-      const userId = getActor();
-      if (!userId) {
-        throw new Error(
-          `Plugin ${pluginId} can only grant a view inside a person's request`,
-        );
-      }
-      const entry = createViewGrant({
-        pluginId,
-        userId,
-        sessionId: getActorSessionId(),
-        url: request?.url,
-        ignoreCert: request?.ignoreCert,
-      });
-      // The desktop app's main process keeps its own copy, so a native view
-      // opens from the grant alone and never from an address the page sends.
-      // The user it is granted to picks which kept login the view shares.
-      const { isElectronIpcAvailable, requestFromElectronMain } =
-        await import("../utils/electron-ipc-bridge.js");
-      if (isElectronIpcAvailable()) {
-        await requestFromElectronMain("web-view-grant", {
-          grant: entry.grant,
-          pluginId,
-          url: entry.url,
-          ignoreCert: entry.ignoreCert,
-          userId,
-          expiresAt: entry.expiresAt,
-        }).catch(() => undefined);
-      }
-      return { grant: entry.grant, expiresAt: entry.expiresAt };
-    },
+    (request: PluginViewGrantRequest) => grantPageView(pluginId, request),
     {
       action: "desktop_grant_view",
       details: () => "let its frames show a page",

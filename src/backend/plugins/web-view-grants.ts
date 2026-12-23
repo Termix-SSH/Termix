@@ -5,6 +5,8 @@
 // else or widen what it trusts.
 
 import crypto from "node:crypto";
+import type { PluginViewGrantRequest } from "@termix-ssh/plugin-sdk/backend";
+import { getActor, getActorSessionId } from "./actor.js";
 
 const GRANT_TTL_MS = 10 * 60 * 1000;
 const MAX_GRANTS_PER_PLUGIN = 50;
@@ -50,7 +52,7 @@ function sweep(now: number): void {
   }
 }
 
-export function createViewGrant(input: {
+function createViewGrant(input: {
   pluginId: string;
   userId: string;
   sessionId?: string;
@@ -79,6 +81,42 @@ export function createViewGrant(input: {
   };
   grants.set(entry.grant, entry);
   return entry;
+}
+
+/** Lets this plugin's or feature's page show one address to the person asking. */
+export async function grantPageView(
+  pluginId: string,
+  request: PluginViewGrantRequest,
+): Promise<{ grant: string; expiresAt: number }> {
+  const userId = getActor();
+  if (!userId) {
+    throw new Error(
+      `Plugin ${pluginId} can only grant a view inside a person's request`,
+    );
+  }
+  const entry = createViewGrant({
+    pluginId,
+    userId,
+    sessionId: getActorSessionId(),
+    url: request?.url,
+    ignoreCert: request?.ignoreCert,
+  });
+  // The desktop app's main process keeps its own copy, so a native view
+  // opens from the grant alone and never from an address the page sends.
+  // The user it is granted to picks which kept login the view shares.
+  const { isElectronIpcAvailable, requestFromElectronMain } =
+    await import("../utils/electron-ipc-bridge.js");
+  if (isElectronIpcAvailable()) {
+    await requestFromElectronMain("web-view-grant", {
+      grant: entry.grant,
+      pluginId,
+      url: entry.url,
+      ignoreCert: entry.ignoreCert,
+      userId,
+      expiresAt: entry.expiresAt,
+    }).catch(() => undefined);
+  }
+  return { grant: entry.grant, expiresAt: entry.expiresAt };
 }
 
 /**

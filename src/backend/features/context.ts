@@ -72,6 +72,7 @@ import {
   describeNotification,
   sendNotification,
 } from "../plugins/ctx-notify.js";
+import { grantPageView } from "../plugins/web-view-grants.js";
 import type { PluginHandle } from "../plugins/ctx.js";
 import type { PluginManifest } from "../plugins/manifest.js";
 import type { FeatureContext, FeatureLog } from "./types.js";
@@ -291,6 +292,13 @@ export function createFeatureContext(
     desktop: {
       available: isElectronIpcAvailable,
       local: createDesktopLocal({ id, bag, audit }),
+      grantView: async (request) => {
+        const granted = await grantPageView(id, request);
+        await audit("desktop_grant_view", "let its page show a web page", {
+          success: true,
+        });
+        return granted;
+      },
     },
 
     audit: { record: (entry) => recordOwnAudit(manifest, entry) },
