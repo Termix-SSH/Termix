@@ -384,9 +384,7 @@ export function KnownHostsPage({ onBack }: { onBack: () => void }) {
                     : "knownHosts.none",
               )}
               hint={
-                failed || rows.length
-                  ? undefined
-                  : t("knownHosts.noneHint")
+                failed || rows.length ? undefined : t("knownHosts.noneHint")
               }
             />
           )

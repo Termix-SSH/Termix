@@ -58,4 +58,3 @@ export interface KnownHostImportPreview {
   /** Hosts whose saved key a @revoked line in the file names. */
   revokedHosts: string[];
 }
-
