@@ -452,6 +452,7 @@ async function hostReads(): Promise<Record<string, () => Promise<unknown>>> {
       ),
     findHostOrigin: () => resolution.findHostOrigin(WEB_01),
     findHostOwnerId: async () => mark(await resolution.findHostOwnerId(WEB_01)),
+    findHostPlacement: () => resolution.findHostPlacement(WEB_01),
     listOwnedHostIds: async () =>
       mark((await resolution.listOwnedHostIds(TEST_USER)).has(WEB_01)),
     isHostOwnedByUser: async () =>

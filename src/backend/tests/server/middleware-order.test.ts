@@ -135,6 +135,8 @@ describe("the order of the server's middleware and routes", () => {
         "post /database/restore requireAdmin",
         "get /server-backup requireAdmin",
         "post /server-backup requireAdmin",
+        "put /server-backup/schedule requireAdmin",
+        "post /server-backup/run requireAdmin",
         "post /server-backup/:name/download requireAdmin",
         "get /server-backup/download",
         "delete /server-backup/:name requireAdmin",
