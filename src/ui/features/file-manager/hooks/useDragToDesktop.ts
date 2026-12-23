@@ -32,24 +32,23 @@ export function useDragToDesktop({ sshSessionId }: UseDragToDesktopProps) {
     error: null,
   });
 
-  const dragFileToDesktop = useCallback(
-    async (file: FileItem, options: DragToDesktopOptions = {}) => {
-      const { enableToast = true, onSuccess, onError } = options;
-
+  /** Writes the files next to the app, then lets the system drag them. */
+  const drag = useCallback(
+    async (
+      files: FileItem[],
+      { enableToast = true, onSuccess, onError }: DragToDesktopOptions,
+    ) => {
+      const refuse = (key: string) => {
+        const error = t(key);
+        if (enableToast) toast.error(error);
+        onError?.(error);
+        return false;
+      };
       const bridge = desktopBridge();
-      if (!bridge) {
-        const error = t("fileManager.desktopAppOnly");
-        if (enableToast) toast.error(error);
-        onError?.(error);
-        return false;
-      }
-
-      if (file.type !== "file") {
-        const error = t("fileManager.onlyFilesToDesktop");
-        if (enableToast) toast.error(error);
-        onError?.(error);
-        return false;
-      }
+      if (!bridge) return refuse("fileManager.desktopAppOnly");
+      const list = files.filter((file) => file.type === "file");
+      if (list.length === 0) return refuse("fileManager.onlyFilesToDesktop");
+      const single = list.length === 1;
 
       try {
         setState((prev) => ({
@@ -59,222 +58,104 @@ export function useDragToDesktop({ sshSessionId }: UseDragToDesktopProps) {
           error: null,
         }));
 
-        const response = await downloadSSHFile(sshSessionId, file.path);
+        const contents = await Promise.all(
+          list.map(async (file) => {
+            const response = await downloadSSHFile(sshSessionId, file.path);
+            if (typeof response?.content !== "string") {
+              throw new Error("Unable to get file content");
+            }
+            return response.content;
+          }),
+        );
+        setState((prev) => ({ ...prev, progress: single ? 50 : 40 }));
 
-        if (typeof response?.content !== "string") {
-          throw new Error("Unable to get file content");
-        }
-
-        setState((prev) => ({ ...prev, progress: 50 }));
-
-        const tempResult = await bridge.createTempFile({
-          fileName: file.name,
-          content: response.content,
-          encoding: "base64",
-        });
-
-        if (!tempResult.success) {
+        const encoding = "base64" as const;
+        const name = single ? list[0].name : `Files_${Date.now()}`;
+        const temp = single
+          ? await bridge.createTempFile({
+              fileName: name,
+              content: contents[0],
+              encoding,
+            })
+          : await bridge.createTempFolder({
+              folderName: name,
+              files: list.map((file, index) => ({
+                relativePath: file.name,
+                content: contents[index],
+                encoding,
+              })),
+            });
+        if (!temp.success) {
           throw new Error(
-            tempResult.error || "Failed to create temporary file",
+            temp.error ||
+              `Failed to create temporary ${single ? "file" : "folder"}`,
           );
         }
 
         setState((prev) => ({ ...prev, progress: 80, isDragging: true }));
 
         const dragResult = await bridge.startDragToDesktop({
-          tempId: tempResult.tempId,
-          fileName: file.name,
+          tempId: temp.tempId,
+          fileName: name,
         });
-
         if (!dragResult.success) {
           throw new Error(dragResult.error || "Failed to start dragging");
         }
 
         setState((prev) => ({ ...prev, progress: 100 }));
-
         if (enableToast) {
-          toast.success(t("fileManager.dragToDesktop", { name: file.name }));
+          toast.success(
+            single
+              ? t("fileManager.dragToDesktop", { name })
+              : t("fileManager.dragFilesToDesktop", { count: list.length }),
+          );
         }
-
         onSuccess?.();
 
-        setTimeout(async () => {
-          await bridge.cleanupTempFile(tempResult.tempId);
-          setState((prev) => ({
-            ...prev,
-            isDragging: false,
-            isDownloading: false,
-            progress: 0,
-          }));
-        }, 10000);
-
+        setTimeout(
+          async () => {
+            await bridge.cleanupTempFile(temp.tempId);
+            setState((prev) => ({
+              ...prev,
+              isDragging: false,
+              isDownloading: false,
+              progress: 0,
+            }));
+          },
+          single ? 10000 : 15000,
+        );
         return true;
       } catch (error: unknown) {
-        const err = error as { message?: string };
-        const errorMessage = err.message || t("fileManager.unknownError");
-
+        const message =
+          (error as { message?: string }).message ||
+          t("fileManager.unknownError");
         setState((prev) => ({
           ...prev,
           isDownloading: false,
           isDragging: false,
           progress: 0,
-          error: errorMessage,
+          error: message,
         }));
-
         if (enableToast) {
-          toast.error(
-            t("fileManager.dragFailedDetail", { error: errorMessage }),
-          );
+          toast.error(t("fileManager.dragFailedDetail", { error: message }));
         }
-
-        onError?.(errorMessage);
+        onError?.(message);
         return false;
       }
     },
     [sshSessionId, t],
   );
 
-  const dragFilesToDesktop = useCallback(
-    async (files: FileItem[], options: DragToDesktopOptions = {}) => {
-      const { enableToast = true, onSuccess, onError } = options;
-
-      const bridge = desktopBridge();
-      if (!bridge) {
-        const error = t("fileManager.desktopAppOnly");
-        if (enableToast) toast.error(error);
-        onError?.(error);
-        return false;
-      }
-
-      const fileList = files.filter((f) => f.type === "file");
-      if (fileList.length === 0) {
-        const error = t("fileManager.onlyFilesToDesktop");
-        if (enableToast) toast.error(error);
-        onError?.(error);
-        return false;
-      }
-
-      if (fileList.length === 1) {
-        return dragFileToDesktop(fileList[0], options);
-      }
-
-      try {
-        setState((prev) => ({
-          ...prev,
-          isDownloading: true,
-          progress: 0,
-          error: null,
-        }));
-
-        const filesData = await Promise.all(
-          fileList.map(async (file) => {
-            const response = await downloadSSHFile(sshSessionId, file.path);
-            if (typeof response?.content !== "string") {
-              throw new Error("Unable to get file content");
-            }
-            return {
-              relativePath: file.name,
-              content: response.content,
-              encoding: "base64" as const,
-            };
-          }),
-        );
-        setState((prev) => ({ ...prev, progress: 40 }));
-        const folderName = `Files_${Date.now()}`;
-
-        const tempResult = await bridge.createTempFolder({
-          folderName,
-          files: filesData,
-        });
-
-        if (!tempResult.success) {
-          throw new Error(
-            tempResult.error || "Failed to create temporary folder",
-          );
-        }
-
-        setState((prev) => ({ ...prev, progress: 80, isDragging: true }));
-
-        const dragResult = await bridge.startDragToDesktop({
-          tempId: tempResult.tempId,
-          fileName: folderName,
-        });
-
-        if (!dragResult.success) {
-          throw new Error(dragResult.error || "Failed to start dragging");
-        }
-
-        setState((prev) => ({ ...prev, progress: 100 }));
-
-        if (enableToast) {
-          toast.success(
-            t("fileManager.dragFilesToDesktop", { count: fileList.length }),
-          );
-        }
-
-        onSuccess?.();
-
-        setTimeout(async () => {
-          await bridge.cleanupTempFile(tempResult.tempId);
-          setState((prev) => ({
-            ...prev,
-            isDragging: false,
-            isDownloading: false,
-            progress: 0,
-          }));
-        }, 15000);
-        return true;
-      } catch (error: unknown) {
-        const err = error as { message?: string };
-        const errorMessage = err.message || t("fileManager.unknownError");
-
-        setState((prev) => ({
-          ...prev,
-          isDownloading: false,
-          isDragging: false,
-          progress: 0,
-          error: errorMessage,
-        }));
-
-        if (enableToast) {
-          toast.error(
-            t("fileManager.dragFailedDetail", { error: errorMessage }),
-          );
-        }
-
-        onError?.(errorMessage);
-        return false;
-      }
-    },
-    [sshSessionId, dragFileToDesktop, t],
+  const dragFileToDesktop = useCallback(
+    (file: FileItem, options: DragToDesktopOptions = {}) =>
+      drag([file], options),
+    [drag],
   );
 
-  const dragFolderToDesktop = useCallback(
-    async (folder: FileItem, options: DragToDesktopOptions = {}) => {
-      const { enableToast = true, onError } = options;
-
-      const bridge = desktopBridge();
-      if (!bridge) {
-        const error = t("fileManager.desktopAppOnly");
-        if (enableToast) toast.error(error);
-        onError?.(error);
-        return false;
-      }
-
-      if (folder.type !== "directory") {
-        const error = t("fileManager.onlyFoldersCanBeDragged");
-        if (enableToast) toast.error(error);
-        onError?.(error);
-        return false;
-      }
-
-      if (enableToast) {
-        toast.info(t("fileManager.folderDragUnsupported"));
-      }
-
-      return false;
-    },
-    [t],
+  const dragFilesToDesktop = useCallback(
+    (files: FileItem[], options: DragToDesktopOptions = {}) =>
+      drag(files, options),
+    [drag],
   );
 
   return {
@@ -282,6 +163,5 @@ export function useDragToDesktop({ sshSessionId }: UseDragToDesktopProps) {
     isElectron: !!desktopBridge(),
     dragFileToDesktop,
     dragFilesToDesktop,
-    dragFolderToDesktop,
   };
 }

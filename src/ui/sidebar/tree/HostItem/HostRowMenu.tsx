@@ -48,6 +48,56 @@ import { canChangeHostRows, changeHostRow } from "../host-bar-actions";
 import { formatHostAddress } from "./host-row-format";
 import { type HostRowEntry } from "./host-row-entry";
 
+type EntryItems = NonNullable<HostRowEntry["items"]>;
+
+/** The choices of one host tool, in the row's menu and in its tray button. */
+export function RowEntryItems({
+  icon,
+  items,
+}: {
+  icon: HostRowEntry["icon"];
+  items: EntryItems;
+}) {
+  const Icon = pluginIcon(icon);
+  return items.map((item) => (
+    <DropdownMenuItem
+      key={item.id}
+      onClick={(e) => {
+        e.stopPropagation();
+        item.run();
+      }}
+    >
+      <Icon className="size-icon mr-2" />
+      {item.label}
+    </DropdownMenuItem>
+  ));
+}
+
+function RowEntry({ entry }: { entry: HostRowEntry }) {
+  const Icon = pluginIcon(entry.icon);
+  return entry.items ? (
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger>
+        <Icon className="size-icon mr-2" />
+        {entry.label}
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent>
+        <RowEntryItems icon={entry.icon} items={entry.items} />
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
+  ) : (
+    <DropdownMenuItem
+      onClick={(e) => {
+        e.stopPropagation();
+        entry.run();
+      }}
+    >
+      <Icon className="size-icon mr-2" />
+      {entry.label}
+    </DropdownMenuItem>
+  );
+}
+
 export function HostRowMenu({
   host,
   isMenuOpen,
@@ -165,42 +215,9 @@ export function HostRowMenu({
         align="start"
         className="text-small w-auto min-w-form-label max-w-side-list whitespace-nowrap"
       >
-        {menuTopEntries.map((entry) => {
-          const Icon = pluginIcon(entry.icon);
-          return entry.items ? (
-            <DropdownMenuSub key={entry.key}>
-              <DropdownMenuSubTrigger>
-                <Icon className="size-icon mr-2" />
-                {entry.label}
-              </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent>
-                {entry.items.map((item) => (
-                  <DropdownMenuItem
-                    key={item.id}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      item.run();
-                    }}
-                  >
-                    <Icon className="size-icon mr-2" />
-                    {item.label}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
-          ) : (
-            <DropdownMenuItem
-              key={entry.key}
-              onClick={(e) => {
-                e.stopPropagation();
-                entry.run();
-              }}
-            >
-              <Icon className="size-icon mr-2" />
-              {entry.label}
-            </DropdownMenuItem>
-          );
-        })}
+        {menuTopEntries.map((entry) => (
+          <RowEntry key={entry.key} entry={entry} />
+        ))}
         {menuRestEntries.length > 0 && (
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
@@ -208,42 +225,9 @@ export function HostRowMenu({
               {t("hostTools.moreTools")}
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
-              {menuRestEntries.map((entry) => {
-                const Icon = pluginIcon(entry.icon);
-                return entry.items ? (
-                  <DropdownMenuSub key={entry.key}>
-                    <DropdownMenuSubTrigger>
-                      <Icon className="size-icon mr-2" />
-                      {entry.label}
-                    </DropdownMenuSubTrigger>
-                    <DropdownMenuSubContent>
-                      {entry.items.map((item) => (
-                        <DropdownMenuItem
-                          key={item.id}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            item.run();
-                          }}
-                        >
-                          <Icon className="size-icon mr-2" />
-                          {item.label}
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuSubContent>
-                  </DropdownMenuSub>
-                ) : (
-                  <DropdownMenuItem
-                    key={entry.key}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      entry.run();
-                    }}
-                  >
-                    <Icon className="size-icon mr-2" />
-                    {entry.label}
-                  </DropdownMenuItem>
-                );
-              })}
+              {menuRestEntries.map((entry) => (
+                <RowEntry key={entry.key} entry={entry} />
+              ))}
             </DropdownMenuSubContent>
           </DropdownMenuSub>
         )}

@@ -22,7 +22,6 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
 import { getHostPassword } from "@/main-axios";
@@ -94,7 +93,7 @@ import { hostMatchesQuery } from "../visible-rows";
 import { useStatusChecksOff } from "@/hosts/status-checks-off";
 import { pluginIcon } from "@/shell/plugin-icon";
 import { useHostRowFrame } from "@/shell/frame/host-row-frame";
-import { HostRowMenu } from "./HostRowMenu";
+import { HostRowMenu, RowEntryItems } from "./HostRowMenu";
 import { HostResourceBars } from "./HostResourceBars";
 import { useHostRowDrag } from "./use-host-row-drag";
 import { type HostRowEntry } from "./host-row-entry";
@@ -537,18 +536,7 @@ export function HostItem({
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
-              {entry.items.map((item) => (
-                <DropdownMenuItem
-                  key={item.id}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    item.run();
-                  }}
-                >
-                  <Icon className="size-icon mr-2" />
-                  {item.label}
-                </DropdownMenuItem>
-              ))}
+              <RowEntryItems icon={entry.icon} items={entry.items} />
             </DropdownMenuContent>
           </DropdownMenu>
         ) : (

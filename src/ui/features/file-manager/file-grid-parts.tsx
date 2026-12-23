@@ -220,15 +220,12 @@ export const getFileIcon = (
       return <File className={`${iconClass} ${colorClass}`} />;
   }
 };
-export function CreateIntentGridItem({
-  intent,
-  onConfirm,
-  onCancel,
-}: {
-  intent: CreateIntent;
-  onConfirm?: (name: string) => void;
-  onCancel?: () => void;
-}) {
+/** The name box of a file or folder that is being made. Settles once. */
+function useNameEntry(
+  intent: CreateIntent,
+  onConfirm?: (name: string) => void,
+  onCancel?: () => void,
+) {
   const { t } = useTranslation();
   const [inputName, setInputName] = useState(intent.currentName);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -271,6 +268,31 @@ export function CreateIntentGridItem({
       onCancel?.();
     }
   };
+
+  return {
+    ref: inputRef,
+    type: "text",
+    value: inputName,
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+      setInputName(e.target.value),
+    onKeyDown: handleKeyDown,
+    onBlur: () => commit(inputName.trim()),
+    placeholder:
+      intent.type === "directory"
+        ? t("fileManager.folderName")
+        : t("fileManager.fileName"),
+  };
+}
+export function CreateIntentGridItem({
+  intent,
+  onConfirm,
+  onCancel,
+}: {
+  intent: CreateIntent;
+  onConfirm?: (name: string) => void;
+  onCancel?: () => void;
+}) {
+  const input = useNameEntry(intent, onConfirm, onCancel);
 
   return (
     <div
@@ -286,18 +308,8 @@ export function CreateIntentGridItem({
         )}
       </div>
       <Input
-        ref={inputRef}
-        type="text"
-        value={inputName}
-        onChange={(e) => setInputName(e.target.value)}
-        onKeyDown={handleKeyDown}
-        onBlur={() => commit(inputName.trim())}
+        {...input}
         className="w-full max-w-full px-2 py-1 text-small text-center rounded-control"
-        placeholder={
-          intent.type === "directory"
-            ? t("fileManager.folderName")
-            : t("fileManager.fileName")
-        }
       />
     </div>
   );
@@ -313,48 +325,7 @@ export function CreateIntentListItem({
   onCancel?: () => void;
   gridTemplateColumns?: string;
 }) {
-  const { t } = useTranslation();
-  const [inputName, setInputName] = useState(intent.currentName);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const doneRef = useRef(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (inputRef.current) {
-        inputRef.current.focus();
-        inputRef.current.select();
-      }
-    }, 50);
-    return () => clearTimeout(timer);
-  }, [intent.id]);
-
-  const commit = useCallback(
-    (name: string) => {
-      if (doneRef.current) return;
-      doneRef.current = true;
-      if (name) {
-        onConfirm?.(name);
-      } else {
-        onCancel?.();
-      }
-    },
-    [onConfirm, onCancel],
-  );
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      // Stop the global grid Enter-to-open shortcut firing after the input unmounts.
-      e.stopPropagation();
-      commit(inputName.trim());
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      e.stopPropagation();
-      if (doneRef.current) return;
-      doneRef.current = true;
-      onCancel?.();
-    }
-  };
+  const input = useNameEntry(intent, onConfirm, onCancel);
 
   return (
     <div
@@ -374,18 +345,8 @@ export function CreateIntentListItem({
           )}
         </div>
         <Input
-          ref={inputRef}
-          type="text"
-          value={inputName}
-          onChange={(e) => setInputName(e.target.value)}
-          onKeyDown={handleKeyDown}
-          onBlur={() => commit(inputName.trim())}
+          {...input}
           className="flex-1 min-w-0 max-w-full px-2 py-1 text-small rounded-control"
-          placeholder={
-            intent.type === "directory"
-              ? t("fileManager.folderName")
-              : t("fileManager.fileName")
-          }
         />
       </div>
     </div>
