@@ -1,52 +1,38 @@
 import { describe, expect, it } from "vitest";
 import {
-  assertNotPre29Database,
-  PRE_29_DATABASE_ERROR,
+  assertDatabaseNotTooOld,
+  TOO_OLD_DATABASE_ERROR,
 } from "../../../database/db/upgrade-guard.js";
 
-const tables = (...names: string[]) => (name: string) => names.includes(name);
+const probe = (tables: string[], columns: string[] = []) => ({
+  hasTable: (name: string) => tables.includes(name),
+  hasColumn: (table: string, column: string) =>
+    columns.includes(`${table}.${column}`),
+});
 
-describe("assertNotPre29Database", () => {
-  it("refuses a 2.8 database, which has hosts and plugins but no plugin_migrations", async () => {
+describe("assertDatabaseNotTooOld", () => {
+  it("refuses a database without the column 26.10.0 added", async () => {
     await expect(
-      assertNotPre29Database(tables("ssh_data", "plugins")),
-    ).rejects.toThrow(PRE_29_DATABASE_ERROR);
+      assertDatabaseNotTooOld(probe(["ssh_data", "sessions"])),
+    ).rejects.toThrow(TOO_OLD_DATABASE_ERROR);
   });
 
-  it("opens a database 2.9 has upgraded", async () => {
+  it("opens a database 26.10.0 has used", async () => {
     await expect(
-      assertNotPre29Database(tables("ssh_data", "plugins", "plugin_migrations")),
+      assertDatabaseNotTooOld(
+        probe(["ssh_data", "sessions"], ["sessions.external_session_ref"]),
+      ),
     ).resolves.toBeUndefined();
   });
 
   it("opens a new database", async () => {
-    await expect(assertNotPre29Database(tables())).resolves.toBeUndefined();
+    await expect(assertDatabaseNotTooOld(probe([]))).resolves.toBeUndefined();
   });
 
-  it("names a 2.9 image that exists", () => {
-    // ghcr.io/termix-ssh/termix starts at 26.10.0.
-    expect(PRE_29_DATABASE_ERROR).toContain("ghcr.io/lukegus/termix:2.9.1");
-  });
-});
-
-describe("a real 2.8.0 schema", () => {
-  it("is refused", async () => {
-    const { default: Database } = await import("better-sqlite3");
-    const fs = await import("node:fs");
-    const db = new Database(":memory:");
-    db.exec(
-      fs.readFileSync(
-        new URL("../../fixtures/sqlite-2.8-schema.sql", import.meta.url),
-        "utf8",
-      ),
+  it("names the image and the desktop installer to go through", () => {
+    expect(TOO_OLD_DATABASE_ERROR).toContain(
+      "ghcr.io/termix-ssh/termix:26.12.2",
     );
-    const has = (name: string) =>
-      !!db
-        .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?")
-        .get(name);
-    await expect(assertNotPre29Database(has)).rejects.toThrow(
-      PRE_29_DATABASE_ERROR,
-    );
-    db.close();
+    expect(TOO_OLD_DATABASE_ERROR).toContain("/releases/tag/v26.12.2");
   });
 });

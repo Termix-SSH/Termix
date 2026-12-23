@@ -1,3 +1,4 @@
+import fs from "fs";
 import path from "path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -179,5 +180,26 @@ describe("runRemoteMigrations", () => {
     await runRemoteMigrations("mysql", db as never, {});
     expect(execute).toHaveBeenCalledTimes(2);
     expect(migratorMocks.mysqlMigrate).toHaveBeenCalledOnce();
+  });
+});
+
+// A 26.10.0 database has these times in its journal table. A baseline with
+// another one would run again on it.
+describe("the 26.10.0 baseline", () => {
+  it.each([
+    ["sqlite", 65, 1791550495357],
+    ["postgres", 70, 1791550496661],
+    ["mysql", 70, 1791550497926],
+  ])("keeps the last 26.10.0 migration time on %s", (dialect, idx, when) => {
+    const { entries } = JSON.parse(
+      fs.readFileSync(`drizzle/${dialect}/meta/_journal.json`, "utf8"),
+    ) as { entries: Array<{ idx: number; when: number; tag: string }> };
+    expect(entries[0]).toMatchObject({
+      idx,
+      when,
+      tag: `00${idx}_baseline_26_10_0`,
+    });
+    const times = entries.map((entry) => entry.when);
+    expect(times).toEqual([...times].sort((a, b) => a - b));
   });
 });

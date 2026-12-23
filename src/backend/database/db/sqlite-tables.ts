@@ -1,4 +1,4 @@
-/** Every core table of a new SQLite database. Older files get what they miss in sqlite-upgrade.ts. */
+/** Every core table of a new SQLite database. A 26.10 or newer file gets what it misses in sqlite-upgrade.ts. */
 export const CREATE_TABLES = `
     CREATE TABLE IF NOT EXISTS users (
         id TEXT PRIMARY KEY,
@@ -28,6 +28,9 @@ export const CREATE_TABLES = `
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
         expires_at TEXT NOT NULL,
         last_active_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        external_session_ref TEXT,
+        restriction TEXT,
+        idle_timeout INTEGER,
         FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
     );
 
@@ -93,7 +96,35 @@ export const CREATE_TABLES = `
         socks5_password TEXT,
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
         updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+        jump_hosts TEXT,
+        credential_id INTEGER,
+        override_credential_username INTEGER,
+        connection_type TEXT NOT NULL DEFAULT "ssh",
+        domain TEXT,
+        socks5_proxy_chain TEXT,
+        host_key_fingerprint TEXT,
+        host_key_type TEXT,
+        host_key_algorithm TEXT DEFAULT 'sha256',
+        host_key_first_seen TEXT,
+        host_key_last_verified TEXT,
+        host_key_changed_count INTEGER DEFAULT 0,
+        sudo_password TEXT,
+        share_ssh_auth INTEGER NOT NULL DEFAULT 0,
+        port_knock_sequence TEXT,
+        enable_ssh INTEGER NOT NULL DEFAULT 1,
+        ssh_port INTEGER DEFAULT 22,
+        connection_origin TEXT,
+        parent_host_id INTEGER,
+        color TEXT,
+        icon TEXT,
+        default_overrides TEXT,
+        sync_id TEXT,
+        local_only INTEGER NOT NULL DEFAULT 0,
+        shared_source TEXT,
+        ssh_options TEXT,
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+        FOREIGN KEY (credential_id) REFERENCES ssh_credentials (id) ON DELETE SET NULL,
+        FOREIGN KEY (parent_host_id) REFERENCES ssh_data (id) ON DELETE SET NULL
     );
 
     CREATE TABLE IF NOT EXISTS ssh_credentials (
@@ -113,6 +144,15 @@ export const CREATE_TABLES = `
         last_used TEXT,
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
         updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        private_key TEXT,
+        public_key TEXT,
+        detected_key_type TEXT,
+        cert_public_key TEXT,
+        pin INTEGER NOT NULL DEFAULT 0,
+        sort_order INTEGER,
+        sync_id TEXT,
+        shared_source TEXT,
+        local_only INTEGER NOT NULL DEFAULT 0,
         FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
     );
 
@@ -136,6 +176,8 @@ export const CREATE_TABLES = `
         sort_order INTEGER,
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
         updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        sync_id TEXT,
+        local_only INTEGER NOT NULL DEFAULT 0,
         FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
     );
 
@@ -150,10 +192,12 @@ export const CREATE_TABLES = `
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
         last_accessed_at TEXT,
         access_count INTEGER NOT NULL DEFAULT 0,
+        override_credential_id INTEGER,
         FOREIGN KEY (host_id) REFERENCES ssh_data (id) ON DELETE CASCADE,
         FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
         FOREIGN KEY (role_id) REFERENCES roles (id) ON DELETE CASCADE,
-        FOREIGN KEY (granted_by) REFERENCES users (id) ON DELETE CASCADE
+        FOREIGN KEY (granted_by) REFERENCES users (id) ON DELETE CASCADE,
+        FOREIGN KEY (override_credential_id) REFERENCES ssh_credentials (id) ON DELETE SET NULL
     );
 
     CREATE TABLE IF NOT EXISTS roles (
@@ -461,6 +505,9 @@ export const CREATE_TABLES = `
         expires_at TEXT,
         last_used_at TEXT,
         is_active INTEGER NOT NULL DEFAULT 1,
+        scopes TEXT,
+        host_ids TEXT,
+        auto_approve INTEGER NOT NULL DEFAULT 0,
         FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
     );
 
@@ -503,6 +550,22 @@ export const CREATE_TABLES = `
         ui_font TEXT,
         language TEXT,
         updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        storage_mode TEXT,
+        command_palette_enabled INTEGER,
+        show_host_tags INTEGER,
+        host_tray_on_click INTEGER,
+        pin_app_rail INTEGER,
+        expand_app_rail_on_hover INTEGER,
+        show_pin_app_rail_button INTEGER,
+        folders_collapsed INTEGER,
+        disable_update_check INTEGER,
+        confirm_tab_close INTEGER,
+        hidden_rail_tabs TEXT,
+        compact_host_view INTEGER,
+        status_color_scheme TEXT,
+        custom_keybindings TEXT,
+        layout_id TEXT,
+        theme_id TEXT,
         FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
     );
 
@@ -540,4 +603,180 @@ export const CREATE_TABLES = `
     CREATE UNIQUE INDEX IF NOT EXISTS idx_frame_registrations_user_client_plugin
         ON frame_registrations (user_id, client, plugin_id);
 
+    CREATE TABLE IF NOT EXISTS shared_host_auth_overrides (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        host_id INTEGER NOT NULL,
+        user_id TEXT NOT NULL,
+        protocol TEXT NOT NULL DEFAULT 'ssh',
+        credential_id INTEGER NOT NULL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (host_id) REFERENCES ssh_data (id) ON DELETE CASCADE,
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+        FOREIGN KEY (credential_id) REFERENCES ssh_credentials (id) ON DELETE CASCADE
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS shared_host_auth_overrides_host_user_protocol_unique ON shared_host_auth_overrides (host_id, user_id, protocol);
+
+    CREATE TABLE IF NOT EXISTS shared_host_secrets (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        host_access_id INTEGER NOT NULL,
+        target_user_id TEXT NOT NULL,
+        protocol TEXT NOT NULL DEFAULT 'ssh',
+        source_type TEXT NOT NULL DEFAULT 'credential',
+        original_credential_id INTEGER,
+        encrypted_username TEXT,
+        encrypted_auth_type TEXT,
+        encrypted_password TEXT,
+        encrypted_key TEXT,
+        encrypted_key_password TEXT,
+        encrypted_key_type TEXT,
+        encrypted_domain TEXT,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        encrypted_fields TEXT,
+        UNIQUE(host_access_id, target_user_id, protocol),
+        FOREIGN KEY (host_access_id) REFERENCES host_access (id) ON DELETE CASCADE,
+        FOREIGN KEY (original_credential_id) REFERENCES ssh_credentials (id) ON DELETE CASCADE,
+        FOREIGN KEY (target_user_id) REFERENCES users (id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS host_protocol_auth (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        host_id INTEGER NOT NULL,
+        user_id TEXT NOT NULL,
+        protocol TEXT NOT NULL,
+        auth_type TEXT NOT NULL DEFAULT 'direct',
+        credential_id INTEGER,
+        username TEXT,
+        password TEXT,
+        fields TEXT,
+        secret_fields TEXT,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (host_id) REFERENCES ssh_data (id) ON DELETE CASCADE,
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+        FOREIGN KEY (credential_id) REFERENCES ssh_credentials (id) ON DELETE SET NULL
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_host_protocol_auth_host_protocol ON host_protocol_auth (host_id, protocol);
+    CREATE INDEX IF NOT EXISTS idx_host_protocol_auth_user ON host_protocol_auth (user_id);
+    CREATE INDEX IF NOT EXISTS idx_host_protocol_auth_credential ON host_protocol_auth (credential_id);
+
+    CREATE TABLE IF NOT EXISTS host_defaults (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        level TEXT NOT NULL,
+        scope_key TEXT NOT NULL,
+        user_id TEXT,
+        folder_id INTEGER,
+        namespace TEXT NOT NULL,
+        key TEXT NOT NULL,
+        value TEXT,
+        updated_by TEXT,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+        FOREIGN KEY (folder_id) REFERENCES ssh_folders (id) ON DELETE CASCADE
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_host_defaults_scope_key ON host_defaults (scope_key, namespace, key);
+    CREATE INDEX IF NOT EXISTS idx_host_defaults_user ON host_defaults (user_id);
+    CREATE INDEX IF NOT EXISTS idx_host_defaults_folder ON host_defaults (folder_id);
+
+    CREATE TABLE IF NOT EXISTS host_sources (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id TEXT NOT NULL,
+        type TEXT NOT NULL,
+        name TEXT NOT NULL,
+        config TEXT NOT NULL,
+        secrets TEXT,
+        auth_type TEXT NOT NULL,
+        credential_id INTEGER,
+        username TEXT,
+        folder TEXT,
+        placement TEXT NOT NULL,
+        keep_in_sync INTEGER NOT NULL,
+        interval_minutes INTEGER NOT NULL,
+        on_gone TEXT NOT NULL,
+        scope TEXT,
+        last_sync_at TEXT,
+        last_status TEXT,
+        last_error TEXT,
+        fail_count INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+        FOREIGN KEY (credential_id) REFERENCES ssh_credentials (id) ON DELETE SET NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_host_sources_user ON host_sources (user_id);
+    CREATE INDEX IF NOT EXISTS idx_host_sources_credential ON host_sources (credential_id);
+
+    CREATE TABLE IF NOT EXISTS host_source_links (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        source_id INTEGER NOT NULL,
+        machine_id TEXT NOT NULL,
+        host_id INTEGER,
+        waiting INTEGER NOT NULL DEFAULT 0,
+        written TEXT,
+        gone_at TEXT,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (source_id) REFERENCES host_sources (id) ON DELETE CASCADE,
+        FOREIGN KEY (host_id) REFERENCES ssh_data (id) ON DELETE SET NULL
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_host_source_links_machine ON host_source_links (source_id, machine_id);
+    CREATE INDEX IF NOT EXISTS idx_host_source_links_host ON host_source_links (host_id);
+
+    CREATE TABLE IF NOT EXISTS sync_records (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        entity_type TEXT NOT NULL,
+        sync_id TEXT NOT NULL,
+        revision INTEGER NOT NULL DEFAULT 0,
+        seq INTEGER NOT NULL DEFAULT 0,
+        hash TEXT,
+        deleted INTEGER NOT NULL DEFAULT 0,
+        error TEXT,
+        error_hash TEXT,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_sync_records_user_entity_sync ON sync_records(user_id, entity_type, sync_id);
+    CREATE INDEX IF NOT EXISTS idx_sync_records_user_seq ON sync_records(user_id, seq);
+
+    CREATE TABLE IF NOT EXISTS sync_conflicts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        entity_type TEXT NOT NULL,
+        sync_id TEXT NOT NULL,
+        local_row TEXT NOT NULL,
+        server_revision INTEGER NOT NULL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS idx_sync_conflicts_user ON sync_conflicts(user_id);
+
+    CREATE TABLE IF NOT EXISTS sync_link (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        server_url TEXT NOT NULL,
+        server_name TEXT,
+        server_version TEXT,
+        session_token TEXT,
+        custom_headers TEXT,
+        basic_auth TEXT,
+        allow_invalid_certificate INTEGER NOT NULL DEFAULT 0,
+        remote_user_id TEXT,
+        remote_username TEXT,
+        account TEXT,
+        scope TEXT,
+        known_types TEXT,
+        cursor INTEGER NOT NULL DEFAULT 0,
+        status TEXT NOT NULL DEFAULT 'idle',
+        last_error TEXT,
+        linked_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        last_sync_at TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS sync_pending_host_settings (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        host_id INTEGER NOT NULL REFERENCES ssh_data(id) ON DELETE CASCADE,
+        plugin_id TEXT NOT NULL,
+        settings TEXT NOT NULL,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_sync_pending_host_settings_host_plugin ON sync_pending_host_settings(host_id, plugin_id);
 `;

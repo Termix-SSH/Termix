@@ -1197,7 +1197,7 @@
     "databaseConnectionFailed": "It may still be starting, or it stopped. This page keeps trying and continues on its own once the server is back.",
     "embeddedServerPortInUse": "Port {{port}} is already in use by another program. This is usually a Termix Docker container or a leftover Termix process from a previous session. Close it, then restart Termix.",
     "embeddedServerPortInUseUnknownPort": "One of the ports Termix needs is already in use by another program. Close whatever is using it, then restart Termix.",
-    "embeddedServerOldDatabase": "Your local data is from Termix 2.8 or older and has to pass through 2.9 first. Install Termix 2.9.1, open it once so it can move your data, then update to this version again.",
+    "embeddedServerOldDatabase": "Your local data is from a Termix version older than 26.10. Install Termix 26.12.2 from github.com/Termix-SSH/Termix/releases, open it once so it can move your data, then install this version again. Nothing was changed.",
     "embeddedServerCrashed": "The local server stopped unexpectedly. Restart Termix. If it keeps happening, the lines below and the log folder show why.",
     "embeddedServerNativeModule": "Part of Termix does not match this version of the app. This happens when a new portable app is unpacked over an old one. Reinstall Termix, or unpack the portable app into an empty folder.",
     "embeddedServerLastLines": "Last lines from the local server",

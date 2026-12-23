@@ -2,7 +2,6 @@ import { getErrorMessage } from "../../utils/error-message.js";
 import { databaseLogger } from "../../logging/logger.js";
 import type { DatabaseDialect } from "./dialect.js";
 import type { VersionProbe } from "../../upgrade/before-upgrade.js";
-import { legacySudoMoves, RETIRED_SETTINGS, REMOTE_RETIRED_COLUMNS, type LegacySudoRow } from "./retired-columns.js";
 import { sql, type SQL } from "drizzle-orm";
 
 export function remoteVersionProbe(remote: {
@@ -45,27 +44,6 @@ function resultRows<T>(result: unknown): T[] {
   return ((result as { rows?: unknown[] }).rows ?? []) as T[];
 }
 
-export async function moveRemoteLegacySudoPasswords(remote: {
-  execute: (query: SQL) => Promise<unknown>;
-}): Promise<void> {
-  let rows: LegacySudoRow[];
-  try {
-    rows = resultRows<LegacySudoRow>(
-      await remote.execute(
-        sql`SELECT id, terminal_config, sudo_password FROM ssh_data WHERE terminal_config LIKE '%sudoPassword%'`,
-      ),
-    );
-  } catch {
-    // A database created after the column left never had it.
-    return;
-  }
-  for (const move of legacySudoMoves(rows)) {
-    await remote.execute(
-      sql`UPDATE ssh_data SET sudo_password = ${move.sudoPassword} WHERE id = ${move.id}`,
-    );
-  }
-}
-
 async function dropMysqlForeignKeys(
   remote: { execute: (query: SQL) => Promise<unknown> },
   table: string,
@@ -84,67 +62,32 @@ async function dropMysqlForeignKeys(
 }
 
 /**
- * The columns 2.9.0 left in place without a drizzle migration, so drizzle no
- * longer knows them. Dropped by hand, only where they still exist.
+ * Drops ssh_data.vault_profile_id, which 26.10.0 still had. Its foreign key
+ * follows the Vault plugin's rename of vault_profiles and stops that table
+ * from ever going away. Drizzle never knew the column was removed.
  */
 export async function dropRemoteRetired(
   dialect: Exclude<DatabaseDialect, "sqlite">,
   remote: { execute: (query: SQL) => Promise<unknown> },
 ): Promise<void> {
-  const tables = Object.keys(REMOTE_RETIRED_COLUMNS);
-  const schema =
-    dialect === "postgres" ? sql`current_schema()` : sql`DATABASE()`;
-  let present: Array<{ table_name: string; column_name: string }> = [];
   try {
-    present = resultRows(
-      await remote.execute(
-        sql`SELECT table_name AS table_name, column_name AS column_name FROM information_schema.columns WHERE table_schema = ${schema} AND table_name IN (${sql.join(
-          tables.map((table) => sql`${table}`),
-          sql`, `,
-        )})`,
-      ),
-    );
-  } catch (error) {
-    databaseLogger.warn("Could not list retired columns", {
-      operation: "schema_migration",
-      error: getErrorMessage(error),
-    });
-    return;
-  }
-  const existing = new Set(
-    present.map((row) => `${row.table_name}.${row.column_name}`),
-  );
-  for (const [table, columns] of Object.entries(REMOTE_RETIRED_COLUMNS)) {
-    for (const column of columns) {
-      if (!existing.has(`${table}.${column}`)) continue;
-      try {
-        // Postgres drops a column's foreign keys with it; MySQL refuses.
-        if (dialect === "mysql") {
-          await dropMysqlForeignKeys(remote, table, column);
-        }
-        await remote.execute(
-          sql`ALTER TABLE ${sql.identifier(table)} DROP COLUMN ${sql.identifier(column)}`,
-        );
-      } catch (error) {
-        databaseLogger.warn(`Failed to drop ${table}.${column}`, {
-          operation: "schema_migration",
-          error: getErrorMessage(error),
-        });
-      }
+    if (
+      !(await remoteVersionProbe(remote).hasColumn(
+        "ssh_data",
+        "vault_profile_id",
+      ))
+    ) {
+      return;
     }
-  }
-  try {
-    await remote.execute(
-      sql`DELETE FROM settings WHERE ${sql.identifier("key")} IN (${sql.join(
-        RETIRED_SETTINGS.map((key) => sql`${key}`),
-        sql`, `,
-      )})`,
-    );
+    // Postgres drops a column's foreign keys with it; MySQL refuses.
+    if (dialect === "mysql") {
+      await dropMysqlForeignKeys(remote, "ssh_data", "vault_profile_id");
+    }
+    await remote.execute(sql`ALTER TABLE ssh_data DROP COLUMN vault_profile_id`);
   } catch (error) {
-    databaseLogger.warn("Failed to delete retired settings", {
+    databaseLogger.warn("Failed to drop ssh_data.vault_profile_id", {
       operation: "schema_migration",
       error: getErrorMessage(error),
     });
   }
 }
-

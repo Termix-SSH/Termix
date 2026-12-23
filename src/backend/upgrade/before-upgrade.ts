@@ -46,7 +46,6 @@ export async function lastRunVersion(
   // These two releases used the same schema and never stored a version.
   if (await probe.hasTable("shared_folder_auth_overrides"))
     return "26.10.6 or 26.11.0";
-  if (await probe.hasColumn("ssh_data", "terminal_config")) return "2.9";
   return "26.10";
 }
 

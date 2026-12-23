@@ -257,9 +257,6 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
       await import("./database/db/dialect.js");
     const databaseDialect = resolveDatabaseDialect();
 
-    const { backupBeforeUpgrade } = await import("./boot.js");
-    await backupBeforeUpgrade({ dataDir, version });
-
     await AutoSSLSetup.initialize();
     systemLogger.success("SSL setup completed", {
       operation: "backend_init_ssl",

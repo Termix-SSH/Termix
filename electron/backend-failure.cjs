@@ -31,8 +31,8 @@ function parseConflictingPort(stderr) {
   return null;
 }
 
-// Part of PRE_29_DATABASE_ERROR in src/backend/database/db/upgrade-guard.ts.
-const OLD_DATABASE_MARKER = "This database is from Termix 2.8 or older";
+// Part of TOO_OLD_DATABASE_ERROR in src/backend/database/db/upgrade-guard.ts.
+const OLD_DATABASE_MARKER = "is from a Termix version older than 26.10";
 
 // A native module built for another Electron, usually a portable app
 // unpacked over an older copy.

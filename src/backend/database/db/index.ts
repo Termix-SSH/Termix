@@ -10,15 +10,13 @@ import { DatabaseSaveTrigger } from "../database-save-trigger.js";
 import { resolveDatabaseDialect, type DatabaseDialect } from "./dialect.js";
 import { connectRemoteDatabase } from "./connect.js";
 import { runRemoteMigrations } from "./migrate.js";
-import { assertNotPre29Database } from "./upgrade-guard.js";
-import type { VersionProbe } from "../../upgrade/before-upgrade.js";
-import { sql, type SQL } from "drizzle-orm";
+import { assertDatabaseNotTooOld, sqliteVersionProbe } from "./upgrade-guard.js";
+import type { SQL } from "drizzle-orm";
 import type { PortableDatabase } from "../repositories/database-context.js";
 import { CREATE_TABLES } from "./sqlite-tables.js";
 import { rawSettings } from "./sqlite-settings.js";
-import { columnNames } from "./sqlite-alter.js";
 import { migrateSchema, vacuumIfFreelistBloated } from "./sqlite-upgrade.js";
-import { dropRemoteRetired, moveRemoteLegacySudoPasswords, remoteVersionProbe } from "./remote-upgrade.js";
+import { dropRemoteRetired, remoteVersionProbe } from "./remote-upgrade.js";
 
 const dataDir = process.env.DATA_DIR || "./db/data";
 const dbDir = path.resolve(dataDir);
@@ -28,33 +26,6 @@ if (!fs.existsSync(dbDir)) {
 
 const enableFileEncryption = process.env.DB_FILE_ENCRYPTION !== "false";
 let sqlite: Database.Database;
-
-function sqliteVersionProbe(database: Database.Database): VersionProbe {
-  return {
-    hasTable: (name) =>
-      !!database
-        .prepare(
-          "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
-        )
-        .get(name),
-    hasColumn: (table, column) =>
-      (
-        database.prepare(`PRAGMA table_info("${table}")`).all() as Array<{
-          name: string;
-        }>
-      ).some((row) => row.name === column),
-    setting: (key) => {
-      try {
-        const row = database
-          .prepare("SELECT value FROM settings WHERE key = ?")
-          .get(key) as { value?: string | null } | undefined;
-        return row?.value ?? null;
-      } catch {
-        return null;
-      }
-    },
-  };
-}
 
 async function initializeCompleteDatabase(): Promise<void> {
   const opened = await openSqliteFile(dbDir, enableFileEncryption);
@@ -71,14 +42,8 @@ async function initializeCompleteDatabase(): Promise<void> {
 
   db = drizzle(sqlite, { schema });
 
-  await assertNotPre29Database(
-    (name) =>
-      !!sqlite
-        .prepare(
-          "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
-        )
-        .get(name),
-  );
+  const probe = sqliteVersionProbe(sqlite);
+  await assertDatabaseNotTooOld(probe);
 
   if (!opened.isNew) {
     const { copyBeforeUpgrade } =
@@ -87,7 +52,7 @@ async function initializeCompleteDatabase(): Promise<void> {
       dataDir,
       file: opened.snapshot ?? opened.file,
       copyLiveFile: opened.snapshot ? undefined : (target) => { sqlite.prepare("VACUUM INTO ?").run(target); },
-      probe: sqliteVersionProbe(sqlite),
+      probe,
     });
   }
 
@@ -123,14 +88,6 @@ async function initializeCompleteDatabase(): Promise<void> {
       operation: "db_init_session_cleanup_failed",
       error: e,
     });
-  }
-
-  // 2.9.1 added this fix, so a 2.9.0 install has not run it yet. It reads the
-  // column migrateSchema drops.
-  if (columnNames(sqlite, "users").includes("oidc_identifier")) {
-    const { runSsoLegacyIdentityMigration } =
-      await import("../../upgrade/sso-legacy-identity-migration.js");
-    await runSsoLegacyIdentityMigration();
   }
 
   migrateSchema(sqlite);
@@ -191,25 +148,10 @@ async function initializeRemoteDatabase(
 
   db = await connectRemoteDatabase(dialect);
   const remote = db as unknown as { execute: (query: SQL) => Promise<unknown> };
-  await assertNotPre29Database(async (name) => {
-    try {
-      await remote.execute(sql`SELECT 1 FROM ${sql.identifier(name)} WHERE 1 = 0`);
-      return true;
-    } catch {
-      return false;
-    }
-  });
+  const probe = remoteVersionProbe(remote);
+  await assertDatabaseNotTooOld(probe);
   const { noteRemoteUpgrade } = await import("../../upgrade/before-upgrade.js");
-  await noteRemoteUpgrade(dialect, remoteVersionProbe(remote));
-  await moveRemoteLegacySudoPasswords(remote);
-  try {
-    await remote.execute(sql`SELECT oidc_identifier FROM users WHERE 1 = 0`);
-    const { runSsoLegacyIdentityMigration } =
-      await import("../../upgrade/sso-legacy-identity-migration.js");
-    await runSsoLegacyIdentityMigration();
-  } catch {
-    // The column is gone: the move ran before it was dropped.
-  }
+  await noteRemoteUpgrade(dialect, probe);
   await runRemoteMigrations(dialect, db);
   await dropRemoteRetired(dialect, remote);
 
