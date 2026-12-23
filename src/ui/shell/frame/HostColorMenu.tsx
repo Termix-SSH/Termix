@@ -13,7 +13,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
 } from "@/components/dropdown-menu";
-import { BookmarkIcon } from "@/components/icons";
+import { BookmarkIcon, CircleSlashIcon } from "@/components/icons";
 import { canEditHost } from "@/hosts/editor/host-permissions";
 import { hostsChanged } from "@/lib/change-events";
 import { bulkUpdateSSHHosts } from "@/main-axios";
@@ -67,6 +67,7 @@ export function HostColorMenu({
       </SubTrigger>
       <SubContent>
         <Check checked={!own} onSelect={() => void pick(null)}>
+          <CircleSlashIcon className="size-3" />
           {t("nav.colorNone")}
         </Check>
         {TAG_COLORS.map((color) => (
@@ -75,7 +76,7 @@ export function HostColorMenu({
             checked={own?.id === color.id}
             onSelect={() => void pick(color.hex)}
           >
-            <ColorMark color={color} decorative className="mr-2" />
+            <ColorMark color={color} decorative className="menu-icon" />
             {t(`nav.colors.${color.id}`)}
           </Check>
         ))}
