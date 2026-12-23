@@ -103,7 +103,10 @@ function Backups({
 
   return (
     <>
-      <Muted>{t("serverBackup.listHint", { folder })}</Muted>
+      {/* The folder can be a long path. */}
+      <Muted className="break-words">
+        {t("serverBackup.listHint", { folder })}
+      </Muted>
       {backups.length === 0 && <Muted>{t("serverBackup.none")}</Muted>}
       <List label={t("serverBackup.list")}>
         {backups.map((backup) => {
