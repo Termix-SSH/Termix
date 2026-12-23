@@ -178,6 +178,12 @@
     "POST /server-backup": {
       "access": "admin"
     },
+    "PUT /server-backup/schedule": {
+      "access": "admin"
+    },
+    "POST /server-backup/run": {
+      "access": "admin"
+    },
     "POST /server-backup/:name/download": {
       "access": "admin"
     },
@@ -1787,6 +1793,12 @@
       "headers": {
         "User-Agent": "Termix-Desktop/1.0"
       }
+    },
+    "GET /users/backup-private-endpoints": {
+      "access": "admin"
+    },
+    "PATCH /users/backup-private-endpoints": {
+      "access": "admin"
     },
     "GET /users/notification-private-endpoints": {
       "access": "admin"

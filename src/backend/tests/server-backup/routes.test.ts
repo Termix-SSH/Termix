@@ -25,6 +25,7 @@ const state = vi.hoisted(() => ({
   factors: [] as unknown[],
   sessionStart: "2020-01-01T00:00:00.000Z",
   restarted: 0,
+  settings: new Map<string, string>(),
 }));
 
 vi.mock("../../database/db/index.js", () => ({
@@ -44,6 +45,11 @@ vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentCredentialRepository: () => ({ listByUserId: async () => [] }),
   createCurrentSessionRepository: () => ({
     findById: async () => ({ createdAt: state.sessionStart }),
+  }),
+  createCurrentSettingsRepository: () => ({
+    get: async (key: string) => state.settings.get(key) ?? null,
+    set: async (key: string, value: string) =>
+      void state.settings.set(key, value),
   }),
 }));
 vi.mock("../../audit/audit-logger.js", () => ({
@@ -114,6 +120,7 @@ beforeEach(async () => {
     sessionStart: "2020-01-01T00:00:00.000Z",
     restarted: 0,
   });
+  state.settings.clear();
   resetRateLimits();
   clearStepUp("admin");
   setRestoring(false);
@@ -357,6 +364,72 @@ describe("making a backup", () => {
     expect((await call("DELETE", `/${name}`)).status).toBe(204);
     expect(state.audits.at(-1)?.action).toBe("delete_server_backup");
     expect((await call("DELETE", `/${name}`)).status).toBe(404);
+  });
+});
+
+describe("the saved schedule", () => {
+  const daily = {
+    schedule: "daily",
+    hour: 3,
+    zone: "America/Chicago",
+    passphrase: PASSPHRASE,
+    currentPassword: "admin password",
+  };
+
+  it("needs the same proof as a backup, and keeps its secrets", async () => {
+    const refused = await call("PUT", "/schedule", {
+      ...daily,
+      currentPassword: undefined,
+    });
+    expect([refused.status, refused.body.code]).toEqual([
+      403,
+      "PASSWORD_REQUIRED",
+    ]);
+    expect((await call("PUT", "/schedule", daily)).status).toBe(200);
+    expect(state.audits.at(-1)?.action).toBe("update_server_backup_schedule");
+
+    const listed = (await call("GET", "")).body as Record<string, never>;
+    expect(listed.schedule).toMatchObject({
+      schedule: "daily",
+      hasPassphrase: true,
+      s3: null,
+    });
+    expect(JSON.stringify(listed)).not.toContain(PASSPHRASE);
+    expect(listed.folder).toContain("backups");
+  });
+
+  it("backs up now with the saved passphrase", async () => {
+    const none = await call("POST", "/run", {
+      currentPassword: "admin password",
+    });
+    expect([none.status, none.body.code]).toEqual([400, "passphrase"]);
+    await call("PUT", "/schedule", daily);
+    expect((await call("POST", "/run", {})).status).toBe(403);
+    const { status } = await call("POST", "/run", {
+      currentPassword: "admin password",
+    });
+    expect(status).toBe(202);
+    await jobEnd();
+    expect(state.jobs.at(-1)).toMatchObject({ ended: "done" });
+    await vi.waitFor(async () => {
+      const { history } = (await call("GET", "")).body as {
+        history: Array<{ ok: boolean; trigger: string }>;
+      };
+      expect(history).toMatchObject([{ ok: true, trigger: "now" }]);
+    });
+  });
+
+  it("says why a setting was refused", async () => {
+    const short = await call("PUT", "/schedule", {
+      ...daily,
+      passphrase: "short",
+    });
+    expect([short.status, short.body.code]).toEqual([400, "PASSPHRASE_LENGTH"]);
+    const bucket = await call("PUT", "/schedule", {
+      ...daily,
+      s3: { bucket: "b", accessKeyId: "a", endpoint: "ftp://nowhere" },
+    });
+    expect([bucket.status, bucket.body.code]).toEqual([400, "DESTINATION"]);
   });
 });
 

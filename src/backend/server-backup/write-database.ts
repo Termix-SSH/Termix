@@ -48,7 +48,7 @@ export interface DatabaseWriter {
 }
 
 // These name the steps that ran on the old database, not on this one.
-const NOT_TRANSLATED = new Set([MIGRATION_LIST, "plugin_migrations"]);
+export const NOT_TRANSLATED = new Set([MIGRATION_LIST, "plugin_migrations"]);
 // So the next start does not make the tables of a feature again.
 const NOTE_STEP =
   "INSERT INTO plugin_migrations (plugin_id, migration_id, checksum) SELECT id, $1, $2 FROM plugins WHERE id = $3";

@@ -482,7 +482,9 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
 
     const { afterGoodStart } = await import("./upgrade/old-plugins/index.js");
     void afterGoodStart();
-    void noteRestore(dataDir);
+    void noteRestore(dataDir)
+      .then(() => import("./server-backup/schedule.js"))
+      .then(({ startServerBackupSchedule }) => startServerBackupSchedule());
 
     // dev.mjs starts reloading plugins once it hears this, so here it waits
     // for them.

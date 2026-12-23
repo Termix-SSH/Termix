@@ -11,6 +11,7 @@ import {
   NOTIFICATION_PRIVATE_ALLOWLIST_KEY,
   parseNotificationAllowlist,
 } from "../../network/notification-egress.js";
+import { PRIVATE_HOSTS_KEY } from "../../network/s3/destination.js";
 import {
   createCurrentSettingsRepository,
   createCurrentUserRepository,
@@ -378,5 +379,30 @@ export function registerUserSettingsRoutes(
     NOTIFICATION_PRIVATE_ALLOWLIST_KEY,
     "update_notification_private_endpoints",
     "notification endpoint",
+  );
+
+  /**
+   * @openapi
+   * /users/backup-private-endpoints:
+   *   get:
+   *     summary: Get the private hosts backups may be sent to (admin only)
+   *     tags:
+   *       - Users
+   *     responses:
+   *       200:
+   *         description: "{ hosts }"
+   *   patch:
+   *     summary: Replace that allowlist (admin only)
+   *     tags:
+   *       - Users
+   *     responses:
+   *       200:
+   *         description: Done.
+   */
+  registerPrivateEndpointAllowlist(
+    "/backup-private-endpoints",
+    PRIVATE_HOSTS_KEY,
+    "update_backup_private_endpoints",
+    "backup endpoint",
   );
 }

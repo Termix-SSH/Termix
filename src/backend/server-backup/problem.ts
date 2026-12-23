@@ -13,6 +13,7 @@ export type BackupProblemCode =
   | "wrongKey"
   | "notEmpty"
   | "busy"
+  | "passphrase"
   | "failed";
 
 export class BackupProblem extends Error {

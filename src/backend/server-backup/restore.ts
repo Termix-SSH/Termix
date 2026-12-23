@@ -153,7 +153,7 @@ function chooseMode(
 }
 
 /** Writes one file of the backup under `root`, where nothing is yet. */
-async function stageFile(
+export async function stageFile(
   root: string,
   entry: Extract<BackupEntry, { type: "file" }>,
 ): Promise<void> {
