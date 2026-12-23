@@ -8,7 +8,6 @@ import {
   ServerIcon,
   ZapIcon,
 } from "@/components/icons";
-import { HostsPage } from "@/hosts/HostsPage";
 import type { TabProps, TermixApp } from "@/app-api";
 import { DashboardComponent, HostTreeComponent } from "./components";
 import { RetiredManageTab } from "./tabs";
@@ -17,7 +16,11 @@ import { lazyPart } from "@/lib/lazy-part";
 import { setReportOpener } from "./report-bug";
 import { carryOverLayoutStorage } from "./retired-layout-storage";
 
-// Pages other than the dashboard and All hosts load when first opened.
+// Pages other than the dashboard load when first opened, or a few seconds
+// after the first screen.
+const HostsPage = lazyPart(() =>
+  import("@/hosts/HostsPage").then((m) => m.HostsPage),
+);
 const QuickConnectPage = lazyPart(() =>
   import("@/shell/frame/ConnectionPages").then((m) => m.QuickConnectPage),
 );
