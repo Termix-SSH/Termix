@@ -146,11 +146,15 @@ jobs:
           $dest = Join-Path $env:RUNNER_TEMP "DesktopSmoke"
           if ($env:FORMAT -eq 'msi') {
             $msi = (Get-Item package/*.msi).FullName
-            $removal = Start-Process msiexec.exe -ArgumentList "/x `"$msi`" /qn /norestart" -PassThru -Wait
+            $log = Join-Path $PWD "desktop-result/uninstall.log"
+            $removal = Start-Process msiexec.exe -ArgumentList "/x `"$msi`" /qn /norestart /l*v! `"$log`"" -PassThru
           } else {
             # With _?= it runs from its folder, so it can be waited for.
-            $removal = Start-Process "$dest\Uninstall Termix.exe" -ArgumentList "/S _?=$dest" -PassThru -Wait
+            $removal = Start-Process "$dest\Uninstall Termix.exe" -ArgumentList "/S _?=$dest" -PassThru
           }
+          # Without this the exit code reads empty.
+          $null = $removal.Handle
+          if (-not $removal.WaitForExit(300000)) { throw "The uninstaller hangs" }
           if ($removal.ExitCode) { throw "Uninstaller exit $($removal.ExitCode)" }
           node scripts/desktop-smoke/registered.mjs
       - name: Uninstall Linux package

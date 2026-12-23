@@ -638,7 +638,7 @@ if (ready) {
       stdio: "ignore",
     });
   const question = () => page.getByText("Connect to this address?");
-  async function asksFirst(argument) {
+  async function asksFirst(argument, kind) {
     openWith(argument);
     await question().waitFor({ timeout: 40000 });
     assert.equal(
@@ -648,7 +648,7 @@ if (ready) {
     await delay(2500);
     assert.equal(connections, 0, "It connected before anybody said so");
     await page.screenshot({
-      path: path.join(output, "asks-" + argument.slice(0, 3) + ".png"),
+      path: path.join(output, `asks-${kind}.png`),
     });
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
     await question().waitFor({ state: "detached" });
@@ -670,7 +670,7 @@ if (ready) {
         openSshLinks: true,
       }),
     );
-    await asksFirst("ssh://smoke:secret@" + target);
+    await asksFirst("ssh://smoke:secret@" + target, "ssh");
   });
   await check("rdp-file-asks", async () => {
     const file = path.join(data, "smoke.rdp");
@@ -678,7 +678,7 @@ if (ready) {
       file,
       `full address:s:${target}\r\nusername:s:smoke\r\nredirectclipboard:i:1\r\n`,
     );
-    await asksFirst(file);
+    await asksFirst(file, "rdp");
   });
   listener.close();
   await check("app-lock", async () => {
@@ -715,9 +715,10 @@ if (ready) {
         );
       }, pin);
       assert.deepEqual(answers, Array(4).fill("refused"));
+      // Sent after the answer, since the right PIN takes the page away.
       const enter = (text) =>
         lockPage.evaluate(
-          `document.getElementById("pin").value = "${text}"; document.getElementById("form").requestSubmit(); true`,
+          `document.getElementById("pin").value = "${text}"; setTimeout(() => document.getElementById("form").requestSubmit()); true`,
         );
       await until(() =>
         lockPage.evaluate("document.getElementById('lock')?.hidden === false"),
