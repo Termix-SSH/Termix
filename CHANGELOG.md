@@ -127,6 +127,7 @@
 - Credentials show when the secret was last changed, or when the certificate ends, and can remind you to change it
 - Test a saved credential against one of your hosts from the Credentials page
 - Deleted hosts, credentials and folders go to a trash for 30 days. Undo brings one back with its shares, logins and settings, and Delete for good skips the trash. Admins set the days in Settings, 0 turns it off
+- When two people edit the same host, credential or snippet, different changes are merged and the same field asks which one to keep. A save no longer overwrites the other one without a word
 
 ### Changed
 

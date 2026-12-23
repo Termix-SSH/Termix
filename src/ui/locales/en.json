@@ -6322,6 +6322,7 @@
       "editSnippetTitle": "Edit snippet",
       "saveSnippetButton": "Save snippet",
       "updateSuccess": "Snippet updated",
+      "mergedWithOthers": "Someone else changed this too. Kept from them: {{fields}}",
       "updateFailed": "Failed to update snippet",
       "deleteFailed": "Failed to delete snippet",
       "createFolderTitle": "Create folder",
@@ -11615,6 +11616,21 @@
     "testOk": "Signed in",
     "testLimited": "Too many tests. Wait a minute and try again.",
     "testNoHosts": "You have no SSH hosts of your own to test against."
+  },
+  "editConflict": {
+    "title": "Someone else saved this too",
+    "intro": "You both changed the same thing since you opened this. Pick which one to keep. Everything else is already merged.",
+    "yours": "Yours",
+    "theirs": "Theirs",
+    "keepMine": "Keep mine",
+    "takeTheirs": "Take theirs",
+    "keepAllMine": "Keep all mine",
+    "takeAllTheirs": "Take all theirs",
+    "changed": "Changed",
+    "empty": "Empty",
+    "on": "On",
+    "off": "Off",
+    "merged": "Someone else changed this too. Kept from them: {{fields}}"
   },
   "trash": {
     "title": "Trash",

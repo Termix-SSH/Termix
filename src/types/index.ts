@@ -160,6 +160,8 @@ export interface ProxyNode {
 }
 
 export interface HostData {
+  /** The version the edit started from. A stale one gets a 409. */
+  editVersion?: unknown;
   /** Host default keys the host sets itself, per namespace. Every other key follows its defaults. */
   defaultOverrides?: DefaultOverrides | null;
   name?: string;

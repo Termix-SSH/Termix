@@ -4,10 +4,19 @@ import { toast } from "sonner";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { copyToClipboard } from "@/lib/clipboard";
 import { createSnippetsApi } from "./snippets-api";
-import type { SnippetFormValues } from "./SnippetEditor";
 import type { FolderFormValues } from "./SnippetFolderDialog";
+import {
+  type SnippetFormValues,
+  snippetFormValues,
+  SNIPPET_FIELDS,
+  SNIPPET_LABELS,
+} from "./snippet-form";
 import { type Snippet, type SnippetFolder } from "./types";
 import { apiErrorMessage } from "@/lib/error-message";
+import { flatShape } from "@/edit-conflict/merge";
+import { saveMerged, type AskConflict } from "@/edit-conflict/save";
+
+const SNIPPET_SHAPE = flatShape<SnippetFormValues>(SNIPPET_FIELDS);
 
 /** Every folder name, from folder rows and from what snippets point at. */
 export function allFolderNames(
@@ -70,12 +79,16 @@ export function useSnippetLibrary(enabled: boolean) {
     [folders, snippets],
   );
 
-  /** Saves the form. Returns the saved snippet's id, or null when it failed. */
+  /**
+   * Saves the form. Returns the saved snippet's id, or null when it failed
+   * or the question about someone else's change was cancelled.
+   */
   async function saveSnippet(
     editing: Snippet | null,
-    values: SnippetFormValues,
+    form: SnippetFormValues,
+    ask: AskConflict<SnippetFormValues>,
   ): Promise<number | null> {
-    const body = {
+    const bodyOf = (values: SnippetFormValues) => ({
       name: values.name.trim(),
       content: values.content.trim(),
       description: values.description.trim() || null,
@@ -83,15 +96,37 @@ export function useSnippetLibrary(enabled: boolean) {
       isNote: values.isNote,
       hostFilter:
         !values.isNote && values.hostIds.length > 0 ? values.hostIds : null,
-    };
+    });
     try {
       let id: number;
       if (editing) {
-        await client.update(editing.id, body);
+        const saved = await saveMerged({
+          shape: SNIPPET_SHAPE,
+          base: snippetFormValues(editing),
+          mine: form,
+          version: editing.editVersion,
+          send: (values, editVersion) =>
+            client.update(editing.id, { ...bodyOf(values), editVersion }),
+          read: (current) => ({
+            value: snippetFormValues(current as unknown as Snippet),
+            version: current.editVersion,
+          }),
+          ask,
+        });
+        if (!saved) return null;
         id = editing.id;
-        toast.success(t("updateSuccess"));
+        toast.success(t("updateSuccess"), {
+          description:
+            saved.taken.length > 0
+              ? t("mergedWithOthers", {
+                  fields: saved.taken
+                    .map((part) => t(SNIPPET_LABELS[part]))
+                    .join(", "),
+                })
+              : undefined,
+        });
       } else {
-        const created = (await client.create(body)) as { id?: number };
+        const created = (await client.create(bodyOf(form))) as { id?: number };
         id = Number(created?.id ?? 0);
         toast.success(t("createSuccess"));
       }

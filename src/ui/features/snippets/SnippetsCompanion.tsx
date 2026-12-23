@@ -172,8 +172,8 @@ export function SnippetsCompanion({ tab, host, isVisible }: CompanionProps) {
           snippet={editing.snippet}
           folderNames={folderNames}
           onBack={() => setEditing(null)}
-          onSave={async (values) => {
-            const id = await library.saveSnippet(editing.snippet, values);
+          onSave={async (values, ask) => {
+            const id = await library.saveSnippet(editing.snippet, values, ask);
             if (id === null) return false;
             setEditing(null);
             return true;

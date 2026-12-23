@@ -362,8 +362,8 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
         defaultFolder={editing.folder}
         folderNames={folderNames}
         onBack={closeOverlay}
-        onSave={async (values) => {
-          const id = await library.saveSnippet(editing.snippet, values);
+        onSave={async (values, ask) => {
+          const id = await library.saveSnippet(editing.snippet, values, ask);
           if (id === null) return false;
           if (values.folder) {
             setExpanded((prev) =>

@@ -156,6 +156,8 @@ export type Credential = {
   isShared?: boolean;
   ownerUsername?: string | null;
   permissionLevel?: "use" | "manage";
+  /** Goes back with an edit, so the server notices someone else's. */
+  editVersion?: unknown;
 };
 
 export type HostFolder = {

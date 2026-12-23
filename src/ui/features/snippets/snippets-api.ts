@@ -19,6 +19,7 @@ interface SnippetUpdateInput {
   order?: number;
   hostFilter?: unknown;
   isNote?: boolean;
+  editVersion?: unknown;
 }
 
 interface SnippetReorderUpdate {

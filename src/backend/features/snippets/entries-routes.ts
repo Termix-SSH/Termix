@@ -155,7 +155,11 @@ export function registerEntriesRoutes(
 
         const visible = new Map<number, Record<string, unknown>>();
         for (const snippet of owned) {
-          visible.set(snippet.id, { ...snippet, isShared: false });
+          visible.set(snippet.id, {
+            ...snippet,
+            isShared: false,
+            editVersion: await snippetEditVersion(snippet),
+          });
         }
         for (const snippet of shared) {
           if (visible.has(snippet.id)) continue;

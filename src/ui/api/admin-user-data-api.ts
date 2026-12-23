@@ -27,6 +27,17 @@ export async function adminGetUserHosts(
   }
 }
 
+/** One host as it is now, with the version an edit of it sends back. */
+export async function getHostForEdit(
+  hostId: number,
+  targetUserId?: string,
+): Promise<SSHHost> {
+  const response = await sshHostApi.get(`/db/host/${hostId}`, {
+    headers: targetUserId ? adminHeaders(targetUserId) : undefined,
+  });
+  return response.data;
+}
+
 export async function adminCreateUserHost(
   targetUserId: string,
   hostData: SSHHostData,

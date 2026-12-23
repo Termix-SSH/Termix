@@ -28,6 +28,7 @@ type RawCredential = {
   createdAt?: string | null;
   secretChangedAt?: string | null;
   secretReminder?: string | null;
+  editVersion?: unknown;
 };
 
 function parseJson<T>(v: unknown): T | undefined {
@@ -156,5 +157,6 @@ export function mapCredentials(res: unknown): Credential[] {
     isShared: c.isShared ?? false,
     ownerUsername: c.ownerUsername ?? null,
     permissionLevel: c.permissionLevel,
+    editVersion: c.editVersion,
   }));
 }

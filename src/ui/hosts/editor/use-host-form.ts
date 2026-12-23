@@ -18,6 +18,13 @@ import {
   type HostDefaultsTarget,
 } from "@/api/host-defaults-api";
 import { updatePluginHostSettings } from "@/api/plugins-api";
+import { getHostForEdit } from "@/api/admin-user-data-api";
+import { mergeEdits } from "@/edit-conflict/merge";
+import { saveMerged } from "@/edit-conflict/save";
+import { useConflict } from "@/edit-conflict/use-conflict";
+import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
+import { sshHostToHost } from "@/sidebar/HostManagerData";
+import type { SSHHostWithStatus } from "@/main-axios";
 import { useConfirm } from "@/components/surface/surface-scope";
 import type { HostDefaultsContextValue } from "@/lib/host-defaults-context";
 import { useEditorDefaultKeys } from "@/sidebar/host-defaults/catalog";
@@ -51,8 +58,18 @@ import {
   omitOwnerSshAuthFromSharedEdit,
   type HostEditorForm,
 } from "./host-form-data";
+import { hostEditShape, type HostEdit } from "./host-edit-shape";
 import { canEditHost } from "./host-permissions";
 import { validateHostForm } from "./host-validation";
+
+/** A host the server sent, as the form holds it. */
+function hostEditOf(raw: unknown): HostEdit {
+  const host = sshHostToHost(raw as SSHHostWithStatus);
+  return {
+    form: createHostEditorForm(host),
+    protocols: hostProtocolFlags(host),
+  };
+}
 
 export interface HostFormOptions {
   host: Host | null;
@@ -107,6 +124,23 @@ export function useHostForm({
   const [levelKeys, setLevelKeys] = useState<string[]>([]);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
+  const plugins = useInstalledPlugins();
+  const { ask, question: conflict } = useConflict<HostEdit>();
+
+  // What the form was loaded with, so a save can tell your changes from
+  // someone else's.
+  const latest = useRef<HostEdit>({ form, protocols });
+  latest.current = { form, protocols };
+  const base = useRef<HostEdit>(latest.current);
+  // Matches no host, so the first save merges when the host never loaded.
+  const version = useRef<unknown>({});
+  const loading = useRef<Promise<void>>(Promise.resolve());
+  const [saves, setSaves] = useState(0);
+  const show = (edit: HostEdit) => {
+    latest.current = edit;
+    setForm(edit.form);
+    setProtocols(edit.protocols);
+  };
 
   /** A value the user changed is the host's own from then on. */
   const markOwn = (before: HostEditorForm, after: HostEditorForm) => {
@@ -199,6 +233,34 @@ export function useHostForm({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [host?.id, defaultsTarget?.level, defaultsTarget?.folderId]);
+
+  // The list this host came from can be old, so read it once more.
+  const loads = !!host && !defaultsTarget && !host.sharedCopy;
+  const hostId = Number(host?.id);
+  useEffect(() => {
+    if (!loads) return;
+    let cancelled = false;
+    loading.current = getHostForEdit(hostId, adminTargetUserId)
+      .then((raw) => {
+        if (cancelled) return;
+        const now = hostEditOf(raw);
+        const merged = mergeEdits(
+          hostEditShape,
+          base.current,
+          latest.current,
+          now,
+        );
+        // Typed over a field that was already old: the save asks about it.
+        if (merged.conflicts.length > 0) return;
+        base.current = now;
+        version.current = (raw as { editVersion?: unknown }).editVersion;
+        if (merged.taken.length > 0) show(merged.value);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [loads, hostId, adminTargetUserId, saves]);
 
   // A new host follows the defaults of wherever it is being placed.
   const placement =
@@ -344,38 +406,77 @@ export function useHostForm({
     }
   };
 
-  /** Saves the host. Returns the saved host, or null when it failed. */
+  const withOverrides = ({ form }: HostEdit): HostEditorForm => ({
+    ...form,
+    // The name is optional; the address names the host then.
+    name: form.name.trim() || form.ip.trim(),
+    defaultOverrides: form.defaultOverrides
+      ? withAllNamespaces(form.defaultOverrides, defaultKeys)
+      : null,
+  });
+  const payloadOf = (edit: HostEdit) => {
+    const full = buildHostEditorPayload(withOverrides(edit), edit.protocols);
+    return lockLogin ? omitOwnerSshAuthFromSharedEdit(full) : full;
+  };
+
+  /** Names what a save took over from someone else, for its toast. */
+  const mergedText = async (parts: string[]) => {
+    if (parts.length === 0) return undefined;
+    const { hostPartLabel } = await import("./host-part-text");
+    return t("editConflict.merged", {
+      fields: parts.map((part) => hostPartLabel(t, plugins, part)).join(", "),
+    });
+  };
+
+  /**
+   * Saves the host. Returns the saved host, or null when it failed or the
+   * question about someone else's change was cancelled.
+   */
   const save = async (): Promise<SSHHost | null> => {
     setSaving(true);
     try {
-      const withOverrides = {
-        ...form,
-        // The name is optional; the address names the host then.
-        name: form.name.trim() || form.ip.trim(),
-        defaultOverrides: form.defaultOverrides
-          ? withAllNamespaces(form.defaultOverrides, defaultKeys)
-          : null,
-      };
-      const full = buildHostEditorPayload(withOverrides, protocols);
-      const data = lockLogin ? omitOwnerSshAuthFromSharedEdit(full) : full;
+      await loading.current;
       let saved: SSHHost;
-      if (adminTargetUserId) {
-        saved = host
-          ? await adminUpdateUserHost(adminTargetUserId, Number(host.id), data)
-          : await adminCreateUserHost(adminTargetUserId, data);
+      let edit = latest.current;
+      let taken: string[] = [];
+      if (host) {
+        const result = await saveMerged<HostEdit, SSHHost>({
+          shape: hostEditShape,
+          base: base.current,
+          mine: edit,
+          version: version.current,
+          send: (value, editVersion) => {
+            const data = { ...payloadOf(value), editVersion };
+            return adminTargetUserId
+              ? adminUpdateUserHost(adminTargetUserId, hostId, data)
+              : updateSSHHost(hostId, data);
+          },
+          read: (current) => ({
+            value: hostEditOf(current),
+            version: current.editVersion,
+          }),
+          ask,
+        });
+        if (!result) return null;
+        ({ saved, value: edit, taken } = result);
+        if (edit !== latest.current) show(edit);
       } else {
-        saved = host
-          ? await updateSSHHost(Number(host.id), data)
+        const data = payloadOf(edit);
+        saved = adminTargetUserId
+          ? await adminCreateUserHost(adminTargetUserId, data)
           : await createSSHHost(data);
       }
       // A new host has no id to scope plugin values to until it exists, and
       // a plugin refusing a value does not undo the host save.
-      const pluginValues = withProtocolSettings(form.pluginSettings, protocols);
+      const pluginValues = withProtocolSettings(
+        edit.form.pluginSettings,
+        edit.protocols,
+      );
       const savedPluginValues = await savePluginValues(
         Number(saved.id),
         ownPluginValues(
           pluginValues,
-          withOverrides.defaultOverrides,
+          withOverrides(edit).defaultOverrides,
           defaultKeys,
         ),
       );
@@ -387,8 +488,13 @@ export function useHostForm({
         },
       };
       setDirty(false);
+      base.current = edit;
+      version.current = {};
+      setSaves((count) => count + 1);
       hostsChanged.notify();
-      toast.success(host ? t("hosts.hostUpdated") : t("hosts.hostCreated"));
+      toast.success(host ? t("hosts.hostUpdated") : t("hosts.hostCreated"), {
+        description: await mergedText(taken),
+      });
       return saved;
     } catch (err) {
       const reason = (err as { response?: { data?: { error?: unknown } } })
@@ -418,6 +524,7 @@ export function useHostForm({
     saving,
     save,
     saveDefaults,
+    conflict,
     errors,
     readOnly,
     lockLogin,

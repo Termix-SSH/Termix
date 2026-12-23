@@ -4,6 +4,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -154,6 +155,58 @@ describe("CredentialForm", () => {
       />,
     );
     expect(screen.getByText("hosts.saveCredentialAsNewBtn")).toBeTruthy();
+  });
+
+  it("asks about a field someone else saved too, and merges the rest", async () => {
+    const conflict = {
+      response: {
+        data: {
+          code: "EDIT_CONFLICT",
+          changed: ["name", "key"],
+          current: {
+            ...saved,
+            id: 1,
+            authType: "key",
+            name: "Theirs",
+            editVersion: "now",
+          },
+        },
+      },
+    };
+    api.updateCredential.mockRejectedValueOnce(conflict);
+    const onDone = vi.fn();
+    render(
+      <CredentialForm
+        credential={{ ...saved, editVersion: "old" }}
+        folders={[]}
+        hosts={[]}
+        onDone={onDone}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("hosts.friendlyNameLabel"), {
+      target: { value: "Mine" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+    fireEvent.click(
+      await screen.findByRole("radio", { name: "editConflict.keepMine" }),
+    );
+    expect(screen.getByText("Theirs")).toBeTruthy();
+    expect(onDone).not.toHaveBeenCalled();
+    const buttons = screen.getAllByRole("button", { name: "common.save" });
+    await act(async () => {
+      fireEvent.click(
+        buttons.find((item) => !(item as HTMLButtonElement).disabled)!,
+      );
+    });
+    const bodies = (api.updateCredential.mock.calls as unknown[][]).map(
+      (call) => call[1],
+    );
+    expect(bodies).toMatchObject([
+      { name: "Mine", editVersion: "old" },
+      { name: "Mine", editVersion: "now" },
+    ]);
+    expect(bodies[1]).not.toHaveProperty("key");
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
   });
 
   it("cancels from the action row, and with Escape as a sub page", () => {

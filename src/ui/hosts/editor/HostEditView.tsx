@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
 import { FormPage } from "@/components/form-page";
@@ -56,6 +56,8 @@ import {
   SshSessionFields,
   StatusCheckFields,
 } from "./sections/NetworkSection";
+
+const HostConflict = lazy(() => import("./HostConflict"));
 
 export interface HostEditViewProps {
   host: Host | null;
@@ -421,6 +423,15 @@ function HostEditBody({
             }}
           />
         </FormPage>
+        {state.conflict && (
+          <Suspense fallback={null}>
+            <HostConflict
+              question={state.conflict}
+              hosts={hosts}
+              credentials={credentials}
+            />
+          </Suspense>
+        )}
         {host && (
           <HostShareModal
             open={shareOpen}

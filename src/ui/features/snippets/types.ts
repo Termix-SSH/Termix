@@ -23,6 +23,8 @@ export interface Snippet {
   hostFilter: string | null;
   isNote: boolean;
   isShared?: boolean;
+  /** Goes back with an edit, so the server notices someone else's. */
+  editVersion?: unknown;
   createdAt: string;
   updatedAt: string;
 }

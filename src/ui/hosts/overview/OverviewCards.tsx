@@ -1,5 +1,5 @@
 import { updateText } from "../update-text";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Card } from "@/components/card";
@@ -16,6 +16,9 @@ import {
   runHostAction,
   type HostActionDef,
 } from "@/sidebar/host-contributions";
+import { flatShape } from "@/edit-conflict/merge";
+import { saveMerged } from "@/edit-conflict/save";
+import { useConflict } from "@/edit-conflict/use-conflict";
 import { canEditHost } from "@/hosts/editor/host-permissions";
 import { CustomFieldValue } from "@/hosts/CustomFieldValue";
 import { createPluginApi } from "@/lib/plugin-transport";
@@ -267,6 +270,13 @@ export function ActivityCard({ events }: { events: OverviewEvent[] | null }) {
   );
 }
 
+const EditConflictView = lazy(() =>
+  import("@/edit-conflict/EditConflictView").then((module) => ({
+    default: module.EditConflictView<{ notes: string }>,
+  })),
+);
+const NOTES_SHAPE = flatShape<{ notes: string }>(["notes"]);
+
 export function NotesCard({
   host,
   reload,
@@ -279,12 +289,35 @@ export function NotesCard({
 }) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState<string | null>(null);
+  const base = useRef("");
+  const { ask, question } = useConflict<{ notes: string }>();
   const [saving, setSaving] = useState(false);
+  const edit = () => {
+    base.current = host.notes || "";
+    setDraft(base.current);
+  };
   const save = async () => {
     if (saving || draft === null) return;
     setSaving(true);
     try {
-      await sshHostApi.patch(`/db/host/${host.id}/notes`, { notes: draft });
+      const saved = await saveMerged({
+        shape: NOTES_SHAPE,
+        base: { notes: base.current },
+        mine: { notes: draft },
+        // The notes the edit started from are their own version.
+        version: base.current,
+        send: ({ notes }, version) =>
+          sshHostApi.patch(`/db/host/${host.id}/notes`, {
+            notes,
+            base: version,
+          }),
+        read: (current) => {
+          const notes = String(current.notes ?? "");
+          return { value: { notes }, version: notes };
+        },
+        ask,
+      });
+      if (!saved) return;
       invalidateHostsAndStatusCaches();
       await reload();
       setDraft(null);
@@ -300,7 +333,7 @@ export function NotesCard({
       title={t("hostsPage.notes")}
       actions={
         !editing && draft === null && !host.sharedCopy && canEditHost(host) ? (
-          <Button variant="ghost" onClick={() => setDraft(host.notes || "")}>
+          <Button variant="ghost" onClick={edit}>
             <PencilIcon />
             {t("common.edit")}
           </Button>
@@ -329,6 +362,15 @@ export function NotesCard({
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
         />
+      )}
+      {question && (
+        <Suspense fallback={null}>
+          <EditConflictView
+            question={question}
+            label={() => t("hostsPage.notes")}
+            text={({ notes }) => notes}
+          />
+        </Suspense>
       )}
     </Card>
   );

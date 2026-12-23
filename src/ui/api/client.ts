@@ -677,11 +677,19 @@ export function handleApiError(error: unknown, operation: string): never {
       );
     } else if (status === 409) {
       apiLogger.warn(`Conflict: ${method} ${url}`, errorContext);
-      throw new ApiError(
-        "Conflict. The resource already exists or is in use.",
+      const edited = code === "EDIT_CONFLICT";
+      const apiError = new ApiError(
+        edited
+          ? message
+          : "Conflict. The resource already exists or is in use.",
         409,
-        "CONFLICT",
+        edited ? code : "CONFLICT",
       );
+      // The form needs what the record looks like now.
+      if (edited)
+        (apiError as ApiError & { response?: unknown }).response =
+          error.response;
+      throw apiError;
     } else if (status === 422) {
       apiLogger.warn(
         `Validation error: ${method} ${url} - ${message}`,

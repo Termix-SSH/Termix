@@ -16,6 +16,7 @@ const PARTS = [
   "bulkEditForm",
   "connectionDetails",
   "credentialChecks",
+  "editConflict",
   "hostLinkDialog",
   "knownHosts",
   "serverBackup",

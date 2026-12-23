@@ -1,6 +1,6 @@
 import "@/i18n/parts/credential-checks";
 import { credentialsChanged } from "@/lib/change-events";
-import { useId, useRef, useState } from "react";
+import { lazy, Suspense, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button, ButtonGroup } from "@/components/button";
@@ -36,13 +36,22 @@ import { FolderPathPicker } from "@/hosts/FolderPathPicker";
 import { useHostPolicy } from "@/hosts/use-host-policy";
 import { Choice, TagEditor } from "@/hosts/editor/fields";
 import type { Credential, Host } from "@/types/ui-types";
+import { saveMerged } from "@/edit-conflict/save";
+import { useConflict } from "@/edit-conflict/use-conflict";
+import { mapCredentials } from "@/sidebar/HostManagerData";
+import {
+  CREDENTIAL_LABELS,
+  credentialEditOf,
+  credentialEditShape,
+  credentialPartText,
+  storedFor,
+  type CredentialEdit,
+} from "./credential-edit-shape";
 import {
   credentialFormErrors,
   credentialPayload,
   credentialToForm,
-  NO_SECRETS,
   type CredentialForm as FormValues,
-  type StoredSecrets,
 } from "./credential-form-data";
 import { DeployKeyRow } from "./DeployKeyRow";
 import { attentionOf } from "./credential-attention";
@@ -55,16 +64,11 @@ const KEY_KINDS: { value: SshKeyKind; label: string }[] = [
   { value: "ecdsa-sha2-nistp256", label: "ECDSA P-256" },
 ];
 
-/** What a saved credential has on the server, from its list row. */
-function storedFor(credential: Credential | null): StoredSecrets {
-  if (!credential) return NO_SECRETS;
-  return {
-    hasPassword: credential.type === "password",
-    hasKey: credential.type === "key",
-    hasKeyPassword: false,
-    keyReference: credential.secretRefs?.key,
-  };
-}
+const EditConflictView = lazy(() =>
+  import("@/edit-conflict/EditConflictView").then((module) => ({
+    default: module.EditConflictView<CredentialEdit>,
+  })),
+);
 
 async function readFile(file: File | undefined): Promise<string | null> {
   return file ? (await file.text()).trim() : null;
@@ -109,6 +113,7 @@ export function CredentialForm({
     credentialToForm(credential),
   );
   const [stored, setStored] = useState(() => storedFor(credential));
+  const { ask, question } = useConflict<CredentialEdit>();
   const [saving, setSaving] = useState<"save" | "new" | null>(null);
   const [touched, setTouched] = useState(false);
   const [kind, setKind] = useState<SshKeyKind>("ssh-ed25519");
@@ -211,21 +216,42 @@ export function CredentialForm({
     try {
       const data = credentialPayload(values, kept, isNew || asNew);
       let saved: Record<string, unknown>;
+      let taken: string[] = [];
       if (asNew && credential) {
         saved = await duplicateCredential(Number(credential.id), data);
-      } else if (adminTargetUserId) {
-        saved = credential
-          ? await adminUpdateUserCredential(
-              adminTargetUserId,
-              Number(credential.id),
-              data,
-            )
-          : await adminCreateUserCredential(adminTargetUserId, data);
+      } else if (credential) {
+        const result = await saveMerged<
+          CredentialEdit,
+          Record<string, unknown>
+        >({
+          shape: credentialEditShape,
+          base: credentialEditOf(credential),
+          mine: { form: values, stored: kept },
+          version: credential.editVersion,
+          send: (edit, editVersion) => {
+            const body = {
+              ...credentialPayload(edit.form, edit.stored, false),
+              editVersion,
+            };
+            const id = Number(credential.id);
+            return adminTargetUserId
+              ? adminUpdateUserCredential(adminTargetUserId, id, body)
+              : updateCredential(id, body);
+          },
+          read: (current) => ({
+            value: credentialEditOf(mapCredentials([current])[0]),
+            version: current.editVersion,
+          }),
+          ask,
+        });
+        if (!result) return;
+        ({ saved, taken } = result);
       } else {
-        saved = credential
-          ? await updateCredential(Number(credential.id), data)
+        saved = adminTargetUserId
+          ? await adminCreateUserCredential(adminTargetUserId, data)
           : await createCredential(data);
       }
+      if (taken.length > 0) await import("@/i18n/parts/edit-conflict");
       toast.success(
         asNew
           ? t("hosts.credentialSavedAsNew")
@@ -234,6 +260,15 @@ export function CredentialForm({
                 ? "hosts.credentialUpdated"
                 : "hosts.credentialCreated",
             ),
+        taken.length > 0
+          ? {
+              description: t("editConflict.merged", {
+                fields: taken
+                  .map((part) => t(CREDENTIAL_LABELS[part]))
+                  .join(", "),
+              }),
+            }
+          : undefined,
       );
       if (!adminTargetUserId) {
         credentialsChanged.notify();
@@ -671,6 +706,16 @@ export function CredentialForm({
           </SectionCard>
         )}
       </SectionColumns>
+      {question && (
+        <Suspense fallback={null}>
+          <EditConflictView
+            question={question}
+            label={(part) => t(CREDENTIAL_LABELS[part])}
+            text={credentialPartText}
+            mono={["certPublicKey"]}
+          />
+        </Suspense>
+      )}
     </FormPage>
   );
 }

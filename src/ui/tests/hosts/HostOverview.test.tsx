@@ -86,6 +86,12 @@ vi.mock("@/sidebar/host-contributions", () => ({
   runHostAction: m.run,
 }));
 vi.mock("@/components/surface/surface-scope", () => ({
+  InlineView: ({ children, footer }: Record<string, React.ReactNode>) => (
+    <div>
+      {children}
+      {footer}
+    </div>
+  ),
   useConfirm: () => m.confirm,
 }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => false }));
@@ -255,9 +261,43 @@ describe("HostOverview", () => {
     await waitFor(() =>
       expect(m.patch).toHaveBeenCalledWith("/db/host/1/notes", {
         notes: "rack 5",
+        base: "rack 4",
       }),
     );
     expect(m.reload).toHaveBeenCalled();
+  });
+
+  it("asks which notes to keep when someone else saved them too", async () => {
+    show();
+    const edit = screen.getAllByRole("button", { name: "common.edit" });
+    fireEvent.click(edit[edit.length - 1]);
+    fireEvent.change(screen.getByRole("textbox", { name: "hostsPage.notes" }), {
+      target: { value: "mine" },
+    });
+    m.patch.mockRejectedValueOnce({
+      response: {
+        data: {
+          code: "EDIT_CONFLICT",
+          changed: ["notes"],
+          current: { notes: "theirs" },
+        },
+      },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+    fireEvent.click(
+      await screen.findByRole("radio", { name: "editConflict.keepMine" }),
+    );
+    expect(screen.getByText("theirs")).toBeTruthy();
+    const save = screen
+      .getAllByRole<HTMLButtonElement>("button", { name: "common.save" })
+      .find((button) => !button.disabled)!;
+    fireEvent.click(save);
+    await waitFor(() =>
+      expect(m.patch).toHaveBeenLastCalledWith("/db/host/1/notes", {
+        notes: "mine",
+        base: "theirs",
+      }),
+    );
   });
 
   it("opens the host editor from the details card", () => {

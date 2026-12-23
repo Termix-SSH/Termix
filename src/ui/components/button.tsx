@@ -252,6 +252,8 @@ function ButtonGroup<T extends string>(
       return;
     }
   };
+  // With nothing chosen yet, the first one takes the keyboard.
+  const chosen = items.some((item) => item.value === value);
   return (
     <div
       role={tabs ? "tablist" : "radiogroup"}
@@ -276,7 +278,7 @@ function ButtonGroup<T extends string>(
             aria-label={item.iconOnly ? item.label : undefined}
             title={item.iconOnly ? undefined : item.title}
             data-value={item.value}
-            tabIndex={active ? 0 : -1}
+            tabIndex={active || (!chosen && index === 0) ? 0 : -1}
             disabled={disabled || item.disabled}
             onClick={() => onChange(item.value)}
             onKeyDown={(event) => move(event, index)}
