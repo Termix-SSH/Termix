@@ -447,6 +447,7 @@
 - Exporting selected hosts no longer loses the selection while the list loads
 - The terminal status bar keeps updating disk use after the first two minutes
 - Database export and import keep a credential's certificate
+- Changing permissions of a folder or link in Files starts from its real permissions instead of the wrong ones
 
 ### Removed
 

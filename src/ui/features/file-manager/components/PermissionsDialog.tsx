@@ -38,13 +38,15 @@ const parsePermissions = (
       other: parseInt(numStr[2] || "0", 10),
     };
   }
-  const cleanPerms = perms.replace(/^-/, "").substring(0, 9);
+  // "drwxr-xr-x" and "-rw-r--r--" both start with the type of the item.
+  const cleanPerms = perms.length > 9 ? perms.substring(1, 10) : perms;
 
   const calcBits = (str: string): number => {
     let value = 0;
     if (str[0] === "r") value += 4;
     if (str[1] === "w") value += 2;
-    if (str[2] === "x") value += 1;
+    // s and t are execute plus setuid, setgid or sticky.
+    if (/[xst]/.test(str[2] ?? "")) value += 1;
     return value;
   };
 
