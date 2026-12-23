@@ -17,6 +17,9 @@ import { readDockerHostSettings, withSudoPassword } from "./host-settings.js";
 import { registerStacks } from "./stacks.js";
 import { registerUpdates } from "./updates.js";
 import { registerResourceRoutes } from "./resources.js";
+import { registerCreate } from "./create.js";
+import { registerDisk } from "./disk.js";
+import { createRollbacks, registerRollbackRoutes } from "./rollback.js";
 import type { DockerSession, DockerSessions } from "./sessions.js";
 import {
   CONTAINER_ID_RE,
@@ -44,6 +47,25 @@ export function registerRoutes(router: Router, { ctx, sessions, log }: Deps) {
     next();
   });
   router.use(ctx.rbac.require("use") as never);
+
+  // Podman lacks a few things, and old versions more, so the UI hides them.
+  const featuresOf = async (session: DockerSession) => {
+    const podman = session.runtime === "podman";
+    let restartPolicy = true;
+    if (podman) {
+      const help = await sessions
+        .exec(session, containerCommand(session.cli, "update --help"))
+        .catch(() => "");
+      restartPolicy = /--restart\b/.test(help);
+    }
+    return {
+      // Windows hosts have no sh for the scripts these need.
+      create: !session.isWindows,
+      diskUse: !session.isWindows,
+      buildCache: !podman,
+      restartPolicy,
+    };
+  };
 
   router.param("containerId", (_req, res, next, value) => {
     if (!CONTAINER_ID_RE.test(value)) {
@@ -570,7 +592,12 @@ export function registerRoutes(router: Router, { ctx, sessions, log }: Deps) {
           session,
           containerCommand(session.cli, "ps", session.isWindows),
         );
-        res.json({ available: true, version, runtime });
+        res.json({
+          available: true,
+          version,
+          runtime,
+          features: await featuresOf(session),
+        });
       } catch (error) {
         const message = getErrorMessage(error, "");
         if (SUDO_FAILED_RE.test(message)) {
@@ -624,7 +651,31 @@ export function registerRoutes(router: Router, { ctx, sessions, log }: Deps) {
     return false;
   };
 
-  registerUpdates(router, { sessions, log, sessionOf, canChange });
+  const rollbacks = createRollbacks(ctx, log);
+  registerUpdates(router, {
+    ctx,
+    rollbacks,
+    sessions,
+    log,
+    sessionOf,
+    canChange,
+  });
+  registerRollbackRoutes(router, {
+    rollbacks,
+    sessions,
+    log,
+    sessionOf,
+    canChange,
+  });
+  registerCreate(router, { ctx, sessions, log, sessionOf, canChange });
+  registerDisk(router, { sessions, log, sessionOf, canChange });
   registerStacks(router, { ctx, sessions, log, sessionOf, canChange });
-  registerResourceRoutes(router, { ctx, sessions, log, sessionOf, refused });
+  registerResourceRoutes(router, {
+    ctx,
+    sessions,
+    log,
+    sessionOf,
+    refused,
+    canChange,
+  });
 }

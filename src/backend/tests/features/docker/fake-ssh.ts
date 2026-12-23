@@ -12,7 +12,8 @@ export class FakeStream extends EventEmitter {
     return true;
   }
 
-  end() {
+  end(data?: string) {
+    if (data) this.written.push(data);
     this.ended = true;
   }
 

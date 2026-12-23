@@ -7,6 +7,8 @@ import { listFormat, parseContainerList } from "./routes.js";
 import { countContainers } from "./summary.js";
 import { CONTAINER_ID_RE } from "./helpers.js";
 import { registerResourceOperations } from "./resources.js";
+import { pullImage, savedLogins } from "./logins.js";
+import { registryOf } from "./registry.js";
 import type { FeatureContext } from "../types.js";
 import { requireHost } from "../shared/requests.js";
 
@@ -64,13 +66,37 @@ function createRunner(ctx: FeatureContext, sessions: DockerSessions) {
   };
 }
 
+/** Pulls with the login saved for the image's registry, when there is one. */
+function createLoginPull(ctx: FeatureContext, sessions: DockerSessions) {
+  return async (hostId: number, image: string): Promise<boolean> => {
+    const userId = ctx.currentActor();
+    if (!userId) return false;
+    const saved = await savedLogins(ctx, userId, hostId);
+    if (!saved[registryOf(image)]) return false;
+    const target = { userId, hostId };
+    const session = sessions.forHost(userId, hostId);
+    if (session) {
+      if (session.isWindows) return false;
+      await sessions.run(session, () => pullImage(ctx, session, image));
+      return true;
+    }
+    const cli = await readDockerCli(ctx, hostId);
+    await ctx.ssh.withConnection(
+      hostId,
+      { pool: POOL, purpose: "docker", profile: "session" },
+      (client) => pullImage(ctx, { ...target, client, cli }, image),
+    );
+    return true;
+  };
+}
+
 /** Everything Docker offers to the rest of Termix. See contributes.operations. */
 export function registerOperations(
   ctx: FeatureContext,
   sessions: DockerSessions,
 ): void {
   const exec = createRunner(ctx, sessions);
-  registerResourceOperations(ctx, exec);
+  registerResourceOperations(ctx, exec, createLoginPull(ctx, sessions));
 
   ctx.operations.register("docker.list-containers", {
     run: async (_input, context) => {

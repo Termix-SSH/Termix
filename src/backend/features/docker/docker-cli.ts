@@ -82,11 +82,13 @@ export function containerCommand(
   cli: DockerCli | ContainerRuntime,
   args: string,
   isWindows = false,
+  extraEnv = "",
 ): string {
   const spec = typeof cli === "string" ? defaultCli(cli) : cli;
   if (isWindows) return sdkContainerCommand(spec.runtime, args, true);
   const bin = spec.path ? shellQuote(spec.path) : spec.runtime;
-  const env = `PATH="${EXTRA_PATH_DIRS}:$PATH"`;
+  const path = `PATH="${EXTRA_PATH_DIRS}:$PATH"`;
+  const env = extraEnv ? `${path} ${extraEnv}` : path;
   if (spec.sudo === "none") return `${env} ${bin} ${args}`;
   return `${SUDO_RUN}${env} ${bin} ${args}`;
 }

@@ -26,6 +26,7 @@ import {
 } from "./stack-io.js";
 import { readStacksHostSettings } from "./host-settings.js";
 import { sendFailure } from "../shared/responses.js";
+import { allSavedLogins, runWithLogins } from "./logins.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 import { type FeatureLogger } from "../shared/logger.js";
 import type { DockerSession, DockerSessions } from "./sessions.js";
@@ -116,8 +117,8 @@ export function registerStacks(
     return { session, root: host.root };
   };
 
-  const compose = (session: DockerSession, args: string) =>
-    containerCommand(session.cli, `compose ${args}`, false);
+  const compose = (session: DockerSession, args: string, env = "") =>
+    containerCommand(session.cli, `compose ${args}`, false, env);
 
   const fail = (
     res: Response,
@@ -136,8 +137,9 @@ export function registerStacks(
     name: string,
     managed: boolean,
     args: string,
+    env = "",
   ) => {
-    const run = `${compose(session, `-p ${name} ${args}`)} 2>&1`;
+    const run = `${compose(session, `-p ${name} ${args}`, env)} 2>&1`;
     return managed ? `cd ${shellQuote(`${root}/${name}`)} && ${run}` : run;
   };
 
@@ -690,13 +692,16 @@ export function registerStacks(
               action,
               service,
             });
+            // Only these pull, so only these need the saved registry logins.
+            const logins = ["deploy", "redeploy", "pull"].includes(action)
+              ? await allSavedLogins(ctx, session.userId, session.hostId)
+              : [];
             let out = "";
             for (const args of composeArgsFor(action, service, {
               removeVolumes: body.removeVolumes === true,
             })) {
-              const result = await runCommand(
-                session,
-                stackCommand(session, root, name, managed, args),
+              const result = await runWithLogins(session, logins, (env) =>
+                stackCommand(session, root, name, managed, args, env),
               );
               out += result.output;
               if (result.code !== 0) {

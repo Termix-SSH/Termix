@@ -1,5 +1,6 @@
 import type { Client, SFTPWrapper } from "ssh2";
 import { COMPOSE_FILES } from "../../hosts/scripts/index.js";
+import { shellQuote } from "../../hosts/scripts/index.js";
 import { prepareExec } from "./docker-cli.js";
 import type { DockerSession } from "./sessions.js";
 
@@ -41,6 +42,42 @@ export function runCommand(
       stream.on("error", reject);
       if (run.stdin) stream.write(run.stdin);
       if (stdin !== undefined) stream.end(stdin);
+    });
+  });
+}
+
+/**
+ * Runs a whole script under sh, whatever the login shell is, and sends
+ * `stdin` to it. Secrets go in `stdin`, which other users of the host can't
+ * see, never in the script.
+ */
+export function runScript(
+  session: Pick<DockerSession, "client" | "cli">,
+  script: string,
+  stdin = "",
+): Promise<CommandResult> {
+  return new Promise((resolve, reject) => {
+    let run: ReturnType<typeof prepareExec>;
+    try {
+      run = prepareExec(session.cli, script);
+    } catch (error) {
+      return reject(error);
+    }
+    session.client.exec(`sh -c ${shellQuote(run.command)}`, (err, stream) => {
+      if (err) return reject(err);
+      let output = "";
+      stream.on("data", (data: Buffer) => {
+        output += data.toString();
+      });
+      stream.stderr.on("data", (data: Buffer) => {
+        output += data.toString();
+      });
+      stream.on("close", (code: number | null) =>
+        resolve({ code: code ?? 0, output }),
+      );
+      stream.on("error", reject);
+      if (run.stdin) stream.write(run.stdin);
+      stream.end(stdin);
     });
   });
 }
