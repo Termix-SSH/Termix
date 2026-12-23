@@ -37,6 +37,10 @@ export class RdpClient {
   free(): void;
   [Symbol.dispose](): void;
   encode_png(x: number, y: number, w: number, h: number): Uint8Array;
+  /**
+   * The browser drew this frame, so the server may send more.
+   */
+  frame_done(frame_id: number): void;
   sync_locks(scroll: boolean, num: boolean, caps: boolean): void;
   encode_jpeg(x: number, y: number, w: number, h: number, quality: number): Uint8Array;
   /**
@@ -83,6 +87,11 @@ export class RdpClient {
    * A key by UTF-16 code unit, for characters the layout has no key for.
    */
   unicode(unit: number, down: boolean): void;
+  /**
+   * Asks the server for H.264, or for a picture drawn here. Asking for what
+   * is already on starts the picture over.
+   */
+  set_h264(on: boolean): void;
   shutdown(): void;
   /**
    * The socket is now TLS. `public_key` is the server certificate's
@@ -137,11 +146,13 @@ export interface InitOutput {
   readonly rdpclient_encode_jpeg: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
   readonly rdpclient_encode_png: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
   readonly rdpclient_feed: (a: number, b: number, c: number) => void;
+  readonly rdpclient_frame_done: (a: number, b: number) => void;
   readonly rdpclient_height: (a: number) => number;
   readonly rdpclient_key: (a: number, b: number, c: number) => void;
   readonly rdpclient_mouse: (a: number, b: number, c: number, d: number) => void;
   readonly rdpclient_new: (a: number, b: number, c: number, d: number) => void;
   readonly rdpclient_resize: (a: number, b: number, c: number, d: number) => number;
+  readonly rdpclient_set_h264: (a: number, b: number) => void;
   readonly rdpclient_shutdown: (a: number) => void;
   readonly rdpclient_start: (a: number) => void;
   readonly rdpclient_sync_locks: (a: number, b: number, c: number, d: number) => void;

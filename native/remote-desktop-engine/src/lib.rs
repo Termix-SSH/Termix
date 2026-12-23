@@ -6,11 +6,13 @@ mod codec;
 mod drive;
 mod encode;
 mod gateway_auth;
+mod graphics;
 mod memory;
 mod rail;
 mod rdp;
 mod rdstls;
 mod redirect;
+mod remotefx;
 mod sound;
 mod surface;
 

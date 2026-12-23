@@ -14,20 +14,24 @@ use ironrdp::connector::{
 };
 use ironrdp::displaycontrol::client::DisplayControlClient;
 use ironrdp::displaycontrol::pdu::MonitorLayoutEntry;
-use ironrdp::dvc::DrdynvcClient;
-use ironrdp_egfx::client::{GraphicsPipelineClient, GraphicsPipelineHandler};
+use ironrdp::dvc::{encode_dvc_messages, DrdynvcClient, DvcMessage};
 use ironrdp::graphics::image_processing::PixelFormat;
 use ironrdp::pdu::gcc::KeyboardType;
 use ironrdp::pdu::input::fast_path::{FastPathInputEvent, KeyboardFlags, SynchronizeFlags};
 use ironrdp::pdu::input::mouse::PointerFlags;
+use ironrdp::pdu::geometry::InclusiveRectangle;
 use ironrdp::pdu::input::MousePdu;
 use ironrdp::pdu::rdp::capability_sets::{client_codecs_capabilities, MajorPlatformType};
 use ironrdp::pdu::rdp::client_info::{PerformanceFlags, TimezoneInfo};
+use ironrdp::pdu::rdp::headers::ShareDataPdu;
+use ironrdp::pdu::rdp::refresh_rectangle::RefreshRectanglePdu;
+use ironrdp::pdu::rdp::suppress_output::SuppressOutputPdu;
 use ironrdp::pdu::PduHint;
 use ironrdp::session::image::DecodedImage;
 use ironrdp::session::{ActiveStage, ActiveStageBuilder, ActiveStageOutput};
 use ironrdp::connector::connection_activation::{ConnectionActivationSequence, ConnectionActivationState};
 use ironrdp_core::WriteBuf;
+use ironrdp_svc::ChannelFlags;
 use js_sys::{Array, Function, Object, Reflect, Uint8Array};
 use serde::Deserialize;
 use wasm_bindgen::prelude::*;
@@ -35,6 +39,7 @@ use wasm_bindgen::prelude::*;
 use crate::clipboard::{ClipEvent, ClipboardBackend};
 use crate::drive::{DriveBackend, DriveHost};
 use crate::encode;
+use crate::graphics::{BrowserGraphics, Canvas, GraphicsEvent, Switch};
 use crate::rail::RailApp;
 use crate::sound::SoundBackend;
 
@@ -48,19 +53,16 @@ pub(crate) fn network_request(f: &Function, protocol: u8, url: &str, data: &[u8]
 
 // IronRDP's ActiveStage composites this channel into the session framebuffer.
 // No H.264 decoder is configured, so only non-AVC capabilities are advertised.
-struct GraphicsHandler;
-impl GraphicsPipelineHandler for GraphicsHandler {}
-
-fn dynamic_channels(display_control: bool) -> DrdynvcClient {
+fn dynamic_channels(display_control: bool, h264: Option<bool>) -> DrdynvcClient {
     let mut channels = DrdynvcClient::new();
-    arm_dynamic_channels(&mut channels, display_control);
+    arm_dynamic_channels(&mut channels, display_control, h264);
     channels
 }
 
 // Each registration answers one server create request. Servers like xrdp
 // create the channels again after a reactivation, so they are armed again then.
-fn arm_dynamic_channels(channels: &mut DrdynvcClient, display_control: bool) {
-    channels.attach_dynamic_channel(GraphicsPipelineClient::new(Box::new(GraphicsHandler), None));
+fn arm_dynamic_channels(channels: &mut DrdynvcClient, display_control: bool, h264: Option<bool>) {
+    channels.attach_dynamic_channel(BrowserGraphics::new(h264));
     if display_control {
         channels.attach_dynamic_channel(DisplayControlClient::new(|_| Ok(Vec::new())));
     }
@@ -114,6 +116,16 @@ pub struct Config {
     pub remote_app_dir: String,
     pub remote_app_args: String,
     pub lossy: bool,
+    /// The browser decodes H.264 itself. `plain` starts without it, for a
+    /// session that is recorded.
+    pub h264: bool,
+    pub plain: bool,
+}
+
+impl Config {
+    fn h264(&self) -> Option<bool> {
+        self.h264.then_some(!self.plain)
+    }
 }
 
 enum Phase {
@@ -137,6 +149,21 @@ struct Session {
     image: DecodedImage,
     factory: ironrdp::connector::connection_activation::ConnectionActivationFactory,
     reactivation: Option<ConnectionActivationSequence>,
+}
+
+impl Session {
+    /// Pixels, bytes per line, width and height. No pixels while the browser
+    /// draws the picture.
+    fn picture(&self) -> (&[u8], usize, usize, usize) {
+        if let Some(graphics) = self.stage.get_dvc::<BrowserGraphics>() {
+            let canvas = &graphics.processor().canvas;
+            if canvas.width > 0 {
+                return (&canvas.data, canvas.width * 4, canvas.width, canvas.height);
+            }
+        }
+        let image = &self.image;
+        (image.data(), image.stride(), usize::from(image.width()), usize::from(image.height()))
+    }
 }
 
 #[wasm_bindgen]
@@ -297,14 +324,14 @@ impl RdpClient {
 
     pub fn width(&self) -> u16 {
         match &self.phase {
-            Phase::Active(s) => s.image.width(),
+            Phase::Active(s) => s.picture().2 as u16,
             _ => self.config.width,
         }
     }
 
     pub fn height(&self) -> u16 {
         match &self.phase {
-            Phase::Active(s) => s.image.height(),
+            Phase::Active(s) => s.picture().3 as u16,
             _ => self.config.height,
         }
     }
@@ -312,11 +339,12 @@ impl RdpClient {
     pub fn encode_png(&self, x: usize, y: usize, w: usize, h: usize) -> Vec<u8> {
         match &self.phase {
             Phase::Active(s) => {
-                let (x, y, w, h) = clip(&s.image, x, y, w, h);
-                if w == 0 || h == 0 {
+                let (data, stride, width, height) = s.picture();
+                let (x, y, w, h) = clip(width, height, x, y, w, h);
+                if w == 0 || h == 0 || data.is_empty() {
                     return Vec::new();
                 }
-                encode::png(s.image.data(), s.image.stride(), x, y, w, h, false)
+                encode::png(data, stride, x, y, w, h, false)
             }
             _ => Vec::new(),
         }
@@ -325,13 +353,48 @@ impl RdpClient {
     pub fn encode_jpeg(&self, x: usize, y: usize, w: usize, h: usize, quality: u8) -> Vec<u8> {
         match &self.phase {
             Phase::Active(s) => {
-                let (x, y, w, h) = clip(&s.image, x, y, w, h);
-                if w == 0 || h == 0 {
+                let (data, stride, width, height) = s.picture();
+                let (x, y, w, h) = clip(width, height, x, y, w, h);
+                if w == 0 || h == 0 || data.is_empty() {
                     return Vec::new();
                 }
-                encode::jpeg(s.image.data(), s.image.stride(), x, y, w, h, quality)
+                encode::jpeg(data, stride, x, y, w, h, quality)
             }
             _ => Vec::new(),
+        }
+    }
+
+    /// Asks the server for H.264, or for a picture drawn here. Asking for what
+    /// is already on starts the picture over.
+    pub fn set_h264(&mut self, on: bool) {
+        self.config.plain = !on;
+        let Phase::Active(session) = &mut self.phase else {
+            return;
+        };
+        let Some(mut graphics) = session.stage.get_dvc_mut::<BrowserGraphics>() else {
+            return;
+        };
+        match graphics.processor_mut().switch(on) {
+            Switch::Later => {}
+            Switch::Send(channel, messages) => {
+                self.send_dynamic(channel, messages);
+                self.redraw();
+            }
+            Switch::Reconnect => self.events.push(obj("graphicsStuck").into()),
+        }
+    }
+
+    /// The browser drew this frame, so the server may send more.
+    pub fn frame_done(&mut self, frame_id: u32) {
+        let Phase::Active(session) = &mut self.phase else {
+            return;
+        };
+        let ack = session
+            .stage
+            .get_dvc_mut::<BrowserGraphics>()
+            .and_then(|mut graphics| graphics.processor_mut().frame_done(frame_id));
+        if let Some((channel, messages)) = ack {
+            self.send_dynamic(channel, messages);
         }
     }
 
@@ -485,9 +548,7 @@ impl RdpClient {
     }
 }
 
-fn clip(image: &DecodedImage, x: usize, y: usize, w: usize, h: usize) -> (usize, usize, usize, usize) {
-    let iw = usize::from(image.width());
-    let ih = usize::from(image.height());
+fn clip(iw: usize, ih: usize, x: usize, y: usize, w: usize, h: usize) -> (usize, usize, usize, usize) {
     let x = x.min(iw);
     let y = y.min(ih);
     (x, y, w.min(iw - x), h.min(ih - y))
@@ -640,7 +701,7 @@ impl RdpClient {
             }
             connector.attach_static_channel(rdpdr);
         }
-        connector.attach_static_channel(dynamic_channels(self.config.display_control));
+        connector.attach_static_channel(dynamic_channels(self.config.display_control, self.config.h264()));
         connector
     }
 
@@ -966,6 +1027,7 @@ impl RdpClient {
                     set(&e, "h", image.height());
                     self.events.push(e.into());
                 }
+                self.drain_graphics(&mut session);
                 let keep = self.handle_outputs(&mut session, outputs);
                 if keep {
                     self.phase = Phase::Active(session);
@@ -1090,7 +1152,10 @@ impl RdpClient {
             }
             session.stage.set_window_support_level(window_support_level);
             if let Some(channels) = session.stage.get_svc_processor_mut::<DrdynvcClient>() {
-                arm_dynamic_channels(channels, self.config.display_control);
+                arm_dynamic_channels(channels, self.config.display_control, self.config.h264());
+            }
+            if let Some(mut graphics) = session.stage.get_dvc_mut::<BrowserGraphics>() {
+                graphics.processor_mut().canvas = Canvas::new(desktop_size.width, desktop_size.height);
             }
             let e = obj("resize");
             set(&e, "w", desktop_size.width);
@@ -1099,6 +1164,88 @@ impl RdpClient {
         }
         self.phase = Phase::Active(session);
         true
+    }
+
+    fn send_dynamic(&mut self, channel: u32, messages: Vec<DvcMessage>) {
+        let Phase::Active(session) = &mut self.phase else {
+            return;
+        };
+        let frame = encode_dvc_messages(channel, messages, ChannelFlags::empty())
+            .ok()
+            .and_then(|messages| session.stage.encode_dvc_messages(messages).ok());
+        if let Some(frame) = frame {
+            self.send(frame);
+        }
+    }
+
+    /// Has the server draw the whole screen again. Windows starts its graphics
+    /// over with the next picture, which never comes on an idle screen.
+    fn redraw(&mut self) {
+        let Phase::Active(session) = &mut self.phase else {
+            return;
+        };
+        let screen = InclusiveRectangle {
+            left: 0,
+            top: 0,
+            right: session.image.width().saturating_sub(1),
+            bottom: session.image.height().saturating_sub(1),
+        };
+        let mut frame = WriteBuf::new();
+        for pdu in [
+            ShareDataPdu::SuppressOutput(SuppressOutputPdu { desktop_rect: None }),
+            ShareDataPdu::SuppressOutput(SuppressOutputPdu {
+                desktop_rect: Some(screen.clone()),
+            }),
+            ShareDataPdu::RefreshRectangle(RefreshRectanglePdu {
+                areas_to_refresh: vec![screen],
+            }),
+        ] {
+            if session.stage.encode_static(&mut frame, pdu).is_err() {
+                return;
+            }
+        }
+        let frame = frame.filled().to_vec();
+        self.send(frame);
+    }
+
+    fn drain_graphics(&mut self, session: &mut Session) {
+        let Some(mut graphics) = session.stage.get_dvc_mut::<BrowserGraphics>() else {
+            return;
+        };
+        for event in std::mem::take(&mut graphics.processor_mut().events) {
+            let e = match event {
+                GraphicsEvent::Stuck => obj("graphicsStuck"),
+                GraphicsEvent::Mode { h264, version } => {
+                    let e = obj("graphics");
+                    set(&e, "h264", h264);
+                    set(&e, "version", version);
+                    e
+                }
+                GraphicsEvent::Resize { width, height } => {
+                    let e = obj("resize");
+                    set(&e, "w", width);
+                    set(&e, "h", height);
+                    e
+                }
+                GraphicsEvent::Commands { data, end } => {
+                    let e = obj("video");
+                    set(&e, "data", Uint8Array::from(data.as_slice()));
+                    if let Some(id) = end {
+                        set(&e, "frame", id);
+                    }
+                    e
+                }
+                GraphicsEvent::Dirty(r) => {
+                    let e = obj("dirty");
+                    set(&e, "x", r.left);
+                    set(&e, "y", r.top);
+                    set(&e, "w", r.right - r.left);
+                    set(&e, "h", r.bottom - r.top);
+                    e
+                }
+            };
+            self.events.push(e.into());
+        }
     }
 
     /// Returns false when the session ended.

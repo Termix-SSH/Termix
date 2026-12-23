@@ -452,6 +452,13 @@ export class RdpClient {
         }
     }
     /**
+     * The browser drew this frame, so the server may send more.
+     * @param {number} frame_id
+     */
+    frame_done(frame_id) {
+        wasm.rdpclient_frame_done(this.__wbg_ptr, frame_id);
+    }
+    /**
      * @param {boolean} scroll
      * @param {boolean} num
      * @param {boolean} caps
@@ -593,6 +600,14 @@ export class RdpClient {
      */
     unicode(unit, down) {
         wasm.rdpclient_unicode(this.__wbg_ptr, unit, down);
+    }
+    /**
+     * Asks the server for H.264, or for a picture drawn here. Asking for what
+     * is already on starts the picture over.
+     * @param {boolean} on
+     */
+    set_h264(on) {
+        wasm.rdpclient_set_h264(this.__wbg_ptr, on);
     }
     shutdown() {
         wasm.rdpclient_shutdown(this.__wbg_ptr);
