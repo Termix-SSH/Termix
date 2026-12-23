@@ -76,7 +76,7 @@ describe("database restore paths", () => {
 
   it("is used by the restore route", () => {
     const source = fs.readFileSync(
-      new URL("../../database/database.ts", import.meta.url),
+      new URL("../../database/maintenance-routes.ts", import.meta.url),
       "utf8",
     );
     const route = source.slice(source.indexOf('"/database/restore"'));

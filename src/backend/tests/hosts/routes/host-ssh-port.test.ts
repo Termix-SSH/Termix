@@ -19,6 +19,7 @@ import Database from "better-sqlite3";
 import ts from "typescript";
 import { eq, sql } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { routeCall } from "../../fixtures/route-source.js";
 import type { DatabaseContext } from "../../../database/repositories/database-context.js";
 
 const state = vi.hoisted(() => ({
@@ -191,28 +192,15 @@ async function byIp(ip: string) {
 
 /**
  * The /database/import handler, run with the real repositories and host
- * defaults. database.ts starts the whole server on import, so its handler is
+ * defaults. The route file pulls in the whole backend, so its handler is
  * lifted out as import-route.test.ts does.
  */
 function databaseImportRoute() {
-  const source = fs.readFileSync(
-    new URL("../../../database/database.ts", import.meta.url),
-    "utf8",
+  const { ast, call: route } = routeCall(
+    "database/import-routes.ts",
+    "/database/import",
   );
-  const ast = ts.createSourceFile(
-    "database.ts",
-    source,
-    ts.ScriptTarget.Latest,
-    true,
-  );
-  const route = ast.statements.find(
-    (statement) =>
-      ts.isExpressionStatement(statement) &&
-      ts.isCallExpression(statement.expression) &&
-      statement.expression.arguments[0]?.getText(ast) === '"/database/import"',
-  ) as ts.ExpressionStatement;
-  const batched = (route.expression as ts.CallExpression)
-    .arguments[3] as ts.CallExpression;
+  const batched = route.arguments[3] as ts.CallExpression;
   const quiet = {
     info: () => {},
     warn: () => {},

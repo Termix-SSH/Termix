@@ -3,6 +3,7 @@ import { ExternalSecretError, SystemCrypto } from "./system-crypto.js";
 import { rotateEncryptionKey } from "./key-rotation.js";
 import { logAudit } from "../audit/audit-logger.js";
 import { apiLogger } from "../logging/logger.js";
+import { AuthManager } from "../auth/auth-manager.js";
 import { getClientIp } from "../http/request-origin.js";
 import {
   createCurrentSessionRepository,
@@ -53,6 +54,78 @@ export function registerEncryptionRoutes(
   app: Express,
   requireAdmin: RequestHandler,
 ): void {
+  /**
+   * @openapi
+   * /encryption/status:
+   *   get:
+   *     summary: Get encryption status
+   *     description: Returns the security status of the application.
+   *     tags:
+   *       - Encryption
+   *     responses:
+   *       200:
+   *         description: Security status.
+   *       500:
+   *         description: Failed to get security status.
+   */
+  app.get("/encryption/status", requireAdmin, async (req, res) => {
+    try {
+      const securityStatus = {
+        initialized: true,
+        system: { hasSecret: true, isValid: true },
+        activeSessions: {},
+        activeSessionCount: 0,
+      };
+
+      res.json({
+        security: securityStatus,
+        version: "v2-kek-dek",
+      });
+    } catch (error) {
+      apiLogger.error("Failed to get security status", error, {
+        operation: "security_status",
+      });
+      res.status(500).json({ error: "Failed to get security status" });
+    }
+  });
+
+  /**
+   * @openapi
+   * /encryption/initialize:
+   *   post:
+   *     summary: Initialize security system
+   *     description: Initializes the security system for the application.
+   *     tags:
+   *       - Encryption
+   *     responses:
+   *       200:
+   *         description: Security system initialized successfully.
+   *       500:
+   *         description: Failed to initialize security system.
+   */
+  app.post("/encryption/initialize", requireAdmin, async (req, res) => {
+    try {
+      const authManager = AuthManager.getInstance();
+
+      const isValid = true;
+      if (!isValid) {
+        await authManager.initialize();
+      }
+
+      res.json({
+        success: true,
+        message: "Security system initialized successfully",
+        version: "v2-kek-dek",
+        note: "User data encryption will be set up when users log in",
+      });
+    } catch (error) {
+      apiLogger.error("Failed to initialize security system", error, {
+        operation: "security_init_api_failed",
+      });
+      res.status(500).json({ error: "Failed to initialize security system" });
+    }
+  });
+
   const rotateJwt = async (req: Request, res: Response) => {
     try {
       await SystemCrypto.getInstance().rotateJWTSecret();
