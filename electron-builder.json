@@ -20,6 +20,8 @@
     "dist/backend/backend/plugins/sandbox/**/*",
     "!dist/backend/backend/plugins/sandbox/launcher/**/*",
     "dist/backend/backend/database/db/schema.js",
+    "dist/backend/backend/database/db/schema-users.js",
+    "dist/backend/backend/database/db/schema-plugins.js",
     "packages/plugin-sdk/**/*",
     "node_modules/better-sqlite3/**/*",
     "node_modules/node-pty/**/*",

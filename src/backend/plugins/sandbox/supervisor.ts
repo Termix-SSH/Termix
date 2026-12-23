@@ -208,6 +208,8 @@ function runtimeReadPaths(pluginDir: string): string[] {
     here,
     // Core's table definitions, for db.refs(). Plain Drizzle objects, no data.
     path.resolve(here, "../../database/db/schema.js"),
+    path.resolve(here, "../../database/db/schema-users.js"),
+    path.resolve(here, "../../database/db/schema-plugins.js"),
     path.join(appRoot, "node_modules"),
     // Workspace packages (the SDK in a source checkout) are links to folders
     // outside node_modules, so name them too.

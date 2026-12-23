@@ -46,7 +46,9 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
-const SOURCE = path.join(ROOT, "src/backend/database/db/schema.ts");
+const SOURCE_DIR = path.join(ROOT, "src/backend/database/db");
+// In the order the tables are written out. schema.ts re-exports the others.
+const SOURCES = ["schema-users.ts", "schema.ts", "schema-plugins.ts"];
 const TARGETS = {
   postgres: path.join(ROOT, "src/backend/database/db/schema.pg.ts"),
   mysql: path.join(ROOT, "src/backend/database/db/schema.mysql.ts"),
@@ -283,9 +285,35 @@ function header(dialect) {
 `;
 }
 
+/** The hand written schema files as one source, with one set of imports. */
+function joinSources(sources) {
+  const imports = /^import\s[^;]*;\n/gm;
+  const helpers = new Set();
+  const bodies = sources.map((source) => {
+    const drizzle = source.match(
+      /import\s*\{([^}]*)\}\s*from\s*"drizzle-orm\/sqlite-core";/,
+    );
+    for (const name of drizzle ? drizzle[1].split(",") : []) {
+      if (name.trim()) helpers.add(name.trim());
+    }
+    return source
+      .replace(imports, "")
+      .replace(/^export \* from [^;]*;\n/gm, "")
+      .replace(/^\/\/ Read through schema\.ts.*\n/gm, "")
+      .trim();
+  });
+  return [
+    `import { ${[...helpers].join(", ")} } from "drizzle-orm/sqlite-core";`,
+    `import { sql } from "drizzle-orm";\n`,
+    `${bodies.join("\n\n")}\n`,
+  ].join("\n");
+}
+
 function main() {
   const check = process.argv.includes("--check");
-  const source = fs.readFileSync(SOURCE, "utf8");
+  const source = joinSources(
+    SOURCES.map((file) => fs.readFileSync(path.join(SOURCE_DIR, file), "utf8")),
+  );
   let drift = false;
 
   for (const [dialect, target] of Object.entries(TARGETS)) {
@@ -318,7 +346,7 @@ function main() {
   }
 }
 
-module.exports = { transform, collectKeyColumns };
+module.exports = { transform, collectKeyColumns, joinSources };
 
 if (require.main === module) {
   main();
