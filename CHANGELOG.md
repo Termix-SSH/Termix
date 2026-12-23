@@ -93,6 +93,9 @@
 - A Screenshot button in RDP, VNC, Telnet and RustDesk sessions saves the picture as PNG or copies it, at the session's full size. Turning off downloads or copying for a host turns off that part too
 - RDP hosts on VMConnect have a VM id field in the host form
 - A remote desktop session that needs too much memory is closed with a message, and other sessions keep running
+- Import from another app also reads Royal TS, Remmina, Tabby and Asbru Connection Manager, with their folders, protocols, keys and jump hosts
+- SSH config import turns ProxyJump and the common ProxyCommand forms into jump hosts, adding the ones that are missing, and lists what it could not bring over
+- Export SSH hosts as an SSH config with their jump hosts, and with private key files if you ask for them
 
 ### Changed
 
@@ -325,6 +328,7 @@
 - Changing your email address asks for your password, since reset codes go there
 - Open in Windows Remote Desktop starts it directly, so Windows no longer warns about an unknown publisher. Only hosts with a gateway, RemoteApp, initial program or load balance info still use a .rdp file
 - The RDP, VNC and Telnet options in the host form are only the ones that do something. Microphone, touch, caching, GFX, font name and old security modes are gone, and hosts that have them saved connect as before
+- Import from SSH config shows a preview before anything is saved, and can read the whole .ssh folder with its keys and included files
 
 ### Fixed
 
@@ -399,6 +403,8 @@
 - Audit lines written by built-in tools show the username instead of the user id
 - Width and height of a VNC host set the screen size on servers that can change it
 - RDP hosts set to 8-bit color connect, in 16-bit
+- SSH config import keeps the whole chain when a jump host has a jump host of its own
+- Exporting selected hosts no longer loses the selection while the list loads
 
 ### Removed
 
