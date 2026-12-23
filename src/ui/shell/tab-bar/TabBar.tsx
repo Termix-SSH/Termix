@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState, type ReactNode } from "react";
+import { Fragment, useRef, useEffect, useState, type ReactNode } from "react";
 import { IconButton } from "@/components/button";
 import { ColorMark } from "@/components/color-mark";
 import { useHostColor } from "@/sidebar/host-colors";
@@ -50,6 +50,8 @@ import { useTranslation } from "@/app-api";
 import { PluginIcon } from "../plugin-icon";
 import { TabBarActions } from "./TabBarActions";
 import { tabTitleMaxPx, useTabTitleWidth } from "./tab-title-width";
+import { GroupChip } from "./GroupChip";
+import { setGroupFolded, useFoldedGroups } from "../tab-groups";
 
 /** Plugins add buttons to the right of the tab bar here, beside split view. */
 const TAB_BAR_ACTIONS_SLOT = "tabbar.actions";
@@ -140,6 +142,7 @@ export function TabBar({
   const { t } = useTranslation();
   // Re-renders when a tab's handle attaches, for buttons whose when reads it.
   useTabHandlesVersion();
+  const folded = useFoldedGroups();
   const [open, setOpen] = useState(true);
   const [dragTabId, setDragTabId] = useState<string | null>(null);
   const [dragTargetIndex, setDragTargetIndex] = useState<number | null>(null);
@@ -382,6 +385,31 @@ export function TabBar({
         >
           {tabs.map((tab, index) => {
             const active = tab.id === activeTabId;
+            const group = tab.group;
+            const members = group ? tabs.filter((t) => t.group === group) : [];
+            const folds = !!group && folded.has(group);
+            const chip = members[0] === tab && (
+              <GroupChip
+                name={group!}
+                count={members.length}
+                folded={folds}
+                onToggle={() => setGroupFolded(group!, !folds)}
+              />
+            );
+            const groupEnd = members.at(-1) === tab && (
+              <span
+                aria-hidden
+                className={cn("my-2 shrink-0 self-stretch", kit.lineRight)}
+              />
+            );
+            // A folded group still shows the tab in front.
+            if (folds && !active)
+              return (
+                <Fragment key={tab.id}>
+                  {chip}
+                  {groupEnd}
+                </Fragment>
+              );
             const isDragging = dragTabId === tab.id;
             const dashboard = tab.type === "dashboard";
             const renaming = !dashboard && renamingTabId === tab.id;
@@ -401,9 +429,8 @@ export function TabBar({
                 translateX = draggedWidth;
             }
 
-            return (
+            const item = (
               <WithMenu
-                key={tab.id}
                 tab={tab}
                 onRename={onRenameTab ? () => startRename(tab) : undefined}
               >
@@ -475,6 +502,11 @@ export function TabBar({
                   }}
                   className={dashboard ? "px-3" : "max-w-tab md:max-w-none"}
                 >
+                  {group && (
+                    <span className="sr-only">
+                      {t("nav.inGroup", { name: group })}
+                    </span>
+                  )}
                   {renaming && (
                     <input
                       ref={renameInputRef}
@@ -493,6 +525,13 @@ export function TabBar({
                   )}
                 </BarTab>
               </WithMenu>
+            );
+            return (
+              <Fragment key={tab.id}>
+                {chip}
+                {item}
+                {groupEnd}
+              </Fragment>
             );
           })}
 

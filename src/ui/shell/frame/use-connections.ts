@@ -215,6 +215,7 @@ export function useReopenBackground() {
         instanceId: record.id,
         restoredSessionId: restoredSessionId ?? record.backendSessionId ?? null,
         savedLabel: record.label,
+        group: record.tabGroup ?? undefined,
       });
     } else {
       tabs.openSingleton(record.tabType as TabType);

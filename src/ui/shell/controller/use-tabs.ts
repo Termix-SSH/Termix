@@ -8,6 +8,7 @@ import {
   useState,
   type MutableRefObject,
 } from "react";
+import { clusterGroups, setGroupFolded } from "../tab-groups";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import type { TabHandle } from "@/app-api";
@@ -389,6 +390,7 @@ export function useTabs({
                 host,
                 openedAt: new Date(saved.createdAt).getTime(),
                 restoredSessionId,
+                group: saved.tabGroup ?? undefined,
                 terminalRef: isSessionTabType(saved.tabType)
                   ? createRef()
                   : undefined,
@@ -491,7 +493,7 @@ export function useTabs({
     }
   }, [tabsReady, tabs]);
 
-  // Debounced tab-order sync: when tab order changes, patch each persistent tab's tabOrder in DB.
+  // Debounced sync: when tab order or a group changes, save both for each persistent tab.
   const orderSyncTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
@@ -499,14 +501,19 @@ export function useTabs({
   useEffect(() => {
     if (!tabsReady) return;
     const persistable = tabs.filter((t) => isPersistentTabType(t.type));
-    const orderKey = persistable.map((t) => t.instanceId).join(",");
+    const orderKey = JSON.stringify(
+      persistable.map((t) => [t.instanceId, t.group]),
+    );
     if (orderKey === prevTabOrderRef.current) return;
     prevTabOrderRef.current = orderKey;
 
     if (orderSyncTimeoutRef.current) clearTimeout(orderSyncTimeoutRef.current);
     orderSyncTimeoutRef.current = setTimeout(() => {
       persistable.forEach((t, i) => {
-        patchOpenTab(t.instanceId, { tabOrder: i }).catch(() => {});
+        patchOpenTab(t.instanceId, {
+          tabOrder: i,
+          tabGroup: t.group ?? null,
+        }).catch(() => {});
       });
     }, 500);
 
@@ -599,6 +606,7 @@ export function useTabs({
             terminalRef: ref,
             restoredSessionId: restore?.restoredSessionId ?? null,
             data: options?.data,
+            group: restore?.group,
           },
         ];
       }
@@ -629,6 +637,7 @@ export function useTabs({
           terminalRef: ref,
           restoredSessionId: restore?.restoredSessionId ?? null,
           data: options?.data,
+          group: restore?.group,
         },
       ];
     });
@@ -944,13 +953,7 @@ export function useTabs({
     const tabId = host
       ? await reopenHostTab(entry, host, data)
       : reopenHostlessTab(entry, data);
-    if (tabId && entry.group) {
-      setTabs((prev) =>
-        prev.map((tab) =>
-          tab.id === tabId ? { ...tab, group: entry.group } : tab,
-        ),
-      );
-    }
+    if (tabId && entry.group) setTabGroup(tabId, entry.group);
   }
 
   async function reopenHostTab(
@@ -1085,10 +1088,23 @@ export function useTabs({
 
   function reorderTopLevelTabs(reordered: Tab[]) {
     setTabs((prev) => [
-      ...reordered,
+      ...clusterGroups(reordered),
       ...prev.filter((tab) => tab.parentSplitTabId),
     ]);
   }
+
+  /** Puts a tab in a group, or takes it out with null. */
+  const setTabGroup = useCallback((tabId: string, group: string | null) => {
+    setTabs((prev) =>
+      clusterGroups(
+        prev.map((tab) =>
+          tab.id === tabId ? { ...tab, group: group ?? undefined } : tab,
+        ),
+      ),
+    );
+    // A group just chosen is one to look into.
+    if (group) setGroupFolded(group, false);
+  }, []);
 
   const terminalTabs = tabs.filter((t) => getTabType(t.type)?.commandTarget);
   // What command-target panels act on. Falls back to the remembered
@@ -1100,6 +1116,7 @@ export function useTabs({
       : "";
 
   return {
+    setTabGroup,
     tabs,
     setTabs,
     activeTabId,

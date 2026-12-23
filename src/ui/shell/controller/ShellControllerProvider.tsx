@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 /* eslint-disable react-hooks/exhaustive-deps */
+import { NewGroupPrompt } from "../NewGroupPrompt";
 import {
   useCallback,
   useEffect,
@@ -333,6 +334,7 @@ export function ShellControllerProvider({
       background: tabsState.backgroundTabRecords,
       setBackground: tabsState.setBackgroundTabRecords,
       setActive: tabsState.setActiveTabId,
+      setGroup: tabsState.setTabGroup,
       setList: tabsState.setTabs,
       reorder: tabsState.reorderTopLevelTabs,
       open: tabsState.openTab,
@@ -385,6 +387,7 @@ export function ShellControllerProvider({
     <TabStageContext.Provider value={stageStore}>
       <ShellControllerContext.Provider value={controller}>
         {children}
+        <NewGroupPrompt onName={tabsState.setTabGroup} />
       </ShellControllerContext.Provider>
     </TabStageContext.Provider>
   );

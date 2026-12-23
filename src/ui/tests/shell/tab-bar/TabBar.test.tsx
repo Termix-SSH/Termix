@@ -59,6 +59,8 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
       reconnectAll: vi.fn(),
       close: vi.fn(),
       handleFor: () => undefined,
+      setGroup: vi.fn(),
+      list: [],
     },
     hosts: { list: [], edit: vi.fn() },
     split: { handleAction: vi.fn(), summaries: [] },
@@ -254,5 +256,30 @@ describe("TabBar right click menu", () => {
     const view = render(<TabBar {...props()} />);
     fireEvent.contextMenu(view.getByLabelText("nav.dashboard"));
     expect(view.queryByText("nav.close")).toBeNull();
+  });
+});
+
+describe("tab groups in the bar", () => {
+  const grouped = [
+    tabs[0],
+    ...tabs.slice(1).map((tab) => ({ ...tab, group: "prod" })),
+  ];
+
+  afterEach(() => localStorage.clear());
+
+  it("folds a group away and keeps the tab in front", () => {
+    const { getByRole, queryByText, getByText } = render(
+      <TabBar {...props({ tabs: grouped, activeTabId: "dashboard" })} />,
+    );
+    const chip = getByRole("tab", { name: /nav.groupTabs/ });
+    expect(chip.getAttribute("aria-expanded")).toBe("true");
+    expect(getByText("web-01").closest('[role="tab"]')!.textContent).toContain(
+      "nav.inGroup",
+    );
+    fireEvent.click(chip);
+    expect(chip.getAttribute("aria-expanded")).toBe("false");
+    expect(queryByText("web-01")).toBeNull();
+    fireEvent.click(chip);
+    expect(queryByText("web-01")).not.toBeNull();
   });
 });

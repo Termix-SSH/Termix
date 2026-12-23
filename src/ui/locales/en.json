@@ -440,7 +440,8 @@
     "newGroupTitle": "New tab group",
     "groupName": "Group name",
     "groupTabs_one": "Group {{name}}, {{count}} tab",
-    "groupTabs_other": "Group {{name}}, {{count}} tabs"
+    "groupTabs_other": "Group {{name}}, {{count}} tabs",
+    "inGroup": "In group {{name}}"
   },
   "hosts": {
     "hosts": "Hosts",

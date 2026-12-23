@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { useTranslation } from "@/app-api";
 import {
+  ContextMenuCheckboxItem,
   ContextMenuItem,
   ContextMenuLabel,
   ContextMenuSeparator,
@@ -10,6 +11,7 @@ import {
   ContextMenuSubTrigger,
 } from "@/components/context-menu";
 import {
+  DropdownMenuCheckboxItem,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -24,6 +26,7 @@ import {
   PencilIcon,
   PlusIcon,
   RowsIcon,
+  StackIcon,
   SyncIcon,
   UnfoldIcon,
   XIcon,
@@ -37,11 +40,13 @@ import { useShortcutKeys } from "../shortcut-keys";
 import { useShellController } from "../controller/ShellControllerProvider";
 import { HostColorMenu } from "./HostColorMenu";
 import { canJoinSplit, isSplitTab } from "../split/split-tabs";
+import { askGroupName, groupNames } from "../tab-groups";
 import { MAX_PANES } from "../split/split-tree";
 import { getTabType, isSessionTabType } from "../tab-registry";
 
 const PARTS = {
   context: {
+    Check: ContextMenuCheckboxItem,
     Item: ContextMenuItem,
     Label: ContextMenuLabel,
     Separator: ContextMenuSeparator,
@@ -51,6 +56,7 @@ const PARTS = {
     SubTrigger: ContextMenuSubTrigger,
   },
   dropdown: {
+    Check: DropdownMenuCheckboxItem,
     Item: DropdownMenuItem,
     Label: DropdownMenuLabel,
     Separator: DropdownMenuSeparator,
@@ -85,6 +91,42 @@ function ReopenClosedMenu({ menu }: { menu: keyof typeof PARTS }) {
             {index === 0 && keys && <Shortcut>{keys.join("+")}</Shortcut>}
           </Item>
         ))}
+      </SubContent>
+    </Sub>
+  );
+}
+
+/** Puts the tab in a named group, a new one, or takes it out. */
+function GroupMenu({ tab, menu }: { tab: Tab; menu: keyof typeof PARTS }) {
+  const { t } = useTranslation();
+  const { tabs } = useShellController();
+  const { Check, Item, Separator, Sub, SubTrigger, SubContent } = PARTS[menu];
+  return (
+    <Sub>
+      <SubTrigger>
+        <StackIcon className="size-icon mr-2" />
+        {t("nav.group")}
+      </SubTrigger>
+      <SubContent>
+        {groupNames(tabs.list).map((name) => (
+          <Check
+            key={name}
+            checked={tab.group === name}
+            onSelect={() => tabs.setGroup(tab.id, name)}
+          >
+            <span className="min-w-0 truncate">{name}</span>
+          </Check>
+        ))}
+        {tab.group && (
+          <Item onSelect={() => tabs.setGroup(tab.id, null)}>
+            {t("nav.noGroup")}
+          </Item>
+        )}
+        {groupNames(tabs.list).length > 0 && <Separator />}
+        <Item onSelect={() => askGroupName(tab.id)}>
+          <PlusIcon />
+          {t("nav.newGroup")}
+        </Item>
       </SubContent>
     </Sub>
   );
@@ -158,6 +200,9 @@ export function TabMenuItems({
             tool: t(getTabType(tab.type)?.titleKey ?? tab.type),
           })}
         </Item>
+      )}
+      {tab.type !== "dashboard" && !tab.parentSplitTabId && (
+        <GroupMenu tab={tab} menu={menu} />
       )}
       <ActionSlot
         slotId="tab.menu"

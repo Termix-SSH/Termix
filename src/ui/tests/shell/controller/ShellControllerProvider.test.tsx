@@ -291,6 +291,42 @@ describe("ShellControllerProvider", () => {
     expect(listClosedTabs()).toEqual([]);
   });
 
+  it("keeps a group together and saves it with the order", async () => {
+    registerTabType({
+      id: "notes",
+      component: () => null,
+      hostless: true,
+      multiInstance: true,
+      session: true,
+      persistent: true,
+    });
+    markPluginsSettled();
+    mount();
+    await waitFor(() => expect(shell?.tabs.ready).toBe(true));
+    const ids: string[] = [];
+    for (let i = 0; i < 3; i++)
+      act(() => {
+        ids.push(shell!.tabs.openMultiInstance("notes", { data: { at: i } }));
+      });
+    act(() => shell!.tabs.setGroup(ids[0], "prod"));
+    act(() => shell!.tabs.setGroup(ids[2], "prod"));
+    expect(shell!.tabs.list.map((tab) => tab.id)).toEqual([
+      "dashboard",
+      ids[0],
+      ids[2],
+      ids[1],
+    ]);
+    const saved = shell!.tabs.list[2].instanceId;
+    await waitFor(() =>
+      expect(api.patchOpenTab).toHaveBeenCalledWith(saved, {
+        tabOrder: 1,
+        tabGroup: "prod",
+      }),
+    );
+    act(() => shell!.tabs.setGroup(ids[2], null));
+    expect(shell!.tabs.list[2].group).toBeUndefined();
+  });
+
   it("reopens a host terminal in the folder its shell was in", async () => {
     registerTabType({ id: "terminal", component: () => null, session: true });
     api.getSSHHosts.mockResolvedValue([

@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+} from "@testing-library/react";
 import type { Host, Tab } from "@/types/ui-types";
 import type { SplitSummary } from "@/shell/split/split-tabs";
 import { DropdownMenu, DropdownMenuContent } from "@/components/dropdown-menu";
@@ -12,6 +19,8 @@ const m = vi.hoisted(() => ({
   reconnectAll: vi.fn(),
   refresh: vi.fn(),
   close: vi.fn(),
+  setGroup: vi.fn(),
+  list: [] as unknown[],
 }));
 
 vi.mock("@/app-api", async (importOriginal) => ({
@@ -32,6 +41,8 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
       reconnectAll: m.reconnectAll,
       close: m.close,
       handleFor: () => undefined,
+      setGroup: m.setGroup,
+      list: m.list,
     },
     hosts: { list: m.hosts, edit: m.edit },
     split: { handleAction: m.handleAction, summaries: m.summaries },
@@ -39,12 +50,14 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
 }));
 
 import { TabMenuItems } from "@/shell/frame/TabMenu";
+import { askGroupName, useGroupNaming } from "@/shell/tab-groups";
 
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
   m.hosts = [];
   m.summaries = [];
+  m.list = [];
 });
 
 const host = { id: "7", name: "web-01" } as unknown as Host;
@@ -158,5 +171,34 @@ describe("tab menu", () => {
     expect(screen.queryByText("nav.renameTab")).toBeNull();
     fireEvent.click(screen.getByText("nav.close"));
     expect(m.close).toHaveBeenCalledWith("terminal-1");
+  });
+});
+
+describe("tab groups in the tab menu", () => {
+  const open = () =>
+    fireEvent.keyDown(screen.getByText("nav.group"), { key: "ArrowRight" });
+
+  it("moves a tab to a group that is open, or out of its own", () => {
+    m.list = [{ ...terminal, id: "other", group: "prod" }];
+    menu(terminal);
+    open();
+    expect(screen.queryByText("nav.noGroup")).toBeNull();
+    fireEvent.click(screen.getByText("prod"));
+    expect(m.setGroup).toHaveBeenCalledWith("terminal-1", "prod");
+
+    cleanup();
+    menu({ ...terminal, group: "prod" });
+    open();
+    fireEvent.click(screen.getByText("nav.noGroup"));
+    expect(m.setGroup).toHaveBeenLastCalledWith("terminal-1", null);
+  });
+
+  it("asks for the name of a new group", async () => {
+    const { result } = renderHook(() => useGroupNaming());
+    menu(terminal);
+    open();
+    act(() => void fireEvent.click(screen.getByText("nav.newGroup")));
+    expect(result.current).toBe("terminal-1");
+    act(() => askGroupName(null));
   });
 });

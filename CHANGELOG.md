@@ -117,6 +117,7 @@
 - Compare one number across up to 8 hosts in one chart, from a chart's menu or from selected hosts on the Hosts page
 - Reopen a closed tab from the tab menu, Find anything or a shortcut (Ctrl+Shift+T in the desktop app, Ctrl+Alt+Shift+T in a browser, both can be changed). A terminal opens in the folder its shell was in
 - Color a host from its menu, or a folder in Edit folder, and the color shows on its hosts in the tree, the tab bar and the tool row
+- Group tabs from the tab menu and fold a group in the tab bar or the open sessions list
 
 ### Changed
 
