@@ -95,7 +95,7 @@ RUN npm ci --omit=dev --omit=peer --ignore-scripts && \
       ajv ajv-draft-04 json-schema-traverse @types/json-schema glob minipass \
       commander fs-extra jsonfile universalify tiny-typed-emitter lazy-val call-me-maybe require-from-string \
       fast-deep-equal fast-uri lodash.escaperegexp lodash.isequal \
-      @noble/hashes @simplewebauthn/browser @tanstack/react-virtual @tanstack/virtual-core @types \
+      @simplewebauthn/browser @tanstack/react-virtual @tanstack/virtual-core @types \
       electron-updater builder-util-runtime guacamole-common-js motion framer-motion motion-dom motion-utils && \
     find @serialport/bindings-cpp/prebuilds -mindepth 1 -maxdepth 1 ! -name "linux-$(node -p process.arch)" -exec rm -rf {} + && \
     find @serialport/bindings-cpp/prebuilds -name '*.musl.node' -delete && \
