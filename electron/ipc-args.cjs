@@ -47,6 +47,7 @@ const IPC_ARGS = {
   "start-drag-to-desktop": (data) => [{ tempId: v.tempId(data?.tempId) }],
   "start-drag-files": (ids) => [v.tempIds(ids)],
   "cleanup-temp-file": (id) => [v.tempId(id)],
+  "copy-temp-files": (id) => [v.tempId(id)],
   "local-shells-add": (shell) => [
     {
       name: v.string(shell?.name ?? "", { max: 40, name: "name" }),

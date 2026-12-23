@@ -24,7 +24,8 @@ export class FakeWindow extends EventEmitter {
       webRequest: { onBeforeSendHeaders: vi.fn(), onHeadersReceived: vi.fn() },
       cookies: { get: vi.fn(async () => []), remove: vi.fn(async () => {}) },
     },
-    openHandler: null as ((details: { url: string }) => unknown) | null,
+    openHandler: null as
+      ((details: { url: string; frameName?: string }) => unknown) | null,
     setWindowOpenHandler(handler: (details: { url: string }) => unknown) {
       this.openHandler = handler;
     },
@@ -173,7 +174,14 @@ export function fakeElectron(options: { userData?: string } = {}) {
       trashItem: vi.fn(async () => {}),
       showItemInFolder: vi.fn(),
     },
-    clipboard: { writeText: vi.fn(), readText: vi.fn(() => "") },
+    clipboard: {
+      writeText: vi.fn(),
+      readText: vi.fn(() => ""),
+      write: vi.fn(async (_items: { data: object }[]) => {}),
+    },
+    ClipboardItem: class {
+      constructor(readonly data: object) {}
+    },
     net: { fetch: vi.fn() },
     protocol: { registerSchemesAsPrivileged: vi.fn() },
     screen: {

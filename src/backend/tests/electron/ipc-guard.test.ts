@@ -167,6 +167,8 @@ describe("IPC argument checks", () => {
   it("checks temp ids and encodings", () => {
     expect(IPC_ARGS["cleanup-temp-file"]("123-abc")).toEqual(["123-abc"]);
     expect(() => IPC_ARGS["cleanup-temp-file"]("../../x")).toThrow();
+    expect(IPC_ARGS["copy-temp-files"]("123-abc")).toEqual(["123-abc"]);
+    expect(() => IPC_ARGS["copy-temp-files"]("../../x")).toThrow();
     expect(() =>
       IPC_ARGS["create-temp-file"]({
         fileName: "a",

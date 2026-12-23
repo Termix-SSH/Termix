@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   FakeWindow,
@@ -271,6 +272,26 @@ describe("files", () => {
       error: "disk full",
     });
     expect(h.call("cleanup-temp-file", "1")).toEqual({ success: true });
+  });
+
+  it("puts what is in a temp folder on the clipboard as files", async () => {
+    const folder = path.join(h.electron.userData, "copied");
+    fs.mkdirSync(path.join(folder, "sub"), { recursive: true });
+    fs.writeFileSync(path.join(folder, "a b.txt"), "x");
+    h.tempFiles.getTempPath.mockReturnValue(folder);
+    expect(await h.call("copy-temp-files", "2")).toEqual({ success: true });
+    const [[item]] = h.electron.clipboard.write.mock.calls[0];
+    const list = (item.data as Record<string, string>)["text/uri-list"];
+    expect(list.split("\r\n").map((url) => fileURLToPath(url))).toEqual([
+      path.join(folder, "a b.txt"),
+      path.join(folder, "sub"),
+    ]);
+
+    h.tempFiles.getTempPath.mockReturnValue(undefined);
+    expect(await h.call("copy-temp-files", "gone")).toEqual({
+      success: false,
+      error: "Temporary files not found",
+    });
   });
 
   it("drags with an icon, because Windows cancels a drag without one", () => {

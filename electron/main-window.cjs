@@ -17,10 +17,15 @@ const SESSION_PARTITION = "persist:termix";
 // number, so the bar and the window controls always line up.
 const TITLE_BAR_HEIGHT = 28;
 
-const CLIPBOARD_PERMISSIONS = new Set([
+// The page's own needs: the clipboard, and full screen and the other screens
+// for a remote desktop.
+const PAGE_PERMISSIONS = new Set([
   "clipboard-read",
   "clipboard-write",
   "clipboard-sanitized-write",
+  "fullscreen",
+  "keyboardLock",
+  "window-management",
 ]);
 
 /** @type {Partial<Record<NodeJS.Platform, string>>} */
@@ -72,6 +77,18 @@ function isPopoutUrl(value, isDev) {
   if (!isOwnPageUrl(value, isDev)) return false;
   const params = new URL(value).searchParams;
   return params.get("view") === "terminal" && params.get("popout") === "1";
+}
+
+/**
+ * An extra monitor of a remote desktop: an empty window the page draws in.
+ * The name matches WINDOW_NAME in the page's monitor-windows.ts.
+ * @param {string} url
+ * @param {string | undefined} frameName
+ */
+function isMonitorWindow(url, frameName) {
+  return (
+    url === "about:blank" && /^termix-monitor-[\d-]+$/.test(frameName ?? "")
+  );
 }
 
 /**
@@ -227,13 +244,14 @@ function createMainWindow({
 
   /**
    * @param {import("electron").WebContents} contents
-   * @param {boolean} popouts whether this page may move a tab into a window
+   * @param {boolean} popouts whether this page may open windows of its own
    */
   function guardNavigation(contents, popouts) {
     // Links open in the system browser; the only window the app opens of its
-    // own is for a terminal moved out of the main one.
-    contents.setWindowOpenHandler(({ url }) => {
-      if (popouts && isPopoutUrl(url, isDev)) {
+    // own are for a terminal moved out of the main one and extra monitors.
+    contents.setWindowOpenHandler(({ url, frameName }) => {
+      const isMonitor = isMonitorWindow(url, frameName);
+      if (popouts && (isMonitor || isPopoutUrl(url, isDev))) {
         return {
           action: "allow",
           overrideBrowserWindowOptions: {
@@ -244,7 +262,9 @@ function createMainWindow({
             minWidth: 400,
             minHeight: 240,
             icon,
-            webPreferences: webPreferences(),
+            webPreferences: isMonitor
+              ? { ...webPreferences(), preload: undefined }
+              : webPreferences(),
           },
         };
       }
@@ -308,10 +328,10 @@ function createMainWindow({
     const { webContents: contents } = window;
     contents.session.setPermissionRequestHandler(
       (_contents, permission, callback) =>
-        callback(CLIPBOARD_PERMISSIONS.has(permission)),
+        callback(PAGE_PERMISSIONS.has(permission)),
     );
     contents.session.setPermissionCheckHandler((_contents, permission) =>
-      CLIPBOARD_PERMISSIONS.has(permission),
+      PAGE_PERMISSIONS.has(permission),
     );
     contents.setUserAgent(desktopUserAgent(app));
     // Before the page loads, so its first request already carries the login.
@@ -363,6 +383,7 @@ module.exports = {
   createMainWindow,
   desktopUserAgent,
   isExternalLinkUrl,
+  isMonitorWindow,
   isOwnPageUrl,
   isPopoutUrl,
   lockDownWebContents,

@@ -197,6 +197,8 @@ export interface DesktopBridge {
     files: Array<DesktopTempFile & { relativePath: string }>;
   }) => Promise<DesktopTempResult>;
   cleanupTempFile: (tempId: string) => Promise<DesktopActionResult>;
+  /** Puts what is in a temp folder on this computer's clipboard, as files. */
+  copyTempFiles: (tempId: string) => Promise<DesktopActionResult>;
   startDragToDesktop: (drag: {
     tempId: string;
     fileName?: string;

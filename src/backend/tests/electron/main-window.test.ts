@@ -11,6 +11,7 @@ const {
   createMainWindow,
   desktopUserAgent,
   isExternalLinkUrl,
+  isMonitorWindow,
   isOwnPageUrl,
   isPopoutUrl,
   lockDownWebContents,
@@ -88,10 +89,18 @@ describe("the main window", () => {
     expect(away.window.options).not.toMatchObject({ x: 9000 });
   });
 
-  it("only allows clipboard permissions", () => {
+  it("only allows what the page needs", () => {
     const { session } = harness({}).contents;
     const check = session.setPermissionCheckHandler.mock.calls[0][0];
-    expect(check(null, "clipboard-read")).toBe(true);
+    // The last three are a remote desktop's, in full screen and on monitors.
+    for (const permission of [
+      "clipboard-read",
+      "fullscreen",
+      "keyboardLock",
+      "window-management",
+    ]) {
+      expect(check(null, permission)).toBe(true);
+    }
     expect(check(null, "media")).toBe(false);
     const request = session.setPermissionRequestHandler.mock.calls[0][0];
     const answer = vi.fn();
@@ -132,6 +141,35 @@ describe("the main window", () => {
     expect(isPopoutUrl("https://evil.example/?view=terminal&popout=1")).toBe(
       false,
     );
+  });
+
+  it("opens an empty window for a monitor, without the app's bridge", () => {
+    const { contents } = harness({});
+    const frameName = "termix-monitor-1766500000000-2";
+    const answer = contents.openHandler!({ url: "about:blank", frameName });
+    expect(answer).toMatchObject({
+      action: "allow",
+      overrideBrowserWindowOptions: {
+        webPreferences: {
+          sandbox: true,
+          nodeIntegration: false,
+          preload: undefined,
+        },
+      },
+    });
+    for (const other of [undefined, "", "x", "termix-monitor-1 x"]) {
+      expect(isMonitorWindow("about:blank", other)).toBe(false);
+    }
+    expect(isMonitorWindow("https://evil.example/", frameName)).toBe(false);
+    expect(
+      contents.openHandler!({ url: "about:blank", frameName: "x" }),
+    ).toEqual({ action: "deny" });
+
+    const monitor = new FakeWindow();
+    contents.emit("did-create-window", monitor);
+    expect(
+      monitor.webContents.openHandler!({ url: "about:blank", frameName }),
+    ).toEqual({ action: "deny" });
   });
 
   it("guards a moved tab's window and ends it with the main one", () => {

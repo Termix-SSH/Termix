@@ -3,6 +3,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { pathToFileURL } = require("url");
 const { isPluginDownloadUrl } = require("./local-backend.cjs");
 const { readLogTail } = require("./log-tail.cjs");
 const { cookieRemovalUrl } = require("./login-cookies.cjs");
@@ -264,7 +265,7 @@ function registerSettings({ ipc, desktopSettings, settingsFile, appTray }) {
 
 /** @param {IpcDeps} deps */
 function registerFiles({
-  electron: { clipboard, dialog, nativeImage },
+  electron: { clipboard, ClipboardItem, dialog, nativeImage },
   ipc,
   state,
   settingsFile,
@@ -326,6 +327,23 @@ function registerFiles({
       return {};
     }),
   );
+
+  ipc.handle("copy-temp-files", async (_event, tempId) => {
+    try {
+      const folder = tempFiles.getTempPath(tempId);
+      if (!folder) throw new Error("Temporary files not found");
+      // Electron turns the list into copied files on every system.
+      const files = fs
+        .readdirSync(folder)
+        .map((name) => pathToFileURL(path.join(folder, name)).href);
+      await clipboard.write([
+        new ClipboardItem({ "text/uri-list": files.join("\r\n") }),
+      ]);
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  });
 
   // Windows cancels a drag with an empty icon.
   const dragIcon = () =>

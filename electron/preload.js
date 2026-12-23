@@ -120,6 +120,7 @@ const electronAPI = {
     ipcRenderer.invoke("start-drag-to-desktop", dragData),
   startDragFiles: (tempIds) => ipcRenderer.send("start-drag-files", tempIds),
   cleanupTempFile: (tempId) => ipcRenderer.invoke("cleanup-temp-file", tempId),
+  copyTempFiles: (tempId) => ipcRenderer.invoke("copy-temp-files", tempId),
 
   // Shells the user added. Main asks for the program in its own dialog.
   localShells: {

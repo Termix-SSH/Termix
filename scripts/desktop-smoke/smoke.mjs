@@ -556,6 +556,62 @@ if (ready) {
     });
     assert(saved.includes(name), "Saved hosts: " + saved.join(", "));
   });
+  // Files copied in a remote desktop session, as another program sees them.
+  await check("files-on-clipboard", async () => {
+    const copied = await page.evaluate(async () => {
+      const made = await window.electronAPI.createTempFolder({
+        folderName: "files",
+        files: ["smoke one.txt", "smoke/two.txt"].map((relativePath) => ({
+          relativePath,
+          content: "smoke",
+        })),
+      });
+      const area = document.createElement("textarea");
+      area.id = "smoke-paste";
+      area.addEventListener("paste", (event) => {
+        window.smokePasted = Array.from(
+          event.clipboardData.files,
+          (file) => file.name,
+        );
+      });
+      document.body.append(area);
+      return window.electronAPI.copyTempFiles(made.tempId);
+    });
+    assert.deepEqual(copied, { success: true });
+    try {
+      await page.locator("#smoke-paste").focus();
+      await page.keyboard.press("ControlOrMeta+v");
+      const names = await until(
+        () => page.evaluate(() => window.smokePasted),
+        8000,
+      );
+      assert.deepEqual(names.sort(), ["smoke", "smoke one.txt"]);
+    } finally {
+      await page.evaluate(() =>
+        document.getElementById("smoke-paste").remove(),
+      );
+    }
+  });
+  await check("monitor-window", async () => {
+    const seen = await page.evaluate(() => {
+      const other = window.open("about:blank", "smoke", "popup");
+      const monitor = window.open(
+        "about:blank",
+        `termix-monitor-${Date.now()}-1`,
+        "popup,left=10,top=10,width=640,height=480",
+      );
+      const canvas = document.createElement("canvas");
+      monitor?.document.body.append(canvas);
+      const result = {
+        other: !!other,
+        draws: canvas.ownerDocument === monitor?.document,
+        bridge: !!monitor?.electronAPI,
+      };
+      monitor?.close();
+      return result;
+    });
+    assert.deepEqual(seen, { other: false, draws: true, bridge: false });
+  });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
