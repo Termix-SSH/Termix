@@ -9,6 +9,7 @@ import {
   lt,
   lte,
   notInArray,
+  type SQL,
 } from "drizzle-orm";
 import { int, longtext, mysqlTable, varchar } from "drizzle-orm/mysql-core";
 import { KEY_LENGTH } from "../../plugins/sdk/db.js";
@@ -166,6 +167,25 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
       });
     }
     await db.persist();
+  }
+
+  async function readChecks(where?: SQL): Promise<HealthChecksRow[]> {
+    const rows = await db
+      .client()
+      .select({
+        userId: checks.userId,
+        hostId: checks.hostId,
+        checks: checks.checks,
+        intervalSeconds: checks.intervalSeconds,
+      })
+      .from(checks)
+      .where(where);
+    return rows.map((row) => ({
+      userId: String(row.userId),
+      hostId: Number(row.hostId),
+      checks: String(row.checks ?? ""),
+      intervalSeconds: Number(row.intervalSeconds) || 0,
+    }));
   }
 
   return {
@@ -341,43 +361,10 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
     },
 
     /** One user's saved sets of checks, for the dashboard summary. */
-    async listUserChecks(userId: string): Promise<HealthChecksRow[]> {
-      const drizzle = db.client();
-      const rows = await drizzle
-        .select({
-          userId: checks.userId,
-          hostId: checks.hostId,
-          checks: checks.checks,
-          intervalSeconds: checks.intervalSeconds,
-        })
-        .from(checks)
-        .where(eq(checks.userId, userId));
-      return rows.map((row) => ({
-        userId: String(row.userId),
-        hostId: Number(row.hostId),
-        checks: String(row.checks ?? ""),
-        intervalSeconds: Number(row.intervalSeconds) || 0,
-      }));
-    },
+    listUserChecks: (userId: string) => readChecks(eq(checks.userId, userId)),
 
     /** Every saved set of checks, for the scheduler. */
-    async listAllChecks(): Promise<HealthChecksRow[]> {
-      const drizzle = db.client();
-      const rows = await drizzle
-        .select({
-          userId: checks.userId,
-          hostId: checks.hostId,
-          checks: checks.checks,
-          intervalSeconds: checks.intervalSeconds,
-        })
-        .from(checks);
-      return rows.map((row) => ({
-        userId: String(row.userId),
-        hostId: Number(row.hostId),
-        checks: String(row.checks ?? ""),
-        intervalSeconds: Number(row.intervalSeconds) || 0,
-      }));
-    },
+    listAllChecks: () => readChecks(),
 
     /** Adds results and keeps only the newest `keep` rows for the host. */
     async recordHealth(

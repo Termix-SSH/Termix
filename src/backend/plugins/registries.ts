@@ -23,10 +23,10 @@ import {
   TRUSTED_PLUGIN_KEYS,
   getCustomPluginKeys,
   isPluginPublicKey,
-  pluginKeyId,
   setCustomPluginKeys,
   type TrustedPluginKey,
 } from "./trust.js";
+import { pluginKeyId } from "./trust-chain.js";
 
 const CONFIG_KEY = "plugin_registries";
 /** Keys a linked desktop copied from its server, so mirrored plugins load. */

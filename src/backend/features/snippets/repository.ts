@@ -299,15 +299,6 @@ export function createSnippetRepository(
         .orderBy(sql`coalesce(${snippets.folder}, '')`, asc(snippets.order));
     },
 
-    async listFoldersForExport(userId: string): Promise<SnippetFolderRecord[]> {
-      const drizzle = db.client();
-      return drizzle
-        .select()
-        .from(folders)
-        .where(eq(folders.userId, userId))
-        .orderBy(asc(folders.name));
-    },
-
     async listOwnedSnippetsInFolder(
       userId: string,
       folder: string,

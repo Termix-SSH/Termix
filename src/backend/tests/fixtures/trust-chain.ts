@@ -7,7 +7,7 @@
 import crypto from "node:crypto";
 import {
   canonicalJson,
-  onlineKeyId,
+  pluginKeyId,
   type CertBody,
   type CertRole,
   type ChainTier,
@@ -120,7 +120,7 @@ export interface TestOnlineKey {
 export function makeOnlineKey(): TestOnlineKey {
   const { publicKey, privateKey } = crypto.generateKeyPairSync("ed25519");
   const raw = rawOf(publicKey).toString("base64");
-  return { privateKey, publicKey: raw, keyId: onlineKeyId(raw) };
+  return { privateKey, publicKey: raw, keyId: pluginKeyId(raw) };
 }
 
 /** Root signs canonical(signed). */

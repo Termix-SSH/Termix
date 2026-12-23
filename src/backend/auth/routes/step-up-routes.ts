@@ -6,7 +6,7 @@
 import type { RequestHandler, Response, Router } from "express";
 import { evaluateSecondFactors } from "../login-pipeline.js";
 import { recordStepUp } from "../step-up.js";
-import type { SecondFactor } from "../registry.js";
+import { publicSecondFactor, type SecondFactor } from "../registry.js";
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import { getAuditUsername, logAudit } from "../../audit/audit-logger.js";
 import { loginRateLimiter } from "../login-rate-limiter.js";
@@ -45,12 +45,7 @@ export function registerStepUpRoutes(
       const { userId } = req as AuthenticatedRequest;
       const { required } = await evaluateSecondFactors(userId);
       res.json({
-        factors: required.map((factor) => ({
-          id: factor.id,
-          pluginId: factor.pluginId,
-          labelKey: factor.labelKey,
-          ...(factor.prompt ? { prompt: factor.prompt } : {}),
-        })),
+        factors: required.map(publicSecondFactor),
       });
     } catch (error) {
       fail(res, error);

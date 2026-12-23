@@ -16,7 +16,8 @@ import {
   samlMetadata,
   splitCerts,
 } from "./saml.js";
-import { fail } from "./route-fail.js";
+import { isHttpUrl } from "../../utils/values.js";
+import { logAndFail } from "../shared/responses.js";
 
 const REQUIRED_OIDC_FIELDS = [
   "client_id",
@@ -32,15 +33,6 @@ const URL_FIELDS = [
   "userinfo_url",
   "end_session_url",
 ] as const;
-
-function isHttpUrl(value: unknown): boolean {
-  if (typeof value !== "string") return false;
-  try {
-    return ["http:", "https:"].includes(new URL(value).protocol);
-  } catch {
-    return false;
-  }
-}
 
 /** Adding and changing providers, for people with sso.manage. */
 export function registerProviderRoutes(
@@ -182,7 +174,7 @@ export function registerProviderRoutes(
         }),
       });
     } catch (error) {
-      fail(ctx, res, "Failed to list SSO providers", error);
+      logAndFail(ctx, res, "Failed to list SSO providers", error);
     }
   });
 
@@ -323,7 +315,7 @@ export function registerProviderRoutes(
       });
       res.status(201).json(await present(req, row));
     } catch (error) {
-      fail(ctx, res, "Failed to create SSO provider", error);
+      logAndFail(ctx, res, "Failed to create SSO provider", error);
     }
   });
 
@@ -404,7 +396,7 @@ export function registerProviderRoutes(
       });
       res.json(await present(req, updated ?? row));
     } catch (error) {
-      fail(ctx, res, "Failed to update SSO provider", error);
+      logAndFail(ctx, res, "Failed to update SSO provider", error);
     }
   });
 
@@ -460,7 +452,7 @@ export function registerProviderRoutes(
         });
         res.json({ message: "SSO provider deleted" });
       } catch (error) {
-        fail(ctx, res, "Failed to delete SSO provider", error);
+        logAndFail(ctx, res, "Failed to delete SSO provider", error);
       }
     },
   );

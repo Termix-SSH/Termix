@@ -128,7 +128,7 @@ export function registerFileUploadRoutes(
               tryFallbackMethod();
             });
 
-            writeStream.on("finish", () => {
+            const uploaded = () => {
               if (hasError || hasFinished) return;
               hasFinished = true;
               ctx.log.info(
@@ -144,25 +144,9 @@ export function registerFileUploadRoutes(
                   },
                 });
               }
-            });
-
-            writeStream.on("close", () => {
-              if (hasError || hasFinished) return;
-              hasFinished = true;
-              ctx.log.info(
-                `File upload completed: ${sessionId} (${fullPath}, bytes=${fileBuffer.length}, duration=${Date.now() - uploadStartTime}ms)`,
-              );
-              if (!res.headersSent) {
-                res.json({
-                  message: "File uploaded successfully",
-                  path: fullPath,
-                  toast: {
-                    type: "success",
-                    message: `File uploaded: ${fullPath}`,
-                  },
-                });
-              }
-            });
+            };
+            writeStream.on("finish", uploaded);
+            writeStream.on("close", uploaded);
 
             try {
               writeStream.write(fileBuffer);

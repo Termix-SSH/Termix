@@ -44,6 +44,7 @@ import {
   getLoginMethod,
   getSecondFactor,
   listSecondFactors,
+  publicSecondFactor,
   type SecondFactor,
 } from "./registry.js";
 import {
@@ -438,12 +439,7 @@ async function loginUser(
       kind: "second-factor",
       tempToken,
       rememberMe,
-      factors: factors.required.map((factor) => ({
-        id: factor.id,
-        pluginId: factor.pluginId,
-        labelKey: factor.labelKey,
-        ...(factor.prompt ? { prompt: factor.prompt } : {}),
-      })),
+      factors: factors.required.map(publicSecondFactor),
     };
   }
 

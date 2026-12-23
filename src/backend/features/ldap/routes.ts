@@ -1,5 +1,6 @@
 import type { Request, Response, Router } from "express";
 import type { FeatureContext } from "../types.js";
+import { logAndFail } from "../shared/responses.js";
 import { ConfigError, mergeConfig } from "./config.js";
 import { identityProvider } from "./login.js";
 import type { ProviderStore } from "./providers.js";
@@ -16,11 +17,7 @@ function fail(
     res.status(400).json({ error: error.message });
     return;
   }
-  ctx.log.error(
-    message,
-    error instanceof Error ? error : new Error(String(error)),
-  );
-  res.status(500).json({ error: message });
+  logAndFail(ctx, res, message, error);
 }
 
 const MAX_NAME = 200;

@@ -5,6 +5,7 @@
  */
 
 import express, { type Request, type Response } from "express";
+import { userOf } from "./client-helpers.js";
 import type { PluginSyncHost } from "../../plugins/sdk/backend.js";
 import {
   SYNC_PROTOCOL_VERSION,
@@ -34,10 +35,6 @@ interface AuthedRequest extends Request {
   userId: string;
   sessionId?: string;
   apiKeyId?: string;
-}
-
-function userOf(req: Request): string {
-  return (req as AuthedRequest).userId;
 }
 
 /** A non-negative integer query value, the fallback when absent, null when malformed. */

@@ -12,7 +12,7 @@ const LINK_GO_PREFIX = "link-go:";
 const LINK_GO_TTL_MS = 2 * 60 * 1000;
 import { samlMetadata } from "./saml.js";
 
-import { fail } from "./route-fail.js";
+import { logAndFail } from "../shared/responses.js";
 import { registerProviderRoutes } from "./provider-routes.js";
 import { ExpiringMap } from "../../utils/expiring-map.js";
 
@@ -65,7 +65,7 @@ export function registerSsoRoutes(
         res.status(error.status).json({ error: error.message });
         return;
       }
-      fail(ctx, res, "Failed to start SSO login", error);
+      logAndFail(ctx, res, "Failed to start SSO login", error);
     }
   });
 
@@ -99,7 +99,7 @@ export function registerSsoRoutes(
           res.status(error.status).json({ error: error.message });
           return;
         }
-        fail(ctx, res, "Failed to link SSO", error);
+        logAndFail(ctx, res, "Failed to link SSO", error);
       }
       return;
     }
@@ -150,7 +150,7 @@ export function registerSsoRoutes(
       next.searchParams.set("saml", token);
       res.redirect(303, next.toString());
     } catch (error) {
-      fail(ctx, res, "Failed to take the SAML answer", error);
+      logAndFail(ctx, res, "Failed to take the SAML answer", error);
     }
   });
 
@@ -189,7 +189,7 @@ export function registerSsoRoutes(
       );
       res.type("application/samlmetadata+xml").send(xml);
     } catch (error) {
-      fail(ctx, res, "Failed to build SAML metadata", error);
+      logAndFail(ctx, res, "Failed to build SAML metadata", error);
     }
   });
 
@@ -232,7 +232,7 @@ export function registerSsoRoutes(
         })),
       });
     } catch (error) {
-      fail(ctx, res, "Failed to load SSO links", error);
+      logAndFail(ctx, res, "Failed to load SSO links", error);
     }
   });
 
@@ -286,7 +286,7 @@ export function registerSsoRoutes(
         res.status(error.status).json({ error: error.message });
         return;
       }
-      fail(ctx, res, "Failed to start SSO link", error);
+      logAndFail(ctx, res, "Failed to start SSO link", error);
     }
   });
 
@@ -345,7 +345,7 @@ export function registerSsoRoutes(
         res.status(error.status).json({ error: error.message });
         return;
       }
-      fail(ctx, res, "Failed to start SSO link", error);
+      logAndFail(ctx, res, "Failed to start SSO link", error);
     }
   });
 
@@ -387,7 +387,7 @@ export function registerSsoRoutes(
         });
         return;
       }
-      fail(ctx, res, "Failed to unlink SSO", error);
+      logAndFail(ctx, res, "Failed to unlink SSO", error);
     }
   });
 
@@ -459,7 +459,7 @@ export function registerSsoRoutes(
           sid: claims.sid,
         });
       } catch (error) {
-        fail(ctx, res, "logout processing failed", error);
+        logAndFail(ctx, res, "logout processing failed", error);
         return;
       }
       seenLogoutJti.set(claims.jti, true);
@@ -497,7 +497,7 @@ export function registerSsoRoutes(
         scopes: config.scopes,
       });
     } catch (error) {
-      fail(ctx, res, "Failed to get OIDC config", error);
+      logAndFail(ctx, res, "Failed to get OIDC config", error);
     }
   });
 

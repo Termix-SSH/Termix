@@ -48,6 +48,15 @@ export function asPort(value: unknown): number | undefined {
     : undefined;
 }
 
+export function isHttpUrl(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  try {
+    return ["http:", "https:"].includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+}
+
 /** True and false, also as the 1 and 0 of older rows. */
 export function asBool(value: unknown): boolean | undefined {
   if (typeof value === "boolean") return value;

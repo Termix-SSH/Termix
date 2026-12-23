@@ -10,6 +10,7 @@
 import crypto from "crypto";
 import express, { type Request, type Response } from "express";
 import { and, eq } from "drizzle-orm";
+import { userOf } from "./client-helpers.js";
 import type { PluginSyncHost } from "../../plugins/sdk/backend.js";
 import type { FeatureContext, FeatureTable } from "../types.js";
 import type { EngineManager } from "./engines.js";
@@ -17,12 +18,6 @@ import type { EngineManager } from "./engines.js";
 // Browsers already hold this name from when Sync was a plugin.
 const RING_COOKIE = "tmxp_sync_accounts";
 const RING_DAYS = 365;
-
-interface AuthedRequest extends Request {
-  userId: string;
-}
-
-const userOf = (req: Request) => (req as AuthedRequest).userId;
 
 function hostOf(url: string): string {
   try {

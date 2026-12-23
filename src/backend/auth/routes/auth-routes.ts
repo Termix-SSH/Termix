@@ -23,6 +23,7 @@ import {
   listLoginMethods,
   listSecondFactors,
   type LoginMethod,
+  publicSecondFactor,
 } from "../registry.js";
 import { checkWebAuthnOptions } from "../login-descriptors.js";
 import { appChallengeOf, bindAppChallenge } from "../app-handoff.js";
@@ -64,12 +65,7 @@ interface PublicSecondFactor {
 /** How the login screen draws each registered second factor. */
 export function listPublicSecondFactors(): PublicSecondFactor[] {
   ensureCoreLoginProviders();
-  return listSecondFactors().map((factor) => ({
-    id: factor.id,
-    pluginId: factor.pluginId,
-    labelKey: factor.labelKey,
-    ...(factor.prompt ? { prompt: factor.prompt } : {}),
-  }));
+  return listSecondFactors().map(publicSecondFactor);
 }
 
 async function enabledInstances(method: LoginMethod) {

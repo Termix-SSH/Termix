@@ -90,6 +90,31 @@ async function runCeremonyStep(
   }
 }
 
+function listHandler(what: string, operation: string, list: () => unknown) {
+  return async (_req: Request, res: Response) => {
+    try {
+      res.json(await list());
+    } catch (error) {
+      databaseLogger.error(
+        `Failed to list ${what} plugins`,
+        error instanceof Error ? error : new Error(String(error)),
+        { operation },
+      );
+      res.status(500).json({ error: "Failed to list plugins" });
+    }
+  };
+}
+
+/** Both lists are also served under /plugin-api/core. */
+export const sendGuestPlugins = listHandler("guest", "plugin_list_public", () =>
+  listGuestPlugins(),
+);
+export const sendLoginPlugins = listHandler(
+  "login",
+  "plugin_list_public_manifest",
+  () => listPreLoginPlugins(),
+);
+
 export function registerPublicRoutes(router: Router): void {
   /**
    * @openapi
@@ -108,18 +133,7 @@ export function registerPublicRoutes(router: Router): void {
    *       200:
    *         description: Guest-capable plugins.
    */
-  router.get("/public", async (_req: Request, res: Response) => {
-    try {
-      res.json(await listGuestPlugins());
-    } catch (error) {
-      databaseLogger.error(
-        "Failed to list guest plugins",
-        error instanceof Error ? error : new Error(String(error)),
-        { operation: "plugin_list_public" },
-      );
-      res.status(500).json({ error: "Failed to list plugins" });
-    }
-  });
+  router.get("/public", sendGuestPlugins);
 
   /**
    * @openapi
@@ -139,18 +153,7 @@ export function registerPublicRoutes(router: Router): void {
    *       200:
    *         description: Login-capable plugins.
    */
-  router.get("/public-manifest", async (_req: Request, res: Response) => {
-    try {
-      res.json(await listPreLoginPlugins());
-    } catch (error) {
-      databaseLogger.error(
-        "Failed to list login plugins",
-        error instanceof Error ? error : new Error(String(error)),
-        { operation: "plugin_list_public_manifest" },
-      );
-      res.status(500).json({ error: "Failed to list plugins" });
-    }
-  });
+  router.get("/public-manifest", sendLoginPlugins);
 
   /**
    * @openapi

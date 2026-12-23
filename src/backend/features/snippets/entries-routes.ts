@@ -28,7 +28,7 @@ export function registerEntriesRoutes(
       const userId = actor(ctx);
       try {
         const allSnippets = await repo.listSnippetsForExport(userId);
-        const allFolders = await repo.listFoldersForExport(userId);
+        const allFolders = await repo.listFolders(userId);
 
         res.json({
           snippets: allSnippets.map((s) => ({

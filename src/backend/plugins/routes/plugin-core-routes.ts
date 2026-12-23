@@ -1,9 +1,8 @@
 // Core's own routes under /plugin-api/core. They sit under the same prefix
 // reverse proxies already bypass for plugin traffic, like /plugin-ws/core.
 
-import express, { type Request, type Response } from "express";
-import { databaseLogger } from "../../logging/logger.js";
-import { listGuestPlugins, listPreLoginPlugins } from "../public-list.js";
+import express from "express";
+import { sendGuestPlugins, sendLoginPlugins } from "./public.js";
 
 const router = express.Router();
 
@@ -22,18 +21,7 @@ const router = express.Router();
  *       200:
  *         description: Guest-capable plugins.
  */
-router.get("/plugins/public", async (_req: Request, res: Response) => {
-  try {
-    res.json(await listGuestPlugins());
-  } catch (error) {
-    databaseLogger.error(
-      "Failed to list guest plugins",
-      error instanceof Error ? error : new Error(String(error)),
-      { operation: "plugin_list_public" },
-    );
-    res.status(500).json({ error: "Failed to list plugins" });
-  }
-});
+router.get("/plugins/public", sendGuestPlugins);
 
 /**
  * @openapi
@@ -51,17 +39,6 @@ router.get("/plugins/public", async (_req: Request, res: Response) => {
  *       200:
  *         description: Login-capable plugins.
  */
-router.get("/plugins/public-manifest", async (_req: Request, res: Response) => {
-  try {
-    res.json(await listPreLoginPlugins());
-  } catch (error) {
-    databaseLogger.error(
-      "Failed to list login plugins",
-      error instanceof Error ? error : new Error(String(error)),
-      { operation: "plugin_list_public_manifest" },
-    );
-    res.status(500).json({ error: "Failed to list plugins" });
-  }
-});
+router.get("/plugins/public-manifest", sendLoginPlugins);
 
 export default router;
