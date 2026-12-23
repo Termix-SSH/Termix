@@ -194,3 +194,17 @@ describe("createMockCtx permissions", () => {
     expect(mock.ctx.currentActor()).toBe("u9");
   });
 });
+
+describe("createMockCtx credential logins", () => {
+  it("answers ctx.credentials.resolveLogin with them", async () => {
+    const { ctx } = createMockCtx({
+      pluginId: "demo",
+      capabilities: ["credentials:read"],
+      credentialLogins: { 3: { username: "bot", password: "pw" } },
+    });
+    expect(await ctx.credentials.resolveLogin(3)).toEqual({
+      username: "bot",
+      password: "pw",
+    });
+  });
+});

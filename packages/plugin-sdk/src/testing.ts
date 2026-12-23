@@ -2114,6 +2114,8 @@ export interface MockContextOptions {
   services?: Record<string, object>;
   /** Hosts ctx.ssh.resolveHost serves. See FakeContextOptions. */
   sshHosts?: PluginSshHost[];
+  /** What ctx.credentials.resolveLogin answers, by credential id. */
+  credentialLogins?: Record<number, { username: string; password: string }>;
   /** What ctx.credentials serves. See FakeContextOptions. */
   protocolTargets?: Record<string, PluginProtocolTarget>;
   /** What ctx.credentials.listSshKeys serves. */
@@ -2277,6 +2279,7 @@ export function createMockCtx(
     sshHosts: options.sshHosts,
     services: options.services,
     protocolTargets: options.protocolTargets,
+    credentialLogins: options.credentialLogins,
     sshKeyCredentials: options.sshKeyCredentials,
     credentialSummaries: options.credentialSummaries,
     desktopAvailable: options.desktopAvailable,
