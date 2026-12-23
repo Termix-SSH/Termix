@@ -13,7 +13,7 @@ import {
 import { useTranslation } from "@/app-api";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { SettingRow } from "../parts";
-import { useInterfaceLocked } from "@/features/classic-layout/InterfaceDefaultsSync";
+import { useInterfaceLocked } from "@/shell/InterfaceDefaultsSync";
 
 const SELECTABLE_PRESETS: Exclude<UiPreset, "custom">[] = [
   "simple",

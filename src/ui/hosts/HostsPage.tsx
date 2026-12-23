@@ -44,7 +44,7 @@ import {
   DropdownMenuSeparator,
 } from "@/components/dropdown-menu";
 import { HostLeadingIcon } from "@/sidebar/HostLeadingIcon";
-import { HostItem } from "@/features/classic-layout/sidebar/tree/HostItem/HostItem";
+import { HostItem } from "@/sidebar/tree/HostItem/HostItem";
 import { duplicateHost } from "./duplicate-host";
 import { ActionSlot, ComponentSlot } from "@/shell/ActionSlot";
 import { useShellController } from "@/shell/controller/ShellControllerProvider";
@@ -54,7 +54,7 @@ import { toast } from "sonner";
 import { requestManage } from "@/manage/manage-requests";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { canDeleteHost, canShareHost } from "@/hosts/editor/host-permissions";
-import { useHostPolicy } from "@/features/classic-layout/sidebar/use-host-policy";
+import { useHostPolicy } from "@/hosts/use-host-policy";
 import type { Host } from "@/types/ui-types";
 import { cn } from "@/lib/utils";
 import { clearShareRequest, useShareRequest } from "./share-request";
@@ -68,9 +68,7 @@ const SourcesView = lazyPart(() =>
   import("./sources/SourcesView").then((m) => m.SourcesView),
 );
 const HostShareModal = lazyPart(() =>
-  import("@/features/classic-layout/sidebar/HostShareModal").then(
-    (m) => m.HostShareModal,
-  ),
+  import("@/hosts/HostShareModal").then((m) => m.HostShareModal),
 );
 
 /** One host's status, so a status change redraws only that host's row. */

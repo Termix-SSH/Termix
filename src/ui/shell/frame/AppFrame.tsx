@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Pane } from "@/components/pane";
 import { SurfaceScope } from "@/components/surface/surface-scope";
-import { InterfaceDefaultsSync } from "@/features/classic-layout/InterfaceDefaultsSync";
-import { TabBar } from "@/features/classic-layout/shell/TabBar";
+import { InterfaceDefaultsSync } from "@/shell/InterfaceDefaultsSync";
+import { TabBar } from "@/shell/tab-bar/TabBar";
 import { ComponentSlot } from "../ActionSlot";
 import {
   ShellConfirmCapture,

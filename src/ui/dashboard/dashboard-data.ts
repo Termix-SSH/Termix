@@ -13,7 +13,7 @@ import { getCredentials } from "@/api/credentials-api";
 import { isElectron } from "@/lib/electron";
 import { useServerStatus } from "@/lib/ServerStatusContext";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
-import { withLiveHostStatus } from "@/features/classic-layout/sidebar/live-host-status";
+import { withLiveHostStatus } from "@/sidebar/live-host-status";
 import { type Host } from "@/types/ui-types";
 import type { ServerFacts } from "./core-cards";
 import type { GridCard } from "./dashboard-layout";

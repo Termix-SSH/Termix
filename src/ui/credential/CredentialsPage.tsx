@@ -52,7 +52,7 @@ import { declareActionSlot, invokeAction } from "@/shell/action-registry";
 import { ComponentSlot } from "@/shell/ActionSlot";
 import { useShellController } from "@/shell/controller/ShellControllerProvider";
 import { mapCredentials } from "@/sidebar/HostManagerData";
-import { CredentialShareModal } from "@/features/classic-layout/sidebar/CredentialShareModal";
+import { CredentialShareModal } from "@/credential/CredentialShareModal";
 import { useUnsavedGuard } from "@/hosts/editor/HostEditPage";
 import type { Credential, Host } from "@/types/ui-types";
 import { CredentialForm } from "./CredentialForm";

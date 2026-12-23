@@ -8,7 +8,7 @@ import { useUiPreferencesContext } from "@/contexts/UiPreferencesContext";
 import { isElectron } from "@/lib/electron";
 import { getUserInfo, type LinkedAccountInfo } from "@/main-axios";
 import { shell } from "@/plugin-host/shell-bridge";
-import { useHostSidebarPreferences } from "@/features/classic-layout/sidebar/tree/hooks/useHostSidebarPreferences";
+import { useHostSidebarPreferences } from "@/sidebar/tree/hooks/useHostSidebarPreferences";
 import { Advanced, Block, PlaceBody, SettingRow } from "../parts";
 import { useSettings } from "../context";
 import {

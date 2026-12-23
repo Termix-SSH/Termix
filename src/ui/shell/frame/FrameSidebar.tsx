@@ -19,8 +19,8 @@ import {
   ContextMenuItem,
 } from "@/components/context-menu";
 import { SurfaceScope } from "@/components/surface/surface-scope";
-import { HostsPanel } from "@/features/classic-layout/sidebar/HostsPanel";
-import { useHostPolicy } from "@/features/classic-layout/sidebar/use-host-policy";
+import { HostsPanel } from "@/sidebar/HostsPanel";
+import { useHostPolicy } from "@/hosts/use-host-policy";
 import { rem, remScale } from "@/lib/rem";
 import { useShellController } from "../controller/ShellControllerProvider";
 import type { LayoutSettings } from "../layout/layout-settings";

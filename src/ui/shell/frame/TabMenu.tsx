@@ -19,7 +19,7 @@ import {
   UnfoldIcon,
   XIcon,
 } from "@/components/icons";
-import { PluginIcon } from "@/features/classic-layout/plugin-icon";
+import { PluginIcon } from "@/shell/plugin-icon";
 import { canOpenHostEditor } from "@/hosts/editor/host-permissions";
 import type { Tab } from "@/types/ui-types";
 import { ActionSlot } from "../ActionSlot";

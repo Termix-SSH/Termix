@@ -30,8 +30,8 @@ import {
   adminCreateUserCredential,
   adminUpdateUserCredential,
 } from "@/api/admin-user-data-api";
-import { FolderPathPicker } from "@/features/classic-layout/sidebar/FolderPathPicker";
-import { useHostPolicy } from "@/features/classic-layout/sidebar/use-host-policy";
+import { FolderPathPicker } from "@/hosts/FolderPathPicker";
+import { useHostPolicy } from "@/hosts/use-host-policy";
 import { Choice, TagEditor } from "@/hosts/editor/fields";
 import type { Credential, Host } from "@/types/ui-types";
 import {

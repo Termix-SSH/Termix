@@ -55,7 +55,7 @@ vi.mock("@/shell/ActionSlot", () => ({
   ActionSlot: () => null,
   ComponentSlot: () => null,
 }));
-vi.mock("@/features/classic-layout/sidebar/CredentialShareModal", () => ({
+vi.mock("@/credential/CredentialShareModal", () => ({
   CredentialShareModal: () => null,
 }));
 vi.mock("@/hosts/editor/HostEditPage", () => ({

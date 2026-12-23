@@ -82,7 +82,7 @@ vi.mock("@/components/surface/surface-scope", () => ({
 }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => false }));
 vi.mock("@/sidebar/HostLeadingIcon", () => ({ HostLeadingIcon: () => null }));
-vi.mock("@/features/classic-layout/sidebar/HostShareModal", () => ({
+vi.mock("@/hosts/HostShareModal", () => ({
   HostShareModal: () => <div>share form</div>,
 }));
 vi.mock("@/api/dashboard-api", () => ({

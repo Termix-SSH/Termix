@@ -16,7 +16,7 @@ import {
   TAB_TITLE_WIDTHS,
   saveTabTitleWidth,
   useTabTitleWidth,
-} from "@/features/classic-layout/shell/tab-title-width";
+} from "@/shell/tab-bar/tab-title-width";
 import { Advanced, Block, Muted, PlaceBody, SettingRow } from "../parts";
 import { savePrefs, useSettings } from "../context";
 

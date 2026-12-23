@@ -19,7 +19,7 @@ import {
   type TabTypeDef,
 } from "./tab-registry";
 import { listRegisteredRailItems, RAIL_ITEMS } from "@/sidebar/rail-items";
-import { pluginIcon } from "@/features/classic-layout/plugin-icon";
+import { pluginIcon } from "@/shell/plugin-icon";
 import { pageIcon } from "./frame/pages";
 import { getPanel, type PanelDef } from "./panel-registry";
 import { TerminalSideList } from "./TerminalSideList";

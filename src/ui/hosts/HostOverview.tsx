@@ -23,7 +23,7 @@ import { useShellController } from "@/shell/controller/ShellControllerProvider";
 import { useHostStatus, useServerStatus } from "@/lib/ServerStatusContext";
 import { useHostActions, hostActionsFor } from "@/sidebar/host-contributions";
 import { canEditHost } from "@/hosts/editor/host-permissions";
-import { HostShareModal } from "@/features/classic-layout/sidebar/HostShareModal";
+import { HostShareModal } from "@/hosts/HostShareModal";
 import type { Host } from "@/types/ui-types";
 import {
   ActivityCard,

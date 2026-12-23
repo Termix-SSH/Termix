@@ -3,12 +3,12 @@ import { useShellController } from "../controller/ShellControllerProvider";
 import { useReopenBackground } from "./use-connections";
 import { LoadingState } from "@/components/loading-state";
 const QuickConnectPanel = lazy(() =>
-  import("@/features/classic-layout/sidebar/QuickConnectPanel").then((m) => ({
+  import("@/sidebar/QuickConnectPanel").then((m) => ({
     default: m.QuickConnectPanel,
   })),
 );
 const ConnectionsPanel = lazy(() =>
-  import("@/features/classic-layout/sidebar/ConnectionsPanel").then((m) => ({
+  import("@/sidebar/ConnectionsPanel").then((m) => ({
     default: m.ConnectionsPanel,
   })),
 );

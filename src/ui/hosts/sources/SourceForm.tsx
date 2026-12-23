@@ -25,8 +25,8 @@ import {
   previewHostSource,
   saveHostSource,
 } from "@/api/host-sources-api";
-import { FolderPathPicker } from "@/features/classic-layout/sidebar/FolderPathPicker";
-import { HostParentPicker } from "@/features/classic-layout/sidebar/HostParentPicker";
+import { FolderPathPicker } from "@/hosts/FolderPathPicker";
+import { HostParentPicker } from "@/hosts/HostParentPicker";
 import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
 import { useCredentialOptions } from "@/hosts/editor/use-credential-options";
 import { useFolderOptions } from "@/hosts/editor/use-folder-options";

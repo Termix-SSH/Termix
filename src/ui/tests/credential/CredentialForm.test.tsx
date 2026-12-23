@@ -44,10 +44,10 @@ vi.mock("@/plugin-host/component-registry", () => ({
   },
   usePluginComponent: () => (slot.ready ? () => null : undefined),
 }));
-vi.mock("@/features/classic-layout/sidebar/use-host-policy", () => ({
+vi.mock("@/hosts/use-host-policy", () => ({
   useHostPolicy: () => ({}),
 }));
-vi.mock("@/features/classic-layout/sidebar/FolderPathPicker", () => ({
+vi.mock("@/hosts/FolderPathPicker", () => ({
   FolderPathPicker: () => null,
 }));
 vi.mock("@/credential/DeployKeyRow", () => ({

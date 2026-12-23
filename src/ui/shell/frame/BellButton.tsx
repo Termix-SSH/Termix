@@ -3,7 +3,7 @@ import { useTranslation } from "@/app-api";
 import { IconButton } from "@/components/button";
 import { BellIcon } from "@/components/icons";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
-import { RailBadge } from "@/features/classic-layout/sidebar/RailBadge";
+import { RailBadge } from "@/shell/frame/RailBadge";
 import type { RailItemDef } from "@/sidebar/rail-items";
 import { usePanels } from "../panel-registry";
 import { useShellController } from "../controller/ShellControllerProvider";

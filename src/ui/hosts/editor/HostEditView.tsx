@@ -26,8 +26,8 @@ import { TabStrip } from "@/components/tab-strip";
 import { HostDataItems } from "@/components/data-view/DataSlot";
 import { HostDefaultsContext } from "@/lib/host-defaults-context";
 import { useConfirm } from "@/components/surface/surface-scope";
-import { HostShareModal } from "@/features/classic-layout/sidebar/HostShareModal";
-import { useHostPolicy } from "@/features/classic-layout/sidebar/use-host-policy";
+import { HostShareModal } from "@/hosts/HostShareModal";
+import { useHostPolicy } from "@/hosts/use-host-policy";
 import {
   hostEditorToolbarItemsFor,
   useHostEditorToolbarItems,

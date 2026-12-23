@@ -8,7 +8,7 @@ import { docsUrl } from "@/lib/docs";
 import { APP_VERSION } from "@/lib/app-version";
 import { reportBetaFeedbackUrl } from "@/lib/issue-url";
 import { isPrerelease } from "@/lib/prerelease";
-import { openBugReport } from "@/features/classic-layout/report-bug";
+import { openBugReport } from "@/shell/report-bug";
 import { canOpenHostEditor } from "@/hosts/editor/host-permissions";
 import { useEffect, useMemo, useState, type ComponentType } from "react";
 import type { Host } from "@/types/ui-types";
@@ -29,7 +29,7 @@ import {
 import { useShellController } from "@/shell/controller/ShellControllerProvider";
 import { useTranslation } from "@/app-api";
 import { isElectron } from "@/lib/electron";
-import { pluginIcon } from "@/features/classic-layout/plugin-icon";
+import { pluginIcon } from "@/shell/plugin-icon";
 import { labelKeyOf } from "@/settings/places";
 import { pluginPageIds, searchItems, searchSettings } from "@/settings/search";
 import { usePermissions } from "@/hooks/use-permissions";

@@ -11,7 +11,7 @@ import {
   MANAGE_REQUEST_EVENT,
   takeManageRequest,
 } from "@/manage/manage-requests";
-import { useHostPolicy } from "@/features/classic-layout/sidebar/use-host-policy";
+import { useHostPolicy } from "@/hosts/use-host-policy";
 import { useShellController } from "@/shell/controller/ShellControllerProvider";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { useHostProtocols } from "@/sidebar/host-protocols";

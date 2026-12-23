@@ -72,7 +72,7 @@ vi.mock("@/hosts/editor/use-credential-options", () => ({
 vi.mock("@/hosts/editor/use-folder-options", () => ({
   useFolderOptions: () => ({ folderPaths: [], folderMeta: new Map() }),
 }));
-vi.mock("@/features/classic-layout/sidebar/FolderPathPicker", () => ({
+vi.mock("@/hosts/FolderPathPicker", () => ({
   FolderPathPicker: (props: {
     value: string;
     onChange: (value: string) => void;
@@ -84,7 +84,7 @@ vi.mock("@/features/classic-layout/sidebar/FolderPathPicker", () => ({
     />
   ),
 }));
-vi.mock("@/features/classic-layout/sidebar/HostParentPicker", () => ({
+vi.mock("@/hosts/HostParentPicker", () => ({
   HostParentPicker: (props: {
     value: string;
     onChange: (value: string) => void;

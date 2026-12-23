@@ -56,7 +56,7 @@ vi.mock("@/lib/ServerStatusContext", () => ({
 vi.mock("@/hooks/use-permissions", () => ({
   usePermissions: () => ({ has: () => true }),
 }));
-vi.mock("@/features/classic-layout/sidebar/use-host-policy", () => ({
+vi.mock("@/hosts/use-host-policy", () => ({
   useHostPolicy: () => ({ manualCreate: true }),
 }));
 vi.mock("@/main-axios", () => ({
@@ -81,10 +81,10 @@ vi.mock("@/shell/ActionSlot", () => ({
   ActionSlot: () => null,
   ComponentSlot: () => null,
 }));
-vi.mock("@/features/classic-layout/sidebar/tree/HostItem/HostItem", () => ({
+vi.mock("@/sidebar/tree/HostItem/HostItem", () => ({
   HostItem: () => <div>row menu</div>,
 }));
-vi.mock("@/features/classic-layout/sidebar/HostShareModal", () => ({
+vi.mock("@/hosts/HostShareModal", () => ({
   HostShareModal: (props: {
     host: Host | null;
     folder?: string;

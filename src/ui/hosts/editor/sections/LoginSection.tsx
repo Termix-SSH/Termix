@@ -23,7 +23,7 @@ import { isSecretManagerReference } from "@/lib/secret-reference";
 import { useSshAuthEditors } from "@/plugin-host/auth-registry";
 import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
 import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
-import { SshAuthProviderFields } from "@/features/classic-layout/sidebar/SshAuthProviderFields";
+import { SshAuthProviderFields } from "@/hosts/SshAuthProviderFields";
 import {
   adminCreateUserCredential,
   adminGetHostPassword,

@@ -9,12 +9,9 @@ import type {
   HostRowFields,
   HostSidebarPreferences,
 } from "@/types/host-sidebar-preferences";
-import {
-  HOST_PAGE_TAB,
-  hostToolsMode,
-} from "@/features/classic-layout/sidebar/tree/host-bar-actions";
-import { stripedRows } from "@/features/classic-layout/sidebar/striped-rows";
-import { useHostSidebarPreferences } from "@/features/classic-layout/sidebar/tree/hooks/useHostSidebarPreferences";
+import { HOST_PAGE_TAB, hostToolsMode } from "@/sidebar/tree/host-bar-actions";
+import { stripedRows } from "@/sidebar/striped-rows";
+import { useHostSidebarPreferences } from "@/sidebar/tree/hooks/useHostSidebarPreferences";
 import { Advanced, Block, PlaceBody, SettingRow } from "../parts";
 
 type Display = HostSidebarPreferences["display"];
