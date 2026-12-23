@@ -169,6 +169,13 @@
       "when": 1798013199191,
       "tag": "0088_round_chameleon",
       "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "6",
+      "when": 1798019783999,
+      "tag": "0089_thick_songbird",
+      "breakpoints": true
     }
   ]
 }

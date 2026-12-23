@@ -15,8 +15,11 @@ vi.mock("../../auth/auth-manager.js", () => ({
     }),
   },
 }));
+const repo = vi.hoisted(() => ({
+  updateForUser: vi.fn(async () => true),
+}));
 vi.mock("../../database/repositories/factory.js", () => ({
-  createCurrentOpenTabRepository: () => ({}),
+  createCurrentOpenTabRepository: () => repo,
 }));
 // The terminal runs in its own process, so its service answers with Promises.
 vi.mock("../../plugins/service-registry.js", () => ({
@@ -43,6 +46,7 @@ let base: string;
 
 beforeAll(async () => {
   const app = express();
+  app.use(express.json());
   app.use("/open-tabs", router);
   server = app.listen(0, "127.0.0.1");
   await new Promise((resolve) => server.once("listening", resolve));
@@ -70,5 +74,39 @@ describe("open tabs with a terminal in its own process", () => {
   it("uses the terminal's idle timeout", async () => {
     const res = await fetch(`${base}/session-timeout`);
     expect(await res.json()).toEqual({ minutes: 45 });
+  });
+});
+
+describe("updating a saved tab", () => {
+  const patch = (body: unknown) =>
+    fetch(`${base}/t1`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+
+  it("passes on only the known fields, with a short group name", async () => {
+    repo.updateForUser.mockClear();
+    const res = await patch({ label: "web", tabGroup: ` ${"g".repeat(60)} ` });
+    expect(res.status).toBe(200);
+    expect(repo.updateForUser).toHaveBeenCalledWith("u1", "t1", {
+      label: "web",
+      tabGroup: "g".repeat(40),
+    });
+  });
+
+  it("takes a tab out of its group with null", async () => {
+    repo.updateForUser.mockClear();
+    await patch({ tabGroup: null });
+    expect(repo.updateForUser).toHaveBeenCalledWith("u1", "t1", {
+      tabGroup: null,
+    });
+  });
+
+  it("refuses a field of the wrong type", async () => {
+    repo.updateForUser.mockClear();
+    expect((await patch({ tabOrder: "first" })).status).toBe(400);
+    expect((await patch({ hostId: "9" })).status).toBe(400);
+    expect(repo.updateForUser).not.toHaveBeenCalled();
   });
 });

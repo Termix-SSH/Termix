@@ -1001,6 +1001,8 @@ export const userOpenTabs = pgTable(
     label: text("label").notNull(),
     tabOrder: integer("tab_order").notNull().default(0),
     backendSessionId: text("backend_session_id"),
+    // The named group the tab was put in.
+    tabGroup: text("tab_group"),
     createdAt: text("created_at")
       .notNull()
       .default(sql`CURRENT_TIMESTAMP`),

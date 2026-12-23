@@ -10,9 +10,17 @@ const authManager = AuthManager.getInstance();
 const authenticateJWT = authManager.createAuthMiddleware();
 
 const DEFAULT_TAB_TTL_MINUTES = 30;
+const MAX_GROUP_LENGTH = 40;
+
+// Undefined leaves the saved group alone, anything empty takes the tab out.
+function groupName(value: unknown): string | null | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== "string") return null;
+  return value.trim().slice(0, MAX_GROUP_LENGTH) || null;
+}
 
 function tabUpdate(body: Record<string, unknown>) {
-  const { hostId, label, tabOrder, backendSessionId } = body;
+  const { hostId, label, tabOrder, backendSessionId, tabGroup } = body;
   const valid =
     (hostId === undefined || hostId === null || Number.isInteger(hostId)) &&
     (label === undefined || typeof label === "string") &&
@@ -26,6 +34,7 @@ function tabUpdate(body: Record<string, unknown>) {
     label: label as string | undefined,
     tabOrder: tabOrder as number | undefined,
     backendSessionId: backendSessionId as string | null | undefined,
+    tabGroup: groupName(tabGroup),
   };
 }
 
@@ -93,13 +102,17 @@ router.get("/", authenticateJWT, async (req: Request, res: Response) => {
  *               backendSessionId:
  *                 type: string
  *                 nullable: true
+ *               tabGroup:
+ *                 type: string
+ *                 nullable: true
+ *                 maxLength: 40
  *     responses:
  *       200:
  *         description: Tab upserted successfully.
  */
 router.post("/", authenticateJWT, async (req: Request, res: Response) => {
   const userId = (req as AuthenticatedRequest).userId;
-  const { id, tabType, hostId, label, tabOrder, backendSessionId } =
+  const { id, tabType, hostId, label, tabOrder, backendSessionId, tabGroup } =
     req.body as {
       id: string;
       tabType: string;
@@ -107,6 +120,7 @@ router.post("/", authenticateJWT, async (req: Request, res: Response) => {
       label: string;
       tabOrder: number;
       backendSessionId?: string | null;
+      tabGroup?: string | null;
     };
 
   if (!id || !tabType || !label) {
@@ -123,6 +137,7 @@ router.post("/", authenticateJWT, async (req: Request, res: Response) => {
       label,
       tabOrder,
       backendSessionId,
+      tabGroup: groupName(tabGroup),
     });
     return res.json({ success: true });
   } catch (e) {
@@ -167,6 +182,7 @@ router.put("/", authenticateJWT, async (req: Request, res: Response) => {
       label: string;
       tabOrder: number;
       backendSessionId?: string | null;
+      tabGroup?: string | null;
     }>;
   };
 
@@ -175,7 +191,10 @@ router.put("/", authenticateJWT, async (req: Request, res: Response) => {
   }
 
   try {
-    await createCurrentOpenTabRepository().replaceForUser(userId, tabs);
+    await createCurrentOpenTabRepository().replaceForUser(
+      userId,
+      tabs.map((tab) => ({ ...tab, tabGroup: groupName(tab.tabGroup) })),
+    );
     return res.json({ success: true });
   } catch (e) {
     databaseLogger.error("Failed to sync open tabs", e, {
@@ -216,6 +235,10 @@ router.put("/", authenticateJWT, async (req: Request, res: Response) => {
  *               backendSessionId:
  *                 type: string
  *                 nullable: true
+ *               tabGroup:
+ *                 type: string
+ *                 nullable: true
+ *                 maxLength: 40
  *     responses:
  *       200:
  *         description: Tab updated successfully.

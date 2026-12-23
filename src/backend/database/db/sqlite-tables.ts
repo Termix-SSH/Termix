@@ -550,6 +550,7 @@ export const CREATE_TABLES = `
         label TEXT NOT NULL,
         tab_order INTEGER NOT NULL DEFAULT 0,
         backend_session_id TEXT,
+        tab_group TEXT,
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
         updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,

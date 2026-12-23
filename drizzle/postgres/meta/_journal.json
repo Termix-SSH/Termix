@@ -169,6 +169,13 @@
       "when": 1798013199498,
       "tag": "0093_lethal_pixie",
       "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1798019784306,
+      "tag": "0094_rich_purple_man",
+      "breakpoints": true
     }
   ]
 }
