@@ -22,6 +22,13 @@ function read(): Record<string, string> {
   return names;
 }
 
+let report: ((hostId: string, os: string) => void) | null = null;
+
+/** Who hears of a name this browser had not seen for a host. */
+export function onNewHostOs(listener: (hostId: string, os: string) => void) {
+  report = listener;
+}
+
 export function rememberHostOs(hostId: number | string, os: unknown): void {
   if (typeof os !== "string") return;
   const name = os.trim().slice(0, 120);
@@ -34,6 +41,7 @@ export function rememberHostOs(hostId: number | string, os: unknown): void {
   names = next;
   saveLocalJson(KEY, next);
   listeners.emit();
+  report?.(id, name);
 }
 
 export function hostOs(hostId: number | string): string | null {

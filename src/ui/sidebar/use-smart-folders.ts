@@ -2,11 +2,18 @@ import { useEffect, useState } from "react";
 import {
   getHostUsage,
   getSmartFolders,
+  recordHostOsOnServer,
   type HostUsage,
 } from "@/api/smart-folders-api";
+import { onNewHostOs } from "@/hosts/host-os";
 import { hostsChanged, smartFoldersChanged } from "@/lib/change-events";
 import { SYNC_CHANGED_EVENT } from "@/lib/sync-events";
 import type { SmartFolder } from "@/types/smart-folders";
+
+// For the OS rule of smart folders, also on other devices.
+onNewHostOs((hostId, os) => {
+  void recordHostOsOnServer(Number(hostId), os).catch(() => {});
+});
 
 /** Sent when a tab for a host opens, so "last used" rules follow at once. */
 export const HOST_USED_EVENT = "termix:host-used";
