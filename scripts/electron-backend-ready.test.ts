@@ -62,6 +62,7 @@ function runBoot(env: Record<string, string>) {
       getCurrentSettingValue: () => null,
     },
     "./notify/admin-alerts.js": { startAdminAlerts: noop },
+    "./notify/disk-watch.js": { startDiskWatch: noop },
     "./plugins/sandbox/memory.js": { startMemoryWatch: noop },
     "./audit/audit-chain.js": { startAuditChainChecks: noop },
     "./auth/admin-holds.js": { startAdminHolds: noop },
