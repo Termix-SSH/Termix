@@ -29,6 +29,7 @@ const wanted =
   process.platform === "win32" && process.env.TERMIX_CHANGE_HOSTS === "windows";
 const first = passwordLogin("Old-Pass-1x-long");
 
+// Only .NET calls: started from PowerShell 7, modules of 5.1 don't load.
 const shell = (script: string) =>
   execFileSync("powershell.exe", ["-NoProfile", "-Command", script], {
     encoding: "utf8",
@@ -105,7 +106,7 @@ describe.runIf(wanted).each([
     const remote = await RemoteLogin.open(session.client, null);
     await remote.addKey(old, first);
     expect(await works(user, old)).toBe("yes");
-    const before = shell(`(Get-Acl '${file}').Sddl`);
+    const before = shell(`[IO.File]::GetAccessControl('${file}').Sddl`);
     await remote.addKey(next, old);
     await remote.addKey(next, old);
     expect(await works(user, next)).toBe("yes");
@@ -113,8 +114,8 @@ describe.runIf(wanted).each([
     expect(await remote.dropKey(old, next)).toBe(false);
     expect(await works(user, next)).toBe("yes");
     expect(await works(user, old)).toBe("refused");
-    expect(shell(`(Get-Acl '${file}').Sddl`)).toBe(before);
-    expect(shell(`Get-Content '${file}'`).trim()).toBe(
+    expect(shell(`[IO.File]::GetAccessControl('${file}').Sddl`)).toBe(before);
+    expect(shell(`[IO.File]::ReadAllText('${file}')`).trim()).toBe(
       `${next.publicKey} termix`,
     );
     await expect(remote.dropKey(next, keyLogin())).rejects.toMatchObject({
