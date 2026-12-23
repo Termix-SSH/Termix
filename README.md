@@ -98,6 +98,7 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - Logins read from 1Password, Bitwarden, KeePass, HashiCorp Vault, OpenBao, Infisical, AWS, Azure or Google Cloud when you connect
 - Sign in with a password, a passkey, SSO (OpenID Connect, SAML, GitHub, Google), LDAP or Active Directory, and two step codes, with rules for passwords, idle time and two-step login, password reset by email and a sign in history
 - An audit log you can filter, export and send to a SIEM
+- A list of trusted server keys with known_hosts import and export, and what each open SSH connection uses
 - Session recording for terminals, serial and remote desktops, with a searchable player and export to text, asciicast or video
 - Live session sharing by link or with a user, to watch or to control
 - Proxmox VE guests imported as hosts and kept in sync, with start, stop and console

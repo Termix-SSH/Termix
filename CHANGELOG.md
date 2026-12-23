@@ -83,6 +83,9 @@
 - Password reset codes go to the account's email address when SMTP is set up. Without it they stay in the server log. The reset says first when it has to delete saved data
 - Sign in history: time, address, device, method and failed tries, for yourself in Settings under Account and for admins on the user's page
 - The Docker image is rebuilt and published again under the same version when Debian, Node or nginx get security fixes
+- Known hosts, under Credentials and in Find anything, lists every saved server key with when it was first trusted and last changed, and forgets one or many so the next connection asks again
+- Import a known_hosts file, hashed names included, with a preview that never replaces a saved key without a tick, and export the saved keys in the same format
+- The connection menu in the bottom bar and the host Overview show the server version, key exchange, cipher, MAC, host key, login method and jump path of each open SSH connection, and say which algorithms are weak
 
 ### Changed
 
