@@ -251,15 +251,21 @@ export function useGuacFields(
     text,
     toggle,
     select,
-    size: () => (
+    size: (hint?: string) => (
       <>
         {text("width", "width", { type: "number", placeholder: "Auto" })}
-        {text("height", "height", { type: "number", placeholder: "Auto" })}
+        {text("height", "height", {
+          type: "number",
+          placeholder: "Auto",
+          hint,
+        })}
       </>
     ),
-    colorDepth: () =>
+    colorDepth: ({ eightBit = true } = {}) =>
       select("color-depth", "colorDepth", [
-        { value: "8", name: "color8" },
+        ...(eightBit || String(config["color-depth"]) === "8"
+          ? [{ value: "8", name: "color8" }]
+          : []),
         { value: "16", name: "color16" },
         { value: "24", name: "color24" },
         { value: "32", name: "color32" },

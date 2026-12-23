@@ -78,7 +78,8 @@ vi.mock("@/components/connection/ConnectionScreen", () => ({
     </button>
   ),
 }));
-vi.mock("@/features/remote-desktop/guacamole-api", () => ({
+vi.mock("@/features/remote-desktop/guacamole-api", async (original) => ({
+  ...(await original<object>()),
   getGuacdStatus: async () => ({
     enabled: true,
     guacd: { status: "connected" },

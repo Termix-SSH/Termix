@@ -273,6 +273,47 @@ describe("POST /connect-host/:hostId", () => {
     expect(settings?.["disable-copy"]).toBe(true);
   });
 
+  it("says what the page may do, and passes a VNC size on", async () => {
+    server = await start({
+      protocolTargets: { "7:rdp": target(), "7:vnc": target() },
+    });
+    const { settings } = server.mock.ctx;
+    await settings.setHost(7, "enableRdp", true);
+    await settings.setHost(7, "enableVnc", true);
+    await settings.setHost(7, "rdpSecurity", "rdp");
+    await settings.setHost(7, "guacamoleConfig", {
+      width: "1600",
+      height: "900",
+      "disable-copy": true,
+      "enable-drive": "true",
+      "enable-touch": true,
+      "server-layout": "de-de-qwertz",
+    });
+    const rdp = await server.request("POST", "/connect-host/7", {
+      protocol: "rdp",
+    });
+    expect(rdp.body.limits).toEqual({
+      copy: false,
+      download: true,
+      upload: true,
+      drive: true,
+    });
+    const rdpSettings = tokens.decryptToken(rdp.body.token)!.connection
+      .settings;
+    expect(rdpSettings.security).toBe("any");
+    expect(rdpSettings["server-layout"]).toBe("de-de-qwertz");
+    expect(rdpSettings).not.toHaveProperty("enable-touch");
+    expect(rdpSettings).not.toHaveProperty("fixed-size");
+
+    const vnc = await server.request("POST", "/connect-host/7", {
+      protocol: "vnc",
+    });
+    const vncSettings = tokens.decryptToken(vnc.body.token)!.connection
+      .settings;
+    expect(vncSettings["fixed-size"]).toBe("1600x900");
+    expect(vncSettings).not.toHaveProperty("server-layout");
+  });
+
   it("uses the prompted login when the host asks at connect time", async () => {
     server = await start({
       protocolTargets: { "7:rdp": target({ authType: "none", username: "" }) },

@@ -105,3 +105,22 @@ function legacyPaste(): string {
     return "";
   }
 }
+
+/**
+ * Copies a PNG picture. Browsers only do it on HTTPS and localhost, and have
+ * no fallback, so false means it can't be done here. The picture may still be
+ * on its way: Safari wants the copy to start inside the click.
+ */
+export async function copyImageToClipboard(
+  picture: Promise<Blob>,
+): Promise<boolean> {
+  if (!navigator.clipboard) return false;
+  try {
+    await navigator.clipboard.write([
+      new ClipboardItem({ "image/png": picture }),
+    ]);
+    return true;
+  } catch {
+    return false;
+  }
+}

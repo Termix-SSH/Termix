@@ -73,10 +73,6 @@ export function HostEditorTelnetTab({
               { value: "vt100", text: "VT100" },
               { value: "vt220", text: "VT220" },
             ])}
-            {guac.text("font-name", "fontName", {
-              placeholder: "monospace",
-              hint: "fontNameDesc",
-            })}
             <FormRow label={t("hosts.guac.fontSize")}>
               <Input
                 type="number"

@@ -26,6 +26,7 @@ function display(overrides: Partial<GuacamoleDisplayHandle> = {}) {
       setClipboard: vi.fn(),
       paste: vi.fn(),
       getFilesystem: () => null,
+      picture: () => null,
       uploadFile: async () => {},
       zoomIn: vi.fn(() => 1.25),
       zoomOut: vi.fn(() => 0.75),
@@ -61,6 +62,82 @@ describe("GuacamoleToolbar", () => {
     } finally {
       if (clipboard) Object.defineProperty(navigator, "clipboard", clipboard);
       else Reflect.deleteProperty(navigator, "clipboard");
+    }
+  });
+
+  it("saves or copies the picture, as far as the host allows", async () => {
+    const copied: unknown[] = [];
+    const png = new Blob(["png"], { type: "image/png" });
+    const canvas = {
+      toBlob: (done: (blob: Blob) => void) => done(png),
+    } as unknown as HTMLCanvasElement;
+    const ref = display({ picture: () => canvas });
+    vi.stubGlobal(
+      "ClipboardItem",
+      class {
+        constructor(readonly items: Record<string, Promise<Blob>>) {}
+      },
+    );
+    vi.stubGlobal("navigator", {
+      ...navigator,
+      userAgent: navigator.userAgent,
+      clipboard: { write: async (items: unknown[]) => copied.push(...items) },
+    });
+    const name = "remoteDesktop.toolbar.items.screenshot";
+    const save = "remoteDesktop.toolbar.screenshotSave";
+    const copy = "remoteDesktop.toolbar.screenshotCopy";
+    const limits = (download: boolean, copy: boolean) => (
+      <GuacamoleToolbar
+        displayRef={ref}
+        protocol="vnc"
+        limits={{ download, copy }}
+      />
+    );
+    try {
+      const view = render(limits(false, true));
+      fireEvent.keyDown(view.getByRole("button", { name }), { key: "Enter" });
+      expect(view.queryByText(save)).toBeNull();
+      fireEvent.click(view.getByText(copy));
+      await waitFor(() => expect(copied).toHaveLength(1));
+      expect(
+        await (copied[0] as { items: Record<string, Promise<Blob>> }).items[
+          "image/png"
+        ],
+      ).toBe(png);
+
+      view.rerender(limits(true, false));
+      fireEvent.keyDown(view.getByRole("button", { name }), { key: "Enter" });
+      expect(view.getByText(save)).toBeTruthy();
+      expect(view.queryByText(copy)).toBeNull();
+
+      view.rerender(limits(false, false));
+      expect(view.queryByRole("button", { name, hidden: true })).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("lists menu entries in the More menu itself on a phone", async () => {
+    const width = window.innerWidth;
+    window.innerWidth = 390;
+    // Every box as wide as the row, so nothing fits next to More.
+    const box = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockReturnValue(new DOMRect(0, 0, 100, 20));
+    try {
+      const view = render(
+        <GuacamoleToolbar displayRef={display()} protocol="vnc" />,
+      );
+      fireEvent.keyDown(
+        view.getByRole("button", { name: "remoteDesktop.toolbar.more" }),
+        { key: "Enter" },
+      );
+      expect(
+        await view.findByText("remoteDesktop.toolbar.screenshotSave"),
+      ).toBeTruthy();
+    } finally {
+      box.mockRestore();
+      window.innerWidth = width;
     }
   });
 

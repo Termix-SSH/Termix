@@ -76,9 +76,6 @@ export async function displaySocket(
           typeof config.ignoreCert === "boolean"
             ? config.ignoreCert
             : undefined,
-        guacamoleConfig: config.guacamoleConfig as Parameters<
-          typeof getGuacamoleToken
-        >[0]["guacamoleConfig"],
       },
       origin,
     );

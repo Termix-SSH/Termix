@@ -293,6 +293,12 @@ export class VncClient implements RemoteClient, Framebuffer {
 
   start(): void {
     this.readOnly = this.host.settings.bool("read-only");
+    // Asked for once the server says it can change its size.
+    const [width, height] = this.host.settings
+      .get("fixed-size")
+      .split("x")
+      .map(Number);
+    if (width > 0 && height > 0) this.pendingResize = { width, height };
     this.host.display.cursorDot();
     this.connect();
   }

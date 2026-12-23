@@ -35,6 +35,7 @@ import {
 } from "./host-settings.js";
 import { rustdeskSettings, typedRustdesk } from "./rustdesk-settings.js";
 import { withSessionChoices } from "./session-choices.js";
+import { currentSecurity, withoutRetired } from "./retired-options.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 import { wakeOnLan, type WakeStep } from "../wake-on-lan/waker.js";
 import { builtinSessionId } from "./engine/index.js";
@@ -80,9 +81,10 @@ function recordOnGuacd(
 /** guacd reads these settings as given; the editor stores "auto" for its default. */
 function cleanGuacConfig(
   raw: Record<string, unknown>,
+  protocol: RemoteProtocol,
 ): Record<string, unknown> {
   const config: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(raw)) {
+  for (const [key, value] of Object.entries(withoutRetired(raw, protocol))) {
     if (value !== "auto") config[key] = value;
   }
   // Includes guacd-hostname and guacd-port: a host's guacd address comes
@@ -95,7 +97,25 @@ function cleanGuacConfig(
     const dpi = parseInt(String(config.dpi), 10);
     config.dpi = Number.isFinite(dpi) && dpi > 0 ? dpi : undefined;
   }
+  if (isVnc(protocol)) {
+    // The browser always sends its own size, so a size picked for the host
+    // has to say that it is one.
+    const width = parseInt(String(config.width), 10);
+    const height = parseInt(String(config.height), 10);
+    if (width > 0 && height > 0) config["fixed-size"] = `${width}x${height}`;
+  }
   return config;
+}
+
+/** What the page may do with the session's content. The engine checks too. */
+function sessionLimits(config: Record<string, unknown>) {
+  const on = (key: string) => String(config[key]) === "true";
+  return {
+    copy: !on("disable-copy"),
+    download: !on("disable-download"),
+    upload: !on("disable-upload"),
+    drive: on("enable-drive"),
+  };
 }
 
 /** How long a client that can't ask again is kept waiting. */
@@ -179,7 +199,7 @@ export function registerConnectRoutes(
    *                 description: RustDesk only. The device's two factor code.
    *     responses:
    *       200:
-   *         description: The encrypted token.
+   *         description: The encrypted token, and limits (copy, download, upload, drive) that say what the session may do.
    *       400:
    *         description: Missing or invalid fields.
    *       403:
@@ -216,11 +236,14 @@ export function registerConnectRoutes(
           });
         }
         const options: Record<string, unknown> = {};
-        for (const [key, value] of Object.entries(raw)) {
+        for (const [key, value] of Object.entries(withoutRetired(raw, type))) {
           // A quick connect names a host, never where guacd is or what paths
           // it writes to: those would let any user aim guacd anywhere.
           if (isServerOwnedSetting(key)) continue;
           if (value !== "auto") options[key] = value;
+        }
+        if (typeof options.security === "string") {
+          options.security = currentSecurity(options.security);
         }
         const host = String(hostname);
         const rustdesk =
@@ -381,7 +404,11 @@ export function registerConnectRoutes(
             owner,
           );
         }
-        res.json({ token, recorded: !!recording });
+        res.json({
+          token,
+          recorded: !!recording,
+          limits: sessionLimits(options),
+        });
       } catch (error) {
         log.error("Failed to generate a connection token", {
           operation: "guac_token_error",
@@ -443,7 +470,7 @@ export function registerConnectRoutes(
    *                 description: The client asks again after a 202. Without it the request is held for a while when the host is being woken.
    *     responses:
    *       200:
-   *         description: The token and the id to look the session up by.
+   *         description: The token, the id to look the session up by, and limits (copy, download, upload, drive) that say what the session may do.
    *       202:
    *         description: The host was sent a wake packet and is not up yet. Ask again in a few seconds.
    *       400:
@@ -490,12 +517,15 @@ export function registerConnectRoutes(
         }
 
         // The display settings sit under whatever the host's guacd settings say.
-        let guacConfig = cleanGuacConfig({
-          ...(protocol === "rdp"
-            ? await readDisplayDefaults(ctx, userId, hostId)
-            : {}),
-          ...settings.guacamoleConfig,
-        });
+        let guacConfig = cleanGuacConfig(
+          {
+            ...(protocol === "rdp"
+              ? await readDisplayDefaults(ctx, userId, hostId)
+              : {}),
+            ...settings.guacamoleConfig,
+          },
+          protocol,
+        );
         guacConfig = withSessionChoices(guacConfig, protocol, body);
         let guacdOverrides = await guacdOverridesFor(
           ctx,
@@ -667,7 +697,7 @@ export function registerConnectRoutes(
             buildRdpSettings({
               port,
               domain,
-              security: settings.rdpSecurity || undefined,
+              security: currentSecurity(settings.rdpSecurity) || undefined,
               ignoreCert: settings.rdpIgnoreCert,
               guacConfig: withDriveSettings(guacConfig, userId),
               guacdOverrides,
@@ -733,6 +763,7 @@ export function registerConnectRoutes(
             ? null
             : builtinSessionId(termixConnectId),
           recorded: !!recording,
+          limits: sessionLimits(guacConfig),
           ...(wake.problem ? { wakeProblem: wake.problem } : {}),
         });
       } catch (error) {

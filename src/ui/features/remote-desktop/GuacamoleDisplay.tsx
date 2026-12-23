@@ -320,6 +320,10 @@ export const GuacamoleDisplay = forwardRef<
       clipboardSyncRef.current.note(data);
     },
     getFilesystem: () => filesystemRef.current,
+    picture: () =>
+      isReady && !hasError
+        ? (clientRef.current?.getDisplay().flatten() ?? null)
+        : null,
     uploadFile: (file: File) => {
       const client = clientRef.current;
       if (!client) return Promise.reject(new Error("RDP session is not ready"));

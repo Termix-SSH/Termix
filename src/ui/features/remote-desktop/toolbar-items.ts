@@ -2,6 +2,7 @@ import { useMemo, type ComponentType } from "react";
 import {
   ArrowUpIcon,
   CommandPaletteIcon,
+  DeviceCameraIcon,
   DeviceDesktopIcon,
   DeviceMobileIcon,
   DotFillIcon,
@@ -162,6 +163,14 @@ const BUILTIN_ITEMS: ToolbarItemInfo[] = [
     titleKey: "remoteDesktop.toolbar.items.paste",
     icon: PasteIcon,
     protocols: DESKTOP,
+    source: { kind: "builtin" },
+  },
+  {
+    id: "screenshot",
+    titleKey: "remoteDesktop.toolbar.items.screenshot",
+    icon: DeviceCameraIcon,
+    hintKey: "remoteDesktop.toolbar.hints.screenshot",
+    protocols: ["rdp", "vnc", "ard", "telnet", "rustdesk"],
     source: { kind: "builtin" },
   },
   {

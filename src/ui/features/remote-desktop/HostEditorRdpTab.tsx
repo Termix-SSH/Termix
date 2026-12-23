@@ -86,19 +86,20 @@ export function HostEditorRdpTab({
           <SectionCard title={t("hosts.guac.connectionSettings")} icon={null}>
             <FormRow label={t("hosts.guac.securityMode")}>
               <Select
-                value={form.security ?? "any"}
+                value={form.security || "any"}
                 onChange={(e) => setField("security", e.target.value)}
               >
                 <option value="any">{t("hosts.guac.options.any")}</option>
                 <option value="nla">NLA</option>
-                <option value="nla-ext">
-                  {t("hosts.guac.options.nlaExtended")}
-                </option>
                 <option value="tls">TLS</option>
                 <option value="vmconnect">VMConnect</option>
-                <option value="rdp">RDP</option>
               </Select>
             </FormRow>
+            {form.security === "vmconnect" &&
+              guac.text("preconnection-blob", "vmId", {
+                placeholder: "b3ccf0c1-3f2c-4a57-9d5c-6e0f5a0f1c2d",
+                hint: "vmIdDesc",
+              })}
             <SettingRow
               label={t("hosts.guac.ignoreCertificate")}
               description={t("hosts.guac.ignoreCertificateDesc")}
@@ -119,7 +120,7 @@ export function HostEditorRdpTab({
           </SectionCard>
 
           <SectionCard title={t("hosts.guac.displaySettings")} icon={null}>
-            {guac.colorDepth()}
+            {guac.colorDepth({ eightBit: false })}
             {guac.size()}
             <SettingRow
               label={t("settings.host.rdpAutoResize.label")}
@@ -137,7 +138,6 @@ export function HostEditorRdpTab({
 
           <SectionCard title={t("hosts.guac.audioSettings")} icon={null}>
             {guac.toggle("disable-audio", "disableAudio")}
-            {guac.toggle("enable-audio-input", "enableAudioInput")}
           </SectionCard>
 
           <SectionCard title={t("hosts.guac.rdpPerformance")} icon={null}>
@@ -147,13 +147,6 @@ export function HostEditorRdpTab({
             {guac.toggle("enable-full-window-drag", "fullWindowDrag")}
             {guac.toggle("enable-desktop-composition", "desktopComposition")}
             {guac.toggle("enable-menu-animations", "menuAnimations")}
-            {guac.toggle("disable-bitmap-caching", "disableBitmapCaching")}
-            {guac.toggle(
-              "disable-offscreen-caching",
-              "disableOffscreenCaching",
-            )}
-            {guac.toggle("disable-glyph-caching", "disableGlyphCaching")}
-            {guac.toggle("enable-gfx", "enableGfx", true)}
           </SectionCard>
 
           <SectionCard title={t("hosts.guac.deviceRedirection")} icon={null}>
@@ -164,7 +157,6 @@ export function HostEditorRdpTab({
             })}
             {guac.toggle("disable-download", "disableDownload")}
             {guac.toggle("disable-upload", "disableUpload")}
-            {guac.toggle("enable-touch", "enableTouch")}
           </SectionCard>
 
           <SectionCard title={t("hosts.guac.session")} icon={null}>

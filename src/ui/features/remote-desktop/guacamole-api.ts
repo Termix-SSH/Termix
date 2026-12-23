@@ -3,7 +3,6 @@ import { isElectron } from "@/lib/electron";
 import { resolveRemoteHostId } from "@/lib/remote-server-api";
 import { type ConnectionOrigin } from "@/lib/connection-origin";
 import { recordingRefusal } from "@/features/session-recording/live";
-import type { GuacamoleConfig } from "./guacamole-config";
 import { type Protocol } from "./host-remote";
 import { anyErrorMessage } from "@/lib/error-message";
 
@@ -92,8 +91,27 @@ interface GuacamoleTokenRequest {
   domain?: string;
   security?: string;
   ignoreCert?: boolean;
-  guacamoleConfig?: GuacamoleConfig;
   rustdesk?: RustdeskRequest;
+}
+
+/** What the page may do with the session's content. */
+export interface SessionLimits {
+  copy: boolean;
+  download: boolean;
+  upload: boolean;
+  /** The RDP drive is on. */
+  drive: boolean;
+}
+
+/** The host's own limits, for a server that does not say. */
+export function hostLimits(config: Record<string, unknown>): SessionLimits {
+  const on = (key: string) => String(config[key]) === "true";
+  return {
+    copy: !on("disable-copy"),
+    download: !on("disable-download"),
+    upload: !on("disable-upload"),
+    drive: on("enable-drive"),
+  };
 }
 
 interface GuacamoleTokenResponse {
@@ -104,89 +122,19 @@ interface GuacamoleTokenResponse {
   recorded?: boolean;
   /** Not up yet: ask again. There is no token. */
   waking?: boolean;
+  /** Missing on servers before 27.1. */
+  limits?: SessionLimits;
   /** Why a host with Wake before connecting could not be woken. */
   wakeProblem?: string;
 }
 
 const WAKE_POLL_MS = 3_000;
 
-function toGuacamoleParams(
-  config: GuacamoleTokenRequest["guacamoleConfig"],
-): Record<string, unknown> {
-  if (!config) return {};
-
-  const params: Record<string, unknown> = {};
-
-  const mappings: Record<string, string> = {
-    colorDepth: "color-depth",
-    resizeMethod: "resize-method",
-    forceLossless: "force-lossless",
-    disableAudio: "disable-audio",
-    enableAudioInput: "enable-audio-input",
-    enableWallpaper: "enable-wallpaper",
-    enableTheming: "enable-theming",
-    enableFontSmoothing: "enable-font-smoothing",
-    enableFullWindowDrag: "enable-full-window-drag",
-    enableDesktopComposition: "enable-desktop-composition",
-    enableMenuAnimations: "enable-menu-animations",
-    disableBitmapCaching: "disable-bitmap-caching",
-    disableOffscreenCaching: "disable-offscreen-caching",
-    disableGlyphCaching: "disable-glyph-caching",
-    disableGfx: "disable-gfx",
-    enablePrinting: "enable-printing",
-    printerName: "printer-name",
-    enableDrive: "enable-drive",
-    driveName: "drive-name",
-    drivePath: "drive-path",
-    createDrivePath: "create-drive-path",
-    disableDownload: "disable-download",
-    disableUpload: "disable-upload",
-    enableTouch: "enable-touch",
-    clientName: "client-name",
-    initialProgram: "initial-program",
-    serverLayout: "server-layout",
-    gatewayHostname: "gateway-hostname",
-    gatewayPort: "gateway-port",
-    gatewayUsername: "gateway-username",
-    gatewayPassword: "gateway-password",
-    gatewayDomain: "gateway-domain",
-    remoteApp: "remote-app",
-    remoteAppDir: "remote-app-dir",
-    remoteAppArgs: "remote-app-args",
-    normalizeClipboard: "normalize-clipboard",
-    disableCopy: "disable-copy",
-    disablePaste: "disable-paste",
-    swapRedBlue: "swap-red-blue",
-    readOnly: "read-only",
-    recordingPath: "recording-path",
-    recordingName: "recording-name",
-    createRecordingPath: "create-recording-path",
-    recordingExcludeOutput: "recording-exclude-output",
-    recordingExcludeMouse: "recording-exclude-mouse",
-    recordingIncludeKeys: "recording-include-keys",
-  };
-
-  for (const [key, value] of Object.entries(config)) {
-    if (value !== undefined && value !== null && value !== "") {
-      const paramName = mappings[key] || key;
-      if (typeof value === "boolean") {
-        params[paramName] = value ? "true" : "false";
-      } else {
-        params[paramName] = value;
-      }
-    }
-  }
-
-  return params;
-}
-
 export async function getGuacamoleToken(
   request: GuacamoleTokenRequest,
   origin: ConnectionOrigin,
 ): Promise<GuacamoleTokenResponse> {
   try {
-    const guacParams = toGuacamoleParams(request.guacamoleConfig);
-
     const response = await guacamoleApi(origin).post<GuacamoleTokenResponse>(
       "/token",
       {
@@ -200,7 +148,6 @@ export async function getGuacamoleToken(
         domain: request.domain,
         security: request.security,
         "ignore-cert": request.ignoreCert,
-        ...guacParams,
         ...rustdeskParams(request.rustdesk),
       },
     );
@@ -340,6 +287,14 @@ export async function nativeRdpAvailable(): Promise<boolean> {
   }
 }
 
+interface NativeRdpResult {
+  success: boolean;
+  error?: string;
+  signInAs?: string;
+  /** It needed a .rdp file, so Windows warns about it. */
+  file?: boolean;
+}
+
 /** Always the embedded backend: it is the one that can reach Electron. */
 export async function openNativeRdp(request: {
   /** Lets the backend say no when the host has to be recorded. */
@@ -348,12 +303,13 @@ export async function openNativeRdp(request: {
   port?: number;
   username?: string;
   domain?: string;
-}): Promise<{ success: boolean; error?: string }> {
+  settings?: Record<string, unknown>;
+}): Promise<NativeRdpResult> {
   try {
-    const response = await guacamoleApi("local").post<{
-      success: boolean;
-      error?: string;
-    }>("/native-rdp", request);
+    const response = await guacamoleApi("local").post<NativeRdpResult>(
+      "/native-rdp",
+      request,
+    );
     return response.data;
   } catch (error) {
     const failure = apiError(error, "open the native client");

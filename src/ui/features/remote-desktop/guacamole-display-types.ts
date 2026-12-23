@@ -13,6 +13,8 @@ export interface GuacamoleDisplayHandle {
   setClipboard: (data: string) => void;
   paste: (text: string) => void;
   getFilesystem: () => Guacamole.Object | null;
+  /** The current picture at the session's own size, without the pointer. */
+  picture: () => HTMLCanvasElement | null;
   uploadFile: (file: File) => Promise<void>;
   zoomIn: () => number;
   zoomOut: () => number;

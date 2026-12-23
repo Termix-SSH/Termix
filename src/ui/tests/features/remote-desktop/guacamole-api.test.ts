@@ -21,6 +21,7 @@ vi.mock("@/lib/remote-server-api", () => ({
 import {
   setRemoteDesktopApp,
   getGuacdStatus,
+  hostLimits,
   getGuacamoleConnectionId,
   getGuacamoleTokenFromHost,
   openNativeRdp,
@@ -344,5 +345,23 @@ describe("a host that is being woken", () => {
     await vi.advanceTimersByTimeAsync(3_000);
     await token;
     expect(authApiMock.post).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("what a session may do", () => {
+  it("is read from the host until the server answers", () => {
+    expect(hostLimits({})).toEqual({
+      copy: true,
+      download: true,
+      upload: true,
+      drive: false,
+    });
+    expect(
+      hostLimits({
+        "disable-copy": true,
+        "disable-download": "true",
+        "enable-drive": "true",
+      }),
+    ).toEqual({ copy: false, download: false, upload: true, drive: true });
   });
 });

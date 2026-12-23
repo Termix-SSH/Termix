@@ -90,6 +90,9 @@
 - Settings under Security can limit the whole server, or only admin accounts, to a list of addresses. It warns before a list that would lock you out, and ALLOWED_ADDRESSES_OFF=true or `termix-recover allow-all-addresses` lets you back in
 - OpenID Connect and SAML providers have a group roles field in their form. OIDC_ROLE_MAP still wins and shows there as locked
 - The audit log records who showed, copied or exported a saved password or key, for which host or credential, never the value
+- A Screenshot button in RDP, VNC, Telnet and RustDesk sessions saves the picture as PNG or copies it, at the session's full size. Turning off downloads or copying for a host turns off that part too
+- RDP hosts on VMConnect have a VM id field in the host form
+- A remote desktop session that needs too much memory is closed with a message, and other sessions keep running
 
 ### Changed
 
@@ -320,6 +323,8 @@
 - New passwords need 8 characters instead of 6, or what the admin sets. Passwords people already have keep working
 - Passwords are stored with argon2id. Older ones move over by themselves at the next sign in
 - Changing your email address asks for your password, since reset codes go there
+- Open in Windows Remote Desktop starts it directly, so Windows no longer warns about an unknown publisher. Only hosts with a gateway, RemoteApp, initial program or load balance info still use a .rdp file
+- The RDP, VNC and Telnet options in the host form are only the ones that do something. Microphone, touch, caching, GFX, font name and old security modes are gone, and hosts that have them saved connect as before
 
 ### Fixed
 
@@ -392,6 +397,8 @@
 - Copying files between hosts signs in with the username you picked when a host asks for one
 - The Homepage activity and feed widgets show times in your language, and new activity no longer reads as just now for hours
 - Audit lines written by built-in tools show the username instead of the user id
+- Width and height of a VNC host set the screen size on servers that can change it
+- RDP hosts set to 8-bit color connect, in 16-bit
 
 ### Removed
 

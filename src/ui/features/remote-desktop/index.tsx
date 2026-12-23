@@ -432,6 +432,31 @@ function withSuspense(
   };
 }
 
+/** What mstsc can use of a host. The gateway's password is not for it. */
+const NATIVE_RDP_SETTINGS = [
+  "console",
+  "width",
+  "height",
+  "gateway-hostname",
+  "gateway-port",
+  "remote-app",
+  "remote-app-args",
+  "initial-program",
+  "client-dir",
+  "load-balance-info",
+];
+
+function nativeRdpSettings({
+  guacamoleConfig,
+}: ReturnType<typeof hostRemoteOptions>): Record<string, unknown> {
+  return Object.fromEntries(
+    NATIVE_RDP_SETTINGS.filter((key) => key in guacamoleConfig).map((key) => [
+      key,
+      guacamoleConfig[key],
+    ]),
+  );
+}
+
 function registerNativeRdp(app: TermixApp): void {
   let disposed = false;
   app.onDispose(() => {
@@ -454,10 +479,18 @@ function registerNativeRdp(app: TermixApp): void {
           port: hostRemoteOptions(record).rdpPort,
           username: record.protocolAuth?.rdp?.username ?? undefined,
           domain: rdpDomain(record),
+          settings: nativeRdpSettings(hostRemoteOptions(record)),
         })
           .then((result) => {
-            if (result.success) toast.success(app.t("hosts.nativeRdpOpened"));
-            else toast.error(result.error || app.t("hosts.nativeRdpFailed"));
+            if (result.success) {
+              toast.success(app.t("hosts.nativeRdpOpened"), {
+                description: result.signInAs
+                  ? app.t("hosts.nativeRdpSignInAs", { user: result.signInAs })
+                  : result.file
+                    ? app.t("hosts.nativeRdpWarning")
+                    : undefined,
+              });
+            } else toast.error(result.error || app.t("hosts.nativeRdpFailed"));
           })
           .catch(() => toast.error(app.t("hosts.nativeRdpFailed")));
       },

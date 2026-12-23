@@ -15,6 +15,8 @@ import {
 } from "./GuacamoleDisplay.tsx";
 import {
   getGuacamoleTokenFromHost,
+  hostLimits,
+  type SessionLimits,
   getGuacdStatus,
   remoteByDefault,
   type SessionChoices,
@@ -38,7 +40,6 @@ import {
   resolveConnectionOrigin,
   type ConnectionOrigin,
 } from "@/lib/connection-origin";
-import type { GuacamoleConfig } from "./guacamole-config";
 import {
   PLUGIN_ID,
   hostRemoteOptions,
@@ -46,6 +47,7 @@ import {
   protocolLabel,
   rdpDomain,
   type RemoteHostLogin,
+  type GuacamoleConfig,
 } from "./host-remote";
 import { anyErrorMessage } from "@/lib/error-message";
 import { GuacamoleToolbar } from "./GuacamoleToolbar.tsx";
@@ -314,8 +316,10 @@ const GuacamoleAppInner = React.forwardRef<
   const [pendingUploads, setPendingUploads] = useState<File[]>([]);
 
   const guacConfig = hostConfig.guacamoleConfig ?? {};
-  const allowUpload = guacConfig.disableUpload !== true;
-  const allowDownload = guacConfig.disableDownload !== true;
+  const [sessionLimits, setSessionLimits] = useState<SessionLimits | null>(
+    null,
+  );
+  const limits = sessionLimits ?? hostLimits(guacConfig);
 
   // Prefer the browsable filesystem's current directory. guacd may expose the
   // RDP drive only through the connection-level file stream, in which case the
@@ -353,12 +357,12 @@ const GuacamoleAppInner = React.forwardRef<
   const handleDropUnavailable = useCallback(() => {
     toast.error(
       t(
-        allowUpload
+        limits.upload
           ? "remoteDesktop.files.driveUnavailable"
           : "remoteDesktop.files.uploadDisabled",
       ),
     );
-  }, [allowUpload, t]);
+  }, [limits.upload, t]);
 
   const resolvedProtocolForConnect: Protocol =
     protocol ?? hostConfig.connectionType ?? "rdp";
@@ -523,7 +527,6 @@ const GuacamoleAppInner = React.forwardRef<
               viewOnly: hostConfig.viewOnly,
               domain: hostConfig.domain,
               ignoreCert: true,
-              guacamoleConfig: hostConfig.guacamoleConfig,
               rustdesk,
             },
             resolvedOrigin,
@@ -554,6 +557,7 @@ const GuacamoleAppInner = React.forwardRef<
           : null,
       );
       setRecording(recordingFromToken(result));
+      setSessionLimits(result.limits ?? null);
       setToken({ value: result.token, origin: resolvedOrigin });
       if (hostId !== 0) {
         logActivity(resolvedProtocolForConnect, hostId, hostName).catch(
@@ -833,6 +837,8 @@ const GuacamoleAppInner = React.forwardRef<
           onToggleFileBrowser={() => setFileBrowserOpen((open) => !open)}
           viewOnly={viewOnly}
           recordingState={recording}
+          host={hostName}
+          limits={limits}
           onToggleViewOnly={
             viewOnlySupported
               ? () => displayRef.current?.setViewOnly(!viewOnly)
@@ -942,8 +948,8 @@ const GuacamoleAppInner = React.forwardRef<
             isVisible={isVisible}
             touchMode={touchMode}
             allowUpload={canUploadToRdpDrive(
-              allowUpload,
-              guacConfig.enableDrive === true,
+              limits.upload,
+              limits.drive,
               filesystem !== null,
             )}
             onConnect={() => {
@@ -1005,8 +1011,8 @@ const GuacamoleAppInner = React.forwardRef<
         {filesystem && fileBrowserOpen && (
           <GuacamoleFileBrowser
             filesystem={filesystem}
-            allowUpload={allowUpload}
-            allowDownload={allowDownload}
+            allowUpload={limits.upload}
+            allowDownload={limits.download}
             pendingUploads={pendingUploads}
             onPendingUploadsHandled={() => setPendingUploads([])}
             onClose={() => setFileBrowserOpen(false)}

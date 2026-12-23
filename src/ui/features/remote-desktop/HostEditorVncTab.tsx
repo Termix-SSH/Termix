@@ -74,13 +74,8 @@ export function HostEditorVncTab({
         <>
           <SectionCard title={t("hosts.guac.displaySettings")} icon={null}>
             {guac.colorDepth()}
-            {guac.size()}
-            {guac.resizeMethod()}
+            {guac.size("vncSizeDesc")}
             {guac.toggle("force-lossless", "forceLossless")}
-          </SectionCard>
-
-          <SectionCard title={t("hosts.guac.audioSettings")} icon={null}>
-            {guac.toggle("disable-audio", "disableAudio")}
           </SectionCard>
 
           <SectionCard title={t(`hosts.guac.${variant}Settings`)} icon={null}>
@@ -88,7 +83,6 @@ export function HostEditorVncTab({
               { value: "local", name: "local" },
               { value: "remote", name: "remote" },
             ])}
-            {guac.serverLayout()}
             {guac.toggle("swap-red-blue", "swapRedBlue")}
             {guac.toggle("read-only", "readOnly")}
           </SectionCard>

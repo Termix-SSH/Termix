@@ -103,6 +103,9 @@ const SETTING_FOR_FIELD: Partial<Record<keyof RemoteDesktopForm, string>> = {
   toolbarButtons: "toolbarButtons",
 };
 
+/** Choices older hosts were saved with, and what they became. */
+const OLD_SECURITY: Record<string, string> = { rdp: "any", "nla-ext": "nla" };
+
 type LoginPart = "authType" | "credentialId" | "username" | "password";
 
 /** Tab field name to the protocol login it edits. */
@@ -218,7 +221,7 @@ export function remoteDesktopForm(props: HostEditorSectionProps): {
     moonlightBitrate: options.moonlightBitrate,
     moonlightFps: options.moonlightFps,
     moonlightTransport: options.moonlightTransport,
-    security: options.rdpSecurity,
+    security: OLD_SECURITY[options.rdpSecurity] ?? options.rdpSecurity,
     ignoreCert: options.rdpIgnoreCert,
     guacamoleConfig: options.guacamoleConfig as Record<string, any>,
     enableToolbar: options.enableToolbar,

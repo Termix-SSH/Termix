@@ -1,5 +1,6 @@
 import type { FeatureContext } from "../types.js";
 import { asPort, parseObject, asBool } from "../../utils/values.js";
+import { currentSecurity, withoutRetired } from "./retired-options.js";
 
 export type RemoteProtocol = "rdp" | "vnc" | "ard" | "telnet" | "rustdesk";
 
@@ -170,15 +171,17 @@ export function normalizeImportedHost(
   }
 
   const security = pick("rdpSecurity", "security");
-  if (typeof security === "string" && security) out.rdpSecurity = security;
+  if (typeof security === "string" && security) {
+    out.rdpSecurity = currentSecurity(security);
+  }
   const reconnect = asBool(pick("rdpAutoReconnect"));
   if (reconnect !== undefined) out.rdpAutoReconnect = reconnect;
   const autoResize = asBool(pick("rdpAutoResize"));
   if (autoResize !== undefined) out.rdpAutoResize = autoResize;
   const ignoreCert = asBool(pick("rdpIgnoreCert", "ignoreCert"));
   if (ignoreCert !== undefined) out.rdpIgnoreCert = ignoreCert;
-  const config = parseObject(pick("guacamoleConfig"));
-  if (config && Object.keys(config).length > 0) out.guacamoleConfig = config;
+  const config = withoutRetired(parseObject(pick("guacamoleConfig")) ?? {});
+  if (Object.keys(config).length > 0) out.guacamoleConfig = config;
   for (const key of [
     "rustdeskId",
     "rustdeskIdServer",

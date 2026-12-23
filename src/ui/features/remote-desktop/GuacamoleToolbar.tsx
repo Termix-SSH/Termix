@@ -32,7 +32,8 @@ import {
 } from "@/components/dropdown-menu";
 import { ActionRow } from "@/components/pane";
 import { useConfirm } from "@/components/surface/surface-scope";
-import { readFromClipboard } from "@/lib/clipboard";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { copyImageToClipboard, readFromClipboard } from "@/lib/clipboard";
 import { toast } from "sonner";
 import type { SessionRecording } from "@/types/session-recording/live";
 import { signOutOfWindows, useSessionRecording } from "./session-actions.ts";
@@ -41,7 +42,8 @@ import type {
   GuacamoleDisplayHandle,
   GuacamoleTouchMode,
 } from "./GuacamoleDisplay.tsx";
-import type { SessionChoices } from "./guacamole-api.ts";
+import type { SessionChoices, SessionLimits } from "./guacamole-api.ts";
+import { pictureBlob, savePicture } from "./screenshot.ts";
 import {
   detectRuntimeMetaKeyFamily,
   metaKeyLabels,
@@ -98,7 +100,13 @@ interface GuacamoleToolbarProps {
   slotContext?: RemoteDesktopToolbarContext;
   /** What the session itself says about its recording. */
   recordingState?: SessionRecording | null;
+  /** Names a saved screenshot. */
+  host?: string;
+  /** A screenshot is a copy or a download, so it follows those limits. */
+  limits?: Pick<SessionLimits, "copy" | "download">;
 }
+
+const NO_LIMITS = { copy: true, download: true };
 
 /** What a "remote-desktop.toolbar" action is invoked with. */
 interface RemoteDesktopToolbarContext {
@@ -179,6 +187,8 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
   onShare,
   slotContext,
   recordingState,
+  host = "",
+  limits = NO_LIMITS,
 }) => {
   const { t } = useTranslation();
   const meta = metaKeyLabels(
@@ -203,6 +213,7 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
     if (item.id === "monitors") return monitors.length > 1;
     if (item.id === "viewOnly") return !!onToggleViewOnly;
     if (item.id === "paste") return !viewOnly;
+    if (item.id === "screenshot") return limits.copy || limits.download;
     if (item.id === "record") return recording.available;
     if (item.id === SHARE_ITEM) return !!onShare;
     if (item.id === "touchMode")
@@ -227,6 +238,8 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
       onTouchModeChange,
       recording.available,
       onShare,
+      limits.copy,
+      limits.download,
     ],
   );
 
@@ -277,6 +290,32 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
     })();
   };
 
+  const saveScreenshot = async () => {
+    const picture = displayRef.current?.picture();
+    if (!picture) return;
+    try {
+      await savePicture(picture, host);
+    } catch {
+      toast.error(t("remoteDesktop.toolbar.screenshotFailed"));
+    }
+  };
+
+  const copyScreenshot = async () => {
+    const picture = displayRef.current?.picture();
+    if (!picture) return;
+    if (await copyImageToClipboard(pictureBlob(picture))) {
+      toast.success(t("remoteDesktop.toolbar.screenshotCopied"));
+      return;
+    }
+    toast.error(
+      t(
+        window.isSecureContext
+          ? "remoteDesktop.toolbar.screenshotFailed"
+          : "remoteDesktop.toolbar.screenshotNeedsHttps",
+      ),
+    );
+  };
+
   const combo =
     (...keys: number[]) =>
     () =>
@@ -318,6 +357,29 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
         });
       case "paste":
         return one({ run: paste });
+      case "screenshot":
+        return one({
+          children: [
+            ...(limits.download
+              ? [
+                  {
+                    key: "screenshotSave",
+                    label: t("remoteDesktop.toolbar.screenshotSave"),
+                    run: () => void saveScreenshot(),
+                  },
+                ]
+              : []),
+            ...(limits.copy
+              ? [
+                  {
+                    key: "screenshotCopy",
+                    label: t("remoteDesktop.toolbar.screenshotCopy"),
+                    run: () => void copyScreenshot(),
+                  },
+                ]
+              : []),
+          ],
+        });
       case "logoff":
         return one({ run: () => void signOut() });
       case "record":
@@ -459,13 +521,26 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
     }
   };
 
+  const phone = useIsMobile();
   const menuSide = floating || settings.position === "top" ? "bottom" : "top";
 
   const menuItem = (entry: Entry): React.ReactNode => {
+    if (entry.children && phone) {
+      // The menu fills a phone, so a submenu would open off the screen.
+      return (
+        <React.Fragment key={entry.key}>
+          <DropdownMenuLabel>{entry.label}</DropdownMenuLabel>
+          {entry.children.map(menuItem)}
+        </React.Fragment>
+      );
+    }
     if (entry.children) {
       return (
         <DropdownMenuSub key={entry.key}>
-          <DropdownMenuSubTrigger>{entry.label}</DropdownMenuSubTrigger>
+          <DropdownMenuSubTrigger>
+            {entry.icon && <entry.icon />}
+            {entry.label}
+          </DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
             {entry.children.map(menuItem)}
           </DropdownMenuSubContent>

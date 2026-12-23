@@ -45,6 +45,7 @@ export {
   DashIcon,
   DashboardIcon,
   DatabaseIcon,
+  DeviceCameraIcon,
   DeviceCameraVideoIcon,
   DeviceDesktopIcon,
   DeviceMobileIcon,

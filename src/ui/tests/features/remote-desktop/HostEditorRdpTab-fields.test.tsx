@@ -97,11 +97,26 @@ describe("HostEditorRdpTab fields", () => {
     ])
       expect(keys.has(key), key).toBe(true);
     expect([...keys].filter((key) => key.startsWith("wol-"))).toEqual([]);
+    for (const gone of ["enable-touch", "enable-gfx", "enable-audio-input"])
+      expect(keys.has(gone), gone).toBe(false);
     expect(latest.rdpPort).toBe(5);
     expect(latest.rdpUser).toBe("x");
     expect(latest.domain).toBe("x");
     expect(fields).toHaveBeenCalledWith("ignoreCert", true);
     expect(fields).toHaveBeenCalledWith("rdpAutoResize", true);
+  });
+
+  it("asks for the VM only with VMConnect", () => {
+    render(<Harness />);
+    expect(screen.queryByText("hosts.guac.vmId")).toBeNull();
+    fireEvent.change(
+      screen.getAllByRole("combobox")[0].ownerDocument.querySelector("select")!,
+      {
+        target: { value: "vmconnect" },
+      },
+    );
+    expect(latest.security).toBe("vmconnect");
+    expect(screen.getByText("hosts.guac.vmId")).toBeTruthy();
   });
 
   it("keeps a saved password until a new one is typed", () => {
