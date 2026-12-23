@@ -1,5 +1,6 @@
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import express, { type Request, type Response } from "express";
+import { auditSecretReveal } from "../../audit/secret-reveal.js";
 import { authLogger } from "../../logging/logger.js";
 import { registerCredentialBulkRoutes } from "./credential-bulk-routes.js";
 import { registerCredentialKeyRoutes } from "./credential-key-routes.js";
@@ -198,6 +199,14 @@ router.get(
         output.keyPassword = credential.keyPassword;
       }
 
+      await auditSecretReveal(req, {
+        resourceType: "credential",
+        resourceId: id,
+        resourceName: credential.name as string | null,
+        fields: (["password", "keyPassword"] as const).filter(
+          (field) => credential[field],
+        ),
+      });
       res.json(output);
     } catch (err) {
       authLogger.error("Failed to fetch credential", err);

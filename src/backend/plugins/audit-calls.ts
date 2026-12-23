@@ -53,12 +53,13 @@ export async function recordOwnAudit(
   entry: OwnAuditEntry,
 ): Promise<void> {
   try {
-    const { logAudit } = await import("../audit/audit-logger.js");
+    const { getAuditUsername, logAudit } =
+      await import("../audit/audit-logger.js");
     const actor = getActor();
     await logAudit({
       ...requestMeta(entry.request),
       userId: actor ?? null,
-      username: actor ?? "system",
+      username: actor ? await getAuditUsername(actor) : "system",
       action: entry.action,
       resourceType: entry.resourceType ?? "plugin",
       resourceId: entry.resourceId ?? manifest.id,

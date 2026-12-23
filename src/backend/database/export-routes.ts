@@ -1,6 +1,7 @@
 import { writeHostDefaultsToExport } from "../hosts/defaults/user-export.js";
 import type { Express, RequestHandler } from "express";
 import fs from "fs";
+import { auditSecretReveal } from "../audit/secret-reveal.js";
 import { apiLogger } from "../logging/logger.js";
 import { AuthManager } from "../auth/auth-manager.js";
 import { DataCrypto } from "../crypto/data-crypto.js";
@@ -407,6 +408,12 @@ export function registerExportRoute(
       }
       exportDb.close();
 
+      await auditSecretReveal(req, {
+        resourceType: "user",
+        resourceId: userId,
+        resourceName: user.username,
+        fields: ["export"],
+      });
       res.setHeader("Content-Type", "application/x-sqlite3");
       res.attachment(filename);
 

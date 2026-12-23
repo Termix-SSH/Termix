@@ -45,6 +45,7 @@ export async function sharedHostConnectionAuth(userId: string, hostId: number) {
   );
 
   return {
+    name: host.name,
     auth: {
       username: resolved.username,
       authType: resolved.authType,
@@ -80,7 +81,7 @@ export async function revealHostSecret(
     if (!login?.password) {
       return { status: 404, error: "No password set" };
     }
-    return { value: login.password };
+    return { value: login.password, name: host.name };
   }
 
   const revealable =
@@ -95,5 +96,5 @@ export async function revealHostSecret(
     return { status: 404, error: "No password set" };
   }
 
-  return { value };
+  return { value, name: host.name };
 }

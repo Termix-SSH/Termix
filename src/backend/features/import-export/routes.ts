@@ -322,6 +322,20 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
     const share = req.query.share === "1" || req.query.share === "true";
     try {
       const exported = await ctx.hosts.exportMany({ share });
+      if (!share && exported.hosts.length > 0) {
+        await ctx.audit.record({
+          action: "reveal_secret",
+          resourceType: "host",
+          resourceId: "all",
+          resourceName: "all hosts",
+          details: JSON.stringify({
+            fields: ["export"],
+            hosts: exported.hosts.length,
+          }),
+          success: true,
+          request: req,
+        });
+      }
       res.json(share ? exported : { hosts: exported.hosts });
     } catch (error) {
       fail(ctx, res, error, 500);
@@ -362,6 +376,15 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
         const exported = await ctx.hosts.exportMany({ hostIds: [id] });
         const host = exported.hosts[0];
         if (!host) return res.status(404).json({ error: "SSH host not found" });
+        await ctx.audit.record({
+          action: "reveal_secret",
+          resourceType: "host",
+          resourceId: String(id),
+          resourceName: typeof host.name === "string" ? host.name : undefined,
+          details: JSON.stringify({ fields: ["export"] }),
+          success: true,
+          request: req,
+        });
         res.json(host);
       } catch (error) {
         fail(ctx, res, error, 500);

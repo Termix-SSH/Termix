@@ -86,6 +86,10 @@
 - Known hosts, under Credentials and in Find anything, lists every saved server key with when it was first trusted and last changed, and forgets one or many so the next connection asks again
 - Import a known_hosts file, hashed names included, with a preview that never replaces a saved key without a tick, and export the saved keys in the same format
 - The connection menu in the bottom bar and the host Overview show the server version, key exchange, cipher, MAC, host key, login method and jump path of each open SSH connection, and say which algorithms are weak
+- An API key can be limited to a list of IPv4 and IPv6 addresses or ranges, for requests and live connections
+- Settings under Security can limit the whole server, or only admin accounts, to a list of addresses. It warns before a list that would lock you out, and ALLOWED_ADDRESSES_OFF=true or `termix-recover allow-all-addresses` lets you back in
+- OpenID Connect and SAML providers have a group roles field in their form. OIDC_ROLE_MAP still wins and shows there as locked
+- The audit log records who showed, copied or exported a saved password or key, for which host or credential, never the value
 
 ### Changed
 
@@ -387,6 +391,7 @@
 - Docker on hosts that need sudo uses the Sudo Password saved on the host instead of asking for it or failing
 - Copying files between hosts signs in with the username you picked when a host asks for one
 - The Homepage activity and feed widgets show times in your language, and new activity no longer reads as just now for hours
+- Audit lines written by built-in tools show the username instead of the user id
 
 ### Removed
 

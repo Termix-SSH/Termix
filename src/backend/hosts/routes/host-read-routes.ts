@@ -1,5 +1,7 @@
 import type { Request, Response, Router } from "express";
 import type { AuthenticatedRequest } from "../../../types/index.js";
+import { auditSecretReveal } from "../../audit/secret-reveal.js";
+import { hit } from "../../http/rate-limit.js";
 import { sshLogger } from "../../logging/logger.js";
 import { credentialStorageAllowed } from "../credential-storage.js";
 import { isNonEmptyString } from "../../utils/values.js";
@@ -9,6 +11,9 @@ import { findHostProtocol } from "../protocol-auth/registry.js";
 import { listConnectionDetails } from "../connect/connection-details.js";
 import { manualCreateBlockedBy } from "../locks.js";
 import type { HostRouteDeps } from "./host-request.js";
+
+// A desktop asks for this login again on every connect.
+const LOCAL_AUTH_AUDIT = { max: 1, windowMs: 10 * 60 * 1000 };
 
 export function registerHostReadRoutes(
   router: Router,
@@ -221,8 +226,23 @@ export function registerHostReadRoutes(
         if ("error" in result) {
           return res.status(result.status).json({ error: result.error });
         }
+        const { auth } = result;
+        const fields = (["password", "key", "keyPassword"] as const).filter(
+          (field) => auth[field],
+        );
+        if (
+          fields.length > 0 &&
+          !hit(`local-auth-audit:${userId}:${hostId}`, LOCAL_AUTH_AUDIT)
+        ) {
+          await auditSecretReveal(req, {
+            resourceType: "host",
+            resourceId: hostId,
+            resourceName: result.name,
+            fields,
+          });
+        }
         res.setHeader("Cache-Control", "no-store");
-        return res.json(result.auth);
+        return res.json(auth);
       } catch (error) {
         sshLogger.error(
           "Failed to resolve shared host local authentication",
@@ -308,6 +328,13 @@ export function registerHostReadRoutes(
         if ("error" in result) {
           return res.status(result.status).json({ error: result.error });
         }
+        await auditSecretReveal(req, {
+          resourceType: "host",
+          resourceId: hostId,
+          resourceName: result.name,
+          fields: [protocolId ? "password" : field],
+          protocol: protocolId,
+        });
         res.json({ value: result.value });
       } catch (err) {
         sshLogger.error("Failed to fetch host password", err, {
