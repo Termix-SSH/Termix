@@ -4,6 +4,10 @@
  * is wiped, an empty one takes the backup, and everything must be back.
  *
  *   node scripts/restore-check.mjs <image>
+ *
+ * RESTORE_CHECK_WRAPPER runs the four container steps through a command of its
+ * own (the Lab user has no Docker), as "<command> up <image> | down | state |
+ * logs" with the server on RESTORE_CHECK_PORT.
  */
 
 import { spawnSync } from "node:child_process";
@@ -23,20 +27,33 @@ const PASSPHRASE = "restore check passphrase";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-function docker(...args) {
-  const run = spawnSync("docker", args, { encoding: "utf8" });
-  if (run.status !== 0) {
-    throw new Error(`docker ${args[0]} failed: ${run.stderr.trim()}`);
+const wrapper = process.env.RESTORE_CHECK_WRAPPER?.split(" ");
+
+function run(command, args) {
+  const done = spawnSync(command, args, { encoding: "utf8" });
+  if (done.status !== 0) {
+    throw new Error(`${args[0]} failed: ${done.stderr.trim()}`);
   }
-  return run.stdout.trim();
+  return done.stdout.trim();
 }
 
+const docker = (...args) => run("docker", args);
+const wrapped = (...args) => run(wrapper[0], [...wrapper.slice(1), ...args]);
+
 function wipe() {
+  if (wrapper) {
+    wrapped("down");
+    return;
+  }
   spawnSync("docker", ["rm", "-f", NAME]);
   spawnSync("docker", ["volume", "rm", "-f", NAME]);
 }
 
 function start() {
+  if (wrapper) {
+    wrapped("up", image);
+    return;
+  }
   // The restart policy matters: a restore ends with the server leaving.
   docker(
     "run",
@@ -53,6 +70,28 @@ function start() {
     "ENABLE_TELEMETRY=false",
     image,
   );
+}
+
+/** The container's health and how often it was started again. */
+function containerState() {
+  const [health, restarts] = (
+    wrapper
+      ? wrapped("state")
+      : docker(
+          "inspect",
+          "-f",
+          "{{.State.Health.Status}} {{.RestartCount}}",
+          NAME,
+        )
+  ).split(" ");
+  return { health, restarts: Number(restarts) };
+}
+
+function showLogs() {
+  const [command, ...args] = wrapper
+    ? [...wrapper, "logs"]
+    : ["docker", "logs", "--tail", "200", NAME];
+  spawnSync(command, args, { stdio: "inherit" });
 }
 
 let cookie = "";
@@ -90,8 +129,9 @@ async function until(what, check, seconds = 300) {
       last = error;
       if (error.message.startsWith("the restore failed")) throw error;
     }
-    const restarts = Number(docker("inspect", "-f", "{{.RestartCount}}", NAME));
-    if (restarts > 3) throw new Error("the server keeps restarting");
+    if (containerState().restarts > 3) {
+      throw new Error("the server keeps restarting");
+    }
     await sleep(3000);
   }
   throw new Error(
@@ -100,10 +140,7 @@ async function until(what, check, seconds = 300) {
 }
 
 const ready = () =>
-  until("the server", async () => {
-    const health = docker("inspect", "-f", "{{.State.Health.Status}}", NAME);
-    return health === "healthy";
-  });
+  until("the server", async () => containerState().health === "healthy");
 
 async function login() {
   cookie = "";
@@ -265,7 +302,7 @@ try {
   await main();
 } catch (error) {
   console.error(`restore check failed: ${error.message}`);
-  spawnSync("docker", ["logs", "--tail", "200", NAME], { stdio: "inherit" });
+  showLogs();
   process.exitCode = 1;
 } finally {
   wipe();
