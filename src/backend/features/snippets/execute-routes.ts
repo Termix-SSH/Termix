@@ -56,6 +56,12 @@ export async function executeOnHost(
       timeoutMs: 30000,
     });
 
+    // Fields are part of the configuration, so "connect" does not read them.
+    const fields =
+      content.includes("{{host.field.") &&
+      (await ctx.hosts.checkAccess(targetId, "view")).hasAccess
+        ? connection.host.customFields
+        : undefined;
     const resolvedCommand = resolveSnippetCommand(
       content,
       {
@@ -63,6 +69,7 @@ export async function executeOnHost(
         username: connection.host.username,
         port: connection.host.port,
         name: connection.host.name as string | undefined,
+        customFields: fields,
       },
       inputValues,
       secretValues,

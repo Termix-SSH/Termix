@@ -186,6 +186,7 @@ export function registerExportRoute(
           status_check_interval INTEGER,
           ssh_options TEXT,
           notes TEXT,
+          custom_fields TEXT,
           use_socks5 INTEGER,
           socks5_host TEXT,
           socks5_port INTEGER,
@@ -260,8 +261,8 @@ export function registerExportRoute(
         const sshHosts =
           await createCurrentHostRepository().listDecryptedByUserId(userId);
         const insertHost = exportDb.prepare(`
-        INSERT INTO ssh_data (id, user_id, connection_type, name, ip, port, username, folder, tags, pin, auth_type, force_keyboard_interactive, password, key, key_password, key_type, sudo_password, credential_id, override_credential_username, jump_hosts, status_check_enabled, status_check_interval, ssh_options, notes, use_socks5, socks5_host, socks5_port, socks5_username, socks5_password, socks5_proxy_chain, port_knock_sequence, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO ssh_data (id, user_id, connection_type, name, ip, port, username, folder, tags, pin, auth_type, force_keyboard_interactive, password, key, key_password, key_type, sudo_password, credential_id, override_credential_username, jump_hosts, status_check_enabled, status_check_interval, ssh_options, notes, custom_fields, use_socks5, socks5_host, socks5_port, socks5_username, socks5_password, socks5_proxy_chain, port_knock_sequence, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `);
 
         for (const decrypted of sshHosts) {
@@ -290,6 +291,7 @@ export function registerExportRoute(
             decrypted.statusCheckInterval ?? null,
             decrypted.sshOptions || null,
             decrypted.notes || null,
+            decrypted.customFields || null,
             decrypted.useSocks5 ? 1 : 0,
             decrypted.socks5Host || null,
             decrypted.socks5Port || null,

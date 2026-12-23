@@ -21,6 +21,7 @@ import { recentActivity } from "../plugins/activity-provider.js";
 import { keyGrantAllowsHost } from "../operations/key-scopes.js";
 import { probeAllowedHostIds } from "./connect-policy.js";
 import { hostSessionStatus } from "./host-session-status.js";
+import { parseCustomFields } from "../../types/custom-fields.js";
 
 async function hostAccess(
   userId: string,
@@ -31,7 +32,10 @@ async function hostAccess(
   return PermissionManager.getInstance().canAccessHost(userId, hostId, level);
 }
 
-function toSummary(host: PluginHostSummary): PluginHostSummary {
+function toSummary(
+  // A stored row, whose custom fields are still text.
+  host: Omit<PluginHostSummary, "customFields">,
+): PluginHostSummary {
   return {
     id: host.id,
     userId: host.userId,
@@ -94,7 +98,21 @@ export async function getVisibleHost(
   const repository = createCurrentHostResolutionRepository();
   const ownerId = (await repository.findHostOwnerId(hostId)) ?? userId;
   const host = await repository.findHostById(hostId, ownerId);
-  return host ? toSummary(host) : null;
+  if (!host) return null;
+  // Custom fields are part of the configuration, which "connect" cannot see.
+  const viewable =
+    ownerId === userId ||
+    (await hostAccess(userId, hostId, "view")).hasAccess;
+  return {
+    ...toSummary(host),
+    ...(viewable
+      ? {
+          customFields: parseCustomFields(
+            (host as { customFields?: unknown }).customFields,
+          ),
+        }
+      : {}),
+  };
 }
 
 export async function checkHostAccess(

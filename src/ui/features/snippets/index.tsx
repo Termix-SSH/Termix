@@ -66,6 +66,7 @@ function hostContext(host: unknown): SnippetHostContext | null {
         ? record.port
         : undefined,
     name: typeof record.name === "string" ? record.name : undefined,
+    customFields: record.customFields,
   };
 }
 

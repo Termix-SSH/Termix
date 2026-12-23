@@ -11,6 +11,8 @@ import type { DefaultOverrides } from "./host-defaults.js";
  * Core's own SSH auth types, plus whatever a plugin registers through
  * ctx.auth (the owning plugin decides the name).
  */
+import type { CustomField } from "./custom-fields.js";
+
 export type SSHAuthType =
   "password" | "key" | "credential" | "none" | "agent" | (string & {});
 
@@ -66,6 +68,8 @@ export type Host = {
   terminalConfig?: HostTerminalConfig;
   sshOptions?: HostSshOptions;
   notes?: string;
+  /** The user's own name and value pairs (rack, owner, ticket link). */
+  customFields?: CustomField[];
   /** Hex color, like #3b82f6. */
   color?: string | null;
   /** Lucide icon name. */
@@ -185,6 +189,8 @@ export interface HostData {
   terminalConfig?: HostTerminalConfig;
   sshOptions?: HostSshOptions;
   notes?: string;
+  /** The user's own name and value pairs (rack, owner, ticket link). */
+  customFields?: CustomField[];
   /** Hex color, like #3b82f6. */
   color?: string | null;
   /** Lucide icon name. */

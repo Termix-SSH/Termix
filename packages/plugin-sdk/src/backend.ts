@@ -1193,6 +1193,8 @@ export interface PluginHostSummary {
   tags: string | null;
   folder: string | null;
   authType: string;
+  /** The user's own name and value pairs. Only from get, not list. */
+  customFields?: { name: string; value: string }[];
 }
 
 /**

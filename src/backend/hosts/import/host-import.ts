@@ -44,6 +44,7 @@ export class ImportError extends Error {
     this.name = "ImportError";
   }
 }
+import { storedCustomFields } from "../../../types/custom-fields.js";
 
 interface ImportResults {
   success: number;
@@ -539,6 +540,10 @@ export async function runBulkImport(
           ? "true"
           : "false",
         notes: hostData.notes || null,
+        // A file without them leaves an overwritten host's fields alone.
+        ...(hostData.customFields === undefined
+          ? {}
+          : { customFields: storedCustomFields(hostData.customFields) }),
         ...normalizeHostLookFields(hostData as Record<string, unknown>),
         useSocks5: hostData.useSocks5 ? 1 : 0,
         socks5Host: hostData.socks5Host || null,

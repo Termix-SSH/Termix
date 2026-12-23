@@ -95,6 +95,7 @@ export function registerOperations(ctx: FeatureContext, deps: Deps): void {
               username: host.username,
               port: host.port,
               name: host.name ?? undefined,
+              customFields: host.customFields,
             }
           : null,
         {},

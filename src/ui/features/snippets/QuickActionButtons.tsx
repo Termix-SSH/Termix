@@ -21,6 +21,7 @@ interface ToolbarHost {
   ip?: string;
   username?: string;
   port?: number;
+  customFields?: { name: string; value: string }[];
   pluginSettings?: Record<string, Record<string, unknown>>;
 }
 
@@ -111,6 +112,7 @@ export function QuickActionButtons(props: Record<string, unknown>) {
               username: host.username,
               port: host.port,
               name: host.name,
+              customFields: host.customFields,
             }
           : null,
       );

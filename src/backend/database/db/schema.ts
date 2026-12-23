@@ -62,6 +62,8 @@ export const hosts = sqliteTable(
     // legacy algorithms, agent, environment). JSON.
     sshOptions: text("ssh_options"),
     notes: text("notes"),
+    // Name and value pairs the user adds, as JSON. Not secret.
+    customFields: text("custom_fields"),
     // Hex color and Lucide icon name a layout may show next to the host.
     color: text("color"),
     icon: text("icon"),
@@ -257,6 +259,48 @@ export const sshFolders = sqliteTable(
       .default(sql`CURRENT_TIMESTAMP`),
   },
   (table) => [index("idx_ssh_folders_user_id").on(table.userId)],
+);
+
+// A saved host filter the sidebar shows like a folder.
+export const smartFolders = sqliteTable(
+  "smart_folders",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    // Match mode and rules as JSON, read by types/smart-folders.ts.
+    rules: text("rules").notNull(),
+    syncId: text("sync_id").unique(),
+    createdAt: text("created_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+    updatedAt: text("updated_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [index("idx_smart_folders_user_id").on(table.userId)],
+);
+
+// When a user last opened a host and the OS its stats reported to them.
+export const hostUsage = sqliteTable(
+  "host_usage",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    hostId: integer("host_id")
+      .notNull()
+      .references(() => hosts.id, { onDelete: "cascade" }),
+    lastUsedAt: text("last_used_at"),
+    os: text("os"),
+  },
+  (table) => [
+    uniqueIndex("idx_host_usage_user_host").on(table.userId, table.hostId),
+    index("idx_host_usage_host").on(table.hostId),
+  ],
 );
 
 /**

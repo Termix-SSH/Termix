@@ -110,7 +110,7 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
     });
 
   function runInTerminal(snippet: Snippet) {
-    const targets = toRunTargets(terminals, picked);
+    const targets = toRunTargets(terminals, picked, hosts);
     if (targets.length > 0) {
       runner.runSnippet(snippet, targets);
       return;
@@ -131,6 +131,7 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
             ip: targetTab.host.ip,
             username: targetTab.host.username,
             port: targetTab.host.port,
+            customFields: targetTab.host.customFields,
           }
         : null,
       targetTab?.id,
@@ -146,6 +147,7 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
         ip: host?.ip,
         username: host?.username,
         port: host?.port,
+        customFields: host?.customFields,
       };
     });
     setOverlay(null);

@@ -7,6 +7,7 @@ Plugin API 2.9.0. Needs Termix 26.11.2.
 ### Added
 
 - Report progress in the bottom bar with `ctx.jobs`
+- Hosts carry `customFields` in the UI and from `ctx.hosts.get`
 
 - `stable-api.json` lists every `ctx` and `app` member, bridge message, `/ui` export, theme token, service id, slot, `uses` id, action and extension plugins can rely on. Removing or changing one needs a deprecation at least 6 months ahead, or a security reason
 - `bridge-contract.json` pins every message a frame and the shell send each other

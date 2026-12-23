@@ -5,6 +5,7 @@ import { sanitizeProtocolAuthForRecipient } from "./protocol-auth/summary.js";
 import { hostLock } from "./locks.js";
 import { sshPortOf } from "./defaults/core-columns.js";
 import { secretReferences } from "./secret-references.js";
+import { parseCustomFields } from "../../types/custom-fields.js";
 
 export function isValidPort(port: unknown): port is number {
   return typeof port === "number" && port > 0 && port <= 65535;
@@ -587,5 +588,6 @@ export function transformHostResponse(
       ? JSON.parse(host.portKnockSequence as string)
       : [],
     defaultOverrides: parseDefaultOverrides(host.defaultOverrides),
+    customFields: parseCustomFields(host.customFields),
   };
 }

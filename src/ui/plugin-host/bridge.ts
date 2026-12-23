@@ -191,6 +191,7 @@ export function toHostRecord(host: ShellHost): PluginHostRecord {
     tags: host.tags,
     pin: host.pin,
     notes: host.notes,
+    customFields: host.customFields,
     syncId: host.syncId,
     parentHostId: host.parentHostId == null ? null : String(host.parentHostId),
     authType: host.authType,

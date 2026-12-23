@@ -29,6 +29,7 @@ import {
   writeProtocolAuth,
 } from "../hosts/protocol-auth/protocol-auth.js";
 import { parseUserAgent } from "../auth/user-agent-parser.js";
+import { storedCustomFields } from "../../types/custom-fields.js";
 import type { AuthenticatedRequest } from "../../types/index.js";
 import { DatabaseSaveTrigger } from "./db/index.js";
 import Database from "better-sqlite3";
@@ -458,6 +459,7 @@ export function registerImportRoute(
                     }) ??
                     null,
                   notes: host.notes,
+                  customFields: storedCustomFields(host.custom_fields),
                   useSocks5: Boolean(host.use_socks5),
                   socks5Host: host.socks5_host,
                   socks5Port: host.socks5_port,

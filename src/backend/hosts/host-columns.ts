@@ -1,6 +1,7 @@
 import { sshLogger } from "../logging/logger.js";
 import { parseKeyForStorage } from "./stored-ssh-key.js";
 import { sshOptionsForWrite } from "./ssh-options.js";
+import { checkCustomFields } from "../../types/custom-fields.js";
 import {
   applyHostKeyTypeUpdate,
   impliedSshAuthType,
@@ -114,6 +115,10 @@ export function newHostColumns(
     ...normalizeHostLookFields(hostData),
     sshPort: sshPort || port || 22,
   };
+
+  const custom = customFieldColumn(hostData.customFields);
+  if (custom.error !== undefined) return { error: custom.error };
+  if (custom.value !== undefined) sshDataObj.customFields = custom.value;
 
   // A host whose main protocol is a plugin's keeps any password it is given.
   if (effectiveConnectionType !== "ssh") {
@@ -263,6 +268,10 @@ export function editedHostColumns(
     sshPort: sshPort || port || 22,
   };
 
+  // Left out by older apps, so the stored fields stay.
+  const custom = customFieldColumn(hostData.customFields);
+  if (custom.error !== undefined) return { error: custom.error };
+  if (custom.value !== undefined) sshDataObj.customFields = custom.value;
   const nextSshOptions = sshOptionsForWrite({ sshOptions, terminalConfig });
   if (nextSshOptions !== undefined) sshDataObj.sshOptions = nextSshOptions;
   // The editor leaves sudoPassword out when the user did not touch it.
@@ -351,4 +360,18 @@ function normalizeStatusInterval(value: unknown): number | null {
   return Number.isInteger(seconds) && seconds >= 5 && seconds <= 86400
     ? seconds
     : null;
+}
+
+/** The custom_fields value to write, undefined when the request says nothing. */
+function customFieldColumn(
+  input: unknown,
+): { value?: string | null; error?: string } {
+  if (input === undefined) return {};
+  const checked = checkCustomFields(input);
+  if ("problem" in checked) {
+    return { error: `Invalid custom fields: ${checked.problem}` };
+  }
+  return {
+    value: checked.fields.length > 0 ? JSON.stringify(checked.fields) : null,
+  };
 }

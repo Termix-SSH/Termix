@@ -24,6 +24,7 @@ export interface TargetHost {
   ip?: string;
   username?: string;
   port?: number;
+  customFields?: { name: string; value: string }[];
 }
 
 /** The saved target hosts of a snippet that still exist. */
@@ -42,6 +43,7 @@ export function targetHostsOf(
             ip: host.ip,
             username: host.username,
             port: host.port,
+            customFields: host.customFields,
           },
         ]
       : [];
@@ -264,6 +266,7 @@ export function useSnippetRunner(confirmExecution = false) {
             username: first.username,
             port: first.port,
             name: first.name,
+            customFields: first.customFields,
           },
           onConfirm: (_resolvedContent, inputValues) => {
             setRunningSnippet(null);

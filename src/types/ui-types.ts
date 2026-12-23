@@ -7,6 +7,7 @@ import type {
 } from "./index.js";
 import type { HostAuthOverrides } from "./auth-protocols.js";
 import type { DefaultOverrides } from "./host-defaults.js";
+import type { CustomField } from "./custom-fields.js";
 import type { QuickConnectLogin } from "../ui/app-api/index.js";
 
 export type Host = {
@@ -52,6 +53,7 @@ export type Host = {
   keyPassword?: string;
   keyType?: string;
   notes?: string;
+  customFields?: CustomField[];
   /** An OS logo or glyph name the user picked, drawn before the name. */
   icon?: string | null;
   pin?: boolean;
