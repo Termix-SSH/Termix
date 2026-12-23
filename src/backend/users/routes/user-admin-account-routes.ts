@@ -1,7 +1,6 @@
 import { isAcceptableUsername, USERNAME_RULE_ERROR } from "../username.js";
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { RequestHandler, Router } from "express";
-import bcrypt from "bcryptjs";
 import { nanoid } from "nanoid";
 import { authLogger } from "../../logging/logger.js";
 import { DatabaseSaveTrigger } from "../../database/database-save-trigger.js";
@@ -13,6 +12,7 @@ import {
   USERS_MANAGE,
 } from "../../auth/user-admin-access.js";
 import { AuthManager } from "../../auth/auth-manager.js";
+import { answerIfBusy, hashPassword } from "../../auth/passwords.js";
 import { isActiveAdmin } from "../../rbac/permission-manager.js";
 import { DataCrypto } from "../../crypto/data-crypto.js";
 import {
@@ -99,7 +99,7 @@ export function registerUserAdminAccountRoutes(
         return res.status(409).json({ error: "Username already exists" });
       }
 
-      const password_hash = await bcrypt.hash(password, 10);
+      const password_hash = await hashPassword(password);
       const id = nanoid();
 
       await userRepository.create({
@@ -182,6 +182,7 @@ export function registerUserAdminAccountRoutes(
       if (isUsernameTaken(err)) {
         return res.status(409).json({ error: "Username already exists" });
       }
+      if (answerIfBusy(res, err)) return;
       authLogger.error("Failed to admin-create user", err);
       res.status(500).json({ error: "Failed to create user" });
     }
@@ -308,6 +309,7 @@ export function registerUserAdminAccountRoutes(
         dataWiped: outcome.dataWiped,
       });
     } catch (err) {
+      if (answerIfBusy(res, err)) return;
       authLogger.error("Failed to reset user password", err);
       res.status(500).json({ error: "Failed to reset password" });
     }

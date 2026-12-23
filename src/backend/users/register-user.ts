@@ -1,8 +1,8 @@
 import type { Request } from "express";
-import bcrypt from "bcryptjs";
 import { nanoid } from "nanoid";
 import { authLogger } from "../logging/logger.js";
 import { AuthManager } from "../auth/auth-manager.js";
+import { hashPassword } from "../auth/passwords.js";
 import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
 import { logAudit, getRequestMeta } from "../audit/audit-logger.js";
 import {
@@ -32,7 +32,7 @@ export async function registerLocalUser(
     return { status: 409, error: "Username already exists" };
   }
 
-  const password_hash = await bcrypt.hash(password, 10);
+  const password_hash = await hashPassword(password);
   const id = nanoid();
 
   const { isFirstUser } = await userRepository.createFirstLocalUser({

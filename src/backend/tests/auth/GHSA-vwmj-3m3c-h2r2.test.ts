@@ -17,7 +17,19 @@ const h = vi.hoisted(() => ({
     typeof import("./auth-test-helpers.js").fakeAuthManager
   >,
   trustedProxy: false,
+  checks: 0,
 }));
+
+vi.mock("../../auth/passwords.js", async (original) => {
+  const real = await original<typeof import("../../auth/passwords.js")>();
+  return {
+    ...real,
+    verifyPassword: (password: string, stored: string) => {
+      h.checks++;
+      return real.verifyPassword(password, stored);
+    },
+  };
+});
 
 vi.mock("../../database/repositories/factory.js", async () => {
   const helpers = await import("./auth-test-helpers.js");
@@ -129,18 +141,15 @@ beforeEach(() => {
 });
 
 async function failure(username: string) {
-  const compare = vi.spyOn(bcrypt, "compare");
-  try {
-    const error = await verifyPasswordLogin(
-      fakeRequest({ body: { username, password: "wrong" } }) as never,
-    ).then(
-      () => null,
-      (e: { status: number; message: string }) => e,
-    );
-    return { error, compared: compare.mock.calls.length };
-  } finally {
-    compare.mockRestore();
-  }
+  h.checks = 0;
+  const startedAt = Date.now();
+  const error = await verifyPasswordLogin(
+    fakeRequest({ body: { username, password: "wrong" } }) as never,
+  ).then(
+    () => null,
+    (e: { status: number; message: string }) => e,
+  );
+  return { error, compared: h.checks, took: Date.now() - startedAt };
 }
 
 describe("GHSA-vwmj-3m3c-h2r2 usernames stay hidden", () => {
@@ -153,6 +162,9 @@ describe("GHSA-vwmj-3m3c-h2r2 usernames stay hidden", () => {
       message: wrong.error!.message,
     });
     expect(unknown.compared).toBe(1);
+    // An old bcrypt hash is slower to check, so every failure takes as long.
+    expect(unknown.took).toBeGreaterThanOrEqual(490);
+    expect(wrong.took).toBeGreaterThanOrEqual(490);
   });
 
   it("answers an SSO only user like a wrong password", async () => {

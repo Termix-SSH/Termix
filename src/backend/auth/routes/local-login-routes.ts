@@ -10,6 +10,7 @@ import {
 } from "../../users/username.js";
 import { isNonEmptyString } from "../../users/current-user.js";
 import { isRegistrationAllowed } from "../../users/auth-settings.js";
+import { answerIfBusy } from "../passwords.js";
 import { registerLocalUser } from "../../users/register-user.js";
 import { AuthManager } from "../auth-manager.js";
 import {
@@ -114,6 +115,7 @@ export function registerLocalLoginRoutes(
       if (isUsernameTaken(err)) {
         return res.status(409).json({ error: "Username already exists" });
       }
+      if (answerIfBusy(res, err)) return;
       authLogger.error("Failed to create user", err);
       res.status(500).json({ error: "Failed to create user" });
     }

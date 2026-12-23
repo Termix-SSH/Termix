@@ -65,6 +65,10 @@ export function fakeFactory(state: AuthState) {
           state,
           [...state.users.values()].find((u) => u.username === username),
         ),
+      replacePasswordHash: async (id: string, from: string, to: string) => {
+        const user = state.users.get(id);
+        if (user?.passwordHash === from) user.passwordHash = to;
+      },
       findByEmail: async (email: string) =>
         withIdentities(
           state,

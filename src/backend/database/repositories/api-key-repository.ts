@@ -60,6 +60,15 @@ export class ApiKeyRepository {
       .orderBy(apiKeys.createdAt);
   }
 
+  /** Swaps a key's hash, unless someone changed it in the meantime. */
+  async replaceTokenHash(id: string, from: string, to: string): Promise<void> {
+    await this.context.drizzle
+      .update(apiKeys)
+      .set({ tokenHash: to })
+      .where(and(eq(apiKeys.id, id), eq(apiKeys.tokenHash, from)));
+    await this.afterWrite();
+  }
+
   /** Deletes every key, or every key of one user. Returns how many went. */
   async deleteAll(userId?: string): Promise<number> {
     const rows = await this.context.drizzle

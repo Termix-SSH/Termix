@@ -1,5 +1,4 @@
 import crypto from "crypto";
-import bcrypt from "bcryptjs";
 import { nanoid } from "nanoid";
 import type { Request } from "express";
 import {
@@ -14,6 +13,8 @@ import {
   getRequestMeta,
   logAudit,
 } from "../audit/audit-logger.js";
+import { hashPassword, PasswordBusyError } from "../auth/passwords.js";
+import { hashToken } from "../crypto/token-hash.js";
 import { AuthManager } from "../auth/auth-manager.js";
 import { PermissionManager } from "../rbac/permission-manager.js";
 import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
@@ -23,10 +24,6 @@ import { promoteToAdmin } from "./admin-role.js";
 const INVITE_MAX_USES = 100;
 const INVITE_MAX_HOURS = 24 * 30;
 const INVITE_DEFAULT_HOURS = 72;
-
-export function hashInviteToken(token: string): string {
-  return `sha256:${crypto.createHash("sha256").update(token).digest("hex")}`;
-}
 
 /** Role ids from a request body, or an error message. */
 function readRoleIds(raw: unknown): number[] | string {
@@ -175,7 +172,7 @@ export async function createInvite(
   const token = `tmi_${crypto.randomBytes(24).toString("base64url")}`;
   const invite = await createCurrentUserInviteRepository().create({
     id: nanoid(),
-    tokenHash: hashInviteToken(token),
+    tokenHash: hashToken(token),
     note,
     roleIds: roleIds.length ? JSON.stringify(roleIds) : null,
     makeAdmin,
@@ -223,7 +220,7 @@ export async function acceptInvite(
   let claimedId: string | null = null;
   let createdId: string | null = null;
   try {
-    const invite = await invites.findByTokenHash(hashInviteToken(token));
+    const invite = await invites.findByTokenHash(hashToken(token));
     if (!invite || inviteState(invite) !== "active") {
       return {
         status: 404,
@@ -251,7 +248,7 @@ export async function acceptInvite(
     await users.create({
       id,
       username,
-      passwordHash: await bcrypt.hash(password, 10),
+      passwordHash: await hashPassword(password),
       isAdmin: false,
     });
     createdId = id;
@@ -304,6 +301,9 @@ export async function acceptInvite(
     }
     if (isUsernameTaken(err)) {
       return { status: 409, body: { error: "Username already exists" } };
+    }
+    if (err instanceof PasswordBusyError) {
+      return { status: 503, body: { error: err.message, code: "SERVER_BUSY" } };
     }
     authLogger.error("Failed to accept an invite", err);
     return { status: 500, body: { error: "Failed to make the account" } };

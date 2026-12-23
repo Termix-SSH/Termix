@@ -196,6 +196,25 @@ describe("password login through the pipeline", () => {
     ]);
   });
 
+  it("signs in a 26.12 user and moves the hash to argon2id", async () => {
+    // Written by bcryptjs 3 with cost 10, the way 26.12 did.
+    const old = await bcrypt.hash(PASSWORD, 10);
+    addUser({ passwordHash: old });
+
+    await expect(
+      passwordLogin({ username: "alice", password: "wrong" }),
+    ).rejects.toMatchObject({ status: 401 });
+    expect(h.state.users.get("u1")!.passwordHash).toBe(old);
+
+    await passwordLogin({ username: "alice", password: PASSWORD });
+    const upgraded = h.state.users.get("u1")!.passwordHash;
+    expect(upgraded).toMatch(/^\$argon2id\$/);
+
+    const res = await passwordLogin({ username: "alice", password: PASSWORD });
+    expect(res.body).toMatchObject({ success: true });
+    expect(h.state.users.get("u1")!.passwordHash).toBe(upgraded);
+  });
+
   it("tells listeners which device and method signed in", async () => {
     const { emitInternalEvent } =
       await import("../../hosts/internal-events.js");

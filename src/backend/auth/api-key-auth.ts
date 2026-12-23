@@ -2,8 +2,12 @@
 import { getErrorMessage } from "../utils/error-message.js";
 import { databaseLogger } from "../logging/logger.js";
 import type { Response, NextFunction } from "express";
-import bcrypt from "bcryptjs";
-import { cachedApiKeyMatch, rememberApiKeyMatch } from "./api-key-cache.js";
+import {
+  hashToken,
+  isTokenHash,
+  matchesTokenHash,
+} from "../crypto/token-hash.js";
+import { verifyPassword } from "./passwords.js";
 import {
   keyScopeAllows,
   parseKeyGrant,
@@ -23,6 +27,32 @@ import {
   type AuthenticatedRequest,
   ADMIN_TARGET_USER_HEADER,
 } from "./auth-request.js";
+
+/**
+ * Keys from before 27.1 have a bcrypt hash, which is slow on every request.
+ * It is swapped for a plain one the first time the key is used.
+ */
+async function matchesApiKey(
+  token: string,
+  key: { id: string; tokenHash: string },
+): Promise<boolean> {
+  if (isTokenHash(key.tokenHash)) return matchesTokenHash(token, key.tokenHash);
+  if (!(await verifyPassword(token, key.tokenHash))) return false;
+  try {
+    await createCurrentApiKeyRepository().replaceTokenHash(
+      key.id,
+      key.tokenHash,
+      hashToken(token),
+    );
+  } catch (error) {
+    databaseLogger.warn("Failed to update an API key hash", {
+      operation: "api_key_rehash",
+      keyId: key.id,
+      error: getErrorMessage(error, "Unknown"),
+    });
+  }
+  return true;
+}
 
 export async function handleApiKeyAuth(
   req: AuthenticatedRequest,
@@ -57,17 +87,11 @@ export async function handleApiKeyAuth(
       return;
     }
 
-    let matchedKey: (typeof candidates)[0] | null = cachedApiKeyMatch(
-      token,
-      candidates,
-    );
-    if (!matchedKey) {
-      for (const candidate of candidates) {
-        if (await bcrypt.compare(token, candidate.tokenHash)) {
-          matchedKey = candidate;
-          rememberApiKeyMatch(token, candidate);
-          break;
-        }
+    let matchedKey: (typeof candidates)[0] | null = null;
+    for (const candidate of candidates) {
+      if (await matchesApiKey(token, candidate)) {
+        matchedKey = candidate;
+        break;
       }
     }
 

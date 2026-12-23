@@ -1,6 +1,7 @@
 import type { RequestHandler, Router } from "express";
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import { createCurrentUserInviteRepository } from "../../database/repositories/factory.js";
+import { hashToken } from "../../crypto/token-hash.js";
 import { authLogger } from "../../logging/logger.js";
 import {
   getAuditUsername,
@@ -16,7 +17,6 @@ import { isAcceptableUsername, USERNAME_RULE_ERROR } from "../username.js";
 import {
   acceptInvite,
   createInvite,
-  hashInviteToken,
   inviteState,
   parseRoleIds,
 } from "../invites.js";
@@ -199,7 +199,7 @@ export function registerUserInviteRoutes(
   router.get("/invites/redeem/:token", async (req, res) => {
     try {
       const invite = await createCurrentUserInviteRepository().findByTokenHash(
-        hashInviteToken(param(req, "token")),
+        hashToken(param(req, "token")),
       );
       const state = invite ? inviteState(invite) : "invalid";
       res.json({ valid: state === "active", state });

@@ -196,6 +196,19 @@ export class UserRepository {
     );
   }
 
+  /** Swaps a password hash, unless the password changed in the meantime. */
+  async replacePasswordHash(
+    id: string,
+    from: string,
+    to: string,
+  ): Promise<void> {
+    await this.context.drizzle
+      .update(users)
+      .set({ passwordHash: to })
+      .where(and(eq(users.id, id), eq(users.passwordHash, from)));
+    await this.afterWrite();
+  }
+
   async createFirstLocalUser(
     user: NewFirstLocalUserRecord,
   ): Promise<{ user: UserRecord; isFirstUser: boolean }> {

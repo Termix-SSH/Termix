@@ -1,6 +1,6 @@
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { RequestHandler, Router } from "express";
-import bcrypt from "bcryptjs";
+import { answerIfBusy, verifyPassword } from "../../auth/passwords.js";
 import { authLogger } from "../../logging/logger.js";
 import { createCurrentUserRepository } from "../../database/repositories/factory.js";
 import { deleteUserAndRelatedData } from "../delete-user-data.js";
@@ -68,7 +68,7 @@ export function registerUserDeleteAccountRoutes(
         });
       }
 
-      const isMatch = await bcrypt.compare(password, userRecord.passwordHash);
+      const isMatch = await verifyPassword(password, userRecord.passwordHash);
       if (!isMatch) {
         authLogger.warn(
           `Incorrect password provided for account deletion: ${userRecord.username}`,
@@ -88,6 +88,7 @@ export function registerUserDeleteAccountRoutes(
       authLogger.success(`User account deleted: ${userRecord.username}`);
       res.json({ message: "Account deleted successfully" });
     } catch (err) {
+      if (answerIfBusy(res, err)) return;
       authLogger.error("Failed to delete user account", err);
       res.status(500).json({ error: "Failed to delete account" });
     }

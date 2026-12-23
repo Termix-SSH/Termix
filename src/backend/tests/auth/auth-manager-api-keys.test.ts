@@ -4,6 +4,7 @@
  * expired, limited by their scopes and never allowed to impersonate.
  */
 import bcrypt from "bcryptjs";
+import { hashToken } from "../../crypto/token-hash.js";
 import { jwt } from "../fixtures/legacy-jwt.js";
 import crypto from "crypto";
 import express from "express";
@@ -35,6 +36,7 @@ const state = vi.hoisted(() => ({
   ] as Array<{ id: string; userId: string }>,
   revoked: [] as unknown[],
   failSessions: false,
+  failRehash: false,
 }));
 
 vi.mock("../../database/db/index.js", () => ({
@@ -90,6 +92,11 @@ vi.mock("../../database/repositories/factory.js", () => ({
     listActiveByTokenPrefix: async (prefix: string) =>
       state.keys.filter((k) => k.prefix === prefix),
     updateLastUsedAt: async () => undefined,
+    replaceTokenHash: async (id: string, from: string, to: string) => {
+      if (state.failRehash) throw new Error("read only");
+      const key = state.keys.find((k) => k.id === id && k.tokenHash === from);
+      if (key) key.tokenHash = to;
+    },
   }),
   createCurrentTrustedDeviceRepository: () => ({
     findByUserAndFingerprint: async (u: string, f: string) =>
@@ -179,6 +186,7 @@ beforeEach(() => {
   state.admins.clear();
   state.revoked = [];
   state.failSessions = false;
+  state.failRehash = false;
 });
 
 function call(path: string, token?: string, init: RequestInit = {}) {
@@ -196,6 +204,28 @@ describe("API key logins", () => {
     const res = await call("/user", GOOD);
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ userId: "u1", hasKey: true });
+  });
+
+  it("swaps the bcrypt hash of an old key when it is used", async () => {
+    const stored = () =>
+      state.keys.find((k) => k.tokenHash && k.prefix === GOOD.slice(0, 12))!;
+    stored().tokenHash = await bcrypt.hash(GOOD, 4);
+    const old = stored().tokenHash;
+
+    await call("/user", `${GOOD.slice(0, 12)}wrongtail`);
+    expect(stored().tokenHash).toBe(old);
+
+    state.failRehash = true;
+    expect((await call("/user", GOOD)).status).toBe(200);
+    expect(stored().tokenHash).toBe(old);
+
+    state.failRehash = false;
+    expect((await call("/user", GOOD)).status).toBe(200);
+    expect(stored().tokenHash).toBe(hashToken(GOOD));
+    expect((await call("/user", GOOD)).status).toBe(200);
+    expect((await call("/user", `${GOOD.slice(0, 12)}wrongtail`)).status).toBe(
+      401,
+    );
   });
 
   it("refuses unknown, wrong and expired keys", async () => {

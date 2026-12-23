@@ -1,9 +1,9 @@
 import type { Router } from "express";
 import crypto from "crypto";
-import bcrypt from "bcryptjs";
 import { nanoid } from "nanoid";
 import { recentActivity } from "../../plugins/activity-provider.js";
 import { AuthManager } from "../../auth/auth-manager.js";
+import { answerIfBusy, hashPassword } from "../../auth/passwords.js";
 import { authLogger } from "../../logging/logger.js";
 import { loginRateLimiter } from "../../auth/login-rate-limiter.js";
 import {
@@ -49,7 +49,7 @@ export async function resetUserPassword(
   },
 ): Promise<PasswordResetOutcome> {
   const { userId, username, newPassword, confirmDataWipe } = options;
-  const passwordHash = await bcrypt.hash(newPassword, 10);
+  const passwordHash = await hashPassword(newPassword);
   const userRepository = createCurrentUserRepository();
 
   if (authManager.isUserUnlocked(userId)) {
@@ -431,6 +431,7 @@ export function registerUserPasswordResetRoutes(
         dataWiped: outcome.dataWiped,
       });
     } catch (err) {
+      if (answerIfBusy(res, err)) return;
       authLogger.error("Failed to complete password reset", err);
       res.status(500).json({ error: "Failed to complete password reset" });
     }

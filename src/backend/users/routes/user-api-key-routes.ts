@@ -7,8 +7,8 @@ import {
   FULL_ACCESS_SCOPE,
 } from "../../operations/key-scopes.js";
 import crypto from "crypto";
-import bcrypt from "bcryptjs";
 import { nanoid } from "nanoid";
+import { hashToken } from "../../crypto/token-hash.js";
 import { authLogger } from "../../logging/logger.js";
 import {
   getAuditUsername,
@@ -285,7 +285,7 @@ export function registerUserApiKeyRoutes(
 
       const rawToken = "tmx_" + crypto.randomBytes(32).toString("hex");
       const tokenPrefix = rawToken.substring(0, 12);
-      const tokenHash = await bcrypt.hash(rawToken, 10);
+      const tokenHash = hashToken(rawToken);
       const keyId = nanoid();
       const now = new Date().toISOString();
 

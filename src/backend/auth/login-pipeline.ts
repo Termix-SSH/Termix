@@ -14,6 +14,7 @@ import crypto from "crypto";
 import type { PluginSecondFactorPrompt } from "../plugins/sdk/backend.js";
 import type { Request, Response } from "express";
 import { AuthManager } from "./auth-manager.js";
+import { answerIfBusy } from "./passwords.js";
 import { loginRateLimiter } from "./login-rate-limiter.js";
 import { authLogger } from "../logging/logger.js";
 import { parseUserAgent } from "./user-agent-parser.js";
@@ -492,6 +493,7 @@ export function sendLoginError(res: Response, error: unknown): Response {
       ...(remainingTime !== undefined ? { remainingTime } : {}),
     });
   }
+  if (answerIfBusy(res, error)) return res;
   authLogger.error("Login failed", error);
   return res.status(500).json({ error: "Login failed" });
 }

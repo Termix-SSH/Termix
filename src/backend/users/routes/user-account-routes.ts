@@ -1,9 +1,13 @@
 import type { RequestHandler, Router } from "express";
-import bcrypt from "bcryptjs";
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import { authLogger } from "../../logging/logger.js";
 import { logAudit, getRequestMeta } from "../../audit/audit-logger.js";
 import { AuthManager } from "../../auth/auth-manager.js";
+import {
+  answerIfBusy,
+  hashPassword,
+  verifyPassword,
+} from "../../auth/passwords.js";
 import { clearStepUp } from "../../auth/step-up.js";
 import { createCurrentUserRepository } from "../../database/repositories/factory.js";
 import { findCurrentUser, isNonEmptyString } from "../current-user.js";
@@ -67,7 +71,15 @@ export function registerChangePasswordRoute(
       return res.status(404).json({ error: "User not found" });
     }
 
-    const isMatch = await bcrypt.compare(oldPassword, user.passwordHash);
+    let isMatch: boolean;
+    let password_hash: string;
+    try {
+      isMatch = await verifyPassword(oldPassword, user.passwordHash);
+      password_hash = isMatch ? await hashPassword(newPassword) : "";
+    } catch (error) {
+      if (answerIfBusy(res, error)) return;
+      throw error;
+    }
     if (!isMatch) {
       authLogger.warn("Password change failed - old password incorrect", {
         operation: "password_change_failed",
@@ -88,7 +100,6 @@ export function registerChangePasswordRoute(
         .json({ error: "Failed to update password and re-encrypt data." });
     }
 
-    const password_hash = await bcrypt.hash(newPassword, 10);
     await createCurrentUserRepository().update(userId, {
       passwordHash: password_hash,
     });

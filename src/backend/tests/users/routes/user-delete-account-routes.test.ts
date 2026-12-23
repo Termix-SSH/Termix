@@ -27,11 +27,10 @@ vi.mock("../../../logging/logger.js", () => ({
   },
 }));
 
-vi.mock("bcryptjs", () => ({
-  default: {
-    compare: async (password: string, hash: string) =>
-      hash === `hash:${password}`,
-  },
+vi.mock("../../../auth/passwords.js", () => ({
+  answerIfBusy: () => false,
+  verifyPassword: async (password: string, hash: string) =>
+    hash === `hash:${password}`,
 }));
 
 vi.mock("../../../database/repositories/factory.js", () => ({
