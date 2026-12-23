@@ -124,6 +124,9 @@
 - Git Bash in the desktop local terminal on Windows, the shells from /etc/shells on macOS and Linux, and your own shells by program, arguments and start folder
 - Back up the whole server to one file in Settings under Server, Data: database, keys, settings, plugins with their data, certificates, and recordings if you want them. The file is always encrypted with a passphrase you pick, making one asks for your password again, and admins get an alert. Whoever has the file and the passphrase can open every saved password
 - Restore a full backup on an empty server from its first screen, on a fresh desktop app from its first start, or with `termix-recover restore`. Everything is checked before anything changes, a backup from an older 27 version is upgraded, everyone signs in again, and the old data comes back if the restored server does not start
+- Full backups can run by themselves every day or every Sunday at an hour in your time zone. Each one is opened and checked, the last 7 are kept, and admins get an alert when one fails or is missed
+- Copy full backups to Amazon S3 or another S3 compatible bucket, with your own CA and private hosts if needed
+- TERMIX_BACKUP_DIR sets the folder backups are kept in
 - A password generator in the password fields of credentials and hosts, with characters or words
 - The Credentials page marks DSA and short RSA keys, SHA-1 certificates and passwords used on three or more hosts, with a Needs attention filter
 - Credentials show when the secret was last changed, or when the certificate ends, and can remind you to change it
@@ -154,6 +157,7 @@
 
 ### Changed
 
+- Host backups to S3 connect to the bucket themselves and no longer need the Object Storage plugin. Saved setups move over, and a new one runs at an hour in your time zone
 - Upgrading works from 26.10.0 or newer. With an older version, install 26.12.2 first, let it start once, then update. A database that is too old is left as it is, and Docker logs and the desktop app say what to do
 - Desktop first run and the host editor can open folder and parent host pickers
 - Credential and host sharing use the same recipient picker, and credential grants and folder rules appear in rounded cards
