@@ -708,6 +708,7 @@ async function main() {
 
   log("building the SDK");
   await run("npm", ["run", "build:sdk"]);
+  await run(process.execPath, ["scripts/build-phone-frames.mjs"]);
   log(
     localPlugins
       ? `staging plugins with local builds from ${localPlugins}`

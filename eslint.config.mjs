@@ -47,6 +47,11 @@ export default tseslint.config([
     },
   },
   {
+    // Built once into a bundle, never hot reloaded.
+    files: ["phone-frames/**/*.tsx"],
+    rules: { "react-refresh/only-export-components": "off" },
+  },
+  {
     // Split a file by what it does before it gets this long.
     files: ["src/backend/**/*.ts"],
     ignores: [

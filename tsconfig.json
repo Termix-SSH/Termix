@@ -12,6 +12,9 @@
     },
     {
       "path": "./packages/plugin-kit/tsconfig.json"
+    },
+    {
+      "path": "./phone-frames/tsconfig.json"
     }
   ],
   "compilerOptions": {

@@ -72,7 +72,10 @@ function fileExists(file: string): boolean {
   }
 }
 
-/** Phones still draw a few built-in features as frames from these files. */
+/**
+ * Phones still draw a few built-in features as frames from these files.
+ * scripts/build-phone-frames.mjs builds them from phone-frames/.
+ */
 export const MOBILE_FRAME_DIR = "mobile-frame";
 
 function mobileFrame(plugin: AssetPlugin): AssetPlugin | null {

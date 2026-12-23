@@ -157,9 +157,7 @@ function walk(dir, exempt, out) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      // A frozen copy of an old plugin bundle that phones still load.
-      if (entry.name === "node_modules" || entry.name === "mobile-frame")
-        continue;
+      if (entry.name === "node_modules") continue;
       walk(full, exempt, out);
     } else if (/\.(tsx?|mjs|cjs|jsx?)$/.test(entry.name)) {
       out.push(full);
