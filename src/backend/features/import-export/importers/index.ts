@@ -2,6 +2,7 @@ import { looksLikeAsbru, parseAsbru } from "./asbru.js";
 import { looksLikeCsv, parseCsvHosts } from "./csv.js";
 import { looksLikeMobaXterm, parseMobaXterm } from "./mobaxterm.js";
 import { looksLikeMremoteng, parseMremoteng } from "./mremoteng.js";
+import { looksLikeRdp, parseRdpFiles } from "./rdp.js";
 import { looksLikePutty, parsePutty } from "./putty.js";
 import { looksLikeRemmina, parseRemmina } from "./remmina.js";
 import { looksLikeRoyalTs, parseRoyalTs } from "./royalts.js";
@@ -37,6 +38,7 @@ const IMPORTERS: Record<AppFormat, Importer> = {
     parse: parseSecureCrt,
   },
   putty: { looksLike: looksLikePutty, parse: parsePutty },
+  rdp: { looksLike: looksLikeRdp, parse: parseRdpFiles },
   mobaxterm: { looksLike: looksLikeMobaXterm, parse: parseMobaXterm },
   remmina: { looksLike: looksLikeRemmina, parse: parseRemmina },
   asbru: { looksLike: looksLikeAsbru, parse: parseAsbru },
@@ -121,6 +123,7 @@ export function toTermixRow(
     ...(!ssh && username ? { [`${type}User`]: username } : {}),
     ...(!ssh && host.password ? { [`${type}Password`]: host.password } : {}),
     ...(host.domain ? { rdpDomain: host.domain } : {}),
+    ...(host.guacamoleConfig ? { guacamoleConfig: host.guacamoleConfig } : {}),
     enableSsh: ssh,
     enableTerminal: ssh,
     enableFileManager: ssh,

@@ -5143,7 +5143,7 @@
           "rdpPerformance": "RDP performance",
           "deviceRedirection": "Device redirection",
           "session": "Session",
-          "gateway": "Gateway",
+          "gateway": "RD Gateway",
           "remoteApp": "RemoteApp",
           "clipboard": "Clipboard",
           "sessionRecording": "Session recording",
@@ -7772,7 +7772,8 @@
           "remmina": "Remmina",
           "tabby": "Tabby",
           "asbru": "Asbru Connection Manager",
-          "sshconfig": "SSH config"
+          "sshconfig": "SSH config",
+          "rdp": "Remote Desktop file"
         },
         "hints": {
           "auto": "Pick the export file and Termix works out which app it came from.",
@@ -7785,7 +7786,8 @@
           "remmina": "Pick your .remmina files from ~/.local/share/remmina. Add remmina.pref from ~/.config/remmina to bring passwords along.",
           "tabby": "Pick config.yaml from the Tabby folder. Saved passwords and keys need your vault passphrase.",
           "asbru": "Export your connections from Asbru, or pick asbru.yml from ~/.config/asbru. Passwords are not read.",
-          "sshconfig": "Pick your SSH config, or the whole .ssh folder to bring keys and included files along. ProxyJump and ProxyCommand become jump hosts. Nothing in the file is run."
+          "sshconfig": "Pick your SSH config, or the whole .ssh folder to bring keys and included files along. ProxyJump and ProxyCommand become jump hosts. Nothing in the file is run.",
+          "rdp": "Pick one or more .rdp files, or a folder of them. The RD Gateway comes along. Passwords in the file only open on the PC that saved them, so they are left out."
         },
         "files": "Files",
         "options": "Options",

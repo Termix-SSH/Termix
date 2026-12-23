@@ -92,6 +92,8 @@
 - The audit log records who showed, copied or exported a saved password or key, for which host or credential, never the value
 - A Screenshot button in RDP, VNC, Telnet and RustDesk sessions saves the picture as PNG or copies it, at the session's full size. Turning off downloads or copying for a host turns off that part too
 - RDP hosts on VMConnect have a VM id field in the host form
+- RDP through a Remote Desktop Gateway works without guacd, over HTTPS with the gateway's own login or the host's. A gateway certificate no authority signed is shown to you first and remembered for that host, and a refused login, a policy that says no and a PC the gateway can't reach each say so. Quick Connect has the gateway fields under Advanced
+- Import .rdp files. An RD Gateway comes along from them and from mRemoteNG
 - A remote desktop session that needs too much memory is closed with a message, and other sessions keep running
 - Import from another app also reads Royal TS, Remmina, Tabby and Asbru Connection Manager, with their folders, protocols, keys and jump hosts
 - SSH config import turns ProxyJump and the common ProxyCommand forms into jump hosts, adding the ones that are missing, and lists what it could not bring over

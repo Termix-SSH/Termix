@@ -10,6 +10,7 @@ export const APP_FORMATS = [
   "tabby",
   "asbru",
   "sshconfig",
+  "rdp",
 ] as const;
 
 export type AppFormat = (typeof APP_FORMATS)[number];

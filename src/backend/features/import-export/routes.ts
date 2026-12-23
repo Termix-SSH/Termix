@@ -160,7 +160,7 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
    * /plugin-api/import-export/app-import:
    *   post:
    *     summary: Import hosts from another app
-   *     description: Reads hosts from an OpenSSH config, Termius or another CSV, MobaXterm, PuTTY, SecureCRT, mRemoteNG, Royal TS, Remmina, Tabby or Asbru files. With preview set it only returns what it found. Otherwise the hosts are imported with the same rules as bulk-import, up to 2000 at once, and jump hosts are matched to existing hosts or added. Nothing in a file is run. The user needs the host create and edit permissions.
+   *     description: Reads hosts from an OpenSSH config, Termius or another CSV, MobaXterm, PuTTY, SecureCRT, mRemoteNG, Royal TS, Remmina, Tabby, Asbru or .rdp files. With preview set it only returns what it found. Otherwise the hosts are imported with the same rules as bulk-import, up to 2000 at once, and jump hosts are matched to existing hosts or added. Nothing in a file is run. The user needs the host create and edit permissions.
    *     tags:
    *       - Import and Export
    *     requestBody:
@@ -184,7 +184,7 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
    *                       description: The text of the file. Include key files, an SSH config's Include files or remmina.pref to have them read.
    *               format:
    *                 type: string
-   *                 enum: [auto, termius, mobaxterm, putty, securecrt, mremoteng, royalts, remmina, tabby, asbru, sshconfig]
+   *                 enum: [auto, termius, mobaxterm, putty, securecrt, mremoteng, royalts, remmina, tabby, asbru, sshconfig, rdp]
    *               password:
    *                 type: string
    *                 description: The mRemoteNG master password or the Tabby vault passphrase.

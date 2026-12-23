@@ -308,6 +308,125 @@ function confCons(
 <mrng:Connections xmlns:mrng="http://mremoteng.org" ${attrs}>${options.fullFile ? enc(nodes) : nodes}</mrng:Connections>`;
 }
 
+describe("Remote Desktop files", () => {
+  const rdp = (...lines: string[]) =>
+    ["screen mode id:i:2", ...lines, ""].join("\r\n");
+
+  it("reads the address, login and RD Gateway", () => {
+    const text = rdp(
+      "full address:s:desk.corp.example:3390",
+      "username:s:CORP\\ada",
+      "gatewayhostname:s:gw.example.com:8443",
+      "gatewayusagemethod:i:2",
+      "loadbalanceinfo:s:tsv://MS Terminal Services Plugin.1.Pool",
+    );
+    expect(detectFormat(file(text))).toBe("rdp");
+    const out = parseApp("rdp", file(text, "work/Ada desk.rdp"));
+    expect(out).toEqual({
+      skipped: [],
+      hosts: [
+        {
+          name: "Ada desk",
+          ip: "desk.corp.example",
+          port: 3390,
+          username: "ada",
+          domain: "CORP",
+          folder: [],
+          tags: [],
+          notes: "",
+          connectionType: "rdp",
+          guacamoleConfig: {
+            "gateway-hostname": "gw.example.com",
+            "gateway-port": "8443",
+            "load-balance-info": "tsv://MS Terminal Services Plugin.1.Pool",
+          },
+        },
+      ],
+    });
+    expect(toTermixRow(out.hosts[0], "")).toMatchObject({
+      connectionType: "rdp",
+      guacamoleConfig: { "gateway-hostname": "gw.example.com" },
+    });
+  });
+
+  it("leaves out a gateway that is switched off", () => {
+    const [host] = parseApp(
+      "rdp",
+      file(
+        rdp(
+          "full address:s:[2001:db8::5]:3391",
+          "server port:i:3389",
+          "gatewayhostname:s:gw.example.com",
+          "gatewayusagemethod:i:0",
+        ),
+      ),
+    ).hosts;
+    expect(host).toMatchObject({ ip: "2001:db8::5", port: 3391 });
+    expect(host).not.toHaveProperty("guacamoleConfig");
+  });
+
+  it("keeps a RemoteApp and names a file without an address", () => {
+    const out = parseApp("rdp", [
+      {
+        name: "app.rdp",
+        content: rdp(
+          "alternate full address:s:farm.example",
+          "remoteapplicationmode:i:1",
+          "remoteapplicationprogram:s:||Excel",
+          "alternate shell:s:rdpinit.exe",
+        ),
+      },
+      { name: "broken.rdp", content: rdp() },
+      { name: "readme.txt", content: "hello" },
+    ]);
+    expect(out.hosts[0].guacamoleConfig).toEqual({ "remote-app": "||Excel" });
+    expect(out.skipped).toEqual([{ name: "broken", code: "noHost" }]);
+    expect(() => parseApp("rdp", file("hello", "readme.txt"))).toThrow(
+      ImportFormatError,
+    );
+  });
+});
+
+describe("mRemoteNG RD Gateways", () => {
+  const node = (attributes: string) =>
+    `<Connections ConfVersion="2.7" EncryptionEngine="AES" BlockCipherMode="GCM" KdfIterations="1000"><Node Name="dc" Type="Connection" Hostname="10.4.0.2" Protocol="RDP" Port="3389" ${attributes} /></Connections>`;
+  const read = (attributes: string) =>
+    parseApp("mremoteng", file(node(attributes)));
+
+  it("brings the gateway and its own login", () => {
+    const out = read(
+      `RDGatewayUsageMethod="Always" RDGatewayHostname="gw.example.com" RDGatewayUseConnectionCredentials="No" RDGatewayUsername="gwuser" RDGatewayPassword="${mrngEncrypt("gw-pass", "mR3m")}" RDGatewayDomain="EDGE"`,
+    );
+    expect(out.hosts[0].guacamoleConfig).toEqual({
+      "gateway-hostname": "gw.example.com",
+      "gateway-username": "gwuser",
+      "gateway-password": "gw-pass",
+      "gateway-domain": "EDGE",
+    });
+    expect(out.skipped).toEqual([]);
+  });
+
+  it("uses the host's login when the gateway does", () => {
+    expect(
+      read(
+        'RDGatewayUsageMethod="Detect" RDGatewayHostname="gw.example.com" RDGatewayUseConnectionCredentials="Yes" RDGatewayUsername="old"',
+      ).hosts[0].guacamoleConfig,
+    ).toEqual({ "gateway-hostname": "gw.example.com" });
+  });
+
+  it("ignores one that is off, and says when its password can't be read", () => {
+    expect(
+      read('RDGatewayUsageMethod="Never" RDGatewayHostname="gw.example.com"')
+        .hosts[0].guacamoleConfig,
+    ).toBeUndefined();
+    expect(
+      read(
+        'RDGatewayUsageMethod="Always" RDGatewayHostname="gw.example.com" RDGatewayUseConnectionCredentials="No" RDGatewayPassword="bm90IHNlYWxlZA=="',
+      ).skipped,
+    ).toEqual([{ name: "dc", code: "password" }]);
+  });
+});
+
 describe("mRemoteNG", () => {
   it("decrypts passwords with the default master password", () => {
     const xml = confCons("mR3m");
