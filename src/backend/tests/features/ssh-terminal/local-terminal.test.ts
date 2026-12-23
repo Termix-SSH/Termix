@@ -37,6 +37,7 @@ function setup(options: { available?: boolean; userId?: string } = {}) {
   const pty = fakePty();
   const spawn = vi.fn(async () => pty);
   const ctx = {
+    log: { info: vi.fn() },
     desktop: {
       local: {
         available: () => options.available ?? true,
@@ -88,6 +89,33 @@ describe("local terminal socket", () => {
     expect(socket.messages().at(-1)).toEqual({ type: "data", data: "early" });
     pty.emitData("later");
     expect(socket.messages().at(-1)).toEqual({ type: "data", data: "later" });
+  });
+
+  it("sets the shell up out of sight when asked to", async () => {
+    const { handler, connection, socket, pty, spawn } = setup();
+    (connection as { request: { url: string } }).request.url =
+      "/x?cols=80&rows=24&integration=auto";
+    await handler.handleConnection(connection);
+    expect(spawn.mock.calls[0]).toEqual([
+      expect.objectContaining({
+        powershellArgs: expect.arrayContaining(["-EncodedCommand"]),
+      }),
+    ]);
+    socket.emit("message", Buffer.from(JSON.stringify({ type: "ready" })));
+    pty.emitData("$ ");
+    await vi.waitFor(() => expect(pty.write).toHaveBeenCalledTimes(1));
+    const hook = String(pty.write.mock.calls[0]);
+    const nonce = /633;tmx;([0-9a-f]+);/.exec(hook)![1];
+    socket.emit(
+      "message",
+      Buffer.from(JSON.stringify({ type: "input", data: "ls\r" })),
+    );
+    expect(pty.write).toHaveBeenCalledTimes(1);
+    pty.emitData(hook);
+    pty.emitData(`\x1b]633;tmx;${nonce};5.2//;0\x07$ `);
+    expect(pty.write).toHaveBeenLastCalledWith("ls\r");
+    const data = socket.messages().filter((m) => m.type === "data");
+    expect(data.map((m) => m.data)).toEqual(["$ ", "\r\x1b[J$ "]);
   });
 
   it("clamps the size and ignores oversized input", async () => {

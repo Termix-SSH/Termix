@@ -152,14 +152,20 @@ export function spawnLocalPty(options?: {
   cols?: number;
   rows?: number;
   shell?: string;
+  /** Extra arguments for PowerShell. Core only, so not in the SDK's types. */
+  powershellArgs?: string[];
 }): PluginLocalPty {
   const pty = loadNodePty();
   const cols = Math.min(MAX_PTY_COLS, Math.max(2, Number(options?.cols) || 80));
   const rows = Math.min(MAX_PTY_ROWS, Math.max(1, Number(options?.rows) || 24));
   const shellConfig = resolveLocalShell(process.platform, options?.shell);
 
+  const args = /(?:powershell|pwsh)(?:\.exe)?$/i.test(shellConfig.file)
+    ? (options?.powershellArgs ?? shellConfig.args)
+    : shellConfig.args;
+
   const start = () =>
-    pty.spawn(shellConfig.file, shellConfig.args, {
+    pty.spawn(shellConfig.file, args, {
       name: "xterm-256color",
       cols,
       rows,

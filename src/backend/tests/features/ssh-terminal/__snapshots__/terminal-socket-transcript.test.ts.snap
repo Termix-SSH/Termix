@@ -29,7 +29,7 @@ exports[`terminal socket transcript > connects, streams, resizes, reattaches and
     "open_file_in_editor {"path":"/etc/hosts"}",
   ],
   "second": [
-    "data {"data":"Welcome\\r\\nroot@box:~# €!while away\\r\\n"}",
+    "data {"data":"Welcome\\r\\nroot@box:~# €!while away\\r\\n","replay":true}",
     "resized {"cols":100,"rows":30}",
     "sessionAttached {"sessionId":"<id>","tmuxSession":null}",
     "connected {"message":"Session reattached"}",

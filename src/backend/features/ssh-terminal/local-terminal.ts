@@ -9,6 +9,8 @@ import {
   type TerminalRecorder,
 } from "../session-recording/terminal.js";
 import type { FeatureContext } from "../types.js";
+import { hookForProgram, powershellArgs } from "./shell-hooks.js";
+import { ShellSetup } from "./shell-setup.js";
 
 interface Socket {
   readyState: number;
@@ -67,6 +69,7 @@ export function createLocalTerminalSocket(ctx: FeatureContext) {
     const cols = clampSize(params.get("cols"), 2, 500, 80);
     const rows = clampSize(params.get("rows"), 1, 300, 24);
     const shell = params.get("shell") ?? undefined;
+    const integration = params.get("integration") === "auto";
 
     let recorder: TerminalRecorder | null = null;
     ws.on("close", (() => void recorder?.end()) as never);
@@ -86,7 +89,15 @@ export function createLocalTerminalSocket(ctx: FeatureContext) {
 
     let pty: PluginLocalPty;
     try {
-      pty = await ctx.desktop.local.pty.spawn({ cols, rows, shell });
+      const options = {
+        cols,
+        rows,
+        shell,
+        ...(integration
+          ? { powershellArgs: powershellArgs("powershell") }
+          : {}),
+      };
+      pty = await ctx.desktop.local.pty.spawn(options);
     } catch (error) {
       send({
         type: "error",
@@ -103,14 +114,27 @@ export function createLocalTerminalSocket(ctx: FeatureContext) {
 
     let ready = false;
     let buffered = "";
-    const stopData = pty.onData((data) => {
+    const show = (data: string) => {
+      if (!data) return;
       recorder.output(data);
       if (!ready) {
         buffered = (buffered + data).slice(-MAX_BUFFERED);
         return;
       }
       send({ type: "data", data });
-    });
+    };
+    const hook = integration ? hookForProgram(pty.shell) : null;
+    const setup =
+      hook && hook !== "powershell"
+        ? new ShellSetup({
+            shell: hook,
+            write: (data) => pty.write(data),
+            show,
+            onDone: (result) =>
+              ctx.log.info(`Shell integration in the local shell: ${result}`),
+          })
+        : null;
+    const stopData = pty.onData((data) => show(setup?.output(data) ?? data));
     const stopExit = pty.onExit((exitCode) => {
       send({ type: "exit", exitCode });
       ws.close(1000, "Exited");
@@ -135,7 +159,7 @@ export function createLocalTerminalSocket(ctx: FeatureContext) {
         message.data.length <= MAX_WRITE
       ) {
         recorder.input(message.data);
-        pty.write(message.data);
+        if (!setup?.input(message.data)) pty.write(message.data);
       } else if (message.type === "resize") {
         const size = [Number(message.cols), Number(message.rows)] as const;
         pty.resize(...size);
@@ -148,6 +172,7 @@ export function createLocalTerminalSocket(ctx: FeatureContext) {
     }) as never);
 
     ws.on("close", (() => {
+      setup?.close();
       stopData();
       stopExit();
       pty.kill();

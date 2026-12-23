@@ -362,6 +362,20 @@ export async function loadServerHost(
     }
   }
 
+  a.shellIntegration = false;
+  a.probedShell = null;
+  if (a.serverHostId != null) {
+    try {
+      a.shellIntegration =
+        (await c.ctx.settings.getHost(
+          a.serverHostId,
+          HOST_KEYS.shellIntegration,
+        )) === "auto";
+    } catch {
+      a.shellIntegration = false;
+    }
+  }
+
   // X11 needs the host's switch and an X server the admin named.
   a.x11Display = null;
   if (a.serverHostId != null) {

@@ -3,7 +3,8 @@
  * attributes, cursor position, colors, versions). Live, the terminal answers
  * them; replayed on reattach it would answer again, and the answers land in
  * the shell as typed text (1;2c at the prompt). So they are taken out of the
- * replay. Nothing they draw is lost: they draw nothing.
+ * replay. Nothing they draw is lost: they draw nothing. Messages from
+ * programs go too, or every reattach would show them again.
  */
 const QUERIES = [
   // DA1, DA2, DA3: ESC [ c, ESC [ > c, ESC [ = c (optional 0)
@@ -20,6 +21,9 @@ const QUERIES = [
   /\x1b\[1[468]t/g,
   // OSC color queries: ESC ] 4;n;? / 10;? / 11;? / 12;? ending in BEL or ST
   /\x1b\](?:4;\d+|1[0-2]);\?(?:\x07|\x1b\\)/g,
+  // Messages from programs: OSC 9 (not its progress and folder forms), 99
+  // and 777. They were shown when they came in.
+  /\x1b\](?:9;(?!4;|9;)|99;|777;)[^\x07\x1b]*(?:\x07|\x1b\\)/g,
   // DCS requests: XTGETTCAP (ESC P + q ...) and DECRQSS (ESC P $ q ...)
   /\x1bP[+$]q[^\x1b\x07]*(?:\x07|\x1b\\)/g,
 ];

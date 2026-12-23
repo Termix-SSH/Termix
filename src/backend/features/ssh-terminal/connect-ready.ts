@@ -15,7 +15,8 @@ import type {
   ConnectAttempt,
   TerminalConnection,
 } from "./terminal-connection.js";
-import { onShellOpened } from "./connect-shell.js";
+import { logShellSetup, onShellOpened } from "./connect-shell.js";
+import { powershellArgs, probeShell, type ProbedShell } from "./shell-hooks.js";
 import { learnMacAddress } from "../wake-on-lan/index.js";
 
 /** Late enough to stay out of the way of the shell starting. */
@@ -164,7 +165,7 @@ export function onConnectionReady(c: TerminalConnection, a: ConnectAttempt) {
       c.sessionManager.getBuffer(a.existingSession),
     );
     if (buffered) {
-      c.ws.send(JSON.stringify({ type: "data", data: buffered }));
+      c.ws.send(JSON.stringify({ type: "data", data: buffered, replay: true }));
     }
     c.ws.send(
       JSON.stringify({
@@ -335,17 +336,45 @@ function openShell(c: TerminalConnection, a: ConnectAttempt): void {
     cleanupAuthState(c, a.connectionTimeout);
     return;
   }
-  // Closed meanwhile, and cleaned up by whoever closed it.
+  // tmux swallows the marks, so a shell that ends up in it is left alone.
+  if (
+    a.conn &&
+    a.shellIntegration &&
+    !a.autoTmuxEnabled &&
+    !a.tmuxAttachSession
+  ) {
+    void probeShell(a.conn).then(
+      c.bind((probed: ProbedShell | null) => {
+        a.probedShell = probed;
+        if (!probed) logShellSetup(c, a, "unknown-shell");
+        startShell(c, a);
+      }),
+    );
+    return;
+  }
+  startShell(c, a);
+}
+
+/** Opens the shell, unless the connection closed meanwhile. */
+function startShell(c: TerminalConnection, a: ConnectAttempt): void {
   if (!a.conn || !c.sshConn) return;
-  a.conn.shell(
-    {
-      rows: a.connectData.rows,
-      cols: a.connectData.cols,
-      term: "xterm-256color",
-    } as PseudoTtyOptions,
-    a.x11Display ? { x11: { single: false, screen: a.x11Display.screen } } : {},
-    c.bind((err: Error | undefined, stream: ClientChannel) =>
-      onShellOpened(c, a, err, stream),
-    ),
+  const pty = {
+    rows: a.connectData.rows,
+    cols: a.connectData.cols,
+    term: "xterm-256color",
+  } as PseudoTtyOptions;
+  const x11 = a.x11Display
+    ? { x11: { single: false, screen: a.x11Display.screen } }
+    : {};
+  const opened = c.bind((err: Error | undefined, stream: ClientChannel) =>
+    onShellOpened(c, a, err, stream),
   );
+  const program = a.probedShell?.program;
+  if (program) {
+    // PowerShell takes the hook as an argument, so nothing is typed.
+    const command = [program, ...powershellArgs(program)].join(" ");
+    a.conn.exec(command, { pty, ...x11 }, opened);
+    return;
+  }
+  a.conn.shell(pty, x11, opened);
 }

@@ -83,6 +83,7 @@ export async function handleGuestConnection(
       case "input":
         if (typeof data !== "string") break;
         s.sessionManager.bufferInput(sessionId, data);
+        if (live?.shellSetup?.input(data)) break;
         live?.sshStream?.write(Buffer.from(data, "utf8"));
         break;
       case "ping":
@@ -99,7 +100,7 @@ export async function handleGuestConnection(
 
   const buffered = stripTerminalQueries(s.sessionManager.getBuffer(session));
   if (buffered) {
-    ws.send(JSON.stringify({ type: "data", data: buffered }));
+    ws.send(JSON.stringify({ type: "data", data: buffered, replay: true }));
   }
   ws.send(JSON.stringify({ type: "connected" }));
 

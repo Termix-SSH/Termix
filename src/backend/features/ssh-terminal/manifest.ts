@@ -224,6 +224,15 @@ export const manifest: PluginManifest = {
       {
         id: "toggleBroadcast",
       },
+      {
+        id: "previousCommand",
+      },
+      {
+        id: "nextCommand",
+      },
+      {
+        id: "copyLastOutput",
+      },
     ],
     uses: [
       "files.openEditor",

@@ -17,6 +17,7 @@ import type { TmuxSessionsV1 } from "./services.js";
 import type { TmuxSessionRef } from "./tmux-attach-plan.js";
 import type { StringDecoder } from "node:string_decoder";
 import type { ZmodemGate } from "./zmodem.js";
+import type { ProbedShell } from "./shell-hooks.js";
 import type { X11Display } from "../shared/x11.js";
 import type { SSHAuthManager } from "./keyboard-prompt.js";
 import type { TunnelSettings } from "./cloudflare-tunnel.js";
@@ -212,6 +213,10 @@ export interface ConnectAttempt {
   serverHostId: number | null;
   autoTmuxEnabled: boolean;
   autoTmuxAskWhenOne: boolean;
+  /** Set up shell integration in the new shell. */
+  shellIntegration: boolean;
+  /** The login shell, once asked. */
+  probedShell: ProbedShell | null;
   x11Display: X11Display | null;
   tunnel: TunnelSettings;
   cloudflareTunnelEnabled: boolean;

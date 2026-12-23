@@ -47,7 +47,7 @@ export function onAttachSession(c: TerminalConnection, data: unknown) {
     c.isConnected = true;
     const buffered = stripTerminalQueries(c.sessionManager.getBuffer(session));
     if (buffered) {
-      c.ws.send(JSON.stringify({ type: "data", data: buffered }));
+      c.ws.send(JSON.stringify({ type: "data", data: buffered, replay: true }));
     }
     const attachCols = toTerminalDimension(attachData.cols);
     const attachRows = toTerminalDimension(attachData.rows);

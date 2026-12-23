@@ -17,8 +17,9 @@ export function onInput(c: TerminalConnection, data: unknown) {
   if (c.currentSessionId) {
     c.sessionManager.bufferInput(c.currentSessionId, inputData);
   }
-  const inputStream =
-    c.sessionManager.getSession(c.currentSessionId)?.sshStream ?? c.sshStream;
+  const session = c.sessionManager.getSession(c.currentSessionId);
+  if (session?.shellSetup?.input(inputData)) return;
+  const inputStream = session?.sshStream ?? c.sshStream;
   if (inputStream) {
     if (inputData === "\t") {
       inputStream.write(inputData);

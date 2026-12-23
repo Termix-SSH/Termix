@@ -1,3 +1,4 @@
+import type { ShellSetup } from "./shell-setup.js";
 import { type Client, type ClientChannel } from "ssh2";
 import { WebSocket } from "ws";
 import { type FeatureLogger } from "../shared/logger.js";
@@ -105,6 +106,8 @@ export interface TerminalSession {
   tmuxSessionName: string | null;
   /** tmux's session_created for tmuxSessionName, when known; survives a rename. */
   tmuxSessionCreated: number | null;
+  /** Setting up shell integration in the new shell, while it runs. */
+  shellSetup?: ShellSetup | null;
   terminatedByOwner: boolean;
   terminationReason: string | null;
 }
