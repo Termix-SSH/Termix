@@ -7,7 +7,8 @@ import {
 import type { FeatureContext } from "../types.js";
 import { deliverToChannels } from "./hub.js";
 import type { AlertsRepository } from "./repository.js";
-import { validateChannelConfig, type SenderDeps } from "./senders.js";
+import type { SenderDeps } from "./channels/types.js";
+import { validateChannelConfig } from "./senders.js";
 import { maskConfig, mergeConfig } from "./channel-secrets.js";
 import type { ChannelDetail } from "../../../types/alerts/types.js";
 import { positiveInt } from "./route-values.js";

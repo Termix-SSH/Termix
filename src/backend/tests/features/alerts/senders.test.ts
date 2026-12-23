@@ -1,12 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import type { PluginFetchInit } from "../../../plugins/sdk/backend.js";
+import { parseRecipients } from "../../../features/alerts/channels/email.js";
+import type {
+  OutgoingAlert,
+  SenderDeps,
+} from "../../../features/alerts/channels/types.js";
 import {
   describeSendError,
-  parseRecipients,
   sendToChannel,
   validateChannelConfig,
-  type OutgoingAlert,
-  type SenderDeps,
 } from "../../../features/alerts/senders.js";
 import {
   matchesCategory,

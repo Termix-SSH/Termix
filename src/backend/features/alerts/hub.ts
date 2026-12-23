@@ -11,13 +11,9 @@ import {
   type DeliveryResult,
 } from "../../../types/alerts/types.js";
 import type { AlertsRepository, DeliverableChannel } from "./repository.js";
-import {
-  DeviceGoneError,
-  describeSendError,
-  sendToChannel,
-  type OutgoingAlert,
-  type SenderDeps,
-} from "./senders.js";
+import { DeviceGoneError } from "./channels/mobile.js";
+import type { OutgoingAlert, SenderDeps } from "./channels/types.js";
+import { describeSendError, sendToChannel } from "./senders.js";
 import type { AlertStream } from "./stream.js";
 
 const MAX_TITLE = 200;

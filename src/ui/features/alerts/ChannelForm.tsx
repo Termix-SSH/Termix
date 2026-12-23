@@ -10,7 +10,7 @@ import {
   CREATABLE_CHANNEL_TYPES,
   type ChannelType,
 } from "../../../types/alerts/types.js";
-import { CHANNEL_FIELDS, PRIVATE_NETWORK_TYPES } from "./channel-fields";
+import { CHANNEL_FORMS } from "./channel-fields";
 import type { useChannelDraft } from "./use-channel-draft";
 
 function SwitchRow({
@@ -100,7 +100,7 @@ export function ChannelForm({
           />
         </FormRow>
       )}
-      {CHANNEL_FIELDS[draft.type].map((field) => {
+      {CHANNEL_FORMS[draft.type].fields.map((field) => {
         const placeholder = field.keep
           ? keep(field.key, field.placeholder)
           : field.placeholder;
@@ -141,7 +141,7 @@ export function ChannelForm({
           </FormRow>
         );
       })}
-      {PRIVATE_NETWORK_TYPES.has(draft.type) && (
+      {CHANNEL_FORMS[draft.type].privateNetwork && (
         <SwitchRow
           label={t("channels.privateNetwork")}
           hint={t("channels.privateNetworkHint")}

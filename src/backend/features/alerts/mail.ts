@@ -1,5 +1,5 @@
 import type { FeatureContext } from "../types.js";
-import type { SendMail, SmtpSettings } from "./senders.js";
+import type { SendMail, SmtpSettings } from "./channels/types.js";
 
 const str = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 

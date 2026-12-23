@@ -7,7 +7,7 @@ import {
 import type { FeatureContext } from "../types.js";
 import type { Announcements } from "./announcements.js";
 import type { AlertsRepository } from "./repository.js";
-import { type SenderDeps } from "./senders.js";
+import type { SenderDeps } from "./channels/types.js";
 
 import type { AlertStream } from "./stream.js";
 

@@ -6,7 +6,7 @@ import { readSmtp, sendMail } from "./mail.js";
 import { createAlertsRepository } from "./repository.js";
 import { registerRoutes } from "./routes.js";
 import { registerOperations } from "./operations.js";
-import type { SenderDeps } from "./senders.js";
+import type { SenderDeps } from "./channels/types.js";
 import { ALERTS_TOPIC, createAlertStream } from "./stream.js";
 import { serveMail } from "../../notify/mail.js";
 import { userEvents } from "../../http/user-events.js";
