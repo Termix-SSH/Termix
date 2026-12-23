@@ -4,7 +4,8 @@ import { REQUIRED_MESSAGE } from "../session-recording/policy.js";
 import { runningRecorder } from "../session-recording/recorder.js";
 import { freeBytes, MIN_FREE_BYTES } from "../session-recording/writer.js";
 import type { CutShort } from "../session-recording/writer.js";
-import { errorMessage, type RemoteDesktopLogger } from "./log.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import type { GuacamoleRecordingMetadata } from "./token-service.js";
 
 const CHECK_MS = 10_000;
@@ -29,7 +30,7 @@ export type GuacdRecordings = ReturnType<typeof createGuacdRecordings>;
  * is, so one that was running when Termix stopped is not lost.
  */
 export function createGuacdRecordings(deps: {
-  log: RemoteDesktopLogger;
+  log: FeatureLogger;
   dir: string;
   checkMs?: number;
   waitMs?: number;
@@ -108,7 +109,7 @@ export function createGuacdRecordings(deps: {
         log.warn("Could not write to the guacd recordings folder", {
           operation: "guac_recording_note_error",
           path: dir,
-          error: errorMessage(error),
+          error: getErrorMessage(error),
         });
       }
     },
@@ -155,7 +156,7 @@ export function createGuacdRecordings(deps: {
           log.warn("Could not take over a guacd recording", {
             operation: "guac_recording_recover_error",
             path: note,
-            error: errorMessage(error),
+            error: getErrorMessage(error),
           });
         }
       }

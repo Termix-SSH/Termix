@@ -1,9 +1,10 @@
 import type { Express } from "express";
-import { createFileLogger } from "./host-identity.js";
+import { createLogger } from "../shared/logger.js";
 import { ChannelOpenSerializer, getSessionSftp } from "./session.js";
 import type { FeatureContext } from "../types.js";
 
 import type { SessionStore } from "./session-store.js";
+import { endQuietly } from "../../utils/end-quietly.js";
 
 /** Finish a login that waits for a code or for a sign-in in the browser. */
 export function registerConnectAnswerRoutes(
@@ -17,7 +18,7 @@ export function registerConnectAnswerRoutes(
     scheduleSessionCleanup,
     logFileManagerActivity,
   } = store;
-  const fileLogger = createFileLogger(ctx.log);
+  const fileLogger = createLogger(ctx.log);
   /**
    * @openapi
    * /plugin-api/file-manager/connect-totp:
@@ -72,11 +73,7 @@ export function registerConnectAnswerRoutes(
 
     if (Date.now() - session.createdAt > 180000) {
       delete pendingTOTPSessions[sessionId];
-      try {
-        session.client.end();
-      } catch {
-        // expected
-      }
+      endQuietly(session.client);
       return res
         .status(408)
         .json({ error: "TOTP session timeout. Please reconnect." });
@@ -152,11 +149,7 @@ export function registerConnectAnswerRoutes(
       if (!responseSent) {
         responseSent = true;
         delete pendingTOTPSessions[sessionId];
-        try {
-          session.client.end();
-        } catch {
-          // expected
-        }
+        endQuietly(session.client);
         res.status(408).json({ error: "TOTP verification timeout" });
       }
     }, 60000);
@@ -220,11 +213,7 @@ export function registerConnectAnswerRoutes(
     }
     if (Date.now() - session.createdAt > 300000) {
       delete pendingTOTPSessions[sessionId];
-      try {
-        session.client.end();
-      } catch {
-        // expected
-      }
+      endQuietly(session.client);
       return res
         .status(408)
         .json({ error: "Sign-in session timeout. Please reconnect." });
@@ -235,11 +224,7 @@ export function registerConnectAnswerRoutes(
       if (!responseSent) {
         responseSent = true;
         delete pendingTOTPSessions[sessionId];
-        try {
-          session.client.end();
-        } catch {
-          // expected
-        }
+        endQuietly(session.client);
         res.status(408).json({ error: "Sign-in verification timeout" });
       }
     }, 60000);

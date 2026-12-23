@@ -12,6 +12,7 @@ import {
   isReservedTunnelName,
 } from "./utils.js";
 import type { FeatureContext } from "../types.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export interface TunnelRuntime {
   sourceClient: Client;
@@ -26,15 +27,6 @@ type TunnelStatusMap = Record<string, TunnelStatus>;
 
 const MANUAL_DISCONNECT_HOLD_MS = 5_000;
 const ACCESS_CACHE_MS = 60_000;
-
-export function errorMessage(
-  error: unknown,
-  fallback = "Unknown error",
-): string {
-  if (error instanceof Error && error.message) return error.message;
-  if (typeof error === "string" && error) return error;
-  return fallback;
-}
 
 export type TunnelManager = ReturnType<typeof createTunnelManager>;
 
@@ -77,7 +69,7 @@ export function createTunnelManager(ctx: FeatureContext) {
       try {
         listener();
       } catch (error) {
-        log.warn(`Tunnel status listener failed: ${errorMessage(error)}`);
+        log.warn(`Tunnel status listener failed: ${getErrorMessage(error)}`);
       }
     }
   }
@@ -423,7 +415,7 @@ export function createTunnelManager(ctx: FeatureContext) {
       return runtime;
     } catch (error) {
       connecting.delete(name);
-      const message = errorMessage(error, "Failed to create tunnel");
+      const message = getErrorMessage(error, "Failed to create tunnel");
       const errorType = classifyTunnelError(message);
       log.error(
         `Tunnel ${name} failed to connect: ${message}`,

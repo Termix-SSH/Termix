@@ -20,6 +20,7 @@ import {
   type RemoteProtocol,
 } from "./types.js";
 import type { FeatureContext } from "../../types.js";
+import { isRecord } from "../../../utils/values.js";
 
 const IDLE_MS = 30 * 60 * 1000;
 const MAX_READ_BYTES = 10 * 1024 * 1024;
@@ -723,8 +724,4 @@ function loginOf(target: PluginProtocolTarget): RemoteLogin {
     username: none ? "" : (username ?? ""),
     password: none ? "" : (password ?? ""),
   };
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === "object" && !Array.isArray(value);
 }

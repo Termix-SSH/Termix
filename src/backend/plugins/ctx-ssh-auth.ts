@@ -21,7 +21,7 @@ import {
   warmPluginGrants,
 } from "./permissions.js";
 import { randomBytes } from "node:crypto";
-import { getActor } from "./actor.js";
+import { actingUser, getActor } from "./actor.js";
 import {
   ownedRateLimitKey,
   recordFactorEnrollment,
@@ -81,12 +81,8 @@ interface Deps {
  * data and is never believed, or a plugin could borrow another user's jump
  * hosts and stored credentials by naming them.
  */
-function actingUser(resolvedFor?: string): string {
-  const actor = getActor() ?? resolvedFor;
-  if (actor) return actor;
-  throw new Error(
-    "ctx.ssh needs an acting user: call it inside a request or ctx.asUser",
-  );
+function sshUser(resolvedFor?: string): string {
+  return actingUser("ctx.ssh", resolvedFor);
 }
 
 /**
@@ -207,7 +203,7 @@ export function createPluginSsh({ manifest, bag, audit }: Deps): PluginSsh {
 
   /** The acting user for a call about this host. */
   const userFor = (host: number | PluginSshHost | undefined): string =>
-    actingUser(
+    sshUser(
       host && typeof host === "object" ? lookup(host)?.userId : undefined,
     );
 
@@ -328,7 +324,7 @@ export function createPluginSsh({ manifest, bag, audit }: Deps): PluginSsh {
 
     resolveHost: async (hostId, options) => {
       await checkSsh(true);
-      const userId = actingUser();
+      const userId = sshUser();
       // allowMissingLogin is not in the SDK types yet; plugins cast it.
       const resolved = await connections.resolveHost(hostId, userId, options);
       if (!resolved) return null;
@@ -362,12 +358,12 @@ export function createPluginSsh({ manifest, bag, audit }: Deps): PluginSsh {
 
     startInteraction: async (interaction, request) => {
       await checkSsh(true);
-      return connections.startInteraction(interaction, request, actingUser());
+      return connections.startInteraction(interaction, request, sshUser());
     },
 
     cancelInteraction: async (interaction, request) => {
       await checkSsh(false);
-      return connections.cancelInteraction(interaction, request, actingUser());
+      return connections.cancelInteraction(interaction, request, sshUser());
     },
 
     classifyKeyboardInteractive:

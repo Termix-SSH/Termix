@@ -19,10 +19,10 @@ import { getCredentialTypes } from "../credential-types.js";
 import { formatCredentialOutput } from "../credential-output.js";
 import {
   authenticateJWT,
-  isNonEmptyString,
   permissionManager,
   requireDataAccess,
 } from "./guards.js";
+import { isNonEmptyString } from "../../utils/values.js";
 
 export function registerCredentialCreateRoutes(router: Router) {
   /**
@@ -129,11 +129,9 @@ export function registerCredentialCreateRoutes(router: Router) {
             name,
             authType,
           });
-          return res
-            .status(400)
-            .json({
-              error: "Password is required for password authentication",
-            });
+          return res.status(400).json({
+            error: "Password is required for password authentication",
+          });
         }
         if (authType === "key" && !key) {
           authLogger.warn("SSH key required for key authentication", {

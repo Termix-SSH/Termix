@@ -1,5 +1,5 @@
 import express, { type Router } from "express";
-import type { TerminalLogger } from "./helpers.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import type { HistoryRepository } from "./history-repository.js";
 import { registerHistoryRoutes } from "./routes-history.js";
 import { registerSettingsRoutes } from "./routes-settings.js";
@@ -9,7 +9,7 @@ import type { FeatureContext } from "../types.js";
 
 export interface TerminalRouteDeps {
   ctx: FeatureContext;
-  log: TerminalLogger;
+  log: FeatureLogger;
   sessionManager: TerminalSessionManager;
   history: HistoryRepository;
 }

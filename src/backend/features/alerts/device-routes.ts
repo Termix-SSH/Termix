@@ -9,7 +9,8 @@ import {
 import type { FeatureContext } from "../types.js";
 import type { AlertsRepository } from "./repository.js";
 import { validateChannelConfig } from "./senders.js";
-import { actor, positiveInt } from "./route-values.js";
+import { positiveInt } from "./route-values.js";
+import { actor } from "../shared/requests.js";
 
 const INSTALL_ID = /^[A-Za-z0-9_-]{8,64}$/;
 

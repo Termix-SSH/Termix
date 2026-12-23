@@ -28,11 +28,11 @@ import {
 } from "../connect/auth-provider-registry.js";
 import { applyPluginHostImportSettings } from "../host-plugin-settings.js";
 import {
-  isNonEmptyString,
   isValidPort,
   normalizeHostLookFields,
   normalizeImportedHost,
 } from "../host-normalizers.js";
+import { isNonEmptyString } from "../../utils/values.js";
 import { hasHostLocks, hostLock, manualCreateBlockedBy } from "../locks.js";
 
 /** A request the caller got wrong. Routes answer it with a 400. */

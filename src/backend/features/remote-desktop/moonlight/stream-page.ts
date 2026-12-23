@@ -7,7 +7,7 @@ import type {
   PageTicket,
   PageTickets,
 } from "../../../http/page-proxy/tickets.js";
-import type { RemoteDesktopLogger } from "../log.js";
+import { type FeatureLogger } from "../../shared/logger.js";
 import type { MoonlightClient } from "./client.js";
 import type { FeatureContext } from "../../types.js";
 
@@ -180,7 +180,7 @@ export function configScript(ticket: string): string {
 
 interface StreamPageDeps {
   ctx: FeatureContext;
-  log: RemoteDesktopLogger;
+  log: FeatureLogger;
   client: MoonlightClient;
   tickets: PageTickets<MoonlightTarget>;
   enabled: () => Promise<boolean>;

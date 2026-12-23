@@ -17,9 +17,9 @@ import { registerUnlockRoutes } from "./unlock-routes.js";
 import {
   credentialGuard,
   errorMessage,
-  isNonEmptyString,
   referenceFailure,
 } from "./route-helpers.js";
+import { isNonEmptyString } from "../../utils/values.js";
 
 function validBaseUrl(raw: unknown): string | null {
   if (!isNonEmptyString(raw)) return null;

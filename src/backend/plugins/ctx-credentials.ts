@@ -27,7 +27,7 @@ import type {
 import ssh2 from "ssh2";
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
 import { assertCapability, capabilityRefused } from "./permissions.js";
-import { getActor } from "./actor.js";
+import { actingUser } from "./actor.js";
 import type { DisposableBag } from "./disposables.js";
 import { registerSecretResolver } from "../hosts/connect/secret-resolver-registry.js";
 import type { AuditCall } from "./audit-calls.js";
@@ -112,16 +112,6 @@ async function requireCorePermission(
   }
 }
 
-function actingUser(): string {
-  const userId = getActor();
-  if (!userId) {
-    throw new Error(
-      "ctx.credentials needs an acting user: call it inside a request or ctx.asUser",
-    );
-  }
-  return userId;
-}
-
 export function createPluginCredentials({
   manifest,
   bag,
@@ -147,7 +137,7 @@ export function createPluginCredentials({
     listSshKeys: async () => {
       try {
         await assertCapability(pluginId, "credentials:use", declared);
-        const userId = actingUser();
+        const userId = actingUser("ctx.credentials");
         await requireCorePermission(userId, "credentials.view");
         const { createCurrentCredentialRepository } =
           await import("../database/repositories/factory.js");
@@ -181,7 +171,7 @@ export function createPluginCredentials({
     list: async () => {
       try {
         await assertCapability(pluginId, "credentials:use", declared);
-        const userId = actingUser();
+        const userId = actingUser("ctx.credentials");
         await requireCorePermission(userId, "credentials.view");
         const { createCurrentCredentialRepository } =
           await import("../database/repositories/factory.js");
@@ -213,7 +203,7 @@ export function createPluginCredentials({
       const details = `SSH key "${input?.name ?? ""}"`;
       try {
         await assertCapability(pluginId, "credentials:write", declared);
-        const userId = actingUser();
+        const userId = actingUser("ctx.credentials");
         await requireCorePermission(userId, "credentials.create");
         if (!input?.name || !input.privateKey || !input.publicKey) {
           throw new Error("name, privateKey and publicKey are required");
@@ -257,7 +247,7 @@ export function createPluginCredentials({
       const details = `certificate of credential ${credentialId}`;
       try {
         await assertCapability(pluginId, "credentials:write", declared);
-        const userId = actingUser();
+        const userId = actingUser("ctx.credentials");
         await requireCorePermission(userId, "credentials.update");
         if (!Number.isInteger(credentialId) || credentialId <= 0) {
           throw new Error("A credential id is required");
@@ -296,7 +286,7 @@ export function createPluginCredentials({
       const details = `public key of credential ${credentialId}`;
       try {
         await assertCapability(pluginId, "credentials:use", declared);
-        const userId = actingUser();
+        const userId = actingUser("ctx.credentials");
         await requireCorePermission(userId, "credentials.view");
         if (!Number.isInteger(credentialId) || credentialId <= 0) {
           throw new Error("A credential id is required");
@@ -350,7 +340,7 @@ export function createPluginCredentials({
       const details = "resolved key references";
       try {
         await assertCapability(pluginId, "credentials:read", declared);
-        const userId = actingUser();
+        const userId = actingUser("ctx.credentials");
         const { resolveKeyReferences } =
           await import("../hosts/stored-ssh-key.js");
         const resolved = await resolveKeyReferences(userId, key, passphrase);

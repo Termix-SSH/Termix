@@ -10,7 +10,7 @@ import {
   createCurrentRbacAccessRepository,
   createCurrentSshCredentialUsageRepository,
 } from "../../database/repositories/factory.js";
-import { isNonEmptyString } from "../host-normalizers.js";
+import { isNonEmptyString } from "../../utils/values.js";
 import { recompute } from "../defaults/recompute.js";
 import {
   folderCredentialIds,

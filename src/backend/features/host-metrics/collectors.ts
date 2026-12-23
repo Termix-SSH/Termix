@@ -1,5 +1,5 @@
 import type { FeatureContext } from "../types.js";
-import type { MetricsLogger } from "./log.js";
+import { type FeatureLogger } from "../shared/logger.js";
 
 const COLLECTORS_SERVICE = "host-metrics.collectors";
 
@@ -21,7 +21,7 @@ export class CollectorRegistry {
       FeatureContext["services"],
       "get" | "providers"
     >,
-    private readonly log: MetricsLogger,
+    private readonly log: FeatureLogger,
   ) {}
 
   async run(

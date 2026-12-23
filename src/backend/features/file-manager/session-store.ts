@@ -1,14 +1,15 @@
-import { getErrorMessage } from "./error-message.js";
-import { createFileLogger } from "./host-identity.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+import { createLogger } from "../shared/logger.js";
 import type { PendingTOTPSession, SSHSession } from "./session.js";
 import { runDetached } from "./detached.js";
 import type { FeatureContext } from "../types.js";
+import { endQuietly } from "../../utils/end-quietly.js";
 
 export type SessionStore = ReturnType<typeof createSessionStore>;
 
 /** The open SSH sessions of the file manager and the logins that wait for a code. */
 export function createSessionStore(ctx: FeatureContext) {
-  const fileLogger = createFileLogger(ctx.log);
+  const fileLogger = createLogger(ctx.log);
   // No prototype, so an id like "__proto__" is only ever a missing key.
   const sshSessions: Record<string, SSHSession> = Object.create(null);
   const pendingTOTPSessions: Record<string, PendingTOTPSession> =
@@ -37,11 +38,7 @@ export function createSessionStore(ctx: FeatureContext) {
     } catch {
       // expected
     }
-    try {
-      session.client.end();
-    } catch {
-      // expected
-    }
+    endQuietly(session.client);
     clearTimeout(session.timeout);
     delete sshSessions[sessionId];
   }
@@ -63,11 +60,7 @@ export function createSessionStore(ctx: FeatureContext) {
     for (const sessionId of Object.keys(pendingTOTPSessions)) {
       const session = pendingTOTPSessions[sessionId];
       if (now - session.createdAt > 300000) {
-        try {
-          session.client.end();
-        } catch {
-          // expected
-        }
+        endQuietly(session.client);
         delete pendingTOTPSessions[sessionId];
       }
     }

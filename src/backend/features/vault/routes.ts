@@ -9,6 +9,7 @@ import type {
 import { sendResultPage } from "../opkssh/result-page.js";
 import { normalizeCaUrl, normalizeFingerprint } from "./step-ca-client.js";
 import { isProvider, isStepCa, PROVIDERS } from "./vault-client.js";
+import { isNonEmptyString } from "../../utils/values.js";
 
 /**
  * The signer sends the browser back here without a Termix session: the
@@ -17,10 +18,6 @@ import { isProvider, isStepCa, PROVIDERS } from "./vault-client.js";
 export const PUBLIC_PATHS = ["/oidc/callback"];
 
 const providerError = `provider must be one of ${PROVIDERS.join(", ")}`;
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === "string" && value.trim().length > 0;
-}
 
 function isHttpUrl(value: string): boolean {
   try {

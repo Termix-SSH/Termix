@@ -1,7 +1,8 @@
 import { StringDecoder } from "string_decoder";
 import { ZmodemGate } from "./zmodem.js";
 import { type ClientChannel } from "ssh2";
-import { getErrorMessage, cdCommandFor } from "./helpers.js";
+import { cdCommandFor } from "./helpers.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 import { findTmuxSession, planTmuxAttach } from "./tmux-attach-plan.js";
 import { tmuxHandle } from "./tmux-handle.js";
 import { tmuxCreatedAt } from "./socket-tmux.js";

@@ -41,7 +41,7 @@ import {
 import { computeTransferMbPerSec } from "./transfer-stats.js";
 import { TransferCancelledError } from "./transfer-errors.js";
 import { pluginCtx } from "./plugin-ctx.js";
-import { getErrorMessage } from "./error-message.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 import { ExpiringMap } from "../../utils/expiring-map.js";
 
 const DIRECT_BENCHMARK_BYTES = 8 * 1024 * 1024;

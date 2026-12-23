@@ -2,6 +2,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Request, Response, Router } from "express";
 import { isSecretName } from "../../../types/snippets/variables.js";
 import type { FeatureContext, FeatureTable } from "../types.js";
+import { actor } from "../shared/requests.js";
 
 interface SnippetSecretSummary {
   id: number;
@@ -157,10 +158,6 @@ function summary(row: SnippetSecretSummary): SnippetSecretSummary {
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
-}
-
-function actor(ctx: FeatureContext): string {
-  return ctx.currentActor() as string;
 }
 
 function paramId(raw: string | string[] | undefined): number {

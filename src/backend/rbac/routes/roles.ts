@@ -13,10 +13,7 @@ import {
 } from "../role-grants.js";
 import { pruneGrantsBy } from "../share-access.js";
 import { authenticateJWT, permissionManager } from "./guards.js";
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === "string" && value.trim().length > 0;
-}
+import { isNonEmptyString } from "../../utils/values.js";
 
 export function registerRoleRoutes(router: Router): void {
   /**

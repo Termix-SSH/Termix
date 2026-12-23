@@ -1,4 +1,4 @@
-import { errorMessage } from "./manager.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 import { readTunnelConnections } from "./connections.js";
 import type { SavedTunnelStore } from "./saved-store.js";
 import type { TunnelConnection } from "./types.js";
@@ -28,7 +28,9 @@ export async function moveLegacyTunnels(
   try {
     values = await ctx.settings.listHostValues(SETTING);
   } catch (error) {
-    ctx.log.warn(`Could not read old tunnel settings: ${errorMessage(error)}`);
+    ctx.log.warn(
+      `Could not read old tunnel settings: ${getErrorMessage(error)}`,
+    );
     return 0;
   }
 
@@ -46,7 +48,7 @@ export async function moveLegacyTunnels(
       }
     } catch (error) {
       ctx.log.warn(
-        `Could not move tunnels of host ${hostId}: ${errorMessage(error)}`,
+        `Could not move tunnels of host ${hostId}: ${getErrorMessage(error)}`,
       );
     }
   }
@@ -69,7 +71,7 @@ export async function mirrorTunnels(
     await ctx.settings.setHost(hostId, SETTING, connections);
   } catch (error) {
     ctx.log.warn(
-      `Could not mirror tunnels of host ${hostId}: ${errorMessage(error)}`,
+      `Could not mirror tunnels of host ${hostId}: ${getErrorMessage(error)}`,
     );
   }
 }

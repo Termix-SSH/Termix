@@ -6,6 +6,7 @@ import {
 } from "../../../types/snippets/variables.js";
 import type { FeatureContext } from "../types.js";
 import { maskSecrets } from "./execution.js";
+import { actor } from "../shared/requests.js";
 
 const TIMEOUT_MS = 5 * 60 * 1000;
 const MAX_OUTPUT = 16_000;
@@ -28,12 +29,6 @@ interface Deps {
     userId: string,
     names: string[],
   ) => Promise<Record<string, string>>;
-}
-
-function actor(ctx: FeatureContext): string {
-  const userId = ctx.currentActor();
-  if (!userId) throw new Error("This needs a user");
-  return userId;
 }
 
 /** Everything Snippets offers to the rest of Termix. */

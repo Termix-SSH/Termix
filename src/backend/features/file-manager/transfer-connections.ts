@@ -1,16 +1,17 @@
 import { isAskUsername } from "../shared/ask-username.js";
-import { createFileLogger } from "./host-identity.js";
+import { createLogger } from "../shared/logger.js";
 import { ChannelOpenSerializer, type SSHSession } from "./session.js";
 import type { FeatureContext } from "../types.js";
 
 import type { SessionStore } from "./session-store.js";
+import { endQuietly } from "../../utils/end-quietly.js";
 
 /** The separate SSH connections a host to host copy runs on. */
 export function createTransferConnections(
   ctx: FeatureContext,
   { sshSessions, verifySessionOwnership }: SessionStore,
 ) {
-  const fileLogger = createFileLogger(ctx.log);
+  const fileLogger = createLogger(ctx.log);
   function resolveBrowseHostId(
     browseSessionId: string,
     browseSession: SSHSession,
@@ -156,11 +157,7 @@ export function createTransferConnections(
     }
     session.sftpPending = undefined;
 
-    try {
-      session.client.end();
-    } catch {
-      // expected
-    }
+    endQuietly(session.client);
 
     clearTimeout(session.timeout);
     delete sshSessions[sessionId];

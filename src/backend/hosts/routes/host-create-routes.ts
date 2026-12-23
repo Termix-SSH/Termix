@@ -10,12 +10,12 @@ import {
 import { isQuickConnectAuthType } from "../connect/auth-provider-registry.js";
 import { ensureCoreSshAuthProviders } from "../connect/core-providers.js";
 import {
-  isNonEmptyString,
   isOptionalAuthType,
   isOptionalBoolean,
   isValidPort,
   stripSensitiveFields,
 } from "../host-normalizers.js";
+import { isNonEmptyString } from "../../utils/values.js";
 import { validateParentHostId } from "../host-parent-validation.js";
 import { newHostColumns } from "../host-columns.js";
 import { storeNewHost } from "../host-create.js";

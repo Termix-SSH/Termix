@@ -10,7 +10,8 @@ import type { AlertsRepository } from "./repository.js";
 import { validateChannelConfig, type SenderDeps } from "./senders.js";
 import { maskConfig, mergeConfig } from "./channel-secrets.js";
 import type { ChannelDetail } from "../../../types/alerts/types.js";
-import { actor, positiveInt } from "./route-values.js";
+import { positiveInt } from "./route-values.js";
+import { actor } from "../shared/requests.js";
 
 function forBrowser(channel: ChannelDetail | null) {
   if (!channel) return channel;

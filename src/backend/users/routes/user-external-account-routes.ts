@@ -10,15 +10,12 @@ import {
 } from "../../database/repositories/factory.js";
 import { deleteUserAndRelatedData } from "../delete-user-data.js";
 import { isExternalAccount } from "../../auth/external-account.js";
+import { isNonEmptyString } from "../../utils/values.js";
 
 type UserExternalAccountRoutesDeps = {
   authenticateJWT: RequestHandler;
   authManager: AuthManager;
 };
-
-function isNonEmptyString(val: unknown): val is string {
-  return typeof val === "string" && val.trim().length > 0;
-}
 
 /**
  * 2.9.0 could not match a 2.8 OIDC account to its provider and made a second

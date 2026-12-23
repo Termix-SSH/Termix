@@ -33,6 +33,7 @@ import type {
   SshConnectPurpose,
   SshPromptChannel,
 } from "./types.js";
+import { endQuietly } from "../../utils/end-quietly.js";
 
 export class SshConnectError extends Error {
   readonly code: string;
@@ -184,11 +185,7 @@ export async function connectHost(
   const dispose = () => {
     if (disposed) return;
     disposed = true;
-    try {
-      client.end();
-    } catch {
-      // already closed
-    }
+    endQuietly(client);
     jumpClient?.end();
   };
 

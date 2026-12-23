@@ -1,5 +1,5 @@
 import type { TunnelManager } from "./manager.js";
-import { errorMessage } from "./manager.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 import type { SavedTunnelStore, SavedTunnels } from "./saved-store.js";
 import {
   buildTunnelConfig,
@@ -25,7 +25,7 @@ export async function startAutoStartTunnels(
     saved = await store.listAll();
   } catch (error) {
     ctx.log.warn(
-      `Could not read saved tunnels for autostart: ${errorMessage(error)}`,
+      `Could not read saved tunnels for autostart: ${getErrorMessage(error)}`,
     );
     return 0;
   }
@@ -56,7 +56,7 @@ export async function startAutoStartTunnels(
             count++;
           } catch (error) {
             ctx.log.warn(
-              `Autostart tunnel ${index + 1} on host ${hostId} skipped: ${errorMessage(error)}`,
+              `Autostart tunnel ${index + 1} on host ${hostId} skipped: ${getErrorMessage(error)}`,
             );
           }
         }
@@ -64,7 +64,7 @@ export async function startAutoStartTunnels(
       });
     } catch (error) {
       ctx.log.warn(
-        `Autostart failed for host ${hostId}: ${errorMessage(error)}`,
+        `Autostart failed for host ${hostId}: ${getErrorMessage(error)}`,
       );
     }
   }

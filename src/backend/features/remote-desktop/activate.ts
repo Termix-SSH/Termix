@@ -23,7 +23,7 @@ import {
   readHostSettings,
   REMOTE_PROTOCOLS,
 } from "./host-settings.js";
-import { createLogger } from "./log.js";
+import { createLogger } from "../shared/logger.js";
 import { PAGE_PATH } from "./moonlight/stream-page.js";
 import { migrateGuacdHosts } from "./guacd-host.js";
 import { registerOperations } from "./operations.js";

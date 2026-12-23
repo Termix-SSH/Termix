@@ -11,12 +11,10 @@ import {
 } from "../../hosts/scripts/index.js";
 import { containerCommand } from "./docker-cli.js";
 import type { DockerSession, DockerSessions } from "./sessions.js";
-import {
-  DOCKER_TIMESTAMP_RE,
-  getErrorMessage,
-  sendFailure,
-  type DockerLogger,
-} from "./helpers.js";
+import { DOCKER_TIMESTAMP_RE } from "./helpers.js";
+import { sendFailure } from "../shared/responses.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+import { type FeatureLogger } from "../shared/logger.js";
 
 function notFound(error: unknown): boolean {
   return getErrorMessage(error, "").includes("No such container");
@@ -33,7 +31,7 @@ export function registerContainerRoutes(
     runAction,
   }: {
     sessions: DockerSessions;
-    log: DockerLogger;
+    log: FeatureLogger;
     sessionOf: (req: Request, res: Response) => DockerSession | null;
     refused: (error: unknown, res: Response) => boolean;
     runAction: (

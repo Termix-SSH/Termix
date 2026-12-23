@@ -3,10 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 import { openJumpTunnel } from "../../../features/remote-desktop/jump-tunnel.js";
 import { createMacosVncCompatibilityProxy } from "../../../features/remote-desktop/macos-vnc-proxy.js";
 import { tunnelPeerCheck } from "../../../features/remote-desktop/tunnel-peers.js";
-import type { RemoteDesktopLogger } from "../../../features/remote-desktop/log.js";
+import { type FeatureLogger } from "../../../features/shared/logger.js";
 import type { PluginContext } from "../../../plugins/sdk/backend.js";
 
-const log = { warn: vi.fn() } as unknown as RemoteDesktopLogger;
+const log = { warn: vi.fn() } as unknown as FeatureLogger;
 // guacd lives elsewhere, so a local client is not guacd.
 const lookup = async () => [{ address: "172.18.0.5", family: 4 }];
 

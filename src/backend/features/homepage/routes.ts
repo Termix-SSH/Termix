@@ -5,31 +5,12 @@ import {
   isValidServiceLinkUrl,
   normalizeServiceLinkUrl,
 } from "../../../types/service-link-url.js";
-
-function actor(ctx: FeatureContext): string {
-  // Core's plugin router authenticates every request and runs it as that user.
-  return ctx.currentActor() as string;
-}
+import { actor, logError } from "../shared/requests.js";
+import { isNonEmptyString } from "../../utils/values.js";
 
 function parseId(raw: unknown): number | null {
   const id = typeof raw === "string" ? parseInt(raw, 10) : NaN;
   return Number.isInteger(id) ? id : null;
-}
-
-function isNonEmptyString(val: unknown): val is string {
-  return typeof val === "string" && val.trim().length > 0;
-}
-
-function logError(
-  ctx: FeatureContext,
-  message: string,
-  error: unknown,
-  operation: string,
-): void {
-  ctx.log.error(
-    `${message} (${operation})`,
-    error instanceof Error ? error : new Error(String(error)),
-  );
 }
 
 /**

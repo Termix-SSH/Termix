@@ -28,7 +28,7 @@ import {
   confirmSegment,
   safeResumeOffset,
 } from "./transfer-confirmed.js";
-import { getErrorMessage } from "./error-message.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 import {
   resetDedicatedTransferSessions,
   TRANSFER_SESSION_RESET_DELAYS_MS,

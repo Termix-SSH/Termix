@@ -2,7 +2,8 @@ import type { Request, Response, Router } from "express";
 import type { FeatureContext } from "../types.js";
 import type { SnippetRepository } from "./repository.js";
 import { extractSnippetReorderUpdates } from "./reorder.js";
-import { actor, logError, isNonEmptyString } from "./route-helpers.js";
+import { actor, logError } from "../shared/requests.js";
+import { isNonEmptyString } from "../../utils/values.js";
 
 export function registerFoldersRoutes(
   router: Router,

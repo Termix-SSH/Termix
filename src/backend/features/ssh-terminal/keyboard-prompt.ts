@@ -13,27 +13,12 @@ import type {
   PluginKeyboardInteractiveDecision,
   PluginKeyboardInteractivePrompt,
 } from "../../plugins/sdk/backend.js";
-import type { TerminalLogger } from "./helpers.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import type { FeatureSsh } from "../ssh.js";
 import type { SshConnectHost } from "../../hosts/connect/types.js";
+import { responsesWithAnswer } from "../../hosts/connect/keyboard-interactive.js";
 
 type KeyboardInteractivePrompt = PluginKeyboardInteractivePrompt;
-
-const PASSWORD_PATTERN = /password/i;
-
-/** The answer at one index, the stored password for password prompts, else empty. */
-function responsesWithAnswer(
-  prompts: KeyboardInteractivePrompt[],
-  answerIndex: number,
-  answer: string,
-  password: string | null | undefined,
-): string[] {
-  return prompts.map((p, index) => {
-    if (index === answerIndex) return answer;
-    if (PASSWORD_PATTERN.test(p.prompt) && password) return password;
-    return "";
-  });
-}
 
 interface ResolvedCredentials {
   username: string;
@@ -47,7 +32,7 @@ interface HostFlags {
 
 interface AuthContext {
   ssh: Pick<FeatureSsh, "classifyKeyboardInteractive">;
-  log: TerminalLogger;
+  log: FeatureLogger;
   userId: string;
   ws: WebSocket;
   hostId: number;

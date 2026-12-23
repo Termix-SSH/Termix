@@ -1,6 +1,6 @@
 import type { Express } from "express";
-import { getErrorMessage } from "./error-message.js";
-import { createFileLogger } from "./host-identity.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+import { createLogger } from "../shared/logger.js";
 import { execChannel, getSessionSftp } from "./session.js";
 import {
   startHostTransfer,
@@ -26,7 +26,7 @@ export function registerHostTransferRoutes(
   const { sshSessions, scheduleSessionCleanup, verifySessionOwnership } = store;
   const { openDedicatedTransferSession, closeDedicatedTransferSession } =
     createTransferConnections(ctx, store);
-  const fileLogger = createFileLogger(ctx.log);
+  const fileLogger = createLogger(ctx.log);
   const hostTransferDeps: HostTransferDeps = {
     sshSessions,
     getSessionSftp,

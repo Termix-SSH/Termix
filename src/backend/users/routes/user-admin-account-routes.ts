@@ -28,8 +28,8 @@ import {
   type UserRecord,
 } from "../../database/repositories/user-repository.js";
 import { attachmentHeader } from "../../http/content-disposition.js";
-import { isNonEmptyString } from "../current-user.js";
 import { checkNewPassword } from "../password-rules.js";
+import { isNonEmptyString } from "../../utils/values.js";
 import { getUserByPreferredIdentifier } from "../find-user.js";
 
 /** An admin acting on another account: create, reset, factors, export. */

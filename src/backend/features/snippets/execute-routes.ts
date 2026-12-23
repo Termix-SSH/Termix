@@ -18,12 +18,8 @@ import {
   type SecretStore,
 } from "./secrets.js";
 import { extractSecretNames } from "../../../types/snippets/variables.js";
-import {
-  actor,
-  stringValues,
-  logError,
-  getAccessibleSnippet,
-} from "./route-helpers.js";
+import { stringValues, getAccessibleSnippet } from "./route-helpers.js";
+import { actor, logError } from "../shared/requests.js";
 
 /** The sudo password a host's terminal would fill, or its SSH password. */
 async function hostSudoPassword(

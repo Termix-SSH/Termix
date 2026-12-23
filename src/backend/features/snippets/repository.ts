@@ -13,6 +13,7 @@ import {
 } from "drizzle-orm";
 import { roles, userRoles, users } from "../../database/db/schema.js";
 import type { FeatureDatabase, FeatureTable } from "../types.js";
+import { isNonEmptyString } from "../../utils/values.js";
 
 export interface SnippetRecord {
   id: number;
@@ -157,10 +158,6 @@ interface RbacVisibleSharedSnippet extends RbacSharedSnippet {
 
 interface RbacAccessibleSnippet extends RbacVisibleSharedSnippet {
   hostFilter: string | null;
-}
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === "string" && value.trim().length > 0;
 }
 
 function toAccessListItem(

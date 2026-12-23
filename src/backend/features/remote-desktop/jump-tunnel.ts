@@ -1,6 +1,6 @@
 import net from "net";
 import type { Duplex } from "stream";
-import type { RemoteDesktopLogger } from "./log.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import { runningTunnelsAccess } from "../tunnels/service.js";
 import type { PeerCheck } from "./tunnel-peers.js";
 import type { FeatureContext } from "../types.js";
@@ -37,7 +37,7 @@ interface JumpTunnelRequest {
  */
 export async function openJumpTunnel(
   ctx: FeatureContext,
-  log: RemoteDesktopLogger,
+  log: FeatureLogger,
   request: JumpTunnelRequest,
 ): Promise<JumpTunnel> {
   // The Tunnels forward has no peer check, so it only serves loopback.
@@ -49,7 +49,7 @@ export async function openJumpTunnel(
 }
 
 async function forwardThroughTunnels(
-  log: RemoteDesktopLogger,
+  log: FeatureLogger,
   request: JumpTunnelRequest,
 ): Promise<JumpTunnel | null> {
   const tunnels = runningTunnelsAccess();
@@ -85,7 +85,7 @@ async function forwardThroughTunnels(
 
 async function forwardThroughChain(
   ctx: FeatureContext,
-  log: RemoteDesktopLogger,
+  log: FeatureLogger,
   request: JumpTunnelRequest,
 ): Promise<JumpTunnel> {
   // The chain dials the first hop through that hop's own SOCKS5 settings;
@@ -110,7 +110,7 @@ async function forwardThroughChain(
 
 /** A local port where every connection gets a stream of its own from `dial`. */
 export async function listenForDisplay(
-  log: RemoteDesktopLogger,
+  log: FeatureLogger,
   options: {
     bindHost: string;
     allowPeer?: PeerCheck | null;
@@ -167,7 +167,7 @@ export async function listenForDisplay(
 }
 
 /** Drops a connection from an address that is not guacd. */
-export function refusePeer(log: RemoteDesktopLogger, socket: net.Socket): void {
+export function refusePeer(log: FeatureLogger, socket: net.Socket): void {
   log.warn(
     "Refused a remote desktop tunnel connection that did not come from guacd. Set GUACD_TUNNEL_PEERS if guacd connects from another address",
     { operation: "guac_tunnel_peer_refused", peer: socket.remoteAddress },

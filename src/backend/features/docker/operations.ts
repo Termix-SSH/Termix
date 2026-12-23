@@ -8,6 +8,7 @@ import { countContainers } from "./summary.js";
 import { CONTAINER_ID_RE } from "./helpers.js";
 import { registerResourceOperations } from "./resources.js";
 import type { FeatureContext } from "../types.js";
+import { requireHost } from "../shared/requests.js";
 
 const POOL = "docker";
 
@@ -20,11 +21,6 @@ const VERBS: { verb: ContainerVerb; done: string }[] = [
   { verb: "pause", done: "Paused" },
   { verb: "unpause", done: "Resumed" },
 ];
-
-function requireHost(context: PluginOperationContext): number {
-  if (context.hostId === undefined) throw new Error("This needs a host");
-  return context.hostId;
-}
 
 function requireContainer(context: PluginOperationContext): string {
   const container = context.resourceKey ?? "";

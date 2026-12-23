@@ -14,12 +14,9 @@ import type { PluginSshPromptRequest } from "../../plugins/sdk/backend.js";
 import type { ContainerRuntime } from "./container-runtime.js";
 import type { DockerCli } from "./docker-cli.js";
 import type { DockerSessions } from "./sessions.js";
-import {
-  connectionLog,
-  getErrorMessage,
-  type ConnectionLogLine,
-  type DockerLogger,
-} from "./helpers.js";
+import { connectionLog, type ConnectionLogLine } from "./helpers.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import {
   hostKeyRefusalText,
   isHostKeyRefusal,
@@ -191,7 +188,7 @@ interface StartConnectInput {
 export async function startConnect(
   ctx: FeatureContext,
   sessions: DockerSessions,
-  log: DockerLogger,
+  log: FeatureLogger,
   input: StartConnectInput,
 ): Promise<ConnectStep> {
   const { sessionId, userId, host, runtime, cli, logs } = input;

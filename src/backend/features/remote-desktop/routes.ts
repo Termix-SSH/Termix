@@ -15,7 +15,7 @@ import {
   readHostSettings,
 } from "./host-settings.js";
 import { registerMoonlightRoutes } from "./moonlight/routes.js";
-import { errorMessage } from "./log.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 import {
   ADMIN_PERMISSION,
@@ -24,12 +24,12 @@ import {
   writeGuacdHost,
 } from "./guacd-host.js";
 import {
-  actor,
   guacdOverridesFor,
   hostUsesGuacd,
   resolveTarget,
   type RouteDeps,
 } from "./route-helpers.js";
+import { actorOr401 } from "../shared/requests.js";
 import { registerConnectRoutes } from "./connect-routes.js";
 
 function probeGuacd({ host, port }: GuacdOptions): Promise<boolean> {
@@ -78,7 +78,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *         description: Not signed in.
    */
   router.get("/live-sessions", (_req: Request, res: Response) => {
-    const userId = actor(ctx, res);
+    const userId = actorOr401(ctx, res);
     if (!userId) return;
     res.json(
       deps.sessions.listByOwner(userId).map((session) => ({
@@ -170,7 +170,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
   router.get(
     "/sessions/:sessionId/recording",
     async (req: Request, res: Response) => {
-      const userId = actor(ctx, res);
+      const userId = actorOr401(ctx, res);
       if (!userId) return;
       const state = deps.recordingControl?.recordingState(
         String(req.params.sessionId),
@@ -190,7 +190,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
   router.post(
     "/sessions/:sessionId/recording",
     async (req: Request, res: Response) => {
-      const userId = actor(ctx, res);
+      const userId = actorOr401(ctx, res);
       if (!userId) return;
       const on = req.body?.on;
       if (typeof on !== "boolean") {
@@ -216,7 +216,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
   );
 
   router.get("/connection/:connectId", (req: Request, res: Response) => {
-    const userId = actor(ctx, res);
+    const userId = actorOr401(ctx, res);
     if (!userId) return;
     const session = sessions.byConnect(String(req.params.connectId));
     res.json({
@@ -258,7 +258,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    */
   router.get("/guacd-host/:hostId", async (req: Request, res: Response) => {
     try {
-      const userId = actor(ctx, res);
+      const userId = actorOr401(ctx, res);
       if (!userId) return;
       const hostId = parseHostId(req.params.hostId);
       if (!hostId) return res.status(400).json({ error: "Invalid host ID" });
@@ -280,7 +280,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     } catch (error) {
       log.error("Failed to read a host's guacd address", {
         operation: "guacd_host_read_error",
-        error: errorMessage(error),
+        error: getErrorMessage(error),
       });
       res.status(500).json({ error: "Failed to read the guacd address" });
     }
@@ -325,7 +325,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    */
   router.put("/guacd-host/:hostId", async (req: Request, res: Response) => {
     try {
-      const userId = actor(ctx, res);
+      const userId = actorOr401(ctx, res);
       if (!userId) return;
       if (!(await ctx.rbac.has(ADMIN_PERMISSION))) {
         return res
@@ -348,7 +348,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     } catch (error) {
       log.error("Failed to save a host's guacd address", {
         operation: "guacd_host_write_error",
-        error: errorMessage(error),
+        error: getErrorMessage(error),
       });
       res.status(500).json({ error: "Failed to save the guacd address" });
     }
@@ -393,7 +393,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
       let overrides: { guacdHost?: string; guacdPort?: number } = {};
       const rustdesk = req.query.protocol === "rustdesk";
       if (req.query.hostId !== undefined) {
-        const userId = actor(ctx, res);
+        const userId = actorOr401(ctx, res);
         if (!userId) return;
         const hostId = Number(req.query.hostId);
         const protocol = req.query.protocol;
@@ -453,7 +453,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     } catch (error) {
       log.error("Failed to check Remote Desktop status", {
         operation: "guac_status_error",
-        error: errorMessage(error),
+        error: getErrorMessage(error),
       });
       res.status(500).json({ error: "Failed to check status" });
     }
@@ -548,7 +548,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
       );
       res.json(result);
     } catch (error) {
-      res.json({ success: false, error: errorMessage(error) });
+      res.json({ success: false, error: getErrorMessage(error) });
     }
   });
 }

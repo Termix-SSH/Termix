@@ -20,7 +20,7 @@ import {
   type UserStatusFilter,
 } from "../../database/repositories/user-repository.js";
 import { promoteToAdmin } from "../admin-role.js";
-import { isNonEmptyString } from "../current-user.js";
+import { isNonEmptyString } from "../../utils/values.js";
 import { getUserByPreferredIdentifier } from "../find-user.js";
 import { registerUserAdminAccountRoutes } from "./user-admin-account-routes.js";
 

@@ -1,14 +1,14 @@
 import { isAskUsername, isValidLoginName } from "../shared/ask-username.js";
+import { resolveServerJumpHosts } from "./helpers.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 import {
-  getErrorMessage,
   hostAddressMismatch,
   HOST_ADDRESS_MISMATCH_MESSAGE,
   HOST_NOT_ON_THIS_SERVER_MESSAGE,
   HOST_LOGIN_REQUIRED_MESSAGE,
-  resolveHostForSshConnect,
   resolveServerHostId,
-  resolveServerJumpHosts,
-} from "./helpers.js";
+} from "../shared/host-identity.js";
+import { resolveHostForSshConnect } from "../../hosts/ssh-dns.js";
 import { ADMIN_KEYS, HOST_KEYS } from "./settings.js";
 import { parseDisplay } from "../shared/x11.js";
 import {

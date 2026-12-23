@@ -16,7 +16,7 @@ const { MetricsPoller, TOPIC_SNAPSHOT, TOPIC_STATUS } =
   await import("../../../features/host-metrics/poller.js");
 const { createMetricsState } =
   await import("../../../features/host-metrics/state.js");
-const { createLogger } = await import("../../../features/host-metrics/log.js");
+const { createLogger } = await import("../../../features/shared/logger.js");
 
 const sample = {
   cpu: { percent: 10, cores: 2, load: null },

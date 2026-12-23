@@ -7,7 +7,7 @@ import {
   type CollectedMetrics,
 } from "./collect.js";
 import { supportsMetrics, type MetricsHost } from "./helpers.js";
-import type { MetricsLogger } from "./log.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import type { HostMetricsRepository } from "./repository.js";
 import { sessionKey, type MetricsViewer } from "./sessions.js";
 import {
@@ -52,7 +52,7 @@ interface Polled {
 
 interface PollerDeps extends CollectDeps {
   ctx: FeatureContext;
-  log: MetricsLogger;
+  log: FeatureLogger;
   repository: HostMetricsRepository;
   /** Repeating timer; tests swap it. */
   every?: typeof everyWithJitter;

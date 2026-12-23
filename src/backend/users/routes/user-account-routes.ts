@@ -10,8 +10,9 @@ import {
 } from "../../auth/passwords.js";
 import { clearStepUp } from "../../auth/step-up.js";
 import { createCurrentUserRepository } from "../../database/repositories/factory.js";
-import { findCurrentUser, isNonEmptyString } from "../current-user.js";
+import { findCurrentUser } from "../current-user.js";
 import { checkNewPassword } from "../password-rules.js";
+import { isNonEmptyString } from "../../utils/values.js";
 import { deleteUserAsAdmin } from "../admin-delete-user.js";
 
 const authManager = AuthManager.getInstance();

@@ -10,11 +10,9 @@ import { readDockerCli } from "./host-settings.js";
 import type { DockerCli } from "./docker-cli.js";
 import { execOnClient } from "./sessions.js";
 import { listFormat, parseContainerList } from "./routes.js";
-import {
-  CONTAINER_ID_RE,
-  getErrorMessage,
-  type DockerLogger,
-} from "./helpers.js";
+import { CONTAINER_ID_RE } from "./helpers.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import type { FeatureContext } from "../types.js";
 import type { SshConnectHost } from "../../hosts/connect/types.js";
 
@@ -84,7 +82,10 @@ function actorOf(ctx: FeatureContext): string {
   return userId;
 }
 
-export function registerServices(ctx: FeatureContext, log: DockerLogger): void {
+export function registerServices(
+  ctx: FeatureContext,
+  log: FeatureLogger,
+): void {
   const runOnHost = async <T>(
     hostId: number,
     command: (cli: DockerCli) => string,

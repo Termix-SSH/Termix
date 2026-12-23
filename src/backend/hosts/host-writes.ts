@@ -19,7 +19,7 @@ import type {
   PluginShareTarget,
 } from "../plugins/sdk/backend.js";
 import { PLUGIN_HOST_INPUT_KEYS } from "../plugins/sdk/backend.js";
-import { getActor } from "../plugins/actor.js";
+import { actingUser } from "../plugins/actor.js";
 import type { AuditCall } from "../plugins/audit-calls.js";
 import { pluginEvents, TOPICS } from "../plugins/events.js";
 import { hostStatus } from "../plugins/host-status-provider.js";
@@ -392,16 +392,6 @@ async function placeUnderParent(
   row.folder = null;
 }
 
-function actingUser(): string {
-  const actor = getActor();
-  if (!actor) {
-    throw new Error(
-      "ctx.hosts needs an acting user: call it inside a request or ctx.asUser",
-    );
-  }
-  return actor;
-}
-
 export function createHostWrites(owner: { id: string; audit: AuditCall }) {
   const { id: pluginId, audit } = owner;
 
@@ -477,7 +467,7 @@ export function createHostWrites(owner: { id: string; audit: AuditCall }) {
         });
         throw error;
       }
-      const userId = actingUser();
+      const userId = actingUser("ctx.hosts");
       const { row, settings, protocolAuth, pluginEnable } = toHostWrite(host);
       try {
         await placeUnderParent(userId, null, row);
@@ -533,7 +523,7 @@ export function createHostWrites(owner: { id: string; audit: AuditCall }) {
         });
         throw error;
       }
-      const userId = actingUser();
+      const userId = actingUser("ctx.hosts");
       const { row, settings, protocolAuth, pluginEnable } = toHostWrite(patch);
       try {
         await placeUnderParent(userId, hostId, row);
@@ -602,7 +592,7 @@ export function createHostWrites(owner: { id: string; audit: AuditCall }) {
     delete: async (hostId: number): Promise<boolean> => {
       try {
         assertHostsUnlocked([hostId], pluginId);
-        const userId = actingUser();
+        const userId = actingUser("ctx.hosts");
         const { PermissionManager } =
           await import("../rbac/permission-manager.js");
         if (
@@ -629,7 +619,7 @@ export function createHostWrites(owner: { id: string; audit: AuditCall }) {
     },
 
     listOwned: async (): Promise<PluginHostRecord[]> => {
-      const userId = actingUser();
+      const userId = actingUser("ctx.hosts");
       const { createCurrentHostRepository } =
         await import("../database/repositories/factory.js");
       const rows =
@@ -656,7 +646,7 @@ export function createHostWrites(owner: { id: string; audit: AuditCall }) {
         throw error;
       }
 
-      const userId = actingUser();
+      const userId = actingUser("ctx.hosts");
       const { PermissionManager } =
         await import("../rbac/permission-manager.js");
       const access = await PermissionManager.getInstance().canAccessHost(
@@ -740,7 +730,7 @@ export function createHostWrites(owner: { id: string; audit: AuditCall }) {
         }
       }
 
-      const userId = actingUser();
+      const userId = actingUser("ctx.hosts");
       const {
         createCurrentHostResolutionRepository,
         createCurrentRbacAccessRepository,
@@ -807,7 +797,7 @@ export function createHostWrites(owner: { id: string; audit: AuditCall }) {
         name: string,
         style?: { color?: string | null; icon?: string | null },
       ): Promise<void> => {
-        const userId = actingUser();
+        const userId = actingUser("ctx.hosts");
         const { createCurrentHostFolderRepository } =
           await import("../database/repositories/factory.js");
         await createCurrentHostFolderRepository().upsertMetadata(
@@ -818,7 +808,7 @@ export function createHostWrites(owner: { id: string; audit: AuditCall }) {
         );
       },
       removeEmpty: async (name: string) => {
-        const userId = actingUser();
+        const userId = actingUser("ctx.hosts");
         const { createCurrentHostFolderRepository } =
           await import("../database/repositories/factory.js");
         return createCurrentHostFolderRepository().deleteEmptyFolderRecords(

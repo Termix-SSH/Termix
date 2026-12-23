@@ -2,20 +2,21 @@ import type { Express } from "express";
 import { isAskUsername, isValidLoginName } from "../shared/ask-username.js";
 import { Client as SSHClient } from "ssh2";
 import type { PluginSshPromptChannel } from "../../plugins/sdk/backend.js";
-import { getErrorMessage } from "./error-message.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 import { pluginSsh } from "./ssh.js";
 import {
   createConnectionLog,
-  createFileLogger,
-  hostAddressMismatch,
   HostAddressMismatchError,
   HostNotOnThisServerError,
   HostLoginRequiredError,
-  resolveServerHostId,
   type ConnectionStage,
-  type FileLogger,
   type LogEntry,
 } from "./host-identity.js";
+import { createLogger, type FeatureLogger } from "../shared/logger.js";
+import {
+  hostAddressMismatch,
+  resolveServerHostId,
+} from "../shared/host-identity.js";
 import {
   ChannelOpenSerializer,
   getSessionSftp,
@@ -31,6 +32,7 @@ import type { FeatureContext } from "../types.js";
 import type { SshConnectHost } from "../../hosts/connect/types.js";
 
 import type { SessionStore } from "./session-store.js";
+import { endQuietly } from "../../utils/end-quietly.js";
 // Core's jump chain failure, matched by name so no core class is imported.
 function isJumpHostChainError(error: unknown): boolean {
   return error instanceof Error && error.name === "JumpHostChainError";
@@ -55,7 +57,7 @@ function assertResolvedHost(
   resolvedHost: { ip?: string; loginRequired?: boolean } | null | undefined,
   hostId: number,
   userId: string,
-  fileLogger: FileLogger,
+  fileLogger: FeatureLogger,
 ): void {
   if (resolvedHost?.loginRequired === true) throw new HostLoginRequiredError();
   if (hostSyncId) {
@@ -96,7 +98,7 @@ export function registerConnectRoute(
     scheduleSessionCleanup,
     logFileManagerActivity,
   } = store;
-  const fileLogger = createFileLogger(ctx.log);
+  const fileLogger = createLogger(ctx.log);
   /**
    * @openapi
    * /plugin-api/file-manager/connect:
@@ -256,11 +258,7 @@ export function registerConnectRoute(
     }
 
     if (pendingTOTPSessions[sessionId]) {
-      try {
-        pendingTOTPSessions[sessionId].client.end();
-      } catch {
-        // expected
-      }
+      endQuietly(pendingTOTPSessions[sessionId].client);
       delete pendingTOTPSessions[sessionId];
     }
 

@@ -6,7 +6,7 @@
 
 import type { PluginCredentials } from "../../plugins/sdk/backend.js";
 import type { AuditCall } from "../../plugins/audit-calls.js";
-import { getActor } from "../../plugins/actor.js";
+import { actingUser } from "../../plugins/actor.js";
 import { findHostProtocol } from "./registry.js";
 
 type SessionLogin = Awaited<
@@ -50,12 +50,7 @@ export async function resolveSessionLogin(
     throw new Error(message);
   }
 
-  const userId = getActor();
-  if (!userId) {
-    throw new Error(
-      "ctx.credentials needs an acting user: call it inside a request or ctx.asUser",
-    );
-  }
+  const userId = actingUser("ctx.credentials");
 
   // Same connect policy as SSH: a remote desktop login is a session.
   const { assertConnectAllowed } = await import("../connect-policy.js");
@@ -136,12 +131,7 @@ export async function resolveCredentialLogin(
 ): Promise<{ username: string; password: string } | null> {
   const details = `login of credential ${credentialId}`;
   try {
-    const userId = getActor();
-    if (!userId) {
-      throw new Error(
-        "ctx.credentials needs an acting user: call it inside a request or ctx.asUser",
-      );
-    }
+    const userId = actingUser("ctx.credentials");
     if (!Number.isInteger(credentialId) || credentialId <= 0) {
       throw new Error("A credential id is required");
     }

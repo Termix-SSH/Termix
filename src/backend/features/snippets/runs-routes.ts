@@ -7,12 +7,8 @@ import {
   type SecretStore,
 } from "./secrets.js";
 import { extractSecretNames } from "../../../types/snippets/variables.js";
-import {
-  actor,
-  getAccessibleSnippet,
-  logError,
-  stringValues,
-} from "./route-helpers.js";
+import { getAccessibleSnippet, stringValues } from "./route-helpers.js";
+import { actor, logError } from "../shared/requests.js";
 import { createRunStore, type RunStore } from "./runs.js";
 
 export const MAX_RUN_HOSTS = 200;

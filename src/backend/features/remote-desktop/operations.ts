@@ -1,5 +1,4 @@
 import net from "node:net";
-import type { PluginOperationContext } from "../../plugins/sdk/backend.js";
 import {
   ENABLE_KEY,
   PORT_KEY,
@@ -8,11 +7,7 @@ import {
 } from "./host-settings.js";
 import type { RemoteSessions } from "./sessions.js";
 import type { FeatureContext } from "../types.js";
-
-function requireHost(context: PluginOperationContext): number {
-  if (context.hostId === undefined) throw new Error("This needs a host");
-  return context.hostId;
-}
+import { requireHost } from "../shared/requests.js";
 
 export function tcpOpen(
   host: string,

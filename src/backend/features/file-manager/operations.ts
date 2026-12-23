@@ -1,12 +1,7 @@
-import type { PluginOperationContext } from "../../plugins/sdk/backend.js";
 import type { FilesService } from "./service.js";
 import { trimEnd } from "./trim.js";
 import type { FeatureContext } from "../types.js";
-
-function requireHost(context: PluginOperationContext): number {
-  if (context.hostId === undefined) throw new Error("This needs a host");
-  return context.hostId;
-}
+import { requireHost } from "../shared/requests.js";
 
 function cleanPath(value: unknown): string {
   const path = String(value ?? "").trim();

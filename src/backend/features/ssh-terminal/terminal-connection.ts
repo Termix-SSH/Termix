@@ -7,7 +7,7 @@ import type {
   PluginSshPromptChannel,
   PluginWebSocketConnection,
 } from "../../plugins/sdk/backend.js";
-import type { TerminalLogger } from "./helpers.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import type {
   TerminalSession,
   TerminalSessionManager,
@@ -83,7 +83,7 @@ export interface TOTPResponseData {
 
 export interface TerminalSocketDeps {
   ctx: FeatureContext;
-  log: TerminalLogger;
+  log: FeatureLogger;
   sessionManager: TerminalSessionManager;
   /** The optional tmux.sessions service, as the acting user. */
   getTmux: () => Promise<TmuxSessionsV1 | null>;
@@ -110,8 +110,8 @@ export type TerminalShared = Pick<
 export interface TerminalConnection {
   deps: TerminalSocketDeps;
   ctx: FeatureContext;
-  sshLogger: TerminalLogger;
-  authLogger: TerminalLogger;
+  sshLogger: FeatureLogger;
+  authLogger: FeatureLogger;
   sessionManager: TerminalSessionManager;
   zmodemGates: Map<string, ZmodemGate>;
   bind: <A extends unknown[], R>(fn: (...args: A) => R) => (...args: A) => R;

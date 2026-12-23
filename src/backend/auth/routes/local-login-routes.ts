@@ -8,7 +8,7 @@ import {
   isAcceptableUsername,
   USERNAME_RULE_ERROR,
 } from "../../users/username.js";
-import { isNonEmptyString } from "../../users/current-user.js";
+import { isNonEmptyString } from "../../utils/values.js";
 import { isRegistrationAllowed } from "../../users/auth-settings.js";
 import { answerIfBusy } from "../passwords.js";
 import { checkNewPassword } from "../../users/password-rules.js";

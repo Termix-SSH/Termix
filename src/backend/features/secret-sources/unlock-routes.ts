@@ -5,11 +5,8 @@ import { providerForKind } from "./providers/index.js";
 import type { SourceDeps } from "./resolver.js";
 import type { UnlockInput } from "./bitwarden/vault-sessions.js";
 import { VaultLoginError } from "./bitwarden/vault-client.js";
-import {
-  credentialGuard,
-  errorMessage,
-  isNonEmptyString,
-} from "./route-helpers.js";
+import { credentialGuard, errorMessage } from "./route-helpers.js";
+import { isNonEmptyString } from "../../utils/values.js";
 
 const UNLOCK_LIMIT = 10;
 const UNLOCK_WINDOW_MS = 15 * 60_000;

@@ -1,6 +1,6 @@
 import type { TerminalRouteDeps } from "./routes.js";
 import { type RequestHandler, type Router } from "express";
-import { getErrorMessage } from "./helpers.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 import { toLiveRow } from "./live-list.js";
 import {
   HOST_KEYS,

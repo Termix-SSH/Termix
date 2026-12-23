@@ -11,7 +11,8 @@ import { type SenderDeps } from "./senders.js";
 
 import type { AlertStream } from "./stream.js";
 
-import { actor, idList, positiveInt } from "./route-values.js";
+import { idList, positiveInt } from "./route-values.js";
+import { actor } from "../shared/requests.js";
 import { registerChannelRoutes } from "./channel-routes.js";
 import { registerDeviceRoutes } from "./device-routes.js";
 

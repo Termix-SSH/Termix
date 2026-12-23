@@ -5,6 +5,7 @@
  * the host's guacamoleConfig, which anyone with edit access can change.
  */
 import type { FeatureContext } from "../types.js";
+import { asPort } from "../../utils/values.js";
 
 interface GuacdHostAddress {
   hostname?: string;
@@ -16,16 +17,6 @@ const MIGRATED_KEY = "hostGuacdMigrated";
 export const ADMIN_PERMISSION = "admin.plugins.manage";
 
 type GuacdHostMap = Record<string, GuacdHostAddress>;
-
-function asPort(value: unknown): number | undefined {
-  const port = typeof value === "string" ? Number(value) : value;
-  return typeof port === "number" &&
-    Number.isInteger(port) &&
-    port > 0 &&
-    port <= 65535
-    ? port
-    : undefined;
-}
 
 /** Cleans an address from a request or a stored value. Null when empty. */
 export function normalizeGuacdAddress(raw: unknown): GuacdHostAddress | null {

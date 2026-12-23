@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { endQuietly } from "../utils/end-quietly.js";
 
 /**
  * One event stream per browser window, shared by every topic (alerts, jobs).
@@ -32,11 +33,7 @@ export function createUserEvents() {
   };
 
   const end = (client: Client) => {
-    try {
-      client.res.end();
-    } catch {
-      // Already gone.
-    }
+    endQuietly(client.res);
   };
 
   return {

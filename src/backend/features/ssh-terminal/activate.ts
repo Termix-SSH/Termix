@@ -1,6 +1,6 @@
 import { admitViewer } from "../session-sharing/visits.js";
 import { recordTerminal } from "../session-recording/terminal.js";
-import { createTerminalLogger } from "./helpers.js";
+import { createLogger } from "../shared/logger.js";
 import { hostImportNormalizer, hostPayloadLegacy } from "./host-import.js";
 import { createHistoryRepository } from "./history-repository.js";
 import { registerOperations } from "./operations.js";
@@ -37,7 +37,7 @@ async function optionalService<T extends object>(
 }
 
 export async function activate(ctx: FeatureContext) {
-  const log = createTerminalLogger(ctx.log);
+  const log = createLogger(ctx.log);
   ctx.settings.onValidate("admin", validateAdminSettings);
   ctx.settings.onValidate("user", validateUserSettings);
 

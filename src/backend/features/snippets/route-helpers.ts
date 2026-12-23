@@ -1,8 +1,4 @@
-import type { FeatureContext } from "../types.js";
 import type { SnippetRepository } from "./repository.js";
-export function isNonEmptyString(value: unknown): value is string {
-  return typeof value === "string" && value.trim().length > 0;
-}
 
 /** Only string values from a request's inputValues reach the command. */
 export function stringValues(raw: unknown): Record<string, string> {
@@ -31,23 +27,6 @@ export function sortSnippets<
   if (a.order !== b.order) return a.order - b.order;
 
   return b.updatedAt.localeCompare(a.updatedAt);
-}
-
-export function actor(ctx: FeatureContext): string {
-  // Core's plugin router authenticates every request and runs it as that user.
-  return ctx.currentActor() as string;
-}
-
-export function logError(
-  ctx: FeatureContext,
-  message: string,
-  error: unknown,
-  operation: string,
-): void {
-  ctx.log.error(
-    `${message} (${operation})`,
-    error instanceof Error ? error : new Error(String(error)),
-  );
 }
 
 export async function getAccessibleSnippet(

@@ -27,6 +27,7 @@ import { getPluginRuntime } from "../plugins/index.js";
 import { consume } from "../plugins/registry.js";
 import { sshLogger } from "../logging/logger.js";
 import { canWriteSettingField } from "../plugins/settings-access.js";
+import { isRecord } from "../utils/values.js";
 
 export type HostPluginSettings = Record<string, Record<string, unknown>>;
 
@@ -180,10 +181,6 @@ type PluginHostPayloadLegacy = (
   host: Record<string, unknown>,
 ) => Record<string, unknown> | null | Promise<Record<string, unknown> | null>;
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === "object" && !Array.isArray(value);
-}
-
 // A plugin in its own process answers asynchronously, so this awaits.
 async function applyLegacyFields(
   host: Record<string, unknown>,
@@ -203,7 +200,7 @@ async function applyLegacyFields(
         const current = host[key];
         if (current === undefined || current === null) {
           host[key] = value;
-        } else if (isPlainObject(current) && isPlainObject(value)) {
+        } else if (isRecord(current) && isRecord(value)) {
           // An object core already sends (terminalConfig) gains the plugin's
           // keys, still never over one core set.
           host[key] = { ...value, ...current };

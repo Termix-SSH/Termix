@@ -1,6 +1,8 @@
 import type { Request, Response, Router } from "express";
 import { containerCommand } from "./container-runtime.js";
-import { CONTAINER_ID_RE, sendFailure, type DockerLogger } from "./helpers.js";
+import { CONTAINER_ID_RE } from "./helpers.js";
+import { sendFailure } from "../shared/responses.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import type { DockerSession, DockerSessions } from "./sessions.js";
 import { runCommand } from "./stack-io.js";
 import { shellQuote } from "./stacks.js";
@@ -75,7 +77,7 @@ export function composeTargetOf(
 
 interface Deps {
   sessions: DockerSessions;
-  log: DockerLogger;
+  log: FeatureLogger;
   sessionOf: (req: Request, res: Response) => DockerSession | null;
   canChange: (session: DockerSession, res: Response) => Promise<boolean>;
 }

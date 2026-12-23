@@ -4,7 +4,6 @@ import {
   applyHostKeyTypeUpdate,
   containsOwnerPrivateAuthUpdate,
   impliedSshAuthType,
-  isNonEmptyString,
   keepsStoredSshAuth,
   isOptionalBoolean,
   isValidPort,
@@ -16,6 +15,7 @@ import {
   stripSensitiveFields,
   transformHostResponse,
 } from "../../hosts/host-normalizers.js";
+import { isNonEmptyString } from "../../utils/values.js";
 
 describe("applyHostKeyTypeUpdate", () => {
   it("clears an existing key type when auto-detect sends null", () => {

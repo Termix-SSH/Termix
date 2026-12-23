@@ -1,4 +1,4 @@
-import { toTerminalDimension } from "./helpers.js";
+import { toTerminalDimension } from "../shared/socket-messages.js";
 
 import { stripTerminalQueries } from "./terminal-queries.js";
 

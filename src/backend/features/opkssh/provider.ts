@@ -1,6 +1,7 @@
 import { applyCertificateAuth } from "../../hosts/ssh-certs.js";
 import type { SshAuthProvider } from "../../hosts/connect/types.js";
-import type { AuthSessions, SignInSocket } from "./auth-session.js";
+import type { SignInSocket } from "../shared/sign-in-socket.js";
+import type { AuthSessions } from "./auth-session.js";
 import type { OpksshDeps } from "./deps.js";
 import type { TokenStore } from "./token-store.js";
 

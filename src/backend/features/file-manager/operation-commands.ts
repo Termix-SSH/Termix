@@ -1,4 +1,7 @@
-import { isWindowsSftpPath, sftpPathToLocalPath } from "./transfer-paths.js";
+import {
+  isWindowsSftpPath,
+  sftpPathToLocalPath,
+} from "../shared/sftp-paths.js";
 import { shellQuote } from "../../../types/shell-quote.js";
 
 interface DeleteCommand {

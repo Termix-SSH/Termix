@@ -1,3 +1,5 @@
+import { send, type SignInSocket } from "../shared/sign-in-socket.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 import type { FeatureContext } from "../types.js";
 import type { TokenStore } from "./token-store.js";
 import {
@@ -12,12 +14,6 @@ import {
 const CALLBACK_PATH = "/plugin-api/vault/oidc/callback";
 
 const AUTH_TIMEOUT_MS = 5 * 60 * 1000;
-
-/** The terminal socket, as far as a sign-in needs it. */
-export interface SignInSocket {
-  send: (data: string) => void;
-  on?: (event: "close", listener: () => void) => void;
-}
 
 export interface StartRequest {
   userId: string;
@@ -42,18 +38,6 @@ interface Session {
   publicKey: string;
   socket: SignInSocket;
   timeout: ReturnType<typeof setTimeout>;
-}
-
-function send(socket: SignInSocket, message: Record<string, unknown>): void {
-  try {
-    socket.send(JSON.stringify(message));
-  } catch {
-    // socket already gone
-  }
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 export type AuthSessions = ReturnType<typeof createAuthSessions>;
@@ -114,7 +98,7 @@ export function createAuthSessions(ctx: FeatureContext, tokens: TokenStore) {
           provider: request.profile.provider ?? "vault",
         });
       } catch (error) {
-        const message = errorMessage(error);
+        const message = getErrorMessage(error);
         ctx.log.error(
           `Failed to start ${providerLabel(request.profile.provider)} authentication: ${message}`,
         );
@@ -172,7 +156,7 @@ export function createAuthSessions(ctx: FeatureContext, tokens: TokenStore) {
           message: "You can close this window and return to Termix.",
         };
       } catch (error) {
-        const message = errorMessage(error);
+        const message = getErrorMessage(error);
         ctx.log.error(
           `${providerLabel(session.profile.provider)} sign-in failed: ${message}`,
         );

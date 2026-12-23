@@ -18,10 +18,10 @@ import { formatCredentialOutput } from "../credential-output.js";
 import { resolveEditableCredentialOwner } from "../shared-credentials.js";
 import {
   authenticateJWT,
-  isNonEmptyString,
   permissionManager,
   requireDataAccess,
 } from "./guards.js";
+import { isNonEmptyString } from "../../utils/values.js";
 
 export function registerCredentialChangeRoutes(router: Router) {
   /**

@@ -4,12 +4,12 @@ import {
   parseSwapMeminfo,
   type SwapMetrics,
 } from "../../../../types/host-metrics/swap.js";
-import type { MetricsLogger } from "../log.js";
+import { type FeatureLogger } from "../../shared/logger.js";
 
 export async function collectSwapMetrics(
   client: Client,
   platform: HostPlatform,
-  log: MetricsLogger,
+  log: FeatureLogger,
 ): Promise<SwapMetrics | null> {
   if (platform !== "linux") return null;
   try {

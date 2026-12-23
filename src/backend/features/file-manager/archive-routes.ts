@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import { createFileLogger } from "./host-identity.js";
+import { createLogger } from "../shared/logger.js";
 import { execChannel } from "./session.js";
 import {
   buildExtractCommand,
@@ -16,7 +16,7 @@ export function registerArchiveRoutes(
   store: SessionStore,
 ): void {
   const { sshSessions, scheduleSessionCleanup, verifySessionOwnership } = store;
-  const fileLogger = createFileLogger(ctx.log);
+  const fileLogger = createLogger(ctx.log);
   /**
    * @openapi
    * /plugin-api/file-manager/extractArchive:

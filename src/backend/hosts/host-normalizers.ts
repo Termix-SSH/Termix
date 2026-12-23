@@ -6,10 +6,6 @@ import { hostLock } from "./locks.js";
 import { sshPortOf } from "./defaults/core-columns.js";
 import { secretReferences } from "./secret-references.js";
 
-export function isNonEmptyString(value: unknown): value is string {
-  return typeof value === "string" && value.trim().length > 0;
-}
-
 export function isValidPort(port: unknown): port is number {
   return typeof port === "number" && port > 0 && port <= 65535;
 }

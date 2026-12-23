@@ -14,7 +14,8 @@ import type { GuacdOptions } from "./guacd-config.js";
 import type { GuacdRecordings } from "./guacd-recordings.js";
 import { guardGuacdSocket } from "./guacd-input.js";
 import type { RemoteSessions } from "./sessions.js";
-import { errorMessage, type RemoteDesktopLogger } from "./log.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+import { type FeatureLogger } from "../shared/logger.js";
 
 type ClientConnection = {
   guacamoleConnectionId?: string;
@@ -27,10 +28,7 @@ type ClientConnection = {
   sendErrorToClient?: (message: string, code: string) => void;
 };
 
-const clientOptions = (
-  tokens: GuacamoleTokenService,
-  log: RemoteDesktopLogger,
-) => ({
+const clientOptions = (tokens: GuacamoleTokenService, log: FeatureLogger) => ({
   crypt: {
     cypher: "AES-256-CBC",
     key: tokens.getEncryptionKey(),
@@ -79,7 +77,7 @@ const clientOptions = (
 });
 
 interface GuacamoleServerDeps {
-  log: RemoteDesktopLogger;
+  log: FeatureLogger;
   tokens: GuacamoleTokenService;
   sessions: RemoteSessions;
   guacd: () => GuacdOptions;
@@ -166,7 +164,7 @@ export function createGuacamoleServer(
       deps.recordings.finish(recording).catch((error) => {
         log.error("Failed to save a Guacamole recording", {
           operation: "guac_recording_persist_error",
-          error: errorMessage(error),
+          error: getErrorMessage(error),
         });
       });
     });
@@ -175,7 +173,7 @@ export function createGuacamoleServer(
       log.error("Guacamole connection error", {
         operation: "guac_connection_error",
         type: connection.connectionSettings?.connection?.type,
-        error: errorMessage(error),
+        error: getErrorMessage(error),
       });
     });
 
@@ -188,7 +186,7 @@ export function createGuacamoleServer(
       server.close();
     } catch (error) {
       log.error("Error closing the Guacamole server", {
-        error: errorMessage(error),
+        error: getErrorMessage(error),
       });
     }
     server = null;

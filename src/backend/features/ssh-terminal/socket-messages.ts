@@ -1,5 +1,6 @@
 import { WebSocket, type RawData } from "ws";
-import { getErrorMessage, parseWsMessage } from "./helpers.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+import { parseWsMessage } from "../shared/socket-messages.js";
 import { measureSshDelay } from "./ssh-delay.js";
 import {
   onTmuxAttach,

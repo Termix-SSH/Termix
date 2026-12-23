@@ -18,7 +18,8 @@ import {
 import { VIEW_ONLY_SETTING, type GuacamoleToken } from "../token-service.js";
 import type { ShareVisit } from "../../session-sharing/visits.js";
 import type { RemoteSessions } from "../sessions.js";
-import { errorMessage, type RemoteDesktopLogger } from "../log.js";
+import { getErrorMessage } from "../../../utils/error-message.js";
+import { type FeatureLogger } from "../../shared/logger.js";
 
 export type EngineMode = "builtin" | "guacd";
 
@@ -83,7 +84,7 @@ export function spawnWorker(wasm: WebAssembly.Module): EngineWorker {
 }
 
 interface BuiltinEngineDeps {
-  log: RemoteDesktopLogger;
+  log: FeatureLogger;
   sessions: RemoteSessions;
   /** Called when a primary session opens; returns what to release on close. */
   onOpen?: (hostId: number) => () => void;
@@ -137,7 +138,7 @@ export class BuiltinEngine {
         (error) => {
           this.deps.log.error("Failed to open a remote desktop session", {
             operation: "engine_open_error",
-            error: errorMessage(error),
+            error: getErrorMessage(error),
           });
           refuse(ws as unknown as UserSocket, "Could not start the session");
         },
@@ -227,7 +228,7 @@ export class BuiltinEngine {
         recorder.end(this.closing ? "stopped" : undefined).catch((error) =>
           this.deps.log.error("Failed to save a recording", {
             operation: "engine_recording_end_error",
-            error: errorMessage(error),
+            error: getErrorMessage(error),
           }),
         );
       },

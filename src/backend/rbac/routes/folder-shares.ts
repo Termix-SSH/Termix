@@ -23,10 +23,7 @@ import {
 } from "../share-access.js";
 import { findMissingTarget, parseShareTargets } from "../share-targets.js";
 import { authenticateJWT, permissionManager } from "./guards.js";
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === "string" && value.trim().length > 0;
-}
+import { isNonEmptyString } from "../../utils/values.js";
 
 export function registerFolderShareRoutes(router: Router): void {
   /**

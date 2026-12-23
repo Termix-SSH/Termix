@@ -3,7 +3,7 @@ import type { RequestHandler } from "express";
 import type { PluginHostShareLevel } from "../../../plugins/sdk/backend.js";
 import type { FeatureContext } from "../../types.js";
 import type { HostMetricsRepository } from "../repository.js";
-import type { MetricsLogger } from "../log.js";
+import { type FeatureLogger } from "../../shared/logger.js";
 import type { HealthRecorder } from "./health.js";
 
 /** Minimal host shape managers need (includes the decrypted sudo password). */
@@ -46,7 +46,7 @@ export interface ManagerRoutesDeps {
     hostId: number,
     level: PluginHostShareLevel,
   ) => Promise<unknown>;
-  log: MetricsLogger;
+  log: FeatureLogger;
   repository: HostMetricsRepository;
   recordHealth: HealthRecorder;
   /** Registers a cleanup run when the plugin deactivates. */

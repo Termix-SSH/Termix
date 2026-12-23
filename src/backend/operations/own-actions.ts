@@ -10,7 +10,7 @@ import type {
 import type { OperationAction } from "../plugins/sdk/operations.js";
 import type { PluginManifest } from "../plugins/manifest.js";
 import type { DisposableBag } from "../plugins/disposables.js";
-import { getActor, getActorTrail } from "../plugins/actor.js";
+import { actingUser, getActorTrail } from "../plugins/actor.js";
 import {
   registerAction,
   revokeAction,
@@ -20,12 +20,7 @@ import { emitOperationEvent } from "./events.js";
 import { drainPlugin, runOperation } from "./gate.js";
 
 export function operationsUser(): string {
-  const userId = getActor();
-  if (!userId) {
-    throw new Error(
-      "ctx.operations needs an acting user: call it inside a request or ctx.asUser",
-    );
-  }
+  const userId = actingUser("ctx.operations");
   return userId;
 }
 

@@ -11,11 +11,8 @@ import {
   createCurrentUserAuthRepository,
   createCurrentUserRepository,
 } from "../../database/repositories/factory.js";
-import {
-  findCurrentUser,
-  isNonEmptyString,
-  requireCurrentAdmin,
-} from "../current-user.js";
+import { findCurrentUser, requireCurrentAdmin } from "../current-user.js";
+import { isNonEmptyString } from "../../utils/values.js";
 
 /** Who is signed in, and the few facts the login screen needs. */
 export function registerUserProfileRoutes(

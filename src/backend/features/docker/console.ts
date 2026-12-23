@@ -16,19 +16,20 @@ import {
   type DockerCli,
 } from "./docker-cli.js";
 import { readDockerHostSettings, withSudoPassword } from "./host-settings.js";
+import { CONTAINER_ID_RE } from "./helpers.js";
 import {
-  CONTAINER_ID_RE,
   HOST_ADDRESS_MISMATCH_MESSAGE,
   HOST_NOT_ON_THIS_SERVER_MESSAGE,
   HOST_LOGIN_REQUIRED_MESSAGE,
-  asObject,
-  asString,
-  getErrorMessage,
   hostAddressMismatch,
+} from "../shared/host-identity.js";
+import { asObject, asString } from "../../utils/values.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+import {
   parseWsMessage,
   toTerminalDimension,
-  type DockerLogger,
-} from "./helpers.js";
+} from "../shared/socket-messages.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import type { FeatureContext } from "../types.js";
 
 const SHELLS = ["bash", "sh", "ash", "zsh"];
@@ -116,7 +117,7 @@ async function pickShell(
  * handler refuses a socket without a user or without docker.use. Every live
  * console is closed when the plugin deactivates.
  */
-export function registerConsole(ctx: FeatureContext, log: DockerLogger): void {
+export function registerConsole(ctx: FeatureContext, log: FeatureLogger): void {
   const live = new Set<() => void>();
   ctx.disposables.add(() => {
     for (const end of [...live]) end();

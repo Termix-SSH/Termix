@@ -1,3 +1,4 @@
+import { send, type SignInSocket } from "../shared/sign-in-socket.js";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import type { PluginProcessHandle } from "../../plugins/sdk/backend.js";
@@ -21,12 +22,6 @@ export const AUTH_TIMEOUT_MS = 5 * 60 * 1000;
 /** The feature's routes, relative to the install's base URL. */
 export const PLUGIN_PATH = "/plugin-api/opkssh";
 const CALLBACK_PATH = `${PLUGIN_PATH}/callback`;
-
-/** The terminal socket, as far as a sign-in needs it. */
-export interface SignInSocket {
-  send: (data: string) => void;
-  on: (event: "close", listener: () => void) => void;
-}
 
 export interface AuthSession {
   requestId: string;
@@ -59,14 +54,6 @@ export interface StartRequest {
 }
 
 export type AuthSessions = ReturnType<typeof createAuthSessions>;
-
-function send(socket: SignInSocket, message: Record<string, unknown>): void {
-  try {
-    socket.send(JSON.stringify(message));
-  } catch {
-    // socket already gone
-  }
-}
 
 const CHOOSER_PATTERN =
   /(?:Opening browser to|Open your browser to:)\s*http:\/\/(?:localhost|127\.0\.0\.1):(\d+)\/chooser/;
@@ -416,7 +403,7 @@ export function createAuthSessions(
           send(socket, { type: "opkssh_timeout", requestId });
           void end(requestId);
         }, AUTH_TIMEOUT_MS);
-        socket.on("close", () => void end(requestId));
+        socket.on?.("close", () => void end(requestId));
 
         child.onStdout((chunk) => handleOutput(session, chunk));
         child.onStderr((chunk) => handleStderr(session, chunk));

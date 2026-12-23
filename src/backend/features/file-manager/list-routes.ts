@@ -7,7 +7,7 @@ import {
 } from "../shared/sudo.js";
 import { resolveHomeDirectory } from "./home-directory.js";
 import { readDirectory } from "./read-directory.js";
-import { getErrorMessage } from "./error-message.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 import type { Express } from "express";
 import { execChannel, getLiveSessionSftp, type SSHSession } from "./session.js";
 import { isPathCheckMarker } from "./path-check-marker.js";

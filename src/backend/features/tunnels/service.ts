@@ -18,6 +18,7 @@ import {
   resolveEndpoint,
 } from "./config.js";
 import type { FeatureContext } from "../types.js";
+import { endQuietly } from "../../utils/end-quietly.js";
 
 export interface TunnelForwardTarget {
   targetHost: string;
@@ -71,11 +72,7 @@ async function probeTarget(
     TARGET_PROBE_TIMEOUT_MS,
     "Timed out reaching the endpoint port",
   );
-  try {
-    channel.end();
-  } catch {
-    // Already gone; the probe succeeded either way.
-  }
+  endQuietly(channel);
 }
 
 function isPort(value: unknown, allowZero = false): value is number {

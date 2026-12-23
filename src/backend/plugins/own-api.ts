@@ -10,7 +10,7 @@ import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
 import type { PluginSettings } from "@termix-ssh/plugin-sdk/backend";
 import type { AuditCall } from "./audit-calls.js";
 import type { DisposableBag } from "./disposables.js";
-import { getActor, runAsActor } from "./actor.js";
+import { actingUser, getActor, runAsActor } from "./actor.js";
 import { resolvePermission } from "./rbac.js";
 import * as pluginSettings from "./settings.js";
 import * as serviceRegistry from "./service-registry.js";
@@ -112,12 +112,7 @@ export function createOwnSecrets(id: string) {
     return createCurrentPluginSettingsRepository();
   };
   const secretOwner = (): string => {
-    const actor = getActor();
-    if (!actor) {
-      throw new Error(
-        "ctx.secrets needs an acting user: call it inside a request or ctx.asUser",
-      );
-    }
+    const actor = actingUser("ctx.secrets");
     return actor;
   };
   const remove = async (key: string): Promise<void> => {

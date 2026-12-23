@@ -16,8 +16,8 @@ vi.mock("../../plugins/permissions.js", () => ({
   hasCachedCapability: () => true,
   warmPluginGrants: () => {},
 }));
-vi.mock("../../plugins/actor.js", () => ({
-  getActor: () => "user-1",
+vi.mock("../../plugins/actor.js", async () => ({
+  ...(await import("../fixtures/actor.js")).fakeActor(() => "user-1"),
   getActorSessionId: () => undefined,
 }));
 vi.mock("../../hosts/host-resolver.js", () => ({

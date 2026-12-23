@@ -14,7 +14,6 @@ import {
 } from "../../database/repositories/factory.js";
 import { mailReady } from "../../notify/mail.js";
 import { isPasswordResetAllowed } from "../auth-settings.js";
-import { isNonEmptyString } from "../current-user.js";
 import { checkNewPassword } from "../password-rules.js";
 import {
   clearPasswordReset,
@@ -23,6 +22,7 @@ import {
   sendResetCode,
 } from "../password-reset.js";
 import { pluginEvents, TOPICS } from "../../plugins/events.js";
+import { isNonEmptyString } from "../../utils/values.js";
 
 interface UserPasswordResetRoutesDeps {
   authManager: AuthManager;

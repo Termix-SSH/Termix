@@ -1,4 +1,5 @@
 import type { FeatureContext } from "../types.js";
+import { asPort, parseObject, asBool } from "../../utils/values.js";
 
 export type RemoteProtocol = "rdp" | "vnc" | "ard" | "telnet" | "rustdesk";
 
@@ -79,30 +80,6 @@ export function isRemoteProtocol(value: unknown): value is RemoteProtocol {
   );
 }
 
-function asPort(value: unknown): number | undefined {
-  const port = typeof value === "string" ? Number(value) : value;
-  return typeof port === "number" &&
-    Number.isInteger(port) &&
-    port > 0 &&
-    port <= 65535
-    ? port
-    : undefined;
-}
-
-function asObject(value: unknown): Record<string, unknown> | undefined {
-  let parsed = value;
-  if (typeof value === "string") {
-    try {
-      parsed = JSON.parse(value);
-    } catch {
-      return undefined;
-    }
-  }
-  return parsed && typeof parsed === "object" && !Array.isArray(parsed)
-    ? (parsed as Record<string, unknown>)
-    : undefined;
-}
-
 function asText(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
@@ -110,13 +87,6 @@ function asText(value: unknown): string {
 function asCount(value: unknown): number {
   const parsed = Number(value);
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : 0;
-}
-
-function asBool(value: unknown): boolean | undefined {
-  if (typeof value === "boolean") return value;
-  if (value === 1 || value === "1" || value === "true") return true;
-  if (value === 0 || value === "0" || value === "false") return false;
-  return undefined;
 }
 
 export async function readHostSettings(
@@ -151,7 +121,7 @@ export async function readHostSettings(
     rdpSecurity:
       typeof values.rdpSecurity === "string" ? values.rdpSecurity : "",
     rdpIgnoreCert: values.rdpIgnoreCert === true,
-    guacamoleConfig: asObject(values.guacamoleConfig) ?? {},
+    guacamoleConfig: parseObject(values.guacamoleConfig) ?? {},
     enableToolbar: values.enableToolbar !== false,
   };
 }
@@ -168,7 +138,7 @@ export function normalizeImportedHost(
   raw: Record<string, unknown>,
 ): Record<string, unknown> | null {
   const nested =
-    asObject(asObject(raw.pluginSettings)?.[PLUGIN_ID]) ??
+    parseObject(parseObject(raw.pluginSettings)?.[PLUGIN_ID]) ??
     ({} as Record<string, unknown>);
   const pick = (key: string, legacy?: string) =>
     nested[key] !== undefined
@@ -207,7 +177,7 @@ export function normalizeImportedHost(
   if (autoResize !== undefined) out.rdpAutoResize = autoResize;
   const ignoreCert = asBool(pick("rdpIgnoreCert", "ignoreCert"));
   if (ignoreCert !== undefined) out.rdpIgnoreCert = ignoreCert;
-  const config = asObject(pick("guacamoleConfig"));
+  const config = parseObject(pick("guacamoleConfig"));
   if (config && Object.keys(config).length > 0) out.guacamoleConfig = config;
   for (const key of [
     "rustdeskId",
@@ -253,11 +223,11 @@ export function hostPayloadLegacy(
   _values: Record<string, unknown>,
   host: Record<string, unknown>,
 ): Record<string, unknown> | null {
-  const logins = asObject(host.protocolAuth);
+  const logins = parseObject(host.protocolAuth);
   if (!logins) return null;
   const out: Record<string, unknown> = {};
   for (const protocol of ["rdp", "vnc", "ard", "telnet"] as const) {
-    const login = asObject(logins[protocol]);
+    const login = parseObject(logins[protocol]);
     if (!login) continue;
     out[`${protocol}AuthType`] = login.authType;
     if (login.credentialId !== undefined) {
@@ -270,7 +240,7 @@ export function hostPayloadLegacy(
       const name = protocol.charAt(0).toUpperCase() + protocol.slice(1);
       out[`has${name}Password`] = login.hasPassword;
     }
-    const domain = asObject(login.fields)?.domain;
+    const domain = parseObject(login.fields)?.domain;
     if (protocol === "rdp" && typeof domain === "string" && domain) {
       out.rdpDomain = domain;
       out.domain = domain;

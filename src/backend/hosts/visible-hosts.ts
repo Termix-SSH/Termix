@@ -11,7 +11,7 @@ import type {
   PluginHostShareLevel,
   PluginHostSummary,
 } from "../plugins/sdk/backend.js";
-import { getActor, getActorTrail } from "../plugins/actor.js";
+import { actingUser, getActor, getActorTrail } from "../plugins/actor.js";
 import { loadProbeTargets } from "../plugins/ctx-probe.js";
 import {
   hostStatus,
@@ -21,16 +21,6 @@ import { recentActivity } from "../plugins/activity-provider.js";
 import { keyGrantAllowsHost } from "../operations/key-scopes.js";
 import { probeAllowedHostIds } from "./connect-policy.js";
 import { hostSessionStatus } from "./host-session-status.js";
-
-function actingUser(): string {
-  const actor = getActor();
-  if (!actor) {
-    throw new Error(
-      "ctx.hosts needs an acting user: call it inside a request or ctx.asUser",
-    );
-  }
-  return actor;
-}
 
 async function hostAccess(
   userId: string,
@@ -63,7 +53,7 @@ async function actorMayReach(hostId: number): Promise<boolean> {
 }
 
 export async function listVisibleHosts(): Promise<PluginHostSummary[]> {
-  const userId = actingUser();
+  const userId = actingUser("ctx.hosts");
   const {
     createCurrentHostResolutionRepository,
     createCurrentRoleRepository,
@@ -96,7 +86,7 @@ export async function getVisibleHost(
   hostId: number,
 ): Promise<PluginHostSummary | null> {
   if (!keyGrantAllowsHost(getActorTrail().apiKeyGrant, hostId)) return null;
-  const userId = actingUser();
+  const userId = actingUser("ctx.hosts");
   if (!(await hostAccess(userId, hostId, "connect")).hasAccess) return null;
 
   const { createCurrentHostResolutionRepository } =
@@ -114,7 +104,7 @@ export async function checkHostAccess(
   if (!keyGrantAllowsHost(getActorTrail().apiKeyGrant, hostId)) {
     return { hasAccess: false, isOwner: false, isShared: false };
   }
-  const access = await hostAccess(actingUser(), hostId, level);
+  const access = await hostAccess(actingUser("ctx.hosts"), hostId, level);
   return {
     hasAccess: access.hasAccess,
     isOwner: access.isOwner,
@@ -149,7 +139,7 @@ export async function recordHostActivity(
   type: string,
   hostName: string,
 ): Promise<void> {
-  const userId = actingUser();
+  const userId = actingUser("ctx.hosts");
   if (!(await actorMayReach(hostId))) return;
   await recentActivity.record(userId, { type, hostId, hostName });
 }

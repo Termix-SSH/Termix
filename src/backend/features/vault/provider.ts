@@ -5,7 +5,8 @@ import type {
   SshInteractionRequest,
 } from "../../hosts/connect/types.js";
 import type { FeatureContext } from "../types.js";
-import type { AuthSessions, SignInSocket } from "./auth-session.js";
+import type { SignInSocket } from "../shared/sign-in-socket.js";
+import type { AuthSessions } from "./auth-session.js";
 import type { CertStore } from "./cert-store.js";
 import {
   toConfig,

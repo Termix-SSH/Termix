@@ -5,7 +5,7 @@ import {
   type TunnelConnection,
 } from "./types.js";
 import type { TunnelManager } from "./manager.js";
-import { errorMessage } from "./manager.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 import type { PresetRecord, PresetRepository } from "./repository.js";
 import {
   RESERVED_TUNNEL_NAME_PREFIX,
@@ -15,15 +15,9 @@ import {
 import { authorizeTunnelAction } from "./authorize.js";
 import { buildTunnelConfig, resolveEndpoint } from "./config.js";
 import type { FeatureContext } from "../types.js";
-
-function actor(ctx: FeatureContext): string {
-  // Core's plugin router authenticates every request and runs it as that user.
-  return ctx.currentActor() as string;
-}
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === "string" && value.trim().length > 0;
-}
+import { actor } from "../shared/requests.js";
+import { isNonEmptyString } from "../../utils/values.js";
+import { endQuietly } from "../../utils/end-quietly.js";
 
 function parsePreset(row: PresetRecord) {
   let config: TunnelConnection[] = [];
@@ -93,11 +87,7 @@ export function registerTunnelRoutes(
   ctx.disposables.add(() => {
     unsubscribe();
     for (const res of statusClients.keys()) {
-      try {
-        res.end();
-      } catch {
-        // Already closed.
-      }
+      endQuietly(res);
     }
     statusClients.clear();
   });
@@ -291,7 +281,7 @@ export function registerTunnelRoutes(
       );
       await manager.start(config);
     } catch (error) {
-      const reason = errorMessage(error);
+      const reason = getErrorMessage(error);
       ctx.log.warn(`Tunnel ${tunnelName} could not start: ${reason}`);
       manager.broadcast(tunnelName, {
         connected: false,

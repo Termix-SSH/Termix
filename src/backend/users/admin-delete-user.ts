@@ -9,7 +9,7 @@ import {
 } from "../auth/user-admin-access.js";
 import { createCurrentUserRepository } from "../database/repositories/factory.js";
 import { deleteUserAndRelatedData } from "./delete-user-data.js";
-import { isNonEmptyString } from "./current-user.js";
+import { isNonEmptyString } from "../utils/values.js";
 
 /** Deletes another account, handing its hosts to a successor. */
 export async function deleteUserAsAdmin(

@@ -2,7 +2,7 @@ import type { Request, Response, Router } from "express";
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import { sshLogger } from "../../logging/logger.js";
 import { credentialStorageAllowed } from "../credential-storage.js";
-import { isNonEmptyString } from "../host-normalizers.js";
+import { isNonEmptyString } from "../../utils/values.js";
 import { listHostsForUser, readHostForUser } from "../host-reads.js";
 import { revealHostSecret, sharedHostConnectionAuth } from "../host-reveal.js";
 import { findHostProtocol } from "../protocol-auth/registry.js";

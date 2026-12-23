@@ -1,3 +1,4 @@
+import { actorOr401 } from "../shared/requests.js";
 import type {
   NextFunction,
   Request,
@@ -17,7 +18,7 @@ import {
   submitTotp,
   type InteractiveDeps,
 } from "./interactive.js";
-import type { MetricsLogger } from "./log.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import { registerManagerRoutes } from "./managers/index.js";
 import type { RunOnHost } from "./managers/types.js";
 import { registerOperations } from "./operations.js";
@@ -41,7 +42,7 @@ import type { FeatureContext } from "../types.js";
 
 export interface RouteDeps {
   ctx: FeatureContext;
-  log: MetricsLogger;
+  log: FeatureLogger;
   poller: MetricsPoller;
   sessions: MetricsSessions;
   repository: HostMetricsRepository;
@@ -74,12 +75,6 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     next();
   });
 
-  const actor = (res: Response): string | null => {
-    const userId = ctx.currentActor();
-    if (!userId) res.status(401).json({ error: "Authentication required" });
-    return userId ?? null;
-  };
-
   const canConnect = async (hostId: number) =>
     (await ctx.hosts.checkAccess(hostId, "connect")).hasAccess;
 
@@ -105,7 +100,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *         description: One entry per host with a recent sample.
    */
   router.get("/metrics/summary", async (_req, res) => {
-    if (!actor(res)) return;
+    if (!actorOr401(ctx, res)) return;
     const out: Array<{
       hostId: number;
       cpu: number | null;
@@ -141,7 +136,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *         description: The results could not be read.
    */
   router.get("/health/summary", async (_req, res) => {
-    const userId = actor(res);
+    const userId = actorOr401(ctx, res);
     if (!userId) return;
     try {
       const out: DashboardHealth[] = [];
@@ -187,7 +182,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    */
   router.get("/metrics/:id", validateHostId, async (req, res) => {
     const id = Number(req.params.id);
-    if (!actor(res)) return;
+    if (!actorOr401(ctx, res)) return;
     if (!(await canConnect(id))) {
       return res.status(403).json({ error: "No access to this host" });
     }
@@ -228,7 +223,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    */
   router.post("/metrics/start/:id", validateHostId, async (req, res) => {
     const id = Number(req.params.id);
-    const userId = actor(res);
+    const userId = actorOr401(ctx, res);
     if (!userId) return;
     try {
       const host = await poller.resolve(id, userId);
@@ -292,7 +287,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    */
   router.post("/metrics/stop/:id", validateHostId, async (req, res) => {
     const id = Number(req.params.id);
-    const userId = actor(res);
+    const userId = actorOr401(ctx, res);
     if (!userId) return;
     sessions.close(sessionKey(id, userId));
     const { viewerSessionId } = (req.body ?? {}) as {
@@ -338,7 +333,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *         description: Too many TOTP attempts.
    */
   router.post("/metrics/connect-totp", async (req, res) => {
-    const userId = actor(res);
+    const userId = actorOr401(ctx, res);
     if (!userId) return;
     const { sessionId, totpCode } = (req.body ?? {}) as {
       sessionId?: unknown;
@@ -377,7 +372,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *         description: Viewer session not found.
    */
   router.post("/metrics/heartbeat", (req, res) => {
-    const userId = actor(res);
+    const userId = actorOr401(ctx, res);
     if (!userId) return;
     const { viewerSessionId } = (req.body ?? {}) as {
       viewerSessionId?: unknown;
@@ -415,7 +410,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *         description: Invalid hostId.
    */
   router.post("/metrics/register-viewer", async (req, res) => {
-    const userId = actor(res);
+    const userId = actorOr401(ctx, res);
     if (!userId) return;
     const { hostId } = (req.body ?? {}) as { hostId?: unknown };
     if (
@@ -476,7 +471,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *         description: Invalid hostId or viewerSessionId.
    */
   router.post("/metrics/unregister-viewer", (req, res) => {
-    const userId = actor(res);
+    const userId = actorOr401(ctx, res);
     if (!userId) return;
     const { hostId, viewerSessionId } = (req.body ?? {}) as {
       hostId?: unknown;
@@ -529,7 +524,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    */
   router.get("/metrics/history/:id", validateHostId, async (req, res) => {
     const hostId = Number(req.params.id);
-    if (!actor(res)) return;
+    if (!actorOr401(ctx, res)) return;
     try {
       if (!(await canConnect(hostId))) {
         return res.status(403).json({ error: "Access denied" });
@@ -611,7 +606,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     "/host-metrics/preferences/:id",
     validateHostId,
     async (req, res) => {
-      const userId = actor(res);
+      const userId = actorOr401(ctx, res);
       if (!userId) return;
       const hostId = Number(req.params.id);
       try {
@@ -680,7 +675,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     "/host-metrics/preferences/:id",
     validateHostId,
     async (req, res) => {
-      const userId = actor(res);
+      const userId = actorOr401(ctx, res);
       if (!userId) return;
       const hostId = Number(req.params.id);
       try {

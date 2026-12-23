@@ -1,5 +1,5 @@
 import { WebSocket, type RawData } from "ws";
-import { parseWsMessage } from "./helpers.js";
+import { parseWsMessage } from "../shared/socket-messages.js";
 import { stripTerminalQueries } from "./terminal-queries.js";
 import { isMessageAllowedForParticipant } from "./session-manager.js";
 import type { TerminalShared } from "./terminal-connection.js";

@@ -17,12 +17,12 @@ import {
 } from "../credential-storage.js";
 import { deleteOwnedHost } from "../delete-host.js";
 import {
-  isNonEmptyString,
   isOptionalAuthType,
   isOptionalBoolean,
   isValidPort,
   stripSensitiveFields,
 } from "../host-normalizers.js";
+import { isNonEmptyString } from "../../utils/values.js";
 import { validateParentHostId } from "../host-parent-validation.js";
 import { editedHostColumns } from "../host-columns.js";
 import { saveHostEdit } from "../host-update.js";

@@ -2,7 +2,8 @@ import type { Request, Response, Router } from "express";
 import { createPageTickets } from "../../../http/page-proxy/tickets.js";
 import { recordingPolicy } from "../../session-recording/policy.js";
 import { DEFAULT_MOONLIGHT_PORT, readHostSettings } from "../host-settings.js";
-import { errorMessage, type RemoteDesktopLogger } from "../log.js";
+import { getErrorMessage } from "../../../utils/error-message.js";
+import { type FeatureLogger } from "../../shared/logger.js";
 import {
   createMoonlightClient,
   moonlightStreamUrl,
@@ -24,7 +25,7 @@ const SET_UP_PERMISSION = "moonlight";
 
 export interface MoonlightDeps {
   ctx: FeatureContext;
-  log: RemoteDesktopLogger;
+  log: FeatureLogger;
   enabled: () => Promise<boolean>;
   /** Checks access and connect policy, answering the request when refused. */
   resolveTarget: (res: Response, hostId: number) => Promise<unknown>;
@@ -126,7 +127,7 @@ export function registerMoonlightRoutes(
     }
     log.error("Moonlight request failed", {
       operation: "moonlight_error",
-      error: errorMessage(error),
+      error: getErrorMessage(error),
     });
     return res.status(500).json({ error: "Moonlight request failed" });
   };

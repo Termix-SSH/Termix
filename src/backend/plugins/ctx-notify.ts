@@ -13,7 +13,7 @@ import type {
 } from "@termix-ssh/plugin-sdk/backend";
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
 import { assertCapability, capabilityRefused } from "./permissions.js";
-import { getActor } from "./actor.js";
+import { actingUser } from "./actor.js";
 import { outboundRequest } from "../network/outbound-request.js";
 import { activeNotifyHub, registerNotifyHub } from "./notify-hub.js";
 
@@ -35,16 +35,6 @@ const EMPTY_RESULT: PluginNotifyResult = {
   delivered: 0,
   failures: [],
 };
-
-function actingUser(): string {
-  const actor = getActor();
-  if (!actor) {
-    throw new Error(
-      "ctx.notify needs an acting user: call it inside a request or ctx.asUser",
-    );
-  }
-  return actor;
-}
 
 /** Runs fn behind the capability check, with an audit line either way. */
 async function audited<T>(
@@ -76,7 +66,7 @@ async function audited<T>(
 export async function resolveAudience(
   audience: PluginNotificationAudience | undefined,
 ): Promise<string[]> {
-  if (!audience) return [actingUser()];
+  if (!audience) return [actingUser("ctx.notify")];
   const { createCurrentUserRepository } =
     await import("../database/repositories/factory.js");
   const users = createCurrentUserRepository();
@@ -137,7 +127,7 @@ export function createPluginNotify(deps: Deps): PluginNotify {
         "notify_channels",
         "listed channels",
         async () => {
-          const userId = actingUser();
+          const userId = actingUser("ctx.notify");
           const hub = await activeNotifyHub();
           return hub ? hub.channels(userId) : [];
         },

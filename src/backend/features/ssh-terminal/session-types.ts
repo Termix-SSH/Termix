@@ -1,6 +1,6 @@
 import { type Client, type ClientChannel } from "ssh2";
 import { WebSocket } from "ws";
-import type { TerminalLogger } from "./helpers.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import { type LivenessCheck, type LivenessTiming } from "./liveness.js";
 import type {
   recordTerminal,
@@ -130,7 +130,7 @@ export function isMessageAllowedForParticipant(
 }
 
 export interface SessionManagerDeps {
-  log: TerminalLogger;
+  log: FeatureLogger;
   /** Minutes a detached session is kept; read on every detach. */
   getTimeoutMinutes: () => number;
   record: typeof recordTerminal;

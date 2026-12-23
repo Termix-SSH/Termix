@@ -1,15 +1,10 @@
-import type { PluginOperationContext } from "../../plugins/sdk/backend.js";
 import type { createHistoryRepository } from "./history-repository.js";
 import type { AgentSessions } from "./agent-sessions.js";
 import type { LiveSessionRow } from "./live-list.js";
 import type { FeatureContext } from "../types.js";
+import { requireHost } from "../shared/requests.js";
 
 type History = ReturnType<typeof createHistoryRepository>;
-
-function requireHost(context: PluginOperationContext): number {
-  if (context.hostId === undefined) throw new Error("This needs a host");
-  return context.hostId;
-}
 
 // Per stream. The reader is often a model, so keep it well under a context.
 const MAX_COMMAND_OUTPUT = 64 * 1024;

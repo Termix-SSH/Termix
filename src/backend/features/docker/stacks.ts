@@ -25,7 +25,9 @@ import {
   sftpWrite,
 } from "./stack-io.js";
 import { readStacksHostSettings } from "./host-settings.js";
-import { getErrorMessage, sendFailure, type DockerLogger } from "./helpers.js";
+import { sendFailure } from "../shared/responses.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import type { DockerSession, DockerSessions } from "./sessions.js";
 import type { FeatureContext } from "../types.js";
 
@@ -44,7 +46,7 @@ const str = (value: unknown): string =>
 interface Deps {
   ctx: FeatureContext;
   sessions: DockerSessions;
-  log: DockerLogger;
+  log: FeatureLogger;
   sessionOf: (req: Request, res: Response) => DockerSession | null;
   canChange: (session: DockerSession, res: Response) => Promise<boolean>;
 }

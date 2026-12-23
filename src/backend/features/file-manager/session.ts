@@ -9,7 +9,7 @@ import {
   SFTP_OPEN_EXCLUSIVE,
 } from "./sftp-promisify.js";
 import type { Client as SSHClient, SFTPWrapper } from "ssh2";
-import { isWindowsSftpPath } from "./transfer-paths.js";
+import { isWindowsSftpPath } from "../shared/sftp-paths.js";
 import { PATH_CHECK_PREFIX, isPathCheckMarker } from "./path-check-marker.js";
 import { shellQuote } from "../../../types/shell-quote.js";
 import { collectExec, type ExecResult } from "../shared/exec.js";

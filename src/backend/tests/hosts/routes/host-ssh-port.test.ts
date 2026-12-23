@@ -101,7 +101,9 @@ vi.mock("../../../rbac/shared-host-secrets-manager.js", () => ({
     getInstance: () => ({ resyncHost: async () => {} }),
   },
 }));
-vi.mock("../../../plugins/actor.js", () => ({ getActor: () => USER }));
+vi.mock("../../../plugins/actor.js", async () => ({
+  ...(await import("../../fixtures/actor.js")).fakeActor(() => USER),
+}));
 vi.mock("../../../plugins/permissions.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../plugins/permissions.js")>()),
   assertCapability: async () => {},

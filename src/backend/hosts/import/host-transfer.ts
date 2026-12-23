@@ -9,16 +9,10 @@ import type {
   PluginHostImportOptions,
   PluginHostImportResult,
 } from "../../plugins/sdk/backend.js";
-import { getActor } from "../../plugins/actor.js";
+import { actingUser } from "../../plugins/actor.js";
 import type { AuditCall } from "../../plugins/audit-calls.js";
 import { DatabaseSaveTrigger } from "../../database/database-save-trigger.js";
 import { PermissionManager } from "../../rbac/permission-manager.js";
-
-function actingUser(): string {
-  const actor = getActor();
-  if (!actor) throw new Error("This call needs an acting user");
-  return actor;
-}
 
 async function requirePermissions(userId: string, names: string[]) {
   const permissions = PermissionManager.getInstance();
@@ -49,7 +43,7 @@ export function createHostTransfer({ audit }: { audit: AuditCall }) {
     run: (userId: string) => Promise<PluginHostImportResult>,
   ): Promise<PluginHostImportResult> => {
     try {
-      const userId = actingUser();
+      const userId = actingUser("ctx.hosts");
       await requirePermissions(userId, ["hosts.create", "hosts.edit"]);
 
       const result = await DatabaseSaveTrigger.batched(() => run(userId))();
@@ -103,7 +97,7 @@ export function createHostTransfer({ audit }: { audit: AuditCall }) {
     }): Promise<PluginHostExport> => {
       const share = options?.share === true;
       try {
-        const userId = actingUser();
+        const userId = actingUser("ctx.hosts");
         const { exportAllHosts } = await import("./host-export.js");
         const exported = await exportAllHosts(userId, share, options?.hostIds);
         await audit(

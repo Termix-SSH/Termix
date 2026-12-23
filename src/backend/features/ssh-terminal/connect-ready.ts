@@ -1,6 +1,6 @@
 import { WebSocket } from "ws";
 import { type ClientChannel, type PseudoTtyOptions } from "ssh2";
-import { getErrorMessage } from "./helpers.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 import {
   REQUIRED_CODE,
   REQUIRED_MESSAGE,

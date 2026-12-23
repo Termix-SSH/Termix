@@ -1,6 +1,7 @@
 import type { ResizeData } from "./terminal-connection.js";
 import { collectExec } from "../shared/exec.js";
-import { toTerminalDimension, asObject, asString } from "./helpers.js";
+import { toTerminalDimension } from "../shared/socket-messages.js";
+import { asObject, asString } from "../../utils/values.js";
 import { decodeZmodemInput } from "./zmodem.js";
 import { WebSocket } from "ws";
 

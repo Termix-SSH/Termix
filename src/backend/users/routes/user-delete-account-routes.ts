@@ -4,10 +4,7 @@ import { answerIfBusy, verifyPassword } from "../../auth/passwords.js";
 import { authLogger } from "../../logging/logger.js";
 import { createCurrentUserRepository } from "../../database/repositories/factory.js";
 import { deleteUserAndRelatedData } from "../delete-user-data.js";
-
-function isNonEmptyString(val: unknown): val is string {
-  return typeof val === "string" && val.trim().length > 0;
-}
+import { isNonEmptyString } from "../../utils/values.js";
 
 export function registerUserDeleteAccountRoutes(
   router: Router,

@@ -4,14 +4,14 @@ import type { GuacdOptions } from "./guacd-config.js";
 import type { RemoteSessions } from "./sessions.js";
 
 import { type RemoteProtocol } from "./host-settings.js";
-import { type RemoteDesktopLogger } from "./log.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import { type BuiltinEngine, type EngineMode } from "./engine/index.js";
 import { readGuacdHost } from "./guacd-host.js";
 import type { FeatureContext } from "../types.js";
 
 export interface RouteDeps {
   ctx: FeatureContext;
-  log: RemoteDesktopLogger;
+  log: FeatureLogger;
   tokens: GuacamoleTokenService;
   sessions: RemoteSessions;
   guacd: () => GuacdOptions;
@@ -31,12 +31,6 @@ export function hostUsesGuacd(
   overrides: { guacdHost?: string; guacdPort?: number },
 ): boolean {
   return mode === "guacd" || !!overrides.guacdHost || !!overrides.guacdPort;
-}
-
-export function actor(ctx: FeatureContext, res: Response): string | null {
-  const userId = ctx.currentActor();
-  if (!userId) res.status(401).json({ error: "Authentication required" });
-  return userId ?? null;
 }
 
 /**

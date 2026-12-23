@@ -1,6 +1,6 @@
 import type { TOTPResponseData } from "./terminal-connection.js";
 import type { ConnectToHostData } from "./terminal-connection.js";
-import { getErrorMessage } from "./helpers.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 import { PluginSshInteractionError } from "../../plugins/sdk/backend.js";
 import { isAtPasswordPrompt } from "../../../types/ssh-terminal/password-prompt.js";
 import { stripAnsi } from "../../../types/ssh-terminal/password-prompt.js";

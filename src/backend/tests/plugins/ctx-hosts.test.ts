@@ -67,8 +67,8 @@ vi.mock("../../plugins/permissions.js", async () => {
 
 /** The access check behind trackSession and reportLogin is async. */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
-vi.mock("../../plugins/actor.js", () => ({
-  getActor: () => h.actor,
+vi.mock("../../plugins/actor.js", async () => ({
+  ...(await import("../fixtures/actor.js")).fakeActor(() => h.actor),
   getActorTrail: () => ({ apiKeyGrant: h.grant }),
 }));
 vi.mock("../../rbac/permission-manager.js", () => ({

@@ -1,4 +1,4 @@
-import { createLogger } from "./log.js";
+import { createLogger } from "../shared/logger.js";
 import { createHostMetricsRepository } from "./repository.js";
 import { registerLayoutSync } from "./sync.js";
 import { createMetricsState } from "./state.js";

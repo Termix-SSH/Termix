@@ -6,7 +6,7 @@ import {
   type ConnectionLog,
   type MetricsHost,
 } from "./helpers.js";
-import type { MetricsLogger } from "./log.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import { sessionKey, type MetricsSessions } from "./sessions.js";
 import {
   hostKeyRefusalText,
@@ -25,7 +25,7 @@ type StartResult =
 export interface InteractiveDeps {
   ssh: FeatureSsh;
   sessions: MetricsSessions;
-  log: MetricsLogger;
+  log: FeatureLogger;
   registerViewer: (hostId: number, sessionId: string, userId: string) => void;
   /** Refreshes the poller when a new interactive connection is ready. */
   sessionConnected?: (hostId: number) => void;

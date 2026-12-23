@@ -35,17 +35,17 @@ import {
 } from "./host-settings.js";
 import { rustdeskSettings, typedRustdesk } from "./rustdesk-settings.js";
 import { withSessionChoices } from "./session-choices.js";
-import { errorMessage } from "./log.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 import { wakeOnLan, type WakeStep } from "../wake-on-lan/waker.js";
 import { builtinSessionId } from "./engine/index.js";
 
 import {
-  actor,
   guacdOverridesFor,
   hostUsesGuacd,
   resolveTarget,
   type RouteDeps,
 } from "./route-helpers.js";
+import { actorOr401 } from "../shared/requests.js";
 
 const isVnc = (protocol: RemoteProtocol) =>
   protocol === "vnc" || protocol === "ard";
@@ -266,7 +266,7 @@ export function registerConnectRoutes(
           pass = login.password;
         }
         const targetPort = Number(port) || DEFAULT_PORT[type];
-        const userId = actor(ctx, res);
+        const userId = actorOr401(ctx, res);
         if (!userId) return;
         if (type === "rdp") {
           for (const [key, value] of Object.entries(
@@ -385,7 +385,7 @@ export function registerConnectRoutes(
       } catch (error) {
         log.error("Failed to generate a connection token", {
           operation: "guac_token_error",
-          error: errorMessage(error),
+          error: getErrorMessage(error),
         });
         res.status(500).json({ error: "Failed to generate connection token" });
       }
@@ -460,7 +460,7 @@ export function registerConnectRoutes(
     ctx.rbac.require("sessions") as never,
     async (req: Request, res: Response) => {
       try {
-        const userId = actor(ctx, res);
+        const userId = actorOr401(ctx, res);
         if (!userId) return;
         if (await refuseWhenOff(res)) return;
 
@@ -622,7 +622,7 @@ export function registerConnectRoutes(
           log.error("Failed to reach the host through its jump hosts", {
             operation: "guac_ssh_tunnel_error",
             hostId,
-            error: errorMessage(error),
+            error: getErrorMessage(error),
           });
           return res
             .status(500)
@@ -738,7 +738,7 @@ export function registerConnectRoutes(
       } catch (error) {
         log.error("Failed to generate a connection token for a host", {
           operation: "guac_host_token_error",
-          error: errorMessage(error),
+          error: getErrorMessage(error),
         });
         res.status(500).json({ error: "Failed to generate connection token" });
       }

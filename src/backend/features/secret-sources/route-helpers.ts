@@ -1,10 +1,6 @@
 import type { Request, Response } from "express";
 import type { SourceDeps } from "./resolver.js";
 
-export function isNonEmptyString(value: unknown): value is string {
-  return typeof value === "string" && value.trim().length > 0;
-}
-
 /** Sorts a failed lookup into what the person can do about it. */
 export function referenceFailure(
   message: string,

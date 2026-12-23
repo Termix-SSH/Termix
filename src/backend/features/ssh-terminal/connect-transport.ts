@@ -1,6 +1,7 @@
 import { WebSocket } from "ws";
 import { type Client as SSHClientType } from "ssh2";
-import { getErrorMessage, isRetriableDnsError } from "./helpers.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+import { isRetriableDnsError } from "../../hosts/ssh-dns.js";
 import {
   createCloudflareTunnelStream,
   normalizeCloudflareEndpoint,

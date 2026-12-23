@@ -5,7 +5,7 @@ import type {
 } from "../../../plugins/sdk/backend.js";
 import { startServer, sshHost, type TestServer } from "./server.js";
 import { FakeClient } from "./fake-ssh.js";
-import { sendFailure } from "../../../features/docker/helpers.js";
+import { sendFailure } from "../../../features/shared/responses.js";
 
 let server: TestServer | null = null;
 

@@ -31,7 +31,7 @@ import {
 import { sessionKey, type MetricsSessions } from "./sessions.js";
 import type { MetricsState } from "./state.js";
 import type { CollectorRegistry } from "./collectors.js";
-import type { MetricsLogger } from "./log.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import {
   collectRouterOsMetrics,
   isKnownRouterOs,
@@ -70,7 +70,7 @@ export type CollectedMetrics = {
 };
 
 export interface CollectDeps {
-  log: MetricsLogger;
+  log: FeatureLogger;
   ssh: FeatureSsh;
   state: MetricsState;
   sessions: MetricsSessions;

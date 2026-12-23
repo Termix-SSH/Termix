@@ -7,7 +7,7 @@ import { resolveJumpTunnelEndpoint } from "./jump-tunnel-endpoint.js";
 import { listenForDisplay, openJumpTunnel } from "./jump-tunnel.js";
 import { recordingPolicy } from "../session-recording/policy.js";
 import { tunnelPeerCheck, type PeerCheck } from "./tunnel-peers.js";
-import type { RemoteDesktopLogger } from "./log.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import type { RemoteSessions } from "./sessions.js";
 import type { GuacamoleTokenService } from "./token-service.js";
 import type { FeatureContext } from "../types.js";
@@ -23,7 +23,7 @@ interface ConsoleRequest {
 
 interface ConsoleDeps {
   ctx: FeatureContext;
-  log: RemoteDesktopLogger;
+  log: FeatureLogger;
   tokens: GuacamoleTokenService;
   sessions: RemoteSessions;
   guacd: () => GuacdOptions;

@@ -1,3 +1,4 @@
+import { isHostFailure } from "../shared/responses.js";
 import type { Request, Response, Router } from "express";
 import { answerConnect, startConnect } from "./connect.js";
 import {
@@ -20,11 +21,10 @@ import type { DockerSession, DockerSessions } from "./sessions.js";
 import {
   CONTAINER_ID_RE,
   connectionLog,
-  getErrorMessage,
-  isHostFailure,
   type ConnectionLogLine,
-  type DockerLogger,
 } from "./helpers.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import type { FeatureContext } from "../types.js";
 import type { SshConnectHost } from "../../hosts/connect/types.js";
 
@@ -35,7 +35,7 @@ import { registerContainerRoutes } from "./container-routes.js";
 interface Deps {
   ctx: FeatureContext;
   sessions: DockerSessions;
-  log: DockerLogger;
+  log: FeatureLogger;
 }
 
 export function registerRoutes(router: Router, { ctx, sessions, log }: Deps) {

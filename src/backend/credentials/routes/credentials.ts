@@ -21,10 +21,10 @@ import {
 } from "../shared-credentials.js";
 import {
   authenticateJWT,
-  isNonEmptyString,
   permissionManager,
   requireDataAccess,
 } from "./guards.js";
+import { isNonEmptyString } from "../../utils/values.js";
 
 const router = express.Router();
 router.use(rejectSharedCopyWrites("credential", /^\/(\d+)$/));

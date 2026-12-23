@@ -12,7 +12,7 @@ import type {
   PluginSshPromptChannel,
   PluginSshTransportProvider,
 } from "../plugins/sdk/backend.js";
-import { getActor } from "../plugins/actor.js";
+import { actingUser } from "../plugins/actor.js";
 import type { AuditCall } from "../plugins/audit-calls.js";
 import type { DisposableBag } from "../plugins/disposables.js";
 import {
@@ -39,15 +39,10 @@ const resolvedFor = Symbol("resolvedFor");
 
 type ResolvedHost = SshConnectHost & { [resolvedFor]?: string };
 
-function actingUser(host?: number | SshConnectHost): string {
-  const userId =
-    getActor() ??
-    (typeof host === "object"
-      ? (host as ResolvedHost)[resolvedFor]
-      : undefined);
-  if (userId) return userId;
-  throw new Error(
-    "ctx.ssh needs an acting user: call it inside a request or ctx.asUser",
+function sshUser(host?: number | SshConnectHost): string {
+  return actingUser(
+    "ctx.ssh",
+    typeof host === "object" ? (host as ResolvedHost)[resolvedFor] : undefined,
   );
 }
 
@@ -56,7 +51,7 @@ function actingUser(host?: number | SshConnectHost): string {
  * had, so it always runs as the acting user.
  */
 function targetOf(host: number | SshConnectHost): HostTarget {
-  const userId = actingUser(host);
+  const userId = sshUser(host);
   if (typeof host === "number") return { host, userId };
   return (host as ResolvedHost)[resolvedFor]
     ? { host, userId, savedId: host.id }
@@ -105,7 +100,7 @@ export function createFeatureSsh(
     jumpChain: async (
       jumpHosts: Array<{ hostId: number }>,
       options?: { prompt?: PluginSshPromptChannel },
-    ) => connections.jumpChain(jumpHosts, actingUser(), options?.prompt),
+    ) => connections.jumpChain(jumpHosts, sshUser(), options?.prompt),
 
     dropPooled: connections.dropPooled,
 
@@ -114,7 +109,7 @@ export function createFeatureSsh(
       hostId: number,
       options?: { syncId?: string | null; allowMissingLogin?: boolean },
     ): Promise<SshConnectHost | null> => {
-      const userId = actingUser();
+      const userId = sshUser();
       const host = await connections.resolveHost(hostId, userId, options);
       if (!host) return null;
       await audit("credentials_read", `host ${hostId}`, { success: true });
@@ -136,11 +131,11 @@ export function createFeatureSsh(
     startInteraction: async (
       interaction: string,
       request: StartInteractionRequest,
-    ) => connections.startInteraction(interaction, request, actingUser()),
+    ) => connections.startInteraction(interaction, request, sshUser()),
 
     cancelInteraction: async (
       interaction: string,
       request: { hostId?: number; requestId?: string },
-    ) => connections.cancelInteraction(interaction, request, actingUser()),
+    ) => connections.cancelInteraction(interaction, request, sshUser()),
   };
 }

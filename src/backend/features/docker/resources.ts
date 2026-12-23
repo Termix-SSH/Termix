@@ -1,14 +1,12 @@
 import type { Request, Response, Router } from "express";
-import type { PluginOperationContext } from "../../plugins/sdk/backend.js";
 import { containerCommand } from "./container-runtime.js";
 import { asDockerJob } from "./jobs.js";
 import type { DockerSession, DockerSessions } from "./sessions.js";
-import {
-  CONTAINER_ID_RE,
-  getErrorMessage,
-  type DockerLogger,
-} from "./helpers.js";
+import { CONTAINER_ID_RE } from "./helpers.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import type { FeatureContext } from "../types.js";
+import { requireHost } from "../shared/requests.js";
 
 /** Volume and network names, and image ids. */
 const NAME_RE = CONTAINER_ID_RE;
@@ -165,11 +163,6 @@ type Exec = (
   args: string | ((isWindows: boolean) => string),
 ) => Promise<string>;
 
-function requireHost(context: PluginOperationContext): number {
-  if (context.hostId === undefined) throw new Error("This needs a host");
-  return context.hostId;
-}
-
 const text = (value: unknown) =>
   typeof value === "string" ? value.trim() : "";
 
@@ -299,7 +292,7 @@ export function registerResourceOperations(
 interface RouteDeps {
   ctx: FeatureContext;
   sessions: DockerSessions;
-  log: DockerLogger;
+  log: FeatureLogger;
   sessionOf: (req: Request, res: Response) => DockerSession | null;
   refused: (error: unknown, res: Response) => boolean;
 }

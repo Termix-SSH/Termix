@@ -12,11 +12,11 @@ import { WebSocket, type RawData } from "ws";
 import type { PluginWebSocketConnection } from "../../plugins/sdk/backend.js";
 import { execCommand } from "../../hosts/commands.js";
 import { SourceError } from "../../hosts/sources/types.js";
+import { asObject } from "../../utils/values.js";
 import {
-  asObject,
   parseWsMessage,
   toTerminalDimension,
-} from "../docker/helpers.js";
+} from "../shared/socket-messages.js";
 import {
   recordSocketTerminal,
   setRecording,

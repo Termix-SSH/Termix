@@ -1,6 +1,6 @@
 import { type ClientChannel } from "ssh2";
 import { WebSocket } from "ws";
-import type { TerminalLogger } from "./helpers.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import { type LivenessTiming } from "./liveness.js";
 import { recordingMessage } from "../session-recording/terminal.js";
 import {
@@ -31,7 +31,7 @@ export abstract class TerminalSessionStore {
 
   protected healthCheckTimer: NodeJS.Timeout | null = null;
 
-  protected readonly log: TerminalLogger;
+  protected readonly log: FeatureLogger;
 
   protected get livenessTiming(): LivenessTiming | undefined {
     return this.deps.livenessTiming;

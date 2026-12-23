@@ -47,7 +47,7 @@ import {
   TransferCancelledError,
   TransferStalledError,
 } from "./transfer-errors.js";
-import { getErrorMessage } from "./error-message.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 import {
   tryFinalizeStreamTransferIfDestComplete,
   checkHungTransfers,

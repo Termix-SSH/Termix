@@ -1,3 +1,5 @@
+import { send, type SignInSocket } from "../shared/sign-in-socket.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 import { randomBytes } from "node:crypto";
 import type { FeatureContext } from "../types.js";
 import type { CertStore } from "./cert-store.js";
@@ -25,12 +27,6 @@ const CALLBACK_PATH = "/plugin-api/step-ca/callback";
 const AUTH_TIMEOUT_MS = 5 * 60 * 1000;
 const REMOTE_CALLBACK_WAIT_MS = 30_000;
 const REMOTE_POLL_MS = 250;
-
-/** The terminal socket, as far as a sign-in needs it. */
-export interface SignInSocket {
-  send: (data: string) => void;
-  on: (event: "close", listener: () => void) => void;
-}
 
 /** A step-ca profile, as far as a sign-in needs it. */
 export interface StepCaProfile {
@@ -80,18 +76,6 @@ export function parseHostList(raw: unknown): string[] {
     .split(/[\s,]+/)
     .map((entry) => entry.trim().toLowerCase())
     .filter(Boolean);
-}
-
-function send(socket: SignInSocket, message: Record<string, unknown>): void {
-  try {
-    socket.send(JSON.stringify(message));
-  } catch {
-    // socket already gone
-  }
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
 
 export type StepCaSessions = ReturnType<typeof createStepCaSessions>;
@@ -204,7 +188,7 @@ export function createStepCaSessions(
       end(session, removeRuntime);
       return { ok: true, message: "Signed in. You can close this window." };
     } catch (error) {
-      const message = errorMessage(error);
+      const message = getErrorMessage(error);
       ctx.log.error(`Step CA certificate issuance failed: ${message}`);
       send(session.socket, {
         type: "stepca_error",
@@ -295,7 +279,7 @@ export function createStepCaSessions(
           });
         }, REMOTE_POLL_MS);
         session.commandPoll.unref?.();
-        request.socket.on("close", () => {
+        request.socket.on?.("close", () => {
           const current = sessions.get(state);
           if (current && !current.completed) end(current);
         });
@@ -315,12 +299,12 @@ export function createStepCaSessions(
         });
       } catch (error) {
         ctx.log.error(
-          `Failed to start Step CA authentication: ${errorMessage(error)}`,
+          `Failed to start Step CA authentication: ${getErrorMessage(error)}`,
         );
         send(request.socket, {
           type: "stepca_error",
           requestId: state,
-          error: `Step CA: ${errorMessage(error)}`,
+          error: `Step CA: ${getErrorMessage(error)}`,
         });
       }
     },

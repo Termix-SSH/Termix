@@ -16,6 +16,7 @@ import {
   checkLoginFields,
   checkWebAuthnOptions,
 } from "../../auth/login-descriptors.js";
+import { isPlain } from "../../utils/values.js";
 
 type AnyFn = (...args: unknown[]) => unknown;
 
@@ -37,12 +38,6 @@ interface LoginBridgeDeps {
 
 export class LoginBridgeError extends Error {
   readonly code = "SANDBOX_VALUE";
-}
-
-function isPlain(value: unknown): value is Record<string, unknown> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  const proto = Object.getPrototypeOf(value);
-  return proto === Object.prototype || proto === null;
 }
 
 function text(value: unknown, max: number): string | undefined {

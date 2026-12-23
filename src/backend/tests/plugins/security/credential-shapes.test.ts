@@ -66,8 +66,8 @@ vi.mock("../../../plugins/permissions.js", async () => {
       new PluginCapabilityError(pluginId, capability),
   };
 });
-vi.mock("../../../plugins/actor.js", () => ({
-  getActor: () => h.actor,
+vi.mock("../../../plugins/actor.js", async () => ({
+  ...(await import("../../fixtures/actor.js")).fakeActor(() => h.actor),
   getActorSessionId: () => undefined,
   getActorTrail: () => ({}),
 }));

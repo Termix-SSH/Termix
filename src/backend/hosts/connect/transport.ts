@@ -170,13 +170,7 @@ export async function openSshTransport(
   }
 
   if (via === "direct" && options.resolveDns !== false) {
-    await resolveSshConnectConfigHost(
-      config,
-      undefined,
-      undefined,
-      undefined,
-      host.sshOptions?.ipFamily,
-    );
+    await resolveSshConnectConfigHost(config, host.sshOptions?.ipFamily);
   }
 
   return { jumpClient: null, via };

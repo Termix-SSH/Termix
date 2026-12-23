@@ -3,7 +3,7 @@ import {
   supportsMetrics,
   type MetricsHost,
 } from "./helpers.js";
-import type { MetricsLogger } from "./log.js";
+import { type FeatureLogger } from "../shared/logger.js";
 import {
   DEFAULT_HEALTH_INTERVAL,
   MIN_HEALTH_INTERVAL,
@@ -30,7 +30,7 @@ interface HealthSchedulerDeps {
     settingsFor: (hostId: number) => Promise<{ metricsEnabled: boolean }>;
   };
   record: HealthRecorder;
-  log: MetricsLogger;
+  log: FeatureLogger;
   random?: () => number;
 }
 
@@ -170,7 +170,7 @@ function intervalMsOf(seconds: number | undefined): number {
 /** Sends the check's owner an alert when a check starts failing or recovers. */
 export function createHealthAlerts(
   ctx: Pick<FeatureContext, "asUser" | "hosts" | "notify">,
-  log: MetricsLogger,
+  log: FeatureLogger,
 ): (change: HealthChange) => Promise<void> {
   return async ({ userId, hostId, check, result }) => {
     try {

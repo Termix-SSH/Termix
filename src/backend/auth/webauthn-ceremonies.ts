@@ -12,6 +12,7 @@ import crypto from "node:crypto";
 import { getWebAuthnCeremony } from "./registry.js";
 import { checkWebAuthnOptions } from "./login-descriptors.js";
 import { ExpiringMap } from "../utils/expiring-map.js";
+import { isPlain } from "../utils/values.js";
 
 const RUN_TTL_MS = 5 * 60 * 1000;
 const MAX_RUNS = 1000;
@@ -39,12 +40,6 @@ interface Run {
 }
 
 const runs = new ExpiringMap<Run>(RUN_TTL_MS, MAX_RUNS);
-
-function isPlain(value: unknown): value is Record<string, unknown> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  const proto = Object.getPrototypeOf(value);
-  return proto === Object.prototype || proto === null;
-}
 
 /** Plain values only (text, numbers, true or false), small. */
 function readExtra(value: unknown): Record<string, unknown> {

@@ -101,3 +101,15 @@ export function getActorSessionId(): string | undefined {
 export function getActor(): string | undefined {
   return storage.getStore()?.userId;
 }
+
+/**
+ * The user a call acts for. `api` names what was called, for the error;
+ * `fallback` is a user core itself remembered, never one a caller named.
+ */
+export function actingUser(api: string, fallback?: string): string {
+  const userId = getActor() ?? fallback;
+  if (userId) return userId;
+  throw new Error(
+    `${api} needs an acting user: call it inside a request or ctx.asUser`,
+  );
+}

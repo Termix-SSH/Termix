@@ -1,4 +1,4 @@
-import { createLogger } from "./helpers.js";
+import { createLogger } from "../shared/logger.js";
 import { createDockerSessions } from "./sessions.js";
 import { registerRoutes } from "./routes.js";
 import { registerConsole } from "./console.js";
