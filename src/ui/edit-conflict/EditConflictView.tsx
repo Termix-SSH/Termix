@@ -78,7 +78,7 @@ export function EditConflictView<T>({
             ? t("editConflict.changed")
             : value || t("editConflict.empty");
         return (
-          <SectionCard key={part} title={name}>
+          <SectionCard key={part} title={name} bodyClassName="@container">
             <dl className="grid gap-3 @md:grid-cols-2">
               {(
                 [
