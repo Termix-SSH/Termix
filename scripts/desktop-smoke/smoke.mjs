@@ -95,6 +95,7 @@ async function trustRoot() {
   );
 }
 
+// Each row is id, parent id, name and, on Windows, when it started.
 function processes() {
   return process.platform === "win32"
     ? JSON.parse(
@@ -103,11 +104,11 @@ function processes() {
           [
             "-NoProfile",
             "-Command",
-            "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name | ConvertTo-Json -Compress",
+            "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,@{n='Started';e={$_.CreationDate.Ticks}} | ConvertTo-Json -Compress",
           ],
           { encoding: "utf8" },
         ),
-      ).map((p) => [p.ProcessId, p.ParentProcessId, p.Name])
+      ).map((p) => [p.ProcessId, p.ParentProcessId, p.Name, p.Started])
     : execFileSync("ps", ["-axo", "pid=,ppid=,comm="], { encoding: "utf8" })
         .trim()
         .split("\n")
@@ -119,10 +120,13 @@ function processes() {
 
 function descendants(pid) {
   const rows = processes();
+  const started = new Map(rows.map(([id, , , at]) => [id, at]));
   const ids = new Set([pid]);
   for (let size = 0; size !== ids.size;) {
     size = ids.size;
-    for (const [id, parent] of rows) if (ids.has(parent)) ids.add(id);
+    // Windows reuses ids, so one older than its parent is not its child.
+    for (const [id, parent, , at] of rows)
+      if (ids.has(parent) && !(at && at < started.get(parent))) ids.add(id);
   }
   const names = new Map(rows.map(([id, , name]) => [id, name]));
   return [...ids].map((id) => ({ pid: id, name: names.get(id) ?? "?" }));
@@ -439,7 +443,12 @@ if (ready) {
       }
     });
     if (frame.target)
-      return typeInTerminal(frame.target, page.keyboard, marker);
+      return typeInTerminal(
+        frame.target,
+        page.keyboard,
+        "echo " + marker,
+        (text) => hasMarker(text, marker),
+      );
     await frame.attached.locator(".xterm:visible").first().click();
     await page.keyboard.type("echo " + marker);
     await page.keyboard.press("Enter");
@@ -456,17 +465,30 @@ if (ready) {
       ),
     );
   });
-  // Picked over the local terminal. Each command prints what only that shell,
-  // in its start folder, would.
+  // Picked over the local terminal. Each shell writes what only it, in its
+  // start folder, would. Windows places output with cursor moves, so a file is
+  // easier to trust than the screen.
+  const gitAnswer = path.join(data, "gitbash.txt").replaceAll("\\", "/");
   const shells = [
     [
       "Smoke shell",
-      windows ? "for %I in (.) do @echo %~nxI" : 'basename "$PWD"',
-      shellFolder,
+      windows ? "cd> answer.txt" : "pwd > answer.txt",
+      path.join(data, shellFolder, "answer.txt"),
+      (answer) => answer.endsWith(shellFolder),
     ],
-    ...(windows ? [["Git Bash", "echo $OSTYPE", "msys"]] : []),
+    ...(windows
+      ? [
+          [
+            "Git Bash",
+            `echo $OSTYPE > "${gitAnswer}"`,
+            gitAnswer,
+            // Newer builds of its bash call themselves cygwin.
+            (answer) => /^(msys|cygwin)$/.test(answer),
+          ],
+        ]
+      : []),
   ];
-  for (const [name, command, expected] of shells)
+  for (const [name, command, file, right] of shells)
     await check("local-shell/" + name, async () => {
       await page
         .getByRole("combobox", { name: "Local terminal shell" })
@@ -476,7 +498,13 @@ if (ready) {
       const own = targets.find(
         (t) => t.type === "page" && t.url === page.url(),
       );
-      await typeInTerminal(own, page.keyboard, expected, command);
+      await typeInTerminal(
+        own,
+        page.keyboard,
+        command,
+        () =>
+          fs.existsSync(file) && right(fs.readFileSync(file, "utf8").trim()),
+      );
     });
   const hostTable = () => page.locator("table[aria-label='Hosts']");
   async function openHosts() {

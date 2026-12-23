@@ -63,13 +63,8 @@ export function hasMarker(text, marker) {
   return plain.split(/[\r\n]/).some((line) => line.trim() === marker);
 }
 
-// The marker is the line the command should print.
-export async function typeInTerminal(
-  target,
-  keyboard,
-  marker,
-  command = "echo " + marker,
-) {
+// `answered` gets the text on screen and says whether the command ran.
+export async function typeInTerminal(target, keyboard, command, answered) {
   let output = "";
   const session = await connectTarget(target, (event) => {
     if (event.method !== "Network.webSocketFrameReceived") return;
@@ -102,7 +97,7 @@ export async function typeInTerminal(
     // PowerShell on a cold ARM runner can take most of a minute to answer.
     const end = start + 90000;
     do {
-      if (hasMarker(output, marker)) return;
+      if (answered(output)) return;
       if (!retried && Date.now() - start > 10000) {
         retried = true;
         await keyboard.press("Enter");
@@ -110,11 +105,11 @@ export async function typeInTerminal(
       const rows = await session.evaluate(
         "Array.from(document.querySelectorAll('.xterm-rows > div,.xterm-accessibility-tree [role=listitem]'), n => n.textContent).join('\\n')",
       );
-      if (hasMarker(rows, marker)) return;
+      if (answered(rows)) return;
       await sleep(250);
     } while (Date.now() < end);
     throw Error(
-      "No output line contained the marker after pressing Enter in Local Terminal",
+      "The command got no answer after pressing Enter in Local Terminal",
     );
   } finally {
     session.close();
