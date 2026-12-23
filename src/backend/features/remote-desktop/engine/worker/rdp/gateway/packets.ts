@@ -227,16 +227,16 @@ export function readClose(body: Buffer): number {
 const NOT_ALLOWED =
   "The RD Gateway does not allow this user to connect. Its connection policy decides who may";
 
+const NOT_REACHABLE_BY_POLICY =
+  "The RD Gateway does not allow this user to reach this computer. Its resource policy decides which ones";
+
 const CODES: Record<number, [string, number]> = {
   0x5: [NOT_ALLOWED, Status.CLIENT_FORBIDDEN],
   0x52e: [
     "The RD Gateway refused the login. Check the gateway user name and password",
     Status.CLIENT_UNAUTHORIZED,
   ],
-  0x59da: [
-    "The RD Gateway does not allow this user to reach this computer. Its resource policy decides which ones",
-    Status.CLIENT_FORBIDDEN,
-  ],
+  0x59da: [NOT_REACHABLE_BY_POLICY, Status.CLIENT_FORBIDDEN],
   0x59db: [NOT_ALLOWED, Status.CLIENT_FORBIDDEN],
   0x59dd: [
     "The RD Gateway could not reach the computer. Check its name and port, as seen from the gateway",
@@ -267,6 +267,7 @@ const CODES: Record<number, [string, number]> = {
     Status.CLIENT_UNAUTHORIZED,
   ],
   0x59fb: [NOT_ALLOWED, Status.CLIENT_FORBIDDEN],
+  0x59fc: [NOT_REACHABLE_BY_POLICY, Status.CLIENT_FORBIDDEN],
 };
 
 /** What a gateway's error code means. It may come as a full HRESULT. */

@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import fs from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { wasmBytes } from "../../../wasm-bytes.js";
 import { loadWasm } from "../../../../../../../features/remote-desktop/engine/worker/wasm.js";
@@ -305,8 +306,11 @@ describe("a running tunnel", () => {
     expect(await end).toBeNull();
   });
 
-  it("logs in again on a second connection when asked", async () => {
-    const { tunnel, gateway, log } = await connect();
+  it.each([
+    ["WebSocket", true],
+    ["HTTP", false],
+  ])("logs in again on a second %s connection", async (_name, webSocket) => {
+    const { tunnel, gateway, log } = await connect({ webSocket });
     const context = Buffer.from("0102030405060708", "hex");
     gateway.send(encodePacket(Packet.REAUTH, context));
     await vi.waitFor(() =>
@@ -318,6 +322,27 @@ describe("a running tunnel", () => {
     expect(renewal.body.readUInt16LE(4)).toBe(2);
     expect(renewal.body.subarray(8).equals(context)).toBe(true);
     expect(tunnel.destroyed).toBe(false);
+    expect(gateway.packets.at(-1)?.type).toBe(Packet.CHANNEL_CREATE);
+  });
+
+  it("logs why a login could not be renewed", async () => {
+    const fake: FakeOptions = {};
+    const { gateway, log } = await connect(fake);
+    fake.answers = {
+      [Packet.CHANNEL_CREATE]: encodePacket(
+        Packet.CHANNEL_RESPONSE,
+        u32(0x800759da),
+      ),
+    };
+    gateway.send(encodePacket(Packet.REAUTH, Buffer.alloc(8, 1)));
+    await vi.waitFor(() =>
+      expect(log).toHaveBeenCalledWith(
+        "RD Gateway login could not be renewed",
+        {
+          error: expect.stringContaining("resource policy"),
+        },
+      ),
+    );
   });
 
   it.each([
@@ -384,5 +409,73 @@ describe("a hostile setup", () => {
     stop.abort();
     await failed;
     await vi.waitFor(() => expect(gateway!.sockets.size).toBe(0));
+  });
+});
+
+describe("packets recorded from Windows Server 2022", () => {
+  const recorded = JSON.parse(
+    fs.readFileSync(
+      new URL("../fixtures/server-2022-gateway.json", import.meta.url),
+      "utf8",
+    ),
+  ) as Record<string, string>;
+  const packet = (type: number, name: string) =>
+    encodePacket(type, Buffer.from(recorded[name], "hex"));
+  const accepted = {
+    [Packet.HANDSHAKE_REQUEST]: packet(Packet.HANDSHAKE_RESPONSE, "handshake"),
+    [Packet.TUNNEL_CREATE]: packet(Packet.TUNNEL_RESPONSE, "tunnel"),
+    [Packet.TUNNEL_AUTH]: packet(Packet.TUNNEL_AUTH_RESPONSE, "tunnelAuth"),
+    [Packet.CHANNEL_CREATE]: packet(Packet.CHANNEL_RESPONSE, "channel"),
+  };
+
+  it("open a tunnel and renew its login", async () => {
+    const { tunnel, gateway, log } = await connect({ answers: accepted });
+    const data = Buffer.from("rdp");
+    expect(await echo(tunnel, data)).toEqual(data);
+    gateway.send(packet(Packet.REAUTH, "reauth"));
+    await vi.waitFor(() =>
+      expect(log).toHaveBeenCalledWith("RD Gateway login renewed"),
+    );
+  });
+
+  it("ask for the logon message", async () => {
+    const error = (await connect({
+      answers: {
+        ...accepted,
+        [Packet.TUNNEL_CREATE]: packet(
+          Packet.TUNNEL_RESPONSE,
+          "tunnelWithMessage",
+        ),
+      },
+    }).catch((e: unknown) => e)) as GatewayQuestionError;
+    expect(error.question).toMatchObject({
+      kind: "consent",
+      text: "This system is for authorized use only. Activity may be recorded.\r\n\r\nBy going on you agree to the company rules.",
+    });
+  });
+
+  it.each([
+    [
+      "connectionPolicyRefusal",
+      Packet.TUNNEL_AUTH,
+      Packet.TUNNEL_AUTH_RESPONSE,
+      "does not allow this user to connect",
+    ],
+    [
+      "resourcePolicyRefusal",
+      Packet.CHANNEL_CREATE,
+      Packet.CHANNEL_RESPONSE,
+      "does not allow this user to reach this computer",
+    ],
+    [
+      "unreachable",
+      Packet.CHANNEL_CREATE,
+      Packet.CHANNEL_RESPONSE,
+      "could not reach the computer",
+    ],
+  ])("name a refusal: %s", async (name, request, type, words) => {
+    await expect(
+      connect({ answers: { ...accepted, [request]: packet(type, name) } }),
+    ).rejects.toThrow(words);
   });
 });

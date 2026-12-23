@@ -105,7 +105,24 @@ export class GatewayTunnel extends Duplex {
   }
 
   /** The four steps before RDP can flow. */
-  async establish(reauthContext?: bigint): Promise<void> {
+  async establish(): Promise<void> {
+    await this.authorize();
+    await this.openChannel();
+  }
+
+  /** The same steps for a tunnel that is already open. */
+  async renewFor(context: bigint): Promise<void> {
+    await this.authorize(context);
+    try {
+      await this.openChannel();
+    } catch (error) {
+      // Windows checks the resource policy, then hangs up without an answer.
+      if (!this.failure) throw error;
+    }
+  }
+
+  /** The login and the gateway's connection policy. */
+  private async authorize(reauthContext?: bigint): Promise<void> {
     p.readHandshake(
       await this.answer(p.handshakeRequest(), Packet.HANDSHAKE_RESPONSE),
     );
@@ -119,6 +136,9 @@ export class GatewayTunnel extends Duplex {
         Packet.TUNNEL_AUTH_RESPONSE,
       ),
     );
+  }
+
+  private async openChannel(): Promise<void> {
     const { host, port } = this.o.target;
     p.readChannel(
       await this.answer(p.channelCreate(host, port), Packet.CHANNEL_RESPONSE),
@@ -190,7 +210,7 @@ export class GatewayTunnel extends Duplex {
       const transport = await openTransport(this.o, sockets);
       const second = new GatewayTunnel(this.o, sockets, transport);
       second.on("error", () => {});
-      await second.establish(context);
+      await second.renewFor(context);
       second.destroy();
       this.o.log("RD Gateway login renewed");
     } catch (error) {

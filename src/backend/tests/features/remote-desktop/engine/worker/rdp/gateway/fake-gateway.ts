@@ -173,7 +173,7 @@ export class FakeGateway {
         return true;
       }
       const chunk = this.downloads.get(headers.get("rdg-connection-id")!)!;
-      const feed = this.tunnel(chunk);
+      const feed = this.tunnel(chunk, () => socket.destroy());
       let pending = rest;
       const unchunk = () => {
         for (;;) {
@@ -230,13 +230,20 @@ export class FakeGateway {
       headers: Object.fromEntries(headers),
     } as unknown as IncomingMessage;
     wss.handleUpgrade(request, socket, rest, (ws) => {
-      const feed = this.tunnel((data) => ws.send(data));
+      const feed = this.tunnel(
+        (data) => ws.send(data),
+        () => ws.close(),
+      );
       ws.on("message", (data) => feed(data as Buffer));
       ws.on("error", () => {});
     });
   }
 
-  private tunnel(send: (packet: Buffer) => void): (data: Buffer) => void {
+  private tunnel(
+    send: (packet: Buffer) => void,
+    hangUp: () => void,
+  ): (data: Buffer) => void {
+    let renewal = false;
     this.send = send;
     const reader = new PacketReader();
     const ok = u32(0);
@@ -275,8 +282,17 @@ export class FakeGateway {
     return (data) => {
       for (const packet of reader.push(Buffer.from(data))) {
         this.packets.push(packet);
+        if (packet.type === Packet.TUNNEL_CREATE)
+          renewal = packet.body.readUInt16LE(4) === 2;
         if (packet.type === Packet.DATA)
           send(encodePacket(Packet.DATA, packet.body));
+        // Windows hangs up here once a renewal passed its policies.
+        else if (
+          renewal &&
+          packet.type === Packet.CHANNEL_CREATE &&
+          !this.o.answers?.[packet.type]
+        )
+          hangUp();
         else if (answers[packet.type]) send(answers[packet.type]!);
       }
     };
