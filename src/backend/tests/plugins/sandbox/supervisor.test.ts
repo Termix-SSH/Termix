@@ -871,7 +871,8 @@ export async function deactivate() {
       spawn: async (request) => {
         const child = await real.spawn(request);
         const entry = { exited: false };
-        children.push(entry);
+        // The spawner is shared, so a late restart of another plugin lands here.
+        if (request.pluginId === "broken") children.push(entry);
         child.onExit(() => {
           entry.exited = true;
         });

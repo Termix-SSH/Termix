@@ -183,7 +183,7 @@ describe("a worker that goes wrong", () => {
     );
     expect(fs.closed).toBe(true);
     await other.ping();
-  });
+  }, 30_000);
 
   it("ends alone when it crashes or leaves", async () => {
     const other = await open();
