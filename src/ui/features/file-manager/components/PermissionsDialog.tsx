@@ -342,7 +342,7 @@ export function PermissionsDialog({
             )}
           </div>
         )}
-        <div className={`overflow-hidden ${kit.lineBox}`}>
+        <div className={`overflow-hidden rounded-card ${kit.lineBox}`}>
           <div
             className={`grid grid-cols-[1fr_64px_64px_64px] ${kit.hoverFill} ${kit.lineBottom}`}
           >
