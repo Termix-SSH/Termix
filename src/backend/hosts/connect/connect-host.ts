@@ -249,6 +249,11 @@ export async function connectHost(
 
     client.on("close", () => {
       jumpClient?.end();
+      // A server that hangs up during the login gives no error of its own.
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      reject(new Error("The server closed the connection"));
     });
 
     // A server holding the handshake for a browser check (Tailscale SSH
