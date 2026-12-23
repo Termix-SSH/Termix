@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import type { CertStore } from "./cert-store.js";
 import type {
   CallbackQuery,
@@ -101,7 +101,7 @@ export type StepCaSessions = ReturnType<typeof createStepCaSessions>;
  * CA's provisioner, then the CA signs a fresh key. Created per activation.
  */
 export function createStepCaSessions(
-  ctx: Pick<PluginContext, "fetch" | "log">,
+  ctx: Pick<FeatureContext, "fetch" | "log">,
   deps: { certs: CertStore; runtime: Runtime },
 ) {
   const sessions = new Map<string, Session>();

@@ -1,11 +1,6 @@
 import { and, eq } from "drizzle-orm";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext, FeatureTable } from "../types.js";
 import { parseCertValidBefore } from "./vault-client.js";
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-type Table = any;
-type Drizzle = any;
-/* eslint-enable @typescript-eslint/no-explicit-any */
 
 // Sign again once a certificate is this close to expiring.
 const EXPIRY_SKEW_MS = 60 * 1000;
@@ -20,17 +15,29 @@ export interface CachedCertificate {
   createdAt: string;
 }
 
+export interface TokenRow {
+  id: number;
+  userId: string;
+  profileId: number;
+  sshCert: string;
+  privateKey: string;
+  createdAt: string;
+  expiresAt: string;
+  lastUsed: string | null;
+}
+
 export type TokenStore = ReturnType<typeof createTokenStore>;
 
-export function createTokenStore(ctx: PluginContext, table: Table) {
-  const client = () => ctx.db.client<Drizzle>();
+export function createTokenStore(
+  ctx: FeatureContext,
+  table: FeatureTable<TokenRow>,
+) {
   const match = (userId: string, profileId: number) =>
     and(eq(table.userId, userId), eq(table.profileId, profileId));
 
   async function find(userId: string, profileId: number) {
-    const rows = await (
-      await client()
-    )
+    const rows = await ctx.db
+      .client()
       .select()
       .from(table)
       .where(match(userId, profileId))
@@ -40,7 +47,7 @@ export function createTokenStore(ctx: PluginContext, table: Table) {
 
   async function remove(userId: string, profileId: number): Promise<void> {
     if (!(await find(userId, profileId))) return;
-    await (await client()).delete(table).where(match(userId, profileId));
+    await ctx.db.client().delete(table).where(match(userId, profileId));
     await ctx.db.persist();
   }
 
@@ -67,16 +74,14 @@ export function createTokenStore(ctx: PluginContext, table: Table) {
         lastUsed: null,
       };
       if (await find(userId, profileId)) {
-        await (
-          await client()
-        )
+        await ctx.db
+          .client()
           .update(table)
           .set(values)
           .where(match(userId, profileId));
       } else {
-        await (
-          await client()
-        )
+        await ctx.db
+          .client()
           .insert(table)
           .values({ userId, profileId, ...values });
       }
@@ -105,9 +110,8 @@ export function createTokenStore(ctx: PluginContext, table: Table) {
         await remove(userId, profileId);
         return null;
       }
-      await (
-        await client()
-      )
+      await ctx.db
+        .client()
         .update(table)
         .set({ lastUsed: new Date().toISOString() })
         .where(match(userId, profileId));

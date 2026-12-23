@@ -173,6 +173,7 @@ async function upgrade(baseUrl?: string): Promise<FeatureServer> {
   feature = await startFeature({
     manifest,
     migrations,
+    coreServices: true,
     load: async () => {
       // Boot moves the tokens before any feature starts.
       await runSecretSourcesTokenMigration();
@@ -227,6 +228,7 @@ async function upgradeFrom2612(
   feature = await startFeature({
     manifest,
     migrations,
+    coreServices: true,
     load: async () => {
       await runSecretSourcesTokenMigration();
       return import("../../../features/secret-sources/index.js");

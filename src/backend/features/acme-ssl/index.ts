@@ -1,5 +1,4 @@
 import { onSettingsValidate } from "../../plugins/settings.js";
-import { pluginContextFor } from "../plugin-context.js";
 import type { FeatureContext } from "../types.js";
 import { issueCertificate } from "./issue.js";
 import { registerRoutes } from "./routes.js";
@@ -22,9 +21,7 @@ export async function startWith(
     await ctx.pluginWasOff.clear();
   }
 
-  // Storage and timers as the plugin had them, so its state and its sealed
-  // account key carry on.
-  const { kv, schedule, rbac } = pluginContextFor(ctx);
+  const { kv } = ctx;
   const runner = createAcmeRunner(
     ctx,
     kv,
@@ -51,11 +48,15 @@ export async function startWith(
   );
 
   // The first check comes within a minute of the start.
-  schedule.every(CHECK_EVERY_MS, () => runner.check().then(() => undefined), {
-    id: "check",
-    jitterMs: 60_000,
-  });
+  ctx.schedule.every(
+    CHECK_EVERY_MS,
+    () => runner.check().then(() => undefined),
+    {
+      id: "check",
+      jitterMs: 60_000,
+    },
+  );
 
-  registerRoutes(ctx.http.router(), ctx, rbac, runner);
+  registerRoutes(ctx.http.router(), ctx, ctx.rbac, runner);
   return runner;
 }

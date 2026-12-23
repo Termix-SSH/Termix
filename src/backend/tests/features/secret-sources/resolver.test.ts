@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { createMockCtx } from "../../../plugins/sdk/testing.js";
-import { createSecretSourceRepository } from "../../../features/secret-sources/repository.js";
+import {
+  createSecretSourceRepository,
+  type SecretSourceRecord,
+} from "../../../features/secret-sources/repository.js";
 import { createTokenStore } from "../../../features/secret-sources/token-store.js";
 import {
   registerSecretResolvers,
@@ -10,6 +13,7 @@ import {
 import { createVaultSessions } from "../../../features/secret-sources/bitwarden/vault-sessions.js";
 import { sources } from "../../../features/secret-sources/tables.js";
 import { createFeatureDb, manifest } from "./helpers.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
 function jsonResponse(body: unknown): Response {
   return Response.json(body);
@@ -33,11 +37,12 @@ async function setUp(fetchMock: ReturnType<typeof vi.fn>) {
     fetch: fetchMock as never,
   });
 
-  const table = await mock.ctx.db.define(sources);
-  const repository = createSecretSourceRepository(mock.ctx.db, table as never);
-  const tokenStore = createTokenStore(mock.ctx);
+  const ctx = await featureContextOf(mock);
+  const table = ctx.db.define<SecretSourceRecord>(sources);
+  const repository = createSecretSourceRepository(ctx.db, table);
+  const tokenStore = createTokenStore(ctx);
   registerSecretResolvers(
-    { ctx: mock.ctx, tokenStore, sessions: createVaultSessions(mock.ctx) },
+    { ctx, tokenStore, sessions: createVaultSessions(ctx) },
     repository,
   );
 

@@ -3,13 +3,13 @@
  * guard: only a directory an admin typed may be on a private address.
  */
 
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { sealForPlugin, unsealForPlugin } from "../../plugins/plugin-seal.js";
 import { publishChallenge } from "../../tls/acme-challenges.js";
 import {
   readResponseTextLimited,
   safeOutboundFetch,
 } from "../../utils/safe-outbound-fetch.js";
+import type { FeatureContext } from "../types.js";
 import { createTxtRecord, type OutboundFetch } from "./cloudflare.js";
 import {
   AcmeFailure,
@@ -27,7 +27,7 @@ const TIMEOUT_MS = 30_000;
 const MAX_ANSWER = 1024 * 1024;
 const NETWORK_TRIES = 3;
 
-export type KeyValue = Pick<PluginContext["kv"], "get" | "set">;
+export type KeyValue = Pick<FeatureContext["kv"], "get" | "set">;
 
 export interface IssuedCertificate {
   certificate: string;

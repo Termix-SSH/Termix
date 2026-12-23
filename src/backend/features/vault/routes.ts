@@ -1,5 +1,5 @@
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import type { AuthSessions } from "./auth-session.js";
 import type {
   ProfileInput,
@@ -101,7 +101,7 @@ function parseId(req: Request): number | null {
 }
 
 export function registerRoutes(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   router: Router,
   profiles: ProfileStore,
   sessions: AuthSessions,

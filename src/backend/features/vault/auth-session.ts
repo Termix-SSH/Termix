@@ -1,4 +1,4 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import type { TokenStore } from "./token-store.js";
 import {
   completeVaultOidc,
@@ -63,7 +63,7 @@ export type AuthSessions = ReturnType<typeof createAuthSessions>;
  * URL so the unauthenticated browser callback finds its way back. Created
  * per activation; closeAll runs on deactivate.
  */
-export function createAuthSessions(ctx: PluginContext, tokens: TokenStore) {
+export function createAuthSessions(ctx: FeatureContext, tokens: TokenStore) {
   const sessions = new Map<string, Session>();
 
   function end(session: Session): void {

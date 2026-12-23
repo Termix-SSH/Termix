@@ -1,5 +1,5 @@
 import { eq, or, sql } from "drizzle-orm";
-import type { PluginDatabase } from "../../plugins/sdk/backend.js";
+import type { FeatureDatabase, FeatureTable } from "../types.js";
 
 export interface SecretSourceRecord {
   id: string;
@@ -27,13 +27,6 @@ export interface SecretSourceUpdateInput {
   shared?: boolean;
 }
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-// The table comes from ctx.db.define, which the SDK hands back untyped, and
-// the drizzle handle is the server's own. Typed at this module's edge instead.
-type Table = any;
-type Drizzle = any;
-/* eslint-enable @typescript-eslint/no-explicit-any */
-
 function isLegacyTokenError(error: unknown): boolean {
   const seen: string[] = [];
   for (let e = error as { message?: string; cause?: unknown } | undefined; e;) {
@@ -53,24 +46,25 @@ export type SecretSourceRepository = ReturnType<
  * chose is written without RETURNING so it runs the same on all three
  * engines.
  */
-export function createSecretSourceRepository(db: PluginDatabase, table: Table) {
-  const client = () => db.client<Drizzle>();
-
+export function createSecretSourceRepository(
+  db: FeatureDatabase,
+  table: FeatureTable<SecretSourceRecord>,
+) {
   async function findById(id: string): Promise<SecretSourceRecord | null> {
-    const drizzle = await client();
+    const drizzle = db.client();
     const rows = await drizzle
       .select()
       .from(table)
       .where(eq(table.id, id))
       .limit(1);
-    return (rows[0] as SecretSourceRecord) ?? null;
+    return rows[0] ?? null;
   }
 
   return {
     findById,
 
     async listVisibleToUser(userId: string): Promise<SecretSourceRecord[]> {
-      const drizzle = await client();
+      const drizzle = db.client();
       return drizzle
         .select()
         .from(table)
@@ -81,7 +75,7 @@ export function createSecretSourceRepository(db: PluginDatabase, table: Table) {
       input: SecretSourceCreateInput,
       now = new Date().toISOString(),
     ): Promise<SecretSourceRecord> {
-      const drizzle = await client();
+      const drizzle = db.client();
       try {
         await drizzle.insert(table).values({
           id: input.id,
@@ -102,10 +96,15 @@ export function createSecretSourceRepository(db: PluginDatabase, table: Table) {
         const insert = sql`INSERT INTO ${table} (id, user_id, name, kind, base_url, shared, created_at, updated_at, token) VALUES (${input.id}, ${input.userId}, ${input.name}, ${input.kind}, ${input.baseUrl}, ${shared}, ${now}, ${now}, '')`;
         await (db.dialect === "sqlite"
           ? drizzle.run(insert)
-          : drizzle.execute(insert));
+          : // The server engines run raw SQL through execute, not run.
+            (
+              drizzle as unknown as {
+                execute(query: typeof insert): Promise<unknown>;
+              }
+            ).execute(insert));
       }
       await db.persist();
-      return (await findById(input.id)) as SecretSourceRecord;
+      return await findById(input.id);
     },
 
     async update(
@@ -113,7 +112,7 @@ export function createSecretSourceRepository(db: PluginDatabase, table: Table) {
       input: SecretSourceUpdateInput,
       now = new Date().toISOString(),
     ): Promise<void> {
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle
         .update(table)
         .set({
@@ -127,7 +126,7 @@ export function createSecretSourceRepository(db: PluginDatabase, table: Table) {
     },
 
     async deleteById(id: string): Promise<void> {
-      const drizzle = await client();
+      const drizzle = db.client();
       await drizzle.delete(table).where(eq(table.id, id));
       await db.persist();
     },

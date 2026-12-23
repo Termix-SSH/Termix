@@ -1,5 +1,5 @@
-import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import { credentialFields } from "../providers/types.js";
+import type { FeatureContext } from "../../types.js";
 import {
   fetchSync,
   loginWithApiKey,
@@ -110,7 +110,7 @@ function parseSession(raw: string | null): StoredSession | null {
   }
 }
 
-export function createVaultSessions(ctx: PluginContext, now = Date.now) {
+export function createVaultSessions(ctx: FeatureContext, now = Date.now) {
   const tokens = new Map<string, { token: string; expiresAt: number }>();
   const syncs = new Map<string, { sync: VaultSync; at: number }>();
   const sso = new Map<

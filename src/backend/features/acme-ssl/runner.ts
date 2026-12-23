@@ -1,4 +1,3 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import {
   getTlsStatus,
   registerTlsRenewer,
@@ -89,7 +88,7 @@ export interface AcmeRunner {
 
 export function createAcmeRunner(
   ctx: Pick<FeatureContext, "id" | "manifest" | "settings" | "log" | "notify">,
-  kv: Pick<PluginContext["kv"], "get" | "set">,
+  kv: Pick<FeatureContext["kv"], "get" | "set">,
   issueNow: IssueFn,
 ): AcmeRunner {
   let current: Promise<void> | null = null;

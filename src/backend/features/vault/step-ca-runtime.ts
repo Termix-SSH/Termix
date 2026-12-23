@@ -1,4 +1,4 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 
 export interface CallbackQuery {
   state?: string;
@@ -29,7 +29,7 @@ interface Entry {
  * sign-in. Servers behind one load balancer share a database, so the
  * handoff goes through ctx.kv. With one server nothing is ever handed off.
  */
-export function createRuntime(ctx: PluginContext) {
+export function createRuntime(ctx: FeatureContext) {
   const routeKey = (state: string) => `${PREFIX}route:${state}`;
   const commandKey = (state: string) => `${PREFIX}command:${state}`;
   const resultKey = (state: string) => `${PREFIX}result:${state}`;

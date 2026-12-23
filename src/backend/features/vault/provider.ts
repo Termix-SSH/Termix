@@ -4,7 +4,7 @@ import type {
   SshConnectHost,
   SshInteractionRequest,
 } from "../../hosts/connect/types.js";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 import type { AuthSessions, SignInSocket } from "./auth-session.js";
 import type { CertStore } from "./cert-store.js";
 import {
@@ -33,7 +33,7 @@ type ProviderShape = Omit<SshAuthProvider, "pluginId">;
 type HostRef = Pick<SshConnectHost, "id" | "userId">;
 
 export interface ProviderDeps {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   profiles: ProfileStore;
   tokens: TokenStore;
   certs: CertStore;
@@ -46,7 +46,7 @@ export interface ProviderDeps {
 }
 
 /** The admin's private hosts list. */
-async function privateHosts(ctx: PluginContext): Promise<string[]> {
+async function privateHosts(ctx: FeatureContext): Promise<string[]> {
   return parseHostList((await ctx.settings.getAll("admin")).privateHosts);
 }
 
@@ -65,7 +65,7 @@ function hostnameOf(addr: string): string | null {
  * otherwise aim the server at internal addresses.
  */
 export async function mayReachPrivateVault(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   profile: Pick<ProfileRow, "userId" | "shared" | "vaultAddr">,
 ): Promise<boolean> {
   if (await isTrusted(ctx, profile)) return true;
@@ -74,7 +74,7 @@ export async function mayReachPrivateVault(
 }
 
 async function isTrusted(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   profile: Pick<ProfileRow, "userId" | "shared">,
 ): Promise<boolean> {
   return !!profile.shared || (await ctx.rbac.hasFor(profile.userId, "share"));
@@ -86,7 +86,7 @@ async function isTrusted(
  * the list.
  */
 export async function stepCaPrivateHosts(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   profile: Pick<ProfileRow, "userId" | "shared" | "vaultAddr">,
 ): Promise<string[]> {
   const list = await privateHosts(ctx);

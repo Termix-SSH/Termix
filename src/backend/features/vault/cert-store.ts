@@ -1,16 +1,22 @@
 import { and, eq } from "drizzle-orm";
 import { registerTable } from "../../plugins/data.js";
 import { sealForPlugin, unsealForPlugin } from "../../plugins/plugin-seal.js";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
+import type { FeatureContext, FeatureTable } from "../types.js";
 import { stepCaCerts } from "./tables.js";
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-type Table = any;
-type Drizzle = any;
-/* eslint-enable @typescript-eslint/no-explicit-any */
 
 /** The step-ca plugin's id: its table and sealed values keep it. */
 export const STEP_CA_ID = "step-ca";
+
+interface CertRow {
+  id: number;
+  userId: string;
+  hostId: number;
+  sshCert: string;
+  privateKey: string;
+  email: string | null;
+  createdAt: string;
+  expiresAt: string;
+}
 
 export interface IssuedCertificate {
   sshCert: string;
@@ -23,16 +29,17 @@ export type CertStore = ReturnType<typeof createCertStore>;
  * step-ca certificates, one per user and host, in the step-ca plugin's own
  * table and sealed for it, so certificates it cached before still open.
  */
-export function createCertStore(ctx: Pick<PluginContext, "db">) {
-  const table = registerTable(STEP_CA_ID, stepCaCerts) as Table;
-  const client = () => ctx.db.client<Drizzle>();
+export function createCertStore(ctx: Pick<FeatureContext, "db">) {
+  const table = registerTable(
+    STEP_CA_ID,
+    stepCaCerts,
+  ) as unknown as FeatureTable<CertRow>;
   const byUserAndHost = (userId: string, hostId: number) =>
     and(eq(table.userId, userId), eq(table.hostId, hostId));
 
   async function find(userId: string, hostId: number) {
-    const rows = await (
-      await client()
-    )
+    const rows = await ctx.db
+      .client()
       .select()
       .from(table)
       .where(byUserAndHost(userId, hostId))
@@ -42,7 +49,7 @@ export function createCertStore(ctx: Pick<PluginContext, "db">) {
 
   async function remove(userId: string, hostId: number): Promise<boolean> {
     if (!(await find(userId, hostId))) return false;
-    await (await client()).delete(table).where(byUserAndHost(userId, hostId));
+    await ctx.db.client().delete(table).where(byUserAndHost(userId, hostId));
     await ctx.db.persist();
     return true;
   }
@@ -63,16 +70,14 @@ export function createCertStore(ctx: Pick<PluginContext, "db">) {
         expiresAt: expiresAt.toISOString(),
       };
       if (await find(userId, hostId)) {
-        await (
-          await client()
-        )
+        await ctx.db
+          .client()
           .update(table)
           .set(values)
           .where(byUserAndHost(userId, hostId));
       } else {
-        await (
-          await client()
-        )
+        await ctx.db
+          .client()
           .insert(table)
           .values({ userId, hostId, ...values });
       }

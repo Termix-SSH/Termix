@@ -1,9 +1,11 @@
-import type { Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
-import type { SshAuthProvider } from "../../hosts/connect/types.js";
+import type { FeatureContext } from "../types.js";
 import { createAuthSessions } from "./auth-session.js";
 import { createCertStore } from "./cert-store.js";
-import { createProfileStore, SYNC_ENTITY } from "./profile-store.js";
+import {
+  createProfileStore,
+  SYNC_ENTITY,
+  type ProfileRow,
+} from "./profile-store.js";
 import {
   createProviders,
   STEP_CA_ALIAS,
@@ -18,11 +20,9 @@ import {
 import { createRuntime } from "./step-ca-runtime.js";
 import { createStepCaSessions } from "./step-ca-session.js";
 import { profiles as profilesTable, tokens as tokensTable } from "./tables.js";
-import { createTokenStore } from "./token-store.js";
+import { createTokenStore, type TokenRow } from "./token-store.js";
 
 export interface ActivateOptions {
-  /** Core registers built-in providers without the plugin grant checks. */
-  registerProvider?: (provider: Omit<SshAuthProvider, "pluginId">) => void;
   hostOwner?: ProviderDeps["hostOwner"];
 }
 
@@ -45,11 +45,11 @@ async function coreHostOwner(
  * CA plugin's certificate table.
  */
 export async function activate(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   options: ActivateOptions = {},
 ): Promise<void> {
-  const profilesDb = await ctx.db.define(profilesTable);
-  const tokensDb = await ctx.db.define(tokensTable);
+  const profilesDb = ctx.db.define<ProfileRow>(profilesTable);
+  const tokensDb = ctx.db.define<TokenRow>(tokensTable);
   const profiles = createProfileStore(ctx, profilesDb, tokensDb);
   const tokens = createTokenStore(ctx, tokensDb);
   const certs = createCertStore(ctx);
@@ -64,9 +64,6 @@ export async function activate(
     stepCaSessions.closeAll();
   });
 
-  const register =
-    options.registerProvider ??
-    ((provider) => ctx.auth.registerSshAuthProvider(provider as never));
   for (const provider of createProviders({
     ctx,
     profiles,
@@ -77,7 +74,7 @@ export async function activate(
     stepCaCallbackServed: isStepCaCallbackServed,
     hostOwner: options.hostOwner ?? coreHostOwner,
   })) {
-    register(provider);
+    ctx.auth.registerSshAuthProvider(provider);
   }
 
   // Same wire name as 2.8, where core synced it. Hosts point at a profile
@@ -119,7 +116,7 @@ export async function activate(
 
   registerRoutes(
     ctx,
-    ctx.http.router<Router>({ public: PUBLIC_PATHS }),
+    ctx.http.router({ public: PUBLIC_PATHS }),
     profiles,
     vaultSessions,
   );

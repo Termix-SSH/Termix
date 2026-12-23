@@ -1,7 +1,6 @@
 import type { Request, Response, Router } from "express";
 import { jobs } from "../../jobs/jobs.js";
 import type { JobText } from "../../jobs/types.js";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { getTlsStatus } from "../../tls/tls-service.js";
 import { getAuditUsername, getRequestMeta } from "../../utils/audit-logger.js";
 import type { FeatureContext } from "../types.js";
@@ -18,7 +17,7 @@ const failureText = (error: unknown, domain: string): JobText => ({
 export function registerRoutes(
   router: Router,
   ctx: FeatureContext,
-  rbac: PluginContext["rbac"],
+  rbac: FeatureContext["rbac"],
   runner: AcmeRunner,
 ): void {
   const mayManage = rbac.require("manage") as never;
