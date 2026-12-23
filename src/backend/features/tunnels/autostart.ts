@@ -1,4 +1,3 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type { TunnelManager } from "./manager.js";
 import { errorMessage } from "./manager.js";
 import type { SavedTunnelStore, SavedTunnels } from "./saved-store.js";
@@ -7,6 +6,7 @@ import {
   connectionToRequest,
   resolveEndpoint,
 } from "./config.js";
+import type { FeatureContext } from "../types.js";
 
 /**
  * Starts every saved tunnel marked autoStart, across every user.
@@ -15,7 +15,7 @@ import {
  * resolved and connected as the user it belongs to.
  */
 export async function startAutoStartTunnels(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   manager: TunnelManager,
   store: SavedTunnelStore,
 ): Promise<number> {

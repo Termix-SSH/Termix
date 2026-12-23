@@ -106,6 +106,25 @@ function describeAudience(notification: PluginNotification): string {
   return `permission ${audience.permission}`;
 }
 
+/** What the audit log says about an alert: its kind and who it was for. */
+export function describeNotification(
+  source: string,
+  notification: PluginNotification,
+): string {
+  return `${notification.category ?? source} to ${describeAudience(notification)}`;
+}
+
+/** Works out who it is for and hands it to the alert hub, if there is one. */
+export async function sendNotification(
+  source: string,
+  notification: PluginNotification,
+): Promise<PluginNotifyResult> {
+  const recipients = await resolveAudience(notification.audience);
+  const hub = await activeNotifyHub();
+  if (!hub || recipients.length === 0) return { ...EMPTY_RESULT };
+  return hub.deliver({ source, recipients, notification });
+}
+
 export function createPluginNotify(deps: Deps): PluginNotify {
   const pluginId = deps.manifest.id;
 
@@ -128,13 +147,8 @@ export function createPluginNotify(deps: Deps): PluginNotify {
         deps,
         "notify:send",
         "notify_send",
-        `${notification.category ?? pluginId} to ${describeAudience(notification)}`,
-        async () => {
-          const recipients = await resolveAudience(notification.audience);
-          const hub = await activeNotifyHub();
-          if (!hub || recipients.length === 0) return { ...EMPTY_RESULT };
-          return hub.deliver({ source: pluginId, recipients, notification });
-        },
+        describeNotification(pluginId, notification),
+        () => sendNotification(pluginId, notification),
       ),
 
     serve: (hub) => {

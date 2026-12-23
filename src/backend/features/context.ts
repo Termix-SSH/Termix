@@ -56,8 +56,10 @@ import {
   visibleProbeTargets,
 } from "../hosts/visible-hosts.js";
 import { createFeatureSsh } from "./ssh.js";
-import { resolveAudience } from "../plugins/ctx-notify.js";
-import { activeNotifyHub } from "../plugins/notify-hub.js";
+import {
+  describeNotification,
+  sendNotification,
+} from "../plugins/ctx-notify.js";
 import type { PluginHandle } from "../plugins/ctx.js";
 import type { PluginManifest } from "../plugins/manifest.js";
 import type { FeatureContext, FeatureLog } from "./types.js";
@@ -232,12 +234,11 @@ export function createFeatureContext(
 
     notify: {
       send: async (notification) => {
-        const recipients = await resolveAudience(notification.audience);
-        const hub = await activeNotifyHub();
-        if (!hub || recipients.length === 0) {
-          return { recipients: 0, delivered: 0, failures: [] };
-        }
-        return hub.deliver({ source: id, recipients, notification });
+        const result = await sendNotification(id, notification);
+        await audit("notify_send", describeNotification(id, notification), {
+          success: true,
+        });
+        return result;
       },
     },
 

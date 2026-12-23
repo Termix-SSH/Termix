@@ -1,5 +1,5 @@
 import type { Duplex } from "node:stream";
-import type { PluginLogger } from "../../plugins/sdk/backend.js";
+import type { FeatureLog } from "../types.js";
 
 function parseSocksAddress(buffer: Buffer): {
   address: string;
@@ -45,7 +45,7 @@ export function handleSocks5Connect(
   inbound: Duplex,
   openOutbound: (host: string, port: number) => Promise<Duplex>,
   tunnelName: string,
-  log?: PluginLogger,
+  log?: FeatureLog,
 ): void {
   let buffer = Buffer.alloc(0);
   let stage: "greeting" | "connect" | "piping" = "greeting";

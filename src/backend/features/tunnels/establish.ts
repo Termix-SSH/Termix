@@ -1,10 +1,7 @@
 import type { AsyncResource } from "node:async_hooks";
 import { createServer, Socket, type Server } from "node:net";
-import type { Client, ClientChannel } from "ssh2";
-import type {
-  PluginContext,
-  PluginSshConnection,
-} from "../../plugins/sdk/backend.js";
+import type { ClientChannel } from "ssh2";
+import type { HostConnection } from "../../hosts/connect/connections.js";
 import type { TunnelRuntime } from "./manager.js";
 import type { TunnelConfig } from "./types.js";
 import {
@@ -20,12 +17,13 @@ import {
   resolveS2SLocalTargetHost,
   shouldEstablishDirectTunnel,
 } from "./utils.js";
+import type { FeatureContext } from "../types.js";
 
 const CONNECT_TIMEOUT_MS = 60_000;
 
 /** What opening a tunnel needs from the manager that owns it. */
 export interface EstablishContext {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   background: AsyncResource;
   runtimes: Map<string, TunnelRuntime>;
   cleanup: (name: string, force?: boolean) => Promise<void>;
@@ -49,9 +47,9 @@ export function createEstablisher({
     userId: string,
     hostId: number,
     sock?: ClientChannel,
-  ): Promise<PluginSshConnection<Client>> {
+  ): Promise<HostConnection> {
     return ctx.asUser(userId, () =>
-      ctx.ssh.connect<Client>(hostId, {
+      ctx.ssh.connect(hostId, {
         purpose: "tunnel",
         profile: "forward",
         timeoutMs: CONNECT_TIMEOUT_MS,
@@ -73,7 +71,7 @@ export function createEstablisher({
   }
 
   async function establishDirect(
-    source: PluginSshConnection<Client>,
+    source: HostConnection,
     config: TunnelConfig,
   ): Promise<TunnelRuntime> {
     const sourceClient = source.client;
@@ -209,7 +207,7 @@ export function createEstablisher({
   }
 
   async function establishManaged(
-    source: PluginSshConnection<Client>,
+    source: HostConnection,
     config: TunnelConfig,
   ): Promise<TunnelRuntime> {
     const sourceClient = source.client;
@@ -223,7 +221,7 @@ export function createEstablisher({
       config.endpointIP,
       config.endpointSSHPort ?? 22,
     );
-    let endpoint: PluginSshConnection<Client>;
+    let endpoint: HostConnection;
     try {
       endpoint = await openLeg(
         config.requestingUserId,

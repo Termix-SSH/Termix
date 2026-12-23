@@ -1,6 +1,5 @@
 import { AsyncResource } from "node:async_hooks";
 import type { Client } from "ssh2";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import {
   CONNECTION_STATES,
   type TunnelConfig,
@@ -12,6 +11,7 @@ import {
   getTunnelScope,
   isReservedTunnelName,
 } from "./utils.js";
+import type { FeatureContext } from "../types.js";
 
 export interface TunnelRuntime {
   sourceClient: Client;
@@ -47,7 +47,7 @@ export type TunnelManager = ReturnType<typeof createTunnelManager>;
  * does. The endpoint leg of a source-to-endpoint tunnel is opened over a
  * forwardOut channel on the source connection, handed to ctx.ssh as `sock`.
  */
-export function createTunnelManager(ctx: PluginContext) {
+export function createTunnelManager(ctx: FeatureContext) {
   const log = ctx.log;
   // A tunnel outlives the request that started it, and that request's token
   // stops working 30 s after it ends. New connections and retries run here.

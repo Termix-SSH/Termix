@@ -16,6 +16,7 @@ import {
   revokeAction,
   type OperationHandler,
 } from "./registry.js";
+import { emitOperationEvent } from "./events.js";
 import { drainPlugin, runOperation } from "./gate.js";
 
 export function operationsUser(): string {
@@ -45,6 +46,29 @@ export function createOwnActions(manifest: PluginManifest, bag: DisposableBag) {
   };
 
   return {
+    /** Tells whoever watches for one of the events the manifest declares. */
+    emit: async (
+      eventId: string,
+      payload: unknown,
+      options?: { hostId?: number },
+    ): Promise<void> => {
+      const event = manifest.contributes?.operations?.events?.find(
+        (entry) => entry.id === eventId,
+      );
+      if (!event) {
+        throw new Error(
+          `Plugin ${ownerId} cannot emit "${eventId}": it is not declared in contributes.operations`,
+        );
+      }
+      await emitOperationEvent({
+        eventId,
+        pluginId: ownerId,
+        hostId: options?.hostId,
+        severity: event.severity,
+        payload,
+      });
+    },
+
     register: (id: string, handler: PluginOperationHandler): void => {
       const registration = registerAction(
         ownerId,

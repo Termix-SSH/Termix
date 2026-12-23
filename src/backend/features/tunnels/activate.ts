@@ -1,9 +1,7 @@
-import type { Router } from "express";
 import type { WebSocket } from "ws";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
-import { presets, sshTunnels } from "./tables.js";
+import { presets, sshTunnels, type SshTunnelsRow } from "./tables.js";
 import { registerGatewayNotice } from "./gateway-notice.js";
-import { createPresetRepository } from "./repository.js";
+import { createPresetRepository, type PresetRecord } from "./repository.js";
 import { createSavedTunnelStore } from "./saved-store.js";
 import { registerSavedTunnelRoutes } from "./saved-routes.js";
 import {
@@ -19,24 +17,25 @@ import { registerOperations } from "./operations.js";
 import { startAutoStartTunnels } from "./autostart.js";
 import { registerC2SLocal } from "./c2s-local/local.js";
 import { createX11Apps, registerX11Routes } from "./x11-apps.js";
+import type { FeatureContext } from "../types.js";
 // Long enough for core's host settings migration, which runs right after
 // plugins activate, to have copied old saved tunnels into host settings, which
 // are then moved to the table here.
 const AUTOSTART_DELAY_MS = 3000;
 
-export async function activate(ctx: PluginContext) {
-  const table = await ctx.db.define(presets);
+export async function activate(ctx: FeatureContext) {
+  const table = ctx.db.define<PresetRecord>(presets);
   const repository = createPresetRepository(ctx.db, table);
   const store = createSavedTunnelStore(
     ctx.db,
-    await ctx.db.define(sshTunnels),
+    ctx.db.define<SshTunnelsRow>(sshTunnels),
     (hostId, connections) => mirrorTunnels(ctx, hostId, connections),
   );
 
   const manager = createTunnelManager(ctx);
   ctx.disposables.add(() => manager.dispose());
 
-  const router = ctx.http.router<Router>();
+  const router = ctx.http.router();
   registerTunnelRoutes(router, ctx, manager, repository);
   registerSavedTunnelRoutes(router, ctx, store);
 
@@ -44,7 +43,7 @@ export async function activate(ctx: PluginContext) {
   ctx.disposables.add(() => x11.dispose());
   registerX11Routes(router, ctx, x11);
 
-  await registerGatewayNotice(ctx, router);
+  registerGatewayNotice(ctx, router);
 
   // Client tunnels on this computer. Only the desktop app's own backend has them.
   await registerC2SLocal(ctx, router);

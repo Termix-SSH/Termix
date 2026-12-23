@@ -1,5 +1,4 @@
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import {
   CONNECTION_STATES,
   type TunnelConnectRequest,
@@ -15,8 +14,9 @@ import {
 } from "./utils.js";
 import { authorizeTunnelAction } from "./authorize.js";
 import { buildTunnelConfig, resolveEndpoint } from "./config.js";
+import type { FeatureContext } from "../types.js";
 
-function actor(ctx: PluginContext): string {
+function actor(ctx: FeatureContext): string {
   // Core's plugin router authenticates every request and runs it as that user.
   return ctx.currentActor() as string;
 }
@@ -66,7 +66,7 @@ function trimmedOrNull(value: unknown): string | null {
  */
 export function registerTunnelRoutes(
   router: Router,
-  ctx: PluginContext,
+  ctx: FeatureContext,
   manager: TunnelManager,
   presets: PresetRepository,
 ): void {

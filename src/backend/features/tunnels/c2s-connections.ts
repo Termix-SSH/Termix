@@ -1,17 +1,14 @@
 import { randomUUID } from "node:crypto";
-import type { Client } from "ssh2";
 import type { WebSocket } from "ws";
-import type {
-  PluginContext,
-  PluginSshConnection,
-} from "../../plugins/sdk/backend.js";
+import type { HostConnection } from "../../hosts/connect/connections.js";
 import { createC2SPrompt } from "./c2s-auth.js";
+import type { FeatureContext } from "../types.js";
 
 /** A desktop runtime holds one authenticated SSH connection across SOCKS streams. */
-export function createC2SConnections(ctx: PluginContext) {
+export function createC2SConnections(ctx: FeatureContext) {
   type Entry = {
     sockets: Set<WebSocket>;
-    source: Promise<PluginSshConnection<Client>>;
+    source: Promise<HostConnection>;
   };
   const entries = new Map<string, Entry>();
   ctx.disposables.add(() => {
@@ -30,7 +27,7 @@ export function createC2SConnections(ctx: PluginContext) {
     ]);
     let entry = entries.get(key);
     if (!entry) {
-      const source = ctx.ssh.connect<Client>(hostId, {
+      const source = ctx.ssh.connect(hostId, {
         purpose: "tunnel",
         profile: "forward",
         timeoutMs: 60_000,

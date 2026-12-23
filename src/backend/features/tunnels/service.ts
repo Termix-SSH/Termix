@@ -1,5 +1,4 @@
 import type { Client } from "ssh2";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type { TunnelConfig, TunnelStatus } from "./types.js";
 import type { TunnelManager, TunnelRuntime } from "./manager.js";
 import { forwardOut } from "./ssh-primitives.js";
@@ -17,6 +16,7 @@ import {
   hostLabel,
   resolveEndpoint,
 } from "./config.js";
+import type { FeatureContext } from "../types.js";
 
 export interface TunnelForwardTarget {
   targetHost: string;
@@ -107,7 +107,7 @@ export function setRunningTunnelsAccess(access: TunnelsAccess | null): void {
 }
 
 export function createTunnelsService(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   manager: TunnelManager,
   store: SavedTunnelStore,
 ): TunnelsAccess {

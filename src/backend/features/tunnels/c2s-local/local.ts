@@ -1,7 +1,6 @@
 import os from "node:os";
 import type { Request, Response, Router } from "express";
 import type { WebSocket } from "ws";
-import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import { createAuthBridge, type AuthEvent } from "./auth-bridge.js";
 import { createConfigStore } from "./config-store.js";
 import {
@@ -11,6 +10,7 @@ import {
   type LinkInfo,
 } from "./runtime.js";
 import { failure, type C2STunnel } from "./addresses.js";
+import type { FeatureContext } from "../../types.js";
 
 /** The relay this plugin serves on the linked server. */
 const C2S_RELAY_PATH = "/plugin-ws/tunnels/c2s/stream";
@@ -33,7 +33,7 @@ function presetDefaultName(): string {
  * one events socket; it never supplies a URL or a login for the server.
  */
 export async function registerC2SLocal(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   router: Router,
 ): Promise<{ runtime: C2SRuntime } | null> {
   if (!(await ctx.desktop.local.available())) return null;

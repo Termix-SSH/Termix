@@ -1,8 +1,8 @@
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { errorMessage } from "./manager.js";
 import { readTunnelConnections } from "./connections.js";
 import type { SavedTunnelStore } from "./saved-store.js";
 import type { TunnelConnection } from "./types.js";
+import type { FeatureContext } from "../types.js";
 
 const SETTING = "tunnelConnections";
 
@@ -19,7 +19,7 @@ const same = (a: TunnelConnection[] | undefined, b: TunnelConnection[]) =>
  * holds replaces the host's row when it differs.
  */
 export async function moveLegacyTunnels(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   store: SavedTunnelStore,
   overwrite = false,
 ): Promise<number> {
@@ -57,7 +57,7 @@ export async function moveLegacyTunnels(
 
 /** Writes a host's saved tunnels to its setting, if the setting differs. */
 export async function mirrorTunnels(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   hostId: number,
   connections: TunnelConnection[],
 ): Promise<void> {
@@ -76,7 +76,7 @@ export async function mirrorTunnels(
 
 /** Mirrors every saved list, for rows saved before the mirror existed. */
 export async function mirrorAllTunnels(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   store: SavedTunnelStore,
 ): Promise<void> {
   for (const saved of await store.listAll()) {

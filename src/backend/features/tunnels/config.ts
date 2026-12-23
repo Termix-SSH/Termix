@@ -1,7 +1,4 @@
-import type {
-  PluginContext,
-  PluginHostSummary,
-} from "../../plugins/sdk/backend.js";
+import type { PluginHostSummary } from "../../plugins/sdk/backend.js";
 import type {
   TunnelConfig,
   TunnelConnectRequest,
@@ -15,6 +12,7 @@ import {
   isSingleHostTunnel,
   parseTunnelName,
 } from "./utils.js";
+import type { FeatureContext } from "../types.js";
 
 export function hostLabel(host: {
   name?: string | null;
@@ -99,7 +97,7 @@ export function connectionToRequest(
  * Must run as the tunnel's user.
  */
 export async function resolveEndpoint(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   config: TunnelConfig,
 ): Promise<TunnelConfig> {
   if (isSingleHostTunnel(config)) return config;
@@ -138,7 +136,7 @@ export async function resolveEndpoint(
  * (automations). Must run as the user it is for.
  */
 export async function findSavedTunnel(
-  ctx: PluginContext,
+  ctx: FeatureContext,
   store: SavedTunnelStore,
   name: string,
 ): Promise<{

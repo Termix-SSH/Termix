@@ -19,10 +19,7 @@ import { getActorTrail, type ActorOrigin } from "./actor.js";
 import type { DisposableBag } from "./disposables.js";
 import { createOwnActions, operationsUser } from "../operations/own-actions.js";
 import { provideApprovalPolicy } from "../operations/approvals.js";
-import {
-  emitOperationEvent,
-  subscribeOperationEvents,
-} from "../operations/events.js";
+import { subscribeOperationEvents } from "../operations/events.js";
 import {
   decideOperationApproval,
   OperationError,
@@ -131,19 +128,7 @@ export function createPluginOperations({
       if (!declared.includes("operations:provide")) {
         throw capabilityRefused(pluginId, "operations:provide");
       }
-      const event = contribution?.events?.find((entry) => entry.id === eventId);
-      if (!event) {
-        throw new Error(
-          `Plugin ${pluginId} cannot emit "${eventId}": it is not declared in contributes.operations`,
-        );
-      }
-      await emitOperationEvent({
-        eventId,
-        pluginId,
-        hostId: options?.hostId,
-        severity: event.severity,
-        payload,
-      });
+      await own.emit(eventId, payload, options);
     },
 
     onEvent: (subscription) => {

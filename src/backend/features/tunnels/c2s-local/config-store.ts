@@ -1,9 +1,9 @@
 import path from "node:path";
-import type { PluginContext } from "../../../plugins/sdk/backend.js";
 import { localAddress, remoteAddress, type C2STunnel } from "./addresses.js";
 import { checkLocalPortAvailable } from "./runtime.js";
+import type { FeatureContext } from "../../types.js";
 
-type LocalFs = PluginContext["desktop"]["local"]["fs"];
+type LocalFs = FeatureContext["desktop"]["local"]["fs"];
 
 async function readAll(stream: NodeJS.ReadableStream): Promise<string> {
   const chunks: Buffer[] = [];

@@ -17,6 +17,7 @@ import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import { manifest as manifestJson } from "../../../features/tunnels/manifest.js";
 
 import { migrations } from "../../../features/tunnels/migrations.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 
 /** A test database with the feature's own migrations applied. */
 export async function createFeatureDb(
@@ -128,7 +129,7 @@ export async function startServer(
   withHosts(mock, options.hosts ?? { "user-1": [host()] });
 
   const { activate } = await import("../../../features/tunnels/activate.js");
-  await activate(mock.ctx);
+  await activate(await featureContextOf(mock));
 
   const app = express();
   app.use(express.json());

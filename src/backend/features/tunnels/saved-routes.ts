@@ -1,7 +1,7 @@
 import type { Request, Response, Router } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type { TunnelConnection } from "./types.js";
 import type { SavedTunnelStore } from "./saved-store.js";
+import type { FeatureContext } from "../types.js";
 
 const MAX_TUNNELS_PER_HOST = 100;
 
@@ -37,7 +37,7 @@ function validateSavedTunnels(value: unknown): value is TunnelConnection[] {
  */
 export function registerSavedTunnelRoutes(
   router: Router,
-  ctx: PluginContext,
+  ctx: FeatureContext,
   store: SavedTunnelStore,
 ): void {
   /**
