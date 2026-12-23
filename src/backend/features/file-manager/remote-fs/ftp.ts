@@ -3,10 +3,12 @@ import { Readable } from "node:stream";
 import type { TLSSocket } from "node:tls";
 import type { Client as FtpClient, FileInfo } from "basic-ftp";
 import { parseLsDateToTimestamp } from "../utils.js";
+import { collectFirst } from "./collect.js";
 import { checkEntries, LIMITS, tooManyEntries } from "./limits.js";
 import {
   joinPath,
   type RemoteFs,
+  type RemoteLogin,
   type RemoteItem,
   type RemoteProtocol,
 } from "./types.js";
@@ -71,7 +73,7 @@ async function* afterHandshake(client: FtpClient, source: Readable) {
   yield* source;
 }
 
-function ftpFs(client: FtpClient): RemoteFs {
+function ftpFs(client: FtpClient, connect: () => Promise<FtpClient>): RemoteFs {
   return {
     get closed() {
       return client.closed;
@@ -100,6 +102,20 @@ function ftpFs(client: FtpClient): RemoteFs {
     downloadTo: async (sink, path, start) => {
       await client.downloadTo(sink, path, start);
     },
+    // Stopping a transfer closes its FTP connection, so a part of a file is
+    // read over a connection of its own.
+    readRange: async (path, start, length) => {
+      const extra = await connect();
+      const part = collectFirst(length);
+      try {
+        await extra.downloadTo(part.sink, path, start);
+      } catch (error) {
+        if (!part.full()) throw error;
+      } finally {
+        extra.close();
+      }
+      return part.bytes();
+    },
     size: (path) => client.size(path),
     uploadFrom: async (source, path) => {
       await client.uploadFrom(
@@ -125,6 +141,44 @@ function ftpFs(client: FtpClient): RemoteFs {
       await client.rename(from, to);
     },
   };
+}
+
+async function connectFtp(
+  login: RemoteLogin,
+  settings: FtpSettings,
+): Promise<FtpClient> {
+  const { Client } = await import("basic-ftp");
+  const client = new Client(30_000, {
+    allowSeparateTransferHost: false,
+    maxListingBytes: LIMITS.listingBytes,
+  });
+  try {
+    await client.access({
+      host: login.host,
+      port: settings.port,
+      user: login.username || "anonymous",
+      password: login.username ? login.password : "anonymous@",
+      secure:
+        settings.secure === "none"
+          ? false
+          : settings.secure === "implicit"
+            ? "implicit"
+            : true,
+      secureOptions:
+        settings.secure === "none"
+          ? undefined
+          : {
+              rejectUnauthorized: !settings.allowSelfSigned,
+              ...(settings.serverName
+                ? { servername: settings.serverName }
+                : {}),
+            },
+    });
+  } catch (error) {
+    client.close();
+    throw error;
+  }
+  return client;
 }
 
 export const ftpProtocol: RemoteProtocol<FtpSettings> = {
@@ -154,37 +208,7 @@ export const ftpProtocol: RemoteProtocol<FtpSettings> = {
   },
   port: (settings) => settings.port,
   async open(login, settings) {
-    const { Client } = await import("basic-ftp");
-    const client = new Client(30_000, {
-      allowSeparateTransferHost: false,
-      maxListingBytes: LIMITS.listingBytes,
-    });
-    try {
-      await client.access({
-        host: login.host,
-        port: settings.port,
-        user: login.username || "anonymous",
-        password: login.username ? login.password : "anonymous@",
-        secure:
-          settings.secure === "none"
-            ? false
-            : settings.secure === "implicit"
-              ? "implicit"
-              : true,
-        secureOptions:
-          settings.secure === "none"
-            ? undefined
-            : {
-                rejectUnauthorized: !settings.allowSelfSigned,
-                ...(settings.serverName
-                  ? { servername: settings.serverName }
-                  : {}),
-              },
-      });
-    } catch (error) {
-      client.close();
-      throw error;
-    }
-    return ftpFs(client);
+    const connect = () => connectFtp(login, settings);
+    return ftpFs(await connect(), connect);
   },
 };

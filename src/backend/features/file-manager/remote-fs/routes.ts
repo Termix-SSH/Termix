@@ -21,6 +21,13 @@ import {
 } from "./types.js";
 import type { FeatureContext } from "../../types.js";
 import { followBySize } from "../follow.js";
+import {
+  findBytes,
+  findParams,
+  rangeParams,
+  readRange,
+  type ByteSource,
+} from "../hex.js";
 import { allowedOnHost } from "../host-access.js";
 import { cleanRoot, searchByWalking, searchProblem } from "../search.js";
 import { HostTasks } from "../tasks.js";
@@ -451,6 +458,95 @@ export function registerRemoteRoutes<S>(
       ),
     );
     res.json({ taskId });
+  });
+
+  /** A file on this server, read in parts for the hex view. */
+  async function byteSource(
+    session: Session,
+    sessionId: string,
+    path: string,
+  ): Promise<ByteSource> {
+    return {
+      size: await run(session, (fs) => fs.size(path)),
+      read: async (start, length) => {
+        touch(sessionId);
+        const data = await run(session, (fs) =>
+          fs.readRange(path, start, length),
+        );
+        return Buffer.from(data);
+      },
+    };
+  }
+
+  /**
+   * @openapi
+   * /plugin-api/file-manager/{protocol}/readRange:
+   *   get:
+   *     summary: Read a part of a file over FTP, WebDAV or SMB
+   *     description: Returns up to 256 KB from any offset for the hex view.
+   *     tags: [File Manager]
+   *     parameters:
+   *       - { in: path, name: protocol, required: true, schema: { type: string } }
+   *       - { in: query, name: sessionId, required: true, schema: { type: string } }
+   *       - { in: query, name: path, required: true, schema: { type: string } }
+   *       - { in: query, name: offset, required: true, schema: { type: integer } }
+   *       - { in: query, name: length, required: true, schema: { type: integer } }
+   *     responses:
+   *       200: { description: "The file size and the bytes as base64." }
+   *       400: { description: Bad session, path, offset or length. }
+   *       403: { description: Session or host access denied. }
+   */
+  app.get(at("/readRange"), async (req, res) => {
+    const found = owned(req, res, "query");
+    if (!found) return;
+    const { session, sessionId } = found;
+    const range = rangeParams(req.query);
+    const file = req.query.path;
+    if (!range || typeof file !== "string" || !file || file.includes("\0")) {
+      return res
+        .status(400)
+        .json({ error: "Path, offset and length are required" });
+    }
+    try {
+      const source = await byteSource(session, sessionId, file);
+      res.json(await readRange(source, range.offset, range.length));
+    } catch (error) {
+      refuse(res, error);
+    }
+  });
+
+  /**
+   * @openapi
+   * /plugin-api/file-manager/{protocol}/findBytes:
+   *   post:
+   *     summary: Find bytes in a file over FTP, WebDAV or SMB
+   *     description: Reads the file from an offset until the bytes appear. Results are read with tasks/poll.
+   *     tags: [File Manager]
+   *     parameters:
+   *       - { in: path, name: protocol, required: true, schema: { type: string } }
+   *     responses:
+   *       200: { description: The id of the search task. }
+   *       400: { description: Bad session, path or bytes. }
+   *       403: { description: Session or host access denied. }
+   */
+  app.post(at("/findBytes"), async (req, res) => {
+    const found = owned(req, res);
+    if (!found) return;
+    const { session, sessionId, userId } = found;
+    const search = findParams(req.body);
+    const file = req.body?.path;
+    if (!search || typeof file !== "string" || !file || file.includes("\0")) {
+      return res.status(400).json({ error: "Nothing to find" });
+    }
+    try {
+      const source = await byteSource(session, sessionId, file);
+      const taskId = tasks.start(userId, sessionId, (task) =>
+        findBytes(task, source, search.needle, search.from, 4 * 1024 * 1024),
+      );
+      res.json({ taskId });
+    } catch (error) {
+      refuse(res, error);
+    }
   });
 
   app.get(at("/identifySymlink"), (_req, res) => {

@@ -21,6 +21,7 @@ export const DEADLINES = {
   open: MINUTE,
   home: MINUTE,
   size: MINUTE,
+  readRange: 2 * MINUTE,
   ping: MINUTE,
   mkdir: MINUTE,
   rename: MINUTE,
@@ -162,6 +163,8 @@ class WorkerFs implements RemoteFs {
   home = () => this.call<string>("home");
   list = (dir: string) => this.call<RemoteItem[]>("list", dir);
   size = (path: string) => this.call<number>("size", path);
+  readRange = (path: string, start: number, length: number) =>
+    this.call<Uint8Array>("readRange", path, start, length);
   mkdir = (path: string) => this.call<void>("mkdir", path);
   remove = (path: string, isDirectory: boolean) =>
     this.call<void>("remove", path, isDirectory);

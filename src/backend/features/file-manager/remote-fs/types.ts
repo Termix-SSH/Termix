@@ -25,6 +25,8 @@ export interface RemoteFs {
   list(dir: string): Promise<RemoteItem[]>;
   /** Writes the file into sink from byte start, and resolves when done. */
   downloadTo(sink: Writable, path: string, start: number): Promise<void>;
+  /** Up to length bytes from start, without reading what comes before. */
+  readRange(path: string, start: number, length: number): Promise<Uint8Array>;
   /** Size in bytes, or 0 when the server won't say. */
   size(path: string): Promise<number>;
   uploadFrom(source: Readable, path: string): Promise<void>;

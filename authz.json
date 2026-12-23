@@ -2457,6 +2457,16 @@
       "access": "user",
       "permission": "file-manager.use"
     },
+    "GET /plugin-api/file-manager/ftp/readRange": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "POST /plugin-api/file-manager/ftp/findBytes": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
     "GET /plugin-api/file-manager/ftp/readFile": {
       "access": "user",
       "permission": "file-manager.use"
@@ -2581,6 +2591,16 @@
     "POST /plugin-api/file-manager/pinned": {
       "access": "user",
       "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/readRange": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "POST /plugin-api/file-manager/findBytes": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
     },
     "GET /plugin-api/file-manager/readFile": {
       "access": "user",
@@ -2795,6 +2815,16 @@
       "access": "user",
       "permission": "file-manager.use"
     },
+    "GET /plugin-api/file-manager/webdav/readRange": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "POST /plugin-api/file-manager/webdav/findBytes": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
     "GET /plugin-api/file-manager/webdav/readFile": {
       "access": "user",
       "permission": "file-manager.use"
@@ -2880,6 +2910,16 @@
     "PUT /plugin-api/file-manager/smb/moveItem": {
       "access": "user",
       "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/smb/readRange": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "POST /plugin-api/file-manager/smb/findBytes": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
     },
     "GET /plugin-api/file-manager/smb/readFile": {
       "access": "user",

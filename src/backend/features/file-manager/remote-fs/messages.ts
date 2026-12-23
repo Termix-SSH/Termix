@@ -4,7 +4,14 @@ import type { RemoteLogin } from "./types.js";
 
 /** Calls with a plain answer. File data has its own messages. */
 export type Call =
-  "home" | "list" | "size" | "mkdir" | "remove" | "rename" | "ping";
+  | "home"
+  | "list"
+  | "size"
+  | "readRange"
+  | "mkdir"
+  | "remove"
+  | "rename"
+  | "ping";
 
 /** File bytes one side may have sent that the other has not used yet. */
 export const WINDOW_BYTES = 4 * 1024 * 1024;

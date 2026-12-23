@@ -39,6 +39,7 @@ import { registerHostTransferRoutes } from "./host-transfer-routes.js";
 import { registerTaskRoutes } from "./task-routes.js";
 import { HostTasks } from "./tasks.js";
 import { registerToolRoutes } from "./tool-routes.js";
+import { registerHexRoutes } from "./hex-routes.js";
 
 const TRANSFER_PROFILES_KEY = "transfer-profiles";
 
@@ -171,6 +172,7 @@ export async function activate(ctx: FeatureContext) {
   ctx.disposables.add(() => tasks.stopAll());
   registerTaskRoutes(app, { ctx, sshSessions, tasks });
   registerToolRoutes(app, { ctx, sshSessions });
+  registerHexRoutes(app, { ctx, sshSessions, tasks });
 
   registerRemoteRoutes(app, ctx, ftpProtocol, tasks);
   registerRemoteRoutes(app, ctx, webdavProtocol, tasks);

@@ -2,6 +2,7 @@ import http from "node:http";
 import https from "node:https";
 import { pipeline } from "node:stream/promises";
 import { Transform, type Readable, type Writable } from "node:stream";
+import { collectFirst } from "./collect.js";
 import { StringDecoder } from "node:string_decoder";
 import {
   checkEntries,
@@ -414,6 +415,23 @@ function webdavFs(client: DavClient, basePath: string): RemoteFs {
       if (res.status < 200 || res.status >= 300) {
         throw fail(res.status, `read ${path}`);
       }
+    },
+    readRange: async (path, start, length) => {
+      const part = collectFirst(length);
+      try {
+        const res = await client.request("GET", path, {
+          headers: { Range: `bytes=${start}-${start + length - 1}` },
+          sink: part.sink,
+          skip: start,
+        });
+        // 416: the file is shorter than start.
+        if (res.status !== 416 && (res.status < 200 || res.status >= 300)) {
+          throw fail(res.status, `read ${path}`);
+        }
+      } catch (error) {
+        if (!part.full()) throw error;
+      }
+      return part.bytes();
     },
     size: async (path) => (await propfind(path, "0"))[0]?.size ?? 0,
     uploadFrom: async (source, path) => {
