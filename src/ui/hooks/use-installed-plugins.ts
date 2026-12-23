@@ -1,10 +1,7 @@
+import { pluginsChanged } from "@/lib/change-events";
 import { createListeners } from "@/lib/listeners";
 import { useEffect, useState } from "react";
-import {
-  getPlugins,
-  PLUGINS_CHANGED_EVENT,
-  type PluginSummary,
-} from "@/api/plugins-api";
+import { getPlugins, type PluginSummary } from "@/api/plugins-api";
 
 // Shared by every caller so a screen using the hook many times sends one
 // request, and a screen opened later starts from the last list.
@@ -71,7 +68,7 @@ export function useInstalledPlugins(): PluginSummary[] {
     const leave = listeners.subscribe(setPlugins);
     if (!watching) {
       watching = true;
-      window.addEventListener(PLUGINS_CHANGED_EVENT, onPluginsChanged);
+      pluginsChanged.subscribe(onPluginsChanged);
     }
     if (latest) setPlugins(latest);
     if (!latest || Date.now() - loadedAt > FRESH_MS) {

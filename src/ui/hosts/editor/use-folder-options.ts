@@ -1,3 +1,4 @@
+import { hostsChanged } from "@/lib/change-events";
 import { useEffect, useMemo, useState } from "react";
 import { getSSHFolders } from "@/main-axios";
 import type { Host } from "@/types/ui-types";
@@ -27,10 +28,10 @@ function useFolderMeta() {
         .catch(() => {});
     };
     load();
-    window.addEventListener("termix:hosts-changed", load);
+    const leave = hostsChanged.subscribe(load);
     return () => {
       cancelled = true;
-      window.removeEventListener("termix:hosts-changed", load);
+      leave();
     };
   }, []);
   return meta;

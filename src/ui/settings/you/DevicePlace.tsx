@@ -1,3 +1,4 @@
+import { hostsChanged } from "@/lib/change-events";
 import type { TFunction } from "i18next";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -140,7 +141,7 @@ export default function DevicePlace() {
       if (result?.success === false) throw new Error("Not saved");
       if (key === "defaultConnectionOrigin") {
         invalidateServerStatusCache();
-        window.dispatchEvent(new CustomEvent("hosts:refresh"));
+        hostsChanged.notify();
       }
     } catch {
       setSettings(before);

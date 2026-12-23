@@ -1,3 +1,4 @@
+import { credentialsChanged } from "@/lib/change-events";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -120,10 +121,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
 
   useEffect(() => {
     void reload();
-    const onChange = () => void reload();
-    window.addEventListener("termix:credentials-changed", onChange);
-    return () =>
-      window.removeEventListener("termix:credentials-changed", onChange);
+    return credentialsChanged.subscribe(() => void reload());
   }, [reload]);
 
   // Picks up "edit this credential" from anywhere, once the list is in.
@@ -201,7 +199,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     }
     if (failed) toast.error(t("credentials.failedToDeleteCredential"));
     setSelected(new Set());
-    window.dispatchEvent(new CustomEvent("termix:credentials-changed"));
+    credentialsChanged.notify();
   };
 
   const clone = async (item: Credential) => {
@@ -209,7 +207,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
       await duplicateCredential(Number(item.id), {
         name: t("credentials.clonedCredentialName", { name: item.name }),
       });
-      window.dispatchEvent(new CustomEvent("termix:credentials-changed"));
+      credentialsChanged.notify();
       toast.success(t("credentials.clonedCredential", { name: item.name }));
     } catch {
       toast.error(t("credentials.failedToCloneCredential"));
@@ -228,7 +226,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     }
     if (failed) toast.error(t("credentials.failedToMoveCredential"));
     setMove(null);
-    window.dispatchEvent(new CustomEvent("termix:credentials-changed"));
+    credentialsChanged.notify();
   };
 
   const saveRename = async () => {
@@ -237,7 +235,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
       await renameCredentialFolder(rename.from, rename.value.trim());
       if (folder === rename.from) setFolder(rename.value.trim());
       setRename(null);
-      window.dispatchEvent(new CustomEvent("termix:credentials-changed"));
+      credentialsChanged.notify();
     } catch {
       toast.error(t("credentials.failedToRenameFolder"));
     }

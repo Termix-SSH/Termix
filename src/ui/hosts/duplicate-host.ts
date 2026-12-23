@@ -1,3 +1,4 @@
+import { hostsChanged } from "@/lib/change-events";
 import type { Host } from "@/types/ui-types";
 import type { SSHHostData } from "@/types";
 import { updatePluginHostSettings } from "@/api/plugins-api";
@@ -73,7 +74,7 @@ export async function duplicateHost(
         fields,
       ).catch(() => {});
     }
-    window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
+    hostsChanged.notify();
     toast.success(t("hosts.duplicatedHost", { name: host.name }));
   } catch {
     toast.error(t("hosts.failedToDuplicateHost"));

@@ -1,3 +1,4 @@
+import { hostsChanged } from "@/lib/change-events";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Host, HostFolder } from "@/types/ui-types";
 import { getSSHFolders, getSSHHosts } from "@/main-axios";
@@ -66,16 +67,12 @@ export function useHostList() {
     const onHostsChanged = () => {
       void reload();
     };
-    window.addEventListener("termix:hosts-changed", onHostsChanged);
-    window.addEventListener("ssh-hosts:changed", onHostsChanged);
-    window.addEventListener("hosts:refresh", onHostsChanged);
+    const leave = hostsChanged.subscribe(onHostsChanged);
     // The server changed hosts by itself, like a source that synced.
     const off = userEventsClient().on("hosts-changed", onHostsChanged);
     return () => {
       off();
-      window.removeEventListener("termix:hosts-changed", onHostsChanged);
-      window.removeEventListener("ssh-hosts:changed", onHostsChanged);
-      window.removeEventListener("hosts:refresh", onHostsChanged);
+      leave();
     };
   }, [reload]);
 

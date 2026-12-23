@@ -1,3 +1,4 @@
+import { hostsChanged } from "@/lib/change-events";
 import * as sdkUi from "@/main-axios";
 import { Select } from "@/components/select";
 import { FormFooter } from "@/components/form-row";
@@ -136,7 +137,7 @@ export function FolderAuthOverrideModal({
               : "sharing.folderLogin.saved",
         ),
       );
-      window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
+      hostsChanged.notify();
       onOpenChange(false);
     } catch {
       toast.error(t("hosts.sharing.authOverrideSaveError"));

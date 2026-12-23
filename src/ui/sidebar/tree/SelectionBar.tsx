@@ -1,3 +1,4 @@
+import { hostsChanged } from "@/lib/change-events";
 import { ActionSlot } from "@/shell/ActionSlot";
 import { resetHostToDefaults } from "@/api/host-defaults-api";
 import { PluginIcon } from "@/lib/plugin-icon";
@@ -96,9 +97,7 @@ export function SelectionBar({
                       await bulkUpdateSSHHosts(ids, {
                         pluginEnable: { [plugin.id]: value },
                       });
-                      window.dispatchEvent(
-                        new CustomEvent("termix:hosts-changed"),
-                      );
+                      hostsChanged.notify();
                       toast.success(
                         t("hosts.updatedCount", { count: ids.length }),
                       );
@@ -149,9 +148,7 @@ export function SelectionBar({
                         ? { all: true }
                         : { namespaces: [option.id] },
                     );
-                    window.dispatchEvent(
-                      new CustomEvent("termix:hosts-changed"),
-                    );
+                    hostsChanged.notify();
                     toast.success(
                       t("hostDefaults.resetDone", { count: ids.length }),
                     );
@@ -253,7 +250,7 @@ export function SelectionBar({
                   (r) => r.status === "rejected",
                 ).length;
                 setSelectedHostIds(new Set());
-                window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
+                hostsChanged.notify();
                 if (succeeded > 0)
                   toast.success(t("hosts.deletedCount", { count: succeeded }));
                 if (failed > 0)

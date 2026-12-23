@@ -1,3 +1,4 @@
+import { hostsChanged } from "@/lib/change-events";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import { Button } from "@/components/button";
 import { Switch } from "@/components/switch";
@@ -291,7 +292,7 @@ export function SyncPanel() {
     setDesktopSettings(next);
     await desktopBridge()?.invoke?.("save-desktop-settings", next);
     invalidateServerStatusCache();
-    window.dispatchEvent(new CustomEvent("hosts:refresh"));
+    hostsChanged.notify();
   };
 
   const draft = proxyDraft ?? {

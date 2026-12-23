@@ -1,3 +1,4 @@
+import { credentialsChanged } from "@/lib/change-events";
 import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -271,7 +272,7 @@ export function LoginSection({
       }));
       toast.success(t("hosts.credentialCreated"));
       if (!adminTargetUserId) {
-        window.dispatchEvent(new CustomEvent("termix:credentials-changed"));
+        credentialsChanged.notify();
       }
       setQuickName(null);
     } catch (err) {

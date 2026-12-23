@@ -1,3 +1,4 @@
+import { hostsChanged } from "@/lib/change-events";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -323,14 +324,12 @@ export function useHostForm({
       setLevelKeys(Object.keys(change.set));
       setDirty(false);
       if (result.jobId) {
-        void waitForDefaultsJob(result.jobId).then(() =>
-          window.dispatchEvent(new CustomEvent("termix:hosts-changed")),
-        );
+        void waitForDefaultsJob(result.jobId).then(() => hostsChanged.notify());
       } else {
         toast.success(
           t("hostDefaults.saved", { count: result.changedHosts ?? 0 }),
         );
-        window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
+        hostsChanged.notify();
       }
       return true;
     } catch {
@@ -384,7 +383,7 @@ export function useHostForm({
         },
       };
       setDirty(false);
-      window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
+      hostsChanged.notify();
       toast.success(host ? t("hosts.hostUpdated") : t("hosts.hostCreated"));
       return saved;
     } catch (err) {

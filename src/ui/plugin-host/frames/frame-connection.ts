@@ -6,6 +6,7 @@
  * port; every call it makes is checked here before anything happens.
  */
 
+import { hostsChanged } from "@/lib/change-events";
 import { isHttpUrl } from "@/lib/values";
 import {
   handleForFrame,
@@ -713,7 +714,7 @@ async function handleCall(
         (await getSSHHosts()) as unknown as Record<string, unknown>[],
       );
     case "hosts.changed":
-      window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
+      hostsChanged.notify();
       return;
     case "hostPassword":
       throw new Error("Saved passwords are not available to plugin views");

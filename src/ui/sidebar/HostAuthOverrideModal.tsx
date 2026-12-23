@@ -1,3 +1,4 @@
+import { hostsChanged } from "@/lib/change-events";
 import { Select } from "@/components/select";
 import { FormFooter } from "@/components/form-row";
 import { InlineView } from "@/components/surface/surface-scope";
@@ -125,7 +126,7 @@ export function HostAuthOverrideModal({
               )
             : t("hosts.sharing.authOverrideSaved"),
       );
-      window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
+      hostsChanged.notify();
       onOpenChange(false);
     } catch {
       toast.error(t("hosts.sharing.authOverrideSaveError"));

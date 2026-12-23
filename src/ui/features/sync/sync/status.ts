@@ -1,3 +1,8 @@
+import {
+  credentialsChanged,
+  hostsChanged,
+  pluginsChanged,
+} from "@/lib/change-events";
 import { createListeners } from "@/lib/listeners";
 import { isElectron } from "@/lib/electron";
 import { notifySyncChanged } from "@/lib/linked-server";
@@ -19,10 +24,9 @@ const listeners = createListeners();
 
 function announce(): void {
   notifySyncChanged();
-  window.dispatchEvent(new CustomEvent("hosts:refresh"));
-  window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
-  window.dispatchEvent(new CustomEvent("termix:credentials-changed"));
-  window.dispatchEvent(new CustomEvent("termix:plugins-changed"));
+  hostsChanged.notify();
+  credentialsChanged.notify();
+  pluginsChanged.notify();
 }
 
 async function poll(): Promise<void> {

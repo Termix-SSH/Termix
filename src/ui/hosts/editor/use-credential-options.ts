@@ -1,3 +1,4 @@
+import { credentialsChanged } from "@/lib/change-events";
 import { useEffect, useState } from "react";
 import { getCredentials } from "@/api/credentials-api";
 import { adminGetUserCredentials } from "@/api/admin-user-data-api";
@@ -29,10 +30,10 @@ export function useCredentialOptions(
         .catch(() => {});
     };
     load();
-    window.addEventListener("termix:credentials-changed", load);
+    const leave = credentialsChanged.subscribe(load);
     return () => {
       cancelled = true;
-      window.removeEventListener("termix:credentials-changed", load);
+      leave();
     };
   }, [adminTargetUserId]);
   return list;

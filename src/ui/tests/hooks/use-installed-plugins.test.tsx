@@ -6,7 +6,6 @@ const getPlugins = vi.fn<() => Promise<PluginSummary[]>>();
 
 vi.mock("@/api/plugins-api", () => ({
   getPlugins: () => getPlugins(),
-  PLUGINS_CHANGED_EVENT: "termix:plugins-changed",
 }));
 
 const {

@@ -1,3 +1,4 @@
+import { hostsChanged } from "@/lib/change-events";
 import { readLocal } from "@/lib/local-storage";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { isElectron } from "@/lib/electron";
@@ -541,7 +542,7 @@ export const pluginHostBridge: PluginHostBridge = {
         );
       }),
     notifyHostsChanged: () => {
-      window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
+      hostsChanged.notify();
     },
     getHostStatusColorScheme: () => readStatusColorScheme(),
     getLocalAuthToken: () => {

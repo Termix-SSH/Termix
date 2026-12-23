@@ -1,3 +1,4 @@
+import { hostsChanged } from "@/lib/change-events";
 import { RefreshIcon } from "@/components/spinner";
 import { SearchBox } from "@/components/search-box";
 import {
@@ -370,15 +371,10 @@ export function HostsPanel({
         .catch(() => {});
     };
     load();
-    const onChanged = () => load();
-    window.addEventListener("ssh-hosts:changed", onChanged);
-    window.addEventListener("hosts:refresh", onChanged);
-    window.addEventListener("termix:hosts-changed", onChanged);
+    const leave = hostsChanged.subscribe(load);
     return () => {
       cancelled = true;
-      window.removeEventListener("ssh-hosts:changed", onChanged);
-      window.removeEventListener("hosts:refresh", onChanged);
-      window.removeEventListener("termix:hosts-changed", onChanged);
+      leave();
     };
   }, []);
 
@@ -391,7 +387,7 @@ export function HostsPanel({
     try {
       const hosts = await getSSHHosts();
       setRawHosts(hosts);
-      window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
+      hostsChanged.notify();
     } catch {
       // best-effort
     } finally {

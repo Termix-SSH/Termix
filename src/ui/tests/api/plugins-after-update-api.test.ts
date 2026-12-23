@@ -4,7 +4,9 @@ const rbacApi = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 const announce = vi.hoisted(() => vi.fn());
 
 vi.mock("@/main-axios", () => ({ rbacApi }));
-vi.mock("@/api/plugins-api", () => ({ announcePluginsChanged: announce }));
+vi.mock("@/lib/change-events", () => ({
+  pluginsChanged: { notify: announce },
+}));
 
 import {
   getAfterUpdate,

@@ -1,3 +1,4 @@
+import { credentialsChanged } from "@/lib/change-events";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -228,7 +229,7 @@ export function CredentialForm({
             ),
       );
       if (!adminTargetUserId) {
-        window.dispatchEvent(new CustomEvent("termix:credentials-changed"));
+        credentialsChanged.notify();
       }
       onDirtyChange?.(false);
       onDone(saved, { savedAsNew: asNew });

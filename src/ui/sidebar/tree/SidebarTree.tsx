@@ -1,3 +1,4 @@
+import { hostsChanged } from "@/lib/change-events";
 import { saveLocalJson } from "@/lib/local-storage";
 import { lazyPart } from "@/lib/lazy-part";
 import { useConfirm } from "@/components/surface/surface-scope";
@@ -285,7 +286,7 @@ export function SidebarTree({
           }),
         ),
       );
-      window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
+      hostsChanged.notify();
       toast.success(
         t("hosts.movedToFolder", {
           count: movableIds.length,
@@ -329,7 +330,7 @@ export function SidebarTree({
       await bulkUpdateSSHHosts(movableIds.map(Number), {
         parentHostId: Number(parentId),
       });
-      window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
+      hostsChanged.notify();
       const parentHost = hostsById.get(parentId);
       toast.success(
         t("hosts.movedToParent", {
@@ -396,7 +397,7 @@ export function SidebarTree({
             sortOrder: r.sortOrder,
           })),
         );
-        window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
+        hostsChanged.notify();
       } catch {
         toast.error(t("hosts.failedToMoveHosts"));
       }
@@ -460,7 +461,7 @@ export function SidebarTree({
           })),
         );
       }
-      window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
+      hostsChanged.notify();
     } catch {
       toast.error(t("hosts.failedToReorder"));
     }
@@ -479,7 +480,7 @@ export function SidebarTree({
 
     try {
       await renameFolder(source, destination);
-      window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
+      hostsChanged.notify();
     } catch {
       toast.error(t("hosts.failedToSaveFolder"));
     }
@@ -533,7 +534,7 @@ export function SidebarTree({
           value.localOnly,
         );
       }
-      window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
+      hostsChanged.notify();
       toast.success(t("hosts.folderSaved"));
     } catch {
       toast.error(t("hosts.failedToSaveFolder"));
@@ -551,7 +552,7 @@ export function SidebarTree({
       onConfirm: async () => {
         try {
           await deleteAllHostsInFolder(folderPath);
-          window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
+          hostsChanged.notify();
           toast.success(t("hosts.folderDeleted", { name: folder.name }));
         } catch {
           toast.error(t("hosts.failedToDeleteFolder"));
@@ -651,7 +652,7 @@ export function SidebarTree({
       onConfirm: async () => {
         try {
           await deleteSSHHost(Number(host.id));
-          window.dispatchEvent(new CustomEvent("termix:hosts-changed"));
+          hostsChanged.notify();
           toast.success(t("hosts.deletedCount", { count: 1 }));
         } catch {
           toast.error(t("hosts.failedToDeleteCount", { count: 1 }));
