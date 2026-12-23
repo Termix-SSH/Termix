@@ -96,6 +96,30 @@ export function connectionToRequest(
 }
 
 /**
+ * Apps from before socket tunnels send no socket fields, so those come from
+ * the saved tunnel the request names.
+ */
+export function withSavedSockets(
+  host: PluginHostSummary,
+  request: TunnelConnectRequest,
+  saved: TunnelConnection | undefined,
+): TunnelConnectRequest {
+  if (
+    !saved ||
+    request.listenSocket !== undefined ||
+    request.targetSocket !== undefined ||
+    savedTunnelName(host, request.tunnelIndex, saved) !== request.name
+  ) {
+    return request;
+  }
+  return {
+    ...request,
+    listenSocket: saved.listenSocket,
+    targetSocket: saved.targetSocket,
+  };
+}
+
+/**
  * Fills in the endpoint leg from the user's own host list. A local or
  * dynamic tunnel whose endpoint is not a saved host just forwards to that
  * address through the source; a remote tunnel needs a real SSH host there.

@@ -15,7 +15,13 @@ import {
   validateTunnelConfig,
 } from "./utils.js";
 import { authorizeTunnelAction } from "./authorize.js";
-import { buildTunnelConfig, resolveEndpoint } from "./config.js";
+import {
+  buildTunnelConfig,
+  resolveEndpoint,
+  withSavedSockets,
+} from "./config.js";
+import type { SavedTunnelStore } from "./saved-store.js";
+import { socketOf } from "../../../types/tunnels/sockets.js";
 import type { FeatureContext } from "../types.js";
 import { actor } from "../shared/requests.js";
 import { isNonEmptyString } from "../../utils/values.js";
@@ -38,16 +44,16 @@ function validatePresetConfig(config: unknown): config is TunnelConnection[] {
     if (!item || typeof item !== "object") return false;
     const tunnel = item as Partial<TunnelConnection>;
     const mode = tunnel.mode || tunnel.tunnelType;
+    // A socket end has no port.
+    const end = (port: unknown, socket: unknown) =>
+      socketOf(socket)
+        ? mode !== "dynamic"
+        : typeof port === "number" && port >= 1 && port <= 65535;
     return (
       tunnel.scope === "c2s" &&
       (mode === "local" || mode === "remote" || mode === "dynamic") &&
-      typeof tunnel.sourcePort === "number" &&
-      tunnel.sourcePort >= 1 &&
-      tunnel.sourcePort <= 65535 &&
-      (mode === "dynamic" ||
-        (typeof tunnel.endpointPort === "number" &&
-          tunnel.endpointPort >= 1 &&
-          tunnel.endpointPort <= 65535))
+      end(tunnel.sourcePort, tunnel.listenSocket) &&
+      (mode === "dynamic" || end(tunnel.endpointPort, tunnel.targetSocket))
     );
   });
 }
@@ -65,6 +71,7 @@ export function registerTunnelRoutes(
   ctx: FeatureContext,
   manager: TunnelManager,
   presets: PresetRepository,
+  saved?: Pick<SavedTunnelStore, "get">,
 ): void {
   router.use(ctx.rbac.require("use") as never);
 
@@ -323,7 +330,15 @@ export function registerTunnelRoutes(
     try {
       const config = await resolveEndpoint(
         ctx,
-        buildTunnelConfig(host, request, userId),
+        buildTunnelConfig(
+          host,
+          withSavedSockets(
+            host,
+            request,
+            (await saved?.get(sourceHostId))?.connections[tunnelIndex],
+          ),
+          userId,
+        ),
       );
       await manager.start(config);
     } catch (error) {

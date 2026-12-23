@@ -36,7 +36,7 @@ export async function activate(ctx: FeatureContext) {
   ctx.disposables.add(() => manager.dispose());
 
   const router = ctx.http.router();
-  registerTunnelRoutes(router, ctx, manager, repository);
+  registerTunnelRoutes(router, ctx, manager, repository, store);
   registerSavedTunnelRoutes(router, ctx, store);
 
   const x11 = createX11Apps(ctx);

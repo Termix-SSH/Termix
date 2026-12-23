@@ -69,6 +69,7 @@ describe("where a forward listens", () => {
   it("is nowhere for SOCKS or a socket", () => {
     expect(webListener(row({ mode: "dynamic" }), hosts)).toBeNull();
     expect(webListener(row({ listenSocket: "/a.sock" }), hosts)).toBeNull();
+    expect(webListener(row({ targetSocket: "/a.sock" }), hosts)).toBeNull();
   });
 });
 

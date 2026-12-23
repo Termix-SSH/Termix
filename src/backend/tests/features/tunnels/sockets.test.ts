@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMockCtx } from "../../../plugins/sdk/testing.js";
 import { createTunnelManager } from "../../../features/tunnels/manager.js";
 import { tunnelListener } from "../../../features/tunnels/listener.js";
+import { withSavedSockets } from "../../../features/tunnels/config.js";
+import { serverTunnelName } from "../../../../types/tunnels/tunnel-naming.js";
 import type { TunnelConfig } from "../../../features/tunnels/types.js";
 import { host, manifest, startServer, withHosts } from "./helpers";
 
@@ -226,5 +228,44 @@ describe("saved tunnels with sockets", () => {
     });
     expect(answer.status).toBe(404);
     await server.close();
+  });
+});
+
+describe("a connect request from an app that predates sockets", () => {
+  const saved = {
+    scope: "s2s" as const,
+    mode: "local" as const,
+    sourcePort: 2375,
+    endpointHost: "",
+    endpointPort: 0,
+    targetSocket: "/var/run/docker.sock",
+    maxRetries: 3,
+    retryInterval: 10,
+    autoStart: false,
+  };
+  const request = {
+    name: serverTunnelName(host(), 0, saved),
+    sourceHostId: host().id,
+    tunnelIndex: 0,
+    sourcePort: 2375,
+    endpointHost: "",
+    endpointPort: 0,
+    maxRetries: 3,
+    retryInterval: 10,
+    autoStart: false,
+  };
+
+  it("takes the socket from the saved tunnel it names", () => {
+    expect(withSavedSockets(host(), request, saved).targetSocket).toBe(
+      "/var/run/docker.sock",
+    );
+  });
+
+  it("leaves a request for another tunnel, or with its own fields, alone", () => {
+    const other = { ...request, name: "other" };
+    expect(withSavedSockets(host(), other, saved)).toBe(other);
+    const own = { ...request, targetSocket: "" };
+    expect(withSavedSockets(host(), own, saved)).toBe(own);
+    expect(withSavedSockets(host(), request, undefined)).toBe(request);
   });
 });

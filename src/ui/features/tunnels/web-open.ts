@@ -13,14 +13,16 @@ export interface WebListener {
   port: number;
 }
 
-/** Null for SOCKS and socket listeners, which a browser can't open. */
+/** Null for SOCKS and sockets, which are no web port to open. */
 export function webListener(
   row: Pick<TunnelRow, "place" | "tunnel" | "host" | "hostId">,
   hosts: PluginHostRecord[],
 ): WebListener | null {
   const { tunnel } = row;
   const mode = getTunnelMode(tunnel);
-  if (mode === "dynamic" || tunnel.listenSocket) return null;
+  if (mode === "dynamic" || tunnel.listenSocket || tunnel.targetSocket) {
+    return null;
+  }
   const listen = (
     address: string | undefined,
     port: number,
