@@ -1,6 +1,7 @@
 import { SubPage } from "@/components/sub-page";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
+import { parseServerTime } from "@/lib/server-time";
 import { toast } from "sonner";
 import { Badge } from "@/components/badge";
 import { Button, IconButton } from "@/components/button";
@@ -86,7 +87,9 @@ function UserSessions({ user }: { user: AdminUser }) {
             key={session.id}
             icon={<DeviceDesktopIcon />}
             title={session.deviceInfo}
-            detail={t("admin.sessionActive", { time: session.lastActiveAt })}
+            detail={t("admin.sessionActive", {
+              time: parseServerTime(session.lastActiveAt).toLocaleString(),
+            })}
             menu={[
               {
                 id: "revoke",
