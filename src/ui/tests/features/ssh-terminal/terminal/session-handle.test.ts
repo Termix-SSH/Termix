@@ -97,6 +97,7 @@ function fakeSession(extra: Record<string, unknown> = {}) {
     tracker: { track: vi.fn() },
     cwdWaiters: [] as Array<(path: string) => void>,
     delayWaiters: new Map<number, (ms: number | null) => void>(),
+    detailsWaiters: new Map<number, (details: unknown) => void>(),
     delayId: 0,
     sessionId: "sess-1",
     sessionOrigin: "http://core",
@@ -554,5 +555,37 @@ describe("createSessionHandle", () => {
     expect(await handle.getCwd!()).toBeNull();
     session.ws = null as never;
     expect(await handle.getCwd!()).toBeNull();
+  });
+});
+
+describe("connectionDetails", () => {
+  it("asks over the socket and gives up without an answer", async () => {
+    vi.useFakeTimers();
+    const { session, s, ws } = fakeSession();
+    const handle = createSessionHandle(s) as unknown as {
+      connectionDetails: () => Promise<unknown>;
+    };
+    const answered = handle.connectionDetails();
+    expect(ws.send).toHaveBeenCalledWith(
+      JSON.stringify({ type: "connection_details", data: { id: 1 } }),
+    );
+    session.detailsWaiters.get(1)!({ id: "abc" });
+    await expect(answered).resolves.toEqual({ id: "abc" });
+
+    const silent = handle.connectionDetails();
+    vi.advanceTimersByTime(6000);
+    await expect(silent).resolves.toBeNull();
+    expect(session.detailsWaiters.has(2)).toBe(false);
+  });
+
+  it("is empty while not connected", async () => {
+    const { s, ws } = fakeSession({
+      state: { isConnected: false, isTmuxAttached: false },
+    });
+    const handle = createSessionHandle(s) as unknown as {
+      connectionDetails: () => Promise<unknown>;
+    };
+    await expect(handle.connectionDetails()).resolves.toBeNull();
+    expect(ws.send).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,5 @@
 import { recordControl } from "@/features/session-recording/live";
+import type { ConnectionDetails } from "@/types/connection-details";
 import { shareAction } from "@/features/session-sharing/sharing-store";
 import type { TerminalSession } from "./terminal-session";
 import type { TerminalHandle, TerminalToolView } from "../terminal-types";
@@ -65,6 +66,27 @@ function measureDelay(s: TerminalSession): Promise<number | undefined> {
       );
     });
     ws.send(JSON.stringify({ type: "ping", data: { id } }));
+  });
+}
+
+function connectionDetails(
+  s: TerminalSession,
+): Promise<ConnectionDetails | null> {
+  const ws = s.ws;
+  if (!s.state.isConnected || ws?.readyState !== WebSocket.OPEN) {
+    return Promise.resolve(null);
+  }
+  const id = ++s.delayId;
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      s.detailsWaiters.delete(id);
+      resolve(null);
+    }, 6000);
+    s.detailsWaiters.set(id, (details) => {
+      clearTimeout(timer);
+      resolve(details);
+    });
+    ws.send(JSON.stringify({ type: "connection_details", data: { id } }));
   });
 }
 
@@ -300,6 +322,7 @@ export function createSessionHandle(s: TerminalSession): TerminalHandle {
     },
     connectedSince: () => (s.state.isConnected ? s.connectedAt : undefined),
     delay: () => measureDelay(s),
+    connectionDetails: () => connectionDetails(s),
     fit: () => s.performFit(false),
     focus: () => s.term?.focus(),
     sendInput: (data) => void s.send({ type: "input", data }),

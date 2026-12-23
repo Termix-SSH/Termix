@@ -589,3 +589,18 @@ it("stops its own timer while the server wakes the host", () => {
   expect(session.connectTimer).not.toBeNull();
   session.clearConnectTimer();
 });
+
+describe("connection_details", () => {
+  it("hands the answer to whoever asked", () => {
+    const f = setup();
+    const waiter = vi.fn();
+    f.session.detailsWaiters.set(1, waiter);
+    f.message("connection_details", { id: 1, details: { id: "abc" } });
+    f.session.detailsWaiters.set(2, waiter);
+    f.message("connection_details", { id: 2 });
+    f.message("connection_details", {});
+    f.message("connection_details", { id: 3 });
+    expect(waiter.mock.calls).toEqual([[{ id: "abc" }], [null]]);
+    expect(f.session.detailsWaiters.size).toBe(0);
+  });
+});

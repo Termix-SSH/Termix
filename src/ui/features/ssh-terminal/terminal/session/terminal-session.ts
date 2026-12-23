@@ -1,4 +1,5 @@
 import type { Terminal } from "@xterm/xterm";
+import type { ConnectionDetails } from "@/types/connection-details";
 import type { FitAddon } from "@xterm/addon-fit";
 import { createStore, type Store } from "./store";
 import {
@@ -102,6 +103,10 @@ export class TerminalSession {
   pongReceived = true;
   delayId = 0;
   readonly delayWaiters = new Map<number, (sshMs: number | null) => void>();
+  readonly detailsWaiters = new Map<
+    number,
+    (details: ConnectionDetails | null) => void
+  >();
   cwdWaiters: Array<(path: string) => void> = [];
   fillWaiters: Array<(ok: boolean) => void> = [];
   inputDisposable: { dispose(): void } | null = null;

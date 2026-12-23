@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import type { ConnectionDetails } from "@/types/connection-details";
 import type { TerminalSession } from "./terminal-session";
 import type { MfaMode, TmuxSessionInfo } from "./session-types";
 import type { FlowAcker } from "../flow-ack";
@@ -376,6 +377,13 @@ export function handleSocketMessage(
         s.delayWaiters.delete(msg.id);
         waiter?.(typeof msg.sshMs === "number" ? msg.sshMs : null);
       }
+      return;
+    }
+    case "connection_details": {
+      if (typeof msg.id !== "number") return;
+      const waiter = s.detailsWaiters.get(msg.id);
+      s.detailsWaiters.delete(msg.id);
+      waiter?.((msg.details as ConnectionDetails | null) ?? null);
       return;
     }
     case "fill_password_result":

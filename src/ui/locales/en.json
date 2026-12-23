@@ -11092,5 +11092,51 @@
       "pattern": "wildcard names are not supported",
       "too_many": "too many lines, the rest were not read"
     }
+  },
+  "connectionDetails": {
+    "title": "Connection details",
+    "cardTitle": "Open connections",
+    "server": "Server",
+    "keyExchange": "Key exchange",
+    "cipher": "Cipher",
+    "mac": "MAC",
+    "macInCipher": "Built into the cipher",
+    "hostKey": "Host key",
+    "fingerprint": "Fingerprint",
+    "compression": "Compression",
+    "off": "Off",
+    "signedInWith": "Signed in with",
+    "route": "Route",
+    "direct": "Direct",
+    "hop": "Hop {{number}}",
+    "proxy": "Proxy {{address}}",
+    "provided": "Plugin transport",
+    "none": "No open SSH connection to this host",
+    "openedBy": "Opened by",
+    "openedValue": "{{purpose}}, since {{time}}",
+    "purpose": {
+      "terminal": "Terminal",
+      "files": "Files",
+      "metrics": "Metrics",
+      "tunnel": "Tunnel",
+      "docker": "Docker"
+    },
+    "weak": {
+      "sha1": "weak: uses SHA-1",
+      "md5": "weak: uses MD5",
+      "cbc": "weak: CBC mode",
+      "oldCipher": "weak: old cipher",
+      "smallTag": "weak: short MAC",
+      "dss": "weak: DSA key"
+    },
+    "login": {
+      "password": "Password",
+      "publickey": "Key",
+      "certificate": "Certificate",
+      "agent": "SSH agent",
+      "keyboard": "Keyboard-interactive",
+      "hostbased": "Host based",
+      "none": "No password or key"
+    }
   }
 }

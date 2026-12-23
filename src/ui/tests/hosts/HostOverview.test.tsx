@@ -24,6 +24,9 @@ const m = vi.hoisted(() => ({
   editHost: vi.fn(),
   confirm: vi.fn(async () => true),
   tiles: [] as unknown[],
+  tabs: [] as unknown[],
+  handle: null as unknown,
+  connections: vi.fn(async (): Promise<unknown[]> => []),
   openSingleton: vi.fn(),
   source: vi.fn(async (): Promise<unknown> => null),
   access: vi.fn(async () => ({
@@ -37,7 +40,12 @@ vi.mock("react-i18next", () => ({
 vi.mock("@/shell/controller/ShellControllerProvider", () => ({
   useShellController: () => ({
     hosts: { list: m.list, reload: m.reload },
-    tabs: { open: m.open, openSingleton: m.openSingleton },
+    tabs: {
+      open: m.open,
+      openSingleton: m.openSingleton,
+      list: m.tabs,
+      handleFor: () => m.handle,
+    },
     callbacks: { editHost: m.editHost },
   }),
 }));
@@ -91,6 +99,9 @@ vi.mock("@/api/dashboard-api", () => ({
     { hostId: 2, type: "terminal", timestamp: "2026-12-01T11:00:00Z" },
   ],
 }));
+vi.mock("@/api/connection-details-api", () => ({
+  getConnectionDetails: m.connections,
+}));
 vi.mock("@/api/host-sources-api", () => ({ getSourceOfHost: m.source }));
 vi.mock("@/api/rbac-api", () => ({ getHostAccess: m.access }));
 vi.mock("@/api/credentials-api", () => ({
@@ -139,6 +150,8 @@ beforeEach(() => {
   m.reason = undefined;
   m.tools = [dockerTool];
   m.tiles = [];
+  m.tabs = [];
+  m.handle = null;
   vi.clearAllMocks();
 });
 afterEach(cleanup);
@@ -330,6 +343,23 @@ describe("HostOverview", () => {
     expect(
       screen.getByRole("button", { name: "dashboard.edit.start" }),
     ).toBeTruthy();
+  });
+
+  it("lists open connections when the host has a terminal", async () => {
+    m.tools = [{ ...dockerTool, id: "terminal", tabType: "terminal" }];
+    m.tabs = [{ id: "t1", type: "terminal", host: { id: "1" } }];
+    const connectionDetails = vi.fn(async () => null);
+    m.handle = { connectionDetails };
+    show();
+    expect(screen.getByText("connectionDetails.cardTitle")).toBeTruthy();
+    expect(await screen.findByText("connectionDetails.none")).toBeTruthy();
+    expect(connectionDetails).toHaveBeenCalled();
+    expect(m.connections).toHaveBeenCalledWith(1);
+  });
+
+  it("has no connection card without a terminal", () => {
+    show();
+    expect(screen.queryByText("connectionDetails.cardTitle")).toBeNull();
   });
 
   it("shows a lock note from a host lock plugin", () => {

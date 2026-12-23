@@ -1,4 +1,5 @@
 import type { ToolEntry } from "../terminal-tools/tool-entries";
+import type { ConnectionDetails } from "@/types/connection-details";
 import type { HostSshOptions } from "@/app-api";
 
 export interface TerminalHostConfig {
@@ -40,6 +41,7 @@ export type TerminalToolView =
 
 export interface TerminalHandle {
   connectedSince?: () => number | undefined;
+  connectionDetails?: () => Promise<ConnectionDetails | null>;
   /** Round trip from here to the host in ms, when it can be measured. */
   delay?: () => Promise<number | undefined>;
   /** False on a plain line, where there is no login or shell to help with. */

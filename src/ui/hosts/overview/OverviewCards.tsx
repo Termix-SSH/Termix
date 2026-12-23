@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Card } from "@/components/card";
+import { LoadingState } from "@/components/loading-state";
 import { Button } from "@/components/button";
 import { Textarea } from "@/components/textarea";
 import { Facts, StatStrip, type Fact } from "@/components/facts";
@@ -18,11 +19,18 @@ import { canEditHost } from "@/hosts/editor/host-permissions";
 import { createPluginApi } from "@/lib/plugin-transport";
 import { invalidateHostsAndStatusCaches } from "@/lib/hosts-request-cache";
 import { sshHostApi } from "@/main-axios";
+import type { TabHandle } from "@/app-api";
 import type { TabShellCallbacks } from "@/shell/tab-registry";
 import type { ServerMetrics } from "../../../types/host-metrics/metrics";
 import type { HostSourceLink } from "@/types/host-sources";
 import type { Host } from "@/types/ui-types";
 import type { OverviewEvent } from "./use-overview-data";
+
+const ConnectionDetailsCard = lazy(() =>
+  import("@/hosts/connection/ConnectionDetailsCard").then((module) => ({
+    default: module.ConnectionDetailsCard,
+  })),
+);
 
 const STATUS_TONES: Record<string, StatusTone> = {
   online: "ok",
@@ -370,6 +378,29 @@ export function ContainersCard({
           />
         ))}
       </List>
+    </Card>
+  );
+}
+
+/** What the open SSH connections to the host agreed on. */
+export function OpenConnectionsCard({
+  hostId,
+  handles,
+  isVisible,
+}: {
+  hostId: number;
+  handles: Array<TabHandle | null>;
+  isVisible: boolean;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Card className="h-full" flush title={t("connectionDetails.cardTitle")}>
+      {/* Read again each time the page is shown. */}
+      {isVisible && (
+        <Suspense fallback={<LoadingState compact />}>
+          <ConnectionDetailsCard hostId={hostId} handles={handles} />
+        </Suspense>
+      )}
     </Card>
   );
 }

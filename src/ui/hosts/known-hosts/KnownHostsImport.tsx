@@ -187,7 +187,7 @@ export function KnownHostsImport({
       }
       footer={
         notes.length > 0 && (
-          <div className="flex max-h-32 min-w-0 flex-1 flex-col gap-1 overflow-auto text-small text-fg-dim">
+          <div className="flex max-h-form-label min-w-0 flex-1 flex-col gap-1 overflow-auto text-small text-fg-dim">
             {notes}
           </div>
         )

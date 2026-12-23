@@ -30,6 +30,7 @@ import {
   ContainersCard,
   DetailsCard,
   NotesCard,
+  OpenConnectionsCard,
   StatusCard,
   ToolsCard,
 } from "./overview/OverviewCards";
@@ -131,6 +132,18 @@ function HostCards({ host, isVisible }: { host: Host; isVisible: boolean }) {
         hostId={id}
         open={() => tabs.open(host, "docker")}
         editing={editMode}
+      />,
+    );
+  if (actions.some((a) => a.tabType === "terminal"))
+    core(
+      "connection",
+      t("connectionDetails.cardTitle"),
+      <OpenConnectionsCard
+        hostId={id}
+        handles={tabs.list
+          .filter((tab) => tab.type === "terminal" && tab.host?.id === host.id)
+          .map((tab) => tabs.handleFor(tab.id) ?? null)}
+        isVisible={isVisible}
       />,
     );
   for (const tile of tiles) {

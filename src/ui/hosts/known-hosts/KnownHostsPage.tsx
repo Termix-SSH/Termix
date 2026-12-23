@@ -181,13 +181,10 @@ export function KnownHostsPage({ onBack }: { onBack: () => void }) {
         : t("knownHosts.never");
 
   const fingerprint = (row: KnownHostRow) => (
-    <span className="min-w-0 truncate font-mono">
-      {row.fingerprint}
+    <span className="min-w-0 truncate">
+      <span className="font-mono">{row.fingerprint}</span>
       {!row.exportable && (
-        <span className="font-sans text-fg-dim">
-          {" "}
-          {t("knownHosts.notExportable")}
-        </span>
+        <span className="text-fg-dim"> {t("knownHosts.notExportable")}</span>
       )}
     </span>
   );
