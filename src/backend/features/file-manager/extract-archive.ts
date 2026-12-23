@@ -2,9 +2,9 @@ import { jobs as coreJobs } from "../../jobs/jobs.js";
 import { basename } from "node:path/posix";
 import { randomUUID } from "node:crypto";
 import type { Express } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { execChannel, type SSHSession } from "./session.js";
 import { escapeSingleQuoted } from "../../../types/shell-quote.js";
+import type { FeatureContext } from "../types.js";
 
 const isTar = (name: string) =>
   /\.(tar|tar\.gz|tgz|tar\.bz2|tbz2|tar\.xz|txz)$/.test(name);
@@ -126,7 +126,7 @@ type ExtractJob = {
 };
 
 type ExtractRoutesDeps = {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   sshSessions: Record<string, SSHSession>;
   scheduleSessionCleanup: (sessionId: string) => void;
   verifySessionOwnership: (session: SSHSession, userId: string) => boolean;

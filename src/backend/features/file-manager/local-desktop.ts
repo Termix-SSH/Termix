@@ -5,10 +5,10 @@ import { Readable, type Writable } from "node:stream";
 import express, { type Express, type Request, type Response } from "express";
 import { trimEnd } from "./trim.js";
 import type {
-  PluginContext,
   PluginLocalResponse,
   PluginWebSocketConnection,
 } from "../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../types.js";
 
 // The desktop app's own disk, for the dual-pane file manager and the external
 // editor. Everything here is refused outside the desktop app. The plugin
@@ -140,7 +140,7 @@ function describeHttpError(statusCode: number, bodyText: string): string {
   return bodyText?.trim() || `Request failed with status ${statusCode}`;
 }
 
-export function registerLocalDesktop(app: Express, ctx: PluginContext) {
+export function registerLocalDesktop(app: Express, ctx: FeatureContext) {
   const local = ctx.desktop.local;
   const activeTransfers = new Map<string, ActiveTransfer>();
   const editors = new Map<string, EditorSession>();

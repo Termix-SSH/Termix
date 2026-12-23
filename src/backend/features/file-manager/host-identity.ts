@@ -1,4 +1,4 @@
-import type { PluginLogger } from "../../plugins/sdk/backend.js";
+import type { FeatureLog } from "../types.js";
 
 export type ConnectionStage =
   | "dns"
@@ -112,7 +112,7 @@ function withMeta(message: string, meta?: Meta): string {
 }
 
 /** ctx.log takes a plain message; this keeps the structured fields readable. */
-export function createFileLogger(log: PluginLogger): FileLogger {
+export function createFileLogger(log: FeatureLog): FileLogger {
   return {
     info: (message, meta) => log.info(withMeta(message, meta)),
     success: (message, meta) => log.info(withMeta(message, meta)),

@@ -1,5 +1,5 @@
 import type { Readable, Writable } from "node:stream";
-import type { PluginContext } from "../../../plugins/sdk/backend.js";
+import type { FeatureContext } from "../../types.js";
 
 /** One row of a listing, in the shape the File Manager shows. */
 export interface RemoteItem {
@@ -51,7 +51,7 @@ export interface RemoteProtocol<S = unknown> {
   id: string;
   /** Shown in messages, like "FTP connection not established". */
   label: string;
-  readSettings(ctx: PluginContext, hostId: number): Promise<S>;
+  readSettings(ctx: FeatureContext, hostId: number): Promise<S>;
   /**
    * Settings for a Quick Connect address that is never saved, from the
    * fields the user typed. serverName is the typed name, for TLS checks.

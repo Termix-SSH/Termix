@@ -8,13 +8,36 @@ import {
   timestamp,
 } from "../../plugins/sdk/db.js";
 
+/** Rows of the tables below. */
+export interface RecentRow {
+  id: number;
+  userId: string;
+  hostId: number;
+  name: string;
+  path: string;
+  lastOpened: string;
+}
+export type PinnedRow = Omit<RecentRow, "lastOpened"> & { pinnedAt: string };
+export type ShortcutRow = Omit<RecentRow, "lastOpened"> & {
+  createdAt: string;
+};
+export interface TransferRecentRow {
+  id: number;
+  userId: string;
+  sourceHostId: number;
+  destHostId: number;
+  destPath: string;
+  destPathLabel: string;
+  lastUsed: string;
+}
+
 /**
  * The paths and hosts a user recently opened in the file manager.
  *
  * Adopted from core's file_manager_recent, so the column and index names are
  * the legacy ones: the rename carries the existing rows and index across.
  */
-const recent = adoptLegacyTable(
+export const recent = adoptLegacyTable(
   "file_manager_recent",
   defineTable(
     "recent",
@@ -35,7 +58,7 @@ const recent = adoptLegacyTable(
 );
 
 /** Paths a user pinned for quick access on a host. */
-const pinned = adoptLegacyTable(
+export const pinned = adoptLegacyTable(
   "file_manager_pinned",
   defineTable(
     "pinned",
@@ -59,7 +82,7 @@ const pinned = adoptLegacyTable(
 );
 
 /** Named folder shortcuts a user saved on a host. */
-const shortcuts = adoptLegacyTable(
+export const shortcuts = adoptLegacyTable(
   "file_manager_shortcuts",
   defineTable(
     "shortcuts",
@@ -83,7 +106,7 @@ const shortcuts = adoptLegacyTable(
 );
 
 /** Recently used destinations for host-to-host transfers. */
-const transferRecent = adoptLegacyTable(
+export const transferRecent = adoptLegacyTable(
   "transfer_recent",
   defineTable(
     "transfer_recent",
@@ -101,5 +124,3 @@ const transferRecent = adoptLegacyTable(
     },
   ),
 );
-
-export const tables = [recent, pinned, shortcuts, transferRecent];

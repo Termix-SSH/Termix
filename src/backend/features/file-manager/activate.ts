@@ -1,12 +1,9 @@
-import express, { type Express, type Router } from "express";
+import express, { type Express } from "express";
 import { isAskUsername, isValidLoginName } from "../shared/ask-username.js";
+import { eq } from "drizzle-orm";
 import cookieParser from "cookie-parser";
 import { Client as SSHClient } from "ssh2";
-import type {
-  PluginContext,
-  PluginSshHost,
-  PluginSshPromptChannel,
-} from "../../plugins/sdk/backend.js";
+import type { PluginSshPromptChannel } from "../../plugins/sdk/backend.js";
 import { getErrorMessage } from "./error-message.js";
 import { setPluginSsh, pluginSsh } from "./ssh.js";
 import { setPluginCtx } from "./plugin-ctx.js";
@@ -51,7 +48,10 @@ import { ftpProtocol } from "./remote-fs/ftp.js";
 import { registerRemoteRoutes } from "./remote-fs/routes.js";
 import { webdavProtocol } from "./remote-fs/webdav.js";
 import { smbProtocol } from "./remote-fs/smb.js";
-import { registerBookmarkRoutes } from "./bookmark-routes.js";
+import {
+  registerBookmarkRoutes,
+  type BookmarkTables,
+} from "./bookmark-routes.js";
 import {
   startHostTransfer,
   getTransferStatus,
@@ -65,7 +65,7 @@ import {
 } from "./transfer-engine.js";
 import { createFilesService } from "./service.js";
 import { registerOperations } from "./operations.js";
-import { tables } from "./tables.js";
+import * as tables from "./tables.js";
 import { registerLocalDesktop } from "./local-desktop.js";
 import {
   hostKeyRefusalReason,
@@ -74,15 +74,12 @@ import {
 } from "../shared/host-key-refusal.js";
 import { accessRefusalBody } from "../../hosts/connect-policy.js";
 import { escapeSingleQuoted } from "../../../types/shell-quote.js";
+import type { FeatureContext } from "../types.js";
+import type { SshConnectHost } from "../../hosts/connect/types.js";
 
 const TRANSFER_PROFILES_KEY = "transfer-profiles";
 
 let fileLogger: FileLogger = createFileLogger(console);
-
-// Shape of a resolved host as this route reads it; core fills more fields
-// than PluginSshHost names.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type LooseHost = PluginSshHost & Record<string, any>;
 
 // Core's jump chain failure, matched by name so no core class is imported.
 function isJumpHostChainError(error: unknown): boolean {
@@ -90,7 +87,7 @@ function isJumpHostChainError(error: unknown): boolean {
 }
 
 /** Cosmetic only: whether the proxy step is worth a connection-log line. */
-function hasSocks5Config(host: PluginSshHost): boolean {
+function hasSocks5Config(host: SshConnectHost): boolean {
   const chain = Array.isArray(host.socks5ProxyChain)
     ? host.socks5ProxyChain
     : [];
@@ -136,7 +133,7 @@ function assertResolvedHost(
   throw new HostAddressMismatchError();
 }
 
-export async function activate(ctx: PluginContext) {
+export async function activate(ctx: FeatureContext) {
   bindDetached();
   fileLogger = createFileLogger(ctx.log);
   setPluginSsh(ctx.ssh);
@@ -152,13 +149,12 @@ export async function activate(ctx: PluginContext) {
     setTransferProfileStore(null);
   });
 
-  /* eslint-disable @typescript-eslint/no-explicit-any */
-  // ctx.db.define hands back an untyped table object.
-  const table: any = await ctx.db.define(tables[0]);
-  const pinnedTable: any = await ctx.db.define(tables[1]);
-  const shortcutsTable: any = await ctx.db.define(tables[2]);
-  const transferRecentTable: any = await ctx.db.define(tables[3]);
-  /* eslint-enable @typescript-eslint/no-explicit-any */
+  const bookmarks: BookmarkTables = {
+    recent: ctx.db.define(tables.recent),
+    pinned: ctx.db.define(tables.pinned),
+    shortcuts: ctx.db.define(tables.shortcuts),
+    transferRecent: ctx.db.define(tables.transferRecent),
+  };
 
   // The user row survives a password-reset data wipe (the DEK could not be
   // recovered, not that the account is gone), so a refUser() cascade never
@@ -169,18 +165,9 @@ export async function activate(ctx: PluginContext) {
     if (!userId) return;
     void (async () => {
       try {
-        /* eslint-disable @typescript-eslint/no-explicit-any */
-        const drizzle = await ctx.db.client<any>();
-        /* eslint-enable @typescript-eslint/no-explicit-any */
-        const { eq } = await import("drizzle-orm");
-        await drizzle.delete(table).where(eq(table.userId, userId));
-        await drizzle.delete(pinnedTable).where(eq(pinnedTable.userId, userId));
-        await drizzle
-          .delete(shortcutsTable)
-          .where(eq(shortcutsTable.userId, userId));
-        await drizzle
-          .delete(transferRecentTable)
-          .where(eq(transferRecentTable.userId, userId));
+        for (const table of Object.values(bookmarks)) {
+          await ctx.db.client().delete(table).where(eq(table.userId, userId));
+        }
         await ctx.db.persist();
       } catch (error) {
         ctx.log.error(
@@ -338,7 +325,7 @@ export async function activate(ctx: PluginContext) {
 
     // A copy runs detached from its request, so it acts as its user here.
     const connection = await ctx.asUser(userId, () =>
-      ctx.ssh.connect<SSHClient>(host as unknown as PluginSshHost, {
+      ctx.ssh.connect(host, {
         purpose: "file-transfer",
         profile: "stream",
         timeoutMs: 60000,
@@ -413,9 +400,7 @@ export async function activate(ctx: PluginContext) {
     delete sshSessions[sessionId];
   }
 
-  // Routes go straight on ctx's router: in a plugin process core only
-  // serves routes added to it, not ones on a mounted app.
-  const app = ctx.http.router<Router>({
+  const app = ctx.http.router({
     bodyLimit: "1gb",
   }) as unknown as Express;
   app.use(ctx.rbac.require("use") as never);
@@ -642,7 +627,7 @@ export async function activate(ctx: PluginContext) {
     let resolvedIp = ip;
     let resolvedPort = port;
     let resolvedUsername = username;
-    let resolvedSshOptions: PluginSshHost["sshOptions"];
+    let resolvedSshOptions: SshConnectHost["sshOptions"];
     let resolvedJumpHosts = jumpHosts;
     let resolvedScpLegacy = false;
     let resolvedUseSocks5 = useSocks5;
@@ -654,11 +639,10 @@ export async function activate(ctx: PluginContext) {
     let resolvedPortKnockSequence: unknown;
 
     const resolveFrom = async () => {
-      const resolvedHost = (await ctx.ssh.resolveHost(hostId, {
+      const resolvedHost = await ctx.ssh.resolveHost(hostId, {
         syncId: hostSyncId,
-        // Newer than the SDK types; older cores ignore it.
         allowMissingLogin: true,
-      } as { syncId?: string | null })) as LooseHost | null;
+      });
       assertResolvedHost(ip, hostSyncId, resolvedHost, hostId, userId);
       if (!resolvedHost) return;
       resolvedIp = resolvedHost.ip;
@@ -678,11 +662,9 @@ export async function activate(ctx: PluginContext) {
         keyPassword: keyPassword || resolvedHost.keyPassword,
         authType: resolvedHost.authType,
         sudoPassword: resolvedHost.sudoPassword as string | undefined,
-        certPublicKey: (resolvedHost as { certPublicKey?: string })
-          .certPublicKey,
+        certPublicKey: resolvedHost.certPublicKey,
       };
-      resolvedSshOptions =
-        resolvedHost.sshOptions as PluginSshHost["sshOptions"];
+      resolvedSshOptions = resolvedHost.sshOptions;
       resolvedScpLegacy =
         (await ctx.settings.getHost<boolean>(
           Number(resolvedHost.id),
@@ -757,9 +739,8 @@ export async function activate(ctx: PluginContext) {
     if (hostSyncId && userId) {
       const resolvedHost = await ctx.ssh.resolveHost(hostId, {
         syncId: hostSyncId,
-        // Newer than the SDK types; older cores ignore it.
         allowMissingLogin: true,
-      } as { syncId?: string | null });
+      });
       assertResolvedHost(ip, hostSyncId, resolvedHost, hostId, userId);
       serverHostId = resolveServerHostId(hostId, resolvedHost) ?? hostId;
     }
@@ -809,7 +790,7 @@ export async function activate(ctx: PluginContext) {
       socks5Password: resolvedSocks5Password,
       socks5ProxyChain: resolvedSocks5ProxyChain,
       portKnockSequence: resolvedPortKnockSequence,
-    } as PluginSshHost;
+    } as SshConnectHost;
 
     const ssh = pluginSsh();
     const prepared = await ssh.prepare(connectTarget, {
@@ -1795,12 +1776,7 @@ export async function activate(ctx: PluginContext) {
   registerRemoteRoutes(app, ctx, ftpProtocol);
   registerRemoteRoutes(app, ctx, webdavProtocol);
   registerRemoteRoutes(app, ctx, smbProtocol);
-  registerBookmarkRoutes(app, ctx, {
-    table,
-    pinnedTable,
-    shortcutsTable,
-    transferRecentTable,
-  });
+  registerBookmarkRoutes(app, ctx, bookmarks);
 
   /**
    * @openapi

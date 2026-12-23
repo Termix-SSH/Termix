@@ -10,6 +10,7 @@ import {
 } from "../../../plugins/sdk/testing.js";
 import type { PluginManifest } from "../../../plugins/sdk/manifest.js";
 import type { PluginSshHost } from "../../../plugins/sdk/backend.js";
+import { featureContextOf } from "../../fixtures/feature-context.js";
 import { manifest as manifestJson } from "../../../features/file-manager/manifest.js";
 import { migrations } from "../../../features/file-manager/migrations.js";
 
@@ -88,7 +89,7 @@ export async function startServer(
 
   const { activate } =
     await import("../../../features/file-manager/activate.js");
-  await activate(mock.ctx);
+  await activate(await featureContextOf(mock));
 
   const app = express();
   app.use(express.json());

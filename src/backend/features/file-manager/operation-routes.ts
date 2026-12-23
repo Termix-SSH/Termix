@@ -1,7 +1,6 @@
 import { transferOnHost, validTransferItems } from "./same-host-transfer.js";
 import { jobs } from "../../jobs/jobs.js";
 import type { Express, Request, Response } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import type { SFTPWrapper } from "ssh2";
 import {
   execChannel,
@@ -33,9 +32,10 @@ import {
 } from "./trash-service.js";
 import { sendRemoteFailure } from "./error-message.js";
 import { escapeSingleQuoted } from "../../../types/shell-quote.js";
+import type { FeatureContext } from "../types.js";
 
 type FileOperationRoutesDeps = {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   sshSessions: Record<string, SSHSession>;
   verifySessionOwnership: (session: SSHSession, userId: string) => boolean;
 };

@@ -1,5 +1,4 @@
 import type { Express, Request, Response } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { getMimeType } from "./utils.js";
 import { createDownloadStream } from "./download-stream.js";
 import { isPermissionDenied, pipeCommandDownload } from "./command-download.js";
@@ -12,6 +11,7 @@ import {
 } from "./session.js";
 import { sendRemoteFailure } from "./error-message.js";
 import { escapeSingleQuoted } from "../../../types/shell-quote.js";
+import type { FeatureContext } from "../types.js";
 
 /**
  * How long a cancelled download waits for the server to confirm the file
@@ -81,7 +81,7 @@ function discardBulkChannel(
 }
 
 type FileDownloadRoutesDeps = {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   sshSessions: Record<string, SSHSession>;
   scheduleSessionCleanup: (sessionId: string) => void;
   verifySessionOwnership: (session: SSHSession, userId: string) => boolean;

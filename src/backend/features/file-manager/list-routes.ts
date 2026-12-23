@@ -9,7 +9,6 @@ import { resolveHomeDirectory } from "./home-directory.js";
 import { readDirectory } from "./read-directory.js";
 import { getErrorMessage } from "./error-message.js";
 import type { Express } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { execChannel, getLiveSessionSftp, type SSHSession } from "./session.js";
 import { isPathCheckMarker } from "./path-check-marker.js";
 import {
@@ -19,9 +18,10 @@ import {
   parseLsDateToTimestamp,
 } from "./utils.js";
 import { escapeSingleQuoted } from "../../../types/shell-quote.js";
+import type { FeatureContext } from "../types.js";
 
 type FileListingRoutesDeps = {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   sshSessions: Record<string, SSHSession>;
   verifySessionOwnership: (session: SSHSession, userId: string) => boolean;
 };

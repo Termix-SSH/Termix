@@ -1,13 +1,13 @@
-import type { PluginSsh } from "../../plugins/sdk/backend.js";
+import type { FeatureSsh } from "../ssh.js";
 
-let current: PluginSsh | null = null;
+let current: FeatureSsh | null = null;
 
 /** Set in activate, cleared on deactivate. */
-export function setPluginSsh(ssh: PluginSsh | null): void {
+export function setPluginSsh(ssh: FeatureSsh | null): void {
   current = ssh;
 }
 
-export function pluginSsh(): PluginSsh {
+export function pluginSsh(): FeatureSsh {
   if (!current) throw new Error("The plugin is not active");
   return current;
 }

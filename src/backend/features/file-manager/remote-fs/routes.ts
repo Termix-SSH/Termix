@@ -1,10 +1,7 @@
 import { isUtf8 } from "node:buffer";
 import { PassThrough, Readable } from "node:stream";
 import type { Express, Request, Response } from "express";
-import type {
-  PluginContext,
-  PluginProtocolTarget,
-} from "../../../plugins/sdk/backend.js";
+import type { PluginProtocolTarget } from "../../../plugins/sdk/backend.js";
 import { detectBinary, getMimeType } from "../utils.js";
 import { contentDisposition } from "../download-routes.js";
 import {
@@ -22,6 +19,7 @@ import {
   type RemoteLogin,
   type RemoteProtocol,
 } from "./types.js";
+import type { FeatureContext } from "../../types.js";
 
 const IDLE_MS = 30 * 60 * 1000;
 const MAX_READ_BYTES = 10 * 1024 * 1024;
@@ -41,7 +39,7 @@ interface Session {
  */
 export function registerRemoteRoutes<S>(
   app: Express,
-  ctx: PluginContext,
+  ctx: FeatureContext,
   protocol: RemoteProtocol<S>,
 ): void {
   const at = (path: string) => `/${protocol.id}${path}`;

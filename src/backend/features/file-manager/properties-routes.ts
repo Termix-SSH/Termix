@@ -1,12 +1,12 @@
 import type { Express } from "express";
-import type { PluginContext } from "../../plugins/sdk/backend.js";
 import { execBuffer, getLiveSessionSftp, type SSHSession } from "./session.js";
 import { modeToPermissions } from "./utils.js";
 import { sendRemoteFailure } from "./error-message.js";
 import { shellQuote } from "../../../types/shell-quote.js";
+import type { FeatureContext } from "../types.js";
 
 type PropertiesRoutesDeps = {
-  ctx: PluginContext;
+  ctx: FeatureContext;
   sshSessions: Record<string, SSHSession>;
   verifySessionOwnership: (session: SSHSession, userId: string) => boolean;
 };
