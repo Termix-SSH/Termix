@@ -84,10 +84,13 @@ function requestBody(data: unknown): BodyInit | undefined {
       if (!Array.isArray(entry) || typeof entry[0] !== "string") continue;
       const [name, value, filename] = entry as [string, unknown, unknown];
       if (value instanceof Blob) {
+        // A picked file keeps its path on disk across the frame boundary, and
+        // this renderer may not read it, so fetch would stream the upload,
+        // which needs HTTP/2. A slice is the same bytes without the path.
         body.append(
           name,
-          value,
-          typeof filename === "string" ? filename : undefined,
+          value.slice(0, value.size, value.type),
+          typeof filename === "string" ? filename : (value as File).name,
         );
       } else {
         body.append(name, String(value));

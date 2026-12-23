@@ -183,4 +183,23 @@ describe("remoteFrameRequest", () => {
     expect((body.get("file") as File).name).toBe("a.txt");
     expect(new Headers(init.headers).get("content-type")).toBeNull();
   });
+
+  // A picked file keeps its path on disk across postMessage, and the shell's
+  // renderer may not read it, so fetch cannot size the part and streams it.
+  it("sends a picked file as its bytes, not as the file on disk", async () => {
+    const picked = new File(["hi"], "a.txt", { type: "text/plain" });
+    const append = vi.spyOn(FormData.prototype, "append");
+    await remoteFrameRequest("file-manager", {
+      method: "post",
+      url: "/upload",
+      data: { form: [["file", picked, "a.txt"]] },
+    });
+    const sent = append.mock.calls[0][1] as Blob;
+    append.mockRestore();
+    expect(sent).not.toBeInstanceOf(File);
+    expect(sent.size).toBe(picked.size);
+    expect(sent.type).toBe("text/plain");
+    const file = (calls[0].init.body as FormData).get("file") as File;
+    expect(file.name).toBe("a.txt");
+  });
 });
