@@ -1,10 +1,10 @@
+import { registerRemoteProtocols } from "./remote-protocols";
 import { lazyPart } from "@/lib/lazy-part";
 import { editHostAction } from "@/components/connection/connection-status";
 import { canOpenFiles } from "./host-settings";
 import { lazy, Suspense, type ComponentType } from "react";
 import {
   ArrowSwitchIcon,
-  FileDirectoryIcon,
   FileDirectoryOpenFillIcon,
   SearchIcon,
 } from "@/components/icons";
@@ -23,15 +23,6 @@ import {
 import { setFileManagerApp } from "./api/client";
 
 // Screens load when first drawn.
-const FtpHostSection = lazyPart(() =>
-  import("./RemoteHostSections.tsx").then((m) => m.FtpHostSection),
-);
-const SmbHostSection = lazyPart(() =>
-  import("./RemoteHostSections.tsx").then((m) => m.SmbHostSection),
-);
-const WebdavHostSection = lazyPart(() =>
-  import("./RemoteHostSections.tsx").then((m) => m.WebdavHostSection),
-);
 const FileManagerWidgetEditForm = lazyPart(() =>
   import("./homepage/FileManagerWidgetEditForm.tsx").then(
     (m) => m.FileManagerWidgetEditForm,
@@ -178,118 +169,7 @@ export function activate(app: TermixApp): void {
     },
   });
 
-  app.registerHostProtocol({
-    id: "ftp",
-    settingKey: "enableFtp",
-    portKey: "ftpPort",
-    defaultPort: 21,
-    titleKey: "ftp.title",
-    descriptionKey: "ftp.description",
-    connectionOriginNoteKey: "ftp.originNote",
-    icon: FileDirectoryIcon,
-    order: 70,
-    quickConnect: {
-      fields: [
-        {
-          key: "secure",
-          labelKey: "ftp.security",
-          kind: "select",
-          defaultValue: "none",
-          options: [
-            { value: "none", labelKey: "ftp.securityNone" },
-            { value: "explicit", labelKey: "ftp.securityExplicit" },
-            { value: "implicit", labelKey: "ftp.securityImplicit" },
-          ],
-        },
-        {
-          key: "allowSelfSigned",
-          labelKey: "ftp.allowSelfSigned",
-          kind: "switch",
-        },
-      ],
-    },
-  });
-
-  app.registerHostEditorSection({
-    id: "ftp",
-    group: "top",
-    titleKey: "ftp.title",
-    icon: FileDirectoryIcon,
-    order: 14,
-    visible: (protocols) => !!protocols.enableFtp,
-    // Shown in the simple host editor (SDK 2.10.0).
-    ...{ simple: true },
-    component: FtpHostSection,
-  });
-
-  app.registerHostProtocol({
-    id: "webdav",
-    settingKey: "enableWebdav",
-    portKey: "webdavPort",
-    defaultPort: 443,
-    titleKey: "webdav.title",
-    descriptionKey: "webdav.description",
-    connectionOriginNoteKey: "webdav.originNote",
-    icon: FileDirectoryIcon,
-    order: 71,
-    quickConnect: {
-      fields: [
-        {
-          key: "https",
-          labelKey: "webdav.https",
-          hintKey: "webdav.httpsDesc",
-          kind: "switch",
-          defaultValue: "true",
-        },
-        { key: "path", labelKey: "webdav.path", hintKey: "webdav.pathHint" },
-        {
-          key: "allowSelfSigned",
-          labelKey: "ftp.allowSelfSigned",
-          kind: "switch",
-        },
-      ],
-    },
-  });
-
-  app.registerHostEditorSection({
-    id: "webdav",
-    group: "top",
-    titleKey: "webdav.title",
-    icon: FileDirectoryIcon,
-    order: 15,
-    visible: (protocols) => !!protocols.enableWebdav,
-    ...{ simple: true },
-    component: WebdavHostSection,
-  });
-
-  app.registerHostProtocol({
-    id: "smb",
-    settingKey: "enableSmb",
-    portKey: "smbPort",
-    defaultPort: 445,
-    titleKey: "smb.title",
-    descriptionKey: "smb.description",
-    connectionOriginNoteKey: "smb.originNote",
-    icon: FileDirectoryIcon,
-    order: 72,
-    quickConnect: {
-      showDomain: true,
-      fields: [
-        { key: "share", labelKey: "smb.share", hintKey: "smb.shareHint" },
-      ],
-    },
-  });
-
-  app.registerHostEditorSection({
-    id: "smb",
-    group: "top",
-    titleKey: "smb.title",
-    icon: FileDirectoryIcon,
-    order: 16,
-    visible: (protocols) => !!protocols.enableSmb,
-    ...{ simple: true },
-    component: SmbHostSection,
-  });
+  registerRemoteProtocols(app);
 
   // The Homepage plugin reads this extension.
   const homepageWidgets = "homepage.widgets";

@@ -1,3 +1,4 @@
+import { isRemoteProtocol } from "../lib/file-protocol";
 import { asksForFactor } from "@/auth/StepUpPrompt";
 import { resolveConnectionOrigin } from "@/lib/connection-origin";
 import { createFrontendLogger } from "@/lib/frontend-logger";
@@ -90,7 +91,6 @@ function triggerBlobDownload(blob: Blob, fileName: string): void {
 // SSH FILE OPERATIONS
 // ============================================================================
 
-const QUICK_FILE_PROTOCOLS = new Set(["ftp", "webdav", "smb"]);
 const quickLogins = new Map<string, QuickFilesLogin>();
 
 export interface QuickFilesLogin {
@@ -140,7 +140,7 @@ export async function connectSSH(
     await resolveConnectionOrigin({ connectionOrigin }),
   );
   let protocol: string | null = null;
-  if (quickLogin && QUICK_FILE_PROTOCOLS.has(quickLogin.protocol)) {
+  if (quickLogin && isRemoteProtocol(quickLogin.protocol)) {
     protocol = quickLogin.protocol;
   } else {
     try {
