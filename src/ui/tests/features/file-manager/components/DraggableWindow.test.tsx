@@ -27,6 +27,40 @@ afterEach(() => {
 });
 
 describe("DraggableWindow", () => {
+  it("fits a screen narrower than its usual size", () => {
+    const parent = vi
+      .spyOn(HTMLElement.prototype, "offsetParent", "get")
+      .mockReturnValue(document.body);
+    const width = vi
+      .spyOn(HTMLElement.prototype, "clientWidth", "get")
+      .mockReturnValue(390);
+    const height = vi
+      .spyOn(HTMLElement.prototype, "clientHeight", "get")
+      .mockReturnValue(700);
+    const { container } = render(
+      <DraggableWindow
+        title="a"
+        initialX={150}
+        initialY={100}
+        initialWidth={460}
+        initialHeight={560}
+        onClose={vi.fn()}
+      >
+        <p>body</p>
+      </DraggableWindow>,
+    );
+    const { style } = win(container);
+    expect([style.left, style.width, style.top, style.height]).toEqual([
+      "0px",
+      "390px",
+      "100px",
+      "560px",
+    ]);
+    parent.mockRestore();
+    width.mockRestore();
+    height.mockRestore();
+  });
+
   it("shows its title and buttons", () => {
     const onClose = vi.fn();
     const onMinimize = vi.fn();

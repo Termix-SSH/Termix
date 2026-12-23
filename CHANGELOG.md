@@ -371,6 +371,7 @@
 
 ### Fixed
 
+- Properties and other floating windows in Files fit on a phone screen
 - Hosts that hang no longer hold up the stats of every other host
 - Saving a host no longer clears its proxy password
 - Deleting a folder with its hosts also removes the settings tools kept for those hosts
