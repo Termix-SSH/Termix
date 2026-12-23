@@ -37,13 +37,12 @@ describe("HostResolutionRepository", () => {
         (7, 'user-1', 'owner', 'password', 'root', 'secret', NULL, NULL),
         (8, 'user-2', 'override', 'key', 'alice', NULL, 'private', 'pass');
       INSERT INTO ssh_data (
-        id, user_id, name, ip, port, username, auth_type, credential_id,
-        tunnel_connections
+        id, user_id, name, ip, port, username, auth_type, credential_id
       )
       VALUES
-        (1, 'user-1', 'web', '10.0.0.1', 22, 'root', 'password', 7, '[{"autoStart":true}]'),
-        (2, 'user-1', 'db', '10.0.0.2', 22, 'admin', 'none', NULL, NULL),
-        (3, 'user-2', 'other', '10.0.0.3', 22, 'root', 'none', NULL, '[{"autoStart":false}]');
+        (1, 'user-1', 'web', '10.0.0.1', 22, 'root', 'password', 7),
+        (2, 'user-1', 'db', '10.0.0.2', 22, 'admin', 'none', NULL),
+        (3, 'user-2', 'other', '10.0.0.3', 22, 'root', 'none', NULL);
       INSERT INTO host_access (
         host_id, user_id, granted_by, permission_level
       )
