@@ -46,6 +46,16 @@ export interface ContainerSpec {
   privileged: boolean;
 }
 
+/** What an image asks for, to prefill the form. */
+export interface ImageDefaults {
+  present: boolean;
+  ports: { container: string; protocol: "tcp" | "udp" }[];
+  volumes: string[];
+  env: KeyValue[];
+  command: string;
+  user: string;
+}
+
 export type SpecField =
   | "name"
   | "image"

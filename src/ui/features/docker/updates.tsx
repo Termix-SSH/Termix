@@ -2,6 +2,7 @@ import React from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
 import { IconButton } from "@/components/button";
+import { useConfirm } from "@/components/surface/surface-scope";
 import { UploadIcon } from "@/components/icons";
 import { getErrorMessage } from "@/lib/error-message";
 import { useDockerApi } from "./docker-api";
@@ -41,6 +42,7 @@ export function useUpdateChecker(
 ) {
   const { t } = useTranslation();
   const docker = useDockerApi();
+  const confirm = useConfirm();
   const [images, setImages] = React.useState<Record<string, ImageUpdate>>({});
   const [checking, setChecking] = React.useState(false);
   const [updating, setUpdating] = React.useState<Set<string>>(new Set());
@@ -88,12 +90,27 @@ export function useUpdateChecker(
         (container) => !queued.current.has(container.id),
       );
       if (!next.length || queued.current.size) return;
+      const only = next.length === 1 ? next[0].name.replace(/^\//, "") : "";
+      const ok = await confirm({
+        title: only
+          ? t("docker.updates.confirm", { name: only })
+          : t("docker.updates.confirmAll", { count: next.length }),
+        description: t("docker.updates.confirmHint"),
+        confirmLabel: t("docker.updates.update"),
+        cancelLabel: t("common.cancel"),
+        destructive: false,
+      });
+      if (!ok || queued.current.size) return;
       for (const container of next) queued.current.add(container.id);
       setUpdating(new Set(queued.current));
       for (const container of next) {
         const name = container.name.replace(/^\//, "");
         try {
-          const result = await docker.updateContainer(sessionId, container.id);
+          const result = await docker.updateContainer(
+            sessionId,
+            container.id,
+            true,
+          );
           toast.success(
             result.recreated
               ? t("docker.updates.updated", { name })
@@ -111,7 +128,7 @@ export function useUpdateChecker(
       onUpdated();
       void check(false);
     },
-    [docker, sessionId, t, onUpdated, check],
+    [confirm, docker, sessionId, t, onUpdated, check],
   );
   const value = React.useMemo<UpdatesValue>(
     () => ({

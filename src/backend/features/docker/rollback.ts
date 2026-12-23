@@ -23,6 +23,9 @@ import {
 import { rollbackTag } from "./rollback-tags.js";
 import type { DockerSession, DockerSessions } from "./sessions.js";
 import { runCommand } from "./stack-io.js";
+import type { Rollback } from "../../../types/docker-disk.js";
+
+export type { Rollback };
 
 export const KEEP_MS = 14 * 24 * 60 * 60 * 1000;
 const DIGEST_RE = /^[a-z0-9][a-zA-Z0-9._\-/:]{0,254}@sha256:[0-9a-f]{64}$/;
@@ -53,15 +56,6 @@ export interface Snapshot {
   imageId: string;
   tag: string;
   kept: Kept;
-}
-
-export interface Rollback {
-  name: string;
-  image: string;
-  oldImage: string;
-  compose: boolean;
-  updatedAt: number;
-  expiresAt: number;
 }
 
 const prefixOf = (hostId: number) => `rollback:${hostId}:`;

@@ -3,13 +3,22 @@ import { usePluginApi, type PluginApiClient } from "@/app-api";
 import { asksForFactor } from "@/auth/StepUpPrompt";
 import { type ConnectionStage } from "@/types/connection-log";
 import type {
+  ContainerSpec,
+  ImageDefaults,
+  RestartPolicy,
+} from "@/types/docker-create";
+import type { DiskUsage, PruneKind, Rollback } from "@/types/docker-disk";
+import type {
+  ContainerDetails,
   DockerContainer,
   DockerImage,
   DockerLogOptions,
   DockerNetwork,
   DockerVolume,
+  LoginChoice,
   ResourceAction,
   ResourceKind,
+  SavedLogin,
   DockerStats,
   DockerValidation,
   ImageUpdate,
@@ -48,6 +57,8 @@ export class DockerApiError extends Error {
     message: string,
     readonly status?: number,
     readonly connectionLogs?: ApiConnectionLog[],
+    /** Set when a container was made but did not start. */
+    readonly containerId?: string,
   ) {
     super(message);
     this.name = "DockerApiError";
@@ -60,6 +71,7 @@ function apiError(error: unknown, action: string): DockerApiError {
       response?: {
         status?: number;
         data?: {
+          containerId?: string;
           error?: string;
           message?: string;
           connectionLogs?: ApiConnectionLog[];
@@ -72,7 +84,12 @@ function apiError(error: unknown, action: string): DockerApiError {
     data?.error ||
     data?.message ||
     (error instanceof Error ? error.message : `Failed to ${action}`);
-  return new DockerApiError(message, response?.status, data?.connectionLogs);
+  return new DockerApiError(
+    message,
+    response?.status,
+    data?.connectionLogs,
+    data?.containerId,
+  );
 }
 
 async function call<T>(
@@ -87,6 +104,10 @@ async function call<T>(
 }
 
 type ContainerAction = "start" | "stop" | "restart" | "pause" | "unpause";
+
+// Pulls, recreates, prunes and disk use can take far longer than a request
+// usually may, on a big image or a busy host.
+const LONG = { timeout: 15 * 60_000 };
 
 function createDockerApi(api: PluginApiClient) {
   return {
@@ -188,10 +209,91 @@ function createDockerApi(api: PluginApiClient) {
         () => api.get(`/updates/${sessionId}`, { params: { refresh } }),
       ),
 
-    updateContainer: (sessionId: string, containerId: string) =>
+    /** A compose service is recreated; another container only with recreate. */
+    updateContainer: (
+      sessionId: string,
+      containerId: string,
+      recreate = false,
+    ) =>
       call<{ success: boolean; recreated: boolean; output: string }>(
         "update the container",
-        () => api.post(`/updates/${sessionId}/${containerId}`),
+        () =>
+          api.post(
+            `/updates/${sessionId}/${containerId}`,
+            { ...(recreate ? { recreate: true } : {}) },
+            LONG,
+          ),
+      ),
+
+    containerDetails: (sessionId: string, containerId: string) =>
+      call<ContainerDetails>("load the container", () =>
+        api.get(`/containers/${sessionId}/${containerId}`),
+      ),
+
+    setRestartPolicy: (
+      sessionId: string,
+      containerId: string,
+      restart: RestartPolicy,
+    ) =>
+      call<{ success: boolean }>("change the restart policy", () =>
+        api.put(`/containers/${sessionId}/${containerId}/restart-policy`, {
+          restart,
+        }),
+      ),
+
+    imageDefaults: (sessionId: string, image: string) =>
+      call<ImageDefaults>("read the image", () =>
+        api.get(`/image-defaults/${sessionId}`, { params: { image } }),
+      ),
+
+    createContainer: (
+      sessionId: string,
+      body: { spec: ContainerSpec; start: boolean; login?: LoginChoice },
+    ) =>
+      call<{ success: boolean; containerId: string }>(
+        "create the container",
+        () => api.post(`/create/${sessionId}`, body, LONG),
+      ),
+
+    savedLogins: (sessionId: string) =>
+      call<{ logins: SavedLogin[] }>("list registry logins", () =>
+        api.get(`/registries/${sessionId}`),
+      ),
+
+    logIn: (sessionId: string, body: LoginChoice & { registry: string }) =>
+      call<{ success: boolean }>("log in to the registry", () =>
+        api.post(`/registries/${sessionId}`, body, LONG),
+      ),
+
+    logOut: (sessionId: string, registry: string) =>
+      call<{ success: boolean }>("log out of the registry", () =>
+        api.delete(`/registries/${sessionId}`, { params: { registry } }),
+      ),
+
+    diskUsage: (sessionId: string) =>
+      call<DiskUsage>("read the disk use", () =>
+        api.get(`/disk/${sessionId}`, LONG),
+      ),
+
+    pruneDisk: (sessionId: string, kind: PruneKind, names?: string[]) =>
+      call<{ success: boolean; freed: string; removed: string[] }>(
+        "free disk space",
+        () => api.post(`/disk/${sessionId}/prune`, { kind, names }, LONG),
+      ),
+
+    rollbacks: (sessionId: string) =>
+      call<{ rollbacks: Rollback[] }>("list old images", () =>
+        api.get(`/rollbacks/${sessionId}`),
+      ),
+
+    restoreRollback: (sessionId: string, name: string) =>
+      call<{ success: boolean }>("go back", () =>
+        api.post(`/rollbacks/${sessionId}/${name}/restore`, {}, LONG),
+      ),
+
+    forgetRollback: (sessionId: string, name: string) =>
+      call<{ success: boolean }>("drop the old image", () =>
+        api.delete(`/rollbacks/${sessionId}/${name}`),
       ),
 
     listImages: (sessionId: string) =>
@@ -222,10 +324,11 @@ function createDockerApi(api: PluginApiClient) {
         subnet?: string;
         force?: boolean;
         all?: boolean;
+        login?: LoginChoice;
       } = {},
     ) =>
       call<{ success: boolean; message: string }>("run the action", () =>
-        api.post(`/resources/${sessionId}/${action}`, body),
+        api.post(`/resources/${sessionId}/${action}`, body, LONG),
       ),
 
     stacksStatus: () =>

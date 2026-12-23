@@ -8,7 +8,7 @@ import {
   RESTART_POLICIES,
   specProblem,
   type ContainerSpec,
-  type KeyValue,
+  type ImageDefaults,
 } from "../../../types/docker-create.js";
 import { shellQuote } from "../../hosts/scripts/index.js";
 import { getErrorMessage } from "../../utils/error-message.js";
@@ -31,14 +31,7 @@ import { DOCKER_HUB, normalizeRegistry } from "./registry.js";
 import type { DockerSession, DockerSessions } from "./sessions.js";
 import { runScript } from "./stack-io.js";
 
-export interface ImageDefaults {
-  present: boolean;
-  ports: { container: string; protocol: "tcp" | "udp" }[];
-  volumes: string[];
-  env: KeyValue[];
-  command: string;
-  user: string;
-}
+export type { ImageDefaults };
 
 const NOTHING: ImageDefaults = {
   present: false,

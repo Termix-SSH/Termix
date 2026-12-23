@@ -1,4 +1,5 @@
 import React from "react";
+import { toast } from "sonner";
 import { PauseIcon, PlayIcon, SyncIcon, TrashIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
@@ -6,14 +7,74 @@ import { SubPage } from "@/components/sub-page";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { RowMenuButton } from "@/components/row-actions";
 import { ViewTabs } from "@/components/view-tabs";
+import { Pane } from "@/components/pane";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { getErrorMessage } from "@/lib/error-message";
+import { RESTART_POLICIES, type RestartPolicy } from "@/types/docker-create";
 import type { DockerContainer, DockerHost } from "../types";
+import { useDockerApi } from "../docker-api";
+import { RollbackBand, type Rollbacks } from "../rollback";
 import { ConsoleTerminal } from "../components/ConsoleTerminal";
 import { ContainerStats } from "../components/ContainerStats";
 import { LogViewer } from "../components/LogViewer";
 import type { ContainerPageTab } from "./ContainersView";
 import { containerName, useContainerActions } from "./use-container-actions";
 import { ContainerStateBadge } from "./ContainerStateBadge";
+
+/** The restart policy of a container, changed as soon as it is picked. */
+function RestartSelect({
+  sessionId,
+  containerId,
+}: {
+  sessionId: string;
+  containerId: string;
+}) {
+  const { t } = useTranslation();
+  const docker = useDockerApi();
+  const [policy, setPolicy] = React.useState<RestartPolicy | null>(null);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    setPolicy(null);
+    docker
+      .containerDetails(sessionId, containerId)
+      .then((details) => {
+        const name = details.HostConfig?.RestartPolicy?.Name;
+        if (!cancelled) {
+          setPolicy(RESTART_POLICIES.find((value) => value === name) ?? "no");
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [docker, sessionId, containerId]);
+
+  const change = async (next: RestartPolicy) => {
+    const before = policy;
+    setPolicy(next);
+    try {
+      await docker.setRestartPolicy(sessionId, containerId, next);
+      toast.success(t("docker.restartPolicy.changed"));
+    } catch (error) {
+      setPolicy(before);
+      toast.error(getErrorMessage(error, t("docker.restartPolicy.failed")));
+    }
+  };
+
+  if (!policy) return null;
+  return (
+    <ToolbarSelect
+      label={t("docker.restartPolicy.label")}
+      value={policy}
+      onChange={(next) => void change(next as RestartPolicy)}
+      options={RESTART_POLICIES.map((value) => ({
+        value,
+        label: t(`docker.restartPolicy.${value}`),
+      }))}
+    />
+  );
+}
 
 /** One container: its logs, stats and shell, with the actions on top. */
 export function ContainerPage({
@@ -24,7 +85,12 @@ export function ContainerPage({
   onTab,
   onBack,
   onRefresh,
+  rollbacks,
+  canRestartPolicy,
 }: {
+  rollbacks: Rollbacks;
+  /** False where the runtime can't change it, like an old Podman. */
+  canRestartPolicy: boolean;
   sessionId: string;
   container: DockerContainer | undefined;
   host: DockerHost;
@@ -115,44 +181,58 @@ export function ContainerPage({
         </>
       }
       toolbar={
-        isMobile ? (
-          <ToolbarSelect
-            label={t("docker.view")}
-            value={tab}
-            onChange={onTab}
-            options={pages.map((page) => ({
-              value: page.id,
-              label: page.label,
-            }))}
-          />
-        ) : (
-          <ViewTabs label={name} value={tab} onChange={onTab} tabs={pages} />
-        )
+        <>
+          {isMobile ? (
+            <ToolbarSelect
+              label={t("docker.view")}
+              value={tab}
+              onChange={onTab}
+              options={pages.map((page) => ({
+                value: page.id,
+                label: page.label,
+              }))}
+            />
+          ) : (
+            <ViewTabs label={name} value={tab} onChange={onTab} tabs={pages} />
+          )}
+          {canRestartPolicy && (
+            <span className="ml-auto">
+              <RestartSelect sessionId={sessionId} containerId={container.id} />
+            </span>
+          )}
+        </>
       }
     >
-      {tab === "logs" && (
-        <LogViewer
-          sessionId={sessionId}
-          containerId={container.id}
-          containerName={name}
-        />
-      )}
-      {tab === "stats" && (
-        <ContainerStats
-          sessionId={sessionId}
-          containerId={container.id}
-          containerName={name}
-          containerState={container.state}
-        />
-      )}
-      {tab === "console" && (
-        <ConsoleTerminal
-          containerId={container.id}
-          containerName={name}
-          containerState={container.state}
-          hostConfig={host}
-        />
-      )}
+      <RollbackBand name={name} rollbacks={rollbacks} />
+      <Pane
+        // Under the band the content needs its own line.
+        edge={rollbacks.of(name) ? "top" : "none"}
+        className="flex min-h-0 flex-1 flex-col"
+      >
+        {tab === "logs" && (
+          <LogViewer
+            sessionId={sessionId}
+            containerId={container.id}
+            containerName={name}
+          />
+        )}
+        {tab === "stats" && (
+          <ContainerStats
+            sessionId={sessionId}
+            containerId={container.id}
+            containerName={name}
+            containerState={container.state}
+          />
+        )}
+        {tab === "console" && (
+          <ConsoleTerminal
+            containerId={container.id}
+            containerName={name}
+            containerState={container.state}
+            hostConfig={host}
+          />
+        )}
+      </Pane>
     </SubPage>
   );
 }
