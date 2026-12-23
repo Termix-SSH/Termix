@@ -17,6 +17,7 @@ import {
   type HostActionDef,
 } from "@/sidebar/host-contributions";
 import { canEditHost } from "@/hosts/editor/host-permissions";
+import { CustomFieldValue } from "@/hosts/CustomFieldValue";
 import { createPluginApi } from "@/lib/plugin-transport";
 import { invalidateHostsAndStatusCaches } from "@/lib/hosts-request-cache";
 import { sshHostApi } from "@/main-axios";
@@ -181,6 +182,11 @@ export function DetailsCard({
         </span>
       ),
     },
+    ...(host.customFields ?? []).map((field) => ({
+      key: `field:${field.name}`,
+      label: field.name,
+      value: field.value && <CustomFieldValue value={field.value} />,
+    })),
   ].filter((fact) => fact.value);
   return (
     <Card

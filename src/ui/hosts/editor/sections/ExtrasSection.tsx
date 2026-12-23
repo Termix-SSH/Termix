@@ -13,6 +13,7 @@ import { useDesktopLinked } from "@/lib/linked-server";
 import type { Host } from "@/types/ui-types";
 import type { HostFormState } from "../use-host-form";
 import { ConnectFactorSwitch } from "../connect-factor";
+import { CustomFieldsRow } from "./CustomFieldsRow";
 import { Choice, DefaultLabel, SwitchField, TagEditor } from "../fields";
 
 function TagsField({ state, hosts }: { state: HostFormState; hosts: Host[] }) {
@@ -209,6 +210,7 @@ export function ExtrasSection({
           />
         </FormRow>
         <TagsField state={state} hosts={hosts} />
+        <CustomFieldsRow state={state} />
         <IconField state={state} />
         <SwitchField
           label={t("hostEditor.pinToTop")}

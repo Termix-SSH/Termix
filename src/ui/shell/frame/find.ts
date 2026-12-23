@@ -71,7 +71,14 @@ const SECTION_LIMIT = 6;
 export function hostMatches(host: Host, query: string): boolean {
   const needle = query.trim().toLowerCase();
   if (!needle) return true;
-  return [host.name, host.ip, host.username, host.folder, ...(host.tags ?? [])]
+  return [
+    host.name,
+    host.ip,
+    host.username,
+    host.folder,
+    ...(host.tags ?? []),
+    ...(host.customFields ?? []).map((field) => field.value),
+  ]
     .filter(Boolean)
     .some((text) => String(text).toLowerCase().includes(needle));
 }

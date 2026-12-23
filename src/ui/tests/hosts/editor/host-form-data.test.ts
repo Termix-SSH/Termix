@@ -1,3 +1,4 @@
+import { validateHostForm } from "../../../hosts/editor/host-validation";
 import { describe, it, expect } from "vitest";
 import { registerHostProtocol } from "@/plugin-host/testing-host";
 import {
@@ -559,5 +560,38 @@ describe("applyHostDraft", () => {
   it("leaves the form alone without a draft", () => {
     const form = createHostEditorForm(null);
     expect(applyHostDraft(form, undefined)).toBe(form);
+  });
+});
+
+describe("custom fields", () => {
+  const fields = [
+    { name: "rack", value: "A2" },
+    { name: "", value: "" },
+  ];
+
+  it("saves the filled rows and drops empty ones", () => {
+    const form = { ...createHostEditorForm(null), customFields: fields };
+    expect(buildHostEditorPayload(form, sshOnly).customFields).toEqual([
+      { name: "rack", value: "A2" },
+    ]);
+  });
+
+  it("says what is wrong with them", () => {
+    const form = { ...createHostEditorForm(null), ip: "10.0.0.1" };
+    expect(
+      validateHostForm({ ...form, customFields: fields }, sshOnly),
+    ).toEqual({});
+    expect(
+      validateHostForm(
+        {
+          ...form,
+          customFields: [
+            { name: "Rack", value: "1" },
+            { name: "rack", value: "2" },
+          ],
+        },
+        sshOnly,
+      ).customFields,
+    ).toBe("hostEditor.customFieldsProblem.duplicate");
   });
 });

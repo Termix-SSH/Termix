@@ -1,6 +1,7 @@
 import { type Host } from "@/types/ui-types";
 import { type HostProtocolAuthInput, type SSHHostData } from "@/types";
 import { type DefaultOverrides } from "@/types/host-defaults";
+import { type CustomField } from "@/types/custom-fields";
 import {
   listHostProtocols,
   protocolPort,
@@ -143,6 +144,7 @@ export function createHostEditorForm(host: Host | null) {
     parentHostId: host?.parentHostId ?? "",
     tags: host?.tags ?? ([] as string[]),
     tagInput: "",
+    customFields: host?.customFields ?? ([] as CustomField[]),
     notes: host?.notes ?? "",
     icon: host?.icon ?? "",
     pin: host?.pin ?? false,
@@ -229,6 +231,11 @@ export function omitOwnerSshAuthFromSharedEdit(
   } as SSHHostData;
 }
 
+/** A row left empty is not a field. */
+export function filledCustomFields(fields: CustomField[]): CustomField[] {
+  return fields.filter((field) => field.name.trim() || field.value.trim());
+}
+
 export function buildHostEditorPayload(
   form: HostEditorForm,
   protocols: HostProtocols,
@@ -280,6 +287,7 @@ export function buildHostEditorPayload(
       usesCredential && form.credentialId ? Number(form.credentialId) : null,
     overrideCredentialUsername: form.overrideCredentialUsername,
     notes: form.notes,
+    customFields: filledCustomFields(form.customFields),
     icon: form.icon || null,
     useSocks5: form.useSocks5,
     socks5Host:

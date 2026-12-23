@@ -11034,7 +11034,19 @@
     "moreSettings": "Advanced settings",
     "warpgate": "Warpgate bastion",
     "warpgateHint": "Sends the saved password to Warpgate for you, so only its browser approval is left.",
-    "secretManager": "Secret manager"
+    "secretManager": "Secret manager",
+    "customFields": "Custom fields",
+    "customFieldsHint": "Such as rack or owner. Search finds them, and snippets use them as {{example}}",
+    "addCustomField": "Add field",
+    "customFieldName": "Name",
+    "customFieldValue": "Value",
+    "customFieldsProblem": {
+      "list": "Custom fields are not in the right shape",
+      "count": "A host can have up to 30 custom fields",
+      "name": "Every field needs a name of up to 64 characters without { or }",
+      "duplicate": "Two fields have the same name",
+      "value": "A value can have up to 1024 characters on one line"
+    }
   },
   "sharing": {
     "deviceLogin": {

@@ -9,7 +9,10 @@ export function hostMatchesQuery(host: Host, query: string) {
     host.name.toLowerCase().includes(query) ||
     host.ip.toLowerCase().includes(query) ||
     host.username.toLowerCase().includes(query) ||
-    host.tags?.some((t) => t.toLowerCase().includes(query))
+    host.tags?.some((t) => t.toLowerCase().includes(query)) ||
+    !!host.customFields?.some((field) =>
+      field.value.toLowerCase().includes(query),
+    )
   );
 }
 

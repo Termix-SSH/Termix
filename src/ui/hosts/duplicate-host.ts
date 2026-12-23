@@ -17,6 +17,7 @@ export async function duplicateHost(
       folder: host.folder,
       parentHostId: host.parentHostId ? Number(host.parentHostId) : null,
       tags: host.tags ?? [],
+      customFields: host.customFields ?? [],
       pin: host.pin ?? false,
       notes: host.notes,
       // Key material is never sent to the frontend, so a cloned key-auth

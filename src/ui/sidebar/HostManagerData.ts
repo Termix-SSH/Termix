@@ -71,6 +71,7 @@ export function sshHostToHost(h: SSHHostWithStatus): Host {
     keyType: h.keyType,
     credentialId: h.credentialId != null ? String(h.credentialId) : undefined,
     notes: h.notes,
+    customFields: h.customFields ?? [],
     icon: h.icon,
     pin: h.pin ?? false,
     sortOrder: h.sortOrder ?? null,

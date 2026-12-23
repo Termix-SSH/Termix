@@ -1,10 +1,15 @@
 import { hasPageErrors } from "@/features/web-endpoint/pages";
 import { isIpv4, normalizeMac } from "../../../types/wake-on-lan/host-settings";
-import type { HostEditorForm, HostProtocols } from "./host-form-data";
+import { checkCustomFields } from "../../../types/custom-fields";
+import {
+  filledCustomFields,
+  type HostEditorForm,
+  type HostProtocols,
+} from "./host-form-data";
 
 /** Field keys mapped to an i18n key saying what is wrong. */
 export type HostFormErrors = Partial<
-  Record<"ip" | "sshPort" | "webPages" | "wake", string>
+  Record<"ip" | "sshPort" | "webPages" | "wake" | "customFields", string>
 >;
 
 function validPort(port: unknown): boolean {
@@ -33,7 +38,7 @@ export function wakeErrors(values: unknown): {
 /** What has to be fixed before a host can be saved. */
 export function validateHostForm(
   form: Pick<HostEditorForm, "ip" | "sshPort"> &
-    Partial<Pick<HostEditorForm, "pluginSettings">>,
+    Partial<Pick<HostEditorForm, "pluginSettings" | "customFields">>,
   protocols: Pick<HostProtocols, "enableSsh">,
 ): HostFormErrors {
   const errors: HostFormErrors = {};
@@ -47,5 +52,10 @@ export function validateHostForm(
   const wake = wakeErrors(form.pluginSettings?.["wake-on-lan"]);
   const wrong = wake.macAddress ?? wake.broadcastAddress;
   if (wrong) errors.wake = wrong;
+  const custom = checkCustomFields(
+    filledCustomFields(form.customFields ?? []),
+  );
+  if ("problem" in custom)
+    errors.customFields = `hostEditor.customFieldsProblem.${custom.problem}`;
   return errors;
 }

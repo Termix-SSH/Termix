@@ -16,6 +16,8 @@ import { Meter } from "@/components/meter";
 import { useHostStats } from "./host-stats";
 import {
   address,
+  customFieldNames,
+  fieldValue,
   filterHosts,
   keyOf,
   lastSeen,
@@ -46,6 +48,7 @@ import {
 import { HostLeadingIcon } from "@/sidebar/HostLeadingIcon";
 import { HostItem } from "@/sidebar/tree/HostItem/HostItem";
 import { duplicateHost } from "./duplicate-host";
+import { CustomFieldValue } from "./CustomFieldValue";
 import { ActionSlot, ComponentSlot } from "@/shell/ActionSlot";
 import { useShellController } from "@/shell/controller/ShellControllerProvider";
 import { bulkUpdateSSHHosts, deleteSSHHost } from "@/main-axios";
@@ -174,6 +177,24 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
           .filter(Boolean),
       ),
   );
+  // Custom field columns are picked one by one and start off.
+  const [fields, setFields] = useState<string[]>(() => {
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem("termix.hosts.fields") ?? "[]",
+      );
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
+  const fieldNames = useMemo(() => customFieldNames(hosts.list), [hosts.list]);
+  const showField = (key: string, on: boolean) => {
+    const next = [...fields.filter((item) => item !== key)];
+    if (on) next.push(key);
+    setFields(next);
+    localStorage.setItem("termix.hosts.fields", JSON.stringify(next));
+  };
   const [visible, setVisible] = useState(new Set<string>());
   const report = useCallback(
     (rows: Host[]) =>
@@ -321,6 +342,17 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
       cell: (h) => isVisible && visible.has(h.id) && <RowStatsSlot host={h} />,
     },
   ];
+  const fieldColumns: TableColumn<Host>[] = fieldNames
+    .filter((name) => fields.includes(name.toLowerCase()))
+    .map((name) => ({
+      id: `field:${name.toLowerCase()}`,
+      header: name,
+      width: 120,
+      sortValue: (host: Host) => fieldValue(host, name),
+      cell: (host: Host) => (
+        <CustomFieldValue value={fieldValue(host, name)} />
+      ),
+    }));
   const addHost = () => requestManage({ kind: "host", hostId: null });
   const sources = useSourcesRequest();
   const folders = [
@@ -505,6 +537,17 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
                     {c.header}
                   </DropdownMenuCheckboxItem>
                 ))}
+              {!mobile && fieldNames.length > 0 && <DropdownMenuSeparator />}
+              {!mobile &&
+                fieldNames.map((name) => (
+                  <DropdownMenuCheckboxItem
+                    key={`field:${name}`}
+                    checked={fields.includes(name.toLowerCase())}
+                    onCheckedChange={(on) => showField(name.toLowerCase(), on)}
+                  >
+                    {name}
+                  </DropdownMenuCheckboxItem>
+                ))}
             </DropdownMenuContent>
           </DropdownMenu>
         </>
@@ -547,7 +590,7 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
         columns={
           mobile
             ? columns.slice(0, 1)
-            : columns.filter((c) => !hidden.has(c.id))
+            : [...columns.filter((c) => !hidden.has(c.id)), ...fieldColumns]
         }
         rows={rows}
         rowKey={keyOf}
