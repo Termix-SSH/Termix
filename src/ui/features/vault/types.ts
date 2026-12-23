@@ -27,9 +27,3 @@ export const PROFILES_CHANGED_EVENT = "termix:certificate-profiles-changed";
 
 /** The Credentials sub page's slot contribution. */
 export const PROFILES_PAGE_ID = "vault.profiles";
-
-export function errorMessage(error: unknown, fallback: string): string {
-  const data = (error as { response?: { data?: { error?: unknown } } })
-    ?.response?.data;
-  return typeof data?.error === "string" ? data.error : fallback;
-}

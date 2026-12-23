@@ -1,9 +1,8 @@
+import { wait } from "@/lib/wait";
 import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 import type { AlertItem } from "../../../types/alerts/types.js";
 import type { UserEventsClient } from "@/lib/user-events";
-
-export { parseServerSentEvents } from "@/lib/user-events";
 
 interface AlertsStoreDeps {
   /** Core's one event stream; the alerts topic rides on it. */
@@ -44,19 +43,6 @@ export function createAlertsStore(deps: AlertsStoreDeps) {
     emit();
     itemListeners.emit(item, isNew);
   };
-
-  const wait = (ms: number, signal: AbortSignal) =>
-    new Promise<void>((resolve) => {
-      const timer = setTimeout(resolve, ms);
-      signal.addEventListener(
-        "abort",
-        () => {
-          clearTimeout(timer);
-          resolve();
-        },
-        { once: true },
-      );
-    });
 
   const poll = async () => {
     try {

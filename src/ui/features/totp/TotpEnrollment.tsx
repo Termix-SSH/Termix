@@ -6,7 +6,7 @@ import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { copyToClipboard } from "@/lib/clipboard";
 import { usePluginApi, useTranslation } from "@/app-api";
-import { apiErrorMessage } from "./totp-input";
+import { apiErrorMessage } from "@/lib/error-message";
 
 import { kit } from "@/components/kit-looks";
 type Step = "idle" | "setup" | "verify" | "backup";

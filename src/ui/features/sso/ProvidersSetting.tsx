@@ -25,10 +25,10 @@ import { CopyLine } from "./CopyLine";
 import { SsoProviderForm } from "./SsoProviderForm";
 import {
   createSsoApi,
-  errorMessage,
   type SsoProvider,
   type SsoProviderType,
 } from "./sso-api";
+import { anyErrorMessage } from "@/lib/error-message";
 
 const TYPE_LABELS: Record<SsoProviderType | DirectoryKind, string> = {
   oidc: "OIDC",
@@ -181,7 +181,7 @@ export function ProvidersSetting({
 
   const load = useCallback(async () => {
     const failed = (error: unknown) =>
-      toast.error(errorMessage(error, t("providers.loadFailed")));
+      toast.error(anyErrorMessage(error, t("providers.loadFailed")));
     // One of the two failing leaves the other usable.
     const found = ldapApi.list().catch((error) => {
       failed(error);
@@ -209,7 +209,7 @@ export function ProvidersSetting({
       await run();
       await load();
     } catch (error) {
-      toast.error(errorMessage(error, t(failKey)));
+      toast.error(anyErrorMessage(error, t(failKey)));
     }
   }
 
@@ -242,7 +242,7 @@ export function ProvidersSetting({
       if (result.ok) toast.success(message);
       else toast.error(message);
     } catch (error) {
-      toast.error(errorMessage(error, t("providers.testFailed")));
+      toast.error(anyErrorMessage(error, t("providers.testFailed")));
     }
   }
 

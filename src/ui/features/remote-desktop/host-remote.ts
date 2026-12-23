@@ -205,12 +205,3 @@ const QUICK_CONNECT_ID_PREFIX = "quick-connect-";
 export function isQuickConnectHost(host: { id?: unknown } | null | undefined) {
   return String(host?.id ?? "").startsWith(QUICK_CONNECT_ID_PREFIX);
 }
-
-export function errorMessage(error: unknown, fallback = "Unknown error") {
-  const data = (error as { response?: { data?: { error?: unknown } } })
-    ?.response?.data?.error;
-  if (typeof data === "string" && data) return data;
-  if (error instanceof Error && error.message) return error.message;
-  if (typeof error === "string" && error) return error;
-  return fallback;
-}

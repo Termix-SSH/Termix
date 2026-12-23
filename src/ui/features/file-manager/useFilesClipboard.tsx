@@ -17,7 +17,7 @@ import {
 import { waitForDeletes } from "./file-manager-utils.ts";
 import { type SidebarItem } from "./FileManagerSidebar.tsx";
 import type { FileItem } from "./host-types";
-import { getErrorMessage } from "./lib/error-message";
+import { getErrorMessage } from "@/lib/error-message";
 import { waitForTransfer } from "./lib/file-jobs";
 import type { useFilesConflicts } from "./useFilesConflicts";
 import type { useFilesDirectory } from "./useFilesDirectory";

@@ -13,7 +13,7 @@ import {
 import { hasSnippetInputs } from "../../../types/snippets/variables.js";
 import { askForInputs, shouldConfirmExecution } from "./prompt-store";
 import { createSnippetsApi } from "./snippets-api";
-import { errorMessage } from "./types";
+import { apiErrorMessage } from "@/lib/error-message";
 
 interface ToolbarHost {
   id?: number | string;
@@ -91,7 +91,7 @@ export function QuickActionButtons(props: Record<string, unknown>) {
       job.fail();
       toast.error(t("quickActions.error", { name: action.name }), {
         id: toastId,
-        description: errorMessage(error, t("executionFailed")),
+        description: apiErrorMessage(error, t("executionFailed")),
         duration: 5000,
       });
     } finally {

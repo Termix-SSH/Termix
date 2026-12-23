@@ -13,7 +13,7 @@ import {
 } from "../../lib/terminal-local-echo";
 import { createFlowAcker } from "../flow-ack";
 import type { TerminalHostConfig } from "../terminal-types";
-import { getErrorMessage } from "../terminal-helpers";
+import { getErrorMessage } from "@/lib/error-message";
 import {
   asksForUsername,
   recentUsernames as readRecentUsernames,

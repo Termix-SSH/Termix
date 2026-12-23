@@ -28,7 +28,8 @@ import { LoginHistory } from "../LoginHistory";
 import { AccessReview } from "./AccessReview";
 import { UserAccount } from "./UserAccount";
 import { UserData } from "./UserData";
-import { apiErrorMessage, type AdminUser } from "./shared";
+import { type AdminUser } from "./shared";
+import { apiErrorMessage } from "@/lib/error-message";
 
 type Session = Awaited<ReturnType<typeof getSessions>>["sessions"][number];
 

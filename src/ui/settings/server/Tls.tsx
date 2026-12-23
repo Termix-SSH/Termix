@@ -16,6 +16,7 @@ import {
 } from "@/api/tls-api";
 import { Muted, SettingRow } from "../parts";
 import { AutoCertificate } from "./AutoCertificate";
+import { apiErrorMessage } from "@/lib/error-message";
 
 type CertState = "none" | "valid" | "expiring" | "expired";
 
@@ -50,13 +51,6 @@ const STATE_LABEL: Record<CertState, string> = {
   expired: "admin.sslCertStatusExpired",
 };
 
-function errorText(error: unknown, fallback: string): string {
-  return (
-    (error as { response?: { data?: { error?: string } } }).response?.data
-      ?.error || fallback
-  );
-}
-
 /** Paste a certificate and key made somewhere else. */
 function UploadCertificate({
   renewing,
@@ -87,7 +81,7 @@ function UploadCertificate({
       if (answer.reloadMessage) toast.info(answer.reloadMessage);
       await onDone();
     } catch (error) {
-      toast.error(errorText(error, t("admin.sslManualUploadFailed")));
+      toast.error(apiErrorMessage(error, t("admin.sslManualUploadFailed")));
     } finally {
       setBusy(false);
     }

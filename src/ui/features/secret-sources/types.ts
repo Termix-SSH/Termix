@@ -311,8 +311,3 @@ type ApiError = {
 
 export const errorData = (error: unknown) =>
   (error as ApiError)?.response?.data ?? {};
-
-export function errorMessage(error: unknown, fallback: string): string {
-  const message = errorData(error).error;
-  return typeof message === "string" ? message : fallback;
-}

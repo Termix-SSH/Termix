@@ -10,7 +10,8 @@ import {
 import { SnippetVariablesDialog } from "./SnippetVariablesDialog";
 import { createSnippetsApi } from "./snippets-api";
 import { MissingSecretsError, secretValuesFor } from "./secret-values";
-import { errorMessage, type Snippet } from "./types";
+import { type Snippet } from "./types";
+import { apiErrorMessage } from "@/lib/error-message";
 
 export interface TargetHost {
   id: number;
@@ -219,7 +220,9 @@ export function useSnippetRunner(confirmExecution = false) {
             inputs,
           )
           .then((started) => onStarted?.(started.runId))
-          .catch((err) => toast.error(errorMessage(err, t("executionFailed"))));
+          .catch((err) =>
+            toast.error(apiErrorMessage(err, t("executionFailed"))),
+          );
       };
 
       const runWithInputs = (inputValues: Record<string, string>) =>

@@ -13,7 +13,8 @@ import { LoadingState } from "@/components/loading-state";
 import { copyToClipboard } from "@/lib/clipboard";
 import { readSnippetSettings } from "./settings";
 import { createSnippetsApi } from "./snippets-api";
-import { errorMessage, parseHostFilter, type Snippet } from "./types";
+import { parseHostFilter, type Snippet } from "./types";
+import { apiErrorMessage } from "@/lib/error-message";
 import { useSnippetRunner, type TargetHost } from "./use-snippet-runner";
 
 /**
@@ -36,7 +37,7 @@ export function SnippetsCard({ isVisible, shell }: DashboardCardProps) {
       setSnippets(await client.list());
       setFailed("");
     } catch (e) {
-      setFailed(errorMessage(e, t("loadFailed")));
+      setFailed(apiErrorMessage(e, t("loadFailed")));
     }
   }, [client, t]);
 

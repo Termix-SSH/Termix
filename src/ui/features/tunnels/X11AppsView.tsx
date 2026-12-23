@@ -12,13 +12,8 @@ import { SectionCard } from "@/components/section-card";
 import { Select } from "@/components/select";
 import { StatusBadge } from "@/components/status";
 import { InlineView } from "@/components/surface/surface-scope";
-import {
-  apiErrorMessage,
-  listX11Apps,
-  startX11App,
-  stopX11App,
-  type X11App,
-} from "./api";
+import { listX11Apps, startX11App, stopX11App, type X11App } from "./api";
+import { apiErrorMessage } from "@/lib/error-message";
 
 const POLL_MS = 5000;
 const NO_HOST = "none";

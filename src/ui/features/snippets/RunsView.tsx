@@ -14,7 +14,7 @@ import type {
   SnippetRun,
   SnippetsApi,
 } from "./snippets-api";
-import { errorMessage } from "./types";
+import { apiErrorMessage } from "@/lib/error-message";
 
 const POLL_MS = 2000;
 
@@ -59,7 +59,7 @@ export function RunsView({
       setRuns(result.runs ?? []);
       setError("");
     } catch (err) {
-      setError(errorMessage(err, t("loadFailed")));
+      setError(apiErrorMessage(err, t("loadFailed")));
     }
   }, [client, t]);
 

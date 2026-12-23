@@ -6,7 +6,8 @@ import { copyToClipboard } from "@/lib/clipboard";
 import { createSnippetsApi } from "./snippets-api";
 import type { SnippetFormValues } from "./SnippetEditor";
 import type { FolderFormValues } from "./SnippetFolderDialog";
-import { errorMessage, type Snippet, type SnippetFolder } from "./types";
+import { type Snippet, type SnippetFolder } from "./types";
+import { apiErrorMessage } from "@/lib/error-message";
 
 /** Every folder name, from folder rows and from what snippets point at. */
 export function allFolderNames(
@@ -54,7 +55,7 @@ export function useSnippetLibrary(enabled: boolean) {
       setSnippets(Array.isArray(snippetList) ? snippetList : []);
       setFolders(Array.isArray(folderList) ? folderList : []);
     } catch (err) {
-      toast.error(errorMessage(err, t("loadFailed")));
+      toast.error(apiErrorMessage(err, t("loadFailed")));
     } finally {
       setLoading(false);
     }
@@ -98,7 +99,7 @@ export function useSnippetLibrary(enabled: boolean) {
       return id;
     } catch (err) {
       toast.error(
-        errorMessage(err, t(editing ? "updateFailed" : "createFailed")),
+        apiErrorMessage(err, t(editing ? "updateFailed" : "createFailed")),
       );
       return null;
     }
@@ -117,7 +118,7 @@ export function useSnippetLibrary(enabled: boolean) {
       await load();
       return true;
     } catch (err) {
-      toast.error(errorMessage(err, t("deleteFailed")));
+      toast.error(apiErrorMessage(err, t("deleteFailed")));
       return false;
     }
   }
@@ -127,7 +128,7 @@ export function useSnippetLibrary(enabled: boolean) {
       await client.update(snippet.id, { folder });
       await load();
     } catch (err) {
-      toast.error(errorMessage(err, t("updateFailed")));
+      toast.error(apiErrorMessage(err, t("updateFailed")));
     }
   }
 
@@ -155,7 +156,7 @@ export function useSnippetLibrary(enabled: boolean) {
         })),
       );
     } catch (err) {
-      toast.error(errorMessage(err, t("reorderFailed")));
+      toast.error(apiErrorMessage(err, t("reorderFailed")));
       await load();
     }
   }
@@ -203,7 +204,7 @@ export function useSnippetLibrary(enabled: boolean) {
       return true;
     } catch (err) {
       toast.error(
-        errorMessage(
+        apiErrorMessage(
           err,
           t(editName === null ? "folderCreateFailed" : "folderEditFailed"),
         ),
@@ -225,7 +226,7 @@ export function useSnippetLibrary(enabled: boolean) {
       await load();
       return true;
     } catch (err) {
-      toast.error(errorMessage(err, t("folderDeleteFailed")));
+      toast.error(apiErrorMessage(err, t("folderDeleteFailed")));
       return false;
     }
   }
@@ -246,7 +247,7 @@ export function useSnippetLibrary(enabled: boolean) {
       URL.revokeObjectURL(url);
       toast.success(t("exportSuccess"));
     } catch (err) {
-      toast.error(errorMessage(err, t("exportFailed")));
+      toast.error(apiErrorMessage(err, t("exportFailed")));
     }
   }
 
@@ -285,7 +286,7 @@ export function useSnippetLibrary(enabled: boolean) {
       );
       await load();
     } catch (err) {
-      toast.error(errorMessage(err, t("importFailed")));
+      toast.error(apiErrorMessage(err, t("importFailed")));
     }
   }
 

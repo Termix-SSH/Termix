@@ -21,7 +21,7 @@ import { StatusBadge } from "@/components/status";
 import { Table, type TableColumn } from "@/components/table";
 import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { getErrorMessage } from "../error-message";
+import { getErrorMessage } from "@/lib/error-message";
 import { useDockerApi } from "../docker-api";
 import type {
   DockerImage,

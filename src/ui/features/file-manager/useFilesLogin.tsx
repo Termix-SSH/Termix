@@ -7,7 +7,7 @@ import {
 } from "./api/ssh-file-operations-api";
 import type { SSHConnectionError } from "./file-manager-types.ts";
 import { filesSessionId } from "./host-settings";
-import { getErrorMessage } from "./lib/error-message";
+import { getErrorMessage } from "@/lib/error-message";
 import type { useFilesSession } from "./useFilesSession";
 import type { useFilesState } from "./useFilesState";
 

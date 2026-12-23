@@ -9,12 +9,12 @@ import { SectionCard, SectionColumns } from "@/components/section-card";
 import { Select } from "@/components/select";
 import { Switch } from "@/components/switch";
 import {
-  errorMessage,
   PROFILES_CHANGED_EVENT,
   SIGNER_KINDS,
   type CertificateProfile,
   type SignerKind,
 } from "./types";
+import { apiErrorMessage } from "@/lib/error-message";
 
 const ADDRESS_PLACEHOLDER: Record<SignerKind, string> = {
   vault: "https://vault:8200",
@@ -133,7 +133,7 @@ export function ProfileForm({
       window.dispatchEvent(new Event(PROFILES_CHANGED_EVENT));
       onDone();
     } catch (error) {
-      toast.error(errorMessage(error, t("profiles.saveFailed")));
+      toast.error(apiErrorMessage(error, t("profiles.saveFailed")));
     } finally {
       setSaving(false);
     }

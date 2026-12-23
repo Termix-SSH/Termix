@@ -4,11 +4,8 @@ import { Button } from "@/components/button";
 import { FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
 import { SecretBrowser } from "./SecretBrowser";
-import {
-  errorMessage,
-  type ReferenceTestResult,
-  type SecretSource,
-} from "./types";
+import { type ReferenceTestResult, type SecretSource } from "./types";
+import { apiErrorMessage } from "@/lib/error-message";
 
 /** One login field that holds a reference: typed, pasted or picked. */
 export function SecretReferenceField({
@@ -49,7 +46,7 @@ export function SecretReferenceField({
       setResult({
         ok: false,
         status: "connection",
-        error: errorMessage(error, t("testFailed")),
+        error: apiErrorMessage(error, t("testFailed")),
         reference: value,
       });
     } finally {

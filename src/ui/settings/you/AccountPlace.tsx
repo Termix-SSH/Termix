@@ -46,12 +46,7 @@ import {
 import { getLoginRules } from "@/api/login-security-api";
 import { PlaceFields } from "../PlaceFields";
 import { useSettings } from "../context";
-
-type ApiErrorLike = { response?: { data?: { error?: string } } };
-
-function serverError(error: unknown, fallback: string): string {
-  return (error as ApiErrorLike).response?.data?.error || fallback;
-}
+import { apiErrorMessage } from "@/lib/error-message";
 
 /** Which setting a sign in method's own screen is, by the feature that adds it. */
 const ENROLLMENT_SETTING: Record<string, string> = {
@@ -103,7 +98,9 @@ function Profile({ info }: { info: UserInfo }) {
       setPassword("");
       toast.success(t("settings.account.profileSaved"));
     } catch (error) {
-      toast.error(serverError(error, t("settings.account.profileSaveFailed")));
+      toast.error(
+        apiErrorMessage(error, t("settings.account.profileSaveFailed")),
+      );
     } finally {
       setSaving(false);
     }
@@ -210,7 +207,7 @@ function Password() {
     } catch (failure) {
       setError(
         refusedPasswordText(failure, t) ??
-          serverError(failure, t("settings.account.passwordFailed")),
+          apiErrorMessage(failure, t("settings.account.passwordFailed")),
       );
     } finally {
       setSaving(false);
@@ -412,7 +409,7 @@ function DeleteAccount() {
       await logoutUser().catch(() => {});
       window.location.reload();
     } catch (failure) {
-      setError(serverError(failure, t("settings.account.deleteFailed")));
+      setError(apiErrorMessage(failure, t("settings.account.deleteFailed")));
       setBusy(false);
     }
   };

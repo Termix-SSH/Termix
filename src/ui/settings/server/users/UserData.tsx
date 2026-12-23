@@ -24,7 +24,8 @@ import { mapCredentials, sshHostToHost } from "@/sidebar/HostManagerData";
 import { CredentialForm } from "@/credential/CredentialForm";
 import { HostEditView } from "@/hosts/editor/HostEditView";
 import { Muted } from "../../parts";
-import { apiErrorMessage, type AdminUser } from "./shared";
+import { type AdminUser } from "./shared";
+import { apiErrorMessage } from "@/lib/error-message";
 
 type Editor =
   | { kind: "host"; host: Host | null }

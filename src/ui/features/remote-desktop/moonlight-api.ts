@@ -7,7 +7,8 @@ import { pluginHttpUrl } from "@/lib/plugin-transport";
 import { resolveRemoteHostId } from "@/lib/remote-server-api";
 import { remoteServerUrl as linkedServerUrl } from "@/plugin-host/desktop";
 import { apiError, guacamoleApi } from "./guacamole-api";
-import { errorMessage, PLUGIN_ID } from "./host-remote";
+import { PLUGIN_ID } from "./host-remote";
+import { anyErrorMessage } from "@/lib/error-message";
 
 export interface MoonlightStatus {
   configured: boolean;
@@ -51,7 +52,7 @@ export function moonlightErrorText(
 ): string {
   const { code } = (error ?? {}) as { code?: string };
   const key = code ? ERROR_KEYS[code] : undefined;
-  return key ? t(key) : errorMessage(error);
+  return key ? t(key) : anyErrorMessage(error);
 }
 
 /** On the desktop, Moonlight Web is set up on the linked server when there is one. */

@@ -7,12 +7,12 @@ import type {
 } from "../../../types/tunnels/types";
 import { clientTunnelName } from "../../../types/tunnels/tunnel-naming";
 import {
-  apiErrorMessage,
   createC2STunnelPreset,
   deleteC2STunnelPreset,
   getC2STunnelPresets,
   updateC2STunnelPreset,
 } from "./api";
+import { apiErrorMessage } from "@/lib/error-message";
 import {
   normalizeClientTunnel,
   stripClientTunnelDiagnostics,

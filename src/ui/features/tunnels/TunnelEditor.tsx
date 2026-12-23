@@ -12,7 +12,7 @@ import type {
   TunnelConnection,
   TunnelMode,
 } from "../../../types/tunnels/types";
-import { apiErrorMessage } from "./api";
+import { apiErrorMessage } from "@/lib/error-message";
 import {
   draftFrom,
   draftProblem,

@@ -9,7 +9,7 @@ import {
 } from "../terminal-image-upload";
 import { createTerminalImageDropHandlers } from "../terminal-image-drop";
 import { TERMINAL_UPLOAD_MAX_BYTES } from "../../../../../types/ssh-terminal/terminal-upload";
-import { getErrorMessage } from "../terminal-helpers";
+import { getErrorMessage } from "@/lib/error-message";
 
 type ApiError = {
   response?: { data?: { error?: string; message?: string; code?: string } };

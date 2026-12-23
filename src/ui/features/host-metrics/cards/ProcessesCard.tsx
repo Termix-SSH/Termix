@@ -1,3 +1,4 @@
+import { serverMessage } from "@/lib/error-message";
 import { useCardSettings } from "../card-settings";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -28,12 +29,6 @@ const SIGNALS = ["TERM", "KILL", "HUP", "INT", "STOP", "CONT"] as const;
 type Signal = (typeof SIGNALS)[number];
 const DEFAULT_SORT: TableSort = { column: "cpu", direction: "desc" };
 
-function errorText(error: unknown): string | undefined {
-  const data = (error as { response?: { data?: { error?: unknown } } })
-    ?.response?.data;
-  return typeof data?.error === "string" ? data.error : undefined;
-}
-
 /** Sends a signal to a process after the user says yes. */
 function useProcessSignal(hostId: number | null) {
   const { t } = useTranslation();
@@ -63,7 +58,7 @@ function useProcessSignal(hostId: number | null) {
         });
     } catch (error) {
       toast.error(t("hostMetrics.process.failed", names), {
-        description: errorText(error),
+        description: serverMessage(error),
       });
     }
   };

@@ -10,7 +10,7 @@ import {
 import type { SSHConnectionError } from "./file-manager-types.ts";
 import { canOpenFiles, filesSessionId } from "./host-settings";
 import { needsUsername } from "./lib/ask-username";
-import { getErrorMessage } from "./lib/error-message";
+import { getErrorMessage } from "@/lib/error-message";
 import { asHttpError } from "./lib/http-error";
 import type { useFilesState } from "./useFilesState";
 

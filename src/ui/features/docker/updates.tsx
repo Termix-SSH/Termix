@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
 import { IconButton } from "@/components/button";
 import { UploadIcon } from "@/components/icons";
-import { getErrorMessage } from "./error-message";
+import { getErrorMessage } from "@/lib/error-message";
 import { useDockerApi } from "./docker-api";
 import type { DockerContainer, ImageUpdate } from "./types";
 

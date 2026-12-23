@@ -15,11 +15,11 @@ import { CopyLine } from "./CopyLine";
 import { RequiredLabel } from "./RequiredLabel";
 import {
   createSsoApi,
-  errorMessage,
   type SsoProvider,
   type SsoProviderInput,
   type SsoProviderType,
 } from "./sso-api";
+import { anyErrorMessage } from "@/lib/error-message";
 
 const AUTHORIZATION_URLS: Record<"github" | "google", string> = {
   github: "https://github.com/login/oauth/authorize",
@@ -191,7 +191,7 @@ export function SsoProviderForm({
       setFields((prev) => ({ ...prev, ...read }));
       toast.success(t("providers.readMetadataDone"));
     } catch (error) {
-      toast.error(errorMessage(error, t("providers.readMetadataFailed")));
+      toast.error(anyErrorMessage(error, t("providers.readMetadataFailed")));
     } finally {
       setReading(false);
     }
@@ -231,7 +231,7 @@ export function SsoProviderForm({
       onSaved();
       onClose();
     } catch (error) {
-      toast.error(errorMessage(error, t("providers.saveFailed")));
+      toast.error(anyErrorMessage(error, t("providers.saveFailed")));
       setSaving(false);
     }
   }

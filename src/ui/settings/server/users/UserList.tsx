@@ -14,7 +14,8 @@ import { useConfirm } from "@/components/surface/surface-scope";
 import { adminCreateUser, deleteUser, getUserList } from "@/main-axios";
 import { hasUserAdminApi, type UserStatusFilter } from "../../user-admin-api";
 import { Muted, SettingRow } from "../../parts";
-import { Pager, apiErrorMessage, toAdminUser, type AdminUser } from "./shared";
+import { Pager, toAdminUser, type AdminUser } from "./shared";
+import { apiErrorMessage } from "@/lib/error-message";
 
 const PAGE_SIZE = 25;
 const ALL = "all";

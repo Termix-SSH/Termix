@@ -6,7 +6,7 @@ import { runWithConcurrency, waitForDeletes } from "./file-manager-utils.ts";
 import { useDragAndDrop } from "./hooks/useDragAndDrop.ts";
 import { useLocalTransfers } from "./hooks/useLocalTransfers.ts";
 import type { FileItem } from "./host-types";
-import { getErrorMessage } from "./lib/error-message";
+import { getErrorMessage } from "@/lib/error-message";
 import { startFileJob } from "./lib/file-jobs";
 import { invalidateCachedFileList } from "./lib/file-list-request-cache";
 import { asHttpError } from "./lib/http-error";

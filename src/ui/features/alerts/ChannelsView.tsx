@@ -15,10 +15,7 @@ import type { ChannelSummary } from "../../../types/alerts/types.js";
 import type { AlertsApi } from "./api";
 import { ChannelForm } from "./ChannelForm";
 import { useChannelDraft } from "./use-channel-draft";
-
-function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
+import { getErrorMessage } from "@/lib/error-message";
 
 function ChannelDetail({
   api,
@@ -103,7 +100,7 @@ export function ChannelsView({
       setEmailAvailable(meta.emailAvailable);
       return list;
     } catch (error) {
-      toast.error(errorText(error));
+      toast.error(getErrorMessage(error));
       return [];
     } finally {
       setLoading(false);
@@ -122,7 +119,7 @@ export function ChannelsView({
       await api.testChannel(channel.id);
       toast.success(t("channels.testSent"));
     } catch (error) {
-      toast.error(t("channels.testFailed", { error: errorText(error) }));
+      toast.error(t("channels.testFailed", { error: getErrorMessage(error) }));
     } finally {
       setTesting(null);
     }
@@ -133,7 +130,7 @@ export function ChannelsView({
       await api.updateChannel(channel.id, { enabled: !channel.enabled });
       await load();
     } catch (error) {
-      toast.error(errorText(error));
+      toast.error(getErrorMessage(error));
     }
   };
 
@@ -149,7 +146,7 @@ export function ChannelsView({
       const list = await load();
       setSelected(isMobile ? null : (list[0]?.id ?? null));
     } catch (error) {
-      toast.error(errorText(error));
+      toast.error(getErrorMessage(error));
     }
   };
 

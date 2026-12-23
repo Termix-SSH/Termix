@@ -38,7 +38,8 @@ import { hasUserAdminApi, requireUserAdminApi } from "../../user-admin-api";
 import { NewApiKeyForm } from "../../you/NewApiKeyForm";
 import { Block, Muted } from "../../parts";
 import { LinkedLogin } from "./LinkedLogin";
-import { apiErrorMessage, saveBlob, type AdminUser } from "./shared";
+import { saveBlob, type AdminUser } from "./shared";
+import { apiErrorMessage } from "@/lib/error-message";
 
 interface Props {
   user: AdminUser;

@@ -9,13 +9,13 @@ import { Select } from "@/components/select";
 import { Switch } from "@/components/switch";
 import {
   errorData,
-  errorMessage,
   toPickPath,
   UNLOCK_TAB_ID,
   type PickField,
   type PickItem,
   type SecretSource,
 } from "./types";
+import { apiErrorMessage } from "@/lib/error-message";
 
 type Place = { path: string; name: string };
 
@@ -64,7 +64,7 @@ export function SecretBrowser({
       state: "failed",
       message: data.denied
         ? t(typed ? "picker.denied" : "picker.deniedAll")
-        : errorMessage(error, t("picker.failed")),
+        : apiErrorMessage(error, t("picker.failed")),
     };
   };
 

@@ -1,5 +1,5 @@
 import "@xterm/xterm/css/xterm.css";
-import { getErrorMessage } from "../error-message";
+import { getErrorMessage } from "@/lib/error-message";
 import { Button, IconButton } from "@/components/button";
 import {
   ConnectionLogProvider,

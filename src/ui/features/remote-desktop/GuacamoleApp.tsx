@@ -40,7 +40,6 @@ import {
 } from "@/lib/connection-origin";
 import type { GuacamoleConfig } from "./guacamole-config";
 import {
-  errorMessage,
   PLUGIN_ID,
   hostRemoteOptions,
   type Protocol,
@@ -48,6 +47,7 @@ import {
   rdpDomain,
   type RemoteHostLogin,
 } from "./host-remote";
+import { anyErrorMessage } from "@/lib/error-message";
 import { GuacamoleToolbar } from "./GuacamoleToolbar.tsx";
 import {
   DEFAULT_TOOLBAR_SETTINGS,
@@ -585,7 +585,7 @@ const GuacamoleAppInner = React.forwardRef<
         if (run !== tokenRunRef.current) return;
         const refused = recordingRefusal(err as object);
         const message =
-          refused ?? errorMessage(err, t("remoteDesktop.failedToConnect"));
+          refused ?? anyErrorMessage(err, t("remoteDesktop.failedToConnect"));
         setError(message || t("remoteDesktop.failedToConnect"));
         addLog({ type: "error", stage: "error", message });
         if (refused) return tokenRetryRef.current.reset();

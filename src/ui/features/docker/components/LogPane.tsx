@@ -17,7 +17,7 @@ import { SearchBox } from "@/components/search-box";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { copyToClipboard } from "@/lib/clipboard";
 import { cn } from "@/lib/utils";
-import { getErrorMessage } from "../error-message";
+import { getErrorMessage } from "@/lib/error-message";
 
 const FOLLOW_MS = 3000;
 

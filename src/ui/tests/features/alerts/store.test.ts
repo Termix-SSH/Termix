@@ -1,8 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  createAlertsStore,
-  parseServerSentEvents,
-} from "@/features/alerts/store";
+import { createAlertsStore } from "@/features/alerts/store";
 import { shouldPopUp } from "@/features/alerts/popups";
 import { createUserEventsClient } from "@/lib/user-events";
 import {
@@ -40,18 +37,6 @@ function streaming(chunks: string[]): Response {
     headers: { "Content-Type": "text/event-stream" },
   });
 }
-
-describe("parseServerSentEvents", () => {
-  it("parses whole events and keeps the rest for later", () => {
-    const events: Array<{ event: string; data: string }> = [];
-    const rest = parseServerSentEvents(
-      'event: unread\ndata: {"count":2}\n\n: keepalive\n\nevent: item\ndata: {"id"',
-      (event) => events.push(event),
-    );
-    expect(events).toEqual([{ event: "unread", data: '{"count":2}' }]);
-    expect(rest).toBe('event: item\ndata: {"id"');
-  });
-});
 
 describe("createAlertsStore", () => {
   it("follows the unread count and hands on each alert once as new", async () => {

@@ -5,7 +5,7 @@ import axios from "axios";
 import { fileProtocol } from "../host-settings";
 import type { FileItem, SSHHost } from "../host-types";
 import { usernameFor } from "../lib/ask-username";
-import { getErrorMessage } from "../lib/error-message";
+import { getErrorMessage } from "@/lib/error-message";
 import {
   getCachedFileContent,
   invalidateCachedFileContent,

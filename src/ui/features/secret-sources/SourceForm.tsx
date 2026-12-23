@@ -12,7 +12,6 @@ import { Select } from "@/components/select";
 import { Switch } from "@/components/switch";
 import {
   credentialComplete,
-  errorMessage,
   KIND_SPECS,
   serializeCredential,
   SOURCES_CHANGED_EVENT,
@@ -20,6 +19,7 @@ import {
   type KindField,
   type SecretSource,
 } from "./types";
+import { apiErrorMessage } from "@/lib/error-message";
 
 const MAX_FILE_BYTES = 1024 * 1024;
 
@@ -162,7 +162,7 @@ export function SourceForm({
       window.dispatchEvent(new Event(SOURCES_CHANGED_EVENT));
       onDone();
     } catch (error) {
-      toast.error(errorMessage(error, t("saveFailed")));
+      toast.error(apiErrorMessage(error, t("saveFailed")));
     } finally {
       setSaving(false);
     }

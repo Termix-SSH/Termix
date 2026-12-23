@@ -4,7 +4,8 @@ import { resolveRemoteHostId } from "@/lib/remote-server-api";
 import { type ConnectionOrigin } from "@/lib/connection-origin";
 import { recordingRefusal } from "@/features/session-recording/live";
 import type { GuacamoleConfig } from "./guacamole-config";
-import { errorMessage, type Protocol } from "./host-remote";
+import { type Protocol } from "./host-remote";
+import { anyErrorMessage } from "@/lib/error-message";
 
 let app: Pick<TermixApp, "apiFor"> | null = null;
 
@@ -42,7 +43,7 @@ export interface RemoteApiError extends Error {
 
 export function apiError(error: unknown, action: string): RemoteApiError {
   const wrapped: RemoteApiError = new Error(
-    errorMessage(error, `Failed to ${action}`),
+    anyErrorMessage(error, `Failed to ${action}`),
   );
   const data = (
     error as {

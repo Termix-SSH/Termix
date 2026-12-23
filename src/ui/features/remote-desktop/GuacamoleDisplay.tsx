@@ -23,7 +23,7 @@ const VIEW_ONLY_OPCODE = "termix-view-only";
 const RECORDING_OPCODE = "termix-recording";
 import { watchTunnel, type TunnelWatch } from "./tunnel-watch";
 
-import { errorMessage } from "./host-remote";
+import { anyErrorMessage } from "@/lib/error-message";
 import { guacStateToStage } from "./guacamole-state.ts";
 import {
   createClipboardSync,
@@ -367,7 +367,7 @@ export const GuacamoleDisplay = forwardRef<
           t("errors.remoteServerRequired"),
         );
       } catch (error) {
-        onError?.(errorMessage(error));
+        onError?.(anyErrorMessage(error));
         return null;
       }
     },
@@ -652,11 +652,12 @@ export const GuacamoleDisplay = forwardRef<
 
     client.onerror = (error: Guacamole.Status) => {
       if (!isMountedRef.current || clientRef.current !== client) return;
-      const errorMessage = error.message || t("remoteDesktop.connectionError");
+      const anyErrorMessage =
+        error.message || t("remoteDesktop.connectionError");
       setIsReady(false);
       setHasError(true);
       isConnectingRef.current = false;
-      onError?.(errorMessage);
+      onError?.(anyErrorMessage);
     };
 
     if (protocol === "rdp") {
@@ -729,7 +730,7 @@ export const GuacamoleDisplay = forwardRef<
       if (!isMountedRef.current) return;
       setIsReady(false);
       setHasError(true);
-      onError?.(errorMessage(error, t("remoteDesktop.connectionError")));
+      onError?.(anyErrorMessage(error, t("remoteDesktop.connectionError")));
     }
   }, [
     getWebSocketConnection,

@@ -10,7 +10,8 @@ import {
   linkExternalToPasswordAccount,
   unlinkExternalFromPasswordAccount,
 } from "@/main-axios";
-import { apiErrorMessage, toAdminUser, type AdminUser } from "./shared";
+import { toAdminUser, type AdminUser } from "./shared";
+import { apiErrorMessage } from "@/lib/error-message";
 
 /**
  * Joins a single sign-on account and a password account into one, or takes
