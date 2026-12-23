@@ -84,7 +84,7 @@ export function LoginHistory({ userId }: { userId?: string }) {
               }
             />
             {/* A phone has no room for these in the row. */}
-            <Facts className="flex-wrap gap-y-0 px-2 text-small text-fg-dim md:hidden">
+            <Facts className="px-2 text-small text-fg-dim md:hidden [&>span:first-child]:shrink-0">
               {facts}
             </Facts>
           </div>
