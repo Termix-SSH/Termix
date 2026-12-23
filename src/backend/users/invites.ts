@@ -15,6 +15,7 @@ import {
 } from "../audit/audit-logger.js";
 import { hashPassword, PasswordBusyError } from "../auth/passwords.js";
 import { hashToken } from "../crypto/token-hash.js";
+import { checkNewPassword } from "./password-rules.js";
 import { AuthManager } from "../auth/auth-manager.js";
 import { PermissionManager } from "../rbac/permission-manager.js";
 import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
@@ -233,6 +234,8 @@ export async function acceptInvite(
     if (await users.findByUsername(username)) {
       return { status: 409, body: { error: "Username already exists" } };
     }
+    const problem = await checkNewPassword(password);
+    if (problem) return { status: 400, body: { ...problem } };
     if (!(await invites.claimUse(invite.id))) {
       return {
         status: 404,

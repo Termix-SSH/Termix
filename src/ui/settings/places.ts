@@ -333,10 +333,13 @@ export const PLACES: PlaceDef[] = [
     docs: "adminGeneral",
     entries: entries(
       "login",
-      "registration passwordLogin autoCreate approveNew passwordReset! sessionLength! secondFactorExternal!",
+      "registration passwordLogin autoCreate approveNew minLength! checkBreached! passwordReset! sessionLength! secondFactorExternal!",
       {
         registration: "admin.allowRegistration|admin.allowRegistrationDesc",
         passwordLogin: "admin.allowPasswordLogin|admin.allowPasswordLoginDesc",
+        minLength: "settings.login.minLength|settings.login.minLengthHint",
+        checkBreached:
+          "settings.login.checkBreached|settings.login.checkBreachedHint",
         passwordReset: "admin.allowPasswordReset|admin.allowPasswordResetDesc",
         autoCreate:
           "admin.externalAutoProvision|admin.externalAutoProvisionDesc",

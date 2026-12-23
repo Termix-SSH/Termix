@@ -1,6 +1,7 @@
 import { authApi, handleApiError, type UserInfo } from "@/main-axios";
 import { getConnectedRemoteApi } from "@/lib/remote-server-api";
 export { getPasswordResetAllowed } from "./auth-api";
+import type { PasswordRules } from "./auth-api";
 
 // USER MANAGEMENT
 // ============================================================================
@@ -449,6 +450,17 @@ export async function updatePasswordLoginAllowed(
     return response.data;
   } catch (error) {
     handleApiError(error, "update password login allowed");
+  }
+}
+
+export async function updatePasswordRules(
+  rules: Partial<PasswordRules>,
+): Promise<PasswordRules> {
+  try {
+    const response = await authApi.patch("/users/password-rules", rules);
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "update the password rules");
   }
 }
 

@@ -29,6 +29,7 @@ import {
 } from "../../database/repositories/user-repository.js";
 import { attachmentHeader } from "../../http/content-disposition.js";
 import { isNonEmptyString } from "../current-user.js";
+import { checkNewPassword } from "../password-rules.js";
 import { getUserByPreferredIdentifier } from "../find-user.js";
 
 /** An admin acting on another account: create, reset, factors, export. */
@@ -59,7 +60,7 @@ export function registerUserAdminAccountRoutes(
    *       200:
    *         description: User created successfully.
    *       400:
-   *         description: Username and password are required.
+   *         description: Username or password is missing or breaks a rule.
    *       403:
    *         description: Not authorized.
    *       409:
@@ -98,6 +99,8 @@ export function registerUserAdminAccountRoutes(
       if (existing) {
         return res.status(409).json({ error: "Username already exists" });
       }
+      const problem = await checkNewPassword(password);
+      if (problem) return res.status(400).json(problem);
 
       const password_hash = await hashPassword(password);
       const id = nanoid();
@@ -271,6 +274,9 @@ export function registerUserAdminAccountRoutes(
           error: "This user authenticates through an external provider",
         });
       }
+
+      const problem = await checkNewPassword(newPassword);
+      if (problem) return res.status(400).json(problem);
 
       const { resetUserPassword } =
         await import("./user-password-reset-routes.js");

@@ -2,6 +2,7 @@ import { usePermissions } from "@/hooks/use-permissions";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { refusedPasswordText, usePasswordRules } from "@/auth/password-rules";
 import { Badge } from "@/components/badge";
 import { Button, AddButton } from "@/components/button";
 import { FormRow } from "@/components/form-row";
@@ -178,11 +179,12 @@ function Profile({ user, isAdmin, onChange }: Props) {
 function ResetPassword({ user }: { user: AdminUser }) {
   const { t } = useTranslation();
   const confirm = useConfirm();
+  const { minLength } = usePasswordRules();
   const [password, setPassword] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const reset = async (wipe = false): Promise<void> => {
-    if (password.length < 6) {
-      toast.error(t("admin.createUserPasswordTooShort"));
+    if (password.length < minLength) {
+      toast.error(t("admin.createUserPasswordTooShort", { min: minLength }));
       return;
     }
     setBusy(true);
@@ -206,7 +208,10 @@ function ResetPassword({ user }: { user: AdminUser }) {
         });
         if (ok) return reset(true);
       } else {
-        toast.error(apiErrorMessage(error, t("admin.resetPasswordFailed")));
+        toast.error(
+          refusedPasswordText(error, t) ??
+            apiErrorMessage(error, t("admin.resetPasswordFailed")),
+        );
       }
     } finally {
       setBusy(false);

@@ -8,6 +8,7 @@ import {
   getExternalAutoProvision,
   getPasswordLoginAllowed,
   getPasswordResetAllowed,
+  getPasswordRules,
   getRegistrationAllowed,
   getSecondFactorAfterExternalLogin,
   getSessionTimeout,
@@ -15,6 +16,7 @@ import {
   updateExternalAutoProvision,
   updatePasswordLoginAllowed,
   updatePasswordResetAllowed,
+  updatePasswordRules,
   updateRegistrationAllowed,
   updateSecondFactorAfterExternalLogin,
   updateSessionTimeout,
@@ -117,6 +119,54 @@ function SessionLength() {
   );
 }
 
+const MIN_LENGTH = { min: 8, max: 64 };
+
+function MinLength() {
+  const { t } = useTranslation();
+  const [length, setLength] = React.useState(String(MIN_LENGTH.min));
+  React.useEffect(() => {
+    getPasswordRules()
+      .then((rules) => setLength(String(rules.minLength)))
+      .catch(() => {});
+  }, []);
+  const save = async () => {
+    const value = Number(length);
+    if (
+      !Number.isInteger(value) ||
+      value < MIN_LENGTH.min ||
+      value > MIN_LENGTH.max
+    ) {
+      toast.error(t("settings.login.minLengthRange", MIN_LENGTH));
+      return;
+    }
+    try {
+      await updatePasswordRules({ minLength: value });
+      toast.success(t("settings.account.profileSaved"));
+    } catch {
+      toast.error(t("settings.saveFailed"));
+    }
+  };
+  return (
+    <SettingRow
+      id="login.minLength"
+      label={t("settings.login.minLength")}
+      hint={t("settings.login.minLengthHint")}
+    >
+      <div className="flex items-center gap-2">
+        <Input
+          type="number"
+          {...MIN_LENGTH}
+          value={length}
+          aria-label={t("settings.login.minLength")}
+          onChange={(event) => setLength(event.target.value)}
+          className="w-auto"
+        />
+        <Button onClick={() => void save()}>{t("common.save")}</Button>
+      </div>
+    </SettingRow>
+  );
+}
+
 /** Settings > Login: who can sign in and how. */
 export default function LoginPlace() {
   const { t } = useTranslation();
@@ -161,6 +211,14 @@ export default function LoginPlace() {
           />
         )}
         <Advanced>
+          <MinLength />
+          <ServerSwitch
+            id="login.checkBreached"
+            label={t("settings.login.checkBreached")}
+            hint={t("settings.login.checkBreachedHint")}
+            load={() => getPasswordRules().then((rules) => rules.checkBreached)}
+            save={(on) => updatePasswordRules({ checkBreached: on })}
+          />
           <ServerSwitch
             id="login.passwordReset"
             label={t("admin.allowPasswordReset")}

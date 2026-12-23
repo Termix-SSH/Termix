@@ -10,7 +10,7 @@ import {
   verifyPasswordResetCode,
 } from "@/api/auth-api";
 import { UsernameRow } from "./login-fields";
-import { MIN_PASSWORD } from "./RegisterForm";
+import { usePasswordRules } from "./password-rules";
 
 type Step = "name" | "code" | "password";
 
@@ -32,6 +32,7 @@ export function ResetPassword({
   onBack: () => void;
 }) {
   const { t } = useTranslation();
+  const { minLength } = usePasswordRules();
   const [step, setStep] = useState<Step>("name");
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState("");
@@ -71,7 +72,7 @@ export function ResetPassword({
     }, "errors.failedVerifyCode");
   };
 
-  const short = password.length < MIN_PASSWORD;
+  const short = password.length < minLength;
   const mismatch = password !== confirm;
   const save = (event: FormEvent) => {
     event.preventDefault();
@@ -150,9 +151,9 @@ export function ResetPassword({
       <FormRow
         label={t("auth.newPassword")}
         htmlFor="reset-pass"
-        hint={t("auth.minChars", { min: MIN_PASSWORD })}
+        hint={t("auth.minChars", { min: minLength })}
         error={
-          tried && short ? t("errors.minLength", { min: MIN_PASSWORD }) : null
+          tried && short ? t("errors.minLength", { min: minLength }) : null
         }
       >
         <PasswordInput

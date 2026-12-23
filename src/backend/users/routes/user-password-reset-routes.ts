@@ -14,6 +14,7 @@ import {
   createCurrentSshCredentialUsageRepository,
   createCurrentUserRepository,
 } from "../../database/repositories/factory.js";
+import { checkNewPassword } from "../password-rules.js";
 import { pluginEvents, TOPICS } from "../../plugins/events.js";
 
 interface UserPasswordResetRoutesDeps {
@@ -404,6 +405,9 @@ export function registerUserPasswordResetRoutes(
         return res.status(404).json({ error: "User not found" });
       }
       const userId = user.id;
+
+      const problem = await checkNewPassword(newPassword);
+      if (problem) return res.status(400).json(problem);
 
       const outcome = await resetUserPassword(authManager, {
         userId,

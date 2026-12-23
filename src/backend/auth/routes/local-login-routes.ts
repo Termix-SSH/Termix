@@ -11,6 +11,7 @@ import {
 import { isNonEmptyString } from "../../users/current-user.js";
 import { isRegistrationAllowed } from "../../users/auth-settings.js";
 import { answerIfBusy } from "../passwords.js";
+import { checkNewPassword } from "../../users/password-rules.js";
 import { registerLocalUser } from "../../users/register-user.js";
 import { AuthManager } from "../auth-manager.js";
 import {
@@ -62,7 +63,7 @@ export function registerLocalLoginRoutes(
    *       200:
    *         description: User created successfully.
    *       400:
-   *         description: Username and password are required.
+   *         description: Username or password is missing or breaks a rule.
    *       403:
    *         description: Registration is currently disabled.
    *       409:
@@ -101,6 +102,8 @@ export function registerLocalLoginRoutes(
     }
 
     try {
+      const problem = await checkNewPassword(password);
+      if (problem) return res.status(400).json(problem);
       const created = await registerLocalUser(req, username, password);
       if ("error" in created) {
         return res.status(created.status).json({ error: created.error });

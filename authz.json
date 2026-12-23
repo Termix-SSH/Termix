@@ -1617,6 +1617,13 @@
     "PATCH /users/password-login-allowed": {
       "access": "admin"
     },
+    "GET /users/password-rules": {
+      "access": "public",
+      "note": "Sign-up and reset forms show the rule before anyone is signed in"
+    },
+    "PATCH /users/password-rules": {
+      "access": "admin"
+    },
     "GET /users/password-reset-allowed": {
       "access": "public",
       "destructive": true

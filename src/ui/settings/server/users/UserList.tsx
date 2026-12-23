@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { refusedPasswordText, usePasswordRules } from "@/auth/password-rules";
 import { Badge } from "@/components/badge";
 import { Button, IconButton, AddButton } from "@/components/button";
 import { GearIcon, PersonIcon, SyncIcon, TrashIcon } from "@/components/icons";
@@ -20,6 +21,7 @@ const ALL = "all";
 
 function NewUser({ onDone }: { onDone: (created: boolean) => void }) {
   const { t } = useTranslation();
+  const { minLength } = usePasswordRules();
   const [name, setName] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [busy, setBusy] = React.useState(false);
@@ -28,8 +30,8 @@ function NewUser({ onDone }: { onDone: (created: boolean) => void }) {
       toast.error(t("admin.createUserRequired"));
       return;
     }
-    if (password.length < 6) {
-      toast.error(t("admin.createUserPasswordTooShort"));
+    if (password.length < minLength) {
+      toast.error(t("admin.createUserPasswordTooShort", { min: minLength }));
       return;
     }
     setBusy(true);
@@ -38,7 +40,10 @@ function NewUser({ onDone }: { onDone: (created: boolean) => void }) {
       toast.success(t("admin.createUserSuccess", { username: name.trim() }));
       onDone(true);
     } catch (error) {
-      toast.error(apiErrorMessage(error, t("admin.createUserFailed")));
+      toast.error(
+        refusedPasswordText(error, t) ??
+          apiErrorMessage(error, t("admin.createUserFailed")),
+      );
     } finally {
       setBusy(false);
     }
@@ -63,7 +68,7 @@ function NewUser({ onDone }: { onDone: (created: boolean) => void }) {
         onChange={(event) => setPassword(event.target.value)}
         onKeyDown={enter}
       />
-      <Muted>{t("admin.createUserPasswordHint")}</Muted>
+      <Muted>{t("admin.createUserPasswordHint", { min: minLength })}</Muted>
       <div className="flex items-center gap-2">
         <Button variant="primary" busy={busy} onClick={() => void create()}>
           {t("admin.createUserSubmit")}

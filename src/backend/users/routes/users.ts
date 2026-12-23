@@ -9,6 +9,7 @@ import { registerStepUpRoutes } from "../../auth/routes/step-up-routes.js";
 import { registerBrandingRoutes } from "../../preferences/branding-routes.js";
 import { registerTlsRoutes } from "../../tls/tls-routes.js";
 import { registerUserProfileRoutes } from "./user-profile-routes.js";
+import { registerPasswordRulesRoutes } from "./password-rules-routes.js";
 import { registerUserAuthSettingsRoutes } from "./user-auth-settings-routes.js";
 import {
   registerChangePasswordRoute,
@@ -44,6 +45,7 @@ const requireAdmin = authManager.createAdminMiddleware();
 registerLocalLoginRoutes(router, authenticateJWT);
 registerUserProfileRoutes(router, { authenticateJWT, requireAdmin });
 registerUserAuthSettingsRoutes(router, authenticateJWT);
+registerPasswordRulesRoutes(router, authenticateJWT);
 
 registerUserDeleteAccountRoutes(router, authenticateJWT);
 

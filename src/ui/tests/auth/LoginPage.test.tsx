@@ -26,6 +26,7 @@ const authApi = vi.hoisted(() => ({
   getRegistrationAllowed: vi.fn(),
   getPasswordLoginAllowed: vi.fn(),
   getPasswordResetAllowed: vi.fn(),
+  getPasswordRules: vi.fn(),
   getSetupRequired: vi.fn(),
   initiatePasswordReset: vi.fn(),
   verifyPasswordResetCode: vi.fn(),
@@ -217,6 +218,10 @@ beforeEach(() => {
   authApi.getRegistrationAllowed.mockResolvedValue({ allowed: true });
   authApi.getPasswordLoginAllowed.mockResolvedValue({ allowed: true });
   authApi.getPasswordResetAllowed.mockResolvedValue(true);
+  authApi.getPasswordRules.mockResolvedValue({
+    minLength: 10,
+    checkBreached: false,
+  });
   authApi.getSetupRequired.mockResolvedValue({ setup_required: false });
   authApi.requestDesktopAutoSession.mockResolvedValue({ kind: "declined" });
   authApi.requestTrustedProxyLogin.mockResolvedValue({ enabled: false });
@@ -432,14 +437,14 @@ describe("making accounts", () => {
       target: { value: "root" },
     });
     fireEvent.change(screen.getByLabelText("common.password"), {
-      target: { value: "secret1" },
+      target: { value: "secret-one" },
     });
     fireEvent.change(screen.getByLabelText("common.confirmPassword"), {
-      target: { value: "secret1" },
+      target: { value: "secret-one" },
     });
     fireEvent.click(screen.getByText("auth.firstAdmin.create"));
     await waitFor(() => expect(onLogin).toHaveBeenCalled());
-    expect(authApi.registerUser).toHaveBeenCalledWith("root", "secret1");
+    expect(authApi.registerUser).toHaveBeenCalledWith("root", "secret-one");
     expect(isFirstRunMarked()).toBe(true);
   });
 
@@ -477,17 +482,17 @@ describe("making accounts", () => {
       target: { value: "bob" },
     });
     fireEvent.change(screen.getByLabelText("common.password"), {
-      target: { value: "secret1" },
+      target: { value: "secret-one" },
     });
     fireEvent.change(screen.getByLabelText("common.confirmPassword"), {
-      target: { value: "secret1" },
+      target: { value: "secret-one" },
     });
     fireEvent.click(screen.getByRole("button", { name: "auth.signUp" }));
     await waitFor(() => expect(onLogin).toHaveBeenCalled());
     expect(lifecycle.acceptUserInvite).toHaveBeenCalledWith(
       "inv-1",
       "bob",
-      "secret1",
+      "secret-one",
     );
     expect(authApi.registerUser).not.toHaveBeenCalled();
   });
@@ -518,17 +523,17 @@ describe("forgot password", () => {
     });
     fireEvent.click(screen.getByText("auth.verifyCodeButton"));
     fireEvent.change(await screen.findByLabelText("auth.newPassword"), {
-      target: { value: "secret1" },
+      target: { value: "secret-one" },
     });
     fireEvent.change(screen.getByLabelText("auth.confirmNewPassword"), {
-      target: { value: "secret1" },
+      target: { value: "secret-one" },
     });
     fireEvent.click(screen.getByText("auth.resetPasswordButton"));
     await toasted("messages.passwordResetSuccess");
     expect(authApi.completePasswordReset).toHaveBeenCalledWith(
       "alice",
       "tmp",
-      "secret1",
+      "secret-one",
     );
   });
 

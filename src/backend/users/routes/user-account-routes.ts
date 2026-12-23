@@ -11,6 +11,7 @@ import {
 import { clearStepUp } from "../../auth/step-up.js";
 import { createCurrentUserRepository } from "../../database/repositories/factory.js";
 import { findCurrentUser, isNonEmptyString } from "../current-user.js";
+import { checkNewPassword } from "../password-rules.js";
 import { deleteUserAsAdmin } from "../admin-delete-user.js";
 
 const authManager = AuthManager.getInstance();
@@ -42,7 +43,7 @@ export function registerChangePasswordRoute(
    *       200:
    *         description: Password changed successfully.
    *       400:
-   *         description: Old and new passwords are required.
+   *         description: A password is missing, or the new one breaks a rule.
    *       401:
    *         description: Incorrect current password.
    *       500:
@@ -60,7 +61,7 @@ export function registerChangePasswordRoute(
       return res.status(401).json({ error: "User not authenticated" });
     }
 
-    if (!oldPassword || !newPassword) {
+    if (!isNonEmptyString(oldPassword) || !isNonEmptyString(newPassword)) {
       return res
         .status(400)
         .json({ error: "Old and new passwords are required." });
@@ -71,22 +72,22 @@ export function registerChangePasswordRoute(
       return res.status(404).json({ error: "User not found" });
     }
 
-    let isMatch: boolean;
     let password_hash: string;
     try {
-      isMatch = await verifyPassword(oldPassword, user.passwordHash);
-      password_hash = isMatch ? await hashPassword(newPassword) : "";
+      if (!(await verifyPassword(oldPassword, user.passwordHash))) {
+        authLogger.warn("Password change failed - old password incorrect", {
+          operation: "password_change_failed",
+          userId,
+          reason: "old_password_wrong",
+        });
+        return res.status(401).json({ error: "Incorrect current password" });
+      }
+      const problem = await checkNewPassword(newPassword);
+      if (problem) return res.status(400).json(problem);
+      password_hash = await hashPassword(newPassword);
     } catch (error) {
       if (answerIfBusy(res, error)) return;
       throw error;
-    }
-    if (!isMatch) {
-      authLogger.warn("Password change failed - old password incorrect", {
-        operation: "password_change_failed",
-        userId,
-        reason: "old_password_wrong",
-      });
-      return res.status(401).json({ error: "Incorrect current password" });
     }
 
     const success = await authManager.changeUserPassword(

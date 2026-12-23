@@ -1,3 +1,5 @@
+import { refusedPasswordText } from "./password-rules";
+
 /** An error this page raised itself, with a text ready to show (or none). */
 export class LoginPageError extends Error {}
 
@@ -40,6 +42,8 @@ export function loginErrorText(
   const rawCode = data?.code ?? err.code;
   const code = typeof rawCode === "string" ? rawCode : "";
   if (CODE_KEYS[code]) return t(CODE_KEYS[code]);
+  const refused = refusedPasswordText(error, t);
+  if (refused) return refused;
   if (status === 429) {
     const seconds = Number(data?.remainingTime);
     if (Number.isFinite(seconds) && seconds > 0) {

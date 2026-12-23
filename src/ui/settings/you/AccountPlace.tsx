@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { refusedPasswordText, usePasswordRules } from "@/auth/password-rules";
 import { Button, AddButton } from "@/components/button";
 import { Input } from "@/components/input";
 import { PasswordInput } from "@/components/password-input";
@@ -156,6 +157,7 @@ function Profile({ info }: { info: UserInfo }) {
 function Password() {
   const { t } = useTranslation();
   const { onLogout } = useSettings();
+  const { minLength } = usePasswordRules();
   const [current, setCurrent] = React.useState("");
   const [next, setNext] = React.useState("");
   const [again, setAgain] = React.useState("");
@@ -166,7 +168,8 @@ function Password() {
     if (!current || !next)
       return setError(t("settings.account.passwordFields"));
     if (next !== again) return setError(t("settings.account.passwordMismatch"));
-    if (next.length < 6) return setError(t("settings.account.passwordShort"));
+    if (next.length < minLength)
+      return setError(t("settings.account.passwordShort", { min: minLength }));
     setError(null);
     setSaving(true);
     try {
@@ -177,7 +180,10 @@ function Password() {
       setAgain("");
       onLogout?.();
     } catch (failure) {
-      setError(serverError(failure, t("settings.account.passwordFailed")));
+      setError(
+        refusedPasswordText(failure, t) ??
+          serverError(failure, t("settings.account.passwordFailed")),
+      );
     } finally {
       setSaving(false);
     }
@@ -195,7 +201,10 @@ function Password() {
           onChange={(event) => setCurrent(event.target.value)}
         />
       </SettingRow>
-      <FormRow label={t("settings.account.newPassword")}>
+      <FormRow
+        label={t("settings.account.newPassword")}
+        hint={t("auth.minChars", { min: minLength })}
+      >
         <PasswordInput
           value={next}
           autoComplete="new-password"
