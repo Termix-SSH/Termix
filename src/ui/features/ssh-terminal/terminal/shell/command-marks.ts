@@ -1,4 +1,5 @@
 import type { IDecoration, IMarker, Terminal } from "@xterm/xterm";
+import { kit } from "@/components/kit-looks";
 
 /** xterm moves every marker on every line it drops, so there is an end to it. */
 export const MAX_MARKS = 300;
@@ -28,18 +29,15 @@ interface MarkOptions {
   label: (mark: CommandMark) => string;
 }
 
-const BASE =
-  "tmx-command-mark cursor-pointer after:absolute after:inset-y-1 after:left-1 after:w-1 after:rounded-control";
-
 function look(mark: CommandMark, current: boolean): string {
-  const color = !mark.end
-    ? "after:bg-warn"
+  const fill = !mark.end
+    ? kit.warnFill
     : mark.exit
-      ? "after:bg-error"
+      ? kit.errorFill
       : current
-        ? "after:bg-focus"
-        : "after:bg-fg-dim";
-  return `${BASE} ${color}${current ? " after:w-2" : ""}`;
+        ? kit.focusFill
+        : kit.dimFill;
+  return `absolute inset-y-1 left-1 rounded-control ${current ? "w-2" : "w-1"} ${fill}`;
 }
 
 /** The commands of one terminal: a mark beside each and ways to reach them. */
@@ -245,6 +243,7 @@ export class CommandMarks {
   }
 
   private wire(mark: CommandMark, element: HTMLElement): void {
+    element.classList.add("tmx-command-mark", "cursor-pointer");
     element.style.marginLeft = `${-MARK_GUTTER}px`;
     const tell = (event: MarkEvent) =>
       this.options.onMark(event, mark, element);
@@ -263,11 +262,10 @@ export class CommandMarks {
   private redraw(mark: CommandMark): void {
     const element = mark.decoration?.element;
     if (!element) return;
-    const own = element.className
-      .split(" ")
-      .filter((name) => name.startsWith("xterm"))
-      .join(" ");
-    element.className = `${own} ${look(mark, this.jumpedTo?.mark === mark)}`;
+    const bar =
+      element.firstElementChild ??
+      element.appendChild(document.createElement("span"));
+    bar.className = look(mark, this.jumpedTo?.mark === mark);
     element.setAttribute("role", "img");
     element.setAttribute("aria-label", this.options.label(mark));
   }

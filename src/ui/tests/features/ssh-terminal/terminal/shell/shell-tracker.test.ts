@@ -191,11 +191,11 @@ describe("the mark beside a command", () => {
     const { element, render } = withElement();
     await write(`${A}$ x\r\n${C}`);
     render();
-    expect(element.className).toContain("after:bg-warn");
+    expect(element.innerHTML).toContain("bg-warn");
     expect(element.getAttribute("aria-label")).toBe("label");
     await write(D(1) + A);
     expect(element.className).toContain("xterm-decoration");
-    expect(element.className).toContain("after:bg-error");
+    expect(element.innerHTML).toContain("bg-error");
     for (const type of ["mouseenter", "click", "wheel"]) {
       element.dispatchEvent(new Event(type));
     }
@@ -205,16 +205,16 @@ describe("the mark beside a command", () => {
       "leave",
     ]);
     tracker.marks.jump(-1);
-    expect(element.className).toContain("after:w-2");
+    expect(element.innerHTML).toContain("w-2");
   });
 
   it("is quiet for a command that went well", async () => {
     const { element, render } = withElement();
     await write(A + run("x", "y\r\n"));
     render();
-    expect(element.className).toContain("after:bg-fg-dim");
+    expect(element.innerHTML).toContain("bg-fg-dim");
     tracker.marks.jump(-1);
-    expect(element.className).toContain("after:bg-focus");
+    expect(element.innerHTML).toContain("bg-focus");
   });
 });
 
