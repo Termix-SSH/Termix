@@ -156,11 +156,15 @@ export function createKeyHandler(s: TerminalSession) {
     // xterm swallows every keydown, so app shortcuts go to the shell here.
     if (only(e, { ctrl: true, shift: true }) && GLOBAL_CODES.includes(e.code)) {
       // In a plugin view there is no handler: let the key go up instead.
-      if (globalShortcutHandler.current) {
+      const app = globalShortcutHandler.current;
+      if (app) {
         e.stopPropagation();
-        globalShortcutHandler.current(e);
+        app(e);
       }
-      return false;
+      // Enter only zooms a split pane. With nothing to zoom, a program that
+      // asked for every key gets it.
+      const unused = e.code === "Enter" && !e.defaultPrevented;
+      if (!unused || !s.kitty?.flags()) return false;
     }
     // Only keep the key when core moved to another pane. Otherwise it goes
     // to the shell, where Alt+Arrow jumps a word.

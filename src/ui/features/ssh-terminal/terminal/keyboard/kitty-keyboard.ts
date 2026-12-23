@@ -32,6 +32,21 @@ interface Screen {
 
 const emptyScreen = (): Screen => ({ flags: 0, stack: [] });
 
+/** Tabs, splits, side list, sidebar and fullscreen. */
+const APP_CODES = new Set([
+  "BracketLeft",
+  "BracketRight",
+  "Backslash",
+  "Minus",
+  "KeyE",
+  "KeyF",
+  "KeyL",
+]);
+
+/** Termix keeps its own shortcuts also while a program asks for keys. */
+const isAppShortcut = (e: KeyboardEvent) =>
+  e.ctrlKey && e.shiftKey && !e.altKey && APP_CODES.has(e.code);
+
 /**
  * The kitty keyboard protocol for one terminal: what the program asked for,
  * kept apart for the normal and the alternate screen, and the keys encoded
@@ -127,6 +142,7 @@ export class KittyKeyboard {
     const flags = this.flags();
     // Composition belongs to the input method. Super is the browser's.
     if (!flags || e.isComposing || e.keyCode === 229 || e.metaKey) return false;
+    if (isAppShortcut(e)) return false;
     const context = this.context(e);
     if (
       flags & EVENT_TYPES &&

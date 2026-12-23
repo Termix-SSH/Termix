@@ -119,6 +119,23 @@ describe("keys", () => {
     expect(send).toHaveBeenCalledWith("\x1b[99;5u", "\x03");
   });
 
+  it("leave Termix shortcuts alone", async () => {
+    await write("\x1b[>8u");
+    for (const [key, code] of [
+      ["E", "KeyE"],
+      ["F", "KeyF"],
+      ["}", "BracketRight"],
+      ["|", "Backslash"],
+    ]) {
+      expect(
+        keyboard.handleKeyDown(
+          press({ key, code, ctrlKey: true, shiftKey: true }),
+        ),
+      ).toBe(false);
+    }
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it("leave composition and Super to the browser", async () => {
     await write("\x1b[>1u");
     for (const init of [
