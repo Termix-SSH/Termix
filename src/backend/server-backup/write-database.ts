@@ -11,13 +11,14 @@
 import type Database from "better-sqlite3";
 import type { DatabaseDialect } from "../database/db/dialect.js";
 import { assertSafeDdl } from "./ddl-check.js";
-import { damaged } from "./problem.js";
+import { BackupProblem, damaged } from "./problem.js";
 import { describeSqliteTables, postgresForeignKeys } from "./read-database.js";
 import type { RemoteSession } from "./remote-session.js";
 import type { FeatureSteps } from "./schema-now.js";
 import {
   columnKind,
   convertValue,
+  sameValue,
   type ColumnKind,
   type RowValue,
 } from "./rows.js";
@@ -47,6 +48,18 @@ export interface DatabaseWriter {
   abort(): Promise<void>;
 }
 
+/** What moving a live server needs on top of a restore. */
+export interface WriterOptions {
+  /** The server goes on as it was, so nobody has to sign in again. */
+  keepSessions?: boolean;
+  /** Every row as it is written. */
+  onRow?: (table: string, columns: Column[], row: RowValue[]) => void;
+  /** A value the new column could not hold as it was. */
+  onChanged?: (table: string, column: string) => void;
+  /** Rows that point at a row that is gone. They are kept as they are. */
+  onOrphans?: (table: string) => void;
+}
+
 // These name the steps that ran on the old database, not on this one.
 export const NOT_TRANSLATED = new Set([MIGRATION_LIST, "plugin_migrations"]);
 // So the next start does not make the tables of a feature again.
@@ -55,9 +68,13 @@ const NOTE_STEP =
 const BATCH_ROWS = 200;
 const BATCH_BYTES = 1024 * 1024;
 
-interface Column {
+export interface Column {
   name: string;
   kind: ColumnKind;
+  /** As the database names it. */
+  type?: string;
+  /** Letters a varchar takes, or bytes for a TEXT column on MySQL. */
+  limit?: number | null;
   /** Takes no NULL. */
   required?: boolean;
   /** Is filled in by the database when it is left out. */
@@ -66,6 +83,8 @@ interface Column {
 
 function blank(kind: ColumnKind): RowValue {
   if (kind === "text") return "";
+  if (kind === "time") return "1970-01-01 00:00:00";
+  if (kind === "json") return "null";
   if (kind === "bytes") return Buffer.alloc(0);
   return kind === "boolean" ? false : 0;
 }
@@ -81,6 +100,7 @@ class Fitting {
     private readonly table: BackupTable,
     existing: Column[] | null,
     private readonly dialect: DatabaseDialect,
+    private readonly options: WriterOptions,
   ) {
     const at = new Map(table.columns.map((column, i) => [column.name, i]));
     // A database that came a long way can have a retired column that still
@@ -105,16 +125,33 @@ class Fitting {
     for (const { name, at } of this.dropped) {
       if (row[at] !== null) this.lost.set(name, (this.lost.get(name) ?? 0) + 1);
     }
-    return this.from.map((at, i) => {
+    const fitted = this.from.map((at, i) => {
       if (!this.convert) return row[at];
-      const { kind, required } = this.target[i];
-      const value = at < 0 ? null : convertValue(row[at], kind);
-      if (value === null && required) return blank(kind);
-      // SQLite and MySQL store a zero byte in text, Postgres refuses it.
-      return this.dialect === "postgres" && typeof value === "string"
-        ? value.replaceAll("\0", "")
-        : value;
+      const value = this.fit(at < 0 ? null : row[at], this.target[i]);
+      if (at >= 0 && this.options.onChanged && !sameValue(row[at], value)) {
+        this.options.onChanged(this.table.name, this.target[i].name);
+      }
+      return value;
     });
+    this.options.onRow?.(this.table.name, this.target, fitted);
+    return fitted;
+  }
+
+  private fit(from: RowValue, { kind, type, required }: Column): RowValue {
+    // SQLite keeps whatever text it gets, in any column.
+    const loose = this.dialect === "sqlite" && /^(time|json)$/.test(kind);
+    let value = convertValue(from, loose ? "text" : kind);
+    if (value === null && required) return blank(kind);
+    if (typeof value !== "string") return value;
+    if (kind === "time" && this.dialect === "mysql") {
+      // MySQL would round what its column has no digits for.
+      const digits = Number(/\((\d)\)/.exec(type ?? "")?.[1] ?? 0);
+      const [whole, fraction = ""] = value.split(".");
+      const kept = fraction.slice(0, digits);
+      value = kept ? `${whole}.${kept}` : whole;
+    }
+    // SQLite and MySQL store a zero byte in text, Postgres refuses it.
+    return this.dialect === "postgres" ? value.replaceAll("\0", "") : value;
   }
 
   leftOut(): LeftOut[] {
@@ -172,6 +209,7 @@ export function openSqliteWriter(
   db: Database.Database,
   mode: TableMode,
   steps: FeatureSteps = [],
+  options: WriterOptions = {},
 ): DatabaseWriter {
   const exact = mode === "asBackedUp";
   const known = new Map<string, Column[]>(
@@ -234,11 +272,14 @@ export function openSqliteWriter(
           return count;
         }
       }
-      if (EMPTY_AFTER_RESTORE.has(table.name)) return countRows(rows);
+      if (!options.keepSessions && EMPTY_AFTER_RESTORE.has(table.name)) {
+        return countRows(rows);
+      }
       const fit = new Fitting(
         table,
         exact ? null : known.get(table.name)!,
         "sqlite",
+        options,
       );
       if (table.auto)
         numbers.push({ table: table.name, next: table.auto.next });
@@ -301,9 +342,24 @@ async function listRemoteTables(session: RemoteSession): Promise<string[]> {
   return rows.map(({ name }) => name);
 }
 
+/** The tables of Termix in there, also those a cut off move left. */
+export async function listTermixTables(
+  session: RemoteSession,
+): Promise<string[]> {
+  const own = (await listRemoteTables(session)).filter(isTermixTable);
+  if (session.dialect === "postgres") {
+    // Drizzle keeps its list in a schema of its own.
+    const [list] = await session.query<{ found: string | null }>(
+      `SELECT to_regclass('drizzle.${MIGRATION_LIST}')::text AS found`,
+    );
+    if (list?.found) own.push(MIGRATION_LIST);
+  }
+  return own.sort();
+}
+
 /** Drops every Termix table. Other software in the same database stays. */
 export async function dropTermixTables(session: RemoteSession): Promise<void> {
-  const own = (await listRemoteTables(session)).filter(isTermixTable);
+  const own = await listTermixTables(session);
   const cascade = session.dialect === "postgres" ? " CASCADE" : "";
   if (session.dialect === "mysql") {
     await session.query("SET SESSION FOREIGN_KEY_CHECKS = 0");
@@ -325,32 +381,130 @@ async function existingColumns(
     t: string;
     c: string;
     type: string;
+    max: string | number | null;
     required: number;
     fallback: number;
   }>(
     session.dialect === "postgres"
       ? `SELECT table_name AS t, column_name AS c, data_type AS type,
+                character_maximum_length AS max,
                 (is_nullable = 'NO')::int AS required,
                 (column_default IS NOT NULL OR is_identity = 'YES')::int AS fallback
          FROM information_schema.columns WHERE table_schema = current_schema() ORDER BY ordinal_position`
       : `SELECT TABLE_NAME AS t, COLUMN_NAME AS c, COLUMN_TYPE AS type,
+                CHARACTER_MAXIMUM_LENGTH AS max,
                 IS_NULLABLE = 'NO' AS required,
                 (COLUMN_DEFAULT IS NOT NULL OR EXTRA <> '') AS fallback
          FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() ORDER BY ORDINAL_POSITION`,
   );
   const tables = new Map<string, Column[]>();
-  for (const { t, c, type, required, fallback } of rows) {
+  for (const { t, c, type, max, required, fallback } of rows) {
     if (!isTermixTable(t)) continue;
     const columns = tables.get(t) ?? [];
     columns.push({
       name: c,
       kind: columnKind(String(type)),
+      type: String(type),
+      limit: max === null ? null : Number(max),
       required: Number(required) === 1,
       fallback: Number(fallback) === 1,
     });
     tables.set(t, columns);
   }
   return tables;
+}
+
+const MAX_INT = 2_147_483_647;
+
+/** Whether a value is too long or too big for the column it goes in. */
+function tooBig({ kind, type, limit }: Column, value: RowValue): boolean {
+  if (kind === "integer") {
+    return (
+      /^int/.test(type ?? "") &&
+      (typeof value === "number" || typeof value === "bigint") &&
+      (value > MAX_INT || value < -MAX_INT - 1)
+    );
+  }
+  if (typeof value !== "string" || !limit) return false;
+  if (/^text/.test(type ?? "")) {
+    return value.length * 3 > limit && Buffer.byteLength(value) > limit;
+  }
+  return value.length > limit && [...value].length > limit;
+}
+
+/**
+ * SQLite and Postgres take text of any length where MySQL has a limit, and
+ * SQLite any number. The column grows, so nothing is cut off.
+ */
+async function widen(
+  session: RemoteSession,
+  table: string,
+  column: Column,
+): Promise<void> {
+  const { dialect } = session;
+  const [name, id] = [table, column.name].map((n) => quoteName(dialect, n));
+  const number = column.kind === "integer";
+  if (dialect === "postgres") {
+    const type = number ? "bigint" : "text";
+    await session.query(`ALTER TABLE ${name} ALTER COLUMN ${id} TYPE ${type}`);
+  } else {
+    if (/^varchar/i.test(column.type ?? "")) {
+      throw new BackupProblem(
+        "failed",
+        `A value in ${table}.${column.name} is longer than the ${column.limit} letters MySQL takes there. Shorten it in Termix first`,
+      );
+    }
+    const [made] = await session.query<{ "create table": string }>(
+      `SHOW CREATE TABLE ${name}`,
+    );
+    const line = made["create table"]
+      .split("\n")
+      .map((text) => text.trim().replace(/,$/, ""))
+      .find((text) => text.startsWith(`${id} `));
+    const wider = line?.replace(
+      number ? /^(`\w+`) int(\(\d+\))?/ : /^(`\w+`) text/,
+      number ? "$1 bigint" : "$1 longtext",
+    );
+    if (!wider || wider === line) return;
+    await session.query(`ALTER TABLE ${name} MODIFY ${wider}`);
+  }
+  column.type = number ? "bigint" : "longtext";
+  column.limit = null;
+}
+
+/**
+ * Old SQLite files can hold a row whose parent is gone. Postgres checks every
+ * row when the key is added, so then it is added for new rows only.
+ */
+async function addForeignKey(
+  session: RemoteSession,
+  statement: string,
+  options: WriterOptions,
+): Promise<void> {
+  await session.query("SAVEPOINT foreign_key");
+  try {
+    await session.query(statement);
+  } catch (error) {
+    if ((error as { code?: string }).code !== "23503") throw error;
+    await session.query("ROLLBACK TO SAVEPOINT foreign_key");
+    await session.query(`${statement} NOT VALID`);
+    options.onOrphans?.(/^ALTER TABLE "(\w+)"/.exec(statement)?.[1] ?? "");
+  }
+}
+
+/**
+ * Every column Postgres numbers. A table can come from a database that has no
+ * counter for it, and then the numbers go on after the last row.
+ */
+async function numberedColumns(session: RemoteSession) {
+  const rows = await session.query<{ t: string; c: string }>(
+    `SELECT table_name AS t, column_name AS c FROM information_schema.columns
+     WHERE table_schema = current_schema()
+       AND (column_default LIKE 'nextval(%' OR is_identity = 'YES')`,
+  );
+  return rows
+    .filter(({ t }) => isTermixTable(t))
+    .map(({ t, c }) => ({ table: t, column: c, next: 1 }));
 }
 
 // Postgres takes at most 65535 values in one statement.
@@ -366,6 +520,7 @@ export async function openRemoteWriter(
   session: RemoteSession,
   mode: TableMode,
   steps: FeatureSteps = [],
+  options: WriterOptions = {},
 ): Promise<DatabaseWriter> {
   const { dialect } = session;
   const exact = mode === "asBackedUp";
@@ -383,8 +538,10 @@ export async function openRemoteWriter(
     await session.query(
       "SET SESSION sql_mode = 'STRICT_ALL_TABLES,NO_AUTO_VALUE_ON_ZERO'",
     );
+    await session.query("SET SESSION time_zone = '+00:00'");
   } else {
     await session.query("BEGIN");
+    await session.query("SET LOCAL TimeZone = 'UTC'");
     await session.query("SELECT pg_advisory_xact_lock($1)", [0x54524d58]);
   }
 
@@ -455,11 +612,14 @@ export async function openRemoteWriter(
           return count;
         }
       }
-      if (EMPTY_AFTER_RESTORE.has(table.name)) return countRows(rows);
+      if (!options.keepSessions && EMPTY_AFTER_RESTORE.has(table.name)) {
+        return countRows(rows);
+      }
       const fit = new Fitting(
         table,
         exact ? null : known.get(table.name)!,
         dialect,
+        options,
       );
       if (table.auto) {
         numbers.push({ table: table.name, ...table.auto });
@@ -470,11 +630,15 @@ export async function openRemoteWriter(
       );
       let count = 0;
       for await (const batch of batches(rows, maxRows)) {
-        await insert(
-          name,
-          fit.target,
-          batch.map((row) => fit.row(row)),
-        );
+        const fitted = batch.map((row) => fit.row(row));
+        if (!exact) {
+          for (const [i, column] of fit.target.entries()) {
+            if (fitted.some((row) => tooBig(column, row[i]))) {
+              await widen(session, table.name, column);
+            }
+          }
+        }
+        await insert(name, fit.target, fitted);
         count += batch.length;
       }
       leftOut.push(...fit.leftOut());
@@ -487,11 +651,25 @@ export async function openRemoteWriter(
           [id, checksum, pluginId],
         );
       }
-      for (const statement of after) await session.query(statement);
+      for (const statement of after) {
+        if (exact || dialect !== "postgres") await session.query(statement);
+        else await addForeignKey(session, statement, options);
+      }
+      if (dialect === "postgres" && !exact) {
+        const known = new Set(numbers.map(({ table }) => table));
+        numbers.push(
+          ...(await numberedColumns(session)).filter(
+            ({ table }) => !known.has(table),
+          ),
+        );
+      }
       for (const { table, column, next } of numbers) {
         if (dialect === "postgres") {
           await session.query(
-            "SELECT setval(s::regclass, $3::bigint, false) FROM (SELECT pg_get_serial_sequence($1, $2) AS s) found WHERE s IS NOT NULL",
+            `SELECT setval(s::regclass, GREATEST($3::bigint, last), false)
+             FROM (SELECT pg_get_serial_sequence($1, $2) AS s) found,
+                  (SELECT ${exact ? "1" : `COALESCE(MAX(${quote(column)}), 0) + 1`} AS last FROM ${exact ? "(SELECT 1) one" : quote(table)}) used
+             WHERE s IS NOT NULL`,
             [quote(table), column, next],
           );
         } else {

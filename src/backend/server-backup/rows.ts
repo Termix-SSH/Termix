@@ -8,7 +8,8 @@ import { damaged } from "./problem.js";
 export type RowValue = null | string | number | bigint | boolean | Buffer;
 
 /** What a column holds, the same names on every database type. */
-export type ColumnKind = "text" | "integer" | "real" | "boolean" | "bytes";
+export type ColumnKind =
+  "text" | "integer" | "real" | "boolean" | "bytes" | "time" | "json";
 
 /** V8 cannot make a string longer than this, so no row may be either. */
 const MAX_LINE_BYTES = 256 * 1024 * 1024;
@@ -22,6 +23,9 @@ export function columnKind(type: string): ColumnKind {
     return "integer";
   }
   if (/^(real|double|float|numeric|decimal)/.test(name)) return "real";
+  // Termix keeps both as text. A plugin with its own SQL may not.
+  if (/^(timestamp|datetime)/.test(name)) return "time";
+  if (/^jsonb?$/.test(name)) return "json";
   return "text";
 }
 
@@ -114,6 +118,33 @@ function parseRow(line: Buffer, width: number): RowValue[] {
   return row.map(decodeValue);
 }
 
+const TIME =
+  /^(\d{4}-\d\d-\d\d)(?:[T ](\d\d:\d\d)(:\d\d)?(?:\.(\d+))?)?\s*(Z|[+-]\d\d(?::?\d\d)?)?$/i;
+
+/** One way to write a moment, in UTC. A time without a zone is UTC here. */
+function plainTime(text: string): string | null {
+  const [, date, minutes = "00:00", seconds = ":00", rest = "", zone] =
+    TIME.exec(text.trim()) ?? [];
+  if (!date) return null;
+  let whole = `${date} ${minutes}${seconds}`;
+  if (zone && !/^(z|[+-]00(:?00)?)$/i.test(zone)) {
+    const offset = /^([+-]\d\d):?(\d\d)?$/.exec(zone)!;
+    const moment = new Date(
+      `${date}T${minutes}${seconds}${offset[1]}:${offset[2] ?? "00"}`,
+    );
+    if (Number.isNaN(moment.getTime())) return null;
+    whole = moment.toISOString().slice(0, 19).replace("T", " ");
+  }
+  const fraction = rest.slice(0, 6).replace(/0+$/, "");
+  return fraction ? `${whole}.${fraction}` : whole;
+}
+
+const asText = (value: RowValue): string => {
+  if (Buffer.isBuffer(value)) return value.toString("utf8");
+  if (typeof value === "boolean") return value ? "1" : "0";
+  return String(value);
+};
+
 /** Makes a value fit a column of another database type. */
 export function convertValue(value: RowValue, kind: ColumnKind): RowValue {
   if (value === null) return null;
@@ -142,9 +173,49 @@ export function convertValue(value: RowValue, kind: ColumnKind): RowValue {
     }
     case "bytes":
       return Buffer.isBuffer(value) ? value : Buffer.from(String(value));
+    case "time":
+      return plainTime(asText(value));
+    case "json":
+      try {
+        JSON.parse(asText(value));
+        return asText(value);
+      } catch {
+        return null;
+      }
     default:
-      if (Buffer.isBuffer(value)) return value.toString("utf8");
-      if (typeof value === "boolean") return value ? "1" : "0";
-      return String(value);
+      return asText(value);
   }
+}
+
+function sorted(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sorted);
+  if (value === null || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.entries(value)
+      .sort(([a], [b]) => (a < b ? -1 : 1))
+      .map(([key, inner]) => [key, sorted(inner)]),
+  );
+}
+
+/** The same text for the same value, whichever database it was read from. */
+export function commonText(value: RowValue, kind: ColumnKind): string | null {
+  const fitted = convertValue(value, kind);
+  if (fitted === null) return null;
+  if (Buffer.isBuffer(fitted)) return fitted.toString("base64");
+  // Databases order the keys of a JSON column their own way.
+  if (kind === "json")
+    return JSON.stringify(sorted(JSON.parse(String(fitted))));
+  return asText(fitted);
+}
+
+/** Whether a value says the same after it was made to fit. */
+export function sameValue(before: RowValue, after: RowValue): boolean {
+  if (before === null || after === null) return before === after;
+  if (before === after) return true;
+  const [a, b] = [asText(before), asText(after)];
+  if (a === b) return true;
+  if (Buffer.isBuffer(before) || Buffer.isBuffer(after)) return false;
+  if (typeof after === "number") return a.trim() !== "" && Number(a) === after;
+  const time = plainTime(a);
+  return time !== null && time === plainTime(b);
 }

@@ -9,6 +9,8 @@ import path from "node:path";
 import { damaged } from "./problem.js";
 
 export const RESTORE_DIR = ".restore";
+/** A new SQLite file while a move to SQLite fills it. */
+export const MOVE_DIR = ".move";
 export const BACKUP_DIR = path.join("backups", "server");
 
 /** Never in a backup, and never taken from one. */
@@ -17,6 +19,7 @@ const LEFT_OUT_NAMES = new Set([
   // Backups in a backup would double every time.
   "backups",
   RESTORE_DIR,
+  MOVE_DIR,
   ".recovery",
   ".temp",
   "uploads",

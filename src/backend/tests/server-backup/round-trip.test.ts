@@ -265,6 +265,24 @@ describe.skipIf(!remoteDialect)(`a backup on ${remoteDialect}`, () => {
     assertMoved(before, await readRemote(), leftOut);
   }, 120_000);
 
+  it("takes rows without a parent, also from its own backup", async () => {
+    await fillSqlite(from);
+    const db = openSqlite(from);
+    db.pragma("foreign_keys = OFF");
+    db.prepare("UPDATE ssh_data SET user_id = 'gone'").run();
+    db.close();
+    await emptied();
+    await restore(await backUp(from), await remote());
+    applyRestore(to.dir, { countTry: true });
+    finishRestore(to.dir);
+    const before = await readRemote();
+    expect(before.ssh_data[0].user_id).toBe("gone");
+    const again = await backUp(from, { openReader });
+    await emptied();
+    await restore(again, await remote());
+    expect((await readRemote()).ssh_data).toEqual(before.ssh_data);
+  }, 120_000);
+
   it("gives a backup to SQLite", async () => {
     await fillRemote();
     const before = await readRemote();
