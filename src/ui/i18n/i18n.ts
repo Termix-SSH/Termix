@@ -4,6 +4,7 @@ import LanguageDetector from "i18next-browser-languagedetector";
 
 import enTranslation from "virtual:termix-en";
 import enFeatureFiles from "virtual:termix-en-features";
+import { partsOfFeature } from "./add-english-part";
 import { TRANSLATED_LANGUAGES } from "./languages";
 
 type LocaleModule = { default: ResourceKey };
@@ -44,7 +45,8 @@ async function englishFeatureStrings(id: string): Promise<ResourceKey | null> {
       true,
       false,
     );
-    return strings;
+    // A part leaves whole top level keys out of the feature's strings.
+    return Object.assign({}, strings, ...partsOfFeature(id));
   } catch {
     return null;
   }

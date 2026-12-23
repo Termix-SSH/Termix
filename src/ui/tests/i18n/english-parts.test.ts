@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import i18n from "@/i18n/i18n";
 
 describe("English strings that load with their screen", () => {
@@ -25,6 +25,28 @@ describe("English strings that load with their screen", () => {
     await import("../../i18n/parts/plugin-capabilities.ts");
     expect(title()).toBe("Run commands on your servers");
   });
+
+  it.each(["before", "after"])(
+    "a feature's part reaches its own namespace when it comes %s the rest",
+    async (when) => {
+      vi.resetModules();
+      const { default: fresh, featureStrings } = await import("@/i18n/i18n");
+      const id = "ssh-terminal";
+      const part = () => import("../../i18n/parts/terminal-look.ts");
+      const rest = async () =>
+        fresh.addResourceBundle("en", id, await featureStrings(id, "en"));
+      if (when === "before") await part();
+      expect(fresh.hasResourceBundle("en", id)).toBe(false);
+      await rest();
+      if (when === "after") await part();
+      const t = fresh.getFixedT("en", id);
+      expect(t("terminalLook.highlights")).not.toBe("terminalLook.highlights");
+      expect(
+        Object.keys(fresh.getResourceBundle("en", id)).length,
+      ).toBeGreaterThan(5);
+      fresh.removeResourceBundle("en", id);
+    },
+  );
 
   it("keeps the strings core shows before a screen loads", () => {
     expect(i18n.exists("diagnostics.slowBoot")).toBe(true);
