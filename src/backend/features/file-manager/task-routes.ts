@@ -81,6 +81,26 @@ function followOverSftp(sftp: SFTPWrapper, file: string): FollowSource {
   return { ...source, head: (length) => source.read(0, length) };
 }
 
+/** The session a request names, once its host may be read. Else it answered. */
+export async function usableSession(
+  {
+    ctx,
+    sshSessions,
+  }: { ctx: FeatureContext; sshSessions: Record<string, SSHSession> },
+  req: Request,
+  res: Response,
+): Promise<SSHSession | null> {
+  const sessionId = String(req.body?.sessionId ?? "");
+  const session = sshSessions[sessionId];
+  if (!sessionId || !session?.isConnected) {
+    res.status(400).json({ error: "SSH connection not established" });
+    return null;
+  }
+  if (!(await allowedOnHost(ctx, session.hostId, "view", res))) return null;
+  session.lastActive = Date.now();
+  return session;
+}
+
 export function registerTaskRoutes(
   app: Express,
   {
@@ -93,20 +113,8 @@ export function registerTaskRoutes(
     tasks: HostTasks;
   },
 ): void {
-  async function usable(
-    req: Request,
-    res: Response,
-  ): Promise<SSHSession | null> {
-    const sessionId = String(req.body?.sessionId ?? "");
-    const session = sshSessions[sessionId];
-    if (!sessionId || !session?.isConnected) {
-      res.status(400).json({ error: "SSH connection not established" });
-      return null;
-    }
-    if (!(await allowedOnHost(ctx, session.hostId, "view", res))) return null;
-    session.lastActive = Date.now();
-    return session;
-  }
+  const usable = (req: Request, res: Response) =>
+    usableSession({ ctx, sshSessions }, req, res);
 
   /**
    * @openapi
@@ -151,6 +159,7 @@ export function registerTaskRoutes(
           {
             signal: task.signal,
             emit: task.emit,
+            room: task.room,
             finish: (end) => {
               // Without commands, names can still be found folder by folder.
               if (end?.error === "noShell" && request.mode === "names") {

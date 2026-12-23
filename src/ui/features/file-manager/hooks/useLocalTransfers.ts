@@ -31,6 +31,7 @@ import {
   remoteDirForRelativePath,
 } from "../local-transfer-utils.ts";
 import { startFileJob } from "../lib/file-jobs";
+import { TransferSpeed } from "../lib/transfer-speed";
 
 interface UseLocalTransfersOptions {
   sshSessionId: string | null;
@@ -136,7 +137,10 @@ export function useLocalTransfers({
       direction: "upload" | "download",
       totalFiles: number,
       totalBytes: number,
+      sessionId: string,
       work: (ctx: {
+        /** Names every request of this job for the speed limit. */
+        transfer: string;
         isCancelled: () => boolean;
         /** Marks a transfer as in flight so Cancel can reach it. */
         trackTransfer: (id: string, fileName: string) => void;
@@ -152,7 +156,9 @@ export function useLocalTransfers({
         { fileName: string; transferred: number }
       >();
       let settledBytes = 0;
+      const speed = new TransferSpeed(sessionId);
       const job = startFileJob({
+        speed,
         kind: direction,
         name: "",
         count: totalFiles,
@@ -172,6 +178,7 @@ export function useLocalTransfers({
           });
         };
         const { failed, reason } = await work({
+          transfer: speed.id,
           isCancelled: () => cancelled,
           trackTransfer: (id, fileName) => {
             inFlight.set(id, { fileName, transferred: 0 });
@@ -290,7 +297,14 @@ export function useLocalTransfers({
         "upload",
         plan.files.length,
         plan.totalBytes,
-        async ({ isCancelled, trackTransfer, progress, settleTransfer }) => {
+        sessionId,
+        async ({
+          transfer,
+          isCancelled,
+          trackTransfer,
+          progress,
+          settleTransfer,
+        }) => {
           await ensureSSHConnection();
 
           const dirs = planRemoteDirectories(
@@ -339,6 +353,7 @@ export function useLocalTransfers({
                   fileName,
                   hostId,
                   transferId,
+                  transfer,
                   ...(resolveConflicts
                     ? {
                         overwrite: overwriteByPath.get(file.relativePath),
@@ -542,7 +557,14 @@ export function useLocalTransfers({
         "download",
         work.length,
         workBytes,
-        async ({ isCancelled, trackTransfer, progress, settleTransfer }) => {
+        sessionId,
+        async ({
+          transfer,
+          isCancelled,
+          trackTransfer,
+          progress,
+          settleTransfer,
+        }) => {
           for (const { dest } of plannedDirs) {
             if (isCancelled()) throw new TransferCancelledError();
             await ensureLocalDirectory(dest, localDir);
@@ -566,6 +588,7 @@ export function useLocalTransfers({
                   expectedSize: entry.size,
                   overwrite: overwriteExisting && existing.has(dest),
                   transferId,
+                  transfer,
                   onProgress: ({ transferred }) =>
                     progress(transferId, transferred),
                 });

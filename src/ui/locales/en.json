@@ -5149,7 +5149,90 @@
           "right": "Right side"
         },
         "actionFailed": "Action failed",
-        "destinationInsideSource": "Destination cannot be inside the selected source path."
+        "destinationInsideSource": "Destination cannot be inside the selected source path.",
+        "sync": {
+          "open": "Sync folders",
+          "title": "Sync folders",
+          "intro": "Makes one folder match another, in one direction. You see what will happen before anything is copied.",
+          "saved": "Saved folder pairs",
+          "savePair": "Save pair",
+          "pairSaved": "Saved. Run it again from here any time.",
+          "deletePair": "Delete saved pair",
+          "folders": "Folders",
+          "direction": "Direction",
+          "toHost": "To {{name}}",
+          "toComputer": "To this computer",
+          "localFolder": "Folder on this computer",
+          "remoteFolder": "Folder on {{name}}",
+          "compare": "Compare by",
+          "compareTime": "Size and time",
+          "compareChecksum": "Checksum",
+          "compareChecksumHint": "Reads every file that has the same size on both sides. Slower, and right even when the times are wrong.",
+          "ignore": "Ignore",
+          "ignoreHint": "One pattern per line, like *.log, node_modules/ or /build. Ignored files are not copied and not deleted.",
+          "ignoreBad": "This pattern can't be used: {{line}}",
+          "deleteExtra": "Delete extra files",
+          "deleteExtraHint": "Also deletes what is only in the target folder. You confirm the number first.",
+          "preview": "Preview",
+          "listing_one": "Reading the folders, {{count}} item so far",
+          "listing_other": "Reading the folders, {{count}} items so far",
+          "hashing": "Comparing checksums, {{done}} of {{total}}",
+          "start": "Start sync",
+          "stop": "Stop",
+          "again": "Look again",
+          "nothing": "Nothing to do. Both folders match.",
+          "noRows": "Nothing here",
+          "copying": "To copy",
+          "copyValue_one": "{{count}} file, {{size}}",
+          "copyValue_other": "{{count}} files, {{size}}",
+          "same": "Already the same",
+          "target": "Target",
+          "filter": "Show",
+          "new": "New",
+          "changed": "Changed",
+          "deleted": "Deleted",
+          "extra": "Extra, kept",
+          "skipped": "Skipped",
+          "column": {
+            "path": "Path",
+            "size": "Size",
+            "note": "Note"
+          },
+          "newFolder": "New folder",
+          "folderWith_one": "Folder with {{count}} file",
+          "folderWith_other": "Folder with {{count}} files",
+          "targetNewer": "The file it replaces is newer",
+          "newerWarning_one": "{{count}} file is newer in the target folder and would be replaced.",
+          "newerWarning_other": "{{count}} files are newer in the target folder and would be replaced.",
+          "shift": "The times on both sides differ by {{hours}} hours on most files. That is taken as another time zone, not as a change.",
+          "reason": {
+            "ignored": "Ignored",
+            "link": "Links are not synced",
+            "special": "Not a normal file",
+            "unread": "Could not be read",
+            "sameName": "Another file has this name in the target folder",
+            "badName": "Windows does not allow this name",
+            "typeClash": "A file on one side and a folder on the other"
+          },
+          "emptySource": "The source folder is empty. Is its disk mounted? Nothing will be deleted.",
+          "mostGone_one": "{{count}} file would be deleted, most of the target folder. Nothing will be deleted.",
+          "mostGone_other": "{{count}} files would be deleted, most of the target folder. Nothing will be deleted.",
+          "deleteAnyway": "Delete them anyway",
+          "confirmDelete_one": "Delete {{count}} file from {{name}}?",
+          "confirmDelete_other": "Delete {{count}} files from {{name}}?",
+          "confirmTrash": "They are only in the target folder. They go to the trash after everything else is copied.",
+          "confirmPermanent": "They are only in the target folder. They are deleted for good after everything else is copied.",
+          "skipTrash": "Skip the trash, for a folder on another disk",
+          "movedOn": "Files changed since the preview. This is the new one.",
+          "busy": "A sync into this folder is already running",
+          "failed": {
+            "local": "Could not read the folder on this computer",
+            "remote": "Could not read the folder on {{name}}",
+            "tooMany": "A folder has more than 200,000 items. Pick a smaller one or ignore some.",
+            "noSftp": "{{name}} has no SFTP, which folder sync needs",
+            "oldServer": "Folder sync needs a newer Termix on the server this host is opened through"
+          }
+        }
       },
       "hosts": {
         "fileManager": "File manager",
@@ -11436,7 +11519,8 @@
       "pluginInstall": "Installing a plugin",
       "pluginUpdate": "Updating plugins",
       "desktopUpdate": "Downloading Termix {{version}}",
-      "credentialChange": "Changing the login {{name}} on hosts"
+      "credentialChange": "Changing the login {{name}} on hosts",
+      "syncing": "Syncing with {{name}}"
     },
     "detail": {
       "deleteFailed": "Some files could not be removed",
@@ -11469,7 +11553,10 @@
         "done": "Changed on {{done}} of {{total}} hosts",
         "unsure": "Changed on {{done}} of {{total}} hosts, not sure about {{unsure}}",
         "stopped": "The change stopped because of an error. The server log says why"
-      }
+      },
+      "syncFailed": "The sync stopped before it was done. Run it again to go on.",
+      "syncDeletesFailed_one": "{{count}} item could not be deleted",
+      "syncDeletesFailed_other": "{{count}} items could not be deleted"
     },
     "left": {
       "seconds_one": "{{count}} second left",

@@ -15,6 +15,8 @@ export interface TaskHandle {
   signal: AbortSignal;
   /** size is roughly the bytes the event holds, for the buffer limit. */
   emit(event: TaskEvent, size?: number): void;
+  /** Waits until the browser has read most of it, so nothing is dropped. */
+  room(): Promise<void>;
   finish(end?: TaskEnd): void;
 }
 
@@ -39,9 +41,12 @@ interface Task {
   waiting: number;
   seen: number;
   wake: Set<() => void>;
+  /** Producers waiting for the browser to catch up. */
+  full: Set<() => void>;
 }
 
 const MAX_BUFFER_BYTES = 4 * 1024 * 1024;
+const ROOM_BYTES = 1024 * 1024;
 const MAX_PAGE_EVENTS = 2000;
 const IDLE_MS = 30_000;
 const MAX_PER_USER = 8;
@@ -76,13 +81,11 @@ export class HostTasks {
       waiting: 0,
       seen: Date.now(),
       wake: new Set(),
+      full: new Set(),
     };
     this.tasks.set(id, task);
 
-    const wake = () => {
-      for (const resolve of task.wake) resolve();
-      task.wake.clear();
-    };
+    const wake = () => this.release(task.wake);
     const handle: TaskHandle = {
       signal: task.abort.signal,
       emit: (event, size = 200) => {
@@ -95,6 +98,10 @@ export class HostTasks {
         }
         wake();
       },
+      room: () =>
+        task.bytes <= ROOM_BYTES || task.abort.signal.aborted
+          ? Promise.resolve()
+          : new Promise((resolve) => task.full.add(resolve)),
       finish: (end = {}) => {
         if (task.done) return;
         task.done = true;
@@ -128,6 +135,7 @@ export class HostTasks {
       task.bytes -= task.events.shift()!.size;
       task.first++;
     }
+    if (task.bytes <= ROOM_BYTES) this.release(task.full);
     if (!task.done && task.events.length === 0 && waitMs > 0) {
       task.waiting++;
       await new Promise<void>((resolve) => {
@@ -180,7 +188,12 @@ export class HostTasks {
     if (!task) return;
     this.tasks.delete(id);
     task.abort.abort();
-    for (const resolve of task.wake) resolve();
-    task.wake.clear();
+    this.release(task.wake);
+    this.release(task.full);
+  }
+
+  private release(waiting: Set<() => void>): void {
+    for (const resolve of waiting) resolve();
+    waiting.clear();
   }
 }

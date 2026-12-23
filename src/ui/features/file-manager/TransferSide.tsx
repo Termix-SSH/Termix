@@ -1,11 +1,12 @@
 import { Suspense, lazy } from "react";
 import { useTranslation } from "@/app-api";
-import { Button, ButtonGroup } from "@/components/button";
+import { Button, ButtonGroup, IconButton } from "@/components/button";
 import { HostPickerView } from "@/components/host-picker";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
   DeviceDesktopIcon,
+  SyncIcon,
 } from "@/components/icons";
 import { List, ListRow } from "@/components/list";
 import { ActionRow, Pane } from "@/components/pane";
@@ -42,6 +43,8 @@ interface TransferSideProps {
   sendCount: number;
   canMove: boolean;
   onSend: (move: boolean) => void;
+  /** Opens folder sync with the other side. */
+  onSync?: () => void;
   link: FilesPaneLink;
   /** For this computer's pane. */
   local: {
@@ -133,6 +136,14 @@ export function TransferSide(props: TransferSideProps) {
       <ActionRow>
         {side === "right" && send}
         {picker}
+        {props.onSync && (
+          <IconButton
+            label={t("sftpTransfer.sync.open")}
+            onClick={props.onSync}
+          >
+            <SyncIcon />
+          </IconButton>
+        )}
         {side === "left" && send}
       </ActionRow>
       <Pane edge="top" className="relative flex min-h-0 flex-1 flex-col">

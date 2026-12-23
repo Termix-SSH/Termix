@@ -36,6 +36,7 @@ import { registerConnectAnswerRoutes } from "./connect-answer-routes.js";
 import { registerSessionRoutes } from "./session-routes.js";
 import { registerArchiveRoutes } from "./archive-routes.js";
 import { registerHostTransferRoutes } from "./host-transfer-routes.js";
+import { registerSyncRoutes } from "./sync-routes.js";
 import { registerTaskRoutes } from "./task-routes.js";
 import { HostTasks } from "./tasks.js";
 import { registerToolRoutes } from "./tool-routes.js";
@@ -186,6 +187,7 @@ export async function activate(ctx: FeatureContext) {
   ctx.schedule.every(10_000, () => tasks.sweep(), { id: "file-tasks" });
   ctx.disposables.add(() => tasks.stopAll());
   registerTaskRoutes(app, { ctx, sshSessions, tasks });
+  registerSyncRoutes(app, { ctx, sshSessions, tasks });
   registerToolRoutes(app, { ctx, sshSessions });
   registerHexRoutes(app, { ctx, sshSessions, tasks });
 

@@ -3,6 +3,13 @@ import fsp from "node:fs/promises";
 import path from "node:path";
 import { Readable, type Writable } from "node:stream";
 import express, { type Express, type Request, type Response } from "express";
+import { MAX_HASH_FILES } from "../../../types/folder-sync.js";
+import {
+  ignoreProblem,
+  localHashes,
+  localTree,
+  TooManyFilesError,
+} from "./sync-tree.js";
 import { trimEnd } from "./trim.js";
 import type {
   PluginLocalResponse,
@@ -186,7 +193,13 @@ export function registerLocalDesktop(app: Express, ctx: FeatureContext) {
   };
 
   const handle =
-    (fn: (req: Request, userId: string) => Promise<object | void>) =>
+    (
+      fn: (
+        req: Request,
+        userId: string,
+        res: Response,
+      ) => Promise<object | void>,
+    ) =>
     async (req: Request, res: Response) => {
       try {
         const userId = ctx.currentActor();
@@ -194,7 +207,7 @@ export function registerLocalDesktop(app: Express, ctx: FeatureContext) {
           res.status(401).json({ error: "Authentication required" });
           return;
         }
-        res.json({ success: true, ...((await fn(req, userId)) ?? {}) });
+        res.json({ success: true, ...((await fn(req, userId, res)) ?? {}) });
       } catch (error) {
         res.json(fail(error));
       }
@@ -371,6 +384,71 @@ export function registerLocalDesktop(app: Express, ctx: FeatureContext) {
   app.post(
     "/local/walk",
     handle(async (req) => local.fs.walk(req.body.paths)),
+  );
+
+  const gone = (res: Response): AbortSignal => {
+    const controller = new AbortController();
+    res.once("close", () => {
+      if (!res.writableEnded) controller.abort();
+    });
+    return controller.signal;
+  };
+
+  /**
+   * @openapi
+   * /plugin-api/file-manager/local/tree:
+   *   post:
+   *     summary: List a folder on this computer for a folder sync
+   *     description: Desktop app only. A server answers 404. Gives the type, size and time of everything in the folder. Links are listed and not followed.
+   *     tags:
+   *       - File Manager
+   *     responses:
+   *       200: { description: Done. }
+   *       400: { description: Missing or invalid parameters. }
+   *       404: { description: Not the desktop app. }
+   */
+  app.post(
+    "/local/tree",
+    handle(async (req, _userId, res) => {
+      const ignore = req.body.ignore ?? [];
+      const problem = ignoreProblem(ignore);
+      if (problem) throw new Error(problem);
+      try {
+        return await localTree(req.body.path, ignore, gone(res));
+      } catch (error) {
+        if (error instanceof TooManyFilesError) {
+          throw Object.assign(new Error("Too many files"), { code: "tooMany" });
+        }
+        throw error;
+      }
+    }),
+  );
+  /**
+   * @openapi
+   * /plugin-api/file-manager/local/hashes:
+   *   post:
+   *     summary: SHA-256 of files on this computer, for a folder sync
+   *     description: Desktop app only. A server answers 404.
+   *     tags:
+   *       - File Manager
+   *     responses:
+   *       200: { description: Done. }
+   *       400: { description: Missing or invalid parameters. }
+   *       404: { description: Not the desktop app. }
+   */
+  app.post(
+    "/local/hashes",
+    handle(async (req, _userId, res) => {
+      const { paths } = req.body as { paths?: unknown };
+      if (
+        !Array.isArray(paths) ||
+        paths.length > MAX_HASH_FILES ||
+        !paths.every((p) => typeof p === "string" && path.isAbsolute(p))
+      ) {
+        throw new Error("Full file paths are required");
+      }
+      return { hashes: await localHashes(paths, gone(res)) };
+    }),
   );
   /**
    * @openapi
@@ -615,7 +693,14 @@ export function registerLocalDesktop(app: Express, ctx: FeatureContext) {
           }
         }
         report(received, total ?? received, true);
-        return { path: await download.publish() };
+        const published = await download.publish();
+        const modified = Number(body.modified);
+        if (body.modified !== undefined && Number.isFinite(modified)) {
+          await fsp
+            .utimes(published, new Date(), new Date(modified))
+            .catch(() => {});
+        }
+        return { path: published };
       } catch (error) {
         await download.abort();
         if (controller.signal.aborted) throw new Error("Transfer cancelled");

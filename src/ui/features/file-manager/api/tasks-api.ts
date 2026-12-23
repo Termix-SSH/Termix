@@ -25,8 +25,8 @@ export interface TaskEvent {
   data?: string;
 }
 
-export interface TaskPage {
-  events: TaskEvent[];
+export interface TaskPage<Event = TaskEvent> {
+  events: Event[];
   cursor: number;
   done: boolean;
   dropped?: boolean;
@@ -44,11 +44,11 @@ const POLL = { timeout: 30000, __longPoll: true };
  * Starts work that reports as it goes and hands each batch to onPage until it
  * ends. Aborting the signal stops it on the server too.
  */
-export async function runTask(
+export async function runTask<Event = TaskEvent>(
   sessionId: string,
-  route: "/search" | "/follow" | "/findBytes",
+  route: "/search" | "/follow" | "/findBytes" | "/listTree" | "/hashFiles",
   body: Record<string, unknown>,
-  onPage: (page: TaskPage) => void,
+  onPage: (page: TaskPage<Event>) => void,
   signal: AbortSignal,
 ): Promise<void> {
   // Starting is per protocol; polling and stopping are the same for all.
@@ -69,9 +69,9 @@ export async function runTask(
   let failures = 0;
   try {
     while (!signal.aborted) {
-      let page: TaskPage;
+      let page: TaskPage<Event>;
       try {
-        const res = await base.post<TaskPage>(
+        const res = await base.post<TaskPage<Event>>(
           "/tasks/poll",
           { taskId, after },
           { ...POLL, signal },

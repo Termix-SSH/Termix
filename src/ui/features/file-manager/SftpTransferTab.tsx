@@ -1,5 +1,5 @@
 import { readLocalJson } from "@/lib/local-storage";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useHosts, useTranslation } from "@/app-api";
 import { hostToSSHHost } from "@/lib/host-to-ssh-host";
@@ -25,6 +25,8 @@ import {
 } from "./lib/pane-transfer";
 import { paneCopyApi } from "./lib/pane-copy-api";
 import { TransferSide } from "./TransferSide";
+
+const FolderSync = lazy(() => import("./sync/FolderSync"));
 
 const SIDES_STORAGE_KEY = "termix:sftp:sides";
 const OTHER: Record<SideId, SideId> = { left: "right", right: "left" };
@@ -73,6 +75,12 @@ export function SftpTransferTab() {
   const [local, setLocal] = useState<LocalState>({ path: null, selected: [] });
   const [localRefresh, setLocalRefresh] = useState(0);
   const [conflict, setConflict] = useState<NameConflict | null>(null);
+  /** The host's side while folder sync is open. */
+  const [syncWith, setSyncWith] = useState<{
+    host: { sessionId: string; hostId: number; name: string };
+    localPath: string;
+    remotePath: string;
+  } | null>(null);
   const answer = useRef<((choice: ConflictChoice | null) => void) | null>(null);
   const planning = useRef(false);
 
@@ -239,6 +247,23 @@ export function SftpTransferTab() {
   const latest = useRef({ transfer, nameOf });
   latest.current = { transfer, nameOf };
 
+  /** Folder sync needs this computer here and a connected SSH host there. */
+  const openSync = (side: SideId): (() => void) | undefined => {
+    const here = end(side);
+    const there = end(OTHER[side]);
+    if (here.kind !== "local" || !here.path) return undefined;
+    if (there.kind !== "host" || !there.sessionId) return undefined;
+    const { path: localPath } = here;
+    const { sessionId, hostId, path: remotePath } = there;
+    const name = nameOf(OTHER[side]);
+    return () =>
+      setSyncWith({
+        host: { sessionId, hostId, name },
+        localPath,
+        remotePath,
+      });
+  };
+
   const renderSide = (side: SideId) => {
     const other = OTHER[side];
     const route = transferRoute(end(side), end(other));
@@ -257,6 +282,7 @@ export function SftpTransferTab() {
         sendCount={route === "none" ? 0 : items.length}
         canMove={canMove(route)}
         onSend={(move) => void transfer(side, items, move)}
+        onSync={openSync(side)}
         link={{
           ...links[side],
           peerName: route === "none" ? undefined : nameOf(other),
@@ -306,6 +332,19 @@ export function SftpTransferTab() {
         {renderSide("left")}
         {renderSide("right")}
       </div>
+      {syncWith && (
+        <Suspense fallback={null}>
+          <FolderSync
+            {...syncWith}
+            onClose={() => setSyncWith(null)}
+            onFinished={(setup) => {
+              if (setup.direction === "toComputer") {
+                setLocalRefresh((value) => value + 1);
+              } else refreshHost(syncWith.host.hostId, setup.remotePath);
+            }}
+          />
+        </Suspense>
+      )}
       {conflict && (
         <NameConflictDialog
           key={`${conflict.name}:${conflict.remaining}`}
