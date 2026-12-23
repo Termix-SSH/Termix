@@ -76,7 +76,7 @@ export function clearLater(secret: string, seconds: number): void {
     busy = true;
     try {
       if (await mayRead()) {
-        const now = await navigator.clipboard.readText().catch(() => null);
+        const now = await navigator.clipboard?.readText().catch(() => null);
         if (now !== null && now !== secret) return done();
       }
       if (copyCount() !== copied || (await empty())) done();
