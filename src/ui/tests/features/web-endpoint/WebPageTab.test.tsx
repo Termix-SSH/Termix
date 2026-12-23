@@ -5,7 +5,15 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+  type MockInstance,
+} from "vitest";
 import {
   renderWithApp,
   type RenderedPluginApp,
@@ -86,6 +94,13 @@ async function show(pages?: unknown[], endpointId: string | null = "nas") {
 }
 
 const frame = () => document.querySelector("iframe");
+let listen: MockInstance<typeof window.addEventListener>;
+/** The tab listens one effect after the frame appears, later on a busy machine. */
+const framed = () =>
+  waitFor(() => {
+    expect(frame()).toBeTruthy();
+    expect(listen).toHaveBeenCalledWith("message", expect.any(Function));
+  });
 /** What the page's own script tells the tab. */
 function say(data: object, origin = "null") {
   act(() => {
@@ -102,6 +117,7 @@ const button = (name: string) => screen.findByRole("button", { name });
 const failure = (extra: object) => Object.assign(new Error("Refused"), extra);
 
 beforeEach(() => {
+  listen = vi.spyOn(window, "addEventListener");
   api.launchPage.mockResolvedValue(PAGE);
   api.openPageWindow.mockResolvedValue(undefined);
   api.signInToPage.mockResolvedValue(undefined);
@@ -118,7 +134,7 @@ afterEach(async () => {
 describe("a page through Termix", () => {
   it("loads in a sandboxed frame", async () => {
     await show();
-    await waitFor(() => expect(frame()).toBeTruthy());
+    await framed();
     expect(api.launchPage).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ id: "1" }),
       "nas",
@@ -131,7 +147,7 @@ describe("a page through Termix", () => {
 
   it("follows the page, goes back and reloads", async () => {
     await show();
-    await waitFor(() => expect(frame()).toBeTruthy());
+    await framed();
     say({ termixPage: "ready", path: "/ui/" });
     const back = await button(TEXT.tab.back);
     expect(back).toHaveProperty("disabled", true);
@@ -150,14 +166,14 @@ describe("a page through Termix", () => {
 
   it("ignores a frame that is not sandboxed", async () => {
     await show();
-    await waitFor(() => expect(frame()).toBeTruthy());
+    await framed();
     say({ termixPage: "path", path: "/evil" }, "http://termix.test");
     expect(screen.queryByText(/evil/)).toBeNull();
   });
 
   it("asks for the page's own login and says when it was refused", async () => {
     await show();
-    await waitFor(() => expect(frame()).toBeTruthy());
+    await framed();
     const submit = async () => {
       fireEvent.change(await screen.findByLabelText(TEXT.signIn.username), {
         target: { value: "root" },
@@ -180,7 +196,7 @@ describe("a page through Termix", () => {
 
   it("opens again by itself after it ran out", async () => {
     await show();
-    await waitFor(() => expect(frame()).toBeTruthy());
+    await framed();
     say({ termixPage: "ready", path: "/deep" });
     say({ termixPage: "problem", problem: "expired" });
     await waitFor(() => expect(api.launchPage).toHaveBeenCalledTimes(2));
@@ -191,7 +207,7 @@ describe("a page through Termix", () => {
 
   it("names the address a page went on to, and only opens it on a click", async () => {
     await show();
-    await waitFor(() => expect(frame()).toBeTruthy());
+    await framed();
     say({
       termixPage: "problem",
       problem: "elsewhere",
@@ -209,7 +225,7 @@ describe("a page through Termix", () => {
 
   it("says once that parts of a page are missing", async () => {
     await show();
-    await waitFor(() => expect(frame()).toBeTruthy());
+    await framed();
     say({ termixPage: "blocked" });
     expect(await screen.findByText(TEXT.notice.blocked)).toBeTruthy();
     fireEvent.click(await button("Close"));
@@ -218,7 +234,7 @@ describe("a page through Termix", () => {
 
   it("retries a page that did not answer", async () => {
     await show();
-    await waitFor(() => expect(frame()).toBeTruthy());
+    await framed();
     say({ termixPage: "problem", problem: "unreachable" });
     expect(await screen.findByText(TEXT.problem.unreachable)).toBeTruthy();
     fireEvent.click(await button("Retry"));
@@ -291,7 +307,7 @@ describe("a page that does not open", () => {
     await show();
     expect(await screen.findByText(/Timed out/)).toBeTruthy();
     fireEvent.click(await button("Retry"));
-    await waitFor(() => expect(frame()).toBeTruthy());
+    await framed();
   });
 
   it("says to check the host's SSH key first, and can retry", async () => {
