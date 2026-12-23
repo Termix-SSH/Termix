@@ -1,3 +1,4 @@
+import type { FeatureContext } from "../types.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 
 /**
@@ -31,4 +32,18 @@ export function sendFailure(
   } else {
     res.status(500).json({ ...extra, error: label });
   }
+}
+
+/** Logs what went wrong and answers a plain 500 with the label only. */
+export function logAndFail(
+  ctx: Pick<FeatureContext, "log">,
+  res: FailureResponse,
+  label: string,
+  error: unknown,
+): void {
+  ctx.log.error(
+    label,
+    error instanceof Error ? error : new Error(String(error)),
+  );
+  res.status(500).json({ error: label });
 }

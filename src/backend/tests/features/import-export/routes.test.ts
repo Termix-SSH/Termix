@@ -156,6 +156,17 @@ describe("export", () => {
     });
   });
 
+  it("answers a plain error when the export breaks", async () => {
+    vi.spyOn(mock.ctx.hosts, "exportMany").mockRejectedValue(
+      new Error("no such table: ssh_data"),
+    );
+    for (const path of ["/export", "/export/1"]) {
+      const result = await request("GET", path);
+      expect(result.status).toBe(500);
+      expect(JSON.stringify(result.body)).not.toContain("ssh_data");
+    }
+  });
+
   it("asks for a share export without secrets", async () => {
     const spy = vi.spyOn(mock.ctx.hosts, "exportMany").mockResolvedValue({
       hosts: [],

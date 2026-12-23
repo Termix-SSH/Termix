@@ -4,6 +4,7 @@ import {
   type PluginHostImportResult,
 } from "../../plugins/sdk/backend.js";
 import type { FeatureContext } from "../types.js";
+import { logAndFail } from "../shared/responses.js";
 import type { ImportFile } from "./importers/types.js";
 
 const MAX_IMPORT_HOSTS = 100;
@@ -26,7 +27,12 @@ function importResponse(result: PluginHostImportResult) {
   };
 }
 
-function fail(res: Response, error: unknown, fallback: number) {
+function fail(
+  ctx: FeatureContext,
+  res: Response,
+  error: unknown,
+  status: 400 | 500 = 400,
+) {
   if (error instanceof PluginCapabilityError) {
     return res.status(403).json({ error: error.message });
   }
@@ -34,7 +40,8 @@ function fail(res: Response, error: unknown, fallback: number) {
   if (/lacks the .* permission/.test(message)) {
     return res.status(403).json({ error: message });
   }
-  return res.status(fallback).json({ error: message });
+  if (status === 500) return logAndFail(ctx, res, "Export failed", error);
+  return res.status(400).json({ error: message });
 }
 
 export function registerRoutes(router: Router, ctx: FeatureContext): void {
@@ -96,7 +103,7 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
       });
       res.json(importResponse(result));
     } catch (error) {
-      fail(res, error, 400);
+      fail(ctx, res, error);
     }
   });
 
@@ -141,7 +148,7 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
       });
       res.json(importResponse(result));
     } catch (error) {
-      fail(res, error, 400);
+      fail(ctx, res, error);
     }
   });
 
@@ -228,7 +235,7 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
         }
         return res.status(400).json({ error: error.message, code: error.code });
       }
-      return fail(res, error, 400);
+      return fail(ctx, res, error);
     }
     if (parsed.hosts.length > MAX_APP_HOSTS) {
       return res.status(400).json({
@@ -284,7 +291,7 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
         notImported: parsed.skipped,
       });
     } catch (error) {
-      fail(res, error, 400);
+      fail(ctx, res, error);
     }
   });
 
@@ -317,7 +324,7 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
       const exported = await ctx.hosts.exportMany({ share });
       res.json(share ? exported : { hosts: exported.hosts });
     } catch (error) {
-      fail(res, error, 500);
+      fail(ctx, res, error, 500);
     }
   });
 
@@ -357,7 +364,7 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
         if (!host) return res.status(404).json({ error: "SSH host not found" });
         res.json(host);
       } catch (error) {
-        fail(res, error, 500);
+        fail(ctx, res, error, 500);
       }
     },
   );
