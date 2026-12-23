@@ -27,3 +27,4 @@ export const hostsChanged = changeEvent(
 );
 export const credentialsChanged = changeEvent("termix:credentials-changed");
 export const pluginsChanged = changeEvent("termix:plugins-changed");
+export const smartFoldersChanged = changeEvent("termix:smart-folders-changed");

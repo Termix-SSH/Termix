@@ -1,4 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
+import { HOST_USED_EVENT } from "@/sidebar/use-smart-folders";
 import {
   createRef,
   useCallback,
@@ -544,6 +545,11 @@ export function useTabs({
         placeOpenedTabRef.current(existing.id);
         return existing.id;
       }
+    }
+    if (!restore && host.id) {
+      window.dispatchEvent(
+        new CustomEvent(HOST_USED_EVENT, { detail: { hostId: host.id } }),
+      );
     }
     const instanceId = restore?.instanceId ?? createId();
     // Unique per open; a timestamp collides when a workspace opens several

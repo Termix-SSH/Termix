@@ -19,6 +19,7 @@ import { useId, useState } from "react";
 import {
   CheckIcon,
   ChevronRightIcon,
+  FilterIcon,
   GrabberIcon,
   LockIcon,
 } from "@/components/icons";
@@ -159,34 +160,38 @@ export function FolderItem({
   const folderPath = folder.path ?? folder.name;
   const isOpen = query ? true : openFolders.has(folderPath);
   const stripeIndex = stripeIndexProp ?? stripeMap?.get(folder) ?? 0;
+  const isSmart = folder.smartId !== undefined;
   // Synthetic group headers (group-by tag/status/etc.) are not real folders, so
   // they can't be edited, deleted, or used as drop targets.
   const isGroup = folderPath.startsWith("__group__:");
+  // Groups and smart folders are views of hosts that live elsewhere.
+  const virtual = isGroup || isSmart;
   // Nested folders show their parent path as a muted breadcrumb so depth stays
   // legible even when a folder is reached via search auto-expand rather than
   // by manually opening every ancestor.
   const pathSegments =
-    isGroup || !showFolderPaths ? [] : folderPath.split(" / ");
+    virtual || !showFolderPaths ? [] : folderPath.split(" / ");
   const breadcrumb =
     pathSegments.length > 1 ? pathSegments.slice(0, -1).join(" / ") : null;
   const folderHosts = collectAllHosts(folder.children);
-  const sharedHost = folderAuthApi()
-    ? folderHosts.find((h) => h.isShared)
-    : undefined;
+  const sharedHost =
+    folderAuthApi() && !isSmart
+      ? folderHosts.find((h) => h.isShared)
+      : undefined;
   // A folder whose hosts are all managed by a plugin is managed too.
   const managedBy =
-    folderHosts.length > 0 && folderHosts.every((h) => h.lock)
+    !isSmart && folderHosts.length > 0 && folderHosts.every((h) => h.lock)
       ? folderHosts[0].lock?.pluginName
       : null;
   const folderSelected =
     folderHosts.length > 0 &&
     folderHosts.every((h) => selectedHostIds.has(h.id));
 
-  const canDragFolder = arrangeMode && !isGroup;
+  const canDragFolder = arrangeMode && !virtual;
   // Hosts land IN the folder; the header's own top/bottom edges reorder it
   // among its siblings.
-  const acceptsHostDrop = !!draggedHostIds && !isGroup;
-  const acceptsFolderDrop = !!onMoveFolderInto && !isGroup;
+  const acceptsHostDrop = !!draggedHostIds && !virtual;
+  const acceptsFolderDrop = !!onMoveFolderInto && !virtual;
 
   return (
     <div
@@ -200,7 +205,7 @@ export function FolderItem({
           role="group"
           aria-labelledby={nameId}
           tabIndex={0}
-          data-folder-path={isGroup ? undefined : folderPath}
+          data-folder-path={virtual ? undefined : folderPath}
           aria-expanded={isOpen}
           onKeyDown={(e) => {
             if (e.target !== e.currentTarget) return;
@@ -240,7 +245,7 @@ export function FolderItem({
               setDragOver(true);
               return;
             }
-            if (arrangeMode && onReorderDrop && !isGroup) {
+            if (arrangeMode && onReorderDrop && !virtual) {
               e.preventDefault();
               e.stopPropagation();
               setDragOver(false);
@@ -267,7 +272,7 @@ export function FolderItem({
               onMoveHostsToFolder(draggedHostIds, folderPath);
               return;
             }
-            if (arrangeMode && onReorderDrop && !isGroup && reorderEdge) {
+            if (arrangeMode && onReorderDrop && !virtual && reorderEdge) {
               e.preventDefault();
               e.stopPropagation();
               onReorderDrop(`folder:${folderPath}`, reorderEdge);
@@ -309,11 +314,15 @@ export function FolderItem({
               )}
             </div>
           )}
-          <FolderIconEl
-            icon={folder.icon ?? "folder"}
-            className={`size-4 shrink-0 ${folder.color ? "" : "text-accent"}`}
-            style={folder.color ? { color: folder.color } : undefined}
-          />
+          {isSmart ? (
+            <FilterIcon className="size-4 shrink-0 text-accent" />
+          ) : (
+            <FolderIconEl
+              icon={folder.icon ?? "folder"}
+              className={`size-4 shrink-0 ${folder.color ? "" : "text-accent"}`}
+              style={folder.color ? { color: folder.color } : undefined}
+            />
+          )}
           {
             <>
               <span id={nameId} className="min-w-0 flex-1 truncate">
@@ -354,6 +363,7 @@ export function FolderItem({
               {!isGroup && (
                 <FolderActions
                   folder={folder}
+                  smart={isSmart}
                   managed={!!managedBy}
                   onOpenAllSessions={onOpenAllSessions}
                   onShareFolder={onShareFolder}

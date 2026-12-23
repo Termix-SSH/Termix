@@ -4,6 +4,11 @@ export function isFolder(item: Host | HostFolder): item is HostFolder {
   return "children" in item;
 }
 
+/** A saved filter's folder. Its hosts live elsewhere in the tree too. */
+export function isSmartFolder(item: Host | HostFolder): boolean {
+  return "smartId" in item && item.smartId !== undefined;
+}
+
 export function hostMatchesQuery(host: Host, query: string) {
   return (
     host.name.toLowerCase().includes(query) ||
@@ -126,6 +131,7 @@ export function collectVisibleRows(
 export function collectAllHosts(children: (Host | HostFolder)[]): Host[] {
   const out: Host[] = [];
   for (const child of children) {
+    if (isSmartFolder(child)) continue;
     if (isFolder(child)) {
       out.push(...collectAllHosts(child.children));
     } else {
@@ -146,6 +152,7 @@ export function collectAllFolderPaths(
 ): string[] {
   const paths = new Set<string>();
   for (const child of children) {
+    if (isSmartFolder(child)) continue;
     if (isFolder(child)) {
       const path = child.path ?? child.name;
       if (!path.startsWith("__group__:")) paths.add(path);
@@ -209,6 +216,7 @@ export function collectOrderableRows(
   out: { item: Host | HostFolder }[] = [],
 ): { item: Host | HostFolder }[] {
   for (const child of children) {
+    if (isSmartFolder(child)) continue;
     if (isFolder(child)) {
       out.push({ item: child });
       collectOrderableRows(child.children, out);
@@ -229,6 +237,7 @@ export function pathToHost(
   hostId: string,
 ): { folders: string[]; parents: Host[] } | null {
   for (const child of children) {
+    if (isSmartFolder(child)) continue;
     if (isFolder(child)) {
       const inner = pathToHost(child.children, hostId);
       if (!inner) continue;

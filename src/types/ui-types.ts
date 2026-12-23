@@ -160,6 +160,8 @@ export type HostFolder = {
   credentialId?: number | null;
   sortOrder?: number | null;
   localOnly?: boolean;
+  /** Set on a smart folder: its saved filter's id. */
+  smartId?: number;
 };
 
 /** Core's own tab types. Plugins register theirs at runtime. */

@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { usePluginApi, type PluginApiClient } from "@/app-api";
 import { rememberHostOs } from "@/hosts/host-os";
+import { recordHostOsOnServer } from "@/api/smart-folders-api";
 import type { HostMetricsLayout } from "../../../types/host-metrics/host-metrics.js";
 import type { ServerMetrics } from "../../../types/host-metrics/metrics.js";
 import type {
@@ -96,7 +97,11 @@ export function createHostMetricsApi(api: PluginApiClient) {
     async getMetrics(hostId: number): Promise<ServerMetrics | null> {
       try {
         const data = (await api.get<ServerMetrics>(`/metrics/${hostId}`)).data;
-        rememberHostOs(hostId, data?.system?.os);
+        const os = data?.system?.os;
+        if (rememberHostOs(hostId, os)) {
+          // For the OS rule of smart folders, also on other devices.
+          void recordHostOsOnServer(hostId, String(os)).catch(() => {});
+        }
         return data;
       } catch (error) {
         // No sample yet, or metrics are off for the host.

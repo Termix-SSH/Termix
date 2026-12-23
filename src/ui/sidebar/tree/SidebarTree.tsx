@@ -51,6 +51,7 @@ const TreeHostItem = memo(HostItem, sameRowProps);
 import { FolderItem, folderHostCount } from "./FolderItem/FolderItem";
 import {
   isFolder,
+  isSmartFolder,
   collectVisibleRows,
   collectAllHosts,
   collectAllFolderPaths,
@@ -63,6 +64,7 @@ import {
   ROOT_PARENT,
   pathToHost,
 } from "./visible-rows";
+import { isSmartPath } from "../smart-folders";
 import { openFoldersFromOriginal } from "../retired-layout-storage";
 import { RESOURCE_ROW_EXTRA, rendersResourceRow } from "./row-metrics";
 import { ReorderIndicator } from "../ReorderIndicator";
@@ -80,6 +82,7 @@ export function SidebarTree({
   onOpenTab: openTab,
   onEditHost,
   onShareHost,
+  onSmartFolder,
   query: externalQuery = "",
   selectionMode,
   onToggleSelectionMode,
@@ -106,6 +109,8 @@ export function SidebarTree({
   ) => void;
   onEditHost: (host: Host) => void;
   onShareHost?: (host: Host) => void;
+  /** Edit or delete a smart folder, by its id. */
+  onSmartFolder?: (id: number, action: "edit" | "delete") => void;
   query?: string;
   selectionMode: boolean;
   onToggleSelectionMode: () => void;
@@ -234,6 +239,10 @@ export function SidebarTree({
     for (const host of collectAllHosts(children)) map.set(host.id, host);
     return map;
   }, [children]);
+
+  function handleSmartFolder(folder: HostFolder, action: "edit" | "delete") {
+    if (folder.smartId !== undefined) onSmartFolder?.(folder.smartId, action);
+  }
 
   function handleDragHostStart(hostId: string) {
     // When the dragged host is part of an active selection, move the whole set.
@@ -670,8 +679,9 @@ export function SidebarTree({
   const allHosts = collectAllHosts(children);
   const allFolderPaths = collectAllFolderPaths(children);
 
+  // Search finds each host where it lives, not again in the smart folders.
   const visibleRows = collectVisibleRows(
-    children,
+    query ? children.filter((child) => !isSmartFolder(child)) : children,
     query,
     openFolders,
     [],
@@ -732,6 +742,7 @@ export function SidebarTree({
       const row = visibleRows[index];
       if (!row) return FOLDER_ROW_HEIGHT;
       if (isFolder(row.item)) return FOLDER_ROW_HEIGHT;
+      const slot = `${row.parentPath}>${row.item.id}`;
       if (isCompactDensity) return COMPACT_HOST_ROW_HEIGHT;
       const tagRowExtra = showTags && row.item.tags?.length ? TAG_ROW_EXTRA : 0;
       // The resource bars only render for an online host that reported CPU/RAM.
@@ -749,7 +760,7 @@ export function SidebarTree({
       if (alwaysShowActions)
         return ALWAYS_ROW_HEIGHT + tagExtra + resourceExtra;
       const toggledOpen =
-        (openTrayHostId === row.item.id || openMenuHostId === row.item.id) &&
+        (openTrayHostId === slot || openMenuHostId === slot) &&
         (clickTrayActive || actionsOnly);
       // In hover mode the tray expands on pointer-over, so the row needs the
       // taller height reserved or it overlaps the row below it.
@@ -757,7 +768,7 @@ export function SidebarTree({
         !clickTrayActive &&
         !actionsOnly &&
         !selectionMode &&
-        (hoveredHostId === row.item.id || openMenuHostId === row.item.id);
+        (hoveredHostId === slot || openMenuHostId === slot);
       const isOpen = toggledOpen || hoverOpen;
       // The bars live inside the tray, so they only take space once it opens.
       const openResourceExtra = isOpen ? resourceExtra : 0;
@@ -858,7 +869,8 @@ export function SidebarTree({
   const reorderIndicatorTop = (() => {
     if (!arrangeMode || !reorderHoverKey || !reorderHoverEdge) return null;
     const index = visibleRows.findIndex(
-      (row) => rowKey(row.item) === reorderHoverKey,
+      (row) =>
+        !isSmartPath(row.parentPath) && rowKey(row.item) === reorderHoverKey,
     );
     if (index === -1) return null;
     const slot = virtualizer
@@ -905,7 +917,10 @@ export function SidebarTree({
     const hostId = revealRef.current;
     if (!hostId) return;
     const index = visibleRows.findIndex(
-      (row) => !isFolder(row.item) && String(row.item.id) === hostId,
+      (row) =>
+        !isSmartPath(row.parentPath) &&
+        !isFolder(row.item) &&
+        String(row.item.id) === hostId,
     );
     if (index < 0) return;
     revealRef.current = null;
@@ -1049,6 +1064,9 @@ export function SidebarTree({
               const row = visibleRows[vItem.index];
               if (!row) return null;
               const { item, depth } = row;
+              const slot = `${row.parentPath}>${isFolder(item) ? "" : item.id}`;
+              // Dragging does nothing in a smart folder: it is a filter.
+              const inSmart = isSmartPath(row.parentPath);
               return (
                 <div
                   key={vItem.key}
@@ -1088,8 +1106,16 @@ export function SidebarTree({
                       onMenuOpenChange={setOpenMenuHostId}
                       openTrayHostId={openTrayHostId}
                       onTrayOpenChange={setOpenTrayHostId}
-                      onManageFolder={handleManageFolder}
-                      onDeleteFolder={handleDeleteFolder}
+                      onManageFolder={(f) =>
+                        isSmartFolder(f)
+                          ? handleSmartFolder(f, "edit")
+                          : handleManageFolder(f)
+                      }
+                      onDeleteFolder={(f) =>
+                        isSmartFolder(f)
+                          ? handleSmartFolder(f, "delete")
+                          : handleDeleteFolder(f)
+                      }
                       onOpenAllSessions={handleOpenAllSessions}
                       onShareFolder={(folder) => {
                         requestShare({ folder: folder.path ?? folder.name });
@@ -1169,18 +1195,18 @@ export function SidebarTree({
                       onToggleSelect={() =>
                         rowHandlers.current.toggleSelect(item.id)
                       }
-                      isMenuOpen={openMenuHostId === item.id}
+                      isMenuOpen={openMenuHostId === slot}
                       onMenuOpenChange={(open) =>
-                        setOpenMenuHostId(open ? item.id : null)
+                        setOpenMenuHostId(open ? slot : null)
                       }
-                      isTrayOpen={openTrayHostId === item.id}
+                      isTrayOpen={openTrayHostId === slot}
                       onTrayOpenChange={(open) =>
-                        setOpenTrayHostId(open ? item.id : null)
+                        setOpenTrayHostId(open ? slot : null)
                       }
-                      isHovered={hoveredHostId === item.id}
+                      isHovered={hoveredHostId === slot}
                       onHoverChange={(hovered) =>
                         setHoveredHostId((prev) =>
-                          hovered ? item.id : prev === item.id ? null : prev,
+                          hovered ? slot : prev === slot ? null : prev,
                         )
                       }
                       onDragStart={() => {
@@ -1204,15 +1230,19 @@ export function SidebarTree({
                       showStatusStripes={showStatusStripes}
                       rowFields={rowFields}
                       rowActions={rowActions}
-                      arrangeMode={arrangeMode}
-                      isDragging={draggedReorderKey === `host:${item.id}`}
+                      arrangeMode={arrangeMode && !inSmart}
+                      isDragging={
+                        !inSmart && draggedReorderKey === `host:${item.id}`
+                      }
                       onReorderDrop={(position) =>
                         rowHandlers.current.handleReorderDrop(
                           `host:${item.id}`,
                           position,
                         )
                       }
-                      isReorderHovered={reorderHoverKey === `host:${item.id}`}
+                      isReorderHovered={
+                        !inSmart && reorderHoverKey === `host:${item.id}`
+                      }
                       reorderHoverEdge={reorderHoverEdge}
                       onReorderHoverChange={(edge) => {
                         setReorderHoverKey(edge ? `host:${item.id}` : null);
@@ -1227,7 +1257,7 @@ export function SidebarTree({
                               )
                           : undefined
                       }
-                      draggedHostIds={draggedHostIds}
+                      draggedHostIds={inSmart ? null : draggedHostIds}
                       onDropChildHosts={(ids) =>
                         rowHandlers.current.handleMoveHostsToParent(
                           ids,

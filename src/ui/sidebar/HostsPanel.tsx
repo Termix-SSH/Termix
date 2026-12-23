@@ -73,6 +73,14 @@ import { pluginIcon } from "../shell/plugin-icon";
 
 import { kit } from "@/components/kit-looks";
 import { requestShare } from "@/hosts/page-requests";
+import { deleteSmartFolder } from "@/api/smart-folders-api";
+import { smartFoldersChanged } from "@/lib/change-events";
+import { useConfirm } from "@/components/surface/surface-scope";
+import { lazyPart } from "@/lib/lazy-part";
+import { hostOs, osLogoId } from "@/hosts/host-os";
+import type { SmartFolder, SmartRule } from "@/types/smart-folders";
+import { useHostUsage, useSmartFolders } from "./use-smart-folders";
+import { filtersToRules, flatHosts, smartFolderNodes } from "./smart-folders";
 
 type FilterState = HostSidebarFilterState;
 
@@ -85,6 +93,10 @@ const DEFAULT_FILTERS: FilterState = {
 };
 
 type GroupKey = HostGroupKey;
+
+const SmartFolderDialog = lazyPart(() =>
+  import("./SmartFolderDialog").then((m) => m.SmartFolderDialog),
+);
 
 function flattenHosts(folder: HostFolder): Host[] {
   const out: Host[] = [];
@@ -300,6 +312,87 @@ export function HostsPanel({
   const filterState = sidebarPrefs.filters;
   const filterActive = Object.values(filterState).some((arr) => arr.length > 0);
   const allTags = [...new Set(rawHosts.flatMap((h) => h.tags ?? []))];
+
+  const smartFolders = useSmartFolders();
+  const smartUses = (field: SmartRule["field"]) =>
+    smartFolders.some((folder) =>
+      folder.rules.rules.some((rule) => rule.field === field),
+    );
+  const usage = useHostUsage(smartUses("lastUsed") || smartUses("os"));
+  // The hosts the tree shows before grouping, so smart folders follow the
+  // sidebar's sort and filters too.
+  const switchKey = JSON.stringify(hostSwitches);
+  const shownTree = useMemo(
+    () =>
+      liveHostTree
+        ? applyFilters(
+            sortHostTree(liveHostTree, sortKey, pinnedFirst),
+            filterState,
+            hostSwitches,
+            authOf,
+          )
+        : undefined,
+    // hostSwitches and authOf are new on every render; their sources are not.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      liveHostTree,
+      sortKey,
+      pinnedFirst,
+      filterState,
+      switchKey,
+      sshAuthProviders,
+    ],
+  );
+  const smartNodes = useMemo(() => {
+    if (!shownTree || smartFolders.length === 0) return [];
+    const nodes = smartFolderNodes(
+      flatHosts(shownTree.children),
+      smartFolders,
+      {
+        authOf,
+        protocolsOf: (host) => [
+          ...(host.enableSsh ? ["ssh"] : []),
+          ...enabledHostProtocols(host).map((protocol) => protocol.id),
+        ],
+        switches: hostSwitches,
+        osOf: (host) =>
+          osLogoId(usage.get(String(host.id))?.os ?? hostOs(host.id)),
+        lastUsedOf: (host) => {
+          const at = usage.get(String(host.id))?.lastUsedAt;
+          return at ? Date.parse(at) : null;
+        },
+        now: Date.now(),
+      },
+    );
+    // A flat list sorts as one, not folder by folder.
+    return nodes.map((node) => sortHostTree(node, sortKey, pinnedFirst));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shownTree, smartFolders, usage, hostProtocols]);
+
+  const confirm = useConfirm();
+  const [smartEdit, setSmartEdit] = useState<{
+    folder: SmartFolder | null;
+    rules?: SmartRule[];
+  } | null>(null);
+
+  async function handleSmartFolder(id: number, action: "edit" | "delete") {
+    const folder = smartFolders.find((entry) => entry.id === id);
+    if (!folder) return;
+    if (action === "edit") {
+      setSmartEdit({ folder });
+      return;
+    }
+    const ok = await confirm({
+      title: t("smartFolders.deleteConfirm", { name: folder.name }),
+    });
+    if (!ok) return;
+    try {
+      await deleteSmartFolder(id);
+      smartFoldersChanged.notify();
+    } catch {
+      toast.error(t("smartFolders.deleteFailed"));
+    }
+  }
 
   function handleSortChange(key: SortKey) {
     updateSidebarPrefs((prev) => ({
@@ -559,6 +652,18 @@ export function HostsPanel({
                     <XIcon />
                     {t("hosts.filterClearAll")}
                   </DropdownMenuItem>
+                  <DropdownMenuItem
+                    disabled={!filterActive}
+                    onSelect={() =>
+                      setSmartEdit({
+                        folder: null,
+                        rules: filtersToRules(filterState),
+                      })
+                    }
+                  >
+                    <FilterIcon />
+                    {t("smartFolders.saveAs")}
+                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuLabel>
                     {t("hosts.filterStatusGroup")}
@@ -715,6 +820,12 @@ export function HostsPanel({
                     {t("hosts.newFolder")}
                   </DropdownMenuItem>
                   <DropdownMenuItem
+                    onClick={() => setSmartEdit({ folder: null })}
+                  >
+                    <FilterIcon className="size-icon" />
+                    {t("smartFolders.new")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
                     onClick={() =>
                       window.dispatchEvent(new CustomEvent("hosts:expand-all"))
                     }
@@ -832,20 +943,15 @@ export function HostsPanel({
         <div className="flex flex-col flex-1 min-h-0">
           <SidebarTree
             children={
-              liveHostTree
-                ? groupHosts(
-                    applyFilters(
-                      sortHostTree(liveHostTree, sortKey, pinnedFirst),
-                      filterState,
-                      hostSwitches,
-                      authOf,
-                    ),
-                    groupKey,
-                    groupLabel,
-                    authOf,
-                  ).children
+              shownTree
+                ? [
+                    ...smartNodes,
+                    ...groupHosts(shownTree, groupKey, groupLabel, authOf)
+                      .children,
+                  ]
                 : []
             }
+            onSmartFolder={(id, action) => void handleSmartFolder(id, action)}
             onOpenTab={(host, type, options) => {
               onOpenTab(host, type, options);
               if (sidebarPrefs.display.closeOnOpen) onCloseSidebar?.();
@@ -870,6 +976,15 @@ export function HostsPanel({
             hostClickBehavior={sidebarPrefs.display.hostClickBehavior}
           />
         </div>
+      )}
+
+      {smartEdit && (
+        <SmartFolderDialog
+          folder={smartEdit.folder}
+          rules={smartEdit.rules}
+          hosts={rawHosts}
+          onClose={() => setSmartEdit(null)}
+        />
       )}
 
       {/* Plugins mount their own host-list dialogs here. */}

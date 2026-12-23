@@ -4,6 +4,8 @@ import { dashboardLogger } from "../logging/logger.js";
 import { AuthManager } from "../auth/auth-manager.js";
 import { DataCrypto } from "../crypto/data-crypto.js";
 import { recentActivity } from "../plugins/activity-provider.js";
+import { createCurrentHostUsageRepository } from "../database/repositories/factory.js";
+import { PermissionManager } from "../rbac/permission-manager.js";
 
 const router = express.Router();
 
@@ -14,6 +16,20 @@ const serverStartTime = Date.now();
 
 function isUserDataUnlocked(userId: string): boolean {
   return DataCrypto.getUserDataKey(userId) !== null;
+}
+
+/** For the "last used" rule of smart folders. */
+async function recordHostUse(userId: string, hostId: number): Promise<void> {
+  if (!Number.isInteger(hostId) || hostId <= 0) return;
+  const access = await PermissionManager.getInstance().canAccessHost(
+    userId,
+    hostId,
+    "connect",
+  );
+  if (!access.hasAccess) return;
+  await createCurrentHostUsageRepository().record(userId, hostId, {
+    lastUsedAt: new Date().toISOString(),
+  });
 }
 
 /**
@@ -169,6 +185,9 @@ router.post(
         hostId,
         hostName,
       });
+      if (result.status !== "invalid_type" && result.status !== "denied") {
+        await recordHostUse(userId, Number(hostId));
+      }
       if (result.status === "invalid_type") {
         return res.status(400).json({
           error:

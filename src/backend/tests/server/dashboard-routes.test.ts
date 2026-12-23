@@ -6,6 +6,7 @@ import express from "express";
 const state = vi.hoisted(() => ({
   unlocked: true,
   activity: [] as unknown[],
+  used: [] as number[],
   recordResult: { status: "logged", id: 1 } as {
     status: string;
     id?: number;
@@ -42,6 +43,24 @@ vi.mock("../../plugins/activity-provider.js", () => ({
   },
 }));
 
+vi.mock("../../database/repositories/factory.js", () => ({
+  createCurrentHostUsageRepository: () => ({
+    record: async (_userId: string, hostId: number) => {
+      state.used.push(hostId);
+    },
+  }),
+}));
+
+vi.mock("../../rbac/permission-manager.js", () => ({
+  PermissionManager: {
+    getInstance: () => ({
+      canAccessHost: async (_userId: string, hostId: number) => ({
+        hasAccess: hostId !== 99,
+      }),
+    }),
+  },
+}));
+
 const { default: dashboardRoutes } =
   await import("../../server/dashboard-routes.js");
 
@@ -51,6 +70,7 @@ let baseUrl: string;
 beforeEach(async () => {
   state.unlocked = true;
   state.activity = [];
+  state.used = [];
   state.recordResult = { status: "logged", id: 1 };
 
   const app = express();
@@ -133,6 +153,28 @@ describe("POST /dashboard/activity/log", () => {
       body: JSON.stringify({ type: "terminal", hostId: 1, hostName: "prod" }),
     });
     expect(res.status).toBe(404);
+  });
+});
+
+describe("last used for smart folders", () => {
+  const log = (hostId: number) =>
+    fetch(`${baseUrl}/dashboard/activity/log`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ type: "docker", hostId, hostName: "web" }),
+    });
+
+  it("is kept even when recent activity is off", async () => {
+    state.recordResult = { status: "unavailable" };
+    await log(5);
+    expect(state.used).toEqual([5]);
+  });
+
+  it("is not kept for a host the user cannot reach", async () => {
+    await log(99);
+    state.recordResult = { status: "denied" };
+    await log(5);
+    expect(state.used).toEqual([]);
   });
 });
 

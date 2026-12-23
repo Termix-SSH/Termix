@@ -37,6 +37,21 @@ vi.mock(
     useOptionalShellController: () => shell,
   }),
 );
+const smart = vi.hoisted(() => ({
+  folders: [] as unknown[],
+  remove: vi.fn(async () => {}),
+}));
+vi.mock("@/api/smart-folders-api", () => ({
+  getSmartFolders: async () => smart.folders,
+  getHostUsage: async () => [],
+  deleteSmartFolder: smart.remove,
+  saveSmartFolder: vi.fn(async () => ({})),
+  recordHostOsOnServer: vi.fn(async () => {}),
+}));
+vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useConfirm: () => async () => true,
+}));
 vi.mock("@/main-axios", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getSSHHosts: vi.fn(async () => []),
@@ -155,6 +170,38 @@ describe("HostsPanel", () => {
     await settle();
     fireEvent.click(screen.getAllByText("Prod")[0]);
     await settle();
+  });
+
+  it("shows a smart folder whose rows are the same hosts", async () => {
+    smart.folders = [
+      {
+        id: 3,
+        syncId: "s3",
+        name: "Blue ones",
+        rules: { match: "all", rules: [{ field: "tag", values: ["blue"] }] },
+      },
+    ];
+    renderPanel();
+    await settle();
+    const before = screen.getAllByText("web").length;
+    fireEvent.click(screen.getByText("Blue ones"));
+    await settle();
+    expect(screen.getAllByText("web").length).toBe(before + 1);
+    expect(screen.getAllByText("solo").length).toBe(2);
+    fireEvent.click(
+      screen.getAllByRole("button", {
+        name: /smartFolders.delete|delete smart/i,
+      })[0],
+    );
+    await settle();
+    expect(smart.remove).toHaveBeenCalledWith(3);
+    fireEvent.click(
+      screen.getAllByRole("button", {
+        name: /smartFolders.edit|edit smart/i,
+      })[0],
+    );
+    expect(await screen.findByRole("dialog")).toBeTruthy();
+    smart.folders = [];
   });
 
   it("filters by a query and shows the empty and loading states", async () => {

@@ -68,6 +68,10 @@ import {
   useSourcesRequest,
 } from "./page-requests";
 
+const SmartFolderDialog = lazyPart(() =>
+  import("../sidebar/SmartFolderDialog").then((m) => m.SmartFolderDialog),
+);
+
 const SourcesView = lazyPart(() =>
   import("./sources/SourcesView").then((m) => m.SourcesView),
 );
@@ -162,6 +166,7 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
     open: boolean;
   } | null>(null);
   const [query, setQuery] = useState("");
+  const [savingSearch, setSavingSearch] = useState(false);
   const [selected, setSelected] = useState(new Set<string>());
   const [share, setShare] = useState<Host | null>(null);
   // Share picked in the sidebar shows here, where it has room.
@@ -349,9 +354,7 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
       header: name,
       width: 120,
       sortValue: (host: Host) => fieldValue(host, name),
-      cell: (host: Host) => (
-        <CustomFieldValue value={fieldValue(host, name)} />
-      ),
+      cell: (host: Host) => <CustomFieldValue value={fieldValue(host, name)} />,
     }));
   const addHost = () => requestManage({ kind: "host", hostId: null });
   const sources = useSourcesRequest();
@@ -493,6 +496,11 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
             </Button>
           )}
           <SearchBox value={query} onChange={setQuery} />
+          {query.trim() && (
+            <Button onClick={() => setSavingSearch(true)}>
+              {t("smartFolders.saveAs")}
+            </Button>
+          )}
           <DocsLink core="hosts" />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -575,6 +583,14 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
         )
       }
     >
+      {savingSearch && (
+        <SmartFolderDialog
+          folder={null}
+          rules={[{ field: "text", values: [query.trim()] }]}
+          hosts={hosts.list}
+          onClose={() => setSavingSearch(false)}
+        />
+      )}
       <SharedWithYou
         onOpen={(share) =>
           tabs.openSingleton(

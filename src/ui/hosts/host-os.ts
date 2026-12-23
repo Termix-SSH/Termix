@@ -22,18 +22,20 @@ function read(): Record<string, string> {
   return names;
 }
 
-export function rememberHostOs(hostId: number | string, os: unknown): void {
-  if (typeof os !== "string") return;
+/** True when the host reported a name this browser had not seen. */
+export function rememberHostOs(hostId: number | string, os: unknown): boolean {
+  if (typeof os !== "string") return false;
   const name = os.trim().slice(0, 120);
   const id = String(hostId);
   const current = read();
-  if (!name || current[id] === name) return;
+  if (!name || current[id] === name) return false;
   const next = { ...current, [id]: name };
   const ids = Object.keys(next);
   if (ids.length > MAX_HOSTS) delete next[ids[0]];
   names = next;
   saveLocalJson(KEY, next);
   listeners.emit();
+  return true;
 }
 
 export function hostOs(hostId: number | string): string | null {

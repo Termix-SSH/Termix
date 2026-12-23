@@ -11279,5 +11279,44 @@
       "hostbased": "Host based",
       "none": "No password or key"
     }
+  },
+  "smartFolders": {
+    "new": "New smart folder",
+    "edit": "Edit smart folder",
+    "delete": "Delete smart folder",
+    "saveAs": "Save as smart folder",
+    "description": "A saved filter. It shows in the host list and updates on its own.",
+    "name": "Name",
+    "match": "Show hosts that match",
+    "matchAll": "All rules",
+    "matchAny": "Any rule",
+    "field": "Rule",
+    "addRule": "Add rule",
+    "removeRule": "Remove rule",
+    "addValue": "Add value",
+    "removeValue": "Remove {{value}}",
+    "textPlaceholder": "Name, address or user, comma separated",
+    "fieldName": "Field name",
+    "fieldValue": "Field value",
+    "anyValue": "Any value",
+    "usedWithin": "Opened in the last",
+    "notUsedWithin": "Not opened in the last",
+    "days": "days",
+    "fields": {
+      "tag": "Tag",
+      "status": "Status",
+      "os": "Operating system",
+      "protocol": "Protocol",
+      "auth": "Sign in method",
+      "feature": "Tool",
+      "text": "Text",
+      "customField": "Custom field",
+      "lastUsed": "Last opened"
+    },
+    "saved": "Smart folder saved",
+    "saveFailed": "Could not save the smart folder",
+    "tooMany": "You have the most smart folders allowed",
+    "deleteFailed": "Could not delete the smart folder",
+    "deleteConfirm": "Delete the smart folder {{name}}? Its hosts stay."
   }
 }

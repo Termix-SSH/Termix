@@ -19,6 +19,7 @@ import { kit } from "@/components/kit-looks";
  */
 export function FolderActions({
   folder,
+  smart,
   managed,
   onOpenAllSessions,
   onShareFolder,
@@ -27,6 +28,8 @@ export function FolderActions({
   onDeleteFolder,
 }: {
   folder: HostFolder;
+  /** A saved filter: only opening, editing and deleting apply. */
+  smart?: boolean;
   managed?: boolean;
   onOpenAllSessions: (folder: HostFolder) => void;
   onShareFolder?: (folder: HostFolder) => void;
@@ -44,7 +47,7 @@ export function FolderActions({
       onSelect: () => onOpenAllSessions(folder),
     },
   ];
-  if (onShareFolder)
+  if (onShareFolder && !smart)
     actions.push({
       id: "share",
       label: t("hosts.shareFolder"),
@@ -58,28 +61,29 @@ export function FolderActions({
       icon: <KeyIcon />,
       onSelect: onPersonalLogin,
     });
-  actions.push({
-    id: "defaults",
-    label: t("hostDefaults.folderDefaultsAction"),
-    icon: <SlidersIcon />,
-    onSelect: () =>
-      window.dispatchEvent(
-        new CustomEvent("host-manager:edit-defaults", {
-          detail: { level: "folder", folderName: folder.path ?? folder.name },
-        }),
-      ),
-  });
+  if (!smart)
+    actions.push({
+      id: "defaults",
+      label: t("hostDefaults.folderDefaultsAction"),
+      icon: <SlidersIcon />,
+      onSelect: () =>
+        window.dispatchEvent(
+          new CustomEvent("host-manager:edit-defaults", {
+            detail: { level: "folder", folderName: folder.path ?? folder.name },
+          }),
+        ),
+    });
   if (!managed)
     actions.push(
       {
         id: "edit",
-        label: t("hosts.editFolder"),
+        label: smart ? t("smartFolders.edit") : t("hosts.editFolder"),
         icon: <PencilIcon />,
         onSelect: () => onManageFolder(folder),
       },
       {
         id: "delete",
-        label: t("hosts.deleteFolder"),
+        label: smart ? t("smartFolders.delete") : t("hosts.deleteFolder"),
         icon: <TrashIcon />,
         danger: true,
         onSelect: () => onDeleteFolder(folder),
