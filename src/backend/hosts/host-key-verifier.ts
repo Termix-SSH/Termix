@@ -375,6 +375,11 @@ export class SSHHostKeyVerifier {
             userId,
             changeCount: host.hostKeyChangedCount || 0,
           });
+          pluginEvents.emit(TOPICS.hostKeyChanged, {
+            hostId,
+            oldFingerprint: host.hostKeyFingerprint,
+            newFingerprint: fingerprint,
+          });
 
           if (!ws) {
             sshLogger.error(
