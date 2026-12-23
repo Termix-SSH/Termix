@@ -143,7 +143,7 @@ export function WatchEditor({
       <p className="text-small text-fg-dim">{t("terminalTools.watch.note")}</p>
 
       {rules.length > 0 && (
-        <div className={`flex flex-col ${kit.lineBox}`}>
+        <div className={`flex flex-col rounded-card ${kit.lineBox}`}>
           {rules.map((rule) => (
             <div
               key={rule.id}
