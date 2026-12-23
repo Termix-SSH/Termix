@@ -82,6 +82,17 @@ const routes = new Map<string, Route>();
 /** One server per plugin route, so disposal can close exactly its sockets. */
 const servers = new Map<string, WebSocketServer>();
 
+/**
+ * No permessage-deflate. Terminal output mixes secrets with text others can
+ * choose, so compressed sizes would leak, and it costs about 200 KB a socket.
+ */
+const socketServer = () =>
+  new WebSocketServer({
+    noServer: true,
+    maxPayload: MAX_PAYLOAD_BYTES,
+    perMessageDeflate: false,
+  });
+
 const attachedServers = new Set<HttpServer>();
 
 function normalizePath(path: string): string {
@@ -414,10 +425,7 @@ export function registerPluginWsRoute(
     handler,
   });
   if (options.public) auditPublicSocket(pluginId, normalized);
-  servers.set(
-    routeKey,
-    new WebSocketServer({ noServer: true, maxPayload: MAX_PAYLOAD_BYTES }),
-  );
+  servers.set(routeKey, socketServer());
 
   pluginLogger.info(`Mounted /plugin-ws/${pluginId}${normalized}`, {
     operation: "plugin_ws_mount",
@@ -445,10 +453,7 @@ export function registerCoreWsRoute(
     handler,
     core: true,
   });
-  servers.set(
-    routeKey,
-    new WebSocketServer({ noServer: true, maxPayload: MAX_PAYLOAD_BYTES }),
-  );
+  servers.set(routeKey, socketServer());
   return () => disposeRoute(routeKey, "core", normalized);
 }
 
