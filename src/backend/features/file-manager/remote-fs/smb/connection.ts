@@ -147,7 +147,11 @@ export class SmbConnection {
       },
     });
     this.socket.setNoDelay(true);
-    this.socket.on("error", (error) => this.fail(error));
+    this.socket.on("error", (error: NodeJS.ErrnoException) => {
+      // A dropped connection says so in the close event that follows.
+      if (error.code === "ECONNRESET" || error.code === "EPIPE") return;
+      this.fail(error);
+    });
     this.socket.on("close", () =>
       this.fail(
         new RemoteStopError(
