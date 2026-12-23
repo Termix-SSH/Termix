@@ -45,6 +45,7 @@ export function HighlightRules({
   const swatch = (value: HighlightColor) => (
     <span
       aria-hidden
+      data-check-bg="skip"
       className={`size-icon shrink-0 rounded-control ${kit.lineBox}`}
       style={{ background: colors[value] }}
     />
