@@ -79,6 +79,7 @@ import {
   type GatewayAnswers,
   type GatewayQuestion,
 } from "./gateway-question.ts";
+import { supportsH264 } from "./rdp-graphics-decoder";
 import {
   supportedRustdeskCodecs,
   type RustdeskDisplays,
@@ -465,10 +466,12 @@ const GuacamoleAppInner = React.forwardRef<
     // A code works once; the password stays for a reconnect.
     rustdeskLogin.current = { password };
 
-    const gateway =
-      resolvedProtocolForConnect === "rdp"
-        ? { ...gatewayAnswers.current, fields: hostConfig.gatewayFields }
-        : undefined;
+    const isRdp = resolvedProtocolForConnect === "rdp";
+    const h264 = isRdp && (await supportsH264());
+    if (stale()) return false;
+    const gateway = isRdp
+      ? { ...gatewayAnswers.current, fields: hostConfig.gatewayFields }
+      : undefined;
 
     // Outside Electron there is only one backend, so the origin is moot and
     // the API layer ignores it; inside, it decides which backend mints the
@@ -546,6 +549,7 @@ const GuacamoleAppInner = React.forwardRef<
               ignoreCert: true,
               rustdesk,
               gateway,
+              h264,
             },
             resolvedOrigin,
           )
@@ -560,6 +564,7 @@ const GuacamoleAppInner = React.forwardRef<
             rustdesk,
             wake,
             gateway,
+            h264,
           );
     if (stale()) return false;
     if (result) {

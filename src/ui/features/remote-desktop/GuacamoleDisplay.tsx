@@ -62,12 +62,12 @@ import { systemKeyLock, watchRightAlt } from "./guacamole-meta-key.ts";
 import { useKeyboardCapture } from "./guacamole-keyboard-capture.ts";
 import { useFollowContainer } from "./guacamole-follow-container.ts";
 
+import { rdpGraphicsPlayer, type GraphicsHealth } from "./rdp-graphics";
 import {
   RUSTDESK_DISPLAYS_ARGUMENT,
   RUSTDESK_REFRESH_ARGUMENT,
   readRustdeskDisplays,
   rustdeskVideoPlayer,
-  type RustdeskVideoPlayer,
 } from "./rustdesk-video";
 
 import type {
@@ -155,7 +155,7 @@ export const GuacamoleDisplay = forwardRef<
   onGatewayQuestionRef.current = onGatewayQuestion;
   const onDisplaysRef = useRef(onDisplays);
   onDisplaysRef.current = onDisplays;
-  const videoRef = useRef<RustdeskVideoPlayer | null>(null);
+  const videoRef = useRef<{ close(): void } | null>(null);
   const filesystemRef = useRef<Guacamole.Object | null>(null);
   // Held in a ref so tearing down the client can report the loss without
   // rebuilding the connect callback whenever the parent re-renders.
@@ -699,10 +699,19 @@ export const GuacamoleDisplay = forwardRef<
       return Guacamole.AudioPlayer.getInstance(stream, mimetype);
     };
 
+    const graphicsHealth: GraphicsHealth = { failures: [] };
     client.onvideo = (stream, layer, mimetype) => {
       if (clientRef.current !== client) return null;
       videoRef.current?.close();
-      videoRef.current = rustdeskVideoPlayer(stream, layer, mimetype, {
+      const graphics = rdpGraphicsPlayer(
+        stream,
+        layer,
+        mimetype,
+        graphicsHealth,
+        () => readyGateRef.current?.sync(),
+      );
+      if (graphics) return (videoRef.current = graphics);
+      const player = rustdeskVideoPlayer(stream, layer, mimetype, {
         onUnsupported: () => {
           if (clientRef.current !== client) return;
           onError?.(t("remoteDesktop.rustdesk.videoUnsupported"));
@@ -712,7 +721,8 @@ export const GuacamoleDisplay = forwardRef<
           sendArgument(client, RUSTDESK_REFRESH_ARGUMENT, "1");
         },
       });
-      return videoRef.current;
+      videoRef.current = player;
+      return player;
     };
 
     client.onargv = (stream, _mimetype, name) => {

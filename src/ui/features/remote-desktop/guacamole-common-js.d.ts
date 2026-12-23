@@ -40,6 +40,7 @@ declare module "guacamole-common-js" {
 
     class Layer {
       getCanvas(): HTMLCanvasElement;
+      resize(width: number, height: number): void;
       width: number;
       height: number;
     }

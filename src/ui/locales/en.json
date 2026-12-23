@@ -5245,6 +5245,7 @@
           "backspaceKey": "Backspace key",
           "colorDepth": "Color depth",
           "resizeMethod": "Resize method",
+          "graphics": "Graphics",
           "driveNamePlaceholder": "Termix Drive",
           "options": {
             "any": "Any",
@@ -5253,6 +5254,7 @@
             "color16": "16-bit",
             "color24": "24-bit",
             "color32": "32-bit",
+            "compatible": "Compatible",
             "displayUpdate": "Display update",
             "reconnect": "Reconnect",
             "preserve": "Preserve",

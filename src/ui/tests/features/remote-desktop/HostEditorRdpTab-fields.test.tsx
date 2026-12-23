@@ -87,6 +87,7 @@ describe("HostEditorRdpTab fields", () => {
       "kdc-url",
       "color-depth",
       "dpi",
+      "graphics",
       "enable-drive",
       "drive-name",
       "client-name",
@@ -104,6 +105,19 @@ describe("HostEditorRdpTab fields", () => {
     expect(latest.domain).toBe("x");
     expect(fields).toHaveBeenCalledWith("ignoreCert", true);
     expect(fields).toHaveBeenCalledWith("rdpAutoResize", true);
+  });
+
+  it("offers automatic, H.264 and compatible graphics", () => {
+    render(<Harness />);
+    const graphics = [...document.querySelectorAll("select")].find((select) =>
+      [...select.options].some((option) => option.value === "h264"),
+    )!;
+    expect([...graphics.options].map((option) => option.value)).toEqual([
+      "auto",
+      "h264",
+      "compatible",
+    ]);
+    expect(graphics.value).toBe("auto");
   });
 
   it("asks for the VM only with VMConnect", () => {

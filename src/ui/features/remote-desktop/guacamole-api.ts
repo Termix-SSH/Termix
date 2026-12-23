@@ -110,6 +110,8 @@ interface GuacamoleTokenRequest {
   ignoreCert?: boolean;
   rustdesk?: RustdeskRequest;
   gateway?: GatewayRequest;
+  /** RDP: this browser plays H.264. */
+  h264?: boolean;
 }
 
 /** What the page may do with the session's content. */
@@ -168,6 +170,7 @@ export async function getGuacamoleToken(
         "ignore-cert": request.ignoreCert,
         ...rustdeskParams(request.rustdesk),
         ...gatewayParams(request.gateway),
+        ...(request.h264 ? { h264: true } : {}),
       },
     );
     return response.data;
@@ -197,6 +200,7 @@ export async function getGuacamoleTokenFromHost(
   rustdesk?: RustdeskRequest,
   wake?: { onWaking: () => void; stale: () => boolean },
   gateway?: GatewayRequest,
+  h264?: boolean,
 ): Promise<GuacamoleTokenResponse> {
   try {
     // A locally-originated session is served by the embedded backend, which
@@ -231,6 +235,7 @@ export async function getGuacamoleTokenFromHost(
           ...(choices?.sound === false ? { sound: false } : {}),
           ...rustdeskParams(rustdesk),
           ...gatewayParams(gateway),
+          ...(h264 ? { h264: true } : {}),
         },
       );
     let response = await ask();

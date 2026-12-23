@@ -130,6 +130,30 @@ describe("guacamole API origin", () => {
     );
   });
 
+  it("says when this browser plays H.264", async () => {
+    isElectronMock.mockReturnValue(false);
+    const none = undefined;
+    const sent = async (h264: boolean) => {
+      authApiMock.post.mockClear();
+      await getGuacamoleToken(
+        { protocol: "rdp", hostname: "desk", h264 },
+        "local",
+      );
+      await getGuacamoleTokenFromHost(
+        9,
+        "local",
+        "rdp",
+        ...([none, none, none, none, none, none, none] as const),
+        h264,
+      );
+      return (authApiMock.post.mock.calls as unknown[][]).map(
+        ([, body]) => (body as { h264?: boolean }).h264,
+      );
+    };
+    expect(await sent(true)).toEqual([true, true]);
+    expect(await sent(false)).toEqual([undefined, undefined]);
+  });
+
   it("sends an empty prompted domain for local RDP accounts", async () => {
     isElectronMock.mockReturnValue(false);
 

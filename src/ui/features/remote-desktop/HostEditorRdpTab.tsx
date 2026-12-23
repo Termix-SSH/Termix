@@ -133,6 +133,10 @@ export function HostEditorRdpTab({
             </SettingRow>
             {guac.text("dpi", "dpi", { type: "number", placeholder: "96" })}
             {guac.resizeMethod()}
+            {guac.select("graphics", "graphics", [
+              { value: "h264", text: "H.264" },
+              { value: "compatible", name: "compatible" },
+            ])}
             {guac.toggle("force-lossless", "forceLossless")}
           </SectionCard>
 
