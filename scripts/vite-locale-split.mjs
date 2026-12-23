@@ -17,6 +17,7 @@ const PARTS = [
   "connectionDetails",
   "hostLinkDialog",
   "knownHosts",
+  "serverBackup",
   "smartFolderForm",
   "themeEditor",
 ];

@@ -102,6 +102,11 @@ const toastMock = vi.hoisted(() => ({
   info: vi.fn(),
   dismiss: vi.fn(),
 }));
+vi.mock("@/first-run/RestoreBackup", () => ({
+  RestoreBackup: ({ onBack }: { onBack: () => void }) => (
+    <button onClick={onBack}>restore form</button>
+  ),
+}));
 vi.mock("sonner", () => ({ toast: toastMock }));
 vi.mock("@/components/sonner", () => ({ Toaster: () => null }));
 
@@ -456,6 +461,20 @@ describe("making accounts", () => {
     await waitFor(() => expect(onLogin).toHaveBeenCalled());
     expect(authApi.registerUser).toHaveBeenCalledWith("root", "secret-one");
     expect(isFirstRunMarked()).toBe(true);
+  });
+
+  it("offers a restore only on a server without accounts", async () => {
+    authApi.getSetupRequired.mockResolvedValue({ setup_required: true });
+    renderLogin();
+    fireEvent.click(await screen.findByText("auth.firstAdmin.restore"));
+    fireEvent.click(await screen.findByText("restore form"));
+    expect(await screen.findByText("auth.firstAdmin.title")).toBeTruthy();
+    cleanup();
+    authApi.getSetupRequired.mockResolvedValue({ setup_required: false });
+    renderLogin();
+    fireEvent.click(await screen.findByText("auth.signUp"));
+    expect(await screen.findByText("auth.registerTitle")).toBeTruthy();
+    expect(screen.queryByText("auth.firstAdmin.restore")).toBeNull();
   });
 
   it("checks the password before sending", async () => {

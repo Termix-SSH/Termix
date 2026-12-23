@@ -61,12 +61,19 @@ import {
   ServerFailurePanel,
   UpdatedPanel,
 } from "./StatusPanels";
+import { lazyPart } from "@/lib/lazy-part";
 import {
   removeSilentSigninFromSearch,
   shouldTriggerSilentSignin,
 } from "./silent-signin";
 
-type View = "login" | "register" | "reset" | "second-factor" | "external";
+type View =
+  "login" | "register" | "reset" | "second-factor" | "external" | "restore";
+
+// Only a new server shows it.
+const RestoreBackup = lazyPart(() =>
+  import("@/first-run/RestoreBackup").then((m) => m.RestoreBackup),
+);
 
 export interface LoginPageProps {
   onLogin: (username: string, userId?: string, isAdmin?: boolean) => void;
@@ -439,6 +446,12 @@ export function LoginPage({ onLogin }: LoginPageProps) {
         }}
       />
     );
+  } else if (view === "restore") {
+    return (
+      <LoginFrame title={t("firstRun.restore")}>
+        <RestoreBackup onBack={() => go("register")} />
+      </LoginFrame>
+    );
   } else if (view === "register") {
     title = t(
       firstUser
@@ -536,6 +549,12 @@ export function LoginPage({ onLogin }: LoginPageProps) {
         text={t("auth.hasAccount")}
         action={t("auth.pluginLogin.signIn")}
         onClick={() => go("login")}
+      />
+    ) : view === "register" && firstUser ? (
+      <SwitchLine
+        text={t("auth.firstAdmin.haveBackup")}
+        action={t("auth.firstAdmin.restore")}
+        onClick={() => go("restore")}
       />
     ) : null;
 
