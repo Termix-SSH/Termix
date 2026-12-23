@@ -63,7 +63,13 @@ export function hasMarker(text, marker) {
   return plain.split(/[\r\n]/).some((line) => line.trim() === marker);
 }
 
-export async function typeInTerminal(target, keyboard, marker) {
+// The marker is the line the command should print.
+export async function typeInTerminal(
+  target,
+  keyboard,
+  marker,
+  command = "echo " + marker,
+) {
   let output = "";
   const session = await connectTarget(target, (event) => {
     if (event.method !== "Network.webSocketFrameReceived") return;
@@ -89,7 +95,7 @@ export async function typeInTerminal(target, keyboard, marker) {
       if (output.length && output.length === seen) break;
       seen = output.length;
     }
-    await keyboard.type("echo " + marker);
+    await keyboard.type(command);
     await keyboard.press("Enter");
     let retried = false;
     const start = Date.now();

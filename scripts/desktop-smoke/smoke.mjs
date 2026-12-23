@@ -264,6 +264,22 @@ await check("architecture", () => {
 });
 await check("sigstore", trustRoot);
 const smokePlugin = addPlugin(path.join(data, "server-data/plugins"));
+// A shell the user added, as the app saves it after its own file dialog.
+const windows = process.platform === "win32";
+const shellFolder = "shell-" + randomUUID().slice(0, 8);
+fs.mkdirSync(path.join(data, shellFolder));
+fs.writeFileSync(
+  path.join(data, "local-shells.json"),
+  JSON.stringify([
+    {
+      id: "user:smoke",
+      name: "Smoke shell",
+      path: windows ? process.env.ComSpec : "/bin/sh",
+      args: windows ? ["/d"] : ["-i"],
+      cwd: path.join(data, shellFolder),
+    },
+  ]),
+);
 const launchedAt = Date.now();
 const child = spawn(
   APP,
@@ -440,6 +456,28 @@ if (ready) {
       ),
     );
   });
+  // Picked over the local terminal. Each command prints what only that shell,
+  // in its start folder, would.
+  const shells = [
+    [
+      "Smoke shell",
+      windows ? "for %I in (.) do @echo %~nxI" : 'basename "$PWD"',
+      shellFolder,
+    ],
+    ...(windows ? [["Git Bash", "echo $OSTYPE", "msys"]] : []),
+  ];
+  for (const [name, command, expected] of shells)
+    await check("local-shell/" + name, async () => {
+      await page
+        .getByRole("combobox", { name: "Local terminal shell" })
+        .click();
+      await page.getByRole("option", { name, exact: true }).click();
+      const targets = await fetch(address + "/json/list").then((r) => r.json());
+      const own = targets.find(
+        (t) => t.type === "page" && t.url === page.url(),
+      );
+      await typeInTerminal(own, page.keyboard, expected, command);
+    });
   const hostTable = () => page.locator("table[aria-label='Hosts']");
   async function openHosts() {
     await page
