@@ -5,6 +5,7 @@ mod clipboard;
 mod codec;
 mod drive;
 mod encode;
+mod gateway_auth;
 mod memory;
 mod rail;
 mod rdp;
@@ -15,6 +16,7 @@ mod surface;
 
 use wasm_bindgen::prelude::*;
 
+pub use gateway_auth::GatewayAuth;
 pub use rdp::RdpClient;
 pub use memory::out_of_memory;
 pub use codec::{decode_jpeg_into, Inflater};

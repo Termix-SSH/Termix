@@ -11,7 +11,6 @@ import {
   retryWithLegacyTls,
   retryWithRsaKeyExchange,
   nextSize,
-  normalizeKdcUrl,
   printFile,
   rdpConfig,
   redirectTarget,
@@ -19,6 +18,7 @@ import {
   subjectPublicKey,
   timezoneBias,
 } from "../../../../../../features/remote-desktop/engine/worker/rdp/client.js";
+import { normalizeKdcUrl } from "../../../../../../features/remote-desktop/engine/worker/rdp/kdc-url.js";
 import { Settings } from "../../../../../../features/remote-desktop/engine/worker/remote.js";
 
 describe("subjectPublicKey", () => {

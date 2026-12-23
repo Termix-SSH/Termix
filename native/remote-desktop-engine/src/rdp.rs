@@ -38,6 +38,14 @@ use crate::encode;
 use crate::rail::RailApp;
 use crate::sound::SoundBackend;
 
+/// Asks JS for one KDC round trip, which blocks in the worker.
+pub(crate) fn network_request(f: &Function, protocol: u8, url: &str, data: &[u8]) -> Result<Vec<u8>, String> {
+    let out = f
+        .call3(&JsValue::NULL, &protocol.into(), &url.into(), &Uint8Array::from(data))
+        .map_err(|e| e.as_string().unwrap_or_else(|| "network request failed".to_owned()))?;
+    Ok(Uint8Array::new(&out).to_vec())
+}
+
 // IronRDP's ActiveStage composites this channel into the session framebuffer.
 // No H.264 decoder is configured, so only non-AVC capabilities are advertised.
 struct GraphicsHandler;
@@ -698,10 +706,7 @@ impl RdpClient {
             .ok()
             .and_then(|f| f.dyn_into::<Function>().ok())
             .ok_or("Kerberos needs a network function")?;
-        let out = f
-            .call3(&JsValue::NULL, &protocol.into(), &url.into(), &Uint8Array::from(data))
-            .map_err(|e| e.as_string().unwrap_or_else(|| "network request failed".to_owned()))?;
-        Ok(Uint8Array::new(&out).to_vec())
+        network_request(&f, protocol, url, data)
     }
 
     fn pump(&mut self) {

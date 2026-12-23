@@ -3,8 +3,10 @@ import path from "node:path";
 import { encode, Status } from "../protocol.js";
 import type { EngineConfig, LogLevel, Port, ToWorker } from "../messages.js";
 import { Output } from "./output.js";
+import { GATEWAY_QUESTION } from "./rdp/gateway/settings.js";
 import { Display } from "./display.js";
 import { DriveFolder, STREAM_INDEX_MIMETYPE } from "./filesystem.js";
+import type { GatewayQuestion } from "./rdp/gateway/certificate.js";
 import {
   REFRESH_ARGUMENT,
   Settings,
@@ -326,6 +328,11 @@ export class EngineCore implements RemoteHost {
     this.out.flush();
     this.port.post({ t: "closed" });
     this.stop();
+  }
+
+  ask(question: GatewayQuestion): void {
+    if (!this.owner) return;
+    this.out.to(this.owner, encode(GATEWAY_QUESTION, JSON.stringify(question)));
   }
 
   clipboard(text: string): void {

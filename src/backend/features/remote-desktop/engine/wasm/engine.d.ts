@@ -13,6 +13,16 @@ export function out_of_memory(): boolean;
  * Encodes raw RGBA pixels (a cursor, a glyph) that are not in a surface.
  */
 export function encode_rgba_png(pixels: Uint8Array, width: number, height: number): Uint8Array;
+export class GatewayAuth {
+  free(): void;
+  [Symbol.dispose](): void;
+  constructor(config: string, negotiate: boolean, network?: Function | null);
+  /**
+   * Takes the gateway's token, empty on the first call, and returns ours.
+   */
+  step(input: Uint8Array): Uint8Array;
+  readonly complete: boolean;
+}
 export class Inflater {
   free(): void;
   [Symbol.dispose](): void;
@@ -109,12 +119,16 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 
 export interface InitOutput {
   readonly memory: WebAssembly.Memory;
+  readonly __wbg_gatewayauth_free: (a: number, b: number) => void;
   readonly __wbg_inflater_free: (a: number, b: number) => void;
   readonly __wbg_rdpclient_free: (a: number, b: number) => void;
   readonly __wbg_surface_free: (a: number, b: number) => void;
   readonly decode_jpeg_into: (a: number, b: number, c: number, d: number, e: number) => number;
   readonly encode_rgba_png: (a: number, b: number, c: number, d: number, e: number) => void;
   readonly engine_version: (a: number) => void;
+  readonly gatewayauth_complete: (a: number) => number;
+  readonly gatewayauth_new: (a: number, b: number, c: number, d: number, e: number) => void;
+  readonly gatewayauth_step: (a: number, b: number, c: number, d: number) => void;
   readonly inflater_inflate: (a: number, b: number, c: number, d: number, e: number) => void;
   readonly inflater_new: () => number;
   readonly inflater_reset: (a: number) => void;

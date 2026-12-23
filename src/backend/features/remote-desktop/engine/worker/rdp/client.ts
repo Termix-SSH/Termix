@@ -1,6 +1,7 @@
 import net from "node:net";
 import tls from "node:tls";
 import crypto from "node:crypto";
+import type { Duplex } from "node:stream";
 import { Status } from "../../protocol.js";
 import type { RdpClient as WasmRdpClient } from "../../wasm/engine.js";
 import type { PixelSource } from "../display.js";
@@ -15,6 +16,11 @@ import { Keyboard, type Locks } from "./keyboard.js";
 import { DEFAULT_LAYOUT } from "./layouts.js";
 import { DriveCallbacks } from "./drive.js";
 import { kerberosRequest } from "./kdc.js";
+import { normalizeKdcUrl } from "./kdc-url.js";
+import { gatewayOptions } from "./gateway/options.js";
+import { connectGateway } from "./gateway/tunnel.js";
+import { GatewayQuestionError } from "./gateway/certificate.js";
+import { GatewayError } from "./gateway/packets.js";
 
 type RdpEvent =
   | { k: "send"; data: Uint8Array }
@@ -123,21 +129,6 @@ export function nextSize(
 export function scaleFromDpi(dpi: number): number {
   if (!dpi || dpi <= 96) return 100;
   return Math.min(500, Math.round((dpi * 100) / 96));
-}
-
-/** A KDC as host, host:port or a full URL, to a URL with a scheme and port. */
-export function normalizeKdcUrl(raw: string): string {
-  const value = raw.trim();
-  if (!value) return "";
-  const withScheme = /^[a-z]+:\/\//i.test(value) ? value : `tcp://${value}`;
-  try {
-    const url = new URL(withScheme);
-    if (!url.hostname) return "";
-    const port = url.port || (url.protocol === "https:" ? "" : "88");
-    return `${url.protocol}//${url.hostname.includes(":") ? `[${url.hostname}]` : url.hostname}${port ? `:${port}` : ""}${url.pathname === "/" ? "" : url.pathname}`;
-  } catch {
-    return "";
-  }
 }
 
 function on(s: Settings, name: string, fallback: boolean): boolean {
@@ -374,8 +365,10 @@ const KIND_STATUS: Record<string, [string, number]> = {
  */
 export class RdpClient implements RemoteClient, PixelSource {
   private rdp: WasmRdpClient | null = null;
-  private raw: net.Socket | null = null;
-  private socket: net.Socket | tls.TLSSocket | null = null;
+  /** The TCP socket, or the tunnel through an RD Gateway. */
+  private raw: Duplex | null = null;
+  private socket: Duplex | null = null;
+  private gateway: AbortController | null = null;
   private keyboard: Keyboard;
   private drive: DriveCallbacks | null = null;
   private timer: NodeJS.Timeout | null = null;
@@ -404,13 +397,6 @@ export class RdpClient implements RemoteClient, PixelSource {
 
   start(): void {
     const s = this.host.settings;
-    if (s.has("gateway-hostname")) {
-      this.host.fail(
-        "RD Gateway needs an external guacd. Set its address in Remote Desktop settings.",
-        Status.UNSUPPORTED,
-      );
-      return;
-    }
     const initial = clampRdpSize(s.int("width", 1280), s.int("height", 720));
     this.size = {
       ...initial,
@@ -461,10 +447,19 @@ export class RdpClient implements RemoteClient, PixelSource {
     };
     this.rdp = new this.host.wasm.RdpClient(JSON.stringify(config), callbacks);
 
-    const raw = net.connect({
+    const to = {
       host: target?.host ?? dialHost(s),
       port: target?.port ?? s.int("port", 3389),
-    });
+    };
+    if (s.has("gateway-hostname")) {
+      void this.connectThroughGateway({
+        ...to,
+        // The gateway looks the name up, not Termix.
+        host: target?.host ?? s.get("hostname"),
+      });
+      return;
+    }
+    const raw = net.connect(to);
     raw.setNoDelay(true);
     this.raw = raw;
     this.socket = raw;
@@ -484,6 +479,47 @@ export class RdpClient implements RemoteClient, PixelSource {
       this.socketError(error, reached),
     );
     raw.on("close", () => this.socketClosed(raw));
+  }
+
+  private async connectThroughGateway(target: {
+    host: string;
+    port: number;
+  }): Promise<void> {
+    const attempt = new AbortController();
+    this.gateway = attempt;
+    try {
+      const raw = await connectGateway(
+        gatewayOptions(this.host, target),
+        attempt.signal,
+      );
+      if (attempt.signal.aborted) {
+        raw.destroy();
+        return;
+      }
+      this.raw = raw;
+      this.socket = raw;
+      raw.on("data", this.onPlainData);
+      raw.on("error", (error: Error) => {
+        if (this.stopped || attempt.signal.aborted) return;
+        if (error instanceof GatewayError)
+          this.host.fail(error.message, error.status);
+        else this.socketError(error, true);
+      });
+      raw.on("close", () => this.socketClosed(raw));
+      this.rdp?.start();
+      this.pump();
+    } catch (error) {
+      if (this.stopped || attempt.signal.aborted) return;
+      if (error instanceof GatewayQuestionError) this.host.ask(error.question);
+      if (error instanceof GatewayError) {
+        this.host.fail(error.message, error.status);
+        return;
+      }
+      this.host.log("warn", "RD Gateway error", {
+        error: (error as Error).message,
+      });
+      this.host.fail("The RD Gateway connection failed", Status.UPSTREAM_ERROR);
+    }
   }
 
   private readonly onPlainData = (chunk: Buffer) => {
@@ -512,7 +548,7 @@ export class RdpClient implements RemoteClient, PixelSource {
     this.host.log("warn", "RDP socket error", { error: error.message });
   }
 
-  private socketClosed(raw: net.Socket): void {
+  private socketClosed(raw: Duplex): void {
     if (this.stopped || this.reconnecting || raw !== this.raw) return;
     if (this.connected) this.host.closed();
     else
@@ -792,6 +828,8 @@ export class RdpClient implements RemoteClient, PixelSource {
     this.connected = false;
     this.rdp?.shutdown();
     this.pump();
+    this.gateway?.abort();
+    this.gateway = null;
     this.socket?.destroy();
     this.rdp?.free();
     this.rdp = null;
@@ -826,6 +864,7 @@ export class RdpClient implements RemoteClient, PixelSource {
   stop(): void {
     if (this.stopped) return;
     this.stopped = true;
+    this.gateway?.abort();
     if (this.timer) clearInterval(this.timer);
     if (this.resizeTimer) clearTimeout(this.resizeTimer);
     if (this.holdTimer) clearTimeout(this.holdTimer);

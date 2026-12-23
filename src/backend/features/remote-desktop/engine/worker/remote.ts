@@ -3,6 +3,7 @@ import type { Output } from "./output.js";
 import type { DriveFolder } from "./filesystem.js";
 import type { LogLevel } from "../messages.js";
 import type { Wasm } from "./wasm.js";
+import type { GatewayQuestion } from "./rdp/gateway/certificate.js";
 
 /** Connection parameters by guacd's names, with typed reads. */
 export class Settings {
@@ -54,6 +55,8 @@ export interface RemoteHost {
   fail(message: string, status: number): void;
   /** The remote side closed normally. */
   closed(): void;
+  /** Tells the owner's browser what to confirm before it tries again. */
+  ask(question: GatewayQuestion): void;
   /** Text the remote copied, for every user. */
   clipboard(text: string): void;
   /** A file for the owner to download (RDP Download folder, printing). */
