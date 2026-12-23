@@ -10,11 +10,13 @@ const {
   resourcesDirFor,
   checkPluginRuntime,
   dropForeignBuilds,
+  endPackageSearch,
 } = require("../../../../packaging/build/after-pack.cjs") as {
   dropForeignBuilds: (
     resourcesDir: string,
     context: { electronPlatformName: string; arch: number | string },
   ) => string[];
+  endPackageSearch: (resourcesDir: string) => string;
   copyPluginSdk: (resourcesDir: string, sdkDir?: string) => string;
   checkPluginRuntime: (
     resourcesDir: string,
@@ -221,5 +223,17 @@ describe("afterPack foreign native builds", () => {
       dropForeignBuilds(dir, { electronPlatformName: "linux", arch: "arm64" }),
     ).toEqual([]);
     expect(fs.existsSync(path.join(pkg, "build", "Release"))).toBe(true);
+  });
+});
+
+describe("afterPack package search", () => {
+  it("stops Node from looking above the app for a package.json", () => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "termix-after-pack-"));
+    fs.mkdirSync(path.join(dir, "app.asar.unpacked"));
+    const file = endPackageSearch(dir);
+    expect(file).toBe(path.join(dir, "app.asar.unpacked", "package.json"));
+    expect(JSON.parse(fs.readFileSync(file, "utf8"))).toEqual({
+      type: "commonjs",
+    });
   });
 });

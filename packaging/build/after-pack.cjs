@@ -124,6 +124,18 @@ function dropForeignBuilds(resourcesDir, { electronPlatformName, arch }) {
 
 exports.dropForeignBuilds = dropForeignBuilds;
 
+/**
+ * Node looks up from the unpacked packages for a package.json, and a plugin's
+ * process may not read the folders above the app. This one ends the search.
+ */
+function endPackageSearch(resourcesDir) {
+  const file = path.join(resourcesDir, "app.asar.unpacked", "package.json");
+  fs.writeFileSync(file, `${JSON.stringify({ type: "commonjs" })}\n`);
+  return file;
+}
+
+exports.endPackageSearch = endPackageSearch;
+
 exports.default = async function afterPack(context) {
   const { targets, appOutDir } = context;
 
@@ -136,6 +148,7 @@ exports.default = async function afterPack(context) {
   const resourcesDir = resourcesDirFor(context);
 
   copyPluginSdk(resourcesDir);
+  endPackageSearch(resourcesDir);
   checkPluginRuntime(resourcesDir, context);
   for (const dir of dropForeignBuilds(resourcesDir, context)) {
     console.log(`[afterPack] Dropped ${dir}/build built for another arch`);
