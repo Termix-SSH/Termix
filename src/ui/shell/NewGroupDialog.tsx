@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useTranslation } from "@/app-api";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
 import {
   Dialog,

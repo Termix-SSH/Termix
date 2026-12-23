@@ -1,4 +1,4 @@
-import { useTranslation } from "@/app-api";
+import { useTranslation } from "react-i18next";
 import type { TagColor } from "@/theme/tag-colors";
 import { cn } from "@/lib/utils";
 import { BookmarkFillIcon } from "./icons";
@@ -16,7 +16,7 @@ export function ColorMark({
 }) {
   const { t } = useTranslation();
   if (!color) return null;
-  const label = t("nav.colorMark", { color: t(`nav.color_${color.id}`) });
+  const label = t("nav.colorMark", { color: t(`nav.colors.${color.id}`) });
   return (
     <span
       className={cn("inline-flex shrink-0 items-center", className)}

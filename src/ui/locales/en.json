@@ -434,7 +434,7 @@
       "purple": "Purple",
       "gray": "Gray"
     },
-    "group": "Group",
+    "tabGroup": "Group",
     "noGroup": "No group",
     "newGroup": "New group…",
     "newGroupTitle": "New tab group",

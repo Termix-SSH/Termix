@@ -106,8 +106,8 @@ function GroupMenu({ tab, menu }: { tab: Tab; menu: keyof typeof PARTS }) {
   return (
     <Sub>
       <SubTrigger>
-        <StackIcon className="size-icon mr-2" />
-        {t("nav.group")}
+        <StackIcon />
+        {t("nav.tabGroup")}
       </SubTrigger>
       <SubContent>
         {groupNames(tabs.list).map((name) => (
@@ -230,7 +230,7 @@ export function TabMenuItems({
       />
       {!isMobile && popoutTarget(tab) && (
         <Item onSelect={() => tabs.moveToWindow(tab.id)}>
-          <LinkExternalIcon className="size-icon mr-2" />
+          <LinkExternalIcon />
           {t("nav.moveToWindow")}
         </Item>
       )}

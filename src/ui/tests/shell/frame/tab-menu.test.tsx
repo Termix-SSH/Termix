@@ -205,7 +205,7 @@ describe("tab menu", () => {
 
 describe("tab groups in the tab menu", () => {
   const open = () =>
-    fireEvent.keyDown(screen.getByText("nav.group"), { key: "ArrowRight" });
+    fireEvent.keyDown(screen.getByText("nav.tabGroup"), { key: "ArrowRight" });
 
   it("moves a tab to a group that is open, or out of its own", () => {
     m.list = [{ ...terminal, id: "other", group: "prod" }];

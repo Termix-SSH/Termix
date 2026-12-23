@@ -62,7 +62,7 @@ export function HostColorMenu({
   return (
     <Sub>
       <SubTrigger>
-        <BookmarkIcon className="size-icon mr-2" />
+        <BookmarkIcon />
         {t("nav.color")}
       </SubTrigger>
       <SubContent>
