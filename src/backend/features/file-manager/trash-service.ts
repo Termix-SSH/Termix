@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import path from "node:path";
 import type { SFTPWrapper, Stats } from "ssh2";
-import { withDeadline } from "./session.js";
+import { sftpWithin } from "./session.js";
 
 interface TrashItem {
   id: string;
@@ -21,7 +21,7 @@ const SFTP_CALL_TIMEOUT_MS = 30_000;
 function call<T>(
   run: (done: (error: Error | undefined, value: T) => void) => void,
 ) {
-  return withDeadline(
+  return sftpWithin(
     new Promise<T>((resolve, reject) => {
       run((error, value) => (error ? reject(error) : resolve(value)));
     }),

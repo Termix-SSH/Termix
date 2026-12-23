@@ -14,7 +14,7 @@ import {
 } from "./managers/health.js";
 import type { HostMetricsRepository } from "./repository.js";
 import { metricsConcurrencyFor } from "./state.js";
-import { ConcurrentLimiter } from "../shared/limiter.js";
+import { ConcurrentLimiter } from "../../utils/limiter.js";
 import type { FeatureContext } from "../types.js";
 
 /** How often the scheduler looks for checks that are due. */

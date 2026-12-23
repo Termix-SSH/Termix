@@ -1,3 +1,4 @@
+import { withTimeout } from "../../utils/with-timeout.js";
 import { randomUUID } from "node:crypto";
 
 import {
@@ -36,24 +37,12 @@ export class SessionLostError extends Error {
   }
 }
 
-export function withDeadline<T>(
+export function sftpWithin<T>(
   work: Promise<T>,
   ms: number,
   what: string,
 ): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new SftpTimeoutError(what)), ms);
-    work.then(
-      (value) => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      (error) => {
-        clearTimeout(timer);
-        reject(error);
-      },
-    );
-  });
+  return withTimeout(work, ms, () => new SftpTimeoutError(what));
 }
 
 // Serializes SSH channel open requests so only one channel negotiation is
@@ -66,7 +55,7 @@ export class ChannelOpenSerializer {
   run<T>(action: () => Promise<T>): Promise<T> {
     // A deadline here means one dead open cannot hold up the whole queue.
     const bounded = () =>
-      withDeadline(action(), CHANNEL_OPEN_TIMEOUT_MS, "Opening an SSH channel");
+      sftpWithin(action(), CHANNEL_OPEN_TIMEOUT_MS, "Opening an SSH channel");
     const next = this.tail.then(bounded, bounded);
     this.tail = next.then(
       () => {},
@@ -240,12 +229,12 @@ export async function ensureSessionAlive(
   timeoutMs = SESSION_PROBE_TIMEOUT_MS,
 ): Promise<void> {
   try {
-    const sftp = await withDeadline(
+    const sftp = await sftpWithin(
       getSessionSftp(session),
       timeoutMs,
       "Opening SFTP",
     );
-    await withDeadline(
+    await sftpWithin(
       new Promise<void>((resolve, reject) => {
         sftp.realpath(".", (err) => (err ? reject(err) : resolve()));
       }),
@@ -285,7 +274,7 @@ export function isSftpUnavailable(error: unknown): boolean {
 async function shellPathsMatch(session: SSHSession): Promise<boolean> {
   let sftp: SFTPWrapper;
   try {
-    sftp = await withDeadline(
+    sftp = await sftpWithin(
       getSessionSftp(session),
       SESSION_PROBE_TIMEOUT_MS,
       "Opening SFTP",
@@ -296,7 +285,7 @@ async function shellPathsMatch(session: SSHSession): Promise<boolean> {
 
   let check = shellPathChecks.get(sftp);
   if (!check) {
-    check = withDeadline(
+    check = sftpWithin(
       checkLoginDirectories(session, sftp),
       SESSION_PROBE_TIMEOUT_MS,
       "Checking SSH paths",

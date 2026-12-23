@@ -1,4 +1,5 @@
 import express, { type Request, type Response } from "express";
+import { mapLimit } from "../utils/limiter.js";
 import type {
   ResourceListResult,
   SignalResult,
@@ -23,7 +24,6 @@ import {
 import {
   flattenResourceRows,
   createReadScope,
-  mapLimited,
   readAcrossHosts,
   readServerSignal,
 } from "./resources.js";
@@ -623,7 +623,7 @@ router.get("/signals", authenticateJWT, async (req, res) => {
     const wantedSignals = catalog.signals.filter(
       (signal) => !wanted || wanted.has(signal.id),
     );
-    const signals = await mapLimited(wantedSignals, 8, async (signal) => {
+    const signals = await mapLimit(wantedSignals, 8, async (signal) => {
       const freshMs = signal.refreshSec ? signal.refreshSec * 1000 : undefined;
       if (signal.scope === "server") {
         const result = await readServerSignal({

@@ -11,7 +11,7 @@ import {
 import multer from "multer";
 import type { Client } from "ssh2";
 import { TERMINAL_UPLOAD_MAX_BYTES } from "../../../types/ssh-terminal/terminal-upload.js";
-import { createConcurrencyLimiter } from "./images/image-utils.js";
+import { ConcurrentLimiter } from "../../utils/limiter.js";
 import { type ImageSftpClient } from "./images/image-storage.js";
 
 /** Upload parsing, limits and session lookups the upload routes share. */
@@ -38,8 +38,8 @@ function createUploadKit({ log, sessionManager }: TerminalRouteDeps) {
   });
   const fileUploadMiddleware = fileUpload.single("file");
 
-  const imageProcessingLimiter = createConcurrencyLimiter(4, 4);
-  const imageMultipartAdmissionLimiter = createConcurrencyLimiter(4, 4);
+  const imageProcessingLimiter = new ConcurrentLimiter(4, 4);
+  const imageMultipartAdmissionLimiter = new ConcurrentLimiter(4, 4);
   const imageUploadSequence = 0;
 
   // Image and file uploads share the admission limit: at most four

@@ -1,4 +1,5 @@
 import type { Client } from "ssh2";
+import { withTimeout } from "../../utils/with-timeout.js";
 import type { TunnelConfig, TunnelStatus } from "./types.js";
 import type { TunnelManager, TunnelRuntime } from "./manager.js";
 import { forwardOut } from "./ssh-primitives.js";
@@ -65,24 +66,15 @@ async function probeTarget(
   targetHost: string,
   targetPort: number,
 ): Promise<void> {
-  let timer: NodeJS.Timeout | undefined;
+  const channel = await withTimeout(
+    forwardOut(client, targetHost, targetPort),
+    TARGET_PROBE_TIMEOUT_MS,
+    "Timed out reaching the endpoint port",
+  );
   try {
-    const channel = await Promise.race([
-      forwardOut(client, targetHost, targetPort),
-      new Promise<never>((_resolve, reject) => {
-        timer = setTimeout(
-          () => reject(new Error("Timed out reaching the endpoint port")),
-          TARGET_PROBE_TIMEOUT_MS,
-        );
-      }),
-    ]);
-    try {
-      channel.end();
-    } catch {
-      // Already gone; the probe succeeded either way.
-    }
-  } finally {
-    if (timer) clearTimeout(timer);
+    channel.end();
+  } catch {
+    // Already gone; the probe succeeded either way.
   }
 }
 

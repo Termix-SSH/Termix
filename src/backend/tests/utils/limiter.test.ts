@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ConcurrentLimiter } from "../../../features/shared/limiter.js";
+import { ConcurrentLimiter, mapLimit } from "../../utils/limiter.js";
 
 describe("ConcurrentLimiter", () => {
   it("never exceeds max concurrent runners", async () => {
@@ -43,6 +43,26 @@ describe("ConcurrentLimiter", () => {
 
     await Promise.all([first, second, third]);
     expect(order).toEqual([1, 2, 3]);
+  });
+
+  it("refuses callers when the line is full", async () => {
+    const limiter = new ConcurrentLimiter(1, 1);
+    const release = await limiter.acquire();
+    const next = limiter.acquire();
+    await expect(limiter.acquire()).rejects.toThrow("line is full");
+    release();
+    release();
+    expect(limiter.activeCount).toBe(1);
+    (await next)();
+    expect(limiter.activeCount).toBe(0);
+  });
+
+  it("frees the slot when the work fails", async () => {
+    const limiter = new ConcurrentLimiter(1);
+    await expect(
+      limiter.run(() => Promise.reject(new Error("no"))),
+    ).rejects.toThrow("no");
+    expect(limiter.activeCount).toBe(0);
   });
 
   it("rejects invalid maxConcurrent", () => {
@@ -158,5 +178,21 @@ describe("ConcurrentLimiter", () => {
       expect(() => limiter.setLimit(0)).toThrow(/maxConcurrent/);
       expect(limiter.limit).toBe(2);
     });
+  });
+});
+
+describe("mapLimit", () => {
+  it("keeps order and never runs more than the limit", async () => {
+    let running = 0;
+    let most = 0;
+    const out = await mapLimit([5, 1, 4, 2, 3], 2, async (n) => {
+      running++;
+      most = Math.max(most, running);
+      await new Promise((resolve) => setTimeout(resolve, n));
+      running--;
+      return n * 10;
+    });
+    expect(out).toEqual([50, 10, 40, 20, 30]);
+    expect(most).toBe(2);
   });
 });

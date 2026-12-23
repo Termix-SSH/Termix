@@ -70,11 +70,6 @@ vi.mock("../../operations/catalog.js", () => ({
 }));
 vi.mock("../../operations/resources.js", () => ({
   createReadScope: vi.fn(() => ({ shared: true })),
-  mapLimited: async (
-    items: unknown[],
-    _limit: number,
-    run: (item: unknown) => Promise<unknown>,
-  ) => Promise.all(items.map(run)),
   flattenResourceRows: vi.fn(),
   readAcrossHosts: vi.fn(async () => []),
   readServerSignal: vi.fn(async () => undefined),

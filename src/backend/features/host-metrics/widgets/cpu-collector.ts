@@ -3,6 +3,7 @@ import {
   execPowerShell,
   type HostPlatform,
 } from "../../../hosts/commands.js";
+import { withTimeout } from "../../../utils/with-timeout.js";
 import { toFixedNum } from "../util.js";
 import type { Client } from "ssh2";
 
@@ -43,19 +44,15 @@ async function collectDarwinCpuMetrics(client: Client): Promise<{
   let loadTriplet: [number, number, number] | null = null;
 
   try {
-    const [topOut, coresOut, loadOut] = await Promise.race([
+    const [topOut, coresOut, loadOut] = await withTimeout(
       Promise.all([
         execCommand(client, "top -l 1 -n 0"),
         execCommand(client, "sysctl -n hw.ncpu"),
         execCommand(client, "sysctl -n vm.loadavg"),
       ]),
-      new Promise<never>((_, reject) =>
-        setTimeout(
-          () => reject(new Error("CPU metrics collection timeout")),
-          25000,
-        ),
-      ),
-    ]);
+      25_000,
+      "CPU metrics collection timeout",
+    );
 
     const usageLine = topOut.stdout
       .split("\n")
@@ -150,7 +147,7 @@ export async function collectCpuMetrics(
 
   try {
     const readAt = Date.now();
-    const [statOut, loadAvgOut, coresOut] = await Promise.race([
+    const [statOut, loadAvgOut, coresOut] = await withTimeout(
       Promise.all([
         execCommand(client, "cat /proc/stat"),
         execCommand(client, "cat /proc/loadavg"),
@@ -159,13 +156,9 @@ export async function collectCpuMetrics(
           "nproc 2>/dev/null || grep -c ^processor /proc/cpuinfo",
         ),
       ]),
-      new Promise<never>((_, reject) =>
-        setTimeout(
-          () => reject(new Error("CPU metrics collection timeout")),
-          25000,
-        ),
-      ),
-    ]);
+      25_000,
+      "CPU metrics collection timeout",
+    );
 
     const cpuLine = (
       statOut.stdout.split("\n").find((l) => l.startsWith("cpu ")) || ""

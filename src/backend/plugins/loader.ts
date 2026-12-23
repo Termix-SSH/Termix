@@ -68,6 +68,7 @@ import semver from "semver";
 import { revocationReason } from "./revocation-state.js";
 import { getPluginRunner } from "./sandbox/runner.js";
 import { waitForRequirements } from "./service-registry.js";
+import { withTimeout } from "../utils/with-timeout.js";
 
 export type PluginState =
   | "loaded"
@@ -1045,23 +1046,3 @@ export class PluginLoader {
 }
 
 const SHUTDOWN_PER_PLUGIN_MS = 2000;
-
-function withTimeout<T>(
-  promise: Promise<T>,
-  ms: number,
-  message: string,
-): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(message)), ms);
-    promise.then(
-      (value) => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      (error) => {
-        clearTimeout(timer);
-        reject(error);
-      },
-    );
-  });
-}

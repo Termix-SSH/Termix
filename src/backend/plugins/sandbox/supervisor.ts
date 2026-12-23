@@ -36,6 +36,7 @@ import type { SqlDialect } from "./sql-guard.js";
 import { explainStartError } from "./unreadable.js";
 import { runWithoutActor } from "../actor.js";
 import { onDisk } from "../../utils/on-disk.js";
+import { withTimeout } from "../../utils/with-timeout.js";
 
 // Plugin processes run on plain Node and read these files themselves.
 const here = onDisk(path.dirname(fileURLToPath(import.meta.url)));
@@ -995,20 +996,6 @@ export class SandboxSupervisor {
     }, 60_000);
     this.sweepTimer.unref?.();
   }
-}
-
-function withTimeout<T>(
-  promise: Promise<T>,
-  ms: number,
-  message: string,
-): Promise<T> {
-  let timer: NodeJS.Timeout;
-  return Promise.race([
-    promise.finally(() => clearTimeout(timer)),
-    new Promise<T>((_, reject) => {
-      timer = setTimeout(() => reject(new Error(message)), ms);
-    }),
-  ]);
 }
 
 let supervisor: SandboxSupervisor | null = null;

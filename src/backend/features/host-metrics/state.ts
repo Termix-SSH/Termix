@@ -2,66 +2,25 @@ import type { PerformanceSamples } from "./widgets/performance-collector.js";
 import type { PluginHostStatus } from "../../plugins/sdk/backend.js";
 import type { CpuSamples } from "./widgets/cpu-collector.js";
 import { createNetworkSamples } from "./widgets/network-collector.js";
-import { ConcurrentLimiter } from "../shared/limiter.js";
+import { ConcurrentLimiter } from "../../utils/limiter.js";
+import { withTimeout } from "../../utils/with-timeout.js";
 
+const REQUEST_TIMEOUT_MS = 60_000;
+
+/** One request per host at a time, each with a minute to answer. */
 class RequestQueue {
-  private queues = new Map<number, Array<() => Promise<unknown>>>();
-  private processing = new Set<number>();
-  private requestTimeout = 60000;
+  private readonly lines = new Map<number, ConcurrentLimiter>();
 
-  async queueRequest<T>(hostId: number, request: () => Promise<T>): Promise<T> {
-    return new Promise<T>((resolve, reject) => {
-      const wrappedRequest = async () => {
-        try {
-          const result = await Promise.race<T>([
-            request(),
-            new Promise<never>((_, rej) =>
-              setTimeout(
-                () =>
-                  rej(
-                    new Error(
-                      `Request timeout after ${this.requestTimeout}ms for host ${hostId}`,
-                    ),
-                  ),
-                this.requestTimeout,
-              ),
-            ),
-          ]);
-          resolve(result);
-        } catch (error) {
-          reject(error);
-        }
-      };
-
-      const queue = this.queues.get(hostId) || [];
-      queue.push(wrappedRequest);
-      this.queues.set(hostId, queue);
-      this.processQueue(hostId);
-    });
-  }
-
-  private async processQueue(hostId: number): Promise<void> {
-    if (this.processing.has(hostId)) return;
-
-    this.processing.add(hostId);
-    const queue = this.queues.get(hostId) || [];
-
-    while (queue.length > 0) {
-      const request = queue.shift();
-      if (request) {
-        try {
-          await request();
-        } catch {
-          // expected
-        }
-      }
-    }
-
-    this.processing.delete(hostId);
-    const currentQueue = this.queues.get(hostId);
-    if (currentQueue && currentQueue.length > 0) {
-      this.processQueue(hostId);
-    }
+  queueRequest<T>(hostId: number, request: () => Promise<T>): Promise<T> {
+    let line = this.lines.get(hostId);
+    if (!line) this.lines.set(hostId, (line = new ConcurrentLimiter(1)));
+    return line.run(() =>
+      withTimeout(
+        request(),
+        REQUEST_TIMEOUT_MS,
+        `Request timeout after ${REQUEST_TIMEOUT_MS}ms for host ${hostId}`,
+      ),
+    );
   }
 }
 
