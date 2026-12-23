@@ -78,6 +78,7 @@
 - Automatic HTTPS certificates are built into the app. Enter your domain under Settings, Security, and Termix gets one from Let's Encrypt or your own ACME server, through port 80 or Cloudflare DNS, renews it well before it ends and swaps it in without a restart. A failed request keeps the certificate you have and says why, and admins get an alert when a renewal fails. Certificates set up in 26.12 keep renewing, except ones proven through the DNS plugin, which ask for another way
 - Sessions other people shared with you are listed on the Hosts page
 - Wake-on-LAN is built into the app. Wake a host that is off from its menu or from its offline view, and a job in the bottom bar says when it is up. The packet goes out from the Termix server or through another SSH host on the same network, which Docker installs usually need. The host form has the MAC address, filled in on its own when you open a terminal, and a switch to wake the host before a terminal or remote desktop connects. MAC addresses and wake settings from 26.12 carry over
+- The SBOM on a release also lists the libraries in the web app, the desktop app and the Rust parts, and SDK releases have one too
 
 ### Changed
 

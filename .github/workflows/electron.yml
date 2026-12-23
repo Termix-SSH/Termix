@@ -447,7 +447,8 @@ jobs:
       # It goes up with the installers.
       - name: SBOM
         run: |
-          npm run sbom
+          # Everything it is built from: the web UI and Electron are dev dependencies.
+          npm run sbom:release
           mv sbom.cdx.json release/termix_sbom.cdx.json
 
       - name: Upload SBOM
