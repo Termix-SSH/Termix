@@ -102,6 +102,11 @@ export function recreateRequest(
   config.Image = image;
 
   const host: Json = { ...old.HostConfig };
+  // Podman reports a CPU limit both ways and then refuses to get both.
+  if (Number(host.NanoCpus) > 0) {
+    delete host.CpuPeriod;
+    delete host.CpuQuota;
+  }
   const extra = unnamedVolumes(old);
   if (extra.length > 0) {
     host.Binds = [...listOf(host.Binds), ...extra];

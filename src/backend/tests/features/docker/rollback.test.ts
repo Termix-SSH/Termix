@@ -123,6 +123,21 @@ describe("making a container again", () => {
     expect(networks).toEqual([]);
   });
 
+  it("sends a CPU limit one way, since Podman reports both", () => {
+    const old = container();
+    old.HostConfig = { NanoCpus: 5e8, CpuPeriod: 100000, CpuQuota: 50000 };
+    const { body } = recreateRequest(old, IMAGE_CONFIG, "x");
+    expect(body.HostConfig).toEqual({
+      NanoCpus: 5e8,
+      Binds: expect.any(Array),
+    });
+
+    old.HostConfig = { NanoCpus: 0, CpuPeriod: 100000, CpuQuota: 50000 };
+    expect(
+      recreateRequest(old, IMAGE_CONFIG, "x").body.HostConfig,
+    ).toMatchObject({ CpuPeriod: 100000, CpuQuota: 50000 });
+  });
+
   it("tags kept images per container", () => {
     const tag = rollbackTag("My_App.1", OLD);
     expect(tag).toMatch(/^termix-rollback\/my-app-1-[0-9a-f]{6}:a{12}$/);
@@ -358,6 +373,9 @@ describe("going back after an update", () => {
       `POST /containers/${"c".repeat(64)}/rename?name=web`,
     );
     expect(calls.at(-1)).toBe(`POST /containers/${"c".repeat(64)}/start`);
+    // Nothing changed, so no old image stays behind.
+    expect(argv()).toContain("image rm 'termix-rollback/web-");
+    expect(await rollbacks()).toEqual([]);
     expect(await rollbacks()).toEqual([]);
   });
 });

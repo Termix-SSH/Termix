@@ -3,6 +3,7 @@ import {
   parseDiskDetail,
   parseDiskSummary,
   parseSize,
+  readDiskUsage,
 } from "../../../features/docker/disk.js";
 import { dockerClient, startServer, type TestServer } from "./server.js";
 
@@ -110,6 +111,20 @@ describe("disk use parsing", () => {
       count: 2,
     });
     expect(parseDiskSummary("not json").size).toBe(0);
+  });
+});
+
+describe("Podman disk use", () => {
+  it("counts what a prune frees from the images, not Podman's total", async () => {
+    const usage = await readDiskUsage(async (args) => {
+      if (args === "system df -v") return DETAIL;
+      if (args.startsWith("system df")) {
+        return '[{"Type":"Images","TotalCount":4,"Size":"228MB","Reclaimable":"-6.164e+07B (-78%)"}]';
+      }
+      return KEPT;
+    }, true);
+    expect(usage.summary.images.reclaimable).toBe(85_000_000);
+    expect(usage.summary.buildCache).toBeNull();
   });
 });
 

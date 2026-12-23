@@ -151,13 +151,12 @@ export function createRollbacks(ctx: FeatureContext, log: FeatureLogger) {
   };
 
   /**
-   * Saves the snapshot when the container now runs another image, or the
-   * update failed partway. Else the old tag is dropped again.
+   * Saves the snapshot when the container now runs another image or is gone.
+   * Else the old tag is dropped again.
    */
   const finish = async (
     session: Session,
     snapshot: Snapshot,
-    failed: boolean,
   ): Promise<void> => {
     const now = await run(
       session,
@@ -165,14 +164,14 @@ export function createRollbacks(ctx: FeatureContext, log: FeatureLogger) {
     );
     const changed = now.code !== 0 || now.output.trim() !== snapshot.imageId;
     const before = await stored(session.hostId, snapshot.name);
-    if (!changed && !failed) {
+    // The old image is still in place, also after a failed update, so there is
+    // nothing to go back from. An earlier record may still need the tag.
+    if (!changed) {
       if (before?.imageId !== snapshot.imageId) {
         await untag(session, snapshot.tag);
       }
       return;
     }
-    // A failed update that left the old image in place changed nothing.
-    if (!changed) return;
     const value: Stored = {
       name: snapshot.name,
       ref: snapshot.ref,

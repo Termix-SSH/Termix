@@ -143,7 +143,6 @@ export function registerUpdates(
       choice,
     );
     const snapshot = await rollbacks.prepare(session, details, target);
-    let ok = false;
     try {
       const pulled = await runWithLogins(
         session,
@@ -158,10 +157,9 @@ export function registerUpdates(
         `${composeBase(session.cli, target)} up -d ${target.service} 2>&1`,
       );
       if (up.code !== 0) throw failed(pulled.output + up.output);
-      ok = true;
       return pulled.output + up.output;
     } finally {
-      if (snapshot) await rollbacks.finish(session, snapshot, !ok);
+      if (snapshot) await rollbacks.finish(session, snapshot);
     }
   };
 
@@ -186,13 +184,11 @@ export function registerUpdates(
       image,
     );
     const snapshot = await rollbacks.prepare(session, details, null);
-    let ok = false;
     try {
       await recreateContainer(session, name, request, false);
-      ok = true;
       return true;
     } finally {
-      if (snapshot) await rollbacks.finish(session, snapshot, !ok);
+      if (snapshot) await rollbacks.finish(session, snapshot);
     }
   };
 

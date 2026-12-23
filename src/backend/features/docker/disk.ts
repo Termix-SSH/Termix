@@ -144,19 +144,21 @@ export async function readDiskUsage(
     ...image,
     kept: isKeptRef(image.repository) || kept.has(image.id.slice(0, 12)),
   }));
-  const held = images
-    .filter((image) => image.kept && image.containers === 0)
-    .reduce((sum, image) => sum + image.uniqueSize, 0);
+  const unused = (kept: boolean) =>
+    images
+      .filter((image) => image.kept === kept && image.containers === 0)
+      .reduce((sum, image) => sum + image.uniqueSize, 0);
   const imageTotals = summary.get("Images") ?? none;
+  // Podman's total can come out below zero, so count its images here.
+  const reclaimable = podman
+    ? Math.min(unused(false), imageTotals.size)
+    : Math.max(0, imageTotals.reclaimable - unused(true));
   return {
     images,
     containers: parsed.containers,
     volumes: parsed.volumes,
     summary: {
-      images: {
-        ...imageTotals,
-        reclaimable: Math.max(0, imageTotals.reclaimable - held),
-      },
+      images: { ...imageTotals, reclaimable },
       containers: summary.get("Containers") ?? none,
       volumes: summary.get("Local Volumes") ?? none,
       buildCache: podman ? null : (summary.get("Build Cache") ?? none),
