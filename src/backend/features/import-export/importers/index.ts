@@ -12,11 +12,28 @@ import {
   ImportFormatError,
   type AppFormat,
   type ImportFile,
+  type Importer,
   type ParseOutput,
   type ParsedHost,
 } from "./types.js";
 
 export * from "./types.js";
+
+/**
+ * The apps hosts can be imported from. Guessing goes down the list, so the
+ * loosest check comes last.
+ */
+const IMPORTERS: Record<AppFormat, Importer> = {
+  mremoteng: { looksLike: looksLikeMremoteng, parse: parseMremoteng },
+  securecrt: {
+    looksLike: (text) =>
+      looksLikeSecureCrtXml(text) || looksLikeSecureCrtIni(text),
+    parse: parseSecureCrt,
+  },
+  putty: { looksLike: looksLikePutty, parse: parsePutty },
+  mobaxterm: { looksLike: looksLikeMobaXterm, parse: parseMobaXterm },
+  termius: { looksLike: looksLikeCsv, parse: parseCsvHosts },
+};
 
 export function isAppFormat(value: unknown): value is AppFormat {
   return APP_FORMATS.includes(value as AppFormat);
@@ -25,14 +42,8 @@ export function isAppFormat(value: unknown): value is AppFormat {
 /** Guesses the app from the first file's content. */
 export function detectFormat(files: ImportFile[]): AppFormat | null {
   const text = files[0]?.content ?? "";
-  if (looksLikeMremoteng(text)) return "mremoteng";
-  if (looksLikeSecureCrtXml(text) || looksLikeSecureCrtIni(text)) {
-    return "securecrt";
-  }
-  if (looksLikePutty(text)) return "putty";
-  if (looksLikeMobaXterm(text)) return "mobaxterm";
-  if (looksLikeCsv(text)) return "termius";
-  return null;
+  const formats = Object.keys(IMPORTERS) as AppFormat[];
+  return formats.find((format) => IMPORTERS[format].looksLike(text)) ?? null;
 }
 
 export function parseApp(
@@ -40,18 +51,7 @@ export function parseApp(
   files: ImportFile[],
   password?: string,
 ): ParseOutput {
-  switch (format) {
-    case "termius":
-      return parseCsvHosts(files);
-    case "mobaxterm":
-      return parseMobaXterm(files);
-    case "putty":
-      return parsePutty(files);
-    case "securecrt":
-      return parseSecureCrt(files);
-    case "mremoteng":
-      return parseMremoteng(files, password);
-  }
+  return IMPORTERS[format].parse(files, password);
 }
 
 export function parseAuto(

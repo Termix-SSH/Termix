@@ -1,14 +1,14 @@
-export const APP_FORMATS = [
-  "termius",
-  "mobaxterm",
-  "putty",
-  "securecrt",
-  "mremoteng",
-] as const;
+import type {
+  ConnectionType,
+  SkippedEntry,
+} from "../../../../types/app-import.js";
 
-export type AppFormat = (typeof APP_FORMATS)[number];
-
-export type ConnectionType = "ssh" | "telnet" | "rdp" | "vnc";
+export {
+  APP_FORMATS,
+  type AppFormat,
+  type ConnectionType,
+  type SkippedEntry,
+} from "../../../../types/app-import.js";
 
 export interface ImportFile {
   /** File name, or its path inside a picked folder. */
@@ -30,16 +30,15 @@ export interface ParsedHost {
   password?: string;
 }
 
-/** Why an entry was left out. The UI turns the code into text. */
-export interface SkippedEntry {
-  name: string;
-  code: "noHost" | "protocol" | "password" | "invalid";
-  detail?: string;
-}
-
 export interface ParseOutput {
   hosts: ParsedHost[];
   skipped: SkippedEntry[];
+}
+
+/** One app hosts can be imported from. */
+export interface Importer {
+  looksLike(text: string): boolean;
+  parse(files: ImportFile[], password?: string): ParseOutput;
 }
 
 export class ImportFormatError extends Error {

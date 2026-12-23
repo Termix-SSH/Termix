@@ -19,10 +19,9 @@ import { LoadingState } from "@/components/loading-state";
 import { SectionCard } from "@/components/section-card";
 import { SelectField, SwitchRow, TextField } from "@/components/form-fields";
 import { getErrorMessage } from "@/lib/error-message";
+import { APP_FORMATS, type AppFormat } from "../../../types/app-import.js";
 import {
-  APP_FORMATS,
   readImportFiles,
-  type AppFormat,
   type AppImportResult,
   type Preview,
 } from "./app-import";

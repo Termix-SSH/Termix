@@ -1,12 +1,8 @@
-export const APP_FORMATS = [
-  "termius",
-  "mobaxterm",
-  "putty",
-  "securecrt",
-  "mremoteng",
-] as const;
-
-export type AppFormat = (typeof APP_FORMATS)[number];
+import type {
+  AppFormat,
+  ConnectionType,
+  SkippedEntry,
+} from "../../../types/app-import.js";
 
 export interface PreviewHost {
   name: string;
@@ -14,14 +10,8 @@ export interface PreviewHost {
   port: number;
   username: string;
   folder: string[];
-  connectionType: "ssh" | "telnet" | "rdp" | "vnc";
+  connectionType: ConnectionType;
   hasPassword: boolean;
-}
-
-export interface SkippedEntry {
-  name: string;
-  code: "noHost" | "protocol" | "password" | "invalid";
-  detail?: string;
 }
 
 export interface Preview {
