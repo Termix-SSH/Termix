@@ -1,3 +1,4 @@
+import { reorderHandler } from "../../http/reorder.js";
 import {
   credentialStorageAllowed,
   sendCredentialStorageOff,
@@ -346,47 +347,9 @@ export function registerHostBulkRoutes(
     authenticateJWT,
     requireEditPermission,
     requireDataAccess,
-    async (req: Request, res: Response) => {
-      const userId = (req as AuthenticatedRequest).userId;
-      const { positions } = req.body as {
-        positions?: { id?: unknown; sortOrder?: unknown }[];
-      };
-
-      if (!Array.isArray(positions)) {
-        return res.status(400).json({ error: "positions array is required" });
-      }
-
-      const normalized: { id: number; sortOrder: number }[] = [];
-      for (const entry of positions) {
-        if (
-          typeof entry?.id !== "number" ||
-          !Number.isInteger(entry.id) ||
-          typeof entry.sortOrder !== "number" ||
-          !Number.isFinite(entry.sortOrder)
-        ) {
-          return res.status(400).json({
-            error:
-              "Each position requires an integer id and a numeric sortOrder",
-          });
-        }
-        normalized.push({ id: entry.id, sortOrder: entry.sortOrder });
-      }
-
-      if (normalized.length === 0) {
-        return res.status(400).json({ error: "positions array is required" });
-      }
-
-      try {
-        const updated = await createCurrentHostRepository().reorderForUser(
-          userId,
-          normalized,
-        );
-        return res.json({ updated });
-      } catch (error) {
-        sshLogger.error("Failed to reorder hosts:", error);
-        return res.status(500).json({ error: "Failed to reorder hosts" });
-      }
-    },
+    reorderHandler("hosts", sshLogger, (userId, positions) =>
+      createCurrentHostRepository().reorderForUser(userId, positions),
+    ),
   );
 }
 
