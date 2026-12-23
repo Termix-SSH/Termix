@@ -1,3 +1,4 @@
+import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { AddButton } from "@/components/button";
 import {
   HostDefaultBadge,
@@ -20,8 +21,6 @@ import { kit } from "@/components/kit-looks";
 import { useToolSwitchShown } from "@/hosts/editor/tool-switch-context";
 const PLUGIN_ID = "host-metrics";
 
-type PluginSettingsBag = Record<string, Record<string, unknown>>;
-
 /**
  * The Host Metrics section of the host editor. Its values are this plugin's
  * host settings, carried on form.pluginSettings and saved by the editor after
@@ -33,24 +32,13 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
   const [newMount, setNewMount] = useState("");
   const [newMonitoredPath, setNewMonitoredPath] = useState("");
   const [newMonitoredLabel, setNewMonitoredLabel] = useState("");
-  const bag = (form.pluginSettings as PluginSettingsBag | undefined)?.[
-    PLUGIN_ID
-  ];
+  const bag = featureSettings(form, PLUGIN_ID);
   const settings = readHostMetricsSettings(bag);
   const { excludedMounts, monitoredMounts } = settings;
   const defaultsEditor = useIsDefaultsEditor();
 
   const patch = (values: Record<string, unknown>) =>
-    updateForm((current) => {
-      const all =
-        (current.pluginSettings as PluginSettingsBag | undefined) ?? {};
-      return {
-        pluginSettings: {
-          ...all,
-          [PLUGIN_ID]: { ...(all[PLUGIN_ID] ?? {}), ...values },
-        },
-      };
-    });
+    updateForm(patchFeatureSettings(PLUGIN_ID, values));
 
   const addExcludedMount = () => {
     const value = newMount.trim();

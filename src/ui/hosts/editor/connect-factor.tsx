@@ -1,3 +1,4 @@
+import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { HostOnly } from "@/lib/host-defaults-context";
@@ -33,24 +34,12 @@ export function ConnectFactorSwitch({ state }: { state: HostFormState }) {
         label={t(`${label}.label`)}
         hint={t(`${label}.description`)}
         checked={
-          state.form.pluginSettings?.[FEATURE]?.requireConnectFactor === true
+          featureSettings(state.form, FEATURE).requireConnectFactor === true
         }
         onChange={(on) =>
-          state.updateForm((current) => {
-            const all = (current.pluginSettings ?? {}) as Record<
-              string,
-              Record<string, unknown>
-            >;
-            return {
-              pluginSettings: {
-                ...all,
-                [FEATURE]: {
-                  ...(all[FEATURE] ?? {}),
-                  requireConnectFactor: on,
-                },
-              },
-            };
-          })
+          state.updateForm(
+            patchFeatureSettings(FEATURE, { requireConnectFactor: on }),
+          )
         }
       />
     </HostOnly>

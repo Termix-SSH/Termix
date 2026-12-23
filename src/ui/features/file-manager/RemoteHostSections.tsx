@@ -1,3 +1,4 @@
+import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { Button, ButtonGroup } from "@/components/button";
 import type { ReactNode } from "react";
 import {
@@ -14,7 +15,6 @@ import { GlobeIcon, ShieldIcon } from "@/components/icons";
 
 const PLUGIN_ID = "file-manager";
 
-type Bag = Record<string, Record<string, unknown>>;
 type Logins = Record<string, HostProtocolAuthForm>;
 
 const EMPTY: HostProtocolAuthForm = {
@@ -28,18 +28,9 @@ const EMPTY: HostProtocolAuthForm = {
 const LABEL = "text-small font-strong text-fg-dim";
 /** This plugin's settings on the host form, and a setter for one key. */
 function useHostSettings(props: HostEditorSectionProps) {
-  const mine =
-    (props.form?.pluginSettings as Bag | undefined)?.[PLUGIN_ID] ?? {};
+  const mine = featureSettings(props.form, PLUGIN_ID);
   const setSetting = (key: string, value: unknown) =>
-    props.updateForm((current) => {
-      const bag = (current.pluginSettings as Bag | undefined) ?? {};
-      return {
-        pluginSettings: {
-          ...bag,
-          [PLUGIN_ID]: { ...(bag[PLUGIN_ID] ?? {}), [key]: value },
-        },
-      };
-    });
+    props.updateForm(patchFeatureSettings(PLUGIN_ID, { [key]: value }));
   return { mine, setSetting };
 }
 

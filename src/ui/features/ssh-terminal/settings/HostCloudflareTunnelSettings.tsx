@@ -1,3 +1,4 @@
+import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { useState } from "react";
 import { CloudIcon, EyeClosedIcon, EyeIcon } from "@/components/icons";
 import { Button } from "@/components/button";
@@ -7,8 +8,6 @@ import { useTranslation, type HostEditorSectionProps } from "@/app-api";
 
 import { kit } from "@/components/kit-looks";
 const PLUGIN_ID = "ssh-terminal";
-
-type HostPluginSettings = Record<string, Record<string, unknown>>;
 
 function isRedactedSecret(value: unknown): value is { set: boolean } {
   return (
@@ -28,8 +27,7 @@ export function HostCloudflareTunnelSettings({
   const [showSecret, setShowSecret] = useState(false);
   const [isEditingSecret, setIsEditingSecret] = useState(false);
 
-  const stored = ((_form?.pluginSettings as HostPluginSettings)?.[PLUGIN_ID] ??
-    {}) as Record<string, unknown>;
+  const stored = featureSettings(_form, PLUGIN_ID);
 
   const enabled = stored.cloudflareTunnelEnabled === true;
   const port =
@@ -49,16 +47,7 @@ export function HostCloudflareTunnelSettings({
       : "";
 
   const write = (values: Record<string, unknown>) =>
-    updateForm((current) => {
-      const all = (current.pluginSettings ?? {}) as HostPluginSettings;
-      return {
-        ...current,
-        pluginSettings: {
-          ...all,
-          [PLUGIN_ID]: { ...(all[PLUGIN_ID] ?? {}), ...values },
-        },
-      };
-    });
+    updateForm(patchFeatureSettings(PLUGIN_ID, values));
 
   return (
     <SectionCard

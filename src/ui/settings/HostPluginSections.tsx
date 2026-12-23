@@ -10,6 +10,7 @@
  * group does not appear as an empty tab.
  */
 
+import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { SectionCard } from "@/components/section-card";
@@ -101,22 +102,12 @@ export function HostFeatureFields({
   const pluginId = usePluginScope();
   const plugin = usePluginHostSections().find((p) => p.id === pluginId);
   if (!plugin) return null;
-  const values = (form?.pluginSettings as HostPluginSettings | undefined) ?? {};
   return (
     <HostPluginSection
       plugin={plugin}
-      values={values[plugin.id] ?? {}}
+      values={featureSettings(form, plugin.id)}
       setValue={(key, value) =>
-        updateForm((current) => {
-          const all = (current.pluginSettings ?? {}) as HostPluginSettings;
-          return {
-            ...current,
-            pluginSettings: {
-              ...all,
-              [plugin.id]: { ...(all[plugin.id] ?? {}), [key]: value },
-            },
-          };
-        })
+        updateForm(patchFeatureSettings(plugin.id, { [key]: value }))
       }
     />
   );

@@ -1,3 +1,4 @@
+import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { ToolsIcon } from "@/components/icons";
 /* eslint-disable react-refresh/only-export-components */
 import { useMemo } from "react";
@@ -64,23 +65,12 @@ export function useToolSwitches(): ToolSwitch[] {
 
 /** Whether a tool is on for the host the form holds. */
 export function toolOn(state: HostFormState, tool: ToolSwitch): boolean {
-  const value = state.form.pluginSettings?.[tool.pluginId]?.[tool.key];
+  const value = featureSettings(state.form, tool.pluginId)[tool.key];
   return value === undefined ? tool.defaultOn : value === true;
 }
 
 function setTool(state: HostFormState, tool: ToolSwitch, on: boolean) {
-  state.updateForm((current) => {
-    const all = (current.pluginSettings ?? {}) as Record<
-      string,
-      Record<string, unknown>
-    >;
-    return {
-      pluginSettings: {
-        ...all,
-        [tool.pluginId]: { ...(all[tool.pluginId] ?? {}), [tool.key]: on },
-      },
-    };
-  });
+  state.updateForm(patchFeatureSettings(tool.pluginId, { [tool.key]: on }));
 }
 
 /** Tools on this host: one checkbox per tool. */

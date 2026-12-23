@@ -1,3 +1,4 @@
+import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import type { HostEditorSectionProps, HostProtocolAuthForm } from "@/app-api";
 import {
   PLUGIN_ID,
@@ -130,7 +131,6 @@ const LOGIN_FOR_FIELD: Partial<
   rustdeskPassword: ["rustdesk", "password"],
 };
 
-type PluginSettingsBag = Record<string, Record<string, unknown>>;
 type LoginBag = Record<string, HostProtocolAuthForm>;
 
 const EMPTY_LOGIN: HostProtocolAuthForm = {
@@ -147,17 +147,6 @@ export function loginOf(
 ): HostProtocolAuthForm {
   const login = bag?.[protocol];
   return login ? { ...EMPTY_LOGIN, ...login } : EMPTY_LOGIN;
-}
-
-function patchSettings(
-  current: Record<string, unknown>,
-  patch: (settings: Record<string, unknown>) => Record<string, unknown>,
-): Record<string, unknown> {
-  const bag = (current.pluginSettings as PluginSettingsBag | undefined) ?? {};
-  const mine = bag[PLUGIN_ID] ?? {};
-  return {
-    pluginSettings: { ...bag, [PLUGIN_ID]: { ...mine, ...patch(mine) } },
-  };
 }
 
 /** The form patch that sets one part of a protocol's login. */
@@ -185,8 +174,9 @@ function rustdeskAddress(
   key: keyof RemoteDesktopForm,
   value: unknown,
 ): Record<string, unknown> {
-  const bag = current.pluginSettings as PluginSettingsBag | undefined;
-  const id = remoteOptions(bag?.[PLUGIN_ID]).rustdeskId.replace(/\s+/g, "");
+  const id = remoteOptions(
+    featureSettings(current, PLUGIN_ID),
+  ).rustdeskId.replace(/\s+/g, "");
   const ip = String(current.ip ?? "").trim();
   if (ip && ip !== id) return {};
   if (key === "rustdeskId") return { ip: String(value).replace(/\s+/g, "") };
@@ -199,10 +189,10 @@ export function remoteDesktopForm(props: HostEditorSectionProps): {
   setField: RemoteFormSetField;
   setGuacField: (key: string, value: unknown) => void;
 } {
-  const bag = props.form?.pluginSettings as PluginSettingsBag | undefined;
+  const mine = featureSettings(props.form, PLUGIN_ID);
   const logins = props.form?.protocolAuth as LoginBag | undefined;
-  const options = remoteOptions(bag?.[PLUGIN_ID]);
-  const toolbar = readToolbarValues(bag?.[PLUGIN_ID] ?? {});
+  const options = remoteOptions(mine);
+  const toolbar = readToolbarValues(mine);
   const rdp = loginOf(logins, "rdp");
   const vnc = loginOf(logins, "vnc");
   const ard = loginOf(logins, "ard");
@@ -272,19 +262,19 @@ export function remoteDesktopForm(props: HostEditorSectionProps): {
       return;
     }
     props.updateForm((current) => ({
-      ...patchSettings(current, () => ({ [setting]: value })),
+      ...patchFeatureSettings(PLUGIN_ID, { [setting]: value })(current),
       ...rustdeskAddress(current, key, value),
     }));
   };
 
   const setGuacField = (key: string, value: unknown) =>
     props.updateForm((current) =>
-      patchSettings(current, (mine) => ({
+      patchFeatureSettings(PLUGIN_ID, (mine) => ({
         guacamoleConfig: {
           ...remoteOptions(mine).guacamoleConfig,
           [key]: value,
         },
-      })),
+      }))(current),
     );
 
   return { form, setField, setGuacField };

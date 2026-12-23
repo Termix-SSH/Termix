@@ -1,3 +1,4 @@
+import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { FormRow } from "@/components/form-row";
@@ -22,23 +23,11 @@ export function WakeFields({
 }) {
   const { t } = useTranslation();
   const ids = useId();
-  const all = (state.form.pluginSettings ?? {}) as Record<
-    string,
-    Record<string, unknown>
-  >;
-  const values = all[PLUGIN_ID] ?? {};
+  const values = featureSettings(state.form, PLUGIN_ID);
   const text = (key: string) =>
     typeof values[key] === "string" ? (values[key] as string) : "";
   const set = (key: string, value: unknown) =>
-    state.updateForm((form) => {
-      const current = (form.pluginSettings ?? {}) as typeof all;
-      return {
-        pluginSettings: {
-          ...current,
-          [PLUGIN_ID]: { ...(current[PLUGIN_ID] ?? {}), [key]: value },
-        },
-      };
-    });
+    state.updateForm(patchFeatureSettings(PLUGIN_ID, { [key]: value }));
   const errors = wakeErrors(values);
   const through = text("wakeThrough");
   const relays = hosts.filter(

@@ -1,3 +1,4 @@
+import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { useTranslation, type HostEditorSectionProps } from "@/app-api";
 import { AddButton, ButtonGroup, IconButton } from "@/components/button";
 import { FormRow } from "@/components/form-row";
@@ -38,22 +39,13 @@ export function HostWebPagesSection({
 }: HostEditorSectionProps) {
   const { t } = useTranslation();
   const switchShown = useToolSwitchShown(PLUGIN_ID, "enableWebUi");
-  const settings = ((
-    form?.pluginSettings as Record<string, Settings> | undefined
-  )?.[PLUGIN_ID] ?? {}) as Settings;
+  const settings = featureSettings(form, PLUGIN_ID);
   const enabled = settings.enableWebUi === true;
   const pages = formPages(settings);
   const errors = enabled ? pageErrors(pages) : [];
 
   const change = (patch: (now: Settings) => Settings) =>
-    updateForm((current) => {
-      const all = (current.pluginSettings ?? {}) as Record<string, Settings>;
-      const now = all[PLUGIN_ID] ?? {};
-      return {
-        ...current,
-        pluginSettings: { ...all, [PLUGIN_ID]: { ...now, ...patch(now) } },
-      };
-    });
+    updateForm(patchFeatureSettings(PLUGIN_ID, patch));
   const setPages = (edit: (pages: WebEndpoint[]) => WebEndpoint[]) =>
     change((now) => {
       const endpoints = edit(formPages(now));

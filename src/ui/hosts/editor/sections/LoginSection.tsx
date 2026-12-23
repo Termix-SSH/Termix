@@ -1,3 +1,4 @@
+import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -124,20 +125,9 @@ export function LoginSection({
   const warpgateShown = useInstalledPlugins().some(
     (plugin) => plugin.id === WARPGATE && plugin.enabled,
   );
-  const warpgateOn = form.pluginSettings?.[WARPGATE]?.useWarpgate === true;
+  const warpgateOn = featureSettings(form, WARPGATE).useWarpgate === true;
   const setWarpgate = (on: boolean) =>
-    state.updateForm((current) => {
-      const all = (current.pluginSettings ?? {}) as Record<
-        string,
-        Record<string, unknown>
-      >;
-      return {
-        pluginSettings: {
-          ...all,
-          [WARPGATE]: { ...(all[WARPGATE] ?? {}), useWarpgate: on },
-        },
-      };
-    });
+    state.updateForm(patchFeatureSettings(WARPGATE, { useWarpgate: on }));
   const editors = useSshAuthEditors();
   const providers = useSshAuthProviders();
   const [externalUser, setExternalUser] = useState(false);

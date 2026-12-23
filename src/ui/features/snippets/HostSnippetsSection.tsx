@@ -1,3 +1,4 @@
+import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
 import { PlayIcon, TrashIcon, ZapIcon } from "@/components/icons";
 import { useTranslation, type HostEditorSectionProps } from "@/app-api";
 import { IconButton, AddButton } from "@/components/button";
@@ -13,8 +14,6 @@ import {
   readStartupSnippetId,
 } from "../../../types/snippets/host-settings.js";
 import { useSnippetOptions } from "./use-snippet-options";
-
-type PluginSettingsBag = Record<string, Record<string, unknown>>;
 
 /** A quick action row while it is being edited: the snippet may be unset. */
 interface QuickActionRow {
@@ -46,23 +45,12 @@ export function HostSnippetsSection({
 }: HostEditorSectionProps) {
   const { t } = useTranslation();
   const { options } = useSnippetOptions(adminTargetUserId);
-  const own =
-    (form.pluginSettings as PluginSettingsBag | undefined)?.[PLUGIN_ID] ?? {};
+  const own = featureSettings(form, PLUGIN_ID);
   const startupSnippetId = readStartupSnippetId(own.startupSnippetId);
   const quickActions = readRows(own.quickActions);
 
   const write = (values: Record<string, unknown>) =>
-    updateForm((current) => {
-      const all =
-        (current.pluginSettings as PluginSettingsBag | undefined) ?? {};
-      return {
-        ...current,
-        pluginSettings: {
-          ...all,
-          [PLUGIN_ID]: { ...(all[PLUGIN_ID] ?? {}), ...values },
-        },
-      };
-    });
+    updateForm(patchFeatureSettings(PLUGIN_ID, values));
 
   const setQuickActions = (rows: QuickActionRow[]) =>
     write({ quickActions: rows });
