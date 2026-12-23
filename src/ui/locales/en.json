@@ -1042,6 +1042,11 @@
       "title": "Open {{name}}?",
       "description": "A link asked Termix to connect to this host.",
       "confirm": "Connect"
+    },
+    "openedLink": {
+      "off": "{{protocol}} links are off. Turn them on in Settings, This device.",
+      "badLink": "Termix could not read this link",
+      "badFile": "Termix could not read this .rdp file"
     }
   },
   "splitScreen": {
@@ -2751,7 +2756,10 @@
       "lockHint": "Hides Termix behind a PIN when you step away. Your sessions keep running. It covers a screen nobody watches and does not protect the files on this computer.",
       "lockAfter": "Lock without input after",
       "lockOnSleep": "Lock with the computer",
-      "lockBiometrics": "Unlock with Touch ID or Windows Hello"
+      "lockBiometrics": "Unlock with Touch ID or Windows Hello",
+      "pickInSystem": "Now pick Termix for these links in your system's default apps",
+      "openLinks": "Open links with Termix",
+      "openLinksHint": "Links that start with ssh://, rdp:// or vnc:// in web pages and other apps. Termix always asks before it connects. For .rdp files, use Open with in your file manager."
     },
     "layout": {
       "confirmTabClose": "Confirm tab close",
@@ -12112,5 +12120,27 @@
       "folder": "Its folder was gone and is back with it.",
       "secrets": "Its login did not come back, because this server does not save logins."
     }
+  },
+  "connectRequest": {
+    "title": "Connect to this address?",
+    "intro": "Something outside Termix asked for this. Nothing is connected yet. Check the address first.",
+    "from": "Came from",
+    "fromLink": "A link in a web page or another app",
+    "fromFile": "The file {{name}}",
+    "passwordIgnored": "The one it came with was ignored",
+    "gateway": "Goes through",
+    "loadBalance": "Load balancing",
+    "program": "Start a program",
+    "programHint": "Runs on the server instead of the desktop. Turn it on only if you know what it is.",
+    "clipboard": "Share clipboard",
+    "drives": "Share your drive",
+    "drivesHint": "Your Termix drive folder, not the disks of this computer.",
+    "printers": "Share printer",
+    "fileAsks": "The file asks for this.",
+    "saved": "Saved hosts with this address",
+    "savedHint": "These connect with their own saved settings.",
+    "connectSaved": "Connect to {{name}}",
+    "save": "Save as host",
+    "protocolOff": "The Remote desktop feature is off, so Termix can't open this."
   }
 }

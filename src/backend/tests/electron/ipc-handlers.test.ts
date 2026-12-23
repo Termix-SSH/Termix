@@ -49,6 +49,7 @@ function harness() {
         id === "real" ? path.join(electron.userData, "real") : undefined,
       ),
     },
+    linkSchemes: { apply: vi.fn(async () => ({ pickInSystem: false })) },
     links: { attach: vi.fn(), take: vi.fn(() => ["link"]) },
     appTray: { setNoticeText: vi.fn() },
     localShells: {
@@ -173,6 +174,19 @@ describe("logins", () => {
         detail: expect.stringContaining("may still work after a restart"),
       }),
     );
+  });
+
+  it("tells the system about links that were turned on", async () => {
+    expect(
+      await h.call("save-desktop-settings", { openSshLinks: true }),
+    ).toEqual({ success: true });
+    expect(h.linkSchemes.apply).toHaveBeenCalledExactlyOnceWith({
+      openSshLinks: true,
+    });
+    h.linkSchemes.apply.mockResolvedValue({ pickInSystem: true });
+    expect(
+      await h.call("save-desktop-settings", { openVncLinks: true }),
+    ).toEqual({ success: true, pickInSystem: true });
   });
 
   it("clears kept web page logins when the setting goes off", async () => {

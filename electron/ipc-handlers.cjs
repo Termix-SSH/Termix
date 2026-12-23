@@ -32,6 +32,7 @@ const {
  * @property {import("./types").BackendService} backend
  * @property {import("./types").TempFiles} tempFiles
  * @property {import("./types").LinkQueue} links
+ * @property {import("./types").LinkSchemes} linkSchemes
  * @property {import("./types").AppTray} appTray
  * @property {import("./types").LocalShells} localShells
  * @property {import("./types").AppLock} appLock
@@ -135,6 +136,7 @@ function registerLogins({
   embeddedViews,
   keptWebLogins,
   loginCookies,
+  linkSchemes,
   log,
 }) {
   /**
@@ -189,7 +191,8 @@ function registerLogins({
     if (wasKeeping && picked.keepWebLogins === false) {
       warnNotCleared(await embeddedViews.forgetKeptLogins(), false);
     }
-    return result;
+    const linked = await linkSchemes.apply(picked);
+    return linked.pickInSystem ? { ...result, ...linked } : result;
   });
 
   ipc.handle("clear-session-cookies", async () => {

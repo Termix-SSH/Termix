@@ -74,6 +74,7 @@ export function applyHostDraft(
           ...(protocol.portKey && draft.port !== undefined
             ? { [protocol.portKey]: draft.port }
             : {}),
+          ...draft.protocolSettings,
         },
       },
       protocolAuth: {
@@ -83,7 +84,7 @@ export function applyHostDraft(
           credentialId: "",
           username: draft.username ?? "",
           password: "",
-          fields: {},
+          fields: { ...draft.loginFields },
         },
       },
     };

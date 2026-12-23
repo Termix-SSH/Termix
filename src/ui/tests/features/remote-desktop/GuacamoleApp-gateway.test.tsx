@@ -205,7 +205,7 @@ describe("RD Gateway questions", () => {
         quickConnectHost={{
           ip: "desk.inside",
           connectionType: "rdp",
-          gatewayFields: { "gateway-hostname": "gw.test" },
+          rdpFields: { "gateway-hostname": "gw.test" },
         }}
       />,
     );

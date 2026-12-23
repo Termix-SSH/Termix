@@ -295,6 +295,7 @@ export function ShellControllerProvider({
     ready: hosts.loaded && tabsState.tabsReady,
     connectHost: (host) => tabsState.connectHost(host),
     confirmRef,
+    askToConnect: () => tabsState.openSingletonTab("quick-connect"),
   });
   useAppViewLink({
     tabsReady: tabsState.tabsReady,

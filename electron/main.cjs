@@ -29,6 +29,7 @@ const { createIpcGuard } = require("./ipc-guard.cjs");
 const { registerIpcHandlers } = require("./ipc-handlers.cjs");
 const { createIsolatedWindows } = require("./isolated-window.cjs");
 const { createKeptWebLogins } = require("./kept-web-logins.cjs");
+const { createLinkSchemes } = require("./link-schemes.cjs");
 const {
   createBackendService,
   findBackendPort,
@@ -161,8 +162,14 @@ registerCertificateEvents({
   log,
 });
 
-const links = collectLinks(app, state);
-if (!isOnlyInstance(app, state, links)) {
+const linkSchemes = createLinkSchemes({
+  app,
+  desktopSettings,
+  settingsFile: userData("link-handlers.json"),
+  log,
+});
+const links = collectLinks(app, state, linkSchemes);
+if (!isOnlyInstance(app, state, links, linkSchemes)) {
   console.log("Another instance is already running, quitting...");
   app.quit();
   process.exit(0);
@@ -242,6 +249,7 @@ registerIpcHandlers({
   backend,
   tempFiles,
   links,
+  linkSchemes,
   appTray,
   localShells,
   appLock,

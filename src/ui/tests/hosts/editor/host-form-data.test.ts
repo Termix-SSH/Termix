@@ -557,6 +557,37 @@ describe("applyHostDraft", () => {
     });
   });
 
+  it("keeps the domain and gateway of an opened .rdp file", () => {
+    const remove = registerHostProtocol({
+      id: "rdp",
+      pluginId: "remote-desktop",
+      settingKey: "enableRdp",
+      portKey: "rdpPort",
+      defaultPort: 3389,
+      titleKey: "rdp",
+      icon: () => null,
+    });
+    const guacamoleConfig = { "gateway-hostname": "gw.lan" };
+    const form = applyHostDraft(createHostEditorForm(null), {
+      ip: "pc.lan",
+      port: 3390,
+      username: "jane",
+      protocol: "rdp",
+      loginFields: { domain: "CORP" },
+      protocolSettings: { guacamoleConfig },
+    });
+    expect(form.pluginSettings["remote-desktop"]).toMatchObject({
+      enableRdp: true,
+      rdpPort: 3390,
+      guacamoleConfig,
+    });
+    expect(form.protocolAuth.rdp).toMatchObject({
+      username: "jane",
+      fields: { domain: "CORP" },
+    });
+    remove();
+  });
+
   it("leaves the form alone without a draft", () => {
     const form = createHostEditorForm(null);
     expect(applyHostDraft(form, undefined)).toBe(form);

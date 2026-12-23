@@ -97,6 +97,48 @@ export interface DesktopPageSettings {
   keepWebLogins: boolean;
   /** False when the system has no protected storage to keep logins in. */
   keepWebLoginsAvailable: boolean;
+  openSshLinks: boolean;
+  openRdpLinks: boolean;
+  openVncLinks: boolean;
+}
+
+/**
+ * An ssh, rdp or vnc link or a .rdp file someone opened with Termix, as main
+ * read it. Nothing in it can be trusted, so the page shows it and asks.
+ */
+export interface DesktopConnectRequest {
+  protocol: "ssh" | "rdp" | "vnc";
+  from: "link" | "file";
+  fileName?: string;
+  host: string;
+  port?: number;
+  username?: string;
+  domain?: string;
+  /** There was a password, which was thrown away. */
+  hadPassword?: boolean;
+  gatewayHost?: string;
+  gatewayPort?: number;
+  /** A RemoteApp program and its arguments. */
+  program?: string;
+  programArgs?: string;
+  /** Runs instead of the desktop. */
+  shell?: string;
+  loadBalance?: string;
+  /** What a .rdp file wants to share with the server. */
+  wants?: { clipboard: boolean; drives: boolean; printers: boolean };
+}
+
+export type DesktopConnectItem =
+  | { connect: DesktopConnectRequest }
+  /** Could not be read, or had something in it Termix does not take. */
+  | { refused: "link" | "file" }
+  /** Links of this kind are turned off. */
+  | { off: DesktopConnectRequest["protocol"] };
+
+/** What saving desktop settings answers. */
+export interface DesktopSettingsResult extends DesktopActionResult {
+  /** Termix can't become the app for these links itself on this system. */
+  pickInSystem?: boolean;
 }
 
 /** The desktop app's own backend. */
@@ -200,8 +242,8 @@ export interface DesktopBridge {
 
   /** The callback gets every new link, the promise the ones before it. */
   onDeepLink: (
-    callback: (link: DesktopDeepLink) => void,
-  ) => Promise<DesktopDeepLink[]>;
+    callback: (link: DesktopDeepLink | DesktopConnectItem) => void,
+  ) => Promise<(DesktopDeepLink | DesktopConnectItem)[]>;
 
   /** Whether the app-drawn title bar shows (full screen hides it). */
   getTitleBarVisible: () => Promise<boolean>;
@@ -308,7 +350,7 @@ export interface DesktopBridge {
     (
       channel: "save-desktop-settings",
       settings: Partial<DesktopPageSettings>,
-    ): Promise<DesktopActionResult>;
+    ): Promise<DesktopSettingsResult>;
     (channel: "get-previous-server-url"): Promise<{ serverUrl: string | null }>;
   };
 }

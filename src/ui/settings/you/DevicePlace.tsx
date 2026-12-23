@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
+import { Checkbox } from "@/components/checkbox";
 import { Switch } from "@/components/switch";
 import { ToolbarSelect } from "@/components/panel-layout";
 import {
@@ -18,6 +19,12 @@ import { Advanced, Block, PlaceBody, SettingRow } from "../parts";
 import { AppLockBlock } from "./AppLockBlock";
 import { desktopBridge } from "@/lib/desktop-bridge";
 import type { DesktopPageSettings } from "@/types/desktop-bridge";
+
+const LINK_SETTINGS = [
+  { key: "openSshLinks", name: "SSH" },
+  { key: "openRdpLinks", name: "RDP" },
+  { key: "openVncLinks", name: "VNC" },
+] as const;
 
 function statusText(t: TFunction, state: DesktopUpdateState): string {
   const version = state.version;
@@ -140,6 +147,7 @@ export default function DevicePlace() {
         [key]: next,
       });
       if (result?.success === false) throw new Error("Not saved");
+      if (result?.pickInSystem) toast(t("settings.device.pickInSystem"));
       if (key === "defaultConnectionOrigin") {
         invalidateServerStatusCache();
         hostsChanged.notify();
@@ -182,6 +190,26 @@ export default function DevicePlace() {
                 checked={settings.closeToTray}
                 onCheckedChange={(on) => void change("closeToTray", on)}
               />
+            </SettingRow>
+            <SettingRow
+              id="device.openLinks"
+              label={t("settings.device.openLinks")}
+              hint={t("settings.device.openLinksHint")}
+            >
+              <div className="flex flex-wrap items-center gap-4">
+                {LINK_SETTINGS.map(({ key, name }) => (
+                  <label
+                    key={key}
+                    className="flex min-h-control items-center gap-2 pointer-coarse:min-h-touch"
+                  >
+                    <Checkbox
+                      checked={settings[key] === true}
+                      onCheckedChange={(on) => void change(key, on === true)}
+                    />
+                    {name}
+                  </label>
+                ))}
+              </div>
             </SettingRow>
             <Advanced>
               <SettingRow

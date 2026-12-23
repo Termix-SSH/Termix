@@ -81,7 +81,7 @@ function rustdeskParams(request?: RustdeskRequest): Record<string, string> {
 
 /** What an RDP session sends for its RD Gateway. */
 export interface GatewayRequest extends GatewayAnswers {
-  /** Quick Connect's own gateway, under its setting names. */
+  /** Quick Connect's own gateway and options, under their setting names. */
   fields?: Record<string, string>;
 }
 

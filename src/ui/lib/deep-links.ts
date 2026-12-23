@@ -1,9 +1,11 @@
+import { takeConnectItem } from "@/lib/connect-requests";
 import { desktopBridge } from "@/lib/desktop-bridge";
 
 /**
  * termix:// links the desktop app was opened with. Core reads
  * termix://host/<id> itself; every link also goes to plugins that listen,
- * with replay for ones that start after it came.
+ * with replay for ones that start after it came. Links and files that ask to
+ * connect to an address go to connect-requests and never reach a plugin.
  */
 
 interface DeepLink {
@@ -20,6 +22,7 @@ const MAX_RECENT = 20;
 let started = false;
 
 function deliver(raw: unknown): void {
+  if (takeConnectItem(raw)) return;
   const value = raw as { url?: unknown; source?: unknown } | null;
   const url = value?.url;
   if (typeof url !== "string" || !url.startsWith("termix:")) return;

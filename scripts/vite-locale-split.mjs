@@ -15,6 +15,7 @@ const PART = "virtual:termix-en-part/";
 const PARTS = [
   "appLock",
   "bulkEditForm",
+  "connectRequest",
   "connectionDetails",
   "credentialChecks",
   "editConflict",

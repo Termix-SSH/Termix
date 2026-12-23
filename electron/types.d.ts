@@ -1,7 +1,11 @@
 // Shared types of the desktop main process. Checked by tsconfig.electron.json,
 // never shipped.
 import type * as Electron from "electron";
-import type { DesktopLockLook } from "../src/types/desktop-bridge.js";
+import type {
+  DesktopConnectItem,
+  DesktopConnectRequest,
+  DesktopLockLook,
+} from "../src/types/desktop-bridge.js";
 
 /** The parts of Electron a module gets handed, so a test can stand in. */
 export type ElectronModule = typeof Electron;
@@ -50,6 +54,10 @@ export interface DesktopSettings {
   trayNoticeShown: boolean;
   hardwareAcceleration: boolean;
   keepWebLogins: boolean;
+  /** Links of these kinds open in Termix. */
+  openSshLinks: boolean;
+  openRdpLinks: boolean;
+  openVncLinks: boolean;
   windowPlace?: WindowPlace;
 }
 
@@ -65,6 +73,17 @@ export interface BackendFailure {
 export interface DeepLink {
   url: string;
   source: "os-scheme" | "command-line";
+}
+
+export type ConnectRequest = DesktopConnectRequest;
+export type LinkScheme = DesktopConnectRequest["protocol"];
+
+/** What waits for the page: a termix:// link, or something about to ask. */
+export type LinkItem = DeepLink | DesktopConnectItem;
+
+export interface LinkOptions {
+  /** Whether links of this kind are turned on. */
+  opens?: (scheme: LinkScheme) => boolean;
 }
 
 export interface PinHash {
@@ -162,6 +181,9 @@ export type IsolatedWindows = ReturnType<
 >;
 export type KeptWebLogins = ReturnType<
   typeof import("./kept-web-logins.cjs").createKeptWebLogins
+>;
+export type LinkSchemes = ReturnType<
+  typeof import("./link-schemes.cjs").createLinkSchemes
 >;
 export type LinkQueue = ReturnType<
   typeof import("./deep-link.cjs").createLinkQueue

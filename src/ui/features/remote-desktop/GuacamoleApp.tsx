@@ -139,8 +139,8 @@ export interface GuacamoleHostConfig {
   viewOnly?: boolean;
   /** A quick-connect RustDesk host's own server and options. */
   rustdeskFields?: Record<string, string>;
-  /** A quick-connect RDP host's own RD Gateway. */
-  gatewayFields?: Record<string, string>;
+  /** A quick-connect RDP host's own RD Gateway and options. */
+  rdpFields?: Record<string, string>;
 }
 
 export type GuacamoleQuickHost = GuacamoleHostConfig;
@@ -480,7 +480,7 @@ const GuacamoleAppInner = React.forwardRef<
     const h264 = isRdp && (await supportsH264());
     if (stale()) return false;
     const gateway = isRdp
-      ? { ...gatewayAnswers.current, fields: hostConfig.gatewayFields }
+      ? { ...gatewayAnswers.current, fields: hostConfig.rdpFields }
       : undefined;
 
     // Outside Electron there is only one backend, so the origin is moot and

@@ -303,7 +303,7 @@ export const PLACES: PlaceDef[] = [
     desktopOnly: true,
     entries: entries(
       "device",
-      "updates connectFrom closeToTray hardwareAcceleration! keepWebLogins! lock lockAfter lockOnSleep lockBiometrics",
+      "updates connectFrom closeToTray hardwareAcceleration! keepWebLogins! openLinks lock lockAfter lockOnSleep lockBiometrics",
       { updates: "desktopUpdates.mode" },
     ),
   },
