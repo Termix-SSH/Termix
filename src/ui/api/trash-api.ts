@@ -20,16 +20,14 @@ export interface TrashItem {
   hosts?: number;
 }
 
-const PATHS: Record<TrashArea, string> = {
-  hosts: "/host/trash",
-  credentials: "/credentials/trash",
-};
+const trashPath = (area: TrashArea) =>
+  area === "credentials" ? "/credentials/trash" : "/host/trash";
 
 export async function getTrash(
   area: TrashArea,
 ): Promise<{ days: number; items: TrashItem[] }> {
   try {
-    return (await authApi.get(PATHS[area])).data;
+    return (await authApi.get(trashPath(area))).data;
   } catch (error) {
     throw handleApiError(error, "read the trash");
   }
@@ -40,7 +38,7 @@ export async function restoreTrash(
   id: number,
 ): Promise<{ name: string; notes: TrashNote[] }> {
   try {
-    return (await authApi.post(`${PATHS[area]}/${id}/restore`)).data;
+    return (await authApi.post(`${trashPath(area)}/${id}/restore`)).data;
   } catch (error) {
     throw handleApiError(error, "restore from the trash");
   }
@@ -53,7 +51,7 @@ export async function purgeTrash(
 ): Promise<{ deleted: number }> {
   try {
     const query = ids ? `?ids=${ids.join(",")}` : "";
-    return (await authApi.delete(`${PATHS[area]}${query}`)).data;
+    return (await authApi.delete(`${trashPath(area)}${query}`)).data;
   } catch (error) {
     throw handleApiError(error, "delete from the trash");
   }

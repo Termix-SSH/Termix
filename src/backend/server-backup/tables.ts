@@ -5,9 +5,9 @@
  */
 
 import { getTableName, is, Table } from "drizzle-orm";
-import { LEGACY_TABLE_OWNERS } from "@termix-ssh/plugin-sdk/db";
 import type { DatabaseDialect } from "../database/db/dialect.js";
 import * as schema from "../database/db/schema.js";
+import { LEGACY_TABLE_OWNERS } from "../plugins/migrations.js";
 import { damaged } from "./problem.js";
 import { columnKind, type ColumnKind, type RowValue } from "./rows.js";
 
