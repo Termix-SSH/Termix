@@ -1,20 +1,11 @@
 import { lazyPart } from "@/lib/lazy-part";
-import { ActionSlot } from "@/shell/ActionSlot";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { duplicateHost } from "@/hosts/duplicate-host";
-import { resetHostToDefaults } from "@/api/host-defaults-api";
-import { PluginIcon } from "@/lib/plugin-icon";
-import { pluginName } from "@/lib/plugin-i18n";
 import { usePluginHostSections } from "@/settings/HostPluginSections";
 import { useAreaPreferences } from "@/contexts/UiPreferencesContext";
 import { AddButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/dropdown-menu";
+
 import {
   bulkUpdateSSHHosts,
   deleteSSHHost,
@@ -46,19 +37,13 @@ import {
   useState,
 } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import {
-  ChevronDownIcon,
-  DownloadIcon,
-  FileDirectoryOpenFillIcon,
-  ServerIcon,
-  TerminalIcon,
-  UndoIcon,
-} from "@/components/icons";
+import { ServerIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { planReorder, renumberSiblings } from "../reorder-utils";
 import { canEditHost } from "@/hosts/editor/host-permissions";
 import { HostItem } from "./HostItem/HostItem";
 import { sameRowProps } from "./same-row-props";
+import { SelectionBar } from "./SelectionBar";
 
 const TreeHostItem = memo(HostItem, sameRowProps);
 import { FolderItem, folderHostCount } from "./FolderItem/FolderItem";
@@ -149,9 +134,6 @@ export function SidebarTree({
     openTab(...args);
   };
   const hostSettingPlugins = usePluginHostSections();
-  const hostSwitchPlugins = hostSettingPlugins.filter(
-    (plugin) => !!plugin.contributes?.settings?.host?.enableKey,
-  );
   // Knobs with no other owner come straight from the interface preset; the
   // ones above still come from the host sidebar preferences blob.
   const { showResourceBars, showStatusStripes, rowActions } =
@@ -1267,238 +1249,18 @@ export function SidebarTree({
         )}
       </div>
 
-      {/* Floating selection bar */}
       {selectionMode && (
-        <div className="absolute bottom-4 inset-x-3 z-50">
-          <div
-            className={`px-2 py-2 flex items-center gap-1 flex-wrap ${kit.frame} ${kit.dialogShadow} ${kit.lineBox}`}
-          >
-            <span className="text-small font-strong tabular-nums shrink-0">
-              {t("hosts.nSelected", { count: selectedHostIds.size })}
-            </span>
-            <div className={`w-1 h-4 mx-0 ${kit.lineFill}`} />
-            <button
-              className={`text-small text-fg-dim hover:text-fg px-1 py-1 rounded-control ${kit.hover}`}
-              onClick={() => {
-                if (selectedHostIds.size === allHosts.length)
-                  setSelectedHostIds(new Set());
-                else setSelectedHostIds(new Set(allHosts.map((h) => h.id)));
-              }}
-            >
-              {selectedHostIds.size === allHosts.length
-                ? t("hosts.deselectAll")
-                : t("hosts.selectAll")}
-            </button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  className={`text-small text-fg-dim hover:text-fg px-1 py-1 rounded-control flex items-center gap-1 disabled:opacity-40 ${kit.hover}`}
-                  disabled={selectedHostIds.size === 0}
-                >
-                  {t("hosts.featuresMenu")}{" "}
-                  <ChevronDownIcon className="size-3" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="text-small">
-                {hostSwitchPlugins.flatMap((plugin) =>
-                  [true, false].map((value) => (
-                    <DropdownMenuItem
-                      key={`${plugin.id}:${value}`}
-                      onClick={async () => {
-                        const ids = Array.from(selectedHostIds).map(Number);
-                        try {
-                          await bulkUpdateSSHHosts(ids, {
-                            pluginEnable: { [plugin.id]: value },
-                          });
-                          window.dispatchEvent(
-                            new CustomEvent("termix:hosts-changed"),
-                          );
-                          toast.success(
-                            t("hosts.updatedCount", { count: ids.length }),
-                          );
-                        } catch {
-                          toast.error(t("hosts.bulkUpdateFailed"));
-                        }
-                      }}
-                    >
-                      <PluginIcon
-                        name={plugin.icon}
-                        className="size-icon mr-2"
-                      />
-                      {t(
-                        value
-                          ? "hosts.enablePluginFeature"
-                          : "hosts.disablePluginFeature",
-                        { name: pluginName(t, plugin) },
-                      )}
-                    </DropdownMenuItem>
-                  )),
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  className={`text-small text-fg-dim hover:text-fg px-1 py-1 rounded-control flex items-center gap-1 disabled:opacity-40 ${kit.hover}`}
-                  disabled={selectedHostIds.size === 0}
-                >
-                  {t("hostDefaults.resetMenu")}{" "}
-                  <ChevronDownIcon className="size-3" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="text-small">
-                {[
-                  { id: "all", label: t("hostDefaults.resetAll") },
-                  { id: "core", label: t("hostDefaults.resetCore") },
-                  ...hostSettingPlugins.map((plugin) => ({
-                    id: plugin.id,
-                    label: pluginName(t, plugin),
-                  })),
-                ].map((option) => (
-                  <DropdownMenuItem
-                    key={option.id}
-                    onClick={async () => {
-                      const ids = Array.from(selectedHostIds).map(Number);
-                      try {
-                        await resetHostToDefaults(
-                          ids,
-                          option.id === "all"
-                            ? { all: true }
-                            : { namespaces: [option.id] },
-                        );
-                        window.dispatchEvent(
-                          new CustomEvent("termix:hosts-changed"),
-                        );
-                        toast.success(
-                          t("hostDefaults.resetDone", { count: ids.length }),
-                        );
-                      } catch {
-                        toast.error(t("hosts.bulkUpdateFailed"));
-                      }
-                    }}
-                  >
-                    <UndoIcon className="size-icon mr-2" />
-                    {option.label}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  className={`text-small text-fg-dim hover:text-fg px-1 py-1 rounded-control flex items-center gap-1 disabled:opacity-40 ${kit.hover}`}
-                  disabled={selectedHostIds.size === 0}
-                >
-                  {t("hosts.moveMenu")} <ChevronDownIcon className="size-3" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="text-small">
-                <DropdownMenuItem
-                  onClick={() =>
-                    handleMoveHostsToFolder(Array.from(selectedHostIds), "")
-                  }
-                >
-                  <FileDirectoryOpenFillIcon className="size-icon mr-2" />
-                  {t("hosts.noFolderOption")}
-                </DropdownMenuItem>
-                {allFolderPaths.map((f) => (
-                  <DropdownMenuItem
-                    key={f}
-                    onClick={() =>
-                      handleMoveHostsToFolder(Array.from(selectedHostIds), f)
-                    }
-                  >
-                    <FileDirectoryOpenFillIcon className="size-icon mr-2" />
-                    {f}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <ActionSlot
-              slotId="hosts.selectionActions"
-              context={() => [Array.from(selectedHostIds)]}
-              renderItem={(contribution, invoke) => (
-                <button
-                  className={`text-small text-fg-dim hover:text-fg px-1 py-1 rounded-control flex items-center gap-1 disabled:opacity-40 ${kit.hover}`}
-                  disabled={selectedHostIds.size === 0}
-                  onClick={() => {
-                    invoke();
-                    setSelectedHostIds(new Set());
-                    onToggleSelectionMode();
-                  }}
-                >
-                  <DownloadIcon className="size-3" />
-                  {t(contribution.titleKey)}
-                </button>
-              )}
-            />
-            <button
-              className={`text-small text-fg-dim hover:text-fg px-1 py-1 rounded-control flex items-center gap-1 disabled:opacity-40 ${kit.hover}`}
-              disabled={selectedHostIds.size === 0}
-              onClick={() => {
-                const selectedHosts = allHosts.filter((h) =>
-                  selectedHostIds.has(String(h.id)),
-                );
-                for (const host of selectedHosts) {
-                  const type = resolveHostTabType(host);
-                  if (type) onOpenTab(host, type);
-                }
-                setSelectedHostIds(new Set());
-                onToggleSelectionMode();
-              }}
-            >
-              <TerminalIcon className="size-3" />
-              {t("hosts.connectSelected")}
-            </button>
-            <button
-              className="text-small text-error hover:text-error px-1 py-1 rounded-control disabled:opacity-40"
-              disabled={selectedHostIds.size === 0}
-              onClick={() => {
-                setConfirmDialog({
-                  message: t("hosts.deleteHostsConfirm", {
-                    count: selectedHostIds.size,
-                  }),
-                  onConfirm: async () => {
-                    const ids = Array.from(selectedHostIds);
-                    const results = await Promise.allSettled(
-                      ids.map((id) => deleteSSHHost(Number(id))),
-                    );
-                    const succeeded = results.filter(
-                      (r) => r.status === "fulfilled",
-                    ).length;
-                    const failed = results.filter(
-                      (r) => r.status === "rejected",
-                    ).length;
-                    setSelectedHostIds(new Set());
-                    window.dispatchEvent(
-                      new CustomEvent("termix:hosts-changed"),
-                    );
-                    if (succeeded > 0)
-                      toast.success(
-                        t("hosts.deletedCount", { count: succeeded }),
-                      );
-                    if (failed > 0)
-                      toast.error(
-                        t("hosts.failedToDeleteCount", { count: failed }),
-                      );
-                  },
-                });
-              }}
-            >
-              {t("hosts.deleteSelected")}
-            </button>
-            <div className="flex-1" />
-            <button
-              className={`text-small text-fg-dim hover:text-fg px-1 py-1 rounded-control ${kit.hover}`}
-              onClick={() => {
-                onToggleSelectionMode();
-                setSelectedHostIds(new Set());
-              }}
-            >
-              {t("hosts.cancelSelection")}
-            </button>
-          </div>
-        </div>
+        <SelectionBar
+          selectedHostIds={selectedHostIds}
+          setSelectedHostIds={setSelectedHostIds}
+          allHosts={allHosts}
+          allFolderPaths={allFolderPaths}
+          hostSettingPlugins={hostSettingPlugins}
+          onMoveHostsToFolder={handleMoveHostsToFolder}
+          onOpenTab={onOpenTab}
+          onToggleSelectionMode={onToggleSelectionMode}
+          setConfirmDialog={setConfirmDialog}
+        />
       )}
 
       {folderDialog !== null && (

@@ -23,25 +23,16 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
 import { getHostPassword } from "@/main-axios";
 import { type Host, type TabType } from "@/types/ui-types";
 import {
-  defaultHostRowFields,
   type HostDensity,
   type HostClickBehavior,
   type HostRowFields,
   type HostTrayTrigger,
 } from "@/types/host-sidebar-preferences";
-import { copyToClipboard } from "@/lib/clipboard";
 import { type AuthOverrideProtocol } from "@/types/auth-protocols";
 import {
   useStatusColorScheme,
@@ -62,18 +53,10 @@ import {
 import { HostDataItems } from "@/components/data-view/DataSlot";
 import { shell } from "@/plugin-host/shell-bridge";
 import { type TabShellCallbacks } from "@/shell/tab-registry";
-import {
-  openInSplit,
-  useSplitTargets,
-  type SplitOpenTarget,
-} from "@/shell/split/split-targets";
-import { MAX_PANES } from "@/shell/split/split-tree";
-import { PluginComponent } from "@/plugin-host/component-registry";
+import { useSplitTargets } from "@/shell/split/split-targets";
 import { usePluginUiPreferences, useTranslation } from "@/app-api";
 import {
   HOST_PAGE_TAB,
-  canChangeHostRows,
-  changeHostRow,
   hostToolsMode,
   openInHostPage,
   opensInHostPage,
@@ -82,30 +65,19 @@ import {
   useHostRowPrefs,
 } from "../host-bar-actions";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { createPortal } from "react-dom";
 import {
   CheckIcon,
   ChevronRightIcon,
-  CopyIcon,
-  CpuIcon,
-  MeterIcon,
-  CursorIcon,
-  DuplicateIcon,
   GrabberIcon,
-  KebabHorizontalIcon,
   KeyIcon,
-  LinkIcon,
   LockIcon,
   PencilIcon,
   PeopleIcon,
   PinIcon,
-  PlusCircleIcon,
   ServerIcon,
   ShareAndroidIcon,
-  SplitViewIcon,
   TerminalIcon,
   ThreeBarsIcon,
-  TrashIcon,
   XIcon,
 } from "@/components/icons";
 import { toast } from "sonner";
@@ -116,98 +88,30 @@ import {
   canOverrideHostAuth,
   canShareHost,
   authOverrideProtocols as listAuthOverrideProtocols,
-  authProtocolLabel,
 } from "@/hosts/editor/host-permissions";
 import { HostAuthOverrideModal } from "@/sidebar/HostAuthOverrideModal";
 import { hostMatchesQuery } from "../visible-rows";
 import { useStatusChecksOff } from "@/hosts/status-checks-off";
 import { pluginIcon } from "@/shell/plugin-icon";
 import { useHostRowFrame } from "@/shell/frame/host-row-frame";
+import { HostRowMenu } from "./HostRowMenu";
+import { HostResourceBars } from "./HostResourceBars";
+import { useHostRowDrag } from "./use-host-row-drag";
+import { type HostRowEntry } from "./host-row-entry";
+import {
+  DEFAULT_ROW_FIELDS,
+  DOUBLE_CLICK_WINDOW_MS,
+  HOST_ITEM_DENSITY_TOKENS,
+  buildStatusTooltip,
+  canCopyHostPassword,
+  canCopyHostSudoPassword,
+  formatHostAddress,
+  statusCheckEnabled,
+  writeClipboardText,
+} from "./host-row-format";
 
 import { kit } from "@/components/kit-looks";
-export function statusCheckEnabled(host: Host): boolean {
-  return host.statusCheckEnabled !== false;
-}
-
-export function buildStatusTooltip(
-  host: Host,
-  status: "online" | "offline" | "unknown",
-  t: (key: string) => string = (k) => k,
-  checksOff = false,
-): string {
-  if (checksOff || !statusCheckEnabled(host)) {
-    return t("hosts.status.monitoringDisabled");
-  }
-  const statusLabel =
-    status === "online"
-      ? t("hosts.status.online")
-      : status === "offline"
-        ? t("hosts.status.offline")
-        : t("hosts.status.checking");
-  const protocols: string[] = [];
-  if (host.enableSsh) protocols.push("SSH");
-  for (const protocol of enabledHostProtocols(host)) {
-    protocols.push(t(protocol.titleKey));
-  }
-  if (protocols.length === 0) return statusLabel;
-  return `${protocols.join(", ")}: ${statusLabel}`;
-}
-
-async function writeClipboardText(value: string): Promise<void> {
-  if (!(await copyToClipboard(value))) throw new Error("copy failed");
-}
-
-function canCopyHostPassword(host: Host): boolean {
-  if (host.enableSsh === false) return !!passwordCopyProtocol(host);
-  return (
-    host.authType === "password" ||
-    host.authType === "credential" ||
-    !!host.hasPassword ||
-    !!host.password
-  );
-}
-
-function canCopyHostSudoPassword(host: Host): boolean {
-  return !!host.hasSudoPassword || !!host.sudoPassword;
-}
-
-const DOUBLE_CLICK_WINDOW_MS = 250;
-
-const DEFAULT_ROW_FIELDS = defaultHostRowFields();
-
-export function formatHostAddress(
-  host: Pick<Host, "username" | "ip" | "port"> &
-    Partial<Pick<Host, "enableSsh" | "pluginSettings" | "protocolAuth">>,
-  fields: Pick<HostRowFields, "showUsername" | "showPort">,
-): string {
-  const protocol =
-    host.enableSsh === false ? enabledHostProtocols(host)[0] : undefined;
-  const username =
-    host.enableSsh === false
-      ? protocol
-        ? host.protocolAuth?.[protocol.id]?.username
-        : undefined
-      : host.username;
-  const user = fields.showUsername && username ? `${username}@` : "";
-  const port = fields.showPort && host.port ? `:${host.port}` : "";
-  return `${user}${host.ip}${port}`;
-}
-
-/** Per-density spacing and optional detail rows. */
-const HOST_ITEM_DENSITY_TOKENS = {
-  comfortable: {
-    rowPadding: "pl-2 pr-2 py-2",
-    nameTextSize: "text-normal",
-    showAddressRow: true,
-    showResourceRow: true,
-  },
-  compact: {
-    rowPadding: "pl-2 pr-1 py-1",
-    nameTextSize: "text-small",
-    showAddressRow: false,
-    showResourceRow: false,
-  },
-} as const;
+export { statusCheckEnabled, buildStatusTooltip, formatHostAddress };
 
 export function HostItem({
   host,
@@ -388,7 +292,6 @@ export function HostItem({
   );
   const [authOverrideProtocol, setAuthOverrideProtocol] =
     useState<AuthOverrideProtocol | null>(null);
-  const [parentDragOver, setParentDragOver] = useState(false);
   const [contextMenuPosition, setContextMenuPosition] = useState<{
     x: number;
     y: number;
@@ -418,14 +321,18 @@ export function HostItem({
   const reorderEdge = isReorderHovered ? reorderHoverEdge : null;
   const canDrag =
     arrangeMode && !selectionMode && !isTouchOnly && canArrangeHost(host);
-  // The middle band nests the dragged host under this one; the top/bottom
-  // bands reorder. Both live on the same row, so the pointer's position
-  // inside it picks the intent instead of a modifier key.
-  const acceptsChildDrop =
-    arrangeMode &&
-    !!onDropChildHosts &&
-    !!draggedHostIds &&
-    !draggedHostIds.includes(host.id);
+  const { parentDragOver, dragProps } = useHostRowDrag({
+    hostId: host.id,
+    canDrag,
+    arrangeMode,
+    draggedHostIds,
+    onDropChildHosts,
+    onReorderDrop,
+    reorderEdge,
+    onReorderHoverChange,
+    onDragStart,
+    onDragEnd,
+  });
 
   async function handleCopyPassword(
     e: MouseEvent,
@@ -523,7 +430,7 @@ export function HostItem({
   };
 
   /** Plugin actions in row order. */
-  const rowEntries = [
+  const rowEntries: HostRowEntry[] = [
     ...pluginActions.map((action) => {
       const items = action.items?.(host);
       return {
@@ -672,422 +579,38 @@ export function HostItem({
 
   const position = menuAnchor ?? contextMenuPosition;
   const rowMenu = (
-    <DropdownMenu
-      modal={false}
-      open={isMenuOpen}
-      onOpenChange={(open) => {
-        if (!open) setContextMenuPosition(null);
-        onMenuOpenChange?.(open);
-      }}
-    >
-      {position ? (
-        createPortal(
-          <DropdownMenuTrigger asChild>
-            <button
-              title={t("hosts.moreOptions")}
-              onClick={(e) => {
-                e.stopPropagation();
-                setContextMenuPosition(null);
-              }}
-              className="fixed z-50 size-1 opacity-0 pointer-events-none"
-              style={{
-                left: position.x,
-                top: position.y,
-              }}
-            >
-              <KebabHorizontalIcon className="size-icon" />
-            </button>
-          </DropdownMenuTrigger>,
-          document.body,
-        )
-      ) : (
-        <DropdownMenuTrigger asChild>
-          <button
-            title={t("hosts.moreOptions")}
-            onClick={(e) => {
-              e.stopPropagation();
-              setContextMenuPosition(null);
-            }}
-            className={trayButtonClass}
-          >
-            <KebabHorizontalIcon className="size-icon" />
-          </button>
-        </DropdownMenuTrigger>
-      )}
-      <DropdownMenuContent
-        align="start"
-        className="text-small w-auto min-w-form-label max-w-side-list whitespace-nowrap"
-      >
-        {menuTopEntries.map((entry) => {
-          const Icon = pluginIcon(entry.icon);
-          return entry.items ? (
-            <DropdownMenuSub key={entry.key}>
-              <DropdownMenuSubTrigger>
-                <Icon className="size-icon mr-2" />
-                {entry.label}
-              </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent>
-                {entry.items.map((item) => (
-                  <DropdownMenuItem
-                    key={item.id}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      item.run();
-                    }}
-                  >
-                    <Icon className="size-icon mr-2" />
-                    {item.label}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
-          ) : (
-            <DropdownMenuItem
-              key={entry.key}
-              onClick={(e) => {
-                e.stopPropagation();
-                entry.run();
-              }}
-            >
-              <Icon className="size-icon mr-2" />
-              {entry.label}
-            </DropdownMenuItem>
-          );
-        })}
-        {menuRestEntries.length > 0 && (
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>
-              <TerminalIcon className="size-icon mr-2" />
-              {t("hostTools.moreTools")}
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent>
-              {menuRestEntries.map((entry) => {
-                const Icon = pluginIcon(entry.icon);
-                return entry.items ? (
-                  <DropdownMenuSub key={entry.key}>
-                    <DropdownMenuSubTrigger>
-                      <Icon className="size-icon mr-2" />
-                      {entry.label}
-                    </DropdownMenuSubTrigger>
-                    <DropdownMenuSubContent>
-                      {entry.items.map((item) => (
-                        <DropdownMenuItem
-                          key={item.id}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            item.run();
-                          }}
-                        >
-                          <Icon className="size-icon mr-2" />
-                          {item.label}
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuSubContent>
-                  </DropdownMenuSub>
-                ) : (
-                  <DropdownMenuItem
-                    key={entry.key}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      entry.run();
-                    }}
-                  >
-                    <Icon className="size-icon mr-2" />
-                    {entry.label}
-                  </DropdownMenuItem>
-                );
-              })}
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-        )}
-        <PluginComponent
-          id="operations.hostMenu"
-          host={host}
-          shell={rowShell}
-        />
-        {(focusExistingTab || pageOnly) && (
-          <DropdownMenuItem
-            onClick={(e) => {
-              e.stopPropagation();
-              openDefault({ forceNewTab: true });
-            }}
-          >
-            <PlusCircleIcon className="size-icon mr-2" />
-            {t("hosts.openInNewTab")}
-          </DropdownMenuItem>
-        )}
-        {defaultAction &&
-          (splitTargets.canStartSplit || splitTargets.splits.length > 0) && (
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger>
-                <SplitViewIcon className="size-icon mr-2" />
-                {t("splitScreen.openInSplit")}
-              </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent className="max-w-side-list">
-                {(() => {
-                  const openAt = (target: SplitOpenTarget) =>
-                    openInSplit(target, () =>
-                      openDefault({ forceNewTab: true }),
-                    );
-                  return (
-                    <>
-                      {splitTargets.canStartSplit && (
-                        <DropdownMenuItem
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openAt({ kind: "newSplit" });
-                          }}
-                        >
-                          {t("splitScreen.openInNewSplit")}
-                        </DropdownMenuItem>
-                      )}
-                      {splitTargets.splits.map((split) => (
-                        <div key={split.id}>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuLabel className="truncate text-small font-strong text-fg-dim">
-                            {split.label}
-                          </DropdownMenuLabel>
-                          {split.panes.map((pane) => (
-                            <DropdownMenuItem
-                              key={pane.id}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                openAt({
-                                  kind: "pane",
-                                  splitTabId: split.id,
-                                  paneId: pane.id,
-                                });
-                              }}
-                            >
-                              <span className="truncate">
-                                {pane.label
-                                  ? t("splitScreen.paneItem", {
-                                      index: pane.index,
-                                      label: pane.label,
-                                    })
-                                  : t("splitScreen.paneEmptyItem", {
-                                      index: pane.index,
-                                    })}
-                              </span>
-                            </DropdownMenuItem>
-                          ))}
-                          <DropdownMenuItem
-                            disabled={split.full}
-                            title={
-                              split.full
-                                ? t("splitScreen.maxPanes", {
-                                    count: MAX_PANES,
-                                  })
-                                : undefined
-                            }
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              openAt({
-                                kind: "newPane",
-                                splitTabId: split.id,
-                              });
-                            }}
-                          >
-                            {t("splitScreen.newPaneRight")}
-                          </DropdownMenuItem>
-                        </div>
-                      ))}
-                    </>
-                  );
-                })()}
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
-          )}
-        <DropdownMenuSeparator />
-        {onEditHost && (
-          <DropdownMenuItem
-            onClick={(e) => {
-              e.stopPropagation();
-              onEditHost();
-            }}
-          >
-            <PencilIcon className="size-icon mr-2" />
-            {t("hosts.editHostAction")}
-          </DropdownMenuItem>
-        )}
-        {onShareHost && (
-          <DropdownMenuItem
-            onClick={(e) => {
-              e.stopPropagation();
-              onShareHost();
-            }}
-          >
-            <ShareAndroidIcon className="size-icon mr-2" />
-            {t("hosts.shareHost")}
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          onClick={(e) => {
-            e.stopPropagation();
-            copyText(
-              formatHostAddress(host, {
-                showUsername: true,
-                showPort: false,
-              }),
-            );
-          }}
-        >
-          <CopyIcon className="size-icon mr-2" />
-          {t("hosts.copyAddress")}
-        </DropdownMenuItem>
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
-            <KebabHorizontalIcon className="size-icon mr-2" />
-            {t("hostTools.more")}
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent className="text-small w-auto min-w-form-label max-w-side-list whitespace-nowrap">
-            {pluginMenuItems.map((item) => {
-              const Icon = item.icon ? pluginIcon(item.icon) : undefined;
-              return (
-                <DropdownMenuItem
-                  key={item.id}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    item.run(host, rowShell);
-                  }}
-                >
-                  {Icon && <Icon className="size-icon mr-2" />}
-                  {t(item.titleKey)}
-                </DropdownMenuItem>
-              );
-            })}
-            {authOverrideProtocols.map((protocol) => (
-              <DropdownMenuItem
-                key={protocol}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setAuthOverrideProtocol(protocol);
-                }}
-              >
-                <KeyIcon className="size-icon mr-2" />
-                {t("hosts.sharing.authOverrideActionProtocol", {
-                  protocol: authProtocolLabel(protocol, t),
-                })}
-              </DropdownMenuItem>
-            ))}
-            {showPasswordCopy && (
-              <DropdownMenuItem
-                onClick={(e) => handleCopyPassword(e, "password")}
-              >
-                <KeyIcon className="size-icon mr-2" />
-                {t("nav.copyPassword")}
-              </DropdownMenuItem>
-            )}
-            {showSudoPasswordCopy && (
-              <DropdownMenuItem
-                onClick={(e) => handleCopyPassword(e, "sudoPassword")}
-              >
-                <KeyIcon className="size-icon mr-2" />
-                {t("nav.copySudoPassword")}
-              </DropdownMenuItem>
-            )}
-            {copyLinkActions.length > 0 && (
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>
-                  <LinkIcon className="size-icon mr-2" />
-                  {t("hosts.copyLink")}
-                </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent>
-                  {copyLinkActions.map((action) => {
-                    const Icon = pluginIcon(action.icon);
-                    return (
-                      <DropdownMenuItem
-                        key={action.id}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          copyText(
-                            `${window.location.origin}?view=${encodeURIComponent(action.copyUrlView!)}&hostId=${host.id}`,
-                          );
-                        }}
-                      >
-                        <Icon className="size-icon mr-2" />
-                        {t("hosts.copyViewUrlAction", {
-                          name: t(action.titleKey),
-                        })}
-                      </DropdownMenuItem>
-                    );
-                  })}
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-            )}
-            {(pluginMenuItems.length > 0 ||
-              authOverrideProtocols.length > 0) && <DropdownMenuSeparator />}
-            {!pageOnly && canChangeHostRows() && clickable.length > 1 && (
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger>
-                  <CursorIcon className="size-icon mr-2" />
-                  {t("hostTools.clickOpens")}
-                </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent>
-                  <DropdownMenuRadioGroup
-                    value={pickFrom(rowPrefs?.click)?.key ?? ""}
-                    onValueChange={(value) =>
-                      changeHostRow(String(host.id), {
-                        click: value || undefined,
-                      })
-                    }
-                  >
-                    <DropdownMenuRadioItem
-                      value=""
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      {t("hostTools.useDefaultNamed", {
-                        name: defaultClickLabel,
-                      })}
-                    </DropdownMenuRadioItem>
-                    <DropdownMenuSeparator />
-                    {clickable.map((entry) => {
-                      const Icon = pluginIcon(entry.icon);
-                      return (
-                        <DropdownMenuRadioItem
-                          key={entry.key}
-                          value={entry.key}
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <Icon className="size-icon mr-2" />
-                          {entry.label}
-                        </DropdownMenuRadioItem>
-                      );
-                    })}
-                  </DropdownMenuRadioGroup>
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-            )}
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
-        {allowDelete && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={(e) => {
-                e.stopPropagation();
-                onDuplicate();
-              }}
-            >
-              <DuplicateIcon className="size-icon mr-2" />
-              {t("hosts.cloneHostAction")}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              className="text-error focus:text-error"
-              onClick={(e) => {
-                e.stopPropagation();
-                onDelete();
-              }}
-            >
-              <TrashIcon className="size-icon mr-2" />
-              {t("common.delete")}
-            </DropdownMenuItem>
-          </>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <HostRowMenu
+      host={host}
+      isMenuOpen={isMenuOpen}
+      onMenuOpenChange={onMenuOpenChange}
+      position={position}
+      setContextMenuPosition={setContextMenuPosition}
+      trayButtonClass={trayButtonClass}
+      menuTopEntries={menuTopEntries}
+      menuRestEntries={menuRestEntries}
+      clickable={clickable}
+      pickedClick={pickFrom(rowPrefs?.click)?.key ?? ""}
+      defaultClickLabel={defaultClickLabel}
+      defaultAction={defaultAction}
+      pageOnly={pageOnly}
+      focusExistingTab={focusExistingTab}
+      splitTargets={splitTargets}
+      rowShell={rowShell}
+      openDefault={openDefault}
+      pluginMenuItems={pluginMenuItems}
+      authOverrideProtocols={authOverrideProtocols}
+      setAuthOverrideProtocol={setAuthOverrideProtocol}
+      copyLinkActions={copyLinkActions}
+      showPasswordCopy={showPasswordCopy}
+      showSudoPasswordCopy={showSudoPasswordCopy}
+      handleCopyPassword={handleCopyPassword}
+      copyText={copyText}
+      allowDelete={allowDelete}
+      onEditHost={onEditHost}
+      onShareHost={onShareHost}
+      onDuplicate={onDuplicate}
+      onDelete={onDelete}
+    />
   );
   const overrideDialog = authOverrideProtocol && (
     <HostAuthOverrideModal
@@ -1266,80 +789,7 @@ export function HostItem({
 
   return (
     <div
-      draggable={canDrag}
-      onDragStart={(e) => {
-        if (!canDrag) return;
-        e.dataTransfer.effectAllowed = "move";
-        // Without an explicit drag image the browser snapshots the whole row
-        // including its open action tray, which drags a tall block around
-        // and reads as the UI overlapping itself. Use the name row instead.
-        const label =
-          e.currentTarget.querySelector<HTMLElement>("[data-drag-label]");
-        if (label) {
-          const rect = label.getBoundingClientRect();
-          e.dataTransfer.setDragImage(
-            label,
-            Math.min(e.clientX - rect.left, rect.width),
-            rect.height / 2,
-          );
-        }
-        onDragStart?.();
-      }}
-      onDragEnd={() => {
-        onReorderHoverChange?.(null);
-        setParentDragOver(false);
-        onDragEnd?.();
-      }}
-      onDragOver={(e) => {
-        if (!arrangeMode) return;
-        const rect = e.currentTarget.getBoundingClientRect();
-        const offset = e.clientY - rect.top;
-        // Reordering is the common intent, so the edge bands get most of the
-        // row: only the middle third nests. A 10px floor keeps the bands
-        // hittable on a compact row, and measuring against the name row's
-        // height (not the row's, which grows with an open tray) keeps the
-        // split where the pointer expects it on a tall row.
-        const NAME_ROW = 34;
-        const effective = Math.min(rect.height, NAME_ROW);
-        const band = Math.max(10, effective / 3);
-        const wantsNest =
-          acceptsChildDrop && offset > band && offset < rect.height - band;
-
-        if (wantsNest) {
-          e.preventDefault();
-          e.stopPropagation();
-          onReorderHoverChange?.(null);
-          setParentDragOver(true);
-          return;
-        }
-        if (onReorderDrop) {
-          e.preventDefault();
-          e.stopPropagation();
-          setParentDragOver(false);
-          onReorderHoverChange?.(offset < rect.height / 2 ? "before" : "after");
-        }
-      }}
-      onDragLeave={(e) => {
-        if (e.currentTarget === e.target) {
-          setParentDragOver(false);
-        }
-      }}
-      onDrop={(e) => {
-        if (!arrangeMode) return;
-        if (parentDragOver && acceptsChildDrop && draggedHostIds) {
-          e.preventDefault();
-          e.stopPropagation();
-          setParentDragOver(false);
-          onDropChildHosts?.(draggedHostIds);
-          return;
-        }
-        if (onReorderDrop && reorderEdge) {
-          e.preventDefault();
-          e.stopPropagation();
-          onReorderDrop(reorderEdge);
-          onReorderHoverChange?.(null);
-        }
-      }}
+      {...dragProps}
       style={depthStyle}
       onPointerEnter={() => {
         if (defaultAction) preloadTabSurface(defaultAction);
@@ -1679,40 +1129,7 @@ export function HostItem({
               isOnline &&
               ((host.cpu != null && host.cpu > 0) ||
                 (host.ram != null && host.ram > 0)) && (
-                <div className="flex items-center gap-3 pt-1">
-                  {host.cpu != null && host.cpu > 0 && (
-                    <div className="flex items-center gap-1">
-                      <CpuIcon className="size-3 shrink-0 text-fg-dim" />
-                      <div
-                        className={`w-control h-1 rounded-pill overflow-hidden ${kit.hoverFill}`}
-                      >
-                        <div
-                          className={`h-full rounded-pill ${host.cpu > 80 ? kit.errorFill : host.cpu > 50 ? kit.warnFill : kit.accentFill}`}
-                          style={{ width: `${host.cpu}%` }}
-                        />
-                      </div>
-                      <span className="text-small tabular-nums text-fg-dim">
-                        {host.cpu}%
-                      </span>
-                    </div>
-                  )}
-                  {host.ram != null && host.ram > 0 && (
-                    <div className="flex items-center gap-1">
-                      <MeterIcon className="size-3 shrink-0 text-fg-dim" />
-                      <div
-                        className={`w-control h-1 rounded-pill overflow-hidden ${kit.hoverFill}`}
-                      >
-                        <div
-                          className={`h-full rounded-pill ${host.ram > 80 ? kit.errorFill : host.ram > 60 ? kit.warnFill : kit.accentFill}`}
-                          style={{ width: `${host.ram}%` }}
-                        />
-                      </div>
-                      <span className="text-small tabular-nums text-fg-dim">
-                        {host.ram}%
-                      </span>
-                    </div>
-                  )}
-                </div>
+                <HostResourceBars host={host} />
               )}
 
             <div
