@@ -376,8 +376,8 @@ describe("ServerBackup", () => {
         },
       ],
     });
-    expect(screen.getByText("scheduled | copied")).toBeTruthy();
-    expect(screen.getByText("byHand | problem.noSpace")).toBeTruthy();
+    expect(screen.getByText("copied | scheduled")).toBeTruthy();
+    expect(screen.getByText("problem.noSpace | byHand")).toBeTruthy();
     expect(screen.getByText("copyFailed | scheduled")).toBeTruthy();
     expect(screen.getByText(/^nextRun /)).toBeTruthy();
   });
