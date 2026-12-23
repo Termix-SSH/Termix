@@ -4,6 +4,7 @@
  */
 
 import type { PluginManifest } from "../../plugins/manifest.js";
+import { createFeatureAuth } from "../../features/auth.js";
 import type { FeatureContext } from "../../features/types.js";
 
 export async function startAuthFeature(
@@ -12,7 +13,7 @@ export async function startAuthFeature(
 ): Promise<{ stop: () => Promise<void>; labels: string[] }> {
   const disposers: Array<() => void | Promise<void>> = [];
   const labels: string[] = [];
-  const ctx = {
+  const base = {
     id: manifest.id,
     manifest,
     disposables: {
@@ -21,6 +22,10 @@ export async function startAuthFeature(
         labels.push(label ?? "");
       },
     },
+  };
+  const ctx = {
+    ...base,
+    auth: createFeatureAuth(base),
   } as unknown as FeatureContext;
   await start(ctx);
   return {

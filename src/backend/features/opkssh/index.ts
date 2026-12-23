@@ -4,7 +4,6 @@ import { DisposableBag } from "../../plugins/disposables.js";
 import { getPluginDataDir } from "../../plugins/paths.js";
 import { sealForPlugin, unsealForPlugin } from "../../plugins/plugin-seal.js";
 import { getRequestBaseUrlWithForceHTTPS } from "../../utils/request-origin.js";
-import { createFeatureAuth } from "../auth.js";
 import type { FeatureContext } from "../types.js";
 import { createAuthSessions } from "./auth-session.js";
 import { binarySpec } from "./binary.js";
@@ -91,7 +90,7 @@ export function startOpkssh(ctx: FeatureContext, deps: OpksshDeps): void {
   const sessions = createAuthSessions(deps, { tokens, binaryPath });
   ctx.disposables.add(() => sessions.closeAll(), "opkssh sign-ins");
 
-  createFeatureAuth(ctx).registerSshAuthProvider(
+  ctx.auth.registerSshAuthProvider(
     createOpksshProvider(deps, tokens, sessions),
   );
 

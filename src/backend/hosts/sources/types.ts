@@ -89,7 +89,7 @@ export interface SourceType {
   /** The tag for a host whose machine is gone. */
   goneTag: string;
   /** The feature's ctx.hosts. Its records carry the feature's settings. */
-  hosts: PluginHosts;
+  hosts: Pick<PluginHosts, "listOwned" | "create" | "update" | "delete">;
   /** A feature permission needed to use it, as `<feature>.<name>`. */
   permission?: string;
   /** Called once when the user adds a source of this type. */

@@ -13,7 +13,6 @@ import type {
   PluginSshHost,
 } from "@termix-ssh/plugin-sdk/backend";
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
-import { LoginMethodError } from "@termix-ssh/plugin-sdk/backend";
 import {
   assertCapability,
   capabilityRefused,
@@ -45,7 +44,6 @@ import {
 } from "../hosts/connect/auth-provider-registry.js";
 import { ensureCoreSshAuthProviders } from "../hosts/connect/core-providers.js";
 import {
-  getLoginMethod,
   listSecondFactors,
   registerLoginMethod,
   registerSecondFactor,
@@ -55,6 +53,7 @@ import {
   checkLoginFields,
   checkSecondFactorPrompt,
 } from "../auth/login-descriptors.js";
+import { createExternalAccounts } from "../auth/external-accounts.js";
 import { provideAuthPolicy } from "../auth/policy.js";
 import { provideSshTransport } from "../hosts/connect/transport-providers.js";
 import type { VerifiedIdentity } from "../auth/types.js";
@@ -476,6 +475,8 @@ export function createPluginAuth({ manifest, bag, audit }: Deps): PluginAuth {
   const grantedNow = () =>
     hasCachedCapability(pluginId, "auth:provide", declared);
 
+  const accounts = createExternalAccounts({ id: pluginId, audit });
+
   const record = (action: string, id: string) =>
     void audit(action, `${pluginId} registered ${id}`, { success: true });
 
@@ -715,33 +716,12 @@ export function createPluginAuth({ manifest, bag, audit }: Deps): PluginAuth {
     completeRedirectLogin: async (methodId, req, res) => {
       requireDeclared(contributes.loginMethods, methodId, "loginMethods");
       await granted();
-      const method = getLoginMethod(methodId);
-      if (!method || method.pluginId !== pluginId) {
-        throw new Error(
-          `Plugin ${pluginId} has no registered login method "${methodId}"`,
-        );
-      }
-      const { handleRedirectCallback } =
-        await import("../database/routes/auth-routes.js");
-      await handleRedirectCallback(method, req as never, res as never);
+      return accounts.completeRedirectLogin(methodId, req, res);
     },
 
     revokeSessions: async (match) => {
       await granted();
-      if (!match.sub && !match.sid) return 0;
-      const { AuthManager } = await import("../utils/auth-manager.js");
-      const revoked =
-        await AuthManager.getInstance().revokeSessionsByExternalSession({
-          providerId: match.providerId ?? null,
-          sub: match.sub ?? null,
-          sid: match.sid ?? null,
-        });
-      await audit(
-        "auth_sessions_revoked",
-        `${revoked} session(s) for provider ${match.providerId ?? "none"}`,
-        { success: true },
-      );
-      return revoked;
+      return accounts.revokeSessions(match);
     },
 
     loginRateLimit: {
@@ -764,84 +744,20 @@ export function createPluginAuth({ manifest, bag, audit }: Deps): PluginAuth {
 
     countLinkedUsers: async (provider) => {
       await granted();
-      const { createCurrentUserAuthRepository } =
-        await import("../database/repositories/factory.js");
-      return createCurrentUserAuthRepository().countUsersForProvider(provider);
+      return accounts.countLinkedUsers(provider);
     },
     identities: {
       list: async (userId) => {
         await granted();
-        const { createCurrentUserAuthRepository } =
-          await import("../database/repositories/factory.js");
-        const rows =
-          await createCurrentUserAuthRepository().listIdentitiesForUser(userId);
-        return rows.map((row) => ({
-          provider: row.providerId,
-          subject: row.subject,
-          email: row.email,
-        }));
+        return accounts.identities.list(userId);
       },
       link: async (userId, identity) => {
         await granted();
-        const { createCurrentUserAuthRepository } =
-          await import("../database/repositories/factory.js");
-        const repository = createCurrentUserAuthRepository();
-        const held = await repository.findIdentity(
-          identity.provider,
-          identity.subject,
-        );
-        if (held?.userId === userId) return;
-        if (held) {
-          throw new LoginMethodError(
-            "This sign in is linked to another account",
-            409,
-            "identity_in_use",
-          );
-        }
-        const own = await repository.listIdentitiesForUser(userId);
-        if (own.some((row) => row.providerId === identity.provider)) {
-          throw new LoginMethodError(
-            "This account is already linked to this provider",
-            409,
-            "provider_linked",
-          );
-        }
-        await repository.linkIdentity({
-          userId,
-          providerId: identity.provider,
-          subject: identity.subject,
-          email: identity.email ?? null,
-        });
-        void audit(
-          "auth_identity_linked",
-          `${identity.provider} for ${userId}`,
-          {
-            success: true,
-          },
-        );
+        return accounts.identities.link(userId, identity);
       },
       unlink: async (userId, provider) => {
         await granted();
-        const { createCurrentUserAuthRepository, createCurrentUserRepository } =
-          await import("../database/repositories/factory.js");
-        const repository = createCurrentUserAuthRepository();
-        const own = await repository.listIdentitiesForUser(userId);
-        const user = await createCurrentUserRepository().findById(userId);
-        if (
-          !user?.passwordHash &&
-          !own.some((row) => row.providerId !== provider)
-        ) {
-          throw new LoginMethodError(
-            "Set a password before unlinking your only sign in",
-            409,
-            "last_login",
-          );
-        }
-        if ((await repository.unlinkProviderForUser(userId, provider)) > 0) {
-          void audit("auth_identity_unlinked", `${provider} for ${userId}`, {
-            success: true,
-          });
-        }
+        return accounts.identities.unlink(userId, provider);
       },
     },
     issueUserToken: (userId, options) =>

@@ -178,6 +178,11 @@ interface StartFeatureOptions {
   headers?: Record<string, string>;
   /** The plugin was off or missing before it became built in. */
   pluginWasOff?: boolean;
+  /**
+   * Core's own services on the test's database, for a feature that needs more
+   * than the fake context has. Logs, routes, services and alerts stay fake.
+   */
+  coreServices?: boolean;
 }
 
 function stubCoreTables(sqlite: Sqlite): void {
@@ -233,6 +238,18 @@ function applyFeatureMigrations(
   );
 }
 
+/** The context core gives the feature, disposed with the rest at close. */
+async function realContext(
+  manifest: PluginManifest,
+  disposers: Array<() => void | Promise<void>>,
+): Promise<FeatureContext> {
+  const { createPluginHandle } = await import("../../plugins/ctx.js");
+  const { createFeatureContext } = await import("../../features/context.js");
+  const handle = createPluginHandle(manifest.id, { activate: () => undefined });
+  disposers.push(() => handle.bag.disposeAll());
+  return createFeatureContext(manifest, handle);
+}
+
 export async function startFeature(
   options: StartFeatureOptions,
 ): Promise<FeatureServer> {
@@ -277,23 +294,12 @@ export async function startFeature(
     logs.push({ level, message });
   };
 
-  // Only what the features tested here use.
-  const partial: Partial<FeatureContext> = {
-    id,
-    manifest: options.manifest,
+  const fakes: Partial<FeatureContext> = {
     log: {
       debug: log("debug"),
       info: log("info"),
       warn: log("warn"),
       error: log("error"),
-    },
-    db: {
-      define: (definition) => buildTable(id, definition) as never,
-      client: () => client as never,
-      persist: async () => {
-        persisted += 1;
-      },
-      dialect: "sqlite",
     },
     http: {
       router: () => (router = express.Router()),
@@ -302,28 +308,12 @@ export async function startFeature(
       route: () => undefined,
       upgrade: () => undefined,
     },
-    settings: {
-      get: async (key) => settings.get(key) as never,
-      set: async (key, value) => {
-        settings.set(key, value);
-        for (const listener of listeners.get(key) ?? []) listener(value);
-      },
-      onChange: (key, listener) => {
-        const set = listeners.get(key) ?? new Set();
-        set.add(listener);
-        listeners.set(key, set);
-        return () => set.delete(listener);
-      },
-    } as Partial<FeatureContext["settings"]> as FeatureContext["settings"],
-    permissions: {
-      has: async (userId, permission) =>
-        !!userId && permissions.has(permission),
-    },
     notify: {
       send: async (notification) => {
         notifications.push(notification);
         return { recipients: 1, delivered: 1, failures: [] };
       },
+      serve: () => undefined,
     },
     services: {
       provide: (service, implementation) => {
@@ -343,7 +333,47 @@ export async function startFeature(
     },
   };
 
-  const ctx = partial as FeatureContext;
+  // Only what the features tested here use.
+  const partial: Partial<FeatureContext> = {
+    ...fakes,
+    id,
+    manifest: options.manifest,
+    db: {
+      define: (definition) => buildTable(id, definition) as never,
+      client: () => client as never,
+      persist: async () => {
+        persisted += 1;
+      },
+      dialect: "sqlite",
+    },
+    settings: {
+      get: async (key) => settings.get(key) as never,
+      set: async (key, value) => {
+        settings.set(key, value);
+        for (const listener of listeners.get(key) ?? []) listener(value);
+      },
+      onChange: (key, listener) => {
+        const set = listeners.get(key) ?? new Set();
+        set.add(listener);
+        listeners.set(key, set);
+        return () => set.delete(listener);
+      },
+    } as Partial<FeatureContext["settings"]> as FeatureContext["settings"],
+    permissions: {
+      has: async (userId, permission) =>
+        !!userId && permissions.has(permission),
+    },
+  };
+
+  // Core modules are loaded here: test files swap parts of them with the mocks
+  // above, so this file cannot import them itself.
+  const ctx = (
+    options.coreServices
+      ? { ...(await realContext(options.manifest, disposers)), ...fakes }
+      : partial
+  ) as FeatureContext;
+  const { createFeatureAuth } = await import("../../features/auth.js");
+  Object.assign(ctx, { auth: createFeatureAuth(ctx) });
   const module = await options.load();
   try {
     await module.start(ctx);

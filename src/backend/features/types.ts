@@ -16,11 +16,17 @@ import type {
   PluginDesktopLocal,
   PluginHosts,
   PluginHostStatusApi,
+  PluginConnectPolicyProvider,
+  PluginFetch,
+  PluginHostLockProvider,
   PluginNotification,
+  PluginNotifyHub,
   PluginNotifyResult,
   PluginRouterOptions,
   PluginSchedule,
   PluginSettings,
+  PluginSyncHost,
+  PluginSyncProvider,
   PluginWebSocketHandler,
   PluginWebSocketOptions,
 } from "../plugins/sdk/backend.js";
@@ -33,6 +39,10 @@ import type { SyncEntityRegistration } from "../plugins/sdk/backend.js";
 import type { OwnAuditEntry } from "../plugins/audit-calls.js";
 import type { createOwnKv, createOwnSecrets } from "../plugins/own-api.js";
 import type { createOwnActions } from "../operations/own-actions.js";
+import type { createHostWrites } from "../hosts/host-writes.js";
+import type { createHostTransfer } from "../hosts/import/host-transfer.js";
+import type { ActivityProvider } from "../plugins/activity-provider.js";
+import type { FeatureAuth } from "./auth.js";
 import type { FeatureSsh } from "./ssh.js";
 
 /** Migration SQL per dialect, the same text the plugin shipped as files. */
@@ -112,8 +122,12 @@ export interface FeatureContext {
     /** This feature's folder in the data dir, made on first use. */
     dataDir(): Promise<string>;
   };
-  /** Sealed values of the acting user. */
-  readonly secrets: ReturnType<typeof createOwnSecrets>;
+  /** Sealed values of the acting user, and sealing for this feature's tables. */
+  readonly secrets: ReturnType<typeof createOwnSecrets> & {
+    seal(value: string): Promise<string>;
+    /** Null when it was not sealed by this feature. */
+    unseal(sealed: string): Promise<string | null>;
+  };
   readonly events: {
     emit(topic: string, payload: unknown): void;
     on(
@@ -162,17 +176,36 @@ export interface FeatureContext {
     | "trackSession"
     | "recordActivity"
     | "probeTargets"
-  > & { readonly status: Omit<PluginHostStatusApi, "provide"> };
+  > &
+    ReturnType<typeof createHostWrites> &
+    ReturnType<typeof createHostTransfer> & {
+      readonly status: Omit<PluginHostStatusApi, "provide">;
+      /** Hosts this feature manages, which nobody else may change. */
+      readonly locks: { provide(provider: PluginHostLockProvider): void };
+      /** A say in who may connect. Core asks everyone, the strictest wins. */
+      readonly connectPolicy: {
+        provide(provider: PluginConnectPolicyProvider): void;
+      };
+      /** Where recent activity is stored. */
+      readonly activity: { provide(provider: ActivityProvider): void };
+    };
   readonly ssh: FeatureSsh;
   /** Plaintext logins for programs core does not run itself. */
   readonly credentials: Pick<
     PluginCredentials,
-    "resolveHostProtocol" | "resolveLogin"
+    "registerSecretResolver" | "resolveHostProtocol" | "resolveLogin"
   >;
+  /** Login methods, second factors, SSH auth types and linked accounts. */
+  readonly auth: FeatureAuth;
+  /** An outbound request behind the net guard. */
+  readonly fetch: PluginFetch;
   readonly schedule: PluginSchedule;
   readonly operations: ReturnType<typeof createOwnActions>;
   readonly sync: {
     registerEntity(entity: SyncEntityRegistration): void;
+    /** Answers /sync/v2 and /sync/link. */
+    provide(provider: PluginSyncProvider): void;
+    readonly host: PluginSyncHost;
   };
   readonly desktop: {
     /** Whether the desktop app's main process answers. */
@@ -182,6 +215,8 @@ export interface FeatureContext {
   };
   readonly notify: {
     send(notification: PluginNotification): Promise<PluginNotifyResult>;
+    /** Takes every alert, stores it and delivers it. One feature does this. */
+    serve(hub: PluginNotifyHub): void;
   };
   readonly services: {
     provide(

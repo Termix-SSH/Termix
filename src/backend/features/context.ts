@@ -55,6 +55,18 @@ import {
   visibleHostStatus,
   visibleProbeTargets,
 } from "../hosts/visible-hosts.js";
+import { provideConnectPolicy } from "../hosts/connect-policy.js";
+import { registerSecretResolver } from "../hosts/connect/secret-resolver-registry.js";
+import { createHostWrites } from "../hosts/host-writes.js";
+import { createHostTransfer } from "../hosts/import/host-transfer.js";
+import { provideHostLocks } from "../hosts/locks.js";
+import { provideActivity } from "../plugins/activity-provider.js";
+import { registerNotifyHub } from "../plugins/notify-hub.js";
+import { sealForPlugin, unsealForPlugin } from "../plugins/plugin-seal.js";
+import { createSyncHost } from "../sync/host.js";
+import { provideSync } from "../sync/provider.js";
+import { outboundRequest } from "../utils/outbound-request.js";
+import { createFeatureAuth } from "./auth.js";
 import { createFeatureSsh } from "./ssh.js";
 import {
   describeNotification,
@@ -88,6 +100,13 @@ export function createFeatureContext(
         logContext,
       ),
   };
+
+  const disposables: FeatureContext["disposables"] = {
+    add: (dispose, label) => {
+      bag.add(dispose, label ?? `${id} resource`);
+    },
+  };
+  let syncHost: FeatureContext["sync"]["host"] | undefined;
 
   return {
     id,
@@ -163,7 +182,11 @@ export function createFeatureContext(
 
     kv: createOwnKv(id),
     files: { dataDir: () => ownDataDir(id) },
-    secrets: createOwnSecrets(id),
+    secrets: {
+      ...createOwnSecrets(id),
+      seal: (value) => sealForPlugin(id, value),
+      unseal: (sealed) => unsealForPlugin(id, sealed),
+    },
 
     events: {
       emit: (topic, payload) => pluginEvents.emit(topic, payload),
@@ -181,6 +204,26 @@ export function createFeatureContext(
       trackSession: trackHostSession,
       recordActivity: recordHostActivity,
       probeTargets: visibleProbeTargets,
+      ...createHostWrites(owner),
+      ...createHostTransfer(owner),
+      locks: {
+        provide: (provider) => {
+          bag.add(
+            provideHostLocks(id, manifest.name, provider),
+            "host lock provider",
+          );
+        },
+      },
+      connectPolicy: {
+        provide: (provider) => {
+          bag.add(provideConnectPolicy(id, provider), "connect policy");
+        },
+      },
+      activity: {
+        provide: (provider) => {
+          bag.add(provideActivity(id, provider), "activity provider");
+        },
+      },
       status: {
         ...visibleHostStatus,
         registerPort: (connectionType, resolve) => {
@@ -198,7 +241,33 @@ export function createFeatureContext(
         resolveSessionLogin(owner, hostId, protocol),
       resolveLogin: (credentialId) =>
         resolveCredentialLogin(owner, credentialId),
+      registerSecretResolver: (scheme, resolve, options) => {
+        const dispose = registerSecretResolver(
+          scheme,
+          { pluginId: id, pluginName: manifest.name },
+          async (userId, reference) => {
+            const details = `secret reference for ${userId}`;
+            try {
+              const value = await resolve(userId, reference);
+              await audit("secret_resolve", details, { success: true });
+              return value;
+            } catch (error) {
+              await audit("secret_resolve", details, {
+                success: false,
+                errorMessage:
+                  error instanceof Error ? error.message : String(error),
+              });
+              throw error;
+            }
+          },
+          options,
+        );
+        bag.add(dispose, `secret scheme "${scheme}"`);
+      },
     },
+
+    auth: createFeatureAuth({ id, manifest, disposables }),
+    fetch: outboundRequest,
 
     schedule: createPluginSchedule(bag, (message, error) =>
       log.error(message, error),
@@ -209,6 +278,13 @@ export function createFeatureContext(
     sync: {
       registerEntity: (entity) => {
         bag.add(registerEntity(id, entity), `sync entity ${entity.type}`);
+      },
+      provide: (provider) => {
+        bag.add(provideSync(id, provider), "sync provider");
+      },
+      // Only Sync asks for it, and it reaches a lot of core.
+      get host() {
+        return (syncHost ??= createSyncHost());
       },
     },
 
@@ -239,6 +315,16 @@ export function createFeatureContext(
           success: true,
         });
         return result;
+      },
+      serve: (hub) => {
+        bag.add(
+          registerNotifyHub({
+            pluginId: id,
+            declared: manifest.capabilities,
+            hub,
+          }),
+          "alert hub",
+        );
       },
     },
 
@@ -274,11 +360,7 @@ export function createFeatureContext(
       providers: serviceRegistry.listProviderNames,
     },
 
-    disposables: {
-      add: (dispose, label) => {
-        bag.add(dispose, label ?? `${id} resource`);
-      },
-    },
+    disposables,
 
     pluginWasOff: {
       get: async () => (await import("./prior-state.js")).pluginWasOff(id),

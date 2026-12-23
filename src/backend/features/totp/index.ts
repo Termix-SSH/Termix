@@ -1,12 +1,11 @@
 import type { FeatureContext } from "../types.js";
-import { createFeatureAuth } from "../auth.js";
 import { enrollments } from "./tables.js";
 import { createEnrollmentRepository } from "./repository.js";
 import { createTotpService, FACTOR_ID, normalizeCode } from "./totp.js";
 import { registerTotpRoutes } from "./routes.js";
 
 export function start(ctx: FeatureContext): void {
-  const auth = createFeatureAuth(ctx);
+  const { auth } = ctx;
   const totp = createTotpService(
     createEnrollmentRepository(ctx.db, ctx.db.define(enrollments)),
   );

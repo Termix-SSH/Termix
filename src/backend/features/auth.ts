@@ -27,7 +27,8 @@ import {
   removeFactorEnrollment,
 } from "../auth/factor-enrollment.js";
 import { toCoreIdentity, withMethod } from "../plugins/ctx-ssh-auth.js";
-import { getActor } from "../plugins/actor.js";
+import { createAuditCall } from "../plugins/audit-calls.js";
+import { createExternalAccounts } from "../auth/external-accounts.js";
 import {
   registerKeyboardInteractiveInterceptor,
   registerSshAuthProvider,
@@ -67,7 +68,9 @@ export interface FeatureKeyboardInteractiveHandler {
 
 export type FeatureAuth = ReturnType<typeof createFeatureAuth>;
 
-export function createFeatureAuth(ctx: FeatureContext) {
+export function createFeatureAuth(
+  ctx: Pick<FeatureContext, "id" | "manifest" | "disposables">,
+) {
   const id = ctx.id;
   const contributes = ctx.manifest.contributes?.auth ?? {};
   const listed = (list: string[] | undefined, entry: string, field: string) => {
@@ -77,25 +80,13 @@ export function createFeatureAuth(ctx: FeatureContext) {
       );
     }
   };
-  const audit = async (action: string, details: string) => {
-    try {
-      const { logAudit } = await import("../utils/audit-logger.js");
-      await logAudit({
-        userId: getActor() ?? null,
-        username: `plugin:${id}`,
-        action: `plugin_${action}`,
-        resourceType: "plugin",
-        resourceId: id,
-        resourceName: ctx.manifest.name,
-        details,
-        success: true,
-      });
-    } catch {
-      // Auditing must never break the caller.
-    }
-  };
+  const auditCall = createAuditCall(ctx.manifest);
+  const audit = (action: string, details: string) =>
+    auditCall(action, details, { success: true });
 
   return {
+    ...createExternalAccounts({ id, audit: auditCall }),
+
     registerLoginMethod(method: PluginLoginMethod): void {
       listed(contributes.loginMethods, method.id, "loginMethods");
       const named = async (identity: Parameters<typeof toCoreIdentity>[1]) =>

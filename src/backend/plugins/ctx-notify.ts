@@ -14,6 +14,7 @@ import type {
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
 import { assertCapability, capabilityRefused } from "./permissions.js";
 import { getActor } from "./actor.js";
+import { outboundRequest } from "../utils/outbound-request.js";
 import { activeNotifyHub, registerNotifyHub } from "./notify-hub.js";
 
 type AuditFn = (
@@ -168,41 +169,8 @@ export function createPluginNotify(deps: Deps): PluginNotify {
 }
 
 export function createPluginFetch(deps: Deps): PluginFetch {
-  return (url, init = {}) =>
-    audited(deps, "network:outbound", "fetch", "outbound request", async () => {
-      const { safeOutboundFetch } =
-        await import("../utils/safe-outbound-fetch.js");
-      const controller = new AbortController();
-      const timer = setTimeout(
-        () => controller.abort(),
-        Math.max(init.timeoutMs ?? 30_000, 1),
-      );
-      // The caller's signal keeps working after the headers arrive, so it
-      // can stop a streamed body; the timeout only covers the wait for them.
-      const onAbort = () => controller.abort();
-      if (init.signal?.aborted) controller.abort();
-      init.signal?.addEventListener("abort", onAbort, { once: true });
-      try {
-        return await safeOutboundFetch(
-          url,
-          {
-            method: init.method ?? "GET",
-            redirect: init.redirect,
-            headers: init.headers,
-            body: init.body,
-            signal: controller.signal,
-          },
-          (init.allowPrivateHosts ?? []).map((host) => host.toLowerCase()),
-          {
-            ...(init.tls?.ca ? { ca: init.tls.ca } : {}),
-            ...(init.tls?.rejectUnauthorized === false
-              ? { rejectUnauthorized: false }
-              : {}),
-          },
-          init.timeoutMs,
-        );
-      } finally {
-        clearTimeout(timer);
-      }
-    });
+  return (url, init) =>
+    audited(deps, "network:outbound", "fetch", "outbound request", () =>
+      outboundRequest(url, init),
+    );
 }
