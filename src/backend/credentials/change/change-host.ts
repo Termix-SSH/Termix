@@ -301,7 +301,9 @@ export class HostChange {
         );
       }
     }
-    return this.mark("done", gone ? null : "old-key-elsewhere");
+    // It was not in a file Termix can see, or it was taken out before.
+    const stays = !gone && (await works(host, old, this.userId)) === null;
+    return this.mark("done", stays ? "old-key-elsewhere" : null);
   }
 
   /** Puts the old login back and signs in with it before saying so. */

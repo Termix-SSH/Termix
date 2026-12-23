@@ -70,6 +70,7 @@ interface Run {
   stop: boolean;
   /** The owner asked for it, not a trial that failed. */
   asked?: boolean;
+  over?: Promise<void>;
 }
 
 function askToStop(run: Run): void {
@@ -78,6 +79,11 @@ function askToStop(run: Run): void {
 }
 
 const active = new Map<string, Run>();
+/** Test seam: waits until a run has let go of its change. */
+export async function runOver(id: string): Promise<void> {
+  await active.get(id)?.over;
+}
+
 /** Credentials a start is being made for, so two can't race. */
 const starting = new Set<number>();
 
@@ -328,7 +334,7 @@ function begin(change: ChangeRecord, rows: ChangeHostRecord[]): void {
     persist: true,
     stop: () => askToStop(run),
   });
-  void work(change, rows, run, job)
+  run.over = work(change, rows, run, job)
     .catch((error) => {
       authLogger.error("Changing a login on hosts stopped", error, {
         operation: "credential_change_run",

@@ -1,0 +1,102 @@
+name: Change login
+
+# Changes passwords and keys on real SSH servers: Debian, Alpine and Rocky in
+# containers, and the Windows runner itself.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["dev-*"]
+    paths:
+      - "src/backend/credentials/change/**"
+      - "src/backend/tests/credentials/change/**"
+      - "src/backend/tests/fixtures/change-hosts/**"
+      - "src/backend/hosts/scripts/shell.ts"
+      - ".github/workflows/change-login.yml"
+
+permissions: {}
+
+jobs:
+  linux:
+    name: ${{ matrix.host }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [debian, alpine, rocky]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Install dependencies
+        run: npm run ci:install
+
+      - name: Build plugin SDK
+        run: npm run build:sdk
+
+      - name: Change logins
+        env:
+          TERMIX_CHANGE_HOSTS: ${{ matrix.host }}
+        run: npx vitest run containers.test.ts
+
+  windows:
+    name: windows
+    runs-on: windows-2025
+    timeout-minutes: 25
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Install dependencies
+        run: npm run ci:install
+
+      - name: Build plugin SDK
+        run: npm run build:sdk
+
+      - name: Start the SSH server with two throwaway accounts
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not (Get-Service sshd -ErrorAction SilentlyContinue)) {
+            Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0 | Out-Null
+          }
+          $secure = ConvertTo-SecureString 'Old-Pass-1x-long' -AsPlainText -Force
+          foreach ($name in 'tplain', 'tadmin') {
+            New-LocalUser -Name $name -Password $secure -PasswordNeverExpires | Out-Null
+          }
+          Add-LocalGroupMember -Group Users -Member tplain
+          Add-LocalGroupMember -Group Administrators -Member tadmin
+          Start-Service sshd
+          $config = Join-Path $env:ProgramData 'ssh\sshd_config'
+          # Server 2025 only lets one group in, and newer servers shut an address out after wrong logins.
+          $lines = Get-Content $config | Where-Object { $_ -notmatch '^\s*AllowGroups' }
+          Set-Content $config (@('PerSourcePenalties no') + $lines) -Encoding ascii
+          & "$env:WINDIR\System32\OpenSSH\sshd.exe" -t
+          if ($LASTEXITCODE -ne 0) { Set-Content $config $lines -Encoding ascii }
+          Restart-Service sshd
+
+      - name: Change logins
+        env:
+          TERMIX_CHANGE_HOSTS: windows
+        run: npx vitest run remote-windows.test.ts

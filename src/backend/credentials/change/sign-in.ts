@@ -33,7 +33,7 @@ export type SignInFailure =
   | "must-change"
   | "open"
   | "no-shell"
-  | Exclude<TestFailure, "auth">;
+  | Exclude<TestFailure, "auth" | "refused">;
 
 export type SignIn =
   | { ok: true; client: Client; close: () => void }
@@ -158,7 +158,9 @@ export async function signIn(
       return { ok: false, reason: "other" };
     }
     const reason = classifyTestError(error);
-    return { ok: false, reason: reason === "auth" ? "refused" : reason };
+    if (reason === "auth") return { ok: false, reason: "refused" };
+    // Here "refused" is a port nobody listens on, which says nothing.
+    return { ok: false, reason: reason === "refused" ? "unreachable" : reason };
   }
 }
 

@@ -122,7 +122,8 @@ if [ -z "$CONF" ]; then
   done | awk '!seen[$1]++')
 fi
 set -f
-conf() { printf '%s\\n' "$CONF" | awk -v k="$1" '$1 == k { $1 = ""; sub(/^ /, ""); print; exit }'; }
+# OpenSSH 10 prints the names in mixed case, older ones in lower case.
+conf() { printf '%s\\n' "$CONF" | awk -v k="$1" 'tolower($1) == k { $1 = ""; sub(/^ /, ""); print; exit }'; }
 FILES=$(conf authorizedkeysfile)
 KEYS_OFF=
 case $FILES in

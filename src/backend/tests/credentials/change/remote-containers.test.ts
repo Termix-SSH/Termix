@@ -139,6 +139,27 @@ chown -R ${user}: ${dir}; chmod 700 ${dir}; chmod 640 ${file}`);
     90_000,
   );
 
+  it("finds the key file the server was told to use", async () => {
+    const old = newKey();
+    const next = newKey();
+    await box.sh(
+      `mkdir -p /etc/ssh/keys && echo '${old.publicKey}' > /etc/ssh/keys/nopw && chmod 644 /etc/ssh/keys/nopw && cp /etc/ssh/sshd_config /tmp/conf && printf 'Match User nopw\\n  AuthorizedKeysFile /etc/ssh/keys/%%u\\n' >> /etc/ssh/sshd_config; kill -HUP 1; sleep 0.5`,
+    );
+    try {
+      const session = await open("nopw", old);
+      const remote = await RemoteLogin.open(session.client, null);
+      await remote.addKey(next, old);
+      expect(await works("nopw", next)).toBe("yes");
+      expect(await remote.dropKey(old, next)).toBe(true);
+      expect(await box.sh("cat /etc/ssh/keys/nopw")).toBe(
+        `${next.publicKey} termix\n`,
+      );
+      session.close();
+    } finally {
+      await box.sh("cp /tmp/conf /etc/ssh/sshd_config; kill -HUP 1; sleep 0.5");
+    }
+  }, 60_000);
+
   it("starts a key file where there was none", async () => {
     await box.sh("rm -rf /home/boss/.ssh");
     const session = await open("boss", password(FIRST_PASSWORD));
