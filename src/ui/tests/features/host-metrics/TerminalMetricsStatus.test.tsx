@@ -83,6 +83,30 @@ afterEach(() => {
 });
 
 describe("TerminalMetricsStatus", () => {
+  it("tells the server it is still there, so polling goes on", async () => {
+    vi.useFakeTimers();
+    try {
+      api.post.mockResolvedValue({ data: { viewerSessionId: "viewer-1" } });
+      api.get.mockResolvedValue({ data: null });
+      const view = render(
+        <TerminalMetricsStatus host={{ id: 7 }} isConnected active />,
+      );
+      await vi.advanceTimersByTimeAsync(65_000);
+      const beats = () =>
+        api.post.mock.calls.filter(([url]) => url === "/metrics/heartbeat");
+      expect(beats()).toHaveLength(2);
+      expect(beats()[0][1]).toEqual({
+        viewerSessionId: "viewer-1",
+        needs: [],
+      });
+      view.unmount();
+      await vi.advanceTimersByTimeAsync(65_000);
+      expect(beats()).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("polls the host's metrics while active and shows the bars", async () => {
     api.post.mockResolvedValue({ data: { viewerSessionId: "viewer-1" } });
     api.get.mockResolvedValue({
