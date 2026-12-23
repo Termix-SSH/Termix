@@ -4,14 +4,23 @@ import {
   ContextMenuItem,
   ContextMenuLabel,
   ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
 } from "@/components/context-menu";
 import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
 } from "@/components/dropdown-menu";
 import {
   ColumnsIcon,
+  HistoryIcon,
   PencilIcon,
   PlusIcon,
   RowsIcon,
@@ -23,6 +32,8 @@ import { PluginIcon } from "@/shell/plugin-icon";
 import { canOpenHostEditor } from "@/hosts/editor/host-permissions";
 import type { Tab } from "@/types/ui-types";
 import { ActionSlot } from "../ActionSlot";
+import { useClosedTabs } from "../closed-tabs";
+import { useShortcutKeys } from "../shortcut-keys";
 import { useShellController } from "../controller/ShellControllerProvider";
 import { canJoinSplit, isSplitTab } from "../split/split-tabs";
 import { MAX_PANES } from "../split/split-tree";
@@ -33,13 +44,50 @@ const PARTS = {
     Item: ContextMenuItem,
     Label: ContextMenuLabel,
     Separator: ContextMenuSeparator,
+    Shortcut: ContextMenuShortcut,
+    Sub: ContextMenuSub,
+    SubContent: ContextMenuSubContent,
+    SubTrigger: ContextMenuSubTrigger,
   },
   dropdown: {
     Item: DropdownMenuItem,
     Label: DropdownMenuLabel,
     Separator: DropdownMenuSeparator,
+    Shortcut: DropdownMenuShortcut,
+    Sub: DropdownMenuSub,
+    SubContent: DropdownMenuSubContent,
+    SubTrigger: DropdownMenuSubTrigger,
   },
 };
+
+/** The closed tabs of this window, newest first, to bring one back. */
+function ReopenClosedMenu({ menu }: { menu: keyof typeof PARTS }) {
+  const { t } = useTranslation();
+  const { tabs } = useShellController();
+  const closed = useClosedTabs();
+  const keys = useShortcutKeys("reopenClosedTab");
+  const { Item, Sub, SubTrigger, SubContent, Shortcut } = PARTS[menu];
+  if (!closed.length) return null;
+  return (
+    <Sub>
+      <SubTrigger>
+        <HistoryIcon />
+        {t("nav.reopenClosedTab")}
+      </SubTrigger>
+      <SubContent>
+        {closed.map((entry, index) => (
+          <Item key={entry.id} onSelect={() => tabs.reopenClosed(entry.id)}>
+            <span className="min-w-0 flex-1 truncate">{entry.label}</span>
+            <span className="text-fg-dim">
+              {t(getTabType(entry.type)?.titleKey ?? entry.type)}
+            </span>
+            {index === 0 && keys && <Shortcut>{keys.join("+")}</Shortcut>}
+          </Item>
+        ))}
+      </SubContent>
+    </Sub>
+  );
+}
 
 /**
  * What a right click on a tab offers, the same for a tab bar tab and a tool
@@ -224,6 +272,7 @@ export function TabMenuItems({
         </>
       )}
       <Separator />
+      <ReopenClosedMenu menu={menu} />
       <Item variant="danger" onSelect={() => void tabs.close(tab.id)}>
         <XIcon />
         {t("nav.close")}

@@ -23,6 +23,7 @@ import {
 import type { ShellController } from "@/shell/controller/types";
 import { registerTabType, resetTabTypes } from "@/shell/tab-registry";
 import { resetShellBridge } from "@/plugin-host/shell-bridge";
+import { clearClosedTabs, listClosedTabs } from "@/shell/closed-tabs";
 import {
   markPluginsSettled,
   resetPluginStore,
@@ -61,6 +62,7 @@ afterEach(() => {
   resetTabTypes();
   resetShellBridge();
   resetPluginStore();
+  clearClosedTabs();
 });
 
 describe("ShellControllerProvider", () => {
@@ -254,5 +256,97 @@ describe("ShellControllerProvider", () => {
     );
     expect(shell!.split.active).toBeNull();
     expect(shell!.tabs.activeId).toBe(id);
+  });
+
+  it("brings a closed tab back with its name and group", async () => {
+    mount();
+    await waitFor(() => expect(shell).not.toBeNull());
+    let id = "";
+    act(() => {
+      id = shell!.tabs.openMultiInstance("notes", { data: { at: 1 } });
+    });
+    act(() =>
+      shell!.tabs.setList((tabs) =>
+        tabs.map((tab) => (tab.id === id ? { ...tab, group: "ops" } : tab)),
+      ),
+    );
+    // A hostless page is only remembered when it holds a session.
+    registerTabType({
+      id: "notes",
+      component: () => null,
+      hostless: true,
+      multiInstance: true,
+      session: true,
+    });
+    await act(async () => {
+      await shell!.tabs.close(id);
+    });
+    expect(listClosedTabs()).toHaveLength(1);
+    await act(async () => {
+      shell!.tabs.reopenClosed();
+    });
+    const back = shell!.tabs.list.find((tab) => tab.type === "notes");
+    expect(back).toMatchObject({ group: "ops", data: { at: 1 } });
+    expect(shell!.tabs.activeId).toBe(back!.id);
+    expect(listClosedTabs()).toEqual([]);
+  });
+
+  it("reopens a host terminal in the folder its shell was in", async () => {
+    registerTabType({ id: "terminal", component: () => null, session: true });
+    api.getSSHHosts.mockResolvedValue([
+      { id: 5, name: "web", ip: "10.0.0.5", username: "root", port: 22 },
+    ]);
+    mount();
+    await waitFor(() => expect(shell?.hosts.list).toHaveLength(1));
+    const host = shell!.hosts.list[0];
+    let id = "";
+    act(() => {
+      id = shell!.tabs.open(host, "terminal");
+    });
+    const tab = shell!.tabs.list.find((t) => t.id === id)!;
+    (tab.terminalRef as { current: unknown }).current = {
+      shellFolder: () => "/var/log",
+    };
+    await act(async () => {
+      await shell!.tabs.close(id);
+    });
+    await act(async () => {
+      shell!.tabs.reopenClosed();
+    });
+    const back = shell!.tabs.list.find((t) => t.type === "terminal")!;
+    expect(back.data).toEqual({ initialPath: "/var/log" });
+    expect(back.label).toBe("web");
+    expect(back.instanceId).not.toBe(tab.instanceId);
+  });
+
+  it("takes back a session the server still holds", async () => {
+    registerTabType({ id: "terminal", component: () => null, session: true });
+    api.getSSHHosts.mockResolvedValue([
+      { id: 5, name: "web", ip: "10.0.0.5", username: "root", port: 22 },
+    ]);
+    mount();
+    await waitFor(() => expect(shell?.hosts.list).toHaveLength(1));
+    let id = "";
+    act(() => {
+      id = shell!.tabs.open(shell!.hosts.list[0], "terminal");
+    });
+    const tab = shell!.tabs.list.find((t) => t.id === id)!;
+    await act(async () => {
+      await shell!.tabs.close(id);
+    });
+    api.getActiveSessions.mockResolvedValue([
+      {
+        sessionId: "s-9",
+        hostId: 5,
+        tabInstanceId: tab.instanceId,
+        isConnected: false,
+      },
+    ] as never);
+    await act(async () => {
+      shell!.tabs.reopenClosed();
+    });
+    const back = shell!.tabs.list.find((t) => t.type === "terminal")!;
+    expect(back.instanceId).toBe(tab.instanceId);
+    expect(back.restoredSessionId).toBe("s-9");
   });
 });

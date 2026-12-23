@@ -38,6 +38,7 @@ import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
 import { pluginName } from "@/lib/plugin-i18n";
 import {
   GearIcon,
+  HistoryIcon,
   KeyIcon,
   PlusIcon,
   ServerIcon,
@@ -45,6 +46,8 @@ import {
 } from "@/components/icons";
 import { usePages } from "./pages";
 import { openPageWith } from "./open-page";
+import { useClosedTabs } from "@/shell/closed-tabs";
+import { getTabType } from "@/shell/tab-registry";
 
 type IconComponent = ComponentType<{ className?: string; size?: number }>;
 
@@ -123,6 +126,7 @@ export function useFindSections(
 
   const { tabs, hosts, isAdmin, callbacks } = shell;
   const target = tabs.targetTerminal;
+  const closed = useClosedTabs();
   const [recent, setRecent] = useState<RecentActivityItem[]>([]);
   useEffect(() => {
     if (!withHosts) return;
@@ -165,6 +169,27 @@ export function useFindSections(
           label: t("commandPalette.recentActivity"),
           items,
         });
+    }
+    const closedItems = closed
+      .map((entry) => {
+        const key = getTabType(entry.type)?.titleKey;
+        return {
+          id: `closed-${entry.id}`,
+          label: entry.label,
+          detail: key ? t(key) : entry.type,
+          icon: HistoryIcon as IconComponent,
+          run: () => tabs.reopenClosed(entry.id),
+        };
+      })
+      .filter((item) =>
+        matches(item.label, item.detail, t("nav.reopenClosedTab")),
+      );
+    if (closedItems.length && (searching || withHosts)) {
+      sections.push({
+        id: "closed",
+        label: t("nav.recentlyClosed"),
+        items: closedItems,
+      });
     }
     if (withHosts || searching) {
       const found = (
@@ -430,6 +455,7 @@ export function useFindSections(
     target,
     has,
     plugins,
+    closed,
   ]);
 }
 

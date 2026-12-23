@@ -195,6 +195,8 @@ export type Tab = {
   restoredSessionId?: string | null;
   /** Payload owned by the tab's plugin, e.g. which fleet or endpoint it shows. */
   data?: Record<string, unknown>;
+  /** The named group the tab was put in. */
+  group?: string;
   /** Present only on a split-screen container tab. Pane tab ids reference live child tabs. */
   split?: SplitState;
   /** Hides this session from the top-level tab bar while it belongs to a split tab. */

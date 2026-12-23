@@ -115,6 +115,7 @@
 - Online history for each host: how much of the last 7, 30 and 90 days it was up, a bar per day and a list of outages, as a card on the host Overview and Host metrics, and as an optional column on the Hosts page. It is kept for 90 days unless an admin changes it
 - Download a host's history as CSV, with the range and numbers you pick, or its online and offline changes
 - Compare one number across up to 8 hosts in one chart, from a chart's menu or from selected hosts on the Hosts page
+- Reopen a closed tab from the tab menu, Find anything or a shortcut (Ctrl+Shift+T in the desktop app, Ctrl+Alt+Shift+T in a browser, both can be changed). A terminal opens in the folder its shell was in
 
 ### Changed
 

@@ -28,6 +28,11 @@ import { quickConnectHostToPayload } from "@/sidebar/quick-connect-host";
 import { railItemLabel } from "@/sidebar/rail-items";
 import { resolveHostTabType } from "@/lib/host-connection-tabs";
 import { reconnectDisconnectedTabs } from "@/shell/reconnect-tabs";
+import {
+  rememberClosedTab,
+  takeClosedTab,
+  type ClosedTab,
+} from "@/shell/closed-tabs";
 import { canCloseTab } from "@/shell/tab-close-guards";
 import {
   canRestoreTabType,
@@ -870,6 +875,17 @@ export function useTabs({
   doCloseTabRef.current = doCloseTab;
   function doCloseTab(id: string) {
     const tabToClose = tabs.find((t) => t.id === id);
+    if (tabToClose) {
+      // Asked before the shell is told to end.
+      const handle = tabToClose.terminalRef?.current as
+        TabHandle | null | undefined;
+      rememberClosedTab(tabToClose, {
+        savedHost: (hostId) => hostsRef.current.some((h) => h.id === hostId),
+        folder: (
+          handle as { shellFolder?: () => string | null } | null | undefined
+        )?.shellFolder?.(),
+      });
+    }
     if (tabToClose?.terminalRef?.current?.disconnect) {
       try {
         tabToClose.terminalRef.current.disconnect();
@@ -907,6 +923,87 @@ export function useTabs({
       return next;
     });
   }
+
+  /**
+   * Brings a closed tab back, the newest one when no id is given. A session
+   * the server still holds is taken back; else a new one opens in the folder
+   * the shell was in.
+   */
+  async function reopenClosedTab(entryId?: string) {
+    const entry = takeClosedTab(entryId);
+    if (!entry) return;
+    const host = entry.hostId
+      ? hostsRef.current.find((h) => h.id === entry.hostId)
+      : undefined;
+    if (entry.hostId && !host) {
+      toast.error(t("nav.closedHostGone", { name: entry.label }));
+      return;
+    }
+    const data: Record<string, unknown> = { ...entry.data };
+    delete data.attachSessionId;
+    const tabId = host
+      ? await reopenHostTab(entry, host, data)
+      : reopenHostlessTab(entry, data);
+    if (tabId && entry.group) {
+      setTabs((prev) =>
+        prev.map((tab) =>
+          tab.id === tabId ? { ...tab, group: entry.group } : tab,
+        ),
+      );
+    }
+  }
+
+  async function reopenHostTab(
+    entry: ClosedTab,
+    host: Host,
+    data: Record<string, unknown>,
+  ): Promise<string> {
+    const live = isSessionTabType(entry.type)
+      ? (await getActiveSessions().catch(() => [])).find(
+          (s) => s.tabInstanceId === entry.instanceId && !s.isConnected,
+        )
+      : undefined;
+    if (!live && entry.folder) data.initialPath = entry.folder;
+    const numbered = entry.label.replace(/ \(\d+\)$/, "") === host.name;
+    return openTab(
+      host,
+      entry.type,
+      {
+        instanceId: live ? entry.instanceId : createId(),
+        restoredSessionId: live?.sessionId ?? null,
+        savedLabel: entry.customLabel,
+      },
+      {
+        data: Object.keys(data).length ? data : undefined,
+        label: numbered ? undefined : entry.label,
+      },
+    );
+  }
+
+  function reopenHostlessTab(
+    entry: ClosedTab,
+    data: Record<string, unknown>,
+  ): string | undefined {
+    const options = {
+      data: Object.keys(data).length ? data : undefined,
+      label: entry.customLabel,
+    };
+    if (getTabType(entry.type)?.multiInstance)
+      return openMultiInstanceTab(entry.type, options);
+    return openSingletonTab(
+      entry.type,
+      undefined,
+      undefined,
+      options.data,
+      entry.label,
+    );
+  }
+  const reopenClosedRef = useRef(reopenClosedTab);
+  reopenClosedRef.current = reopenClosedTab;
+  const reopenClosed = useCallback(
+    (entryId?: string) => void reopenClosedRef.current(entryId),
+    [],
+  );
 
   async function reconnectAllDisconnected() {
     const { reconnected, failed } = await reconnectDisconnectedTabs(
@@ -1032,6 +1129,7 @@ export function useTabs({
     closeTab,
     renameTab,
     refreshTab,
+    reopenClosed,
     reconnectAllDisconnected,
     reorderTopLevelTabs,
     showTabNumbers,
