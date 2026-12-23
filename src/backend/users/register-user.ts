@@ -5,6 +5,7 @@ import { AuthManager } from "../auth/auth-manager.js";
 import { hashPassword } from "../auth/passwords.js";
 import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
 import { logAudit, getRequestMeta } from "../audit/audit-logger.js";
+import { isRestoring } from "../server-backup/restoring.js";
 import {
   createCurrentRoleRepository,
   createCurrentUserRepository,
@@ -21,6 +22,9 @@ export async function registerLocalUser(
   username: string,
   password: string,
 ): Promise<{ isFirstUser: boolean } | { status: number; error: string }> {
+  if (isRestoring()) {
+    return { status: 409, error: "A backup is being restored on this server" };
+  }
   const userRepository = createCurrentUserRepository();
   const existing = await userRepository.findByUsername(username);
   if (existing) {

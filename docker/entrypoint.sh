@@ -47,6 +47,11 @@ fi
 
 DATA_DIR=${DATA_DIR:-/app/data}
 
+# Data restored from a backup goes in place before its settings are read.
+if [ -f "$DATA_DIR/.restore/state.json" ]; then
+    DATA_DIR="$DATA_DIR" node /app/dist/backend/backend/server-backup/swap-cli.js || true
+fi
+
 RUNTIME_ENABLE_SSL_SET=${ENABLE_SSL+x}
 RUNTIME_ENABLE_SSL=${ENABLE_SSL-}
 RUNTIME_SSL_PORT_SET=${SSL_PORT+x}

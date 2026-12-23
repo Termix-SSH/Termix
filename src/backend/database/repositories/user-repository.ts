@@ -12,6 +12,7 @@ import {
   sql,
 } from "drizzle-orm";
 import { pluginSettings, users } from "../db/schema.js";
+import { isRestoring } from "../../server-backup/restoring.js";
 import type { DatabaseContext } from "./database-context.js";
 import {
   countValue,
@@ -247,6 +248,7 @@ export class UserRepository {
   private async createCheckingIfFirst(
     build: (isFirstUser: boolean) => NewUserRecord,
   ): Promise<{ user: typeof users.$inferSelect; isFirstUser: boolean }> {
+    if (isRestoring()) throw new Error("A backup is being restored");
     if (this.context.dialect === "sqlite") {
       /* eslint-disable no-restricted-syntax -- sqlite-only branch: the dialect
          is checked directly above, and better-sqlite3 rejects an async

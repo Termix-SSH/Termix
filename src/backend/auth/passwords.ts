@@ -69,7 +69,7 @@ function offThread(job: SlowPasswordJob): Promise<boolean | Uint8Array> {
   });
 }
 
-interface Argon2Settings {
+export interface Argon2Settings {
   memory: number;
   passes: number;
   parallelism: number;
@@ -115,6 +115,14 @@ async function argon2id(
     length,
   });
   return Buffer.from(answer as Uint8Array);
+}
+
+/** Turns a passphrase into an encryption key, for files like a server backup. */
+export function passphraseKey(
+  passphrase: string,
+  settings: Argon2Settings,
+): Promise<Buffer> {
+  return inTurn(() => argon2id(passphrase, settings));
 }
 
 /** Test seam: use the slower path Electron and older Node take. */

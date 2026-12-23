@@ -64,6 +64,14 @@ const DESCRIBE: Record<string, Describe> = {
     `${e.username} gave the role ${target(e)} to a user (${detail(e, "targetUserId")})`,
   remove_role: (e) =>
     `${e.username} took the role ${target(e)} from a user (${detail(e, "targetUserId")})`,
+  create_server_backup: (e) =>
+    `${e.username} made a full backup of the server (${target(e)})`,
+  download_server_backup: (e) =>
+    `${e.username} downloaded the server backup ${target(e)}`,
+  delete_server_backup: (e) =>
+    `${e.username} deleted the server backup ${target(e)}`,
+  restore_server_backup: (e) =>
+    `The server was restored from a backup made on ${String(detail(e, "createdAt")).slice(0, 10)}`,
   install_plugin: (e) => `${e.username} installed the plugin ${target(e)}`,
   install_plugin_from_file: (e) =>
     `${e.username} installed the plugin ${target(e)} from a file`,

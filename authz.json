@@ -142,6 +142,34 @@
     "GET /database/migration/status": {
       "access": "admin"
     },
+    "GET /server-backup": {
+      "access": "admin"
+    },
+    "POST /server-backup": {
+      "access": "admin"
+    },
+    "POST /server-backup/:name/download": {
+      "access": "admin"
+    },
+    "GET /server-backup/download": {
+      "access": "public"
+    },
+    "DELETE /server-backup/:name": {
+      "access": "admin",
+      "destructive": true
+    },
+    "GET /server-backup/restore": {
+      "access": "public"
+    },
+    "POST /server-backup/restore": {
+      "access": "public"
+    },
+    "POST /server-backup/restore/upload": {
+      "access": "public"
+    },
+    "PUT /server-backup/restore/upload/:id": {
+      "access": "public"
+    },
     "POST /database/restore": {
       "access": "admin",
       "destructive": true

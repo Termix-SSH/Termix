@@ -14,6 +14,13 @@ import {
 import { getTrustedProxyAuthConfig } from "./auth/trusted-proxy-auth.js";
 import { createShutdown, exitWithParent } from "./utils/shutdown.js";
 import { onParentMessage, sendToParent } from "./utils/parent-channel.js";
+import { RESTART_EXIT_CODE, setRestart } from "./utils/restart.js";
+import {
+  assertRestored,
+  noteRestore,
+  putRestoredDataInPlace,
+  undoRemoteRestore,
+} from "./server-backup/start.js";
 import { installConsoleCapture } from "./logging/log-buffer.js";
 
 installConsoleCapture();
@@ -93,6 +100,7 @@ const gracefulShutdown = createShutdown(
 // works too.
 process.on("SIGINT", () => void gracefulShutdown("SIGINT"));
 process.on("SIGTERM", () => void gracefulShutdown("SIGTERM"));
+setRestart((reason) => void gracefulShutdown(reason, RESTART_EXIT_CODE));
 onParentMessage((msg) => {
   if ((msg as { type?: string } | null)?.type === "shutdown") {
     void gracefulShutdown("IPC shutdown");
@@ -180,6 +188,7 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
     dotenv.config({ quiet: true });
 
     const dataDir = process.env.DATA_DIR || "./db/data";
+    putRestoredDataInPlace(dataDir);
     const envPath = path.join(dataDir, ".env");
     try {
       await fs.access(envPath);
@@ -265,6 +274,7 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
       sslEnabled: process.env.ENABLE_SSL === "true",
     });
 
+    await undoRemoteRestore(dataDir, databaseDialect);
     const dbModule = await import("./database/db/index.js");
     await dbModule.initializeDatabase();
     databaseOpen = true;
@@ -317,6 +327,7 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
     const { createCurrentUserRepository } =
       await import("./database/repositories/factory.js");
     const freshInstall = (await createCurrentUserRepository().countAll()) === 0;
+    assertRestored(dataDir, freshInstall);
 
     if (process.env.ELECTRON_EMBEDDED === "true") {
       await provisionLocalDesktopUserIfNeeded();
@@ -466,6 +477,7 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
 
     const { afterGoodStart } = await import("./upgrade/old-plugins/index.js");
     void afterGoodStart();
+    void noteRestore(dataDir);
 
     // dev.mjs starts reloading plugins once it hears this, so here it waits
     // for them.

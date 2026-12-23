@@ -73,6 +73,7 @@ import {
   startDraining,
 } from "../server/health-routes.js";
 import { serveFrontend } from "../server/frontend.js";
+import { registerServerBackupRoutes } from "../server-backup/routes.js";
 import { registerVersionRoutes } from "../updates/version-routes.js";
 
 const app = express();
@@ -131,6 +132,7 @@ registerExportRoute(app, authenticateJWT);
 registerImportRoute(app, authenticateJWT);
 registerExportPreviewRoute(app, authenticateJWT);
 registerRestoreRoute(app, requireAdmin);
+registerServerBackupRoutes(app, requireAdmin);
 
 app.use("/users", userRoutes);
 app.use("/host", hostRoutes);

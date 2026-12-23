@@ -170,6 +170,14 @@ describe("the embedded backend's start", () => {
     expect(backend.status().failure).toMatchObject({ reason: "port-in-use" });
   });
 
+  it("starts the backend again when it leaves for a restart", () => {
+    const { child, backend, electron } = started();
+    child.emit("message", { type: "backend-ready" });
+    child.emit("exit", 75);
+    expect(electron.utilityProcess.fork).toHaveBeenCalledTimes(2);
+    expect(backend.status()).toMatchObject({ running: true, failure: null });
+  });
+
   it("fails at once when the backend is missing", async () => {
     const { backend, electron } = service({ entry: false });
     await expect(backend.start()).resolves.toBe(false);

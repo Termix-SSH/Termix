@@ -15,6 +15,7 @@ const PLUGIN_ROUTE_PATH = /^\/plugin-(?:api|ws)\/([a-z][a-z0-9-]*)(\/|$)/;
 const PLUGIN_SESSION_BLOCKLIST = [
   /^\/users\/(change-password|api-keys|link-external-to-password|unlink-external-from-password|admin\/reset-password)(\/|$)/,
   /^\/users\/admin\/[^/]+\/second-factors(\/|$)/,
+  /^\/server-backup(\/|$)/,
 ];
 
 // What a session that must set up a second factor first may call: who am I,

@@ -20,6 +20,8 @@ const DEFAULT_PORT = 30001;
 const READY_TIMEOUT_MS = 15000;
 // Enough of the end of the output to tell why a start failed.
 const OUTPUT_TAIL = 8192;
+// The backend leaves with this to be started again (utils/restart.ts).
+const RESTART_EXIT_CODE = 75;
 
 /**
  * @param {number} port
@@ -274,13 +276,17 @@ function createBackendService({
         if (!settled && code !== 0) startFailed = true;
         // The ready timeout is only a guess, so an exit long after it counts
         // too. Past stop(), every exit means the backend is gone for good.
-        if (!stopRequested) {
+        if (!stopRequested && code !== RESTART_EXIT_CODE) {
           failure = classifyBackendFailure(stderrTail, outputTail);
           log("Backend failure classified as:", failure.reason);
         }
         child = null;
         clearPidFile();
         settle(false);
+        if (code === RESTART_EXIT_CODE && !stopRequested) {
+          log("Starting the backend again, as it asked");
+          void start();
+        }
       });
 
       // A utility process reports a fatal V8 error here, not an Error.

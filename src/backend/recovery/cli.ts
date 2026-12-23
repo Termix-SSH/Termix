@@ -7,6 +7,11 @@
  *   termix-recover revoke-sessions <username>
  *   termix-recover revoke-sessions --all
  *   termix-recover allow-all-addresses
+ *
+ * restore is the exception: it works on the data folder itself, so it also
+ * helps when the server does not start (recovery/restore.ts).
+ *
+ *   termix-recover restore <file> [--replace]
  */
 
 import crypto from "node:crypto";
@@ -20,7 +25,8 @@ const USAGE = `Usage:
   termix-recover reset-second-factor <username>
   termix-recover revoke-sessions <username>
   termix-recover revoke-sessions --all
-  termix-recover allow-all-addresses`;
+  termix-recover allow-all-addresses
+  termix-recover restore <file> [--replace] [--passphrase-file <file>] [--key-file <file>]`;
 
 export interface ParsedArgs {
   command:
@@ -59,6 +65,16 @@ export async function main(
   argv: string[],
   options: { dataDir?: string; waitMs?: number } = {},
 ): Promise<number> {
+  if (argv[0] === "restore") {
+    const { parseRestoreArgs, runRestore } = await import("./restore.js");
+    const args = parseRestoreArgs(argv.slice(1));
+    if (args) {
+      return runRestore(
+        args,
+        options.dataDir ?? (process.env.DATA_DIR || "./db/data"),
+      );
+    }
+  }
   const parsed = parseArgs(argv);
   if (!parsed) {
     console.error(USAGE);

@@ -237,6 +237,21 @@ export const CORE_RATE_LIMITS: RateLimitRule[] = [
     account: sessionAccount,
   },
   {
+    name: "server-backup",
+    methods: ["POST"],
+    path: /^\/server-backup(\/[^/]+\/download)?$/,
+    perIp: { max: 60, windowMs: 10 * MINUTE },
+    perAccount: { max: 20, windowMs: 10 * MINUTE },
+    account: sessionAccount,
+  },
+  {
+    // Each one works out a key from a passphrase, which is slow on purpose.
+    name: "server-restore",
+    methods: ["POST"],
+    path: /^\/server-backup\/restore(\/upload)?$/,
+    perIp: { max: 30, windowMs: 10 * MINUTE },
+  },
+  {
     // Every one of these calls a server that a user picked.
     name: "secret-sources",
     methods: ["GET", "POST"],

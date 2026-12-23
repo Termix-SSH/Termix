@@ -92,6 +92,8 @@ function runBoot(env: Record<string, string>) {
       getErrorMessage: String,
       initStartTime: Date.now(),
       freshInstall: false,
+      dataDir: "data",
+      noteRestore: async () => {},
       Date,
     }) as Promise<void>
   ).then(finished);
