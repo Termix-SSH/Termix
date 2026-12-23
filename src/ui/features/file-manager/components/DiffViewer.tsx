@@ -142,8 +142,9 @@ export function DiffViewer({
   const handleDownloadFile = async (file: FileItem) => {
     try {
       await runDownloadJob({
+        sessionId: sshSessionId,
         name: file.name,
-        run: async (onProgress, signal) => {
+        run: async (onProgress, signal, transfer) => {
           await ensureSSHConnection();
           signal.throwIfAborted();
           await downloadSSHFileStream(
@@ -151,6 +152,7 @@ export function DiffViewer({
             file.path,
             onProgress,
             signal,
+            transfer,
           );
         },
       });

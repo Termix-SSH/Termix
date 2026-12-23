@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { pipeCommandDownload } from "./command-download.js";
-import { speedLimits, transferIdOf } from "./speed-limit.js";
+import { trackDownload } from "./download-job.js";
+import { speedLimits } from "./speed-limit.js";
 import { contentDisposition } from "./download-routes.js";
 import { execChannel, type SSHSession } from "./session.js";
 import { shellQuote } from "../../../types/shell-quote.js";
@@ -245,6 +246,12 @@ export function registerFolderDownloadRoutes(
       "Content-Disposition",
       contentDisposition(folderArchiveName(folderPath, format)),
     );
+    const userId = ctx.currentActor()!;
+    const transfer = trackDownload(req, res, {
+      userId,
+      name: folderArchiveName(folderPath, format),
+      hostId: session.hostId,
+    });
     execChannel(
       session,
       folderArchiveCommand(folderPath, format),
@@ -256,10 +263,7 @@ export function registerFolderDownloadRoutes(
           return;
         }
         pipeCommandDownload(stream, res, {
-          flow: speedLimits.flow(
-            ctx.currentActor()!,
-            transferIdOf(params.transfer),
-          ),
+          flow: speedLimits.flow(userId, transfer),
         });
       },
     );

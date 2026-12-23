@@ -22,6 +22,7 @@ interface JobsApi {
     id: string,
     action: "stop" | "retry" | "cleanup" | "seen" | "pause" | "resume",
   ) => Promise<void>;
+  setSpeed: (id: string, limit: number | null) => Promise<void>;
 }
 
 export interface LocalJobInput {
@@ -29,6 +30,8 @@ export interface LocalJobInput {
   title: JobText;
   hostIds?: number[];
   stop?: () => void;
+  /** Bytes per second, 0 for no limit, null for the default. */
+  setSpeed?: (limit: number | null) => Promise<void>;
 }
 
 export interface LocalJobHandle {
@@ -72,6 +75,7 @@ export function createJobsStore(deps: {
     waiters.delete(id);
   };
   const localStops = new Map<string, () => void>();
+  const localSpeeds = new Map<string, NonNullable<LocalJobInput["setSpeed"]>>();
   let snapshot: ClientJob[] = [];
   let offs: Array<() => void> = [];
 
@@ -128,8 +132,10 @@ export function createJobsStore(deps: {
     const job = jobs.get(id);
     if (!job || ENDED.has(job.state)) return;
     localStops.delete(id);
+    localSpeeds.delete(id);
     jobs.set(id, {
       ...job,
+      speedLimit: undefined,
       state,
       detail: detail === undefined ? job.detail : detail,
       endedAt: new Date().toISOString(),
@@ -171,6 +177,7 @@ export function createJobsStore(deps: {
       for (const id of waiters.keys()) settle(id, false);
       for (const stop of localStops.values()) stop();
       localStops.clear();
+      localSpeeds.clear();
       jobs.clear();
       emit();
     },
@@ -202,6 +209,7 @@ export function createJobsStore(deps: {
         startedAt: new Date().toISOString(),
         endedAt: null,
         can: { stop: input.stop !== undefined, retry: false, cleanup: false },
+        ...(input.setSpeed ? { speedLimit: null } : {}),
         link: null,
         seen: false,
         local: true,
@@ -209,6 +217,7 @@ export function createJobsStore(deps: {
         endedReceivedAt: null,
       });
       if (input.stop) localStops.set(id, input.stop);
+      if (input.setSpeed) localSpeeds.set(id, input.setSpeed);
       emit();
       let sample: { at: number; done: number } | null = null;
       let rate = 0;
@@ -265,6 +274,13 @@ export function createJobsStore(deps: {
         emit();
       }
       await deps.api.act(id, action);
+    },
+
+    /** How fast one running transfer may go. Null is the user's default. */
+    async setSpeed(id: string, limit: number | null): Promise<void> {
+      if (!jobs.get(id)?.local) return deps.api.setSpeed(id, limit);
+      await localSpeeds.get(id)?.(limit);
+      patchLocal(id, { speedLimit: limit });
     },
 
     /** Loads the list again, for when the stream is not up. */

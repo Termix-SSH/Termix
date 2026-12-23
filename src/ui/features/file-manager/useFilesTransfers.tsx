@@ -9,6 +9,12 @@ import { useLocalTransfers } from "./hooks/useLocalTransfers.ts";
 import type { FileItem } from "./host-types";
 import { getErrorMessage } from "@/lib/error-message";
 import { startFileJob } from "./lib/file-jobs";
+import { TransferSpeed } from "./lib/transfer-speed";
+import {
+  RESUMABLE_MIN_BYTES,
+  uploadResumable,
+  wantsResume,
+} from "./api/resumable-upload";
 import { invalidateCachedFileList } from "./lib/file-list-request-cache";
 import { asHttpError } from "./lib/http-error";
 import { getLocalHome } from "./lib/local-files";
@@ -174,8 +180,8 @@ export function useFilesTransfers(
   async function uploadBatch(
     files: { file: File; relativePath: string }[],
     emptyDirs: string[],
+    targetDir = currentPath,
   ) {
-    const targetDir = currentPath;
     const planned = await planUpload(files, emptyDirs, targetDir);
     if (!planned) return;
     const uploads = planned.files;
@@ -184,7 +190,9 @@ export function useFilesTransfers(
     if (files.length === 0 && emptyDirs.length === 0) return;
     const controller = new AbortController();
     const totalBytes = files.reduce((n, f) => n + f.file.size, 0);
+    const speed = new TransferSpeed(sshSessionId!);
     const job = startFileJob({
+      speed,
       kind: "upload",
       name: files[0]?.file.name ?? "",
       count: files.length,
@@ -204,6 +212,17 @@ export function useFilesTransfers(
     render();
 
     const failed: string[] = [];
+    let reconnecting: Promise<void> | null = null;
+    const reconnect = () =>
+      (reconnecting ??= ensureSSHConnection().finally(() => {
+        reconnecting = null;
+      }));
+    let toldWhole = false;
+    const tellWhole = () => {
+      if (toldWhole) return;
+      toldWhole = true;
+      toast.info(t("fileManager.uploads.whole"));
+    };
 
     try {
       await ensureSSHConnection();
@@ -259,22 +278,46 @@ export function useFilesTransfers(
               : "";
             const uploadPath = dirPart ? `${base}${dirPart}/` : base;
 
+            const name = relativePath.split("/").pop()!;
             try {
-              await uploadSSHFile(
-                sshSessionId,
-                uploadPath,
-                relativePath.split("/").pop()!,
-                file,
-                currentHost?.id,
-                undefined,
-                (p) => sent.set(relativePath, p.bytesSent),
-                controller.signal,
-                overwrite,
-                targetDir,
-              );
+              const resumed =
+                wantsResume(sshSessionId!, file.size) &&
+                (await uploadResumable({
+                  sessionId: sshSessionId!,
+                  directory: uploadPath,
+                  name,
+                  file,
+                  overwrite,
+                  uploadRoot: targetDir,
+                  speed,
+                  signal: controller.signal,
+                  onProgress: (bytes) => sent.set(relativePath, bytes),
+                  reconnect,
+                }));
+              if (!resumed) {
+                if (file.size >= RESUMABLE_MIN_BYTES) tellWhole();
+                await uploadSSHFile(
+                  sshSessionId,
+                  uploadPath,
+                  name,
+                  file,
+                  currentHost?.id,
+                  undefined,
+                  (p) => sent.set(relativePath, p.bytesSent),
+                  controller.signal,
+                  overwrite,
+                  targetDir,
+                  speed.id,
+                );
+              }
               sent.set(relativePath, file.size);
             } catch (error) {
               controller.signal.throwIfAborted();
+              const code = asHttpError(error).response?.data?.code;
+              if (code === "taken")
+                toast.error(t("fileManager.uploads.taken", { name }));
+              else if (code === "exists")
+                toast.error(t("fileManager.uploads.exists", { name }));
               failed.push(relativePath);
             }
           },
@@ -345,7 +388,9 @@ export function useFilesTransfers(
     if (!sshSessionId) return;
 
     const controller = new AbortController();
+    const speed = new TransferSpeed(sshSessionId);
     const job = startFileJob({
+      speed,
       kind: "download",
       name: file.name,
       hostId: currentHost?.id,
@@ -371,6 +416,7 @@ export function useFilesTransfers(
           });
         },
         controller.signal,
+        speed.id,
       );
       job.done();
     } catch (error: unknown) {
@@ -406,7 +452,9 @@ export function useFilesTransfers(
   async function handleDownloadFolder(folder: FileItem) {
     if (!sshSessionId) return;
     const controller = new AbortController();
+    const speed = new TransferSpeed(sshSessionId);
     const job = startFileJob({
+      speed,
       kind: "download",
       name: folder.name,
       hostId: currentHost?.id,
@@ -421,6 +469,7 @@ export function useFilesTransfers(
         folder.path,
         () => undefined,
         controller.signal,
+        speed.id,
       );
       job.done();
     } catch (error: unknown) {
@@ -475,7 +524,13 @@ export function useFilesTransfers(
         .forEach((folder) => void handleDownloadFolder(folder));
     }
   }
+
+  function continueUpload(file: File, directory: string) {
+    if (blockedByLock()) return;
+    void uploadBatch([{ file, relativePath: file.name }], [], directory);
+  }
   return {
+    continueUpload,
     handleDownloadFile,
     handleFilesDropped,
     dragHandlers,

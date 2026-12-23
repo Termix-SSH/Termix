@@ -235,6 +235,21 @@ describe.skipIf(process.platform === "win32")(
       expect(fs.readFileSync(`${dir}/big.bin`).equals(file)).toBe(true);
     });
 
+    it("answers a second finish the same way", async () => {
+      const file = data(MB);
+      const { body } = await start(file);
+      await put(body.id, { lease: body.lease, offset: 0 }, file);
+      const first = await finish(body.id, body.lease);
+      const second = await finish(body.id, body.lease);
+      expect(first.status).toBe(200);
+      expect(second.body).toEqual(first.body);
+      const other = await server.request("POST", `/uploads/${body.id}/finish`, {
+        user: "user-2",
+        body: { sessionId: S, lease: body.lease },
+      });
+      expect(other.status).toBe(403);
+    });
+
     it("goes on after the server restarted", async () => {
       const file = data(3 * MB);
       const { body: up } = await start(file);

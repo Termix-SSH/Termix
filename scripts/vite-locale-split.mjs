@@ -25,6 +25,7 @@ const PARTS = [
   "editorLint",
   "features.ssh-terminal.terminalLook",
   "hostLinkDialog",
+  "jobSpeed",
   "knownHosts",
   "loginChange",
   "networkScanForm",

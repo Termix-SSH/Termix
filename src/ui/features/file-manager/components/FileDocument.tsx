@@ -511,9 +511,10 @@ export function FileDocument({
   const handleDownload = async () => {
     try {
       await runDownloadJob({
+        sessionId: sshSessionId,
         name: file.name,
         hostId: sshHost.id,
-        run: async (onProgress, signal) => {
+        run: async (onProgress, signal, transfer) => {
           await ensureSSHConnection();
           signal.throwIfAborted();
           await downloadSSHFileStream(
@@ -521,6 +522,7 @@ export function FileDocument({
             file.path,
             onProgress,
             signal,
+            transfer,
           );
         },
       });

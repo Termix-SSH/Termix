@@ -89,7 +89,11 @@ beforeEach(() => {
       onStatus: () => () => undefined,
       stop: () => undefined,
     } as never,
-    api: { list: async () => [], act: async () => {} },
+    api: {
+      list: async () => [],
+      act: async () => {},
+      setSpeed: async () => {},
+    },
   });
   api.connectSSH.mockReset();
   transfers = [];

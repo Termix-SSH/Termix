@@ -28,6 +28,7 @@ import {
   setSessionOrigin,
   setSessionProtocol,
 } from "./client";
+import { withUploadSlot } from "./resumable-upload";
 
 const fileLogger = createFrontendLogger("FILE");
 
@@ -450,6 +451,7 @@ export async function uploadSSHFile(
   signal?: AbortSignal,
   overwrite = true,
   uploadRoot?: string,
+  transfer?: string,
 ): Promise<Record<string, unknown>> {
   // Browser-side safety: any single multipart body approaching 2^31 bytes (~2.14GB)
   // crashes the XHR/ArrayBuffer pipeline in both Chromium (Electron) and Firefox,
@@ -507,6 +509,7 @@ export async function uploadSSHFile(
                 totalSize: file.size,
                 overwrite,
                 ...(uploadRoot ? { uploadRoot } : {}),
+                ...(transfer ? { transfer } : {}),
               },
               headers: { "Content-Type": "application/octet-stream" },
               timeout: 0,
@@ -544,29 +547,32 @@ export async function uploadSSHFile(
     form.append("path", path);
     form.append("overwrite", String(overwrite));
     if (uploadRoot) form.append("uploadRoot", uploadRoot);
+    if (transfer) form.append("transfer", transfer);
     if (hostId !== undefined) form.append("hostId", String(hostId));
     if (userId !== undefined) form.append("userId", userId);
     form.append("file", file, fileName);
 
-    const response = await getFileManagerApiForSession(sessionId).postForm(
-      "/uploadFileStream",
-      form,
-      {
-        timeout: 0,
-        signal,
-        onUploadProgress: (event) => {
-          const totalBytes =
-            typeof event.total === "number" && event.total > 0
-              ? event.total
-              : file.size;
-          onChunkProgress?.({
-            chunkIndex: 0,
-            totalChunks: 1,
-            bytesSent: Math.min(event.loaded, totalBytes),
-            totalBytes,
-          });
+    const response = await withUploadSlot(() =>
+      getFileManagerApiForSession(sessionId).postForm(
+        "/uploadFileStream",
+        form,
+        {
+          timeout: 0,
+          signal,
+          onUploadProgress: (event) => {
+            const totalBytes =
+              typeof event.total === "number" && event.total > 0
+                ? event.total
+                : file.size;
+            onChunkProgress?.({
+              chunkIndex: 0,
+              totalChunks: 1,
+              bytesSent: Math.min(event.loaded, totalBytes),
+              totalBytes,
+            });
+          },
         },
-      },
+      ),
     );
     return response.data;
   } catch (error) {
@@ -621,6 +627,7 @@ export async function downloadSSHFileStream(
   filePath: string,
   onProgress?: (event: DownloadProgressEvent) => void,
   signal?: AbortSignal,
+  transfer?: string,
 ): Promise<"browser" | "done"> {
   const fileName = filePath.split("/").pop() || "download";
   if (canDownloadFromServer(sessionId)) {
@@ -636,7 +643,7 @@ export async function downloadSSHFileStream(
   }
   const response = await getFileManagerApiForSession(sessionId).post(
     "/downloadFileStream",
-    { sessionId, path: filePath },
+    { sessionId, path: filePath, transfer },
     {
       responseType: "blob",
       timeout: 0,
@@ -660,6 +667,7 @@ export async function downloadSSHFolder(
   folderPath: string,
   onProgress?: (event: DownloadProgressEvent) => void,
   signal?: AbortSignal,
+  transfer?: string,
 ): Promise<"browser" | "done"> {
   const api = getFileManagerApiForSession(sessionId);
   const { data } = await api.post<{
@@ -678,7 +686,7 @@ export async function downloadSSHFolder(
   }
   const response = await api.post(
     "/downloadFolderStream",
-    { sessionId, path: folderPath, format: data.format },
+    { sessionId, path: folderPath, format: data.format, transfer },
     {
       responseType: "blob",
       timeout: 0,

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BarButton } from "@/components/frame-kit";
 import { JobProgress } from "@/components/job-progress";
@@ -10,6 +10,8 @@ import { jobsStore, type ClientJob } from "./index";
 import { jobDetail, jobTitle } from "./job-text";
 import { useBarJobs } from "./use-bar-jobs";
 import { useShellController } from "@/shell/controller/ShellControllerProvider";
+
+const JobSpeed = lazy(() => import("./JobSpeed"));
 
 type JobAction = "pause" | "resume" | "stop" | "seen" | "retry" | "cleanup";
 
@@ -37,7 +39,17 @@ function useJobsMenu(phone = false) {
     setOpen(value);
     if (value) for (const j of failed) act(j.id, "seen");
   };
-  return { ...state, open, setOpen, onOpenChange, error, act, label };
+  const failedAct = () => setError(true);
+  return {
+    ...state,
+    open,
+    setOpen,
+    onOpenChange,
+    error,
+    act,
+    failedAct,
+    label,
+  };
 }
 
 function JobsMenu({
@@ -81,6 +93,11 @@ function JobsMenu({
             }
             actions={
               <>
+                {j.state === "running" && j.speedLimit !== undefined && (
+                  <Suspense fallback={null}>
+                    <JobSpeed job={j} onError={menu.failedAct} />
+                  </Suspense>
+                )}
                 {(["pause", "resume", "stop", "retry", "cleanup"] as const)
                   .filter((action) => j.can[action])
                   .map((action) => (

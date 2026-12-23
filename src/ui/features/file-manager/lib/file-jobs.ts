@@ -3,6 +3,7 @@ import {
   getTransferStatus,
   type TransferProgressResponse,
 } from "../api/transfer-api";
+import { TransferSpeed } from "./transfer-speed";
 
 /**
  * An upload or download that runs in this tab. Its progress shows in the
@@ -14,6 +15,8 @@ export function startFileJob(input: {
   count?: number;
   hostId?: number;
   stop: () => void;
+  /** Lets the jobs list change how fast it goes. */
+  speed?: TransferSpeed;
 }): LocalJobHandle {
   const verb = input.kind === "upload" ? "uploading" : "downloading";
   const count = input.count ?? 1;
@@ -25,6 +28,7 @@ export function startFileJob(input: {
         : { key: `jobs.title.${verb}Items`, params: { count } },
     hostIds: input.hostId === undefined ? [] : [input.hostId],
     stop: input.stop,
+    setSpeed: input.speed && ((limit) => input.speed!.set(limit)),
   });
 }
 
@@ -47,30 +51,38 @@ export async function waitForTransfer(
  * throws when it failed, so the caller can say why.
  */
 export async function runDownloadJob(input: {
+  sessionId: string;
   name: string;
   hostId?: number;
   run: (
     onProgress: (progress: { loaded: number; total?: number }) => void,
     signal: AbortSignal,
+    transfer: string,
   ) => Promise<unknown>;
 }): Promise<boolean> {
   const controller = new AbortController();
+  const speed = new TransferSpeed(input.sessionId);
   const job = startFileJob({
     kind: "download",
     name: input.name,
     hostId: input.hostId,
+    speed,
     stop: () => controller.abort(),
   });
   try {
-    await input.run(({ loaded, total }) => {
-      if (controller.signal.aborted) return;
-      job.update({
-        progress:
-          total !== undefined && total > 0
-            ? { done: loaded, total, unit: "bytes" }
-            : null,
-      });
-    }, controller.signal);
+    await input.run(
+      ({ loaded, total }) => {
+        if (controller.signal.aborted) return;
+        job.update({
+          progress:
+            total !== undefined && total > 0
+              ? { done: loaded, total, unit: "bytes" }
+              : null,
+        });
+      },
+      controller.signal,
+      speed.id,
+    );
     job.done();
     return true;
   } catch (error) {

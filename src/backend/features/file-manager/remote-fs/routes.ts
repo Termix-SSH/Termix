@@ -3,6 +3,7 @@ import { PassThrough, Readable } from "node:stream";
 import type { Express, Request, Response } from "express";
 import type { PluginProtocolTarget } from "../../../plugins/sdk/backend.js";
 import { detectBinary, getMimeType } from "../utils.js";
+import { trackDownload } from "../download-job.js";
 import { contentDisposition } from "../download-routes.js";
 import {
   receiveUpload,
@@ -812,9 +813,11 @@ export function registerRemoteRoutes<S>(
         });
         const flow = speedLimits.flow(
           found.session.userId,
-          transferIdOf(
-            req.method === "GET" ? req.query.transfer : req.body?.transfer,
-          ),
+          trackDownload(req, res, {
+            userId: found.session.userId,
+            name: fileName,
+            hostId: found.session.hostId,
+          }),
         );
         const slowed = flow.stream();
         res.once("close", () => {

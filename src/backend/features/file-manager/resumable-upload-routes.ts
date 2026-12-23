@@ -419,6 +419,13 @@ export function registerResumableUploadRoutes(
     const session = usable(res, req.body?.sessionId);
     if (!session) return;
     try {
+      // The answer to the first try may have been lost on the way.
+      const placed = store.finishedPath(ctx.currentActor()!, req.params.id);
+      if (placed)
+        return res.json({
+          message: "File uploaded successfully",
+          path: placed,
+        });
       const upload = await find(req, res, session);
       if (!upload || !holdsLease(res, upload.id, req.body?.lease)) return;
       const sftp = await getLiveSessionSftp(session);
@@ -435,8 +442,8 @@ export function registerResumableUploadRoutes(
         uploadRoot: text(req.body?.uploadRoot) || undefined,
         modified: upload.modified,
       });
-      await store.remove(upload.id);
       const path = join(upload.directory, upload.name);
+      await store.complete(upload, path);
       ctx.log.info(`Upload in chunks completed: ${path}`);
       res.json({ message: "File uploaded successfully", path });
     } catch (error) {

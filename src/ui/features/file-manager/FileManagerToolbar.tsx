@@ -88,6 +88,8 @@ type FileManagerToolbarProps = {
   /** Guard against misclicks: blocks changes, browsing still works. */
   editLocked?: boolean;
   onToggleEditLock?: () => void;
+  /** Left out where uploads can't be continued. */
+  onOpenUnfinished?: () => void;
 };
 
 function Breadcrumb({
@@ -276,6 +278,7 @@ export function FileManagerToolbar({
   compact = false,
   editLocked = false,
   onToggleEditLock,
+  onOpenUnfinished,
   protocolSwitch,
   openFiles,
 }: FileManagerToolbarProps) {
@@ -481,6 +484,11 @@ export function FileManagerToolbar({
                     ? "fileManager.unlockChanges"
                     : "fileManager.lockChanges",
                 )}
+              </DropdownMenuItem>
+            )}
+            {onOpenUnfinished && (
+              <DropdownMenuItem onSelect={onOpenUnfinished}>
+                {t("fileManager.uploads.title")}
               </DropdownMenuItem>
             )}
             {showLocalPaneToggle && (

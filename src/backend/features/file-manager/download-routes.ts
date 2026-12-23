@@ -2,7 +2,8 @@ import type { Express, Request, Response } from "express";
 import { getMimeType } from "./utils.js";
 import { createDownloadStream } from "./download-stream.js";
 import { isPermissionDenied, pipeCommandDownload } from "./command-download.js";
-import { speedLimits, transferIdOf } from "./speed-limit.js";
+import { trackDownload } from "./download-job.js";
+import { speedLimits } from "./speed-limit.js";
 import type { SFTPWrapper } from "ssh2";
 import {
   execChannel,
@@ -363,10 +364,17 @@ export function registerFileDownloadRoutes(
     }
 
     sshConn.lastActive = Date.now();
-    const flow = speedLimits.flow(userId, transferIdOf(params.transfer));
+    const fileName = filePath.split("/").pop() || "download";
+    const flow = speedLimits.flow(
+      userId,
+      trackDownload(req, res, {
+        userId,
+        name: fileName,
+        hostId: sshConn.hostId,
+      }),
+    );
     res.once("close", () => flow.close());
 
-    const fileName = filePath.split("/").pop() || "download";
     res.setHeader("Content-Type", "application/octet-stream");
     res.setHeader("Content-Disposition", contentDisposition(fileName));
 

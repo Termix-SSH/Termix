@@ -174,6 +174,7 @@
 - Files opens binary and very large files in a hex view that reads only what is on screen, with go to offset and search. Open as hex is in the file menu
 - SSH tunnels can forward Unix sockets, like /var/run/docker.sock or a Postgres socket. Listening on a local socket file needs the desktop app
 - A tunnel to a web page opens in the browser with one click, or through Termix when the port cannot be reached
+- Big uploads in the browser go on where they stopped after a dropped connection or a restart of Termix. After a reload, pick the same file again. Unfinished uploads can be listed, continued and deleted in the file manager
 - Set a speed limit for file transfers in Settings under Files, shared by uploads, downloads and copies between hosts. A running transfer can get its own speed in the jobs list
 
 ### Changed

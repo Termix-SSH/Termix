@@ -5092,6 +5092,21 @@
           "failed": "Could not read the file",
           "denied": "You may not read this file"
         },
+        "uploads": {
+          "title": "Unfinished uploads",
+          "description": "Uploads that were cut off. Pick the same file again and it goes on where it stopped. Ones nobody continues are deleted after a day.",
+          "continue": "Continue",
+          "delete": "Delete",
+          "deleteConfirm": "Delete the unfinished upload of {{name}}?",
+          "deleteFailed": "Could not delete the unfinished upload",
+          "loadFailed": "Could not load the unfinished uploads",
+          "empty": "No unfinished uploads",
+          "sent": "{{sent}} of {{size}}",
+          "otherFile": "That is another file. Pick {{name}} as it was when the upload started.",
+          "whole": "This connection can't continue uploads. After a drop, a file starts again from the beginning.",
+          "taken": "The upload of {{name}} goes on in another window",
+          "exists": "{{name}} was not uploaded because a file with this name exists now"
+        },
         "openAsHex": "Open as hex",
         "hex": {
           "offset": "Offset",
@@ -12570,6 +12585,12 @@
       "STEP_UP_REQUIRED": "Confirm with your second factor first.",
       "other": "That did not work. Try again."
     }
+  },
+  "jobSpeed": {
+    "speed": "Speed",
+    "default": "Default speed",
+    "none": "No limit",
+    "perSecond": "{{amount}}/s"
   },
   "editorLint": {
     "atLine": "Line {{line}}: {{message}}",

@@ -6,6 +6,7 @@ const m = vi.hoisted(() => ({
   jobs: [] as ClientJob[],
   act: vi.fn(async () => undefined),
   openSingletonTab: vi.fn(),
+  setSpeed: vi.fn(async () => undefined),
 }));
 
 vi.mock("react-i18next", () => ({
@@ -16,7 +17,7 @@ vi.mock("react-i18next", () => ({
 }));
 vi.mock("@/jobs/index", () => ({
   useAppJobs: () => m.jobs,
-  jobsStore: () => ({ act: m.act }),
+  jobsStore: () => ({ act: m.act, setSpeed: m.setSpeed }),
 }));
 vi.mock("@/shell/controller/ShellControllerProvider", () => ({
   useShellController: () => ({
@@ -84,6 +85,22 @@ describe("jobs in the bottom bar", () => {
       screen.getByText(text).classList.contains("truncate");
     expect(cut("jobs.state.failed, why")).toBe(false);
     expect(cut("jobs.state.running, why")).toBe(true);
+  });
+
+  it("lets a running transfer have its own speed", async () => {
+    m.jobs = [job("a", { speedLimit: null }), job("b")];
+    render(<JobsButton />);
+    fireEvent.click(screen.getByRole("button"));
+    const speeds = await screen.findAllByText("jobSpeed.speed");
+    expect(speeds).toHaveLength(1);
+    fireEvent.keyDown(speeds[0], { key: "Enter" });
+    m.setSpeed.mockRejectedValueOnce(new Error("offline"));
+    fireEvent.click(await screen.findByText(/"2(\.0+)? MB"/));
+    expect(m.setSpeed).toHaveBeenLastCalledWith("a", 2 * 1024 * 1024);
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    fireEvent.keyDown(screen.getByText("jobSpeed.speed"), { key: "Enter" });
+    fireEvent.click(await screen.findByText("jobSpeed.none"));
+    expect(m.setSpeed).toHaveBeenLastCalledWith("a", 0);
   });
 
   it("passes the page new data on each click, so it opens again", () => {

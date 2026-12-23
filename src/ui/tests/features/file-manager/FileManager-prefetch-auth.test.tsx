@@ -35,6 +35,7 @@ const mocks = vi.hoisted(() => ({
   uploadFile: vi.fn<
     typeof import("@/features/file-manager/api/ssh-file-operations-api").uploadSSHFile
   >(async () => ({})),
+  resumable: vi.fn(async (_options: object) => true),
   renameItem: vi.fn(async () => ({})),
   createFolder: vi.fn<
     typeof import("@/features/file-manager/api/ssh-file-operations-api").createSSHFolder
@@ -89,6 +90,11 @@ vi.mock(
     renameSSHItem: mocks.renameItem,
   }),
 );
+vi.mock("@/features/file-manager/api/resumable-upload", () => ({
+  RESUMABLE_MIN_BYTES: 100,
+  wantsResume: (_session: string, size: number) => size >= 100,
+  uploadResumable: mocks.resumable,
+}));
 vi.mock("@/features/file-manager/api/file-manager-data-api", () => ({
   getPinnedFiles: async () => [],
 }));
@@ -852,6 +858,41 @@ describe("FileManager conflict integration", () => {
       false,
       true,
     ]);
+  });
+
+  it("sends big files so they can go on, and says when a host can't", async () => {
+    const info = vi.spyOn(toast, "info").mockReturnValue(1);
+    const error = vi.spyOn(toast, "error").mockReturnValue(1);
+    await start();
+    const drop = async (...names: string[]) => {
+      const batch = await begin(() =>
+        toolbar().handleFilesDropped(
+          names.map(
+            (name) => new File(["x".repeat(100)], name),
+          ) as unknown as FileList,
+        ),
+      );
+      await batch.finish();
+    };
+    await drop("big");
+    expect(mocks.resumable.mock.calls[0][0]).toMatchObject({
+      name: "big",
+      overwrite: false,
+    });
+    expect(mocks.uploadFile).not.toHaveBeenCalled();
+
+    mocks.resumable.mockResolvedValue(false);
+    await drop("one", "two");
+    expect(mocks.uploadFile).toHaveBeenCalledTimes(2);
+    expect(info).toHaveBeenCalledTimes(1);
+    expect(info).toHaveBeenCalledWith("fileManager.uploads.whole");
+
+    for (const code of ["taken", "exists"]) {
+      mocks.resumable.mockRejectedValueOnce({ response: { data: { code } } });
+      await drop("other");
+      expect(error).toHaveBeenLastCalledWith(`fileManager.uploads.${code}`);
+    }
+    mocks.resumable.mockResolvedValue(true);
   });
 
   it("tells the user when another operation arrives during a prompt", async () => {

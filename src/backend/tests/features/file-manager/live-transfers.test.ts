@@ -264,6 +264,54 @@ describe("transfers between two hosts", { timeout: 60_000 }, () => {
     }
   }, 60_000);
 
+  it("shows a download the browser runs as a job with a speed", async () => {
+    const { jobs } = await import("../../../jobs/jobs.js");
+    const { speedLimits } =
+      await import("../../../features/file-manager/speed-limit.js");
+    const MB = 1024 * 1024;
+    speedLimits.setSource(async () => MB);
+    const file = crypto.randomBytes(4 * MB);
+    const from = path.join(root, "browser.bin");
+    fs.writeFileSync(from, file);
+    const mine = async () =>
+      (await jobs.list("user-1")).filter((job) => job.kind === "file-download");
+    const get = (signal?: AbortSignal) =>
+      fetch(
+        `${server.baseUrl}/downloadFileStream?${new URLSearchParams({
+          sessionId: "src",
+          path: from,
+        })}`,
+        { headers: { "x-test-user": "user-1" }, signal },
+      );
+    try {
+      const whole = get().then((res) => res.arrayBuffer());
+      await vi.waitFor(async () => expect(await mine()).toHaveLength(1), 4000);
+      const [job] = await mine();
+      expect(job.speedLimit).toBeNull();
+      expect(job.progress?.total).toBe(file.length);
+      expect(await jobs.setSpeedLimit("user-1", job.id, 0)).toBe(true);
+      expect(Buffer.from(await whole).equals(file)).toBe(true);
+      await vi.waitFor(async () =>
+        expect((await mine())[0].state).toBe("done"),
+      );
+
+      const cut = get().then((res) => res.arrayBuffer());
+      cut.catch(() => {});
+      await vi.waitFor(async () => expect(await mine()).toHaveLength(2), 4000);
+      const [second] = await mine();
+      expect(await jobs.stop("user-1", second.id)).toBe(true);
+      await expect(cut).rejects.toThrow();
+      await vi.waitFor(async () =>
+        expect(await jobs.get("user-1", second.id)).toMatchObject({
+          state: "stopped",
+          seen: true,
+        }),
+      );
+    } finally {
+      speedLimits.setSource(async () => 0);
+    }
+  });
+
   it("moves files and removes the source", async () => {
     const from = folder("move-from");
     fs.writeFileSync(path.join(from, "m.txt"), "m");

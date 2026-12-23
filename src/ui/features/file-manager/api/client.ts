@@ -141,12 +141,17 @@ function remoteClient(
   };
 }
 
+/** Routes every protocol shares, on the server that holds the session. */
+export function baseApiForSession(sessionId: string): FileManagerClient {
+  return app().apiFor(
+    getSessionOrigin(sessionId),
+  ) as unknown as FileManagerClient;
+}
+
 export function getFileManagerApiForSession(
   sessionId: string,
 ): FileManagerClient {
-  const base = app().apiFor(
-    getSessionOrigin(sessionId),
-  ) as unknown as FileManagerClient;
+  const base = baseApiForSession(sessionId);
   const protocol = remoteSessions.get(sessionId);
   return protocol ? remoteClient(base, protocol) : base;
 }

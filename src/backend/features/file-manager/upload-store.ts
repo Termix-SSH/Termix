@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { and, eq, lt } from "drizzle-orm";
 import type { FeatureContext, FeatureTable } from "../types.js";
+import { ExpiringMap } from "../../utils/expiring-map.js";
 import type { SSHSession } from "./session.js";
 import { addRange, parseRanges, type Ranges } from "./upload-ranges.js";
 import type { UploadRow } from "./tables.js";
@@ -51,6 +52,8 @@ export function hostKeyOf(session: SSHSession): string {
 export class UploadStore {
   private readonly leases = new Map<string, string>();
   private readonly live = new Map<string, OpenUpload>();
+  /** Complete uploads, so asking twice to finish one is no error. */
+  private readonly finished = new ExpiringMap<string>(60 * 60_000, 1000);
   private readonly queues = new Map<string, Promise<unknown>>();
 
   constructor(
@@ -193,6 +196,16 @@ export class UploadStore {
       } as never)
       .where(eq(this.table.id, upload.id));
     await this.ctx.db.persist({ lazy: true });
+  }
+
+  async complete(upload: OpenUpload, path: string): Promise<void> {
+    this.finished.set(`${upload.userId}:${upload.id}`, path);
+    await this.remove(upload.id);
+  }
+
+  /** Where an upload of theirs went, when it is complete already. */
+  finishedPath(userId: string, id: string): string | undefined {
+    return this.finished.get(`${userId}:${id}`);
   }
 
   async remove(id: string): Promise<void> {

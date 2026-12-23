@@ -59,6 +59,7 @@ import { useFilesTransfers } from "./useFilesTransfers";
 import { useFilesWindows } from "./useFilesWindows";
 import { useFilesPaneLink } from "./useFilesPaneLink";
 const SearchResults = lazy(() => import("./components/SearchResults"));
+const UnfinishedUploads = lazy(() => import("./components/UnfinishedUploads"));
 const FollowView = lazy(() => import("./components/FollowView"));
 const HexView = lazy(() => import("./components/HexView"));
 const LinkDialog = lazy(() => import("./components/LinkDialog"));
@@ -69,6 +70,7 @@ function FileManagerContent(props: FileManagerProps) {
   const mobile = useIsMobile();
   // Retry after a drop keeps the connection screen up until it settles.
   const [retryingDrop, setRetryingDrop] = useState(false);
+  const [unfinishedOpen, setUnfinishedOpen] = useState(false);
   const stateActions = useFilesState(props);
   const sessionActions = useFilesSession(stateActions);
   const directoryActions = useFilesDirectory(stateActions, sessionActions);
@@ -230,6 +232,7 @@ function FileManagerContent(props: FileManagerProps) {
   } = clipboardActions;
   const {
     handleFilesDropped,
+    continueUpload,
     dragHandlers,
     handleRemoteItemsDroppedToLocal,
     handleLocalFilesDrop,
@@ -550,6 +553,9 @@ function FileManagerContent(props: FileManagerProps) {
                 />
               ) : undefined
             }
+            onOpenUnfinished={
+              isFtp || !sshSessionId ? undefined : () => setUnfinishedOpen(true)
+            }
             handleFilesDropped={handleFilesDropped}
             handleCreateNewFolder={handleCreateNewFolder}
             handleCreateNewFile={handleCreateNewFile}
@@ -845,6 +851,15 @@ function FileManagerContent(props: FileManagerProps) {
             </Pane>
           </Pane>
 
+          {unfinishedOpen && sshSessionId && (
+            <Suspense fallback={null}>
+              <UnfinishedUploads
+                sessionId={sshSessionId}
+                onClose={() => setUnfinishedOpen(false)}
+                onContinue={continueUpload}
+              />
+            </Suspense>
+          )}
           <FileManagerTrashDialog
             open={trashOpen}
             onOpenChange={setTrashOpen}
