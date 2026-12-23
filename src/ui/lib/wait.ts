@@ -11,3 +11,12 @@ export function wait(ms: number, signal?: AbortSignal): Promise<void> {
     signal?.addEventListener("abort", done);
   });
 }
+
+/** The wait before trying again: doubles with each try (from 0) up to maxMs. */
+export function retryDelay(
+  tries: number,
+  firstMs: number,
+  maxMs: number,
+): number {
+  return Math.min(firstMs * 2 ** Math.max(tries, 0), maxMs);
+}

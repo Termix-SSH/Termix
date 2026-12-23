@@ -1,3 +1,4 @@
+import { retryDelay } from "@/lib/wait";
 import type { TerminalSession } from "./terminal-session";
 import {
   CONNECT_TIMEOUT_MS,
@@ -80,7 +81,7 @@ export function attemptReconnection(s: TerminalSession): void {
       max: MAX_RECONNECT_ATTEMPTS,
     }),
   });
-  const delay = Math.min(2000 * Math.pow(2, s.reconnectAttempts - 1), 8000);
+  const delay = retryDelay(s.reconnectAttempts - 1, 2000, 8000);
   s.reconnectTimer = setTimeout(() => {
     s.reconnectTimer = null;
     if (s.stopped || s.shouldNotReconnect || s.wasDisconnectedBySSH) {

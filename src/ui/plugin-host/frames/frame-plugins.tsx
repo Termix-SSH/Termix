@@ -16,6 +16,7 @@
  * subscriptions started in activate) always run.
  */
 
+import { retryDelay } from "@/lib/wait";
 import {
   hashText,
   atPath,
@@ -122,14 +123,10 @@ const MEMO_LIMIT = 500;
 const ANSWER_RETRY_MS = 5_000;
 /** Longest wait between asks for an answer that keeps failing. */
 const ANSWER_RETRY_MAX_MS = 60_000;
+/** The wait after an answer failed `count` times in a row. */
+const answerRetryDelay = (count: number) =>
+  retryDelay(count - 1, ANSWER_RETRY_MS, ANSWER_RETRY_MAX_MS);
 
-/** The wait after a key failed `count` times in a row: doubles up to a minute. */
-function retryDelay(count: number): number {
-  return Math.min(
-    ANSWER_RETRY_MS * 2 ** Math.max(count - 1, 0),
-    ANSWER_RETRY_MAX_MS,
-  );
-}
 /**
  * A background frame with no live work, nothing on screen needing it and no
  * calls of its own stops after this long unused. Its answers stay cached.
@@ -861,7 +858,10 @@ export async function startFramedPlugin(
             if (!cache.has(key)) cache.set(key, fallback);
             failedAt.set(key, Date.now());
             // Redraw once the wait is over, so the next read asks again.
-            setTimeout(() => scheduleRefresh(record), retryDelay(count) + 100);
+            setTimeout(
+              () => scheduleRefresh(record),
+              answerRetryDelay(count) + 100,
+            );
           },
         )
         .finally(() => {
@@ -896,7 +896,7 @@ export async function startFramedPlugin(
       const failed = failedAt.get(key);
       if (
         failed !== undefined &&
-        Date.now() - failed > retryDelay(failures.get(key) ?? 1)
+        Date.now() - failed > answerRetryDelay(failures.get(key) ?? 1)
       ) {
         failedAt.delete(key);
         ask(key, args);

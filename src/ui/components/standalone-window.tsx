@@ -1,3 +1,4 @@
+import { retryDelay } from "@/lib/wait";
 import React, { useEffect, useState } from "react";
 import { TabProvider } from "@/shell/TabContext.tsx";
 import {
@@ -97,7 +98,7 @@ export const StandaloneWindow: React.FC<StandaloneWindowProps> = ({
           return;
         }
         if (cancelled) return;
-        const delay = Math.min(1000 * 2 ** attempt, 10000);
+        const delay = retryDelay(attempt, 1000, 10000);
         retryTimer = setTimeout(() => {
           if (!cancelled) checkAuth(attempt + 1);
         }, delay);
