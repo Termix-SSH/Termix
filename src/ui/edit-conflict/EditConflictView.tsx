@@ -2,6 +2,7 @@ import "@/i18n/parts/edit-conflict";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, ButtonGroup } from "@/components/button";
+import { OutsideCard } from "@/components/card";
 import { SectionCard } from "@/components/section-card";
 import { InlineView } from "@/components/surface/surface-scope";
 import { cn } from "@/lib/utils";
@@ -68,52 +69,56 @@ export function EditConflictView<T>({
           </Button>
         </div>
       )}
-      {parts.map((part) => {
-        const name = label(part);
-        const mine = text(question.mine, part);
-        const theirs = text(question.theirs, part);
-        // Two texts that read the same hide the difference: say it changed.
-        const shown = (value: ValueText) =>
-          value === null || mine === theirs
-            ? t("editConflict.changed")
-            : value || t("editConflict.empty");
-        return (
-          <SectionCard key={part} title={name} bodyClassName="@container">
-            <dl className="grid gap-3 @md:grid-cols-2">
-              {(
-                [
-                  ["mine", mine, t("editConflict.yours")],
-                  ["theirs", theirs, t("editConflict.theirs")],
-                ] as const
-              ).map(([side, value, title]) => (
-                <div key={side} className="flex min-w-0 flex-col gap-1">
-                  <dt className="text-small text-fg-dim">{title}</dt>
-                  <dd
-                    className={cn(
-                      "max-h-list overflow-y-auto text-normal break-words whitespace-pre-wrap",
-                      picks[part] && picks[part] !== side
-                        ? "text-fg-dim"
-                        : "text-fg",
-                      mono?.includes(part) && "font-mono",
-                    )}
-                  >
-                    {shown(value)}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <ButtonGroup
-              label={name}
-              value={(picks[part] ?? "") as Side}
-              onChange={(side) => setPicks((now) => ({ ...now, [part]: side }))}
-              items={[
-                { value: "mine", label: t("editConflict.keepMine") },
-                { value: "theirs", label: t("editConflict.takeTheirs") },
-              ]}
-            />
-          </SectionCard>
-        );
-      })}
+      <OutsideCard>
+        {parts.map((part) => {
+          const name = label(part);
+          const mine = text(question.mine, part);
+          const theirs = text(question.theirs, part);
+          // Two texts that read the same hide the difference: say it changed.
+          const shown = (value: ValueText) =>
+            value === null || mine === theirs
+              ? t("editConflict.changed")
+              : value || t("editConflict.empty");
+          return (
+            <SectionCard key={part} title={name} bodyClassName="@container">
+              <dl className="grid gap-3 @md:grid-cols-2">
+                {(
+                  [
+                    ["mine", mine, t("editConflict.yours")],
+                    ["theirs", theirs, t("editConflict.theirs")],
+                  ] as const
+                ).map(([side, value, title]) => (
+                  <div key={side} className="flex min-w-0 flex-col gap-1">
+                    <dt className="text-small text-fg-dim">{title}</dt>
+                    <dd
+                      className={cn(
+                        "max-h-list overflow-y-auto text-normal break-words whitespace-pre-wrap",
+                        picks[part] && picks[part] !== side
+                          ? "text-fg-dim"
+                          : "text-fg",
+                        mono?.includes(part) && "font-mono",
+                      )}
+                    >
+                      {shown(value)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <ButtonGroup
+                label={name}
+                value={(picks[part] ?? "") as Side}
+                onChange={(side) =>
+                  setPicks((now) => ({ ...now, [part]: side }))
+                }
+                items={[
+                  { value: "mine", label: t("editConflict.keepMine") },
+                  { value: "theirs", label: t("editConflict.takeTheirs") },
+                ]}
+              />
+            </SectionCard>
+          );
+        })}
+      </OutsideCard>
     </InlineView>
   );
 }

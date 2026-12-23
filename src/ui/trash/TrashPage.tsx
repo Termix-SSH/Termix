@@ -185,34 +185,35 @@ export function TrashPage({
     {
       id: "name",
       header: t("hostsPage.name"),
-      width: 240,
+      width: 180,
       sortValue: (item) => item.name.toLocaleLowerCase(),
       cell: nameCell,
     },
     {
       id: "detail",
       header: t(area === "hosts" ? "hostsPage.address" : "trash.user"),
-      width: 180,
+      width: 140,
       sortValue: detail,
       cell: detail,
     },
     {
       id: "folder",
       header: t("hostsPage.folder"),
-      width: 180,
+      width: 120,
       sortValue: (item) => item.folder ?? "",
       cell: (item) => item.folder || "-",
     },
     {
       id: "deleted",
       header: t("trash.deleted"),
-      width: 180,
+      width: 140,
       sortValue: (item) => item.deletedAt,
       cell: deleted,
     },
     {
       id: "until",
       header: t("trash.until"),
+      minWidth: 100,
       sortValue: (item) => item.expiresAt ?? "",
       cell: until,
     },
@@ -250,7 +251,7 @@ export function TrashPage({
         <>
           <SearchBox value={query} onChange={setQuery} />
           {!mobile && !loading && !failed && (
-            <span className="min-w-0 truncate text-small text-fg-dim">
+            <span className="max-w-1/2 shrink-0 truncate text-small text-fg-dim">
               {days > 0 ? t("trash.about", { count: days }) : t("trash.off")}
             </span>
           )}
