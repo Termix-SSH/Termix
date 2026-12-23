@@ -395,8 +395,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
   if (handedOff) return <HandedOffPanel />;
   if (newer) return <UpdatedPanel />;
   if (server.state === "checking") return <LoginChecking />;
-  if (server.state !== "ready")
-    return <ServerDownPanel starting={server.state === "starting"} />;
+  if (server.state !== "ready") return <ServerDownPanel state={server.state} />;
 
   const rememberControl = facts.rememberAllowed
     ? { checked: rememberMe, onChange: setRememberMe }

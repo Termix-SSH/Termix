@@ -1049,7 +1049,7 @@
     "inviteInvalid": "This invite link has expired or was already used. Ask an admin for a new one.",
     "accountDisabled": "This account is turned off. Ask an admin to turn it back on.",
     "accountPending": "Your account is waiting for an admin to approve it.",
-    "addressNotAllowed": "This account can't sign in from your address.",
+    "addressNotAllowed": "You can't sign in from this address.",
     "stepUp": {
       "title": "Verify it's you",
       "description": "Prove your second factor to go on.",
@@ -1132,7 +1132,9 @@
     "server": {
       "starting": "Termix is starting",
       "startingText": "This page goes on by itself once the server is ready.",
-      "unreachableText": "Check that the Termix server is running, then reload."
+      "unreachableText": "Check that the Termix server is running, then reload.",
+      "refused": "Your address is not allowed",
+      "refusedText": "This Termix only answers some addresses. Ask an admin to add yours, then reload."
     },
     "updated": {
       "title": "Termix was updated",

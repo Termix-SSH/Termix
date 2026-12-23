@@ -116,6 +116,7 @@ function toasted(text: string) {
   );
 }
 
+import { ApiError } from "@/api/client";
 import { LoginPage } from "../../auth/LoginPage";
 import {
   isFirstRunMarked,
@@ -401,6 +402,15 @@ describe("password sign in", () => {
 });
 
 describe("server state", () => {
+  it("says so when the server refuses this address, and stops asking", async () => {
+    authApi.getSetupRequired.mockRejectedValue(
+      new ApiError("no", 403, "ADDRESS_NOT_ALLOWED"),
+    );
+    renderLogin();
+    expect(await screen.findByText("auth.server.refused")).toBeTruthy();
+    expect(authApi.getSetupRequired).toHaveBeenCalledOnce();
+  });
+
   it("waits while the server starts, then says it cannot reach it, then recovers", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
