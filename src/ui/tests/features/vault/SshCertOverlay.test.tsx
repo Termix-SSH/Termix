@@ -11,10 +11,8 @@ vi.mock("@/app-api", async (importOriginal) => ({
   useTranslation: () => ({ t: h.t }),
 }));
 
-import {
-  DIALOG_TIMEOUT_MS,
-  SshCertOverlay,
-} from "@/features/vault/SshCertOverlay";
+import { SshCertOverlay } from "@/features/vault/SshCertOverlay";
+import { DIALOG_TIMEOUT_MS } from "@/ssh/dialogs/use-sign-in-overlay";
 
 afterEach(() => {
   vi.useRealTimers();
