@@ -16,7 +16,7 @@ const canManage = (grants: Grant[], userId: string) =>
   userId === "owner" ||
   grants.some((g) => g.userId === userId && g.permissionLevel === "manage");
 
-vi.mock("../../../auth/auth-manager.js", () => ({
+vi.mock("../../auth/auth-manager.js", () => ({
   AuthManager: {
     getInstance: () => ({
       createAuthMiddleware: () => vi.fn(),
@@ -25,7 +25,7 @@ vi.mock("../../../auth/auth-manager.js", () => ({
   },
 }));
 
-vi.mock("../../../rbac/permission-manager.js", () => ({
+vi.mock("../../rbac/permission-manager.js", () => ({
   SHARE_PERMISSION_LEVELS: ["connect", "view", "edit", "manage"],
   PermissionManager: {
     getInstance: () => ({
@@ -40,7 +40,7 @@ vi.mock("../../../rbac/permission-manager.js", () => ({
   },
 }));
 
-vi.mock("../../../database/repositories/factory.js", () => ({
+vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentHostResolutionRepository: () => ({
     findHostOwnerId: async () => "owner",
   }),
@@ -74,7 +74,7 @@ const {
   pruneCredentialGrants,
   grantsForFolderRule,
   clampToGrantorExpiry,
-} = await import("../../../rbac/routes/rbac.js");
+} = await import("../../rbac/share-access.js");
 
 const chain = (): Grant[] => [
   { id: 2, userId: "bob", grantedBy: "alice", permissionLevel: "manage" },

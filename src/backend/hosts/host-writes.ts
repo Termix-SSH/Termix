@@ -773,7 +773,7 @@ export function createHostWrites(owner: { id: string; audit: AuditCall }) {
           await repository.revokeHostAccess(existing.id, hostId);
         }
       }
-      const { pruneHostGrants } = await import("../rbac/routes/rbac.js");
+      const { pruneHostGrants } = await import("../rbac/share-access.js");
       await pruneHostGrants(hostId);
 
       await audit("hosts_set_shares", `host ${hostId}`, { success: true });

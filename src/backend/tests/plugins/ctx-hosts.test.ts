@@ -237,7 +237,7 @@ vi.mock("../../hosts/defaults/overrides.js", () => ({
   changeHostOverrides: async () => {},
 }));
 
-vi.mock("../../rbac/routes/rbac.js", () => ({
+vi.mock("../../rbac/share-access.js", () => ({
   pruneHostGrants: async () => 0,
 }));
 vi.mock("../../hosts/usable-credential.js", () => ({
