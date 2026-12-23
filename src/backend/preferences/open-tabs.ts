@@ -11,6 +11,24 @@ const authenticateJWT = authManager.createAuthMiddleware();
 
 const DEFAULT_TAB_TTL_MINUTES = 30;
 
+function tabUpdate(body: Record<string, unknown>) {
+  const { hostId, label, tabOrder, backendSessionId } = body;
+  const valid =
+    (hostId === undefined || hostId === null || Number.isInteger(hostId)) &&
+    (label === undefined || typeof label === "string") &&
+    (tabOrder === undefined || Number.isInteger(tabOrder)) &&
+    (backendSessionId === undefined ||
+      backendSessionId === null ||
+      typeof backendSessionId === "string");
+  if (!valid) return null;
+  return {
+    hostId: hostId as number | null | undefined,
+    label: label as string | undefined,
+    tabOrder: tabOrder as number | undefined,
+    backendSessionId: backendSessionId as string | null | undefined,
+  };
+}
+
 // Tabs live as long as the terminal keeps a detached session.
 async function getTabTtlMs(): Promise<number> {
   const minutes = await liveTerminalSessions.idleTimeoutMinutes();
@@ -181,21 +199,38 @@ router.put("/", authenticateJWT, async (req: Request, res: Response) => {
  *         required: true
  *         schema:
  *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               hostId:
+ *                 type: integer
+ *                 nullable: true
+ *               label:
+ *                 type: string
+ *               tabOrder:
+ *                 type: integer
+ *               backendSessionId:
+ *                 type: string
+ *                 nullable: true
  *     responses:
  *       200:
  *         description: Tab updated successfully.
+ *       400:
+ *         description: A field has the wrong type.
  *       404:
  *         description: Tab not found.
  */
 router.patch("/:id", authenticateJWT, async (req: Request, res: Response) => {
   const userId = (req as AuthenticatedRequest).userId;
   const id = String(req.params.id);
-  const updates = req.body as Partial<{
-    hostId: number | null;
-    label: string;
-    tabOrder: number;
-    backendSessionId: string | null;
-  }>;
+  const updates = tabUpdate((req.body ?? {}) as Record<string, unknown>);
+  if (!updates) {
+    return res.status(400).json({ error: "Invalid tab fields" });
+  }
 
   try {
     const updated = await createCurrentOpenTabRepository().updateForUser(

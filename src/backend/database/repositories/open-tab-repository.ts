@@ -127,9 +127,11 @@ export class OpenTabRepository {
     update: OpenTabUpdate,
     updatedAt = new Date().toISOString(),
   ): Promise<boolean> {
+    // Named one by one: the owner and type of a tab never change.
+    const { hostId, label, tabOrder, backendSessionId } = update;
     const result = await this.context.drizzle
       .update(userOpenTabs)
-      .set({ ...update, updatedAt })
+      .set({ hostId, label, tabOrder, backendSessionId, updatedAt })
       .where(idMatches(userId, id));
 
     if (rowsAffected(result) > 0) {
