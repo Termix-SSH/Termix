@@ -48,11 +48,13 @@ interface Editing {
 function ProviderEditor({
   editing,
   newRedirectUri,
+  envRoleMap,
   onClose,
   onSaved,
 }: {
   editing: Editing;
   newRedirectUri: string;
+  envRoleMap: string | null;
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -94,6 +96,7 @@ function ProviderEditor({
           provider={provider ?? null}
           type={type}
           newRedirectUri={newRedirectUri}
+          envRoleMap={envRoleMap}
         />
       )}
     </OutsideCard>
@@ -177,6 +180,7 @@ export function ProvidersSetting({
   const [providers, setProviders] = useState<SsoProvider[] | null>(null);
   const [directories, setDirectories] = useState<Directory[]>([]);
   const [newRedirectUri, setNewRedirectUri] = useState("");
+  const [envRoleMap, setEnvRoleMap] = useState<string | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
 
   const load = useCallback(async () => {
@@ -191,6 +195,7 @@ export function ProvidersSetting({
       const result = await api.list();
       setProviders(result.providers);
       setNewRedirectUri(result.newRedirectUri);
+      setEnvRoleMap(result.envRoleMap ?? null);
     } catch (error) {
       setProviders([]);
       failed(error);
@@ -314,6 +319,7 @@ export function ProvidersSetting({
         <ProviderEditor
           editing={editing}
           newRedirectUri={newRedirectUri}
+          envRoleMap={envRoleMap}
           onClose={() => setEditing(null)}
           onSaved={() => void load()}
         />

@@ -64,6 +64,7 @@ export function createSsoApi(api: PluginApiClient) {
       const { data } = await api.get<{
         providers: SsoProvider[];
         newRedirectUri: string;
+        envRoleMap?: string | null;
       }>("/providers");
       return data;
     },

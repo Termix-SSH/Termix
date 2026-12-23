@@ -21,9 +21,8 @@ import {
   generatePkceCodeVerifier,
   getDesktopCallbackUrl,
   getNestedValue,
-  parseOidcRoleMap,
   providerFetchOptions,
-  resolveOidcMappedRoles,
+  roleSyncFor,
   verifyOIDCToken,
 } from "./oidc-protocol.js";
 import {
@@ -551,14 +550,7 @@ export function createSsoLogin(ctx: FeatureContext, store: ProviderStore) {
       ? groups.includes(config.admin_group)
       : undefined;
 
-    let roles: { desired: string[]; managed: string[] } | undefined;
-    const roleMap = parseOidcRoleMap(
-      config.role_map ?? process.env.OIDC_ROLE_MAP,
-    );
-    if (roleMap.size > 0) {
-      const { desired, managed } = resolveOidcMappedRoles(groups, roleMap);
-      roles = { desired: [...desired], managed: [...managed] };
-    }
+    const roles = roleSyncFor(groups, config.role_map);
 
     return {
       kind: "external",
@@ -642,14 +634,7 @@ export function createSsoLogin(ctx: FeatureContext, store: ProviderStore) {
     const isAdmin = config.admin_group
       ? user.groups.includes(config.admin_group)
       : undefined;
-    let roles: { desired: string[]; managed: string[] } | undefined;
-    const roleMap = parseOidcRoleMap(
-      config.role_map ?? process.env.OIDC_ROLE_MAP,
-    );
-    if (roleMap.size > 0) {
-      const { desired, managed } = resolveOidcMappedRoles(user.groups, roleMap);
-      roles = { desired: [...desired], managed: [...managed] };
-    }
+    const roles = roleSyncFor(user.groups, config.role_map);
     return {
       kind: "external",
       provider: providerKey(provider),

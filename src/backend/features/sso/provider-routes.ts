@@ -16,6 +16,7 @@ import {
   samlMetadata,
   splitCerts,
 } from "./saml.js";
+import { readRoleMap } from "../../../types/role-map.js";
 import { isHttpUrl } from "../../utils/values.js";
 import { logAndFail } from "../shared/responses.js";
 
@@ -76,6 +77,10 @@ export function registerProviderRoutes(
 
   /** Checks a full provider config; returns the error to show, if any. */
   function validate(type: SsoProviderType, config: Partial<OidcConfig>) {
+    const badLine = readRoleMap(config.role_map).bad[0];
+    if (badLine) {
+      return `Group roles need one group:role per line: ${badLine.slice(0, 80)}`;
+    }
     if (type === "saml") {
       if (!isHttpUrl(config.saml_entry_point)) {
         return "The IdP sign in URL must be an HTTP(S) URL";
@@ -155,7 +160,7 @@ export function registerProviderRoutes(
    * /plugin-api/sso/providers:
    *   get:
    *     summary: List SSO providers
-   *     description: Every OIDC, GitHub, Google and SAML provider with its redirect URI or ACS URL. Secrets are never sent, only whether one is set. Needs sso.manage.
+   *     description: Every OIDC, GitHub, Google and SAML provider with its redirect URI or ACS URL. Secrets are never sent, only whether one is set. envRoleMap is OIDC_ROLE_MAP, which wins over the role map of every provider. Needs sso.manage.
    *     tags:
    *       - SSO
    *     responses:
@@ -172,6 +177,8 @@ export function registerProviderRoutes(
         newRedirectUri: redirectUriFor(getRequestBaseUrlWithForceHTTPS(req), {
           legacyCallback: false,
         }),
+        // Set on the server, so the forms can show it as locked.
+        envRoleMap: process.env.OIDC_ROLE_MAP?.trim() || null,
       });
     } catch (error) {
       logAndFail(ctx, res, "Failed to list SSO providers", error);

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { usePluginApi, useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
@@ -11,6 +11,7 @@ import { SectionCard } from "@/components/section-card";
 import { InlineView } from "@/components/surface/surface-scope";
 import { Switch } from "@/components/switch";
 import { Textarea } from "@/components/textarea";
+import { readRoleMap } from "../../../types/role-map";
 import { CopyLine } from "./CopyLine";
 import { RequiredLabel } from "./RequiredLabel";
 import {
@@ -19,6 +20,7 @@ import {
   type SsoProviderInput,
   type SsoProviderType,
 } from "./sso-api";
+import { getRoles } from "@/api/rbac-api";
 import { anyErrorMessage } from "@/lib/error-message";
 
 const AUTHORIZATION_URLS: Record<"github" | "google", string> = {
@@ -39,6 +41,7 @@ type Fields = {
   allowed_users: string;
   admin_group: string;
   group_claim: string;
+  role_map: string;
   ca_cert: string;
   sign_out_at_provider: string;
   end_session_url: string;
@@ -69,6 +72,7 @@ const EMPTY_FIELDS: Fields = {
   allowed_users: "",
   admin_group: "",
   group_claim: "",
+  role_map: "",
   ca_cert: "",
   sign_out_at_provider: "",
   end_session_url: "",
@@ -144,6 +148,36 @@ function fieldsOf(provider: SsoProvider | null): Fields {
   return next;
 }
 
+/**
+ * What is wrong with the group roles: a line that is no pair can't be saved,
+ * a role that does not exist is only pointed out. Without leave to list the
+ * roles, those are not checked.
+ */
+function useRoleMapError(
+  value: string,
+): { text: string; blocks: boolean } | null {
+  const { t } = useTranslation();
+  const [known, setKnown] = useState<Set<string> | null>(null);
+  const used = value.trim() !== "";
+  useEffect(() => {
+    if (!used) return;
+    getRoles()
+      .then(({ roles }) => setKnown(new Set(roles.map((role) => role.name))))
+      .catch(() => {});
+  }, [used]);
+  const { pairs, bad } = readRoleMap(value);
+  if (bad.length > 0) {
+    return { text: t("fields.roleMapBad", { line: bad[0] }), blocks: true };
+  }
+  const missing = pairs.find(({ role }) => known && !known.has(role));
+  return missing
+    ? {
+        text: t("fields.roleMapUnknown", { role: missing.role }),
+        blocks: false,
+      }
+    : null;
+}
+
 /** Add or edit one OpenID Connect, SAML, GitHub or Google provider. */
 export function SsoProviderForm({
   provider,
@@ -153,6 +187,7 @@ export function SsoProviderForm({
   typeSelect,
   title,
   newRedirectUri,
+  envRoleMap,
   onClose,
   onSaved,
 }: {
@@ -164,6 +199,8 @@ export function SsoProviderForm({
   typeSelect: ReactNode;
   title: string;
   newRedirectUri: string;
+  /** OIDC_ROLE_MAP, which wins over what is saved here. */
+  envRoleMap?: string | null;
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -183,6 +220,10 @@ export function SsoProviderForm({
     setFields((prev) => ({ ...prev, [key]: value }));
   const isSaml = type === "saml";
   const simplified = type !== "oidc";
+  const hasGroups = isSaml || type === "oidc";
+  const roleMapError = useRoleMapError(
+    envRoleMap || !hasGroups ? "" : fields.role_map,
+  );
 
   async function readMetadata() {
     setReading(true);
@@ -202,6 +243,10 @@ export function SsoProviderForm({
       toast.error(t("providers.nameRequired"));
       return;
     }
+    if (roleMapError?.blocks) {
+      toast.error(roleMapError.text);
+      return;
+    }
     // Empty fields are sent so a cleared value is cleared on the server, but
     // an empty secret is left out to keep the stored one. GitHub and Google
     // get their own endpoints and scopes, so the OIDC fields stay blank.
@@ -212,6 +257,7 @@ export function SsoProviderForm({
       }
       const unused =
         (simplified && OIDC_ONLY_FIELDS.includes(key as keyof Fields)) ||
+        (!hasGroups && key === "role_map") ||
         (isSaml && CLIENT_FIELDS.includes(key as keyof Fields)) ||
         (!isSaml && isSamlField(key));
       config[key] = unused ? "" : value.trim();
@@ -593,6 +639,26 @@ export function SsoProviderForm({
         {text("admin_group", t("fields.adminGroup"), "admin", {
           hint: t("fields.adminGroupDesc"),
         })}
+        {hasGroups && (
+          <FormRow
+            label={t("fields.roleMap")}
+            hint={
+              envRoleMap
+                ? t("fields.roleMapEnv", { name: "OIDC_ROLE_MAP" })
+                : t("fields.roleMapDesc")
+            }
+            error={roleMapError?.text}
+          >
+            <Textarea
+              value={envRoleMap ?? fields.role_map}
+              disabled={!!envRoleMap}
+              onChange={(e) => set("role_map")(e.target.value)}
+              placeholder="helpdesk:support"
+              rows={3}
+              className="font-mono resize-y"
+            />
+          </FormRow>
+        )}
         {!isSaml && pem("ca_cert", t("fields.caCert"), t("fields.caCertDesc"))}
       </SectionCard>
     </InlineView>
