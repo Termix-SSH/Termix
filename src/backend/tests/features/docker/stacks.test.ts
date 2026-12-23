@@ -9,56 +9,20 @@ import {
 } from "../../../features/docker/stacks.js";
 import { FakeClient } from "./fake-ssh.js";
 import { dockerClient, startServer, type TestServer } from "./server.js";
+import { fakeSftp } from "./fake-sftp.js";
+import { createTestDb, type TestDb } from "../../../plugins/sdk/testing.js";
+import { migrations } from "../../../features/docker/migrations.js";
+import { featureDir } from "../shared/feature-dir.js";
 
 let server: TestServer | null = null;
+let db: TestDb | null = null;
 
 afterEach(async () => {
   await server?.close();
   server = null;
+  db?.close();
+  db = null;
 });
-
-/** An in-memory sftp over a path to text map; folders are the keys' parents. */
-function fakeSftp(files: Map<string, string>) {
-  const dirOf = (path: string) => path.slice(0, path.lastIndexOf("/"));
-  return {
-    stat(path: string, cb: (err: Error | null, stats?: unknown) => void) {
-      const data = files.get(path);
-      if (data === undefined) return cb(new Error("No such file"));
-      cb(null, { size: data.length });
-    },
-    readFile(path: string, cb: (err: Error | null, data?: Buffer) => void) {
-      cb(null, Buffer.from(files.get(path) ?? ""));
-    },
-    writeFile(path: string, data: string, cb: (err?: Error | null) => void) {
-      files.set(path, data);
-      cb();
-    },
-    rename(from: string, to: string, cb: (err?: Error | null) => void) {
-      files.set(to, files.get(from) ?? "");
-      files.delete(from);
-      cb();
-    },
-    unlink(path: string, cb: (err?: Error | null) => void) {
-      files.delete(path);
-      cb();
-    },
-    readdir(path: string, cb: (err: Error | null, list?: unknown[]) => void) {
-      const dirs = new Set<string>();
-      for (const file of files.keys()) {
-        if (dirOf(dirOf(file)) === path)
-          dirs.add(dirOf(file).split("/").pop()!);
-      }
-      cb(
-        null,
-        [...dirs].map((filename) => ({
-          filename,
-          attrs: { isDirectory: () => true },
-        })),
-      );
-    },
-    end() {},
-  };
-}
 
 function stackClient(files: Map<string, string>): FakeClient {
   const client = dockerClient();
@@ -86,9 +50,14 @@ async function ready(
   files: Map<string, string>,
   options: { admin?: boolean; host?: boolean } = {},
 ) {
+  db = await createTestDb(featureDir("docker", migrations));
+  db.sqlite.prepare("INSERT INTO ssh_data (id) VALUES (7)").run();
   server = await startServer({
     client: stackClient(files),
-    mock: { settings: { stacksEnabled: options.admin ?? true } },
+    mock: {
+      settings: { stacksEnabled: options.admin ?? true },
+      db: db.database,
+    },
   });
   if (options.host !== false) {
     await server.mock.ctx.settings.setHost(7, "enableStacks", true);

@@ -39,6 +39,7 @@ export const manifest: PluginManifest = {
     "ui:surface",
     "events:core",
     "kv:own",
+    "db:own",
     "secrets:own",
     "notify:send",
     "users:impersonate",

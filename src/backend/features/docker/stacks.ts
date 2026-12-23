@@ -24,6 +24,12 @@ import {
   sftpRead,
   sftpWrite,
 } from "./stack-io.js";
+import {
+  createFileHistory,
+  type VersionKind,
+  type VersionOrigin,
+} from "./history.js";
+import { registerHistoryRoutes } from "./history-routes.js";
 import { readStacksHostSettings } from "./host-settings.js";
 import { sendFailure } from "../shared/responses.js";
 import { allSavedLogins, runWithLogins } from "./logins.js";
@@ -56,6 +62,8 @@ export function registerStacks(
   router: Router,
   { ctx, sessions, log, sessionOf, canChange }: Deps,
 ) {
+  const history = createFileHistory(ctx);
+
   const adminEnabled = async () =>
     (await ctx.settings.get<boolean>("stacksEnabled")) === true;
 
@@ -152,6 +160,80 @@ export function registerStacks(
       sftp.end();
     }
   };
+
+  /** History is extra; failing to keep it never fails what already happened. */
+  const bestEffort = async (
+    session: DockerSession,
+    name: string,
+    keep: () => Promise<void>,
+  ) => {
+    try {
+      await keep();
+    } catch (error) {
+      log.warn("Could not keep a stack file version", {
+        hostId: session.hostId,
+        name,
+        error: getErrorMessage(error),
+      });
+    }
+  };
+
+  /**
+   * Writes a stack's compose or env file and keeps both what was there and
+   * what replaced it.
+   */
+  const writeStackFile = async (
+    session: DockerSession,
+    root: string,
+    name: string,
+    kind: VersionKind,
+    content: string,
+    origin: VersionOrigin,
+  ) => {
+    const sftp = await getSftp(session.client);
+    try {
+      const dir = `${root}/${name}`;
+      const existing = await findComposeFile(sftp, dir);
+      if (!existing) {
+        throw Object.assign(new Error("Stack not found"), { status: 404 });
+      }
+      const target =
+        kind === "compose" ? `${dir}/${existing.file}` : `${dir}/.env`;
+      const before =
+        kind === "compose" ? existing.content : await sftpRead(sftp, target);
+      const entry = { hostId: session.hostId, stack: name, kind };
+      if (before !== null) {
+        await history.record({ ...entry, content: before }, "host");
+      }
+      await sftpWrite(sftp, target, content);
+      await bestEffort(session, name, () =>
+        history.record({ ...entry, content }, origin, session.userId),
+      );
+    } finally {
+      sftp.end();
+    }
+  };
+
+  /** Keeps a change made on the host; loading a stack never fails over it. */
+  const noteHostFiles = (
+    session: DockerSession,
+    name: string,
+    compose: string | null,
+    env: string | null,
+  ) =>
+    bestEffort(session, name, async () => {
+      const entry = { hostId: session.hostId, stack: name };
+      if (compose !== null) {
+        await history.noteHost({
+          ...entry,
+          kind: "compose",
+          content: compose,
+        });
+      }
+      if (env !== null) {
+        await history.noteHost({ ...entry, kind: "env", content: env });
+      }
+    });
 
   const loadProjects = async (session: DockerSession) => {
     const result = await runCommand(
@@ -319,6 +401,23 @@ export function registerStacks(
         } finally {
           sftp.end();
         }
+        await bestEffort(session, name, async () => {
+          // A folder of the same name may have been removed outside Termix.
+          await history.forget(session.hostId, name);
+          const entry = { hostId: session.hostId, stack: name };
+          await history.record(
+            { ...entry, kind: "compose", content: composeText },
+            "create",
+            session.userId,
+          );
+          if (envText) {
+            await history.record(
+              { ...entry, kind: "env", content: envText },
+              "create",
+              session.userId,
+            );
+          }
+        });
       });
       log.info("Docker stack created", { hostId: session.hostId, name });
       res.json({ success: true, name });
@@ -394,6 +493,7 @@ export function registerStacks(
       if (!data.managed && data.services.length === 0) {
         return res.status(404).json({ error: "Stack not found" });
       }
+      await noteHostFiles(session, name, data.files?.content ?? null, data.env);
       const declaredServices =
         data.declared.code === 0
           ? data.declared.output
@@ -430,23 +530,9 @@ export function registerStacks(
         return res.status(400).json({ error: "Compose file is empty" });
       }
       try {
-        await sessions.run(session, async () => {
-          const sftp = await getSftp(session.client);
-          try {
-            const dir = `${root}/${name}`;
-            const existing = await findComposeFile(sftp, dir);
-            if (!existing) {
-              throw Object.assign(new Error("Stack not found"), {
-                status: 404,
-              });
-            }
-            const target =
-              kind === "compose" ? `${dir}/${existing.file}` : `${dir}/.env`;
-            await sftpWrite(sftp, target, content);
-          } finally {
-            sftp.end();
-          }
-        });
+        await sessions.run(session, () =>
+          writeStackFile(session, root, name, kind, content, "save"),
+        );
         log.info("Docker stack file saved", {
           hostId: session.hostId,
           name,
@@ -715,6 +801,9 @@ export function registerStacks(
                 session,
                 `rm -rf -- ${shellQuote(`${root}/${name}`)}`,
               );
+              await bestEffort(session, name, () =>
+                history.forget(session.hostId, name),
+              );
             }
             return out;
           },
@@ -805,5 +894,15 @@ export function registerStacks(
     } catch (error) {
       fail(res, "Failed to load logs", error, { name });
     }
+  });
+
+  registerHistoryRoutes(router, {
+    ctx,
+    sessions,
+    history,
+    stackSession,
+    noteHostFiles,
+    writeStackFile,
+    fail,
   });
 }
