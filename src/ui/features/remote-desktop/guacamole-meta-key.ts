@@ -231,7 +231,7 @@ export function remoteKeysym(
   return sent;
 }
 
-type KeyboardLock = {
+export type KeyboardLock = {
   lock?: (codes: string[]) => Promise<void>;
   unlock?: () => void;
 };

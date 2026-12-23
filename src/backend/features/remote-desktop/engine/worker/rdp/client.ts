@@ -37,8 +37,8 @@ import {
 export const GRAPHICS_MIMETYPE = "video/x-termix-rdp-graphics";
 /** How long the server may take to start its graphics over. */
 const SWITCH_MS = 4000;
-/** How long the server may take to show the monitors it was asked for. */
-const LAYOUT_MS = 5000;
+/** How long the server may take to show the monitors. xrdp can need six. */
+const LAYOUT_MS = 8000;
 
 type RdpEvent =
   | { k: "send"; data: Uint8Array }

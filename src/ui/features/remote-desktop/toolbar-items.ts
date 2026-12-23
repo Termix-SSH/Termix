@@ -6,6 +6,7 @@ import {
   DeviceDesktopIcon,
   DeviceMobileIcon,
   DotFillIcon,
+  DownloadIcon,
   EyeIcon,
   FileDirectoryIcon,
   LockIcon,
@@ -151,11 +152,19 @@ const BUILTIN_ITEMS: ToolbarItemInfo[] = [
     source: { kind: "builtin" },
   },
   {
+    id: "copiedFiles",
+    titleKey: "remoteDesktop.toolbar.items.copiedFiles",
+    icon: DownloadIcon,
+    hintKey: "remoteDesktop.toolbar.hints.copiedFiles",
+    protocols: ["rdp"],
+    source: { kind: "builtin" },
+  },
+  {
     id: "monitors",
     titleKey: "remoteDesktop.toolbar.items.monitors",
     icon: DeviceDesktopIcon,
     hintKey: "remoteDesktop.toolbar.hints.monitors",
-    protocols: ["rustdesk"],
+    protocols: ["rdp", "rustdesk"],
     source: { kind: "builtin" },
   },
   {

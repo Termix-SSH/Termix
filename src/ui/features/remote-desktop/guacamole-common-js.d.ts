@@ -251,6 +251,12 @@ declare module "guacamole-common-js" {
       sendEnd(): void;
     }
 
+    class ArrayBufferWriter {
+      constructor(stream: OutputStream);
+      sendData(data: ArrayBuffer | ArrayBufferView): void;
+      sendEnd(): void;
+    }
+
     class BlobReader {
       constructor(stream: InputStream, mimetype: string);
       getBlob(): Blob;

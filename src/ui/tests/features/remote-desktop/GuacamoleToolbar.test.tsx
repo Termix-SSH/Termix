@@ -3,6 +3,8 @@ import { fireEvent, render, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { GuacamoleToolbar } from "@/features/remote-desktop/GuacamoleToolbar.js";
 import type { GuacamoleDisplayHandle } from "@/features/remote-desktop/GuacamoleDisplay.js";
+import { NOTHING } from "@/features/remote-desktop/local-paste.js";
+import type { MonitorWindows } from "@/features/remote-desktop/monitor-windows.js";
 import { DEFAULT_TOOLBAR_SETTINGS } from "@/features/remote-desktop/toolbar-settings.js";
 
 // Key buttons sit in the Keys menu unless the host puts them on the bar.
@@ -16,6 +18,9 @@ vi.mock("react-i18next", async (importOriginal) => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
+const saveFile = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/save-file", () => ({ saveFile }));
+
 function display(overrides: Partial<GuacamoleDisplayHandle> = {}) {
   return {
     current: {
@@ -25,6 +30,7 @@ function display(overrides: Partial<GuacamoleDisplayHandle> = {}) {
       sendMouse: vi.fn(),
       setClipboard: vi.fn(),
       paste: vi.fn(),
+      readCopied: () => vi.fn(),
       getFilesystem: () => null,
       picture: () => null,
       uploadFile: async () => {},
@@ -57,11 +63,126 @@ describe("GuacamoleToolbar", () => {
         getByRole("button", { name: "remoteDesktop.toolbar.items.paste" }),
       );
       await waitFor(() =>
-        expect(ref.current.paste).toHaveBeenCalledWith("local clipboard"),
+        expect(ref.current.paste).toHaveBeenCalledWith({
+          ...NOTHING,
+          text: "local clipboard",
+        }),
       );
     } finally {
       if (clipboard) Object.defineProperty(navigator, "clipboard", clipboard);
       else Reflect.deleteProperty(navigator, "clipboard");
+    }
+  });
+
+  it("pastes a copied picture when there is no text", async () => {
+    const ref = display();
+    const picture = new Blob(["png"], { type: "image/png" });
+    vi.stubGlobal("navigator", {
+      userAgent: "",
+      clipboard: {
+        readText: async () => "",
+        read: async () => [
+          { types: ["image/png"], getType: async () => picture },
+        ],
+      },
+    });
+    try {
+      const { getByRole } = render(
+        <GuacamoleToolbar displayRef={ref} protocol="rdp" />,
+      );
+      fireEvent.click(
+        getByRole("button", { name: "remoteDesktop.toolbar.items.paste" }),
+      );
+      await waitFor(() =>
+        expect(ref.current.paste).toHaveBeenCalledWith({
+          ...NOTHING,
+          picture,
+        }),
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("brings files copied in the session, while there are some", async () => {
+    const read = vi.fn(async () => new Blob(["x"]));
+    const ref = display({ readCopied: vi.fn(() => read) });
+    const copied = {
+      id: "1",
+      files: [
+        { path: "a.txt", size: 1, modified: 0, directory: false },
+        { path: "folder", size: 0, modified: 0, directory: true },
+      ],
+    };
+    const name = "remoteDesktop.clipboard.downloadFiles";
+    const view = render(<GuacamoleToolbar displayRef={ref} protocol="rdp" />);
+    expect(view.queryByRole("button", { name })).toBeNull();
+    view.rerender(
+      <GuacamoleToolbar displayRef={ref} protocol="rdp" copiedFiles={copied} />,
+    );
+    fireEvent.click(view.getByRole("button", { name }));
+    await waitFor(() => expect(saveFile).toHaveBeenCalledOnce());
+    expect(ref.current.readCopied).toHaveBeenCalledWith(copied);
+    expect(saveFile.mock.calls[0][0]).toBe("a.txt");
+  });
+
+  it("opens and closes windows for the monitors of an RDP session", async () => {
+    const state = {
+      windows: [],
+      choices: [
+        { key: "window-1", number: 2, width: 1280, height: 800, id: 1 },
+        { key: "screen-2", number: 3, width: 1920, height: 1080, screen: 2 },
+      ],
+      canAdd: true,
+      placesWindows: true,
+    };
+    const add = vi.fn(() => true);
+    const close = vi.fn();
+    const monitorWindows = {
+      subscribe: () => () => {},
+      getState: () => state,
+      add,
+      close,
+    } as unknown as MonitorWindows;
+    const bar = (viewOnly: boolean) => (
+      <GuacamoleToolbar
+        displayRef={display()}
+        protocol="rdp"
+        monitorWindows={monitorWindows}
+        viewOnly={viewOnly}
+      />
+    );
+    const view = render(bar(false));
+    const name = "remoteDesktop.toolbar.items.monitors";
+    const open = async () => {
+      fireEvent.keyDown(view.getByRole("button", { name }), { key: "Enter" });
+      return view.findAllByRole("menuitemcheckbox");
+    };
+    let items = await open();
+    expect(items.map((item) => item.getAttribute("aria-checked"))).toEqual([
+      "true",
+      "false",
+    ]);
+    fireEvent.click(items[0]);
+    expect(close).toHaveBeenCalledWith(1);
+    items = await open();
+    fireEvent.click(items[1]);
+    expect(add).toHaveBeenCalledWith(state.choices[1]);
+    await open();
+    fireEvent.click(view.getByText("remoteDesktop.monitors.add"));
+    expect(add).toHaveBeenLastCalledWith(undefined);
+
+    view.rerender(bar(true));
+    expect(view.queryByRole("button", { name })).toBeNull();
+    view.unmount();
+
+    // A phone has no room for a second window.
+    const width = window.innerWidth;
+    window.innerWidth = 390;
+    try {
+      expect(render(bar(false)).queryByRole("button", { name })).toBeNull();
+    } finally {
+      window.innerWidth = width;
     }
   });
 

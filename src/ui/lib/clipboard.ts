@@ -124,3 +124,16 @@ export async function copyImageToClipboard(
     return false;
   }
 }
+
+/** A picture on the clipboard, for a click on Paste. Null when there is none. */
+export async function readImageFromClipboard(): Promise<Blob | null> {
+  try {
+    for (const item of await navigator.clipboard.read()) {
+      const type = item.types.find((each) => each.startsWith("image/"));
+      if (type) return await item.getType(type);
+    }
+  } catch {
+    // Not allowed, or not on this browser.
+  }
+  return null;
+}

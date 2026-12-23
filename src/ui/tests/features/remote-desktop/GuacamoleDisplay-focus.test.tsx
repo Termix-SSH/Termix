@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => {
       connect: ReturnType<typeof vi.fn>;
       element: HTMLDivElement;
       onstatechange: ((state: number) => void) | null;
+      createArgumentValueStream: ReturnType<typeof vi.fn>;
       onclipboard?: unknown;
     },
     resizeCallback: null as null | (() => void),
@@ -31,6 +32,10 @@ vi.mock("guacamole-common-js", async (importOriginal) => {
     sendMouseState = vi.fn();
     sendKeyEvent = vi.fn();
     createClipboardStream = vi.fn(() => ({
+      sendBlob: vi.fn(),
+      sendEnd: vi.fn(),
+    }));
+    createArgumentValueStream = vi.fn(() => ({
       sendBlob: vi.fn(),
       sendEnd: vi.fn(),
     }));
@@ -97,6 +102,7 @@ import {
   GuacamoleDisplay,
   type GuacamoleDisplayHandle,
 } from "@/features/remote-desktop/GuacamoleDisplay";
+import type { MonitorWindows } from "@/features/remote-desktop/monitor-windows";
 import { SharedScreen } from "@/features/remote-desktop/SharedScreen";
 
 class FakeResizeObserver {
@@ -347,6 +353,65 @@ describe("the recording instruction", () => {
       [{ active: true, required: true }],
       [{ active: false, required: false, cutShort: "diskFull" }],
     ]);
+  });
+});
+
+describe("what the session can do", () => {
+  const clipboard = {
+    pictureOut: true,
+    filesOut: true,
+    pictureIn: true,
+    filesIn: true,
+  };
+  async function join(viewer: boolean) {
+    const calls = { onCopiedFiles: vi.fn() };
+    const attach = vi.fn();
+    const monitors = {
+      attach,
+      detach: vi.fn(),
+      region: () => null,
+    } as unknown as MonitorWindows;
+    render(
+      <GuacamoleDisplay
+        connectionConfig={{ protocol: "rdp", token: "test-token" }}
+        isVisible
+        viewer={viewer ? "watch" : undefined}
+        monitors={monitors}
+        {...calls}
+      />,
+    );
+    await vi.waitFor(() => expect(mocks.client?.connect).toHaveBeenCalled());
+    act(() =>
+      mocks.tunnel!.oninstruction!("termix-session", [
+        JSON.stringify({ monitors: 4, clipboard }),
+      ]),
+    );
+    const files = [{ path: "a", size: 1, modified: 0, directory: false }];
+    act(() =>
+      mocks.tunnel!.oninstruction!("termix-clipboard-files", [
+        "1",
+        JSON.stringify(files),
+        "",
+      ]),
+    );
+    const names = mocks.client!.createArgumentValueStream.mock.calls.map(
+      ([, name]) => name,
+    );
+    return { ...calls, attach, files, names };
+  }
+
+  it("reaches the owner, whose page says it knows it", async () => {
+    const { attach, files, names, onCopiedFiles } = await join(false);
+    expect(names).toEqual(["termix-page"]);
+    expect(attach).toHaveBeenCalledWith(expect.objectContaining({ max: 4 }));
+    expect(onCopiedFiles).toHaveBeenLastCalledWith({ id: "1", files });
+  });
+
+  it("is nothing for a guest", async () => {
+    const { attach, names, onCopiedFiles } = await join(true);
+    expect(names).toEqual([]);
+    expect(attach).not.toHaveBeenCalled();
+    expect(onCopiedFiles).not.toHaveBeenCalled();
   });
 });
 

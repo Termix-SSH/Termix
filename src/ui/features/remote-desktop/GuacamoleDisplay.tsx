@@ -33,10 +33,17 @@ import {
   bindPasteCapture,
   readRemoteText,
   sendRemoteText,
-  pasteModifierFor,
-  pasteTextToRemote,
-  sendPasteKeys,
 } from "./guacamole-clipboard.ts";
+import { NOTHING, type LocalPaste } from "./local-paste.ts";
+import { bindMonitorInput, holdPointer } from "./monitor-input.ts";
+import { MONITORS_ARGUMENT } from "./monitor-windows.ts";
+import {
+  PAGE_ARGUMENT,
+  readSessionOptions,
+  SESSION_OPCODE,
+  SessionClipboard,
+} from "./session-clipboard.ts";
+import { keepPicture, offerFiles, pasteInto } from "./session-paste.ts";
 import {
   getGuacamoleDisplaySize,
   measureWhenShown,
@@ -89,6 +96,31 @@ function sendArgument(client: Guacamole.Client, name: string, value: string) {
   writer.sendEnd();
 }
 
+/**
+ * Shows only this window's monitor. The rest of the picture stays in place,
+ * cut off, so the spots the pointer reports still count from its corner.
+ */
+function showPart(
+  element: HTMLElement,
+  whole: { width: number; height: number },
+  part: { x: number; y: number; width: number; height: number },
+  scale: number,
+) {
+  const isWhole = part.width === whole.width && part.height === whole.height;
+  const right = whole.width - part.x - part.width;
+  const bottom = whole.height - part.y - part.height;
+  const { style } = element;
+  // The element is in the middle of its parent, so half of what is cut off.
+  style.left = isWhole ? "" : `${((right - part.x) / 2) * scale}px`;
+  style.top = isWhole ? "" : `${((bottom - part.y) / 2) * scale}px`;
+  style.flexShrink = isWhole ? "" : "0";
+  style.clipPath = isWhole
+    ? ""
+    : `inset(${[part.y, right, bottom, part.x]
+        .map((side) => `${side * scale}px`)
+        .join(" ")})`;
+}
+
 export const GuacamoleDisplay = forwardRef<
   GuacamoleDisplayHandle,
   GuacamoleDisplayProps
@@ -106,6 +138,8 @@ export const GuacamoleDisplay = forwardRef<
     onRecording,
     onGatewayQuestion,
     onDisplays,
+    monitors,
+    onCopiedFiles,
     onDropFiles,
     onDropUnavailable,
     onStageChange,
@@ -155,6 +189,10 @@ export const GuacamoleDisplay = forwardRef<
   onGatewayQuestionRef.current = onGatewayQuestion;
   const onDisplaysRef = useRef(onDisplays);
   onDisplaysRef.current = onDisplays;
+  const onCopiedFilesRef = useRef(onCopiedFiles);
+  onCopiedFilesRef.current = onCopiedFiles;
+  /** Pictures and files, once the session said it takes them. */
+  const sessionClipboardRef = useRef<SessionClipboard | null>(null);
   const videoRef = useRef<{ close(): void } | null>(null);
   const filesystemRef = useRef<Guacamole.Object | null>(null);
   // Held in a ref so tearing down the client can report the loss without
@@ -213,6 +251,7 @@ export const GuacamoleDisplay = forwardRef<
   // (React remounts in dev) stops instead of opening a second client.
   const connectGenerationRef = useRef(0);
   const [isReady, setIsReady] = useState(false);
+  const [takesClipboardFiles, setTakesClipboardFiles] = useState(false);
   const [hasError, setHasError] = useState(false);
   // RDP's guacd backend (FreeRDP) can report the Guacamole-level CONNECTED
   // state from a single early sync before the actual RDP handshake with the
@@ -238,7 +277,11 @@ export const GuacamoleDisplay = forwardRef<
     videoRef.current?.close();
     videoRef.current = null;
     systemKeysRef.current(false);
+    sessionClipboardRef.current?.close();
+    sessionClipboardRef.current = null;
+    setTakesClipboardFiles(false);
     const client = clientRef.current;
+    if (client) monitors?.detach(client);
     clientRef.current = null;
     tunnelWatchRef.current?.stop();
     tunnelWatchRef.current = null;
@@ -256,7 +299,7 @@ export const GuacamoleDisplay = forwardRef<
     } catch (error) {
       console.warn("Failed to disconnect Guacamole client", error);
     }
-  }, [softKeys]);
+  }, [softKeys, monitors]);
 
   const applyZoom = useCallback(
     (nextZoom: number): number => {
@@ -267,8 +310,14 @@ export const GuacamoleDisplay = forwardRef<
         const scale = fitScaleRef.current * zoom;
         scaleRef.current = scale;
         display.scale(scale);
-        displayRef.current.style.width = `${Math.floor(display.getWidth() * scale)}px`;
-        displayRef.current.style.height = `${Math.floor(display.getHeight() * scale)}px`;
+        const whole = {
+          width: display.getWidth(),
+          height: display.getHeight(),
+        };
+        const part = monitors?.region("main") ?? { x: 0, y: 0, ...whole };
+        displayRef.current.style.width = `${Math.floor(part.width * scale)}px`;
+        displayRef.current.style.height = `${Math.floor(part.height * scale)}px`;
+        showPart(display.getElement(), whole, part, scale);
       }
       // Only a zoomed in display needs scrolling. Fitted, a pixel of rounding
       // shows a scrollbar, which shrinks the fit, which hides it: a loop.
@@ -278,30 +327,43 @@ export const GuacamoleDisplay = forwardRef<
       onZoomChange?.(zoom);
       return zoom;
     },
-    [onZoomChange],
+    [onZoomChange, monitors],
   );
 
-  const pasteLocal = useCallback((text: string, useInsert = false) => {
-    const client = clientRef.current;
-    if (!client) return;
-    const modifier = pasteModifierFor(sessionProtocolRef.current);
-    const pressed = keyboardRef.current?.pressed;
-    if (clipboardSyncRef.current.shouldSend(text)) {
-      pasteTextToRemote(client, text, modifier, pressed, useInsert);
-    } else {
-      sendPasteKeys(client, modifier, pressed, useInsert);
-    }
-  }, []);
+  const pasteLocal = useCallback(
+    (
+      paste: LocalPaste,
+      useInsert = false,
+      pressed = keyboardRef.current?.pressed,
+    ) => {
+      const client = clientRef.current;
+      if (!client) return;
+      const target = {
+        client,
+        clipboard: sessionClipboardRef.current,
+        sync: clipboardSyncRef.current,
+        protocol: sessionProtocolRef.current,
+        t,
+      };
+      void pasteInto(target, paste, pressed, useInsert);
+    },
+    [t],
+  );
 
   useImperativeHandle(ref, () => ({
     disconnect: disconnectClient,
     isConnected: () => isReady && !hasError,
-    paste: (text) => {
+    paste: (paste) => {
       if (isReady && !hasError) {
         displayElementRef.current?.focus({ preventScroll: true });
-        pasteLocal(text);
+        pasteLocal(
+          typeof paste === "string" ? { ...NOTHING, text: paste } : paste,
+        );
       }
     },
+    readCopied: (copied) => (position, onBytes, signal) =>
+      sessionClipboardRef.current?.read(copied, position, onBytes, signal) ??
+      Promise.reject(new Error("The session is closed")),
     sendKey: (keysym: number, pressed: boolean) => {
       if (clientRef.current) {
         clientRef.current.sendKeyEvent(pressed ? 1 : 0, keysym);
@@ -409,8 +471,12 @@ export const GuacamoleDisplay = forwardRef<
         const display = clientRef.current.getDisplay();
         const cWidth = containerRef.current.clientWidth;
         const cHeight = containerRef.current.clientHeight;
-        const displayWidth = display.getWidth();
-        const displayHeight = display.getHeight();
+        const { width: displayWidth, height: displayHeight } = monitors?.region(
+          "main",
+        ) ?? {
+          width: display.getWidth(),
+          height: display.getHeight(),
+        };
 
         if (
           displayWidth > 0 &&
@@ -435,7 +501,7 @@ export const GuacamoleDisplay = forwardRef<
         resizeTimeoutRef.current = setTimeout(performRescale, 200);
       }
     },
-    [applyZoom],
+    [applyZoom, monitors],
   );
 
   const connect = useCallback(async () => {
@@ -498,7 +564,87 @@ export const GuacamoleDisplay = forwardRef<
         if (question) onGatewayQuestionRef.current?.(question);
         return;
       }
+      if (opcode === SESSION_OPCODE) {
+        if (!viewer) startOptions(args[0]);
+        return;
+      }
+      if (sessionClipboardRef.current?.instruction(opcode, args)) return;
       toClient?.call(tunnel, opcode, args);
+    };
+    // The built-in engine says what it can do once the session is up.
+    const startOptions = (text: string) => {
+      const options = readSessionOptions(text);
+      if (!options || clientRef.current !== client) return;
+      sessionClipboardRef.current?.close();
+      sessionClipboardRef.current =
+        options.clipboard &&
+        new SessionClipboard(client, options.clipboard, {
+          onFiles: (copied) => onCopiedFilesRef.current?.(copied),
+          onRefused: (reason) =>
+            toast.error(
+              t(
+                reason === "count"
+                  ? "remoteDesktop.clipboard.tooManyOut"
+                  : "remoteDesktop.clipboard.tooLargeOut",
+              ),
+            ),
+          onPicture: (png) => {
+            void keepPicture(png, clipboardSyncRef.current, t);
+          },
+        });
+      setTakesClipboardFiles(!!options.clipboard?.filesIn);
+      sendArgument(client, PAGE_ARGUMENT, "1");
+      if (options.monitors < 2 || !followsContainer) return;
+      monitors?.attach({
+        client,
+        max: options.monitors,
+        dpi: connectionConfig.dpi,
+        main: () => containerRef.current,
+        send: (layout) => sendArgument(client, MONITORS_ARGUMENT, layout),
+        onRegion: () => rescaleDisplay(true),
+        bindInput: (element, id) =>
+          bindMonitorInput(element, {
+            client,
+            protocol: "rdp",
+            touchMode,
+            onPointer: (state) => sendMonitorPointer(element, id, state),
+            onPaste: (paste, pressed, useInsert) =>
+              pasteLocal(paste, useInsert, pressed),
+            noteEdge: monitors.noteEdge,
+          }),
+      });
+    };
+    /** From a spot on a monitor's window to one on the whole picture. */
+    const sendMonitorPointer = (
+      element: HTMLElement,
+      id: number,
+      state: Guacamole.Mouse.State,
+    ) => {
+      const region = monitors?.region(id);
+      if (!region || element.clientWidth === 0) return;
+      const scale = element.clientWidth / region.width;
+      sendPointer(id, state, {
+        x: region.x + state.x / scale,
+        y: region.y + state.y / scale,
+      });
+    };
+    const sendPointer = (
+      from: number | "main",
+      state: Guacamole.Mouse.State,
+      point: { x: number; y: number },
+    ) => {
+      const { x, y } = monitors?.locate(from, point) ?? point;
+      client.sendMouseState(
+        new Guacamole.Mouse.State(
+          Math.round(x),
+          Math.round(y),
+          state.left,
+          state.middle,
+          state.right,
+          state.up,
+          state.down,
+        ),
+      );
     };
     // Keys held on a previous client must be released there, not here.
     softKeys.releaseAll();
@@ -549,16 +695,6 @@ export const GuacamoleDisplay = forwardRef<
     }
 
     const sendMouseState = (state: Guacamole.Mouse.State) => {
-      const scale = scaleRef.current;
-      const adjustedState = new Guacamole.Mouse.State(
-        Math.round(state.x / scale),
-        Math.round(state.y / scale),
-        state.left,
-        state.middle,
-        state.right,
-        state.up,
-        state.down,
-      ) as Guacamole.Mouse.State;
       // Hover-to-type: any forwarded mouse state (desktop move/wheel too)
       // gives the display keyboard focus, except while the soft-keyboard
       // textarea is focused. The Touchscreen emulator releases a tap from a
@@ -566,7 +702,8 @@ export const GuacamoleDisplay = forwardRef<
       if (document.activeElement !== softKeyboardRef.current) {
         displayElement.focus({ preventScroll: true });
       }
-      client.sendMouseState(adjustedState);
+      const scale = scaleRef.current;
+      sendPointer("main", state, { x: state.x / scale, y: state.y / scale });
     };
 
     // A view only guest has nothing to send.
@@ -574,12 +711,23 @@ export const GuacamoleDisplay = forwardRef<
       unbindPointerRef.current?.();
       const touchGate = createTouchGestureGate();
       touchGateRef.current = touchGate;
-      unbindPointerRef.current = bindPointerInput(
+      const unbindPointer = bindPointerInput(
         displayElement,
         touchMode,
         sendMouseState,
         touchGate,
       );
+      const unhold =
+        monitors &&
+        holdPointer(
+          displayElement,
+          () => monitors.region("main") !== null,
+          monitors.noteEdge,
+        );
+      unbindPointerRef.current = () => {
+        unbindPointer();
+        unhold?.();
+      };
 
       unwatchAltRef.current?.();
       unwatchAltRef.current = watchRightAlt(displayElement, (keysym) => {
@@ -685,15 +833,18 @@ export const GuacamoleDisplay = forwardRef<
       client.onsync = () => {
         if (!isMountedRef.current || clientRef.current !== client) return;
         gate.sync();
+        monitors?.changed();
       };
     }
 
     if (!viewer)
-      client.onclipboard = (stream, mimetype) =>
+      client.onclipboard = (stream, mimetype) => {
+        if (sessionClipboardRef.current?.picture(stream, mimetype)) return;
         readRemoteText(stream, mimetype, (data) => {
           clipboardSyncRef.current.note(data);
           remoteClipboardRef.current?.copy(data);
         });
+      };
 
     client.onaudio = (stream: Guacamole.InputStream, mimetype: string) => {
       return Guacamole.AudioPlayer.getInstance(stream, mimetype);
@@ -708,7 +859,10 @@ export const GuacamoleDisplay = forwardRef<
         layer,
         mimetype,
         graphicsHealth,
-        () => readyGateRef.current?.sync(),
+        () => {
+          readyGateRef.current?.sync();
+          monitors?.changed();
+        },
       );
       if (graphics) return (videoRef.current = graphics);
       const player = rustdeskVideoPlayer(stream, layer, mimetype, {
@@ -732,10 +886,10 @@ export const GuacamoleDisplay = forwardRef<
       });
     };
 
-    // Only fires when the connection enables drive redirection; guacd exposes
-    // the redirected drive as a single filesystem object.
-    client.onfilesystem = (filesystem: Guacamole.Object) => {
+    // The redirected drive, one filesystem object, or the copied files.
+    client.onfilesystem = (filesystem, name) => {
       if (!isMountedRef.current || clientRef.current !== client) return;
+      if (sessionClipboardRef.current?.filesystem(filesystem, name)) return;
       filesystemRef.current = filesystem;
       onFilesystemRef.current?.(filesystem);
 
@@ -772,6 +926,7 @@ export const GuacamoleDisplay = forwardRef<
     viewer,
     touchMode,
     softKeys,
+    monitors,
     t,
   ]);
 
@@ -821,13 +976,34 @@ export const GuacamoleDisplay = forwardRef<
     applyZoom,
   );
 
+  const offerDropped = useCallback(
+    (dropped: LocalPaste) => {
+      void (async () => {
+        const files = (await dropped.files?.()) ?? [];
+        const target = {
+          clipboard: sessionClipboardRef.current,
+          sync: clipboardSyncRef.current,
+          t,
+        };
+        if (await offerFiles(target, files)) {
+          toast.success(t("remoteDesktop.clipboard.dropped"));
+        }
+      })();
+    },
+    [t],
+  );
   const {
-    canDropFiles,
+    takesFiles,
     isDraggingFiles,
     handleDragEnter,
     handleDragLeave,
     handleDrop,
-  } = useFileDrop(allowUpload, onDropFiles, onDropUnavailable);
+  } = useFileDrop(
+    allowUpload,
+    onDropFiles,
+    onDropUnavailable,
+    takesClipboardFiles ? offerDropped : null,
+  );
 
   return (
     <Pane
@@ -837,7 +1013,7 @@ export const GuacamoleDisplay = forwardRef<
       onDragOver={(event) => {
         if (hasDraggedFiles(event.dataTransfer.types)) event.preventDefault();
       }}
-      onDragLeave={canDropFiles ? handleDragLeave : undefined}
+      onDragLeave={takesFiles ? handleDragLeave : undefined}
       onDrop={handleDrop}
     >
       <div
@@ -860,7 +1036,11 @@ export const GuacamoleDisplay = forwardRef<
       {isDraggingFiles && (
         <DropHint>
           <UploadIcon />
-          {t("remoteDesktop.files.dropToUpload")}
+          {t(
+            allowUpload
+              ? "remoteDesktop.files.dropToUpload"
+              : "remoteDesktop.clipboard.dropHint",
+          )}
         </DropHint>
       )}
     </Pane>

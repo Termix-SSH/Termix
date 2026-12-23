@@ -57,6 +57,9 @@ import {
   type ToolbarSettings,
 } from "./toolbar-settings.ts";
 import { GuacamoleFileBrowser } from "./GuacamoleFileBrowser.tsx";
+import { MonitorWindowViews } from "./MonitorWindows.tsx";
+import { createMonitorWindows } from "./monitor-windows.ts";
+import type { CopiedFiles } from "./session-clipboard.ts";
 import { RemoteSidePanel, type RemoteSidePanelState } from "./RemoteSidePanel";
 import { describeUploadError } from "./guacamole-filesystem.ts";
 import { canUploadToRdpDrive } from "./guacamole-file-drop.ts";
@@ -398,6 +401,13 @@ const GuacamoleAppInner = React.forwardRef<
     quality: "auto",
     sound: true,
   });
+  const [copiedFiles, setCopiedFiles] = useState<CopiedFiles | null>(null);
+  // Kept over a reconnect, so the windows stay where they are.
+  const [monitorWindows] = useState(createMonitorWindows);
+  useEffect(() => () => monitorWindows.dispose(), [monitorWindows]);
+  useEffect(() => {
+    if (ended) monitorWindows.closeAll();
+  }, [ended, monitorWindows]);
   const rootRef = useRef<HTMLElement>(null);
   const savedHost = useHost(hostId ? String(hostId) : undefined);
   // The Share button shows once the server said sharing is on.
@@ -877,6 +887,8 @@ const GuacamoleAppInner = React.forwardRef<
         <GuacamoleToolbar
           displayRef={displayRef}
           displays={displays}
+          monitorWindows={monitorWindows}
+          copiedFiles={copiedFiles}
           floating={floatingBar}
           onDisconnect={disconnectSession}
           protocol={resolvedProtocol}
@@ -1012,6 +1024,8 @@ const GuacamoleAppInner = React.forwardRef<
             onRecording={setRecording}
             onGatewayQuestion={setGatewayQuestion}
             onDisplays={setDisplays}
+            monitors={monitorWindows}
+            onCopiedFiles={setCopiedFiles}
             onLost={handleLost}
             onError={(err) => {
               const prompt =
@@ -1077,6 +1091,7 @@ const GuacamoleAppInner = React.forwardRef<
         )}
       </Pane>
       {!floatingBar && toolbarSettings.position === "bottom" && toolbar}
+      <MonitorWindowViews monitors={monitorWindows} />
     </Pane>
   );
 });
