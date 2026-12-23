@@ -5,7 +5,14 @@ export function ConnectionValue({ row }: { row: ConnectionRow }) {
   return (
     <span title={[row.value, row.warning].filter(Boolean).join(" | ")}>
       {row.warning && <span className="text-warn">{row.warning} | </span>}
-      <span className={row.mono ? "font-mono" : undefined}>{row.value}</span>
+      {/* Names and fingerprints are read in full, so they wrap. */}
+      <span
+        className={
+          row.mono ? "whitespace-normal break-all font-mono" : undefined
+        }
+      >
+        {row.value}
+      </span>
     </span>
   );
 }
