@@ -268,7 +268,7 @@ export async function resolveHostById(
   // only read their host settings from here.
   try {
     const { loadHostPluginSettings } =
-      await import("../database/routes/host-plugin-settings.js");
+      await import("./host-plugin-settings.js");
     const settings = (await loadHostPluginSettings([hostId])).get(hostId);
     if (settings) host.pluginSettings = settings;
   } catch (e) {

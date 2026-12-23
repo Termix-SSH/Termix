@@ -388,11 +388,11 @@ export const IN_PROCESS = {
     test: "reads the VNC ticket from stdin, never the command line",
   },
   "host-source.other-user": {
-    file: "src/backend/tests/database/routes/host-source-routes.test.ts",
+    file: "src/backend/tests/hosts/routes/host-source-routes.test.ts",
     test: "is only there for its owner",
   },
   "settings.bad-server-theme": {
-    file: "src/backend/tests/database/routes/look.test.ts",
+    file: "src/backend/tests/preferences/look.test.ts",
     test: "refuse bad ids, bad files and more than 20",
   },
   "supply.expired-cert": {

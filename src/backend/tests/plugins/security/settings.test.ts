@@ -84,7 +84,7 @@ vi.mock("../../../plugins/registry.js", () => ({
 }));
 
 const { applyPluginHostImportSettings } =
-  await import("../../../database/routes/host-plugin-settings.js");
+  await import("../../../hosts/host-plugin-settings.js");
 const { getAllSettings, setSetting } =
   await import("../../../plugins/settings.js");
 

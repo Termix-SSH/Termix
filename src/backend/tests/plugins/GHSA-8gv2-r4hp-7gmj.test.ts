@@ -68,7 +68,7 @@ vi.mock("../../audit/audit-logger.js", () => ({ logAudit: vi.fn() }));
 
 const http = await import("../../plugins/http.js");
 const { mountPluginApi } =
-  await import("../../database/routes/plugin-api-routes.js");
+  await import("../../plugins/routes/plugin-api-routes.js");
 
 function manifest(overrides: Record<string, unknown> = {}) {
   return {

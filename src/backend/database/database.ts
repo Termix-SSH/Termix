@@ -13,33 +13,33 @@ import http from "http";
 import https from "https";
 import multer from "multer";
 import cookieParser from "cookie-parser";
-import userRoutes from "./routes/users.js";
-import hostRoutes from "./routes/host.js";
-import credentialsRoutes from "./routes/credentials.js";
-import sshAuthRoutes from "./routes/ssh-auth-routes.js";
-import rbacRoutes from "./routes/rbac.js";
-import openTabsRoutes from "./routes/open-tabs.js";
-import userPreferencesRoutes from "./routes/user-preferences.js";
-import lookRoutes from "./routes/look.js";
-import hostSidebarPreferencesRoutes from "./routes/host-sidebar-preferences.js";
-import credentialSidebarPreferencesRoutes from "./routes/credential-sidebar-preferences.js";
-import uiPreferencesRoutes from "./routes/ui-preferences.js";
-import { registerAuditLogRoutes } from "./routes/audit-log-routes.js";
+import userRoutes from "../users/routes/users.js";
+import hostRoutes from "../hosts/routes/host.js";
+import credentialsRoutes from "../credentials/routes/credentials.js";
+import sshAuthRoutes from "../hosts/routes/ssh-auth-routes.js";
+import rbacRoutes from "../rbac/routes/rbac.js";
+import openTabsRoutes from "../preferences/open-tabs.js";
+import userPreferencesRoutes from "../preferences/user-preferences.js";
+import lookRoutes from "../preferences/look.js";
+import hostSidebarPreferencesRoutes from "../preferences/host-sidebar-preferences.js";
+import credentialSidebarPreferencesRoutes from "../preferences/credential-sidebar-preferences.js";
+import uiPreferencesRoutes from "../preferences/ui-preferences.js";
+import { registerAuditLogRoutes } from "../audit/audit-log-routes.js";
 import { syncForwarder } from "../sync/provider.js";
 import { syncChangeWatcher } from "../sync/server/change-watcher.js";
-import dashboardRoutes from "./routes/dashboard-routes.js";
-import operationsRoutes from "./routes/operations-routes.js";
-import { eventsRouter, jobsRouter } from "./routes/jobs-routes.js";
+import dashboardRoutes from "../server/dashboard-routes.js";
+import operationsRoutes from "../operations/operations-routes.js";
+import { eventsRouter, jobsRouter } from "../jobs/jobs-routes.js";
 import diagnosticsRoutes from "../diagnostics/routes.js";
 import {
   mountPluginApi,
   mountPluginLegacyPaths,
-} from "./routes/plugin-api-routes.js";
+} from "../plugins/routes/plugin-api-routes.js";
 import { attachPluginWebSockets } from "../plugins/ws.js";
 import { registerSshRelay } from "../hosts/ssh-relay.js";
-import pluginRoutes from "./routes/plugins.js";
-import pluginCoreRoutes from "./routes/plugin-core-routes.js";
-import frameRegistrationRoutes from "./routes/frame-registrations.js";
+import pluginRoutes from "../plugins/routes/plugins.js";
+import pluginCoreRoutes from "../plugins/routes/plugin-core-routes.js";
+import frameRegistrationRoutes from "../plugins/routes/frame-registrations.js";
 import { createPluginAssetsRouter } from "../plugins/assets.js";
 import { getPluginRuntime } from "../plugins/index.js";
 import { pluginEvents, TOPICS } from "../plugins/events.js";
@@ -106,7 +106,7 @@ import {
 import { openApiEnabled, servedSpec } from "../openapi-served.js";
 import { normalizeCookiesMiddleware } from "../auth/session-cookie.js";
 import { finalErrorHandler } from "../http/error-handler.js";
-import { registerEncryptionRoutes } from "./routes/encryption-routes.js";
+import { registerEncryptionRoutes } from "../crypto/encryption-routes.js";
 import { CORE_RATE_LIMITS, rateLimitMiddleware } from "../http/rate-limit.js";
 import {
   createCurrentCredentialRepository,
@@ -116,7 +116,7 @@ import {
   createCurrentSshCredentialUsageRepository,
   createCurrentUserRepository,
 } from "./repositories/factory.js";
-import { applyPluginHostImportSettings } from "./routes/host-plugin-settings.js";
+import { applyPluginHostImportSettings } from "../hosts/host-plugin-settings.js";
 import {
   isImportableSetting,
   selectExportableSettings,

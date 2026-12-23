@@ -13,7 +13,7 @@ const db = vi.hoisted(() => ({
   defaults: [] as Array<Record<string, unknown>>,
 }));
 
-vi.mock("../../../database/routes/host-plugin-settings.js", () => ({
+vi.mock("../../../hosts/host-plugin-settings.js", () => ({
   hostSettingsPlugins: () => [],
 }));
 vi.mock("../../../plugins/events.js", () => ({
@@ -76,7 +76,7 @@ const { changeHostOverrides } =
 const { readCoreDefault } =
   await import("../../../hosts/defaults/core-columns.js");
 const { transformHostResponse } =
-  await import("../../../database/routes/host-normalizers.js");
+  await import("../../../hosts/host-normalizers.js");
 
 const core = (...keys: string[]) => JSON.stringify({ core: keys });
 

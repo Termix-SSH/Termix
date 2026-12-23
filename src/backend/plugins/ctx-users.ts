@@ -268,7 +268,7 @@ export function createPluginUsers(
       const successorUserId = options?.successorUserId || undefined;
       if (successorUserId) await target(successorUserId);
       const { deleteUserAndRelatedData } =
-        await import("../database/routes/delete-user-data.js");
+        await import("../users/delete-user-data.js");
       await deleteUserAndRelatedData(user.id, { successorUserId });
       await audit("plugin_user_delete", user, {
         successorUserId: successorUserId ?? null,

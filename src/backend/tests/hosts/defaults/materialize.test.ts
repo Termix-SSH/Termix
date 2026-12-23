@@ -39,7 +39,7 @@ const manifest = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("../../../database/routes/host-plugin-settings.js", () => ({
+vi.mock("../../../hosts/host-plugin-settings.js", () => ({
   hostSettingsPlugins: () => [manifest],
 }));
 vi.mock("../../../plugins/events.js", () => ({

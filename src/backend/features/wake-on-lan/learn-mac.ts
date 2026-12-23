@@ -4,7 +4,7 @@
  */
 
 import { normalizeMac } from "../../../types/wake-on-lan/host-settings.js";
-import { touchHost } from "../../database/routes/host-plugin-settings.js";
+import { touchHost } from "../../hosts/host-plugin-settings.js";
 import { powerShellCommand } from "../../hosts/commands.js";
 import { hostLock } from "../../hosts/locks.js";
 import { runExec, type ExecClient } from "../../hosts/connect/run-exec.js";

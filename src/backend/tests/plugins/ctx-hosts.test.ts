@@ -176,7 +176,7 @@ vi.mock("../../plugins/host-status-provider.js", () => ({
     },
   },
 }));
-vi.mock("../../database/routes/host-plugin-settings.js", () => ({
+vi.mock("../../hosts/host-plugin-settings.js", () => ({
   hostSettingsPlugins: () => [
     {
       id: "metrics",
@@ -237,7 +237,7 @@ vi.mock("../../hosts/defaults/overrides.js", () => ({
   changeHostOverrides: async () => {},
 }));
 
-vi.mock("../../database/routes/rbac.js", () => ({
+vi.mock("../../rbac/routes/rbac.js", () => ({
   pruneHostGrants: async () => 0,
 }));
 vi.mock("../../hosts/usable-credential.js", () => ({

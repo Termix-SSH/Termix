@@ -27,7 +27,7 @@ import {
   type HostDefaultsLevel,
   type ResolvedHostDefault,
 } from "../../../types/host-defaults.js";
-import { hostSettingsPlugins } from "../../database/routes/host-plugin-settings.js";
+import { hostSettingsPlugins } from "../host-plugin-settings.js";
 import { notifySettingChange } from "../../plugins/settings.js";
 import { databaseLogger } from "../../logging/logger.js";
 import { DatabaseSaveTrigger } from "../../database/database-save-trigger.js";

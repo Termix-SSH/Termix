@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../../../hosts/connect/run-exec.js", () => ({
   runExec: mocks.runExec,
 }));
-vi.mock("../../../database/routes/host-plugin-settings.js", () => ({
+vi.mock("../../../hosts/host-plugin-settings.js", () => ({
   touchHost: mocks.touch,
 }));
 vi.mock("../../../hosts/locks.js", () => ({ hostLock: () => mocks.lock }));

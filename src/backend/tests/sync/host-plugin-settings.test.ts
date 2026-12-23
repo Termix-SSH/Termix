@@ -16,7 +16,7 @@ const h = vi.hoisted(() => ({
   pending: new Map<number, Record<string, Record<string, unknown>>>(),
 }));
 
-vi.mock("../../database/routes/host-plugin-settings.js", () => ({
+vi.mock("../../hosts/host-plugin-settings.js", () => ({
   hostSettingsPlugins: () => h.manifests,
   withHostPluginSettings: async (
     host: Record<string, unknown>,

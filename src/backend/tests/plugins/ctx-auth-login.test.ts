@@ -113,7 +113,7 @@ const {
   listLegacySsoProviders,
   startRedirectLogin,
   verifyFormLogin,
-} = await import("../../database/routes/auth-routes.js");
+} = await import("../../auth/routes/auth-routes.js");
 const { runLogin } = await import("../../auth/login-pipeline.js");
 const { resetAuthRegistryForTests, getLoginMethod } =
   await import("../../auth/registry.js");

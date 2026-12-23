@@ -113,7 +113,7 @@ const {
   listPublicLoginMethods,
   webauthnLoginOptions,
   listPublicSecondFactors,
-} = await import("../../database/routes/auth-routes.js");
+} = await import("../../auth/routes/auth-routes.js");
 const { resetAuthRegistryForTests } = await import("../../auth/registry.js");
 const { resetCoreLoginProvidersForTests } =
   await import("../../auth/core-auth.js");

@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   createCredential: vi.fn(),
   findCredential: vi.fn(),
 }));
-vi.mock("../../../database/routes/host-plugin-settings.js", () => ({
+vi.mock("../../../hosts/host-plugin-settings.js", () => ({
   applyPluginHostImportSettings: vi.fn(),
   setHostPluginEnabled: vi.fn(),
 }));

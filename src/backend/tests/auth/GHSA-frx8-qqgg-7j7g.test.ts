@@ -12,7 +12,7 @@ import {
   embeddedHostGuard,
   isEmbeddedHostAllowed,
 } from "../../http/embedded-host.js";
-import { desktopAutoSessionRefusal } from "../../database/routes/desktop-auto-session.js";
+import { desktopAutoSessionRefusal } from "../../auth/desktop-auto-session.js";
 
 const PORT = 30001;
 

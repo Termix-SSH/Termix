@@ -38,7 +38,7 @@ import {
   createAppHandoff,
   redeemAppHandoff,
 } from "../../auth/app-handoff.js";
-import { registerAuthRoutes } from "../../database/routes/auth-routes.js";
+import { registerAuthRoutes } from "../../auth/routes/auth-routes.js";
 
 const verifier = "v".repeat(43);
 const challenge = crypto

@@ -95,7 +95,7 @@ const { getPasswordLoginStatus } = await import("../../../auth/core-auth.js");
 const { registerLoginMethod, registerSecondFactor } =
   await import("../../../auth/registry.js");
 const { listPublicLoginMethods } =
-  await import("../../../database/routes/auth-routes.js");
+  await import("../../../auth/routes/auth-routes.js");
 const { loginRateLimiter } =
   await import("../../../auth/login-rate-limiter.js");
 

@@ -90,8 +90,7 @@ vi.mock("../../rbac/shared-credential-secrets-manager.js", () => ({
 
 const { respondWithRedirectLogin } =
   await import("../../auth/login-pipeline.js");
-const { startRedirectLogin } =
-  await import("../../database/routes/auth-routes.js");
+const { startRedirectLogin } = await import("../../auth/routes/auth-routes.js");
 const { registerLoginMethod } = await import("../../auth/registry.js");
 const { redeemAppHandoff, clearAppHandoffs } =
   await import("../../auth/app-handoff.js");

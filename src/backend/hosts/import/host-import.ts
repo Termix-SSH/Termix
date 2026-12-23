@@ -2,7 +2,7 @@ import {
   prepareHostImports,
   remapImportedJumpHosts,
   remapImportedParentHost,
-} from "../../database/routes/host-import-order.js";
+} from "./host-import-order.js";
 import { sshOptionsForWrite } from "../ssh-options.js";
 import {
   applyDefaultsAfterHostWrites,
@@ -26,13 +26,13 @@ import {
   listSshAuthProviders,
   listSshAuthTypeOwners,
 } from "../connect/auth-provider-registry.js";
-import { applyPluginHostImportSettings } from "../../database/routes/host-plugin-settings.js";
+import { applyPluginHostImportSettings } from "../host-plugin-settings.js";
 import {
   isNonEmptyString,
   isValidPort,
   normalizeHostLookFields,
   normalizeImportedHost,
-} from "../../database/routes/host-normalizers.js";
+} from "../host-normalizers.js";
 import { hasHostLocks, hostLock, manualCreateBlockedBy } from "../locks.js";
 
 /** A request the caller got wrong. Routes answer it with a 400. */

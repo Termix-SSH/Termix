@@ -73,7 +73,7 @@ import { SharedHostAuthOverrideService } from "../../rbac/shared-host-auth-overr
 import { createPluginContext, createPluginHandle } from "../../plugins/ctx.js";
 import { invalidatePluginPermissionCache } from "../../plugins/permissions.js";
 import { runAsActor } from "../../plugins/actor.js";
-import { sanitizeHostForRecipient } from "../../database/routes/host-normalizers.js";
+import { sanitizeHostForRecipient } from "../../hosts/host-normalizers.js";
 import { FieldCrypto } from "../../crypto/field-crypto.js";
 import { protocolAuthRecordId } from "../../database/repositories/host-protocol-auth-repository.js";
 

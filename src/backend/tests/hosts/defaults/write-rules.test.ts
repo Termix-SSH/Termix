@@ -4,7 +4,7 @@ const db = vi.hoisted(() => ({
   defaults: [] as Array<Record<string, unknown>>,
 }));
 
-vi.mock("../../../database/routes/host-plugin-settings.js", () => ({
+vi.mock("../../../hosts/host-plugin-settings.js", () => ({
   hostSettingsPlugins: () => [],
 }));
 vi.mock("../../../database/repositories/factory.js", () => ({

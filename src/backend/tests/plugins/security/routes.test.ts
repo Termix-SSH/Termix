@@ -69,7 +69,7 @@ const http = await import("../../../plugins/http.js");
 const ws = await import("../../../plugins/ws.js");
 const { getActor } = await import("../../../plugins/actor.js");
 const { mountPluginApi } =
-  await import("../../../database/routes/plugin-api-routes.js");
+  await import("../../../plugins/routes/plugin-api-routes.js");
 
 const manifest = {
   id: "sample",

@@ -34,7 +34,7 @@ import {
   createCurrentSettingsRepository,
   createCurrentUserRepository,
 } from "../database/repositories/factory.js";
-import { resolveBrandingSettings } from "../database/routes/branding-settings.js";
+import { resolveBrandingSettings } from "../preferences/branding-settings.js";
 import { hosts, sshCredentials } from "../database/db/schema.js";
 import {
   createResolvers,

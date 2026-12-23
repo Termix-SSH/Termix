@@ -349,7 +349,7 @@ export async function mapKeybindingReferences(
   }
   if (!Array.isArray(bindings)) return row;
   const { findKeybindingAction } =
-    await import("../database/routes/keybinding-validation.js");
+    await import("../preferences/keybinding-validation.js");
   let changed = false;
   for (const binding of bindings) {
     const action = (binding as { action?: Record<string, unknown> } | null)
@@ -389,7 +389,7 @@ async function dropInvalidParent(userId: string, hostId: number) {
     .limit(1);
   if (typeof row?.parentHostId !== "number") return;
   const { validateParentHostId } =
-    await import("../database/routes/host-parent-validation.js");
+    await import("../hosts/host-parent-validation.js");
   if (await validateParentHostId(userId, hostId, row.parentHostId)) {
     await db
       .update(hosts)

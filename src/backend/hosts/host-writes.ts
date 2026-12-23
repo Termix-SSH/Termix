@@ -23,7 +23,7 @@ import { getActor } from "../plugins/actor.js";
 import type { AuditCall } from "../plugins/audit-calls.js";
 import { pluginEvents, TOPICS } from "../plugins/events.js";
 import { hostStatus } from "../plugins/host-status-provider.js";
-import { hostTerminalExport } from "../database/routes/host-normalizers.js";
+import { hostTerminalExport } from "./host-normalizers.js";
 import { pluginLogger } from "../logging/logger.js";
 import { assertHostsUnlocked, assertManualCreateAllowed } from "./locks.js";
 import { parseSshOptions } from "./ssh-options.js";
@@ -272,8 +272,7 @@ async function foldPluginEnable(
 ): Promise<Record<string, Record<string, unknown>>> {
   const ids = Object.keys(pluginEnable);
   if (ids.length === 0) return settings;
-  const { hostSettingsPlugins } =
-    await import("../database/routes/host-plugin-settings.js");
+  const { hostSettingsPlugins } = await import("./host-plugin-settings.js");
   const running = hostSettingsPlugins();
   const out = { ...settings };
   for (const pluginId of ids) {
@@ -387,8 +386,7 @@ async function placeUnderParent(
 ): Promise<void> {
   const parent = row.parentHostId;
   if (typeof parent !== "number") return;
-  const { validateParentHostId } =
-    await import("../database/routes/host-parent-validation.js");
+  const { validateParentHostId } = await import("./host-parent-validation.js");
   const error = await validateParentHostId(userId, hostId, parent);
   if (error) throw new PluginHostInputError(error);
   row.folder = null;
@@ -412,7 +410,7 @@ export function createHostWrites(owner: { id: string; audit: AuditCall }) {
     rows: Record<string, unknown>[],
   ): Promise<PluginHostRecord[]> => {
     const { loadHostPluginSettings } =
-      await import("../database/routes/host-plugin-settings.js");
+      await import("./host-plugin-settings.js");
     const settings = await loadHostPluginSettings(
       rows.map((row) => Number(row.id)),
     );
@@ -426,7 +424,7 @@ export function createHostWrites(owner: { id: string; audit: AuditCall }) {
   ) => {
     if (Object.keys(settings).length === 0) return [];
     const { checkHostPluginSettingsInput } =
-      await import("../database/routes/host-plugin-settings.js");
+      await import("./host-plugin-settings.js");
     const { writes, skipped, errors } = checkHostPluginSettingsInput(settings);
     if (errors.length > 0) throw new PluginHostInputError(errors.join("; "));
     if (skipped.length > 0) {
@@ -448,7 +446,7 @@ export function createHostWrites(owner: { id: string; audit: AuditCall }) {
   ) => {
     if (writes.length === 0) return;
     const { writeHostPluginSettings } =
-      await import("../database/routes/host-plugin-settings.js");
+      await import("./host-plugin-settings.js");
     for (const { manifest: owner, values } of writes) {
       await writeHostPluginSettings(owner, hostId, values);
     }
@@ -775,7 +773,7 @@ export function createHostWrites(owner: { id: string; audit: AuditCall }) {
           await repository.revokeHostAccess(existing.id, hostId);
         }
       }
-      const { pruneHostGrants } = await import("../database/routes/rbac.js");
+      const { pruneHostGrants } = await import("../rbac/routes/rbac.js");
       await pruneHostGrants(hostId);
 
       await audit("hosts_set_shares", `host ${hostId}`, { success: true });

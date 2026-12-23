@@ -2,8 +2,8 @@ import {
   createCurrentCredentialRepository,
   createCurrentHostResolutionRepository,
 } from "../../database/repositories/factory.js";
-import { hostTerminalExport } from "../../database/routes/host-normalizers.js";
-import { loadHostPluginSettings } from "../../database/routes/host-plugin-settings.js";
+import { hostTerminalExport } from "../host-normalizers.js";
+import { loadHostPluginSettings } from "../host-plugin-settings.js";
 import {
   listProtocolLogins,
   toPortableLogins,

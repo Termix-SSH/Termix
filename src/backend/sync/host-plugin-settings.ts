@@ -18,7 +18,7 @@ import {
   hostSettingsPlugins,
   withHostPluginSettings,
   type HostPluginSettings,
-} from "../database/routes/host-plugin-settings.js";
+} from "../hosts/host-plugin-settings.js";
 import {
   deletePendingHostSettings,
   getPendingHostSettings,

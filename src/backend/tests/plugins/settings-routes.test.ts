@@ -215,7 +215,7 @@ vi.mock("../../crypto/system-secret-crypto.js", () => ({
       : stored,
 }));
 
-const pluginRoutes = (await import("../../database/routes/plugins.js")).default;
+const pluginRoutes = (await import("../../plugins/routes/plugins.js")).default;
 
 let server: Server;
 let baseUrl: string;

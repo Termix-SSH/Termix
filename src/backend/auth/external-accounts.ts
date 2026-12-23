@@ -28,7 +28,7 @@ export function createExternalAccounts({
         throw new Error(`${id} has no registered login method "${methodId}"`);
       }
       const { handleRedirectCallback } =
-        await import("../database/routes/auth-routes.js");
+        await import("./routes/auth-routes.js");
       await handleRedirectCallback(method, req as never, res as never);
     },
 

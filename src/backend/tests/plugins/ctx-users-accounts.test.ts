@@ -54,7 +54,7 @@ vi.mock("../../rbac/permission-manager.js", () => ({
 vi.mock("../../auth/admin-status.js", () => ({
   afterAdminStatusChange: vi.fn(async () => {}),
 }));
-vi.mock("../../database/routes/delete-user-data.js", () => ({
+vi.mock("../../users/delete-user-data.js", () => ({
   deleteUserAndRelatedData: vi.fn(
     async (userId: string, options: { successorUserId?: string }) => {
       h.deleted.push({ userId, successorUserId: options.successorUserId });

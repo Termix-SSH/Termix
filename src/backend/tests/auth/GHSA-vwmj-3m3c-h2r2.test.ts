@@ -95,7 +95,7 @@ const { verifyPasswordLogin } =
   await import("../../auth/builtin-login-methods.js");
 const { loginRateLimiter } = await import("../../auth/login-rate-limiter.js");
 const { registerUserPasswordResetRoutes } =
-  await import("../../database/routes/user-password-reset-routes.js");
+  await import("../../users/routes/user-password-reset-routes.js");
 
 const PASSWORD = "correct-horse";
 

@@ -46,7 +46,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentSettingsRepository: vi.fn(),
   createCurrentUserRepository: vi.fn(),
 }));
-vi.mock("../../database/routes/branding-settings.js", () => ({
+vi.mock("../../preferences/branding-settings.js", () => ({
   resolveBrandingSettings: async () => ({ appName: "Termix" }),
 }));
 vi.mock("../../rbac/permission-manager.js", () => ({

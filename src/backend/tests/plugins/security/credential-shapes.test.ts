@@ -103,7 +103,7 @@ vi.mock("../../../database/repositories/factory.js", () => ({
     listVisibleHostAccessEntries: async () => [],
   }),
 }));
-vi.mock("../../../database/routes/host-plugin-settings.js", () => ({
+vi.mock("../../../hosts/host-plugin-settings.js", () => ({
   loadHostPluginSettings: async () => new Map(),
 }));
 vi.mock("../../../hosts/host-resolver.js", () => ({

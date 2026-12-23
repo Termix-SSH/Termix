@@ -32,7 +32,7 @@ import {
   safeModePluginIds,
 } from "./safe-mode.js";
 import { setPluginImpersonationCheck } from "../auth/auth-manager.js";
-import { setKeybindingActionSource } from "../database/routes/keybinding-validation.js";
+import { setKeybindingActionSource } from "../preferences/keybinding-validation.js";
 
 let loader: PluginLoader | null = null;
 /** Plugins the server starts on boot, known once startup picks them. */
