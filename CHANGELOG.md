@@ -94,6 +94,8 @@
 - RDP hosts on VMConnect have a VM id field in the host form
 - RDP through a Remote Desktop Gateway works without guacd, over HTTPS with the gateway's own login or the host's. A gateway certificate no authority signed is shown to you first and remembered for that host, and a refused login, a policy that says no and a PC the gateway can't reach each say so. Quick Connect has the gateway fields under Advanced
 - RDP uses H.264 when the server has it and your browser can play it, so video and scrolling need far less bandwidth and server CPU and run smoother. The Graphics setting under Advanced picks Auto, H.264 or Compatible. Recordings, shared sessions and browsers without H.264 work as before
+- RDP sessions can use up to four monitors, each in its own window. Add one from Monitors in the session's toolbar. The windows land on your other screens where the browser can tell where those are, or you drag them over, and closing one takes that monitor away
+- Copy and paste pictures and files in RDP sessions. Files copied in the session show as a download in the toolbar, and in the desktop app they go on your clipboard. Files from your computer can be pasted or dropped on the session. The upload, download and copy limits of a host apply
 - Import .rdp files. An RD Gateway comes along from them and from mRemoteNG, Royal TS and Remmina
 - A remote desktop session that needs too much memory is closed with a message, and other sessions keep running
 - Import from another app also reads Royal TS, Remmina, Tabby and Asbru Connection Manager, with their folders, protocols, keys and jump hosts
@@ -450,6 +452,8 @@
 - Width and height of a VNC host set the screen size on servers that can change it
 - RDP hosts set to 8-bit color connect, in 16-bit
 - RDP servers built on FreeRDP, like freerdp-shadow, no longer show a black screen
+- Full screen works in the desktop app
+- A session or tool opened in its own browser window shows its messages and errors
 - SSH config import keeps the whole chain when a jump host has a jump host of its own
 - Exporting selected hosts no longer loses the selection while the list loads
 - The terminal status bar keeps updating disk use after the first two minutes
