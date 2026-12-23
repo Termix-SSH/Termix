@@ -27,6 +27,7 @@ vi.mock("@/plugin-host/plugin-store", async (importOriginal) => ({
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 
 import { QuickConnectPanel } from "@/sidebar/QuickConnectPanel";
+import { savedHostsFor } from "@/sidebar/connect-request";
 import { registerHostProtocol } from "@/sidebar/host-protocols";
 import { takePendingManageRequest } from "@/manage/manage-requests";
 import type { DesktopConnectRequest } from "@/types/desktop-bridge";
@@ -181,10 +182,16 @@ describe("a link or file that asks to connect", () => {
   });
 
   it("offers a saved host with the same address", async () => {
-    const saved = { id: "7", name: "box", ip: "BOX.lan", enableSsh: true };
+    const saved = {
+      id: "7",
+      name: "box",
+      ip: "BOX.lan",
+      port: 2222,
+      enableSsh: true,
+    };
     const { onConnect } = await ask(sshLink, [
       { id: "6", name: "other", ip: "other.lan", enableSsh: true },
-      { id: "8", name: "no ssh", ip: "box.lan", enableSsh: false },
+      { id: "8", name: "no ssh", ip: "box.lan", port: 2222, enableSsh: false },
       saved,
     ]);
     await pass(1_100);
@@ -194,6 +201,30 @@ describe("a link or file that asks to connect", () => {
     expect(buttons).toHaveLength(1);
     fireEvent.click(buttons[0]);
     expect(onConnect).toHaveBeenCalledExactlyOnceWith(saved, "terminal");
+  });
+
+  it("matches a saved host by address, port and user", () => {
+    const actions = [{ tabType: "terminal", when: () => true }] as never;
+    const names = (request: object, hosts: object[]) =>
+      savedHostsFor(
+        { protocol: "ssh", from: "link", host: "box.lan", ...request },
+        hosts as never,
+        actions,
+      ).map((item) => item.host.name);
+    const hosts = [
+      { name: "plain", ip: "box.lan", port: 22, username: "root" },
+      { name: "other port", ip: "box.lan", port: 2222, username: "root" },
+      { name: "other user", ip: "box.lan", port: 22, username: "bob" },
+      { name: "credential", ip: "box.lan", port: 22 },
+    ];
+    expect(names({ username: "root" }, hosts)).toEqual(["plain", "credential"]);
+    expect(names({ username: "root", port: 2222 }, hosts)).toEqual([
+      "other port",
+    ]);
+    expect(names({}, hosts)).toEqual(["plain", "other user", "credential"]);
+    expect(names({ host: "::1" }, [{ name: "v6", ip: "[::1]" }])).toEqual([
+      "v6",
+    ]);
   });
 
   it("shares nothing and runs nothing from a .rdp file until turned on", async () => {

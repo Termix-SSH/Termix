@@ -2,6 +2,7 @@ import type { DesktopConnectRequest } from "@/types/desktop-bridge";
 import type { Host } from "@/types/ui-types";
 import type { LinkedHostDraft } from "@/hosts/link/link-draft";
 import type { HostActionDef } from "./host-contributions";
+import { listHostProtocols, protocolPort } from "./host-protocols";
 
 /** What the person turned on for one request. All off at first. */
 export interface RequestChoices {
@@ -64,7 +65,27 @@ export function requestFields(
 
 const TAB_TYPE = { ssh: "terminal", rdp: "rdp", vnc: "vnc" } as const;
 
-/** Saved hosts at this address, with the tab that opens the same protocol. */
+/** Where a saved host is for one protocol, and who signs in when known. */
+function loginOf(host: Host, protocol: DesktopConnectRequest["protocol"]) {
+  if (protocol === "ssh")
+    return { port: host.port || 22, username: host.username };
+  const def = listHostProtocols().find((item) => item.id === protocol);
+  return {
+    port: def && protocolPort(host.pluginSettings, def),
+    username: host.protocolAuth?.[protocol]?.username,
+  };
+}
+
+const bareAddress = (address = "") =>
+  address
+    .trim()
+    .toLowerCase()
+    .replace(/^\[(.*)\]$/, "$1");
+
+/**
+ * Saved hosts this could mean: the same address and port, and the same user
+ * when both name one. With the tab that opens the same protocol.
+ */
 export function savedHostsFor(
   request: DesktopConnectRequest,
   hosts: Host[],
@@ -73,11 +94,15 @@ export function savedHostsFor(
   const tabType = TAB_TYPE[request.protocol];
   const action = actions.find((item) => item.tabType === tabType);
   if (!action) return [];
-  const address = request.host.toLowerCase();
+  const standard = loginOf({} as Host, request.protocol).port;
+  const matches = (host: Host) => {
+    if (bareAddress(host.ip) !== bareAddress(request.host)) return false;
+    const { port, username } = loginOf(host, request.protocol);
+    if (port !== (request.port ?? standard)) return false;
+    return !request.username || !username || username === request.username;
+  };
   return hosts
-    .filter(
-      (host) => host.ip?.trim().toLowerCase() === address && action.when(host),
-    )
+    .filter((host) => matches(host) && action.when(host))
     .slice(0, 5)
     .map((host) => ({ host, tabType }));
 }
