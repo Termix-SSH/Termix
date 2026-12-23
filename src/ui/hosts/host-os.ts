@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 
 /**
@@ -8,7 +9,7 @@ const KEY = "termix_host_os_v1";
 const MAX_HOSTS = 2000;
 
 let names: Record<string, string> | null = null;
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 function read(): Record<string, string> {
   if (names) return names;
@@ -36,7 +37,7 @@ export function rememberHostOs(hostId: number | string, os: unknown): void {
   } catch {
     // Storage full or blocked: keep it for this visit only.
   }
-  for (const listener of listeners) listener();
+  listeners.emit();
 }
 
 export function hostOs(hostId: number | string): string | null {
@@ -44,7 +45,7 @@ export function hostOs(hostId: number | string): string | null {
 }
 
 function subscribe(listener: () => void) {
-  listeners.add(listener);
+  const leave = listeners.subscribe(listener);
   const onStorage = (event: StorageEvent) => {
     if (event.key !== KEY) return;
     names = null;
@@ -52,7 +53,7 @@ function subscribe(listener: () => void) {
   };
   window.addEventListener("storage", onStorage);
   return () => {
-    listeners.delete(listener);
+    leave();
     window.removeEventListener("storage", onStorage);
   };
 }

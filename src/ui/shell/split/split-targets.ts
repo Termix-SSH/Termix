@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 import type { SplitSummary } from "./split-tabs";
 
@@ -25,14 +26,14 @@ const EMPTY: SplitTargetsSnapshot = { splits: [], canStartSplit: false };
 let snapshot: SplitTargetsSnapshot = EMPTY;
 let snapshotKey = "";
 let opener: Opener | null = null;
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 export function publishSplitTargets(next: SplitTargetsSnapshot) {
   const key = JSON.stringify(next);
   if (key === snapshotKey) return;
   snapshotKey = key;
   snapshot = next;
-  for (const listener of listeners) listener();
+  listeners.emit();
 }
 
 export function setSplitOpener(next: Opener): () => void {
@@ -51,14 +52,9 @@ export function openInSplit(target: SplitOpenTarget, open: () => void) {
   else open();
 }
 
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
 export function useSplitTargets(): SplitTargetsSnapshot {
   return useSyncExternalStore(
-    subscribe,
+    listeners.subscribe,
     () => snapshot,
     () => EMPTY,
   );

@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 import {
   getSessionHandle,
@@ -29,7 +30,7 @@ type WatchAlertSender = (
 ) => void;
 
 const tabs = new Map<string, TabWatch>();
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 let version = 0;
 let timer: ReturnType<typeof setInterval> | null = null;
 let stopWatchingSessions: (() => void) | null = null;
@@ -37,7 +38,7 @@ let sendAlert: WatchAlertSender = () => {};
 
 function changed(): void {
   version++;
-  for (const listener of [...listeners]) listener();
+  listeners.emit();
 }
 
 function isAway(sessionId: string): boolean {
@@ -150,14 +151,9 @@ export function noteWatchInput(sessionId: string): void {
   for (const { tracker } of tab.rules.values()) tracker.noteInput(now);
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
 /** How many rules are on for a terminal, kept current. */
 export function useWatchCount(sessionId: string | undefined): number {
-  useSyncExternalStore(subscribe, () => version);
+  useSyncExternalStore(listeners.subscribe, () => version);
   return sessionId ? (tabs.get(sessionId)?.rules.size ?? 0) : 0;
 }
 

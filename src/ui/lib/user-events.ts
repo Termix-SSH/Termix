@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { coreFetch } from "./plugin-transport";
 
 /**
@@ -40,7 +41,7 @@ export function createUserEventsClient(deps: UserEventsDeps) {
   const retryMs = deps.retryMs ?? 5_000;
   const wanted = new Map<string, number>();
   const handlers = new Map<string, Set<Handler>>();
-  const statusListeners = new Set<(up: boolean) => void>();
+  const statusListeners = createListeners<[up: boolean]>();
   let controller: AbortController | null = null;
   let scheduled = false;
 
@@ -55,7 +56,7 @@ export function createUserEventsClient(deps: UserEventsDeps) {
   };
 
   const setStatus = (up: boolean) => {
-    for (const listener of statusListeners) listener(up);
+    statusListeners.emit(up);
   };
 
   const wait = (ms: number, signal: AbortSignal) =>
@@ -154,12 +155,7 @@ export function createUserEventsClient(deps: UserEventsDeps) {
     },
 
     /** Hears when the stream comes up or drops. */
-    onStatus(listener: (up: boolean) => void): () => void {
-      statusListeners.add(listener);
-      return () => {
-        statusListeners.delete(listener);
-      };
-    },
+    onStatus: statusListeners.subscribe,
 
     stop(): void {
       wanted.clear();

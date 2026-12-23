@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useMemo, useSyncExternalStore } from "react";
 import {
   getSessionHandle,
@@ -38,10 +39,10 @@ const IDLE: BroadcastState = { members: [], paused: false, atPrompt: [] };
 let state = IDLE;
 let stopWatchingSessions: (() => void) | null = null;
 const promptIds = new Set<string>();
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 function show(next: BroadcastState): void {
   state = next;
-  for (const listener of [...listeners]) listener();
+  listeners.emit();
 }
 
 function publish(next: Omit<BroadcastState, "atPrompt">): void {
@@ -51,17 +52,12 @@ function publish(next: Omit<BroadcastState, "atPrompt">): void {
   });
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
 export function getBroadcastState(): BroadcastState {
   return state;
 }
 
 export function useBroadcast(): BroadcastState {
-  return useSyncExternalStore(subscribe, getBroadcastState);
+  return useSyncExternalStore(listeners.subscribe, getBroadcastState);
 }
 
 /** The SSH terminals a group can reach, in every tab. */

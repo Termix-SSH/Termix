@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useEffect, useState } from "react";
 import { getUserInfo, getUserRoles } from "@/main-axios";
 import { usePluginApi } from "@/app-api";
@@ -24,11 +25,11 @@ interface State {
 
 let state: State = { defaults: null, roles: [], loaded: false };
 let loading: Promise<void> | null = null;
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 function publish(next: Partial<State>) {
   state = { ...state, ...next };
-  for (const listener of listeners) listener();
+  listeners.emit();
 }
 
 type Api = ReturnType<typeof usePluginApi>;
@@ -75,12 +76,8 @@ export function useInterfaceDefaults() {
   const api = usePluginApi();
   const [, setTick] = useState(0);
   useEffect(() => {
-    const listener = () => setTick((n) => n + 1);
-    listeners.add(listener);
     void load(api);
-    return () => {
-      listeners.delete(listener);
-    };
+    return listeners.subscribe(() => setTick((n) => n + 1));
   }, [api]);
   return {
     defaults: state.defaults,

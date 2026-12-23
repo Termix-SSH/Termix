@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useCallback, useEffect, useState } from "react";
 import type { TunnelConnection } from "../../../types/tunnels/types";
 import { getSavedTunnels, saveHostTunnels } from "./api";
@@ -11,12 +12,12 @@ interface SavedTunnelsState {
   save: (hostId: number, connections: TunnelConnection[]) => Promise<void>;
 }
 
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 let cache: Map<number, TunnelConnection[]> | null = null;
 
 function publish(next: Map<number, TunnelConnection[]>): void {
   cache = next;
-  for (const listener of listeners) listener();
+  listeners.emit();
 }
 
 async function refresh(): Promise<void> {
@@ -29,12 +30,8 @@ export function useSavedTunnels(): SavedTunnelsState {
   const [, setVersion] = useState(0);
 
   useEffect(() => {
-    const listener = () => setVersion((version) => version + 1);
-    listeners.add(listener);
     void refresh().catch(() => {});
-    return () => {
-      listeners.delete(listener);
-    };
+    return listeners.subscribe(() => setVersion((version) => version + 1));
   }, []);
 
   const save = useCallback(

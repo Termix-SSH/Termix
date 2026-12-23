@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useCallback, useSyncExternalStore } from "react";
 import type { DashboardHealth, HostMetricsApi } from "./host-metrics-api";
 
@@ -9,7 +10,7 @@ const REFRESH_MS = 60_000;
  */
 export function createHealthSummaryStore(api: HostMetricsApi) {
   let data = new Map<number, DashboardHealth>();
-  const listeners = new Set<() => void>();
+  const listeners = createListeners();
   let timer: ReturnType<typeof setInterval> | null = null;
   let loading: Promise<void> | null = null;
 
@@ -18,7 +19,7 @@ export function createHealthSummaryStore(api: HostMetricsApi) {
       .healthSummary()
       .then((rows) => {
         data = new Map(rows.map((row) => [row.hostId, row]));
-        for (const listener of listeners) listener();
+        listeners.emit();
       })
       .catch(() => {
         // Keep the last result; the next tick tries again.
@@ -36,7 +37,7 @@ export function createHealthSummaryStore(api: HostMetricsApi) {
 
   return {
     subscribe(listener: () => void): () => void {
-      listeners.add(listener);
+      const leave = listeners.subscribe(listener);
       if (!timer) {
         void refresh();
         timer = setInterval(() => {
@@ -45,8 +46,8 @@ export function createHealthSummaryStore(api: HostMetricsApi) {
         }, REFRESH_MS);
       }
       return () => {
-        listeners.delete(listener);
-        if (!listeners.size) stop();
+        leave();
+        if (!listeners.size()) stop();
       };
     },
     get(hostId: number): DashboardHealth | null {

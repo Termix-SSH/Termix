@@ -1,4 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
+import { createListeners } from "@/lib/listeners";
 import {
   useEffect,
   useId,
@@ -40,10 +41,10 @@ type Pending = { resolve: (ok: boolean) => void };
 let pending: Pending | null = null;
 let promise: Promise<boolean> | null = null;
 let mounted = 0;
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 function emit() {
-  for (const listener of listeners) listener();
+  listeners.emit();
 }
 
 /** True once the person proved a factor, false when they gave up. */
@@ -68,10 +69,7 @@ function settle(ok: boolean) {
 
 function usePending(): boolean {
   return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
+    listeners.subscribe,
     () => pending !== null,
     () => false,
   );

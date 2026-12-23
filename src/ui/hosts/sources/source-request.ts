@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 
 /** The list, a new source of a type, or one saved source. */
@@ -7,11 +8,11 @@ export type SourcesRequest =
   | { view: "edit"; sourceId: number };
 
 let current: SourcesRequest | null = null;
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 function publish(next: SourcesRequest | null) {
   current = next;
-  for (const listener of listeners) listener();
+  listeners.emit();
 }
 
 /**
@@ -27,11 +28,5 @@ export function clearSourcesRequest(): void {
 }
 
 export function useSourcesRequest(): SourcesRequest | null {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => current,
-  );
+  return useSyncExternalStore(listeners.subscribe, () => current);
 }

@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { isElectron } from "@/lib/electron";
 import { notifySyncChanged } from "@/lib/linked-server";
 import { getSyncStatus, type SyncStatus } from "./api";
@@ -14,11 +15,7 @@ const BUSY_MS = 2_000;
 let snapshot: SyncStatus | null = null;
 let timer: ReturnType<typeof setTimeout> | null = null;
 let lastSyncAt: string | null | undefined;
-const listeners = new Set<() => void>();
-
-function emit(): void {
-  for (const listener of listeners) listener();
-}
+const listeners = createListeners();
 
 function announce(): void {
   notifySyncChanged();
@@ -37,7 +34,7 @@ async function poll(): Promise<void> {
     if (snapshot && snapshot.linked !== next.linked) notifySyncChanged();
     lastSyncAt = syncedAt;
     snapshot = next;
-    emit();
+    listeners.emit();
   } catch {
     // The backend may still be starting; the next poll tries again.
   }
@@ -45,17 +42,17 @@ async function poll(): Promise<void> {
 }
 
 function schedule(delay?: number): void {
-  if (listeners.size === 0 || timer) return;
+  if (listeners.size() === 0 || timer) return;
   const busy = snapshot?.status === "syncing" || !!snapshot?.pending;
   timer = setTimeout(() => void poll(), delay ?? (busy ? BUSY_MS : IDLE_MS));
 }
 
 export function subscribeSyncStatus(listener: () => void): () => void {
-  listeners.add(listener);
-  if (isElectron() && listeners.size === 1 && !timer) void poll();
+  const leave = listeners.subscribe(listener);
+  if (isElectron() && listeners.size() === 1 && !timer) void poll();
   return () => {
-    listeners.delete(listener);
-    if (listeners.size === 0 && timer) {
+    leave();
+    if (listeners.size() === 0 && timer) {
       clearTimeout(timer);
       timer = null;
     }
@@ -73,7 +70,7 @@ export function setSyncStatus(next: SyncStatus): void {
     announce();
   }
   lastSyncAt = next.lastSyncAt ?? null;
-  emit();
+  listeners.emit();
   if (timer) clearTimeout(timer);
   timer = null;
   schedule(BUSY_MS);

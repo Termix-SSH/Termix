@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useCallback, useSyncExternalStore } from "react";
 import type { ServerMetrics } from "../../types/host-metrics/metrics";
 
@@ -7,18 +8,14 @@ interface HostStats {
 }
 
 let source: HostStats | null = null;
-const listeners = new Set<() => void>();
-const subscribe = (listener: () => void) => {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-};
+const listeners = createListeners();
 export function registerHostStats(store: HostStats) {
   source = store;
-  listeners.forEach((listener) => listener());
+  listeners.emit();
   return () => {
     if (source !== store) return;
     source = null;
-    listeners.forEach((listener) => listener());
+    listeners.emit();
   };
 }
 
@@ -27,7 +24,7 @@ export function cachedHostStats(id: number) {
 }
 
 export function useHostStats(id: number | null) {
-  const store = useSyncExternalStore(subscribe, () => source);
+  const store = useSyncExternalStore(listeners.subscribe, () => source);
   const watch = useCallback(
     (notify: () => void) => (store && id ? store.watch(id, notify) : () => {}),
     [store, id],

@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { lazyPart } from "@/lib/lazy-part";
 import { useEffect, useState, type ComponentType } from "react";
 import { CloudIcon, DownloadIcon, UploadIcon } from "@/components/icons";
@@ -29,10 +30,10 @@ export function activate(app: TermixApp): void {
   // Actions and the overlay both run in the plugin's background frame, so
   // the menu reaches the views through this.
   let current: View | null = null;
-  const listeners = new Set<(view: View | null) => void>();
+  const listeners = createListeners<[View | null]>();
   const show = (view: View | null) => {
     current = view;
-    for (const listener of listeners) listener(view);
+    listeners.emit(view);
     // The views open inside the All hosts tab, so bring it up.
     if (view) app.tabs.openSingletonTab("hosts");
   };
@@ -41,12 +42,7 @@ export function activate(app: TermixApp): void {
     const [view, setView] = useState<View | null>(current);
     const [hosts, setHosts] = useState<SSHHostWithStatus[]>([]);
 
-    useEffect(() => {
-      listeners.add(setView);
-      return () => {
-        listeners.delete(setView);
-      };
-    }, []);
+    useEffect(() => listeners.subscribe(setView), []);
 
     useEffect(() => {
       if (view?.type !== "export") return;

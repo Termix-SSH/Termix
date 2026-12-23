@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 import { invokeAction } from "@/app-api";
 
@@ -7,7 +8,7 @@ import { invokeAction } from "@/app-api";
  * read and change it without its own fetch.
  */
 let current: Record<string, boolean> = {};
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 export function setBarActions(next: Record<string, boolean>): void {
   const same =
@@ -15,17 +16,12 @@ export function setBarActions(next: Record<string, boolean>): void {
     Object.entries(next).every(([id, value]) => current[id] === value);
   if (same) return;
   current = next;
-  for (const listener of listeners) listener();
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
+  listeners.emit();
 }
 
 export function useBarActions(): Record<string, boolean> {
   return useSyncExternalStore(
-    subscribe,
+    listeners.subscribe,
     () => current,
     () => current,
   );
@@ -113,13 +109,13 @@ export function withHostRow(
 
 let hostRows: Record<string, HostRowPrefs> = {};
 let hostRowSaver: ((next: Record<string, HostRowPrefs>) => void) | null = null;
-const hostRowListeners = new Set<() => void>();
+const hostRowListeners = createListeners();
 
 /** The hosts panel mirrors the saved choices here. */
 export function setHostRows(next: Record<string, HostRowPrefs>): void {
   if (next === hostRows) return;
   hostRows = next;
-  for (const listener of hostRowListeners) listener();
+  hostRowListeners.emit();
 }
 
 /** The hosts panel hands in how to save the choices. */
@@ -144,15 +140,10 @@ export function changeHostRow(
   hostRowSaver(next);
 }
 
-function subscribeHostRows(listener: () => void): () => void {
-  hostRowListeners.add(listener);
-  return () => hostRowListeners.delete(listener);
-}
-
 /** One host's own choices. Only rows whose host changed re-render. */
 export function useHostRowPrefs(hostId: string): HostRowPrefs | undefined {
   return useSyncExternalStore(
-    subscribeHostRows,
+    hostRowListeners.subscribe,
     () => hostRows[hostId],
     () => hostRows[hostId],
   );

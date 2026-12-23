@@ -3,17 +3,19 @@
  * they register, since nothing was cached. The first-run screen reads this.
  */
 
+import { createListeners } from "@/lib/listeners";
+
 interface ColdBoot {
   total: number;
   done: number;
 }
 
 let snapshot: ColdBoot = { total: 0, done: 0 };
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 function set(next: ColdBoot): void {
   snapshot = next;
-  for (const listener of listeners) listener();
+  listeners.emit();
 }
 
 /** Counts a cold boot until its promise settles either way. */
@@ -27,10 +29,7 @@ export function getColdBoot(): ColdBoot {
   return snapshot;
 }
 
-export function subscribeColdBoot(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
+export const subscribeColdBoot = listeners.subscribe;
 
 /** Test seam. */
 export function resetColdBoot(): void {

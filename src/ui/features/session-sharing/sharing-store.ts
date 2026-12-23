@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 import { ShareAndroidIcon } from "@/components/icons";
 import i18n from "@/i18n/i18n";
@@ -42,7 +43,7 @@ const OFF: SharingState = {
 let state = OFF;
 let loading: Promise<void> | null = null;
 let stopWatching: (() => void) | null = null;
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 function set(next: Partial<SharingState>): void {
   state = { ...state, ...next };
@@ -53,7 +54,7 @@ function set(next: Partial<SharingState>): void {
     stopWatching?.();
     stopWatching = null;
   }
-  for (const listener of listeners) listener();
+  listeners.emit();
 }
 
 export function allowSharing(allowed: boolean): void {
@@ -84,13 +85,7 @@ export function loadSharing(): Promise<void> {
 }
 
 export function useSharing(): SharingState {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => state,
-  );
+  return useSyncExternalStore(listeners.subscribe, () => state);
 }
 
 export const closeShareDialog = () => set({ dialogFor: null });

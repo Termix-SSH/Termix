@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 import type { AlertItem } from "../../../types/alerts/types.js";
 import type { UserEventsClient } from "@/lib/user-events";
@@ -21,13 +22,13 @@ export function createAlertsStore(deps: AlertsStoreDeps) {
   let unread = 0;
   let version = 0;
   const seen = new Set<number>();
-  const listeners = new Set<() => void>();
-  const itemListeners = new Set<(item: AlertItem, isNew: boolean) => void>();
+  const listeners = createListeners();
+  const itemListeners = createListeners<[item: AlertItem, isNew: boolean]>();
   let controller: AbortController | null = null;
   let offs: Array<() => void> = [];
 
   const emit = () => {
-    for (const listener of listeners) listener();
+    listeners.emit();
   };
 
   const setUnread = (count: number) => {
@@ -41,7 +42,7 @@ export function createAlertsStore(deps: AlertsStoreDeps) {
     seen.add(item.id);
     version++;
     emit();
-    for (const listener of itemListeners) listener(item, isNew);
+    itemListeners.emit(item, isNew);
   };
 
   const wait = (ms: number, signal: AbortSignal) =>
@@ -98,20 +99,10 @@ export function createAlertsStore(deps: AlertsStoreDeps) {
       offs = [];
     },
 
-    subscribe(listener: () => void): () => void {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
+    subscribe: listeners.subscribe,
 
     /** Every alert that arrives while the app is open, and whether it is new. */
-    onItem(listener: (item: AlertItem, isNew: boolean) => void): () => void {
-      itemListeners.add(listener);
-      return () => {
-        itemListeners.delete(listener);
-      };
-    },
+    onItem: itemListeners.subscribe,
 
     unread: () => unread,
     /** Bumps whenever an alert arrives, so open lists know to reload. */

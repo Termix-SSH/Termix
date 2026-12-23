@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import { useSyncExternalStore } from "react";
 import type { Host } from "@/types/ui-types";
 
@@ -5,11 +6,11 @@ import type { Host } from "@/types/ui-types";
 export type ShareRequest = { host: Host } | { folder: string };
 
 let current: ShareRequest | null = null;
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 function publish(next: ShareRequest | null) {
   current = next;
-  for (const listener of listeners) listener();
+  listeners.emit();
 }
 
 /**
@@ -25,11 +26,5 @@ export function clearShareRequest(): void {
 }
 
 export function useShareRequest(): ShareRequest | null {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => current,
-  );
+  return useSyncExternalStore(listeners.subscribe, () => current);
 }

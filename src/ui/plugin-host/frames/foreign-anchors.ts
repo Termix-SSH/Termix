@@ -6,8 +6,10 @@
  * it would reload every part on it).
  */
 
+import { createListeners } from "@/lib/listeners";
+
 const anchors = new Map<HTMLIFrameElement, HTMLElement>();
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 let notifyQueued = false;
 
@@ -19,7 +21,7 @@ function changed(): void {
   notifyQueued = true;
   queueMicrotask(() => {
     notifyQueued = false;
-    for (const listener of listeners) listener();
+    listeners.emit();
   });
 }
 
@@ -49,7 +51,4 @@ export function shellScrollBoxOf(
   return box?.dataset.shellScroll !== undefined ? box : null;
 }
 
-export function subscribeForeignAnchors(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
+export const subscribeForeignAnchors = listeners.subscribe;

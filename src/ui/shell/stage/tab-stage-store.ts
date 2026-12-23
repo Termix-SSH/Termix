@@ -1,3 +1,4 @@
+import { createListeners } from "@/lib/listeners";
 import type { Tab } from "@/types/ui-types";
 
 import { kit } from "@/components/kit-looks";
@@ -32,14 +33,14 @@ export interface TabStageStore {
 export function createTabStageStore(): TabStageStore {
   const nodes = new Map<string, HTMLDivElement>();
   const paneEls = new Map<string, HTMLDivElement>();
-  const listeners = new Set<() => void>();
+  const listeners = createListeners();
   let normalView: HTMLDivElement | null = null;
   let version = 0;
   let order: string[] = [];
 
   const bump = () => {
     version += 1;
-    for (const listener of listeners) listener();
+    listeners.emit();
   };
 
   function getNode(tabId: string, ownBackground: boolean) {
@@ -159,12 +160,7 @@ export function createTabStageStore(): TabStageStore {
     normalView: () => normalView,
     setNormalView,
     place,
-    subscribe: (listener) => {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
+    subscribe: listeners.subscribe,
     version: () => version,
   };
 }
