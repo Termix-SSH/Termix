@@ -659,9 +659,10 @@ describe("data the plugins wrote", () => {
     server = await startFeature({
       manifest: homepageManifest,
       migrations: homepageMigrations,
+      coreServices: true,
       load: () => import("../../features/homepage/index.js"),
       before: (sqlite) => {
-        // The plugin ctx reads core's database for the feature's tables.
+        // Core's services read core's database for the feature's tables.
         vi.mocked(getDb).mockReturnValue(drizzle(sqlite) as never);
         asThePluginLeftIt(sqlite, "homepage", homepageMigrations);
         sqlite
