@@ -273,7 +273,6 @@ function CompanionLayout({
                 "relative shrink-0 flex-col",
                 open ? "flex" : "hidden",
                 !vertical && "w-side-list",
-                isMobile && "absolute inset-x-0 bottom-0 z-20",
               )}
               style={paneStyle}
             >

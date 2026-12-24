@@ -49,7 +49,7 @@ export function ForceHttps() {
   );
 }
 
-/** Settings > Security: audit log, sessions, keys and how the server talks. */
+/** Settings > Security: keys and how the server talks, then the long lists. */
 export default function SecurityPlace() {
   const { t } = useTranslation();
   const { isAdmin } = useSettings();
@@ -66,9 +66,6 @@ export default function SecurityPlace() {
   return (
     <PlaceBody>
       {isAdmin && userId && <WaitingChanges userId={userId} />}
-      {(isAdmin || has("admin.audit.view")) && <AuditLog />}
-      {isAdmin && <AuditForwarding />}
-      {(isAdmin || has("admin.sessions.manage")) && <Sessions />}
       {isAdmin && (
         <>
           {userId && <ServerApiKeys userId={userId} />}
@@ -104,6 +101,9 @@ export default function SecurityPlace() {
           <PlaceFields place="security" />
         </>
       )}
+      {(isAdmin || has("admin.sessions.manage")) && <Sessions />}
+      {(isAdmin || has("admin.audit.view")) && <AuditLog />}
+      {isAdmin && <AuditForwarding />}
     </PlaceBody>
   );
 }
