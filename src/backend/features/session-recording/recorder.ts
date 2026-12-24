@@ -139,6 +139,9 @@ export function createRecorder(deps: {
         setImmediate(() => void end());
         onCut(reason);
       },
+    }).catch((error) => {
+      log.error("Could not start a session recording", error.cause ?? error);
+      throw error;
     });
     try {
       id = await repository.create({

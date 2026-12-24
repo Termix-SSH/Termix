@@ -14,8 +14,11 @@ export type CutShort =
   | "lost";
 
 export class RecordingError extends Error {
-  constructor(readonly reason: CutShort) {
-    super(`Recording stopped: ${reason}`);
+  constructor(
+    readonly reason: CutShort,
+    cause?: unknown,
+  ) {
+    super(`Recording stopped: ${reason}`, { cause });
   }
 }
 
@@ -111,7 +114,7 @@ export class RecordingFile {
         await file.close().catch(() => {});
         await fs.unlink(options.path).catch(() => {});
       }
-      throw new RecordingError(failureReason(error));
+      throw new RecordingError(failureReason(error), error);
     }
     return new RecordingFile(
       file,
