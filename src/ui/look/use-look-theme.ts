@@ -30,8 +30,7 @@ export function useLookTheme(): void {
     const next = resolveThemeId(look.response, readLocalTheme());
     if (next === theme) return;
     setTheme(next, !!look.response?.themeId);
-    // Only when the look itself changes, not on every theme switch.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the look changes, not on every theme switch
   }, [look]);
 }
 

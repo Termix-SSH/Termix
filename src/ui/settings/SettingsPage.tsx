@@ -152,8 +152,7 @@ export function SettingsPage(props: SettingsPageProps) {
             pluginPages.map((entry) => entry.id),
           )
         : [],
-    // Pin order does not affect the settings in search.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- pin order does not affect the settings search
     [query, viewer, plugins],
   );
   const hits = query.trim() ? searchSettings(items, query, t) : [];

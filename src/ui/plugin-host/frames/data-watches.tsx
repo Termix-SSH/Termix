@@ -131,8 +131,7 @@ function WatchRunner({ watch }: { watch: DataWatch }) {
     sent.current = json;
     watch.last = shown;
     watch.send(shown);
-    // shown is read through json.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- shown is read through json
   }, [json, watch]);
   return <>{reporters}</>;
 }

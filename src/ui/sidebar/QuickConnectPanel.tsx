@@ -204,7 +204,7 @@ export function QuickConnectPanel({
   // kept, where a new object every render would be asked again forever.
   const previewHost = useMemo(
     buildHost,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one host object per set of inputs
     [
       host,
       port,

@@ -318,8 +318,7 @@ ${src}`;
     });
     connection.current = next;
     return keepAlive(element, sig, next, controlRef, connection);
-    // controlRef is read once per frame.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- controlRef is read once per frame
   }, [pluginId, frameKey, src]);
 
   // The layer for other plugins' parts sits next to the frame from the
@@ -387,8 +386,7 @@ ${src}`;
     if (known && fit !== "fill" && fit !== "overlay") {
       eventRef.current?.("size", known);
     }
-    // Once per view.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per view
   }, [pluginId, frameKey]);
 
   // No background frame here: a call into the plugin's code starts it.

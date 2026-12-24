@@ -231,7 +231,7 @@ export function useHostForm({
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loads again only for another host or defaults level
   }, [host?.id, defaultsTarget?.level, defaultsTarget?.folderId]);
 
   // The list this host came from can be old, so read it once more.
@@ -293,7 +293,7 @@ export function useHostForm({
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- placement covers the folder and parent
   }, [placement]);
 
   const isAvailable = (fullKey: string) => {

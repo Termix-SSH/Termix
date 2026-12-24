@@ -232,7 +232,7 @@ export function SourceForm({
     return () => {
       reads.current = -1;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on opening, later changes read for themselves
   }, []);
 
   const change = (field: SourceField, value: unknown) => {

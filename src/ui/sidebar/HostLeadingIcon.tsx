@@ -53,7 +53,7 @@ export function HostLeadingIcon({
           },
         ]),
       ),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one reporter per item id
     [items.map((item) => item.id).join("\n")],
   );
   const winner = items

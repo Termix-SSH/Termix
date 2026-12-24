@@ -65,8 +65,7 @@ export default function LayoutPlace() {
       out.push({ value: id, label: t(action.titleKey) });
     }
     return out;
-    // Host actions change when plugins load, and so do the tab types.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- host actions change when plugins load, and so do tab types
   }, [t, tabTypes]);
 
   const layoutSwitch = (

@@ -150,8 +150,7 @@ export function ServerStatusProvider({
       refreshStatuses,
       getStatus,
     }),
-    // version refreshes the statuses/initialLoadComplete snapshots
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- version refreshes the snapshots
     [version, refreshStatuses, getStatus],
   );
 

@@ -78,7 +78,8 @@ export function HostDefaultsPage({ tab }: TabProps) {
     return () => {
       cancelled = true;
     };
-  }, [row?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only another row loads again
+  }, [row?.key]);
 
   if (!row || !target) return <LoadingState />;
   return (

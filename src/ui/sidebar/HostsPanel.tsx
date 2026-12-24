@@ -257,8 +257,7 @@ export function HostsPanel({
   const { statuses, getStatus } = useServerStatus();
   const liveHostTree = useMemo(
     () => (hostTree ? withLiveStatus(hostTree, getStatus) : undefined),
-    // statuses changes identity whenever a host's status changes
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- statuses changes when a host status changes
     [hostTree, statuses, getStatus],
   );
   const hostSwitchPlugins = usePluginHostSections().filter(
@@ -331,8 +330,7 @@ export function HostsPanel({
             authOf,
           )
         : undefined,
-    // hostSwitches and authOf are new on every render; their sources are not.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- hostSwitches and authOf are new each render, their sources are listed
     [
       liveHostTree,
       sortKey,
@@ -365,8 +363,8 @@ export function HostsPanel({
     );
     // A flat list sorts as one, not folder by folder.
     return nodes.map((node) => sortHostTree(node, sortKey, pinnedFirst));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shownTree, smartFolders, usage, hostProtocols]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- shownTree already changes with switches and sign in kinds
+  }, [shownTree, smartFolders, usage, hostProtocols, sortKey, pinnedFirst]);
 
   const confirm = useConfirm();
   const [smartEdit, setSmartEdit] = useState<{

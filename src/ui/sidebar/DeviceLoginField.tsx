@@ -33,7 +33,7 @@ export function useDeviceLogin(
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load is new each render, key covers it
   }, [enabled, key]);
 
   return {

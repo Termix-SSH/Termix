@@ -503,8 +503,7 @@ function ToolSettings({
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (open && open === initialGroup) ref.current?.scrollIntoView();
-    // Only the group opened by the caller scrolls into view.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the group the caller opened scrolls into view
   }, []);
   const shown = groups.filter((group) => render(group) !== null);
   if (shown.length === 0) return null;
