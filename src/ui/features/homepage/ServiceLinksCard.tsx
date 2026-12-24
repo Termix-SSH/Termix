@@ -1,5 +1,6 @@
 import { runVisibleInterval } from "@/lib/visible-interval";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import {
   usePluginApi,
   useTranslation,
@@ -160,7 +161,12 @@ export function ServiceLinksCard({ isVisible }: DashboardCardProps) {
       confirmLabel: t("common.delete"),
     });
     if (!ok) return;
-    await api.delete(`/service-links/${link.id}`);
+    try {
+      await api.delete(`/service-links/${link.id}`);
+    } catch {
+      toast.error(t("dashboardTab.serviceLinksDeleteFailed"));
+      return;
+    }
     setLinks((prev) => prev.filter((entry) => entry.id !== link.id));
   };
 

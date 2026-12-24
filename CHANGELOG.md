@@ -467,6 +467,7 @@
 - Host metrics works on Windows servers that have the tools of Git or Cygwin on their path
 - The file list of a remote desktop, the Docker logs and the alert list no longer show an older answer that came in late
 - Session length and password length stay empty when they could not be loaded, instead of showing a default as if it was saved
+- Cancel on the Windows login prompt of a remote desktop ends the session, instead of saying it is connecting forever
 - Host stats go on by themselves after the computer slept with their tab open, instead of showing the last numbers
 - Closing a host stats tab while it still connects no longer leaves it asking the server for numbers
 - Cancel on the code or passphrase question of host stats closes the tab

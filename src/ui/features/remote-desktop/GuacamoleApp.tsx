@@ -665,6 +665,9 @@ const GuacamoleAppInner = React.forwardRef<
   reconnectRef.current = () => handleReconnect();
 
   const disconnectSession = useCallback(() => {
+    // Also drops a connect that is still under way or waiting to try again.
+    tokenRunRef.current++;
+    tokenRetryRef.current.reset();
     displayRef.current?.disconnect();
     setIsDisplayReady(false);
     setEnded(true);
@@ -724,7 +727,10 @@ const GuacamoleAppInner = React.forwardRef<
             setPromptedCredentials(login);
             setPromptOpen(false);
           }}
-          onCancel={() => setPromptOpen(false)}
+          onCancel={() => {
+            setPromptOpen(false);
+            setEnded(true);
+          }}
         />
       </Pane>
     );

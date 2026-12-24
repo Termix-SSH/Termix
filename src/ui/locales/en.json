@@ -9548,6 +9548,7 @@
         "serviceLinksUrlPlaceholder": "http://192.168.1.10:8080",
         "serviceLinksInvalidUrl": "Enter a valid web address",
         "serviceLinksAddFailed": "Failed to add service link",
+        "serviceLinksDeleteFailed": "Could not delete the link",
         "serviceLinksDeleteConfirm": "Delete the link {{name}}?",
         "serviceLinksAddLink": "Add link",
         "serviceLinksCheck": {
