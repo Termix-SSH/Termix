@@ -1,7 +1,7 @@
 import { isLoginProtocol } from "../lib/file-protocol";
 import { asksForFactor } from "@/auth/step-up";
 import { resolveConnectionOrigin } from "@/lib/connection-origin";
-import { createFrontendLogger } from "@/lib/frontend-logger";
+import { fileLogger } from "@/lib/frontend-logger";
 import axios from "axios";
 import { fileProtocol } from "../host-settings";
 import type { FileItem, SSHHost } from "../host-types";
@@ -29,8 +29,6 @@ import {
   setSessionProtocol,
 } from "./client";
 import { withUploadSlot } from "./resumable-upload";
-
-const fileLogger = createFrontendLogger("FILE");
 
 type ApiConnectionLog = {
   type: "info" | "success" | "warning" | "error";

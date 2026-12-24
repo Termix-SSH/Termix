@@ -230,13 +230,7 @@ function createApiInstance(
         operation: "request_success",
       };
       if (isDevMode) {
-        logger.requestSuccess(
-          context.method!,
-          context.url!,
-          response.status,
-          responseTime,
-          context,
-        );
+        logger.requestSuccess(response.status, responseTime, context);
       }
       if (responseTime > 3000 && !config.__longPoll) {
         logger.warn(`🐌 Slow request: ${responseTime}ms`, context);
@@ -259,26 +253,17 @@ function createApiInstance(
           ? Math.round(performance.now() - startTime)
           : undefined;
         const message = data?.error || error.message || "Unknown error";
-        const { method, url, requestId } = requestContext(error.config);
         const context: LogContext = {
-          requestId,
+          ...requestContext(error.config),
           status,
           responseTime,
           errorCode: data?.code || error.code,
           errorMessage: message,
           operation: "request_error",
         };
-        if (status === 401) logger.authError(method, url, context);
-        else if (!status) logger.networkError(method, url, message, context);
-        else
-          logger.requestError(
-            method,
-            url,
-            status,
-            message,
-            responseTime,
-            context,
-          );
+        if (status === 401) logger.authError(context);
+        else if (!status) logger.networkError(message, context);
+        else logger.requestError(status, message, responseTime, context);
       }
 
       if (status === 401) {
