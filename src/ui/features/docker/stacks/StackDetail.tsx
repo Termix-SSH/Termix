@@ -555,7 +555,7 @@ export function StackDetail({
           <Pane
             as="footer"
             edge="top"
-            className="flex h-action-row shrink-0 items-center justify-end gap-2 px-3"
+            className="flex h-action-row shrink-0 items-center justify-end gap-2 px-3 pointer-coarse:h-auto pointer-coarse:min-h-action-row pointer-coarse:py-1"
           >
             {dirty && (
               <span className="mr-auto text-small text-fg-dim">

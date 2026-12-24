@@ -155,7 +155,7 @@ export function GitView({
         }
       >
         <span
-          className="truncate font-mono text-small text-fg-dim"
+          className="min-w-0 flex-1 truncate font-mono text-small text-fg-dim"
           title={git.url}
         >
           {git.url} | {git.branch} | {git.commit.slice(0, 7)}
@@ -239,7 +239,7 @@ export function GitView({
         <Pane
           as="footer"
           edge="top"
-          className="flex h-action-row shrink-0 items-center justify-end gap-2 px-3"
+          className="flex h-action-row shrink-0 items-center justify-end gap-2 px-3 pointer-coarse:h-auto pointer-coarse:min-h-action-row pointer-coarse:py-1"
         >
           {hasEdits && (
             <Button

@@ -8,7 +8,7 @@ import { ListDetailLayout } from "@/components/layouts/layouts";
 import { List, ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
 import { ActionRow, Pane } from "@/components/pane";
-import { SubPage } from "@/components/sub-page";
+import { SubPage, useBrowserBack } from "@/components/sub-page";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getErrorMessage } from "@/lib/error-message";
@@ -126,13 +126,18 @@ export function HistoryView({
     }
   };
 
+  // On a phone an open version covers the list, so Back closes it first.
+  const phoneDetail = isMobile && selected !== null;
+  const closeVersion = () => setSelected(null);
+  useBrowserBack(phoneDetail, closeVersion);
+
   const same = !!version && version.content === version.current;
   const created = history?.versions.find((item) => item.id === selected);
   const when = created ? new Date(created.createdAt).toLocaleString() : "";
 
   return (
     <SubPage
-      onBack={onBack}
+      onBack={phoneDetail ? closeVersion : onBack}
       title={t("docker.stacks.history.title", { name })}
       scroll={false}
     >
@@ -144,7 +149,6 @@ export function HistoryView({
         <ListDetailLayout
           widerList
           showDetail={selected !== null}
-          onBack={() => setSelected(null)}
           list={
             <List label={t("docker.stacks.history.versions")} fill>
               {history.versions.map((item) => (
@@ -190,7 +194,7 @@ export function HistoryView({
                     )
                   }
                 >
-                  <span className="truncate text-small text-fg-dim">
+                  <span className="min-w-0 flex-1 truncate text-small text-fg-dim">
                     {when} |{" "}
                     {same
                       ? t("docker.stacks.history.same")
