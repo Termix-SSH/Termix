@@ -328,6 +328,7 @@ export function HostShareModal({
               {t("hosts.sharing.permissionLevelLabel")}
             </span>
             <Select
+              aria-label={t("hosts.sharing.permissionLevelLabel")}
               value={permissionLevel}
               onChange={(e) =>
                 setPermissionLevel(e.target.value as SharePermissionLevel)
@@ -347,6 +348,7 @@ export function HostShareModal({
               {t("hosts.sharing.expiryLabel")}
             </span>
             <Select
+              aria-label={t("hosts.sharing.expiryLabel")}
               value={expiryPreset}
               onValueChange={(next) =>
                 setExpiryPreset(next as typeof expiryPreset)

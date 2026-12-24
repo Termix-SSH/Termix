@@ -407,6 +407,7 @@ export function DiagnosticsView({
                   </p>
                 )}
                 <pre
+                  tabIndex={0}
                   translate="no"
                   className={`max-h-[50vh] overflow-auto p-3 font-mono text-small whitespace-pre-wrap break-all thin-scrollbar ${kit.hoverFill} ${kit.lineBox}`}
                 >

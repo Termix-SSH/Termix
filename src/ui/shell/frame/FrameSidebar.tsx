@@ -1,4 +1,4 @@
-import { useEndSide } from "@/i18n/direction";
+import { inlineSign, useEndSide } from "@/i18n/direction";
 import {
   useDeferredValue,
   useEffect,
@@ -24,6 +24,11 @@ import { HostsPanel } from "@/sidebar/HostsPanel";
 import { useHostPolicy } from "@/hosts/use-host-policy";
 import { rem, remScale } from "@/lib/rem";
 import { useShellController } from "@/shell/controller/shell-context";
+import {
+  clampWidth,
+  DOCK_MAX_WIDTH,
+  DOCK_MIN_WIDTH,
+} from "../controller/use-regions";
 import type { LayoutSettings } from "../layout/layout-settings";
 import { setLayout } from "../layout/use-layout";
 import { usePagePins, usePages } from "./pages";
@@ -365,10 +370,22 @@ export function FrameSidebar({
             role="separator"
             aria-label={t("frame.resizeSidebar")}
             aria-orientation="vertical"
+            aria-valuenow={left.width}
+            aria-valuemin={DOCK_MIN_WIDTH}
+            aria-valuemax={DOCK_MAX_WIDTH}
+            tabIndex={0}
+            onKeyDown={(event) => {
+              const step = { ArrowLeft: -10, ArrowRight: 10 }[event.key];
+              if (!step) return;
+              event.preventDefault();
+              // `right` is the end side, which is the left edge in RTL.
+              const grow = (right ? -step : step) * inlineSign();
+              left.setWidth(clampWidth(left.width + grow));
+            }}
             onMouseDown={left.startResize}
             onDoubleClick={left.resetWidth}
             className={
-              "absolute inset-y-0 w-1 cursor-col-resize " +
+              "absolute inset-y-0 w-1 cursor-col-resize focus-visible:bg-focus " +
               (right ? "inset-s-0" : "inset-e-0")
             }
           />

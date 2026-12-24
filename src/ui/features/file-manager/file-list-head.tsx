@@ -50,6 +50,14 @@ export function FileListHeadRow({
     ) : (
       <TriangleDownIcon className="size-icon shrink-0" />
     ));
+  const sorted = (field?: SortField) =>
+    !field
+      ? undefined
+      : sortBy !== field
+        ? ("none" as const)
+        : sortOrder === "asc"
+          ? ("ascending" as const)
+          : ("descending" as const);
   const sortProps = (field?: SortField) =>
     field
       ? {
@@ -62,6 +70,8 @@ export function FileListHeadRow({
 
   return (
     <tr
+      role="row"
+      aria-rowindex={1}
       className="grid h-table-head items-center gap-2 px-3 text-small text-fg-dim"
       style={{ gridTemplateColumns: columns.gridTemplateColumns }}
       title={t("fileManager.columnsHint")}
@@ -71,7 +81,12 @@ export function FileListHeadRow({
         onColumnMenu(e.clientX, e.clientY);
       }}
     >
-      <th scope="col" className="min-w-0 text-start">
+      <th
+        scope="col"
+        role="columnheader"
+        aria-sort={sorted("name")}
+        className="min-w-0 text-start"
+      >
         <button
           type="button"
           className="flex min-w-0 cursor-pointer items-center gap-1 hover:text-fg"
@@ -82,16 +97,25 @@ export function FileListHeadRow({
         </button>
       </th>
       {COLUMNS.filter((col) => columns.isVisible(col.key)).map((col) => (
-        <th key={col.key} scope="col" className="relative min-w-0">
+        <th
+          key={col.key}
+          scope="col"
+          role="columnheader"
+          aria-sort={sorted(col.sort)}
+          className="relative min-w-0"
+        >
+          <ColumnResizeHandle
+            {...columns.getHandleProps(col.key)}
+            label={t(col.label)}
+          />
           <div
             className={cn(
-              "relative flex min-w-0 items-center gap-1",
+              "flex min-w-0 items-center gap-1",
               col.end && "justify-end",
               col.sort && "cursor-pointer hover:text-fg",
             )}
             {...sortProps(col.sort)}
           >
-            <ColumnResizeHandle {...columns.getHandleProps(col.key)} />
             <span className="truncate">{t(col.label)}</span>
             {col.sort && arrow(col.sort)}
           </div>

@@ -170,6 +170,7 @@ export function RunsView({
               </span>
             </ActionRow>
             <pre
+              tabIndex={0}
               translate="no"
               className="min-h-0 flex-1 overflow-auto whitespace-pre-wrap break-all px-3 pb-3 font-mono text-small text-fg"
             >

@@ -379,7 +379,10 @@ export function Table<T>({
     const content = column?.cell(row);
     return typeof content === "string" || typeof content === "number"
       ? String(content)
-      : column?.title?.(row);
+      : (column?.title?.(row) ??
+          (column?.sortValue
+            ? String(column.sortValue(row) ?? "")
+            : undefined));
   };
 
   const widthOf = (column: TableColumn<T>, index: number) =>

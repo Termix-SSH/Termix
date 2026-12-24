@@ -9,11 +9,11 @@ import type { ShellRegions } from "./types";
 import { TOKENS_BY_NAME } from "@/theme/tokens";
 import { getLayout } from "../layout/use-layout";
 
-const MIN_WIDTH = 160;
-const MAX_WIDTH = 480;
+export const DOCK_MIN_WIDTH = 160;
+export const DOCK_MAX_WIDTH = 480;
 
-function clampWidth(width: number): number {
-  return Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, width));
+export function clampWidth(width: number): number {
+  return Math.max(DOCK_MIN_WIDTH, Math.min(DOCK_MAX_WIDTH, width));
 }
 
 /** A saved width, clamped, or the default when it is missing or garbled. */

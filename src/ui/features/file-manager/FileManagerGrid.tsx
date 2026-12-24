@@ -11,8 +11,14 @@ import {
   GitCompareIcon,
   UploadIcon,
 } from "@/components/icons";
-import React from "react";
+import React, { useId } from "react";
 import { createPortal } from "react-dom";
+import {
+  ACTIVE_RING,
+  gridRowIds,
+  keyboardMenuPoint,
+  useFocusBack,
+} from "./grid-active";
 import { FileListHeadRow } from "./file-list-head.tsx";
 import { ColumnVisibilityMenu } from "./components/ColumnVisibilityMenu.tsx";
 import {
@@ -35,7 +41,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
   const rename = useGridRename(props, layout);
   const drag = useGridDrag(props, layout);
   const selection = useGridSelection(props, layout);
-  useGridKeyboard(props, layout);
+  const activePath = useGridKeyboard(props, layout);
   const {
     files,
     footerStatus,
@@ -133,14 +139,29 @@ export function FileManagerGrid(props: FileManagerGridProps) {
       }
     : null;
 
+  const cellId = useId();
+  const rowIds = gridRowIds(cellId, viewMode === "list" ? 1 : gridCols);
+  const activeIndex = activePath
+    ? files.findIndex((file) => file.path === activePath)
+    : -1;
+  const shown = (
+    viewMode === "list" ? listVirtualizer : gridVirtualizer
+  ).getVirtualItems();
+  const activeShown =
+    activeIndex >= 0 &&
+    shown.some((item) => item.index === rowIds.row(activeIndex));
+  useFocusBack(gridRef, !!editingFile || !!createIntent);
+
   const parentListRow =
     parentEntry && parentEntryHandlers ? (
-      <div
+      <button
+        type="button"
         data-parent-entry
         title={t("fileManager.goToParentFolder")}
+        aria-label={t("fileManager.goToParentFolder")}
         style={{ gridTemplateColumns: listColumns.gridTemplateColumns }}
         className={cn(
-          `grid h-row gap-2 px-3 items-center cursor-pointer select-none text-normal ${kit.hover}`,
+          `grid h-row w-full gap-2 px-3 items-center text-start cursor-pointer select-none text-normal ${kit.hover}`,
           isParentTarget && `${kit.selected} ${kit.dropBox} ${kit.pickedColor}`,
         )}
         {...parentEntryHandlers}
@@ -151,14 +172,16 @@ export function FileManagerGrid(props: FileManagerGridProps) {
           </div>
           <span className="font-strong text-fg-dim">..</span>
         </div>
-      </div>
+      </button>
     ) : null;
 
   const parentGridStrip =
     parentEntry && parentEntryHandlers ? (
-      <div
+      <button
+        type="button"
         data-parent-entry
         title={t("fileManager.goToParentFolder")}
+        aria-label={t("fileManager.goToParentFolder")}
         className={cn(
           `flex items-center gap-2 rounded-control cursor-pointer select-none text-small ${kit.hover}`,
           compact ? "-mx-2 -mt-2 px-2 py-1" : "-mx-3 -mt-3 px-3 py-1",
@@ -168,7 +191,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
       >
         <ArrowUpLeftIcon className="size-icon text-fg-dim pointer-events-none" />
         <span className="font-strong text-fg-dim pointer-events-none">..</span>
-      </div>
+      </button>
     ) : null;
 
   const counts = (
@@ -210,7 +233,24 @@ export function FileManagerGrid(props: FileManagerGridProps) {
           onDragOver={handleDragOver}
           onDrop={handleDrop}
           onWheel={handleWheel}
-          onContextMenu={(e) => onContextMenu?.(e)}
+          onContextMenu={(e) => {
+            const at =
+              activeShown && keyboardMenuPoint(e, rowIds.cell(activeIndex));
+            if (at) onContextMenu?.(at, files[activeIndex]);
+            else onContextMenu?.(e);
+          }}
+          role={files.length ? "grid" : "group"}
+          aria-label={t("nav.files")}
+          {...(files.length > 0 && {
+            "aria-multiselectable": true,
+            "aria-rowcount":
+              viewMode === "list"
+                ? files.length + 1
+                : Math.ceil(files.length / gridCols),
+            "aria-activedescendant": activeShown
+              ? rowIds.cell(activeIndex)
+              : undefined,
+          })}
           onFocus={(e) => {
             if (
               e.target === e.currentTarget &&
@@ -258,9 +298,16 @@ export function FileManagerGrid(props: FileManagerGridProps) {
             </div>
           ) : viewMode === "grid" ? (
             <div className={cn("flex flex-col", compact ? "gap-2" : "gap-3")}>
-              {parentGridStrip}
+              {parentGridStrip && (
+                <div role="row">
+                  <div role="gridcell" className="grid">
+                    {parentGridStrip}
+                  </div>
+                </div>
+              )}
               {createIntent && (
                 <div
+                  role={files.length ? "row" : undefined}
                   className={cn("grid", compact ? "gap-2" : "gap-3")}
                   style={{
                     gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))`,
@@ -291,17 +338,22 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                       }}
                     >
                       <div
+                        role="row"
+                        aria-rowindex={vRow.index + 1}
                         className={cn("grid", compact ? "gap-2" : "gap-3")}
                         style={{
                           gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))`,
                           gridAutoRows: GRID_ROW_H - GRID_GAP,
                         }}
                       >
-                        {rowFiles.map((file) => {
+                        {rowFiles.map((file, column) => {
                           const isSelected = selectedPaths.has(file.path);
                           return (
                             <div
                               key={file.path}
+                              id={rowIds.cell(start + column)}
+                              role="gridcell"
+                              aria-selected={isSelected}
                               data-file-path={file.path}
                               // A row being renamed can't drag, so the mouse selects text.
                               draggable={editingFile?.path !== file.path}
@@ -310,6 +362,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                                 compact ? "p-1" : "p-2",
                                 isSelected &&
                                   `${kit.selected} ${kit.pickedColor} ${kit.hoverSelected}`,
+                                file.path === activePath && ACTIVE_RING,
                                 dragState.target?.path === file.path &&
                                   `${kit.selected} ${kit.dropBox} ${kit.pickedColor}`,
                                 dragPaths.has(file.path) && "opacity-50",
@@ -345,6 +398,11 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                                   compact ? "mb-1" : "mb-2",
                                 )}
                               >
+                                {file.type === "directory" && (
+                                  <span className="sr-only">
+                                    {t("common.folder")}
+                                  </span>
+                                )}
                                 {getFileIcon(file, viewMode, compact)}
                               </div>
                               <div className="w-full flex flex-col items-center pointer-events-none">
@@ -352,6 +410,9 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                                   <input
                                     ref={editInputRef}
                                     type="text"
+                                    aria-label={t("fileManager.newNameFor", {
+                                      name: file.name,
+                                    })}
                                     value={editingName}
                                     onChange={(e) =>
                                       setEditingName(e.target.value)
@@ -416,10 +477,14 @@ export function FileManagerGrid(props: FileManagerGridProps) {
             <>
               <table
                 className="block w-full"
-                aria-label={t("nav.files")}
-                aria-rowcount={files.length + 1}
+                // The scroll box around it is the grid, as it holds the focus.
+                role={files.length ? "presentation" : undefined}
+                aria-label={files.length ? undefined : t("nav.files")}
               >
-                <thead className={`block sticky top-0 z-10 ${kit.content}`}>
+                <thead
+                  role="rowgroup"
+                  className={`block sticky top-0 z-10 ${kit.content}`}
+                >
                   <FileListHeadRow
                     t={t}
                     columns={listColumns}
@@ -431,15 +496,17 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                     }
                   />
                 </thead>
-                <tbody className="block">
+                <tbody role="rowgroup" className="block">
                   {parentListRow && (
-                    <tr className="block">
-                      <td className="block">{parentListRow}</td>
+                    <tr role="row" className="block">
+                      <td role="gridcell" className="block">
+                        {parentListRow}
+                      </td>
                     </tr>
                   )}
                   {createIntent && (
-                    <tr className="block">
-                      <td className="block">
+                    <tr role="row" className="block">
+                      <td role="gridcell" className="block">
                         <CreateIntentListItem
                           intent={createIntent}
                           onConfirm={onConfirmCreate}
@@ -465,6 +532,9 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                     return (
                       <tr
                         key={vItem.key}
+                        id={rowIds.cell(vItem.index)}
+                        role="row"
+                        aria-rowindex={vItem.index + 2}
                         data-index={vItem.index}
                         aria-selected={isSelected}
                         data-file-path={file.path}
@@ -477,6 +547,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                         className={cn(
                           "grid h-row gap-2 px-3 items-center cursor-pointer select-none text-normal",
                           isSelected ? kit.selected : kit.hover,
+                          file.path === activePath && ACTIVE_RING,
                           dragState.target?.path === file.path && kit.selected,
                           (dragPaths.has(file.path) ||
                             deletingPaths?.has(file.path)) &&
@@ -504,6 +575,7 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                         onDragEnd={handleFileDragEnd}
                       >
                         <td
+                          role="gridcell"
                           className={cn(
                             "flex items-center overflow-hidden pointer-events-none",
                             compact ? "gap-2" : "gap-3",
@@ -511,12 +583,20 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                           )}
                         >
                           <div className="shrink-0">
+                            {file.type === "directory" && (
+                              <span className="sr-only">
+                                {t("common.folder")}
+                              </span>
+                            )}
                             {getFileIcon(file, viewMode, compact)}
                           </div>
                           {isEditing ? (
                             <input
                               ref={editInputRef}
                               type="text"
+                              aria-label={t("fileManager.newNameFor", {
+                                name: file.name,
+                              })}
                               value={editingName}
                               onChange={(e) => setEditingName(e.target.value)}
                               onKeyDown={handleEditKeyDown}
@@ -560,13 +640,19 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                         </td>
 
                         {!isEditing && listColumns.isVisible("modified") && (
-                          <td className="text-small text-fg-dim pointer-events-none truncate">
+                          <td
+                            role="gridcell"
+                            className="text-small text-fg-dim pointer-events-none truncate"
+                          >
                             {file.modified || "-"}
                           </td>
                         )}
 
                         {!isEditing && listColumns.isVisible("owner") && (
-                          <td className="text-small text-fg-dim truncate pointer-events-none">
+                          <td
+                            role="gridcell"
+                            className="text-small text-fg-dim truncate pointer-events-none"
+                          >
                             {file.owner
                               ? `${file.owner}${file.group ? `:${file.group}` : ""}`
                               : "-"}
@@ -574,7 +660,10 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                         )}
 
                         {!isEditing && listColumns.isVisible("size") && (
-                          <td className="text-small text-end text-fg-dim tabular-nums pointer-events-none truncate">
+                          <td
+                            role="gridcell"
+                            className="text-small text-end text-fg-dim tabular-nums pointer-events-none truncate"
+                          >
                             {file.type === "file" &&
                             file.size !== undefined &&
                             file.size !== null ? (
@@ -588,7 +677,10 @@ export function FileManagerGrid(props: FileManagerGridProps) {
                         )}
 
                         {!isEditing && listColumns.isVisible("permissions") && (
-                          <td className="text-small text-end font-mono text-fg-dim pointer-events-none truncate">
+                          <td
+                            role="gridcell"
+                            className="text-small text-end font-mono text-fg-dim pointer-events-none truncate"
+                          >
                             {file.permissions || "-"}
                           </td>
                         )}

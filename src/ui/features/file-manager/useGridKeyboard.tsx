@@ -1,8 +1,10 @@
 import { inlineSign } from "@/i18n/direction";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FileManagerGridProps } from "./file-grid-parts";
+import { pageSteps } from "./grid-active";
 import { shortcutKey } from "./lib/shortcut-key";
 import type { useGridLayout } from "./useGridLayout";
+/** Handles the keys and answers which selected file is the current one. */
 export function useGridKeyboard(
   props: FileManagerGridProps,
   layout: ReturnType<typeof useGridLayout>,
@@ -10,6 +12,7 @@ export function useGridKeyboard(
   const { gridRef, gridCols, gridVirtualizer, listVirtualizer } = layout;
   const jump = useRef({ text: "", time: 0 });
   const range = useRef({ anchor: "", cursor: "" });
+  const [cursor, setCursor] = useState("");
   const {
     files,
     selectedFiles,
@@ -28,6 +31,7 @@ export function useGridKeyboard(
     hasClipboard,
     onNewFile,
     onNewFolder,
+    onNavigateUp,
   } = props;
 
   useEffect(() => {
@@ -55,10 +59,22 @@ export function useGridKeyboard(
         event.isComposing ||
         grid.closest('[data-split-focused="false"]') ||
         activeElement?.closest(
-          '[role="menu"],[role="dialog"],button,[role="button"]',
+          '[role="menu"],[role="dialog"],button,[role="button"],[data-testid="local-file-pane"]',
         )
       )
         return;
+
+      if (
+        onNavigateUp &&
+        (event.key === "Backspace" ||
+          (event.altKey && event.key === "ArrowUp")) &&
+        !event.ctrlKey &&
+        !event.metaKey
+      ) {
+        event.preventDefault();
+        onNavigateUp();
+        return;
+      }
 
       const tiles = props.viewMode !== "list";
       const steps: Record<string, number> = {
@@ -66,8 +82,9 @@ export function useGridKeyboard(
         ArrowUp: tiles ? -gridCols : -1,
         ArrowLeft: -inlineSign(),
         ArrowRight: inlineSign(),
+        ...pageSteps(grid, files.length, tiles ? gridCols : 1),
       };
-      const delta = steps[event.key];
+      const delta = event.altKey ? undefined : steps[event.key];
       const printable =
         event.key.length === 1 &&
         !event.ctrlKey &&
@@ -119,6 +136,7 @@ export function useGridKeyboard(
           anchor: files[anchor].path,
           cursor: files[next].path,
         };
+        setCursor(files[next].path);
         onSelectionChange(
           files
             .slice(Math.min(anchor, next), Math.max(anchor, next) + 1)
@@ -259,6 +277,7 @@ export function useGridKeyboard(
     onNewFolder,
     onUpload,
     onStartEdit,
+    onNavigateUp,
     onFileOpen,
     hasClipboard,
     deletingPaths,
@@ -268,4 +287,8 @@ export function useGridKeyboard(
     listVirtualizer,
     gridVirtualizer,
   ]);
+
+  return selectedFiles.some((file) => file.path === cursor)
+    ? cursor
+    : selectedFiles.at(-1)?.path;
 }

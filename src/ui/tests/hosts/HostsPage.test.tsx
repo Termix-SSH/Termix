@@ -249,7 +249,9 @@ describe("HostsPage", () => {
   it("moves selected hosts to a folder and deletes them", async () => {
     m.list = [host(1), host(2), host(3)];
     render(<HostsPage />);
-    const boxes = screen.getAllByRole("checkbox", { name: "common.selectRow" });
+    const boxes = screen.getAllByRole("checkbox", {
+      name: "common.selectRowNamed",
+    });
     fireEvent.click(boxes[0]);
     fireEvent.click(boxes[2]);
     openMenu("hostsPage.selected:2");

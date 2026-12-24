@@ -625,6 +625,7 @@ export function ResourcesView({
         title={inspecting?.name ?? ""}
       >
         <pre
+          tabIndex={0}
           translate="no"
           className="overflow-auto p-3 font-mono text-small text-fg"
         >

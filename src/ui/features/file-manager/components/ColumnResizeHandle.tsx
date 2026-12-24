@@ -1,4 +1,5 @@
 import type React from "react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 import { kit } from "@/components/kit-looks";
@@ -7,7 +8,11 @@ interface ColumnResizeHandleProps {
   onDoubleClick: (event: React.MouseEvent) => void;
   onClick: (event: React.MouseEvent) => void;
   "data-resizing"?: string;
-  title?: string;
+  onKeyDown: (event: React.KeyboardEvent) => void;
+  "aria-valuenow": number;
+  "aria-valuemin": number;
+  "aria-valuemax": number;
+  label: string;
 }
 
 /**
@@ -15,15 +20,17 @@ interface ColumnResizeHandleProps {
  * must be `relative`. Shows a hairline on hover and while dragging.
  */
 export function ColumnResizeHandle({
-  title,
+  label,
   "data-resizing": resizing,
   ...handlers
 }: ColumnResizeHandleProps) {
+  const { t } = useTranslation();
   return (
     <div
       role="separator"
+      tabIndex={0}
       aria-orientation="vertical"
-      title={title}
+      aria-label={t("common.columnWidthOf", { column: label })}
       data-column-resize-handle
       data-resizing={resizing}
       className={cn(
@@ -34,7 +41,9 @@ export function ColumnResizeHandle({
       <div
         className={cn(
           "absolute left-1/2 top-0 bottom-0 w-1 -translate-x-1/2",
-          resizing ? kit.accentFill : `bg-transparent ${kit.handleHoverAccent}`,
+          resizing
+            ? kit.accentFill
+            : `bg-transparent group-focus-visible/handle:bg-accent ${kit.handleHoverAccent}`,
         )}
       />
     </div>

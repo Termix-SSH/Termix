@@ -201,6 +201,23 @@ describe("ConnectionsPanel - rows", () => {
     expect(onSwitchToTab).toHaveBeenCalledWith("t1");
   });
 
+  it("moves a session from the row menu", async () => {
+    const onReorderTabs = vi.fn();
+    const second = { ...tab, id: "t2", instanceId: "i2", label: "mail" };
+    renderRows({
+      tabs: [tab, second],
+      onReorderTabs,
+      backgroundTabRecords: [],
+    });
+    fireEvent.contextMenu(screen.getByText("mail"));
+    expect(screen.queryByText("common.moveDown")).toBeNull();
+    fireEvent.click(await screen.findByText("common.moveUp"));
+    expect(onReorderTabs.mock.calls[0][0].map((item: Tab) => item.id)).toEqual([
+      "t2",
+      "t1",
+    ]);
+  });
+
   it("renames from the row menu", async () => {
     const onRenameTab = vi.fn();
     renderRows({ onRenameTab, backgroundTabRecords: [] });

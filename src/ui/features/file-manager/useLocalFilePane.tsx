@@ -10,6 +10,7 @@ import {
 import React, {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -29,6 +30,7 @@ import {
   revealLocalPath,
   trashLocalPaths,
 } from "./lib/local-files";
+import { gridRowIds, pageSteps, useFocusBack } from "./grid-active";
 import { shortcutKey } from "./lib/shortcut-key";
 import {
   isRemoteFilesDrag,
@@ -115,6 +117,7 @@ export function useLocalFilePane({
   const historyRef = useRef<string[]>([]);
   const historyIndexRef = useRef(-1);
   const [nav, setNav] = useState({ canBack: false, canForward: false });
+  const [cursor, setCursor] = useState<string | null>(null);
   const [creating, setCreating] = useState<"folder" | "file" | null>(null);
   const [newEntryName, setNewEntryName] = useState("");
   const [renaming, setRenaming] = useState<{
@@ -580,11 +583,59 @@ export function useLocalFilePane({
     [],
   );
 
+  const rowIds = gridRowIds(useId(), 1);
+  const activePath =
+    cursor && selected.has(cursor) ? cursor : [...selected].at(-1);
+  const activeIndex = activePath
+    ? visibleEntries.findIndex((e) => e.path === activePath)
+    : -1;
+  const activeShown = virtualizer
+    .getVirtualItems()
+    .some((item) => item.index === activeIndex);
+  useFocusBack(scrollRef, !!creating || !!renaming);
+
   const handleKeyDown = (event: React.KeyboardEvent) => {
     // Inline editors handle their own keys.
     if ((event.target as HTMLElement).tagName === "INPUT") return;
     const targets = selectedEntries();
-    if (event.key === "Enter" && targets.length === 1) {
+    const last = visibleEntries.length - 1;
+    const step = event.altKey
+      ? undefined
+      : ({
+          ArrowDown: 1,
+          ArrowUp: -1,
+          ...pageSteps(event.currentTarget as HTMLElement, last + 1, 1),
+        }[event.key] as number | undefined);
+    if (
+      (event.target as HTMLElement).closest("button") &&
+      (event.key === "Enter" || event.key === " ")
+    )
+      return;
+    if (step !== undefined && last >= 0) {
+      event.preventDefault();
+      const next =
+        activeIndex < 0 ? 0 : Math.max(0, Math.min(last, activeIndex + step));
+      const from = visibleEntries.findIndex((e) => e.path === anchorPath);
+      const anchor = event.shiftKey && from >= 0 ? from : next;
+      setSelected(
+        new Set(
+          visibleEntries
+            .slice(Math.min(anchor, next), Math.max(anchor, next) + 1)
+            .map((e) => e.path),
+        ),
+      );
+      setAnchorPath(visibleEntries[anchor].path);
+      setCursor(visibleEntries[next].path);
+      virtualizer.scrollToIndex(next, { align: "auto" });
+    } else if (
+      parentPath &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      (event.key === "Backspace" || (event.altKey && event.key === "ArrowUp"))
+    ) {
+      event.preventDefault();
+      goUp();
+    } else if (event.key === "Enter" && targets.length === 1) {
       event.preventDefault();
       openEntry(targets[0]);
     } else if (event.key === "F2" && targets.length === 1) {
@@ -699,6 +750,9 @@ export function useLocalFilePane({
     openContextMenu,
     closeContextMenu,
     handleKeyDown,
+    rowIds,
+    activeIndex,
+    activeShown,
     showPaneOverlay,
     parentEntry,
     isParentDropTarget,

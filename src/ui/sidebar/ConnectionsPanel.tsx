@@ -28,6 +28,8 @@ import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
 import { useTranslation } from "@/app-api";
 import { useState, useEffect, useRef, useCallback } from "react";
 import {
+  ArrowDownIcon,
+  ArrowUpIcon,
   CheckIcon,
   LinkExternalIcon,
   PencilIcon,
@@ -94,6 +96,7 @@ function ConnectionRow({
   closeTitle,
   faded,
   onRename,
+  onMove,
   isDragging,
   dropTarget,
   ...rest
@@ -111,6 +114,8 @@ function ConnectionRow({
   closeTitle: string;
   faded?: boolean;
   onRename?: (newLabel: string) => void;
+  /** Moves the row, for when dragging is not possible. */
+  onMove?: { up?: () => void; down?: () => void };
   isDragging?: boolean;
   dropTarget?: boolean;
 } & Pick<React.HTMLAttributes<HTMLDivElement>, "onPointerDown" | "style"> & {
@@ -161,6 +166,18 @@ function ConnectionRow({
           },
         ]
       : []),
+    ...(["up", "down"] as const).flatMap((way) => {
+      const move = onMove?.[way];
+      if (!move) return [];
+      return [
+        {
+          id: way,
+          label: t(way === "up" ? "common.moveUp" : "common.moveDown"),
+          icon: way === "up" ? <ArrowUpIcon /> : <ArrowDownIcon />,
+          onSelect: move,
+        },
+      ];
+    }),
     {
       id: "close",
       label: closeTitle,
@@ -330,6 +347,25 @@ export function ConnectionsPanel({
     stablePollsPerStep: 3,
   });
 
+  const moveTab = useCallback(
+    (from: string, to: string) => {
+      const fromIdx = openTabs.findIndex((t) => t.id === from);
+      const toIdx = openTabs.findIndex((t) => t.id === to);
+      if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return;
+      const reordered = [...openTabs];
+      reordered.splice(toIdx, 0, reordered.splice(fromIdx, 1)[0]);
+      const others = tabs.filter((t) => !isConnectionTabType(t.type));
+      onReorderTabs?.([...others, ...reordered]);
+    },
+    [openTabs, tabs, onReorderTabs],
+  );
+  const movesOf = (tabId: string) => {
+    if (!onReorderTabs) return undefined;
+    const at = openTabs.findIndex((t) => t.id === tabId);
+    const to = (other?: Tab) => other && (() => moveTab(tabId, other.id));
+    return { up: to(openTabs[at - 1]), down: to(openTabs[at + 1]) };
+  };
+
   // Global pointer listeners for drag reorder
   useEffect(() => {
     if (!dragTabId) return;
@@ -364,16 +400,7 @@ export function ConnectionsPanel({
         });
 
         if (targetTabId) {
-          const fromIdx = openTabs.findIndex((t) => t.id === dragTabId);
-          const toIdx = openTabs.findIndex((t) => t.id === targetTabId);
-          if (fromIdx !== -1 && toIdx !== -1 && fromIdx !== toIdx) {
-            const reordered = [...openTabs];
-            reordered.splice(toIdx, 0, reordered.splice(fromIdx, 1)[0]);
-            const nonConnectionTabs = tabs.filter(
-              (t) => !isConnectionTabType(t.type),
-            );
-            onReorderTabs([...nonConnectionTabs, ...reordered]);
-          }
+          moveTab(dragTabId, targetTabId);
         }
       }
 
@@ -390,7 +417,7 @@ export function ConnectionsPanel({
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
     };
-  }, [dragTabId, openTabs, tabs, onReorderTabs]);
+  }, [dragTabId, moveTab, onReorderTabs]);
 
   const sessionByInstanceId = new Map(
     activeSessions.map((s) => [s.tabInstanceId, s]),
@@ -500,6 +527,7 @@ export function ConnectionsPanel({
                     if (!didDragRef.current) onSwitchToTab(tab.id);
                   }}
                   onClose={() => onCloseTab(tab.id)}
+                  onMove={movesOf(tab.id)}
                   onRename={
                     onRenameTab
                       ? (newLabel) => onRenameTab(tab.id, newLabel)

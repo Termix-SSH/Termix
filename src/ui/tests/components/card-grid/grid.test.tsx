@@ -225,6 +225,26 @@ describe("TileGrid", () => {
     expect(slot(changed.mock.calls[1][0], "memory")).toMatchObject({ y: 212 });
   });
 
+  it("moves and sizes from the menu a click on the grip opens", async () => {
+    const { changed } = mount();
+    const grip = tile("cpu").querySelector("[data-tg-grip]")!;
+    fireEvent.click(grip, { detail: 0 });
+    fireEvent.click(await screen.findByText("tileGrid.moveRight"));
+    expect(slot(changed.mock.calls[0][0], "cpu").x).toBe(1);
+    fireEvent.click(grip, { detail: 0 });
+    fireEvent.click(await screen.findByText("tileGrid.narrower"));
+    expect(slot(changed.mock.calls[1][0], "cpu").w).toBe(3);
+  });
+
+  it("opens no menu at the end of a drag", () => {
+    mount();
+    const grip = tile("cpu").querySelector("[data-tg-grip]")!;
+    pointer(grip, "pointerDown", 10, 10);
+    pointer(window, "pointerUp", 80, 10);
+    fireEvent.click(grip, { detail: 1, clientX: 80, clientY: 10 });
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
   it("removes tiles", () => {
     const { changed } = mount();
     fireEvent.click(screen.getAllByLabelText("tileGrid.remove")[0]);

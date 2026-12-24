@@ -93,6 +93,8 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
       view?.focus();
     };
 
+    const label = t("common.editorOf", { name: fileName });
+    const leave = t("common.editorLeave");
     const extensions = useMemo(() => {
       const languageExtension = getLanguageExtension(fileName);
 
@@ -110,6 +112,11 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
               ),
             ]
           : []),
+        // Tab indents here, so the way out is said out loud.
+        EditorView.contentAttributes.of({
+          "aria-label": label,
+          "aria-description": leave,
+        }),
         history(),
         search(),
         autocompletion(),
@@ -164,7 +171,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
           },
         }),
       ];
-    }, [fileName, fontSize, kind]);
+    }, [fileName, fontSize, kind, label, leave]);
 
     useImperativeHandle(
       ref,

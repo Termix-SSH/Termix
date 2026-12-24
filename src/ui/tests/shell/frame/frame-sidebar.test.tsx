@@ -7,6 +7,7 @@ const m = vi.hoisted(() => ({
   pinned: [] as string[],
   tabs: [] as Tab[],
   openHostEditor: vi.fn(),
+  setWidth: vi.fn(),
 }));
 
 vi.mock("@/app-api", async (importOriginal) => ({
@@ -22,7 +23,8 @@ vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
     regions: {
       left: {
         open: true,
-        width: 16,
+        width: 240,
+        setWidth: m.setWidth,
         startResize: vi.fn(),
         resetWidth: vi.fn(),
       },
@@ -80,6 +82,13 @@ describe("FrameSidebar", () => {
     expect(m.openHostEditor).toHaveBeenCalledTimes(1);
     expect(onNavigate).toHaveBeenCalled();
     expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("sizes with the arrow keys", () => {
+    render(<FrameSidebar layout={DEFAULT_LAYOUT} onNavigate={vi.fn()} />);
+    const edge = screen.getByRole("separator", { name: "frame.resizeSidebar" });
+    fireEvent.keyDown(edge, { key: "ArrowRight" });
+    expect(m.setWidth).toHaveBeenCalledWith(250);
   });
 
   it("hides + when hosts cannot be added by hand", () => {

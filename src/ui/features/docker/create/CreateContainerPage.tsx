@@ -654,6 +654,7 @@ export function CreateContainerPage({
           </p>
         ))}
         <pre
+          tabIndex={0}
           translate="no"
           className="overflow-x-auto font-mono text-small text-fg"
         >

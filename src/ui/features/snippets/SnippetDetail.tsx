@@ -175,6 +175,7 @@ export function SnippetDetail({
           <p className="text-normal text-fg-dim">{snippet.description}</p>
         )}
         <pre
+          tabIndex={0}
           translate="no"
           className="min-w-0 overflow-x-auto whitespace-pre-wrap break-all font-mono text-normal text-fg"
         >

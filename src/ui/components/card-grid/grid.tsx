@@ -30,6 +30,8 @@ import {
   type TileSlot,
 } from "./layout";
 import { ForeignInteractive } from "@/components/foreign/ForeignSlot";
+import { DropdownMenuItem } from "@/components/dropdown-menu";
+import { PointMenu } from "@/components/point-menu";
 
 /** True while the element sits in a hidden page (display none). */
 function offScreen(element: HTMLElement) {
@@ -107,6 +109,18 @@ function propose(base: TileSlot[], id: string, proposal: Proposal) {
 
 const NO_DRAG =
   "button, a, input, select, textarea, label, [role=separator], [contenteditable=true], .tg-handle";
+
+/** A key press, or a menu pick that does the same. */
+type StepEvent = Pick<
+  ReactKeyboardEvent,
+  "key" | "shiftKey" | "preventDefault" | "stopPropagation"
+>;
+const pick = (key: string, shiftKey = false): StepEvent => ({
+  key,
+  shiftKey,
+  preventDefault: () => {},
+  stopPropagation: () => {},
+});
 
 interface TileGridProps {
   slots: TileSlot[];
@@ -429,7 +443,7 @@ export function GridCanvas({
     if (started) update();
   };
 
-  const moveByKey = (event: ReactKeyboardEvent, id: string) => {
+  const moveByKey = (event: StepEvent, id: string) => {
     const box = settled.find((b) => b.id === id);
     if (!box || !event.key.startsWith("Arrow")) return;
     const near = settled.filter(
@@ -457,7 +471,7 @@ export function GridCanvas({
   };
 
   const resizeByKey = (
-    event: ReactKeyboardEvent,
+    event: StepEvent,
     id: string,
     axis: "width" | "height",
   ) => {
@@ -653,14 +667,26 @@ function Tile({
   minHeight: number;
   onHeight: (id: string, height: number) => void;
   onPointerDown: (event: ReactPointerEvent<HTMLElement>, edge?: Edge) => void;
-  onMoveKey: (event: ReactKeyboardEvent) => void;
-  onResizeKey: (event: ReactKeyboardEvent, axis: "width" | "height") => void;
+  onMoveKey: (event: StepEvent) => void;
+  onResizeKey: (event: StepEvent, axis: "width" | "height") => void;
   onSettings?: () => void;
   onRemove: () => void;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
   const card = useRef<HTMLDivElement>(null);
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  const pressed = useRef({ x: 0, y: 0 });
+  const steps: [string, StepEvent, "width" | "height" | null][] = [
+    ["moveLeft", pick("ArrowLeft"), null],
+    ["moveRight", pick("ArrowRight"), null],
+    ["moveUp", pick("ArrowUp"), null],
+    ["moveDown", pick("ArrowDown"), null],
+    ["wider", pick(mirroredKey("ArrowRight")), "width"],
+    ["narrower", pick(mirroredKey("ArrowLeft")), "width"],
+    ["taller", pick("ArrowDown", true), "height"],
+    ["shorter", pick("ArrowUp", true), "height"],
+  ];
   const fixed = !measure;
 
   // Tiles with no height of their own report their content's so the grid can
@@ -714,7 +740,22 @@ function Tile({
                 className={cn(button, "cursor-grab active:cursor-grabbing")}
                 title={t("tileGrid.move")}
                 aria-label={t("tileGrid.moveTile", { tile: label })}
+                aria-haspopup="menu"
                 onKeyDown={onMoveKey}
+                onPointerDown={(event) => {
+                  pressed.current = { x: event.clientX, y: event.clientY };
+                }}
+                onClick={(event) => {
+                  const { x, y } = pressed.current;
+                  // The end of a drag is not a click on the grip.
+                  const moved = Math.hypot(
+                    event.clientX - x,
+                    event.clientY - y,
+                  );
+                  if (event.detail > 0 && moved > 4) return;
+                  const box = event.currentTarget.getBoundingClientRect();
+                  setMenu({ x: box.left, y: box.bottom });
+                }}
                 data-tg-grip
               >
                 <GrabberIcon className="size-3" />
@@ -740,6 +781,20 @@ function Tile({
                 <XIcon className="size-3" />
               </button>
             </div>
+            {menu && (
+              <PointMenu x={menu.x} y={menu.y} onClose={() => setMenu(null)}>
+                {steps.map(([name, step, axis]) => (
+                  <DropdownMenuItem
+                    key={name}
+                    onSelect={() =>
+                      axis ? onResizeKey(step, axis) : onMoveKey(step)
+                    }
+                  >
+                    {t(`tileGrid.${name}`)}
+                  </DropdownMenuItem>
+                ))}
+              </PointMenu>
+            )}
             <div
               className="tg-handle tg-edge-left"
               aria-hidden="true"
