@@ -276,6 +276,7 @@ export function LineChart({
     >
       {width > 0 && (
         <svg
+          data-slot="chart"
           width={width}
           height={svgH}
           style={{ display: "block" }}

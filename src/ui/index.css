@@ -5,6 +5,7 @@
 @import "./theme/tokens.css";
 @import "./theme.css";
 @import "./theme/motion.css";
+@import "./theme/forced-colors.css";
 @import "@fontsource-variable/jetbrains-mono";
 @import "@fontsource/jetbrains-mono/400.css";
 @import "@fontsource/jetbrains-mono/400-italic.css";
