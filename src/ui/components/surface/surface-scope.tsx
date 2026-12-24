@@ -398,7 +398,9 @@ export function PanePrompt({
           </div>
         </div>
         {children && <div className="px-4 pt-3">{children}</div>}
-        {actions && <div className="flex justify-end gap-2 p-4">{actions}</div>}
+        {actions && (
+          <div className="flex flex-wrap justify-end gap-2 p-4">{actions}</div>
+        )}
         {!actions && <div className="h-4" />}
       </div>
     </ForeignOccluder>
