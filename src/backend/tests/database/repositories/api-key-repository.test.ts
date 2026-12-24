@@ -49,7 +49,7 @@ describe("ApiKeyRepository", () => {
         (key) => key.id,
       ),
     ).toEqual(["key-1"]);
-    expect(await repo.apiKeys.listAllWithUsers()).toMatchObject([
+    expect(await repo.apiKeys.list()).toMatchObject([
       {
         id: "key-1",
         userId: "user-2",

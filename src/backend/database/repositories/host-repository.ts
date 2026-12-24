@@ -114,12 +114,12 @@ export class HostRepository {
     return DataCrypto.decryptRecords("ssh_data", rows, userId, userDataKey);
   }
 
-  async existsForImportIdentity(
+  async findIdForImportIdentity(
     userId: string,
     ip: string,
     port: number,
     username: string,
-  ): Promise<boolean> {
+  ): Promise<number | null> {
     const rows = await this.context.drizzle
       .select({ id: hosts.id })
       .from(hosts)
@@ -133,7 +133,7 @@ export class HostRepository {
       )
       .limit(1);
 
-    return rows.length > 0;
+    return rows[0]?.id ?? null;
   }
 
   async updateForUser(

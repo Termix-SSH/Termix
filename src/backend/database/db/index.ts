@@ -28,7 +28,7 @@ if (!fs.existsSync(dbDir)) {
 const enableFileEncryption = process.env.DB_FILE_ENCRYPTION !== "false";
 let sqlite: Database.Database;
 
-async function initializeCompleteDatabase(): Promise<void> {
+async function initializeSqliteDatabase(): Promise<void> {
   const opened = await openSqliteFile(dbDir, enableFileEncryption);
   sqlite = timeSqlite(opened.db);
   databaseLogger.info("Initializing SQLite database", {
@@ -97,17 +97,9 @@ async function initializeCompleteDatabase(): Promise<void> {
 
   try {
     ensureRawSettingDefault("allow_registration", "true");
-  } catch (e) {
-    databaseLogger.warn("Could not initialize default settings", {
-      operation: "db_init",
-      error: e,
-    });
-  }
-
-  try {
     ensureRawSettingDefault("allow_password_login", "true");
   } catch (e) {
-    databaseLogger.warn("Could not initialize allow_password_login setting", {
+    databaseLogger.warn("Could not initialize default settings", {
       operation: "db_init",
       error: e,
     });
@@ -117,13 +109,12 @@ async function initializeCompleteDatabase(): Promise<void> {
 async function initializeDatabase(): Promise<void> {
   const dialect = resolveDatabaseDialect();
 
-  if (dialect !== "sqlite") {
-    await initializeRemoteDatabase(dialect);
-    return;
-  }
+  if (dialect === "sqlite") await initializeSqliteDatabase();
+  else await initializeRemoteDatabase(dialect);
 
-  await initializeCompleteDatabase();
-
+  // Imported here since its repositories import this module.
+  const { ensureSystemRoles } = await import("../../rbac/system-roles.js");
+  await ensureSystemRoles();
 }
 
 /**
@@ -163,12 +154,6 @@ async function initializeRemoteDatabase(
   await primeCurrentSettingsCache();
   startSettingsCacheRefresh();
 
-  // The SQLite bootstrap seeds system roles in sqlite-upgrade.ts; migrations for the
-  // remote dialects never did, and route-level RBAC denies a user with no
-  // usable role, so they are seeded (and backfilled) here.
-  const { ensureSystemRoles } = await import("../../rbac/system-roles.js");
-  await ensureSystemRoles();
-
   databaseLogger.info(`${dialect} database ready`, {
     operation: "db_init_complete",
     dialect,
@@ -196,23 +181,7 @@ export function closeDatabase(): void {
   }
 
   try {
-    const tempDir = path.join(dataDir, ".temp");
-    if (fs.existsSync(tempDir)) {
-      const files = fs.readdirSync(tempDir);
-      for (const file of files) {
-        try {
-          fs.unlinkSync(path.join(tempDir, file));
-        } catch {
-          // expected - file cleanup best effort
-        }
-      }
-
-      try {
-        fs.rmdirSync(tempDir);
-      } catch {
-        // expected - dir cleanup best effort
-      }
-    }
+    fs.rmSync(path.join(dataDir, ".temp"), { recursive: true, force: true });
   } catch {
     // expected - temp dir cleanup best effort
   }

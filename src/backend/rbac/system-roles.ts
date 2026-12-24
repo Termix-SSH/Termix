@@ -15,9 +15,8 @@ import { databaseLogger } from "../logging/logger.js";
  * account hold one of them, on every dialect.
  *
  * Route-level RBAC denies anyone whose roles grant nothing, so this runs at
- * startup before requests are served: the SQLite bootstrap seeded the roles
- * with a NULL permission column, and the Postgres/MySQL path never seeded
- * them at all.
+ * startup before requests are served. Roles from old versions may still have a
+ * NULL permission list.
  */
 export async function ensureSystemRoles(): Promise<void> {
   const roleRepository = createCurrentRoleRepository();

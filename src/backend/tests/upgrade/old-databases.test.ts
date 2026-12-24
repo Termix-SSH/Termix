@@ -65,7 +65,9 @@ describe("databases from 26.10 and newer", () => {
 
       const after = counts(sqlite);
       for (const [table, count] of Object.entries(before)) {
-        expect(after[table], table).toBe(count);
+        // The four ready made roles are new in an old database.
+        const made = ["roles", "rbac_applied_defaults"].includes(table) ? 4 : 0;
+        expect(after[table], table).toBe(count + made);
       }
       expect(sqlite.pragma("foreign_key_check")).toEqual([]);
 

@@ -589,6 +589,10 @@
 - A proxy chain with a single SOCKS proxy works
 - Losing a role through single sign-on or a login proxy also takes back what the role shared, the same as when an admin removes it
 - Saving a credential as a new one from a host updates the people the host is shared with, and a folder login no longer replaces it
+- Servers on SQLite and the desktop app never got the ready made Viewer, Operator, Auditor and Helpdesk roles
+- Importing a data export pointed jump hosts at the wrong hosts. They now follow the hosts they came with
+- A data export left out a host's place under another host, its SSH port and whether SSH is on
+- Importing the same data export again made a second copy of saved logins without a username
 
 ### Removed
 

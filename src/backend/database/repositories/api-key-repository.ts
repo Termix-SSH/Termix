@@ -35,8 +35,8 @@ export class ApiKeyRepository {
     return rows[0];
   }
 
-  /** One user's keys, without their hashes. */
-  async listByUser(userId: string): Promise<ApiKeyListRecord[]> {
+  /** Every key, or one user's keys, without their hashes. */
+  async list(userId?: string): Promise<ApiKeyListRecord[]> {
     return this.context.drizzle
       .select({
         id: apiKeys.id,
@@ -55,7 +55,7 @@ export class ApiKeyRepository {
       })
       .from(apiKeys)
       .leftJoin(users, eq(apiKeys.userId, users.id))
-      .where(eq(apiKeys.userId, userId))
+      .where(userId ? eq(apiKeys.userId, userId) : undefined)
       .orderBy(apiKeys.createdAt);
   }
 
@@ -78,28 +78,6 @@ export class ApiKeyRepository {
       endApiKeySockets(row.id);
     }
     return rows.length;
-  }
-
-  async listAllWithUsers(): Promise<ApiKeyListRecord[]> {
-    return this.context.drizzle
-      .select({
-        id: apiKeys.id,
-        name: apiKeys.name,
-        userId: apiKeys.userId,
-        username: users.username,
-        tokenPrefix: apiKeys.tokenPrefix,
-        createdAt: apiKeys.createdAt,
-        expiresAt: apiKeys.expiresAt,
-        lastUsedAt: apiKeys.lastUsedAt,
-        isActive: apiKeys.isActive,
-        scopes: apiKeys.scopes,
-        hostIds: apiKeys.hostIds,
-        autoApprove: apiKeys.autoApprove,
-        allowedAddresses: apiKeys.allowedAddresses,
-      })
-      .from(apiKeys)
-      .leftJoin(users, eq(apiKeys.userId, users.id))
-      .orderBy(apiKeys.createdAt);
   }
 
   async findById(id: string): Promise<ApiKeyRecord | null> {

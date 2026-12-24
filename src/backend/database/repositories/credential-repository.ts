@@ -179,7 +179,9 @@ export class CredentialRepository {
         and(
           eq(sshCredentials.userId, userId),
           eq(sshCredentials.name, name),
-          eq(sshCredentials.username, username),
+          username === null
+            ? isNull(sshCredentials.username)
+            : eq(sshCredentials.username, username),
         ),
       )
       .limit(1);

@@ -441,7 +441,7 @@ describe("HostRepository and CredentialRepository", () => {
   it("checks host import identity", async () => {
     const repo = await createRepositories();
 
-    await repo.hosts.create({
+    const host = await repo.hosts.create({
       userId: "user-1",
       name: "web-1",
       ip: "10.0.0.10",
@@ -451,11 +451,11 @@ describe("HostRepository and CredentialRepository", () => {
     });
 
     await expect(
-      repo.hosts.existsForImportIdentity("user-1", "10.0.0.10", 22, "root"),
-    ).resolves.toBe(true);
+      repo.hosts.findIdForImportIdentity("user-1", "10.0.0.10", 22, "root"),
+    ).resolves.toBe(host.id);
     await expect(
-      repo.hosts.existsForImportIdentity("user-1", "10.0.0.10", 2222, "root"),
-    ).resolves.toBe(false);
+      repo.hosts.findIdForImportIdentity("user-1", "10.0.0.10", 2222, "root"),
+    ).resolves.toBeNull();
   });
 
   it("deletes user hosts through the cleanup boundary", async () => {
