@@ -161,6 +161,8 @@ const manifestJson = fc
       const target = all[at % all.length] as Record<string, unknown>;
       const keys = Object.keys(target);
       const name = key || keys[at % (keys.length || 1)] || "0";
+      // An array's length is not a key.
+      if (Array.isArray(target) && name === "length") continue;
       // Defined, so "__proto__" is a plain key as JSON.parse would make it.
       Object.defineProperty(target, name, {
         // A copy, as the constants are shared and would end up inside themselves.
