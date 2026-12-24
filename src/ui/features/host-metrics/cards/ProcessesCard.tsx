@@ -1,5 +1,6 @@
 import { serverMessage } from "@/lib/error-message";
 import { useCardSettings } from "../card-settings";
+import "@/i18n/parts/host-stats-notes";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Card } from "@/components/card";
@@ -80,6 +81,8 @@ export function ProcessesCard({
   const [view, setView] = useState<"list" | "tree">("list");
   const send = useProcessSignal(hostId);
   const active = sort ?? DEFAULT_SORT;
+  // Windows has no signals to send.
+  const signals = metrics?.system?.platform === "windows" ? [] : SIGNALS;
   const rows = useMemo(
     () =>
       viewProcesses(
@@ -150,7 +153,7 @@ export function ProcessesCard({
       icon: <CopyIcon />,
       onSelect: () => void copyToClipboard(row.proc.command),
     },
-    ...SIGNALS.map((signal, index): RowAction => ({
+    ...signals.map((signal, index): RowAction => ({
       id: `signal-${signal}`,
       label: t(`hostMetrics.process.signal.${signal}`),
       icon:
@@ -168,10 +171,12 @@ export function ProcessesCard({
 
   const summary =
     settings.showDetails !== false && procs?.total != null
-      ? t("hostMetrics.processesSummary", {
-          total: procs.total,
-          running: procs.running ?? 0,
-        })
+      ? procs.running == null
+        ? t("hostStatsNotes.processesTotal", { total: procs.total })
+        : t("hostMetrics.processesSummary", {
+            total: procs.total,
+            running: procs.running,
+          })
       : null;
 
   return (

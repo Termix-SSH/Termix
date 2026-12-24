@@ -29,6 +29,7 @@ const PARTS = [
   "features.ssh-terminal.terminalLook",
   "hostLinkDialog",
   "hostSources",
+  "hostStatsNotes",
   "jobSpeed",
   "knownHosts",
   "loginChange",

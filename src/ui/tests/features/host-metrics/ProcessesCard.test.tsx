@@ -187,3 +187,33 @@ describe("ProcessesCard", () => {
     expect(h.copy).toHaveBeenCalledWith("42");
   });
 });
+
+describe("processes of a Windows host", () => {
+  it("offers no signals", async () => {
+    render(
+      <ProcessesCard
+        hostId={1}
+        metrics={
+          {
+            ...metrics([p("10", "1", "explorer.exe")]),
+            system: { platform: "windows" },
+          } as ServerMetrics
+        }
+      />,
+    );
+    fireEvent.keyDown(
+      screen.getByRole("button", { name: "common.moreActions" }),
+      { key: "Enter" },
+    );
+    expect(
+      await screen.findByRole("menuitem", {
+        name: "hostMetrics.process.copyPid",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", {
+        name: "hostMetrics.process.signal.KILL",
+      }),
+    ).toBeNull();
+  });
+});

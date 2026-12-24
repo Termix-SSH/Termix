@@ -19,6 +19,7 @@ import { ManagerCardShell } from "./ManagerShell";
 
 import { fieldClass, fieldHeightClass } from "@/components/control-styles";
 import { cn } from "@/lib/utils";
+import "@/i18n/parts/host-stats-notes";
 import { kit } from "@/components/kit-looks";
 type ScriptKind = "status" | "number" | "text";
 type DiskKind = "space" | "inodes";
@@ -138,7 +139,14 @@ function LimitFields({
   ));
 }
 
-export function HealthCheckCard({ hostId }: { hostId: number | null }) {
+export function HealthCheckCard({
+  hostId,
+  windows = false,
+}: {
+  hostId: number | null;
+  /** The TCP, HTTP and disk checks run Unix commands. */
+  windows?: boolean;
+}) {
   const { managerPost } = useHostMetricsApi();
   const { t } = useTranslation();
   const { data, loading, error, refresh } = useManagerData<HealthData>(
@@ -273,6 +281,11 @@ export function HealthCheckCard({ hostId }: { hostId: number | null }) {
         )
       }
     >
+      {windows && (
+        <p className="pb-2 text-small text-fg-dim">
+          {t("hostStatsNotes.windowsChecks")}
+        </p>
+      )}
       {editing ? (
         <div className="flex flex-col gap-2">
           <label className="flex items-center gap-2 text-small text-fg-dim">

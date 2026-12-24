@@ -48,6 +48,7 @@ import {
   CARD_DEFINITIONS,
   IMPLEMENTED_CARD_IDS,
   getCardDefinition,
+  cardWorksOn,
   definitionsFromSlot,
   defaultColSpanFor,
   defaultHeightFor,
@@ -182,12 +183,15 @@ function HostMetricsInner({
   );
 
   // Only render/keep cards that are implemented (metric cards in Phase A).
+  const platform = metrics?.system?.platform;
   const visibleSlots = React.useMemo(
     () =>
-      effectiveLayout.slots.filter((s) =>
-        getCardDefinition(s.id, pluginManagerDefs),
+      effectiveLayout.slots.filter(
+        (s) =>
+          getCardDefinition(s.id, pluginManagerDefs) &&
+          cardWorksOn(s.id, platform),
       ),
-    [effectiveLayout.slots, pluginManagerDefs],
+    [effectiveLayout.slots, pluginManagerDefs, platform],
   );
   // Only what the cards show is read from the host.
   const needsKey = visibleSlots
@@ -204,12 +208,14 @@ function HostMetricsInner({
 
   const cardCatalog: GridCardCatalogEntry[] = React.useMemo(
     () => [
-      ...IMPLEMENTED_CARD_IDS.map((id) => ({
-        id,
-        label: t(CARD_DEFINITIONS[id].labelKey),
-        defaultColSpan: defaultColSpanFor(id),
-        defaultHeight: defaultHeightFor(id),
-      })),
+      ...IMPLEMENTED_CARD_IDS.filter((id) => cardWorksOn(id, platform)).map(
+        (id) => ({
+          id,
+          label: t(CARD_DEFINITIONS[id].labelKey),
+          defaultColSpan: defaultColSpanFor(id),
+          defaultHeight: defaultHeightFor(id),
+        }),
+      ),
       ...Object.values(pluginManagerDefs).map((def) => ({
         id: def.id,
         label: t(def.labelKey),
@@ -217,7 +223,7 @@ function HostMetricsInner({
         defaultHeight: defaultHeightFor(def.id),
       })),
     ],
-    [t, pluginManagerDefs],
+    [t, pluginManagerDefs, platform],
   );
 
   const cardLabel = React.useCallback(
@@ -230,7 +236,12 @@ function HostMetricsInner({
 
   const live = useLiveMetrics(
     hostId,
-    isVisible && isPageVisible && serverStatus === "online" && !!metrics,
+    // The live readings come from /proc, so other systems only have the poll.
+    isVisible &&
+      isPageVisible &&
+      serverStatus === "online" &&
+      !!metrics &&
+      !["windows", "darwin", "freebsd"].includes(platform ?? ""),
     liveIntervalMs(useSettings("user").values.liveInterval),
   );
   const liveMetrics = React.useMemo(

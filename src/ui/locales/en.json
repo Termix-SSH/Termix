@@ -12457,6 +12457,15 @@
     "testLimited": "Too many tests. Wait a minute and try again.",
     "testNoHosts": "You have no SSH hosts of your own to test against."
   },
+  "hostStatsNotes": {
+    "noTemperature": "No temperature sensor found",
+    "macTemperature": "macOS only shows temperatures with extra tools",
+    "needsAdmin": "Needs an administrator or root login on this host",
+    "windowsChecks": "On Windows only script checks work",
+    "battery": "Battery",
+    "charging": "{{percent}}% | charging",
+    "processesTotal": "{{total}} processes"
+  },
   "diskSpace": {
     "low": "Low disk space",
     "full": "Disk almost full",

@@ -1,4 +1,5 @@
 import { useCardSettings } from "../card-settings";
+import { CardNoteLine } from "./CardNoteLine";
 import { Card } from "@/components/card";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { PersonIcon } from "@/components/icons";
@@ -28,7 +29,9 @@ export function LoginStatsCard({ metrics }: { metrics: ServerMetrics | null }) {
       icon={<PersonIcon className="size-icon" />}
       maxBodyHeight={360}
     >
-      {allLogins.length === 0 ? (
+      {allLogins.length === 0 && metrics?.unavailable?.login_stats ? (
+        <CardNoteLine note={metrics.unavailable.login_stats} />
+      ) : allLogins.length === 0 ? (
         <span className="py-2 text-small italic text-fg-dim">
           {t("hostMetrics.noRecentLoginData")}
         </span>

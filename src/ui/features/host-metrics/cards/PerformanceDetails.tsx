@@ -372,7 +372,8 @@ export function MemoryPerformance({
             "nonpagedPoolBytes",
             ...(details?.semantics === "linux"
               ? ["reclaimableSlabBytes", "unreclaimableSlabBytes"]
-              : details?.semantics === "darwin"
+              : details?.semantics === "darwin" ||
+                  details?.semantics === "freebsd"
                 ? ["wiredBytes"]
                 : []),
           ]}

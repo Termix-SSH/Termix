@@ -5,6 +5,7 @@ import { LoadingState } from "@/components/loading-state";
 import { useTranslation } from "@/app-api";
 import type { ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { chartHeight, useCardSettings } from "../card-settings";
+import { CardNoteLine } from "./CardNoteLine";
 import { SmoothLineChart as LineChart } from "./SmoothCharts";
 import { useHistoryRange } from "./history-range";
 import { LiveUsage } from "./LiveUsage";
@@ -35,7 +36,9 @@ export function SwapCard({
       maxBodyHeight={activeTab === "live" ? 360 : undefined}
     >
       {activeTab === "live" ? (
-        swap == null ? (
+        swap == null && metrics?.unavailable?.swap ? (
+          <CardNoteLine note={metrics.unavailable.swap} />
+        ) : swap == null ? (
           <p role="status" className="text-small text-fg-dim">
             {t("hostMetrics.swapUnavailable")}
           </p>
