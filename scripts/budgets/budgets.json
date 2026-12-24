@@ -13,23 +13,23 @@
   "firstLoadJsKb": 510,
   "allHostsMs": 1000,
   "bigDatabase": {
-    "upgradeMs": 30000,
+    "upgradeMs": 15000,
     "upgradePeakMb": 1100,
-    "secondStartMs": 8000,
-    "secondStartPeakMb": 250
+    "secondStartMs": 5000,
+    "secondStartPeakMb": 200
   },
   "feel": {
-    "terminalOpenMs": 1500,
-    "keyToScreenMs": 60,
-    "keyToScreenP95Ms": 150,
-    "filesFirstRowsMs": 1000,
-    "filesCompleteMs": 1000,
-    "hostsOpenMs": 1000,
-    "hostsSearchMs": 200,
-    "hostsScrollFrameMs": 100,
-    "sidebarOpenMs": 200,
-    "sidebarSearchMs": 250,
-    "sidebarScrollFrameMs": 100,
+    "terminalOpenMs": 1000,
+    "keyToScreenMs": 50,
+    "keyToScreenP95Ms": 100,
+    "filesFirstRowsMs": 500,
+    "filesCompleteMs": 500,
+    "hostsOpenMs": 300,
+    "hostsSearchMs": 60,
+    "hostsScrollFrameMs": 70,
+    "sidebarOpenMs": 100,
+    "sidebarSearchMs": 120,
+    "sidebarScrollFrameMs": 50,
     "chart90DaysMs": 400
   }
 }
