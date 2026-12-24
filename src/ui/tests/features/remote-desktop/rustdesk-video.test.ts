@@ -94,6 +94,29 @@ describe("rustdeskVideoPlayer", () => {
     expect([...decoded[0].data]).toEqual([1, 2, 3]);
   });
 
+  it("fits the picture to the layer, not to its larger canvas", () => {
+    const { decoders } = installDecoder();
+    const drawImage = vi.fn();
+    const canvas = {
+      width: 576,
+      height: 1216,
+      getContext: () => ({ drawImage }),
+    };
+    rustdeskVideoPlayer(
+      stream() as never,
+      { getCanvas: () => canvas, width: 540, height: 1200 } as never,
+      "video/x-termix-rustdesk;codec=vp9",
+      hooks(),
+    );
+    const { init } = decoders[0] as unknown as {
+      init: { output: (frame: unknown) => void };
+    };
+    const frame = { close: vi.fn() };
+    init.output(frame);
+    expect(drawImage).toHaveBeenCalledWith(frame, 0, 0, 540, 1200);
+    expect(frame.close).toHaveBeenCalled();
+  });
+
   it("counts the frames that are not drawn yet", () => {
     const { decoders } = installDecoder();
     const s = stream();
