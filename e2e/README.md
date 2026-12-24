@@ -11,7 +11,8 @@ run with `npm run test:api`.
 ## The test host
 
 The host needs SSH with password login, Docker, RDP on 3389 and VNC on 5901.
-Use one you can afford to break. Put its logins in `~/.config/termix/e2e.env`,
+Use one you can afford to break, with about 1 GB of memory free: on a host that
+swaps, tests run into their time limits. Put its logins in `~/.config/termix/e2e.env`,
 or name another file with `TERMIX_E2E_ENV`. Never commit them.
 
 ```
@@ -51,6 +52,9 @@ One test: `npm run e2e -- files`.
 hosts the tests use, and `npm run e2e:seed -- --clean` removes them. The suite
 does both itself. Everything it makes is named `e2e-` or `E2E`. Set
 `TERMIX_E2E_KEEP=1` to keep it after a run.
+
+Termix lets one address delete 30 accounts in 15 minutes, and a run deletes five.
+If it says `RATE_LIMITED` after many runs in a row, wait or restart the server.
 
 ## Pictures
 

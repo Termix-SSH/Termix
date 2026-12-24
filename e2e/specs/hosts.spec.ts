@@ -8,7 +8,7 @@ import { hostRow, inDialog, menuItem, openPage } from "../lib/ui.ts";
 test("a host is added, connected, edited, deleted and brought back", async ({
   page,
 }) => {
-  await renew(fresh);
+  if (test.info().retry) await renew(fresh);
   await signIn(page, fresh);
   await page
     .locator("aside")

@@ -6,7 +6,9 @@ import { shot } from "../lib/shot.ts";
 import { totp } from "../lib/totp.ts";
 import { openSettings } from "../lib/ui.ts";
 
-test.beforeEach(() => renew(coded));
+test.beforeEach(async () => {
+  if (test.info().retry) await renew(coded);
+});
 
 test("password: a wrong one is refused, the right one opens Termix", async ({
   page,

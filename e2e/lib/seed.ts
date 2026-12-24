@@ -58,12 +58,17 @@ async function hostKeys(): Promise<string> {
     .join("\n");
 }
 
+/** Without "none" the deleting admin would get the account's hosts. */
+const remove = (boss: Api, username: string) =>
+  boss.call("DELETE", "/users/delete-user", {
+    username,
+    successorUserId: "none",
+  });
+
 /** Starts one account over, so a second try of a test begins clean. */
 export async function renew(account: { username: string; password: string }) {
   const boss = await Api.login(root);
-  await boss.call("DELETE", "/users/delete-user", {
-    username: account.username,
-  });
+  await remove(boss, account.username);
   await boss.call("POST", "/users/admin-create", account);
 }
 
@@ -141,5 +146,5 @@ export async function cleanup() {
   );
   for (const { username } of MADE)
     if (users.some((user) => user.username === username))
-      await api.call("DELETE", "/users/delete-user", { username });
+      await remove(api, username);
 }
