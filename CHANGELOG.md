@@ -154,6 +154,10 @@
 - Disk use page for Docker and Podman, showing what each prune would free
 - Go back to the previous image after a container or compose service update, kept for 14 days
 - Updating a container that did not come from compose can make it again with the same settings
+- Saving a compose or env file keeps the version before it, also one changed on the host outside Termix. Compare any version and put it back from History on the stack
+- Browse, view, edit, download and upload files inside a container, a volume or an image, also for stopped containers and images without a shell
+- Make a stack from a Git repo, with a token or SSH key for private ones, and see what a pull changes before you deploy it
+- Git stacks can check for new commits and show Update available. Nothing deploys by itself
 - Log in to private registries with a saved credential or a typed password, without the login staying on the host
 - Lock the desktop app with a PIN, Touch ID or Windows Hello: after some minutes without input, when the computer sleeps, or by hand. Sessions keep running behind it
 - Open ssh://, rdp:// and vnc:// links with the desktop app, off until you turn a kind on in Settings under This device
