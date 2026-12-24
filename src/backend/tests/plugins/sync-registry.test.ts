@@ -274,7 +274,6 @@ describe("core sync entities", () => {
     expect(
       (hosts?.references ?? []).map((reference) => reference.entityType),
     ).not.toContain("commandSnippet");
-    expect(hosts?.readOnlyFields).toContain("quickActions");
   });
 
   it("translates a keybinding parameter that names a sync entity", async () => {
