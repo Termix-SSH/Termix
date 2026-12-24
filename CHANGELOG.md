@@ -196,6 +196,10 @@
 - Pinned and recent hosts show in the Windows jump list and the macOS Dock menu
 - A global shortcut can bring up a terminal from any app and put it away again
 - An rpm package for Fedora and RHEL, on x64 and arm64, which updates itself like the deb
+- Alerts on this device: push notifications for a browser or the installed web app, turned on in Settings, This device. Quiet hours and summaries apply, a tap opens the alert, and Hide details keeps what happened out of the notification. It needs HTTPS, and on iPhone and iPad the app added to the Home Screen
+- The installed web app's icon has shortcuts for Hosts, Quick Connect and Last host
+- When the server can't be reached the web app shows its own page with Retry and tries again by itself, in place of the browser's error
+- A Keep the screen on setting in Settings, This device, for while a session is open
 
 ### Changed
 

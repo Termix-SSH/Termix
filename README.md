@@ -94,13 +94,14 @@ If Termix runs on the same network it manages, an outage takes it down right whe
 - Local shells in the desktop app, with PowerShell, WSL, Git Bash and your own
 - A desktop app lock with a PIN, Touch ID or Windows Hello, and ssh, rdp and vnc links and .rdp files that open in it
 - Desktop notifications for alerts, start at login, pinned and recent hosts in the jump list or Dock menu, and a global terminal shortcut
+- Installs as a web app on a phone or tablet, with icon shortcuts, keep screen on and its own page when the server is down
 - File manager over SFTP, FTP, WebDAV and SMB, with an editor, a hex view, search by name or inside files, log following, links, checksums, folder permissions, resumable uploads, and folder sync in the desktop app
 - Remote desktop over RDP, VNC, RustDesk, Moonlight and Telnet right in the browser, also through an RD Gateway, with several monitors and copied pictures and files for RDP
 - Web pages of your hosts, like a router, NAS or iDRAC, in a tab through SSH
 - Serial console to routers, switches and boards plugged into your computer
 - Docker and Podman: containers, images, volumes, networks, stacks also from Git, and the files inside them
 - SSH tunnels for ports and Unix sockets, host stats and online status
-- Alerts by email, chat, webhook or phone push, with maintenance windows, quiet hours, repeats until read and daily or weekly summaries
+- Alerts by email, chat, webhook, phone or browser push, with maintenance windows, quiet hours, repeats until read and daily or weekly summaries
 - Online history per host, CSV export and charts that compare hosts
 - Wake-on-LAN from a host's menu or before connecting, also through another host
 - Saved credentials and keys, Tailscale SSH, OPKSSH, Warpgate and SSH certificate (Vault, OpenBao, step-ca) logins, and sharing hosts with users and roles
