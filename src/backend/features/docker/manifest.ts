@@ -74,6 +74,11 @@ export const manifest: PluginManifest = {
       version: "1.0.0",
       permission: "docker.use",
     },
+    {
+      service: "docker.files",
+      version: "1.0.0",
+      permission: "docker.use",
+    },
   ],
   contributes: {
     tabs: [

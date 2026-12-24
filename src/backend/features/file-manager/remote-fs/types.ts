@@ -68,6 +68,19 @@ export interface RemoteProtocol<S = unknown> {
   open(login: RemoteLogin, settings: S): Promise<RemoteFs>;
 }
 
+/**
+ * A session opened from something live instead of a saved host or an address,
+ * like the files of a container.
+ */
+export interface SessionProtocol {
+  id: string;
+  label: string;
+  /** From the quick.fields of a connect request. */
+  openSession(
+    fields: Record<string, string>,
+  ): Promise<{ fs: RemoteFs; hostId: number }>;
+}
+
 export function joinPath(dir: string, name: string): string {
   return dir.endsWith("/") ? `${dir}${name}` : `${dir}/${name}`;
 }

@@ -58,6 +58,13 @@ export const manifest: PluginManifest = {
       permission: "file-manager.use",
     },
   ],
+  requires: [
+    {
+      service: "docker.files",
+      versionRange: "^1.0.0",
+      optional: true,
+    },
+  ],
   contributes: {
     tabs: [
       {

@@ -2308,7 +2308,17 @@
       "permission": "file-manager.use",
       "note": "Own session; a shared host needs view"
     },
+    "POST /plugin-api/file-manager/container/search": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
     "POST /plugin-api/file-manager/ftp/follow": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/container/follow": {
       "access": "user",
       "permission": "file-manager.use",
       "note": "Own session; a shared host needs view"
@@ -2444,7 +2454,16 @@
       "access": "user",
       "permission": "file-manager.use"
     },
+    "POST /plugin-api/file-manager/container/connect": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Also needs docker.use and the caller's own Docker session; writes need host edit"
+    },
     "POST /plugin-api/file-manager/ftp/createFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/container/createFile": {
       "access": "user",
       "permission": "file-manager.use"
     },
@@ -2452,7 +2471,16 @@
       "access": "user",
       "permission": "file-manager.use"
     },
+    "POST /plugin-api/file-manager/container/createFolder": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
     "DELETE /plugin-api/file-manager/ftp/deleteItem": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "DELETE /plugin-api/file-manager/container/deleteItem": {
       "access": "user",
       "permission": "file-manager.use",
       "destructive": true
@@ -2462,7 +2490,17 @@
       "permission": "file-manager.use",
       "destructive": true
     },
+    "POST /plugin-api/file-manager/container/deleteItems": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
     "POST /plugin-api/file-manager/ftp/deleteItems/cancel": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "POST /plugin-api/file-manager/container/deleteItems/cancel": {
       "access": "user",
       "permission": "file-manager.use",
       "destructive": true
@@ -2472,7 +2510,16 @@
       "permission": "file-manager.use",
       "destructive": true
     },
+    "POST /plugin-api/file-manager/container/disconnect": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
     "POST /plugin-api/file-manager/ftp/downloadFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/container/downloadFile": {
       "access": "user",
       "permission": "file-manager.use"
     },
@@ -2480,7 +2527,15 @@
       "access": "user",
       "permission": "file-manager.use"
     },
+    "POST /plugin-api/file-manager/container/downloadFileStream": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
     "GET /plugin-api/file-manager/ftp/downloadFileStream": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/container/downloadFileStream": {
       "access": "user",
       "permission": "file-manager.use"
     },
@@ -2490,7 +2545,17 @@
       "allowed": "any",
       "note": "Needs a live FTP or transfer session"
     },
+    "GET /plugin-api/file-manager/container/identifySymlink": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "allowed": "any",
+      "note": "Needs a live FTP or transfer session"
+    },
     "POST /plugin-api/file-manager/ftp/keepalive": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/container/keepalive": {
       "access": "user",
       "permission": "file-manager.use"
     },
@@ -2498,11 +2563,24 @@
       "access": "user",
       "permission": "file-manager.use"
     },
+    "GET /plugin-api/file-manager/container/listFiles": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
     "PUT /plugin-api/file-manager/ftp/moveItem": {
       "access": "user",
       "permission": "file-manager.use"
     },
+    "PUT /plugin-api/file-manager/container/moveItem": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
     "GET /plugin-api/file-manager/ftp/readRange": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "GET /plugin-api/file-manager/container/readRange": {
       "access": "user",
       "permission": "file-manager.use",
       "note": "Own session"
@@ -2512,7 +2590,16 @@
       "permission": "file-manager.use",
       "note": "Own session"
     },
+    "POST /plugin-api/file-manager/container/findBytes": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
     "GET /plugin-api/file-manager/ftp/readFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/container/readFile": {
       "access": "user",
       "permission": "file-manager.use"
     },
@@ -2520,7 +2607,15 @@
       "access": "user",
       "permission": "file-manager.use"
     },
+    "PUT /plugin-api/file-manager/container/renameItem": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
     "GET /plugin-api/file-manager/ftp/resolvePath": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/container/resolvePath": {
       "access": "user",
       "permission": "file-manager.use"
     },
@@ -2528,11 +2623,23 @@
       "access": "user",
       "permission": "file-manager.use"
     },
+    "GET /plugin-api/file-manager/container/status": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
     "POST /plugin-api/file-manager/ftp/uploadFileStream": {
       "access": "user",
       "permission": "file-manager.use"
     },
+    "POST /plugin-api/file-manager/container/uploadFileStream": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
     "POST /plugin-api/file-manager/ftp/writeFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/container/writeFile": {
       "access": "user",
       "permission": "file-manager.use"
     },

@@ -19,6 +19,7 @@ import {
   type RemoteFs,
   type RemoteLogin,
   type RemoteProtocol,
+  type SessionProtocol,
 } from "./types.js";
 import type { FeatureContext } from "../../types.js";
 import { followBySize } from "../follow.js";
@@ -55,9 +56,11 @@ interface Session {
 export function registerRemoteRoutes<S>(
   app: Express,
   ctx: FeatureContext,
-  protocol: RemoteProtocol<S>,
+  protocol: RemoteProtocol<S> | SessionProtocol,
   tasks: HostTasks = new HostTasks(),
 ): void {
+  // Null for a session protocol, which has no host settings or address.
+  const saved = "openSession" in protocol ? null : protocol;
   const at = (path: string) => `/${protocol.id}${path}`;
   const label = protocol.label;
   // No prototype, so an id like "__proto__" is only ever a missing key.
@@ -127,15 +130,17 @@ export function registerRemoteRoutes<S>(
     return { session, sessionId, userId };
   }
 
-  ctx.hosts.status.registerPort(protocol.id, async (hostId) =>
-    protocol.port(await protocol.readSettings(ctx, hostId)),
-  );
+  if (saved) {
+    ctx.hosts.status.registerPort(saved.id, async (hostId) =>
+      saved.port(await saved.readSettings(ctx, hostId)),
+    );
+  }
 
   /**
    * @openapi
    * /plugin-api/file-manager/{protocol}/connect:
    *   post:
-   *     summary: Open an FTP, WebDAV or SMB session for a host
+   *     summary: Open an FTP, WebDAV, SMB or container files session
    *     tags:
    *       - File Manager
    *     parameters:
@@ -144,7 +149,7 @@ export function registerRemoteRoutes<S>(
    *         required: true
    *         schema:
    *           type: string
-   *           enum: [ftp, webdav, smb]
+   *           enum: [ftp, webdav, smb, container]
    *     requestBody:
    *       required: true
    *       content:
@@ -165,7 +170,7 @@ export function registerRemoteRoutes<S>(
    *                   password: { type: string }
    *                   fields:
    *                     type: object
-   *                     description: Protocol options, like share, domain, path, https, secure and allowSelfSigned.
+   *                     description: "Protocol options, like share, domain, path, https, secure and allowSelfSigned. For container: dockerSessionId, kind (container, volume or image) and target."
    *                     additionalProperties: { type: string }
    *     responses:
    *       200: { description: Connected. }
@@ -180,9 +185,12 @@ export function registerRemoteRoutes<S>(
     if (!userId)
       return res.status(401).json({ error: "Authentication required" });
     if (typeof sessionId === "string" && sessionId && isRecord(quick)) {
-      return connectQuick(res, userId, sessionId, quick);
+      return saved
+        ? connectQuick(res, userId, sessionId, quick)
+        : connectSession(res, userId, sessionId, quick);
     }
     if (
+      !saved ||
       typeof sessionId !== "string" ||
       !sessionId ||
       !Number.isInteger(Number(hostId))
@@ -217,8 +225,8 @@ export function registerRemoteRoutes<S>(
 
     let fs: RemoteFs;
     try {
-      const settings = await protocol.readSettings(ctx, Number(hostId));
-      fs = await openRemote(protocol.id, loginOf(target), settings);
+      const settings = await saved.readSettings(ctx, Number(hostId));
+      fs = await openRemote(saved.id, loginOf(target), settings);
     } catch (error) {
       return refuse(res, error, 502);
     }
@@ -233,6 +241,49 @@ export function registerRemoteRoutes<S>(
     touch(sessionId);
     res.json({ success: true, message: `${label} connected` });
   });
+
+  function fieldsOf(value: unknown): Record<string, string> {
+    const fields: Record<string, string> = {};
+    if (isRecord(value)) {
+      for (const [key, entry] of Object.entries(value)) {
+        if (typeof entry === "string") fields[key] = entry;
+      }
+    }
+    return fields;
+  }
+
+  async function connectSession(
+    res: Response,
+    userId: string,
+    sessionId: string,
+    quick: Record<string, unknown>,
+  ) {
+    const existing = sessions[sessionId];
+    if (existing && existing.userId !== userId) {
+      return res.status(403).json({ error: "Session access denied" });
+    }
+    close(sessionId);
+    let opened: { fs: RemoteFs; hostId: number };
+    try {
+      opened = await (protocol as SessionProtocol).openSession(
+        fieldsOf(quick.fields),
+      );
+    } catch (error) {
+      if ((error as { status?: number }).status === 403) {
+        return res.status(403).json((error as { body?: unknown }).body ?? {});
+      }
+      return refuse(res, error, 502);
+    }
+    sessions[sessionId] = {
+      fs: opened.fs,
+      userId,
+      hostId: opened.hostId,
+      isConnected: true,
+      tail: Promise.resolve(),
+    };
+    touch(sessionId);
+    return res.json({ success: true, message: `${label} connected` });
+  }
 
   /** A Quick Connect address: never saved, the login comes from the body. */
   async function connectQuick(
@@ -262,12 +313,7 @@ export function registerRemoteRoutes<S>(
     close(sessionId);
     const username = typeof quick.username === "string" ? quick.username : "";
     const password = typeof quick.password === "string" ? quick.password : "";
-    const fields: Record<string, string> = {};
-    if (isRecord(quick.fields)) {
-      for (const [key, value] of Object.entries(quick.fields)) {
-        if (typeof value === "string") fields[key] = value;
-      }
-    }
+    const fields = fieldsOf(quick.fields);
     const bare = ip.replace(/^\[|\]$/g, "");
     const target = {
       host: {
@@ -288,7 +334,7 @@ export function registerRemoteRoutes<S>(
     };
     let fs: RemoteFs;
     try {
-      const settings = protocol.quickSettings(
+      const settings = saved!.quickSettings(
         fields,
         validPort ? port : null,
         bare,

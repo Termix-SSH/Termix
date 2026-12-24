@@ -16,6 +16,7 @@ import { bindDetached } from "./detached.js";
 import { registerFileActionRoutes } from "./action-routes.js";
 import { registerPropertiesRoutes } from "./properties-routes.js";
 import { registerExtractProgressRoutes } from "./extract-archive.js";
+import { containerProtocol } from "./remote-fs/container.js";
 import { ftpProtocol } from "./remote-fs/ftp.js";
 import { registerRemoteRoutes } from "./remote-fs/routes.js";
 import { webdavProtocol } from "./remote-fs/webdav.js";
@@ -194,6 +195,7 @@ export async function activate(ctx: FeatureContext) {
   registerRemoteRoutes(app, ctx, ftpProtocol, tasks);
   registerRemoteRoutes(app, ctx, webdavProtocol, tasks);
   registerRemoteRoutes(app, ctx, smbProtocol, tasks);
+  registerRemoteRoutes(app, ctx, containerProtocol(ctx), tasks);
   registerBookmarkRoutes(app, ctx, bookmarks);
 
   registerArchiveRoutes(app, ctx, store);
