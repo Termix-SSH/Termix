@@ -226,3 +226,16 @@ describe("cleanSchemeName", () => {
     expect(cleanSchemeName(7)).toBe("");
   });
 });
+
+it("refuses a broken file at once instead of hanging", async () => {
+  const started = performance.now();
+
+  await expect(
+    parseColorSchemes("a.yaml", `colors: ${"{".repeat(3000)}`),
+  ).rejects.toThrow();
+  await expect(
+    parseColorSchemes("a.json", `"${'\\"'.repeat(100_000)}`),
+  ).rejects.toThrow();
+
+  expect(performance.now() - started).toBeLessThan(3000);
+});
