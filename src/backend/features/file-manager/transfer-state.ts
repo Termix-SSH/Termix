@@ -54,8 +54,7 @@ export interface HostTransferDeps {
 
 type TransferPhase =
   "compressing" | "transferring" | "benchmarking" | "verifying" | "extracting";
-type TransferStatus =
-  "running" | "success" | "partial" | "error" | "cancelled";
+type TransferStatus = "running" | "success" | "partial" | "error" | "cancelled";
 type TransferMethod = "stream" | "tar" | "item_sftp" | "direct_rsync";
 
 export const pauseGates = new Map<string, TransferPause>();
