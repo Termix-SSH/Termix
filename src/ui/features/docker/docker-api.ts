@@ -24,7 +24,10 @@ import type {
   ImageUpdate,
   StackAction,
   StackDetailData,
+  StackGit,
   StackHistory,
+  GitChange,
+  GitPreview,
   StackSummary,
   StackVersion,
 } from "./types";
@@ -385,6 +388,57 @@ function createDockerApi(api: PluginApiClient) {
       call<{ success: boolean; kind: "compose" | "env" }>(
         "restore the file",
         () => api.post(`/stacks/${sessionId}/${name}/history/${id}/restore`),
+      ),
+
+    createGitStack: (
+      sessionId: string,
+      stack: {
+        name: string;
+        url: string;
+        branch?: string;
+        composePath?: string;
+        credentialId?: number;
+      },
+    ) =>
+      call<{ success: boolean; name: string }>("create the stack", () =>
+        api.post(`/stacks/${sessionId}/git`, stack, LONG),
+      ),
+
+    checkGitStacks: (sessionId: string) =>
+      call<{ updates: string[] }>("check for updates", () =>
+        api.post(`/stacks/${sessionId}/git-check`, {}, LONG),
+      ),
+
+    stackGit: (sessionId: string, name: string) =>
+      call<StackGit & { localEdits: GitChange[] }>("load the repository", () =>
+        api.get(`/stacks/${sessionId}/${name}/git`),
+      ),
+
+    saveStackGit: (
+      sessionId: string,
+      name: string,
+      change: {
+        branch?: string;
+        credentialId?: number | null;
+        checkUpdates?: boolean;
+      },
+    ) =>
+      call<{ success: boolean }>("save the settings", () =>
+        api.patch(`/stacks/${sessionId}/${name}/git`, change),
+      ),
+
+    previewStackGit: (sessionId: string, name: string) =>
+      call<GitPreview>("check for changes", () =>
+        api.post(`/stacks/${sessionId}/${name}/git/check`, {}, LONG),
+      ),
+
+    pullStackGit: (
+      sessionId: string,
+      name: string,
+      body: { target: string; local: "block" | "keep" | "discard" },
+    ) =>
+      call<{ success: boolean }>("pull the changes", () =>
+        api.post(`/stacks/${sessionId}/${name}/git/pull`, body, LONG),
       ),
 
     stackAction: (

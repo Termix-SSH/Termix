@@ -21,6 +21,7 @@ import { ToolbarSelect } from "@/components/panel-layout";
 import { RowMenuButton, type RowAction } from "@/components/row-actions";
 import { useConfirm } from "@/components/surface/surface-scope";
 import { useSaveCheck } from "@/components/editor-lint/use-save-check";
+import { Badge } from "@/components/badge";
 import { ViewTabs } from "@/components/view-tabs";
 import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -39,8 +40,12 @@ const HistoryView = React.lazy(() =>
   import("./HistoryView").then((module) => ({ default: module.HistoryView })),
 );
 
+const GitView = React.lazy(() =>
+  import("./GitView").then((module) => ({ default: module.GitView })),
+);
+
 type DetailTab =
-  "overview" | "compose" | "env" | "logs" | "terminal" | "events";
+  "overview" | "compose" | "env" | "git" | "logs" | "terminal" | "events";
 
 interface StackDetailProps {
   sessionId: string;
@@ -154,6 +159,19 @@ export function StackDetail({
     setTab("overview");
     void load(true);
   }, [load]);
+
+  const checkDue = data?.git?.checkUpdates === true;
+  React.useEffect(() => {
+    if (!checkDue) return;
+    let cancelled = false;
+    docker
+      .checkGitStacks(sessionId)
+      .then(() => (cancelled ? undefined : load(false)))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [checkDue, docker, sessionId, load]);
 
   useAdaptivePolling(
     async () => {
@@ -276,6 +294,18 @@ export function StackDetail({
     if (deploy) await run("deploy");
   };
 
+  /** New files arrived: show them, then offer to deploy. */
+  const pulled = async () => {
+    await load(true);
+    onChanged();
+    const deploy = await confirm({
+      title: t("docker.stacks.history.deployNow", { name }),
+      confirmLabel: t("docker.stacks.deploy"),
+      cancelLabel: t("docker.stacks.history.later"),
+    });
+    if (deploy) await run("deploy");
+  };
+
   const validate = async () => {
     setBusy("validate");
     try {
@@ -316,6 +346,9 @@ export function StackDetail({
       ? [
           { id: "compose" as const, label: t("docker.stacks.compose") },
           { id: "env" as const, label: t("docker.stacks.env") },
+          ...(data?.git
+            ? [{ id: "git" as const, label: t("docker.stacks.git.tab") }]
+            : []),
         ]
       : []),
     { id: "events", label: t("docker.stacks.events") },
@@ -421,7 +454,18 @@ export function StackDetail({
       onBack={onBack}
       title={name}
       scroll={false}
-      status={data && <StackStateBadge state={data.state} />}
+      status={
+        data && (
+          <span className="flex items-center gap-1">
+            <StackStateBadge state={data.state} />
+            {data.git?.updateAvailable && (
+              <Badge variant="accent">
+                {t("docker.stacks.git.updateAvailable")}
+              </Badge>
+            )}
+          </span>
+        )
+      }
       actions={
         <>
           <Button
@@ -531,6 +575,19 @@ export function StackDetail({
             </Button>
           </Pane>
         </>
+      ) : tab === "git" && data.git ? (
+        <React.Suspense fallback={<LoadingState />}>
+          <GitView
+            sessionId={sessionId}
+            name={name}
+            git={data.git}
+            onChanged={() => {
+              void load(false);
+              onChanged();
+            }}
+            onPulled={() => void pulled()}
+          />
+        </React.Suspense>
       ) : tab === "events" ? (
         <StackEvents events={events} onClear={() => setEvents([])} />
       ) : tab === "logs" ? (

@@ -139,6 +139,8 @@ export interface StackSummary {
   running: number;
   total: number;
   composeFile: string | null;
+  /** Set for a stack made from a Git repository. */
+  git?: { updateAvailable: boolean; checkDue: boolean };
 }
 
 export interface StackService {
@@ -163,6 +165,36 @@ export interface StackDetailData {
   state: StackState;
   running: number;
   total: number;
+  git?: StackGit | null;
+}
+
+export interface StackGit {
+  url: string;
+  branch: string;
+  composePath: string;
+  credentialId: number | null;
+  /** host: git on the host. termix: Termix copies the files over. */
+  mode: "host" | "termix";
+  commit: string;
+  remoteCommit: string | null;
+  checkedAt: string | null;
+  checkUpdates: boolean;
+  updateAvailable: boolean;
+}
+
+export interface GitChange {
+  status: string;
+  path: string;
+}
+
+export interface GitPreview {
+  head: string;
+  target: string;
+  commits: { id: string; author: string; date: string; subject: string }[];
+  files: GitChange[];
+  oldCompose: string;
+  newCompose: string;
+  localEdits: GitChange[];
 }
 
 export interface StackVersionInfo {
