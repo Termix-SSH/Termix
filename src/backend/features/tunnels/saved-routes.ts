@@ -2,6 +2,7 @@ import type { Request, Response, Router } from "express";
 import type { TunnelConnection } from "./types.js";
 import type { SavedTunnelStore } from "./saved-store.js";
 import type { FeatureContext } from "../types.js";
+import { sharedSaveRefusal } from "./shared-saves.js";
 import { isSocketPath, socketOf } from "../../../types/tunnels/sockets.js";
 
 const MAX_TUNNELS_PER_HOST = 100;
@@ -104,7 +105,7 @@ export function registerSavedTunnelRoutes(
    *       400:
    *         description: A tunnel is not valid.
    *       403:
-   *         description: No edit access to the host.
+   *         description: No edit access to the host, or a tunnel only its owner may add.
    */
   router.put("/saved/:hostId", async (req: Request, res: Response) => {
     const hostId = Number(req.params.hostId);
@@ -119,6 +120,14 @@ export function registerSavedTunnelRoutes(
     if (!host) {
       return res.status(403).json({ error: "Access denied to this host" });
     }
+
+    const refusal = await sharedSaveRefusal(
+      ctx,
+      hostId,
+      connections,
+      (await store.get(hostId))?.connections ?? [],
+    );
+    if (refusal) return res.status(403).json({ error: refusal });
 
     await store.set(hostId, host.userId, connections);
     res.json({ hostId, connections });

@@ -286,6 +286,15 @@ export const CORE_RATE_LIMITS: RateLimitRule[] = [
     account: sessionAccount,
   },
   {
+    // Each one sends a mail or calls an address the user typed.
+    name: "alert-test",
+    methods: ["POST"],
+    path: /^\/plugin-api\/alerts\/channels\/[^/]+\/test$/,
+    perIp: { max: 120, windowMs: 10 * MINUTE },
+    perAccount: { max: 30, windowMs: 10 * MINUTE },
+    account: sessionAccount,
+  },
+  {
     // Fetches an address the user typed.
     name: "theme-import",
     methods: ["POST"],
