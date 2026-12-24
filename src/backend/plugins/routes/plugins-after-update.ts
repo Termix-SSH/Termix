@@ -29,11 +29,7 @@ interface Helpers {
 }
 
 function failed(res: Response, message: string, error: unknown): void {
-  databaseLogger.error(
-    message,
-    error instanceof Error ? error : new Error(String(error)),
-    { operation: "old_plugins_route" },
-  );
+  databaseLogger.error(message, error, { operation: "old_plugins_route" });
   res.status(500).json({ error: message });
 }
 

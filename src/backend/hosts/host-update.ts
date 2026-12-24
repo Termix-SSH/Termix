@@ -1,6 +1,5 @@
 import { sshLogger, databaseLogger } from "../logging/logger.js";
-import { getErrorMessage } from "../utils/error-message.js";
-import { applyFolderAccessRules } from "../rbac/folder-access-inheritance.js";
+import { followHostWrite } from "./follow-host-write.js";
 import { PermissionManager } from "../rbac/permission-manager.js";
 import {
   createCurrentHostResolutionRepository,
@@ -12,6 +11,7 @@ import {
   getAuditUsername,
   type getRequestMeta,
 } from "../audit/audit-logger.js";
+import { sharedEditRefusal } from "./shared-edit.js";
 import { resolveHostCredentials } from "./resolve-host-credentials.js";
 import {
   containsOwnerPrivateAuthUpdate,
@@ -28,6 +28,8 @@ import {
 import {
   applyDefaultsAfterHostWrite,
   applyHostDefaultsToWrite,
+  hostMoved,
+  type DefaultsContext,
 } from "./defaults/index.js";
 import {
   applyProtocolAuthPlan,
@@ -72,38 +74,6 @@ function keepOwnerAuthPrivate(
   return null;
 }
 
-/** Shares that follow a host have to follow an edit of it too. */
-async function followHostUpdate(
-  hostId: number,
-  ownerId: string,
-  folder: string | null | undefined,
-): Promise<void> {
-  // A host that moved into a folder inherits that folder's standing shares.
-  try {
-    await applyFolderAccessRules(hostId, ownerId, folder);
-  } catch (folderAccessError) {
-    sshLogger.warn("Failed to inherit folder access on host update", {
-      operation: "host_update_folder_access",
-      hostId: hostId,
-      error: getErrorMessage(folderAccessError),
-    });
-  }
-
-  // Keep every recipient's re-encrypted secret snapshots in sync with
-  // the updated host record.
-  try {
-    const { SharedHostSecretsManager } =
-      await import("../rbac/shared-host-secrets-manager.js");
-    await SharedHostSecretsManager.getInstance().resyncHost(hostId);
-  } catch (resyncError) {
-    sshLogger.warn("Failed to resync shared host secrets after update", {
-      operation: "host_update_resync",
-      hostId: hostId,
-      error: getErrorMessage(resyncError),
-    });
-  }
-}
-
 /** Saves an edit for the owner or a shared editor, with the audit row. */
 export async function saveHostEdit({
   userId,
@@ -112,7 +82,7 @@ export async function saveHostEdit({
   columns: sshDataObj,
   protocolAuthPatch,
   requestMeta,
-  deferDefaults = false,
+  batch,
 }: {
   userId: string;
   hostId: string;
@@ -120,8 +90,11 @@ export async function saveHostEdit({
   columns: Record<string, unknown>;
   protocolAuthPatch: ReturnType<typeof readProtocolAuthPayload>;
   requestMeta: ReturnType<typeof getRequestMeta>;
-  /** A bulk edit applies the defaults once, after its last host. */
-  deferDefaults?: boolean;
+  /**
+   * A bulk edit reads the defaults once for all its hosts, and applies them
+   * after the last one.
+   */
+  batch?: DefaultsContext;
 }) {
   const { name, ip } = hostData;
   const accessInfo = await permissionManager.canAccessHost(
@@ -164,6 +137,16 @@ export async function saveHostEdit({
   if (!accessInfo.isOwner) {
     const refused = keepOwnerAuthPrivate(hostData, sshDataObj);
     if (refused) return { status: 403, error: refused };
+    const notTheirs = await sharedEditRefusal(
+      userId,
+      ownerId,
+      Number(hostId),
+      sshDataObj,
+    );
+    if (notTheirs) return { status: 403, error: notTheirs };
+    // Where a host sits decides its defaults and shares, so it stays put.
+    delete sshDataObj.folder;
+    delete sshDataObj.parentHostId;
   }
 
   let protocolAuthPlan: PlannedProtocolAuth | null = null;
@@ -219,6 +202,7 @@ export async function saveHostEdit({
       body: hostData,
       stored: storedRow,
       lockedKeys: accessInfo.isOwner ? [] : ["auth"],
+      context: batch,
     }),
   );
 
@@ -227,15 +211,9 @@ export async function saveHostEdit({
     Number(hostId),
     sshDataObj,
   );
-  if (!deferDefaults) {
+  if (!batch) {
     await applyDefaultsAfterHostWrite(Number(hostId), {
-      moved:
-        !!storedRow &&
-        ((sshDataObj.folder !== undefined &&
-          (sshDataObj.folder ?? null) !== (storedRow.folder ?? null)) ||
-          (sshDataObj.parentHostId !== undefined &&
-            (sshDataObj.parentHostId ?? null) !==
-              (storedRow.parentHostId ?? null))),
+      moved: hostMoved(sshDataObj, storedRow),
       ownerId,
     });
   }
@@ -243,9 +221,9 @@ export async function saveHostEdit({
     await applyProtocolAuthPlan(ownerId, Number(hostId), protocolAuthPlan);
   }
 
-  await followHostUpdate(
-    Number(hostId),
+  await followHostWrite(
     ownerId,
+    Number(hostId),
     // A partial write that leaves the folder alone still follows its rules.
     (sshDataObj.folder === undefined
       ? storedRow?.folder

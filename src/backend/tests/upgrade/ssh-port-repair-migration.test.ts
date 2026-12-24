@@ -19,8 +19,6 @@ vi.mock("../../database/repositories/factory.js", () => ({
         throw new Error("connection lost");
       }
       state.updates.push({ row, values });
-      // The hook the real factory gives the repository on SQLite.
-      await DatabaseSaveTrigger.forceSave("host_defaults_repository_write");
       return true;
     },
   }),
@@ -29,11 +27,8 @@ vi.mock("../../logging/logger.js", () => ({
   databaseLogger: { info: vi.fn(), warn: state.warn },
 }));
 
-const { DatabaseSaveTrigger } =
-  await import("../../database/database-save-trigger.js");
 const { runSshPortRepairMigration } =
   await import("../../upgrade/ssh-port-repair-migration.js");
-const save = vi.fn(async () => {});
 
 const legacy = {
   id: 1,
@@ -51,13 +46,10 @@ beforeEach(() => {
   state.updates = [];
   state.failAt = 0;
   state.warn.mockClear();
-  save.mockClear();
-  DatabaseSaveTrigger.cleanup();
-  DatabaseSaveTrigger.initialize(save);
 });
 
 describe("runSshPortRepairMigration", () => {
-  it("repairs and saves once", async () => {
+  it("repairs a port that differs", async () => {
     await runSshPortRepairMigration();
     expect(state.updates).toEqual([
       {
@@ -65,29 +57,14 @@ describe("runSshPortRepairMigration", () => {
         values: { sshPort: 2222, defaultOverrides: '{"core":["sshPort"]}' },
       },
     ]);
-    expect(save).toHaveBeenCalledOnce();
   });
 
-  it("saves the database once for many hosts", async () => {
-    state.mismatches = [1, 2, 3].map((id) => ({ ...legacy, id }));
-    await runSshPortRepairMigration();
-    expect(state.updates).toHaveLength(3);
-    expect(save).toHaveBeenCalledOnce();
-  });
-
-  it("still saves the hosts written before a failure", async () => {
+  it("stops at a failure and says so", async () => {
     state.mismatches = [1, 2, 3].map((id) => ({ ...legacy, id }));
     state.failAt = 2;
     await runSshPortRepairMigration();
     expect(state.updates).toHaveLength(1);
-    expect(save).toHaveBeenCalledOnce();
     expect(state.warn).toHaveBeenCalledOnce();
-  });
-
-  it("does not save when nothing changed", async () => {
-    state.mismatches = [];
-    await runSshPortRepairMigration();
-    expect(save).not.toHaveBeenCalled();
   });
 
   it("skips a linked desktop, whose sync would push every repair", async () => {

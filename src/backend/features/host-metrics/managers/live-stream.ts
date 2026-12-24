@@ -47,7 +47,7 @@ export const liveStreamCmd = (
 
 const IDLE_MS = 10_000;
 const FAIL_RETRY_MS = 5000;
-// A host without /proc (macOS, BSD) is not asked again for this long.
+// A host without /proc (macOS, BSD) or sh (Windows) is not asked again for this long.
 const UNSUPPORTED_MS = 10 * 60_000;
 const MAX_BUF = 1_000_000;
 const waitMs = (ms: number) => Math.max(5000, 2 * ms + 3000);
@@ -82,7 +82,8 @@ export class LiveUnsupportedError extends Error {
   }
 }
 
-const isUnsupported = (e: Error) => /\/proc data missing/.test(e.message);
+const isUnsupported = (e: Error) =>
+  e instanceof LiveUnsupportedError || /\/proc data missing/.test(e.message);
 
 /** Returns the freshest sample for a host, starting its stream on first use. */
 export function createSamplers(runOnHost: RunOnHost) {
@@ -184,9 +185,17 @@ export function createSamplers(runOnHost: RunOnHost) {
                 }
               }
             });
-            stream.on("close", () => {
+            stream.on("close", (code?: number | null) => {
+              // The loop never ends by itself, so a failed exit before the
+              // first frame means the host cannot run it.
               if (!slot.stopped)
-                fail(slot, new Error("live stream closed"), hostId);
+                fail(
+                  slot,
+                  code && !slot.prev
+                    ? new LiveUnsupportedError()
+                    : new Error("live stream closed"),
+                  hostId,
+                );
               resolve();
             });
           });

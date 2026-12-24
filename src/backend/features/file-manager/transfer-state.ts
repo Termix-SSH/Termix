@@ -48,20 +48,13 @@ export interface HostTransferDeps {
     dedicatedSessionId: string,
     userId: string,
     transferId: string,
-    options?: { allowBrowseDisconnected?: boolean },
   ) => Promise<SSHSessionLike>;
   closeDedicatedTransferSession: (sessionId: string) => void;
 }
 
 type TransferPhase =
-  | "compressing"
-  | "transferring"
-  | "benchmarking"
-  | "verifying"
-  | "extracting"
-  | "reconnecting";
-export type TransferStatus =
-  "running" | "success" | "partial" | "error" | "cancelled";
+  "compressing" | "transferring" | "benchmarking" | "verifying" | "extracting";
+type TransferStatus = "running" | "success" | "partial" | "error" | "cancelled";
 type TransferMethod = "stream" | "tar" | "item_sftp" | "direct_rsync";
 
 export const pauseGates = new Map<string, TransferPause>();
@@ -82,11 +75,8 @@ export interface TransferProgress {
   userId?: string;
   sourceSessionId?: string;
   destSessionId?: string;
-  dedicatedSourceSessionId?: string;
-  dedicatedDestSessionId?: string;
   startedAt?: number;
   lastActivityAt?: number;
-  reconnectingAt?: number;
   timings?: TransferTimings;
   sourceDeleted?: boolean;
   moveRequested?: boolean;
@@ -122,6 +112,7 @@ export interface TransferRequest {
   parallelSegmentCount?: number;
 }
 
+/** Running transfers, and the last finished ones for their status. */
 export const activeTransfers = new Map<string, TransferProgress>();
 export const cancelRequestedTransfers = new Set<string>();
 
@@ -262,6 +253,17 @@ export function cancelledProgressPatch(
   };
 }
 
+const KEEP_FINISHED = 200;
+
+function dropOldTransfers(justFinished: string): void {
+  for (const [id, { status }] of activeTransfers) {
+    if (activeTransfers.size <= KEEP_FINISHED) return;
+    if (status === "running" || id === justFinished) continue;
+    activeTransfers.delete(id);
+    forgetConfirmed(id);
+  }
+}
+
 export function finalizeTransfer(
   transferId: string,
   patch: Partial<TransferProgress>,
@@ -281,6 +283,7 @@ export function finalizeTransfer(
     ...patch,
   };
   activeTransfers.set(transferId, result);
+  dropOldTransfers(transferId);
   // Keep confirmed bytes after an error so Retry can resume safely.
   if (result.status !== "error") forgetConfirmed(transferId);
   reportTransferJob(result);

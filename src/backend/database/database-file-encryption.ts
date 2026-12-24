@@ -18,6 +18,8 @@ interface EncryptedFileMetadata {
 }
 
 const ENCRYPT_CHUNK_BYTES = 4 * 1024 * 1024;
+/** Far more than the few hundred bytes the header of a real file takes. */
+const MAX_METADATA_BYTES = 64 * 1024;
 
 class DatabaseFileEncryption {
   private static readonly VERSION = "v2";
@@ -40,8 +42,7 @@ class DatabaseFileEncryption {
         key,
         iv,
       ) as crypto.CipherGCM;
-      // This runs on every save, so a big database must not hold up the event
-      // loop for the whole encryption.
+      // In parts, so a big database does not hold up the event loop.
       const parts: Buffer[] = [];
       for (
         let offset = 0;
@@ -142,9 +143,9 @@ class DatabaseFileEncryption {
         throw new Error("Invalid metadata length in single-file format");
       }
 
-      const metadataJson = fileBuffer.slice(4, metadataEnd).toString("utf8");
+      const metadataJson = fileBuffer.subarray(4, metadataEnd).toString("utf8");
       metadata = JSON.parse(metadataJson);
-      encryptedData = fileBuffer.slice(metadataEnd);
+      encryptedData = fileBuffer.subarray(metadataEnd);
 
       if (!metadata.iv || !metadata.tag || !metadata.version) {
         throw new Error("Invalid metadata structure in single-file format");
@@ -294,36 +295,20 @@ class DatabaseFileEncryption {
       return false;
     }
 
-    const metadataPath = `${filePath}${this.METADATA_FILE_SUFFIX}`;
-    if (fs.existsSync(metadataPath)) {
-      try {
-        const metadataContent = fs.readFileSync(metadataPath, "utf8");
-        const metadata: EncryptedFileMetadata = JSON.parse(metadataContent);
-        if (
-          metadata.version === this.VERSION &&
-          metadata.algorithm === this.ALGORITHM
-        ) {
-          return true;
-        }
-      } catch {
-        // .meta parse failed, fall through to single-file detection
-      }
-    }
+    // Versions before 26.10 kept the metadata in a file of its own.
+    if (fs.existsSync(`${filePath}${this.METADATA_FILE_SUFFIX}`)) return true;
 
+    const fd = fs.openSync(filePath, "r");
     try {
-      const fileBuffer = fs.readFileSync(filePath);
-      if (fileBuffer.length < 4) return false;
-
-      const metadataLength = fileBuffer.readUInt32BE(0);
-      const metadataEnd = 4 + metadataLength;
-
-      if (metadataLength <= 0 || metadataEnd > fileBuffer.length) {
-        return false;
-      }
-
-      const metadataJson = fileBuffer.slice(4, metadataEnd).toString("utf8");
-      const metadata: EncryptedFileMetadata = JSON.parse(metadataJson);
-
+      const length = Buffer.alloc(4);
+      if (fs.readSync(fd, length, 0, 4, 0) < 4) return false;
+      const metadataLength = length.readUInt32BE(0);
+      if (metadataLength > MAX_METADATA_BYTES) return false;
+      const metadataJson = Buffer.alloc(metadataLength);
+      fs.readSync(fd, metadataJson, 0, metadataLength, 4);
+      const metadata: EncryptedFileMetadata = JSON.parse(
+        metadataJson.toString("utf8"),
+      );
       return (
         metadata.version === this.VERSION &&
         metadata.algorithm === this.ALGORITHM &&
@@ -332,6 +317,8 @@ class DatabaseFileEncryption {
       );
     } catch {
       return false;
+    } finally {
+      fs.closeSync(fd);
     }
   }
 }

@@ -46,6 +46,7 @@ vi.mock("../../rbac/permission-manager.js", () => ({
     getInstance: () => ({
       hasPermission: async () => state.viewAll,
       canAccessHost: async () => ({ hasAccess: state.hostAccess }),
+      hostAccessChecker: async () => () => ({ hasAccess: state.hostAccess }),
     }),
   },
 }));

@@ -5,8 +5,8 @@ import { canOpenFiles } from "./host-settings";
 import { lazy, Suspense, type ComponentType } from "react";
 import {
   ArrowSwitchIcon,
+  FileDirectoryIcon,
   FileDirectoryOpenFillIcon,
-  SearchIcon,
 } from "@/components/icons";
 import {
   invokeAction,
@@ -131,7 +131,7 @@ export function activate(app: TermixApp): void {
   // The Docker pages browse containers and volumes with the Files screen.
   app.registerComponent("file-manager.container-files", ContainerFilesView);
   app.registerTab("files", FilesTab as unknown as ComponentType<TabProps>, {
-    icon: SearchIcon,
+    icon: FileDirectoryIcon,
     titleKey: "nav.files",
     requiresHost: true,
     noHostMessageKey: "fileManager.noHostSelected",
@@ -163,7 +163,7 @@ export function activate(app: TermixApp): void {
   app.registerHostAction({
     id: "files",
     titleKey: "nav.files",
-    icon: SearchIcon,
+    icon: FileDirectoryIcon,
     kind: "open",
     order: 20,
     tabType: "files",
@@ -175,7 +175,7 @@ export function activate(app: TermixApp): void {
   app.registerPaletteEntry({
     id: "files.open",
     titleKey: "nav.openFileManager",
-    icon: SearchIcon,
+    icon: FileDirectoryIcon,
     keywords: ["files", "sftp", "browse", "upload", "download"],
     scope: "host",
     when: (host) => canOpenFiles(host),
@@ -193,7 +193,7 @@ export function activate(app: TermixApp): void {
     name: "File Manager",
     description: "Embedded SFTP file manager for a configured host",
     category: "system",
-    icon: <SearchIcon size={16} />,
+    icon: <FileDirectoryIcon size={16} />,
     defaultConfig: { hostId: 0 },
     defaultSize: { w: GRID_SIZE * 20, h: GRID_SIZE * 14 },
     minSize: { w: GRID_SIZE * 10, h: GRID_SIZE * 8 },

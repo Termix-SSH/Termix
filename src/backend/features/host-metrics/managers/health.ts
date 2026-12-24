@@ -47,6 +47,7 @@ export interface HealthResult {
 const TARGET_RE = /^[A-Za-z0-9.\-_:]+$/;
 const PATH_RE = /^\/[A-Za-z0-9._~!$&'()*+,;=:@/%-]*$/;
 
+const MAX_CHECKS = 100;
 const MAX_COMMAND_LENGTH = 2000;
 const MAX_OUTPUT = 4096;
 const SCRIPT_TIMEOUT_MS = 15000;
@@ -365,7 +366,9 @@ export function parseChecks(json: string | null | undefined): HealthCheck[] {
   if (!json) return [];
   try {
     const parsed = JSON.parse(json);
-    return Array.isArray(parsed) ? parsed.filter(isValidHealthCheck) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter(isValidHealthCheck).slice(0, MAX_CHECKS)
+      : [];
   } catch {
     return [];
   }
@@ -526,7 +529,11 @@ export function registerHealthRoutes(
           checks?: unknown;
           intervalSeconds?: number;
         };
-        if (!Array.isArray(checks) || !checks.every(isValidHealthCheck)) {
+        if (
+          !Array.isArray(checks) ||
+          checks.length > MAX_CHECKS ||
+          !checks.every(isValidHealthCheck)
+        ) {
           throw new ManagerInputError("Invalid checks");
         }
         const interval =

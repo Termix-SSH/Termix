@@ -85,6 +85,18 @@
       "permission": "credentials.view",
       "note": "Reads a key the caller sends; touches no stored data"
     },
+    "POST /credentials/generate-key-pair": {
+      "access": "user",
+      "permission": "credentials.create",
+      "body": {
+        "keyType": "ssh-ed25519"
+      }
+    },
+    "POST /credentials/generate-public-key": {
+      "access": "user",
+      "permission": "credentials.view",
+      "note": "Reads a key the caller sends; touches no stored data"
+    },
     "POST /credentials/:id/deploy": {
       "access": "user",
       "permission": "credentials.view",

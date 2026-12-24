@@ -33,10 +33,7 @@ const host = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-function setup(
-  answers: Array<Record<string, unknown> | Error>,
-  initialFormat?: "sshconfig",
-) {
+function setup(answers: Array<Record<string, unknown> | Error>) {
   const api = {
     post: vi.fn(async () => {
       const next = answers.shift()!;
@@ -48,7 +45,6 @@ function setup(
   render(
     <AppImportView
       api={api as never}
-      initialFormat={initialFormat}
       onClose={onClose}
       onImported={() => {}}
     />,
@@ -96,25 +92,22 @@ describe("AppImportView", () => {
   };
 
   it("previews jump hosts and the lines it could not turn over", async () => {
-    const { api, pick, onClose } = setup(
-      [
-        preview,
-        {
-          success: 2,
-          updated: 0,
-          failed: 0,
-          errors: [],
-          notImported: [],
-          warnings,
-        },
-      ],
-      "sshconfig",
-    );
+    const { api, pick, onClose } = setup([
+      preview,
+      {
+        success: 2,
+        updated: 0,
+        failed: 0,
+        errors: [],
+        notImported: [],
+        warnings,
+      },
+    ]);
     pick();
     await waitFor(() => expect(text()).toContain("appImport.found"));
     expect(api.post).toHaveBeenCalledWith(
       "/app-import",
-      expect.objectContaining({ format: "sshconfig", preview: true }),
+      expect.objectContaining({ format: "auto", preview: true }),
     );
     expect(text()).toContain('appImport.via:{"hosts":"bastion"}');
     expect(text()).toContain('appImport.existing:{"name":"Bastion"}');

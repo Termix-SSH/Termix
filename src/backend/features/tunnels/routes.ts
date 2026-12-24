@@ -344,11 +344,15 @@ export function registerTunnelRoutes(
     } catch (error) {
       const reason = getErrorMessage(error);
       ctx.log.warn(`Tunnel ${tunnelName} could not start: ${reason}`);
-      manager.broadcast(tunnelName, {
-        connected: false,
-        status: CONNECTION_STATES.FAILED,
-        reason,
-      });
+      // Never the status of a tunnel on another host with the same name.
+      const running = manager.configs.get(tunnelName);
+      if (!running || running.sourceHostId === sourceHostId) {
+        manager.broadcast(tunnelName, {
+          connected: false,
+          status: CONNECTION_STATES.FAILED,
+          reason,
+        });
+      }
     }
 
     res.json({ message: "Connection request received", tunnelName });

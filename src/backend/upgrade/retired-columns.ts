@@ -42,6 +42,9 @@ const PROTOCOL_COLUMNS = [
 ];
 const TOTP_COLUMNS = ["totp_enabled", "totp_secret", "totp_backup_codes"];
 
+/** What SQLite, Postgres and MySQL say about a column that is not there. */
+const NO_COLUMN = /no such column|does not exist|unknown column/i;
+
 async function present(table: string, columns: string[]): Promise<string[]> {
   const found: string[] = [];
   for (const column of columns) {
@@ -50,8 +53,11 @@ async function present(table: string, columns: string[]): Promise<string[]> {
         sql`SELECT ${sql.identifier(column)} FROM ${sql.identifier(table)} WHERE 1 = 0`,
       );
       found.push(column);
-    } catch {
-      // Already gone, or never there.
+    } catch (error) {
+      // Any other failure is not proof that it is gone.
+      const { cause } = error as Error;
+      const text = `${getErrorMessage(error)} ${cause ? getErrorMessage(cause) : ""}`;
+      if (!NO_COLUMN.test(text)) throw error;
     }
   }
   return found;

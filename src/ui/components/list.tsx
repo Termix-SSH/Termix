@@ -25,11 +25,14 @@ export function List({
   fill = false,
   endLine = false,
   separated = false,
+  ref,
   className,
   children,
 }: {
   /** Names the list for screen readers. */
   label?: string;
+  /** The box itself, which scrolls when it has a height. */
+  ref?: React.Ref<HTMLDivElement>;
   /** Shown instead of the rows when there are none. */
   empty?: React.ReactNode;
   /** Fills its pane: scrolls, no box. */
@@ -48,6 +51,7 @@ export function List({
     "[&>[data-slot=list-row]:last-child]:border-b-0 [&>[data-slot=list-group]:last-child]:border-b-0";
   return (
     <div
+      ref={ref}
       role="group"
       aria-label={label}
       data-slot="list"

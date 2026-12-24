@@ -34,10 +34,6 @@ vi.mock("../../../logging/logger.js", () => {
   return { authLogger: log, databaseLogger: log };
 });
 
-vi.mock("../../../database/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: { forceSave: vi.fn(async () => {}) },
-}));
-
 vi.mock("../../../audit/audit-logger.js", () => ({
   logAudit: async (params: Record<string, unknown>) => {
     state.auditCalls.push(params);
@@ -48,6 +44,15 @@ vi.mock("../../../audit/audit-logger.js", () => ({
 vi.mock("../../../crypto/data-crypto.js", () => ({
   DataCrypto: {
     canUserAccessData: (userId: string) => state.unlockedUsers.has(userId),
+  },
+}));
+
+vi.mock("../../../crypto/user-keys.js", () => ({
+  UserKeyManager: {
+    getInstance: () => ({
+      usersWithDEK: async (ids: string[]) =>
+        new Set(ids.filter((id) => state.unlockedUsers.has(id))),
+    }),
   },
 }));
 

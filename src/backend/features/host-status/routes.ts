@@ -51,12 +51,13 @@ export function registerRoutes(
     if (!userId) return res.status(401).json({ error: "Not authenticated" });
     const requested = parseHostIds(req.query.hostIds);
     const statuses = await service.statusesFor(userId, requested);
+    const asked = requested && new Set(requested);
     const reachable = new Set(
       (await reachableTargets(userId)).map((target) => target.id),
     );
     const result: Record<number, unknown> = {};
     for (const [id, entry] of statuses) {
-      if (reachable.has(id) && (!requested || requested.includes(id))) {
+      if (reachable.has(id) && (!asked || asked.has(id))) {
         result[id] = entry;
       }
     }

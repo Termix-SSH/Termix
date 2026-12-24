@@ -1,5 +1,6 @@
 import type { Duplex } from "node:stream";
 import type { FeatureLog } from "../types.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 function parseSocksAddress(buffer: Buffer): {
   address: string;
@@ -93,9 +94,9 @@ export function handleSocks5Connect(
         })
         .catch((error: unknown) => {
           log?.warn(
-            `SOCKS5 connect to ${parsed.address}:${parsed.port} failed for tunnel ${tunnelName}: ${
-              error instanceof Error ? error.message : String(error)
-            }`,
+            `SOCKS5 connect to ${parsed.address}:${parsed.port} failed for tunnel ${tunnelName}: ${getErrorMessage(
+              error,
+            )}`,
           );
           fail(0x05);
         });

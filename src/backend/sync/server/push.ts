@@ -28,6 +28,7 @@ import { orderSelfReferences, unheldFields } from "../wire.js";
 import { notifyListeners, reconcileUser } from "./feed.js";
 import { groupPushedFolders } from "../../trash/trash.js";
 import { markWrittenBy } from "./sharing.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export interface PushOp {
   entityType: string;
@@ -265,7 +266,7 @@ export async function applyPush(
         revision: currentRevision + 1,
       });
     } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error);
+      const reason = getErrorMessage(error);
       syncLogger.warn("Rejected a pushed sync change", {
         operation: "sync_push",
         userId,

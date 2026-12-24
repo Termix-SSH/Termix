@@ -48,7 +48,6 @@ export function createTokenStore(
   async function remove(userId: string, profileId: number): Promise<void> {
     if (!(await find(userId, profileId))) return;
     await ctx.db.client().delete(table).where(match(userId, profileId));
-    await ctx.db.persist();
   }
 
   return {
@@ -85,7 +84,6 @@ export function createTokenStore(
           .insert(table)
           .values({ userId, profileId, ...values });
       }
-      await ctx.db.persist();
       return expiresAt;
     },
 
@@ -115,7 +113,6 @@ export function createTokenStore(
         .update(table)
         .set({ lastUsed: new Date().toISOString() })
         .where(match(userId, profileId));
-      await ctx.db.persist({ lazy: true });
       return { sshCert, privateKey, createdAt: String(row.createdAt) };
     },
 

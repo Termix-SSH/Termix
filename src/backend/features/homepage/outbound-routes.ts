@@ -6,6 +6,7 @@ import {
   readTextLimited,
 } from "../../utils/read-limited.js";
 import { ExpiringMap } from "../../utils/expiring-map.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const FETCH_TIMEOUT_MS = 8000;
 const MAX_FAVICON_BYTES = 512 * 1024;
@@ -337,7 +338,7 @@ export function registerOutboundRoutes(
       proxyCache.set(cacheKey, { data }, { ttlMs: ttl });
       res.json(data);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
+      const msg = getErrorMessage(err);
       ctx.log.warn(`Proxy fetch failed for ${targetUrl}: ${msg}`);
       if (msg.includes("not valid JSON")) {
         return res.status(400).json({ error: "Response is not valid JSON" });

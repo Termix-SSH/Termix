@@ -5,7 +5,13 @@ import { setThemePreview } from "../look/theme-preview";
 import { PaintbrushIcon, XIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
-import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
+import { DocsLink } from "@/components/docs-link";
+import {
+  AdvancedBlock,
+  FakeSwitch,
+  SectionCard,
+  SettingRow,
+} from "@/components/section-card";
 import { HostDefaultBadge } from "@/lib/host-defaults-context";
 import { Input } from "@/components/input";
 import { Select } from "@/components/select";
@@ -158,6 +164,12 @@ export function HostTerminalSettings({
     <>
       <SectionCard
         title={t("hosts.terminalAppearance")}
+        actions={
+          <DocsLink
+            core="terminalGuideAppearance"
+            label={t("hosts.terminalAppearance")}
+          />
+        }
         icon={<PaintbrushIcon className="size-icon" />}
       >
         <div className="flex flex-col gap-4 py-3">
@@ -217,7 +229,9 @@ export function HostTerminalSettings({
               <SettingRow
                 label={t("hosts.fontFamilyLabel")}
                 defaultKey="fontFamily"
-                description={t("hosts.fontFamilyCustomHint")}
+                description={
+                  isCustomFont ? t("hosts.fontFamilyCustomHint") : undefined
+                }
               >
                 <Select
                   value={isCustomFont ? CUSTOM_FONT_OPTION : form.fontFamily}
@@ -286,83 +300,14 @@ export function HostTerminalSettings({
                     </Select>
                   </SettingRow>
                   <SettingRow
-                    label={t("hosts.letterSpacingPx")}
-                    defaultKey="letterSpacing"
+                    label={t("hosts.cursorBlinking")}
+                    defaultKey="cursorBlink"
+                    description={t("hosts.cursorBlinkingDesc")}
                   >
-                    <Slider
-                      valueText={`${form.letterSpacing}px`}
-                      aria-label={t("hosts.letterSpacingPx")}
-                      min={-2}
-                      max={10}
-                      step={0.5}
-                      value={[form.letterSpacing]}
-                      onValueChange={([v]) => setField("letterSpacing", v)}
+                    <FakeSwitch
+                      checked={form.cursorBlink}
+                      onChange={(v) => setField("cursorBlink", v)}
                     />
-                  </SettingRow>
-                  <SettingRow label={t("hosts.paddingPx")} defaultKey="padding">
-                    <Slider
-                      valueText={`${form.padding}px`}
-                      aria-label={t("hosts.paddingPx")}
-                      min={0}
-                      max={MAX_TERMINAL_PADDING}
-                      step={1}
-                      value={[form.padding]}
-                      onValueChange={([v]) => setField("padding", v)}
-                    />
-                  </SettingRow>
-                  <SettingRow
-                    label={t("hosts.lineHeightLabel")}
-                    defaultKey="lineHeight"
-                  >
-                    <Slider
-                      valueText={form.lineHeight.toFixed(1)}
-                      aria-label={t("hosts.lineHeightLabel")}
-                      min={1.0}
-                      max={2.0}
-                      step={0.1}
-                      value={[form.lineHeight]}
-                      onValueChange={([v]) => setField("lineHeight", v)}
-                    />
-                  </SettingRow>
-                  <SettingRow
-                    label={t("hosts.bellStyleLabel")}
-                    defaultKey="bellStyle"
-                  >
-                    <Select
-                      value={form.bellStyle}
-                      onChange={(e) =>
-                        setField("bellStyle", e.target.value as BellStyle)
-                      }
-                      className="w-full"
-                    >
-                      {BELL_STYLES.map((b) => (
-                        <option key={b.value} value={b.value}>
-                          {t(b.labelKey)}
-                        </option>
-                      ))}
-                    </Select>
-                  </SettingRow>
-                  <SettingRow
-                    label={t("hosts.backspaceModeLabel")}
-                    defaultKey="backspaceMode"
-                  >
-                    <Select
-                      value={form.backspaceMode}
-                      onChange={(e) =>
-                        setField(
-                          "backspaceMode",
-                          e.target.value as BackspaceMode,
-                        )
-                      }
-                      className="w-full"
-                    >
-                      <option value="normal">
-                        {t("hosts.backspaceModeNormal")}
-                      </option>
-                      <option value="control-h">
-                        {t("hosts.backspaceModeControlH")}
-                      </option>
-                    </Select>
                   </SettingRow>
                 </>
               )}
@@ -565,56 +510,6 @@ export function HostTerminalSettings({
           {advanced && (
             <>
               <SettingRow
-                label={t("terminalLook.fontLigatures")}
-                defaultKey="fontLigatures"
-                description={t("terminalLook.fontLigaturesDesc")}
-              >
-                <FakeSwitch
-                  checked={form.fontLigatures}
-                  onChange={(v) => setField("fontLigatures", v)}
-                />
-              </SettingRow>
-              <SettingRow
-                label={t("hosts.cursorBlinking")}
-                defaultKey="cursorBlink"
-                description={t("hosts.cursorBlinkingDesc")}
-              >
-                <FakeSwitch
-                  checked={form.cursorBlink}
-                  onChange={(v) => setField("cursorBlink", v)}
-                />
-              </SettingRow>
-              <SettingRow
-                label={t("hosts.rightClickSelectsWordLabel")}
-                defaultKey="rightClickSelectsWord"
-                description={t("hosts.rightClickSelectsWordShortDesc")}
-              >
-                <FakeSwitch
-                  checked={form.rightClickSelectsWord}
-                  onChange={(v) => setField("rightClickSelectsWord", v)}
-                />
-              </SettingRow>
-              <SettingRow
-                label={t("hosts.wheelZoomLabel")}
-                defaultKey="wheelZoom"
-                description={t("hosts.wheelZoomShortDesc")}
-              >
-                <FakeSwitch
-                  checked={form.wheelZoom}
-                  onChange={(v) => setField("wheelZoom", v)}
-                />
-              </SettingRow>
-              <SettingRow
-                label={t("hosts.macOptionIsMetaLabel")}
-                defaultKey="macOptionIsMeta"
-                description={t("hosts.macOptionIsMetaShortDesc")}
-              >
-                <FakeSwitch
-                  checked={form.macOptionIsMeta}
-                  onChange={(v) => setField("macOptionIsMeta", v)}
-                />
-              </SettingRow>
-              <SettingRow
                 label={t("hosts.syntaxHighlightingLabel")}
                 defaultKey="syntaxHighlighting"
                 description={t("hosts.syntaxHighlightingDesc")}
@@ -624,91 +519,203 @@ export function HostTerminalSettings({
                   onChange={(v) => setField("syntaxHighlighting", v)}
                 />
               </SettingRow>
-              {form.syntaxHighlighting && (
-                <>
-                  {(
-                    [
-                      [
-                        "logLevels",
-                        "syntaxCategoryLogLevels",
-                        "syntaxCategoryLogLevelsDesc",
-                      ],
-                      [
-                        "paths",
-                        "syntaxCategoryPaths",
-                        "syntaxCategoryPathsDesc",
-                      ],
-                      [
-                        "timestamps",
-                        "syntaxCategoryTimestamps",
-                        "syntaxCategoryTimestampsDesc",
-                      ],
-                      [
-                        "ipAddresses",
-                        "syntaxCategoryIpAddresses",
-                        "syntaxCategoryIpAddressesDesc",
-                      ],
-                      ["urls", "syntaxCategoryUrls", "syntaxCategoryUrlsDesc"],
-                      [
-                        "numbers",
-                        "syntaxCategoryNumbers",
-                        "syntaxCategoryNumbersDesc",
-                      ],
-                    ] as const
-                  ).map(([key, labelKey, descKey]) => (
-                    <SettingRow
-                      key={key}
-                      defaultKey="syntaxHighlightingOptions"
-                      label={t(`hosts.${labelKey}`)}
-                      description={t(`hosts.${descKey}`)}
-                    >
-                      <FakeSwitch
-                        checked={form.syntaxHighlightingOptions?.[key] ?? true}
-                        onChange={(v) =>
-                          setField("syntaxHighlightingOptions", {
-                            ...form.syntaxHighlightingOptions,
-                            [key]: v,
-                          })
-                        }
-                      />
-                    </SettingRow>
-                  ))}
-                </>
-              )}
-              <SettingRow
-                label={t("hosts.backgroundImageLabel")}
-                defaultKey="backgroundImage"
-                description={t("hosts.backgroundImageDesc")}
-              >
-                <Input
-                  type="url"
-                  value={form.backgroundImage}
-                  onChange={(e) => setField("backgroundImage", e.target.value)}
-                  placeholder="https://example.com/image.jpg"
-                  className="w-full font-mono"
-                />
-              </SettingRow>
-              {form.backgroundImage && (
-                <SettingRow
-                  label={t("hosts.backgroundImageOpacityLabel")}
-                  defaultKey="backgroundImageOpacity"
-                >
-                  <Slider
-                    valueText={`${Math.round(form.backgroundImageOpacity * 100)}%`}
-                    aria-label={t("hosts.backgroundImageOpacityLabel")}
-                    min={0.05}
-                    max={1}
-                    step={0.05}
-                    value={[form.backgroundImageOpacity]}
-                    onValueChange={([v]) =>
-                      setField("backgroundImageOpacity", v)
-                    }
-                  />
-                </SettingRow>
-              )}
             </>
           )}
         </div>
+        {advanced && (
+          <AdvancedBlock>
+            <SettingRow
+              label={t("hosts.letterSpacingPx")}
+              defaultKey="letterSpacing"
+            >
+              <Slider
+                valueText={`${form.letterSpacing}px`}
+                aria-label={t("hosts.letterSpacingPx")}
+                min={-2}
+                max={10}
+                step={0.5}
+                value={[form.letterSpacing]}
+                onValueChange={([v]) => setField("letterSpacing", v)}
+              />
+            </SettingRow>
+            <SettingRow
+              label={t("hosts.lineHeightLabel")}
+              defaultKey="lineHeight"
+            >
+              <Slider
+                valueText={form.lineHeight.toFixed(1)}
+                aria-label={t("hosts.lineHeightLabel")}
+                min={1.0}
+                max={2.0}
+                step={0.1}
+                value={[form.lineHeight]}
+                onValueChange={([v]) => setField("lineHeight", v)}
+              />
+            </SettingRow>
+            <SettingRow label={t("hosts.paddingPx")} defaultKey="padding">
+              <Slider
+                valueText={`${form.padding}px`}
+                aria-label={t("hosts.paddingPx")}
+                min={0}
+                max={MAX_TERMINAL_PADDING}
+                step={1}
+                value={[form.padding]}
+                onValueChange={([v]) => setField("padding", v)}
+              />
+            </SettingRow>
+            <SettingRow
+              label={t("terminalLook.fontLigatures")}
+              defaultKey="fontLigatures"
+              description={t("terminalLook.fontLigaturesDesc")}
+            >
+              <FakeSwitch
+                checked={form.fontLigatures}
+                onChange={(v) => setField("fontLigatures", v)}
+              />
+            </SettingRow>
+            <SettingRow
+              label={t("hosts.backgroundImageLabel")}
+              defaultKey="backgroundImage"
+              description={t("hosts.backgroundImageDesc")}
+            >
+              <Input
+                type="url"
+                value={form.backgroundImage}
+                onChange={(e) => setField("backgroundImage", e.target.value)}
+                placeholder="https://example.com/image.jpg"
+                className="w-full font-mono"
+              />
+            </SettingRow>
+            {form.backgroundImage && (
+              <SettingRow
+                label={t("hosts.backgroundImageOpacityLabel")}
+                defaultKey="backgroundImageOpacity"
+              >
+                <Slider
+                  valueText={`${Math.round(form.backgroundImageOpacity * 100)}%`}
+                  aria-label={t("hosts.backgroundImageOpacityLabel")}
+                  min={0.05}
+                  max={1}
+                  step={0.05}
+                  value={[form.backgroundImageOpacity]}
+                  onValueChange={([v]) => setField("backgroundImageOpacity", v)}
+                />
+              </SettingRow>
+            )}
+            {form.syntaxHighlighting && (
+              <>
+                {(
+                  [
+                    [
+                      "logLevels",
+                      "syntaxCategoryLogLevels",
+                      "syntaxCategoryLogLevelsDesc",
+                    ],
+                    ["paths", "syntaxCategoryPaths", "syntaxCategoryPathsDesc"],
+                    [
+                      "timestamps",
+                      "syntaxCategoryTimestamps",
+                      "syntaxCategoryTimestampsDesc",
+                    ],
+                    [
+                      "ipAddresses",
+                      "syntaxCategoryIpAddresses",
+                      "syntaxCategoryIpAddressesDesc",
+                    ],
+                    ["urls", "syntaxCategoryUrls", "syntaxCategoryUrlsDesc"],
+                    [
+                      "numbers",
+                      "syntaxCategoryNumbers",
+                      "syntaxCategoryNumbersDesc",
+                    ],
+                  ] as const
+                ).map(([key, labelKey, descKey]) => (
+                  <SettingRow
+                    key={key}
+                    defaultKey="syntaxHighlightingOptions"
+                    label={t(`hosts.${labelKey}`)}
+                    description={t(`hosts.${descKey}`)}
+                  >
+                    <FakeSwitch
+                      checked={form.syntaxHighlightingOptions?.[key] ?? true}
+                      onChange={(v) =>
+                        setField("syntaxHighlightingOptions", {
+                          ...form.syntaxHighlightingOptions,
+                          [key]: v,
+                        })
+                      }
+                    />
+                  </SettingRow>
+                ))}
+              </>
+            )}
+            <SettingRow
+              label={t("hosts.bellStyleLabel")}
+              defaultKey="bellStyle"
+            >
+              <Select
+                value={form.bellStyle}
+                onChange={(e) =>
+                  setField("bellStyle", e.target.value as BellStyle)
+                }
+                className="w-full"
+              >
+                {BELL_STYLES.map((b) => (
+                  <option key={b.value} value={b.value}>
+                    {t(b.labelKey)}
+                  </option>
+                ))}
+              </Select>
+            </SettingRow>
+            <SettingRow
+              label={t("hosts.backspaceModeLabel")}
+              defaultKey="backspaceMode"
+            >
+              <Select
+                value={form.backspaceMode}
+                onChange={(e) =>
+                  setField("backspaceMode", e.target.value as BackspaceMode)
+                }
+                className="w-full"
+              >
+                <option value="normal">{t("hosts.backspaceModeNormal")}</option>
+                <option value="control-h">
+                  {t("hosts.backspaceModeControlH")}
+                </option>
+              </Select>
+            </SettingRow>
+            <SettingRow
+              label={t("hosts.rightClickSelectsWordLabel")}
+              defaultKey="rightClickSelectsWord"
+              description={t("hosts.rightClickSelectsWordShortDesc")}
+            >
+              <FakeSwitch
+                checked={form.rightClickSelectsWord}
+                onChange={(v) => setField("rightClickSelectsWord", v)}
+              />
+            </SettingRow>
+            <SettingRow
+              label={t("hosts.wheelZoomLabel")}
+              defaultKey="wheelZoom"
+              description={t("hosts.wheelZoomShortDesc")}
+            >
+              <FakeSwitch
+                checked={form.wheelZoom}
+                onChange={(v) => setField("wheelZoom", v)}
+              />
+            </SettingRow>
+            <SettingRow
+              label={t("hosts.macOptionIsMetaLabel")}
+              defaultKey="macOptionIsMeta"
+              description={t("hosts.macOptionIsMetaShortDesc")}
+            >
+              <FakeSwitch
+                checked={form.macOptionIsMeta}
+                onChange={(v) => setField("macOptionIsMeta", v)}
+              />
+            </SettingRow>
+          </AdvancedBlock>
+        )}
       </SectionCard>
 
       {importing && (

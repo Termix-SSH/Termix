@@ -13,6 +13,7 @@ import {
   type HostStatusPayload,
   type StatusTarget,
 } from "./status-service.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const PROBE_TIMEOUT_MS = 5000;
 
@@ -93,7 +94,7 @@ export function createStatusDeps(ctx: FeatureContext): {
       pluginEvents.emit("host.status", payload);
       void sendStatusAlert(ctx, payload).catch((error) =>
         ctx.log.warn(
-          `Could not send a host status alert: ${error instanceof Error ? error.message : String(error)}`,
+          `Could not send a host status alert: ${getErrorMessage(error)}`,
         ),
       );
     },

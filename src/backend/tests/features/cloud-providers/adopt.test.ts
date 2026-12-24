@@ -54,7 +54,6 @@ beforeEach(async () => {
       define: (table: PluginTableDefinition) =>
         buildTable("cloud-providers", table, "sqlite"),
       client: () => t.context.drizzle,
-      persist: async () => {},
     },
   } as unknown as FeatureContext;
 });

@@ -31,9 +31,33 @@ import {
   writeCoreDefault,
 } from "./core-columns.js";
 import { agentAskForWrite, parseSshOptions } from "../ssh-options.js";
-import { loadDefaultsIndex, levelsForHost } from "./levels.js";
+import {
+  loadDefaultsIndex,
+  levelsForHost,
+  type DefaultsIndex,
+} from "./levels.js";
 import { loadPlacement, resolveForHost } from "./materialize.js";
-import { effectiveFolderPath, isOwnValue } from "./resolve.js";
+import {
+  effectiveFolderPath,
+  isOwnValue,
+  type HostPlacement,
+} from "./resolve.js";
+
+/** What every write of one owner's hosts reads. A batch loads it once. */
+export interface DefaultsContext {
+  index: DefaultsIndex;
+  /** Kept up to date by whoever writes hosts in the batch. */
+  placement: Map<number, HostPlacement>;
+}
+
+export async function loadDefaultsContext(
+  ownerId: string,
+): Promise<DefaultsContext> {
+  return {
+    placement: await loadPlacement([ownerId]),
+    index: await loadDefaultsIndex([ownerId]),
+  };
+}
 
 interface HostDefaultsWrite {
   /** The host's owner, whose defaults apply. */
@@ -48,6 +72,8 @@ interface HostDefaultsWrite {
   stored?: HostRow | null;
   /** Core keys this caller may not change, which keep their state. */
   lockedKeys?: string[];
+  /** From a batch of writes for this owner. Loaded when left out. */
+  context?: DefaultsContext;
 }
 
 /** Body fields each core key is read from, to tell a left-out key on create. */
@@ -122,7 +148,8 @@ export async function applyHostDefaultsToWrite(
   const before = parseDefaultOverrides(stored?.defaultOverrides);
   const locked = new Set(write.lockedKeys ?? []);
 
-  const placement = await loadPlacement([ownerId]);
+  const { index, placement } =
+    write.context ?? (await loadDefaultsContext(ownerId));
   const self = hostId ?? -1;
   placement.set(self, {
     folder: (columns.folder !== undefined
@@ -132,7 +159,6 @@ export async function applyHostDefaultsToWrite(
       ? columns.parentHostId
       : (stored?.parentHostId ?? null)) as number | null,
   });
-  const index = await loadDefaultsIndex([ownerId]);
   const levels = levelsForHost(
     index,
     ownerId,

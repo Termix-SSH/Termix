@@ -1,5 +1,6 @@
 import type { FeatureContext } from "../types.js";
 import { type FeatureLogger } from "../shared/logger.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const COLLECTORS_SERVICE = "host-metrics.collectors";
 
@@ -41,7 +42,7 @@ export class CollectorRegistry {
       } catch (error) {
         this.log.debug(`Metrics collector ${provider} failed`, {
           hostId,
-          error: error instanceof Error ? error.message : String(error),
+          error: getErrorMessage(error),
         });
       }
     }

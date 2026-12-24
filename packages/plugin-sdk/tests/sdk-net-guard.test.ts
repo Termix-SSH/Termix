@@ -166,6 +166,11 @@ describe("plugin SDK net-guard properties", () => {
     );
   });
 
+  it("blocks old IPv6 forms that lead inside", () => {
+    expect(isPrivateAddress("2002:7f00:1::")).toBe(true);
+    expect(isPrivateAddress("fec0::1")).toBe(true);
+  });
+
   it("blocks every address in a private range, in every spelling", () => {
     const inRange = fc
       .constantFrom(...PRIVATE_IPV4_RANGES)

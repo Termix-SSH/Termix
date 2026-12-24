@@ -133,10 +133,13 @@ COPY --from=production-deps /node /usr/local/bin/node
 
 # TERMIX_FRAME_DIR: the page plugin views run in, served by Node from the UI
 # build nginx also serves, so it is not copied twice.
+# MALLOC_MMAP_THRESHOLD_: glibc gives big blocks back when they are freed, or
+# every thread that hashed a password would keep 19 MB.
 ENV DATA_DIR=/app/data \
     TERMIX_FRAME_DIR=/app/html/frame \
     PORT=8080 \
     NODE_OPTIONS="--max-semi-space-size=2" \
+    MALLOC_MMAP_THRESHOLD_=4194304 \
     NODE_ENV=production
 
 # nftables: plugin firewall rules when the admin adds NET_ADMIN.

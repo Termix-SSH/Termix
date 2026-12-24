@@ -26,7 +26,6 @@ import { ListRow } from "@/components/list";
 import { DockerPhoneList } from "../components/DockerPhoneList";
 import { SearchBox } from "@/components/search-box";
 import { Table, type TableColumn } from "@/components/table";
-import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { copyToClipboard } from "@/lib/clipboard";
 import { useDockerApi } from "../docker-api";
@@ -37,6 +36,7 @@ import type { Rollbacks } from "@/features/docker/use-rollbacks";
 import { containerName, useContainerActions } from "./use-container-actions";
 import { ContainerStateBadge } from "./ContainerStateBadge";
 import { portList } from "@/features/docker/containers/port-list";
+import { useDockerPolling } from "../use-docker-polling";
 
 export type ContainerPageTab =
   "logs" | "stats" | "console" | "files" | "details";
@@ -91,7 +91,7 @@ export function ContainersView({
   const [stats, setStats] = React.useState<Record<string, DockerStats>>({});
 
   const anyRunning = containers.some((item) => item.state === "running");
-  useAdaptivePolling(
+  useDockerPolling(
     async () => {
       const rows = await docker.allStats(sessionId);
       const next: Record<string, DockerStats> = {};
@@ -255,7 +255,7 @@ export function ContainersView({
     {
       id: "image",
       header: t("docker.image"),
-      width: 240,
+      width: 216,
       mono: true,
       dim: true,
       sortValue: (item) => item.image,
@@ -276,7 +276,7 @@ export function ContainersView({
     {
       id: "cpu",
       header: t("docker.cpu"),
-      width: 72,
+      width: 96,
       align: "end",
       mono: true,
       sortValue: (item) => percent(statsOf(item)?.cpu),

@@ -50,7 +50,6 @@ export function createCertStore(ctx: Pick<FeatureContext, "db">) {
   async function remove(userId: string, hostId: number): Promise<boolean> {
     if (!(await find(userId, hostId))) return false;
     await ctx.db.client().delete(table).where(byUserAndHost(userId, hostId));
-    await ctx.db.persist();
     return true;
   }
 
@@ -81,7 +80,6 @@ export function createCertStore(ctx: Pick<FeatureContext, "db">) {
           .insert(table)
           .values({ userId, hostId, ...values });
       }
-      await ctx.db.persist();
     },
 
     /** The usable certificate, or null. Expired or unreadable rows are deleted. */

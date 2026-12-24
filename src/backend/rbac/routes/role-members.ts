@@ -8,11 +8,10 @@ import { databaseLogger } from "../../logging/logger.js";
 import {
   auditRoleChange,
   canGrantPermissions,
-  dropRoleMemberSecrets,
   parseRolePermissions,
   snapshotForNewRoleMember,
+  takeRoleFromUser,
 } from "../role-grants.js";
-import { pruneGrantsBy } from "../share-access.js";
 import { authenticateJWT, permissionManager } from "./guards.js";
 
 export function registerRoleMemberRoutes(router: Router): void {
@@ -40,9 +39,7 @@ export function registerRoleMemberRoutes(router: Router): void {
     authenticateJWT,
     permissionManager.requirePermission("admin.roles.manage"),
     async (req: AuthenticatedRequest, res: Response) => {
-      const id = Array.isArray(req.params.id)
-        ? req.params.id[0]
-        : req.params.id;
+      const id = String(req.params.id);
       const roleId = parseInt(id, 10);
 
       if (isNaN(roleId)) {
@@ -107,9 +104,7 @@ export function registerRoleMemberRoutes(router: Router): void {
     authenticateJWT,
     permissionManager.requirePermission("admin.roles.manage"),
     async (req: AuthenticatedRequest, res: Response) => {
-      const targetUserId = Array.isArray(req.params.userId)
-        ? req.params.userId[0]
-        : req.params.userId;
+      const targetUserId = String(req.params.userId);
       const currentUserId = req.userId!;
 
       try {
@@ -230,12 +225,8 @@ export function registerRoleMemberRoutes(router: Router): void {
     authenticateJWT,
     permissionManager.requirePermission("admin.roles.manage"),
     async (req: AuthenticatedRequest, res: Response) => {
-      const targetUserId = Array.isArray(req.params.userId)
-        ? req.params.userId[0]
-        : req.params.userId;
-      const roleIdParam = Array.isArray(req.params.roleId)
-        ? req.params.roleId[0]
-        : req.params.roleId;
+      const targetUserId = String(req.params.userId);
+      const roleIdParam = String(req.params.roleId);
       const roleId = parseInt(roleIdParam, 10);
 
       if (isNaN(roleId)) {
@@ -256,15 +247,8 @@ export function registerRoleMemberRoutes(router: Router): void {
           });
         }
 
-        await createCurrentRoleRepository().removeRoleFromUser(
-          targetUserId,
-          roleId,
-        );
+        await takeRoleFromUser(roleId, targetUserId);
 
-        await dropRoleMemberSecrets(roleId, targetUserId);
-
-        permissionManager.invalidateUserPermissionCache(targetUserId);
-        await pruneGrantsBy([targetUserId]);
         await auditRoleChange(req, "remove_role", roleId, role.name, {
           targetUserId,
         });
@@ -316,9 +300,7 @@ export function registerRoleMemberRoutes(router: Router): void {
     "/users/:userId/roles",
     authenticateJWT,
     async (req: AuthenticatedRequest, res: Response) => {
-      const targetUserId = Array.isArray(req.params.userId)
-        ? req.params.userId[0]
-        : req.params.userId;
+      const targetUserId = String(req.params.userId);
       const currentUserId = req.userId!;
 
       if (

@@ -4,6 +4,7 @@ import {
   detectEncoding,
   decodeEditorText,
   encodeEditorText,
+  keepLineEnds,
 } from "@/features/file-manager/lib/editor-encoding";
 
 it.each([
@@ -22,4 +23,11 @@ it.each([
 it("refuses to replace invalid sequences or lose non-Latin characters", () => {
   expect(() => decodeEditorText(Uint8Array.of(255), "UTF-8")).toThrow();
   expect(() => encodeEditorText("日本", "ISO-8859-1")).toThrow();
+});
+
+it("keeps Windows line ends, and only where the whole file had them", () => {
+  expect(keepLineEnds("a\nb\n", "a\r\n")).toBe("a\r\nb\r\n");
+  expect(keepLineEnds("a\nb\n", "a\n")).toBe("a\nb\n");
+  expect(keepLineEnds("a\nb\n", "a\r\nb\n")).toBe("a\nb\n");
+  expect(keepLineEnds("a\nb", "\na\r\n")).toBe("a\nb");
 });

@@ -65,6 +65,8 @@ try {
       method: "POST",
       body: payload,
       headers: { "content-type": "application/kerberos" },
+      // The address was checked, another one the server names was not.
+      redirect: "error",
     })
       .then((r) => r.arrayBuffer())
       .then((b) => done(Buffer.from(b)))

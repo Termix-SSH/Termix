@@ -39,7 +39,29 @@ describe("HostTerminalSettings", () => {
   it("renders the appearance and behavior cards", () => {
     renderSettings();
     expect(screen.getByText("hosts.terminalAppearance")).toBeTruthy();
-    expect(screen.getByText("hosts.behaviorAndAdvanced")).toBeTruthy();
+    expect(screen.getByText("hosts.behavior")).toBeTruthy();
+  });
+
+  it("keeps the less used rows under Advanced", () => {
+    renderSettings();
+    const inAdvanced = (label: string) =>
+      screen.getByText(label).closest("[data-advanced]") !== null;
+    for (const label of [
+      "hosts.colorTheme",
+      "hosts.fontSizeLabel",
+      "hosts.syntaxHighlightingLabel",
+      "hosts.scrollbackBufferLabel",
+      "hosts.autoReconnectLabel",
+    ])
+      expect(inAdvanced(label), label).toBe(false);
+    for (const label of [
+      "hosts.letterSpacingPx",
+      "hosts.syntaxCategoryUrls",
+      "hosts.backgroundImageLabel",
+      "hosts.enableAutoMosh",
+      "hosts.localEchoLabel",
+    ])
+      expect(inAdvanced(label), label).toBe(true);
   });
 
   it("leaves the SSH connection options to the core SSH tab", () => {

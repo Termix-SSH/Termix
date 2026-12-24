@@ -9,6 +9,7 @@ import {
   receiveUpload,
   type StreamedFile,
 } from "../../../http/streamed-upload.js";
+import { ExpiringMap } from "../../../utils/expiring-map.js";
 import { typedAddress } from "../../../hosts/typed-address.js";
 import { RemoteStopError } from "./limits.js";
 import { openRemote } from "./remote.js";
@@ -77,6 +78,25 @@ export function registerRemoteRoutes<S>(
       // expected
     }
     delete sessions[sessionId];
+  }
+
+  function answerConnected(
+    res: Response,
+    sessionId: string,
+    userId: string,
+    fs: RemoteFs,
+    hostId: number,
+  ) {
+    close(sessionId);
+    sessions[sessionId] = {
+      fs,
+      userId,
+      hostId,
+      isConnected: true,
+      tail: Promise.resolve(),
+    };
+    touch(sessionId);
+    return res.json({ success: true, message: `${label} connected` });
   }
 
   function touch(sessionId: string): void {
@@ -184,6 +204,10 @@ export function registerRemoteRoutes<S>(
     const { sessionId, hostId, quick } = req.body ?? {};
     if (!userId)
       return res.status(401).json({ error: "Authentication required" });
+    const existing = sessions[String(sessionId)];
+    if (existing && existing.userId !== userId) {
+      return res.status(403).json({ error: "Session access denied" });
+    }
     if (typeof sessionId === "string" && sessionId && isRecord(quick)) {
       return saved
         ? connectQuick(res, userId, sessionId, quick)
@@ -199,12 +223,6 @@ export function registerRemoteRoutes<S>(
         .status(400)
         .json({ error: `Missing ${label} connection parameters` });
     }
-    const existing = sessions[sessionId];
-    if (existing && existing.userId !== userId) {
-      return res.status(403).json({ error: "Session access denied" });
-    }
-    close(sessionId);
-
     let target;
     try {
       target = await ctx.credentials.resolveHostProtocol(
@@ -231,15 +249,7 @@ export function registerRemoteRoutes<S>(
       return refuse(res, error, 502);
     }
 
-    sessions[sessionId] = {
-      fs,
-      userId,
-      hostId: Number(hostId),
-      isConnected: true,
-      tail: Promise.resolve(),
-    };
-    touch(sessionId);
-    res.json({ success: true, message: `${label} connected` });
+    answerConnected(res, sessionId, userId, fs, Number(hostId));
   });
 
   function fieldsOf(value: unknown): Record<string, string> {
@@ -258,11 +268,6 @@ export function registerRemoteRoutes<S>(
     sessionId: string,
     quick: Record<string, unknown>,
   ) {
-    const existing = sessions[sessionId];
-    if (existing && existing.userId !== userId) {
-      return res.status(403).json({ error: "Session access denied" });
-    }
-    close(sessionId);
     let opened: { fs: RemoteFs; hostId: number };
     try {
       opened = await (protocol as SessionProtocol).openSession(
@@ -274,15 +279,7 @@ export function registerRemoteRoutes<S>(
       }
       return refuse(res, error, 502);
     }
-    sessions[sessionId] = {
-      fs: opened.fs,
-      userId,
-      hostId: opened.hostId,
-      isConnected: true,
-      tail: Promise.resolve(),
-    };
-    touch(sessionId);
-    return res.json({ success: true, message: `${label} connected` });
+    return answerConnected(res, sessionId, userId, opened.fs, opened.hostId);
   }
 
   /** A Quick Connect address: never saved, the login comes from the body. */
@@ -292,10 +289,6 @@ export function registerRemoteRoutes<S>(
     sessionId: string,
     quick: Record<string, unknown>,
   ) {
-    const existing = sessions[sessionId];
-    if (existing && existing.userId !== userId) {
-      return res.status(403).json({ error: "Session access denied" });
-    }
     const ip = typeof quick.ip === "string" ? quick.ip.trim() : "";
     const port = Number(quick.port);
     const validPort = Number.isInteger(port) && port > 0 && port < 65536;
@@ -310,7 +303,6 @@ export function registerRemoteRoutes<S>(
         .status(400)
         .json({ error: "Quick Connect cannot reach this address" });
     }
-    close(sessionId);
     const username = typeof quick.username === "string" ? quick.username : "";
     const password = typeof quick.password === "string" ? quick.password : "";
     const fields = fieldsOf(quick.fields);
@@ -343,15 +335,7 @@ export function registerRemoteRoutes<S>(
     } catch (error) {
       return refuse(res, error, 502);
     }
-    sessions[sessionId] = {
-      fs,
-      userId,
-      hostId: 0,
-      isConnected: true,
-      tail: Promise.resolve(),
-    };
-    touch(sessionId);
-    return res.json({ success: true, message: `${label} connected` });
+    return answerConnected(res, sessionId, userId, fs, 0);
   }
 
   app.post(at("/disconnect"), (req, res) => {
@@ -717,7 +701,7 @@ export function registerRemoteRoutes<S>(
     }
   });
 
-  const cancelled = new Set<string>();
+  const cancelled = new ExpiringMap<true>(10 * 60_000, 1000);
 
   app.post(at("/deleteItems"), async (req, res) => {
     const found = owned(req, res);
@@ -739,7 +723,7 @@ export function registerRemoteRoutes<S>(
         : "";
     const results: Array<{ path: string; error?: string }> = [];
     for (const path of new Set(paths as string[])) {
-      if (key && cancelled.has(key)) {
+      if (key && cancelled.get(key)) {
         results.push({ path, error: "Cancelled" });
         continue;
       }
@@ -757,8 +741,8 @@ export function registerRemoteRoutes<S>(
   app.post(at("/deleteItems/cancel"), (req, res) => {
     const found = owned(req, res);
     if (!found) return;
-    if (typeof req.body?.opId === "string")
-      cancelled.add(`${found.sessionId}:${req.body.opId}`);
+    if (typeof req.body?.opId === "string" && req.body.opId.length <= 100)
+      cancelled.set(`${found.sessionId}:${req.body.opId}`, true);
     res.json({ status: "success" });
   });
 

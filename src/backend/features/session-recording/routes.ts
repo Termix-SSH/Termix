@@ -65,7 +65,7 @@ export function parseRange(
 function downloadName(row: RecordingRow, extension: string): string {
   const target = (row.target ?? `session-${row.id}`)
     .replace(/[^\p{L}\p{N}._-]+/gu, "-")
-    .replace(/^[-.]+|[-.]+$/g, "")
+    .replace(/^[-.]+|(?<![-.])[-.]+$/g, "")
     .slice(0, 80);
   const time = row.startedAt.slice(0, 19).replace(/[^0-9]+/g, "-");
   return `${target || `session-${row.id}`}-${time}.${extension}`;
@@ -144,13 +144,6 @@ export function registerRoutes(
     return false;
   };
 
-  /** Rows made before 27.1 don't say what they were connected to. */
-  async function named(row: RecordingRow): Promise<RecordingRow> {
-    if (row.target || !row.hostId) return row;
-    const name = await repository.hostNameOf(row.hostId);
-    return name ? { ...row, target: name } : row;
-  }
-
   /** The recording when it is the caller's own or they audit, else a 404. */
   async function allowed(
     req: Request,
@@ -166,7 +159,7 @@ export function registerRoutes(
       res.status(404).json({ error: "Not found" });
       return null;
     }
-    return named(row);
+    return (await repository.withTargets([row]))[0];
   }
 
   async function open(row: RecordingRow): Promise<PlainRecording | null> {
@@ -275,12 +268,10 @@ export function registerRoutes(
         limit: positive(query.limit),
         offset: positive(query.offset),
       };
-      const rows = await repository.list(filters);
+      const rows = await repository.withTargets(await repository.list(filters));
       res.json({
         total: await repository.count(filters),
-        logs: await Promise.all(
-          rows.map(async (row) => publicRow(await named(row))),
-        ),
+        logs: await Promise.all(rows.map(publicRow)),
       });
     }),
   );

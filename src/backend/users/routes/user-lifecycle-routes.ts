@@ -35,7 +35,6 @@ import {
 } from "../../auth/user-access-settings.js";
 import { readProfileInput } from "../../auth/profile-input.js";
 import { registerUserInviteRoutes } from "./user-invite-routes.js";
-import { param } from "./route-param.js";
 
 export { readProfileInput };
 
@@ -305,7 +304,7 @@ export function registerUserLifecycleRoutes(
    */
   router.post("/admin/:userId/disable", authenticateJWT, async (req, res) => {
     const actorId = (req as AuthenticatedRequest).userId;
-    const targetId = param(req, "userId");
+    const targetId = String(req.params.userId);
     try {
       const users = createCurrentUserRepository();
       const target = await users.findById(targetId);
@@ -374,7 +373,7 @@ export function registerUserLifecycleRoutes(
    */
   router.post("/admin/:userId/enable", authenticateJWT, async (req, res) => {
     const actorId = (req as AuthenticatedRequest).userId;
-    const targetId = param(req, "userId");
+    const targetId = String(req.params.userId);
     try {
       const users = createCurrentUserRepository();
       const target = await users.findById(targetId);
@@ -500,7 +499,7 @@ export function registerUserLifecycleRoutes(
     if ("error" in input) return res.status(400).json({ error: input.error });
     try {
       const target = await createCurrentUserRepository().findById(
-        param(req, "userId"),
+        String(req.params.userId),
       );
       if (!target) return res.status(404).json({ error: "User not found" });
       if (!(await canManageAccount(actorId, target))) {

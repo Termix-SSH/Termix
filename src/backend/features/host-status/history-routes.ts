@@ -94,10 +94,9 @@ export function registerHistoryRoutes(
         .filter((id) => Number.isSafeInteger(id) && id > 0)
         .slice(0, MAX_HOSTS);
       const percent: Record<number, number | null> = {};
-      for (const id of new Set(ids)) {
-        if (await canSee(id)) {
-          percent[id] = (await history.read(id)).percent[days];
-        }
+      const visible = [...(await ctx.hosts.withAccess(ids))];
+      for (const [id, found] of await history.readMany(visible)) {
+        percent[id] = found.percent[days];
       }
       res.json({ percent });
     } catch (error) {

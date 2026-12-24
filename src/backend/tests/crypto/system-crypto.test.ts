@@ -10,12 +10,12 @@ import {
 const NAMES = [
   "DATA_DIR",
   "TERMIX_REQUIRE_EXTERNAL_SECRETS",
-  ...[
-    "JWT_SECRET",
-    "DATABASE_KEY",
-    "ENCRYPTION_KEY",
-    "INTERNAL_AUTH_TOKEN",
-  ].flatMap((n) => [n, `${n}_FILE`, `${n}_PREVIOUS`, `${n}_PREVIOUS_FILE`]),
+  ...["JWT_SECRET", "DATABASE_KEY", "ENCRYPTION_KEY"].flatMap((n) => [
+    n,
+    `${n}_FILE`,
+    `${n}_PREVIOUS`,
+    `${n}_PREVIOUS_FILE`,
+  ]),
 ];
 const saved = Object.fromEntries(NAMES.map((n) => [n, process.env[n]]));
 const crypto = SystemCrypto.getInstance();
@@ -44,11 +44,9 @@ describe("first start", () => {
     const jwt = await crypto.getJWTSecret();
     const db = await crypto.getDatabaseKey();
     const enc = await crypto.getEncryptionKey();
-    const internal = await crypto.getInternalAuthToken();
     expect(jwt).toHaveLength(64);
     expect(db).toHaveLength(32);
     expect(enc).toHaveLength(32);
-    expect(internal).toHaveLength(64);
     const content = envFile();
     expect(content).toContain(`JWT_SECRET=${jwt}`);
     expect(content).toContain(`DATABASE_KEY=${db.toString("hex")}`);
@@ -57,18 +55,12 @@ describe("first start", () => {
     }
 
     crypto.resetForTests();
-    for (const n of [
-      "JWT_SECRET",
-      "DATABASE_KEY",
-      "ENCRYPTION_KEY",
-      "INTERNAL_AUTH_TOKEN",
-    ]) {
+    for (const n of ["JWT_SECRET", "DATABASE_KEY", "ENCRYPTION_KEY"]) {
       delete process.env[n];
     }
     expect(await crypto.getJWTSecret()).toBe(jwt);
     expect((await crypto.getDatabaseKey()).equals(db)).toBe(true);
     expect((await crypto.getEncryptionKey()).equals(enc)).toBe(true);
-    expect(await crypto.getInternalAuthToken()).toBe(internal);
   });
 
   it("replaces a too short secret in .env", async () => {
@@ -79,6 +71,24 @@ describe("first start", () => {
   });
 });
 
+describe("the .env file", () => {
+  it("never makes new keys because the old ones could not be read", async () => {
+    fs.mkdirSync(path.join(dir, ".env"));
+    await expect(crypto.getEncryptionKey()).rejects.toThrow(
+      "ENCRYPTION_KEY could not be loaded",
+    );
+    expect(process.env.ENCRYPTION_KEY).toBeUndefined();
+  });
+
+  it("keeps every other line when it adds a key", async () => {
+    fs.writeFileSync(path.join(dir, ".env"), "PORT=9000\nMY_VALUE=1");
+    const key = await crypto.getDatabaseKey();
+    expect(envFile()).toMatch(/^PORT=9000\nMY_VALUE=1\n/);
+    expect(envFile()).toContain(`\nDATABASE_KEY=${key.toString("hex")}\n`);
+    expect(fs.readdirSync(dir)).toEqual([".env"]);
+  });
+});
+
 describe("secrets from outside", () => {
   it("uses environment variables and _FILE secrets", async () => {
     process.env.JWT_SECRET = "j".repeat(64);
@@ -86,11 +96,9 @@ describe("secrets from outside", () => {
     const file = path.join(dir, "enc.key");
     fs.writeFileSync(file, `${hex(3)}\n`);
     process.env.ENCRYPTION_KEY_FILE = file;
-    process.env.INTERNAL_AUTH_TOKEN = "i".repeat(40);
     expect(await crypto.getJWTSecret()).toBe("j".repeat(64));
     expect((await crypto.getDatabaseKey()).toString("hex")).toBe(hex(2));
     expect((await crypto.getEncryptionKey()).toString("hex")).toBe(hex(3));
-    expect(await crypto.getInternalAuthToken()).toBe("i".repeat(40));
     expect(fs.existsSync(path.join(dir, ".env"))).toBe(false);
     expect(await crypto.isExternalSecret("ENCRYPTION_KEY")).toBe(true);
     expect(await crypto.isExternalSecret("JWT_SECRET")).toBe(true);
@@ -101,11 +109,11 @@ describe("secrets from outside", () => {
     fs.writeFileSync(file, "tiny");
     process.env.JWT_SECRET_FILE = file;
     await expect(crypto.getJWTSecret()).rejects.toThrow(
-      "JWT secret initialization failed",
+      "JWT_SECRET could not be loaded",
     );
     process.env.DATABASE_KEY = "z".repeat(64);
     await expect(crypto.getDatabaseKey()).rejects.toThrow(
-      "Database key initialization failed",
+      "DATABASE_KEY must contain",
     );
   });
 
@@ -114,7 +122,6 @@ describe("secrets from outside", () => {
     await expect(crypto.getJWTSecret()).rejects.toThrow();
     await expect(crypto.getDatabaseKey()).rejects.toThrow();
     await expect(crypto.getEncryptionKey()).rejects.toThrow();
-    await expect(crypto.getInternalAuthToken()).rejects.toThrow();
     expect(fs.existsSync(path.join(dir, ".env"))).toBe(false);
   });
 });
@@ -165,12 +172,6 @@ describe("rotation", () => {
     const after = await crypto.getJWTSecret();
     expect(after).not.toBe(before);
     expect(envFile()).toContain(`JWT_SECRET=${after}`);
-    expect(await crypto.validateJWTSecret()).toBe(true);
-    expect(await crypto.getSystemKeyStatus()).toMatchObject({
-      hasSecret: true,
-      isValid: true,
-      algorithm: "HS256",
-    });
   });
 
   it("keeps the old encryption key as previous until forgotten", async () => {

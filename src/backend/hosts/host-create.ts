@@ -1,6 +1,5 @@
 import { sshLogger, databaseLogger } from "../logging/logger.js";
-import { getErrorMessage } from "../utils/error-message.js";
-import { applyFolderAccessRules } from "../rbac/folder-access-inheritance.js";
+import { followHostWrite } from "./follow-host-write.js";
 import { createCurrentHostRepository } from "../database/repositories/factory.js";
 import {
   logAudit,
@@ -76,16 +75,10 @@ export async function storeNewHost({
     );
   }
 
-  // Standing folder shares apply to the newcomer.
-  try {
-    await applyFolderAccessRules(createdHost.id, userId!, createdHost.folder);
-  } catch (folderAccessError) {
-    sshLogger.warn("Failed to inherit folder access on host create", {
-      operation: "host_create_folder_access",
-      hostId: createdHost.id,
-      error: getErrorMessage(folderAccessError),
-    });
-  }
+  await followHostWrite(userId, createdHost.id as number, createdHost.folder, {
+    isNew: true,
+  });
+
   const baseHost = transformHostResponse(createdHost);
 
   const resolvedHost =

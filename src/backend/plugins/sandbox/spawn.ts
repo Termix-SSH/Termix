@@ -13,6 +13,7 @@
  * All three give the same Transport, so the bridge does not know which ran.
  */
 import { fork } from "node:child_process";
+import fs from "node:fs";
 import { EventEmitter } from "node:events";
 import { randomUUID } from "node:crypto";
 import { decodeWire } from "./frames.js";
@@ -85,7 +86,6 @@ function splitLines(
 const forkSpawner: Spawner = {
   mode: "fork",
   async spawn(request) {
-    const fs = await import("node:fs");
     fs.mkdirSync(request.dataDir, { recursive: true });
     const child = fork(request.runtimePath, [], {
       execArgv: request.execArgv,
@@ -150,6 +150,9 @@ interface MessagePortLike {
 export function relaySpawner(mode: "launcher" | "electron"): Spawner {
   const children = new Map<string, RelayChild>();
   let listening = false;
+  const kill = (id: string) => {
+    sendToParent({ type: SANDBOX_MESSAGE, op: "kill", id });
+  };
 
   const listen = () => {
     if (listening) return;
@@ -158,7 +161,11 @@ export function relaySpawner(mode: "launcher" | "electron"): Spawner {
       const message = raw as ParentReply;
       if (!message || message.type !== SANDBOX_MESSAGE) return;
       const child = children.get(String(message.id));
-      if (!child) return;
+      if (!child) {
+        // Came up after core stopped waiting for it.
+        if (message.op === "spawned") kill(String(message.id));
+        return;
+      }
       switch (message.op) {
         case "spawned":
           if (ports?.[0]) child.port = ports[0] as MessagePortLike;
@@ -211,10 +218,11 @@ export function relaySpawner(mode: "launcher" | "electron"): Spawner {
         firewall: request.firewall,
       });
       const pid = await new Promise<number | undefined>((resolve, reject) => {
-        const timer = setTimeout(
-          () => reject(new Error("The plugin process did not start")),
-          15_000,
-        );
+        const timer = setTimeout(() => {
+          children.delete(id);
+          kill(id);
+          reject(new Error("The plugin process did not start"));
+        }, 15_000);
         emitter.once("spawned", (value: number | undefined) => {
           clearTimeout(timer);
           resolve(value);
@@ -229,7 +237,10 @@ export function relaySpawner(mode: "launcher" | "electron"): Spawner {
       let transport: Transport;
       if (mode === "electron") {
         const port = child.port;
-        if (!port) throw new Error("The desktop app sent no channel");
+        if (!port) {
+          kill(id);
+          throw new Error("The desktop app sent no channel");
+        }
         // Electron main only moves the bytes to and from the plugin's stdio.
         transport = {
           send: (message) => {
@@ -275,9 +286,7 @@ export function relaySpawner(mode: "launcher" | "electron"): Spawner {
             child.port?.close?.();
             listener(code, signal);
           }),
-        kill: () => {
-          sendToParent({ type: SANDBOX_MESSAGE, op: "kill", id });
-        },
+        kill: () => kill(id),
       };
     },
   };

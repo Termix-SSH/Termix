@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildOpenApi } from "@termix-ssh/plugin-sdk/openapi";
+import { addAccess } from "./lib/openapi-access.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const pkg = JSON.parse(
@@ -26,6 +27,11 @@ const spec = await buildOpenApi({
   files: [path.join(root, "src/backend/**/!(*.test).ts")],
   tags,
 });
+
+addAccess(
+  spec,
+  JSON.parse(fs.readFileSync(path.join(root, "authz.json"), "utf8")),
+);
 
 fs.writeFileSync(out, `${JSON.stringify(spec, null, 2)}\n`);
 console.log(

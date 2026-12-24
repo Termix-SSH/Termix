@@ -24,6 +24,7 @@ import {
 import type { Host } from "@/types/ui-types";
 import { Block, Muted, PlaceBody } from "../../parts";
 import { LoginHistory } from "../LoginHistory";
+import { sessionDevice } from "../session-device";
 import { AccessReview } from "./AccessReview";
 import { UserAccount } from "./UserAccount";
 import { UserData } from "./UserData";
@@ -86,7 +87,7 @@ function UserSessions({ user }: { user: AdminUser }) {
             boxed
             key={session.id}
             icon={<DeviceDesktopIcon />}
-            title={session.deviceInfo}
+            title={sessionDevice(session.deviceInfo, t)}
             detail={t("admin.sessionActive", {
               time: formatDateTime(session.lastActiveAt),
             })}

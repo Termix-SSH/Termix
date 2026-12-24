@@ -42,8 +42,6 @@ class FieldCrypto {
     host_sources: new Set(["secrets"]),
     // Both logins of a change that is not finished.
     credential_changes: new Set(["oldSecret", "newSecret"]),
-    // Channel configs hold ntfy tokens, webhook auth headers and Discord
-    // webhook URLs, which are credentials like any other.
   };
 
   static encryptField(

@@ -66,6 +66,7 @@ export function appCsp(): string {
  * The desktop loads index.html from file://, where only a meta tag works, and
  * pulls plugin bundles from its local backend. frame-ancestors is ignored in
  * a meta tag, so it is left out. On the web the stricter header also applies.
+ * vite.config.ts writes the tag.
  */
 export function desktopMetaCsp(): string {
   return joinPolicy(appDirectives(DESKTOP_LOCAL));
@@ -103,7 +104,7 @@ interface PluginFrameCspInput {
  * runtime, and requests go only to its own routes and sockets.
  */
 export function pluginFrameCsp(input: PluginFrameCspInput): string {
-  const base = input.baseUrl.replace(/\/+$/, "");
+  const base = input.baseUrl.replace(/(?<!\/)\/+$/, "");
   const id = encodeURIComponent(input.pluginId);
   const assets = `${base}/plugin-assets/${id}/`;
   // Core's shared frame runtime, the same build for every plugin.

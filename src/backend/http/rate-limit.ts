@@ -12,6 +12,7 @@
 import crypto from "crypto";
 import type { NextFunction, Request, Response } from "express";
 import { getClientIp } from "./request-origin.js";
+import { clientNetwork } from "./address-list.js";
 import { routingPath } from "./routing-path.js";
 import { coreTimers } from "../schedule/timers.js";
 
@@ -107,7 +108,10 @@ export function rateLimitMiddleware(rules: RateLimitRule[]) {
       if (!rule.methods.includes(req.method)) continue;
       if (!rule.path.test(path)) continue;
       if (rule.perIp) {
-        const wait = hit(`${rule.name}:ip:${getClientIp(req)}`, rule.perIp);
+        const wait = hit(
+          `${rule.name}:ip:${clientNetwork(getClientIp(req))}`,
+          rule.perIp,
+        );
         if (wait) return refuse(res, wait);
       }
       const account = rule.perAccount && rule.account?.(req);
@@ -145,6 +149,20 @@ export const CORE_RATE_LIMITS: RateLimitRule[] = [
     methods: ["GET"],
     path: /^\/users\/auth\/[^/]+\/callback$/,
     perIp: { max: 30, windowMs: MINUTE },
+  },
+  {
+    // Each start keeps a waiting login on the server.
+    name: "login-start",
+    methods: ["GET", "POST"],
+    path: /^\/(users\/auth\/[^/]+\/start|plugin-api\/sso\/(start|callback|saml\/acs|links\/start|links\/go\/[^/]+))$/,
+    perIp: { max: 120, windowMs: MINUTE },
+  },
+  {
+    // Identity providers send one for each signed out user.
+    name: "backchannel-logout",
+    methods: ["POST"],
+    path: /^\/plugin-api\/sso\/backchannel-logout$/,
+    perIp: { max: 600, windowMs: MINUTE },
   },
   {
     name: "second-factor",
@@ -268,6 +286,15 @@ export const CORE_RATE_LIMITS: RateLimitRule[] = [
     account: sessionAccount,
   },
   {
+    // Each one sends a mail or calls an address the user typed.
+    name: "alert-test",
+    methods: ["POST"],
+    path: /^\/plugin-api\/alerts\/channels\/[^/]+\/test$/,
+    perIp: { max: 120, windowMs: 10 * MINUTE },
+    perAccount: { max: 30, windowMs: 10 * MINUTE },
+    account: sessionAccount,
+  },
+  {
     // Fetches an address the user typed.
     name: "theme-import",
     methods: ["POST"],
@@ -289,14 +316,14 @@ const API_KEY_FAILURE_LIMIT: RateLimit = { max: 20, windowMs: 10 * MINUTE };
 
 /** Seconds a client must wait after too many bad API keys, else 0. */
 export function apiKeyFailureWait(ip: string): number {
-  const bucket = buckets.get(`api-key-fail:${ip}`);
+  const bucket = buckets.get(`api-key-fail:${clientNetwork(ip)}`);
   if (!bucket || bucket.resetAt <= Date.now()) return 0;
   if (bucket.count < API_KEY_FAILURE_LIMIT.max) return 0;
   return Math.max(1, Math.ceil((bucket.resetAt - Date.now()) / 1000));
 }
 
 export function recordApiKeyFailure(ip: string): void {
-  hit(`api-key-fail:${ip}`, API_KEY_FAILURE_LIMIT);
+  hit(`api-key-fail:${clientNetwork(ip)}`, API_KEY_FAILURE_LIMIT);
 }
 
 export { refuse as sendRateLimited };

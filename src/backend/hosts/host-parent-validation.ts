@@ -1,7 +1,7 @@
 import { createCurrentHostResolutionRepository } from "../database/repositories/factory.js";
 
 /**
- * Validates a proposed parentHostId for a host owned by `userId`.
+ * Validates a proposed parentHostId for hosts owned by `userId`.
  *
  * Rejects a parent that doesn't exist/isn't owned by the same user, a
  * self-reference, and any assignment that would create a cycle (the
@@ -10,15 +10,14 @@ import { createCurrentHostResolutionRepository } from "../database/repositories/
  * matching the existing ancestor-walk convention in
  * findFolderCredentialId (host-resolution-repository.ts).
  *
- * `hostId` is null when validating a create (the host doesn't have an id
- * yet, so only self-reference/cycle-with-itself is impossible to hit).
+ * `hostIds` is empty for a create: a host without an id can't be in a circle.
  */
 export async function validateParentHostId(
   userId: string,
-  hostId: number | null,
+  hostIds: number[],
   parentHostId: number,
 ): Promise<string | null> {
-  if (hostId !== null && parentHostId === hostId) {
+  if (hostIds.includes(parentHostId)) {
     return "A host cannot be its own parent";
   }
 
@@ -32,10 +31,11 @@ export async function validateParentHostId(
     return "Parent host not found";
   }
 
+  const moving = new Set(hostIds);
   let current: number | null = parentHostId;
   const visited = new Set<number>();
   while (current !== null) {
-    if (hostId !== null && current === hostId) {
+    if (moving.has(current)) {
       return "That host is a descendant of this host, and cannot be its parent";
     }
     if (visited.has(current)) break;

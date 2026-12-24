@@ -2,15 +2,13 @@ import { and, eq, inArray } from "drizzle-orm";
 import { credentialAccess, sharedCredentialSecrets } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
 
-type SharedCredentialSecretRecord = typeof sharedCredentialSecrets.$inferSelect;
+export type SharedCredentialSecretRecord =
+  typeof sharedCredentialSecrets.$inferSelect;
 type NewSharedCredentialSecretRecord =
   typeof sharedCredentialSecrets.$inferInsert;
 
 export class SharedCredentialSecretsRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async upsert(record: NewSharedCredentialSecretRecord): Promise<void> {
     const existing = await this.context.drizzle
@@ -34,7 +32,6 @@ export class SharedCredentialSecretsRepository {
     } else {
       await this.context.drizzle.insert(sharedCredentialSecrets).values(record);
     }
-    await this.afterWrite();
   }
 
   /** The recipient's snapshot for a credential, whichever grant produced it. */
@@ -55,6 +52,16 @@ export class SharedCredentialSecretsRepository {
     return rows[0] ?? null;
   }
 
+  async listForUser(
+    targetUserId: string,
+  ): Promise<SharedCredentialSecretRecord[]> {
+    return this.context.drizzle
+      .select()
+      .from(sharedCredentialSecrets)
+      .where(eq(sharedCredentialSecrets.targetUserId, targetUserId))
+      .orderBy(sharedCredentialSecrets.id);
+  }
+
   async deleteForRoleMember(
     roleId: number,
     targetUserId: string,
@@ -73,17 +80,11 @@ export class SharedCredentialSecretsRepository {
         eq(sharedCredentialSecrets.targetUserId, targetUserId),
       ),
     );
-    await this.afterWrite();
   }
 
   async deleteByTargetUserId(userId: string): Promise<void> {
     await this.context.drizzle
       .delete(sharedCredentialSecrets)
       .where(eq(sharedCredentialSecrets.targetUserId, userId));
-    await this.afterWrite();
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

@@ -104,6 +104,11 @@ export function ChangeSetup({
       }
     }
     setPicked(next);
+    // Picked again after a problem was fixed, so look once more.
+    setLooks(
+      (before) =>
+        new Map([...before].filter(([key, l]) => !l.reason || !next.has(key))),
+    );
   };
 
   const look = async () => {

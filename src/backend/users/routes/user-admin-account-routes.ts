@@ -3,7 +3,6 @@ import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { RequestHandler, Router } from "express";
 import { nanoid } from "nanoid";
 import { authLogger } from "../../logging/logger.js";
-import { DatabaseSaveTrigger } from "../../database/database-save-trigger.js";
 import { logAudit, getRequestMeta } from "../../audit/audit-logger.js";
 import {
   actorHas,
@@ -131,7 +130,7 @@ export function registerUserAdminAccountRoutes(
 
       const authManager = AuthManager.getInstance();
       try {
-        await authManager.registerUser(id, password);
+        await authManager.registerUser(id);
       } catch (encryptionError) {
         await userRepository.delete(id);
         authLogger.error(
@@ -142,19 +141,6 @@ export function registerUserAdminAccountRoutes(
         return res.status(500).json({
           error: "Failed to setup user security - user creation cancelled",
         });
-      }
-
-      try {
-        await DatabaseSaveTrigger.forceSave("admin_create_user_explicit_save");
-      } catch (saveError) {
-        authLogger.error(
-          "Failed to persist admin-created user to disk",
-          saveError,
-          {
-            operation: "admin_create_user_save_failed",
-            userId: id,
-          },
-        );
       }
 
       authLogger.success("User created by admin", {
@@ -308,8 +294,6 @@ export function registerUserAdminAccountRoutes(
         success: true,
       });
 
-      await DatabaseSaveTrigger.forceSave("admin_password_reset");
-
       res.json({
         message: "Password reset",
         dataWiped: outcome.dataWiped,
@@ -413,15 +397,6 @@ export function registerUserAdminAccountRoutes(
 
         const removed = await resetUserSecondFactors(targetUser.id);
 
-        try {
-          await DatabaseSaveTrigger.forceSave("admin_reset_second_factors");
-        } catch (saveError) {
-          authLogger.error("Failed to persist second factor reset", saveError, {
-            operation: "admin_reset_second_factors_save_failed",
-            userId: targetUser.id,
-          });
-        }
-
         const { ipAddress, userAgent } = getRequestMeta(req);
         await logAudit({
           userId: adminId,
@@ -472,9 +447,7 @@ export function registerUserAdminAccountRoutes(
    */
   router.get("/admin/export/:userId", authenticateJWT, async (req, res) => {
     const adminId = (req as AuthenticatedRequest).userId;
-    const targetUserId = Array.isArray(req.params.userId)
-      ? req.params.userId[0]
-      : req.params.userId;
+    const targetUserId = String(req.params.userId);
 
     try {
       const userRepository = createCurrentUserRepository();

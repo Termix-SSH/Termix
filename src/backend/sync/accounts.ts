@@ -72,10 +72,7 @@ export async function createAccount(): Promise<string> {
   } catch {
     // The account still works; admin is also set on the user row.
   }
-  await AuthManager.getInstance().registerUser(
-    id,
-    crypto.randomBytes(32).toString("hex"),
-  );
+  await AuthManager.getInstance().registerUser(id);
   return id;
 }
 

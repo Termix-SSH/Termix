@@ -1,5 +1,6 @@
 import { DOMParser, type Element } from "@xmldom/xmldom";
 import { ImportFormatError } from "./types.js";
+import { getErrorMessage } from "../../../utils/error-message.js";
 
 /** Parses XML or throws an unreadable error. External entities are never loaded. */
 export function parseXml(text: string): Element {
@@ -14,7 +15,7 @@ export function parseXml(text: string): Element {
   } catch (error) {
     throw new ImportFormatError(
       "unreadable",
-      `The file is not valid XML: ${error instanceof Error ? error.message : String(error)}`,
+      `The file is not valid XML: ${getErrorMessage(error)}`,
     );
   }
 }

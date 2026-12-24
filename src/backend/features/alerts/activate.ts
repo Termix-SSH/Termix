@@ -32,6 +32,7 @@ import { getLink } from "../../sync/client/link-store.js";
 import { remoteFetch } from "../../sync/client/http.js";
 import { createCurrentHostResolutionRepository } from "../../database/repositories/factory.js";
 import { createDesktopAlerts, type DesktopAlertsDeps } from "./desktop.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 /** The admin allowlist of private hosts a channel may reach. */
 const PRIVATE_ALLOWLIST_KEY = "notification_private_endpoint_allowlist";
@@ -154,11 +155,7 @@ export async function activate(ctx: FeatureContext) {
 
   const timed = createTimedRepository(ctx.db);
   const maintenance = createMaintenance(createMaintenanceDeps(timed));
-  ctx.disposables.add(
-    provideMaintenanceWindows((hostId, from, to) =>
-      maintenance.intervals(hostId, from, to),
-    ),
-  );
+  ctx.disposables.add(provideMaintenanceWindows(maintenance.intervals));
   const readLinks = await createReadLinks(ctx);
   const fired = (userId: string, item: AlertItem) =>
     ctx.events.emit(TOPIC_ALERT_FIRED, firedEvent(userId, item));
@@ -172,9 +169,7 @@ export async function activate(ctx: FeatureContext) {
     mayPush: (userId) => ctx.rbac.hasFor(userId, "use"),
     onReleased: fired,
     onError: (message, error) =>
-      ctx.log.warn(
-        `${message}: ${error instanceof Error ? error.message : String(error)}`,
-      ),
+      ctx.log.warn(`${message}: ${getErrorMessage(error)}`),
   });
   const hub = createHub({
     repository,
@@ -217,7 +212,7 @@ export async function activate(ctx: FeatureContext) {
     onSessionsEnded((ended) => {
       void forgetBrowsers(repository, ended).catch((error) =>
         ctx.log.warn(
-          `A signed out browser was not removed: ${error instanceof Error ? error.message : String(error)}`,
+          `A signed out browser was not removed: ${getErrorMessage(error)}`,
         ),
       );
     }),

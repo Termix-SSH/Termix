@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { TestSqliteDatabase } from "./test-support.js";
 import { SavedScheduleRepository } from "../../../database/repositories/saved-schedule-repository.js";
 
@@ -9,12 +9,10 @@ const T3 = "2027-01-03T00:00:00.000Z";
 describe("SavedScheduleRepository", () => {
   let adapter: TestSqliteDatabase;
   let repo: SavedScheduleRepository;
-  const onWrite = vi.fn();
 
   beforeEach(async () => {
     adapter = new TestSqliteDatabase();
-    repo = new SavedScheduleRepository(await adapter.connect(), onWrite);
-    onWrite.mockClear();
+    repo = new SavedScheduleRepository(await adapter.connect());
   });
   afterEach(() => adapter.close());
 
@@ -61,10 +59,8 @@ describe("SavedScheduleRepository", () => {
   it("deletes one item", async () => {
     await repo.save("backup", "1", "a", T1);
     await repo.save("backup", "2", "a", T1);
-    onWrite.mockClear();
     await repo.delete("backup", "1");
     await repo.delete("backup", "none");
-    expect(onWrite).toHaveBeenCalledOnce();
     expect(await repo.listDue(["backup"], T1)).toHaveLength(1);
   });
 });

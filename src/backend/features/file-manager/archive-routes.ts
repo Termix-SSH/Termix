@@ -1,21 +1,39 @@
 import type { Express } from "express";
 import { createLogger } from "../shared/logger.js";
-import { execChannel } from "./session.js";
+import { runCommand } from "./exec-collected.js";
 import {
   buildExtractCommand,
   friendlyExtractError,
 } from "./extract-archive.js";
-import { escapeSingleQuoted } from "../../../types/shell-quote.js";
+import { shellQuote } from "../../../types/shell-quote.js";
 import type { FeatureContext } from "../types.js";
 
+import { joinPath, openSession } from "./open-session.js";
 import type { SessionStore } from "./session-store.js";
+
+const TAR = "Usually pre-installed on Linux/Unix systems";
+const ARCHIVERS: Record<string, { command: string; install: string }> = {
+  zip: {
+    command: "zip -r",
+    install: "apt install zip / yum install zip / brew install zip",
+  },
+  "tar.gz": { command: "tar -czf", install: TAR },
+  tgz: { command: "tar -czf", install: TAR },
+  "tar.bz2": { command: "tar -cjf", install: TAR },
+  tbz2: { command: "tar -cjf", install: TAR },
+  "tar.xz": { command: "tar -cJf", install: TAR },
+  tar: { command: "tar -cf", install: TAR },
+  "7z": {
+    command: "7z a",
+    install: "apt install p7zip-full / yum install p7zip / brew install p7zip",
+  },
+};
 
 export function registerArchiveRoutes(
   app: Express,
   ctx: FeatureContext,
   store: SessionStore,
 ): void {
-  const { sshSessions, scheduleSessionCleanup, verifySessionOwnership } = store;
   const fileLogger = createLogger(ctx.log);
   /**
    * @openapi
@@ -30,99 +48,58 @@ export function registerArchiveRoutes(
    *         description: Archive extracted successfully.
    *       400:
    *         description: Missing required parameters, SSH connection not established, or unsupported archive format.
+   *       422:
+   *         description: The host refused it, the answer says why.
    *       500:
    *         description: Failed to extract archive.
    */
   app.post("/extractArchive", async (req, res) => {
     const { sessionId, archivePath, extractPath } = req.body;
-    const userId = ctx.currentActor();
-
     if (!sessionId || !archivePath) {
       return res.status(400).json({ error: "Missing required parameters" });
     }
-    const session = sshSessions[sessionId];
-    if (!session || !session.isConnected) {
-      return res.status(400).json({ error: "SSH session not connected" });
-    }
-    if (!userId || !verifySessionOwnership(session, userId)) {
-      return res.status(403).json({ error: "Session access denied" });
-    }
-
-    session.lastActive = Date.now();
-    scheduleSessionCleanup(sessionId);
+    const session = openSession(
+      { ctx, ...store },
+      sessionId,
+      res,
+      "SSH session not connected",
+    );
+    if (!session) return;
+    store.scheduleSessionCleanup(sessionId);
 
     const plan = buildExtractCommand(archivePath, extractPath);
     if (!plan) {
       return res.status(400).json({ error: "Unsupported archive format" });
     }
-    const { command: extractCommand, targetPath } = plan;
-
-    fileLogger.info("Extracting archive", {
+    const details = {
       operation: "extract_archive",
       sessionId,
       archivePath,
-      extractPath: targetPath,
-      command: extractCommand,
-    });
-
-    execChannel(session, extractCommand, (err, stream) => {
-      if (err) {
-        fileLogger.error("SSH exec error during extract:", err, {
-          operation: "extract_archive",
-          sessionId,
-          archivePath,
+      extractPath: plan.targetPath,
+    };
+    fileLogger.info("Extracting archive", details);
+    try {
+      const { code, stderr } = await runCommand(session, plan.command);
+      if (code !== 0) {
+        fileLogger.error("Extract command failed", {
+          ...details,
+          exitCode: code,
+          error: stderr,
         });
         return res
-          .status(500)
-          .json({ error: "Failed to execute extract command" });
+          .status(422)
+          .json({ error: friendlyExtractError(archivePath, stderr) });
       }
-
-      let errorOutput = "";
-      stream.on("data", () => {});
-      stream.stderr.on("data", (data: Buffer) => {
-        errorOutput += data.toString();
+      fileLogger.success("Archive extracted successfully", details);
+      res.json({
+        success: true,
+        message: "Archive extracted successfully",
+        extractPath: plan.targetPath,
       });
-      stream.on("close", (code: number) => {
-        if (code !== 0) {
-          fileLogger.error("Extract command failed", {
-            operation: "extract_archive",
-            sessionId,
-            archivePath,
-            exitCode: code,
-            error: errorOutput,
-          });
-
-          return res
-            .status(500)
-            .json({ error: friendlyExtractError(archivePath, errorOutput) });
-        }
-
-        fileLogger.success("Archive extracted successfully", {
-          operation: "extract_archive",
-          sessionId,
-          archivePath,
-          extractPath: targetPath,
-        });
-        res.json({
-          success: true,
-          message: "Archive extracted successfully",
-          extractPath: targetPath,
-        });
-      });
-
-      stream.on("error", (streamErr) => {
-        fileLogger.error("SSH extractArchive stream error:", streamErr, {
-          operation: "extract_archive",
-          sessionId,
-          archivePath,
-        });
-        if (!res.headersSent) {
-          res
-            .status(500)
-            .json({ error: "Stream error while extracting archive" });
-        }
-      });
-    });
+    } catch (error) {
+      fileLogger.error("Could not extract an archive", error, details);
+      res.status(500).json({ error: "Failed to execute extract command" });
+    }
   });
 
   /**
@@ -138,193 +115,87 @@ export function registerArchiveRoutes(
    *         description: Files compressed successfully.
    *       400:
    *         description: Missing required parameters or unsupported compression format.
+   *       422:
+   *         description: The host refused it, the answer says why.
    *       500:
    *         description: Failed to compress files.
    */
   app.post("/compressFiles", async (req, res) => {
-    const { sessionId, paths, archiveName, format } = req.body;
-    const userId = ctx.currentActor();
-
+    const { sessionId, paths, archiveName, format = "zip" } = req.body;
     if (
       !sessionId ||
-      !paths ||
       !Array.isArray(paths) ||
       paths.length === 0 ||
+      !paths.every((path) => typeof path === "string") ||
+      typeof archiveName !== "string" ||
       !archiveName
     ) {
       return res.status(400).json({ error: "Missing required parameters" });
     }
-    const session = sshSessions[sessionId];
-    if (!session || !session.isConnected) {
-      return res.status(400).json({ error: "SSH session not connected" });
-    }
-    if (!userId || !verifySessionOwnership(session, userId)) {
-      return res.status(403).json({ error: "Session access denied" });
-    }
+    const session = openSession(
+      { ctx, ...store },
+      sessionId,
+      res,
+      "SSH session not connected",
+    );
+    if (!session) return;
+    store.scheduleSessionCleanup(sessionId);
 
-    session.lastActive = Date.now();
-    scheduleSessionCleanup(sessionId);
-
-    const compressionFormat = format || "zip";
-    let compressCommand: string;
-
-    const firstPath = paths[0];
-    const workingDir =
-      firstPath.substring(0, firstPath.lastIndexOf("/")) || "/";
-    const fileNames = paths
-      .map((p) => {
-        const name = p.split("/").pop();
-        return `'./${escapeSingleQuoted(name || "")}'`;
-      })
-      .join(" ");
-
-    let archivePath = "";
-    if (archiveName.includes("/")) {
-      archivePath = archiveName;
-    } else {
-      archivePath = workingDir.endsWith("/")
-        ? `${workingDir}${archiveName}`
-        : `${workingDir}/${archiveName}`;
-    }
-
-    const escapedDir = escapeSingleQuoted(workingDir);
-    const escapedArchive = escapeSingleQuoted(archivePath);
-
-    if (compressionFormat === "zip") {
-      compressCommand = `cd '${escapedDir}' && zip -r '${escapedArchive}' -- ${fileNames}`;
-    } else if (compressionFormat === "tar.gz" || compressionFormat === "tgz") {
-      compressCommand = `cd '${escapedDir}' && tar -czf '${escapedArchive}' -- ${fileNames}`;
-    } else if (
-      compressionFormat === "tar.bz2" ||
-      compressionFormat === "tbz2"
-    ) {
-      compressCommand = `cd '${escapedDir}' && tar -cjf '${escapedArchive}' -- ${fileNames}`;
-    } else if (compressionFormat === "tar.xz") {
-      compressCommand = `cd '${escapedDir}' && tar -cJf '${escapedArchive}' -- ${fileNames}`;
-    } else if (compressionFormat === "tar") {
-      compressCommand = `cd '${escapedDir}' && tar -cf '${escapedArchive}' -- ${fileNames}`;
-    } else if (compressionFormat === "7z") {
-      compressCommand = `cd '${escapedDir}' && 7z a '${escapedArchive}' -- ${fileNames}`;
-    } else {
+    const archiver = Object.hasOwn(ARCHIVERS, format)
+      ? ARCHIVERS[format]
+      : undefined;
+    if (!archiver) {
       return res.status(400).json({ error: "Unsupported compression format" });
     }
+    const folder = paths[0].slice(0, paths[0].lastIndexOf("/")) || "/";
+    const names = paths
+      .map((path) => shellQuote(`./${path.split("/").pop()}`))
+      .join(" ");
+    const archivePath = archiveName.includes("/")
+      ? archiveName
+      : joinPath(folder, archiveName);
+    const command = `cd ${shellQuote(folder)} && ${archiver.command} ${shellQuote(archivePath)} -- ${names}`;
 
-    fileLogger.info("Compressing files", {
+    const details = {
       operation: "compress_files",
       sessionId,
       paths,
       archivePath,
-      format: compressionFormat,
-      command: compressCommand,
-    });
-
-    execChannel(session, compressCommand, (err, stream) => {
-      if (err) {
-        fileLogger.error("SSH exec error during compress:", err, {
-          operation: "compress_files",
-          sessionId,
-          paths,
-        });
-        return res
-          .status(500)
-          .json({ error: "Failed to execute compress command" });
-      }
-
-      let errorOutput = "";
-      let zipOutput = "";
-      stream.on("data", (data: Buffer) => {
-        if (compressionFormat === "zip") {
-          zipOutput = (zipOutput + data.toString()).slice(-4096);
-        }
-      });
-      stream.stderr.on("data", (data: Buffer) => {
-        errorOutput = (errorOutput + data.toString()).slice(-4096);
-      });
-      stream.on("close", (code: number) => {
-        if (res.headersSent) return;
-        if (code !== 0) {
-          const details = `${errorOutput}\n${zipOutput}`;
-          fileLogger.error("Compress command failed", {
-            operation: "compress_files",
-            sessionId,
-            paths,
-            archivePath,
-            exitCode: code,
-            error: details.trim(),
-          });
-
-          if (/permission denied|read-only file system/i.test(details)) {
-            return res.status(403).json({
-              error:
-                "The SSH user does not have permission to create the archive or read all selected files",
-            });
-          }
-
-          let friendlyError = "Failed to compress files";
-          if (code === 127 || errorOutput.includes("command not found")) {
-            const commandMap: Record<string, { cmd: string; install: string }> =
-              {
-                zip: {
-                  cmd: "zip",
-                  install:
-                    "apt install zip / yum install zip / brew install zip",
-                },
-                "tar.gz": {
-                  cmd: "tar",
-                  install: "Usually pre-installed on Linux/Unix systems",
-                },
-                "tar.bz2": {
-                  cmd: "tar",
-                  install: "Usually pre-installed on Linux/Unix systems",
-                },
-                "tar.xz": {
-                  cmd: "tar",
-                  install: "Usually pre-installed on Linux/Unix systems",
-                },
-                tar: {
-                  cmd: "tar",
-                  install: "Usually pre-installed on Linux/Unix systems",
-                },
-                "7z": {
-                  cmd: "7z",
-                  install:
-                    "apt install p7zip-full / yum install p7zip / brew install p7zip",
-                },
-              };
-            const info = commandMap[compressionFormat];
-            if (info) {
-              friendlyError = `Command '${info.cmd}' not found on remote server. Please install it first: ${info.install}`;
-            }
-          }
-          return res.status(500).json({ error: friendlyError });
-        }
-
-        fileLogger.success("Files compressed successfully", {
-          operation: "compress_files",
-          sessionId,
-          paths,
-          archivePath,
-          format: compressionFormat,
-        });
-        res.json({
+      format,
+    };
+    fileLogger.info("Compressing files", details);
+    try {
+      const { code, stdout, stderr } = await runCommand(session, command);
+      if (code === 0) {
+        fileLogger.success("Files compressed successfully", details);
+        return res.json({
           success: true,
           message: "Files compressed successfully",
           archivePath,
         });
+      }
+      // zip says what went wrong on stdout.
+      const reason = `${stderr.slice(-4096)}\n${stdout.slice(-4096)}`;
+      fileLogger.error("Compress command failed", {
+        ...details,
+        exitCode: code,
+        error: reason.trim(),
       });
-
-      stream.on("error", (streamErr) => {
-        fileLogger.error("SSH compressFiles stream error:", streamErr, {
-          operation: "compress_files",
-          sessionId,
-          paths,
+      if (/permission denied|read-only file system/i.test(reason)) {
+        return res.status(403).json({
+          error:
+            "The SSH user does not have permission to create the archive or read all selected files",
         });
-        if (!res.headersSent) {
-          res
-            .status(500)
-            .json({ error: "Stream error while compressing files" });
-        }
+      }
+      const missing = code === 127 || stderr.includes("command not found");
+      res.status(422).json({
+        error: missing
+          ? `Command '${archiver.command.split(" ")[0]}' not found on remote server. Please install it first: ${archiver.install}`
+          : "Failed to compress files",
       });
-    });
+    } catch (error) {
+      fileLogger.error("Could not compress files", error, details);
+      res.status(500).json({ error: "Failed to execute compress command" });
+    }
   });
 }

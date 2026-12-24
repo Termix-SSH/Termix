@@ -23,7 +23,6 @@ import { useConfirm } from "@/components/surface/surface-hooks";
 import { useSaveCheck } from "@/components/editor-lint/use-save-check";
 import { Badge } from "@/components/badge";
 import { ViewTabs } from "@/components/view-tabs";
-import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getErrorMessage } from "@/lib/error-message";
 import { useDockerApi } from "../docker-api";
@@ -35,6 +34,7 @@ import { StackEvents, type StackEvent } from "./StackEvents";
 import { StackLogs } from "./StackLogs";
 import { StackServices } from "./StackServices";
 import { StackStateBadge } from "./StackStateBadge";
+import { useDockerPolling } from "../use-docker-polling";
 
 const HistoryView = React.lazy(() =>
   import("./HistoryView").then((module) => ({ default: module.HistoryView })),
@@ -78,6 +78,7 @@ export function StackDetail({
   const [events, setEvents] = React.useState<StackEvent[]>([]);
   const eventId = React.useRef(0);
   const servicesRef = React.useRef<Map<string, string> | null>(null);
+  const signatureRef = React.useRef("");
 
   const addEvent = React.useCallback(
     (level: StackEvent["level"], title: string, output?: string) => {
@@ -106,8 +107,9 @@ export function StackDetail({
   const dirty = compose !== savedCompose || env !== savedEnv;
   dirtyRef.current = dirty;
 
+  /** Reads the stack again and answers whether its services changed. */
   const load = React.useCallback(
-    async (resetDrafts: boolean) => {
+    async (resetDrafts: boolean, quiet = false) => {
       try {
         const next = await docker.getStack(sessionId, name);
         setData(next);
@@ -140,10 +142,14 @@ export function StackDetail({
           setSavedCompose(next.compose ?? "");
           setSavedEnv(next.env ?? "");
         }
-        return true;
+        const signature = JSON.stringify(next.services);
+        const changed = signature !== signatureRef.current;
+        signatureRef.current = signature;
+        return changed;
       } catch (error) {
         if ((error as { status?: number }).status === 404) setMissing(true);
-        else toast.error(getErrorMessage(error, t("docker.stacks.loadFailed")));
+        else if (!quiet)
+          toast.error(getErrorMessage(error, t("docker.stacks.loadFailed")));
         return false;
       }
     },
@@ -173,12 +179,8 @@ export function StackDetail({
     };
   }, [checkDue, docker, sessionId, load]);
 
-  useAdaptivePolling(
-    async () => {
-      const before = JSON.stringify(data?.services);
-      await load(false);
-      return before !== JSON.stringify(data?.services);
-    },
+  useDockerPolling(
+    () => load(false, true),
     { minIntervalMs: 5000, maxIntervalMs: 30000, stablePollsPerStep: 3 },
     !!data && !busy,
   );

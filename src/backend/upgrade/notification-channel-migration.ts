@@ -24,6 +24,7 @@ import { LazyFieldEncryption } from "../crypto/lazy-field-encryption.js";
 import { isSystemEncrypted } from "../crypto/system-secret-crypto.js";
 import { PLUGIN_SEAL_PREFIX, sealForPlugin } from "../plugins/plugin-seal.js";
 import { runStatement, selectRows } from "../crypto/migration/raw-rows.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const TARGET = "p_alerts_channels";
 const ALERTS_ID = "alerts";
@@ -157,7 +158,7 @@ async function sealConfigs(
       databaseLogger.warn("Could not seal a notification channel's config", {
         operation: "notification_channel_migration",
         channelId: row.id,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     }
   }

@@ -39,7 +39,6 @@ import fs from "fs";
 import "dotenv/config";
 import { databaseLogger } from "../logging/logger.js";
 import { AuthManager } from "../auth/auth-manager.js";
-import { DataCrypto } from "../crypto/data-crypto.js";
 import { configureDirectHttps, getTlsConfig } from "../tls/tls-service.js";
 import { allowedAddressesGuard } from "../http/allowed-addresses.js";
 import { httpsPolicyMiddleware } from "../tls/https-policy.js";
@@ -195,25 +194,6 @@ app.use(finalErrorHandler);
 // The desktop app moves its embedded backend off 30001 when that is taken.
 const HTTP_PORT = Number(process.env.EMBEDDED_BACKEND_PORT) || 30001;
 
-async function initializeSecurity() {
-  try {
-    const authManager = AuthManager.getInstance();
-    await authManager.initialize();
-
-    DataCrypto.initialize();
-
-    const isValid = true;
-    if (!isValid) {
-      throw new Error("Security system validation failed");
-    }
-  } catch (error) {
-    databaseLogger.error("Failed to initialize security system", error, {
-      operation: "security_init_error",
-    });
-    throw error;
-  }
-}
-
 const httpServer = http.createServer(app);
 allowLongRequests(httpServer);
 
@@ -238,12 +218,8 @@ httpServer.on("error", (err: NodeJS.ErrnoException) => {
 });
 
 export const serverReady = new Promise<void>((resolve) => {
-  httpServer.listen(HTTP_PORT, "127.0.0.1", async () => {
-    if (!fs.existsSync(uploadsDir())) {
-      fs.mkdirSync(uploadsDir(), { recursive: true });
-    }
-
-    await initializeSecurity();
+  httpServer.listen(HTTP_PORT, "127.0.0.1", () => {
+    fs.mkdirSync(uploadsDir(), { recursive: true });
     resolve();
   });
 });

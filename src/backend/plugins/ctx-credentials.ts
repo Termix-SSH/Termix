@@ -36,6 +36,7 @@ import {
   resolveCredentialLogin,
   resolveSessionLogin,
 } from "../hosts/protocol-auth/session-login.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 interface Deps {
   manifest: PluginManifest;
@@ -71,7 +72,7 @@ function derivePublicKey(
 }
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+  return getErrorMessage(error);
 }
 
 /**
@@ -378,8 +379,7 @@ export function createPluginCredentials({
           } catch (error) {
             await audit("secret_resolve", details, {
               success: false,
-              errorMessage:
-                error instanceof Error ? error.message : String(error),
+              errorMessage: getErrorMessage(error),
             });
             throw error;
           }

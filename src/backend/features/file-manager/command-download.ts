@@ -1,5 +1,6 @@
 import type { Response } from "express";
 import type { ClientChannel } from "ssh2";
+import { stripSudoPrompts } from "../shared/sudo.js";
 import { sendRemoteFailure } from "./error-message.js";
 import type { Flow } from "./speed-limit.js";
 
@@ -80,7 +81,7 @@ export function pipeCommandDownload(
       res.end();
       return;
     }
-    const clean = stderr.replace(/\[sudo\] password for .+?:\s*/g, "").trim();
+    const clean = stripSudoPrompts(stderr).trim();
     if (isSudoRejected(clean)) {
       res.status(403).json({
         error: "Sudo authentication failed. Please try again.",

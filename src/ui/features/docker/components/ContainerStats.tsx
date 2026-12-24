@@ -12,10 +12,10 @@ import {
 } from "@/components/icons";
 import { LoadingState } from "@/components/loading-state";
 import { Meter } from "@/components/meter";
-import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
 import { getErrorMessage } from "@/lib/error-message";
 import { useDockerApi } from "../docker-api";
 import type { DockerStats } from "../types";
+import { useDockerPolling } from "../use-docker-polling";
 
 /** Live CPU, memory, network and disk numbers of one running container. */
 export function ContainerStats({
@@ -35,7 +35,7 @@ export function ContainerStats({
   const [error, setError] = React.useState<string | null>(null);
   const running = containerState === "running";
 
-  useAdaptivePolling(
+  useDockerPolling(
     async () => {
       try {
         const data = await docker.stats(sessionId, containerId);

@@ -33,13 +33,23 @@ export function cdCommandFor(initialPath: string): string | null {
   return `cd '${escapeSingleQuoted(initialPath)}'\r`;
 }
 
-export function resolveServerJumpHosts(
-  clientJumpHosts: Array<{ hostId: number }> | undefined,
-  serverJumpHosts: Array<{ hostId: number }> | undefined,
-  hostSyncId?: string | null,
-): Array<{ hostId: number }> | undefined {
-  if (hostSyncId) return serverJumpHosts ?? [];
-  return clientJumpHosts?.length ? clientJumpHosts : serverJumpHosts;
+const ROUTE_FIELDS = [
+  "jumpHosts",
+  "useSocks5",
+  "socks5Host",
+  "socks5Port",
+  "socks5Username",
+  "socks5Password",
+  "socks5ProxyChain",
+  "sshOptions",
+  "portKnockSequence",
+] as const;
+
+/** A saved host is always reached the way it is saved, whatever was sent. */
+export function takeSavedRoute(sent: object, saved: object): void {
+  const to = sent as Record<string, unknown>;
+  const from = saved as Record<string, unknown>;
+  for (const field of ROUTE_FIELDS) to[field] = from[field] ?? undefined;
 }
 
 /** An in-memory SSH agent holding one key, for agent forwarding. */

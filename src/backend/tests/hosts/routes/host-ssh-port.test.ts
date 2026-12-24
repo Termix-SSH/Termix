@@ -11,15 +11,8 @@ import express, {
   type Response,
 } from "express";
 import request from "supertest";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
-import { runInNewContext } from "node:vm";
-import Database from "better-sqlite3";
-import ts from "typescript";
 import { eq, sql } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { routeCall } from "../../fixtures/route-source.js";
 import type { DatabaseContext } from "../../../database/repositories/database-context.js";
 
 const state = vi.hoisted(() => ({
@@ -33,13 +26,6 @@ const pass = (_req: Request, _res: Response, next: NextFunction) => next();
 vi.mock("../../../database/db/index.js", () => ({
   getDb: () => state.ctx!.drizzle,
   getSqlite: () => null,
-}));
-vi.mock("../../../database/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: {
-    triggerSave: vi.fn(),
-    forceSave: vi.fn(async () => {}),
-    batched: <T>(work: T) => work,
-  },
 }));
 vi.mock("../../../crypto/system-crypto.js", () => ({
   SystemCrypto: {
@@ -113,15 +99,8 @@ const { TestSqliteDatabase } =
   await import("../../database/repositories/test-support.js");
 const { hosts } = await import("../../../database/db/schema.js");
 const { default: hostRouter } = await import("../../../hosts/routes/host.js");
-const { applyHostDefaultsToWrite, applyDefaultsAfterHostWrites } =
-  await import("../../../hosts/defaults/index.js");
-const {
-  createCurrentCredentialRepository,
-  createCurrentHostDefaultsRepository,
-  createCurrentHostRepository,
-  createCurrentUserRepository,
-} = await import("../../../database/repositories/factory.js");
-const { sshOptionsForWrite } = await import("../../../hosts/ssh-options.js");
+const { createCurrentHostDefaultsRepository } =
+  await import("../../../database/repositories/factory.js");
 const { createPluginHosts } = await import("../../../plugins/ctx-hosts.js");
 const { repairSshPorts, runSshPortRepairMigration } =
   await import("../../../upgrade/ssh-port-repair-migration.js");
@@ -190,62 +169,6 @@ async function byIp(ip: string) {
     .from(hosts)
     .where(eq(hosts.ip, ip));
   return stored(row.id);
-}
-
-/**
- * The /database/import handler, run with the real repositories and host
- * defaults. The route file pulls in the whole backend, so its handler is
- * lifted out as import-route.test.ts does.
- */
-function databaseImportRoute() {
-  const { ast, call: route } = routeCall(
-    "database/import-routes.ts",
-    "/database/import",
-  );
-  const batched = route.arguments[3] as ts.CallExpression;
-  const quiet = {
-    info: () => {},
-    warn: () => {},
-    error: () => {},
-    success: () => {},
-  };
-  return runInNewContext(
-    ts.transpileModule(`(${batched.arguments[0].getText(ast)})`, {
-      compilerOptions: { target: ts.ScriptTarget.ES2022 },
-    }).outputText,
-    {
-      fs,
-      Buffer,
-      Database,
-      parseUserAgent: () => ({ type: "web" }),
-      createCurrentUserRepository,
-      createCurrentCredentialRepository,
-      createCurrentHostRepository,
-      DataCrypto: { getUserDataKey: () => Buffer.alloc(32, 3) },
-      apiLogger: quiet,
-      legacyStatusCheck: () => ({}),
-      storedCustomFields: () => null,
-      sshOptionsForWrite,
-      applyHostDefaultsToWrite,
-      applyDefaultsAfterHostWrites,
-      applyPluginHostImportSettings: async () => {},
-      importedHostPluginSettings: () => ({}),
-      importHostProtocolLogins: async () => {},
-      importUserPluginRows: async () => ({
-        imported: 0,
-        skipped: 0,
-        errors: [],
-      }),
-      importHostDefaults: async () => ({ imported: 0, skipped: 0 }),
-      readImportedSettings: () => [],
-      upsertImportedSetting: async () => {},
-      recompute: async () => {},
-      DatabaseSaveTrigger: { forceSave: async () => {} },
-      getErrorMessage: (error: Error) => error.message,
-      pluginEvents: { emit: () => {} },
-      TOPICS: { hostCreated: "host.created" },
-    },
-  );
 }
 
 const pluginHosts = () =>
@@ -397,33 +320,6 @@ describe("imports", () => {
       { overwrite: true },
     );
     expect((await stored(id)).port).toBe(2222);
-  });
-
-  it("stores the port of a database import in both columns", async () => {
-    // The ssh_data columns /database/export writes: port, never ssh_port.
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "termix-ssh-port-"));
-    const file = path.join(dir, "export.db");
-    const exportDb = new Database(file);
-    exportDb.exec(`
-      CREATE TABLE ssh_data (id INTEGER, connection_type TEXT, name TEXT, ip TEXT, port INTEGER, username TEXT, auth_type TEXT, password TEXT);
-      INSERT INTO ssh_data VALUES (1, 'ssh', 'restored', '10.0.0.9', 2223, 'root', 'password', 'pw');
-    `);
-    exportDb.close();
-    try {
-      const res = { json: vi.fn(), status: vi.fn() };
-      res.status.mockReturnValue(res);
-      await databaseImportRoute()(
-        { userId: USER, file: { path: file, originalname: "export.db" } },
-        res,
-      );
-      expect(res.status).not.toHaveBeenCalled();
-    } finally {
-      fs.rmSync(dir, { recursive: true, force: true });
-    }
-    expect(await byIp("10.0.0.9")).toMatchObject({
-      port: 2223,
-      sshPort: 2223,
-    });
   });
 });
 

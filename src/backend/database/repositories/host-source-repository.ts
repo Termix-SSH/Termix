@@ -27,10 +27,7 @@ const TABLE = "host_sources";
  * reads it.
  */
 export class HostSourceRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async create(source: NewHostSource): Promise<HostSourceRecord> {
     // The secret is sealed with the row id, so it goes in once there is one.
@@ -48,7 +45,6 @@ export class HostSourceRepository {
         throw error;
       }
     }
-    await this.onWrite?.();
     return (await this.findForUser(row.userId, row.id))!;
   }
 
@@ -93,7 +89,6 @@ export class HostSourceRepository {
       and(eq(hostSources.id, id), eq(hostSources.userId, userId))!,
       { ...next, updatedAt: new Date().toISOString() },
     );
-    await this.onWrite?.();
     return this.findForUser(userId, id);
   }
 
@@ -102,7 +97,6 @@ export class HostSourceRepository {
       .delete(hostSources)
       .where(and(eq(hostSources.id, id), eq(hostSources.userId, userId)));
     const deleted = rowsAffected(result) > 0;
-    if (deleted) await this.onWrite?.();
     return deleted;
   }
 
@@ -110,7 +104,6 @@ export class HostSourceRepository {
     await this.context.drizzle
       .delete(hostSources)
       .where(eq(hostSources.userId, userId));
-    await this.onWrite?.();
   }
 
   openSecrets(source: HostSourceRecord): Record<string, string> {
@@ -190,14 +183,12 @@ export class HostSourceRepository {
         .insert(hostSourceLinks)
         .values({ ...values, sourceId, machineId });
     }
-    await this.onWrite?.();
   }
 
   async deleteLink(id: number): Promise<void> {
     await this.context.drizzle
       .delete(hostSourceLinks)
       .where(eq(hostSourceLinks.id, id));
-    await this.onWrite?.();
   }
 
   private seal(userId: string, id: number, secrets: string): string {

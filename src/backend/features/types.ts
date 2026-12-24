@@ -16,6 +16,7 @@ import type {
   PluginDesktopLocal,
   PluginViewGrantRequest,
   PluginHosts,
+  PluginHostShareLevel,
   PluginHostStatusApi,
   PluginConnectPolicyProvider,
   PluginFetch,
@@ -108,7 +109,6 @@ export interface FeatureDatabase {
   /** Builds the p_<id>_<name> table object for queries. */
   define<Row>(definition: PluginTableDefinition): FeatureTable<Row>;
   client(): PortableDatabase;
-  persist(options?: { lazy?: boolean }): Promise<void>;
   readonly dialect: DatabaseDialect;
 }
 
@@ -159,13 +159,28 @@ export interface FeatureContext {
       options?: PluginWebSocketOptions,
     ): void;
   };
-  readonly settings: Omit<PluginSettings, "readCore">;
+  readonly settings: Omit<PluginSettings, "readCore"> & {
+    /** getAll("host", id) for many hosts in one query. */
+    getAllForHosts(
+      hostIds: number[],
+    ): Promise<Map<number, Record<string, unknown>>>;
+    /**
+     * Every host value as this user gets it: the host's own, or their defaults
+     * where the host follows them. Without a host, their defaults.
+     */
+    hostValuesFor(
+      userId: string,
+      hostId?: number,
+    ): Promise<Record<string, unknown>>;
+  };
   readonly permissions: {
     /** A short name is this feature's own permission. */
     has(
       userId: string | null | undefined,
       permission: string,
     ): Promise<boolean>;
+    /** The same check for every account, in two queries. */
+    usersWith(permission: string): Promise<Set<string>>;
   };
   /** The same check for the acting user, and as a route guard. */
   readonly rbac: {
@@ -182,8 +197,13 @@ export interface FeatureContext {
     | "trackSession"
     | "recordActivity"
     | "probeTargets"
-  > &
-    ReturnType<typeof createHostWrites> &
+  > & {
+    /** The host ids the actor has `level` ("connect") on, in one go. */
+    withAccess(
+      hostIds: Iterable<number>,
+      level?: PluginHostShareLevel,
+    ): Promise<Set<number>>;
+  } & ReturnType<typeof createHostWrites> &
     ReturnType<typeof createHostTransfer> & {
       readonly status: Omit<PluginHostStatusApi, "provide">;
       /** Hosts this feature manages, which nobody else may change. */

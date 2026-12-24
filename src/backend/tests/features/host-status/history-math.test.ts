@@ -155,12 +155,24 @@ describe("days", () => {
 
 describe("maintenance hook", () => {
   it("collects the windows of every source until it is taken back", async () => {
-    const stop = provideMaintenanceWindows((hostId) =>
-      hostId === 1 ? [{ from: 1, to: 2 }] : [],
+    const only = (id: number, from: number) =>
+      provideMaintenanceWindows(async (hostIds) =>
+        hostIds.includes(id) ? new Map([[id, [{ from, to: 9 }]]]) : new Map(),
+      );
+    const stops = [only(1, 1), only(1, 2)];
+    expect(await maintenanceWindows([1, 2], 0, 10)).toEqual(
+      new Map([
+        [
+          1,
+          [
+            { from: 1, to: 9 },
+            { from: 2, to: 9 },
+          ],
+        ],
+      ]),
     );
-    expect(await maintenanceWindows(1, 0, 10)).toEqual([{ from: 1, to: 2 }]);
-    expect(await maintenanceWindows(2, 0, 10)).toEqual([]);
-    stop();
-    expect(await maintenanceWindows(1, 0, 10)).toEqual([]);
+    expect((await maintenanceWindows([2], 0, 10)).size).toBe(0);
+    stops.forEach((stop) => stop());
+    expect((await maintenanceWindows([1], 0, 10)).size).toBe(0);
   });
 });

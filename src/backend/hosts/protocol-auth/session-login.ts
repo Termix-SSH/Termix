@@ -8,6 +8,7 @@ import type { PluginCredentials } from "../../plugins/sdk/backend.js";
 import type { AuditCall } from "../../plugins/audit-calls.js";
 import { actingUser } from "../../plugins/actor.js";
 import { findHostProtocol } from "./registry.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 type SessionLogin = Awaited<
   ReturnType<PluginCredentials["resolveHostProtocol"]>
@@ -65,7 +66,7 @@ export async function resolveSessionLogin(
       origin: owner.id,
     });
   } catch (error) {
-    await record(error instanceof Error ? error.message : String(error));
+    await record(getErrorMessage(error));
     throw error;
   }
 
@@ -150,7 +151,7 @@ export async function resolveCredentialLogin(
   } catch (error) {
     await owner.audit("credentials_read", details, {
       success: false,
-      errorMessage: error instanceof Error ? error.message : String(error),
+      errorMessage: getErrorMessage(error),
     });
     throw error;
   }

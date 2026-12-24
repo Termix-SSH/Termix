@@ -4,7 +4,6 @@ import type {
   HostSshOptions,
 } from "../ui/app-api/index.js";
 import type { Request } from "express";
-import type { RefObject } from "react";
 import type { HostAuthOverrides } from "./auth-protocols.js";
 import type { DefaultOverrides } from "./host-defaults.js";
 /**
@@ -260,34 +259,6 @@ export type HostTerminalConfig = Record<string, unknown>;
 export type { HostSshOptions } from "../ui/app-api/index.js";
 
 // ============================================================================
-// TAB TYPES
-// ============================================================================
-
-export interface TabContextTab {
-  id: number;
-  instanceId?: string;
-  /** A core tab type or one a plugin registered. */
-  type: string;
-  title: string;
-  hostConfig?: SSHHost;
-  terminalRef?: RefObject<TerminalRefHandle | null>;
-  initialTab?: string;
-  _updateTimestamp?: number;
-  connectionConfig?: Record<string, unknown>;
-}
-
-export interface TerminalRefHandle {
-  disconnect?: () => void;
-  reconnect?: () => void;
-  isConnected?: () => boolean;
-  fit?: () => void;
-  sendInput?: (data: string) => void;
-  subscribeOutput?: (listener: (data: string) => void) => () => void;
-  notifyResize?: () => void;
-  refresh?: () => void;
-}
-
-// ============================================================================
 // EXPRESS REQUEST TYPES
 // ============================================================================
 
@@ -334,14 +305,4 @@ export interface GitHubAPIResponse<T> {
   cached: boolean;
   cache_age?: number;
   timestamp?: number;
-}
-
-// ============================================================================
-// CACHE TYPES
-// ============================================================================
-
-export interface CacheEntry<T = unknown> {
-  data: T;
-  timestamp: number;
-  expiresAt: number;
 }

@@ -629,7 +629,7 @@ describe("SidebarTree folders and parents", () => {
     renderTree();
     const prod = row("folder:Prod").folder;
     await act(async () => row("folder:Prod").onDeleteFolder(prod));
-    await flush();
+    await vi.waitFor(() => expect(toast.success).toHaveBeenCalled());
     expect(api.deleteAllHostsInFolder).toHaveBeenCalledWith("Prod", {
       forGood: false,
     });
@@ -642,7 +642,7 @@ describe("SidebarTree folders and parents", () => {
     await act(async () =>
       row("folder:Prod").onDeleteFolder({ name: "Odd", children: [] }),
     );
-    await flush();
+    await vi.waitFor(() => expect(toast.error).toHaveBeenCalled());
     expect(api.deleteAllHostsInFolder).toHaveBeenLastCalledWith("Odd", {
       forGood: false,
     });

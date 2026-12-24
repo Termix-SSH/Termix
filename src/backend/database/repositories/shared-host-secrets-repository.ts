@@ -15,10 +15,7 @@ type NewSharedHostSecretRecord = typeof sharedHostSecrets.$inferInsert;
 export type ShareProtocol = string;
 
 export class SharedHostSecretsRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async upsert(record: NewSharedHostSecretRecord): Promise<void> {
     const existing = await this.context.drizzle
@@ -41,8 +38,6 @@ export class SharedHostSecretsRepository {
     } else {
       await this.context.drizzle.insert(sharedHostSecrets).values(record);
     }
-
-    await this.afterWrite();
   }
 
   async findForHostUserProtocol(
@@ -66,22 +61,27 @@ export class SharedHostSecretsRepository {
     return rows[0]?.secret ?? null;
   }
 
-  async existsForHostAccessAndTargetUser(
-    hostAccessId: number,
+  /** A recipient's snapshots for one protocol, by host. */
+  async listForUserProtocol(
     targetUserId: string,
-  ): Promise<boolean> {
+    protocol: ShareProtocol,
+  ): Promise<Map<number, SharedHostSecretRecord>> {
     const rows = await this.context.drizzle
-      .select({ id: sharedHostSecrets.id })
+      .select({ hostId: hostAccess.hostId, secret: sharedHostSecrets })
       .from(sharedHostSecrets)
+      .innerJoin(hostAccess, eq(sharedHostSecrets.hostAccessId, hostAccess.id))
       .where(
         and(
-          eq(sharedHostSecrets.hostAccessId, hostAccessId),
           eq(sharedHostSecrets.targetUserId, targetUserId),
+          eq(sharedHostSecrets.protocol, protocol),
         ),
       )
-      .limit(1);
-
-    return rows.length > 0;
+      .orderBy(sharedHostSecrets.id);
+    const byHost = new Map<number, SharedHostSecretRecord>();
+    for (const { hostId, secret } of rows) {
+      if (!byHost.has(hostId)) byHost.set(hostId, secret);
+    }
+    return byHost;
   }
 
   async deleteForHostAccessAndTarget(
@@ -110,20 +110,7 @@ export class SharedHostSecretsRepository {
       await this.context.drizzle
         .delete(sharedHostSecrets)
         .where(inArray(sharedHostSecrets.id, staleIds));
-      await this.afterWrite();
     }
-  }
-
-  async deleteByHostAccessId(hostAccessId: number): Promise<number> {
-    const result = await this.context.drizzle
-      .delete(sharedHostSecrets)
-      .where(eq(sharedHostSecrets.hostAccessId, hostAccessId));
-
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
-
-    return rowsAffected(result);
   }
 
   async deleteForRoleMember(
@@ -149,7 +136,6 @@ export class SharedHostSecretsRepository {
         rows.map((row) => row.id),
       ),
     );
-    await this.afterWrite();
     return rows.length;
   }
 
@@ -158,10 +144,6 @@ export class SharedHostSecretsRepository {
       .delete(sharedHostSecrets)
       .where(eq(sharedHostSecrets.originalCredentialId, credentialId));
 
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
-
     return rowsAffected(result);
   }
 
@@ -169,10 +151,6 @@ export class SharedHostSecretsRepository {
     const result = await this.context.drizzle
       .delete(sharedHostSecrets)
       .where(eq(sharedHostSecrets.targetUserId, userId));
-
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
 
     return rowsAffected(result);
   }
@@ -198,9 +176,5 @@ export class SharedHostSecretsRepository {
       );
 
     return Array.from(new Set([...rows, ...protocolRows].map((row) => row.id)));
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

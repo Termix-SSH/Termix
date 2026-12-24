@@ -1,5 +1,6 @@
 import type { FeatureContext } from "../types.js";
 import { TOPIC_PROBLEM_RESOLVED } from "./problems.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 interface HostProblem {
   /** Stable per problem, so a repeat is not sent twice. */
@@ -60,9 +61,8 @@ export function startHostAlerts(options: HostAlertsOptions): {
 
     const problems = await probe(hostId);
     const seen = known.get(hostId) ?? new Set<string>();
-    const name =
-      (await ctx.hosts.list()).find((host) => host.id === hostId)?.name ??
-      `#${hostId}`;
+    if (problems.length === 0 && seen.size === 0) return;
+    const name = (await ctx.hosts.get(hostId))?.name ?? `#${hostId}`;
     for (const problem of problems) {
       if (seen.has(problem.key)) continue;
       await ctx.notify.send({
@@ -105,9 +105,7 @@ export function startHostAlerts(options: HostAlertsOptions): {
           await ctx.asUser(owner, () => check(hostId, owner));
         } catch (error) {
           ctx.log.debug(
-            `Alert check failed for host ${hostId}: ${
-              error instanceof Error ? error.message : String(error)
-            }`,
+            `Alert check failed for host ${hostId}: ${getErrorMessage(error)}`,
           );
         }
       }

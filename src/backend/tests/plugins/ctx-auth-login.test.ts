@@ -86,9 +86,6 @@ vi.mock("../../logging/logger.js", () => {
     systemLogger: log,
   };
 });
-vi.mock("../../database/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: { forceSave: vi.fn(async () => {}) },
-}));
 vi.mock("../../rbac/permission-manager.js", () => ({
   PermissionManager: {
     getInstance: () => ({ invalidateUserPermissionCache: vi.fn() }),

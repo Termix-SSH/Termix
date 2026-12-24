@@ -31,7 +31,7 @@ interface OriginHost {
 }
 
 export function originRelayUrl(serverUrl: string, syncId: string): string {
-  const url = new URL(serverUrl.replace(/\/+$/, "") + RELAY_PATH);
+  const url = new URL(serverUrl.replace(/(?<!\/)\/+$/, "") + RELAY_PATH);
   url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
   url.searchParams.set("syncId", syncId);
   return url.toString();

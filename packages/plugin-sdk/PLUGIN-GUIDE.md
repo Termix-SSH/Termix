@@ -549,6 +549,11 @@ router.post("/notes", async (req, res) => {
   may only be reachable through the linked server. Check it with `ctx.ssh.probe(id)`, which goes through the relay,
   not with `ctx.network.tcpProbe`. A host object you build yourself for `ctx.ssh.connect` or `openTransport` gets
   its connection origin from the saved host, so the relay still applies.
+- A target with `routed: true` (Termix 27.1.0) is behind a proxy or needs a port knock. Check it with
+  `ctx.ssh.probe(id)` too.
+- `ctx.hosts.status.registerPort(connectionType, resolve)` tells core which port shows a host of your type is up.
+  Return null when just connecting to it does harm. The status then comes from open sessions only.
+- `ctx.hosts.get` returns the user's own `customFields` as name and value pairs (Termix 27.1.0). `list` doesn't.
 - Secret references that need the person to unlock something first (Termix 26.11.3): register with
   `ctx.credentials.registerSecretResolver(scheme, resolve, { unlockTab })` and throw an error whose `code` is
   `"unlock-required"`. A connect by the person whose reference it is then gets `access-required` with your tab and
@@ -558,7 +563,11 @@ Headers and cookies (Termix 26.11.2+): every answer from `/plugin-api/<id>/` and
 `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` and a default
 `Content-Security-Policy: object-src 'none'; base-uri 'none'; frame-ancestors 'self'`, so only Termix itself can
 frame a plugin page. A route that serves its own HTML page sets its own `Content-Security-Policy`, which replaces
-the default. Over HTTPS the session cookie is `__Host-jwt`; core
+the default. From Termix 27.1.0 core also adds `sandbox` (scripts, forms, popups and downloads allowed) to every page
+a route answers, also in a tab of its own: the page has an origin of its own, with no Termix login, cookies or
+storage. Put what it needs in the page, or give it public routes with a token in the path. PDF files stay as they are.
+Headers that act on the whole site (`Clear-Site-Data`, `Strict-Transport-Security`, `Service-Worker-Allowed` and so on)
+are dropped. Over HTTPS the session cookie is `__Host-jwt`; core
 rewrites the request so plugins still read it as `req.cookies.jwt` and in the `Cookie` header as `jwt`.
 
 ### Errors
@@ -590,6 +599,10 @@ commands and parses their output; send a script on stdin to the command `scriptS
 A connection with no terminal to prompt on refuses a host whose key was never trusted, unless the admin
 turned on trust on first use. The error has code `HOST_KEY_UNVERIFIED` (or `HOST_KEY_CHANGED`) and tells the
 user to open a terminal to the host once. Show that message as it is.
+
+A host's `sshOptions.agentAsk` (Termix 27.1.0) means the user wants to be asked before a server uses the
+forwarded SSH key. Core asks in its own terminal. If your plugin forwards an agent itself, ask first when it is
+set, or don't forward.
 
 ### The desktop app
 

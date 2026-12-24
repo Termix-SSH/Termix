@@ -123,7 +123,7 @@ export function registerHostCreateRoutes(
         }
         const parentError = await validateParentHostId(
           userId,
-          null,
+          [],
           numericParentHostId,
         );
         if (parentError) {

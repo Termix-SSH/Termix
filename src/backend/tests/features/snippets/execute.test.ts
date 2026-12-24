@@ -450,6 +450,14 @@ describe("sudo password fill", () => {
     expect(result).toMatchObject({ status: 200, body: { success: true } });
   });
 
+  it("GHSA-vgv2-3jxp-cvjg never answers with a login the owner lent", async () => {
+    const { client } = await runSudo({
+      fillSudoPassword: true,
+      host: { password: "lent", loginLent: true },
+    });
+    expect(client.written).toEqual([]);
+  });
+
   it("leaves sudo alone when the setting is off", async () => {
     const { client, result } = await runSudo({
       host: { sudoPassword: "s3cret" },

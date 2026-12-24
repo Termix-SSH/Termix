@@ -1,18 +1,39 @@
 import { useMemo, useState } from "react";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
-import { SearchBox } from "@/components/search-box";
-import { menuButtonClass, menuSearchRowClass } from "@/components/menu-styles";
+import { menuButtonClass } from "@/components/menu-styles";
 import { cn } from "@/lib/utils";
-import { fieldClass, fieldHeightClass } from "@/components/control-styles";
 import { FolderIconEl } from "@/components/folder-style";
 import { useTranslation } from "react-i18next";
-import {
-  ChevronRightIcon,
-  FileDirectoryIcon,
-  UnfoldIcon,
-  XIcon,
-} from "@/components/icons";
+import { ChevronRightIcon, FileDirectoryIcon } from "@/components/icons";
 import { normalizePath, splitPath } from "@/hosts/folder-path";
+import { SearchPicker } from "./SearchPicker";
+
+function FolderLine({
+  path,
+  look,
+}: {
+  path: string;
+  look?: { color?: string; icon?: string };
+}) {
+  return (
+    <>
+      <FolderIconEl
+        icon={look?.icon ?? "folder"}
+        className="size-icon shrink-0"
+        style={{ color: look?.color }}
+      />
+      <span className="flex items-center min-w-0 truncate">
+        {splitPath(path).map((part, i) => (
+          <span key={i} className="flex items-center min-w-0">
+            {i > 0 && (
+              <ChevronRightIcon className="size-3 shrink-0 text-fg-dim" />
+            )}
+            <span className="truncate">{part}</span>
+          </span>
+        ))}
+      </span>
+    </>
+  );
+}
 
 export function FolderPathPicker({
   value,
@@ -26,7 +47,6 @@ export function FolderPathPicker({
   folderMeta?: Map<string, { color?: string; icon?: string }>;
 }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
 
   const allPaths = useMemo(
@@ -37,160 +57,61 @@ export function FolderPathPicker({
     [folderPaths],
   );
 
-  const query = search.trim();
-  const normalizedQuery = normalizePath(query);
-  const normalizedQueryLower = normalizedQuery.toLowerCase();
+  const query = search.trim().toLowerCase();
+  const typedPath = normalizePath(search.trim());
+  const typedLower = typedPath.toLowerCase();
   const filtered = query
-    ? allPaths.filter((p) => {
-        const lower = p.toLowerCase();
-        return (
-          lower.includes(query.toLowerCase()) ||
-          lower.includes(normalizedQueryLower)
-        );
+    ? allPaths.filter((path) => {
+        const lower = path.toLowerCase();
+        return lower.includes(query) || lower.includes(typedLower);
       })
     : allPaths;
-
   const canCreate =
-    normalizedQuery.length > 0 &&
-    !allPaths.some((p) => p.toLowerCase() === normalizedQuery.toLowerCase());
-
-  function commit(path: string) {
-    onChange(normalizePath(path));
-    setSearch("");
-    setOpen(false);
-  }
-
-  const segments = value ? splitPath(value) : [];
+    typedPath.length > 0 &&
+    !allPaths.some((path) => path.toLowerCase() === typedLower);
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <div className="relative min-w-0">
-        <PopoverTrigger asChild>
-          <button
-            type="button"
-            className={cn(
-              fieldClass,
-              fieldHeightClass,
-              "flex items-center gap-1",
-            )}
-          >
-            {segments.length > 0 ? (
-              <span className="flex items-center gap-1 min-w-0 flex-1">
-                <FolderIconEl
-                  icon={folderMeta?.get(value)?.icon ?? "folder"}
-                  className="size-icon shrink-0"
-                  style={{ color: folderMeta?.get(value)?.color }}
-                />
-                <span className="flex items-center min-w-0 truncate">
-                  {segments.map((seg, i) => (
-                    <span key={i} className="flex items-center min-w-0">
-                      {i > 0 && (
-                        <ChevronRightIcon className="size-3 shrink-0 text-fg-dim" />
-                      )}
-                      <span className="truncate">{seg}</span>
-                    </span>
-                  ))}
-                </span>
-              </span>
-            ) : (
-              <span className="flex-1 text-start text-fg-dim">
-                {t("hosts.folderPickerPlaceholder")}
-              </span>
-            )}
-            {value && <span className="size-6 shrink-0" />}
-            <UnfoldIcon className="size-3 shrink-0 text-fg-dim" />
-          </button>
-        </PopoverTrigger>
-        {/* Beside the picker, not in it: a button may not hold another one. */}
-        {value && (
-          <button
-            type="button"
-            aria-label={t("common.clear")}
-            title={t("common.clear")}
-            onClick={() => onChange("")}
-            className="absolute inset-e-6 top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-control text-fg-dim hover:text-fg"
-          >
-            <XIcon className="size-3" />
-          </button>
-        )}
-      </div>
-      <PopoverContent
-        align="start"
-        sideOffset={4}
-        collisionPadding={8}
-        className="menu-box flex w-max min-w-(--radix-popover-trigger-width) max-w-form-width max-h-(--radix-popover-content-available-height) flex-col overflow-hidden p-0"
-      >
-        <div className={menuSearchRowClass}>
-          <SearchBox
-            autoFocus
-            value={search}
-            onChange={setSearch}
-            onEnter={() => {
-              if (canCreate) commit(normalizedQuery);
-              else if (filtered.length > 0) commit(filtered[0]);
-            }}
-            placeholder={t("hosts.folderPickerSearch")}
-          />
-        </div>
-        <div className="flex-1 min-h-0 overflow-y-auto p-1">
-          {value && (
-            <button
-              type="button"
-              onClick={() => commit("")}
-              className={cn(menuButtonClass, "text-fg-dim")}
-            >
-              <XIcon className="size-icon shrink-0" />
-              {t("hosts.folderPickerNone")}
-            </button>
-          )}
-          {canCreate && (
-            <button
-              type="button"
-              onClick={() => commit(normalizedQuery)}
-              className={cn(menuButtonClass, "text-link")}
-            >
-              <FileDirectoryIcon className="size-icon shrink-0" />
-              <span className="truncate">
-                {t("hosts.folderPickerCreate", { path: normalizedQuery })}
-              </span>
-            </button>
-          )}
-          {filtered.map((p) => {
-            const meta = folderMeta?.get(p);
-            const parts = splitPath(p);
-            return (
+    <SearchPicker
+      value={value}
+      shown={value && <FolderLine path={value} look={folderMeta?.get(value)} />}
+      placeholder={t("hosts.folderPickerPlaceholder")}
+      noneLabel={t("hosts.folderPickerNone")}
+      searchLabel={t("hosts.folderPickerSearch")}
+      emptyLabel={t("hosts.folderPickerEmpty")}
+      search={search}
+      onSearch={setSearch}
+      onEnter={() => (canCreate ? typedPath : (filtered[0] ?? null))}
+      onPick={(path) => onChange(normalizePath(path))}
+    >
+      {(pick) =>
+        canCreate || filtered.length > 0 ? (
+          <>
+            {canCreate && (
               <button
-                key={p}
                 type="button"
-                onClick={() => commit(p)}
-                data-selected={p === value || undefined}
-                className={menuButtonClass}
+                onClick={() => pick(typedPath)}
+                className={cn(menuButtonClass, "text-link")}
               >
-                <FolderIconEl
-                  icon={meta?.icon ?? "folder"}
-                  className="size-icon shrink-0"
-                  style={{ color: meta?.color }}
-                />
-                <span className="flex items-center min-w-0 truncate">
-                  {parts.map((seg, i) => (
-                    <span key={i} className="flex items-center min-w-0">
-                      {i > 0 && (
-                        <ChevronRightIcon className="size-3 shrink-0 text-fg-dim" />
-                      )}
-                      <span className="truncate">{seg}</span>
-                    </span>
-                  ))}
+                <FileDirectoryIcon className="size-icon shrink-0" />
+                <span className="truncate">
+                  {t("hosts.folderPickerCreate", { path: typedPath })}
                 </span>
               </button>
-            );
-          })}
-          {filtered.length === 0 && !canCreate && (
-            <div className="py-4 text-center text-small text-fg-dim">
-              {t("hosts.folderPickerEmpty")}
-            </div>
-          )}
-        </div>
-      </PopoverContent>
-    </Popover>
+            )}
+            {filtered.map((path) => (
+              <button
+                key={path}
+                type="button"
+                onClick={() => pick(path)}
+                data-selected={path === value || undefined}
+                className={menuButtonClass}
+              >
+                <FolderLine path={path} look={folderMeta?.get(path)} />
+              </button>
+            ))}
+          </>
+        ) : null
+      }
+    </SearchPicker>
   );
 }

@@ -5,6 +5,7 @@
  */
 
 import { systemLogger } from "../logging/logger.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 interface EveryOptions {
   /** Names the job in the log. */
@@ -121,7 +122,7 @@ export const coreTimers: Timers = createTimers(
   (error, id = "job") =>
     systemLogger.warn(`Scheduled ${id.replaceAll("_", " ")} failed`, {
       operation: id,
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     }),
 );
 

@@ -75,10 +75,7 @@ export async function activate(ctx: FeatureContext) {
   const activity = ctx.db.define<ActivityRow>(recentActivity);
   ctx.hosts.activity.provide(
     createActivityProvider(ctx.db, activity, (message, error) =>
-      ctx.log.error(
-        message,
-        error instanceof Error ? error : new Error(String(error)),
-      ),
+      ctx.log.error(message, error),
     ),
   );
 

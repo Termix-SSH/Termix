@@ -16,6 +16,7 @@ import {
   type PowerAction,
   type PveshRunner,
 } from "./pvesh.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 /** A clean shutdown waits for the guest, which can take minutes. */
 const POWER_MS = 5 * 60_000;
@@ -113,7 +114,7 @@ async function runPower(
     }
   } catch (error) {
     ctx.log.warn(
-      `Could not ${action} guest ${guest.vmid}: ${error instanceof Error ? error.message : String(error)}`,
+      `Could not ${action} guest ${guest.vmid}: ${getErrorMessage(error)}`,
     );
   }
   if (ok) job.done();
@@ -150,9 +151,7 @@ export function registerRoutes(router: Router, ctx: FeatureContext): void {
         await handler(req, res, hostId);
       } catch (error) {
         if (!(error instanceof SourceError)) {
-          ctx.log.warn(
-            `Proxmox request failed: ${error instanceof Error ? error.message : String(error)}`,
-          );
+          ctx.log.warn(`Proxmox request failed: ${getErrorMessage(error)}`);
         }
         res.status(502).json({
           error: "Proxmox did not answer",

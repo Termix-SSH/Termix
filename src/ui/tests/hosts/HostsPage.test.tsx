@@ -275,7 +275,10 @@ describe("HostsPage", () => {
   it("opens the trash", async () => {
     m.list = [host(1)];
     render(<HostsPage />);
-    fireEvent.click(screen.getByRole("button", { name: "hostsPage.trash" }));
+    openMenu("hostsPage.more");
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "hostsPage.trash" }),
+    );
     expect(await screen.findByText("trash of hosts")).toBeTruthy();
   });
 
@@ -410,7 +413,7 @@ describe("HostsPage", () => {
 it("shows the sources from its import menu, and when another screen asks", async () => {
   m.list = [host(1)];
   render(<HostsPage />);
-  openMenu("hostsPage.importExport");
+  openMenu("hostsPage.more");
   fireEvent.click(await screen.findByText("hostSources.title"));
   fireEvent.click(await screen.findByText("sources list"));
   expect(screen.getByText("host001")).toBeTruthy();

@@ -9,13 +9,14 @@
  *     [--sizes 1440x900,1024x700,390x844] [--only dashboard,settings] \
  *     [--host Testing] [--user test --pass test123] [--plugins] \
  *     [--axe node_modules/axe-core/axe.min.js] [--browser firefox] \
- *     [--jobs 4] [--lang ar] [--states]
+ *     [--jobs 4] [--lang ar] [--states] [--forced-colors]
  *
  * The API key must belong to the walking user: the walk sets that user's
  * theme for each look and puts the old one back at the end. --plugins adds
  * every page under the Pages menu > Plugin pages. --axe runs that axe-core file
  * on each screen, --states adds the dialogs and menus of ui-walk/states.mjs. --jobs opens that many screens at once. --browser picks chromium, firefox or webkit. --lang walks in that
- * language code (locales/languages.json); screen steps stay written in English. Anything the page
+ * language code (locales/languages.json); screen steps stay written in English. --forced-colors walks with the
+ * system's forced colors on. Anything the page
  * policy blocks or reports is a fault too: walk a built app to check that, the
  * dev server sends no policy. Text drawn over other text is an "overlap" fault. Writes report.json and
  * report.md to --out. Exit 1 when any screen has a fault or a page error.
@@ -54,6 +55,7 @@ const BROWSER = arg("--browser", "chromium");
 // Holds the date still, so two walks of the same data can be compared.
 const CLOCK = arg("--clock", "");
 const LANG = arg("--lang", "");
+const FORCED = flag("--forced-colors") ? { forcedColors: "active" } : {};
 const KEY = process.env.TERMIX_API_KEY;
 
 async function api(method, route, body) {
@@ -241,6 +243,7 @@ async function walkOne(browser, state, look, sizeText, screen) {
     // Firefox has no mobile mode.
     isMobile: phone && BROWSER !== "firefox",
     colorScheme: look.endsWith("light") ? "light" : "dark",
+    ...FORCED,
     bypassCSP: Boolean(AXE),
   });
   await setLanguage(context);
@@ -330,6 +333,7 @@ async function pluginScreens(browser, state) {
   const context = await browser.newContext({
     storageState: state,
     viewport: { width: 1440, height: 900 },
+    ...FORCED,
   });
   await setLanguage(context);
   let page = await context.newPage();

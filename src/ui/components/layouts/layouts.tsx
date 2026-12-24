@@ -192,18 +192,9 @@ export function ListDetailLayout({
       data-layout="list-detail"
       className={cn("flex min-h-0 min-w-0 flex-1", className)}
     >
-      {isMobile ? (
-        showDetail ? (
-          detailPane
-        ) : (
-          listPane
-        )
-      ) : (
-        <>
-          {listPane}
-          {detailPane}
-        </>
-      )}
+      {/* Each keeps its place, so turning a phone keeps a half filled form. */}
+      {(!isMobile || !showDetail) && listPane}
+      {(!isMobile || showDetail) && detailPane}
     </div>
   );
 }

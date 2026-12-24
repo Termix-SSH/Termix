@@ -10,6 +10,7 @@ import {
   onParentMessage,
   sendToParent,
 } from "../utils/parent-channel.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 interface ReloadRequest {
   type: "plugin-reload";
@@ -45,7 +46,7 @@ export async function handleDevMessage(
     });
     send({ type: "plugin-reloaded", id: msg.id, state: result.state });
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = getErrorMessage(error);
     pluginLogger.error(`Could not reload ${msg.id}`, error, {
       operation: "plugin_dev_reload",
     });

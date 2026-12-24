@@ -80,7 +80,7 @@ function PasswordLogin() {
 
 function SessionLength() {
   const { t } = useTranslation();
-  const [hours, setHours] = React.useState("24");
+  const [hours, setHours] = React.useState("");
   React.useEffect(() => {
     getSessionTimeout()
       .then((answer) => setHours(String(answer.timeoutHours)))
@@ -126,7 +126,7 @@ const MIN_LENGTH = { min: 8, max: 64 };
 
 function MinLength() {
   const { t } = useTranslation();
-  const [length, setLength] = React.useState(String(MIN_LENGTH.min));
+  const [length, setLength] = React.useState("");
   React.useEffect(() => {
     getPasswordRules()
       .then((rules) => setLength(String(rules.minLength)))

@@ -15,7 +15,6 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../../database/db/index.js", () => ({
   db: {},
   getDb: () => ({}),
-  saveMemoryDatabaseToFile: vi.fn(),
 }));
 
 vi.mock("../../database/repositories/factory.js", () => ({
@@ -24,6 +23,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
     findById: async (id: string) => {
       const minutesAgo = (n: number) =>
         new Date(Date.now() - n * 60_000).toISOString();
+      if (id === "no-database") throw new Error("connection refused");
       if (id === "expired") {
         return { id, expiresAt: new Date(Date.now() - 1000).toISOString() };
       }
@@ -607,6 +607,34 @@ describe("login policy on sessions", () => {
     for (const session of mocks.created) {
       expect(session.idleTimeout ?? null).toBeNull();
       expect(session.restriction ?? null).toBeNull();
+    }
+  });
+
+  it("does not sign anyone out while the database is away", async () => {
+    expect(await authManager.verifyJWTToken(sign("no-database"))).toBeNull();
+    for (const guard of [
+      authManager.createAuthMiddleware(),
+      authManager.createAdminMiddleware(),
+    ]) {
+      const res = {
+        status: vi.fn(() => res),
+        json: vi.fn(() => res),
+        clearCookie: vi.fn(() => res),
+      };
+      const next = vi.fn();
+      await guard(
+        {
+          cookies: { jwt: sign("no-database") },
+          headers: {},
+          method: "GET",
+          url: "/",
+        } as never,
+        res as never,
+        next,
+      );
+      expect(res.status).toHaveBeenCalledWith(500);
+      expect(res.clearCookie).not.toHaveBeenCalled();
+      expect(next).not.toHaveBeenCalled();
     }
   });
 

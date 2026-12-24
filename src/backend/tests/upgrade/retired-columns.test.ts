@@ -98,6 +98,36 @@ describe("dropMovedColumns", () => {
     await dropMovedColumns();
   });
 
+  it("drops nothing when the database fails while it looks", async () => {
+    addOldColumns();
+    const all = (h.db as { all: (query: unknown) => unknown }).all.bind(h.db);
+    let asked = 0;
+    // The login columns can't be read for a moment, domain can.
+    (h.db as { all: unknown }).all = (query: unknown) => {
+      if (++asked <= 13) throw new Error("Connection terminated");
+      return all(query);
+    };
+    await dropMovedColumns();
+    expect(columns("ssh_data")).toContain("rdp_password");
+    expect(columns("ssh_data")).toContain("domain");
+  });
+
+  it.each([
+    'column "rdp_user" does not exist',
+    "Unknown column 'rdp_user' in 'field list'",
+  ])("takes a missing column for gone: %s", async (said) => {
+    const all = (h.db as { all: (query: unknown) => unknown }).all.bind(h.db);
+    (h.db as { all: unknown }).all = (query: unknown) => {
+      try {
+        return all(query);
+      } catch {
+        throw new Error("Failed query", { cause: new Error(said) });
+      }
+    };
+    await dropMovedColumns();
+    expect(columns("ssh_data")).toEqual(["id", "user_id", "name"]);
+  });
+
   it("drops a lone domain column, which no move reads", async () => {
     await dropMovedColumns();
     expect(columns("ssh_data")).toEqual(["id", "user_id", "name"]);

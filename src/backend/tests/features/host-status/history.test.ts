@@ -52,6 +52,8 @@ async function boot() {
     currentActor: getActor,
     hosts: {
       checkAccess: async () => ({ hasAccess: getActor() !== "user-2" }),
+      withAccess: async (ids: number[]) =>
+        new Set(getActor() === "user-2" ? [] : ids),
       get: async () => ({ name: "web" }),
     },
   });

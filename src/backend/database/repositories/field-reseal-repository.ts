@@ -50,17 +50,10 @@ function pick(
  * id each row's values must carry.
  */
 export class FieldResealRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   tables(): ResealTable[] {
     const db = this.context.drizzle;
-    const afterWrite = async () => {
-      await this.onWrite?.();
-    };
-
     const hostFields = {
       password: "password",
       key: "key",
@@ -122,7 +115,6 @@ export class FieldResealRepository {
         },
         update: async (id, values) => {
           await db.update(hosts).set(values).where(eq(hosts.id, id));
-          await afterWrite();
         },
       },
       {
@@ -155,7 +147,6 @@ export class FieldResealRepository {
             .update(sshCredentials)
             .set(values)
             .where(eq(sshCredentials.id, id));
-          await afterWrite();
         },
       },
       {
@@ -187,7 +178,6 @@ export class FieldResealRepository {
             .update(hostProtocolAuth)
             .set(values)
             .where(eq(hostProtocolAuth.id, id));
-          await afterWrite();
         },
       },
       {
@@ -227,7 +217,6 @@ export class FieldResealRepository {
             .update(sharedHostSecrets)
             .set(values)
             .where(eq(sharedHostSecrets.id, id));
-          await afterWrite();
         },
       },
       {
@@ -264,7 +253,6 @@ export class FieldResealRepository {
             .update(sharedCredentialSecrets)
             .set(values)
             .where(eq(sharedCredentialSecrets.id, id));
-          await afterWrite();
         },
       },
     ];

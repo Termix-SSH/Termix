@@ -186,6 +186,22 @@ describe("picking hosts and the new login", () => {
     );
   });
 
+  it("looks again at a host picked after its problem was fixed", async () => {
+    m.api.lookAtLoginHost.mockResolvedValueOnce({
+      reason: "old-new-key",
+      warnings: [],
+    });
+    setup(plan({ hosts: [host(1)] }));
+    await checkHosts();
+    const [, row] = screen.getAllByRole("checkbox");
+    fireEvent.click(row);
+    fireEvent.click(
+      await screen.findByRole("button", { name: /^loginChange\.check / }),
+    );
+    await waitFor(() => expect(m.api.lookAtLoginHost).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText("loginChange.ready")).toBeTruthy();
+  });
+
   it("asks for the person's own password and says when it is wrong", async () => {
     setup();
     m.api.startLoginChange

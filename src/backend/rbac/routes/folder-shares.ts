@@ -7,7 +7,6 @@ import {
 } from "../../database/repositories/factory.js";
 import {
   assertHostsUnlocked,
-  hasHostLocks,
   hostLock,
   sendHostLocked,
 } from "../../hosts/locks.js";
@@ -82,14 +81,13 @@ export function registerFolderShareRoutes(router: Router): void {
       }
 
       try {
-        if (hasHostLocks()) {
-          const inFolder =
-            await createCurrentHostFolderRepository().listHostsInFolder(
-              userId,
-              folder,
-            );
-          assertHostsUnlocked(inFolder.map((host) => host.id));
-        }
+        const hostsInFolder =
+          await createCurrentHostFolderRepository().listHostsInFolder(
+            userId,
+            folder,
+          );
+        assertHostsUnlocked(hostsInFolder.map((host) => host.id));
+
         const targets = parseShareTargets(req.body ?? {});
         if (!targets) {
           return res.status(400).json({
@@ -114,12 +112,6 @@ export function registerFolderShareRoutes(router: Router): void {
             targetId: missing.id,
           });
         }
-
-        const hostsInFolder =
-          await createCurrentHostFolderRepository().listHostsInFolder(
-            userId,
-            folder,
-          );
 
         const expiresAt = expiryFromDuration(durationHours);
 
@@ -173,6 +165,7 @@ export function registerFolderShareRoutes(router: Router): void {
             expiresAt,
             snapshotFailedOperation: "rbac_folder_share_snapshot_failed",
           });
+          await pruneHostGrants(host.id);
 
           hostResults.push({ hostId: host.id, shared: true });
         }
