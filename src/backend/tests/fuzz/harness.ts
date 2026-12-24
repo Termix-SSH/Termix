@@ -186,6 +186,8 @@ export function fuzz(target: FuzzTarget): void {
         if (!isOurs(error, target.errors ?? [])) throw error;
       } finally {
         watch.disarm();
+        // The spies keep every argument they were given.
+        for (const spy of quiet) spy.mockClear();
       }
       const took = performance.now() - started;
       // A busy machine can stall one run, so a slow input has to be slow twice.
