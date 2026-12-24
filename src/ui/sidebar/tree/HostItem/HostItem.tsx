@@ -95,6 +95,7 @@ import { hostMatchesQuery } from "../visible-rows";
 import { pluginIcon } from "@/shell/plugin-icon-component";
 import { useHostRowFrame } from "@/shell/frame/host-row-frame";
 import { HostRowMenu, RowEntryItems } from "./HostRowMenu";
+import { RowMoveMenu } from "../RowMoveMenu";
 import { HostResourceBars } from "./HostResourceBars";
 import { useHostRowDrag } from "./use-host-row-drag";
 import { type HostRowEntry } from "./host-row-entry";
@@ -164,6 +165,9 @@ export function HostItem({
   onToggleExpand,
   draggedHostIds = null,
   onDropChildHosts,
+  tabIndex,
+  setSize,
+  posInSet,
 }: {
   host: Host;
   menuAnchor?: { x: number; y: number };
@@ -231,6 +235,11 @@ export function HostItem({
   draggedHostIds?: string[] | null;
   /** Present when this row can accept a dragged host/selection to become its parent. */
   onDropChildHosts?: (hostIds: string[]) => void;
+  /** Set by the tree: the row and its buttons are in the tab order at 0. */
+  tabIndex?: number;
+  /** Where the row is among the rows beside it, for screen readers. */
+  setSize?: number;
+  posInSet?: number;
 }) {
   const { t } = useTranslation();
   const endSide = useEndSide();
@@ -332,8 +341,8 @@ export function HostItem({
     [],
   );
   const reorderEdge = isReorderHovered ? reorderHoverEdge : null;
-  const canDrag =
-    arrangeMode && !selectionMode && !isTouchOnly && canArrangeHost(host);
+  const canMove = arrangeMode && !selectionMode && canArrangeHost(host);
+  const canDrag = canMove && !isTouchOnly;
   const { parentDragOver, dragProps } = useHostRowDrag({
     hostId: host.id,
     canDrag,
@@ -542,6 +551,7 @@ export function HostItem({
           <DropdownMenu key={entry.key}>
             <DropdownMenuTrigger asChild>
               <button
+                tabIndex={tabIndex}
                 title={entry.label}
                 onClick={(e) => e.stopPropagation()}
                 className={trayButtonClass}
@@ -556,6 +566,7 @@ export function HostItem({
         ) : (
           <button
             key={entry.key}
+            tabIndex={tabIndex}
             title={entry.label}
             onPointerEnter={() =>
               entry.tabType && preloadTabSurface(entry.tabType)
@@ -640,6 +651,7 @@ export function HostItem({
     <>
       {!essentialActions && showPasswordCopy && (
         <button
+          tabIndex={tabIndex}
           title={t("nav.copyPassword")}
           onClick={(e) => handleCopyPassword(e, "password")}
           className={trayButtonClass}
@@ -649,6 +661,7 @@ export function HostItem({
       )}
       {!essentialActions && showSudoPasswordCopy && (
         <button
+          tabIndex={tabIndex}
           title={t("nav.copySudoPassword")}
           onClick={(e) => handleCopyPassword(e, "sudoPassword")}
           className={trayButtonClass}
@@ -658,6 +671,7 @@ export function HostItem({
       )}
       {onEditHost && (
         <button
+          tabIndex={tabIndex}
           title={t("hosts.editHostAction")}
           onClick={(e) => {
             e.stopPropagation();
@@ -670,6 +684,7 @@ export function HostItem({
       )}
       {onShareHost && (
         <button
+          tabIndex={tabIndex}
           title={t("hosts.shareHost")}
           onClick={(e) => {
             e.stopPropagation();
@@ -699,7 +714,7 @@ export function HostItem({
   // than its slot and the virtualizer spread the rows apart to match. The
   // negative margin cancels the gap while keeping the element in flow, so the
   // modes that animate open still have something to transition.
-  const trayCollapsedClass = "max-h-0 opacity-0 -mt-1";
+  const trayCollapsedClass = "invisible max-h-0 opacity-0 -mt-1";
   const trayVisibilityClass =
     alwaysShowTray || actionsOnly
       ? `overflow-hidden ${trayOpenState || alwaysShowTray ? "max-h-form-label opacity-100" : trayCollapsedClass}`
@@ -749,16 +764,27 @@ export function HostItem({
     </>
   );
 
+  const spokenName = [
+    host.name,
+    rowFields.showAddress && formatHostAddress(host, rowFields),
+    showTags && host.tags?.join(", "),
+    buildStatusTooltip(host, availability, t, checksOff),
+    host.isShared && t("hosts.sharing.sharedBadge"),
+  ]
+    .filter(Boolean)
+    .join(", ");
+
   const trayToggle = !selectionMode && (shouldUseClickTray || actionsOnly) && (
     <button
       type="button"
+      tabIndex={tabIndex}
       aria-expanded={isTrayOpen}
       title={isTrayOpen ? t("hosts.collapseActions") : t("hosts.expandActions")}
       onClick={(e) => {
         e.stopPropagation();
         onTrayOpenChange?.(!isTrayOpen);
       }}
-      className={`ms-auto flex items-center justify-center size-4 rounded-control text-fg-dim hover:text-fg-dim shrink-0 ${kit.hover}`}
+      className={`-my-1 ms-auto flex items-center justify-center size-6 rounded-control text-fg-dim hover:text-fg-dim shrink-0 ${kit.hover}`}
     >
       <ChevronRightIcon className={`size-3 ${isTrayOpen ? "rotate-90" : ""}`} />
     </button>
@@ -819,7 +845,38 @@ export function HostItem({
         onMenuOpenChange?.(true);
       }}
       data-host-id={host.id}
+      role="treeitem"
+      tabIndex={tabIndex}
+      aria-level={depth + 1}
+      aria-setsize={setSize}
+      aria-posinset={posInSet}
+      aria-expanded={onToggleExpand ? isExpanded : undefined}
+      aria-selected={selectionMode ? selected : undefined}
+      aria-label={spokenName}
       aria-current={inFront || undefined}
+      onFocus={(event) => {
+        // The keyboard gets the same tray as the pointer.
+        if (
+          event.target === event.currentTarget &&
+          event.currentTarget.matches(":focus-visible")
+        )
+          onHoverChange?.(true);
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget))
+          onHoverChange?.(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (selectionMode) onToggleSelect?.();
+        else
+          openDefault(
+            event.ctrlKey || event.metaKey ? { forceNewTab: true } : undefined,
+          );
+      }}
       className={`group relative flex items-stretch select-none ${inFront ? kit.hoverSelected : kit.hover} ${
         canDrag ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
       } ${
@@ -927,6 +984,9 @@ export function HostItem({
           {onToggleExpand && (
             <button
               type="button"
+              // The arrow keys fold the row.
+              tabIndex={-1}
+              aria-hidden
               title={
                 isExpanded
                   ? t("hosts.collapseSubHosts")
@@ -936,7 +996,7 @@ export function HostItem({
                 e.stopPropagation();
                 onToggleExpand();
               }}
-              className="flex items-center justify-center size-icon shrink-0 text-fg-dim hover:text-fg"
+              className="-my-1 flex size-6 shrink-0 items-center justify-center text-fg-dim hover:text-fg"
             >
               <ChevronRightIcon
                 className={`size-icon ${isExpanded ? "rotate-90" : ""}`}
@@ -1023,11 +1083,13 @@ export function HostItem({
           {compactOneLine && hostBadges}
           {compactOneLine && compactActions}
           {((openCount > 0 && frame?.showClose) ||
-            (frame?.menuButton && !selectionMode)) && (
+            (frame?.menuButton && !selectionMode) ||
+            canMove) && (
             <span className="ms-auto flex shrink-0 items-center">
               {openCount > 0 && frame?.showClose && (
                 <RowEndButton
                   data-testid="host-close"
+                  tabIndex={tabIndex}
                   label={t("frame.closeHost")}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -1040,6 +1102,7 @@ export function HostItem({
               {frame?.menuButton && !selectionMode && (
                 <RowEndButton
                   data-testid="host-menu-button"
+                  tabIndex={tabIndex}
                   always={isMenuOpen}
                   label={t("frame.hostMenu")}
                   onClick={(e) => {
@@ -1052,6 +1115,13 @@ export function HostItem({
                   <ThreeBarsIcon />
                 </RowEndButton>
               )}
+              {canMove && (
+                <RowMoveMenu
+                  rowKey={`host:${host.id}`}
+                  name={host.name}
+                  tabIndex={tabIndex}
+                />
+              )}
             </span>
           )}
         </div>
@@ -1062,7 +1132,10 @@ export function HostItem({
             className="flex items-center min-w-0 min-h-icon"
           >
             {compactDetails}
-            <div className="flex items-center gap-1 flex-1 min-w-0 overflow-hidden">
+            <div
+              aria-hidden
+              className="flex items-center gap-1 flex-1 min-w-0 overflow-hidden"
+            >
               {hostBadges}
               {rowFields.showAddress && (
                 <span
@@ -1094,14 +1167,20 @@ export function HostItem({
         )}
 
         {tokens.showAddressRow && (
-          <span className="text-small text-fg-dim truncate font-mono">
+          <span
+            aria-hidden
+            className="text-small text-fg-dim truncate font-mono"
+          >
             {formatHostAddress(host, rowFields)}
           </span>
         )}
 
         {/* Tag pills */}
         {showTags && !isCompact && host.tags && host.tags.length > 0 && (
-          <div className="flex items-center gap-1 min-w-0 overflow-hidden">
+          <div
+            aria-hidden
+            className="flex items-center gap-1 min-w-0 overflow-hidden"
+          >
             {host.tags.slice(0, 4).map((tag) => (
               <span
                 key={tag}

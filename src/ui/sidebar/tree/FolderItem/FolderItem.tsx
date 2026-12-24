@@ -17,7 +17,7 @@ import {
   TooltipTrigger,
 } from "@/components/tooltip";
 import { useTranslation } from "@/app-api";
-import { useId, useState } from "react";
+import { useState } from "react";
 import {
   CheckIcon,
   ChevronRightIcon,
@@ -28,6 +28,7 @@ import {
 import { HostItem } from "../HostItem/HostItem";
 import { statusCheckEnabled } from "@/sidebar/tree/HostItem/host-row-format";
 import { isFolder, folderHasMatch, collectAllHosts } from "../visible-rows";
+import { RowMoveMenu } from "../RowMoveMenu";
 import { FolderActions } from "./FolderActions";
 
 import {
@@ -90,6 +91,9 @@ export function FolderItem({
   isReorderHovered = false,
   reorderHoverEdge = null,
   onReorderHoverChange,
+  tabIndex = 0,
+  setSize,
+  posInSet,
 }: {
   folder: HostFolder;
   depth?: number;
@@ -150,6 +154,10 @@ export function FolderItem({
   isReorderHovered?: boolean;
   reorderHoverEdge?: "before" | "after" | null;
   onReorderHoverChange?: (edge: "before" | "after" | null) => void;
+  tabIndex?: number;
+  /** Where the row is among the rows beside it, for screen readers. */
+  setSize?: number;
+  posInSet?: number;
 }) {
   const { t } = useTranslation();
   const endSide = useEndSide();
@@ -158,7 +166,6 @@ export function FolderItem({
   const online = collectAllHosts(folder.children).filter(
     (h) => statusCheckEnabled(h) && getStatus(Number(h.id)) === "online",
   ).length;
-  const nameId = useId();
   const [dragOver, setDragOver] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const reorderEdge = isReorderHovered ? reorderHoverEdge : null;
@@ -210,19 +217,29 @@ export function FolderItem({
       style={depth > 0 ? { paddingLeft: rem(depth * 12) } : undefined}
     >
       <div className="relative">
-        {/* A group named by the folder, not a button: the folder actions
-            inside are buttons. Enter and Space still open it. */}
         <div
-          role="group"
-          aria-labelledby={nameId}
-          tabIndex={0}
+          role="treeitem"
+          aria-label={[
+            breadcrumb && `${breadcrumb} /`,
+            folder.name,
+            t("hosts.folderCount", { online, total }),
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          aria-level={depth + 1}
+          aria-setsize={setSize}
+          aria-posinset={posInSet}
+          aria-selected={selectionMode && !isGroup ? folderSelected : undefined}
+          tabIndex={tabIndex}
           data-folder-path={virtual ? undefined : folderPath}
           aria-expanded={isOpen}
           onKeyDown={(e) => {
             if (e.target !== e.currentTarget) return;
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
-              if (!query) onToggleFolder(folderPath);
+              if (e.key === " " && selectionMode && !isGroup)
+                onToggleSelectFolder(folder);
+              else if (!query) onToggleFolder(folderPath);
             }
           }}
           draggable={canDragFolder}
@@ -307,8 +324,8 @@ export function FolderItem({
           />
           {selectionMode && !isGroup && folderHosts.length > 0 && (
             <div
-              role="checkbox"
-              aria-checked={folderSelected}
+              // The row says whether it is selected, and Space picks it.
+              aria-hidden
               title={
                 folderSelected
                   ? t("hosts.deselectFolder")
@@ -338,7 +355,7 @@ export function FolderItem({
           )}
           {
             <>
-              <span id={nameId} className="min-w-0 flex-1 truncate">
+              <span className="min-w-0 flex-1 truncate">
                 {breadcrumb && (
                   <span className="text-small text-fg-dim truncate me-1">
                     {breadcrumb} /
@@ -366,6 +383,7 @@ export function FolderItem({
                 </TooltipProvider>
               )}
               <span
+                aria-hidden
                 className={`flex items-center gap-1 rounded-pill text-small tabular-nums shrink-0 ms-1 px-1 py-0 ${kit.hoverFill}`}
               >
                 <span dir="ltr" className="flex items-center gap-1">
@@ -390,6 +408,13 @@ export function FolderItem({
                   }
                   onManageFolder={onManageFolder}
                   onDeleteFolder={onDeleteFolder}
+                />
+              )}
+              {canDragFolder && !selectionMode && (
+                <RowMoveMenu
+                  rowKey={`folder:${folderPath}`}
+                  name={folder.name}
+                  tabIndex={tabIndex}
                 />
               )}
               {loginProtocols.length > 0 && loginOpen && (

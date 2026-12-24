@@ -300,7 +300,13 @@
     "resizeColumn": "Resize column",
     "next": "Next",
     "previous": "Previous",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "columnWider": "Wider column",
+    "columnNarrower": "Narrower column",
+    "columnReset": "Default width",
+    "selectRowNamed": "Select {{name}}",
+    "moveUp": "Move up",
+    "moveDown": "Move down"
   },
   "firstRun": {
     "label": "First run",
@@ -478,7 +484,9 @@
     "inGroup": "In group {{name}}",
     "moveToWindow": "Move to new window",
     "moveBack": "Move back to main window",
-    "popupBlocked": "Your browser blocked the new window. Allow pop-ups for this site and try again."
+    "popupBlocked": "Your browser blocked the new window. Allow pop-ups for this site and try again.",
+    "moveTabBack": "Move tab back",
+    "moveTabOn": "Move tab forward"
   },
   "hosts": {
     "hosts": "Hosts",
@@ -940,7 +948,11 @@
       "off": "{{protocol}} links are off. Turn them on in Settings, This device.",
       "badLink": "Termix could not read this link",
       "badFile": "Termix could not read this .rdp file"
-    }
+    },
+    "moveRow": "Move {{name}}",
+    "moveToFolder": "Move to folder",
+    "movedToPlace": "Moved to {{place}} of {{total}}",
+    "folderCount": "{{online}} of {{total}} online"
   },
   "splitScreen": {
     "title": "Split screen",
