@@ -10,10 +10,8 @@ vi.mock("@/app-api", () => ({
   }),
 }));
 
-import {
-  networkRates,
-  renderLiveSummary,
-} from "@/features/host-metrics/cards/LiveSummary";
+import { renderLiveSummary } from "@/features/host-metrics/cards/summary-render";
+import { networkRates } from "@/features/host-metrics/cards/summary-render";
 
 const histories = {
   ts: [],

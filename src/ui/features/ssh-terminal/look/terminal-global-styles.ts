@@ -1,7 +1,7 @@
 const TERMINAL_STYLES = `
 @font-face {
   font-family: 'Caskaydia Cove Nerd Font Mono';
-  src: url('./fonts/CaskaydiaCoveNerdFontMono-Regular.ttf') format('truetype');
+  src: url('./fonts/CaskaydiaCoveNerdFontMono-Regular.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -9,7 +9,7 @@ const TERMINAL_STYLES = `
 
 @font-face {
   font-family: 'Caskaydia Cove Nerd Font Mono';
-  src: url('./fonts/CaskaydiaCoveNerdFontMono-Bold.ttf') format('truetype');
+  src: url('./fonts/CaskaydiaCoveNerdFontMono-Bold.woff2') format('woff2');
   font-weight: bold;
   font-style: normal;
   font-display: swap;
@@ -17,7 +17,7 @@ const TERMINAL_STYLES = `
 
 @font-face {
   font-family: 'Caskaydia Cove Nerd Font Mono';
-  src: url('./fonts/CaskaydiaCoveNerdFontMono-Italic.ttf') format('truetype');
+  src: url('./fonts/CaskaydiaCoveNerdFontMono-Italic.woff2') format('woff2');
   font-weight: normal;
   font-style: italic;
   font-display: swap;
@@ -25,7 +25,7 @@ const TERMINAL_STYLES = `
 
 @font-face {
   font-family: 'Caskaydia Cove Nerd Font Mono';
-  src: url('./fonts/CaskaydiaCoveNerdFontMono-BoldItalic.ttf') format('truetype');
+  src: url('./fonts/CaskaydiaCoveNerdFontMono-BoldItalic.woff2') format('woff2');
   font-weight: bold;
   font-style: italic;
   font-display: swap;

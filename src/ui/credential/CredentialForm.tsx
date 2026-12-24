@@ -1,5 +1,3 @@
-import "@/i18n/parts/credentials";
-import "@/i18n/parts/credential-checks";
 import { credentialsChanged } from "@/lib/change-events";
 import { lazy, Suspense, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -252,7 +250,6 @@ export function CredentialForm({
           ? await adminCreateUserCredential(adminTargetUserId, data)
           : await createCredential(data);
       }
-      if (taken.length > 0) await import("@/i18n/parts/edit-conflict");
       toast.success(
         asNew
           ? t("hosts.credentialSavedAsNew")

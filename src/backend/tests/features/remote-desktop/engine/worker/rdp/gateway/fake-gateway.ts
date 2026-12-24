@@ -11,7 +11,7 @@ import {
 } from "../../../../../../../features/remote-desktop/engine/worker/rdp/gateway/packets.js";
 
 const fixtures = new URL("../fixtures/", import.meta.url);
-export const key = fs.readFileSync(new URL("gateway-key.pem", fixtures));
+const key = fs.readFileSync(new URL("gateway-key.pem", fixtures));
 export const cert = fs.readFileSync(new URL("gateway-cert.pem", fixtures));
 
 export const u16 = (...values: number[]) =>
@@ -29,7 +29,7 @@ export const u32 = (value: number) => {
 };
 
 /** The type 2 message of a server that takes NTLMv2. */
-export function ntlmChallenge(): Buffer {
+function ntlmChallenge(): Buffer {
   const text = (s: string) => Buffer.from(s, "utf16le");
   const info = Buffer.concat([
     u16(2, 12),

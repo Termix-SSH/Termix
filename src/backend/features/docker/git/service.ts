@@ -62,7 +62,7 @@ export function parseCredentialId(value: unknown): number | null {
 }
 
 /** The blob id git gives this content. */
-export function blobId(content: Buffer): string {
+function blobId(content: Buffer): string {
   return createHash("sha1")
     .update(`blob ${content.length}\0`)
     .update(content)
@@ -118,7 +118,7 @@ async function assertNoLinks(
   }
 }
 
-export async function localEdits(
+async function localEdits(
   sftp: SFTPWrapper,
   dir: string,
   manifest: Manifest,
@@ -139,7 +139,7 @@ export async function localEdits(
   return edits;
 }
 
-export function manifestChanges(
+function manifestChanges(
   manifest: Manifest,
   snapshot: Pick<Snapshot, "files">,
 ): GitChange[] {

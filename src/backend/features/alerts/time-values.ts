@@ -7,11 +7,11 @@ import type {
 
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-export function isClock(value: unknown): value is string {
+function isClock(value: unknown): value is string {
   return typeof value === "string" && CLOCK.test(value);
 }
 
-export function isZone(value: unknown): value is string {
+function isZone(value: unknown): value is string {
   if (typeof value !== "string" || !value || value.length > 64) return false;
   try {
     new Intl.DateTimeFormat("en-US", { timeZone: value });

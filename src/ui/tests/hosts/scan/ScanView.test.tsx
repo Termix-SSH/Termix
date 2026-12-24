@@ -13,7 +13,8 @@ vi.mock("@/api/host-scan-api", () => api);
 vi.mock("@/hooks/use-permissions", () => ({
   usePermissions: () => ({ has: () => true }),
 }));
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({ hosts: { list: [] } }),
 }));
 vi.mock("@/hosts/editor/use-credential-options", () => ({
@@ -23,7 +24,8 @@ vi.mock("@/hosts/editor/use-folder-options", () => ({
   useFolderOptions: () => ({ folderPaths: [], folderMeta: new Map() }),
 }));
 
-const { ScanView, canAdd, parsePorts } = await import("@/hosts/scan/ScanView");
+const { ScanView } = await import("@/hosts/scan/ScanView");
+const { canAdd, parsePorts } = await import("@/hosts/scan/scan-input");
 
 const row = (over: Partial<ScanRow> = {}): ScanRow => ({
   address: "10.0.0.5",

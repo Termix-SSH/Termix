@@ -54,7 +54,7 @@ import { PluginReleaseNotes, PluginVideo } from "./PluginReleaseNotes";
 import type { PluginsManager } from "./use-plugins-manager";
 
 import { kit } from "@/components/kit-looks";
-const LINK_ROW = `flex w-full items-center gap-2 px-3 py-2 text-left text-small text-fg-dim hover:text-fg ${kit.hover}`;
+const LINK_ROW = `flex w-full items-center gap-2 px-3 py-2 text-start text-small text-fg-dim hover:text-fg ${kit.hover}`;
 
 export function PluginDetail({
   plugin,
@@ -115,7 +115,7 @@ export function PluginDetail({
           muted={plugin.installed && !running}
         />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h1 className="text-large font-strong">{plugin.name}</h1>
+          <h2 className="text-large font-strong">{plugin.name}</h2>
           <span className="text-small text-fg-dim">{plugin.description}</span>
           <Facts className="text-small text-fg-dim">
             {plugin.unverified && <UnverifiedBadge />}
@@ -395,6 +395,7 @@ export function PluginDetail({
                 </span>
                 <div className="flex items-center gap-2">
                   <Select
+                    aria-label={t("plugins.manager.version")}
                     value={picked}
                     onValueChange={setPicked}
                     className="flex-1"
@@ -447,6 +448,7 @@ export function PluginDetail({
                     </span>
                   </div>
                   <FakeSwitch
+                    aria-label={t("plugins.manager.autoUpdate")}
                     checked={plugin.autoUpdate}
                     disabled={busy || locked || !!plugin.pinnedVersion}
                     onChange={(v) =>
@@ -469,6 +471,7 @@ export function PluginDetail({
                     </span>
                   </div>
                   <FakeSwitch
+                    aria-label={t("plugins.manager.beta.channel")}
                     checked={plugin.channel === "beta"}
                     disabled={busy || locked}
                     onChange={(v) =>
@@ -491,6 +494,7 @@ export function PluginDetail({
                     </span>
                   </div>
                   <FakeSwitch
+                    aria-label={t("plugins.manager.pin")}
                     checked={!!plugin.pinnedVersion}
                     disabled={busy || locked}
                     onChange={(v) =>

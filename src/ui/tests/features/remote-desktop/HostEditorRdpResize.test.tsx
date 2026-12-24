@@ -76,9 +76,9 @@ describe("RDP host editor", () => {
 
   it("renders a saved opt-out as off", async () => {
     await renderSection({ enableRdp: true, rdpAutoResize: false });
-    const row = screen
-      .getByText("Automatically resize RDP")
-      .closest("[data-setting-row]")!;
+    const row = (await screen.findByText("Automatically resize RDP")).closest(
+      "[data-setting-row]",
+    )!;
     expect(
       within(row as HTMLElement)
         .getByRole("switch")

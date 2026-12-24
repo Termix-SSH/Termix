@@ -112,7 +112,7 @@ export function FindAllResults({
                 key={result.firstRow}
                 type="button"
                 onClick={() => open(result)}
-                className={`truncate px-1 py-0 text-left font-mono text-small text-fg-dim hover:text-fg ${kit.hover}`}
+                className={`truncate px-1 py-0 text-start font-mono text-small text-fg-dim hover:text-fg ${kit.hover}`}
               >
                 {result.text}
               </button>

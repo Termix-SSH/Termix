@@ -63,7 +63,7 @@ export function RecordingsList({
   onHostChange: (host: RecordedHost | null) => void;
   onOpen: (recording: Recording) => void;
 }) {
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
   const mayAudit = usePermission("audit");
   const actions = useRecordingActions();

@@ -30,7 +30,7 @@ const mocks = vi.hoisted(() => ({
 const stepUp = vi.hoisted(() => ({
   requestStepUp: vi.fn(async () => true),
 }));
-vi.mock("@/auth/StepUpPrompt", () => stepUp);
+vi.mock("@/auth/step-up", () => stepUp);
 
 const linked = vi.hoisted(() => {
   /** A JWT-shaped token; only its payload is read on the desktop. */

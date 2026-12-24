@@ -289,8 +289,9 @@ export function resolveFrameAsset(
     return isInside(frameDir, file) && fileExists(file) ? file : null;
   }
   // The fonts are the UI build's own, beside the frame folder. A dev runner
-  // has no UI build, so it serves them from the source's public folder.
-  const name = rest.slice("fonts/".length);
+  // has no UI build, so it serves them from the source's public folder. The
+  // frame's CSS asks for .ttf, and a browser goes by what is in the file.
+  const name = rest.slice("fonts/".length).replace(/\.ttf$/, ".woff2");
   const dist = path.dirname(frameDir);
   for (const root of [
     path.join(dist, "fonts"),

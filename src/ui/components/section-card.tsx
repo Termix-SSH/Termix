@@ -9,14 +9,9 @@ import { Card } from "@/components/card";
 import type { DocsPage } from "@/lib/docs";
 import { cn } from "@/lib/utils";
 import type React from "react";
+import { CardIconContext } from "@/components/card-icon-context";
 
 const InCardContext = createContext(false);
-
-/**
- * The icon a titled section card shows when it names none, so every card on
- * a page has one. Settings pages and host editor groups set their own.
- */
-export const CardIconContext = createContext<React.ReactNode>(null);
 
 /**
  * The one form section: a rounded box in the frame color with a header
@@ -255,7 +250,7 @@ export function FakeSwitch({
     >
       <span
         data-state={on ? "checked" : "unchecked"}
-        className="pointer-events-none block aspect-square h-full scale-75 rounded-pill bg-fg-dim data-[state=checked]:ml-auto data-[state=checked]:bg-accent-fg"
+        className="pointer-events-none block aspect-square h-full scale-75 rounded-pill bg-fg-dim data-[state=checked]:ms-auto data-[state=checked]:bg-accent-fg"
       />
     </button>
   );

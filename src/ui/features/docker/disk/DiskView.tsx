@@ -9,7 +9,8 @@ import { TableLayout } from "@/components/layouts/layouts";
 import { List, ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
 import { StatusBadge } from "@/components/status";
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { InlineView } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { Table, type TableColumn } from "@/components/table";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getErrorMessage } from "@/lib/error-message";
@@ -270,7 +271,7 @@ export function DiskView({
                   ? t("docker.resources.inUse")
                   : t("docker.resources.unused")}
               </StatusBadge>
-              <span className="w-short-field shrink-0 text-right font-mono text-small text-fg-dim">
+              <span className="w-short-field shrink-0 text-end font-mono text-small text-fg-dim">
                 {size(item.size)}
               </span>
             </div>

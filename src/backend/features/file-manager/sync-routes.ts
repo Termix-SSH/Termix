@@ -75,7 +75,7 @@ function listOverSftp(sftp: SFTPWrapper, root: string) {
  * Prints "<index> <sha256>" per file and "-" for one it can't read, so no
  * name shows up in the output. NOTOOL when the host has nothing that hashes.
  */
-export function hashWork(files: string[]): string {
+function hashWork(files: string[]): string {
   return `if command -v sha256sum >/dev/null 2>&1; then termix_sum() { sha256sum; }
 elif command -v shasum >/dev/null 2>&1; then termix_sum() { shasum -a 256; }
 elif command -v sha256 >/dev/null 2>&1; then termix_sum() { sha256 -q; }

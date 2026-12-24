@@ -2,7 +2,7 @@ import * as React from "react";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
-import { useForeignOccluder } from "@/components/foreign/ForeignSlot";
+import { useForeignOccluder } from "@/components/foreign/use-foreign-occluder";
 
 function TooltipProvider({
   delayDuration = 400,

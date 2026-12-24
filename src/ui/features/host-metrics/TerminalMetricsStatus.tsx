@@ -175,7 +175,8 @@ export function useTerminalStatusValue(
         .post(`/metrics/stop/${targetId}`, { viewerSessionId })
         .catch(() => {});
     };
-  }, [active, hostId, localApi, remoteApi]); // eslint-disable-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- restarts only for another host or client, not an edited one
+  }, [active, hostId, localApi, remoteApi]);
 
   if (!available) {
     return {

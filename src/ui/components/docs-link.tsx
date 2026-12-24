@@ -1,25 +1,12 @@
-/* eslint-disable react-refresh/only-export-components */
 import { QuestionIcon } from "@/components/icons";
-import { buttonVariants } from "@/components/button";
+import { buttonVariants } from "@/components/button-variants";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { pluginDocsPage } from "../../backend/plugins/sdk/docs";
 import { docsUrl, type DocsPage } from "@/lib/docs";
 import { cn } from "@/lib/utils";
 import { usePluginScope } from "@/plugin-host/scope";
-import { usePluginStore } from "@/plugin-host/plugin-store";
-
-/** A plugin's docs link from its manifest, or null when it has none. */
-export function usePluginDocsUrl(
-  pluginId: string | null | undefined,
-  page?: string,
-  anchor?: string,
-): string | null {
-  const { records } = usePluginStore();
-  const base = pluginId ? records.get(pluginId)?.summary.docs : undefined;
-  return base ? pluginDocsPage(base, page, anchor) : null;
-}
+import { usePluginDocsUrl } from "@/components/use-plugin-docs-url";
 
 interface DocsLinkProps {
   /** A core docs page. */

@@ -13,7 +13,7 @@ interface Attempt {
   lockedUntil?: number;
 }
 
-export interface LockStatus {
+interface LockStatus {
   locked: boolean;
   remainingTime?: number;
 }

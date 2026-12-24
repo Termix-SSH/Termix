@@ -158,6 +158,8 @@ export {
   revokeHostAccess,
   getHostAuthOverride,
   setHostAuthOverride,
+  getFolderAuthOverride,
+  setFolderAuthOverride,
   getPermissionsCatalog,
 } from "@/api/rbac-api";
 export type { PermissionCatalogEntry } from "@/api/rbac-api";

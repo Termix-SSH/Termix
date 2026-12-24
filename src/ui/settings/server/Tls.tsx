@@ -1,5 +1,4 @@
 import { formatDateTime, formatDate } from "@/lib/format";
-import "@/i18n/parts/admin";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -20,29 +19,10 @@ import {
 import { Muted, SettingRow } from "../parts";
 import { AutoCertificate } from "./AutoCertificate";
 import { apiErrorMessage } from "@/lib/error-message";
+import { certState } from "@/settings/server/cert-state";
+import { DAY_MS, type CertState } from "@/settings/server/cert-state";
 
-type CertState = "none" | "valid" | "expiring" | "expired";
-
-const DAY_MS = 86_400_000;
 const POLL_MS = 2000;
-
-export function certState(
-  status: TlsStatus | null,
-  renewing = false,
-  now = Date.now(),
-): CertState {
-  const cert = status?.certificate;
-  if (!cert) return "none";
-  const end = new Date(cert.notAfter).getTime();
-  if (end <= now) return "expired";
-  // One that renews by itself is only late in the last sixth of its life.
-  const life = end - new Date(cert.notBefore).getTime();
-  const soon = renewing
-    ? Math.min(7 * DAY_MS, life / 6)
-    : Math.min(30 * DAY_MS, life / 3);
-  if (end - now < soon) return "expiring";
-  return "valid";
-}
 
 const STATE_BADGE = {
   none: "neutral",

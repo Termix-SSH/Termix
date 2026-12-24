@@ -1,4 +1,3 @@
-import "@/i18n/parts/server-backup";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -14,7 +13,7 @@ import { SectionHeading } from "@/components/form-row";
 import { DownloadIcon, TrashIcon } from "@/components/icons";
 import { List, ListRow, ListRowAction } from "@/components/list";
 import { AdvancedBlock } from "@/components/section-card";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { isJobEnded, useAppJobs } from "@/jobs";
 import { formatBytes, formatDateTime } from "@/lib/format";
 import { MoveDatabase } from "./MoveDatabase";
@@ -59,7 +58,7 @@ function RestoreSteps() {
   const { t } = useTranslation();
   return (
     <AdvancedBlock title={t("serverBackup.restoreSteps.title")}>
-      <ol className="list-decimal p-3 pl-6 text-normal text-fg-dim">
+      <ol className="list-decimal p-3 ps-6 text-normal text-fg-dim">
         {["install", "fetch", "choose", "signIn"].map((step) => (
           <li key={step}>{t(`serverBackup.restoreSteps.${step}`)}</li>
         ))}

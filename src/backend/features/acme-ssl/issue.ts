@@ -28,7 +28,7 @@ const TIMEOUT_MS = 30_000;
 const MAX_ANSWER = 1024 * 1024;
 const NETWORK_TRIES = 3;
 
-export type KeyValue = Pick<FeatureContext["kv"], "get" | "set">;
+type KeyValue = Pick<FeatureContext["kv"], "get" | "set">;
 
 export interface IssuedCertificate {
   certificate: string;

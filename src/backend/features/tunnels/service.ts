@@ -21,7 +21,7 @@ import {
 import type { FeatureContext } from "../types.js";
 import { endQuietly } from "../../utils/end-quietly.js";
 
-export interface TunnelForwardTarget {
+interface TunnelForwardTarget {
   targetHost: string;
   targetPort: number;
   /** Where the local listener binds. Defaults to 127.0.0.1. */
@@ -30,7 +30,7 @@ export interface TunnelForwardTarget {
   bindPort?: number;
 }
 
-export interface TunnelForwardHandle {
+interface TunnelForwardHandle {
   bindHost: string;
   bindPort: number;
   close: () => Promise<void>;

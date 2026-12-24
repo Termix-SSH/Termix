@@ -32,7 +32,7 @@ export function createPluginAuditReader(
   deps: Deps,
 ): Pick<PluginAudit, "subscribe" | "list" | "exportBatches" | "chain"> {
   const { manifest, bag, audit } = deps;
-  const require = (action: string) =>
+  const need = (action: string) =>
     assertCapability(manifest.id, "audit:read", manifest.capabilities, action);
 
   return {
@@ -50,7 +50,7 @@ export function createPluginAuditReader(
       };
       // Granted state is checked once, then every line is delivered until
       // unsubscribed; a revoked grant stops the next subscribe.
-      void require("audit_subscribe")
+      void need("audit_subscribe")
         .then(async () => {
           if (disposed) return;
           await audit("audit_subscribe", "listened to the audit log", {
@@ -86,7 +86,7 @@ export function createPluginAuditReader(
     },
 
     list: async (options) => {
-      await require("audit_list");
+      await need("audit_list");
       const { createCurrentAuditLogRepository } =
         await import("../database/repositories/factory.js");
       const limit = Math.min(MAX_PAGE, Math.max(1, options?.limit ?? 50));
@@ -101,13 +101,13 @@ export function createPluginAuditReader(
 
     chain: {
       status: async () => {
-        await require("audit_chain_status");
+        await need("audit_chain_status");
         const { lastAuditChainResult } =
           await import("../audit/audit-chain.js");
         return lastAuditChainResult();
       },
       verify: async () => {
-        await require("audit_chain_verify");
+        await need("audit_chain_verify");
         const { runAuditChainCheck } = await import("../audit/audit-chain.js");
         const result = await runAuditChainCheck();
         await audit("audit_chain_verify", "checked the audit log chain", {
@@ -116,7 +116,7 @@ export function createPluginAuditReader(
         return result;
       },
       checkHead: async (head) => {
-        await require("audit_chain_check_head");
+        await need("audit_chain_check_head");
         if (
           !head ||
           typeof head.id !== "number" ||
@@ -141,7 +141,7 @@ export function createPluginAuditReader(
       filters?: PluginAuditFilters,
       batchSize?: number,
     ) {
-      await require("audit_export");
+      await need("audit_export");
       const { createCurrentAuditLogRepository } =
         await import("../database/repositories/factory.js");
       const limit = Math.min(MAX_BATCH, Math.max(1, batchSize ?? 500));

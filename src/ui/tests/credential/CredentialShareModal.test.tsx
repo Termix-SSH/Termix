@@ -21,6 +21,9 @@ vi.mock("@/app-api", async (importOriginal) => ({
 }));
 vi.mock("@/components/surface/surface-scope", () => ({
   InlineView: ({ children }: { children: React.ReactNode }) => children,
+}));
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => api.confirm,
 }));
 vi.mock("@/api/rbac-api", () => ({

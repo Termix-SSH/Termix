@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { PluginFetch } from "../../../plugins/sdk/backend.js";
 import { bitwardenEndpoints } from "../providers/bitwarden-sm.js";
-import { FETCH_TIMEOUT_MS, trimBase } from "../providers/types.js";
+import { FETCH_TIMEOUT_MS } from "../providers/types.js";
 import {
   makeMasterKey,
   masterPasswordHash,
@@ -19,7 +19,7 @@ import {
 const CLIENT_ID = "cli";
 const DEVICE_TYPE = "23";
 const CLIENT_VERSION = "2025.10.0";
-export const SSO_REDIRECT = "http://localhost:8065";
+const SSO_REDIRECT = "http://localhost:8065";
 
 export interface VaultTarget {
   baseUrl: string;
@@ -47,7 +47,7 @@ export class VaultLoginError extends Error {
 }
 
 /** Server JSON comes in either case; this reads it in camelCase. */
-export function camel(value: unknown): unknown {
+function camel(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(camel);
   if (!value || typeof value !== "object") return value;
   return Object.fromEntries(
@@ -173,7 +173,7 @@ function device(deviceId: string): Record<string, string> {
   };
 }
 
-export async function prelogin(
+async function prelogin(
   fetch: PluginFetch,
   target: VaultTarget,
   email: string,
@@ -384,8 +384,4 @@ export interface VaultSync {
 
 export function newDeviceId(): string {
   return randomUUID();
-}
-
-export function sameServer(a: string, b: string): boolean {
-  return trimBase(a).toLowerCase() === trimBase(b).toLowerCase();
 }

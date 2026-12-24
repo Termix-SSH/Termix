@@ -1,8 +1,7 @@
 import type { TermixApp } from "@/app-api";
 
-// Response bodies are typed at each call site's return type.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Body = any;
+// A call names the body it expects; without one it stays unknown.
+type Body = unknown;
 
 interface ClientResponse<T> {
   data: T;

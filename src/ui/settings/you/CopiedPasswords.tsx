@@ -1,4 +1,3 @@
-import "@/i18n/parts/own-settings";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { ToolbarSelect } from "@/components/panel-layout";

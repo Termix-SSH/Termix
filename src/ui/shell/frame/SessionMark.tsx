@@ -3,7 +3,7 @@ import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
-import { useToolStatusOutlet } from "@/shell/frame/ToolStatus";
+import { useToolStatusOutlet } from "@/shell/frame/tool-status-outlet";
 
 /**
  * A short state of a live session. It sits in the bottom bar, or over the
@@ -50,7 +50,7 @@ export function SessionMark({
       bar,
     );
   }
-  const place = cn("absolute right-2 z-30", below ? "top-tool-row" : "top-2");
+  const place = cn("absolute inset-e-2 z-30", below ? "top-tool-row" : "top-2");
   return onClick ? (
     <Badge asChild className={cn(place, "cursor-pointer hover:text-fg")}>
       <button type="button" onClick={onClick}>

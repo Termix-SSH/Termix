@@ -9,7 +9,7 @@ import { users } from "../../database/db/schema.js";
 import type { SnippetVersion } from "../../../types/snippets/schedules.js";
 import type { FeatureContext, FeatureTable } from "../types.js";
 
-export const MAX_VERSIONS = 50;
+const MAX_VERSIONS = 50;
 
 export interface SnippetVersionRow {
   id: number;

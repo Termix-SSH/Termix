@@ -3,7 +3,10 @@ import { createRequire } from "node:module";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { localeCandidates } from "../src/backend/features/strings.js";
+import {
+  localeCandidates,
+  readFeatures,
+} from "../src/backend/features/strings.js";
 
 const require = createRequire(import.meta.url);
 const { target, run } = require("./copy-feature-strings.cjs") as {
@@ -61,8 +64,16 @@ describe("copy-feature-strings", () => {
     expect(Object.keys(en.features)).toEqual(
       expect.arrayContaining(["totp", "webauthn", "host-status"]),
     );
-    expect(fs.existsSync(path.join(temp, "translated", "de_DE.json"))).toBe(
-      true,
+  });
+
+  it("gzips the translations, which the server reads back", () => {
+    temp = fs.mkdtempSync(path.join(os.tmpdir(), "feature-strings-"));
+    run(temp);
+    const file = path.join(temp, "translated", "de_DE.json");
+    expect(fs.existsSync(file)).toBe(false);
+    expect(readFeatures(file)?.totp).toEqual(
+      readFeatures(path.join(root, "src/ui/locales/translated/de_DE.json"))
+        ?.totp,
     );
   });
 });

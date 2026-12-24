@@ -8,13 +8,6 @@ const STREAM_WRITE_LIMIT = 8 * 1024 * 1024;
 
 export type LocalTarget = { host: string; port: number } | { path: string };
 
-export function checkTcpConnection(
-  host: string,
-  port: number,
-): Promise<{ success: boolean; error?: string }> {
-  return checkConnection({ host, port });
-}
-
 export function checkConnection(
   target: LocalTarget,
 ): Promise<{ success: boolean; error?: string }> {
@@ -38,7 +31,7 @@ export function checkConnection(
   });
 }
 
-export function pauseSourceForSocket(ws: WebSocket, source?: Socket): void {
+function pauseSourceForSocket(ws: WebSocket, source?: Socket): void {
   if (!source?.pause || !source?.resume) return;
   if (ws.bufferedAmount <= WS_HIGH_WATERMARK) return;
 

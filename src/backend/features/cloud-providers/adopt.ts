@@ -23,7 +23,7 @@ import type { Provider } from "./providers/types.js";
 import { GONE_TAG, machineId } from "./source.js";
 import { accounts, instances } from "./tables.js";
 
-export interface AccountRow {
+interface AccountRow {
   id: number;
   ownerId: string;
   provider: string;
@@ -40,7 +40,7 @@ export interface AccountRow {
   lastSyncAt: string | null;
 }
 
-export interface InstanceRow {
+interface InstanceRow {
   id: number;
   accountId: number;
   instanceId: string;
@@ -77,7 +77,7 @@ const cloudTags = (host: PluginHostRecord) =>
  * still matches it follows the cloud in everything, and one changed by hand
  * keeps its name and folder.
  */
-export function writtenOn(
+function writtenOn(
   host: PluginHostRecord,
   row: Pick<InstanceRow, "signature">,
   folder: string,
@@ -100,7 +100,7 @@ export function writtenOn(
   return written;
 }
 
-export function sourceFromAccount(row: AccountRow) {
+function sourceFromAccount(row: AccountRow) {
   return {
     type: row.provider,
     name: row.name,

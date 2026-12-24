@@ -5,7 +5,7 @@ import { Button } from "@/components/button";
 import { List, ListRow } from "@/components/list";
 import { EmptyState } from "@/components/empty-state";
 import { FakeSwitch, SectionCard } from "@/components/section-card";
-import { PANEL } from "@/components/panel-layout";
+import { PANEL } from "@/components/panel-sizes";
 import { PluginIconBox } from "./plugin-bits";
 import { type PluginEntry } from "./plugin-model";
 import { type PluginsManager } from "./use-plugins-manager";
@@ -86,7 +86,7 @@ export function UpdatesSection({
   );
 }
 
-export function UpdateRow({
+function UpdateRow({
   plugin,
   manager,
   onOpen,
@@ -134,7 +134,7 @@ export function UpdateRow({
               {t("plugins.manager.releaseNotes")}
             </a>
           )}
-          <label className="flex items-center gap-1 pl-2">
+          <label className="flex items-center gap-1 ps-2">
             <span className="text-small text-fg-dim">
               {t("plugins.manager.auto")}
             </span>
@@ -157,7 +157,7 @@ export function UpdateRow({
             size="xs"
             disabled={busy || manager.managedByServer}
             onClick={() => void manager.requestUpdate(plugin)}
-            className={`ml-2 text-link hover:text-link dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
+            className={`ms-2 text-link hover:text-link dark:bg-transparent ${kit.pickedColor} ${kit.hoverSelected}`}
           >
             {gated ? t("plugins.manager.review") : t("plugins.manager.update")}
           </Button>

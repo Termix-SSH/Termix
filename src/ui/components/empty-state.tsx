@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { useAreaPreferences } from "@/contexts/UiPreferencesContext";
+import { useAreaPreferences } from "@/contexts/ui-preferences";
 import { cn } from "@/lib/utils";
 
 /**

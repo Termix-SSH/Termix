@@ -22,9 +22,11 @@ import { useTranslation } from "@/app-api";
 import type * as React from "react";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDownRightIcon, ChevronRightIcon } from "@/components/icons";
-import { normalizePath, splitPath } from "../hosts/FolderPathPicker";
+import { normalizePath } from "@/hosts/folder-path";
+import { splitPath } from "@/hosts/folder-path";
 
 import { kit } from "@/components/kit-looks";
+import { folderSuggestions } from "@/sidebar/folder-suggestions";
 type FolderMetadataValue = {
   name: string;
   color: string;
@@ -34,29 +36,6 @@ type FolderMetadataValue = {
 };
 
 type CredentialOption = { id: string; name: string; username?: string };
-
-const MAX_SUGGESTIONS = 6;
-
-/**
- * Folders to nest a new one under, from what is typed so far: paths that
- * start with it, then paths that contain it. A path typed out in full is
- * left out, since picking it again changes nothing.
- */
-export function folderSuggestions(
-  typed: string,
-  existingPaths: string[],
-): string[] {
-  const query = normalizePath(typed).toLowerCase();
-  if (!query) return [];
-  const unique = [...new Set(existingPaths.map(normalizePath))].filter(
-    (path) => path && path.toLowerCase() !== query,
-  );
-  const starts = unique.filter((p) => p.toLowerCase().startsWith(query));
-  const contains = unique.filter(
-    (p) => !starts.includes(p) && p.toLowerCase().includes(query),
-  );
-  return [...starts.sort(), ...contains.sort()].slice(0, MAX_SUGGESTIONS);
-}
 
 export function FolderMetadataDialog({
   open,
@@ -216,7 +195,7 @@ export function FolderMetadataDialog({
                       setName(`${path} / `);
                       nameRef.current?.focus();
                     }}
-                    className={`flex items-center gap-2 px-2 py-1 text-left text-small text-fg ${kit.hover}`}
+                    className={`flex items-center gap-2 px-2 py-1 text-start text-small text-fg ${kit.hover}`}
                   >
                     <ArrowDownRightIcon className="size-icon shrink-0 text-fg-dim" />
                     <span className="truncate">{path}</span>

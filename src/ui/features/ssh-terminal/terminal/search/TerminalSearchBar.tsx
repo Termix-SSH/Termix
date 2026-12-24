@@ -145,7 +145,7 @@ export function TerminalSearchBar({
     <TooltipProvider delayDuration={500}>
       <div
         data-area="float"
-        className={`absolute top-0 right-0 z-50 flex max-w-full flex-col gap-1 rounded-card p-1 ${kit.float}`}
+        className={`absolute top-0 inset-e-0 z-50 flex max-w-full flex-col gap-1 rounded-card p-1 ${kit.float}`}
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="flex flex-wrap items-center gap-1">
@@ -158,7 +158,7 @@ export function TerminalSearchBar({
               placeholder={t("terminal.searchPlaceholder")}
               aria-label={t("terminal.searchPlaceholder")}
               className={cn(
-                "h-control w-menu pr-6 font-mono",
+                "h-control w-menu pe-6 font-mono",
                 noResults && kit.errorFocus,
               )}
               autoComplete="off"
@@ -168,7 +168,7 @@ export function TerminalSearchBar({
             />
             <span
               className={cn(
-                "pointer-events-none absolute right-2 font-mono text-small tabular-nums select-none",
+                "pointer-events-none absolute inset-e-2 font-mono text-small tabular-nums select-none",
                 noResults ? "text-error" : "text-fg-dim",
               )}
             >

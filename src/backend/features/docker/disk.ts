@@ -204,7 +204,7 @@ export async function pruneUnusedImages(run: Run): Promise<string> {
 }
 
 /** Removes unused volumes by name, only those that are still unused. */
-export async function removeUnusedVolumes(
+async function removeUnusedVolumes(
   run: Run,
   pick: (name: string) => boolean,
 ): Promise<string[]> {

@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
 import { ActionRow, Pane } from "@/components/pane";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { pluginKey } from "@/lib/plugin-i18n";
 import { type TabType, type Host } from "@/types/ui-types";
 import { resetRecentActivity } from "@/main-axios";
@@ -22,7 +22,7 @@ import {
   getRegisteredDashboardCard,
   useRegisteredDashboardCards,
 } from "@/dashboard/dashboard-cards-registry";
-import { useServerStatusMeta } from "@/lib/ServerStatusContext";
+import { useServerStatusMeta } from "@/lib/server-status";
 import { useTranslation } from "react-i18next";
 import { Card } from "@/components/card";
 import {
@@ -35,7 +35,6 @@ import { useUndoStack } from "@/components/card-grid/undo-stack";
 import { ChevronDownIcon, KebabHorizontalIcon } from "@/components/icons";
 import { toast } from "sonner";
 import { sortHostTree, type SortKey } from "@/sidebar/host-sort";
-import { useStatusChecksOff } from "@/hosts/status-checks-off";
 import {
   useHomepageWidgets,
   widgetSize,
@@ -76,14 +75,7 @@ import {
   useDashboardPrefs,
 } from "./dashboard-data";
 import { useHelpLinks } from "./help-links";
-
-/** Cards core draws itself, in the order the Add card list shows them. */
-export const CORE_CARDS = [
-  "fleet",
-  "hosts",
-  "recent_activity",
-  "quick_actions",
-];
+import { CORE_CARDS } from "@/dashboard/core-card-ids";
 
 const CARD_SIZE: Record<string, { w: number; h: number }> = {
   fleet: { w: 12, h: FLEET_HEIGHT },
@@ -243,7 +235,7 @@ export function DashboardPage({
 
   // Homepage widgets share the grid. Ones the saved layout does not hold
   // yet go under the dashboard's cards, and that layout is saved once.
-  const homepage = useHomepageWidgets();
+  const homepage = useHomepageWidgets(editMode);
   const base = arranged ? cards : auto;
   const shown = useMemo(
     () =>
@@ -298,8 +290,7 @@ export function DashboardPage({
     // A layout kept only in this browser that was just a default is not
     // one anybody arranged.
     setArranged((current) => current && !isDefault(cards));
-    // savedKey stands in for the saved lines, whose identity changes each render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- savedKey stands in for the saved lines
   }, [savedKey, auto, prefsLoaded]);
 
   useEffect(() => {
@@ -312,8 +303,7 @@ export function DashboardPage({
     if (lines && savedLines) layoutPrefs.set("dashboardSlots", null);
     writeLocal(GRID_KEY, isAuto ? null : JSON.stringify(shown));
     writeLocal(OLD_KEY, null);
-    // layoutPrefs is a new object each render; savedKey covers what it holds.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- layoutPrefs is new each render, savedKey covers it
   }, [shown, arranged, merged, savedKey, syncedKey, prefsLoaded]);
 
   // The phone app still reads the Homepage's own layout.
@@ -323,9 +313,9 @@ export function DashboardPage({
   }, [shown, prefsLoaded, syncHomepage]);
 
   const data = useDashboardData(isVisible);
-  const { initialLoadComplete } = useServerStatusMeta();
+  const { initialLoadComplete, statusChecksOff: checksOff } =
+    useServerStatusMeta();
   const statusLoading = !initialLoadComplete;
-  const checksOff = useStatusChecksOff();
   function hostSortFor(card: GridCard): SortKey {
     try {
       const sort = card.config?.sort ?? localStorage.getItem(SORT_KEY);
@@ -516,8 +506,7 @@ export function DashboardPage({
     return () => {
       stop = true;
     };
-    // registeredIds stands in for the list, whose identity changes each render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- registeredIds stands in for the list
   }, [editMode, registeredIds, language]);
 
   const byKey = useMemo(
@@ -611,8 +600,7 @@ export function DashboardPage({
       ),
     );
     return out;
-    // labels is rebuilt each render from the same inputs.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- labels is rebuilt each render from the same inputs
   }, [shown, entries, registeredCards, t, homepage.pickerEntries]);
 
   const addWidget = async (typeId: string) => {

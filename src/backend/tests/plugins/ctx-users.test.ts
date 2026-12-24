@@ -79,7 +79,6 @@ vi.mock("../../crypto/user-keys.js", () => ({
 }));
 
 vi.mock("../../crypto/migration/dek-migration.js", () => ({
-  adoptRecoveredDEK: vi.fn(async () => {}),
   migratePasswordUserAtLogin: vi.fn(async () => true),
 }));
 

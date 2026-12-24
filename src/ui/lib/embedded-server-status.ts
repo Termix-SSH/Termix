@@ -1,7 +1,7 @@
 import { isElectron } from "@/lib/electron";
 import { desktopBridge } from "@/lib/desktop-bridge";
 
-export type EmbeddedServerFailureReason =
+type EmbeddedServerFailureReason =
   "port-in-use" | "old-database" | "native-module" | "crashed";
 
 export interface EmbeddedServerFailure {

@@ -2489,8 +2489,8 @@ export interface PluginLoginInstance {
   label: string;
   enabled: boolean;
   /**
-   * Provider type shown to 2.8 clients by the old `GET /users/sso-providers`
-   * route ("oidc", "github", "google", "ldap"). Leave unset otherwise.
+   * @deprecated Nothing reads it since 27.1. It was the provider type in the
+   * old `GET /users/sso-providers` route.
    */
   type?: string;
   /**

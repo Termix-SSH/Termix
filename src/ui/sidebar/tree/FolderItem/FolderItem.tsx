@@ -1,4 +1,5 @@
-/* eslint-disable react-refresh/only-export-components */
+import { useEndSide } from "@/i18n/direction";
+
 import { folderColor } from "@/theme/tag-colors";
 import { rem } from "@/lib/rem";
 import { type Host, type HostFolder, type TabType } from "@/types/ui-types";
@@ -8,7 +9,7 @@ import {
   type HostTrayTrigger,
 } from "@/types/host-sidebar-preferences";
 import { FolderIconEl } from "@/components/folder-style";
-import { useServerStatus } from "@/lib/ServerStatusContext";
+import { useServerStatus } from "@/lib/server-status";
 import {
   Tooltip,
   TooltipContent,
@@ -16,7 +17,7 @@ import {
   TooltipTrigger,
 } from "@/components/tooltip";
 import { useTranslation } from "@/app-api";
-import { useId, useState } from "react";
+import { useState } from "react";
 import {
   CheckIcon,
   ChevronRightIcon,
@@ -24,19 +25,25 @@ import {
   GrabberIcon,
   LockIcon,
 } from "@/components/icons";
-import { HostItem, statusCheckEnabled } from "../HostItem/HostItem";
+import { HostItem } from "../HostItem/HostItem";
+import { statusCheckEnabled } from "@/sidebar/tree/HostItem/host-row-format";
 import { isFolder, folderHasMatch, collectAllHosts } from "../visible-rows";
+import { RowMoveMenu } from "../RowMoveMenu";
 import { FolderActions } from "./FolderActions";
-import {
-  FolderAuthOverrideModal,
-  folderAuthApi,
-} from "@/sidebar/FolderAuthOverrideModal";
 
+import {
+  authOverrideProtocols,
+  canOverrideHostAuth,
+} from "@/hosts/editor/host-permissions";
+import { lazyPart } from "@/lib/lazy-part";
 import { kit } from "@/components/kit-looks";
-// Counts sub-hosts too, so it matches the online count.
-export function folderHostCount(folder: HostFolder): number {
-  return collectAllHosts(folder.children).length;
-}
+import { folderHostCount } from "@/sidebar/tree/FolderItem/folder-host-count";
+
+const FolderAuthOverrideModal = lazyPart(() =>
+  import("@/sidebar/FolderAuthOverrideModal").then(
+    (m) => m.FolderAuthOverrideModal,
+  ),
+);
 
 export function FolderItem({
   folder,
@@ -84,6 +91,9 @@ export function FolderItem({
   isReorderHovered = false,
   reorderHoverEdge = null,
   onReorderHoverChange,
+  tabIndex = 0,
+  setSize,
+  posInSet,
 }: {
   folder: HostFolder;
   depth?: number;
@@ -144,14 +154,18 @@ export function FolderItem({
   isReorderHovered?: boolean;
   reorderHoverEdge?: "before" | "after" | null;
   onReorderHoverChange?: (edge: "before" | "after" | null) => void;
+  tabIndex?: number;
+  /** Where the row is among the rows beside it, for screen readers. */
+  setSize?: number;
+  posInSet?: number;
 }) {
   const { t } = useTranslation();
+  const endSide = useEndSide();
   const { getStatus } = useServerStatus();
   const total = folderHostCount(folder);
   const online = collectAllHosts(folder.children).filter(
     (h) => statusCheckEnabled(h) && getStatus(Number(h.id)) === "online",
   ).length;
-  const nameId = useId();
   const [dragOver, setDragOver] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const reorderEdge = isReorderHovered ? reorderHoverEdge : null;
@@ -175,10 +189,13 @@ export function FolderItem({
   const breadcrumb =
     pathSegments.length > 1 ? pathSegments.slice(0, -1).join(" / ") : null;
   const folderHosts = collectAllHosts(folder.children);
-  const sharedHost =
-    folderAuthApi() && !isSmart
-      ? folderHosts.find((h) => h.isShared)
-      : undefined;
+  const sharedHosts = virtual ? [] : folderHosts.filter((h) => h.isShared);
+  const loginProtocols =
+    sharedHosts.length > 0
+      ? authOverrideProtocols().filter((protocol) =>
+          sharedHosts.some((h) => canOverrideHostAuth(h, protocol)),
+        )
+      : [];
   // A folder whose hosts are all managed by a plugin is managed too.
   const managedBy =
     !isSmart && folderHosts.length > 0 && folderHosts.every((h) => h.lock)
@@ -200,19 +217,29 @@ export function FolderItem({
       style={depth > 0 ? { paddingLeft: rem(depth * 12) } : undefined}
     >
       <div className="relative">
-        {/* A group named by the folder, not a button: the folder actions
-            inside are buttons. Enter and Space still open it. */}
         <div
-          role="group"
-          aria-labelledby={nameId}
-          tabIndex={0}
+          role="treeitem"
+          aria-label={[
+            breadcrumb && `${breadcrumb} /`,
+            folder.name,
+            t("hosts.folderCount", { online, total }),
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          aria-level={depth + 1}
+          aria-setsize={setSize}
+          aria-posinset={posInSet}
+          aria-selected={selectionMode && !isGroup ? folderSelected : undefined}
+          tabIndex={tabIndex}
           data-folder-path={virtual ? undefined : folderPath}
           aria-expanded={isOpen}
           onKeyDown={(e) => {
             if (e.target !== e.currentTarget) return;
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
-              if (!query) onToggleFolder(folderPath);
+              if (e.key === " " && selectionMode && !isGroup)
+                onToggleSelectFolder(folder);
+              else if (!query) onToggleFolder(folderPath);
             }
           }}
           draggable={canDragFolder}
@@ -281,7 +308,7 @@ export function FolderItem({
             }
           }}
           onClick={() => !query && onToggleFolder(folderPath)}
-          className={`group/folder @container/frow flex h-row items-center gap-2 w-full pl-2 pr-2 text-left pointer-coarse:h-auto pointer-coarse:min-h-touch ${
+          className={`group/folder @container/frow flex h-row items-center gap-2 w-full ps-2 pe-2 text-start pointer-coarse:h-auto pointer-coarse:min-h-touch ${
             canDragFolder
               ? "cursor-grab active:cursor-grabbing"
               : "cursor-pointer"
@@ -297,8 +324,8 @@ export function FolderItem({
           />
           {selectionMode && !isGroup && folderHosts.length > 0 && (
             <div
-              role="checkbox"
-              aria-checked={folderSelected}
+              // The row says whether it is selected, and Space picks it.
+              aria-hidden
               title={
                 folderSelected
                   ? t("hosts.deselectFolder")
@@ -328,9 +355,9 @@ export function FolderItem({
           )}
           {
             <>
-              <span id={nameId} className="min-w-0 flex-1 truncate">
+              <span className="min-w-0 flex-1 truncate">
                 {breadcrumb && (
-                  <span className="text-small text-fg-dim truncate mr-1">
+                  <span className="text-small text-fg-dim truncate me-1">
                     {breadcrumb} /
                   </span>
                 )}
@@ -349,19 +376,22 @@ export function FolderItem({
                         <LockIcon className="size-3 text-fg-dim" />
                       </span>
                     </TooltipTrigger>
-                    <TooltipContent side="right">
+                    <TooltipContent side={endSide}>
                       {t("hosts.managedTooltip", { plugin: managedBy })}
                     </TooltipContent>
                   </Tooltip>
                 </TooltipProvider>
               )}
               <span
-                className={`flex items-center gap-1 rounded-pill text-small tabular-nums shrink-0 ml-1 px-1 py-0 ${kit.hoverFill}`}
+                aria-hidden
+                className={`flex items-center gap-1 rounded-pill text-small tabular-nums shrink-0 ms-1 px-1 py-0 ${kit.hoverFill}`}
               >
-                {online > 0 && (
-                  <span className="text-fg font-strong">{online}</span>
-                )}
-                <span className="text-fg-dim">/{total}</span>
+                <span dir="ltr" className="flex items-center gap-1">
+                  {online > 0 && (
+                    <span className="text-fg font-strong">{online}</span>
+                  )}
+                  <span className="text-fg-dim">/{total}</span>
+                </span>
               </span>
               {!isGroup && (
                 <FolderActions
@@ -372,18 +402,28 @@ export function FolderItem({
                   onOpenAllSessions={onOpenAllSessions}
                   onShareFolder={onShareFolder}
                   onPersonalLogin={
-                    sharedHost ? () => setLoginOpen(true) : undefined
+                    loginProtocols.length > 0
+                      ? () => setLoginOpen(true)
+                      : undefined
                   }
                   onManageFolder={onManageFolder}
                   onDeleteFolder={onDeleteFolder}
                 />
               )}
-              {sharedHost && loginOpen && (
+              {canDragFolder && !selectionMode && (
+                <RowMoveMenu
+                  rowKey={`folder:${folderPath}`}
+                  name={folder.name}
+                  tabIndex={tabIndex}
+                />
+              )}
+              {loginProtocols.length > 0 && loginOpen && (
                 <FolderAuthOverrideModal
                   open={loginOpen}
                   onOpenChange={setLoginOpen}
                   folder={folderPath}
-                  sampleHost={sharedHost}
+                  sampleHost={sharedHosts[0]}
+                  protocols={loginProtocols}
                 />
               )}
             </>
@@ -391,7 +431,7 @@ export function FolderItem({
         </div>
       </div>
       {!flat && isOpen && (
-        <div className={`ml-6 ${kit.lineLeft}`}>
+        <div className={`ms-6 ${kit.lineStart}`}>
           {folder.children.map((child, i) =>
             isFolder(child) ? (
               <FolderItem

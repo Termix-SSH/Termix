@@ -29,4 +29,4 @@ export interface HostSshOptions {
   ipFamily?: HostIpFamily;
 }
 
-export type HostIpFamily = "ipv4" | "ipv6" | "prefer-ipv6" | "prefer-ipv4";
+type HostIpFamily = "ipv4" | "ipv6" | "prefer-ipv6" | "prefer-ipv4";

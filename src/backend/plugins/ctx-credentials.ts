@@ -25,6 +25,7 @@ import type {
   PluginSshKeyCredential,
 } from "@termix-ssh/plugin-sdk/backend";
 import ssh2 from "ssh2";
+import { keyCostError } from "../hosts/key-cost.js";
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
 import { assertCapability, capabilityRefused } from "./permissions.js";
 import { actingUser } from "./actor.js";
@@ -58,7 +59,7 @@ function derivePublicKey(
   privateKey: string | null | undefined,
   passphrase: string | null | undefined,
 ): string | null {
-  if (!privateKey) return null;
+  if (!privateKey || keyCostError(privateKey)) return null;
   try {
     const parsed = ssh2.utils.parseKey(privateKey, passphrase || undefined);
     const key = Array.isArray(parsed) ? parsed[0] : parsed;

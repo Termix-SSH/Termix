@@ -8,7 +8,8 @@ import { kit } from "@/components/kit-looks";
 import { List, ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
 import { SectionCard } from "@/components/section-card";
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { InlineView } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { formatBytes, formatDateTime } from "@/lib/format";
 import {
   deleteUnfinishedUpload,

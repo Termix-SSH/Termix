@@ -52,10 +52,7 @@ export type SavedLogin = NonNullable<
 
 const AUTH: [string, string] = [CORE_NAMESPACE, "auth"];
 
-export function publicLine(
-  key: string,
-  passphrase?: string | null,
-): string | null {
+function publicLine(key: string, passphrase?: string | null): string | null {
   try {
     return publicKeyFromPrivate(key, passphrase ?? undefined);
   } catch {

@@ -10,7 +10,7 @@ import {
 } from "../database/repositories/factory.js";
 import type { HostResolutionHostRecord } from "../database/repositories/host-resolution-repository.js";
 import { logAudit } from "../audit/audit-logger.js";
-import { logger } from "../logging/logger.js";
+import { systemLogger } from "../logging/logger.js";
 import { resolveRecipientSharedHostAuthentication } from "../rbac/shared-host-auth-resolver.js";
 import {
   pickResolvedPassword,
@@ -19,7 +19,7 @@ import {
 } from "./credential-username.js";
 import type { SSHHost } from "../../types/index.js";
 
-const sshLogger = logger;
+const sshLogger = systemLogger;
 
 /**
  * Resolve a host the client named by its sync identity.

@@ -77,7 +77,7 @@ export function TabBarToolsButton({
           {watchCount > 0 && (
             <span
               aria-hidden="true"
-              className={`absolute right-0 top-0 rounded-pill px-1 text-small text-accent-fg ${kit.accentFill}`}
+              className={`absolute inset-e-0 top-0 rounded-pill px-1 text-small text-accent-fg ${kit.accentFill}`}
             >
               {watchCount}
             </span>

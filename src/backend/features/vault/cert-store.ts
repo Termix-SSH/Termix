@@ -5,7 +5,7 @@ import type { FeatureContext, FeatureTable } from "../types.js";
 import { stepCaCerts } from "./tables.js";
 
 /** The step-ca plugin's id: its table and sealed values keep it. */
-export const STEP_CA_ID = "step-ca";
+const STEP_CA_ID = "step-ca";
 
 interface CertRow {
   id: number;

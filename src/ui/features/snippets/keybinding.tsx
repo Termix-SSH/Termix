@@ -1,20 +1,10 @@
 import { Select } from "@/components/select";
-import {
-  useTranslation,
-  type KeybindingAction,
-  type KeybindingActionEditorProps,
-  type KeybindingRunContext,
-  type TermixApp,
-} from "@/app-api";
-import { fetchSnippet, runInSession } from "./run-flows";
+import { useTranslation, type KeybindingActionEditorProps } from "@/app-api";
 import { useSnippetOptions } from "./use-snippet-options";
-
-/** Stored as action.type; kept from 2.8 so saved bindings keep working. */
-export const RUN_SNIPPET_ACTION = "runSnippet";
-
-function snippetIdOf(action: KeybindingAction): string {
-  return typeof action.snippetId === "string" ? action.snippetId : "";
-}
+import {
+  RUN_SNIPPET_ACTION,
+  snippetIdOf,
+} from "@/features/snippets/run-snippet-binding";
 
 /** Picks the snippet a "Run snippet" binding runs. */
 export function RunSnippetEditor({
@@ -60,28 +50,4 @@ export function RunSnippetSummary({ action }: KeybindingActionEditorProps) {
   return (
     <span className="text-error">({t("keybindings.snippetMissing")})</span>
   );
-}
-
-export function validateRunSnippet(action: KeybindingAction): string | null {
-  return /^\d+$/.test(snippetIdOf(action))
-    ? null
-    : "keybindings.snippetRequired";
-}
-
-/** Runs a bound snippet in the terminal the key was pressed in. */
-export function runSnippetBinding(
-  app: Pick<TermixApp, "api" | "t" | "confirm">,
-  action: KeybindingAction,
-  context: KeybindingRunContext,
-): void {
-  void fetchSnippet(app, Number(snippetIdOf(action))).then((snippet) => {
-    if (!snippet) return;
-    void runInSession(
-      app,
-      { ...snippet, isNote: false },
-      { sessionId: context.sessionId, send: context.send },
-      context.host ?? null,
-      { pressEnter: action.appendEnter !== false },
-    );
-  });
 }

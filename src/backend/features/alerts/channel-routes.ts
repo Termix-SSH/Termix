@@ -98,9 +98,7 @@ export function registerChannelRoutes(
   const readChannel = (
     body: Record<string, unknown>,
     partial: boolean,
-  ):
-    | { error: string }
-    | ChannelInput => {
+  ): { error: string } | ChannelInput => {
     const out: ChannelInput = {};
     if (body.name !== undefined || !partial) {
       const name = typeof body.name === "string" ? body.name.trim() : "";

@@ -8,10 +8,6 @@ import React, {
 } from "react";
 import CodeMirror from "@uiw/react-codemirror";
 import { oneDark } from "@codemirror/theme-one-dark";
-import {
-  loadLanguage,
-  type LanguageName,
-} from "@uiw/codemirror-extensions-langs";
 import { EditorView, keymap } from "@codemirror/view";
 import { Prec } from "@codemirror/state";
 import { searchKeymap, search, openSearchPanel } from "@codemirror/search";
@@ -22,12 +18,13 @@ import {
   toggleComment,
 } from "@codemirror/commands";
 import { autocompletion, completionKeymap } from "@codemirror/autocomplete";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
 import { useTranslation } from "react-i18next";
 import { Pane } from "@/components/pane";
 import { lintExtension } from "@/components/editor-lint/extension";
 import { lintKind } from "@/components/editor-lint/lint-kind";
 import type { Problem } from "@/components/editor-lint/problems";
+import { getLanguageExtension } from "@/components/editor-language";
 
 export interface CodeEditorHandle {
   openSearchPanel: () => void;
@@ -46,52 +43,6 @@ interface CodeEditorProps {
   /** Puts the cursor on this line and scrolls to it, once per lineNonce. */
   line?: number;
   lineNonce?: number;
-}
-
-export function getLanguageExtension(filename: string) {
-  const ext = filename.split(".").pop()?.toLowerCase() || "";
-  const baseName = filename.toLowerCase();
-
-  if (["dockerfile", "makefile", "rakefile", "gemfile"].includes(baseName)) {
-    return loadLanguage(baseName as LanguageName);
-  }
-
-  const langMap: Record<string, string> = {
-    js: "javascript",
-    jsx: "jsx",
-    ts: "typescript",
-    tsx: "tsx",
-    py: "python",
-    java: "java",
-    cpp: "cpp",
-    c: "c",
-    cs: "csharp",
-    php: "php",
-    rb: "ruby",
-    go: "go",
-    rs: "rust",
-    html: "html",
-    css: "css",
-    scss: "sass",
-    less: "less",
-    json: "json",
-    xml: "xml",
-    yaml: "yaml",
-    yml: "yaml",
-    toml: "toml",
-    sql: "sql",
-    sh: "shell",
-    bash: "shell",
-    zsh: "shell",
-    vue: "vue",
-    svelte: "svelte",
-    md: "markdown",
-    conf: "shell",
-    ini: "properties",
-  };
-
-  const language = langMap[ext];
-  return language ? loadLanguage(language as LanguageName) : null;
 }
 
 export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
@@ -142,6 +93,8 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
       view?.focus();
     };
 
+    const label = t("common.editorOf", { name: fileName });
+    const leave = t("common.editorLeave");
     const extensions = useMemo(() => {
       const languageExtension = getLanguageExtension(fileName);
 
@@ -159,6 +112,11 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
               ),
             ]
           : []),
+        // Tab indents here, so the way out is said out loud.
+        EditorView.contentAttributes.of({
+          "aria-label": label,
+          "aria-description": leave,
+        }),
         history(),
         search(),
         autocompletion(),
@@ -213,7 +171,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
           },
         }),
       ];
-    }, [fileName, fontSize, kind]);
+    }, [fileName, fontSize, kind, label, leave]);
 
     useImperativeHandle(
       ref,
@@ -262,7 +220,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
           <Pane edge="top" className="shrink-0">
             <button
               type="button"
-              className="flex w-full items-center gap-2 px-3 py-1 text-left text-small text-error hover:bg-hover"
+              className="flex w-full items-center gap-2 px-3 py-1 text-start text-small text-error hover:bg-hover"
               onClick={() => showProblem(first)}
             >
               <span className="min-w-0 flex-1">

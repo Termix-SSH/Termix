@@ -5,7 +5,7 @@ import { rowsAffected } from "./mutation-result.js";
 import { insertReturningWhere, updateReturning } from "./returning.js";
 
 export type UserPreferenceRecord = typeof userPreferences.$inferSelect;
-export type NewUserPreferenceRecord = typeof userPreferences.$inferInsert;
+type NewUserPreferenceRecord = typeof userPreferences.$inferInsert;
 export type UserPreferenceUpdate = Partial<
   Omit<NewUserPreferenceRecord, "userId">
 >;

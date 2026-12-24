@@ -48,6 +48,15 @@ export async function checkAuditLog(): Promise<AuditCheckResult> {
   return (await createPluginApi(ID).post("/chain/verify")).data.result;
 }
 
+/** Whether a hash saved earlier still fits the log. */
+export async function compareAuditHash(head: {
+  id: number;
+  hash: string;
+}): Promise<AuditCheckResult> {
+  return (await createPluginApi(ID).post("/chain/check-head", head)).data
+    .result;
+}
+
 export type DeliveryError =
   | "denied"
   | "status"

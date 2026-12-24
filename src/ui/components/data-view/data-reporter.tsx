@@ -1,7 +1,7 @@
 import { useEffect, useMemo, type ComponentType, type ReactNode } from "react";
 import { parseDataValue, type DataShape, type DataValue } from "./data-value";
 
-export interface DataReporterProps {
+interface DataReporterProps {
   /** The slot owner's context for this row. */
   context: Record<string, unknown>;
   /** The host id or tab id the row stands for. */

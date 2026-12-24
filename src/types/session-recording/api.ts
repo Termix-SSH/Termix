@@ -1,4 +1,4 @@
-export type RecordingFormat = "asciicast" | "guacamole" | "text";
+type RecordingFormat = "asciicast" | "guacamole" | "text";
 
 /** One recording as the server lists it. */
 export interface Recording {
@@ -18,7 +18,6 @@ export interface Recording {
   hold: boolean;
   encrypted: boolean;
   sizeBytes: number | null;
-  recordingPath: "stored" | null;
   includeOutputTimestamps?: boolean;
 }
 

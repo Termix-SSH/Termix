@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { getDiskSpace, type DiskSpace } from "@/api/disk-space-api";
 import { Badge } from "@/components/badge";
 import { formatBytes } from "@/lib/format";
-import "@/i18n/parts/disk-space";
 
 /** Shown only while the server's data disk is nearly full. */
 export function DiskSpaceLine() {

@@ -12,13 +12,6 @@ export interface GitForm {
   credentialId: string;
 }
 
-export const EMPTY_GIT_FORM: GitForm = {
-  url: "",
-  branch: "",
-  composePath: "",
-  credentialId: "",
-};
-
 /** The repository part of a new stack. */
 export function GitStackFields({
   value,

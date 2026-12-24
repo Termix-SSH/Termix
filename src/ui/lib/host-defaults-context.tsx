@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
 /**
  * The host editor's view of host defaults, for the fields it draws.
  *
@@ -8,13 +7,14 @@
  * inherits. Outside either editor there is no provider and nothing renders.
  */
 
-import { createContext, useContext } from "react";
+import { useContext } from "react";
 import { useTranslation } from "react-i18next";
 import type {
   HostDefaultSource,
   HostDefaultsLevel,
 } from "@/types/host-defaults";
 import { usePluginScope } from "@/plugin-host/scope";
+import { HostDefaultsContext, useIsDefaultsEditor } from "@/lib/host-defaults";
 
 export interface HostDefaultsContextValue {
   mode: "host" | "defaults";
@@ -30,16 +30,8 @@ export interface HostDefaultsContextValue {
   isAvailable: (fullKey: string) => boolean;
 }
 
-export const HostDefaultsContext =
-  createContext<HostDefaultsContextValue | null>(null);
-
 function useHostDefaults(): HostDefaultsContextValue | null {
   return useContext(HostDefaultsContext);
-}
-
-/** Whether the editor is editing a level of defaults rather than a host. */
-export function useIsDefaultsEditor(): boolean {
-  return useContext(HostDefaultsContext)?.mode === "defaults";
 }
 
 /**

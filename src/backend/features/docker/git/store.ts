@@ -89,5 +89,3 @@ export function createGitStore(ctx: FeatureContext) {
     },
   };
 }
-
-export type GitStore = ReturnType<typeof createGitStore>;

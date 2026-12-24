@@ -13,7 +13,8 @@ import { useEffect, useRef, useState } from "react";
 import { createId } from "@/lib/create-id";
 import { useTranslation } from "react-i18next";
 import { authApi } from "@/main-axios";
-import { embeddedViewApi, overlayOpen } from "../NativeView";
+import { overlayOpen } from "@/plugin-host/native-view-api";
+import { embeddedViewApi } from "@/plugin-host/native-view-api";
 import { embeddedViewCoordinator } from "../embedded-view-coordinator";
 
 export interface WebPlace {

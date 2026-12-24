@@ -122,7 +122,7 @@ describe("snippet routes", () => {
     expect(afterDelete.body.folder).toBeNull();
   });
 
-  it("reorders snippets, accepting both the snippets and legacy updates keys", async () => {
+  it("reorders snippets, and refuses a body without them", async () => {
     const a = await create({ name: "a" });
     const b = await create({ name: "b" });
 
@@ -135,11 +135,6 @@ describe("snippet routes", () => {
       },
     });
     expect(reordered.status).toBe(200);
-
-    const legacy = await server.request("PUT", "/reorder", {
-      body: { updates: [{ id: a.id, order: 5 }] },
-    });
-    expect(legacy.status).toBe(200);
 
     expect((await server.request("PUT", "/reorder", { body: {} })).status).toBe(
       400,

@@ -14,10 +14,9 @@ export async function createSSHFile(
   userId?: string,
 ): Promise<Record<string, unknown>> {
   try {
-    const response = await getFileManagerApiForSession(sessionId).post(
-      "/createFile",
-      { sessionId, path, fileName, content, hostId, userId },
-    );
+    const response = await getFileManagerApiForSession(sessionId).post<
+      Record<string, unknown>
+    >("/createFile", { sessionId, path, fileName, content, hostId, userId });
     return response.data;
   } catch (error) {
     handleApiError(error, "create SSH file");
@@ -33,10 +32,16 @@ export async function createSSHFolder(
   uploadRoot?: string,
 ): Promise<Record<string, unknown>> {
   try {
-    const response = await getFileManagerApiForSession(sessionId).post(
-      "/createFolder",
-      { sessionId, path, folderName, hostId, userId, uploadRoot },
-    );
+    const response = await getFileManagerApiForSession(sessionId).post<
+      Record<string, unknown>
+    >("/createFolder", {
+      sessionId,
+      path,
+      folderName,
+      hostId,
+      userId,
+      uploadRoot,
+    });
     return response.data;
   } catch (error) {
     handleApiError(error, "create SSH folder");
@@ -52,19 +57,18 @@ export async function deleteSSHItem(
   permanent = false,
 ): Promise<Record<string, unknown>> {
   try {
-    const response = await getFileManagerApiForSession(sessionId).delete(
-      "/deleteItem",
-      {
-        data: {
-          sessionId,
-          path,
-          isDirectory,
-          hostId,
-          userId,
-          permanent,
-        },
+    const response = await getFileManagerApiForSession(sessionId).delete<
+      Record<string, unknown>
+    >("/deleteItem", {
+      data: {
+        sessionId,
+        path,
+        isDirectory,
+        hostId,
+        userId,
+        permanent,
       },
-    );
+    });
     if (!isDirectory) invalidateCachedFileContent(sessionId, path);
     return response.data;
   } catch (error) {
@@ -97,14 +101,13 @@ export async function trashSSHItems(
   } = {},
 ): Promise<TrashBatchResult[]> {
   try {
-    const response = await getFileManagerApiForSession(sessionId).post(
-      "/deleteItems",
-      { sessionId, paths, ...opts },
-    );
+    const response = await getFileManagerApiForSession(sessionId).post<{
+      results: TrashBatchResult[];
+    }>("/deleteItems", { sessionId, paths, ...opts });
     for (const p of paths) invalidateCachedFileContent(sessionId, p);
     // The server drops duplicate paths, so match by path, not position.
     const byPath = new Map<string, TrashBatchResult>(
-      (response.data.results as TrashBatchResult[]).map((r) => [r.path, r]),
+      response.data.results.map((r) => [r.path, r]),
     );
     return paths.map(
       (p) => byPath.get(p) ?? { path: p, error: "No result from server" },
@@ -145,10 +148,11 @@ export async function getSSHTrash(sessionId: string): Promise<{
   canManageRetention: boolean;
 }> {
   try {
-    const response = await getFileManagerApiForSession(sessionId).get(
-      "/trash",
-      { params: { sessionId } },
-    );
+    const response = await getFileManagerApiForSession(sessionId).get<{
+      items: TrashItem[];
+      retentionDays: number;
+      canManageRetention: boolean;
+    }>("/trash", { params: { sessionId } });
     return response.data;
   } catch (error) {
     handleApiError(error, "list SSH trash");
@@ -239,7 +243,9 @@ export async function copySSHItem(
         sessionId,
         `${targetDir.replace(/\/+$/, "")}/${destination.name}`,
       );
-    const response = await getFileManagerApiForSession(sessionId).post(
+    const response = await getFileManagerApiForSession(
+      sessionId,
+    ).post<CopySSHItemResult>(
       "/copyItem",
       {
         sessionId,
@@ -268,10 +274,9 @@ export async function renameSSHItem(
   userId?: string,
 ): Promise<Record<string, unknown>> {
   try {
-    const response = await getFileManagerApiForSession(sessionId).put(
-      "/renameItem",
-      { sessionId, oldPath, newName, hostId, userId },
-    );
+    const response = await getFileManagerApiForSession(sessionId).put<
+      Record<string, unknown>
+    >("/renameItem", { sessionId, oldPath, newName, hostId, userId });
     invalidateCachedFileContent(sessionId, oldPath);
     const separator = oldPath.lastIndexOf("/");
     const newPath = `${oldPath.slice(0, separator + 1)}${newName}`;
@@ -291,7 +296,9 @@ export async function moveSSHItem(
   overwrite = false,
 ): Promise<Record<string, unknown>> {
   try {
-    const response = await getFileManagerApiForSession(sessionId).put(
+    const response = await getFileManagerApiForSession(sessionId).put<
+      Record<string, unknown>
+    >(
       "/moveItem",
       {
         sessionId,
@@ -330,10 +337,10 @@ export async function changeSSHPermissions(
       userId,
     });
 
-    const response = await getFileManagerApiForSession(sessionId).post(
-      "/changePermissions",
-      { sessionId, path, permissions, hostId, userId },
-    );
+    const response = await getFileManagerApiForSession(sessionId).post<{
+      success: boolean;
+      message: string;
+    }>("/changePermissions", { sessionId, path, permissions, hostId, userId });
 
     fileLogger.success("SSH file permissions changed successfully", {
       operation: "change_permissions",
@@ -369,10 +376,10 @@ export async function startSSHArchiveExtraction(
   extractPath?: string,
 ): Promise<{ operationId: string; extractPath: string }> {
   try {
-    const response = await getFileManagerApiForSession(sessionId).post(
-      "/extractArchive/start",
-      { sessionId, archivePath, extractPath },
-    );
+    const response = await getFileManagerApiForSession(sessionId).post<{
+      operationId: string;
+      extractPath: string;
+    }>("/extractArchive/start", { sessionId, archivePath, extractPath });
     return response.data;
   } catch (error) {
     handleApiError(error, "extract archive");
@@ -384,7 +391,9 @@ export async function getSSHArchiveExtractionStatus(
   operationId: string,
 ): Promise<ArchiveExtractionStatus> {
   try {
-    const response = await getFileManagerApiForSession(sessionId).get(
+    const response = await getFileManagerApiForSession(
+      sessionId,
+    ).get<ArchiveExtractionStatus>(
       `/extractArchive/status/${encodeURIComponent(operationId)}`,
     );
     return response.data;
@@ -412,7 +421,11 @@ export async function compressSSHFiles(
       userId,
     });
 
-    const response = await getFileManagerApiForSession(sessionId).post(
+    const response = await getFileManagerApiForSession(sessionId).post<{
+      success: boolean;
+      message: string;
+      archivePath: string;
+    }>(
       "/compressFiles",
       {
         sessionId,

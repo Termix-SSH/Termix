@@ -13,7 +13,7 @@ type SessionLogin = Awaited<
   ReturnType<PluginCredentials["resolveHostProtocol"]>
 >;
 
-export function parseJumpHosts(value: unknown): Array<{ hostId: number }> {
+function parseJumpHosts(value: unknown): Array<{ hostId: number }> {
   let parsed: unknown = value;
   if (typeof value === "string") {
     try {

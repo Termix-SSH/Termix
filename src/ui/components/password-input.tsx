@@ -30,13 +30,19 @@ export const PasswordInput = React.forwardRef<
       <Input
         ref={ref}
         type={showPassword ? "text" : "password"}
-        className={cn("h-control", onGenerate ? "pr-touch" : "pr-6", className)}
+        className={cn("h-control", "pe-action-row", className)}
+        // Room for both buttons.
+        style={
+          onGenerate && {
+            paddingInlineEnd: "calc(var(--spacing-6)*2 + var(--spacing-2))",
+          }
+        }
         // These hold secrets for other systems, so the browser must not fill
         // in the saved Termix login.
         autoComplete="new-password"
         {...props}
       />
-      <div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1">
+      <div className="absolute inset-e-1 top-1/2 flex -translate-y-1/2 items-center">
         {onGenerate && (
           <React.Suspense fallback={null}>
             <PasswordGenerator onUse={onGenerate} />
@@ -45,7 +51,7 @@ export const PasswordInput = React.forwardRef<
         <button
           type="button"
           onClick={() => setShowPassword((prev) => !prev)}
-          className="text-fg-dim hover:text-fg"
+          className="flex size-6 items-center justify-center rounded-control text-fg-dim hover:text-fg"
           aria-label={
             showPassword ? t("common.hidePassword") : t("common.showPassword")
           }

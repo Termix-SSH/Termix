@@ -116,7 +116,7 @@ export function azureTokenRequest(input: {
   });
 }
 
-export const GOOGLE_TOKEN_URI = "https://oauth2.googleapis.com/token";
+const GOOGLE_TOKEN_URI = "https://oauth2.googleapis.com/token";
 
 const b64url = (data: Buffer | string) =>
   Buffer.from(data).toString("base64url");

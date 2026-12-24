@@ -20,5 +20,3 @@ export const providers = defineTable("providers", {
   createdAt: timestamp().notNull().defaultNow(),
   updatedAt: timestamp().notNull().defaultNow(),
 });
-
-export const tables = [providers];

@@ -49,6 +49,7 @@ export function AgentKeyPrompt({
   return (
     <PanePrompt
       open
+      quiet
       role="alertdialog"
       icon={<KeyIcon />}
       title={t("terminal.agentPrompt.title")}

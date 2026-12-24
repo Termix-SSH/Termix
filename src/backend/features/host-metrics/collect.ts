@@ -31,7 +31,6 @@ export function isHostKeyVerificationError(error: unknown): boolean {
     error instanceof Error &&
     (error.message.includes("Host denied (verification failed)") ||
       error.message.includes("Host key changed") ||
-      // What core says since 26.11.2.
       /host's key (is not trusted yet|has changed)/i.test(error.message))
   );
 }

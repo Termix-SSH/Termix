@@ -27,6 +27,7 @@ vi.mock("@tanstack/react-virtual", () => ({
         size: 34,
       })),
     measureElement: () => {},
+    scrollToIndex: () => {},
   }),
 }));
 
@@ -417,6 +418,27 @@ describe("LocalFilePane", () => {
     );
   });
 
+  it("walks the rows with the arrow keys and opens the menu of the current one", async () => {
+    installElectronApi();
+    render(<LocalFilePane onRemoteItemsDropped={vi.fn()} />);
+    await waitFor(() =>
+      expect(screen.getByDisplayValue(HOME)).toBeInTheDocument(),
+    );
+    const grid = screen.getByRole("grid");
+    const picked = () =>
+      [...grid.querySelectorAll('[aria-selected="true"]')].map((row) => row.id);
+    fireEvent.keyDown(grid, { key: "ArrowDown" });
+    const [first] = picked();
+    expect(grid).toHaveAttribute("aria-activedescendant", first);
+    fireEvent.keyDown(grid, { key: "ArrowDown", shiftKey: true });
+    expect(picked()).toHaveLength(2);
+    expect(grid.getAttribute("aria-activedescendant")).toBe(picked()[1]);
+    fireEvent.keyDown(grid, { key: "End" });
+    expect(picked()).toHaveLength(1);
+    fireEvent.contextMenu(grid, { button: 0 });
+    expect(screen.getByText("fileManager.rename")).toBeInTheDocument();
+  });
+
   it("renames inline from the context menu", async () => {
     const api = installElectronApi();
     render(<LocalFilePane onRemoteItemsDropped={vi.fn()} />);
@@ -487,7 +509,7 @@ describe("LocalFilePane", () => {
     const firstRow = screen
       .getByTestId("local-file-pane")
       .querySelector(".thin-scrollbar > *");
-    expect(firstRow).toBe(parentRow);
+    expect(firstRow).toContainElement(parentRow as HTMLElement);
 
     const payload = JSON.stringify({
       type: "internal_files",

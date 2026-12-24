@@ -82,7 +82,7 @@ export async function usableType(
   return type;
 }
 
-export function sourceFailure(error: unknown): SourceMessage {
+function sourceFailure(error: unknown): SourceMessage {
   return error instanceof SourceError
     ? error.toMessage()
     : { key: "hostSources.error.failed" };

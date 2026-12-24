@@ -104,7 +104,7 @@ function loopDelay() {
   };
 }
 
-export async function renderMetrics(loopLines: string[] = []): Promise<string> {
+async function renderMetrics(loopLines: string[] = []): Promise<string> {
   const memory = process.memoryUsage();
   const cpu = process.cpuUsage();
   const disk = await readDiskSpace();
@@ -162,7 +162,7 @@ export async function renderMetrics(loopLines: string[] = []): Promise<string> {
 // Ids can sit in a mount path, and must not end up in a label.
 const ID_SEGMENT = /^(?:\d+|[0-9a-f-]{16,}|(?=.*\d)[\w-]{20,})$/i;
 
-export function routeLabel(req: Request): string {
+function routeLabel(req: Request): string {
   const path = req.route?.path;
   if (path === undefined) return "unmatched";
   return `${req.baseUrl}${path === "/" && req.baseUrl ? "" : String(path)}`

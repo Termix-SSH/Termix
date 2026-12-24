@@ -26,10 +26,12 @@ vi.mock("react-i18next", () => ({
 }));
 vi.mock("@/api/trash-api", () => ({ getTrash: m.list, purgeTrash: m.purge }));
 vi.mock("@/trash/delete-flow", () => ({ restoreItems: m.restore }));
-vi.mock("@/components/surface/surface-scope", () => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => m.confirm,
 }));
-vi.mock("@/contexts/UiPreferencesContext", () => ({
+vi.mock("@/contexts/ui-preferences", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useAreaPreferences: () => ({ emptyStateVerbosity: "guided" }),
 }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => m.mobile }));
@@ -61,7 +63,7 @@ const open = async (area: "hosts" | "credentials" = "hosts") => {
 };
 const pick = (index: number) =>
   fireEvent.click(
-    screen.getAllByRole("checkbox", { name: "common.selectRow" })[index],
+    screen.getAllByRole("checkbox", { name: "common.selectRowNamed" })[index],
   );
 
 beforeEach(() => {

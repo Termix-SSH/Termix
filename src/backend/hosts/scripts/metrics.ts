@@ -290,7 +290,7 @@ export function parseDfLines(output: string): DfRow[] {
 }
 
 /** A size like `df -h` prints it: always rounded up, "9.4G" or "120M". */
-export function dfHuman(bytes: number): string {
+function dfHuman(bytes: number): string {
   const units = ["", "K", "M", "G", "T", "P", "E"];
   let value = bytes;
   let unit = 0;

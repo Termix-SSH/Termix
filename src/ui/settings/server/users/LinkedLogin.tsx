@@ -1,17 +1,17 @@
-import "@/i18n/parts/admin";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import {
   getUserList,
   linkExternalToPasswordAccount,
   unlinkExternalFromPasswordAccount,
 } from "@/main-axios";
-import { toAdminUser, type AdminUser } from "./shared";
+import { type AdminUser } from "./shared";
+import { toAdminUser } from "@/settings/server/users/admin-user";
 import { apiErrorMessage } from "@/lib/error-message";
 
 /**

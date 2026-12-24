@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { LoadingState } from "@/components/loading-state";
-import { useSubPage } from "@/components/sub-page";
+import { useSubPage } from "@/components/use-sub-page";
 import { TITLE_BAR_OFFSET } from "@/shell/TitleBar";
 import {
   diagnosticsRequested,

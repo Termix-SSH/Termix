@@ -39,7 +39,7 @@ export function MoveDatabase({
         <span className="text-normal">{NAMES[database.type]}</span>
       </SettingRow>
       {database.canMove && (
-        <ol className="flex list-decimal flex-col gap-1 pl-6 text-normal text-fg-dim">
+        <ol className="flex list-decimal flex-col gap-1 ps-6 text-normal text-fg-dim">
           <li>{t("serverBackup.database.stop")}</li>
           <li>{t("serverBackup.database.empty")}</li>
           <li>

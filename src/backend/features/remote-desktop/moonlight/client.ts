@@ -20,7 +20,7 @@ export interface MoonlightHost {
   shared: boolean;
 }
 
-export interface MoonlightApp {
+interface MoonlightApp {
   id: number;
   title: string;
 }
@@ -38,7 +38,7 @@ export class MoonlightError extends Error {
   }
 }
 
-export interface MoonlightPairing {
+interface MoonlightPairing {
   pin: string;
   /** Settles once Sunshine accepts or refuses the PIN. */
   result: Promise<boolean>;

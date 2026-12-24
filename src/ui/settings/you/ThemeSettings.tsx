@@ -1,4 +1,3 @@
-import "@/i18n/parts/theme-editor";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -13,7 +12,8 @@ import { ToolbarSelect } from "@/components/panel-layout";
 import { Select, type SelectOption } from "@/components/select";
 import { ThemeEditor } from "@/components/theme-editor";
 import { Input } from "@/components/input";
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { InlineView } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import {
   DeviceDesktopIcon,
   LinkIcon,
@@ -23,7 +23,7 @@ import {
   TrashIcon,
   UploadIcon,
 } from "@/components/icons";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
 import { useUiFont } from "@/theme/ui-font";
 import {
   addServerTheme,
@@ -47,15 +47,12 @@ import {
   chooseUiFont,
   useChooseTheme,
 } from "@/look/use-look-theme";
-import {
-  THEME_FORMAT,
-  parseThemeFile,
-  type ThemeFile,
-} from "@/theme/theme-file";
+import { parseThemeFile, type ThemeFile } from "@/theme/theme-file";
 import { TOKENS_BY_NAME, type Density } from "@/theme/tokens";
 import { fetchThemeFromUrl } from "@/api/look-api";
 import { SettingRow } from "../parts";
 import { useSettings } from "../context";
+import { copyTheme, serverThemeId } from "@/settings/you/theme-copy";
 
 const IMPORT_ERRORS = [
   "too-big",
@@ -65,26 +62,6 @@ const IMPORT_ERRORS = [
   "newer-format",
   "bad-url",
 ];
-
-/** server-<slug> from a theme name, as the server wants it. */
-export function serverThemeId(name: string): string {
-  const slug = name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 40);
-  return `server-${slug || "theme"}`;
-}
-
-/** A new own theme that starts as a copy of another. */
-export function copyTheme(source: ThemeDef, name: string): ThemeFile {
-  return {
-    format: THEME_FORMAT,
-    name,
-    base: source.mode,
-    tokens: { ...source.tokens },
-  };
-}
 
 /** The theme's own accent, for the default accent swatch. */
 function themeAccent(theme: ThemeDef): string {
@@ -179,7 +156,10 @@ export function ThemeSettings() {
     setDraft(
       copyTheme(
         shownTheme,
-        t("settings.look.copyName", { name: themeLabel(shownTheme, t) }),
+        t("settings.look.copyName", {
+          name: themeLabel(shownTheme, t),
+          interpolation: { escapeValue: false },
+        }),
       ),
     );
   };

@@ -12,7 +12,8 @@
  * login for a 2.8 key only the password unwraps. Until then the channel shows
  * as needing to be saved again.
  *
- * The old table stays until 26.10.0, like the old columns. Idempotent.
+ * The old table stays, empty: on Postgres and MySQL the first migration of the
+ * frozen Automations plugin points a foreign key at it. Idempotent.
  */
 
 import { sql } from "drizzle-orm";

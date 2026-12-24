@@ -10,7 +10,8 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
-import { MachineList, newMachines } from "@/hosts/sources/MachineList";
+import { MachineList } from "@/hosts/sources/MachineList";
+import { newMachines } from "@/hosts/sources/new-machines";
 
 const machine = (
   id: string,

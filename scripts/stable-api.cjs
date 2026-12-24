@@ -10,7 +10,9 @@
  * removeAfter date is at least 6 months after its deprecated date and that
  * date has passed. scripts/stable-api.test.ts checks this inside npm test.
  *
- *   node scripts/stable-api.cjs --write   regenerate the file
+ * PLUGIN-API.md next to it is the same list for people, written together.
+ *
+ *   node scripts/stable-api.cjs --write   regenerate both files
  *   node scripts/stable-api.cjs           check it
  *
  * --write --force takes changed entries anyway. Only use it when nothing
@@ -21,10 +23,12 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { exportSignatures } = require("./lib/sdk-ui-signatures.cjs");
+const { renderApiDoc } = require("./lib/plugin-api-doc.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
 const SDK = path.join(ROOT, "packages", "plugin-sdk");
 const FILE = path.join(SDK, "stable-api.json");
+const DOC = path.join(SDK, "PLUGIN-API.md");
 const BRIDGE = path.join(SDK, "bridge-contract.json");
 const THEME_TOKENS = path.join(
   ROOT,
@@ -142,9 +146,9 @@ function clean(text) {
 /**
  * Members of an SDK interface with their types, going into members whose
  * type is another SDK object (ctx.hosts.list, ctx.manifest.id) up to three
- * levels deep.
+ * levels deep. Doc comments go into comments when it is given.
  */
-function memberSignatures(file, name, maxDepth = 3) {
+function memberSignatures(file, name, maxDepth = 3, comments = {}) {
   const ts = require("typescript");
   const parsed = ts.getParsedCommandLineOfConfigFile(
     path.join(SDK, "tsconfig.json"),
@@ -193,6 +197,9 @@ function memberSignatures(file, name, maxDepth = 3) {
         text = checker.typeToString(propType, undefined, flags);
       }
       out[id] = optional + clean(text);
+      comments[id] = ts.displayPartsToString(
+        prop.getDocumentationComment(checker),
+      );
       if (nested) visit(propType, `${id}.`, depth + 1);
     }
   };
@@ -270,11 +277,21 @@ const sorted = (object) =>
   );
 
 /** What the code offers now, one map per section. */
-function generate() {
+function generate(comments = { ctx: {}, app: {} }) {
   const contract = JSON.parse(fs.readFileSync(BRIDGE, "utf8"));
   const api = {
-    ctx: memberSignatures(path.join(SDK, "src", "backend.ts"), "PluginContext"),
-    app: memberSignatures(path.join(SDK, "src", "frontend.ts"), "TermixApp"),
+    ctx: memberSignatures(
+      path.join(SDK, "src", "backend.ts"),
+      "PluginContext",
+      3,
+      comments.ctx,
+    ),
+    app: memberSignatures(
+      path.join(SDK, "src", "frontend.ts"),
+      "TermixApp",
+      3,
+      comments.app,
+    ),
     bridge: bridgeSignatures(contract),
     ui: uiSignatures(),
     themeTokens: themeTokens(),
@@ -408,7 +425,9 @@ function build(saved, current, today = new Date(), force = false) {
 }
 
 function main() {
-  const current = generate();
+  const comments = { ctx: {}, app: {} };
+  const current = generate(comments);
+  const doc = renderApiDoc(current, comments);
   const saved = fs.existsSync(FILE) ? load() : null;
   if (process.argv.includes("--write")) {
     const next = build(
@@ -418,7 +437,10 @@ function main() {
       process.argv.includes("--force"),
     );
     fs.writeFileSync(FILE, `${JSON.stringify(next, null, 2)}\n`);
-    console.log(`Wrote ${path.relative(ROOT, FILE)}`);
+    fs.writeFileSync(DOC, doc);
+    console.log(
+      `Wrote ${path.relative(ROOT, FILE)} and ${path.relative(ROOT, DOC)}`,
+    );
     return;
   }
   if (!saved) {
@@ -434,10 +456,17 @@ function main() {
     console.error(`${item.kind} without a deprecation: ${item.id}`);
   }
   for (const item of stale) console.error(`${item.kind}: ${item.id}`);
-  if (stale.length > 0 && breaking.length === 0) {
+  const docStale = !fs.existsSync(DOC) || fs.readFileSync(DOC, "utf8") !== doc;
+  if (docStale) console.error(`${path.relative(ROOT, DOC)} is out of date`);
+  if ((stale.length > 0 || docStale) && breaking.length === 0) {
     console.error("Run: node scripts/stable-api.cjs --write");
   }
-  if (problems.length > 0 || breaking.length > 0 || stale.length > 0) {
+  if (
+    problems.length > 0 ||
+    breaking.length > 0 ||
+    stale.length > 0 ||
+    docStale
+  ) {
     process.exit(1);
   }
 }
@@ -448,6 +477,7 @@ module.exports = {
   PROMISED,
   SECTIONS,
   FILE,
+  DOC,
   build,
   compare,
   deprecationAllows,

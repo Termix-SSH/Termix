@@ -1,4 +1,3 @@
-import "@/i18n/parts/admin";
 import { useCallback, useEffect, useState } from "react";
 import {
   PencilIcon,
@@ -14,15 +13,9 @@ import { ListRow, ListRowAction } from "@/components/list";
 import { FormFooter } from "@/components/form-row";
 import { Input } from "@/components/input";
 import { Textarea } from "@/components/textarea";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { apiErrorMessage } from "@/lib/error-message";
-
-// Core's admin routes act on another user's data when this header names them.
-const ADMIN_TARGET_USER_HEADER = "X-Admin-Target-User";
-
-export function adminOptions(targetUserId: string) {
-  return { headers: { [ADMIN_TARGET_USER_HEADER]: targetUserId } };
-}
+import { adminOptions } from "@/features/snippets/admin-options";
 
 interface ManagedSnippet {
   id: number;
@@ -149,11 +142,13 @@ export function AdminUserSnippets({
       {editing && (
         <Pane edge="top" className="flex flex-col gap-2 py-3">
           <Input
+            aria-label={t("admin.namePlaceholder")}
             placeholder={t("admin.namePlaceholder")}
             value={form.name}
             onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
           />
           <Textarea
+            aria-label={t("admin.contentPlaceholder")}
             rows={4}
             placeholder={t("admin.contentPlaceholder")}
             value={form.content}
@@ -163,6 +158,7 @@ export function AdminUserSnippets({
             className="resize-none font-mono text-small"
           />
           <Input
+            aria-label={t("admin.folderPlaceholder")}
             placeholder={t("admin.folderPlaceholder")}
             value={form.folder}
             onChange={(e) => setForm((p) => ({ ...p, folder: e.target.value }))}
@@ -178,7 +174,7 @@ export function AdminUserSnippets({
       {!loading && snippets.length === 0 && !editing && (
         <span className="text-small text-fg-dim py-3">{t("admin.empty")}</span>
       )}
-      {snippets.map((snippet, index) => (
+      {snippets.map((snippet) => (
         <ListRow
           key={snippet.id}
           icon={<TerminalIcon />}

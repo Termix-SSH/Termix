@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { createId } from "@/lib/create-id";
-import { embeddedViewApi, overlayOpen } from "@/plugin-host/NativeView";
+import { overlayOpen } from "@/plugin-host/native-view-api";
+import { embeddedViewApi } from "@/plugin-host/native-view-api";
 import { embeddedViewCoordinator } from "@/plugin-host/embedded-view-coordinator";
 import { PLUGIN_ID } from "./pages";
 

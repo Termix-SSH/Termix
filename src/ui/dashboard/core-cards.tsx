@@ -25,9 +25,9 @@ import {
   PlusIcon,
 } from "@/components/icons";
 import { cn } from "@/lib/utils";
+import { pinnedAndRecent } from "@/dashboard/pinned-and-recent";
 
-export type VersionStatus =
-  "up_to_date" | "requires_update" | "beta" | "unknown";
+type VersionStatus = "up_to_date" | "requires_update" | "beta" | "unknown";
 
 export interface ServerFacts {
   version: string;
@@ -56,7 +56,7 @@ export function FleetCount({
     "flex h-auto min-h-touch flex-auto flex-col items-start justify-center gap-1 rounded-control px-2 py-1 pointer-coarse:h-auto";
   const content = (
     <>
-      <span className="flex items-baseline gap-1">
+      <span dir="ltr" className="flex items-baseline gap-1">
         <span
           className={cn(
             "text-title font-strong tabular-nums",
@@ -242,25 +242,26 @@ function HostLine({
   );
 }
 
-const RECENT_LIMIT = 8;
+/** Rows drawn at a time. More follow when the end scrolls near. */
+const HOST_CHUNK = 60;
 
-/** Pinned hosts first, then the ones opened last, with no repeats. */
-export function pinnedAndRecent(
-  hosts: Host[],
-  activity: RecentActivityItem[],
-): Host[] {
-  const pinned = hosts.filter((host) => host.pin);
-  const seen = new Set(pinned.map((host) => host.id));
-  const byId = new Map(hosts.map((host) => [host.id, host]));
-  const recent: Host[] = [];
-  for (const item of activity) {
-    const host = byId.get(String(item.hostId));
-    if (!host || seen.has(host.id)) continue;
-    seen.add(host.id);
-    recent.push(host);
-    if (recent.length >= RECENT_LIMIT) break;
-  }
-  return [...pinned, ...recent];
+function useChunkedRows<T>(rows: T[]) {
+  const [count, setCount] = useState(() =>
+    typeof IntersectionObserver === "undefined" ? Infinity : HOST_CHUNK,
+  );
+  const end = useRef<HTMLDivElement>(null);
+  const more = count < rows.length;
+  useEffect(() => {
+    if (!more || !end.current) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting))
+        setCount((old) => old + HOST_CHUNK);
+    });
+    observer.observe(end.current);
+    return () => observer.disconnect();
+    // count: a new observer looks again when the end is still in view.
+  }, [more, count]);
+  return { shown: more ? rows.slice(0, count) : rows, end, more };
 }
 
 /**
@@ -285,6 +286,7 @@ export function HostsCard({
 }) {
   const { t } = useTranslation();
   const list = show === "all" ? hosts : pinnedAndRecent(hosts, activity);
+  const { shown, end, more } = useChunkedRows(list);
   const connect = (host: Host) => {
     const type = getDefaultConnectionTab(host);
     if (type) onOpenTab(host, type);
@@ -308,7 +310,7 @@ export function HostsCard({
   }
   return (
     <div className="flex flex-col py-1">
-      {list.map((host) => (
+      {shown.map((host) => (
         <HostLine
           key={host.id}
           host={host}
@@ -317,6 +319,7 @@ export function HostsCard({
           onOpen={show === "all" ? overview : connect}
         />
       ))}
+      {more && <div ref={end} className="h-row shrink-0" />}
     </div>
   );
 }

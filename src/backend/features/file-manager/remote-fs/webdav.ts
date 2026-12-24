@@ -170,7 +170,7 @@ function toEntry(
   let path = decode(href.replace(/^https?:\/\/[^/]+/i, ""));
   if (basePath && path.startsWith(basePath)) path = path.slice(basePath.length);
   if (!path.startsWith("/")) path = `/${path}`;
-  if (path.length > 1) path = trimEnd(path);
+  if (path.length > 1) path = trimEnd(path) || "/";
   const length = Number(text.get("getcontentlength") || Number.NaN);
   const modified = text.get("getlastmodified");
   const date = modified ? new Date(modified) : null;

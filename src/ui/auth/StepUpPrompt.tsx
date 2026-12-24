@@ -1,5 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
-import { createListeners } from "@/lib/listeners";
 import {
   useEffect,
   useId,
@@ -19,15 +17,19 @@ import {
 } from "@/api/auth-methods-api";
 import { pluginKey } from "@/lib/plugin-i18n";
 import { getConnectedRemoteApi } from "@/lib/remote-server-api";
-import {
-  canDrawSecondFactor,
-  PluginSecondFactorView,
-} from "./PluginLoginParts";
+import { PluginSecondFactorView } from "./PluginLoginParts";
+import { canDrawSecondFactor } from "@/auth/second-factor-kinds";
 import { useSecondFactors } from "@/plugin-host/auth-registry";
 import { PanePrompt } from "@/components/surface/surface-scope";
 import { PROMPT_BUTTON } from "@/components/surface/prompt-styles";
 import { Segmented } from "@/components/panel-layout";
 import { LoadingState } from "@/components/loading-state";
+import {
+  hasPendingStepUp,
+  holdStepUp,
+  settleStepUp,
+  subscribeStepUp,
+} from "@/auth/step-up";
 
 /**
  * The shell asks for a second factor itself, so a plugin (framed or not)
@@ -36,43 +38,8 @@ import { LoadingState } from "@/components/loading-state";
  * page).
  */
 
-type Pending = { resolve: (ok: boolean) => void };
-
-let pending: Pending | null = null;
-let promise: Promise<boolean> | null = null;
-let mounted = 0;
-const listeners = createListeners();
-
-function emit() {
-  listeners.emit();
-}
-
-/** True once the person proved a factor, false when they gave up. */
-export function requestStepUp(): Promise<boolean> {
-  if (mounted === 0) return Promise.resolve(false);
-  // One prompt at a time; a second ask waits on the same answer.
-  if (promise) return promise;
-  promise = new Promise<boolean>((resolve) => {
-    pending = { resolve };
-    emit();
-  });
-  return promise;
-}
-
-function settle(ok: boolean) {
-  const current = pending;
-  pending = null;
-  promise = null;
-  emit();
-  current?.resolve(ok);
-}
-
 function usePending(): boolean {
-  return useSyncExternalStore(
-    listeners.subscribe,
-    () => pending !== null,
-    () => false,
-  );
+  return useSyncExternalStore(subscribeStepUp, hasPendingStepUp, () => false);
 }
 
 function errorText(error: unknown, fallback: string): string {
@@ -231,25 +198,18 @@ function StepUpCard() {
       if (e.key !== "Escape") return;
       e.preventDefault();
       e.stopPropagation();
-      settle(false);
+      settleStepUp(false);
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, []);
   return (
     <div className="fixed inset-0 z-500">
-      <StepUpPane description={t("auth.stepUp.description")} onDone={settle} />
+      <StepUpPane
+        description={t("auth.stepUp.description")}
+        onDone={settleStepUp}
+      />
     </div>
-  );
-}
-
-/** Whether a refused connect only waits for the person's second factor. */
-export function asksForFactor(refusal: {
-  requestTab?: unknown;
-  requestKind?: unknown;
-}): boolean {
-  return (
-    refusal.requestTab === "connect-verify" && refusal.requestKind === "verify"
   );
 }
 
@@ -293,12 +253,6 @@ export function ConnectVerifyPrompt({
 /** Mounted once by the shell; asks nothing until someone calls requestStepUp. */
 export function StepUpPromptHost() {
   const open = usePending();
-  useEffect(() => {
-    mounted++;
-    return () => {
-      mounted--;
-      if (mounted === 0) settle(false);
-    };
-  }, []);
+  useEffect(() => holdStepUp(), []);
   return open ? <StepUpCard /> : null;
 }

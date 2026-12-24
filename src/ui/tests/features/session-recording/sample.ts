@@ -17,7 +17,6 @@ export const recording = (over: Partial<Recording> = {}): Recording => ({
   hold: false,
   encrypted: true,
   sizeBytes: 2048,
-  recordingPath: "stored",
   ...over,
 });
 

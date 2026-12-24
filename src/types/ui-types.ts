@@ -230,29 +230,6 @@ export type Tab = {
   } | null>;
 };
 
-/** Core cards are named here; plugin cards add their own ids. */
-export type DashboardCardId =
-  "fleet" | "hosts" | "quick_actions" | "recent_activity" | (string & {});
-
-export type DashboardCardConfig = {
-  id: DashboardCardId;
-  label: string;
-  description: string;
-  defaultEnabled: boolean;
-};
-
-export type AdminSection =
-  | "general"
-  | "users"
-  | "sessions"
-  | "roles"
-  | "host-defaults"
-  | "branding"
-  | "database"
-  | "api-keys"
-  | "audit-log"
-  | "ssl"
-  | "access";
 export type ThemeId = string;
 export type FontSizeId = "xs" | "sm" | "md" | "lg" | "xl";
 export type UiFontId =
@@ -261,9 +238,6 @@ export type UiFontId =
   | "fira-code"
   | "source-code-pro"
   | "caskaydia-cove";
-
-/** A tools panel view: a rail panel a plugin registered. */
-export type ToolsTab = string & {};
 
 /** "row" lays children side by side, "column" stacks them. */
 export type SplitDirection = "row" | "column";

@@ -4,7 +4,7 @@ import { ShortFormLayout } from "@/components/layouts/layouts";
 import { Pane } from "@/components/pane";
 import { Select } from "@/components/select";
 import { BrandLogo } from "@/components/brand-logo";
-import { useBranding } from "@/contexts/BrandingContext";
+import { useBranding } from "@/contexts/branding";
 import {
   changeAppLanguage,
   normalizeLanguageCode,

@@ -1,4 +1,3 @@
-import "@/i18n/parts/credentials";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -16,7 +15,7 @@ import { LoadingState } from "@/components/loading-state";
 import { SectionCard } from "@/components/section-card";
 import { StatusBadge } from "@/components/status";
 import { SubPage } from "@/components/sub-page";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { Table, type TableColumn } from "@/components/table";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useAppJobs } from "@/jobs";
@@ -65,8 +64,7 @@ export function ChangeProgress({
       toast.info(t("loginChange.gone"));
       onBack();
     }
-    // onBack is a new function on every render of the list.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- onBack is new on every render of the list
   }, [id, t]);
 
   // The job says when something happened, the timer covers a lost event.

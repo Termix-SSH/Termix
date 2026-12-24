@@ -3,7 +3,7 @@
 import { createCurrentSettingsRepository } from "../database/repositories/factory.js";
 import { sendCoreAlert } from "../notify/core-notify.js";
 
-export const HISTORY_KEY = "server_backup_history";
+const HISTORY_KEY = "server_backup_history";
 const KEPT = 10;
 const PROBLEM_KEY = "termix:server-backup";
 

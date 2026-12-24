@@ -8,12 +8,13 @@ import {
   getCurrentSettingValue,
 } from "../../database/repositories/factory.js";
 
-// Legacy (pre-v3) wrap formats, kept only to migrate existing installs.
+// Legacy (pre-v3) wrap formats, kept only to migrate existing installs: an
+// account that has not signed in since 2.4 still has one, whatever version
+// opened the database after it.
 // Password users: DEK wrapped by PBKDF2(password) using user_kek_salt_*.
 // OIDC/WebAuthn users: DEK wrapped by a key derived from the system
 // ENCRYPTION_KEY (or *_SYSTEM_SECRET env overrides), so the server can
-// unwrap those eagerly at boot. Password wraps need the password (login)
-// or the DEK recovered from a live session's JWT.
+// unwrap those eagerly at boot. Password wraps need the password (login).
 
 interface LegacyEncryptedDEK {
   data: string;
@@ -325,21 +326,4 @@ export async function migratePasswordUserAtLogin(
   } finally {
     kek?.fill(0);
   }
-}
-
-// Adopt a DEK recovered from a live session (the legacy JWT dataKeyWrap).
-export async function adoptRecoveredDEK(
-  userId: string,
-  dek: Buffer,
-): Promise<void> {
-  const userKeys = UserKeyManager.getInstance();
-  if (userKeys.hasUserDEK(userId)) return;
-
-  await userKeys.persistDEK(userId, dek);
-  await deleteLegacyWraps(userId);
-
-  databaseLogger.info("Migrated user key from active session", {
-    operation: "dek_migration_session",
-    userId,
-  });
 }

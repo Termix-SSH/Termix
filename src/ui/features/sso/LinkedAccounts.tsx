@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
 import { ListBadge } from "@/components/list";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { usePluginApi, useTranslation } from "@/app-api";
 import { ldapApi } from "../ldap/ldap-api";
 import { createSsoApi, type SsoLink } from "./sso-api";
@@ -47,7 +47,7 @@ export function LinkedAccounts() {
     const onFocus = () => void load().catch(() => {});
     window.addEventListener("focus", onFocus);
     return () => window.removeEventListener("focus", onFocus);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load is new each render, api covers it
   }, [api]);
 
   async function link(provider: string) {

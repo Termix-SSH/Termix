@@ -8,7 +8,7 @@ import type { FeatureContext } from "../types.js";
 import type { SshConnectHost } from "../../hosts/connect/types.js";
 
 /** How Docker commands run on a host. */
-export type SudoMode = "none" | "password" | "passwordless";
+type SudoMode = "none" | "password" | "passwordless";
 
 /** The Docker CLI of one host: which binary, and whether through sudo. */
 export interface DockerCli {

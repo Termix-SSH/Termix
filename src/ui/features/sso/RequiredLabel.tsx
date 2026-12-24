@@ -3,7 +3,7 @@ export function RequiredLabel({ children }: { children: string }) {
   return (
     <>
       {children}
-      <span className="ml-1 text-link">*</span>
+      <span className="ms-1 text-link">*</span>
     </>
   );
 }

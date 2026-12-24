@@ -11,7 +11,7 @@ import {
 const HOSTNAME = "gateway-hostname";
 const PORT = "gateway-port";
 /** The host setting with the certificate someone trusted for its gateway. */
-export const TRUSTED_KEY = "rdpGatewayCertificate";
+const TRUSTED_KEY = "rdpGatewayCertificate";
 
 export interface GatewayAddress {
   host: string;

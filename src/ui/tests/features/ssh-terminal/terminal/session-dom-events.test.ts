@@ -460,7 +460,7 @@ describe("installDomEvents", () => {
     f.element.dispatchEvent(new MouseEvent("mousedown", { button: 0 }));
     f.element.dispatchEvent(new MouseEvent("mousemove"));
     expect(mocks.toast.info).toHaveBeenCalledWith("terminal.tmuxCopyHint", {
-      duration: 5000,
+      duration: 8000,
     });
     f.element.dispatchEvent(new MouseEvent("mousedown", { button: 0 }));
     f.element.dispatchEvent(new MouseEvent("mousemove"));

@@ -1,0 +1,87 @@
+name: Accessibility
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["dev-*"]
+    paths:
+      - "src/**"
+      - "packages/plugin-sdk/**"
+      - "package*.json"
+      - "vite*.ts"
+      - "scripts/a11y/**"
+      - "scripts/ui-walk*"
+      - "scripts/ui-walk/**"
+      - ".github/workflows/accessibility.yml"
+  pull_request:
+    branches: ["dev-*"]
+
+permissions: {}
+
+concurrency:
+  group: accessibility-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # axe-core on every screen, menu, dialog and state, in each look and size,
+  # and the main jobs done with the keyboard alone.
+  accessibility:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Dark, desktop and phone
+            args: --part app --looks dark --sizes 1440x900,390x844
+          - name: Light, desktop and phone
+            args: --part app --looks light --sizes 1440x900,390x844
+          - name: High contrast, desktop and phone
+            args: --part app --looks high-contrast-dark --sizes 1440x900,390x844
+          - name: 320 px wide and 200 percent zoom
+            args: --part app --looks dark --sizes 320x640,720x450
+          - name: Gallery, sign in, first run and keyboard
+            args: --part gallery,start,keyboard
+
+    env:
+      NODE_OPTIONS: "--max-old-space-size=4096"
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm run ci:install
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build the backend
+        run: npm run build:backend:core
+
+      - name: Check
+        env:
+          ARGS: ${{ matrix.args }}
+        run: |
+          read -ra args <<< "$ARGS"
+          npm run test:a11y -- "${args[@]}" --out a11y-result
+
+      - name: Keep the report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: a11y-${{ strategy.job-index }}
+          path: a11y-result
+          if-no-files-found: ignore
+          retention-days: 14

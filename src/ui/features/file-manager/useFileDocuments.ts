@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "@/app-api";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { registerTabCloseGuard } from "@/shell/tab-close-guards";
 import type { FileItem } from "./host-types";
 

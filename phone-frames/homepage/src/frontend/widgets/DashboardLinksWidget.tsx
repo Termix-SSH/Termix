@@ -99,7 +99,7 @@ function DashboardLinksWidget({
       })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, [maxItems]);
+  }, [api, maxItems]);
 
   if (loading) return <LoadingState compact label={t("common.loading")} />;
   if (links.length === 0)

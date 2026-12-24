@@ -37,8 +37,12 @@ vi.mock("@/api/private-endpoints-api", () => ({
   getBackupPrivateEndpoints: m.hosts,
   setBackupPrivateEndpoints: m.setHosts,
 }));
-vi.mock("@/auth/StepUpPrompt", () => ({ requestStepUp: m.stepUp }));
-vi.mock("@/components/surface/surface-scope", () => ({
+vi.mock("@/auth/step-up", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  requestStepUp: m.stepUp,
+}));
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => m.confirm,
 }));
 vi.mock("@/jobs", () => ({

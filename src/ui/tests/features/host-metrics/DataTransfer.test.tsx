@@ -23,7 +23,6 @@ vi.mock("@/app-api", () => ({
   useTranslation: () => ({
     t: (key: string, values: Record<string, unknown> = {}) => {
       let value =
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         key.split(".").reduce((obj: any, part) => obj?.[part], en) ?? key;
       for (const [name, replacement] of Object.entries(values))
         value = value.replaceAll(`{{${name}}}`, String(replacement));

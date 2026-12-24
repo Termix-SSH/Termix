@@ -67,6 +67,9 @@ describe("image defaults", () => {
           Env: ["PATH=/bin", "A=b=c", "EMPTY"],
           Cmd: ["nginx", "-g", "daemon off;"],
           User: "101",
+          WorkingDir: "/srv",
+          Entrypoint: ["/entry.sh"],
+          Labels: { maintainer: "me" },
         },
       },
     ]);
@@ -92,6 +95,12 @@ describe("image defaults", () => {
       ],
       command: "nginx -g 'daemon off;'",
       user: "101",
+      start: {
+        entrypoint: ["/entry.sh"],
+        workingDir: "/srv",
+        healthcheck: null,
+        labels: { maintainer: "me" },
+      },
     });
     const gone = await server!.request("GET", "/image-defaults/s1?image=gone");
     expect(gone.body.present).toBe(false);

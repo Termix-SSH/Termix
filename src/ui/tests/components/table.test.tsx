@@ -158,8 +158,20 @@ it("shows a visible line between resizable column heads", () => {
     { id: "other", header: "Other", cell: keyOf },
   ];
   render(<Table {...props} columns={two} />);
-  const handle = screen.getByRole("separator", { name: "common.resizeColumn" });
-  expect(handle.querySelector(".line-l")).not.toBeNull();
+  const handle = document.querySelector("[data-slot=column-resize]");
+  expect(handle?.querySelector(".line-s")).not.toBeNull();
+});
+
+it("changes a column width from the head's menu", async () => {
+  const two = [
+    { id: "name", header: "Name", cell: keyOf, width: 200 },
+    { id: "other", header: "Other", cell: keyOf },
+  ];
+  render(<Table {...props} columns={two} />);
+  const head = screen.getByRole("columnheader", { name: "Name" });
+  fireEvent.contextMenu(head);
+  fireEvent.click(await screen.findByText("common.columnWider"));
+  expect(document.querySelector("col")?.style.width).toBe("250px");
 });
 
 it("keeps the given order when presorted and still reports header clicks", () => {

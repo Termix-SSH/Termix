@@ -19,7 +19,6 @@ vi.mock("@/app-api", async (importOriginal) => ({
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
 vi.mock("@/components/surface/surface-scope", () => ({
-  useConfirm: () => async () => true,
   InlineView: ({
     children,
     footer,
@@ -32,6 +31,10 @@ vi.mock("@/components/surface/surface-scope", () => ({
       {footer}
     </div>
   ),
+}));
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useConfirm: () => async () => true,
 }));
 
 import { BackupView } from "@/features/import-export/BackupView";

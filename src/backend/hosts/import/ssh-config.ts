@@ -60,6 +60,11 @@ interface Block {
 const MAX_INCLUDE_DEPTH = 8;
 const MAX_LINES = 50_000;
 const MAX_IMPLIED = 500;
+/** Longer setting lines and host names are not ones ssh could use. */
+const MAX_LINE_LENGTH = 4096;
+const MAX_NAME_LENGTH = 255;
+/** Patterns with a wildcard are checked against every host. */
+const MAX_WILDCARDS = 1000;
 
 /** Splits arguments on spaces, honouring quotes. A bare "#" ends the line. */
 export function words(text: string): string[] {
@@ -93,24 +98,33 @@ export function words(text: string): string[] {
   return out;
 }
 
-function globRegex(pattern: string): RegExp {
-  const source = pattern
-    .replace(/[.+^${}()|[\]\\]/g, "\\$&")
-    .replace(/\*/g, ".*")
-    .replace(/\?/g, ".");
-  return new RegExp(`^${source}$`);
-}
+const isWildcard = (pattern: string) => /[*?]/.test(pattern);
 
-function hostMatches(patterns: string[], alias: string): boolean {
-  let matched = false;
-  for (const pattern of patterns) {
-    if (pattern.startsWith("!")) {
-      if (globRegex(pattern.slice(1)).test(alias)) return false;
-    } else if (globRegex(pattern).test(alias)) {
-      matched = true;
+/** `*` and `?` as ssh reads them, in time that a pattern can't blow up. */
+function wildcard(pattern: string, value: string): boolean {
+  if (pattern.length > MAX_NAME_LENGTH || value.length > MAX_NAME_LENGTH) {
+    return false;
+  }
+  let p = 0;
+  let v = 0;
+  let star = -1;
+  let resume = 0;
+  while (v < value.length) {
+    if (pattern[p] === "*") {
+      star = p++;
+      resume = v;
+    } else if (pattern[p] === "?" || pattern[p] === value[v]) {
+      p++;
+      v++;
+    } else if (star >= 0) {
+      p = star + 1;
+      v = ++resume;
+    } else {
+      return false;
     }
   }
-  return matched;
+  while (pattern[p] === "*") p++;
+  return p === pattern.length;
 }
 
 function baseName(path: string): string {
@@ -142,6 +156,8 @@ function readBlocks(
       const match = /^([^\s=]+)(?:\s*=\s*|\s+)(.+)$/.exec(line);
       if (!match) continue;
       const key = match[1].toLowerCase();
+      const listsNames = key === "host" || key === "include";
+      if (!listsNames && line.length > MAX_LINE_LENGTH) continue;
       const rest = match[2];
 
       if (key === "host") {
@@ -158,9 +174,9 @@ function readBlocks(
       } else if (key === "include") {
         if (!current) continue;
         for (const pattern of words(rest)) {
-          const wanted = globRegex(baseName(pattern));
+          const wanted = baseName(pattern);
           const found = files.filter(
-            (file) => !seen.has(file) && wanted.test(baseName(file.name)),
+            (file) => !seen.has(file) && wildcard(wanted, baseName(file.name)),
           );
           if (!found.length || depth >= MAX_INCLUDE_DEPTH) {
             warnings.push({ name: pattern, code: "include" });
@@ -186,19 +202,107 @@ function readBlocks(
   return blocks;
 }
 
-/** Each keyword's first value among the blocks that apply to an alias. */
-function settingsFor(blocks: Block[], alias: string): Map<string, Setting> {
-  const settings = new Map<string, Setting>();
+const KEYWORDS = new Set([
+  "hostname",
+  "user",
+  "port",
+  "identityfile",
+  "forwardagent",
+  "serveraliveinterval",
+  "serveralivecountmax",
+  "proxy",
+]);
+
+/** The blocks under one Host line, or under none. */
+interface Group {
+  /** The first value of each keyword, and where in the file it was. */
+  first: Map<string, Setting & { order: number }>;
+  wildcards: string[];
+  excluded: Set<string>;
+  excludedWildcards: string[];
+}
+
+/**
+ * Looks up each keyword's first value among the blocks that apply to an alias,
+ * without reading the whole file again for every host.
+ */
+function indexSettings(
+  blocks: Block[],
+): (alias: string) => Map<string, Setting> {
+  const everywhere: Group[] = [];
+  const byName = new Map<string, Group[]>();
+  const withWildcard: Group[] = [];
+  const groups = new Map<string[], Group>();
+  let wildcards = 0;
+  let order = 0;
+
+  const groupFor = (patterns: string[] | undefined): Group => {
+    const known = patterns ? groups.get(patterns) : everywhere[0];
+    if (known) return known;
+    const group: Group = {
+      first: new Map(),
+      wildcards: [],
+      excluded: new Set(),
+      excludedWildcards: [],
+    };
+    if (!patterns) {
+      everywhere.push(group);
+      return group;
+    }
+    groups.set(patterns, group);
+    for (const written of patterns) {
+      const negated = written.startsWith("!");
+      const pattern = negated ? written.slice(1) : written;
+      if (isWildcard(pattern)) {
+        if (++wildcards > MAX_WILDCARDS) continue;
+        (negated ? group.excludedWildcards : group.wildcards).push(pattern);
+      } else if (negated) {
+        group.excluded.add(pattern);
+      } else {
+        const named = byName.get(pattern);
+        if (!named) byName.set(pattern, [group]);
+        else if (named[named.length - 1] !== group) named.push(group);
+      }
+    }
+    if (group.wildcards.length) withWildcard.push(group);
+    return group;
+  };
+
   for (const block of blocks) {
-    if (block.patterns && !hostMatches(block.patterns, alias)) continue;
+    const group = groupFor(block.patterns);
     for (const [key, setting] of block.settings) {
       // Whichever of the two comes first is the one ssh uses.
       const name =
         key === "proxyjump" || key === "proxycommand" ? "proxy" : key;
-      if (!settings.has(name)) settings.set(name, setting);
+      order++;
+      if (KEYWORDS.has(name) && !group.first.has(name)) {
+        group.first.set(name, { ...setting, order });
+      }
     }
   }
-  return settings;
+
+  return (alias) => {
+    const applies = new Set(byName.get(alias));
+    for (const group of withWildcard) {
+      if (group.wildcards.some((pattern) => wildcard(pattern, alias))) {
+        applies.add(group);
+      }
+    }
+    const found = new Map<string, Setting & { order: number }>();
+    for (const group of [...everywhere, ...applies]) {
+      if (
+        group.excluded.has(alias) ||
+        group.excludedWildcards.some((pattern) => wildcard(pattern, alias))
+      ) {
+        continue;
+      }
+      for (const [name, setting] of group.first) {
+        const best = found.get(name);
+        if (!best || setting.order < best.order) found.set(name, setting);
+      }
+    }
+    return found;
+  };
 }
 
 function portNumber(value: unknown): number | undefined {
@@ -392,6 +496,7 @@ export function parseSshConfig(
 ): SshConfig {
   const warnings: SshConfigWarning[] = [];
   const blocks = readBlocks(content, files, warnings);
+  const settingsFor = indexSettings(blocks);
 
   const drafts: Draft[] = [];
   const proxies: (Setting | undefined)[] = [];
@@ -403,7 +508,8 @@ export function parseSshConfig(
     const onThisLine = new Map<string, number>();
     for (const alias of block.patterns ?? []) {
       if (!alias || /[*?!]/.test(alias) || byAlias.has(alias)) continue;
-      const settings = settingsFor(blocks, alias);
+      if (alias.length > MAX_NAME_LENGTH) continue;
+      const settings = settingsFor(alias);
       const hostname = settings.get("hostname")?.value;
       if (!hostname) {
         withoutHostName.add(alias);
@@ -433,7 +539,7 @@ export function parseSshConfig(
     usedAsJump.add(hop.host);
     const declared = byAlias.get(hop.host);
     if (declared !== undefined) return declared;
-    const settings = settingsFor(blocks, hop.host);
+    const settings = settingsFor(hop.host);
     const hostname = expandHostName(
       settings.get("hostname")?.value ?? hop.host,
       hop.host,

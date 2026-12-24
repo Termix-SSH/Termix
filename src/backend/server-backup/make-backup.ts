@@ -22,7 +22,7 @@ import { keyId, keysOutside, readSettingsFile } from "./keys.js";
 import { encodeRows } from "./rows.js";
 import type { BackupTable, DatabaseReader } from "./tables.js";
 
-export const MIN_PASSPHRASE = 12;
+const MIN_PASSPHRASE = 12;
 export const MAX_PASSPHRASE = 1024;
 
 /** The first entry: what this backup is, before any of it is read. */

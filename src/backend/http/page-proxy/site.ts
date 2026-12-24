@@ -70,7 +70,7 @@ const NOT_FROM_PAGE =
   /^(?:accept-charset|accept-encoding|connection|content-length|cookie2?|date|expect|forwarded|host|keep-alive|origin|referer|te|trailer|transfer-encoding|upgrade|via|(?:proxy|sec|x-forwarded|x-termix)-.*)$/;
 
 /** Why a page can't be shown. The tab has the words for each. */
-export type SiteProblem =
+type SiteProblem =
   "expired" | "unreachable" | "elsewhere" | "login" | "login-kind";
 
 const PROBLEM_TEXT: Record<SiteProblem, string> = {

@@ -145,7 +145,7 @@ export function Markdown({
           <List
             key={key}
             className={cn(
-              "flex flex-col gap-1 pl-4",
+              "flex flex-col gap-1 ps-4",
               List === "ul" ? "list-disc" : "list-decimal",
             )}
           >

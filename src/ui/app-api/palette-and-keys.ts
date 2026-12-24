@@ -15,7 +15,7 @@ export interface PaletteEntryContribution {
 }
 
 /** What a palette item's run gets. */
-export interface PaletteRunContext {
+interface PaletteRunContext {
   /** The command-target tab the user is working in, if any. */
   targetTab?: PluginTabRecord;
   shell: ShellApi;

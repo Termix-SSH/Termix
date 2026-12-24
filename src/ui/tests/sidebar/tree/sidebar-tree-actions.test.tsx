@@ -65,7 +65,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
   useTranslation: () => translation,
   useTabs: () => tabsApi,
 }));
-vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useConfirm: () => confirm,
 }));
@@ -81,11 +81,11 @@ vi.mock("@/lib/host-connection-tabs", async (importOriginal) => ({
   resolveHostTabType: (host: Host) =>
     host.name === "no-tab" ? null : "terminal",
 }));
-vi.mock("@/settings/HostPluginSections", async (importOriginal) => ({
+vi.mock("@/settings/use-plugin-host-sections", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   usePluginHostSections: () => plugins.list,
 }));
-vi.mock("@/contexts/UiPreferencesContext", async (importOriginal) => ({
+vi.mock("@/contexts/ui-preferences", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useAreaPreferences: () => prefs,
 }));
@@ -159,15 +159,29 @@ vi.mock("@/hosts/HostShareModal", () => ({
 vi.mock("@/sidebar/tree/FolderItem/FolderItem", () => ({
   FolderItem: (props: Props) => {
     rows.set(`folder:${props.folder.path ?? props.folder.name}`, props);
-    return <div data-row="folder">{props.folder.name}</div>;
+    return (
+      <div role="treeitem" tabIndex={-1} data-row="folder">
+        {props.folder.name}
+      </div>
+    );
   },
-  folderHostCount: () => 2,
 }));
+vi.mock(
+  "@/sidebar/tree/FolderItem/folder-host-count",
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    folderHostCount: () => 2,
+  }),
+);
 vi.mock("@/sidebar/tree/HostItem/HostItem", () => ({
   HostItem: (props: Props) => {
     rows.set(`host:${props.host.id}`, props);
     return (
-      <button data-row="host" onClick={() => props.onOpenTab("terminal")}>
+      <button
+        role="treeitem"
+        data-row="host"
+        onClick={() => props.onOpenTab("terminal")}
+      >
         {props.host.name}
       </button>
     );
@@ -402,9 +416,10 @@ describe("SidebarTree states", () => {
       "hosts.speedSearch",
     ) as HTMLInputElement;
     expect(document.activeElement).toBe(input);
-    expect(screen.getByRole("status").textContent).toBe("1 / 6");
+    const status = () => screen.getAllByRole("status")[0].textContent;
+    expect(status()).toBe("1 / 6");
     fireEvent.change(input, { target: { value: "h2" } });
-    expect(screen.getByRole("status").textContent).toBe("1 / 1");
+    expect(status()).toBe("1 / 1");
     fireEvent.keyDown(input, { key: "Enter" });
     expect(onOpenTab).toHaveBeenLastCalledWith(
       expect.objectContaining({ id: "2" }),
@@ -419,6 +434,7 @@ describe("SidebarTree states", () => {
     expect(onOpenTab).toHaveBeenCalledTimes(1);
     fireEvent.keyDown(nextSearch, { key: "Escape" });
     expect(screen.queryByLabelText("hosts.speedSearch")).toBeNull();
+    // Nothing matched, so the list itself gets the focus back.
     expect(document.activeElement).toBe(list);
 
     fireEvent.keyDown(list, { key: "h" });

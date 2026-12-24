@@ -25,7 +25,7 @@ import { confirmedBytes, confirmedOffset } from "./upload-ranges.js";
 import { hostKeyOf, UploadStore, type OpenUpload } from "./upload-store.js";
 
 /** Small enough for proxies that cap a body, big enough to be fast. */
-export const CHUNK_BYTES = 8 * 1024 * 1024;
+const CHUNK_BYTES = 8 * 1024 * 1024;
 const MAX_CHUNK_BYTES = 16 * 1024 * 1024;
 /** How far ahead of the confirmed offset a chunk may land. */
 const WINDOW_BYTES = 16 * CHUNK_BYTES;

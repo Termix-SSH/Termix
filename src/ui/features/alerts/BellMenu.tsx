@@ -76,7 +76,7 @@ export function BellMenu({
                 type="button"
                 onClick={() => open(item)}
                 className={cn(
-                  "flex w-full min-w-0 items-center gap-2 rounded-control text-left outline-none",
+                  "flex w-full min-w-0 items-center gap-2 rounded-control text-start outline-none",
                   kit.focusHover,
                   !item.readAt && "font-strong",
                 )}

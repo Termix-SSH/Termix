@@ -10,8 +10,6 @@ import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
 import { databaseLogger } from "../logging/logger.js";
 import {
   createCurrentUserEncryptionMigrationStore,
-  RawSqliteUserEncryptionMigrationStore,
-  type LegacyDatabaseInstance,
   type UserEncryptionMigrationStore,
 } from "./user-encryption-migration-store.js";
 
@@ -109,33 +107,6 @@ class DataCrypto {
     return records.map((record) =>
       this.decryptRecord(tableName, record, userId, userDataKey),
     );
-  }
-
-  static async migrateUserSensitiveFields(
-    userId: string,
-    userDataKey: Buffer,
-    db: LegacyDatabaseInstance,
-  ): Promise<{
-    migrated: boolean;
-    migratedTables: string[];
-    migratedFieldsCount: number;
-  }> {
-    try {
-      const store = new RawSqliteUserEncryptionMigrationStore(db);
-      return await this.migrateUserSensitiveFieldsInStore(
-        userId,
-        userDataKey,
-        store,
-      );
-    } catch (error) {
-      databaseLogger.error("User sensitive fields migration failed", error, {
-        operation: "user_sensitive_migration_failed",
-        userId,
-        error: getErrorMessage(error),
-      });
-
-      return { migrated: false, migratedTables: [], migratedFieldsCount: 0 };
-    }
   }
 
   private static async migrateUserSensitiveFieldsInStore(

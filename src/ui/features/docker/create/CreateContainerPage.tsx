@@ -11,6 +11,7 @@ import {
   TrashIcon,
 } from "@/components/icons";
 import { Input } from "@/components/input";
+import { LoadingState } from "@/components/loading-state";
 import { AdvancedBlock, SectionCard } from "@/components/section-card";
 import { Select } from "@/components/select";
 import { Switch } from "@/components/switch";
@@ -29,6 +30,7 @@ import {
   type ImageDefaults,
   type RestartPolicy,
 } from "@/types/docker-create";
+import { copyForm } from "../containers/container-details";
 import { DockerApiError, useDockerApi } from "../docker-api";
 import { emptyLogin, toLoginChoice } from "../registry/login";
 import { CheckLine, LoginFields } from "../registry/LoginFields";
@@ -76,6 +78,7 @@ export function CreateContainerPage({
   sessionId,
   runtime,
   image,
+  copyOf,
   onDone,
   onCancel,
 }: {
@@ -83,6 +86,8 @@ export function CreateContainerPage({
   runtime: "docker" | "podman";
   /** Starts with this image, like one picked in the image list. */
   image?: string;
+  /** Starts with the settings of this container. */
+  copyOf?: string;
   onDone: () => void;
   onCancel: () => void;
 }) {
@@ -98,6 +103,8 @@ export function CreateContainerPage({
   const [pasting, setPasting] = React.useState<string | null>(null);
   const [touched, setTouched] = React.useState(false);
   const [saving, setSaving] = React.useState<"start" | "create" | null>(null);
+  const [leftOut, setLeftOut] = React.useState<string[]>([]);
+  const [copying, setCopying] = React.useState(!!copyOf);
   const read = React.useRef("");
 
   const spec = toSpec(form, defaults);
@@ -172,6 +179,35 @@ export function CreateContainerPage({
   React.useEffect(() => {
     if (image) void readImage(image);
   }, [image, readImage]);
+
+  React.useEffect(() => {
+    if (!copyOf) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const details = await docker.containerDetails(sessionId, copyOf);
+        const name = details.Config?.Image ?? "";
+        const found = await docker.imageDefaults(sessionId, name);
+        if (cancelled) return;
+        const copy = copyForm(details, found);
+        // The image is known now, so leaving its field doesn't read it again
+        // and bring back a port or volume this container does without.
+        read.current = name;
+        setDefaults(found);
+        setForm(copy.form);
+        setLeftOut(copy.leftOut);
+      } catch (error) {
+        if (!cancelled) {
+          toast.error(getErrorMessage(error, t("docker.create.copyFailed")));
+        }
+      } finally {
+        if (!cancelled) setCopying(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [copyOf, docker, sessionId, t]);
 
   const pull = async () => {
     setReading("pull");
@@ -250,6 +286,8 @@ export function CreateContainerPage({
     </Button>
   );
 
+  if (copying) return <LoadingState label={t("docker.create.copying")} />;
+
   return (
     <FormPage
       // A phone's row only has room for the buttons.
@@ -295,6 +333,16 @@ export function CreateContainerPage({
         title={t("docker.create.container")}
         icon={<ContainerIcon />}
       >
+        {copyOf && (
+          <p className="text-small text-fg-dim">
+            {t("docker.create.copyHint")}
+          </p>
+        )}
+        {leftOut.length > 0 && (
+          <p role="alert" className="text-small text-warn">
+            {t("docker.create.leftOut", { flags: leftOut.join(", ") })}
+          </p>
+        )}
         <FormRow
           label={t("docker.image")}
           htmlFor={`${id}-image`}
@@ -606,6 +654,7 @@ export function CreateContainerPage({
           </p>
         ))}
         <pre
+          tabIndex={0}
           translate="no"
           className="overflow-x-auto font-mono text-small text-fg"
         >

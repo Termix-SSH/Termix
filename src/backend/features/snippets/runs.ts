@@ -4,11 +4,11 @@ import type { FeatureContext } from "../types.js";
 import { executeOnHost, type ExecOutcome } from "./execute-routes.js";
 
 export const KEEP_RUNS = 20;
-export const RUN_CONCURRENCY = 4;
+const RUN_CONCURRENCY = 4;
 export const MAX_RUN_HOSTS = 200;
 const MAX_OUTPUT = 64 * 1024;
 
-export type HostRunState = "waiting" | "running" | "ok" | "failed" | "skipped";
+type HostRunState = "waiting" | "running" | "ok" | "failed" | "skipped";
 
 export interface HostRun {
   hostId: number;

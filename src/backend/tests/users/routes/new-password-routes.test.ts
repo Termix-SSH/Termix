@@ -29,7 +29,6 @@ vi.mock("../../../logging/logger.js", () => {
   return {
     authLogger: log,
     databaseLogger: log,
-    logger: log,
     systemLogger: log,
   };
 });

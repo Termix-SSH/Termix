@@ -1,6 +1,4 @@
 import { formatDateTime } from "@/lib/format";
-import "@/i18n/parts/own-settings";
-import "@/i18n/parts/admin";
 import { SubPage } from "@/components/sub-page";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -12,7 +10,7 @@ import { DeviceDesktopIcon, SyncIcon, TrashIcon } from "@/components/icons";
 import { ListRow } from "@/components/list";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { TabStrip } from "@/components/tab-strip";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useActionSlot } from "@/hooks/use-action-slot";
 import {
@@ -24,7 +22,6 @@ import {
   type Role,
 } from "@/main-axios";
 import type { Host } from "@/types/ui-types";
-import { hasUserAdminApi } from "../../user-admin-api";
 import { Block, Muted, PlaceBody } from "../../parts";
 import { LoginHistory } from "../LoginHistory";
 import { AccessReview } from "./AccessReview";
@@ -240,9 +237,7 @@ export function UserPage({
           })),
         ]
       : []),
-    ...(hasUserAdminApi("getAccessReview")
-      ? [{ id: "access", label: t("admin.manageTabAccess") }]
-      : []),
+    { id: "access", label: t("admin.manageTabAccess") },
     ...(canManageSessions
       ? [{ id: "sessions", label: t("admin.manageTabSessions") }]
       : []),

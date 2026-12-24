@@ -27,7 +27,7 @@ import { ToolbarSelect } from "@/components/panel-layout";
 import { RowMenuButton, type RowAction } from "@/components/row-actions";
 import { SearchBox } from "@/components/search-box";
 import { StatusBadge } from "@/components/status";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { Table, type TableColumn } from "@/components/table";
 import { ViewTabs } from "@/components/view-tabs";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -132,7 +132,8 @@ export function TunnelsScreen({
   useEffect(() => {
     if (typeof hostId !== "number") return;
     logActivity("tunnel", hostId, hostName).catch(() => {});
-  }, [hostId]); // eslint-disable-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- logs once per host
+  }, [hostId]);
 
   useEffect(() => {
     if (given) setHostFilter(String(given.id));

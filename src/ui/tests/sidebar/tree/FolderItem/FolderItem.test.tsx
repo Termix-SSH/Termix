@@ -1,19 +1,12 @@
 import { fireEvent, render } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { type HostFolder } from "@/types/ui-types";
-import {
-  FolderItem,
-  folderHostCount,
-} from "@/sidebar/tree/FolderItem/FolderItem";
+import { FolderItem } from "@/sidebar/tree/FolderItem/FolderItem";
+import { folderHostCount } from "@/sidebar/tree/FolderItem/folder-host-count";
 
-vi.mock("@/lib/ServerStatusContext", async (importOriginal) => ({
+vi.mock("@/lib/server-status", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useServerStatus: () => ({ getStatus: () => "online" }),
-}));
-vi.mock("@/main-axios", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  getFolderAuthOverride: async () => ({ credentialId: null }),
-  setFolderAuthOverride: async () => ({ success: true }),
 }));
 vi.mock("@/sidebar/tree/HostItem/HostItem", () => ({
   HostItem: () => null,
@@ -66,7 +59,7 @@ it("never nests the folder actions inside a button element", () => {
 
 it("toggles the folder by click, Enter and Space", () => {
   const onToggle = renderFolder();
-  const header = document.querySelector('[role="group"][aria-expanded]')!;
+  const header = document.querySelector('[role="treeitem"][aria-expanded]')!;
   fireEvent.click(header);
   fireEvent.keyDown(header, { key: "Enter" });
   fireEvent.keyDown(header, { key: " " });
@@ -107,7 +100,7 @@ it("leaves a normal folder editable", () => {
 it("offers a personal login only on folders with shared hosts", () => {
   const shared = {
     ...folder,
-    children: [{ id: "1", name: "a", isShared: true }],
+    children: [{ id: "1", name: "a", isShared: true, enableSsh: true }],
   } as unknown as HostFolder;
   renderFolder(vi.fn(), shared);
   const titles = [...document.querySelectorAll("button")].map((b) => b.title);

@@ -6,6 +6,7 @@ import {
   createCurrentHostRepository,
 } from "../database/repositories/factory.js";
 import { isSecretManagerReference } from "../hosts/secret-references.js";
+import { keyCostError } from "../hosts/key-cost.js";
 import {
   keyWarnings,
   REUSED_ON_HOSTS,
@@ -20,7 +21,7 @@ const text = (value: unknown) => (typeof value === "string" ? value : "");
 function publicKeyOf(credential: Row): string | null {
   if (text(credential.publicKey)) return text(credential.publicKey);
   const key = text(credential.key);
-  if (!key) return null;
+  if (!key || keyCostError(key)) return null;
   const parsed = ssh2.utils.parseKey(
     key,
     text(credential.keyPassword) || undefined,

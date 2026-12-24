@@ -12,7 +12,7 @@ const ALTERNATE_SCREEN_SEQUENCE = /\x1b\[\?(47|1047|1049)([hl])/g;
 const SHELL_MARK = /(\x1b\](?:133|633|7);[^\x07\x1b]*(?:\x07|\x1b\\))/;
 const SHELL_MARK_START = /^\x1b\](?:133|633|7);/;
 
-export function updateAlternateScreenMode(
+function updateAlternateScreenMode(
   output: string,
   currentMode: boolean,
 ): { isActive: boolean; sawSequence: boolean } {

@@ -177,8 +177,6 @@ async function assertPooledUseAllowed(
   }
 }
 
-export type HostConnections = ReturnType<typeof createHostConnections>;
-
 export function createHostConnections({ owner, bag, audit }: Deps) {
   const open = new Set<() => void>();
   // Pool key -> host id, so dropPooled can find a host's keys after its

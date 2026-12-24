@@ -22,12 +22,14 @@ export function FolderEditForm({
         </label>
         <div className="flex items-center gap-2">
           <input
+            aria-label={t("homepage.color")}
             type="color"
             value={config.color || accent}
             onChange={(e) => onChange({ ...config, color: e.target.value })}
             className={`w-control h-control cursor-pointer rounded-control ${kit.lineBox}`}
           />
           <Input
+            aria-label={t("homepage.color")}
             value={config.color ?? ""}
             onChange={(e) =>
               onChange({ ...config, color: e.target.value || undefined })

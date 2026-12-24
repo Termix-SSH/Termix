@@ -24,7 +24,7 @@ import {
   type PluginSummary,
   type RegistryListing,
 } from "@/api/plugins-api";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { isAdminHoldTicket } from "@/api/user-management-api";
 import { pluginDescription, pluginName } from "@/lib/plugin-i18n";
 import { mergePlugins, uploadEntry, type PluginEntry } from "./plugin-model";

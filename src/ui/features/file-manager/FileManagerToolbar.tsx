@@ -105,9 +105,11 @@ function Breadcrumb({
   }, [currentPath]);
   return (
     <>
-      <FileDirectoryIcon className="mr-2 size-icon text-fg-dim shrink-0" />
+      <FileDirectoryIcon className="me-2 size-icon text-fg-dim shrink-0" />
+      {/* A path reads left to right. */}
       <div
         ref={scrollRef}
+        dir="ltr"
         className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scrollbar-none text-small whitespace-nowrap"
       >
         {currentPath.split("/").map((part, i, arr) => (
@@ -188,7 +190,7 @@ function PathBar({
   if (isEditing) {
     return (
       <div className={className}>
-        <FileDirectoryIcon className="mr-2 size-icon text-fg-dim shrink-0" />
+        <FileDirectoryIcon className="me-2 size-icon text-fg-dim shrink-0" />
         <Input
           aria-label={t("fileManager.path")}
           ref={inputRef}
@@ -430,7 +432,7 @@ export function FileManagerToolbar({
   );
   return (
     <>
-      <ActionRow>
+      <ActionRow className="max-sm:h-auto max-sm:min-h-action-row max-sm:flex-wrap max-sm:py-1">
         {!compact &&
           nav("fileManager.toggleSidebar", <SidebarCollapseIcon />, () => {
             if (!mobile) onToggleSidebar?.();
@@ -460,7 +462,7 @@ export function FileManagerToolbar({
               : t("fileManager.wideSearch.pressEnter")
           }
           onEnter={searchScope === "folder" ? undefined : onSearch}
-          className="min-w-control flex-1"
+          className="min-w-short-field flex-1"
         />
         {!pathOwnRow && scopeSelect}
         {protocolSwitch}

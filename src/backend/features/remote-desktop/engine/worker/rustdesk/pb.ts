@@ -187,9 +187,11 @@ export class PbMessage {
     return Buffer.from(this.bytes(field)).toString("utf8");
   }
 
+  /** Null only when the field is absent. */
   message(field: number): PbMessage | null {
     const v = this.last(field);
-    return v instanceof Uint8Array ? PbMessage.decode(v) : null;
+    if (typeof v === "bigint") throw new Error("Bad protobuf field");
+    return v ? PbMessage.decode(v) : null;
   }
 
   messages(field: number): PbMessage[] {

@@ -58,6 +58,7 @@ export default function LinkDialog({
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reads the link once per path, not on every parent render
   }, [sessionId, request.path]);
 
   const nameProblem =

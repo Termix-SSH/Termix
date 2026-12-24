@@ -1,3 +1,4 @@
+import { inlineSign } from "@/i18n/direction";
 import { saveLocalJson } from "@/lib/local-storage";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type React from "react";
@@ -95,7 +96,7 @@ export function useResizableColumns({
   useEffect(() => {
     setWidths(readStoredWidths(storageKey, columns));
     setHiddenKeys(readHiddenKeys(storageKey, columns));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- columns is a new array every render, only the storage key matters
   }, [storageKey]);
 
   const isVisible = useCallback(
@@ -149,9 +150,10 @@ export function useResizableColumns({
       setResizingKey(key);
 
       const onMove = (e: MouseEvent) => {
-        // The handle sits on the column's left edge, so dragging right
-        // narrows the column and dragging left widens it.
-        const next = clamp(startWidth - (e.clientX - startX), column);
+        // The handle sits on the column's start edge, so dragging toward the
+        // end narrows the column.
+        const moved = (e.clientX - startX) * inlineSign();
+        const next = clamp(startWidth - moved, column);
         if (next !== widthsRef.current[key]) {
           setWidths((prev) => ({ ...prev, [key]: next }));
         }
@@ -200,8 +202,31 @@ export function useResizableColumns({
     [columns, persist],
   );
 
+  const stepColumn = useCallback(
+    (key: string, event: React.KeyboardEvent) => {
+      const column = columns.find((c) => c.key === key);
+      const step = { ArrowLeft: 16, ArrowRight: -16 }[event.key];
+      if (!column || !step) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setWidths((prev) => {
+        const width = clamp(prev[key] + step * inlineSign(), column);
+        const next = { ...prev, [key]: width };
+        persist(next);
+        return next;
+      });
+    },
+    [columns, persist],
+  );
+
   const getHandleProps = useCallback(
     (key: string) => ({
+      onKeyDown: (event: React.KeyboardEvent) => stepColumn(key, event),
+      "aria-valuenow": widths[key],
+      "aria-valuemin":
+        columns.find((c) => c.key === key)?.minWidth ?? DEFAULT_MIN,
+      "aria-valuemax":
+        columns.find((c) => c.key === key)?.maxWidth ?? DEFAULT_MAX,
       onMouseDown: (event: React.MouseEvent) => startResize(key, event),
       onDoubleClick: (event: React.MouseEvent) => {
         event.preventDefault();
@@ -211,7 +236,7 @@ export function useResizableColumns({
       onClick: (event: React.MouseEvent) => event.stopPropagation(),
       "data-resizing": resizingKey === key ? "true" : undefined,
     }),
-    [startResize, resetColumn, resizingKey],
+    [startResize, resetColumn, resizingKey, stepColumn, widths, columns],
   );
 
   return {

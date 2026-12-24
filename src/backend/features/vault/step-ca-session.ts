@@ -29,7 +29,7 @@ const REMOTE_CALLBACK_WAIT_MS = 30_000;
 const REMOTE_POLL_MS = 250;
 
 /** A step-ca profile, as far as a sign-in needs it. */
-export interface StepCaProfile {
+interface StepCaProfile {
   caUrl: string;
   fingerprint: string | null;
   provisioner: string | null;

@@ -1,5 +1,3 @@
-import "@/i18n/parts/credentials";
-import "@/i18n/parts/credential-checks";
 import { credentialsChanged } from "@/lib/change-events";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -38,7 +36,7 @@ import { LoadingState } from "@/components/loading-state";
 import type { RowAction } from "@/components/row-actions";
 import { SearchBox } from "@/components/search-box";
 import { Table, type TableColumn } from "@/components/table";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { useActionSlot } from "@/hooks/use-action-slot";
 import { copyToClipboard } from "@/lib/clipboard";
 import {
@@ -55,14 +53,15 @@ import {
 } from "@/manage/manage-requests";
 import { declareActionSlot, invokeAction } from "@/shell/action-registry";
 import { ComponentSlot } from "@/shell/ActionSlot";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { mapCredentials } from "@/sidebar/HostManagerData";
 import { CredentialShareModal } from "@/credential/CredentialShareModal";
-import { useUnsavedGuard } from "@/hosts/editor/HostEditPage";
+import { useUnsavedGuard } from "@/hosts/editor/use-unsaved-guard";
 import type { Credential, Host } from "@/types/ui-types";
 import { CredentialForm } from "./CredentialForm";
 import { attentionOf } from "./credential-attention";
-import { AttentionBadges, useSecretAge } from "./CredentialState";
+import { AttentionBadges } from "./CredentialState";
+import { useSecretAge } from "@/credential/use-secret-age";
 import { TestCredentialRow } from "./TestCredentialRow";
 import { parseStamp, type CredentialHealth } from "@/types/credential-health";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -242,7 +241,11 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
   const clone = async (item: Credential) => {
     try {
       await duplicateCredential(Number(item.id), {
-        name: t("credentials.clonedCredentialName", { name: item.name }),
+        name: t("credentials.clonedCredentialName", {
+          name: item.name,
+          // Saved, so no direction marks.
+          interpolation: { escapeValue: false },
+        }),
       });
       credentialsChanged.notify();
       toast.success(t("credentials.clonedCredential", { name: item.name }));

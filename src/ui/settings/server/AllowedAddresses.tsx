@@ -10,7 +10,7 @@ import {
 import { Button } from "@/components/button";
 import { FormActions, FormRow } from "@/components/form-row";
 import { ToolbarSelect } from "@/components/panel-layout";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { Textarea } from "@/components/textarea";
 import { Muted, SettingRow } from "../parts";
 

@@ -1,4 +1,4 @@
-import { useCardSettings } from "../card-settings";
+import { useCardSettings } from "@/features/host-metrics/card-settings-context.js";
 import { Card } from "@/components/card";
 import { SearchBox } from "@/components/search-box";
 import { Select } from "@/components/select";
@@ -10,8 +10,9 @@ import {
 import { useMemo, useState } from "react";
 import { PlugIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
+import { filterPorts } from "@/features/host-metrics/cards/filter-ports.js";
 
-type Protocol = "all" | "tcp" | "udp";
+export type Protocol = "all" | "tcp" | "udp";
 
 function formatAddress(addr: string) {
   return addr === "0.0.0.0" || addr === "*" || addr === "::" ? "*" : addr;
@@ -19,24 +20,6 @@ function formatAddress(addr: string) {
 
 const processOf = (port: ListeningPort) =>
   port.process ?? (port.pid ? `PID ${port.pid}` : "-");
-
-export function filterPorts(
-  ports: ListeningPort[],
-  query: string,
-  proto: Protocol,
-): ListeningPort[] {
-  const q = query.trim().toLowerCase();
-  return ports.filter((p) => {
-    if (proto !== "all" && p.protocol.toLowerCase() !== proto) return false;
-    if (!q) return true;
-    return (
-      String(p.localPort).includes(q) ||
-      (p.process ?? "").toLowerCase().includes(q) ||
-      String(p.pid ?? "").includes(q) ||
-      p.localAddress.toLowerCase().includes(q)
-    );
-  });
-}
 
 export function PortsCard({ metrics }: { metrics: ServerMetrics | null }) {
   const { t } = useTranslation();

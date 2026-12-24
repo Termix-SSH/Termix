@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, render } from "@testing-library/react";
-import { addHook, FrameHooks, removeHook } from "@/plugin-frame/frame-hooks";
+import { FrameHooks } from "@/plugin-frame/frame-hooks";
+import { removeHook } from "@/plugin-frame/hook-registry";
+import { addHook } from "@/plugin-frame/hook-registry";
 import { resetFrameState, setFrameState } from "@/plugin-frame/frame-store";
 import { createFrameApp } from "@/plugin-frame/frame-app";
 import type { PluginManifest } from "@/app-api";

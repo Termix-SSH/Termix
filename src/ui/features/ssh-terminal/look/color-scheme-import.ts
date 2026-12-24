@@ -4,6 +4,7 @@
  * old YAML). The files are untrusted, so only hex colors and a cleaned name
  * ever come out.
  */
+import { yamlNestsTooDeep } from "@/lib/yaml-nesting";
 import type { TerminalThemeColors } from "../../../../types/ssh-terminal/terminal-settings";
 import { TERMINAL_THEMES } from "./theme-palettes";
 
@@ -186,11 +187,12 @@ function parseIterm(text: string, fileName: string): (ImportedScheme | null)[] {
 
 /** Windows Terminal's settings file allows comments and trailing commas. */
 function stripJsonExtras(text: string): string {
-  const skipped = /"(?:[^"\\\n]|\\.)*"|\/\/[^\n]*|\/\*[\s\S]*?\*\//g;
+  // A string or comment left open runs to its end, so nothing is read twice.
+  const skipped = /"(?:[^"\\\n]|\\.)*"?|\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/g;
   const noComments = text.replace(skipped, (part) =>
     part.startsWith('"') ? part : " ",
   );
-  return noComments.replace(/"(?:[^"\\\n]|\\.)*"|,(?=\s*[}\]])/g, (part) =>
+  return noComments.replace(/"(?:[^"\\\n]|\\.)*"?|,(?=\s*[}\]])/g, (part) =>
     part === "," ? "" : part,
   );
 }
@@ -237,12 +239,19 @@ async function parseAlacritty(
   fileName: string,
   format: "toml" | "yaml",
 ): Promise<(ImportedScheme | null)[]> {
+  if (format === "yaml" && yamlNestsTooDeep(text)) {
+    throw new SchemeImportError("unreadable");
+  }
   let data: unknown;
   try {
     data =
       format === "toml"
         ? (await import("smol-toml")).parse(text)
-        : (await import("yaml")).parse(text, { logLevel: "silent" });
+        : (await import("yaml")).parse(text, {
+            logLevel: "silent",
+            // A long excerpt per error, seconds of them on one long line.
+            prettyErrors: false,
+          });
   } catch {
     throw new SchemeImportError("unreadable");
   }

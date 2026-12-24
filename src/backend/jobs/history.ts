@@ -9,7 +9,7 @@ import type { OperationRunRecord } from "../database/repositories/operation-repo
 import { systemLogger } from "../logging/logger.js";
 import type { JobState, JobText } from "./types.js";
 
-export const JOB_ORIGIN = JSON.stringify({ kind: "job" });
+const JOB_ORIGIN = JSON.stringify({ kind: "job" });
 
 const RUN_STATUS: Record<"done" | "failed" | "stopped", string> = {
   done: "success",

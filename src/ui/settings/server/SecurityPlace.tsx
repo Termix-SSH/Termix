@@ -1,4 +1,3 @@
-import "@/i18n/parts/admin";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { getUserInfo } from "@/main-axios";
@@ -17,6 +16,7 @@ import { AdminWaitMinutes, WaitingChanges } from "./AdminWait";
 import { AllowedAddresses } from "./AllowedAddresses";
 import { AuditForwarding } from "./AuditForwarding";
 import { AuditLog } from "./AuditLog";
+import { KeyRotation } from "./KeyRotation";
 import { ScanPublic } from "./ScanPublic";
 import { Sessions } from "./Sessions";
 import { ServerApiKeys } from "./ServerApiKeys";
@@ -98,6 +98,7 @@ export default function SecurityPlace() {
               <AdminWaitMinutes />
               <AllowedAddresses />
               <ScanPublic />
+              <KeyRotation />
             </Advanced>
           </Block>
           <PlaceFields place="security" />

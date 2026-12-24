@@ -59,7 +59,7 @@ const NEEDS_ADMIN = new Set<AcmeFailureCode>([
   "notServed",
 ]);
 
-export interface AcmeState {
+interface AcmeState {
   lastAttemptAt: string | null;
   lastIssuedAt: string | null;
   /** What went wrong, in the words of whoever refused. */
@@ -100,7 +100,7 @@ export interface Authority {
 }
 
 /** Who asked, for the audit log. Null when Termix renews by itself. */
-export type Requester = Pick<
+type Requester = Pick<
   Parameters<typeof logAudit>[0],
   "userId" | "username" | "ipAddress" | "userAgent"
 >;

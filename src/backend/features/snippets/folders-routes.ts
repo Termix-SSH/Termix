@@ -281,7 +281,7 @@ export function registerFoldersRoutes(
    * /plugin-api/snippets/reorder:
    *   put:
    *     summary: Bulk update the order and folder of snippets
-   *     description: Accepts a "snippets" array, and the legacy "updates" key.
+   *     description: Takes the new order as a "snippets" array.
    *     tags:
    *       - Snippets
    *     requestBody:

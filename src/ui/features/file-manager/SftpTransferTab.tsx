@@ -1,3 +1,4 @@
+import { mirrored } from "@/i18n/direction";
 import { readLocalJson } from "@/lib/local-storage";
 import { lazy, Suspense, useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -133,10 +134,12 @@ export function SftpTransferTab() {
 
   const nameOf = (side: SideId): string => {
     const source = sides[side];
-    if (!source) return t(`sftpTransfer.side.${side}`);
+    if (!source) return t(`sftpTransfer.side.${mirrored(side)}`);
     if (source.kind === "local") return t("sftpTransfer.thisComputer");
     const host = hosts.find((item) => Number(item.id) === source.hostId);
-    return host ? host.name || host.ip : t(`sftpTransfer.side.${side}`);
+    return host
+      ? host.name || host.ip
+      : t(`sftpTransfer.side.${mirrored(side)}`);
   };
 
   const ask = (next: NameConflict) =>
@@ -303,7 +306,7 @@ export function SftpTransferTab() {
               : undefined,
         }}
         hidden={mobile && shown !== side}
-        edge={mobile ? "top" : side === "right" ? "left" : "none"}
+        edge={mobile ? "top" : side === "right" ? "start" : "none"}
       />
     );
   };

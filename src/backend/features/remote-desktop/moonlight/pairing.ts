@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import type { MoonlightClient } from "./client.js";
 
-export type PairState = "waiting" | "paired" | "failed" | "expired";
+type PairState = "waiting" | "paired" | "failed" | "expired";
 
 interface PairJob {
   id: string;

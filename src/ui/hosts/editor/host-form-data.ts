@@ -222,8 +222,7 @@ export function createHostEditorForm(host: Host | null) {
     agentForwarding: sshOptions.agentForwarding ?? false,
     // Null on a host that forwards from before Termix could ask.
     agentAsk: sshOptions.agentAsk ?? (sshOptions.agentForwarding ? null : true),
-    // Typed loosely so older SDK types still build.
-    ipFamily: ((sshOptions as { ipFamily?: string }).ipFamily ?? "") as
+    ipFamily: (sshOptions.ipFamily ?? "") as
       "" | "ipv4" | "ipv6" | "prefer-ipv4" | "prefer-ipv6",
     agentSocketPath: sshOptions.agentSocketPath ?? "",
     agentIdentity: sshOptions.agentIdentity ?? "",

@@ -68,7 +68,7 @@ export function BarMenuFacts({
           className="flex min-h-row items-center justify-between gap-6 px-2"
         >
           <dt className="shrink-0 text-fg-dim">{fact.label}</dt>
-          <dd className="min-w-0 truncate text-right tabular-nums">
+          <dd className="min-w-0 truncate text-end tabular-nums">
             {fact.value}
           </dd>
         </div>

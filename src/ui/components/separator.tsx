@@ -16,7 +16,7 @@ function Separator({
       decorative={decorative}
       orientation={orientation}
       className={cn(
-        "shrink-0 data-[orientation=horizontal]:w-full data-[orientation=horizontal]:line-t data-[orientation=vertical]:self-stretch data-[orientation=vertical]:line-l",
+        "shrink-0 data-[orientation=horizontal]:w-full data-[orientation=horizontal]:line-t data-[orientation=vertical]:self-stretch data-[orientation=vertical]:line-s",
         className,
       )}
       {...props}
