@@ -12,6 +12,7 @@ import { ActionRow, Pane } from "@/components/pane";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getErrorMessage } from "@/lib/error-message";
+import { formatDateTime } from "@/lib/format";
 import { CheckLine } from "../registry/LoginFields";
 import { useDockerApi } from "../docker-api";
 import type { GitChange, GitPreview, StackGit } from "../types";
@@ -185,7 +186,7 @@ export function GitView({
                       <ListRow
                         key={commit.id}
                         title={commit.subject}
-                        detail={`${commit.id.slice(0, 7)} | ${commit.author} | ${new Date(commit.date).toLocaleString()}`}
+                        detail={`${commit.id.slice(0, 7)} | ${commit.author} | ${formatDateTime(commit.date)}`}
                       />
                     ))}
                   </ListGroup>

@@ -1,6 +1,7 @@
 import React from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
+import { formatDateTime } from "@/lib/format";
 import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
@@ -133,7 +134,7 @@ export function HistoryView({
 
   const same = !!version && version.content === version.current;
   const created = history?.versions.find((item) => item.id === selected);
-  const when = created ? new Date(created.createdAt).toLocaleString() : "";
+  const when = formatDateTime(created?.createdAt);
 
   return (
     <SubPage
