@@ -53,6 +53,17 @@ function crossSiteCookie(cookie, url) {
 }
 
 /**
+ * A server's page asking to install its service worker. The worker would then
+ * fetch the framed sign in page itself, and Electron doesn't tell that from
+ * any other request, so its frame headers would stay and the page be blank.
+ * @param {Record<string, string>} headers
+ */
+function isWorkerInstall(headers) {
+  const name = headerName(headers, "Service-Worker");
+  return !!name && headers[name] === "script";
+}
+
+/**
  * @param {{
  *   state: Pick<import("./types").AppState, "backendPort">,
  *   loginCookies: Pick<import("./types").LoginCookies, "find" | "remember">,
@@ -131,7 +142,11 @@ function createRequestHeaders({
     /** @param {import("electron").Session} session */
     attach({ webRequest }) {
       webRequest.onBeforeSendHeaders((details, callback) =>
-        callback({ requestHeaders: forRequest(details) }),
+        callback(
+          isWorkerInstall(details.requestHeaders)
+            ? { cancel: true }
+            : { requestHeaders: forRequest(details) },
+        ),
       );
       webRequest.onHeadersReceived((details, callback) =>
         callback({ responseHeaders: forResponse(details) }),

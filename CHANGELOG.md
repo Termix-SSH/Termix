@@ -619,6 +619,7 @@
 - Desktop settings can be saved again after their file got damaged
 - After the password, the login page asks only for the second factors you set up, not every kind the server has
 - Two hosts with the same address and username behind different jump hosts each use their own connection. Stats and tools could reach the wrong one
+- Linking the desktop app to a server by its name no longer shows an empty sign in panel, also behind a proxy that sets its own frame rules
 
 ### Removed
 
