@@ -15,6 +15,7 @@ import { ShellControllerProvider } from "@/shell/controller/ShellControllerProvi
 import { FrameStateSync } from "@/plugin-host/frames/FrameStateSync";
 import { StepUpPromptHost } from "@/auth/StepUpPrompt";
 import { IdleSignOut } from "@/auth/IdleSignOut";
+import { useDeviceExtras } from "@/lib/device-extras";
 
 const AppLockLook = lazy(() => import("@/shell/AppLockLook"));
 const DesktopSystem = lazy(() => import("@/shell/DesktopSystem"));
@@ -33,6 +34,7 @@ export function ShellRoot({
 }) {
   useLayoutEffect(attachAccountJobs, [username]);
   useLayoutEffect(() => loadLayout(username), [username]);
+  const deviceExtras = useDeviceExtras();
   return (
     <ServerStatusProvider isAuthenticated={!!username}>
       <ShellControllerProvider username={username} onLogout={onLogout}>
@@ -45,9 +47,11 @@ export function ShellRoot({
         <StepUpPromptHost />
         <IdleSignOut onSignOut={() => onLogout({ manual: true })} />
         <BetaFeedbackAsk />
-        <Suspense fallback={null}>
-          <DeviceExtras />
-        </Suspense>
+        {deviceExtras && (
+          <Suspense fallback={null}>
+            <DeviceExtras />
+          </Suspense>
+        )}
         {isElectron() && <DesktopUpdateToasts />}
         {isElectron() && <DesktopTrayNotice />}
         {isElectron() && (

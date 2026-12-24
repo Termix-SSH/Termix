@@ -214,6 +214,8 @@ try {
     page,
     async () =>
       !!(await (await caches.open("termix-words")).match("/__termix/words")),
+    // The app sends them a little after it has started.
+    60_000,
   );
   check("the app hands the worker its words", !!words);
   const kept = await page.evaluate(async () => {

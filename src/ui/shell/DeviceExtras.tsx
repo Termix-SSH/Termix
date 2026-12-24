@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from "react";
+import { lastHostId } from "@/lib/device-extras";
 import { takeOpenLink, type OpenLink } from "@/lib/open-link";
 import { isElectron } from "@/lib/electron";
-import { readLocal, saveLocal } from "@/lib/local-storage";
 import { useWakeLock } from "@/lib/wake-lock";
 import { invokeAction, listActions } from "@/shell/action-registry";
 import { useShellController } from "./controller/shell-context";
 
-const LAST_HOST = "termix.lastHost";
-
 /**
  * What the device itself asks of the app: the screen kept on while a session
  * is open, the installed icon's shortcuts, and alerts pushed to this browser.
+ * Only loaded when one of those is in use (lib/device-extras).
  */
 export default function DeviceExtras() {
   const shell = useShellController();
@@ -21,17 +20,6 @@ export default function DeviceExtras() {
     tabs.list.some((tab) => !!tab.host || tab.type === "local-terminal"),
   );
 
-  // For the "Last host" shortcut. A quick connect has no saved host.
-  const activeHost = tabs.list.find((tab) => tab.id === tabs.activeId)?.host?.id;
-  useEffect(() => {
-    if (
-      activeHost &&
-      hosts.list.some((host) => String(host.id) === String(activeHost))
-    ) {
-      saveLocal(LAST_HOST, String(activeHost));
-    }
-  }, [activeHost, hosts.list]);
-
   const act = (link: OpenLink) => {
     if (link.open === "alerts") {
       const shows = listActions().some((action) => action.id === "alerts.show");
@@ -40,7 +28,7 @@ export default function DeviceExtras() {
       return;
     }
     if (link.open === "last-host") {
-      const last = readLocal(LAST_HOST);
+      const last = lastHostId();
       const host = hosts.list.find((entry) => String(entry.id) === last);
       if (host) tabs.connectHost(host);
       else tabs.openSingleton("hosts");

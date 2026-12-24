@@ -32,6 +32,7 @@ import {
 } from "@/main-axios";
 import { createId } from "@/lib/create-id";
 import { quickConnectHostToPayload } from "@/sidebar/quick-connect-host";
+import { rememberLastHost } from "@/lib/device-extras";
 import { railItemLabel } from "@/sidebar/rail-items";
 import { resolveHostTabType } from "@/lib/host-connection-tabs";
 import { reconnectDisconnectedTabs } from "@/shell/reconnect-tabs";
@@ -559,6 +560,7 @@ export function useTabs({
     restore?: RestoreTarget,
     options?: OpenTabOptions,
   ) {
+    if (!restore) rememberLastHost(host.id);
     if (!restore && !options?.forceNewTab) {
       const reuseByHost = getTabType(type)?.reuseByHost;
       const dataKey = JSON.stringify(options?.data ?? null);

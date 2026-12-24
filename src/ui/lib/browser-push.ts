@@ -20,11 +20,7 @@ export interface PushChoices {
 
 /** Why this browser can't get alerts, or null when it can. */
 export type PushProblem =
-  | "insecure"
-  | "iosInstall"
-  | "unsupported"
-  | "blocked"
-  | null;
+  "insecure" | "iosInstall" | "unsupported" | "blocked" | null;
 
 function installedApp(): boolean {
   return (
@@ -166,6 +162,7 @@ export async function enableBrowserAlerts(
     ...choices,
   });
   saveLocal(WANTED, "true");
+  window.dispatchEvent(new Event("termix:device"));
   return saved;
 }
 

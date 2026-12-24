@@ -12,6 +12,8 @@ export const keepScreenOn = () => readLocal(KEY) === "true";
 export function setKeepScreenOn(on: boolean): void {
   saveLocal(KEY, String(on));
   changed.emit();
+  // Loads the part that holds the lock (lib/device-extras).
+  window.dispatchEvent(new Event("termix:device"));
 }
 
 export const useKeepScreenOn = () =>

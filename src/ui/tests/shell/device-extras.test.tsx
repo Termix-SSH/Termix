@@ -25,14 +25,14 @@ import DeviceExtras from "@/shell/DeviceExtras";
 
 const HOST = { id: "5", name: "box" };
 
-function fakeShell(tabs: unknown[] = [], activeId = "") {
+function fakeShell(tabs: unknown[] = []) {
   const value = {
     pluginsSettled: true,
     hosts: { loaded: true, list: [HOST] },
     tabs: {
       ready: true,
       list: tabs,
-      activeId,
+      activeId: "",
       openSingleton: vi.fn(),
       connectHost: vi.fn(),
     },
@@ -81,8 +81,7 @@ describe("what the device asks of the app", () => {
     render(<DeviceExtras />).unmount();
     expect(value.tabs.openSingleton).toHaveBeenCalledWith("hosts");
 
-    fakeShell([{ id: "t", type: "terminal", host: HOST }], "t");
-    render(<DeviceExtras />).unmount();
+    localStorage.setItem("termix.lastHost", "5");
     value = fakeShell();
     link("last-host");
     render(<DeviceExtras />).unmount();
