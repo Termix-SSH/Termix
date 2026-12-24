@@ -31,6 +31,7 @@ import {
   createOwnSettings,
   getOwnService,
   hasOwnPermission,
+  usersWithOwnPermission,
   nameUser,
   ownDataDir,
   runAsUser,
@@ -39,6 +40,7 @@ import { createDesktopLocal } from "../plugins/ctx-desktop-local.js";
 import { pluginEvents } from "../plugins/events.js";
 import { hostStatus } from "../plugins/host-status-provider.js";
 import * as registry from "../plugins/registry.js";
+import { getAllHostSettings } from "../plugins/settings.js";
 import { createPluginSchedule } from "../plugins/schedule.js";
 import { savedSchedules } from "../schedule/saved-schedules.js";
 import { registerEntity } from "../plugins/sync-registry.js";
@@ -167,11 +169,15 @@ export function createFeatureContext(
       },
     },
 
-    settings: createOwnSettings(manifest, bag),
+    settings: {
+      ...createOwnSettings(manifest, bag),
+      getAllForHosts: (hostIds) => getAllHostSettings(manifest, hostIds),
+    },
 
     permissions: {
       has: (userId, permission) =>
         hasOwnPermission(manifest, userId, permission),
+      usersWith: (permission) => usersWithOwnPermission(manifest, permission),
     },
 
     rbac: {

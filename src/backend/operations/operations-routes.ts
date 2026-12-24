@@ -558,23 +558,12 @@ router.get("/timeline", authenticateJWT, async (req, res) => {
       limitFrom(req.query.limit),
     );
     const viewAll = await permissions.hasPermission(userId, VIEW_ALL_RUNS);
-    const access = new Map<number, boolean>();
-    const events = [];
-    for (const row of rows) {
-      if (row.hostId === null) {
-        if (viewAll) events.push(row);
-        continue;
-      }
-      if (!keySees(authReq, row.hostId)) continue;
-      let allowed = access.get(row.hostId);
-      if (allowed === undefined) {
-        allowed = (
-          await permissions.canAccessHost(userId, row.hostId, "connect")
-        ).hasAccess;
-        access.set(row.hostId, allowed);
-      }
-      if (allowed) events.push(row);
-    }
+    const access = await permissions.hostAccessChecker(userId);
+    const events = rows.filter((row) =>
+      row.hostId === null
+        ? viewAll
+        : keySees(authReq, row.hostId) && access(row.hostId).hasAccess,
+    );
     res.json({
       events: events.map((event) => ({
         ...event,

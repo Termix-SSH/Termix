@@ -147,18 +147,13 @@ describe("personal dashboard layout templates", () => {
     ).toBe(200);
     await create();
   });
-  it("lists only connect-accessible hosts and never returns credentials", async () => {
-    const hosts = [testHost(7), testHost(8)];
+  it("lists the user's hosts and never returns credentials", async () => {
+    const hosts = [testHost(7)];
     hosts[0].summary.folder = "Production" as never;
     server = await startServer({
-      hosts: [7, 8],
+      hosts: [7],
       mock: { hosts: hosts.map((h) => h.summary) },
     });
-    const access = server.mock.ctx.hosts.checkAccess;
-    server.mock.ctx.hosts.checkAccess = async (id, level) =>
-      id === 8
-        ? { hasAccess: false, isOwner: false, isShared: false }
-        : access(id, level);
     expect((await server.request("GET", `${base}/hosts`)).body).toEqual({
       hosts: [{ id: 7, name: "host-7", folder: "Production" }],
     });

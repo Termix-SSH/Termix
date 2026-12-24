@@ -162,15 +162,13 @@ export function registerLayoutTemplateRoutes(
   router.get(
     "/host-metrics/layout-templates/hosts",
     route("templates_hosts", async () => {
-      const hosts: LayoutTemplateHost[] = [];
-      for (const host of await ctx.hosts.list()) {
-        if ((await ctx.hosts.checkAccess(host.id, "connect")).hasAccess)
-          hosts.push({
-            id: host.id,
-            name: host.name ?? host.ip,
-            folder: host.folder,
-          });
-      }
+      const hosts: LayoutTemplateHost[] = (await ctx.hosts.list()).map(
+        (host) => ({
+          id: host.id,
+          name: host.name ?? host.ip,
+          folder: host.folder,
+        }),
+      );
       return { hosts };
     }),
   );

@@ -274,6 +274,19 @@ export class RoleRepository {
       .where(eq(userRoles.userId, userId));
   }
 
+  async listAllUserRolePermissions(): Promise<
+    Array<UserRolePermissionRecord & { userId: string }>
+  > {
+    return this.context.drizzle
+      .select({
+        userId: userRoles.userId,
+        roleName: roles.name,
+        permissions: roles.permissions,
+      })
+      .from(userRoles)
+      .innerJoin(roles, eq(userRoles.roleId, roles.id));
+  }
+
   async userHasAnyRoleName(
     userId: string,
     roleNames: string[],

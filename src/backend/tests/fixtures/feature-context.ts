@@ -38,6 +38,18 @@ export async function featureContextOf(
     ...ctx,
     id: ctx.pluginId,
     db: await featureDbOf(ctx.pluginId, ctx.db),
+    // Tests change these after activation, so each call reads them again.
+    settings: Object.assign(ctx.settings, {
+      getAllForHosts: async (ids: number[]) =>
+        new Map(
+          await Promise.all(
+            ids.map(
+              async (id) =>
+                [id, await ctx.settings.getAll("host", id)] as const,
+            ),
+          ),
+        ),
+    }),
     schedule: {
       ...ctx.schedule,
       saved: (name: string, options: SavedScheduleOptions) => {

@@ -132,12 +132,12 @@ export function registerSummary(router: Router, ctx: FeatureContext): void {
       const hosts = (await ctx.hosts.list()).filter(
         (host) => !Number.isInteger(only) || only <= 0 || host.id === only,
       );
-      const enabled: number[] = [];
-      for (const host of hosts) {
-        if ((await readDockerHostSettings(ctx, host.id)).enabled) {
-          enabled.push(host.id);
-        }
-      }
+      const settings = await ctx.settings.getAllForHosts(
+        hosts.map((host) => host.id),
+      );
+      const enabled = [...settings]
+        .filter(([, values]) => values.enableDocker === true)
+        .map(([id]) => id);
       const now = Date.now();
       const results = await mapLimit(
         enabled,

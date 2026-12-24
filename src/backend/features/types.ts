@@ -159,13 +159,20 @@ export interface FeatureContext {
       options?: PluginWebSocketOptions,
     ): void;
   };
-  readonly settings: Omit<PluginSettings, "readCore">;
+  readonly settings: Omit<PluginSettings, "readCore"> & {
+    /** getAll("host", id) for many hosts in one query. */
+    getAllForHosts(
+      hostIds: number[],
+    ): Promise<Map<number, Record<string, unknown>>>;
+  };
   readonly permissions: {
     /** A short name is this feature's own permission. */
     has(
       userId: string | null | undefined,
       permission: string,
     ): Promise<boolean>;
+    /** The same check for every account, in two queries. */
+    usersWith(permission: string): Promise<Set<string>>;
   };
   /** The same check for the acting user, and as a route guard. */
   readonly rbac: {

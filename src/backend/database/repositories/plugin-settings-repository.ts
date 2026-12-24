@@ -87,6 +87,7 @@ export class PluginSettingsRepository {
   async getAllForScopeIds(
     scope: PluginSettingsScope,
     scopeIds: string[],
+    pluginId?: string,
   ): Promise<PluginSettingsRecord[]> {
     if (scopeIds.length === 0) return [];
 
@@ -97,6 +98,7 @@ export class PluginSettingsRepository {
         and(
           eq(pluginSettings.scope, scope),
           inArray(pluginSettings.scopeId, scopeIds),
+          pluginId ? eq(pluginSettings.pluginId, pluginId) : undefined,
         ),
       );
   }

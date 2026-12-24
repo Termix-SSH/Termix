@@ -374,6 +374,8 @@ export async function startFeature(
     permissions: {
       has: async (userId, permission) =>
         !!userId && permissions.has(permission),
+      usersWith: async (permission) =>
+        new Set(permissions.has(permission) ? (options.users ?? []) : []),
     },
     kv: {
       get: async (key) => kv.get(key) ?? null,

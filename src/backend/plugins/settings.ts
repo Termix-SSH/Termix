@@ -21,7 +21,7 @@ import {
   validateSettingValue,
 } from "@termix-ssh/plugin-sdk/settings";
 import {
-  createCurrentHostRepository,
+  createCurrentHostResolutionRepository,
   createCurrentPluginSettingsRepository,
 } from "../database/repositories/factory.js";
 import type { PluginSettingsScope } from "../database/repositories/plugin-settings-repository.js";
@@ -339,16 +339,18 @@ export async function listHostValues(
     "host",
     key,
   );
-  const hosts = createCurrentHostRepository();
+  const owners = await createCurrentHostResolutionRepository().listHostOwners(
+    rows.map((row) => Number(row.scopeId)).filter(Number.isInteger),
+  );
   const result: Array<{ hostId: number; userId: string; value: unknown }> = [];
   for (const row of rows) {
     const hostId = Number(row.scopeId);
     if (!Number.isInteger(hostId) || row.value === null) continue;
-    const host = await hosts.findById(hostId);
-    if (!host?.userId) continue;
+    const userId = owners.get(hostId);
+    if (!userId) continue;
     const value = decode(row.value);
     if (value === undefined) continue;
-    result.push({ hostId, userId: host.userId as string, value });
+    result.push({ hostId, userId, value });
   }
   return result;
 }
@@ -393,6 +395,41 @@ export async function getAllSettings(
     );
   }
   return values;
+}
+
+/** getAllSettings for many hosts in one query. Every host has an entry. */
+export async function getAllHostSettings(
+  manifest: PluginManifest,
+  hostIds: number[],
+): Promise<Map<number, Record<string, unknown>>> {
+  const fields = declaredFields(manifest, "host");
+  const rows =
+    fields.length > 0
+      ? await createCurrentPluginSettingsRepository().getAllForScopeIds(
+          "host",
+          hostIds.map(String),
+          manifest.id,
+        )
+      : [];
+  const byHost = new Map<string, Map<string, (typeof rows)[number]>>();
+  for (const row of rows) {
+    const stored = byHost.get(row.scopeId ?? "") ?? new Map();
+    byHost.set(row.scopeId ?? "", stored.set(row.key, row));
+  }
+
+  const result = new Map<number, Record<string, unknown>>();
+  for (const hostId of hostIds) {
+    const stored = byHost.get(String(hostId));
+    const values: Record<string, unknown> = {};
+    for (const field of fields) {
+      const row = stored?.get(field.key);
+      values[field.key] = row
+        ? await resolveFieldValue(field, row)
+        : field.default;
+    }
+    result.set(hostId, values);
+  }
+  return result;
 }
 
 /** Shared by getAllSettings and the host-list projection. */

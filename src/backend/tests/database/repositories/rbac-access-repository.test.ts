@@ -292,6 +292,26 @@ describe("RbacAccessRepository", () => {
     expect(writeCount).toBe(1);
   });
 
+  it("uses the highest level when a user has their own grant and a role grant", async () => {
+    const repo = await createRepository();
+    await adapter!.exec(
+      "UPDATE host_access SET permission_level = 'connect' WHERE id = 1; UPDATE host_access SET permission_level = 'manage' WHERE id = 2;",
+    );
+    const at = "2026-06-26T12:00:00.000Z";
+    expect(
+      await repo.findActiveHostAccess(42, "user-1", [7], at),
+    ).toMatchObject({ id: 2, permissionLevel: "manage" });
+    // The role grant is over, so the user's own one counts again.
+    expect(
+      await repo.findActiveHostAccess(
+        42,
+        "user-1",
+        [7],
+        "2026-06-28T00:00:00.000Z",
+      ),
+    ).toMatchObject({ id: 1, permissionLevel: "connect" });
+  });
+
   it("deletes host access for a host and only saves when rows changed", async () => {
     let writeCount = 0;
     const repo = await createRepository(() => {

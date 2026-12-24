@@ -67,6 +67,30 @@ type UpsertHostAccessInput = RbacAccessTarget & {
 
 type RawAccessListItem = Omit<RbacAccessListItem, "targetType">;
 
+const LEVEL_RANK: Record<string, number> = {
+  connect: 1,
+  view: 2,
+  edit: 3,
+  manage: 4,
+};
+
+/**
+ * A user can reach a host through their own grant and through roles. The
+ * higher level counts, then the one that lasts longer.
+ */
+export function strongerGrant<
+  T extends { permissionLevel: string; expiresAt: string | null },
+>(current: T, candidate: T): T {
+  const currentRank = LEVEL_RANK[current.permissionLevel] ?? 0;
+  const candidateRank = LEVEL_RANK[candidate.permissionLevel] ?? 0;
+  if (candidateRank !== currentRank) {
+    return candidateRank > currentRank ? candidate : current;
+  }
+  if (current.expiresAt === null) return current;
+  if (candidate.expiresAt === null) return candidate;
+  return candidate.expiresAt > current.expiresAt ? candidate : current;
+}
+
 function toAccessListItem(access: RawAccessListItem): RbacAccessListItem {
   return {
     ...access,
@@ -310,10 +334,9 @@ export class RbacAccessRepository {
           this.userOrRoleHostAccessFilter(userId, roleIds),
           or(isNull(hostAccess.expiresAt), gte(hostAccess.expiresAt, now)),
         ),
-      )
-      .limit(1);
+      );
 
-    return rows[0] ?? null;
+    return rows.length > 0 ? rows.reduce(strongerGrant) : null;
   }
 
   async touchHostAccess(

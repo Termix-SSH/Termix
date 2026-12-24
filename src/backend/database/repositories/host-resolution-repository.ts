@@ -1,6 +1,7 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { hosts, sshCredentials } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
+import { strongerGrant } from "./rbac-access-repository.js";
 import { DataCrypto } from "../../crypto/data-crypto.js";
 
 export type HostResolutionHostRecord = typeof hosts.$inferSelect;
@@ -24,27 +25,6 @@ interface HostListAccessEntry {
   hostId: number;
   permissionLevel: string;
   expiresAt: string | null;
-}
-
-const HOST_PERMISSION_RANK: Record<string, number> = {
-  connect: 1,
-  view: 2,
-  edit: 3,
-  manage: 4,
-};
-
-function preferHostAccess(
-  current: HostListAccessEntry,
-  candidate: HostListAccessEntry,
-): HostListAccessEntry {
-  const currentRank = HOST_PERMISSION_RANK[current.permissionLevel] ?? 0;
-  const candidateRank = HOST_PERMISSION_RANK[candidate.permissionLevel] ?? 0;
-  if (candidateRank !== currentRank) {
-    return candidateRank > currentRank ? candidate : current;
-  }
-  if (current.expiresAt === null) return current;
-  if (candidate.expiresAt === null) return candidate;
-  return candidate.expiresAt > current.expiresAt ? candidate : current;
 }
 
 type HostListRow = HostResolutionHostRecord & {
@@ -194,7 +174,7 @@ export class HostResolutionRepository {
       const current = accessByHostId.get(access.hostId);
       accessByHostId.set(
         access.hostId,
-        current ? preferHostAccess(current, access) : access,
+        current ? strongerGrant(current, access) : access,
       );
     }
     const sharedHostIds = Array.from(accessByHostId.keys());
@@ -286,6 +266,16 @@ export class HostResolutionRepository {
       .limit(1);
 
     return rows[0]?.ownerId ?? null;
+  }
+
+  /** Who owns each of these hosts, for lists. */
+  async listHostOwners(hostIds: number[]): Promise<Map<number, string>> {
+    if (hostIds.length === 0) return new Map();
+    const rows = await this.context.drizzle
+      .select({ id: hosts.id, userId: hosts.userId })
+      .from(hosts)
+      .where(inArray(hosts.id, hostIds));
+    return new Map(rows.map((row) => [row.id, row.userId]));
   }
 
   /**
