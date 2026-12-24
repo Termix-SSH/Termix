@@ -340,7 +340,11 @@ export function registerSmartFolderRoutes(
       };
       const name =
         typeof os === "string" ? os.trim().slice(0, MAX_OS_NAME) : "";
-      if (!Number.isInteger(hostId) || hostId <= 0 || (used !== true && !name)) {
+      if (
+        !Number.isInteger(hostId) ||
+        hostId <= 0 ||
+        (used !== true && !name)
+      ) {
         return res.status(400).json({ error: "Nothing to record" });
       }
       try {

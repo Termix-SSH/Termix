@@ -1,8 +1,4 @@
-import React, {
-  useState,
-  useCallback,
-  type ReactNode,
-} from "react";
+import React, { useState, useCallback, type ReactNode } from "react";
 import { CommandHistoryContext } from "@/features/ssh-terminal/terminal/command-history/use-command-history";
 
 export function CommandHistoryProvider({ children }: { children: ReactNode }) {

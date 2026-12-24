@@ -675,7 +675,7 @@ export async function startFramedPlugin(
   };
 
   /** Keeps the frame up while a call runs, and notes a user's ask. */
-  const holding = async <T,>(
+  const holding = async <T>(
     kind: string | undefined,
     work: (userAsked: boolean) => Promise<T>,
     options?: { passive?: boolean },

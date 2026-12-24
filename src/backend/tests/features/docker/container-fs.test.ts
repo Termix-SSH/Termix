@@ -170,7 +170,9 @@ describe("container files", () => {
     expect(copy).toContain("create --pull never");
     expect(copy).toContain("pgdata:/termix-volume:ro,nocopy");
     expect(copy).toContain("rm -f -v");
-    expect(commands.every((c) => !/nocopy['"]? /.test(c) || c.includes("ro,"))).toBe(true);
+    expect(
+      commands.every((c) => !/nocopy['"]? /.test(c) || c.includes("ro,")),
+    ).toBe(true);
   });
 
   it("downloads a file and reports one that is gone", async () => {
