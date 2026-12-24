@@ -64,6 +64,7 @@ vi.mock("../../hosts/protocol-auth/protocol-auth.js", () => ({
   listProtocolLogins: async () => [
     { protocol: "vnc", password: "s3cret-value-1" },
   ],
+  listProtocolLoginsForHosts: async () => new Map(),
   toPortableLogins: () => [],
 }));
 vi.mock("../../plugins/user-data.js", () => ({

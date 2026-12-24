@@ -36,7 +36,6 @@ export type StatusHistoryRepository = ReturnType<
 
 export function createStatusHistoryRepository(db: FeatureDatabase) {
   const table = db.define<ChangeRow>(statusChanges);
-  const persist = () => db.persist({ lazy: true });
 
   async function latest(hostId: number) {
     const rows = await db
@@ -85,7 +84,6 @@ export function createStatusHistoryRepository(db: FeatureDatabase) {
         state,
         ...(down === undefined ? {} : { downShare: down }),
       });
-      await persist();
       return id;
     },
 
@@ -95,7 +93,6 @@ export function createStatusHistoryRepository(db: FeatureDatabase) {
         .update(table)
         .set({ downShare: down })
         .where(eq(table.id, id));
-      await persist();
     },
   };
 
@@ -176,7 +173,6 @@ export function createStatusHistoryRepository(db: FeatureDatabase) {
           .delete(table)
           .where(inArray(table.id, old.slice(i, i + 500)));
       }
-      if (old.length) await persist();
     },
   };
 }

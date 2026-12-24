@@ -24,7 +24,6 @@ export interface OpksshDeps {
   /** Spawns without a shell; nothing secret goes in args. */
   run(file: string, args: string[]): Promise<PluginProcessHandle>;
   ensureBinary(spec: PluginBinarySpec): Promise<string>;
-  persist(options?: { lazy?: boolean }): Promise<void>;
   /** The drizzle handle for the tokens table. */
   client(): ReturnType<FeatureDatabase["client"]>;
 }

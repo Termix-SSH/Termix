@@ -27,7 +27,6 @@ function login(overrides: Partial<HostProtocolLogin> = {}): HostProtocolLogin {
 
 describe("HostProtocolAuthRepository", () => {
   let adapter: TestSqliteDatabase | null = null;
-  let writes = 0;
 
   afterEach(async () => {
     await adapter?.close();
@@ -48,10 +47,7 @@ describe("HostProtocolAuthRepository", () => {
         (43, 'owner-1', 'stage', '10.0.0.43', 22, 'root', 'password'),
         (44, 'owner-2', 'other', '10.0.0.44', 22, 'root', 'password');
     `);
-    writes = 0;
-    return new HostProtocolAuthRepository(context, () => {
-      writes++;
-    });
+    return new HostProtocolAuthRepository(context);
   }
 
   it("round-trips a login with its secrets encrypted at rest", async () => {
@@ -71,7 +67,6 @@ describe("HostProtocolAuthRepository", () => {
     expect(row!.password).not.toContain("spice-pass");
     expect(row!.secretFields).not.toContain("t-secret");
     expect(await repository.find(42, "spice", ownerKey)).toEqual(login());
-    expect(writes).toBe(1);
   });
 
   it("updates in place, one row per host and protocol", async () => {

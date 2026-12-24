@@ -11,7 +11,6 @@ import type {
 } from "../../plugins/sdk/backend.js";
 import { actingUser } from "../../plugins/actor.js";
 import type { AuditCall } from "../../plugins/audit-calls.js";
-import { DatabaseSaveTrigger } from "../../database/database-save-trigger.js";
 import { PermissionManager } from "../../rbac/permission-manager.js";
 import type { GraphHost } from "./host-import.js";
 
@@ -47,7 +46,7 @@ export function createHostTransfer({ audit }: { audit: AuditCall }) {
       const userId = actingUser("ctx.hosts");
       await requirePermissions(userId, ["hosts.create", "hosts.edit"]);
 
-      const result = await DatabaseSaveTrigger.batched(() => run(userId))();
+      const result = await run(userId);
       await audit(
         action,
         `${result.success} created, ${result.updated} updated, ${result.skipped} skipped, ${result.failed} failed`,

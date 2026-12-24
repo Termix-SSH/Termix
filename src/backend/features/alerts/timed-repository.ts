@@ -103,7 +103,6 @@ export function createTimedRepository(db: FeatureDatabase) {
           .insert(held)
           .values({ userId, itemId, channelId, kind, createdAt });
       }
-      await db.persist();
     },
 
     async listHeld(kind: HeldKind): Promise<HeldRow[]> {
@@ -119,7 +118,6 @@ export function createTimedRepository(db: FeatureDatabase) {
       if (!ids.length) return;
       const drizzle = db.client();
       await drizzle.delete(held).where(inArray(held.id, ids));
-      await db.persist();
     },
 
     /** Every channel that sends a summary, whoever owns it. */
@@ -141,7 +139,6 @@ export function createTimedRepository(db: FeatureDatabase) {
         .update(channels)
         .set({ lastSummaryAt: at })
         .where(eq(channels.id, channelId));
-      await db.persist();
     },
 
     async addFollowup(
@@ -160,7 +157,6 @@ export function createTimedRepository(db: FeatureDatabase) {
         remaining: followup.remaining,
         nextAt: new Date(nextAt).toISOString(),
       });
-      await db.persist();
     },
 
     async dueFollowups(now: number): Promise<FollowupRow[]> {
@@ -186,13 +182,11 @@ export function createTimedRepository(db: FeatureDatabase) {
           nextAt: new Date(followup.nextAt).toISOString(),
         })
         .where(eq(followups.id, id));
-      await db.persist();
     },
 
     async dropFollowup(id: number): Promise<void> {
       const drizzle = db.client();
       await drizzle.delete(followups).where(eq(followups.id, id));
-      await db.persist();
     },
 
     async listMaintenance(): Promise<MaintenanceRow[]> {
@@ -216,7 +210,6 @@ export function createTimedRepository(db: FeatureDatabase) {
         ...values,
         createdAt: new Date().toISOString(),
       });
-      await db.persist();
       return id;
     },
 
@@ -226,13 +219,11 @@ export function createTimedRepository(db: FeatureDatabase) {
         .update(maintenance)
         .set({ endsAt })
         .where(eq(maintenance.id, id));
-      await db.persist();
     },
 
     async deleteMaintenance(id: number): Promise<void> {
       const drizzle = db.client();
       await drizzle.delete(maintenance).where(eq(maintenance.id, id));
-      await db.persist();
     },
 
     /** Windows that ran once and ended before `before`. */
@@ -241,7 +232,6 @@ export function createTimedRepository(db: FeatureDatabase) {
       await drizzle
         .delete(maintenance)
         .where(and(lt(maintenance.endsAt, before), isNull(maintenance.days)));
-      await db.persist({ lazy: true });
     },
   };
 }

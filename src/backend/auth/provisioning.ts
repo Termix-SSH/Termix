@@ -18,7 +18,6 @@ import { nanoid } from "nanoid";
 import { authLogger } from "../logging/logger.js";
 import { logAudit } from "../audit/audit-logger.js";
 import { AuthManager } from "./auth-manager.js";
-import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
 import { PermissionManager } from "../rbac/permission-manager.js";
 import { afterAdminStatusChange } from "./admin-status.js";
 import {
@@ -285,7 +284,6 @@ export async function provisionManagedAccount(input: {
     await users.delete(id);
     throw error;
   }
-  await DatabaseSaveTrigger.forceSave("managed_user_create").catch(() => {});
   return user;
 }
 
@@ -365,15 +363,6 @@ async function createUser(
     subject: identity.subject,
     email: identity.email,
   });
-
-  try {
-    await DatabaseSaveTrigger.forceSave("external_user_create");
-  } catch (saveError) {
-    authLogger.error("Failed to persist a provisioned user", saveError, {
-      operation: "external_user_create_save_failed",
-      userId: id,
-    });
-  }
 
   return created.user;
 }

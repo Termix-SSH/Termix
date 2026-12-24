@@ -94,10 +94,7 @@ export function matchesUserStatus(
 }
 
 export class UserRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async listAll(): Promise<UserRecord[]> {
     return this.context.drizzle.select(userColumns).from(users);
@@ -191,7 +188,6 @@ export class UserRepository {
 
   async create(user: NewUserRecord): Promise<UserRecord> {
     const rows = await insertReturning(this.context, users, user);
-    await this.afterWrite();
     return (
       (await this.findById(rows[0].id)) ?? { ...rows[0], isExternal: false }
     );
@@ -207,7 +203,6 @@ export class UserRepository {
       .update(users)
       .set({ passwordHash: to })
       .where(and(eq(users.id, id), eq(users.passwordHash, from)));
-    await this.afterWrite();
   }
 
   async createFirstLocalUser(
@@ -217,8 +212,6 @@ export class UserRepository {
       ...user,
       isAdmin: isFirstUser,
     }));
-
-    await this.afterWrite();
     return { ...result, user: { ...result.user, isExternal: false } };
   }
 
@@ -229,8 +222,6 @@ export class UserRepository {
       ...user,
       isAdmin: isFirstUser || Boolean(user.isAdmin),
     }));
-
-    await this.afterWrite();
     return { ...result, user: { ...result.user, isExternal: true } };
   }
 
@@ -295,8 +286,6 @@ export class UserRepository {
       update,
       eq(users.id, id),
     );
-
-    await this.afterWrite();
     return rows[0] ? this.findById(rows[0].id) : null;
   }
 
@@ -316,8 +305,6 @@ export class UserRepository {
     const result = await this.context.drizzle
       .delete(users)
       .where(eq(users.id, id));
-
-    await this.afterWrite();
     return rowsAffected(result) > 0;
   }
 
@@ -336,9 +323,5 @@ export class UserRepository {
       .from(users);
 
     return rows.length;
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

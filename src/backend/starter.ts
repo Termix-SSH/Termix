@@ -3,7 +3,6 @@ import { promises as fs, readFileSync } from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { AutoSSLSetup } from "./tls/self-signed.js";
-import { DatabaseSaveTrigger } from "./database/database-save-trigger.js";
 import { SystemCrypto } from "./crypto/system-crypto.js";
 import {
   systemLogger,
@@ -35,7 +34,6 @@ let databaseOpen = false;
 let httpServerLoaded = false;
 /** From here on one broken request must not take the server down. */
 let serving = false;
-let persistOnShutdown = false;
 
 const gracefulShutdown = createShutdown(
   () => [
@@ -66,25 +64,9 @@ const gracefulShutdown = createShutdown(
       },
     },
     {
-      // Only SQLite has anything to flush. On a client-server engine the
-      // writes committed as they happened.
       name: "database",
       run: async () => {
         if (!databaseOpen) return;
-        if (persistOnShutdown) {
-          try {
-            await DatabaseSaveTrigger.forceSave("shutdown_explicit_save");
-            systemLogger.info("Database saved to disk before exit", {
-              operation: "shutdown_db_saved",
-            });
-          } catch (error) {
-            systemLogger.error(
-              "Failed to save database during shutdown",
-              error,
-              { operation: "shutdown_db_save_failed" },
-            );
-          }
-        }
         const { closeDatabase } = await import("./database/db/index.js");
         closeDatabase();
         const { releaseInstanceLock } =
@@ -309,8 +291,7 @@ for (const event of ["uncaughtException", "unhandledRejection"] as const) {
     await systemCrypto.getDatabaseKey();
     await systemCrypto.getEncryptionKey();
 
-    const { needsExplicitPersist, resolveDatabaseDialect } =
-      await import("./database/db/dialect.js");
+    const { resolveDatabaseDialect } = await import("./database/db/dialect.js");
     const databaseDialect = resolveDatabaseDialect();
 
     await AutoSSLSetup.initialize();
@@ -323,16 +304,13 @@ for (const event of ["uncaughtException", "unhandledRejection"] as const) {
     const dbModule = await import("./database/db/index.js");
     await dbModule.initializeDatabase();
     databaseOpen = true;
-    persistOnShutdown = needsExplicitPersist(databaseDialect);
     // Naming the engine makes a misconfiguration obvious: without it, a bad
     // DATABASE_DIALECT silently falls back to SQLite and looks like data loss.
     systemLogger.success(`Database initialized (${databaseDialect})`, {
       operation: "backend_init_db",
       dialect: databaseDialect,
       // Host only, never the credentials the URL also carries.
-      ...(needsExplicitPersist(databaseDialect)
-        ? {}
-        : { host: describeDatabaseHost() }),
+      ...(databaseDialect === "sqlite" ? {} : { host: describeDatabaseHost() }),
     });
 
     if (trustedProxyAuth.enabled) {

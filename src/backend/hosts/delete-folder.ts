@@ -5,7 +5,6 @@ import {
   createCurrentSshCredentialUsageRepository,
   createCurrentTrashRepository,
 } from "../database/repositories/factory.js";
-import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
 import { sshLogger } from "../logging/logger.js";
 import { recentActivity } from "../plugins/activity-provider.js";
 import { pluginEvents, TOPICS } from "../plugins/events.js";
@@ -89,5 +88,4 @@ export async function deleteFolderRow(
       await createCurrentTrashRepository().remove([trashId]);
     throw error;
   }
-  await DatabaseSaveTrigger.triggerSave("folder_delete");
 }

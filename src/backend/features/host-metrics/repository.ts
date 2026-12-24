@@ -106,11 +106,9 @@ const SAMPLE_GAP_MS = 55_000;
 /** Old health results dropped at a time, under every query size limit. */
 const PRUNE_ROWS = 500;
 const PRUNE_GAP_MS = 10 * 60_000;
-const HISTORY_PERSIST_GAP_MS = 5 * 60_000;
 
 export function createHostMetricsRepository(db: FeatureDatabase) {
   const sampleTimes = new Map<number, { written: number; pruned: number }>();
-  let lastHistoryPersist = 0;
   const preferences = db.define<LayoutRow>(hostMetricsPreferences);
   const checks = db.define<ChecksRow>(hostHealthChecks);
   const health = db.define<HealthRow>(hostHealthHistory);
@@ -165,7 +163,6 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
         updatedAt: now,
       });
     }
-    await db.persist();
   }
 
   async function readChecks(where?: SQL): Promise<HealthChecksRow[]> {
@@ -258,7 +255,6 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
           .insert(history)
           .values(fresh.slice(i, i + 200).map((row) => ({ ...row, hostId })));
       }
-      if (fresh.length) await db.persist({ lazy: true });
       return fresh.length;
     },
 
@@ -286,7 +282,6 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
             fresh.slice(i, i + 200).map((row) => ({ ...row, userId, hostId })),
           );
       }
-      if (fresh.length) await db.persist({ lazy: true });
       return fresh.length;
     },
 
@@ -334,7 +329,6 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
             .where(eq(templates.userId, userId));
           if (total.value >= MAX_TEMPLATES) return null;
           const id = await insertId(db, templates, { userId, ...values });
-          await db.persist();
           return { id, ...values };
         });
       templateCreates.set(userId, pending);
@@ -351,7 +345,6 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
       await drizzle
         .delete(templates)
         .where(and(eq(templates.userId, userId), eq(templates.id, id)));
-      await db.persist();
     },
 
     /** One user's saved sets of checks, for the dashboard summary. */
@@ -389,7 +382,6 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
           ),
         );
       }
-      await db.persist({ lazy: true });
     },
 
     async listHealth(
@@ -441,10 +433,6 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
               lt(history.ts, sqlTimestamp(cutoff)),
             ),
           );
-      }
-      if (nowMs - lastHistoryPersist >= HISTORY_PERSIST_GAP_MS) {
-        lastHistoryPersist = nowMs;
-        await db.persist({ lazy: true });
       }
     },
 

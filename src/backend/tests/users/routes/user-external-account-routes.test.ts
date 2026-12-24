@@ -60,9 +60,6 @@ vi.mock("../../../users/delete-user-data.js", () => ({
     h.users.delete(userId);
   },
 }));
-vi.mock("../../../database/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: { forceSave: vi.fn(async () => {}) },
-}));
 vi.mock("../../../auth/auth-manager.js", () => ({ AuthManager: {} }));
 vi.mock("../../../logging/logger.js", () => {
   const log = {

@@ -132,7 +132,6 @@ export function createRepository(ctx: Pick<FeatureContext, "db">) {
 
   const update = async (id: number, values: Partial<RecordingRow>) => {
     await db.client().update(table).set(values).where(eq(table.id, id));
-    await db.persist();
   };
 
   const matching = (filters: RecordingFilters): SQL | undefined => {
@@ -183,7 +182,6 @@ export function createRepository(ctx: Pick<FeatureContext, "db">) {
         .where(eq(table.recordingPath, input.recordingPath))
         .orderBy(desc(table.id))
         .limit(1);
-      await db.persist();
       return rows[0].id;
     },
 
@@ -244,7 +242,6 @@ export function createRepository(ctx: Pick<FeatureContext, "db">) {
 
     async remove(id: number): Promise<void> {
       await db.client().delete(table).where(eq(table.id, id));
-      await db.persist();
     },
 
     /** A recording outlives the account; username keeps saying whose it was. */
@@ -254,7 +251,6 @@ export function createRepository(ctx: Pick<FeatureContext, "db">) {
         .update(table)
         .set({ userId: null })
         .where(eq(table.userId, userId));
-      await db.persist();
     },
 
     async addAccess(entry: {
@@ -268,7 +264,6 @@ export function createRepository(ctx: Pick<FeatureContext, "db">) {
         .client()
         .insert(access)
         .values({ ...entry, at: new Date().toISOString() });
-      await db.persist({ lazy: true });
     },
 
     async listAccess(recordingId: number) {

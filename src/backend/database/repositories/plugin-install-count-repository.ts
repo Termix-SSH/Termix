@@ -11,10 +11,7 @@ interface PluginInstallCountInput {
 
 /** Download counts for the store, one row per plugin and registry. */
 export class PluginInstallCountRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async listByRegistry(
     registryId: string,
@@ -58,7 +55,6 @@ export class PluginInstallCountRepository {
       }
       written += 1;
     }
-    if (written > 0) await this.onWrite?.();
     return written;
   }
 }

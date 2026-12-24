@@ -115,9 +115,6 @@ export class SessionRecords {
         sessionCount: matchedIds.length,
       });
 
-      const { DatabaseSaveTrigger } = await import("../database/db/index.js");
-      await DatabaseSaveTrigger.forceSave("external_session_revoked");
-
       return matchedIds.length;
     } catch (error) {
       databaseLogger.error(

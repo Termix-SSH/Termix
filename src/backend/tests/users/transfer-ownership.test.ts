@@ -8,18 +8,12 @@ const h = vi.hoisted(() => ({ context: null as unknown }));
 vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentRepositoryContext: () => h.context,
 }));
-vi.mock("../../database/db/dialect.js", () => ({
-  needsExplicitPersist: () => false,
-}));
 vi.mock("../../crypto/data-crypto.js", () => ({
   DataCrypto: {
     validateUserAccess: () => Buffer.alloc(32),
     decryptRecord: (_table: string, row: unknown) => row,
     encryptRecord: (_table: string, row: unknown) => row,
   },
-}));
-vi.mock("../../database/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: { forceSave: async () => {} },
 }));
 vi.mock("../../logging/logger.js", () => ({
   databaseLogger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },

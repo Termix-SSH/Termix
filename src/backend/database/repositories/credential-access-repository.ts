@@ -57,10 +57,7 @@ function granteeFilter(userId: string, roleIds: number[]): SQL {
 }
 
 export class CredentialAccessRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async listForCredential(
     credentialId: number,
@@ -120,7 +117,6 @@ export class CredentialAccessRepository {
           grantedBy: input.grantedBy,
         })
         .where(eq(credentialAccess.id, existing[0].id));
-      await this.afterWrite();
       return { id: existing[0].id, created: false };
     }
 
@@ -134,7 +130,6 @@ export class CredentialAccessRepository {
       permissionLevel: input.permissionLevel,
       expiresAt: input.expiresAt,
     });
-    await this.afterWrite();
     return { id: created.id, created: true };
   }
 
@@ -173,7 +168,6 @@ export class CredentialAccessRepository {
           eq(credentialAccess.credentialId, credentialId),
         ),
       );
-    await this.afterWrite();
   }
 
   /** The strongest unexpired grant admitting this user to the credential. */
@@ -271,10 +265,5 @@ export class CredentialAccessRepository {
           eq(credentialAccess.grantedBy, userId),
         ),
       );
-    await this.afterWrite();
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

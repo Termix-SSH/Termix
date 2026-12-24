@@ -15,9 +15,9 @@ import type {
 } from "drizzle-orm/sqlite-core";
 import type { SyncRow } from "../plugins/sdk/backend.js";
 import { createCurrentRepositoryContext } from "../database/repositories/factory.js";
+import { insertSealed } from "../database/repositories/returning.js";
 import { DataCrypto } from "../crypto/data-crypto.js";
 import { SystemCrypto } from "../crypto/system-crypto.js";
-import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
 import { syncLogger } from "../logging/logger.js";
 import { stripSecrets } from "../hosts/credential-storage.js";
 import type { DeleteMode } from "../trash/trash.js";
@@ -437,7 +437,6 @@ export async function writeWireRow(
   const syncId = String(wire.syncId);
   if (entity.write) {
     await entity.write(userId, wire);
-    DatabaseSaveTrigger.triggerSave("sync_write");
     return { id: null, created: false };
   }
   const table = tableOf(entity);
@@ -500,17 +499,15 @@ export async function writeWireRow(
     }
     if (columns.has("updatedAt")) insert.updatedAt = new Date().toISOString();
     if (!entity.singleton) insert.syncId = syncId;
-    await db().insert(table).values(insert);
     if (Object.keys(secrets).length) {
-      const created = await findStoredRow(entity, userId, syncId);
-      if (!created) throw new Error("Synced row went missing after insert");
-      const sealed = encryptFields(
-        entity,
-        secrets,
-        dataKey,
-        String(created.id),
+      await insertSealed(
+        createCurrentRepositoryContext(),
+        table as never,
+        insert as never,
+        (id) => encryptFields(entity, secrets, dataKey, String(id)) as never,
       );
-      await db().update(table).set(sealed).where(eq(table.id, created.id));
+    } else {
+      await db().insert(table).values(insert);
     }
   }
 
@@ -525,7 +522,6 @@ export async function writeWireRow(
       resolveId: resolvers.resolveId,
     });
   }
-  DatabaseSaveTrigger.triggerSave("sync_write");
   return { id, created: !target };
 }
 
@@ -538,7 +534,6 @@ export async function deleteStoredRow(
 ): Promise<boolean> {
   if (entity.erase) {
     await entity.erase(userId, syncId);
-    DatabaseSaveTrigger.triggerSave("sync_delete");
     return true;
   }
   const current = await findStoredRow(entity, userId, syncId);
@@ -550,7 +545,6 @@ export async function deleteStoredRow(
       .delete(tableOf(entity))
       .where(locate(entity, userId, syncId));
   }
-  DatabaseSaveTrigger.triggerSave("sync_delete");
   return true;
 }
 

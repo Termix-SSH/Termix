@@ -32,7 +32,6 @@ import {
 import { parseUserAgent } from "../auth/user-agent-parser.js";
 import { storedCustomFields } from "../../types/custom-fields.js";
 import type { AuthenticatedRequest } from "../../types/index.js";
-import { DatabaseSaveTrigger } from "./db/index.js";
 import type Database from "better-sqlite3";
 
 /** Where an import file waits while it is read. */
@@ -249,7 +248,7 @@ export function registerImportRoute(
     "/database/import",
     authenticateJWT,
     upload.single("file"),
-    DatabaseSaveTrigger.batched(async (req, res) => {
+    async (req, res) => {
       try {
         if (!req.file) {
           return res.status(400).json({ error: "No file uploaded" });
@@ -549,19 +548,6 @@ export function registerImportRoute(
           }
 
           result.success = true;
-
-          try {
-            await DatabaseSaveTrigger.forceSave("database_import");
-          } catch (saveError) {
-            apiLogger.error(
-              "Failed to persist imported data to disk",
-              saveError,
-              {
-                operation: "import_force_save_failed",
-                userId,
-              },
-            );
-          }
         } finally {
           if (importDb) {
             importDb.close();
@@ -603,6 +589,6 @@ export function registerImportRoute(
           }
         }
       }
-    }),
+    },
   );
 }

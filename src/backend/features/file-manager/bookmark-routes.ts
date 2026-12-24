@@ -136,7 +136,6 @@ export function registerBookmarkRoutes(
           lastOpened: now,
         });
       }
-      await ctx.db.persist();
       res.json({ message: "Recent file added" });
     } catch (err) {
       ctx.log.error("Failed to add recent file", err as Error);
@@ -178,7 +177,6 @@ export function registerBookmarkRoutes(
             eq(recent.path, path),
           ),
         );
-      await ctx.db.persist();
       res.json({ message: "Recent file removed" });
     } catch (err) {
       ctx.log.error("Failed to remove recent file", err as Error);
@@ -285,7 +283,6 @@ export function registerBookmarkRoutes(
         name: name ?? path,
         pinnedAt: new Date().toISOString(),
       });
-      await ctx.db.persist();
       res.json({ message: "File pinned" });
     } catch (err) {
       ctx.log.error("Failed to pin file", err as Error);
@@ -327,7 +324,6 @@ export function registerBookmarkRoutes(
             eq(pinned.path, path),
           ),
         );
-      await ctx.db.persist();
       res.json({ message: "Pinned file removed" });
     } catch (err) {
       ctx.log.error("Failed to remove pinned file", err as Error);
@@ -434,7 +430,6 @@ export function registerBookmarkRoutes(
         name: name ?? path,
         createdAt: new Date().toISOString(),
       });
-      await ctx.db.persist();
       res.json({ message: "Shortcut added" });
     } catch (err) {
       ctx.log.error("Failed to add shortcut", err as Error);
@@ -476,7 +471,6 @@ export function registerBookmarkRoutes(
             eq(shortcuts.path, path),
           ),
         );
-      await ctx.db.persist();
       res.json({ message: "Shortcut removed" });
     } catch (err) {
       ctx.log.error("Failed to remove shortcut", err as Error);
@@ -625,8 +619,6 @@ export function registerBookmarkRoutes(
           .delete(transferRecent)
           .where(eq(transferRecent.id, row.id));
       }
-
-      await ctx.db.persist();
       res.json({ message: "Recent destination saved" });
     } catch (err) {
       ctx.log.error("Failed to save transfer recent destination", err as Error);

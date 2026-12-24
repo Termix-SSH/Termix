@@ -475,7 +475,6 @@ export function createSites(
         .set({ status: "error", lastError: message })
         .where(eq(stores.sites.id, id));
     }
-    await ctx.db.persist();
     await loadMirrored();
     return view((await getRow(id))!);
   }
@@ -507,7 +506,6 @@ export function createSites(
       .from(stores.sites)
       .where(eq(stores.sites.baseUrl, input.baseUrl))
       .limit(1);
-    await ctx.db.persist();
     return refresh(row.id);
   }
 
@@ -527,7 +525,6 @@ export function createSites(
         .update(stores.sites)
         .set(set)
         .where(eq(stores.sites.id, id));
-      await ctx.db.persist();
     }
     // A new name moves the folder and new roles change who can see the hosts,
     // so both rewrite every host on the next pass.
@@ -589,7 +586,6 @@ export function createSites(
     }
     await client.delete(stores.hosts).where(eq(stores.hosts.siteId, id));
     await client.delete(stores.sites).where(eq(stores.sites.id, id));
-    await ctx.db.persist();
     await loadMirrored();
   }
 

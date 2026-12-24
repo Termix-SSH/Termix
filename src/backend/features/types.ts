@@ -109,7 +109,6 @@ export interface FeatureDatabase {
   /** Builds the p_<id>_<name> table object for queries. */
   define<Row>(definition: PluginTableDefinition): FeatureTable<Row>;
   client(): PortableDatabase;
-  persist(options?: { lazy?: boolean }): Promise<void>;
   readonly dialect: DatabaseDialect;
 }
 

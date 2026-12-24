@@ -90,10 +90,7 @@ export class AuditLogRepository {
     AuditLogRepository.cachedCount = null;
   }
 
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async create(
     entry: NewAuditLogRecord,
@@ -108,7 +105,6 @@ export class AuditLogRepository {
     AuditLogRepository.writeQueue = run.catch(() => undefined);
     const stored = await run;
     await this.pruneIfDue();
-    await this.afterWrite();
     return stored;
   }
 
@@ -315,10 +311,6 @@ export class AuditLogRepository {
       .set({ userId: null })
       .where(eq(auditLogs.userId, userId));
 
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
-
     return rowsAffected(result);
   }
 
@@ -510,9 +502,5 @@ export class AuditLogRepository {
         .insert(settings)
         .values({ key: AUDIT_CHAIN_ANCHOR_KEY, value });
     }
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

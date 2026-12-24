@@ -60,9 +60,6 @@ vi.mock("../../../audit/audit-logger.js", () => ({
   getAuditUsername: async (id: string) => id,
   getRequestMeta: () => ({ ipAddress: "", userAgent: "" }),
 }));
-vi.mock("../../../database/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: { forceSave: async () => {} },
-}));
 vi.mock("../../../database/repositories/factory.js", () => ({
   getCurrentSettingValue: (key: string) =>
     key === "password_min_length" ? "12" : null,

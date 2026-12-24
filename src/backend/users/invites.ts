@@ -19,7 +19,6 @@ import { checkNewPassword } from "./password-rules.js";
 import { actorHas, USERS_MANAGE } from "../auth/user-admin-access.js";
 import { AuthManager } from "../auth/auth-manager.js";
 import { PermissionManager } from "../rbac/permission-manager.js";
-import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
 import { createHold, getHoldSettings } from "../auth/admin-holds.js";
 import { promoteToAdmin } from "./admin-role.js";
 
@@ -299,7 +298,6 @@ export async function acceptInvite(
         await promoteToAdmin(invite.createdBy, id, getRequestMeta(req));
       }
     }
-    await DatabaseSaveTrigger.forceSave("invite_accept").catch(() => {});
 
     const { ipAddress, userAgent } = getRequestMeta(req);
     await logAudit({

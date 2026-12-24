@@ -12,9 +12,6 @@ vi.mock("../../database/db/index.js", () => ({
   getDb: () => state.drizzle,
   getSqlite: () => null,
 }));
-vi.mock("../../database/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: { triggerSave: vi.fn() },
-}));
 
 const { TestSqliteDatabase } =
   await import("../database/repositories/test-support.js");

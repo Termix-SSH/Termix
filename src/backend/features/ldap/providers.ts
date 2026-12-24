@@ -92,7 +92,6 @@ export function createProviderStore(
         createdAt: now,
         updatedAt: now,
       });
-      await ctx.db.persist();
       // No returning() on every engine: find the row by what was written.
       const rows = await drizzle
         .select()
@@ -122,14 +121,12 @@ export function createProviderStore(
           updatedAt: new Date().toISOString(),
         })
         .where(eq(table.id, id));
-      await ctx.db.persist();
       return findRow(id);
     },
 
     async remove(id: number): Promise<void> {
       const drizzle = ctx.db.client();
       await drizzle.delete(table).where(eq(table.id, id));
-      await ctx.db.persist();
     },
   };
 }

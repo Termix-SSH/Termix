@@ -6,7 +6,6 @@
 import { and, asc, eq, gt, inArray, sql } from "drizzle-orm";
 import { syncConflicts, syncRecords } from "../database/db/schema.js";
 import { createCurrentRepositoryContext } from "../database/repositories/factory.js";
-import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
 
 type SyncRecord = typeof syncRecords.$inferSelect;
 type SyncConflict = typeof syncConflicts.$inferSelect;
@@ -97,7 +96,6 @@ export async function putRecord(
       .insert(syncRecords)
       .values({ userId, entityType, syncId, seq: 0, ...set });
   }
-  DatabaseSaveTrigger.triggerSave("sync_record");
 }
 
 interface RecordChange {
@@ -132,7 +130,6 @@ export async function putRecords(
       .insert(syncRecords)
       .values(added.slice(i, i + INSERT_BATCH));
   }
-  DatabaseSaveTrigger.triggerSave("sync_record");
 }
 
 export async function setRecordError(
@@ -161,7 +158,6 @@ export async function setRecordError(
       errorHash,
     });
   }
-  DatabaseSaveTrigger.triggerSave("sync_record");
 }
 
 export async function clearRecordErrors(userId: string): Promise<void> {
@@ -207,7 +203,6 @@ export async function listChanges(
 export async function deleteRecordsForUser(userId: string): Promise<void> {
   await db().delete(syncRecords).where(eq(syncRecords.userId, userId));
   await db().delete(syncConflicts).where(eq(syncConflicts.userId, userId));
-  DatabaseSaveTrigger.triggerSave("sync_record");
 }
 
 let nextSeq: number | null = null;
@@ -252,7 +247,6 @@ export async function saveConflict(
       localRow: JSON.stringify(localRow),
       serverRevision,
     });
-  DatabaseSaveTrigger.triggerSave("sync_conflict");
 }
 
 export async function listConflicts(userId: string): Promise<SyncConflict[]> {
@@ -282,5 +276,4 @@ export async function deleteConflict(
   await db()
     .delete(syncConflicts)
     .where(and(eq(syncConflicts.userId, userId), eq(syncConflicts.id, id)));
-  DatabaseSaveTrigger.triggerSave("sync_conflict");
 }

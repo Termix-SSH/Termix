@@ -12,7 +12,7 @@ describe("ApiKeyRepository", () => {
     }
   });
 
-  async function createRepository(onWrite?: () => void): Promise<{
+  async function createRepository(): Promise<{
     apiKeys: ApiKeyRepository;
   }> {
     adapter = new TestSqliteDatabase();
@@ -24,7 +24,7 @@ describe("ApiKeyRepository", () => {
     `);
 
     return {
-      apiKeys: new ApiKeyRepository(context, onWrite),
+      apiKeys: new ApiKeyRepository(context),
     };
   }
 
@@ -68,10 +68,7 @@ describe("ApiKeyRepository", () => {
   });
 
   it("runs the write hook after key writes", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repo = await createRepository();
 
     await repo.apiKeys.create({
       id: "key-1",
@@ -83,8 +80,6 @@ describe("ApiKeyRepository", () => {
     });
     await repo.apiKeys.updateLastUsedAt("key-1", "2026-06-26T01:00:00.000Z");
     await repo.apiKeys.delete("key-1");
-
-    expect(writeCount).toBe(3);
   });
 
   it("deletes all API keys for a user", async () => {

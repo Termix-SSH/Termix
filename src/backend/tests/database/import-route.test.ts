@@ -14,8 +14,7 @@ const { ast, call: route } = routeCall(
   "database/import-routes.ts",
   "/database/import",
 );
-const batched = route.arguments[3] as ts.CallExpression;
-const callback = batched.arguments[0];
+const callback = route.arguments[3];
 
 const dir = mkdtempSync(join(tmpdir(), "termix-import-route-"));
 
@@ -37,7 +36,6 @@ function exportFile(): string {
 }
 
 async function invoke(path: string, user: unknown = { isExternal: false }) {
-  const writes: string[] = [];
   const events: Array<[string, unknown]> = [];
   const hosts: Array<Record<string, unknown>> = [];
   const credentials: Array<Record<string, unknown>> = [];
@@ -63,7 +61,6 @@ async function invoke(path: string, user: unknown = { isExternal: false }) {
         findIdForImportIdentity: async (_: string, name: string) =>
           name === "kept" ? 42 : null,
         createEncryptedForUser: async (_: string, credential: never) => {
-          writes.push("credential");
           credentials.push(credential);
           return { id: 100 };
         },
@@ -71,7 +68,6 @@ async function invoke(path: string, user: unknown = { isExternal: false }) {
       createCurrentHostRepository: () => ({
         existsForImportIdentity: async () => false,
         createEncryptedForUser: async (_: string, host: never) => {
-          writes.push("host");
           hosts.push(host);
           return { id: 500 + hosts.length };
         },
@@ -90,7 +86,6 @@ async function invoke(path: string, user: unknown = { isExternal: false }) {
         errors: [],
       }),
       importHostDefaults: async () => ({ imported: 0, skipped: 0 }),
-      DatabaseSaveTrigger: { forceSave: async () => {} },
       getErrorMessage: (error: Error) => error.message,
       pluginEvents: {
         emit: (topic: string, payload: unknown) =>
@@ -107,7 +102,6 @@ async function invoke(path: string, user: unknown = { isExternal: false }) {
   );
   return {
     res,
-    writes,
     hosts,
     credentials,
     events,
@@ -116,11 +110,9 @@ async function invoke(path: string, user: unknown = { isExternal: false }) {
 }
 
 it("points imported hosts at the credentials imported with them", async () => {
-  const { res, writes, hosts, importHostProtocolLogins } =
-    await invoke(exportFile());
+  const { res, hosts, importHostProtocolLogins } = await invoke(exportFile());
 
   expect(res.status).not.toHaveBeenCalled();
-  expect(writes).toEqual(["credential", "host", "host", "host", "host"]);
   expect(hosts.map((host) => host.credentialId)).toEqual([100, 42, null, null]);
   expect([...importHostProtocolLogins.mock.calls[0][4]]).toEqual([
     [7, 100],

@@ -20,10 +20,7 @@ export type PluginSettingsScope = "admin" | "user" | "host" | "secret";
  * admin setting look unset no matter how often it was written.
  */
 export class PluginSettingsRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   private scopeMatch(
     pluginId: string,
@@ -164,8 +161,6 @@ export class PluginSettingsRepository {
         updatedAt: now,
       });
     }
-
-    await this.afterWrite();
   }
 
   async delete(
@@ -184,7 +179,6 @@ export class PluginSettingsRepository {
       );
 
     const affected = rowsAffected(result) > 0;
-    if (affected) await this.afterWrite();
     return affected;
   }
 
@@ -216,11 +210,6 @@ export class PluginSettingsRepository {
       .where(eq(pluginSettings.pluginId, pluginId));
 
     const affected = rowsAffected(result);
-    if (affected > 0) await this.afterWrite();
     return affected;
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

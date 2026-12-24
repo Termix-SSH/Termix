@@ -20,9 +20,7 @@ describe("AuditLogRepository", () => {
     }
   });
 
-  async function createRepository(
-    onWrite?: () => void | Promise<void>,
-  ): Promise<AuditLogRepository> {
+  async function createRepository(): Promise<AuditLogRepository> {
     adapter = new TestSqliteDatabase();
     const context = await adapter.connect();
     await adapter.exec(`
@@ -30,7 +28,7 @@ describe("AuditLogRepository", () => {
       VALUES ('user-1', 'alice', 'hash'), ('user-2', 'bob', 'hash');
     `);
 
-    return new AuditLogRepository(context, onWrite);
+    return new AuditLogRepository(context);
   }
 
   it("creates, filters, pages, and lists actions", async () => {

@@ -35,13 +35,6 @@ vi.mock("../../../database/db/index.js", () => ({
   getDb: () => state.ctx!.drizzle,
   getSqlite: () => null,
 }));
-vi.mock("../../../database/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: {
-    triggerSave: vi.fn(),
-    forceSave: vi.fn(async () => {}),
-    batched: <T>(work: T) => work,
-  },
-}));
 vi.mock("../../../crypto/system-crypto.js", () => ({
   SystemCrypto: {
     getInstance: () => ({
@@ -203,7 +196,6 @@ function databaseImportRoute() {
     "database/import-routes.ts",
     "/database/import",
   );
-  const batched = route.arguments[3] as ts.CallExpression;
   const quiet = {
     info: () => {},
     warn: () => {},
@@ -211,7 +203,7 @@ function databaseImportRoute() {
     success: () => {},
   };
   return runInNewContext(
-    ts.transpileModule(`(${batched.arguments[0].getText(ast)})`, {
+    ts.transpileModule(`(${route.arguments[3].getText(ast)})`, {
       compilerOptions: { target: ts.ScriptTarget.ES2022 },
     }).outputText,
     {
@@ -241,7 +233,6 @@ function databaseImportRoute() {
       readImportedSettings: () => [],
       upsertImportedSetting: async () => {},
       recompute: async () => {},
-      DatabaseSaveTrigger: { forceSave: async () => {} },
       getErrorMessage: (error: Error) => error.message,
       pluginEvents: { emit: () => {} },
       TOPICS: { hostCreated: "host.created" },

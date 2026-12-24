@@ -9,10 +9,7 @@ import type { RequestHandler } from "express";
 import { pluginLogger } from "../logging/logger.js";
 import { isElectronIpcAvailable } from "../utils/electron-ipc-bridge.js";
 import { getDb } from "../database/db/index.js";
-import {
-  needsExplicitPersist,
-  resolveDatabaseDialect,
-} from "../database/db/dialect.js";
+import { resolveDatabaseDialect } from "../database/db/dialect.js";
 import { registerTable } from "../plugins/data.js";
 import {
   createPluginRouter,
@@ -123,16 +120,6 @@ export function createFeatureContext(
     db: {
       define: (definition) => registerTable(id, definition) as never,
       client: getDb,
-      persist: async (options) => {
-        if (!needsExplicitPersist(resolveDatabaseDialect())) return;
-        const { DatabaseSaveTrigger } =
-          await import("../database/database-save-trigger.js");
-        if (options?.lazy) {
-          DatabaseSaveTrigger.triggerSave(`feature_${id}_write`);
-          return;
-        }
-        await DatabaseSaveTrigger.forceSave(`feature_${id}_write`);
-      },
       get dialect() {
         return resolveDatabaseDialect();
       },

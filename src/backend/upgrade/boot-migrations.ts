@@ -9,7 +9,6 @@
  */
 
 import { databaseLogger } from "../logging/logger.js";
-import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
 import { getErrorMessage } from "../utils/error-message.js";
 import { runAiSettingsMigration } from "./ai-settings-migration.js";
 import { runSecretSourcesTokenMigration } from "./secret-sources-token-migration.js";
@@ -30,22 +29,20 @@ const MIGRATIONS: Array<[string, () => Promise<unknown>]> = [
   ["dropMovedColumns", dropMovedColumns],
 ];
 
-export const runPluginDataMigrations = DatabaseSaveTrigger.batched(
-  async (): Promise<void> => {
-    for (const [name, run] of MIGRATIONS) {
-      try {
-        await run();
-      } catch (error) {
-        databaseLogger.warn(`Plugin data migration ${name} failed`, {
-          operation: "plugin_data_migration",
-          error: getErrorMessage(error),
-        });
-      }
+export const runPluginDataMigrations = async (): Promise<void> => {
+  for (const [name, run] of MIGRATIONS) {
+    try {
+      await run();
+    } catch (error) {
+      databaseLogger.warn(`Plugin data migration ${name} failed`, {
+        operation: "plugin_data_migration",
+        error: getErrorMessage(error),
+      });
     }
-    await applyPendingHostSettings();
-    await applyHostDefaults();
-  },
-);
+  }
+  await applyPendingHostSettings();
+  await applyHostDefaults();
+};
 
 /**
  * A linked desktop keeps what its server sends for plugins not running here;

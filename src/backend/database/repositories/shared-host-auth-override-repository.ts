@@ -11,10 +11,7 @@ export type CredentialIdsByProtocol = Partial<
 >;
 
 export class SharedHostAuthOverrideRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async findForHostUser(
     hostId: number,
@@ -113,8 +110,6 @@ export class SharedHostAuthOverrideRepository {
         },
       },
     );
-
-    await this.afterWrite();
   }
 
   async clearCredential(
@@ -131,14 +126,6 @@ export class SharedHostAuthOverrideRepository {
         eq(sharedHostAuthOverrides.protocol, protocol),
       ),
     );
-
-    if (rows.length > 0) {
-      await this.afterWrite();
-    }
     return rows.length > 0;
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

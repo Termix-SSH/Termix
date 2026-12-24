@@ -60,15 +60,7 @@ export interface HostStatusTargetRow {
 }
 
 export class HostResolutionRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-    // Informational only -- touchHostKeyLastVerified fires on every SSH
-    // connect and does not need an immediate encrypted-file rewrite the way
-    // storeHostKey/updateHostKey do. Keeping it separate from onWrite lets
-    // those two stay on the immediate forceSave path.
-    private readonly onLazyWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async findHostById(
     hostId: number,
@@ -432,7 +424,6 @@ export class HostResolutionRepository {
         updatedAt: sql`CURRENT_TIMESTAMP`,
       })
       .where(eq(hosts.id, hostId));
-    await this.afterWrite();
   }
 
   async updateHostKey(
@@ -457,7 +448,6 @@ export class HostResolutionRepository {
         updatedAt: sql`CURRENT_TIMESTAMP`,
       })
       .where(eq(hosts.id, hostId));
-    await this.afterWrite();
   }
 
   /** Forgets the saved key, so the next connect asks again. */
@@ -476,7 +466,6 @@ export class HostResolutionRepository {
         updatedAt: sql`CURRENT_TIMESTAMP`,
       })
       .where(eq(hosts.id, hostId));
-    await this.afterWrite();
   }
 
   async touchHostKeyLastVerified(
@@ -487,7 +476,6 @@ export class HostResolutionRepository {
       .update(hosts)
       .set({ hostKeyLastVerified: now, updatedAt: sql`CURRENT_TIMESTAMP` })
       .where(eq(hosts.id, hostId));
-    await (this.onLazyWrite?.() ?? this.afterWrite());
   }
 
   async findCredentialByIdForUser(
@@ -578,9 +566,5 @@ export class HostResolutionRepository {
         DataCrypto.decryptRecord(tableName, record, record.userId, userDataKey),
       ];
     });
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

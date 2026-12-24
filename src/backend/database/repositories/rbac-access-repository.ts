@@ -93,10 +93,7 @@ function toAccessListItem(access: RawAccessListItem): RbacAccessListItem {
 }
 
 export class RbacAccessRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async listHostAccess(hostId: number): Promise<RbacAccessListItem[]> {
     const rows = await this.context.drizzle
@@ -138,8 +135,6 @@ export class RbacAccessRepository {
           expiresAt: input.expiresAt,
         })
         .where(eq(hostAccess.id, existing.id));
-
-      await this.afterWrite();
       return { id: existing.id, created: false };
     }
 
@@ -151,8 +146,6 @@ export class RbacAccessRepository {
       permissionLevel: input.permissionLevel,
       expiresAt: input.expiresAt,
     });
-
-    await this.afterWrite();
     return { id: created.id, created: true };
   }
 
@@ -160,17 +153,12 @@ export class RbacAccessRepository {
     await this.context.drizzle
       .delete(hostAccess)
       .where(and(eq(hostAccess.id, accessId), eq(hostAccess.hostId, hostId)));
-    await this.afterWrite();
   }
 
   async deleteHostAccessForHost(hostId: number): Promise<number> {
     const result = await this.context.drizzle
       .delete(hostAccess)
       .where(eq(hostAccess.hostId, hostId));
-
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
 
     return rowsAffected(result);
   }
@@ -183,10 +171,6 @@ export class RbacAccessRepository {
     const result = await this.context.drizzle
       .delete(hostAccess)
       .where(inArray(hostAccess.hostId, hostIds));
-
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
 
     return rowsAffected(result);
   }
@@ -210,9 +194,6 @@ export class RbacAccessRepository {
       .where(eq(hostAccess.grantedBy, userId));
 
     const deletedCount = rowsAffected(directResult) + rowsAffected(result);
-    if (deletedCount > 0) {
-      await this.afterWrite();
-    }
 
     return deletedCount;
   }
@@ -281,10 +262,6 @@ export class RbacAccessRepository {
         ),
       );
 
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
-
     return rowsAffected(result);
   }
 
@@ -316,7 +293,6 @@ export class RbacAccessRepository {
       .update(hostAccess)
       .set({ lastAccessedAt })
       .where(eq(hostAccess.id, accessId));
-    await this.afterWrite();
   }
 
   async listRoleHostAccessCredentialSources(
@@ -372,10 +348,6 @@ export class RbacAccessRepository {
       .set(update)
       .where(and(eq(hostAccess.id, accessId), eq(hostAccess.hostId, hostId)));
 
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
-
     return rowsAffected(result) > 0;
   }
 
@@ -405,9 +377,5 @@ export class RbacAccessRepository {
       .limit(1);
 
     return rows[0] ?? null;
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

@@ -14,7 +14,6 @@
         "docker/*.js",
         "src/backend/plugins/sandbox/child/runtime.ts",
         "src/backend/plugins/sandbox/child/harden.ts",
-        "src/backend/database/db/snapshot-worker.ts",
         "src/**/*.test.{ts,tsx}",
         "electron/lock-page/*.js",
         "src/backend/server-backup/swap-cli.ts",

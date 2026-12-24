@@ -582,6 +582,7 @@
 - Copying a file to your computer ends with an error when the disk is full or you cancel, instead of waiting forever
 - A server that can't read its `.env` file now stops with a clear message instead of making new keys
 - Signing in no longer reads every saved host and credential each time
+- A host or credential can no longer be saved without its password or key when the server stops at that moment
 
 ### Removed
 

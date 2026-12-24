@@ -49,7 +49,6 @@ export function createEnrollmentRepository(
         .insert(table)
         .values({ userId, ...values, createdAt: now, updatedAt: now });
     }
-    await db.persist();
   }
 
   return {
@@ -58,7 +57,6 @@ export function createEnrollmentRepository(
 
     async remove(userId: string): Promise<void> {
       await client().delete(table).where(eq(table.userId, userId));
-      await db.persist();
     },
   };
 }

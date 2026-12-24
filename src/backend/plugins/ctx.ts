@@ -74,10 +74,7 @@ import type {
   PluginSync,
   PluginSyncHost,
 } from "@termix-ssh/plugin-sdk/backend";
-import {
-  needsExplicitPersist,
-  resolveDatabaseDialect,
-} from "../database/db/dialect.js";
+import { resolveDatabaseDialect } from "../database/db/dialect.js";
 import { createPluginAuth, createPluginSsh } from "./ctx-ssh-auth.js";
 import { createPluginHosts } from "./ctx-hosts.js";
 import { createPluginSchedule } from "./schedule.js";
@@ -483,19 +480,9 @@ export function createPluginContext(
           }),
         );
       },
-      // Gated but not audited: it follows every write, and client() was
-      // already audited when the plugin first asked for it.
-      persist: async (options) => {
-        await assertCapability(pluginId, "db:own", manifest.capabilities);
-        if (!needsExplicitPersist(resolveDatabaseDialect())) return;
-        const { DatabaseSaveTrigger } =
-          await import("../database/database-save-trigger.js");
-        if (options?.lazy) {
-          DatabaseSaveTrigger.triggerSave(`plugin_${pluginId}_write`);
-          return;
-        }
-        await DatabaseSaveTrigger.forceSave(`plugin_${pluginId}_write`);
-      },
+      // Every write is on disk already. Kept for plugins that still call it.
+      persist: () =>
+        assertCapability(pluginId, "db:own", manifest.capabilities),
       get dialect() {
         return resolveDatabaseDialect();
       },

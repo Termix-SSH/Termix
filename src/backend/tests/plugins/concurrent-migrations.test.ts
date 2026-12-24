@@ -12,12 +12,9 @@ import { migratePlugin } from "../../plugins/data.js";
 let sqlite: Database.Database;
 let dir: string;
 const db = () => drizzle(sqlite, { schema });
-const saved = vi.fn(() => {
-  expect(sqlite.inTransaction).toBe(false);
-});
 vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentPluginMigrationRepository: () =>
-    new PluginMigrationRepository({ dialect: "sqlite", drizzle: db() }, saved),
+    new PluginMigrationRepository({ dialect: "sqlite", drizzle: db() }),
 }));
 vi.mock("../../crypto/migration/raw-rows.js", () => ({
   runStatement: async (query: SQL) => {
@@ -34,7 +31,6 @@ beforeEach(() => {
     "CREATE TABLE plugin_migrations (id INTEGER PRIMARY KEY, plugin_id TEXT, migration_id TEXT, checksum TEXT, applied_at TEXT, UNIQUE(plugin_id,migration_id))",
   );
   dir = fs.mkdtempSync(path.join(os.tmpdir(), "termix-concurrent-migrations-"));
-  saved.mockClear();
 });
 afterEach(() => {
   sqlite.close();
@@ -49,7 +45,7 @@ function write(plugin: string, sql: string) {
   return root;
 }
 
-it("applies concurrent activations on one connection and saves after commit", async () => {
+it("applies concurrent activations on one connection", async () => {
   const a = write("alpha", "CREATE TABLE p_alpha_notes (id INTEGER);");
   const b = write("beta", "CREATE TABLE p_beta_notes (id INTEGER);");
   const results = await Promise.all([
@@ -59,7 +55,6 @@ it("applies concurrent activations on one connection and saves after commit", as
   ]);
   expect(results.flat()).toEqual(["0001_init", "0001_init"]);
   expect(db().select().from(schema.pluginMigrations).all()).toHaveLength(2);
-  expect(saved).toHaveBeenCalledTimes(2);
 });
 
 it("rolls back table creation and leaves no migration record on failure", async () => {
@@ -76,5 +71,4 @@ it("rolls back table creation and leaves no migration record on failure", async 
       .get(),
   ).toBeUndefined();
   expect(db().select().from(schema.pluginMigrations).all()).toHaveLength(0);
-  expect(saved).not.toHaveBeenCalled();
 });

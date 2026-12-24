@@ -6,7 +6,6 @@
 import { createCurrentUserRepository } from "../database/repositories/factory.js";
 import type { UserRecord } from "../database/repositories/user-repository.js";
 import { AuthManager } from "./auth-manager.js";
-import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
 import { PermissionManager } from "../rbac/permission-manager.js";
 
 export type AccountErrorCode =
@@ -43,7 +42,6 @@ export async function disableAccount(
   });
   PermissionManager.getInstance().invalidateUserPermissionCache(target.id);
   await AuthManager.getInstance().revokeAllUserSessions(target.id);
-  await DatabaseSaveTrigger.forceSave("disable_user").catch(() => {});
   return true;
 }
 
@@ -55,6 +53,5 @@ export async function enableAccount(target: UserRecord): Promise<boolean> {
     disabledReason: null,
   });
   PermissionManager.getInstance().invalidateUserPermissionCache(target.id);
-  await DatabaseSaveTrigger.forceSave("enable_user").catch(() => {});
   return true;
 }

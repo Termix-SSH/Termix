@@ -34,10 +34,6 @@ vi.mock("../../../logging/logger.js", () => {
   return { authLogger: log, databaseLogger: log };
 });
 
-vi.mock("../../../database/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: { forceSave: vi.fn(async () => {}) },
-}));
-
 vi.mock("../../../audit/audit-logger.js", () => ({
   logAudit: async (params: Record<string, unknown>) => {
     state.auditCalls.push(params);

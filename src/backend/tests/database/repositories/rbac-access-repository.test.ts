@@ -13,9 +13,7 @@ describe("RbacAccessRepository", () => {
     }
   });
 
-  async function createRepository(
-    onWrite?: () => void | Promise<void>,
-  ): Promise<RbacAccessRepository> {
+  async function createRepository(): Promise<RbacAccessRepository> {
     adapter = new TestSqliteDatabase();
     const context = await adapter.connect();
     await adapter.exec(`
@@ -53,7 +51,7 @@ describe("RbacAccessRepository", () => {
         (9, 2, 'user-1', 'rdp', 'inline', NULL, 'enc-rdp-user', 'direct');
     `);
 
-    return new RbacAccessRepository(context, onWrite);
+    return new RbacAccessRepository(context);
   }
 
   it("lists host access with user and role target metadata", async () => {
@@ -145,10 +143,7 @@ describe("RbacAccessRepository", () => {
   });
 
   it("lists active grants, finds grants by id and updates grant level/expiry", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repo = await createRepository();
 
     const grants = await repo.listActiveHostAccessGrants(42, activeAccessTime);
     expect(grants.map((grant) => grant.id).sort()).toEqual([1, 2]);
@@ -179,14 +174,10 @@ describe("RbacAccessRepository", () => {
     await expect(
       repo.updateHostAccessGrant(999, 42, { permissionLevel: "view" }),
     ).resolves.toBe(false);
-    expect(writeCount).toBe(1);
   });
 
   it("upserts host access and updates overrides", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repo = await createRepository();
 
     const updated = await repo.upsertHostAccess({
       hostId: 42,
@@ -226,14 +217,10 @@ describe("RbacAccessRepository", () => {
 
     await repo.revokeHostAccess(1, 42);
     expect((await repo.listHostAccess(42)).map((row) => row.id)).toEqual([2]);
-    expect(writeCount).toBe(4);
   });
 
   it("finds active host access and deletes expired host access", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repo = await createRepository();
 
     expect(
       await repo.findActiveHostAccess(
@@ -256,7 +243,6 @@ describe("RbacAccessRepository", () => {
       1,
     );
     expect(await repo.listHostAccess(44)).toEqual([]);
-    expect(writeCount).toBe(1);
   });
 
   it("uses the highest level when a user has their own grant and a role grant", async () => {
@@ -280,46 +266,31 @@ describe("RbacAccessRepository", () => {
   });
 
   it("deletes host access for a host and only saves when rows changed", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repo = await createRepository();
 
     expect(await repo.deleteHostAccessForHost(42)).toBe(2);
     expect(await repo.listHostAccess(42)).toEqual([]);
-    expect(writeCount).toBe(1);
 
     expect(await repo.deleteHostAccessForHost(42)).toBe(0);
-    expect(writeCount).toBe(1);
   });
 
   it("deletes host access for multiple hosts", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repo = await createRepository();
 
     expect(await repo.deleteHostAccessForHosts([])).toBe(0);
-    expect(writeCount).toBe(0);
 
     expect(await repo.deleteHostAccessForHosts([42, 44])).toBe(3);
     expect(await repo.listHostAccess(42)).toEqual([]);
     expect(await repo.listHostAccess(44)).toEqual([]);
-    expect(writeCount).toBe(1);
   });
 
   it("deletes host access that references a user directly or as grantor", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repo = await createRepository();
 
     expect(await repo.deleteHostAccessForUserReferences("admin")).toBe(3);
     expect(await repo.listHostAccess(42)).toEqual([]);
     expect(await repo.listHostAccess(44)).toEqual([]);
-    expect(writeCount).toBe(1);
 
     expect(await repo.deleteHostAccessForUserReferences("admin")).toBe(0);
-    expect(writeCount).toBe(1);
   });
 });

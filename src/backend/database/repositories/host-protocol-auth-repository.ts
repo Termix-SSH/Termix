@@ -124,10 +124,7 @@ function encryptProtocolLogin(
  * the host owner's data key.
  */
 export class HostProtocolAuthRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async listRowsForHosts(hostIds: number[]): Promise<HostProtocolAuthRecord[]> {
     const unique = Array.from(new Set(hostIds));
@@ -199,7 +196,6 @@ export class HostProtocolAuthRepository {
         protocol: login.protocol,
       });
     }
-    await this.afterWrite();
   }
 
   async delete(hostId: number, protocol: string): Promise<boolean> {
@@ -208,7 +204,6 @@ export class HostProtocolAuthRepository {
     await this.context.drizzle
       .delete(hostProtocolAuth)
       .where(eq(hostProtocolAuth.id, existing.id));
-    await this.afterWrite();
     return true;
   }
 
@@ -218,9 +213,5 @@ export class HostProtocolAuthRepository {
       .select()
       .from(hostProtocolAuth)
       .where(eq(hostProtocolAuth.userId, userId));
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

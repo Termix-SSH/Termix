@@ -175,12 +175,6 @@ async function runOnce(): Promise<FieldResealResult | null> {
     dataKey: (userId) => DataCrypto.getUserDataKey(userId),
     backupDir: path.join(dataDir, "backups"),
   });
-
-  if (result.resealed > 0) {
-    const { DatabaseSaveTrigger } =
-      await import("../database/database-save-trigger.js");
-    await DatabaseSaveTrigger.forceSave("field_reseal");
-  }
   if (result.pending === 0) {
     await settings.set(FIELD_RESEAL_MARKER, "done");
   }

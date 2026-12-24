@@ -34,10 +34,7 @@ export function closestFolderLogin(
 }
 
 export class SharedFolderAuthOverrideRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async findCredentialId(
     userId: string,
@@ -115,7 +112,6 @@ export class SharedFolderAuthOverrideRepository {
         set: { credentialId, updatedAt: new Date().toISOString() },
       },
     );
-    await this.onWrite?.();
   }
 
   async clearCredential(
@@ -132,7 +128,6 @@ export class SharedFolderAuthOverrideRepository {
         eq(sharedFolderAuthOverrides.protocol, protocol),
       ),
     );
-    if (rows.length > 0) await this.onWrite?.();
     return rows.length > 0;
   }
 }

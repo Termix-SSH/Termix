@@ -315,7 +315,6 @@ export async function createAlertsRepository(
         summary: input.summary ? JSON.stringify(input.summary) : null,
         lastSummaryAt: input.summary ? now : null,
       });
-      await db.persist();
       return id;
     },
 
@@ -356,7 +355,6 @@ export async function createAlertsRepository(
         .update(channels)
         .set(values)
         .where(and(eq(channels.id, id), eq(channels.userId, userId)));
-      await db.persist();
       return true;
     },
 
@@ -380,7 +378,6 @@ export async function createAlertsRepository(
           })
           .where(eq(rules.id, rule.id));
       }
-      await db.persist();
       return true;
     },
 
@@ -401,7 +398,6 @@ export async function createAlertsRepository(
         problemKey: item.problemKey ?? null,
         resolved: !!item.resolved,
       });
-      await db.persist({ lazy: true });
       return toItem({
         id,
         ...item,
@@ -421,7 +417,6 @@ export async function createAlertsRepository(
         .update(items)
         .set({ deliveries: JSON.stringify(results) })
         .where(eq(items.id, id));
-      await db.persist({ lazy: true });
     },
 
     async hasUnreadWithKey(
@@ -478,7 +473,6 @@ export async function createAlertsRepository(
           .set({ dedupeKey: null })
           .where(and(mine, eq(items.resolved, true)));
       }
-      await db.persist({ lazy: true });
     },
 
     /** Marks the problem over for whoever has an alert about it. */
@@ -488,7 +482,6 @@ export async function createAlertsRepository(
         .update(items)
         .set({ resolved: true, dedupeKey: null })
         .where(and(eq(items.problemKey, key), eq(items.resolved, false)));
-      await db.persist({ lazy: true });
     },
 
     /** Unresolved problems from the last while, the latest of each. */
@@ -533,7 +526,6 @@ export async function createAlertsRepository(
         .update(items)
         .set({ muted: false })
         .where(and(eq(items.id, id), eq(items.userId, userId)));
-      await db.persist();
     },
 
     async listItems(
@@ -595,7 +587,6 @@ export async function createAlertsRepository(
         .update(items)
         .set({ readAt: read ? new Date().toISOString() : null })
         .where(and(...conditions));
-      await db.persist();
     },
 
     async deleteItem(userId: string, id: number): Promise<AlertItem | null> {
@@ -605,7 +596,6 @@ export async function createAlertsRepository(
       await drizzle
         .delete(items)
         .where(and(eq(items.id, id), eq(items.userId, userId)));
-      await db.persist();
       return item;
     },
 
@@ -620,14 +610,12 @@ export async function createAlertsRepository(
         .where(and(...conditions));
       if (rows.length === 0) return [];
       await drizzle.delete(items).where(and(...conditions));
-      await db.persist();
       return rows.map(toItem);
     },
 
     async pruneItems(olderThan: string): Promise<void> {
       const drizzle = db.client();
       await drizzle.delete(items).where(lt(items.createdAt, olderThan));
-      await db.persist({ lazy: true });
     },
 
     /** Every source and category the user has alerts from, for the rule editor. */
@@ -670,7 +658,6 @@ export async function createAlertsRepository(
         repeatCount: input.repeatCount,
         escalateChannelId: input.escalateChannelId,
       });
-      await db.persist();
       return id;
     },
 
@@ -698,7 +685,6 @@ export async function createAlertsRepository(
           escalateChannelId: input.escalateChannelId,
         })
         .where(and(eq(rules.id, id), eq(rules.userId, userId)));
-      await db.persist();
       return true;
     },
 
@@ -712,7 +698,6 @@ export async function createAlertsRepository(
       await drizzle
         .delete(rules)
         .where(and(eq(rules.id, id), eq(rules.userId, userId)));
-      await db.persist();
       return true;
     },
 
@@ -733,7 +718,6 @@ export async function createAlertsRepository(
         alertId,
         dismissedAt: new Date().toISOString(),
       });
-      await db.persist();
     },
 
     /** A user's data was wiped: nothing of theirs stays. */
@@ -750,7 +734,6 @@ export async function createAlertsRepository(
       ]) {
         await drizzle.delete(table).where(eq(table.userId, userId));
       }
-      await db.persist();
     },
   };
   return repository;

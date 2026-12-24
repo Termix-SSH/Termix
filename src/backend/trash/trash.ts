@@ -9,7 +9,6 @@ import {
   createCurrentTrashRepository,
   getCurrentSettingValue,
 } from "../database/repositories/factory.js";
-import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
 import type {
   TrashKind,
   TrashRecord,
@@ -435,7 +434,6 @@ async function restoreItem(
   if (gone) notes.add("folder");
   await createCurrentTrashRepository().remove([item.id]);
   await afterRestore(userId, payloads);
-  await DatabaseSaveTrigger.triggerSave("trash_restore");
   return {
     kind: item.kind as TrashKind,
     name: item.name,

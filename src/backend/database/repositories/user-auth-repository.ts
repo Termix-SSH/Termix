@@ -21,10 +21,7 @@ function normalizeExternalSubject(subject: string): string {
 
 /** External sign-in identities and second-factor enrolments. */
 export class UserAuthRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async findIdentity(
     providerId: string,
@@ -85,7 +82,6 @@ export class UserAuthRepository {
         createdAt: new Date().toISOString(),
       });
     }
-    await this.onWrite?.();
   }
 
   async unlinkProviderForUser(
@@ -101,7 +97,6 @@ export class UserAuthRepository {
         ),
       );
     const affected = rowsAffected(result);
-    if (affected > 0) await this.onWrite?.();
     return affected;
   }
 
@@ -110,7 +105,6 @@ export class UserAuthRepository {
       .delete(userExternalIdentities)
       .where(eq(userExternalIdentities.userId, userId));
     const affected = rowsAffected(result);
-    if (affected > 0) await this.onWrite?.();
     return affected;
   }
 
@@ -119,7 +113,6 @@ export class UserAuthRepository {
       .update(userExternalIdentities)
       .set({ userId: toUserId })
       .where(eq(userExternalIdentities.userId, fromUserId));
-    await this.onWrite?.();
   }
 
   async listSecondFactors(userId: string): Promise<UserSecondFactorRecord[]> {
@@ -173,7 +166,6 @@ export class UserAuthRepository {
       factorId,
       enrolledAt: new Date().toISOString(),
     });
-    await this.onWrite?.();
   }
 
   async removeSecondFactor(
@@ -191,7 +183,6 @@ export class UserAuthRepository {
         ),
       );
     const affected = rowsAffected(result) > 0;
-    if (affected) await this.onWrite?.();
     return affected;
   }
 
@@ -200,7 +191,6 @@ export class UserAuthRepository {
       .delete(userSecondFactors)
       .where(eq(userSecondFactors.userId, userId));
     const affected = rowsAffected(result);
-    if (affected > 0) await this.onWrite?.();
     return affected;
   }
 }

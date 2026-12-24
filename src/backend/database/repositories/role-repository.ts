@@ -39,10 +39,7 @@ type UserRoleNameSwitchResult = {
 };
 
 export class RoleRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async listRoles(): Promise<RoleRecord[]> {
     return this.context.drizzle
@@ -73,7 +70,6 @@ export class RoleRepository {
 
   async createRole(role: NewRoleRecord): Promise<number> {
     const [created] = await insertReturning(this.context, roles, role);
-    await this.afterWrite();
     return created.id;
   }
 
@@ -82,8 +78,6 @@ export class RoleRepository {
       .update(roles)
       .set(update)
       .where(eq(roles.id, id));
-
-    await this.afterWrite();
     return rowsAffected(result) > 0;
   }
 
@@ -99,7 +93,6 @@ export class RoleRepository {
       .where(eq(hostAccess.roleId, id));
 
     await this.context.drizzle.delete(roles).where(eq(roles.id, id));
-    await this.afterWrite();
 
     return {
       deletedUserIds: deletedUserRoles.map((row) => row.userId),
@@ -125,7 +118,6 @@ export class RoleRepository {
     grantedBy: string;
   }): Promise<void> {
     await this.context.drizzle.insert(userRoles).values(input);
-    await this.afterWrite();
   }
 
   async assignRoleNameToUser(input: {
@@ -143,7 +135,6 @@ export class RoleRepository {
       roleId: role.id,
       grantedBy: input.grantedBy,
     });
-    await this.afterWrite();
     return true;
   }
 
@@ -190,10 +181,6 @@ export class RoleRepository {
       removed = rowsAffected(result) > 0;
     }
 
-    if (added || removed) {
-      await this.afterWrite();
-    }
-
     return { added, removed };
   }
 
@@ -201,17 +188,12 @@ export class RoleRepository {
     await this.context.drizzle
       .delete(userRoles)
       .where(and(eq(userRoles.userId, userId), eq(userRoles.roleId, roleId)));
-    await this.afterWrite();
   }
 
   async removeAllRolesFromUser(userId: string): Promise<number> {
     const result = await this.context.drizzle
       .delete(userRoles)
       .where(eq(userRoles.userId, userId));
-
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
 
     return rowsAffected(result);
   }
@@ -301,9 +283,5 @@ export class RoleRepository {
       .from(userRoles)
       .innerJoin(roles, eq(userRoles.roleId, roles.id))
       .where(eq(userRoles.userId, userId));
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

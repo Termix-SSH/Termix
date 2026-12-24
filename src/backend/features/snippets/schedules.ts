@@ -139,13 +139,11 @@ export function createSnippetSchedules(deps: {
 
   async function update(id: number, values: Partial<SnippetScheduleRow>) {
     await ctx.db.client().update(table).set(values).where(eq(table.id, id));
-    await ctx.db.persist();
   }
 
   async function remove(id: number): Promise<void> {
     await saved.remove(String(id));
     await ctx.db.client().delete(table).where(eq(table.id, id));
-    await ctx.db.persist();
   }
 
   /** Sets or clears the core scheduler's row to match ours. */
@@ -423,7 +421,6 @@ export function createSnippetSchedules(deps: {
           pinnedName: snippet.name,
           createdAt: new Date().toISOString(),
         });
-      await ctx.db.persist();
       // Read back without RETURNING, which MySQL lacks.
       const row = (await rows(userId)).find((r) => !before.has(r.id))!;
       await arm(row);

@@ -31,14 +31,10 @@ const MAX_PAGE = 200;
 const JOB_ORIGIN = JSON.stringify({ kind: "job" });
 
 export class OperationRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async insertRun(run: NewOperationRunRecord): Promise<void> {
     await this.context.drizzle.insert(operationRuns).values(run);
-    await this.onWrite?.();
   }
 
   async findRun(id: string): Promise<OperationRunRecord | null> {
@@ -125,7 +121,6 @@ export class OperationRepository {
       .where(
         and(eq(operationRuns.id, id), eq(operationRuns.status, fromStatus)),
       );
-    await this.onWrite?.();
     return rowsAffected(result) > 0;
   }
 
@@ -140,7 +135,6 @@ export class OperationRepository {
         error: "The server stopped during this run. Check the host.",
       })
       .where(eq(operationRuns.status, "running"));
-    await this.onWrite?.();
     return rowsAffected(result);
   }
 
@@ -163,7 +157,6 @@ export class OperationRepository {
 
   async insertApproval(approval: NewOperationApprovalRecord): Promise<void> {
     await this.context.drizzle.insert(operationApprovals).values(approval);
-    await this.onWrite?.();
   }
 
   async findApproval(id: string): Promise<OperationApprovalRecord | null> {
@@ -212,7 +205,6 @@ export class OperationRepository {
           eq(operationApprovals.status, "pending"),
         ),
       );
-    await this.onWrite?.();
     return rowsAffected(result) > 0;
   }
 
@@ -231,7 +223,6 @@ export class OperationRepository {
 
   async insertEvent(event: NewOperationEventRecord): Promise<void> {
     await this.context.drizzle.insert(operationEvents).values(event);
-    await this.onWrite?.();
   }
 
   async listEvents(
@@ -267,7 +258,6 @@ export class OperationRepository {
     const events = await this.context.drizzle
       .delete(operationEvents)
       .where(lt(operationEvents.createdAt, before));
-    await this.onWrite?.();
     return rowsAffected(runs) + rowsAffected(events);
   }
 
@@ -277,6 +267,5 @@ export class OperationRepository {
       .update(operationRuns)
       .set({ username: "deleted user" })
       .where(eq(operationRuns.userId, userId));
-    await this.onWrite?.();
   }
 }

@@ -7,10 +7,7 @@ import { insertReturning, updateReturning } from "./returning.js";
 type PluginStorageRecord = typeof pluginStorage.$inferSelect;
 
 export class PluginStorageRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async get(pluginId: string, key: string): Promise<string | null> {
     const rows = await this.context.drizzle
@@ -80,8 +77,6 @@ export class PluginStorageRepository {
         updatedAt: now,
       });
     }
-
-    await this.afterWrite();
   }
 
   async delete(pluginId: string, key: string): Promise<boolean> {
@@ -92,7 +87,6 @@ export class PluginStorageRepository {
       );
 
     const affected = rowsAffected(result) > 0;
-    if (affected) await this.afterWrite();
     return affected;
   }
 
@@ -101,11 +95,6 @@ export class PluginStorageRepository {
       .delete(pluginStorage)
       .where(eq(pluginStorage.pluginId, pluginId));
 
-    if (rowsAffected(result) > 0) await this.afterWrite();
     return rowsAffected(result);
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

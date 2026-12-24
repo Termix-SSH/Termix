@@ -2,7 +2,6 @@ import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { Request, RequestHandler, Response, Router } from "express";
 import { AuthManager } from "../../auth/auth-manager.js";
 import { isActiveAdmin } from "../../rbac/permission-manager.js";
-import { DatabaseSaveTrigger } from "../../database/database-save-trigger.js";
 import { authLogger } from "../../logging/logger.js";
 import {
   createCurrentUserRepository,
@@ -146,20 +145,6 @@ export function registerUserExternalAccountRoutes(
       await authManager.logoutUser(externalUserId);
       await deleteUserAndRelatedData(externalUserId);
 
-      try {
-        await DatabaseSaveTrigger.forceSave("link_external_explicit_save");
-      } catch (saveError) {
-        authLogger.error(
-          "Failed to persist account linking to disk",
-          saveError,
-          {
-            operation: "link_external_save_failed",
-            externalUserId,
-            targetUserId: targetUser.id,
-          },
-        );
-      }
-
       authLogger.success(
         `External account ${externalUser.username} linked to password account ${targetUser.username}`,
         {
@@ -255,19 +240,6 @@ export function registerUserExternalAccountRoutes(
       await createCurrentUserAuthRepository().unlinkIdentitiesForUser(
         targetUser.id,
       );
-
-      try {
-        await DatabaseSaveTrigger.forceSave("unlink_external_explicit_save");
-      } catch (saveError) {
-        authLogger.error(
-          "Failed to save database after removing an external sign-in",
-          saveError,
-          {
-            operation: "unlink_external_save_failed",
-            targetUserId: targetUser.id,
-          },
-        );
-      }
 
       authLogger.success("External sign-in removed from password account", {
         operation: "unlink_external_from_password_success",

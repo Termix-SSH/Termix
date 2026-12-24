@@ -27,9 +27,6 @@ vi.mock("../../logging/logger.js", () => ({
   sshLogger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
   pluginLogger: { warn: vi.fn() },
 }));
-vi.mock("../../database/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: { batched: (fn: RequestHandler) => fn },
-}));
 vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: async () => {},
   getAuditUsername: async () => "me",

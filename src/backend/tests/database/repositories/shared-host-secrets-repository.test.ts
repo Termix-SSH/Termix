@@ -12,9 +12,7 @@ describe("SharedHostSecretsRepository", () => {
     }
   });
 
-  async function createRepository(
-    onWrite?: () => void | Promise<void>,
-  ): Promise<{
+  async function createRepository(): Promise<{
     repository: SharedHostSecretsRepository;
   }> {
     adapter = new TestSqliteDatabase();
@@ -46,15 +44,12 @@ describe("SharedHostSecretsRepository", () => {
     `);
 
     return {
-      repository: new SharedHostSecretsRepository(context, onWrite),
+      repository: new SharedHostSecretsRepository(context),
     };
   }
 
   it("upserts snapshots per protocol and finds them by host/user/protocol", async () => {
-    let writeCount = 0;
-    const { repository } = await createRepository(() => {
-      writeCount += 1;
-    });
+    const { repository } = await createRepository();
 
     await repository.upsert({
       hostAccessId: 1,
@@ -104,7 +99,6 @@ describe("SharedHostSecretsRepository", () => {
     await expect(
       repository.findForHostUserProtocol(43, "user-1", "ssh"),
     ).resolves.toBeNull();
-    expect(writeCount).toBe(2);
   });
 
   it("deletes stale protocols while keeping the listed ones", async () => {

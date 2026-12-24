@@ -18,7 +18,6 @@ export async function featureDbOf(
   const client = await db.client<PortableDatabase>().catch(() => null);
   return {
     dialect: db.dialect,
-    persist: () => db.persist(),
     define: (definition) => buildTable(featureId, definition) as never,
     client: () => client as PortableDatabase,
   };

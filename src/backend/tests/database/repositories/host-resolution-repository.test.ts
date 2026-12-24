@@ -22,9 +22,7 @@ describe("HostResolutionRepository", () => {
     }
   });
 
-  async function createRepository(
-    onWrite?: () => void | Promise<void>,
-  ): Promise<HostResolutionRepository> {
+  async function createRepository(): Promise<HostResolutionRepository> {
     adapter = new TestSqliteDatabase();
     const context = await adapter.connect();
     await adapter.exec(`
@@ -49,7 +47,7 @@ describe("HostResolutionRepository", () => {
       VALUES (1, 'user-2', 'user-1', 'execute');
     `);
 
-    return new HostResolutionRepository(context, onWrite);
+    return new HostResolutionRepository(context);
   }
 
   it("loads host and credential rows through the decryption boundary", async () => {
@@ -214,8 +212,7 @@ describe("HostResolutionRepository", () => {
   });
 
   it("stores and updates host key verification metadata through the write boundary", async () => {
-    const onWrite = vi.fn();
-    const repository = await createRepository(onWrite);
+    const repository = await createRepository();
 
     await repository.storeHostKey(
       1,
@@ -253,7 +250,6 @@ describe("HostResolutionRepository", () => {
       hostKeyAlgorithm: "sha256",
       hostKeyChangedCount: 1,
     });
-    expect(onWrite).toHaveBeenCalledTimes(3);
   });
 
   it("returns null when user data is locked", async () => {

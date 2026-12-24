@@ -60,7 +60,6 @@ export function createGitStore(ctx: FeatureContext) {
           ...entry,
           createdAt: new Date().toISOString(),
         });
-      await ctx.db.persist();
     },
 
     async update(
@@ -80,12 +79,10 @@ export function createGitStore(ctx: FeatureContext) {
       >,
     ): Promise<void> {
       await ctx.db.client().update(table).set(change).where(one(hostId, stack));
-      await ctx.db.persist();
     },
 
     async remove(hostId: number, stack: string): Promise<void> {
       await ctx.db.client().delete(table).where(one(hostId, stack));
-      await ctx.db.persist();
     },
   };
 }

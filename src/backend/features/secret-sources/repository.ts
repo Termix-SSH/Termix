@@ -103,7 +103,6 @@ export function createSecretSourceRepository(
               }
             ).execute(insert));
       }
-      await db.persist();
       return await findById(input.id);
     },
 
@@ -122,13 +121,11 @@ export function createSecretSourceRepository(
           updatedAt: now,
         })
         .where(eq(table.id, row.id));
-      await db.persist();
     },
 
     async deleteById(id: string): Promise<void> {
       const drizzle = db.client();
       await drizzle.delete(table).where(eq(table.id, id));
-      await db.persist();
     },
   };
 }

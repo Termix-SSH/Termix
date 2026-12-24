@@ -6,10 +6,7 @@ import { rowsAffected } from "./mutation-result.js";
 export type SavedScheduleRecord = typeof savedSchedules.$inferSelect;
 
 export class SavedScheduleRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async find(kind: string, item: string): Promise<SavedScheduleRecord | null> {
     const [row] = await this.context.drizzle
@@ -44,7 +41,6 @@ export class SavedScheduleRepository {
         await update();
       }
     }
-    await this.onWrite?.();
   }
 
   async listDue(kinds: string[], now: string): Promise<SavedScheduleRecord[]> {
@@ -83,15 +79,11 @@ export class SavedScheduleRepository {
           .where(same)
       : await drizzle.delete(savedSchedules).where(same);
     const moved = rowsAffected(result) > 0;
-    if (moved) await this.onWrite?.();
     return moved;
   }
 
   async delete(kind: string, item: string): Promise<void> {
-    const result = await this.context.drizzle
-      .delete(savedSchedules)
-      .where(match(kind, item));
-    if (rowsAffected(result) > 0) await this.onWrite?.();
+    await this.context.drizzle.delete(savedSchedules).where(match(kind, item));
   }
 }
 

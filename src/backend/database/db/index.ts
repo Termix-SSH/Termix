@@ -7,7 +7,6 @@ import path from "path";
 import { databaseLogger } from "../../logging/logger.js";
 import { openSqliteFile } from "./sqlite-file.js";
 import { timeSqlite } from "./slow-queries.js";
-import { DatabaseSaveTrigger } from "../database-save-trigger.js";
 import { resolveDatabaseDialect, type DatabaseDialect } from "./dialect.js";
 import { connectRemoteDatabase } from "./connect.js";
 import { holdDatabase } from "../instance-lock.js";
@@ -32,7 +31,6 @@ let sqlite: Database.Database;
 async function initializeCompleteDatabase(): Promise<void> {
   const opened = await openSqliteFile(dbDir, enableFileEncryption);
   sqlite = timeSqlite(opened.db);
-  DatabaseSaveTrigger.enableDiskMode();
   databaseLogger.info("Initializing SQLite database", {
     operation: "db_init",
     path: opened.file,
@@ -132,9 +130,8 @@ async function initializeDatabase(): Promise<void> {
  * Startup against Postgres or MySQL.
  *
  * Shorter than the SQLite path because most of what that one does has no
- * counterpart here: there is no file to decrypt, no in-memory copy to keep in
- * step with disk, and the schema comes from drizzle-kit migrations instead of
- * the inline DDL in sqlite-tables.ts.
+ * counterpart here: there is no file to open, and the schema comes from
+ * drizzle-kit migrations instead of the inline DDL in sqlite-tables.ts.
  *
  * What does carry over is the settings cache. 27 call sites read settings
  * synchronously, which better-sqlite3 allows and no remote driver does, so the
@@ -181,9 +178,9 @@ async function initializeRemoteDatabase(
 export { initializeDatabase };
 
 /**
- * Closes SQLite and clears temp files. Run by the backend's shutdown after its
- * final save, never on a signal of its own: a second handler used to exit
- * while plugins were still stopping.
+ * Closes SQLite and clears temp files. Run by the backend's shutdown, never on
+ * a signal of its own: a second handler used to exit while plugins were still
+ * stopping.
  */
 export function closeDatabase(): void {
 
@@ -258,9 +255,4 @@ export function getSqlite(): Database.Database {
   return sqlite;
 }
 
-
-
-
-
-export { DatabaseSaveTrigger };
 

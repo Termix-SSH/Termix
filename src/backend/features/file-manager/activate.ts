@@ -88,7 +88,6 @@ export async function activate(ctx: FeatureContext) {
         for (const table of [...Object.values(bookmarks), uploads]) {
           await ctx.db.client().delete(table).where(eq(table.userId, userId));
         }
-        await ctx.db.persist();
       } catch (error) {
         ctx.log.error(
           "Failed to wipe file manager data for user",

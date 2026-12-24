@@ -261,7 +261,7 @@ async function rollBackCreated(
 
 /**
  * The Termix JSON import: shared by POST /host/bulk-import and
- * ctx.hosts.importMany. Callers wrap it in DatabaseSaveTrigger.batched.
+ * ctx.hosts.importMany.
  */
 export async function runBulkImport(
   userId: string,

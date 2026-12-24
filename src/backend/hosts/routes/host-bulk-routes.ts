@@ -15,7 +15,6 @@ import { splitDefaultKey } from "../../../types/host-defaults.js";
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { Request, RequestHandler, Response, Router } from "express";
 import { sshLogger } from "../../logging/logger.js";
-import { DatabaseSaveTrigger } from "../../database/database-save-trigger.js";
 import { createCurrentHostRepository } from "../../database/repositories/factory.js";
 import { validateParentHostId } from "../host-parent-validation.js";
 import { assertHostsUnlocked, sendHostLocked } from "../locks.js";
@@ -145,7 +144,7 @@ export function registerHostBulkRoutes(
     authenticateJWT,
     requireEditPermission,
     requireDataAccess,
-    DatabaseSaveTrigger.batched(async (req: Request, res: Response) => {
+    async (req: Request, res: Response) => {
       const userId = (req as AuthenticatedRequest).userId;
       const { hostIds, updates } = req.body;
 
@@ -324,7 +323,7 @@ export function registerHostBulkRoutes(
         sshLogger.error("Failed to bulk update hosts:", error);
         return res.status(500).json({ error: "Failed to bulk update hosts" });
       }
-    }),
+    },
   );
 
   /**
@@ -396,7 +395,7 @@ export function registerHostBulkRoutes(
     authenticateJWT,
     requireEditPermission,
     requireDataAccess,
-    DatabaseSaveTrigger.batched(async (req: Request, res: Response) => {
+    async (req: Request, res: Response) => {
       const userId = (req as AuthenticatedRequest).userId;
       try {
         const results = await applyBulkEdit({
@@ -421,7 +420,7 @@ export function registerHostBulkRoutes(
         sshLogger.error("Failed to bulk edit hosts:", error);
         res.status(500).json({ error: "Failed to edit the hosts" });
       }
-    }),
+    },
   );
 
   /**
