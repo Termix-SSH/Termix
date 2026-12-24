@@ -1,6 +1,5 @@
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { Request, RequestHandler, Response, Router } from "express";
-import { AuthManager } from "../../auth/auth-manager.js";
 import { isActiveAdmin } from "../../rbac/permission-manager.js";
 import { authLogger } from "../../logging/logger.js";
 import {
@@ -10,11 +9,6 @@ import {
 import { deleteUserAndRelatedData } from "../delete-user-data.js";
 import { isExternalAccount } from "../../auth/external-account.js";
 import { isNonEmptyString } from "../../utils/values.js";
-
-type UserExternalAccountRoutesDeps = {
-  authenticateJWT: RequestHandler;
-  authManager: AuthManager;
-};
 
 /**
  * 2.9.0 could not match a 2.8 OIDC account to its provider and made a second
@@ -47,7 +41,7 @@ async function isLegacyDuplicate(
  */
 export function registerUserExternalAccountRoutes(
   router: Router,
-  { authenticateJWT, authManager }: UserExternalAccountRoutesDeps,
+  authenticateJWT: RequestHandler,
 ): void {
   /**
    * @openapi
@@ -141,8 +135,6 @@ export function registerUserExternalAccountRoutes(
 
       await identities.moveIdentities(externalUserId, targetUser.id);
 
-      await authManager.revokeAllUserSessions(externalUserId);
-      await authManager.logoutUser(externalUserId);
       await deleteUserAndRelatedData(externalUserId);
 
       authLogger.success(

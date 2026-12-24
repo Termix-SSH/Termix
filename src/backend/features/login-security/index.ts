@@ -1,5 +1,5 @@
 import { isSecondFactorAfterExternalLoginEnabled } from "../../auth/core-auth.js";
-import { sessionTimeoutHours } from "../../auth/session-issuer.js";
+import { sessionTimeoutHours } from "../../auth/session-tokens.js";
 import { isEmbeddedBackend } from "../../http/embedded-host.js";
 import type { FeatureContext } from "../types.js";
 import { noteLogin, type LoginEventDetails } from "./new-device.js";

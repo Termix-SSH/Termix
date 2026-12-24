@@ -588,6 +588,7 @@
 - Hosts behind an HTTP or SOCKS proxy no longer time out now and then when the server answers right away
 - A proxy chain with a single SOCKS proxy works
 - Losing a role through single sign-on or a login proxy also takes back what the role shared, the same as when an admin removes it
+- Saving a credential as a new one from a host updates the people the host is shared with, and a folder login no longer replaces it
 
 ### Removed
 

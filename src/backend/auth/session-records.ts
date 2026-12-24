@@ -12,7 +12,8 @@ import {
   createCurrentTrustedDeviceRepository,
 } from "../database/repositories/factory.js";
 
-function parseExternalSession(
+/** What a session row keeps of the external sign in that made it. */
+export function parseExternalSession(
   value: string | null | undefined,
 ): ExternalSessionRef | null {
   if (!value) return null;
@@ -25,6 +26,9 @@ function parseExternalSession(
 }
 
 export class SessionRecords {
+  /** Rows from before tokens were hashed are looked for once per start. */
+  private tokensHashed = false;
+
   async revokeSession(sessionId: string): Promise<boolean> {
     try {
       authLogger.info("User session invalidated", {
@@ -131,19 +135,11 @@ export class SessionRecords {
   async cleanupExpiredSessions(): Promise<number> {
     try {
       const sessionRepository = createCurrentSessionRepository();
-      const now = new Date();
-      await sessionRepository.hashStoredTokens();
-      const expiredSessions = await sessionRepository.listExpired(now);
-
-      const expiredCount = expiredSessions.length;
-
-      if (expiredCount === 0) {
-        return 0;
+      if (!this.tokensHashed) {
+        await sessionRepository.hashStoredTokens();
+        this.tokensHashed = true;
       }
-
-      await sessionRepository.deleteExpired(now);
-
-      return expiredCount;
+      return await sessionRepository.deleteExpired();
     } catch (error) {
       databaseLogger.error("Failed to cleanup expired sessions", error, {
         operation: "sessions_cleanup_failed",

@@ -5,7 +5,6 @@ import { SystemCrypto } from "../crypto/system-crypto.js";
 import { sealOldFields } from "../crypto/seal-old-fields.js";
 import { resolveDatabaseDialect } from "../database/db/dialect.js";
 import { databaseLogger } from "../logging/logger.js";
-import type { DeviceType } from "./user-agent-parser.js";
 import { getCurrentSettingValue } from "../database/repositories/factory.js";
 import { SessionRecords } from "./session-records.js";
 
@@ -15,16 +14,8 @@ export class UserUnlock extends SessionRecords {
   /** Users whose rows were looked over since the start. */
   private readonly sealed = new Set<string>();
 
-  async registerUser(userId: string, _password?: string): Promise<void> {
-    if (!this.userKeys.hasUserDEK(userId)) {
-      await this.userKeys.createUserDEK(userId);
-    }
-  }
-
-  async registerExternalUser(
-    userId: string,
-    _sessionDurationMs?: number,
-  ): Promise<void> {
+  /** Makes the data key of a new account. */
+  async registerUser(userId: string): Promise<void> {
     if (!this.userKeys.hasUserDEK(userId)) {
       await this.userKeys.createUserDEK(userId);
     }
@@ -38,21 +29,12 @@ export class UserUnlock extends SessionRecords {
     return true;
   }
 
-  async authenticateExternalUser(
-    userId: string,
-    _deviceType?: DeviceType,
-  ): Promise<boolean> {
-    if (!this.userKeys.hasUserDEK(userId)) {
-      await this.userKeys.createUserDEK(userId);
-    }
+  async authenticateExternalUser(userId: string): Promise<boolean> {
+    await this.registerUser(userId);
     return this.ensureUserDEK(userId);
   }
 
-  async authenticateUser(
-    userId: string,
-    password: string,
-    _deviceType?: DeviceType,
-  ): Promise<boolean> {
+  async authenticateUser(userId: string, password: string): Promise<boolean> {
     // Password-wrapped legacy DEKs can only be recovered while the password
     // is in hand, so login is where those users migrate to the v3 wrap.
     const migrated = await migratePasswordUserAtLogin(userId, password);
@@ -73,10 +55,7 @@ export class UserUnlock extends SessionRecords {
    * Opens the user's data key with the server-held wrapping, for a sign-in
    * that carries no password (a passkey, trusted proxy login).
    */
-  async unlockWithSystemKey(
-    userId: string,
-    _deviceType?: DeviceType,
-  ): Promise<boolean> {
+  async unlockWithSystemKey(userId: string): Promise<boolean> {
     return this.ensureUserDEK(userId);
   }
 
@@ -120,7 +99,6 @@ export class UserUnlock extends SessionRecords {
   async changeUserPassword(
     userId: string,
     oldPassword: string,
-    _newPassword?: string,
   ): Promise<boolean> {
     // The DEK is no longer derived from the password; the old password is
     // only needed when the user still has a legacy password-wrapped key.

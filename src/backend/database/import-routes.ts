@@ -29,7 +29,6 @@ import {
   readProtocolAuthPayload,
   writeProtocolAuth,
 } from "../hosts/protocol-auth/protocol-auth.js";
-import { parseUserAgent } from "../auth/user-agent-parser.js";
 import { storedCustomFields } from "../../types/custom-fields.js";
 import type { AuthenticatedRequest } from "../../types/index.js";
 import type Database from "better-sqlite3";
@@ -255,7 +254,6 @@ export function registerImportRoute(
         }
 
         const userId = (req as AuthenticatedRequest).userId;
-        const deviceInfo = parseUserAgent(req);
 
         const userRepository = createCurrentUserRepository();
         const userRecord = await userRepository.findById(userId);
@@ -268,10 +266,8 @@ export function registerImportRoute(
 
         if (!DataCrypto.getUserDataKey(userId)) {
           if (isExternalUser) {
-            const externalUnlocked = await authManager.authenticateExternalUser(
-              userId,
-              deviceInfo.type,
-            );
+            const externalUnlocked =
+              await authManager.authenticateExternalUser(userId);
             if (!externalUnlocked) {
               return res.status(403).json({
                 error: "Failed to unlock user data with SSO credentials",

@@ -1,11 +1,9 @@
+import { requireCurrentAdmin } from "../users/current-user.js";
 import { getErrorMessage } from "../utils/error-message.js";
 import type { AuthenticatedRequest } from "../../types/index.js";
 import type { RequestHandler, Router } from "express";
-import { isActiveAdmin } from "../rbac/permission-manager.js";
 import { authLogger } from "../logging/logger.js";
 import { logAudit, getRequestMeta } from "../audit/audit-logger.js";
-import { createCurrentUserRepository } from "../database/repositories/factory.js";
-import type { UserRecord } from "../database/repositories/user-repository.js";
 import { TlsValidationError } from "./certificate.js";
 import {
   getTlsStatus,
@@ -13,14 +11,6 @@ import {
   stopTlsRenewal,
   writeTlsCertificate,
 } from "./tls-service.js";
-
-async function getAdminActor(
-  userId: string | undefined,
-): Promise<UserRecord | null> {
-  if (!userId) return null;
-  const user = await createCurrentUserRepository().findById(userId);
-  return isActiveAdmin(user) ? user : null;
-}
 
 export function registerTlsRoutes(
   router: Router,
@@ -44,7 +34,9 @@ export function registerTlsRoutes(
    */
   router.get("/tls-certificate", authenticateJWT, async (req, res) => {
     try {
-      const actor = await getAdminActor((req as AuthenticatedRequest).userId);
+      const actor = await requireCurrentAdmin(
+        (req as AuthenticatedRequest).userId,
+      );
       if (!actor) {
         return res.status(403).json({ error: "Not authorized" });
       }
@@ -86,7 +78,7 @@ export function registerTlsRoutes(
    */
   router.post("/tls-certificate", authenticateJWT, async (req, res) => {
     const userId = (req as AuthenticatedRequest).userId;
-    const actor = await getAdminActor(userId);
+    const actor = await requireCurrentAdmin(userId);
     if (!actor) {
       return res.status(403).json({ error: "Not authorized" });
     }

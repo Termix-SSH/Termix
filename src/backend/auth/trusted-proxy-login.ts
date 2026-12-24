@@ -9,6 +9,8 @@ import {
   createCurrentUserRepository,
 } from "../database/repositories/factory.js";
 import { AuthManager } from "./auth-manager.js";
+import type { JWTPayload } from "./auth-request.js";
+import { readToken } from "./jwt.js";
 import { parseUserAgent } from "./user-agent-parser.js";
 import type { getTrustedProxyAuthConfig } from "./trusted-proxy-auth.js";
 import { listExternalLoginMethods } from "./routes/auth-routes.js";
@@ -93,9 +95,7 @@ export async function loginProxyUser(
   PermissionManager.getInstance().invalidateUserPermissionCache(userRecord.id);
 
   const deviceInfo = parseUserAgent(req);
-  if (
-    !(await authManager.unlockWithSystemKey(userRecord.id, deviceInfo.type))
-  ) {
+  if (!(await authManager.unlockWithSystemKey(userRecord.id))) {
     return { status: 409, error: "User encryption data is unavailable" };
   }
   await syncSharedCredentialsForUserRoles(
@@ -118,7 +118,6 @@ export async function loginProxyUser(
     maxAgeSeconds: policy.maxSessionSeconds,
     idleTimeoutSeconds: policy.idleTimeoutSeconds,
   });
-  const payload = await authManager.verifyJWTToken(token);
   const { ipAddress, userAgent } = getRequestMeta(req);
   await logAudit({
     userId: userRecord.id,
@@ -133,7 +132,7 @@ export async function loginProxyUser(
   authLogger.success("Trusted proxy login successful", {
     operation: "trusted_proxy_login",
     userId: userRecord.id,
-    sessionId: payload?.sessionId,
+    sessionId: readToken<JWTPayload>(token).sessionId,
     mappedRoles,
   });
 

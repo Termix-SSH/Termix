@@ -310,18 +310,18 @@ export class UserRepository {
 
   async countAdmins(): Promise<number> {
     const rows = await this.context.drizzle
-      .select({ id: users.id })
+      .select({ count: sql<number>`COUNT(*)` })
       .from(users)
       .where(and(eq(users.isAdmin, true), isNull(users.disabledAt)));
 
-    return rows.length;
+    return countValue(rows[0]?.count);
   }
 
   async countAll(): Promise<number> {
     const rows = await this.context.drizzle
-      .select({ id: users.id })
+      .select({ count: sql<number>`COUNT(*)` })
       .from(users);
 
-    return rows.length;
+    return countValue(rows[0]?.count);
   }
 }

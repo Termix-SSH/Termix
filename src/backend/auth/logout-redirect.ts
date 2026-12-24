@@ -3,21 +3,9 @@ import { createCurrentSessionRepository } from "../database/repositories/factory
 import { authLogger } from "../logging/logger.js";
 import { getRequestBaseUrlWithForceHTTPS } from "../http/request-origin.js";
 import { getLoginMethod } from "./registry.js";
-import type { ExternalSessionRef } from "./types.js";
+import { parseExternalSession } from "./session-records.js";
 
 const LOGOUT_REDIRECT_TIMEOUT_MS = 5000;
-
-function readRef(value: string | null | undefined): ExternalSessionRef | null {
-  if (!value) return null;
-  try {
-    const parsed: unknown = JSON.parse(value);
-    return parsed && typeof parsed === "object"
-      ? (parsed as ExternalSessionRef)
-      : null;
-  } catch {
-    return null;
-  }
-}
 
 /** A sign out address a plugin gave, when it is plain http or https. */
 export function safeRedirect(value: unknown): string | null {
@@ -44,7 +32,7 @@ export async function logoutRedirectFor(
   if (!sessionId) return null;
   try {
     const session = await createCurrentSessionRepository().findById(sessionId);
-    const ref = readRef(session?.externalSessionRef);
+    const ref = parseExternalSession(session?.externalSessionRef);
     const method = ref?.methodId ? getLoginMethod(ref.methodId) : undefined;
     if (!ref || !method?.logoutRedirect) return null;
     const ask = method.logoutRedirect({

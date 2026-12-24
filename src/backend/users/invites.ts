@@ -260,7 +260,7 @@ export async function acceptInvite(
       roleName: "user",
       grantedBy: invite.createdBy ?? id,
     });
-    await AuthManager.getInstance().registerUser(id, password);
+    await AuthManager.getInstance().registerUser(id);
     await applyInviteRoles(id, parseRoleIds(invite.roleIds), invite.createdBy);
 
     // An admin invite still goes through the cooling-off wait.

@@ -157,10 +157,7 @@ async function provisionLocalDesktopUserIfNeeded(): Promise<void> {
     );
   }
 
-  await AuthManager.getInstance().registerUser(
-    id,
-    crypto.randomBytes(32).toString("hex"),
-  );
+  await AuthManager.getInstance().registerUser(id);
 
   systemLogger.success("Auto-provisioned local desktop user", {
     operation: "desktop_auto_provision",

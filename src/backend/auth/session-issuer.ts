@@ -4,6 +4,7 @@
  * they all behave the same way.
  */
 
+import { sessionTimeoutHours } from "./session-tokens.js";
 import { isExternalAccount } from "./external-account.js";
 import type { Request, Response } from "express";
 import { AuthManager } from "./auth-manager.js";
@@ -15,7 +16,6 @@ import { recordLogin } from "./login-history.js";
 import { emitInternalEvent } from "../hosts/internal-events.js";
 import {
   createCurrentRoleRepository,
-  createCurrentSettingsRepository,
   createCurrentUserAuthRepository,
   createCurrentUserRepository,
 } from "../database/repositories/factory.js";
@@ -31,14 +31,6 @@ export function isNativeAppRequest(req: Request): boolean {
     (req.get("User-Agent") || "").startsWith("Termix-Mobile/") ||
     req.get("X-Electron-App") === "true"
   );
-}
-
-/** The admin's session length, 24 hours unless changed. */
-export async function sessionTimeoutHours(): Promise<number> {
-  const value = await createCurrentSettingsRepository().get(
-    "session_timeout_hours",
-  );
-  return value ? parseInt(value, 10) || 24 : 24;
 }
 
 /** Cookie lifetime: 30 days when remembered, else session_timeout_hours. */

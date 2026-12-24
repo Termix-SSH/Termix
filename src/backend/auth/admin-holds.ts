@@ -88,11 +88,6 @@ interface HoldSettings {
   active: boolean;
 }
 
-async function adminCount(): Promise<number> {
-  const users = await createCurrentUserRepository().listAll();
-  return users.filter((user) => isActiveAdmin(user)).length;
-}
-
 export async function getHoldSettings(): Promise<HoldSettings> {
   const forced = envMinutes();
   const stored = Number(
@@ -100,7 +95,7 @@ export async function getHoldSettings(): Promise<HoldSettings> {
   );
   const minutes =
     forced ?? (Number.isFinite(stored) && stored > 0 ? Math.floor(stored) : 0);
-  const count = await adminCount();
+  const count = await createCurrentUserRepository().countAdmins();
   return {
     minutes,
     forcedByEnv: forced !== null,

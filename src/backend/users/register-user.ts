@@ -67,7 +67,7 @@ export async function registerLocalUser(
   }
 
   try {
-    await authManager.registerUser(id, password);
+    await authManager.registerUser(id);
   } catch (encryptionError) {
     await userRepository.delete(id);
     authLogger.error(

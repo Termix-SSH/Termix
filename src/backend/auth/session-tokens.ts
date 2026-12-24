@@ -32,6 +32,14 @@ function serializeExternalSession(
   });
 }
 
+/** The admin setting for how long a sign in lasts. */
+export async function sessionTimeoutHours(): Promise<number> {
+  const value = await createCurrentSettingsRepository().get(
+    "session_timeout_hours",
+  );
+  return value ? parseInt(value, 10) || 24 : 24;
+}
+
 interface VerifyOptions {
   allowSocketTicket?: boolean;
   /** Takes frame tokens of this plugin. */
@@ -71,30 +79,18 @@ export class SessionTokens extends UserUnlock {
     }
     const jwtSecret = await this.systemCrypto.getJWTSecret();
 
-    const timeoutValue = await createCurrentSettingsRepository().get(
-      "session_timeout_hours",
-    );
-    const defaultExpiry = `${timeoutValue ? parseInt(timeoutValue, 10) || 24 : 24}h`;
-
-    let expiresIn = options.expiresIn;
-    if (!expiresIn && !options.pendingTOTP) {
-      if (options.rememberMe) {
-        expiresIn = "30d";
-      } else {
-        expiresIn = defaultExpiry;
-      }
-    } else if (!expiresIn) {
-      expiresIn = defaultExpiry;
+    const expiresIn =
+      options.expiresIn ||
+      (options.rememberMe && !options.pendingTOTP
+        ? "30d"
+        : `${await sessionTimeoutHours()}h`);
+    let expiresInSeconds = this.parseExpiresIn(expiresIn) / 1000;
+    if (options.maxAgeSeconds) {
+      expiresInSeconds = Math.min(
+        expiresInSeconds,
+        Math.floor(options.maxAgeSeconds),
+      );
     }
-    if (
-      options.maxAgeSeconds &&
-      options.maxAgeSeconds * 1000 < this.parseExpiresIn(expiresIn)
-    ) {
-      expiresIn = `${Math.floor(options.maxAgeSeconds)}s`;
-    }
-
-    const expirationMs = this.parseExpiresIn(expiresIn);
-    const expiresInSeconds = expirationMs / 1000;
 
     const payload: JWTPayload = { userId };
     if (options.pendingTOTP) {
@@ -111,7 +107,9 @@ export class SessionTokens extends UserUnlock {
       const token = await signToken(payload, jwtSecret, { expiresInSeconds });
 
       const now = new Date();
-      const expiresAt = new Date(now.getTime() + expirationMs).toISOString();
+      const expiresAt = new Date(
+        now.getTime() + expiresInSeconds * 1000,
+      ).toISOString();
       const createdAt = now.toISOString();
 
       try {

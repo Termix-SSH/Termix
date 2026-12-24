@@ -24,7 +24,6 @@ const h = vi.hoisted(() => ({
     subject: string;
   }>,
   deleted: [] as string[],
-  revoked: [] as string[],
 }));
 
 function withIdentities(user: User | undefined) {
@@ -109,22 +108,12 @@ beforeEach(async () => {
   ]);
   h.identities = [{ userId: "sso", providerId: "ldap:4", subject: "alice" }];
   h.deleted = [];
-  h.revoked = [];
 
   const router = express.Router();
   router.use(express.json());
-  registerUserExternalAccountRoutes(router, {
-    authenticateJWT: (req, _res, next) => {
-      (req as unknown as { userId: string }).userId =
-        req.header("x-user") ?? "";
-      next();
-    },
-    authManager: {
-      revokeAllUserSessions: async (userId: string) => {
-        h.revoked.push(userId);
-      },
-      logoutUser: () => {},
-    } as never,
+  registerUserExternalAccountRoutes(router, (req, _res, next) => {
+    (req as unknown as { userId: string }).userId = req.header("x-user") ?? "";
+    next();
   });
   const app = express();
   app.use("/users", router);
@@ -155,7 +144,6 @@ describe("linking an external account to a password account", () => {
     expect(h.identities).toEqual([
       { userId: "local", providerId: "ldap:4", subject: "alice" },
     ]);
-    expect(h.revoked).toEqual(["sso"]);
     expect(h.deleted).toEqual(["sso"]);
   });
 
