@@ -40,6 +40,7 @@ export function useFilesEdit(
     sshSessionIdRef,
     currentPathRef,
     files,
+    setSelection,
   } = stateActions;
   const { handleRefreshDirectory } = directoryActions;
   const { ensureSSHConnection } = sessionActions;
@@ -207,6 +208,8 @@ export function useFilesEdit(
         operationPath,
         renameOptimisticItem(operationFiles, file.path, newName),
       );
+      // The renamed file stays selected, so the keyboard goes on from it.
+      setSelection([{ ...file, name: newName, path: renamedPath }]);
     }
     setEditingFile(null);
 

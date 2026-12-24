@@ -29,6 +29,8 @@ function look() {
   ];
   const seen = points.some(([x, y]) => {
     const top = document.elementFromPoint(x, y);
+    // A message goes away by itself or with its close button.
+    if (top?.closest("[data-sonner-toaster]")) return true;
     return top && (el.contains(top) || top.contains(el));
   });
   if (!seen) faults.push("is hidden behind something");

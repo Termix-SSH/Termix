@@ -265,7 +265,8 @@ export function useFilesState({
   const [pendingSudoOperation, setPendingSudoOperation] =
     useState<PendingSudoOperation | null>(null);
 
-  const { selectedFiles, clearSelection, setSelection } = useFileSelection();
+  const { selectedFiles, clearSelection, setSelection, keepSelection } =
+    useFileSelection();
 
   const commitFilesForPath = useCallback(
     (sessionId: string, path: string, next: FileItem[]) => {
@@ -453,6 +454,7 @@ export function useFilesState({
     listError,
     deletingPaths,
     setSelection,
+    keepSelection,
     editingFile,
     contextMenu,
     trashOpen,

@@ -35,7 +35,7 @@ export function useFilesDirectory(
     lastPathChangeRef,
     currentLoadingPathRef,
     setFiles,
-    clearSelection,
+    keepSelection,
     setIsLoading,
     setPrefetchListing,
     setNavHistory,
@@ -164,7 +164,7 @@ export function useFilesDirectory(
         const cached = peekCachedFileList(sshSessionId, resolvedPath);
         if (cached) {
           setFiles(cached.files);
-          clearSelection();
+          keepSelection(cached.files);
         }
         setIsLoading(!cached);
 
@@ -200,7 +200,7 @@ export function useFilesDirectory(
         }
         lastSuccessfulPathRef.current = listedPath;
         setListError(null);
-        clearSelection();
+        keepSelection(files);
         return true;
       } catch (error: unknown) {
         if (directoryRequestRef.current === requestId) {
@@ -318,7 +318,7 @@ export function useFilesDirectory(
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the rest are refs, setters and ensureSSHConnection, which changes every render
-    [sshSessionId, clearSelection, t, sudoDialogOpen, currentHost],
+    [sshSessionId, keepSelection, t, sudoDialogOpen, currentHost],
   );
 
   const debouncedLoadDirectory = useCallback(
