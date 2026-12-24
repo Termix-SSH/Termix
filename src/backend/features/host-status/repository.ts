@@ -5,6 +5,7 @@ import {
   type StoredState,
 } from "../../../types/host-status/history.js";
 import { formatSqlTimestamp as sqlTimestamp } from "../../database/repositories/sql-timestamp.js";
+import { insertId } from "../shared/insert-id.js";
 import type { FeatureDatabase } from "../types.js";
 import type { RecorderStore } from "./recorder.js";
 import { statusChanges } from "./tables.js";
@@ -15,10 +16,6 @@ interface ChangeRow {
   ts: string;
   state: string;
   downShare: number | null;
-}
-
-interface MySqlInsertedId {
-  $returningId(): Promise<Array<{ id: number }>>;
 }
 
 const parse = (ts: string) => Date.parse(`${ts.replace(" ", "T")}Z`);
@@ -89,35 +86,12 @@ export function createStatusHistoryRepository(db: FeatureDatabase) {
     },
 
     async add(hostId, at, state, down) {
-      const insert = db
-        .client()
-        .insert(table)
-        .values({
-          hostId,
-          ts: sqlTimestamp(new Date(at)),
-          state,
-          ...(down === undefined ? {} : { downShare: down }),
-        });
-      let id: number;
-      if (db.dialect === "mysql") {
-        // define() builds a sqlite table, so the id is read back instead.
-        await insert;
-        const rows = await db
-          .client()
-          .select({ id: max(table.id) })
-          .from(table)
-          .where(eq(table.hostId, hostId));
-        id = Number(rows[0]?.id);
-      } else {
-        const rows = await (
-          insert as unknown as {
-            returning: (
-              fields: unknown,
-            ) => Promise<Array<MySqlInsertedId | { id: number }>>;
-          }
-        ).returning({ id: table.id });
-        id = Number((rows[0] as { id: number }).id);
-      }
+      const id = await insertId(db, table, {
+        hostId,
+        ts: sqlTimestamp(new Date(at)),
+        state,
+        ...(down === undefined ? {} : { downShare: down }),
+      });
       await persist();
       return id;
     },

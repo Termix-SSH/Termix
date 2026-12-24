@@ -577,6 +577,8 @@
 - A host shared with someone directly and through a role now gives them the higher of the two levels
 - Sync gives a host shared with you more than once the highest of its levels, like the rest of the app
 - An action no longer waits behind status checks of hosts that don't answer
+- Recent activity is saved on MySQL
+- One alert channel that doesn't answer no longer holds up the others
 
 ### Removed
 

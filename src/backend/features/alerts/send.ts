@@ -4,6 +4,9 @@ import { DeviceGoneError } from "./channels/mobile.js";
 import type { OutgoingAlert, SenderDeps } from "./channels/types.js";
 import { describeSendError, sendToChannel } from "./senders.js";
 import { countAlert } from "../../metrics/registry.js";
+import { mapLimit } from "../../utils/limiter.js";
+
+const AT_ONCE = 8;
 
 /**
  * Sends to each channel and reports how each one went. onGone hears about
@@ -15,16 +18,16 @@ export async function deliverToChannels(
   senders: SenderDeps,
   onGone?: (channel: DeliverableChannel) => Promise<void>,
 ): Promise<DeliveryResult[]> {
-  const results: DeliveryResult[] = [];
-  for (const channel of targets) {
+  // Side by side, so a channel that never answers can't hold up the others.
+  return mapLimit(targets, AT_ONCE, async (channel) => {
+    const { id: channelId, name } = channel;
     if (!channel.config) {
-      results.push({
-        channelId: channel.id,
-        name: channel.name,
+      return {
+        channelId,
+        name,
         ok: false,
         error: "Channel needs to be saved again before it can send",
-      });
-      continue;
+      };
     }
     try {
       await sendToChannel(
@@ -33,19 +36,13 @@ export async function deliverToChannels(
         senders,
       );
       countAlert(channel.type, true);
-      results.push({ channelId: channel.id, name: channel.name, ok: true });
+      return { channelId, name, ok: true };
     } catch (error) {
       countAlert(channel.type, false);
       if (error instanceof DeviceGoneError && onGone) {
         await onGone(channel).catch(() => undefined);
       }
-      results.push({
-        channelId: channel.id,
-        name: channel.name,
-        ok: false,
-        error: describeSendError(error),
-      });
+      return { channelId, name, ok: false, error: describeSendError(error) };
     }
-  }
-  return results;
+  });
 }

@@ -24,7 +24,8 @@ import {
   type SummarySettings,
   type WeeklyWindow,
 } from "../../../types/alerts/types.js";
-import type { FeatureDatabase, FeatureTable } from "../types.js";
+import { insertId } from "../shared/insert-id.js";
+import type { FeatureDatabase } from "../types.js";
 import {
   channels as channelsDef,
   dismissed as dismissedDef,
@@ -194,24 +195,6 @@ export async function createAlertsRepository(
   const followups = db.define<{ id: number; userId: string }>(followupsDef);
   const maintenance = db.define<{ id: number; userId: string }>(maintenanceDef);
 
-  /** Inserts one row and returns its id. MySQL has no RETURNING. */
-  async function insertId(
-    table: FeatureTable<{ id: number }>,
-    values: Record<string, unknown>,
-  ): Promise<number> {
-    const drizzle = db.client();
-    if (db.dialect === "mysql") {
-      const result = await drizzle.insert(table).values(values);
-      const header = Array.isArray(result) ? result[0] : result;
-      return Number(header?.insertId);
-    }
-    const rows = await drizzle
-      .insert(table)
-      .values(values)
-      .returning({ id: table.id });
-    return Number(rows[0].id);
-  }
-
   /** Null when the config was never sealed here, i.e. still waiting on its upgrade. */
   async function openConfig(
     stored: string | null,
@@ -320,7 +303,7 @@ export async function createAlertsRepository(
       },
     ): Promise<number> {
       const now = new Date().toISOString();
-      const id = await insertId(channels, {
+      const id = await insertId(db, channels, {
         userId,
         name: input.name,
         type: input.type,
@@ -403,7 +386,7 @@ export async function createAlertsRepository(
 
     async insertItem(item: NewItem): Promise<AlertItem> {
       const createdAt = item.createdAt ?? new Date().toISOString();
-      const id = await insertId(items, {
+      const id = await insertId(db, items, {
         userId: item.userId,
         source: item.source,
         category: item.category,
@@ -675,7 +658,7 @@ export async function createAlertsRepository(
       userId: string,
       input: Omit<AlertRule, "id">,
     ): Promise<number> {
-      const id = await insertId(rules, {
+      const id = await insertId(db, rules, {
         userId,
         name: input.name,
         pattern: input.match,

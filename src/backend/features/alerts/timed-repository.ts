@@ -1,7 +1,8 @@
 /** Held alerts, pending repeats and maintenance windows. */
 
 import { and, asc, eq, inArray, isNotNull, isNull, lt, lte } from "drizzle-orm";
-import type { FeatureDatabase, FeatureTable } from "../types.js";
+import { insertId } from "../shared/insert-id.js";
+import type { FeatureDatabase } from "../types.js";
 import type { Followup } from "./routing.js";
 import {
   channels as channelsDef,
@@ -86,23 +87,6 @@ export function createTimedRepository(db: FeatureDatabase) {
     summary: string | null;
     lastSummaryAt: string | null;
   }>(channelsDef);
-
-  async function insertId(
-    table: FeatureTable<{ id: number }>,
-    values: Record<string, unknown>,
-  ): Promise<number> {
-    const drizzle = db.client();
-    if (db.dialect === "mysql") {
-      const result = await drizzle.insert(table).values(values);
-      const header = Array.isArray(result) ? result[0] : result;
-      return Number(header?.insertId);
-    }
-    const rows = await drizzle
-      .insert(table)
-      .values(values)
-      .returning({ id: table.id });
-    return Number(rows[0].id);
-  }
 
   return {
     async hold(
@@ -228,7 +212,7 @@ export function createTimedRepository(db: FeatureDatabase) {
     async addMaintenance(
       values: Omit<MaintenanceRow, "id" | "createdAt">,
     ): Promise<number> {
-      const id = await insertId(maintenance, {
+      const id = await insertId(db, maintenance, {
         ...values,
         createdAt: new Date().toISOString(),
       });

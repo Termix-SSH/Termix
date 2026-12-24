@@ -22,6 +22,7 @@ import {
   hostMetricsPreferences,
   layoutTemplates,
 } from "./tables.js";
+import { insertId } from "../shared/insert-id.js";
 import type { FeatureDatabase, FeatureTable } from "../types.js";
 
 interface HealthResultInput {
@@ -88,11 +89,6 @@ type TemplateRow = LayoutTemplateRow & {
   userId: string;
   syncId: string | null;
 };
-
-/** What the MySQL driver has instead of RETURNING. */
-interface MySqlInsertedId {
-  $returningId(): Promise<Array<{ id: number }>>;
-}
 
 /** Timestamps are text in `YYYY-MM-DD HH:MM:SS` UTC, which sorts in time order. */
 export function sqlTimestamp(date: Date): string {
@@ -335,14 +331,9 @@ export function createHostMetricsRepository(db: FeatureDatabase) {
             .from(templates)
             .where(eq(templates.userId, userId));
           if (total.value >= MAX_TEMPLATES) return null;
-          const insert = drizzle
-            .insert(templates)
-            .values({ userId, ...values });
-          const [row] = await (db.dialect === "mysql"
-            ? (insert as unknown as MySqlInsertedId).$returningId()
-            : insert.returning({ id: templates.id }));
+          const id = await insertId(db, templates, { userId, ...values });
           await db.persist();
-          return { id: Number(row.id), ...values };
+          return { id, ...values };
         });
       templateCreates.set(userId, pending);
       try {
