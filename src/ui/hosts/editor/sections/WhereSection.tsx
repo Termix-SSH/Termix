@@ -21,8 +21,13 @@ import type { HostFormState } from "../use-host-form";
 import { Field, NumberInput } from "../fields";
 import { useFolderOptions } from "../use-folder-options";
 
-// Shown as the joined buttons; the other types sit in a menu.
-const MAIN_TYPES = ["enableSsh", "enableRdp", "enableVnc", "enableTelnet"];
+/** The joined buttons; other types sit in a menu. All can use jump hosts. */
+export const MAIN_TYPES = [
+  "enableSsh",
+  "enableRdp",
+  "enableVnc",
+  "enableTelnet",
+];
 
 /** The connection types a host has. More than one can be on. */
 export function TypeToggles({ state }: { state: HostFormState }) {

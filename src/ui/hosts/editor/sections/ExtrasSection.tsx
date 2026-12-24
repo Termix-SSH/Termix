@@ -11,6 +11,7 @@ import { Textarea } from "@/components/textarea";
 import { DefaultsOnly, HostOnly } from "@/lib/host-defaults-context";
 import { useDesktopLinked } from "@/lib/linked-server";
 import type { Host } from "@/types/ui-types";
+import { MAIN_TYPES } from "./WhereSection";
 import type { HostFormState } from "../use-host-form";
 import { ConnectFactorSwitch } from "../connect-factor";
 import { CustomFieldsRow } from "./CustomFieldsRow";
@@ -187,9 +188,10 @@ export function ExtrasSection({
   const { form, setField, protocols } = state;
   const ids = useId();
   const linked = useDesktopLinked();
+  const connects = MAIN_TYPES.some((type) => protocols[type]);
   return (
     <SectionCard title={t("hostEditor.extras")} icon={<SlidersIcon />}>
-      {(protocols.enableSsh || state.defaultsMode) && (
+      {(connects || state.defaultsMode) && (
         <JumpHostsField state={state} hosts={hosts} host={host} />
       )}
       <HostOnly>

@@ -114,8 +114,14 @@ function Where({
   );
 }
 
-function Extras({ host = hosts[0] }: { host?: Host | null }) {
-  const state = useFormState({}, { enableSsh: true });
+function Extras({
+  host = hosts[0],
+  protocols = { enableSsh: true },
+}: {
+  host?: Host | null;
+  protocols?: Record<string, boolean>;
+}) {
+  const state = useFormState({}, protocols);
   return (
     <ExtrasSection state={state} hosts={hosts} host={host} onShare={() => {}} />
   );
@@ -246,6 +252,19 @@ describe("ExtrasSection", () => {
     expect(latest.notes).toBe("rack 4");
     fireEvent.click(screen.getByRole("switch"));
     expect(latest.pin).toBe(true);
+  });
+
+  it.each(["enableSsh", "enableRdp", "enableVnc", "enableTelnet"])(
+    "shows the jump hosts with only %s on",
+    (type) => {
+      render(<Extras protocols={{ [type]: true }} />);
+      expect(screen.getByLabelText("hostEditor.jumpNumber")).toBeTruthy();
+    },
+  );
+
+  it("has no jump hosts when nothing can use them", () => {
+    render(<Extras protocols={{ enableSsh: false }} />);
+    expect(screen.queryByLabelText("hostEditor.jumpNumber")).toBeNull();
   });
 
   it("offers sharing only when a share action is given", () => {
