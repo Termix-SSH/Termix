@@ -18,7 +18,7 @@ import { featureContextOf } from "../../fixtures/feature-context.js";
 // Tests of the wait itself set it back.
 refusal.minMs = 0;
 
-export const manifest = manifestJson as unknown as PluginManifest;
+const manifest = manifestJson as unknown as PluginManifest;
 
 export const SERVICE: FakeEntry = {
   dn: "cn=service,dc=example,dc=com",
@@ -62,7 +62,6 @@ export interface TestServer {
     path: string,
     options?: { user?: string; body?: unknown },
     // Route bodies vary per test; asserting on them is the point.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ) => Promise<{ status: number; body: any }>;
   /** Signs in the way core calls the login method. */
   signIn: (

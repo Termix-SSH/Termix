@@ -33,11 +33,16 @@ export const manifest: PluginManifest = {
   capabilities: [
     "hosts:read",
     "credentials:use",
+    "credentials:read",
     "ssh:connect",
     "network:serve",
+    "network:outbound",
+    "files:own",
     "ui:surface",
     "events:core",
     "kv:own",
+    "db:own",
+    "secrets:own",
     "notify:send",
     "users:impersonate",
     "operations:provide",
@@ -68,6 +73,11 @@ export const manifest: PluginManifest = {
     },
     {
       service: "docker.events",
+      version: "1.0.0",
+      permission: "docker.use",
+    },
+    {
+      service: "docker.files",
       version: "1.0.0",
       permission: "docker.use",
     },

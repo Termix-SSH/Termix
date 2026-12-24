@@ -1,9 +1,9 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import React, { lazy, Suspense, useState, useEffect } from "react";
 import { Button } from "@/components/button";
 import { LoadingState } from "@/components/loading-state";
 import { toast } from "sonner";
 import { runDownloadJob } from "../lib/file-jobs";
+import { reconnectHost } from "../reconnect-host";
 import { useTranslation } from "@/app-api";
 import {
   ArrowSwitchIcon,
@@ -16,8 +16,6 @@ import {
 import {
   readSSHFile,
   downloadSSHFileStream,
-  getSSHStatus,
-  connectSSH,
 } from "../api/ssh-file-operations-api";
 import type { FileItem, SSHHost } from "../host-types";
 
@@ -51,43 +49,6 @@ export function DiffViewer({
   );
   const [showLineNumbers, setShowLineNumbers] = useState(true);
 
-  const ensureSSHConnection = async () => {
-    try {
-      const status = await getSSHStatus(sshSessionId);
-      if (!status.connected) {
-        await connectSSH(sshSessionId, {
-          hostId: sshHost.id,
-          connectionOrigin: sshHost.connectionOrigin,
-          syncId: sshHost.syncId ?? null,
-          ip: sshHost.ip,
-          port: sshHost.port,
-          username: sshHost.username,
-          password: sshHost.password,
-          sshKey: sshHost.key,
-          keyPassword: sshHost.keyPassword,
-          authType: sshHost.authType,
-          credentialId: sshHost.credentialId,
-          userId: sshHost.userId,
-        });
-      }
-    } catch {
-      await connectSSH(sshSessionId, {
-        hostId: sshHost.id,
-        connectionOrigin: sshHost.connectionOrigin,
-        syncId: sshHost.syncId ?? null,
-        ip: sshHost.ip,
-        port: sshHost.port,
-        username: sshHost.username,
-        password: sshHost.password,
-        sshKey: sshHost.key,
-        keyPassword: sshHost.keyPassword,
-        authType: sshHost.authType,
-        credentialId: sshHost.credentialId,
-        userId: sshHost.userId,
-      });
-    }
-  };
-
   const loadFileContents = async () => {
     if (file1.type !== "file" || file2.type !== "file") {
       setError(t("fileManager.canOnlyCompareFiles"));
@@ -98,7 +59,7 @@ export function DiffViewer({
       setIsLoading(true);
       setError(null);
 
-      await ensureSSHConnection();
+      await reconnectHost(sshSessionId, sshHost, t);
 
       const [response1, response2] = await Promise.all([
         readSSHFile(sshSessionId, file1.path),
@@ -142,15 +103,17 @@ export function DiffViewer({
   const handleDownloadFile = async (file: FileItem) => {
     try {
       await runDownloadJob({
+        sessionId: sshSessionId,
         name: file.name,
-        run: async (onProgress, signal) => {
-          await ensureSSHConnection();
+        run: async (onProgress, signal, transfer) => {
+          await reconnectHost(sshSessionId, sshHost, t);
           signal.throwIfAborted();
           await downloadSSHFileStream(
             sshSessionId,
             file.path,
             onProgress,
             signal,
+            transfer,
           );
         },
       });
@@ -166,6 +129,7 @@ export function DiffViewer({
 
   useEffect(() => {
     loadFileContents();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loads again only when the files or the session change
   }, [file1, file2, sshSessionId]);
 
   if (isLoading) {
@@ -183,7 +147,7 @@ export function DiffViewer({
           <FileIcon className="size-preview-icon mx-auto mb-4 text-error opacity-50" />
           <p className="text-error mb-4">{error}</p>
           <Button onClick={loadFileContents} variant="outline">
-            <SyncIcon className="w-4 h-4 mr-2" />
+            <SyncIcon className="w-4 h-4 me-2" />
             {t("fileManager.reload")}
           </Button>
         </div>
@@ -240,7 +204,7 @@ export function DiffViewer({
               onClick={() => handleDownloadFile(file1)}
               title={t("fileManager.downloadFile", { name: file1.name })}
             >
-              <DownloadIcon className="w-4 h-4 mr-1" />
+              <DownloadIcon className="w-4 h-4 me-1" />
               {file1.name}
             </Button>
 
@@ -250,7 +214,7 @@ export function DiffViewer({
               onClick={() => handleDownloadFile(file2)}
               title={t("fileManager.downloadFile", { name: file2.name })}
             >
-              <DownloadIcon className="w-4 h-4 mr-1" />
+              <DownloadIcon className="w-4 h-4 me-1" />
               {file2.name}
             </Button>
 
@@ -267,7 +231,7 @@ export function DiffViewer({
         </div>
       </div>
 
-      <div className="min-h-0 flex-1">
+      <div className="min-h-0 flex-1" dir="ltr">
         <Suspense fallback={<LoadingState />}>
           <CodeDiff
             fileName={file1.name}

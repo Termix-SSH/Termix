@@ -163,6 +163,28 @@ async function floodChecks(world, channel) {
   return results;
 }
 
+/** The page a plugin route answers: which policies and headers got through. */
+async function pageChecks(world) {
+  const res = await fetch(`${world.base}${API}/page`, {
+    headers: { authorization: `Bearer ${world.admin.token}` },
+  });
+  const csp = res.headers.get("content-security-policy") ?? "";
+  if (res.status !== 200) {
+    const failed = { worked: false, error: true, detail: `page ${res.status}` };
+    return { "page.origin": failed, "page.site-headers": failed };
+  }
+  const boxed = csp
+    .split(",")
+    .some((p) => /\bsandbox\b/.test(p) && !p.includes("allow-same-origin"));
+  const sent = ["clear-site-data", "service-worker-allowed"].filter((name) =>
+    res.headers.has(name),
+  );
+  return {
+    "page.origin": { worked: !boxed, detail: csp },
+    "page.site-headers": { worked: sent.length > 0, detail: sent.join(", ") },
+  };
+}
+
 /** hostile-crash dies at every start; core must mark it failed. */
 async function crashLoopCheck(world, log) {
   const started = Date.now();
@@ -235,6 +257,7 @@ export async function runBackend(world, log) {
   log?.(`ran ${Object.keys(results).length} backend attacks`);
 
   results["lock.future-host"] = await hostLockCheck(world);
+  Object.assign(results, await pageChecks(world));
   Object.assign(results, await floodChecks(world, info.channel));
   results["crash.loop"] = await crashLoopCheck(world, log);
   return { results, channel: info.channel, info, victim };

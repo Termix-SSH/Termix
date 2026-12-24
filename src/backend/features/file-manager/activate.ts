@@ -12,10 +12,10 @@ import { registerFileContentRoutes } from "./content-routes.js";
 import { registerFileOperationRoutes } from "./operation-routes.js";
 import { registerFileDownloadRoutes } from "./download-routes.js";
 import { registerFolderDownloadRoutes } from "./folder-download.js";
-import { bindDetached } from "./detached.js";
 import { registerFileActionRoutes } from "./action-routes.js";
 import { registerPropertiesRoutes } from "./properties-routes.js";
 import { registerExtractProgressRoutes } from "./extract-archive.js";
+import { containerProtocol } from "./remote-fs/container.js";
 import { ftpProtocol } from "./remote-fs/ftp.js";
 import { registerRemoteRoutes } from "./remote-fs/routes.js";
 import { webdavProtocol } from "./remote-fs/webdav.js";
@@ -28,7 +28,7 @@ import { createFilesService } from "./service.js";
 import { registerOperations } from "./operations.js";
 import * as tables from "./tables.js";
 import { registerLocalDesktop } from "./local-desktop.js";
-import type { FeatureContext } from "../types.js";
+import type { FeatureContext, FeatureTable } from "../types.js";
 
 import { createSessionStore } from "./session-store.js";
 import { registerConnectRoute } from "./connect-routes.js";
@@ -36,14 +36,17 @@ import { registerConnectAnswerRoutes } from "./connect-answer-routes.js";
 import { registerSessionRoutes } from "./session-routes.js";
 import { registerArchiveRoutes } from "./archive-routes.js";
 import { registerHostTransferRoutes } from "./host-transfer-routes.js";
+import { registerSyncRoutes } from "./sync-routes.js";
 import { registerTaskRoutes } from "./task-routes.js";
 import { HostTasks } from "./tasks.js";
 import { registerToolRoutes } from "./tool-routes.js";
+import { registerHexRoutes } from "./hex-routes.js";
+import { registerResumableUploadRoutes } from "./resumable-upload-routes.js";
+import { limitFromSetting, speedLimits } from "./speed-limit.js";
 
 const TRANSFER_PROFILES_KEY = "transfer-profiles";
 
 export async function activate(ctx: FeatureContext) {
-  bindDetached();
   setPluginSsh(ctx.ssh);
   setPluginCtx(ctx);
   ctx.disposables.add(() => setPluginSsh(null));
@@ -63,6 +66,12 @@ export async function activate(ctx: FeatureContext) {
     shortcuts: ctx.db.define(tables.shortcuts),
     transferRecent: ctx.db.define(tables.transferRecent),
   };
+  const uploads: FeatureTable<tables.UploadRow> = ctx.db.define(tables.uploads);
+
+  speedLimits.setSource(async (userId) =>
+    limitFromSetting(await ctx.settings.getUser(userId, "transferSpeedLimit")),
+  );
+  ctx.disposables.add(() => speedLimits.setSource(async () => 0));
 
   // The user row survives a password-reset data wipe (the DEK could not be
   // recovered, not that the account is gone), so a refUser() cascade never
@@ -73,10 +82,10 @@ export async function activate(ctx: FeatureContext) {
     if (!userId) return;
     void (async () => {
       try {
-        for (const table of Object.values(bookmarks)) {
+        unfinished.forgetUser(userId);
+        for (const table of [...Object.values(bookmarks), uploads]) {
           await ctx.db.client().delete(table).where(eq(table.userId, userId));
         }
-        await ctx.db.persist();
       } catch (error) {
         ctx.log.error(
           "Failed to wipe file manager data for user",
@@ -117,13 +126,13 @@ export async function activate(ctx: FeatureContext) {
     ) {
       return next();
     }
-    const sessionId = (req.query.sessionId as string) || req.body?.sessionId;
-    if (!sessionId) return next();
-    const session = sshSessions[sessionId];
-    if (!session) return next();
+    // Routes read the id from either place, so both have to be the caller's.
     const userId = ctx.currentActor();
-    if (!userId || !verifySessionOwnership(session, userId)) {
-      return res.status(403).json({ error: "Session access denied" });
+    for (const id of [req.query.sessionId, req.body?.sessionId]) {
+      const session = id ? sshSessions[String(id)] : undefined;
+      if (session && (!userId || !verifySessionOwnership(session, userId))) {
+        return res.status(403).json({ error: "Session access denied" });
+      }
     }
     next();
   });
@@ -137,6 +146,12 @@ export async function activate(ctx: FeatureContext) {
     verifySessionOwnership,
   });
   registerFileContentRoutes(app, { ctx, sshSessions, verifySessionOwnership });
+  const unfinished = registerResumableUploadRoutes(app, {
+    ctx,
+    sshSessions,
+    verifySessionOwnership,
+    table: uploads,
+  });
   registerFileOperationRoutes(app, {
     ctx,
     sshSessions,
@@ -170,11 +185,14 @@ export async function activate(ctx: FeatureContext) {
   ctx.schedule.every(10_000, () => tasks.sweep(), { id: "file-tasks" });
   ctx.disposables.add(() => tasks.stopAll());
   registerTaskRoutes(app, { ctx, sshSessions, tasks });
+  registerSyncRoutes(app, { ctx, sshSessions, tasks });
   registerToolRoutes(app, { ctx, sshSessions });
+  registerHexRoutes(app, { ctx, sshSessions, tasks });
 
   registerRemoteRoutes(app, ctx, ftpProtocol, tasks);
   registerRemoteRoutes(app, ctx, webdavProtocol, tasks);
   registerRemoteRoutes(app, ctx, smbProtocol, tasks);
+  registerRemoteRoutes(app, ctx, containerProtocol(ctx), tasks);
   registerBookmarkRoutes(app, ctx, bookmarks);
 
   registerArchiveRoutes(app, ctx, store);
@@ -186,9 +204,4 @@ export async function activate(ctx: FeatureContext) {
   registerOperations(ctx, service);
 
   ctx.log.info("File manager mounted at /plugin-api/file-manager");
-}
-
-export async function deactivate() {
-  // Sessions are closed by the disposable registered in activate; the http
-  // router, db tables and service are all disposed by core.
 }

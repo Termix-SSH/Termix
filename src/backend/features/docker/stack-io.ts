@@ -1,13 +1,36 @@
-import type { Client, SFTPWrapper } from "ssh2";
+import type { Client, ClientChannel, SFTPWrapper } from "ssh2";
 import { COMPOSE_FILES } from "../../hosts/scripts/index.js";
+import { shellQuote } from "../../hosts/scripts/index.js";
 import { prepareExec } from "./docker-cli.js";
 import type { DockerSession } from "./sessions.js";
 
 export const MAX_FILE_BYTES = 1024 * 1024;
+export const MAX_OUTPUT_BYTES = 32 * 1024 * 1024;
 
 interface CommandResult {
   code: number;
   output: string;
+}
+
+/** Stops at MAX_OUTPUT_BYTES, a host can print without end. */
+function collectOutput(stream: ClientChannel): Promise<CommandResult> {
+  return new Promise((resolve, reject) => {
+    let output = "";
+    const add = (data: Buffer) => {
+      if (output.length > MAX_OUTPUT_BYTES) return;
+      output += data.toString();
+      if (output.length > MAX_OUTPUT_BYTES) {
+        reject(new Error("The command printed too much"));
+        stream.close();
+      }
+    };
+    stream.on("data", add);
+    stream.stderr.on("data", add);
+    stream.on("close", (code: number | null) =>
+      resolve({ code: code ?? 0, output }),
+    );
+    stream.on("error", reject);
+  });
 }
 
 /**
@@ -28,19 +51,35 @@ export function runCommand(
     }
     session.client.exec(run.command, (err, stream) => {
       if (err) return reject(err);
-      let output = "";
-      stream.on("data", (data: Buffer) => {
-        output += data.toString();
-      });
-      stream.stderr.on("data", (data: Buffer) => {
-        output += data.toString();
-      });
-      stream.on("close", (code: number | null) =>
-        resolve({ code: code ?? 0, output }),
-      );
-      stream.on("error", reject);
+      collectOutput(stream).then(resolve, reject);
       if (run.stdin) stream.write(run.stdin);
       if (stdin !== undefined) stream.end(stdin);
+    });
+  });
+}
+
+/**
+ * Runs a whole script under sh, whatever the login shell is, and sends
+ * `stdin` to it. Secrets go in `stdin`, which other users of the host can't
+ * see, never in the script.
+ */
+export function runScript(
+  session: Pick<DockerSession, "client" | "cli">,
+  script: string,
+  stdin = "",
+): Promise<CommandResult> {
+  return new Promise((resolve, reject) => {
+    let run: ReturnType<typeof prepareExec>;
+    try {
+      run = prepareExec(session.cli, script);
+    } catch (error) {
+      return reject(error);
+    }
+    session.client.exec(`sh -c ${shellQuote(run.command)}`, (err, stream) => {
+      if (err) return reject(err);
+      collectOutput(stream).then(resolve, reject);
+      if (run.stdin) stream.write(run.stdin);
+      stream.end(stdin);
     });
   });
 }
@@ -78,7 +117,7 @@ export function sftpOp(
 export async function sftpWrite(
   sftp: SFTPWrapper,
   path: string,
-  content: string,
+  content: string | Buffer,
 ): Promise<void> {
   const tmp = `${path}.termix-tmp`;
   await sftpOp((done) => sftp.writeFile(tmp, content, done));

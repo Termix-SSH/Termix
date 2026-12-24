@@ -43,13 +43,6 @@ export const manifest: PluginManifest = {
     "users:impersonate",
   ],
   platforms: ["linux", "win32", "darwin"],
-  requires: [
-    {
-      service: "object-storage.files", // plugin-id-ok: optional service the Object Storage plugin provides
-      versionRange: "^1.0.0",
-      optional: true,
-    },
-  ],
   sandbox: {
     schedules: [
       {

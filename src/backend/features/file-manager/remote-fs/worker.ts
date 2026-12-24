@@ -4,6 +4,7 @@ import { parentPort, type MessagePort } from "node:worker_threads";
 import { RemoteStopError } from "./limits.js";
 import { WINDOW_BYTES, type FromWorker, type ToWorker } from "./messages.js";
 import type { RemoteFs, RemoteProtocol } from "./types.js";
+import { getErrorMessage } from "../../../utils/error-message.js";
 
 // Worker entry (remote-fs/worker.js once built): one FTP, WebDAV or SMB
 // session per worker, so whatever its server sends stays in here.
@@ -163,7 +164,7 @@ function serve(port: MessagePort): void {
           post({
             t: "failed",
             id,
-            message: error instanceof Error ? error.message : String(error),
+            message: getErrorMessage(error),
             stop: error instanceof RemoteStopError,
           }),
       )

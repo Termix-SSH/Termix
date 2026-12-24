@@ -1,22 +1,13 @@
 import { lazy, Suspense, type ComponentType } from "react";
 import { Puzzle, type LucideProps } from "lucide-react";
 import { iconFileName } from "./frame-icons";
+import { hasPluginIcon } from "@/plugin-frame/has-plugin-icon";
 
 type Icon = ComponentType<LucideProps>;
 
 const made = new Map<string, Icon>();
-const NAME = /^[A-Za-z][A-Za-z0-9]*$/;
-
 function Nothing() {
   return null;
-}
-
-/**
- * True when the name has the shape of a Lucide name ("Sparkles"). Whether
- * Lucide really has it is known only once the icon list loads.
- */
-export function hasPluginIcon(name: string): boolean {
-  return NAME.test(name);
 }
 
 function iconFor(name: string, missing: Icon): Icon {

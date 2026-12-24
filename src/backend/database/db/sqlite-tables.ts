@@ -111,7 +111,6 @@ export const CREATE_TABLES = `
         credential_id INTEGER,
         override_credential_username INTEGER,
         connection_type TEXT NOT NULL DEFAULT "ssh",
-        domain TEXT,
         socks5_proxy_chain TEXT,
         host_key_fingerprint TEXT,
         host_key_type TEXT,
@@ -209,12 +208,10 @@ export const CREATE_TABLES = `
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
         last_accessed_at TEXT,
         access_count INTEGER NOT NULL DEFAULT 0,
-        override_credential_id INTEGER,
         FOREIGN KEY (host_id) REFERENCES ssh_data (id) ON DELETE CASCADE,
         FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
         FOREIGN KEY (role_id) REFERENCES roles (id) ON DELETE CASCADE,
-        FOREIGN KEY (granted_by) REFERENCES users (id) ON DELETE CASCADE,
-        FOREIGN KEY (override_credential_id) REFERENCES ssh_credentials (id) ON DELETE SET NULL
+        FOREIGN KEY (granted_by) REFERENCES users (id) ON DELETE CASCADE
     );
 
     CREATE TABLE IF NOT EXISTS roles (
@@ -567,6 +564,7 @@ export const CREATE_TABLES = `
         font_size TEXT,
         accent_color TEXT,
         ui_font TEXT,
+        date_format TEXT,
         language TEXT,
         updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
         storage_mode TEXT,
@@ -635,6 +633,45 @@ export const CREATE_TABLES = `
 
     CREATE INDEX IF NOT EXISTS idx_smart_folders_user_id
         ON smart_folders (user_id);
+
+    CREATE TABLE IF NOT EXISTS credential_changes (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        credential_id INTEGER NOT NULL,
+        credential_name TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        status TEXT NOT NULL,
+        phase TEXT NOT NULL DEFAULT 'moving',
+        new_credential_id INTEGER,
+        old_credential_id INTEGER,
+        new_sync_id TEXT NOT NULL,
+        old_sync_id TEXT NOT NULL,
+        old_secret TEXT,
+        new_secret TEXT,
+        started_at TEXT NOT NULL,
+        ended_at TEXT,
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_credential_changes_user
+        ON credential_changes (user_id);
+
+    CREATE TABLE IF NOT EXISTS credential_change_hosts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        change_id TEXT NOT NULL,
+        host_id INTEGER NOT NULL,
+        name TEXT NOT NULL,
+        position INTEGER NOT NULL,
+        state TEXT NOT NULL DEFAULT 'waiting',
+        reason TEXT,
+        had_new_key INTEGER,
+        followed INTEGER,
+        updated_at TEXT NOT NULL,
+        FOREIGN KEY (change_id) REFERENCES credential_changes (id) ON DELETE CASCADE
+    );
+
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_credential_change_hosts_host
+        ON credential_change_hosts (change_id, host_id);
 
     CREATE TABLE IF NOT EXISTS trash_items (
         id INTEGER PRIMARY KEY AUTOINCREMENT,

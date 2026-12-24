@@ -7,6 +7,10 @@ import { getErrorMessage } from "../../utils/error-message.js";
 import { type FeatureLogger } from "../shared/logger.js";
 import type { FeatureContext } from "../types.js";
 import { requireHost } from "../shared/requests.js";
+import { pruneUnusedImages, reclaimed } from "./disk.js";
+import { LoginError, parseLoginChoice, pullImage } from "./logins.js";
+
+export { reclaimed };
 
 /** Volume and network names, and image ids. */
 const NAME_RE = CONTAINER_ID_RE;
@@ -152,12 +156,6 @@ export function parseNetworks(output: string): NetworkRow[] {
   }));
 }
 
-/** The last line of a prune, like "Total reclaimed space: 1.2GB". */
-export function reclaimed(output: string): string {
-  const match = /Total reclaimed space:\s*(.+)/i.exec(output);
-  return match ? match[1].trim() : "";
-}
-
 type Exec = (
   hostId: number,
   args: string | ((isWindows: boolean) => string),
@@ -170,12 +168,20 @@ const text = (value: unknown) =>
 export function registerResourceOperations(
   ctx: FeatureContext,
   exec: Exec,
+  /** Pulls with a saved registry login; false when there is none to use. */
+  pullWithLogin: (
+    hostId: number,
+    image: string,
+  ) => Promise<boolean> = async () => false,
 ): void {
   ctx.operations.register("docker.pull-image", {
     describe: (input) => `Would pull ${requireImage(text(input.image))}`,
     run: async (input, context) => {
       const image = requireImage(text(input.image));
-      await exec(requireHost(context), resourceArgs.pullImage(image));
+      const hostId = requireHost(context);
+      if (!(await pullWithLogin(hostId, image))) {
+        await exec(hostId, resourceArgs.pullImage(image));
+      }
       return { summary: `Pulled ${image}`, changed: true };
     },
   });
@@ -199,11 +205,11 @@ export function registerResourceOperations(
         ? "Would remove every image no container uses"
         : "Would remove dangling images",
     run: async (input, context) => {
-      const output = await exec(
-        requireHost(context),
-        resourceArgs.pruneImages(input.all === true),
-      );
-      const space = reclaimed(output);
+      const hostId = requireHost(context);
+      const space =
+        input.all === true
+          ? await pruneUnusedImages((args) => exec(hostId, args))
+          : reclaimed(await exec(hostId, resourceArgs.pruneImages(false)));
       return {
         summary: space ? `Freed ${space}` : "Removed unused images",
         changed: true,
@@ -295,6 +301,7 @@ interface RouteDeps {
   log: FeatureLogger;
   sessionOf: (req: Request, res: Response) => DockerSession | null;
   refused: (error: unknown, res: Response) => boolean;
+  canChange: (session: DockerSession, res: Response) => Promise<boolean>;
 }
 
 /** The write actions a route may start, and the input each one takes. */
@@ -325,7 +332,7 @@ function pickInput(body: unknown): Record<string, unknown> {
 
 export function registerResourceRoutes(
   router: Router,
-  { ctx, sessions, log, sessionOf, refused }: RouteDeps,
+  { ctx, sessions, log, sessionOf, refused, canChange }: RouteDeps,
 ): void {
   const run = (session: DockerSession, args: string) =>
     sessions.run(session, () =>
@@ -549,6 +556,9 @@ export function registerResourceRoutes(
    *                 type: boolean
    *               all:
    *                 type: boolean
+   *               login:
+   *                 type: object
+   *                 description: For pull-image, a registry login for this pull, a saved credentialId or a username and password.
    *     responses:
    *       200:
    *         description: The action ran.
@@ -568,6 +578,25 @@ export function registerResourceRoutes(
     if (!session) return;
     try {
       const input = pickInput(req.body);
+      const choice =
+        req.params.action === "pull-image"
+          ? parseLoginChoice((req.body as Record<string, unknown>)?.login)
+          : null;
+      // A typed or picked login stays out of the operation, whose input is
+      // saved in the run history.
+      if (choice && !session.isWindows) {
+        if (!(await canChange(session, res))) return;
+        const image = requireImage(String(input.image ?? ""));
+        await sessions.run(session, () =>
+          asDockerJob(
+            session,
+            "docker-pull",
+            { key: "jobs.title.dockerPull", params: { name: image } },
+            () => pullImage(ctx, session, image, choice),
+          ),
+        );
+        return res.json({ success: true, message: `Pulled ${image}` });
+      }
       const run = () =>
         ctx.operations.run(actionId, {
           hostId: session.hostId,
@@ -598,6 +627,9 @@ export function registerResourceRoutes(
       }
       res.json({ success: true, message: outcome.summary ?? "" });
     } catch (error) {
+      if (error instanceof LoginError) {
+        return res.status(error.status).json({ error: error.message });
+      }
       if (refused(error, res)) return;
       log.error(`Docker ${req.params.action} failed`, error, {
         hostId: session.hostId,

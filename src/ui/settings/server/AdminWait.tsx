@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -14,7 +15,7 @@ import {
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { ListRow } from "@/components/list";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { Block, Muted, SettingRow } from "../parts";
 
 const MAX_MINUTES = 7 * 24 * 60;
@@ -76,7 +77,7 @@ export function WaitingChanges({ userId }: { userId: string }) {
             title={hold.summary}
             detail={t("settings.security.waitingMeta", {
               name: hold.requestedByName,
-              time: new Date(hold.runsAt).toLocaleString(),
+              time: formatDateTime(hold.runsAt),
             })}
             actions={
               <>

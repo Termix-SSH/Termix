@@ -14,7 +14,6 @@ import {
   cutSince,
   trackConnection,
 } from "../open-connections.js";
-import { withConnection } from "../ssh-connection-pool.js";
 import { resolveHostById } from "../host-resolver.js";
 import { ConnectPolicyError } from "../connect-policy.js";
 import { buildConnectConfig } from "./build-connect-config.js";
@@ -105,17 +104,7 @@ export async function resolveConnectHost(
     host = await resolveHostById(target, userId);
   } catch (error) {
     if (error instanceof ConnectPolicyError) {
-      throw new SshConnectError({
-        status: "error",
-        code: error.code,
-        message: error.message,
-        ...(error.result.requestTab
-          ? { requestTab: error.result.requestTab }
-          : {}),
-        ...(error.result.requestKind
-          ? { requestKind: error.result.requestKind }
-          : {}),
-      });
+      throw new SshConnectError(error.toOutcome());
     }
     throw error;
   }
@@ -249,6 +238,11 @@ export async function connectHost(
 
     client.on("close", () => {
       jumpClient?.end();
+      // A server that hangs up during the login gives no error of its own.
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      reject(new Error("The server closed the connection"));
     });
 
     // A server holding the handshake for a browser check (Tailscale SSH
@@ -290,33 +284,4 @@ export async function connectHost(
   });
 
   return { client, jumpClient, host, config, dispose };
-}
-
-/** Pool key for a host and purpose, matching the keys the transports used. */
-export function getConnectionPoolKey(
-  prefix: string,
-  host: SshConnectHost,
-): string {
-  const socks5Key = host.useSocks5
-    ? `:socks5:${host.socks5Host}:${host.socks5Port}`
-    : "";
-  return `${prefix}:${host.userId}:${host.ip}:${host.port}:${host.username}${socks5Key}`;
-}
-
-/**
- * Runs fn on a pooled connection. The pool calls the factory only when it
- * has no idle connection for the key.
- */
-export async function withHostConnection<T>(
-  poolKey: string,
-  target: number | SshConnectHost,
-  options: ConnectHostOptions,
-  fn: (client: Client) => Promise<T>,
-): Promise<T> {
-  const host = await resolveConnectHost(target, options.userId);
-  return withConnection(
-    poolKey,
-    async () => (await connectHost(host, options)).client,
-    fn,
-  );
 }

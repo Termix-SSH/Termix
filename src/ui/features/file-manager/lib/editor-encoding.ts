@@ -49,3 +49,12 @@ export function encodeEditorText(text: string, encoding: EditorEncoding) {
     view.setUint16(index * 2, text.charCodeAt(index), encoding === "UTF-16LE");
   return { content: btoa(binaryString(bytes)), encoding: "base64" as const };
 }
+
+/**
+ * The editor hands text back with plain line ends. A file that had Windows
+ * ones all through keeps them.
+ */
+export function keepLineEnds(text: string, original: string) {
+  const windows = original.includes("\r\n") && !/(^|[^\r])\n/.test(original);
+  return windows ? text.replace(/\r?\n/g, "\r\n") : text;
+}

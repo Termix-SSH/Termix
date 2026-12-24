@@ -108,6 +108,20 @@
     "additionalLightArgs": ["-sice:ICE57"]
   },
   "linux": {
+    "protocols": [
+      {
+        "name": "Remote connection link",
+        "schemes": ["ssh", "rdp", "vnc"]
+      }
+    ],
+    "fileAssociations": [
+      {
+        "ext": "rdp",
+        "name": "Remote Desktop file",
+        "description": "Remote Desktop file",
+        "mimeType": "application/x-rdp"
+      }
+    ],
     "artifactName": "termix_linux_${arch}_portable.${ext}",
     "target": [
       {
@@ -116,6 +130,10 @@
       },
       {
         "target": "deb",
+        "arch": ["x64", "arm64"]
+      },
+      {
+        "target": "rpm",
         "arch": ["x64", "arm64"]
       },
       {
@@ -142,7 +160,37 @@
   "deb": {
     "artifactName": "termix_linux_${arch}_deb.${ext}"
   },
+  "rpm": {
+    "artifactName": "termix_linux_${arch}_rpm.${ext}",
+    "depends": [
+      "gtk3",
+      "libnotify",
+      "nss",
+      "(libXtst or libXtst6)",
+      "xdg-utils",
+      "at-spi2-core",
+      "(libuuid or libuuid1)",
+      "mesa-libgbm",
+      "alsa-lib",
+      "libsecret"
+    ]
+  },
   "mac": {
+    "protocols": [
+      {
+        "name": "Remote connection link",
+        "schemes": ["ssh", "rdp", "vnc"],
+        "role": "Viewer"
+      }
+    ],
+    "fileAssociations": [
+      {
+        "ext": "rdp",
+        "name": "Remote Desktop file",
+        "role": "Viewer",
+        "rank": "Alternate"
+      }
+    ],
     "target": [
       {
         "target": "mas",

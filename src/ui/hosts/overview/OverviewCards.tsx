@@ -1,8 +1,11 @@
+import { formatDateTime } from "@/lib/format";
 import { updateText } from "../update-text";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Card } from "@/components/card";
+import { ForeignSlot } from "@/components/foreign/ForeignSlot";
+import { useActionSlot } from "@/hooks/use-action-slot";
 import { LoadingState } from "@/components/loading-state";
 import { Button } from "@/components/button";
 import { Textarea } from "@/components/textarea";
@@ -59,6 +62,10 @@ export function StatusCard({
     ? "warn"
     : (STATUS_TONES[status ?? ""] ?? "idle");
   const updates = updateText(t, sample?.updates);
+  // Lines a feature has about this host, like alerts being muted.
+  const notices = useActionSlot("host-page.notice", {
+    hostId: Number(host.id),
+  });
   const stats = [
     {
       key: "status",
@@ -113,6 +120,17 @@ export function StatusCard({
         </div>
       </div>
       <StatStrip stats={stats} />
+      {notices.map(
+        (notice) =>
+          notice.kind === "component" &&
+          notice.component && (
+            <ForeignSlot
+              key={notice.actionId}
+              of={notice.component}
+              props={{ hostId: Number(host.id) }}
+            />
+          ),
+      )}
       {status === "offline" && !keyChanged && (
         <div>
           <WakeButton hostId={host.id} />
@@ -258,11 +276,7 @@ export function ActivityCard({ events }: { events: OverviewEvent[] | null }) {
       <Facts
         facts={(events ?? []).map((event, index) => ({
           key: String(index),
-          label: (
-            <time dateTime={event.at}>
-              {new Date(event.at).toLocaleString()}
-            </time>
-          ),
+          label: <time dateTime={event.at}>{formatDateTime(event.at)}</time>,
           value: event.title,
         }))}
       />

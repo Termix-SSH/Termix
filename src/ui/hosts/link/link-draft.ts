@@ -7,6 +7,10 @@ export interface LinkedHostDraft extends HostDraft {
   tags?: string[];
   /** "ssh" or a host protocol id. */
   protocol?: string;
+  /** More of that protocol's login, like an RDP domain. */
+  loginFields?: Record<string, string>;
+  /** More of that protocol's own host settings. */
+  protocolSettings?: Record<string, unknown>;
 }
 
 /**

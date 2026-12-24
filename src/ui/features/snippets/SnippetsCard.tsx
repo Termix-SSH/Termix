@@ -46,7 +46,9 @@ export function SnippetsCard({ isVisible, shell }: DashboardCardProps) {
   }, [isVisible, load]);
 
   const copy = (snippet: Snippet) => {
-    void copyToClipboard(snippet.content).then((ok) =>
+    void copyToClipboard(snippet.content, {
+      secret: "check",
+    }).then((ok) =>
       ok ? toast.success(t("copySuccess")) : toast.error(t("copyFailed")),
     );
   };
@@ -70,13 +72,13 @@ export function SnippetsCard({ isVisible, shell }: DashboardCardProps) {
             <button
               type="button"
               onClick={() => shell.openRailView("snippets")}
-              className="p-3 text-left text-small text-fg-dim hover:text-fg"
+              className="p-3 text-start text-small text-fg-dim hover:text-fg"
             >
               {t("emptyTitle")}
             </button>
           }
         >
-          {sorted.map((snippet, index) => {
+          {sorted.map((snippet) => {
             const targets = targetHostsOf(snippet, hosts);
             return (
               <ListRow

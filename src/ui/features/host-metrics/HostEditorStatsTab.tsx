@@ -1,9 +1,7 @@
 import { featureSettings, patchFeatureSettings } from "@/lib/feature-settings";
-import { AddButton } from "@/components/button";
-import {
-  HostDefaultBadge,
-  useIsDefaultsEditor,
-} from "@/lib/host-defaults-context";
+import { IconButton, AddButton } from "@/components/button";
+import { HostDefaultBadge } from "@/lib/host-defaults-context";
+import { useIsDefaultsEditor } from "@/lib/host-defaults.js";
 import { Input } from "@/components/input";
 import { SectionCard, SettingRow, FakeSwitch } from "@/components/section-card";
 import { useState } from "react";
@@ -12,6 +10,7 @@ import {
   DashboardIcon,
   DatabaseIcon,
   ServerIcon,
+  ShieldIcon,
   TrashIcon,
 } from "@/components/icons";
 
@@ -111,7 +110,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                 onChange={(e) =>
                   patch({ metricsInterval: Number(e.target.value) })
                 }
-                className="w-short-field h-control text-small text-right number-plain [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="w-short-field h-control text-small text-end number-plain [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
             </SettingRow>
           )}
@@ -132,6 +131,50 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
         </div>
       </SectionCard>
       <SectionCard
+        title={t("settings.host.failedLoginGroup")}
+        icon={<ShieldIcon className="size-icon" />}
+      >
+        <div className="flex flex-col gap-0 py-1">
+          <SettingRow
+            label={t("settings.host.failedLoginAlert")}
+            description={t("settings.host.failedLoginAlertDescription")}
+          >
+            <FakeSwitch
+              checked={bag?.failedLoginAlert === true}
+              onChange={(v) => patch({ failedLoginAlert: v })}
+            />
+          </SettingRow>
+          {bag?.failedLoginAlert === true && (
+            <>
+              <SettingRow label={t("settings.host.failedLoginCount")}>
+                <Input
+                  type="number"
+                  min={1}
+                  max={1000}
+                  value={(bag?.failedLoginCount as number | undefined) ?? 10}
+                  onChange={(e) =>
+                    patch({ failedLoginCount: Number(e.target.value) })
+                  }
+                  className="w-short-field h-control text-small text-end"
+                />
+              </SettingRow>
+              <SettingRow label={t("settings.host.failedLoginMinutes")}>
+                <Input
+                  type="number"
+                  min={1}
+                  max={1440}
+                  value={(bag?.failedLoginMinutes as number | undefined) ?? 10}
+                  onChange={(e) =>
+                    patch({ failedLoginMinutes: Number(e.target.value) })
+                  }
+                  className="w-short-field h-control text-small text-end"
+                />
+              </SettingRow>
+            </>
+          )}
+        </div>
+      </SectionCard>
+      <SectionCard
         title={t("hosts.monitoredMountsLabel")}
         icon={<DatabaseIcon className="size-icon" />}
       >
@@ -142,6 +185,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
           </p>
           <div className="grid grid-cols-[1fr_0.7fr_auto] gap-2">
             <Input
+              aria-label={t("hosts.monitoredMountPathPlaceholder")}
               className="h-control text-small"
               placeholder={t("hosts.monitoredMountPathPlaceholder")}
               value={newMonitoredPath}
@@ -154,6 +198,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
               }}
             />
             <Input
+              aria-label={t("hosts.monitoredMountLabelPlaceholder")}
               className="h-control text-small"
               placeholder={t("hosts.monitoredMountLabelPlaceholder")}
               value={newMonitoredLabel}
@@ -184,8 +229,9 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                   {entry.label}
                 </span>
               )}
-              <button
-                className="text-fg-dim hover:text-error"
+              <IconButton
+                label={t("common.remove")}
+
                 onClick={() =>
                   patch({
                     monitoredMounts: monitoredMounts.filter(
@@ -194,8 +240,8 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                   })
                 }
               >
-                <TrashIcon className="size-icon" />
-              </button>
+                <TrashIcon />
+              </IconButton>
             </div>
           ))}
         </div>
@@ -211,6 +257,7 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
           </p>
           <div className="flex items-center gap-2">
             <Input
+              aria-label={t("hosts.excludedMountsPlaceholder")}
               className="h-control text-small flex-1"
               placeholder={t("hosts.excludedMountsPlaceholder")}
               value={newMount}
@@ -244,8 +291,9 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
               <span className="text-small flex-1 font-mono truncate">
                 {mount}
               </span>
-              <button
-                className="text-fg-dim hover:text-error"
+              <IconButton
+                label={t("common.remove")}
+
                 onClick={() =>
                   patch({
                     excludedMounts: excludedMounts.filter(
@@ -254,8 +302,8 @@ export function HostStatsTab({ form, updateForm }: HostEditorSectionProps) {
                   })
                 }
               >
-                <TrashIcon className="size-icon" />
-              </button>
+                <TrashIcon />
+              </IconButton>
             </div>
           ))}
         </div>

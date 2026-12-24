@@ -38,7 +38,7 @@ function usePluginText(pluginId: string) {
   return (key: string, options?: Record<string, unknown>) =>
     t(pluginKey(pluginId, key), {
       ...options,
-      defaultValue: t(key, options),
+      defaultValue: t(key, { defaultValue: key, ...options }),
     });
 }
 
@@ -303,12 +303,6 @@ export function PluginLoginMethodView({
       submit={submit}
     />
   );
-}
-
-/** Whether the shell can draw this second factor by itself. */
-export function canDrawSecondFactor(factor: SecondFactorRef): boolean {
-  if (!factor.prompt) return false;
-  return factor.prompt.kind !== "webauthn" || webAuthnSupported();
 }
 
 /** The second factor step, drawn from the factor's prompt. */

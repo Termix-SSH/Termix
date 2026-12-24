@@ -5,6 +5,7 @@ import type { PluginHostShareLevel } from "../../../plugins/sdk/backend.js";
 import { sendFailure } from "../../shared/responses.js";
 import { type FeatureLogger } from "../../shared/logger.js";
 import type { ManagerHost, RunOnHost } from "./types.js";
+import { getErrorMessage } from "../../../utils/error-message.js";
 
 export class AccessDeniedError extends Error {
   constructor(
@@ -75,7 +76,7 @@ export function guardedHandler(
       log.error(`Manager operation failed: ${operation}`, {
         operation,
         hostId,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
       return sendFailure(res, error, "Operation failed");
     }

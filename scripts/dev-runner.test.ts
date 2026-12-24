@@ -145,7 +145,6 @@ describe("parseDevArgs", () => {
       target: "web",
       db: "sqlite",
       plugins: "none",
-      guacd: false,
       fresh: false,
       port: 8081,
     });
@@ -153,11 +152,10 @@ describe("parseDevArgs", () => {
 
   it("reads a target and options in any order", () => {
     expect(
-      parseDevArgs(["--db", "Postgres", "electron", "--guacd", "--fresh"]),
+      parseDevArgs(["--db", "Postgres", "electron", "--fresh"]),
     ).toMatchObject({
       target: "electron",
       db: "postgres",
-      guacd: true,
       fresh: true,
     });
     expect(
@@ -210,6 +208,5 @@ describe("needsDocker", () => {
     expect(needsDocker(parseDevArgs(["electron"]))).toBe(false);
     expect(needsDocker(parseDevArgs(["docker"]))).toBe(true);
     expect(needsDocker(parseDevArgs(["--db", "postgres"]))).toBe(true);
-    expect(needsDocker(parseDevArgs(["--guacd"]))).toBe(true);
   });
 });

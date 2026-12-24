@@ -12,13 +12,13 @@ vi.mock("@/main-axios", async (importOriginal) => ({
 }));
 
 import {
-  ForeignViewHost,
   ensureForeignConsumer,
   mountForeignView,
   placeForeignViews,
   resetForeignViews,
   runForeignPlacement,
 } from "@/plugin-host/frames/foreign-views";
+import { ForeignViewHost } from "@/plugin-host/frames/ForeignViewHost";
 
 const GRANT = "a".repeat(48);
 let iframe: HTMLIFrameElement;

@@ -1,5 +1,5 @@
+import { useEndSide } from "@/i18n/direction";
 import { RowEndButton } from "@/components/frame-kit";
-/* eslint-disable react-refresh/only-export-components */
 import { ColorMark } from "@/components/color-mark";
 import { useHostColor } from "../../host-colors";
 import { HostLeadingIcon as LeadingIcon } from "@/sidebar/HostLeadingIcon";
@@ -39,7 +39,8 @@ import {
   useStatusColorScheme,
   getStatusClasses,
 } from "@/hooks/use-status-color-scheme";
-import { useHostStatus } from "@/lib/ServerStatusContext";
+import { useServerStatusMeta } from "@/lib/server-status";
+import { useHostStatus } from "@/lib/server-status";
 import {
   Tooltip,
   TooltipContent,
@@ -90,12 +91,11 @@ import {
   canShareHost,
   authOverrideProtocols as listAuthOverrideProtocols,
 } from "@/hosts/editor/host-permissions";
-import { HostAuthOverrideModal } from "@/sidebar/HostAuthOverrideModal";
 import { hostMatchesQuery } from "../visible-rows";
-import { useStatusChecksOff } from "@/hosts/status-checks-off";
-import { pluginIcon } from "@/shell/plugin-icon";
+import { pluginIcon } from "@/shell/plugin-icon-component";
 import { useHostRowFrame } from "@/shell/frame/host-row-frame";
 import { HostRowMenu, RowEntryItems } from "./HostRowMenu";
+import { RowMoveMenu } from "../RowMoveMenu";
 import { HostResourceBars } from "./HostResourceBars";
 import { useHostRowDrag } from "./use-host-row-drag";
 import { type HostRowEntry } from "./host-row-entry";
@@ -113,7 +113,12 @@ import {
 
 import { kit } from "@/components/kit-looks";
 import { lazyPart } from "@/lib/lazy-part";
-export { statusCheckEnabled, buildStatusTooltip, formatHostAddress };
+
+const HostAuthOverrideModal = lazyPart(() =>
+  import("@/sidebar/HostAuthOverrideModal").then(
+    (m) => m.HostAuthOverrideModal,
+  ),
+);
 
 const HostLinkDialog = lazyPart(() =>
   import("@/hosts/link/HostLinkDialog").then((m) => m.HostLinkDialog),
@@ -160,6 +165,9 @@ export function HostItem({
   onToggleExpand,
   draggedHostIds = null,
   onDropChildHosts,
+  tabIndex,
+  setSize,
+  posInSet,
 }: {
   host: Host;
   menuAnchor?: { x: number; y: number };
@@ -227,8 +235,14 @@ export function HostItem({
   draggedHostIds?: string[] | null;
   /** Present when this row can accept a dragged host/selection to become its parent. */
   onDropChildHosts?: (hostIds: string[]) => void;
+  /** Set by the tree: the row and its buttons are in the tab order at 0. */
+  tabIndex?: number;
+  /** Where the row is among the rows beside it, for screen readers. */
+  setSize?: number;
+  posInSet?: number;
 }) {
   const { t } = useTranslation();
+  const endSide = useEndSide();
   // Shared hosts expose actions matching the recipient's permission level.
   const onEditHost = canOpenHostEditor(host) ? onEditHostProp : undefined;
   const onShareHost = canShareHost(host) ? onShareHostProp : undefined;
@@ -257,7 +271,7 @@ export function HostItem({
   const pluginMenuItems = hostMenuItemsFor(useHostContextMenuItems(), host);
   const splitTargets = useSplitTargets();
   const statusScheme = useStatusColorScheme();
-  const checksOff = useStatusChecksOff();
+  const checksOff = useServerStatusMeta().statusChecksOff;
   const statusCheckOn = statusCheckEnabled(host) && !checksOff;
   // Per-host subscription, so a poll only re-renders rows that flipped.
   const availability =
@@ -327,8 +341,8 @@ export function HostItem({
     [],
   );
   const reorderEdge = isReorderHovered ? reorderHoverEdge : null;
-  const canDrag =
-    arrangeMode && !selectionMode && !isTouchOnly && canArrangeHost(host);
+  const canMove = arrangeMode && !selectionMode && canArrangeHost(host);
+  const canDrag = canMove && !isTouchOnly;
   const { parentDragOver, dragProps } = useHostRowDrag({
     hostId: host.id,
     canDrag,
@@ -357,7 +371,7 @@ export function HostItem({
         toast.error(t("nav.failedToCopyPassword"));
         return;
       }
-      await writeClipboardText(password);
+      await writeClipboardText(password, { secret: true });
       toast.success(t("nav.passwordCopied"));
     } catch {
       toast.error(t("nav.failedToCopyPassword"));
@@ -537,6 +551,7 @@ export function HostItem({
           <DropdownMenu key={entry.key}>
             <DropdownMenuTrigger asChild>
               <button
+                tabIndex={tabIndex}
                 title={entry.label}
                 onClick={(e) => e.stopPropagation()}
                 className={trayButtonClass}
@@ -551,6 +566,7 @@ export function HostItem({
         ) : (
           <button
             key={entry.key}
+            tabIndex={tabIndex}
             title={entry.label}
             onPointerEnter={() =>
               entry.tabType && preloadTabSurface(entry.tabType)
@@ -635,6 +651,7 @@ export function HostItem({
     <>
       {!essentialActions && showPasswordCopy && (
         <button
+          tabIndex={tabIndex}
           title={t("nav.copyPassword")}
           onClick={(e) => handleCopyPassword(e, "password")}
           className={trayButtonClass}
@@ -644,6 +661,7 @@ export function HostItem({
       )}
       {!essentialActions && showSudoPasswordCopy && (
         <button
+          tabIndex={tabIndex}
           title={t("nav.copySudoPassword")}
           onClick={(e) => handleCopyPassword(e, "sudoPassword")}
           className={trayButtonClass}
@@ -653,6 +671,7 @@ export function HostItem({
       )}
       {onEditHost && (
         <button
+          tabIndex={tabIndex}
           title={t("hosts.editHostAction")}
           onClick={(e) => {
             e.stopPropagation();
@@ -665,6 +684,7 @@ export function HostItem({
       )}
       {onShareHost && (
         <button
+          tabIndex={tabIndex}
           title={t("hosts.shareHost")}
           onClick={(e) => {
             e.stopPropagation();
@@ -694,7 +714,7 @@ export function HostItem({
   // than its slot and the virtualizer spread the rows apart to match. The
   // negative margin cancels the gap while keeping the element in flow, so the
   // modes that animate open still have something to transition.
-  const trayCollapsedClass = "max-h-0 opacity-0 -mt-1";
+  const trayCollapsedClass = "invisible max-h-0 opacity-0 -mt-1";
   const trayVisibilityClass =
     alwaysShowTray || actionsOnly
       ? `overflow-hidden ${trayOpenState || alwaysShowTray ? "max-h-form-label opacity-100" : trayCollapsedClass}`
@@ -730,7 +750,7 @@ export function HostItem({
                 {t("hosts.sharing.sharedBadge")}
               </span>
             </TooltipTrigger>
-            <TooltipContent side="right">
+            <TooltipContent side={endSide}>
               {t("hosts.sharing.sharedBadgeTooltip", {
                 owner: host.ownerUsername || "?",
                 level: t(
@@ -744,16 +764,27 @@ export function HostItem({
     </>
   );
 
+  const spokenName = [
+    host.name,
+    rowFields.showAddress && formatHostAddress(host, rowFields),
+    showTags && host.tags?.join(", "),
+    buildStatusTooltip(host, availability, t, checksOff),
+    host.isShared && t("hosts.sharing.sharedBadge"),
+  ]
+    .filter(Boolean)
+    .join(", ");
+
   const trayToggle = !selectionMode && (shouldUseClickTray || actionsOnly) && (
     <button
       type="button"
+      tabIndex={tabIndex}
       aria-expanded={isTrayOpen}
       title={isTrayOpen ? t("hosts.collapseActions") : t("hosts.expandActions")}
       onClick={(e) => {
         e.stopPropagation();
         onTrayOpenChange?.(!isTrayOpen);
       }}
-      className={`ml-auto flex items-center justify-center size-4 rounded-control text-fg-dim hover:text-fg-dim shrink-0 ${kit.hover}`}
+      className={`-my-1 ms-auto flex items-center justify-center size-6 rounded-control text-fg-dim hover:text-fg-dim shrink-0 ${kit.hover}`}
     >
       <ChevronRightIcon className={`size-3 ${isTrayOpen ? "rotate-90" : ""}`} />
     </button>
@@ -769,7 +800,7 @@ export function HostItem({
     </span>
   );
   const compactActions = !selectionMode && (
-    <div className="flex items-center min-w-0 max-w-full shrink-0 ml-auto">
+    <div className="flex items-center min-w-0 max-w-full shrink-0 ms-auto">
       <div
         data-testid="host-inline-actions"
         className={`flex items-center gap-1 min-w-0 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden [&>*]:shrink-0 ${alwaysShowTray || actionsOnly || trayOpenState || hoverTrayOpen ? "" : "hidden"}`}
@@ -814,7 +845,38 @@ export function HostItem({
         onMenuOpenChange?.(true);
       }}
       data-host-id={host.id}
+      role="treeitem"
+      tabIndex={tabIndex}
+      aria-level={depth + 1}
+      aria-setsize={setSize}
+      aria-posinset={posInSet}
+      aria-expanded={onToggleExpand ? isExpanded : undefined}
+      aria-selected={selectionMode ? selected : undefined}
+      aria-label={spokenName}
       aria-current={inFront || undefined}
+      onFocus={(event) => {
+        // The keyboard gets the same tray as the pointer.
+        if (
+          event.target === event.currentTarget &&
+          event.currentTarget.matches(":focus-visible")
+        )
+          onHoverChange?.(true);
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget))
+          onHoverChange?.(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (selectionMode) onToggleSelect?.();
+        else
+          openDefault(
+            event.ctrlKey || event.metaKey ? { forceNewTab: true } : undefined,
+          );
+      }}
       className={`group relative flex items-stretch select-none ${inFront ? kit.hoverSelected : kit.hover} ${
         canDrag ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
       } ${
@@ -903,10 +965,10 @@ export function HostItem({
         <LeadingIcon
           host={host}
           size="large"
-          className={`ml-2 self-center text-fg-dim ${dimmed ? "opacity-40" : ""}`}
+          className={`ms-2 self-center text-fg-dim ${dimmed ? "opacity-40" : ""}`}
           fallback={
             <ServerIcon
-              className={`ml-2 size-4 shrink-0 self-center text-fg-dim ${dimmed ? "opacity-40" : ""}`}
+              className={`ms-2 size-4 shrink-0 self-center text-fg-dim ${dimmed ? "opacity-40" : ""}`}
             />
           }
         />
@@ -922,6 +984,9 @@ export function HostItem({
           {onToggleExpand && (
             <button
               type="button"
+              // The arrow keys fold the row.
+              tabIndex={-1}
+              aria-hidden
               title={
                 isExpanded
                   ? t("hosts.collapseSubHosts")
@@ -931,7 +996,7 @@ export function HostItem({
                 e.stopPropagation();
                 onToggleExpand();
               }}
-              className="flex items-center justify-center size-icon shrink-0 text-fg-dim hover:text-fg"
+              className="-my-1 flex size-6 shrink-0 items-center justify-center text-fg-dim hover:text-fg"
             >
               <ChevronRightIcon
                 className={`size-icon ${isExpanded ? "rotate-90" : ""}`}
@@ -970,7 +1035,7 @@ export function HostItem({
                 </span>
               </TooltipTrigger>
               <TooltipContent
-                side="right"
+                side={endSide}
                 className={
                   isCompact
                     ? "max-w-side-list whitespace-pre-line break-words"
@@ -1004,7 +1069,7 @@ export function HostItem({
                     <LockIcon className="size-3 text-fg-dim" />
                   </span>
                 </TooltipTrigger>
-                <TooltipContent side="right">
+                <TooltipContent side={endSide}>
                   {t("hosts.managedTooltip", {
                     plugin: host.lock.pluginName,
                   })}
@@ -1018,11 +1083,13 @@ export function HostItem({
           {compactOneLine && hostBadges}
           {compactOneLine && compactActions}
           {((openCount > 0 && frame?.showClose) ||
-            (frame?.menuButton && !selectionMode)) && (
-            <span className="ml-auto flex shrink-0 items-center">
+            (frame?.menuButton && !selectionMode) ||
+            canMove) && (
+            <span className="ms-auto flex shrink-0 items-center">
               {openCount > 0 && frame?.showClose && (
                 <RowEndButton
                   data-testid="host-close"
+                  tabIndex={tabIndex}
                   label={t("frame.closeHost")}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -1035,6 +1102,7 @@ export function HostItem({
               {frame?.menuButton && !selectionMode && (
                 <RowEndButton
                   data-testid="host-menu-button"
+                  tabIndex={tabIndex}
                   always={isMenuOpen}
                   label={t("frame.hostMenu")}
                   onClick={(e) => {
@@ -1047,6 +1115,13 @@ export function HostItem({
                   <ThreeBarsIcon />
                 </RowEndButton>
               )}
+              {canMove && (
+                <RowMoveMenu
+                  rowKey={`host:${host.id}`}
+                  name={host.name}
+                  tabIndex={tabIndex}
+                />
+              )}
             </span>
           )}
         </div>
@@ -1057,7 +1132,10 @@ export function HostItem({
             className="flex items-center min-w-0 min-h-icon"
           >
             {compactDetails}
-            <div className="flex items-center gap-1 flex-1 min-w-0 overflow-hidden">
+            <div
+              aria-hidden
+              className="flex items-center gap-1 flex-1 min-w-0 overflow-hidden"
+            >
               {hostBadges}
               {rowFields.showAddress && (
                 <span
@@ -1071,7 +1149,7 @@ export function HostItem({
                 </span>
               )}
               {showTags && !!host.tags?.length && (
-                <div className="flex flex-1 basis-0 min-w-0 flex-wrap h-3 overflow-hidden gap-x-1">
+                <div className="flex flex-1 basis-0 min-w-0 flex-wrap h-lh text-small overflow-hidden gap-x-1">
                   {host.tags.map((tag) => (
                     <span
                       key={tag}
@@ -1089,14 +1167,20 @@ export function HostItem({
         )}
 
         {tokens.showAddressRow && (
-          <span className="text-small text-fg-dim truncate font-mono">
+          <span
+            aria-hidden
+            className="text-small text-fg-dim truncate font-mono"
+          >
             {formatHostAddress(host, rowFields)}
           </span>
         )}
 
         {/* Tag pills */}
         {showTags && !isCompact && host.tags && host.tags.length > 0 && (
-          <div className="flex items-center gap-1 min-w-0 overflow-hidden">
+          <div
+            aria-hidden
+            className="flex items-center gap-1 min-w-0 overflow-hidden"
+          >
             {host.tags.slice(0, 4).map((tag) => (
               <span
                 key={tag}

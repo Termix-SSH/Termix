@@ -22,18 +22,12 @@ export interface JWTPayload {
   pluginSession?: boolean;
   /** sessions.restriction, read from the row on verify. */
   restriction?: string | null;
+  /** sessions.idle_timeout in seconds, read from the row on verify. */
+  idleTimeout?: number | null;
   /** On a socket ticket an API key asked for: the socket lives as long as the key. */
   apiKeyId?: string;
-  dataKeyWrap?: WrappedDataKey;
   iat?: number;
   exp?: number;
-}
-
-export interface WrappedDataKey {
-  version: "v1";
-  iv: string;
-  tag: string;
-  data: string;
 }
 
 export interface AuthenticatedRequest extends Request {

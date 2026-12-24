@@ -16,7 +16,6 @@
  *     manifest's sandbox block.
  */
 import { DurableRegistrations } from "./durable.js";
-import { pluginLogger } from "../../logging/logger.js";
 import { cachedExtraCaCertificates } from "../../network/extra-ca.js";
 import { type Transport } from "./rpc.js";
 import { SandboxError, scrubSecrets } from "./bridge-values.js";
@@ -199,8 +198,4 @@ export class PluginBridge extends BridgeCore {
       }
     }
   }
-}
-
-export function sandboxLog(pluginId: string, line: string): void {
-  pluginLogger.info(line, { operation: "plugin_sandbox", pluginId });
 }

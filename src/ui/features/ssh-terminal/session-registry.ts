@@ -166,8 +166,6 @@ export function sendToSession(
   return true;
 }
 
-export const subscribeInputSessions = subscribeSessions;
-
 export function inputSessionsSnapshot(): TerminalSessionInfo[] {
   return inputSnapshot;
 }

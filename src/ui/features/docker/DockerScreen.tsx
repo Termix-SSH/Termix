@@ -18,6 +18,11 @@ import {
   type ContainerPageTab,
 } from "./containers/ContainersView";
 import { ResourcesView } from "./resources/ResourcesView";
+import { SubPage } from "@/components/sub-page";
+import { ContainerFilesView } from "./files/ContainerFilesView";
+import { useBrowse } from "./files/use-browse";
+import { useRollbacks } from "@/features/docker/use-rollbacks";
+import { DockerVisibleContext } from "./use-docker-polling";
 import { StacksView } from "./stacks/StacksView";
 import {
   dockerEnabled,
@@ -27,11 +32,21 @@ import {
   type DockerHost,
   type DockerValidation,
 } from "./types";
-import { UpdatesProvider, useUpdateChecker } from "./updates";
+import { UpdatesProvider } from "./updates";
+import { useUpdateChecker } from "@/features/docker/use-updates";
 import {
   useDockerConnection,
   type DockerConnection,
 } from "./use-docker-connection";
+
+const CreateContainerPage = React.lazy(() =>
+  import("./create/CreateContainerPage").then((m) => ({
+    default: m.CreateContainerPage,
+  })),
+);
+const DiskView = React.lazy(() =>
+  import("./disk/DiskView").then((m) => ({ default: m.DiskView })),
+);
 
 export interface DockerScreenProps {
   host?: DockerHost;
@@ -39,6 +54,7 @@ export interface DockerScreenProps {
   onClose?: () => void;
   /** Opens the host editor from the connection screen. */
   onEditHost?: () => void;
+  onOpenTerminal?: () => void;
   /** A container to open, by name, like one picked in a host tree. */
   focus?: { container?: string };
 }
@@ -129,6 +145,7 @@ function DockerScreenInner({
   isVisible = true,
   onClose,
   onEditHost,
+  onOpenTerminal,
   focus,
 }: DockerScreenProps): React.ReactElement {
   const { t } = useTranslation();
@@ -172,7 +189,12 @@ function DockerScreenInner({
   }, [stacksOn, view]);
   const [open, setOpen] = React.useState<{
     id: string;
+    name: string;
     tab: ContainerPageTab;
+  } | null>(null);
+  const [creating, setCreating] = React.useState<{
+    image?: string;
+    copyOf?: string;
   } | null>(null);
 
   const [containers, setContainers] = React.useState<DockerContainer[]>([]);
@@ -182,6 +204,7 @@ function DockerScreenInner({
     setContainers([]);
     setLoaded(false);
     setOpen(null);
+    setCreating(null);
     signature.current = "";
   }, [current?.id]);
 
@@ -205,7 +228,18 @@ function DockerScreenInner({
     ready && isVisible,
   );
   const refresh = React.useCallback(() => void load().catch(() => {}), [load]);
-  const updates = useUpdateChecker(sessionId, ready && isVisible, refresh);
+  // An update or going back changes what is kept, so both are read again.
+  const reloadRollbacks = React.useRef(() => {});
+  const changed = React.useCallback(() => {
+    refresh();
+    reloadRollbacks.current();
+  }, [refresh]);
+  const rollbacks = useRollbacks(sessionId, ready && isVisible, refresh);
+  reloadRollbacks.current = rollbacks.reload;
+  const updates = useUpdateChecker(sessionId, ready && isVisible, changed);
+  const features = validation?.features;
+
+  const files = useBrowse(sessionId ?? null, !!features?.create);
 
   // Opens the container a host tree asked for once the list has loaded.
   // A new focus object asks again, even for the same container.
@@ -217,8 +251,8 @@ function DockerScreenInner({
     );
     if (!match) return;
     setView("containers");
-    setOpen({ id: match.id, tab: "logs" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setOpen({ id: match.id, name: match.name, tab: "logs" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- opens once per focus, not on each list refresh
   }, [focus, loaded]);
 
   if (!current || !enabled) {
@@ -285,6 +319,7 @@ function DockerScreenInner({
           nextRetryInMs={retry.nextRetryInMs}
           onManualRetry={retry.retryNow}
           onEditHost={onEditHost}
+          onOpenTerminal={onOpenTerminal}
           hostId={current.id}
           onClose={onClose ?? undefined}
         />
@@ -300,55 +335,132 @@ function DockerScreenInner({
       onChange={(next) => {
         setView(next);
         setOpen(null);
+        files.close();
       }}
       stacks={stacksOn}
+      disk={!!features?.diskUse}
     />
   );
+  // An update or going back makes the container again under a new id.
   const openContainer = open
-    ? containers.find((container) => container.id === open.id)
+    ? (containers.find((container) => container.id === open.id) ??
+      containers.find((container) => container.name === open.name))
+    : undefined;
+  const create = features?.create
+    ? (image?: string) => setCreating({ image })
+    : undefined;
+  const duplicate = features?.create
+    ? (container: DockerContainer) => setCreating({ copyOf: container.id })
     : undefined;
 
   return (
-    <div className="flex h-full min-h-0 w-full min-w-0 flex-col">
-      <ToolStatus>
-        {validation?.version
-          ? `${t("card.counts", { running, stopped: containers.length - running })} | ${t(
-              "docker.version",
-              {
-                runtime: validation.runtime === "podman" ? "Podman" : "Docker",
-                version: validation.version,
-              },
-            )}`
-          : t("card.counts", { running, stopped: containers.length - running })}
-      </ToolStatus>
-      <UpdatesProvider value={updates.value}>
-        {view === "containers" && open ? (
-          <ContainerPage
-            sessionId={sessionId}
-            container={openContainer}
-            host={current}
-            tab={open.tab}
-            onTab={(tab) => setOpen({ ...open, tab })}
-            onBack={() => setOpen(null)}
-            onRefresh={refresh}
-          />
-        ) : view === "containers" ? (
-          <ContainersView
-            nav={viewTabs}
-            sessionId={sessionId}
-            containers={containers}
-            loaded={loaded}
-            onRefresh={refresh}
-            onOpen={(container, tab) => setOpen({ id: container.id, tab })}
-          />
-        ) : view === "stacks" ? (
-          <StacksView sessionId={sessionId} host={current} nav={viewTabs} />
-        ) : (
-          <ResourcesView sessionId={sessionId} section={view} nav={viewTabs} />
-        )}
-      </UpdatesProvider>
-      {prompts}
-    </div>
+    <DockerVisibleContext.Provider value={isVisible}>
+      <div className="flex h-full min-h-0 w-full min-w-0 flex-col">
+        <ToolStatus>
+          {validation?.version
+            ? `${t("card.counts", { running, stopped: containers.length - running })} | ${t(
+                "docker.version",
+                {
+                  runtime:
+                    validation.runtime === "podman" ? "Podman" : "Docker",
+                  version: validation.version,
+                },
+              )}`
+            : t("card.counts", {
+                running,
+                stopped: containers.length - running,
+              })}
+        </ToolStatus>
+        <UpdatesProvider value={updates.value}>
+          {creating ? (
+            <React.Suspense fallback={null}>
+              <CreateContainerPage
+                sessionId={sessionId}
+                runtime={validation?.runtime ?? "docker"}
+                image={creating.image}
+                copyOf={creating.copyOf}
+                onCancel={() => setCreating(null)}
+                onDone={() => {
+                  setCreating(null);
+                  setOpen(null);
+                  setView("containers");
+                  refresh();
+                }}
+              />
+            </React.Suspense>
+          ) : view === "containers" && open ? (
+            <ContainerPage
+              sessionId={sessionId}
+              container={openContainer}
+              host={current}
+              tab={open.tab}
+              onTab={(tab) => setOpen({ ...open, tab })}
+              onBack={() => setOpen(null)}
+              onRefresh={refresh}
+              onDuplicate={duplicate}
+              rollbacks={rollbacks}
+              canRestartPolicy={!!features?.restartPolicy}
+              canBrowse={!!features?.create}
+              isVisible={isVisible}
+            />
+          ) : view === "containers" ? (
+            <ContainersView
+              nav={viewTabs}
+              sessionId={sessionId}
+              containers={containers}
+              loaded={loaded}
+              onRefresh={refresh}
+              onOpen={(container, tab) =>
+                setOpen({ id: container.id, name: container.name, tab })
+              }
+              onCreate={create}
+              onDuplicate={duplicate}
+              rollbacks={rollbacks}
+              canBrowse={!!files.browse}
+            />
+          ) : view === "stacks" ? (
+            <StacksView sessionId={sessionId} host={current} nav={viewTabs} />
+          ) : view === "disk" ? (
+            <React.Suspense fallback={null}>
+              <DiskView sessionId={sessionId} nav={viewTabs} />
+            </React.Suspense>
+          ) : files.browsed ? (
+            <SubPage
+              onBack={files.close}
+              title={files.browsed.name}
+              scroll={false}
+            >
+              <ContainerFilesView
+                dockerSessionId={sessionId}
+                kind={files.browsed.kind}
+                target={files.browsed.name}
+                name={files.browsed.name}
+                hostAddress={current.ip}
+                isVisible={isVisible}
+              />
+            </SubPage>
+          ) : (
+            <ResourcesView
+              key={view}
+              sessionId={sessionId}
+              section={view}
+              nav={viewTabs}
+              onCreateContainer={create}
+              onBrowse={
+                files.browse && view !== "networks"
+                  ? (name) =>
+                      void files.browse!({
+                        kind: view === "volumes" ? "volume" : "image",
+                        name,
+                      })
+                  : undefined
+              }
+            />
+          )}
+        </UpdatesProvider>
+        {prompts}
+      </div>
+    </DockerVisibleContext.Provider>
   );
 }
 

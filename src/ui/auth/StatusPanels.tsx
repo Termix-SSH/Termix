@@ -111,7 +111,10 @@ export function ServerFailurePanel({
             {t("messages.embeddedServerLastLines")}
           </p>
           <Pane edge="top" className="max-h-dialog overflow-auto py-2">
-            <pre className="select-text whitespace-pre-wrap break-all font-mono text-small">
+            <pre
+              translate="no"
+              className="select-text whitespace-pre-wrap break-all font-mono text-small"
+            >
               {failure.lines.join("\n")}
             </pre>
           </Pane>

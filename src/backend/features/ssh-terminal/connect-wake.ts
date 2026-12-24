@@ -5,7 +5,7 @@ import type {
   TerminalConnection,
 } from "./terminal-connection.js";
 
-export const WAKE_POLL_MS = 3_000;
+const WAKE_POLL_MS = 3_000;
 
 /**
  * Wakes a host that has "Wake before connecting" on and waits for its SSH

@@ -6,15 +6,16 @@ import {
 } from "react";
 import { PulseIcon, ServerIcon } from "@/components/icons";
 import { editHostAction } from "@/components/connection/connection-status";
-import type {
-  HostEditorSectionProps,
-  PluginHostRecord,
-  StandaloneViewProps,
-  TabProps,
-  TermixApp,
+import {
+  invokeAction,
+  type HostEditorSectionProps,
+  type PluginHostRecord,
+  type StandaloneViewProps,
+  type TabProps,
+  type TermixApp,
 } from "@/app-api";
 import type { HostMetricsTab as HostMetricsTabType } from "./HostMetricsTab";
-import { metricsChartWidget } from "./MetricsChartWidget";
+import { metricsChartWidget } from "./metrics-chart-widget";
 import { useTerminalStatusValue } from "./TerminalMetricsStatus";
 import { createHostMetricsApi, type HostMetricsApi } from "./host-metrics-api";
 import { createListeners } from "@/lib/listeners";
@@ -40,7 +41,7 @@ type HostMetricsTabConfig = Parameters<
   typeof HostMetricsTabType
 >[0]["hostConfig"];
 
-function MetricsTab({ sshHost, host, label, isVisible, shell }: TabProps) {
+function MetricsTab({ sshHost, host, label, isVisible, shell, tab }: TabProps) {
   return (
     <Suspense fallback={null}>
       <HostMetricsTab
@@ -48,6 +49,10 @@ function MetricsTab({ sshHost, host, label, isVisible, shell }: TabProps) {
         title={label}
         isVisible={isVisible}
         onEditHost={editHostAction(shell, host?.id)}
+        onOpenTerminal={
+          host ? () => void invokeAction("terminal.open", host) : undefined
+        }
+        onClose={() => shell.closeTab(tab.id)}
       />
     </Suspense>
   );

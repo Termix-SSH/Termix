@@ -5,12 +5,14 @@
  * can't drift apart.
  */
 
-export interface DesktopDeepLink {
+interface DesktopDeepLink {
   url: string;
   source: "os-scheme" | "command-line";
 }
 
-export interface DesktopViewBounds {
+type DesktopLinkItem = DesktopDeepLink | DesktopConnectItem | DesktopAction;
+
+interface DesktopViewBounds {
   x: number;
   y: number;
   width: number;
@@ -18,7 +20,7 @@ export interface DesktopViewBounds {
 }
 
 /** A page comes as a url (the shell's own) or a grant a plugin's backend made. */
-export interface DesktopViewOptions {
+interface DesktopViewOptions {
   id: string;
   url?: string;
   grant?: string;
@@ -27,7 +29,7 @@ export interface DesktopViewOptions {
   visible: boolean;
 }
 
-export interface DesktopDialogOptions {
+interface DesktopDialogOptions {
   title?: string;
   buttonLabel?: string;
   message?: string;
@@ -37,26 +39,26 @@ export interface DesktopDialogOptions {
   properties?: string[];
 }
 
-export interface DesktopActionResult {
+interface DesktopActionResult {
   success: boolean;
   error?: string;
 }
 
-export interface DesktopTempResult extends DesktopActionResult {
+interface DesktopTempResult extends DesktopActionResult {
   tempId?: string;
   path?: string;
 }
 
-export interface DesktopTempFile {
+interface DesktopTempFile {
   content: string;
   encoding?: "base64" | "utf8";
 }
 
 export type DesktopUpdateMode = "automatic" | "prompt" | "never";
 
-export type DesktopInstallKind = "auto" | "manual" | "store" | "disabled";
+type DesktopInstallKind = "auto" | "manual" | "store" | "disabled";
 
-export type DesktopUpdateStatus =
+type DesktopUpdateStatus =
   | "idle"
   | "checking"
   | "available"
@@ -97,10 +99,114 @@ export interface DesktopPageSettings {
   keepWebLogins: boolean;
   /** False when the system has no protected storage to keep logins in. */
   keepWebLoginsAvailable: boolean;
+  openSshLinks: boolean;
+  openRdpLinks: boolean;
+  openVncLinks: boolean;
+}
+
+/**
+ * An ssh, rdp or vnc link or a .rdp file someone opened with Termix, as main
+ * read it. Nothing in it can be trusted, so the page shows it and asks.
+ */
+export interface DesktopConnectRequest {
+  protocol: "ssh" | "rdp" | "vnc";
+  from: "link" | "file";
+  fileName?: string;
+  host: string;
+  port?: number;
+  username?: string;
+  domain?: string;
+  /** There was a password, which was thrown away. */
+  hadPassword?: boolean;
+  gatewayHost?: string;
+  gatewayPort?: number;
+  /** A RemoteApp program and its arguments. */
+  program?: string;
+  programArgs?: string;
+  /** Runs instead of the desktop. */
+  shell?: string;
+  loadBalance?: string;
+  /** What a .rdp file wants to share with the server. */
+  wants?: { clipboard: boolean; drives: boolean; printers: boolean };
+}
+
+export type DesktopConnectItem =
+  | { connect: DesktopConnectRequest }
+  /** Could not be read, or had something in it Termix does not take. */
+  | { refused: "link" | "file" }
+  /** Links of this kind are turned off. */
+  | { off: DesktopConnectRequest["protocol"] };
+
+/**
+ * Something the system asked the app to do, handed to the page: a clicked
+ * alert notification, or the global shortcut. Only the main process makes
+ * these, never a link.
+ */
+export type DesktopAction =
+  | { action: "terminal" }
+  | { action: "alerts" }
+  | {
+      action: "alert";
+      /** An alert of the linked server, which this app's inbox doesn't hold. */
+      title: string;
+      body: string;
+      severity: string;
+      /** The host on this computer, when the alert names one. */
+      hostId: number | null;
+    };
+
+/** A host offered in the jump list or the Dock menu. */
+export interface DesktopHostShortcut {
+  id: number;
+  name: string;
+  pinned: boolean;
+}
+
+/** The words the main process shows, in the person's language. */
+interface DesktopSystemTexts {
+  lockedAlertTitle: string;
+  lockedAlertBody: string;
+  pinnedHosts: string;
+  recentHosts: string;
+}
+
+/** The system features of the desktop app and what they really do here. */
+export interface DesktopSystemFeatures {
+  notifications: { supported: boolean; on: boolean };
+  startAtLogin: {
+    supported: boolean;
+    /** What the system says, not what was asked. */
+    on: boolean;
+    inTray: boolean;
+    /** Set when the system turned it off or waits for the person. */
+    blocked: "system" | "approval" | null;
+  };
+  /** Null where the system has no jump list or Dock menu. */
+  hostShortcuts: { kind: "jumpList" | "dock"; on: boolean } | null;
+  quickTerminal: {
+    keys: string;
+    /** "taken": another app holds the keys, or the system refused them. */
+    state: "off" | "on" | "taken";
+  };
+}
+
+export interface DesktopSystemChanges {
+  notifications?: boolean;
+  startAtLogin?: boolean;
+  startInTray?: boolean;
+  hostShortcuts?: boolean;
+  /** An Electron accelerator, "" for off. */
+  quickTerminalKeys?: string;
+}
+
+/** What saving desktop settings answers. */
+interface DesktopSettingsResult extends DesktopActionResult {
+  /** Termix can't become the app for these links itself on this system. */
+  pickInSystem?: boolean;
 }
 
 /** The desktop app's own backend. */
-export interface EmbeddedServerStatus {
+interface EmbeddedServerStatus {
   running: boolean;
   /** Null when the dev runner owns the backend. */
   pluginsListed: boolean | null;
@@ -132,6 +238,64 @@ export interface DesktopShellAdded {
   reason?: "cancelled" | "folder" | "limit";
 }
 
+/** The words and colors of the lock window, which has no page of ours in it. */
+export interface DesktopLockLook {
+  /** The picked language, for the window's html lang. */
+  lang?: string;
+  texts: {
+    title: string;
+    intro: string;
+    pin: string;
+    unlock: string;
+    wrong: string;
+    /** Holds {time}, filled in as it counts down. */
+    wait: string;
+    touchId: string;
+    /** macOS shows it after "Termix is trying to". */
+    touchIdReason: string;
+    touchIdFailed: string;
+    hello: string;
+    helloFailed: string;
+    forgot: string;
+    startOverTitle: string;
+    startOverText: string;
+    startOver: string;
+    startOverFailed: string;
+    cancel: string;
+    broken: string;
+  };
+  colors: {
+    background: string;
+    field: string;
+    text: string;
+    muted: string;
+    line: string;
+    button: string;
+    primary: string;
+    primaryText: string;
+    focus: string;
+    danger: string;
+  };
+}
+
+export interface DesktopLockSettings {
+  on: boolean;
+  /** Minutes without input before it locks, 0 for never. */
+  delay: number;
+  /** Lock when the computer sleeps or its screen locks. */
+  onSleep: boolean;
+  /** Touch ID or Windows Hello next to the PIN. */
+  biometrics: boolean;
+  /** Whether this Mac has Touch ID set up. */
+  touchId: boolean;
+}
+
+export interface DesktopPinResult {
+  ok: boolean;
+  reason?: "wrong" | "wait" | "busy" | "broken" | "bad";
+  waitMs?: number;
+}
+
 export interface DesktopBridge {
   isElectron: true;
   isDev: boolean;
@@ -139,13 +303,23 @@ export interface DesktopBridge {
   backendPort: number | undefined;
   getAppVersion: () => Promise<string>;
   getPlatform: () => Promise<string>;
+  /** Whether a screen reader or other assistive tool is running. */
+  isScreenReaderActive: () => Promise<boolean>;
   /** Kept so the interface size can reset a zoom an earlier build applied. */
   setZoomFactor: (factor: number) => void;
 
   /** The callback gets every new link, the promise the ones before it. */
   onDeepLink: (
-    callback: (link: DesktopDeepLink) => void,
-  ) => Promise<DesktopDeepLink[]>;
+    callback: (link: DesktopLinkItem) => void,
+  ) => Promise<DesktopLinkItem[]>;
+
+  /** Notifications, start at login, host shortcuts and the global shortcut. */
+  system: {
+    get: () => Promise<DesktopSystemFeatures>;
+    set: (changes: DesktopSystemChanges) => Promise<DesktopSystemFeatures>;
+    setHosts: (hosts: DesktopHostShortcut[]) => void;
+    setTexts: (texts: DesktopSystemTexts) => void;
+  };
 
   /** Whether the app-drawn title bar shows (full screen hides it). */
   getTitleBarVisible: () => Promise<boolean>;
@@ -231,18 +405,35 @@ export interface DesktopBridge {
     onLogin: (callback: (id: string) => void) => () => void;
   };
 
+  /** The app lock. The page sets it up and can lock, but never unlock. */
+  appLock: {
+    get: () => Promise<DesktopLockSettings>;
+    lock: () => Promise<boolean>;
+    /** Turns it on, or changes the PIN when `current` is right. */
+    setPin: (next: string, current?: string) => Promise<DesktopPinResult>;
+    turnOff: (pin: string) => Promise<DesktopPinResult>;
+    choose: (
+      choices: Partial<
+        Pick<DesktopLockSettings, "delay" | "onSleep" | "biometrics">
+      >,
+    ) => Promise<DesktopLockSettings>;
+    setLook: (look: DesktopLockLook) => void;
+  };
+
   removeAllListeners: (channel: string) => void;
   invoke: {
     (channel: "get-desktop-settings"): Promise<DesktopPageSettings>;
     (
       channel: "save-desktop-settings",
       settings: Partial<DesktopPageSettings>,
-    ): Promise<DesktopActionResult>;
+    ): Promise<DesktopSettingsResult>;
     (channel: "get-previous-server-url"): Promise<{ serverUrl: string | null }>;
   };
 }
 
 export interface DesktopClipboard {
   writeText: (text: string) => Promise<boolean>;
+  /** Kept out of clipboard history, and cleared after a while unless 0. */
+  writeSecret?: (text: string, seconds: number) => Promise<boolean>;
   readText: () => Promise<string>;
 }

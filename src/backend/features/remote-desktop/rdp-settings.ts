@@ -22,7 +22,6 @@ interface RdpSettingsInput {
   security?: string;
   ignoreCert: boolean;
   guacConfig: Record<string, unknown>;
-  guacdOverrides: Record<string, unknown>;
 }
 
 export function buildRdpSettings({
@@ -31,7 +30,6 @@ export function buildRdpSettings({
   security,
   ignoreCert,
   guacConfig,
-  guacdOverrides,
 }: RdpSettingsInput): Record<string, unknown> {
   return {
     ...guacConfig,
@@ -39,7 +37,6 @@ export function buildRdpSettings({
     domain,
     ...(security === undefined ? {} : { security }),
     "ignore-cert": ignoreCert,
-    ...guacdOverrides,
   };
 }
 

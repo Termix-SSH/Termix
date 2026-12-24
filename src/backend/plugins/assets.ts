@@ -289,8 +289,9 @@ export function resolveFrameAsset(
     return isInside(frameDir, file) && fileExists(file) ? file : null;
   }
   // The fonts are the UI build's own, beside the frame folder. A dev runner
-  // has no UI build, so it serves them from the source's public folder.
-  const name = rest.slice("fonts/".length);
+  // has no UI build, so it serves them from the source's public folder. The
+  // frame's CSS asks for .ttf, and a browser goes by what is in the file.
+  const name = rest.slice("fonts/".length).replace(/\.ttf$/, ".woff2");
   const dist = path.dirname(frameDir);
   for (const root of [
     path.join(dist, "fonts"),
@@ -309,6 +310,20 @@ interface PluginAssetsOptions {
   framePage?: () => { html: string; version: string } | null;
   /** The CSP for a plugin's frame page, built from the request. */
   frameCsp?: (req: Request, pluginId: string) => string;
+}
+
+function notFound(res: Response): void {
+  res.setHeader("Cache-Control", "no-store");
+  res.status(404).json({ error: "Not found" });
+}
+
+function sendAsset(res: Response, file: string): void {
+  // An AppImage runs from /tmp/.mount_* and installed plugins unpack under
+  // .unpacked/, which send would refuse as dotfile paths. The caller already
+  // kept the file inside its folder.
+  res.sendFile(file, { dotfiles: "allow" }, (error) => {
+    if (error && !res.headersSent) notFound(res);
+  });
 }
 
 export function createPluginAssetsRouter(
@@ -360,20 +375,12 @@ export function createPluginAssetsRouter(
       res.removeHeader("Access-Control-Allow-Credentials");
       res.setHeader("X-Content-Type-Options", "nosniff");
       if (!file) {
-        res.setHeader("Cache-Control", "no-store");
-        res.status(404).json({ error: "Not found" });
+        notFound(res);
         return;
       }
       res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
       res.type(CONTENT_TYPES[path.extname(file)] ?? "application/octet-stream");
-      // The Linux AppImage runs from /tmp/.mount_*, which send would refuse
-      // as a dotfile path. resolveFrameAsset already kept the file inside.
-      res.sendFile(file, { dotfiles: "allow" }, (error) => {
-        if (error && !res.headersSent) {
-          res.setHeader("Cache-Control", "no-store");
-          res.status(404).json({ error: "Not found" });
-        }
-      });
+      sendAsset(res, file);
     },
   );
 
@@ -441,8 +448,7 @@ export function createPluginAssetsRouter(
       res.setHeader("X-Content-Type-Options", "nosniff");
 
       if (!file) {
-        res.setHeader("Cache-Control", "no-store");
-        res.status(404).json({ error: "Not found" });
+        notFound(res);
         return;
       }
 
@@ -472,19 +478,11 @@ export function createPluginAssetsRouter(
         try {
           res.send(readSourceMap(file));
         } catch {
-          res.setHeader("Cache-Control", "no-store");
-          res.status(404).json({ error: "Not found" });
+          notFound(res);
         }
         return;
       }
-      // Installed plugins unpack under .unpacked/, which send would refuse as a
-      // dotfile path. resolvePluginAsset already kept the file in the plugin.
-      res.sendFile(file, { dotfiles: "allow" }, (error) => {
-        if (error && !res.headersSent) {
-          res.setHeader("Cache-Control", "no-store");
-          res.status(404).json({ error: "Not found" });
-        }
-      });
+      sendAsset(res, file);
     },
   );
 

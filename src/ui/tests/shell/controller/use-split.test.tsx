@@ -21,10 +21,8 @@ const toast = vi.hoisted(() =>
 );
 vi.mock("sonner", () => ({ toast }));
 
-import {
-  ShellControllerProvider,
-  useShellController,
-} from "@/shell/controller/ShellControllerProvider";
+import { ShellControllerProvider } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import type { ShellController } from "@/shell/controller/types";
 import { registerTabType, resetTabTypes } from "@/shell/tab-registry";
 import { resetShellBridge } from "@/plugin-host/shell-bridge";

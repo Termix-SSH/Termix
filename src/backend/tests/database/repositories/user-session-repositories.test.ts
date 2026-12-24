@@ -8,6 +8,10 @@ import {
   hashSessionToken,
 } from "../../../database/repositories/session-repository.js";
 import { UserRepository } from "../../../database/repositories/user-repository.js";
+import {
+  onSessionsEnded,
+  type EndedSessions,
+} from "../../../auth/session-ended.js";
 
 describe("UserRepository and SessionRepository", () => {
   let adapter: TestSqliteDatabase | null = null;
@@ -22,35 +26,13 @@ describe("UserRepository and SessionRepository", () => {
   async function createRepositories(): Promise<{
     users: UserRepository;
     sessions: SessionRepository;
-  }>;
-  async function createRepositories(options: {
-    onUserWrite?: () => void | Promise<void>;
-    onSessionWrite?: () => void | Promise<void>;
-    onSessionActivity?: () => void | Promise<void>;
-  }): Promise<{
-    users: UserRepository;
-    sessions: SessionRepository;
-  }>;
-  async function createRepositories(
-    options: {
-      onUserWrite?: () => void | Promise<void>;
-      onSessionWrite?: () => void | Promise<void>;
-      onSessionActivity?: () => void | Promise<void>;
-    } = {},
-  ): Promise<{
-    users: UserRepository;
-    sessions: SessionRepository;
   }> {
     adapter = new TestSqliteDatabase();
     const context = await adapter.connect();
 
     return {
-      users: new UserRepository(context, options.onUserWrite),
-      sessions: new SessionRepository(
-        context,
-        options.onSessionWrite,
-        options.onSessionActivity,
-      ),
+      users: new UserRepository(context),
+      sessions: new SessionRepository(context),
     };
   }
 
@@ -140,26 +122,6 @@ describe("UserRepository and SessionRepository", () => {
     expect(await repo.users.countAll()).toBe(3);
   });
 
-  it("runs the user write hook after user writes", async () => {
-    let writeCount = 0;
-    const repo = await createRepositories({
-      onUserWrite: () => {
-        writeCount += 1;
-      },
-    });
-
-    await repo.users.create({
-      id: "user-1",
-      username: "admin",
-      passwordHash: "hash",
-      isAdmin: true,
-    });
-    await repo.users.update("user-1", { isAdmin: false });
-    await repo.users.delete("user-1");
-
-    expect(writeCount).toBe(3);
-  });
-
   it("creates, touches, lists, and revokes sessions", async () => {
     const repo = await createRepositories();
     await repo.users.create({
@@ -191,12 +153,7 @@ describe("UserRepository and SessionRepository", () => {
   });
 
   it("persists session activity at most once per minute", async () => {
-    let writeCount = 0;
-    const repo = await createRepositories({
-      onSessionWrite: () => {
-        writeCount += 1;
-      },
-    });
+    const repo = await createRepositories();
     await repo.users.create({
       id: "user-1",
       username: "user",
@@ -220,50 +177,48 @@ describe("UserRepository and SessionRepository", () => {
     expect(
       await repo.sessions.touch("session-1", "2026-06-26T00:01:00.000Z"),
     ).toBe(true);
-
-    expect(writeCount).toBe(2);
     expect((await repo.sessions.findById("session-1"))?.lastActiveAt).toBe(
       "2026-06-26T00:01:00.000Z",
     );
   });
 
-  it("separates activity persistence from security-critical session writes", async () => {
-    let writes = 0,
-      activity = 0;
-    const repo = await createRepositories({
-      onSessionWrite: () => {
-        writes++;
-      },
-      onSessionActivity: () => {
-        activity++;
-      },
-    });
+  it("says which sessions were signed out, but not ones that ran out", async () => {
+    const repo = await createRepositories();
     await repo.users.create({
       id: "user-1",
-      username: "user",
+      username: "admin",
       passwordHash: "hash",
-      isAdmin: false,
     });
-    await repo.sessions.create({
-      id: "session-1",
-      userId: "user-1",
-      jwtToken: "token",
-      deviceType: "desktop",
-      deviceInfo: "Firefox",
-      createdAt: "2026-06-26T00:00:00.000Z",
-      expiresAt: "2026-06-27T00:00:00.000Z",
-      lastActiveAt: "2026-06-26T00:00:00.000Z",
-    });
-    expect(writes).toBe(1);
-    await repo.sessions.touch("session-1", "2026-06-26T00:01:00.000Z");
-    expect(activity).toBe(1);
-    expect(writes).toBe(1);
-    await repo.sessions.touch("session-1", "2026-06-26T00:01:10.000Z");
-    expect(activity).toBe(1);
-    await repo.sessions.updateToken("session-1", "renewed");
-    expect(writes).toBe(2);
-    await repo.sessions.revoke("session-1");
-    expect(writes).toBe(3);
+    const make = (id: string, expiresAt: string) =>
+      repo.sessions.create({
+        id,
+        userId: "user-1",
+        jwtToken: id,
+        deviceType: "web",
+        deviceInfo: "test",
+        createdAt: new Date().toISOString(),
+        expiresAt,
+        lastActiveAt: new Date().toISOString(),
+      });
+    await make("live", "2999-01-01T00:00:00.000Z");
+    await make("old", "2000-01-01T00:00:00.000Z");
+    const ended: EndedSessions[] = [];
+    const stop = onSessionsEnded((event) => ended.push(event));
+
+    await repo.sessions.revoke("old");
+    await repo.sessions.revoke("missing");
+    expect(ended).toEqual([]);
+    await repo.sessions.revoke("live");
+    await repo.sessions.revokeAllForUser("user-1", "keep");
+    await repo.sessions.revokeAll("keep");
+    expect(ended).toEqual([
+      { userId: "user-1", sessionId: "live" },
+      { userId: "user-1", except: "keep" },
+      { except: "keep" },
+    ]);
+    stop();
+    await repo.sessions.revokeAll();
+    expect(ended).toHaveLength(3);
   });
 
   it("revokes all user sessions except an optional current session", async () => {

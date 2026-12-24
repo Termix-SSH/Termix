@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/format";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -9,7 +10,7 @@ import { Badge } from "@/components/badge";
 import { ListRow } from "@/components/list";
 import { FormActions, FormRow } from "@/components/form-row";
 import { KeyIcon, TrashIcon } from "@/components/icons";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import {
   changePassword,
   deleteAccount,
@@ -27,8 +28,9 @@ import {
 import { isElectron } from "@/lib/electron";
 import { roleLabel } from "@/lib/role-label";
 import { useLoginMethods, useSecondFactors } from "@/plugin-host/auth-registry";
-import { hasUserAdminApi, requireUserAdminApi } from "../user-admin-api";
+import { updateMyProfile } from "@/api/user-lifecycle-api";
 import { NewApiKeyForm } from "./NewApiKeyForm";
+import { CopiedPasswords } from "./CopiedPasswords";
 import { YourData } from "./YourData";
 import { LoginHistory } from "../server/LoginHistory";
 import { Sessions } from "../server/Sessions";
@@ -56,9 +58,12 @@ const ENROLLMENT_SETTING: Record<string, string> = {
   sso: "account.linkedLogins",
 };
 
+/** The badge before the roles says these already. */
+const ACCOUNT_KINDS = ["rbac.roles.admin", "rbac.roles.user"];
+
 function Profile({ info }: { info: UserInfo }) {
   const { t } = useTranslation();
-  const editable = hasUserAdminApi("updateMyProfile") && !isElectron();
+  const editable = !isElectron();
   const [displayName, setDisplayName] = React.useState(info.display_name ?? "");
   const [email, setEmail] = React.useState(info.email ?? "");
   const [savedEmail, setSavedEmail] = React.useState(
@@ -90,7 +95,7 @@ function Profile({ info }: { info: UserInfo }) {
   const save = async () => {
     setSaving(true);
     try {
-      await requireUserAdminApi().updateMyProfile({
+      await updateMyProfile({
         displayName: displayName.trim() || null,
         email: email.trim() || null,
         ...(needsPassword ? { currentPassword: password } : {}),
@@ -132,9 +137,11 @@ function Profile({ info }: { info: UserInfo }) {
               ? t("settings.account.roleAdmin")
               : t("settings.account.roleUser")}
           </Badge>
-          {roles.map((role) => (
-            <Badge key={role}>{roleLabel(t, role)}</Badge>
-          ))}
+          {roles
+            .filter((role) => !ACCOUNT_KINDS.includes(role))
+            .map((role) => (
+              <Badge key={role}>{roleLabel(t, role)}</Badge>
+            ))}
           <span className="text-fg-dim">{method}</span>
         </div>
       </SettingRow>
@@ -282,9 +289,15 @@ function SignInMethods() {
             ENROLLMENT_SETTING[entry.pluginId ?? entry.id] ??
             `account:${entry.pluginId ?? entry.id}`;
           return (
-            <SettingRow key={id} id={id} label={t(entry.titleKey)} wide>
-              <Enrollment />
-            </SettingRow>
+            // A method with nothing to set up draws nothing, so no title either.
+            <div
+              key={id}
+              className="has-[[data-setting]>div>:only-child]:hidden"
+            >
+              <SettingRow id={id} label={t(entry.titleKey)} wide>
+                <Enrollment />
+              </SettingRow>
+            </div>
           );
         })}
     </>
@@ -345,7 +358,7 @@ function ApiKeys({ info }: { info: UserInfo }) {
                 `${key.tokenPrefix}...`,
                 key.expiresAt
                   ? t("settings.account.keyExpires", {
-                      date: new Date(key.expiresAt).toLocaleDateString(),
+                      date: formatDate(key.expiresAt),
                     })
                   : t("settings.account.keyNoExpiry"),
                 ...apiKeyAddresses(key),
@@ -498,23 +511,26 @@ export default function AccountPlace() {
           <SignInMethods />
         </Block>
       )}
-      {info && !local && (
-        <Block title={t("settings.account.access")}>
-          <ApiKeys info={info} />
-          <Advanced>
-            <NewDeviceAlert />
-            <Sessions userId={info.userId} />
-            <SettingRow
-              id="account.loginHistory"
-              label={t("settings.account.loginHistory")}
-              hint={t("settings.account.loginHistoryHint")}
-              wide
-            >
-              <LoginHistory />
-            </SettingRow>
-          </Advanced>
-        </Block>
-      )}
+      <Block title={t("settings.account.access")}>
+        {info && !local && <ApiKeys info={info} />}
+        <Advanced>
+          {info && !local && (
+            <>
+              <NewDeviceAlert />
+              <Sessions userId={info.userId} />
+              <SettingRow
+                id="account.loginHistory"
+                label={t("settings.account.loginHistory")}
+                hint={t("settings.account.loginHistoryHint")}
+                wide
+              >
+                <LoginHistory />
+              </SettingRow>
+            </>
+          )}
+          <CopiedPasswords />
+        </Advanced>
+      </Block>
       <YourData />
       <PlaceFields place="account" />
       {info && !local && !info.linked && <DeleteAccount />}

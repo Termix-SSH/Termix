@@ -1,4 +1,3 @@
-import "@/i18n/parts/edit-conflict";
 import type { TFunction } from "i18next";
 import type { PluginSummary } from "@/api/plugins-api";
 import type { ValueText } from "@/edit-conflict/EditConflictView";
@@ -31,6 +30,7 @@ const LABELS: Record<string, string> = {
   keepaliveCountMax: "hosts.maxKeepaliveMisses",
   allowLegacyAlgorithms: "hosts.allowLegacyAlgorithmsLabel",
   agentForwarding: "hosts.sshAgentForwardingLabel",
+  agentAsk: "hosts.agentAskLabel",
   ipFamily: "manage.ipFamilyLabel",
   environmentVariables: "hosts.environmentVariablesLabel",
   jumpHosts: "hostEditor.goThrough",

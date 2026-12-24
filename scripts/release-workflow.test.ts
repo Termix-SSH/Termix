@@ -45,6 +45,13 @@ describe("release workflow", () => {
     expect(floatingTags("Maintenance", "26.12.2")).not.toContain("latest");
   });
 
+  it("publishes only after a restore of the new image", () => {
+    const text = workflow("release.yml");
+    expect(text).toContain("uses: ./.github/workflows/restore-check.yml");
+    const publish = text.slice(text.indexOf("\n  publish:\n"));
+    expect(publish).toContain("needs.restore-check.result == 'success'");
+  });
+
   it("keeps the release gate", () => {
     const text = workflow("release.yml");
     expect(text).toContain(

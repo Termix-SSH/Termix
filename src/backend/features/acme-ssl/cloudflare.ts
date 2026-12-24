@@ -1,9 +1,7 @@
 /** The TXT record that proves the domain, set through Cloudflare's API. */
 
-import {
-  readResponseTextLimited,
-  safeOutboundFetch,
-} from "../../network/safe-outbound-fetch.js";
+import { readTextLimited } from "../../utils/read-limited.js";
+import { safeOutboundFetch } from "../../network/safe-outbound-fetch.js";
 import { AcmeFailure } from "./failure.js";
 
 const API = "https://api.cloudflare.com/client/v4";
@@ -36,7 +34,7 @@ async function call<T>(
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    const text = await readResponseTextLimited(response, MAX_ANSWER);
+    const text = await readTextLimited(response, MAX_ANSWER);
     try {
       answer = JSON.parse(text) as Answer<T>;
     } catch {

@@ -3,10 +3,8 @@ import express, { type Request, type Response } from "express";
 import { databaseLogger } from "../logging/logger.js";
 import { AuthManager } from "../auth/auth-manager.js";
 import { createCurrentUserPreferenceRepository } from "../database/repositories/factory.js";
-import type {
-  UserPreferenceRecord,
-  UserPreferenceUpdate,
-} from "../database/repositories/user-preference-repository.js";
+import type { UserPreferenceRecord } from "../database/repositories/user-preference-repository.js";
+import { parseDateFormat } from "../../types/date-format.js";
 import { isValidKeybinding } from "./keybinding-validation.js";
 
 const router = express.Router();
@@ -20,6 +18,7 @@ const pickPreferences = (row?: UserPreferenceRecord | null) => ({
   accentColor: row?.accentColor ?? null,
   uiFont: row?.uiFont ?? null,
   language: row?.language ?? null,
+  dateFormat: row?.dateFormat ?? null,
   storageMode: row?.storageMode ?? "cloud",
   commandPaletteEnabled: row?.commandPaletteEnabled ?? null,
   showHostTags: row?.showHostTags ?? null,
@@ -36,6 +35,41 @@ const pickPreferences = (row?: UserPreferenceRecord | null) => ({
   layoutId: row?.layoutId ?? null,
   themeId: row?.themeId ?? null,
 });
+
+const TEXT_KEYS = [
+  "theme",
+  "fontSize",
+  "accentColor",
+  "uiFont",
+  "language",
+  "dateFormat",
+  "storageMode",
+  "hiddenRailTabs",
+  "customKeybindings",
+];
+const SWITCH_KEYS = [
+  "commandPaletteEnabled",
+  "pinAppRail",
+  "expandAppRailOnHover",
+  "showPinAppRailButton",
+  "disableUpdateCheck",
+  "confirmTabClose",
+];
+
+function keybindingsProblem(json: string): string | null {
+  let bindings: unknown;
+  try {
+    bindings = JSON.parse(json);
+  } catch {
+    return "customKeybindings must be a JSON-encoded array";
+  }
+  if (!Array.isArray(bindings) || bindings.length > 200) {
+    return "customKeybindings must be a JSON array of at most 200 bindings";
+  }
+  return bindings.every(isValidKeybinding)
+    ? null
+    : "Each custom keybinding must have an id, enabled flag, valid combo, and valid action";
+}
 
 /** Layout and theme ids, the same shape the plugin manifest allows. */
 const LOOK_ID = /^[a-z][a-z0-9-]{1,39}$/;
@@ -73,6 +107,10 @@ const LOOK_ID = /^[a-z][a-z0-9-]{1,39}$/;
  *                 language:
  *                   type: string
  *                   nullable: true
+ *                 dateFormat:
+ *                   type: string
+ *                   nullable: true
+ *                   description: JSON with hour (auto, 12, 24), order (auto, dmy, mdy, ymd), zone (IANA name, empty for the device's own) and seenZone, the zone of the last device.
  *                 storageMode:
  *                   type: string
  *                   nullable: true
@@ -165,6 +203,9 @@ router.get("/", authenticateJWT, async (req: Request, res: Response) => {
  *                 type: string
  *               language:
  *                 type: string
+ *               dateFormat:
+ *                 type: string
+ *                 description: JSON with hour, order, zone and seenZone, as returned by GET.
  *               storageMode:
  *                 type: string
  *               commandPaletteEnabled:
@@ -198,155 +239,58 @@ router.get("/", authenticateJWT, async (req: Request, res: Response) => {
  */
 router.put("/", authenticateJWT, async (req: Request, res: Response) => {
   const userId = (req as AuthenticatedRequest).userId;
-  const {
-    reopenTabsOnLogin,
-    theme,
-    fontSize,
-    accentColor,
-    uiFont,
-    language,
-    storageMode,
-    commandPaletteEnabled,
-    pinAppRail,
-    expandAppRailOnHover,
-    showPinAppRailButton,
-    disableUpdateCheck,
-    confirmTabClose,
-    hiddenRailTabs,
-    customKeybindings,
-    layoutId,
-    themeId,
-  } = req.body as {
-    reopenTabsOnLogin?: boolean;
-    theme?: string | null;
-    fontSize?: string | null;
-    accentColor?: string | null;
-    uiFont?: string | null;
-    language?: string | null;
-    storageMode?: string | null;
-    commandPaletteEnabled?: boolean | null;
-    pinAppRail?: boolean | null;
-    expandAppRailOnHover?: boolean | null;
-    showPinAppRailButton?: boolean | null;
-    disableUpdateCheck?: boolean | null;
-    confirmTabClose?: boolean | null;
-    hiddenRailTabs?: string | null;
-    customKeybindings?: string | null;
-    layoutId?: string | null;
-    themeId?: string | null;
-  };
-  // showHostTags, hostTrayOnClick, compactHostView, statusColorScheme are no
-  // longer writable here -- they moved to /host-sidebar/preferences as of the
-  // sidebar redesign. The columns stay in the table (read once as a
-  // migration seed by that route) but this endpoint silently ignores them if
-  // a stale client still sends them. The same goes for the preferences that
-  // moved into a plugin's own user settings.
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const refuse = (error: string) => res.status(400).json({ error });
+  // Whatever moved to /host-sidebar/preferences or to a feature's own settings
+  // is skipped here when an old client still sends it.
+  const updates: Record<string, unknown> = {};
 
-  const updates: UserPreferenceUpdate = {
-    updatedAt: new Date().toISOString(),
-  };
-
-  if (reopenTabsOnLogin !== undefined) {
-    if (typeof reopenTabsOnLogin !== "boolean") {
-      return res
-        .status(400)
-        .json({ error: "reopenTabsOnLogin must be a boolean" });
+  if (body.reopenTabsOnLogin !== undefined) {
+    if (typeof body.reopenTabsOnLogin !== "boolean") {
+      return refuse("reopenTabsOnLogin must be a boolean");
     }
-    updates.reopenTabsOnLogin = reopenTabsOnLogin;
+    updates.reopenTabsOnLogin = body.reopenTabsOnLogin;
+  }
+  for (const key of TEXT_KEYS) {
+    const value = body[key];
+    if (value === undefined) continue;
+    if (value !== null && typeof value !== "string") {
+      return refuse(`${key} must be a string`);
+    }
+    updates[key] = value;
+  }
+  for (const key of SWITCH_KEYS) {
+    const value = body[key];
+    if (value === undefined) continue;
+    if (value !== null && typeof value !== "boolean") {
+      return refuse(`${key} must be a boolean`);
+    }
+    updates[key] = value;
+  }
+  for (const key of ["layoutId", "themeId"]) {
+    const value = body[key];
+    if (value === undefined) continue;
+    if (value !== null && (typeof value !== "string" || !LOOK_ID.test(value))) {
+      return refuse(`${key} must be a layout or theme id, or null`);
+    }
+    updates[key] = value;
   }
 
-  for (const [key, value] of Object.entries({
-    theme,
-    fontSize,
-    accentColor,
-    uiFont,
-    language,
-    storageMode,
-    hiddenRailTabs,
-    customKeybindings,
-  })) {
-    if (value !== undefined && value !== null && typeof value !== "string") {
-      return res.status(400).json({ error: `${key} must be a string` });
-    }
+  if (typeof updates.uiFont === "string" && updates.uiFont.length > 120) {
+    return refuse("uiFont is too long");
   }
-
-  if (customKeybindings !== undefined && customKeybindings !== null) {
-    let parsedKeybindings: unknown;
-    try {
-      parsedKeybindings = JSON.parse(customKeybindings);
-    } catch {
-      return res
-        .status(400)
-        .json({ error: "customKeybindings must be a JSON-encoded array" });
-    }
-    if (!Array.isArray(parsedKeybindings) || parsedKeybindings.length > 200) {
-      return res.status(400).json({
-        error: "customKeybindings must be a JSON array of at most 200 bindings",
-      });
-    }
-    if (!parsedKeybindings.every(isValidKeybinding)) {
-      return res.status(400).json({
-        error:
-          "Each custom keybinding must have an id, enabled flag, valid combo, and valid action",
-      });
-    }
+  if (typeof updates.dateFormat === "string") {
+    // Only known values are kept, so nothing else can be stored here.
+    updates.dateFormat = JSON.stringify(parseDateFormat(updates.dateFormat));
   }
-
-  for (const [key, value] of Object.entries({ layoutId, themeId })) {
-    if (
-      value !== undefined &&
-      value !== null &&
-      (typeof value !== "string" || !LOOK_ID.test(value))
-    ) {
-      return res
-        .status(400)
-        .json({ error: `${key} must be a layout or theme id, or null` });
-    }
+  if (typeof updates.customKeybindings === "string") {
+    const problem = keybindingsProblem(updates.customKeybindings);
+    if (problem) return refuse(problem);
   }
-
-  const boolFields: Record<string, boolean | null | undefined> = {
-    commandPaletteEnabled,
-    pinAppRail,
-    expandAppRailOnHover,
-    showPinAppRailButton,
-    disableUpdateCheck,
-    confirmTabClose,
-  };
-  for (const [key, value] of Object.entries(boolFields)) {
-    if (value !== undefined && value !== null && typeof value !== "boolean") {
-      return res.status(400).json({ error: `${key} must be a boolean` });
-    }
+  if (Object.keys(updates).length === 0) {
+    return refuse("No preferences provided");
   }
-
-  if (theme !== undefined) updates.theme = theme;
-  if (fontSize !== undefined) updates.fontSize = fontSize;
-  if (accentColor !== undefined) updates.accentColor = accentColor;
-  if (uiFont !== undefined) {
-    if (uiFont !== null && uiFont.length > 120)
-      return res.status(400).json({ error: "uiFont is too long" });
-    updates.uiFont = uiFont;
-  }
-  if (language !== undefined) updates.language = language;
-  if (storageMode !== undefined) updates.storageMode = storageMode;
-  if (hiddenRailTabs !== undefined) updates.hiddenRailTabs = hiddenRailTabs;
-  if (commandPaletteEnabled !== undefined)
-    updates.commandPaletteEnabled = commandPaletteEnabled;
-  if (pinAppRail !== undefined) updates.pinAppRail = pinAppRail;
-  if (expandAppRailOnHover !== undefined)
-    updates.expandAppRailOnHover = expandAppRailOnHover;
-  if (showPinAppRailButton !== undefined)
-    updates.showPinAppRailButton = showPinAppRailButton;
-  if (disableUpdateCheck !== undefined)
-    updates.disableUpdateCheck = disableUpdateCheck;
-  if (confirmTabClose !== undefined) updates.confirmTabClose = confirmTabClose;
-  if (customKeybindings !== undefined)
-    updates.customKeybindings = customKeybindings;
-  if (layoutId !== undefined) updates.layoutId = layoutId;
-  if (themeId !== undefined) updates.themeId = themeId;
-
-  if (Object.keys(updates).length === 1) {
-    return res.status(400).json({ error: "No preferences provided" });
-  }
+  updates.updatedAt = new Date().toISOString();
 
   try {
     await createCurrentUserPreferenceRepository().upsert(userId, updates);

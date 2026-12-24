@@ -1,8 +1,8 @@
 import { timeAgo } from "@/lib/format";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { useTabs, useTranslation } from "@/app-api";
-import { BellIcon } from "@/components/icons";
+import { useTranslation } from "@/app-api";
+import { BellIcon, BellSlashIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { TableLayout } from "@/components/layouts/layouts";
@@ -10,7 +10,7 @@ import { LoadingState } from "@/components/loading-state";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { RowMenuButton, type RowAction } from "@/components/row-actions";
 import { SearchBox } from "@/components/search-box";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks.js";
 import { Table, type TableColumn } from "@/components/table";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Pane } from "@/components/pane";
@@ -20,7 +20,9 @@ import {
   type Severity,
 } from "../../../types/alerts/types.js";
 import { AlertDetail } from "./AlertDetail";
-import { sourceLabel } from "./format";
+import type { SectionRequests } from "./sections";
+import { useSourceLabel } from "./format";
+import { useAlertOpener } from "./open-alert";
 import { SeverityIcon } from "./severity";
 import type { AlertsStore } from "./store";
 import { useAlertItems } from "./use-alert-items";
@@ -34,15 +36,18 @@ export function HistoryView({
   store,
   tabs: viewTabs,
   end,
+  sections,
 }: {
   store: AlertsStore;
+  sections?: SectionRequests;
   /** The view tabs that start the action row. */
   tabs: ReactNode;
   /** Buttons for the whole page, at the far right. */
   end?: ReactNode;
 }) {
   const { t, language } = useTranslation();
-  const tabs = useTabs();
+  const sourceLabel = useSourceLabel();
+  const opener = useAlertOpener();
   const confirm = useConfirm();
   const isMobile = useIsMobile();
   const [unreadOnly, setUnreadOnly] = useState(false);
@@ -70,9 +75,29 @@ export function HistoryView({
 
   const open = (item: AlertItem) => {
     if (!item.readAt) setRead([item.id], true);
-    if (item.link?.tab) tabs.openSingletonTab(item.link.tab);
+    const openPage = opener(item);
+    if (openPage) openPage();
     else setShownItem(item);
   };
+
+  // An alert asked for by id, such as from a tapped notification.
+  const [wanted, setWanted] = useState<number | null>(null);
+  useEffect(() => {
+    if (!sections) return;
+    const read = () => {
+      const id = sections.takeItem();
+      if (id) setWanted(id);
+    };
+    read();
+    return sections.subscribe(read);
+  }, [sections]);
+  useEffect(() => {
+    const item = wanted && items.find((entry) => entry.id === wanted);
+    if (!item) return;
+    setWanted(null);
+    open(item);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- open only reads the item and sets state
+  }, [wanted, items]);
 
   const remove = async (item: AlertItem) => {
     const ok = await confirm({
@@ -109,12 +134,12 @@ export function HistoryView({
         (item) =>
           item.title.toLowerCase().includes(q) ||
           (item.body ?? "").toLowerCase().includes(q) ||
-          sourceLabel(item.source, t).toLowerCase().includes(q),
+          sourceLabel(item.source).toLowerCase().includes(q),
       )
     : items;
 
   const actionsFor = (item: AlertItem): RowAction[] => [
-    ...(item.link?.tab
+    ...(opener(item)
       ? [
           {
             id: "open",
@@ -148,18 +173,38 @@ export function HistoryView({
       header: t("history.alert"),
       width: isMobile ? 220 : 420,
       sortValue: (item) => item.title,
-      cell: (item) => (
-        <span className="flex min-w-0 items-center gap-2">
-          <SeverityIcon severity={item.severity} />
-          <span
-            className={
-              item.readAt ? "min-w-0 truncate" : "min-w-0 truncate font-strong"
-            }
-          >
-            {item.title}
+      cell: (item) => {
+        const failed = (item.deliveries ?? []).filter((entry) => !entry.ok);
+        return (
+          <span className="flex min-w-0 items-center gap-2">
+            <SeverityIcon severity={item.severity} />
+            <span
+              className={
+                item.readAt
+                  ? "min-w-0 truncate"
+                  : "min-w-0 truncate font-strong"
+              }
+            >
+              {item.title}
+            </span>
+            {failed.length > 0 && (
+              <span className="shrink-0 text-small text-error">
+                {t("inbox.deliveryFailed", { count: failed.length })}
+              </span>
+            )}
+            {item.muted && (
+              <span
+                role="img"
+                aria-label={t("inbox.muted")}
+                title={t("inbox.muted")}
+                className="flex shrink-0 text-fg-dim"
+              >
+                <BellSlashIcon className="size-3" />
+              </span>
+            )}
           </span>
-        </span>
-      ),
+        );
+      },
     },
     ...(isMobile
       ? []
@@ -169,8 +214,8 @@ export function HistoryView({
             header: t("history.source"),
             width: 160,
             dim: true,
-            sortValue: (item: AlertItem) => sourceLabel(item.source, t),
-            cell: (item: AlertItem) => sourceLabel(item.source, t),
+            sortValue: (item: AlertItem) => sourceLabel(item.source),
+            cell: (item: AlertItem) => sourceLabel(item.source),
           },
           {
             id: "severity",
@@ -187,16 +232,7 @@ export function HistoryView({
       width: isMobile ? 100 : 140,
       dim: true,
       sortValue: (item) => item.id,
-      cell: (item) => {
-        const failed = (item.deliveries ?? []).filter((entry) => !entry.ok);
-        return failed.length > 0 ? (
-          <span className="text-error">
-            {t("inbox.deliveryFailed", { count: failed.length })}
-          </span>
-        ) : (
-          timeAgo(item.createdAt, language)
-        );
-      },
+      cell: (item) => timeAgo(item.createdAt, language),
     },
   ];
 
@@ -290,7 +326,7 @@ export function HistoryView({
                   { value: ALL, label: t("inbox.anySource") },
                   ...sources.map((value) => ({
                     value,
-                    label: sourceLabel(value, t),
+                    label: sourceLabel(value),
                   })),
                 ]}
               />

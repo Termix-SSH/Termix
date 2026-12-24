@@ -412,6 +412,12 @@ describe("the checks on their own", () => {
       assertSafeDdl("CREATE INDEX x ON a USING btree (b)", "postgres", "after"),
     ).not.toThrow();
     expect(() => assertSafeDdl("DROP INDEX x", "postgres", "after")).toThrow();
+    // A very long name is read once, not once from every letter.
+    const long = `CREATE TABLE a (${"b".repeat(199_000)})`;
+    const started = Date.now();
+    assertSafeDdl(long, "postgres", "table");
+    expect(Date.now() - started).toBeLessThan(2000);
+    refusedOn("postgres", "CREATE TABLE a (b text DEFAULT 1evil(2))");
   });
 
   it("wants a real passphrase before it reads anything", async () => {

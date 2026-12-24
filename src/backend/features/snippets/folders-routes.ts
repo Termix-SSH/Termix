@@ -136,9 +136,7 @@ export function registerFoldersRoutes(
     ctx.rbac.require("edit") as never,
     async (req: Request, res: Response) => {
       const userId = actor(ctx);
-      const name = Array.isArray(req.params.name)
-        ? req.params.name[0]
-        : req.params.name;
+      const name = String(req.params.name);
       const { color, icon } = req.body ?? {};
 
       if (!name) return res.status(400).json({ error: "Invalid request" });
@@ -254,9 +252,7 @@ export function registerFoldersRoutes(
     ctx.rbac.require("delete") as never,
     async (req: Request, res: Response) => {
       const userId = actor(ctx);
-      const name = Array.isArray(req.params.name)
-        ? req.params.name[0]
-        : req.params.name;
+      const name = String(req.params.name);
 
       if (!name) return res.status(400).json({ error: "Invalid request" });
 
@@ -281,7 +277,7 @@ export function registerFoldersRoutes(
    * /plugin-api/snippets/reorder:
    *   put:
    *     summary: Bulk update the order and folder of snippets
-   *     description: Accepts a "snippets" array, and the legacy "updates" key.
+   *     description: Takes the new order as a "snippets" array.
    *     tags:
    *       - Snippets
    *     requestBody:

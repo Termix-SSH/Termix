@@ -8,6 +8,41 @@
   "orientation": "any",
   "scope": "./",
   "start_url": "./",
+  "shortcuts": [
+    {
+      "name": "Hosts",
+      "url": "./?open=hosts",
+      "icons": [
+        {
+          "src": "./icons/128x128.png",
+          "sizes": "128x128",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Quick Connect",
+      "url": "./?open=quick-connect",
+      "icons": [
+        {
+          "src": "./icons/128x128.png",
+          "sizes": "128x128",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Last host",
+      "url": "./?open=last-host",
+      "icons": [
+        {
+          "src": "./icons/128x128.png",
+          "sizes": "128x128",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
   "icons": [
     {
       "src": "./icons/48x48.png",

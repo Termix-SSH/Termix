@@ -95,6 +95,8 @@ const DESCRIBE: Record<string, Describe> = {
     `${e.username} set ${target(e)} to ${detail(e, "value")}`,
   create_api_key: (e) =>
     `${e.username} created the API key ${target(e)} for ${detail(e, "targetUsername") ?? "a user"}`,
+  change_credential_on_hosts: (e) =>
+    `${e.username} is changing the ${detail(e, "kind") === "key" ? "key" : "password"} ${target(e)} on ${detail(e, "hosts") === 1 ? "1 host" : `${detail(e, "hosts")} hosts`}`,
   update_allowed_addresses: (e) =>
     `${e.username} changed the addresses this server can be used from`,
   recovery_allow_all_addresses: () =>

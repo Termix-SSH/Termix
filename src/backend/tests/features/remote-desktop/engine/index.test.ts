@@ -8,7 +8,6 @@ import {
   BuiltinEngine,
   builtinSessionId,
   rdpDrivePath,
-  resolveEngineMode,
 } from "../../../../features/remote-desktop/engine/index.js";
 import type { EngineWorker } from "../../../../features/remote-desktop/engine/session.js";
 import type { ToWorker } from "../../../../features/remote-desktop/engine/messages.js";
@@ -79,19 +78,7 @@ afterEach(() => {
   open = [];
 });
 
-describe("engine mode", () => {
-  it("is built in unless guacd is asked for", () => {
-    expect(resolveEngineMode(undefined, {})).toBe("builtin");
-    expect(resolveEngineMode(false, {})).toBe("builtin");
-    expect(resolveEngineMode(true, {})).toBe("guacd");
-    expect(resolveEngineMode(false, { REMOTE_DESKTOP_ENGINE: "guacd" })).toBe(
-      "guacd",
-    );
-    expect(resolveEngineMode(true, { REMOTE_DESKTOP_ENGINE: "builtin" })).toBe(
-      "builtin",
-    );
-  });
-
+describe("rdpDrivePath", () => {
   it("puts each user's drive in its own folder", () => {
     expect(rdpDrivePath("u/../1", { RDP_DRIVE_PATH: "/data/d" })).toBe(
       path.resolve("/data/d", "u____1"),

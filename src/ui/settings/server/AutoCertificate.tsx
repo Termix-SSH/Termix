@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import * as React from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -33,6 +34,12 @@ interface Form {
 
 const say = (t: TFunction, key: string, values?: Record<string, unknown>) =>
   t(`features.acme-ssl.${key}`, values);
+
+/** Typed as in a browser or bare. The server reads it for real. */
+const isAddress = (typed: string) =>
+  /^(https?:\/\/)?(\d{1,3}(\.\d{1,3}){3}(:\d+)?|\[?[\da-f]*:[\da-f]*:[\da-f:.]*\]?(:\d+)?)\/?$/i.test(
+    typed.trim(),
+  );
 
 /** The name in the address bar is a good guess, unless it is an IP. */
 function guessDomain(host = window.location.hostname): string {
@@ -98,11 +105,14 @@ export function AutoCertificate({
   };
   const domain = form.domain.trim();
   const token = form.cloudflareToken.trim();
-  const cloudflare = form.challengeType === "dns-cloudflare";
+  // An address is not in DNS, so only port 80 can prove it.
+  const address = isAddress(domain);
+  const challengeType = address ? "http-01" : form.challengeType;
+  const cloudflare = challengeType === "dns-cloudflare";
   const custom = form.provider === "custom";
   const complete =
     !!domain &&
-    !!form.challengeType &&
+    !!challengeType &&
     (!cloudflare || hasToken || !!token) &&
     (!custom || !!form.directoryUrl.trim());
 
@@ -113,7 +123,7 @@ export function AutoCertificate({
       await updatePluginAdminSettings(ID, {
         domain,
         email: form.email.trim(),
-        challengeType: form.challengeType,
+        challengeType,
         provider: form.provider,
         directoryUrl: form.directoryUrl.trim(),
         autoRenew: true,
@@ -131,7 +141,12 @@ export function AutoCertificate({
           Object.fromEntries(
             Object.keys(error.errors).map((key) => [
               key,
-              say(t, `invalid.${key}`),
+              say(
+                t,
+                key === "domain" && address
+                  ? "invalid.privateAddress"
+                  : `invalid.${key}`,
+              ),
             ]),
           ),
         );
@@ -205,19 +220,29 @@ export function AutoCertificate({
       <FormRow
         label={say(t, "check")}
         htmlFor="acme-check"
-        hint={say(t, cloudflare ? "checkHint.cloudflare" : "checkHint.http")}
+        hint={say(
+          t,
+          `checkHint.${address ? "address" : cloudflare ? "cloudflare" : "http"}`,
+        )}
         error={
           errors.challengeType ??
-          (form.challengeType ? undefined : say(t, "failure.dnsPlugin"))
+          (challengeType ? undefined : say(t, "failure.dnsPlugin"))
         }
       >
         <Select
           id="acme-check"
           aria-label={say(t, "check")}
-          value={form.challengeType}
+          value={challengeType}
           options={[
             { value: "http-01", label: say(t, "checks.http") },
-            { value: "dns-cloudflare", label: say(t, "checks.cloudflare") },
+            ...(address
+              ? []
+              : [
+                  {
+                    value: "dns-cloudflare",
+                    label: say(t, "checks.cloudflare"),
+                  },
+                ]),
           ]}
           onValueChange={(value) =>
             change({ challengeType: value as Form["challengeType"] })
@@ -307,7 +332,7 @@ export function AutoCertificate({
           {failure.retryAt && (
             <Muted>
               {say(t, "retry", {
-                time: new Date(failure.retryAt).toLocaleString(),
+                time: formatDateTime(failure.retryAt),
               })}
             </Muted>
           )}

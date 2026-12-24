@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   hostIdOf,
   onDeepLink,
+  onDesktopAction,
   resetDeepLinks,
   startDeepLinks,
 } from "@/lib/deep-links";
@@ -46,5 +47,27 @@ describe("deep links", () => {
     expect(hostIdOf("termix://host/12/x")).toBeNull();
     expect(hostIdOf("termix://connect?host=12")).toBeNull();
     expect(hostIdOf("nope")).toBeNull();
+  });
+});
+
+describe("what the system asks of the app", () => {
+  it("keeps an action until someone takes it, once", async () => {
+    let push: (link: unknown) => void = () => {};
+    (window as { electronAPI?: unknown }).electronAPI = {
+      onDeepLink: async (callback: (link: unknown) => void) => {
+        push = callback;
+        return [{ action: "terminal" }];
+      },
+    };
+    startDeepLinks();
+    await Promise.resolve();
+    await Promise.resolve();
+    const seen = vi.fn();
+    const stop = onDesktopAction(seen);
+    expect(seen).toHaveBeenCalledExactlyOnceWith({ action: "terminal" });
+    push({ action: "alerts" });
+    stop();
+    push({ action: "terminal" });
+    expect(seen).toHaveBeenCalledTimes(2);
   });
 });

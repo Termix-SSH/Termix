@@ -12,16 +12,18 @@ import { execOnClient } from "./sessions.js";
 import { listFormat, parseContainerList } from "./routes.js";
 import { CONTAINER_ID_RE } from "./helpers.js";
 import { getErrorMessage } from "../../utils/error-message.js";
+import { mapLimit } from "../../utils/limiter.js";
 import { type FeatureLogger } from "../shared/logger.js";
 import type { FeatureContext } from "../types.js";
 import type { SshConnectHost } from "../../hosts/connect/types.js";
 
 const POOL = "docker";
 const TICK_MS = 15_000;
+const PARALLEL_POLLS = 8;
 const POLL_INTERVAL_MS = 60_000;
 const HOST_CACHE_MS = 5 * 60_000;
 
-export interface DockerContainerSummary {
+interface DockerContainerSummary {
   id: string;
   name: string;
   image: string;
@@ -31,7 +33,7 @@ export interface DockerContainerSummary {
   created: string;
 }
 
-export type DockerContainerAction =
+type DockerContainerAction =
   "start" | "stop" | "restart" | "pause" | "unpause" | "remove";
 
 const ACTIONS: DockerContainerAction[] = [
@@ -214,11 +216,11 @@ export function registerServices(
     TICK_MS,
     async () => {
       const now = Date.now();
-      for (const watch of [...watches.values()]) {
-        if (now - watch.lastPolledAt < POLL_INTERVAL_MS) continue;
-        watch.lastPolledAt = now;
-        await pollOne(watch);
-      }
+      const due = [...watches.values()].filter(
+        (watch) => now - watch.lastPolledAt >= POLL_INTERVAL_MS,
+      );
+      for (const watch of due) watch.lastPolledAt = now;
+      await mapLimit(due, PARALLEL_POLLS, pollOne);
     },
     { id: "watch" },
   );

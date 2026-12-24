@@ -1,6 +1,16 @@
 // Shared types of the desktop main process. Checked by tsconfig.electron.json,
 // never shipped.
 import type * as Electron from "electron";
+import type {
+  DesktopAction,
+  DesktopConnectItem,
+  DesktopConnectRequest,
+  DesktopHostShortcut,
+  DesktopLockLook,
+  DesktopSystemChanges,
+  DesktopSystemFeatures,
+  DesktopSystemTexts,
+} from "../src/types/desktop-bridge.js";
 
 /** The parts of Electron a module gets handed, so a test can stand in. */
 export type ElectronModule = typeof Electron;
@@ -25,6 +35,8 @@ export interface AppState {
    */
   movingStorage: boolean;
   backendPort: number;
+  /** Set when the app starts; every way to a window goes through it. */
+  appLock: AppLock | null;
 }
 
 export interface WindowPlace {
@@ -47,6 +59,18 @@ export interface DesktopSettings {
   trayNoticeShown: boolean;
   hardwareAcceleration: boolean;
   keepWebLogins: boolean;
+  /** Links of these kinds open in Termix. */
+  openSshLinks: boolean;
+  openRdpLinks: boolean;
+  openVncLinks: boolean;
+  /** Alerts show as system notifications while the app is in the back. */
+  systemNotifications: boolean;
+  /** Recent and pinned hosts in the jump list or Dock menu. */
+  hostShortcuts: boolean;
+  /** The global shortcut for a terminal, "" for off. */
+  quickTerminalKeys: string;
+  /** A start at login goes to the tray. */
+  startInTray: boolean;
   windowPlace?: WindowPlace;
 }
 
@@ -62,6 +86,92 @@ export interface BackendFailure {
 export interface DeepLink {
   url: string;
   source: "os-scheme" | "command-line";
+}
+
+export type ConnectRequest = DesktopConnectRequest;
+export type LinkScheme = DesktopConnectRequest["protocol"];
+
+/** What waits for the page: a link, something about to ask, or an action. */
+export type LinkItem = DeepLink | DesktopConnectItem | DesktopAction;
+
+export interface LinkOptions {
+  /** Whether links of this kind are turned on. */
+  opens?: (scheme: LinkScheme) => boolean;
+}
+
+export type HostShortcut = DesktopHostShortcut;
+export type SystemTexts = DesktopSystemTexts;
+export type SystemChanges = DesktopSystemChanges;
+export type SystemFeatureState = DesktopSystemFeatures;
+
+/** An alert the backend wants shown by the system. */
+export interface AlertNotice {
+  origin: "local" | "linked";
+  title: string;
+  body: string;
+  severity: string;
+  /** A host on this computer. */
+  hostId: number | null;
+}
+
+export type SystemFeatures = ReturnType<
+  typeof import("./system-features.cjs").createSystemFeatures
+>;
+
+export interface PinHash {
+  salt: string;
+  hash: string;
+}
+
+/** The key Windows Hello signs with, made in the lock window. */
+export interface HelloKey {
+  id: string;
+  publicKey: string;
+}
+
+/** What the app lock keeps, see app-lock-store.cjs. */
+export interface AppLockRecord {
+  pin: PinHash;
+  /** Minutes without input, 0 for never. */
+  delay: number;
+  /** Lock when the computer sleeps or its screen locks. */
+  onSleep: boolean;
+  /** Touch ID or Windows Hello next to the PIN. */
+  biometrics: boolean;
+  helloKey: HelloKey | null;
+  fails: number;
+  waitUntil: number;
+  look: AppLockLook | null;
+}
+
+export interface PinResult {
+  ok: boolean;
+  reason?: "wrong" | "wait" | "busy" | "broken" | "bad";
+  waitMs?: number;
+  createHello?: { challenge: string };
+}
+
+export type AppLockTexts = DesktopLockLook["texts"];
+export type AppLockColors = DesktopLockLook["colors"];
+export type AppLockLook = DesktopLockLook;
+
+export interface LockPageState {
+  look: AppLockLook;
+  broken: boolean;
+  waitMs: number;
+  touchId: boolean;
+  hello: boolean;
+}
+
+/** What electron/lock-page/preload.js gives the lock window's page. */
+export interface LockPageBridge {
+  state: () => Promise<LockPageState>;
+  pin: (pin: string) => Promise<PinResult>;
+  touchId: () => Promise<boolean>;
+  helloAsk: () => Promise<{ id: string; challenge: string } | null>;
+  helloUnlock: (answer: object) => Promise<boolean>;
+  helloCreated: (answer: object | null) => Promise<void>;
+  startOver: () => Promise<boolean>;
 }
 
 export interface TrayNoticeText {
@@ -104,6 +214,9 @@ export type IsolatedWindows = ReturnType<
 export type KeptWebLogins = ReturnType<
   typeof import("./kept-web-logins.cjs").createKeptWebLogins
 >;
+export type LinkSchemes = ReturnType<
+  typeof import("./link-schemes.cjs").createLinkSchemes
+>;
 export type LinkQueue = ReturnType<
   typeof import("./deep-link.cjs").createLinkQueue
 >;
@@ -112,6 +225,9 @@ export type IpcGuard = ReturnType<
 >;
 export type TempFiles = ReturnType<
   typeof import("./temp-files.cjs").createTempFileManager
+>;
+export type SecretClipboard = ReturnType<
+  typeof import("./secret-clipboard.cjs").createSecretClipboard
 >;
 export type LoginCookies = ReturnType<
   typeof import("./login-cookies.cjs").createLoginCookies
@@ -126,6 +242,7 @@ export type LocalShells = ReturnType<
   typeof import("./local-shells.cjs").createLocalShells
 >;
 export type AppTray = ReturnType<typeof import("./app-tray.cjs").createAppTray>;
+export type AppLock = ReturnType<typeof import("./app-lock.cjs").createAppLock>;
 export type AppUpdater = ReturnType<
   typeof import("./auto-updater.cjs").createUpdater
 >;

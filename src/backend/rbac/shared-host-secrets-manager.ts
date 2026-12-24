@@ -50,9 +50,6 @@ function sshEnabled(host: HostResolutionHostRecord): boolean {
   return host.enableSsh !== false && (!ct || ct === "ssh");
 }
 
-// Per-recipient copies of connection secrets, re-encrypted under the
-// recipient's DEK. SSH authentication is copied only when the host owner
-// explicitly opts in; recipient-owned credential overrides remain separate.
 /**
  * A snapshot's protocol fields. Snapshots taken before 2.9.0 kept a domain
  * in its own column and nothing else.
@@ -74,6 +71,9 @@ function parseFields(
   return legacyDomain ? { domain: legacyDomain } : undefined;
 }
 
+// Per-recipient copies of connection secrets, re-encrypted under the
+// recipient's DEK. SSH authentication is copied only when the host owner
+// explicitly opts in; recipient-owned credential overrides remain separate.
 class SharedHostSecretsManager {
   private static instance: SharedHostSecretsManager;
 
@@ -93,60 +93,12 @@ class SharedHostSecretsManager {
     ownerId: string,
   ): Promise<void> {
     if (targetUserId === ownerId) return;
-
     try {
-      const targetDEK = DataCrypto.validateUserAccess(targetUserId);
-      DataCrypto.validateUserAccess(ownerId);
-
-      const host = await createCurrentHostResolutionRepository().findHostById(
-        hostId,
-        ownerId,
-      );
-      if (!host) {
-        throw new Error(`Host ${hostId} not found`);
-      }
-
-      const snapshots = await this.collectProtocolSnapshots(host, ownerId);
-      const repository = createCurrentSharedHostSecretsRepository();
-
-      for (const snapshot of snapshots) {
-        const recordId = snapshotRecordId(
-          hostAccessId,
-          targetUserId,
-          snapshot.protocol,
-        );
-        const encrypt = (value: string | undefined, fieldName: string) =>
-          value
-            ? FieldCrypto.encryptField(value, targetDEK, recordId, fieldName)
-            : null;
-
-        await repository.upsert({
-          hostAccessId,
-          targetUserId,
-          protocol: snapshot.protocol,
-          sourceType: snapshot.sourceType,
-          originalCredentialId: snapshot.originalCredentialId,
-          encryptedUsername: encrypt(snapshot.data.username, "username"),
-          encryptedAuthType: snapshot.data.authType,
-          encryptedPassword: encrypt(snapshot.data.password, "password"),
-          encryptedKey: encrypt(snapshot.data.key, "key"),
-          encryptedKeyPassword: encrypt(
-            snapshot.data.keyPassword,
-            "key_password",
-          ),
-          encryptedKeyType: snapshot.data.keyType || null,
-          encryptedDomain: encrypt(snapshot.data.domain, "domain"),
-          encryptedFields: encrypt(
-            snapshot.data.fields ? JSON.stringify(snapshot.data.fields) : "",
-            "fields",
-          ),
-        });
-      }
-
-      await repository.deleteForHostAccessAndTarget(
+      DataCrypto.validateUserAccess(targetUserId);
+      await this.writeSnapshots(
         hostAccessId,
         targetUserId,
-        snapshots.map((snapshot) => snapshot.protocol),
+        await this.readLogins(hostId, ownerId),
       );
     } catch (error) {
       databaseLogger.error("Failed to snapshot shared host secrets", error, {
@@ -165,36 +117,109 @@ class SharedHostSecretsManager {
     roleId: number,
     ownerId: string,
   ): Promise<void> {
-    const roleUserIds =
-      await createCurrentRoleRepository().listRoleUserIds(roleId);
+    const members = await createCurrentRoleRepository().listRoleUserIds(roleId);
+    await this.snapshotForAll(
+      hostId,
+      ownerId,
+      members.map((userId) => ({ hostAccessId, userId })),
+    );
+  }
 
-    for (const userId of roleUserIds) {
+  /** Reads the host once and writes a copy for every recipient. */
+  private async snapshotForAll(
+    hostId: number,
+    ownerId: string,
+    recipients: Array<{ hostAccessId: number; userId: string }>,
+  ): Promise<void> {
+    const others = recipients.filter(({ userId }) => userId !== ownerId);
+    if (others.length === 0) return;
+
+    const skipped = (error: unknown, details: Record<string, unknown>) =>
+      databaseLogger.warn("Could not copy a shared host's logins", {
+        operation: "shared_host_secrets_snapshot_all",
+        hostId,
+        ...details,
+        error: getErrorMessage(error),
+      });
+    let snapshots: ProtocolSnapshot[];
+    try {
+      snapshots = await this.readLogins(hostId, ownerId);
+    } catch (error) {
+      skipped(error, { recipients: others.length });
+      return;
+    }
+    for (const { hostAccessId, userId } of others) {
       try {
-        await this.snapshotForUser(hostAccessId, hostId, userId, ownerId);
+        await this.writeSnapshots(hostAccessId, userId, snapshots);
       } catch (error) {
-        databaseLogger.error(
-          "Failed to snapshot shared host secrets for role member",
-          error,
-          {
-            operation: "shared_host_secrets_snapshot_role",
-            hostAccessId,
-            roleId,
-            userId,
-          },
-        );
+        skipped(error, { hostAccessId, targetUserId: userId });
       }
     }
   }
 
+  private async readLogins(
+    hostId: number,
+    ownerId: string,
+  ): Promise<ProtocolSnapshot[]> {
+    DataCrypto.validateUserAccess(ownerId);
+    const host = await createCurrentHostResolutionRepository().findHostById(
+      hostId,
+      ownerId,
+    );
+    if (!host) throw new Error(`Host ${hostId} not found`);
+    return this.collectProtocolSnapshots(host, ownerId);
+  }
+
+  private async writeSnapshots(
+    hostAccessId: number,
+    targetUserId: string,
+    snapshots: ProtocolSnapshot[],
+  ): Promise<void> {
+    const targetDEK = DataCrypto.validateUserAccess(targetUserId);
+    const repository = createCurrentSharedHostSecretsRepository();
+    for (const { protocol, data, ...source } of snapshots) {
+      const recordId = snapshotRecordId(hostAccessId, targetUserId, protocol);
+      const encrypt = (value: string | undefined, fieldName: string) =>
+        value
+          ? FieldCrypto.encryptField(value, targetDEK, recordId, fieldName)
+          : null;
+
+      await repository.upsert({
+        hostAccessId,
+        targetUserId,
+        protocol,
+        ...source,
+        encryptedUsername: encrypt(data.username, "username"),
+        encryptedAuthType: data.authType,
+        encryptedPassword: encrypt(data.password, "password"),
+        encryptedKey: encrypt(data.key, "key"),
+        encryptedKeyPassword: encrypt(data.keyPassword, "key_password"),
+        encryptedKeyType: data.keyType || null,
+        encryptedDomain: encrypt(data.domain, "domain"),
+        encryptedFields: encrypt(
+          data.fields ? JSON.stringify(data.fields) : "",
+          "fields",
+        ),
+      });
+    }
+    await repository.deleteForHostAccessAndTarget(
+      hostAccessId,
+      targetUserId,
+      snapshots.map((snapshot) => snapshot.protocol),
+    );
+  }
+
+  /** False when a copy could not be made, so the next sign in tries again. */
   async snapshotForRoleMember(
     roleId: number,
     targetUserId: string,
-  ): Promise<void> {
+  ): Promise<boolean> {
     const hostsSharedWithRole =
       await createCurrentRbacAccessRepository().listRoleHostAccessCredentialSources(
         roleId,
       );
 
+    let complete = true;
     for (const sharedHost of hostsSharedWithRole) {
       try {
         await this.snapshotForUser(
@@ -204,6 +229,7 @@ class SharedHostSecretsManager {
           sharedHost.hostOwnerId,
         );
       } catch (error) {
+        complete = false;
         databaseLogger.error(
           "Failed to snapshot shared host secrets for role member",
           error,
@@ -216,14 +242,7 @@ class SharedHostSecretsManager {
         );
       }
     }
-  }
-
-  async snapshotForUserRoles(userId: string): Promise<void> {
-    const roleIds = await createCurrentRoleRepository().listUserRoleIds(userId);
-
-    for (const roleId of roleIds) {
-      await this.snapshotForRoleMember(roleId, userId);
-    }
+    return complete;
   }
 
   // Re-snapshot every active grant on a host. Called after the owner (or an
@@ -239,33 +258,18 @@ class SharedHostSecretsManager {
       );
     if (grants.length === 0) return;
 
-    const roleRepository = createCurrentRoleRepository();
-
-    for (const grant of grants) {
-      const targetUserIds = grant.userId
-        ? [grant.userId]
-        : grant.roleId
-          ? await roleRepository.listRoleUserIds(grant.roleId)
+    const recipients: Array<{ hostAccessId: number; userId: string }> = [];
+    for (const { id: hostAccessId, userId, roleId } of grants) {
+      const userIds = userId
+        ? [userId]
+        : roleId
+          ? await createCurrentRoleRepository().listRoleUserIds(roleId)
           : [];
-
-      for (const targetUserId of targetUserIds) {
-        if (targetUserId === ownerId) continue;
-        try {
-          await this.snapshotForUser(grant.id, hostId, targetUserId, ownerId);
-        } catch (error) {
-          databaseLogger.warn(
-            "Skipping shared host secret resync for recipient",
-            {
-              operation: "shared_host_secrets_resync_skip",
-              hostId,
-              hostAccessId: grant.id,
-              targetUserId,
-              error: getErrorMessage(error),
-            },
-          );
-        }
+      for (const target of userIds) {
+        recipients.push({ hostAccessId, userId: target });
       }
     }
+    await this.snapshotForAll(hostId, ownerId, recipients);
   }
 
   // Re-snapshot every shared host that references a credential after the
@@ -325,21 +329,35 @@ class SharedHostSecretsManager {
     }
   }
 
-  async deleteForHostAccess(hostAccessId: number): Promise<void> {
-    try {
-      await createCurrentSharedHostSecretsRepository().deleteByHostAccessId(
-        hostAccessId,
+  /**
+   * The recipient's logins for one protocol, by host. A copy that can't be
+   * read is left out.
+   */
+  async listSecretsForUser(
+    userId: string,
+    protocol: ShareProtocol,
+  ): Promise<Map<number, SharedSecretData>> {
+    const result = new Map<number, SharedSecretData>();
+    const userDEK = DataCrypto.getUserDataKey(userId);
+    if (!userDEK) return result;
+    const secrets =
+      await createCurrentSharedHostSecretsRepository().listForUserProtocol(
+        userId,
+        protocol,
       );
-    } catch (error) {
-      databaseLogger.error(
-        "Failed to delete shared host secrets for access grant",
-        error,
-        {
-          operation: "shared_host_secrets_delete_access",
-          hostAccessId,
-        },
-      );
+    for (const [hostId, secret] of secrets) {
+      try {
+        result.set(hostId, this.decryptSnapshot(secret, userDEK));
+      } catch (error) {
+        databaseLogger.error("Failed to get shared host secret", error, {
+          operation: "shared_host_secrets_list",
+          hostId,
+          userId,
+          protocol,
+        });
+      }
     }
+    return result;
   }
 
   async deleteForUser(userId: string): Promise<void> {

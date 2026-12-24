@@ -16,6 +16,7 @@ import type { HostMetricsRepository } from "./repository.js";
 import { metricsConcurrencyFor } from "./state.js";
 import { ConcurrentLimiter } from "../../utils/limiter.js";
 import type { FeatureContext } from "../types.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 /** How often the scheduler looks for checks that are due. */
 export const HEALTH_TICK_MS = 15_000;
@@ -76,7 +77,7 @@ export class HealthScheduler {
     } catch (error) {
       this.deps.log.warn("Could not load health checks", {
         operation: "health_schedule_load",
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
       return;
     }
@@ -85,7 +86,12 @@ export class HealthScheduler {
     const now = Date.now();
     const random = this.deps.random ?? Math.random;
     const seen = new Set<string>();
-    const due: Array<{ key: string; userId: string; hostId: number }> = [];
+    const due: Array<{
+      key: string;
+      userId: string;
+      hostId: number;
+      intervalMs: number;
+    }> = [];
     for (const row of rows) {
       const checks = parseChecks(row.checks);
       if (!checks.length) continue;
@@ -102,7 +108,7 @@ export class HealthScheduler {
       at = Math.min(at, now + intervalMs);
       this.nextRun.set(key, at);
       if (at > now || this.running.has(key)) continue;
-      due.push({ key, userId: row.userId, hostId: row.hostId });
+      due.push({ key, userId: row.userId, hostId: row.hostId, intervalMs });
     }
     for (const key of [...this.nextRun.keys()]) {
       if (!seen.has(key)) this.nextRun.delete(key);
@@ -117,13 +123,7 @@ export class HealthScheduler {
           this.running.delete(job.key);
           this.inflight.delete(run);
           if (!this.disposed && this.nextRun.has(job.key)) {
-            const row = rows.find(
-              (r) => r.userId === job.userId && r.hostId === job.hostId,
-            );
-            this.nextRun.set(
-              job.key,
-              Date.now() + intervalMsOf(row?.intervalSeconds),
-            );
+            this.nextRun.set(job.key, Date.now() + job.intervalMs);
           }
         });
       this.inflight.add(run);
@@ -156,13 +156,13 @@ export class HealthScheduler {
       log.warn("Scheduled health checks failed", {
         operation: "health_schedule_run",
         hostId,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     }
   }
 }
 
-function intervalMsOf(seconds: number | undefined): number {
+function intervalMsOf(seconds: number): number {
   const value = Number(seconds) || DEFAULT_HEALTH_INTERVAL;
   return Math.max(MIN_HEALTH_INTERVAL, value) * 1000;
 }
@@ -189,7 +189,11 @@ export function createHealthAlerts(
               audience: { userId },
               link: { tab: "host-metrics" },
               dedupeKey: `host-metrics:health:${hostId}:${check.id}:up`,
-              context: { hostId, hostName },
+              context: {
+                hostId,
+                hostName,
+                resolvesKey: `health:${hostId}:${check.id}`,
+              },
             }
           : {
               title: `${name} is failing on ${hostName}`,
@@ -199,14 +203,18 @@ export function createHealthAlerts(
               audience: { userId },
               link: { tab: "host-metrics" },
               dedupeKey: `host-metrics:health:${hostId}:${check.id}:down`,
-              context: { hostId, hostName },
+              context: {
+                hostId,
+                hostName,
+                problemKey: `health:${hostId}:${check.id}`,
+              },
             },
       );
     } catch (error) {
       log.warn("Could not send a health check alert", {
         operation: "health_alert",
         hostId,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     }
   };

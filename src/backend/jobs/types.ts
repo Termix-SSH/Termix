@@ -2,7 +2,6 @@ import type { JobLink, JobProgress, JobText } from "../../types/jobs/types.js";
 
 export type {
   JobLink,
-  JobProgress,
   JobState,
   JobText,
   PublicJob,
@@ -22,6 +21,8 @@ export interface StartJobInput {
   /** Reuse an id the feature already hands out, like a transfer id. */
   id?: string;
   setPaused?: (paused: boolean) => boolean;
+  /** Bytes per second, 0 for no limit, null for the owner's default. */
+  setSpeedLimit?: (limit: number | null) => void;
   stop?: () => void | Promise<void>;
   /** True when the work started again. */
   retry?: () => boolean | Promise<boolean>;
@@ -37,6 +38,7 @@ export interface JobUpdate {
   state?: "waiting" | "running" | "needs_answer";
   /** The feature can retry now (for example after a failure). */
   canPause?: boolean;
+  canLimitSpeed?: boolean;
   bytesPerSecond?: number;
   canRetry?: boolean;
 }

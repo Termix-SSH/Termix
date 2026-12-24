@@ -55,7 +55,12 @@ export async function call(
       await new Promise((resolve) => setTimeout(resolve, wait * 1000));
       continue;
     }
-    const text = await res.text().catch(() => "");
+    // An event stream never ends by itself, and its status is the answer.
+    const streams = res.headers
+      .get("content-type")
+      ?.startsWith("text/event-stream");
+    if (streams) await res.body?.cancel().catch(() => {});
+    const text = streams ? "" : await res.text().catch(() => "");
     let json;
     try {
       json = text ? JSON.parse(text) : undefined;

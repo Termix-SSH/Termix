@@ -33,6 +33,8 @@ const PRIVATE_IPV6_RANGES: ReadonlyArray<readonly [string, number]> = [
   ["fe80::", 10],
   ["ff00::", 8],
   ["64:ff9b:1::", 48],
+  ["2002::", 16],
+  ["fec0::", 10],
 ];
 
 for (const [network, prefix] of PRIVATE_IPV4_RANGES) {
@@ -51,6 +53,50 @@ export function isPrivateAddress(address: string): boolean {
   const bare = String(address ?? "").replace(/^\[|\]$/g, "");
   const family = isIP(bare);
   return family === 0 || blocked.check(bare, family === 4 ? "ipv4" : "ipv6");
+}
+
+// A network scan reaches only these without the admin setting.
+const scanPrivate = new BlockList();
+for (const [network, prefix] of [
+  ["10.0.0.0", 8],
+  ["100.64.0.0", 10],
+  ["172.16.0.0", 12],
+  ["192.168.0.0", 16],
+] as const) {
+  scanPrivate.addSubnet(network, prefix, "ipv4");
+}
+
+// Loopback, link local (with cloud metadata), multicast and reserved.
+const scanNever = new BlockList();
+for (const [network, prefix] of [
+  ["0.0.0.0", 8],
+  ["127.0.0.0", 8],
+  ["169.254.0.0", 16],
+  ["192.0.0.0", 24],
+  ["224.0.0.0", 4],
+  ["240.0.0.0", 4],
+] as const) {
+  scanNever.addSubnet(network, prefix, "ipv4");
+}
+
+/** Cloud metadata services that sit in otherwise usable ranges. */
+const METADATA_ADDRESSES = new Set(["100.100.100.200", "168.63.129.16"]);
+
+export type ScanRefusal = "notIpv4" | "blocked" | "metadata" | "public";
+
+/**
+ * Why a network scan may not dial an address, or null when it may. Only plain
+ * IPv4 literals pass, so no name or mapped IPv6 form can hide another target.
+ */
+export function scanRefusal(
+  address: string,
+  allowPublic: boolean,
+): ScanRefusal | null {
+  if (isIP(address) !== 4) return "notIpv4";
+  if (METADATA_ADDRESSES.has(address)) return "metadata";
+  if (scanNever.check(address, "ipv4")) return "blocked";
+  if (!allowPublic && !scanPrivate.check(address, "ipv4")) return "public";
+  return null;
 }
 
 export class TargetRefusedError extends Error {

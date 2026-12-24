@@ -53,7 +53,7 @@ describe("connect policy", () => {
   it("tells the provider when the user last proved a second factor", async () => {
     const check = vi.fn(() => ({ decision: "allow" as const }));
     provideConnectPolicy("p", { check });
-    recordStepUp(input.userId, 1234);
+    recordStepUp(input.userId, undefined, 1234);
     await assertConnectAllowed(input);
     clearStepUp(input.userId);
     expect(check).toHaveBeenCalledWith({ ...input, stepUpAt: 1234 });

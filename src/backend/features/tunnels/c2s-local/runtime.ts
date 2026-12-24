@@ -17,7 +17,19 @@ import {
   type C2STunnel,
 } from "./addresses.js";
 import { startRemote, type RemoteContext } from "./remote.js";
-import { checkTcpConnection } from "./streams.js";
+import { checkConnection } from "./streams.js";
+import {
+  dialAddress,
+  guessScheme,
+  openTcp,
+  type WebScheme,
+} from "../web-probe.js";
+import {
+  listenSocketPath,
+  lockListenSocket,
+  prepareListenSocket,
+} from "./socket-path.js";
+import { socketOf } from "../../../../types/tunnels/sockets.js";
 
 /** What the desktop knows about the server it is linked to. */
 export interface LinkInfo {
@@ -59,6 +71,10 @@ export interface Runtime {
   sourcePort: number;
   bindHost: string;
   remoteAddress?: string;
+  /** The socket this computer listens on, instead of an address and port. */
+  listenSocket?: string;
+  /** Where a remote tunnel sends on this computer. */
+  targetPort?: number;
   status: TunnelStatus;
   close?: () => void;
 }
@@ -157,7 +173,7 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
   }> {
     const link = await requireLink();
     if (!link.token) throw new Error(SESSION_EXPIRED_ERROR);
-    const url = `${link.serverUrl.replace(/\/+$/, "")}${deps.relayPath}`
+    const url = `${link.serverUrl.replace(/(?<!\/)\/+$/, "")}${deps.relayPath}`
       .replace(/^http:/, "ws:")
       .replace(/^https:/, "wss:");
     return {
@@ -405,21 +421,36 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
     }
 
     if (mode === "remote") {
-      const localTarget = await checkTcpConnection(local, endpointPort);
+      const path = socketOf(resolved.targetSocket);
+      const localTarget = await checkConnection(
+        path ? { path } : { host: local, port: endpointPort },
+      );
       if (!localTarget.success) {
         return {
           success: false,
-          error: `Local target ${local}:${endpointPort} is not reachable: ${localTarget.error}`,
+          error: `Local target ${path ?? `${local}:${endpointPort}`} is not reachable: ${localTarget.error}`,
         };
       }
       return testRelay(testTunnel);
     }
 
-    if (!Number.isInteger(sourcePort) || sourcePort < 1 || sourcePort > 65535) {
+    const listenSocket = socketOf(resolved.listenSocket);
+    if (listenSocket) {
+      try {
+        const file = listenSocketPath(listenSocket);
+        if (!runtimes.get(nameOf(resolved, index))) {
+          await prepareListenSocket(file);
+        }
+      } catch (error) {
+        return { success: false, error: (error as Error).message };
+      }
+    } else if (
+      !Number.isInteger(sourcePort) ||
+      sourcePort < 1 ||
+      sourcePort > 65535
+    ) {
       return { success: false, error: "Invalid local port" };
-    }
-
-    if (!runtimes.get(nameOf(resolved, index))) {
+    } else if (!runtimes.get(nameOf(resolved, index))) {
       const availability = await checkLocalPortAvailable(
         local,
         sourcePort,
@@ -434,6 +465,7 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
     }
 
     if (mode === "dynamic") return testRelay(testTunnel);
+    if (socketOf(resolved.targetSocket)) return testRelay(testTunnel);
 
     if (!Number.isInteger(endpointPort) || endpointPort < 1) {
       return { success: false, error: "Invalid remote port" };
@@ -524,7 +556,9 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
       sessionId: randomUUID(),
     };
     const bindHost = localAddress(tunnelConfig);
-    const sourcePort = Number(resolved.sourcePort);
+    const sourcePort = socketOf(resolved.listenSocket)
+      ? 0
+      : Number(resolved.sourcePort);
     log(`[c2s] starting tunnel ${name}`, {
       mode,
       bindHost,
@@ -539,7 +573,19 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
     if (!resolved.sourceHostId) {
       return { success: false, error: "Endpoint SSH host is required" };
     }
-    if (!Number.isInteger(sourcePort) || sourcePort < 1 || sourcePort > 65535) {
+    let listenSocket: string | undefined;
+    const wanted = socketOf(resolved.listenSocket);
+    if (wanted && mode !== "dynamic") {
+      try {
+        listenSocket = listenSocketPath(wanted);
+      } catch (error) {
+        return { success: false, error: (error as Error).message };
+      }
+    } else if (
+      !Number.isInteger(sourcePort) ||
+      sourcePort < 1 ||
+      sourcePort > 65535
+    ) {
       return { success: false, error: "Invalid local port" };
     }
 
@@ -548,26 +594,35 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
     for (const runtime of runtimes.values()) {
       if (
         runtime.mode !== "remote" &&
-        runtime.bindHost === bindHost &&
-        runtime.sourcePort === sourcePort
+        (listenSocket
+          ? runtime.listenSocket === listenSocket
+          : runtime.bindHost === bindHost && runtime.sourcePort === sourcePort)
       ) {
         return {
           success: false,
-          error: `Another client tunnel already uses ${bindHost}:${sourcePort}`,
+          error: `Another client tunnel already uses ${listenSocket ?? `${bindHost}:${sourcePort}`}`,
         };
       }
     }
 
-    const availability = await checkLocalPortAvailable(
-      bindHost,
-      sourcePort,
-      netImpl,
-    );
-    if (!availability.available) {
-      return {
-        success: false,
-        error: availability.error || "Port is already in use",
-      };
+    if (listenSocket) {
+      try {
+        await prepareListenSocket(listenSocket);
+      } catch (error) {
+        return { success: false, error: (error as Error).message };
+      }
+    } else {
+      const availability = await checkLocalPortAvailable(
+        bindHost,
+        sourcePort,
+        netImpl,
+      );
+      if (!availability.available) {
+        return {
+          success: false,
+          error: availability.error || "Port is already in use",
+        };
+      }
     }
 
     const sockets = new Set<Socket>();
@@ -588,8 +643,10 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
     runtimes.set(name, {
       server,
       sockets,
+      mode,
       bindHost,
       sourcePort,
+      listenSocket,
       status: { connected: false, status: "CONNECTING" },
     });
 
@@ -600,9 +657,16 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
         emit();
         resolve({ success: false, error: error.message });
       });
-      // listen-host-ok: a tunnel binds the address the user picked
-      server.listen({ host: bindHost, port: sourcePort }, () => {
-        log(`[c2s] listening for ${name} on ${bindHost}:${sourcePort}`);
+      const listening = () => {
+        log(
+          `[c2s] listening for ${name} on ${listenSocket ?? `${bindHost}:${sourcePort}`}`,
+        );
+        if (listenSocket) {
+          lockListenSocket(listenSocket).catch((error: Error) => {
+            setError(name, error.message);
+            server.close();
+          });
+        }
         setStatus(name, {
           connected: false,
           status: "CONNECTING",
@@ -610,10 +674,12 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
         });
 
         const runtime = runtimes.get(name);
+        const fixed =
+          mode !== "dynamic" && !socketOf(tunnelConfig.targetSocket);
         void testRelay(
           connection,
-          mode === "dynamic" ? undefined : remoteAddress(tunnelConfig),
-          mode === "dynamic" ? undefined : Number(tunnelConfig.endpointPort),
+          fixed ? remoteAddress(tunnelConfig) : undefined,
+          fixed ? Number(tunnelConfig.endpointPort) : undefined,
           runtime,
         )
           .then((result) => {
@@ -635,8 +701,22 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
           });
 
         resolve({ success: true, tunnelName: name });
-      });
+      };
+      // listen-host-ok: a socket file in the Termix sockets folder, not a port
+      if (listenSocket) server.listen(listenSocket, listening);
+      // listen-host-ok: a tunnel binds the address the user picked
+      else server.listen({ host: bindHost, port: sourcePort }, listening);
     });
+  }
+
+  /** Whether a running tunnel's port on this computer serves web pages. */
+  async function webScheme(name: string): Promise<WebScheme | null> {
+    const runtime = runtimes.get(name);
+    if (!runtime?.status.connected || runtime.mode === "dynamic") return null;
+    const port =
+      runtime.mode === "remote" ? runtime.targetPort : runtime.sourcePort;
+    if (!port) return null;
+    return guessScheme(openTcp(dialAddress(runtime.bindHost), port));
   }
 
   async function stop(name: string): Promise<{ success: true }> {
@@ -709,6 +789,7 @@ export function createC2SRuntime(deps: C2SRuntimeDeps) {
     stopAll,
     startAutoStart,
     statuses,
+    webScheme,
     /** Whether a running client tunnel already holds this local address. */
     ownsListener: (bindHost: string, port: number) =>
       [...runtimes.values()].some(

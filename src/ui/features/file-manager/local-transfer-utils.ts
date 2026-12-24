@@ -355,9 +355,6 @@ export function formatLocalModified(
 // ---------------------------------------------------------------------------
 // Parallel transfers
 
-/** Where a browser kept the preference before it became a user setting. */
-export const TRANSFER_CONCURRENCY_STORAGE_KEY =
-  "termix:file-manager:transfer-concurrency";
 export const DEFAULT_TRANSFER_CONCURRENCY = 4;
 const MAX_TRANSFER_CONCURRENCY = 8;
 
@@ -365,21 +362,6 @@ export function clampTransferConcurrency(value: unknown): number {
   const n = Math.floor(Number(value));
   if (!Number.isFinite(n)) return DEFAULT_TRANSFER_CONCURRENCY;
   return Math.min(MAX_TRANSFER_CONCURRENCY, Math.max(1, n));
-}
-
-/**
- * The value this browser kept before 2.9.0, removed as it is read so it only
- * moves into the transferConcurrency user setting once. Null when none.
- */
-export function takeLegacyTransferConcurrency(): number | null {
-  try {
-    const raw = localStorage.getItem(TRANSFER_CONCURRENCY_STORAGE_KEY);
-    if (raw === null) return null;
-    localStorage.removeItem(TRANSFER_CONCURRENCY_STORAGE_KEY);
-    return clampTransferConcurrency(raw);
-  } catch {
-    return null;
-  }
 }
 
 /**

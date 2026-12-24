@@ -41,6 +41,8 @@ export const manifest: PluginManifest = {
     "operations:provide",
     "notify:send",
     "network:sockets",
+    "kv:own",
+    "hosts:read",
   ],
   sandbox: {
     schedules: [
@@ -52,8 +54,17 @@ export const manifest: PluginManifest = {
         id: "announcements",
         every: 1800000,
       },
+      {
+        id: "delivery",
+        every: 60000,
+      },
     ],
-    events: ["user.data_wiped"],
+    events: [
+      "user.data_wiped",
+      "host.key.changed",
+      "host.key.updated",
+      "plugin.alerts.problem_resolved",
+    ],
   },
   contributes: {
     tabs: [
@@ -91,6 +102,15 @@ export const manifest: PluginManifest = {
           default: 90,
           min: 1,
           max: 3650,
+        },
+        {
+          key: "publicUrl",
+          type: "string",
+          group: "settings.group.general",
+          labelKey: "settings.admin.publicUrl.label",
+          descriptionKey: "settings.admin.publicUrl.description",
+          placeholderKey: "settings.admin.publicUrl.placeholder",
+          default: "",
         },
         {
           key: "smtpHost",

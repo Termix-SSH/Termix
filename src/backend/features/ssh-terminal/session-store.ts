@@ -2,6 +2,7 @@ import { type ClientChannel } from "ssh2";
 import { WebSocket } from "ws";
 import { type FeatureLogger } from "../shared/logger.js";
 import { type LivenessTiming } from "./liveness.js";
+import { countSessions } from "../../metrics/registry.js";
 import { recordingMessage } from "../session-recording/terminal.js";
 import {
   MAX_BUFFER_BYTES,
@@ -43,6 +44,7 @@ export abstract class TerminalSessionStore {
       () => this.healthCheck(),
       HEALTH_CHECK_INTERVAL_MS,
     );
+    countSessions("ssh_terminal", () => this.sessions.size);
   }
 
   getSession(sessionId: string | null): TerminalSession | null {
@@ -51,9 +53,7 @@ export abstract class TerminalSessionStore {
   }
 
   /** Finds the owner's participant entry, if currently attached. */
-  protected getOwnerParticipant(
-    session: TerminalSession,
-  ): SessionParticipant | null {
+  getOwnerParticipant(session: TerminalSession): SessionParticipant | null {
     for (const participant of session.participants.values()) {
       if (participant.isOwner) return participant;
     }
@@ -282,14 +282,6 @@ export abstract class TerminalSessionStore {
     const session = this.sessions.get(sessionId);
     if (!session) return;
     session.recorder?.resize(cols, rows);
-  }
-
-  flushBuffer(session: TerminalSession): string | null {
-    const data = this.getBuffer(session);
-    session.outputBuffer = [];
-    session.outputBufferStart = 0;
-    session.outputBufferBytes = 0;
-    return data;
   }
 
   getBuffer(session: TerminalSession): string | null {

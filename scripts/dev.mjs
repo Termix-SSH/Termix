@@ -14,8 +14,7 @@
  *   mounted. A plugin change rebuilds it and restarts the container. Core
  *   changes wait for "r", since an image build is slow.
  *
- * --db postgres|mysql and --guacd run those in Docker next to it; --guacd also
- * switches remote desktop from its built-in engine to that guacd.
+ * --db postgres|mysql runs that in Docker next to it.
  */
 
 import fs from "node:fs";
@@ -134,7 +133,7 @@ function openBrowser(url) {
 function assertDocker() {
   if (!docker(["info"], { quiet: true }).ok) {
     throw new Error(
-      "Docker is not running. Start it, or drop --db, --guacd and the docker target.",
+      "Docker is not running. Start it, or drop --db and the docker target.",
     );
   }
   if (!docker(["network", "inspect", NETWORK], { quiet: true }).ok) {
@@ -151,7 +150,6 @@ function containerState(name) {
 }
 
 async function waitForService(service) {
-  if (!service.ready) return;
   const deadline = Date.now() + 120_000;
   while (Date.now() < deadline) {
     if (
@@ -186,7 +184,6 @@ async function startService(name) {
 
 async function startServices() {
   if (options.db !== "sqlite") await startService(options.db);
-  if (options.guacd) await startService("guacd");
 }
 
 // Local backend, Vite and Electron

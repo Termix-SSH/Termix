@@ -1,4 +1,5 @@
 import { splitDuration } from "@/lib/format";
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { useEffect, useState } from "react";
 import { StopwatchIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
@@ -49,31 +50,7 @@ function CountdownWidget({
     };
     update();
 
-    let intervalId: ReturnType<typeof setInterval> | null = null;
-    const start = () => {
-      if (intervalId !== null) return;
-      intervalId = setInterval(update, 1000);
-    };
-    const stop = () => {
-      if (intervalId === null) return;
-      clearInterval(intervalId);
-      intervalId = null;
-    };
-    const onVisibility = () => {
-      if (document.visibilityState === "hidden") {
-        stop();
-        return;
-      }
-      update();
-      start();
-    };
-
-    if (document.visibilityState !== "hidden") start();
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      stop();
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
+    return runVisibleInterval(update, 1000);
   }, [targetDate]);
 
   const titleBar = (

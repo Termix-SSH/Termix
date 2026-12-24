@@ -5,10 +5,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import readline from "node:readline";
-import { Writable } from "node:stream";
 import Database from "better-sqlite3";
-import dotenv from "dotenv";
 import { SystemCrypto } from "../crypto/system-crypto.js";
 import { connectRemoteDatabase } from "../database/db/connect.js";
 import { resolveDatabaseDialect } from "../database/db/dialect.js";
@@ -20,6 +17,14 @@ import {
 } from "../server-backup/remote-session.js";
 import { restoreBackup } from "../server-backup/restore.js";
 import { getLocalVersion } from "../utils/app-version.js";
+import {
+  ask,
+  closePool,
+  endProgress,
+  loadSettings,
+  readSecret,
+  showProgress,
+} from "./terminal.js";
 
 export interface RestoreArgs {
   command: "restore";
@@ -42,29 +47,6 @@ export function parseRestoreArgs(argv: string[]): RestoreArgs | null {
     else parsed.file = arg;
   }
   return parsed.file ? parsed : null;
-}
-
-const readSecret = (file: string) =>
-  fs.readFileSync(file, "utf8").replace(/\r?\n$/, "");
-
-/** Typed without showing it, or the first line of what is piped in. */
-async function ask(question: string): Promise<string> {
-  const { stdin } = process;
-  if (stdin.isTTY) process.stderr.write(question);
-  const reader = readline.createInterface({
-    input: stdin,
-    output: new Writable({ write: (_chunk, _encoding, done) => done() }),
-    terminal: stdin.isTTY,
-  });
-  try {
-    return await new Promise((resolve) => {
-      reader.once("line", resolve);
-      reader.once("close", () => resolve(""));
-    });
-  } finally {
-    reader.close();
-    if (stdin.isTTY) process.stderr.write("\n");
-  }
 }
 
 async function sqliteInUse(dataDir: string): Promise<boolean> {
@@ -118,11 +100,7 @@ export async function runRestore(
     console.error(`Can't read ${args.file}`);
     return 1;
   }
-  const settings = path.join(dataDir, ".env");
-  if (fs.existsSync(settings)) {
-    dotenv.config({ path: settings, quiet: true, override: true });
-  }
-  process.env.DATA_DIR = dataDir;
+  loadSettings(dataDir);
 
   const passphrase = args.passphraseFile
     ? readSecret(args.passphraseFile)
@@ -150,7 +128,8 @@ export async function runRestore(
       onCleared: () => {
         cleared = true;
       },
-      onProgress: showProgress,
+      onProgress: (step, percent) =>
+        showProgress(step === "checking" ? "Checking" : "Restoring", percent),
     });
 
   try {
@@ -203,20 +182,6 @@ export async function runRestore(
     );
     return 1;
   } finally {
-    const { $client } = (db ?? {}) as { $client?: { end?(): Promise<void> } };
-    await $client?.end?.();
+    await closePool(db);
   }
-}
-
-let shown = "";
-function showProgress(step: "checking" | "restoring", percent: number): void {
-  if (!process.stderr.isTTY) return;
-  const text = `${step === "checking" ? "Checking" : "Restoring"} ${percent}%`;
-  if (text === shown) return;
-  shown = text;
-  process.stderr.write(`\r${text}   `);
-}
-function endProgress(): void {
-  if (shown) process.stderr.write("\n");
-  shown = "";
 }

@@ -1,234 +1,82 @@
-import "@/i18n/parts/server-backup";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { ApiError } from "@/api/client";
 import {
   deleteServerBackup,
   downloadServerBackup,
   getServerBackups,
-  startServerBackup,
+  type BackupRun,
   type ServerBackup as Backup,
   type ServerBackupState,
 } from "@/api/server-backup-api";
-import { requestStepUp } from "@/auth/StepUpPrompt";
-import { Button } from "@/components/button";
-import { FormActions, FormRow } from "@/components/form-row";
+import { SectionHeading } from "@/components/form-row";
 import { DownloadIcon, TrashIcon } from "@/components/icons";
 import { List, ListRow, ListRowAction } from "@/components/list";
-import { Facts } from "@/components/panel-layout";
-import { PasswordInput } from "@/components/password-input";
-import { useConfirm } from "@/components/surface/surface-scope";
-import { Switch } from "@/components/switch";
+import { AdvancedBlock } from "@/components/section-card";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { isJobEnded, useAppJobs } from "@/jobs";
-import { formatBytes } from "@/lib/format";
+import { formatBytes, formatDateTime } from "@/lib/format";
+import { MoveDatabase } from "./MoveDatabase";
 import { Block, Muted, SettingRow } from "../parts";
+import { BackupSettings } from "./BackupSettings";
 
-const MIN_PASSPHRASE = 12;
-
-/** What the server says when it wants to know it is really you. */
-const REFUSED: Record<string, string> = {
-  PASSWORD_REQUIRED: "serverBackup.passwordNeeded",
-  WRONG_PASSWORD: "serverBackup.wrongPassword",
-};
-
-const FAILED: Record<string, string> = {
-  SIGN_IN_AGAIN: "serverBackup.signInAgain",
-  STEP_UP_REQUIRED: "serverBackup.secondFactorNeeded",
-  PASSPHRASE_LENGTH: "serverBackup.passphraseShort",
-  busy: "serverBackup.busy",
-  noSpace: "serverBackup.noSpace",
-};
-
-function NewBackup({
-  state,
-  running,
-  onStarted,
-}: {
-  state: ServerBackupState;
-  running: boolean;
-  onStarted: () => void;
-}) {
+function Results({ history }: { history: BackupRun[] }) {
   const { t } = useTranslation();
-  const [passphrase, setPassphrase] = React.useState("");
-  const [again, setAgain] = React.useState("");
-  const [recordings, setRecordings] = React.useState(false);
-  const [outsideKeys, setOutsideKeys] = React.useState(false);
-  const [password, setPassword] = React.useState<string | null>(null);
-  const [passwordError, setPasswordError] = React.useState<string | null>(null);
-  const [tried, setTried] = React.useState(false);
-  const [busy, setBusy] = React.useState(false);
-  const short = passphrase.length < MIN_PASSPHRASE;
-  const mismatch = again !== passphrase;
-
-  const start = async (afterStepUp = false): Promise<void> => {
-    try {
-      await startServerBackup({
-        passphrase,
-        recordings,
-        outsideKeys,
-        ...(password ? { currentPassword: password } : {}),
-      });
-      setPassphrase("");
-      setAgain("");
-      setPassword(null);
-      setTried(false);
-      onStarted();
-    } catch (error) {
-      const code = (error instanceof ApiError && error.code) || "";
-      if (code === "STEP_UP_REQUIRED" && !afterStepUp) {
-        if (await requestStepUp()) await start(true);
-        return;
-      }
-      if (REFUSED[code]) {
-        setPassword((current) => current ?? "");
-        setPasswordError(t(REFUSED[code]));
-        return;
-      }
-      const tooMany = error instanceof ApiError && error.status === 429;
-      toast.error(
-        t(
-          tooMany
-            ? "serverBackup.tooMany"
-            : (FAILED[code] ?? "serverBackup.startFailed"),
-          { min: MIN_PASSPHRASE },
-        ),
-      );
+  const outcome = (run: BackupRun) => {
+    if (!run.ok && run.copy !== "failed") {
+      return t(`serverBackup.problem.${run.problem ?? "failed"}`);
     }
+    if (run.copy === "failed") return t("serverBackup.copyFailed");
+    return t(
+      run.copy === "ok" ? "serverBackup.copied" : "serverBackup.checked",
+    );
   };
-
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setTried(true);
-    setPasswordError(null);
-    if (short || mismatch) return;
-    setBusy(true);
-    try {
-      await start();
-    } finally {
-      setBusy(false);
-    }
-  };
-
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
-      <FormRow
-        label={t("serverBackup.passphrase")}
-        htmlFor="backup-passphrase"
-        hint={t("serverBackup.passphraseHint", { min: MIN_PASSPHRASE })}
-        error={
-          tried && short
-            ? t("serverBackup.passphraseShort", { min: MIN_PASSPHRASE })
-            : null
-        }
-      >
-        <PasswordInput
-          id="backup-passphrase"
-          value={passphrase}
-          disabled={busy}
-          aria-invalid={tried && short}
-          onChange={(event) => setPassphrase(event.target.value)}
-        />
-      </FormRow>
-      <FormRow
-        label={t("serverBackup.passphraseAgain")}
-        htmlFor="backup-passphrase-again"
-        error={
-          tried && !short && mismatch
-            ? t("serverBackup.passphraseMismatch")
-            : null
-        }
-      >
-        <PasswordInput
-          id="backup-passphrase-again"
-          value={again}
-          disabled={busy}
-          aria-invalid={tried && !short && mismatch}
-          onChange={(event) => setAgain(event.target.value)}
-        />
-      </FormRow>
-      {state.size.recordings > 0 && (
-        <FormRow
-          label={t("serverBackup.recordings")}
-          hint={t("serverBackup.recordingsHint", {
-            size: formatBytes(state.size.recordings),
-          })}
-        >
-          <Switch
-            checked={recordings}
-            disabled={busy}
-            onCheckedChange={setRecordings}
+    <>
+      <SectionHeading title={t("serverBackup.results")} />
+      {history.length === 0 && <Muted>{t("serverBackup.noResults")}</Muted>}
+      <List label={t("serverBackup.results")}>
+        {history.slice(0, 5).map((run) => (
+          <ListRow
+            key={run.at}
+            tone={run.ok ? "success" : "destructive"}
+            title={formatDateTime(run.at, { month: "short" })}
+            // The outcome comes first: a phone cuts the end off.
+            detail={`${outcome(run)} | ${t(
+              run.trigger === "schedule"
+                ? "serverBackup.scheduled"
+                : "serverBackup.byHand",
+            )}`}
           />
-        </FormRow>
-      )}
-      {state.outsideKeys.length > 0 && (
-        <FormRow
-          label={t("serverBackup.outsideKeys")}
-          hint={t("serverBackup.outsideKeysHint", {
-            names: state.outsideKeys.join(", "),
-          })}
-        >
-          <Switch
-            checked={outsideKeys}
-            disabled={busy}
-            onCheckedChange={setOutsideKeys}
-          />
-        </FormRow>
-      )}
-      {password !== null && (
-        <FormRow
-          label={t("serverBackup.password")}
-          htmlFor="backup-password"
-          error={passwordError}
-        >
-          <PasswordInput
-            id="backup-password"
-            autoComplete="current-password"
-            autoFocus
-            value={password}
-            disabled={busy}
-            aria-invalid={!!passwordError}
-            onChange={(event) => {
-              setPassword(event.target.value);
-              setPasswordError(null);
-            }}
-          />
-        </FormRow>
-      )}
-      <FormActions>
-        <Button
-          type="submit"
-          variant="primary"
-          busy={busy}
-          disabled={running || state.running}
-        >
-          {t(
-            running || state.running
-              ? "serverBackup.running"
-              : "serverBackup.start",
-          )}
-        </Button>
-        <Facts className="text-small text-fg-dim">
-          {t("serverBackup.size", {
-            size: formatBytes(
-              state.size.data + (recordings ? state.size.recordings : 0),
-            ),
-          })}
-          {t("serverBackup.free", { size: formatBytes(state.freeBytes) })}
-        </Facts>
-      </FormActions>
-    </form>
+        ))}
+      </List>
+    </>
+  );
+}
+
+function RestoreSteps() {
+  const { t } = useTranslation();
+  return (
+    <AdvancedBlock title={t("serverBackup.restoreSteps.title")}>
+      <ol className="list-decimal p-3 ps-6 text-normal text-fg-dim">
+        {["install", "fetch", "choose", "signIn"].map((step) => (
+          <li key={step}>{t(`serverBackup.restoreSteps.${step}`)}</li>
+        ))}
+      </ol>
+    </AdvancedBlock>
   );
 }
 
 function Backups({
   backups,
+  folder,
   onChanged,
 }: {
   backups: Backup[];
+  folder: string;
   onChanged: () => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const confirm = useConfirm();
 
   const download = (name: string) =>
@@ -252,14 +100,14 @@ function Backups({
 
   return (
     <>
-      <Muted>{t("serverBackup.listHint")}</Muted>
+      {/* The folder can be a long path. */}
+      <Muted className="break-words">
+        {t("serverBackup.listHint", { folder })}
+      </Muted>
       {backups.length === 0 && <Muted>{t("serverBackup.none")}</Muted>}
       <List label={t("serverBackup.list")}>
         {backups.map((backup) => {
-          const when = new Date(backup.createdAt).toLocaleString(
-            i18n?.language,
-            { dateStyle: "medium", timeStyle: "short" },
-          );
+          const when = formatDateTime(backup.createdAt, { month: "short" });
           return (
             <ListRow
               key={backup.name}
@@ -289,7 +137,7 @@ function Backups({
   );
 }
 
-/** Settings > Data: one file with the whole server, and the last ones made. */
+/** Settings > Data: full backups, on a schedule or by hand. */
 export function ServerBackup() {
   const { t } = useTranslation();
   const [state, setState] = React.useState<ServerBackupState | null>(null);
@@ -307,7 +155,7 @@ export function ServerBackup() {
       .catch(() => setFailed(true));
   }, []);
 
-  // Again when a backup starts or ends, for the list and the button.
+  // Again when a backup starts or ends, for the lists and the button.
   React.useEffect(load, [load, running]);
 
   return (
@@ -316,15 +164,24 @@ export function ServerBackup() {
         <Muted>{t("serverBackup.what")}</Muted>
         <p className="text-normal text-warn">{t("serverBackup.warning")}</p>
         {state && (
-          <NewBackup state={state} running={running} onStarted={load} />
+          <>
+            <BackupSettings state={state} running={running} onChanged={load} />
+            <Results history={state.history} />
+            <RestoreSteps />
+          </>
         )}
         {failed && !state && <Muted>{t("serverBackup.loadFailed")}</Muted>}
       </SettingRow>
       {state && (
         <Block title={t("serverBackup.list")}>
-          <Backups backups={state.backups} onChanged={load} />
+          <Backups
+            backups={state.backups}
+            folder={state.folder}
+            onChanged={load}
+          />
         </Block>
       )}
+      {state && <MoveDatabase database={state.database} />}
     </>
   );
 }

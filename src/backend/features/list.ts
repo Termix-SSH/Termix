@@ -13,6 +13,7 @@ import { manifest as auditTools } from "./audit-tools/manifest.js";
 import { manifest as cloudProviders } from "./cloud-providers/manifest.js";
 import { migrations as cloudProvidersMigrations } from "./cloud-providers/migrations.js";
 import { manifest as docker } from "./docker/manifest.js";
+import { migrations as dockerMigrations } from "./docker/migrations.js";
 import { manifest as classicLayout } from "./classic-layout/manifest.js";
 import { manifest as classicThemes } from "./classic-themes/manifest.js";
 import { manifest as fileManager } from "./file-manager/manifest.js";
@@ -103,6 +104,7 @@ export const BUILT_IN_FEATURES: readonly BuiltInFeature[] = [
   },
   {
     manifest: docker,
+    migrations: dockerMigrations,
     load: () => import("./docker/index.js"),
   },
   {

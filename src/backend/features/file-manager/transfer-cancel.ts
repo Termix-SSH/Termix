@@ -43,16 +43,7 @@ export function requestTransferCancel(
             transferId,
             cancelledProgressPatch(current, {
               status: "cancelled",
-              phase: current.phase ?? "transferring",
               message: "Transfer cancelled by user",
-              method: current.method,
-              sourcePaths: current.sourcePaths,
-              destPath: current.destPath,
-              bytesTransferred: current.bytesTransferred,
-              totalBytes: current.totalBytes,
-              itemsCompleted: current.itemsCompleted,
-              totalItems: current.totalItems,
-              moveRequested: current.moveRequested,
               sourceDeleted: false,
             }),
           );

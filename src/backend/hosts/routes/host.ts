@@ -13,6 +13,7 @@ import { registerHostNetworkRoutes } from "./host-network-routes.js";
 import { registerHostBulkRoutes } from "./host-bulk-routes.js";
 import { registerHostDefaultsRoutes } from "./host-defaults-routes.js";
 import { registerHostSourceRoutes } from "./host-source-routes.js";
+import { registerHostScanRoutes } from "./host-scan-routes.js";
 import { registerHostTagRoutes } from "./host-tag-routes.js";
 import { registerHostStatusRoutes } from "./host-status-routes.js";
 import { registerKnownHostsRoutes } from "./known-hosts-routes.js";
@@ -45,6 +46,17 @@ registerHostSourceRoutes(router, {
   requireViewPermission: hostGuards.view,
   requireCreatePermission: hostGuards.create,
   requireDataAccess,
+});
+
+registerHostScanRoutes(router, {
+  authenticateJWT,
+  requireScanPermission: permissionManager.requirePermission("network.scan"),
+  requireViewPermission: hostGuards.view,
+  requireCreatePermission: hostGuards.create,
+  requireDataAccess,
+  requireAdminSettings: permissionManager.requirePermission(
+    "admin.settings.manage",
+  ),
 });
 
 registerSmartFolderRoutes(router, authenticateJWT, hostGuards.view);

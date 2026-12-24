@@ -3,6 +3,8 @@ import {
   formatTimestamp,
   pickXTicks,
 } from "../../../components/charts/x-ticks";
+import { setDateFormatPrefs } from "../../../lib/format";
+import { AUTO_DATE_FORMAT } from "../../../../types/date-format";
 
 const live = (n: number) =>
   Array.from({ length: n }, (_, i) =>
@@ -10,12 +12,13 @@ const live = (n: number) =>
   );
 
 describe("pickXTicks", () => {
-  it("formats time with the requested locale and clock", () => {
+  it("follows the clock the person picked", () => {
     const [timestamp] = live(1);
-    expect(formatTimestamp(timestamp, 0, "en-US", "h12")).toMatch(/AM|PM/);
-    expect(formatTimestamp(timestamp, 0, "en-US", "h23")).toMatch(
-      /^\d{2}:\d{2}:\d{2}$/,
-    );
+    setDateFormatPrefs({ ...AUTO_DATE_FORMAT, hour: "12" });
+    expect(formatTimestamp(timestamp, 0)).toMatch(/AM|PM/);
+    setDateFormatPrefs({ ...AUTO_DATE_FORMAT, hour: "24" });
+    expect(formatTimestamp(timestamp, 0)).toMatch(/^\d{2}:\d{2}:\d{2}$/);
+    setDateFormatPrefs(null);
   });
 
   it("returns nothing without two points or width", () => {

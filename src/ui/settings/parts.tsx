@@ -1,20 +1,20 @@
-import type { TFunction } from "i18next";
-/* eslint-disable react-refresh/only-export-components */
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
 import { FormRow, SectionHeading } from "@/components/form-row";
 import { Switch } from "@/components/switch";
 import { RowLabelContext } from "@/components/row-label";
-import { useInCard } from "@/components/card";
+import { useInCard } from "@/components/card-context";
 import { createPortal } from "react-dom";
 import { AdvancedBlock, SectionCard } from "@/components/section-card";
+import { ListRow } from "@/components/list";
+import { Facts } from "@/components/panel-layout";
 import { Skeleton } from "@/components/skeleton";
 import { cn } from "@/lib/utils";
-import { isAdminHoldTicket } from "@/api/user-management-api";
 import { anchorOf } from "./places";
 import { DocsLink } from "@/components/docs-link";
 import type { DocsPage } from "@/lib/docs";
+import { PlaceDocsContext } from "@/settings/parts-context";
+import { useServerValue } from "@/settings/parts-context";
 
 /**
  * One setting: label at the left, control at the right. The anchor lets
@@ -102,12 +102,6 @@ export function Block({
   );
 }
 
-/** The docs page of the open place, shown as a help icon in its header. */
-export const PlaceDocsContext = React.createContext<{
-  core?: DocsPage;
-  href?: string | null;
-} | null>(null);
-
 /** Keep the place help button in the first visible card header as sections load. */
 export function PlaceBody({ children }: { children: React.ReactNode }) {
   const docs = React.useContext(PlaceDocsContext);
@@ -133,55 +127,6 @@ export function PlaceBody({ children }: { children: React.ReactNode }) {
 /** Settings few people change, in their own block. */
 export function Advanced({ children }: { children: React.ReactNode }) {
   return <AdvancedBlock>{children}</AdvancedBlock>;
-}
-
-/** Shows `Saved` style errors for a change the server refused or held. */
-function reportChange(answer: unknown, t: TFunction) {
-  if (isAdminHoldTicket(answer)) {
-    toast.info(t("admin.changeHeld", { minutes: answer.minutes }));
-    return false;
-  }
-  return true;
-}
-
-/**
- * A server value that changes at once: shows the new value right away and
- * goes back with a message when the server says no or holds the change.
- */
-export function useServerValue<T>(
-  load: () => Promise<T>,
-  save: (value: T) => Promise<unknown>,
-  fallback: T,
-): { value: T; loaded: boolean; set: (next: T) => void } {
-  const { t } = useTranslation();
-  const [value, setValue] = React.useState<T>(fallback);
-  const [loaded, setLoaded] = React.useState(false);
-  const loadRef = React.useRef(load);
-  loadRef.current = load;
-  React.useEffect(() => {
-    let alive = true;
-    loadRef
-      .current()
-      .then((next) => alive && setValue(next))
-      .catch(() => {})
-      .finally(() => alive && setLoaded(true));
-    return () => {
-      alive = false;
-    };
-  }, []);
-  const set = (next: T) => {
-    const before = value;
-    setValue(next);
-    save(next)
-      .then((answer) => {
-        if (!reportChange(answer, t)) setValue(before);
-      })
-      .catch(() => {
-        setValue(before);
-        toast.error(t("settings.saveFailed"));
-      });
-  };
-  return { value, loaded, set };
 }
 
 /** A switch row bound to a server value. */
@@ -237,4 +182,26 @@ export function Muted({
   className?: string;
 }) {
   return <p className={cn("text-normal text-fg-dim", className)}>{children}</p>;
+}
+
+/** A boxed row with facts after its title. A phone has no room for them in the row, so they go below. */
+export function FactsRow({
+  facts,
+  ...row
+}: Omit<React.ComponentProps<typeof ListRow>, "detail" | "boxed"> & {
+  facts: React.ReactNode;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <ListRow
+        boxed
+        detail={<Facts className="max-md:hidden">{facts}</Facts>}
+        {...row}
+      />
+      {/* The margin, not padding, so the edge is where the text starts. */}
+      <Facts wrap className="mx-2 text-small text-fg-dim md:hidden">
+        {facts}
+      </Facts>
+    </div>
+  );
 }

@@ -1,8 +1,7 @@
 import type { TermixApp } from "@/app-api";
 
-// Response bodies are typed at each call site's return type.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Body = any;
+// A call names the body it expects; without one it stays unknown.
+type Body = unknown;
 
 interface ClientResponse<T> {
   data: T;
@@ -141,12 +140,17 @@ function remoteClient(
   };
 }
 
+/** Routes every protocol shares, on the server that holds the session. */
+export function baseApiForSession(sessionId: string): FileManagerClient {
+  return app().apiFor(
+    getSessionOrigin(sessionId),
+  ) as unknown as FileManagerClient;
+}
+
 export function getFileManagerApiForSession(
   sessionId: string,
 ): FileManagerClient {
-  const base = app().apiFor(
-    getSessionOrigin(sessionId),
-  ) as unknown as FileManagerClient;
+  const base = baseApiForSession(sessionId);
   const protocol = remoteSessions.get(sessionId);
   return protocol ? remoteClient(base, protocol) : base;
 }

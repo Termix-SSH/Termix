@@ -34,6 +34,7 @@ export function DashboardLinksEditForm({
           {t("homepage.maxItems")}
         </label>
         <Input
+          aria-label={t("homepage.maxItems")}
           type="number"
           min={1}
           max={100}

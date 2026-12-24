@@ -4,6 +4,7 @@ import { adoptOldSources } from "./adopt.js";
 import { registerConsole } from "./console.js";
 import { registerRoutes } from "./routes.js";
 import { proxmoxSource } from "./source.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export async function start(ctx: FeatureContext): Promise<void> {
   registerRoutes(ctx.http.router(), ctx);
@@ -11,7 +12,7 @@ export async function start(ctx: FeatureContext): Promise<void> {
   ctx.disposables.add(registerSourceType(proxmoxSource(ctx)));
   await adoptOldSources(ctx).catch((error: unknown) =>
     ctx.log.warn(
-      `Could not move Proxmox nodes to host sources: ${error instanceof Error ? error.message : String(error)}`,
+      `Could not move Proxmox nodes to host sources: ${getErrorMessage(error)}`,
     ),
   );
 }

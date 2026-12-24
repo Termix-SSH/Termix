@@ -15,9 +15,8 @@ import { databaseLogger } from "../logging/logger.js";
  * account hold one of them, on every dialect.
  *
  * Route-level RBAC denies anyone whose roles grant nothing, so this runs at
- * startup before requests are served: the SQLite bootstrap seeded the roles
- * with a NULL permission column, and the Postgres/MySQL path never seeded
- * them at all.
+ * startup before requests are served. Roles from old versions may still have a
+ * NULL permission list.
  */
 export async function ensureSystemRoles(): Promise<void> {
   const roleRepository = createCurrentRoleRepository();
@@ -47,13 +46,29 @@ export async function ensureSystemRoles(): Promise<void> {
   await ensureStarterRoles();
 
   const users = await createCurrentUserRepository().listAll();
+  const roleNames = await roleRepository.listRoleNamesByUser();
   for (const user of users) {
-    await repairAdminRole(user.id, user.isAdmin);
-    const roleIds = await roleRepository.listUserRoleIds(user.id);
-    if (roleIds.length > 0) continue;
+    const held = roleNames.get(user.id);
+    // The admin flag decides; the admin role follows it. A role row that
+    // drifted (an old role map, a hand edit) is put back in line.
+    if (held?.has("admin") !== user.isAdmin && (held || user.isAdmin)) {
+      await roleRepository.switchUserRoleName({
+        userId: user.id,
+        addRoleName: user.isAdmin ? "admin" : "user",
+        removeRoleName: user.isAdmin ? "user" : "admin",
+        grantedBy: user.id,
+      });
+      databaseLogger.warn("Admin role did not match the admin flag, fixed", {
+        operation: "ensure_system_roles",
+        userId: user.id,
+        isAdmin: user.isAdmin,
+      });
+      continue;
+    }
+    if (held) continue;
     const assigned = await roleRepository.assignRoleNameToUser({
       userId: user.id,
-      roleName: user.isAdmin ? "admin" : "user",
+      roleName: "user",
       grantedBy: user.id,
     });
     if (!assigned) {
@@ -63,32 +78,6 @@ export async function ensureSystemRoles(): Promise<void> {
       });
     }
   }
-}
-
-/**
- * The admin flag decides; the admin role follows it. A role row that drifted
- * (an old role map, a hand edit) is put back in line with the flag.
- */
-async function repairAdminRole(
-  userId: string,
-  isAdmin: boolean,
-): Promise<void> {
-  const roleRepository = createCurrentRoleRepository();
-  const hasAdminRole = await roleRepository.userHasAnyRoleName(userId, [
-    "admin",
-  ]);
-  if (hasAdminRole === isAdmin) return;
-  await roleRepository.switchUserRoleName({
-    userId,
-    addRoleName: isAdmin ? "admin" : "user",
-    removeRoleName: isAdmin ? "user" : "admin",
-    grantedBy: userId,
-  });
-  databaseLogger.warn("Admin role did not match the admin flag, fixed", {
-    operation: "ensure_system_roles",
-    userId,
-    isAdmin,
-  });
 }
 
 /** Creates each starter role once. One an admin deleted is not made again. */

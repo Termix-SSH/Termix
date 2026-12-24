@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
 /**
  * The Termix side of @termix-ssh/plugin-sdk/testing's renderWithApp.
  *
@@ -233,7 +232,7 @@ export async function renderPlugin(
     author: { name: "test" },
     license: "MIT",
     category: "Productivity",
-    engine: { termix: ">=2.9.0", api: "1" },
+    engine: { termix: ">=27.1.0", api: "2" },
     capabilities: [],
     ...options.manifest,
   } as PluginManifest;
@@ -662,11 +661,6 @@ export {
 } from "@/sidebar/host-contributions";
 export { registerHostProtocol } from "@/sidebar/host-protocols";
 export {
-  RAIL_ITEMS,
-  registerRailItem,
-  resetRegisteredRailItems,
-} from "@/sidebar/rail-items";
-export {
   declareActionSlot,
   registerAction,
   registerSlotContribution,
@@ -689,6 +683,3 @@ export {
   setPluginSummaries,
 } from "@/plugin-host/plugin-store";
 export { setPermissionsForTesting } from "@/hooks/use-permissions";
-export { ShellControllerProvider } from "@/shell/controller/ShellControllerProvider";
-export { ServerStatusProvider } from "@/lib/ServerStatusContext";
-export { TabPortals } from "@/shell/stage/TabPortals";

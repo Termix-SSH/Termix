@@ -174,11 +174,7 @@ export function sendManageError(
     });
     return;
   }
-  databaseLogger.error(
-    fallback,
-    error instanceof Error ? error : new Error(String(error)),
-    { operation },
-  );
+  databaseLogger.error(fallback, error, { operation });
   res.status(500).json({ error: fallback });
 }
 

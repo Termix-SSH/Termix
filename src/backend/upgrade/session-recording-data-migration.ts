@@ -8,7 +8,7 @@
  *   to, becomes the plugin's `retentionDays`. Without it the plugin's 30 day
  *   default would prune an install that kept a year.
  * - The files: 2.8 wrote them under DATA_DIR/session_logs (SSH) and
- *   DATA_DIR/session_recordings (guacd). The plugin only plays back and
+ *   DATA_DIR/session_recordings (remote desktop). The plugin only plays back and
  *   prunes files inside its own data folder, so each file a row points at is
  *   moved there, keeping its path below DATA_DIR, and the row follows it.
  *   Moved rather than copied: recordings can be large, and 2.8 cannot read
@@ -29,6 +29,7 @@ import {
 } from "../database/repositories/factory.js";
 import { runStatement, selectRows } from "../crypto/migration/raw-rows.js";
 import { getPluginDataDir } from "../plugins/paths.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const PLUGIN_ID = "session-recording";
 const TABLE = "p_session_recording_session_recordings";
@@ -127,7 +128,7 @@ async function migrateFiles(): Promise<number> {
       databaseLogger.warn("Could not move a session recording file", {
         operation: "session_recording_data_migration",
         recordingId: row.id,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     }
   }
@@ -148,7 +149,7 @@ export async function runSessionRecordingDataMigration(): Promise<SessionRecordi
   } catch (error) {
     databaseLogger.warn("Session recording data migration failed", {
       operation: "session_recording_data_migration",
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
     return result;
   }

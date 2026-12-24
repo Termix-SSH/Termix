@@ -37,7 +37,7 @@ interface GlyphMask {
 }
 
 /**
- * Rasterizes DejaVu Sans Mono glyphs with anti-aliasing, the way guacd's
+ * Rasterizes DejaVu Sans Mono glyphs with anti-aliasing, the way Guacamole's
  * terminal looks, and caches each one.
  */
 export class GlyphCache {
@@ -45,7 +45,7 @@ export class GlyphCache {
   private readonly cache = new Map<string, GlyphMask>();
   private readonly fontSize: number;
 
-  /** `points` at 96 DPI, like guacd's font-size. */
+  /** `points` at 96 DPI, like Guacamole's font-size. */
   constructor(points: number) {
     const { regular } = loadFonts();
     this.fontSize = Math.max(6, (points * 96) / 72);

@@ -446,13 +446,13 @@ export function registerRoutes(
   router.get(
     "/directory",
     handle("list the users", async (req, res) => {
-      const users = await createCurrentUserRepository().listAll();
-      const may = await Promise.all(
-        users.map((user) => ctx.permissions.has(user.id, "use")),
-      );
+      const [users, may] = await Promise.all([
+        createCurrentUserRepository().listAll(),
+        ctx.permissions.usersWith("use"),
+      ]);
       res.json({
         users: users
-          .filter((user, i) => may[i] && user.id !== userIdOf(req))
+          .filter((user) => may.has(user.id) && user.id !== userIdOf(req))
           .map(({ id, username }) => ({ id, username }))
           .sort((a, b) => a.username.localeCompare(b.username)),
       });

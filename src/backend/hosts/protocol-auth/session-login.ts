@@ -1,6 +1,6 @@
 /**
  * The plaintext login for a remote desktop session: a program core does not
- * run (guacd, the display gateway) needs it. The logins live with the host,
+ * run (the remote desktop engine) needs it. The logins live with the host,
  * and core's sharing model decides which one a shared recipient may use.
  */
 
@@ -8,12 +8,13 @@ import type { PluginCredentials } from "../../plugins/sdk/backend.js";
 import type { AuditCall } from "../../plugins/audit-calls.js";
 import { actingUser } from "../../plugins/actor.js";
 import { findHostProtocol } from "./registry.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 type SessionLogin = Awaited<
   ReturnType<PluginCredentials["resolveHostProtocol"]>
 >;
 
-export function parseJumpHosts(value: unknown): Array<{ hostId: number }> {
+function parseJumpHosts(value: unknown): Array<{ hostId: number }> {
   let parsed: unknown = value;
   if (typeof value === "string") {
     try {
@@ -65,7 +66,7 @@ export async function resolveSessionLogin(
       origin: owner.id,
     });
   } catch (error) {
-    await record(error instanceof Error ? error.message : String(error));
+    await record(getErrorMessage(error));
     throw error;
   }
 
@@ -150,7 +151,7 @@ export async function resolveCredentialLogin(
   } catch (error) {
     await owner.audit("credentials_read", details, {
       success: false,
-      errorMessage: error instanceof Error ? error.message : String(error),
+      errorMessage: getErrorMessage(error),
     });
     throw error;
   }

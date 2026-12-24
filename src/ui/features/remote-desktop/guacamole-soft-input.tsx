@@ -56,7 +56,7 @@ export function SoftKeyboardInput({
     };
     input.addEventListener("beforeinput", onBeforeInput);
     return () => input.removeEventListener("beforeinput", onBeforeInput);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- listens once, send only reads the client ref
   }, []);
 
   // A held soft-keyboard key never gets its keyup once focus leaves, so

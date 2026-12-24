@@ -28,6 +28,7 @@ export function FileViewerShortcuts({ onClose }: { onClose: () => void }) {
         [t("fileManager.autoComplete"), "Ctrl+Space"],
         [t("fileManager.moveLineUp"), "Alt+↑"],
         [t("fileManager.moveLineDown"), "Alt+↓"],
+        [t("fileManager.leaveEditor"), "Esc, Tab"],
       ],
     },
   ];

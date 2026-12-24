@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { customFieldValue } from "@/types/custom-fields";
 import { cachedHostStats } from "./host-stats";
 import type { Host } from "@/types/ui-types";
@@ -9,7 +10,7 @@ export const address = (host: Host) =>
   (host.port && host.port !== 22 ? ":" + host.port : "");
 export const tags = (host: Host) => host.tags?.join(", ") ?? "";
 export const lastSeen = (host: Host) =>
-  host.lastAccess ? new Date(host.lastAccess).toLocaleString() : "-";
+  host.lastAccess ? formatDateTime(host.lastAccess) : "-";
 export function filterHosts(hosts: Host[], query: string) {
   const term = query.trim().toLowerCase();
   return term

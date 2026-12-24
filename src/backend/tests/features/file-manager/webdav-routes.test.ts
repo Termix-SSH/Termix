@@ -86,9 +86,12 @@ function fakeDav(base: string) {
             res.writeHead(404).end();
             return;
           }
-          const range = /bytes=(\d+)-/.exec(String(req.headers.range ?? ""));
-          if (range) {
-            res.writeHead(206).end(data.subarray(Number(range[1])));
+          const range = /bytes=(\d+)-(\d*)/.exec(
+            String(req.headers.range ?? ""),
+          );
+          if (range && !path.endsWith(".norange")) {
+            const end = range[2] ? Number(range[2]) + 1 : data.length;
+            res.writeHead(206).end(data.subarray(Number(range[1]), end));
           } else res.writeHead(200).end(data);
           return;
         }
@@ -349,6 +352,30 @@ describe("webdav routes", () => {
     expect(response.status).toBe(206);
     expect(response.headers.get("content-range")).toBe("bytes 6-9/10");
     expect(await response.text()).toBe("6789");
+  });
+
+  it("reads a part of a file, also from a server without ranges", async () => {
+    dav.files.set("/part.bin", Buffer.from("0123456789"));
+    dav.files.set("/part.norange", Buffer.from("0123456789"));
+    await call("POST", "/connect", { sessionId: "w3", hostId: 7 });
+    for (const path of ["/part.bin", "/part.norange"]) {
+      const res = await call(
+        "GET",
+        `/readRange?sessionId=w3&path=${path}&offset=4&length=3`,
+      );
+      expect(res.body).toEqual({
+        size: 10,
+        offset: 4,
+        data: Buffer.from("456").toString("base64"),
+      });
+    }
+    const past = await call(
+      "GET",
+      "/readRange?sessionId=w3&path=/part.bin&offset=40&length=3",
+    );
+    expect(past.body).toMatchObject({ size: 10, data: "" });
+    const bad = await call("GET", "/readRange?sessionId=w3&path=/part.bin");
+    expect(bad.status).toBe(400);
   });
 
   it("keeps sessions to their owner", async () => {

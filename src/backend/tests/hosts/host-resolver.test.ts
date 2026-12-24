@@ -91,7 +91,7 @@ vi.mock("../../rbac/shared-host-secrets-manager.js", () => ({
 }));
 
 vi.mock("../../logging/logger.js", () => ({
-  logger: {
+  systemLogger: {
     debug: vi.fn(),
     info: vi.fn(),
     warn: vi.fn(),
@@ -222,6 +222,7 @@ describe("resolveHostById", () => {
     expect(host.username).toBe("host-user");
     expect(host.password).toBe("shared-pass");
     expect(host.authType).toBe("password");
+    expect(host.loginLent).toBe(true);
   });
 
   it("denies shared secret-backed auth when the opted-in snapshot is missing and cannot be healed", async () => {
@@ -403,6 +404,7 @@ describe("resolveHostById", () => {
     >;
     expect(host.username).toBe("shared-cred-user");
     expect(host.password).toBe("shared-cred-pass");
+    expect(host.loginLent).toBe(false);
   });
 
   it("uses the host's credential when it is also shared with the recipient", async () => {

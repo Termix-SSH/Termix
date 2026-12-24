@@ -28,10 +28,7 @@ vi.mock("../../../database/repositories/factory.js", () => ({
   createCurrentSmartFolderRepository: () => ({
     listByUserId: async (userId: string) =>
       state.folders.filter((folder) => folder.userId === userId),
-    create: async (
-      userId: string,
-      values: { name: string; rules: string },
-    ) => {
+    create: async (userId: string, values: { name: string; rules: string }) => {
       const row = {
         id: state.folders.length + 1,
         userId,
@@ -112,11 +109,7 @@ describe("smart folder routes", () => {
       .send({ used: true, os: "Debian GNU/Linux" })
       .expect(200);
     expect(state.records).toEqual([
-      [
-        "me",
-        4,
-        { lastUsedAt: expect.any(String), os: "Debian GNU/Linux" },
-      ],
+      ["me", 4, { lastUsedAt: expect.any(String), os: "Debian GNU/Linux" }],
     ]);
   });
 

@@ -1,65 +1,16 @@
+import { inlineSign } from "@/i18n/direction";
 import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+import { type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 
+import { useRowLabel } from "@/components/row-label";
 import { cn } from "@/lib/utils";
-import { Spinner, useDelayedBusy } from "@/components/spinner";
+import { Spinner } from "@/components/spinner";
+import { useDelayedBusy } from "@/components/use-delayed-busy";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 import { PlusIcon } from "@/components/icons";
 import { useTranslation } from "react-i18next";
-
-/**
- * Normal: a label with a line around it, on the hover color. Primary: the
- * one main button on a screen. Danger: red text until hovered. Ghost: no
- * box, for icon buttons in rows and tool rows. Link: looks like a link.
- * The older names map onto these so old screens keep working.
- */
-const buttonVariants = cva(
-  "relative inline-flex shrink-0 select-none items-center justify-center gap-1 whitespace-nowrap rounded-control text-normal font-normal outline-none disabled:pointer-events-none disabled:text-fg-dim aria-invalid:border-error [&_svg]:pointer-events-none [&_svg]:size-icon [&_svg]:shrink-0",
-  {
-    variants: {
-      variant: {
-        normal:
-          "line-box bg-hover text-fg hover:bg-primary hover:text-primary-fg aria-expanded:bg-primary aria-expanded:text-primary-fg aria-pressed:bg-selected aria-pressed:text-selected-fg aria-checked:bg-selected aria-checked:text-selected-fg",
-        primary:
-          "line-box bg-primary font-strong text-primary-fg disabled:text-primary-fg disabled:opacity-60 hover:bg-selected hover:text-selected-fg aria-expanded:bg-selected aria-expanded:text-selected-fg",
-        danger:
-          "line-box bg-content text-error hover:border-error hover:bg-error hover:text-content",
-        ghost:
-          "text-fg-dim hover:bg-hover hover:text-fg aria-expanded:bg-hover aria-expanded:text-fg aria-pressed:bg-selected aria-pressed:text-selected-fg",
-        link: "text-link hover:underline",
-        // Older names.
-        default:
-          "line-box bg-primary font-strong text-primary-fg disabled:text-primary-fg disabled:opacity-60 hover:bg-selected hover:text-selected-fg aria-expanded:bg-selected aria-expanded:text-selected-fg",
-        outline:
-          "line-box bg-hover text-fg hover:bg-primary hover:text-primary-fg aria-expanded:bg-primary aria-expanded:text-primary-fg",
-        secondary:
-          "line-box bg-hover text-fg hover:bg-primary hover:text-primary-fg aria-expanded:bg-primary aria-expanded:text-primary-fg",
-        destructive:
-          "line-box bg-content text-error hover:border-error hover:bg-error hover:text-content",
-      },
-      size: {
-        normal: "h-control px-3 pointer-coarse:min-h-touch",
-        icon: "size-control pointer-coarse:size-touch",
-        // Older names; one control height now.
-        default: "h-control px-3 pointer-coarse:min-h-touch",
-        xs: "h-control px-2 pointer-coarse:min-h-touch",
-        sm: "h-control px-2 pointer-coarse:min-h-touch",
-        lg: "h-control px-3 pointer-coarse:min-h-touch",
-        large: "h-control px-3 pointer-coarse:min-h-touch",
-        "icon-xs": "size-control pointer-coarse:size-touch",
-        "icon-sm": "size-control pointer-coarse:size-touch",
-        "icon-lg": "size-control pointer-coarse:size-touch",
-      },
-    },
-    // After the size, whose height and padding a link does not have.
-    compoundVariants: [{ variant: "link", class: "h-auto px-0" }],
-    defaultVariants: {
-      variant: "normal",
-      size: "normal",
-    },
-  },
-);
+import { buttonVariants } from "@/components/button-variants";
 
 type ButtonProps = React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
@@ -206,6 +157,7 @@ function ButtonGroup<T extends string>(
         disabled?: boolean;
         className?: string;
         tabs?: boolean;
+        "aria-describedby"?: string;
         children?: never;
       }
     | {
@@ -215,14 +167,16 @@ function ButtonGroup<T extends string>(
         items?: never;
       },
 ) {
+  const rowLabel = useRowLabel({ "aria-label": props.label });
   if (!props.items) {
     return (
       <div
         role="group"
         aria-label={props.label}
+        aria-labelledby={rowLabel}
         data-slot="button-group"
         className={cn(
-          "inline-flex w-fit max-w-full shrink-0 items-stretch overflow-x-auto scrollbar-none [&>*]:rounded-none [&>*:first-child]:rounded-l-control [&>*:last-child]:rounded-r-control [&>*:not(:first-child)]:border-l-0",
+          "inline-flex w-fit max-w-full shrink-0 items-stretch overflow-x-auto scrollbar-none [&>*]:rounded-none [&>*:first-child]:rounded-s-control [&>*:last-child]:rounded-e-control [&>*:not(:first-child)]:border-s-0",
           props.className,
         )}
       >
@@ -234,11 +188,15 @@ function ButtonGroup<T extends string>(
     props as ChoiceGroupProps<T>;
   const move = (event: React.KeyboardEvent, index: number) => {
     const step =
-      event.key === "ArrowRight" || event.key === "ArrowDown"
+      event.key === "ArrowDown"
         ? 1
-        : event.key === "ArrowLeft" || event.key === "ArrowUp"
+        : event.key === "ArrowUp"
           ? -1
-          : 0;
+          : event.key === "ArrowRight"
+            ? inlineSign()
+            : event.key === "ArrowLeft"
+              ? -inlineSign()
+              : 0;
     if (!step) return;
     event.preventDefault();
     for (let i = 1; i <= items.length; i++) {
@@ -258,6 +216,8 @@ function ButtonGroup<T extends string>(
     <div
       role={tabs ? "tablist" : "radiogroup"}
       aria-label={label}
+      aria-labelledby={rowLabel}
+      aria-describedby={props["aria-describedby"]}
       data-slot="button-group"
       className={cn(
         "inline-flex h-control w-fit max-w-full shrink-0 items-stretch overflow-x-auto scrollbar-none rounded-control line-box bg-hover pointer-coarse:min-h-touch",
@@ -285,7 +245,7 @@ function ButtonGroup<T extends string>(
             className={cn(
               "inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap text-normal outline-none focus-visible:bg-hover focus-visible:text-fg disabled:text-fg-dim [&_svg]:size-icon [&_svg]:shrink-0",
               item.iconOnly ? "aspect-square" : "px-3",
-              index > 0 && "line-l",
+              index > 0 && "line-s",
               active
                 ? "bg-selected text-selected-fg"
                 : "text-fg-dim hover:bg-primary hover:text-primary-fg",
@@ -310,5 +270,4 @@ function ButtonGroup<T extends string>(
   );
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
-export { AddButton, Button, ButtonGroup, IconButton, buttonVariants };
+export { AddButton, Button, ButtonGroup, IconButton };

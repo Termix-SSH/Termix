@@ -4,6 +4,10 @@ import {
   type SshKeyKind,
 } from "../../plugins/sdk/ssh-keys.js";
 import type { PluginFetch } from "../../plugins/sdk/backend.js";
+import { readTextLimited } from "../../utils/read-limited.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+
+const MAX_ANSWER_BYTES = 5 * 1024 * 1024;
 
 /**
  * The Vault HTTP API for SSH signing, which OpenBao speaks too: an OIDC login
@@ -56,16 +60,19 @@ export interface EphemeralKeyPair {
   publicKey: string;
 }
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-type VaultJson = any;
-/* eslint-enable @typescript-eslint/no-explicit-any */
+/** The parts of a Vault or OpenBao answer that are read here. */
+interface VaultJson {
+  errors?: unknown;
+  data?: { auth_url?: string; signed_key?: string };
+  auth?: { client_token?: string };
+}
 
 export function normalizeAddr(addr: string): string {
-  return addr.trim().replace(/\/+$/, "");
+  return addr.trim().replace(/(?<!\/)\/+$/, "");
 }
 
 function trimMount(mount: string | null | undefined, fallback: string): string {
-  return (mount?.trim() || fallback).replace(/^\/+|\/+$/g, "");
+  return (mount?.trim() || fallback).replace(/^\/+|(?<!\/)\/+$/g, "");
 }
 
 function vaultHeaders(profile: VaultProfileConfig): Record<string, string> {
@@ -98,7 +105,7 @@ async function vaultRequest(
   method: "GET" | "POST",
   headers: Record<string, string>,
   body?: Record<string, unknown>,
-): Promise<VaultJson> {
+): Promise<VaultJson | undefined> {
   const label = providerLabel(profile.provider);
   let response: Response;
   try {
@@ -113,14 +120,12 @@ async function vaultRequest(
     });
   } catch (e) {
     throw new Error(
-      `Failed to reach ${label} at ${url.split("?")[0]}: ${
-        e instanceof Error ? e.message : String(e)
-      }`,
+      `Failed to reach ${label} at ${url.split("?")[0]}: ${getErrorMessage(e)}`,
     );
   }
 
-  const text = await response.text();
-  let json: VaultJson;
+  const text = await readTextLimited(response, MAX_ANSWER_BYTES);
+  let json: VaultJson | undefined;
   if (text) {
     try {
       json = JSON.parse(text);

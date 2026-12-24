@@ -1,3 +1,4 @@
+import { formatTime } from "@/lib/format";
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BarButton } from "@/components/frame-kit";
@@ -19,7 +20,7 @@ import {
   XIcon,
 } from "@/components/icons";
 import { tabIcon } from "../tabUtils";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import {
   SLOW_DELAY_MS,
   useConnections,
@@ -27,14 +28,14 @@ import {
   useLiveBackground,
   useReopenBackground,
 } from "./use-connections";
-import { useServerStatus } from "@/lib/ServerStatusContext";
+import { useServerStatus } from "@/lib/server-status";
 import { copyToClipboard } from "@/lib/clipboard";
 import { ComponentSlot } from "../ActionSlot";
 import { useLayout } from "../layout/use-layout";
 import { useSyncTone } from "@/features/sync/sync/use-sync-status";
 import { JobsButton } from "@/jobs/JobsButton";
 import { frontTab } from "./open-page";
-import { setToolStatusOutlet } from "./ToolStatus";
+import { setToolStatusOutlet } from "@/shell/frame/tool-status-outlet";
 import { subscribeTunnelStatuses } from "@/features/tunnels/api";
 import { getVersionInfo, releaseUrlFrom } from "@/api/system-status-api";
 import { withPluginContext } from "@/plugin-host/scope";
@@ -154,6 +155,7 @@ export function BottomBar({ phone }: { phone: boolean }) {
     (node: HTMLSpanElement | null) => {
       if (active) setToolStatusOutlet(active.id, node);
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new ref only for another tab
     [active?.id],
   );
   const handle = active ? tabs.handleFor(active.id) : undefined;
@@ -225,7 +227,7 @@ export function BottomBar({ phone }: { phone: boolean }) {
                   ? [
                       {
                         label: t("frame.since"),
-                        value: new Date(since).toLocaleTimeString(),
+                        value: formatTime(since, { seconds: true }),
                       },
                     ]
                   : []),
@@ -275,7 +277,7 @@ export function BottomBar({ phone }: { phone: boolean }) {
         </span>
       )}
       <span ref={outlet} className="flex min-w-0 items-center gap-2 truncate" />
-      <div className="ml-auto flex h-full items-center gap-1">
+      <div className="ms-auto flex h-full items-center gap-1">
         <JobsButton />
         <RunningTunnels />
         {connectedTabs.length + background.length > 0 && (
@@ -318,10 +320,7 @@ export function BottomBar({ phone }: { phone: boolean }) {
                   end={
                     startedAt ? (
                       <span className="shrink-0 px-2 text-small text-fg-dim">
-                        {new Date(startedAt).toLocaleTimeString([], {
-                          hour: "numeric",
-                          minute: "2-digit",
-                        })}
+                        {formatTime(startedAt)}
                       </span>
                     ) : undefined
                   }

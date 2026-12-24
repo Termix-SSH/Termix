@@ -40,7 +40,8 @@ vi.mock("react-i18next", async (original) => ({
   useTranslation: () => ({ t }),
 }));
 
-import { certState, Tls } from "@/settings/server/Tls";
+import { Tls } from "@/settings/server/Tls";
+import { certState } from "@/settings/server/cert-state";
 import { PluginSettingsValidationError } from "@/api/plugins-api";
 import type { CertificateStatus } from "@/api/acme-ssl-api";
 
@@ -100,6 +101,14 @@ describe("certState", () => {
     expect(state(1, 6)).toBe("expiring");
     expect(state(-1)).toBe("expired");
   });
+  it("lets one that renews by itself get closer", () => {
+    const state = (left: number, life?: number) =>
+      certState({ ...none.tls, certificate: certificate(left, life) }, true);
+    expect(state(20)).toBe("valid");
+    expect(state(6)).toBe("expiring");
+    expect(state(1.5, 6)).toBe("valid");
+    expect(state(0.5, 6)).toBe("expiring");
+  });
 });
 
 describe("getting a certificate", () => {
@@ -152,8 +161,34 @@ describe("getting a certificate", () => {
     render(<Tls />);
     await type("domain", "10.0.0.1");
     fireEvent.click(button("get"));
-    expect(await screen.findByText("invalid.domain")).toBeTruthy();
+    expect(await screen.findByText("invalid.privateAddress")).toBeTruthy();
     expect(m.request).not.toHaveBeenCalled();
+    await type("domain", "a b.com");
+    fireEvent.click(button("get"));
+    expect(await screen.findByText("invalid.domain")).toBeTruthy();
+  });
+
+  it("takes an IP address, proven on port 80", async () => {
+    m.load.mockResolvedValue({
+      domain: "termix.example.com",
+      challengeType: "dns-cloudflare",
+    });
+    render(<Tls />);
+    await screen.findByLabelText("token");
+    for (const address of ["8.8.8.8", "2a00:1450::1", "[2a00:1450::1]:8443"]) {
+      await type("domain", address);
+      expect(screen.queryByLabelText("token"), address).toBeNull();
+      expect(screen.getByText("checkHint.address")).toBeTruthy();
+    }
+    fireEvent.click(button("get"));
+    await waitFor(() =>
+      expect(m.save).toHaveBeenCalledWith(
+        "acme-ssl",
+        expect.objectContaining({ challengeType: "http-01" }),
+      ),
+    );
+    await type("domain", "a1:b.example.com");
+    expect(screen.getByLabelText("token")).toBeTruthy();
   });
 
   it("says when it has to wait", async () => {
@@ -207,6 +242,12 @@ describe("a certificate that renews", () => {
     );
   });
 
+  it("that is due says so", async () => {
+    m.status.mockResolvedValue({ ...renewing, renewsAt: at(-0.01) });
+    render(<Tls />);
+    expect(await screen.findByText("renewsNow")).toBeTruthy();
+  });
+
   it("shows why it failed, in plain words and theirs", async () => {
     m.load.mockResolvedValue({ domain: "termix.example.com" });
     m.status.mockResolvedValue({
@@ -219,7 +260,7 @@ describe("a certificate that renews", () => {
       await screen.findByText("failure.unreachable termix.example.com"),
     ).toBeTruthy();
     expect(screen.getByText("Timeout")).toBeTruthy();
-    expect(screen.queryByText(/^renews /)).toBeNull();
+    expect(screen.queryByText(/^renews/)).toBeNull();
   });
 
   it("asks for another way when it used the DNS plugin", async () => {

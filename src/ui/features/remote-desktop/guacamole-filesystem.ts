@@ -35,7 +35,7 @@ function basename(path: string): string {
   return path.slice(path.lastIndexOf("/") + 1) || path;
 }
 
-// guacd returns absolute paths as keys, but a malformed or relative key would
+// The server returns absolute paths as keys, but a malformed or relative key would
 // otherwise produce a broken path on the next descent.
 function parseDirectoryIndex(json: string, path: string): RemoteFileEntry[] {
   const index = JSON.parse(json) as Record<string, string>;
@@ -105,7 +105,7 @@ export async function listDirectory(
       clearTimeout(timeout);
       resolve(text);
     };
-    // guacd sends nothing until the stream is acknowledged.
+    // The server sends nothing until the stream is acknowledged.
     stream.sendAck("OK", Guacamole.Status.Code.SUCCESS);
   });
 
@@ -149,7 +149,7 @@ export function uploadFile(
 
 /**
  * Uploads through Guacamole's connection-level file stream. RDP exposes this
- * path even when guacd does not advertise a browsable filesystem object, so
+ * path even when the server does not advertise a browsable filesystem object, so
  * display drops must not depend on `Client.onfilesystem` having fired.
  */
 export function uploadFileToClient(
@@ -212,7 +212,7 @@ export function saveBlobAs(blob: Blob, filename: string): void {
 }
 
 /**
- * Turns an upload failure into something a user can act on. guacd answers a
+ * Turns an upload failure into something a user can act on. The server answers a
  * refused stream with an ack like "FAIL (CANNOT OPEN)" - accurate, but it
  * means "the drive folder isn't writable", which is what people need to hear.
  */

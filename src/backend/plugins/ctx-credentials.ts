@@ -1,8 +1,8 @@
 /**
  * ctx.credentials: plaintext protocol credentials for a host, for a plugin
- * that hands them to a program core does not run (remote desktop gives them
- * to guacd). Needs credentials:read, the one critical capability, and every
- * call is audited whether it succeeds or not.
+ * that hands them to a program core does not run. Needs credentials:read, the
+ * one critical capability, and every call is audited whether it succeeds or
+ * not.
  *
  * The logins themselves stay in core, next to the host, because core's
  * sharing model (per-recipient secret snapshots, personal overrides) decides
@@ -25,6 +25,7 @@ import type {
   PluginSshKeyCredential,
 } from "@termix-ssh/plugin-sdk/backend";
 import ssh2 from "ssh2";
+import { keyCostError } from "../hosts/key-cost.js";
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
 import { assertCapability, capabilityRefused } from "./permissions.js";
 import { actingUser } from "./actor.js";
@@ -35,6 +36,7 @@ import {
   resolveCredentialLogin,
   resolveSessionLogin,
 } from "../hosts/protocol-auth/session-login.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 interface Deps {
   manifest: PluginManifest;
@@ -58,7 +60,7 @@ function derivePublicKey(
   privateKey: string | null | undefined,
   passphrase: string | null | undefined,
 ): string | null {
-  if (!privateKey) return null;
+  if (!privateKey || keyCostError(privateKey)) return null;
   try {
     const parsed = ssh2.utils.parseKey(privateKey, passphrase || undefined);
     const key = Array.isArray(parsed) ? parsed[0] : parsed;
@@ -70,7 +72,7 @@ function derivePublicKey(
 }
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+  return getErrorMessage(error);
 }
 
 /**
@@ -377,8 +379,7 @@ export function createPluginCredentials({
           } catch (error) {
             await audit("secret_resolve", details, {
               success: false,
-              errorMessage:
-                error instanceof Error ? error.message : String(error),
+              errorMessage: getErrorMessage(error),
             });
             throw error;
           }

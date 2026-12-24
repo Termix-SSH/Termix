@@ -53,12 +53,22 @@ const electronAPI = {
     webFrame.setZoomFactor(Math.min(2, Math.max(0.5, value)));
   },
   getPlatform: () => ipcRenderer.invoke("get-platform"),
+  isScreenReaderActive: () => ipcRenderer.invoke("screen-reader-active"),
 
   // termix:// links and --host shortcuts. The callback gets every new one,
   // and the returned promise the ones that came before it listened.
   onDeepLink: (callback) => {
     listen("deep-link", callback);
     return ipcRenderer.invoke("deep-link:take");
+  },
+
+  // Notifications, start at login, the jump list or Dock menu and the global
+  // shortcut.
+  system: {
+    get: () => ipcRenderer.invoke("system-features:get"),
+    set: (changes) => ipcRenderer.invoke("system-features:set", changes),
+    setHosts: (hosts) => ipcRenderer.send("system-features:hosts", hosts),
+    setTexts: (texts) => ipcRenderer.send("system-features:texts", texts),
   },
 
   // Whether the app-drawn title bar shows in this window, and when it changes
@@ -86,6 +96,17 @@ const electronAPI = {
         setMode: (mode) => ipcRenderer.invoke("desktop-update-set-mode", mode),
         onState: (callback) => listen("desktop-update-state", callback),
       },
+
+  // The app lock: its settings, and locking by hand. Nothing here opens it.
+  appLock: {
+    get: () => ipcRenderer.invoke("app-lock:get"),
+    lock: () => ipcRenderer.invoke("app-lock:lock"),
+    setPin: (next, current) =>
+      ipcRenderer.invoke("app-lock:set-pin", next, current),
+    turnOff: (pin) => ipcRenderer.invoke("app-lock:turn-off", pin),
+    choose: (choices) => ipcRenderer.invoke("app-lock:choose", choices),
+    setLook: (look) => ipcRenderer.send("app-lock:look", look),
+  },
 
   removeAllListeners: (channel) => {
     ipcRenderer.removeAllListeners(channel);
@@ -150,6 +171,8 @@ contextBridge.exposeInMainWorld("electronAPI", electronAPI);
 /** @type {import("../src/types/desktop-bridge.js").DesktopClipboard} */
 const electronClipboard = {
   writeText: (text) => ipcRenderer.invoke("clipboard-write-text", text),
+  writeSecret: (text, seconds) =>
+    ipcRenderer.invoke("clipboard-write-secret", text, seconds),
   readText: () => ipcRenderer.invoke("clipboard-read-text"),
 };
 contextBridge.exposeInMainWorld("electronClipboard", electronClipboard);

@@ -1,3 +1,4 @@
+import { capLines } from "../../utils/cap-lines.js";
 import { execCommand } from "../../hosts/commands.js";
 import type { Client } from "ssh2";
 import type { CollectedMetrics } from "./collect.js";
@@ -21,33 +22,18 @@ const ROUTEROS_INTERFACES =
 const ROUTEROS_ADDRESSES =
   ':foreach i in=[/ip address find] do={:put ([/ip address get $i interface].";".[/ip address get $i address])}';
 
-/** Hosts found to run RouterOS, so later samples skip the detection. */
-const knownRouterOs = new Set<number>();
-
 /** Whether the host answers like RouterOS. Only asked when uname failed. */
-export async function isRouterOs(
-  client: Client,
-  hostId: number,
-): Promise<boolean> {
-  if (knownRouterOs.has(hostId)) return true;
+export async function isRouterOs(client: Client): Promise<boolean> {
   try {
     const { stdout } = await execCommand(
       client,
       ":put [/system resource get version]",
       10000,
     );
-    if (/^\d+\.\d+/.test(stdout.trim())) {
-      knownRouterOs.add(hostId);
-      return true;
-    }
+    return /^\d+\.\d+/.test(stdout.trim());
   } catch {
-    // not RouterOS
+    return false;
   }
-  return false;
-}
-
-export function isKnownRouterOs(hostId: number): boolean {
-  return knownRouterOs.has(hostId);
 }
 
 /** `:put` of an array: key=value pairs split by ";". */
@@ -144,7 +130,7 @@ function parseRouterOsAddresses(output: string): Map<string, string> {
 
 async function run(client: Client, command: string): Promise<string> {
   try {
-    return (await execCommand(client, command, 15000)).stdout;
+    return capLines((await execCommand(client, command, 15000)).stdout);
   } catch {
     return "";
   }

@@ -176,7 +176,7 @@ export const GuacamoleDisplay = forwardRef<
       clipboard.dispose();
       remoteClipboardRef.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one clipboard for the life of the view
   }, []);
   const displayElementRef = useRef<HTMLElement | null>(null);
   const clientRef = useRef<Guacamole.Client | null>(null);
@@ -253,7 +253,7 @@ export const GuacamoleDisplay = forwardRef<
   const [isReady, setIsReady] = useState(false);
   const [takesClipboardFiles, setTakesClipboardFiles] = useState(false);
   const [hasError, setHasError] = useState(false);
-  // RDP's guacd backend (FreeRDP) can report the Guacamole-level CONNECTED
+  // RDP can report the Guacamole-level CONNECTED
   // state from a single early sync before the actual RDP handshake with the
   // remote host has finished negotiating - a handshake that can then still
   // fail up to ~30s later. Waiting for a couple of real frame syncs before
@@ -681,6 +681,10 @@ export const GuacamoleDisplay = forwardRef<
     );
 
     displayElement.setAttribute("tabindex", "0");
+    // Keys go to the remote computer, so a screen reader has to let them by.
+    displayElement.setAttribute("role", "application");
+    displayElement.setAttribute("aria-label", t("remoteDesktop.screen"));
+    displayElement.dataset.takesKeys = "";
     displayElement.style.outline = "none";
 
     display.onresize = () => {
@@ -944,6 +948,7 @@ export const GuacamoleDisplay = forwardRef<
       isMountedRef.current = false;
       hasInitiatedRef.current = false;
       isConnectingRef.current = false;
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- a request counter, not a node
       connectGenerationRef.current++;
       if (resizeTimeoutRef.current) {
         clearTimeout(resizeTimeoutRef.current);
@@ -1018,6 +1023,8 @@ export const GuacamoleDisplay = forwardRef<
     >
       <div
         ref={displayRef}
+        // The remote screen is not ours to mirror.
+        dir="ltr"
         className="relative flex min-h-full min-w-full items-center justify-center overflow-hidden"
         style={{
           // Without its own pointer to move, a watcher keeps the normal one.

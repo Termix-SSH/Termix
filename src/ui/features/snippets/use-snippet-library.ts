@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePluginApi, useTranslation } from "@/app-api";
 import { toast } from "sonner";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { copyToClipboard } from "@/lib/clipboard";
 import { createSnippetsApi } from "./snippets-api";
 import type { FolderFormValues } from "./SnippetFolderDialog";
@@ -208,7 +208,9 @@ export function useSnippetLibrary(enabled: boolean) {
   }
 
   async function copySnippet(snippet: Snippet) {
-    const ok = await copyToClipboard(snippet.content);
+    const ok = await copyToClipboard(snippet.content, {
+      secret: "check",
+    });
     if (ok) toast.success(t("copySuccess"));
     else toast.error(t("copyFailed"));
   }

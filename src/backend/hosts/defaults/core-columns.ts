@@ -151,7 +151,10 @@ export function writeCoreDefault(
         keyType: null,
       };
     }
-    return { sshOptions: JSON.stringify({ ...current, [key]: normalized }) };
+    const next = { ...current, [key]: normalized };
+    if (key === "agentForwarding" && normalized && !current.agentForwarding)
+      next.agentAsk ??= true;
+    return { sshOptions: JSON.stringify(next) };
   }
 
   switch (key) {

@@ -104,7 +104,6 @@ export interface PendingTOTPSession {
   resolvedPassword?: string;
   sudoPassword?: string;
   scpLegacy?: boolean;
-  totpAttempts: number;
   isBrowserSignIn?: boolean;
 }
 

@@ -18,6 +18,7 @@ import {
   pluginUrl,
   validStatus,
   isSafeHeaderName,
+  boxPluginPage,
 } from "../http-headers.js";
 import { BridgeCore } from "../bridge-core.js";
 
@@ -150,9 +151,11 @@ export async function dispatchHttp(
           if (value === undefined || !isSafeHeaderName(key)) continue;
           res.setHeader(key, value as string);
         }
+        boxPluginPage(res);
         headSent = true;
         return;
       }
+      if (!res.headersSent && !headSent) boxPluginPage(res);
       if (!res.write(chunk as Uint8Array)) {
         port.pause();
         res.once("drain", () => port.resume());

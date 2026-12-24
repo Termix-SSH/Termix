@@ -3,7 +3,7 @@ import type {
   PluginBinarySpec,
   PluginProcessHandle,
 } from "../../plugins/sdk/backend.js";
-import type { FeatureLog } from "../types.js";
+import type { FeatureDatabase, FeatureLog } from "../types.js";
 
 /**
  * What OPKSSH needs from core beyond the feature context. index.ts builds
@@ -24,8 +24,6 @@ export interface OpksshDeps {
   /** Spawns without a shell; nothing secret goes in args. */
   run(file: string, args: string[]): Promise<PluginProcessHandle>;
   ensureBinary(spec: PluginBinarySpec): Promise<string>;
-  persist(options?: { lazy?: boolean }): Promise<void>;
   /** The drizzle handle for the tokens table. */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  client(): any;
+  client(): ReturnType<FeatureDatabase["client"]>;
 }

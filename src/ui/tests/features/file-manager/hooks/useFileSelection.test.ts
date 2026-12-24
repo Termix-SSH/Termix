@@ -66,4 +66,14 @@ describe("useFileSelection", () => {
     act(() => result.current.toggleSelection(f("a")));
     expect(result.current.isSelected(f("a"))).toBe(false);
   });
+
+  it("keeps what is still there when the list is read again", () => {
+    const { result } = renderHook(() => useFileSelection());
+    act(() => result.current.selectAll([f("a"), f("b")]));
+    const again = { ...f("b"), size: 5 };
+    act(() => result.current.keepSelection([again, f("c")]));
+    expect(result.current.selectedFiles).toEqual([again]);
+    act(() => result.current.keepSelection([f("x")]));
+    expect(result.current.selectedFiles).toEqual([]);
+  });
 });

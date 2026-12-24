@@ -3,7 +3,7 @@ import {
   PERMISSION_CATALOG,
   getPermissionCatalog,
   isValidPermission,
-  loadKnownPermissions,
+  rememberPermissions,
   markPluginPermissionsDisabled,
   registerPluginPermissions,
   rememberPermissionGroup,
@@ -156,7 +156,7 @@ describe("known permissions", () => {
   it("accepts a permission loaded from the record with no plugin present", () => {
     expect(isValidPermission("gone.use")).toBe(false);
 
-    loadKnownPermissions(["gone.use"]);
+    rememberPermissions(["gone.use"]);
 
     expect(isValidPermission("gone.use")).toBe(true);
     expect(isValidPermission("gone.*")).toBe(true);
@@ -171,7 +171,7 @@ describe("known permissions", () => {
   });
 
   it("still rejects a permission nobody has ever registered", () => {
-    loadKnownPermissions(["gone.use"]);
+    rememberPermissions(["gone.use"]);
 
     expect(isValidPermission("madeup.use")).toBe(false);
   });

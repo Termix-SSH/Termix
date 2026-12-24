@@ -6,7 +6,7 @@ import type {
 } from "../../database/repositories/saved-schedule-repository.js";
 import { createSavedSchedules } from "../../schedule/saved-schedules.js";
 
-export function fakeSavedSchedules(rows: SavedScheduleRecord[] = []) {
+export function fakeScheduleRepository(rows: SavedScheduleRecord[] = []) {
   let id = rows.length;
   const find = (kind: string, item: string) =>
     rows.find((row) => row.kind === kind && row.item === item);
@@ -41,10 +41,13 @@ export function fakeSavedSchedules(rows: SavedScheduleRecord[] = []) {
     },
     delete: async (kind, item) => drop(find(kind, item)),
   };
+  return repository as SavedScheduleRepository;
+}
+
+export function fakeSavedSchedules(rows: SavedScheduleRecord[] = []) {
+  const repository = fakeScheduleRepository(rows);
   return {
     rows,
-    savedSchedules: createSavedSchedules(
-      () => repository as SavedScheduleRepository,
-    ),
+    savedSchedules: createSavedSchedules(() => repository),
   };
 }

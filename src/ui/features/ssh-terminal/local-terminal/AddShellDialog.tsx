@@ -10,7 +10,8 @@ import {
   DialogTitle,
 } from "@/components/dialog";
 import { TextField } from "@/components/form-fields";
-import { ErrorLine, FormStackContext } from "@/components/form-row";
+import { ErrorLine } from "@/components/form-row";
+import { FormStackContext } from "@/components/form-stack-context";
 import { desktopBridge } from "@/lib/desktop-bridge";
 
 /**

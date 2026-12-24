@@ -7,7 +7,8 @@ const host = (enableKey: string) => ({
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/settings/HostPluginSections", () => ({
+vi.mock("@/settings/use-plugin-host-sections", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   usePluginHostSections: () => [
     { id: "docker", name: "Docker", contributes: host("enableDocker") },
     {
@@ -18,7 +19,7 @@ vi.mock("@/settings/HostPluginSections", () => ({
   ],
 }));
 
-import { useToolSwitches } from "@/hosts/editor/tool-switches";
+import { useToolSwitches } from "@/hosts/editor/use-tool-switches";
 
 it("leaves out features that are no tool to open on a host", () => {
   const { result } = renderHook(() => useToolSwitches());

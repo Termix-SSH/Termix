@@ -36,7 +36,7 @@ interface RemoteLiveSessions {
 }
 
 /**
- * One provider per protocol. A session id is guacd's own connection id,
+ * One provider per protocol. A session id is the engine's connection id,
  * which is what a viewer's join token names.
  */
 export function createLiveSessions(

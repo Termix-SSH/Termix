@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  endsSoon,
+  failedTooLong,
   limitedUntil,
   nextTry,
+  noSooner,
   recentOrders,
   renewalReason,
-  renewAt,
+  twoThirds,
 } from "../../../features/acme-ssl/schedule.js";
 
 const HOUR = 3_600_000;
@@ -23,12 +26,49 @@ const cert = (left: number, life: number, names = ["termix.example.com"]) => ({
 });
 
 describe("when to renew", () => {
-  it("is 30 days before the end, sooner for short certificates", () => {
-    expect(renewAt(cert(60 * DAY, 90 * DAY))).toEqual(new Date(at(30 * DAY)));
-    expect(renewAt(cert(6 * DAY, 6 * DAY))).toEqual(new Date(at(4 * DAY)));
-    expect(renewAt(cert(365 * DAY, 365 * DAY))).toEqual(
-      new Date(at(335 * DAY)),
+  it("is after two thirds of the life, however long", () => {
+    for (const [life, days] of [
+      [90, 60],
+      [45, 30],
+      [6, 4],
+      [360, 240],
+    ]) {
+      expect(twoThirds(cert(life * DAY, life * DAY))).toEqual(
+        new Date(at(days * DAY)),
+      );
+    }
+  });
+
+  it("follows a time from the authority, but once a day at most", () => {
+    const fresh = cert(90 * DAY, 90 * DAY);
+    expect(noSooner(new Date(at(3 * DAY)), fresh)).toEqual(
+      new Date(at(3 * DAY)),
     );
+    expect(noSooner(new Date(at(-DAY)), fresh)).toEqual(new Date(at(DAY)));
+    expect(noSooner(now, cert(6 * DAY, 6 * DAY))).toEqual(
+      new Date(at(0.6 * DAY)),
+    );
+    expect(
+      renewalReason(
+        cert(80 * DAY, 90 * DAY),
+        "termix.example.com",
+        now,
+        new Date(at(-1)),
+      ),
+    ).toBe("expiring");
+  });
+
+  it("knows when the end is near for its length", () => {
+    expect(endsSoon(cert(8 * DAY, 90 * DAY), now)).toBe(false);
+    expect(endsSoon(cert(7 * DAY, 90 * DAY), now)).toBe(true);
+    expect(endsSoon(cert(2 * DAY, 6 * DAY), now)).toBe(false);
+    expect(endsSoon(cert(DAY, 6 * DAY), now)).toBe(true);
+  });
+
+  it("has failed too long after a third of what was left", () => {
+    const since = new Date(at(-10 * DAY));
+    expect(failedTooLong(since, cert(21 * DAY, 90 * DAY), now)).toBe(false);
+    expect(failedTooLong(since, cert(20 * DAY, 90 * DAY), now)).toBe(true);
   });
 
   it("is at once when missing, self-signed or for another name", () => {
@@ -62,6 +102,15 @@ describe("nextTry", () => {
       (failures) => (nextTry(now, failures, null).getTime() - +now) / HOUR,
     );
     expect(hours).toEqual([1, 3, 6, 12, 24, 24]);
+  });
+
+  it("tries more often when little time is left", () => {
+    const wait = (left: number) =>
+      (nextTry(now, 9, null, new Date(at(left))).getTime() - +now) / HOUR;
+    expect(wait(30 * DAY)).toBe(24);
+    expect(wait(2 * DAY)).toBe(12);
+    expect(wait(2 * HOUR)).toBe(1);
+    expect(wait(-DAY)).toBe(24);
   });
 
   it("waits as long as the certificate authority asks", () => {

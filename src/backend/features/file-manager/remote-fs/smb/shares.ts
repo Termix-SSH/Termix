@@ -1,3 +1,4 @@
+import { trimEnd } from "../../trim.js";
 import { badAnswer, pack, Reader, utf16 } from "./wire.js";
 
 /** Share names through the srvsvc pipe, from MS-RPCE and MS-SRVS. */
@@ -86,7 +87,7 @@ export function readShares(answer: Buffer): string[] {
     const chars = read.skip(8).u32();
     const value = read.bytes(chars * 2).toString("utf16le");
     read.align4();
-    return value.replace(/\0+$/, "");
+    return trimEnd(value, "\0");
   };
   const names: string[] = [];
   for (const [namePointer, kind, comment] of rows) {

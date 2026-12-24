@@ -12,8 +12,10 @@ const {
   isOnlyInstance,
   registerLinkScheme,
 } = require("./app-links.cjs");
+const { createAppLock } = require("./app-lock.cjs");
 const { createAppMenu } = require("./app-menu.cjs");
 const appProtocol = require("./app-protocol.cjs");
+const { getUnpackedAppRoot } = require("./backend-paths.cjs");
 const { createAppTray } = require("./app-tray.cjs");
 const { createBackendRequests } = require("./backend-requests.cjs");
 const {
@@ -25,9 +27,11 @@ const desktopSettings = require("./desktop-settings.cjs");
 const { createEmbeddedViews } = require("./embedded-view.cjs");
 const { IPC_ARGS } = require("./ipc-args.cjs");
 const { createIpcGuard } = require("./ipc-guard.cjs");
+const { createSecretClipboard } = require("./secret-clipboard.cjs");
 const { registerIpcHandlers } = require("./ipc-handlers.cjs");
 const { createIsolatedWindows } = require("./isolated-window.cjs");
 const { createKeptWebLogins } = require("./kept-web-logins.cjs");
+const { createLinkSchemes } = require("./link-schemes.cjs");
 const {
   createBackendService,
   findBackendPort,
@@ -49,9 +53,11 @@ const {
 const { createRequestHeaders } = require("./request-headers.cjs");
 const { createSettingsFile } = require("./settings-file.cjs");
 const { createLocalShells } = require("./local-shells.cjs");
+const { LOCK_FILE, startOverIfAsked } = require("./start-over.cjs");
 const { applyStartupSwitches } = require("./startup-switches.cjs");
 const { migrateFileStorage } = require("./storage-migrate.cjs");
 const { createTempFileManager } = require("./temp-files.cjs");
+const { createSystemFeatures } = require("./system-features.cjs");
 const { startAppUpdater } = require("./update-service.cjs");
 
 const { app, BrowserWindow, protocol, safeStorage, session } = electron;
@@ -79,9 +85,13 @@ const state = {
   canOpenWindow: false,
   movingStorage: false,
   backendPort: DEFAULT_PORT,
+  appLock: null,
 };
+const isLocked = () => state.appLock?.isLocked() === true;
 /** @type {import("./types").AppUpdater | null} */
 let updater = null;
+/** @type {import("./types").SystemFeatures | null} */
+let system = null;
 
 applyStartupSwitches({ app, desktopSettings, log });
 // The UI is served from app://termix, not file://.
@@ -125,6 +135,11 @@ const tempFiles = createTempFileManager({
   getTempRoot: () => path.join(app.getPath("temp"), "termix"),
   log,
 });
+const secretClipboard = createSecretClipboard({
+  clipboard: electron.clipboard,
+  ClipboardItem: electron.ClipboardItem,
+  log,
+});
 const loginCookies = createLoginCookies({
   file: userData("electron-auth-cookies.json"),
   safeStorage,
@@ -136,6 +151,11 @@ const handleBackendRequest = createBackendRequests({
   isolatedWindows,
   embeddedViews,
   settingsFile,
+  isLocked,
+  notify: {
+    show: (payload) => system?.notifications.show(payload) === true,
+    clear: (origin) => system?.notifications.clear(origin),
+  },
   log,
 });
 const backend = createBackendService({
@@ -156,12 +176,21 @@ registerCertificateEvents({
   log,
 });
 
-const links = collectLinks(app, state);
-if (!isOnlyInstance(app, state, links)) {
+const linkSchemes = createLinkSchemes({
+  app,
+  desktopSettings,
+  settingsFile: userData("link-handlers.json"),
+  log,
+});
+const links = collectLinks(app, state, linkSchemes);
+if (!isOnlyInstance(app, state, links, linkSchemes)) {
   console.log("Another instance is already running, quitting...");
   app.quit();
   process.exit(0);
 }
+
+// Before anything opens its files, and only in the one running copy.
+startOverIfAsked(userData(), log);
 
 lockDownWebContents(app);
 
@@ -172,7 +201,21 @@ const appTray = createAppTray({
   desktopSettings,
   log,
 });
-const createWindow = createMainWindow({
+const appLock = createAppLock({
+  electron,
+  state,
+  file: userData(LOCK_FILE),
+  dataDir: userData(),
+  appRoot,
+  desktopSettings,
+  links,
+  onTurned: appTray.updateMenu,
+  onLocked: (locked) => system?.onLock(locked),
+  log,
+});
+state.appLock = appLock;
+appLock.watch();
+const openMainWindow = createMainWindow({
   electron,
   state,
   appRoot,
@@ -188,6 +231,17 @@ const createWindow = createMainWindow({
   embeddedViews,
   links,
   onHidden: appTray.showNoticeOnce,
+  log,
+});
+// While locked it opens after the PIN, so no page loads behind the lock.
+const createWindow = () => appLock.whenOpen(openMainWindow);
+system = createSystemFeatures({
+  electron,
+  state,
+  desktopSettings,
+  links,
+  createWindow,
+  icon: path.join(getUnpackedAppRoot(appRoot), "public", "icon.png"),
   log,
 });
 const createMenu = createAppMenu({
@@ -206,6 +260,7 @@ registerIpcHandlers({
     getMainWindow,
     getPopouts: () => state.popouts,
     isAppUrl: (url) => isOwnPageUrl(url, isDev),
+    isLocked,
     args: IPC_ARGS,
     log,
   }),
@@ -217,9 +272,13 @@ registerIpcHandlers({
   loginCookies,
   backend,
   tempFiles,
+  secretClipboard,
   links,
+  linkSchemes,
   appTray,
   localShells,
+  appLock,
+  system,
   getUpdater: () => updater,
   logFile,
   log,
@@ -297,8 +356,23 @@ void app.whenReady().then(async () => {
   }
 
   state.canOpenWindow = true;
-  createWindow();
-  appTray.create();
+  appLock.holdRequests(pageSession);
+  // A start at login that goes to the tray asks for nothing yet.
+  const hidden = system.loginStart.startsHidden(
+    desktopSettings.getDesktopSettings().startInTray,
+    process.argv,
+  );
+  appLock.start({ quiet: hidden });
+  if (hidden) {
+    appTray.create();
+    appLock.whenOpen(() => openMainWindow({ hidden: !appLock.settings().on }), {
+      quiet: true,
+    });
+  } else {
+    createWindow();
+    appTray.create();
+  }
+  system.start();
   updater = startAppUpdater({
     electron,
     state,
@@ -330,7 +404,9 @@ app.on("before-quit", () => {
 });
 
 app.on("will-quit", (event) => {
+  system.quit();
   tempFiles.cleanupAll();
+  void secretClipboard.clear();
   backend.holdQuit(event);
 });
 

@@ -5,9 +5,6 @@
  * covers every other plugin that opens its own SSH connection here (file
  * manager, metrics, tmux monitor, docker and so on). The SSH login still
  * happens on this machine, only the bytes pass through the server.
- *
- * Termix 26.10.6 and later tell transports the host's owner, sync id and
- * origin. Older cores do not, and then nothing is claimed.
  */
 
 import type { Duplex } from "node:stream";
@@ -34,7 +31,7 @@ interface OriginHost {
 }
 
 export function originRelayUrl(serverUrl: string, syncId: string): string {
-  const url = new URL(serverUrl.replace(/\/+$/, "") + RELAY_PATH);
+  const url = new URL(serverUrl.replace(/(?<!\/)\/+$/, "") + RELAY_PATH);
   url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
   url.searchParams.set("syncId", syncId);
   return url.toString();

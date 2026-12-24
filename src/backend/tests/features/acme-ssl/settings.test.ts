@@ -28,6 +28,14 @@ describe("the domain", () => {
     expect(cleanDomain("*.example.com")).toBe("*.example.com");
     expect(cleanDomain("bücher.example")).toBe("xn--bcher-kva.example");
     expect(cleanDomain(5)).toBe("");
+    expect(cleanDomain("http://203.0.113.7:8080/")).toBe("203.0.113.7");
+    for (const typed of [
+      "2A00:1450::0001",
+      "[2a00:1450::1]",
+      "https://[2a00:1450:0:0::1]:8443/login",
+    ]) {
+      expect(cleanDomain(typed)).toBe("2a00:1450::1");
+    }
   });
 
   it("is a name a certificate authority can check", () => {
@@ -86,6 +94,45 @@ describe("checkSettings", () => {
     expect(
       checkSettings({ domain: "termix" }, { ...base, provider: "custom" }),
     ).toEqual({});
+  });
+});
+
+describe("an IP address", () => {
+  const errors = (domain: string, provider = "letsencrypt") =>
+    checkSettings({ domain, provider }, base);
+
+  it("is fine when the authority can reach it", () => {
+    for (const address of ["8.8.8.8", "2a00:1450::1"]) {
+      expect(errors(address), address).toEqual({});
+    }
+  });
+
+  it("is refused by a public authority when private", () => {
+    for (const address of [
+      "192.168.1.5",
+      "127.0.0.1",
+      "100.64.1.1",
+      "fd00::5",
+      "::1",
+      "::ffff:10.0.0.1",
+    ]) {
+      expect(errors(address).domain, address).toMatch(/private/);
+      expect(errors(address, "letsencrypt-staging").domain).toMatch(/private/);
+      expect(errors(address, "custom"), address).toEqual({});
+    }
+  });
+
+  it("is always proven on port 80", async () => {
+    const saved: Record<string, string> = {
+      domain: "8.8.8.8",
+      challengeType: "dns-cloudflare",
+    };
+    const settings = await readSettings({
+      settings: { get: async (key: string) => saved[key] } as never,
+      log: {} as never,
+    });
+    expect(settings.challengeType).toBe("http-01");
+    expect(missingSetting(settings)).toBeNull();
   });
 });
 

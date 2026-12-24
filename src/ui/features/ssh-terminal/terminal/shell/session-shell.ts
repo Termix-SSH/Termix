@@ -47,6 +47,7 @@ export function createSessionShell(
       applyTerminalPadding(term, s.env.config.padding, markGutter(s));
       s.performFit();
     },
+    onCommandStart: (text) => s.tracker.commandStarted(text),
     onCommandEnd: (command) => {
       const tabId = s.props.sessionTabId;
       if (tabId) noteCommandEnd(tabId, command);

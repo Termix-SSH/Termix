@@ -7,10 +7,7 @@ import { insertReturningWhere, updateReturning } from "./returning.js";
 type HostSidebarPreferenceRecord = typeof hostSidebarPreferences.$inferSelect;
 
 export class HostSidebarPreferenceRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async findByUserId(
     userId: string,
@@ -38,7 +35,6 @@ export class HostSidebarPreferenceRepository {
         { userId, data, updatedAt: now },
         eq(hostSidebarPreferences.userId, userId),
       );
-      await this.afterWrite();
       return rows[0];
     }
 
@@ -48,7 +44,6 @@ export class HostSidebarPreferenceRepository {
       { data, updatedAt: now },
       eq(hostSidebarPreferences.userId, userId),
     );
-    await this.afterWrite();
     return rows[0];
   }
 
@@ -57,14 +52,6 @@ export class HostSidebarPreferenceRepository {
       .delete(hostSidebarPreferences)
       .where(eq(hostSidebarPreferences.userId, userId));
 
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
-
     return rowsAffected(result);
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

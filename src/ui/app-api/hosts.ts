@@ -84,7 +84,7 @@ export interface PluginHostRecord {
   localOnly?: boolean;
 }
 
-export interface HostAuthOverrideSummary {
+interface HostAuthOverrideSummary {
   credentialId?: number | string;
   required: boolean;
   ownerAuthShared: boolean;

@@ -403,6 +403,19 @@ describe("ctx.http capability", () => {
   });
 });
 
+describe("a running plugin without routes", () => {
+  it("answers 404, so apps know this server has none", async () => {
+    http.setPluginInstalledCheck((id) => id === "no-routes");
+    const base = await startServer();
+    const ask = async () =>
+      (await fetch(`${base}/plugin-api/no-routes/thing`, { headers: authed }))
+        .status;
+    expect(await ask()).toBe(503);
+    http.setPluginWakeHook(async () => true);
+    expect(await ask()).toBe(404);
+  });
+});
+
 describe("ctx.http while the plugin is disabled", () => {
   it("answers 503 rather than 404", async () => {
     const router = http.createPluginRouter({

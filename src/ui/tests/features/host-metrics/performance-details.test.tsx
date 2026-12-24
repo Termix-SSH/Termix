@@ -3,16 +3,16 @@ import { render, screen, cleanup, renderHook } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import featureStringsJson from "@/locales/en.json";
 const en = featureStringsJson.features["host-metrics"];
-import { CardSettingsContext } from "@/features/host-metrics/card-settings";
+import { CardSettingsContext } from "@/features/host-metrics/card-settings-context";
 import {
   CpuPerformance,
   MemoryPerformance,
   DiskPerformance,
   NetworkPerformance,
-  usePerformanceHistory,
-  appendPerformanceHistory,
-  formatPerformanceValue,
 } from "@/features/host-metrics/cards/PerformanceDetails";
+import { formatPerformanceValue } from "@/features/host-metrics/cards/performance-history";
+import { usePerformanceHistory } from "@/features/host-metrics/cards/performance-history";
+import { appendPerformanceHistory } from "@/features/host-metrics/cards/performance-history";
 import {
   sanitizeCardSettings,
   type HostMetricsCardSettings,
@@ -193,7 +193,7 @@ describe("performance presentation", () => {
     );
     expect(screen.queryByText("Fixture CPU")).toBeNull();
     expect(screen.queryByText("Processes")).toBeNull();
-    expect(screen.queryByRole("img")).toBeNull();
+    expect(screen.queryByRole("group")).toBeNull();
   });
   it("memory composition works on slow Windows metrics, does not stack overlapping cached bytes, and is configurable", () => {
     const { rerender } = render(view(<MemoryPerformance metrics={metrics} />));
@@ -211,7 +211,7 @@ describe("performance presentation", () => {
         showHardware: false,
       }),
     );
-    expect(screen.queryByRole("img")).toBeNull();
+    expect(screen.queryByRole("group")).toBeNull();
     expect(screen.queryByText("DDR4")).toBeNull();
     expect(screen.queryByText("Commit limit")).toBeNull();
   });
@@ -276,7 +276,7 @@ describe("performance presentation", () => {
     expect(screen.getByText("1,000 Mbps")).toBeInTheDocument();
     expect(screen.getByTestId("history")).toHaveAttribute("data-height", "108");
     expect(
-      screen.getByRole("img", { name: "eth0: Receive / eth0: Send" }),
+      screen.getByRole("group", { name: "eth0: Receive / eth0: Send" }),
     ).toBeInTheDocument();
     rerender(
       view(<NetworkPerformance metrics={metrics} hostId={1} />, {

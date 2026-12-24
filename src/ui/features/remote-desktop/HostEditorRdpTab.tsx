@@ -4,14 +4,13 @@ import { Input } from "@/components/input";
 import { FormRow } from "@/components/form-row";
 import { PasswordInput } from "@/components/password-input";
 import { Select } from "@/components/select";
-import { GuacdProxyCard } from "./GuacdProxyCard";
 import {
   ConnectionCard,
   RemoteLoginCard,
   RemotePasswordField,
-  useGuacFields,
   type HostEditorTabProps,
 } from "./host-editor-shared";
+import { useGuacFields } from "@/features/remote-desktop/use-guac-fields";
 
 export function HostEditorRdpTab({
   advanced = true,
@@ -19,7 +18,6 @@ export function HostEditorRdpTab({
   form,
   setField,
   setGuacField,
-  hostId,
   credentials,
 }: HostEditorTabProps) {
   const { t } = useTranslation();
@@ -49,7 +47,6 @@ export function HostEditorRdpTab({
               />
             </SettingRow>
           </ConnectionCard>
-          <GuacdProxyCard hostId={hostId} setGuacField={setGuacField} />
           <RemoteLoginCard
             protocol="rdp"
             allowNone
@@ -189,7 +186,9 @@ export function HostEditorRdpTab({
             <FormRow label={t("hosts.guac.gatewayPassword")}>
               <PasswordInput
                 placeholder="••••••••"
-                value={form.guacamoleConfig["gateway-password"] ?? ""}
+                value={
+                  (form.guacamoleConfig["gateway-password"] as string) ?? ""
+                }
                 onChange={(e) =>
                   setGuacField("gateway-password", e.target.value)
                 }

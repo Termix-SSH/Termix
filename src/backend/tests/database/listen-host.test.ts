@@ -27,9 +27,9 @@ describe("backend listeners", () => {
         continue;
       // Audit forwarding listens to new log entries, not to a port.
       if (call.line.includes("forwarder.listen()")) continue;
-      // Remote desktop opens wider only for an external guacd, tunnels bind what the user set.
+      // Tunnels bind what the user set.
       if (/listen-host-ok: \S/.test(call.before)) {
-        expect(call.file).toMatch(/features[\\/](remote-desktop|tunnels)[\\/]/);
+        expect(call.file).toMatch(/features[\\/]tunnels[\\/]/);
         continue;
       }
       expect(call.line, call.file).toMatch(/\.listen\([^,]+,\s*"127\.0\.0\.1"/);

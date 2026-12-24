@@ -330,6 +330,9 @@ describe("rules", () => {
         minSeverity: "critical",
         channelIds: [mine],
         enabled: false,
+        repeatMinutes: 0,
+        repeatCount: 0,
+        escalateChannelId: null,
       },
     ]);
     expect(

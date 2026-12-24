@@ -3,7 +3,7 @@ import { createListeners } from "@/lib/listeners";
 import type { Host } from "@/types/ui-types";
 
 /** What to share: one host, or a folder by its path. */
-export type ShareRequest = { host: Host } | { folder: string };
+type ShareRequest = { host: Host } | { folder: string };
 
 /** The list, a new source of a type, or one saved source. */
 export type SourcesRequest =
@@ -43,3 +43,8 @@ const bulk = createPageRequest<{ hostIds: string[] }>();
 export const requestBulkEdit = bulk.request;
 export const clearBulkEditRequest = bulk.clear;
 export const useBulkEditRequest = bulk.useRequest;
+
+const scan = createPageRequest<true>();
+export const requestScan = () => scan.request(true);
+export const clearScanRequest = scan.clear;
+export const useScanRequest = scan.useRequest;

@@ -18,6 +18,8 @@ import {
   userEventsClient,
 } from "@/lib/user-events";
 import { createAlertsApi } from "./api";
+import { createMaintenanceStore } from "./maintenance-store";
+import { registerMaintenance } from "./muted-host";
 import {
   AlertFeedEditForm,
   AlertFeedLabel,
@@ -39,23 +41,36 @@ const GRID_SIZE = 30;
 const VIEW_ID = "alerts";
 
 export function activate(app: TermixApp): void {
+  const events = hasShellEventStream()
+    ? userEventsClient()
+    : createUserEventsClient({
+        connect: (_topics, init) => app.fetch("/stream", init),
+      });
   const store = createAlertsStore({
-    events: hasShellEventStream()
-      ? userEventsClient()
-      : createUserEventsClient({
-          connect: (_topics, init) => app.fetch("/stream", init),
-        }),
+    events,
     loadUnread: async () =>
       (await app.api.get<{ count: number }>("/unread")).data.count,
   });
   const sections = createSectionRequests();
+  const maintenance = createMaintenanceStore({
+    events,
+    loadMuted: () => createAlertsApi(app.api).mutedHosts(),
+  });
+  let canUse = false;
 
   if (!app.guest) {
     void app.hasPermission("use").then((allowed) => {
-      if (allowed) store.start();
+      canUse = allowed;
+      if (!allowed) return;
+      store.start();
+      maintenance.start();
     });
+    registerMaintenance(app, maintenance, () => canUse);
   }
-  app.onDispose(() => store.stop());
+  app.onDispose(() => {
+    store.stop();
+    maintenance.stop();
+  });
 
   const openTab = () => app.tabs.openSingletonTab(VIEW_ID);
 
@@ -79,7 +94,11 @@ export function activate(app: TermixApp): void {
   function AlertsTab() {
     return (
       <Suspense fallback={null}>
-        <AlertsView store={store} sections={sections} />
+        <AlertsView
+          store={store}
+          sections={sections}
+          maintenance={maintenance}
+        />
       </Suspense>
     );
   }
@@ -153,6 +172,10 @@ export function activate(app: TermixApp): void {
   });
 
   app.registerAction("alerts.open", () => openTab());
+  app.registerAction("alerts.show", (id: unknown) => {
+    sections.requestItem(Number(id));
+    openTab();
+  });
   app.registerAction("alerts.openChannels", () => {
     sections.request("channels");
     openTab();

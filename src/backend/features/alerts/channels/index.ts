@@ -9,6 +9,7 @@ import { slack } from "./slack.js";
 import { teams } from "./teams.js";
 import { telegram } from "./telegram.js";
 import { webhook } from "./webhook.js";
+import { webpush } from "./webpush.js";
 import type { ChannelList } from "./types.js";
 
 /**
@@ -28,4 +29,5 @@ export const CHANNELS: ChannelList = {
   matrix,
   email,
   mobile,
+  webpush,
 };

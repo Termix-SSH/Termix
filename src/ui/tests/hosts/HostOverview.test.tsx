@@ -37,7 +37,8 @@ const m = vi.hoisted(() => ({
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({
     hosts: { list: m.list, reload: m.reload },
     tabs: {
@@ -68,17 +69,24 @@ vi.mock("@/lib/hosts-request-cache", () => ({
 vi.mock("@/hooks/use-permissions", () => ({
   usePermissions: () => ({ has: () => true }),
 }));
-vi.mock("@/hooks/use-action-slot", () => ({ useActionSlot: () => m.tiles }));
+vi.mock("@/hooks/use-action-slot", () => ({
+  useActionSlot: (slot: string) => (slot === "host-page.tiles" ? m.tiles : []),
+}));
 vi.mock("@/components/foreign/ForeignSlot", () => ({
   ForeignSlot: ({ of: Of }: { of: () => React.ReactNode }) => <Of />,
   ForeignInteractive: ({ children }: { children: React.ReactNode }) => children,
-  useForeignOccluder: () => undefined,
 }));
-vi.mock("@/lib/ServerStatusContext", () => ({
-  useHostStatus: () => m.status,
-  useServerStatus: () => ({
-    statuses: new Map([[1, { status: "online", reason: m.reason }]]),
+vi.mock(
+  "@/components/foreign/use-foreign-occluder",
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    useForeignOccluder: () => undefined,
   }),
+);
+vi.mock("@/lib/server-status", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useHostStatus: () => m.status,
+  useHostKeyChanged: () => m.reason === "host_key_changed",
 }));
 vi.mock("@/sidebar/host-contributions", () => ({
   useHostActions: () => m.tools,
@@ -92,6 +100,9 @@ vi.mock("@/components/surface/surface-scope", () => ({
       {footer}
     </div>
   ),
+}));
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => m.confirm,
 }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => false }));

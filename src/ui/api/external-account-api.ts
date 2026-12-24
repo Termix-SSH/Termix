@@ -1,8 +1,5 @@
 import { authApi, handleApiError } from "@/main-axios";
 
-// EXTERNAL ACCOUNT LINKING
-// ============================================================================
-
 export async function linkExternalToPasswordAccount(
   externalUserId: string,
   targetUsername: string,

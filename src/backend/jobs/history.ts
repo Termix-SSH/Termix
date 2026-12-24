@@ -8,8 +8,9 @@ import { createCurrentOperationRepository } from "../database/repositories/facto
 import type { OperationRunRecord } from "../database/repositories/operation-repository.js";
 import { systemLogger } from "../logging/logger.js";
 import type { JobState, JobText } from "./types.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
-export const JOB_ORIGIN = JSON.stringify({ kind: "job" });
+const JOB_ORIGIN = JSON.stringify({ kind: "job" });
 
 const RUN_STATUS: Record<"done" | "failed" | "stopped", string> = {
   done: "success",
@@ -20,7 +21,7 @@ const RUN_STATUS: Record<"done" | "failed" | "stopped", string> = {
 function warn(operation: string, error: unknown): void {
   systemLogger.warn("Job history write failed", {
     operation,
-    error: error instanceof Error ? error.message : String(error),
+    error: getErrorMessage(error),
   });
 }
 

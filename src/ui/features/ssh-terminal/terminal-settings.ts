@@ -123,6 +123,6 @@ export function useTerminalSettings(
   return useMemo(() => {
     const user = client?.user ?? DEFAULT_USER_SETTINGS;
     return { config: resolveForHost(host), user };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- ownKey covers the host
   }, [ownKey, client]);
 }

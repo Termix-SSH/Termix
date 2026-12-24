@@ -42,7 +42,6 @@ const state = vi.hoisted(() => ({
 vi.mock("../../database/db/index.js", () => ({
   db: {},
   getDb: () => ({}),
-  saveMemoryDatabaseToFile: vi.fn(),
 }));
 
 vi.mock("../../database/repositories/factory.js", () => ({
@@ -76,11 +75,10 @@ vi.mock("../../database/repositories/factory.js", () => ({
         return state.sessions;
       },
       hashStoredTokens: async () => undefined,
-      listExpired: async () => {
+      deleteExpired: async () => {
         guard();
-        return [{ id: "old" }];
+        return 1;
       },
-      deleteExpired: async () => undefined,
       touch: async () => true,
       create: async (row: unknown) => row,
     };
@@ -124,7 +122,6 @@ vi.mock("../../crypto/user-keys.js", () => ({
 }));
 
 vi.mock("../../crypto/migration/dek-migration.js", () => ({
-  adoptRecoveredDEK: vi.fn(async () => {}),
   migratePasswordUserAtLogin: vi.fn(async () => true),
 }));
 

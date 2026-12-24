@@ -1,9 +1,10 @@
+import { formatDateTime, formatNumber } from "@/lib/format";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/button";
 import { useTranslation } from "@/app-api";
 import { DraggableWindow } from "./DraggableWindow.tsx";
 import { ChecksumSection } from "./ChecksumSection.tsx";
-import { useWindowManager } from "./WindowManager.tsx";
+import { useWindowManager } from "@/features/file-manager/components/window-context.ts";
 import {
   getDirectorySizes,
   getFileProperties,
@@ -23,7 +24,7 @@ interface PropertiesWindowProps {
 }
 
 const when = (seconds?: number) =>
-  seconds ? new Date(seconds * 1000).toLocaleString() : "-";
+  seconds ? formatDateTime(seconds * 1000, { zone: true }) : "-";
 
 export function PropertiesWindow({
   windowId,
@@ -73,8 +74,8 @@ export function PropertiesWindow({
         ? t("fileManager.calculating")
         : folderSize === null
           ? t("fileManager.sizeUnavailable")
-          : `${formatFileSize(folderSize)} (${folderSize.toLocaleString()} B)`
-      : `${formatFileSize(props.size)} (${props.size.toLocaleString()} B)`;
+          : `${formatFileSize(folderSize)} (${formatNumber(folderSize)} B)`
+      : `${formatFileSize(props.size)} (${formatNumber(props.size)} B)`;
 
   const rows: [string, string][] = props
     ? [

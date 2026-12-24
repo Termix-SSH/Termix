@@ -40,8 +40,8 @@ class FieldCrypto {
     ]),
     // The access keys and tokens a host source signs in with.
     host_sources: new Set(["secrets"]),
-    // Channel configs hold ntfy tokens, webhook auth headers and Discord
-    // webhook URLs, which are credentials like any other.
+    // Both logins of a change that is not finished.
+    credential_changes: new Set(["oldSecret", "newSecret"]),
   };
 
   static encryptField(

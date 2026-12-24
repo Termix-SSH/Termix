@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { act, cleanup, render } from "@testing-library/react";
-import { ThemeProvider, useTheme } from "@/components/theme-provider";
+import { ThemeProvider } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
 import { setAccent } from "@/theme/accent";
 import { setUiFont } from "@/theme/ui-font";
 

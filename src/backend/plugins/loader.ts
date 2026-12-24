@@ -69,8 +69,9 @@ import { revocationReason } from "./revocation-state.js";
 import { getPluginRunner } from "./sandbox/runner.js";
 import { waitForRequirements } from "./service-registry.js";
 import { withTimeout } from "../utils/with-timeout.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
-export type PluginState =
+type PluginState =
   | "loaded"
   | "activating"
   | "active"
@@ -147,7 +148,7 @@ function describeSkipped(
     version: null,
     layouts: [],
     themes: [],
-    error: error instanceof Error ? error.message : String(error),
+    error: getErrorMessage(error),
   };
   if (isArtifact) return skipped;
   try {
@@ -261,9 +262,9 @@ export class PluginLoader {
       raw = JSON.parse(await fs.promises.readFile(manifestPath, "utf8"));
     } catch (error) {
       throw new Error(
-        `Could not read plugin manifest at ${manifestPath}: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
+        `Could not read plugin manifest at ${manifestPath}: ${getErrorMessage(
+          error,
+        )}`,
       );
     }
 
@@ -446,7 +447,7 @@ export class PluginLoader {
           );
           pluginLogger.error(
             `Skipping plugin directory ${entry.name} in ${root}`,
-            error instanceof Error ? error : new Error(String(error)),
+            error,
             { operation: "plugin_load" },
           );
         }
@@ -605,7 +606,7 @@ export class PluginLoader {
         .catch((error) =>
           pluginLogger.warn(`Could not remove ${staging}`, {
             operation: "plugin_load",
-            error: error instanceof Error ? error.message : String(error),
+            error: getErrorMessage(error),
           }),
         );
     }
@@ -782,7 +783,7 @@ export class PluginLoader {
         operation: "plugin_activate",
       });
     } catch (error) {
-      plugin.lastError = error instanceof Error ? error.message : String(error);
+      plugin.lastError = getErrorMessage(error);
       plugin.state = "failed";
       plugin.handle = null;
       throw error instanceof Error ? error : new Error(plugin.lastError);
@@ -816,7 +817,7 @@ export class PluginLoader {
       ) {
         const { runPluginDataMoves } =
           await import("../upgrade/plugin-data-moves.js");
-        await runPluginDataMoves();
+        await runPluginDataMoves(plugin.id);
       }
 
       const noop = () => undefined;
@@ -848,7 +849,7 @@ export class PluginLoader {
         operation: "plugin_activate",
       });
     } catch (error) {
-      plugin.lastError = error instanceof Error ? error.message : String(error);
+      plugin.lastError = getErrorMessage(error);
       plugin.state = "failed";
       plugin.sandboxed = false;
       await runner.unregister(plugin.id).catch(() => {});
@@ -882,7 +883,14 @@ export class PluginLoader {
     pluginLogger.error(`Plugin ${pluginId} stopped`, new Error(message), {
       operation: "plugin_runtime",
     });
-    await this.deactivate(pluginId);
+    await this.stopAsFailed(plugin, message);
+  }
+
+  private async stopAsFailed(
+    plugin: LoadedPlugin,
+    message: string,
+  ): Promise<void> {
+    await this.deactivate(plugin.id);
     plugin.state = "failed";
     plugin.lastError = message;
     plugin.errorTimestamps = [];
@@ -926,7 +934,7 @@ export class PluginLoader {
         await this.activate(id);
         activated.push(id);
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
+        const message = getErrorMessage(error);
         failed.set(id, message);
         pluginLogger.error(
           `Failed to activate plugin ${id}`,
@@ -969,7 +977,7 @@ export class PluginLoader {
     const plugin = this.plugins.get(pluginId);
     if (!plugin) return;
 
-    const message = error instanceof Error ? error.message : String(error);
+    const message = getErrorMessage(error);
     plugin.lastError = message;
 
     pluginLogger.error(
@@ -997,11 +1005,7 @@ export class PluginLoader {
       { operation: "plugin_runtime" },
     );
 
-    await this.deactivate(pluginId);
-    plugin.state = "failed";
-    plugin.lastError = message;
-    plugin.errorTimestamps = [];
-    this.options.onFailed?.(plugin);
+    await this.stopAsFailed(plugin, message);
   }
 
   /** Clears the error budget and starts the plugin again. */
@@ -1016,8 +1020,10 @@ export class PluginLoader {
     await this.activate(pluginId);
   }
 
-  /** Stops everything, reverse activation order. */
-  /** perPluginMs keeps one stuck plugin from holding up the rest. */
+  /**
+   * Stops everything, reverse activation order. perPluginMs keeps one stuck
+   * plugin from holding up the rest.
+   */
   async shutdown(options: { perPluginMs?: number } = {}): Promise<void> {
     const perPluginMs = options.perPluginMs ?? SHUTDOWN_PER_PLUGIN_MS;
     for (const id of [...this.activationOrder].reverse()) {
@@ -1030,7 +1036,7 @@ export class PluginLoader {
       } catch (error) {
         pluginLogger.error(
           `Failed to deactivate plugin ${id} during shutdown`,
-          error instanceof Error ? error : new Error(String(error)),
+          error,
           { operation: "plugin_shutdown" },
         );
       }

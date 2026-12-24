@@ -28,6 +28,7 @@ import { consume } from "../plugins/registry.js";
 import { sshLogger } from "../logging/logger.js";
 import { canWriteSettingField } from "../plugins/settings-access.js";
 import { isRecord } from "../utils/values.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 export type HostPluginSettings = Record<string, Record<string, unknown>>;
 
@@ -91,7 +92,7 @@ export async function loadHostPluginSettings(
     // A host list must not fail because a settings read did.
     sshLogger.warn("Failed to load host plugin settings", {
       operation: "host_plugin_settings",
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
     return result;
   }
@@ -141,7 +142,7 @@ const SHARE_LEVELS = ["connect", "view", "edit", "manage"];
  * Drops the fields a shared host's recipient may not read: a field declares
  * the lowest share level that sees it with shareRead. The owner sees all.
  */
-function visibleHostPluginSettings(
+export function visibleHostPluginSettings(
   values: HostPluginSettings,
   host: Record<string, unknown>,
 ): HostPluginSettings {
@@ -168,13 +169,12 @@ function visibleHostPluginSettings(
 }
 
 /**
- * Fields a plugin still puts on the host payload in their pre-2.9 shape, for
- * clients outside Termix (Termix-Mobile) that have not moved to
- * pluginSettings yet. Registered as ctx.registry.provide(
- * "<id>.hostPayloadLegacy", fn); the function gets the plugin's own host
- * values and the host, and never overwrites a field core already set. When
- * both are objects the plugin's keys are added to core's, under the same
- * rule.
+ * Fields a feature still puts on the host payload in their pre-2.9 shape, for
+ * the phone apps from 1.6.0 on. Each function says which app reads its
+ * fields. Registered as ctx.registry.provide("<id>.hostPayloadLegacy", fn);
+ * the function gets the feature's own host values and the host, and never
+ * overwrites a field core already set. When both are objects the feature's
+ * keys are added to core's, under the same rule.
  */
 type PluginHostPayloadLegacy = (
   values: Record<string, unknown>,
@@ -409,7 +409,7 @@ export async function applyPluginHostImportSettings(
         operation: "host_import_plugin_settings",
         pluginId: manifest.id,
         hostId,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     }
   }

@@ -4,14 +4,16 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import net from "node:net";
 import os from "node:os";
 import { createRequire } from "node:module";
 import { setTimeout as delay } from "node:timers/promises";
 import { connectTarget, typeInTerminal, hasMarker } from "./frame.mjs";
 import { scan, checkBinary } from "./architecture.mjs";
 import { addPlugin } from "./plugin.mjs";
+import { checkRegistered } from "./registered.mjs";
 
-const { APP, RESOURCES, ARCH, FORMAT, RUNNER_TEMP } = process.env;
+const { APP, RESOURCES, ARCH, FORMAT, RUNNER_TEMP, DESKTOP_FILE } = process.env;
 const requireTool = createRequire(
   path.join(RUNNER_TEMP, "smoke-tools/package.json"),
 );
@@ -267,6 +269,14 @@ await check("architecture", () => {
   scan(RESOURCES, ARCH);
 });
 await check("sigstore", trustRoot);
+await check("registered", () =>
+  checkRegistered({
+    app: APP,
+    resources: RESOURCES,
+    format: FORMAT,
+    desktopFile: DESKTOP_FILE,
+  }),
+);
 const smokePlugin = addPlugin(path.join(data, "server-data/plugins"));
 // A shell the user added, as the app saves it after its own file dialog.
 const windows = process.platform === "win32";
@@ -361,7 +371,10 @@ if (ready) {
   });
   // Its process is plain Node, which reads nothing from inside app.asar.
   await check("sandboxed-plugin", async () => {
-    const result = await page.evaluate(async (id) => {
+    // Hosted Mac runners can miss the 15 s a plugin gets to start, and the
+    // server then starts it again. Anywhere else the first ask must work.
+    const patience = process.platform === "darwin" ? 60000 : 0;
+    const ask = async ([id, patience]) => {
       const base = "http://localhost:" + window.electronAPI.backendPort;
       const jwt = localStorage.getItem("jwt");
       const call = async (path, init = {}) => {
@@ -386,8 +399,17 @@ if (ready) {
         method: "POST",
         body: JSON.stringify({ capability: "network:serve" }),
       });
-      return call("/plugin-api/" + id + "/check");
-    }, smokePlugin);
+      const deadline = Date.now() + patience;
+      for (;;) {
+        try {
+          return await call("/plugin-api/" + id + "/check");
+        } catch (error) {
+          if (Date.now() >= deadline) throw error;
+          await new Promise((next) => setTimeout(next, 1000));
+        }
+      }
+    };
+    const result = await page.evaluate(ask, [smokePlugin, patience]);
     assert.deepEqual(result, { electron: false, failed: [] });
   });
   await check("find", async () => {
@@ -611,6 +633,123 @@ if (ready) {
       return result;
     });
     assert.deepEqual(seen, { other: false, draws: true, bridge: false });
+  });
+  // A link or a file opened while Termix runs, the way the system does it: a
+  // second copy gets it and hands it over. Something listens at the address,
+  // so a connection made without asking shows.
+  let connections = 0;
+  const listener = net.createServer((socket) => {
+    connections += 1;
+    socket.destroy();
+  });
+  await new Promise((done) => listener.listen(0, "127.0.0.1", done));
+  const target = "127.0.0.1:" + listener.address().port;
+  const openWith = (argument) =>
+    spawn(APP, [argument], {
+      env: { ...process.env, TERMIX_DATA_DIR: data },
+      stdio: "ignore",
+    });
+  const question = () => page.getByText("Connect to this address?");
+  async function asksFirst(argument, kind) {
+    openWith(argument);
+    await question().waitFor({ timeout: 40000 });
+    assert.equal(
+      await page.getByRole("textbox", { name: /^IP or hostname/ }).inputValue(),
+      "127.0.0.1",
+    );
+    await delay(2500);
+    assert.equal(connections, 0, "It connected before anybody said so");
+    await page.screenshot({
+      path: path.join(output, `asks-${kind}.png`),
+    });
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await question().waitFor({ state: "detached" });
+    await delay(1000);
+    assert.equal(connections, 0, "It connected after Cancel");
+  }
+  await check("link-off", async () => {
+    openWith("ssh://smoke@" + target);
+    await page
+      .getByText(/links are off/)
+      .first()
+      .waitFor({ timeout: 40000 });
+    assert.equal(await question().count(), 0);
+  });
+  // Left on, so the uninstall afterwards has it to take back.
+  await check("link-asks", async () => {
+    await page.evaluate(() =>
+      window.electronAPI.invoke("save-desktop-settings", {
+        openSshLinks: true,
+      }),
+    );
+    await asksFirst("ssh://smoke:secret@" + target, "ssh");
+  });
+  await check("rdp-file-asks", async () => {
+    const file = path.join(data, "smoke.rdp");
+    fs.writeFileSync(
+      file,
+      `full address:s:${target}\r\nusername:s:smoke\r\nredirectclipboard:i:1\r\n`,
+    );
+    await asksFirst(file, "rdp");
+  });
+  listener.close();
+  await check("app-lock", async () => {
+    const pin = "2580";
+    const lockTarget = () =>
+      fetch(address + "/json/list")
+        .then((r) => r.json())
+        .then((all) => all.find((t) => /lock/.test(new URL(t.url).host)));
+    await page.evaluate(async (pin) => {
+      const { appLock } = window.electronAPI;
+      const made = await appLock.setPin(pin);
+      if (!made.ok) throw Error("No PIN: " + made.reason);
+      await appLock.lock();
+    }, pin);
+    const lockPage = await connectTarget(await until(lockTarget));
+    try {
+      // The app's own page has the right PIN here, and still can't open it.
+      const answers = await page.evaluate(async (pin) => {
+        const { appLock, invoke } = window.electronAPI;
+        return Promise.all(
+          [
+            () => appLock.turnOff(pin),
+            () => appLock.setPin("1111", pin),
+            () => invoke("lock-page:pin", pin),
+            () => invoke("get-desktop-settings"),
+          ].map((ask) =>
+            Promise.resolve()
+              .then(ask)
+              .then(
+                (answer) => JSON.stringify(answer) ?? "nothing",
+                () => "refused",
+              ),
+          ),
+        );
+      }, pin);
+      assert.deepEqual(answers, Array(4).fill("refused"));
+      // Sent after the answer, since the right PIN takes the page away.
+      const enter = (text) =>
+        lockPage.evaluate(
+          `document.getElementById("pin").value = "${text}"; setTimeout(() => document.getElementById("form").requestSubmit()); true`,
+        );
+      await until(() =>
+        lockPage.evaluate("document.getElementById('lock')?.hidden === false"),
+      );
+      await enter("0000");
+      await until(() =>
+        lockPage.evaluate("!!document.getElementById('message').textContent"),
+      );
+      assert(await lockTarget(), "A wrong PIN opened it");
+      await enter(pin);
+      await until(async () => !(await lockTarget()));
+    } finally {
+      lockPage.close();
+    }
+    const off = await page.evaluate(
+      (pin) => window.electronAPI.appLock.turnOff(pin),
+      pin,
+    );
+    assert.equal(off.ok, true);
   });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));

@@ -4,18 +4,48 @@ import type { TlsCertificateInfo } from "../../tls/certificate.js";
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
+const WARN_DAYS = 7;
 const RETRY_HOURS = [1, 3, 6, 12, 24];
 
 export type RenewalReason = "missing" | "self-signed" | "domain" | "expiring";
 
-/** A third of its life before the end, and at most 30 days. */
-export function renewAt(cert: TlsCertificateInfo): Date {
-  const end = Date.parse(cert.notAfter);
-  const life = end - Date.parse(cert.notBefore);
-  return new Date(end - Math.min(30 * DAY_MS, life / 3));
+/** After two thirds of its life, for an authority that does not say. */
+export function twoThirds(cert: TlsCertificateInfo): Date {
+  const start = Date.parse(cert.notBefore);
+  return new Date(start + ((Date.parse(cert.notAfter) - start) * 2) / 3);
 }
 
-export function covers(cert: TlsCertificateInfo, domain: string): boolean {
+/**
+ * The time the authority picked, but at most once a day, so a wrong answer
+ * can't make Termix ask for one certificate after the other.
+ */
+export function noSooner(at: Date, cert: TlsCertificateInfo): Date {
+  const start = Date.parse(cert.notBefore);
+  const life = Date.parse(cert.notAfter) - start;
+  return new Date(Math.max(at.getTime(), start + Math.min(DAY_MS, life / 10)));
+}
+
+/**
+ * The end is near: a week, or less for one that lives shorter. A certificate
+ * that renews normally never gets here.
+ */
+export function endsSoon(cert: TlsCertificateInfo, now: Date): boolean {
+  const end = Date.parse(cert.notAfter);
+  const life = end - Date.parse(cert.notBefore);
+  return end - now.getTime() <= Math.min(WARN_DAYS * DAY_MS, life / 6);
+}
+
+/** Failing for a third of the time that was left when it started. */
+export function failedTooLong(
+  since: Date,
+  cert: TlsCertificateInfo,
+  now: Date,
+): boolean {
+  const left = Date.parse(cert.notAfter) - since.getTime();
+  return now.getTime() >= since.getTime() + left / 3;
+}
+
+function covers(cert: TlsCertificateInfo, domain: string): boolean {
   const wildcard = `*.${domain.split(".").slice(1).join(".")}`;
   return cert.names.some((name) =>
     [domain, wildcard].includes(name.toLowerCase()),
@@ -27,22 +57,31 @@ export function renewalReason(
   cert: TlsCertificateInfo | null,
   domain: string,
   now: Date,
+  renewAt = cert && twoThirds(cert),
 ): RenewalReason | null {
   if (!cert) return "missing";
   if (cert.selfSigned) return "self-signed";
   if (!covers(cert, domain)) return "domain";
-  return renewAt(cert) <= now ? "expiring" : null;
+  return renewAt! <= now ? "expiring" : null;
 }
 
-/** Waits longer after each failure in a row, up to a day. */
+/**
+ * Waits longer after each failure in a row, up to a day, or a quarter of the
+ * time the certificate has left.
+ */
 export function nextTry(
   lastAttempt: Date,
   failures: number,
   retryAt: Date | null,
+  end: Date | null = null,
 ): Date {
   const hours = RETRY_HOURS[Math.min(failures, RETRY_HOURS.length) - 1] ?? 0;
-  const at = lastAttempt.getTime() + hours * HOUR_MS;
-  return new Date(Math.max(at, retryAt?.getTime() ?? 0));
+  let wait = hours * HOUR_MS;
+  const left = end ? end.getTime() - lastAttempt.getTime() : 0;
+  if (left > 0) wait = Math.min(wait, Math.max(left / 4, HOUR_MS));
+  return new Date(
+    Math.max(lastAttempt.getTime() + wait, retryAt?.getTime() ?? 0),
+  );
 }
 
 export interface Order {

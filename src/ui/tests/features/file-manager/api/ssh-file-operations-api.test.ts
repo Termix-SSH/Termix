@@ -37,12 +37,12 @@ vi.mock("@/lib/connection-origin", async (importOriginal) => ({
 }));
 vi.mock("@/lib/frontend-logger", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  createFrontendLogger: () => ({
+  fileLogger: {
     info: vi.fn(),
     success: vi.fn(),
     warn: vi.fn(),
     error: vi.fn(),
-  }),
+  },
 }));
 vi.mock("@/features/file-manager/lib/file-list-request-cache", () => ({
   getCachedFileList: vi.fn(),

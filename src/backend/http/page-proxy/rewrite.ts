@@ -58,7 +58,7 @@ export interface HtmlOptions {
   base: string;
 }
 
-export function escapeAttribute(value: string): string {
+function escapeAttribute(value: string): string {
   return value
     .replace(/&/g, "&amp;")
     .replace(/"/g, "&quot;")

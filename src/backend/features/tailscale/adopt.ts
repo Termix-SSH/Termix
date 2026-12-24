@@ -72,7 +72,7 @@ export async function adoptDeviceList(
   if (!apiKey) return;
   const type =
     (await old.get("provider")) === "headscale" ? "headscale" : "tailscale";
-  const url = (await old.get("apiBaseUrl")).replace(/\/+$/, "");
+  const url = (await old.get("apiBaseUrl")).replace(/(?<!\/)\/+$/, "");
   if (type === "headscale" ? !url : url && url !== TAILSCALE_API) {
     ctx.log.warn(
       "The saved Tailscale API key was left alone: its server address is missing or not Tailscale's. Add the devices as a host source instead.",

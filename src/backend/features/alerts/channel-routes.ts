@@ -2,16 +2,23 @@ import type { Request, Response, Router } from "express";
 import {
   CHANNEL_TYPES,
   CREATABLE_CHANNEL_TYPES,
+  LINKED_CHANNEL_TYPES,
   type ChannelType,
 } from "../../../types/alerts/types.js";
 import type { FeatureContext } from "../types.js";
-import { deliverToChannels } from "./hub.js";
+import { deliverToChannels } from "./send.js";
+import { dropGone } from "./browsers.js";
 import type { AlertsRepository } from "./repository.js";
 import type { SenderDeps } from "./channels/types.js";
 import { validateChannelConfig } from "./senders.js";
 import { maskConfig, mergeConfig } from "./channel-secrets.js";
 import type { ChannelDetail } from "../../../types/alerts/types.js";
 import { positiveInt } from "./route-values.js";
+import { readSummary, readWindow } from "./time-values.js";
+import type {
+  SummarySettings,
+  WeeklyWindow,
+} from "../../../types/alerts/types.js";
 import { actor } from "../shared/requests.js";
 
 function forBrowser(channel: ChannelDetail | null) {
@@ -22,6 +29,15 @@ function forBrowser(channel: ChannelDetail | null) {
 
 function isChannelType(value: unknown): value is ChannelType {
   return (CHANNEL_TYPES as readonly string[]).includes(String(value));
+}
+
+interface ChannelInput {
+  name?: string;
+  type?: ChannelType;
+  config?: Record<string, unknown>;
+  enabled?: boolean;
+  quiet?: WeeklyWindow | null;
+  summary?: SummarySettings | null;
 }
 
 /** The places a user's alerts can be sent to. */
@@ -82,28 +98,19 @@ export function registerChannelRoutes(
   const readChannel = (
     body: Record<string, unknown>,
     partial: boolean,
-  ):
-    | { error: string }
-    | {
-        name?: string;
-        type?: ChannelType;
-        config?: Record<string, unknown>;
-        enabled?: boolean;
-      } => {
-    const out: {
-      name?: string;
-      type?: ChannelType;
-      config?: Record<string, unknown>;
-      enabled?: boolean;
-    } = {};
+  ): { error: string } | ChannelInput => {
+    const out: ChannelInput = {};
     if (body.name !== undefined || !partial) {
       const name = typeof body.name === "string" ? body.name.trim() : "";
       if (!name) return { error: "name is required" };
       out.name = name.slice(0, 100);
     }
     if (body.type !== undefined || !partial) {
-      // Mobile channels come only from the device routes.
-      if (!isChannelType(body.type) || (!partial && body.type === "mobile")) {
+      // Phones and browsers come only from their own routes.
+      if (
+        !isChannelType(body.type) ||
+        (!partial && LINKED_CHANNEL_TYPES.includes(body.type))
+      ) {
         return {
           error: `type must be one of ${CREATABLE_CHANNEL_TYPES.join(", ")}`,
         };
@@ -121,6 +128,19 @@ export function registerChannelRoutes(
       out.config = body.config as Record<string, unknown>;
     }
     if (body.enabled !== undefined) out.enabled = body.enabled !== false;
+    // null turns it off.
+    if (body.quiet !== undefined) {
+      out.quiet = body.quiet === null ? null : readWindow(body.quiet);
+      if (body.quiet !== null && !out.quiet) {
+        return { error: "The quiet hours are not valid" };
+      }
+    }
+    if (body.summary !== undefined) {
+      out.summary = body.summary === null ? null : readSummary(body.summary);
+      if (body.summary !== null && !out.summary) {
+        return { error: "The summary settings are not valid" };
+      }
+    }
     return out;
   };
 
@@ -148,6 +168,14 @@ export function registerChannelRoutes(
    *                 type: object
    *               enabled:
    *                 type: boolean
+   *               quiet:
+   *                 type: object
+   *                 nullable: true
+   *                 description: Quiet hours, days (0 is Sunday), from and to as HH:MM, and a time zone.
+   *               summary:
+   *                 type: object
+   *                 nullable: true
+   *                 description: every (daily or weekly), day, time, zone, urgent and sendEmpty.
    *     responses:
    *       201:
    *         description: The new channel.
@@ -168,6 +196,8 @@ export function registerChannelRoutes(
       type: input.type!,
       config: input.config!,
       enabled: input.enabled,
+      quiet: input.quiet,
+      summary: input.summary,
     });
     res.status(201).json(forBrowser(await repository.getChannel(userId, id)));
   });
@@ -200,6 +230,14 @@ export function registerChannelRoutes(
    *                 type: object
    *               enabled:
    *                 type: boolean
+   *               quiet:
+   *                 type: object
+   *                 nullable: true
+   *                 description: Quiet hours, days (0 is Sunday), from and to as HH:MM, and a time zone.
+   *               summary:
+   *                 type: object
+   *                 nullable: true
+   *                 description: every (daily or weekly), day, time, zone, urgent and sendEmpty.
    *     responses:
    *       200:
    *         description: The updated channel.
@@ -221,11 +259,20 @@ export function registerChannelRoutes(
     );
     if ("error" in input) return res.status(400).json(input);
     const type = input.type ?? existing.type;
-    if ((type === "mobile") !== (existing.type === "mobile")) {
-      return res
-        .status(400)
-        .json({ error: "A mobile channel can not change type" });
+    if (
+      type !== existing.type &&
+      (LINKED_CHANNEL_TYPES.includes(type) ||
+        LINKED_CHANNEL_TYPES.includes(existing.type))
+    ) {
+      return res.status(400).json({
+        error:
+          existing.type === "webpush"
+            ? "A browser channel can not change type"
+            : "A mobile channel can not change type",
+      });
     }
+    // A browser channel is only filled in by the browser itself.
+    if (type === "webpush") input.config = undefined;
     if (input.config !== undefined) {
       input.config = mergeConfig(
         type,
@@ -272,7 +319,7 @@ export function registerChannelRoutes(
       return res.status(404).json({ error: "Channel not found" });
     }
     const ruleId = positiveInt(existing.config.ruleId);
-    if (existing.type === "mobile" && ruleId) {
+    if (LINKED_CHANNEL_TYPES.includes(existing.type) && ruleId) {
       await repository.deleteRule(userId, ruleId);
     }
     await repository.deleteChannel(userId, id);
@@ -319,9 +366,7 @@ export function registerChannelRoutes(
         context: { sourceName: "Test", triggerType: "test" },
       },
       senders,
-      async (channelId) => {
-        await repository.updateChannel(userId, channelId, { enabled: false });
-      },
+      (gone) => dropGone(repository, userId, gone),
     );
     res.json(
       result.ok ? { success: true } : { success: false, error: result.error },

@@ -49,6 +49,15 @@ async function settle(page) {
   );
 }
 
+/** Rules about theme colors, which forced colors replaces. */
+const FORCED_SKIP = new Set([
+  "line-color",
+  "background",
+  "field-background",
+  "area-background",
+  "shadow",
+]);
+
 /** The biggest scroll box on the page, or null. */
 function findScroller() {
   let best = null;
@@ -66,11 +75,15 @@ function findScroller() {
   return !!best;
 }
 
-async function checkPage(page, { scroll, shot }) {
+async function checkPage(page, { scroll, shot, forced }) {
   const faults = [];
   const take = async () => {
     const data = await page.evaluate(extractBoxes);
-    faults.push(...analyzeBoxes(data));
+    const found = analyzeBoxes(data);
+    // The system picks the colors there, so only shapes are judged.
+    faults.push(
+      ...(forced ? found.filter((f) => !FORCED_SKIP.has(f.kind)) : found),
+    );
   };
   await take();
   if (shot) await page.screenshot({ path: shot });
@@ -96,7 +109,7 @@ async function checkPage(page, { scroll, shot }) {
   });
 }
 
-async function openPage(browser, url, { size, zoom = 1, scheme }) {
+async function openPage(browser, url, { size, zoom = 1, scheme, forced }) {
   const context = await browser.newContext({
     viewport: {
       width: Math.round(size.width / zoom),
@@ -104,6 +117,7 @@ async function openPage(browser, url, { size, zoom = 1, scheme }) {
     },
     deviceScaleFactor: zoom,
     colorScheme: scheme,
+    forcedColors: forced ? "active" : "none",
     reducedMotion: "no-preference",
   });
   const page = await context.newPage();
@@ -216,6 +230,33 @@ function galleryRuns(base) {
       scroll: true,
     });
   }
+  // Right to left mirrors every line.
+  for (const look of ["dark", "light"]) {
+    for (const size of GALLERY_SIZES) {
+      for (const open of size === "1440x900" ? GALLERY_OPENS : [""]) {
+        runs.push({
+          label: `rtl ${look} ${size}${open ? ` open=${open}` : ""}`,
+          url: url(`look=${look}&dir=rtl${open ? `&open=${open}` : ""}`),
+          size: parseSize(size),
+          scroll: !open,
+          extraWait: open === "tooltip" ? 700 : open ? 200 : 0,
+        });
+      }
+    }
+  }
+  // Windows high contrast, dark and light.
+  for (const look of ["dark", "light"]) {
+    for (const size of ["1440x900", "390x844"]) {
+      runs.push({
+        label: `forced-colors ${look} ${size}`,
+        url: url(`look=${look}`),
+        size: parseSize(size),
+        scheme: look,
+        forced: true,
+        scroll: true,
+      });
+    }
+  }
   return runs;
 }
 
@@ -286,7 +327,7 @@ async function main() {
           : undefined;
         const faults = await runOne(browser, run.url, {
           ...run,
-          scheme,
+          scheme: run.scheme ?? scheme,
           shot,
           waitFor: gallery ? "[data-gallery-root]" : undefined,
         });

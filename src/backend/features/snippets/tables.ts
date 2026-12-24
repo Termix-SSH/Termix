@@ -92,3 +92,50 @@ export const snippetSecrets = defineTable(
     ],
   },
 );
+
+// How a snippet read before a change, up to MAX_VERSIONS each. Never synced.
+export const snippetVersions = defineTable(
+  "versions",
+  {
+    id: id(),
+    userId: refUser(),
+    snippetId: integer().notNull(),
+    content: text().notNull(),
+    description: text(),
+    changedBy: varchar().notNull(),
+    createdAt: timestamp().notNull().defaultNow(),
+  },
+  {
+    indexes: [
+      { name: "idx_snippets_versions_snippet_id", columns: ["snippetId"] },
+    ],
+  },
+);
+
+// userId is who it runs as. Input values are sealed.
+export const snippetSchedules = defineTable(
+  "schedules",
+  {
+    id: id(),
+    userId: refUser(),
+    snippetId: integer().notNull(),
+    target: text().notNull(),
+    repeatRule: text().notNull(),
+    zone: text().notNull(),
+    inputValues: text(),
+    timeLimit: integer().notNull(),
+    enabled: boolean().notNull().default(true),
+    pinnedContent: text().notNull(),
+    pinnedName: text().notNull(),
+    lastState: text(),
+    lastError: text(),
+    createdAt: timestamp().notNull().defaultNow(),
+    updatedAt: timestamp().notNull().defaultNow(),
+  },
+  {
+    indexes: [
+      { name: "idx_snippets_schedules_user_id", columns: ["userId"] },
+      { name: "idx_snippets_schedules_snippet_id", columns: ["snippetId"] },
+    ],
+  },
+);

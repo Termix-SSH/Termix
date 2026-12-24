@@ -21,7 +21,8 @@ import { resolvePluginPermission } from "@/plugin-host/bridge";
 import { hasPermission } from "@/hooks/use-permissions";
 import { iconToWire, isReactElement } from "./wire";
 import type { FrameRole, WireComponent } from "./protocol";
-import { addHook, removeHook, type HookSpec } from "./frame-hooks";
+import { type HookSpec } from "./frame-hooks";
+import { addHook, removeHook } from "@/plugin-frame/hook-registry";
 import { getFrameState, subscribeFrameState } from "./frame-store";
 import { isElectron } from "@/lib/electron";
 

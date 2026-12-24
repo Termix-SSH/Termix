@@ -1,4 +1,4 @@
-import "@/i18n/parts/server-backup";
+import { formatDateTime } from "@/lib/format";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
@@ -13,7 +13,7 @@ const KEY_ERRORS = new Set(["keyNeeded", "wrongKey"]);
 
 /** Brings a whole server back from a full backup, while it has no accounts. */
 export function RestoreBackup({ onBack }: { onBack?: () => void }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { phase, percent, error, undone, slow, start } = useRestore();
   const [file, setFile] = React.useState<File | null>(null);
   const [passphrase, setPassphrase] = React.useState("");
@@ -98,10 +98,7 @@ export function RestoreBackup({ onBack }: { onBack?: () => void }) {
       {undone && (
         <ErrorLine>
           {t("serverBackup.restore.undone", {
-            when: new Date(undone.createdAt).toLocaleString(i18n?.language, {
-              dateStyle: "medium",
-              timeStyle: "short",
-            }),
+            when: formatDateTime(undone.createdAt, { month: "short" }),
             version: undone.version,
           })}
         </ErrorLine>

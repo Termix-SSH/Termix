@@ -51,6 +51,13 @@ const DEFAULTS = {
   trayNoticeShown: false,
   hardwareAcceleration: true,
   keepWebLogins: false,
+  openSshLinks: false,
+  openRdpLinks: false,
+  openVncLinks: false,
+  systemNotifications: true,
+  hostShortcuts: true,
+  quickTerminalKeys: "",
+  startInTray: false,
 };
 
 // The settings the app's page may change. The rest are set by the main
@@ -62,6 +69,9 @@ const RENDERER_SETTINGS = {
   // Takes effect on the next start.
   hardwareAcceleration: (value) => typeof value === "boolean",
   keepWebLogins: (value) => typeof value === "boolean",
+  openSshLinks: (value) => typeof value === "boolean",
+  openRdpLinks: (value) => typeof value === "boolean",
+  openVncLinks: (value) => typeof value === "boolean",
 };
 
 /**
@@ -124,6 +134,7 @@ function removeOldSyncFiles() {
 }
 
 module.exports = {
+  writeJson,
   rendererSettings,
   getDesktopSettings,
   saveDesktopSettings,

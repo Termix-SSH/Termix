@@ -148,6 +148,12 @@ describe("docker routes", () => {
       available: true,
       version: "27.1.1",
       runtime: "docker",
+      features: {
+        create: true,
+        diskUse: true,
+        buildCache: true,
+        restartPolicy: true,
+      },
     });
 
     const list = await server.request("GET", "/containers/s1");

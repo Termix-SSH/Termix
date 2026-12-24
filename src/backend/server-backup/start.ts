@@ -107,6 +107,9 @@ export async function noteRestore(dataDir: string): Promise<void> {
       operation: "server_restore_done",
       backupVersion: note.version,
     });
+    // Its next run is counted from now, not from the server it came from.
+    const { forgetNextBackup } = await import("./schedule.js");
+    await forgetNextBackup();
   } catch (error) {
     databaseLogger.error("Could not finish the restore", error, {
       operation: "server_restore_done",

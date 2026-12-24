@@ -132,7 +132,7 @@ describe("terminal keys", () => {
     expect(keyBytes(0xffe1, modes)).toBeNull();
   });
 
-  it("reads guacd color schemes", () => {
+  it("reads Guacamole color schemes", () => {
     expect(parseColorScheme("black-white").background).toEqual([255, 255, 255]);
     const custom = parseColorScheme(
       "foreground: rgb:ff/00/00; background: color4",
@@ -151,7 +151,7 @@ describe("TelnetClient", () => {
     server = null;
   });
 
-  it("logs in with guacd's prompts and fails on the failure pattern", async () => {
+  it("logs in with Guacamole's prompts and fails on the failure pattern", async () => {
     const received: string[] = [];
     server = net.createServer((socket) => {
       socket.write("Welcome\r\nlogin: ");

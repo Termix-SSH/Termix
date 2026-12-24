@@ -252,6 +252,20 @@ describe("ftp routes", () => {
     expect(existsSync(join(root, "up.txt"))).toBe(false);
     expect(existsSync(join(root, "games"))).toBe(false);
 
+    for (const [offset, text] of [
+      [6, "wor"],
+      [0, "hel"],
+    ]) {
+      const part = await call(
+        "GET",
+        `/readRange?sessionId=s1&path=/hello.txt&offset=${offset}&length=3`,
+      );
+      expect(Buffer.from(part.body.data, "base64").toString()).toBe(text);
+    }
+    // Reading a part must not cost the session.
+    const still = await call("GET", "/listFiles?sessionId=s1&path=/");
+    expect(still.status).toBe(200);
+
     await call("POST", "/disconnect", { sessionId: "s1" });
     const after = await call("GET", "/status?sessionId=s1");
     expect(after.body.connected).toBe(false);

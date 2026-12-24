@@ -21,9 +21,15 @@ const m = vi.hoisted(() => {
     target: vi.fn(),
     close: vi.fn(),
     toggle: vi.fn(),
+    menuItems: [
+      { actionId: "terminal.duplicateTab", titleKey: "dupe" },
+      { actionId: "snippets.togglePanel", titleKey: "Snippets panel" },
+      { actionId: "file-manager.openFromTab", titleKey: "Open File Manager" },
+      { actionId: "share.start", titleKey: "Share" },
+    ] as { actionId: string; titleKey: string; pluginId?: string }[],
     sideOpen: null as null | string,
     folder: null as null | string,
-    invoke: vi.fn(),
+    invoke: vi.fn(async () => {}),
     host,
     tool,
     split: {
@@ -47,7 +53,8 @@ vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/app-api")>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({
     tabs: {
       list: m.tabs,
@@ -89,31 +96,14 @@ vi.mock("@/shell/action-registry", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/shell/action-registry")>()),
   invokeAction: m.invoke,
 }));
+vi.mock("@/hooks/use-action-slot", () => ({
+  useActionSlot: (slotId: string) => (slotId === "tab.menu" ? m.menuItems : []),
+}));
+vi.mock("@/features", () => ({
+  hasFeatureFrontend: (id: string) => !id.startsWith("plugin-"),
+}));
 vi.mock("@/shell/ActionSlot", () => ({
-  ActionSlot: ({
-    slotId,
-    renderItem,
-  }: {
-    slotId: string;
-    renderItem?: (
-      item: { actionId: string; titleKey: string },
-      invoke: () => void,
-    ) => React.ReactNode;
-  }) =>
-    slotId === "tab.menu" && renderItem ? (
-      <>
-        {[
-          ["terminal.duplicateTab", "dupe"],
-          ["snippets.togglePanel", "Snippets panel"],
-          ["file-manager.openFromTab", "Open File Manager"],
-          ["share.start", "Share"],
-        ].map(([actionId, titleKey]) => (
-          <span key={actionId}>
-            {renderItem({ actionId, titleKey }, () => {})}
-          </span>
-        ))}
-      </>
-    ) : null,
+  ActionSlot: () => null,
   ComponentSlot: ({
     slotId,
     props,
@@ -270,6 +260,32 @@ describe("HostTools more menu", () => {
       "Snippets panel",
     ])
       expect(screen.queryByRole("menuitem", { name })).toBeNull();
+  });
+
+  it("puts many plugin items in a menu of their own", () => {
+    const before = m.menuItems;
+    m.menuItems = [
+      ...before,
+      ...[1, 2, 3, 4].map((n) => ({
+        actionId: `panel-${n}`,
+        titleKey: `Panel ${n}`,
+        pluginId: `plugin-${n}`,
+      })),
+    ];
+    render(<HostTools side={false} />);
+    openMore();
+    expect(screen.getByRole("menuitem", { name: "Share" })).toBeTruthy();
+    expect(screen.queryByRole("menuitem", { name: "Panel 1" })).toBeNull();
+    fireEvent.keyDown(screen.getByRole("menuitem", { name: "nav.plugins" }), {
+      key: "ArrowRight",
+    });
+    fireEvent.click(screen.getByRole("menuitem", { name: "Panel 3" }));
+    expect(m.invoke).toHaveBeenCalledWith(
+      "panel-3",
+      expect.anything(),
+      m.tabs[0],
+    );
+    m.menuItems = before;
   });
 
   it("starts the menu with an item, not an empty strip", () => {

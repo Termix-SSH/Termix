@@ -13,7 +13,7 @@ import {
 import type { CloudInstance, Provider, ProviderInput } from "./types.js";
 
 /** Every server is one more request, so a long pick list has no addresses. */
-export const MAX_QUICK_DETAILS = 50;
+const MAX_QUICK_DETAILS = 50;
 const AT_ONCE = 5;
 
 interface OciInstance {

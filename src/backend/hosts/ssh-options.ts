@@ -70,6 +70,7 @@ export function parseSshOptions(value: unknown): HostSshOptions {
   if (typeof source.agentForwarding === "boolean") {
     options.agentForwarding = source.agentForwarding;
   }
+  if (typeof source.agentAsk === "boolean") options.agentAsk = source.agentAsk;
   if (Array.isArray(source.environmentVariables)) {
     options.environmentVariables = source.environmentVariables
       .filter(
@@ -85,6 +86,20 @@ export function parseSshOptions(value: unknown): HostSshOptions {
     options.ipFamily = source.ipFamily as HostIpFamily;
   }
   return options;
+}
+
+/**
+ * A write that turns agent forwarding on makes the server ask before each
+ * use. A client that doesn't know the option leaves it as it was.
+ */
+export function agentAskForWrite(
+  sent: unknown,
+  stored: unknown,
+): boolean | undefined {
+  const asked = parseSshOptions(sent).agentAsk;
+  if (asked !== undefined) return asked;
+  const before = parseSshOptions(stored);
+  return before.agentAsk ?? (before.agentForwarding ? undefined : true);
 }
 
 /** Whether a value carries any SSH option at all. */

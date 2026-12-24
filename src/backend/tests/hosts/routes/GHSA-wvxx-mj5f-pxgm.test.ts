@@ -26,13 +26,6 @@ vi.mock("../../../database/db/index.js", () => ({
   getDb: () => state.ctx!.drizzle,
   getSqlite: () => null,
 }));
-vi.mock("../../../database/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: {
-    triggerSave: vi.fn(),
-    forceSave: vi.fn(async () => {}),
-    batched: <T>(work: T) => work,
-  },
-}));
 vi.mock("../../../crypto/system-crypto.js", () => ({
   SystemCrypto: {
     getInstance: () => ({
@@ -161,6 +154,7 @@ describe("GHSA-wvxx-mj5f-pxgm host secret copy needs hosts.view", () => {
       "/defaults/folders/:folderId",
       "/defaults/resolve",
       "/defaults/jobs/:id",
+      "/scan/settings",
     ]);
     type Layer = {
       route?: {

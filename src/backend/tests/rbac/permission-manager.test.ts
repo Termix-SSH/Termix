@@ -21,13 +21,20 @@ const accessState = vi.hoisted(() => ({
     id: number;
     permissionLevel: string;
     expiresAt: string | null;
+    lastAccessedAt?: string | null;
   } | null,
   touched: [] as number[],
   adminIds: new Set<string>(),
   rolePermissionCalls: 0,
   rolePermissions: [] as { permissions: string }[],
   ownedHostIds: new Set<number>(),
-  visibleGrants: [] as { hostId: number }[],
+  visibleGrants: [] as {
+    hostId: number;
+    permissionLevel?: string;
+    expiresAt?: string | null;
+  }[],
+  allUsers: [] as { id: string; isAdmin: boolean; disabledAt: string | null }[],
+  allRoles: [] as { userId: string; roleName: string; permissions: string }[],
   ownedQueryCalls: 0,
   bypassSetting: null as string | null,
 }));
@@ -43,11 +50,17 @@ vi.mock("../../database/repositories/factory.js", () => ({
     findHostOwnerId: async () => accessState.ownerId,
     listOwnedHostIds: async () => {
       accessState.ownedQueryCalls += 1;
+      if (!accessState.ownedHostIds) throw new Error("database is away");
       return accessState.ownedHostIds;
     },
   }),
   createCurrentRbacAccessRepository: () => ({
-    listVisibleHostAccessEntries: async () => accessState.visibleGrants,
+    listVisibleHostAccessEntries: async () =>
+      accessState.visibleGrants.map((grant) => ({
+        permissionLevel: "connect",
+        expiresAt: null,
+        ...grant,
+      })),
     findActiveHostAccess: async () => accessState.grant,
     touchHostAccess: async (id: number) => {
       accessState.touched.push(id);
@@ -60,9 +73,10 @@ vi.mock("../../database/repositories/factory.js", () => ({
       accessState.rolePermissionCalls += 1;
       return accessState.rolePermissions;
     },
-    userHasAnyRoleName: async () => false,
+    listAllUserRolePermissions: async () => accessState.allRoles,
   }),
   createCurrentUserRepository: () => ({
+    listAll: async () => accessState.allUsers,
     findById: async (userId: string) => ({
       id: userId,
       isAdmin: accessState.adminIds.has(userId),
@@ -213,6 +227,22 @@ describe("PermissionManager.canAccessHost level hierarchy", () => {
     expect(accessState.touched).toEqual([5]);
   });
 
+  it("notes the use of a grant at most once a minute", async () => {
+    accessState.touched = [];
+    const used = (msAgo: number) => ({
+      id: 5,
+      permissionLevel: "connect",
+      expiresAt: null,
+      lastAccessedAt: new Date(Date.now() - msAgo).toISOString(),
+    });
+    accessState.grant = used(10_000);
+    await manager.canAccessHost("recipient", 42, "connect");
+    expect(accessState.touched).toEqual([]);
+    accessState.grant = used(61_000);
+    await manager.canAccessHost("recipient", 42, "connect");
+    expect(accessState.touched).toEqual([5]);
+  });
+
   it("grants admins owner-equivalent access to any host via bypass", async () => {
     accessState.adminIds = new Set(["adminUser"]);
     for (const action of actions) {
@@ -320,6 +350,87 @@ describe("PermissionManager.getUserPermissions caching", () => {
     accessState.rolePermissions = [{ permissions: "not-json" }];
 
     expect(await manager.getUserPermissions("boom-user")).toEqual([]);
+  });
+});
+
+describe("PermissionManager.hostAccessChecker", () => {
+  const manager = PermissionManager.getInstance();
+  const actions = ["connect", "view", "edit", "manage", "delete"] as const;
+
+  beforeEach(() => {
+    accessState.adminIds = new Set();
+    accessState.ownedHostIds = new Set([1]);
+    accessState.ownerId = "owner";
+    accessState.visibleGrants = [];
+    accessState.grant = null;
+  });
+
+  it.each(["connect", "view", "edit", "manage", "something-old"])(
+    "answers like canAccessHost for a %s grant",
+    async (permissionLevel) => {
+      const grant = { permissionLevel, expiresAt: "2099-01-01T00:00:00.000Z" };
+      accessState.grant = { id: 5, ...grant };
+      accessState.visibleGrants = [{ hostId: 2, ...grant }];
+      const can = await manager.hostAccessChecker("u1");
+      for (const action of actions) {
+        expect(can(2, action)).toEqual(
+          await manager.canAccessHost("u1", 2, action),
+        );
+      }
+    },
+  );
+
+  it("knows the owner, strangers and admins", async () => {
+    const can = await manager.hostAccessChecker("owner");
+    expect(can(1, "delete")).toMatchObject({ hasAccess: true, isOwner: true });
+    expect(can(2)).toMatchObject({ hasAccess: false, isShared: false });
+
+    accessState.adminIds = new Set(["admin1"]);
+    accessState.visibleGrants = [{ hostId: 2 }];
+    const admin = await manager.hostAccessChecker("admin1");
+    expect(admin(2, "connect")).toMatchObject({ isShared: true });
+    expect(admin(2, "manage")).toMatchObject({ isAdminBypass: true });
+    expect(admin(3, "delete")).toMatchObject({ isAdminBypass: true });
+  });
+
+  it("uses the higher of a user's own grant and a role grant", async () => {
+    accessState.visibleGrants = [
+      { hostId: 2, permissionLevel: "connect" },
+      { hostId: 2, permissionLevel: "manage" },
+      { hostId: 2, permissionLevel: "view" },
+    ];
+    const can = await manager.hostAccessChecker("u1");
+    expect(can(2, "manage").hasAccess).toBe(true);
+  });
+});
+
+describe("PermissionManager.usersWithPermission", () => {
+  it("matches what hasPermission would say for each account", async () => {
+    const role = (userId: string, permission: string, roleName = "ops") => ({
+      userId,
+      roleName,
+      permissions: JSON.stringify([permission]),
+    });
+    accessState.allUsers = [
+      { id: "admin", isAdmin: true, disabledAt: null },
+      { id: "exact", isAdmin: false, disabledAt: null },
+      { id: "wild", isAdmin: false, disabledAt: null },
+      { id: "other", isAdmin: false, disabledAt: null },
+      { id: "fake-admin", isAdmin: false, disabledAt: null },
+      { id: "off", isAdmin: true, disabledAt: "2026-01-01" },
+    ];
+    accessState.allRoles = [
+      role("exact", "sharing.use"),
+      role("wild", "sharing.*"),
+      role("other", "docker.use"),
+      role("fake-admin", "*", "admin"),
+      role("off", "*"),
+    ];
+    expect([
+      ...(await PermissionManager.getInstance().usersWithPermission(
+        "sharing.use",
+      )),
+    ]).toEqual(["admin", "exact", "wild"]);
   });
 });
 

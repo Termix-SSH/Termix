@@ -23,7 +23,6 @@ import {
   parseDefaultOverrides,
 } from "../../types/host-defaults.js";
 import { databaseLogger } from "../logging/logger.js";
-import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
 import { getErrorMessage } from "../utils/error-message.js";
 
 interface SshPortRepairResult {
@@ -65,11 +64,7 @@ function planSshPortRepair(row: SshPortRow): {
   return { values, ambiguous: !stale };
 }
 
-/**
- * The row writes share one SQLite save, made even when a write fails part
- * way, instead of one save of the whole database per host.
- */
-export const repairSshPorts = DatabaseSaveTrigger.batched(async function (
+export async function repairSshPorts(
   repository: HostDefaultsRepository,
 ): Promise<SshPortRepairResult> {
   const result: SshPortRepairResult = { repaired: [], ambiguous: [] };
@@ -85,7 +80,7 @@ export const repairSshPorts = DatabaseSaveTrigger.batched(async function (
     }
   }
   return result;
-});
+}
 
 /** Boot step. A failure is logged and never stops the boot. */
 export async function runSshPortRepairMigration(): Promise<void> {

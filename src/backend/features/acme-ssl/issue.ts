@@ -3,12 +3,11 @@
  * guard: only a directory an admin typed may be on a private address.
  */
 
+import { readTextLimited } from "../../utils/read-limited.js";
+import { isIP } from "node:net";
 import { sealForPlugin, unsealForPlugin } from "../../plugins/plugin-seal.js";
 import { publishChallenge } from "../../tls/acme-challenges.js";
-import {
-  readResponseTextLimited,
-  safeOutboundFetch,
-} from "../../network/safe-outbound-fetch.js";
+import { safeOutboundFetch } from "../../network/safe-outbound-fetch.js";
 import type { FeatureContext } from "../types.js";
 import { createTxtRecord, type OutboundFetch } from "./cloudflare.js";
 import {
@@ -19,6 +18,7 @@ import {
   type AcmeProblem,
 } from "./failure.js";
 import { directoryUrlFor, type AcmeSettings } from "./settings.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const FEATURE_ID = "acme-ssl";
 const ACCOUNT_KEY = "account";
@@ -27,7 +27,7 @@ const TIMEOUT_MS = 30_000;
 const MAX_ANSWER = 1024 * 1024;
 const NETWORK_TRIES = 3;
 
-export type KeyValue = Pick<FeatureContext["kv"], "get" | "set">;
+type KeyValue = Pick<FeatureContext["kv"], "get" | "set">;
 
 export interface IssuedCertificate {
   certificate: string;
@@ -104,7 +104,7 @@ export function createTransport(
           },
           privateHosts,
         );
-        const text = await readResponseTextLimited(response, MAX_ANSWER);
+        const text = await readTextLimited(response, MAX_ANSWER);
         if (response.status >= 500) {
           throw new AcmeFailure(
             "directory",
@@ -155,6 +155,15 @@ export function createTransport(
   };
 }
 
+async function hasProfile(
+  send: ReturnType<typeof createTransport>,
+  directoryUrl: string,
+): Promise<boolean> {
+  const { data } = await send({ url: directoryUrl });
+  const meta = (JSON.parse(data) as { meta?: { profiles?: object } }).meta;
+  return ADDRESS_PROFILE in (meta?.profiles ?? {});
+}
+
 interface StoredAccount {
   directoryUrl: string;
   sealedKey: string;
@@ -179,26 +188,35 @@ async function accountKey(
   return key;
 }
 
-/** Runs one order for the domain. Throws an AcmeFailure. */
+/** The profile Let's Encrypt gives IP addresses, about six days long. */
+const ADDRESS_PROFILE = "shortlived";
+
+/**
+ * Runs one order for the domain or IP address. `replaces` is the id of the
+ * certificate it takes over from. Throws an AcmeFailure.
+ */
 export async function issueCertificate(
   settings: AcmeSettings,
   deps: IssueDeps,
+  replaces: string | null = null,
 ): Promise<IssuedCertificate> {
   // Loaded here, so a server that never asks for one never pays for it.
   const acme = await import("acme-client");
   const fetch = deps.fetch ?? safeOutboundFetch;
   const directoryUrl = directoryUrlFor(settings);
   const http = settings.challengeType === "http-01";
+  const address = isIP(settings.domain) !== 0;
 
   let problem: AcmeProblem | null = null;
-  acme.axios.defaults.adapter = createTransport(
+  const transport = createTransport(
     fetch,
     settings.provider === "custom" ? [new URL(directoryUrl).hostname] : [],
     (found) => {
       problem = found;
     },
     deps.networkWaitMs,
-  ) as never;
+  );
+  acme.axios.defaults.adapter = transport as never;
 
   // No account URL: the CA finds the account by its key, and makes it again
   // if it no longer knows it.
@@ -222,6 +240,28 @@ export async function issueCertificate(
       termsOfServiceAgreed: true,
       contact: settings.email ? [`mailto:${settings.email}`] : [],
     });
+    const profile =
+      address && (await hasProfile(transport, directoryUrl))
+        ? ADDRESS_PROFILE
+        : undefined;
+    // auto() knows no IP addresses, profiles or replaced certificates.
+    const createOrder = client.createOrder.bind(client);
+    client.createOrder = async () => {
+      const order = {
+        identifiers: [{ type: address ? "ip" : "dns", value: settings.domain }],
+        ...(profile ? { profile } : {}),
+      };
+      if (replaces) {
+        try {
+          return await createOrder({ ...order, replaces } as typeof order);
+        } catch (error) {
+          if (error instanceof AcmeFailure) throw error;
+          // Replaced before, or by another account. A plain order still works.
+          problem = null;
+        }
+      }
+      return createOrder(order);
+    };
     const certificate = await client.auto({
       csr,
       // Asking ourselves first says little: the domain often does not lead
@@ -260,7 +300,7 @@ export async function issueCertificate(
           await cleanup?.();
         } catch (error) {
           deps.warn(
-            `Could not remove the DNS record of the certificate check: ${error instanceof Error ? error.message : String(error)}`,
+            `Could not remove the DNS record of the certificate check: ${getErrorMessage(error)}`,
           );
         }
       },

@@ -23,6 +23,10 @@ function app() {
   server.get("/boom", () => {
     throw new Error("ENOENT: no such file, open '/app/data/secret.key'");
   });
+  server.get("/half", (_req, res) => {
+    res.write("the first half");
+    throw new Error("lost the rest");
+  });
   server.use(finalErrorHandler);
   return server;
 }
@@ -34,6 +38,10 @@ describe("final error handler", () => {
     expect(res.body).toEqual({ error: "Internal Server Error" });
     expect(res.text).not.toContain("/app/data");
     expect(res.text).not.toContain("at ");
+  });
+
+  it("cuts the connection when half of the answer is already out", async () => {
+    await expect(request(app()).get("/half")).rejects.toThrow();
   });
 
   it("answers bad JSON with 400, not 500", async () => {

@@ -1,6 +1,6 @@
 /**
- * Host scripts: command builders and output parsers for Docker, Linux
- * metrics, systemd, the journal and OpenRC.
+ * Host scripts: command builders and output parsers for Docker and host
+ * metrics.
  *
  * Pure TypeScript with no Node or ssh2 imports, so the same code runs in a
  * plugin backend and in the mobile app. Run a script by sending it on stdin
@@ -11,6 +11,5 @@ export * from "./shell.js";
 export * from "./docker.js";
 export * from "./metrics.js";
 export * from "./sample.js";
-export * from "./systemd.js";
-export * from "./journal.js";
-export * from "./openrc.js";
+export * from "./sample-windows.js";
+export * from "./sample-bsd.js";

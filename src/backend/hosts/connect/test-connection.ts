@@ -6,6 +6,7 @@ import {
 import type { SshConnectHost } from "./types.js";
 import { parseSshOptions } from "../ssh-options.js";
 import { resolveHostCredentials } from "../resolve-host-credentials.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 /** Why a test connection failed, in words the form can show. */
 export type TestFailure =
@@ -29,7 +30,7 @@ const TEST_TIMEOUT_MS = 15000;
 /** Turns a connect error into a reason, never passing its text on. */
 export function classifyTestError(error: unknown): TestFailure {
   const code = String((error as { code?: unknown })?.code ?? "");
-  const message = error instanceof Error ? error.message : String(error);
+  const message = getErrorMessage(error);
   if (error instanceof SshConnectError) {
     if (code === "missing-secret" || code.endsWith("-required")) return "auth";
   }

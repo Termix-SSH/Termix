@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/format";
 import React, { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { Input } from "@/components/input";
@@ -161,6 +162,7 @@ export function PermissionsDialog({
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- counts again only when the path changes
   }, [recursive, sessionId, file?.path]);
 
   /** Runs the change as a job. Gives false to keep the view open. */
@@ -228,7 +230,8 @@ export function PermissionsDialog({
       }
       await onSave(file, permissions);
       onOpenChange(false);
-    } catch (error) {
+    } catch {
+      // The save already showed why it failed.
     } finally {
       setLoading(false);
     }
@@ -312,8 +315,8 @@ export function PermissionsDialog({
                   <span className="text-small text-fg-dim" role="status">
                     {counts
                       ? t("fileManager.tree.count", {
-                          files: counts.files.toLocaleString(),
-                          folders: counts.folders.toLocaleString(),
+                          files: formatNumber(counts.files),
+                          folders: formatNumber(counts.folders),
                         })
                       : t("fileManager.tree.counting")}
                   </span>
@@ -354,7 +357,7 @@ export function PermissionsDialog({
             ].map((h) => (
               <div
                 key={h}
-                className={`py-2 text-small font-strong text-fg-dim text-center ${kit.lineLeft}`}
+                className={`py-2 text-small font-strong text-fg-dim text-center ${kit.lineStart}`}
               >
                 {h}
               </div>
@@ -375,7 +378,7 @@ export function PermissionsDialog({
               ].map((perm, j) => (
                 <div
                   key={j}
-                  className={`flex items-center justify-center py-3 ${kit.lineLeft}`}
+                  className={`flex items-center justify-center py-3 ${kit.lineStart}`}
                 >
                   <Checkbox
                     aria-label={`${row.label} | ${t(`fileManager.${perm.name}`)}`}
@@ -393,6 +396,7 @@ export function PermissionsDialog({
             {t("fileManager.octal")}
           </span>
           <Input
+            aria-label={t("fileManager.octal")}
             value={octal}
             readOnly
             className={`w-short-field rounded-control text-small font-mono text-center h-control ${kit.hoverFill} ${kit.lineColor}`}

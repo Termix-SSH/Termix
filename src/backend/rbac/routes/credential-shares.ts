@@ -43,9 +43,7 @@ export function registerCredentialShareRoutes(router: Router): void {
     authenticateJWT,
     permissionManager.requirePermission("credentials.share"),
     async (req: AuthenticatedRequest, res: Response) => {
-      const id = Array.isArray(req.params.id)
-        ? req.params.id[0]
-        : req.params.id;
+      const id = String(req.params.id);
       const credentialId = parseInt(id, 10);
       const userId = req.userId!;
       if (isNaN(credentialId)) {
@@ -143,9 +141,7 @@ export function registerCredentialShareRoutes(router: Router): void {
     "/credential/:id/access",
     authenticateJWT,
     async (req: AuthenticatedRequest, res: Response) => {
-      const id = Array.isArray(req.params.id)
-        ? req.params.id[0]
-        : req.params.id;
+      const id = String(req.params.id);
       const credentialId = parseInt(id, 10);
       if (isNaN(credentialId)) {
         return res.status(400).json({ error: "Invalid credential ID" });

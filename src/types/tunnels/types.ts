@@ -36,6 +36,10 @@ export interface TunnelConnection {
   sourceHostName?: string;
   sourcePort: number;
   endpointPort: number;
+  /** A Unix socket to listen on, instead of the listen address and port. */
+  listenSocket?: string;
+  /** A Unix socket to send to, instead of the target address and port. */
+  targetSocket?: string;
   endpointHost?: string;
   targetHost?: string;
   /** Seconds. */
@@ -58,6 +62,8 @@ export interface TunnelConnectRequest {
   endpointHost?: string;
   sourcePort: number;
   endpointPort: number;
+  listenSocket?: string;
+  targetSocket?: string;
   maxRetries?: number;
   /** Seconds. */
   retryInterval?: number;

@@ -77,7 +77,7 @@ export function BroadcastTargets({
         {sessions.map((session) => (
           <label
             key={session.id}
-            className={`flex cursor-pointer items-center gap-2 px-2 py-1 text-left text-small last:border-0 has-[:disabled]:cursor-default ${kit.lineBottom} ${kit.hover}`}
+            className={`flex cursor-pointer items-center gap-2 px-2 py-1 text-start text-small last:border-0 has-[:disabled]:cursor-default ${kit.lineBottom} ${kit.hover}`}
           >
             <Checkbox
               checked={members.includes(session.id)}

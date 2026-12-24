@@ -17,7 +17,7 @@ const INSTALL_ID = /^[A-Za-z0-9_-]{8,64}$/;
 const running = new Map<string, Promise<unknown>>();
 
 /** Runs jobs with the same key one after another. */
-function oneAtATime<T>(key: string, job: () => Promise<T>): Promise<T> {
+export function oneAtATime<T>(key: string, job: () => Promise<T>): Promise<T> {
   const before = running.get(key) ?? Promise.resolve();
   const next = before.catch(() => undefined).then(job);
   running.set(key, next);
@@ -212,6 +212,9 @@ export function registerDeviceRoutes(
         minSeverity,
         channelIds: [channelId],
         enabled: true,
+        repeatMinutes: rule?.repeatMinutes ?? 0,
+        repeatCount: rule?.repeatCount ?? 0,
+        escalateChannelId: rule?.escalateChannelId ?? null,
       };
       if (rule) {
         await repository.updateRule(userId, rule.id, ruleInput);

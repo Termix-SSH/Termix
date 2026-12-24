@@ -4,7 +4,8 @@ import { Button } from "@/components/button";
 import { FormRow, SectionHeading } from "@/components/form-row";
 import { Input } from "@/components/input";
 import { ListRow } from "@/components/list";
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { InlineView } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import type { C2STunnelPreset } from "../../../types/tunnels/types";
 import type { ClientTunnels } from "./use-client-tunnels";
 

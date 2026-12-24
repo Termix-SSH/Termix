@@ -5,7 +5,7 @@ import {
   getRecentActivity,
   type RecentActivityItem,
 } from "@/api/dashboard-api";
-import { docsUrl } from "@/lib/docs";
+import { docsUrl, DOCS_URL } from "@/lib/docs";
 import { APP_VERSION } from "@/lib/app-version";
 import { reportBetaFeedbackUrl } from "@/lib/issue-url";
 import { isPrerelease } from "@/lib/prerelease";
@@ -27,19 +27,20 @@ import {
   usePaletteGroups,
   type PaletteItemDef,
 } from "@/shell/palette-registry";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { useTranslation } from "@/app-api";
 import { isElectron } from "@/lib/electron";
-import { pluginIcon } from "@/shell/plugin-icon";
-import { labelKeyOf } from "@/settings/places";
-import { pluginPageIds, searchItems, searchSettings } from "@/settings/search";
+import { lockApp, useAppLock } from "@/lib/app-lock";
+import { pluginIcon } from "@/shell/plugin-icon-component";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
 import { pluginName } from "@/lib/plugin-i18n";
 import {
+  BookIcon,
   GearIcon,
   HistoryIcon,
   KeyIcon,
+  LockIcon,
   PlusIcon,
   ServerIcon,
   ShieldIcon,
@@ -86,6 +87,26 @@ export function hostMatches(host: Host, query: string): boolean {
     .some((text) => String(text).toLowerCase().includes(needle));
 }
 
+type FindMore = typeof import("./find-more");
+
+/** Settings and docs are searched by code that loads at the first search. */
+function useFindMore(searching: boolean): FindMore | null {
+  const [more, setMore] = useState<FindMore | null>(null);
+  useEffect(() => {
+    if (!searching || more) return;
+    let live = true;
+    void import("./find-more")
+      .then((module) => {
+        if (live) setMore(module);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [searching, more]);
+  return more;
+}
+
 /**
  * Everything "Find anything" finds, in sections. The sidebar box shows all
  * but hosts under the filtered tree; the box over the page shows hosts too.
@@ -108,6 +129,7 @@ export function useFindSections(
   >({});
   const needle = query.trim().toLowerCase();
   const searching = needle.length > 0;
+  const more = useFindMore(searching);
 
   // Snippets and other plugin lists load the first time someone searches.
   useEffect(() => {
@@ -127,6 +149,7 @@ export function useFindSections(
   const { tabs, hosts, isAdmin, callbacks } = shell;
   const target = tabs.targetTerminal;
   const closed = useClosedTabs();
+  const lockOn = useAppLock()?.on === true;
   const [recent, setRecent] = useState<RecentActivityItem[]>([]);
   useEffect(() => {
     if (!withHosts) return;
@@ -265,6 +288,16 @@ export function useFindSections(
         icon: GearIcon,
         run: () => tabs.openSingleton("settings"),
       },
+      ...(lockOn
+        ? [
+            {
+              id: "lock",
+              label: t("frame.lockApp"),
+              icon: LockIcon,
+              run: lockApp,
+            },
+          ]
+        : []),
       ...(isAdmin
         ? [
             {
@@ -321,11 +354,11 @@ export function useFindSections(
       });
     }
 
-    if (searching) {
+    if (more && searching) {
       const viewer = { isAdmin, isDesktop: isElectron(), has };
-      const pages = pluginPageIds(plugins, isAdmin);
-      const hits = searchSettings(
-        searchItems(viewer, plugins, pages),
+      const pages = more.pluginPageIds(plugins, isAdmin);
+      const hits = more.searchSettings(
+        more.searchItems(viewer, plugins, pages),
         needle,
         t,
       );
@@ -340,7 +373,7 @@ export function useFindSections(
           label: t("nav.settings"),
           items: hits.slice(0, SECTION_LIMIT).map(({ place, entry }) => ({
             id: `settings-${place}-${entry.id}`,
-            label: t(labelKeyOf(entry)),
+            label: t(more.labelKeyOf(entry)),
             detail: placeLabel(place),
             icon: GearIcon,
             run: () =>
@@ -402,6 +435,27 @@ export function useFindSections(
         });
       }
     }
+    if (searching) {
+      const found = more?.searchDocs(needle, SECTION_LIMIT) ?? [];
+      if (found.length) {
+        sections.push({
+          id: "docs",
+          label: t("frame.find.docs"),
+          items: found.map((page) => ({
+            id: `docs-${page.path}`,
+            label: page.title,
+            detail: page.heading,
+            icon: BookIcon,
+            run: () =>
+              window.open(
+                `${DOCS_URL}/${page.path}`,
+                "_blank",
+                "noopener,noreferrer",
+              ),
+          })),
+        });
+      }
+    }
     const link = (id: string, key: string, url: string) => ({
       id,
       label: t(key),
@@ -443,12 +497,13 @@ export function useFindSections(
     recent,
     needle,
     withHosts,
-    hosts.list,
+    hosts,
     hostActions,
     callbacks,
     tabs,
     pages,
     isAdmin,
+    lockOn,
     paletteGroups,
     groupItems,
     paletteEntries,
@@ -456,6 +511,7 @@ export function useFindSections(
     has,
     plugins,
     closed,
+    more,
   ]);
 }
 

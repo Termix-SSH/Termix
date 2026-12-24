@@ -1,9 +1,6 @@
 import type { MutableRefObject } from "react";
 import type { TabHandle } from "@/app-api";
-import type {
-  ConfirmOptions,
-  EditingWidth,
-} from "@/components/surface/surface-scope";
+import type { ConfirmOptions } from "@/components/surface/surface-scope";
 import type { Host, HostFolder, Tab, TabType } from "@/types/ui-types";
 import type { OpenTabRecord, UserPreferences } from "@/main-axios";
 import type { TabShellCallbacks } from "@/shell/tab-registry";
@@ -20,12 +17,11 @@ import type {
 } from "@/shell/split/split-tabs";
 import type { HostActionDef } from "@/sidebar/host-contributions";
 
-export interface DockRegion {
+interface DockRegion {
   view: string;
   open: boolean;
   width: number;
   dragging: boolean;
-  editing: EditingWidth;
   setView: (view: string | ((prev: string) => string)) => void;
   setOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
   setWidth: (width: number) => void;
@@ -33,7 +29,7 @@ export interface DockRegion {
   resetWidth: () => void;
 }
 
-export interface RightDockRegion {
+interface RightDockRegion {
   view: string | null;
   open: boolean;
   width: number;
@@ -53,10 +49,6 @@ export interface ShellRegions {
   railClick: (view: string) => void;
   openInRightDock: (view: string) => void;
   toggleRightDock: () => void;
-  previousView: () => string | null;
-  /** Stable setters a panel reports its wanted sidebar width with. */
-  panelEditingSetter: (view: string) => (editing: EditingWidth) => void;
-  scopeEditingSetter: (view: string) => (editing: EditingWidth) => void;
 }
 
 export interface OpenTabOptions {
@@ -72,7 +64,7 @@ export interface RestoreTarget {
   group?: string;
 }
 
-export interface ShellTabs {
+interface ShellTabs {
   list: Tab[];
   /** Tabs shown in a tab bar: everything not sitting inside a split. */
   topLevel: Tab[];
@@ -122,7 +114,7 @@ export interface ShellTabs {
   handleFor: (id: string) => TabHandle | null | undefined;
 }
 
-export interface EmptyPaneApi {
+interface EmptyPaneApi {
   freeTabs: Tab[];
   newTabOptions: NewTabOption[];
   pickTab: (splitTabId: string, paneId: string, tabId: string) => void;
@@ -161,7 +153,7 @@ export interface ShellSplit {
   aimFocusedPane: () => void;
 }
 
-export interface ShellHosts {
+interface ShellHosts {
   list: Host[];
   tree: HostFolder | null;
   loading: boolean;
@@ -177,7 +169,7 @@ export interface ShellPalette {
   setOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
 }
 
-export interface ShellSettingsProps {
+interface ShellSettingsProps {
   username: string;
   isAdmin: boolean;
   onLogout: (options?: { manual?: boolean }) => void;

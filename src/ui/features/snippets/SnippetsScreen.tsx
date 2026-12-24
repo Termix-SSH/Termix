@@ -26,7 +26,11 @@ import { SearchBox } from "@/components/search-box";
 import { ViewTabs } from "@/components/view-tabs";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { docsUrl } from "@/lib/docs";
+import type { SnippetSchedule } from "../../../types/snippets/schedules.js";
+import { HistoryView } from "./HistoryView";
 import { RunOnHostsForm } from "./RunOnHostsForm";
+import { ScheduleForm } from "./ScheduleForm";
+import { ScheduleSection } from "./ScheduleSection";
 import { RunsView } from "./RunsView";
 import { readSnippetSettings } from "./settings";
 import { SnippetDetail } from "./SnippetDetail";
@@ -35,7 +39,8 @@ import { SnippetFolderDialog } from "./SnippetFolderDialog";
 import { SnippetSecretsSection } from "./SnippetSecretsSection";
 import { SnippetList } from "./SnippetList";
 import { SnippetShareView, type ShareTarget } from "./SnippetShareView";
-import { toRunTargets, useOpenTerminals } from "./TargetTerminals";
+import { toRunTargets } from "@/features/snippets/open-terminals.js";
+import { useOpenTerminals } from "@/features/snippets/open-terminals.js";
 import { type Snippet, type SnippetFolder } from "./types";
 import { useSnippetLibrary } from "./use-snippet-library";
 import { targetHostsOf, useSnippetRunner } from "./use-snippet-runner";
@@ -48,7 +53,13 @@ type Overlay =
   | { kind: "edit"; snippet: Snippet | null; folder?: string }
   | { kind: "share"; target: ShareTarget }
   | { kind: "folder"; folder: SnippetFolder | null; editName: string | null }
-  | { kind: "hosts"; snippet: Snippet };
+  | { kind: "hosts"; snippet: Snippet }
+  | { kind: "history"; snippetId: number }
+  | {
+      kind: "schedule";
+      snippet: Snippet;
+      schedule: SnippetSchedule | null;
+    };
 
 /**
  * The Snippets page, for looking after snippets: folders and snippets on
@@ -352,8 +363,34 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
   );
 
   const closeOverlay = () => setOverlay(null);
+  // Looked up each time, so a restore shows the new text.
+  const historyOf =
+    overlay?.kind === "history"
+      ? snippets.find((snippet) => snippet.id === overlay.snippetId)
+      : undefined;
   let detail: React.ReactNode;
-  if (overlay?.kind === "edit") {
+  if (historyOf) {
+    detail = (
+      <HistoryView
+        key={historyOf.id}
+        snippet={historyOf}
+        client={library.client}
+        canRestore={canEdit && !historyOf.isShared}
+        onBack={closeOverlay}
+        onRestored={library.load}
+      />
+    );
+  } else if (overlay?.kind === "schedule") {
+    detail = (
+      <ScheduleForm
+        key={overlay.schedule?.id ?? "new"}
+        snippet={overlay.snippet}
+        schedule={overlay.schedule}
+        client={library.client}
+        onBack={closeOverlay}
+      />
+    );
+  } else if (overlay?.kind === "edit") {
     const editing = overlay;
     detail = (
       <SnippetEditor
@@ -418,6 +455,24 @@ export function SnippetsScreen({ targetTab, tabData }: PanelProps) {
             kind: "share",
             target: { kind: "snippet", snippet: selectedSnippet },
           })
+        }
+        onHistory={() =>
+          setOverlay({ kind: "history", snippetId: selectedSnippet.id })
+        }
+        schedules={
+          selectedSnippet.isNote ? undefined : (
+            <ScheduleSection
+              snippetId={selectedSnippet.id}
+              client={library.client}
+              onEdit={(schedule) =>
+                setOverlay({
+                  kind: "schedule",
+                  snippet: selectedSnippet,
+                  schedule,
+                })
+              }
+            />
+          )
         }
         onMove={(folder) => void library.moveSnippet(selectedSnippet, folder)}
         onShift={(step) => void library.shiftSnippet(selectedSnippet, step)}

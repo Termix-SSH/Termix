@@ -9,7 +9,7 @@ import { liveSession } from "./live.js";
 import type { ShareRow } from "./repository.js";
 import type { Viewer } from "./visits.js";
 
-export const GUEST = "Guest";
+const GUEST = "Guest";
 
 export type ShareAudit = (
   action: "created" | "ended" | "joined" | "wrong_password",

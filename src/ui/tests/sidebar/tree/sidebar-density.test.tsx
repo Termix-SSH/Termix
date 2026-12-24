@@ -7,11 +7,11 @@ vi.mock("@/lib/host-connection-tabs", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   resolveHostTabType: () => "terminal",
 }));
-vi.mock("@/settings/HostPluginSections", async (importOriginal) => ({
+vi.mock("@/settings/use-plugin-host-sections", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   usePluginHostSections: () => [],
 }));
-vi.mock("@/contexts/UiPreferencesContext", async (importOriginal) => ({
+vi.mock("@/contexts/ui-preferences", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useAreaPreferences: () => ({
     showResourceBars: false,
@@ -25,9 +25,19 @@ vi.mock("@/hosts/HostShareModal", () => ({
   HostShareModal: () => null,
 }));
 vi.mock("@/sidebar/tree/FolderItem/FolderItem", () => ({
-  FolderItem: () => <div>Folder</div>,
-  folderHostCount: () => 1,
+  FolderItem: () => (
+    <div role="treeitem" tabIndex={-1}>
+      Folder
+    </div>
+  ),
 }));
+vi.mock(
+  "@/sidebar/tree/FolderItem/folder-host-count",
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    folderHostCount: () => 1,
+  }),
+);
 vi.mock("@/sidebar/tree/HostItem/HostItem", () => ({
   HostItem: ({ onOpenTab }: { onOpenTab: (type: string) => void }) => (
     <button onClick={() => onOpenTab("terminal")}>Host</button>
@@ -208,7 +218,8 @@ it("finds a host inside a closed folder and opens the keyboard-selected match", 
   fireEvent.keyDown(search, { key: "Escape" });
   expect(view.queryByLabelText("hosts.speedSearch")).toBeNull();
   expect(view.container.querySelectorAll("[data-index]")).toHaveLength(1);
-  expect(document.activeElement).toBe(list);
+  // The match was in a closed folder, so the folder's own row gets the focus.
+  expect(document.activeElement?.getAttribute("role")).toBe("treeitem");
 
   fireEvent.keyDown(list, { key: "a" });
   const again = view.getByLabelText("hosts.speedSearch");

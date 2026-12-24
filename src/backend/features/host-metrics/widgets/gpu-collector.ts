@@ -25,7 +25,7 @@ export interface GpuProcess {
 }
 
 export interface GpuMetrics {
-  source: "nvidia-smi" | "amdgpu" | "none";
+  source: "nvidia-smi" | "amdgpu" | "system" | "none";
   gpus: GpuDevice[];
   processes: GpuProcess[];
 }
@@ -48,6 +48,11 @@ const GPU_QUERY_FIELDS = [
   "name",
 ];
 const APPS_QUERY_FIELDS = ["gpu_uuid", "pid", "used_memory", "process_name"];
+/** What nvidia-smi is asked for, on every system. */
+export const NVIDIA_QUERY = {
+  gpus: GPU_QUERY_FIELDS.join(","),
+  processes: APPS_QUERY_FIELDS.join(","),
+};
 
 const NVIDIA_SMI_COMMAND = [
   "command -v nvidia-smi >/dev/null 2>&1 || exit 0;",

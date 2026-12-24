@@ -1,7 +1,7 @@
-import { isRemoteProtocol } from "../lib/file-protocol";
-import { asksForFactor } from "@/auth/StepUpPrompt";
+import { isLoginProtocol } from "../lib/file-protocol";
+import { asksForFactor } from "@/auth/step-up";
 import { resolveConnectionOrigin } from "@/lib/connection-origin";
-import { createFrontendLogger } from "@/lib/frontend-logger";
+import { fileLogger } from "@/lib/frontend-logger";
 import axios from "axios";
 import { fileProtocol } from "../host-settings";
 import type { FileItem, SSHHost } from "../host-types";
@@ -28,8 +28,7 @@ import {
   setSessionOrigin,
   setSessionProtocol,
 } from "./client";
-
-const fileLogger = createFrontendLogger("FILE");
+import { withUploadSlot } from "./resumable-upload";
 
 type ApiConnectionLog = {
   type: "info" | "success" | "warning" | "error";
@@ -140,7 +139,7 @@ export async function connectSSH(
     await resolveConnectionOrigin({ connectionOrigin }),
   );
   let protocol: string | null = null;
-  if (quickLogin && isRemoteProtocol(quickLogin.protocol)) {
+  if (quickLogin && isLoginProtocol(quickLogin.protocol)) {
     protocol = quickLogin.protocol;
   } else {
     try {
@@ -170,7 +169,9 @@ export async function connectSSH(
         }
       : { sessionId, hostId: body.hostId };
   try {
-    const response = await getFileManagerApiForSession(sessionId).post(
+    const response = await getFileManagerApiForSession(
+      sessionId,
+    ).post<SSHConnectResult>(
       "/connect",
       ftp ? remoteBody : { sessionId, ...body },
       { timeout: 120000 },
@@ -235,10 +236,9 @@ export async function verifySSHTOTP(
   totpCode: string,
 ): Promise<Record<string, unknown>> {
   try {
-    const response = await getFileManagerApiForSession(sessionId).post(
-      "/connect-totp",
-      { sessionId, totpCode },
-    );
+    const response = await getFileManagerApiForSession(sessionId).post<
+      Record<string, unknown>
+    >("/connect-totp", { sessionId, totpCode });
     return response.data;
   } catch (error) {
     handleApiError(error, "verify SSH TOTP");
@@ -249,10 +249,9 @@ export async function verifySSHBrowserSignIn(
   sessionId: string,
 ): Promise<Record<string, unknown>> {
   try {
-    const response = await getFileManagerApiForSession(sessionId).post(
-      "/connect-browser-sign-in",
-      { sessionId },
-    );
+    const response = await getFileManagerApiForSession(sessionId).post<
+      Record<string, unknown>
+    >("/connect-browser-sign-in", { sessionId });
     return response.data;
   } catch (error) {
     handleApiError(error, "verify SSH browser sign-in");
@@ -263,10 +262,9 @@ export async function getSSHStatus(
   sessionId: string,
 ): Promise<{ connected: boolean }> {
   try {
-    const response = await getFileManagerApiForSession(sessionId).get(
-      "/status",
-      { params: { sessionId } },
-    );
+    const response = await getFileManagerApiForSession(sessionId).get<{
+      connected: boolean;
+    }>("/status", { params: { sessionId } });
     return response.data;
   } catch (error) {
     handleApiError(error, "get SSH status");
@@ -277,10 +275,9 @@ export async function keepSSHAlive(
   sessionId: string,
 ): Promise<Record<string, unknown>> {
   try {
-    const response = await getFileManagerApiForSession(sessionId).post(
-      "/keepalive",
-      { sessionId },
-    );
+    const response = await getFileManagerApiForSession(sessionId).post<
+      Record<string, unknown>
+    >("/keepalive", { sessionId });
     return response.data;
   } catch (error) {
     handleApiError(error, "SSH keepalive");
@@ -298,18 +295,18 @@ export async function listSSHFiles(
     path,
     async () => {
       try {
-        const response = await getFileManagerApiForSession(sessionId).get(
-          "/listFiles",
-          {
-            params: {
-              sessionId,
-              path,
-              epoch: String(epoch),
-              ...(options.force ? { force: true } : {}),
-              ...(options.prefetch ? { prefetch: "true" } : {}),
-            },
+        const response = await getFileManagerApiForSession(sessionId).get<{
+          files: FileItem[];
+          path: string;
+        }>("/listFiles", {
+          params: {
+            sessionId,
+            path,
+            epoch: String(epoch),
+            ...(options.force ? { force: true } : {}),
+            ...(options.prefetch ? { prefetch: "true" } : {}),
           },
-        );
+        });
         return response.data || { files: [], path };
       } catch (error) {
         handleApiError(error, "list SSH files");
@@ -333,10 +330,11 @@ export async function identifySSHSymlink(
   path: string,
 ): Promise<{ path: string; target: string; type: "directory" | "file" }> {
   try {
-    const response = await getFileManagerApiForSession(sessionId).get(
-      "/identifySymlink",
-      { params: { sessionId, path } },
-    );
+    const response = await getFileManagerApiForSession(sessionId).get<{
+      path: string;
+      target: string;
+      type: "directory" | "file";
+    }>("/identifySymlink", { params: { sessionId, path } });
     return response.data;
   } catch (error) {
     handleApiError(error, "identify SSH symlink");
@@ -348,10 +346,9 @@ export async function resolveSSHPath(
   path: string,
 ): Promise<string> {
   try {
-    const response = await getFileManagerApiForSession(sessionId).get(
-      "/resolvePath",
-      { params: { sessionId, path } },
-    );
+    const response = await getFileManagerApiForSession(sessionId).get<{
+      resolvedPath?: string;
+    }>("/resolvePath", { params: { sessionId, path } });
     return response.data?.resolvedPath || path;
   } catch {
     return path;
@@ -368,10 +365,11 @@ export async function readSSHFile(
     path,
     async () => {
       try {
-        const response = await getFileManagerApiForSession(sessionId).get(
-          "/readFile",
-          { params: { sessionId, path, preserveBytes: true } },
-        );
+        const response = await getFileManagerApiForSession(
+          sessionId,
+        ).get<FileContentResult>("/readFile", {
+          params: { sessionId, path, preserveBytes: true },
+        });
         return response.data;
       } catch (error: unknown) {
         const httpError = asHttpError(error);
@@ -407,17 +405,16 @@ export async function writeSSHFile(
   encoding?: "base64" | "utf8",
 ): Promise<Record<string, unknown>> {
   try {
-    const response = await getFileManagerApiForSession(sessionId).post(
-      "/writeFile",
-      {
-        sessionId,
-        path,
-        content,
-        hostId,
-        userId,
-        ...(encoding ? { encoding } : {}),
-      },
-    );
+    const response = await getFileManagerApiForSession(sessionId).post<
+      Record<string, unknown>
+    >("/writeFile", {
+      sessionId,
+      path,
+      content,
+      hostId,
+      userId,
+      ...(encoding ? { encoding } : {}),
+    });
 
     if (
       response.data &&
@@ -450,6 +447,7 @@ export async function uploadSSHFile(
   signal?: AbortSignal,
   overwrite = true,
   uploadRoot?: string,
+  transfer?: string,
 ): Promise<Record<string, unknown>> {
   // Browser-side safety: any single multipart body approaching 2^31 bytes (~2.14GB)
   // crashes the XHR/ArrayBuffer pipeline in both Chromium (Electron) and Firefox,
@@ -495,24 +493,23 @@ export async function uploadSSHFile(
           const end = Math.min(start + CHUNK_SIZE_BYTES, file.size);
           const chunkBlob = file.slice(start, end);
 
-          const response = await getFileManagerApiForSession(sessionId).post(
-            "/uploadFileChunk",
-            chunkBlob,
-            {
-              params: {
-                sessionId,
-                path,
-                fileName,
-                offset: start,
-                totalSize: file.size,
-                overwrite,
-                ...(uploadRoot ? { uploadRoot } : {}),
-              },
-              headers: { "Content-Type": "application/octet-stream" },
-              timeout: 0,
-              signal,
+          const response = await getFileManagerApiForSession(sessionId).post<
+            Record<string, unknown>
+          >("/uploadFileChunk", chunkBlob, {
+            params: {
+              sessionId,
+              path,
+              fileName,
+              offset: start,
+              totalSize: file.size,
+              overwrite,
+              ...(uploadRoot ? { uploadRoot } : {}),
+              ...(transfer ? { transfer } : {}),
             },
-          );
+            headers: { "Content-Type": "application/octet-stream" },
+            timeout: 0,
+            signal,
+          });
 
           started = true;
           bytesSent = end;
@@ -544,29 +541,32 @@ export async function uploadSSHFile(
     form.append("path", path);
     form.append("overwrite", String(overwrite));
     if (uploadRoot) form.append("uploadRoot", uploadRoot);
+    if (transfer) form.append("transfer", transfer);
     if (hostId !== undefined) form.append("hostId", String(hostId));
     if (userId !== undefined) form.append("userId", userId);
     form.append("file", file, fileName);
 
-    const response = await getFileManagerApiForSession(sessionId).postForm(
-      "/uploadFileStream",
-      form,
-      {
-        timeout: 0,
-        signal,
-        onUploadProgress: (event) => {
-          const totalBytes =
-            typeof event.total === "number" && event.total > 0
-              ? event.total
-              : file.size;
-          onChunkProgress?.({
-            chunkIndex: 0,
-            totalChunks: 1,
-            bytesSent: Math.min(event.loaded, totalBytes),
-            totalBytes,
-          });
+    const response = await withUploadSlot(() =>
+      getFileManagerApiForSession(sessionId).postForm<Record<string, unknown>>(
+        "/uploadFileStream",
+        form,
+        {
+          timeout: 0,
+          signal,
+          onUploadProgress: (event) => {
+            const totalBytes =
+              typeof event.total === "number" && event.total > 0
+                ? event.total
+                : file.size;
+            onChunkProgress?.({
+              chunkIndex: 0,
+              totalChunks: 1,
+              bytesSent: Math.min(event.loaded, totalBytes),
+              totalBytes,
+            });
+          },
         },
-      },
+      ),
     );
     return response.data;
   } catch (error) {
@@ -591,7 +591,9 @@ export async function downloadSSHFile(
   userId?: string,
 ): Promise<DownloadedSSHFile> {
   try {
-    const response = await getFileManagerApiForSession(sessionId).post(
+    const response = await getFileManagerApiForSession(
+      sessionId,
+    ).post<DownloadedSSHFile>(
       "/downloadFile",
       {
         sessionId,
@@ -621,6 +623,7 @@ export async function downloadSSHFileStream(
   filePath: string,
   onProgress?: (event: DownloadProgressEvent) => void,
   signal?: AbortSignal,
+  transfer?: string,
 ): Promise<"browser" | "done"> {
   const fileName = filePath.split("/").pop() || "download";
   if (canDownloadFromServer(sessionId)) {
@@ -634,9 +637,9 @@ export async function downloadSSHFileStream(
     await downloadFromServer(sessionId, filePath, fileName);
     return "browser";
   }
-  const response = await getFileManagerApiForSession(sessionId).post(
+  const response = await getFileManagerApiForSession(sessionId).post<Blob>(
     "/downloadFileStream",
-    { sessionId, path: filePath },
+    { sessionId, path: filePath, transfer },
     {
       responseType: "blob",
       timeout: 0,
@@ -646,7 +649,7 @@ export async function downloadSSHFileStream(
         : undefined,
     },
   );
-  const blob = response.data as Blob;
+  const blob = response.data;
   triggerBlobDownload(blob, fileName);
   return "done";
 }
@@ -660,6 +663,7 @@ export async function downloadSSHFolder(
   folderPath: string,
   onProgress?: (event: DownloadProgressEvent) => void,
   signal?: AbortSignal,
+  transfer?: string,
 ): Promise<"browser" | "done"> {
   const api = getFileManagerApiForSession(sessionId);
   const { data } = await api.post<{
@@ -678,7 +682,7 @@ export async function downloadSSHFolder(
   }
   const response = await api.post(
     "/downloadFolderStream",
-    { sessionId, path: folderPath, format: data.format },
+    { sessionId, path: folderPath, format: data.format, transfer },
     {
       responseType: "blob",
       timeout: 0,
@@ -692,6 +696,7 @@ export async function downloadSSHFolder(
   return "done";
 }
 
+import { hostLogin } from "../connect-login";
 import { deleteSSHItem } from "./ssh-file-mutations";
 export * from "./ssh-file-mutations";
 
@@ -723,28 +728,7 @@ export async function ensureSSHSessionForHost(
   }
 
   try {
-    const result = await connectSSH(sessionId, {
-      hostId: host.id,
-      syncId: host.syncId ?? null,
-      ip: host.ip,
-      port: host.port,
-      username: host.username,
-      password: host.password,
-      sshKey: host.key,
-      keyPassword: host.keyPassword,
-      authType: host.authType,
-      credentialId: host.credentialId,
-      userId: host.userId,
-      forceKeyboardInteractive: host.forceKeyboardInteractive,
-      jumpHosts: host.jumpHosts,
-      connectionOrigin: host.connectionOrigin,
-      useSocks5: host.useSocks5,
-      socks5Host: host.socks5Host,
-      socks5Port: host.socks5Port,
-      socks5Username: host.socks5Username,
-      socks5Password: host.socks5Password,
-      socks5ProxyChain: host.socks5ProxyChain,
-    });
+    const result = await connectSSH(sessionId, hostLogin(host));
 
     if (
       result?.requires_totp ||

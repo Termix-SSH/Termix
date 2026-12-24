@@ -12,6 +12,7 @@ import {
   type LocalSshServer,
 } from "../../fixtures/local-ssh-server.js";
 import { startServer, type TestServer } from "./helpers.js";
+import type { SyncEntry } from "../../../../types/folder-sync.js";
 import { jobs } from "../../../jobs/jobs.js";
 
 vi.mock("../../../rbac/permission-manager.js", () => ({
@@ -195,6 +196,96 @@ describe.skipIf(process.platform === "win32")(
         body: { taskId },
       });
       expect(stopped.body).toEqual({ stopped: true });
+    });
+
+    it("lists a whole tree for a sync, links and all", async () => {
+      const base = dir("sync tree");
+      const odd = "it's $(touch hacked) `x`\nline";
+      fs.mkdirSync(path.join(base, "src", "deep"), { recursive: true });
+      fs.mkdirSync(path.join(base, "node_modules", "x"), { recursive: true });
+      fs.writeFileSync(path.join(base, "src", odd), "12345");
+      fs.utimesSync(path.join(base, "src", odd), 1000, 1000);
+      fs.symlinkSync(root, path.join(base, "out"));
+      const started = await post("/listTree", {
+        path: `${base}/`,
+        ignore: ["node_modules/"],
+      });
+      expect(started.status, JSON.stringify(started.body)).toBe(200);
+      const { events } = await read(started.body.taskId);
+      expect(events.at(-1)).toMatchObject({ kind: "side", windows: false });
+      const entries = events
+        .flatMap((event) => (event as { entries?: SyncEntry[] }).entries ?? [])
+        .sort((a, b) => (a.path < b.path ? -1 : 1));
+      expect(entries).toMatchObject([
+        { path: "node_modules", type: "folder", ignored: true },
+        { path: "out", type: "link" },
+        { path: "src", type: "folder" },
+        { path: "src/deep", type: "folder" },
+        { path: `src/${odd}`, type: "file", size: 5, modified: 1_000_000 },
+      ]);
+    });
+
+    it("fails for a folder that is not there", async () => {
+      const started = await post("/listTree", { path: path.join(root, "no") });
+      const page = await read(started.body.taskId);
+      expect(page.error).toBeTruthy();
+      expect(page.events).toEqual([]);
+    });
+
+    it("hashes names a shell would trip over", async () => {
+      const base = dir("sync hash");
+      const names = ["plain", "-n", "a'b", "$(touch hacked)", "two\nlines"];
+      const files = names.map((name) => {
+        const file = path.join(base, name);
+        fs.writeFileSync(file, name);
+        return file;
+      });
+      const started = await post("/hashFiles", {
+        paths: [...files, path.join(base, "none"), base],
+      });
+      expect(started.status, JSON.stringify(started.body)).toBe(200);
+      const { events } = await read(started.body.taskId);
+      expect(events).toEqual([
+        ...names.map((name, index) => ({
+          kind: "hash",
+          index,
+          hash: crypto.createHash("sha256").update(name).digest("hex"),
+        })),
+        { kind: "hash", index: names.length, hash: null },
+        { kind: "hash", index: names.length + 1, hash: null },
+      ]);
+      expect(fs.readdirSync(base).sort()).toEqual([...names].sort());
+    });
+
+    it("refuses bad sync requests", async () => {
+      for (const body of [
+        {},
+        { path: "relative" },
+        { path: "/a\0b" },
+        { path: root, ignore: "x" },
+        { path: root, ignore: ["!x"] },
+        { path: root, ignore: Array(201).fill("x") },
+        { path: root, ignore: [1] },
+      ]) {
+        expect((await post("/listTree", body)).status).toBe(400);
+      }
+      for (const paths of [
+        undefined,
+        [],
+        "x",
+        ["relative"],
+        [1],
+        Array(501).fill("/a"),
+      ]) {
+        expect((await post("/hashFiles", { paths })).status).toBe(400);
+      }
+      for (const route of ["/listTree", "/hashFiles"]) {
+        const other = await server.request("POST", route, {
+          user: "user-2",
+          body: { sessionId: S, path: root, paths: [root] },
+        });
+        expect(other.status).toBeGreaterThanOrEqual(400);
+      }
     });
 
     it("says why a file cannot be followed", async () => {

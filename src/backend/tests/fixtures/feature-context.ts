@@ -18,9 +18,22 @@ export async function featureDbOf(
   const client = await db.client<PortableDatabase>().catch(() => null);
   return {
     dialect: db.dialect,
-    persist: () => db.persist(),
     define: (definition) => buildTable(featureId, definition) as never,
     client: () => client as PortableDatabase,
+  };
+}
+
+type Access = (id: number, level: never) => Promise<{ hasAccess: boolean }>;
+
+/** ctx.hosts.withAccess for a fake that only has checkAccess. */
+function withAccessOf(hosts: { checkAccess: Access }) {
+  return async (ids: Iterable<number>, level = "connect") => {
+    const seen = new Set<number>();
+    for (const id of ids) {
+      const access = await hosts.checkAccess(id, level as never);
+      if (access.hasAccess) seen.add(id);
+    }
+    return seen;
   };
 }
 
@@ -38,6 +51,26 @@ export async function featureContextOf(
     ...ctx,
     id: ctx.pluginId,
     db: await featureDbOf(ctx.pluginId, ctx.db),
+    // Tests change these after activation, so each call reads them again.
+    settings: Object.assign(ctx.settings, {
+      hostValuesFor: async (userId: string, hostId?: number) =>
+        hostId === undefined
+          ? {
+              ...(await ctx.settings.getAll("host", null)),
+              ...(await ctx.settings.getAll("user", userId)),
+            }
+          : ctx.settings.getAll("host", hostId),
+      getAllForHosts: async (ids: number[]) =>
+        new Map(
+          await Promise.all(
+            ids.map(
+              async (id) =>
+                [id, await ctx.settings.getAll("host", id)] as const,
+            ),
+          ),
+        ),
+    }),
+    hosts: Object.assign(ctx.hosts, { withAccess: withAccessOf(ctx.hosts) }),
     schedule: {
       ...ctx.schedule,
       saved: (name: string, options: SavedScheduleOptions) => {

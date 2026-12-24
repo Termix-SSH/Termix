@@ -13,7 +13,6 @@ export type {
 } from "@/api/types";
 export {
   TRUST_TOKEN_KEY,
-  appReadyPromise,
   authApi,
   createRemoteOriginApiInstance,
   getBackendUrl,
@@ -158,6 +157,8 @@ export {
   revokeHostAccess,
   getHostAuthOverride,
   setHostAuthOverride,
+  getFolderAuthOverride,
+  setFolderAuthOverride,
   getPermissionsCatalog,
 } from "@/api/rbac-api";
 export type { PermissionCatalogEntry } from "@/api/rbac-api";

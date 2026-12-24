@@ -33,10 +33,7 @@ describe("checkSmartRules", () => {
     ["no rules", { match: "any", rules: [] }],
     ["an unknown field", { match: "any", rules: [{ field: "x" }] }],
     ["a rule with no value", { match: "any", rules: [{ ...tag, values: [] }] }],
-    [
-      "a number as a value",
-      { match: "any", rules: [{ ...tag, values: [1] }] },
-    ],
+    ["a number as a value", { match: "any", rules: [{ ...tag, values: [1] }] }],
     [
       "no days",
       { match: "any", rules: [{ field: "lastUsed", days: 0, older: false }] },

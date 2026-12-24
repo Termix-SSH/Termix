@@ -15,6 +15,7 @@ import type {
 } from "../plugins/sdk/backend.js";
 import { authLogger } from "../logging/logger.js";
 import { LoginMethodError } from "./types.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 /** sessions.restriction of a session that may only set up a second factor. */
 export const SECOND_FACTOR_SETUP = "second-factor-setup";
@@ -132,7 +133,7 @@ export async function evaluateAuthPolicy(
       authLogger.warn("Login policy failed, refusing the login", {
         operation: "auth_policy",
         pluginId: entry.pluginId,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
       throw unavailable();
     }

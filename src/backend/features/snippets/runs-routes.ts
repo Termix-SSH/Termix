@@ -9,9 +9,7 @@ import {
 import { extractSecretNames } from "../../../types/snippets/variables.js";
 import { getAccessibleSnippet, stringValues } from "./route-helpers.js";
 import { actor, logError } from "../shared/requests.js";
-import { createRunStore, type RunStore } from "./runs.js";
-
-export const MAX_RUN_HOSTS = 200;
+import { createRunStore, MAX_RUN_HOSTS, type RunStore } from "./runs.js";
 
 function hostIdList(raw: unknown): number[] | null {
   if (!Array.isArray(raw) || raw.length === 0) return null;
@@ -140,7 +138,7 @@ export function registerRunsRoutes(
    * /plugin-api/snippets/runs:
    *   get:
    *     summary: List the caller's recent many-host runs
-   *     description: The last 20 runs, newest first, with each host's result. Kept in memory only.
+   *     description: The last 20 runs started by hand and the last 20 scheduled ones (those have scheduleId), newest first, with each host's result. Kept in memory only.
    *     tags:
    *       - Snippets
    *     responses:

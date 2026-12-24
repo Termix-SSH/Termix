@@ -2,6 +2,8 @@ import type { Request, Response, Router } from "express";
 import type { TunnelConnection } from "./types.js";
 import type { SavedTunnelStore } from "./saved-store.js";
 import type { FeatureContext } from "../types.js";
+import { sharedSaveRefusal } from "./shared-saves.js";
+import { isSocketPath, socketOf } from "../../../types/tunnels/sockets.js";
 
 const MAX_TUNNELS_PER_HOST = 100;
 
@@ -13,7 +15,7 @@ function validPort(value: unknown): boolean {
   );
 }
 
-/** Every item must be a server tunnel with a known mode and valid ports. */
+/** Every item must be a server tunnel with a known mode and two usable ends. */
 function validateSavedTunnels(value: unknown): value is TunnelConnection[] {
   if (!Array.isArray(value) || value.length > MAX_TUNNELS_PER_HOST) {
     return false;
@@ -26,8 +28,16 @@ function validateSavedTunnels(value: unknown): value is TunnelConnection[] {
       return false;
     }
     if (tunnel.scope !== undefined && tunnel.scope !== "s2s") return false;
-    if (!validPort(tunnel.sourcePort)) return false;
-    return mode === "dynamic" || validPort(tunnel.endpointPort);
+    const listen = socketOf(tunnel.listenSocket);
+    const target = socketOf(tunnel.targetSocket);
+    if (mode === "dynamic") {
+      return !listen && !target && validPort(tunnel.sourcePort);
+    }
+    // A socket takes the place of its end's address and port.
+    return (
+      (listen ? isSocketPath(listen) : validPort(tunnel.sourcePort)) &&
+      (target ? isSocketPath(target) : validPort(tunnel.endpointPort))
+    );
   });
 }
 
@@ -95,7 +105,7 @@ export function registerSavedTunnelRoutes(
    *       400:
    *         description: A tunnel is not valid.
    *       403:
-   *         description: No edit access to the host.
+   *         description: No edit access to the host, or a tunnel only its owner may add.
    */
   router.put("/saved/:hostId", async (req: Request, res: Response) => {
     const hostId = Number(req.params.hostId);
@@ -110,6 +120,14 @@ export function registerSavedTunnelRoutes(
     if (!host) {
       return res.status(403).json({ error: "Access denied to this host" });
     }
+
+    const refusal = await sharedSaveRefusal(
+      ctx,
+      hostId,
+      connections,
+      (await store.get(hostId))?.connections ?? [],
+    );
+    if (refusal) return res.status(403).json({ error: refusal });
 
     await store.set(hostId, host.userId, connections);
     res.json({ hostId, connections });

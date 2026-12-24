@@ -90,7 +90,7 @@ export function NewApiKeyForm({
             <Button
               aria-label={t("common.copy")}
               onClick={() => {
-                copyToClipboard(token);
+                copyToClipboard(token, { secret: true });
                 toast.info(t("settings.account.copied"));
               }}
             >

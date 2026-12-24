@@ -3,11 +3,11 @@ import type { SearchScope } from "./hooks/useFileSearch";
 import type { UndoAction } from "./file-manager-types";
 
 import { usePluginUiPreferences, useSettings, useTranslation } from "@/app-api";
-import { useConfirm } from "@/components/surface/surface-scope";
-import { useConnectionLog } from "@/ssh/connection-log/ConnectionLogContext";
+import { useConfirm } from "@/components/surface/surface-hooks.ts";
+import { useConnectionLog } from "@/ssh/connection-log/use-connection-log.ts";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { useWindowManager } from "./components/WindowManager.tsx";
+import { useWindowManager } from "@/features/file-manager/components/window-context.ts";
 import { type DiskFilesystem } from "./disk-info";
 import type {
   CreateIntent,
@@ -265,7 +265,8 @@ export function useFilesState({
   const [pendingSudoOperation, setPendingSudoOperation] =
     useState<PendingSudoOperation | null>(null);
 
-  const { selectedFiles, clearSelection, setSelection } = useFileSelection();
+  const { selectedFiles, clearSelection, setSelection, keepSelection } =
+    useFileSelection();
 
   const commitFilesForPath = useCallback(
     (sessionId: string, path: string, next: FileItem[]) => {
@@ -453,6 +454,7 @@ export function useFilesState({
     listError,
     deletingPaths,
     setSelection,
+    keepSelection,
     editingFile,
     contextMenu,
     trashOpen,

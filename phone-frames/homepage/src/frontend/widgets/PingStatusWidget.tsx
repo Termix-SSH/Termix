@@ -30,40 +30,42 @@ function PingStatusWidget({
   const [results, setResults] = useState<Record<string, PingResult | null>>({});
   const [pending, setPending] = useState<Record<string, boolean>>({});
 
-  const fetchAll = async () => {
-    if (urls.length === 0) return;
-    const newPending: Record<string, boolean> = {};
-    urls.forEach((u) => {
-      newPending[u.url] = true;
-    });
-    setPending(newPending);
-
-    await Promise.all(
-      urls.map(async (u) => {
-        try {
-          const res = await api.get("/ping", { params: { url: u.url } });
-          const r = res.data as PingResult;
-          setResults((prev) => ({ ...prev, [u.url]: r }));
-        } catch {
-          setResults((prev) => ({
-            ...prev,
-            [u.url]: { ok: false, statusCode: null, latencyMs: 0 },
-          }));
-        } finally {
-          setPending((prev) => ({ ...prev, [u.url]: false }));
-        }
-      }),
-    );
-  };
-
   const interval = Math.max(10, refreshInterval || 30);
 
+  const urlsKey = JSON.stringify(urls);
+
   useEffect(() => {
+    const list = JSON.parse(urlsKey) as typeof urls;
+    const fetchAll = async () => {
+      if (list.length === 0) return;
+      const newPending: Record<string, boolean> = {};
+      list.forEach((u) => {
+        newPending[u.url] = true;
+      });
+      setPending(newPending);
+
+      await Promise.all(
+        list.map(async (u) => {
+          try {
+            const res = await api.get("/ping", { params: { url: u.url } });
+            const r = res.data as PingResult;
+            setResults((prev) => ({ ...prev, [u.url]: r }));
+          } catch {
+            setResults((prev) => ({
+              ...prev,
+              [u.url]: { ok: false, statusCode: null, latencyMs: 0 },
+            }));
+          } finally {
+            setPending((prev) => ({ ...prev, [u.url]: false }));
+          }
+        }),
+      );
+    };
     fetchAll();
     return runVisibleInterval(() => {
       void fetchAll();
     }, interval * 1000);
-  }, [JSON.stringify(urls), interval]);
+  }, [api, urlsKey, interval]);
 
   if (urls.length === 0) {
     return (

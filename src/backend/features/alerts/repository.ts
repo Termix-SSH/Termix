@@ -2,6 +2,7 @@ import {
   and,
   desc,
   eq,
+  gte,
   inArray,
   isNotNull,
   isNull,
@@ -20,12 +21,18 @@ import {
   type ChannelType,
   type DeliveryResult,
   type Severity,
+  type SummarySettings,
+  type WeeklyWindow,
 } from "../../../types/alerts/types.js";
-import type { FeatureDatabase, FeatureTable } from "../types.js";
+import { insertId } from "../shared/insert-id.js";
+import type { FeatureDatabase } from "../types.js";
 import {
   channels as channelsDef,
   dismissed as dismissedDef,
+  followups as followupsDef,
+  held as heldDef,
   items as itemsDef,
+  maintenance as maintenanceDef,
   rules as rulesDef,
 } from "./tables.js";
 
@@ -38,6 +45,9 @@ interface ChannelRow {
   enabled: boolean;
   createdAt: string;
   updatedAt: string;
+  quiet: string | null;
+  summary: string | null;
+  lastSummaryAt: string | null;
 }
 
 interface ItemRow {
@@ -54,6 +64,9 @@ interface ItemRow {
   deliveries: string | null;
   readAt: string | null;
   createdAt: string;
+  muted: boolean;
+  problemKey: string | null;
+  resolved: boolean;
 }
 
 interface RuleRow {
@@ -65,6 +78,9 @@ interface RuleRow {
   channelIds: string;
   enabled: boolean;
   createdAt: string;
+  repeatMinutes: number;
+  repeatCount: number;
+  escalateChannelId: number | null;
 }
 
 interface DismissedRow {
@@ -85,6 +101,9 @@ interface NewItem {
   context?: Record<string, unknown> | null;
   dedupeKey?: string | null;
   createdAt?: string;
+  muted?: boolean;
+  problemKey?: string | null;
+  resolved?: boolean;
 }
 
 interface ItemFilter {
@@ -102,6 +121,10 @@ export interface DeliverableChannel {
   type: ChannelType;
   enabled: boolean;
   config: Record<string, unknown> | null;
+  quiet: WeeklyWindow | null;
+  summary: SummarySettings | null;
+  lastSummaryAt: string | null;
+  createdAt: string;
 }
 
 export type AlertsRepository = Awaited<
@@ -125,7 +148,9 @@ function asChannelType(value: unknown): ChannelType {
     : "webhook";
 }
 
-function toItem(row: Omit<ItemRow, "userId" | "dedupeKey">): AlertItem {
+function toItem(
+  row: Omit<ItemRow, "userId" | "dedupeKey" | "problemKey" | "resolved">,
+): AlertItem {
   return {
     id: Number(row.id),
     source: row.source,
@@ -138,6 +163,7 @@ function toItem(row: Omit<ItemRow, "userId" | "dedupeKey">): AlertItem {
     deliveries: parseJson<DeliveryResult[]>(row.deliveries),
     readAt: row.readAt ?? null,
     createdAt: String(row.createdAt),
+    muted: !!row.muted,
   };
 }
 
@@ -150,6 +176,10 @@ function toRule(row: RuleRow): AlertRule {
     minSeverity: isSeverity(row.minSeverity) ? row.minSeverity : "warning",
     channelIds: channelIds.map(Number).filter(Number.isInteger),
     enabled: !!row.enabled,
+    repeatMinutes: Number(row.repeatMinutes) || 0,
+    repeatCount: Number(row.repeatCount) || 0,
+    escalateChannelId:
+      row.escalateChannelId == null ? null : Number(row.escalateChannelId),
   };
 }
 
@@ -161,24 +191,9 @@ export async function createAlertsRepository(
   const items = db.define<ItemRow>(itemsDef);
   const rules = db.define<RuleRow>(rulesDef);
   const dismissed = db.define<DismissedRow>(dismissedDef);
-
-  /** Inserts one row and returns its id. MySQL has no RETURNING. */
-  async function insertId(
-    table: FeatureTable<{ id: number }>,
-    values: Record<string, unknown>,
-  ): Promise<number> {
-    const drizzle = db.client();
-    if (db.dialect === "mysql") {
-      const result = await drizzle.insert(table).values(values);
-      const header = Array.isArray(result) ? result[0] : result;
-      return Number(header?.insertId);
-    }
-    const rows = await drizzle
-      .insert(table)
-      .values(values)
-      .returning({ id: table.id });
-    return Number(rows[0].id);
-  }
+  const held = db.define<{ id: number; userId: string }>(heldDef);
+  const followups = db.define<{ id: number; userId: string }>(followupsDef);
+  const maintenance = db.define<{ id: number; userId: string }>(maintenanceDef);
 
   /** Null when the config was never sealed here, i.e. still waiting on its upgrade. */
   async function openConfig(
@@ -197,6 +212,22 @@ export async function createAlertsRepository(
       enabled: !!row.enabled,
       createdAt: String(row.createdAt),
       usable: (await openConfig(row.config)) !== null,
+      quiet: parseJson<WeeklyWindow>(row.quiet),
+      summary: parseJson<SummarySettings>(row.summary),
+    };
+  }
+
+  async function deliverable(row: ChannelRow): Promise<DeliverableChannel> {
+    return {
+      id: Number(row.id),
+      name: row.name,
+      type: asChannelType(row.type),
+      enabled: !!row.enabled,
+      config: await openConfig(row.config),
+      quiet: parseJson<WeeklyWindow>(row.quiet),
+      summary: parseJson<SummarySettings>(row.summary),
+      lastSummaryAt: row.lastSummaryAt ?? null,
+      createdAt: String(row.createdAt),
     };
   }
 
@@ -240,14 +271,22 @@ export async function createAlertsRepository(
     },
 
     async deliverableChannels(userId: string): Promise<DeliverableChannel[]> {
-      const rows = await channelRows(userId);
+      return Promise.all((await channelRows(userId)).map(deliverable));
+    },
+
+    /** Every user's channels of one type. */
+    async channelsOfType(
+      type: ChannelType,
+    ): Promise<Array<DeliverableChannel & { userId: string }>> {
+      const drizzle = db.client();
+      const rows: ChannelRow[] = await drizzle
+        .select()
+        .from(channels)
+        .where(eq(channels.type, type));
       return Promise.all(
         rows.map(async (row) => ({
-          id: Number(row.id),
-          name: row.name,
-          type: asChannelType(row.type),
-          enabled: !!row.enabled,
-          config: await openConfig(row.config),
+          ...(await deliverable(row)),
+          userId: row.userId,
         })),
       );
     },
@@ -259,10 +298,12 @@ export async function createAlertsRepository(
         type: ChannelType;
         config: Record<string, unknown>;
         enabled?: boolean;
+        quiet?: WeeklyWindow | null;
+        summary?: SummarySettings | null;
       },
     ): Promise<number> {
       const now = new Date().toISOString();
-      const id = await insertId(channels, {
+      const id = await insertId(db, channels, {
         userId,
         name: input.name,
         type: input.type,
@@ -270,8 +311,10 @@ export async function createAlertsRepository(
         enabled: input.enabled !== false,
         createdAt: now,
         updatedAt: now,
+        quiet: input.quiet ? JSON.stringify(input.quiet) : null,
+        summary: input.summary ? JSON.stringify(input.summary) : null,
+        lastSummaryAt: input.summary ? now : null,
       });
-      await db.persist();
       return id;
     },
 
@@ -283,9 +326,12 @@ export async function createAlertsRepository(
         type?: ChannelType;
         config?: Record<string, unknown>;
         enabled?: boolean;
+        quiet?: WeeklyWindow | null;
+        summary?: SummarySettings | null;
       },
     ): Promise<boolean> {
-      if (!(await findChannelRow(userId, id))) return false;
+      const row = await findChannelRow(userId, id);
+      if (!row) return false;
       const values: Record<string, unknown> = {
         updatedAt: new Date().toISOString(),
       };
@@ -295,12 +341,20 @@ export async function createAlertsRepository(
       if (patch.config !== undefined) {
         values.config = await secrets.seal(JSON.stringify(patch.config));
       }
+      if (patch.quiet !== undefined) {
+        values.quiet = patch.quiet ? JSON.stringify(patch.quiet) : null;
+      }
+      if (patch.summary !== undefined) {
+        values.summary = patch.summary ? JSON.stringify(patch.summary) : null;
+        // A summary just turned on starts counting from now.
+        if (patch.summary && !row.summary)
+          values.lastSummaryAt = values.updatedAt;
+      }
       const drizzle = db.client();
       await drizzle
         .update(channels)
         .set(values)
         .where(and(eq(channels.id, id), eq(channels.userId, userId)));
-      await db.persist();
       return true;
     },
 
@@ -312,23 +366,24 @@ export async function createAlertsRepository(
         .where(and(eq(channels.id, id), eq(channels.userId, userId)));
       // Rules keep working with the channels they still name.
       for (const rule of await repository.listRules(userId)) {
-        if (!rule.channelIds.includes(id)) continue;
+        const escalates = rule.escalateChannelId === id;
+        if (!rule.channelIds.includes(id) && !escalates) continue;
         await drizzle
           .update(rules)
           .set({
             channelIds: JSON.stringify(
               rule.channelIds.filter((channelId) => channelId !== id),
             ),
+            ...(escalates ? { escalateChannelId: null } : {}),
           })
           .where(eq(rules.id, rule.id));
       }
-      await db.persist();
       return true;
     },
 
     async insertItem(item: NewItem): Promise<AlertItem> {
       const createdAt = item.createdAt ?? new Date().toISOString();
-      const id = await insertId(items, {
+      const id = await insertId(db, items, {
         userId: item.userId,
         source: item.source,
         category: item.category,
@@ -339,8 +394,10 @@ export async function createAlertsRepository(
         context: item.context ? JSON.stringify(item.context) : null,
         dedupeKey: item.dedupeKey ?? null,
         createdAt,
+        muted: !!item.muted,
+        problemKey: item.problemKey ?? null,
+        resolved: !!item.resolved,
       });
-      await db.persist({ lazy: true });
       return toItem({
         id,
         ...item,
@@ -350,6 +407,7 @@ export async function createAlertsRepository(
         deliveries: null,
         readAt: null,
         createdAt,
+        muted: !!item.muted,
       });
     },
 
@@ -359,10 +417,14 @@ export async function createAlertsRepository(
         .update(items)
         .set({ deliveries: JSON.stringify(results) })
         .where(eq(items.id, id));
-      await db.persist({ lazy: true });
     },
 
-    async hasUnreadWithKey(userId: string, key: string): Promise<boolean> {
+    async hasUnreadWithKey(
+      userId: string,
+      key: string,
+      // A muted one was never heard, so it only stands in for another muted one.
+      includeMuted = false,
+    ): Promise<boolean> {
       const drizzle = db.client();
       const rows = await drizzle
         .select({ id: items.id })
@@ -372,6 +434,7 @@ export async function createAlertsRepository(
             eq(items.userId, userId),
             eq(items.dedupeKey, key),
             isNull(items.readAt),
+            includeMuted ? undefined : eq(items.muted, false),
           ),
         )
         .limit(1);
@@ -386,6 +449,83 @@ export async function createAlertsRepository(
         .where(and(eq(items.userId, userId), eq(items.dedupeKey, key)))
         .limit(1);
       return rows.length > 0;
+    },
+
+    /**
+     * The trouble behind `key` came back or ended: earlier alerts about it no
+     * longer stop a new one from being heard. `resolved` marks them over.
+     */
+    async closeProblem(
+      userId: string,
+      key: string,
+      resolved: boolean,
+    ): Promise<void> {
+      const mine = and(eq(items.userId, userId), eq(items.problemKey, key));
+      const drizzle = db.client();
+      if (resolved) {
+        await drizzle
+          .update(items)
+          .set({ resolved: true, dedupeKey: null })
+          .where(mine);
+      } else {
+        await drizzle
+          .update(items)
+          .set({ dedupeKey: null })
+          .where(and(mine, eq(items.resolved, true)));
+      }
+    },
+
+    /** Marks the problem over for whoever has an alert about it. */
+    async resolveEverywhere(key: string): Promise<void> {
+      const drizzle = db.client();
+      await drizzle
+        .update(items)
+        .set({ resolved: true, dedupeKey: null })
+        .where(and(eq(items.problemKey, key), eq(items.resolved, false)));
+    },
+
+    /** Unresolved problems from the last while, the latest of each. */
+    async openProblems(userId: string, since: string): Promise<AlertItem[]> {
+      const drizzle = db.client();
+      const rows = await drizzle
+        .select()
+        .from(items)
+        .where(
+          and(
+            eq(items.userId, userId),
+            isNotNull(items.problemKey),
+            eq(items.resolved, false),
+            gte(items.createdAt, since),
+          ),
+        )
+        .orderBy(desc(items.id))
+        .limit(200);
+      const seen = new Set<string>();
+      return rows
+        .filter((row) => {
+          if (seen.has(row.problemKey!)) return false;
+          seen.add(row.problemKey!);
+          return true;
+        })
+        .map(toItem);
+    },
+
+    async isResolved(userId: string, id: number): Promise<boolean> {
+      const drizzle = db.client();
+      const [row] = await drizzle
+        .select({ resolved: items.resolved })
+        .from(items)
+        .where(and(eq(items.id, id), eq(items.userId, userId)));
+      return !!row?.resolved;
+    },
+
+    /** The window ended and the trouble is still there, so it counts now. */
+    async unmute(userId: string, id: number): Promise<void> {
+      const drizzle = db.client();
+      await drizzle
+        .update(items)
+        .set({ muted: false })
+        .where(and(eq(items.id, id), eq(items.userId, userId)));
     },
 
     async listItems(
@@ -421,7 +561,13 @@ export async function createAlertsRepository(
       const [row] = await drizzle
         .select({ count: sql<number>`count(*)` })
         .from(items)
-        .where(and(eq(items.userId, userId), isNull(items.readAt)));
+        .where(
+          and(
+            eq(items.userId, userId),
+            isNull(items.readAt),
+            eq(items.muted, false),
+          ),
+        );
       return Number(row?.count ?? 0);
     },
 
@@ -441,7 +587,6 @@ export async function createAlertsRepository(
         .update(items)
         .set({ readAt: read ? new Date().toISOString() : null })
         .where(and(...conditions));
-      await db.persist();
     },
 
     async deleteItem(userId: string, id: number): Promise<AlertItem | null> {
@@ -451,7 +596,6 @@ export async function createAlertsRepository(
       await drizzle
         .delete(items)
         .where(and(eq(items.id, id), eq(items.userId, userId)));
-      await db.persist();
       return item;
     },
 
@@ -466,14 +610,12 @@ export async function createAlertsRepository(
         .where(and(...conditions));
       if (rows.length === 0) return [];
       await drizzle.delete(items).where(and(...conditions));
-      await db.persist();
       return rows.map(toItem);
     },
 
     async pruneItems(olderThan: string): Promise<void> {
       const drizzle = db.client();
       await drizzle.delete(items).where(lt(items.createdAt, olderThan));
-      await db.persist({ lazy: true });
     },
 
     /** Every source and category the user has alerts from, for the rule editor. */
@@ -504,7 +646,7 @@ export async function createAlertsRepository(
       userId: string,
       input: Omit<AlertRule, "id">,
     ): Promise<number> {
-      const id = await insertId(rules, {
+      const id = await insertId(db, rules, {
         userId,
         name: input.name,
         pattern: input.match,
@@ -512,8 +654,10 @@ export async function createAlertsRepository(
         channelIds: JSON.stringify(input.channelIds),
         enabled: input.enabled,
         createdAt: new Date().toISOString(),
+        repeatMinutes: input.repeatMinutes,
+        repeatCount: input.repeatCount,
+        escalateChannelId: input.escalateChannelId,
       });
-      await db.persist();
       return id;
     },
 
@@ -536,9 +680,11 @@ export async function createAlertsRepository(
           minSeverity: input.minSeverity,
           channelIds: JSON.stringify(input.channelIds),
           enabled: input.enabled,
+          repeatMinutes: input.repeatMinutes,
+          repeatCount: input.repeatCount,
+          escalateChannelId: input.escalateChannelId,
         })
         .where(and(eq(rules.id, id), eq(rules.userId, userId)));
-      await db.persist();
       return true;
     },
 
@@ -552,7 +698,6 @@ export async function createAlertsRepository(
       await drizzle
         .delete(rules)
         .where(and(eq(rules.id, id), eq(rules.userId, userId)));
-      await db.persist();
       return true;
     },
 
@@ -573,16 +718,22 @@ export async function createAlertsRepository(
         alertId,
         dismissedAt: new Date().toISOString(),
       });
-      await db.persist();
     },
 
     /** A user's data was wiped: nothing of theirs stays. */
     async wipeUser(userId: string): Promise<void> {
       const drizzle = db.client();
-      for (const table of [items, rules, channels, dismissed]) {
+      for (const table of [
+        items,
+        rules,
+        channels,
+        dismissed,
+        held,
+        followups,
+        maintenance,
+      ]) {
         await drizzle.delete(table).where(eq(table.userId, userId));
       }
-      await db.persist();
     },
   };
   return repository;

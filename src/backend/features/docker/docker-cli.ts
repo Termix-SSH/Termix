@@ -4,11 +4,12 @@ import {
   shellQuote,
   type ContainerRuntime,
 } from "../../hosts/scripts/index.js";
+import { ExpiringMap } from "../../utils/expiring-map.js";
 import type { FeatureContext } from "../types.js";
 import type { SshConnectHost } from "../../hosts/connect/types.js";
 
 /** How Docker commands run on a host. */
-export type SudoMode = "none" | "password" | "passwordless";
+type SudoMode = "none" | "password" | "passwordless";
 
 /** The Docker CLI of one host: which binary, and whether through sudo. */
 export interface DockerCli {
@@ -82,11 +83,13 @@ export function containerCommand(
   cli: DockerCli | ContainerRuntime,
   args: string,
   isWindows = false,
+  extraEnv = "",
 ): string {
   const spec = typeof cli === "string" ? defaultCli(cli) : cli;
   if (isWindows) return sdkContainerCommand(spec.runtime, args, true);
   const bin = spec.path ? shellQuote(spec.path) : spec.runtime;
-  const env = `PATH="${EXTRA_PATH_DIRS}:$PATH"`;
+  const path = `PATH="${EXTRA_PATH_DIRS}:$PATH"`;
+  const env = extraEnv ? `${path} ${extraEnv}` : path;
   if (spec.sudo === "none") return `${env} ${bin} ${args}`;
   return `${SUDO_RUN}${env} ${bin} ${args}`;
 }
@@ -140,10 +143,7 @@ export function consoleCommand(
   return { command: prepared.command, pty: false, stdin: prepared.stdin };
 }
 
-const passwordCaches = new WeakMap<
-  FeatureContext,
-  Map<string, { value: string; at: number }>
->();
+const passwordCaches = new WeakMap<FeatureContext, ExpiringMap<string>>();
 
 /**
  * The host's sudo password for password mode. resolveHost writes an audit
@@ -159,17 +159,15 @@ export async function sudoPasswordFor(
   }
   let cache = passwordCaches.get(ctx);
   if (!cache) {
-    cache = new Map();
+    cache = new ExpiringMap(PASSWORD_CACHE_MS, 1_000);
     passwordCaches.set(ctx, cache);
   }
   const key = `${ctx.currentActor() ?? ""}:${hostId}`;
   const cached = cache.get(key);
-  if (cached && Date.now() - cached.at < PASSWORD_CACHE_MS) {
-    return cached.value;
-  }
+  if (cached !== undefined) return cached;
   const resolved = await ctx.ssh.resolveHost(hostId).catch(() => null);
   const value =
     typeof resolved?.sudoPassword === "string" ? resolved.sudoPassword : "";
-  cache.set(key, { value, at: Date.now() });
+  cache.set(key, value);
   return value;
 }

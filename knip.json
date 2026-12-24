@@ -1,46 +1,65 @@
 {
-  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
       "entry": [
         "src/main.tsx",
         "src/backend/starter.ts",
-        "src/backend/recovery/cli.ts",
         "src/backend/plugins/sandbox/launcher/main.ts",
         "src/backend/features/file-manager/remote-fs/worker.ts",
         "src/backend/features/remote-desktop/engine/worker.ts",
         "src/backend/features/remote-desktop/engine/worker/rdp/kdc-worker.mjs",
         "electron/*.{cjs,js}",
         "scripts/**/*.{cjs,mjs,ts}",
+        "e2e/api/tests/*.api.ts",
         "docker/*.js",
         "src/backend/plugins/sandbox/child/runtime.ts",
         "src/backend/plugins/sandbox/child/harden.ts",
-        "src/backend/database/db/snapshot-worker.ts",
-        "vite.config.ts",
-        "vitest.config.ts",
         "src/**/*.test.{ts,tsx}",
-        "src/backend/tests/fixtures/in-process-runner.ts"
+        "electron/lock-page/*.js",
+        "src/backend/server-backup/swap-cli.ts",
+        "src/backend/tests/features/serial/real-port-child.ts",
+        "e2e/lib/server.mjs",
+        "e2e/specs/*.spec.ts"
       ],
       "project": [
         "src/**/*.{ts,tsx}",
         "electron/**/*.{cjs,js}",
-        "scripts/**/*.{cjs,mjs,ts}"
+        "scripts/**/*.{cjs,mjs,ts}",
+        "e2e/**/*.{mjs,ts}"
       ],
-      "ignore": ["**/*.d.ts", "src/backend/database/db/schema*.ts"],
+      "vitest": {
+        "config": ["vitest.config.ts", "e2e/api/vitest.config.ts"]
+      },
+      "ignore": ["**/*.d.ts"],
       "ignoreDependencies": [
-        "node-pty",
-        "serialport",
         "@deadendjs/swagger-jsdoc",
         "@fontsource-variable/jetbrains-mono",
         "@fontsource/fira-code",
         "@fontsource/jetbrains-mono",
         "@fontsource/source-code-pro",
+        "@sigstore/core",
+        "@tailwindcss/node",
+        "@tailwindcss/oxide",
+        "app-builder-lib",
+        "axe-core",
+        "ejs",
+        "node-pty",
         "postcss-pxtorem",
-        "tailwindcss"
+        "tailwindcss",
+        "undici-types"
       ]
     },
-    "packages/*": {
+    "packages/plugin-sdk": {
+      "entry": ["tests/**/*.test.{ts,tsx}"],
+      "project": ["src/**/*.{ts,tsx}", "cli/**/*.mjs"]
+    },
+    "packages/plugin-kit": {
       "ignore": ["**"]
     }
+  },
+  "ignoreBinaries": ["file", "nft", "nginx", "openssl", "reg", "ss"],
+  "rules": {
+    "optionalPeerDependencies": "off"
   }
 }

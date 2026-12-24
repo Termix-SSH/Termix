@@ -44,6 +44,17 @@ function api(): PluginApiClient {
 // routing them to a remote backend would need a local-to-remote id lookup
 // that does not exist yet.
 
+/** Whether a connected tunnel serves web pages, and over which scheme. */
+export async function getWebTarget(
+  tunnelName: string,
+): Promise<"http" | "https" | null> {
+  const response = await api().post<{ scheme: "http" | "https" | null }>(
+    "/web-target",
+    { tunnelName },
+  );
+  return response.data?.scheme ?? null;
+}
+
 export async function getTunnelStatuses(): Promise<TunnelStatusMap> {
   const response = await api().get<TunnelStatusMap>("/status");
   return response.data || {};
@@ -158,6 +169,8 @@ export function subscribeTunnelStatuses(
 
   if (connect) {
     void (async () => {
+      // The stream normally answers well before this.
+      await wait(Math.min(1000, pollIntervalMs), signal);
       while (!signal.aborted) {
         if (!streamLive) {
           try {

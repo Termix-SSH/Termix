@@ -1,32 +1,10 @@
-import { parseServerTime } from "@/lib/server-time";
+import { formatDate, formatTime } from "@/lib/format";
 
-export function formatTimestamp(
-  ts: string,
-  rangeMs: number,
-  locale?: string,
-  hourCycle?: "h12" | "h23",
-): string {
-  const d = parseServerTime(ts);
-  const time: Intl.DateTimeFormatOptions = {
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle,
-  };
+export function formatTimestamp(ts: string, rangeMs: number): string {
   // A live chart covers a minute or two, so minutes alone would repeat.
-  if (rangeMs <= 10 * 60 * 1000) {
-    return d.toLocaleTimeString(locale, {
-      ...time,
-      second: "2-digit",
-    });
-  }
-  if (rangeMs <= 25 * 60 * 60 * 1000) {
-    return d.toLocaleTimeString(locale, time);
-  }
-  return (
-    d.toLocaleDateString(locale, { month: "short", day: "numeric" }) +
-    " " +
-    d.toLocaleTimeString(locale, time)
-  );
+  if (rangeMs <= 10 * 60 * 1000) return formatTime(ts, { seconds: true });
+  if (rangeMs <= 25 * 60 * 60 * 1000) return formatTime(ts);
+  return `${formatDate(ts, { month: "short", year: false })} ${formatTime(ts)}`;
 }
 
 // Rough width of a 10px label, used to keep x labels apart.

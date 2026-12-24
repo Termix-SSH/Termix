@@ -12,11 +12,14 @@
  * helps when the server does not start (recovery/restore.ts).
  *
  *   termix-recover restore <file> [--replace]
+ *
+ * move-database also works on its own, while the server is stopped
+ * (recovery/move.ts).
+ *
+ *   termix-recover move-database <url | sqlite>
  */
 
-import crypto from "node:crypto";
-import fs from "node:fs";
-import path from "node:path";
+import { askServer } from "./ask-server.js";
 
 const WAIT_MS = 30_000;
 
@@ -26,7 +29,8 @@ const USAGE = `Usage:
   termix-recover revoke-sessions <username>
   termix-recover revoke-sessions --all
   termix-recover allow-all-addresses
-  termix-recover restore <file> [--replace] [--passphrase-file <file>] [--key-file <file>]`;
+  termix-recover restore <file> [--replace] [--passphrase-file <file>] [--key-file <file>]
+  termix-recover move-database <url | sqlite> [--url-file <file>] [--ssl <require | no-verify>] [--skip-removed-plugins]`;
 
 export interface ParsedArgs {
   command:
@@ -57,65 +61,38 @@ export function parseArgs(argv: string[]): ParsedArgs | null {
   return null;
 }
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 export async function main(
   argv: string[],
   options: { dataDir?: string; waitMs?: number } = {},
 ): Promise<number> {
+  const dataDir = options.dataDir ?? (process.env.DATA_DIR || "./db/data");
   if (argv[0] === "restore") {
     const { parseRestoreArgs, runRestore } = await import("./restore.js");
     const args = parseRestoreArgs(argv.slice(1));
     if (args) {
-      return runRestore(
-        args,
-        options.dataDir ?? (process.env.DATA_DIR || "./db/data"),
-      );
+      return runRestore(args, dataDir);
     }
+  }
+  if (argv[0] === "move-database") {
+    const { parseMoveArgs, runMove } = await import("./move.js");
+    const args = parseMoveArgs(argv.slice(1));
+    if (args) return runMove(args, dataDir, options);
   }
   const parsed = parseArgs(argv);
   if (!parsed) {
     console.error(USAGE);
     return 2;
   }
-  const dataDir = options.dataDir ?? (process.env.DATA_DIR || "./db/data");
-  const dir = path.join(dataDir, ".recovery");
-  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
-
-  const id = crypto.randomBytes(16).toString("hex");
-  const requestFile = path.join(dir, `${id}.request.json`);
-  const resultFile = path.join(dir, `${id}.result.json`);
-  const temp = `${requestFile}.tmp`;
-  fs.writeFileSync(
-    temp,
-    JSON.stringify({ id, ...parsed, createdAt: new Date().toISOString() }),
-    { mode: 0o600 },
-  );
-  // Written whole first, so the server never reads half a request.
-  fs.renameSync(temp, requestFile);
-
-  const deadline = Date.now() + (options.waitMs ?? WAIT_MS);
-  while (Date.now() < deadline) {
-    if (fs.existsSync(resultFile)) {
-      const result = JSON.parse(fs.readFileSync(resultFile, "utf8")) as {
-        ok: boolean;
-        message: string;
-        admins?: string[];
-      };
-      fs.rmSync(resultFile, { force: true });
-      (result.ok ? console.log : console.error)(result.message);
-      for (const admin of result.admins ?? []) console.log(`  ${admin}`);
-      return result.ok ? 0 : 1;
-    }
-    await sleep(250);
+  const result = await askServer(parsed, dataDir, options.waitMs ?? WAIT_MS);
+  if (result === "gone") {
+    console.error(
+      "Termix did not answer. Make sure it is running, then try again. Run this as the user Termix runs as (in Docker: docker exec termix termix-recover ...).",
+    );
+    return 1;
   }
-  fs.rmSync(requestFile, { force: true });
-  console.error(
-    "Termix did not answer. Make sure it is running, then try again. Run this as the user Termix runs as (in Docker: docker exec termix termix-recover ...).",
-  );
-  return 1;
+  (result.ok ? console.log : console.error)(result.message);
+  for (const admin of result.admins ?? []) console.log(`  ${admin}`);
+  return result.ok ? 0 : 1;
 }
 
 const invoked = process.argv[1] ?? "";

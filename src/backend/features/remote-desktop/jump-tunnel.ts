@@ -2,8 +2,11 @@ import net from "net";
 import type { Duplex } from "stream";
 import { type FeatureLogger } from "../shared/logger.js";
 import { runningTunnelsAccess } from "../tunnels/service.js";
-import type { PeerCheck } from "./tunnel-peers.js";
 import type { FeatureContext } from "../types.js";
+import { getErrorMessage } from "../../utils/error-message.js";
+
+/** The engine dials from this process, so nothing else needs the port. */
+export const LOOPBACK = "127.0.0.1";
 
 /** The tunnels plugin keeps these names for on-demand forwards. */
 const TUNNEL_NAME_PREFIX = "web:";
@@ -19,15 +22,12 @@ interface JumpTunnelRequest {
   jumpHosts: Array<{ hostId: number }>;
   targetHost: string;
   targetPort: number;
-  bindHost: string;
   /** Names the forward, so each session gets one of its own. */
   connectId: string;
-  /** Set when the listener is not on loopback: who may dial it. */
-  allowPeer?: PeerCheck | null;
 }
 
 /**
- * A local port guacd can dial that reaches the target through the host's
+ * A loopback port the engine dials that reaches the target through the host's
  * jump hosts.
  *
  * One hop is exactly what the Tunnels feature's forward does, so that is used
@@ -40,12 +40,11 @@ export async function openJumpTunnel(
   log: FeatureLogger,
   request: JumpTunnelRequest,
 ): Promise<JumpTunnel> {
-  // The Tunnels forward has no peer check, so it only serves loopback.
-  if (request.jumpHosts.length === 1 && !request.allowPeer) {
+  if (request.jumpHosts.length === 1) {
     const viaTunnels = await forwardThroughTunnels(log, request);
     if (viaTunnels) return viaTunnels;
   }
-  return forwardThroughChain(ctx, log, request);
+  return forwardThroughChain(ctx, request);
 }
 
 async function forwardThroughTunnels(
@@ -61,7 +60,7 @@ async function forwardThroughTunnels(
       {
         targetHost: request.targetHost,
         targetPort: request.targetPort,
-        bindHost: request.bindHost,
+        bindHost: LOOPBACK,
       },
       {
         name: `${TUNNEL_NAME_PREFIX}${hopId}:rd-${request.connectId}`,
@@ -77,7 +76,7 @@ async function forwardThroughTunnels(
     log.warn("Tunnels forward failed, using a jump chain instead", {
       operation: "guac_tunnels_forward",
       hopId,
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
     return null;
   }
@@ -85,15 +84,12 @@ async function forwardThroughTunnels(
 
 async function forwardThroughChain(
   ctx: FeatureContext,
-  log: FeatureLogger,
   request: JumpTunnelRequest,
 ): Promise<JumpTunnel> {
   // The chain dials the first hop through that hop's own SOCKS5 settings;
   // the target host's proxy config does not apply to it.
   const { client, dispose } = await ctx.ssh.jumpChain(request.jumpHosts);
-  return listenForDisplay(log, {
-    bindHost: request.bindHost,
-    allowPeer: request.allowPeer,
+  return listenForDisplay({
     dispose,
     dial: () =>
       new Promise((resolve, reject) =>
@@ -109,21 +105,12 @@ async function forwardThroughChain(
 }
 
 /** A local port where every connection gets a stream of its own from `dial`. */
-export async function listenForDisplay(
-  log: FeatureLogger,
-  options: {
-    bindHost: string;
-    allowPeer?: PeerCheck | null;
-    dial: () => Promise<Duplex>;
-    dispose: () => unknown;
-  },
-): Promise<JumpTunnel> {
+export async function listenForDisplay(options: {
+  dial: () => Promise<Duplex>;
+  dispose: () => unknown;
+}): Promise<JumpTunnel> {
   const sockets = new Set<net.Socket>();
   const server = net.createServer((socket) => {
-    if (options.allowPeer && !options.allowPeer(socket.remoteAddress)) {
-      refusePeer(log, socket);
-      return;
-    }
     sockets.add(socket);
     socket.once("close", () => sockets.delete(socket));
     // An unhandled socket error would take the whole backend down.
@@ -146,8 +133,7 @@ export async function listenForDisplay(
   try {
     port = await new Promise<number>((resolve, reject) => {
       server.once("error", reject);
-      // listen-host-ok: an external guacd in another container dials in
-      server.listen(0, options.bindHost, () =>
+      server.listen(0, "127.0.0.1", () =>
         resolve((server.address() as net.AddressInfo).port),
       );
     });
@@ -164,13 +150,4 @@ export async function listenForDisplay(
       void options.dispose();
     },
   };
-}
-
-/** Drops a connection from an address that is not guacd. */
-export function refusePeer(log: FeatureLogger, socket: net.Socket): void {
-  log.warn(
-    "Refused a remote desktop tunnel connection that did not come from guacd. Set GUACD_TUNNEL_PEERS if guacd connects from another address",
-    { operation: "guac_tunnel_peer_refused", peer: socket.remoteAddress },
-  );
-  socket.destroy();
 }

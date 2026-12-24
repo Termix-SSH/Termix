@@ -19,21 +19,15 @@ import {
   readStartupSnippetId,
   snippetHostSettings,
 } from "../../../types/snippets/host-settings.js";
-import {
-  SnippetsCompanion,
-  useSnippetsCompanionDefaults,
-} from "./SnippetsCompanion";
-import { snippetsWidget } from "./SnippetsWidget";
+import { useSnippetsCompanionDefaults } from "./companion-defaults";
+import { snippetsWidget } from "./snippets-widget";
 import { SnippetOverlay } from "./SnippetOverlay";
 import { resetPrompts } from "./prompt-store";
 import { fetchSnippet, loadSecrets, runInSession } from "./run-flows";
-import {
-  RUN_SNIPPET_ACTION,
-  RunSnippetEditor,
-  RunSnippetSummary,
-  runSnippetBinding,
-  validateRunSnippet,
-} from "./keybinding";
+import { RunSnippetEditor, RunSnippetSummary } from "./keybinding";
+import { RUN_SNIPPET_ACTION } from "@/features/snippets/run-snippet-binding";
+import { runSnippetBinding } from "@/features/snippets/run-snippet-binding.js";
+import { validateRunSnippet } from "@/features/snippets/run-snippet-binding.js";
 
 // Screens load when first drawn.
 const SelectedHostSnippets = lazyPart(() =>
@@ -44,6 +38,9 @@ const SnippetsScreen = lazyPart(() =>
 );
 const AdminUserSnippets = lazyPart(() =>
   import("./AdminUserSnippets").then((m) => m.AdminUserSnippets),
+);
+const SnippetsCompanion = lazyPart(() =>
+  import("./SnippetsCompanion").then((m) => m.SnippetsCompanion),
 );
 const SnippetsCard = lazyPart(() =>
   import("./SnippetsCard").then((m) => m.SnippetsCard),
@@ -109,43 +106,40 @@ export function activate(app: TermixApp): void {
 
   app.registerExtension("homepage.widgets", snippetsWidget);
 
-  // Cores before 26.10.3 have no panels beside tabs.
-  if (typeof app.registerCompanion === "function") {
-    app.registerCompanion("snippets", SnippetsCompanion, {
-      icon: PlayIcon,
-      titleKey: "nav.snippets",
-      order: 60,
-      tabTypes: ["terminal", "local-terminal"],
-      when: (tab, host) =>
-        canView &&
-        (tab.type === "local-terminal" ||
-          (!!host?.enableSsh && snippetsPanelEnabled(host))),
-      useDefaults: useSnippetsCompanionDefaults,
-    });
-    app.registerAction("snippets.togglePanel", ((
-      _handle: unknown,
-      tab: unknown,
-    ) => app.toggleCompanion(tab as never, "snippets")) as never);
-    app.registerSlotContribution("tab.menu", {
-      actionId: "snippets.togglePanel",
-      titleKey: "companion.toggle",
-      icon: PlayIcon,
-      kind: "button",
-      order: 9,
-      when: (context) => {
-        const tab = context.tab as {
-          type?: string;
-          host?: unknown;
-          hostConfig?: unknown;
-        } | null;
-        return (
-          tab?.type === "local-terminal" ||
-          (tab?.type === "terminal" &&
-            snippetsPanelEnabled((tab.host ?? tab.hostConfig) as object))
-        );
-      },
-    });
-  }
+  app.registerCompanion("snippets", SnippetsCompanion, {
+    icon: PlayIcon,
+    titleKey: "nav.snippets",
+    order: 60,
+    tabTypes: ["terminal", "local-terminal"],
+    when: (tab, host) =>
+      canView &&
+      (tab.type === "local-terminal" ||
+        (!!host?.enableSsh && snippetsPanelEnabled(host))),
+    useDefaults: useSnippetsCompanionDefaults,
+  });
+  app.registerAction("snippets.togglePanel", ((
+    _handle: unknown,
+    tab: unknown,
+  ) => app.toggleCompanion(tab as never, "snippets")) as never);
+  app.registerSlotContribution("tab.menu", {
+    actionId: "snippets.togglePanel",
+    titleKey: "companion.toggle",
+    icon: PlayIcon,
+    kind: "button",
+    order: 9,
+    when: (context) => {
+      const tab = context.tab as {
+        type?: string;
+        host?: unknown;
+        hostConfig?: unknown;
+      } | null;
+      return (
+        tab?.type === "local-terminal" ||
+        (tab?.type === "terminal" &&
+          snippetsPanelEnabled((tab.host ?? tab.hostConfig) as object))
+      );
+    },
+  });
 
   app.registerPaletteEntry({
     id: "snippets.run",

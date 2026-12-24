@@ -7,7 +7,6 @@ const encryptionKey = crypto.randomBytes(32);
 
 const mocks = vi.hoisted(() => ({
   hasUserDEK: vi.fn(() => false),
-  adoptRecoveredDEK: vi.fn(async () => {}),
   revoke: vi.fn(async () => true),
   touch: vi.fn(async (..._args: unknown[]) => true),
   created: [] as Array<Record<string, unknown>>,
@@ -16,7 +15,6 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../../database/db/index.js", () => ({
   db: {},
   getDb: () => ({}),
-  saveMemoryDatabaseToFile: vi.fn(),
 }));
 
 vi.mock("../../database/repositories/factory.js", () => ({
@@ -25,6 +23,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
     findById: async (id: string) => {
       const minutesAgo = (n: number) =>
         new Date(Date.now() - n * 60_000).toISOString();
+      if (id === "no-database") throw new Error("connection refused");
       if (id === "expired") {
         return { id, expiresAt: new Date(Date.now() - 1000).toISOString() };
       }
@@ -61,7 +60,6 @@ vi.mock("../../crypto/user-keys.js", () => ({
 }));
 
 vi.mock("../../crypto/migration/dek-migration.js", () => ({
-  adoptRecoveredDEK: mocks.adoptRecoveredDEK,
   migratePasswordUserAtLogin: vi.fn(async () => true),
 }));
 
@@ -81,99 +79,14 @@ const { downloadTarget, issueDownloadTicket } =
   await import("../../plugins/download-tickets.js");
 const authManager = AuthManager.getInstance();
 
-function makeLegacyDataKeyWrap(
-  userId: string,
-  dek: Buffer,
-): Record<string, string> {
-  const iv = crypto.randomBytes(12);
-  const cipher = crypto.createCipheriv("aes-256-gcm", encryptionKey, iv);
-  cipher.setAAD(Buffer.from(`${userId}:s1`, "utf8"));
-  const data = Buffer.concat([cipher.update(dek), cipher.final()]);
-  return {
-    version: "v1",
-    iv: iv.toString("base64url"),
-    tag: cipher.getAuthTag().toString("base64url"),
-    data: data.toString("base64url"),
-  };
-}
-
 beforeEach(() => {
   mocks.created.length = 0;
   mocks.revoke.mockClear();
   mocks.touch.mockClear();
   mocks.hasUserDEK.mockReset().mockReturnValue(false);
-  mocks.adoptRecoveredDEK.mockReset().mockResolvedValue(undefined);
 });
 
 describe("AuthManager token handling", () => {
-  it("issues tokens without a dataKeyWrap", async () => {
-    const token = await authManager.generateJWTToken("user-1");
-    const payload = jwt.decode(token) as Record<string, unknown>;
-
-    expect(payload.userId).toBe("user-1");
-    expect(payload.dataKeyWrap).toBeUndefined();
-  });
-
-  it("adopts the DEK from a legacy dataKeyWrap token on verify", async () => {
-    const dek = crypto.randomBytes(32);
-    const token = jwt.sign(
-      {
-        userId: "user-1",
-        sessionId: "s1",
-        dataKeyWrap: makeLegacyDataKeyWrap("user-1", dek),
-      },
-      jwtSecret,
-      { expiresIn: "1h" },
-    );
-
-    const payload = await authManager.verifyJWTToken(token);
-
-    expect(payload?.userId).toBe("user-1");
-    expect(mocks.adoptRecoveredDEK).toHaveBeenCalledOnce();
-    const [userId, adopted] = mocks.adoptRecoveredDEK.mock.calls[0] as [
-      string,
-      Buffer,
-    ];
-    expect(userId).toBe("user-1");
-    expect(adopted.equals(dek)).toBe(true);
-  });
-
-  it("skips adoption when the user already has a v3 key", async () => {
-    mocks.hasUserDEK.mockReturnValue(true);
-    const token = jwt.sign(
-      {
-        userId: "user-1",
-        sessionId: "s1",
-        dataKeyWrap: makeLegacyDataKeyWrap("user-1", crypto.randomBytes(32)),
-      },
-      jwtSecret,
-      { expiresIn: "1h" },
-    );
-
-    await authManager.verifyJWTToken(token);
-
-    expect(mocks.adoptRecoveredDEK).not.toHaveBeenCalled();
-  });
-
-  it("tolerates a tampered dataKeyWrap without failing verification", async () => {
-    const wrap = makeLegacyDataKeyWrap("user-1", crypto.randomBytes(32));
-    wrap.tag = Buffer.from(
-      Buffer.from(wrap.tag, "base64url").map((b) => b ^ 0xff),
-    ).toString("base64url");
-    const token = jwt.sign(
-      { userId: "user-1", sessionId: "s1", dataKeyWrap: wrap },
-      jwtSecret,
-      {
-        expiresIn: "1h",
-      },
-    );
-
-    const payload = await authManager.verifyJWTToken(token);
-
-    expect(payload?.userId).toBe("user-1");
-    expect(mocks.adoptRecoveredDEK).not.toHaveBeenCalled();
-  });
-
   it("rejects a signed token with no session behind it", async () => {
     const token = jwt.sign({ userId: "user-1" }, jwtSecret, {
       expiresIn: "1h",
@@ -694,6 +607,34 @@ describe("login policy on sessions", () => {
     for (const session of mocks.created) {
       expect(session.idleTimeout ?? null).toBeNull();
       expect(session.restriction ?? null).toBeNull();
+    }
+  });
+
+  it("does not sign anyone out while the database is away", async () => {
+    expect(await authManager.verifyJWTToken(sign("no-database"))).toBeNull();
+    for (const guard of [
+      authManager.createAuthMiddleware(),
+      authManager.createAdminMiddleware(),
+    ]) {
+      const res = {
+        status: vi.fn(() => res),
+        json: vi.fn(() => res),
+        clearCookie: vi.fn(() => res),
+      };
+      const next = vi.fn();
+      await guard(
+        {
+          cookies: { jwt: sign("no-database") },
+          headers: {},
+          method: "GET",
+          url: "/",
+        } as never,
+        res as never,
+        next,
+      );
+      expect(res.status).toHaveBeenCalledWith(500);
+      expect(res.clearCookie).not.toHaveBeenCalled();
+      expect(next).not.toHaveBeenCalled();
     }
   });
 

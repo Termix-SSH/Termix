@@ -9,9 +9,6 @@ vi.mock("@/app-api", () => ({
   HOST_PROTOCOL_SECRET_KEPT: KEPT,
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/features/remote-desktop/GuacdProxyCard", () => ({
-  GuacdProxyCard: () => null,
-}));
 
 import { HostEditorRdpTab } from "@/features/remote-desktop/HostEditorRdpTab";
 

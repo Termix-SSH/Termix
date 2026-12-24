@@ -13,7 +13,6 @@ import path from "path";
 const mocks = vi.hoisted(() => ({
   db: null as unknown,
   rewrapAll: vi.fn(async () => 2),
-  forceSave: vi.fn(async () => {}),
 }));
 
 vi.mock("../../database/db/index.js", () => ({ getDb: () => mocks.db }));
@@ -28,9 +27,6 @@ vi.mock("../../crypto/user-keys.js", () => ({
       initialize: async () => {},
     }),
   },
-}));
-vi.mock("../../database/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: { forceSave: mocks.forceSave },
 }));
 vi.mock("../../sync/store.js", () => ({ resetHashKey: () => {} }));
 
@@ -69,7 +65,6 @@ beforeEach(() => {
   );
   mocks.db = drizzle(sqlite);
   mocks.rewrapAll.mockClear();
-  mocks.forceSave.mockClear();
 });
 
 afterAll(() => {
@@ -84,7 +79,6 @@ describe("runKeyRotation", () => {
   it("does nothing without previous keys", async () => {
     useKeys(1);
     expect(await runKeyRotation()).toBeNull();
-    expect(mocks.forceSave).not.toHaveBeenCalled();
   });
 
   it("reseals values in every table and counts ones no key opens", async () => {
@@ -106,7 +100,6 @@ describe("runKeyRotation", () => {
       resealedValues: 2,
       failedValues: 1,
     });
-    expect(mocks.forceSave).toHaveBeenCalledWith("key_rotation");
 
     useKeys(2);
     const sso = sqlite
@@ -147,7 +140,7 @@ describe("runKeyRotation", () => {
     expect(await unsealForPlugin("demo", token)).toBe("plugin-token");
   });
 
-  it("only saves the file again for a database key rotation", async () => {
+  it("changes no field for a database key rotation", async () => {
     useKeys(1);
     process.env.DATABASE_KEY = hex(3);
     process.env.DATABASE_KEY_PREVIOUS = hex(4);
@@ -157,7 +150,6 @@ describe("runKeyRotation", () => {
       failedValues: 0,
     });
     expect(mocks.rewrapAll).not.toHaveBeenCalled();
-    expect(mocks.forceSave).toHaveBeenCalled();
   });
 });
 

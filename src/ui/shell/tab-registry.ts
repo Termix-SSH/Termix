@@ -54,7 +54,7 @@ export interface TabRenderProps {
   shell: TabShellCallbacks;
 }
 
-export interface StandaloneViewProps {
+interface StandaloneViewProps {
   hostId?: string;
   view: string;
   params: URLSearchParams;

@@ -16,6 +16,7 @@ import type { FeatureContext } from "../types.js";
 import { buildMagicPacket, EVERYONE, sendPacket } from "./magic-packet.js";
 import { NO_SENDER, relayScript } from "./relay.js";
 import { devices } from "./tables.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 /** A machine with a slow start can take minutes until its port answers. */
 export const WAIT_MS = 5 * 60_000;
@@ -29,7 +30,7 @@ const GAVE_UP_MS = 2 * 60_000;
 type WakeErrorCode =
   "noMac" | "noAccess" | "relayGone" | "relayFailed" | "relayTools" | "failed";
 
-export const WAKE_ERRORS: Record<WakeErrorCode, string> = {
+const WAKE_ERRORS: Record<WakeErrorCode, string> = {
   noMac: "This host has no MAC address",
   noAccess: "You need access to this host to wake it",
   relayGone: "The host it wakes through is gone, or you have no access to it",
@@ -161,7 +162,7 @@ export function createWaker(
       })
       .catch((error: unknown) => {
         ctx.log.warn(
-          `Could not wake host ${hostId} through host ${relay}: ${error instanceof Error ? error.message : String(error)}`,
+          `Could not wake host ${hostId} through host ${relay}: ${getErrorMessage(error)}`,
         );
         throw new WakeError("relayFailed");
       });

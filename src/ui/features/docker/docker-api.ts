@@ -1,21 +1,35 @@
 import { useMemo } from "react";
 import { usePluginApi, type PluginApiClient } from "@/app-api";
-import { asksForFactor } from "@/auth/StepUpPrompt";
+import { asksForFactor } from "@/auth/step-up";
 import { type ConnectionStage } from "@/types/connection-log";
 import type {
+  ContainerSpec,
+  ImageDefaults,
+  RestartPolicy,
+} from "@/types/docker-create";
+import type { DiskUsage, PruneKind, Rollback } from "@/types/docker-disk";
+import type {
+  ContainerDetails,
   DockerContainer,
   DockerImage,
   DockerLogOptions,
   DockerNetwork,
   DockerVolume,
+  LoginChoice,
   ResourceAction,
   ResourceKind,
+  SavedLogin,
   DockerStats,
   DockerValidation,
   ImageUpdate,
   StackAction,
   StackDetailData,
+  StackGit,
+  StackHistory,
+  GitChange,
+  GitPreview,
   StackSummary,
+  StackVersion,
 } from "./types";
 
 export interface ApiConnectionLog {
@@ -48,6 +62,8 @@ export class DockerApiError extends Error {
     message: string,
     readonly status?: number,
     readonly connectionLogs?: ApiConnectionLog[],
+    /** Set when a container was made but did not start. */
+    readonly containerId?: string,
   ) {
     super(message);
     this.name = "DockerApiError";
@@ -60,6 +76,7 @@ function apiError(error: unknown, action: string): DockerApiError {
       response?: {
         status?: number;
         data?: {
+          containerId?: string;
           error?: string;
           message?: string;
           connectionLogs?: ApiConnectionLog[];
@@ -72,7 +89,12 @@ function apiError(error: unknown, action: string): DockerApiError {
     data?.error ||
     data?.message ||
     (error instanceof Error ? error.message : `Failed to ${action}`);
-  return new DockerApiError(message, response?.status, data?.connectionLogs);
+  return new DockerApiError(
+    message,
+    response?.status,
+    data?.connectionLogs,
+    data?.containerId,
+  );
 }
 
 async function call<T>(
@@ -87,6 +109,10 @@ async function call<T>(
 }
 
 type ContainerAction = "start" | "stop" | "restart" | "pause" | "unpause";
+
+// Pulls, recreates, prunes and disk use can take far longer than a request
+// usually may, on a big image or a busy host.
+const LONG = { timeout: 15 * 60_000 };
 
 function createDockerApi(api: PluginApiClient) {
   return {
@@ -188,10 +214,91 @@ function createDockerApi(api: PluginApiClient) {
         () => api.get(`/updates/${sessionId}`, { params: { refresh } }),
       ),
 
-    updateContainer: (sessionId: string, containerId: string) =>
+    /** A compose service is recreated; another container only with recreate. */
+    updateContainer: (
+      sessionId: string,
+      containerId: string,
+      recreate = false,
+    ) =>
       call<{ success: boolean; recreated: boolean; output: string }>(
         "update the container",
-        () => api.post(`/updates/${sessionId}/${containerId}`),
+        () =>
+          api.post(
+            `/updates/${sessionId}/${containerId}`,
+            { ...(recreate ? { recreate: true } : {}) },
+            LONG,
+          ),
+      ),
+
+    containerDetails: (sessionId: string, containerId: string) =>
+      call<ContainerDetails>("load the container", () =>
+        api.get(`/containers/${sessionId}/${containerId}`),
+      ),
+
+    setRestartPolicy: (
+      sessionId: string,
+      containerId: string,
+      restart: RestartPolicy,
+    ) =>
+      call<{ success: boolean }>("change the restart policy", () =>
+        api.put(`/containers/${sessionId}/${containerId}/restart-policy`, {
+          restart,
+        }),
+      ),
+
+    imageDefaults: (sessionId: string, image: string) =>
+      call<ImageDefaults>("read the image", () =>
+        api.get(`/image-defaults/${sessionId}`, { params: { image } }),
+      ),
+
+    createContainer: (
+      sessionId: string,
+      body: { spec: ContainerSpec; start: boolean; login?: LoginChoice },
+    ) =>
+      call<{ success: boolean; containerId: string }>(
+        "create the container",
+        () => api.post(`/create/${sessionId}`, body, LONG),
+      ),
+
+    savedLogins: (sessionId: string) =>
+      call<{ logins: SavedLogin[] }>("list registry logins", () =>
+        api.get(`/registries/${sessionId}`),
+      ),
+
+    logIn: (sessionId: string, body: LoginChoice & { registry: string }) =>
+      call<{ success: boolean }>("log in to the registry", () =>
+        api.post(`/registries/${sessionId}`, body, LONG),
+      ),
+
+    logOut: (sessionId: string, registry: string) =>
+      call<{ success: boolean }>("log out of the registry", () =>
+        api.delete(`/registries/${sessionId}`, { params: { registry } }),
+      ),
+
+    diskUsage: (sessionId: string) =>
+      call<DiskUsage>("read the disk use", () =>
+        api.get(`/disk/${sessionId}`, LONG),
+      ),
+
+    pruneDisk: (sessionId: string, kind: PruneKind, names?: string[]) =>
+      call<{ success: boolean; freed: string; removed: string[] }>(
+        "free disk space",
+        () => api.post(`/disk/${sessionId}/prune`, { kind, names }, LONG),
+      ),
+
+    rollbacks: (sessionId: string) =>
+      call<{ rollbacks: Rollback[] }>("list old images", () =>
+        api.get(`/rollbacks/${sessionId}`),
+      ),
+
+    restoreRollback: (sessionId: string, name: string) =>
+      call<{ success: boolean }>("go back", () =>
+        api.post(`/rollbacks/${sessionId}/${name}/restore`, {}, LONG),
+      ),
+
+    forgetRollback: (sessionId: string, name: string) =>
+      call<{ success: boolean }>("drop the old image", () =>
+        api.delete(`/rollbacks/${sessionId}/${name}`),
       ),
 
     listImages: (sessionId: string) =>
@@ -222,10 +329,11 @@ function createDockerApi(api: PluginApiClient) {
         subnet?: string;
         force?: boolean;
         all?: boolean;
+        login?: LoginChoice;
       } = {},
     ) =>
       call<{ success: boolean; message: string }>("run the action", () =>
-        api.post(`/resources/${sessionId}/${action}`, body),
+        api.post(`/resources/${sessionId}/${action}`, body, LONG),
       ),
 
     stacksStatus: () =>
@@ -264,6 +372,73 @@ function createDockerApi(api: PluginApiClient) {
     validateStack: (sessionId: string, compose: string, name?: string) =>
       call<{ valid: boolean; output: string }>("check the file", () =>
         api.post(`/stacks/${sessionId}/validate`, { compose, name }),
+      ),
+
+    stackHistory: (sessionId: string, name: string) =>
+      call<StackHistory>("load the history", () =>
+        api.get(`/stacks/${sessionId}/${name}/history`),
+      ),
+
+    stackVersion: (sessionId: string, name: string, id: number) =>
+      call<StackVersion>("load the version", () =>
+        api.get(`/stacks/${sessionId}/${name}/history/${id}`),
+      ),
+
+    restoreStackVersion: (sessionId: string, name: string, id: number) =>
+      call<{ success: boolean; kind: "compose" | "env" }>(
+        "restore the file",
+        () => api.post(`/stacks/${sessionId}/${name}/history/${id}/restore`),
+      ),
+
+    createGitStack: (
+      sessionId: string,
+      stack: {
+        name: string;
+        url: string;
+        branch?: string;
+        composePath?: string;
+        credentialId?: number;
+      },
+    ) =>
+      call<{ success: boolean; name: string }>("create the stack", () =>
+        api.post(`/stacks/${sessionId}/git`, stack, LONG),
+      ),
+
+    checkGitStacks: (sessionId: string) =>
+      call<{ updates: string[] }>("check for updates", () =>
+        api.post(`/stacks/${sessionId}/git-check`, {}, LONG),
+      ),
+
+    stackGit: (sessionId: string, name: string) =>
+      call<StackGit & { localEdits: GitChange[] }>("load the repository", () =>
+        api.get(`/stacks/${sessionId}/${name}/git`),
+      ),
+
+    saveStackGit: (
+      sessionId: string,
+      name: string,
+      change: {
+        branch?: string;
+        credentialId?: number | null;
+        checkUpdates?: boolean;
+      },
+    ) =>
+      call<{ success: boolean }>("save the settings", () =>
+        api.patch(`/stacks/${sessionId}/${name}/git`, change),
+      ),
+
+    previewStackGit: (sessionId: string, name: string) =>
+      call<GitPreview>("check for changes", () =>
+        api.post(`/stacks/${sessionId}/${name}/git/check`, {}, LONG),
+      ),
+
+    pullStackGit: (
+      sessionId: string,
+      name: string,
+      body: { target: string; local: "block" | "keep" | "discard" },
+    ) =>
+      call<{ success: boolean }>("pull the changes", () =>
+        api.post(`/stacks/${sessionId}/${name}/git/pull`, body, LONG),
       ),
 
     stackAction: (

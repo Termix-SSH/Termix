@@ -33,6 +33,7 @@ import {
   type OldPluginEntry,
   type OldPluginsRecord,
 } from "./record.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const WAS_ON = new Set(["enabled", "failed", "blocked"]);
 const MAX_FILES = 200;
@@ -293,7 +294,7 @@ export async function decideOldPlugins(
       pluginLogger.warn(`Could not read what ${row.id} stored`, {
         operation: "old_plugins_decide",
         pluginId: row.id,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
       reasons.set(row.id, [{ kind: "table", detail: "unreadable" }]);
     }

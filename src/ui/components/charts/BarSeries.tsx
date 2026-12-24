@@ -38,7 +38,10 @@ export function BarSeries({
                 {item.valueLabel ?? item.value}
               </span>
             </div>
-            <div className="h-1 w-full overflow-hidden bg-hover">
+            <div
+              data-slot="meter"
+              className="h-1 w-full overflow-hidden bg-hover"
+            >
               <div
                 className={cn("h-full", colorClassName)}
                 style={{ width: `${pct}%` }}

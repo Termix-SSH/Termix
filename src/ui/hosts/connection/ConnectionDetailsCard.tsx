@@ -1,3 +1,4 @@
+import { formatTime } from "@/lib/format";
 import { useTranslation } from "react-i18next";
 import type { TabHandle } from "@/app-api";
 import { Facts } from "@/components/facts";
@@ -52,7 +53,7 @@ export function ConnectionDetailsCard({
                 <span className="whitespace-normal">
                   {t("connectionDetails.openedValue", {
                     purpose: purposeText(t, details.purpose),
-                    time: new Date(details.since).toLocaleTimeString(),
+                    time: formatTime(details.since, { seconds: true }),
                   })}
                 </span>
               ),

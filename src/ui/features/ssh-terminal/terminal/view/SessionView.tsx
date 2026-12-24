@@ -17,6 +17,7 @@ import { useSessionState } from "./use-session-state";
 import { TerminalConnection } from "./TerminalConnection";
 import { BroadcastMark, SessionOverlays } from "./SessionOverlays";
 import { SessionPrompts } from "./SessionPrompts";
+import { ScreenReaderOffer } from "./ScreenReaderOffer";
 
 export function SessionView({
   session,
@@ -85,8 +86,10 @@ export function SessionView({
             }}
           />
         )}
+        <ScreenReaderOffer />
         <div
           ref={ref}
+          dir="ltr"
           className="relative h-full w-full"
           style={{
             pointerEvents: isVisible ? "auto" : "none",
@@ -118,7 +121,7 @@ export function SessionView({
         />
       </div>
       {Panel && st.dock && (
-        <Pane edge="left" className="flex w-side-list max-w-full flex-col">
+        <Pane edge="start" className="flex w-side-list max-w-full flex-col">
           <Panel
             host={host}
             hostId={hc.id}

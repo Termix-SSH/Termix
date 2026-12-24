@@ -1,0 +1,49 @@
+name: Certificates
+
+# Gets and renews certificates from Pebble, Let's Encrypt's test server, behind
+# a real nginx with the image's config (scripts/pebble/run.sh).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["dev-*"]
+    paths:
+      - "src/backend/features/acme-ssl/**"
+      - "src/backend/tests/features/acme-ssl/**"
+      - "src/backend/tls/**"
+      - "docker/nginx-https.conf"
+      - "scripts/pebble/**"
+      - ".github/workflows/certificates.yml"
+
+permissions: {}
+
+jobs:
+  pebble:
+    name: Renew against Pebble
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Install dependencies
+        run: npm run ci:install
+
+      - name: Build plugin SDK
+        run: npm run build:sdk
+
+      - name: Install nginx
+        run: command -v nginx || (sudo apt-get update && sudo apt-get install -y nginx-light)
+
+      - name: Get and renew certificates
+        run: scripts/pebble/run.sh

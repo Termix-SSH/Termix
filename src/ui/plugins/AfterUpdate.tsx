@@ -1,50 +1,20 @@
-import { runVisibleInterval } from "@/lib/visible-interval";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { formatTime } from "@/lib/format";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { UploadIcon } from "@/components/icons";
 import { Button } from "@/components/button";
-import { GroupHeading, PANEL } from "@/components/panel-layout";
+import { GroupHeading } from "@/components/panel-layout";
+import { PANEL } from "@/components/panel-sizes";
 import { ListBadge, ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
 import {
-  getAfterUpdate,
   restoreOldPlugin,
   uploadOldPluginsFile,
   type AfterUpdateView,
   type OldPluginEntry,
 } from "@/api/plugins-after-update-api";
 import { anyErrorMessage } from "@/lib/error-message";
-
-const POLL_MS = 15_000;
-
-/**
- * The plugins an older Termix shipped, after the update. Null until loaded,
- * and stays null for people who may not manage plugins or servers that never
- * updated from a version that shipped plugins.
- */
-export function useAfterUpdate(enabled: boolean) {
-  const [view, setView] = useState<AfterUpdateView | null>(null);
-  const [loaded, setLoaded] = useState(false);
-  const reload = useCallback(async () => {
-    try {
-      setView(await getAfterUpdate());
-    } catch {
-      setView(null);
-    } finally {
-      setLoaded(true);
-    }
-  }, []);
-  useEffect(() => {
-    if (enabled) void reload();
-  }, [enabled, reload]);
-  const waiting = !!view?.plugins.some((p) => p.status === "waiting");
-  useEffect(() => {
-    if (!enabled || !waiting) return;
-    return runVisibleInterval(() => void reload(), POLL_MS);
-  }, [enabled, waiting, reload]);
-  return { view, loaded, reload };
-}
 
 const GROUPS: Array<{
   status: OldPluginEntry["status"];
@@ -61,11 +31,9 @@ const GROUPS: Array<{
 export function AfterUpdateSection({
   view,
   onChanged,
-  readOnly,
 }: {
   view: AfterUpdateView | null;
   onChanged: () => Promise<void> | void;
-  readOnly?: boolean;
 }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState<string | null>(null);
@@ -120,8 +88,7 @@ export function AfterUpdateSection({
   };
 
   const action = (entry: OldPluginEntry) => {
-    if (readOnly || entry.status === "back" || entry.status === "retired")
-      return undefined;
+    if (entry.status === "back" || entry.status === "retired") return undefined;
     const label =
       entry.status === "off"
         ? t("plugins.manager.afterUpdate.turnOn")
@@ -148,7 +115,7 @@ export function AfterUpdateSection({
     if (entry.status === "waiting") {
       const message = entry.nextTryAt
         ? t("plugins.manager.afterUpdate.nextTry", {
-            time: new Date(entry.nextTryAt).toLocaleTimeString(),
+            time: formatTime(entry.nextTryAt),
           })
         : t("plugins.manager.afterUpdate.downloading");
       return (
@@ -237,34 +204,30 @@ export function AfterUpdateSection({
                 })
               : t("plugins.manager.afterUpdate.fileHint")}
           </p>
-          {!readOnly && (
-            <>
-              <input
-                ref={fileInput}
-                type="file"
-                accept=".tar,application/x-tar"
-                className="hidden"
-                aria-label={t("plugins.manager.afterUpdate.pickFile")}
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  event.target.value = "";
-                  if (file) void upload(file);
-                }}
-              />
-              <Button
-                variant="outline"
-                size="sm"
-                className="gap-1"
-                disabled={busy !== null}
-                onClick={() => fileInput.current?.click()}
-              >
-                <UploadIcon className="size-icon" />
-                {busy === "file"
-                  ? t("plugins.manager.afterUpdate.working")
-                  : t("plugins.manager.afterUpdate.pickFile")}
-              </Button>
-            </>
-          )}
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".tar,application/x-tar"
+            className="hidden"
+            aria-label={t("plugins.manager.afterUpdate.pickFile")}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (file) void upload(file);
+            }}
+          />
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-1"
+            disabled={busy !== null}
+            onClick={() => fileInput.current?.click()}
+          >
+            <UploadIcon className="size-icon" />
+            {busy === "file"
+              ? t("plugins.manager.afterUpdate.working")
+              : t("plugins.manager.afterUpdate.pickFile")}
+          </Button>
         </div>
       </section>
     </div>

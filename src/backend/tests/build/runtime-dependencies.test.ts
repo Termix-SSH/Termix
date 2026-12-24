@@ -55,4 +55,21 @@ describe("backend packages", () => {
     );
     expect(missing).toEqual([]);
   });
+
+  it("stay in the Docker image", () => {
+    const dockerfile = readFileSync(join(root, "docker/Dockerfile"), "utf8");
+    // Everything the image deletes from node_modules after the install.
+    const [, trimmed] =
+      /cd node_modules && \\\n\s*rm -rf ([\s\S]*?) && \\\n/.exec(dockerfile) ?? [];
+    const gone = new Set(trimmed.split(/[\s\\]+/));
+    expect(gone).toContain("guacamole-common-js");
+    // Only the desktop app opens a shell on its own machine.
+    gone.delete("node-pty");
+    const missing = sources(backend).flatMap((file) =>
+      packages(readFileSync(file, "utf8"))
+        .filter((name) => gone.has(name) || gone.has(name.split("/")[0]))
+        .map((name) => `${name} (${file.slice(backend.length)})`),
+    );
+    expect(missing).toEqual([]);
+  });
 });

@@ -1,5 +1,5 @@
 /**
- * Keyboard layouts for RDP's server-layout setting, the same names guacd
+ * Keyboard layouts for RDP's server-layout setting, the same names Guacamole
  * accepts. Each layer lists what the keys in KEYS type, in that order; a
  * space means the key types nothing there (or a dead key). Characters a
  * layout can't type go to the server as Unicode events.

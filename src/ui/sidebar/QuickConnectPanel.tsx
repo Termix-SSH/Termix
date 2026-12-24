@@ -41,13 +41,45 @@ import {
   withDefaultPluginSettings,
 } from "./host-defaults/quick-connect-defaults";
 import { PluginIcon } from "../shell/plugin-icon";
-import { QuickConnectFields, fieldDefaults } from "./QuickConnectFields";
+import { QuickConnectFields } from "./QuickConnectFields";
+import { fieldDefaults } from "@/sidebar/field-defaults";
+import {
+  NOTHING_ALLOWED,
+  requestDraft,
+  requestFields,
+  savedHostsFor,
+  shownFields,
+} from "./connect-request";
+import { ConnectRequestCards } from "./ConnectRequestCards";
+import { requestManage } from "@/manage/manage-requests";
+import type { DesktopConnectRequest } from "@/types/desktop-bridge";
 
 // Core types Quick Connect draws its own fields for.
 const INLINE_AUTH_TYPES = new Set(["password", "key", "credential"]);
 
 interface QuickConnectPanelProps {
   onConnect: (host: Host, type: string) => void;
+  /** A link or .rdp file to ask about, which fills the form in. */
+  request?: DesktopConnectRequest;
+  savedHosts?: Host[];
+  /** Connecting, saving or cancelling, whatever ends the question. */
+  onRequestDone?: (cancelled: boolean) => void;
+}
+
+/**
+ * A key or click meant for something else must not connect, so the buttons
+ * wait a moment after a request comes up.
+ */
+const ASK_FIRST_MS = 1_000;
+
+function useAskedLongEnough(asking: boolean): boolean {
+  const [ready, setReady] = useState(!asking);
+  useEffect(() => {
+    if (!asking) return;
+    const timer = setTimeout(() => setReady(true), ASK_FIRST_MS);
+    return () => clearTimeout(timer);
+  }, [asking]);
+  return ready;
 }
 
 /** How long an empty list of ways to connect counts as still loading. */
@@ -57,15 +89,30 @@ const TARGET_WAIT_MS = 4_000;
  * Connect to an address without saving a host: every protocol a saved host
  * can use, with the ways to open it as buttons in the action row.
  */
-export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
+export function QuickConnectPanel({
+  onConnect,
+  request,
+  savedHosts = [],
+  onRequestDone,
+}: QuickConnectPanelProps) {
   const { t } = useTranslation();
-  const [host, setHost] = useState("");
+  const askedLongEnough = useAskedLongEnough(!!request);
+  const [choices, setChoices] = useState(NOTHING_ALLOWED);
+  const [host, setHost] = useState(request?.host ?? "");
   // "ssh", or the id of a plugin protocol offered in Quick Connect.
-  const [protocol, setProtocol] = useState("ssh");
-  const [port, setPort] = useState("22");
-  const [domain, setDomain] = useState("");
-  const [fields, setFields] = useState<Record<string, string>>({});
-  const [username, setUsername] = useState("root");
+  const [protocol, setProtocol] = useState<string>(request?.protocol ?? "ssh");
+  const [typedPort, setPort] = useState<string | null>(
+    request ? (request.port ? String(request.port) : null) : "22",
+  );
+  const [domain, setDomain] = useState(request?.domain ?? "");
+  const [fields, setFields] = useState<Record<string, string>>(() =>
+    request ? shownFields(request) : {},
+  );
+  const [username, setUsername] = useState(
+    request
+      ? (request.username ?? (request.protocol === "ssh" ? "root" : ""))
+      : "root",
+  );
   const [authType, setAuthType] = useState("password");
   const [authFields, setAuthFields] = useState<Record<string, unknown>>({});
   const [password, setPassword] = useState("");
@@ -104,6 +151,11 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
   const advancedFields = extraFields.filter((field) => field.advanced);
   const defaultPort = (id: string) =>
     String(pluginProtocols.find((entry) => entry.id === id)?.defaultPort ?? 22);
+  // A link without a port means the protocol's own, known once it is loaded.
+  const port = typedPort ?? defaultPort(protocol);
+  // Without the feature behind it the form would quietly turn into SSH.
+  const protocolMissing =
+    !!request && request.protocol !== "ssh" && selected === undefined;
 
   const switchProtocol = (next: string) => {
     // Keep a port the user typed; only swap the protocol default.
@@ -141,7 +193,9 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
         credentialId,
         protocol: selected,
         domain: domain || undefined,
-        fields: isOther ? fields : undefined,
+        fields: isOther
+          ? { ...fields, ...(request && requestFields(request, choices)) }
+          : undefined,
         authFields: INLINE_AUTH_TYPES.has(authType) ? undefined : authFields,
       }),
       defaultPluginSettings,
@@ -151,7 +205,7 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
   // kept, where a new object every render would be asked again forever.
   const previewHost = useMemo(
     buildHost,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one host object per set of inputs
     [
       host,
       port,
@@ -166,9 +220,12 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
       fields,
       authFields,
       defaultPluginSettings,
+      choices,
     ],
   );
-  const targets = quickConnectTargets(allActions, previewHost);
+  const targets = protocolMissing
+    ? []
+    : quickConnectTargets(allActions, previewHost);
 
   // Plugins answer which of them can connect a moment after they start, so
   // an empty list means "still asking" until a short wait passes.
@@ -192,7 +249,8 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
   const missingField = extraFields.some(
     (field) => field.required && !fields[field.key]?.trim(),
   );
-  const ready = !!host.trim() && !missingField;
+  const ready =
+    !!host.trim() && !missingField && !protocolMissing && askedLongEnough;
 
   const connect = (action?: HostActionDef) => {
     if (!ready) return;
@@ -205,6 +263,7 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
       return;
     }
     onConnect(previewHost, target.tabType);
+    onRequestDone?.(false);
   };
 
   const onEnter = (e: React.KeyboardEvent) => {
@@ -234,6 +293,22 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
         })}
       </Button>
     ))
+  );
+
+  const requestActions = request && (
+    <Button
+      disabled={!askedLongEnough}
+      onClick={() => {
+        requestManage({
+          kind: "host",
+          hostId: null,
+          draft: requestDraft(request, { host, port, username, domain }),
+        });
+        onRequestDone?.(false);
+      }}
+    >
+      {t("connectRequest.save")}
+    </Button>
   );
 
   const fieldRows = (rows: typeof extraFields) => (
@@ -271,19 +346,58 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
     })),
   ];
   const protocolRow = (
-    <FormRow label={t("newUi.sidebar.quickConnect.protocolLabel")}>
-      <Select
-        value={protocol}
-        onValueChange={switchProtocol}
-        options={protocolOptions}
-      />
+    <FormRow
+      label={t("newUi.sidebar.quickConnect.protocolLabel")}
+      error={
+        protocolMissing && pluginsSettled
+          ? t("connectRequest.protocolOff")
+          : undefined
+      }
+    >
+      {request ? (
+        <Input value={request.protocol.toUpperCase()} readOnly />
+      ) : (
+        <Select
+          value={protocol}
+          onValueChange={switchProtocol}
+          options={protocolOptions}
+        />
+      )}
     </FormRow>
   );
   if (OwnForm) return <OwnForm protocolRow={protocolRow} />;
 
   return (
-    <FormPage actions={actions}>
+    <FormPage
+      actions={
+        <>
+          {actions}
+          {requestActions}
+        </>
+      }
+      end={
+        request && (
+          <Button variant="ghost" onClick={() => onRequestDone?.(true)}>
+            {t("common.cancel")}
+          </Button>
+        )
+      }
+    >
       <SectionColumns>
+        {request && (
+          <ConnectRequestCards
+            request={request}
+            choices={choices}
+            onChoices={setChoices}
+            gateway={fields["gateway-hostname"] ?? ""}
+            saved={savedHostsFor(request, savedHosts, allActions)}
+            ready={askedLongEnough}
+            onConnectSaved={(saved, tabType) => {
+              onConnect(saved, tabType);
+              onRequestDone?.(false);
+            }}
+          />
+        )}
         <SectionCard title={t("hosts.connection")} icon={null}>
           {protocolRow}
           <FormRow
@@ -299,7 +413,7 @@ export function QuickConnectPanel({ onConnect }: QuickConnectPanelProps) {
               value={host}
               onChange={(e) => setHost(e.target.value)}
               onKeyDown={onEnter}
-              autoFocus
+              autoFocus={!request}
             />
           </FormRow>
           {!options?.noPort && (

@@ -17,8 +17,7 @@ import {
   getGuacamoleTokenFromHost,
   hostLimits,
   type SessionLimits,
-  getGuacdStatus,
-  remoteByDefault,
+  getRemoteDesktopStatus,
   type SessionChoices,
 } from "./guacamole-api";
 import { readConfiguredDimension } from "./guacamole-display-size.ts";
@@ -30,10 +29,8 @@ import {
   useTabs,
   logActivity,
 } from "@/app-api";
-import {
-  ConnectionLogProvider,
-  useConnectionLog,
-} from "@/ssh/connection-log/ConnectionLogContext";
+import { ConnectionLogProvider } from "@/ssh/connection-log/ConnectionLogContext";
+import { useConnectionLog } from "@/ssh/connection-log/use-connection-log.ts";
 import { isElectron } from "@/lib/electron";
 import { remoteServerUrl as linkedServerUrl } from "@/plugin-host/desktop";
 import {
@@ -69,13 +66,14 @@ import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
 import { Pane } from "@/components/pane";
 import { Button } from "@/components/button";
 import { ShieldIcon } from "@/components/icons";
-import { ConnectVerifyPrompt, asksForFactor } from "@/auth/StepUpPrompt";
+import { ConnectVerifyPrompt } from "@/auth/StepUpPrompt";
+import { asksForFactor } from "@/auth/step-up.ts";
 import { RemoteLoginPrompt, type PromptedLogin } from "./RemoteLoginPrompt.tsx";
 import {
   RustdeskLoginPrompt,
-  rustdeskPromptFor,
   type RustdeskPrompt,
 } from "./RustdeskLoginPrompt.tsx";
+import { rustdeskPromptFor } from "@/features/remote-desktop/rustdesk-prompt.ts";
 import { GatewayPrompt } from "./GatewayPrompt.tsx";
 import {
   acceptQuestion,
@@ -139,8 +137,8 @@ export interface GuacamoleHostConfig {
   viewOnly?: boolean;
   /** A quick-connect RustDesk host's own server and options. */
   rustdeskFields?: Record<string, string>;
-  /** A quick-connect RDP host's own RD Gateway. */
-  gatewayFields?: Record<string, string>;
+  /** A quick-connect RDP host's own RD Gateway and options. */
+  rdpFields?: Record<string, string>;
 }
 
 export type GuacamoleQuickHost = GuacamoleHostConfig;
@@ -321,7 +319,7 @@ const GuacamoleAppInner = React.forwardRef<
   const [fileBrowserOpen, setFileBrowserOpen] = useState(false);
   // What the server says: input is dropped there, not only here.
   const [viewOnly, setViewOnly] = useState(false);
-  // guacd sessions have no switch; the built-in engine says so on connect.
+  // The server says on connect whether it can switch.
   const [viewOnlySupported, setViewOnlySupported] = useState(false);
   const [recording, setRecording] = useState<SessionRecording | null>(null);
   const [sidePanel, setSidePanel] = useState<RemoteSidePanelState | null>(null);
@@ -333,9 +331,8 @@ const GuacamoleAppInner = React.forwardRef<
   );
   const limits = sessionLimits ?? hostLimits(guacConfig);
 
-  // Prefer the browsable filesystem's current directory. guacd may expose the
-  // RDP drive only through the connection-level file stream, in which case the
-  // standard direct upload still lands in the redirected drive.
+  // Prefer the browsable filesystem's current directory. Before it opens, the
+  // direct upload still lands in the redirected drive.
   const handleDropFiles = useCallback(
     (files: File[]) => {
       if (filesystem) {
@@ -480,7 +477,7 @@ const GuacamoleAppInner = React.forwardRef<
     const h264 = isRdp && (await supportsH264());
     if (stale()) return false;
     const gateway = isRdp
-      ? { ...gatewayAnswers.current, fields: hostConfig.gatewayFields }
+      ? { ...gatewayAnswers.current, fields: hostConfig.rdpFields }
       : undefined;
 
     // Outside Electron there is only one backend, so the origin is moot and
@@ -489,13 +486,11 @@ const GuacamoleAppInner = React.forwardRef<
     let resolvedOrigin: ConnectionOrigin = "local";
 
     if (isElectron()) {
-      const defaultRemote = await remoteByDefault();
-      resolvedOrigin = await resolveConnectionOrigin(
-        { connectionOrigin: hostConfig.connectionOrigin },
-        { defaultRemote },
-      );
+      resolvedOrigin = await resolveConnectionOrigin({
+        connectionOrigin: hostConfig.connectionOrigin,
+      });
       if (resolvedOrigin === "remote" && !(await linkedServerUrl())) {
-        if (hostConfig.connectionOrigin === "remote" || defaultRemote) {
+        if (hostConfig.connectionOrigin === "remote") {
           throw new Error(t("errors.remoteServerRequired"));
         }
         resolvedOrigin = "local";
@@ -503,12 +498,7 @@ const GuacamoleAppInner = React.forwardRef<
       if (stale()) return false;
     }
 
-    addLog({
-      type: "info",
-      stage: "guac_guacd",
-      message: t("remoteDesktop.checkingGuacd"),
-    });
-    const status = await getGuacdStatus(resolvedOrigin, {
+    const status = await getRemoteDesktopStatus(resolvedOrigin, {
       hostId,
       protocol: resolvedProtocolForConnect,
       syncId: hostConfig.syncId,
@@ -516,9 +506,6 @@ const GuacamoleAppInner = React.forwardRef<
     if (stale()) return false;
     if (status.enabled === false) {
       throw new Error(t("remoteDesktop.disabled"));
-    }
-    if (status.guacd.status !== "connected") {
-      throw new Error(t("remoteDesktop.guacdUnavailable"));
     }
 
     addLog({
@@ -653,7 +640,7 @@ const GuacamoleAppInner = React.forwardRef<
     clearLogs();
     tokenRetryRef.current.reset();
     tokenRetryRef.current.retryNow();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reconnects only for another host, protocol, login or choice
   }, [hostId, protocol, needsCredentialPrompt, promptedCredentials, choices]);
 
   const handleReconnect = useCallback(
@@ -678,6 +665,9 @@ const GuacamoleAppInner = React.forwardRef<
   reconnectRef.current = () => handleReconnect();
 
   const disconnectSession = useCallback(() => {
+    // Also drops a connect that is still under way or waiting to try again.
+    tokenRunRef.current++;
+    tokenRetryRef.current.reset();
     displayRef.current?.disconnect();
     setIsDisplayReady(false);
     setEnded(true);
@@ -737,7 +727,10 @@ const GuacamoleAppInner = React.forwardRef<
             setPromptedCredentials(login);
             setPromptOpen(false);
           }}
-          onCancel={() => setPromptOpen(false)}
+          onCancel={() => {
+            setPromptOpen(false);
+            setEnded(true);
+          }}
         />
       </Pane>
     );

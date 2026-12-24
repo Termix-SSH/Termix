@@ -183,3 +183,18 @@ export async function readImportFiles(
   }
   return out;
 }
+
+/** What an import did in one line, leaving out what did not happen. */
+export function importSummary(
+  t: (key: string, options: { count: number }) => string,
+  result: Partial<
+    Pick<AppImportResult, "success" | "updated" | "skipped" | "failed">
+  >,
+): string {
+  const { success = 0, updated = 0, skipped = 0, failed = 0 } = result;
+  const parts = [t("importResult.imported", { count: success })];
+  if (updated) parts.push(t("importResult.updated", { count: updated }));
+  if (skipped) parts.push(t("importResult.skipped", { count: skipped }));
+  if (failed) parts.push(t("importResult.failed", { count: failed }));
+  return parts.join(", ");
+}

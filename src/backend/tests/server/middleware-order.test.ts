@@ -102,6 +102,7 @@ describe("the order of the server's middleware and routes", () => {
         "use embeddedHostGuard",
         "use httpsPolicyMiddleware",
         "use securityHeadersMiddleware(...)",
+        "use countRequests(...)",
         "use createCompressionMiddleware(...)",
         "use createCorsMiddleware(...)",
         "use allowedAddressesGuard",
@@ -118,6 +119,7 @@ describe("the order of the server's middleware and routes", () => {
         "get /health/ready",
         "get /.well-known/acme-challenge/:token",
         "get /.well-known/security.txt",
+        "get /metrics",
         "get /version/openapi.json authenticateJWT",
         "get /version authenticateJWT",
         "get /version/channel authenticateJWT",
@@ -132,9 +134,11 @@ describe("the order of the server's middleware and routes", () => {
         "post /database/export authenticateJWT",
         "post /database/import authenticateJWT upload.single(...)",
         "post /database/export/preview authenticateJWT",
-        "post /database/restore requireAdmin",
+        "get /database/disk-space requireAdmin",
         "get /server-backup requireAdmin",
         "post /server-backup requireAdmin",
+        "put /server-backup/schedule requireAdmin",
+        "post /server-backup/run requireAdmin",
         "post /server-backup/:name/download requireAdmin",
         "get /server-backup/download",
         "delete /server-backup/:name requireAdmin",
@@ -170,8 +174,6 @@ describe("the order of the server's middleware and routes", () => {
         "use express.static(...)",
         "use inline { if ( req.method === "GET" && req.accepts("html") && !req.headers.aut",
         "use finalErrorHandler",
-        "get /database/migration/status authenticateJWT requireAdmin",
-        "get /database/migration/history authenticateJWT requireAdmin",
       ]
     `);
   });

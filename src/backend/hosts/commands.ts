@@ -33,6 +33,8 @@ export function decodeCommandOutput(buf: Buffer): string {
   return buf.toString("utf8");
 }
 
+const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
+
 /**
  * Runs one non-interactive command over an existing ssh2 client. `stdin` is
  * written to the command and then closed. With `partial`, a command that runs
@@ -82,6 +84,16 @@ export function execCommand(
       }
     };
 
+    let bytes = 0;
+    const tooMuch = (data: Buffer): boolean => {
+      bytes += data.length;
+      if (settled || bytes <= MAX_OUTPUT_BYTES) return settled;
+      settled = true;
+      cleanup();
+      reject(new Error("The command printed too much"));
+      return true;
+    };
+
     client.exec(command, { pty: false }, (err, _stream) => {
       if (err) {
         if (!settled) {
@@ -102,6 +114,7 @@ export function execCommand(
           }
         })
         .on("data", (data: Buffer) => {
+          if (tooMuch(data)) return;
           stdout.push(data);
         })
         .on("error", (streamErr: Error) => {
@@ -115,6 +128,7 @@ export function execCommand(
       if (stream.stderr) {
         stream.stderr
           .on("data", (data: Buffer) => {
+            if (tooMuch(data)) return;
             stderr.push(data);
           })
           .on("error", (stderrErr: Error) => {
@@ -207,12 +221,32 @@ export function powerShellCommand(script: string): string {
   return `powershell -NoProfile -NonInteractive -EncodedCommand ${encoded}`;
 }
 
+/** cmd.exe takes a command line of about 8000 characters. */
+const MAX_COMMAND_LINE = 8000;
+const FROM_STDIN =
+  "$s=[Console]::In.ReadToEnd(); & ([ScriptBlock]::Create($s))";
+
+/**
+ * A script too long for the command line is sent on stdin, and should be
+ * ASCII. With `partial`, one that runs out of time gives what it printed.
+ */
 export function execPowerShell(
   client: Client,
   script: string,
   timeoutMs = 30000,
+  partial = false,
 ): Promise<ExecResult> {
-  return execCommand(client, powerShellCommand(script), timeoutMs);
+  const command = powerShellCommand(script);
+  if (command.length <= MAX_COMMAND_LINE) {
+    return execCommand(client, command, timeoutMs, undefined, partial);
+  }
+  return execCommand(
+    client,
+    powerShellCommand(FROM_STDIN),
+    timeoutMs,
+    script,
+    partial,
+  );
 }
 
 export async function detectHostPlatform(
@@ -223,7 +257,9 @@ export async function detectHostPlatform(
     const kernel = stdout.trim().toLowerCase();
     if (kernel === "darwin") return "darwin";
     if (kernel === "linux") return "linux";
-    if (code === 0 && kernel) return "other";
+    // Git and Cygwin put a uname on Windows servers too.
+    const windows = /^(mingw|msys|cygwin)/.test(kernel);
+    if (code === 0 && kernel && !windows) return "other";
   } catch {
     // expected on hosts with no POSIX shell (e.g. Windows via cmd.exe)
   }

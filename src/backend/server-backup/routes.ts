@@ -5,6 +5,7 @@ import express, {
   type Response,
 } from "express";
 import crypto from "node:crypto";
+import path from "node:path";
 import type { AuthenticatedRequest } from "../../types/index.js";
 import {
   getAuditUsername,
@@ -12,11 +13,14 @@ import {
   logAudit,
 } from "../audit/audit-logger.js";
 import { passesFreshCheck } from "../auth/fresh-check.js";
+import { resolveDatabaseDialect } from "../database/db/dialect.js";
 import { databaseLogger } from "../logging/logger.js";
+import { S3Error } from "../network/s3/client.js";
+import { DestinationProblem, s3Message } from "../network/s3/destination.js";
 import { ExpiringMap } from "../utils/expiring-map.js";
 import {
   backupFile,
-  dataDir,
+  backupFolder,
   deleteBackup,
   isBackingUp,
   listBackups,
@@ -32,9 +36,17 @@ import {
   startRestore,
   startUpload,
 } from "./first-run.js";
+import { readHistory } from "./history.js";
 import { keysOutside } from "./keys.js";
 import { assertPassphrase, MAX_PASSPHRASE } from "./make-backup.js";
 import { BackupProblem } from "./problem.js";
+import {
+  nextBackupAt,
+  readSchedule,
+  runSavedBackup,
+  saveSchedule,
+  scheduleView,
+} from "./schedule.js";
 
 /** A link the browser downloads from by itself. Good once, for a minute. */
 const tickets = new ExpiringMap<string>(60_000, 100);
@@ -52,8 +64,36 @@ function fail(res: Response, error: unknown, operation: string): void {
       .json({ error: error.message, code: error.code });
     return;
   }
+  if (error instanceof DestinationProblem) {
+    res
+      .status(400)
+      .json({ error: error.message, code: "DESTINATION", problem: error.code });
+    return;
+  }
+  if (error instanceof S3Error) {
+    databaseLogger.warn("The backup bucket did not answer as expected", {
+      operation,
+      code: error.code,
+      status: error.status,
+    });
+    res.status(400).json({
+      error: s3Message(error),
+      code: "BUCKET",
+      problem: error.problem,
+    });
+    return;
+  }
   databaseLogger.error("Server backup request failed", error, { operation });
   if (!res.headersSent) res.status(500).json({ error: "That did not work" });
+}
+
+/** The job reports the backup, this only keeps a late error from escaping. */
+function after(finished: Promise<void>): void {
+  finished.catch((error) =>
+    databaseLogger.error("Could not note the backup result", error, {
+      operation: "server_backup",
+    }),
+  );
 }
 
 async function audit(req: Request, action: string, name: string) {
@@ -81,29 +121,45 @@ export function registerServerBackupRoutes(
    *   get:
    *     summary: List the full backups of this server
    *     description: >
-   *       The backups in the data folder, how big a new one gets before it is
-   *       packed, and which keys come from outside the data folder. Admin only.
+   *       The backups in the backup folder, how big a new one gets before it
+   *       is packed, which keys come from outside the data folder, the saved
+   *       schedule without its secrets, the next run and the last results.
+   *       Also the type of database in use, and whether termix-recover can
+   *       move it to another type (never in the desktop app). Admin only.
    *     tags:
    *       - Server backup
    *     responses:
    *       200:
-   *         description: "{ backups, size, outsideKeys, freeBytes, running }"
+   *         description: "{ backups, size, outsideKeys, freeBytes, running, folder, schedule, nextRunAt, history, database }"
    *       403:
    *         description: Admin access required.
    */
   app.get("/server-backup", requireAdmin, async (_req, res) => {
     try {
-      const [backups, size, outsideKeys] = await Promise.all([
-        listBackups(),
-        measureData(),
-        keysOutside(),
-      ]);
+      const [backups, size, outsideKeys, schedule, nextRunAt, history] =
+        await Promise.all([
+          listBackups(),
+          measureData(),
+          keysOutside(),
+          readSchedule(),
+          nextBackupAt(),
+          readHistory(),
+        ]);
+      const folder = backupFolder();
       res.json({
         backups,
         size,
         outsideKeys,
-        freeBytes: freeBytes(dataDir()),
+        freeBytes: freeBytes(folder),
         running: isBackingUp(),
+        folder: path.resolve(folder),
+        schedule: scheduleView(schedule),
+        nextRunAt,
+        history,
+        database: {
+          type: resolveDatabaseDialect(),
+          canMove: process.env.ELECTRON_EMBEDDED !== "true",
+        },
       });
     } catch (error) {
       fail(res, error, "server_backup_list");
@@ -117,7 +173,7 @@ export function registerServerBackupRoutes(
    *     summary: Make a full backup of this server
    *     description: >
    *       Starts a job that writes one encrypted file with the database, keys,
-   *       settings, plugins and certificates to the data folder. Whoever has
+   *       settings, plugins and certificates to the backup folder. Whoever has
    *       the passphrase can open every saved password in it. Needs an admin
    *       signed in with a session who proves a second factor first (see
    *       /users/auth/step-up), or sends the account password.
@@ -172,14 +228,147 @@ export function registerServerBackupRoutes(
       }
       if (!(await passesFreshCheck(req, res))) return;
       const { ipAddress, userAgent } = getRequestMeta(req);
-      const { name, jobId } = await startBackup({
+      const { name, jobId, finished } = await startBackup({
         ownerId: (req as AuthenticatedRequest).userId!,
         passphrase,
         recordings: recordings === true,
         outsideKeys: outsideKeys === true,
         ipAddress,
         userAgent,
+        keep: (await readSchedule())?.keep,
       });
+      after(finished);
+      res.status(202).json({ name, jobId });
+    } catch (error) {
+      fail(res, error, "server_backup_start");
+    }
+  });
+
+  /**
+   * @openapi
+   * /server-backup/schedule:
+   *   put:
+   *     summary: Save when and where backups run by themselves
+   *     description: >
+   *       The passphrase and the secret access key are sealed with the key of
+   *       this server and never sent back. Leave them out to keep the saved
+   *       ones. A bucket is only saved once it answers. Needs an admin signed
+   *       in with a session who proves a second factor first, or sends the
+   *       account password.
+   *     tags:
+   *       - Server backup
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [schedule]
+   *             properties:
+   *               schedule:
+   *                 type: string
+   *                 enum: ["off", "daily", "weekly"]
+   *               hour:
+   *                 type: integer
+   *                 description: Hour of the day in the time zone, 0 to 23. Weekly runs are on Sunday.
+   *               zone:
+   *                 type: string
+   *                 description: IANA time zone, like America/Chicago.
+   *               keep:
+   *                 type: integer
+   *                 description: How many backups stay, in the folder and in the bucket. 7 by default.
+   *               passphrase:
+   *                 type: string
+   *                 minLength: 12
+   *               recordings:
+   *                 type: boolean
+   *               outsideKeys:
+   *                 type: boolean
+   *               s3:
+   *                 type: object
+   *                 nullable: true
+   *                 description: A copy in an S3 compatible bucket. null removes it, left out keeps it.
+   *                 properties:
+   *                   endpoint: { type: string }
+   *                   region: { type: string }
+   *                   bucket: { type: string }
+   *                   prefix: { type: string }
+   *                   pathStyle: { type: boolean }
+   *                   accessKeyId: { type: string }
+   *                   secretAccessKey: { type: string }
+   *                   ca: { type: string }
+   *               currentPassword:
+   *                 type: string
+   *     responses:
+   *       200:
+   *         description: "{ schedule, nextRunAt }"
+   *       400:
+   *         description: A setting is wrong, or the bucket did not answer. See code.
+   *       403:
+   *         description: Not an admin, or the fresh check is missing.
+   */
+  app.put("/server-backup/schedule", requireAdmin, async (req, res) => {
+    try {
+      if (!(await passesFreshCheck(req, res))) return;
+      const settings = await saveSchedule(
+        req.body as Record<string, unknown>,
+        (req as AuthenticatedRequest).userId!,
+      );
+      await audit(req, "update_server_backup_schedule", settings.schedule);
+      res.json({
+        schedule: scheduleView(settings),
+        nextRunAt: await nextBackupAt(),
+      });
+    } catch (error) {
+      if (error instanceof RangeError) {
+        res.status(400).json({
+          error: (error as Error).message,
+          code: "PASSPHRASE_LENGTH",
+        });
+        return;
+      }
+      fail(res, error, "server_backup_schedule");
+    }
+  });
+
+  /**
+   * @openapi
+   * /server-backup/run:
+   *   post:
+   *     summary: Back up now with the saved passphrase and bucket
+   *     description: >
+   *       Needs an admin signed in with a session who proves a second factor
+   *       first, or sends the account password.
+   *     tags:
+   *       - Server backup
+   *     requestBody:
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               currentPassword:
+   *                 type: string
+   *     responses:
+   *       202:
+   *         description: "The job started: { name, jobId }"
+   *       400:
+   *         description: No passphrase is saved.
+   *       403:
+   *         description: Not an admin, or the fresh check is missing.
+   *       409:
+   *         description: A backup is already being made.
+   *       507:
+   *         description: Not enough free space.
+   */
+  app.post("/server-backup/run", requireAdmin, async (req, res) => {
+    try {
+      if (!(await passesFreshCheck(req, res))) return;
+      const { name, jobId, finished } = await runSavedBackup("now", {
+        userId: (req as AuthenticatedRequest).userId!,
+        ...getRequestMeta(req),
+      });
+      after(finished);
       res.status(202).json({ name, jobId });
     } catch (error) {
       fail(res, error, "server_backup_start");

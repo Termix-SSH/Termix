@@ -223,11 +223,7 @@ describe("vault client", () => {
 });
 
 function json(body: unknown, status = 200): Response {
-  return {
-    ok: status < 400,
-    status,
-    json: async () => body,
-  } as unknown as Response;
+  return Response.json(body, { status });
 }
 
 /** A tiny Bitwarden server for one account with a password login. */

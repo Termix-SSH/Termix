@@ -1,4 +1,3 @@
-import "@/i18n/parts/credential-checks";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -58,7 +57,7 @@ export function PasswordGenerator({
   const again = () => void make(kind, options, length, count);
 
   const copy = async () => {
-    if (await copyToClipboard(result)) {
+    if (await copyToClipboard(result, { secret: true })) {
       toast.success(t("credentialChecks.copied"));
     } else toast.error(t("common.copyFailed"));
   };
@@ -75,7 +74,7 @@ export function PasswordGenerator({
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="text-fg-dim hover:text-fg"
+          className="flex size-6 items-center justify-center rounded-control text-fg-dim hover:text-fg"
           aria-label={t("credentialChecks.generate")}
           title={t("credentialChecks.generate")}
         >

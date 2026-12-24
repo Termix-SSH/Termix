@@ -32,7 +32,7 @@ export function RemoteSidePanel({
   return (
     <Pane
       as="aside"
-      edge="left"
+      edge="start"
       className="flex h-full w-side-list max-w-full shrink-0 flex-col"
     >
       <Panel

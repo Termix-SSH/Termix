@@ -5,6 +5,8 @@ mod clipboard;
 mod codec;
 mod drive;
 mod encode;
+#[cfg(test)]
+mod fuzz_tests;
 mod gateway_auth;
 mod graphics;
 mod memory;

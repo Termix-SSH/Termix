@@ -32,17 +32,6 @@ interface TreeResult {
   error?: string;
 }
 
-/** registerHostTreeChildren is in Termix 26.11.3 and newer. */
-type TreeApp = TermixApp & {
-  registerHostTreeChildren?: (provider: {
-    id: string;
-    titleKey?: string;
-    when: (host: PluginHostRecord) => boolean;
-    useChildren: (host: PluginHostRecord) => TreeResult | null;
-    order?: number;
-  }) => unknown;
-};
-
 export function treeState(state: string): TreeChild["state"] {
   if (state === "running" || state === "restarting") return "running";
   if (state === "paused") return "paused";
@@ -103,7 +92,7 @@ export function registerTreeChildren(
   app: TermixApp,
   when: (host: PluginHostRecord) => boolean,
 ): void {
-  (app as TreeApp).registerHostTreeChildren?.({
+  app.registerHostTreeChildren({
     id: "containers",
     titleKey: "tree.containers",
     order: 30,

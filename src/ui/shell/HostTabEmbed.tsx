@@ -65,8 +65,7 @@ function PageHostTabEmbed({
       openedAt: Date.now(),
       data,
     }),
-    // Label and data changes keep the tab.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- label and data changes keep the tab
     [type, host],
   );
   return (

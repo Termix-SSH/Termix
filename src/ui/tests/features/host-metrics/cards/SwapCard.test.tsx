@@ -10,7 +10,7 @@ import "@testing-library/jest-dom/vitest";
 import type { ServerMetrics } from "../../../../../types/host-metrics/metrics.js";
 import { parseSwapMeminfo } from "../../../../../types/host-metrics/swap.js";
 import { SwapCard } from "@/features/host-metrics/cards/SwapCard";
-import { CardSettingsContext } from "@/features/host-metrics/card-settings";
+import { CardSettingsContext } from "@/features/host-metrics/card-settings-context.js";
 import {
   HistoryRangeProvider,
   HistoryRangeTabs,

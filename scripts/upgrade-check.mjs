@@ -110,10 +110,65 @@ if (mode === "refuse") {
   );
 } else {
   const { runCoreBootMigrations } = await load("src/backend/boot.ts");
-  await initializeDatabase();
-  await runCoreBootMigrations();
+  const { dropMovedColumns } = await load(
+    "src/backend/upgrade/retired-columns.ts",
+  );
+  const start = async () => {
+    await initializeDatabase();
+    await runCoreBootMigrations();
+    await dropMovedColumns();
+  };
+
+  // An account that has not signed in since 2.8: its key only opens with its
+  // password, so its old RDP login can't move yet and has to stay.
+  const [{ user_id: owner, id: host }] = await exec(
+    `SELECT "user_id", "id" FROM "ssh_data" ORDER BY "id" LIMIT 1`,
+  );
+  const dekKey = `user_dek_v3_${owner}`;
+  const renameKey = (from, to) =>
+    exec(`UPDATE "settings" SET "key" = '${to}' WHERE "key" = '${from}'`);
+  await renameKey(dekKey, "upgrade_check_dek");
+  await exec(
+    `DELETE FROM "settings" WHERE "key" = 'protocol_auth_copied_v1:${owner}'`,
+  );
+  await exec(
+    `INSERT INTO "settings" ("key", "value") VALUES ('user_kek_salt_${owner}', '{}')`,
+  );
+  await exec(
+    `DELETE FROM "host_protocol_auth" WHERE "host_id" = ${host} AND "protocol" = 'rdp'`,
+  );
+  await exec(
+    `UPDATE "ssh_data" SET "rdp_user" = 'old-admin', "rdp_auth_type" = 'direct' WHERE "id" = ${host}`,
+  );
+  await start();
+  const [waiting] = await exec(
+    `SELECT "rdp_user" FROM "ssh_data" WHERE "id" = ${host}`,
+  );
+  check(
+    "an old login that can't move yet stays",
+    waiting?.rdp_user === "old-admin",
+    waiting,
+  );
+
+  await exec(`DELETE FROM "settings" WHERE "key" = 'user_kek_salt_${owner}'`);
+  await renameKey("upgrade_check_dek", dekKey);
+  before.counts.host_protocol_auth =
+    Number(
+      (await exec(`SELECT COUNT(*) AS n FROM "host_protocol_auth"`))[0].n,
+    ) + 1;
+  await start();
+  const [moved] = await exec(
+    `SELECT "username" FROM "host_protocol_auth" WHERE "host_id" = ${host} AND "protocol" = 'rdp'`,
+  );
+  check("and moves once its key opens", moved?.username === "old-admin", moved);
 
   const after = await look();
+  const old = after.columns.filter((key) =>
+    /^(ssh_data\.(domain|(rdp|vnc|telnet)_(user|password|domain|auth_type|credential_id))|users\.totp_\w+)$/.test(
+      key,
+    ),
+  );
+  check("the old columns are gone", old.length === 0, old);
   // Settings and sessions change on a normal start.
   const lost = Object.entries(before.counts).filter(
     ([table, count]) =>
@@ -156,9 +211,7 @@ if (mode === "refuse") {
     "wrong password",
   );
 
-  const again = await initializeDatabase()
-    .then(runCoreBootMigrations)
-    .then(look, (error) => String(error));
+  const again = await start().then(look, (error) => String(error));
   check(
     "a second start changes nothing",
     JSON.stringify(again) === JSON.stringify(after),

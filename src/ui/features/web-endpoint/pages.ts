@@ -10,6 +10,37 @@ import { createId } from "@/lib/create-id";
 export const PLUGIN_ID = "web-endpoint";
 export const TAB_TYPE = "web-endpoint";
 
+/** A running tunnel shown as a page, as the Tunnels screen asks for it. */
+export interface TunnelPage {
+  name: string;
+  label: string;
+  scheme: "http" | "https";
+  port: number;
+}
+
+export function tunnelEndpoint(page: TunnelPage): WebEndpoint {
+  return {
+    id: `tunnel:${page.name}`,
+    label: page.label,
+    scheme: page.scheme,
+    port: page.port,
+    path: "/",
+    access: "termix",
+    render: "embedded",
+  };
+}
+
+export function openTunnelPage(
+  host: PluginHostRecord,
+  page: TunnelPage,
+  shell: Pick<ShellApi, "openTab">,
+): void {
+  shell.openTab(host, TAB_TYPE, {
+    label: page.label,
+    data: { tunnel: page },
+  });
+}
+
 /** A host's saved pages, none while they are off for it. */
 export function pagesOf(
   host: Pick<PluginHostRecord, "pluginSettings">,

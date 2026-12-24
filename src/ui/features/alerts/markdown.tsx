@@ -37,7 +37,7 @@ function inline(text: string, key = "i"): ReactNode[] {
     const [whole, code, bold, label, href, star, under, bare] = match;
     if (code !== undefined) {
       out.push(
-        <code key={id} className="font-mono">
+        <code translate="no" key={id} className="font-mono">
           {code}
         </code>,
       );
@@ -145,7 +145,7 @@ export function Markdown({
           <List
             key={key}
             className={cn(
-              "flex flex-col gap-1 pl-4",
+              "flex flex-col gap-1 ps-4",
               List === "ul" ? "list-disc" : "list-decimal",
             )}
           >

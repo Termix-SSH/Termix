@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
     stackAction: vi.fn(async () => ({ output: "done" })),
     saveStackFile: vi.fn(async () => {}),
     validateStack: vi.fn(async () => ({ valid: true, output: "" })),
+    checkGitStacks: vi.fn(async () => {}),
   },
   confirm: vi.fn(async () => true),
   mobile: false,
@@ -34,7 +35,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
 vi.mock("@/features/docker/docker-api", () => ({
   useDockerApi: () => mocks.docker,
 }));
-vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useConfirm: () => mocks.confirm,
 }));
@@ -142,6 +143,12 @@ vi.mock("@/features/docker/components/ConsoleTerminal", () => ({
   ),
 }));
 
+vi.mock("@/features/docker/stacks/GitView", () => ({
+  GitView: (p: { onPulled: () => void }) => (
+    <button onClick={p.onPulled}>git-pulled</button>
+  ),
+}));
+
 import { StackDetail } from "@/features/docker/stacks/StackDetail";
 
 function stack(over: Record<string, unknown> = {}) {
@@ -188,6 +195,7 @@ beforeEach(() => {
   mocks.docker.stackAction.mockClear();
   mocks.docker.saveStackFile.mockClear();
   mocks.docker.validateStack.mockClear();
+  mocks.docker.checkGitStacks.mockClear();
   mocks.confirm.mockReset().mockResolvedValue(true);
   mocks.toast.success.mockClear();
   mocks.toast.error.mockClear();
@@ -198,6 +206,26 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe("StackDetail", () => {
+  it("shows a Git stack's repository and offers to deploy after a pull", async () => {
+    mocks.docker.getStack.mockResolvedValue(
+      stack({ git: { checkUpdates: true, updateAvailable: true } }),
+    );
+    mount();
+    await screen.findByText("docker.stacks.git.updateAvailable");
+    await waitFor(() =>
+      expect(mocks.docker.checkGitStacks).toHaveBeenCalledWith("s1"),
+    );
+    tab("docker.stacks.git.tab");
+    fireEvent.click(await screen.findByText("git-pulled"));
+    await waitFor(() =>
+      expect(mocks.docker.stackAction).toHaveBeenCalledWith("s1", "app", {
+        action: "deploy",
+        service: undefined,
+      }),
+    );
+    expect(onChanged).toHaveBeenCalled();
+  });
+
   it("loads the stack and runs actions from the menu", async () => {
     mount();
     await screen.findByText("services:web,db");
@@ -429,5 +457,18 @@ describe("StackDetail", () => {
       target: { value: "events" },
     });
     expect(screen.getByText("events:0")).toBeTruthy();
+  });
+
+  it("says when its services changed, and fails without a word", async () => {
+    mount();
+    await screen.findByText("services:web,db");
+    expect(await act(() => mocks.poll!())).toBe(false);
+    mocks.docker.getStack.mockResolvedValue(
+      stack({ services: [{ id: "c1", service: "web", state: "exited" }] }),
+    );
+    expect(await act(() => mocks.poll!())).toBe(true);
+    mocks.docker.getStack.mockRejectedValue(new Error("gone"));
+    expect(await act(() => mocks.poll!())).toBe(false);
+    expect(mocks.toast.error).not.toHaveBeenCalled();
   });
 });

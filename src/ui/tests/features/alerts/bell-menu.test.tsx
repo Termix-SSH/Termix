@@ -5,6 +5,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/app-api")>()),
   useTranslation: () => ({ t: (key: string) => key, language: "en" }),
   useTabs: () => ({ openSingletonTab: vi.fn() }),
+  useHosts: () => ({ hosts: [], loaded: true }),
 }));
 vi.mock("@/features/alerts/use-alert-items", () => ({
   useAlertItems: () => ({

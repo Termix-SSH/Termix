@@ -19,7 +19,7 @@ export interface RdGateway {
 }
 
 /** "DOMAIN\user" split up. "user@domain" stays whole, as Windows wants it. */
-export function splitDomain(user: string): {
+function splitDomain(user: string): {
   username: string;
   domain?: string;
 } {
@@ -69,7 +69,7 @@ export function looksLikeRdp(text: string): boolean {
   return /^\s*(?:alternate )?full address:s:/im.test(text);
 }
 
-export function parseRdpFile(file: ImportFile): ParsedHost | null {
+function parseRdpFile(file: ImportFile): ParsedHost | null {
   const settings = readSettings(file.content);
   const get = (key: string) => settings.get(key) ?? "";
   const target = hostAndPort(

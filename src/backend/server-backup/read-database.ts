@@ -29,7 +29,7 @@ import {
 
 const require = createRequire(import.meta.url);
 
-// CommonJS in a string, like snapshot-worker.ts, so no build has to find it.
+// CommonJS in a string, so no build has to find it.
 const COPY_WORKER = `"use strict";
 const { workerData } = require("node:worker_threads");
 const Database = require(workerData.module);
@@ -127,6 +127,33 @@ export function describeSqliteTables(db: Database.Database): BackupTable[] {
 const breathe = () => new Promise<void>((resolve) => setImmediate(resolve));
 const BATCH_ROWS = 100;
 
+/** Reads a file nothing writes to while this runs. */
+export function readSqliteFile(
+  opened: Database.Database,
+  close: () => void,
+): DatabaseReader {
+  return {
+    dialect: "sqlite",
+    flavor: "sqlite",
+    tables: describeSqliteTables(opened),
+    async *rows(table) {
+      const names = table.columns.map(({ name }) => quoteName("sqlite", name));
+      const statement = opened
+        .prepare(
+          `SELECT ${names.join(", ")} FROM ${quoteName("sqlite", table.name)}`,
+        )
+        .raw(true)
+        .safeIntegers(true);
+      let count = 0;
+      for (const row of statement.iterate() as Iterable<RowValue[]>) {
+        yield row;
+        if (++count % BATCH_ROWS === 0) await breathe();
+      }
+    },
+    close: async () => close(),
+  };
+}
+
 export async function openSqliteReader(options: {
   live: Database.Database;
   key: Buffer | null;
@@ -144,31 +171,10 @@ export async function openSqliteReader(options: {
     db = new Database(copy, { readonly: true, fileMustExist: true });
     if (options.key) db.key(options.key);
     const opened = db;
-    return {
-      dialect: "sqlite",
-      flavor: "sqlite",
-      tables: describeSqliteTables(opened),
-      async *rows(table) {
-        const names = table.columns.map(({ name }) =>
-          quoteName("sqlite", name),
-        );
-        const statement = opened
-          .prepare(
-            `SELECT ${names.join(", ")} FROM ${quoteName("sqlite", table.name)}`,
-          )
-          .raw(true)
-          .safeIntegers(true);
-        let count = 0;
-        for (const row of statement.iterate() as Iterable<RowValue[]>) {
-          yield row;
-          if (++count % BATCH_ROWS === 0) await breathe();
-        }
-      },
-      close: async () => {
-        opened.close();
-        fs.rmSync(copy, { force: true });
-      },
-    };
+    return readSqliteFile(opened, () => {
+      opened.close();
+      fs.rmSync(copy, { force: true });
+    });
   } catch (error) {
     db?.close();
     fs.rmSync(copy, { force: true });
@@ -363,7 +369,11 @@ export async function openRemoteReader(
       await session.query(
         "BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY",
       );
+      await session.query("SET LOCAL TimeZone = 'UTC'");
+      // Postgres 11 and older round a number to 15 digits otherwise.
+      await session.query("SET LOCAL extra_float_digits = 3");
     } else {
+      await session.query("SET SESSION time_zone = '+00:00'");
       await session.query(
         "SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ",
       );

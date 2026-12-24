@@ -40,6 +40,7 @@ export function SearchBarEditForm({
             {t("homepage.customSearchUrl")}
           </label>
           <Input
+            aria-label={t("homepage.customSearchUrl")}
             value={config.customUrl ?? ""}
             onChange={(e) => onChange({ ...config, customUrl: e.target.value })}
             placeholder="https://example.com/search?q={q}"
@@ -53,6 +54,7 @@ export function SearchBarEditForm({
           {t("homepage.searchPlaceholderLabel")}
         </label>
         <Input
+          aria-label={t("homepage.searchPlaceholderLabel")}
           value={config.placeholder ?? ""}
           onChange={(e) =>
             onChange({ ...config, placeholder: e.target.value || undefined })

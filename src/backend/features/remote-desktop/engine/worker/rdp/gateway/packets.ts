@@ -111,7 +111,7 @@ class BodyReader {
     return raw
       .subarray(0, raw.length & ~1)
       .toString("utf16le")
-      .replace(/\0+$/, "");
+      .replace(/(?<!\0)\0+$/, "");
   }
 }
 

@@ -116,20 +116,6 @@ export class JumpChainPool {
     return this.checkout(entry);
   }
 
-  async withJumpChain<T>(
-    jumpHosts: JumpHop[],
-    userId: string,
-    fn: (lease: JumpChainLease) => Promise<T>,
-  ): Promise<T | null> {
-    const lease = await this.acquire(jumpHosts, userId);
-    if (!lease) return null;
-    try {
-      return await fn(lease);
-    } finally {
-      lease.release();
-    }
-  }
-
   invalidate(jumpHosts: JumpHop[], userId: string): void {
     if (!jumpHosts || jumpHosts.length === 0) return;
     this.invalidateKey(buildJumpChainKey(userId, jumpHosts));

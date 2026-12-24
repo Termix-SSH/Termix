@@ -5,7 +5,7 @@ const phone = vi.hoisted(() => ({ on: false }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => phone.on }));
 
 import { RecordingMark } from "@/features/session-recording/RecordingMark";
-import { setToolStatusOutlet } from "@/shell/frame/ToolStatus";
+import { setToolStatusOutlet } from "@/shell/frame/tool-status-outlet";
 
 const on = { active: true, required: false };
 const MARK = "features.session-recording.live.on";

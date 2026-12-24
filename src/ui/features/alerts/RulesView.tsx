@@ -9,7 +9,7 @@ import { FormFooter } from "@/components/form-row";
 import { List, ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
 import { ActionRow, Pane } from "@/components/pane";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks.js";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { AlertRule, ChannelSummary } from "../../../types/alerts/types.js";
 import type { AlertsApi, RuleInput } from "./api";
@@ -22,6 +22,9 @@ const EMPTY: RuleInput = {
   minSeverity: "warning",
   channelIds: [],
   enabled: true,
+  repeatMinutes: 0,
+  repeatCount: 0,
+  escalateChannelId: null,
 };
 
 function inputOf(rule: AlertRule): RuleInput {
@@ -31,6 +34,9 @@ function inputOf(rule: AlertRule): RuleInput {
     minSeverity: rule.minSeverity,
     channelIds: rule.channelIds,
     enabled: rule.enabled,
+    repeatMinutes: rule.repeatMinutes,
+    repeatCount: rule.repeatCount,
+    escalateChannelId: rule.escalateChannelId,
   };
 }
 

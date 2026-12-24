@@ -7,12 +7,15 @@ import { containerCommand } from "./docker-cli.js";
 import { readDockerCli, readDockerHostSettings } from "./host-settings.js";
 import { execOnClient } from "./sessions.js";
 import type { FeatureContext } from "../types.js";
+import { ExpiringMap } from "../../utils/expiring-map.js";
 import { mapLimit } from "../../utils/limiter.js";
 import { withTimeout } from "../../utils/with-timeout.js";
 
 const POOL = "docker";
 const CACHE_MS = 60_000;
 const TREE_CACHE_MS = 15_000;
+const TREE_KEEP_MS = 60 * 60_000;
+const TREE_KEEP_MAX = 2_000;
 const TIMEOUT_MS = 20_000;
 /** Hosts checked at once, so a big fleet does not open every connection together. */
 const SUMMARY_CONCURRENCY = 4;
@@ -83,7 +86,7 @@ export function containerProblems(output: string) {
  * not run docker ps on every refresh.
  */
 export function registerSummary(router: Router, ctx: FeatureContext): void {
-  const cache = new Map<string, HostContainerSummary>();
+  const cache = new ExpiringMap<HostContainerSummary>(CACHE_MS);
 
   const check = async (hostId: number): Promise<HostContainerSummary> => {
     const checkedAt = new Date().toISOString();
@@ -132,26 +135,19 @@ export function registerSummary(router: Router, ctx: FeatureContext): void {
       const hosts = (await ctx.hosts.list()).filter(
         (host) => !Number.isInteger(only) || only <= 0 || host.id === only,
       );
-      const enabled: number[] = [];
-      for (const host of hosts) {
-        if ((await readDockerHostSettings(ctx, host.id)).enabled) {
-          enabled.push(host.id);
-        }
-      }
-      const now = Date.now();
+      const settings = await ctx.settings.getAllForHosts(
+        hosts.map((host) => host.id),
+      );
+      const enabled = [...settings]
+        .filter(([, values]) => values.enableDocker === true)
+        .map(([id]) => id);
       const results = await mapLimit(
         enabled,
         SUMMARY_CONCURRENCY,
         async (hostId) => {
           const key = `${user}:${hostId}`;
-          const cached = cache.get(key);
-          if (
-            !refresh &&
-            cached &&
-            now - Date.parse(cached.checkedAt) < CACHE_MS
-          ) {
-            return cached;
-          }
+          const cached = refresh ? undefined : cache.get(key);
+          if (cached) return cached;
           const fresh = await check(hostId);
           cache.set(key, fresh);
           return fresh;
@@ -200,7 +196,11 @@ export function parseTreeContainers(output: string): TreeContainer[] {
  * host does not run docker ps each time.
  */
 export function registerTree(router: Router, ctx: FeatureContext): void {
-  const cache = new Map<string, { at: number; items: TreeContainer[] }>();
+  // cached=1 answers from here for as long as it is kept.
+  const cache = new ExpiringMap<{ at: number; items: TreeContainer[] }>(
+    TREE_KEEP_MS,
+    TREE_KEEP_MAX,
+  );
 
   /**
    * @openapi
@@ -239,9 +239,8 @@ export function registerTree(router: Router, ctx: FeatureContext): void {
       return;
     }
     try {
-      const hosts = await ctx.hosts.list();
       if (
-        !hosts.some((host) => host.id === hostId) ||
+        !(await ctx.hosts.checkAccess(hostId, "connect")).hasAccess ||
         !(await readDockerHostSettings(ctx, hostId)).enabled
       ) {
         res.status(404).json({ error: "Host not found" });

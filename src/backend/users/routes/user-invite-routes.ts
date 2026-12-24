@@ -17,10 +17,10 @@ import { isAcceptableUsername, USERNAME_RULE_ERROR } from "../username.js";
 import {
   acceptInvite,
   createInvite,
+  inviterStillMay,
   inviteState,
   parseRoleIds,
 } from "../invites.js";
-import { param } from "./route-param.js";
 
 export function registerUserInviteRoutes(
   router: Router,
@@ -156,7 +156,7 @@ export function registerUserInviteRoutes(
         return res.status(403).json({ error: "Not authorized" });
       }
       const invites = createCurrentUserInviteRepository();
-      const invite = await invites.findById(param(req, "id"));
+      const invite = await invites.findById(String(req.params.id));
       if (!invite) return res.status(404).json({ error: "Invite not found" });
       await invites.revoke(invite.id);
       const { ipAddress, userAgent } = getRequestMeta(req);
@@ -199,9 +199,12 @@ export function registerUserInviteRoutes(
   router.get("/invites/redeem/:token", async (req, res) => {
     try {
       const invite = await createCurrentUserInviteRepository().findByTokenHash(
-        hashToken(param(req, "token")),
+        hashToken(String(req.params.token)),
       );
-      const state = invite ? inviteState(invite) : "invalid";
+      let state = invite ? inviteState(invite) : "invalid";
+      if (invite && state === "active" && !(await inviterStillMay(invite))) {
+        state = "revoked";
+      }
       res.json({ valid: state === "active", state });
     } catch (err) {
       authLogger.error("Failed to check an invite", err);
@@ -264,7 +267,7 @@ export function registerUserInviteRoutes(
 
     const result = await acceptInvite(
       req,
-      param(req, "token"),
+      String(req.params.token),
       username,
       password,
     );

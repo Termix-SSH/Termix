@@ -3,6 +3,8 @@ import { getErrorMessage } from "../utils/error-message.js";
 import { toOpenSshPrivateKey } from "./openssh-key.js";
 import ssh2Pkg from "ssh2";
 import { ExpiringMap } from "../utils/expiring-map.js";
+import { keyCostError } from "./key-cost.js";
+
 const ssh2Utils = ssh2Pkg.utils;
 
 function detectKeyTypeFromContent(keyContent: string): string {
@@ -104,128 +106,11 @@ function detectKeyTypeFromContent(keyContent: string): string {
   return "unknown";
 }
 
-function detectPublicKeyTypeFromContent(publicKeyContent: string): string {
-  const content = publicKeyContent.trim();
-
-  // OpenSSH certificate types (must be checked before plain key types)
-  if (content.startsWith("ssh-ed25519-cert-v01@openssh.com ")) {
-    return "ssh-ed25519-cert-v01@openssh.com";
-  }
-  if (content.startsWith("ssh-rsa-cert-v01@openssh.com ")) {
-    return "ssh-rsa-cert-v01@openssh.com";
-  }
-  if (content.startsWith("ecdsa-sha2-nistp256-cert-v01@openssh.com ")) {
-    return "ecdsa-sha2-nistp256-cert-v01@openssh.com";
-  }
-  if (content.startsWith("ecdsa-sha2-nistp384-cert-v01@openssh.com ")) {
-    return "ecdsa-sha2-nistp384-cert-v01@openssh.com";
-  }
-  if (content.startsWith("ecdsa-sha2-nistp521-cert-v01@openssh.com ")) {
-    return "ecdsa-sha2-nistp521-cert-v01@openssh.com";
-  }
-  if (content.startsWith("sk-ssh-ed25519-cert-v01@openssh.com ")) {
-    return "sk-ssh-ed25519-cert-v01@openssh.com";
-  }
-
-  // Plain public keys
-  if (content.startsWith("ssh-rsa ")) {
-    return "ssh-rsa";
-  }
-  if (content.startsWith("ssh-ed25519 ")) {
-    return "ssh-ed25519";
-  }
-  if (content.startsWith("ecdsa-sha2-nistp256 ")) {
-    return "ecdsa-sha2-nistp256";
-  }
-  if (content.startsWith("ecdsa-sha2-nistp384 ")) {
-    return "ecdsa-sha2-nistp384";
-  }
-  if (content.startsWith("ecdsa-sha2-nistp521 ")) {
-    return "ecdsa-sha2-nistp521";
-  }
-  if (content.startsWith("ssh-dss ")) {
-    return "ssh-dss";
-  }
-
-  if (content.includes("-----BEGIN PUBLIC KEY-----")) {
-    try {
-      const base64Content = content
-        .replace("-----BEGIN PUBLIC KEY-----", "")
-        .replace("-----END PUBLIC KEY-----", "")
-        .replace(/\s/g, "");
-
-      const decoded = Buffer.from(base64Content, "base64");
-      const decodedString = decoded.toString("binary");
-
-      if (decodedString.includes("1.2.840.113549.1.1.1")) {
-        return "ssh-rsa";
-      } else if (decodedString.includes("1.2.840.10045.2.1")) {
-        if (decodedString.includes("1.2.840.10045.3.1.7")) {
-          return "ecdsa-sha2-nistp256";
-        }
-        return "ecdsa-sha2-nistp256";
-      } else if (decodedString.includes("1.3.101.112")) {
-        return "ssh-ed25519";
-      }
-    } catch {
-      // expected - base64 decode may fail for some key formats
-    }
-
-    if (content.length < 400) {
-      return "ssh-ed25519";
-    } else if (content.length > 600) {
-      return "ssh-rsa";
-    } else {
-      return "ecdsa-sha2-nistp256";
-    }
-  }
-
-  if (content.includes("-----BEGIN RSA PUBLIC KEY-----")) {
-    return "ssh-rsa";
-  }
-
-  if (content.includes("AAAAB3NzaC1yc2E")) {
-    return "ssh-rsa";
-  }
-  if (content.includes("AAAAC3NzaC1lZDI1NTE5")) {
-    return "ssh-ed25519";
-  }
-  if (content.includes("AAAAE2VjZHNhLXNoYTItbmlzdHAyNTY")) {
-    return "ecdsa-sha2-nistp256";
-  }
-  if (content.includes("AAAAE2VjZHNhLXNoYTItbmlzdHAzODQ")) {
-    return "ecdsa-sha2-nistp384";
-  }
-  if (content.includes("AAAAE2VjZHNhLXNoYTItbmlzdHA1MjE")) {
-    return "ecdsa-sha2-nistp521";
-  }
-  if (content.includes("AAAAB3NzaC1kc3M")) {
-    return "ssh-dss";
-  }
-
-  return "unknown";
-}
-
 export interface KeyInfo {
   privateKey: string;
   publicKey: string;
   keyType: string;
   success: boolean;
-  error?: string;
-}
-
-interface PublicKeyInfo {
-  publicKey: string;
-  keyType: string;
-  success: boolean;
-  error?: string;
-}
-
-interface KeyPairValidationResult {
-  isValid: boolean;
-  privateKeyType: string;
-  publicKeyType: string;
-  generatedPublicKey?: string;
   error?: string;
 }
 
@@ -250,12 +135,17 @@ const SECURITY_KEY_ERROR =
 
 /** An OpenSSH private key file for a FIDO2 security key (sk-ssh-ed25519, sk-ecdsa). */
 export function isSecurityKeyFile(privateKeyData: string): boolean {
-  const match = privateKeyData.match(
-    /-----BEGIN OPENSSH PRIVATE KEY-----([\s\S]*?)-----END OPENSSH PRIVATE KEY-----/,
+  const [, afterBegin] = privateKeyData.split(
+    "-----BEGIN OPENSSH PRIVATE KEY-----",
+    2,
   );
-  if (!match) return false;
+  const end = afterBegin?.indexOf("-----END OPENSSH PRIVATE KEY-----") ?? -1;
+  if (end < 0) return false;
   try {
-    const body = Buffer.from(match[1].replace(/\s+/g, ""), "base64");
+    const body = Buffer.from(
+      afterBegin.slice(0, end).replace(/\s+/g, ""),
+      "base64",
+    );
     return /sk-(?:ssh-ed25519|ecdsa-sha2-nistp256)@openssh\.com/.test(
       body.toString("latin1"),
     );
@@ -310,6 +200,8 @@ export function preparePrivateKeyForSSH2(
   passphrase?: string,
 ): Buffer {
   if (isSecurityKeyFile(privateKeyData)) throw new Error(SECURITY_KEY_ERROR);
+  const tooCostly = keyCostError(privateKeyData);
+  if (tooCostly) throw new Error(tooCostly);
   let cleanKey = unlockOpenSSHKey(
     normalizePrivateKeyText(privateKeyData),
     passphrase,
@@ -349,6 +241,16 @@ export function parseSSHKey(
   privateKeyData: string,
   passphrase?: string,
 ): KeyInfo {
+  const tooCostly = keyCostError(privateKeyData);
+  if (tooCostly) {
+    return {
+      privateKey: privateKeyData,
+      publicKey: "",
+      keyType: "unknown",
+      success: false,
+      error: tooCostly,
+    };
+  }
   try {
     const cleanKey = normalizePrivateKeyText(privateKeyData);
     let keyType = "unknown";
@@ -439,124 +341,6 @@ export function parseSSHKey(
         isPuttyKey && /unsupported|parse|format/i.test(parserError)
           ? getUnsupportedPrivateKeyError(privateKeyData)
           : parserError || getUnsupportedPrivateKeyError(privateKeyData),
-    };
-  }
-}
-
-export function parsePublicKey(publicKeyData: string): PublicKeyInfo {
-  try {
-    const keyType = detectPublicKeyTypeFromContent(publicKeyData);
-
-    return {
-      publicKey: publicKeyData,
-      keyType,
-      success: keyType !== "unknown",
-    };
-  } catch (error) {
-    return {
-      publicKey: publicKeyData,
-      keyType: "unknown",
-      success: false,
-      error: getErrorMessage(error, "Unknown error parsing public key"),
-    };
-  }
-}
-
-export function getFriendlyKeyTypeName(keyType: string): string {
-  const keyTypeMap: Record<string, string> = {
-    "ssh-rsa": "RSA",
-    "ssh-ed25519": "Ed25519",
-    "ecdsa-sha2-nistp256": "ECDSA P-256",
-    "ecdsa-sha2-nistp384": "ECDSA P-384",
-    "ecdsa-sha2-nistp521": "ECDSA P-521",
-    "ssh-dss": "DSA",
-    "rsa-sha2-256": "RSA-SHA2-256",
-    "rsa-sha2-512": "RSA-SHA2-512",
-    unknown: "Unknown",
-  };
-
-  return keyTypeMap[keyType] || keyType;
-}
-
-export function validateKeyPair(
-  privateKeyData: string,
-  publicKeyData: string,
-  passphrase?: string,
-): KeyPairValidationResult {
-  try {
-    const privateKeyInfo = parseSSHKey(privateKeyData, passphrase);
-    const publicKeyInfo = parsePublicKey(publicKeyData);
-
-    if (!privateKeyInfo.success) {
-      return {
-        isValid: false,
-        privateKeyType: privateKeyInfo.keyType,
-        publicKeyType: publicKeyInfo.keyType,
-        error: `Invalid private key: ${privateKeyInfo.error}`,
-      };
-    }
-
-    if (!publicKeyInfo.success) {
-      return {
-        isValid: false,
-        privateKeyType: privateKeyInfo.keyType,
-        publicKeyType: publicKeyInfo.keyType,
-        error: `Invalid public key: ${publicKeyInfo.error}`,
-      };
-    }
-
-    if (privateKeyInfo.keyType !== publicKeyInfo.keyType) {
-      return {
-        isValid: false,
-        privateKeyType: privateKeyInfo.keyType,
-        publicKeyType: publicKeyInfo.keyType,
-        error: `Key type mismatch: private key is ${privateKeyInfo.keyType}, public key is ${publicKeyInfo.keyType}`,
-      };
-    }
-
-    if (privateKeyInfo.publicKey && privateKeyInfo.publicKey.trim()) {
-      const generatedPublicKey = privateKeyInfo.publicKey.trim();
-      const providedPublicKey = publicKeyData.trim();
-
-      const generatedKeyParts = generatedPublicKey.split(" ");
-      const providedKeyParts = providedPublicKey.split(" ");
-
-      if (generatedKeyParts.length >= 2 && providedKeyParts.length >= 2) {
-        const generatedKeyData =
-          generatedKeyParts[0] + " " + generatedKeyParts[1];
-        const providedKeyData = providedKeyParts[0] + " " + providedKeyParts[1];
-
-        if (generatedKeyData === providedKeyData) {
-          return {
-            isValid: true,
-            privateKeyType: privateKeyInfo.keyType,
-            publicKeyType: publicKeyInfo.keyType,
-            generatedPublicKey: generatedPublicKey,
-          };
-        } else {
-          return {
-            isValid: false,
-            privateKeyType: privateKeyInfo.keyType,
-            publicKeyType: publicKeyInfo.keyType,
-            generatedPublicKey: generatedPublicKey,
-            error: "Public key does not match the private key",
-          };
-        }
-      }
-    }
-
-    return {
-      isValid: true,
-      privateKeyType: privateKeyInfo.keyType,
-      publicKeyType: publicKeyInfo.keyType,
-      error: "Unable to verify key pair match, but key types are compatible",
-    };
-  } catch (error) {
-    return {
-      isValid: false,
-      privateKeyType: "unknown",
-      publicKeyType: "unknown",
-      error: getErrorMessage(error, "Unknown error during validation"),
     };
   }
 }

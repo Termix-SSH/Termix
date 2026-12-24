@@ -60,6 +60,8 @@ export interface TerminalHandle {
   sendInput: (data: string) => void;
   /** Input as if typed here, so a broadcast group gets it too. */
   typeInput: (data: string) => void;
+  /** An on-screen key, sent the way the program asked for keys. */
+  typeKey?: (data: string) => void;
   /** Input from a broadcast group. Kept in history, never sent on again. */
   injectInput: (data: string) => void;
   subscribeOutput: (listener: (data: string) => void) => () => void;

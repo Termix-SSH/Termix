@@ -39,6 +39,7 @@ import {
 } from "../../database/repositories/factory.js";
 import { remoteFetch, remoteJson } from "./http.js";
 import type { SyncLink } from "./link-store.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 interface RemotePlugin {
   id: string;
@@ -183,7 +184,7 @@ async function restorePrevious(
     syncLogger.warn("Could not restore a feature after a failed update", {
       operation: "sync_plugin_restore",
       pluginId,
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
   }
 }
@@ -376,7 +377,7 @@ export async function mirrorPlugins(link: SyncLink): Promise<void> {
       syncLogger.warn("Could not match a feature to the server", {
         operation: "sync_plugin_mirror",
         pluginId: plugin.id,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     }
   }

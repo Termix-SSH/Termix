@@ -451,7 +451,17 @@ async function hostReads(): Promise<Record<string, () => Promise<unknown>>> {
         ),
       ),
     findHostOrigin: () => resolution.findHostOrigin(WEB_01),
+    findHostPlacement: () => resolution.findHostPlacement(WEB_01),
     findHostOwnerId: async () => mark(await resolution.findHostOwnerId(WEB_01)),
+    listHostsByIds: async () =>
+      (await resolution.listHostsByIds([WEB_01])).get(WEB_01) ?? null,
+    listHostPlacements: () => resolution.listHostPlacements([WEB_01]),
+    listHostOwners: async () =>
+      mark((await resolution.listHostOwners([WEB_01])).get(WEB_01)),
+    listHostSyncIds: async () =>
+      mark((await resolution.listHostSyncIds([WEB_01])).get(WEB_01)),
+    listHostIdsBySyncIds: async () =>
+      mark((await resolution.listHostIdsBySyncIds([WEB_01_SYNC_ID])).size),
     listOwnedHostIds: async () =>
       mark((await resolution.listOwnedHostIds(TEST_USER)).has(WEB_01)),
     isHostOwnedByUser: async () =>
@@ -462,14 +472,11 @@ async function hostReads(): Promise<Record<string, () => Promise<unknown>>> {
           (row) => row.id === WEB_01,
         ),
       ),
-    listAllHosts: () => resolution.listAllHosts(),
     findHostKeyVerificationData: async () =>
       mark(await resolution.findHostKeyVerificationData(WEB_01)),
     "HostRepository.findById": () => repository.findById(WEB_01),
     "HostRepository.findByIdForUser": () =>
       repository.findByIdForUser(TEST_USER, WEB_01),
-    "HostRepository.findDecryptedByIdAs": () =>
-      repository.findDecryptedByIdAs(TEST_USER, WEB_01),
     "HostRepository.listByUserId": () => repository.listByUserId(TEST_USER),
     "HostRepository.listDecryptedByUserId": () =>
       repository.listDecryptedByUserId(TEST_USER),

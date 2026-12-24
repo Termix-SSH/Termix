@@ -32,7 +32,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/dropdown-menu";
 import { ActionRow } from "@/components/pane";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks.ts";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
   copyImageToClipboard,
@@ -254,7 +254,7 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
 
   const items = useMemo(
     () => visibleButtons(catalog, settings.buttons).filter(fitsSession),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fitsSession only reads what is listed
     [
       catalog,
       settings.buttons,
@@ -820,7 +820,7 @@ export const GuacamoleToolbar: React.FC<GuacamoleToolbarProps> = ({
       aria-hidden="true"
       // Measured only: never clickable, never in the tab order.
       inert
-      className="pointer-events-none invisible absolute left-0 top-0 flex whitespace-nowrap"
+      className="pointer-events-none invisible absolute inset-s-0 top-0 flex whitespace-nowrap"
     >
       {items.map((item) => renderItem(item, labeled))}
       {moreButton}

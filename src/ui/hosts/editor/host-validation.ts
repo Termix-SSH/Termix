@@ -52,9 +52,7 @@ export function validateHostForm(
   const wake = wakeErrors(form.pluginSettings?.["wake-on-lan"]);
   const wrong = wake.macAddress ?? wake.broadcastAddress;
   if (wrong) errors.wake = wrong;
-  const custom = checkCustomFields(
-    filledCustomFields(form.customFields ?? []),
-  );
+  const custom = checkCustomFields(filledCustomFields(form.customFields ?? []));
   if ("problem" in custom)
     errors.customFields = `hostEditor.customFieldsProblem.${custom.problem}`;
   return errors;

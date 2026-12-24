@@ -1,6 +1,10 @@
+import { formatDateTime } from "@/lib/format";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation as useCoreTranslation } from "react-i18next";
 import { useTranslation } from "@/app-api";
+import { ButtonGroup } from "@/components/button";
+import { ListBadge } from "@/components/list";
 import { HistoryIcon } from "@/components/icons";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorLine } from "@/components/form-row";
@@ -30,6 +34,7 @@ const HOST_TONE: Record<HostRunState, StatusTone> = {
 function runTone(run: SnippetRun): StatusTone {
   if (run.state === "running") return "info";
   if (run.state === "stopped") return "warn";
+  if (run.error) return "bad";
   return run.hosts.some((h) => h.state === "failed") ? "bad" : "ok";
 }
 
@@ -50,9 +55,14 @@ export function RunsView({
   onOpenRun: (id: string | null) => void;
 }) {
   const { t } = useTranslation();
+  // The schedule part's strings are core's, not in the feature's namespace.
+  const { t: ts } = useCoreTranslation("translation", {
+    keyPrefix: "features.snippets.schedule",
+  });
   const [runs, setRuns] = useState<SnippetRun[] | null>(null);
   const [error, setError] = useState("");
   const [openHost, setOpenHost] = useState<number | null>(null);
+  const [filter, setFilter] = useState<"all" | "scheduled">("all");
 
   const load = useCallback(async () => {
     try {
@@ -75,6 +85,7 @@ export function RunsView({
 
   const stateLabel = (run: SnippetRun) => {
     if (run.state !== "done") return t(`runs.state.${run.state}`);
+    if (run.error) return t("runs.hostState.failed");
     const failed = run.hosts.filter((h) => h.state === "failed").length;
     return failed > 0
       ? t("runs.failedOn", { failed, total: run.hosts.length })
@@ -132,13 +143,14 @@ export function RunsView({
         onBack={() => onOpenRun(null)}
         backLabel={t("runs.back")}
         title={open.snippetName}
-        status={new Date(open.startedAt).toLocaleString()}
+        status={formatDateTime(open.startedAt)}
         actions={
           <StatusBadge tone={runTone(open)}>{stateLabel(open)}</StatusBadge>
         }
         scroll={false}
       >
         <div className="flex min-h-0 flex-1 flex-col">
+          {open.error && <ErrorLine className="p-3">{open.error}</ErrorLine>}
           <Table
             label={t("runs.hostsLabel")}
             columns={hostColumns}
@@ -157,7 +169,11 @@ export function RunsView({
                 {t("runs.outputOf", { host: shown.hostName })}
               </span>
             </ActionRow>
-            <pre className="min-h-0 flex-1 overflow-auto whitespace-pre-wrap break-all px-3 pb-3 font-mono text-small text-fg">
+            <pre
+              tabIndex={0}
+              translate="no"
+              className="min-h-0 flex-1 overflow-auto whitespace-pre-wrap break-all px-3 pb-3 font-mono text-small text-fg"
+            >
               {[shown.output, shown.error].filter(Boolean).join("\n") ||
                 t("runs.noOutput")}
             </pre>
@@ -171,14 +187,21 @@ export function RunsView({
     {
       id: "started",
       header: t("runs.started"),
-      cell: (run) => new Date(run.startedAt).toLocaleString(),
+      cell: (run) => formatDateTime(run.startedAt),
       sortValue: (run) => run.startedAt,
       width: 180,
     },
     {
       id: "snippet",
       header: t("runs.snippet"),
-      cell: (run) => run.snippetName,
+      cell: (run) => (
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="truncate">{run.snippetName}</span>
+          {run.scheduleId !== undefined && (
+            <ListBadge>{ts("scheduled")}</ListBadge>
+          )}
+        </span>
+      ),
       sortValue: (run) => run.snippetName,
       width: 200,
     },
@@ -201,7 +224,21 @@ export function RunsView({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <ActionRow>{nav}</ActionRow>
+      <ActionRow
+        end={
+          <ButtonGroup
+            label={ts("filter")}
+            value={filter}
+            onChange={(next) => setFilter(next as "all" | "scheduled")}
+            items={[
+              { value: "all", label: ts("all") },
+              { value: "scheduled", label: ts("scheduled") },
+            ]}
+          />
+        }
+      >
+        {nav}
+      </ActionRow>
       <Pane edge="top" className="flex min-h-0 flex-1 flex-col">
         {error && <ErrorLine className="p-3">{error}</ErrorLine>}
         {!runs ? (
@@ -210,7 +247,11 @@ export function RunsView({
           <Table
             label={t("runs.title")}
             columns={columns}
-            rows={runs}
+            rows={
+              filter === "all"
+                ? runs
+                : runs.filter((run) => run.scheduleId !== undefined)
+            }
             rowKey={(run) => run.id}
             onRowOpen={(run) => onOpenRun(run.id)}
             openOnClick

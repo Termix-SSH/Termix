@@ -96,18 +96,18 @@ const CRASH_WINDOW_MS = 10 * 60_000;
 const CRASH_LIMIT = 5;
 const LOG_LINES_PER_MINUTE = 200;
 
-/**
- * Capabilities that put a provider into core's own request paths (logins,
- * connects, sync, host status and locks, the alert hub, approvals, TLS) or
- * the page's look. Waking a process there would slow every login or connect,
- * so these plugins stay up.
- */
 /** Room a starting plugin needs under the container's memory limit. */
 const START_HEADROOM_MB = 120;
 /** A plugin used more recently than this is never stopped to make room. */
 const MAKE_ROOM_QUIET_MS = 5_000;
 const MAKE_ROOM_PING_MS = 1_000;
 
+/**
+ * Capabilities that put a provider into core's own request paths (logins,
+ * connects, sync, host status and locks, the alert hub, approvals, TLS).
+ * Waking a process there would slow every login or connect, so these plugins
+ * stay up.
+ */
 const KEEP_ON_CAPABILITIES = new Set([
   "auth:provide",
   "auth:policy",
@@ -121,7 +121,7 @@ const KEEP_ON_CAPABILITIES = new Set([
   "system:tls",
 ]);
 
-export type ProcessState =
+type ProcessState =
   "stopped" | "starting" | "ready" | "stopping" | "waiting" | "failed";
 
 export interface SandboxConfig {

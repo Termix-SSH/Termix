@@ -311,6 +311,7 @@ export class TerminalSessionManager extends TerminalSessionStore {
         /* ignore */
       }
       session.participants.delete(ownerEntry[0]);
+      session.agentPrompts?.refuseAll();
     }
 
     if (session.detachTimeout) {
@@ -451,6 +452,7 @@ export class TerminalSessionManager extends TerminalSessionStore {
     if (ownerEntry) {
       session.participants.delete(ownerEntry[0]);
     }
+    session.agentPrompts?.refuseAll();
     session.lastDetachedAt = Date.now();
 
     const timeoutMs = this.getTimeoutMs();
@@ -493,6 +495,7 @@ export class TerminalSessionManager extends TerminalSessionStore {
       cutShort,
     });
     session.dataListeners.clear();
+    session.agentPrompts?.refuseAll();
 
     for (const participant of session.participants.values()) {
       if (participant.isOwner) continue;

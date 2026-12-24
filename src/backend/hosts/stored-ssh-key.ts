@@ -28,6 +28,12 @@ export function parseKeyForStorage(
   };
 }
 
+export function unreadableKeyMessage(error?: string): string {
+  return error
+    ? `Invalid SSH key: ${error}`
+    : "Unrecognized SSH key format. Use an OpenSSH, PEM, or PuTTY PPK v2 RSA/DSA private key.";
+}
+
 /** The real key and passphrase behind any references, for key helpers. */
 export async function resolveKeyReferences(
   userId: string,

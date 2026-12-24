@@ -7,7 +7,10 @@ import {
   type SampleFact,
   type SamplePart,
 } from "../../../hosts/scripts/index.js";
-import type { UpdateStatus } from "../../../../types/host-metrics/metrics.js";
+import type {
+  ServerMetrics,
+  UpdateStatus,
+} from "../../../../types/host-metrics/metrics.js";
 import type { SwapMetrics } from "../../../../types/host-metrics/swap.js";
 import { parseSwapMeminfo } from "../../../../types/host-metrics/swap.js";
 import type {
@@ -59,7 +62,7 @@ const FACT_SECTIONS: Partial<Record<SampleFact, string[]>> = {
   network_hardware: ["DNS", "ADDR", "LINKS"],
 };
 
-function partsFor({ needs, groups }: CollectorTarget): Set<SamplePart> {
+export function partsFor({ needs, groups }: CollectorTarget): Set<SamplePart> {
   const parts = new Set<SamplePart>();
   for (const id of ["processes", "temperature", "gpu"] as const) {
     if (wantsCard(needs, id)) parts.add(id);
@@ -184,11 +187,12 @@ export function readSample(
   return sample;
 }
 
-export type Collected = ReturnType<typeof readSample>;
+export type Collected = ReturnType<typeof readSample> &
+  Pick<ServerMetrics, "unavailable" | "battery">;
 
 /**
  * One sample with one command. Null when the host does not run POSIX sh, or
- * is a Mac, which has its own collectors.
+ * runs macOS or FreeBSD, which have their own script.
  */
 export async function collectUnix(
   target: CollectorTarget,
@@ -226,8 +230,10 @@ export async function collectUnix(
   }
   const text = sampleSections(stdout);
   const os = text.OS ?? "";
-  if (os === "Darwin") facts.platform = "darwin";
-  if (!os || os === "Darwin" || /^(MINGW|MSYS|CYGWIN)/.test(os)) {
+  // These have their own script, which the caller runs next.
+  const own = os === "Darwin" ? "darwin" : os === "FreeBSD" ? "freebsd" : null;
+  if (own) facts.platform = own;
+  if (!os || own || /^(MINGW|MSYS|CYGWIN)/.test(os)) {
     if (facts.answered) throw new Error("The host sent no metrics");
     return null;
   }
@@ -237,6 +243,6 @@ export async function collectUnix(
   return readSample(target, text, now);
 }
 
-function isOneLine(value: string | undefined): value is string {
+export function isOneLine(value: string | undefined): value is string {
   return !!value && !/[\r\n\0]/.test(value);
 }

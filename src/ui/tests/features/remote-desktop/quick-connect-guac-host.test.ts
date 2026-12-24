@@ -46,7 +46,7 @@ describe("quickConnectGuacHost", () => {
     const withFields = (fields: Record<string, string>) =>
       quickConnectGuacHost(
         quickHost("rdp", { quickConnectLogin: { protocol: "rdp", fields } }),
-      ).gatewayFields;
+      ).rdpFields;
     expect(
       withFields({
         domain: "CORP",
@@ -56,6 +56,27 @@ describe("quickConnectGuacHost", () => {
       }),
     ).toEqual({ "gateway-hostname": "gw.test", "gateway-port": "443" });
     expect(withFields({ "gateway-port": "443" })).toEqual({});
+  });
+
+  it("passes on what an opened .rdp file set, and nothing it does not know", () => {
+    const fields = {
+      "disable-copy": "true",
+      "disable-paste": "true",
+      "enable-drive": "false",
+      "enable-printing": "false",
+      "load-balance-info": "tsv://farm",
+      "remote-app": "||word",
+    };
+    expect(
+      quickConnectGuacHost(
+        quickHost("rdp", {
+          quickConnectLogin: {
+            protocol: "rdp",
+            fields: { ...fields, "drive-path": "/etc", "kdc-url": "x" },
+          },
+        }),
+      ).rdpFields,
+    ).toEqual(fields);
   });
 
   it("takes a VNC quick connect's login from the VNC fields", () => {

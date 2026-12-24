@@ -9,10 +9,11 @@ import {
   SyncIcon,
   TagIcon,
   TrashIcon,
+  SearchIcon,
 } from "@/components/icons";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { useHostStatus } from "@/lib/ServerStatusContext";
+import { useHostStatus } from "@/lib/server-status.js";
 import { Meter } from "@/components/meter";
 import { useHostStats } from "./host-stats";
 import { useHasHostUptime, useHostUptime } from "./host-uptime";
@@ -53,10 +54,10 @@ import { HostItem } from "@/sidebar/tree/HostItem/HostItem";
 import { duplicateHost } from "./duplicate-host";
 import { CustomFieldValue } from "./CustomFieldValue";
 import { ActionSlot, ComponentSlot } from "@/shell/ActionSlot";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { bulkUpdateSSHHosts } from "@/main-axios";
 import { deleteHosts } from "@/trash/delete";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks.js";
 import { toast } from "sonner";
 import { requestManage } from "@/manage/manage-requests";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -65,7 +66,13 @@ import { useHostPolicy } from "@/hosts/use-host-policy";
 import type { Host } from "@/types/ui-types";
 import type { UpdateStatus } from "../../types/host-metrics/metrics";
 import { cn } from "@/lib/utils";
-import { clearShareRequest, useShareRequest } from "./page-requests";
+import {
+  clearShareRequest,
+  useShareRequest,
+  clearScanRequest,
+  requestScan,
+  useScanRequest,
+} from "./page-requests";
 import {
   clearSourcesRequest,
   requestBulkEdit,
@@ -85,6 +92,9 @@ const BulkEditView = lazyPart(() =>
 
 const SourcesView = lazyPart(() =>
   import("./sources/SourcesView").then((m) => m.SourcesView),
+);
+const ScanView = lazyPart(() =>
+  import("./scan/ScanView").then((m) => m.ScanView),
 );
 const TrashPage = lazyPart(() =>
   import("@/trash/TrashPage").then((m) => m.TrashPage),
@@ -327,7 +337,7 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
     ...(["cpu", "memory", "disk", "uptime"] as const).map((field) => ({
       id: field,
       header: t("hostsPage." + field),
-      width: 90,
+      width: { cpu: 80, memory: 104, disk: 80, uptime: 124 }[field],
       sortValue: (host: Host) => statSort(host, field),
       cell: (host: Host) => (
         <StatusStatCell
@@ -373,6 +383,7 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
   const addHost = () => requestManage({ kind: "host", hostId: null });
   const sources = useSourcesRequest();
   const bulkEdit = useBulkEditRequest();
+  const scan = useScanRequest();
   const folders = [
     ...new Set(hosts.list.map((h) => h.folder).filter(Boolean)),
   ].sort((a, b) => a.localeCompare(b));
@@ -387,6 +398,7 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
     );
   if (sources)
     return <SourcesView request={sources} onClose={clearSourcesRequest} />;
+  if (scan) return <ScanView onClose={clearScanRequest} />;
   if (trash) return <TrashPage area="hosts" onBack={() => setTrash(false)} />;
   return (
     <TableLayout
@@ -401,7 +413,7 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
           )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button>{t("hostsPage.importExport")}</Button>
+              <Button>{t("hostsPage.more")}</Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
               <ActionSlot
@@ -426,6 +438,12 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
                 slotId="hosts.importMenu"
                 props={{ hosts: hosts.list }}
               />
+              {has("network.scan") && (
+                <DropdownMenuItem onSelect={requestScan}>
+                  <SearchIcon />
+                  {t("hostsPage.findOnNetwork")}
+                </DropdownMenuItem>
+              )}
               {has("hosts.create") && (
                 <>
                   <DropdownMenuSeparator className="first:hidden" />
@@ -437,9 +455,13 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
                   </DropdownMenuItem>
                 </>
               )}
+              <DropdownMenuSeparator className="first:hidden" />
+              <DropdownMenuItem onSelect={() => setTrash(true)}>
+                <TrashIcon />
+                {t("hostsPage.trash")}
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button onClick={() => setTrash(true)}>{t("hostsPage.trash")}</Button>
           {chosen.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

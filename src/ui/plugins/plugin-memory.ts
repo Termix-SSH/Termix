@@ -22,7 +22,7 @@ export function usePluginMemory(enabled: boolean): PluginProcessReport | null {
           if (!cancelled) setReport(next);
         },
         () => {
-          // No access or an older server: nothing to show.
+          // No access, so nothing to show.
         },
       );
     void load();
@@ -52,7 +52,7 @@ export function usePluginUpdateCheck(
         if (!cancelled) setCheck(next);
       },
       () => {
-        // No access or an older server: nothing to show.
+        // No access, so nothing to show.
       },
     );
     return () => {

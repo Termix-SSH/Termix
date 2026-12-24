@@ -20,7 +20,7 @@ export const PAGE_SANDBOX = [
  * A whole site also gets downloads and its own dialogs. No popups: what one
  * opens would sit in a window at Termix's address.
  */
-export const SITE_SANDBOX = [
+const SITE_SANDBOX = [
   ...PAGE_SANDBOX,
   "allow-downloads",
   "allow-modals",
@@ -29,7 +29,7 @@ export const SITE_SANDBOX = [
 /** One page Termix knows, or any site a host serves. */
 export type PageKind = "page" | "site";
 
-export function pageCsp(origin: string, kind: PageKind = "page"): string {
+function pageCsp(origin: string, kind: PageKind = "page"): string {
   const socket = origin.replace(/^http/, "ws");
   const site = kind === "site";
   return [

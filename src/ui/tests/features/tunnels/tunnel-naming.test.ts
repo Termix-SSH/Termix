@@ -28,6 +28,15 @@ describe("tunnel names", () => {
     expect(request.sourceHostId).toBe(7);
   });
 
+  it("carries the socket ends of a tunnel", () => {
+    const request = connectRequestFor(host, 0, {
+      ...tunnel,
+      endpointPort: 0,
+      targetSocket: "/var/run/docker.sock",
+    });
+    expect(request.targetSocket).toBe("/var/run/docker.sock");
+  });
+
   it("falls back to user@ip for an unnamed host", () => {
     expect(serverTunnelName({ ...host, name: "" }, 1, tunnel)).toBe(
       "7::1::root@10.0.0.5::8080::db::5432",

@@ -40,7 +40,7 @@ describe("subjectPublicKey", () => {
 });
 
 describe("rdpConfig", () => {
-  it("maps guacd's settings", () => {
+  it("maps Guacamole's settings", () => {
     const config = rdpConfig(
       new Settings({
         hostname: "h",

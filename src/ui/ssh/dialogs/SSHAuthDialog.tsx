@@ -157,6 +157,7 @@ export function SSHAuthDialog({
           field(
             t("credentials.password"),
             <PasswordInput
+              aria-label={t("placeholders.enterPassword")}
               placeholder={t("placeholders.enterPassword")}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -198,6 +199,7 @@ export function SSHAuthDialog({
             {field(
               `${t("credentials.keyPassword")} (${t("common.optional")})`,
               <PasswordInput
+                aria-label={t("placeholders.keyPassword")}
                 placeholder={t("placeholders.keyPassword")}
                 value={keyPassword}
                 onChange={(e) => setKeyPassword(e.target.value)}
@@ -207,6 +209,7 @@ export function SSHAuthDialog({
             {field(
               `${t("credentials.password")} (${t("common.optional")})`,
               <PasswordInput
+                aria-label={t("placeholders.enterPassword")}
                 placeholder={t("placeholders.enterPassword")}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

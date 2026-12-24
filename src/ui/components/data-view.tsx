@@ -1,12 +1,8 @@
 import type React from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
-import {
-  gridSizeStyle,
-  type GridSize,
-  type PanelDensity,
-  type PanelViewMode,
-} from "@/components/panel-layout";
+import { type GridSize, type PanelViewMode } from "@/components/panel-layout";
+import { gridSizeStyle } from "@/components/panel-sizes";
 
 export interface DataColumn<T> {
   key: string;
@@ -98,7 +94,6 @@ function columnVisibility(hideBelow?: "md" | "lg"): string {
 export function DataView<T>({
   items,
   view,
-  density,
   framed = false,
   getKey,
   renderCard,
@@ -107,13 +102,11 @@ export function DataView<T>({
   minCardWidth,
   listColumns,
   onRowClick,
-  isRowActive,
   empty,
   className,
 }: {
   items: T[];
   view: PanelViewMode;
-  density?: PanelDensity;
   framed?: boolean;
   getKey: (item: T) => string;
   renderCard: (item: T) => React.ReactNode;
@@ -125,7 +118,6 @@ export function DataView<T>({
   minCardWidth?: number;
   listColumns: DataColumn<T>[];
   onRowClick?: (item: T) => void;
-  isRowActive?: (item: T) => boolean;
   empty: React.ReactNode;
   className?: string;
 }) {
@@ -156,7 +148,6 @@ export function DataView<T>({
   }
 
   const templates = listColumnTemplates(listColumns);
-  const rowHeight = density === "compact" ? "min-h-control" : "min-h-control";
 
   return (
     <div className="min-w-0">
@@ -189,7 +180,7 @@ export function DataView<T>({
               role="columnheader"
               className={cn(
                 "truncate py-2",
-                column.align === "end" && "text-right",
+                column.align === "end" && "text-end",
                 columnVisibility(column.hideBelow),
               )}
             >
@@ -204,7 +195,6 @@ export function DataView<T>({
 
         <div role="rowgroup">
           {items.map((item) => {
-            const active = isRowActive?.(item) ?? false;
             return (
               <div
                 key={getKey(item)}
@@ -214,9 +204,9 @@ export function DataView<T>({
                   LIST_GRID_CLASS,
                   "items-center border-b border-line py-1 text-small",
                   framed && "last:border-b-0",
-                  rowHeight,
+                  "min-h-control",
                   onRowClick && "cursor-pointer",
-                  active ? "bg-selected" : "hover:bg-hover",
+                  "hover:bg-hover",
                 )}
               >
                 {listColumns.map((column) => (
@@ -225,7 +215,7 @@ export function DataView<T>({
                     role="cell"
                     className={cn(
                       "min-w-0 truncate",
-                      column.align === "end" && "text-right",
+                      column.align === "end" && "text-end",
                       columnVisibility(column.hideBelow),
                     )}
                   >

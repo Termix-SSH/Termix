@@ -9,6 +9,8 @@ import path from "node:path";
 import { damaged } from "./problem.js";
 
 export const RESTORE_DIR = ".restore";
+/** A new SQLite file while a move to SQLite fills it. */
+export const MOVE_DIR = ".move";
 export const BACKUP_DIR = path.join("backups", "server");
 
 /** Never in a backup, and never taken from one. */
@@ -17,6 +19,7 @@ const LEFT_OUT_NAMES = new Set([
   // Backups in a backup would double every time.
   "backups",
   RESTORE_DIR,
+  MOVE_DIR,
   ".recovery",
   ".temp",
   "uploads",
@@ -31,6 +34,8 @@ const LEFT_OUT = [
   // Which Linux user runs which plugin on this one machine.
   /^\.plugin-uids\.json/,
   /^\.plugin-data-owners\.json/,
+  // This machine's hold on the data folder.
+  /^\.instance/,
   // Pictures a terminal showed, kept for a short time.
   /^termix-image/,
   /\.(part|tmp)$/,
@@ -124,8 +129,13 @@ export function assertSafePath(
 }
 
 export function freeBytes(dir: string): number {
+  // A folder that is not made yet will be on its parent's disk.
+  let made = path.resolve(dir);
+  while (!fs.existsSync(made) && path.dirname(made) !== made) {
+    made = path.dirname(made);
+  }
   try {
-    const { bavail, bsize } = fs.statfsSync(dir);
+    const { bavail, bsize } = fs.statfsSync(made);
     return Number(bavail) * Number(bsize);
   } catch {
     return Infinity;

@@ -159,7 +159,7 @@ function TableSample({ state }: { state: LayoutState }) {
           </Button>
           <Button>
             <DownloadIcon />
-            Import and export
+            More
           </Button>
           <Button onClick={() => setMoving(true)}>Move to folder</Button>
         </>

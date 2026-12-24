@@ -63,6 +63,7 @@ import type { FeatureContext } from "../../../features/types.js";
 import { AcmeFailure } from "../../../features/acme-ssl/failure.js";
 import { startWith } from "../../../features/acme-ssl/index.js";
 import { manifest } from "../../../features/acme-ssl/manifest.js";
+import type { RenewalAnswer } from "../../../features/acme-ssl/ari.js";
 import type { AcmeRunner } from "../../../features/acme-ssl/runner.js";
 import type { AcmeSettings } from "../../../features/acme-ssl/settings.js";
 import {
@@ -81,7 +82,8 @@ import {
 } from "../audit-tools/stubs.js";
 import { caIssuedPair, selfSignedPair } from "../../tls/test-certs.js";
 
-const DAY = 86_400_000;
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
 const DOMAIN = "termix.example.com";
 const savedEnv = { ...process.env };
 
@@ -90,9 +92,26 @@ let cleanups: Array<() => Promise<unknown>>;
 let ctx: FeatureContext;
 let runner: AcmeRunner;
 let notifications: PluginNotification[];
+let servers: https.Server[];
 let router: Router;
 const issue =
-  vi.fn<(settings: AcmeSettings) => ReturnType<typeof caIssuedPair>>();
+  vi.fn<
+    (
+      settings: AcmeSettings,
+      replaces: string | null,
+    ) => ReturnType<typeof caIssuedPair>
+  >();
+const renewalTime =
+  vi.fn<
+    (settings: AcmeSettings, pem: string, now: Date) => Promise<RenewalAnswer>
+  >();
+/** What an authority without renewal information comes down to. */
+const noWindow = (askAgainAt = later(6 * HOUR)): RenewalAnswer => ({
+  certificateId: null,
+  window: null,
+  askAgainAt,
+  explanation: null,
+});
 
 const later = (ms: number) => new Date(Date.now() + ms);
 const file = (name: string) => path.join(dir, "ssl", name);
@@ -104,6 +123,7 @@ async function serve(pair: { certificate: string; privateKey: string }) {
   const server = (await configureDirectHttps((options) =>
     https.createServer(options, (_req, res) => res.end("ok")),
   ))!;
+  servers.push(server);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   cleanups.push(() => new Promise((resolve) => server.close(resolve)));
   const { port } = server.address() as AddressInfo;
@@ -139,7 +159,7 @@ async function start(settings: Record<string, unknown> = {}) {
   for (const [key, value] of Object.entries(settings)) {
     await ctx.settings.set(key, value);
   }
-  runner = await startWith(ctx, issue);
+  runner = await startWith(ctx, { issue, renewalTime });
   cleanups.push(() => handle.bag.disposeAll());
 }
 
@@ -172,9 +192,11 @@ beforeEach(async () => {
   resetTlsServiceForTests();
   cleanups = [];
   notifications = [];
+  servers = [];
   jobs.started.length = 0;
   jobs.ended.length = 0;
   issue.mockReset().mockImplementation(() => caIssuedPair(DOMAIN));
+  renewalTime.mockReset().mockImplementation(async () => noWindow());
   await openDatabase();
   await exec(
     "INSERT INTO plugins (id, name, version, manifest_json) VALUES ('acme-ssl', 'ACME Certificates', '1.2.1', '{}')",
@@ -207,6 +229,37 @@ describe("renewing", () => {
     });
     expect(await runner.check()).toBe(false);
     expect(issue).toHaveBeenCalledOnce();
+    // Nobody needs to hear of a renewal that works.
+    expect(notifications).toEqual([]);
+  });
+
+  it("keeps open connections open", async () => {
+    await serve(await caIssuedPair(DOMAIN, { daysLeft: 1, daysOld: 5 }));
+    const server = servers.at(-1)!;
+    server.on("upgrade", (_req, socket) => {
+      socket.write("HTTP/1.1 101 Switching Protocols\r\n\r\n");
+      socket.on("data", (data) => socket.write(data));
+    });
+    const { port } = server.address() as AddressInfo;
+    const terminal = tls.connect({
+      host: "127.0.0.1",
+      port,
+      rejectUnauthorized: false,
+    });
+    const heard = () =>
+      new Promise<string>((resolve) =>
+        terminal.once("data", (data) => resolve(String(data))),
+      );
+    terminal.write(
+      "GET / HTTP/1.1\r\nHost: a\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n",
+    );
+    expect(await heard()).toContain("101");
+
+    await start(ready);
+    expect(await runner.check()).toBe(true);
+    terminal.write("still here");
+    expect(await heard()).toBe("still here");
+    terminal.destroy();
   });
 
   it("replaces the self-signed one, leaves a good one, and does nothing when off", async () => {
@@ -236,6 +289,11 @@ describe("renewing", () => {
       lastError: "Timeout during connect",
       failures: 1,
     });
+    // Quiet until a third of the 20 days that were left is gone.
+    await runner.check(later(6 * DAY));
+    expect(notifications).toEqual([]);
+    await runner.check(later(7 * DAY));
+    await runner.check(later(7 * DAY + 1000));
     expect(notifications).toEqual([
       expect.objectContaining({
         severity: "warning",
@@ -262,15 +320,14 @@ describe("renewing", () => {
   it("waits longer after each failure", async () => {
     await start(ready);
     issue.mockRejectedValue(new AcmeFailure("directory"));
-    const hour = 3_600_000;
     await runner.check();
-    await runner.check(later(0.5 * hour));
+    await runner.check(later(0.5 * HOUR));
     expect(issue).toHaveBeenCalledTimes(1);
-    await runner.check(later(1.1 * hour));
+    await runner.check(later(1.1 * HOUR));
     expect(issue).toHaveBeenCalledTimes(2);
-    await runner.check(later(2 * hour));
+    await runner.check(later(2 * HOUR));
     expect(issue).toHaveBeenCalledTimes(2);
-    await runner.check(later(3.1 * hour));
+    await runner.check(later(3.1 * HOUR));
     expect(issue).toHaveBeenCalledTimes(3);
   });
 
@@ -303,7 +360,9 @@ describe("renewing", () => {
   });
 
   it("warns once a day before any served certificate ends", async () => {
-    await serve(await caIssuedPair("uploaded.example.com", { daysLeft: 5 }));
+    await serve(
+      await caIssuedPair("uploaded.example.com", { daysLeft: 5, daysOld: 85 }),
+    );
     await start();
     await runner.check();
     await runner.check();
@@ -314,6 +373,124 @@ describe("renewing", () => {
       severity: "warning",
       category: "acme-ssl.expiring",
     });
+  });
+});
+
+describe("when the certificate authority picks the time", () => {
+  const window = (start: number, end: number) => ({
+    ...noWindow(),
+    certificateId: "key.serial",
+    window: { start: later(start), end: later(end) },
+  });
+  const fresh = () => caIssuedPair(DOMAIN, { daysLeft: 80, daysOld: 10 });
+  const renewsAt = async () => (await runner.renewsAt())!.getTime();
+
+  it("renews inside its window and names the old certificate", async () => {
+    await serve(await fresh());
+    await start(ready);
+    renewalTime.mockResolvedValue(window(20 * DAY, 21 * DAY));
+    expect(await runner.check()).toBe(false);
+    const at = await renewsAt();
+    expect(at).toBeGreaterThanOrEqual(+later(20 * DAY) - 60_000);
+    expect(at).toBeLessThanOrEqual(+later(21 * DAY));
+
+    expect(await runner.check(new Date(at - HOUR))).toBe(false);
+    expect(await runner.check(new Date(at + 1))).toBe(true);
+    expect(issue).toHaveBeenCalledWith(
+      expect.objectContaining({ domain: DOMAIN }),
+      "key.serial",
+    );
+  });
+
+  it("asks again when told to, and keeps the time it picked", async () => {
+    await serve(await fresh());
+    await start(ready);
+    const answer = window(20 * DAY, 40 * DAY);
+    renewalTime.mockResolvedValue(answer);
+    await runner.check();
+    const at = await renewsAt();
+    await runner.check(later(5 * HOUR));
+    expect(renewalTime).toHaveBeenCalledTimes(1);
+    await runner.check(later(7 * HOUR));
+    expect(renewalTime).toHaveBeenCalledTimes(2);
+    expect(await renewsAt()).toBe(at);
+
+    // Without an answer the last one still counts.
+    renewalTime.mockResolvedValue(noWindow());
+    await runner.check(later(14 * HOUR));
+    expect(renewalTime).toHaveBeenCalledTimes(3);
+    expect(await renewsAt()).toBe(at);
+  });
+
+  it("renews at once when the window moves to now", async () => {
+    await serve(await fresh());
+    await start(ready);
+    renewalTime.mockResolvedValue({
+      ...window(20 * DAY, 21 * DAY),
+      askAgainAt: later(-1),
+    });
+    expect(await runner.check()).toBe(false);
+    renewalTime.mockResolvedValue(window(-2 * HOUR, -HOUR));
+    expect(await runner.check()).toBe(true);
+  });
+
+  it("never asks for one certificate after the other", async () => {
+    await serve(await caIssuedPair(DOMAIN, { daysOld: 0 }));
+    await start(ready);
+    renewalTime.mockResolvedValue(window(-2 * HOUR, -HOUR));
+    expect(await runner.check()).toBe(false);
+    expect(await runner.check(later(DAY + HOUR))).toBe(true);
+  });
+
+  it("does not use the answer of another authority", async () => {
+    await serve(await fresh());
+    await start(ready);
+    renewalTime.mockResolvedValue(window(20 * DAY, 21 * DAY));
+    await runner.check();
+    await ctx.settings.set("provider", "letsencrypt-staging");
+    expect(await renewsAt()).toBeGreaterThan(+later(45 * DAY));
+    await runner.issue();
+    expect(issue).toHaveBeenCalledWith(expect.anything(), null);
+  });
+
+  it("without one renews after two thirds of the life", async () => {
+    await serve(await caIssuedPair(DOMAIN, { daysLeft: 45, daysOld: 45 }));
+    await start(ready);
+    await runner.check();
+    expect(Math.abs((await renewsAt()) - +later(15 * DAY))).toBeLessThan(
+      60_000,
+    );
+    expect(await runner.check(later(14 * DAY))).toBe(false);
+    expect(await runner.check(later(15 * DAY + HOUR))).toBe(true);
+  });
+});
+
+describe("a certificate for six days", () => {
+  it("raises no alert while it renews", async () => {
+    await serve(await caIssuedPair(DOMAIN, { daysLeft: 2.1, daysOld: 3.9 }));
+    await start(ready);
+    await runner.check();
+    await runner.check(later(0.2 * DAY));
+    expect(issue).toHaveBeenCalledOnce();
+    expect(notifications).toEqual([]);
+  });
+
+  it("is retried and reported in time", async () => {
+    await serve(await caIssuedPair(DOMAIN, { daysLeft: 1.9, daysOld: 4.1 }));
+    await start(ready);
+    issue.mockRejectedValue(new AcmeFailure("directory"));
+    const end = later(1.9 * DAY);
+    for (let hour = 0; later(hour * HOUR) < end; hour++) {
+      await runner.check(later(hour * HOUR + 1));
+      if (hour < 14) expect(notifications).toEqual([]);
+      if (hour === 16) {
+        expect(notifications.at(-1)?.category).toBe("acme-ssl.renewal_failed");
+      }
+    }
+    expect(issue.mock.calls.length).toBeGreaterThan(5);
+    expect(
+      notifications.find((sent) => sent.category === "acme-ssl.expiring")?.body,
+    ).toMatch(/^\d+ hours left/);
   });
 });
 
@@ -378,6 +555,7 @@ describe("a 26.12 setup", () => {
         provider: "letsencrypt",
         challengeType: "http-01",
       }),
+      null,
     );
     expect(await served()).toBe(fingerprint(next));
   });
@@ -517,5 +695,6 @@ describe("saving", () => {
     expect(Object.keys(await check({ domain: "10.0.0.1" }))).toEqual([
       "domain",
     ]);
+    expect(await check({ domain: "10.0.0.1", provider: "custom" })).toEqual({});
   });
 });

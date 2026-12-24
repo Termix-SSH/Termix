@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { collectDescendantIds } from "@/hosts/HostParentPicker";
+import { collectDescendantIds } from "@/hosts/descendant-ids";
 import { type Host } from "@/types/ui-types";
 
 function host(id: string, parentHostId?: string): Host {

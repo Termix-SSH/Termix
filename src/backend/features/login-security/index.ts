@@ -1,5 +1,5 @@
 import { isSecondFactorAfterExternalLoginEnabled } from "../../auth/core-auth.js";
-import { sessionTimeoutHours } from "../../auth/session-issuer.js";
+import { sessionTimeoutHours } from "../../auth/session-tokens.js";
 import { isEmbeddedBackend } from "../../http/embedded-host.js";
 import type { FeatureContext } from "../types.js";
 import { noteLogin, type LoginEventDetails } from "./new-device.js";
@@ -11,6 +11,7 @@ import {
 } from "./policy.js";
 import { registerRoutes } from "./routes.js";
 import { mergeSavedRules } from "./upgrade.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export async function start(ctx: FeatureContext): Promise<void> {
   // The local desktop app has no login to guard.
@@ -68,7 +69,7 @@ export async function start(ctx: FeatureContext): Promise<void> {
       }
     })().catch((error) =>
       ctx.log.warn(
-        `Could not check the sign in device: ${error instanceof Error ? error.message : String(error)}`,
+        `Could not check the sign in device: ${getErrorMessage(error)}`,
       ),
     );
   });

@@ -27,62 +27,10 @@ export const manifest: PluginManifest = {
   ],
   env: [
     {
-      name: "REMOTE_DESKTOP_ENGINE",
-      description:
-        "builtin runs RDP, VNC and Telnet inside Termix. guacd sends them to an external guacd instead. Overrides the Use external guacd setting.",
-      default: "builtin",
-    },
-    {
       name: "RDP_DRIVE_PATH",
       description:
-        "Folder the built-in engine keeps RDP drive files in. Each user gets a folder under it.",
+        "Folder RDP drive files are kept in. Each user gets a folder under it.",
       default: "/app/data/plugin-data/remote-desktop/rdp-drive",
-    },
-    {
-      name: "GUACD_HOST",
-      description:
-        "Host an external guacd listens on. Only used with Use external guacd. Overrides the guacd URL setting.",
-      default: "localhost",
-    },
-    {
-      name: "GUACD_PORT",
-      description: "Port an external guacd listens on.",
-      default: "4822",
-    },
-    {
-      name: "GUACD_URL",
-      description:
-        "An external guacd as host:port, in place of GUACD_HOST and GUACD_PORT.",
-    },
-    {
-      name: "GUACD_TUNNEL_HOST",
-      description:
-        "Address an external guacd uses to reach Termix for hosts behind jump hosts and VNC without a username. In Compose, the Termix container name. In Kubernetes it defaults to the pod IP.",
-      default: "termix",
-    },
-    {
-      name: "GUACD_RECORDING_PATH",
-      description:
-        "Folder an external guacd writes recordings to, as guacd sees it.",
-    },
-    {
-      name: "GUACD_RECORDING_BACKEND_PATH",
-      description:
-        "Folder Termix keeps remote desktop recordings in. With an external guacd, the same folder as Termix sees it.",
-      default:
-        "/app/data/plugin-data/remote-desktop/session_recordings/guacamole",
-    },
-    {
-      name: "GUACD_DRIVE_PATH",
-      description:
-        "Folder an external guacd keeps RDP drive files in. Each user gets a folder under it.",
-      default: "/drive",
-    },
-    {
-      name: "GUACAMOLE_ENCRYPTION_KEY",
-      description:
-        "Key that encrypts connection tokens, 64 hex characters. Made for you on each start if not set. Set it when you run more than one Termix server.",
-      secret: true,
     },
   ],
   engine: {
@@ -239,29 +187,6 @@ export const manifest: PluginManifest = {
           default: true,
         },
         {
-          key: "useGuacd",
-          type: "boolean",
-          labelKey: "settings.admin.useGuacd.label",
-          descriptionKey: "settings.admin.useGuacd.description",
-          requires: "enabled",
-          default: false,
-        },
-        {
-          key: "guacdUrl",
-          type: "string",
-          labelKey: "settings.admin.guacdUrl.label",
-          descriptionKey: "settings.admin.guacdUrl.description",
-          placeholderKey: "settings.admin.guacdUrl.placeholder",
-          requires: "useGuacd",
-          default: "",
-        },
-        {
-          key: "guacdCheck",
-          type: "custom",
-          component: "guacdCheck",
-          requires: "useGuacd",
-        },
-        {
           key: "rustdeskIdServer",
           type: "string",
           labelKey: "settings.admin.rustdeskIdServer.label",
@@ -325,20 +250,6 @@ export const manifest: PluginManifest = {
           type: "string",
           labelKey: "settings.admin.moonlightPublicUrl.label",
           default: "",
-          hidden: true,
-        },
-        {
-          key: "hostGuacd",
-          type: "json",
-          labelKey: "settings.admin.hostGuacd.label",
-          default: {},
-          hidden: true,
-        },
-        {
-          key: "hostGuacdMigrated",
-          type: "boolean",
-          labelKey: "settings.admin.hostGuacdMigrated.label",
-          default: false,
           hidden: true,
         },
       ],

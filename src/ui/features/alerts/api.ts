@@ -6,7 +6,11 @@ import type {
   ChannelDetail,
   ChannelSummary,
   ChannelType,
+  MaintenanceWindow,
+  MutedHost,
   Severity,
+  SummarySettings,
+  WeeklyWindow,
 } from "../../../types/alerts/types.js";
 
 interface ItemQuery {
@@ -22,9 +26,21 @@ interface ChannelInput {
   type: ChannelType;
   config: Record<string, unknown>;
   enabled?: boolean;
+  quiet?: WeeklyWindow | null;
+  summary?: SummarySettings | null;
 }
 
 export type RuleInput = Omit<AlertRule, "id">;
+
+/** A window to add: a host or a folder, and one of the three times. */
+export type MaintenanceInput = ({ hostId: number } | { folder: string }) &
+  ({ minutes: number } | { until: string } | { repeat: WeeklyWindow }) & {
+    reason?: string;
+  };
+
+export type MaintenanceEntry = MaintenanceWindow & {
+  hostName: string | null;
+};
 
 function apiError(error: unknown, action: string): Error {
   const data = (
@@ -116,6 +132,22 @@ export function createAlertsApi(api: PluginApiClient) {
     deleteRule: (id: number) =>
       call<{ success: boolean }>("delete rule", () =>
         api.delete(`/rules/${id}`),
+      ),
+    maintenance: () =>
+      call<MaintenanceEntry[]>("load maintenance", () =>
+        api.get("/maintenance"),
+      ),
+    mutedHosts: () =>
+      call<MutedHost[]>("load muted hosts", () =>
+        api.get("/maintenance/hosts"),
+      ),
+    mute: (input: MaintenanceInput) =>
+      call<MaintenanceWindow>("mute alerts", () =>
+        api.post("/maintenance", input),
+      ),
+    unmute: (id: number) =>
+      call<{ success: boolean }>("end maintenance", () =>
+        api.delete(`/maintenance/${id}`),
       ),
   };
 }

@@ -15,7 +15,7 @@ export function hostTunnelsEnabled(
   return settings?.enableTunnel === true;
 }
 
-export function tunnelMode(
+function tunnelMode(
   tunnel: Pick<TunnelConnection, "mode" | "tunnelType">,
 ): "local" | "remote" | "dynamic" {
   return tunnel.mode ?? tunnel.tunnelType ?? "local";
@@ -45,6 +45,8 @@ export function connectRequestFor(
     endpointHost: (tunnel.endpointHost ?? "").trim(),
     sourcePort: tunnel.sourcePort,
     endpointPort: tunnel.endpointPort ?? 0,
+    listenSocket: tunnel.listenSocket,
+    targetSocket: tunnel.targetSocket,
     maxRetries: tunnel.maxRetries,
     retryInterval: tunnel.retryInterval,
     autoStart: tunnel.autoStart,

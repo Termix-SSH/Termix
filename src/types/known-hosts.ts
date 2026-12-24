@@ -9,7 +9,7 @@ export type KnownHostsSkipReason =
   | "pattern"
   | "too_many";
 
-export type ForgetRefusal = "not_found" | "forbidden" | "locked";
+type ForgetRefusal = "not_found" | "forbidden" | "locked";
 
 export interface ForgetResult {
   forgotten: number[];

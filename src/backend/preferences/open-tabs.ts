@@ -109,6 +109,8 @@ router.get("/", authenticateJWT, async (req: Request, res: Response) => {
  *     responses:
  *       200:
  *         description: Tab upserted successfully.
+ *       400:
+ *         description: Missing id, type or label.
  */
 router.post("/", authenticateJWT, async (req: Request, res: Response) => {
   const userId = (req as AuthenticatedRequest).userId;

@@ -1,4 +1,3 @@
-import "@/i18n/parts/credential-checks";
 import { credentialsChanged } from "@/lib/change-events";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -27,6 +26,7 @@ import {
   PencilIcon,
   PeopleIcon,
   PlugIcon,
+  ServerIcon,
   SyncIcon,
   TrashIcon,
 } from "@/components/icons";
@@ -36,7 +36,7 @@ import { LoadingState } from "@/components/loading-state";
 import type { RowAction } from "@/components/row-actions";
 import { SearchBox } from "@/components/search-box";
 import { Table, type TableColumn } from "@/components/table";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { useActionSlot } from "@/hooks/use-action-slot";
 import { copyToClipboard } from "@/lib/clipboard";
 import {
@@ -53,14 +53,15 @@ import {
 } from "@/manage/manage-requests";
 import { declareActionSlot, invokeAction } from "@/shell/action-registry";
 import { ComponentSlot } from "@/shell/ActionSlot";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { mapCredentials } from "@/sidebar/HostManagerData";
 import { CredentialShareModal } from "@/credential/CredentialShareModal";
-import { useUnsavedGuard } from "@/hosts/editor/HostEditPage";
+import { useUnsavedGuard } from "@/hosts/editor/use-unsaved-guard";
 import type { Credential, Host } from "@/types/ui-types";
 import { CredentialForm } from "./CredentialForm";
 import { attentionOf } from "./credential-attention";
-import { AttentionBadges, useSecretAge } from "./CredentialState";
+import { AttentionBadges } from "./CredentialState";
+import { useSecretAge } from "@/credential/use-secret-age";
 import { TestCredentialRow } from "./TestCredentialRow";
 import { parseStamp, type CredentialHealth } from "@/types/credential-health";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -87,6 +88,10 @@ const TrashPage = lazyPart(() =>
   import("@/trash/TrashPage").then((m) => m.TrashPage),
 );
 const TRASH_PAGE = "trash";
+
+const LoginChangePage = lazyPart(() =>
+  import("./change/LoginChangePage").then((m) => m.LoginChangePage),
+);
 
 declareActionSlot({
   id: "credentials.pages",
@@ -129,6 +134,18 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     (item) => item.kind === "component" && item.component,
   );
   const [pageId, setPageId] = useState<string | null>(null);
+  const [loginChange, setLoginChange] = useState<{
+    credentialId?: number;
+    changeId?: string;
+  } | null>(null);
+  // A click on its job brings the change here, also when the tab was open.
+  const jobData = tab?.data;
+  useEffect(() => {
+    if (typeof jobData?.changeId !== "string") return;
+    setEditing(null);
+    setPageId(null);
+    setLoginChange({ changeId: jobData.changeId });
+  }, [jobData]);
   const openPage = pages.find((page) => page.actionId === pageId)?.component;
 
   const reload = useCallback(async () => {
@@ -224,7 +241,11 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
   const clone = async (item: Credential) => {
     try {
       await duplicateCredential(Number(item.id), {
-        name: t("credentials.clonedCredentialName", { name: item.name }),
+        name: t("credentials.clonedCredentialName", {
+          name: item.name,
+          // Saved, so no direction marks.
+          interpolation: { escapeValue: false },
+        }),
       });
       credentialsChanged.notify();
       toast.success(t("credentials.clonedCredential", { name: item.name }));
@@ -305,6 +326,14 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
       icon: <SyncIcon />,
       onSelect: () => setTesting(item),
     });
+    if (own) {
+      actions.push({
+        id: "change-on-hosts",
+        label: t("credentials.changeOnHosts"),
+        icon: <ServerIcon />,
+        onSelect: () => setLoginChange({ credentialId: Number(item.id) }),
+      });
+    }
     if (canEdit) {
       actions.push({
         id: "share",
@@ -357,7 +386,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     {
       id: "name",
       header: t("credentials.columnName"),
-      width: 260,
+      width: 220,
       sortValue: (item) => item.name.toLocaleLowerCase(),
       cell: (item) => (
         <div className="flex min-w-0 items-center gap-2">
@@ -415,14 +444,14 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     {
       id: "kind",
       header: t("credentials.columnKind"),
-      width: 140,
+      width: 116,
       sortValue: (item) => kindOf(item),
       cell: (item) => t(`credentials.kind.${kindOf(item)}`),
     },
     {
       id: "user",
       header: t("credentials.columnUser"),
-      width: 180,
+      width: 130,
       sortValue: (item) => item.username,
       cell: (item) => item.username || "-",
       mono: true,
@@ -430,25 +459,25 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
     {
       id: "used",
       header: t("credentials.columnUsedBy"),
-      width: 120,
+      width: 96,
       align: "end",
       sortValue: (item) => usedBy.get(item.id) ?? 0,
       cell: (item) =>
         t("credentials.hostCount", { count: usedBy.get(item.id) ?? 0 }),
     },
     {
-      id: "changed",
-      header: t("credentialChecks.secretChanged"),
-      width: 160,
-      sortValue: (item) => parseStamp(item.secretChangedAt)?.getTime() ?? 0,
-      cell: (item) => secretAge(item),
-    },
-    {
       id: "attention",
       header: t("credentialChecks.attention"),
-      width: 180,
+      width: 160,
       sortValue: (item) => attention.get(item.id)?.length ?? 0,
       cell: (item) => <AttentionBadges items={attention.get(item.id) ?? []} />,
+    },
+    {
+      id: "changed",
+      header: t("credentialChecks.secretChanged"),
+      width: 140,
+      sortValue: (item) => parseStamp(item.secretChangedAt)?.getTime() ?? 0,
+      cell: (item) => secretAge(item),
     },
     {
       id: "folder",
@@ -458,6 +487,16 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
       dim: true,
     },
   ];
+
+  if (loginChange) {
+    return (
+      <LoginChangePage
+        key={loginChange.changeId ?? loginChange.credentialId}
+        {...loginChange}
+        onBack={() => setLoginChange(null)}
+      />
+    );
+  }
 
   if (pageId === KNOWN_HOSTS_PAGE) {
     return <KnownHostsPage onBack={() => setPageId(null)} />;
@@ -543,20 +582,34 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
             label={t("credentials.addCredential")}
             onClick={() => edit(null)}
           />
-          <Button onClick={() => setPageId(KNOWN_HOSTS_PAGE)}>
-            {t("credentials.knownHosts")}
-          </Button>
-          {pages.map((page) => (
-            <Button
-              key={page.actionId}
-              onClick={() => setPageId(page.actionId)}
-            >
-              {t(page.titleKey)}
-            </Button>
-          ))}
-          <Button onClick={() => setPageId(TRASH_PAGE)}>
-            {t("hostsPage.trash")}
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button>{t("credentials.more")}</Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem onSelect={() => setPageId(KNOWN_HOSTS_PAGE)}>
+                <ServerIcon />
+                {t("credentials.knownHosts")}
+              </DropdownMenuItem>
+              {pages.map((page) => {
+                const Icon = page.icon ?? KeyIcon;
+                return (
+                  <DropdownMenuItem
+                    key={page.actionId}
+                    onSelect={() => setPageId(page.actionId)}
+                  >
+                    <Icon />
+                    {t(page.titleKey)}
+                  </DropdownMenuItem>
+                );
+              })}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => setPageId(TRASH_PAGE)}>
+                <TrashIcon />
+                {t("hostsPage.trash")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           {chosen.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -600,6 +653,7 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
               })}
             </Button>
           )}
+          <DocsLink core="credentials" />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button>{t("hostsPage.view")}</Button>
@@ -619,7 +673,6 @@ export function CredentialsPage({ tab }: Partial<TabProps>) {
               </DropdownMenuCheckboxItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <DocsLink core="credentials" />
         </>
       }
       band={

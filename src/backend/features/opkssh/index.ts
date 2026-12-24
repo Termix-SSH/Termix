@@ -11,7 +11,7 @@ import type { OpksshDeps } from "./deps.js";
 import { createOpksshProvider } from "./provider.js";
 import { PUBLIC_PATHS, registerRoutes } from "./routes.js";
 import { tokens as tokensTable } from "./tables.js";
-import { createTokenStore } from "./token-store.js";
+import { createTokenStore, type TokenRow } from "./token-store.js";
 
 /** Core's own modules behind the deps OPKSSH uses. */
 export function coreDeps(ctx: FeatureContext): OpksshDeps {
@@ -63,14 +63,13 @@ export function coreDeps(ctx: FeatureContext): OpksshDeps {
     baseUrl: (req) => getRequestBaseUrlWithForceHTTPS(req),
     run: (file, args) => processes.run(file, args),
     ensureBinary: (spec) => processes.ensureBinary(spec),
-    persist: (options) => ctx.db.persist(options),
     client: () => ctx.db.client(),
   };
 }
 
 /** Wires OPKSSH up with the given deps. */
 export function startOpkssh(ctx: FeatureContext, deps: OpksshDeps): void {
-  const table = ctx.db.define(tokensTable);
+  const table = ctx.db.define<TokenRow>(tokensTable);
   const tokens = createTokenStore(deps, table);
 
   // Fetched on the first sign-in, not at start: most servers never use it.

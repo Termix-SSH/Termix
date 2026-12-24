@@ -3,6 +3,7 @@ import { withTimeout } from "../../utils/with-timeout.js";
 import type { TunnelConfig, TunnelStatus } from "./types.js";
 import type { TunnelManager, TunnelRuntime } from "./manager.js";
 import { forwardOut } from "./ssh-primitives.js";
+import { tunnelListener, type TunnelListener } from "./listener.js";
 import {
   RESERVED_TUNNEL_NAME_PREFIX,
   isReservedTunnelName,
@@ -20,7 +21,7 @@ import {
 import type { FeatureContext } from "../types.js";
 import { endQuietly } from "../../utils/end-quietly.js";
 
-export interface TunnelForwardTarget {
+interface TunnelForwardTarget {
   targetHost: string;
   targetPort: number;
   /** Where the local listener binds. Defaults to 127.0.0.1. */
@@ -29,7 +30,7 @@ export interface TunnelForwardTarget {
   bindPort?: number;
 }
 
-export interface TunnelForwardHandle {
+interface TunnelForwardHandle {
   bindHost: string;
   bindPort: number;
   close: () => Promise<void>;
@@ -52,6 +53,8 @@ export interface TunnelsAccess {
   /** Stops a tunnel by name and holds off its retries. */
   stop(name: string): Promise<void>;
   status(name: string): Promise<TunnelStatus | null>;
+  /** Where a connected forward the caller can see listens. */
+  listener(name: string): Promise<TunnelListener | null>;
   list(): Promise<Record<string, TunnelStatus>>;
 }
 
@@ -255,6 +258,11 @@ export function createTunnelsService(
     async status(name) {
       if (!(await manager.canAccessTunnel(actor(), name))) return null;
       return manager.statuses.get(name) ?? null;
+    },
+
+    async listener(name) {
+      if (!(await manager.canAccessTunnel(actor(), name))) return null;
+      return tunnelListener(manager, name);
     },
 
     async list() {

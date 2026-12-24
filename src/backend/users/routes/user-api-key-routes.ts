@@ -43,7 +43,7 @@ export function registerUserApiKeyRoutes(
   router.get("/api-keys/mine", authenticateJWT, async (req, res) => {
     try {
       const userId = (req as AuthenticatedRequest).userId;
-      const keys = await createCurrentApiKeyRepository().listByUser(userId);
+      const keys = await createCurrentApiKeyRepository().list(userId);
       return res.json({ apiKeys: keys });
     } catch (err) {
       authLogger.error("Failed to list own API keys", err);
@@ -448,7 +448,7 @@ export function registerUserApiKeyRoutes(
    */
   router.get("/api-keys", requireAdmin, async (_req, res) => {
     try {
-      const keys = await createCurrentApiKeyRepository().listAllWithUsers();
+      const keys = await createCurrentApiKeyRepository().list();
 
       return res.json({ apiKeys: keys });
     } catch (err) {

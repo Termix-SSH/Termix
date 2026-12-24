@@ -3,11 +3,14 @@ import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
 import { FormFooter } from "@/components/form-row";
 import { Button, IconButton } from "@/components/button";
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { InlineView } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorLine, FormRow } from "@/components/form-row";
 import {
   CodeSquareIcon,
+  ContainerIcon,
+  FileDirectoryIcon,
   PackageIcon,
   SyncIcon,
   TrashIcon,
@@ -19,18 +22,21 @@ import { ToolbarSelect } from "@/components/panel-layout";
 import { SearchBox } from "@/components/search-box";
 import { StatusBadge } from "@/components/status";
 import { Table, type TableColumn } from "@/components/table";
-import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getErrorMessage } from "@/lib/error-message";
 import { useDockerApi } from "../docker-api";
+import { emptyLogin, toLoginChoice } from "../registry/login";
+import { LoginFields } from "../registry/LoginFields";
+import { RegistryLogins } from "../registry/RegistryLogins";
 import type {
   DockerImage,
   DockerNetwork,
   DockerVolume,
   ResourceKind,
 } from "../types";
+import { useDockerPolling } from "../use-docker-polling";
 
-export type ResourceSection = "images" | "volumes" | "networks";
+type ResourceSection = "images" | "volumes" | "networks";
 
 const KIND: Record<ResourceSection, ResourceKind> = {
   images: "image",
@@ -58,6 +64,10 @@ interface ResourcesViewProps {
   sessionId: string;
   section: ResourceSection;
   nav: React.ReactNode;
+  /** Missing where the host can't make containers. */
+  onCreateContainer?: (image: string) => void;
+  /** Opens a volume's or an image's files; missing when it can't be done. */
+  onBrowse?: (name: string) => void;
 }
 
 /** Images, volumes or networks of a host, with add, inspect, remove and prune. */
@@ -65,6 +75,8 @@ export function ResourcesView({
   sessionId,
   section,
   nav,
+  onCreateContainer,
+  onBrowse,
 }: ResourcesViewProps): React.ReactElement {
   const { t } = useTranslation();
   const docker = useDockerApi();
@@ -91,14 +103,8 @@ export function ResourcesView({
     data: unknown;
   } | null>(null);
   const signatureRef = React.useRef("");
-
-  React.useEffect(() => {
-    setLoaded(false);
-    setError(null);
-    setFilter("all");
-    setSearch("");
-    signatureRef.current = "";
-  }, [section]);
+  const [logins, setLogins] = React.useState(false);
+  const [login, setLogin] = React.useState(() => emptyLogin());
 
   const refresh = React.useCallback(async () => {
     try {
@@ -126,11 +132,11 @@ export function ResourcesView({
     }
   }, [docker, section, sessionId, t]);
 
-  useAdaptivePolling(
-    refresh,
-    { minIntervalMs: 10000, maxIntervalMs: 60000, stablePollsPerStep: 3 },
-    true,
-  );
+  useDockerPolling(refresh, {
+    minIntervalMs: 10000,
+    maxIntervalMs: 60000,
+    stablePollsPerStep: 3,
+  });
 
   const rows: Row[] = React.useMemo(() => {
     if (section === "images") {
@@ -276,7 +282,72 @@ export function ResourcesView({
     });
   };
 
+  // Named volumes get a question of their own that lists them. Podman and
+  // old Docker would otherwise remove them with the unnamed ones.
+  const pruneVolumes = async () => {
+    const unused = volumes.filter((volume) => !volume.inUse);
+    const anonymous = unused.filter((volume) =>
+      /^[0-9a-f]{64}$/.test(volume.name),
+    );
+    const named = unused
+      .filter((volume) => !anonymous.includes(volume))
+      .map((volume) => volume.name);
+    const run = async (
+      which: "unnamed-volumes" | "named-volumes",
+      names?: string[],
+    ) => {
+      setBusy("prune");
+      try {
+        const result = await docker.pruneDisk(sessionId, which, names);
+        toast.success(
+          t("docker.disk.removed", { count: result.removed.length }),
+        );
+        void refresh();
+      } catch (err) {
+        toast.error(getErrorMessage(err, t("docker.disk.pruneFailed")));
+      } finally {
+        setBusy(null);
+      }
+    };
+    if (
+      anonymous.length > 0 &&
+      (await confirm({
+        title: t("docker.disk.confirm.unnamed-volumes", {
+          count: anonymous.length,
+        }),
+        confirmLabel: t("docker.resources.prune"),
+        cancelLabel: t("common.cancel"),
+      }))
+    ) {
+      await run("unnamed-volumes");
+    }
+    if (
+      named.length > 0 &&
+      (await confirm({
+        title: t("docker.disk.confirm.named-volumes", { count: named.length }),
+        description: (
+          <ul className="max-h-list overflow-auto font-mono text-small text-fg">
+            {named.map((name) => (
+              <li key={name} className="break-all">
+                {name}
+              </li>
+            ))}
+          </ul>
+        ),
+        confirmLabel: t("docker.resources.prune"),
+        cancelLabel: t("common.cancel"),
+      }))
+    ) {
+      await run("named-volumes", named);
+    }
+    if (anonymous.length === 0 && named.length === 0) {
+      toast.info(t("docker.disk.nothing"));
+    }
+  };
+
   const prune = () => {
+    // Windows hosts have no disk use, so they keep the plain prune.
+    if (kind === "volume" && onCreateContainer) return void pruneVolumes();
     void confirm({
       title: t(`docker.resources.${kind}.confirmPrune`),
       confirmLabel: t("docker.resources.prune"),
@@ -312,7 +383,11 @@ export function ResourcesView({
     setSaving(true);
     const ok =
       kind === "image"
-        ? await runAction("pull-image", { image: form.name.trim() }, "create")
+        ? await runAction(
+            "pull-image",
+            { image: form.name.trim(), login: toLoginChoice(login) },
+            "create",
+          )
         : kind === "volume"
           ? await runAction("create-volume", { name: form.name }, "create")
           : await runAction(
@@ -328,6 +403,7 @@ export function ResourcesView({
     if (ok) {
       setCreating(false);
       setForm({ name: "", driver: "bridge", subnet: "" });
+      setLogin(emptyLogin());
     }
   };
 
@@ -343,6 +419,11 @@ export function ResourcesView({
             <Button busy={busy === "prune"} onClick={prune}>
               {t("docker.resources.prune")}
             </Button>
+            {kind === "image" && onCreateContainer && (
+              <Button onClick={() => setLogins(true)}>
+                {t("docker.registry.title")}
+              </Button>
+            )}
           </>
         }
         end={
@@ -386,6 +467,26 @@ export function ResourcesView({
           openOnClick={isMobile}
           onRowOpen={(row) => void inspect(row)}
           rowActions={(row) => [
+            ...(kind === "image" && onCreateContainer
+              ? [
+                  {
+                    id: "create",
+                    label: t("docker.create.title"),
+                    icon: <ContainerIcon />,
+                    onSelect: () => onCreateContainer(row.target),
+                  },
+                ]
+              : []),
+            ...(kind !== "network" && onBrowse
+              ? [
+                  {
+                    id: "files",
+                    label: t("docker.files.browse"),
+                    icon: <FileDirectoryIcon />,
+                    onSelect: () => onBrowse(row.target),
+                  },
+                ]
+              : []),
             {
               id: "inspect",
               label: t("docker.resources.inspect"),
@@ -461,6 +562,9 @@ export function ResourcesView({
               className="font-mono"
             />
           </FormRow>
+          {kind === "image" && onCreateContainer && (
+            <LoginFields value={login} onChange={setLogin} />
+          )}
           {kind === "network" && (
             <>
               <FormRow label={t("docker.resources.driver")}>
@@ -498,6 +602,13 @@ export function ResourcesView({
           )}
         </div>
       </InlineView>
+      {kind === "image" && (
+        <RegistryLogins
+          sessionId={sessionId}
+          open={logins}
+          onOpenChange={setLogins}
+        />
+      )}
       <InlineView
         open={inspecting !== null}
         onOpenChange={(open) => {
@@ -505,7 +616,11 @@ export function ResourcesView({
         }}
         title={inspecting?.name ?? ""}
       >
-        <pre className="overflow-auto p-3 font-mono text-small text-fg">
+        <pre
+          tabIndex={0}
+          translate="no"
+          className="overflow-auto p-3 font-mono text-small text-fg"
+        >
           {inspecting ? JSON.stringify(inspecting.data, null, 2) : ""}
         </pre>
       </InlineView>

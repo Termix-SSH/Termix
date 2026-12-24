@@ -169,7 +169,7 @@ export function cleanTokenValue(
 }
 
 /** The token a name in a file stands for, following aliases. */
-export function tokenFor(name: string): TokenDef | undefined {
+function tokenFor(name: string): TokenDef | undefined {
   return TOKENS_BY_NAME.get(TOKEN_ALIASES[name] ?? name);
 }
 

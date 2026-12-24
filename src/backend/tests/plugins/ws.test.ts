@@ -9,6 +9,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import http from "node:http";
+import net from "node:net";
 import type { AddressInfo } from "node:net";
 import { WebSocket } from "ws";
 
@@ -19,6 +20,7 @@ const state = vi.hoisted(() => ({
   frameToken: "frame-token-sample",
   userId: "user-1",
   granted: new Set<string>(["network:serve"]),
+  loginCheck: null as Promise<void> | null,
 }));
 
 vi.mock("../../logging/logger.js", () => ({
@@ -37,8 +39,9 @@ vi.mock("../../auth/auth-manager.js", () => ({
       verifyJWTToken: async (
         token: string,
         options: { allowSocketTicket?: boolean; framePluginId?: string } = {},
-      ) =>
-        token === state.frameToken
+      ) => {
+        await state.loginCheck;
+        return token === state.frameToken
           ? options.framePluginId === "sample-plugin"
             ? { userId: state.userId, sessionId: "s-1" }
             : null
@@ -51,7 +54,8 @@ vi.mock("../../auth/auth-manager.js", () => ({
             : token === state.validToken ||
                 (token === state.ticket && options.allowSocketTicket)
               ? { userId: state.userId, sessionId: "s-1" }
-              : null,
+              : null;
+      },
     }),
   },
 }));
@@ -504,6 +508,28 @@ describe("ctx.ws disposal", () => {
 });
 
 describe("ctx.ws raw upgrades", () => {
+  it("lets go of a peer that drops while its login is checked", async () => {
+    let finishCheck!: () => void;
+    state.loginCheck = new Promise((resolve) => (finishCheck = resolve));
+    const handler = vi.fn();
+    ws.registerPluginWsUpgrade("sample-plugin", "/raw", handler, DECLARED);
+    await startServer();
+    const upgraded = new Promise<net.Socket>((resolve) =>
+      server!.on("upgrade", (_req, socket) => resolve(socket as net.Socket)),
+    );
+    const peer = net.connect(Number(new URL(baseUrl).port), "127.0.0.1");
+    peer.write(
+      `GET /plugin-ws/sample-plugin/raw HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Protocol: termix.jwt.${state.validToken}\r\n\r\n`,
+    );
+    const socket = await upgraded;
+    peer.resetAndDestroy();
+    await new Promise((resolve) => socket.once("close", resolve));
+    finishCheck();
+    state.loginCheck = null;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(handler).not.toHaveBeenCalled();
+  });
+
   it("authenticates before handing the socket to the plugin", async () => {
     const handled: string[] = [];
     ws.registerPluginWsUpgrade(

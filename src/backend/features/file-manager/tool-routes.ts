@@ -18,6 +18,7 @@ import {
   type Algorithm,
 } from "./checksum.js";
 import { allowedOnHost } from "./host-access.js";
+import { isEntryName } from "./open-session.js";
 import { NoShellError, runStreamScript } from "./run-script.js";
 import { stoppableScript } from "./search-scripts.js";
 import {
@@ -101,11 +102,7 @@ function abortWithRequest(res: Response): AbortController {
 }
 
 /** Where a link should point, as chosen: from its folder or from "/". */
-export function linkTarget(
-  folder: string,
-  target: string,
-  relative: boolean,
-): string {
+function linkTarget(folder: string, target: string, relative: boolean): string {
   if (relative) {
     return path.posix.isAbsolute(target)
       ? path.posix.relative(folder, target) || "."
@@ -511,11 +508,7 @@ export function registerToolRoutes(
     const { folder, name, target, relative } = req.body ?? {};
     if (
       !goodPath(folder) ||
-      typeof name !== "string" ||
-      !name ||
-      name === "." ||
-      name === ".." ||
-      /[/\0]/.test(name) ||
+      !isEntryName(name) ||
       typeof target !== "string" ||
       !target ||
       target.includes("\0")

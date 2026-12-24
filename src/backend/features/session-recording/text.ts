@@ -12,7 +12,7 @@ type Mode = "text" | "escape" | "csi" | "string" | "stringEscape";
  * Turns terminal output into the lines a person saw. Line edits like a
  * progress bar count, full screen programs like vim are left out.
  */
-export class LineReader {
+class LineReader {
   private line: string[] = [];
   private column = 0;
   private lineAt: number | null = null;

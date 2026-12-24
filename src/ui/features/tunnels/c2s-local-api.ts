@@ -147,6 +147,16 @@ export async function getLocalPresetDefaultName(): Promise<string> {
   return response.data?.name ?? "";
 }
 
+export async function getLocalWebTarget(
+  tunnelName: string,
+): Promise<"http" | "https" | null> {
+  const { data } = await api().post<{ scheme: "http" | "https" | null }>(
+    "/c2s-local/web-target",
+    { tunnelName },
+  );
+  return data?.scheme ?? null;
+}
+
 export async function startLocalTunnel(
   tunnel: unknown,
   index: number,

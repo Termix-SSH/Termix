@@ -1,3 +1,4 @@
+import { pipeline } from "node:stream/promises";
 import { StreamPort } from "../rpc.js";
 import {
   SandboxError,
@@ -47,16 +48,14 @@ export function installDesktopCalls(bridge: BridgeCore): void {
       if (response.body) {
         const port = endpoint.openStream();
         out = port;
-        const source = response.body;
-        void (async () => {
-          for await (const chunk of source) {
-            if (!port.write(Buffer.from(chunk))) {
-              await new Promise((resolve) => port.once("drain", resolve));
-            }
-            if (port.destroyed) return;
-          }
-          port.end();
-        })().catch((error: Error) => port.destroy(error));
+        // Lets go of the answer when the plugin stops reading it.
+        void pipeline(
+          response.body,
+          async function* (chunks: AsyncIterable<Uint8Array>) {
+            for await (const chunk of chunks) yield Buffer.from(chunk);
+          },
+          port,
+        ).catch(() => undefined);
       }
       return {
         status: response.status,

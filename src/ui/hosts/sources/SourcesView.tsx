@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -13,7 +14,7 @@ import {
 import { LoadingState } from "@/components/loading-state";
 import { StatusDot, type StatusTone } from "@/components/status";
 import { SubPage } from "@/components/sub-page";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { Table, type TableColumn } from "@/components/table";
 import {
   deleteHostSource,
@@ -186,7 +187,7 @@ export function SourcesView({
       width: 170,
       sortValue: (source) => source.lastSyncAt,
       cell: (source) =>
-        source.lastSyncAt ? new Date(source.lastSyncAt).toLocaleString() : "-",
+        source.lastSyncAt ? formatDateTime(source.lastSyncAt) : "-",
     },
     {
       id: "status",

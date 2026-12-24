@@ -3,7 +3,8 @@ import { MergeView, unifiedMergeView } from "@codemirror/merge";
 import { EditorState, type Extension } from "@codemirror/state";
 import { EditorView, lineNumbers } from "@codemirror/view";
 import { oneDark } from "@codemirror/theme-one-dark";
-import { getLanguageExtension } from "@/components/code-editor";
+import { getLanguageExtension } from "@/components/editor-language";
+import { useTheme } from "@/components/use-theme";
 
 interface CodeDiffProps {
   fileName: string;
@@ -13,12 +14,30 @@ interface CodeDiffProps {
   showLineNumbers: boolean;
 }
 
+const plain = { backgroundColor: "var(--color-content) !important" };
+const marked = { backgroundColor: "var(--color-group) !important" };
+
+// The merge view brings colors of its own; these are the theme's.
 const fill = EditorView.theme({
-  "&": { height: "100%", fontSize: "var(--tmx-font-normal)" },
+  "&": { height: "100%", fontSize: "var(--tmx-font-normal)", ...plain },
   ".cm-scroller": { overflow: "auto" },
+  ".cm-gutters": {
+    ...plain,
+    borderRightColor: "var(--color-line) !important",
+  },
+  ".cm-changedLine, .cm-deletedChunk, .cm-insertedLine": marked,
+  ".cm-deletedText, .cm-deletedChunk .cm-deletedText": {
+    background: "var(--color-selected) !important",
+  },
+  ".cm-changedLineGutter": {
+    background: "var(--color-ok) !important",
+  },
+  ".cm-deletedLineGutter": {
+    background: "var(--color-error) !important",
+  },
 });
 
-/** Read only diff of two files, bundled with the plugin. */
+/** Read only diff of two texts, in the app theme. */
 export function CodeDiff({
   fileName,
   original,
@@ -27,6 +46,7 @@ export function CodeDiff({
   showLineNumbers,
 }: CodeDiffProps) {
   const host = useRef<HTMLDivElement>(null);
+  const { mode } = useTheme();
 
   useEffect(() => {
     const parent = host.current;
@@ -35,8 +55,9 @@ export function CodeDiff({
     const extensions: Extension[] = [
       EditorState.readOnly.of(true),
       EditorView.editable.of(false),
-      oneDark,
+      // Before oneDark, so these win over its backgrounds.
       fill,
+      ...(mode === "dark" ? [oneDark] : []),
     ];
     if (language) extensions.push(language);
     if (showLineNumbers) extensions.push(lineNumbers());
@@ -61,7 +82,7 @@ export function CodeDiff({
       parent,
     });
     return () => view.destroy();
-  }, [fileName, original, modified, sideBySide, showLineNumbers]);
+  }, [fileName, original, modified, sideBySide, showLineNumbers, mode]);
 
   return <div ref={host} className="h-full min-h-0" data-testid="code-diff" />;
 }

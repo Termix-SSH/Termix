@@ -45,6 +45,78 @@ export interface DockerValidation {
   runtime?: "docker" | "podman";
   error?: string;
   code?: string;
+  features?: DockerFeatures;
+}
+
+/** What this runtime can do, so the views hide the rest. */
+interface DockerFeatures {
+  create: boolean;
+  diskUse: boolean;
+  buildCache: boolean;
+  restartPolicy: boolean;
+}
+
+/** A registry login picked or typed for one request. */
+export interface LoginChoice {
+  credentialId?: number;
+  username?: string;
+  password?: string;
+  remember?: boolean;
+  keep?: boolean;
+}
+
+export interface SavedLogin {
+  registry: string;
+  credentialId: number;
+}
+
+/** What the views read from a container's inspect output. */
+export interface ContainerDetails {
+  Id?: string;
+  Name?: string;
+  Created?: string;
+  RestartCount?: number;
+  State?: {
+    Running?: boolean;
+    ExitCode?: number;
+    Error?: string;
+    StartedAt?: string;
+    FinishedAt?: string;
+  };
+  Config?: {
+    Image?: string;
+    User?: string;
+    WorkingDir?: string;
+    Env?: string[] | null;
+    Cmd?: string[] | null;
+    Entrypoint?: string[] | null;
+    Healthcheck?: unknown;
+    Labels?: Record<string, string> | null;
+  };
+  HostConfig?: {
+    RestartPolicy?: { Name?: string };
+    NetworkMode?: string;
+    Memory?: number;
+    NanoCpus?: number;
+    Privileged?: boolean;
+    PortBindings?: Record<
+      string,
+      { HostIp?: string; HostPort?: string }[] | null
+    > | null;
+  };
+  Mounts?: {
+    Type?: string;
+    Name?: string;
+    Source?: string;
+    Destination?: string;
+    RW?: boolean;
+  }[];
+  NetworkSettings?: {
+    Networks?: Record<
+      string,
+      { IPAddress?: string; GlobalIPv6Address?: string } | null
+    > | null;
+  };
 }
 
 /** What the Docker views read from a host. */
@@ -111,6 +183,8 @@ export interface StackSummary {
   running: number;
   total: number;
   composeFile: string | null;
+  /** Set for a stack made from a Git repository. */
+  git?: { updateAvailable: boolean; checkDue: boolean };
 }
 
 export interface StackService {
@@ -135,6 +209,57 @@ export interface StackDetailData {
   state: StackState;
   running: number;
   total: number;
+  git?: StackGit | null;
+}
+
+export interface StackGit {
+  url: string;
+  branch: string;
+  composePath: string;
+  credentialId: number | null;
+  /** host: git on the host. termix: Termix copies the files over. */
+  mode: "host" | "termix";
+  commit: string;
+  remoteCommit: string | null;
+  checkedAt: string | null;
+  checkUpdates: boolean;
+  updateAvailable: boolean;
+}
+
+export interface GitChange {
+  status: string;
+  path: string;
+}
+
+export interface GitPreview {
+  head: string;
+  target: string;
+  commits: { id: string; author: string; date: string; subject: string }[];
+  files: GitChange[];
+  oldCompose: string;
+  newCompose: string;
+  localEdits: GitChange[];
+}
+
+export interface StackVersionInfo {
+  id: number;
+  kind: "compose" | "env";
+  origin: "create" | "save" | "restore" | "git" | "host";
+  savedBy: string | null;
+  createdAt: string;
+}
+
+export interface StackHistory {
+  canEdit: boolean;
+  versions: StackVersionInfo[];
+}
+
+export interface StackVersion {
+  id: number;
+  kind: "compose" | "env";
+  content: string;
+  /** The file on the host now. */
+  current: string;
 }
 
 export type StackAction =
@@ -149,7 +274,7 @@ export type StackAction =
   | "down"
   | "destroy";
 
-export type UpdateStatus = "update" | "current" | "unknown" | "pinned";
+type UpdateStatus = "update" | "current" | "unknown" | "pinned";
 
 export interface ImageUpdate {
   status: UpdateStatus;

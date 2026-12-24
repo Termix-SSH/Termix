@@ -21,6 +21,7 @@ export function ClockEditForm({
           {t("homepage.timezone")}
         </label>
         <Input
+          aria-label={t("homepage.timezone")}
           value={config.timezone ?? ""}
           onChange={(e) =>
             onChange({ ...config, timezone: e.target.value || undefined })
@@ -44,6 +45,7 @@ export function ClockEditForm({
           {t("homepage.showSeconds")}
         </label>
         <Switch
+          aria-label={t("homepage.showSeconds")}
           checked={config.showSeconds}
           onCheckedChange={(v) => onChange({ ...config, showSeconds: v })}
         />
@@ -53,6 +55,7 @@ export function ClockEditForm({
           {t("homepage.format12h")}
         </label>
         <Switch
+          aria-label={t("homepage.format12h")}
           checked={config.format === "12h"}
           onCheckedChange={(v) =>
             onChange({ ...config, format: v ? "12h" : "24h" })

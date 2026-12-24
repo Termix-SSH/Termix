@@ -35,6 +35,7 @@ import {
   isManagedByLinkedServer,
   sendManageError,
 } from "./shared.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export function registerListRoutes(router: Router): void {
   router.get("/", authenticateJWT, async (req: Request, res: Response) => {
@@ -219,11 +220,9 @@ export function registerListRoutes(router: Router): void {
 
       res.json(plugins);
     } catch (error) {
-      databaseLogger.error(
-        "Failed to list plugins",
-        error instanceof Error ? error : new Error(String(error)),
-        { operation: "plugin_list" },
-      );
+      databaseLogger.error("Failed to list plugins", error, {
+        operation: "plugin_list",
+      });
       res.status(500).json({ error: "Failed to list plugins" });
     }
   });
@@ -301,7 +300,7 @@ export function registerListRoutes(router: Router): void {
           } catch (error) {
             databaseLogger.warn("Could not look up the newest Termix release", {
               operation: "plugin_update_check",
-              error: error instanceof Error ? error.message : String(error),
+              error: getErrorMessage(error),
             });
           }
         }

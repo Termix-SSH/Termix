@@ -14,7 +14,7 @@
 import { authApi } from "@/main-axios";
 import { isElectron } from "@/lib/electron";
 
-export interface CachedRegistration {
+interface CachedRegistration {
   rid: string;
   kind: string;
   raw: unknown;

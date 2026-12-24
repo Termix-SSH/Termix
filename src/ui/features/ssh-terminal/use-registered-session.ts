@@ -34,7 +34,7 @@ export function useRegisteredSession(
   useEffect(() => {
     if (!handle) return;
     return registerSession(info, handle);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- registers once, keeps its place and focus
   }, [hasHandle, id]);
 
   useEffect(() => {

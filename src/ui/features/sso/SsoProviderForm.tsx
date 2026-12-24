@@ -12,7 +12,7 @@ import { InlineView } from "@/components/surface/surface-scope";
 import { Switch } from "@/components/switch";
 import { Textarea } from "@/components/textarea";
 import { readRoleMap } from "../../../types/role-map";
-import { CopyLine } from "./CopyLine";
+import { CopyLine } from "@/components/copy-line";
 import { RequiredLabel } from "./RequiredLabel";
 import {
   createSsoApi,

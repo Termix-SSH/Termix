@@ -22,7 +22,7 @@ import {
 import type { SSHSession } from "./session.js";
 import type { TaskHandle } from "./tasks.js";
 
-export const MAX_RESULTS = 1000;
+const MAX_RESULTS = 1000;
 const MAX_WALK_FOLDERS = 5000;
 
 export interface SearchRequest {
@@ -58,7 +58,7 @@ export function searchProblem(body: {
 }
 
 export function cleanRoot(root: string): string {
-  return root.replace(/(?!^)\/+$/, "");
+  return root.replace(/(?!^)(?<!(?!^)\/)\/+$/, "");
 }
 
 /** Counts results in and says when there is no room for more. */

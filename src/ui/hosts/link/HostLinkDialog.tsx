@@ -1,4 +1,3 @@
-import "@/i18n/parts/host-link-dialog";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";

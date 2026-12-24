@@ -35,6 +35,9 @@ const MAP_TO_SCALED_OUTPUT: u16 = 0x17;
 /// From this version on a client may ask the server to start over.
 const VERSION_RESTART: u32 = 0x000a_0301;
 const AVC_DISABLED: u32 = 0x20;
+/// IronRDP's compositor holds no more than this, but its client still decodes
+/// for a larger surface or picture and allocates for all of it.
+const MAX_SURFACE_PIXELS: usize = 64 * 1024 * 1024;
 /// Commands outside a frame are sent on once this many bytes wait.
 const MAX_PENDING: usize = 16 * 1024 * 1024;
 
@@ -446,6 +449,32 @@ fn capabilities(h264: bool) -> Vec<CapabilitySet> {
     ]
 }
 
+/// Walks the commands as IronRDP will, for what it does not check itself. It
+/// skips the padding of a ResetGraphics without looking whether it is there,
+/// and panics on the next command.
+fn check(pdus: &[u8]) -> PduResult<()> {
+    let mut at = ReadCursor::new(pdus);
+    while !at.is_empty() {
+        let pdu = GfxPdu::decode(&mut at).map_err(|e| ironrdp::pdu::decode_err!(e))?;
+        if at.pos() > pdus.len() {
+            return Err(ironrdp::pdu::pdu_other_err!("graphics command cut short"));
+        }
+        let (width, height) = match &pdu {
+            GfxPdu::CreateSurface(surface) => (surface.width, surface.height),
+            // It only warns about a picture that leaves its surface.
+            GfxPdu::WireToSurface1(picture) => {
+                let at = &picture.destination_rectangle;
+                (at.right.saturating_sub(at.left), at.bottom.saturating_sub(at.top))
+            }
+            _ => continue,
+        };
+        if usize::from(width) * usize::from(height) > MAX_SURFACE_PIXELS {
+            return Err(ironrdp::pdu::pdu_other_err!("graphics picture too large"));
+        }
+    }
+    Ok(())
+}
+
 /// The version and whether H.264 is on, from the server's answer.
 fn confirmed(body: &[u8]) -> (u32, bool) {
     let word = |at: usize| {
@@ -561,6 +590,7 @@ impl BrowserGraphics {
         if pdus.is_empty() {
             return Ok(());
         }
+        check(pdus)?;
         let answers = self.inner.process(channel, &zgfx::wrap_uncompressed(pdus))?;
         // With H.264 the browser decides when a frame is done.
         if !self.h264 {

@@ -84,6 +84,12 @@ function signInThroughProxy({
   const base = proxyLoginBase(serverUrl);
   if (!base) return Promise.resolve({ error: "Invalid server URL" });
   const ses = session.fromPartition(`proxy-login-${crypto.randomUUID()}`);
+  // Without handlers Electron says yes to the camera, location and the rest.
+  ses.setPermissionRequestHandler((_contents, _permission, answer) =>
+    answer(false),
+  );
+  ses.setPermissionCheckHandler(() => false);
+  ses.on("will-download", (event) => event.preventDefault());
   const win = new BrowserWindow({
     parent: parent || undefined,
     modal: !!parent,

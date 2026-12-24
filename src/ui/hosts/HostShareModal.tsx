@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { useState, useEffect, useCallback } from "react";
 import {
   getFolderAccess,
@@ -8,8 +9,10 @@ import {
 } from "@/api/rbac-api";
 import { SectionCard } from "@/components/section-card";
 import { ListCard } from "@/components/list";
-import { ShareRecipients, toggleTarget } from "./ShareRecipients";
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { ShareRecipients } from "./ShareRecipients";
+import { toggleTarget } from "@/hosts/toggle-target";
+import { InlineView } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { Button, IconButton } from "@/components/button";
 import { Input } from "@/components/input";
 import {
@@ -325,6 +328,7 @@ export function HostShareModal({
               {t("hosts.sharing.permissionLevelLabel")}
             </span>
             <Select
+              aria-label={t("hosts.sharing.permissionLevelLabel")}
               value={permissionLevel}
               onChange={(e) =>
                 setPermissionLevel(e.target.value as SharePermissionLevel)
@@ -344,6 +348,7 @@ export function HostShareModal({
               {t("hosts.sharing.expiryLabel")}
             </span>
             <Select
+              aria-label={t("hosts.sharing.expiryLabel")}
               value={expiryPreset}
               onValueChange={(next) =>
                 setExpiryPreset(next as typeof expiryPreset)
@@ -365,7 +370,7 @@ export function HostShareModal({
             }
             onClick={handleShare}
           >
-            <ShareAndroidIcon className="size-icon mr-1" />
+            <ShareAndroidIcon className="size-icon me-1" />
             {selectedCount > 0
               ? t("hosts.sharing.shareWithCount", { count: selectedCount })
               : t("hosts.sharing.shareButton")}
@@ -378,6 +383,7 @@ export function HostShareModal({
 
         {expiryPreset === "custom" && (
           <Input
+            aria-label={t("hosts.sharing.customHoursPlaceholder")}
             type="number"
             autoFocus
             placeholder={t("hosts.sharing.customHoursPlaceholder")}
@@ -519,9 +525,9 @@ export function HostShareModal({
                               onClick={() => handleLevelChange(record, level)}
                             >
                               {record.permissionLevel === level ? (
-                                <CheckIcon className="size-3 mr-1" />
+                                <CheckIcon className="size-3 me-1" />
                               ) : (
-                                <span className="size-3 mr-1" />
+                                <span className="size-3 me-1" />
                               )}
                               {t(`hosts.sharing.levels.${level}.label`)}
                             </DropdownMenuItem>
@@ -563,7 +569,7 @@ export function HostShareModal({
                       </Button>
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-3 text-small text-fg-dim pl-4">
+                  <div className="flex flex-wrap items-center gap-3 text-small text-fg-dim ps-4">
                     <span>
                       {t("hosts.sharing.grantedBy")}:{" "}
                       <span className="text-fg">
@@ -579,7 +585,7 @@ export function HostShareModal({
                         </span>
                       ) : record.expiresAt ? (
                         <span className="text-fg">
-                          {new Date(record.expiresAt).toLocaleString()}
+                          {formatDateTime(record.expiresAt)}
                         </span>
                       ) : (
                         <span className="text-fg">

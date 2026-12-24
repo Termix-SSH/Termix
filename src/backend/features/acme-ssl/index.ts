@@ -1,8 +1,9 @@
 import { onSettingsValidate } from "../../plugins/settings.js";
 import type { FeatureContext } from "../types.js";
+import { askRenewalTime } from "./ari.js";
 import { issueCertificate } from "./issue.js";
 import { registerRoutes } from "./routes.js";
-import { createAcmeRunner, type AcmeRunner, type IssueFn } from "./runner.js";
+import { createAcmeRunner, type AcmeRunner, type Authority } from "./runner.js";
 import { checkSettings, readSettings, SETTING_KEYS } from "./settings.js";
 
 const CHECK_EVERY_MS = 60 * 60 * 1000;
@@ -11,10 +12,10 @@ export async function start(ctx: FeatureContext): Promise<void> {
   await startWith(ctx);
 }
 
-/** `issue` is swapped by tests. */
+/** `authority` is swapped by tests. */
 export async function startWith(
   ctx: FeatureContext,
-  issue?: IssueFn,
+  authority?: Authority,
 ): Promise<AcmeRunner> {
   if (await ctx.pluginWasOff.get()) {
     await ctx.settings.set("autoRenew", false);
@@ -25,8 +26,11 @@ export async function startWith(
   const runner = createAcmeRunner(
     ctx,
     kv,
-    issue ??
-      ((settings) => issueCertificate(settings, { kv, warn: ctx.log.warn })),
+    authority ?? {
+      issue: (settings, replaces) =>
+        issueCertificate(settings, { kv, warn: ctx.log.warn }, replaces),
+      renewalTime: askRenewalTime,
+    },
   );
   ctx.disposables.add(runner.dispose, "certificate renewal");
 

@@ -7,7 +7,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { getErrorMessage } from "../utils/error-message.js";
 import { authLogger } from "../logging/logger.js";
 import { hashPassword, needsRehash, verifyPassword } from "./passwords.js";
-import { loginRateLimiter } from "./login-rate-limiter.js";
+import { attemptName, loginRateLimiter } from "./login-rate-limiter.js";
 import { isTrustedProxyAuthEnabled } from "./trusted-proxy-auth.js";
 import { createCurrentUserRepository } from "../database/repositories/factory.js";
 import { getPasswordLoginStatus } from "./core-auth.js";
@@ -65,7 +65,10 @@ export async function verifyPasswordLogin(request: {
     throw new LoginMethodError("Invalid username or password", 400);
   }
 
-  const lockStatus = loginRateLimiter.isLocked(clientIp, username);
+  const startedAt = Date.now();
+  const user = await createCurrentUserRepository().findByUsername(username);
+  const triesName = attemptName(username, user?.username);
+  const lockStatus = loginRateLimiter.isLocked(clientIp, triesName);
   if (lockStatus.locked) {
     authLogger.warn("Login attempt blocked due to rate limiting", {
       operation: "user_login_blocked",
@@ -88,8 +91,6 @@ export async function verifyPasswordLogin(request: {
     );
   }
 
-  const startedAt = Date.now();
-  const user = await createCurrentUserRepository().findByUsername(username);
   const isMatch = await verifyPassword(password, user?.passwordHash);
   if (!isMatch) {
     // Written before the wait, so it does not show in the time taken.
@@ -104,7 +105,7 @@ export async function verifyPasswordLogin(request: {
   }
 
   if (!user) {
-    loginRateLimiter.recordFailedAttempt(clientIp, username);
+    loginRateLimiter.recordFailedAttempt(clientIp, triesName);
     authLogger.warn("Login failed: user not found", {
       operation: "user_login",
       username,
@@ -117,7 +118,7 @@ export async function verifyPasswordLogin(request: {
     user.isExternal &&
     (!user.passwordHash || user.passwordHash.trim() === "")
   ) {
-    loginRateLimiter.recordFailedAttempt(clientIp, username);
+    loginRateLimiter.recordFailedAttempt(clientIp, triesName);
     authLogger.warn("External-only user attempted password login", {
       operation: "user_login",
       username,
@@ -127,7 +128,7 @@ export async function verifyPasswordLogin(request: {
   }
 
   if (!isMatch) {
-    loginRateLimiter.recordFailedAttempt(clientIp, username);
+    loginRateLimiter.recordFailedAttempt(clientIp, triesName);
     authLogger.warn("Login failed: incorrect password", {
       operation: "user_login",
       username,
@@ -144,7 +145,7 @@ export async function verifyPasswordLogin(request: {
     userId: user.id,
     password,
     rememberMe: !!request.body.rememberMe,
-    rateLimitUsername: username,
+    rateLimitUsername: triesName,
   };
 }
 

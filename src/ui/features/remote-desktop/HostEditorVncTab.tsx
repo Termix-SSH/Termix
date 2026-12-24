@@ -2,14 +2,13 @@ import { useTranslation } from "@/app-api";
 import { SectionCard } from "@/components/section-card";
 import { Input } from "@/components/input";
 import { FormRow } from "@/components/form-row";
-import { GuacdProxyCard } from "./GuacdProxyCard";
 import {
   ConnectionCard,
   RemoteLoginCard,
   RemotePasswordField,
-  useGuacFields,
   type HostEditorTabProps,
 } from "./host-editor-shared";
+import { useGuacFields } from "@/features/remote-desktop/use-guac-fields";
 
 /**
  * VNC and Apple Remote Desktop share this tab: ARD is RFB with Apple's login,
@@ -23,7 +22,6 @@ export function HostEditorVncTab({
   form,
   setField,
   setGuacField,
-  hostId,
   credentials,
 }: HostEditorTabProps & { variant?: "vnc" | "ard" }) {
   const { t } = useTranslation();
@@ -47,7 +45,6 @@ export function HostEditorVncTab({
               />
             </FormRow>
           </ConnectionCard>
-          <GuacdProxyCard hostId={hostId} setGuacField={setGuacField} />
           <RemoteLoginCard credentials={credentials} {...fields}>
             <RemotePasswordField
               label={t(`hosts.guac.${variant}Password`)}

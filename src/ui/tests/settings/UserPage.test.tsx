@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -314,7 +315,7 @@ describe("UserPage", () => {
     await userEvent.click(
       screen.getByRole("tab", { name: "admin.manageTabSessions" }),
     );
-    const time = new Date(at).toLocaleString();
+    const time = formatDateTime(at);
     expect(await screen.findByText(`admin.sessionActive ${time}`)).toBeTruthy();
   });
 

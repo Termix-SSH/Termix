@@ -1,3 +1,4 @@
+import { formatDateTime, formatDate } from "@/lib/format";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -18,25 +19,10 @@ import {
 import { Muted, SettingRow } from "../parts";
 import { AutoCertificate } from "./AutoCertificate";
 import { apiErrorMessage } from "@/lib/error-message";
+import { certState } from "@/settings/server/cert-state";
+import { DAY_MS, type CertState } from "@/settings/server/cert-state";
 
-type CertState = "none" | "valid" | "expiring" | "expired";
-
-const DAY_MS = 86_400_000;
 const POLL_MS = 2000;
-
-export function certState(
-  status: TlsStatus | null,
-  now = Date.now(),
-): CertState {
-  const cert = status?.certificate;
-  if (!cert) return "none";
-  const end = new Date(cert.notAfter).getTime();
-  if (end <= now) return "expired";
-  // Short ones are fine for most of their life, like the server sees it.
-  const life = end - new Date(cert.notBefore).getTime();
-  if (end - now < Math.min(30 * DAY_MS, life / 3)) return "expiring";
-  return "valid";
-}
 
 const STATE_BADGE = {
   none: "neutral",
@@ -151,9 +137,15 @@ export function Tls() {
   }, [running, refresh]);
 
   const info = tls?.certificate ?? null;
-  const state = certState(tls);
-  const date = (value: string) => new Date(value).toLocaleDateString();
   const renewing = auto?.autoRenew ?? false;
+  const state = certState(tls, renewing);
+  // The hour matters when it only lives for days.
+  const short =
+    !!info &&
+    Date.parse(info.notAfter) - Date.parse(info.notBefore) < 10 * DAY_MS;
+  const date = (value: string) =>
+    short ? formatDateTime(value) : formatDate(value);
+  const due = !!auto?.renewsAt && Date.parse(auto.renewsAt) <= Date.now();
   // A plugin from the registry can renew it too.
   const renewer = renewing ? null : (tls?.renewal ?? null);
   const source: Source = !auto
@@ -177,11 +169,10 @@ export function Tls() {
             {t("admin.sslIssuer", { issuer: info.issuer })}
             {t("admin.sslCertExpiresAt", { date: date(info.notAfter) })}
             {info.selfSigned ? t("admin.sslSelfSigned") : null}
-            {auto?.renewsAt &&
-            !info.selfSigned &&
-            !auto.needsNewCheck &&
-            new Date(auto.renewsAt).getTime() > Date.now()
-              ? t("features.acme-ssl.renews", { date: date(auto.renewsAt) })
+            {auto?.renewsAt && !auto.needsNewCheck && !(due && auto.failure)
+              ? due
+                ? t("features.acme-ssl.renewsNow")
+                : t("features.acme-ssl.renews", { date: date(auto.renewsAt) })
               : null}
             {renewer
               ? t("admin.sslRenewedBy", { plugin: renewer.pluginName })

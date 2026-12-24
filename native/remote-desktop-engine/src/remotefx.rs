@@ -2,10 +2,11 @@
 //! of it, but FreeRDP's server sends them when there is no H.264.
 
 use ironrdp::graphics::image_processing::PixelFormat as Pixels;
+use ironrdp::pdu::codecs::rfx::{Block, CodecChannel};
 use ironrdp::pdu::geometry::{ExclusiveRectangle, InclusiveRectangle};
 use ironrdp::session::image::DecodedImage;
 use ironrdp::session::rfx::DecodingContext;
-use ironrdp_core::{encode_vec, Decode as _, ReadCursor};
+use ironrdp_core::{decode_cursor, encode_vec, Decode as _, ReadCursor};
 use ironrdp_egfx::pdu::{Codec1Type, GfxPdu, WireToSurface1Pdu};
 
 const REGION: u16 = 0xccc6;
@@ -26,7 +27,7 @@ impl RemoteFx {
             return Vec::new();
         }
         let (width, height) = (target.right.saturating_sub(target.left), target.bottom.saturating_sub(target.top));
-        if width == 0 || height == 0 {
+        if width == 0 || height == 0 || !quants_exist(&pdu.bitmap_data) {
             return Vec::new();
         }
         let mut image = DecodedImage::new(Pixels::BgrA32, width, height);
@@ -65,6 +66,24 @@ impl RemoteFx {
         }
         out
     }
+}
+
+/// IronRDP looks up the quantization a tile names without checking there is one.
+fn quants_exist(data: &[u8]) -> bool {
+    let mut blocks = ReadCursor::new(data);
+    while !blocks.is_empty() {
+        // IronRDP says what is wrong with a block it cannot read.
+        let Ok(block) = decode_cursor::<Block<'_>>(&mut blocks) else {
+            break;
+        };
+        if let Block::CodecChannel(CodecChannel::TileSet(set)) = block {
+            let missing = |index: u8| usize::from(index) >= set.quants.len();
+            if set.tiles.iter().any(|t| [t.y_quant_index, t.cb_quant_index, t.cr_quant_index].into_iter().any(missing)) {
+                return false;
+            }
+        }
+    }
+    true
 }
 
 /// X, y, width and height of the parts a picture updates, None for all of it.

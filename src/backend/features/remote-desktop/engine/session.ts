@@ -36,7 +36,7 @@ export interface EngineWorker {
 }
 
 interface SessionOptions {
-  /** guacd style connection id; random when not given. */
+  /** Guacamole connection id; random when not given. */
   id?: string;
   config: EngineConfig;
   worker: EngineWorker;
@@ -85,7 +85,7 @@ const VIEWER_ENDED = "The shared session has ended";
 
 /**
  * One built-in engine connection: the worker that speaks RDP, VNC or Telnet,
- * and every browser watching it. The id is what guacd would call the
+ * and every browser watching it. The id is what Guacamole calls the
  * connection id, which join tokens name.
  */
 export class EngineSession {
@@ -390,7 +390,7 @@ export class EngineSession {
     }
     for (const { opcode, args } of instructions) {
       if (opcode === "") {
-        // The tunnel's own ping, answered by the server like guacd's proxy does.
+        // The tunnel's own ping, answered by the server like Guacamole's proxy does.
         if (args[0] === "ping")
           this.sendTo(user, encode("", "ping", args[1] ?? ""));
         continue;

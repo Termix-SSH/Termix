@@ -45,7 +45,7 @@ const COLUMN = {
   net_tx: "netTxBytes",
 } as const;
 
-export const parseTime = (ts: string) => Date.parse(`${ts.replace(" ", "T")}Z`);
+const parseTime = (ts: string) => Date.parse(`${ts.replace(" ", "T")}Z`);
 
 /** One metric of a row. Network needs the row before it to be a rate. */
 function valueOf(
@@ -238,9 +238,8 @@ export function registerHistoryExportRoutes(
       ? (req.query.range as CompareRange)
       : "24h";
     try {
-      const allowed: number[] = [];
-      for (const id of ids) if (await canSee(id)) allowed.push(id);
-      res.json(await compareHosts(repository, allowed, metric, range));
+      const allowed = await ctx.hosts.withAccess(ids);
+      res.json(await compareHosts(repository, [...allowed], metric, range));
     } catch (error) {
       log.error("Failed to compare hosts", error);
       res.status(500).json({ error: "Failed to compare hosts" });
@@ -304,6 +303,8 @@ export function registerHistoryExportRoutes(
       const span = parseSpan(req.query);
       if (!span) return res.status(400).json({ error: "Invalid time range" });
       const host = await ctx.hosts.get(hostId);
+      const gone = new AbortController();
+      res.once("close", () => gone.abort());
       res.setHeader("Content-Type", "text/csv; charset=utf-8");
       res.setHeader(
         "Content-Disposition",
@@ -316,14 +317,13 @@ export function registerHistoryExportRoutes(
         span,
         String(req.query.zone ?? "UTC"),
       )) {
-        if (res.destroyed) return;
-        if (!res.write(chunk)) {
-          // Waits for a slow download, and gives up with a gone one.
-          await Promise.race([once(res, "drain"), once(res, "close")]);
-        }
+        if (gone.signal.aborted) return;
+        if (!res.write(chunk))
+          await once(res, "drain", { signal: gone.signal });
       }
       res.end();
     } catch (error) {
+      if (res.destroyed) return;
       log.error("Failed to export metrics history", error);
       if (res.headersSent) res.destroy();
       else res.status(500).json({ error: "Failed to export history" });

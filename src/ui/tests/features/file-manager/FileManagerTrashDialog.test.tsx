@@ -18,9 +18,12 @@ vi.mock("@/app-api", () => ({
   useTranslation: () => ({ t: m.t }),
 }));
 vi.mock("@/components/surface/surface-scope", () => ({
-  useConfirm: () => m.confirm,
   InlineView: ({ open, children }: { open: boolean; children: ReactNode }) =>
     open ? <div>{children}</div> : null,
+}));
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useConfirm: () => m.confirm,
 }));
 vi.mock("@/features/file-manager/api/ssh-file-operations-api", () => ({
   getSSHTrash: m.get,

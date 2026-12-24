@@ -122,7 +122,6 @@ export function createHomepageRepository(
         createdAt: now,
         updatedAt: now,
       });
-      await db.persist();
       return findItemBySyncId(syncId);
     },
 
@@ -138,7 +137,6 @@ export function createHomepageRepository(
         .update(tables.items)
         .set({ ...updates, updatedAt: new Date().toISOString() })
         .where(and(eq(tables.items.id, id), eq(tables.items.userId, userId)));
-      await db.persist();
       return findItemById(userId, id);
     },
 
@@ -152,7 +150,6 @@ export function createHomepageRepository(
       await drizzle
         .delete(tables.items)
         .where(and(eq(tables.items.id, id), eq(tables.items.userId, userId)));
-      await db.persist();
       return existing;
     },
 
@@ -192,7 +189,6 @@ export function createHomepageRepository(
           updatedAt: now,
         });
       }
-      await db.persist();
       const rows = await drizzle
         .select()
         .from(tables.layouts)
@@ -236,7 +232,6 @@ export function createHomepageRepository(
         createdAt: now,
         updatedAt: now,
       });
-      await db.persist();
       return findServiceLinkBySyncId(syncId);
     },
 
@@ -257,7 +252,6 @@ export function createHomepageRepository(
             eq(tables.serviceLinks.userId, userId),
           ),
         );
-      await db.persist();
       return findServiceLinkById(userId, id);
     },
 
@@ -276,7 +270,6 @@ export function createHomepageRepository(
             eq(tables.serviceLinks.userId, userId),
           ),
         );
-      await db.persist();
       return existing;
     },
   };

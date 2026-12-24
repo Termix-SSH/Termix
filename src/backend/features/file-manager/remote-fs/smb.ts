@@ -116,6 +116,10 @@ function smbFs(client: SmbClient, fixedShare: string): RemoteFs {
       const at = inside(path);
       await client.download(at.share, at.path, sink, start);
     },
+    readRange: async (path, start, length) => {
+      const at = inside(path);
+      return client.readRange(at.share, at.path, start, length);
+    },
     size: async (path) => {
       const at = inside(path);
       return (await client.stat(at.share, at.path)).size;

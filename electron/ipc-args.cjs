@@ -1,12 +1,71 @@
 // The argument check for every IPC channel that takes arguments. Each one
 // returns the list of arguments its handler gets.
 
+const { DELAYS } = require("./app-lock-store.cjs");
+const { appLockLook } = require("./app-lock-look.cjs");
 const { validators: v } = require("./ipc-guard.cjs");
 
 const UPDATE_MODES = new Set(["automatic", "prompt", "never"]);
 
+/** @param {unknown} value */
+const pin = (value) => v.string(value, { max: 64, name: "pin" });
+
+/** @param {any} choices */
+function lockChoices(choices) {
+  /** @type {Record<string, unknown>} */
+  const picked = {};
+  if (DELAYS.includes(choices?.delay)) picked.delay = choices.delay;
+  for (const key of ["onSleep", "biometrics"]) {
+    if (typeof choices?.[key] === "boolean") picked[key] = choices[key];
+  }
+  return picked;
+}
+
+const MAX_HOST_SHORTCUTS = 64;
+const SYSTEM_TEXTS = [
+  "lockedAlertTitle",
+  "lockedAlertBody",
+  "pinnedHosts",
+  "recentHosts",
+];
+
+/** @param {any} changes only the known switches of the right type */
+function systemChanges(changes) {
+  /** @type {Record<string, unknown>} */
+  const picked = {};
+  for (const key of [
+    "notifications",
+    "startAtLogin",
+    "startInTray",
+    "hostShortcuts",
+  ]) {
+    if (typeof changes?.[key] === "boolean") picked[key] = changes[key];
+  }
+  if (typeof changes?.quickTerminalKeys === "string") {
+    picked.quickTerminalKeys = changes.quickTerminalKeys.slice(0, 64);
+  }
+  return picked;
+}
+
+/** @param {any} texts */
+function systemTexts(texts) {
+  return Object.fromEntries(
+    SYSTEM_TEXTS.map((key) => [
+      key,
+      typeof texts?.[key] === "string" ? texts[key].slice(0, 200) : "",
+    ]),
+  );
+}
+
 /** @type {Record<string, (...args: any[]) => unknown[]>} */
 const IPC_ARGS = {
+  "app-lock:set-pin": (next, current) => [
+    pin(next),
+    current === undefined ? undefined : pin(current),
+  ],
+  "app-lock:turn-off": (current) => [pin(current)],
+  "app-lock:choose": (choices) => [lockChoices(choices)],
+  "app-lock:look": (look) => [appLockLook(look)],
   "embedded-view-open": (options) => [v.viewOpen(options)],
   "embedded-view-bounds": (id, bounds) => [v.viewId(id), v.bounds(bounds)],
   "embedded-view-visible": (id, visible) => [v.viewId(id), visible === true],
@@ -32,6 +91,11 @@ const IPC_ARGS = {
   ],
   "save-desktop-settings": (settings) => [v.plainObject(settings, "settings")],
   "set-tray-notice-text": (text) => [v.trayNotice(text)],
+  "system-features:set": (changes) => [systemChanges(changes)],
+  "system-features:hosts": (hosts) => [
+    Array.isArray(hosts) ? hosts.slice(0, MAX_HOST_SHORTCUTS) : [],
+  ],
+  "system-features:texts": (texts) => [systemTexts(texts)],
   "desktop-update-set-mode": (mode) => {
     if (!UPDATE_MODES.has(mode)) throw new Error("Unknown update mode");
     return [mode];
@@ -39,6 +103,10 @@ const IPC_ARGS = {
   "get-setting": (key) => [v.settingKey(key)],
   "set-setting": (key, value) => [v.settingKey(key), v.settingValue(value)],
   "clipboard-write-text": (text) => [v.clipboardText(text)],
+  "clipboard-write-secret": (text, seconds) => [
+    v.clipboardText(text),
+    Number.isInteger(seconds) && seconds > 0 ? seconds : 0,
+  ],
   "download-url": (url) => [v.string(url, { min: 1, max: 4096, name: "url" })],
   "show-save-dialog": (options) => [v.dialogOptions(options)],
   "show-open-dialog": (options) => [v.dialogOptions(options)],

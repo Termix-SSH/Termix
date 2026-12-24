@@ -81,7 +81,7 @@ vi.mock("@/api/system-status-api", () => ({
   getVersionInfo: vi.fn(async () => ({ version: "27.1.0" })),
 }));
 
-import { drainQueuedWidgets } from "@/features/homepage/widgets/WidgetRegistry";
+import { registeredWidgets } from "@/features/homepage/widgets/all";
 import { WidgetEditDialog } from "@/features/homepage/dialogs/WidgetEditDialog";
 import { setHomepageApi } from "@/features/homepage/api";
 import type { WidgetTypeDefinition } from "@/features/homepage/types";
@@ -89,8 +89,7 @@ import type { WidgetTypeDefinition } from "@/features/homepage/types";
 let defs: WidgetTypeDefinition[] = [];
 
 beforeAll(async () => {
-  await import("@/features/homepage/index");
-  defs = drainQueuedWidgets();
+  defs = [...registeredWidgets()];
   setHomepageApi(api as never);
 });
 

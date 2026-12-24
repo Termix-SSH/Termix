@@ -1,6 +1,7 @@
 import { WebSocket, type RawData } from "ws";
 import { getErrorMessage } from "../../utils/error-message.js";
 import { parseWsMessage } from "../shared/socket-messages.js";
+import { noteAgentPrompts } from "./agent-prompts.js";
 import { measureSshDelay } from "./ssh-delay.js";
 import { connectionDetailsFor } from "../../hosts/connect/connection-details.js";
 import {
@@ -65,10 +66,12 @@ export async function onSocketMessage(c: TerminalConnection, msg: RawData) {
   try {
     switch (type) {
       case "connectToHost":
+        noteAgentPrompts(c.ws, data);
         onConnectToHost(c, data);
         break;
 
       case "attachSession":
+        noteAgentPrompts(c.ws, data);
         onAttachSession(c, data);
         break;
 
@@ -105,6 +108,12 @@ export async function onSocketMessage(c: TerminalConnection, msg: RawData) {
             (data as { on?: unknown } | null)?.on === true,
           );
         }
+        break;
+
+      case "agent_sign_answer":
+        c.sessionManager
+          .getSession(c.currentSessionId)
+          ?.agentPrompts?.answer(c.ws, data);
         break;
 
       case "ping":

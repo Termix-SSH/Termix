@@ -25,7 +25,7 @@ function fromArt(art: string[], hotspotX = 0, hotspotY = 0): CursorImage {
   return { width, height, hotspotX, hotspotY, rgba };
 }
 
-/** The arrow guacd shows when the server asks for its default pointer. */
+/** The arrow Guacamole shows when the server asks for its default pointer. */
 export const ARROW = fromArt([
   "#",
   "##",

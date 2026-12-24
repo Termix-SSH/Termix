@@ -12,9 +12,7 @@ describe("SshCredentialUsageRepository", () => {
     }
   });
 
-  async function createRepository(
-    onWrite?: () => void | Promise<void>,
-  ): Promise<SshCredentialUsageRepository> {
+  async function createRepository(): Promise<SshCredentialUsageRepository> {
     adapter = new TestSqliteDatabase();
     const context = await adapter.connect();
     await adapter.exec(`
@@ -26,7 +24,7 @@ describe("SshCredentialUsageRepository", () => {
       VALUES (1, 'user-1', 'one', '10.0.0.1', 22, 'root', 'password'), (2, 'user-1', 'two', '10.0.0.1', 22, 'root', 'password'), (3, 'user-2', 'other', '10.0.0.1', 22, 'root', 'password');
     `);
 
-    return new SshCredentialUsageRepository(context, onWrite);
+    return new SshCredentialUsageRepository(context);
   }
 
   it("creates usage records", async () => {
@@ -54,24 +52,18 @@ describe("SshCredentialUsageRepository", () => {
   });
 
   it("deletes usage records by user, host, and host list", async () => {
-    let writeCount = 0;
-    const repo = await createRepository(() => {
-      writeCount += 1;
-    });
+    const repo = await createRepository();
 
     await repo.create(1, 1, "user-1");
     await repo.create(1, 2, "user-1");
     await repo.create(2, 3, "user-2");
-    expect(writeCount).toBe(3);
 
     expect(await repo.deleteByHostId(1)).toBe(1);
     expect(await repo.deleteByHostId(1)).toBe(0);
     expect(await repo.deleteByHostIds([])).toBe(0);
     expect(await repo.deleteByHostIds([2])).toBe(1);
-    expect(writeCount).toBe(5);
 
     expect(await repo.deleteByUserId("user-2")).toBe(1);
     expect(await repo.deleteByUserId("user-2")).toBe(0);
-    expect(writeCount).toBe(6);
   });
 });

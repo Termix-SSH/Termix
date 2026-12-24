@@ -29,12 +29,26 @@ function localPath(payload) {
   return path.normalize(value);
 }
 
+// These put something on the screen, so they wait for nobody while locked.
+const SHOWS_SOMETHING = new Set([
+  "open-isolated-window",
+  "shell-show-item",
+  "shell-open-path",
+  "shell-open-editor",
+  "open-remote-desktop",
+]);
+
 /**
  * @param {{
  *   electron: Pick<import("./types").ElectronModule, "session" | "shell">,
  *   isolatedWindows: Pick<import("./types").IsolatedWindows, "open">,
  *   embeddedViews: Pick<import("./types").EmbeddedViews, "addGrant">,
  *   settingsFile: Pick<import("./types").SettingsFile, "externalEditor">,
+ *   isLocked: () => boolean,
+ *   notify?: {
+ *     show: (payload: unknown) => boolean,
+ *     clear: (origin: "local" | "linked" | null) => void,
+ *   },
  *   log: import("./types").Log,
  * }} deps
  */
@@ -43,6 +57,8 @@ function createBackendRequests({
   isolatedWindows,
   embeddedViews,
   settingsFile,
+  isLocked,
+  notify,
   log,
 }) {
   /** @type {Record<string, (payload: any) => unknown>} */
@@ -76,6 +92,16 @@ function createBackendRequests({
       }),
     // Windows Remote Desktop for an address, started without a .rdp file.
     "open-remote-desktop": (payload) => openRemoteDesktop(payload),
+    // An alert the backend wants the system to show. While locked it says
+    // only that there is one.
+    "system-notification": (payload) => ({
+      shown: notify?.show(payload) === true,
+    }),
+    // Read somewhere else, so it needs nobody here.
+    "system-notification-clear": (payload) => {
+      notify?.clear(payload?.origin === "linked" ? "linked" : "local");
+      return { success: true };
+    },
     "sync-proxy-config": (payload) => {
       if (payload !== null && typeof payload !== "object") {
         throw new Error("Bad link config");
@@ -114,6 +140,10 @@ function createBackendRequests({
         ok: false,
         error: `Unknown backend request channel: ${channel}`,
       });
+      return;
+    }
+    if (isLocked() && SHOWS_SOMETHING.has(channel)) {
+      reply({ ok: false, error: "Termix is locked" });
       return;
     }
     try {

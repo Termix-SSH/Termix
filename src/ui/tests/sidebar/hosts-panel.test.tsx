@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react";
 import type { Host, HostFolder } from "@/types/ui-types";
 
-vi.mock("@/lib/ServerStatusContext", async (importOriginal) => ({
+vi.mock("@/lib/server-status", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useHostStatus: () => "online",
   useServerStatus: () => ({
@@ -29,14 +29,11 @@ const shell = vi.hoisted(() => ({
   callbacks: { openHostEditor: vi.fn() },
   isMobile: false,
 }));
-vi.mock(
-  "@/shell/controller/ShellControllerProvider",
-  async (importOriginal) => ({
-    ...(await importOriginal<object>()),
-    useShellController: () => shell,
-    useOptionalShellController: () => shell,
-  }),
-);
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useShellController: () => shell,
+  useOptionalShellController: () => shell,
+}));
 const smart = vi.hoisted(() => ({
   folders: [] as unknown[],
   remove: vi.fn(async () => {}),
@@ -48,7 +45,7 @@ vi.mock("@/api/smart-folders-api", () => ({
   saveSmartFolder: vi.fn(async () => ({})),
   recordHostOsOnServer: vi.fn(async () => {}),
 }));
-vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useConfirm: () => async () => true,
 }));

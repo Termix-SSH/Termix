@@ -7,6 +7,7 @@ import { posix } from "node:path";
 import { jobs } from "../../jobs/jobs.js";
 import type { JobHandle, JobText } from "../../jobs/types.js";
 import { forgetConfirmed } from "./transfer-confirmed.js";
+import { speedLimits } from "./speed-limit.js";
 
 interface TransferJobInput {
   transferId: string;
@@ -80,6 +81,8 @@ function open(input: TransferJobInput): Tracked {
     (id, index, all): id is number =>
       typeof id === "number" && all.indexOf(id) === index,
   );
+  // Started again: the job shows the default, so it must run at it.
+  speedLimits.set(input.userId, input.transferId, null);
   const handle = jobs.start({
     id: input.transferId,
     ownerId: input.userId,
@@ -97,6 +100,8 @@ function open(input: TransferJobInput): Tracked {
           },
     persist: true,
     setPaused: input.setPaused,
+    setSpeedLimit: (limit) =>
+      speedLimits.set(input.userId, input.transferId, limit),
     stop: input.stop,
     retry: input.retry,
     cleanup: input.cleanup,
@@ -112,9 +117,11 @@ function open(input: TransferJobInput): Tracked {
   return entry;
 }
 
+/** While bytes go through Termix they can be paused and slowed down. */
 export function setTransferPausable(id: string, canPause: boolean) {
-  tracked.get(id)?.handle.update({ canPause });
+  tracked.get(id)?.handle.update({ canPause, canLimitSpeed: canPause });
 }
+
 export function startTransferJob(input: TransferJobInput): void {
   open(input);
 }

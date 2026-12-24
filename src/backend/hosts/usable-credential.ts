@@ -4,6 +4,8 @@ import {
   createCurrentHostResolutionRepository,
   createCurrentRoleRepository,
 } from "../database/repositories/factory.js";
+import { databaseLogger } from "../logging/logger.js";
+import { getErrorMessage } from "../utils/error-message.js";
 import type { HostResolutionCredentialRecord } from "../database/repositories/host-resolution-repository.js";
 import {
   SharedCredentialSecretsManager,
@@ -47,6 +49,52 @@ export async function findUsableCredential(
   return data
     ? snapshotAsCredentialRecord(credentialId, row.userId, data)
     : null;
+}
+
+/**
+ * findUsableCredential for a list. One that can't be used or read is left
+ * out.
+ */
+export async function findUsableCredentials(
+  credentialIds: number[],
+  userId: string,
+): Promise<Map<number, HostResolutionCredentialRecord>> {
+  const found =
+    await createCurrentHostResolutionRepository().listCredentialsByIdsForUser(
+      credentialIds,
+      userId,
+    );
+  const missing = new Set(credentialIds.filter((id) => !found.has(id)));
+  if (missing.size === 0) return found;
+
+  const roleIds = await createCurrentRoleRepository().listUserRoleIds(userId);
+  const grants = (
+    await createCurrentCredentialAccessRepository().listSharedWithUser(
+      userId,
+      roleIds,
+    )
+  ).filter((grant) => missing.has(grant.credentialId));
+  if (grants.length === 0) return found;
+
+  const manager = SharedCredentialSecretsManager.getInstance();
+  const copies = await manager.listSecretsForUser(userId);
+  for (const { credentialId, ownerId } of grants) {
+    const data = copies.get(credentialId);
+    // Without a copy that can be read, the single lookup makes one.
+    const usable = data
+      ? snapshotAsCredentialRecord(credentialId, ownerId, data)
+      : await findUsableCredential(credentialId, userId).catch((error) => {
+          databaseLogger.warn("Could not read a shared credential", {
+            operation: "shared_credential_read",
+            credentialId,
+            userId,
+            error: getErrorMessage(error),
+          });
+          return null;
+        });
+    if (usable) found.set(credentialId, usable);
+  }
+  return found;
 }
 
 /**

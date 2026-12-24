@@ -85,6 +85,18 @@
       "permission": "credentials.view",
       "note": "Reads a key the caller sends; touches no stored data"
     },
+    "POST /credentials/generate-key-pair": {
+      "access": "user",
+      "permission": "credentials.create",
+      "body": {
+        "keyType": "ssh-ed25519"
+      }
+    },
+    "POST /credentials/generate-public-key": {
+      "access": "user",
+      "permission": "credentials.view",
+      "note": "Reads a key the caller sends; touches no stored data"
+    },
     "POST /credentials/:id/deploy": {
       "access": "user",
       "permission": "credentials.view",
@@ -116,6 +128,79 @@
         "min": "use"
       },
       "note": "Also needs hosts.view, and hostId must be the caller's own host",
+      "destructive": true
+    },
+    "GET /credentials/changes": {
+      "access": "user",
+      "permission": ["credentials.edit", "hosts.edit"],
+      "note": "Only the caller's own changes, never a secret"
+    },
+    "GET /credentials/changes/:changeId": {
+      "access": "user",
+      "permission": ["credentials.edit", "hosts.edit"],
+      "resource": { "kind": "credential-change" },
+      "params": { "changeId": "=no-such-change" },
+      "allowed": "any",
+      "note": "Someone else's change is a 404"
+    },
+    "POST /credentials/changes/:changeId/continue": {
+      "access": "user",
+      "permission": ["credentials.edit", "hosts.edit"],
+      "resource": { "kind": "credential-change" },
+      "params": { "changeId": "=no-such-change" },
+      "allowed": "any",
+      "note": "Someone else's change is a 404. Needs a fresh check"
+    },
+    "POST /credentials/changes/:changeId/stop": {
+      "access": "user",
+      "permission": ["credentials.edit", "hosts.edit"],
+      "resource": { "kind": "credential-change" },
+      "params": { "changeId": "=no-such-change" },
+      "allowed": "any",
+      "note": "Someone else's change is a 404"
+    },
+    "POST /credentials/changes/:changeId/finish": {
+      "access": "user",
+      "permission": ["credentials.edit", "hosts.edit"],
+      "resource": { "kind": "credential-change" },
+      "params": { "changeId": "=no-such-change" },
+      "allowed": "any",
+      "note": "Someone else's change is a 404"
+    },
+    "GET /credentials/:id/change": {
+      "access": "user",
+      "permission": ["credentials.edit", "hosts.edit"],
+      "resource": {
+        "kind": "own-credential",
+        "fixture": "credential",
+        "min": "manage"
+      },
+      "note": "Only the owner, whatever the share level"
+    },
+    "POST /credentials/:id/change": {
+      "access": "user",
+      "permission": ["credentials.edit", "hosts.edit"],
+      "resource": {
+        "kind": "own-credential",
+        "fixture": "credential",
+        "min": "manage"
+      },
+      "note": "Only the owner, only on their own hosts, and with a fresh check",
+      "body": { "kind": "password", "password": "authz-New-1", "hostIds": [] },
+      "allowed": "any",
+      "destructive": true
+    },
+    "POST /credentials/:id/change/look/:hostId": {
+      "access": "user",
+      "permission": ["credentials.edit", "hosts.edit"],
+      "resource": {
+        "kind": "own-credential",
+        "fixture": "credential",
+        "min": "manage"
+      },
+      "note": "hostId must be the caller's own host that uses this credential",
+      "body": { "kind": "key" },
+      "allowed": "any",
       "destructive": true
     },
     "GET /credentials/folders": {
@@ -166,16 +251,16 @@
     "POST /database/import": {
       "access": "user"
     },
-    "GET /database/migration/history": {
-      "access": "admin"
-    },
-    "GET /database/migration/status": {
-      "access": "admin"
-    },
     "GET /server-backup": {
       "access": "admin"
     },
     "POST /server-backup": {
+      "access": "admin"
+    },
+    "PUT /server-backup/schedule": {
+      "access": "admin"
+    },
+    "POST /server-backup/run": {
       "access": "admin"
     },
     "POST /server-backup/:name/download": {
@@ -200,9 +285,8 @@
     "PUT /server-backup/restore/upload/:id": {
       "access": "public"
     },
-    "POST /database/restore": {
-      "access": "admin",
-      "destructive": true
+    "GET /database/disk-space": {
+      "access": "admin"
     },
     "GET /diagnostics/logs": {
       "access": "admin"
@@ -230,6 +314,10 @@
     },
     "GET /encryption/status": {
       "access": "admin"
+    },
+    "GET /metrics": {
+      "access": "public",
+      "note": "Off unless METRICS_TOKEN or METRICS_ALLOWED_ADDRESSES is set. The run turns it on for loopback; the token is tested in metrics.test.ts."
     },
     "GET /health": {
       "access": "public"
@@ -538,6 +626,37 @@
     "GET /host/policy": {
       "access": "user"
     },
+    "GET /host/scan": {
+      "access": "admin",
+      "note": "network.scan and hosts.view. Only admins have network.scan until a role is given it"
+    },
+    "POST /host/scan": {
+      "access": "admin",
+      "note": "network.scan. Loopback is refused for everyone",
+      "body": {
+        "range": "127.0.0.1"
+      }
+    },
+    "POST /host/scan/add": {
+      "access": "admin",
+      "note": "network.scan and hosts.create. Only adds from the caller's own last scan",
+      "body": {
+        "addresses": []
+      }
+    },
+    "GET /host/scan/settings": {
+      "access": "admin"
+    },
+    "PUT /host/scan/settings": {
+      "access": "admin",
+      "body": {
+        "allowPublic": false
+      }
+    },
+    "POST /host/scan/stop": {
+      "access": "admin",
+      "note": "Only the caller's own scan"
+    },
     "GET /host/sources": {
       "access": "user",
       "permission": "hosts.view"
@@ -699,6 +818,11 @@
       "note": "Jobs live in memory and only the owner's ids match; any other id answers 404"
     },
     "POST /jobs/:id/pause": {
+      "access": "user",
+      "allowed": "any",
+      "note": "Jobs live in memory and only the owner's ids match; any other id answers 404"
+    },
+    "POST /jobs/:id/speed": {
       "access": "user",
       "allowed": "any",
       "note": "Jobs live in memory and only the owner's ids match; any other id answers 404"
@@ -1503,9 +1627,6 @@
     "GET /users/:method/authorize": {
       "access": "public"
     },
-    "POST /users/:method/login": {
-      "access": "public"
-    },
     "POST /users/admin-create": {
       "access": "user",
       "permission": "admin.users.manage"
@@ -1788,6 +1909,12 @@
         "User-Agent": "Termix-Desktop/1.0"
       }
     },
+    "GET /users/backup-private-endpoints": {
+      "access": "admin"
+    },
+    "PATCH /users/backup-private-endpoints": {
+      "access": "admin"
+    },
     "GET /users/notification-private-endpoints": {
       "access": "admin"
     },
@@ -1874,9 +2001,6 @@
     "GET /users/setup-required": {
       "access": "public"
     },
-    "GET /users/sso-providers": {
-      "access": "public"
-    },
     "GET /users/tls-certificate": {
       "access": "admin"
     },
@@ -1959,8 +2083,26 @@
     "GET /plugin-api/ssh-terminal/client-settings": {
       "access": "user"
     },
+    "GET /plugin-api/ssh-terminal/command-history": {
+      "access": "user",
+      "filtered": true,
+      "note": "History is per user, so this reaches only the caller own rows"
+    },
     "POST /plugin-api/ssh-terminal/command-history": {
       "access": "user"
+    },
+    "POST /plugin-api/ssh-terminal/command-history/delete-matching": {
+      "access": "user",
+      "destructive": true
+    },
+    "GET /plugin-api/ssh-terminal/command-history/secrets": {
+      "access": "user",
+      "filtered": true,
+      "note": "History is per user, so this reaches only the caller own rows"
+    },
+    "POST /plugin-api/ssh-terminal/command-history/secrets": {
+      "access": "user",
+      "destructive": true
     },
     "DELETE /plugin-api/ssh-terminal/command-history/:hostId": {
       "access": "user",
@@ -2065,7 +2207,47 @@
       "access": "user",
       "permission": "file-manager.use"
     },
+    "POST /plugin-api/file-manager/uploads/start": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; only finds the caller's own uploads"
+    },
+    "PUT /plugin-api/file-manager/uploads/:id/chunk": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session, and only the caller's own upload on that host; any other id answers 404"
+    },
+    "POST /plugin-api/file-manager/uploads/:id/finish": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session, and only the caller's own upload on that host; any other id answers 404"
+    },
+    "GET /plugin-api/file-manager/uploads": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; lists only the caller's uploads"
+    },
+    "DELETE /plugin-api/file-manager/uploads/:id": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session, and only the caller's own upload on that host; any other id answers 404"
+    },
+    "POST /plugin-api/file-manager/speed": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Only changes the caller's own transfers"
+    },
     "POST /plugin-api/file-manager/search": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/listTree": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/hashFiles": {
       "access": "user",
       "permission": "file-manager.use",
       "note": "Own session; a shared host needs view"
@@ -2122,7 +2304,17 @@
       "permission": "file-manager.use",
       "note": "Own session; a shared host needs view"
     },
+    "POST /plugin-api/file-manager/container/search": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
     "POST /plugin-api/file-manager/ftp/follow": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session; a shared host needs view"
+    },
+    "POST /plugin-api/file-manager/container/follow": {
       "access": "user",
       "permission": "file-manager.use",
       "note": "Own session; a shared host needs view"
@@ -2258,7 +2450,16 @@
       "access": "user",
       "permission": "file-manager.use"
     },
+    "POST /plugin-api/file-manager/container/connect": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Also needs docker.use and the caller's own Docker session; writes need host edit"
+    },
     "POST /plugin-api/file-manager/ftp/createFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/container/createFile": {
       "access": "user",
       "permission": "file-manager.use"
     },
@@ -2266,7 +2467,16 @@
       "access": "user",
       "permission": "file-manager.use"
     },
+    "POST /plugin-api/file-manager/container/createFolder": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
     "DELETE /plugin-api/file-manager/ftp/deleteItem": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "DELETE /plugin-api/file-manager/container/deleteItem": {
       "access": "user",
       "permission": "file-manager.use",
       "destructive": true
@@ -2276,7 +2486,17 @@
       "permission": "file-manager.use",
       "destructive": true
     },
+    "POST /plugin-api/file-manager/container/deleteItems": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
     "POST /plugin-api/file-manager/ftp/deleteItems/cancel": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
+    "POST /plugin-api/file-manager/container/deleteItems/cancel": {
       "access": "user",
       "permission": "file-manager.use",
       "destructive": true
@@ -2286,7 +2506,16 @@
       "permission": "file-manager.use",
       "destructive": true
     },
+    "POST /plugin-api/file-manager/container/disconnect": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "destructive": true
+    },
     "POST /plugin-api/file-manager/ftp/downloadFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/container/downloadFile": {
       "access": "user",
       "permission": "file-manager.use"
     },
@@ -2294,7 +2523,15 @@
       "access": "user",
       "permission": "file-manager.use"
     },
+    "POST /plugin-api/file-manager/container/downloadFileStream": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
     "GET /plugin-api/file-manager/ftp/downloadFileStream": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/container/downloadFileStream": {
       "access": "user",
       "permission": "file-manager.use"
     },
@@ -2304,7 +2541,17 @@
       "allowed": "any",
       "note": "Needs a live FTP or transfer session"
     },
+    "GET /plugin-api/file-manager/container/identifySymlink": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "allowed": "any",
+      "note": "Needs a live FTP or transfer session"
+    },
     "POST /plugin-api/file-manager/ftp/keepalive": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/container/keepalive": {
       "access": "user",
       "permission": "file-manager.use"
     },
@@ -2312,11 +2559,43 @@
       "access": "user",
       "permission": "file-manager.use"
     },
+    "GET /plugin-api/file-manager/container/listFiles": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
     "PUT /plugin-api/file-manager/ftp/moveItem": {
       "access": "user",
       "permission": "file-manager.use"
     },
+    "PUT /plugin-api/file-manager/container/moveItem": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/ftp/readRange": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "GET /plugin-api/file-manager/container/readRange": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "POST /plugin-api/file-manager/ftp/findBytes": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "POST /plugin-api/file-manager/container/findBytes": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
     "GET /plugin-api/file-manager/ftp/readFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/container/readFile": {
       "access": "user",
       "permission": "file-manager.use"
     },
@@ -2324,7 +2603,15 @@
       "access": "user",
       "permission": "file-manager.use"
     },
+    "PUT /plugin-api/file-manager/container/renameItem": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
     "GET /plugin-api/file-manager/ftp/resolvePath": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/container/resolvePath": {
       "access": "user",
       "permission": "file-manager.use"
     },
@@ -2332,11 +2619,23 @@
       "access": "user",
       "permission": "file-manager.use"
     },
+    "GET /plugin-api/file-manager/container/status": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
     "POST /plugin-api/file-manager/ftp/uploadFileStream": {
       "access": "user",
       "permission": "file-manager.use"
     },
+    "POST /plugin-api/file-manager/container/uploadFileStream": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
     "POST /plugin-api/file-manager/ftp/writeFile": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/container/writeFile": {
       "access": "user",
       "permission": "file-manager.use"
     },
@@ -2411,6 +2710,14 @@
       "access": "user",
       "permission": "file-manager.use"
     },
+    "POST /plugin-api/file-manager/local/tree": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
+    "POST /plugin-api/file-manager/local/hashes": {
+      "access": "user",
+      "permission": "file-manager.use"
+    },
     "POST /plugin-api/file-manager/local/upload": {
       "access": "user",
       "permission": "file-manager.use",
@@ -2440,6 +2747,16 @@
     "POST /plugin-api/file-manager/pinned": {
       "access": "user",
       "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/readRange": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "POST /plugin-api/file-manager/findBytes": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
     },
     "GET /plugin-api/file-manager/readFile": {
       "access": "user",
@@ -2654,6 +2971,16 @@
       "access": "user",
       "permission": "file-manager.use"
     },
+    "GET /plugin-api/file-manager/webdav/readRange": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "POST /plugin-api/file-manager/webdav/findBytes": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
     "GET /plugin-api/file-manager/webdav/readFile": {
       "access": "user",
       "permission": "file-manager.use"
@@ -2739,6 +3066,16 @@
     "PUT /plugin-api/file-manager/smb/moveItem": {
       "access": "user",
       "permission": "file-manager.use"
+    },
+    "GET /plugin-api/file-manager/smb/readRange": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
+    },
+    "POST /plugin-api/file-manager/smb/findBytes": {
+      "access": "user",
+      "permission": "file-manager.use",
+      "note": "Own session"
     },
     "GET /plugin-api/file-manager/smb/readFile": {
       "access": "user",
@@ -2964,14 +3301,6 @@
         "min": "view"
       }
     },
-    "PUT /plugin-api/remote-desktop/guacd-host/:hostId": {
-      "access": "user",
-      "permission": "remote-desktop.sessions",
-      "resource": {
-        "kind": "host",
-        "min": "connect"
-      }
-    },
     "GET /plugin-api/remote-desktop/live-sessions": {
       "access": "user",
       "filtered": true,
@@ -3102,6 +3431,65 @@
         "anon": "any"
       }
     },
+    "GET /plugin-api/docker/image-defaults/:sessionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "POST /plugin-api/docker/create/:sessionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "PUT /plugin-api/docker/containers/:sessionId/:containerId/restart-policy": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "GET /plugin-api/docker/registries/:sessionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "POST /plugin-api/docker/registries/:sessionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "DELETE /plugin-api/docker/registries/:sessionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "destructive": true,
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "GET /plugin-api/docker/disk/:sessionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "POST /plugin-api/docker/disk/:sessionId/prune": {
+      "access": "user",
+      "permission": "docker.use",
+      "destructive": true,
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "GET /plugin-api/docker/rollbacks/:sessionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "POST /plugin-api/docker/rollbacks/:sessionId/:containerName/restore": {
+      "access": "user",
+      "permission": "docker.use",
+      "destructive": true,
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
+    "DELETE /plugin-api/docker/rollbacks/:sessionId/:containerName": {
+      "access": "user",
+      "permission": "docker.use",
+      "destructive": true,
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data"
+    },
     "GET /plugin-api/docker/containers/:sessionId": {
       "access": "user",
       "permission": "docker.use",
@@ -3198,6 +3586,60 @@
       "allowed": "any"
     },
     "PUT /plugin-api/docker/stacks/:sessionId/:stackName/env": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data",
+      "allowed": "any"
+    },
+    "POST /plugin-api/docker/stacks/:sessionId/git": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; writes need host edit",
+      "allowed": "any"
+    },
+    "POST /plugin-api/docker/stacks/:sessionId/git-check": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data",
+      "allowed": "any"
+    },
+    "GET /plugin-api/docker/stacks/:sessionId/:stackName/git": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data",
+      "allowed": "any"
+    },
+    "PATCH /plugin-api/docker/stacks/:sessionId/:stackName/git": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; writes need host edit",
+      "allowed": "any"
+    },
+    "POST /plugin-api/docker/stacks/:sessionId/:stackName/git/check": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; writes need host edit",
+      "allowed": "any"
+    },
+    "POST /plugin-api/docker/stacks/:sessionId/:stackName/git/pull": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; writes need host edit",
+      "allowed": "any"
+    },
+    "GET /plugin-api/docker/stacks/:sessionId/:stackName/history": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data",
+      "allowed": "any"
+    },
+    "GET /plugin-api/docker/stacks/:sessionId/:stackName/history/:versionId": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data",
+      "allowed": "any"
+    },
+    "POST /plugin-api/docker/stacks/:sessionId/:stackName/history/:versionId/restore": {
       "access": "user",
       "permission": "docker.use",
       "note": "Keyed by a live session looked up with the caller; none exists in the test data",
@@ -3353,6 +3795,110 @@
       "body": {
         "targetType": "user",
         "targetUserId": "{{user:other}}"
+      }
+    },
+    "GET /plugin-api/snippets/schedules": {
+      "access": "user",
+      "permission": "snippets.view",
+      "note": "Lists only the caller's own schedules"
+    },
+    "POST /plugin-api/snippets/schedules": {
+      "access": "user",
+      "permission": "snippets.view",
+      "destructive": true,
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.item",
+        "key": "snippetId"
+      },
+      "body": {
+        "snippetId": "{{snippets.item}}",
+        "target": {
+          "type": "hosts",
+          "hostIds": ["{{host}}"]
+        },
+        "repeat": {
+          "kind": "daily",
+          "hour": 3,
+          "minute": 0
+        },
+        "zone": "America/Chicago",
+        "enabled": false
+      },
+      "note": "Checks edit access on every host named"
+    },
+    "PUT /plugin-api/snippets/schedules/:id": {
+      "access": "user",
+      "permission": "snippets.view",
+      "destructive": true,
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.schedule"
+      },
+      "params": {
+        "id": "snippets.schedule"
+      },
+      "body": {
+        "snippetId": "{{snippets.item}}",
+        "target": {
+          "type": "hosts",
+          "hostIds": ["{{host}}"]
+        },
+        "repeat": {
+          "kind": "daily",
+          "hour": 3,
+          "minute": 0
+        },
+        "zone": "America/Chicago",
+        "enabled": false
+      }
+    },
+    "POST /plugin-api/snippets/schedules/:id/use-latest": {
+      "access": "user",
+      "permission": "snippets.view",
+      "destructive": true,
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.schedule"
+      },
+      "params": {
+        "id": "snippets.schedule"
+      }
+    },
+    "DELETE /plugin-api/snippets/schedules/:id": {
+      "access": "user",
+      "permission": "snippets.view",
+      "destructive": true,
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.schedule"
+      },
+      "params": {
+        "id": "snippets.schedule"
+      }
+    },
+    "GET /plugin-api/snippets/:id/versions": {
+      "access": "user",
+      "permission": "snippets.view",
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.item"
+      },
+      "params": {
+        "id": "snippets.item"
+      }
+    },
+    "POST /plugin-api/snippets/:id/versions/:versionId/restore": {
+      "access": "user",
+      "permission": "snippets.edit",
+      "destructive": true,
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.item"
+      },
+      "params": {
+        "id": "snippets.item",
+        "versionId": "snippets.version"
       }
     },
     "POST /plugin-api/snippets/bulk-import": {
@@ -3569,6 +4115,12 @@
       "unlisted": "Not served on a server (desktop app only)",
       "skip": "desktop only"
     },
+    "POST /plugin-api/tunnels/c2s-local/web-target": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "unlisted": "Not served on a server (desktop app only)",
+      "skip": "desktop only"
+    },
     "POST /plugin-api/tunnels/cancel": {
       "access": "user",
       "permission": "tunnels.use",
@@ -3712,6 +4264,18 @@
       "refuseReply": "Access denied",
       "note": "Permission and host access are checked on the first message"
     },
+    "POST /plugin-api/tunnels/web-target": {
+      "access": "user",
+      "permission": "tunnels.use",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "body": {
+        "tunnelName": "web:{{host}}:authz"
+      },
+      "note": "A tunnel the caller cannot see answers not found"
+    },
     "GET /plugin-api/tunnels/x11/apps": {
       "access": "user",
       "permission": "tunnels.use",
@@ -3802,6 +4366,39 @@
       "permission": "alerts.use",
       "destructive": true
     },
+    "GET /plugin-api/alerts/browsers": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "GET /plugin-api/alerts/browsers/key": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "PUT /plugin-api/alerts/browsers/:installId": {
+      "access": "user",
+      "permission": "alerts.use",
+      "params": {
+        "installId": "=authz-browser-1"
+      },
+      "body": {
+        "endpoint": "https://push.example.com/send/authz",
+        "keys": {
+          "p256dh": "BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4",
+          "auth": "BTBZMqHH6r4Tts7J_aSIgg"
+        }
+      },
+      "note": "Browsers are kept under the caller's account. A push address someone else holds with other keys is refused"
+    },
+    "DELETE /plugin-api/alerts/browsers/:installId": {
+      "access": "user",
+      "permission": "alerts.use",
+      "params": {
+        "installId": "=authz-none-1"
+      },
+      "destructive": true,
+      "allowed": "any",
+      "note": "Turning off a browser that is not on answers 200, so only session and permission refusals are checked"
+    },
     "GET /plugin-api/alerts/devices": {
       "access": "user",
       "permission": "alerts.use"
@@ -3874,6 +4471,54 @@
         "id": "alerts.rules"
       },
       "destructive": true
+    },
+    "GET /plugin-api/alerts/maintenance": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "GET /plugin-api/alerts/maintenance/hosts": {
+      "access": "user",
+      "permission": "alerts.use"
+    },
+    "POST /plugin-api/alerts/maintenance": {
+      "access": "user",
+      "permission": "alerts.use",
+      "resource": {
+        "kind": "host",
+        "min": "edit",
+        "key": "hostId"
+      },
+      "body": {
+        "hostId": "{{host}}",
+        "minutes": 5
+      },
+      "note": "Muting a host is for those who may edit it."
+    },
+    "DELETE /plugin-api/alerts/maintenance/:id": {
+      "access": "user",
+      "permission": "alerts.use",
+      "resource": {
+        "kind": "host",
+        "min": "edit"
+      },
+      "params": {
+        "id": "alerts.maintenance"
+      },
+      "destructive": true
+    },
+    "GET /plugin-api/alerts/read/:token": {
+      "access": "public",
+      "params": {
+        "token": "=authz-forged"
+      },
+      "note": "The signature in the link is the key. A forged one gets 404."
+    },
+    "POST /plugin-api/alerts/read/:token": {
+      "access": "public",
+      "params": {
+        "token": "=authz-forged"
+      },
+      "note": "The signature in the link is the key. A forged one gets 404."
     },
     "PUT /plugin-api/alerts/rules/:id": {
       "access": "user",
@@ -4202,12 +4847,6 @@
     "GET /plugin-api/import-export/backup": {
       "access": "user",
       "permission": "import-export.use"
-    },
-    "GET /plugin-api/import-export/backup/buckets": {
-      "access": "user",
-      "permission": "import-export.use",
-      "allowed": "any",
-      "note": "Needs the Object Storage plugin and a bucket"
     },
     "GET /plugin-api/import-export/backup/files": {
       "access": "user",
@@ -5119,6 +5758,44 @@
     },
     {
       "as": "owner",
+      "method": "PUT",
+      "path": "/plugin-api/snippets/{{snippets.item}}",
+      "body": {
+        "content": "echo authz again"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "GET",
+      "path": "/plugin-api/snippets/{{snippets.item}}/versions",
+      "capture": {
+        "snippets.version": "versions.0.id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/snippets/schedules",
+      "body": {
+        "snippetId": "{{snippets.item}}",
+        "target": {
+          "type": "hosts",
+          "hostIds": ["{{host}}"]
+        },
+        "repeat": {
+          "kind": "daily",
+          "hour": 3,
+          "minute": 0
+        },
+        "zone": "America/Chicago",
+        "enabled": false
+      },
+      "capture": {
+        "snippets.schedule": "id"
+      }
+    },
+    {
+      "as": "owner",
       "method": "POST",
       "path": "/plugin-api/snippets/folders",
       "body": {
@@ -5191,6 +5868,19 @@
       },
       "capture": {
         "alerts.rules": "id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/alerts/maintenance",
+      "body": {
+        "hostId": "{{host}}",
+        "reason": "authz-own-window",
+        "minutes": 60
+      },
+      "capture": {
+        "alerts.maintenance": "id"
       }
     },
     {

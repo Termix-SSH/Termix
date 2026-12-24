@@ -1,14 +1,19 @@
+import { CONTENT_ID } from "../frame/SkipLinks";
 import { useRef } from "react";
 import { cn } from "@/lib/utils";
 import { SplitView } from "@/shell/split/SplitView";
 import { SplitDropOverlay } from "@/shell/split/SplitDropOverlay";
-import { EmptyPanePicker } from "@/shell/split/EmptyPanePicker";
+import { lazyPart } from "@/lib/lazy-part";
 import { SplitLayoutMenu } from "@/shell/split/SplitLayoutMenu";
 import { PaneTools } from "@/shell/split/PaneTools";
 import {
   useShellController,
   useTabStageStore,
-} from "@/shell/controller/ShellControllerProvider";
+} from "@/shell/controller/shell-context";
+
+const EmptyPanePicker = lazyPart(() =>
+  import("@/shell/split/EmptyPanePicker").then((m) => m.EmptyPanePicker),
+);
 
 /**
  * The area tabs show in: the active tab, or the active split's panes, plus
@@ -27,8 +32,10 @@ export function TabStage({ className }: { className?: string }) {
   return (
     <div
       ref={mainAreaRef}
+      id={CONTENT_ID}
+      tabIndex={-1}
       className={cn(
-        "relative flex flex-col flex-1 min-h-0 overflow-hidden",
+        "relative flex flex-col flex-1 min-h-0 overflow-hidden outline-none",
         className,
       )}
     >

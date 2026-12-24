@@ -16,6 +16,7 @@ import type { DisposableBag } from "./disposables.js";
 import * as localFs from "./desktop-local/local-fs.js";
 import { remoteJson, requestHeaders } from "../sync/client/http.js";
 import { spawnLocalPty } from "./desktop-local/local-pty.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 interface OwnDeps {
   id: string;
@@ -25,7 +26,7 @@ interface OwnDeps {
   check?: (action: string) => Promise<void>;
 }
 
-export function isEmbedded(): boolean {
+function isEmbedded(): boolean {
   return process.env.ELECTRON_EMBEDDED === "true";
 }
 
@@ -244,7 +245,7 @@ export function createDesktopLocal(deps: OwnDeps): PluginDesktopLocal {
           } catch (error) {
             failed.push({
               path: target,
-              error: error instanceof Error ? error.message : String(error),
+              error: getErrorMessage(error),
             });
           }
         }

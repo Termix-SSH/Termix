@@ -16,9 +16,10 @@ import {
 import { hashPassword, PasswordBusyError } from "../auth/passwords.js";
 import { hashToken } from "../crypto/token-hash.js";
 import { checkNewPassword } from "./password-rules.js";
+import { actorHas, USERS_MANAGE } from "../auth/user-admin-access.js";
 import { AuthManager } from "../auth/auth-manager.js";
 import { PermissionManager } from "../rbac/permission-manager.js";
-import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
+import { snapshotForNewRoleMember } from "../rbac/role-grants.js";
 import { createHold, getHoldSettings } from "../auth/admin-holds.js";
 import { promoteToAdmin } from "./admin-role.js";
 
@@ -74,27 +75,7 @@ async function applyInviteRoles(
       roleId,
       grantedBy: grantedBy ?? userId,
     });
-    try {
-      const { SharedHostSecretsManager } =
-        await import("../rbac/shared-host-secrets-manager.js");
-      await SharedHostSecretsManager.getInstance().snapshotForRoleMember(
-        roleId,
-        userId,
-      );
-      const { SharedCredentialSecretsManager } =
-        await import("../rbac/shared-credential-secrets-manager.js");
-      await SharedCredentialSecretsManager.getInstance().snapshotForRoleMember(
-        roleId,
-        userId,
-      );
-    } catch (error) {
-      authLogger.warn("Failed to share role secrets with an invited user", {
-        operation: "invite_role_snapshot",
-        userId,
-        roleId,
-        error,
-      });
-    }
+    await snapshotForNewRoleMember(roleId, userId);
   }
   PermissionManager.getInstance().invalidateUserPermissionCache(userId);
 }
@@ -209,6 +190,21 @@ export async function createInvite(
   };
 }
 
+/** Whether whoever made an invite could still make it now. */
+export async function inviterStillMay(invite: {
+  createdBy: string | null;
+  makeAdmin: boolean;
+}): Promise<boolean> {
+  if (!invite.createdBy) return false;
+  const inviter = await createCurrentUserRepository().findById(
+    invite.createdBy,
+  );
+  if (!inviter || inviter.disabledAt) return false;
+  return invite.makeAdmin
+    ? PermissionManager.getInstance().isAdmin(inviter.id)
+    : actorHas(inviter.id, USERS_MANAGE);
+}
+
 /** Makes the account an invite link is for, or leaves nothing behind. */
 export async function acceptInvite(
   req: Request,
@@ -222,7 +218,11 @@ export async function acceptInvite(
   let createdId: string | null = null;
   try {
     const invite = await invites.findByTokenHash(hashToken(token));
-    if (!invite || inviteState(invite) !== "active") {
+    if (
+      !invite ||
+      inviteState(invite) !== "active" ||
+      !(await inviterStillMay(invite))
+    ) {
       return {
         status: 404,
         body: {
@@ -260,7 +260,7 @@ export async function acceptInvite(
       roleName: "user",
       grantedBy: invite.createdBy ?? id,
     });
-    await AuthManager.getInstance().registerUser(id, password);
+    await AuthManager.getInstance().registerUser(id);
     await applyInviteRoles(id, parseRoleIds(invite.roleIds), invite.createdBy);
 
     // An admin invite still goes through the cooling-off wait.
@@ -279,7 +279,6 @@ export async function acceptInvite(
         await promoteToAdmin(invite.createdBy, id, getRequestMeta(req));
       }
     }
-    await DatabaseSaveTrigger.forceSave("invite_accept").catch(() => {});
 
     const { ipAddress, userAgent } = getRequestMeta(req);
     await logAudit({

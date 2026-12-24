@@ -6,7 +6,7 @@ const fs = require("fs");
 function buildTimestamp() {
   try {
     // Written by the build.
-    // @ts-ignore
+    // @ts-ignore missing from a checkout, the build creates it
     const info = require("./build-info.cjs");
     if (Number.isInteger(info.buildTimestamp)) return info.buildTimestamp;
   } catch {

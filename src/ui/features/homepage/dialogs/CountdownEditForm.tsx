@@ -15,6 +15,7 @@ export function CountdownEditForm({
           {t("homepage.countdownLabel")}
         </label>
         <Input
+          aria-label={t("homepage.countdownLabel")}
           value={config.label}
           onChange={(e) => onChange({ ...config, label: e.target.value })}
           placeholder={t("homepage.countdownLabelPlaceholder")}
@@ -26,6 +27,7 @@ export function CountdownEditForm({
           {t("homepage.targetDate")}
         </label>
         <Input
+          aria-label={t("homepage.targetDate")}
           type="datetime-local"
           value={config.targetDate}
           onChange={(e) => onChange({ ...config, targetDate: e.target.value })}
