@@ -597,6 +597,12 @@
 - People a host is shared with kept its old login after an import or a feature changed it
 - File manager: names with several spaces in a row open on servers without SFTP
 - Opening the file manager on a server that asks for a code is now in the audit log
+- Copying files between hosts also copies empty files
+- Copying a folder between hosts goes on when its connection drops part way, instead of failing
+- A copy between hosts that packs or unpacks for more than 90 seconds is no longer marked as failed
+- Saved logins from version 2.8 are all converted when two people sign in at the same moment
+- The desktop app no longer ends another program that got the process number of its old backend after a crash
+- Desktop settings can be saved again after their file got damaged
 
 ### Removed
 
