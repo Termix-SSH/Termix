@@ -18,10 +18,7 @@ import type {
 import type { FeatureContext } from "../types.js";
 
 // The desktop app's own disk, for the dual-pane file manager and the external
-// editor. Everything here is refused outside the desktop app. The plugin
-// process is fenced like on a server: the user's files go through
-// ctx.desktop.local, and the editor's temp copy lives in the plugin's own data
-// folder.
+// editor. Everything here is refused outside the desktop app.
 
 const PROGRESS_INTERVAL_MS = 150;
 const OPEN = 1;
@@ -740,15 +737,6 @@ export function registerLocalDesktop(app: Express, ctx: FeatureContext) {
         string,
         string
       >;
-      // The app starts the editor the person picked there, never one named
-      // by the caller, and refuses a program when none is picked.
-      const openInEditor = (
-        local.fs as { openInEditor?: (filePath: string) => Promise<void> }
-      ).openInEditor;
-      if (typeof openInEditor !== "function") {
-        throw new Error("Update Termix to open files in an external editor");
-      }
-
       const root = path.join(await ctx.files.dataDir(), "editor");
       await fsp.mkdir(root, { recursive: true });
       const editId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -779,7 +767,9 @@ export function registerLocalDesktop(app: Express, ctx: FeatureContext) {
       });
 
       try {
-        await openInEditor.call(local.fs, filePath);
+        // The app starts the editor the person picked there, never one named
+        // by the caller, and refuses a program when none is picked.
+        await local.fs.openInEditor(filePath);
       } catch (error) {
         closeEditor(editId);
         throw error;

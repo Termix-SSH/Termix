@@ -12,7 +12,6 @@ import { registerFileContentRoutes } from "./content-routes.js";
 import { registerFileOperationRoutes } from "./operation-routes.js";
 import { registerFileDownloadRoutes } from "./download-routes.js";
 import { registerFolderDownloadRoutes } from "./folder-download.js";
-import { bindDetached } from "./detached.js";
 import { registerFileActionRoutes } from "./action-routes.js";
 import { registerPropertiesRoutes } from "./properties-routes.js";
 import { registerExtractProgressRoutes } from "./extract-archive.js";
@@ -48,7 +47,6 @@ import { limitFromSetting, speedLimits } from "./speed-limit.js";
 const TRANSFER_PROFILES_KEY = "transfer-profiles";
 
 export async function activate(ctx: FeatureContext) {
-  bindDetached();
   setPluginSsh(ctx.ssh);
   setPluginCtx(ctx);
   ctx.disposables.add(() => setPluginSsh(null));

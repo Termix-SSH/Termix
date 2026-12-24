@@ -48,18 +48,12 @@ export interface HostTransferDeps {
     dedicatedSessionId: string,
     userId: string,
     transferId: string,
-    options?: { allowBrowseDisconnected?: boolean },
   ) => Promise<SSHSessionLike>;
   closeDedicatedTransferSession: (sessionId: string) => void;
 }
 
 type TransferPhase =
-  | "compressing"
-  | "transferring"
-  | "benchmarking"
-  | "verifying"
-  | "extracting"
-  | "reconnecting";
+  "compressing" | "transferring" | "benchmarking" | "verifying" | "extracting";
 export type TransferStatus =
   "running" | "success" | "partial" | "error" | "cancelled";
 type TransferMethod = "stream" | "tar" | "item_sftp" | "direct_rsync";
@@ -82,11 +76,8 @@ export interface TransferProgress {
   userId?: string;
   sourceSessionId?: string;
   destSessionId?: string;
-  dedicatedSourceSessionId?: string;
-  dedicatedDestSessionId?: string;
   startedAt?: number;
   lastActivityAt?: number;
-  reconnectingAt?: number;
   timings?: TransferTimings;
   sourceDeleted?: boolean;
   moveRequested?: boolean;

@@ -7,7 +7,7 @@ import {
   type PendingTOTPSession,
   type SSHSession,
 } from "./session.js";
-import { runDetached } from "./detached.js";
+import { runWithoutActor } from "../../plugins/actor.js";
 import type { FeatureContext } from "../types.js";
 import { endQuietly } from "../../utils/end-quietly.js";
 import { countSessions } from "../../metrics/registry.js";
@@ -101,9 +101,8 @@ export function createSessionStore(ctx: FeatureContext) {
     const { hostId, userId, username, ip, port } = login;
     if (!hostId) return;
     try {
-      // Runs after the connection is set up, maybe after the request's token
-      // is gone, so it runs detached and names the user itself.
-      await runDetached(() =>
+      // Not part of the request any more, so it names the user itself.
+      await runWithoutActor(() =>
         ctx.asUser(userId, async () => {
           const host = await ctx.hosts.get(hostId);
           await ctx.hosts.recordActivity(

@@ -58,8 +58,16 @@ export function finishedSegments(
   return (transferId && segments.get(key(transferId, destPath))) || new Set();
 }
 
-export function forgetConfirmed(transferId: string): void {
-  const prefix = transferId + "\0";
-  for (const map of [confirmed, segments])
-    for (const k of map.keys()) if (k.startsWith(prefix)) map.delete(k);
+/** Of a whole transfer, or of one file of it. */
+export function forgetConfirmed(
+  transferId: string | undefined,
+  destPath?: string,
+): void {
+  if (!transferId) return;
+  for (const map of [confirmed, segments]) {
+    if (destPath !== undefined) map.delete(key(transferId, destPath));
+    else
+      for (const k of map.keys())
+        if (k.startsWith(key(transferId, ""))) map.delete(k);
+  }
 }

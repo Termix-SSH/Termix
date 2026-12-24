@@ -80,6 +80,25 @@ export function registerRemoteRoutes<S>(
     delete sessions[sessionId];
   }
 
+  function answerConnected(
+    res: Response,
+    sessionId: string,
+    userId: string,
+    fs: RemoteFs,
+    hostId: number,
+  ) {
+    close(sessionId);
+    sessions[sessionId] = {
+      fs,
+      userId,
+      hostId,
+      isConnected: true,
+      tail: Promise.resolve(),
+    };
+    touch(sessionId);
+    return res.json({ success: true, message: `${label} connected` });
+  }
+
   function touch(sessionId: string): void {
     const session = sessions[sessionId];
     if (!session) return;
@@ -185,6 +204,10 @@ export function registerRemoteRoutes<S>(
     const { sessionId, hostId, quick } = req.body ?? {};
     if (!userId)
       return res.status(401).json({ error: "Authentication required" });
+    const existing = sessions[String(sessionId)];
+    if (existing && existing.userId !== userId) {
+      return res.status(403).json({ error: "Session access denied" });
+    }
     if (typeof sessionId === "string" && sessionId && isRecord(quick)) {
       return saved
         ? connectQuick(res, userId, sessionId, quick)
@@ -200,12 +223,6 @@ export function registerRemoteRoutes<S>(
         .status(400)
         .json({ error: `Missing ${label} connection parameters` });
     }
-    const existing = sessions[sessionId];
-    if (existing && existing.userId !== userId) {
-      return res.status(403).json({ error: "Session access denied" });
-    }
-    close(sessionId);
-
     let target;
     try {
       target = await ctx.credentials.resolveHostProtocol(
@@ -232,15 +249,7 @@ export function registerRemoteRoutes<S>(
       return refuse(res, error, 502);
     }
 
-    sessions[sessionId] = {
-      fs,
-      userId,
-      hostId: Number(hostId),
-      isConnected: true,
-      tail: Promise.resolve(),
-    };
-    touch(sessionId);
-    res.json({ success: true, message: `${label} connected` });
+    answerConnected(res, sessionId, userId, fs, Number(hostId));
   });
 
   function fieldsOf(value: unknown): Record<string, string> {
@@ -259,11 +268,6 @@ export function registerRemoteRoutes<S>(
     sessionId: string,
     quick: Record<string, unknown>,
   ) {
-    const existing = sessions[sessionId];
-    if (existing && existing.userId !== userId) {
-      return res.status(403).json({ error: "Session access denied" });
-    }
-    close(sessionId);
     let opened: { fs: RemoteFs; hostId: number };
     try {
       opened = await (protocol as SessionProtocol).openSession(
@@ -275,15 +279,7 @@ export function registerRemoteRoutes<S>(
       }
       return refuse(res, error, 502);
     }
-    sessions[sessionId] = {
-      fs: opened.fs,
-      userId,
-      hostId: opened.hostId,
-      isConnected: true,
-      tail: Promise.resolve(),
-    };
-    touch(sessionId);
-    return res.json({ success: true, message: `${label} connected` });
+    return answerConnected(res, sessionId, userId, opened.fs, opened.hostId);
   }
 
   /** A Quick Connect address: never saved, the login comes from the body. */
@@ -293,10 +289,6 @@ export function registerRemoteRoutes<S>(
     sessionId: string,
     quick: Record<string, unknown>,
   ) {
-    const existing = sessions[sessionId];
-    if (existing && existing.userId !== userId) {
-      return res.status(403).json({ error: "Session access denied" });
-    }
     const ip = typeof quick.ip === "string" ? quick.ip.trim() : "";
     const port = Number(quick.port);
     const validPort = Number.isInteger(port) && port > 0 && port < 65536;
@@ -311,7 +303,6 @@ export function registerRemoteRoutes<S>(
         .status(400)
         .json({ error: "Quick Connect cannot reach this address" });
     }
-    close(sessionId);
     const username = typeof quick.username === "string" ? quick.username : "";
     const password = typeof quick.password === "string" ? quick.password : "";
     const fields = fieldsOf(quick.fields);
@@ -344,15 +335,7 @@ export function registerRemoteRoutes<S>(
     } catch (error) {
       return refuse(res, error, 502);
     }
-    sessions[sessionId] = {
-      fs,
-      userId,
-      hostId: 0,
-      isConnected: true,
-      tail: Promise.resolve(),
-    };
-    touch(sessionId);
-    return res.json({ success: true, message: `${label} connected` });
+    return answerConnected(res, sessionId, userId, fs, 0);
   }
 
   app.post(at("/disconnect"), (req, res) => {

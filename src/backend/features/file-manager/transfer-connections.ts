@@ -12,36 +12,20 @@ export function createTransferConnections(
   { sshSessions, verifySessionOwnership }: SessionStore,
 ) {
   const fileLogger = createLogger(ctx.log);
-  function resolveBrowseHostId(
-    browseSessionId: string,
-    browseSession: SSHSession,
-  ): number | undefined {
-    if (browseSession.hostId) return browseSession.hostId;
-    const parsed = Number.parseInt(browseSessionId, 10);
-    return Number.isFinite(parsed) ? parsed : undefined;
-  }
-
   async function openDedicatedTransferSession(
     browseSessionId: string,
     dedicatedSessionId: string,
     userId: string,
     transferId: string,
-    options?: { allowBrowseDisconnected?: boolean },
   ): Promise<SSHSession> {
     const browseSession = sshSessions[browseSessionId];
-    if (!options?.allowBrowseDisconnected && !browseSession?.isConnected) {
-      throw new Error("Browse SSH session not connected");
-    }
     if (browseSession && !verifySessionOwnership(browseSession, userId)) {
       throw new Error("Session access denied");
     }
 
-    const hostId = browseSession
-      ? resolveBrowseHostId(browseSessionId, browseSession)
-      : (() => {
-          const parsed = Number.parseInt(browseSessionId, 10);
-          return Number.isFinite(parsed) ? parsed : undefined;
-        })();
+    // The file manager names the session of a saved host after its id.
+    const hostId =
+      browseSession?.hostId || Number.parseInt(browseSessionId, 10);
     if (!hostId) {
       throw new Error("Cannot open transfer connection: unknown host");
     }
@@ -72,7 +56,7 @@ export function createTransferConnections(
     const host = isAskUsername(resolved.username)
       ? {
           ...resolved,
-          username: sshSessions[browseSessionId ?? ""]?.username ?? "",
+          username: browseSession?.username ?? "",
         }
       : resolved;
     if (!host.username || isAskUsername(host.username)) {
@@ -90,7 +74,7 @@ export function createTransferConnections(
       username: host.username,
     });
 
-    // A copy runs detached from its request, so it acts as its user here.
+    // A copy outlives its request, so it acts as its user here.
     const connection = await ctx.asUser(userId, () =>
       ctx.ssh.connect(host, {
         purpose: "file-transfer",
@@ -125,11 +109,10 @@ export function createTransferConnections(
         browseSessionId,
         hostId,
       });
-      const existing = sshSessions[dedicatedSessionId];
-      if (existing) {
-        existing.isConnected = false;
+      session.isConnected = false;
+      // A reset may have opened a new one under this id by now.
+      if (sshSessions[dedicatedSessionId] === session)
         closeDedicatedTransferSession(dedicatedSessionId);
-      }
     });
 
     sshSessions[dedicatedSessionId] = session;
@@ -139,6 +122,7 @@ export function createTransferConnections(
   function closeDedicatedTransferSession(sessionId: string): void {
     const session = sshSessions[sessionId];
     if (!session?.transferDedicated) return;
+    session.isConnected = false;
 
     fileLogger.info("Closing dedicated transfer SSH session", {
       operation: "transfer_ssh_close",

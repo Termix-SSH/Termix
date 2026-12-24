@@ -5,10 +5,6 @@ import { registerConnectAnswerRoutes } from "../../../features/file-manager/conn
 import { createSessionStore } from "../../../features/file-manager/session-store.js";
 import type { FeatureContext } from "../../../features/types.js";
 
-vi.mock("../../../features/file-manager/detached.js", () => ({
-  runDetached: (run: () => Promise<void>) => run(),
-}));
-
 function setup(actor = "user-1") {
   const record = vi.fn().mockResolvedValue(undefined);
   const disposables = new Set<() => unknown>();

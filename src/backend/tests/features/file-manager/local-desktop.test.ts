@@ -443,14 +443,4 @@ describe("external editor", () => {
     await new Promise((r) => setTimeout(r, 20));
     expect(fs.readdirSync(path.join(harness.tmp, "editor"))).toEqual([]);
   });
-
-  it("asks for a newer Termix when the app can't open editors", async () => {
-    harness = await setup();
-    delete (harness.local.fs as Record<string, unknown>).openInEditor;
-    const res = await harness.call("/local/editor/open", {
-      fileName: "notes.txt",
-      content: "x",
-    });
-    expect(String(res.body.error)).toMatch(/Update Termix/);
-  });
 });

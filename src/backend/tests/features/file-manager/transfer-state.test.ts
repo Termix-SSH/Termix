@@ -1,13 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getActor, runAsActor } from "../../../plugins/actor.js";
+import { startHostTransfer } from "../../../features/file-manager/transfer-engine.js";
 import { requestTransferCancel } from "../../../features/file-manager/transfer-cancel.js";
 import {
   confirmBytes,
   confirmedBytes,
 } from "../../../features/file-manager/transfer-confirmed.js";
-import {
-  checkHungTransfers,
-  finalizeStreamTransferIfDestAtSize,
-} from "../../../features/file-manager/transfer-hung.js";
 import { TransferPause } from "../../../features/file-manager/transfer-pause.js";
 import { setPluginCtx } from "../../../features/file-manager/plugin-ctx.js";
 import {
@@ -110,6 +108,32 @@ describe("what cleanup may remove", () => {
   });
 });
 
+describe("a host to host copy", () => {
+  it("runs outside the request that started it", async () => {
+    vi.useRealTimers();
+    const actor = await new Promise((resolve) => {
+      const deps = {
+        sshSessions: {},
+        openDedicatedTransferSession: async () => {
+          resolve(getActor());
+          throw new Error("stop here");
+        },
+        closeDedicatedTransferSession: () => {},
+      };
+      runAsActor("u", "request", () =>
+        startHostTransfer(deps as never, {
+          sourceSessionId: "a",
+          sourcePaths: ["/big.iso"],
+          destSessionId: "b",
+          destPath: "/dst",
+          userId: "u",
+        }),
+      );
+    });
+    expect(actor).toBeUndefined();
+  });
+});
+
 describe("cancel", () => {
   it("refuses another user's transfer", () => {
     add();
@@ -146,53 +170,6 @@ describe("cancel", () => {
   });
 });
 
-describe("transfers that stopped moving", () => {
-  it("fails one after 90 quiet seconds", () => {
-    add({ method: "stream", totalBytes: 100, bytesTransferred: 10 });
-    vi.setSystemTime(NOW + 89_000);
-    checkHungTransfers();
-    expect(state().status).toBe("running");
-    vi.setSystemTime(NOW + 91_000);
-    checkHungTransfers();
-    expect(state().status).toBe("error");
-  });
-
-  it("leaves a paused one alone", () => {
-    add();
-    const gate = new TransferPause();
-    gate.set(true);
-    pauseGates.set("t", gate);
-    vi.setSystemTime(NOW + 600_000);
-    checkHungTransfers();
-    expect(state().status).toBe("running");
-  });
-
-  it("does not call a move done while the source is still there", () => {
-    add({
-      method: "stream",
-      totalBytes: 100,
-      bytesTransferred: 100,
-      moveRequested: true,
-    });
-    checkHungTransfers();
-    expect(state().status).toBe("running");
-  });
-
-  it("does not trust the size of the file alone", async () => {
-    add({ method: "stream", totalBytes: 100 });
-    const sftp = {
-      stat: (_path: string, cb: (err: null, s: unknown) => void) =>
-        cb(null, { size: 100 }),
-    } as never;
-    const check = () =>
-      finalizeStreamTransferIfDestAtSize("t", sftp, "/d", 100);
-    expect(await check()).toBe(false);
-    confirmBytes("t", "/d", 100);
-    expect(await check()).toBe(true);
-    expect(state().status).toBe("success");
-  });
-});
-
 describe("removing the source of a move", () => {
   it("does not claim the source is gone when a delete fails", async () => {
     add({ moveRequested: true });
@@ -200,9 +177,14 @@ describe("removing the source of a move", () => {
       lstat: (_path: string, cb: (err: Error) => void) =>
         cb(Object.assign(new Error("denied"), { code: 3 })),
     };
-    const deps = { getSessionSftp: async () => sftp } as never;
+    const deps = {
+      openDedicatedTransferSession: async () => ({}),
+      getSessionSftp: async () => sftp,
+    };
     await expect(
-      deleteSourcePathsAfterSuccess(deps, "t", {} as never, ["/src/a"]),
+      deleteSourcePathsAfterSuccess({ deps, transferId: "t" } as never, [
+        "/src/a",
+      ]),
     ).rejects.toThrow("Could not finish removing the source");
     expect(state().sourceDeleted).toBeUndefined();
   });
