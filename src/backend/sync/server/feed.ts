@@ -14,7 +14,7 @@ import { listEntities } from "../../plugins/sync-registry.js";
 import { syncLogger } from "../../logging/logger.js";
 import { registerCoreSyncEntities } from "../entities.js";
 import { createResolvers, loadWireRows } from "../store.js";
-import { allocateSeq, listRecords, putRecord, recordKey } from "../records.js";
+import { allocateSeq, listRecords, putRecords, recordKey } from "../records.js";
 
 const locks = new Map<string, Promise<unknown>>();
 
@@ -97,7 +97,7 @@ export async function reconcileUser(
   const records = await listRecords(userId);
   const resolvers = createResolvers(userId);
   const wire = new Map<string, SyncRow>();
-  let changed = false;
+  const changes: Parameters<typeof putRecords>[1] = [];
 
   for (const entity of listEntities()) {
     let loaded;
@@ -120,13 +120,17 @@ export async function reconcileUser(
       wire.set(key, row.wire);
       const record = records.get(key);
       if (record && !record.deleted && record.hash === row.hash) continue;
-      await putRecord(userId, entity.type, row.syncId, {
-        revision: (record?.revision ?? 0) + 1,
-        seq: await allocateSeq(),
-        hash: row.hash,
-        deleted: false,
+      changes.push({
+        entityType: entity.type,
+        syncId: row.syncId,
+        current: record,
+        values: {
+          revision: (record?.revision ?? 0) + 1,
+          seq: await allocateSeq(),
+          hash: row.hash,
+          deleted: false,
+        },
       });
-      changed = true;
     }
 
     for (const record of records.values()) {
@@ -135,15 +139,22 @@ export async function reconcileUser(
         continue;
       }
       if (entity.covers && !entity.covers(record.syncId)) continue;
-      await putRecord(userId, entity.type, record.syncId, {
-        revision: record.revision + 1,
-        seq: await allocateSeq(),
-        hash: null,
-        deleted: true,
+      changes.push({
+        entityType: entity.type,
+        syncId: record.syncId,
+        current: record,
+        values: {
+          revision: record.revision + 1,
+          seq: await allocateSeq(),
+          hash: null,
+          deleted: true,
+        },
       });
-      changed = true;
     }
   }
+
+  const changed = changes.length > 0;
+  if (changed) await putRecords(userId, changes);
 
   setSnapshot(userId, {
     at: Date.now(),

@@ -495,19 +495,8 @@ export function createServerRouter(
       const userId = userOf(req);
       const result: Record<string, Record<string, number>> = {};
       for (const [type, syncIds] of wanted) {
-        const ids: Record<string, number> = {};
-        if (type === "hosts") {
-          for (const syncId of syncIds) {
-            const found = await host.hosts.findForSync(userId, syncId);
-            if (found) ids[syncId] = found.id;
-          }
-        } else if (host.entities.get(type)) {
-          Object.assign(
-            ids,
-            await host.entities.idsOf?.(type, userId, syncIds),
-          );
-        }
-        result[type] = ids;
+        result[type] =
+          (await host.entities.idsOf?.(type, userId, syncIds)) ?? {};
       }
       res.json(result);
     } catch (error) {

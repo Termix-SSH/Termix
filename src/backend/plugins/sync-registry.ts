@@ -27,6 +27,14 @@ export interface CoreSyncEntityOptions {
    * Rows come back already on the wire: plaintext, with a syncId.
    */
   load?: (userId: string) => Promise<SyncRow[]>;
+  /**
+   * `serialize` for all of a user's rows at once: whatever every row needs is
+   * read here, once, and the function it returns serializes one row.
+   */
+  prepareSerialize?: (
+    rows: SyncRow[],
+    userId: string,
+  ) => Promise<NonNullable<SyncEntityRegistration["serialize"]>>;
   /** Writes an inbound row, for an entity with `load`. */
   write?: (userId: string, wire: SyncRow) => Promise<void>;
   /** Deletes a row by syncId, for an entity with `load`. */

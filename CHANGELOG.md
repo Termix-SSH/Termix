@@ -575,6 +575,7 @@
 - A download or export that fails half way shows as failed instead of saving a file that is cut short
 - One part of the server that fails to start no longer keeps the features from starting
 - A host shared with someone directly and through a role now gives them the higher of the two levels
+- Sync gives a host shared with you more than once the highest of its levels, like the rest of the app
 
 ### Removed
 

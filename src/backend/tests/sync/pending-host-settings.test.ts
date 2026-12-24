@@ -20,10 +20,13 @@ const { TestSqliteDatabase } =
   await import("../database/repositories/test-support.js");
 const {
   deletePendingHostSettings,
-  getPendingHostSettings,
+  getPendingHostSettings: getPendingForHosts,
   listPendingHostSettings,
   setPendingHostSettings,
 } = await import("../../sync/pending-host-settings.js");
+
+const getPendingHostSettings = async (id: number) =>
+  (await getPendingForHosts([id])).get(id) ?? {};
 
 let db: InstanceType<typeof TestSqliteDatabase>;
 

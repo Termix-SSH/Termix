@@ -22,7 +22,9 @@ vi.mock("../../database/repositories/factory.js", () => ({
   }),
   createCurrentRbacAccessRepository: () => ({
     listVisibleHostAccessEntries: async () => [
-      { hostId: 9, permissionLevel: "edit" },
+      { hostId: 9, permissionLevel: "view", expiresAt: null },
+      { hostId: 9, permissionLevel: "edit", expiresAt: null },
+      { hostId: 9, permissionLevel: "connect", expiresAt: null },
     ],
   }),
   createCurrentHostResolutionRepository: () => ({
@@ -31,7 +33,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
 }));
 vi.mock("../../hosts/host-resolver.js", () => ({ resolveHostById }));
 vi.mock("../../sync/host-plugin-settings.js", () => ({
-  exportHostPluginSettings: async () => null,
+  exportHostPluginSettings: async () => new Map(),
   importHostPluginSettings: async () => {},
 }));
 vi.mock("../../sync/host-protocol-auth.js", () => ({
@@ -45,7 +47,7 @@ const { getEntity } = await import("../../plugins/sync-registry.js");
 registerCoreSyncEntities();
 
 describe("shared host with no login for the recipient", () => {
-  it("still syncs, marked as needing a login", async () => {
+  it("still syncs with its strongest level, marked as needing a login", async () => {
     const entity = getEntity("sharedHosts") as unknown as {
       load: (userId: string) => Promise<Array<Record<string, unknown>>>;
     };
@@ -53,6 +55,7 @@ describe("shared host with no login for the recipient", () => {
 
     expect(resolveHostById).toHaveBeenCalledWith(9, "user-1", {
       allowMissingLogin: true,
+      withoutPluginSettings: true,
     });
     expect(rows).toHaveLength(1);
     expect(rows[0].syncId).toBe("host-9");

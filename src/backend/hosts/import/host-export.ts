@@ -5,7 +5,7 @@ import {
 import { hostTerminalExport } from "../host-normalizers.js";
 import { loadHostPluginSettings } from "../host-plugin-settings.js";
 import {
-  listProtocolLogins,
+  listProtocolLoginsForHosts,
   toPortableLogins,
 } from "../protocol-auth/protocol-auth.js";
 import { findHostProtocol } from "../protocol-auth/registry.js";
@@ -53,6 +53,7 @@ async function exportRow(
   userId: string,
   shareMode: boolean,
   pluginSettings: Awaited<ReturnType<typeof loadHostPluginSettings>>,
+  protocolLogins: Awaited<ReturnType<typeof listProtocolLoginsForHosts>>,
 ): Promise<{ data: Row; isRemoteDesktop: boolean; resolved: Row }> {
   // A credential shared at use level is exported by reference only.
   const revealable =
@@ -92,7 +93,7 @@ async function exportRow(
     pluginSettings: pluginSettings.get(host.id as number) ?? {},
     // Each plugin protocol's login, secrets included like the SSH ones.
     protocolAuth: shareableLogins(
-      toPortableLogins(await listProtocolLogins(host.id as number, userId)),
+      toPortableLogins(protocolLogins.get(host.id as number) ?? []),
       shareMode,
     ),
   };
@@ -173,9 +174,10 @@ export async function exportAllHosts(
   const allHosts = wanted
     ? owned.filter((host) => wanted.has(host.id as number))
     : owned;
-  const settings = await loadHostPluginSettings(
-    allHosts.map((h) => h.id as number),
-  );
+  const ids = allHosts.map((host) => host.id as number);
+  const settings = await loadHostPluginSettings(ids);
+  const logins =
+    ids.length > 0 ? await listProtocolLoginsForHosts(ids, userId) : new Map();
 
   const hosts: Row[] = [];
   const usedCredentialIds = new Set<number>();
@@ -186,6 +188,7 @@ export async function exportAllHosts(
       userId,
       shareMode,
       settings,
+      logins,
     );
     if (
       shareMode &&

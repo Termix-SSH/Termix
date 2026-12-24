@@ -25,7 +25,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
   }),
   createCurrentRbacAccessRepository: () => ({
     listVisibleHostAccessEntries: async () => [
-      { hostId: 9, permissionLevel: state.hostLevel },
+      { hostId: 9, permissionLevel: state.hostLevel, expiresAt: null },
     ],
   }),
   createCurrentHostResolutionRepository: () => ({
@@ -63,7 +63,7 @@ vi.mock("../../hosts/host-resolver.js", () => ({
   }),
 }));
 vi.mock("../../sync/host-plugin-settings.js", () => ({
-  exportHostPluginSettings: async () => null,
+  exportHostPluginSettings: async () => new Map(),
   importHostPluginSettings: async () => {},
 }));
 vi.mock("../../sync/host-protocol-auth.js", () => ({

@@ -67,13 +67,8 @@ interface RecordValues {
   errorHash?: string | null;
 }
 
-export async function putRecord(
-  userId: string,
-  entityType: string,
-  syncId: string,
-  values: RecordValues,
-): Promise<void> {
-  const set = {
+function recordColumns(values: RecordValues) {
+  return {
     revision: values.revision,
     hash: values.hash,
     deleted: values.deleted,
@@ -82,6 +77,15 @@ export async function putRecord(
     updatedAt: new Date().toISOString(),
     ...(values.seq !== undefined ? { seq: values.seq } : {}),
   };
+}
+
+export async function putRecord(
+  userId: string,
+  entityType: string,
+  syncId: string,
+  values: RecordValues,
+): Promise<void> {
+  const set = recordColumns(values);
   const existing = await getRecord(userId, entityType, syncId);
   if (existing) {
     await db()
@@ -92,6 +96,41 @@ export async function putRecord(
     await db()
       .insert(syncRecords)
       .values({ userId, entityType, syncId, seq: 0, ...set });
+  }
+  DatabaseSaveTrigger.triggerSave("sync_record");
+}
+
+interface RecordChange {
+  entityType: string;
+  syncId: string;
+  /** The record there is now, so it does not have to be looked up. */
+  current: SyncRecord | undefined;
+  values: RecordValues;
+}
+
+const INSERT_BATCH = 200;
+
+/** Many records at once: new ones go in together, others one by one. */
+export async function putRecords(
+  userId: string,
+  changes: RecordChange[],
+): Promise<void> {
+  const added = [];
+  for (const { entityType, syncId, current, values } of changes) {
+    const row = recordColumns(values);
+    if (current) {
+      await db()
+        .update(syncRecords)
+        .set(row)
+        .where(eq(syncRecords.id, current.id));
+    } else {
+      added.push({ userId, entityType, syncId, seq: 0, ...row });
+    }
+  }
+  for (let i = 0; i < added.length; i += INSERT_BATCH) {
+    await db()
+      .insert(syncRecords)
+      .values(added.slice(i, i + INSERT_BATCH));
   }
   DatabaseSaveTrigger.triggerSave("sync_record");
 }

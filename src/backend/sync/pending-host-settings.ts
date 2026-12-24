@@ -32,17 +32,23 @@ function parse(value: string): Record<string, unknown> | null {
   }
 }
 
+/** What each of these hosts keeps. A host with nothing kept has no entry. */
 export async function getPendingHostSettings(
-  hostId: number,
-): Promise<PendingHostSettings> {
+  hostIds: number[],
+): Promise<Map<number, PendingHostSettings>> {
+  const result = new Map<number, PendingHostSettings>();
+  if (hostIds.length === 0) return result;
   const rows = await db()
     .select()
     .from(syncPendingHostSettings)
-    .where(eq(syncPendingHostSettings.hostId, hostId));
-  const result: PendingHostSettings = {};
+    .where(inArray(syncPendingHostSettings.hostId, hostIds));
   for (const row of rows) {
     const settings = parse(row.settings);
-    if (settings) result[row.pluginId] = settings;
+    if (!settings) continue;
+    result.set(row.hostId, {
+      ...result.get(row.hostId),
+      [row.pluginId]: settings,
+    });
   }
   return result;
 }

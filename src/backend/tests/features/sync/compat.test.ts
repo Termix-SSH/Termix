@@ -165,6 +165,17 @@ async function newServer() {
       statusBySyncId: async () => ({}),
     },
   } as PluginSyncHost;
+  host.entities = {
+    ...base.entities,
+    idsOf: async (_type, _userId, syncIds) => {
+      const known = [...side.rowsOf(SERVER_USER).keys()];
+      return Object.fromEntries(
+        syncIds
+          .filter((id) => known.includes(id))
+          .map((id) => [id, known.indexOf(id) + 1]),
+      );
+    },
+  };
 
   const db = await createSyncDb();
   db.sqlite.exec(

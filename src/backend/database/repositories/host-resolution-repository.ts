@@ -92,6 +92,28 @@ export class HostResolutionRepository {
     return rows[0]?.id ?? null;
   }
 
+  /** findHostIdBySyncId for many, by sync id. Unknown ones are left out. */
+  async listHostIdsBySyncIds(syncIds: string[]): Promise<Map<string, number>> {
+    if (syncIds.length === 0) return new Map();
+    const rows = await this.context.drizzle
+      .select({ id: hosts.id, syncId: hosts.syncId })
+      .from(hosts)
+      .where(inArray(hosts.syncId, syncIds));
+    return new Map(rows.map((row) => [row.syncId!, row.id]));
+  }
+
+  /** Sync ids by host id. A host without one is left out. */
+  async listHostSyncIds(hostIds: number[]): Promise<Map<number, string>> {
+    if (hostIds.length === 0) return new Map();
+    const rows = await this.context.drizzle
+      .select({ id: hosts.id, syncId: hosts.syncId })
+      .from(hosts)
+      .where(inArray(hosts.id, hostIds));
+    return new Map(
+      rows.flatMap((row) => (row.syncId ? [[row.id, row.syncId]] : [])),
+    );
+  }
+
   async findHostByIdForUser(
     hostId: number,
     userId: string,

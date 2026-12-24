@@ -85,7 +85,7 @@ beforeEach(() => {
 
 describe("host protocol logins over sync", () => {
   it("sends each login with its credential as a syncId", async () => {
-    const wire = await exportProtocolLogins(1, "owner", async (type, id) =>
+    const wire = await exportProtocolLogins(state.logins, async (type, id) =>
       type === "sshCredentials" && id === 4 ? "cred-sync-4" : null,
     );
     expect(wire).toEqual({

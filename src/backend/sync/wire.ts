@@ -112,6 +112,7 @@ export async function serializeReferences(
   entity: RegisteredSyncEntity,
   row: SyncRow,
   resolveSyncId: ResolveSyncId,
+  serialize = entity.serialize,
 ): Promise<SyncRow> {
   const out = { ...row };
   for (const reference of entity.references ?? []) {
@@ -131,7 +132,7 @@ export async function serializeReferences(
         : null;
     delete out[reference.field];
   }
-  return entity.serialize ? entity.serialize(out, resolveSyncId) : out;
+  return serialize ? serialize(out, resolveSyncId) : out;
 }
 
 /**

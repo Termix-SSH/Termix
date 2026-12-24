@@ -383,24 +383,18 @@ export async function getAllSettings(
     scope,
     normalizeScopeId(scope, scopeId),
   );
-  const byKey = new Map(rows.map((row) => [row.key, row]));
-
-  const values: Record<string, unknown> = {};
-  for (const field of fields) {
-    if (options.storedOnly && !byKey.has(field.key)) continue;
-    values[field.key] = await resolveFieldValue(
-      field,
-      byKey.get(field.key),
-      options,
-    );
-  }
-  return values;
+  return declaredValues(
+    fields,
+    new Map(rows.map((row) => [row.key, row])),
+    options,
+  );
 }
 
 /** getAllSettings for many hosts in one query. Every host has an entry. */
 export async function getAllHostSettings(
   manifest: PluginManifest,
   hostIds: number[],
+  options: GetAllOptions = {},
 ): Promise<Map<number, Record<string, unknown>>> {
   const fields = declaredFields(manifest, "host");
   const rows =
@@ -419,17 +413,26 @@ export async function getAllHostSettings(
 
   const result = new Map<number, Record<string, unknown>>();
   for (const hostId of hostIds) {
-    const stored = byHost.get(String(hostId));
-    const values: Record<string, unknown> = {};
-    for (const field of fields) {
-      const row = stored?.get(field.key);
-      values[field.key] = row
-        ? await resolveFieldValue(field, row)
-        : field.default;
-    }
-    result.set(hostId, values);
+    result.set(
+      hostId,
+      await declaredValues(fields, byHost.get(String(hostId)), options),
+    );
   }
   return result;
+}
+
+async function declaredValues(
+  fields: PluginSettingsField[],
+  stored: Map<string, { value: string | null; encrypted: boolean }> | undefined,
+  options: GetAllOptions,
+): Promise<Record<string, unknown>> {
+  const values: Record<string, unknown> = {};
+  for (const field of fields) {
+    const row = stored?.get(field.key);
+    if (options.storedOnly && !row) continue;
+    values[field.key] = await resolveFieldValue(field, row, options);
+  }
+  return values;
 }
 
 /** Shared by getAllSettings and the host-list projection. */

@@ -7,7 +7,7 @@
  */
 
 import crypto from "crypto";
-import { and, eq, getTableColumns, type SQL } from "drizzle-orm";
+import { and, eq, getTableColumns, inArray, type SQL } from "drizzle-orm";
 import type {
   SQLiteColumn,
   SQLiteTableWithColumns,
@@ -202,9 +202,16 @@ export async function findStoredIds(
 ): Promise<Record<string, number>> {
   const ids: Record<string, number> = {};
   if (entity.singleton || !entity.table) return ids;
-  for (const syncId of new Set(syncIds)) {
-    const row = await findStoredRow(entity, userId, syncId);
-    if (row && typeof row.id === "number") ids[syncId] = row.id;
+  if (syncIds.length === 0) return ids;
+  const table = tableOf(entity);
+  const rows = await db()
+    .select({ id: table.id, syncId: table.syncId })
+    .from(table)
+    .where(
+      and(eq(ownerColumn(entity), userId), inArray(table.syncId, syncIds)),
+    );
+  for (const row of rows) {
+    if (typeof row.id === "number") ids[row.syncId] = row.id;
   }
   return ids;
 }
@@ -282,6 +289,40 @@ export function createResolvers(
   };
 }
 
+/**
+ * resolveSyncId for a pass over all of a user's rows: the ids of their own
+ * rows are read once per entity, and any other id is looked up once.
+ */
+function rememberSyncIds(
+  userId: string,
+  resolveSyncId: ResolveSyncId,
+): ResolveSyncId {
+  const own = new Map<string, Promise<Map<number, string>>>();
+  const others = new Map<string, Promise<string | null>>();
+  const listOwn = async (entityType: string) => {
+    const target = getEntity(entityType);
+    if (!target?.table || target.singleton) return new Map<number, string>();
+    const table = tableOf(target);
+    const rows = await db()
+      .select({ id: table.id, syncId: table.syncId })
+      .from(table)
+      .where(eq(ownerColumn(target), userId));
+    return new Map<number, string>(
+      rows.filter((row) => row.syncId).map((row) => [row.id, row.syncId]),
+    );
+  };
+  return async (entityType, id) => {
+    let ids = own.get(entityType);
+    if (!ids) own.set(entityType, (ids = listOwn(entityType)));
+    const known = (await ids).get(id);
+    if (known) return known;
+    const key = `${entityType}:${id}`;
+    let other = others.get(key);
+    if (!other) others.set(key, (other = resolveSyncId(entityType, id)));
+    return other;
+  };
+}
+
 interface WireRow {
   syncId: string;
   wire: SyncRow;
@@ -299,7 +340,6 @@ export async function loadWireRows(
   entity: RegisteredSyncEntity,
   userId: string,
   resolvers: Resolvers,
-  options: { filter?: (row: SyncRow) => boolean } = {},
 ): Promise<LoadResult> {
   const key = await getHashKey();
   const rows = new Map<string, WireRow>();
@@ -314,16 +354,22 @@ export async function loadWireRows(
   }
 
   const dataKey = DataCrypto.getUserDataKey(userId);
+  const syncing: SyncRow[] = [];
   for (const stored of await listStoredRows(entity, userId)) {
-    if (!(await rowSyncs(entity, stored))) continue;
-    if (options.filter && !options.filter(stored)) continue;
+    if (await rowSyncs(entity, stored)) syncing.push(stored);
+  }
+  if (syncing.length === 0) return { rows, failed };
+  const resolveSyncId = rememberSyncIds(userId, resolvers.resolveSyncId);
+  const serialize = await entity.prepareSerialize?.(syncing, userId);
+  for (const stored of syncing) {
     const syncId = await ensureSyncId(entity, stored);
     try {
       const plain = decryptFields(entity, stored, dataKey);
       const serialized = await serializeReferences(
         entity,
         plain,
-        resolvers.resolveSyncId,
+        resolveSyncId,
+        serialize,
       );
       const wire = toWire(entity, serialized, syncId);
       rows.set(syncId, { syncId, wire, hash: hashWire(entity, wire, key) });

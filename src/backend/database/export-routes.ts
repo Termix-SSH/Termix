@@ -26,7 +26,7 @@ import {
   type SettingData,
 } from "./export-settings.js";
 import {
-  listProtocolLogins,
+  listProtocolLoginsForHosts,
   toPortableLogins,
 } from "../hosts/protocol-auth/protocol-auth.js";
 import { parseUserAgent } from "../auth/user-agent-parser.js";
@@ -331,13 +331,16 @@ export function registerExportRoute(
         const insertProtocolAuth = exportDb.prepare(
           "INSERT INTO host_protocol_auth (host_id, protocol, auth_type, credential_id, username, password, fields) VALUES (?, ?, ?, ?, ?, ?, ?)",
         );
-        for (const host of sshHosts) {
-          const logins = toPortableLogins(
-            await listProtocolLogins(host.id as number, userId),
-          );
-          for (const [protocol, login] of Object.entries(logins)) {
+        const protocolLogins = await listProtocolLoginsForHosts(
+          sshHosts.map((host) => host.id as number),
+          userId,
+        );
+        for (const [hostId, logins] of protocolLogins) {
+          for (const [protocol, login] of Object.entries(
+            toPortableLogins(logins),
+          )) {
             insertProtocolAuth.run(
-              host.id,
+              hostId,
               protocol,
               login.authType,
               login.credentialId,

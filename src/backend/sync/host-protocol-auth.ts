@@ -24,13 +24,11 @@ type ResolveId = (entityType: string, syncId: string) => Promise<number | null>;
 const CREDENTIALS = "sshCredentials";
 
 export async function exportProtocolLogins(
-  hostId: number,
-  ownerId: string,
+  logins: HostProtocolLogin[],
   resolveSyncId: ResolveSyncId,
 ): Promise<SyncRow> {
   const out: SyncRow = {};
-  const portable = toPortableLogins(await listProtocolLogins(hostId, ownerId));
-  for (const [protocol, login] of Object.entries(portable)) {
+  for (const [protocol, login] of Object.entries(toPortableLogins(logins))) {
     const { credentialId, ...rest } = login;
     out[protocol] = {
       ...rest,

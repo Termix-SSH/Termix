@@ -24,7 +24,7 @@ vi.mock("../../../hosts/host-plugin-settings.js", () => ({
   loadHostPluginSettings: async () => new Map(),
 }));
 vi.mock("../../../hosts/protocol-auth/protocol-auth.js", () => ({
-  listProtocolLogins: async () => [],
+  listProtocolLoginsForHosts: async () => new Map(),
   toPortableLogins: () => ({
     rdp: {
       authType: "credential",

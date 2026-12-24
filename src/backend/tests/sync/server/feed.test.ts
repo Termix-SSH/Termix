@@ -41,13 +41,16 @@ vi.mock("../../../sync/records.js", () => ({
   recordKey: (type: string, id: string) => `${type}:${id}`,
   listRecords: async () => state.records,
   allocateSeq: async () => ++state.seq,
-  putRecord: async (
+  putRecords: async (
     _user: string,
-    type: string,
-    id: string,
-    record: Record<string, unknown>,
+    changes: Array<{
+      entityType: string;
+      syncId: string;
+      values: Record<string, unknown>;
+    }>,
   ) => {
-    state.puts.push([type, id, record]);
+    for (const { entityType, syncId, values } of changes)
+      state.puts.push([entityType, syncId, values]);
   },
 }));
 

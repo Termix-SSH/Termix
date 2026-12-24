@@ -59,6 +59,8 @@ interface ResolveHostOptions {
    * one and with `loginRequired: true`, instead of null.
    */
   allowMissingLogin?: boolean;
+  /** For a caller that reads the plugin settings of many hosts itself. */
+  withoutPluginSettings?: boolean;
 }
 
 /**
@@ -266,6 +268,8 @@ export async function resolveHostById(
     }
     throw error;
   }
+
+  if (options.withoutPluginSettings) return host as unknown as SSHHost;
 
   // Keyboard-interactive handlers run synchronously mid-handshake and can
   // only read their host settings from here.
