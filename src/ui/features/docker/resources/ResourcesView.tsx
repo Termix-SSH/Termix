@@ -3,12 +3,14 @@ import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
 import { FormFooter } from "@/components/form-row";
 import { Button, IconButton } from "@/components/button";
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { InlineView } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorLine, FormRow } from "@/components/form-row";
 import {
   CodeSquareIcon,
   ContainerIcon,
+  FileDirectoryIcon,
   PackageIcon,
   SyncIcon,
   TrashIcon,
@@ -20,7 +22,6 @@ import { ToolbarSelect } from "@/components/panel-layout";
 import { SearchBox } from "@/components/search-box";
 import { StatusBadge } from "@/components/status";
 import { Table, type TableColumn } from "@/components/table";
-import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getErrorMessage } from "@/lib/error-message";
 import { useDockerApi } from "../docker-api";
@@ -33,8 +34,9 @@ import type {
   DockerVolume,
   ResourceKind,
 } from "../types";
+import { useDockerPolling } from "../use-docker-polling";
 
-export type ResourceSection = "images" | "volumes" | "networks";
+type ResourceSection = "images" | "volumes" | "networks";
 
 const KIND: Record<ResourceSection, ResourceKind> = {
   images: "image",
@@ -64,6 +66,8 @@ interface ResourcesViewProps {
   nav: React.ReactNode;
   /** Missing where the host can't make containers. */
   onCreateContainer?: (image: string) => void;
+  /** Opens a volume's or an image's files; missing when it can't be done. */
+  onBrowse?: (name: string) => void;
 }
 
 /** Images, volumes or networks of a host, with add, inspect, remove and prune. */
@@ -72,6 +76,7 @@ export function ResourcesView({
   section,
   nav,
   onCreateContainer,
+  onBrowse,
 }: ResourcesViewProps): React.ReactElement {
   const { t } = useTranslation();
   const docker = useDockerApi();
@@ -101,14 +106,6 @@ export function ResourcesView({
   const [logins, setLogins] = React.useState(false);
   const [login, setLogin] = React.useState(() => emptyLogin());
 
-  React.useEffect(() => {
-    setLoaded(false);
-    setError(null);
-    setFilter("all");
-    setSearch("");
-    signatureRef.current = "";
-  }, [section]);
-
   const refresh = React.useCallback(async () => {
     try {
       let data: unknown;
@@ -135,11 +132,11 @@ export function ResourcesView({
     }
   }, [docker, section, sessionId, t]);
 
-  useAdaptivePolling(
-    refresh,
-    { minIntervalMs: 10000, maxIntervalMs: 60000, stablePollsPerStep: 3 },
-    true,
-  );
+  useDockerPolling(refresh, {
+    minIntervalMs: 10000,
+    maxIntervalMs: 60000,
+    stablePollsPerStep: 3,
+  });
 
   const rows: Row[] = React.useMemo(() => {
     if (section === "images") {
@@ -480,6 +477,16 @@ export function ResourcesView({
                   },
                 ]
               : []),
+            ...(kind !== "network" && onBrowse
+              ? [
+                  {
+                    id: "files",
+                    label: t("docker.files.browse"),
+                    icon: <FileDirectoryIcon />,
+                    onSelect: () => onBrowse(row.target),
+                  },
+                ]
+              : []),
             {
               id: "inspect",
               label: t("docker.resources.inspect"),
@@ -609,7 +616,11 @@ export function ResourcesView({
         }}
         title={inspecting?.name ?? ""}
       >
-        <pre className="overflow-auto p-3 font-mono text-small text-fg">
+        <pre
+          tabIndex={0}
+          translate="no"
+          className="overflow-auto p-3 font-mono text-small text-fg"
+        >
           {inspecting ? JSON.stringify(inspecting.data, null, 2) : ""}
         </pre>
       </InlineView>

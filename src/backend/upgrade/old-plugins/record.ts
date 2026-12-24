@@ -8,7 +8,7 @@ import type { UsageReason } from "./usage.js";
 
 export const OLD_PLUGINS_KEY = "old_plugins_after_update";
 
-export type OldPluginStatus = "waiting" | "back" | "off" | "failed" | "retired";
+type OldPluginStatus = "waiting" | "back" | "off" | "failed" | "retired";
 
 export interface OldPluginEntry {
   id: string;

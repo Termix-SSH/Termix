@@ -1,3 +1,4 @@
+import { mirrored } from "@/i18n/direction";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { Button, ButtonGroup } from "@/components/button";
@@ -64,8 +65,7 @@ export default function LayoutPlace() {
       out.push({ value: id, label: t(action.titleKey) });
     }
     return out;
-    // Host actions change when plugins load, and so do the tab types.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- host actions change when plugins load, and so do tab types
   }, [t, tabTypes]);
 
   const layoutSwitch = (
@@ -98,9 +98,9 @@ export default function LayoutPlace() {
           <LayoutPreview
             layout={layout}
             label={t("frame.layout.previewLabel", {
-              sidebar: t(`frame.layout.${layout.sidebarSide}`),
+              sidebar: t(`frame.layout.${mirrored(layout.sidebarSide)}`),
               tabBar: t(`frame.layout.tabBar_${layout.tabBar}`),
-              tools: t(`frame.layout.toolRow_${layout.toolRow}`),
+              tools: t(`frame.layout.toolRow_${mirrored(layout.toolRow)}`),
               bottomBar: t(`frame.layout.bottomBar_${layout.bottomBar}`),
             })}
           />
@@ -116,7 +116,8 @@ export default function LayoutPlace() {
             onChange={(value) => setLayout({ sidebarSide: value })}
             items={(["left", "right"] as const).map((value) => ({
               value,
-              label: t(`frame.layout.${value}`),
+              // "left" is the start side, so it is named as it looks.
+              label: t(`frame.layout.${mirrored(value)}`),
             }))}
           />
         </SettingRow>
@@ -146,7 +147,7 @@ export default function LayoutPlace() {
             onChange={(value) => setLayout({ toolRow: value })}
             items={(["top", "left"] as const).map((value) => ({
               value,
-              label: t(`frame.layout.toolRow_${value}`),
+              label: t(`frame.layout.toolRow_${mirrored(value)}`),
             }))}
           />
         </SettingRow>

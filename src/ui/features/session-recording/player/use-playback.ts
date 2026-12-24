@@ -30,7 +30,7 @@ export function saveChoices(choices: Choices): void {
   saveLocalJson(STORED, choices);
 }
 
-export function terminalLook(look: ConsoleLook) {
+function terminalLook(look: ConsoleLook) {
   return {
     fontFamily: look.fontFamily,
     fontSize: look.fontSize,

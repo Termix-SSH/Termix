@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useRef, useState, type MutableRefObject } from "react";
 import type { TabHandle } from "@/app-api";
 import {
@@ -160,6 +159,7 @@ export function useShellKeybindings({
       window.removeEventListener("keydown", handleKeyDown, true);
       window.removeEventListener(GLOBAL_KEYBINDING_EVENT, handleAction);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- listeners are added once and read only refs and state setters
   }, []);
 
   // Desktop app on Windows and Linux: Ctrl+W closes the tab unless what has
@@ -174,6 +174,7 @@ export function useShellKeybindings({
     };
     window.addEventListener("keydown", handle);
     return () => window.removeEventListener("keydown", handle);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- listeners are added once and read only refs
   }, []);
 
   const [commandPaletteShortcutEnabled, setCommandPaletteShortcutEnabled] =
@@ -200,6 +201,7 @@ export function useShellKeybindings({
       window.removeEventListener("blur", shortcut.reset);
       window.removeEventListener("compositionstart", shortcut.reset);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- palette.setOpen is a state setter
   }, [commandPaletteShortcutEnabled]);
 
   // Ctrl+Shift+E shows a hidden sidebar, or goes back to the page or host
@@ -220,6 +222,7 @@ export function useShellKeybindings({
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- listeners are added once and read only refs and state setters
   }, []);
 
   // Split-screen and tab navigation hotkeys
@@ -310,6 +313,7 @@ export function useShellKeybindings({
       globalShortcutHandler.current = null;
       window.removeEventListener("keydown", handleKeyDown);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- listeners are added once and read only refs and state setters
   }, []);
 
   useEffect(() => {

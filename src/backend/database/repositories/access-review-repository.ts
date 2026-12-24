@@ -43,10 +43,7 @@ interface AccessReviewFilter {
 
 /** Reads every share across hosts, folders and credentials for admins. */
 export class AccessReviewRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async list(filter: AccessReviewFilter = {}): Promise<AccessReviewRow[]> {
     const rows: AccessReviewRow[] = [];
@@ -293,7 +290,6 @@ export class AccessReviewRepository {
         ),
       );
     const removed = rowsAffected(folders) + rowsAffected(credentials);
-    if (removed > 0) await this.onWrite?.();
     return removed;
   }
 }

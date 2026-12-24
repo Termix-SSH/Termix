@@ -2,12 +2,10 @@
  * A small S3 client for backups: AWS, MinIO, Garage and other compatible
  * stores, through the outbound guard.
  */
+import { readTextLimited } from "../../utils/read-limited.js";
 import { open, stat } from "node:fs/promises";
 import { isIP } from "node:net";
-import {
-  readResponseTextLimited,
-  safeOutboundFetch,
-} from "../safe-outbound-fetch.js";
+import { safeOutboundFetch } from "../safe-outbound-fetch.js";
 import { encode, encodePath, sha256Hex, signS3 } from "./sigv4.js";
 import { all, childText, escapeXml, parseXml } from "./xml.js";
 
@@ -51,7 +49,7 @@ export interface S3Object {
   modifiedAt: string | null;
 }
 
-export const PART_SIZE = 8 * 1024 * 1024;
+const PART_SIZE = 8 * 1024 * 1024;
 const MAX_PARTS = 9000;
 const ANSWER_LIMIT = 4 * 1024 * 1024;
 const ATTEMPTS = 3;
@@ -81,7 +79,7 @@ export class S3Client {
   url(key?: string, query: Record<string, string> = {}): string {
     const base = new URL(this.settings.endpoint);
     let host = base.host;
-    let path = base.pathname.replace(/\/+$/, "");
+    let path = base.pathname.replace(/(?<!\/)\/+$/, "");
     if (this.pathStyle(base)) path += `/${encodePath(this.bucket)}`;
     else host = `${this.bucket}.${base.host}`;
     if (key !== undefined) path += `/${encodePath(key)}`;
@@ -155,7 +153,7 @@ export class S3Client {
   }
 
   private async text(response: Response): Promise<string> {
-    return readResponseTextLimited(response, ANSWER_LIMIT);
+    return readTextLimited(response, ANSWER_LIMIT);
   }
 
   /** Objects under a prefix, at most `limit`. */
@@ -196,7 +194,7 @@ export class S3Client {
 
   async getText(key: string, maxBytes: number): Promise<string> {
     const response = await this.send("GET", { key, retry: true });
-    return readResponseTextLimited(response, maxBytes);
+    return readTextLimited(response, maxBytes);
   }
 
   async put(key: string, body: Buffer, signal?: AbortSignal): Promise<void> {
@@ -255,7 +253,10 @@ export class S3Client {
       try {
         const parts: string[] = [];
         for (let position = 0; position < size; position += partSize) {
-          const body = await read(position, Math.min(partSize, size - position));
+          const body = await read(
+            position,
+            Math.min(partSize, size - position),
+          );
           const response = await this.send("PUT", {
             key,
             body,
@@ -328,7 +329,7 @@ async function answerError(response: Response): Promise<S3Error> {
   const { status } = response;
   let code = `Http${status}`;
   try {
-    const text = await readResponseTextLimited(response, 64 * 1024);
+    const text = await readTextLimited(response, 64 * 1024);
     if (text.includes("<Error")) {
       code = safeCode(childText(parseXml(text), "Code")) ?? code;
     }

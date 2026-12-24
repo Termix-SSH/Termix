@@ -1,6 +1,7 @@
 import React from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
+import { Badge } from "@/components/badge";
 import { AddButton, IconButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorLine, FormRow } from "@/components/form-row";
@@ -10,22 +11,26 @@ import { TableLayout } from "@/components/layouts/layouts";
 import { FormFooter } from "@/components/form-row";
 import { LoadingState } from "@/components/loading-state";
 import { Pane } from "@/components/pane";
-import { ToolbarSelect } from "@/components/panel-layout";
+import { Segmented, ToolbarSelect } from "@/components/panel-layout";
 import { ListRow } from "@/components/list";
 import { DockerPhoneList } from "../components/DockerPhoneList";
 import { SearchBox } from "@/components/search-box";
 import { InlineView } from "@/components/surface/surface-scope";
 import { Table, type TableColumn } from "@/components/table";
 import { Textarea } from "@/components/textarea";
-import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getErrorMessage } from "@/lib/error-message";
 import { useDockerApi } from "../docker-api";
 import type { DockerHost, StackSummary } from "../types";
+import { useSaveCheck } from "@/components/editor-lint/use-save-check";
 import { ComposeEditor } from "./ComposeEditor";
 import { StackDetail } from "./StackDetail";
 import { StackStateBadge } from "./StackStateBadge";
+import { GitStackFields, type GitForm } from "./GitStackFields";
+import { EMPTY_GIT_FORM } from "@/features/docker/stacks/git-form";
+import { nameFromUrl } from "./git-credentials";
 import { COMPOSE_TEMPLATE, STACK_NAME_RE } from "./stack-utils";
+import { useDockerPolling } from "../use-docker-polling";
 
 type StackFilter = "all" | "running" | "stopped" | "issues" | "idle";
 
@@ -45,6 +50,7 @@ export function StacksView({
   const { t } = useTranslation();
   const isMobile = useIsMobile();
   const docker = useDockerApi();
+  const saveCheck = useSaveCheck();
   const [stacks, setStacks] = React.useState<StackSummary[]>([]);
   const [root, setRoot] = React.useState("");
   const [loaded, setLoaded] = React.useState(false);
@@ -56,8 +62,11 @@ export function StacksView({
   const [newName, setNewName] = React.useState("");
   const [newCompose, setNewCompose] = React.useState(COMPOSE_TEMPLATE);
   const [newEnv, setNewEnv] = React.useState("");
+  const [source, setSource] = React.useState<"file" | "git">("file");
+  const [gitForm, setGitForm] = React.useState<GitForm>(EMPTY_GIT_FORM);
   const [saving, setSaving] = React.useState(false);
   const signatureRef = React.useRef("");
+  const checkedRef = React.useRef(false);
 
   const refresh = React.useCallback(async () => {
     try {
@@ -68,6 +77,20 @@ export function StacksView({
       setStacks(result.stacks);
       setRoot(result.root);
       setError(null);
+      // The optional update check, once each time the list is opened.
+      if (
+        !checkedRef.current &&
+        result.stacks.some((stack) => stack.git?.checkDue)
+      ) {
+        checkedRef.current = true;
+        docker
+          .checkGitStacks(sessionId)
+          .then(async () => {
+            const next = await docker.listStacks(sessionId);
+            setStacks(next.stacks);
+          })
+          .catch(() => {});
+      }
       return changed;
     } catch (err) {
       setError(getErrorMessage(err, t("docker.stacks.listFailed")));
@@ -77,15 +100,50 @@ export function StacksView({
     }
   }, [docker, sessionId, t]);
 
-  useAdaptivePolling(
+  useDockerPolling(
     refresh,
     { minIntervalMs: 5000, maxIntervalMs: 30000, stablePollsPerStep: 3 },
     !selected,
   );
 
   const nameValid = STACK_NAME_RE.test(newName);
+  const ready =
+    nameValid &&
+    (source === "file" ? !!newCompose.trim() : !!gitForm.url.trim());
+
+  const created = (name: string) => {
+    toast.success(t("docker.stacks.created", { name }));
+    setCreating(false);
+    setSelected(name);
+    setNewName("");
+    setNewCompose(COMPOSE_TEMPLATE);
+    setNewEnv("");
+    setGitForm(EMPTY_GIT_FORM);
+    void refresh();
+  };
+
+  const createFromGit = async () => {
+    setSaving(true);
+    try {
+      await docker.createGitStack(sessionId, {
+        name: newName,
+        url: gitForm.url.trim(),
+        branch: gitForm.branch.trim() || undefined,
+        composePath: gitForm.composePath.trim() || undefined,
+        credentialId: gitForm.credentialId
+          ? Number(gitForm.credentialId)
+          : undefined,
+      });
+      created(newName);
+    } catch (err) {
+      toast.error(getErrorMessage(err, t("docker.stacks.createFailed")));
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const create = async () => {
+    if (!(await saveCheck.ask("compose.yaml", newCompose))) return;
     setSaving(true);
     try {
       await docker.createStack(sessionId, {
@@ -93,13 +151,7 @@ export function StacksView({
         compose: newCompose,
         env: newEnv || undefined,
       });
-      toast.success(t("docker.stacks.created", { name: newName }));
-      setCreating(false);
-      setSelected(newName);
-      setNewName("");
-      setNewCompose(COMPOSE_TEMPLATE);
-      setNewEnv("");
-      void refresh();
+      created(newName);
     } catch (err) {
       toast.error(getErrorMessage(err, t("docker.stacks.createFailed")));
     } finally {
@@ -133,6 +185,11 @@ export function StacksView({
     return stack.state === "not-deployed";
   });
 
+  const updateBadge = (stack: StackSummary) =>
+    stack.git?.updateAvailable ? (
+      <Badge variant="accent">{t("docker.stacks.git.updateAvailable")}</Badge>
+    ) : null;
+
   const columns: TableColumn<StackSummary>[] = [
     {
       id: "name",
@@ -140,7 +197,10 @@ export function StacksView({
       width: 240,
       sortValue: (stack) => stack.name,
       cell: (stack) => (
-        <span className="truncate font-strong">{stack.name}</span>
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="truncate font-strong">{stack.name}</span>
+          {updateBadge(stack)}
+        </span>
       ),
     },
     {
@@ -167,9 +227,11 @@ export function StacksView({
       header: t("docker.stacks.source"),
       dim: true,
       cell: (stack) =>
-        stack.managed
-          ? t("docker.stacks.managed")
-          : t("docker.stacks.external"),
+        stack.git
+          ? t("docker.stacks.git.source")
+          : stack.managed
+            ? t("docker.stacks.managed")
+            : t("docker.stacks.external"),
     },
   ];
 
@@ -251,6 +313,7 @@ export function StacksView({
               <ListRow
                 key={stack.name}
                 title={stack.name}
+                badges={updateBadge(stack)}
                 end={<StackStateBadge state={stack.state} />}
                 onSelect={() => setSelected(stack.name)}
                 menu={actionsFor(stack)}
@@ -277,15 +340,36 @@ export function StacksView({
         footer={
           <FormFooter
             onCancel={() => setCreating(false)}
-            onSave={() => void create()}
+            onSave={() => void (source === "git" ? createFromGit() : create())}
             saveLabel={t("docker.stacks.create")}
             cancelLabel={t("common.cancel")}
             saving={saving}
-            disabled={!nameValid || !newCompose.trim()}
+            disabled={!ready}
           />
         }
       >
-        <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto p-4">
+          <Segmented
+            label={t("docker.stacks.git.from")}
+            value={source}
+            onChange={(next) => setSource(next as "file" | "git")}
+            className="self-start"
+            options={[
+              { value: "file", label: t("docker.stacks.git.fromFile") },
+              { value: "git", label: t("docker.stacks.git.fromGit") },
+            ]}
+          />
+          {source === "git" && (
+            <GitStackFields
+              value={gitForm}
+              onChange={(next) => {
+                setGitForm(next);
+                if (!newName || newName === nameFromUrl(gitForm.url)) {
+                  setNewName(nameFromUrl(next.url));
+                }
+              }}
+            />
+          )}
           <FormRow
             label={t("docker.stacks.name")}
             htmlFor="docker-stack-name"
@@ -308,32 +392,39 @@ export function StacksView({
               className="font-mono"
             />
           </FormRow>
-          <FormRow
-            label={t("docker.stacks.compose")}
-            className="min-h-0 flex-1"
-          >
-            <Pane edge="top" className="flex h-dialog min-h-0 flex-1 flex-col">
-              <ComposeEditor
-                value={newCompose}
-                onChange={setNewCompose}
-                placeholder={t("docker.stacks.compose")}
+          {source === "file" && (
+            <FormRow
+              label={t("docker.stacks.compose")}
+              className="min-h-0 flex-1"
+            >
+              <Pane
+                edge="top"
+                className="flex h-dialog min-h-0 flex-1 flex-col"
+              >
+                <ComposeEditor
+                  value={newCompose}
+                  onChange={setNewCompose}
+                  placeholder={t("docker.stacks.compose")}
+                />
+              </Pane>
+            </FormRow>
+          )}
+          {source === "file" && (
+            <FormRow
+              label={t("docker.stacks.envOptional")}
+              htmlFor="docker-stack-env"
+            >
+              <Textarea
+                id="docker-stack-env"
+                value={newEnv}
+                onChange={(event) => setNewEnv(event.target.value)}
+                spellCheck={false}
+                rows={5}
+                placeholder="KEY=value"
+                className="font-mono"
               />
-            </Pane>
-          </FormRow>
-          <FormRow
-            label={t("docker.stacks.envOptional")}
-            htmlFor="docker-stack-env"
-          >
-            <Textarea
-              id="docker-stack-env"
-              value={newEnv}
-              onChange={(event) => setNewEnv(event.target.value)}
-              spellCheck={false}
-              rows={5}
-              placeholder="KEY=value"
-              className="font-mono"
-            />
-          </FormRow>
+            </FormRow>
+          )}
         </div>
       </InlineView>
     </>

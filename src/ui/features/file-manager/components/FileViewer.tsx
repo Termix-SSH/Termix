@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { LoadingState } from "@/components/loading-state";
@@ -18,7 +17,14 @@ import {
   ZoomInIcon,
   ZoomOutIcon,
 } from "@/components/icons";
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { formatPreviewSize } from "../file-manager-utils";
 import {
   loadAudioPreview,
@@ -29,6 +35,15 @@ import {
 } from "../file-preview-preload";
 import { shortcutKey } from "../lib/shortcut-key";
 import type { CodeEditorHandle } from "@/components/code-editor";
+import { kit } from "@/components/kit-looks";
+import type { FileViewerProps } from "./file-viewer-types";
+import { getFileType } from "./file-kind";
+import { FileViewerShortcuts } from "./FileViewerShortcuts";
+
+/** An unknown file above this asks before it opens as text. */
+const WARNING_SIZE = 50 * 1024 * 1024;
+const MIN_FONT_SIZE = 8;
+const MAX_FONT_SIZE = 32;
 
 const ArchivePreview = lazy(() => import("./ArchivePreview"));
 const CodeEditor = lazy(loadCodeEditor);
@@ -37,11 +52,6 @@ const MarkdownRenderer = lazy(loadMarkdownRenderer);
 const PdfPreview = lazy(loadPdfPreview);
 const AudioPreview = lazy(loadAudioPreview);
 
-import type { FileViewerProps } from "./file-viewer-types";
-import { getFileType } from "./file-kind";
-import { FileViewerShortcuts } from "./FileViewerShortcuts";
-
-import { kit } from "@/components/kit-looks";
 function PreviewFallback({ label }: { label: string }) {
   return (
     <div className="h-full flex items-center justify-center">
@@ -72,6 +82,68 @@ function TextAtLine({ text, line }: { text: string; line?: number }) {
   );
 }
 
+const VIDEO_TYPES: Record<string, string> = {
+  webm: "video/webm",
+  mkv: "video/x-matroska",
+  avi: "video/x-msvideo",
+  mov: "video/quicktime",
+  wmv: "video/x-ms-wmv",
+  flv: "video/x-flv",
+};
+
+function VideoPreview({
+  file,
+  content,
+  onDownload,
+  onMediaDimensionsChange,
+}: Pick<
+  FileViewerProps,
+  "file" | "content" | "onDownload" | "onMediaDimensionsChange"
+>) {
+  const { t } = useTranslation();
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+  const mimeType = VIDEO_TYPES[ext] ?? "video/mp4";
+  return (
+    <div className="w-full max-w-preview-width">
+      <div className="relative">
+        <video
+          controls
+          className="w-full"
+          style={{
+            maxHeight: "calc(100vh - var(--tmx-menu))",
+            backgroundColor: "var(--tmx-content)",
+          }}
+          preload="metadata"
+          onLoadedMetadata={({ currentTarget: video }) => {
+            if (video.videoWidth && video.videoHeight) {
+              onMediaDimensionsChange?.({
+                width: video.videoWidth,
+                height: video.videoHeight,
+              });
+            }
+          }}
+        >
+          <source src={`data:${mimeType};base64,${content}`} type={mimeType} />
+          <div className="text-center text-fg-dim p-4">
+            <AlertIcon className="w-control h-control mx-auto mb-2" />
+            <p>{t("fileManager.videoUnsupported")}</p>
+            {onDownload && (
+              <Button
+                variant="outline"
+                onClick={onDownload}
+                className="mt-2 flex items-center gap-2 mx-auto"
+              >
+                <DownloadIcon className="w-4 h-4" />
+                {t("fileManager.downloadToPlay")}
+              </Button>
+            )}
+          </div>
+        </video>
+      </div>
+    </div>
+  );
+}
+
 export function FileViewer({
   file,
   content = "",
@@ -93,9 +165,7 @@ export function FileViewer({
 }: FileViewerProps) {
   const { t } = useTranslation();
   const [editedContent, setEditedContent] = useState(content);
-  const [, setOriginalContent] = useState(savedContent || content);
-  const [hasChanges, setHasChanges] = useState(false);
-  const [showLargeFileWarning, setShowLargeFileWarning] = useState(false);
+  const [warningClosed, setWarningClosed] = useState(false);
   const [forceShowAsText, setForceShowAsText] = useState(false);
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
   const [editorFocused, setEditorFocused] = useState(false);
@@ -106,29 +176,16 @@ export function FileViewer({
   });
   const editorRef = useRef<CodeEditorHandle | null>(null);
 
-  const MIN_FONT_SIZE = 8;
-  const MAX_FONT_SIZE = 32;
-
-  const decreaseFontSize = () => {
-    setEditorFontSize((prev) => {
-      const next = Math.max(MIN_FONT_SIZE, prev - 1);
-      localStorage.setItem("fileManagerEditorFontSize", String(next));
-      return next;
-    });
-  };
-
-  const increaseFontSize = () => {
-    setEditorFontSize((prev) => {
-      const next = Math.min(MAX_FONT_SIZE, prev + 1);
-      localStorage.setItem("fileManagerEditorFontSize", String(next));
-      return next;
-    });
+  const changeFontSize = (step: number) => {
+    const next = Math.min(
+      MAX_FONT_SIZE,
+      Math.max(MIN_FONT_SIZE, editorFontSize + step),
+    );
+    localStorage.setItem("fileManagerEditorFontSize", String(next));
+    setEditorFontSize(next);
   };
 
   const fileTypeInfo = getFileType(file.name);
-
-  const WARNING_SIZE = 50 * 1024 * 1024;
-  const MAX_SIZE = Number.MAX_SAFE_INTEGER;
 
   // A line number means the source, not rendered Markdown.
   const rendered = fileTypeInfo.type === "markdown" && line === undefined;
@@ -141,44 +198,27 @@ export function FileViewer({
       (forceShowAsText || !file.size || file.size <= WARNING_SIZE));
 
   const isLargeFile = file.size && file.size > WARNING_SIZE;
-  const isTooLarge = file.size && file.size > MAX_SIZE;
+  const showLargeFileWarning =
+    fileTypeInfo.type === "unknown" &&
+    !!isLargeFile &&
+    !forceShowAsText &&
+    !warningClosed;
+  const hasChanges = content !== savedContent;
 
   useEffect(() => {
     setEditedContent(content);
-    if (savedContent) {
-      setOriginalContent(savedContent);
-    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only another file or a reset may replace what is being edited
   }, [file.name, file.path, resetKey]);
-
-  useEffect(() => {
-    setHasChanges(content !== savedContent);
-
-    if (fileTypeInfo.type === "unknown" && isLargeFile && !forceShowAsText) {
-      setShowLargeFileWarning(true);
-    } else {
-      setShowLargeFileWarning(false);
-    }
-  }, [content, savedContent, fileTypeInfo.type, isLargeFile, forceShowAsText]);
 
   const handleContentChange = (newContent: string) => {
     setEditedContent(newContent);
-    setHasChanges(newContent !== savedContent);
     onContentChange?.(newContent);
   };
 
-  const handleSave = () => {
+  const handleSave = useCallback(() => {
     if (isSaving) return;
     onSave?.(editedContent);
-  };
-
-  const handleRevert = () => {
-    if (onRevert) {
-      onRevert();
-    } else {
-      setEditedContent(savedContent);
-      setHasChanges(false);
-    }
-  };
+  }, [isSaving, onSave, editedContent]);
 
   useEffect(() => {
     if (!editorFocused || !isEditable) return;
@@ -198,15 +238,6 @@ export function FileViewer({
       document.removeEventListener("keydown", handleKeyDown, true);
     };
   }, [editorFocused, isEditable, handleSave]);
-
-  const handleConfirmOpenAsText = () => {
-    setForceShowAsText(true);
-    setShowLargeFileWarning(false);
-  };
-
-  const handleCancelOpenAsText = () => {
-    setShowLargeFileWarning(false);
-  };
 
   if (isLoading) {
     return (
@@ -251,7 +282,7 @@ export function FileViewer({
             <Button
               variant="ghost"
               size="sm"
-              onClick={decreaseFontSize}
+              onClick={() => changeFontSize(-1)}
               disabled={editorFontSize <= MIN_FONT_SIZE}
               title={t("fileManager.decreaseFontSize")}
               aria-label={t("fileManager.decreaseFontSize")}
@@ -265,7 +296,7 @@ export function FileViewer({
             <Button
               variant="ghost"
               size="sm"
-              onClick={increaseFontSize}
+              onClick={() => changeFontSize(1)}
               disabled={editorFontSize >= MAX_FONT_SIZE}
               title={t("fileManager.increaseFontSize")}
               aria-label={t("fileManager.increaseFontSize")}
@@ -292,7 +323,7 @@ export function FileViewer({
             <Button
               variant="outline"
               size="sm"
-              onClick={handleRevert}
+              onClick={onRevert}
               disabled={isSaving}
               className="flex items-center gap-2"
             >
@@ -372,32 +403,22 @@ export function FileViewer({
                       size: formatPreviewSize(file.size, t),
                     })}
                   </p>
-                  {isTooLarge ? (
-                    <div className={`p-3 mb-4 ${kit.errorBox}`}>
-                      <p className="text-normal text-error font-strong">
-                        {t("fileManager.fileTooLarge")}
-                      </p>
-                    </div>
-                  ) : (
-                    <p className="text-normal text-fg-dim mb-4">
-                      {t("fileManager.confirmOpenAsText")}
-                    </p>
-                  )}
+                  <p className="text-normal text-fg-dim mb-4">
+                    {t("fileManager.confirmOpenAsText")}
+                  </p>
                 </div>
               </div>
 
               <div className="flex gap-3">
-                {!isTooLarge && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleConfirmOpenAsText}
-                    className="flex items-center gap-2"
-                  >
-                    <FileIcon className="w-4 h-4" />
-                    {t("fileManager.openAsText")}
-                  </Button>
-                )}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setForceShowAsText(true)}
+                  className="flex items-center gap-2"
+                >
+                  <FileIcon className="w-4 h-4" />
+                  {t("fileManager.openAsText")}
+                </Button>
                 <Button
                   variant="outline"
                   size="sm"
@@ -410,7 +431,7 @@ export function FileViewer({
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={handleCancelOpenAsText}
+                  onClick={() => setWarningClosed(true)}
                 >
                   {t("common.cancel")}
                 </Button>
@@ -450,6 +471,7 @@ export function FileViewer({
                 <CodeEditor
                   ref={editorRef}
                   fileName={file.name}
+                  filePath={file.path}
                   value={editedContent}
                   onChange={handleContentChange}
                   onFocus={() => setEditorFocused(true)}
@@ -462,6 +484,7 @@ export function FileViewer({
               </Suspense>
             ) : (
               <div
+                dir="ltr"
                 className={`h-full p-4 font-mono text-normal whitespace-pre-wrap overflow-auto thin-scrollbar text-fg ${kit.content}`}
               >
                 <TextAtLine
@@ -478,76 +501,12 @@ export function FileViewer({
 
         {fileTypeInfo.type === "video" && !showLargeFileWarning && (
           <div className="p-6 flex items-center justify-center h-full">
-            <div className="w-full max-w-preview-width">
-              {(() => {
-                const ext = file.name.split(".").pop()?.toLowerCase() || "";
-                const mimeType = (() => {
-                  switch (ext) {
-                    case "mp4":
-                      return "video/mp4";
-                    case "webm":
-                      return "video/webm";
-                    case "mkv":
-                      return "video/x-matroska";
-                    case "avi":
-                      return "video/x-msvideo";
-                    case "mov":
-                      return "video/quicktime";
-                    case "wmv":
-                      return "video/x-ms-wmv";
-                    case "flv":
-                      return "video/x-flv";
-                    default:
-                      return "video/mp4";
-                  }
-                })();
-
-                const videoUrl = `data:${mimeType};base64,${content}`;
-
-                return (
-                  <div className="relative">
-                    <video
-                      controls
-                      className="w-full"
-                      style={{
-                        maxHeight: "calc(100vh - var(--tmx-menu))",
-                        backgroundColor: "var(--tmx-content)",
-                      }}
-                      preload="metadata"
-                      onLoadedMetadata={(e) => {
-                        const video = e.currentTarget;
-                        if (
-                          onMediaDimensionsChange &&
-                          video.videoWidth &&
-                          video.videoHeight
-                        ) {
-                          onMediaDimensionsChange({
-                            width: video.videoWidth,
-                            height: video.videoHeight,
-                          });
-                        }
-                      }}
-                    >
-                      <source src={videoUrl} type={mimeType} />
-                      <div className="text-center text-fg-dim p-4">
-                        <AlertIcon className="w-control h-control mx-auto mb-2" />
-                        <p>{t("fileManager.videoUnsupported")}</p>
-                        {onDownload && (
-                          <Button
-                            variant="outline"
-                            onClick={onDownload}
-                            className="mt-2 flex items-center gap-2 mx-auto"
-                          >
-                            <DownloadIcon className="w-4 h-4" />
-                            {t("fileManager.downloadToPlay")}
-                          </Button>
-                        )}
-                      </div>
-                    </video>
-                  </div>
-                );
-              })()}
-            </div>
+            <VideoPreview
+              file={file}
+              content={content}
+              onDownload={onDownload}
+              onMediaDimensionsChange={onMediaDimensionsChange}
+            />
           </div>
         )}
 
@@ -563,7 +522,7 @@ export function FileViewer({
                     size="sm"
                     onClick={() => setMarkdownEditMode(true)}
                   >
-                    <PencilIcon className="w-4 h-4 mr-1" />
+                    <PencilIcon className="w-4 h-4 me-1" />
                     {t("fileManager.edit")}
                   </Button>
                   <Button
@@ -571,20 +530,20 @@ export function FileViewer({
                     size="sm"
                     onClick={() => setMarkdownEditMode(false)}
                   >
-                    <EyeIcon className="w-4 h-4 mr-1" />
+                    <EyeIcon className="w-4 h-4 me-1" />
                     {t("fileManager.preview")}
                   </Button>
                 </div>
-                <div className="flex items-center gap-2"></div>
               </div>
             </div>
 
             <div className="flex-1 flex overflow-hidden">
               {markdownEditMode ? (
                 <>
-                  <div className={`flex-1 ${kit.lineRight}`}>
+                  <div className={`flex-1 ${kit.lineEnd}`}>
                     <div className={`h-full p-4 ${kit.content}`}>
                       <textarea
+                        aria-label={t("fileManager.startWritingMarkdown")}
                         value={editedContent}
                         onChange={(e) => handleContentChange(e.target.value)}
                         onFocus={() => setEditorFocused(true)}

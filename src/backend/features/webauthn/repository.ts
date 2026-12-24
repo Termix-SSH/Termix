@@ -53,7 +53,6 @@ export function createCredentialRepository(
       await drizzle
         .insert(table)
         .values({ ...input, createdAt: new Date().toISOString() });
-      await db.persist();
     },
 
     async updateAuthState(
@@ -67,7 +66,6 @@ export function createCredentialRepository(
     ): Promise<void> {
       const drizzle = await client();
       await drizzle.update(table).set(state).where(eq(table.id, id));
-      await db.persist();
     },
 
     async deleteForUser(userId: string, id: string): Promise<void> {
@@ -75,7 +73,6 @@ export function createCredentialRepository(
       await drizzle
         .delete(table)
         .where(and(eq(table.id, id), eq(table.userId, userId)));
-      await db.persist();
     },
   };
 }

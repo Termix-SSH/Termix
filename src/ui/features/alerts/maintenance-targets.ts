@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import type { PluginHostRecord } from "@/app-api";
 
 /** Muting is for everyone, so it takes edit rights on the host. */
@@ -25,12 +26,10 @@ export function folderPaths(
   return [...paths].sort((a, b) => a.localeCompare(b));
 }
 
-export function formatWhen(iso: string, language: string): string {
-  return new Intl.DateTimeFormat(language, {
+export function formatWhen(iso: string): string {
+  return formatDateTime(iso, {
     weekday: "short",
-    hour: "2-digit",
-    minute: "2-digit",
     month: "short",
-    day: "numeric",
-  }).format(new Date(iso));
+    year: false,
+  });
 }

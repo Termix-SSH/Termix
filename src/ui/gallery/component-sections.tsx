@@ -78,7 +78,7 @@ import { Table, type TableColumn } from "@/components/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/tabs";
 import { Textarea } from "@/components/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { NavRow } from "@/components/frame-kit";
 import { WindowTabsSample } from "./tab-samples";
 import { menuContentClass } from "@/components/menu-styles";
@@ -428,7 +428,7 @@ export function TabsSection() {
           <IconButton label="Refresh">
             <SyncIcon />
           </IconButton>
-          <span className="ml-auto text-small text-fg-dim">3 selected</span>
+          <span className="ms-auto text-small text-fg-dim">3 selected</span>
         </ToolRow>
         <Tabs defaultValue="general">
           <TabsList className="line-t">
@@ -455,7 +455,7 @@ export function TabsSection() {
             web-01
           </StatusBarItem>
           <StatusBarItem>UTF-8</StatusBarItem>
-          <StatusBarItem className="ml-auto">Connected</StatusBarItem>
+          <StatusBarItem className="ms-auto">Connected</StatusBarItem>
         </StatusBar>
       </div>
     </Section>

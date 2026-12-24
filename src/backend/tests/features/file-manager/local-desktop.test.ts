@@ -4,10 +4,10 @@ import os from "node:os";
 import path from "node:path";
 import type { AddressInfo } from "node:net";
 import { PassThrough, Readable } from "node:stream";
+import { finished } from "node:stream/promises";
 import express from "express";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  isLaunchableFileName,
   registerLocalDesktop,
   sanitizeFileName,
 } from "../../../features/file-manager/local-desktop";
@@ -111,43 +111,6 @@ afterEach(async () => {
 });
 
 describe("helpers", () => {
-  it("flags names the OS would run", () => {
-    expect(isLaunchableFileName("setup.exe")).toBe(true);
-    expect(isLaunchableFileName("a.EXE. ")).toBe(true);
-    expect(isLaunchableFileName("notes.txt")).toBe(false);
-  });
-
-  it("refuses remote file names the OS would run instead of open", () => {
-    for (const name of [
-      "payload.exe",
-      "run.BAT",
-      "script.ps1",
-      "a.exe. ",
-      "a.cmd...",
-      "../../evil.vbs",
-      "start.command",
-      "launch.desktop",
-      "install.sh",
-    ]) {
-      expect(isLaunchableFileName(name)).toBe(true);
-    }
-  });
-
-  it("opens ordinary text files", () => {
-    for (const name of [
-      "nginx.conf",
-      "README.md",
-      "Dockerfile",
-      ".bashrc",
-      "config.json",
-      "index.ts",
-      "",
-      undefined,
-    ]) {
-      expect(isLaunchableFileName(name)).toBe(false);
-    }
-  });
-
   it("keeps temp file names inside one folder", () => {
     expect(sanitizeFileName("../../etc/pa:ss")).toBe("pa_ss");
     expect(sanitizeFileName("")).toBe("file");
@@ -305,6 +268,41 @@ describe("transfers", () => {
     expect(publish).toHaveBeenCalled();
   });
 
+  it("gives a download the time it had on the host", async () => {
+    harness = await setup();
+    const file = path.join(harness.tmp, "kept.bin");
+    const stream = fs.createWriteStream(file);
+    harness.local.fs.openDownload.mockResolvedValue({
+      path: file,
+      stream,
+      // Closed like the real one, so a late write can't change the time.
+      publish: vi.fn(async () => {
+        stream.end();
+        await finished(stream);
+        return file;
+      }),
+      abort: vi.fn(),
+    });
+    harness.local.pluginFetch.mockImplementation(async () => ({
+      ok: true,
+      status: 200,
+      headers: { get: () => "1" },
+      body: (async function* () {
+        yield new Uint8Array([1]);
+      })(),
+    }));
+    const modified = Date.UTC(2020, 1, 2);
+    const request = {
+      transferId: "d1",
+      origin: "local",
+      destPath: file,
+      rootPath: harness.tmp,
+    };
+    const res = await harness.call("/local/download", { ...request, modified });
+    expect(res.body).toMatchObject({ success: true });
+    expect(fs.statSync(file).mtimeMs).toBe(modified);
+  });
+
   it("aborts the partial file when the download fails", async () => {
     harness = await setup();
     const abort = vi.fn(async () => {});
@@ -337,6 +335,71 @@ describe("transfers", () => {
     harness = await setup();
     const res = await harness.call("/local/cancel", { transferId: "nope" });
     expect(res.body).toMatchObject({ success: true, cancelled: false });
+  });
+});
+
+describe("folder sync", () => {
+  it("lists a folder, without following links", async () => {
+    harness = await setup();
+    const root = path.join(harness.tmp, "site");
+    fs.mkdirSync(path.join(root, "src"), { recursive: true });
+    fs.writeFileSync(path.join(root, "src", "a.txt"), "hello");
+    fs.writeFileSync(path.join(root, "x.log"), "");
+    fs.symlinkSync("src", path.join(root, "link"));
+    const res = await harness.call("/local/tree", {
+      path: root,
+      ignore: ["*.log"],
+    });
+    expect(res.body).toMatchObject({ success: true, windows: false });
+    const entries = (
+      res.body.entries as Array<{ path: string; type: string }>
+    ).sort((a, b) => a.path.localeCompare(b.path));
+    expect(entries).toMatchObject([
+      { path: "link", type: "link" },
+      { path: "src", type: "folder" },
+      { path: "src/a.txt", type: "file", size: 5 },
+      { path: "x.log", type: "file", ignored: true },
+    ]);
+  });
+
+  it("never takes a missing folder for an empty one", async () => {
+    harness = await setup();
+    for (const body of [
+      { path: path.join(harness.tmp, "unplugged") },
+      { path: "relative" },
+      {},
+      { path: harness.tmp, ignore: ["!x"] },
+      { path: harness.tmp, ignore: "x" },
+    ]) {
+      const res = await harness.call("/local/tree", body);
+      expect(res.body.success, JSON.stringify(body)).toBe(false);
+    }
+  });
+
+  it("hashes files, null for one it can't read", async () => {
+    harness = await setup();
+    const file = path.join(harness.tmp, "a");
+    fs.writeFileSync(file, "abc");
+    const res = await harness.call("/local/hashes", {
+      paths: [file, path.join(harness.tmp, "none"), harness.tmp],
+    });
+    expect(res.body.hashes).toEqual([
+      "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+      null,
+      null,
+    ]);
+    for (const paths of [["relative"], "x", Array(501).fill(file)]) {
+      const refused = await harness.call("/local/hashes", { paths });
+      expect(refused.body.success).toBe(false);
+    }
+  });
+
+  it("is not there on a server", async () => {
+    harness = await setup(false);
+    expect((await harness.call("/local/tree", { path: "/" })).status).toBe(404);
+    expect((await harness.call("/local/hashes", { paths: [] })).status).toBe(
+      404,
+    );
   });
 });
 
@@ -379,15 +442,5 @@ describe("external editor", () => {
     expect(String(res.body.error)).toMatch(/external editor/);
     await new Promise((r) => setTimeout(r, 20));
     expect(fs.readdirSync(path.join(harness.tmp, "editor"))).toEqual([]);
-  });
-
-  it("asks for a newer Termix when the app can't open editors", async () => {
-    harness = await setup();
-    delete (harness.local.fs as Record<string, unknown>).openInEditor;
-    const res = await harness.call("/local/editor/open", {
-      fileName: "notes.txt",
-      content: "x",
-    });
-    expect(String(res.body.error)).toMatch(/Update Termix/);
   });
 });

@@ -1,4 +1,6 @@
 import type { Request, Response, Router } from "express";
+import { openListener, tunnelListener } from "./listener.js";
+import { guessScheme } from "./web-probe.js";
 import {
   CONNECTION_STATES,
   type TunnelConnectRequest,
@@ -13,7 +15,13 @@ import {
   validateTunnelConfig,
 } from "./utils.js";
 import { authorizeTunnelAction } from "./authorize.js";
-import { buildTunnelConfig, resolveEndpoint } from "./config.js";
+import {
+  buildTunnelConfig,
+  resolveEndpoint,
+  withSavedSockets,
+} from "./config.js";
+import type { SavedTunnelStore } from "./saved-store.js";
+import { socketOf } from "../../../types/tunnels/sockets.js";
 import type { FeatureContext } from "../types.js";
 import { actor } from "../shared/requests.js";
 import { isNonEmptyString } from "../../utils/values.js";
@@ -36,16 +44,16 @@ function validatePresetConfig(config: unknown): config is TunnelConnection[] {
     if (!item || typeof item !== "object") return false;
     const tunnel = item as Partial<TunnelConnection>;
     const mode = tunnel.mode || tunnel.tunnelType;
+    // A socket end has no port.
+    const end = (port: unknown, socket: unknown) =>
+      socketOf(socket)
+        ? mode !== "dynamic"
+        : typeof port === "number" && port >= 1 && port <= 65535;
     return (
       tunnel.scope === "c2s" &&
       (mode === "local" || mode === "remote" || mode === "dynamic") &&
-      typeof tunnel.sourcePort === "number" &&
-      tunnel.sourcePort >= 1 &&
-      tunnel.sourcePort <= 65535 &&
-      (mode === "dynamic" ||
-        (typeof tunnel.endpointPort === "number" &&
-          tunnel.endpointPort >= 1 &&
-          tunnel.endpointPort <= 65535))
+      end(tunnel.sourcePort, tunnel.listenSocket) &&
+      (mode === "dynamic" || end(tunnel.endpointPort, tunnel.targetSocket))
     );
   });
 }
@@ -63,6 +71,7 @@ export function registerTunnelRoutes(
   ctx: FeatureContext,
   manager: TunnelManager,
   presets: PresetRepository,
+  saved?: Pick<SavedTunnelStore, "get">,
 ): void {
   router.use(ctx.rbac.require("use") as never);
 
@@ -185,6 +194,44 @@ export function registerTunnelRoutes(
 
   /**
    * @openapi
+   * /plugin-api/tunnels/web-target:
+   *   post:
+   *     summary: Ask whether a tunnel serves web pages
+   *     description: For a connected forward, sends a short greeting to its listening port to tell https from http.
+   *     tags:
+   *       - Tunnels
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               tunnelName:
+   *                 type: string
+   *     responses:
+   *       200:
+   *         description: The scheme, or null when it is not a web port or is not connected.
+   *       404:
+   *         description: No such tunnel, or the caller cannot see it.
+   */
+  router.post("/web-target", async (req: Request, res: Response) => {
+    const tunnelName = (req.body ?? {}).tunnelName;
+    if (
+      !isNonEmptyString(tunnelName) ||
+      !(await manager.canAccessTunnel(actor(ctx), tunnelName))
+    ) {
+      return res.status(404).json({ error: "Tunnel not found" });
+    }
+    const listener = tunnelListener(manager, tunnelName);
+    const scheme = listener
+      ? await guessScheme(openListener(manager, tunnelName, listener))
+      : null;
+    res.json({ scheme });
+  });
+
+  /**
+   * @openapi
    * /plugin-api/tunnels/connect:
    *   post:
    *     summary: Connect a tunnel
@@ -212,6 +259,12 @@ export function registerTunnelRoutes(
    *                 type: integer
    *               endpointPort:
    *                 type: integer
+   *               listenSocket:
+   *                 type: string
+   *                 description: A socket path on the SSH host to listen on.
+   *               targetSocket:
+   *                 type: string
+   *                 description: A socket path on the SSH host to send to.
    *     responses:
    *       200:
    *         description: Connection request received.
@@ -277,17 +330,29 @@ export function registerTunnelRoutes(
     try {
       const config = await resolveEndpoint(
         ctx,
-        buildTunnelConfig(host, request, userId),
+        buildTunnelConfig(
+          host,
+          withSavedSockets(
+            host,
+            request,
+            (await saved?.get(sourceHostId))?.connections[tunnelIndex],
+          ),
+          userId,
+        ),
       );
       await manager.start(config);
     } catch (error) {
       const reason = getErrorMessage(error);
       ctx.log.warn(`Tunnel ${tunnelName} could not start: ${reason}`);
-      manager.broadcast(tunnelName, {
-        connected: false,
-        status: CONNECTION_STATES.FAILED,
-        reason,
-      });
+      // Never the status of a tunnel on another host with the same name.
+      const running = manager.configs.get(tunnelName);
+      if (!running || running.sourceHostId === sourceHostId) {
+        manager.broadcast(tunnelName, {
+          connected: false,
+          status: CONNECTION_STATES.FAILED,
+          reason,
+        });
+      }
     }
 
     res.json({ message: "Connection request received", tunnelName });

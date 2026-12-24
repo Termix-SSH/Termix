@@ -7,7 +7,7 @@ import {
   switchPluginRegistry,
   type RegistryListingSource,
 } from "@/api/plugins-api";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import type { PluginEntry } from "./plugin-model";
 import type { ConsentRequest } from "./PluginConsentPrompt";
 

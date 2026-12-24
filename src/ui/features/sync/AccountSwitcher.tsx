@@ -18,7 +18,7 @@ import { StatusDot } from "@/components/status";
 import { toast } from "sonner";
 import { useCurrentUser, usePluginApi, useTranslation } from "@/app-api";
 import { isDesktop, reloadApp, type DesktopAccount } from "./follow-active";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { anyErrorMessage } from "@/lib/error-message";
 
 interface WebAccount {

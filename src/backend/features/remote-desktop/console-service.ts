@@ -1,12 +1,7 @@
 import crypto from "crypto";
 import type { Duplex } from "stream";
-import type { GuacdOptions } from "./guacd-config.js";
-import type { EngineMode } from "./engine/index.js";
 import { builtinSessionId } from "./engine/index.js";
-import { resolveJumpTunnelEndpoint } from "./jump-tunnel-endpoint.js";
-import { listenForDisplay, openJumpTunnel } from "./jump-tunnel.js";
-import { recordingPolicy } from "../session-recording/policy.js";
-import { tunnelPeerCheck, type PeerCheck } from "./tunnel-peers.js";
+import { listenForDisplay, LOOPBACK, openJumpTunnel } from "./jump-tunnel.js";
 import { type FeatureLogger } from "../shared/logger.js";
 import type { RemoteSessions } from "./sessions.js";
 import type { GuacamoleTokenService } from "./token-service.js";
@@ -26,8 +21,6 @@ interface ConsoleDeps {
   log: FeatureLogger;
   tokens: GuacamoleTokenService;
   sessions: RemoteSessions;
-  guacd: () => GuacdOptions;
-  engineMode: () => EngineMode;
 }
 
 /** A display that is a stream instead of a port, like `qm vncproxy`. */
@@ -44,7 +37,7 @@ export interface StreamDisplay {
 
 interface ConsoleTicket {
   token: string;
-  sessionId?: string;
+  sessionId: string;
 }
 
 let running: {
@@ -66,7 +59,7 @@ export function setRunningConsoleService(service: typeof running): void {
  * it with the "remote-desktop.screen" component.
  */
 export function createConsoleService(deps: ConsoleDeps) {
-  const { ctx, log, tokens, sessions, guacd, engineMode } = deps;
+  const { ctx, log, tokens, sessions } = deps;
 
   const requireAccess = async (hostId: number): Promise<string> => {
     const userId = ctx.currentActor();
@@ -80,36 +73,18 @@ export function createConsoleService(deps: ConsoleDeps) {
   const mint = async (
     userId: string,
     display: { hostId: number; name: string; password: string },
-    listen: (
-      where: { bindHost: string; allowPeer: PeerCheck | null },
-      connectId: string,
-    ) => Promise<{ port: number; close: () => void }>,
+    listen: (connectId: string) => Promise<{ port: number; close: () => void }>,
   ): Promise<ConsoleTicket> => {
     const { hostId } = display;
     const host = await ctx.hosts.get(hostId);
-    // Through guacd it can't be recorded, so then it stays in Termix.
-    const recorded = (await recordingPolicy(hostId)).on;
-    const viaGuacd = engineMode() === "guacd" && !recorded;
-    const endpoint = viaGuacd
-      ? resolveJumpTunnelEndpoint(guacd().host)
-      : { bindHost: "127.0.0.1", advertisedHost: "127.0.0.1" };
     const termixConnectId = crypto.randomUUID();
-    const tunnel = await listen(
-      {
-        bindHost: endpoint.bindHost,
-        allowPeer: viaGuacd
-          ? await tunnelPeerCheck(endpoint.bindHost, guacd().host)
-          : null,
-      },
-      termixConnectId,
-    );
+    const tunnel = await listen(termixConnectId);
     sessions.park(termixConnectId, [tunnel.close]);
     const token = tokens.createVncToken(
-      endpoint.advertisedHost,
+      LOOPBACK,
       undefined,
       display.password,
-      { port: tunnel.port, builtin: recorded },
-      undefined,
+      { port: tunnel.port },
       {
         termixConnectId,
         hostId,
@@ -128,7 +103,7 @@ export function createConsoleService(deps: ConsoleDeps) {
     });
     return {
       token,
-      ...(viaGuacd ? {} : { sessionId: builtinSessionId(termixConnectId) }),
+      sessionId: builtinSessionId(termixConnectId),
     };
   };
 
@@ -147,13 +122,12 @@ export function createConsoleService(deps: ConsoleDeps) {
           name: `${address}:${port}`,
           password: request.password ?? "",
         },
-        (where, connectId) =>
+        (connectId) =>
           openJumpTunnel(ctx, log, {
             jumpHosts: [{ hostId }],
             targetHost: address,
             targetPort: port,
             connectId,
-            ...where,
           }),
       );
     },
@@ -161,9 +135,8 @@ export function createConsoleService(deps: ConsoleDeps) {
     /** Not part of the plugin service: a plugin cannot hand over a stream. */
     async openStream(display: StreamDisplay): Promise<ConsoleTicket> {
       const userId = await requireAccess(display.hostId);
-      return mint(userId, display, (where) =>
-        listenForDisplay(log, {
-          ...where,
+      return mint(userId, display, () =>
+        listenForDisplay({
           dial: display.dial,
           dispose: display.dispose,
         }),

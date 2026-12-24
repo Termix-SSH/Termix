@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { usePluginApi, type PluginApiClient } from "@/app-api";
-import { asksForFactor } from "@/auth/StepUpPrompt";
+import { asksForFactor } from "@/auth/step-up";
 import { type ConnectionStage } from "@/types/connection-log";
 import type {
   ContainerSpec,
@@ -24,7 +24,12 @@ import type {
   ImageUpdate,
   StackAction,
   StackDetailData,
+  StackGit,
+  StackHistory,
+  GitChange,
+  GitPreview,
   StackSummary,
+  StackVersion,
 } from "./types";
 
 export interface ApiConnectionLog {
@@ -367,6 +372,73 @@ function createDockerApi(api: PluginApiClient) {
     validateStack: (sessionId: string, compose: string, name?: string) =>
       call<{ valid: boolean; output: string }>("check the file", () =>
         api.post(`/stacks/${sessionId}/validate`, { compose, name }),
+      ),
+
+    stackHistory: (sessionId: string, name: string) =>
+      call<StackHistory>("load the history", () =>
+        api.get(`/stacks/${sessionId}/${name}/history`),
+      ),
+
+    stackVersion: (sessionId: string, name: string, id: number) =>
+      call<StackVersion>("load the version", () =>
+        api.get(`/stacks/${sessionId}/${name}/history/${id}`),
+      ),
+
+    restoreStackVersion: (sessionId: string, name: string, id: number) =>
+      call<{ success: boolean; kind: "compose" | "env" }>(
+        "restore the file",
+        () => api.post(`/stacks/${sessionId}/${name}/history/${id}/restore`),
+      ),
+
+    createGitStack: (
+      sessionId: string,
+      stack: {
+        name: string;
+        url: string;
+        branch?: string;
+        composePath?: string;
+        credentialId?: number;
+      },
+    ) =>
+      call<{ success: boolean; name: string }>("create the stack", () =>
+        api.post(`/stacks/${sessionId}/git`, stack, LONG),
+      ),
+
+    checkGitStacks: (sessionId: string) =>
+      call<{ updates: string[] }>("check for updates", () =>
+        api.post(`/stacks/${sessionId}/git-check`, {}, LONG),
+      ),
+
+    stackGit: (sessionId: string, name: string) =>
+      call<StackGit & { localEdits: GitChange[] }>("load the repository", () =>
+        api.get(`/stacks/${sessionId}/${name}/git`),
+      ),
+
+    saveStackGit: (
+      sessionId: string,
+      name: string,
+      change: {
+        branch?: string;
+        credentialId?: number | null;
+        checkUpdates?: boolean;
+      },
+    ) =>
+      call<{ success: boolean }>("save the settings", () =>
+        api.patch(`/stacks/${sessionId}/${name}/git`, change),
+      ),
+
+    previewStackGit: (sessionId: string, name: string) =>
+      call<GitPreview>("check for changes", () =>
+        api.post(`/stacks/${sessionId}/${name}/git/check`, {}, LONG),
+      ),
+
+    pullStackGit: (
+      sessionId: string,
+      name: string,
+      body: { target: string; local: "block" | "keep" | "discard" },
+    ) =>
+      call<{ success: boolean }>("pull the changes", () =>
+        api.post(`/stacks/${sessionId}/${name}/git/pull`, body, LONG),
       ),
 
     stackAction: (

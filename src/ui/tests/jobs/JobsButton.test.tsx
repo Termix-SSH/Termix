@@ -5,6 +5,8 @@ import type { ClientJob } from "@/jobs/store";
 const m = vi.hoisted(() => ({
   jobs: [] as ClientJob[],
   act: vi.fn(async () => undefined),
+  openSingletonTab: vi.fn(),
+  setSpeed: vi.fn(async () => undefined),
 }));
 
 vi.mock("react-i18next", () => ({
@@ -15,16 +17,17 @@ vi.mock("react-i18next", () => ({
 }));
 vi.mock("@/jobs/index", () => ({
   useAppJobs: () => m.jobs,
-  jobsStore: () => ({ act: m.act }),
+  jobsStore: () => ({ act: m.act, setSpeed: m.setSpeed }),
 }));
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({
-    callbacks: { openTab: vi.fn(), openSingletonTab: vi.fn() },
+    callbacks: { openTab: vi.fn(), openSingletonTab: m.openSingletonTab },
     hosts: { list: [] },
   }),
 }));
 
-import { JobsButton, JobsIndicator } from "@/jobs/JobsButton";
+import { JobsButton, JobsIndicator, JobsStatus } from "@/jobs/JobsButton";
 
 function job(id: string, patch: Partial<ClientJob> = {}): ClientJob {
   const long = Date.now() - 10_000;
@@ -57,6 +60,24 @@ afterEach(() => {
 });
 
 describe("jobs in the bottom bar", () => {
+  it("tells a screen reader about the state of a job, not its percent", () => {
+    const { rerender } = render(<JobsStatus />);
+    const status = screen.getByRole("status");
+    expect(status.textContent).toBe("");
+    m.jobs = [job("a")];
+    rerender(<JobsStatus />);
+    const said = screen.getByRole("status").textContent;
+    expect(said).toContain("jobs.state.running");
+    m.jobs = [job("a", { percent: 80 })];
+    rerender(<JobsStatus />);
+    expect(screen.getByRole("status").textContent).toBe(said);
+    m.jobs = [job("a", { state: "failed" })];
+    rerender(<JobsStatus />);
+    expect(screen.getByRole("status").textContent).toContain(
+      "jobs.state.failed",
+    );
+  });
+
   it("opens the shared bar menu with one entry per job", () => {
     m.jobs = [
       job("a"),
@@ -83,6 +104,35 @@ describe("jobs in the bottom bar", () => {
       screen.getByText(text).classList.contains("truncate");
     expect(cut("jobs.state.failed, why")).toBe(false);
     expect(cut("jobs.state.running, why")).toBe(true);
+  });
+
+  it("lets a running transfer have its own speed", async () => {
+    m.jobs = [job("a", { speedLimit: null }), job("b")];
+    render(<JobsButton />);
+    fireEvent.click(screen.getByRole("button"));
+    const speeds = await screen.findAllByText("jobSpeed.speed");
+    expect(speeds).toHaveLength(1);
+    fireEvent.keyDown(speeds[0], { key: "Enter" });
+    m.setSpeed.mockRejectedValueOnce(new Error("offline"));
+    fireEvent.click(await screen.findByText(/"2(\.0+)? MB"/));
+    expect(m.setSpeed).toHaveBeenLastCalledWith("a", 2 * 1024 * 1024);
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    fireEvent.keyDown(screen.getByText("jobSpeed.speed"), { key: "Enter" });
+    fireEvent.click(await screen.findByText("jobSpeed.none"));
+    expect(m.setSpeed).toHaveBeenLastCalledWith("a", 0);
+  });
+
+  it("passes the page new data on each click, so it opens again", () => {
+    const link = { tabType: "credentials", data: { changeId: "c1" } };
+    m.jobs = [job("a", { link })];
+    render(<JobsButton />);
+    for (let click = 0; click < 2; click++) {
+      fireEvent.click(screen.getAllByRole("button")[0]);
+      fireEvent.click(screen.getByText("frame.open"));
+    }
+    const [first, second] = m.openSingletonTab.mock.calls.map((c) => c[1].data);
+    expect(second).toEqual(link.data);
+    expect(second).not.toBe(first);
   });
 
   it("shows nothing when no job runs", () => {

@@ -153,3 +153,22 @@ describe("what the backend may ask of main", () => {
     );
   });
 });
+
+describe("alerts for the system to show", () => {
+  it("passes them on, also while locked, and clears by origin", async () => {
+    const made = harness();
+    const notify = { show: vi.fn(() => true), clear: vi.fn() };
+    const handle = createBackendRequests({ ...made, notify });
+    made.isLocked.mockReturnValue(true);
+    const send = vi.fn();
+    const ask = (channel: string, payload: unknown) =>
+      handle({ type: "backend-request", id: "1", channel, payload }, { send });
+    await ask("system-notification", { title: "x" });
+    expect(send).toHaveBeenLastCalledWith(
+      expect.objectContaining({ result: { shown: true } }),
+    );
+    await ask("system-notification-clear", { origin: "linked" });
+    await ask("system-notification-clear", {});
+    expect(notify.clear.mock.calls).toEqual([["linked"], ["local"]]);
+  });
+});

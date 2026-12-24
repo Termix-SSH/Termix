@@ -12,7 +12,8 @@
  * login for a 2.8 key only the password unwraps. Until then the channel shows
  * as needing to be saved again.
  *
- * The old table stays until 26.10.0, like the old columns. Idempotent.
+ * The old table stays, empty: on Postgres and MySQL the first migration of the
+ * frozen Automations plugin points a foreign key at it. Idempotent.
  */
 
 import { sql } from "drizzle-orm";
@@ -23,6 +24,7 @@ import { LazyFieldEncryption } from "../crypto/lazy-field-encryption.js";
 import { isSystemEncrypted } from "../crypto/system-secret-crypto.js";
 import { PLUGIN_SEAL_PREFIX, sealForPlugin } from "../plugins/plugin-seal.js";
 import { runStatement, selectRows } from "../crypto/migration/raw-rows.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const TARGET = "p_alerts_channels";
 const ALERTS_ID = "alerts";
@@ -156,7 +158,7 @@ async function sealConfigs(
       databaseLogger.warn("Could not seal a notification channel's config", {
         operation: "notification_channel_migration",
         channelId: row.id,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     }
   }

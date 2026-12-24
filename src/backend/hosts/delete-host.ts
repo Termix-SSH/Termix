@@ -9,6 +9,7 @@ import { recentActivity } from "../plugins/activity-provider.js";
 import { sshLogger } from "../logging/logger.js";
 import { moveToTrash, type DeleteOptions } from "../trash/trash.js";
 import { emitInternalEvent } from "./internal-events.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 interface DeletedHost {
   id: number;
@@ -57,7 +58,7 @@ export async function deleteOwnedHost(
     sshLogger.warn("Failed to publish host deletion event", {
       operation: "host_delete",
       hostId,
-      error: err instanceof Error ? err.message : String(err),
+      error: getErrorMessage(err),
     });
   }
 

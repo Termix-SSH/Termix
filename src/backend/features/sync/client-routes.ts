@@ -19,6 +19,7 @@ import {
   readBasicAuth,
   readClientCert,
 } from "./client-helpers.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export function createClientRouter(
   host: PluginSyncHost,
@@ -228,7 +229,7 @@ export function createClientRouter(
         res.json(await statusBody(userId));
       } catch (error) {
         log.warn("Linking to a server failed", {
-          error: error instanceof Error ? error.message : String(error),
+          error: getErrorMessage(error),
         });
         res.status(502).json({ ...problemFor(error) });
       }
@@ -432,7 +433,7 @@ export function createClientRouter(
         if (patch.clientCert) {
           return res.status(400).json({
             problem: "client_cert_invalid",
-            message: error instanceof Error ? error.message : String(error),
+            message: getErrorMessage(error),
           });
         }
         throw error;
@@ -542,7 +543,7 @@ export function createClientRouter(
         res.json({ success: true });
       } catch (error) {
         log.warn("Could not settle a sync conflict", {
-          error: error instanceof Error ? error.message : String(error),
+          error: getErrorMessage(error),
         });
         res.status(500).json({ error: "Failed to settle conflict" });
       }
@@ -591,7 +592,7 @@ export function createClientRouter(
         } catch (error) {
           failed++;
           log.warn("Could not settle a sync conflict", {
-            error: error instanceof Error ? error.message : String(error),
+            error: getErrorMessage(error),
           });
         }
       }

@@ -31,11 +31,13 @@ const {
  * @property {import("./types").LoginCookies} loginCookies
  * @property {import("./types").BackendService} backend
  * @property {import("./types").TempFiles} tempFiles
+ * @property {import("./types").SecretClipboard} secretClipboard
  * @property {import("./types").LinkQueue} links
  * @property {import("./types").LinkSchemes} linkSchemes
  * @property {import("./types").AppTray} appTray
  * @property {import("./types").LocalShells} localShells
  * @property {import("./types").AppLock} appLock
+ * @property {import("./types").SystemFeatures} system
  * @property {() => import("./types").AppUpdater | null} getUpdater
  * @property {string} logFile
  * @property {import("./types").Log} log
@@ -105,6 +107,8 @@ function registerAppInfo({
 }) {
   ipc.handle("get-app-version", () => app.getVersion());
   ipc.handle("get-platform", () => process.platform);
+  // True when a screen reader or other assistive tool is running.
+  ipc.handle("screen-reader-active", () => app.accessibilitySupportEnabled);
   ipc.handle("get-embedded-server-status", () => backend.status());
 
   ipc.handle("diagnostics-desktop-log", () => readLogTail(fs, logFile));
@@ -137,6 +141,7 @@ function registerLogins({
   keptWebLogins,
   loginCookies,
   linkSchemes,
+  system,
   log,
 }) {
   /**
@@ -196,6 +201,7 @@ function registerLogins({
   });
 
   ipc.handle("clear-session-cookies", async () => {
+    system.onSignOut();
     // First, so a failure in the cookie work below cannot skip it: logins
     // kept in embedded views end with the Termix login.
     try {
@@ -274,12 +280,16 @@ function registerFiles({
   state,
   settingsFile,
   tempFiles,
+  secretClipboard,
   log,
 }) {
   ipc.handle("clipboard-write-text", (_event, text) => {
     clipboard.writeText(text);
     return true;
   });
+  ipc.handle("clipboard-write-secret", (_event, text, seconds) =>
+    secretClipboard.write(text, seconds),
+  );
   ipc.handle("clipboard-read-text", () => clipboard.readText());
 
   // A plugin's big download: the browser saves it straight from the backend.
@@ -406,6 +416,16 @@ function registerAppLock({ ipc, appLock }) {
 }
 
 /** @param {IpcDeps} deps */
+function registerSystemFeatures({ ipc, system }) {
+  ipc.handle("system-features:get", () => system.get());
+  ipc.handle("system-features:set", (_event, changes) => system.set(changes));
+  ipc.on("system-features:hosts", (_event, hosts) =>
+    system.hostShortcuts.setHosts(hosts),
+  );
+  ipc.on("system-features:texts", (_event, texts) => system.setTexts(texts));
+}
+
+/** @param {IpcDeps} deps */
 function registerIpcHandlers(deps) {
   registerEmbeddedViews(deps);
   registerWindow(deps);
@@ -415,6 +435,7 @@ function registerIpcHandlers(deps) {
   registerFiles(deps);
   registerLocalShells(deps);
   registerAppLock(deps);
+  registerSystemFeatures(deps);
 }
 
 module.exports = { registerIpcHandlers };

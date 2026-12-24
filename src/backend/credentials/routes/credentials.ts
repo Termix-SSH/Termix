@@ -1,19 +1,27 @@
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import express, { type Request, type Response } from "express";
+import { getRequestMeta } from "../../audit/audit-logger.js";
 import { auditSecretReveal } from "../../audit/secret-reveal.js";
 import { authLogger } from "../../logging/logger.js";
 import { registerCredentialBulkRoutes } from "./credential-bulk-routes.js";
 import { registerCredentialKeyRoutes } from "./credential-key-routes.js";
 import { registerCredentialCreateRoutes } from "./credential-create-routes.js";
 import { registerCredentialHealthRoutes } from "./credential-health-routes.js";
+import { registerCredentialHostChangeRoutes } from "./credential-host-change-routes.js";
 import { registerCredentialChangeRoutes } from "./credential-change-routes.js";
 import {
   createCurrentCredentialRepository,
+  createCurrentHostDefaultsRepository,
   createCurrentHostResolutionRepository,
-  createCurrentHostRepository,
 } from "../../database/repositories/factory.js";
+import { bulkColumns } from "../../hosts/bulk-edit.js";
+import { saveHostEdit } from "../../hosts/host-update.js";
+import { assertHostsUnlocked, sendHostLocked } from "../../hosts/locks.js";
 import { rejectSharedCopyWrites } from "../../sync/shared-copy-guard.js";
-import { credentialRowVersion } from "../../edits/edit-version.js";
+import {
+  credentialRowVersion,
+  withEditLock,
+} from "../../edits/edit-version.js";
 import {
   formatCredentialOutput,
   formatSSHHostOutput,
@@ -151,8 +159,9 @@ registerCredentialKeyRoutes(
 );
 
 registerCredentialCreateRoutes(router);
-// Before /:id, which would take "health" for an id.
+// Before /:id, which would take "health" and "changes" for an id.
 registerCredentialHealthRoutes(router);
+registerCredentialHostChangeRoutes(router);
 
 /**
  * @openapi
@@ -185,7 +194,7 @@ router.get(
   requireDataAccess,
   async (req: Request, res: Response) => {
     const userId = (req as AuthenticatedRequest).userId;
-    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const id = String(req.params.id);
 
     if (!isNonEmptyString(userId) || !id) {
       authLogger.warn("Invalid request for credential fetch");
@@ -268,7 +277,7 @@ registerCredentialChangeRoutes(router);
  *       400:
  *         description: Invalid request.
  *       404:
- *         description: Credential not found.
+ *         description: Credential or host not found.
  *       500:
  *         description: Failed to apply credential to host.
  */
@@ -278,12 +287,8 @@ router.post(
   permissionManager.requirePermission("credentials.edit"),
   async (req: Request, res: Response) => {
     const userId = (req as AuthenticatedRequest).userId;
-    const credentialId = Array.isArray(req.params.id)
-      ? req.params.id[0]
-      : req.params.id;
-    const hostId = Array.isArray(req.params.hostId)
-      ? req.params.hostId[0]
-      : req.params.hostId;
+    const credentialId = Number(req.params.id);
+    const hostId = Number(req.params.hostId);
 
     if (!isNonEmptyString(userId) || !credentialId || !hostId) {
       authLogger.warn("Invalid request for credential application");
@@ -291,38 +296,37 @@ router.post(
     }
 
     try {
-      const credential =
-        await createCurrentCredentialRepository().findDecryptedByIdForUser(
-          userId,
-          parseInt(credentialId),
-        );
-
-      if (!credential) {
+      const credentials = createCurrentCredentialRepository();
+      if (!(await credentials.findByIdForUser(userId, credentialId))) {
         return res.status(404).json({ error: "Credential not found" });
       }
+      const [host] = await createCurrentHostDefaultsRepository().listHosts({
+        hostIds: [hostId],
+      });
+      if (!host || host.userId !== userId) {
+        return res.status(404).json({ error: "Host not found" });
+      }
+      assertHostsUnlocked([hostId]);
 
-      await createCurrentHostRepository().updateForUser(
-        userId,
-        parseInt(hostId),
-        {
-          credentialId: parseInt(credentialId),
-          username: (credential.username as string) || "",
-          authType: credential.authType as string,
-          password: null,
-          key: null,
-          keyPassword: null,
-          keyType: null,
-          updatedAt: new Date().toISOString(),
-        },
+      const { columns, body } = bulkColumns({ credentialId }, host, true);
+      const saved = await withEditLock(`host:${hostId}`, () =>
+        saveHostEdit({
+          userId,
+          hostId: String(hostId),
+          hostData: { name: host.name, ip: host.ip, ...body },
+          columns,
+          protocolAuthPatch: null,
+          requestMeta: getRequestMeta(req),
+        }),
       );
+      if ("error" in saved) {
+        return res.status(saved.status).json({ error: saved.error });
+      }
 
-      await createCurrentCredentialRepository().recordUsage(
-        userId,
-        parseInt(credentialId),
-        parseInt(hostId),
-      );
+      await credentials.recordUsage(userId, credentialId, hostId);
       res.json({ message: "Credential applied to host successfully" });
     } catch (err) {
+      if (sendHostLocked(res, err)) return;
       authLogger.error("Failed to apply credential to host", err);
       res.status(500).json({
         error: "Failed to apply credential to host",
@@ -359,9 +363,7 @@ router.get(
   permissionManager.requirePermission("credentials.view"),
   async (req: Request, res: Response) => {
     const userId = (req as AuthenticatedRequest).userId;
-    const credentialId = Array.isArray(req.params.id)
-      ? req.params.id[0]
-      : req.params.id;
+    const credentialId = String(req.params.id);
 
     if (!isNonEmptyString(userId) || !credentialId) {
       authLogger.warn("Invalid request for credential hosts fetch");

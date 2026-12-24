@@ -54,9 +54,16 @@ export interface ImageDefaults {
   env: KeyValue[];
   command: string;
   user: string;
+  /** What else the image sets, to tell it from a container's own settings. */
+  start?: {
+    entrypoint: string[] | null;
+    workingDir: string;
+    healthcheck: unknown;
+    labels: Record<string, string>;
+  };
 }
 
-export type SpecField =
+type SpecField =
   | "name"
   | "image"
   | "port"
@@ -77,7 +84,7 @@ export interface SpecProblem {
   value: string;
 }
 
-export const CONTAINER_NAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$/;
+const CONTAINER_NAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$/;
 export const IMAGE_REF_RE = /^[a-zA-Z0-9][a-zA-Z0-9._\-/:@]{0,254}$/;
 const IP_RE = /^[0-9a-fA-F:.]{2,45}$/;
 const VOLUME_RE = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,254}$/;

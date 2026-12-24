@@ -1,7 +1,7 @@
 import { useTranslation } from "@/app-api";
 import { DropdownMenuItem } from "@/components/dropdown-menu";
 import { PointMenu } from "@/components/point-menu";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import {
   HomeIcon,
   FileDirectoryIcon,
@@ -72,7 +72,7 @@ interface FileManagerSidebarProps {
 import { StorageMeter } from "./StorageMeter";
 
 import { kit } from "@/components/kit-looks";
-const placeRow = `group flex h-row w-full cursor-default items-center gap-2 px-2 text-left text-normal text-fg outline-none pointer-coarse:min-h-touch data-selected:text-selected-fg ${kit.hover} ${kit.focusHover} ${kit.dataSelected}`;
+const placeRow = `group flex h-row w-full cursor-default items-center gap-2 px-2 text-start text-normal text-fg outline-none pointer-coarse:min-h-touch data-selected:text-selected-fg ${kit.hover} ${kit.focusHover} ${kit.dataSelected}`;
 const placeIcon =
   "size-icon shrink-0 text-fg-dim group-data-selected:text-selected-fg";
 const sectionTitle = "px-2 pb-1 pt-3 text-small font-strong text-fg-dim";
@@ -360,7 +360,7 @@ export function FileManagerSidebar({
       toast.success(
         t("fileManager.removedFromRecentFiles", { name: item.name }),
       );
-    } catch (error) {
+    } catch {
       toast.error(t("fileManager.removeFailed"));
     }
   };
@@ -371,7 +371,7 @@ export function FileManagerSidebar({
       await removePinnedFile(currentHost.id, item.path);
       loadQuickAccessData();
       toast.success(t("fileManager.unpinnedSuccessfully", { name: item.name }));
-    } catch (error) {
+    } catch {
       toast.error(t("fileManager.unpinFailed"));
     }
   };
@@ -387,7 +387,7 @@ export function FileManagerSidebar({
       await removeFolderShortcut(currentHost.id, item.path);
       loadQuickAccessData();
       toast.success(t("fileManager.removedShortcut", { name: item.name }));
-    } catch (error) {
+    } catch {
       toast.error(t("fileManager.removeShortcutFailed"));
     }
   };
@@ -405,7 +405,7 @@ export function FileManagerSidebar({
       );
       loadQuickAccessData();
       toast.success(t("fileManager.clearedAllRecentFiles"));
-    } catch (error) {
+    } catch {
       toast.error(t("fileManager.clearFailed"));
     }
   };

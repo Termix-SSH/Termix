@@ -46,6 +46,8 @@ beforeEach(async () => {
   });
   server.ctx.permissions.has = async (userId, permission) =>
     permission === "use" ? !core.barred.has(userId) : core.admins.has(userId);
+  server.ctx.permissions.usersWith = async () =>
+    new Set(["owner", "anna", "bob"].filter((id) => !core.barred.has(id)));
 });
 afterEach(() => server.close());
 

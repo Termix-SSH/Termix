@@ -1,4 +1,6 @@
 import { toast } from "sonner";
+import type { AgentSignQuestion } from "../../../../../types/ssh-terminal/agent-prompts";
+import type { LogEntry } from "@/types/connection-log";
 import type { ConnectionDetails } from "@/types/connection-details";
 import type { TerminalSession } from "./terminal-session";
 import type { MfaMode, TmuxSessionInfo } from "./session-types";
@@ -19,9 +21,31 @@ import { reportPasswordPrompt } from "../../terminal-tools/broadcast/broadcast-s
 import { invokeAction, patchOpenTab } from "@/app-api";
 import { safeSignInUrl } from "../terminal-helpers";
 
-// The socket protocol is shared with Mobile; keep every field as it is.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Msg = Record<string, any>;
+/**
+ * One JSON message from the server. The protocol is shared with Mobile, so
+ * keep every field name. A field not listed here needs a type check.
+ */
+type Msg = Record<string, unknown> & {
+  type?: string;
+  message?: string;
+  prompt?: string;
+  url?: string;
+  securityKey?: string;
+  path?: string;
+  sessionId?: string;
+  created?: number;
+  tmuxSession?: { name?: unknown; created?: number } | null;
+  newSession?: unknown;
+  data?: unknown;
+};
+
+/** The body of a connection_log message. */
+interface LogData {
+  level?: LogEntry["type"];
+  stage?: LogEntry["stage"];
+  message: string;
+  details?: Record<string, unknown>;
+}
 
 const PUSH_PROMPT =
   /press enter.*(push|send)|push notification|authentication by phone/i;
@@ -32,6 +56,25 @@ const BROWSER_SIGN_IN_TIMEOUT_MS = 300000;
 export const BROWSER_CHECK_TIMEOUT_MS = 30 * 60 * 1000;
 const CHECK_REQUIRED = "_check_required";
 const CHECK_COMPLETED = "_check_completed";
+
+function onAgentQuestion(s: TerminalSession, question: AgentSignQuestion) {
+  s.set({ agentQuestions: [...s.state.agentQuestions, question] });
+  if (s.props.isVisible && !document.hidden) return;
+  const { name, ip } = s.props.hostConfig;
+  toast.info(s.t("terminal.agentPrompt.waiting", { host: name || ip }), {
+    duration: question.seconds * 1000,
+    id: question.id,
+  });
+}
+
+export function closeAgentQuestion(s: TerminalSession, id: unknown): void {
+  const { agentQuestions } = s.state;
+  if (!agentQuestions.some((question) => question.id === id)) return;
+  toast.dismiss(id as string);
+  s.set({
+    agentQuestions: agentQuestions.filter((question) => question.id !== id),
+  });
+}
 
 /** Closes the MFA prompt and stops its timer. */
 export function dismissMfaPrompt(s: TerminalSession): void {
@@ -105,11 +148,19 @@ function onData(s: TerminalSession, msg: Msg, acker: FlowAcker): void {
   const data: string = msg.data;
   for (const listener of s.outputListeners) listener(data);
   s.autocomplete.dismissList();
+  if (msg.replay !== true) s.tracker.output(data);
   const drawn = data.length;
   const write = () =>
     term.write(s.output.process(data), () => acker.drawn(drawn));
-  if (msg.replay === true && s.shell) s.shell.writeReplay(write);
-  else write();
+  if (msg.replay !== true) write();
+  else {
+    const redraw = () => {
+      if (s.shell) s.shell.writeReplay(write);
+      else write();
+    };
+    if (s.kitty) s.kitty.writeReplay(redraw);
+    else redraw();
+  }
   s.autocomplete.scheduleSuggestion();
   // Newer sudo colors its prompt; strip escapes before matching.
   const stripped = stripAnsi(data);
@@ -177,10 +228,7 @@ function onConnected(s: TerminalSession, msg: Msg, ws: WebSocket): void {
   dismissMfaPrompt(s);
   clearBrowserCheck(s);
   s.connectedAt = Date.now();
-  if (s.keepScrollback) {
-    s.keepScrollback = false;
-    s.reconnectAttempts = 0;
-  }
+  s.keepScrollback = false;
   s.wasConnected = true;
   s.connecting = false;
   if (shouldRunPostConnect(msg) || s.props.link) s.shell?.restart();
@@ -270,9 +318,10 @@ function onDisconnected(s: TerminalSession, msg: Msg): void {
 
 function onPasswordRequired(s: TerminalSession, msg: Msg): void {
   const prompt: string = msg.prompt || "";
-  // The backend says whether this is a confirm only push. Older servers
-  // don't, so fall back to the prompt text. A menu such as
-  // "Choose [1] Push, or [2] TOTP:" needs a text field instead.
+  // The backend says whether this is a confirm only push. A desktop app can be
+  // linked to a server from before 27.1, which may not, so fall back to the
+  // prompt text. A menu such as "Choose [1] Push, or [2] TOTP:" needs a text
+  // field instead.
   const isPush =
     typeof msg.isPush === "boolean" ? msg.isPush : PUSH_PROMPT.test(prompt);
   const mode: MfaMode = isPush
@@ -479,10 +528,16 @@ export function handleSocketMessage(
       s.set({
         hostKey: {
           scenario: type === "host_key_changed" ? "changed" : "new",
-          data: msg.data,
+          data: msg.data as Record<string, unknown>,
         },
       });
       s.clearConnectTimer();
+      return;
+    case "agent_sign_request":
+      onAgentQuestion(s, msg.data as AgentSignQuestion);
+      return;
+    case "agent_sign_done":
+      closeAgentQuestion(s, (msg.data as { id?: unknown } | undefined)?.id);
       return;
     case "sessionCreated":
       s.sessionId = msg.sessionId;
@@ -539,23 +594,25 @@ export function handleSocketMessage(
       s.tmuxSessionName = null;
       s.tmuxReattach = null;
       s.set({ isTmuxAttached: false });
-      toast.info(s.t("terminal.tmuxDetached"), { duration: 3000 });
+      toast.info(s.t("terminal.tmuxDetached"), { duration: 8000 });
       return;
-    case "connection_log":
-      if (msg.data) {
+    case "connection_log": {
+      const data = msg.data as LogData | undefined;
+      if (data) {
         s.log({
-          type: msg.data.level || "info",
-          stage: msg.data.stage || "auth",
-          message: msg.data.message,
-          details: msg.data.details,
+          type: data.level || "info",
+          stage: data.stage || "auth",
+          message: data.message,
+          details: data.details,
         });
         // Waking the host takes minutes; the server says when it goes on.
-        if (msg.data.stage === "wake" && !s.state.isConnected) {
-          if (msg.data.details?.waiting) s.clearConnectTimer();
+        if (data.stage === "wake" && !s.state.isConnected) {
+          if (data.details?.waiting) s.clearConnectTimer();
           else armConnectTimer(s);
         }
       }
       return;
+    }
   }
   if (typeof type !== "string") return;
   if (msg.kind === "browser" && type.endsWith("_auth_required")) {

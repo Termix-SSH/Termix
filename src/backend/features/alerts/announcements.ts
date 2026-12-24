@@ -12,6 +12,7 @@ import { users } from "../../database/db/schema.js";
 import type { FeatureContext } from "../types.js";
 import type { AlertsRepository } from "./repository.js";
 import { readTextLimited } from "../../utils/read-limited.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export const FEED_URL =
   "https://raw.githubusercontent.com/Termix-SSH/Plugin-Alerts/main/announcements.json";
@@ -100,7 +101,7 @@ export function createAnnouncements(
         );
       } catch (error) {
         ctx.log.warn(
-          `Could not fetch Termix announcements: ${error instanceof Error ? error.message : String(error)}`,
+          `Could not fetch Termix announcements: ${getErrorMessage(error)}`,
         );
       } finally {
         fetchedAt = Date.now();
@@ -187,7 +188,7 @@ export function createAnnouncements(
         })
         .catch((error) => {
           ctx.log.warn(
-            `Could not add announcements to the inbox: ${error instanceof Error ? error.message : String(error)}`,
+            `Could not add announcements to the inbox: ${getErrorMessage(error)}`,
           );
           return [] as AlertItem[];
         })

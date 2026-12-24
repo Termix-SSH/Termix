@@ -245,7 +245,7 @@ export function TagEditor({
       {tags.length > 0 && (
         <div className="flex flex-wrap gap-1">
           {tags.map((tag) => (
-            <Badge key={tag} variant="default" className="pr-0">
+            <Badge key={tag} variant="default" className="pe-0">
               {tag}
               <button
                 type="button"

@@ -5,7 +5,6 @@ import {
   execChannel,
   getLiveSessionSftp,
   SessionLostError,
-  type SSHSession,
 } from "./session.js";
 import {
   assertNoLinksBelow,
@@ -13,20 +12,20 @@ import {
   UploadGuardError,
 } from "./upload-guard.js";
 import { sendRemoteFailure } from "./error-message.js";
+import { speedLimits, transferIdOf } from "./speed-limit.js";
+import {
+  createPart,
+  NameTakenError,
+  NoPartError,
+  placePart,
+  setModified,
+} from "./upload-parts.js";
 import { escapeSingleQuoted } from "../../../types/shell-quote.js";
-import type { FeatureContext } from "../types.js";
+import { joinPath, openSession, type SessionDeps } from "./open-session.js";
 
-type FileContentRoutesDeps = {
-  ctx: FeatureContext;
-  sshSessions: Record<string, SSHSession>;
-  verifySessionOwnership: (session: SSHSession, userId: string) => boolean;
-};
-
-const getRequiredQueryParam = (
-  value: string | string[] | undefined,
-): string | undefined => {
-  if (Array.isArray(value)) return value[0];
-  return value;
+const queryText = (value: unknown): string | undefined => {
+  const first: unknown = Array.isArray(value) ? value[0] : value;
+  return typeof first === "string" ? first : undefined;
 };
 
 const parseByteOffset = (value: string | undefined): number | null => {
@@ -39,8 +38,9 @@ const parseByteOffset = (value: string | undefined): number | null => {
 /** Uploads sent as a raw stream, whole or in chunks. */
 export function registerFileStreamUploadRoutes(
   app: Express,
-  { ctx, sshSessions, verifySessionOwnership }: FileContentRoutesDeps,
+  deps: SessionDeps,
 ): void {
+  const { ctx } = deps;
   /**
    * @openapi
    * /plugin-api/file-manager/uploadFileStream:
@@ -67,11 +67,23 @@ export function registerFileStreamUploadRoutes(
    *               file:
    *                 type: string
    *                 format: binary
+   *               transfer:
+   *                 type: string
+   *                 description: Groups requests for the speed limit.
+   *               atomic:
+   *                 type: string
+   *                 enum: ["true"]
+   *                 description: Write to a temporary name first.
+   *               modified:
+   *                 type: string
+   *                 description: The file's time in milliseconds since 1970.
    *     responses:
    *       200:
    *         description: File uploaded successfully.
    *       400:
    *         description: Missing required parameters or SSH connection not established.
+   *       422:
+   *         description: The host refused it, the answer says why.
    *       500:
    *         description: Failed to upload file.
    */
@@ -129,31 +141,23 @@ export function registerFileStreamUploadRoutes(
           return;
         }
 
-        const sshConn = sshSessions[sessionId];
-        if (!sshConn?.isConnected) {
+        const sshConn = openSession(deps, sessionId, res);
+        if (!sshConn) {
           fileStream.resume();
-          if (!resolved) {
-            resolved = true;
-            res.status(400).json({ error: "SSH connection not established" });
-          }
+          resolved = true;
           return;
         }
-
-        if (!verifySessionOwnership(sshConn, userId)) {
-          fileStream.resume();
-          if (!resolved) {
-            resolved = true;
-            res.status(403).json({ error: "Session access denied" });
-          }
-          return;
-        }
-
-        sshConn.lastActive = Date.now();
         uploadStartTime = Date.now();
+        const flow = speedLimits.flow(userId, transferIdOf(field("transfer")));
+        res.once("close", () => flow.close());
+        const body = flow.through(fileStream);
+        // Whoever writes reports the error; a late one has no other listener.
+        body.on("error", () => {});
+        // Folder sync writes next to the target and keeps the file's time.
+        const wantsPart = field("atomic") === "true";
+        const modified = Number(field("modified") || Number.NaN);
 
-        const fullPath = remotePath.endsWith("/")
-          ? remotePath + fileName
-          : remotePath + "/" + fileName;
+        const fullPath = joinPath(remotePath, fileName);
 
         ctx.log.info(
           `Streaming file upload started: ${sessionId} (${fullPath})`,
@@ -185,11 +189,11 @@ export function registerFileStreamUploadRoutes(
             (err, stream) => {
               if (requestAborted || resolved) {
                 if (!err) stream.destroy();
-                fileStream.resume();
+                body.destroy();
                 return;
               }
               if (err) {
-                fileStream.resume();
+                body.destroy();
                 if (!resolved && !requestAborted) {
                   resolved = true;
                   sendRemoteFailure(res, "Upload failed", err);
@@ -202,30 +206,30 @@ export function registerFileStreamUploadRoutes(
               });
               destroyUpload = () => stream.destroy();
               let sourceEnded = false;
-              fileStream.once("end", () => {
+              body.once("end", () => {
                 sourceEnded = true;
               });
               stream.on("error", (error) => {
-                fileStream.unpipe(stream);
-                fileStream.resume();
+                body.unpipe(stream);
+                body.destroy();
                 if (resolved || requestAborted) return;
                 resolved = true;
                 ctx.log.error("Legacy SSH upload failed", error);
                 res.status(500).json({ error: "Upload failed" });
               });
               stream.on("close", (code: number | null) => {
-                fileStream.unpipe(stream);
-                fileStream.resume();
+                body.unpipe(stream);
+                body.destroy();
                 if (code === 0 && sourceEnded) return uploaded();
                 if (resolved || requestAborted) return;
                 resolved = true;
                 const denied = /permission denied/i.test(stderr);
-                res.status(denied ? 403 : 500).json({
+                res.status(denied ? 403 : 422).json({
                   error: `Upload failed: ${stderr.trim() || code}`,
                   ...(denied ? { needsSudo: true } : {}),
                 });
               });
-              fileStream.pipe(stream);
+              body.pipe(stream);
             },
           );
         };
@@ -238,19 +242,24 @@ export function registerFileStreamUploadRoutes(
         getLiveSessionSftp(sshConn)
           .then(async (sftp) => {
             if (requestAborted) {
-              fileStream.resume();
+              body.destroy();
               return;
             }
             if (uploadRoot) {
               await assertNoLinksBelow(sftp, uploadRoot, fullPath, "file");
             }
-            const upload = pipelineWriteToSftp(sftp, fullPath, fileStream, {
-              flags: overwrite ? "w" : "wx",
-            });
-            const removePartialFile = () => {
-              upload.abort();
-              if (!upload.hasOpened()) return;
-              sftp.unlink(fullPath, (err) => {
+            const place = wantsPart
+              ? await createPart(sftp, fullPath, {
+                  overwrite,
+                  uploadRoot: uploadRoot || undefined,
+                }).catch((error) => {
+                  if (error instanceof NoPartError) return null;
+                  throw error;
+                })
+              : null;
+            const written = place?.part ?? fullPath;
+            const unlink = () =>
+              sftp.unlink(written, (err) => {
                 if (err) {
                   ctx.log.error(
                     "Failed to remove partial file after aborted upload:",
@@ -258,23 +267,59 @@ export function registerFileStreamUploadRoutes(
                   );
                 }
               });
-            };
-            destroyUpload = removePartialFile;
-
-            upload.done.then(uploaded, (err: Error) => {
-              ctx.log.error("SFTP write error during upload:", err);
-              if (!resolved && !requestAborted) {
-                resolved = true;
-                sendRemoteFailure(res, "Upload failed", err);
-              }
+            if (requestAborted) {
+              body.destroy();
+              if (place) unlink();
+              return;
+            }
+            const upload = pipelineWriteToSftp(sftp, written, body, {
+              flags: overwrite || place ? "w" : "wx",
             });
+            destroyUpload = () => {
+              upload.abort();
+              if (place || upload.hasOpened()) unlink();
+            };
+
+            upload.done
+              .then(async () => {
+                if (requestAborted) return;
+                if (place) {
+                  await placePart(sftp, place, {
+                    overwrite,
+                    uploadRoot: uploadRoot || undefined,
+                    modified,
+                  });
+                } else await setModified(sftp, fullPath, modified);
+                uploaded();
+              })
+              .catch((err: Error) => {
+                body.destroy();
+                if (place && !requestAborted) unlink();
+                if (resolved || requestAborted) return;
+                resolved = true;
+                if (err instanceof NameTakenError) {
+                  res
+                    .status(409)
+                    .json({ error: "A file with this name exists" });
+                  return;
+                }
+                ctx.log.error("SFTP write error during upload:", err);
+                sendRemoteFailure(res, "Upload failed", err);
+              });
           })
           .catch((err: Error) => {
-            if (err instanceof UploadGuardError) {
-              fileStream.resume();
+            if (
+              err instanceof UploadGuardError ||
+              err instanceof NameTakenError
+            ) {
+              body.destroy();
               if (!resolved && !requestAborted) {
                 resolved = true;
-                res.status(400).json({ error: err.message });
+                if (err instanceof NameTakenError)
+                  res
+                    .status(409)
+                    .json({ error: "A file with this name exists" });
+                else res.status(400).json({ error: err.message });
               }
               return;
             }
@@ -291,7 +336,7 @@ export function registerFileStreamUploadRoutes(
               uploadWithCat();
               return;
             }
-            fileStream.resume();
+            body.destroy();
             ctx.log.error("SFTP session error during stream upload:", err);
             if (!resolved && !requestAborted) {
               resolved = true;
@@ -331,15 +376,11 @@ export function registerFileStreamUploadRoutes(
    */
   app.post("/uploadFileChunk", (req: Request, res: Response) => {
     const userId = ctx.currentActor()!;
-    const sessionId = getRequiredQueryParam(req.query.sessionId as string);
-    const remotePath = getRequiredQueryParam(req.query.path as string);
-    const fileName = getRequiredQueryParam(req.query.fileName as string);
-    const offset = parseByteOffset(
-      getRequiredQueryParam(req.query.offset as string),
-    );
-    const totalSize = parseByteOffset(
-      getRequiredQueryParam(req.query.totalSize as string),
-    );
+    const sessionId = queryText(req.query.sessionId);
+    const remotePath = queryText(req.query.path);
+    const fileName = queryText(req.query.fileName);
+    const offset = parseByteOffset(queryText(req.query.offset));
+    const totalSize = parseByteOffset(queryText(req.query.totalSize));
 
     if (!sessionId || !remotePath || !fileName) {
       req.resume();
@@ -353,25 +394,13 @@ export function registerFileStreamUploadRoutes(
       return res.status(400).json({ error: "Invalid upload offset" });
     }
 
-    const sshConn = sshSessions[sessionId];
-    if (!sshConn?.isConnected) {
-      req.resume();
-      return res.status(400).json({ error: "SSH connection not established" });
-    }
-
-    if (!verifySessionOwnership(sshConn, userId)) {
-      req.resume();
-      return res.status(403).json({ error: "Session access denied" });
-    }
-
-    sshConn.lastActive = Date.now();
-    const fullPath = remotePath.endsWith("/")
-      ? remotePath + fileName
-      : remotePath + "/" + fileName;
+    const sshConn = openSession(deps, sessionId, res);
+    if (!sshConn) return void req.resume();
+    const fullPath = joinPath(remotePath, fileName);
     let resolved = false;
     let bytesWritten = 0;
     const uploadStartTime = Date.now();
-    const uploadRoot = getRequiredQueryParam(req.query.uploadRoot as string);
+    const uploadRoot = queryText(req.query.uploadRoot);
 
     let destroyUpload: (() => void) | undefined;
     res.once("close", () => {
@@ -380,7 +409,12 @@ export function registerFileStreamUploadRoutes(
       destroyUpload?.();
     });
 
-    getLiveSessionSftp(sshConn)
+    const flow = speedLimits.flow(userId, transferIdOf(req.query.transfer));
+    res.once("close", () => flow.close());
+    const size = Buffer.isBuffer(req.body) ? req.body.length : 0;
+
+    Promise.resolve(flow.take(size, () => !resolved))
+      .then(() => getLiveSessionSftp(sshConn))
       .then(async (sftp) => {
         if (resolved) return;
         if (uploadRoot) {

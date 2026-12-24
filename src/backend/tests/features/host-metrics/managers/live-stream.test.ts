@@ -197,6 +197,38 @@ describe("createSamplers", () => {
     get.dispose();
   });
 
+  it("stops starting streams on a host without sh", async () => {
+    vi.useFakeTimers();
+    const f = fake();
+    const get = createSamplers(f.runOnHost as never);
+    const p = get(1, 2000).catch((e) => e);
+    await vi.advanceTimersByTimeAsync(0);
+    // Windows exits with an error before printing anything.
+    f.streams[0].emit("close", 1);
+    expect(await p).toBeInstanceOf(LiveUnsupportedError);
+    await vi.advanceTimersByTimeAsync(5001);
+    await expect(get(1, 2000, false)).rejects.toBeInstanceOf(
+      LiveUnsupportedError,
+    );
+    expect(f.client.exec).toHaveBeenCalledTimes(1);
+    get.dispose();
+  });
+
+  it("tries again when a stream ends after it worked", async () => {
+    vi.useFakeTimers();
+    const f = fake();
+    const get = createSamplers(f.runOnHost as never);
+    const p = get(1, 2000);
+    await vi.advanceTimersByTimeAsync(0);
+    emit(f.streams[0], 2);
+    await p;
+    f.streams[0].emit("close", 255);
+    await vi.advanceTimersByTimeAsync(5001);
+    expect(await get(1, 2000, false)).toBeNull();
+    expect(f.client.exec).toHaveBeenCalledTimes(2);
+    get.dispose();
+  });
+
   it("drops an idle host's stream", async () => {
     vi.useFakeTimers();
     const f = fake();

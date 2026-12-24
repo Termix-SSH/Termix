@@ -17,6 +17,9 @@ export const OPT = {
   NEW_ENVIRON: 39,
 } as const;
 
+/** Real subnegotiations are a few bytes; the rest of a longer one is dropped. */
+const SUB_LIMIT = 1024;
+
 interface TelnetOptions {
   terminalType: string;
   username: string;
@@ -76,7 +79,7 @@ export class TelnetCodec {
           break;
         case State.Sub:
           if (byte === IAC) this.state = State.SubIac;
-          else this.sub.push(byte);
+          else if (this.sub.length < SUB_LIMIT) this.sub.push(byte);
           break;
         case State.SubIac:
           if (byte === SE) {

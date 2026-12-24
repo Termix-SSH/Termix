@@ -1,51 +1,48 @@
+import { randomUUID } from "crypto";
 import {
-  type HostTransferDeps,
-  type SSHSessionLike,
   type TransferProgress,
-  createTransferShouldAbort,
   updateTransfer,
   throwIfCancelled,
   trackDestArtifact,
   finalizeTransfer,
   buildStreamTransferTimings,
-  cancelRequestedTransfers,
   activeTransfers,
-  type TransferStatus,
+  createTransferShouldAbort,
 } from "./transfer-state.js";
 import {
-  type TransferReconnectMeta,
-  buildTransferReconnectContext,
   ensureDestParentForFile,
   ensureDestDirectory,
   execCommand,
+  liveSides,
+  openTransferSides,
+  type TransferReconnectContext,
+  type TransferSides,
 } from "./transfer-sessions.js";
 import {
   promisifySftpStat,
   promisifySftpUnlink,
   promisifySftpChmod,
 } from "./sftp-promisify.js";
-import { safeResumeOffset } from "./transfer-confirmed.js";
+import { forgetConfirmed } from "./transfer-confirmed.js";
 import {
   elapsedMs,
   createEmptyXferStats,
   mergeXferStats,
   buildTransferHopTimings,
 } from "./transfer-stats.js";
-import { selectTransferTuning, getTransferProfile } from "./transfer-tuning.js";
 import { holdPauseGate, transferFileData } from "./transfer-copy-segments.js";
 import {
   verifyTransferredFile,
   deleteSourcePathsAfterSuccess,
   cleanupDestItems,
 } from "./transfer-verify.js";
-import { randomUUID } from "crypto";
 import {
   getWorkingDir,
   basename,
   type TransferPlatform,
   dirname,
 } from "./transfer-paths.js";
-import { shellQuote, escapeSingleQuoted } from "../../../types/shell-quote.js";
+import { shellQuote } from "../../../types/shell-quote.js";
 import { TransferCancelledError } from "./transfer-errors.js";
 import {
   ensureDirectoryTreeSftp,
@@ -54,301 +51,184 @@ import {
 import { type FileWorkItem, collectFileWorkItems } from "./transfer-scan.js";
 import { isRootOnlyPath, isPermissionError } from "./transfer-host-utils.js";
 
+/** The bytes this transfer has moved, on top of the files before this one. */
+const reportBytes =
+  (transferId: string, before = 0) =>
+  (bytes: number) =>
+    updateTransfer(transferId, { bytesTransferred: before + bytes });
+
 export async function transferSingleFile(
-  deps: HostTransferDeps,
-  transferId: string,
-  sourceSession: SSHSessionLike,
-  destSession: SSHSessionLike,
+  reconnect: TransferReconnectContext,
+  sides: TransferSides,
   sourcePath: string,
   destPath: string,
   move: boolean,
-  reconnectMeta: TransferReconnectMeta,
-  requestedParallelSegments?: number,
+  parallelSegmentCount?: number,
 ): Promise<TransferProgress> {
-  const sourceSftp = await deps.getSessionSftp(sourceSession);
-  const destSftp = await deps.getSessionSftp(destSession);
-  const shouldAbort = createTransferShouldAbort(transferId);
-
-  const reconnect = buildTransferReconnectContext(
-    deps,
-    transferId,
-    reconnectMeta,
-  );
-
-  const stats = await promisifySftpStat(sourceSftp, sourcePath);
-  if (!stats.isFile()) {
-    throw new Error(`Source is not a regular file: ${sourcePath}`);
-  }
-
+  const { deps, transferId } = reconnect;
+  const { size } = await promisifySftpStat(sides.sourceSftp, sourcePath);
   updateTransfer(transferId, {
     method: "stream",
     phase: "transferring",
-    totalBytes: stats.size,
+    totalBytes: size,
   });
 
-  let bytesTransferred = 0;
-  try {
-    const destStat = await promisifySftpStat(destSftp, destPath);
-    bytesTransferred = Math.min(
-      safeResumeOffset(transferId, destPath, destStat.size),
-      stats.size,
-    );
-  } catch {
-    /* destination file does not exist yet */
-  }
-
-  updateTransfer(transferId, { bytesTransferred });
   const prepareStart = Date.now();
-  await ensureDestParentForFile(deps, destSession, destPath);
+  await ensureDestParentForFile(deps, sides.destSession, destPath);
   const prepareDestMs = elapsedMs(prepareStart);
   updateTransfer(transferId, { timings: { prepareDestMs } });
 
-  const syncProgress = (absoluteOffset: number) => {
-    bytesTransferred = absoluteOffset;
-    updateTransfer(transferId, { bytesTransferred: absoluteOffset });
-  };
-
-  const tuning = selectTransferTuning(
-    stats.size,
-    reconnect.profileKey ? getTransferProfile(reconnect.profileKey) : undefined,
-    requestedParallelSegments,
-  );
-  const parallelLanes = tuning.parallelSegmentCount;
-  const useAbsoluteProgressOnly = parallelLanes > 1;
-
   throwIfCancelled(transferId);
   trackDestArtifact(transferId, destPath);
-  await transferFileData(
-    sourceSftp,
-    destSftp,
-    destSession,
+  await transferFileData({
+    sides,
     sourcePath,
     destPath,
-    stats.size,
-    useAbsoluteProgressOnly
-      ? undefined
-      : (n) => {
-          bytesTransferred += n;
-          updateTransfer(transferId, { bytesTransferred });
-        },
-    shouldAbort,
-    transferId,
+    fileSize: size,
+    onBytes: reportBytes(transferId),
     reconnect,
-    syncProgress,
-    requestedParallelSegments,
-  );
-
-  await verifyTransferredFile(
-    deps,
-    transferId,
-    reconnectMeta,
-    sourcePath,
-    destPath,
-  );
-
-  if (move) {
-    await deleteSourcePathsAfterSuccess(deps, transferId, sourceSession, [
-      sourcePath,
-    ]);
-  }
+    parallelSegmentCount,
+  });
+  await verifyTransferredFile(reconnect, sourcePath, destPath);
+  if (move) await deleteSourcePathsAfterSuccess(reconnect, [sourcePath]);
 
   return finalizeTransfer(transferId, {
     status: "success",
     phase: "transferring",
-    method: "stream",
-    bytesTransferred: stats.size,
-    totalBytes: stats.size,
-    sourcePaths: [sourcePath],
-    destPath,
+    bytesTransferred: size,
     sourceDeleted: move,
-    moveRequested: move,
-    timings: buildStreamTransferTimings(transferId, stats.size, prepareDestMs),
+    timings: buildStreamTransferTimings(transferId, size, prepareDestMs),
   });
 }
 
 export async function transferViaTar(
-  deps: HostTransferDeps,
-  transferId: string,
-  sourceSession: SSHSessionLike,
-  destSession: SSHSessionLike,
+  reconnect: TransferReconnectContext,
+  sides: TransferSides,
   sourcePaths: string[],
   destPath: string,
   move: boolean,
-  reconnectMeta: TransferReconnectMeta,
 ): Promise<TransferProgress> {
-  const sourceSftp = await deps.getSessionSftp(sourceSession);
-  const destSftp = await deps.getSessionSftp(destSession);
-  const reconnect = buildTransferReconnectContext(
-    deps,
-    transferId,
-    reconnectMeta,
-  );
-  const archiveId = randomUUID();
-  const tempArchive = `/tmp/termix-transfer-${archiveId}.tar.gz`;
+  const { deps, transferId } = reconnect;
+  const tempArchive = `/tmp/termix-transfer-${randomUUID()}.tar.gz`;
   updateTransfer(transferId, { tempArchivePath: tempArchive });
   trackDestArtifact(transferId, tempArchive);
-  const workingDir = getWorkingDir(sourcePaths);
   const basenames = sourcePaths.map((p) => basename(p));
-  const escapedNames = basenames.map((n) => shellQuote(n)).join(" ");
-  const escapedDir = escapeSingleQuoted(workingDir);
-  const escapedArchive = escapeSingleQuoted(tempArchive);
-  const escapedDest = escapeSingleQuoted(destPath);
+  // Nobody misses a leftover archive in /tmp enough to fail the copy.
+  const removeArchive = (side: "sourceSftp" | "destSftp") =>
+    openTransferSides(reconnect)
+      .then((now) => promisifySftpUnlink(now[side], tempArchive))
+      .catch(() => {});
 
-  await ensureDestDirectory(deps, destSession, destPath);
-
-  updateTransfer(transferId, {
-    method: "tar",
-    phase: "compressing",
-  });
+  await ensureDestDirectory(deps, sides.destSession, destPath);
+  updateTransfer(transferId, { method: "tar", phase: "compressing" });
 
   throwIfCancelled(transferId);
-  const compressStart = Date.now();
-  const compressCmd = `cd '${escapedDir}' && tar -czf '${escapedArchive}' -- ${escapedNames}`;
-  const compressResult = await execCommand(deps, sourceSession, compressCmd);
-  const compressMs = elapsedMs(compressStart);
-  updateTransfer(transferId, { timings: { compressMs } });
-  if (compressResult.code !== 0) {
-    throw new Error(
-      compressResult.stderr || "Failed to compress on source host",
-    );
-  }
-
-  throwIfCancelled(transferId);
-  let archiveSize = 0;
-  try {
-    const archiveStats = await promisifySftpStat(sourceSftp, tempArchive);
-    archiveSize = archiveStats.size;
-  } catch {
-    /* size unknown */
-  }
-
-  updateTransfer(transferId, {
-    phase: "transferring",
-    totalBytes: archiveSize,
-    bytesTransferred: 0,
-  });
-
-  let bytesTransferred = 0;
-  const transferStart = Date.now();
+  let transferMs: number;
+  let archiveSize: number;
   const xferStats = createEmptyXferStats();
-  const syncProgress = (absoluteOffset: number) => {
-    bytesTransferred = absoluteOffset;
-    updateTransfer(transferId, { bytesTransferred: absoluteOffset });
-  };
   try {
-    const fileStats = await transferFileData(
-      sourceSftp,
-      destSftp,
-      destSession,
-      tempArchive,
-      tempArchive,
-      archiveSize,
-      (n) => {
-        bytesTransferred += n;
-        updateTransfer(transferId, { bytesTransferred });
-      },
-      () => cancelRequestedTransfers.has(transferId),
-      transferId,
-      reconnect,
-      syncProgress,
-    );
-    mergeXferStats(xferStats, fileStats);
-    await verifyTransferredFile(
+    const compressStart = Date.now();
+    const packed = await execCommand(
       deps,
-      transferId,
-      reconnectMeta,
-      tempArchive,
-      tempArchive,
+      sides.sourceSession,
+      `cd ${shellQuote(getWorkingDir(sourcePaths))} && tar -czf ${shellQuote(tempArchive)} -- ${basenames.map(shellQuote).join(" ")}`,
+      { shouldAbort: createTransferShouldAbort(transferId) },
     );
+    updateTransfer(transferId, {
+      timings: { compressMs: elapsedMs(compressStart) },
+    });
+    if (packed.code !== 0) {
+      throw new Error(packed.stderr || "Failed to compress on source host");
+    }
+    throwIfCancelled(transferId);
+
+    ({ size: archiveSize } = await promisifySftpStat(
+      sides.sourceSftp,
+      tempArchive,
+    ));
+    updateTransfer(transferId, {
+      phase: "transferring",
+      totalBytes: archiveSize,
+      bytesTransferred: 0,
+    });
+
+    const transferStart = Date.now();
+    mergeXferStats(
+      xferStats,
+      await transferFileData({
+        sides,
+        sourcePath: tempArchive,
+        destPath: tempArchive,
+        fileSize: archiveSize,
+        onBytes: reportBytes(transferId),
+        reconnect,
+      }),
+    );
+    await verifyTransferredFile(reconnect, tempArchive, tempArchive);
+    transferMs = elapsedMs(transferStart);
   } catch (err) {
+    await removeArchive("sourceSftp");
     if (!(err instanceof TransferCancelledError)) {
-      await promisifySftpUnlink(destSftp, tempArchive).catch(() => {});
-      await cleanupDestItems(deps, destSession, destPath, basenames);
+      await removeArchive("destSftp");
     }
     throw err;
-  } finally {
-    await promisifySftpUnlink(sourceSftp, tempArchive);
   }
-  throwIfCancelled(transferId);
-  const transferMs = elapsedMs(transferStart);
-  const hopTimings = buildTransferHopTimings(xferStats, transferMs);
+  await removeArchive("sourceSftp");
+
   updateTransfer(transferId, {
+    phase: "extracting",
     timings: {
       ...activeTransfers.get(transferId)?.timings,
       transferMs,
-      ...hopTimings,
+      ...buildTransferHopTimings(xferStats, transferMs),
     },
   });
 
-  updateTransfer(transferId, { phase: "extracting" });
-
   throwIfCancelled(transferId);
   const extractStart = Date.now();
-  const extractCmd = `tar -xzf '${escapedArchive}' -C '${escapedDest}'`;
-  const extractResult = await execCommand(deps, destSession, extractCmd);
+  const { destSession, destSftp } = await openTransferSides(reconnect);
+  const unpacked = await execCommand(
+    deps,
+    destSession,
+    `tar -xzf ${shellQuote(tempArchive)} -C ${shellQuote(destPath)}`,
+  );
   const extractMs = elapsedMs(extractStart);
+  await removeArchive("destSftp");
 
-  await promisifySftpUnlink(destSftp, tempArchive);
-
-  if (extractResult.code !== 0) {
-    await cleanupDestItems(deps, destSession, destPath, basenames);
-    throw new Error(
-      extractResult.stderr || "Failed to extract on destination host",
-    );
+  if (unpacked.code !== 0) {
+    await cleanupDestItems(destSftp, destPath, basenames);
+    throw new Error(unpacked.stderr || "Failed to extract on destination host");
   }
 
-  if (move) {
-    await deleteSourcePathsAfterSuccess(
-      deps,
-      transferId,
-      sourceSession,
-      sourcePaths,
-    );
-  }
+  if (move) await deleteSourcePathsAfterSuccess(reconnect, sourcePaths);
 
   return finalizeTransfer(transferId, {
     status: "success",
-    phase: "extracting",
-    method: "tar",
-    bytesTransferred,
-    totalBytes: archiveSize,
-    sourcePaths,
-    destPath,
+    bytesTransferred: archiveSize,
     sourceDeleted: move,
-    moveRequested: move,
-    timings: {
-      ...activeTransfers.get(transferId)?.timings,
-      extractMs,
-      ...hopTimings,
-    },
+    timings: { ...activeTransfers.get(transferId)?.timings, extractMs },
   });
 }
 
 export async function transferViaItemSftp(
-  deps: HostTransferDeps,
-  transferId: string,
-  sourceSession: SSHSessionLike,
-  destSession: SSHSessionLike,
+  reconnect: TransferReconnectContext,
+  sides: TransferSides,
   sourcePaths: string[],
   destPath: string,
   move: boolean,
   destPlatform: TransferPlatform,
-  reconnectMeta: TransferReconnectMeta,
 ): Promise<TransferProgress> {
-  const sourceSftp = await deps.getSessionSftp(sourceSession);
-  const destSftp = await deps.getSessionSftp(destSession);
-  const reconnect = buildTransferReconnectContext(
-    deps,
-    transferId,
-    reconnectMeta,
-  );
-
+  const { transferId } = reconnect;
   const createdDirs = new Set<string>();
-  await ensureDirectoryTreeSftp(destSftp, destPath, createdDirs);
+  await ensureDirectoryTreeSftp(sides.destSftp, destPath, createdDirs);
 
   const allWork: FileWorkItem[] = [];
   for (const sourcePath of sourcePaths) {
-    const items = await collectFileWorkItems(sourceSftp, sourcePath, destPath);
+    const items = await collectFileWorkItems(
+      sides.sourceSftp,
+      sourcePath,
+      destPath,
+    );
     allWork.push(...items);
   }
 
@@ -366,7 +246,7 @@ export async function transferViaItemSftp(
   });
 
   const failedPaths: string[] = [];
-  const createdFiles: string[] = [];
+  const written = new Set<string>();
   let itemsCompleted = 0;
   let bytesTransferred = 0;
   const transferStart = Date.now();
@@ -376,60 +256,54 @@ export async function transferViaItemSftp(
   try {
     for (const item of allWork) {
       throwIfCancelled(transferId);
-      trackDestArtifact(transferId, item.destPath);
-      const bytesBeforeItem = bytesTransferred;
       try {
+        sides = await liveSides(reconnect, sides);
         const parentDir = dirname(item.destPath);
         if (parentDir && !isRootOnlyPath(parentDir)) {
-          await ensureDirectoryTreeSftp(destSftp, parentDir, createdDirs);
+          await ensureDirectoryTreeSftp(sides.destSftp, parentDir, createdDirs);
         }
-        const itemStats = await promisifySftpStat(sourceSftp, item.sourcePath);
-        const itemXferStats = await transferFileData(
-          sourceSftp,
-          destSftp,
-          destSession,
+        const { size } = await promisifySftpStat(
+          sides.sourceSftp,
           item.sourcePath,
-          item.destPath,
-          itemStats.size,
-          (n) => {
-            bytesTransferred += n;
-            updateTransfer(transferId, { bytesTransferred });
-          },
-          () => cancelRequestedTransfers.has(transferId),
-          transferId,
-          reconnect,
-          (absoluteOffset) => {
-            bytesTransferred = bytesBeforeItem + absoluteOffset;
-            updateTransfer(transferId, { bytesTransferred });
-          },
         );
-        mergeXferStats(xferStats, itemXferStats);
-        await verifyTransferredFile(
-          deps,
-          transferId,
-          reconnectMeta,
-          item.sourcePath,
-          item.destPath,
+        trackDestArtifact(transferId, item.destPath);
+        written.add(item.destPath);
+        mergeXferStats(
+          xferStats,
+          await transferFileData({
+            sides,
+            sourcePath: item.sourcePath,
+            destPath: item.destPath,
+            fileSize: size,
+            onBytes: reportBytes(transferId, bytesTransferred),
+            reconnect,
+          }),
         );
+        bytesTransferred += size;
+        await verifyTransferredFile(reconnect, item.sourcePath, item.destPath);
         updateTransfer(transferId, { phase: "transferring" });
         if (destPlatform !== "windows") {
-          await promisifySftpChmod(destSftp, item.destPath, item.mode);
+          sides = await liveSides(reconnect, sides);
+          await promisifySftpChmod(sides.destSftp, item.destPath, item.mode);
         }
-        createdFiles.push(item.destPath);
         itemsCompleted++;
         updateTransfer(transferId, { itemsCompleted, bytesTransferred });
       } catch (err) {
         if (isPermissionError(err as Error)) {
           failedPaths.push(item.sourcePath);
+          written.delete(item.destPath);
           itemsCompleted++;
           updateTransfer(transferId, { itemsCompleted, bytesTransferred });
           continue;
         }
         if (!(err instanceof TransferCancelledError)) {
-          await deletePathSftp(destSftp, item.destPath).catch(() => {});
-          for (const created of [...createdFiles].reverse()) {
-            await deletePathSftp(destSftp, created).catch(() => {});
-          }
+          await openTransferSides(reconnect)
+            .then(async ({ destSftp }) => {
+              for (const path of written)
+                await deletePathSftp(destSftp, path).catch(() => {});
+            })
+            .catch(() => {});
+          forgetConfirmed(transferId);
         }
         throw err;
       }
@@ -441,30 +315,19 @@ export async function transferViaItemSftp(
   const transferMs = elapsedMs(transferStart);
   const hopTimings = buildTransferHopTimings(xferStats, transferMs);
 
-  const status: TransferStatus = failedPaths.length > 0 ? "partial" : "success";
-
-  // Move only after every file succeeded, never delete source on partial transfer
-  if (status === "success" && move) {
-    await deleteSourcePathsAfterSuccess(
-      deps,
-      transferId,
-      sourceSession,
-      sourcePaths,
-    );
+  // The source goes only when every file made it.
+  const allCopied = failedPaths.length === 0;
+  if (allCopied && move) {
+    await deleteSourcePathsAfterSuccess(reconnect, sourcePaths);
   }
 
   return finalizeTransfer(transferId, {
-    status,
+    status: allCopied ? "success" : "partial",
     phase: "transferring",
-    method: "item_sftp",
     itemsCompleted,
-    totalItems: allWork.length,
-    failedPaths: failedPaths.length > 0 ? failedPaths : undefined,
-    sourcePaths,
-    destPath,
-    sourceDeleted: status === "success" && move,
-    moveRequested: move,
-    integrityVerified: status === "success",
+    failedPaths: allCopied ? undefined : failedPaths,
+    sourceDeleted: allCopied && move,
+    integrityVerified: allCopied,
     timings: {
       ...activeTransfers.get(transferId)?.timings,
       transferMs,

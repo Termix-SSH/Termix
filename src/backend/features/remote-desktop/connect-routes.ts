@@ -6,28 +6,13 @@ import {
   typedAddressAllowed,
 } from "../../hosts/typed-address.js";
 import type { Request, Response, Router } from "express";
-import {
-  isServerOwnedSetting,
-  VIEW_ONLY_SETTING,
-  type GuacamoleRecordingMetadata,
-} from "./token-service.js";
-import {
-  recordingPolicy,
-  REQUIRED_CODE,
-  REQUIRED_MESSAGE,
-  type RecordingPolicy,
-} from "../session-recording/policy.js";
-import { withRecordingSettings } from "./recording-settings.js";
-import { withDriveSettings } from "./drive-settings.js";
-import { resolveJumpTunnelEndpoint } from "./jump-tunnel-endpoint.js";
+import { isServerOwnedSetting, VIEW_ONLY_SETTING } from "./token-service.js";
 import {
   buildRdpSettings,
   rdpGraphics,
   resolveRdpDomain,
 } from "./rdp-settings.js";
-import { createMacosVncCompatibilityProxy } from "./macos-vnc-proxy.js";
-import { openJumpTunnel, refusePeer } from "./jump-tunnel.js";
-import { tunnelPeerCheck } from "./tunnel-peers.js";
+import { LOOPBACK, openJumpTunnel } from "./jump-tunnel.js";
 import {
   DEFAULT_PORT,
   ENABLE_KEY,
@@ -57,45 +42,13 @@ import { getErrorMessage } from "../../utils/error-message.js";
 import { wakeOnLan, type WakeStep } from "../wake-on-lan/waker.js";
 import { builtinSessionId } from "./engine/index.js";
 
-import {
-  guacdOverridesFor,
-  hostUsesGuacd,
-  resolveTarget,
-  type RouteDeps,
-} from "./route-helpers.js";
+import { resolveTarget, type RouteDeps } from "./route-helpers.js";
 import { actorOr401 } from "../shared/requests.js";
 
 const isVnc = (protocol: RemoteProtocol) =>
   protocol === "vnc" || protocol === "ard";
 
-/** Tells an external guacd to record a session, and what to save it as. */
-function recordOnGuacd(
-  dir: string,
-  subject: Pick<
-    GuacamoleRecordingMetadata,
-    "hostId" | "target" | "userId" | "protocol"
-  >,
-  policy: RecordingPolicy,
-  guacConfig: Record<string, unknown>,
-): {
-  recording: GuacamoleRecordingMetadata;
-  settings: Record<string, unknown>;
-} {
-  const name = `${crypto.randomUUID()}.guac`;
-  const guacdPath = process.env.GUACD_RECORDING_PATH || dir;
-  return {
-    recording: {
-      ...subject,
-      required: policy.required,
-      path: name,
-      guacdPath,
-      startedAt: new Date().toISOString(),
-    },
-    settings: withRecordingSettings(guacConfig, guacdPath, name, policy),
-  };
-}
-
-/** guacd reads these settings as given; the editor stores "auto" for its default. */
+/** The host's display settings. The editor stores "auto" for a default. */
 function cleanGuacConfig(
   raw: Record<string, unknown>,
   protocol: RemoteProtocol,
@@ -104,8 +57,6 @@ function cleanGuacConfig(
   for (const [key, value] of Object.entries(withoutRetired(raw, protocol))) {
     if (value !== "auto") config[key] = value;
   }
-  // Includes guacd-hostname and guacd-port: a host's guacd address comes
-  // from readGuacdHost, never from settings a host editor can write.
   for (const key of Object.keys(config)) {
     // Waking the host is the Wake-on-LAN feature's job now.
     if (isServerOwnedSetting(key) || key.startsWith("wol-")) delete config[key];
@@ -127,10 +78,7 @@ function cleanGuacConfig(
 /** Other addresses a session dials, which get the same check as the host. */
 function otherHosts(options: Record<string, unknown>): string[] {
   const kdc = normalizeKdcUrl(String(options["kdc-url"] ?? ""));
-  return [
-    String(options["sftp-hostname"] ?? ""),
-    kdc ? new URL(kdc).hostname : "",
-  ].filter(Boolean);
+  return kdc ? [new URL(kdc).hostname] : [];
 }
 
 /** What the page may do with the session's content. The engine checks too. */
@@ -178,7 +126,7 @@ export function registerConnectRoutes(
    * /plugin-api/remote-desktop/token:
    *   post:
    *     summary: Mint a connection token for an address
-   *     description: Creates an encrypted guacamole-lite token for connection details the caller supplies, used by Quick Connect. No saved host is involved.
+   *     description: Creates an encrypted token for connection details the caller supplies, used by Quick Connect. No saved host is involved.
    *     tags:
    *       - Remote Desktop
    *     security:
@@ -281,8 +229,7 @@ export function registerConnectRoutes(
         }
         let options: Record<string, unknown> = {};
         for (const [key, value] of Object.entries(withoutRetired(raw, type))) {
-          // A quick connect names a host, never where guacd is or what paths
-          // it writes to: those would let any user aim guacd anywhere.
+          // A quick connect names a host, never paths on this server.
           if (isServerOwnedSetting(key)) continue;
           if (value !== "auto") options[key] = value;
         }
@@ -373,33 +320,6 @@ export function registerConnectRoutes(
           options[VIEW_ONLY_SETTING] = "true";
         }
 
-        // The built-in engine sorts out its own recordings.
-        let recording: GuacamoleRecordingMetadata | undefined;
-        let builtin = false;
-        if (deps.engineMode() === "guacd" && type !== "rustdesk") {
-          const policy = await recordingPolicy(
-            null,
-            options["recording-include-keys"],
-          );
-          // guacd is not set up to record VNC here, the built-in engine is.
-          builtin = policy.on && isVnc(type);
-          if (policy.on && !builtin) {
-            const guacd = recordOnGuacd(
-              deps.recordingsDir,
-              {
-                hostId: null,
-                target: `${host}:${targetPort}`,
-                userId,
-                protocol: type,
-              },
-              policy,
-              options,
-            );
-            recording = guacd.recording;
-            Object.assign(options, guacd.settings);
-          }
-        }
-
         let token: string;
         const owner = { userId };
         if (rustdesk) {
@@ -430,7 +350,6 @@ export function registerConnectRoutes(
               ...options,
               ...rdpGraphics(raw, options),
             },
-            recording,
             undefined,
             owner,
           );
@@ -439,8 +358,7 @@ export function registerConnectRoutes(
             host,
             user || undefined,
             pass,
-            { port: targetPort, ...options, builtin },
-            undefined,
+            { port: targetPort, ...options },
             undefined,
             owner,
           );
@@ -449,8 +367,7 @@ export function registerConnectRoutes(
             host,
             user || undefined,
             pass,
-            { port: targetPort, ...options, builtin },
-            undefined,
+            { port: targetPort, ...options },
             undefined,
             owner,
           );
@@ -460,14 +377,14 @@ export function registerConnectRoutes(
             user,
             pass,
             { port: targetPort, ...options },
-            recording,
             undefined,
             owner,
           );
         }
         res.json({
           token,
-          recorded: !!recording,
+          // The session itself says so. Older apps read this field.
+          recorded: false,
           limits: sessionLimits(options),
         });
       } catch (error) {
@@ -485,7 +402,7 @@ export function registerConnectRoutes(
    * /plugin-api/remote-desktop/connect-host/{hostId}:
    *   post:
    *     summary: Mint a connection token for a saved host
-   *     description: Resolves the host's RDP, VNC, ARD, Telnet or RustDesk login for the caller (a shared recipient gets only what was shared with them), opens a jump tunnel when the host has jump hosts, and returns an encrypted guacamole-lite token.
+   *     description: Resolves the host's RDP, VNC, ARD, Telnet or RustDesk login for the caller (a shared recipient gets only what was shared with them), opens a jump tunnel when the host has jump hosts, and returns an encrypted token.
    *     tags:
    *       - Remote Desktop
    *     security:
@@ -589,7 +506,7 @@ export function registerConnectRoutes(
           });
         }
 
-        // The display settings sit under whatever the host's guacd settings say.
+        // The display settings sit under whatever the host's own say.
         let guacConfig = cleanGuacConfig(
           {
             ...(protocol === "rdp"
@@ -600,11 +517,6 @@ export function registerConnectRoutes(
           protocol,
         );
         guacConfig = withSessionChoices(guacConfig, protocol, body);
-        const guacdOverrides = await guacdOverridesFor(
-          ctx,
-          hostId,
-          settings.guacamoleConfig,
-        );
         const gateway = protocol === "rdp" ? gatewayIn(guacConfig) : null;
         guacConfig = withGateway(guacConfig, gateway);
         if (gateway) {
@@ -652,114 +564,36 @@ export function registerConnectRoutes(
           canWait: body.canWait === true,
         });
         if (wake.waking) return res.status(202).json({ waking: true });
-        const policy = await recordingPolicy(
-          hostId,
-          guacConfig["recording-include-keys"],
-        );
-        // guacd is not set up to record VNC here, so a recorded one stays in
-        // the built-in engine unless the host names its own guacd.
-        const keepBuiltin =
-          policy.on &&
-          isVnc(protocol) &&
-          !guacdOverrides.guacdHost &&
-          !guacdOverrides.guacdPort;
-        const viaGuacd =
-          !isRustdesk &&
-          !keepBuiltin &&
-          hostUsesGuacd(deps.engineMode(), guacdOverrides);
-        if (policy.on && viaGuacd && isVnc(protocol)) {
-          if (policy.required) {
-            return res
-              .status(403)
-              .json({ error: REQUIRED_MESSAGE, code: REQUIRED_CODE });
-          }
-          log.warn("A VNC session on the host's own guacd is not recorded", {
-            operation: "guac_recording_not_possible",
-            hostId,
-          });
-        }
-        // The built-in engine speaks Apple's login itself; only guacd needs
-        // the macOS banner proxy.
-        const needsVncProxy = viaGuacd && isVnc(protocol) && !username;
 
-        // The built-in engine dials from this process, so loopback is enough.
-        const guacdHost = guacdOverrides.guacdHost || deps.guacd().host;
-        const endpoint =
-          jumpHosts.length > 0 || needsVncProxy
-            ? viaGuacd
-              ? resolveJumpTunnelEndpoint(guacdHost)
-              : { bindHost: "127.0.0.1", advertisedHost: "127.0.0.1" }
-            : null;
-
-        try {
-          const allowPeer = endpoint
-            ? await tunnelPeerCheck(endpoint.bindHost, guacdHost)
-            : null;
-          if (jumpHosts.length > 0 && endpoint) {
+        if (jumpHosts.length > 0) {
+          try {
             const tunnel = await openJumpTunnel(ctx, log, {
               jumpHosts,
               // The jump hosts lead to the gateway, which knows the host.
               targetHost: gateway?.host ?? hostname,
               targetPort: gateway?.port ?? port,
-              bindHost: endpoint.bindHost,
               connectId: termixConnectId,
-              allowPeer,
             });
             cleanups.push(tunnel.close);
-            if (gateway && viaGuacd) {
-              guacConfig["gateway-hostname"] = endpoint.advertisedHost;
-              guacConfig["gateway-port"] = tunnel.port;
-            } else if (gateway) {
-              guacConfig[GATEWAY_DIAL_HOST] = endpoint.advertisedHost;
+            if (gateway) {
+              guacConfig[GATEWAY_DIAL_HOST] = LOOPBACK;
               guacConfig[GATEWAY_DIAL_PORT] = tunnel.port;
             } else {
-              hostname = endpoint.advertisedHost;
+              hostname = LOOPBACK;
               port = tunnel.port;
             }
-          }
-
-          if (needsVncProxy && endpoint) {
-            const proxy = await createMacosVncCompatibilityProxy({
-              targetHost: hostname,
-              targetPort: port,
-              bindHost: endpoint.bindHost,
-              allowPeer,
-              onRefused: (socket) => refusePeer(log, socket),
+          } catch (error) {
+            log.error("Failed to reach the host through its jump hosts", {
+              operation: "guac_ssh_tunnel_error",
+              hostId,
+              error: getErrorMessage(error),
             });
-            cleanups.push(proxy.close);
-            hostname = endpoint.advertisedHost;
-            port = proxy.port;
+            return res
+              .status(500)
+              .json({ error: "Failed to establish SSH tunnel to remote host" });
           }
-        } catch (error) {
-          for (const cleanup of cleanups) cleanup();
-          log.error("Failed to reach the host through its jump hosts", {
-            operation: "guac_ssh_tunnel_error",
-            hostId,
-            error: getErrorMessage(error),
-          });
-          return res
-            .status(500)
-            .json({ error: "Failed to establish SSH tunnel to remote host" });
         }
         sessions.park(termixConnectId, cleanups);
-
-        // The built-in engine sorts out its own recordings.
-        let recording: GuacamoleRecordingMetadata | undefined;
-        if (policy.on && viaGuacd && !isVnc(protocol)) {
-          const guacd = recordOnGuacd(
-            deps.recordingsDir,
-            {
-              hostId,
-              target: target.host.name || target.host.ip,
-              userId,
-              protocol,
-            },
-            policy,
-            guacConfig,
-          );
-          recording = guacd.recording;
-          guacConfig = guacd.settings;
-        }
 
         const termixMeta = {
           termixConnectId,
@@ -783,12 +617,10 @@ export function registerConnectRoutes(
               security: currentSecurity(settings.rdpSecurity) || undefined,
               ignoreCert: settings.rdpIgnoreCert,
               guacConfig: {
-                ...withDriveSettings(guacConfig, userId),
+                ...guacConfig,
                 ...rdpGraphics(body, guacConfig),
               },
-              guacdOverrides,
             }),
-            recording,
             termixMeta,
           );
         } else if (protocol === "vnc") {
@@ -796,8 +628,7 @@ export function registerConnectRoutes(
             hostname,
             username || undefined,
             password,
-            { port, ...guacConfig, ...guacdOverrides, builtin: keepBuiltin },
-            undefined,
+            { port, ...guacConfig },
             termixMeta,
           );
         } else if (protocol === "ard") {
@@ -805,8 +636,7 @@ export function registerConnectRoutes(
             hostname,
             username || undefined,
             password,
-            { port, ...guacConfig, ...guacdOverrides, builtin: keepBuiltin },
-            undefined,
+            { port, ...guacConfig },
             termixMeta,
           );
         } else if (isRustdesk) {
@@ -825,8 +655,7 @@ export function registerConnectRoutes(
             hostname,
             username,
             password,
-            { port, ...guacConfig, ...guacdOverrides },
-            recording,
+            { port, ...guacConfig },
             termixMeta,
           );
         }
@@ -845,10 +674,8 @@ export function registerConnectRoutes(
         res.json({
           token,
           termixConnectId,
-          guacamoleConnectionId: viaGuacd
-            ? null
-            : builtinSessionId(termixConnectId),
-          recorded: !!recording,
+          guacamoleConnectionId: builtinSessionId(termixConnectId),
+          recorded: false,
           limits: sessionLimits(guacConfig),
           ...(wake.problem ? { wakeProblem: wake.problem } : {}),
         });

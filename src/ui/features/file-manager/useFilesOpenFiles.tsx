@@ -1,5 +1,4 @@
 import { listSSHFiles } from "./api/ssh-file-operations-api";
-/* eslint-disable react-hooks/exhaustive-deps */
 import {
   getAdaptiveResourceBudget,
   markAdaptiveResourceUsed,
@@ -9,10 +8,10 @@ import { useCallback, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { type SidebarItem } from "./FileManagerSidebar.tsx";
 import { fileManagerApi } from "./api/client";
+import { looksBinary } from "./lib/hex";
+import { readRange } from "./lib/use-hex-blocks";
 import {
-  connectSSH,
   downloadSSHFile,
-  getSSHStatus,
   identifySSHSymlink,
   readSSHFile,
   uploadSSHFile,
@@ -23,6 +22,7 @@ import { formatFileSize } from "./file-manager-utils.ts";
 import {
   markFilePreviewUsed,
   preloadFilePreview,
+  resolveFilePreviewKind,
 } from "./file-preview-preload";
 import type { FileItem } from "./host-types";
 import type { DocumentView } from "./useFileDocuments";
@@ -80,7 +80,13 @@ export function useFilesOpenFiles(
     };
 
     openDocument(file);
-  }, [sshSessionId, initialFilePath]);
+  }, [
+    sshSessionId,
+    initialFilePath,
+    initialFileOpenedRef,
+    openDocument,
+    setCurrentPath,
+  ]);
 
   const handleSymlinkClick = async (file: FileItem) => {
     if (!currentHost || !sshSessionId) {
@@ -89,36 +95,8 @@ export function useFilesOpenFiles(
     }
 
     try {
-      const currentSessionId = sshSessionId;
-      const status = await getSSHStatus(currentSessionId);
-      if (!status.connected) {
-        const result = await connectSSH(currentSessionId, {
-          hostId: currentHost.id,
-          connectionOrigin: currentHost.connectionOrigin,
-          syncId: currentHost.syncId ?? null,
-          ip: currentHost.ip,
-          port: currentHost.port,
-          username: currentHost.username,
-          authType: currentHost.authType,
-          password: currentHost.password,
-          sshKey: currentHost.key,
-          keyPassword: currentHost.keyPassword,
-          credentialId: currentHost.credentialId,
-          jumpHosts: currentHost.jumpHosts,
-          useSocks5: currentHost.useSocks5,
-          socks5Host: currentHost.socks5Host,
-          socks5Port: currentHost.socks5Port,
-          socks5Username: currentHost.socks5Username,
-          socks5Password: currentHost.socks5Password,
-          socks5ProxyChain: currentHost.socks5ProxyChain,
-        });
-
-        if (!result.success) {
-          throw new Error(t("fileManager.failedToReconnectSSH"));
-        }
-      }
-
-      const symlinkInfo = await identifySSHSymlink(currentSessionId, file.path);
+      await ensureSSHConnection();
+      const symlinkInfo = await identifySSHSymlink(sshSessionId, file.path);
 
       if (symlinkInfo.type === "directory") {
         navigateTo(symlinkInfo.target);
@@ -134,6 +112,19 @@ export function useFilesOpenFiles(
       );
     }
   };
+
+  /** Looks at the start of a file whose name doesn't say what it is. */
+  async function isBinaryFile(file: FileItem): Promise<boolean> {
+    if (resolveFilePreviewKind(file.name) !== "unknown") return false;
+    try {
+      await ensureSSHConnection();
+      const head = await readRange(sshSessionId!, file.path, 0, 4096);
+      return looksBinary(head.data);
+    } catch {
+      // The editor says what is wrong, and asks for sudo if it has to.
+      return false;
+    }
+  }
 
   async function confirmLargeFileOpen(file: FileItem) {
     if (!file.size || file.size <= LARGE_FILE_WARNING_SIZE) return true;
@@ -311,6 +302,14 @@ export function useFilesOpenFiles(
       return;
     }
 
+    // The hex view reads only what is on screen, so size doesn't matter. A
+    // line number means a search found text, so it isn't binary.
+    if (view?.hex || (!view?.line && (await isBinaryFile(file)))) {
+      await recordRecentFile(file);
+      openDocument(file, { hex: true });
+      return;
+    }
+
     if (
       canOpenInExternalEditor() &&
       opensExternally(file.name, openExternallyTypes)
@@ -352,7 +351,7 @@ export function useFilesOpenFiles(
         );
       }
     },
-    [sshSessionId, isVisible],
+    [sshSessionId, isVisible, directoryPrefetchRef],
   );
 
   async function handleSidebarFileOpen(sidebarItem: SidebarItem) {

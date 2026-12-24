@@ -409,6 +409,37 @@ export class SmbClient {
     );
   }
 
+  /** Up to length bytes from start. */
+  async readRange(
+    share: string,
+    path: string,
+    start: number,
+    length: number,
+  ): Promise<Buffer> {
+    const what = `read ${shown(path)}`;
+    const chunks: Buffer[] = [];
+    await this.withFile(
+      share,
+      path,
+      what,
+      {
+        access: Access.readData | Access.readAttributes,
+        options: Option.nonDirectory,
+      },
+      async (file) => {
+        const end = Math.min(file.size, start + length);
+        for (let at = start; at < end;) {
+          const size = Math.min(end - at, this.connection.ioSize("read"));
+          const data = await this.readAt(file, at, size, what);
+          if (!data || data.length === 0) break;
+          chunks.push(data);
+          at += data.length;
+        }
+      },
+    );
+    return Buffer.concat(chunks);
+  }
+
   /** Replaces a file with source, several writes at a time. */
   async upload(share: string, path: string, source: Readable): Promise<void> {
     const what = `write ${shown(path)}`;

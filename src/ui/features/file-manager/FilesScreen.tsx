@@ -59,7 +59,9 @@ import { useFilesTransfers } from "./useFilesTransfers";
 import { useFilesWindows } from "./useFilesWindows";
 import { useFilesPaneLink } from "./useFilesPaneLink";
 const SearchResults = lazy(() => import("./components/SearchResults"));
+const UnfinishedUploads = lazy(() => import("./components/UnfinishedUploads"));
 const FollowView = lazy(() => import("./components/FollowView"));
+const HexView = lazy(() => import("./components/HexView"));
 const LinkDialog = lazy(() => import("./components/LinkDialog"));
 
 const LOCAL_PANE_MIN_WIDTH = 300;
@@ -68,6 +70,7 @@ function FileManagerContent(props: FileManagerProps) {
   const mobile = useIsMobile();
   // Retry after a drop keeps the connection screen up until it settles.
   const [retryingDrop, setRetryingDrop] = useState(false);
+  const [unfinishedOpen, setUnfinishedOpen] = useState(false);
   const stateActions = useFilesState(props);
   const sessionActions = useFilesSession(stateActions);
   const directoryActions = useFilesDirectory(stateActions, sessionActions);
@@ -229,6 +232,7 @@ function FileManagerContent(props: FileManagerProps) {
   } = clipboardActions;
   const {
     handleFilesDropped,
+    continueUpload,
     dragHandlers,
     handleRemoteItemsDroppedToLocal,
     handleLocalFilesDrop,
@@ -387,6 +391,9 @@ function FileManagerContent(props: FileManagerProps) {
             connectRetry.retryNow();
           }}
           onEditHost={props.onEditHost}
+          onOpenTerminal={
+            props.onOpenTerminalTab && (() => props.onOpenTerminalTab?.(""))
+          }
           hostId={hostKeyChanged ? undefined : currentHost.id}
         />
       </div>
@@ -402,7 +409,7 @@ function FileManagerContent(props: FileManagerProps) {
     <ToolbarSelect
       value={active?.path ?? ""}
       label={t("fileManager.openFiles")}
-      className="min-w-0 shrink"
+      className="min-w-short-field shrink"
       onChange={(path) =>
         void showDocument(documents.find((file) => file.path === path) ?? null)
       }
@@ -423,6 +430,7 @@ function FileManagerContent(props: FileManagerProps) {
     >
       {active && (
         <ActionRow
+          className="max-sm:h-auto max-sm:min-h-action-row max-sm:flex-wrap max-sm:py-1"
           end={
             <>
               {openFiles}
@@ -471,6 +479,14 @@ function FileManagerContent(props: FileManagerProps) {
                 sessionId={sshSessionId}
               />
             </Suspense>
+          ) : view.hex ? (
+            <Suspense fallback={<LoadingState />}>
+              <HexView
+                key={active.path}
+                path={active.path}
+                sessionId={sshSessionId}
+              />
+            </Suspense>
           ) : (
             <FileDocument
               key={active.path}
@@ -480,6 +496,7 @@ function FileManagerContent(props: FileManagerProps) {
               sshHost={currentHost}
               sshSessionId={sshSessionId}
               onFileNotFound={bookmarksActions.handleFileNotFound}
+              onTooLarge={() => void showDocument(active, { hex: true })}
               onDirtyChange={(value) => {
                 dirty.current = value;
               }}
@@ -540,13 +557,15 @@ function FileManagerContent(props: FileManagerProps) {
                 />
               ) : undefined
             }
+            onOpenUnfinished={
+              isFtp || !sshSessionId ? undefined : () => setUnfinishedOpen(true)
+            }
             handleFilesDropped={handleFilesDropped}
             handleCreateNewFolder={handleCreateNewFolder}
             handleCreateNewFile={handleCreateNewFile}
             showLocalPaneToggle={localPaneAvailable}
             localPaneOpen={localPaneAvailable && localPaneOpen}
             onToggleLocalPane={toggleLocalPane}
-            sidebarOpen={sidebarOpen}
             onToggleSidebar={toggleSidebar}
             compact={compact}
           />
@@ -570,7 +589,7 @@ function FileManagerContent(props: FileManagerProps) {
               className={cn(
                 "flex-shrink-0 h-full flex flex-col",
                 mobileSidebarOpen
-                  ? "fixed left-0 top-0 bottom-0 w-sidebar z-30 flex"
+                  ? "fixed inset-s-0 top-0 bottom-0 w-sidebar z-30 flex"
                   : sidebarOpen
                     ? "hidden md:flex"
                     : "hidden",
@@ -631,7 +650,7 @@ function FileManagerContent(props: FileManagerProps) {
             {localPaneAvailable && localPaneOpen && (
               <>
                 <Pane
-                  edge={sidebarOpen ? "left" : "none"}
+                  edge={sidebarOpen ? "start" : "none"}
                   className="hidden md:flex flex-shrink-0 relative overflow-hidden min-h-0 flex-col"
                   style={{
                     width: localPaneSize.width,
@@ -661,7 +680,7 @@ function FileManagerContent(props: FileManagerProps) {
             )}
 
             <Pane
-              edge={sidebarOpen || localPaneOpen ? "left" : "none"}
+              edge={sidebarOpen || localPaneOpen ? "start" : "none"}
               className="flex-1 basis-0 relative overflow-hidden min-h-0 flex flex-col"
             >
               <div className="flex-1 relative min-h-0 h-full">
@@ -777,6 +796,7 @@ function FileManagerContent(props: FileManagerProps) {
                   onFollow={(file) =>
                     void handleFileOpen(file, { follow: true })
                   }
+                  onOpenHex={(file) => void handleFileOpen(file, { hex: true })}
                   onChangePermissions={
                     isFtp ? undefined : handleOpenPermissionsDialog
                   }
@@ -834,6 +854,15 @@ function FileManagerContent(props: FileManagerProps) {
             </Pane>
           </Pane>
 
+          {unfinishedOpen && sshSessionId && (
+            <Suspense fallback={null}>
+              <UnfinishedUploads
+                sessionId={sshSessionId}
+                onClose={() => setUnfinishedOpen(false)}
+                onContinue={continueUpload}
+              />
+            </Suspense>
+          )}
           <FileManagerTrashDialog
             open={trashOpen}
             onOpenChange={setTrashOpen}
@@ -966,6 +995,9 @@ function FileManagerContent(props: FileManagerProps) {
             );
           }}
           onEditHost={props.onEditHost}
+          onOpenTerminal={
+            props.onOpenTerminalTab && (() => props.onOpenTerminalTab?.(""))
+          }
           hostId={currentHost.id}
         />
       )}

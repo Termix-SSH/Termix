@@ -60,10 +60,7 @@ function chunks<T>(items: T[], size = CHUNK): T[][] {
  * hosts in bulk. The resolution itself lives in hosts/defaults.
  */
 export class HostDefaultsRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async listScope(scope: HostDefaultsScope): Promise<HostDefaultsRecord[]> {
     return this.context.drizzle
@@ -193,16 +190,6 @@ export class HostDefaultsRepository {
         }
       });
     }
-    await this.onWrite?.();
-  }
-
-  async deleteScope(scope: HostDefaultsScope): Promise<number> {
-    const result = await this.context.drizzle
-      .delete(hostDefaults)
-      .where(eq(hostDefaults.scopeKey, scopeKeyFor(scope)));
-    const affected = rowsAffected(result);
-    if (affected > 0) await this.onWrite?.();
-    return affected;
   }
 
   /** Folder ids and paths for a set of users. */
@@ -254,7 +241,6 @@ export class HostDefaultsRepository {
       .from(sshFolders)
       .where(and(eq(sshFolders.userId, userId), eq(sshFolders.name, name)))
       .limit(1);
-    await this.onWrite?.();
     return created.id;
   }
 
@@ -346,7 +332,6 @@ export class HostDefaultsRepository {
         });
       }
     }
-    await this.onWrite?.();
   }
 
   /**
@@ -408,18 +393,7 @@ export class HostDefaultsRepository {
         ),
       );
     const written = rowsAffected(result) > 0;
-    if (written) await this.onWrite?.();
     return written;
-  }
-
-  /** Rows that name a folder, credential or host a user no longer has. */
-  async deleteWhere(condition: SQL): Promise<number> {
-    const result = await this.context.drizzle
-      .delete(hostDefaults)
-      .where(condition);
-    const affected = rowsAffected(result);
-    if (affected > 0) await this.onWrite?.();
-    return affected;
   }
 
   async listByKey(

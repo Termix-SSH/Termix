@@ -14,7 +14,7 @@ export function rollbackTag(container: string, imageId: string): string {
   const slug = container
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
+    .replace(/^-+|(?<!-)-+$/g, "")
     .slice(0, 60);
   // Two names with the same slug must not share a tag.
   const hash = createHash("sha256").update(container).digest("hex").slice(0, 6);

@@ -270,3 +270,47 @@ jobsRouter.post("/:id/resume", async (req: Request, res: Response) => {
     failed(res, error, "jobs_resume");
   }
 });
+
+/**
+ * @openapi
+ * /jobs/{id}/speed:
+ *   post:
+ *     summary: Give one of your running transfers its own speed
+ *     tags:
+ *       - Jobs
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string }
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               limit: { type: integer, nullable: true, description: "Bytes per second. 0 is no limit, null is your default" }
+ *     responses:
+ *       200: { description: Applies from now on. }
+ *       400: { description: Not a valid speed. }
+ *       404: { description: No such job of yours. }
+ *       409: { description: The job has no speed to set. }
+ */
+jobsRouter.post("/:id/speed", async (req: Request, res: Response) => {
+  const limit = req.body?.limit ?? null;
+  if (limit !== null && !(Number.isSafeInteger(limit) && limit >= 0))
+    return res.status(400).json({ error: "Invalid speed limit" });
+  try {
+    const result = await jobs.setSpeedLimit(
+      (req as AuthedRequest).userId,
+      String(req.params.id),
+      limit,
+    );
+    if (result === null) return res.status(404).json({ error: "Not found" });
+    if (!result) return res.status(409).json({ error: "Can't set the speed" });
+    res.json({ ok: true });
+  } catch (error) {
+    failed(res, error, "jobs_speed");
+  }
+});

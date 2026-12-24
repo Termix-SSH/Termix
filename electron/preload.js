@@ -53,12 +53,22 @@ const electronAPI = {
     webFrame.setZoomFactor(Math.min(2, Math.max(0.5, value)));
   },
   getPlatform: () => ipcRenderer.invoke("get-platform"),
+  isScreenReaderActive: () => ipcRenderer.invoke("screen-reader-active"),
 
   // termix:// links and --host shortcuts. The callback gets every new one,
   // and the returned promise the ones that came before it listened.
   onDeepLink: (callback) => {
     listen("deep-link", callback);
     return ipcRenderer.invoke("deep-link:take");
+  },
+
+  // Notifications, start at login, the jump list or Dock menu and the global
+  // shortcut.
+  system: {
+    get: () => ipcRenderer.invoke("system-features:get"),
+    set: (changes) => ipcRenderer.invoke("system-features:set", changes),
+    setHosts: (hosts) => ipcRenderer.send("system-features:hosts", hosts),
+    setTexts: (texts) => ipcRenderer.send("system-features:texts", texts),
   },
 
   // Whether the app-drawn title bar shows in this window, and when it changes
@@ -161,6 +171,8 @@ contextBridge.exposeInMainWorld("electronAPI", electronAPI);
 /** @type {import("../src/types/desktop-bridge.js").DesktopClipboard} */
 const electronClipboard = {
   writeText: (text) => ipcRenderer.invoke("clipboard-write-text", text),
+  writeSecret: (text, seconds) =>
+    ipcRenderer.invoke("clipboard-write-secret", text, seconds),
   readText: () => ipcRenderer.invoke("clipboard-read-text"),
 };
 contextBridge.exposeInMainWorld("electronClipboard", electronClipboard);

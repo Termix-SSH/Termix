@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
 import {
   AppsIcon,
   GearIcon,
@@ -19,7 +18,7 @@ import {
   type TabTypeDef,
 } from "./tab-registry";
 import { listRegisteredRailItems, RAIL_ITEMS } from "@/sidebar/rail-items";
-import { pluginIcon } from "@/shell/plugin-icon";
+import { pluginIcon } from "@/shell/plugin-icon-component";
 import { pageIcon } from "./frame/pages";
 import { getPanel, type PanelDef } from "./panel-registry";
 import { TerminalSideList } from "./TerminalSideList";

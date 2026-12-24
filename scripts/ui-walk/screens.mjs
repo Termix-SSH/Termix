@@ -29,23 +29,27 @@ const SETTINGS_PLACES = [
 
 const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
-async function openSettings(h) {
+export async function openSettings(h) {
   if (h.phone) {
     // A phone opens Settings from the account menu.
     await h.page
       .locator("header")
-      .getByRole("button", { name: /account|test/i })
+      .getByRole("button", { name: /^Account menu/ })
       .last()
       .click();
     await h.page
       .getByRole("menuitem", { name: "Settings", exact: true })
       .click();
   } else
-    await h.page.locator("aside button[aria-label=Settings]").first().click();
+    await h.page
+      .locator("aside")
+      .getByRole("button", { name: "Settings", exact: true })
+      .first()
+      .click();
   await h.page.waitForTimeout(1200);
 }
 
-async function hostMenu(h) {
+export async function hostMenu(h) {
   await h.openHost();
   // On a phone the open host covers the sidebar, where the host row menu is.
   await h.sidebar();
@@ -146,7 +150,7 @@ export const SCREENS = [
       await h.sidebar();
       await h.page
         .locator(h.phone ? "header" : "aside")
-        .getByRole("button", { name: /account|test/i })
+        .getByRole("button", { name: /^Account menu/ })
         .last()
         .click();
     },

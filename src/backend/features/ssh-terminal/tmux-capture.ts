@@ -29,9 +29,7 @@ export function tmuxCaptureScript(sessionName?: string | null): string {
 
 /** Drops trailing spaces on each line and the blank lines at the end. */
 export function tidyCapture(text: string): string {
-  return text
-    .split("\n")
-    .map((line) => line.replace(/[ \t]+$/, ""))
-    .join("\n")
-    .replace(/\n+$/, "");
+  const lines = text.split("\n").map((line) => line.trimEnd());
+  while (lines.at(-1) === "") lines.pop();
+  return lines.join("\n");
 }

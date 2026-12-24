@@ -1,6 +1,7 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { hosts, sshCredentials } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
+import { strongerGrant } from "./rbac-access-repository.js";
 import { DataCrypto } from "../../crypto/data-crypto.js";
 
 export type HostResolutionHostRecord = typeof hosts.$inferSelect;
@@ -26,33 +27,21 @@ interface HostListAccessEntry {
   expiresAt: string | null;
 }
 
-const HOST_PERMISSION_RANK: Record<string, number> = {
-  connect: 1,
-  view: 2,
-  edit: 3,
-  manage: 4,
-};
-
-function preferHostAccess(
-  current: HostListAccessEntry,
-  candidate: HostListAccessEntry,
-): HostListAccessEntry {
-  const currentRank = HOST_PERMISSION_RANK[current.permissionLevel] ?? 0;
-  const candidateRank = HOST_PERMISSION_RANK[candidate.permissionLevel] ?? 0;
-  if (candidateRank !== currentRank) {
-    return candidateRank > currentRank ? candidate : current;
-  }
-  if (current.expiresAt === null) return current;
-  if (candidate.expiresAt === null) return candidate;
-  return candidate.expiresAt > current.expiresAt ? candidate : current;
-}
-
 type HostListRow = HostResolutionHostRecord & {
   ownerId: string;
   isShared: boolean;
   permissionLevel?: string;
   expiresAt?: string | null;
 };
+
+/** Where a host sits and who owns it, with nothing that needs decrypting. */
+export interface HostPlacement {
+  id: number;
+  ownerId: string;
+  name: string | null;
+  ip: string;
+  folder: string | null;
+}
 
 export interface HostStatusTargetRow {
   id: number;
@@ -71,15 +60,7 @@ export interface HostStatusTargetRow {
 }
 
 export class HostResolutionRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-    // Informational only -- touchHostKeyLastVerified fires on every SSH
-    // connect and does not need an immediate encrypted-file rewrite the way
-    // storeHostKey/updateHostKey do. Keeping it separate from onWrite lets
-    // those two stay on the immediate forceSave path.
-    private readonly onLazyWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async findHostById(
     hostId: number,
@@ -92,6 +73,20 @@ export class HostResolutionRepository {
       .limit(1);
 
     return this.decryptOne("ssh_data", rows[0], userId);
+  }
+
+  /** Hosts by id, each opened with its owner's key. */
+  async listHostsByIds(
+    hostIds: number[],
+  ): Promise<Map<number, HostResolutionHostRecord>> {
+    if (hostIds.length === 0) return new Map();
+    const rows = await this.context.drizzle
+      .select()
+      .from(hosts)
+      .where(inArray(hosts.id, hostIds));
+    return new Map(
+      this.decryptManyByOwner("ssh_data", rows).map((row) => [row.id, row]),
+    );
   }
 
   /**
@@ -110,6 +105,28 @@ export class HostResolutionRepository {
       .limit(1);
 
     return rows[0]?.id ?? null;
+  }
+
+  /** findHostIdBySyncId for many, by sync id. Unknown ones are left out. */
+  async listHostIdsBySyncIds(syncIds: string[]): Promise<Map<string, number>> {
+    if (syncIds.length === 0) return new Map();
+    const rows = await this.context.drizzle
+      .select({ id: hosts.id, syncId: hosts.syncId })
+      .from(hosts)
+      .where(inArray(hosts.syncId, syncIds));
+    return new Map(rows.map((row) => [row.syncId!, row.id]));
+  }
+
+  /** Sync ids by host id. A host without one is left out. */
+  async listHostSyncIds(hostIds: number[]): Promise<Map<number, string>> {
+    if (hostIds.length === 0) return new Map();
+    const rows = await this.context.drizzle
+      .select({ id: hosts.id, syncId: hosts.syncId })
+      .from(hosts)
+      .where(inArray(hosts.id, hostIds));
+    return new Map(
+      rows.flatMap((row) => (row.syncId ? [[row.id, row.syncId]] : [])),
+    );
   }
 
   async findHostByIdForUser(
@@ -194,7 +211,7 @@ export class HostResolutionRepository {
       const current = accessByHostId.get(access.hostId);
       accessByHostId.set(
         access.hostId,
-        current ? preferHostAccess(current, access) : access,
+        current ? strongerGrant(current, access) : access,
       );
     }
     const sharedHostIds = Array.from(accessByHostId.keys());
@@ -257,25 +274,22 @@ export class HostResolutionRepository {
     return row ? { ...row, localOnly: Boolean(row.localOnly) } : null;
   }
 
-  /** Where a host sits and who owns it, with nothing that needs decrypting. */
-  async findHostPlacement(hostId: number): Promise<{
-    ownerId: string;
-    name: string | null;
-    ip: string;
-    folder: string | null;
-  } | null> {
-    const rows = await this.context.drizzle
+  async findHostPlacement(hostId: number): Promise<HostPlacement | null> {
+    return (await this.listHostPlacements([hostId]))[0] ?? null;
+  }
+
+  async listHostPlacements(hostIds: number[]): Promise<HostPlacement[]> {
+    if (hostIds.length === 0) return [];
+    return this.context.drizzle
       .select({
+        id: hosts.id,
         ownerId: hosts.userId,
         name: hosts.name,
         ip: hosts.ip,
         folder: hosts.folder,
       })
       .from(hosts)
-      .where(eq(hosts.id, hostId))
-      .limit(1);
-
-    return rows[0] ?? null;
+      .where(inArray(hosts.id, hostIds));
   }
 
   async findHostOwnerId(hostId: number): Promise<string | null> {
@@ -286,6 +300,16 @@ export class HostResolutionRepository {
       .limit(1);
 
     return rows[0]?.ownerId ?? null;
+  }
+
+  /** Who owns each of these hosts, for lists. */
+  async listHostOwners(hostIds: number[]): Promise<Map<number, string>> {
+    if (hostIds.length === 0) return new Map();
+    const rows = await this.context.drizzle
+      .select({ id: hosts.id, userId: hosts.userId })
+      .from(hosts)
+      .where(inArray(hosts.id, hostIds));
+    return new Map(rows.map((row) => [row.id, row.userId]));
   }
 
   /**
@@ -347,12 +371,6 @@ export class HostResolutionRepository {
       .where(conditions.length > 0 ? and(...conditions) : undefined);
   }
 
-  async listAllHosts(): Promise<HostResolutionHostRecord[]> {
-    const rows = await this.context.drizzle.select().from(hosts);
-
-    return this.decryptManyByOwner("ssh_data", rows);
-  }
-
   async listHostsUsingCredentialForUser(
     userId: string,
     credentialId: number,
@@ -406,7 +424,6 @@ export class HostResolutionRepository {
         updatedAt: sql`CURRENT_TIMESTAMP`,
       })
       .where(eq(hosts.id, hostId));
-    await this.afterWrite();
   }
 
   async updateHostKey(
@@ -431,7 +448,6 @@ export class HostResolutionRepository {
         updatedAt: sql`CURRENT_TIMESTAMP`,
       })
       .where(eq(hosts.id, hostId));
-    await this.afterWrite();
   }
 
   /** Forgets the saved key, so the next connect asks again. */
@@ -450,7 +466,6 @@ export class HostResolutionRepository {
         updatedAt: sql`CURRENT_TIMESTAMP`,
       })
       .where(eq(hosts.id, hostId));
-    await this.afterWrite();
   }
 
   async touchHostKeyLastVerified(
@@ -461,7 +476,6 @@ export class HostResolutionRepository {
       .update(hosts)
       .set({ hostKeyLastVerified: now, updatedAt: sql`CURRENT_TIMESTAMP` })
       .where(eq(hosts.id, hostId));
-    await (this.onLazyWrite?.() ?? this.afterWrite());
   }
 
   async findCredentialByIdForUser(
@@ -519,25 +533,6 @@ export class HostResolutionRepository {
     return byId;
   }
 
-  async findCredentialByIdForOwnerDecryptedAs(
-    credentialId: number,
-    ownerUserId: string,
-    decryptUserId: string,
-  ): Promise<HostResolutionCredentialRecord | null> {
-    const rows = await this.context.drizzle
-      .select()
-      .from(sshCredentials)
-      .where(
-        and(
-          eq(sshCredentials.id, credentialId),
-          eq(sshCredentials.userId, ownerUserId),
-        ),
-      )
-      .limit(1);
-
-    return this.decryptOne("ssh_credentials", rows[0], decryptUserId);
-  }
-
   private decryptOne<T extends Record<string, unknown>>(
     tableName: "ssh_data" | "ssh_credentials",
     record: T | undefined,
@@ -571,9 +566,5 @@ export class HostResolutionRepository {
         DataCrypto.decryptRecord(tableName, record, record.userId, userDataKey),
       ];
     });
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

@@ -17,6 +17,7 @@ import {
   runningTunnelsAccess,
   type TunnelsAccess,
 } from "../tunnels/service.js";
+import type { TunnelListener } from "../tunnels/listener.js";
 import { buildWebEndpointTunnelName } from "../tunnels/utils.js";
 import type { FeatureContext } from "../types.js";
 import { createCertificateStore } from "./certificates.js";
@@ -29,7 +30,10 @@ import {
   SOCKET_PATH,
   urlHost,
 } from "./pages.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
+/** Marks a page made from a running tunnel rather than saved on a host. */
+const TUNNEL_PAGE_PREFIX = "tunnel:";
 const TUNNEL_IDLE_MS = 10 * 60_000;
 /** The desktop app talks to the tunnel itself, so nothing reopens it. */
 const DESKTOP_TUNNEL_IDLE_MS = 60 * 60_000;
@@ -38,7 +42,7 @@ const GRANT_MS = 10 * 60_000;
 type Way = "ssh" | "server" | "client";
 
 /** The desktop app's own shell, when this server runs inside it. */
-export interface DesktopShell {
+interface DesktopShell {
   available: () => boolean;
   request: (channel: string, payload: unknown) => Promise<unknown>;
 }
@@ -71,7 +75,7 @@ class Refusal extends Error {
 }
 
 /** Who connects: over SSH, this server, or the browser itself. */
-export function wayTo(endpoint: WebEndpoint, hasSsh: boolean): Way {
+function wayTo(endpoint: WebEndpoint, hasSsh: boolean): Way {
   if (endpoint.access === "direct") return "client";
   if (endpoint.access === "tunnel") return "ssh";
   if (endpoint.termixRoute === "direct") return "server";
@@ -80,7 +84,7 @@ export function wayTo(endpoint: WebEndpoint, hasSsh: boolean): Way {
 
 /** The plain words for a failed connect. The rest goes to the log. */
 function connectFailure(error: unknown): { error: string; code: string } {
-  const text = error instanceof Error ? error.message : String(error);
+  const text = getErrorMessage(error);
   if (isHostKeyRefusal(text)) {
     return hostKeyRefusalReason(text) === "unverified"
       ? { error: HOST_KEY_MESSAGES.HOST_KEY_UNVERIFIED, code: "host-key-new" }
@@ -139,12 +143,42 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     return { host, endpoint };
   }
 
+  /**
+   * The page of a running tunnel, under the id `tunnel:<name>`. Its port comes
+   * from the running tunnel, never from the client.
+   */
+  async function tunnelPage(
+    hostId: number,
+    endpointId: string,
+    scheme: unknown,
+  ) {
+    const access = await ctx.hosts.checkAccess(hostId, "connect");
+    const host = access.hasAccess ? await ctx.hosts.get(hostId) : null;
+    if (!host) throw new Refusal(404, { error: "Host not found" });
+    const name = endpointId.slice(TUNNEL_PAGE_PREFIX.length);
+    const listener = await tunnels()?.listener(name);
+    if (!listener || listener.hostId !== hostId) {
+      throw new Refusal(404, { error: "Page not found", code: "no-page" });
+    }
+    const endpoint: WebEndpoint = {
+      id: endpointId,
+      label: `Tunnel port ${listener.port}`,
+      scheme: scheme === "https" ? "https" : "http",
+      port: listener.port,
+      path: "/",
+      access: "termix",
+      render: "embedded",
+    };
+    return { host, endpoint, listener };
+  }
+
   // Two tabs that open one page together share the one connect.
   const forwarding = new Map<string, Promise<Dial>>();
   function tunnelTo(
     hostId: number,
     endpoint: WebEndpoint,
     idleTimeoutMs: number,
+    targetHost = "127.0.0.1",
   ): Promise<Dial> {
     const name = buildWebEndpointTunnelName(hostId, endpoint.id);
     const key = `${name}:${endpoint.port}`;
@@ -156,7 +190,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
       .forward(
         hostId,
         {
-          targetHost: "127.0.0.1",
+          targetHost,
           targetPort: endpoint.port,
           bindHost: "127.0.0.1",
         },
@@ -219,7 +253,17 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     ) {
       throw new Refusal(400, { error: "Invalid request" });
     }
-    const { host, endpoint } = await savedPage(hostId, endpointId);
+    const {
+      host,
+      endpoint,
+      listener = null,
+    }: {
+      host: { ip: string };
+      endpoint: WebEndpoint;
+      listener?: TunnelListener | null;
+    } = endpointId.startsWith(TUNNEL_PAGE_PREFIX)
+      ? await tunnelPage(hostId, endpointId, body.scheme)
+      : await savedPage(hostId, endpointId);
     try {
       await assertConnectAllowed({
         userId,
@@ -239,7 +283,14 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
     if (separateWindow && !onDesktop) {
       throw new Refusal(400, { error: "Only in the desktop app" });
     }
-    const way = wayTo(endpoint, await hasSsh(hostId));
+    // A tunnel's own listener is already here, or is reached over SSH.
+    const way: Way | "listener" = listener
+      ? listener.on === "server"
+        ? "listener"
+        : "ssh"
+      : wayTo(endpoint, await hasSsh(hostId));
+    // The name the page is asked for and its certificate checked against.
+    const address = listener ? "localhost" : host.ip;
     const path = endpoint.path || "/";
     const direct = `${endpoint.scheme}://${urlHost(host.ip)}:${endpoint.port}`;
     const audit = () =>
@@ -269,30 +320,33 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
       });
     }
     const connect = (): Promise<Dial> =>
-      way === "ssh"
-        ? tunnelTo(
-            hostId,
-            endpoint,
-            onDesktop ? DESKTOP_TUNNEL_IDLE_MS : TUNNEL_IDLE_MS,
-          )
-        : onDesktop
-          ? Promise.resolve({ host: host.ip, port: endpoint.port })
-          : serverDial(host.ip, endpoint.port);
+      way === "listener"
+        ? Promise.resolve({ host: listener!.address, port: listener!.port })
+        : way === "ssh"
+          ? tunnelTo(
+              hostId,
+              endpoint,
+              onDesktop ? DESKTOP_TUNNEL_IDLE_MS : TUNNEL_IDLE_MS,
+              listener?.address,
+            )
+          : onDesktop
+            ? Promise.resolve({ host: host.ip, port: endpoint.port })
+            : serverDial(host.ip, endpoint.port);
     const dial = await answering(connect);
     const certificate = await checkCertificate(
       userId,
       hostId,
       endpoint,
       dial,
-      host.ip,
+      address,
       body.trust,
     );
     await audit();
 
     if (onDesktop) {
       const url =
-        (way === "ssh"
-          ? `${endpoint.scheme}://127.0.0.1:${dial.port}`
+        (way === "ssh" || way === "listener"
+          ? `${endpoint.scheme}://${urlHost(dial.host)}:${dial.port}`
           : direct) + path;
       if (separateWindow) {
         await desktop.request("open-isolated-window", {
@@ -321,7 +375,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
       {
         hostId,
         endpoint,
-        address: host.ip,
+        address,
         base: cleanBase(body.base),
         dial,
         redial: connect,
@@ -382,6 +436,11 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *                 type: integer
    *               endpointId:
    *                 type: string
+   *                 description: A saved page, or "tunnel:" and the name of a running tunnel.
+   *               scheme:
+   *                 type: string
+   *                 enum: [http, https]
+   *                 description: For a tunnel page.
    *               base:
    *                 type: string
    *               trust:

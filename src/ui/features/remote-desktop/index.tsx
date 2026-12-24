@@ -9,26 +9,20 @@ import {
   PlayIcon,
 } from "@/components/icons";
 import {
-  useTranslation,
-  type HostEditorSectionProps,
   type PluginHostRecord,
   type QuickConnectOptions,
   type StandaloneViewProps,
   type TabProps,
   type TermixApp,
 } from "@/app-api";
-import { HostFeatureFields } from "@/settings/HostPluginSections";
-import { SectionCard } from "@/components/section-card";
 import { isElectron } from "@/lib/electron";
 import { toast } from "sonner";
-import type { HostEditorTabProps } from "./host-editor-shared";
 import type { GuacamoleAppHandle, OpenScreen } from "./GuacamoleApp";
 import type { MoonlightAppHandle } from "./MoonlightApp";
 import { editHostAction } from "@/components/connection/connection-status";
-import { GuacdCheck } from "./GuacdCheck";
 import {
   getGuacamoleTokenFromHost,
-  getGuacdStatus,
+  getRemoteDesktopStatus,
   nativeRdpAvailable,
   openNativeRdp,
   setRemoteDesktopApp,
@@ -39,7 +33,6 @@ import {
   REMOTE_DESKTOP_SIDE_PANEL_SLOT,
   REMOTE_DESKTOP_TOOLBAR_SLOT,
 } from "./toolbar-items";
-import { HostToolbarCard } from "./HostToolbarCard";
 import {
   DEFAULT_PORT,
   ENABLE_KEY,
@@ -51,10 +44,12 @@ import {
   rdpDomain,
   type RemoteHostLogin,
 } from "./host-remote";
-import { remoteDesktopForm } from "./remote-form";
-import { RemoteSessionsCard } from "./RemoteSessionsCard";
+import { lazyPart } from "@/lib/lazy-part";
 
 // The session view, the display and the editor tabs load only when used.
+const RemoteSessionsCard = lazyPart(() =>
+  import("./RemoteSessionsCard").then((m) => m.RemoteSessionsCard),
+);
 const GuacamoleApp = lazy(() => import("./GuacamoleApp"));
 const MoonlightApp = lazy(() => import("./MoonlightApp"));
 const GuacamoleDisplay = lazy(() =>
@@ -63,32 +58,12 @@ const GuacamoleDisplay = lazy(() =>
 const SharedScreen = lazy(() =>
   import("./SharedScreen").then((m) => ({ default: m.SharedScreen })),
 );
-const HostEditorRdpTab = lazy(() =>
-  import("./HostEditorRdpTab").then((m) => ({
-    default: m.HostEditorRdpTab,
-  })),
-);
-const HostEditorVncTab = lazy(() =>
-  import("./HostEditorVncTab").then((m) => ({
-    default: m.HostEditorVncTab,
-  })),
-);
-const HostEditorTelnetTab = lazy(() =>
-  import("./HostEditorTelnetTab").then((m) => ({
-    default: m.HostEditorTelnetTab,
-  })),
-);
-
-const HostEditorRustdeskTab = lazy(() =>
-  import("./HostEditorRustdeskTab").then((m) => ({
-    default: m.HostEditorRustdeskTab,
-  })),
-);
-
-const HostEditorMoonlightTab = lazy(() =>
-  import("./HostEditorMoonlightTab").then((m) => ({
-    default: m.HostEditorMoonlightTab,
-  })),
+const editorSection = (protocol: Protocol) =>
+  lazyPart(() =>
+    import("./host-editor-sections").then((m) => m.SECTIONS[protocol]),
+  );
+const DisplayDefaultsSection = lazyPart(() =>
+  import("./host-editor-sections").then((m) => m.DisplayDefaultsSection),
 );
 
 const PROTOCOLS: {
@@ -348,123 +323,6 @@ function RemoteDisplay({
   );
 }
 
-function SectionNotes() {
-  const { t } = useTranslation();
-  return (
-    <SectionCard title={t("hosts.remoteDesktopNotes")} icon={null}>
-      <div className="flex flex-col gap-2 text-small text-fg-dim">
-        <p>{t("hosts.userDefaultsNote")}</p>
-        {isElectron() && <p>{t("hosts.connectionOriginNote")}</p>}
-      </div>
-    </SectionCard>
-  );
-}
-
-// Only on SDK 2.10.0 types; older cores leave it unset, which means all.
-function isAdvanced(props: HostEditorSectionProps): boolean {
-  return (props as { advanced?: boolean }).advanced !== false;
-}
-
-// Core's host editor shows the connection and login cards on their own.
-function isBasic(props: HostEditorSectionProps): boolean {
-  return (props as { part?: string }).part !== "rest";
-}
-
-type EditorTab = ComponentType<HostEditorTabProps>;
-
-function remoteSection(Tab: EditorTab) {
-  return function RemoteSection(props: HostEditorSectionProps) {
-    const { form, setField, setGuacField } = remoteDesktopForm(props);
-    return (
-      <>
-        <Tab
-          advanced={isAdvanced(props)}
-          basic={isBasic(props)}
-          form={form}
-          setField={setField}
-          setGuacField={setGuacField}
-          hostId={props.host?.id}
-          credentials={props.credentials as never}
-        />
-        {isAdvanced(props) && (
-          <HostToolbarCard form={form} setField={setField} />
-        )}
-        {isAdvanced(props) && <SectionNotes />}
-      </>
-    );
-  };
-}
-
-const RdpSection = remoteSection(HostEditorRdpTab);
-const VncSection = remoteSection(HostEditorVncTab);
-const ArdSection = remoteSection((props) => (
-  <HostEditorVncTab {...props} variant="ard" />
-));
-const TelnetSection = remoteSection(HostEditorTelnetTab);
-const RustdeskSection = remoteSection(HostEditorRustdeskTab);
-
-function MoonlightSection(props: HostEditorSectionProps) {
-  const { form, setField } = remoteDesktopForm(props);
-  const host = props.form as {
-    ip?: string;
-    connectionOrigin?: "local" | "remote" | null;
-  };
-  return (
-    <>
-      <HostEditorMoonlightTab
-        basic={isBasic(props)}
-        form={form}
-        setField={setField}
-        address={String(host?.ip ?? "").trim()}
-        connectionOrigin={host?.connectionOrigin}
-      />
-      {isAdvanced(props) && (
-        <HostToolbarCard form={form} setField={setField} buttons={false} />
-      )}
-    </>
-  );
-}
-
-/**
- * The defaults editor's remote desktop section: the display settings and the
- * toolbar, which every host follows unless its own guacd settings say
- * otherwise. A host edits these in its protocol tabs instead.
- */
-function DisplayDefaultsSection(props: HostEditorSectionProps) {
-  const { t } = useTranslation();
-  const { form, setField } = remoteDesktopForm(props);
-  return (
-    <>
-      <SectionCard title={t("settings.host.displayGroup")} icon={null}>
-        <HostFeatureFields form={props.form} updateForm={props.updateForm} />
-      </SectionCard>
-      <HostToolbarCard form={form} setField={setField} />
-    </>
-  );
-}
-
-const SECTIONS: Record<Protocol, ComponentType<HostEditorSectionProps>> = {
-  rdp: RdpSection,
-  vnc: VncSection,
-  ard: ArdSection,
-  rustdesk: RustdeskSection,
-  moonlight: MoonlightSection,
-  telnet: TelnetSection,
-};
-
-/** Editor tabs load on first open, so each section waits for them. */
-function withSuspense(
-  Section: ComponentType<HostEditorSectionProps>,
-): ComponentType<HostEditorSectionProps> {
-  return function SuspendedSection(props: HostEditorSectionProps) {
-    return (
-      <Suspense fallback={null}>
-        <Section {...props} />
-      </Suspense>
-    );
-  };
-}
-
 /** What mstsc can use of a host. The gateway's password is not for it. */
 const NATIVE_RDP_SETTINGS = [
   "console",
@@ -584,7 +442,7 @@ function registerHostSurfaces(app: TermixApp): void {
       visible: (protocols) => !!protocols[ENABLE_KEY[protocol.id]],
       // Shown in the simple host editor (SDK 2.10.0).
       ...{ simple: true },
-      component: withSuspense(SECTIONS[protocol.id]),
+      component: editorSection(protocol.id),
     });
   }
 
@@ -604,7 +462,6 @@ function registerHostSurfaces(app: TermixApp): void {
 export function activate(app: TermixApp): void {
   setRemoteDesktopApp(app);
   app.onDispose(() => setRemoteDesktopApp(null));
-  app.registerSettingsComponent("guacdCheck", GuacdCheck);
 
   // Guest pages only draw shared sessions.
   app.registerComponent(
@@ -644,8 +501,8 @@ export function activate(app: TermixApp): void {
         origin as Parameters<typeof getGuacamoleTokenFromHost>[1],
         protocol,
       );
-      // The built-in engine names the session up front; guacd only once
-      // it connects, so the presenter waits for it then.
+      // A linked server from before 27.1 names the session only once it
+      // connects, so the presenter waits for it then.
       const connectId = response.termixConnectId;
       if (!response.guacamoleConnectionId && !connectId) return null;
       return {
@@ -693,7 +550,7 @@ export function activate(app: TermixApp): void {
   app.onDispose(() => {
     disposed = true;
   });
-  void getGuacdStatus("local", { probe: false })
+  void getRemoteDesktopStatus("local")
     .catch(() => null)
     .then((known) => {
       if (disposed || known?.enabled === false) return;

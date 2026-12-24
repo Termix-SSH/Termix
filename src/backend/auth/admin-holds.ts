@@ -26,6 +26,7 @@ import { isEmbeddedBackend } from "../http/embedded-host.js";
 import { isActiveAdmin } from "../rbac/permission-manager.js";
 import { authLogger } from "../logging/logger.js";
 import { coreTimers } from "../schedule/timers.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const ADMIN_HOLD_MINUTES_KEY = "admin_hold_minutes";
 export const ADMIN_HOLD_ENV = "TERMIX_ADMIN_HOLD_MINUTES";
@@ -88,11 +89,6 @@ interface HoldSettings {
   active: boolean;
 }
 
-async function adminCount(): Promise<number> {
-  const users = await createCurrentUserRepository().listAll();
-  return users.filter((user) => isActiveAdmin(user)).length;
-}
-
 export async function getHoldSettings(): Promise<HoldSettings> {
   const forced = envMinutes();
   const stored = Number(
@@ -100,7 +96,7 @@ export async function getHoldSettings(): Promise<HoldSettings> {
   );
   const minutes =
     forced ?? (Number.isFinite(stored) && stored > 0 ? Math.floor(stored) : 0);
-  const count = await adminCount();
+  const count = await createCurrentUserRepository().countAdmins();
   return {
     minutes,
     forcedByEnv: forced !== null,
@@ -154,7 +150,8 @@ export async function createHold(input: {
   });
   await alertOtherAdmins(input.requesterId, {
     title: "An admin change is waiting",
-    body: `${requesterName} asked to ${input.summary}. It applies at ${runsAt} unless another admin cancels it.`,
+    body: (time) =>
+      `${requesterName} asked to ${input.summary}. It applies at ${time(new Date(runsAt))} unless another admin cancels it.`,
     dedupeKey: `admin-hold:${id}`,
   });
   return { held: true, holdId: id, runsAt, minutes: input.minutes };
@@ -186,7 +183,11 @@ export async function holdIfNeeded(
 
 async function alertOtherAdmins(
   exceptUserId: string | null,
-  alert: { title: string; body: string; dedupeKey: string },
+  alert: {
+    title: string;
+    body: string | ((time: (at: Date) => string) => string);
+    dedupeKey: string;
+  },
 ): Promise<void> {
   try {
     const { sendCoreAlert } = await import("../notify/core-notify.js");
@@ -203,7 +204,7 @@ async function alertOtherAdmins(
   } catch (error) {
     authLogger.warn("Could not alert admins about a held change", {
       operation: "admin_hold_alert",
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     });
   }
 }
@@ -312,7 +313,7 @@ async function applyHold(hold: AdminHoldRecord): Promise<boolean> {
     await repository.transition(hold.id, "applying", "applied", { decidedAt });
     return true;
   } catch (error) {
-    return fail(error instanceof Error ? error.message : String(error));
+    return fail(getErrorMessage(error));
   }
 }
 

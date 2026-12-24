@@ -11,9 +11,7 @@
  *   - route(): core owns the WebSocketServer and hands the plugin a live
  *     socket. What a plugin writing its own protocol wants.
  *   - upgrade(): core hands over the raw upgrade after authenticating it, for
- *     a library that insists on owning its own server. guacamole-lite is the
- *     reason this exists: it constructs a WebSocketServer internally, so the
- *     only way to attach it is to give it the upgrade.
+ *     a library that insists on owning its own server.
  *
  * Both run auth first, so "bring your own server" never means "bring your own
  * auth".
@@ -27,6 +25,7 @@ import type {
   PluginWebSocketOptions,
 } from "@termix-ssh/plugin-sdk/backend";
 import { pluginLogger } from "../logging/logger.js";
+import { socketOpened } from "../metrics/registry.js";
 import { recordConflict } from "./conflicts.js";
 import {
   extractWebSocketToken,
@@ -64,6 +63,8 @@ interface Route {
   /** Declared capabilities, for the per-upgrade network:serve check. */
   declared: readonly string[];
   handler?: PluginWebSocketHandler;
+  /** The server behind handler, one per route so disposal closes its sockets. */
+  server?: WebSocketServer;
   rawHandler?: RawUpgradeHandler;
   /** Sockets handed to rawHandler, destroyed when the route goes away. */
   rawSockets?: Set<Duplex>;
@@ -78,8 +79,16 @@ const MAX_PAYLOAD_BYTES = 64 * 1024 * 1024;
 /** Keyed by "<pluginId>:<path>". */
 const routes = new Map<string, Route>();
 
-/** One server per plugin route, so disposal can close exactly its sockets. */
-const servers = new Map<string, WebSocketServer>();
+/**
+ * No permessage-deflate. Terminal output mixes secrets with text others can
+ * choose, so compressed sizes would leak, and it costs about 200 KB a socket.
+ */
+const socketServer = () =>
+  new WebSocketServer({
+    noServer: true,
+    maxPayload: MAX_PAYLOAD_BYTES,
+    perMessageDeflate: false,
+  });
 
 const attachedServers = new Set<HttpServer>();
 
@@ -257,6 +266,9 @@ async function handlePluginUpgrade(
   const asCaller = (fn: () => void) =>
     userId ? runAsActor(userId, "request", fn) : fn();
 
+  // The peer may have left while its login was checked, and a socket closes once.
+  if (socket.destroyed) return true;
+
   if (route.rawHandler) {
     const rawHandler = route.rawHandler;
     const tracked = route.rawSockets;
@@ -274,12 +286,13 @@ async function handlePluginUpgrade(
       });
       socket.once("close", () => bound.unbind());
     }
+    socket.once("close", socketOpened(route.pluginId));
     asCaller(() => rawHandler(request, socket, head, userId));
     return true;
   }
 
-  const server = servers.get(key(route.pluginId, route.path));
-  if (!server) {
+  const { handler, server } = route;
+  if (!server || !handler) {
     reject(socket, 503, "Service Unavailable");
     return true;
   }
@@ -295,6 +308,7 @@ async function handlePluginUpgrade(
   };
 
   server.handleUpgrade(request, socket, head, (ws: WebSocket) => {
+    ws.once("close", socketOpened(route.pluginId));
     if (caller) {
       const bound = bindSocket({
         ...caller,
@@ -308,17 +322,12 @@ async function handlePluginUpgrade(
       ws.on("message", () => bound.markActive());
       ws.once("close", () => bound.unbind());
     }
-    const handler = route.handler;
-    if (!handler) {
-      ws.close(1011, "No handler");
-      return;
-    }
     asCaller(() => {
       void Promise.resolve(handler({ ...connection, socket: ws })).catch(
         (error) => {
           pluginLogger.error(
             `Plugin ${route.pluginId} socket ${route.path} failed`,
-            error instanceof Error ? error : new Error(String(error)),
+            error,
             { operation: "plugin_ws_error" },
           );
           try {
@@ -355,6 +364,9 @@ export function attachPluginWebSockets(server: HttpServer): void {
   attachedServers.add(server);
 
   server.on("upgrade", (request, socket, head) => {
+    // Node takes its own listener off first, so a peer that drops while its
+    // login is checked would surface as an uncaught exception.
+    socket.on("error", () => socket.destroy());
     if (embeddedHostRefused(request as IncomingMessage)) {
       reject(socket as Duplex, 403, "Forbidden");
       return;
@@ -375,11 +387,9 @@ export function attachPluginWebSockets(server: HttpServer): void {
       socket as Duplex,
       head as Buffer,
     ).catch((error) => {
-      pluginLogger.error(
-        "Plugin WebSocket upgrade failed",
-        error instanceof Error ? error : new Error(String(error)),
-        { operation: "plugin_ws_upgrade" },
-      );
+      pluginLogger.error("Plugin WebSocket upgrade failed", error, {
+        operation: "plugin_ws_upgrade",
+      });
       reject(socket as Duplex, 500, "Internal Server Error");
     });
   });
@@ -393,34 +403,15 @@ export function registerPluginWsRoute(
   options: PluginWebSocketOptions = {},
   source: "plugin" | "builtin" = "plugin",
 ): () => void {
-  const routeKey = key(pluginId, path);
-  const normalized = normalizePath(path);
-  if (routes.has(routeKey)) {
-    recordConflict({ kind: "ws", pluginId, name: normalized });
-    throw new Error(
-      `/plugin-ws/${pluginId}${normalized} is already registered`,
-    );
-  }
-
-  routes.set(routeKey, {
+  return mount({
     pluginId,
-    path: normalized,
+    path,
     options,
     declared,
     builtIn: source === "builtin",
     handler,
+    server: socketServer(),
   });
-  if (options.public) auditPublicSocket(pluginId, normalized);
-  servers.set(
-    routeKey,
-    new WebSocketServer({ noServer: true, maxPayload: MAX_PAYLOAD_BYTES }),
-  );
-
-  pluginLogger.info(`Mounted /plugin-ws/${pluginId}${normalized}`, {
-    operation: "plugin_ws_mount",
-  });
-
-  return () => disposeRoute(routeKey, pluginId, normalized);
 }
 
 /**
@@ -431,22 +422,16 @@ export function registerCoreWsRoute(
   path: string,
   handler: PluginWebSocketHandler,
 ): () => void {
-  const routeKey = key("core", path);
-  const normalized = normalizePath(path);
-  if (routes.has(routeKey)) return () => {};
-  routes.set(routeKey, {
+  if (routes.has(key("core", path))) return () => {};
+  return mount({
     pluginId: "core",
-    path: normalized,
+    path,
     options: {},
     declared: [],
     handler,
+    server: socketServer(),
     core: true,
   });
-  servers.set(
-    routeKey,
-    new WebSocketServer({ noServer: true, maxPayload: MAX_PAYLOAD_BYTES }),
-  );
-  return () => disposeRoute(routeKey, "core", normalized);
 }
 
 export function registerPluginWsUpgrade(
@@ -457,31 +442,34 @@ export function registerPluginWsUpgrade(
   options: PluginWebSocketOptions = {},
   source: "plugin" | "builtin" = "plugin",
 ): () => void {
-  const routeKey = key(pluginId, path);
-  const normalized = normalizePath(path);
-  if (routes.has(routeKey)) {
-    recordConflict({ kind: "ws", pluginId, name: normalized });
-    throw new Error(
-      `/plugin-ws/${pluginId}${normalized} is already registered`,
-    );
-  }
-
-  routes.set(routeKey, {
+  return mount({
     pluginId,
-    path: normalized,
+    path,
     options,
     declared,
     builtIn: source === "builtin",
     rawHandler: handler,
     rawSockets: new Set(),
   });
-  if (options.public) auditPublicSocket(pluginId, normalized);
+}
 
-  pluginLogger.info(`Mounted raw upgrade /plugin-ws/${pluginId}${normalized}`, {
-    operation: "plugin_ws_mount",
-  });
-
-  return () => disposeRoute(routeKey, pluginId, normalized);
+function mount(given: Route): () => void {
+  const route = { ...given, path: normalizePath(given.path) };
+  const { pluginId, path } = route;
+  const routeKey = key(pluginId, path);
+  if (routes.has(routeKey)) {
+    recordConflict({ kind: "ws", pluginId, name: path });
+    throw new Error(`/plugin-ws/${pluginId}${path} is already registered`);
+  }
+  routes.set(routeKey, route);
+  if (route.options.public) auditPublicSocket(pluginId, path);
+  if (!route.core) {
+    pluginLogger.info(
+      `Mounted ${route.rawHandler ? "raw upgrade " : ""}/plugin-ws/${pluginId}${path}`,
+      { operation: "plugin_ws_mount" },
+    );
+  }
+  return () => disposeRoute(routeKey, pluginId, path);
 }
 
 function disposeRoute(routeKey: string, pluginId: string, path: string): void {
@@ -497,9 +485,8 @@ function disposeRoute(routeKey: string, pluginId: string, path: string): void {
   }
   route?.rawSockets?.clear();
 
-  const server = servers.get(routeKey);
+  const server = route?.server;
   if (server) {
-    servers.delete(routeKey);
     // Close the clients first: server.close() waits for them to drain, and a
     // live terminal would otherwise keep the route alive after deactivate.
     for (const client of server.clients) {
@@ -557,6 +544,5 @@ export function resetPluginWebSockets(): void {
     if (route) disposeRoute(routeKey, route.pluginId, route.path);
   }
   routes.clear();
-  servers.clear();
   attachedServers.clear();
 }

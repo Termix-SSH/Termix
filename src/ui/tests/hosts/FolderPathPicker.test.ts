@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { normalizePath, splitPath } from "@/hosts/FolderPathPicker";
+import { normalizePath } from "@/hosts/folder-path";
+import { splitPath } from "@/hosts/folder-path";
 
 describe("splitPath", () => {
   it("splits on canonical separator", () => {

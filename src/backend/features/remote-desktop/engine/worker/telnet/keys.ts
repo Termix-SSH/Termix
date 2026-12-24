@@ -5,7 +5,7 @@ interface KeyModes {
   alt: boolean;
   shift: boolean;
   applicationCursor: boolean;
-  /** guacd's backspace setting: 127 (DEL) or 8 (BS). */
+  /** Guacamole's backspace setting: 127 (DEL) or 8 (BS). */
   backspace: number;
 }
 

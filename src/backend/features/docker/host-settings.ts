@@ -74,7 +74,7 @@ export async function readStacksHostSettings(
   const values = await ctx.settings.getAll("host", hostId);
   const raw =
     typeof values.stacksRoot === "string"
-      ? values.stacksRoot.trim().replace(/\/+$/, "")
+      ? values.stacksRoot.trim().replace(/(?<!\/)\/+$/, "")
       : "";
   const safe = STACKS_ROOT_RE.test(raw) && !raw.split("/").includes("..");
   return {

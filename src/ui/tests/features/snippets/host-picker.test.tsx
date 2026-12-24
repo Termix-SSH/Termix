@@ -12,11 +12,9 @@ vi.mock("react-i18next", async (importOriginal) => ({
   }),
 }));
 
-import {
-  folderState,
-  groupHosts,
-  HostPickerView,
-} from "@/components/host-picker";
+import { HostPickerView } from "@/components/host-picker";
+import { folderState } from "@/components/host-groups";
+import { groupHosts } from "@/components/host-groups";
 
 const HOSTS = [
   { id: "1", name: "web-01", ip: "10.0.0.11", folder: "Production" },
@@ -137,5 +135,30 @@ describe("HostPickerView", () => {
     expect(within(list).getByText("pi")).toBeTruthy();
     fireEvent.click(within(list).getByText("Lab"));
     expect(within(list).queryByText("pi")).toBeNull();
+  });
+
+  it("draws only the rows in view of a long list but picks all of it", () => {
+    const onChange = vi.fn();
+    const many = Array.from({ length: 5000 }, (_, i) => ({
+      id: String(i + 1),
+      name: `host-${i}`,
+      ip: `10.0.${i >> 8}.${i & 255}`,
+      folder: i % 2 ? "Lab" : "",
+    }));
+    render(
+      <HostPickerView
+        hosts={many}
+        value={[]}
+        label="Hosts"
+        onChange={onChange}
+      />,
+    );
+    const list = screen.getByRole("group", { name: "Hosts" });
+    expect(list.querySelectorAll("[data-slot=list-row]").length).toBeLessThan(
+      100,
+    );
+    expect(within(list).getByText("Lab")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "picker.selectAll" }));
+    expect(onChange.mock.calls[0][0]).toHaveLength(5000);
   });
 });

@@ -21,21 +21,6 @@ import type { RemoteSessions } from "../sessions.js";
 import { getErrorMessage } from "../../../utils/error-message.js";
 import { type FeatureLogger } from "../../shared/logger.js";
 
-export type EngineMode = "builtin" | "guacd";
-
-/**
- * REMOTE_DESKTOP_ENGINE wins over the admin "Use an external guacd"
- * setting; built in by default.
- */
-export function resolveEngineMode(
-  useGuacd: unknown,
-  env: NodeJS.ProcessEnv = process.env,
-): EngineMode {
-  const value = env.REMOTE_DESKTOP_ENGINE?.trim().toLowerCase();
-  if (value === "guacd" || value === "builtin") return value;
-  return useGuacd === true ? "guacd" : "builtin";
-}
-
 let driveRoot: string | undefined;
 
 /** Where drive folders live when RDP_DRIVE_PATH is not set. */
@@ -97,9 +82,8 @@ interface BuiltinEngineDeps {
 }
 
 /**
- * The built-in engine: guacd's job done inside Termix. Every connection is
- * an EngineSession with its own worker, and browsers still speak the
- * Guacamole protocol to it.
+ * The remote desktop engine. Every connection is an EngineSession with its
+ * own worker, and browsers speak the Guacamole protocol to it.
  */
 type RecordingControl =
   | { ok: true; recording: boolean; required: boolean }

@@ -3,7 +3,6 @@ import {
   hostStatus,
   hostStatusPort,
   provideHostStatus,
-  registerBuiltinHostStatusProvider,
   type HostStatusProvider,
 } from "../../plugins/host-status-provider.js";
 
@@ -42,7 +41,6 @@ function fakeProvider(label: string): HostStatusProvider & {
 
 beforeEach(() => {
   hostStatus.stop();
-  registerBuiltinHostStatusProvider(null);
 });
 
 describe("host status provider", () => {
@@ -53,19 +51,6 @@ describe("host status provider", () => {
     expect(await hostStatus.getIntervalSeconds()).toBe(30);
   });
 
-  it("uses the built-in until a plugin provides", () => {
-    const builtin = fakeProvider("builtin");
-    registerBuiltinHostStatusProvider(builtin);
-    expect(hostStatus.get(1)?.lastChecked).toBe("builtin:1");
-
-    const plugin = fakeProvider("plugin");
-    const remove = provideHostStatus("host-status", plugin);
-    expect(hostStatus.get(1)?.lastChecked).toBe("plugin:1");
-
-    remove();
-    expect(hostStatus.get(1)?.lastChecked).toBe("builtin:1");
-  });
-
   it("refuses a second provider", () => {
     const remove = provideHostStatus("one", fakeProvider("one"));
     expect(() => provideHostStatus("two", fakeProvider("two"))).toThrow(
@@ -74,35 +59,26 @@ describe("host status provider", () => {
     remove();
   });
 
-  it("hands lifecycle over when the provider changes", () => {
-    const builtin = fakeProvider("builtin");
-    registerBuiltinHostStatusProvider(builtin);
+  it("starts and stops a provider that comes and goes", () => {
     hostStatus.start();
-    expect(builtin.start).toHaveBeenCalledTimes(1);
-
-    const plugin = fakeProvider("plugin");
-    const remove = provideHostStatus("host-status", plugin);
-    expect(builtin.stop).toHaveBeenCalledTimes(1);
-    expect(plugin.start).toHaveBeenCalledTimes(1);
+    const provider = fakeProvider("one");
+    const remove = provideHostStatus("one", provider);
+    expect(provider.start).toHaveBeenCalledTimes(1);
+    expect(hostStatus.get(1)?.lastChecked).toBe("one:1");
 
     remove();
-    expect(plugin.stop).toHaveBeenCalledTimes(1);
-    expect(builtin.start).toHaveBeenCalledTimes(2);
+    expect(provider.stop).toHaveBeenCalledTimes(1);
+    expect(hostStatus.get(1)).toBeNull();
   });
 
-  it("keeps registered ports across a provider change", () => {
-    const builtin = fakeProvider("builtin");
-    registerBuiltinHostStatusProvider(builtin);
+  it("keeps registered ports for a provider that comes later", () => {
     const drop = hostStatus.registerPort("rdp", () => 3389);
-    expect(builtin.ports).toEqual(["+rdp"]);
-
-    const plugin = fakeProvider("plugin");
-    const remove = provideHostStatus("host-status", plugin);
-    expect(builtin.ports).toEqual(["+rdp", "-rdp"]);
-    expect(plugin.ports).toEqual(["+rdp"]);
+    const provider = fakeProvider("one");
+    const remove = provideHostStatus("one", provider);
+    expect(provider.ports).toEqual(["+rdp"]);
 
     drop();
-    expect(plugin.ports).toEqual(["+rdp", "-rdp"]);
+    expect(provider.ports).toEqual(["+rdp", "-rdp"]);
     remove();
   });
 

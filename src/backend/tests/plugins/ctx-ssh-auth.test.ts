@@ -453,7 +453,7 @@ describe("ctx.ssh pooled connections", () => {
 
     expect(h.clearedAll).toBe(0);
     expect(h.cleared).toEqual([
-      "stats:host-metrics:user-1:user-1:10.0.0.7:22:root",
+      "stats:host-metrics:user-1:user-1:7:10.0.0.7:22:root",
     ]);
     await expect(
       other.ssh.withConnection(8, { pool: "fleet" }, async () => "still"),
@@ -469,14 +469,14 @@ describe("ctx.ssh pooled connections", () => {
     metrics.ssh.dropPooled("stats", 7);
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(h.cleared).toEqual([
-      "stats:host-metrics:user-1:user-1:10.0.0.7:22:root",
+      "stats:host-metrics:user-1:user-1:7:10.0.0.7:22:root",
     ]);
 
     // Dropped keys are forgotten, so deactivate only clears what is left.
     h.cleared = [];
     await metrics.bag.disposeAll();
     expect(h.cleared).toEqual([
-      "stats:host-metrics:user-1:user-1:10.0.0.8:22:root",
+      "stats:host-metrics:user-1:user-1:8:10.0.0.8:22:root",
     ]);
   });
 
@@ -488,6 +488,22 @@ describe("ctx.ssh pooled connections", () => {
     await metrics.ssh.withConnection(7, { pool: "stats" }, async () => 1);
     expect(new Set(h.pooled).size).toBe(2);
     expect(h.pooled[1]).toContain(":user-2:");
+  });
+
+  it("keeps two hosts with one address behind different jump hosts apart", async () => {
+    h.granted = new Set(both);
+    const { ssh } = plugin("host-metrics");
+    const at = (id: number, jump: number) => ({
+      id,
+      userId: "user-1",
+      ip: "192.168.1.1",
+      port: 22,
+      username: "root",
+      jumpHosts: [{ hostId: jump }],
+    });
+    await ssh.withConnection(at(7, 1), { pool: "stats" }, async () => 1);
+    await ssh.withConnection(at(8, 2), { pool: "stats" }, async () => 1);
+    expect(new Set(h.pooled).size).toBe(2);
   });
 
   it("asks the connect policy before reusing a pooled connection", async () => {

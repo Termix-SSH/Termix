@@ -47,6 +47,7 @@ export interface HealthResult {
 const TARGET_RE = /^[A-Za-z0-9.\-_:]+$/;
 const PATH_RE = /^\/[A-Za-z0-9._~!$&'()*+,;=:@/%-]*$/;
 
+const MAX_CHECKS = 100;
 const MAX_COMMAND_LENGTH = 2000;
 const MAX_OUTPUT = 4096;
 const SCRIPT_TIMEOUT_MS = 15000;
@@ -104,13 +105,24 @@ function isValidHealthCheck(c: unknown): c is HealthCheck {
   return true;
 }
 
+// bash /dev/tcp where there is one. macOS has no timeout command and FreeBSD
+// no bash, so they use nc. Where date has no milliseconds no time is printed.
+// One line, since the login shell of a BSD firewall is csh.
+const TCP_CHECK = [
+  "a=$(date +%s%3N 2>/dev/null)",
+  'if [ "$(uname -s)" = Darwin ]; then nc -z -G 3 -w 3 "$1" "$2" >/dev/null 2>&1',
+  'elif command -v bash >/dev/null 2>&1 && command -v timeout >/dev/null 2>&1; then timeout 3 bash -c "</dev/tcp/\\$0/\\$1" "$1" "$2" 2>/dev/null',
+  'else nc -z -w 3 "$1" "$2" >/dev/null 2>&1; fi',
+  "r=$?",
+  "b=$(date +%s%3N 2>/dev/null)",
+  'case "$a$b" in *N*) d= ;; *) d=$((b - a)) ;; esac',
+  'if [ "$r" = 0 ]; then echo "ok $d"; else echo "fail $d"; fi',
+].join("; ");
+
 /** Build a command that runs the check from the host and prints "ok latency". */
 export function buildHealthCheckCommand(check: HealthCheck): string {
   if (check.type === "tcp") {
-    const host = shellQuote(check.target);
-    const port = check.port;
-    // Prefer bash /dev/tcp; time it with date in ms.
-    return `start=$(date +%s%3N); if timeout 3 bash -c '</dev/tcp/'${host}'/'${port} 2>/dev/null; then echo "ok $(( $(date +%s%3N) - start ))"; else echo "fail $(( $(date +%s%3N) - start ))"; fi`;
+    return `sh -c ${shellQuote(TCP_CHECK)} sh ${shellQuote(check.target)} ${Number(check.port)}`;
   }
   if (check.type === "disk") {
     return `env LC_ALL=C df -P${check.kind === "inodes" ? "i" : ""} -- ${shellQuote(check.target)}`;
@@ -295,7 +307,7 @@ export function storedLevel(
   return row.ok ? "ok" : "crit";
 }
 
-export interface DashboardHealthCheck {
+interface DashboardHealthCheck {
   id: string;
   name: string;
   level: HealthLevel;
@@ -354,7 +366,9 @@ export function parseChecks(json: string | null | undefined): HealthCheck[] {
   if (!json) return [];
   try {
     const parsed = JSON.parse(json);
-    return Array.isArray(parsed) ? parsed.filter(isValidHealthCheck) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter(isValidHealthCheck).slice(0, MAX_CHECKS)
+      : [];
   } catch {
     return [];
   }
@@ -515,7 +529,11 @@ export function registerHealthRoutes(
           checks?: unknown;
           intervalSeconds?: number;
         };
-        if (!Array.isArray(checks) || !checks.every(isValidHealthCheck)) {
+        if (
+          !Array.isArray(checks) ||
+          checks.length > MAX_CHECKS ||
+          !checks.every(isValidHealthCheck)
+        ) {
           throw new ManagerInputError("Invalid checks");
         }
         const interval =

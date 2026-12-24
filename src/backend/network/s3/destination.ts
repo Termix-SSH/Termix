@@ -84,7 +84,7 @@ export function parseDestination(input: unknown): S3Destination {
     throw new DestinationProblem("ca", "The CA certificate is not in PEM form");
   }
   return {
-    endpoint: `${url.origin}${url.pathname.replace(/\/+$/, "")}`,
+    endpoint: `${url.origin}${url.pathname.replace(/(?<!\/)\/+$/, "")}`,
     region,
     bucket,
     prefix: cleanPrefix(body.prefix),
@@ -123,7 +123,7 @@ export async function openDestination(
   );
 }
 
-export const S3_MESSAGES: Record<S3Problem, string> = {
+const S3_MESSAGES: Record<S3Problem, string> = {
   keys: "The access key or secret key was refused",
   noBucket: "There is no bucket with that name",
   notFound: "That file is not in the bucket",

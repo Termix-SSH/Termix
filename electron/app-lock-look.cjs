@@ -62,7 +62,8 @@ function appLockLook(look) {
   )) {
     colors[key] = v.color(look?.colors?.[key], key);
   }
-  return { texts, colors };
+  const lang = /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.exec(look?.lang)?.[0] ?? "en";
+  return { texts, colors, lang };
 }
 
 module.exports = { DEFAULT_LOOK, appLockLook };

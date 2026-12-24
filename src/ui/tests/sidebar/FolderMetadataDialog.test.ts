@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { folderSuggestions } from "@/sidebar/FolderMetadataDialog";
+import { folderSuggestions } from "@/sidebar/folder-suggestions";
 
 const paths = [
   "Folder 1",

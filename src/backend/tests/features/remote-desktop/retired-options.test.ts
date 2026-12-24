@@ -10,6 +10,8 @@ describe("options the host form no longer has", () => {
       "enable-touch": true,
       "enable-gfx": false,
       "font-name": "monospace",
+      "guacd-hostname": "guacd.lan",
+      "guacd-port": "4823",
       "disable-audio": true,
       "server-layout": "de-de-qwertz",
     };

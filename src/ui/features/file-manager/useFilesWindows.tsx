@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { DiffWindow } from "./components/DiffWindow.tsx";
@@ -57,7 +56,8 @@ export function useFilesWindows(
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [currentPath, isFtp]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- handleOpenTerminal changes every render, the path is passed in
+  }, [currentPath, isFtp, paneVisibleRef]);
 
   function handleOpenProperties(file: FileItem) {
     if (!sshSessionId) {

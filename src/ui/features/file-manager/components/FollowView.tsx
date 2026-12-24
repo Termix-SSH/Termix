@@ -135,6 +135,7 @@ export default function FollowView({
       <Pane edge="top" className="min-h-0 flex-1 overflow-hidden">
         <div
           ref={box}
+          dir="ltr"
           role="log"
           aria-live="off"
           aria-label={path}

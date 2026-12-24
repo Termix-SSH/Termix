@@ -93,38 +93,13 @@ function parseMobileUserAgent(userAgent: string): DeviceInfo {
   let os = "Unknown OS";
   let version = "Unknown";
 
-  const termixPlatformMatch = userAgent.match(/Termix-Mobile\/(Android|iOS)/i);
-  if (termixPlatformMatch) {
-    const platform = termixPlatformMatch[1];
-    if (platform.toLowerCase() === "android") {
-      const androidMatch = userAgent.match(/Android ([\d.]+)/);
-      os = androidMatch ? `Android ${androidMatch[1]}` : "Android";
-    } else if (platform.toLowerCase() === "ios") {
-      const iosMatch = userAgent.match(/OS ([\d_]+)/);
-      if (iosMatch) {
-        const iosVersion = iosMatch[1].replace(/_/g, ".");
-        os = `iOS ${iosVersion}`;
-      } else {
-        os = "iOS";
-      }
-    }
-  } else {
-    if (userAgent.includes("Android")) {
-      const androidMatch = userAgent.match(/Android ([\d.]+)/);
-      os = androidMatch ? `Android ${androidMatch[1]}` : "Android";
-    } else if (
-      userAgent.includes("iOS") ||
-      userAgent.includes("iPhone") ||
-      userAgent.includes("iPad")
-    ) {
-      const iosMatch = userAgent.match(/OS ([\d_]+)/);
-      if (iosMatch) {
-        const iosVersion = iosMatch[1].replace(/_/g, ".");
-        os = `iOS ${iosVersion}`;
-      } else {
-        os = "iOS";
-      }
-    }
+  const app = userAgent
+    .match(/Termix-Mobile\/(Android|iOS)/i)?.[1]
+    .toLowerCase();
+  if (app ? app === "android" : userAgent.includes("Android")) {
+    os = parseAndroidVersion(userAgent);
+  } else if (app || /iOS|iPhone|iPad/.test(userAgent)) {
+    os = parseIosVersion(userAgent);
   }
 
   const versionMatch = userAgent.match(
@@ -173,20 +148,9 @@ function parseWebUserAgent(userAgent: string): DeviceInfo {
   if (userAgent.includes("Windows")) {
     os = parseWindowsVersion(userAgent);
   } else if (userAgent.includes("Android")) {
-    const match = userAgent.match(/Android ([\d.]+)/);
-    os = match ? `Android ${match[1]}` : "Android";
-  } else if (
-    userAgent.includes("iOS") ||
-    userAgent.includes("iPhone") ||
-    userAgent.includes("iPad")
-  ) {
-    const match = userAgent.match(/OS ([\d_]+)/);
-    if (match) {
-      const iosVersion = match[1].replace(/_/g, ".");
-      os = `iOS ${iosVersion}`;
-    } else {
-      os = "iOS";
-    }
+    os = parseAndroidVersion(userAgent);
+  } else if (/iOS|iPhone|iPad/.test(userAgent)) {
+    os = parseIosVersion(userAgent);
   } else if (userAgent.includes("Mac OS X")) {
     os = parseMacVersion(userAgent);
   } else if (userAgent.includes("Linux")) {
@@ -205,6 +169,16 @@ function parseWebUserAgent(userAgent: string): DeviceInfo {
     os,
     deviceInfo: `${browser} ${version} on ${os}`,
   };
+}
+
+function parseAndroidVersion(userAgent: string): string {
+  const match = userAgent.match(/Android ([\d.]+)/);
+  return match ? `Android ${match[1]}` : "Android";
+}
+
+function parseIosVersion(userAgent: string): string {
+  const match = userAgent.match(/OS ([\d_]+)/);
+  return match ? `iOS ${match[1].replace(/_/g, ".")}` : "iOS";
 }
 
 function parseWindowsVersion(userAgent: string): string {

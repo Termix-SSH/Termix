@@ -129,11 +129,6 @@ export function rememberPermissionGroup(group: string): void {
   validPermissionsCache = null;
 }
 
-/** Seeds the known set at boot, before any request is served. */
-export function loadKnownPermissions(permissions: Iterable<string>): void {
-  rememberPermissions(permissions);
-}
-
 export function registerPluginPermissions(entry: PermissionCatalogEntry): void {
   pluginPermissionGroups.set(entry.group, { ...entry, enabled: true });
   rememberPermissions(entry.permissions);

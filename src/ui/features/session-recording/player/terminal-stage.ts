@@ -59,6 +59,7 @@ export class TerminalStage implements Stage<TerminalEvent> {
     this.terminal.loadAddon(this.search);
     this.terminal.loadAddon(new Unicode11Addon());
     this.terminal.unicode.activeVersion = "11";
+    parent.setAttribute("translate", "no");
     this.terminal.open(parent);
     loadRendererAddons(this.terminal, {
       gpuRendering: true,

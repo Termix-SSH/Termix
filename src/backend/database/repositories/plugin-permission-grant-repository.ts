@@ -15,10 +15,7 @@ interface PluginPermissionGrantCreateInput {
 }
 
 export class PluginPermissionGrantRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async listByPlugin(pluginId: string): Promise<PluginPermissionGrantRecord[]> {
     return this.context.drizzle
@@ -64,8 +61,6 @@ export class PluginPermissionGrantRepository {
         grantedAt: now,
       },
     );
-
-    await this.afterWrite();
     return created;
   }
 
@@ -80,7 +75,6 @@ export class PluginPermissionGrantRepository {
       );
 
     const affected = rowsAffected(result) > 0;
-    if (affected) await this.afterWrite();
     return affected;
   }
 
@@ -88,14 +82,6 @@ export class PluginPermissionGrantRepository {
     const result = await this.context.drizzle
       .delete(pluginPermissionGrants)
       .where(eq(pluginPermissionGrants.pluginId, pluginId));
-
-    if (rowsAffected(result) > 0) {
-      await this.afterWrite();
-    }
     return rowsAffected(result);
-  }
-
-  private async afterWrite(): Promise<void> {
-    await this.onWrite?.();
   }
 }

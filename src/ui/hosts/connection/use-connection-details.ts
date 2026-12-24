@@ -3,7 +3,7 @@ import type { TabHandle } from "@/app-api";
 import { getConnectionDetails } from "@/api/connection-details-api";
 import type { ConnectionDetails } from "@/types/connection-details";
 
-export type HandleWithDetails = TabHandle & {
+type HandleWithDetails = TabHandle & {
   connectionDetails?: () => Promise<ConnectionDetails | null>;
 };
 
@@ -41,8 +41,7 @@ export function useConnectionDetails(
     return () => {
       live = false;
     };
-    // The handles are new objects on every draw; their count is what changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- handles are new each draw, their count is what changes
   }, [handles.length, hostId]);
 
   return state;

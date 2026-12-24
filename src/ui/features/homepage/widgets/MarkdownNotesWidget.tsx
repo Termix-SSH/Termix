@@ -1,3 +1,4 @@
+import { useTranslation } from "@/app-api";
 import { useState, useCallback, type ReactNode } from "react";
 import { FileIcon } from "@/components/icons";
 import { registerWidget } from "./WidgetRegistry";
@@ -19,7 +20,9 @@ function inlineFormat(text: string): ReactNode {
       ) : italic !== undefined ? (
         <em>{inlineFormat(italic)}</em>
       ) : (
-        <code className="font-mono text-small">{code}</code>
+        <code translate="no" className="font-mono text-small">
+          {code}
+        </code>
       )}
       {inlineFormat(text.slice(match.index + whole.length))}
     </>
@@ -41,13 +44,13 @@ function MarkdownLine({ line }: { line: string }) {
     );
   if (line.startsWith("- "))
     return (
-      <li className="text-small ml-3 list-disc text-fg">
+      <li className="text-small ms-3 list-disc text-fg">
         {inlineFormat(line.slice(2))}
       </li>
     );
   if (/^\d+\. /.test(line))
     return (
-      <li className="text-small ml-3 list-decimal text-fg">
+      <li className="text-small ms-3 list-decimal text-fg">
         {inlineFormat(line.replace(/^\d+\. /, ""))}
       </li>
     );
@@ -61,6 +64,7 @@ function MarkdownNotesWidget({
   isReadOnly,
   onConfigUpdate,
 }: WidgetComponentProps<MarkdownNotesConfig>) {
+  const { t } = useTranslation();
   const { content, backgroundColor, renderMarkdown: doRender } = config;
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(content);
@@ -93,6 +97,7 @@ function MarkdownNotesWidget({
       <div className="flex-1 overflow-auto p-2 relative">
         {editing ? (
           <textarea
+            aria-label={t("homepage.content")}
             autoFocus
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -114,6 +119,7 @@ function MarkdownNotesWidget({
           </div>
         ) : (
           <pre
+            translate="no"
             className="text-small text-fg whitespace-pre-wrap break-words font-ui cursor-text"
             onDoubleClick={() => {
               if (!isReadOnly) setEditing(true);

@@ -29,7 +29,6 @@ vi.mock("../../../logging/logger.js", () => {
   return {
     authLogger: log,
     databaseLogger: log,
-    logger: log,
     systemLogger: log,
   };
 });
@@ -60,9 +59,6 @@ vi.mock("../../../audit/audit-logger.js", () => ({
   logAudit: async () => {},
   getAuditUsername: async (id: string) => id,
   getRequestMeta: () => ({ ipAddress: "", userAgent: "" }),
-}));
-vi.mock("../../../database/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: { forceSave: async () => {} },
 }));
 vi.mock("../../../database/repositories/factory.js", () => ({
   getCurrentSettingValue: (key: string) =>
@@ -108,7 +104,7 @@ vi.mock("../../../database/repositories/factory.js", () => ({
             makeAdmin: false,
             maxUses: 1,
             uses: 0,
-            createdBy: null,
+            createdBy: h.user.id,
             expiresAt: new Date(Date.now() + 60_000).toISOString(),
             revokedAt: null,
           }

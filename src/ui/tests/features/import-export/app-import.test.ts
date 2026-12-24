@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   decodeFileBytes,
   ImportTooLargeError,
+  importSummary,
   readImportFiles,
 } from "@/features/import-export/app-import";
 import { zipSshConfig } from "@/features/import-export/ssh-config-download";
@@ -96,5 +97,19 @@ describe("zipSshConfig", () => {
     expect(await zip.files["termix_config"].async("string")).toBe("Host web\n");
     expect(await zip.files["termix/web"].async("string")).toBe("KEY");
     expect(Number(zip.files["termix/web"].unixPermissions) & 0o777).toBe(0o600);
+  });
+});
+
+describe("importSummary", () => {
+  const t = (key: string, options: { count: number }) =>
+    `${options.count} ${key.split(".")[1]}`;
+
+  it("says what was skipped and leaves out what did not happen", () => {
+    expect(importSummary(t, { success: 1, updated: 0, skipped: 2 })).toBe(
+      "1 imported, 2 skipped",
+    );
+    expect(importSummary(t, { success: 0, updated: 3, failed: 1 })).toBe(
+      "0 imported, 3 updated, 1 failed",
+    );
   });
 });

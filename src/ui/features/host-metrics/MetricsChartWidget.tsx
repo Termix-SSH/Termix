@@ -1,16 +1,14 @@
+import { GraphIcon } from "@/components/icons";
+import { trendText } from "@/components/charts/chart-text";
 import { WidgetTitle } from "@/lib/widget-title";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import { LoadingState } from "@/components/loading-state";
 import { useEffect, useState, useRef } from "react";
-import { GraphIcon } from "@/components/icons";
 import { useHost, useTranslation } from "@/app-api";
-import { MetricsChartEditForm } from "./MetricsChartEditForm";
 import {
-  GRID_SIZE,
   type MetricsChartConfig,
   type MetricsChartMetric,
   type WidgetComponentProps,
-  type WidgetDefinition,
 } from "../../../types/host-metrics/homepage.js";
 import { type MetricsHistoryRow, useHostMetricsApi } from "./host-metrics-api";
 import { tokenColor } from "@/theme/token-color";
@@ -81,9 +79,18 @@ interface SparklineProps {
   color: string;
   /** The lowest top of the scale, so noise does not fill the chart. */
   floor: number;
+  /** The chart in words. */
+  label: string;
 }
 
-function Sparkline({ values, width, height, color, floor }: SparklineProps) {
+function Sparkline({
+  values,
+  width,
+  height,
+  color,
+  floor,
+  label,
+}: SparklineProps) {
   if (values.length < 2) return null;
   const max = Math.max(...values, floor);
   const min = 0;
@@ -101,6 +108,8 @@ function Sparkline({ values, width, height, color, floor }: SparklineProps) {
       height={height}
       viewBox={`0 0 ${width} ${height}`}
       preserveAspectRatio="none"
+      role="img"
+      aria-label={label}
       className="overflow-visible"
     >
       <defs>
@@ -128,7 +137,7 @@ function Sparkline({ values, width, height, color, floor }: SparklineProps) {
   );
 }
 
-function MetricsChartWidget({
+export function MetricsChartWidget({
   widget,
   config,
 }: WidgetComponentProps<MetricsChartConfig>) {
@@ -151,27 +160,28 @@ function MetricsChartWidget({
     return () => obs.disconnect();
   }, []);
 
-  const fetchData = () => {
-    if (!hostId) return;
-    getMetricsHistory(hostId, { range })
-      .then((res) => {
-        setValues(metricValues(res.rows, metric));
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
-  };
-
   useEffect(() => {
+    const fetchData = () => {
+      if (!hostId) return;
+      getMetricsHistory(hostId, { range })
+        .then((res) => {
+          setValues(metricValues(res.rows, metric));
+          setLoading(false);
+        })
+        .catch(() => setLoading(false));
+    };
     fetchData();
     return runVisibleInterval(() => {
       void fetchData();
     }, 60_000);
-  }, [hostId, metric, range]);
+  }, [hostId, metric, range, getMetricsHistory]);
 
   const accent = getAccentColor();
   const current = values.length > 0 ? values[values.length - 1] : null;
   const unit = getMetricUnit(metric);
   const label = getMetricLabel(metric, t);
+  const written = (value: number) =>
+    `${metric.startsWith("net_") ? value.toFixed(2) : Math.round(value)}${unit}`;
 
   if (!hostId) {
     return (
@@ -200,15 +210,12 @@ function MetricsChartWidget({
               className="text-normal font-strong tabular-nums shrink-0"
               style={{ color: accent }}
             >
-              {metric === "net_rx" || metric === "net_tx"
-                ? current.toFixed(2)
-                : Math.round(current)}
-              {unit}
+              {written(current)}
             </span>
           )}
         </div>
 
-        <div ref={containerRef} className="flex-1 min-h-0 relative">
+        <div ref={containerRef} dir="ltr" className="flex-1 min-h-0 relative">
           {loading ? (
             <LoadingState compact label={t("homeWidgets.loading")} />
           ) : values.length < 2 ? (
@@ -224,6 +231,7 @@ function MetricsChartWidget({
                 height={dims.h}
                 color={accent}
                 floor={metric.startsWith("net_") ? 0.01 : 1}
+                label={trendText(t, values, written)}
               />
             )
           )}
@@ -232,21 +240,3 @@ function MetricsChartWidget({
     </div>
   );
 }
-
-/** Registered by the plugin while it runs. */
-export const metricsChartWidget: WidgetDefinition<MetricsChartConfig> = {
-  id: "metrics_chart",
-  name: "Metrics Chart",
-  description: "Historical CPU, memory, disk, or network chart for a host",
-  category: "monitoring",
-  icon: <GraphIcon size={16} />,
-  defaultConfig: {
-    hostId: 0,
-    metric: "cpu",
-    range: "1h",
-    showCurrentValue: true,
-  },
-  defaultSize: { w: GRID_SIZE * 12, h: GRID_SIZE * 6 },
-  minSize: { w: GRID_SIZE * 6, h: GRID_SIZE * 4 },
-  components: { view: MetricsChartWidget, editForm: MetricsChartEditForm },
-};

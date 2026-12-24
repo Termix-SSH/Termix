@@ -1,4 +1,3 @@
-import "@/i18n/parts/trash";
 import { t } from "i18next";
 import { toast } from "sonner";
 import {

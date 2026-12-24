@@ -29,7 +29,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
   }),
 }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => ui.mobile }));
-vi.mock("@/components/surface/surface-scope", async (importOriginal) => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useConfirm: () => async () => ui.confirm,
 }));
@@ -61,7 +61,6 @@ vi.mock("@/components/panel-layout", async (importOriginal) => ({
   ),
 }));
 vi.mock("@/components/row-actions", () => ({
-  insideRow: () => true,
   RowContextMenu: ({ children }: { children: ReactNode }) => <>{children}</>,
   RowMenuButton: ({
     actions,
@@ -82,6 +81,10 @@ vi.mock("@/components/row-actions", () => ({
       ))}
     </span>
   ),
+}));
+vi.mock("@/components/inside-row", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  insideRow: () => true,
 }));
 vi.mock("@/components/dropdown-menu", () => ({
   DropdownMenu: ({ children }: { children: ReactNode }) => <>{children}</>,
@@ -113,7 +116,7 @@ vi.mock("@/components/dropdown-menu", () => ({
 
 import { ChannelsView } from "@/features/alerts/ChannelsView";
 import { RulesView } from "@/features/alerts/RulesView";
-import { matchOptions } from "@/features/alerts/RuleForm";
+import { matchOptions } from "@/features/alerts/rule-match";
 import type { AlertsApi } from "@/features/alerts/api";
 
 afterEach(() => {

@@ -22,6 +22,7 @@ export function SingleHostEditForm({
         {t("common.host")}
       </label>
       <Select
+        aria-label={t("common.host")}
         value={hostId || ""}
         onChange={(e) => onChange(Number(e.target.value))}
       >

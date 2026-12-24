@@ -41,7 +41,7 @@ import {
   type WriterOptions,
 } from "./write-database.js";
 
-export interface DatabaseEnd {
+interface DatabaseEnd {
   dialect: DatabaseDialect;
   /** The connection to Postgres or MySQL. */
   db?: unknown;
@@ -57,7 +57,7 @@ export interface MoveOptions {
   onProgress?: (step: "copying" | "comparing", percent: number) => void;
 }
 
-export interface MovedTable {
+interface MovedTable {
   name: string;
   rows: number;
   hash: string;

@@ -93,7 +93,8 @@ export function createClientHelpers(
           : { problem: "proxy_login", message: error.message };
       case "signed_out":
       case "server":
-        // A Termix older than 2.9 has no /sync/v2 and answers with an error.
+        // A server without /sync/v2 (Sync off, or older than 2.9) answers
+        // with an error.
         return { problem: "version_mismatch", message: error.message };
       default:
         return { problem: "unreachable", message: error.message };

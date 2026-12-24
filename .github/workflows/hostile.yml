@@ -19,10 +19,6 @@ on:
 
 permissions: {}
 
-concurrency:
-  group: hostile-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   changes:
     runs-on: ubuntu-24.04
@@ -58,6 +54,10 @@ jobs:
     name: Hostile plugins (${{ matrix.mode }})
     needs: changes
     if: needs.changes.outputs.run == 'true'
+    # On the job, so a push that needs no run never cancels one that does.
+    concurrency:
+      group: hostile-run-${{ matrix.mode }}-${{ github.ref }}
+      cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:

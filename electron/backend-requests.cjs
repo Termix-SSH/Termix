@@ -45,6 +45,10 @@ const SHOWS_SOMETHING = new Set([
  *   embeddedViews: Pick<import("./types").EmbeddedViews, "addGrant">,
  *   settingsFile: Pick<import("./types").SettingsFile, "externalEditor">,
  *   isLocked: () => boolean,
+ *   notify?: {
+ *     show: (payload: unknown) => boolean,
+ *     clear: (origin: "local" | "linked" | null) => void,
+ *   },
  *   log: import("./types").Log,
  * }} deps
  */
@@ -54,6 +58,7 @@ function createBackendRequests({
   embeddedViews,
   settingsFile,
   isLocked,
+  notify,
   log,
 }) {
   /** @type {Record<string, (payload: any) => unknown>} */
@@ -87,6 +92,16 @@ function createBackendRequests({
       }),
     // Windows Remote Desktop for an address, started without a .rdp file.
     "open-remote-desktop": (payload) => openRemoteDesktop(payload),
+    // An alert the backend wants the system to show. While locked it says
+    // only that there is one.
+    "system-notification": (payload) => ({
+      shown: notify?.show(payload) === true,
+    }),
+    // Read somewhere else, so it needs nobody here.
+    "system-notification-clear": (payload) => {
+      notify?.clear(payload?.origin === "linked" ? "linked" : "local");
+      return { success: true };
+    },
     "sync-proxy-config": (payload) => {
       if (payload !== null && typeof payload !== "object") {
         throw new Error("Bad link config");

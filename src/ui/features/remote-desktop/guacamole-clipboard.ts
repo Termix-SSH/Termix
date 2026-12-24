@@ -92,7 +92,7 @@ export function createPasteCatcher(
   element.tabIndex = -1;
   // Off screen, fixed so focusing it never scrolls the page.
   element.className =
-    "pointer-events-none fixed top-0 -left-full size-icon opacity-0";
+    "pointer-events-none fixed top-0 -inset-s-full size-icon opacity-0";
 
   const restore = () => {
     element.value = "";

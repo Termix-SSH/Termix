@@ -319,7 +319,6 @@ export function ExportDialog({
       onOpenChange={(next) => !next && onClose()}
       title={t("hosts.export.title")}
       icon={<DownloadIcon className="size-icon" />}
-      width="wide"
       footer={
         <FormFooter
           onCancel={onClose}
@@ -343,7 +342,11 @@ export function ExportDialog({
             icon={<CodeIcon />}
             bodyClassName="gap-0 p-0"
           >
-            <pre className="max-h-side-list min-w-0 overflow-auto whitespace-pre p-3 font-mono text-small text-fg-dim">
+            <pre
+              tabIndex={0}
+              translate="no"
+              className="max-h-side-list min-w-0 overflow-auto whitespace-pre p-3 font-mono text-small text-fg-dim"
+            >
               {isSsh ? (ssh?.config ?? "") : preview}
             </pre>
           </SectionCard>

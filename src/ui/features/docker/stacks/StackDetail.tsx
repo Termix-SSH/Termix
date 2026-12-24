@@ -1,6 +1,7 @@
 import React from "react";
 import {
   DownloadIcon,
+  HistoryIcon,
   MoveToBottomIcon,
   PauseIcon,
   PlayIcon,
@@ -18,9 +19,10 @@ import { SubPage } from "@/components/sub-page";
 import { ActionRow, Pane } from "@/components/pane";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { RowMenuButton, type RowAction } from "@/components/row-actions";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
+import { useSaveCheck } from "@/components/editor-lint/use-save-check";
+import { Badge } from "@/components/badge";
 import { ViewTabs } from "@/components/view-tabs";
-import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getErrorMessage } from "@/lib/error-message";
 import { useDockerApi } from "../docker-api";
@@ -32,9 +34,18 @@ import { StackEvents, type StackEvent } from "./StackEvents";
 import { StackLogs } from "./StackLogs";
 import { StackServices } from "./StackServices";
 import { StackStateBadge } from "./StackStateBadge";
+import { useDockerPolling } from "../use-docker-polling";
+
+const HistoryView = React.lazy(() =>
+  import("./HistoryView").then((module) => ({ default: module.HistoryView })),
+);
+
+const GitView = React.lazy(() =>
+  import("./GitView").then((module) => ({ default: module.GitView })),
+);
 
 type DetailTab =
-  "overview" | "compose" | "env" | "logs" | "terminal" | "events";
+  "overview" | "compose" | "env" | "git" | "logs" | "terminal" | "events";
 
 interface StackDetailProps {
   sessionId: string;
@@ -56,6 +67,7 @@ export function StackDetail({
   const isMobile = useIsMobile();
   const docker = useDockerApi();
   const confirm = useConfirm();
+  const saveCheck = useSaveCheck();
   const [data, setData] = React.useState<StackDetailData | null>(null);
   const [tab, setTab] = React.useState<DetailTab>("overview");
   const [compose, setCompose] = React.useState("");
@@ -66,6 +78,7 @@ export function StackDetail({
   const [events, setEvents] = React.useState<StackEvent[]>([]);
   const eventId = React.useRef(0);
   const servicesRef = React.useRef<Map<string, string> | null>(null);
+  const signatureRef = React.useRef("");
 
   const addEvent = React.useCallback(
     (level: StackEvent["level"], title: string, output?: string) => {
@@ -88,13 +101,15 @@ export function StackDetail({
   const [logService, setLogService] = React.useState("");
   const [terminalService, setTerminalService] = React.useState("");
   const [missing, setMissing] = React.useState(false);
+  const [showHistory, setShowHistory] = React.useState(false);
 
   const dirtyRef = React.useRef(false);
   const dirty = compose !== savedCompose || env !== savedEnv;
   dirtyRef.current = dirty;
 
+  /** Reads the stack again and answers whether its services changed. */
   const load = React.useCallback(
-    async (resetDrafts: boolean) => {
+    async (resetDrafts: boolean, quiet = false) => {
       try {
         const next = await docker.getStack(sessionId, name);
         setData(next);
@@ -127,10 +142,14 @@ export function StackDetail({
           setSavedCompose(next.compose ?? "");
           setSavedEnv(next.env ?? "");
         }
-        return true;
+        const signature = JSON.stringify(next.services);
+        const changed = signature !== signatureRef.current;
+        signatureRef.current = signature;
+        return changed;
       } catch (error) {
         if ((error as { status?: number }).status === 404) setMissing(true);
-        else toast.error(getErrorMessage(error, t("docker.stacks.loadFailed")));
+        else if (!quiet)
+          toast.error(getErrorMessage(error, t("docker.stacks.loadFailed")));
         return false;
       }
     },
@@ -142,16 +161,26 @@ export function StackDetail({
     setEvents([]);
     servicesRef.current = null;
     setMissing(false);
+    setShowHistory(false);
     setTab("overview");
     void load(true);
   }, [load]);
 
-  useAdaptivePolling(
-    async () => {
-      const before = JSON.stringify(data?.services);
-      await load(false);
-      return before !== JSON.stringify(data?.services);
-    },
+  const checkDue = data?.git?.checkUpdates === true;
+  React.useEffect(() => {
+    if (!checkDue) return;
+    let cancelled = false;
+    docker
+      .checkGitStacks(sessionId)
+      .then(() => (cancelled ? undefined : load(false)))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [checkDue, docker, sessionId, load]);
+
+  useDockerPolling(
+    () => load(false, true),
     { minIntervalMs: 5000, maxIntervalMs: 30000, stablePollsPerStep: 3 },
     !!data && !busy,
   );
@@ -216,6 +245,11 @@ export function StackDetail({
   };
 
   const save = async (deployAfter: boolean) => {
+    if (
+      compose !== savedCompose &&
+      !(await saveCheck.ask(data?.composeFile || "compose.yaml", compose))
+    )
+      return;
     setBusy("save");
     try {
       if (compose !== savedCompose) {
@@ -237,6 +271,43 @@ export function StackDetail({
     else await load(false);
   };
 
+  /** Shows the file that was put back, then offers to deploy it. */
+  const restored = async (kind: "compose" | "env") => {
+    try {
+      const next = await docker.getStack(sessionId, name);
+      setData(next);
+      if (kind === "compose") {
+        setCompose(next.compose ?? "");
+        setSavedCompose(next.compose ?? "");
+        setValidation(null);
+      } else {
+        setEnv(next.env ?? "");
+        setSavedEnv(next.env ?? "");
+      }
+    } catch (error) {
+      toast.error(getErrorMessage(error, t("docker.stacks.loadFailed")));
+      return;
+    }
+    const deploy = await confirm({
+      title: t("docker.stacks.history.deployNow", { name }),
+      confirmLabel: t("docker.stacks.deploy"),
+      cancelLabel: t("docker.stacks.history.later"),
+    });
+    if (deploy) await run("deploy");
+  };
+
+  /** New files arrived: show them, then offer to deploy. */
+  const pulled = async () => {
+    await load(true);
+    onChanged();
+    const deploy = await confirm({
+      title: t("docker.stacks.history.deployNow", { name }),
+      confirmLabel: t("docker.stacks.deploy"),
+      cancelLabel: t("docker.stacks.history.later"),
+    });
+    if (deploy) await run("deploy");
+  };
+
   const validate = async () => {
     setBusy("validate");
     try {
@@ -256,6 +327,20 @@ export function StackDetail({
     );
   }
 
+  if (showHistory && data) {
+    return (
+      <React.Suspense fallback={<LoadingState />}>
+        <HistoryView
+          sessionId={sessionId}
+          name={name}
+          composeFile={data.composeFile || "compose.yaml"}
+          onBack={() => setShowHistory(false)}
+          onRestored={(kind) => void restored(kind)}
+        />
+      </React.Suspense>
+    );
+  }
+
   const managed = data?.managed ?? false;
   const tabs: { id: DetailTab; label: string }[] = [
     { id: "overview", label: t("docker.stacks.overview") },
@@ -263,6 +348,9 @@ export function StackDetail({
       ? [
           { id: "compose" as const, label: t("docker.stacks.compose") },
           { id: "env" as const, label: t("docker.stacks.env") },
+          ...(data?.git
+            ? [{ id: "git" as const, label: t("docker.stacks.git.tab") }]
+            : []),
         ]
       : []),
     { id: "events", label: t("docker.stacks.events") },
@@ -347,7 +435,7 @@ export function StackDetail({
     />
   ) : (
     <ViewTabs
-      className="ml-2"
+      className="ms-2"
       label={name}
       value={tab}
       onChange={setTab}
@@ -356,13 +444,30 @@ export function StackDetail({
   );
 
   const editing = tab === "compose" || tab === "env";
+  const historyButton = (
+    <Button onClick={() => setShowHistory(true)}>
+      <HistoryIcon />
+      {t("docker.stacks.history.open")}
+    </Button>
+  );
 
   return (
     <SubPage
       onBack={onBack}
       title={name}
       scroll={false}
-      status={data && <StackStateBadge state={data.state} />}
+      status={
+        data && (
+          <span className="flex items-center gap-1">
+            <StackStateBadge state={data.state} />
+            {data.git?.updateAvailable && (
+              <Badge variant="accent">
+                {t("docker.stacks.git.updateAvailable")}
+              </Badge>
+            )}
+          </span>
+        )
+      }
       actions={
         <>
           <Button
@@ -401,13 +506,16 @@ export function StackDetail({
             <>
               <ActionRow
                 end={
-                  <Button
-                    disabled={isBusy}
-                    busy={busy === "validate"}
-                    onClick={() => void validate()}
-                  >
-                    {t("docker.stacks.validate")}
-                  </Button>
+                  <>
+                    {historyButton}
+                    <Button
+                      disabled={isBusy}
+                      busy={busy === "validate"}
+                      onClick={() => void validate()}
+                    >
+                      {t("docker.stacks.validate")}
+                    </Button>
+                  </>
                 }
               >
                 {data.composeFile && (
@@ -432,6 +540,7 @@ export function StackDetail({
               {validation && (
                 <Pane edge="top" className="h-1/4 shrink-0 overflow-auto">
                   <pre
+                    translate="no"
                     className={`whitespace-pre-wrap p-3 font-mono text-small ${
                       validation.valid ? "text-ok" : "text-error"
                     }`}
@@ -444,15 +553,15 @@ export function StackDetail({
               )}
             </>
           ) : (
-            <EnvEditor value={env} onChange={setEnv} />
+            <EnvEditor value={env} onChange={setEnv} actions={historyButton} />
           )}
           <Pane
             as="footer"
             edge="top"
-            className="flex h-action-row shrink-0 items-center justify-end gap-2 px-3"
+            className="flex h-action-row shrink-0 items-center justify-end gap-2 px-3 pointer-coarse:h-auto pointer-coarse:min-h-action-row pointer-coarse:py-1"
           >
             {dirty && (
-              <span className="mr-auto text-small text-fg-dim">
+              <span className="me-auto text-small text-fg-dim">
                 {t("docker.stacks.unsaved")}
               </span>
             )}
@@ -469,6 +578,19 @@ export function StackDetail({
             </Button>
           </Pane>
         </>
+      ) : tab === "git" && data.git ? (
+        <React.Suspense fallback={<LoadingState />}>
+          <GitView
+            sessionId={sessionId}
+            name={name}
+            git={data.git}
+            onChanged={() => {
+              void load(false);
+              onChanged();
+            }}
+            onPulled={() => void pulled()}
+          />
+        </React.Suspense>
       ) : tab === "events" ? (
         <StackEvents events={events} onClear={() => setEvents([])} />
       ) : tab === "logs" ? (

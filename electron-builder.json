@@ -133,6 +133,10 @@
         "arch": ["x64", "arm64"]
       },
       {
+        "target": "rpm",
+        "arch": ["x64", "arm64"]
+      },
+      {
         "target": "tar.gz",
         "arch": ["x64", "arm64"]
       }
@@ -155,6 +159,21 @@
   },
   "deb": {
     "artifactName": "termix_linux_${arch}_deb.${ext}"
+  },
+  "rpm": {
+    "artifactName": "termix_linux_${arch}_rpm.${ext}",
+    "depends": [
+      "gtk3",
+      "libnotify",
+      "nss",
+      "(libXtst or libXtst6)",
+      "xdg-utils",
+      "at-spi2-core",
+      "(libuuid or libuuid1)",
+      "mesa-libgbm",
+      "alsa-lib",
+      "libsecret"
+    ]
   },
   "mac": {
     "protocols": [

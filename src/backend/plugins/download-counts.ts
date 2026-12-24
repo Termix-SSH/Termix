@@ -15,6 +15,7 @@ import {
   officialSource,
   type RegistrySource,
 } from "./registry-index.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 async function repository() {
   const { createCurrentPluginInstallCountRepository } =
@@ -81,9 +82,9 @@ export async function syncDownloadCounts(): Promise<number> {
       changed += await (await repository()).upsertMany(source.id, entries);
     } catch (error) {
       pluginLogger.warn(
-        `Could not sync plugin download counts from ${source.id}: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
+        `Could not sync plugin download counts from ${source.id}: ${getErrorMessage(
+          error,
+        )}`,
         { operation: "plugin_registry" },
       );
     }

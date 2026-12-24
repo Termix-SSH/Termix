@@ -96,7 +96,7 @@ export function fillMissingSources(mapFile) {
  * small ES module that imports the external and re-exports it, which esbuild
  * can hand to CommonJS code.
  */
-export function externalRequireInterop(externals) {
+function externalRequireInterop(externals) {
   const names = new Set(externals.filter((name) => !name.includes("*")));
   return {
     name: "termix-external-require",
@@ -121,7 +121,7 @@ export function externalRequireInterop(externals) {
 
 // A .wasm or font import becomes its bytes (a Uint8Array) inside the bundle,
 // so it ships in backend.js or a worker with no separate file to find.
-export const BINARY_EXTENSIONS = [".wasm", ".ttf", ".otf"];
+const BINARY_EXTENSIONS = [".wasm", ".ttf", ".otf"];
 const BINARY_LOADERS = Object.fromEntries(
   BINARY_EXTENSIONS.map((ext) => [ext, "binary"]),
 );
@@ -136,7 +136,7 @@ const REQUIRE_BANNER =
  * external: core's import fallback only runs on the main thread, so a worker
  * can't rely on host packages and must not import the SDK.
  */
-export function readWorkerEntries(cwd, pluginId) {
+function readWorkerEntries(cwd, pluginId) {
   const pkgPath = path.join(cwd, "package.json");
   const pkg = fs.existsSync(pkgPath)
     ? JSON.parse(fs.readFileSync(pkgPath, "utf8"))

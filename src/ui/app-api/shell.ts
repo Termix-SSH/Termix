@@ -15,7 +15,7 @@ export interface PluginTabRecord {
   [key: string]: unknown;
 }
 
-export interface OpenTabOptions {
+interface OpenTabOptions {
   label?: string;
   /** Open a second tab even when one for this host and type exists. */
   forceNewTab?: boolean;
@@ -143,7 +143,7 @@ export interface ShellTabState extends PluginTabRecord {
 }
 
 /** What a dock region shows and how it is sized, in Normal-size pixels. */
-export interface ShellDockState {
+interface ShellDockState {
   view: string | null;
   open: boolean;
   width: number;

@@ -119,6 +119,7 @@ export function HostSnippetsSection({
             {quickActions.map((row, index) => (
               <div key={index} className="flex items-center gap-2">
                 <Input
+                  aria-label={t("host.buttonLabel")}
                   className="flex-1"
                   placeholder={t("host.buttonLabel")}
                   value={row.name}

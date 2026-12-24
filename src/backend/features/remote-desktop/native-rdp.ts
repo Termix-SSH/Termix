@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { asPort } from "../../utils/values.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 interface NativeRdpOptions {
   host?: unknown;
@@ -186,7 +187,7 @@ export async function launchNativeRdp(
     void cleanup();
     return {
       success: false,
-      error: error instanceof Error ? error.message : String(error),
+      error: getErrorMessage(error),
     };
   }
   // mstsc reads the file once it starts.

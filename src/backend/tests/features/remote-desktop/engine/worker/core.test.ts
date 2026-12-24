@@ -475,7 +475,7 @@ describe("DriveFolder", () => {
     expect(drive.resolve("/link/file")).toBeNull();
   });
 
-  it("lists a folder as guacd's stream index", () => {
+  it("lists a folder as Guacamole's stream index", () => {
     const dir = tmp();
     fs.mkdirSync(path.join(dir, "sub"));
     fs.writeFileSync(path.join(dir, "f"), "");

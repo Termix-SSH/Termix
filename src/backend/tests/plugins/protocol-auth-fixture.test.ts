@@ -23,12 +23,6 @@ vi.mock("../../database/db/index.js", () => ({
   getDb: () => state.db!.drizzle,
   getSqlite: () => null,
 }));
-vi.mock("../../database/database-save-trigger.js", () => ({
-  DatabaseSaveTrigger: {
-    triggerSave: vi.fn(),
-    forceSave: vi.fn(async () => {}),
-  },
-}));
 vi.mock("../../audit/audit-logger.js", () => ({
   logAudit: vi.fn(async () => {}),
   getAuditUsername: async (id: string) => id,

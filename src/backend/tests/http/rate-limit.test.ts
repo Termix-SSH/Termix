@@ -73,7 +73,7 @@ describe("rate limits", () => {
     let last: request.Response | null = null;
     for (let i = 0; i < 11; i++) {
       last = await request(server)
-        .post("/users/ldap/login")
+        .post("/users/auth/ldap/verify")
         .send({ username: "a" });
     }
     expect(last!.status).toBe(429);

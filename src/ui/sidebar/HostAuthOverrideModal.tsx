@@ -22,7 +22,8 @@ import { useTranslation } from "@/app-api";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { authProtocolLabel } from "@/hosts/editor/host-permissions";
-import { DeviceLoginField, useDeviceLogin } from "./DeviceLoginField";
+import { DeviceLoginField } from "./DeviceLoginField";
+import { useDeviceLogin } from "@/sidebar/use-device-login";
 
 import { kit } from "@/components/kit-looks";
 export function HostAuthOverrideModal({
@@ -44,7 +45,7 @@ export function HostAuthOverrideModal({
   const [loadError, setLoadError] = useState(false);
   const [saving, setSaving] = useState(false);
   const overrideState = host.authOverrides?.[protocol];
-  // Set when the login comes from the folder (Termix 26.10.6 and later).
+  // Set when the login comes from the folder.
   const inheritedFolder = (overrideState as { folder?: string } | undefined)
     ?.folder;
   const ownerAuthShared =

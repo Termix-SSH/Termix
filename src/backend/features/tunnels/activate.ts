@@ -3,6 +3,8 @@ import { presets, sshTunnels, type SshTunnelsRow } from "./tables.js";
 import { registerGatewayNotice } from "./gateway-notice.js";
 import { createPresetRepository, type PresetRecord } from "./repository.js";
 import { createSavedTunnelStore } from "./saved-store.js";
+import { sharedSaveRefusal } from "./shared-saves.js";
+import { readTunnelConnections } from "./connections.js";
 import { registerSavedTunnelRoutes } from "./saved-routes.js";
 import {
   mirrorAllTunnels,
@@ -16,6 +18,7 @@ import { createTunnelsService, setRunningTunnelsAccess } from "./service.js";
 import { registerOperations } from "./operations.js";
 import { startAutoStartTunnels } from "./autostart.js";
 import { registerC2SLocal } from "./c2s-local/local.js";
+import { moveOwnXServer } from "./x-server.js";
 import { createX11Apps, registerX11Routes } from "./x11-apps.js";
 import type { FeatureContext } from "../types.js";
 // Long enough for core's host settings migration, which runs right after
@@ -36,9 +39,13 @@ export async function activate(ctx: FeatureContext) {
   ctx.disposables.add(() => manager.dispose());
 
   const router = ctx.http.router();
-  registerTunnelRoutes(router, ctx, manager, repository);
+  registerTunnelRoutes(router, ctx, manager, repository, store);
   registerSavedTunnelRoutes(router, ctx, store);
 
+  await moveOwnXServer(ctx);
+  ctx.disposables.add(
+    ctx.settings.onChange("x11Display", () => void moveOwnXServer(ctx)),
+  );
   const x11 = createX11Apps(ctx);
   ctx.disposables.add(() => x11.dispose());
   registerX11Routes(router, ctx, x11);
@@ -52,6 +59,19 @@ export async function activate(ctx: FeatureContext) {
   ctx.ws.route("/c2s/stream", (connection) =>
     relay(connection.socket as WebSocket, connection.userId),
   );
+
+  ctx.settings.onValidate("host", async (values, { hostId }) => {
+    if (!hostId || !("tunnelConnections" in values) || !ctx.currentActor()) {
+      return;
+    }
+    const refusal = await sharedSaveRefusal(
+      ctx,
+      hostId,
+      readTunnelConnections(values.tunnelConnections),
+      (await store.get(hostId))?.connections ?? [],
+    );
+    if (refusal) return { tunnelConnections: refusal };
+  });
 
   // Older clients and linked desktops carry tunnels as a host setting. Take them from there.
   ctx.disposables.add(

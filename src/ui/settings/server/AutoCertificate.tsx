@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import * as React from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -331,7 +332,7 @@ export function AutoCertificate({
           {failure.retryAt && (
             <Muted>
               {say(t, "retry", {
-                time: new Date(failure.retryAt).toLocaleString(),
+                time: formatDateTime(failure.retryAt),
               })}
             </Muted>
           )}

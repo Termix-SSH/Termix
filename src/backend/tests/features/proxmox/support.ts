@@ -19,7 +19,7 @@ export interface FakeGuest {
   config?: Record<string, string>;
 }
 
-export class FakeCluster {
+class FakeCluster {
   name: string | null = "lab";
   nodes = [
     { name: "pve1", ip: "10.1.0.1", local: 1 },

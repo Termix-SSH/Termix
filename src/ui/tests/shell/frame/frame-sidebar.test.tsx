@@ -7,13 +7,16 @@ const m = vi.hoisted(() => ({
   pinned: [] as string[],
   tabs: [] as Tab[],
   openHostEditor: vi.fn(),
+  setWidth: vi.fn(),
+  setOpen: vi.fn(),
 }));
 
 vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/app-api")>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({
     hosts: { tree: null, list: [], loading: false, edit: vi.fn() },
     tabs: { list: m.tabs, activeId: null, connectHost: vi.fn() },
@@ -21,7 +24,9 @@ vi.mock("@/shell/controller/ShellControllerProvider", () => ({
     regions: {
       left: {
         open: true,
-        width: 16,
+        width: 240,
+        setWidth: m.setWidth,
+        setOpen: m.setOpen,
         startResize: vi.fn(),
         resetWidth: vi.fn(),
       },
@@ -34,7 +39,9 @@ vi.mock("@/hosts/use-host-policy", () => ({
   useHostPolicy: () => ({ manualCreate: m.manualCreate }),
 }));
 vi.mock("@/sidebar/HostsPanel", () => ({
-  HostsPanel: () => <div data-testid="hosts" />,
+  HostsPanel: (props: { onCloseSidebar?: () => void }) => (
+    <div data-testid="hosts" onClick={props.onCloseSidebar} />
+  ),
 }));
 vi.mock("@/shell/frame/pages", () => ({
   usePages: () => [],
@@ -52,6 +59,9 @@ vi.mock("@/shell/frame/SidebarFooter", () => ({
 vi.mock("@/shell/frame/find", () => ({ useFindSections: () => [] }));
 vi.mock("@/shell/frame/FindList", () => ({
   FindList: () => null,
+}));
+vi.mock("@/shell/frame/use-find-keys", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useFindKeys: () => ({ onKeyDown: vi.fn() }),
 }));
 
@@ -76,6 +86,19 @@ describe("FrameSidebar", () => {
     expect(m.openHostEditor).toHaveBeenCalledTimes(1);
     expect(onNavigate).toHaveBeenCalled();
     expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("hides itself when the tree asks for it after opening a host", () => {
+    render(<FrameSidebar layout={DEFAULT_LAYOUT} onNavigate={vi.fn()} />);
+    fireEvent.click(screen.getByTestId("hosts"));
+    expect(m.setOpen).toHaveBeenCalledWith(false);
+  });
+
+  it("sizes with the arrow keys", () => {
+    render(<FrameSidebar layout={DEFAULT_LAYOUT} onNavigate={vi.fn()} />);
+    const edge = screen.getByRole("separator", { name: "frame.resizeSidebar" });
+    fireEvent.keyDown(edge, { key: "ArrowRight" });
+    expect(m.setWidth).toHaveBeenCalledWith(250);
   });
 
   it("hides + when hosts cannot be added by hand", () => {

@@ -29,7 +29,7 @@ import {
   type HostActionDef,
 } from "@/sidebar/host-contributions";
 import type { Host, Tab } from "@/types/ui-types";
-import { tabLabel } from "./PaneHeader";
+import { tabLabel } from "@/shell/split/tab-label";
 
 /** Hosts listed before a search narrows them down. */
 const HOST_LIMIT = 60;

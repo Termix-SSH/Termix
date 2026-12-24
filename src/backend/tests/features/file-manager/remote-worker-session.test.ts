@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { PassThrough, Readable, Writable } from "node:stream";
+import { setFlagsFromString } from "node:v8";
 import { Worker } from "node:worker_threads";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -52,6 +53,13 @@ afterEach(async () => {
   for (const fs of opened.splice(0)) fs.close();
   await server.close();
 });
+
+// A process wide heap flag (CI sets one) beats a worker's own limit.
+const heapFlag = /--max-old-space-size=(\d+)/.exec(
+  `${process.env.NODE_OPTIONS} ${process.execArgv.join(" ")}`,
+)?.[1];
+const setHeapFlag = (mb: string | number) =>
+  setFlagsFromString(`--max-old-space-size=${mb}`);
 
 /** A worker that opens, then runs this code on its first call. */
 const scripted =
@@ -175,9 +183,13 @@ describe("a worker that goes wrong", () => {
   it("ends alone when it uses too much memory", async () => {
     const other = await open();
     next.worker = scripted(
-      "const a = []; setInterval(() => { for (let i = 0; i < 1e5; i++) a.push({ i, more: { i } }); }, 1);",
+      // Big chunks: many small objects keep a slow runner collecting for too long
+      "const a = []; for (;;) a.push(new Array(1e5).fill(0));",
     );
-    const fs = await openRemote("smb", {} as never, {});
+    if (heapFlag) setHeapFlag(0);
+    const fs = await openRemote("smb", {} as never, {}).finally(() => {
+      if (heapFlag) setHeapFlag(heapFlag);
+    });
     await expect(fs.list("/")).rejects.toThrow(
       "The file server sent more than Termix can hold, so the connection was closed",
     );

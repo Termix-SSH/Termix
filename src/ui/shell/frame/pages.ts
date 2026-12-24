@@ -75,6 +75,8 @@ const NOT_PAGES = new Set([
   "add-host",
   "host-defaults",
   "homepage",
+  // Opened by a connection that needs it, and from Secret sources.
+  "vault-unlock",
 ]);
 
 /** Order of the first core pages in the page menu. */
@@ -134,9 +136,18 @@ export function usePages(): PageDef[] {
       )
         continue;
       const plugin = !!def.pluginId && !hasFeatureFrontend(def.pluginId);
+      const label = def.titleKey ? t(def.titleKey) : def.id;
+      // A tab its plugin's page of the same name opens is not a second page.
+      if (
+        railItems.some(
+          (item) =>
+            item.pluginId === def.pluginId && t(item.labelKey) === label,
+        )
+      )
+        continue;
       add({
         id: def.id,
-        label: def.titleKey ? t(def.titleKey) : def.id,
+        label,
         icon: plugin ? null : (CORE_ICONS[def.id] ?? null),
         pluginIcon: def.icon,
         group: plugin ? "plugin" : "core",

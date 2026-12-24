@@ -40,6 +40,10 @@ export const commandHistory = adoptLegacyTable(
           name: "idx_command_history_user_host",
           columns: ["userId", "hostId"],
         },
+        {
+          name: "idx_command_history_user_newest",
+          columns: ["userId", "id"],
+        },
       ],
     },
   ),

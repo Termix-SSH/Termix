@@ -40,15 +40,16 @@ npm run build:backend
 
 ## Tests
 
-| What                            | Where it runs                            | How to run it yourself                             |
-| ------------------------------- | ---------------------------------------- | -------------------------------------------------- |
-| Unit and component tests        | Every pull request (PR Check)            | `npm test`                                         |
-| Permission check of every route | Every pull request (PR Check)            | `npm run build:backend`, then `npm run test:authz` |
-| Postgres and MySQL              | Every pull request (PR Check)            | `npm run verify:dialect -- <database url>`         |
-| Plugins built to break out      | Pull requests and pushes that touch them | `scripts/hostile`, needs Docker                    |
-| Speed and size budgets          | Pull requests and pushes                 | `scripts/budgets`                                  |
-| Desktop sandbox and smoke tests | Pull requests, pushes and desktop builds | `.github/workflows/desktop-fence.yml`              |
-| Coverage                        | Weekly and by hand                       | `.github/workflows/coverage.yml`                   |
+| What                            | Where it runs                                  | How to run it yourself                                                |
+| ------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------- |
+| Unit and component tests        | Every pull request (PR Check)                  | `npm test`                                                            |
+| Permission check of every route | Every pull request (PR Check)                  | `npm run build:backend`, then `npm run test:authz`                    |
+| Accessibility of every screen   | Pull requests and dev branches (Accessibility) | `npm run build:backend:core`, then `npm run test:a11y` (needs Docker) |
+| Postgres and MySQL              | Every pull request (PR Check)                  | `npm run verify:dialect -- <database url>`                            |
+| Plugins built to break out      | Pull requests and pushes that touch them       | `scripts/hostile`, needs Docker                                       |
+| Speed and size budgets          | Pull requests and pushes                       | `scripts/budgets`                                                     |
+| Desktop sandbox and smoke tests | Pull requests, pushes and desktop builds       | `.github/workflows/desktop-fence.yml`                                 |
+| Coverage                        | Weekly and by hand                             | `.github/workflows/coverage.yml`                                      |
 
 A failed check shows the test and the reason in its log on the pull request. A release also runs the checks in the
 [release gate](https://github.com/Termix-SSH/Termix-Registry/blob/main/.github/workflows/release-gate.yml).

@@ -5,7 +5,8 @@ export const ALERTS_TOPIC = "alerts";
 
 /**
  * New alerts reach the browser the moment they are stored, over core's one
- * event stream. /plugin-api/alerts/stream stays for the phone app.
+ * event stream. /plugin-api/alerts/stream stays for linked
+ * desktops and the alerts page of phone apps 2.1 and 2.2.
  */
 export function createAlertStream(hub: UserEvents = userEvents) {
   return {

@@ -25,12 +25,12 @@ export function registerMaintenance(
   allowed: () => boolean,
 ): void {
   function useText(hostId: number) {
-    const { t, language } = useTranslation();
+    const { t } = useTranslation();
     const muted = useMutedHost(store, hostId);
     if (!muted) return null;
     const by = t("maintenance.mutedBy", {
       by: muted.by,
-      until: formatWhen(muted.until, language),
+      until: formatWhen(muted.until),
     });
     return muted.reason ? `${by} | ${muted.reason}` : by;
   }

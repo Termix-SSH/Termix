@@ -24,6 +24,7 @@ import {
   readCapabilities,
   readVersion,
 } from "./shared.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export function registerStateRoutes(router: Router): void {
   /**
@@ -91,6 +92,8 @@ export function registerStateRoutes(router: Router): void {
           return;
         }
 
+        const isDryRun =
+          req.query.dryRun === "1" || req.query.dryRun === "true";
         const { planStateChange, setPluginState } =
           await import("../manage.js");
 
@@ -110,7 +113,7 @@ export function registerStateRoutes(router: Router): void {
             });
             return;
           }
-          if (req.query.dryRun === "1" || req.query.dryRun === "true") {
+          if (isDryRun) {
             res.json({
               id: pluginId,
               enabled,
@@ -133,9 +136,16 @@ export function registerStateRoutes(router: Router): void {
           return;
         }
 
-        const isDryRun =
-          req.query.dryRun === "1" || req.query.dryRun === "true";
-        const declared = declaredCapabilities(record.manifestJson);
+        // What it brings along counts too: dependencies start with it, and
+        // the plugins that need it stop with it.
+        const change = await planStateChange(pluginId, enabled);
+        const { loader } = getPluginRuntime();
+        const declared = [
+          ...declaredCapabilities(record.manifestJson),
+          ...[...change.enable, ...change.disable].flatMap(
+            (id) => loader.get(id)?.manifest.capabilities ?? [],
+          ),
+        ];
         const heldReason = enabled
           ? needsHold(declared).length > 0
           : declared.some((capability) =>
@@ -155,11 +165,7 @@ export function registerStateRoutes(router: Router): void {
         }
 
         if (isDryRun) {
-          res.json({
-            id: pluginId,
-            enabled,
-            ...(await planStateChange(pluginId, enabled)),
-          });
+          res.json({ id: pluginId, enabled, ...change });
           return;
         }
 
@@ -234,7 +240,9 @@ export function registerStateRoutes(router: Router): void {
    *       404:
    *         description: No such plugin, or it is not on disk.
    *       409:
-   *         description: Safe mode is on and the plugin is not a layout or theme.
+   *         description: >
+   *           The plugin is off (`PLUGIN_DISABLED`), or safe mode is on and it is
+   *           not a layout or theme.
    *       500:
    *         description: The plugin failed to start again.
    */
@@ -250,6 +258,15 @@ export function registerStateRoutes(router: Router): void {
         const record = await repository.findById(pluginId);
         if (!record) {
           res.status(404).json({ error: "Plugin not found" });
+          return;
+        }
+
+        // Turning one on goes through the state route, with its checks.
+        if (record.state === "disabled") {
+          res.status(409).json({
+            error: "The plugin is off. Turn it on instead",
+            code: "PLUGIN_DISABLED",
+          });
           return;
         }
 
@@ -280,7 +297,7 @@ export function registerStateRoutes(router: Router): void {
 
         res.json({ id: pluginId, state: loader.get(pluginId)?.state });
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
+        const message = getErrorMessage(error);
 
         databaseLogger.error(
           `Failed to retry plugin ${pluginId}`,
@@ -361,19 +378,7 @@ export function registerStateRoutes(router: Router): void {
           return;
         }
 
-        let declared: string[] = [];
-        try {
-          const manifest = JSON.parse(record.manifestJson) as {
-            capabilities?: unknown;
-          };
-          declared = Array.isArray(manifest?.capabilities)
-            ? (manifest.capabilities as string[])
-            : [];
-        } catch {
-          declared = [];
-        }
-
-        if (!declared.includes(capability)) {
+        if (!declaredCapabilities(record.manifestJson).includes(capability)) {
           res.status(400).json({
             error: "This capability is not declared in the plugin's manifest",
           });
@@ -415,7 +420,7 @@ export function registerStateRoutes(router: Router): void {
       } catch (error) {
         databaseLogger.error(
           `Failed to grant ${capability} to plugin ${pluginId}`,
-          error instanceof Error ? error : new Error(String(error)),
+          error,
           { operation: "plugin_grant" },
         );
         res.status(500).json({ error: "Failed to grant the capability" });
@@ -481,7 +486,7 @@ export function registerStateRoutes(router: Router): void {
       } catch (error) {
         databaseLogger.error(
           `Failed to revoke ${capability} from plugin ${pluginId}`,
-          error instanceof Error ? error : new Error(String(error)),
+          error,
           { operation: "plugin_grant_revoke" },
         );
         res.status(500).json({ error: "Failed to revoke the capability" });
@@ -555,7 +560,7 @@ export function registerStateRoutes(router: Router): void {
       } catch (error) {
         databaseLogger.error(
           `Failed to remove data for plugin ${pluginId}`,
-          error instanceof Error ? error : new Error(String(error)),
+          error,
           { operation: "plugin_remove_data" },
         );
         res.status(500).json({ error: "Failed to remove the plugin's data" });

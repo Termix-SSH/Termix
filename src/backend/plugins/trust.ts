@@ -88,6 +88,15 @@ function toPublicKey(base64: string): crypto.KeyObject | null {
   }
 }
 
+function digestMatches(buffer: Buffer, sha256: string): Buffer | null {
+  const digest = crypto.createHash("sha256").update(buffer).digest();
+  const expected = Buffer.from(sha256.trim().toLowerCase(), "hex");
+  return expected.length === digest.length &&
+    crypto.timingSafeEqual(expected, digest)
+    ? digest
+    : null;
+}
+
 /**
  * Checks that `buffer` hashes to `sha256` (hex) and that `signature`
  * (base64 Ed25519 over the raw digest) was made by a pinned key.
@@ -100,14 +109,8 @@ export function verifyPluginArtifact(
   signature: string,
   keys: readonly TrustedPluginKey[] = TRUSTED_PLUGIN_KEYS,
 ): ArtifactVerification {
-  const digest = crypto.createHash("sha256").update(buffer).digest();
-  const expected = Buffer.from(sha256.trim().toLowerCase(), "hex");
-  if (
-    expected.length !== digest.length ||
-    !crypto.timingSafeEqual(expected, digest)
-  ) {
-    return { ok: false, reason: "sha256 does not match the file" };
-  }
+  const digest = digestMatches(buffer, sha256);
+  if (!digest) return { ok: false, reason: "sha256 does not match the file" };
 
   const sig = Buffer.from(signature.trim(), "base64");
   if (sig.length !== 64) {
@@ -145,7 +148,7 @@ export function trustRoots(): Readonly<Record<ChainTier, readonly RootKey[]>> {
  * disk: it passed the date check when it came in, and pre-chain keys still
  * count until LEGACY_TRUST_UNTIL.
  */
-export type TrustMode = "download" | "installed";
+type TrustMode = "download" | "installed";
 
 export interface TrustOptions {
   mode?: TrustMode;
@@ -164,15 +167,6 @@ export function legacyAllowed(
   if (roots[tier].length === 0) return true;
   if ((options.mode ?? "installed") === "download") return false;
   return (options.now ?? Date.now()) < LEGACY_TRUST_UNTIL;
-}
-
-function digestMatches(buffer: Buffer, sha256: string): Buffer | null {
-  const digest = crypto.createHash("sha256").update(buffer).digest();
-  const expected = Buffer.from(sha256.trim().toLowerCase(), "hex");
-  return expected.length === digest.length &&
-    crypto.timingSafeEqual(expected, digest)
-    ? digest
-    : null;
 }
 
 /** Checks a chain envelope over a file for one tier. */

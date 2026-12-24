@@ -1,7 +1,7 @@
 import "@xterm/xterm/css/xterm.css";
 import { useEffect, useRef } from "react";
 import { Terminal } from "@xterm/xterm";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
 import { readRecording } from "@/features/session-recording/live";
 import { pluginWsUrl } from "@/lib/plugin-transport";
 import type { SharedViewerProps } from "@/types/session-sharing/viewer";
@@ -77,6 +77,7 @@ export function SharedTerminal({
     });
     terminalRef.current = terminal;
     keepQuiet(terminal);
+    element.setAttribute("translate", "no");
     terminal.open(element);
     const renderers = loadRendererAddons(terminal, {
       gpuRendering: true,
@@ -193,7 +194,7 @@ export function SharedTerminal({
       className="h-full w-full"
       style={{ backgroundColor: colors.background }}
     >
-      <div ref={box} className="h-full w-full overflow-hidden" />
+      <div ref={box} dir="ltr" className="h-full w-full overflow-hidden" />
     </div>
   );
 }

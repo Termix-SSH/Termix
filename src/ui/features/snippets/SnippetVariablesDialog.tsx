@@ -1,11 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
-import {
-  InlineView,
-  PanePrompt,
-  useSurfaceKind,
-} from "@/components/surface/surface-scope";
+import { InlineView, PanePrompt } from "@/components/surface/surface-scope";
+import { useSurfaceKind } from "@/components/surface/surface-hooks.js";
 import { FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
 import {
@@ -78,7 +75,10 @@ export function SnippetVariablesDialog({
         </FormRow>
       ))}
       <FormRow label={t("variablesPreviewLabel")}>
-        <code className="min-w-0 whitespace-pre-wrap break-all font-mono text-small text-fg-dim">
+        <code
+          translate="no"
+          className="min-w-0 whitespace-pre-wrap break-all font-mono text-small text-fg-dim"
+        >
           {preview}
         </code>
       </FormRow>
@@ -106,7 +106,7 @@ export function SnippetVariablesDialog({
         open
         onOpenChange={(open) => !open && onCancel()}
         title={title}
-        footer={<div className="ml-auto flex gap-2">{actions}</div>}
+        footer={<div className="ms-auto flex gap-2">{actions}</div>}
       >
         <div className="flex flex-col gap-3 p-4">
           <p className="text-small text-fg-dim">

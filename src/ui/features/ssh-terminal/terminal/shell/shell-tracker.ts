@@ -5,6 +5,7 @@ import {
   type CommandMark,
   type MarkEvent,
 } from "./command-marks";
+import { TypedLine } from "./typed-line";
 import {
   readFolderUrl,
   readOsc777,
@@ -26,6 +27,8 @@ interface TrackerOptions {
   /** The first mark: the terminal makes room for them. */
   onFirstMark: () => void;
   onCommandEnd: (command: EndedCommand) => void;
+  /** A command starts, with its text when the screen shows it clearly. */
+  onCommandStart?: (text: string | null) => void;
   /** A program asked for a notification, as clean text. */
   onMessage: (text: string) => void;
   onMark: (event: MarkEvent, mark: CommandMark, element: HTMLElement) => void;
@@ -36,6 +39,7 @@ interface TrackerOptions {
 /** Listens to one terminal for its commands, folder and messages. */
 export class ShellTracker {
   readonly marks: CommandMarks;
+  readonly typed: TypedLine;
   private running: number | null = null;
   private current: ShellFolder | null = null;
   private startFolder: string | null = null;
@@ -57,6 +61,7 @@ export class ShellTracker {
     // xterm draws nothing beside a line without it.
     term.options.allowProposedApi = true;
     this.marks = new CommandMarks(term, options);
+    this.typed = new TypedLine(term);
     const { parser } = term;
     this.undo = [
       parser.registerOscHandler(133, (data) => this.onMark(data)),
@@ -145,12 +150,14 @@ export class ShellTracker {
   /** Whatever comes after the first Enter can be from another machine. */
   noteInput(data: string): void {
     if (data.includes("\r")) this.entered = true;
+    this.typed.noteInput(data);
     this.marks.leaveJump();
   }
 
   dispose(): void {
     for (const item of this.undo) item.dispose();
     this.marks.clear();
+    this.typed.drop();
   }
 
   private isOwn(host: string): boolean {
@@ -180,7 +187,12 @@ export class ShellTracker {
     if (mark.kind === "prompt") {
       this.running = null;
       this.marks.onPrompt();
+      this.typed.onPrompt();
     } else if (mark.kind === "output") {
+      const text = this.typed.take();
+      if (this.running === null && !this.replaying) {
+        this.options.onCommandStart?.(text);
+      }
       this.running ??= this.now();
       this.marks.onOutput(this.running);
       if (!this.marked && this.marks.has()) {

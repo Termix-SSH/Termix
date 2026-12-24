@@ -14,7 +14,14 @@ async function clearServiceWorkers(): Promise<void> {
 
   const registrations = await navigator.serviceWorker.getRegistrations();
   await Promise.all(
-    registrations.map((registration) => registration.unregister()),
+    registrations.map(async (registration) => {
+      // Unregistering would silently end the alerts pushed to this browser.
+      const push = await registration.pushManager
+        ?.getSubscription()
+        .catch(() => null);
+      if (push) await registration.update();
+      else await registration.unregister();
+    }),
   );
 }
 

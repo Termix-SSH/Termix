@@ -10,10 +10,7 @@ export interface HostUsage {
 }
 
 export class HostUsageRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async listByUserId(userId: string): Promise<HostUsage[]> {
     return this.context.drizzle
@@ -54,6 +51,5 @@ export class HostUsageRepository {
         await updateReturning(this.context, hostUsage, values, where);
       }
     }
-    await this.onWrite?.();
   }
 }

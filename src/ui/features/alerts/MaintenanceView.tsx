@@ -8,7 +8,7 @@ import { TableLayout } from "@/components/layouts/layouts";
 import { LoadingState } from "@/components/loading-state";
 import type { RowAction } from "@/components/row-actions";
 import { Table, type TableColumn } from "@/components/table";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getErrorMessage } from "@/lib/error-message";
 import type { AlertsApi, MaintenanceEntry } from "./api";
@@ -17,7 +17,7 @@ import {
   type MaintenanceStore,
 } from "./maintenance-store";
 import { formatWhen } from "./maintenance-targets";
-import { windowText } from "./schedule-fields";
+import { windowText } from "@/features/alerts/schedule-text";
 
 /** The windows that mute alerts: what, when, who and why. */
 export function MaintenanceView({
@@ -61,7 +61,7 @@ export function MaintenanceView({
     row.repeat
       ? windowText(row.repeat, language, t)
       : t("maintenance.untilTime", {
-          until: formatWhen(row.endsAt!, language),
+          until: formatWhen(row.endsAt!),
         });
 
   const remove = async (row: MaintenanceEntry) => {
@@ -94,13 +94,13 @@ export function MaintenanceView({
     {
       id: "when",
       header: t("maintenance.when"),
-      width: isMobile ? 200 : 280,
+      width: isMobile ? 200 : 320,
       sortValue: whenOf,
       cell: (row) => (
         <span className="truncate">
           {row.active && row.until
             ? t("maintenance.activeUntil", {
-                until: formatWhen(row.until, language),
+                until: formatWhen(row.until),
               })
             : whenOf(row)}
         </span>

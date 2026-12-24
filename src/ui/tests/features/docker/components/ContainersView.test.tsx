@@ -10,8 +10,9 @@ vi.mock("@/features/docker/docker-api", () => ({
 }));
 
 import { ContainersView } from "@/features/docker/containers/ContainersView";
+import { DockerVisibleContext } from "@/features/docker/use-docker-polling";
 import type { DockerContainer } from "@/features/docker/types";
-import type { Rollbacks } from "@/features/docker/rollback";
+import type { Rollbacks } from "@/features/docker/use-rollbacks";
 
 const rollbacks: Rollbacks = {
   of: () => undefined,
@@ -49,6 +50,29 @@ function view(onOpen = vi.fn(), onRefresh = vi.fn()) {
 }
 
 describe("ContainersView", () => {
+  it("asks the host for numbers only while its tab is in front", async () => {
+    api.allStats.mockClear();
+    const page = (front: boolean) => (
+      <DockerVisibleContext.Provider value={front}>
+        <ContainersView
+          nav={null}
+          sessionId="s1"
+          containers={containers}
+          loaded
+          onRefresh={vi.fn()}
+          onOpen={vi.fn()}
+          rollbacks={rollbacks}
+        />
+      </DockerVisibleContext.Provider>
+    );
+    const { rerender, unmount } = render(page(false));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(api.allStats).not.toHaveBeenCalled();
+    rerender(page(true));
+    await waitFor(() => expect(api.allStats).toHaveBeenCalledTimes(1));
+    unmount();
+  });
+
   it("shows one row per container and filters by search", () => {
     view();
     expect(screen.getByText("web")).toBeTruthy();

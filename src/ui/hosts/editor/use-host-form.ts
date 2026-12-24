@@ -25,7 +25,7 @@ import { useConflict } from "@/edit-conflict/use-conflict";
 import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
 import type { SSHHostWithStatus } from "@/main-axios";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import type { HostDefaultsContextValue } from "@/lib/host-defaults-context";
 import { useEditorDefaultKeys } from "@/sidebar/host-defaults/catalog";
 import {
@@ -231,7 +231,7 @@ export function useHostForm({
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loads again only for another host or defaults level
   }, [host?.id, defaultsTarget?.level, defaultsTarget?.folderId]);
 
   // The list this host came from can be old, so read it once more.
@@ -293,7 +293,7 @@ export function useHostForm({
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- placement covers the folder and parent
   }, [placement]);
 
   const isAvailable = (fullKey: string) => {

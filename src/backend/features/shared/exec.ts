@@ -3,6 +3,8 @@ import type { ClientChannel } from "ssh2";
 // One remote command run to the end, with its output collected. Built-in
 // features each had their own copy of this loop.
 
+const MAX_STDERR = 1024 * 1024;
+
 export type OpenExec = (
   command: string,
   callback: (err: Error | undefined, stream: ClientChannel) => void,
@@ -70,7 +72,7 @@ export function collectExec(
         stdoutChunks.push(chunk);
       });
       stream.stderr.on("data", (chunk: Buffer) => {
-        stderr += chunk.toString();
+        if (stderr.length < MAX_STDERR) stderr += chunk.toString();
       });
       stream.on("close", (code: number | null) => finish(code || 0));
       stream.on("error", (streamErr: Error) => {

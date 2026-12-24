@@ -40,6 +40,8 @@ export interface SettingEntry {
   admin?: boolean;
   /** Only in the desktop app. */
   desktop?: boolean;
+  /** Only in a browser. */
+  web?: boolean;
   permission?: string;
   /** Set when the label comes from somewhere else, like a feature manifest. */
   labelKey?: string;
@@ -48,10 +50,10 @@ export interface SettingEntry {
 }
 
 /** Who sees a place: everyone, admins, or anyone holding one of these. */
-export type PlaceAudience = "anyone" | "admin" | { anyOf: string[] };
+type PlaceAudience = "anyone" | "admin" | { anyOf: string[] };
 
 /** A built-in feature's manifest settings shown on a place. */
-export interface PlacedFields {
+interface PlacedFields {
   feature: string;
   scope: "user" | "admin";
   /** Field keys that go under Advanced. */
@@ -68,7 +70,6 @@ export interface PlaceDef {
   group: PlaceGroup;
   icon: Icon;
   audience: PlaceAudience;
-  desktopOnly?: boolean;
   docs?: DocsPage;
   entries: SettingEntry[];
   fields?: PlacedFields[];
@@ -76,7 +77,8 @@ export interface PlaceDef {
 
 /**
  * `"name"` is a plain setting, `"name!"` sits under Advanced, `"name@"` is
- * only for admins and `"name^"` only in the desktop app.
+ * only for admins, `"name^"` only in the desktop app and `"name~"` only in a
+ * browser.
  */
 function entries(
   place: string,
@@ -90,12 +92,15 @@ function entries(
     "users.accessReview": "admin.users.view",
     "security.auditLog": "admin.audit.view",
     "security.sessions": "admin.sessions.manage",
+    "device.browserAlerts": "alerts.use",
+    "device.browserAlertsLevel": "alerts.use",
+    "device.browserAlertsHide": "alerts.use",
   };
   return list
     .split(/\s+/)
     .filter(Boolean)
     .map((raw) => {
-      const name = raw.replace(/[!@^]/g, "");
+      const name = raw.replace(/[!@^~]/g, "");
       const [labelKey, hintKey] = (labels[name] ?? "").split("|");
       return {
         id: `${place}.${name}`,
@@ -103,6 +108,7 @@ function entries(
         ...(raw.includes("!") ? { advanced: true } : {}),
         ...(raw.includes("@") ? { admin: true } : {}),
         ...(raw.includes("^") ? { desktop: true } : {}),
+        ...(raw.includes("~") ? { web: true } : {}),
         ...(labelKey ? { labelKey } : {}),
         ...(hintKey ? { hintKey } : {}),
       };
@@ -122,7 +128,7 @@ export const PLACES: PlaceDef[] = [
     docs: "account",
     entries: entries(
       "account",
-      "profile password twoStep passkeys linkedLogins newDevice! sessions! loginHistory! apiKeys yourData deleteAccount",
+      "profile password twoStep passkeys linkedLogins newDevice! sessions! loginHistory! apiKeys clearClipboard! yourData deleteAccount",
       {
         newDevice:
           "features.login-security.settings.user.newDeviceNotice.label|features.login-security.settings.user.newDeviceNotice.description",
@@ -140,7 +146,7 @@ export const PLACES: PlaceDef[] = [
     docs: "appearance",
     entries: entries(
       "look",
-      "theme accent uiFont ownTheme community density fontSize language statusColors serverDefault@ serverThemes@ appName@! tagline@! logo@!",
+      "theme accent uiFont ownTheme community density fontSize language hourFormat! dateOrder! timeZone! statusColors serverDefault@ serverThemes@ appName@! tagline@! logo@!",
       {
         accent: "accent.label|accent.hint",
         uiFont: "uiFont.label|uiFont.hint",
@@ -300,11 +306,16 @@ export const PLACES: PlaceDef[] = [
     group: "you",
     icon: DeviceDesktopIcon,
     audience: "anyone",
-    desktopOnly: true,
     entries: entries(
       "device",
-      "updates connectFrom closeToTray hardwareAcceleration! keepWebLogins! openLinks lock lockAfter lockOnSleep lockBiometrics",
-      { updates: "desktopUpdates.mode" },
+      "keepScreenOn~ browserAlerts~ browserAlertsLevel~ browserAlertsHide~ updates^ connectFrom^ closeToTray^ notifications^ startAtLogin^ hostShortcuts!^ shortcut!^ openLinks!^ hardwareAcceleration!^ keepWebLogins!^ lock^ lockAfter^ lockOnSleep^ lockBiometrics^",
+      {
+        updates: "desktopUpdates.mode",
+        notifications: "deviceSystem.notifications",
+        startAtLogin: "deviceSystem.startAtLogin",
+        hostShortcuts: "deviceSystem.hostShortcuts",
+        shortcut: "deviceSystem.shortcut",
+      },
     ),
   },
   {
@@ -405,7 +416,7 @@ export const PLACES: PlaceDef[] = [
     docs: "auditLog",
     entries: entries(
       "security",
-      "auditLog auditForwarding@ sessions apiKeys@ tls@ forceHttps@ trustHostKeys@ credentialStorage@! adminWait@! allowedAddresses@! scanPublic@!",
+      "apiKeys@ tls@ forceHttps@ trustHostKeys@ credentialStorage@! adminWait@! allowedAddresses@! scanPublic@! newSignInKey@! newEncryptionKey@! sessions auditLog auditForwarding@",
       {
         auditLog: "admin.sectionAuditLog",
         auditForwarding:
@@ -454,19 +465,10 @@ export const PLACES: PlaceDef[] = [
         ],
       },
       {
-        feature: "tunnels",
-        scope: "admin",
-        headingKey: "settings.connections.tunnels",
-        advanced: ["x11Display"],
-      },
-      {
         feature: "remote-desktop",
         scope: "admin",
         headingKey: "settings.connections.remoteDesktop",
         advanced: [
-          "useGuacd",
-          "guacdUrl",
-          "guacdCheck",
           "rustdeskIdServer",
           "rustdeskRelayServer",
           "rustdeskKey",
@@ -633,7 +635,6 @@ export interface Viewer {
 }
 
 export function canSeePlace(place: PlaceDef, viewer: Viewer): boolean {
-  if (place.desktopOnly && !viewer.isDesktop) return false;
   if (place.audience === "anyone") return true;
   if (viewer.isAdmin) return true;
   if (place.audience === "admin") return false;
@@ -645,6 +646,7 @@ export function canSeeEntry(entry: SettingEntry, viewer: Viewer): boolean {
     return false;
   if (entry.admin && !viewer.isAdmin) return false;
   if (entry.desktop && !viewer.isDesktop) return false;
+  if (entry.web && viewer.isDesktop) return false;
   return true;
 }
 

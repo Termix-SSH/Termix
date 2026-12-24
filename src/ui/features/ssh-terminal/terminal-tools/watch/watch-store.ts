@@ -6,6 +6,7 @@ import {
   listSessions,
   subscribeSessions,
 } from "../../session-registry";
+import { linearRegexReady, loadLinearRegex } from "../../lib/linear-regex";
 import {
   createWatchTracker,
   type EndedCommand,
@@ -13,6 +14,7 @@ import {
   type WatchRule,
   type WatchTracker,
 } from "./match";
+import type { HighlightRule } from "../../../../../types/ssh-terminal/terminal-settings";
 
 interface ActiveRule {
   rule: WatchRule;
@@ -98,6 +100,14 @@ export function setWatchAlertSender(sender: WatchAlertSender): void {
   sendAlert = sender;
 }
 
+/** Swaps a regex rule onto RE2 once it has loaded. */
+function adoptLinearRegex(sessionId: string, rule: WatchRule): void {
+  void loadLinearRegex().then(() => {
+    const active = tabs.get(sessionId)?.rules.get(rule.id);
+    if (active?.rule === rule) active.tracker = createWatchTracker(rule);
+  });
+}
+
 /** Turns a saved rule on or off for one terminal. */
 export function setWatchRule(
   sessionId: string,
@@ -127,6 +137,7 @@ export function setWatchRule(
       tabs.set(sessionId, tab);
     }
     tab.rules.set(rule.id, { rule, tracker: createWatchTracker(rule) });
+    if (rule.regex && !linearRegexReady()) adoptLinearRegex(sessionId, rule);
   } else if (tab) {
     tab.rules.delete(rule.id);
     if (tab.rules.size === 0) {
@@ -170,6 +181,28 @@ export function noteCommandEnd(sessionId: string, command: EndedCommand): void {
 export function useWatchCount(sessionId: string | undefined): number {
   useSyncExternalStore(listeners.subscribe, () => version);
   return sessionId ? (tabs.get(sessionId)?.rules.size ?? 0) : 0;
+}
+
+export const subscribeWatch = listeners.subscribe;
+
+/** The text of a terminal's match rules that have a color, while they are on. */
+export function watchHighlights(
+  sessionId: string | undefined,
+): HighlightRule[] {
+  const rules = sessionId ? tabs.get(sessionId)?.rules.values() : undefined;
+  return Array.from(rules ?? []).flatMap(({ rule }) =>
+    rule.kind === "match" && rule.pattern && rule.color
+      ? [
+          {
+            id: rule.id,
+            pattern: rule.pattern,
+            regex: !!rule.regex,
+            matchCase: false,
+            color: rule.color,
+          },
+        ]
+      : [],
+  );
 }
 
 /** Test seam. */

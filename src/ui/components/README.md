@@ -55,6 +55,18 @@ Every screen is one of five, from `layouts/layouts.tsx`:
 
 On top of those only: `SideList`, menus, small dialogs, confirms and toasts. No page titles.
 
+## Keyboard and screen readers
+
+- Every field and icon button has a name. A control in a `FormRow` takes the label of its row, an `IconButton` takes
+  `label`. The lint rule `a11y/control-name` fails on one without a name. A placeholder is not a name.
+- A list, tree, grid or tab row is one Tab stop. Arrow keys, Home and End move inside it (`moveBetweenTabs`).
+- A part that takes every key (terminal, remote screen) sets `data-takes-keys`, so Ctrl+Shift+F6 leaves it.
+- Every drag has a menu item or a key that does the same.
+- Focus shows with a token look from the kit, is never under a bar, and goes back where it was when a float closes.
+- `role="status"` for a result people wait for, `role="alert"` for an error. Never for a percent or a live number.
+- `npm run test:a11y` runs axe-core on every screen, then the main jobs with the keyboard alone. CI runs it too. A
+  finding that is not a fault goes in `scripts/a11y/exceptions.json` with a reason.
+
 ## Cards
 
 - `Card` has one header: icon and title once, actions at the right. Then the body, and an optional footer pinned to

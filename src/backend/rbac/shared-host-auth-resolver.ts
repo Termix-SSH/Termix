@@ -13,7 +13,15 @@ import type {
 } from "../database/repositories/host-resolution-repository.js";
 import { getSshAuthProvider } from "../hosts/connect/auth-provider-registry.js";
 import { ensureCoreSshAuthProviders } from "../hosts/connect/core-providers.js";
-import { findUsableCredential } from "../hosts/usable-credential.js";
+import {
+  findUsableCredential,
+  findUsableCredentials,
+} from "../hosts/usable-credential.js";
+import {
+  closestFolderLogin,
+  type FolderLogin,
+} from "../database/repositories/shared-folder-auth-override-repository.js";
+import type { CredentialIdsByProtocol } from "../database/repositories/shared-host-auth-override-repository.js";
 import {
   SharedHostSecretsManager,
   type SharedSecretData,
@@ -34,6 +42,40 @@ type RecipientSharedHostAuthResolution =
     }
   | { source: "secretless" }
   | { source: "required" };
+
+/** What a recipient has stored for SSH on every host shared with them. */
+export interface SharedSshLogins {
+  overrides: Map<number, CredentialIdsByProtocol>;
+  folders: FolderLogin[];
+  ownerSecrets: Map<number, SharedSecretData>;
+  credentials: Map<number, HostResolutionCredentialRecord>;
+}
+
+/**
+ * Reads it once, for a list of hosts. `credentialIds` are the ones the hosts
+ * themselves point at.
+ */
+export async function loadSharedSshLogins(
+  userId: string,
+  credentialIds: number[],
+): Promise<SharedSshLogins> {
+  const [overrides, folders, ownerSecrets] = await Promise.all([
+    createCurrentSharedHostAuthOverrideRepository().listForUser(userId),
+    createCurrentSharedFolderAuthOverrideRepository().listForUser(
+      userId,
+      "ssh",
+    ),
+    SharedHostSecretsManager.getInstance().listSecretsForUser(userId, "ssh"),
+  ]);
+  const wanted = [...credentialIds, ...folders.map((row) => row.credentialId)];
+  for (const { ssh } of overrides.values()) if (ssh) wanted.push(ssh);
+  return {
+    overrides,
+    folders,
+    ownerSecrets,
+    credentials: await findUsableCredentials(wanted, userId),
+  };
+}
 
 export function requiresPersonalHostAuthentication(
   host: Pick<HostResolutionHostRecord, "credentialId" | "authType">,
@@ -65,26 +107,32 @@ export async function resolveRecipientSharedHostAuthentication(
   hostId: number,
   userId: string,
   protocol: AuthOverrideProtocol,
+  /** Only for SSH: what was read for the whole list this host is in. */
+  stored?: SharedSshLogins,
 ): Promise<RecipientSharedHostAuthResolution> {
   if (!isAuthOverrideProtocol(protocol)) {
     throw new Error(`No plugin declares the ${String(protocol)} protocol`);
   }
 
-  const repository = createCurrentHostResolutionRepository();
+  const usableCredential = async (id: number) =>
+    stored
+      ? (stored.credentials.get(id) ?? null)
+      : findUsableCredential(id, userId);
   let overrideCredentialId: number | null = null;
   try {
-    overrideCredentialId =
-      await createCurrentSharedHostAuthOverrideRepository().findCredentialId(
-        hostId,
-        userId,
-        protocol,
-      );
+    overrideCredentialId = stored
+      ? (stored.overrides.get(hostId)?.[protocol] ?? null)
+      : await createCurrentSharedHostAuthOverrideRepository().findCredentialId(
+          hostId,
+          userId,
+          protocol,
+        );
   } catch {
     // A missing/deleted override behaves like no personal credential.
   }
 
   if (overrideCredentialId) {
-    const credential = await findUsableCredential(overrideCredentialId, userId);
+    const credential = await usableCredential(overrideCredentialId);
     if (credential) {
       return {
         source: "personal-override",
@@ -95,17 +143,15 @@ export async function resolveRecipientSharedHostAuthentication(
   }
 
   try {
-    const folderOverride =
-      await createCurrentSharedFolderAuthOverrideRepository().findClosest(
-        userId,
-        host.folder,
-        protocol,
-      );
+    const folderOverride = stored
+      ? closestFolderLogin(stored.folders, host.folder)
+      : await createCurrentSharedFolderAuthOverrideRepository().findClosest(
+          userId,
+          host.folder,
+          protocol,
+        );
     if (folderOverride) {
-      const credential = await findUsableCredential(
-        folderOverride.credentialId,
-        userId,
-      );
+      const credential = await usableCredential(folderOverride.credentialId);
       if (credential) {
         return {
           source: "personal-override",
@@ -119,6 +165,7 @@ export async function resolveRecipientSharedHostAuthentication(
     // Same as a host override: an unreadable one counts as none.
   }
 
+  const needsLogin = requiresPersonalHostAuthentication(host, protocol);
   if (isOwnerAuthShared(host, protocol)) {
     if (protocol === "ssh" && host.authType === "agent") {
       return {
@@ -130,19 +177,20 @@ export async function resolveRecipientSharedHostAuthentication(
 
     try {
       const secretsManager = SharedHostSecretsManager.getInstance();
-      let secret = await secretsManager.getSecretForUser(
-        hostId,
-        userId,
-        protocol,
-      );
+      let secret = stored
+        ? (stored.ownerSecrets.get(hostId) ?? null)
+        : await secretsManager.getSecretForUser(hostId, userId, protocol);
 
-      if (!secret) {
+      if (!secret && (needsLogin || protocol !== "ssh")) {
         // No snapshot yet -- most often the grant was created while this
         // recipient's data key was unavailable (snapshotForUser silently
         // skips in that case). Mirrors the self-heal in findUsableCredential.
         const hostAccessId = await findActiveHostAccessId(hostId, userId);
         if (hostAccessId !== null) {
-          const ownerId = await repository.findHostOwnerId(hostId);
+          const ownerId =
+            await createCurrentHostResolutionRepository().findHostOwnerId(
+              hostId,
+            );
           if (ownerId) {
             await secretsManager.snapshotForUser(
               hostAccessId,
@@ -172,7 +220,7 @@ export async function resolveRecipientSharedHostAuthentication(
   }
 
   if (protocol === "ssh" && host.credentialId) {
-    const credential = await findUsableCredential(host.credentialId, userId);
+    const credential = await usableCredential(host.credentialId);
     if (credential) {
       return {
         source: "personal-override",
@@ -182,9 +230,7 @@ export async function resolveRecipientSharedHostAuthentication(
     }
   }
 
-  return requiresPersonalHostAuthentication(host, protocol)
-    ? { source: "required" }
-    : { source: "secretless" };
+  return { source: needsLogin ? "required" : "secretless" };
 }
 
 /** The grant id for this user's access to the host, direct or via a role. */

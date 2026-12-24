@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
 /**
  * Runs a plugin's small hooks (rail badge and status, host dots and values,
  * data slot values, companion defaults) inside the background frame and
@@ -7,9 +6,9 @@
  */
 
 import { sameValue } from "@/lib/values";
-import { createListeners } from "@/lib/listeners";
 import { memo, useEffect, useMemo, useSyncExternalStore } from "react";
 import { useFrameState } from "./frame-store";
+import { getHooks, subscribeHooks } from "@/plugin-frame/hook-registry";
 
 export interface HookSpec {
   key: string;
@@ -23,30 +22,8 @@ export interface HookSpec {
   perRow?: boolean;
 }
 
-const specs = new Map<string, HookSpec>();
-const listeners = createListeners();
-let snapshot: HookSpec[] = [];
-
-function emit() {
-  snapshot = [...specs.values()];
-  listeners.emit();
-}
-
-export function addHook(spec: HookSpec): void {
-  specs.set(spec.key, spec);
-  emit();
-}
-
-export function removeHook(key: string): void {
-  if (specs.delete(key)) emit();
-}
-
 function useSpecs(): HookSpec[] {
-  return useSyncExternalStore(
-    listeners.subscribe,
-    () => snapshot,
-    () => snapshot,
-  );
+  return useSyncExternalStore(subscribeHooks, getHooks, getHooks);
 }
 
 type Send = (key: string, value: unknown) => void;

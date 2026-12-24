@@ -1,3 +1,4 @@
+import { mirrored } from "@/i18n/direction";
 import { readButtonLayout, type ButtonLayout } from "@/lib/button-layout";
 
 type PanelSide = "right" | "left" | "bottom";
@@ -10,13 +11,12 @@ interface PanelSettings {
 }
 
 /** Same as readPanelSettings, from this plugin's own host values. */
-export function readPanelValues(
-  values: Record<string, unknown>,
-): PanelSettings {
+function readPanelValues(values: Record<string, unknown>): PanelSettings {
   const side = values.terminalPanelSide;
   return {
     enabled: values.enableTerminalPanels !== false,
-    side: side === "left" || side === "bottom" ? side : "right",
+    // The setting names a side of the screen.
+    side: mirrored(side === "left" || side === "bottom" ? side : "right"),
     buttons: readButtonLayout(values.terminalPanelButtons),
   };
 }

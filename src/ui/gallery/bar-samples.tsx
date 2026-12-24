@@ -127,7 +127,7 @@ function StackedToolsSample() {
           More tools
         </Button>
       </Pane>
-      <Pane edge="left" className="flex-1" />
+      <Pane edge="start" className="flex-1" />
     </div>
   );
 }
@@ -181,7 +181,7 @@ function BarMenusSample({ open }: { open: GalleryOpen }) {
         </Popover>
         <Popover>
           <PopoverTrigger asChild>
-            <BarButton className="ml-auto">2 connected hosts</BarButton>
+            <BarButton className="ms-auto">2 connected hosts</BarButton>
           </PopoverTrigger>
           <BarMenu label="Connected hosts" align="end">
             <BarMenuItem

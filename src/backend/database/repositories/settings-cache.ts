@@ -2,7 +2,7 @@
  * Synchronous read-through cache for the settings table.
  *
  * 27 call sites read settings synchronously, during startup, inside request
- * handlers, and from the guacd server bootstrap. On SQLite that works because
+ * handlers, and during bootstrap. On SQLite that works because
  * better-sqlite3 is synchronous; on Postgres or MySQL there is no synchronous
  * query at all, and making all 27 async would push `await` through code paths
  * that have no business being asynchronous.

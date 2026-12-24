@@ -1,5 +1,4 @@
 import type { UndoAction } from "./file-manager-types";
-/* eslint-disable react-hooks/exhaustive-deps */
 import { copyToClipboard } from "@/lib/clipboard";
 import React, { useEffect } from "react";
 import { toast } from "sonner";
@@ -71,7 +70,7 @@ export function useFilesClipboard(
     };
     window.addEventListener("file-manager:clipboard", handler);
     return () => window.removeEventListener("file-manager:clipboard", handler);
-  }, []);
+  }, [setClipboard]);
 
   function handleContextMenu(event: React.MouseEvent, file?: FileItem) {
     event.preventDefault();

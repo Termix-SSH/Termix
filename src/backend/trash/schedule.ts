@@ -6,7 +6,7 @@ import { expireTrash } from "./trash.js";
 
 const EVERY_MS = 60 * 60_000;
 
-export async function runTrashExpiry(now = Date.now()): Promise<number> {
+async function runTrashExpiry(now = Date.now()): Promise<number> {
   const expired = await expireTrash(now);
   const byUser = new Map<string, number>();
   for (const item of expired) {

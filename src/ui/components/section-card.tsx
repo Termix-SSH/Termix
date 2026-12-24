@@ -9,14 +9,9 @@ import { Card } from "@/components/card";
 import type { DocsPage } from "@/lib/docs";
 import { cn } from "@/lib/utils";
 import type React from "react";
+import { CardIconContext } from "@/components/card-icon-context";
 
 const InCardContext = createContext(false);
-
-/**
- * The icon a titled section card shows when it names none, so every card on
- * a page has one. Settings pages and host editor groups set their own.
- */
-export const CardIconContext = createContext<React.ReactNode>(null);
 
 /**
  * The one form section: a rounded box in the frame color with a header
@@ -29,11 +24,9 @@ export function SectionCard({
   action,
   actions,
   help,
-  footer,
   children,
   className,
   bodyClassName,
-  rowId,
 }: {
   title: React.ReactNode;
   icon?: React.ReactNode;
@@ -43,20 +36,15 @@ export function SectionCard({
   actions?: React.ReactNode;
   /** A docs page, shown as the help button in the header. */
   help?: { core?: DocsPage; href?: string | null; page?: string };
-  /** A row under the body, like Save for this section alone. */
-  footer?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
   bodyClassName?: string;
-  /** Lets settings search jump to this card. */
-  rowId?: string;
 }) {
   const fallbackIcon = useContext(CardIconContext);
   return (
     <Card
       as="section"
       data-slot="section-card"
-      data-setting-row={rowId}
       title={title}
       titleAs="h2"
       icon={icon ?? (title ? fallbackIcon : null) ?? undefined}
@@ -69,7 +57,6 @@ export function SectionCard({
           </>
         ) : undefined
       }
-      footer={footer}
       scroll={false}
       bodyClassName={cn("gap-3", bodyClassName)}
       className={className}
@@ -222,20 +209,18 @@ export function SettingRow({
 }
 
 export function FakeSwitch({
-  defaultChecked = false,
   disabled = false,
   checked,
   onChange,
   "aria-label": ariaLabel,
 }: {
-  defaultChecked?: boolean;
   disabled?: boolean;
   checked?: boolean;
   onChange?: (v: boolean) => void;
   "aria-label"?: string;
 }) {
   const rowLabel = useRowLabel({ "aria-label": ariaLabel });
-  const [internalOn, setInternalOn] = useState(defaultChecked);
+  const [internalOn, setInternalOn] = useState(false);
   const on = checked !== undefined ? checked : internalOn;
   return (
     <button
@@ -255,7 +240,7 @@ export function FakeSwitch({
     >
       <span
         data-state={on ? "checked" : "unchecked"}
-        className="pointer-events-none block aspect-square h-full scale-75 rounded-pill bg-fg-dim data-[state=checked]:ml-auto data-[state=checked]:bg-accent-fg"
+        className="pointer-events-none block aspect-square h-full scale-75 rounded-pill bg-fg-dim data-[state=checked]:ms-auto data-[state=checked]:bg-accent-fg"
       />
     </button>
   );

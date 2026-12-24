@@ -75,9 +75,15 @@ export function PlayerControls({
       : [PlayIcon, t("player.play")];
 
   return (
-    <Pane edge="top" className="flex shrink-0 flex-col gap-1 px-3 py-1">
+    <Pane
+      // Media controls read left to right in every language.
+      dir="ltr"
+      edge="top"
+      className="flex shrink-0 flex-col gap-1 px-3 py-1"
+    >
       <Slider
         aria-label={t("player.position")}
+        dir="ltr"
         disabled={!player}
         min={0}
         max={Math.max(duration, 1)}

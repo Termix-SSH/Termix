@@ -19,11 +19,8 @@ export function setRemoteDesktopApp(next: Pick<TermixApp, "apiFor"> | null) {
  * status come from the same place as the connection.
  *
  * Outside Electron there is only one backend. Inside it, a host left on
- * Default still resolves to the connected server -- asking the embedded
- * backend would report the guacd *it* can reach rather than the one serving
- * the session. A host explicitly set to "This Device" is
- * served by the embedded backend against the user's own guacd, so its calls
- * have to go there instead.
+ * Default follows the desktop-wide setting, and one set to "This Device" is
+ * served by the embedded backend, so its calls have to go there.
  *
  * Callers pass the origin explicitly rather than defaulting it: a default
  * silently sent a missed call site to the remote server, which fails with a
@@ -138,7 +135,7 @@ interface GuacamoleTokenResponse {
   token: string;
   guacamoleConnectionId?: string | null;
   termixConnectId?: string;
-  /** Set when guacd records it. */
+  /** Only linked servers from before 27.1 set it here. */
   recorded?: boolean;
   /** Not up yet: ask again. There is no token. */
   waking?: boolean;
@@ -252,26 +249,20 @@ export async function getGuacamoleTokenFromHost(
   }
 }
 
-export interface RemoteDesktopStatus {
+interface RemoteDesktopStatus {
   enabled: boolean;
-  /** Missing on servers from before the built-in engine, which all use guacd. */
-  engine?: "builtin" | "guacd";
-  /** host and port are where the server dials guacd, after env overrides. */
-  guacd: { status: string; host?: string; port?: number };
 }
 
-/** `probe: false` skips dialing guacd, for a caller that only needs `enabled`. */
-export async function getGuacdStatus(
+/** Whether Remote Desktop is on, and the caller may open this host with it. */
+export async function getRemoteDesktopStatus(
   origin: ConnectionOrigin,
   options: {
-    probe?: boolean;
     hostId?: number;
     protocol?: Protocol;
     syncId?: string | null;
   } = {},
 ): Promise<RemoteDesktopStatus> {
   const params = new URLSearchParams();
-  if (options.probe === false) params.set("probe", "0");
   if (options.hostId) {
     const useRemote = isElectron() && origin === "remote";
     const remoteHostId = useRemote
@@ -343,18 +334,4 @@ export async function openNativeRdp(request: {
     if (refused) return { success: false, error: refused };
     throw failure;
   }
-}
-
-let localEngine: Promise<boolean> | null = null;
-
-/**
- * Whether a host left on Default should run on the linked server. With the
- * built-in engine this device can run the session itself, like SSH; with
- * guacd it can't unless the user runs one, so the server does it.
- */
-export function remoteByDefault(): Promise<boolean> {
-  localEngine ??= getGuacdStatus("local", { probe: false })
-    .then((status) => status.engine !== "builtin")
-    .catch(() => true);
-  return localEngine;
 }

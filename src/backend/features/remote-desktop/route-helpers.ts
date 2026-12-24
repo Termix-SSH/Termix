@@ -1,12 +1,10 @@
 import type { Response } from "express";
 import { type GuacamoleTokenService } from "./token-service.js";
-import type { GuacdOptions } from "./guacd-config.js";
 import type { RemoteSessions } from "./sessions.js";
 
 import { type RemoteProtocol } from "./host-settings.js";
 import { type FeatureLogger } from "../shared/logger.js";
-import { type BuiltinEngine, type EngineMode } from "./engine/index.js";
-import { readGuacdHost } from "./guacd-host.js";
+import { type BuiltinEngine } from "./engine/index.js";
 import type { FeatureContext } from "../types.js";
 
 export interface RouteDeps {
@@ -14,25 +12,13 @@ export interface RouteDeps {
   log: FeatureLogger;
   tokens: GuacamoleTokenService;
   sessions: RemoteSessions;
-  guacd: () => GuacdOptions;
   enabled: () => Promise<boolean>;
-  /** Where Termix reads what an external guacd records. */
-  recordingsDir: string;
-  engineMode: () => EngineMode;
-  /** Starts and stops recording a running built-in engine session. */
+  /** Starts and stops recording a running session. */
   recordingControl?: Pick<BuiltinEngine, "recordingState" | "setRecording">;
 }
 
-/** Whether a host's sessions run on guacd rather than the built-in engine. */
-export function hostUsesGuacd(
-  mode: EngineMode,
-  overrides: { guacdHost?: string; guacdPort?: number },
-): boolean {
-  return mode === "guacd" || !!overrides.guacdHost || !!overrides.guacdPort;
-}
-
 /**
- * The 403 body for a connect policy refusal (Termix 26.11.1+), so the client
+ * The 403 body for a connect policy refusal, so the client
  * can offer the access request tab. Null for any other error.
  */
 function accessRefusal(error: unknown): Record<string, unknown> | null {
@@ -67,17 +53,4 @@ export async function resolveTarget(
     res.status(403).json(refusal);
     return null;
   }
-}
-
-/** A host's admin-set guacd address, as token settings. */
-export async function guacdOverridesFor(
-  ctx: FeatureContext,
-  hostId: number,
-  guacamoleConfig: Record<string, unknown>,
-): Promise<{ guacdHost?: string; guacdPort?: number }> {
-  const address = await readGuacdHost(ctx, hostId, guacamoleConfig);
-  return {
-    ...(address?.hostname ? { guacdHost: address.hostname } : {}),
-    ...(address?.port ? { guacdPort: address.port } : {}),
-  };
 }

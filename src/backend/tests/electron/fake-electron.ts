@@ -93,13 +93,13 @@ export class FakeTray extends EventEmitter {
   }
 }
 
-export interface FakeImage {
+interface FakeImage {
   path: string;
   isEmpty: () => boolean;
   setTemplateImage: ReturnType<typeof vi.fn>;
 }
 
-export class FakeBackend extends EventEmitter {
+class FakeBackend extends EventEmitter {
   pid = 123;
   stdout = new EventEmitter();
   stderr = new EventEmitter();
@@ -210,6 +210,10 @@ export function fakeElectron(options: { userData?: string } = {}) {
       decryptString: vi.fn((sealed: Buffer) =>
         [...sealed.toString()].reverse().join(""),
       ),
+    },
+    globalShortcut: {
+      register: vi.fn((_keys: string, _press: () => void) => true),
+      unregister: vi.fn(),
     },
     powerMonitor: new EventEmitter(),
     systemPreferences: {

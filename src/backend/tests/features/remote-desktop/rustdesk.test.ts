@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { usesBuiltinEngine } from "../../../features/remote-desktop/display-gateway.js";
 import {
   isRemoteProtocol,
   normalizeImportedHost,
@@ -94,15 +93,10 @@ describe("RustDesk hosts", () => {
     });
   });
 
-  it("always runs in the built-in engine", () => {
-    const token = { connection: { type: "rustdesk" as const, settings: {} } };
-    expect(usesBuiltinEngine(token, "guacd", () => false)).toBe(true);
-  });
-
   it("round trips a token", () => {
     const tokens = new GuacamoleTokenService();
     const raw = tokens.createRustdeskToken({ "rustdesk-id": "1" });
-    expect(tokens.decryptToken(raw)?.connection).toMatchObject({
+    expect(tokens.verifyToken(raw)?.connection).toMatchObject({
       type: "rustdesk",
       settings: { "rustdesk-id": "1" },
     });

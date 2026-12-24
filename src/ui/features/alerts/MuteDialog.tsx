@@ -1,3 +1,4 @@
+import { timeZone } from "@/lib/format";
 import { useId, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useHosts, usePluginApi, useTranslation } from "@/app-api";
@@ -10,7 +11,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/dialog";
-import { ErrorLine, FormRow, FormStackContext } from "@/components/form-row";
+import { ErrorLine, FormRow } from "@/components/form-row";
+import { FormStackContext } from "@/components/form-stack-context.js";
 import { Input } from "@/components/input";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { getErrorMessage } from "@/lib/error-message";
@@ -22,7 +24,7 @@ import {
   type MaintenanceStore,
   type MuteTarget,
 } from "./maintenance-store";
-import { browserZone, WindowFields } from "./schedule-fields";
+import { WindowFields } from "./schedule-fields";
 
 type When = "1h" | "4h" | "until" | "repeat";
 
@@ -36,7 +38,7 @@ export function MuteDialog({
   store: MaintenanceStore;
   target: MuteTarget;
 }) {
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
   const client = usePluginApi();
   const api = useMemo(() => createAlertsApi(client), [client]);
   const { hosts } = useHosts();
@@ -69,7 +71,7 @@ export function MuteDialog({
     days: [0],
     from: "02:00",
     to: "04:00",
-    zone: browserZone(),
+    zone: timeZone(),
   }));
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -142,7 +144,7 @@ export function MuteDialog({
             <span className="min-w-0 flex-1">
               {t("maintenance.mutedBy", {
                 by: current.by,
-                until: formatWhen(current.until, language),
+                until: formatWhen(current.until),
               })}
               {current.reason ? ` | ${current.reason}` : ""}
             </span>

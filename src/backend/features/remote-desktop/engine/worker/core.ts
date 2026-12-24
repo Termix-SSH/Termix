@@ -284,7 +284,7 @@ export class EngineCore implements RemoteHost {
       case "mouse": {
         const [x, y, mask] = args.map(Number);
         client?.mouse(x, y, mask);
-        // Other users see the pointer move, as with guacd.
+        // Other users see the pointer move, as with Guacamole.
         this.out.except(user, "mouse", x, y, mask, Date.now());
         break;
       }
@@ -641,7 +641,7 @@ export class EngineCore implements RemoteHost {
     return encode("filesystem", FILESYSTEM_OBJECT, name);
   }
 
-  // Like guacd, only the body goes out first. Blobs follow the client's acks,
+  // Like Guacamole, only the body goes out first. Blobs follow the client's acks,
   // since the browser attaches its reader after it sees the body.
   private get(user: string, name: string): void {
     const drive = this.drive;

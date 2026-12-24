@@ -8,7 +8,6 @@ const mocks = vi.hoisted(() => ({
       run: (...values: unknown[]) => unknown;
     };
   } | null,
-  saveDatabase: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock("../../database/db/index.js", async () => {
@@ -20,7 +19,6 @@ vi.mock("../../database/db/index.js", async () => {
   return {
     db,
     getDb: () => db,
-    DatabaseSaveTrigger: { forceSave: mocks.saveDatabase },
   };
 });
 
@@ -116,7 +114,6 @@ describe("AuthManager.revokeSessionsByExternalSession", () => {
 
   beforeEach(() => {
     mocks.sqlite!.exec("DELETE FROM sessions");
-    mocks.saveDatabase.mockReset().mockResolvedValue(undefined);
   });
 
   it("revokes only the matching provider session when sid is present", async () => {
@@ -217,8 +214,6 @@ describe("AuthManager.revokeSessionsByExternalSession", () => {
         sid: "missing",
       }),
     ).resolves.toBe(0);
-
-    expect(mocks.saveDatabase).not.toHaveBeenCalled();
   });
 
   it("propagates persistence failures so the provider can retry", async () => {
@@ -229,7 +224,9 @@ describe("AuthManager.revokeSessionsByExternalSession", () => {
       sid: "session-1",
       providerId: 7,
     });
-    mocks.saveDatabase.mockRejectedValueOnce(new Error("disk full"));
+    mocks.sqlite!.exec(
+      "CREATE TRIGGER full BEFORE DELETE ON sessions BEGIN SELECT RAISE(ABORT, 'disk full'); END",
+    );
 
     await expect(
       authManager.revokeSessionsByExternalSession({

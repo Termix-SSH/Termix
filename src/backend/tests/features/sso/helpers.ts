@@ -18,7 +18,7 @@ vi.mock("../../../http/request-origin.js", async (actual) => ({
   getRequestBaseUrlWithForceHTTPS: () => "https://termix.test",
 }));
 
-export const manifest = manifestJson as unknown as PluginManifest;
+const manifest = manifestJson as unknown as PluginManifest;
 
 /** Core's 2.8 sso_providers, as db/index.ts created it. */
 export const LEGACY_DDL = `
@@ -49,7 +49,7 @@ export interface TestServer {
     // Route bodies vary per test; asserting on them is the point.
   ) => Promise<{
     status: number;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
     body: any;
     location: string | null;
     setCookie: string[];

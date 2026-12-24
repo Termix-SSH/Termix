@@ -8,11 +8,11 @@
  * How a page is reached: tunnel is over SSH, termix is over SSH or from the
  * Termix server (termixRoute), direct is from the browser itself.
  */
-export type WebEndpointAccess = "direct" | "tunnel" | "termix";
+type WebEndpointAccess = "direct" | "tunnel" | "termix";
 /** Kept from 26.12. Every page opens in a tab now. */
 type WebEndpointRender = "external" | "embedded";
 /** Auto uses SSH when the host has it. */
-export type WebEndpointTermixRoute = "auto" | "tunnel" | "direct";
+type WebEndpointTermixRoute = "auto" | "tunnel" | "direct";
 
 /** One web page of a host. */
 export interface WebEndpoint {

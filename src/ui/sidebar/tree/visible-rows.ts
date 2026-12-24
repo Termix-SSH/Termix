@@ -31,7 +31,7 @@ function hostHasMatch(host: Host, query: string): boolean {
   return (host.childHosts ?? []).some((child) => hostHasMatch(child, query));
 }
 
-export function folderHasMatch(folder: HostFolder, query: string): boolean {
+function folderHasMatch(folder: HostFolder, query: string): boolean {
   for (const child of folder.children) {
     if (isFolder(child)) {
       if (folderHasMatch(child, query)) return true;
@@ -54,6 +54,16 @@ type VirtualRow = {
   depth: number;
   parentPath: string;
 };
+
+/**
+ * A row's own key. Group views can list one host in several folders, so the
+ * folder is part of it: shared keys stacked those rows on top of each other.
+ */
+export function slotKey(row: VirtualRow): string {
+  return isFolder(row.item)
+    ? `folder:${row.item.path ?? row.item.name}`
+    : `${row.parentPath}>host:${row.item.id}`;
+}
 
 function collectVisibleHostRows(
   host: Host,

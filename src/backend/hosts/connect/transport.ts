@@ -6,7 +6,7 @@
 
 import type { Client } from "ssh2";
 import { getErrorMessage } from "../../utils/error-message.js";
-import { logger } from "../../logging/logger.js";
+import { systemLogger } from "../../logging/logger.js";
 import {
   createSocks5Connection,
   type SOCKS5Config,
@@ -120,7 +120,7 @@ export async function openSshTransport(
     try {
       await performPortKnocking(host.ip, host.portKnockSequence);
     } catch {
-      logger.warn("Port knocking failed, attempting connection anyway", {
+      systemLogger.warn("Port knocking failed, attempting connection anyway", {
         operation: "port_knock",
         hostId: host.id,
       });

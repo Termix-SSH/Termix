@@ -67,6 +67,12 @@ vi.mock("@/features/file-manager/lib/pane-copy-api", () => ({
   },
 }));
 
+vi.mock("@/features/file-manager/sync/FolderSync", () => ({
+  default: (props: { localPath: string; remotePath: string }) => (
+    <p>{`${props.localPath} > ${props.remotePath}`}</p>
+  ),
+}));
+
 vi.mock("@/features/file-manager/api/transfer-api", () => ({
   addTransferRecent: api.addTransferRecent,
 }));
@@ -90,8 +96,7 @@ vi.mock("@/features/file-manager/FilesScreen.tsx", () => ({
         downloadToLocal: vi.fn(),
         ...state.panes[id],
       });
-      // Like the real view, report again only when the link's target changes.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- reports again only for a new link target, like the real view
     }, [id, props.link?.onState]);
     return <div data-testid={`files-${id}`} />;
   },
@@ -105,8 +110,7 @@ vi.mock("@/features/file-manager/LocalFilePane.tsx", () => ({
     useEffect(() => {
       props.onPathChange?.("/local/dir");
       props.onSelectionChange?.(["/local/dir/up.txt"]);
-      // Once on mount, like the real pane's first listing.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- once on mount, like the real pane
     }, []);
     return <div data-testid="local-pane" />;
   },
@@ -369,6 +373,37 @@ describe("SftpTransferTab", () => {
       ["/home/h1/a.bin"],
       "/local/dir",
     );
+  });
+
+  it("offers folder sync next to an SSH host only", async () => {
+    state.electron = true;
+    saveSides("local", "host:2");
+    const { unmount } = render(<SftpTransferTab />);
+    const open = await screen.findByRole("button", {
+      name: "sftpTransfer.sync.open",
+    });
+    fireEvent.click(open);
+    expect(await screen.findByText("/local/dir > /home/h2")).toBeTruthy();
+    unmount();
+
+    saveSides("host:1", "host:2");
+    render(<SftpTransferTab />);
+    await screen.findByTestId("files-2");
+    expect(
+      screen.queryByRole("button", { name: "sftpTransfer.sync.open" }),
+    ).toBeNull();
+  });
+
+  it("waits with folder sync until the host's folder is known", async () => {
+    state.electron = true;
+    state.panes[2] = { path: "." };
+    saveSides("local", "host:2");
+    render(<SftpTransferTab />);
+    await screen.findByTestId("files-2");
+    await screen.findByTestId("local-pane");
+    expect(
+      screen.queryByRole("button", { name: "sftpTransfer.sync.open" }),
+    ).toBeNull();
   });
 
   it("shows one side at a time on a phone", async () => {

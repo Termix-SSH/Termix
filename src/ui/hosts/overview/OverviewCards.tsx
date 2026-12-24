@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { updateText } from "../update-text";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -275,11 +276,7 @@ export function ActivityCard({ events }: { events: OverviewEvent[] | null }) {
       <Facts
         facts={(events ?? []).map((event, index) => ({
           key: String(index),
-          label: (
-            <time dateTime={event.at}>
-              {new Date(event.at).toLocaleString()}
-            </time>
-          ),
+          label: <time dateTime={event.at}>{formatDateTime(event.at)}</time>,
           value: event.title,
         }))}
       />

@@ -2,6 +2,8 @@ import type { RemoteProtocol } from "./host-settings.js";
 
 /** Settings hosts still carry that no protocol uses. */
 const NEVER_USED = [
+  "guacd-hostname",
+  "guacd-port",
   "enable-audio-input",
   "disable-bitmap-caching",
   "disable-offscreen-caching",

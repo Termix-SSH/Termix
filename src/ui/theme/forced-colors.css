@@ -1,0 +1,169 @@
+/*
+ * Windows high contrast (forced colors). The system takes every background and
+ * shadow away, so whatever only color said gets a system color or a shape.
+ * Unlayered, so it wins over the utilities.
+ */
+@media (forced-colors: active) {
+  :focus-visible,
+  [data-slot="split-handle"]:focus-visible,
+  [data-highlighted] {
+    outline: 2px solid Highlight !important;
+    outline-offset: -2px !important;
+  }
+
+  [data-selected],
+  [aria-selected="true"],
+  [aria-pressed="true"],
+  [aria-current="page"],
+  [aria-current="true"],
+  [data-slot="tabs-trigger"][data-state="active"],
+  [data-slot="bar-tab"][data-active],
+  [data-slot="tool-tab"][data-active],
+  [data-slot="button-group"] [aria-checked="true"] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+  :is(
+      [data-selected],
+      [aria-selected="true"],
+      [aria-pressed="true"],
+      [aria-current="page"],
+      [aria-current="true"],
+      [data-slot="tabs-trigger"][data-state="active"],
+      [data-slot="bar-tab"][data-active],
+      [data-slot="tool-tab"][data-active],
+      [data-slot="button-group"] [aria-checked="true"]
+    )
+    * {
+    color: HighlightText;
+  }
+
+  :is([data-selected], [aria-selected="true"]) [data-slot="badge"] {
+    background: Highlight;
+    border-color: HighlightText;
+  }
+
+  [role="radio"][aria-checked="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  [data-slot="switch"] {
+    forced-color-adjust: none;
+    background: Canvas;
+    border: 1px solid CanvasText;
+  }
+  [data-slot="switch-thumb"] {
+    background: CanvasText;
+  }
+  [data-slot="switch"][data-state="checked"] {
+    background: Highlight;
+    border-color: Highlight;
+  }
+  [data-slot="switch"][data-state="checked"] [data-slot="switch-thumb"] {
+    background: HighlightText;
+  }
+  [data-slot="switch"]:disabled {
+    border-color: GrayText;
+  }
+
+  [data-slot="checkbox"] {
+    border: 1px solid CanvasText;
+  }
+  [data-slot="checkbox"]:is(
+    [data-state="checked"],
+    [data-state="indeterminate"]
+  ) {
+    forced-color-adjust: none;
+    background: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+  }
+  [data-slot="checkbox"]:disabled {
+    border-color: GrayText;
+  }
+
+  [data-slot="badge"] {
+    border: 1px solid CanvasText;
+  }
+
+  /* Meters and progress bars: an outlined track with a solid fill. */
+  [data-slot="meter"],
+  [data-slot="progress-bar"] {
+    forced-color-adjust: none;
+    height: 8px;
+    background: Canvas;
+    border: 1px solid CanvasText;
+  }
+  [data-slot="meter"] > div,
+  [data-slot="progress-bar"] > div {
+    background: CanvasText;
+  }
+
+  [data-slot="slider-track"] {
+    border: 1px solid CanvasText;
+  }
+  [data-slot="slider-range"],
+  [data-slot="slider-thumb"] {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  /* Status dots tell their state by shape as well. */
+  .size-2.rounded-pill {
+    forced-color-adjust: none;
+    background: CanvasText !important;
+  }
+  /* Warning: a triangle. */
+  .size-2.bg-warn {
+    border-radius: 0;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+  /* Error: a square. */
+  .size-2.bg-error {
+    border-radius: 0;
+  }
+  /* Information: a diamond. */
+  .size-2.bg-accent {
+    border-radius: 0;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  }
+  /* Idle or stopped: a ring. */
+  .size-2:is(.bg-hover, .bg-fg-dim) {
+    background: Canvas !important;
+    border: 1px solid CanvasText;
+  }
+  :is([data-selected], [aria-selected="true"]) .size-2.rounded-pill {
+    background: HighlightText !important;
+  }
+
+  [data-slot="split-handle"]:is(:hover, :focus-visible, [data-dragging])
+    > span {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  /* Charts name each line at its end, so one strong color is enough. */
+  svg[data-slot="chart"] text {
+    fill: CanvasText;
+  }
+  svg[data-slot="chart"] line {
+    stroke: GrayText;
+  }
+  svg[data-slot="chart"] path[fill="none"] {
+    stroke: CanvasText;
+  }
+  .stroke-hover {
+    stroke: GrayText;
+  }
+  .fill-hover {
+    fill: none;
+  }
+
+  /* Colors that are the content itself. */
+  [data-color],
+  .xterm {
+    forced-color-adjust: none;
+  }
+}

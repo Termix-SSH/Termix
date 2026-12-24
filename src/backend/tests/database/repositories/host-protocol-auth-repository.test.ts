@@ -27,7 +27,6 @@ function login(overrides: Partial<HostProtocolLogin> = {}): HostProtocolLogin {
 
 describe("HostProtocolAuthRepository", () => {
   let adapter: TestSqliteDatabase | null = null;
-  let writes = 0;
 
   afterEach(async () => {
     await adapter?.close();
@@ -48,10 +47,7 @@ describe("HostProtocolAuthRepository", () => {
         (43, 'owner-1', 'stage', '10.0.0.43', 22, 'root', 'password'),
         (44, 'owner-2', 'other', '10.0.0.44', 22, 'root', 'password');
     `);
-    writes = 0;
-    return new HostProtocolAuthRepository(context, () => {
-      writes++;
-    });
+    return new HostProtocolAuthRepository(context);
   }
 
   it("round-trips a login with its secrets encrypted at rest", async () => {
@@ -71,7 +67,6 @@ describe("HostProtocolAuthRepository", () => {
     expect(row!.password).not.toContain("spice-pass");
     expect(row!.secretFields).not.toContain("t-secret");
     expect(await repository.find(42, "spice", ownerKey)).toEqual(login());
-    expect(writes).toBe(1);
   });
 
   it("updates in place, one row per host and protocol", async () => {
@@ -131,32 +126,6 @@ describe("HostProtocolAuthRepository", () => {
     expect(() =>
       FieldCrypto.decryptField(row.password!, ownerKey, "", "secretFields"),
     ).toThrow();
-  });
-
-  it("finds the owner's hosts whose login uses a credential", async () => {
-    const repository = await createRepository();
-    await repository.upsert(
-      "owner-1",
-      42,
-      login({ authType: "credential", credentialId: 5, password: null }),
-      ownerKey,
-    );
-    await repository.upsert(
-      "owner-1",
-      43,
-      login({ protocol: "x2go" }),
-      ownerKey,
-    );
-
-    expect(await repository.listHostIdsForCredential("owner-1", 5)).toEqual([
-      42,
-    ]);
-    expect(await repository.listHostIdsForCredential("owner-2", 5)).toEqual([]);
-    expect(
-      (await repository.listRowsForUser("owner-1"))
-        .map((row) => row.hostId)
-        .sort(),
-    ).toEqual([42, 43]);
   });
 
   it("deletes one protocol's login", async () => {

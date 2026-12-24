@@ -9,6 +9,7 @@ import {
   DiffIcon,
   DownloadIcon,
   EyeIcon,
+  FileBinaryIcon,
   FileAddedIcon,
   FileDirectoryIcon,
   FileSymlinkFileIcon,
@@ -69,6 +70,7 @@ interface ContextMenuProps {
   onPaste?: () => void;
   onPreview?: (file: FileItem) => void;
   onFollow?: (file: FileItem) => void;
+  onOpenHex?: (file: FileItem) => void;
   onChangePermissions?: (file: FileItem) => void;
   /** Without a file, a new link in this folder; with one, a link to it. */
   onCreateLink?: (file?: FileItem) => void;
@@ -126,6 +128,7 @@ export function FileManagerContextMenu({
   onPaste,
   onPreview,
   onFollow,
+  onOpenHex,
   onChangePermissions,
   onCreateLink,
   onEditLink,
@@ -208,6 +211,14 @@ export function FileManagerContextMenu({
         icon: <ArrowDownIcon className="size-icon" />,
         label: t("fileManager.follow.follow"),
         action: () => onFollow(files[0]),
+      });
+    }
+
+    if (isSingleFile && files[0].type === "file" && onOpenHex) {
+      menuItems.push({
+        icon: <FileBinaryIcon className="size-icon" />,
+        label: t("fileManager.openAsHex"),
+        action: () => onOpenHex(files[0]),
       });
     }
 

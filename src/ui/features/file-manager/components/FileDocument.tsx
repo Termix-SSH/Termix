@@ -1,12 +1,11 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useTranslation } from "@/app-api";
+import { useSaveCheck } from "@/components/editor-lint/use-save-check";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { fileManagerApi } from "../api/client";
+import { reconnectHost } from "../reconnect-host";
 import {
-  connectSSH,
   downloadSSHFileStream,
-  getSSHStatus,
   readSSHFile,
   setSudoPassword,
   writeSSHFile,
@@ -28,6 +27,7 @@ import {
   decodeEditorText,
   detectEncoding,
   encodeEditorText,
+  keepLineEnds,
   type EditorEncoding,
 } from "../lib/editor-encoding";
 import { FileViewer } from "./FileViewer.tsx";
@@ -38,6 +38,7 @@ export function FileDocument({
   sshSessionId,
   sshHost,
   onFileNotFound,
+  onTooLarge,
   onClose,
   onDirtyChange,
   line,
@@ -50,6 +51,8 @@ export function FileDocument({
   sshSessionId: string;
   sshHost: SSHHost;
   onFileNotFound?: (file: FileItem) => void;
+  /** Too big to edit, so it is shown another way. */
+  onTooLarge?: () => void;
   onClose: () => void;
   onDirtyChange?: (dirty: boolean) => void;
 }) {
@@ -80,6 +83,7 @@ export function FileDocument({
   const [isSaving, setIsSaving] = useState(false);
   const [isEditable, setIsEditable] = useState(false);
   const editLocked = useEditLocked(sshHost?.id);
+  const saveCheck = useSaveCheck();
   // null means no unsaved edit, so an emptied file still counts as a change.
   const [pendingContent, setPendingContent] = useState<string | null>(null);
   const [resetKey, setResetKey] = useState(0);
@@ -92,27 +96,6 @@ export function FileDocument({
     unsubscribe?: () => void;
   } | null>(null);
 
-  const ensureSSHConnection = async () => {
-    const status = await getSSHStatus(sshSessionId);
-
-    if (!status.connected) {
-      await connectSSH(sshSessionId, {
-        hostId: sshHost.id,
-        connectionOrigin: sshHost.connectionOrigin,
-        syncId: sshHost.syncId ?? null,
-        ip: sshHost.ip,
-        port: sshHost.port,
-        username: sshHost.username,
-        password: sshHost.password,
-        sshKey: sshHost.key,
-        keyPassword: sshHost.keyPassword,
-        authType: sshHost.authType,
-        credentialId: sshHost.credentialId,
-        userId: sshHost.userId,
-      });
-    }
-  };
-
   useEffect(() => {
     let active = true;
     const loadFileContent = async () => {
@@ -121,7 +104,7 @@ export function FileDocument({
       try {
         setIsLoading(true);
 
-        await ensureSSHConnection();
+        await reconnectHost(sshSessionId, sshHost, t);
 
         const response = await readSSHFile(sshSessionId, file.path);
         if (!active) return;
@@ -193,7 +176,9 @@ export function FileDocument({
           };
         };
         const errorData = err?.response?.data;
-        if (errorData?.tooLarge) {
+        if (errorData?.tooLarge && onTooLarge) {
+          onTooLarge();
+        } else if (errorData?.tooLarge) {
           toast.error(
             t("fileManager.fileTooLarge", { error: errorData.error }),
             {
@@ -251,6 +236,7 @@ export function FileDocument({
     return () => {
       active = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reloads only for another file or session, the callbacks change every render
   }, [file, sshSessionId, sshHost]);
 
   const handleRevert = async () => {
@@ -262,7 +248,7 @@ export function FileDocument({
       try {
         setIsLoading(true);
 
-        await ensureSSHConnection();
+        await reconnectHost(sshSessionId, sshHost, t);
 
         const response = await readSSHFile(sshSessionId, file.path, {
           force: true,
@@ -315,9 +301,12 @@ export function FileDocument({
       return;
     }
     try {
+      if (auto) {
+        if (!(await saveCheck.quiet(file.path, newContent))) return;
+      } else if (!(await saveCheck.ask(file.path, newContent))) return;
       setIsSaving(true);
 
-      await ensureSSHConnection();
+      await reconnectHost(sshSessionId, sshHost, t);
 
       const remote = await readSSHFile(sshSessionId, file.path, {
         force: true,
@@ -334,7 +323,8 @@ export function FileDocument({
         toast.error(t("fileManager.changedOnDisk"));
         return;
       }
-      const encoded = encodeEditorText(newContent, encoding);
+      const text = keepLineEnds(newContent, content);
+      const encoded = encodeEditorText(text, encoding);
       await writeSSHFile(
         sshSessionId,
         file.path,
@@ -344,7 +334,7 @@ export function FileDocument({
         encoded.encoding,
       );
       lastRead.current = encoded;
-      setContent(newContent);
+      setContent(text);
       setPendingContent((current) => (current === newContent ? null : current));
 
       toast.success(
@@ -501,16 +491,18 @@ export function FileDocument({
   const handleDownload = async () => {
     try {
       await runDownloadJob({
+        sessionId: sshSessionId,
         name: file.name,
         hostId: sshHost.id,
-        run: async (onProgress, signal) => {
-          await ensureSSHConnection();
+        run: async (onProgress, signal, transfer) => {
+          await reconnectHost(sshSessionId, sshHost, t);
           signal.throwIfAborted();
           await downloadSSHFileStream(
             sshSessionId,
             file.path,
             onProgress,
             signal,
+            transfer,
           );
         },
       });

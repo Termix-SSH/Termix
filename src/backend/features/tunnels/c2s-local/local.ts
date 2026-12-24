@@ -11,6 +11,7 @@ import {
 } from "./runtime.js";
 import { failure, type C2STunnel } from "./addresses.js";
 import type { FeatureContext } from "../../types.js";
+import { getErrorMessage } from "../../../utils/error-message.js";
 
 /** The relay this plugin serves on the linked server. */
 const C2S_RELAY_PATH = "/plugin-ws/tunnels/c2s/stream";
@@ -42,9 +43,7 @@ export async function registerC2SLocal(
   try {
     info = await ctx.desktop.local.info();
   } catch (error) {
-    ctx.log.warn(
-      `Client tunnels are off: ${error instanceof Error ? error.message : String(error)}`,
-    );
+    ctx.log.warn(`Client tunnels are off: ${getErrorMessage(error)}`);
     return null;
   }
   const config = createConfigStore(
@@ -181,6 +180,24 @@ export async function registerC2SLocal(
 
   /**
    * @openapi
+   * /plugin-api/tunnels/c2s-local/web-target:
+   *   post:
+   *     summary: Ask whether a client tunnel serves web pages
+   *     description: Desktop app only. Tells https from http on a running tunnel's port on this computer.
+   *     tags:
+   *       - Tunnels
+   *     responses:
+   *       200:
+   *         description: The scheme, or null.
+   */
+  router.post("/c2s-local/web-target", async (req: Request, res: Response) => {
+    res.json({
+      scheme: await runtime.webScheme(String(req.body?.tunnelName ?? "")),
+    });
+  });
+
+  /**
+   * @openapi
    * /plugin-api/tunnels/c2s-local/preset-default-name:
    *   get:
    *     summary: Suggest a preset name
@@ -286,7 +303,7 @@ export async function registerC2SLocal(
       res.json({
         success: false,
         started: 0,
-        errors: [error instanceof Error ? error.message : String(error)],
+        errors: [getErrorMessage(error)],
       });
     }
   });

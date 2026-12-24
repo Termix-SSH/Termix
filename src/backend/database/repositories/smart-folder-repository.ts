@@ -8,10 +8,7 @@ import { insertReturning, updateReturning } from "./returning.js";
 type SmartFolderRecord = typeof smartFolders.$inferSelect;
 
 export class SmartFolderRepository {
-  constructor(
-    private readonly context: DatabaseContext,
-    private readonly onWrite?: () => void | Promise<void>,
-  ) {}
+  constructor(private readonly context: DatabaseContext) {}
 
   async listByUserId(userId: string): Promise<SmartFolderRecord[]> {
     return this.context.drizzle
@@ -30,7 +27,6 @@ export class SmartFolderRepository {
       syncId: randomUUID(),
       ...values,
     });
-    await this.onWrite?.();
     return rows[0];
   }
 
@@ -47,7 +43,6 @@ export class SmartFolderRepository {
       and(eq(smartFolders.id, id), eq(smartFolders.userId, userId)),
     );
     if (rows.length === 0) return null;
-    await this.onWrite?.();
     return rows[0];
   }
 
@@ -56,7 +51,6 @@ export class SmartFolderRepository {
       .delete(smartFolders)
       .where(and(eq(smartFolders.id, id), eq(smartFolders.userId, userId)));
     const deleted = rowsAffected(result) > 0;
-    if (deleted) await this.onWrite?.();
     return deleted;
   }
 
@@ -64,6 +58,5 @@ export class SmartFolderRepository {
     await this.context.drizzle
       .delete(smartFolders)
       .where(eq(smartFolders.userId, userId));
-    await this.onWrite?.();
   }
 }

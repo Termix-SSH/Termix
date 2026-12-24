@@ -1,7 +1,9 @@
 import path from "node:path";
 import { localAddress, remoteAddress, type C2STunnel } from "./addresses.js";
+import { socketOf } from "../../../../types/tunnels/sockets.js";
 import { checkLocalPortAvailable } from "./runtime.js";
 import type { FeatureContext } from "../../types.js";
+import { getErrorMessage } from "../../../utils/error-message.js";
 
 type LocalFs = FeatureContext["desktop"]["local"]["fs"];
 
@@ -33,9 +35,7 @@ export function createConfigStore(
       const parsed = JSON.parse(await readAll(stream));
       return Array.isArray(parsed) ? parsed : [];
     } catch (error) {
-      log(
-        `Could not read ${file}: ${error instanceof Error ? error.message : String(error)}`,
-      );
+      log(`Could not read ${file}: ${getErrorMessage(error)}`);
       return [];
     }
   }
@@ -70,6 +70,8 @@ export function createConfigStore(
     for (const tunnel of tunnels) {
       if (!tunnel?.autoStart) continue;
       const mode = tunnel.mode || tunnel.tunnelType || "local";
+      // Sockets are checked when the tunnel starts.
+      if (socketOf(tunnel.listenSocket)) continue;
       if (mode === "remote") {
         const sourceHostId = Number(tunnel.sourceHostId);
         const sourcePort = Number(tunnel.sourcePort);

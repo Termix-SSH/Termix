@@ -14,8 +14,8 @@ import {
   ToolbarBand,
   ToolbarSelect,
   ViewToggle,
-  gridSizeStyle,
 } from "@/components/panel-layout";
+import { gridSizeStyle } from "@/components/panel-sizes";
 
 afterEach(cleanup);
 
@@ -92,21 +92,11 @@ describe("Segmented", () => {
 });
 
 describe("ViewToggle", () => {
-  it("switches view and density", () => {
+  it("switches view", () => {
     const onView = vi.fn();
-    const onDensity = vi.fn();
-    render(
-      <ViewToggle
-        view="grid"
-        onView={onView}
-        density="comfortable"
-        onDensity={onDensity}
-      />,
-    );
+    render(<ViewToggle view="grid" onView={onView} />);
     fireEvent.click(screen.getByLabelText("panel.listView"));
     expect(onView).toHaveBeenCalledWith("list");
-    fireEvent.click(screen.getByLabelText("panel.compactRows"));
-    expect(onDensity).toHaveBeenCalledWith("compact");
   });
 
   it("shows the columns picker only in grid view", () => {
@@ -162,6 +152,19 @@ describe("Facts", () => {
       </Facts>,
     );
     expect(container.querySelectorAll("[aria-hidden]")).toHaveLength(2);
+  });
+
+  it("cuts off the rule that starts a line when it wraps", () => {
+    const { container } = render(
+      <Facts wrap className="edge">
+        <span>one</span>
+        <span>two</span>
+      </Facts>,
+    );
+    const edge = container.querySelector(".edge");
+    expect(edge?.className).toContain("overflow-hidden");
+    for (const fact of edge?.firstElementChild?.children ?? [])
+      expect(fact.firstElementChild?.textContent).toBe("|");
   });
 });
 

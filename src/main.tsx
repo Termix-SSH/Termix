@@ -1,22 +1,29 @@
-/* eslint-disable react-refresh/only-export-components */
 import "@/diagnostics/install-page";
 import "@/lib/install-strict-csp";
 import { addError } from "@/diagnostics/store";
 import { prepareClientCacheVersion } from "@/lib/client-cache-version";
+import { TitleBar, TITLE_BAR_OFFSET } from "@/shell/TitleBar";
+import { useTitleBarOverlayColors } from "@/shell/title-bar-colors";
 import {
-  TitleBar,
-  TITLE_BAR_OFFSET,
-  useTitleBarOverlayColors,
-} from "@/shell/TitleBar";
-import { StrictMode, Suspense, lazy, useEffect, useRef, useState } from "react";
+  StrictMode,
+  Suspense,
+  lazy,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { createRoot } from "react-dom/client";
 import "./ui/index.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./ui/i18n/i18n";
+import { useDirection } from "@/i18n/direction";
+import { Direction } from "radix-ui";
 import { useTranslation } from "react-i18next";
 import { isElectron } from "@/lib/electron";
 import { captureAppReturn } from "@/lib/app-return";
 import { captureAddHostLink } from "@/lib/add-host-link";
+import { captureOpenLink } from "@/lib/open-link";
 import { resumeViewLink } from "@/lib/view-link-resume";
 import { getEmbeddedServerFailure } from "@/lib/embedded-server-status";
 import {
@@ -26,8 +33,7 @@ import {
   markDesktopManualLogout,
   storeAuth,
 } from "@/auth/session";
-import { appReadyPromise } from "@/api/client";
-import { getCurrentToken, getUserInfo, logoutUser } from "@/api/auth-api";
+import { getUserInfo, keepDesktopToken, logoutUser } from "@/api/auth-api";
 import {
   SECOND_FACTOR_SETUP,
   needsSecondFactorSetup,
@@ -49,6 +55,7 @@ import { lazyPart } from "@/lib/lazy-part";
 import { desktopBridge } from "@/lib/desktop-bridge";
 enableShellEventStream();
 captureAddHostLink();
+captureOpenLink();
 
 // Dev only: every part of the kit in each state (/?gallery).
 const Gallery = import.meta.env.DEV
@@ -94,17 +101,6 @@ type LogoutOptions = { manual?: boolean };
 function errorStatus(err: unknown): number | undefined {
   const value = err as { status?: number; response?: { status?: number } };
   return value?.status ?? value?.response?.status;
-}
-
-/** In the desktop app WebSockets sign in with the token, not the cookie. */
-async function keepDesktopToken(): Promise<void> {
-  if (!isElectron()) return;
-  try {
-    const token = await getCurrentToken();
-    if (token) localStorage.setItem("jwt", token);
-  } catch {
-    // WebSockets can still use the cookie.
-  }
 }
 
 function LoadingScreen({ booting }: { booting: boolean }) {
@@ -193,8 +189,7 @@ function App() {
   useEffect(() => {
     if (phase !== "verifying") return;
     void warmSignedInApp().catch(() => {});
-    appReadyPromise
-      .then(() => getUserInfo())
+    getUserInfo()
       .then(async (info) => {
         // The stored name can be an earlier account, after a switch or rename.
         if (info.username) {
@@ -229,8 +224,7 @@ function App() {
           timerRef.current = setTimeout(() => setRetries((c) => c + 1), delay);
         });
       });
-    // loadAndOpen only sets state.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadAndOpen only sets state
   }, [phase, retries]);
 
   function handleLogin(name: string) {
@@ -249,6 +243,11 @@ function App() {
     loggingOutRef.current = true;
     // Ends the session on the server too. A login method may send the
     // browser on, such as to the identity provider's sign out page.
+    if (options?.manual && !isElectron()) {
+      void import("@/lib/browser-push")
+        .then((push) => push.dropSubscription())
+        .catch(() => {});
+    }
     const serverLogout = options?.manual
       ? logoutUser()
           .then((result) => {
@@ -353,6 +352,13 @@ function RootApp() {
   );
 }
 
+/** Menus, tabs and sliders take their arrow keys from the direction. */
+function DirectionRoot({ children }: { children: ReactNode }) {
+  return (
+    <Direction.Provider dir={useDirection()}>{children}</Direction.Provider>
+  );
+}
+
 installElectronWheelZoomGuard();
 
 prepareClientCacheVersion().finally(() => {
@@ -375,7 +381,9 @@ prepareClientCacheVersion().finally(() => {
     <StrictMode>
       <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
         <BrandingProvider>
-          <RootApp />
+          <DirectionRoot>
+            <RootApp />
+          </DirectionRoot>
         </BrandingProvider>
       </ThemeProvider>
     </StrictMode>,

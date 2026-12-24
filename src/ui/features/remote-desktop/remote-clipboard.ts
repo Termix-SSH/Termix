@@ -1,3 +1,5 @@
+import { noteCopy } from "@/lib/clipboard";
+
 /**
  * Puts text from the remote session on the local clipboard. The async
  * clipboard API only exists on HTTPS (and wants focus), so over plain HTTP
@@ -57,6 +59,7 @@ export function createRemoteClipboard(onWaiting?: () => void) {
 
   return {
     copy(text: string) {
+      noteCopy();
       if (window.isSecureContext && navigator.clipboard?.writeText) {
         navigator.clipboard.writeText(text).catch(() => wait(text));
         return;

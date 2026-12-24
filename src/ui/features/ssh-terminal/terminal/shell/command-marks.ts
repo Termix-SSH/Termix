@@ -37,7 +37,7 @@ function look(mark: CommandMark, current: boolean): string {
       : current
         ? kit.focusFill
         : kit.dimFill;
-  return `absolute inset-y-1 left-1 rounded-control ${current ? "w-2" : "w-1"} ${fill}`;
+  return `absolute inset-y-1 inset-s-1 rounded-control ${current ? "w-2" : "w-1"} ${fill}`;
 }
 
 /** The commands of one terminal: a mark beside each and ways to reach them. */

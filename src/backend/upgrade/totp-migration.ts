@@ -11,9 +11,9 @@
  *    there sealed for the plugin (what ctx.secrets.seal writes),
  *    then the users columns are cleared.
  *
- * The columns stay in the database until 26.10.0, since core's drizzle
- * migrations run before this does. A user whose data key cannot be opened
- * at boot is skipped and tried again on the next one. Idempotent.
+ * A user whose data key cannot be opened at boot is skipped and tried again
+ * on the next one, or at their next password login. retired-columns.ts drops
+ * the columns once every secret has moved. Idempotent.
  */
 
 import { sql } from "drizzle-orm";
@@ -22,6 +22,7 @@ import { DataCrypto } from "../crypto/data-crypto.js";
 import { LazyFieldEncryption } from "../crypto/lazy-field-encryption.js";
 import { sealForPlugin } from "../plugins/plugin-seal.js";
 import { runStatement, selectRows } from "../crypto/migration/raw-rows.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const PLUGIN_ID = "totp";
 const FACTOR_ID = "totp";
@@ -82,6 +83,31 @@ async function factorUsers(pluginId: string): Promise<Set<string>> {
     sql`SELECT user_id FROM user_second_factors WHERE plugin_id = ${pluginId} AND factor_id = ${FACTOR_ID}`,
   );
   return new Set(rows.map((row) => row.user_id));
+}
+
+/**
+ * Whether a user with 2.8 TOTP on still has a secret here, or no factor row
+ * yet. Without that row their login would skip the code.
+ */
+export async function totpLeftToMove(): Promise<boolean> {
+  const users = (
+    await selectRows<
+      Pick<LegacyTotpUser, "id" | "totp_enabled" | "totp_secret">
+    >(sql`SELECT id, totp_enabled, totp_secret FROM users`)
+  ).filter((user) => isOn(user.totp_enabled));
+  if (users.length === 0) return false;
+  const enrolled = await factorUsers(PLUGIN_ID);
+  const moved = new Set(
+    (
+      (await tryRows<{ user_id: string }>(
+        sql`SELECT user_id FROM ${sql.identifier(ENROLLMENTS_TABLE)}`,
+      )) ?? []
+    ).map((row) => row.user_id),
+  );
+  return users.some(
+    (user) =>
+      !enrolled.has(user.id) || (!!user.totp_secret && !moved.has(user.id)),
+  );
 }
 
 /**
@@ -157,7 +183,7 @@ export async function runTotpMigration(
           databaseLogger.warn("TOTP migration failed for a user", {
             operation: "totp_migration",
             userId: user.id,
-            error: error instanceof Error ? error.message : String(error),
+            error: getErrorMessage(error),
           });
         }
       }

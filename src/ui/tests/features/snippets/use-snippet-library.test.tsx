@@ -14,7 +14,8 @@ vi.mock("@/app-api", () => ({
   usePluginApi: () => ({}),
   useTranslation: () => ({ t: h.t }),
 }));
-vi.mock("@/components/surface/surface-scope", () => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => h.confirm,
 }));
 vi.mock("@/lib/clipboard", () => ({ copyToClipboard: h.copy }));
@@ -295,7 +296,7 @@ describe("useSnippetLibrary", () => {
     await act(async () => {
       await result.current.copySnippet(snip(1));
     });
-    expect(h.copy).toHaveBeenCalledWith("echo 1");
+    expect(h.copy).toHaveBeenCalledWith("echo 1", { secret: "check" });
     expect(h.toast.success).toHaveBeenCalledWith("copySuccess");
     h.copy.mockResolvedValueOnce(false);
     await act(async () => {

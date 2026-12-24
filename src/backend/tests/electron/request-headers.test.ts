@@ -136,4 +136,40 @@ describe("answers to the page", () => {
     );
     expect(callback).toHaveBeenLastCalledWith({ responseHeaders: {} });
   });
+
+  it("refuses a server page's service worker, which would blank its sign in", () => {
+    const { headers } = harness();
+    const webRequest = {
+      onBeforeSendHeaders: vi.fn(),
+      onHeadersReceived: vi.fn(),
+    };
+    headers.attach({ webRequest });
+    const callback = vi.fn();
+    webRequest.onBeforeSendHeaders.mock.calls[0][0](
+      {
+        url: "https://termix.example/sw.js",
+        method: "GET",
+        requestHeaders: { "Service-Worker": "script" },
+      },
+      callback,
+    );
+    expect(callback).toHaveBeenCalledWith({ cancel: true });
+  });
+
+  it("frames the linked server's sign in when its proxy sets its own frame rules", () => {
+    const { headers } = harness();
+    const answer = () =>
+      headers.forResponse({
+        url: "https://termix.example/",
+        resourceType: "subFrame",
+        frame: { top: { url: "app://termix/index.html" } },
+        responseHeaders: {
+          "Content-Security-Policy": ["frame-ancestors https://*.example"],
+          "X-Frame-Options": ["SAMEORIGIN"],
+        },
+      });
+    expect(answer()["X-Frame-Options"]).toBeDefined();
+    setLinkedServer({ origin: "https://termix.example" });
+    expect(answer()).toEqual({});
+  });
 });

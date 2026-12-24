@@ -35,7 +35,6 @@ const base = {
 describe("HostSourceRepository", () => {
   let adapter: TestSqliteDatabase;
   let store: InstanceType<typeof HostSourceRepository>;
-  const onWrite = vi.fn();
 
   beforeEach(async () => {
     adapter = new TestSqliteDatabase();
@@ -46,8 +45,7 @@ describe("HostSourceRepository", () => {
       INSERT INTO ssh_data (id, user_id, name, ip, port, username, auth_type)
       VALUES (1, 'user-1', 'one', '10.0.0.1', 22, 'root', 'password');
     `);
-    store = new HostSourceRepository(context, onWrite);
-    onWrite.mockClear();
+    store = new HostSourceRepository(context);
   });
   afterEach(() => adapter.close());
 
@@ -62,7 +60,6 @@ describe("HostSourceRepository", () => {
     expect(() => store.openSecrets({ ...source, id: source.id + 1 })).toThrow();
     const other = await store.create({ ...base, userId: "user-1" });
     expect(store.openSecrets(other)).toEqual({});
-    expect(onWrite).toHaveBeenCalled();
   });
 
   it("removes a row whose secret could not be sealed", async () => {

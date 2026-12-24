@@ -46,7 +46,25 @@ describe("settings.json", () => {
   it("says when it could not save", () => {
     const { userData } = fakeElectron();
     vi.spyOn(console, "error").mockImplementation(() => {});
-    fs.writeFileSync(path.join(userData, "settings.json"), "not json");
-    expect(createSettingsFile(userData).write("a", 1).success).toBe(false);
+    const notAFolder = path.join(userData, "file");
+    fs.writeFileSync(notAFolder, "");
+    expect(createSettingsFile(notAFolder).write("a", 1).success).toBe(false);
   });
+
+  it.each(["", "not json", "null"])(
+    "goes on after a damaged file: %j",
+    (bad) => {
+      const { userData } = fakeElectron();
+      fs.writeFileSync(path.join(userData, "settings.json"), bad);
+      const settings = createSettingsFile(userData);
+      expect(settings.read("a")).toBeNull();
+      expect(settings.externalEditor()).toBeNull();
+      expect(settings.write("a", 1)).toEqual({ success: true });
+      expect(createSettingsFile(userData).read("a")).toBe(1);
+      // Nothing half written stays next to it.
+      expect(
+        fs.readdirSync(userData).filter((name) => name.endsWith(".tmp")),
+      ).toEqual([]);
+    },
+  );
 });

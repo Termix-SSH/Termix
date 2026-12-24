@@ -14,7 +14,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
     create: async () => {},
   }),
   createCurrentPluginPermissionGrantRepository: () => ({
-    listByPlugin: async () => [],
+    listAll: async () => [],
     revoke: async () => {},
     grant: async () => {},
   }),

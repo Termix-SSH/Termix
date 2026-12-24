@@ -53,6 +53,15 @@ export function useServiceWorker(): ServiceWorkerState {
       window.location.reload();
     };
 
+    // What the worker draws while the app is not running. It can wait until
+    // the app is up.
+    let stopWords: (() => void) | null = null;
+    const words = setTimeout(() => {
+      void import("@/lib/sw-look")
+        .then((look) => (stopWords = look.keepWorkerWords()))
+        .catch(() => {});
+    }, 20_000);
+
     const registerSW = async () => {
       try {
         const registration = await navigator.serviceWorker.register(
@@ -82,6 +91,8 @@ export function useServiceWorker(): ServiceWorkerState {
     }
 
     return () => {
+      clearTimeout(words);
+      stopWords?.();
       window.removeEventListener("load", registerSW);
       navigator.serviceWorker.removeEventListener(
         "controllerchange",

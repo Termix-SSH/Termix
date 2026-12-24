@@ -3,8 +3,7 @@ import { useTranslation } from "react-i18next";
 import { isElectron } from "@/lib/electron";
 import { isEmbeddedAuthFrame } from "@/lib/embedded-frame";
 import { rememberViewLink } from "@/lib/view-link-resume";
-import { appReadyPromise } from "@/api/client";
-import { getCurrentToken, getUserInfo, logoutUser } from "@/api/auth-api";
+import { getUserInfo, keepDesktopToken, logoutUser } from "@/api/auth-api";
 import { IdleSignOut } from "@/auth/IdleSignOut";
 import { LoadingState } from "@/components/loading-state";
 import { Pane } from "@/components/pane";
@@ -14,9 +13,9 @@ import { ReportLink } from "@/diagnostics/ReportLink";
 import { UiPreferencesProvider } from "@/contexts/UiPreferencesContext";
 import { ServerStatusProvider } from "@/lib/ServerStatusContext";
 import { fetchGuestViews, startPluginRuntime } from "@/plugin-host/loader";
-import { ForeignViewHost } from "@/plugin-host/frames/foreign-views";
-import { DataWatchHost } from "@/plugin-host/frames/data-watches";
-import { FrameStateSync } from "@/plugin-host/frames/FrameStateSync";
+import { ForeignViewHost } from "@/plugin-host/frames/ForeignViewHost";
+import { DataWatchHost } from "@/plugin-host/frames/DataWatchHost";
+import { FrameState } from "@/plugin-host/frames/FrameState";
 import { PluginViewPlaceholder } from "@/plugin-host/PluginViewPlaceholder";
 import { useHostList } from "@/shell/controller/use-hosts";
 import {
@@ -29,34 +28,26 @@ import { holdAppViewLink } from "@/shell/controller/use-app-view-link";
 function FullscreenApp() {
   const searchParams = new URLSearchParams(window.location.search);
   const view = searchParams.get("view");
-  const hostId = searchParams.get("hostId");
-
-  switch (view) {
-    default: {
-      const def = view ? standaloneViewFor(view) : undefined;
-      if (!def?.standalone) {
-        return view ? <PluginViewPlaceholder kind="tab" viewId={view} /> : null;
-      }
-      const Standalone = def.standalone;
-      return (
-        <Standalone
-          hostId={hostId || undefined}
-          view={view!}
-          params={searchParams}
-        />
-      );
-    }
-  }
+  if (!view) return null;
+  const Standalone = standaloneViewFor(view)?.standalone;
+  if (!Standalone) return <PluginViewPlaceholder kind="tab" viewId={view} />;
+  return (
+    <Standalone
+      hostId={searchParams.get("hostId") || undefined}
+      view={view}
+      params={searchParams}
+    />
+  );
 }
 
 /**
- * Framed plugin views get the hosts, theme and the rest from FrameStateSync,
+ * Framed plugin views get the hosts, theme and the rest from FrameState,
  * which the shell mounts. A full-screen window has no shell, so it loads the
  * hosts and mounts it here.
  */
 function StandaloneFrameState() {
   useHostList();
-  return <FrameStateSync />;
+  return <FrameState />;
 }
 
 /**
@@ -94,17 +85,9 @@ function FullscreenAppGate({ renderApp }: { renderApp: () => ReactNode }) {
   useEffect(() => {
     let cancelled = false;
 
-    appReadyPromise
-      .then(() => getUserInfo())
+    getUserInfo()
       .then(async () => {
-        if (isElectron()) {
-          try {
-            const token = await getCurrentToken();
-            if (token) localStorage.setItem("jwt", token);
-          } catch {
-            // WebSocket connections can still fall back to cookie auth.
-          }
-        }
+        await keepDesktopToken();
         // Plugin views (metrics, Docker, remote desktop) register their
         // full-screen component when their plugin starts.
         await startPluginRuntime().catch(() => {});
@@ -137,11 +120,11 @@ function FullscreenAppGate({ renderApp }: { renderApp: () => ReactNode }) {
   if (!ready) {
     return (
       <Pane className="fixed inset-0 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3">
+        <main className="flex flex-col items-center gap-3">
           <Spinner decorative />
           <p className="text-normal text-fg-dim">{t("common.loading")}</p>
           <ReportLink label={t("diagnostics.slowBoot")} afterMs={20_000} />
-        </div>
+        </main>
       </Pane>
     );
   }
@@ -199,7 +182,7 @@ function GuestView({ view }: { view: string }) {
       />
       {/* A guest view in a frame draws other plugins' parts, like a shared
           terminal or desktop, through these. The signed-in shell mounts
-          them with FrameStateSync. */}
+          them with FrameState. */}
       <ForeignViewHost />
       <DataWatchHost />
       <Toaster />

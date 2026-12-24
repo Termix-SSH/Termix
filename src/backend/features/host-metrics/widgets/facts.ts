@@ -1,6 +1,9 @@
 import type { SampleFact } from "../../../hosts/scripts/index.js";
 import type { WidgetType } from "../../../../types/host-metrics/stats-widgets.js";
-import type { UpdateStatus } from "../../../../types/host-metrics/metrics.js";
+import type {
+  CardNote,
+  UpdateStatus,
+} from "../../../../types/host-metrics/metrics.js";
 
 /**
  * What the viewers of a host show: card ids, plus "updates" for the updates
@@ -13,6 +16,7 @@ const CARD_FACTS: Partial<Record<WidgetType | "updates", SampleFact>> = {
   cpu: "cpu_hardware",
   disk: "disk_hardware",
   network: "network_hardware",
+  gpu: "gpu_hardware",
   login_stats: "login_stats",
   ports: "ports",
   firewall: "firewall",
@@ -25,16 +29,22 @@ const UPDATES_MS = 6 * 60 * 60_000;
 const REOPEN_MS = 60_000;
 
 /** The parsed facts that go into a sample as they are. */
-export interface FactValues {
+interface FactValues {
   login_stats?: unknown;
   ports?: unknown;
   firewall?: unknown;
   updates?: UpdateStatus;
+  /** Graphics adapters of a Mac or FreeBSD host, from its driver list. */
+  adapters?: unknown;
+  /** Whether this Windows login may ask WMI. */
+  wmi?: boolean;
+  /** Why a fact could not be read. */
+  notes?: { login_stats?: CardNote; firewall?: CardNote };
 }
 
 export interface HostFacts {
-  /** Set once the host is known to need the macOS or Windows collectors. */
-  platform?: "darwin" | "windows";
+  /** Set once the host is known not to take the Linux script. */
+  platform?: "darwin" | "freebsd" | "windows" | "routeros";
   /** The host has answered the script before. */
   answered?: boolean;
   at: Partial<Record<SampleFact, number>>;

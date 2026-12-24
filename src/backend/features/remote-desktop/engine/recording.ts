@@ -22,7 +22,7 @@ const KEYFRAME_MS = 10_000;
 const KEYFRAME_SHARE = 8;
 
 /** Tells a browser whether the session is recorded. */
-export const RECORDING_OPCODE = "termix-recording";
+const RECORDING_OPCODE = "termix-recording";
 
 export function recordingInstruction(state: RecordingState): string {
   return encode(
@@ -37,12 +37,12 @@ export function recordingInstruction(state: RecordingState): string {
 type Snapshot = (done: (data: string | null) => void) => boolean;
 
 interface DesktopRecordingOptions extends RecordingSubject {
-  /** The host's own settings, by guacd's names. */
+  /** The host's own settings, by Guacamole's names. */
   settings: Record<string, string>;
 }
 
 /**
- * Records what a session draws in the format guacd records, which the player
+ * Records what a session draws in the format Guacamole records, which the player
  * reads. A RustDesk session draws with its encoded video stream.
  */
 export class DesktopRecorder {

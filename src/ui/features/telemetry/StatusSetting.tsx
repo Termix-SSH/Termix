@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -63,7 +64,7 @@ export function StatusSetting({ running }: SettingsComponentProps) {
             <span className={muted}>
               {status.lastSentAt
                 ? t("status.lastSent", {
-                    date: new Date(status.lastSentAt).toLocaleString(),
+                    date: formatDateTime(status.lastSentAt),
                   })
                 : t("status.neverSent")}
             </span>

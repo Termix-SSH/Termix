@@ -96,22 +96,3 @@ export function tcpPingThroughJumpHostResult(
     });
   });
 }
-
-/** The same check from the far end of a jump host chain. Ends the chain. */
-export async function tcpPingThroughJumpHost(
-  jumpClient: Pick<Client, "forwardOut" | "end">,
-  host: string,
-  port: number,
-  timeoutMs = 5000,
-  keepOpen = false,
-): Promise<boolean> {
-  return (
-    (await tcpPingThroughJumpHostResult(
-      jumpClient,
-      host,
-      port,
-      timeoutMs,
-      keepOpen,
-    )) === "ok"
-  );
-}

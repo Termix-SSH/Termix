@@ -66,7 +66,7 @@ function TermixUptimeWidget({
               style={{ color: accent }}
             >
               {days}
-              <span className="text-small font-normal text-fg-dim ml-0">d</span>
+              <span className="text-small font-normal text-fg-dim ms-0">d</span>
             </span>
           )}
           <span
@@ -74,14 +74,14 @@ function TermixUptimeWidget({
             style={{ color: accent }}
           >
             {String(hours).padStart(2, "0")}
-            <span className="text-small font-normal text-fg-dim ml-0">h</span>
+            <span className="text-small font-normal text-fg-dim ms-0">h</span>
           </span>
           <span
             className="text-title font-strong tabular-nums"
             style={{ color: accent }}
           >
             {String(minutes).padStart(2, "0")}
-            <span className="text-small font-normal text-fg-dim ml-0">m</span>
+            <span className="text-small font-normal text-fg-dim ms-0">m</span>
           </span>
           {showDetailed && (
             <span
@@ -89,7 +89,7 @@ function TermixUptimeWidget({
               style={{ color: accent }}
             >
               {String(secs).padStart(2, "0")}
-              <span className="text-small font-normal text-fg-dim ml-0">s</span>
+              <span className="text-small font-normal text-fg-dim ms-0">s</span>
             </span>
           )}
         </div>

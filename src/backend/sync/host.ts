@@ -93,6 +93,7 @@ import { applyElectronProxyConfig } from "./client/electron-proxy.js";
 import { lastRemotePlugins, mirrorPlugins } from "./client/plugins.js";
 import { defaultDeviceName, desktopConnectionOrigin } from "./client/device.js";
 import { setAuthCookie, clearAuthCookie } from "../auth/session-cookie.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 function entityOf(type: string): RegisteredSyncEntity {
   const entity = getEntity(type);
@@ -132,7 +133,7 @@ async function wipeSyncedData(userId: string): Promise<void> {
       syncLogger.warn("Could not clear synced data", {
         operation: "sync_wipe",
         entityType: entity.type,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     }
   }
@@ -194,6 +195,21 @@ async function counts(userId: string): Promise<Record<string, number>> {
   return result;
 }
 
+/** The ids of the hosts the user can connect to, their own or not. */
+async function reachableHostIds(
+  userId: string,
+  syncIds: string[],
+): Promise<Record<string, number>> {
+  const found =
+    await createCurrentHostResolutionRepository().listHostIdsBySyncIds(syncIds);
+  const { PermissionManager } = await import("../rbac/permission-manager.js");
+  const access =
+    await PermissionManager.getInstance().hostAccessChecker(userId);
+  return Object.fromEntries(
+    [...found].filter(([, id]) => access(id).hasAccess),
+  );
+}
+
 async function listPluginsForDesktop() {
   const records = new Map(
     (await createCurrentPluginRepository().listAll()).map((record) => [
@@ -201,7 +217,12 @@ async function listPluginsForDesktop() {
       record,
     ]),
   );
-  const grants = createCurrentPluginPermissionGrantRepository();
+  const granted = new Map<string, string[]>();
+  for (const grant of await createCurrentPluginPermissionGrantRepository().listAll()) {
+    const own = granted.get(grant.pluginId) ?? [];
+    own.push(grant.capability);
+    granted.set(grant.pluginId, own);
+  }
   const plugins = [];
   for (const plugin of getPluginRuntime().loader.list()) {
     plugins.push({
@@ -215,9 +236,7 @@ async function listPluginsForDesktop() {
       active: plugin.state === "active",
       desktop: resolvePluginDesktopMode(plugin.manifest),
       syncEntities: plugin.manifest.contributes?.syncEntities ?? [],
-      granted: (await grants.listByPlugin(plugin.id)).map(
-        (grant) => grant.capability,
-      ),
+      granted: granted.get(plugin.id) ?? [],
     });
   }
   const { customRegistryKeys } = await import("../plugins/registries.js");
@@ -285,6 +304,7 @@ export function createSyncHost(): PluginSyncHost & { trash: SyncTrash } {
       onChanged: (listener) => onEntitiesChanged(listener),
       onLocalWrite: (listener) => onLocalWrite(listener),
       idsOf: async (type, userId, syncIds) => {
+        if (type === "hosts") return reachableHostIds(userId, syncIds);
         const entity = getEntity(type);
         if (!entity || entity.load) return {};
         return findStoredIds(entity, userId, syncIds);
@@ -527,12 +547,14 @@ export function createSyncHost(): PluginSyncHost & { trash: SyncTrash } {
             userId,
             entries.map(([id]) => id),
           );
-        const hostRepository = createCurrentHostRepository();
+        const syncIds =
+          await createCurrentHostResolutionRepository().listHostSyncIds([
+            ...allowed,
+          ]);
         const result: Record<string, unknown> = {};
         for (const [id, entry] of entries) {
-          if (!allowed.has(id)) continue;
-          const row = await hostRepository.findById(id);
-          if (row?.syncId) result[row.syncId] = entry;
+          const syncId = syncIds.get(id);
+          if (syncId) result[syncId] = entry;
         }
         return result;
       },
@@ -559,8 +581,8 @@ export function createSyncHost(): PluginSyncHost & { trash: SyncTrash } {
     },
 
     alerts: {
-      send: (alert) =>
-        sendCoreAlert({
+      send: async (alert) => {
+        await sendCoreAlert({
           title: alert.title,
           body: alert.body,
           severity: alert.severity,
@@ -568,7 +590,8 @@ export function createSyncHost(): PluginSyncHost & { trash: SyncTrash } {
           dedupeKey: alert.dedupeKey,
           audience: "admins",
           link: alert.link,
-        } as never),
+        } as never);
+      },
     },
   };
 }

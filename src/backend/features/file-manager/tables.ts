@@ -1,11 +1,13 @@
 import {
   adoptLegacyTable,
+  bigint,
   defineTable,
   id,
   refHost,
   refUser,
   text,
   timestamp,
+  varchar,
 } from "../../plugins/sdk/db.js";
 
 /** Rows of the tables below. */
@@ -123,4 +125,48 @@ export const transferRecent = adoptLegacyTable(
       indexes: [{ name: "idx_transfer_recent_user", columns: ["userId"] }],
     },
   ),
+);
+
+/** Browser uploads that are not complete yet. */
+export interface UploadRow {
+  id: string;
+  userId: string;
+  /** Saved host and login, so a part file is only looked for where it is. */
+  hostKey: string;
+  directory: string;
+  name: string;
+  /** The part file, and the real file it becomes. */
+  partPath: string;
+  targetPath: string;
+  size: number;
+  modified: number;
+  fingerprint: string;
+  /** Confirmed byte ranges as JSON, see upload-ranges.ts. */
+  received: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export const uploads = defineTable(
+  "uploads",
+  {
+    id: varchar(64).primaryKey(),
+    userId: refUser(),
+    hostKey: varchar().notNull(),
+    directory: text().notNull(),
+    name: text().notNull(),
+    partPath: text().notNull(),
+    targetPath: text().notNull(),
+    size: bigint().notNull(),
+    modified: bigint().notNull(),
+    fingerprint: varchar(64).notNull(),
+    received: text().notNull(),
+    createdAt: bigint().notNull(),
+    updatedAt: bigint().notNull(),
+  },
+  {
+    indexes: [
+      { name: "idx_file_manager_uploads_user", columns: ["userId", "hostKey"] },
+    ],
+  },
 );

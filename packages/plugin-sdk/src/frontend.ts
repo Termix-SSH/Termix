@@ -587,7 +587,7 @@ export interface TabOptions {
 
 export interface HostEditorSectionProps {
   // The editor form is a plain object; a section reads the fields it owns.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- published type, plugins read fields off it
   form: any;
   setField: (key: string, value: unknown) => void;
   /** Sets several fields at once, computed from the latest form. */
@@ -1084,7 +1084,7 @@ export interface ExtensionContribution {
   id: string;
   /** Set by core to the registering plugin's id; a plugin never sets this itself. */
   pluginId?: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each component takes its own props
   components?: Record<string, ComponentType<any>>;
   [key: string]: unknown;
 }
@@ -1211,7 +1211,7 @@ export type OnboardingMode = "full" | "partial" | "rerun";
 /**
  * Where a plugin step sits in onboarding. "setup" comes right after the
  * appearance steps, for things that need doing before the feature works
- * (like pointing at a guacd server). "explore" (the default) comes after
+ * (like the address of a server it needs). "explore" (the default) comes after
  * that, "security" after the account security step. "start" comes before
  * the appearance steps, for choices that shape how the rest looks. Onboarding is for
  * choices, not for explaining features.
@@ -2521,7 +2521,7 @@ export function useConnectionRetry({
       isMountedRef.current = false;
       clearTimers();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on unmount only, clearTimers reads refs
   }, []);
 
   useEffect(() => {
@@ -2532,7 +2532,7 @@ export function useConnectionRetry({
       clearTimers();
       setNextRetryInMs(null);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only turning retry on or off restarts it
   }, [enabled]);
 
   return {

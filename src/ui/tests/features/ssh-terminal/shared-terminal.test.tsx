@@ -52,7 +52,8 @@ vi.mock("@/lib/plugin-transport", () => ({
     return Promise.resolve(m.url);
   },
 }));
-vi.mock("@/components/theme-provider", () => ({
+vi.mock("@/components/use-theme", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useTheme: () => ({ mode: "dark" }),
 }));
 

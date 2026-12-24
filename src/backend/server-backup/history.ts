@@ -3,7 +3,7 @@
 import { createCurrentSettingsRepository } from "../database/repositories/factory.js";
 import { sendCoreAlert } from "../notify/core-notify.js";
 
-export const HISTORY_KEY = "server_backup_history";
+const HISTORY_KEY = "server_backup_history";
 const KEPT = 10;
 const PROBLEM_KEY = "termix:server-backup";
 
@@ -76,7 +76,8 @@ export async function recordRun(run: BackupRun): Promise<void> {
 export async function alertMissed(dueAt: Date): Promise<void> {
   await sendCoreAlert({
     title: "A scheduled server backup was missed",
-    body: `The server was not running at ${dueAt.toISOString().slice(0, 16).replace("T", " ")} UTC. The backup runs now.`,
+    body: (time) =>
+      `The server was not running at ${time(dueAt)}. The backup runs now.`,
     severity: "warning",
     category: "termix.backup",
     audience: "admins",

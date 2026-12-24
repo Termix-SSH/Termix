@@ -30,16 +30,18 @@ export function PingStatusEditForm({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-2 max-h-menu overflow-y-auto pr-1">
+      <div className="flex flex-col gap-2 max-h-menu overflow-y-auto pe-1">
         {urls.map((u, i) => (
           <div key={i} className="flex items-center gap-1">
             <Input
+              aria-label={t("homepage.pingLabel")}
               value={u.label}
               onChange={(e) => updateUrl(i, { label: e.target.value })}
               placeholder={t("homepage.pingLabel")}
               className="h-control text-small flex-1"
             />
             <Input
+              aria-label={t("homepage.url")}
               value={u.url}
               onChange={(e) => updateUrl(i, { url: e.target.value })}
               placeholder="https://..."
@@ -62,6 +64,7 @@ export function PingStatusEditForm({
           {t("homepage.refreshInterval")} ({t("homepage.seconds")})
         </label>
         <Input
+          aria-label={t("homepage.refreshInterval")}
           type="number"
           min={10}
           max={3600}

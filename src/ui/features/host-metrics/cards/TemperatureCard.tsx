@@ -1,4 +1,5 @@
-import { useCardSettings } from "../card-settings";
+import { useCardSettings } from "@/features/host-metrics/card-settings-context.js";
+import { CardNoteLine } from "./CardNoteLine";
 import { StatRow } from "@/components/charts";
 import { Card } from "@/components/card";
 import { Select } from "@/components/select";
@@ -56,45 +57,49 @@ export function TemperatureCard({
       icon={<FlameIcon className="size-icon" />}
       maxBodyHeight={sensors.length > 4 ? 220 : undefined}
     >
-      <div className="flex flex-col gap-3">
-        <div>
-          <div className="text-title font-strong tabular-nums">
-            {formatTemperature(displayedTemperature, unit)}
-          </div>
-          <div className="mt-1 text-small text-fg-dim">{displayedLabel}</div>
-        </div>
-
-        {sensors.length > 1 && (
-          <label className="flex flex-col gap-1 text-small text-fg-dim">
-            <span>{t("hostMetrics.primaryTemperatureSensor")}</span>
-            <Select
-              value={preferredSensor?.label ?? ""}
-              onChange={(event) => chooseSensor(event.target.value)}
-            >
-              <option value="">{t("hostMetrics.highestTemperature")}</option>
-              {sensors.map((sensor) => (
-                <option key={sensor.label} value={sensor.label}>
-                  {sensor.label}
-                </option>
-              ))}
-            </Select>
-          </label>
-        )}
-
-        {settings.showSensors !== false &&
-          (sensors.length === 0 ? null : (
-            <div className={`flex flex-col ${kit.linesBetween}`}>
-              {sensors.map((sensor) => (
-                <StatRow
-                  key={`${sensor.label}-${sensor.celsius}`}
-                  label={sensor.label}
-                  value={formatTemperature(sensor.celsius, unit)}
-                  mono
-                />
-              ))}
+      {!sensors.length && metrics?.unavailable?.temperature ? (
+        <CardNoteLine note={metrics.unavailable.temperature} />
+      ) : (
+        <div className="flex flex-col gap-3">
+          <div>
+            <div className="text-title font-strong tabular-nums">
+              {formatTemperature(displayedTemperature, unit)}
             </div>
-          ))}
-      </div>
+            <div className="mt-1 text-small text-fg-dim">{displayedLabel}</div>
+          </div>
+
+          {sensors.length > 1 && (
+            <label className="flex flex-col gap-1 text-small text-fg-dim">
+              <span>{t("hostMetrics.primaryTemperatureSensor")}</span>
+              <Select
+                value={preferredSensor?.label ?? ""}
+                onChange={(event) => chooseSensor(event.target.value)}
+              >
+                <option value="">{t("hostMetrics.highestTemperature")}</option>
+                {sensors.map((sensor) => (
+                  <option key={sensor.label} value={sensor.label}>
+                    {sensor.label}
+                  </option>
+                ))}
+              </Select>
+            </label>
+          )}
+
+          {settings.showSensors !== false &&
+            (sensors.length === 0 ? null : (
+              <div className={`flex flex-col ${kit.linesBetween}`}>
+                {sensors.map((sensor) => (
+                  <StatRow
+                    key={`${sensor.label}-${sensor.celsius}`}
+                    label={sensor.label}
+                    value={formatTemperature(sensor.celsius, unit)}
+                    mono
+                  />
+                ))}
+              </div>
+            ))}
+        </div>
+      )}
     </Card>
   );
 }

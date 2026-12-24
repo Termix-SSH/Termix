@@ -101,8 +101,7 @@ export async function getVisibleHost(
   if (!host) return null;
   // Custom fields are part of the configuration, which "connect" cannot see.
   const viewable =
-    ownerId === userId ||
-    (await hostAccess(userId, hostId, "view")).hasAccess;
+    ownerId === userId || (await hostAccess(userId, hostId, "view")).hasAccess;
   return {
     ...toSummary(host),
     ...(viewable
@@ -130,6 +129,25 @@ export async function checkHostAccess(
     permissionLevel: access.permissionLevel as PluginHostShareLevel | undefined,
     expiresAt: access.expiresAt,
   };
+}
+
+/** Which of `hostIds` the actor has at least `level` on, read in one go. */
+export async function filterVisibleHosts(
+  hostIds: Iterable<number>,
+  level: PluginHostShareLevel = "connect",
+): Promise<Set<number>> {
+  const ids = [...hostIds];
+  if (ids.length === 0) return new Set();
+  const { PermissionManager } = await import("../rbac/permission-manager.js");
+  const access = await PermissionManager.getInstance().hostAccessChecker(
+    actingUser("ctx.hosts"),
+  );
+  const grant = getActorTrail().apiKeyGrant;
+  return new Set(
+    ids.filter(
+      (id) => keyGrantAllowsHost(grant, id) && access(id, level).hasAccess,
+    ),
+  );
 }
 
 /**

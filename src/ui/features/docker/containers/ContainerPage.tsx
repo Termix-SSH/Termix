@@ -1,7 +1,13 @@
 import React from "react";
 import { toast } from "sonner";
-import { PauseIcon, PlayIcon, SyncIcon, TrashIcon } from "@/components/icons";
-import { useTranslation } from "@/app-api";
+import {
+  ContainerIcon,
+  PauseIcon,
+  PlayIcon,
+  SyncIcon,
+  TrashIcon,
+} from "@/components/icons";
+import { useTranslation, usePluginComponent } from "@/app-api";
 import { Button } from "@/components/button";
 import { SubPage } from "@/components/sub-page";
 import { ToolbarSelect } from "@/components/panel-layout";
@@ -13,13 +19,24 @@ import { getErrorMessage } from "@/lib/error-message";
 import { RESTART_POLICIES, type RestartPolicy } from "@/types/docker-create";
 import type { DockerContainer, DockerHost } from "../types";
 import { useDockerApi } from "../docker-api";
-import { RollbackBand, type Rollbacks } from "../rollback";
+import { RollbackBand } from "../rollback";
+import { type Rollbacks } from "@/features/docker/use-rollbacks";
 import { ConsoleTerminal } from "../components/ConsoleTerminal";
+import {
+  CONTAINER_FILES,
+  ContainerFilesView,
+} from "../files/ContainerFilesView";
 import { ContainerStats } from "../components/ContainerStats";
 import { LogViewer } from "../components/LogViewer";
 import type { ContainerPageTab } from "./ContainersView";
 import { containerName, useContainerActions } from "./use-container-actions";
 import { ContainerStateBadge } from "./ContainerStateBadge";
+
+const ContainerDetailsView = React.lazy(() =>
+  import("./ContainerDetailsView").then((m) => ({
+    default: m.ContainerDetailsView,
+  })),
+);
 
 /** The restart policy of a container, changed as soon as it is picked. */
 function RestartSelect({
@@ -85,9 +102,15 @@ export function ContainerPage({
   onTab,
   onBack,
   onRefresh,
+  onDuplicate,
   rollbacks,
   canRestartPolicy,
+  canBrowse,
+  isVisible,
 }: {
+  /** False on hosts whose containers can't be browsed, like Windows. */
+  canBrowse: boolean;
+  isVisible: boolean;
   rollbacks: Rollbacks;
   /** False where the runtime can't change it, like an old Podman. */
   canRestartPolicy: boolean;
@@ -98,10 +121,13 @@ export function ContainerPage({
   onTab: (tab: ContainerPageTab) => void;
   onBack: () => void;
   onRefresh: () => void;
+  /** Missing where the host can't make containers. */
+  onDuplicate?: (container: DockerContainer) => void;
 }) {
   const { t } = useTranslation();
   const isMobile = useIsMobile();
   const { run, busy } = useContainerActions(sessionId, onRefresh);
+  const files = usePluginComponent(CONTAINER_FILES);
 
   if (!container) {
     return (
@@ -119,6 +145,10 @@ export function ContainerPage({
     { id: "logs", label: t("docker.logs") },
     { id: "stats", label: t("docker.stats") },
     { id: "console", label: t("docker.consoleTab") },
+    ...(files && canBrowse
+      ? [{ id: "files" as const, label: t("docker.files.tab") }]
+      : []),
+    { id: "details", label: t("docker.resources.inspect") },
   ];
 
   return (
@@ -166,6 +196,16 @@ export function ContainerPage({
                 onSelect: () =>
                   void run(container, paused ? "unpause" : "pause"),
               },
+              ...(onDuplicate
+                ? [
+                    {
+                      id: "duplicate",
+                      label: t("docker.duplicate"),
+                      icon: <ContainerIcon />,
+                      onSelect: () => onDuplicate(container),
+                    },
+                  ]
+                : []),
               {
                 id: "remove",
                 label: t("docker.remove"),
@@ -196,7 +236,7 @@ export function ContainerPage({
             <ViewTabs label={name} value={tab} onChange={onTab} tabs={pages} />
           )}
           {canRestartPolicy && (
-            <span className="ml-auto">
+            <span className="ms-auto">
               <RestartSelect sessionId={sessionId} containerId={container.id} />
             </span>
           )}
@@ -231,6 +271,26 @@ export function ContainerPage({
             containerState={container.state}
             hostConfig={host}
           />
+        )}
+        {tab === "files" && (
+          <ContainerFilesView
+            key={container.id}
+            dockerSessionId={sessionId}
+            kind="container"
+            target={container.id}
+            name={name}
+            hostAddress={host.ip}
+            isVisible={isVisible}
+          />
+        )}
+        {tab === "details" && (
+          <React.Suspense fallback={null}>
+            <ContainerDetailsView
+              sessionId={sessionId}
+              containerId={container.id}
+              containerState={container.state}
+            />
+          </React.Suspense>
         )}
       </Pane>
     </SubPage>

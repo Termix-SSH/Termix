@@ -34,7 +34,6 @@ vi.mock("../../../crypto/system-crypto.js", () => ({
 
 import { UserKeyManager } from "../../../crypto/user-keys.js";
 import {
-  adoptRecoveredDEK,
   legacySettingsKeys,
   migratePasswordUserAtLogin,
   runBootDekMigration,
@@ -302,29 +301,5 @@ describe("migratePasswordUserAtLogin", () => {
     expect(settingsStore.has(legacySettingsKeys("pw-user").passwordWrap)).toBe(
       false,
     );
-  });
-});
-
-describe("adoptRecoveredDEK", () => {
-  it("persists a session-recovered DEK and cleans legacy rows", async () => {
-    seedPasswordUser("pw-user", "hunter2");
-    const dek = crypto.randomBytes(32);
-
-    await adoptRecoveredDEK("pw-user", dek);
-
-    expect(manager.getUserDEK("pw-user").equals(dek)).toBe(true);
-    expect(settingsStore.has(legacySettingsKeys("pw-user").passwordWrap)).toBe(
-      false,
-    );
-  });
-
-  it("does not overwrite an existing v3 wrap", async () => {
-    const existing = crypto.randomBytes(32);
-    await manager.persistDEK("pw-user", existing);
-
-    await adoptRecoveredDEK("pw-user", crypto.randomBytes(32));
-
-    manager.clearCache();
-    expect(manager.getUserDEK("pw-user").equals(existing)).toBe(true);
   });
 });

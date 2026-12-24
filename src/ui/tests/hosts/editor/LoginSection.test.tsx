@@ -231,11 +231,9 @@ describe("LoginSection", () => {
       "label.password",
       "label.key",
       "label.credential",
-      "label.agent",
-      "label.none",
     ]);
     expect(screen.getByTestId("other-methods").textContent).toBe(
-      "editor.totpplain",
+      "label.agentlabel.noneeditor.totpplain",
     );
     fireEvent.click(screen.getByText("editor.totp"));
     expect(latest.authType).toBe("totp");
@@ -273,7 +271,8 @@ describe("LoginSection", () => {
     await act(async () => {});
     expect(
       screen.getAllByRole("radio").map((radio) => radio.textContent),
-    ).toEqual(["label.agent", "label.none"]);
+    ).toEqual(["label.agent"]);
+    expect(screen.getByTestId("other-methods").textContent).toBe("label.none");
   });
 
   it("locks the method buttons when the login is locked", async () => {

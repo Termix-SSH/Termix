@@ -116,9 +116,7 @@ export function registerSharingRoutes(
     ctx.rbac.require("share") as never,
     async (req: Request, res: Response) => {
       const userId = actor(ctx);
-      const id = Array.isArray(req.params.id)
-        ? req.params.id[0]
-        : req.params.id;
+      const id = String(req.params.id);
       const snippetId = parseInt(id, 10);
       if (isNaN(snippetId))
         return res.status(400).json({ error: "Invalid snippet ID" });

@@ -15,7 +15,11 @@ import { TerminalSearch } from "./search";
 import { ZmodemLink } from "./zmodem-link";
 import { openTerminal } from "./open-terminal";
 import { CommandTracker } from "../command-history/command-tracker";
-import { saveCommandToHistory, getCommandHistory } from "../../terminal-api";
+import {
+  getCommandHistory,
+  saveCommandToHistory,
+  subscribeCommandHistory,
+} from "../../terminal-api";
 import { createUploadedPathInput } from "../terminal-image-path";
 import { getNextTerminalFontSize } from "../../look/terminal-font-zoom";
 import { DEFAULT_TERMINAL_CONFIG } from "../../look/terminal-themes";
@@ -30,6 +34,10 @@ import * as connection from "./connection";
 import type { RememberedTmuxSession } from "../tmux-reattach";
 import type { FullCopy } from "../tmux-full-copy";
 import type { ShellTracker } from "../shell/shell-tracker";
+import type { KittyKeyboard } from "../keyboard/kitty-keyboard";
+import type { HighlightLayer } from "../../look/highlight-layer";
+import { activeHighlightRules } from "../../../../../types/ssh-terminal/terminal-settings";
+import { watchHighlights } from "../../terminal-tools/watch/watch-store";
 import type { TerminalHandle, TerminalHostConfig } from "../terminal-types";
 import type {
   TerminalSessionMessage,
@@ -66,6 +74,9 @@ export class TerminalSession {
   readonly zmodem: ZmodemLink;
   /** What the shell says about its commands and folder. */
   shell: ShellTracker | null = null;
+  /** The kitty keyboard protocol, while the terminal is open. */
+  kitty: KittyKeyboard | null = null;
+  highlights: HighlightLayer | null = null;
   readonly uploadedPath = createUploadedPathInput();
 
   // Connection flags. Each guards one of the many ways a socket can end.
@@ -158,7 +169,8 @@ export class TerminalSession {
       },
       isPasswordInput: () => this.passwordInput,
       isFullScreen: () => this.output.alternateScreen,
-      onCommandExecuted: (command) => this.autocomplete.remember(command),
+      readsScreen: () => this.shell?.typed.known === true,
+      onCommandSaved: (command) => this.autocomplete.remember(command),
     });
     this.autocomplete = new Autocomplete(this);
     this.search = new TerminalSearch(this);
@@ -195,7 +207,7 @@ export class TerminalSession {
   private historyEnabled(): boolean {
     const value = (this.props.hostConfig as { enableCommandHistory?: unknown })
       .enableCommandHistory;
-    return value !== false;
+    return value !== false && !this.env.user.pauseHistory;
   }
 
   /** Called on every render with the latest props and app values. */
@@ -215,9 +227,21 @@ export class TerminalSession {
     if (
       envBefore.config !== env.config ||
       envBefore.appTheme !== env.appTheme ||
+      envBefore.user.screenReaderMode !== env.user.screenReaderMode ||
       before.previewTheme !== props.previewTheme
     ) {
       this.applyOptions();
+    }
+    if (
+      envBefore.config !== env.config ||
+      envBefore.user.highlights !== env.user.highlights
+    ) {
+      this.updateHighlights();
+    } else if (
+      envBefore.appTheme !== env.appTheme ||
+      before.previewTheme !== props.previewTheme
+    ) {
+      this.highlights?.refresh();
     }
     if (
       envBefore.user.gpuRendering !== env.user.gpuRendering ||
@@ -234,12 +258,30 @@ export class TerminalSession {
     }
   }
 
+  /** The user's and host's highlights, plus the watch rules that are on. */
+  updateHighlights(): void {
+    this.highlights?.set([
+      ...activeHighlightRules(
+        this.env.config.hostHighlights,
+        this.env.user.highlights,
+      ),
+      ...watchHighlights(this.props.sessionTabId),
+    ]);
+  }
+
   /** Opens xterm in the element once; later mounts only move it. */
   open(element: HTMLElement): void {
     this.element = element;
     if (this.term) return;
     this.wasHidden = !this.props.isVisible;
     this.teardown.push(openTerminal(this, element));
+    // A deleted command is not suggested again.
+    this.teardown.push(
+      subscribeCommandHistory(
+        () => this.loadAutocompleteHistory(),
+        ["deleted"],
+      ),
+    );
     this.loadAutocompleteHistory();
     this.queueAutoConnect();
   }
@@ -296,6 +338,7 @@ export class TerminalSession {
     this.shouldNotReconnect = true;
     this.isReconnecting = false;
     this.clearTimers();
+    this.tracker.dispose();
     if (this.visibilityTimer) clearTimeout(this.visibilityTimer);
     this.endRepaint?.();
     this.ws?.close();
@@ -512,7 +555,8 @@ export class TerminalSession {
     const trimmed = command.trim();
     if (!trimmed || this.ws?.readyState !== WebSocket.OPEN) return;
     this.autocomplete.clearSuggestion();
-    this.tracker.track(trimmed);
+    // Replaces what was typed so far, and is no typing of its own.
+    this.tracker.command = "";
     this.send({ type: "input", data: `${trimmed}\r` });
     setTimeout(() => this.term?.focus(), 50);
   }

@@ -1,10 +1,11 @@
 import { randomBytes } from "node:crypto";
 import type { Request, Response, Router } from "express";
 import type { ClientChannel } from "ssh2";
-import { bridgeX11, parseDisplay, type X11Display } from "../shared/x11.js";
+import { bridgeX11 } from "../shared/x11.js";
 import type { FeatureContext } from "../types.js";
+import { readXServer } from "./x-server.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
-const X11_DISPLAY_KEY = "x11Display";
 const MAX_APPS_PER_USER = 10;
 const MAX_COMMAND = 1000;
 const OUTPUT_LIMIT = 4000;
@@ -59,9 +60,6 @@ function view(app: Running): X11App {
 export function createX11Apps(ctx: FeatureContext) {
   const apps = new Map<string, Running>();
 
-  const display = async (): Promise<X11Display | null> =>
-    parseDisplay(await ctx.settings.get(X11_DISPLAY_KEY));
-
   async function start(
     userId: string,
     hostId: number,
@@ -78,10 +76,10 @@ export function createX11Apps(ctx: FeatureContext) {
       throw Object.assign(new Error("Host edit access required"), {
         status: 403,
       });
-    const target = await display();
+    const target = await readXServer();
     if (!target) {
       throw Object.assign(
-        new Error("An admin has to set the X server in Settings, Tunnels"),
+        new Error("An admin has to set the X server in Settings, Connections"),
         { status: 409 },
       );
     }
@@ -103,7 +101,7 @@ export function createX11Apps(ctx: FeatureContext) {
     const client = connection.client;
     const stopBridge = bridgeX11(client as never, target, (error) =>
       ctx.log.warn(
-        `X11 window could not reach the X server: ${error instanceof Error ? error.message : String(error)}`,
+        `X11 window could not reach the X server: ${getErrorMessage(error)}`,
       ),
     );
 
@@ -194,7 +192,7 @@ export function createX11Apps(ctx: FeatureContext) {
     apps.clear();
   }
 
-  return { start, list, stop, dispose, display };
+  return { start, list, stop, dispose };
 }
 
 type X11Apps = ReturnType<typeof createX11Apps>;
@@ -220,7 +218,7 @@ export function registerX11Routes(
    */
   router.get("/x11/apps", async (_req: Request, res: Response) => {
     res.json({
-      configured: !!(await x11.display()),
+      configured: !!(await readXServer()),
       apps: x11.list(userOf()),
     });
   });

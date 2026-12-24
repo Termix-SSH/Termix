@@ -1,4 +1,3 @@
-import "@/i18n/parts/server-backup";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -14,15 +13,15 @@ import { SectionHeading } from "@/components/form-row";
 import { DownloadIcon, TrashIcon } from "@/components/icons";
 import { List, ListRow, ListRowAction } from "@/components/list";
 import { AdvancedBlock } from "@/components/section-card";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { isJobEnded, useAppJobs } from "@/jobs";
-import { formatBytes } from "@/lib/format";
+import { formatBytes, formatDateTime } from "@/lib/format";
 import { MoveDatabase } from "./MoveDatabase";
 import { Block, Muted, SettingRow } from "../parts";
 import { BackupSettings } from "./BackupSettings";
 
 function Results({ history }: { history: BackupRun[] }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const outcome = (run: BackupRun) => {
     if (!run.ok && run.copy !== "failed") {
       return t(`serverBackup.problem.${run.problem ?? "failed"}`);
@@ -41,10 +40,7 @@ function Results({ history }: { history: BackupRun[] }) {
           <ListRow
             key={run.at}
             tone={run.ok ? "success" : "destructive"}
-            title={new Date(run.at).toLocaleString(i18n?.language, {
-              dateStyle: "medium",
-              timeStyle: "short",
-            })}
+            title={formatDateTime(run.at, { month: "short" })}
             // The outcome comes first: a phone cuts the end off.
             detail={`${outcome(run)} | ${t(
               run.trigger === "schedule"
@@ -62,7 +58,7 @@ function RestoreSteps() {
   const { t } = useTranslation();
   return (
     <AdvancedBlock title={t("serverBackup.restoreSteps.title")}>
-      <ol className="list-decimal p-3 pl-6 text-normal text-fg-dim">
+      <ol className="list-decimal p-3 ps-6 text-normal text-fg-dim">
         {["install", "fetch", "choose", "signIn"].map((step) => (
           <li key={step}>{t(`serverBackup.restoreSteps.${step}`)}</li>
         ))}
@@ -80,7 +76,7 @@ function Backups({
   folder: string;
   onChanged: () => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const confirm = useConfirm();
 
   const download = (name: string) =>
@@ -111,10 +107,7 @@ function Backups({
       {backups.length === 0 && <Muted>{t("serverBackup.none")}</Muted>}
       <List label={t("serverBackup.list")}>
         {backups.map((backup) => {
-          const when = new Date(backup.createdAt).toLocaleString(
-            i18n?.language,
-            { dateStyle: "medium", timeStyle: "short" },
-          );
+          const when = formatDateTime(backup.createdAt, { month: "short" });
           return (
             <ListRow
               key={backup.name}

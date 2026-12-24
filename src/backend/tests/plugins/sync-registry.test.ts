@@ -8,7 +8,6 @@ import {
   registerEntity,
   resetSyncRegistry,
   rowSyncs,
-  unregisterByOwner,
 } from "../../plugins/sync-registry.js";
 import {
   mapKeybindingReferences,
@@ -76,16 +75,6 @@ describe("sync registry", () => {
     stale();
 
     expect(getEntity("thing")?.owner).toBe("other");
-  });
-
-  it("removes everything an owner registered", () => {
-    registerEntity("demo", { type: "a", table: {} });
-    registerEntity("demo", { type: "b", table: {} });
-    registerEntity("core", { type: "c", table: {} });
-
-    unregisterByOwner("demo");
-
-    expect(listEntityTypes()).toEqual(["c"]);
   });
 
   it("needs a type", () => {
@@ -274,7 +263,6 @@ describe("core sync entities", () => {
     expect(
       (hosts?.references ?? []).map((reference) => reference.entityType),
     ).not.toContain("commandSnippet");
-    expect(hosts?.readOnlyFields).toContain("quickActions");
   });
 
   it("translates a keybinding parameter that names a sync entity", async () => {

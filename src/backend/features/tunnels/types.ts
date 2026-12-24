@@ -44,6 +44,9 @@ export interface TunnelConfig {
 
   sourcePort: number;
   endpointPort: number;
+  /** Unix sockets on SSH hosts, never on this server. */
+  listenSocket?: string;
+  targetSocket?: string;
   maxRetries: number;
   /** Milliseconds. */
   retryInterval: number;

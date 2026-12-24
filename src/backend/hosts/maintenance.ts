@@ -9,11 +9,12 @@ export interface MaintenanceWindow {
   to: number;
 }
 
+/** Every host that has windows, with its windows. */
 export type MaintenanceSource = (
-  hostId: number,
+  hostIds: number[],
   from: number,
   to: number,
-) => Promise<MaintenanceWindow[]>;
+) => Promise<Map<number, MaintenanceWindow[]>>;
 
 const sources = new Set<MaintenanceSource>();
 
@@ -25,12 +26,16 @@ export function provideMaintenanceWindows(
 }
 
 export async function maintenanceWindows(
-  hostId: number,
+  hostIds: number[],
   from: number,
   to: number,
-): Promise<MaintenanceWindow[]> {
-  const lists = await Promise.all(
-    [...sources].map((source) => source(hostId, from, to)),
+): Promise<Map<number, MaintenanceWindow[]>> {
+  const all = new Map<number, MaintenanceWindow[]>();
+  const found = await Promise.all(
+    [...sources].map((source) => source(hostIds, from, to)),
   );
-  return lists.flat();
+  for (const [hostId, windows] of found.flatMap((map) => [...map])) {
+    all.set(hostId, [...(all.get(hostId) ?? []), ...windows]);
+  }
+  return all;
 }

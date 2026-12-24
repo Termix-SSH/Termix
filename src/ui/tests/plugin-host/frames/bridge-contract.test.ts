@@ -31,7 +31,10 @@ vi.mock("@/main-axios", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/main-axios")>()),
   authApi: { request: mocks.request, post: mocks.post },
 }));
-vi.mock("@/auth/StepUpPrompt", () => ({ requestStepUp: async () => true }));
+vi.mock("@/auth/step-up", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  requestStepUp: async () => true,
+}));
 vi.mock("@/api/ssh-host-management-api", () => ({
   getSSHHosts: async () => [{ id: 7, name: "box" }],
 }));
@@ -255,8 +258,9 @@ describe("bridge contract, shell side", () => {
     const handled = [
       ...caseLabels(path.join(frames, "frame-connection.ts"), "handleEvent"),
       ...nameChecks(path.join(frames, "PluginFrameView.tsx")),
-      ...nameChecks(path.join(frames, "frame-plugins.tsx")),
-      ...nameChecks(path.join(frames, "foreign-views.tsx")),
+      ...nameChecks(path.join(frames, "frame-plugins.ts")),
+      ...nameChecks(path.join(frames, "foreign-views.ts")),
+      ...nameChecks(path.join(frames, "ForeignViewHost.tsx")),
     ];
     expect(sorted(handled)).toEqual(sorted(Object.keys(contract.frameEvents)));
   });

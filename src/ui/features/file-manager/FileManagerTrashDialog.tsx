@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { SectionCard } from "@/components/section-card";
 import { FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
@@ -6,7 +7,8 @@ import { FileIcon, TrashIcon, UndoIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { Button } from "@/components/button";
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { InlineView } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { LoadingState } from "@/components/loading-state";
 import {
   emptySSHTrash,
@@ -185,7 +187,7 @@ export function FileManagerTrashDialog({
                       dateTime={item.deletedAt}
                       title={t("fileManager.trashDeletedAt")}
                     >
-                      {new Date(item.deletedAt).toLocaleString()}
+                      {formatDateTime(item.deletedAt)}
                     </time>
                   </span>
                 </>

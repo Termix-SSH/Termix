@@ -1,7 +1,7 @@
+import { formatDateTime } from "@/lib/format";
 import { SubPage } from "@/components/sub-page";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { parseServerTime } from "@/lib/server-time";
 import { toast } from "sonner";
 import { Badge } from "@/components/badge";
 import { Button, IconButton } from "@/components/button";
@@ -10,7 +10,7 @@ import { DeviceDesktopIcon, SyncIcon, TrashIcon } from "@/components/icons";
 import { ListRow } from "@/components/list";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { TabStrip } from "@/components/tab-strip";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useActionSlot } from "@/hooks/use-action-slot";
 import {
@@ -22,9 +22,9 @@ import {
   type Role,
 } from "@/main-axios";
 import type { Host } from "@/types/ui-types";
-import { hasUserAdminApi } from "../../user-admin-api";
 import { Block, Muted, PlaceBody } from "../../parts";
 import { LoginHistory } from "../LoginHistory";
+import { sessionDevice } from "../session-device";
 import { AccessReview } from "./AccessReview";
 import { UserAccount } from "./UserAccount";
 import { UserData } from "./UserData";
@@ -87,9 +87,9 @@ function UserSessions({ user }: { user: AdminUser }) {
             boxed
             key={session.id}
             icon={<DeviceDesktopIcon />}
-            title={session.deviceInfo}
+            title={sessionDevice(session.deviceInfo, t)}
             detail={t("admin.sessionActive", {
-              time: parseServerTime(session.lastActiveAt).toLocaleString(),
+              time: formatDateTime(session.lastActiveAt),
             })}
             menu={[
               {
@@ -238,9 +238,7 @@ export function UserPage({
           })),
         ]
       : []),
-    ...(hasUserAdminApi("getAccessReview")
-      ? [{ id: "access", label: t("admin.manageTabAccess") }]
-      : []),
+    { id: "access", label: t("admin.manageTabAccess") },
     ...(canManageSessions
       ? [{ id: "sessions", label: t("admin.manageTabSessions") }]
       : []),

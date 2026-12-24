@@ -74,7 +74,7 @@ const key = (value: string | null | undefined) =>
  * one of those the one with Proxmox turned on, then the oldest. An imported
  * guest is never a node.
  */
-export function findNodeHosts(
+function findNodeHosts(
   nodes: ProxmoxNode[],
   hosts: PluginHostRecord[],
   sourceHostId: number,

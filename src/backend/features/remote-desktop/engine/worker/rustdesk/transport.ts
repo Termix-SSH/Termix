@@ -29,22 +29,38 @@ export function frameHeader(length: number): Buffer {
 /** Splits a byte stream into frames. */
 export class FrameReader {
   private buffer: Buffer = Buffer.alloc(0);
+  private used = 0;
 
   push(chunk: Buffer): Buffer[] {
-    this.buffer =
-      this.buffer.length === 0 ? chunk : Buffer.concat([this.buffer, chunk]);
+    // Room doubles, so a frame that trickles in is not copied each time.
+    const total = this.used + chunk.length;
+    if (total > this.buffer.length) {
+      const room = Buffer.alloc(Math.max(total, this.buffer.length * 2));
+      this.buffer.copy(room, 0, 0, this.used);
+      this.buffer = room;
+    }
+    chunk.copy(this.buffer, this.used);
+    this.used = total;
+
     const out: Buffer[] = [];
-    for (;;) {
-      if (this.buffer.length === 0) break;
-      const headLength = (this.buffer[0] & 3) + 1;
-      if (this.buffer.length < headLength) break;
+    let at = 0;
+    while (at < this.used) {
+      const headLength = (this.buffer[at] & 3) + 1;
+      if (this.used - at < headLength) break;
       let n = 0;
-      for (let i = headLength - 1; i >= 0; i--) n = n * 256 + this.buffer[i];
+      for (let i = headLength - 1; i >= 0; i--) {
+        n = n * 256 + this.buffer[at + i];
+      }
       n = Math.floor(n / 4);
       if (n > MAX_FRAME) throw new Error("RustDesk frame too large");
-      if (this.buffer.length < headLength + n) break;
-      out.push(this.buffer.subarray(headLength, headLength + n));
-      this.buffer = this.buffer.subarray(headLength + n);
+      const end = at + headLength + n;
+      if (this.used < end) break;
+      out.push(Buffer.from(this.buffer.subarray(at + headLength, end)));
+      at = end;
+    }
+    if (at > 0) {
+      this.buffer = Buffer.from(this.buffer.subarray(at, this.used));
+      this.used = this.buffer.length;
     }
     return out;
   }

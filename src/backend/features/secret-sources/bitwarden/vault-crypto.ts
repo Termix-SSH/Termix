@@ -2,11 +2,14 @@ import {
   createHash,
   createHmac,
   createPrivateKey,
+  pbkdf2,
   pbkdf2Sync,
   privateDecrypt,
   constants,
   type KeyObject,
 } from "node:crypto";
+import { promisify } from "node:util";
+import { passphraseKey } from "../../../auth/passwords.js";
 import {
   decryptEncString,
   type SymmetricKey,
@@ -32,12 +35,19 @@ export interface KdfParams {
 // make the password hash it receives cheap to crack.
 const PBKDF2_MIN = 5000;
 const ARGON2_MIN = { iterations: 2, memory: 16, parallelism: 1 };
+// Their ceilings, with less memory. A server asking for more would tie up Termix.
+const PBKDF2_MAX = 2_000_000;
+const ARGON2_MAX = { iterations: 10, memory: 512, parallelism: 16 };
+
+const TOO_SLOW = "The server asked for key derivation that is too slow";
+const pbkdf2Async = promisify(pbkdf2);
 
 export function checkKdf(params: KdfParams): void {
   if (params.kdf === 0) {
     if (!(params.iterations >= PBKDF2_MIN)) {
       throw new Error("The server asked for too few PBKDF2 iterations");
     }
+    if (params.iterations > PBKDF2_MAX) throw new Error(TOO_SLOW);
     return;
   }
   if (params.kdf === 1) {
@@ -47,6 +57,13 @@ export function checkKdf(params: KdfParams): void {
       !((params.parallelism ?? 0) >= ARGON2_MIN.parallelism)
     ) {
       throw new Error("The server asked for Argon2 settings that are too weak");
+    }
+    if (
+      params.iterations > ARGON2_MAX.iterations ||
+      (params.memory ?? 0) > ARGON2_MAX.memory ||
+      (params.parallelism ?? 0) > ARGON2_MAX.parallelism
+    ) {
+      throw new Error(TOO_SLOW);
     }
     return;
   }
@@ -61,20 +78,15 @@ export async function makeMasterKey(
   checkKdf(params);
   const normalized = salt.trim().toLowerCase();
   if (params.kdf === 0) {
-    return pbkdf2Sync(password, normalized, params.iterations, 32, "sha256");
+    return pbkdf2Async(password, normalized, params.iterations, 32, "sha256");
   }
-  // Electron's crypto has no Argon2, so this comes from a library.
-  const { argon2id } = await import("hash-wasm");
-  const out = await argon2id({
-    password,
-    salt: new Uint8Array(createHash("sha256").update(normalized).digest()),
-    iterations: params.iterations,
-    memorySize: (params.memory as number) * 1024,
+  return passphraseKey(password, {
+    salt: createHash("sha256").update(normalized).digest(),
+    passes: params.iterations,
+    memory: (params.memory as number) * 1024,
     parallelism: params.parallelism as number,
-    hashLength: 32,
-    outputType: "binary",
+    length: 32,
   });
-  return Buffer.from(out);
 }
 
 /** What the server checks a password login against. */

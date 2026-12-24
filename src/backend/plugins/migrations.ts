@@ -15,7 +15,6 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { sql } from "drizzle-orm";
 import { pluginLogger } from "../logging/logger.js";
 import type { DatabaseDialect } from "../database/db/dialect.js";
 import { LEGACY_TABLE_OWNERS } from "@termix-ssh/plugin-sdk/db";
@@ -148,7 +147,7 @@ export function assertOwnedTables(
   }
 }
 
-export interface AppliedMigration {
+interface AppliedMigration {
   migrationId: string;
   checksum: string;
 }
@@ -257,33 +256,4 @@ export async function applyMigrationList(
     );
   }
   return ids;
-}
-
-/**
- * Renames a legacy core table into a plugin's namespace, or creates it fresh.
- *
- * Adoption is how a feature keeps its data when it moves out of core. The
- * table is renamed rather than copied so nothing is duplicated and nothing has
- * to be migrated row by row.
- */
-export function adoptLegacyTableSql(
-  dialect: DatabaseDialect,
-  legacyName: string,
-  newName: string,
-): string {
-  if (dialect === "mysql") {
-    return `RENAME TABLE \`${legacyName}\` TO \`${newName}\`;`;
-  }
-  return `ALTER TABLE "${legacyName}" RENAME TO "${newName}";`;
-}
-
-/** Whether a table exists, asked in the dialect's own catalog. */
-export function tableExistsSql(dialect: DatabaseDialect, table: string) {
-  if (dialect === "sqlite") {
-    return sql`SELECT name FROM sqlite_master WHERE type = 'table' AND name = ${table}`;
-  }
-  if (dialect === "postgres") {
-    return sql`SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema() AND table_name = ${table}`;
-  }
-  return sql`SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ${table}`;
 }

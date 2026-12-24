@@ -44,7 +44,8 @@ vi.mock("@/api/plugins-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/api/plugins-api")>()),
   ...api,
 }));
-vi.mock("@/components/surface/surface-scope", () => ({
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useConfirm: () => vi.fn(async () => confirmAnswer.value),
 }));
 vi.mock("react-i18next", () => ({

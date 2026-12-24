@@ -30,6 +30,7 @@ export function CommandAutosuggestion({
 
   return (
     <div
+      dir="ltr"
       className="pointer-events-none fixed z-[9998] whitespace-pre text-fg-dim"
       style={{
         top: `${position.top}px`,
@@ -77,6 +78,7 @@ export function CommandAutocomplete({
   return (
     <div
       ref={containerRef}
+      dir="ltr"
       className={`fixed z-[9999] min-w-menu max-w-dialog flex flex-col overflow-hidden rounded-card ${kit.float}`}
       style={{
         top: `${position.top}px`,

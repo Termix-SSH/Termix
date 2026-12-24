@@ -18,8 +18,8 @@ const boot = starter
     starter.indexOf(
       'const { serverReady } = await import("./database/database.js");',
     ),
-    starter.lastIndexOf(
-      "if (process.env.TERMIX_DEV_RELOAD",
+    starter.indexOf(
+      "} catch (error)",
       starter.indexOf("const { listenForDevReloads }"),
     ),
   )
@@ -62,6 +62,7 @@ function runBoot(env: Record<string, string>) {
       getCurrentSettingValue: () => null,
     },
     "./notify/admin-alerts.js": { startAdminAlerts: noop },
+    "./notify/disk-watch.js": { startDiskWatch: noop },
     "./plugins/sandbox/memory.js": { startMemoryWatch: noop },
     "./audit/audit-chain.js": { startAuditChainChecks: noop },
     "./auth/admin-holds.js": { startAdminHolds: noop },
@@ -70,6 +71,7 @@ function runBoot(env: Record<string, string>) {
       startOperationsMaintenance: async () => {},
     },
     "./credentials/secret-reminders.js": { startSecretReminders: noop },
+    "./credentials/change/runs.js": { startCredentialChanges: noop },
     "./plugins/index.js": { initializePlugins },
     "./upgrade/boot-migrations.js": { runPluginDataMigrations: async () => {} },
     "./hosts/sources/schedule.js": { startHostSourceSchedule: noop },
@@ -79,8 +81,13 @@ function runBoot(env: Record<string, string>) {
     "./plugins/revocations.js": { startTrustChecks: noop },
     "./updates/desktop-update-check.js": { startDesktopUpdateCheck: noop },
     "./upgrade/old-plugins/index.js": { afterGoodStart: async () => {} },
+    "./server/retired-env.js": { logRetiredEnv: noop },
+    "./upgrade/guacd-retirement.js": { tellAdminsGuacdIsGone: noop },
+    "./plugins/dev-reload.js": { listenForDevReloads: noop },
+    "./upgrade/stopped-notice.js": { tellAdminsWhatStopped: noop },
   };
   const imported: string[] = [];
+  const failures: unknown[] = [];
   const finished = vi.fn();
   const done = (
     runInNewContext(`(async () => { ${boot} })()`, {
@@ -89,6 +96,15 @@ function runBoot(env: Record<string, string>) {
         return modules[name];
       },
       process: { env },
+      embedded: env.ELECTRON_EMBEDDED === "true",
+      // As in starter.ts: one part that fails does not stop the rest.
+      startPart: async (_name: string, start: () => Promise<void>) => {
+        try {
+          await start();
+        } catch (error) {
+          failures.push(error);
+        }
+      },
       sendToParent: send,
       systemLogger,
       setGlobalLogLevel,
@@ -110,6 +126,7 @@ function runBoot(env: Record<string, string>) {
     initializePlugins,
     modules,
     imported,
+    failures,
     finished,
     done,
   };
@@ -146,6 +163,7 @@ describe("backend readiness announcement", () => {
         expect(run.imported.filter((name) => !(name in run.modules))).toEqual(
           [],
         );
+        expect(run.failures).toEqual([]);
       } finally {
         setGlobalLogLevel(original);
         log.mockRestore();

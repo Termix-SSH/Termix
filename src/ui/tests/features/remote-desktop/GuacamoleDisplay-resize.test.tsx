@@ -2,9 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render } from "@testing-library/react";
 import { createRef } from "react";
 
-// guacd's VNC client segfaults if it gets a display `size` while it is still
-// dialing the VNC server, so the resize observer must stay quiet until the
-// client reports CONNECTED.
+// Nothing can be resized before the session is up, so the resize observer
+// stays quiet until the client reports CONNECTED.
 const mocks = vi.hoisted(() => {
   const state = {
     client: null as null | {

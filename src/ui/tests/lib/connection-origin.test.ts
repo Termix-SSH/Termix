@@ -20,9 +20,8 @@ afterEach(() => {
 });
 
 describe("resolveConnectionOrigin", () => {
-  // These can now originate from the desktop, but only when a
-  // host opts in. Left on Default they stay remote, so an upgrade never moves
-  // an existing host onto a local guacd the user has not set up.
+  // Moonlight on a linked desktop: the server reaches Sunshine unless the host
+  // says otherwise.
   it("resolves to remote with defaultRemote when the host has no override", async () => {
     win.IS_ELECTRON = true;
     win.electronAPI = {

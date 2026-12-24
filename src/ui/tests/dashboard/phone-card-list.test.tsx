@@ -1,10 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import {
-  PhoneCardList,
-  moveCard,
-  readingOrder,
-} from "@/dashboard/PhoneCardList";
+import { PhoneCardList } from "@/dashboard/PhoneCardList";
+import { moveCard } from "@/dashboard/card-order";
+import { readingOrder } from "@/dashboard/card-order";
 
 afterEach(cleanup);
 

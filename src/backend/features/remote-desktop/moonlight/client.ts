@@ -20,7 +20,7 @@ export interface MoonlightHost {
   shared: boolean;
 }
 
-export interface MoonlightApp {
+interface MoonlightApp {
   id: number;
   title: string;
 }
@@ -38,7 +38,7 @@ export class MoonlightError extends Error {
   }
 }
 
-export interface MoonlightPairing {
+interface MoonlightPairing {
   pin: string;
   /** Settles once Sunshine accepts or refuses the PIN. */
   result: Promise<boolean>;
@@ -70,7 +70,7 @@ function apiUrl(
   query: RequestOptions["query"],
 ): URL {
   const url = new URL(config.url);
-  url.pathname = `${url.pathname.replace(/\/+$/, "")}/api${path}`;
+  url.pathname = `${url.pathname.replace(/(?<!\/)\/+$/, "")}/api${path}`;
   url.search = "";
   for (const [key, value] of Object.entries(query ?? {})) {
     url.searchParams.set(key, String(value));
@@ -380,7 +380,7 @@ export function moonlightStreamUrl(
   options: MoonlightStreamOptions,
 ): string {
   const url = new URL(baseUrl);
-  url.pathname = `${url.pathname.replace(/\/+$/, "")}/stream.html`;
+  url.pathname = `${url.pathname.replace(/(?<!\/)\/+$/, "")}/stream.html`;
   url.search = "";
   url.searchParams.set("hostId", String(options.hostId));
   url.searchParams.set("appId", String(options.appId));

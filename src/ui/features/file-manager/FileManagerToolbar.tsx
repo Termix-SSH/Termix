@@ -78,7 +78,6 @@ type FileManagerToolbarProps = {
   localPaneOpen?: boolean;
   onToggleLocalPane?: () => void;
   /** Desktop directories sidebar (mobile uses the overlay instead). */
-  sidebarOpen?: boolean;
   onToggleSidebar?: () => void;
   /** Side panel layout: path on its own line, icon only buttons, wrapping. */
   compact?: boolean;
@@ -88,6 +87,8 @@ type FileManagerToolbarProps = {
   /** Guard against misclicks: blocks changes, browsing still works. */
   editLocked?: boolean;
   onToggleEditLock?: () => void;
+  /** Left out where uploads can't be continued. */
+  onOpenUnfinished?: () => void;
 };
 
 function Breadcrumb({
@@ -99,13 +100,23 @@ function Breadcrumb({
   // Long paths keep the current folder in view.
   useEffect(() => {
     const el = scrollRef.current;
-    if (el) el.scrollLeft = el.scrollWidth;
+    if (!el) return;
+    const toEnd = () => {
+      el.scrollLeft = el.scrollWidth;
+    };
+    toEnd();
+    if (typeof ResizeObserver === "undefined") return;
+    const sizes = new ResizeObserver(toEnd);
+    sizes.observe(el);
+    return () => sizes.disconnect();
   }, [currentPath]);
   return (
     <>
-      <FileDirectoryIcon className="mr-2 size-icon text-fg-dim shrink-0" />
+      <FileDirectoryIcon className="me-2 size-icon text-fg-dim shrink-0" />
+      {/* A path reads left to right. */}
       <div
         ref={scrollRef}
+        dir="ltr"
         className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scrollbar-none text-small whitespace-nowrap"
       >
         {currentPath.split("/").map((part, i, arr) => (
@@ -186,7 +197,7 @@ function PathBar({
   if (isEditing) {
     return (
       <div className={className}>
-        <FileDirectoryIcon className="mr-2 size-icon text-fg-dim shrink-0" />
+        <FileDirectoryIcon className="me-2 size-icon text-fg-dim shrink-0" />
         <Input
           aria-label={t("fileManager.path")}
           ref={inputRef}
@@ -276,6 +287,7 @@ export function FileManagerToolbar({
   compact = false,
   editLocked = false,
   onToggleEditLock,
+  onOpenUnfinished,
   protocolSwitch,
   openFiles,
 }: FileManagerToolbarProps) {
@@ -427,7 +439,7 @@ export function FileManagerToolbar({
   );
   return (
     <>
-      <ActionRow>
+      <ActionRow className="max-sm:h-auto max-sm:min-h-action-row max-sm:flex-wrap max-sm:py-1">
         {!compact &&
           nav("fileManager.toggleSidebar", <SidebarCollapseIcon />, () => {
             if (!mobile) onToggleSidebar?.();
@@ -457,7 +469,7 @@ export function FileManagerToolbar({
               : t("fileManager.wideSearch.pressEnter")
           }
           onEnter={searchScope === "folder" ? undefined : onSearch}
-          className="min-w-control flex-1"
+          className="min-w-short-field flex-1"
         />
         {!pathOwnRow && scopeSelect}
         {protocolSwitch}
@@ -481,6 +493,11 @@ export function FileManagerToolbar({
                     ? "fileManager.unlockChanges"
                     : "fileManager.lockChanges",
                 )}
+              </DropdownMenuItem>
+            )}
+            {onOpenUnfinished && (
+              <DropdownMenuItem onSelect={onOpenUnfinished}>
+                {t("fileManager.uploads.title")}
               </DropdownMenuItem>
             )}
             {showLocalPaneToggle && (

@@ -10,12 +10,20 @@ export const CHANNEL_TYPES = [
   "matrix",
   "email",
   "mobile",
+  "webpush",
 ] as const;
 export type ChannelType = (typeof CHANNEL_TYPES)[number];
 
-/** Mobile channels are only made by the Termix app when it links a phone. */
+/**
+ * Made by linking a phone or turning on alerts in a browser, never typed in.
+ */
+export const LINKED_CHANNEL_TYPES: readonly ChannelType[] = [
+  "mobile",
+  "webpush",
+];
+
 export const CREATABLE_CHANNEL_TYPES = CHANNEL_TYPES.filter(
-  (type) => type !== "mobile",
+  (type) => !LINKED_CHANNEL_TYPES.includes(type),
 );
 
 export const PUSH_PLATFORMS = ["ios", "android"] as const;
@@ -29,6 +37,17 @@ export interface MobileDevice {
   platform: PushPlatform;
   enabled: boolean;
   minSeverity: Severity;
+}
+
+/** A browser that gets alerts. Its push address never leaves the server. */
+export interface BrowserPush {
+  installId: string;
+  channelId: number;
+  name: string;
+  enabled: boolean;
+  minSeverity: Severity;
+  /** The push says only that there is a new alert. */
+  hideContent: boolean;
 }
 
 export const SEVERITIES = ["info", "success", "warning", "critical"] as const;
@@ -179,11 +198,20 @@ export function severityRank(severity: Severity): number {
 
 /** Whether a category pattern ("*", "automations.*", "docker.container_problem") covers a category. */
 export function matchesCategory(pattern: string, category: string): boolean {
-  const trimmed = pattern.trim();
+  const trimmed = pattern.trim().toLowerCase();
   if (!trimmed || trimmed === "*") return true;
-  const escaped = trimmed
-    .split("*")
-    .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
-    .join(".*");
-  return new RegExp(`^${escaped}$`, "i").test(category);
+  const text = category.toLowerCase();
+  const parts = trimmed.split("*");
+  if (parts.length === 1) return text === trimmed;
+  const first = parts[0];
+  const last = parts[parts.length - 1];
+  if (!text.startsWith(first) || !text.endsWith(last)) return false;
+  // Each middle part at its first place. A regex here could take forever.
+  let at = first.length;
+  for (const part of parts.slice(1, -1)) {
+    const found = text.indexOf(part, at);
+    if (found < 0) return false;
+    at = found + part.length;
+  }
+  return at <= text.length - last.length;
 }

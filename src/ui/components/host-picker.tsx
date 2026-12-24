@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { Fragment, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import { useTranslation } from "react-i18next";
 import { useHosts } from "@/app-api";
 import { Button } from "@/components/button";
@@ -6,8 +7,9 @@ import { Checkbox } from "@/components/checkbox";
 import { FileDirectoryIcon, ServerIcon } from "@/components/icons";
 import { List, ListGroup, ListRow } from "@/components/list";
 import { SearchBox } from "@/components/search-box";
+import { folderState, groupHosts } from "@/components/host-groups";
 
-interface PickerHost {
+export interface PickerHost {
   id: number;
   name: string;
   ip: string;
@@ -19,50 +21,45 @@ export interface HostGroup {
   hosts: PickerHost[];
 }
 
-/** Hosts grouped by folder, hosts with no folder first, both by name. */
-export function groupHosts(
-  hosts: Array<{ id: string; name: string; ip: string; folder?: string }>,
-  query: string,
-): HostGroup[] {
-  const needle = query.trim().toLowerCase();
-  const groups = new Map<string, PickerHost[]>();
-  for (const host of hosts) {
-    const folder = (host.folder ?? "").trim();
-    const shown =
-      !needle ||
-      host.name.toLowerCase().includes(needle) ||
-      host.ip.toLowerCase().includes(needle) ||
-      folder.toLowerCase().includes(needle);
-    if (!shown) continue;
-    const list = groups.get(folder) ?? [];
-    list.push({ id: Number(host.id), name: host.name, ip: host.ip, folder });
-    groups.set(folder, list);
-  }
-  return [...groups.entries()]
-    .sort(([a], [b]) => (a === "" ? -1 : b === "" ? 1 : a.localeCompare(b)))
-    .map(([folder, list]) => ({
-      folder,
-      hosts: list.sort((a, b) =>
-        (a.name || a.ip).localeCompare(b.name || b.ip),
-      ),
-    }));
-}
-
-/** What a set of checkboxes shows for a folder of hosts. */
-export function folderState(
-  ids: number[],
-  picked: ReadonlySet<number>,
-): boolean | "indeterminate" {
-  const count = ids.filter((id) => picked.has(id)).length;
-  if (count === 0) return false;
-  return count === ids.length ? true : "indeterminate";
-}
-
 interface HostPickerProps {
   value: number[];
   onChange: (ids: number[]) => void;
   label: string;
   single?: boolean;
+}
+
+/** Above this many rows only the ones in view are drawn. */
+const DRAW_ALL_UP_TO = 200;
+
+/**
+ * Which of a long list's rows are in view. Every row, a folder bar or a host,
+ * is one row high, so the rows left out are an empty box of that many rows.
+ */
+function useRowWindow(count: number) {
+  const box = useRef<HTMLDivElement>(null);
+  const [rowPx, setRowPx] = useState(30);
+  useLayoutEffect(() => {
+    const row = box.current?.querySelector<HTMLElement>("[data-slot=list-row]");
+    if (row?.offsetHeight) setRowPx(row.offsetHeight);
+  }, []);
+  const windowed = count > DRAW_ALL_UP_TO;
+  const rows = useVirtualizer({
+    count: windowed ? count : 0,
+    getScrollElement: () => box.current,
+    estimateSize: () => rowPx,
+    overscan: 12,
+  });
+  useLayoutEffect(() => rows.measure(), [rows, rowPx]);
+  const items = rows.getVirtualItems();
+  const from = windowed ? (items[0]?.index ?? 0) : 0;
+  const to = windowed ? (items.at(-1)?.index ?? 0) + 1 : count;
+  return { box, rowPx, from, to };
+}
+
+function Gap({ rows, rowPx }: { rows: number; rowPx: number }) {
+  return rows > 0 ? (
+    <div aria-hidden className="shrink-0" style={{ height: rows * rowPx }} />
+  ) : null;
 }
 
 /** The host picker over the signed in user's hosts. */
@@ -89,7 +86,19 @@ export function HostPickerView({
   const [closed, setClosed] = useState<Set<string>>(() => new Set());
   const picked = useMemo(() => new Set(value), [value]);
   const groups = useMemo(() => groupHosts(hosts, search), [hosts, search]);
-  const shownIds = groups.flatMap((group) => group.hosts.map((h) => h.id));
+  const shownIds = useMemo(
+    () => groups.flatMap((group) => group.hosts.map((h) => h.id)),
+    [groups],
+  );
+  const searching = search.trim() !== "";
+  const isOpen = (group: HostGroup) =>
+    !group.folder || searching || !closed.has(group.folder);
+  const rowCount = groups.reduce(
+    (count, group) =>
+      count + (group.folder ? 1 : 0) + (isOpen(group) ? group.hosts.length : 0),
+    0,
+  );
+  const { box, rowPx, from, to } = useRowWindow(rowCount);
 
   if (hosts.length === 0) {
     return (
@@ -109,8 +118,6 @@ export function HostPickerView({
   };
   const toggle = (id: number) =>
     single ? onChange([id]) : setMany([id], !picked.has(id));
-  const searching = search.trim() !== "";
-
   const row = (host: PickerHost, nested: boolean) => {
     const checked = picked.has(host.id);
     return (
@@ -118,19 +125,28 @@ export function HostPickerView({
         key={host.id}
         selected={checked}
         onSelect={() => toggle(host.id)}
-        className={nested ? "pl-6" : undefined}
-        icon={
-          single ? (
-            <ServerIcon />
-          ) : (
-            <Checkbox checked={checked} tabIndex={-1} aria-hidden />
-          )
-        }
+        className={nested ? "ps-6" : undefined}
+        checked={single ? undefined : checked}
+        icon={single ? <ServerIcon /> : undefined}
         title={host.name || host.ip}
         detail={host.name ? <span className="font-mono">{host.ip}</span> : null}
       />
     );
   };
+
+  /** The hosts of a folder that are in view, the first at `start`. */
+  const rowsInView = (list: PickerHost[], start: number, nested: boolean) => {
+    const first = Math.min(list.length, Math.max(0, from - start));
+    const end = Math.max(first, Math.min(list.length, to - start));
+    return (
+      <>
+        <Gap rows={first} rowPx={rowPx} />
+        {list.slice(first, end).map((host) => row(host, nested))}
+        <Gap rows={list.length - end} rowPx={rowPx} />
+      </>
+    );
+  };
+  let next = 0;
 
   return (
     <div data-slot="host-picker" className="flex min-w-0 flex-col gap-2">
@@ -175,6 +191,7 @@ export function HostPickerView({
         </div>
       )}
       <List
+        ref={box}
         label={label}
         className="max-h-dialog overflow-y-auto bg-field"
         empty={
@@ -184,28 +201,34 @@ export function HostPickerView({
         }
       >
         {groups.map((group) => {
-          if (!group.folder) return group.hosts.map((host) => row(host, false));
+          const open = isOpen(group);
+          const start = next + (group.folder ? 1 : 0);
+          next = start + (open ? group.hosts.length : 0);
+          if (!group.folder) {
+            return (
+              <Fragment key="no-folder">
+                {rowsInView(group.hosts, start, false)}
+              </Fragment>
+            );
+          }
           const ids = group.hosts.map((host) => host.id);
           const state = folderState(ids, picked);
-          const open = searching || !closed.has(group.folder);
           return (
             <ListGroup
               key={`f:${group.folder}`}
               title={group.folder}
-              icon={
-                <span className="flex items-center gap-2">
-                  {!single && (
-                    <Checkbox
-                      checked={state}
-                      aria-label={t("features.snippets.picker.folder", {
-                        name: group.folder,
-                      })}
-                      onCheckedChange={() => setMany(ids, state !== true)}
-                    />
-                  )}
-                  <FileDirectoryIcon />
-                </span>
+              leading={
+                !single && (
+                  <Checkbox
+                    checked={state}
+                    aria-label={t("features.snippets.picker.folder", {
+                      name: group.folder,
+                    })}
+                    onCheckedChange={() => setMany(ids, state !== true)}
+                  />
+                )
               }
+              icon={<FileDirectoryIcon />}
               count={ids.length}
               open={open}
               onToggle={() =>
@@ -217,7 +240,7 @@ export function HostPickerView({
                 })
               }
             >
-              {group.hosts.map((host) => row(host, true))}
+              {open && rowsInView(group.hosts, start, true)}
             </ListGroup>
           );
         })}

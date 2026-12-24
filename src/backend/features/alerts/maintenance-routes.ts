@@ -2,6 +2,7 @@ import type { Request, Response, Router } from "express";
 import type { MaintenanceWindow } from "../../../types/alerts/types.js";
 import type { FeatureContext } from "../types.js";
 import { actor } from "../shared/requests.js";
+import { editableBy } from "./hosts.js";
 import { folderCovers, type Maintenance } from "./maintenance.js";
 import { positiveInt } from "./route-values.js";
 import type { AlertStream } from "./stream.js";
@@ -30,31 +31,24 @@ export function registerMaintenanceRoutes(router: Router, deps: Deps): void {
     }
   };
 
-  const canEdit = async (hostId: number) =>
-    (await ctx.hosts.checkAccess(hostId, "edit")).hasAccess;
+  type Hosts = Awaited<ReturnType<typeof ctx.hosts.list>>;
 
   /** The hosts a window covers, among those the caller can see. */
-  async function coveredHosts(row: MaintenanceRow) {
-    const hosts = await ctx.hosts.list();
-    return hosts.filter((host) =>
+  const coveredBy = (row: MaintenanceRow, hosts: Hosts) =>
+    hosts.filter((host) =>
       row.hostId != null
         ? host.id === Number(row.hostId)
         : !!row.folder && folderCovers(row.folder, host.folder),
     );
-  }
 
-  async function mayRemove(
+  const mayRemove = (
     userId: string,
     row: MaintenanceRow,
-  ): Promise<boolean> {
-    if (row.userId === userId) return true;
-    const hosts = await coveredHosts(row);
-    if (!hosts.length) return false;
-    for (const host of hosts) {
-      if (!(await canEdit(host.id))) return false;
-    }
-    return true;
-  }
+    covered: Hosts,
+    mayEdit: (hostId: number) => boolean,
+  ) =>
+    row.userId === userId ||
+    (covered.length > 0 && covered.every((host) => mayEdit(host.id)));
 
   async function readInput(
     userId: string,
@@ -66,21 +60,17 @@ export function registerMaintenanceRoutes(router: Router, deps: Deps): void {
       typeof body.folder === "string" ? body.folder.trim().slice(0, 500) : "";
     if (!hostId === !folder) return bad("Name a host or a folder");
 
+    const mayEdit = await editableBy(userId);
     if (hostId) {
-      if (!(await canEdit(hostId))) {
+      if (!mayEdit(hostId)) {
         return bad("You need edit rights on this host", 403);
       }
-    } else {
-      let editable = false;
-      for (const host of await ctx.hosts.list()) {
-        if (folderCovers(folder, host.folder) && (await canEdit(host.id))) {
-          editable = true;
-          break;
-        }
-      }
-      if (!editable) {
-        return bad("You need edit rights on a host in this folder", 403);
-      }
+    } else if (
+      !(await ctx.hosts.list()).some(
+        (host) => folderCovers(folder, host.folder) && mayEdit(host.id),
+      )
+    ) {
+      return bad("You need edit rights on a host in this folder", 403);
     }
 
     const reason =
@@ -140,15 +130,23 @@ export function registerMaintenanceRoutes(router: Router, deps: Deps): void {
   router.get("/maintenance", async (_req: Request, res: Response) => {
     const userId = actor(ctx);
     const now = Date.now();
+    const rows = (await timed.listMaintenance()).filter(
+      (row) => !row.endsAt || Date.parse(row.endsAt) > now,
+    );
+    if (!rows.length) return res.json([]);
+    const [hosts, mayEdit, views] = await Promise.all([
+      ctx.hosts.list(),
+      editableBy(userId),
+      maintenance.view(rows, now),
+    ]);
     const windows: (MaintenanceWindow & { hostName: string | null })[] = [];
-    for (const row of await timed.listMaintenance()) {
-      if (row.endsAt && Date.parse(row.endsAt) <= now) continue;
-      const hosts = await coveredHosts(row);
-      if (row.userId !== userId && !hosts.length) continue;
+    for (const [index, row] of rows.entries()) {
+      const covered = coveredBy(row, hosts);
+      if (row.userId !== userId && !covered.length) continue;
       windows.push({
-        ...(await maintenance.view(row, now)),
-        hostName: row.hostId != null ? (hosts[0]?.name ?? null) : null,
-        canRemove: await mayRemove(userId, row),
+        ...views[index],
+        hostName: row.hostId != null ? (covered[0]?.name ?? null) : null,
+        canRemove: mayRemove(userId, row, covered, mayEdit),
       });
     }
     res.json(windows);
@@ -247,7 +245,8 @@ export function registerMaintenanceRoutes(router: Router, deps: Deps): void {
     });
     changed();
     const row = (await timed.getMaintenance(id))!;
-    res.status(201).json(await maintenance.view(row, Date.now()));
+    const [view] = await maintenance.view([row], Date.now());
+    res.status(201).json(view);
   });
 
   /**
@@ -273,7 +272,16 @@ export function registerMaintenanceRoutes(router: Router, deps: Deps): void {
     const userId = actor(ctx);
     const id = positiveInt(req.params.id);
     const row = id ? await timed.getMaintenance(id) : null;
-    if (!id || !row || !(await mayRemove(userId, row))) {
+    if (
+      !id ||
+      !row ||
+      !mayRemove(
+        userId,
+        row,
+        coveredBy(row, await ctx.hosts.list()),
+        await editableBy(userId),
+      )
+    ) {
       return res.status(404).json({ error: "Maintenance window not found" });
     }
     // One already running keeps its past time out of the uptime history.

@@ -3,13 +3,7 @@ import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { CopyIcon } from "@/components/icons";
 import { copyToClipboard } from "@/lib/clipboard";
-import { serverCallbackUrl } from "@/lib/server-callback-url";
-
-const CALLBACK_PATH = "/plugin-api/opkssh/callback";
-
-export function redirectUri(): string {
-  return serverCallbackUrl(CALLBACK_PATH);
-}
+import { redirectUri } from "@/features/opkssh/redirect-uri";
 
 export function RedirectUriSetting() {
   const { t } = useTranslation();
@@ -21,7 +15,10 @@ export function RedirectUriSetting() {
         {t("settings.redirectUri.label")}
       </span>
       <div className="flex min-w-0 items-center gap-1">
-        <code className="flex-1 min-w-0 truncate text-small font-mono text-fg-dim px-2 py-1">
+        <code
+          translate="no"
+          className="flex-1 min-w-0 truncate text-small font-mono text-fg-dim px-2 py-1"
+        >
           {uri}
         </code>
         <Button

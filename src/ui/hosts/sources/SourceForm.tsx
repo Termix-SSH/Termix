@@ -30,7 +30,7 @@ import { HostParentPicker } from "@/hosts/HostParentPicker";
 import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
 import { useCredentialOptions } from "@/hosts/editor/use-credential-options";
 import { useFolderOptions } from "@/hosts/editor/use-folder-options";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import type {
   HostSourceInfo,
   SourceField,
@@ -39,7 +39,8 @@ import type {
   SourcePlacement,
   SourceTypeInfo,
 } from "@/types/host-sources";
-import { MachineList, newMachines } from "./MachineList";
+import { MachineList } from "./MachineList";
+import { newMachines } from "@/hosts/sources/new-machines";
 
 const INTERVALS = [15, 30, 60, 360, 720, 1440];
 // Whoever wants one of these on every new host saves it as a credential.
@@ -231,7 +232,7 @@ export function SourceForm({
     return () => {
       reads.current = -1;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on opening, later changes read for themselves
   }, []);
 
   const change = (field: SourceField, value: unknown) => {

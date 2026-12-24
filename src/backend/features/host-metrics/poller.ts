@@ -21,6 +21,7 @@ import type { SavedUpdates } from "./widgets/updates.js";
 import { runWithoutActor } from "../../plugins/actor.js";
 import { pluginEvents } from "../../plugins/events.js";
 import type { FeatureContext } from "../types.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 const DEFAULT_METRICS_INTERVAL = 30;
 const DEFAULT_RETENTION_DAYS = 7;
@@ -163,7 +164,7 @@ export class MetricsPoller {
         this.deps.log.warn("Could not start metrics polling", {
           operation: "start_metrics_unhandled",
           hostId,
-          error: error instanceof Error ? error.message : String(error),
+          error: getErrorMessage(error),
         });
       });
     } else this.pollForNeeds(hostId);
@@ -471,15 +472,15 @@ export class MetricsPoller {
   async poll(host: MetricsHost): Promise<void> {
     const { state, log } = this.deps;
     if (!this.polled.has(host.id)) return;
+    const needs = this.needsFor(host.id);
+    // Set first, so a poll that is skipped or fails is not repeated right away.
+    this.sampledFor.set(host.id, needs);
     if (state.authFailures.shouldSkip(host.id)) return;
     if (state.backoff.shouldSkip(host.id)) return;
 
     const settings = await this.settingsFor(host.id);
     if (!settings.metricsEnabled) return;
 
-    const needs = this.needsFor(host.id);
-    // Set before the poll, so one that fails is not repeated right away.
-    this.sampledFor.set(host.id, needs);
     await this.loadUpdates(host.id);
 
     try {
@@ -608,7 +609,7 @@ export class MetricsPoller {
       this.deps.log.warn("Failed to write metrics history", {
         operation: "insert_metrics_history",
         hostId,
-        error: error instanceof Error ? error.message : String(error),
+        error: getErrorMessage(error),
       });
     }
   }

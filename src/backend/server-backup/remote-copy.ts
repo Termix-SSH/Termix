@@ -12,7 +12,7 @@ import { getErrorMessage } from "../utils/error-message.js";
 const ownName = (id: string) =>
   new RegExp(`^termix-[\\w.-]*-(\\d{8}-\\d{6})-${id}\\.tmxbackup$`);
 
-export async function pruneBucket(
+async function pruneBucket(
   client: S3Client,
   prefix: string,
   id: string,

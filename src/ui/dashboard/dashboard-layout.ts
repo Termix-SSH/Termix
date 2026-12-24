@@ -210,8 +210,8 @@ export function legacyDefaultGrid(registered: string[]): GridCard[] {
 }
 
 /** Feature cards the default dashboard shows when their feature is on. */
-export const ALERTS_CARD = "alerts-inbox";
-export const LINKS_CARD = "service_links";
+const ALERTS_CARD = "alerts-inbox";
+const LINKS_CARD = "service_links";
 
 export const FLEET_HEIGHT = 150;
 const ROW_HEIGHT = 360;

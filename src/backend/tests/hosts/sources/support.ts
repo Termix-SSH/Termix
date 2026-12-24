@@ -28,7 +28,7 @@ export const USER = "user-1";
 
 type Settings = Record<string, Record<string, unknown>>;
 
-export function fakeHosts(
+function fakeHosts(
   context: DatabaseContext,
   settings = new Map<number, Settings>(),
   featureId = "fake",

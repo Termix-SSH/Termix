@@ -95,6 +95,7 @@ export function createKeyHandler(s: TerminalSession) {
   };
   return (e: KeyboardEvent): boolean => {
     const term = s.term;
+    if (e.type === "keyup") s.kitty?.handleKeyUp(e);
     if (e.type !== "keydown" || !term) return true;
 
     // Bindings never take the keys of an open completion list.
@@ -155,11 +156,15 @@ export function createKeyHandler(s: TerminalSession) {
     // xterm swallows every keydown, so app shortcuts go to the shell here.
     if (only(e, { ctrl: true, shift: true }) && GLOBAL_CODES.includes(e.code)) {
       // In a plugin view there is no handler: let the key go up instead.
-      if (globalShortcutHandler.current) {
+      const app = globalShortcutHandler.current;
+      if (app) {
         e.stopPropagation();
-        globalShortcutHandler.current(e);
+        app(e);
       }
-      return false;
+      // Enter only zooms a split pane. With nothing to zoom, a program that
+      // asked for every key gets it.
+      const unused = e.code === "Enter" && !e.defaultPrevented;
+      if (!unused || !s.kitty?.flags()) return false;
     }
     // Only keep the key when core moved to another pane. Otherwise it goes
     // to the shell, where Alt+Arrow jumps a word.
@@ -192,8 +197,9 @@ export function createKeyHandler(s: TerminalSession) {
       return false;
     }
 
-    // Browser shortcuts the shell should get as control keys.
-    if (only(e, { ctrl: true, alt: true })) {
+    // Browser shortcuts the shell should get as control keys. With the kitty
+    // protocol on, the program gets the key itself below.
+    if (only(e, { ctrl: true, alt: true }) && !s.kitty?.flags()) {
       const key = e.key.toLowerCase();
       if (["w", "t", "n", "q"].includes(key)) {
         s.sendUserInput(String.fromCharCode(key.charCodeAt(0) - 96));
@@ -201,6 +207,8 @@ export function createKeyHandler(s: TerminalSession) {
       }
     }
 
-    return s.autocomplete.handleKey(e) ?? true;
+    const passed = s.autocomplete.handleKey(e);
+    if (passed === false) return false;
+    return s.kitty?.handleKeyDown(e) ? false : (passed ?? true);
   };
 }

@@ -3,6 +3,7 @@
  * and can be left out, so a poll only reads what something shows. Works in
  * dash and BusyBox, and with any awk.
  */
+import { capLines } from "../../utils/cap-lines.js";
 import { shellQuote } from "./text.js";
 
 /** Read on every poll when wanted. The basics always run. */
@@ -14,6 +15,7 @@ export type SampleFact =
   | "cpu_hardware"
   | "disk_hardware"
   | "network_hardware"
+  | "gpu_hardware"
   | "login_stats"
   | "ports"
   | "firewall"
@@ -109,7 +111,7 @@ s=; i=; { read -r s <"$d/operstate"; read -r i <"$d/ifindex"; } 2>/dev/null
 done`;
 
 const FACTS: Record<
-  Exclude<SampleFact, "firewall" | "updates" | "login_stats">,
+  Exclude<SampleFact, "firewall" | "updates" | "login_stats" | "gpu_hardware">,
   string
 > = {
   cores: `mark CORES; nproc 2>/dev/null || grep -c ^processor /proc/cpuinfo 2>/dev/null`,
@@ -197,8 +199,8 @@ export function buildSampleScript(options: SampleOptions): string {
     `mark(){ printf '\\n@@%s\\n' "$1"; }`,
     `U=; { read -r U </proc/sys/kernel/ostype; } 2>/dev/null; [ -n "$U" ] || U=$(uname -s 2>/dev/null)`,
     `mark OS; printf '%s\\n' "$U"`,
-    // macOS has its own collectors.
-    `[ "$U" = Darwin ] && exit 0`,
+    // macOS and FreeBSD have their own script.
+    `case "$U" in Darwin|FreeBSD) exit 0 ;; esac`,
     // An old BusyBox timeout has other arguments, so try it once.
     `T=; timeout 5 true >/dev/null 2>&1 && T="timeout 10"`,
     procScript(parts),
@@ -236,7 +238,9 @@ export function buildSampleScript(options: SampleOptions): string {
 /** Splits script output into its `@@NAME` sections. The first of a name wins. */
 export function sampleSections(output: string): Record<string, string> {
   const result: Record<string, string> = {};
-  for (const part of output.split(/(?:^|\n)@@/).slice(1)) {
+  for (const part of capLines(output)
+    .split(/(?:^|\n)@@/)
+    .slice(1)) {
     const end = part.indexOf("\n");
     const name = (end < 0 ? part : part.slice(0, end)).trim();
     if (!name || Object.hasOwn(result, name)) continue;

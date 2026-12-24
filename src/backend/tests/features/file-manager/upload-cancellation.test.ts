@@ -67,6 +67,8 @@ function sftp() {
   };
 }
 
+const settled = () => new Promise((resolve) => setImmediate(resolve));
+
 describe("chunk upload disconnects", () => {
   it.each(["false", "true"])(
     "opens the first chunk with overwrite=%s and never deletes a rejected destination",
@@ -76,7 +78,7 @@ describe("chunk upload disconnects", () => {
       const { req, res, start } = setup();
       Object.assign(req.query, { overwrite });
       start();
-      await Promise.resolve();
+      await settled();
       expect(remote.createWriteStream).toHaveBeenCalledWith("/upload.bin", {
         flags: overwrite === "false" ? "wx" : "w",
         start: 0,
@@ -93,7 +95,7 @@ describe("chunk upload disconnects", () => {
     getSessionSftp.mockResolvedValue(remote);
     const { res, start } = setup();
     start();
-    await Promise.resolve();
+    await settled();
     expect(remote.createWriteStream).toHaveBeenCalledOnce();
     remote.stream.emit("open", Buffer.from("handle"));
     res.emit("close");
@@ -118,7 +120,7 @@ describe("chunk upload disconnects", () => {
     start();
     res.emit("close");
     connect(remote);
-    await Promise.resolve();
+    await settled();
     expect(remote.createWriteStream).not.toHaveBeenCalled();
     expect(res.json).not.toHaveBeenCalled();
     remote.stream.destroy();
@@ -129,7 +131,7 @@ describe("chunk upload disconnects", () => {
     getSessionSftp.mockResolvedValue(remote);
     const { res, start } = setup();
     start();
-    await Promise.resolve();
+    await settled();
     remote.stream.emit("finish");
     expect(res.json).toHaveBeenCalledWith(
       expect.objectContaining({ complete: true }),

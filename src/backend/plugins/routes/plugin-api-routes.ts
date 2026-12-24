@@ -57,6 +57,8 @@ const router = express.Router();
  */
 router.use("/:pluginId", (req: Request, res: Response, next) => {
   const pluginId = String(req.params.pluginId);
+  // An escaped id never gets here from a client, and path rules can't read it.
+  if (!req.baseUrl.endsWith(`/${pluginId}`)) return notServing(res, "");
   const pluginRouter = getPluginRouter(pluginId);
 
   if (pluginRouter) {
@@ -67,7 +69,8 @@ router.use("/:pluginId", (req: Request, res: Response, next) => {
   void wakePlugin(pluginId).then((woke) => {
     const started = woke ? getPluginRouter(pluginId) : undefined;
     if (started) started(req, res, next);
-    else notServing(res, pluginId);
+    // It runs and has no routes. Phone apps read a 404 as "not on this server".
+    else notServing(res, woke ? "" : pluginId);
   });
 });
 

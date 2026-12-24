@@ -7,10 +7,8 @@ interface PooledConnection {
   client: Client;
   lastUsed: number;
   activeChannels: number;
-  inUse: boolean;
   /** Hands out no new channels; ends once its last channel is released. */
   retired?: boolean;
-  hostKey: string;
 }
 
 interface ConnectionWaiter {
@@ -144,8 +142,6 @@ export class SSHConnectionPool {
         client,
         lastUsed: Date.now(),
         activeChannels: 1,
-        inUse: true,
-        hostKey: key,
       };
       // Re-read after the await: concurrent connects and removals may have
       // replaced this key's array in the meantime.
@@ -212,7 +208,6 @@ export class SSHConnectionPool {
         else this.waiters.set(key, queue);
         clearTimeout(waiter.timer);
         connection.activeChannels += 1;
-        connection.inUse = true;
         connection.lastUsed = Date.now();
         waiter.resolve(connection.client);
         continue;
@@ -254,7 +249,6 @@ export class SSHConnectionPool {
     const { connection, connections } = this.pickAvailableConnection(key);
     if (connection) {
       connection.activeChannels += 1;
-      connection.inUse = true;
       connection.lastUsed = Date.now();
       return connection.client;
     }
@@ -283,7 +277,6 @@ export class SSHConnectionPool {
       return;
     }
     if (pooled.activeChannels === 0) {
-      pooled.inUse = false;
       pooled.lastUsed = Date.now();
     }
     this.wakeWaiter(key);
@@ -354,10 +347,6 @@ export class SSHConnectionPool {
           conn.activeChannels === 0 &&
           now - conn.lastUsed > this.idleMaxAgeMs
         ) {
-          endQuietly(conn.client);
-          return false;
-        }
-        if (!isClientHealthy(conn.client)) {
           endQuietly(conn.client);
           return false;
         }

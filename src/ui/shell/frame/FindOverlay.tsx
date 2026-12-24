@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "@/app-api";
 import { SearchIcon } from "@/components/icons";
 import { OverlayBox, BareInput, FrameRule } from "@/components/frame-kit";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { useFindSections } from "./find";
-import { FindList, useFindKeys } from "./FindList";
+import { FindList } from "./FindList";
+import { useFindKeys } from "@/shell/frame/use-find-keys";
 
 /**
  * "Find anything" as a box over the page, from the shortcut. The same search
@@ -62,6 +63,7 @@ function FindOverlayBox({ onClose }: { onClose: () => void }) {
             }
             keys.onKeyDown(event);
           }}
+          {...keys.inputProps}
           placeholder={t("frame.findAnything")}
           aria-label={t("frame.findAnything")}
           className="min-w-0 flex-1 bg-transparent text-medium outline-none placeholder:text-fg-dim"

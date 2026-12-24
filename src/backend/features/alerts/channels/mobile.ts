@@ -7,10 +7,10 @@ const EXPO_TOKEN = /^Expo(?:nent)?PushToken\[[^\]\s]{1,200}\]$/;
 
 export const EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send";
 
-/** Expo said the phone no longer takes pushes, so the channel should stop. */
+/** The phone or browser no longer takes pushes, so the channel should stop. */
 export class DeviceGoneError extends Error {
-  constructor() {
-    super("The phone is no longer registered for notifications");
+  constructor(message = "The phone is no longer registered for notifications") {
+    super(message);
     this.name = "DeviceGoneError";
   }
 }

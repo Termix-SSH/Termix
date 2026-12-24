@@ -8,7 +8,8 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
-import { Client, Server, utils, type SFTPWrapper } from "ssh2";
+import type { Duplex } from "node:stream";
+import { Client, Server, utils, type Connection, type SFTPWrapper } from "ssh2";
 
 const { STATUS_CODE, OPEN_MODE } = utils.sftp;
 
@@ -31,6 +32,10 @@ export interface LocalSshServer {
   commands: string[];
   /** Commands that answer this way instead of running. */
   stub: Map<RegExp, { stdout?: string; stderr?: string; code?: number }>;
+  /** A channel to the agent the last client forwarded, like a program there gets. */
+  openAgent: () => Promise<Duplex>;
+  /** Cuts every connection but the first ones, like a link that drops. */
+  drop: (keep?: number) => number;
   close: () => Promise<void>;
 }
 
@@ -100,7 +105,11 @@ function serveSftp(sftp: SFTPWrapper, home: string, tmp?: string): void {
 
   sftp.on("REALPATH", (reqid, p) =>
     attempt(reqid, () => {
-      const resolved = full(p);
+      const asked = full(p);
+      const isLink = fs
+        .lstatSync(asked, { throwIfNoEntry: false })
+        ?.isSymbolicLink();
+      const resolved = isLink ? fs.realpathSync(asked) : asked;
       sftp.name(reqid, [
         { filename: resolved, longname: resolved, attrs: NO_ATTRS },
       ]);
@@ -209,6 +218,8 @@ function serveSftp(sftp: SFTPWrapper, home: string, tmp?: string): void {
   sftp.on("SETSTAT", (reqid, p, attrs) =>
     attempt(reqid, () => {
       if (attrs.mode !== undefined) fs.chmodSync(full(p), attrs.mode);
+      if (attrs.mtime !== undefined)
+        fs.utimesSync(full(p), Number(attrs.atime), Number(attrs.mtime));
       ok(reqid);
     }),
   );
@@ -250,6 +261,7 @@ export async function startLocalSshServer(
   const commands: string[] = [];
   const stub: LocalSshServer["stub"] = new Map();
   const clients = new Set<{ end: () => void }>();
+  let forwarding: Connection | null = null;
 
   const server = new Server({ hostKeys: [hostKey] }, (client) => {
     clients.add(client);
@@ -263,6 +275,10 @@ export async function startLocalSshServer(
         const session = acceptSession();
         session.on("env", (accept) => accept?.());
         session.on("pty", (accept) => accept?.());
+        session.on("auth-agent", (accept) => {
+          forwarding = client;
+          accept?.();
+        });
         session.on("sftp", (accept) => serveSftp(accept(), home, tmp));
         session.on("exec", (accept, _reject, info) => {
           const stream = accept();
@@ -307,6 +323,28 @@ export async function startLocalSshServer(
     port,
     commands,
     stub,
+    openAgent: () =>
+      new Promise((resolve, reject) => {
+        if (!forwarding) return reject(new Error("No agent was forwarded"));
+        // ssh2's server has no call for this one, so it borrows x11's.
+        const { _protocol: protocol } = forwarding as unknown as {
+          _protocol: Record<string, (...args: number[]) => void>;
+        };
+        const x11 = protocol.x11;
+        protocol.x11 = protocol.openssh_authAgent;
+        try {
+          forwarding.x11("", 0, (error, channel) =>
+            error ? reject(error) : resolve(channel),
+          );
+        } finally {
+          protocol.x11 = x11;
+        }
+      }),
+    drop: (keep = 0) => {
+      const cut = [...clients].slice(keep);
+      for (const client of cut) client.end();
+      return cut.length;
+    },
     close: () =>
       new Promise<void>((resolve) => {
         for (const client of clients) client.end();

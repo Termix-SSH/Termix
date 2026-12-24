@@ -1,7 +1,6 @@
 /** Matching what a scan found to saved hosts, and adding the rest. */
 
 import { createCurrentHostRepository } from "../../database/repositories/factory.js";
-import { applyFolderAccessRules } from "../../rbac/folder-access-inheritance.js";
 import { logAudit, getAuditUsername } from "../../audit/audit-logger.js";
 import { runAsActor } from "../../plugins/actor.js";
 import { sshLogger } from "../../logging/logger.js";
@@ -153,10 +152,7 @@ export async function addFoundHosts(
         continue;
       }
       try {
-        const host = await writes.create(input);
-        await applyFolderAccessRules(host.id, userId, options.folder).catch(
-          () => {},
-        );
+        await writes.create(input);
         result.added++;
       } catch (error) {
         result.failed++;

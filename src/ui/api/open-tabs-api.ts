@@ -2,9 +2,6 @@ import { authApi } from "@/main-axios";
 import { createTtlRequestCache } from "@/lib/ttl-request-cache";
 import type { CustomKeybinding } from "@/types/keybindings";
 
-// OPEN TABS API
-// ============================================================================
-
 export interface OpenTabRecord {
   id: string;
   userId: string;
@@ -103,10 +100,6 @@ export async function getSessionTimeoutMinutes(): Promise<number> {
   return Number(response.data?.minutes) || 30;
 }
 
-// ============================================================================
-// USER PREFERENCES API
-// ============================================================================
-
 export interface UserPreferences {
   reopenTabsOnLogin: boolean;
   theme?: string | null;
@@ -127,6 +120,8 @@ export interface UserPreferences {
   compactHostView?: boolean | null;
   statusColorScheme?: string | null;
   customKeybindings?: string | null;
+  /** JSON, see types/date-format.ts. */
+  dateFormat?: string | null;
   /** Layout this user chose; null follows the admin default. */
   layoutId?: string | null;
   /** Theme this user chose; null follows the admin default. */

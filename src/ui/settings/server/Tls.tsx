@@ -1,3 +1,4 @@
+import { formatDateTime, formatDate } from "@/lib/format";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -18,29 +19,10 @@ import {
 import { Muted, SettingRow } from "../parts";
 import { AutoCertificate } from "./AutoCertificate";
 import { apiErrorMessage } from "@/lib/error-message";
+import { certState } from "@/settings/server/cert-state";
+import { DAY_MS, type CertState } from "@/settings/server/cert-state";
 
-type CertState = "none" | "valid" | "expiring" | "expired";
-
-const DAY_MS = 86_400_000;
 const POLL_MS = 2000;
-
-export function certState(
-  status: TlsStatus | null,
-  renewing = false,
-  now = Date.now(),
-): CertState {
-  const cert = status?.certificate;
-  if (!cert) return "none";
-  const end = new Date(cert.notAfter).getTime();
-  if (end <= now) return "expired";
-  // One that renews by itself is only late in the last sixth of its life.
-  const life = end - new Date(cert.notBefore).getTime();
-  const soon = renewing
-    ? Math.min(7 * DAY_MS, life / 6)
-    : Math.min(30 * DAY_MS, life / 3);
-  if (end - now < soon) return "expiring";
-  return "valid";
-}
 
 const STATE_BADGE = {
   none: "neutral",
@@ -162,12 +144,7 @@ export function Tls() {
     !!info &&
     Date.parse(info.notAfter) - Date.parse(info.notBefore) < 10 * DAY_MS;
   const date = (value: string) =>
-    short
-      ? new Date(value).toLocaleString(undefined, {
-          dateStyle: "short",
-          timeStyle: "short",
-        })
-      : new Date(value).toLocaleDateString();
+    short ? formatDateTime(value) : formatDate(value);
   const due = !!auto?.renewsAt && Date.parse(auto.renewsAt) <= Date.now();
   // A plugin from the registry can renew it too.
   const renewer = renewing ? null : (tls?.renewal ?? null);

@@ -30,7 +30,7 @@ export class OIDCTokenFormatError extends Error {
 export function normalizeIssuer(url: string): string {
   return url
     .trim()
-    .replace(/\/+$/, "")
+    .replace(/(?<!\/)\/+$/, "")
     .replace(/\/\.well-known\/openid-configuration$/, "");
 }
 
@@ -289,7 +289,7 @@ export async function verifyOIDCToken(
   }
 
   const fetchOptions = buildFetchOptions(caCert, [issuerUrl]);
-  const configuredIssuerUrl = issuerUrl.trim().replace(/\/+$/, "");
+  const configuredIssuerUrl = issuerUrl.trim().replace(/(?<!\/)\/+$/, "");
   const normalizedIssuerUrl = normalizeIssuer(issuerUrl);
   const possibleIssuers = [
     normalizedIssuerUrl,

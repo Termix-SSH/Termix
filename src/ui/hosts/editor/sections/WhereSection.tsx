@@ -20,12 +20,10 @@ import { parsePastedAddress } from "../parse-address";
 import type { HostFormState } from "../use-host-form";
 import { Field, NumberInput } from "../fields";
 import { useFolderOptions } from "../use-folder-options";
-
-// Shown as the joined buttons; the other types sit in a menu.
-const MAIN_TYPES = ["enableSsh", "enableRdp", "enableVnc", "enableTelnet"];
+import { MAIN_TYPES } from "@/hosts/editor/sections/main-types";
 
 /** The connection types a host has. More than one can be on. */
-export function TypeToggles({ state }: { state: HostFormState }) {
+function TypeToggles({ state }: { state: HostFormState }) {
   const { t } = useTranslation();
   const pluginProtocols = useHostProtocols();
   const types = [
@@ -101,6 +99,8 @@ function PlacementField({
     form.parentHostId ? "parentHost" : "folder",
   );
   const { folderPaths, folderMeta } = useFolderOptions(hosts);
+  // Only the owner places a host in their folders.
+  if (state.isShared) return null;
 
   return (
     <FormRow

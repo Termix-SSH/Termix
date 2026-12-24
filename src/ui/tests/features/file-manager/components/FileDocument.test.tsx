@@ -110,6 +110,28 @@ describe("FileDocument", () => {
     expect(viewer!.content).toBe("hello");
   });
 
+  it("saves a Windows file with its own line ends", async () => {
+    api.readSSHFile.mockResolvedValue({
+      content: "a\r\nb\r\n",
+      encoding: "utf8",
+    });
+    render(
+      <FileDocument
+        onClose={() => {}}
+        file={{ ...file }}
+        sshSessionId="s"
+        sshHost={host}
+      />,
+    );
+    await waitFor(() => expect(viewer?.savedContent).toBe("a\r\nb\r\n"));
+    vi.useFakeTimers();
+    act(() => viewer!.onContentChange("a\nc\n"));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60_000);
+    });
+    expect(api.writeSSHFile.mock.calls[0][2]).toBe("a\r\nc\r\n");
+  });
+
   it("does not report an auto save that failed", async () => {
     await open();
     vi.useFakeTimers();

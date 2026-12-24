@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
@@ -23,7 +24,7 @@ import { RowMenuButton, type RowAction } from "@/components/row-actions";
 import { Pane } from "@/components/pane";
 import { SearchBox } from "@/components/search-box";
 import { SubPage } from "@/components/sub-page";
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from "@/components/use-theme";
 import { useConsoleLook } from "@/features/docker/components/console-look";
 import { useSessionFullscreen } from "@/features/remote-desktop/use-session-fullscreen";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -53,7 +54,7 @@ export function RecordingPlayer({
   startAt: number;
   onBack: () => void;
 }) {
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
   const { mode } = useTheme();
   const [recording, setRecording] = useState<Recording | null>(known ?? null);
@@ -237,10 +238,7 @@ export function RecordingPlayer({
   const facts = recording
     ? [
         recording.username,
-        new Intl.DateTimeFormat(language, {
-          dateStyle: "medium",
-          timeStyle: "short",
-        }).format(new Date(recording.startedAt)),
+        formatDateTime(recording.startedAt, { month: "short" }),
         typeName(recording.protocol, t),
       ].filter(Boolean)
     : [];
@@ -348,7 +346,11 @@ export function RecordingPlayer({
           data-check-bg="skip"
           data-seeking={state.seeking || undefined}
         >
-          <div ref={setRoom} className={problem ? "hidden" : undefined} />
+          <div
+            ref={setRoom}
+            dir="ltr"
+            className={problem ? "hidden" : undefined}
+          />
           {!player && !problem && (
             <div className="absolute inset-0 flex">
               <LoadingState />

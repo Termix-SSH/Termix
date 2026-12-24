@@ -5,12 +5,14 @@
  * can't drift apart.
  */
 
-export interface DesktopDeepLink {
+interface DesktopDeepLink {
   url: string;
   source: "os-scheme" | "command-line";
 }
 
-export interface DesktopViewBounds {
+type DesktopLinkItem = DesktopDeepLink | DesktopConnectItem | DesktopAction;
+
+interface DesktopViewBounds {
   x: number;
   y: number;
   width: number;
@@ -18,7 +20,7 @@ export interface DesktopViewBounds {
 }
 
 /** A page comes as a url (the shell's own) or a grant a plugin's backend made. */
-export interface DesktopViewOptions {
+interface DesktopViewOptions {
   id: string;
   url?: string;
   grant?: string;
@@ -27,7 +29,7 @@ export interface DesktopViewOptions {
   visible: boolean;
 }
 
-export interface DesktopDialogOptions {
+interface DesktopDialogOptions {
   title?: string;
   buttonLabel?: string;
   message?: string;
@@ -37,26 +39,26 @@ export interface DesktopDialogOptions {
   properties?: string[];
 }
 
-export interface DesktopActionResult {
+interface DesktopActionResult {
   success: boolean;
   error?: string;
 }
 
-export interface DesktopTempResult extends DesktopActionResult {
+interface DesktopTempResult extends DesktopActionResult {
   tempId?: string;
   path?: string;
 }
 
-export interface DesktopTempFile {
+interface DesktopTempFile {
   content: string;
   encoding?: "base64" | "utf8";
 }
 
 export type DesktopUpdateMode = "automatic" | "prompt" | "never";
 
-export type DesktopInstallKind = "auto" | "manual" | "store" | "disabled";
+type DesktopInstallKind = "auto" | "manual" | "store" | "disabled";
 
-export type DesktopUpdateStatus =
+type DesktopUpdateStatus =
   | "idle"
   | "checking"
   | "available"
@@ -135,14 +137,76 @@ export type DesktopConnectItem =
   /** Links of this kind are turned off. */
   | { off: DesktopConnectRequest["protocol"] };
 
+/**
+ * Something the system asked the app to do, handed to the page: a clicked
+ * alert notification, or the global shortcut. Only the main process makes
+ * these, never a link.
+ */
+export type DesktopAction =
+  | { action: "terminal" }
+  | { action: "alerts" }
+  | {
+      action: "alert";
+      /** An alert of the linked server, which this app's inbox doesn't hold. */
+      title: string;
+      body: string;
+      severity: string;
+      /** The host on this computer, when the alert names one. */
+      hostId: number | null;
+    };
+
+/** A host offered in the jump list or the Dock menu. */
+export interface DesktopHostShortcut {
+  id: number;
+  name: string;
+  pinned: boolean;
+}
+
+/** The words the main process shows, in the person's language. */
+interface DesktopSystemTexts {
+  lockedAlertTitle: string;
+  lockedAlertBody: string;
+  pinnedHosts: string;
+  recentHosts: string;
+}
+
+/** The system features of the desktop app and what they really do here. */
+export interface DesktopSystemFeatures {
+  notifications: { supported: boolean; on: boolean };
+  startAtLogin: {
+    supported: boolean;
+    /** What the system says, not what was asked. */
+    on: boolean;
+    inTray: boolean;
+    /** Set when the system turned it off or waits for the person. */
+    blocked: "system" | "approval" | null;
+  };
+  /** Null where the system has no jump list or Dock menu. */
+  hostShortcuts: { kind: "jumpList" | "dock"; on: boolean } | null;
+  quickTerminal: {
+    keys: string;
+    /** "taken": another app holds the keys, or the system refused them. */
+    state: "off" | "on" | "taken";
+  };
+}
+
+export interface DesktopSystemChanges {
+  notifications?: boolean;
+  startAtLogin?: boolean;
+  startInTray?: boolean;
+  hostShortcuts?: boolean;
+  /** An Electron accelerator, "" for off. */
+  quickTerminalKeys?: string;
+}
+
 /** What saving desktop settings answers. */
-export interface DesktopSettingsResult extends DesktopActionResult {
+interface DesktopSettingsResult extends DesktopActionResult {
   /** Termix can't become the app for these links itself on this system. */
   pickInSystem?: boolean;
 }
 
 /** The desktop app's own backend. */
-export interface EmbeddedServerStatus {
+interface EmbeddedServerStatus {
   running: boolean;
   /** Null when the dev runner owns the backend. */
   pluginsListed: boolean | null;
@@ -176,6 +240,8 @@ export interface DesktopShellAdded {
 
 /** The words and colors of the lock window, which has no page of ours in it. */
 export interface DesktopLockLook {
+  /** The picked language, for the window's html lang. */
+  lang?: string;
   texts: {
     title: string;
     intro: string;
@@ -237,13 +303,23 @@ export interface DesktopBridge {
   backendPort: number | undefined;
   getAppVersion: () => Promise<string>;
   getPlatform: () => Promise<string>;
+  /** Whether a screen reader or other assistive tool is running. */
+  isScreenReaderActive: () => Promise<boolean>;
   /** Kept so the interface size can reset a zoom an earlier build applied. */
   setZoomFactor: (factor: number) => void;
 
   /** The callback gets every new link, the promise the ones before it. */
   onDeepLink: (
-    callback: (link: DesktopDeepLink | DesktopConnectItem) => void,
-  ) => Promise<(DesktopDeepLink | DesktopConnectItem)[]>;
+    callback: (link: DesktopLinkItem) => void,
+  ) => Promise<DesktopLinkItem[]>;
+
+  /** Notifications, start at login, host shortcuts and the global shortcut. */
+  system: {
+    get: () => Promise<DesktopSystemFeatures>;
+    set: (changes: DesktopSystemChanges) => Promise<DesktopSystemFeatures>;
+    setHosts: (hosts: DesktopHostShortcut[]) => void;
+    setTexts: (texts: DesktopSystemTexts) => void;
+  };
 
   /** Whether the app-drawn title bar shows (full screen hides it). */
   getTitleBarVisible: () => Promise<boolean>;
@@ -357,5 +433,7 @@ export interface DesktopBridge {
 
 export interface DesktopClipboard {
   writeText: (text: string) => Promise<boolean>;
+  /** Kept out of clipboard history, and cleared after a while unless 0. */
+  writeSecret?: (text: string, seconds: number) => Promise<boolean>;
   readText: () => Promise<string>;
 }

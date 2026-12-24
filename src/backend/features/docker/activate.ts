@@ -1,4 +1,5 @@
 import { createLogger } from "../shared/logger.js";
+import { createDockerFilesService } from "./files/service.js";
 import { createDockerSessions } from "./sessions.js";
 import { registerRoutes } from "./routes.js";
 import { registerConsole } from "./console.js";
@@ -31,6 +32,7 @@ export async function activate(ctx: FeatureContext) {
   registerTree(router, ctx);
   registerConsole(ctx, log);
   registerServices(ctx, log);
+  ctx.services.provide("docker.files", createDockerFilesService(ctx, sessions));
   registerOperations(ctx, sessions);
   startHostAlerts({
     ctx,

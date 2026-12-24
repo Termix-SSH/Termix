@@ -107,7 +107,7 @@ export function azureTokenRequest(input: {
   // Other clouds can name their own sign in address.
   const authority = (
     input.authority || "https://login.microsoftonline.com"
-  ).replace(/\/+$/, "");
+  ).replace(/(?<!\/)\/+$/, "");
   return tokenRequest(`${authority}/${tenantId}/oauth2/v2.0/token`, {
     grant_type: "client_credentials",
     client_id: input.clientId,
@@ -116,7 +116,7 @@ export function azureTokenRequest(input: {
   });
 }
 
-export const GOOGLE_TOKEN_URI = "https://oauth2.googleapis.com/token";
+const GOOGLE_TOKEN_URI = "https://oauth2.googleapis.com/token";
 
 const b64url = (data: Buffer | string) =>
   Buffer.from(data).toString("base64url");

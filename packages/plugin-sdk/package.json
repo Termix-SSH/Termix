@@ -124,6 +124,7 @@
     "README.md",
     "CHANGELOG.md",
     "PLUGIN-GUIDE.md",
+    "PLUGIN-API.md",
     "client.d.ts",
     "bridge-contract.json",
     "stable-api.json"

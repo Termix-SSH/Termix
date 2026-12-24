@@ -1,6 +1,6 @@
 import type { EngineProtocol } from "./messages.js";
 
-/** Per protocol defaults, the same ones guacd gets through guacamole-lite. */
+/** Per protocol defaults. */
 const CONNECTION_DEFAULTS: Record<EngineProtocol, Record<string, unknown>> = {
   rdp: {
     security: "any",

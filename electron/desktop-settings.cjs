@@ -54,6 +54,10 @@ const DEFAULTS = {
   openSshLinks: false,
   openRdpLinks: false,
   openVncLinks: false,
+  systemNotifications: true,
+  hostShortcuts: true,
+  quickTerminalKeys: "",
+  startInTray: false,
 };
 
 // The settings the app's page may change. The rest are set by the main
@@ -130,6 +134,7 @@ function removeOldSyncFiles() {
 }
 
 module.exports = {
+  writeJson,
   rendererSettings,
   getDesktopSettings,
   saveDesktopSettings,

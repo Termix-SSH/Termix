@@ -3,7 +3,7 @@
  * and matched in the app, against the hosts it already has.
  */
 
-export const SMART_VALUE_FIELDS = [
+const SMART_VALUE_FIELDS = [
   "tag",
   "os",
   "status",
@@ -13,7 +13,7 @@ export const SMART_VALUE_FIELDS = [
   "text",
 ] as const;
 
-export type SmartValueField = (typeof SMART_VALUE_FIELDS)[number];
+type SmartValueField = (typeof SMART_VALUE_FIELDS)[number];
 
 export type SmartRule =
   /** Matches when any one of the values does. */
@@ -40,8 +40,8 @@ export interface SmartFolder {
 export const MAX_SMART_FOLDERS = 50;
 export const MAX_SMART_FOLDER_NAME = 64;
 export const MAX_SMART_RULES = 20;
-export const MAX_SMART_VALUES = 50;
-export const MAX_SMART_VALUE = 128;
+const MAX_SMART_VALUES = 50;
+const MAX_SMART_VALUE = 128;
 export const MAX_SMART_DAYS = 3650;
 
 function readValues(input: unknown): string[] | null {

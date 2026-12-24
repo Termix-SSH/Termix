@@ -13,7 +13,7 @@ import {
 } from "@/components/icons";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { useHostStatus } from "@/lib/ServerStatusContext";
+import { useHostStatus } from "@/lib/server-status.js";
 import { Meter } from "@/components/meter";
 import { useHostStats } from "./host-stats";
 import { useHasHostUptime, useHostUptime } from "./host-uptime";
@@ -54,10 +54,10 @@ import { HostItem } from "@/sidebar/tree/HostItem/HostItem";
 import { duplicateHost } from "./duplicate-host";
 import { CustomFieldValue } from "./CustomFieldValue";
 import { ActionSlot, ComponentSlot } from "@/shell/ActionSlot";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { bulkUpdateSSHHosts } from "@/main-axios";
 import { deleteHosts } from "@/trash/delete";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks.js";
 import { toast } from "sonner";
 import { requestManage } from "@/manage/manage-requests";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -337,7 +337,7 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
     ...(["cpu", "memory", "disk", "uptime"] as const).map((field) => ({
       id: field,
       header: t("hostsPage." + field),
-      width: 90,
+      width: { cpu: 80, memory: 104, disk: 80, uptime: 124 }[field],
       sortValue: (host: Host) => statSort(host, field),
       cell: (host: Host) => (
         <StatusStatCell
@@ -413,7 +413,7 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
           )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button>{t("hostsPage.importExport")}</Button>
+              <Button>{t("hostsPage.more")}</Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
               <ActionSlot
@@ -455,9 +455,13 @@ export function HostsPage({ isVisible = true }: { isVisible?: boolean }) {
                   </DropdownMenuItem>
                 </>
               )}
+              <DropdownMenuSeparator className="first:hidden" />
+              <DropdownMenuItem onSelect={() => setTrash(true)}>
+                <TrashIcon />
+                {t("hostsPage.trash")}
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button onClick={() => setTrash(true)}>{t("hostsPage.trash")}</Button>
           {chosen.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

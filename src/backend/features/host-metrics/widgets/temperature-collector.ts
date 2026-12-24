@@ -5,13 +5,13 @@ interface TemperatureSensor {
   celsius: number;
 }
 
-interface TemperatureMetrics {
-  source: "sysfs" | "sensors" | "none";
+export interface TemperatureMetrics {
+  source: "sysfs" | "sensors" | "sysctl" | "wmi" | "none";
   highestCelsius: number | null;
   sensors: TemperatureSensor[];
 }
 
-function normalizeSensor(
+export function normalizeSensor(
   label: string,
   celsius: number,
 ): TemperatureSensor | null {
@@ -23,7 +23,7 @@ function normalizeSensor(
   };
 }
 
-function summarizeSensors(
+export function summarizeSensors(
   source: TemperatureMetrics["source"],
   sensors: TemperatureSensor[],
 ): TemperatureMetrics {

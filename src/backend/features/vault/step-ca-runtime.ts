@@ -1,4 +1,5 @@
 import type { FeatureContext } from "../types.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 export interface CallbackQuery {
   state?: string;
@@ -36,7 +37,7 @@ export function createRuntime(ctx: FeatureContext) {
 
   function logFailure(operation: string, error: unknown): void {
     ctx.log.warn(
-      `Step CA sign-in handoff failed (${operation}): ${error instanceof Error ? error.message : String(error)}`,
+      `Step CA sign-in handoff failed (${operation}): ${getErrorMessage(error)}`,
     );
   }
 

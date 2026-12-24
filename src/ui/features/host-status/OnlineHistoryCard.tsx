@@ -1,3 +1,9 @@
+import {
+  formatDateTime,
+  formatDate,
+  formatNumber,
+  timeZone,
+} from "@/lib/format";
 import { useEffect, useState, type ComponentType } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
@@ -22,13 +28,13 @@ const MAX_BARS = 90;
 const MIN_DOWN_SHARE = 0.25;
 
 /** "3 d 4 h", "2 h 5 min", "4 min". */
-export function formatDuration(ms: number, locale?: string): string {
+export function formatDuration(ms: number): string {
   const unit = (value: number, name: "day" | "hour" | "minute") =>
-    new Intl.NumberFormat(locale, {
+    formatNumber(value, {
       style: "unit",
       unit: name,
       unitDisplay: "short",
-    }).format(value);
+    });
   const minutes = Math.max(1, Math.round(ms / 60_000));
   const days = Math.floor(minutes / 1440);
   const hours = Math.floor((minutes % 1440) / 60);
@@ -75,8 +81,7 @@ export function createOnlineHistoryCard(
   api: HistoryApi,
 ): ComponentType<CardProps> {
   return function OnlineHistoryCard({ hostId, isVisible = true }: CardProps) {
-    const { t, language } = useTranslation();
-    const locale = language?.replaceAll("_", "-");
+    const { t } = useTranslation();
     const [result, setResult] = useState<{
       hostId: number;
       history: HostHistory | null;
@@ -112,7 +117,7 @@ export function createOnlineHistoryCard(
     const download = async () => {
       if (hostId == null) return;
       try {
-        const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const zone = timeZone();
         saveFile(`termix-online-${hostId}.csv`, await api.csv(hostId, zone));
       } catch {
         toast.error(t("history.downloadFailed"));
@@ -120,30 +125,22 @@ export function createOnlineHistoryCard(
     };
 
     const date = (ms: number) =>
-      new Date(ms).toLocaleDateString(locale, {
-        month: "short",
-        day: "numeric",
-      });
+      formatDate(ms, { month: "short", year: false });
     const time = (ms: number) =>
-      new Date(ms).toLocaleString(locale, {
-        month: "short",
-        day: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-      });
+      formatDateTime(ms, { month: "short", year: false });
     const dayTitle = (day: DayBar) =>
       [
         date(day.start),
         day.percent === null
           ? t(day.maintenanceMs ? "history.maintenance" : "history.noData")
           : formatPercent(day.percent),
-        day.downMs ? formatDuration(day.downMs, locale) : "",
+        day.downMs ? formatDuration(day.downMs) : "",
       ]
         .filter(Boolean)
         .join(" | ");
     const length = (outage: Outage) =>
       [
-        formatDuration(outage.ms, locale),
+        formatDuration(outage.ms),
         outage.unstable ? t("history.unstable") : "",
         outage.to === null ? t("history.ongoing") : "",
       ]
@@ -196,6 +193,8 @@ export function createOnlineHistoryCard(
               ))}
             </dl>
             <div
+              // Time runs left to right.
+              dir="ltr"
               className="flex h-control w-full"
               style={{ gap: "var(--tmx-line-width)" }}
               role="img"

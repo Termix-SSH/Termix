@@ -12,11 +12,14 @@ import { SafeModeNotice } from "@/shell/SafeModeNotice";
 import { TabPortals } from "@/shell/stage/TabPortals";
 import { ShellLayout } from "@/shell/ShellLayout";
 import { ShellControllerProvider } from "@/shell/controller/ShellControllerProvider";
-import { FrameStateSync } from "@/plugin-host/frames/FrameStateSync";
+import { FrameState } from "@/plugin-host/frames/FrameState";
 import { StepUpPromptHost } from "@/auth/StepUpPrompt";
 import { IdleSignOut } from "@/auth/IdleSignOut";
+import { useDeviceExtras } from "@/lib/device-extras";
 
 const AppLockLook = lazy(() => import("@/shell/AppLockLook"));
+const DesktopSystem = lazy(() => import("@/shell/DesktopSystem"));
+const DeviceExtras = lazy(() => import("@/shell/DeviceExtras"));
 
 /**
  * The signed-in app: the shell's state, the shell itself, every tab's
@@ -31,10 +34,11 @@ export function ShellRoot({
 }) {
   useLayoutEffect(attachAccountJobs, [username]);
   useLayoutEffect(() => loadLayout(username), [username]);
+  const deviceExtras = useDeviceExtras();
   return (
     <ServerStatusProvider isAuthenticated={!!username}>
       <ShellControllerProvider username={username} onLogout={onLogout}>
-        <FrameStateSync />
+        <FrameState />
         <ShellLayout />
         <TabPortals />
         <ComponentSlot slotId="shell.overlay" />
@@ -43,11 +47,17 @@ export function ShellRoot({
         <StepUpPromptHost />
         <IdleSignOut onSignOut={() => onLogout({ manual: true })} />
         <BetaFeedbackAsk />
+        {deviceExtras && (
+          <Suspense fallback={null}>
+            <DeviceExtras />
+          </Suspense>
+        )}
         {isElectron() && <DesktopUpdateToasts />}
         {isElectron() && <DesktopTrayNotice />}
         {isElectron() && (
           <Suspense fallback={null}>
             <AppLockLook />
+            <DesktopSystem />
           </Suspense>
         )}
       </ShellControllerProvider>

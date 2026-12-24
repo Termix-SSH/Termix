@@ -8,11 +8,12 @@ import {
   SectionCard,
   FakeSwitch,
 } from "@/components/section-card";
-import { PANEL } from "@/components/panel-layout";
+import { PANEL } from "@/components/panel-sizes";
 import { AddButton } from "@/components/button";
 import { ListBadge, ListRow, ListRowAction } from "@/components/list";
 import { FormFooter } from "@/components/form-row";
-import { InlineView, useConfirm } from "@/components/surface/surface-scope";
+import { InlineView } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import { DocsLink } from "@/components/docs-link";
 import {
   addRegistry,

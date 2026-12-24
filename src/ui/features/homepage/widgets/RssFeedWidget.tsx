@@ -1,4 +1,4 @@
-import { timeAgo } from "@/lib/format";
+import { timeAgo, formatDate } from "@/lib/format";
 import { useEffect, useState } from "react";
 import { LinkExternalIcon, RssIcon } from "@/components/icons";
 import { usePluginApi, useTranslation } from "@/app-api";
@@ -16,12 +16,12 @@ interface RssItem {
   description: string | null;
 }
 
-function formatDate(pubDate: string | null, language: string): string {
+function itemDate(pubDate: string | null, language: string): string {
   const date = new Date(pubDate ?? "");
   if (Number.isNaN(date.getTime())) return "";
   if (Date.now() - date.getTime() < 7 * 86_400_000)
     return timeAgo(date, language, "narrow");
-  return date.toLocaleDateString(language, { month: "short", day: "numeric" });
+  return formatDate(date, { month: "short", year: false });
 }
 
 function RssFeedWidget({
@@ -57,7 +57,7 @@ function RssFeedWidget({
     return () => {
       cancelled = true;
     };
-  }, [feedUrl, maxItems]);
+  }, [api, feedUrl, maxItems]);
 
   if (!feedUrl) {
     return (
@@ -118,7 +118,7 @@ function RssFeedWidget({
                 )}
                 {item.pubDate && (
                   <span className="text-small text-fg-dim">
-                    {formatDate(item.pubDate, language)}
+                    {itemDate(item.pubDate, language)}
                   </span>
                 )}
               </a>

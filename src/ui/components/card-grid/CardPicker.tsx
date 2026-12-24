@@ -108,7 +108,7 @@ export function CardPicker({
   return (
     <div
       className={cn(
-        "flex min-h-0 w-side-list shrink-0 flex-col border-l border-line bg-content",
+        "flex min-h-0 w-side-list shrink-0 flex-col border-s border-line bg-content",
         className,
       )}
     >
@@ -121,7 +121,7 @@ export function CardPicker({
           <IconButton
             label={t("tileGrid.closePicker")}
             onClick={onClose}
-            className="ml-auto"
+            className="ms-auto"
           >
             <XIcon />
           </IconButton>
@@ -162,7 +162,7 @@ export function CardPicker({
                 type="button"
                 onClick={() => toggle(group)}
                 aria-expanded={open}
-                className="flex h-control w-full items-center gap-1 px-2 text-left hover:bg-hover"
+                className="flex h-control w-full items-center gap-1 px-2 text-start hover:bg-hover"
               >
                 {open ? (
                   <ChevronDownIcon className="size-3 text-fg-dim" />
@@ -185,7 +185,7 @@ export function CardPicker({
                         disabled={entry.placed}
                         onClick={() => onAdd(entry)}
                         title={entry.description}
-                        className="flex h-control w-full items-center gap-2 px-3 text-left text-small hover:bg-hover disabled:cursor-default disabled:opacity-60 disabled:hover:bg-transparent"
+                        className="flex h-control w-full items-center gap-2 px-3 text-start text-small hover:bg-hover disabled:cursor-default disabled:opacity-60 disabled:hover:bg-transparent"
                       >
                         <span className="min-w-0 flex-1 truncate">
                           {entry.title}

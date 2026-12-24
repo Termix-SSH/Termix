@@ -1,11 +1,11 @@
 import { toast } from "sonner";
 import {
   connectSSH,
-  listSSHFiles,
   verifySSHBrowserSignIn,
   verifySSHTOTP,
 } from "./api/ssh-file-operations-api";
 import type { SSHConnectionError } from "./file-manager-types.ts";
+import { hostLogin } from "./connect-login";
 import { filesSessionId } from "./host-settings";
 import { getErrorMessage } from "@/lib/error-message";
 import type { useFilesSession } from "./useFilesSession";
@@ -20,12 +20,7 @@ export function useFilesLogin(
     setIsLoading,
     setTotpRequired,
     setTotpPrompt,
-    setSshSessionId,
     setTotpSessionId,
-    directoryRequestRef,
-    currentPath,
-    clearSelection,
-    initialLoadDoneRef,
     t,
     onClose,
     browserSignInSessionId,
@@ -36,17 +31,16 @@ export function useFilesLogin(
     browserSignInUrl,
     currentHost,
     setShowAuthDialog,
-    setBrowserSignInLabel,
     setAuthDialogReason,
     setShowPassphraseDialog,
     setAskFactor,
   } = stateActions;
-  const {
-    connectRetryRef,
-    publishConnectedListing,
-    logFileManagerActivity,
-    reportConnectedListingError,
-  } = sessionActions;
+  const { askForLogin, openSession } = sessionActions;
+
+  async function openWithGreeting(sessionId: string) {
+    if (await openSession(sessionId))
+      toast.success(t("fileManager.connectedSuccessfully"));
+  }
 
   async function handleTotpSubmit(code: string) {
     if (!totpSessionId || !code) return;
@@ -58,29 +52,10 @@ export function useFilesLogin(
       if (result?.status === "success") {
         setTotpRequired(false);
         setTotpPrompt("");
-        setSshSessionId(totpSessionId);
         setTotpSessionId(null);
-        connectRetryRef.current.markConnected();
-
-        try {
-          const authRequestId = ++directoryRequestRef.current;
-          const response = await listSSHFiles(totpSessionId, currentPath);
-          publishConnectedListing(
-            totpSessionId,
-            currentPath,
-            response,
-            authRequestId,
-          );
-          clearSelection();
-          initialLoadDoneRef.current = true;
-          toast.success(t("fileManager.connectedSuccessfully"));
-
-          logFileManagerActivity();
-        } catch (dirError: unknown) {
-          reportConnectedListingError(dirError, currentPath);
-        }
+        await openWithGreeting(totpSessionId);
       }
-    } catch (error: unknown) {
+    } catch {
       toast.error(t("fileManager.totpVerificationFailed"));
     } finally {
       setIsLoading(false);
@@ -105,32 +80,10 @@ export function useFilesLogin(
         setBrowserSignInRequired(false);
         setBrowserSignInUrl("");
         setBrowserSignInCode("");
-        setSshSessionId(browserSignInSessionId);
         setBrowserSignInSessionId(null);
-        connectRetryRef.current.markConnected();
-
-        try {
-          const authRequestId = ++directoryRequestRef.current;
-          const response = await listSSHFiles(
-            browserSignInSessionId,
-            currentPath,
-          );
-          publishConnectedListing(
-            browserSignInSessionId,
-            currentPath,
-            response,
-            authRequestId,
-          );
-          clearSelection();
-          initialLoadDoneRef.current = true;
-          toast.success(t("fileManager.connectedSuccessfully"));
-
-          logFileManagerActivity();
-        } catch (dirError: unknown) {
-          reportConnectedListingError(dirError, currentPath);
-        }
+        await openWithGreeting(browserSignInSessionId);
       }
-    } catch (error: unknown) {
+    } catch {
       toast.error(t("fileManager.browserSignInFailed"));
     } finally {
       setIsLoading(false);
@@ -165,72 +118,19 @@ export function useFilesLogin(
       const sessionId = filesSessionId(currentHost);
 
       const result = await connectSSH(sessionId, {
-        hostId: currentHost.id,
-        connectionOrigin: currentHost.connectionOrigin,
-        syncId: currentHost.syncId ?? null,
-        ip: currentHost.ip,
-        port: currentHost.port,
-        username: currentHost.username,
+        ...hostLogin(currentHost),
         password: credentials.password,
         sshKey: credentials.sshKey,
         keyPassword: credentials.keyPassword,
         authType: credentials.password ? "password" : "key",
-        credentialId: currentHost.credentialId,
-        userId: currentHost.userId,
-        jumpHosts: currentHost.jumpHosts,
-        useSocks5: currentHost.useSocks5,
-        socks5Host: currentHost.socks5Host,
-        socks5Port: currentHost.socks5Port,
-        socks5Username: currentHost.socks5Username,
-        socks5Password: currentHost.socks5Password,
-        socks5ProxyChain: currentHost.socks5ProxyChain,
+        forceKeyboardInteractive: undefined,
       });
-
-      if (result?.requires_browser_sign_in) {
-        setBrowserSignInRequired(true);
-        setBrowserSignInSessionId(sessionId);
-        setBrowserSignInUrl(result.url || "");
-        setBrowserSignInCode(result.code || "N/A");
-        setBrowserSignInLabel(result.label || "");
-        setIsLoading(false);
+      if (askForLogin(result, sessionId, "auth_failed")) {
+        if (result?.status === "auth_required")
+          toast.error(t("fileManager.authenticationFailed"));
         return;
       }
-
-      if (result?.requires_totp) {
-        setTotpRequired(true);
-        setTotpSessionId(sessionId);
-        setTotpPrompt(result.prompt || t("fileManager.verificationCodePrompt"));
-        setIsLoading(false);
-        return;
-      }
-
-      if (result?.status === "auth_required") {
-        setAuthDialogReason(result.reason || "auth_failed");
-        setShowAuthDialog(true);
-        setIsLoading(false);
-        toast.error(t("fileManager.authenticationFailed"));
-        return;
-      }
-
-      setSshSessionId(sessionId);
-      connectRetryRef.current.markConnected();
-
-      try {
-        const authRequestId = ++directoryRequestRef.current;
-        const response = await listSSHFiles(sessionId, currentPath);
-        publishConnectedListing(
-          sessionId,
-          currentPath,
-          response,
-          authRequestId,
-        );
-        clearSelection();
-        initialLoadDoneRef.current = true;
-        toast.success(t("fileManager.connectedSuccessfully"));
-        logFileManagerActivity();
-      } catch (dirError: unknown) {
-        reportConnectedListingError(dirError, currentPath);
-      }
+      await openWithGreeting(sessionId);
     } catch (error: unknown) {
       if ((error as SSHConnectionError).asksForFactor) {
         setAskFactor(true);
@@ -263,67 +163,18 @@ export function useFilesLogin(
       const sessionId = filesSessionId(currentHost);
 
       const result = await connectSSH(sessionId, {
-        hostId: currentHost.id,
-        connectionOrigin: currentHost.connectionOrigin,
-        syncId: currentHost.syncId ?? null,
-        ip: currentHost.ip,
-        port: currentHost.port,
-        username: currentHost.username,
-        sshKey: currentHost.key,
+        ...hostLogin(currentHost),
+        password: undefined,
         keyPassword: passphrase,
         authType: "key",
-        credentialId: currentHost.credentialId,
-        userId: currentHost.userId,
-        jumpHosts: currentHost.jumpHosts,
-        useSocks5: currentHost.useSocks5,
-        socks5Host: currentHost.socks5Host,
-        socks5Port: currentHost.socks5Port,
-        socks5Username: currentHost.socks5Username,
-        socks5Password: currentHost.socks5Password,
-        socks5ProxyChain: currentHost.socks5ProxyChain,
+        forceKeyboardInteractive: undefined,
       });
-
-      if (result?.status === "passphrase_required") {
-        setShowPassphraseDialog(true);
-        setIsLoading(false);
-        toast.error(t("fileManager.incorrectPassphrase"));
+      if (askForLogin(result, sessionId, "auth_failed")) {
+        if (result?.status === "passphrase_required")
+          toast.error(t("fileManager.incorrectPassphrase"));
         return;
       }
-
-      if (result?.requires_totp) {
-        setTotpRequired(true);
-        setTotpSessionId(sessionId);
-        setTotpPrompt(result.prompt || t("fileManager.verificationCodePrompt"));
-        setIsLoading(false);
-        return;
-      }
-
-      if (result?.status === "auth_required") {
-        setAuthDialogReason(result.reason || "auth_failed");
-        setShowAuthDialog(true);
-        setIsLoading(false);
-        return;
-      }
-
-      setSshSessionId(sessionId);
-      connectRetryRef.current.markConnected();
-
-      try {
-        const authRequestId = ++directoryRequestRef.current;
-        const response = await listSSHFiles(sessionId, currentPath);
-        publishConnectedListing(
-          sessionId,
-          currentPath,
-          response,
-          authRequestId,
-        );
-        clearSelection();
-        initialLoadDoneRef.current = true;
-        toast.success(t("fileManager.connectedSuccessfully"));
-        logFileManagerActivity();
-      } catch (dirError: unknown) {
-        reportConnectedListingError(dirError, currentPath);
-      }
+      await openWithGreeting(sessionId);
     } catch (error: unknown) {
       if ((error as SSHConnectionError).asksForFactor) {
         setAskFactor(true);

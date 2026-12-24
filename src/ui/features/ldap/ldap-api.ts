@@ -34,7 +34,7 @@ export interface DirectoryInput {
   config?: DirectoryConfig & { bindPassword?: string };
 }
 
-export type TestStage = "connect" | "tls" | "bind" | "search";
+type TestStage = "connect" | "tls" | "bind" | "search";
 export type DirectoryTestResult =
   { ok: true } | { ok: false; stage: TestStage; error: string };
 

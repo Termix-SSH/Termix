@@ -7,9 +7,6 @@ import {
   invalidateHostsAndStatusCaches,
 } from "@/lib/hosts-request-cache";
 
-// SSH HOST MANAGEMENT
-// ============================================================================
-
 async function loadSSHHostsFromApi(): Promise<SSHHost[]> {
   const hostsResponse = await sshHostApi.get("/db/host");
   return Array.isArray(hostsResponse.data) ? hostsResponse.data : [];
@@ -209,11 +206,6 @@ export async function deleteSSHHost(
     handleApiError(error, "delete SSH host");
   }
 }
-
-// ============================================================================
-// PROXY CONNECTIVITY TEST
-// ============================================================================
-// ============================================================================
 
 export type HostTestResult =
   | { ok: true }

@@ -110,18 +110,6 @@ export function getPluginRecord(pluginId: string): PluginRecord | undefined {
   return state.records.get(pluginId);
 }
 
-/** Resolves once plugins have settled; at once if they already have. */
-export function settledPromise(): Promise<void> {
-  if (state.settled) return Promise.resolve();
-  return new Promise((resolve) => {
-    const unsubscribe = listeners.subscribe(() => {
-      if (!state.settled) return;
-      unsubscribe();
-      resolve();
-    });
-  });
-}
-
 /** Plugin ids known to the server, used to resolve permission namespaces. */
 export function knownPluginIds(): string[] {
   return [...state.records.keys()];

@@ -5,7 +5,14 @@ import {
 import type { AuthenticatedRequest } from "../../../types/index.js";
 import type { Request, Response, Router } from "express";
 import { authLogger } from "../../logging/logger.js";
-import { parseKeyForStorage } from "../../hosts/stored-ssh-key.js";
+import {
+  addsSecretReference,
+  OWNER_REFERENCE_ERROR,
+} from "../../hosts/shared-edit.js";
+import {
+  parseKeyForStorage,
+  unreadableKeyMessage,
+} from "../../hosts/stored-ssh-key.js";
 import {
   changedFields,
   credentialEditVersion,
@@ -32,6 +39,7 @@ import {
   requireDataAccess,
 } from "./guards.js";
 import { isNonEmptyString } from "../../utils/values.js";
+import { changesLogin, refusedWhileChanging } from "../change/busy.js";
 import { isReminder } from "../../../types/credential-health.js";
 
 export function registerCredentialChangeRoutes(router: Router) {
@@ -72,7 +80,7 @@ export function registerCredentialChangeRoutes(router: Router) {
    *       404:
    *         description: Credential not found.
    *       409:
-   *         description: The credential changed since editVersion was read. The answer has code EDIT_CONFLICT, the changed field names and the current credential. Secrets are only named.
+   *         description: The credential changed since editVersion was read. The answer has code EDIT_CONFLICT, the changed field names and the current credential. Secrets are only named. The code LOGIN_CHANGING means the login is being changed on hosts.
    *       500:
    *         description: Failed to update credential.
    */
@@ -83,9 +91,7 @@ export function registerCredentialChangeRoutes(router: Router) {
     requireDataAccess,
     async (req: Request, res: Response) => {
       const userId = (req as AuthenticatedRequest).userId;
-      const id = Array.isArray(req.params.id)
-        ? req.params.id[0]
-        : req.params.id;
+      const id = String(req.params.id);
       const updateData = req.body;
 
       if (!isNonEmptyString(userId) || !id) {
@@ -174,9 +180,7 @@ export function registerCredentialChangeRoutes(router: Router) {
                 error: keyInfo.error,
               });
               return res.status(400).json({
-                error: keyInfo.error
-                  ? `Invalid SSH key: ${keyInfo.error}`
-                  : "Unrecognized SSH key format. Use an OpenSSH, PEM, or PuTTY PPK v2 RSA/DSA private key.",
+                error: unreadableKeyMessage(keyInfo.error),
               });
             }
             updateFields.privateKey = keyInfo.privateKey;
@@ -193,8 +197,28 @@ export function registerCredentialChangeRoutes(router: Router) {
           updateFields.certPublicKey = updateData.certPublicKey?.trim() || null;
         }
 
+        if (
+          editableOwnerId !== userId &&
+          addsSecretReference(updateFields, existingCredential, [
+            "username",
+            "password",
+            "key",
+            "privateKey",
+            "keyPassword",
+          ])
+        ) {
+          return res.status(403).json({ error: OWNER_REFERENCE_ERROR });
+        }
+
         if (Object.keys(updateFields).length === 0) {
           return res.json(formatCredentialOutput(existingCredential));
+        }
+
+        if (
+          changesLogin(existingCredential, updateFields) &&
+          (await refusedWhileChanging(credentialId, res))
+        ) {
+          return;
         }
 
         const credentialRepository = createCurrentCredentialRepository();
@@ -317,6 +341,8 @@ export function registerCredentialChangeRoutes(router: Router) {
    *         description: Invalid request.
    *       404:
    *         description: Credential not found.
+   *       409:
+   *         description: The login is being changed on hosts. The code is LOGIN_CHANGING.
    *       500:
    *         description: Failed to delete credential.
    */
@@ -327,9 +353,7 @@ export function registerCredentialChangeRoutes(router: Router) {
     requireDataAccess,
     async (req: Request, res: Response) => {
       const userId = (req as AuthenticatedRequest).userId;
-      const id = Array.isArray(req.params.id)
-        ? req.params.id[0]
-        : req.params.id;
+      const id = String(req.params.id);
 
       if (!isNonEmptyString(userId) || !id) {
         authLogger.warn("Invalid request for credential deletion");
@@ -343,6 +367,7 @@ export function registerCredentialChangeRoutes(router: Router) {
 
       try {
         const credentialId = parseInt(id);
+        if (await refusedWhileChanging(credentialId, res)) return;
         const deleted = await deleteOwnedCredential(userId, credentialId, {
           mode: readDeleteMode(req),
         });

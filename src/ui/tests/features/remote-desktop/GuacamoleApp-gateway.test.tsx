@@ -6,13 +6,18 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
 } from "@testing-library/react";
-import GuacamoleApp from "@/features/remote-desktop/GuacamoleApp";
+import GuacamoleApp, {
+  type GuacamoleAppHandle,
+} from "@/features/remote-desktop/GuacamoleApp";
 import { parseGatewayQuestion } from "@/features/remote-desktop/gateway-question";
 
 const state = vi.hoisted(() => ({
   desktop: false,
   settings: {} as Record<string, unknown>,
+  login: undefined as unknown,
+  connected: vi.fn(),
   connect: undefined as undefined | (() => Promise<void>),
   retry: vi.fn(),
   token: vi.fn(),
@@ -30,6 +35,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
     name: "Desk",
     ip: "192.0.2.1",
     pluginSettings: { "remote-desktop": state.settings },
+    protocolAuth: state.login,
   }),
   useTranslation: () => ({ t: (key: string) => key }),
   useTabs: () => ({}),
@@ -39,7 +45,7 @@ vi.mock("@/app-api", async (importOriginal) => ({
     return {
       retryNow: state.retry,
       reset: state.reset,
-      markConnected: vi.fn(),
+      markConnected: state.connected,
       markFailed: vi.fn(),
     };
   },
@@ -62,12 +68,15 @@ vi.mock(
     ...(await importOriginal<object>()),
     ConnectionLogProvider: ({ children }: { children: React.ReactNode }) =>
       children,
-    useConnectionLog: () => ({
-      addLog: state.addLog,
-      clearLogs: state.clearLogs,
-    }),
   }),
 );
+vi.mock("@/ssh/connection-log/use-connection-log", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useConnectionLog: () => ({
+    addLog: state.addLog,
+    clearLogs: state.clearLogs,
+  }),
+}));
 vi.mock("@/components/connection/ConnectionScreen", () => ({
   ConnectionScreen: ({
     status,
@@ -85,13 +94,9 @@ vi.mock("@/components/connection/ConnectionScreen", () => ({
 }));
 vi.mock("@/features/remote-desktop/guacamole-api", async (original) => ({
   ...(await original<object>()),
-  getGuacdStatus: async () => ({
-    enabled: true,
-    guacd: { status: "connected" },
-  }),
+  getRemoteDesktopStatus: async () => ({ enabled: true }),
   getGuacamoleTokenFromHost: state.token,
   getGuacamoleToken: state.quickToken,
-  remoteByDefault: async () => false,
 }));
 vi.mock("@/features/remote-desktop/GuacamoleDisplay.tsx", () => ({
   GuacamoleDisplay: ({
@@ -116,6 +121,7 @@ vi.mock("@/features/remote-desktop/GuacamoleFileBrowser.tsx", () => ({
 beforeEach(() => {
   vi.clearAllMocks();
   state.settings = { enableRdp: true };
+  state.login = undefined;
   state.token.mockResolvedValue({ token: "test-token" });
   state.quickToken.mockResolvedValue({ token: "quick-token" });
   state.retry.mockImplementation(() => {
@@ -214,6 +220,34 @@ describe("RD Gateway questions", () => {
       hostname: "desk.inside",
       gateway: { fields: { "gateway-hostname": "gw.test" } },
     });
+  });
+});
+
+describe("leaving before the session is up", () => {
+  it("does not say it is connecting after the login was cancelled", async () => {
+    state.login = { rdp: { authType: "none" } };
+    render(<GuacamoleApp hostId="1" protocol="rdp" />);
+    fireEvent.click(await screen.findByText("common.cancel"));
+    expect(screen.getByText(/^disconnected/)).toBeTruthy();
+    expect(state.token).not.toHaveBeenCalled();
+  });
+
+  it("drops a connect under way when the tab is disconnected", async () => {
+    let answer: (value: { token: string }) => void = () => {};
+    state.token.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    const app = React.createRef<GuacamoleAppHandle>();
+    render(<GuacamoleApp ref={app} hostId="1" protocol="rdp" />);
+    await waitFor(() => expect(state.token).toHaveBeenCalled());
+    state.reset.mockClear();
+    act(() => app.current!.disconnect());
+    expect(state.reset).toHaveBeenCalled();
+    await act(async () => answer({ token: "late" }));
+    expect(state.connected).not.toHaveBeenCalled();
+    expect(screen.getByText(/^disconnected/)).toBeTruthy();
   });
 });
 

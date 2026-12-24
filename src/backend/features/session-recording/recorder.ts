@@ -177,51 +177,6 @@ export function createRecorder(deps: {
     };
   }
 
-  /**
-   * Copies a finished recording guacd wrote into the recordings folder,
-   * encrypted when that is on, and removes guacd's copy.
-   */
-  async function importFile(
-    subject: RecordingSubject & { startedAt: string; endedAt?: string },
-    source: string,
-    end: RecordingEnd = {},
-  ): Promise<number> {
-    let cut: CutShort | null = null;
-    const recording = await open(
-      {
-        ...subject,
-        format: "guacamole",
-        startedAt: Date.parse(subject.startedAt),
-      },
-      (reason) => {
-        cut = reason;
-      },
-    );
-    const handle = await fs.open(source, "r");
-    try {
-      const decoder = new TextDecoder();
-      const buffer = Buffer.alloc(BYTES_PER_MB);
-      for (;;) {
-        const { bytesRead } = await handle.read(buffer, 0, buffer.length);
-        if (bytesRead === 0 || cut) break;
-        recording.write(
-          decoder.decode(buffer.subarray(0, bytesRead), { stream: true }),
-        );
-        await recording.settled();
-      }
-    } finally {
-      await handle.close();
-    }
-    await recording.finish(end);
-    const endedAt = subject.endedAt ?? new Date().toISOString();
-    await repository.update(recording.id, {
-      endedAt,
-      duration: secondsBetween(subject.startedAt, new Date(endedAt)),
-    });
-    if (!cut) await fs.rm(source, { force: true }).catch(() => {});
-    return recording.id;
-  }
-
   /** Deletes the file, then the row. The row stays when the file does. */
   async function remove(
     row: Pick<RecordingRow, "id" | "recordingPath">,
@@ -310,7 +265,6 @@ export function createRecorder(deps: {
 
   return {
     open,
-    importFile,
     remove,
     sweep,
     recover,
@@ -334,10 +288,6 @@ let running: Recorder | null = null;
 
 export function setRunningRecorder(recorder: Recorder | null): void {
   running = recorder;
-}
-
-export function runningRecorder(): Recorder | null {
-  return running;
 }
 
 /** Starts a recording, or throws a RecordingError. */

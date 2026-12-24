@@ -16,10 +16,8 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock("@/main-axios", () => api);
 
-import {
-  ShellControllerProvider,
-  useShellController,
-} from "@/shell/controller/ShellControllerProvider";
+import { ShellControllerProvider } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import type { ShellController } from "@/shell/controller/types";
 import { registerTabType, resetTabTypes } from "@/shell/tab-registry";
 import { resetShellBridge } from "@/plugin-host/shell-bridge";
@@ -160,6 +158,30 @@ describe("ShellControllerProvider", () => {
     const restored = shell!.tabs.list.filter((tab) => tab.type === "shell-x");
     expect(new Set(restored.map((tab) => tab.id)).size).toBe(2);
     expect(restored.map((tab) => tab.instanceId)).toEqual(["a", "b"]);
+  });
+
+  it("reaches a restored terminal by its tab, for the Reconnect key", async () => {
+    registerTabType({
+      id: "shell-x",
+      component: () => null,
+      persistent: true,
+      session: true,
+    });
+    api.getUserPreferences.mockResolvedValueOnce({ reopenTabsOnLogin: true });
+    api.getSSHHosts.mockResolvedValueOnce([
+      { id: 4, name: "web", ip: "10.0.0.4", folder: "" },
+    ]);
+    api.getOpenTabs.mockResolvedValueOnce([
+      { id: "a", tabType: "shell-x", hostId: 4, label: "web", tabOrder: 0 },
+    ] as never);
+    markPluginsSettled();
+    mount();
+    const restored = () =>
+      shell?.tabs.list.find((tab) => tab.type === "shell-x");
+    await waitFor(() => expect(restored()?.terminalRef).toBeDefined());
+    const handle = { reconnect: vi.fn() };
+    (restored()!.terminalRef as { current: unknown }).current = handle;
+    expect(shell!.tabs.handleFor(restored()!.id)).toBe(handle);
   });
 
   it("keeps only tabs still running on the server when not reopening", async () => {

@@ -16,6 +16,7 @@ import {
 } from "@/components/icons";
 import { ButtonGroup, IconButton } from "@/components/button";
 import { Pane } from "@/components/pane";
+import { Select } from "@/components/select";
 import { SplitHandle } from "@/components/split-handle";
 import { SurfaceScope } from "@/components/surface/surface-scope";
 import { cn } from "@/lib/utils";
@@ -38,6 +39,8 @@ import {
 
 const DEFAULT_BOTTOM_SIZE = 280;
 const MIN_SIZE = 200;
+/** With more lists than this their buttons no longer fit side by side. */
+const MAX_LIST_BUTTONS = 3;
 
 function DefaultsReader({
   def,
@@ -81,8 +84,7 @@ export const TerminalSideList = memo(function TerminalSideList({
         defs.filter((def) => companionApplies(def, tab)),
         resolveCompanionLayout(tab.type, tab.host).order,
       ),
-    // tab.host and tab.type decide it
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only tab.type and tab.host decide what applies
     [defs, layoutDefs, tab.type, tab.host],
   );
   return (
@@ -169,6 +171,12 @@ function CompanionLayout({
     sharedSize ??
     (side === "bottom" ? DEFAULT_BOTTOM_SIZE : undefined);
 
+  const show = (id: string) =>
+    patchCompanionState(key, { openId: id, seen: true });
+  const lists = defs.map((item) => ({
+    value: item.id,
+    label: item.titleKey ? t(item.titleKey) : item.id,
+  }));
   const setSide = useCallback(
     (next: CompanionSide) => patchCompanionState(key, { side: next }),
     [key],
@@ -246,7 +254,7 @@ function CompanionLayout({
         )}
       >
         <Pane
-          edge={active && side === "left" ? "left" : "none"}
+          edge={active && side === "left" ? "start" : "none"}
           className="relative flex-1"
         >
           {children}
@@ -260,12 +268,11 @@ function CompanionLayout({
             <Pane
               key={def.id}
               data-side-list-open={open || undefined}
-              edge={vertical ? "top" : side === "right" ? "left" : "none"}
+              edge={vertical ? "top" : side === "right" ? "start" : "none"}
               className={cn(
                 "relative shrink-0 flex-col",
                 open ? "flex" : "hidden",
                 !vertical && "w-side-list",
-                isMobile && "absolute inset-x-0 bottom-0 z-20",
               )}
               style={paneStyle}
             >
@@ -280,23 +287,29 @@ function CompanionLayout({
                   onDoubleClick={() =>
                     patchCompanionState(key, { size: undefined })
                   }
-                  className={side === "left" ? "left-auto -right-1" : undefined}
+                  className={
+                    side === "left" ? "inset-s-auto -inset-e-1" : undefined
+                  }
                 />
               )}
-              <div className="flex items-center gap-1 h-tool-row px-2 flex-shrink-0">
+              <div className="flex items-center gap-1 h-tool-row px-2 flex-shrink-0 pointer-coarse:h-auto pointer-coarse:py-1">
                 <div className="min-w-0 flex-1 overflow-x-auto">
-                  <ButtonGroup
-                    label={t("companion.switch")}
-                    className="min-w-full [&>*]:grow"
-                    value={def.id}
-                    onChange={(id) =>
-                      patchCompanionState(key, { openId: id, seen: true })
-                    }
-                    items={defs.map((item) => ({
-                      value: item.id,
-                      label: item.titleKey ? t(item.titleKey) : item.id,
-                    }))}
-                  />
+                  {defs.length > MAX_LIST_BUTTONS ? (
+                    <Select
+                      aria-label={t("companion.switch")}
+                      value={def.id}
+                      onValueChange={show}
+                      options={lists}
+                    />
+                  ) : (
+                    <ButtonGroup
+                      label={t("companion.switch")}
+                      className="min-w-full [&>*]:grow"
+                      value={def.id}
+                      onChange={show}
+                      items={lists}
+                    />
+                  )}
                 </div>
                 {!isMobile && (
                   <IconButton

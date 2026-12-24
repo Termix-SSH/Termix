@@ -2,6 +2,9 @@ import type * as HostScripts from "../../backend/hosts/scripts/index.js";
 import type { SwapMetrics } from "./swap.js";
 import type { GpuMetrics, FirewallMetrics } from "./stats-widgets.js";
 
+/** Why a card has nothing to show on this system. */
+export type CardNote = "no_sensor" | "needs_admin" | "mac_temperature";
+
 /** What GET /metrics/:id answers. */
 interface CpuMetrics {
   details?: CpuDetails;
@@ -95,7 +98,7 @@ export interface CpuDetails {
   threads: number | null;
   handles: number | null;
   uptimeSeconds: number | null;
-  semantics: "linux" | "darwin" | "windows";
+  semantics: "linux" | "darwin" | "freebsd" | "windows";
 }
 
 export interface MemoryDetails {
@@ -116,7 +119,7 @@ export interface MemoryDetails {
   slotsTotal: number | null;
   memoryType: string | null;
   formFactor: string | null;
-  semantics: "linux" | "darwin" | "windows";
+  semantics: "linux" | "darwin" | "freebsd" | "windows";
 }
 
 export interface PhysicalDisk {
@@ -193,6 +196,8 @@ export type ServerMetrics = {
     os?: string | null;
     kernel?: string | null;
     arch?: string | null;
+    /** Left out for Linux. */
+    platform?: "darwin" | "freebsd" | "windows";
   };
   processes?: {
     total?: number | null;
@@ -206,12 +211,12 @@ export type ServerMetrics = {
     uniqueIPs?: number;
   };
   ports?: {
-    source?: "ss" | "netstat" | "none";
+    source?: "ss" | "netstat" | "sockstat" | "none";
     ports?: ListeningPort[];
   };
   firewall?: Partial<FirewallMetrics>;
   temperature?: {
-    source?: "sysfs" | "sensors" | "none";
+    source?: "sysfs" | "sensors" | "sysctl" | "wmi" | "none";
     highestCelsius?: number | null;
     sensors?: Array<{
       label: string;
@@ -220,5 +225,13 @@ export type ServerMetrics = {
   };
   gpu?: GpuMetrics;
   updates?: UpdateStatus;
+  /** Only hosts that have one say so. */
+  battery?: { percent: number; charging: boolean };
+  unavailable?: Partial<
+    Record<
+      "temperature" | "swap" | "login_stats" | "ports" | "firewall",
+      CardNote
+    >
+  >;
   lastChecked: string;
 };

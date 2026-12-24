@@ -140,7 +140,7 @@ export function MaintenanceNotice({
           <span className="text-small text-fg">{plugin.notice}</span>
         </div>
       )}
-      <AdoptionLine plugin={plugin} manager={manager} className="pl-6" />
+      <AdoptionLine plugin={plugin} manager={manager} className="ps-6" />
     </div>
   );
 }

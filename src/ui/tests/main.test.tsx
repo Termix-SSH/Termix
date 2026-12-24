@@ -65,6 +65,9 @@ vi.mock("@/components/theme-provider", () => ({
 }));
 vi.mock("@/contexts/BrandingContext", () => ({
   BrandingProvider: ({ children }: { children: ReactNode }) => children,
+}));
+vi.mock("@/contexts/branding", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useBranding: () => ({ appName: "Termix" }),
 }));
 vi.mock("@/contexts/UiPreferencesContext", () => ({
@@ -90,7 +93,10 @@ vi.mock("@/hooks/use-service-worker", () => ({ useServiceWorker: () => {} }));
 vi.mock("@/lib/electron-wheel-zoom", () => ({
   installElectronWheelZoomGuard: () => {},
 }));
-vi.mock("@/lib/electron", () => ({ isElectron: mocks.isElectron }));
+vi.mock("@/lib/electron", () => ({
+  isElectron: mocks.isElectron,
+  localBackendPort: () => 30001,
+}));
 vi.mock("@/lib/embedded-server-status", () => ({
   getEmbeddedServerFailure: mocks.getEmbeddedServerFailure,
   waitForEmbeddedPlugins: mocks.waitForEmbeddedPlugins,
@@ -116,12 +122,8 @@ vi.mock("@/auth/session", () => ({
 }));
 vi.mock("@/api/auth-api", () => ({
   getUserInfo: mocks.getUserInfo,
-  getCurrentToken: vi.fn(async () => null),
+  keepDesktopToken: vi.fn(async () => {}),
   logoutUser: mocks.logoutUser,
-}));
-vi.mock("@/api/client", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/api/client")>()),
-  appReadyPromise: Promise.resolve(),
 }));
 vi.mock("@/plugin-host/loader", () => ({
   fetchGuestViews: mocks.fetchGuestViews,
@@ -133,8 +135,8 @@ vi.mock("@/plugin-host/plugin-store", () => ({
   settledPromise: async () => {},
 }));
 vi.mock("@/plugin-host/shell-bridge", () => ({ resetShellBridge: vi.fn() }));
-vi.mock("@/plugin-host/frames/FrameStateSync", () => ({
-  FrameStateSync: () => <div>frame state</div>,
+vi.mock("@/plugin-host/frames/FrameState", () => ({
+  FrameState: () => <div>frame state</div>,
 }));
 vi.mock("@/shell/controller/use-hosts", () => ({
   useHostList: mocks.useHostList,

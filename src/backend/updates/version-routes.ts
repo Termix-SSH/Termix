@@ -21,6 +21,10 @@ import { getRequestBaseUrlWithForceHTTPS } from "../http/request-origin.js";
 import { openApiEnabled, servedSpec } from "../openapi-served.js";
 import type { GitHubRelease } from "../../types/index.js";
 
+function clamp(value: number, low: number, high: number): number {
+  return Math.min(high, Math.max(low, value));
+}
+
 export function registerVersionRoutes(
   app: Express,
   authenticateJWT: RequestHandler,
@@ -72,7 +76,7 @@ export function registerVersionRoutes(
    * /version:
    *   get:
    *     summary: Get version information
-   *     description: Returns the running instance's version in localVersion. When the update check succeeds, remoteVersion is the newest GitHub release on the instance's update channel and version is its legacy alias, not the instance's version. Remote fields are omitted when the check is disabled, fails, or returns an unparseable release tag.
+   *     description: Returns the running instance's version in localVersion. When the update check succeeds, remoteVersion is the newest GitHub release on the instance's update channel. Remote fields are omitted when the check is disabled, fails, or returns an unparseable release tag.
    *     tags:
    *       - General
    *     parameters:
@@ -108,11 +112,6 @@ export function registerVersionRoutes(
    *                 remoteVersion:
    *                   type: string
    *                   description: Newest release version on the channel. Present only when the update check succeeds.
-   *                   example: 26.10.0
-   *                 version:
-   *                   type: string
-   *                   deprecated: true
-   *                   description: Legacy alias of remoteVersion, not the running instance's version. Present only when the update check succeeds. Use localVersion for the instance or remoteVersion for the latest release.
    *                   example: 26.10.0
    *                 latest_release:
    *                   type: object
@@ -165,7 +164,6 @@ export function registerVersionRoutes(
         status: updateStatus(localVersion, latest.version),
         channel,
         localVersion,
-        version: latest.version,
         remoteVersion: latest.version,
         latest_release: {
           tag_name: latest.tagName,
@@ -326,9 +324,11 @@ export function registerVersionRoutes(
    */
   app.get("/releases/rss", authenticateJWT, async (req, res) => {
     try {
-      const page = parseInt(req.query.page as string) || 1;
-      const per_page = Math.min(
+      // Every pair is kept in memory for a while, so there are only so many.
+      const page = clamp(parseInt(req.query.page as string) || 1, 1, 50);
+      const per_page = clamp(
         parseInt(req.query.per_page as string) || 20,
+        1,
         100,
       );
       const cacheKey = `releases_rss_${page}_${per_page}`;

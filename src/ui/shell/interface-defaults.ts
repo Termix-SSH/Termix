@@ -59,7 +59,7 @@ function load(api: Api) {
 }
 
 /** The template for these roles: the first role that has one, else everyone's. */
-export function templateFor(
+function templateFor(
   defaults: InterfaceDefaults | null,
   roles: string[],
 ): InterfaceTemplate | null {

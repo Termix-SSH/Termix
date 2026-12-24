@@ -1,6 +1,3 @@
-import { execCommand } from "../../../hosts/commands.js";
-import type { Client } from "ssh2";
-
 interface ProcessRow {
   pid: string;
   user: string;
@@ -39,16 +36,6 @@ function parsePsAux(output: string): ProcessUsage {
       command: parts.slice(10).join(" ").substring(0, COMMAND_LENGTH),
     })),
   };
-}
-
-export async function collectProcessesMetrics(
-  client: Client,
-): Promise<ProcessUsage> {
-  try {
-    return parsePsAux((await execCommand(client, "ps aux -r")).stdout);
-  } catch {
-    return { total: null, running: null, top: [] };
-  }
 }
 
 /** The process sections of a sample. Hosts without /proc send `ps aux`. */

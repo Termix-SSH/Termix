@@ -7,7 +7,7 @@ import type {
   PluginFetch,
   PluginFetchInit,
 } from "../../plugins/sdk/backend.js";
-import { readResponseTextLimited } from "../../network/safe-outbound-fetch.js";
+import { readTextLimited } from "../../utils/read-limited.js";
 import { SourceError } from "../../hosts/sources/types.js";
 
 const TAILSCALE_API = "https://api.tailscale.com/api/v2";
@@ -39,7 +39,7 @@ export interface DeviceRequest {
   signal?: AbortSignal;
 }
 
-export function tailnetError(name: string, params?: { status: number }) {
+function tailnetError(name: string, params?: { status: number }) {
   return new SourceError(`features.tailscale.errors.${name}`, params);
 }
 
@@ -78,7 +78,7 @@ async function request(
     });
     status = response.status;
     if (response.ok) {
-      body = await readResponseTextLimited(response, MAX_ANSWER_BYTES);
+      body = await readTextLimited(response, MAX_ANSWER_BYTES);
     } else {
       body = "";
       await response.body?.cancel().catch(() => {});
@@ -191,7 +191,7 @@ export function headscaleUrl(value: string): URL {
   ) {
     throw tailnetError("badAddress");
   }
-  url.pathname = url.pathname.replace(/\/+$/, "");
+  url.pathname = url.pathname.replace(/(?<!\/)\/+$/, "");
   return url;
 }
 
@@ -200,7 +200,7 @@ export async function headscaleDevices(
 ): Promise<Device[]> {
   const answer = await request(
     input,
-    `${input.url.href.replace(/\/+$/, "")}/api/v1/node`,
+    `${input.url.href.replace(/(?<!\/)\/+$/, "")}/api/v1/node`,
     { ...bearer(input.key), allowPrivateHosts: input.allowPrivateHosts },
   );
   // Nodes come with key material. Only these fields go any further.

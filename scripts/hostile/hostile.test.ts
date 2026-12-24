@@ -118,7 +118,8 @@ describe("expectations", () => {
   it("point at in-process tests that still exist", () => {
     for (const [id, entry] of Object.entries(IN_PROCESS)) {
       const text = fs.readFileSync(path.join(core, entry.file), "utf8");
-      expect(text, id).toContain(`it("${entry.test}"`);
+      // it("name" or it.each(...)("name", also with the name on its own line.
+      expect(text.replace(/\(\s+/g, "("), id).toContain(`("${entry.test}"`);
     }
   });
 });

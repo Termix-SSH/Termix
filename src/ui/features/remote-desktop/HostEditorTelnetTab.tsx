@@ -2,14 +2,13 @@ import { useTranslation } from "@/app-api";
 import { SectionCard } from "@/components/section-card";
 import { Input } from "@/components/input";
 import { FormRow } from "@/components/form-row";
-import { GuacdProxyCard } from "./GuacdProxyCard";
 import {
   ConnectionCard,
   RemoteLoginCard,
   RemotePasswordField,
-  useGuacFields,
   type HostEditorTabProps,
 } from "./host-editor-shared";
+import { useGuacFields } from "@/features/remote-desktop/use-guac-fields";
 
 export function HostEditorTelnetTab({
   advanced = true,
@@ -17,7 +16,6 @@ export function HostEditorTelnetTab({
   form,
   setField,
   setGuacField,
-  hostId,
   credentials,
 }: HostEditorTabProps) {
   const { t } = useTranslation();
@@ -38,7 +36,6 @@ export function HostEditorTelnetTab({
               />
             </FormRow>
           </ConnectionCard>
-          <GuacdProxyCard hostId={hostId} setGuacField={setGuacField} />
           <RemoteLoginCard
             protocol="telnet"
             credentials={credentials}
@@ -76,7 +73,7 @@ export function HostEditorTelnetTab({
             <FormRow label={t("hosts.guac.fontSize")}>
               <Input
                 type="number"
-                value={form.guacamoleConfig["font-size"] ?? 12}
+                value={(form.guacamoleConfig["font-size"] as number) ?? 12}
                 onChange={(e) =>
                   setGuacField("font-size", Number(e.target.value))
                 }

@@ -114,8 +114,8 @@ describe("DataValues", () => {
     const values = container.querySelectorAll("[data-data-bar-value]");
     expect(values).toHaveLength(2);
     expect(values[0]!.textContent).toBe("5%");
-    expect(values[0]!.className).toContain("text-left");
-    expect(values[0]!.className).not.toContain("text-right");
+    expect(values[0]!.className).toContain("text-start");
+    expect(values[0]!.className).not.toContain("text-end");
   });
 
   it("draws a badge's icon and color, and an icon only badge with its label hidden", () => {

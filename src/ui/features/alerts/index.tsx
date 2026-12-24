@@ -172,6 +172,10 @@ export function activate(app: TermixApp): void {
   });
 
   app.registerAction("alerts.open", () => openTab());
+  app.registerAction("alerts.show", (id: unknown) => {
+    sections.requestItem(Number(id));
+    openTab();
+  });
   app.registerAction("alerts.openChannels", () => {
     sections.request("channels");
     openTab();

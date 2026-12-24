@@ -6,12 +6,10 @@ import {
   hosts,
   sshCredentials,
 } from "../database/db/schema.js";
-import { needsExplicitPersist } from "../database/db/dialect.js";
 import { createCurrentRepositoryContext } from "../database/repositories/factory.js";
 import type { HostUpdate } from "../database/repositories/host-repository.js";
 import type { NewCredentialRecord } from "../database/repositories/credential-repository.js";
 import { DataCrypto } from "../crypto/data-crypto.js";
-import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
 import { databaseLogger } from "../logging/logger.js";
 import { SharedHostSecretsManager } from "../rbac/shared-host-secrets-manager.js";
 import { SharedCredentialSecretsManager } from "../rbac/shared-credential-secrets-manager.js";
@@ -138,9 +136,6 @@ export async function transferOwnership(
     context.drizzle.transaction((tx) => apply(tx, true));
   } else {
     await context.drizzle.transaction((tx) => apply(tx, false));
-  }
-  if (needsExplicitPersist(context.dialect)) {
-    await DatabaseSaveTrigger.forceSave("transfer_ownership");
   }
 
   const credentialIds = credentials.map(({ id }) => id);

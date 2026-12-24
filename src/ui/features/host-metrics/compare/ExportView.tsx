@@ -1,3 +1,4 @@
+import { timeZone } from "@/lib/format";
 import { useState } from "react";
 import { useTranslation } from "@/app-api";
 import { Button, ButtonGroup } from "@/components/button";
@@ -35,7 +36,7 @@ export function ExportView({
     setBusy(true);
     setFailed(false);
     try {
-      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const zone = timeZone();
       saveFile(
         `termix-history-${hostId}.csv`,
         await api.exportHistoryCsv(hostId, {

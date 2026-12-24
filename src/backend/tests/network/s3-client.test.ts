@@ -9,7 +9,8 @@ import { signS3 } from "../../network/s3/sigv4.js";
 import { parseXml, childText, escapeXml } from "../../network/s3/xml.js";
 import { FAKE_KEYS, startFakeS3 } from "../fixtures/fake-s3.js";
 
-const EMPTY = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+const EMPTY =
+  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
 
 describe("signature version 4", () => {
   // The examples in the S3 API reference
@@ -51,6 +52,31 @@ describe("xml", () => {
       `<?xml version="1.0"?><A><B>x &amp; ${escapeXml("<y>")} &#65;</B></A>`,
     );
     expect(childText(root, "B")).toBe("x & <y> A");
+  });
+
+  it("reads attributes, empty tags and comments", () => {
+    const root = parseXml(
+      '<!DOCTYPE x><A xmlns="urn:x">\n <B a="1"/><!-- no --><C >1</C ></A>',
+    );
+    expect(root.children.map((c) => [c.name, c.text])).toEqual([
+      ["B", ""],
+      ["C", "1"],
+    ]);
+  });
+
+  it("stays quick on an answer made to be slow", () => {
+    const size = 2 * 1024 * 1024;
+    const started = Date.now();
+    for (const text of [
+      `<${"a".repeat(size)}`,
+      `<a${" ".repeat(size)}`,
+      "<a ".repeat(size / 3),
+      "<?".repeat(size / 2),
+      "<a>".repeat(size / 3),
+    ]) {
+      parseXml(text);
+    }
+    expect(Date.now() - started).toBeLessThan(5000);
   });
 });
 
@@ -101,13 +127,7 @@ describe("against an S3 server", () => {
   let dir: string;
   let settings: S3Settings;
   const client = (over: Partial<S3Settings> = {}, hosts = ["127.0.0.1"]) =>
-    new S3Client(
-      { ...settings, ...over },
-      server.bucket,
-      hosts,
-      undefined,
-      1,
-    );
+    new S3Client({ ...settings, ...over }, server.bucket, hosts, undefined, 1);
 
   beforeEach(async () => {
     server = await startFakeS3();

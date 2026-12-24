@@ -299,7 +299,11 @@ function createMainWindow({
     popout.on("closed", () => state.popouts.delete(popout));
   }
 
-  return function createWindow() {
+  /**
+   * @param {{ hidden?: boolean }} [options] hidden starts in the tray, or
+   * minimized where there is none
+   */
+  return function createWindow({ hidden = false } = {}) {
     if (!state.canOpenWindow) return;
     const place = savedPlace();
     const window = new BrowserWindow({
@@ -324,7 +328,7 @@ function createMainWindow({
           }),
       icon,
       webPreferences: webPreferences(),
-      show: true,
+      show: !hidden,
     });
     state.mainWindow = window;
     if (place?.maximized) window.maximize();
@@ -367,14 +371,22 @@ function createMainWindow({
       );
     window.on("enter-full-screen", sendTitleBarVisible);
     window.on("leave-full-screen", sendTitleBarVisible);
-    window.once("ready-to-show", () => {
-      window.show();
-      window.focus();
-    });
-    setTimeout(() => {
-      const shown = openWindow(state);
-      if (shown && !shown.isVisible()) shown.show();
-    }, 3000);
+    if (hidden) {
+      // Stock GNOME and a missing tray leave no way back to a hidden window.
+      const hasTray =
+        state.tray &&
+        !(platform === "linux" && /gnome/i.test(env.XDG_CURRENT_DESKTOP || ""));
+      if (!hasTray && !isMac) window.minimize();
+    } else {
+      window.once("ready-to-show", () => {
+        window.show();
+        window.focus();
+      });
+      setTimeout(() => {
+        const shown = openWindow(state);
+        if (shown && !shown.isVisible()) shown.show();
+      }, 3000);
+    }
 
     void window
       .loadURL(isDev ? DEV_APP_ORIGIN : appProtocol.APP_INDEX_URL)

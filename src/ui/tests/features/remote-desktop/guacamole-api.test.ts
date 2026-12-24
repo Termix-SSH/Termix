@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi, beforeEach } from "vitest";
 
 const authApiMock = vi.hoisted(() => ({
-  get: vi.fn(async () => ({ data: { guacd: { status: "disconnected" } } })),
+  get: vi.fn(async () => ({ data: { enabled: false } })),
   post: vi.fn(async () => ({ data: { token: "local-token" } })),
 }));
 const remoteApiMock = vi.hoisted(() => ({
-  get: vi.fn(async () => ({ data: { guacd: { status: "connected" } } })),
+  get: vi.fn(async () => ({ data: { enabled: true } })),
   post: vi.fn(async () => ({ data: { token: "remote-token" } })),
 }));
 const isElectronMock = vi.hoisted(() => vi.fn(() => false));
@@ -20,7 +20,7 @@ vi.mock("@/lib/remote-server-api", () => ({
 
 import {
   setRemoteDesktopApp,
-  getGuacdStatus,
+  getRemoteDesktopStatus,
   hostLimits,
   getGuacamoleConnectionId,
   getGuacamoleToken,
@@ -49,7 +49,7 @@ describe("guacamole API origin", () => {
   it("uses the shared instance in the browser", async () => {
     isElectronMock.mockReturnValue(false);
 
-    await getGuacdStatus("remote");
+    await getRemoteDesktopStatus("remote");
     await getGuacamoleTokenFromHost(9, "remote", "vnc");
 
     expect(authApiMock.get).toHaveBeenCalledWith("/status");
@@ -61,9 +61,8 @@ describe("guacamole API origin", () => {
   it("uses the connected remote server in the desktop app", async () => {
     isElectronMock.mockReturnValue(true);
 
-    // The embedded backend has no guacd, so asking it reports "disconnected"
-    // even when the connected server can serve the session.
-    const status = await getGuacdStatus("remote");
+    // Remote Desktop can be off in the embedded backend and on in the server.
+    const status = await getRemoteDesktopStatus("remote");
     resolveRemoteHostIdMock.mockResolvedValue(41);
     const token = await getGuacamoleTokenFromHost(
       9,
@@ -73,7 +72,7 @@ describe("guacamole API origin", () => {
       "sync-9",
     );
 
-    expect(status.guacd.status).toBe("connected");
+    expect(status.enabled).toBe(true);
     expect(token.token).toBe("remote-token");
     expect(remoteApiMock.get).toHaveBeenCalledWith("/status");
     expect(remoteApiMock.post).toHaveBeenCalledOnce();
@@ -215,12 +214,12 @@ describe("guacamole API origin", () => {
     expect(resolveRemoteHostIdMock).not.toHaveBeenCalled();
   });
 
-  it("reports the embedded backend's own guacd for a local origin", async () => {
+  it("asks the embedded backend for a local origin", async () => {
     isElectronMock.mockReturnValue(true);
 
-    const status = await getGuacdStatus("local");
+    const status = await getRemoteDesktopStatus("local");
 
-    expect(status.guacd.status).toBe("disconnected");
+    expect(status.enabled).toBe(false);
     expect(authApiMock.get).toHaveBeenCalledWith("/status");
     expect(remoteApiMock.get).not.toHaveBeenCalled();
   });
@@ -266,7 +265,7 @@ describe("saved host status routing", () => {
   it("maps the local host ID before probing the remote backend", async () => {
     isElectronMock.mockReturnValue(true);
     resolveRemoteHostIdMock.mockResolvedValue(41);
-    await getGuacdStatus("remote", {
+    await getRemoteDesktopStatus("remote", {
       hostId: 9,
       protocol: "rdp",
       syncId: "sync-9",
@@ -280,7 +279,7 @@ describe("saved host status routing", () => {
 
   it("keeps local IDs for local connections", async () => {
     isElectronMock.mockReturnValue(true);
-    await getGuacdStatus("local", {
+    await getRemoteDesktopStatus("local", {
       hostId: 9,
       protocol: "vnc",
       syncId: "sync-9",
@@ -295,7 +294,7 @@ describe("saved host status routing", () => {
     isElectronMock.mockReturnValue(true);
     resolveRemoteHostIdMock.mockResolvedValue(null);
     await expect(
-      getGuacdStatus("remote", {
+      getRemoteDesktopStatus("remote", {
         hostId: 9,
         protocol: "rdp",
         syncId: "missing",
@@ -315,7 +314,7 @@ describe("missing remote host identity", () => {
         getGuacamoleTokenFromHost(9, "remote", "rdp", undefined, syncId),
       ).rejects.toThrow("does not exist");
       await expect(
-        getGuacdStatus("remote", { hostId: 9, syncId }),
+        getRemoteDesktopStatus("remote", { hostId: 9, syncId }),
       ).rejects.toThrow("does not exist");
       expect(remoteApiMock.post).not.toHaveBeenCalled();
       expect(remoteApiMock.get).not.toHaveBeenCalled();

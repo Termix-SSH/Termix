@@ -123,6 +123,7 @@ describe(`${manifest.id} activate`, () => {
     expect(rendered.registered.actions().sort()).toEqual([
       "alerts.open",
       "alerts.openChannels",
+      "alerts.show",
     ]);
   });
 

@@ -4,7 +4,14 @@ import { editHostAction } from "@/components/connection/connection-status";
 import { GlobeIcon } from "@/components/icons";
 import { lazyPart } from "@/lib/lazy-part";
 import { setWebPagesApp } from "./api";
-import { openPage, openPages, pagesOf, TAB_TYPE } from "./pages";
+import {
+  openPage,
+  openPages,
+  openTunnelPage,
+  pagesOf,
+  TAB_TYPE,
+  type TunnelPage,
+} from "./pages";
 
 const WebPageTab = lazyPart(() =>
   import("./WebPageTab").then((m) => m.WebPageTab),
@@ -29,6 +36,7 @@ function WebPagesTab({ host, tab, isVisible, shell }: TabProps) {
     <WebPageTab
       host={saved}
       endpointId={typeof endpointId === "string" ? endpointId : undefined}
+      tunnel={tab.data?.tunnel as TunnelPage | undefined}
       tabId={tab.id}
       isVisible={isVisible}
       onEditHost={edit}
@@ -56,6 +64,15 @@ export function activate(app: TermixApp): void {
     inLayouts: false,
     standalone: WebPageStandalone,
     preload: () => import("./WebPageTab"),
+  });
+
+  // The Tunnels screen shows a port it can't reach directly through this.
+  void app.hasPermission("use").then((allowed) => {
+    if (!allowed) return;
+    app.registerExtension("tunnels.openWeb", {
+      id: "web-endpoint.tunnel",
+      open: openTunnelPage,
+    });
   });
 
   app.registerHostAction({

@@ -18,7 +18,6 @@ export function createFactorState(
   const remove = async (userId: string) => {
     const drizzle = await client();
     await drizzle.delete(table).where(eq(table.userId, userId));
-    await db.persist();
   };
 
   return {
@@ -40,7 +39,6 @@ export function createFactorState(
       await drizzle
         .insert(table)
         .values({ userId, enabledAt: new Date().toISOString() });
-      await db.persist();
     },
 
     async turnOff(userId: string): Promise<void> {

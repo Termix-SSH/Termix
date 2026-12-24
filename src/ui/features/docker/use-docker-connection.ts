@@ -1,8 +1,7 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import React from "react";
 import { toast } from "sonner";
 import { logActivity, useConnectionRetry, useTranslation } from "@/app-api";
-import { useConnectionLog } from "@/ssh/connection-log/ConnectionLogContext";
+import { useConnectionLog } from "@/ssh/connection-log/use-connection-log";
 import { DockerApiError, useDockerApi, type ConnectResult } from "./docker-api";
 import { hostTitle, type DockerHost, type DockerValidation } from "./types";
 
@@ -192,6 +191,7 @@ export function useDockerConnection({
     void connect().finally(() => {
       starting.current = false;
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- connects again only for another host, enable or retry
   }, [host?.id, enabled, retryCount]);
 
   React.useEffect(() => {
@@ -199,7 +199,7 @@ export function useDockerConnection({
     return () => {
       docker.disconnect(sessionId).catch(() => {});
     };
-  }, [sessionId]);
+  }, [sessionId, docker]);
 
   React.useEffect(() => {
     if (!sessionId || !isVisible) return;
@@ -208,7 +208,7 @@ export function useDockerConnection({
       10 * 60 * 1000,
     );
     return () => clearInterval(timer);
-  }, [sessionId, isVisible]);
+  }, [sessionId, isVisible, docker]);
 
   const reconnect = () => {
     starting.current = false;

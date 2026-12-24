@@ -16,7 +16,6 @@ vi.mock("../../logging/logger.js", () => ({
 import {
   applyPluginMigrations,
   assertOwnedTables,
-  adoptLegacyTableSql,
   checksum,
   PluginMigrationChecksumError,
   readMigrations,
@@ -337,22 +336,5 @@ describe("applyPluginMigrations", () => {
     await applyPluginMigrations("demo", root, runner);
 
     expect(executed[0][0]).toContain("int");
-  });
-});
-
-describe("adoptLegacyTableSql", () => {
-  it("uses ALTER TABLE RENAME on sqlite and postgres", () => {
-    expect(adoptLegacyTableSql("sqlite", "fleets", "p_fleets_fleets")).toBe(
-      'ALTER TABLE "fleets" RENAME TO "p_fleets_fleets";',
-    );
-    expect(adoptLegacyTableSql("postgres", "fleets", "p_fleets_fleets")).toBe(
-      'ALTER TABLE "fleets" RENAME TO "p_fleets_fleets";',
-    );
-  });
-
-  it("uses RENAME TABLE and backticks on mysql", () => {
-    expect(adoptLegacyTableSql("mysql", "fleets", "p_fleets_fleets")).toBe(
-      "RENAME TABLE `fleets` TO `p_fleets_fleets`;",
-    );
   });
 });

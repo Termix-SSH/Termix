@@ -89,9 +89,7 @@ export function registerHostUpdateRoutes(
     requireUnlockedHost,
     upload.single("key"),
     async (req: Request, res: Response) => {
-      const hostId = Array.isArray(req.params.id)
-        ? req.params.id[0]
-        : req.params.id;
+      const hostId = String(req.params.id);
       const userId = (req as AuthenticatedRequest).userId;
       const body = readHostBody(req, {
         operation: "host_update",
@@ -154,7 +152,7 @@ export function registerHostUpdateRoutes(
           }
           const parentError = await validateParentHostId(
             userId,
-            Number(hostId),
+            [Number(hostId)],
             numericParentHostId,
           );
           if (parentError) {
@@ -356,9 +354,7 @@ export function registerHostUpdateRoutes(
     requireUnlockedHost,
     async (req: Request, res: Response) => {
       const userId = (req as AuthenticatedRequest).userId;
-      const hostId = Array.isArray(req.params.id)
-        ? req.params.id[0]
-        : req.params.id;
+      const hostId = String(req.params.id);
 
       if (!isNonEmptyString(userId) || !hostId) {
         sshLogger.warn("Invalid userId or hostId for SSH host delete", {

@@ -24,6 +24,7 @@ import { DataCrypto } from "../crypto/data-crypto.js";
 import { LazyFieldEncryption } from "../crypto/lazy-field-encryption.js";
 import { encryptSystemSecret } from "../crypto/system-secret-crypto.js";
 import { runStatement, selectRows } from "../crypto/migration/raw-rows.js";
+import { getErrorMessage } from "../utils/error-message.js";
 
 const PLUGIN_ID = "secret-sources";
 
@@ -98,7 +99,7 @@ export async function runSecretSourcesTokenMigration(): Promise<SecretSourcesTok
       } catch (error) {
         databaseLogger.warn("Secret source token migration failed for a row", {
           operation: "secret_sources_token_migration",
-          error: error instanceof Error ? error.message : String(error),
+          error: getErrorMessage(error),
         });
       }
     }

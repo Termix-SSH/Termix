@@ -20,7 +20,6 @@ const state = vi.hoisted(() => ({
 vi.mock("../../database/db/index.js", () => ({
   db: {},
   getDb: () => ({}),
-  saveMemoryDatabaseToFile: vi.fn(),
 }));
 
 vi.mock("../../database/repositories/factory.js", () => ({
@@ -79,7 +78,6 @@ vi.mock("../../crypto/user-keys.js", () => ({
 }));
 
 vi.mock("../../crypto/migration/dek-migration.js", () => ({
-  adoptRecoveredDEK: vi.fn(async () => {}),
   migratePasswordUserAtLogin: vi.fn(async () => true),
 }));
 

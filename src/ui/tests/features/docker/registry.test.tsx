@@ -17,7 +17,6 @@ vi.mock("@/api/credentials-api", () => ({
   ]),
 }));
 vi.mock("@/components/surface/surface-scope", () => ({
-  useConfirm: () => async () => true,
   InlineView: ({
     open,
     children,
@@ -33,6 +32,10 @@ vi.mock("@/components/surface/surface-scope", () => ({
         {footer}
       </div>
     ) : null,
+}));
+vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useConfirm: () => async () => true,
 }));
 
 import { emptyLogin, toLoginChoice } from "@/features/docker/registry/login";

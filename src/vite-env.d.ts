@@ -6,16 +6,15 @@ declare module "*.svg?react" {
   export default ReactComponent;
 }
 
-// Core's English strings without the built-in features' parts
-// (scripts/vite-locale-split.mjs).
+// English strings (scripts/vite-locale-split.mjs).
 declare module "virtual:termix-en" {
   const strings: Record<string, unknown>;
   export default strings;
 }
 
-declare module "virtual:termix-en-part/*" {
-  const strings: Record<string, unknown>;
-  export default strings;
+declare module "virtual:termix-en-later" {
+  const load: () => Promise<unknown>;
+  export default load;
 }
 
 declare module "virtual:termix-en-features" {

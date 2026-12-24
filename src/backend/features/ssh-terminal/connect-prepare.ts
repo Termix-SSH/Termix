@@ -1,4 +1,6 @@
-import ssh2Pkg from "ssh2";
+import ssh2Pkg, { type BaseAgent } from "ssh2";
+import { AskingAgent } from "./agent-gate.js";
+import { askInSession } from "./agent-prompts.js";
 import { MemoryAgent } from "./helpers.js";
 
 import { cleanupAuthState } from "./socket-auth.js";
@@ -121,25 +123,19 @@ export async function prepareConnectConfig(
       );
       return false;
     }
-    // Termix 26.11.1+ connect policy. Cast since older SDK types lack it.
-    const access = outcome as {
-      code?: string;
-      requestTab?: string;
-      requestKind?: string;
-    };
     if (
       outcome.status === "error" &&
-      (access.code === "access-required" || access.code === "access-denied")
+      (outcome.code === "access-required" || outcome.code === "access-denied")
     ) {
       a.sendLog("auth", "error", outcome.message);
       cleanupAuthState(c, a.connectionTimeout);
       c.ws.send(
         JSON.stringify({
           type: "access_required",
-          code: access.code,
+          code: outcome.code,
           message: outcome.message,
-          requestTab: access.requestTab ?? null,
-          requestKind: access.requestKind ?? null,
+          requestTab: outcome.requestTab ?? null,
+          requestKind: outcome.requestKind ?? null,
           hostId: a.id,
         }),
       );
@@ -182,6 +178,20 @@ export async function prepareConnectConfig(
         "SSH agent forwarding enabled (external agent)",
       );
     }
+  }
+  // A saved host's own setting counts, whatever the app sent along.
+  const saved = a.resolvedHostData?.sshOptions;
+  const ask = a.resolvedHostData
+    ? saved?.agentAsk === true
+    : a.hostConfig.sshOptions?.agentAsk !== false;
+  if (a.connectConfig.agentForward && ask) {
+    a.connectConfig.agent = new AskingAgent(
+      a.connectConfig.agent as string | BaseAgent,
+      askInSession(
+        c.sessionManager,
+        () => a.boundSessionId ?? c.currentSessionId,
+      ),
+    );
   }
   return true;
 }

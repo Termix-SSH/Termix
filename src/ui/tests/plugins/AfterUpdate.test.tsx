@@ -11,7 +11,8 @@ import {
 import i18next from "i18next";
 import { I18nextProvider, initReactI18next } from "react-i18next";
 import en from "@/locales/en.json";
-import { AfterUpdateSection, useAfterUpdate } from "@/plugins/AfterUpdate";
+import { AfterUpdateSection } from "@/plugins/AfterUpdate";
+import { useAfterUpdate } from "@/plugins/use-after-update";
 import type {
   AfterUpdateView,
   OldPluginEntry,
@@ -62,7 +63,6 @@ function view(extra: Partial<AfterUpdateView> = {}): AfterUpdateView {
 async function renderSection(
   data: AfterUpdateView | null,
   onChanged = vi.fn(),
-  readOnly = false,
 ) {
   const i18n = i18next.createInstance();
   await i18n.use(initReactI18next).init({
@@ -71,11 +71,7 @@ async function renderSection(
   });
   render(
     <I18nextProvider i18n={i18n}>
-      <AfterUpdateSection
-        view={data}
-        onChanged={onChanged}
-        readOnly={readOnly}
-      />
+      <AfterUpdateSection view={data} onChanged={onChanged} />
     </I18nextProvider>,
   );
   return onChanged;
@@ -192,11 +188,6 @@ describe("AfterUpdateSection", () => {
     expect(
       screen.getByText("Using termix-old-plugins.tar from the data folder."),
     ).toBeTruthy();
-  });
-
-  it("has no buttons when read only", async () => {
-    await renderSection(view(), vi.fn(), true);
-    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("explains plugin retirement even without an upgrade version", async () => {

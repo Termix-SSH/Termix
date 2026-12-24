@@ -58,6 +58,7 @@ export {
   EyeClosedIcon,
   EyeIcon,
   FileAddedIcon,
+  FileBinaryIcon,
   FileDirectoryFillIcon,
   FileDirectoryIcon,
   FileDirectoryOpenFillIcon,

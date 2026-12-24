@@ -1,4 +1,4 @@
-import { useCardSettings } from "../card-settings";
+import { useCardSettings } from "@/features/host-metrics/card-settings-context.js";
 import { updateText } from "@/hosts/update-text";
 import { StatRow } from "@/components/charts";
 import { Card } from "@/components/card";
@@ -22,6 +22,14 @@ export function SystemCard({ metrics }: { metrics: ServerMetrics | null }) {
     {
       label: t("hostsPage.updates"),
       value: updateText(t, metrics?.updates),
+    },
+    {
+      label: t("hostStatsNotes.battery"),
+      value:
+        metrics?.battery &&
+        (metrics.battery.charging
+          ? t("hostStatsNotes.charging", { percent: metrics.battery.percent })
+          : `${metrics.battery.percent}%`),
     },
   ].filter((r, i) => r.value && (settings.showDetails !== false || i < 2));
 

@@ -1,6 +1,7 @@
 import express from "express";
 import http from "http";
 import https from "https";
+import { allowLongRequests } from "../http/long-requests.js";
 import cookieParser from "cookie-parser";
 import userRoutes from "../users/routes/users.js";
 import hostRoutes from "../hosts/routes/host.js";
@@ -38,7 +39,6 @@ import fs from "fs";
 import "dotenv/config";
 import { databaseLogger } from "../logging/logger.js";
 import { AuthManager } from "../auth/auth-manager.js";
-import { DataCrypto } from "../crypto/data-crypto.js";
 import { configureDirectHttps, getTlsConfig } from "../tls/tls-service.js";
 import { allowedAddressesGuard } from "../http/allowed-addresses.js";
 import { httpsPolicyMiddleware } from "../tls/https-policy.js";
@@ -64,10 +64,7 @@ import {
   registerExportRoute,
 } from "./export-routes.js";
 import { registerImportRoute, uploadsDir } from "./import-routes.js";
-import {
-  registerMigrationRoutes,
-  registerRestoreRoute,
-} from "./maintenance-routes.js";
+import { registerDiskSpaceRoute } from "./maintenance-routes.js";
 import {
   registerHealthRoutes,
   startDraining,
@@ -75,6 +72,7 @@ import {
 import { serveFrontend } from "../server/frontend.js";
 import { registerServerBackupRoutes } from "../server-backup/routes.js";
 import { registerVersionRoutes } from "../updates/version-routes.js";
+import { countRequests, registerMetricsRoute } from "../metrics/routes.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -83,6 +81,8 @@ app.set("trust proxy", "loopback");
 app.use(embeddedHostGuard);
 app.use(httpsPolicyMiddleware);
 app.use(securityHeadersMiddleware(isBuiltInFeatureId));
+// Before anything that answers, so refusals are counted too.
+app.use(countRequests());
 
 const authManager = AuthManager.getInstance();
 const authenticateJWT = authManager.createAuthMiddleware();
@@ -124,6 +124,7 @@ app.use((_req, res, next) => {
 app.use(syncChangeWatcher);
 
 registerHealthRoutes(app);
+registerMetricsRoute(app);
 registerVersionRoutes(app, authenticateJWT, requireAdmin);
 
 registerEncryptionRoutes(app, requireAdmin);
@@ -131,7 +132,7 @@ registerEncryptionRoutes(app, requireAdmin);
 registerExportRoute(app, authenticateJWT);
 registerImportRoute(app, authenticateJWT);
 registerExportPreviewRoute(app, authenticateJWT);
-registerRestoreRoute(app, requireAdmin);
+registerDiskSpaceRoute(app, requireAdmin);
 registerServerBackupRoutes(app, requireAdmin);
 
 app.use("/users", userRoutes);
@@ -193,28 +194,8 @@ app.use(finalErrorHandler);
 // The desktop app moves its embedded backend off 30001 when that is taken.
 const HTTP_PORT = Number(process.env.EMBEDDED_BACKEND_PORT) || 30001;
 
-async function initializeSecurity() {
-  try {
-    const authManager = AuthManager.getInstance();
-    await authManager.initialize();
-
-    DataCrypto.initialize();
-
-    const isValid = true;
-    if (!isValid) {
-      throw new Error("Security system validation failed");
-    }
-  } catch (error) {
-    databaseLogger.error("Failed to initialize security system", error, {
-      operation: "security_init_error",
-    });
-    throw error;
-  }
-}
-
-registerMigrationRoutes(app, authenticateJWT, requireAdmin);
-
 const httpServer = http.createServer(app);
+allowLongRequests(httpServer);
 
 // Plugin sockets ride this server at /plugin-ws/<id>/<path>. Anything else is
 // left alone, so core's own upgrade handling is unaffected.
@@ -237,12 +218,8 @@ httpServer.on("error", (err: NodeJS.ErrnoException) => {
 });
 
 export const serverReady = new Promise<void>((resolve) => {
-  httpServer.listen(HTTP_PORT, "127.0.0.1", async () => {
-    if (!fs.existsSync(uploadsDir())) {
-      fs.mkdirSync(uploadsDir(), { recursive: true });
-    }
-
-    await initializeSecurity();
+  httpServer.listen(HTTP_PORT, "127.0.0.1", () => {
+    fs.mkdirSync(uploadsDir(), { recursive: true });
     resolve();
   });
 });
@@ -263,6 +240,7 @@ let activeHttpsServer: https.Server | null = null;
 void configureDirectHttps((options) => {
   const port = getTlsConfig().port;
   const httpsServer = https.createServer(options, app);
+  allowLongRequests(httpsServer);
   activeHttpsServer = httpsServer;
 
   attachPluginWebSockets(httpsServer);

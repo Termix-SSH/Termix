@@ -101,9 +101,13 @@ export async function launchPage(
   host: HostRef,
   endpointId: string,
   trust?: string,
+  scheme?: "http" | "https",
 ): Promise<OpenedPage> {
   try {
-    const { origin, hostId } = await whereIs(host);
+    // A tunnel's page is served by the backend that runs the tunnel.
+    const { origin, hostId } = scheme
+      ? { origin: "local" as const, hostId: Number(host.id) }
+      : await whereIs(host);
     const root = await pluginHttpUrl(PLUGIN_ID, "", origin);
     if (!root) throw new Error("No server is linked");
     const { data } = await api(origin).post<
@@ -115,6 +119,7 @@ export async function launchPage(
       endpointId,
       base: new URL(root).pathname,
       ...(trust ? { trust } : {}),
+      ...(scheme ? { scheme } : {}),
     });
     if (data.mode !== "page") return data;
     return {

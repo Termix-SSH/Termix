@@ -1,6 +1,6 @@
 export type Rgb = [number, number, number];
 
-// guacd's terminal palette for the first 16 colors.
+// Guacamole's terminal palette for the first 16 colors.
 const BASE: Rgb[] = [
   [0x00, 0x00, 0x00],
   [0x99, 0x3e, 0x3e],
@@ -20,7 +20,7 @@ const BASE: Rgb[] = [
   [0xff, 0xff, 0xff],
 ];
 
-/** The 256 color xterm palette, starting from guacd's first 16. */
+/** The 256 color xterm palette, starting from Guacamole's first 16. */
 function defaultPalette(): Rgb[] {
   const palette: Rgb[] = BASE.map((c) => [...c] as Rgb);
   const steps = [0, 95, 135, 175, 215, 255];
@@ -65,7 +65,7 @@ function parseColor(value: string, palette: Rgb[]): Rgb | null {
 }
 
 /**
- * guacd's color-scheme value: a name like "gray-black", or
+ * Guacamole's color-scheme value: a name like "gray-black", or
  * "foreground: rgb:ff/ff/ff; background: color0; color9: rgb:..".
  */
 export function parseColorScheme(value: string): ColorScheme {

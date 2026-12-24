@@ -1,6 +1,7 @@
 /** What the backup card holds, and what it sends to the server. */
 
-import { browserZone, pathStyleFor } from "@/lib/backup-fields";
+import { timeZone } from "@/lib/format";
+import { pathStyleFor } from "@/lib/backup-fields";
 import type {
   BackupSchedule,
   NewBackupSchedule,
@@ -33,7 +34,7 @@ export function formOf(saved: BackupSchedule): BackupForm {
   return {
     schedule: saved.schedule,
     hour: saved.hour,
-    zone: saved.zone ?? browserZone(),
+    zone: saved.zone ?? timeZone(),
     keep: String(saved.keep),
     recordings: saved.recordings,
     outsideKeys: saved.outsideKeys,
@@ -58,7 +59,7 @@ export const pathStyleOf = (form: BackupForm) =>
   pathStyleFor(form.endpoint, form.pathStyle);
 
 /** The saved secret key is only good for the place it was saved for. */
-export const keepsSecret = (form: BackupForm, saved: BackupSchedule) =>
+const keepsSecret = (form: BackupForm, saved: BackupSchedule) =>
   !!saved.s3 &&
   saved.s3.endpoint === form.endpoint.trim() &&
   saved.s3.accessKeyId === form.accessKeyId.trim();

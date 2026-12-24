@@ -1,4 +1,3 @@
-import "@/i18n/parts/edit-conflict";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, ButtonGroup } from "@/components/button";

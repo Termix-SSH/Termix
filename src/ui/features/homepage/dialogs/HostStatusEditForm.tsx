@@ -45,6 +45,7 @@ export function HostStatusEditForm({
           {t("common.host")}
         </label>
         <Select
+          aria-label={t("common.host")}
           value={config.hostId || ""}
           onChange={(e) =>
             onChange({ ...config, hostId: parseInt(e.target.value) || 0 })
@@ -63,7 +64,11 @@ export function HostStatusEditForm({
         <label className="text-small font-strong text-fg-dim">
           {t("homepage.displayedMetrics")}
         </label>
-        <div className="flex flex-col gap-1">
+        <div
+          role="group"
+          aria-label={t("homepage.displayedMetrics")}
+          className="flex flex-col gap-1"
+        >
           {METRIC_OPTIONS.map(({ key, labelKey }) => (
             <label
               key={key}

@@ -236,9 +236,7 @@ export function registerEntriesRoutes(
     ctx.rbac.require("view") as never,
     async (req: Request, res: Response) => {
       const userId = actor(ctx);
-      const id = Array.isArray(req.params.id)
-        ? req.params.id[0]
-        : req.params.id;
+      const id = String(req.params.id);
       const snippetId = parseInt(id, 10);
 
       if (isNaN(snippetId)) {
@@ -367,9 +365,7 @@ export function registerEntriesRoutes(
     ctx.rbac.require("edit") as never,
     async (req: Request, res: Response) => {
       const userId = actor(ctx);
-      const id = Array.isArray(req.params.id)
-        ? req.params.id[0]
-        : req.params.id;
+      const id = String(req.params.id);
       if (!id) return res.status(400).json({ error: "Invalid request" });
 
       try {
@@ -429,9 +425,7 @@ export function registerEntriesRoutes(
     ctx.rbac.require("delete") as never,
     async (req: Request, res: Response) => {
       const userId = actor(ctx);
-      const id = Array.isArray(req.params.id)
-        ? req.params.id[0]
-        : req.params.id;
+      const id = String(req.params.id);
       if (!id) return res.status(400).json({ error: "Invalid request" });
 
       try {

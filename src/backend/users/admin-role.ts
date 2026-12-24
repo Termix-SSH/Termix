@@ -1,5 +1,4 @@
 import { authLogger } from "../logging/logger.js";
-import { DatabaseSaveTrigger } from "../database/database-save-trigger.js";
 import { getAuditUsername, logAudit } from "../audit/audit-logger.js";
 import { registerHoldKind } from "../auth/admin-holds.js";
 import { afterAdminStatusChange } from "../auth/admin-status.js";
@@ -37,16 +36,6 @@ export async function promoteToAdmin(
   }
 
   await afterAdminStatusChange(targetUser.id, true);
-
-  try {
-    await DatabaseSaveTrigger.forceSave("make_admin_explicit_save");
-  } catch (saveError) {
-    authLogger.error("Failed to persist admin promotion to disk", saveError, {
-      operation: "make_admin_save_failed",
-      userId: targetUser.id,
-      username: targetUser.username,
-    });
-  }
 
   authLogger.info("Admin privileges granted", {
     operation: "admin_grant",

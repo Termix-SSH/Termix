@@ -4,6 +4,7 @@
  * behave the same, and one host failing never stops the rest.
  */
 
+import { runAsActor } from "../plugins/actor.js";
 import {
   MAX_BULK_EDIT_HOSTS,
   type BulkEditChanges,
@@ -32,7 +33,11 @@ import { getErrorMessage } from "../utils/error-message.js";
 import { isRecord } from "../utils/values.js";
 import { isDefaultableField } from "./defaults/catalog.js";
 import { writeCoreDefault } from "./defaults/core-columns.js";
-import { applyDefaultsAfterHostWrites } from "./defaults/index.js";
+import {
+  applyDefaultsAfterHostWrites,
+  loadDefaultsContext,
+  type DefaultsContext,
+} from "./defaults/index.js";
 import { changeHostOverrides } from "./defaults/overrides.js";
 import { hostSettingsPlugins, touchHost } from "./host-plugin-settings.js";
 import { saveHostEdit } from "./host-update.js";
@@ -117,7 +122,6 @@ export function readBulkChanges(value: unknown): BulkEditChanges {
   if (value.username !== undefined) {
     const username =
       typeof value.username === "string" ? value.username.trim() : "";
-    // eslint-disable-next-line no-control-regex
     if (
       !username ||
       username.length > 255 ||
@@ -373,6 +377,16 @@ export async function applyBulkEdit({
     ),
   );
 
+  // Shared hosts belong to others, so there can be more than one owner.
+  const contexts = new Map<string, Promise<DefaultsContext>>();
+  const defaultsOf = (ownerId: string) => {
+    let context = contexts.get(ownerId);
+    if (!context) {
+      context = loadDefaultsContext(ownerId);
+      contexts.set(ownerId, context);
+    }
+    return context;
+  };
   const results: BulkEditResult[] = [];
   /** Hosts grouped by the keys that became their own, to write them at once. */
   const owned = new Map<string, number[]>();
@@ -427,11 +441,13 @@ export async function applyBulkEdit({
       let rejected: string | undefined;
       for (const write of settings) {
         rejected = Object.values(
-          await validateSettingsSave(
-            write.manifest.id,
-            "host",
-            String(hostId),
-            write.values,
+          await runAsActor(userId, "request", () =>
+            validateSettingsSave(
+              write.manifest.id,
+              "host",
+              String(hostId),
+              write.values,
+            ),
           ),
         )[0];
         if (rejected) break;
@@ -455,7 +471,7 @@ export async function applyBulkEdit({
           columns: { ...columns },
           protocolAuthPatch: null,
           requestMeta,
-          deferDefaults: true,
+          batch: await defaultsOf(stored.userId),
         });
         if ("error" in saved) {
           results.push(

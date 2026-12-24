@@ -49,9 +49,17 @@ function harness() {
         id === "real" ? path.join(electron.userData, "real") : undefined,
       ),
     },
+    secretClipboard: { write: vi.fn(async () => true) },
     linkSchemes: { apply: vi.fn(async () => ({ pickInSystem: false })) },
     links: { attach: vi.fn(), take: vi.fn(() => ["link"]) },
     appTray: { setNoticeText: vi.fn() },
+    system: {
+      get: vi.fn(() => "features"),
+      set: vi.fn(async () => "changed"),
+      setTexts: vi.fn(),
+      onSignOut: vi.fn(),
+      hostShortcuts: { setHosts: vi.fn() },
+    },
     localShells: {
       add: vi.fn(async () => ({ id: "user:1" })),
       remove: vi.fn(),
@@ -288,6 +296,11 @@ describe("files", () => {
     expect(h.call("cleanup-temp-file", "1")).toEqual({ success: true });
   });
 
+  it("hands a copied password to the part that clears it", async () => {
+    await h.call("clipboard-write-secret", "fixture", 30);
+    expect(h.secretClipboard.write).toHaveBeenCalledWith("fixture", 30);
+  });
+
   it("puts what is in a temp folder on the clipboard as files", async () => {
     const folder = path.join(h.electron.userData, "copied");
     fs.mkdirSync(path.join(folder, "sub"), { recursive: true });
@@ -338,5 +351,18 @@ describe("local shells", () => {
     expect(localShells.add).toHaveBeenCalledWith(expect.anything(), shell);
     call("local-shells-remove", "user:1");
     expect(localShells.remove).toHaveBeenCalledWith("user:1");
+  });
+});
+
+describe("the system features", () => {
+  it("passes the page's asks on, and forgets hosts on sign out", async () => {
+    expect(h.call("system-features:get")).toBe("features");
+    expect(await h.call("system-features:set", {})).toBe("changed");
+    h.call("system-features:hosts", [{ id: 1 }]);
+    expect(h.system.hostShortcuts.setHosts).toHaveBeenCalledWith([{ id: 1 }]);
+    h.call("system-features:texts", { pinnedHosts: "P" });
+    expect(h.system.setTexts).toHaveBeenCalledWith({ pinnedHosts: "P" });
+    await h.call("clear-session-cookies");
+    expect(h.system.onSignOut).toHaveBeenCalled();
   });
 });

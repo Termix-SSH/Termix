@@ -17,6 +17,10 @@ import {
 import { invalidateServerStatusCache } from "@/lib/hosts-request-cache";
 import { Advanced, Block, PlaceBody, SettingRow } from "../parts";
 import { AppLockBlock } from "./AppLockBlock";
+import { WebDeviceRows } from "./WebDeviceRows";
+import { isElectron } from "@/lib/electron";
+import { DeviceSystemAdvanced, DeviceSystemRows } from "./DeviceSystemRows";
+import { useSystemSettings } from "@/settings/you/use-system-settings";
 import { desktopBridge } from "@/lib/desktop-bridge";
 import type { DesktopPageSettings } from "@/types/desktop-bridge";
 
@@ -122,12 +126,17 @@ export function DeviceUpdates() {
   );
 }
 
-/** Settings > This device: the desktop app on this computer. */
+/**
+ * Settings > This device: this browser or phone, or the desktop app on this
+ * computer.
+ */
 export default function DevicePlace() {
   const { t } = useTranslation();
   const [settings, setSettings] = React.useState<DesktopPageSettings | null>(
     null,
   );
+
+  const system = useSystemSettings();
 
   React.useEffect(() => {
     desktopBridge()
@@ -162,6 +171,7 @@ export default function DevicePlace() {
     <PlaceBody>
       <Block title={t("settings.place.device")}>
         <DeviceUpdates />
+        {!isElectron() && <WebDeviceRows />}
         {settings && (
           <>
             <SettingRow
@@ -191,27 +201,29 @@ export default function DevicePlace() {
                 onCheckedChange={(on) => void change("closeToTray", on)}
               />
             </SettingRow>
-            <SettingRow
-              id="device.openLinks"
-              label={t("settings.device.openLinks")}
-              hint={t("settings.device.openLinksHint")}
-            >
-              <div className="flex flex-wrap items-center gap-4">
-                {LINK_SETTINGS.map(({ key, name }) => (
-                  <label
-                    key={key}
-                    className="flex min-h-control items-center gap-2 pointer-coarse:min-h-touch"
-                  >
-                    <Checkbox
-                      checked={settings[key] === true}
-                      onCheckedChange={(on) => void change(key, on === true)}
-                    />
-                    {name}
-                  </label>
-                ))}
-              </div>
-            </SettingRow>
+            <DeviceSystemRows {...system} />
             <Advanced>
+              <DeviceSystemAdvanced {...system} />
+              <SettingRow
+                id="device.openLinks"
+                label={t("settings.device.openLinks")}
+                hint={t("settings.device.openLinksHint")}
+              >
+                <div className="flex flex-wrap items-center gap-4">
+                  {LINK_SETTINGS.map(({ key, name }) => (
+                    <label
+                      key={key}
+                      className="flex min-h-control items-center gap-2 pointer-coarse:min-h-touch"
+                    >
+                      <Checkbox
+                        checked={settings[key] === true}
+                        onCheckedChange={(on) => void change(key, on === true)}
+                      />
+                      {name}
+                    </label>
+                  ))}
+                </div>
+              </SettingRow>
               <SettingRow
                 id="device.hardwareAcceleration"
                 label={t("settings.device.hardwareAcceleration")}
@@ -243,7 +255,7 @@ export default function DevicePlace() {
           </>
         )}
       </Block>
-      <AppLockBlock />
+      {desktopBridge() && <AppLockBlock />}
     </PlaceBody>
   );
 }

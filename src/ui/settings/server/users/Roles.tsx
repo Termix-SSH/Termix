@@ -6,7 +6,7 @@ import { Button, AddButton } from "@/components/button";
 import { Input } from "@/components/input";
 import { KeyIcon, PeopleIcon, TrashIcon } from "@/components/icons";
 import { ListCard, ListRow } from "@/components/list";
-import { useConfirm } from "@/components/surface/surface-scope";
+import { useConfirm } from "@/components/surface/surface-hooks";
 import {
   createRole,
   deleteRole,
@@ -20,18 +20,7 @@ import { useInstalledPlugins } from "@/hooks/use-installed-plugins";
 import { SettingRow } from "../../parts";
 import { PermissionEditor } from "./PermissionEditor";
 import { apiErrorMessage } from "@/lib/error-message";
-
-export function rolePermissions(role: Role): string[] {
-  if (Array.isArray(role.permissions)) return role.permissions;
-  if (typeof role.permissions === "string") {
-    try {
-      return JSON.parse(role.permissions) as string[];
-    } catch {
-      return [];
-    }
-  }
-  return [];
-}
+import { rolePermissions } from "@/settings/server/users/role-permissions";
 
 function NewRole({
   onCreated,

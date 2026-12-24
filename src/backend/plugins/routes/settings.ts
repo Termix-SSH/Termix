@@ -1,7 +1,8 @@
 // Admin, user and host settings of a plugin.
 
 import type { AuthenticatedRequest } from "../../../types/index.js";
-import { type Request, type Response, type Router } from "express";
+import { runAsActor } from "../actor.js";
+import type { Request, RequestHandler, Response, Router } from "express";
 import { databaseLogger } from "../../logging/logger.js";
 import { createCurrentPluginRepository } from "../../database/repositories/factory.js";
 import { getPluginRuntime } from "../index.js";
@@ -57,18 +58,26 @@ async function canWriteField(
   const { canWriteSettingField } = await import("../settings-access.js");
   return canWriteSettingField(userId, manifest, scope, field);
 }
+/** One settings request whose plugin was found and whose scope is checked. */
+interface SettingsCall {
+  req: Request;
+  res: Response;
+  userId: string;
+  manifest: PluginManifest;
+  scope: PluginSettingsScope;
+  /** Null for the install, else the caller's or the host's id. */
+  scopeId: string | null;
+  isHostOwner: boolean;
+}
+
 /** Applies a body of values to one scope, collecting per-field errors. */
 async function applySettings(
-  userId: string,
-  manifest: PluginManifest,
-  scope: PluginSettingsScope,
-  scopeId: string | null,
+  { userId, manifest, scope, scopeId, isHostOwner }: SettingsCall,
   body: Record<string, unknown>,
-  options: { isHostOwner?: boolean } = {},
 ): Promise<Record<string, string>> {
   const errors: Record<string, string> = {};
 
-  for (const [key] of Object.entries(body)) {
+  for (const key of Object.keys(body)) {
     const field = findField(manifest, scope, key);
     if (!field) {
       errors[key] = "Not a settings field this plugin declares";
@@ -78,18 +87,15 @@ async function applySettings(
       errors[key] = "You do not have permission to change this setting";
       continue;
     }
-    if (scope === "host" && field.ownerOnly && !options.isHostOwner) {
+    if (scope === "host" && field.ownerOnly && !isHostOwner) {
       errors[key] = "Only the host's owner can change this setting";
     }
   }
   if (Object.keys(errors).length > 0) return errors;
 
   // The plugin's own checks see the whole save before anything is written.
-  const rejected = await validateSettingsSave(
-    manifest.id,
-    scope,
-    scopeId,
-    body,
+  const rejected = await runAsActor(userId, "request", () =>
+    validateSettingsSave(manifest.id, scope, scopeId, body),
   );
   if (Object.keys(rejected).length > 0) return rejected;
 
@@ -98,6 +104,151 @@ async function applySettings(
     if (error) errors[key] = error;
   }
 
+  return errors;
+}
+
+/**
+ * A settings route of one scope. Checks the host id, the body, the plugin and
+ * the caller's access to the host, then runs `write` when there is one, and
+ * answers with the settings as they are now. `write` returns the fields that
+ * were refused, or null when it already answered.
+ */
+function settingsRoute(
+  scope: PluginSettingsScope,
+  write?: (call: SettingsCall) => Promise<Record<string, string> | null>,
+): RequestHandler {
+  return async (req, res) => {
+    const pluginId = String(req.params.id);
+    const userId = (req as unknown as AuthenticatedRequest).userId as string;
+    const hostId = scope === "host" ? Number(req.params.hostId) : null;
+    if (hostId !== null && (!Number.isInteger(hostId) || hostId <= 0)) {
+      res.status(400).json({ error: "Invalid host ID" });
+      return;
+    }
+    if (write && !isPlainBody(req.body)) {
+      res.status(400).json({ error: "Body must be an object of settings" });
+      return;
+    }
+
+    try {
+      const manifest = await loadManifestForSettings(pluginId);
+      if (!manifest) {
+        res.status(404).json({ error: "No such plugin" });
+        return;
+      }
+
+      let isHostOwner = false;
+      if (hostId !== null) {
+        const access = await permissionManager.canAccessHost(
+          userId,
+          hostId,
+          "edit",
+        );
+        if (!access.hasAccess) {
+          res.status(403).json({ error: "Access denied to host" });
+          return;
+        }
+        isHostOwner = access.isOwner === true;
+      }
+
+      const scopeId =
+        hostId !== null ? String(hostId) : scope === "user" ? userId : null;
+      if (write) {
+        const errors = await write({
+          req,
+          res,
+          userId,
+          manifest,
+          scope,
+          scopeId,
+          isHostOwner,
+        });
+        if (!errors) return;
+        if (Object.keys(errors).length > 0) {
+          res
+            .status(400)
+            .json({ error: "Some settings were rejected", errors });
+          return;
+        }
+      }
+
+      const values = await getAllSettings(manifest, scope, scopeId, {
+        redactSecrets: true,
+      });
+      res.json({ id: pluginId, ...(hostId !== null && { hostId }), values });
+    } catch (error) {
+      const verb = write ? "update" : "read";
+      databaseLogger.error(
+        `Failed to ${verb} ${scope} settings for plugin ${pluginId}`,
+        error,
+        { operation: write ? "plugin_settings_write" : "plugin_settings_read" },
+      );
+      res
+        .status(500)
+        .json({ error: `Failed to ${verb} the plugin's settings` });
+    }
+  };
+}
+
+async function writeAdminSettings(call: SettingsCall) {
+  const { req, userId, manifest } = call;
+  const errors = await applySettings(call, req.body);
+  if (Object.keys(errors).length > 0) return errors;
+  const { ipAddress, userAgent } = getRequestMeta(req);
+  await logAudit({
+    userId,
+    username: await getAuditUsername(userId),
+    action: "update_plugin_settings",
+    resourceType: "setting",
+    resourceId: String(req.params.id),
+    resourceName: manifest.name,
+    // Keys only: a value here could be the secret we just encrypted.
+    details: JSON.stringify({ scope: "admin", keys: Object.keys(req.body) }),
+    ipAddress,
+    userAgent,
+    success: true,
+  });
+  return errors;
+}
+
+async function writeHostSettings(call: SettingsCall) {
+  const { req, res, manifest } = call;
+  const pluginId = String(req.params.id);
+  const hostId = Number(call.scopeId);
+  const { _inherit: inheritRaw, ...written } = req.body as Record<
+    string,
+    unknown
+  >;
+  const inherit = Array.isArray(inheritRaw)
+    ? inheritRaw.filter((key): key is string => typeof key === "string")
+    : [];
+
+  // A managed host keeps its settings; only personal ones stay per user.
+  const changesShared = [...Object.keys(written), ...inherit].some(
+    (key) => !findField(manifest, "host", key)?.personal,
+  );
+  if (changesShared) {
+    try {
+      assertHostsUnlocked([hostId]);
+    } catch (error) {
+      if (sendHostLocked(res, error)) return null;
+      throw error;
+    }
+  }
+
+  const errors = await applySettings(call, written);
+  if (Object.keys(errors).length > 0) return errors;
+
+  const { touchHost } = await import("../../hosts/host-plugin-settings.js");
+  await touchHost(hostId);
+  // A value set here is the host's own; a key in _inherit follows the host
+  // defaults again.
+  const { changeHostOverrides } =
+    await import("../../hosts/defaults/overrides.js");
+  await changeHostOverrides([hostId], {
+    own: Object.keys(written).map((key) => [pluginId, key]),
+    inherit: inherit.map((key) => [pluginId, key]),
+  });
   return errors;
 }
 
@@ -132,27 +283,7 @@ export function registerSettingsRoutes(router: Router): void {
     "/:id/settings/admin",
     authenticateJWT,
     requireManagePlugins,
-    async (req: Request, res: Response) => {
-      const pluginId = String(req.params.id);
-      try {
-        const manifest = await loadManifestForSettings(pluginId);
-        if (!manifest) {
-          res.status(404).json({ error: "No such plugin" });
-          return;
-        }
-        const values = await getAllSettings(manifest, "admin", null, {
-          redactSecrets: true,
-        });
-        res.json({ id: pluginId, values });
-      } catch (error) {
-        databaseLogger.error(
-          `Failed to read admin settings for plugin ${pluginId}`,
-          error instanceof Error ? error : new Error(String(error)),
-          { operation: "plugin_settings_read" },
-        );
-        res.status(500).json({ error: "Failed to read the plugin's settings" });
-      }
-    },
+    settingsRoute("admin"),
   );
 
   /**
@@ -195,69 +326,7 @@ export function registerSettingsRoutes(router: Router): void {
     "/:id/settings/admin",
     authenticateJWT,
     requireManagePlugins,
-    async (req: Request, res: Response) => {
-      const pluginId = String(req.params.id);
-      const userId = (req as AuthenticatedRequest).userId as string;
-
-      if (!isPlainBody(req.body)) {
-        res.status(400).json({ error: "Body must be an object of settings" });
-        return;
-      }
-
-      try {
-        const manifest = await loadManifestForSettings(pluginId);
-        if (!manifest) {
-          res.status(404).json({ error: "No such plugin" });
-          return;
-        }
-
-        const errors = await applySettings(
-          userId,
-          manifest,
-          "admin",
-          null,
-          req.body,
-        );
-        if (Object.keys(errors).length > 0) {
-          res
-            .status(400)
-            .json({ error: "Some settings were rejected", errors });
-          return;
-        }
-
-        const { ipAddress, userAgent } = getRequestMeta(req);
-        await logAudit({
-          userId,
-          username: await getAuditUsername(userId),
-          action: "update_plugin_settings",
-          resourceType: "setting",
-          resourceId: pluginId,
-          resourceName: manifest.name,
-          // Keys only: a value here could be the secret we just encrypted.
-          details: JSON.stringify({
-            scope: "admin",
-            keys: Object.keys(req.body),
-          }),
-          ipAddress,
-          userAgent,
-          success: true,
-        });
-
-        const values = await getAllSettings(manifest, "admin", null, {
-          redactSecrets: true,
-        });
-        res.json({ id: pluginId, values });
-      } catch (error) {
-        databaseLogger.error(
-          `Failed to update admin settings for plugin ${pluginId}`,
-          error instanceof Error ? error : new Error(String(error)),
-          { operation: "plugin_settings_write" },
-        );
-        res
-          .status(500)
-          .json({ error: "Failed to update the plugin's settings" });
-      }
-    },
+    settingsRoute("admin", writeAdminSettings),
   );
 
   /**
@@ -280,33 +349,7 @@ export function registerSettingsRoutes(router: Router): void {
    *       404:
    *         description: No such plugin.
    */
-  router.get(
-    "/:id/settings/user",
-    authenticateJWT,
-    async (req: Request, res: Response) => {
-      const pluginId = String(req.params.id);
-      const userId = (req as AuthenticatedRequest).userId as string;
-
-      try {
-        const manifest = await loadManifestForSettings(pluginId);
-        if (!manifest) {
-          res.status(404).json({ error: "No such plugin" });
-          return;
-        }
-        const values = await getAllSettings(manifest, "user", userId, {
-          redactSecrets: true,
-        });
-        res.json({ id: pluginId, values });
-      } catch (error) {
-        databaseLogger.error(
-          `Failed to read user settings for plugin ${pluginId}`,
-          error instanceof Error ? error : new Error(String(error)),
-          { operation: "plugin_settings_read" },
-        );
-        res.status(500).json({ error: "Failed to read the plugin's settings" });
-      }
-    },
-  );
+  router.get("/:id/settings/user", authenticateJWT, settingsRoute("user"));
 
   /**
    * @openapi
@@ -339,51 +382,7 @@ export function registerSettingsRoutes(router: Router): void {
   router.put(
     "/:id/settings/user",
     authenticateJWT,
-    async (req: Request, res: Response) => {
-      const pluginId = String(req.params.id);
-      const userId = (req as AuthenticatedRequest).userId as string;
-
-      if (!isPlainBody(req.body)) {
-        res.status(400).json({ error: "Body must be an object of settings" });
-        return;
-      }
-
-      try {
-        const manifest = await loadManifestForSettings(pluginId);
-        if (!manifest) {
-          res.status(404).json({ error: "No such plugin" });
-          return;
-        }
-
-        const errors = await applySettings(
-          userId,
-          manifest,
-          "user",
-          userId,
-          req.body,
-        );
-        if (Object.keys(errors).length > 0) {
-          res
-            .status(400)
-            .json({ error: "Some settings were rejected", errors });
-          return;
-        }
-
-        const values = await getAllSettings(manifest, "user", userId, {
-          redactSecrets: true,
-        });
-        res.json({ id: pluginId, values });
-      } catch (error) {
-        databaseLogger.error(
-          `Failed to update user settings for plugin ${pluginId}`,
-          error instanceof Error ? error : new Error(String(error)),
-          { operation: "plugin_settings_write" },
-        );
-        res
-          .status(500)
-          .json({ error: "Failed to update the plugin's settings" });
-      }
-    },
+    settingsRoute("user", (call) => applySettings(call, call.req.body)),
   );
 
   /**
@@ -418,46 +417,7 @@ export function registerSettingsRoutes(router: Router): void {
   router.get(
     "/:id/settings/host/:hostId",
     authenticateJWT,
-    async (req: Request, res: Response) => {
-      const pluginId = String(req.params.id);
-      const userId = (req as AuthenticatedRequest).userId as string;
-      const hostId = Number(req.params.hostId);
-
-      if (!Number.isInteger(hostId) || hostId <= 0) {
-        res.status(400).json({ error: "Invalid host ID" });
-        return;
-      }
-
-      try {
-        const manifest = await loadManifestForSettings(pluginId);
-        if (!manifest) {
-          res.status(404).json({ error: "No such plugin" });
-          return;
-        }
-
-        const access = await permissionManager.canAccessHost(
-          userId,
-          hostId,
-          "edit",
-        );
-        if (!access.hasAccess) {
-          res.status(403).json({ error: "Access denied to host" });
-          return;
-        }
-
-        const values = await getAllSettings(manifest, "host", hostId, {
-          redactSecrets: true,
-        });
-        res.json({ id: pluginId, hostId, values });
-      } catch (error) {
-        databaseLogger.error(
-          `Failed to read host settings for plugin ${pluginId}`,
-          error instanceof Error ? error : new Error(String(error)),
-          { operation: "plugin_settings_read" },
-        );
-        res.status(500).json({ error: "Failed to read the plugin's settings" });
-      }
-    },
+    settingsRoute("host"),
   );
 
   /**
@@ -498,96 +458,6 @@ export function registerSettingsRoutes(router: Router): void {
   router.put(
     "/:id/settings/host/:hostId",
     authenticateJWT,
-    async (req: Request, res: Response) => {
-      const pluginId = String(req.params.id);
-      const userId = (req as AuthenticatedRequest).userId as string;
-      const hostId = Number(req.params.hostId);
-
-      if (!Number.isInteger(hostId) || hostId <= 0) {
-        res.status(400).json({ error: "Invalid host ID" });
-        return;
-      }
-      if (!isPlainBody(req.body)) {
-        res.status(400).json({ error: "Body must be an object of settings" });
-        return;
-      }
-
-      try {
-        const manifest = await loadManifestForSettings(pluginId);
-        if (!manifest) {
-          res.status(404).json({ error: "No such plugin" });
-          return;
-        }
-
-        const access = await permissionManager.canAccessHost(
-          userId,
-          hostId,
-          "edit",
-        );
-        if (!access.hasAccess) {
-          res.status(403).json({ error: "Access denied to host" });
-          return;
-        }
-
-        const { _inherit: inheritRaw, ...written } = req.body as Record<
-          string,
-          unknown
-        >;
-        const inherit = Array.isArray(inheritRaw)
-          ? inheritRaw.filter((key): key is string => typeof key === "string")
-          : [];
-        // A managed host keeps its settings; only personal ones stay per user.
-        const changesShared = [...Object.keys(written), ...inherit].some(
-          (key) => !findField(manifest, "host", key)?.personal,
-        );
-        if (changesShared) {
-          try {
-            assertHostsUnlocked([hostId]);
-          } catch (error) {
-            if (sendHostLocked(res, error)) return;
-            throw error;
-          }
-        }
-        const errors = await applySettings(
-          userId,
-          manifest,
-          "host",
-          String(hostId),
-          written,
-          { isHostOwner: access.isOwner === true },
-        );
-        if (Object.keys(errors).length > 0) {
-          res
-            .status(400)
-            .json({ error: "Some settings were rejected", errors });
-          return;
-        }
-        const { touchHost } =
-          await import("../../hosts/host-plugin-settings.js");
-        await touchHost(hostId);
-        // A value set here is the host's own; a key in _inherit follows the
-        // host defaults again.
-        const { changeHostOverrides } =
-          await import("../../hosts/defaults/overrides.js");
-        await changeHostOverrides([hostId], {
-          own: Object.keys(written).map((key) => [pluginId, key]),
-          inherit: inherit.map((key) => [pluginId, key]),
-        });
-
-        const values = await getAllSettings(manifest, "host", hostId, {
-          redactSecrets: true,
-        });
-        res.json({ id: pluginId, hostId, values });
-      } catch (error) {
-        databaseLogger.error(
-          `Failed to update host settings for plugin ${pluginId}`,
-          error instanceof Error ? error : new Error(String(error)),
-          { operation: "plugin_settings_write" },
-        );
-        res
-          .status(500)
-          .json({ error: "Failed to update the plugin's settings" });
-      }
-    },
+    settingsRoute("host", writeHostSettings),
   );
 }

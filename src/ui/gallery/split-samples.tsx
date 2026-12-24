@@ -207,7 +207,7 @@ export function SplitSection({ open }: { open: GalleryOpen }) {
         <Pane className="shrink-0 p-3" style={{ width: left }}>
           Drag the line or focus it and use the arrow keys.
         </Pane>
-        <Pane edge="left" className="relative min-w-0 flex-1 p-3">
+        <Pane edge="start" className="relative min-w-0 flex-1 p-3">
           <SplitHandle
             label="Resize"
             onResize={(delta) =>

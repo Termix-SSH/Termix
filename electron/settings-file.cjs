@@ -2,6 +2,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { writeJson } = require("./desktop-settings.cjs");
 
 // Saved by the file manager after the user picks an editor in a file dialog.
 const EXTERNAL_EDITOR_SETTING = "fileManager.externalEditorPath";
@@ -15,8 +16,17 @@ function createSettingsFile(dir) {
   const pickedInDialog = new Set();
 
   /** @returns {Record<string, unknown>} */
-  const readAll = () =>
-    fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+  function readAll() {
+    if (!fs.existsSync(file)) return {};
+    const text = fs.readFileSync(file, "utf8");
+    try {
+      const saved = JSON.parse(text);
+      return saved && typeof saved === "object" ? saved : {};
+    } catch {
+      // Damaged. The next change writes a good one again.
+      return {};
+    }
+  }
 
   /** @param {string} key */
   const read = (key) => readAll()[key] ?? null;
@@ -41,9 +51,7 @@ function createSettingsFile(dir) {
         };
       }
       try {
-        fs.mkdirSync(dir, { recursive: true });
-        const settings = { ...readAll(), [key]: value };
-        fs.writeFileSync(file, JSON.stringify(settings, null, 2));
+        writeJson(file, { ...readAll(), [key]: value });
         return { success: true };
       } catch (error) {
         console.error("Error saving setting:", error);

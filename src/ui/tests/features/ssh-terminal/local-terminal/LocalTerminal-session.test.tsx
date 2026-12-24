@@ -25,7 +25,15 @@ const state = vi.hoisted(() => ({
     onData: vi.fn(),
     paste: vi.fn(),
     hasSelection: () => false,
-    parser: { registerOscHandler: () => ({ dispose() {} }) },
+    parser: {
+      registerOscHandler: () => ({ dispose() {} }),
+      registerCsiHandler: () => ({ dispose() {} }),
+      registerEscHandler: () => ({ dispose() {} }),
+    },
+    onRender: () => ({ dispose() {} }),
+    onScroll: () => ({ dispose() {} }),
+    onResize: () => ({ dispose() {} }),
+    buffer: { onBufferChange: () => ({ dispose() {} }) },
     element: undefined,
   },
 }));
@@ -46,7 +54,8 @@ vi.mock("@/app-api", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
   usePluginApi: () => null,
 }));
-vi.mock("@/components/theme-provider", () => ({
+vi.mock("@/components/use-theme", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useTheme: () => ({ theme: "dark" }),
 }));
 vi.mock("@/shell/ActionSlot", () => ({
@@ -70,6 +79,7 @@ vi.mock("@/lib/electron", () => ({
 }));
 vi.mock("../../../../features/ssh-terminal/terminal-api", () => ({
   getDefaultAppearance: () => Promise.reject(new Error("offline")),
+  getClientSettings: () => Promise.reject(new Error("offline")),
 }));
 vi.mock(
   "../../../../features/ssh-terminal/terminal-tools/TerminalContextMenu",

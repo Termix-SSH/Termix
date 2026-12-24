@@ -18,7 +18,7 @@ import type {
 } from "@termix-ssh/plugin-sdk/backend";
 
 /** Extras core sets for its own entities. A plugin may set the first four. */
-interface CoreSyncEntityOptions {
+export interface CoreSyncEntityOptions {
   /** Server-to-desktop only. A desktop never pushes it. */
   readOnly?: boolean;
   /**
@@ -27,6 +27,14 @@ interface CoreSyncEntityOptions {
    * Rows come back already on the wire: plaintext, with a syncId.
    */
   load?: (userId: string) => Promise<SyncRow[]>;
+  /**
+   * `serialize` for all of a user's rows at once: whatever every row needs is
+   * read here, once, and the function it returns serializes one row.
+   */
+  prepareSerialize?: (
+    rows: SyncRow[],
+    userId: string,
+  ) => Promise<NonNullable<SyncEntityRegistration["serialize"]>>;
   /** Writes an inbound row, for an entity with `load`. */
   write?: (userId: string, wire: SyncRow) => Promise<void>;
   /** Deletes a row by syncId, for an entity with `load`. */
@@ -152,6 +160,8 @@ export function registerEntity(
   const registered: RegisteredSyncEntity = {
     ...(owner === CORE_OWNER ? entity : pluginEntity(entity)),
     ...(owner === CORE_OWNER ? core : {}),
+    // A feature runs in core, so it may watch its rows being replaced.
+    ...(core.onReplace ? { onReplace: core.onReplace } : {}),
     owner,
     order: entity.order ?? 100,
     userColumn: entity.userColumn ?? "userId",
@@ -206,17 +216,6 @@ export function listEntities(): RegisteredSyncEntity[] {
 
 export function listEntityTypes(): string[] {
   return listEntities().map((entity) => entity.type);
-}
-
-export function unregisterByOwner(owner: string): void {
-  let changed = false;
-  for (const [type, entity] of [...entities]) {
-    if (entity.owner === owner) {
-      entities.delete(type);
-      changed = true;
-    }
-  }
-  if (changed) notify();
 }
 
 /** Called whenever the set of entities changes (a plugin came or went). */

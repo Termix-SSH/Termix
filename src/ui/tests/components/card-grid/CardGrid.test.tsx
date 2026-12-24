@@ -62,7 +62,7 @@ const entries = [
 ];
 
 describe("CardGrid", () => {
-  it("adds from the picker and brings a closed picker back", () => {
+  it("adds from the picker and brings a closed picker back", async () => {
     const onAdd = vi.fn();
     render(
       <CardGrid
@@ -76,7 +76,7 @@ describe("CardGrid", () => {
         addLabel="Add a card"
       />,
     );
-    fireEvent.click(screen.getByText("Disk"));
+    fireEvent.click(await screen.findByText("Disk"));
     expect(onAdd).toHaveBeenCalledWith(entries[1]);
     fireEvent.click(screen.getByText("close"));
     expect(screen.queryByTestId("picker")).toBeNull();

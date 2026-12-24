@@ -20,7 +20,7 @@ export interface HostLink {
   tags: string[];
 }
 
-export const MAX_HOST_LINK = 2000;
+const MAX_HOST_LINK = 2000;
 const MAX_NAME = 100;
 const MAX_ADDRESS = 255;
 const MAX_USER = 255;
@@ -30,7 +30,6 @@ const MAX_TAG = 50;
 const WEB_MARK = "add-host&";
 const APP_PREFIX = "termix://add-host";
 
-// eslint-disable-next-line no-control-regex
 const CONTROL =
   /[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/;
 // Host names and IPv4 or IPv6 addresses, with an optional zone.
@@ -56,7 +55,7 @@ export function appHostLink(link: HostLink): string {
 
 /** The same link on the user's own server, for a browser. */
 export function webHostLink(serverUrl: string, link: HostLink): string {
-  const base = serverUrl.replace(/[#?].*$/, "").replace(/\/+$/, "");
+  const base = serverUrl.replace(/[#?].*$/, "").replace(/(?<!\/)\/+$/, "");
   return `${base}/#${WEB_MARK}${data(link)}`;
 }
 

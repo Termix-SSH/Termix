@@ -1,4 +1,6 @@
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
+import { trendText } from "./chart-text";
 import { sparklineGeometry, SPARKLINE_VIEW_W } from "./geometry";
 
 interface SparklineProps {
@@ -19,6 +21,8 @@ interface SparklineProps {
   height?: number;
   /** No box of its own, for a chart that sits straight in a card. */
   bare?: boolean;
+  /** Writes a value for screen readers. Percent when the domain is 0 to 100. */
+  format?: (value: number) => string;
 }
 
 /**
@@ -33,7 +37,12 @@ export function Sparkline({
   showLastDot = true,
   height = 56,
   bare = false,
+  format = (value) =>
+    domain?.[1] === 100
+      ? `${Math.round(value)}%`
+      : String(Math.round(value * 100) / 100),
 }: SparklineProps) {
+  const { t } = useTranslation();
   const { hasData, coords, linePath, areaPath } = sparklineGeometry(
     data,
     height,
@@ -43,6 +52,7 @@ export function Sparkline({
 
   return (
     <div
+      dir="ltr"
       className={cn(
         "relative w-full overflow-hidden",
         !bare && "rounded-control line-box bg-content",
@@ -56,7 +66,8 @@ export function Sparkline({
           className="absolute inset-0 h-full w-full"
           viewBox={`0 0 ${SPARKLINE_VIEW_W} ${height}`}
           preserveAspectRatio="none"
-          aria-hidden="true"
+          role="img"
+          aria-label={trendText(t, data, format)}
         >
           <path d={areaPath} className="fill-hover" />
           <path

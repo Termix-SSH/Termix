@@ -6,9 +6,10 @@ import fs from "fs";
 import path from "path";
 import { databaseLogger } from "../../logging/logger.js";
 import { openSqliteFile } from "./sqlite-file.js";
-import { DatabaseSaveTrigger } from "../database-save-trigger.js";
+import { timeSqlite } from "./slow-queries.js";
 import { resolveDatabaseDialect, type DatabaseDialect } from "./dialect.js";
 import { connectRemoteDatabase } from "./connect.js";
+import { holdDatabase } from "../instance-lock.js";
 import { runRemoteMigrations } from "./migrate.js";
 import { assertDatabaseNotTooOld, sqliteVersionProbe } from "./upgrade-guard.js";
 import type { SQL } from "drizzle-orm";
@@ -27,10 +28,9 @@ if (!fs.existsSync(dbDir)) {
 const enableFileEncryption = process.env.DB_FILE_ENCRYPTION !== "false";
 let sqlite: Database.Database;
 
-async function initializeCompleteDatabase(): Promise<void> {
+async function initializeSqliteDatabase(): Promise<void> {
   const opened = await openSqliteFile(dbDir, enableFileEncryption);
-  sqlite = opened.db;
-  DatabaseSaveTrigger.enableDiskMode();
+  sqlite = timeSqlite(opened.db);
   databaseLogger.info("Initializing SQLite database", {
     operation: "db_init",
     path: opened.file,
@@ -97,17 +97,9 @@ async function initializeCompleteDatabase(): Promise<void> {
 
   try {
     ensureRawSettingDefault("allow_registration", "true");
-  } catch (e) {
-    databaseLogger.warn("Could not initialize default settings", {
-      operation: "db_init",
-      error: e,
-    });
-  }
-
-  try {
     ensureRawSettingDefault("allow_password_login", "true");
   } catch (e) {
-    databaseLogger.warn("Could not initialize allow_password_login setting", {
+    databaseLogger.warn("Could not initialize default settings", {
       operation: "db_init",
       error: e,
     });
@@ -117,22 +109,20 @@ async function initializeCompleteDatabase(): Promise<void> {
 async function initializeDatabase(): Promise<void> {
   const dialect = resolveDatabaseDialect();
 
-  if (dialect !== "sqlite") {
-    await initializeRemoteDatabase(dialect);
-    return;
-  }
+  if (dialect === "sqlite") await initializeSqliteDatabase();
+  else await initializeRemoteDatabase(dialect);
 
-  await initializeCompleteDatabase();
-
+  // Imported here since its repositories import this module.
+  const { ensureSystemRoles } = await import("../../rbac/system-roles.js");
+  await ensureSystemRoles();
 }
 
 /**
  * Startup against Postgres or MySQL.
  *
  * Shorter than the SQLite path because most of what that one does has no
- * counterpart here: there is no file to decrypt, no in-memory copy to keep in
- * step with disk, and the schema comes from drizzle-kit migrations instead of
- * the inline DDL in sqlite-tables.ts.
+ * counterpart here: there is no file to open, and the schema comes from
+ * drizzle-kit migrations instead of the inline DDL in sqlite-tables.ts.
  *
  * What does carry over is the settings cache. 27 call sites read settings
  * synchronously, which better-sqlite3 allows and no remote driver does, so the
@@ -150,6 +140,7 @@ async function initializeRemoteDatabase(
   const remote = db as unknown as { execute: (query: SQL) => Promise<unknown> };
   const probe = remoteVersionProbe(remote);
   await assertDatabaseNotTooOld(probe);
+  await holdDatabase(dialect);
   const { noteRemoteUpgrade } = await import("../../upgrade/before-upgrade.js");
   await noteRemoteUpgrade(dialect, probe);
   await runRemoteMigrations(dialect, db);
@@ -163,12 +154,6 @@ async function initializeRemoteDatabase(
   await primeCurrentSettingsCache();
   startSettingsCacheRefresh();
 
-  // The SQLite bootstrap seeds system roles in sqlite-upgrade.ts; migrations for the
-  // remote dialects never did, and route-level RBAC denies a user with no
-  // usable role, so they are seeded (and backfilled) here.
-  const { ensureSystemRoles } = await import("../../rbac/system-roles.js");
-  await ensureSystemRoles();
-
   databaseLogger.info(`${dialect} database ready`, {
     operation: "db_init_complete",
     dialect,
@@ -178,9 +163,9 @@ async function initializeRemoteDatabase(
 export { initializeDatabase };
 
 /**
- * Closes SQLite and clears temp files. Run by the backend's shutdown after its
- * final save, never on a signal of its own: a second handler used to exit
- * while plugins were still stopping.
+ * Closes SQLite and clears temp files. Run by the backend's shutdown, never on
+ * a signal of its own: a second handler used to exit while plugins were still
+ * stopping.
  */
 export function closeDatabase(): void {
 
@@ -196,23 +181,7 @@ export function closeDatabase(): void {
   }
 
   try {
-    const tempDir = path.join(dataDir, ".temp");
-    if (fs.existsSync(tempDir)) {
-      const files = fs.readdirSync(tempDir);
-      for (const file of files) {
-        try {
-          fs.unlinkSync(path.join(tempDir, file));
-        } catch {
-          // expected - file cleanup best effort
-        }
-      }
-
-      try {
-        fs.rmdirSync(tempDir);
-      } catch {
-        // expected - dir cleanup best effort
-      }
-    }
+    fs.rmSync(path.join(dataDir, ".temp"), { recursive: true, force: true });
   } catch {
     // expected - temp dir cleanup best effort
   }
@@ -255,9 +224,4 @@ export function getSqlite(): Database.Database {
   return sqlite;
 }
 
-
-
-
-
-export { DatabaseSaveTrigger };
 

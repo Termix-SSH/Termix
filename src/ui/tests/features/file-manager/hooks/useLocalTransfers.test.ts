@@ -126,6 +126,7 @@ describe("uploadLocalPaths resolveConflicts", () => {
         fileName: "a.txt",
         overwrite: false,
         uploadRoot: "/remote",
+        transfer: expect.any(String),
       }),
     );
   });

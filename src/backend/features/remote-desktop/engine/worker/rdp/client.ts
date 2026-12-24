@@ -34,7 +34,7 @@ import {
 } from "./monitors.js";
 
 /** Graphics commands for the browser, see rdp-graphics.ts there. */
-export const GRAPHICS_MIMETYPE = "video/x-termix-rdp-graphics";
+const GRAPHICS_MIMETYPE = "video/x-termix-rdp-graphics";
 /** How long the server may take to start its graphics over. */
 const SWITCH_MS = 4000;
 /** How long the server may take to show the monitors. xrdp can need six. */
@@ -259,7 +259,7 @@ export function redirectTarget(
   // The X.224 request carries the token as the server sent it, prefix and
   // all ("Cookie: msts=..." from GNOME and Windows, "tsv://..." from a
   // broker). The engine adds the closing CRLF.
-  const token = event.loadBalanceInfo.replace(/[\r\n]+$/, "");
+  const token = event.loadBalanceInfo.replace(/(?<![\r\n])[\r\n]+$/, "");
   return {
     host: wanted,
     port,
@@ -272,10 +272,10 @@ export function redirectTarget(
   };
 }
 
-/** 8 bit color is not in IronRDP, and hosts set up for guacd still have it. */
+/** 8 bit color is not in IronRDP, and old hosts still have it. */
 const MIN_COLOR_DEPTH = 15;
 
-/** guacd's RDP parameters to the engine's config. */
+/** Guacamole's RDP parameters to the engine's config. */
 export function rdpConfig(s: Settings, layoutId: number, drive: boolean) {
   const timezone = s.get("timezone");
   const depth = s.int("color-depth", 32);
@@ -1048,7 +1048,7 @@ export class RdpClient implements RemoteClient, PixelSource {
     this.reconnect();
   }
 
-  /** guacd's "reconnect" resize: a fresh connection at the new size. */
+  /** Guacamole's "reconnect" resize: a fresh connection at the new size. */
   private reconnect(): void {
     this.reconnecting = true;
     this.connected = false;

@@ -29,7 +29,7 @@ import {
 
 const require = createRequire(import.meta.url);
 
-// CommonJS in a string, like snapshot-worker.ts, so no build has to find it.
+// CommonJS in a string, so no build has to find it.
 const COPY_WORKER = `"use strict";
 const { workerData } = require("node:worker_threads");
 const Database = require(workerData.module);

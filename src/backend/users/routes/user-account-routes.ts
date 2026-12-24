@@ -91,11 +91,7 @@ export function registerChangePasswordRoute(
       throw error;
     }
 
-    const success = await authManager.changeUserPassword(
-      userId,
-      oldPassword,
-      newPassword,
-    );
+    const success = await authManager.changeUserPassword(userId, oldPassword);
     if (!success) {
       return res
         .status(500)

@@ -15,6 +15,7 @@ import type {
   PluginSyncHost,
 } from "../../plugins/sdk/backend.js";
 import type { FeatureContext, FeatureTable } from "../types.js";
+import { getErrorMessage } from "../../utils/error-message.js";
 
 interface SiteRecord {
   id: number;
@@ -207,7 +208,7 @@ export function createSites(
       if (error.kind === "tls") return "The site's certificate isn't trusted";
       return error.message;
     }
-    return error instanceof Error ? error.message : String(error);
+    return getErrorMessage(error);
   }
 
   async function getRow(id: number) {
@@ -368,7 +369,7 @@ export function createSites(
           log.warn("Could not mirror a host", {
             site: row.name,
             host: remote.name,
-            error: error instanceof Error ? error.message : String(error),
+            error: getErrorMessage(error),
           });
         }
       }
@@ -384,7 +385,7 @@ export function createSites(
           failed++;
           log.warn("Could not remove a mirrored host", {
             site: row.name,
-            error: error instanceof Error ? error.message : String(error),
+            error: getErrorMessage(error),
           });
         }
       }
@@ -475,7 +476,6 @@ export function createSites(
         .set({ status: "error", lastError: message })
         .where(eq(stores.sites.id, id));
     }
-    await ctx.db.persist();
     await loadMirrored();
     return view((await getRow(id))!);
   }
@@ -507,7 +507,6 @@ export function createSites(
       .from(stores.sites)
       .where(eq(stores.sites.baseUrl, input.baseUrl))
       .limit(1);
-    await ctx.db.persist();
     return refresh(row.id);
   }
 
@@ -527,7 +526,6 @@ export function createSites(
         .update(stores.sites)
         .set(set)
         .where(eq(stores.sites.id, id));
-      await ctx.db.persist();
     }
     // A new name moves the folder and new roles change who can see the hosts,
     // so both rewrite every host on the next pass.
@@ -565,7 +563,7 @@ export function createSites(
           .setShares(entry.hostId, grantsFor(roles))
           .catch((error: unknown) =>
             log.warn("Could not share a mirrored host", {
-              error: error instanceof Error ? error.message : String(error),
+              error: getErrorMessage(error),
             }),
           );
       }
@@ -589,7 +587,6 @@ export function createSites(
     }
     await client.delete(stores.hosts).where(eq(stores.hosts.siteId, id));
     await client.delete(stores.sites).where(eq(stores.sites.id, id));
-    await ctx.db.persist();
     await loadMirrored();
   }
 

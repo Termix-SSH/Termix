@@ -1,8 +1,6 @@
 import { launchNativeRdp } from "./native-rdp.js";
-import net from "net";
 import type { Request, Response, Router } from "express";
 
-import type { GuacdOptions } from "./guacd-config.js";
 import {
   recordingPolicy,
   REQUIRED_CODE,
@@ -19,35 +17,9 @@ import { getErrorMessage } from "../../utils/error-message.js";
 import { requestFromElectronMain } from "../../utils/electron-ipc-bridge.js";
 import { parseObject } from "../../utils/values.js";
 
-import {
-  ADMIN_PERMISSION,
-  normalizeGuacdAddress,
-  readGuacdHost,
-  writeGuacdHost,
-} from "./guacd-host.js";
-import {
-  guacdOverridesFor,
-  hostUsesGuacd,
-  resolveTarget,
-  type RouteDeps,
-} from "./route-helpers.js";
+import { resolveTarget, type RouteDeps } from "./route-helpers.js";
 import { actorOr401 } from "../shared/requests.js";
 import { registerConnectRoutes } from "./connect-routes.js";
-
-function probeGuacd({ host, port }: GuacdOptions): Promise<boolean> {
-  return new Promise((resolve) => {
-    const socket = new net.Socket();
-    socket.setTimeout(3000);
-    const done = (ok: boolean) => {
-      socket.destroy();
-      resolve(ok);
-    };
-    socket.once("connect", () => done(true));
-    socket.once("timeout", () => done(false));
-    socket.once("error", () => done(false));
-    socket.connect(port, host);
-  });
-}
 
 export function registerRoutes(router: Router, deps: RouteDeps): void {
   const { ctx, log, sessions } = deps;
@@ -97,8 +69,8 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    * @openapi
    * /plugin-api/remote-desktop/connection/{connectId}:
    *   get:
-   *     summary: Look up guacd's id for a session
-   *     description: Returns the guacamole connection id for a connect request, once guacd has opened it. Only the session's owner gets an answer.
+   *     summary: Look up the session id of a connect request
+   *     description: Returns the session's id once its display is open. Only the session's owner gets an answer.
    *     tags:
    *       - Remote Desktop
    *     security:
@@ -111,7 +83,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *           type: string
    *     responses:
    *       200:
-   *         description: The id, or null while guacd has not opened the session.
+   *         description: The id, or null while the session is not open.
    *       401:
    *         description: Not signed in.
    */
@@ -120,9 +92,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    * /plugin-api/remote-desktop/sessions/{sessionId}/recording:
    *   get:
    *     summary: Whether a session can be recorded and is recording
-   *     description: >
-   *       For the user who opened the session. available is false when
-   *       the session does not run in the built-in engine.
+   *     description: For the user who opened the session. available is false when the session is not open.
    *     tags:
    *       - Remote Desktop
    *     parameters:
@@ -165,7 +135,7 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *       403:
    *         description: Not the session owner.
    *       404:
-   *         description: No such session in the built-in engine.
+   *         description: No such session.
    *       409:
    *         description: Recording is required on this host, so it can't be stopped.
    */
@@ -229,17 +199,13 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
 
   registerConnectRoutes(router, deps, refuseWhenOff);
 
-  const parseHostId = (raw: unknown): number | null => {
-    const hostId = Number(raw);
-    return Number.isSafeInteger(hostId) && hostId > 0 ? hostId : null;
-  };
-
   /**
    * @openapi
    * /plugin-api/remote-desktop/guacd-host/{hostId}:
    *   get:
    *     summary: Read a host's guacd address
-   *     description: Returns the guacd address an admin set for this host, if any, and whether the caller may change it.
+   *     description: Always empty. guacd is gone since 27.1, and only desktop apps from before that still ask.
+   *     deprecated: true
    *     tags:
    *       - Remote Desktop
    *     security:
@@ -252,131 +218,48 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
    *           type: integer
    *     responses:
    *       200:
-   *         description: The address (empty when the host uses the global guacd) and canEdit.
+   *         description: An empty address, and canEdit false.
    *       400:
-   *         description: Invalid host ID.
+   *         description: Invalid host id.
+   *       401:
+   *         description: Not signed in.
+   *       403:
+   *         description: The caller may not use Remote Desktop.
    *       404:
    *         description: Host not found.
    */
-  router.get("/guacd-host/:hostId", async (req: Request, res: Response) => {
-    try {
-      const userId = actorOr401(ctx, res);
-      if (!userId) return;
-      const hostId = parseHostId(req.params.hostId);
-      if (!hostId) return res.status(400).json({ error: "Invalid host ID" });
+  router.get(
+    "/guacd-host/:hostId",
+    ctx.rbac.require("sessions") as never,
+    async (req: Request, res: Response) => {
+      if (!actorOr401(ctx, res)) return;
+      const hostId = Number(req.params.hostId);
+      if (!Number.isSafeInteger(hostId) || hostId < 1)
+        return res.status(400).json({ error: "Invalid host ID" });
       const access = await ctx.hosts.checkAccess(hostId, "view");
       if (!access.hasAccess) {
         return res.status(404).json({ error: "Host not found" });
       }
-      const settings = await readHostSettings(ctx, hostId);
-      const address = await readGuacdHost(
-        ctx,
-        hostId,
-        settings.guacamoleConfig,
-      );
-      res.json({
-        hostname: address?.hostname ?? "",
-        port: address?.port ?? null,
-        canEdit: await ctx.rbac.has(ADMIN_PERMISSION),
-      });
-    } catch (error) {
-      log.error("Failed to read a host's guacd address", {
-        operation: "guacd_host_read_error",
-        error: getErrorMessage(error),
-      });
-      res.status(500).json({ error: "Failed to read the guacd address" });
-    }
-  });
-
-  /**
-   * @openapi
-   * /plugin-api/remote-desktop/guacd-host/{hostId}:
-   *   put:
-   *     summary: Set a host's guacd address
-   *     description: Sets or clears the guacd address this host's sessions use. Admins only, since it decides where the server opens a connection.
-   *     tags:
-   *       - Remote Desktop
-   *     security:
-   *       - bearerAuth: []
-   *     parameters:
-   *       - in: path
-   *         name: hostId
-   *         required: true
-   *         schema:
-   *           type: integer
-   *     requestBody:
-   *       required: true
-   *       content:
-   *         application/json:
-   *           schema:
-   *             type: object
-   *             properties:
-   *               hostname:
-   *                 type: string
-   *               port:
-   *                 type: integer
-   *     responses:
-   *       200:
-   *         description: Saved. Empty values clear it.
-   *       400:
-   *         description: Invalid host ID.
-   *       403:
-   *         description: Not an admin.
-   *       404:
-   *         description: Host not found or no edit access.
-   */
-  router.put("/guacd-host/:hostId", async (req: Request, res: Response) => {
-    try {
-      const userId = actorOr401(ctx, res);
-      if (!userId) return;
-      if (!(await ctx.rbac.has(ADMIN_PERMISSION))) {
-        return res
-          .status(403)
-          .json({ error: "Only admins can set a host's guacd address" });
-      }
-      const hostId = parseHostId(req.params.hostId);
-      if (!hostId) return res.status(400).json({ error: "Invalid host ID" });
-      const access = await ctx.hosts.checkAccess(hostId, "edit");
-      if (!access.hasAccess) {
-        return res.status(404).json({ error: "Host not found" });
-      }
-      const address = normalizeGuacdAddress(req.body);
-      await writeGuacdHost(ctx, hostId, address);
-      res.json({
-        hostname: address?.hostname ?? "",
-        port: address?.port ?? null,
-        canEdit: true,
-      });
-    } catch (error) {
-      log.error("Failed to save a host's guacd address", {
-        operation: "guacd_host_write_error",
-        error: getErrorMessage(error),
-      });
-      res.status(500).json({ error: "Failed to save the guacd address" });
-    }
-  });
+      res.json({ hostname: "", port: null, canEdit: false });
+    },
+  );
 
   /**
    * @openapi
    * /plugin-api/remote-desktop/status:
    *   get:
    *     summary: Remote Desktop status
-   *     description: Whether Remote Desktop is turned on, which engine runs sessions (builtin or guacd), and with guacd whether it answers at the configured address. The built-in engine always reports a connected guacd so older clients still connect.
+   *     description: Whether Remote Desktop is turned on. engine is always builtin, and guacd always reads connected, which apps from before 27.1 check before they connect.
    *     tags:
    *       - Remote Desktop
    *     security:
    *       - bearerAuth: []
    *     parameters:
    *       - in: query
-   *         name: probe
-   *         schema:
-   *           type: string
-   *         description: Set to 0 to skip dialing guacd.
-   *       - in: query
    *         name: hostId
    *         schema:
    *           type: integer
-   *         description: Saved host whose guacd settings should be checked; requires protocol and access to that host.
+   *         description: Also checks that the caller can open this host with protocol.
    *       - in: query
    *         name: protocol
    *         schema:
@@ -391,9 +274,6 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
   router.get("/status", async (req: Request, res: Response) => {
     try {
       const enabled = await deps.enabled();
-      let guacd = deps.guacd();
-      let overrides: { guacdHost?: string; guacdPort?: number } = {};
-      const rustdesk = req.query.protocol === "rustdesk";
       if (req.query.hostId !== undefined) {
         const userId = actorOr401(ctx, res);
         if (!userId) return;
@@ -414,39 +294,12 @@ export function registerRoutes(router: Router, deps: RouteDeps): void {
             .status(400)
             .json({ error: "Protocol is not enabled for this host" });
         }
-        overrides = await guacdOverridesFor(
-          ctx,
-          hostId,
-          settings.guacamoleConfig,
-        );
-        guacd = {
-          host: overrides.guacdHost || guacd.host,
-          port: overrides.guacdPort || guacd.port,
-        };
       }
-      if (rustdesk || !hostUsesGuacd(deps.engineMode(), overrides)) {
-        // Old clients gate on guacd.status, so the built-in engine reports
-        // itself as a connected guacd.
-        return res.json({
-          enabled,
-          engine: "builtin",
-          guacd: { host: "builtin", port: 0, status: "connected" },
-          websocket: {
-            path: "/plugin-ws/remote-desktop/display",
-            status: "running",
-          },
-        });
-      }
-      const probe = enabled && req.query.probe !== "0";
-      const reachable = probe ? await probeGuacd(guacd) : false;
+      // Apps from before 27.1 connect only when guacd reads connected.
       res.json({
         enabled,
-        engine: "guacd",
-        guacd: {
-          host: guacd.host,
-          port: guacd.port,
-          status: reachable ? "connected" : "disconnected",
-        },
+        engine: "builtin",
+        guacd: { host: "builtin", port: 0, status: "connected" },
         websocket: {
           path: "/plugin-ws/remote-desktop/display",
           status: "running",
