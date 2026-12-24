@@ -23,6 +23,8 @@ const PARTS = [
   "diskSpace",
   "editConflict",
   "editorLint",
+  "features.snippets.history",
+  "features.snippets.schedule",
   "features.ssh-terminal.terminalLook",
   "hostLinkDialog",
   "jobSpeed",

@@ -1,0 +1,142 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import type { SnippetSchedule } from "../../../../types/snippets/schedules";
+
+const t = (key: string, options?: Record<string, unknown>) =>
+  options ? `${key} ${Object.values(options).join(" ")}` : key;
+
+vi.mock("react-i18next", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useTranslation: () => ({ t }),
+}));
+vi.mock("@/app-api", () => ({
+  useHosts: () => ({ hosts: [{ id: "1", name: "web", folder: "a / b" }] }),
+}));
+vi.mock("@/components/surface/surface-scope", () => ({
+  useConfirm: () => () => Promise.resolve(true),
+}));
+vi.mock("@/components/host-picker", () => ({
+  HostPicker: ({ onChange }: { onChange: (ids: number[]) => void }) => (
+    <button onClick={() => onChange([1])}>pick-web</button>
+  ),
+}));
+
+import { ScheduleForm } from "@/features/snippets/ScheduleForm";
+import { ScheduleSection } from "@/features/snippets/ScheduleSection";
+import { repeatText, targetText } from "@/features/snippets/schedule-text";
+import type { SnippetsApi } from "@/features/snippets/snippets-api";
+import type { Snippet } from "@/features/snippets/types";
+
+afterEach(cleanup);
+
+const SCHEDULE: SnippetSchedule = {
+  id: 3,
+  snippetId: 7,
+  target: { type: "hosts", hostIds: [1] },
+  repeat: { kind: "every", minutes: 15 },
+  zone: "America/Chicago",
+  inputValues: {},
+  timeLimitMinutes: 10,
+  enabled: true,
+  nextRunAt: "2027-01-01T12:00:00.000Z",
+  lastRunAt: null,
+  lastState: "failed",
+  lastError: "No access",
+  newerVersion: true,
+};
+const SNIPPET = { id: 7, name: "backup", content: "echo hi" } as Snippet;
+
+describe("schedule text", () => {
+  it("says when and where", () => {
+    expect(repeatText({ kind: "hourly", minute: 5 }, t)).toContain("05");
+    expect(repeatText({ kind: "daily", hour: 9, minute: 0 }, t)).toContain(
+      "09:00",
+    );
+    expect(
+      repeatText({ kind: "weekly", days: [1, 4], hour: 9, minute: 30 }, t),
+    ).toContain("schedule.day.1, schedule.day.4");
+    expect(repeatText({ kind: "cron", line: "0 3 * * *" }, t)).toContain(
+      "0 3 * * *",
+    );
+    expect(targetText({ type: "folder", folder: "a" }, t)).toContain("a");
+    expect(targetText({ type: "tag", tag: "db" }, t)).toContain("db");
+  });
+});
+
+describe("ScheduleSection", () => {
+  it("shows a schedule, turns it off and takes the newer version", async () => {
+    const client = {
+      listSchedules: vi.fn(async () => ({ schedules: [SCHEDULE] })),
+      updateSchedule: vi.fn(async () => SCHEDULE),
+      useLatestSchedule: vi.fn(async () => SCHEDULE),
+      deleteSchedule: vi.fn(async () => ({ success: true })),
+    };
+    render(
+      <ScheduleSection
+        snippetId={7}
+        client={client as unknown as SnippetsApi}
+        onEdit={() => {}}
+      />,
+    );
+    await screen.findByText("schedule.newer");
+    expect(screen.getByText("schedule.lastFailed No access")).toBeTruthy();
+    fireEvent.click(screen.getByRole("switch"));
+    await waitFor(() =>
+      expect(client.updateSchedule).toHaveBeenCalledWith(
+        3,
+        expect.objectContaining({ enabled: false }),
+      ),
+    );
+    fireEvent.click(screen.getByText("schedule.useLatest"));
+    await waitFor(() =>
+      expect(client.useLatestSchedule).toHaveBeenCalledWith(3),
+    );
+  });
+});
+
+describe("ScheduleForm", () => {
+  function form(snippet = SNIPPET) {
+    const client = { createSchedule: vi.fn(async () => SCHEDULE) };
+    const onBack = vi.fn();
+    render(
+      <ScheduleForm
+        snippet={snippet}
+        schedule={null}
+        client={client as unknown as SnippetsApi}
+        onBack={onBack}
+      />,
+    );
+    return { client, onBack };
+  }
+
+  it("asks for hosts, then saves a daily schedule", async () => {
+    const { client, onBack } = form();
+    fireEvent.click(screen.getByText("schedule.save"));
+    expect(screen.getByText("schedule.pickHosts")).toBeTruthy();
+    fireEvent.click(screen.getByText("pick-web"));
+    fireEvent.click(screen.getByText("schedule.save"));
+    await waitFor(() => expect(onBack).toHaveBeenCalled());
+    expect(client.createSchedule).toHaveBeenCalledWith(
+      expect.objectContaining({
+        snippetId: 7,
+        target: { type: "hosts", hostIds: [1] },
+        repeat: { kind: "daily", hour: 3, minute: 0 },
+        enabled: true,
+      }),
+    );
+  });
+
+  it("needs a value for every input", () => {
+    const { client } = form({ ...SNIPPET, content: "echo ${INPUT_1}" });
+    fireEvent.click(screen.getByText("pick-web"));
+    fireEvent.click(screen.getByText("schedule.save"));
+    expect(screen.getByText("schedule.fillInputs")).toBeTruthy();
+    expect(client.createSchedule).not.toHaveBeenCalled();
+  });
+});

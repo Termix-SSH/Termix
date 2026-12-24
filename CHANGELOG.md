@@ -4,6 +4,8 @@
 
 ### Added
 
+- Snippets keep the last 50 versions. History compares an older one with the current text and can restore it
+- Run a snippet on a schedule on picked hosts, a folder or a tag. Results show in Runs, and you get an alert when it fails and when it works again. A schedule on someone else's snippet keeps the version you picked until you take the newer one
 - Plugin lists show their empty message when a row component returns no rows
 - More tools shows the targets a plugin offers for that host
 - Opening a plugin from the Pages menu shows its connection picker when the plugin also has a session tab with the same name
@@ -419,6 +421,7 @@
 ### Fixed
 
 - Uploads that take longer than 5 minutes are no longer cut off
+- Comparing two files in the file manager follows the light theme
 - A connection the server closes during the login fails right away instead of after 30 seconds
 - Host metrics works on Windows servers that have the tools of Git or Cygwin on their path
 - Properties and other floating windows in Files fit on a phone screen

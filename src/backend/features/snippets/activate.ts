@@ -11,7 +11,6 @@ import { createSnippetHistory, type SnippetVersionRow } from "./history.js";
 import {
   createSnippetSchedules,
   type SnippetScheduleRow,
-  type SnippetSchedules,
 } from "./schedules.js";
 import { createRunStore } from "./runs.js";
 import {
@@ -96,7 +95,6 @@ export async function activate(ctx: FeatureContext) {
     ctx.db.define<SnippetVersionRow>(snippetVersions),
   );
 
-  let schedules: SnippetSchedules | undefined;
   const repo = createSnippetRepository(
     ctx.db,
     snippetsTable,
@@ -106,14 +104,13 @@ export async function activate(ctx: FeatureContext) {
     async (snippet) => {
       await history.removeFor(snippet.id);
       // Other people's schedules stay until their next run tells them.
-      for (const row of (await schedules?.rows(snippet.userId, snippet.id)) ??
-        []) {
-        await schedules?.remove(row.id);
+      for (const row of await schedules.rows(snippet.userId, snippet.id)) {
+        await schedules.remove(row.id);
       }
     },
   );
   const runs = createRunStore();
-  schedules = createSnippetSchedules({
+  const schedules = createSnippetSchedules({
     ctx,
     table: ctx.db.define<SnippetScheduleRow>(snippetSchedules),
     repo,
