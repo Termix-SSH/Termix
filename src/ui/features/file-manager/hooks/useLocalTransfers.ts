@@ -594,7 +594,7 @@ export function useLocalTransfers({
 
       onLocalChanged(localDir);
     },
-    [sshSessionId, ensureSSHConnection, onLocalChanged, runBatch, t],
+    [sshSessionId, ensureSSHConnection, onLocalChanged, runBatch, t, hostId],
   );
 
   return { uploadLocalPaths, downloadRemoteItems };

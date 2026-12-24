@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { logActivity, useConnectionRetry } from "@/app-api";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -116,14 +115,14 @@ export function useFilesSession(
         }
       }
     }, 30 * 1000);
-  }, [sshSessionId]);
+  }, [sshSessionId, keepaliveTimerRef]);
 
   const stopKeepalive = useCallback(() => {
     if (keepaliveTimerRef.current) {
       clearInterval(keepaliveTimerRef.current);
       keepaliveTimerRef.current = null;
     }
-  }, []);
+  }, [keepaliveTimerRef]);
 
   const [lastConnectionError, setLastConnectionError] = useState<string | null>(
     null,
@@ -139,7 +138,7 @@ export function useFilesSession(
       });
       connectRetryRef.current?.markFailed();
     },
-    [addLog],
+    [addLog, setHasConnectionError],
   );
 
   const connectRetry = useConnectionRetry({
@@ -200,7 +199,7 @@ export function useFilesSession(
     } finally {
       activityLoggingRef.current = false;
     }
-  }, [currentHost]);
+  }, [currentHost, activityLoggedRef, activityLoggingRef]);
 
   const isConnectingRef = useRef(false);
 

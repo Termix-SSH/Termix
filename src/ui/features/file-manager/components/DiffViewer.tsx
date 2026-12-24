@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import React, { lazy, Suspense, useState, useEffect } from "react";
 import { Button } from "@/components/button";
 import { LoadingState } from "@/components/loading-state";
@@ -168,6 +167,7 @@ export function DiffViewer({
 
   useEffect(() => {
     loadFileContents();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loads again only when the files or the session change
   }, [file1, file2, sshSessionId]);
 
   if (isLoading) {

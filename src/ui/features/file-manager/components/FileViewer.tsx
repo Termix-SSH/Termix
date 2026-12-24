@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
 import { LoadingState } from "@/components/loading-state";
@@ -18,7 +17,14 @@ import {
   ZoomInIcon,
   ZoomOutIcon,
 } from "@/components/icons";
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { formatPreviewSize } from "../file-manager-utils";
 import {
   loadAudioPreview,
@@ -148,6 +154,7 @@ export function FileViewer({
     if (savedContent) {
       setOriginalContent(savedContent);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only another file or a reset may replace what is being edited
   }, [file.name, file.path, resetKey]);
 
   useEffect(() => {
@@ -166,10 +173,10 @@ export function FileViewer({
     onContentChange?.(newContent);
   };
 
-  const handleSave = () => {
+  const handleSave = useCallback(() => {
     if (isSaving) return;
     onSave?.(editedContent);
-  };
+  }, [isSaving, onSave, editedContent]);
 
   const handleRevert = () => {
     if (onRevert) {

@@ -162,6 +162,7 @@ export function PermissionsDialog({
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- counts again only when the path changes
   }, [recursive, sessionId, file?.path]);
 
   /** Runs the change as a job. Gives false to keep the view open. */

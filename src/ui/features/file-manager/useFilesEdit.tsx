@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect } from "react";
 import { toast } from "sonner";
 import {
@@ -297,7 +296,7 @@ export function useFilesEdit(
 
   useEffect(() => {
     setCreateIntent(null);
-  }, [currentPath]);
+  }, [currentPath, setCreateIntent]);
   return {
     handleOpenPermissionsDialog,
     handleCreateNewFolder,

@@ -242,7 +242,7 @@ export function useLocalFilePane({
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- first folder loads once
   }, []);
 
   // External refresh requests (e.g. after a download finished).
@@ -269,7 +269,7 @@ export function useLocalFilePane({
     // Select the stem so typing replaces the name but keeps the extension.
     const dot = renaming.name.lastIndexOf(".");
     input.setSelectionRange(0, dot > 0 ? dot : renaming.name.length);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new rename target takes focus, not each key
   }, [renaming?.path]);
 
   const goBack = () => {

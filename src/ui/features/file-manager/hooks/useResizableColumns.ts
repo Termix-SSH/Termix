@@ -96,7 +96,7 @@ export function useResizableColumns({
   useEffect(() => {
     setWidths(readStoredWidths(storageKey, columns));
     setHiddenKeys(readHiddenKeys(storageKey, columns));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- columns is a new array every render, only the storage key matters
   }, [storageKey]);
 
   const isVisible = useCallback(

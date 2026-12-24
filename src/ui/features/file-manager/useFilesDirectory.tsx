@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { invokeAction } from "@/app-api";
 import { runAdaptiveBackgroundTask } from "@/lib/adaptive-resource-budget";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -91,7 +90,7 @@ export function useFilesDirectory(
       scheduler.dispose();
       directoryPrefetchRef.current = null;
     };
-  }, []);
+  }, [directoryPrefetchRef, paneVisibleRef, sshSessionIdRef]);
 
   useEffect(() => {
     directoryPrefetchRef.current?.setForeground(true);
@@ -107,7 +106,14 @@ export function useFilesDirectory(
       prefetchListing.path,
       prefetchListing.files,
     );
-  }, [prefetchListing, sshSessionId, isVisible]);
+  }, [
+    prefetchListing,
+    sshSessionId,
+    isVisible,
+    currentPathRef,
+    directoryPrefetchRef,
+    foregroundDirectoryLoadsRef,
+  ]);
   const [dirSizes, setDirSizes] = useState<Record<string, number | null>>({});
 
   // Folder sizes arrive in the background; undefined = pending, null = unavailable.
@@ -311,6 +317,7 @@ export function useFilesDirectory(
         }
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the rest are refs, setters and ensureSSHConnection, which changes every render
     [sshSessionId, clearSelection, t, sudoDialogOpen, currentHost],
   );
 
@@ -327,7 +334,7 @@ export function useFilesDirectory(
         }
       }, 0);
     },
-    [sshSessionId, loadDirectory],
+    [sshSessionId, loadDirectory, lastPathChangeRef, pathChangeTimerRef],
   );
 
   const navigateTo = useCallback(
@@ -348,13 +355,24 @@ export function useFilesDirectory(
         return next;
       });
     },
-    [navIndex, sshSessionId],
+    [
+      navIndex,
+      sshSessionId,
+      currentPathRef,
+      directoryPrefetchRef,
+      directoryRequestRef,
+      setCurrentPath,
+      setFiles,
+      setIsLoading,
+      setNavHistory,
+      setNavIndex,
+    ],
   );
 
   useEffect(() => {
     if (!externalPath || externalPath.path === currentPathRef.current) return;
     navigateTo(externalPath.path);
-    // only a new external path should move the view
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new external path should move the view
   }, [externalPath]);
 
   const onPathChangeRef = useRef(onPathChange);
@@ -377,7 +395,17 @@ export function useFilesDirectory(
       setNavIndex(newIndex);
       setCurrentPath(path);
     }
-  }, [navIndex, navHistory, sshSessionId]);
+  }, [
+    navIndex,
+    navHistory,
+    sshSessionId,
+    directoryPrefetchRef,
+    directoryRequestRef,
+    setCurrentPath,
+    setFiles,
+    setIsLoading,
+    setNavIndex,
+  ]);
 
   const goForward = useCallback(() => {
     if (navIndex < navHistory.length - 1) {
@@ -393,7 +421,17 @@ export function useFilesDirectory(
       setNavIndex(newIndex);
       setCurrentPath(path);
     }
-  }, [navIndex, navHistory, sshSessionId]);
+  }, [
+    navIndex,
+    navHistory,
+    sshSessionId,
+    directoryPrefetchRef,
+    directoryRequestRef,
+    setCurrentPath,
+    setFiles,
+    setIsLoading,
+    setNavIndex,
+  ]);
 
   useEffect(() => {
     const ownsMouseNavigation = (event: MouseEvent) =>
@@ -423,7 +461,7 @@ export function useFilesDirectory(
         true,
       );
     };
-  }, [goBack, goForward]);
+  }, [goBack, goForward, paneRootRef, paneVisibleRef]);
 
   const goUp = useCallback(() => {
     if (currentPath === "/") return;
@@ -448,7 +486,14 @@ export function useFilesDirectory(
         clearTimeout(pathChangeTimerRef.current);
       }
     };
-  }, [sshSessionId, currentPath, debouncedLoadDirectory]);
+  }, [
+    sshSessionId,
+    currentPath,
+    debouncedLoadDirectory,
+    initialLoadDoneRef,
+    lastPathChangeRef,
+    pathChangeTimerRef,
+  ]);
 
   const refreshTrailingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
@@ -486,7 +531,17 @@ export function useFilesDirectory(
       return;
     }
     run();
-  }, [currentPath, lastRefreshTime, loadDirectory, sshSessionId]);
+  }, [
+    currentPath,
+    lastRefreshTime,
+    loadDirectory,
+    sshSessionId,
+    currentLoadingPathRef,
+    currentPathRef,
+    setIsLoading,
+    setLastRefreshTime,
+    sshSessionIdRef,
+  ]);
 
   useEffect(
     () => () => {
@@ -533,7 +588,7 @@ export function useFilesDirectory(
     return () => {
       cancelled = true;
     };
-  }, [currentHost?.id, lastRefreshTime]);
+  }, [currentHost?.id, lastRefreshTime, setDiskInfo]);
 
   const filteredFiles = useMemo(
     // A wider search has its own results, so the folder stays whole.

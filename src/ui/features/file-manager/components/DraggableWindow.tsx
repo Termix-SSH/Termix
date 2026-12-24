@@ -86,7 +86,7 @@ export function DraggableWindow({
       y: Math.max(0, Math.min(initialY, container.clientHeight - height)),
     });
     // Only where it first appears.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only where the window first appears
   }, []);
 
   useEffect(() => {

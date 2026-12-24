@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useCallback, useRef } from "react";
 import { toast } from "sonner";
 import { createSSHFolder, uploadSSHFile } from "./api/ssh-file-operations-api";
@@ -96,7 +95,7 @@ export function useFilesTransfers(
         ),
       );
     },
-    [localTransfers],
+    [localTransfers, blockedByLock, currentPathRef, pendingDeleteRef],
   );
 
   // Remote rows dragged onto the local pane download into the folder shown

@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect } from "react";
 import { toast } from "sonner";
 import {
@@ -115,6 +114,7 @@ export function useFilesBookmarks(
 
   useEffect(() => {
     if (currentHost?.id) loadPinnedFiles();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- pins load again only for another host
   }, [currentHost?.id]);
   return {
     handleFileNotFound,
