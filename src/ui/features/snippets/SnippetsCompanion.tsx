@@ -1,3 +1,4 @@
+import { mirrored } from "@/i18n/direction";
 import { useState } from "react";
 import {
   invokeAction,
@@ -43,7 +44,8 @@ export function useSnippetsCompanionDefaults(): CompanionDefaults {
   const side = values.companionSide;
   return {
     open: values.companionAutoOpen === true,
-    side: side === "left" || side === "bottom" ? side : "right",
+    // The setting names a side of the screen.
+    side: mirrored(side === "left" || side === "bottom" ? side : "right"),
     size: typeof values.companionSize === "number" ? values.companionSize : 320,
     edgeButton: values.companionEdgeButton !== false,
   };

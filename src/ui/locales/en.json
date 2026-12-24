@@ -11743,6 +11743,7 @@
       "toolRowDesc": "Tools for the host in front, as a row above it or a list beside it.",
       "toolRow_top": "Top row",
       "toolRow_left": "Left list",
+      "toolRow_right": "Right list",
       "sidebarSide": "Sidebar position",
       "sidebarSideDesc": "Choose which side holds the host tree.",
       "left": "Left",

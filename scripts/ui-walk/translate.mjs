@@ -24,7 +24,7 @@ function flatten(node, prefix = "", out = new Map()) {
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** English text to every way the language says it. */
+/** English text, by lower case, to every way the language says it. */
 export function translations(code) {
   const language = read("languages.json").find((l) => l.code === code);
   if (!language) throw new Error(`no translation for ${code}`);
@@ -34,8 +34,9 @@ export function translations(code) {
     const text = other.get(key);
     if (!text || text === english) continue;
     const name = String(english).toLowerCase();
-    if (!out.has(name)) out.set(name, new Set());
-    out.get(name).add(text);
+    if (!out.has(name))
+      out.set(name, { english: String(english), texts: new Set() });
+    out.get(name).texts.add(text);
   }
   return out;
 }
@@ -43,18 +44,21 @@ export function translations(code) {
 /** A name, or a pattern of names, as one pattern that also takes the translations. */
 export function translated(value, map, exact = false) {
   if (typeof value === "string") {
-    const also = [...(map.get(value.toLowerCase()) ?? [])];
+    const also = [...(map.get(value.toLowerCase())?.texts ?? [])];
     if (!also.length) return value;
     const any = [value, ...also].map(escape).join("|");
     return exact ? new RegExp(`^\\s*(${any})\\s*$`) : new RegExp(any, "i");
   }
   if (value instanceof RegExp) {
     const also = [];
-    for (const [english, texts] of map)
-      if (value.test(english)) also.push(...texts);
+    for (const { english, texts } of map.values())
+      if (english.length <= 40 && value.test(english)) also.push(...texts);
     if (!also.length) return value;
+    // A pattern tied to the start or end stays tied there.
+    const start = value.source.startsWith("^") ? "^" : "";
+    const end = value.source.endsWith("$") ? "$" : "";
     return new RegExp(
-      `${value.source}|^(${also.map(escape).join("|")})$`,
+      `${value.source}|${start}(${also.map(escape).join("|")})${end}`,
       value.flags,
     );
   }

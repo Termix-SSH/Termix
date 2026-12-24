@@ -61,12 +61,15 @@ function KeyHint({
       )}
     >
       {label && <span className="me-1">{label}</span>}
-      {keys.map((key, index) => (
-        <React.Fragment key={`${key}-${index}`}>
-          {index > 0 && <KbdSeparator />}
-          <Kbd>{key}</Kbd>
-        </React.Fragment>
-      ))}
+      {/* Keys are read left to right in every language. */}
+      <span dir="ltr" className="inline-flex items-center gap-1">
+        {keys.map((key, index) => (
+          <React.Fragment key={`${key}-${index}`}>
+            {index > 0 && <KbdSeparator />}
+            <Kbd>{key}</Kbd>
+          </React.Fragment>
+        ))}
+      </span>
     </span>
   );
 }

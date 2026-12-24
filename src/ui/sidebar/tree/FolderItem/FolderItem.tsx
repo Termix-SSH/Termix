@@ -360,10 +360,12 @@ export function FolderItem({
               <span
                 className={`flex items-center gap-1 rounded-pill text-small tabular-nums shrink-0 ms-1 px-1 py-0 ${kit.hoverFill}`}
               >
-                {online > 0 && (
-                  <span className="text-fg font-strong">{online}</span>
-                )}
-                <span className="text-fg-dim">/{total}</span>
+                <span dir="ltr" className="flex items-center gap-1">
+                  {online > 0 && (
+                    <span className="text-fg font-strong">{online}</span>
+                  )}
+                  <span className="text-fg-dim">/{total}</span>
+                </span>
               </span>
               {!isGroup && (
                 <FolderActions

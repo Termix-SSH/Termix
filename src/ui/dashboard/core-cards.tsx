@@ -56,7 +56,7 @@ export function FleetCount({
     "flex h-auto min-h-touch flex-auto flex-col items-start justify-center gap-1 rounded-control px-2 py-1 pointer-coarse:h-auto";
   const content = (
     <>
-      <span className="flex items-baseline gap-1">
+      <span dir="ltr" className="flex items-baseline gap-1">
         <span
           className={cn(
             "text-title font-strong tabular-nums",

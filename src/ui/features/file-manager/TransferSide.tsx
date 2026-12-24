@@ -1,3 +1,4 @@
+import { mirrored } from "@/i18n/direction";
 import { Suspense, lazy } from "react";
 import { useTranslation } from "@/app-api";
 import { Button, ButtonGroup, IconButton } from "@/components/button";
@@ -129,7 +130,7 @@ export function TransferSide(props: TransferSideProps) {
     <Pane
       as="section"
       edge={props.edge}
-      aria-label={t(`sftpTransfer.side.${side}`)}
+      aria-label={t(`sftpTransfer.side.${mirrored(side)}`)}
       data-side={side}
       className={cn("flex-1 flex-col", props.hidden ? "hidden" : "flex")}
     >
