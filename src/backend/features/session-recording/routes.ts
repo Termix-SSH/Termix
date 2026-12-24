@@ -108,8 +108,6 @@ async function publicRow(row: RecordingRow) {
     flags: Array.isArray(flags) ? flags : [],
     encrypted: !!row.wrappedKey,
     sizeBytes,
-    // Older clients read this only to know that there is a file.
-    recordingPath: row.recordingPath ? "stored" : null,
   };
 }
 

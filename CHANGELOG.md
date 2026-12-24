@@ -572,7 +572,7 @@
 - From the Proxmox and Cloud Providers plugins: the stats and cloud tabs, dashboard cards, alerts, snapshots and making new guests
 - From the Web Endpoint plugin: the terminal side panel, dashboard card, down alerts and wildcard addresses
 - From the Tailscale plugin: the dashboard card and alerts
-- Some API answers and routes nothing calls anymore: GET /users/sso-providers, /users/:method/login, /database/restore, /database/migration/status and /database/migration/history, the version field of GET /version (use remoteVersion), and the updates key of PUT /plugin-api/snippets/reorder (use snippets)
+- Some API answers and routes nothing calls anymore: GET /users/sso-providers, /users/:method/login, /database/restore, /database/migration/status and /database/migration/history, the version field of GET /version (use remoteVersion), recordingPath in recording answers, and the updates key of PUT /plugin-api/snippets/reorder (use snippets)
 - Empty 2.8 columns for RDP, VNC, Telnet and authenticator logins. Each is dropped once its last value has moved
 - Opening encrypted database files made before 26.10. Update to 26.12.2 first
 

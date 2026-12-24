@@ -18,7 +18,6 @@ export interface Recording {
   hold: boolean;
   encrypted: boolean;
   sizeBytes: number | null;
-  recordingPath: "stored" | null;
   includeOutputTimestamps?: boolean;
 }
 
