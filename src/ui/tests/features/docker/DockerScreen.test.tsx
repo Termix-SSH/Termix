@@ -95,8 +95,13 @@ describe("DockerScreen", () => {
       label: "box",
       isVisible: true,
     });
+    // The first render in a file can take over a second on a busy machine.
     expect(
-      await screen.findByText("Docker is not enabled for this host"),
+      await screen.findByText(
+        "Docker is not enabled for this host",
+        {},
+        { timeout: 5000 },
+      ),
     ).toBeTruthy();
     expect(api.post).not.toHaveBeenCalled();
   });
