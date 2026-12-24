@@ -9,6 +9,10 @@
  * network:sockets). LAN addresses work, as they do for ctx.fetch with a
  * private host allowed; this machine itself and cloud metadata never do.
  */
+import {
+  readBodyLimited,
+  ResponseTooLargeError,
+} from "../utils/read-limited.js";
 import { isIP } from "node:net";
 import {
   isLoopbackAddress,
@@ -48,28 +52,6 @@ function checkUrl(raw: unknown): URL {
     throw new ImageProxyError("This address is not allowed", 403);
   }
   return url;
-}
-
-async function readLimited(response: Response): Promise<Buffer> {
-  const declared = Number(response.headers.get("content-length"));
-  if (Number.isFinite(declared) && declared > IMAGE_MAX_BYTES) {
-    throw new ImageProxyError("The picture is too large", 413);
-  }
-  if (!response.body) return Buffer.alloc(0);
-  const chunks: Buffer[] = [];
-  let size = 0;
-  const reader = response.body.getReader();
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > IMAGE_MAX_BYTES) {
-      await reader.cancel().catch(() => {});
-      throw new ImageProxyError("The picture is too large", 413);
-    }
-    chunks.push(Buffer.from(value));
-  }
-  return Buffer.concat(chunks);
 }
 
 export async function fetchImage(
@@ -116,7 +98,13 @@ export async function fetchImage(
       await response.body?.cancel().catch(() => {});
       throw new ImageProxyError("That address is not a picture", 415);
     }
-    return { type, body: await readLimited(response) };
+    const body = await readBodyLimited(response, IMAGE_MAX_BYTES).catch(
+      (error: unknown) => {
+        if (!(error instanceof ResponseTooLargeError)) throw error;
+        throw new ImageProxyError("The picture is too large", 413);
+      },
+    );
+    return { type, body };
   }
   throw new ImageProxyError("Too many redirects", 502);
 }

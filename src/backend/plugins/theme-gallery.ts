@@ -5,6 +5,10 @@
  * not match the index.
  */
 
+import {
+  readBodyLimited,
+  ResponseTooLargeError,
+} from "../utils/read-limited.js";
 import crypto from "node:crypto";
 import {
   cleanColor,
@@ -16,7 +20,7 @@ import {
 } from "../../ui/theme/theme-file.js";
 import { safeOutboundFetch } from "../network/safe-outbound-fetch.js";
 import { pluginLogger } from "../logging/logger.js";
-import { fetchFollowing, readLimited } from "./registry-index.js";
+import { fetchFollowing } from "./registry-index.js";
 import { getErrorMessage } from "../utils/error-message.js";
 
 const THEMES_INDEX_URL =
@@ -91,7 +95,7 @@ function parseEntry(raw: unknown): GalleryTheme | null {
 
 async function fetchIndex(url: string): Promise<GalleryTheme[]> {
   const response = await fetchFollowing(url, TIMEOUT_MS);
-  const body = await readLimited(response, MAX_INDEX_BYTES);
+  const body = await readBodyLimited(response, MAX_INDEX_BYTES);
   const raw = JSON.parse(body.toString("utf8")) as { themes?: unknown };
   if (!Array.isArray(raw?.themes)) throw new Error("no themes list");
   return raw.themes
@@ -127,7 +131,7 @@ export async function getCommunityTheme(id: string): Promise<ThemeFile | null> {
   if (known) return known;
   const url = new URL(`${entry.id}.json`, indexUrl()).toString();
   const response = await fetchFollowing(url, TIMEOUT_MS);
-  const body = await readLimited(response, THEME_FILE_MAX_BYTES);
+  const body = await readBodyLimited(response, THEME_FILE_MAX_BYTES);
   if (crypto.createHash("sha256").update(body).digest("hex") !== entry.sha256) {
     // The index is older or newer than the file: read it again next time.
     cached = null;
@@ -180,9 +184,9 @@ export async function importThemeFromUrl(
       }
       let body: Buffer;
       try {
-        body = await readLimited(response, THEME_FILE_MAX_BYTES);
+        body = await readBodyLimited(response, THEME_FILE_MAX_BYTES);
       } catch (error) {
-        const big = /larger than allowed/.test((error as Error).message);
+        const big = error instanceof ResponseTooLargeError;
         return { ok: false, error: big ? "too-big" : "fetch-failed" };
       }
       const parsed = parseThemeFile(body.toString("utf8"));

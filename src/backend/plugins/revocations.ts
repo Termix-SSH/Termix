@@ -127,7 +127,6 @@ export async function loadStoredRevocations(): Promise<void> {
   }
 }
 
-/** Fetches both lists. Returns the tiers whose list changed. */
 const FAILING_KEY = "revocation_check_failing";
 
 /**
@@ -162,6 +161,7 @@ async function noteCheckOutcome(failures: string[]): Promise<void> {
   }
 }
 
+/** Fetches both lists. Returns the tiers whose list changed. */
 export async function fetchRevocations(): Promise<ChainTier[]> {
   const { fetchRegistryJson } = await import("./registry-index.js");
   const changed: ChainTier[] = [];

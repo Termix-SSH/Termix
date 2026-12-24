@@ -566,7 +566,7 @@ describe("downloadRelease", () => {
       version({ ...signed, size: artifact.length }),
     );
     expect(fs.readFileSync(result.file)).toEqual(artifact);
-    expect(JSON.parse(fs.readFileSync(result.signatureFile, "utf8"))).toEqual(
+    expect(JSON.parse(fs.readFileSync(`${result.file}.sig`, "utf8"))).toEqual(
       signed.chain[0],
     );
     expect(
@@ -599,7 +599,7 @@ describe("downloadRelease", () => {
       "docker",
       version({ ...legacy, size: artifact.length }),
     );
-    expect(fs.readFileSync(result.signatureFile, "utf8")).toBe(
+    expect(fs.readFileSync(`${result.file}.sig`, "utf8")).toBe(
       legacy.signature,
     );
   });
@@ -723,7 +723,7 @@ describe("downloadRelease", () => {
     fetchMock.mockResolvedValueOnce(response(Buffer.alloc(3 * 1024 * 1024)));
     await expect(
       downloadRelease("docker", version({ ...signed, size: 10 })),
-    ).rejects.toThrow(/larger than allowed/);
+    ).rejects.toThrow(/exceeds \d+ bytes/);
   });
 
   describe("build provenance", () => {
@@ -764,7 +764,7 @@ describe("downloadRelease", () => {
         version({ ...signed, size: artifact.length, provenance }),
       );
       expect(
-        JSON.parse(fs.readFileSync(result.provenanceFile, "utf8")),
+        JSON.parse(fs.readFileSync(`${result.file}.provenance.json`, "utf8")),
       ).toMatchObject({
         status: "verified",
         signer: "signer",
@@ -800,7 +800,8 @@ describe("downloadRelease", () => {
         version({ ...signed, size: artifact.length, provenance }),
       );
       expect(
-        JSON.parse(fs.readFileSync(result.provenanceFile, "utf8")).status,
+        JSON.parse(fs.readFileSync(`${result.file}.provenance.json`, "utf8"))
+          .status,
       ).toBe("unchecked");
     });
 
@@ -811,7 +812,7 @@ describe("downloadRelease", () => {
         "docker",
         version({ ...signed, size: artifact.length }),
       );
-      expect(fs.existsSync(result.provenanceFile)).toBe(false);
+      expect(fs.existsSync(`${result.file}.provenance.json`)).toBe(false);
       expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 

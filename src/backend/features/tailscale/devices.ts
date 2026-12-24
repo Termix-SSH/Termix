@@ -7,7 +7,7 @@ import type {
   PluginFetch,
   PluginFetchInit,
 } from "../../plugins/sdk/backend.js";
-import { readResponseTextLimited } from "../../network/safe-outbound-fetch.js";
+import { readTextLimited } from "../../utils/read-limited.js";
 import { SourceError } from "../../hosts/sources/types.js";
 
 const TAILSCALE_API = "https://api.tailscale.com/api/v2";
@@ -78,7 +78,7 @@ async function request(
     });
     status = response.status;
     if (response.ok) {
-      body = await readResponseTextLimited(response, MAX_ANSWER_BYTES);
+      body = await readTextLimited(response, MAX_ANSWER_BYTES);
     } else {
       body = "";
       await response.body?.cancel().catch(() => {});

@@ -11,11 +11,6 @@ vi.mock("../../logging/logger.js", () => ({
 }));
 vi.mock("../../plugins/registry-index.js", () => ({
   fetchFollowing: net.following,
-  readLimited: async (response: Response, limit: number) => {
-    const body = Buffer.from(await response.arrayBuffer());
-    if (body.length > limit) throw new Error("download is larger than allowed");
-    return body;
-  },
 }));
 vi.mock("../../network/safe-outbound-fetch.js", () => ({
   safeOutboundFetch: net.outbound,
@@ -100,7 +95,7 @@ describe("community themes", () => {
     registry({ plugins: [] });
     await expect(listCommunityThemes()).rejects.toThrow("no themes list");
     registry("x".repeat(300 * 1024));
-    await expect(listCommunityThemes()).rejects.toThrow("larger");
+    await expect(listCommunityThemes()).rejects.toThrow("exceeds");
     net.following.mockRejectedValue(new Error("offline"));
     await expect(listCommunityThemes()).rejects.toThrow("offline");
   });
@@ -130,7 +125,7 @@ describe("community themes", () => {
     const huge = "x".repeat(33 * 1024);
     registry({ themes: [{ ...entry, sha256: sha(huge) }] }, huge);
     resetThemeGallery();
-    await expect(getCommunityTheme("evergreen")).rejects.toThrow("larger");
+    await expect(getCommunityTheme("evergreen")).rejects.toThrow("exceeds");
 
     registry({ themes: [{ ...entry, sha256: sha("[]") }] }, "[]");
     resetThemeGallery();

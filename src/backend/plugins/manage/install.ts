@@ -52,14 +52,12 @@ import {
 import {
   type InstallOptions,
   assertConsent,
-  dependencyChain,
   dependentChain,
   enabledIds,
   grantDeclared,
-  planStateChange,
-  recordState,
   removeArtifactFiles,
   startAndRecord,
+  startWithDependencies,
   swapIn,
 } from "./state.js";
 import { checkUploadSignature, validateUpload } from "./upload.js";
@@ -253,19 +251,7 @@ export function installPlugin(
     });
     await grantDeclared(plugin, options.userId);
 
-    const { missing } = dependencyChain(pluginId);
-    if (missing.length > 0) {
-      await recordState(
-        pluginId,
-        "blocked",
-        `requires ${missing.map((id) => `"${id}"`).join(", ")}, which is not installed`,
-      );
-      return { id: pluginId, version: release.version, state: "blocked" };
-    }
-    for (const id of (await planStateChange(pluginId, true)).enable) {
-      await startAndRecord(id);
-    }
-    const state = await startAndRecord(pluginId);
+    const state = await startWithDependencies(pluginId);
     pluginLogger.info(`Installed plugin ${pluginId}@${release.version}`, {
       operation: "plugin_install",
     });
@@ -341,19 +327,7 @@ export function bringBackPlugin(
       });
     }
     const version = plugin.manifest.version;
-    const { missing } = dependencyChain(pluginId);
-    if (missing.length > 0) {
-      await recordState(
-        pluginId,
-        "blocked",
-        `requires ${missing.map((id) => `"${id}"`).join(", ")}, which is not installed`,
-      );
-      return { version, state: "blocked" };
-    }
-    for (const id of (await planStateChange(pluginId, true)).enable) {
-      await startAndRecord(id);
-    }
-    const state = await startAndRecord(pluginId);
+    const state = await startWithDependencies(pluginId);
     pluginLogger.info(`Brought back plugin ${pluginId}@${version}`, {
       operation: "plugin_install",
     });

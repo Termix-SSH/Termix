@@ -43,10 +43,9 @@ import {
   dependentChain,
   enabledIds,
   grantDeclared,
-  planStateChange,
-  recordState,
   removeArtifactFiles,
   startAndRecord,
+  startWithDependencies,
   swapIn,
 } from "./state.js";
 import { getErrorMessage } from "../../utils/error-message.js";
@@ -306,19 +305,7 @@ export function installUpload(
     if (!wasEnabled) {
       return { id: pluginId, version: manifest.version, state: "stopped" };
     }
-    const { missing } = dependencyChain(pluginId);
-    if (missing.length > 0) {
-      await recordState(
-        pluginId,
-        "blocked",
-        `requires ${missing.map((id) => `"${id}"`).join(", ")}, which is not installed`,
-      );
-      return { id: pluginId, version: manifest.version, state: "blocked" };
-    }
-    for (const id of (await planStateChange(pluginId, true)).enable) {
-      await startAndRecord(id);
-    }
-    const state = await startAndRecord(pluginId);
+    const state = await startWithDependencies(pluginId);
     pluginLogger.warn(
       `Installed ${upload.official ? "officially signed" : "unverified"} plugin ${pluginId}@${manifest.version} from a file`,
       { operation: "plugin_install" },
