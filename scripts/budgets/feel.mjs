@@ -348,7 +348,7 @@ async function measureFiles(page, runs) {
       "pointerdown",
       () => row.dblclick(),
       { kind: "file", text: `${folder}/` },
-      { kind: "page", text: `${FILES} Items` },
+      { kind: "page", text: `${FILES} items` },
     );
     runs.filesFirstRowsMs.push(first);
     runs.filesCompleteMs.push(complete);
