@@ -84,18 +84,47 @@ export function registerCredentialKeyRoutes(
    *         description: Unknown key type or bad size.
    *       500:
    *         description: Could not make the key.
+   * /credentials/generate-key-pair:
+   *   post:
+   *     summary: Make an SSH key pair, the old address
+   *     description: Same as /credentials/keys/generate, for phone app 1.6.
+   *     deprecated: true
+   *     tags:
+   *       - Credentials
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               keyType:
+   *                 type: string
+   *                 enum: [ssh-ed25519, ssh-rsa, ecdsa-sha2-nistp256]
+   *               keySize:
+   *                 type: integer
+   *               passphrase:
+   *                 type: string
+   *     responses:
+   *       200:
+   *         description: The new key pair.
+   *       400:
+   *         description: Unknown key type or bad size.
+   *       500:
+   *         description: Could not make the key.
    */
   router.post(
-    "/keys/generate",
+    ["/keys/generate", "/generate-key-pair"],
     authenticateJWT,
     requireCreatePermission,
     (req: Request, res: Response) => {
       const body = (req.body ?? {}) as Record<string, unknown>;
-      const type = body.type as SshKeyKind;
+      const type = (body.type ?? body.keyType) as SshKeyKind;
       if (!KEY_KINDS.includes(type)) {
         return res.status(400).json({ error: "Unknown key type" });
       }
-      const bits = body.bits === undefined ? undefined : Number(body.bits);
+      const size = body.bits ?? body.keySize;
+      const bits = size === undefined ? undefined : Number(size);
       if (
         type === "ssh-rsa" &&
         bits !== undefined &&
@@ -142,16 +171,42 @@ export function registerCredentialKeyRoutes(
    *         description: The public key line.
    *       400:
    *         description: The key could not be read.
+   * /credentials/generate-public-key:
+   *   post:
+   *     summary: Get the public key of a private key, the old address
+   *     description: Same as /credentials/keys/public, for phone app 1.6.
+   *     deprecated: true
+   *     tags:
+   *       - Credentials
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             properties:
+   *               privateKey:
+   *                 type: string
+   *               keyPassword:
+   *                 type: string
+   *     responses:
+   *       200:
+   *         description: The public key line.
+   *       400:
+   *         description: The key could not be read.
    */
   router.post(
-    "/keys/public",
+    ["/keys/public", "/generate-public-key"],
     authenticateJWT,
     requireViewPermission,
     (req: Request, res: Response) => {
       const body = (req.body ?? {}) as Record<string, unknown>;
       const privateKey = text(body.privateKey, 65536);
       const publicKey = privateKey
-        ? publicKeyFromPrivate(privateKey, text(body.passphrase))
+        ? publicKeyFromPrivate(
+            privateKey,
+            text(body.passphrase ?? body.keyPassword),
+          )
         : null;
       if (!publicKey) {
         return res.status(400).json({ error: "The key could not be read" });
