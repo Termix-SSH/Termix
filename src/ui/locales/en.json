@@ -10370,6 +10370,11 @@
         "tryAgain": "Close this window and try again from Termix.",
         "close": "Close window",
         "requestId": "Request ID: {{id}}"
+      },
+      "signOut": {
+        "menu": "Forget OPKSSH sign-in",
+        "done": "The next connection to {{name}} asks you to sign in",
+        "failed": "Could not forget the sign-in"
       }
     },
     "vault": {
