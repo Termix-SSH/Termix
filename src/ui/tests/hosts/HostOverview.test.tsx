@@ -37,7 +37,8 @@ const m = vi.hoisted(() => ({
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({
     hosts: { list: m.list, reload: m.reload },
     tabs: {

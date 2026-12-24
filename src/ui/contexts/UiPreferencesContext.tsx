@@ -1,7 +1,5 @@
-/* eslint-disable react-refresh/only-export-components */
 import { readLocalJson, saveLocalJson } from "@/lib/local-storage";
 import {
-  createContext,
   useCallback,
   useEffect,
   useMemo,
@@ -18,7 +16,6 @@ import {
   defaultUiPreferences,
   resolveArea,
   resolvePluginArea,
-  type UiPluginPresets,
   sanitizeUiPreferences,
   type UiAreaKey,
   type UiAreaPreferences,
@@ -28,6 +25,10 @@ import {
 } from "@/types/ui-preferences";
 import { mergeSeen } from "@/types/onboarding";
 import type { OverviewLayouts } from "@/types/overview-layout";
+import {
+  UiPreferencesContext,
+  type UiPreferencesContextValue,
+} from "@/contexts/ui-preferences";
 
 const SAVE_DEBOUNCE_MS = 500;
 const LS_KEY = "uiPreferences";
@@ -36,46 +37,6 @@ function readCache(): UiPreferences | null {
   const saved = readLocalJson(LS_KEY);
   return saved ? sanitizeUiPreferences(saved) : null;
 }
-
-export interface UiPreferencesContextValue {
-  preferences: UiPreferences;
-  loaded: boolean;
-  resolve: <A extends UiAreaKey>(area: A) => UiAreaPreferences[A];
-  setPreset: (preset: UiPreset) => void;
-  setOverride: <A extends UiAreaKey, K extends keyof UiAreaPreferences[A]>(
-    area: A,
-    key: K,
-    value: UiAreaPreferences[A][K] | null,
-  ) => void;
-  clearArea: (area: UiAreaKey) => void;
-  clearAllOverrides: () => void;
-  /**
-   * Records onboarding steps as seen (per-step max, never lowered).
-   * `completed` stamps completedAt the first time a run finishes, and
-   * `baselineDone` clears the carried-over-user flag.
-   */
-  markOnboardingSeen: (
-    seen: Record<string, number>,
-    options?: {
-      completed?: boolean;
-      skipped?: boolean;
-      baselineDone?: boolean;
-    },
-  ) => void;
-  /** Sends any queued change now instead of after the debounce. */
-  flushNow: () => Promise<void>;
-  /** A plugin's own area, from the presets it declared. */
-  resolvePlugin: (
-    pluginId: string,
-    presets: UiPluginPresets | undefined,
-  ) => Record<string, unknown>;
-  setPluginOverride: (pluginId: string, key: string, value: unknown) => void;
-  /** Replaces the host Overview layouts. Undefined goes back to the default. */
-  setOverview: (overview: OverviewLayouts | undefined) => void;
-}
-
-export const UiPreferencesContext =
-  createContext<UiPreferencesContextValue | null>(null);
 
 /**
  * App-wide interface preset and per-area overrides. Cached in localStorage for

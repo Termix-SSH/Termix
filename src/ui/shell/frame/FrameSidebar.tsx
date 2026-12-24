@@ -23,7 +23,7 @@ import { SurfaceScope } from "@/components/surface/surface-scope";
 import { HostsPanel } from "@/sidebar/HostsPanel";
 import { useHostPolicy } from "@/hosts/use-host-policy";
 import { rem, remScale } from "@/lib/rem";
-import { useShellController } from "../controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import type { LayoutSettings } from "../layout/layout-settings";
 import { setLayout } from "../layout/use-layout";
 import { usePagePins, usePages } from "./pages";

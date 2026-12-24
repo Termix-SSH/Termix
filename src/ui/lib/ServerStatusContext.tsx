@@ -1,7 +1,5 @@
-/* eslint-disable react-refresh/only-export-components */
 import { hostsChanged } from "@/lib/change-events";
 import React, {
-  createContext,
   useEffect,
   useCallback,
   useRef,
@@ -16,24 +14,11 @@ import {
   type StatusValue,
 } from "./server-status-store";
 import { runAdaptivePolling } from "./adaptive-polling";
-
-interface ServerStatusContextType {
-  statuses: Map<number, ServerStatusEntry>;
-  initialLoadComplete: boolean;
-  /** No host status plugin runs, so no host is ever checked. */
-  statusChecksOff: boolean;
-  refreshStatuses: () => Promise<void>;
-  /** "unknown" until the host has been checked. */
-  getStatus: (hostId: number) => StatusValue;
-}
-
-/** Stable for the provider lifetime. Fine-grained hooks only need this. */
-export const StatusStoreContext = createContext<ServerStatusStore | null>(null);
-export const ServerStatusContext =
-  createContext<ServerStatusContextType | null>(null);
-
-/** The mounted provider's store, for code outside React (plugin host lists). */
-export let activeStore: ServerStatusStore | null = null;
+import {
+  ServerStatusContext,
+  StatusStoreContext,
+  showStatusStore,
+} from "@/lib/server-status";
 
 /** The backend keeps statuses in memory, so reading them often is cheap. */
 const POLL_INTERVAL = 15_000;
@@ -59,10 +44,7 @@ export function ServerStatusProvider({
   useEffect(() => store.subscribeAll(() => setVersion((v) => v + 1)), [store]);
 
   useEffect(() => {
-    activeStore = store;
-    return () => {
-      if (activeStore === store) activeStore = null;
-    };
+    return showStatusStore(store);
   }, [store]);
 
   const refreshStatuses = useCallback(async () => {

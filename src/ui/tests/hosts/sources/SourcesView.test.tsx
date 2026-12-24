@@ -51,7 +51,8 @@ vi.mock("@/components/surface/surface-hooks", async (importOriginal) => ({
 }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => m.mobile }));
 vi.mock("@/jobs", () => ({ useAppJobs: () => m.jobs }));
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({ hosts: { list: m.hosts } }),
 }));
 vi.mock("@/hooks/useSshAuthProviders", () => ({

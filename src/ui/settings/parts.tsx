@@ -1,8 +1,5 @@
-import type { TFunction } from "i18next";
-/* eslint-disable react-refresh/only-export-components */
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
 import { FormRow, SectionHeading } from "@/components/form-row";
 import { Switch } from "@/components/switch";
 import { RowLabelContext } from "@/components/row-label";
@@ -11,11 +8,11 @@ import { createPortal } from "react-dom";
 import { AdvancedBlock, SectionCard } from "@/components/section-card";
 import { Skeleton } from "@/components/skeleton";
 import { cn } from "@/lib/utils";
-import { isAdminHoldTicket } from "@/api/user-management-api";
 import { anchorOf } from "./places";
 import { DocsLink } from "@/components/docs-link";
 import type { DocsPage } from "@/lib/docs";
 import { PlaceDocsContext } from "@/settings/parts-context";
+import { useServerValue } from "@/settings/parts-context";
 
 /**
  * One setting: label at the left, control at the right. The anchor lets
@@ -128,55 +125,6 @@ export function PlaceBody({ children }: { children: React.ReactNode }) {
 /** Settings few people change, in their own block. */
 export function Advanced({ children }: { children: React.ReactNode }) {
   return <AdvancedBlock>{children}</AdvancedBlock>;
-}
-
-/** Shows `Saved` style errors for a change the server refused or held. */
-function reportChange(answer: unknown, t: TFunction) {
-  if (isAdminHoldTicket(answer)) {
-    toast.info(t("admin.changeHeld", { minutes: answer.minutes }));
-    return false;
-  }
-  return true;
-}
-
-/**
- * A server value that changes at once: shows the new value right away and
- * goes back with a message when the server says no or holds the change.
- */
-export function useServerValue<T>(
-  load: () => Promise<T>,
-  save: (value: T) => Promise<unknown>,
-  fallback: T,
-): { value: T; loaded: boolean; set: (next: T) => void } {
-  const { t } = useTranslation();
-  const [value, setValue] = React.useState<T>(fallback);
-  const [loaded, setLoaded] = React.useState(false);
-  const loadRef = React.useRef(load);
-  loadRef.current = load;
-  React.useEffect(() => {
-    let alive = true;
-    loadRef
-      .current()
-      .then((next) => alive && setValue(next))
-      .catch(() => {})
-      .finally(() => alive && setLoaded(true));
-    return () => {
-      alive = false;
-    };
-  }, []);
-  const set = (next: T) => {
-    const before = value;
-    setValue(next);
-    save(next)
-      .then((answer) => {
-        if (!reportChange(answer, t)) setValue(before);
-      })
-      .catch(() => {
-        setValue(before);
-        toast.error(t("settings.saveFailed"));
-      });
-  };
-  return { value, loaded, set };
 }
 
 /** A switch row bound to a server value. */

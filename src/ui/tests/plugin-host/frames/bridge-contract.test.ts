@@ -259,7 +259,8 @@ describe("bridge contract, shell side", () => {
       ...caseLabels(path.join(frames, "frame-connection.ts"), "handleEvent"),
       ...nameChecks(path.join(frames, "PluginFrameView.tsx")),
       ...nameChecks(path.join(frames, "frame-plugins.ts")),
-      ...nameChecks(path.join(frames, "foreign-views.tsx")),
+      ...nameChecks(path.join(frames, "foreign-views.ts")),
+      ...nameChecks(path.join(frames, "ForeignViewHost.tsx")),
     ];
     expect(sorted(handled)).toEqual(sorted(Object.keys(contract.frameEvents)));
   });

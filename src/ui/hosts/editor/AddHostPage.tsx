@@ -13,7 +13,7 @@ import {
   takeManageRequest,
 } from "@/manage/manage-requests";
 import { useHostPolicy } from "@/hosts/use-host-policy";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { useHostProtocols } from "@/sidebar/host-protocols";
 import { useHostEditorSections } from "@/sidebar/HostManagerTabs";

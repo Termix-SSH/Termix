@@ -19,7 +19,8 @@ vi.mock("@/jobs/index", () => ({
   useAppJobs: () => m.jobs,
   jobsStore: () => ({ act: m.act, setSpeed: m.setSpeed }),
 }));
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({
     callbacks: { openTab: vi.fn(), openSingletonTab: m.openSingletonTab },
     hosts: { list: [] },

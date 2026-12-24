@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import type { TabProps } from "@/app-api";
 import { EmptyState } from "@/components/empty-state";
 import { ServerIcon } from "@/components/icons";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { requestManage } from "@/manage/manage-requests";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { HostEditView } from "./HostEditView";

@@ -1,6 +1,6 @@
 import type { Tab } from "@/types/ui-types";
 import { useMemo } from "react";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { sessionTabs } from "@/shell/frame/tab-places";
 
 /** Open tabs no other row stands for, and grouped ones, with no tab bar. */

@@ -27,7 +27,7 @@ import {
   usePaletteGroups,
   type PaletteItemDef,
 } from "@/shell/palette-registry";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { useTranslation } from "@/app-api";
 import { isElectron } from "@/lib/electron";
 import { lockApp, useAppLock } from "@/lib/app-lock";

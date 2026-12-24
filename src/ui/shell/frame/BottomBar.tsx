@@ -20,7 +20,7 @@ import {
   XIcon,
 } from "@/components/icons";
 import { tabIcon } from "../tabUtils";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import {
   SLOW_DELAY_MS,
   useConnections,

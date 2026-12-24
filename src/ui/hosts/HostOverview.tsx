@@ -19,7 +19,7 @@ import { useConfirm } from "@/components/surface/surface-hooks";
 import { PhoneCardList } from "@/dashboard/PhoneCardList";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useActionSlot } from "@/hooks/use-action-slot";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { useHostStatus } from "@/lib/server-status";
 import { useServerStatus } from "@/lib/server-status";
 import { useHostActions, hostActionsFor } from "@/sidebar/host-contributions";

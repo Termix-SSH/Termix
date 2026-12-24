@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
 /**
  * Data slots a plugin frame draws. The frame can't see other plugins, so it
  * asks for a slot row here; DataWatchHost runs every plugin's hook for that
@@ -7,14 +6,12 @@
  */
 
 import { createListeners } from "@/lib/listeners";
-import { useEffect, useRef, useSyncExternalStore } from "react";
-import { useDataSlotValues } from "@/components/data-view/data-slot-values";
 import { runOwnAction } from "@/components/data-view/data-slot-values";
 import type { ShownValue } from "@/components/data-view/data-source";
 import { getActionSlot } from "@/shell/action-registry";
 import { frameRowContext } from "./data-rows";
 
-interface DataWatch {
+export interface DataWatch {
   key: string;
   /** The plugin whose frame asked. */
   pluginId: string;
@@ -28,6 +25,12 @@ interface DataWatch {
 const watches = new Map<string, DataWatch>();
 const listeners = createListeners();
 let snapshot: DataWatch[] = [];
+
+export const subscribeWatches = listeners.subscribe;
+
+export function getWatches(): DataWatch[] {
+  return snapshot;
+}
 
 /** Rows one frame may watch at once. */
 const MAX_WATCHES = 500;
@@ -114,40 +117,6 @@ export function runWatchAction(
   if (!from) return;
   const { host: _host, ...context } = watch.context;
   runOwnAction(from.pluginId, actionId, [context]);
-}
-
-function WatchRunner({ watch }: { watch: DataWatch }) {
-  const { reporters, shown } = useDataSlotValues(
-    watch.slotId,
-    watch.rowKey,
-    watch.context,
-  );
-  const sent = useRef<string | null>(null);
-  const json = JSON.stringify(shown);
-  useEffect(() => {
-    if (sent.current === json) return;
-    sent.current = json;
-    watch.last = shown;
-    watch.send(shown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- shown is read through json
-  }, [json, watch]);
-  return <>{reporters}</>;
-}
-
-/** Runs the hooks for every watched row. Mounted once, beside FrameStateSync. */
-export function DataWatchHost() {
-  const list = useSyncExternalStore(
-    listeners.subscribe,
-    () => snapshot,
-    () => snapshot,
-  );
-  return (
-    <>
-      {list.map((watch) => (
-        <WatchRunner key={watch.key} watch={watch} />
-      ))}
-    </>
-  );
 }
 
 /** Test seam. */

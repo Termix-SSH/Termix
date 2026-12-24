@@ -11,6 +11,9 @@ const m = vi.hoisted(() => ({
 
 vi.mock("@/shell/controller/ShellControllerProvider", () => ({
   ShellConfirmCapture: () => null,
+}));
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({
     isMobile: m.isMobile,
     hosts: { list: [] },

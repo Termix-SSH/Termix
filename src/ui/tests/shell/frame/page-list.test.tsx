@@ -70,7 +70,8 @@ vi.mock("@/shell/tab-registry", () => {
     useTabTypes: () => types,
   };
 });
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({
     callbacks: { openRailView: m.openRailView },
     tabs: {

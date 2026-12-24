@@ -1,10 +1,36 @@
-import { useContext, useSyncExternalStore } from "react";
-import type { ServerStatusStore, StatusValue } from "@/lib/server-status-store";
-import {
-  activeStore,
-  ServerStatusContext,
-  StatusStoreContext,
-} from "@/lib/ServerStatusContext";
+import { createContext, useContext, useSyncExternalStore } from "react";
+import type {
+  ServerStatusEntry,
+  ServerStatusStore,
+  StatusValue,
+} from "@/lib/server-status-store";
+
+/** The mounted provider's store, for code outside React (plugin host lists). */
+let activeStore: ServerStatusStore | null = null;
+
+/** Makes a store the live one until the returned call. */
+export function showStatusStore(store: ServerStatusStore): () => void {
+  activeStore = store;
+  return () => {
+    if (activeStore === store) activeStore = null;
+  };
+}
+
+interface ServerStatusContextType {
+  statuses: Map<number, ServerStatusEntry>;
+  initialLoadComplete: boolean;
+  /** No host status plugin runs, so no host is ever checked. */
+  statusChecksOff: boolean;
+  refreshStatuses: () => Promise<void>;
+  /** "unknown" until the host has been checked. */
+  getStatus: (hostId: number) => StatusValue;
+}
+
+/** Stable for the provider lifetime. Fine-grained hooks only need this. */
+export const StatusStoreContext = createContext<ServerStatusStore | null>(null);
+
+export const ServerStatusContext =
+  createContext<ServerStatusContextType | null>(null);
 
 /** A host's live status outside React. "unknown" with no provider mounted. */
 export function getLiveHostStatus(hostId: number): StatusValue {

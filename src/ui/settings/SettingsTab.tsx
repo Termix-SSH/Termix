@@ -1,5 +1,5 @@
 import type { TabProps } from "@/app-api";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { SettingsPage } from "@/settings/SettingsPage";
 
 /** The Settings tab. Which page opens comes from the tab's data. */

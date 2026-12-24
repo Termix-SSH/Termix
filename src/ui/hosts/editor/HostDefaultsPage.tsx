@@ -12,7 +12,7 @@ import {
   MANAGE_REQUEST_EVENT,
   takeManageRequest,
 } from "@/manage/manage-requests";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { defaultsRows, type DefaultsRow } from "./defaults-rows";
 import { Choice } from "./fields";
 import { HostEditView } from "./HostEditView";

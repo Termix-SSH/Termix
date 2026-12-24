@@ -52,7 +52,8 @@ vi.mock("@/app-api", async (importOriginal) => {
   return merged;
 });
 
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({
     tabs: {
       refresh: vi.fn(),

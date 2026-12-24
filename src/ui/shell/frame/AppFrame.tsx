@@ -4,10 +4,8 @@ import { SurfaceScope } from "@/components/surface/surface-scope";
 import { InterfaceDefaultsSync } from "@/shell/InterfaceDefaultsSync";
 import { TabBar } from "@/shell/tab-bar/TabBar";
 import { ComponentSlot } from "../ActionSlot";
-import {
-  ShellConfirmCapture,
-  useShellController,
-} from "../controller/ShellControllerProvider";
+import { ShellConfirmCapture } from "../controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { TabStage } from "../stage/TabStage";
 import { useLayout } from "../layout/use-layout";
 import { defaultLayout } from "../layout/layout-settings";

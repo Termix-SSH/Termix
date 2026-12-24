@@ -35,7 +35,7 @@ import { useChooseTheme } from "@/look/use-look-theme";
 import { useThemeOptions } from "@/settings/appearance/appearance-controls";
 import { useRailItems } from "@/sidebar/rail-items";
 import { ComponentSlot } from "../ActionSlot";
-import { useShellController } from "../controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { useLayout } from "../layout/use-layout";
 import { BellButton } from "./BellButton";
 import { JobsIndicator } from "@/jobs/JobsButton";

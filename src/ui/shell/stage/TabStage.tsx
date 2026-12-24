@@ -9,7 +9,7 @@ import { PaneTools } from "@/shell/split/PaneTools";
 import {
   useShellController,
   useTabStageStore,
-} from "@/shell/controller/ShellControllerProvider";
+} from "@/shell/controller/shell-context";
 
 const EmptyPanePicker = lazyPart(() =>
   import("@/shell/split/EmptyPanePicker").then((m) => m.EmptyPanePicker),

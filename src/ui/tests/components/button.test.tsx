@@ -1,11 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import {
-  AddButton,
-  Button,
-  ButtonGroup,
-  buttonVariants,
-} from "@/components/button";
+import { AddButton, Button, ButtonGroup } from "@/components/button";
+import { buttonVariants } from "@/components/button-variants";
 import { TooltipProvider } from "@/components/tooltip";
 
 vi.mock("react-i18next", () => ({

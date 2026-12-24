@@ -11,7 +11,7 @@ import {
 } from "@/components/icons";
 import { useHostColor } from "@/sidebar/host-colors";
 import type { Tab } from "@/types/ui-types";
-import { useShellController } from "../controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { groupNames, setGroupFolded, useFoldedGroups } from "../tab-groups";
 import { tabIcon } from "../tabUtils";
 import { frontTab } from "./open-page";

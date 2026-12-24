@@ -19,7 +19,8 @@ vi.mock("@/contexts/ui-preferences", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useUiPreferencesContext: () => prefs,
 }));
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => shell,
 }));
 vi.mock("@/hooks/use-permissions", () => ({

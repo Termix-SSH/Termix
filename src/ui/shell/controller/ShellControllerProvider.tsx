@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
 import { NewGroupPrompt } from "../NewGroupPrompt";
 import {
   useCallback,
@@ -45,11 +44,6 @@ import {
   ShellControllerContext,
   TabStageContext,
   useOptionalShellController,
-} from "./shell-context";
-export {
-  useShellController,
-  useOptionalShellController,
-  useTabStageStore,
 } from "./shell-context";
 
 /**

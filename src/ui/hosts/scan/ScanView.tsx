@@ -28,7 +28,7 @@ import { asLocalJob } from "@/jobs";
 import { hostsChanged } from "@/lib/change-events";
 import { desktopBridge } from "@/lib/desktop-bridge";
 import { getErrorMessage } from "@/lib/error-message";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import type { ScanInfo, ScanRow, ScanRun } from "@/types/host-scan";
 import { canAdd, parsePorts } from "@/hosts/scan/scan-input";
 

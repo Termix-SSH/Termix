@@ -1,20 +1,6 @@
-/* eslint-disable react-refresh/only-export-components */
-import React, { createContext, useState, useCallback } from "react";
+import React, { useState, useCallback } from "react";
 import type { LogEntry } from "@/types/connection-log.ts";
-
-interface ConnectionLogContextType {
-  logs: LogEntry[];
-  addLog: (entry: Omit<LogEntry, "id" | "timestamp">) => void;
-  setLogs: (entries: Omit<LogEntry, "id" | "timestamp">[]) => void;
-  clearLogs: () => void;
-  isExpanded: boolean;
-  toggleExpanded: () => void;
-  setIsExpanded: React.Dispatch<React.SetStateAction<boolean>>;
-}
-
-export const ConnectionLogContext = createContext<
-  ConnectionLogContextType | undefined
->(undefined);
+import { ConnectionLogContext } from "@/ssh/connection-log/use-connection-log";
 
 export function ConnectionLogProvider({
   children,

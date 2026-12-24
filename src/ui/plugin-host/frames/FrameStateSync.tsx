@@ -16,7 +16,7 @@ import { useTabTypes } from "@/shell/tab-registry";
 import { useCompanionDefs } from "@/shell/terminal-side-list";
 import { useHostActions } from "@/sidebar/host-contributions";
 import { enabledHostProtocols } from "@/sidebar/host-protocols";
-import { useOptionalShellController } from "@/shell/controller/ShellControllerProvider";
+import { useOptionalShellController } from "@/shell/controller/shell-context";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { isElectron } from "@/lib/electron";
 import { getUserInfo } from "@/main-axios";
@@ -37,8 +37,8 @@ function titleText(key: string): string | undefined {
     : undefined;
 }
 import { setUiPreferenceSetter } from "./frame-ui-preferences";
-import { DataWatchHost } from "./data-watches";
-import { ForeignViewHost } from "./foreign-views";
+import { DataWatchHost } from "@/plugin-host/frames/DataWatchHost";
+import { ForeignViewHost } from "@/plugin-host/frames/ForeignViewHost";
 import { webSerialAvailable } from "./serial-bridge";
 import { frameThemeStyle } from "./frame-theme-tokens";
 

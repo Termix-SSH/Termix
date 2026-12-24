@@ -13,7 +13,8 @@ vi.mock("@/app-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/app-api")>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({
     hosts: { tree: null, list: [], loading: false, edit: vi.fn() },
     tabs: { list: m.tabs, activeId: null, connectHost: vi.fn() },

@@ -30,7 +30,7 @@ import { HostParentPicker } from "@/hosts/HostParentPicker";
 import { useSshAuthProviders } from "@/hooks/useSshAuthProviders";
 import { useCredentialOptions } from "@/hosts/editor/use-credential-options";
 import { useFolderOptions } from "@/hosts/editor/use-folder-options";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import type {
   HostSourceInfo,
   SourceField,

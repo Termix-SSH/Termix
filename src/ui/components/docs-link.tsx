@@ -1,5 +1,5 @@
 import { QuestionIcon } from "@/components/icons";
-import { buttonVariants } from "@/components/button";
+import { buttonVariants } from "@/components/button-variants";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

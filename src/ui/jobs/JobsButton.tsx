@@ -9,7 +9,7 @@ import { AlertIcon, SyncIcon } from "@/components/icons";
 import { jobsStore, type ClientJob } from "./index";
 import { jobDetail, jobTitle } from "./job-text";
 import { useBarJobs } from "./use-bar-jobs";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 
 const JobSpeed = lazy(() => import("./JobSpeed"));
 

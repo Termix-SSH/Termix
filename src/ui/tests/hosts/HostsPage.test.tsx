@@ -27,7 +27,8 @@ vi.mock("react-i18next", () => ({
       opts?.count === undefined ? key : `${key}:${opts.count}`,
   }),
 }));
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({
     hosts: {
       list: m.list,

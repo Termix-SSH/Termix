@@ -13,7 +13,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
 import { SearchBox } from "@/components/search-box";
 import { cn } from "@/lib/utils";
-import { useShellController } from "../controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { togglePinnedPage } from "../layout/use-layout";
 import { usePagePins, usePages, type PageDef } from "./pages";
 import { BrandMenuButton } from "@/components/brand-logo";

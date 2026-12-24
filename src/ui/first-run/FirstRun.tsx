@@ -10,7 +10,7 @@ import { FirstRunLine } from "@/features/telemetry/FirstRunLine";
 import { usePermissions } from "@/hooks/use-permissions";
 import { isElectron } from "@/lib/electron";
 import { isEmbeddedAuthFrame, isInElectronWebView } from "@/lib/embedded-frame";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { sshHostToHost } from "@/sidebar/HostManagerData";
 import { clearFirstRun, isFirstRunMarked } from "@/auth/session";
 import { FIRST_RUN_ID, shouldShowFirstRun } from "./first-run-state";

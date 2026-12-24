@@ -19,7 +19,8 @@ vi.mock("@/hosts/editor/use-unsaved-guard", async (importOriginal) => ({
 vi.mock("@/hosts/use-host-policy", () => ({
   useHostPolicy: () => ({ manualCreate: true }),
 }));
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({ hosts: { list: [] }, tabs: {} }),
 }));
 

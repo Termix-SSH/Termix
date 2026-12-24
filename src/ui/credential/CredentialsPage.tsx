@@ -53,7 +53,7 @@ import {
 } from "@/manage/manage-requests";
 import { declareActionSlot, invokeAction } from "@/shell/action-registry";
 import { ComponentSlot } from "@/shell/ActionSlot";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { mapCredentials } from "@/sidebar/HostManagerData";
 import { CredentialShareModal } from "@/credential/CredentialShareModal";
 import { useUnsavedGuard } from "@/hosts/editor/use-unsaved-guard";

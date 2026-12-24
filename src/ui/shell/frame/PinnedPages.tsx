@@ -7,7 +7,7 @@ import {
 import { NavRow } from "@/components/frame-kit";
 import { AppsIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
-import { useShellController } from "../controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { setPinnedPages, togglePinnedPage } from "../layout/use-layout";
 import { usePagePins, usePages } from "./pages";
 import { movePin } from "@/shell/frame/pinned-pages-math";

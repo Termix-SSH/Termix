@@ -13,7 +13,8 @@ vi.mock("@/api/host-scan-api", () => api);
 vi.mock("@/hooks/use-permissions", () => ({
   usePermissions: () => ({ has: () => true }),
 }));
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({ hosts: { list: [] } }),
 }));
 vi.mock("@/hosts/editor/use-credential-options", () => ({

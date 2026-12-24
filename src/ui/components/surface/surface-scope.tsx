@@ -1,6 +1,4 @@
-/* eslint-disable react-refresh/only-export-components */
 import {
-  createContext,
   useCallback,
   useContext,
   useEffect,
@@ -25,6 +23,10 @@ import {
   PROMPT_DESTRUCTIVE_BUTTON,
   PROMPT_PRIMARY_BUTTON,
 } from "./prompt-styles";
+import {
+  ScopeContext,
+  type ScopeValue,
+} from "@/components/surface/surface-hooks";
 
 /**
  * A surface is a sidebar panel, a tab or a split pane. Inline views and
@@ -63,18 +65,6 @@ interface PendingConfirm extends ConfirmOptions {
   id: number;
   resolve: (ok: boolean) => void;
 }
-
-interface ScopeValue {
-  kind: SurfaceKind;
-  overlay: HTMLElement | null;
-  openView: (id: string, width: EditingWidth) => void;
-  closeView: (id: string) => void;
-  topView: string | null;
-  confirm: (options: ConfirmOptions) => Promise<boolean>;
-  close: (() => void) | null;
-}
-
-export const ScopeContext = createContext<ScopeValue | null>(null);
 
 function widest(widths: EditingWidth[]): EditingWidth {
   if (widths.includes("wide")) return "wide";

@@ -48,10 +48,8 @@ import { DataSlot, HostDataItems } from "@/components/data-view/DataSlot";
 import { setPermissionsForTesting } from "@/hooks/use-permissions";
 import { dataRowsFor, resetDataRows } from "@/plugin-host/frames/data-rows";
 import { listHostStatusIndicators } from "@/sidebar/host-contributions";
-import {
-  DataWatchHost,
-  resetDataWatches,
-} from "@/plugin-host/frames/data-watches";
+import { resetDataWatches } from "@/plugin-host/frames/data-watches";
+import { DataWatchHost } from "@/plugin-host/frames/DataWatchHost";
 import { dataReporter } from "@/components/data-view/data-reporter";
 
 const summary = {

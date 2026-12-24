@@ -8,7 +8,7 @@ import type { Tab } from "@/types/ui-types";
 import {
   useShellController,
   useTabStageStore,
-} from "@/shell/controller/ShellControllerProvider";
+} from "@/shell/controller/shell-context";
 
 const ownBackground = (tab: Tab) => !!getTabType(tab.type)?.ownBackground;
 

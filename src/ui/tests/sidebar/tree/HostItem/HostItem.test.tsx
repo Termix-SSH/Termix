@@ -103,7 +103,8 @@ vi.mock("@/app-api", async (importOriginal) => {
   return merged;
 });
 
-import { HostItem, formatHostAddress } from "@/sidebar/tree/HostItem/HostItem";
+import { HostItem } from "@/sidebar/tree/HostItem/HostItem";
+import { formatHostAddress } from "@/sidebar/tree/HostItem/host-row-format";
 import { setHostRows } from "@/sidebar/tree/host-bar-actions";
 import { defaultHostRowFields } from "@/types/host-sidebar-preferences";
 import {

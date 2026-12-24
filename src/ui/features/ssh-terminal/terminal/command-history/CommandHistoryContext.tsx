@@ -1,27 +1,9 @@
-/* eslint-disable react-refresh/only-export-components */
 import React, {
-  createContext,
   useState,
   useCallback,
   type ReactNode,
 } from "react";
-
-interface CommandHistoryContextType {
-  commandHistory: string[];
-  isLoading: boolean;
-  setCommandHistory: (history: string[]) => void;
-  setIsLoading: (loading: boolean) => void;
-  onSelectCommand?: (command: string) => void;
-  setOnSelectCommand: (callback: (command: string) => void) => void;
-  onDeleteCommand?: (command: string) => void;
-  setOnDeleteCommand: (callback: (command: string) => void) => void;
-  openCommandHistory: () => void;
-  setOpenCommandHistory: (callback: () => void) => void;
-}
-
-export const CommandHistoryContext = createContext<
-  CommandHistoryContextType | undefined
->(undefined);
+import { CommandHistoryContext } from "@/features/ssh-terminal/terminal/command-history/use-command-history";
 
 export function CommandHistoryProvider({ children }: { children: ReactNode }) {
   const [commandHistory, setCommandHistory] = useState<string[]>([]);

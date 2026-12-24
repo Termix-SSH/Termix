@@ -1,10 +1,21 @@
-import { useCallback, useContext, useMemo } from "react";
-import {
-  type SurfaceKind,
-  ScopeContext,
-  type EditingWidth,
-  type ConfirmOptions,
+import { createContext, useCallback, useContext, useMemo } from "react";
+import type {
+  SurfaceKind,
+  EditingWidth,
+  ConfirmOptions,
 } from "@/components/surface/surface-scope";
+
+export interface ScopeValue {
+  kind: SurfaceKind;
+  overlay: HTMLElement | null;
+  openView: (id: string, width: EditingWidth) => void;
+  closeView: (id: string) => void;
+  topView: string | null;
+  confirm: (options: ConfirmOptions) => Promise<boolean>;
+  close: (() => void) | null;
+}
+
+export const ScopeContext = createContext<ScopeValue | null>(null);
 
 /** Which kind of surface this code renders in, or null outside any. */
 export function useSurfaceKind(): SurfaceKind | null {

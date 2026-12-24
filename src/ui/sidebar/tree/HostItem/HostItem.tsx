@@ -1,6 +1,5 @@
 import { useEndSide } from "@/i18n/direction";
 import { RowEndButton } from "@/components/frame-kit";
-/* eslint-disable react-refresh/only-export-components */
 import { ColorMark } from "@/components/color-mark";
 import { useHostColor } from "../../host-colors";
 import { HostLeadingIcon as LeadingIcon } from "@/sidebar/HostLeadingIcon";
@@ -119,7 +118,6 @@ const HostAuthOverrideModal = lazyPart(() =>
     (m) => m.HostAuthOverrideModal,
   ),
 );
-export { statusCheckEnabled, buildStatusTooltip, formatHostAddress };
 
 const HostLinkDialog = lazyPart(() =>
   import("@/hosts/link/HostLinkDialog").then((m) => m.HostLinkDialog),

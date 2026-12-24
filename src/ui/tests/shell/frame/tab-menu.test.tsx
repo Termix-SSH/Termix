@@ -36,7 +36,8 @@ vi.mock("@/shell/tab-registry", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   isSessionTabType: (type: string) => type === "terminal",
 }));
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({
     isMobile: m.isMobile,
     tabs: {

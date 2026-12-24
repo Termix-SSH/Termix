@@ -14,7 +14,7 @@ vi.mock("@/plugin-host/plugin-store", () => ({
     ]),
   }),
 }));
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", () => ({
   useOptionalShellController: () => ({
     tabs: {
       list: [{ id: "t1", instanceId: "i1" }],

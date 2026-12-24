@@ -6,7 +6,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover";
 import { RailBadge } from "@/shell/frame/RailBadge";
 import type { RailItemDef } from "@/sidebar/rail-items";
 import { usePanels } from "../panel-registry";
-import { useShellController } from "../controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 
 /**
  * The bell at the sidebar foot. It opens the alerts panel as a small menu;

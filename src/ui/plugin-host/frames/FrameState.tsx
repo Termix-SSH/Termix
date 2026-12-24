@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef } from "react";
-import { useOptionalShellController } from "@/shell/controller/ShellControllerProvider";
+import { useOptionalShellController } from "@/shell/controller/shell-context";
 import { setTerminalReveal } from "@/features/ssh-terminal/session-registry";
 import { usePluginStore } from "../plugin-store";
 

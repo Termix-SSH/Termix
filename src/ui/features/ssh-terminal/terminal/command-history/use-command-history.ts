@@ -1,5 +1,21 @@
-import { useContext } from "react";
-import { CommandHistoryContext } from "@/features/ssh-terminal/terminal/command-history/CommandHistoryContext";
+import { createContext, useContext } from "react";
+
+interface CommandHistoryContextType {
+  commandHistory: string[];
+  isLoading: boolean;
+  setCommandHistory: (history: string[]) => void;
+  setIsLoading: (loading: boolean) => void;
+  onSelectCommand?: (command: string) => void;
+  setOnSelectCommand: (callback: (command: string) => void) => void;
+  onDeleteCommand?: (command: string) => void;
+  setOnDeleteCommand: (callback: (command: string) => void) => void;
+  openCommandHistory: () => void;
+  setOpenCommandHistory: (callback: () => void) => void;
+}
+
+export const CommandHistoryContext = createContext<
+  CommandHistoryContextType | undefined
+>(undefined);
 
 export function useCommandHistory() {
   const context = useContext(CommandHistoryContext);

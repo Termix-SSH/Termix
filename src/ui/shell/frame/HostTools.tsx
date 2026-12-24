@@ -39,7 +39,7 @@ import {
 } from "@/sidebar/host-contributions";
 import { canOpenHostEditor } from "@/hosts/editor/host-permissions";
 import type { Host, Tab } from "@/types/ui-types";
-import { useShellController } from "../controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { SplitLayoutMenu } from "../split/SplitLayoutMenu";
 import {
   companionApplies,

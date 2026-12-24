@@ -8,7 +8,8 @@ const { shell } = vi.hoisted(() => ({
     callbacks: { openTab: () => {} },
   },
 }));
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => shell,
 }));
 vi.mock("@/sidebar/HostsPanel", () => ({

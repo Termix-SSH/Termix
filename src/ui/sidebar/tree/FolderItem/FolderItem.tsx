@@ -25,7 +25,8 @@ import {
   GrabberIcon,
   LockIcon,
 } from "@/components/icons";
-import { HostItem, statusCheckEnabled } from "../HostItem/HostItem";
+import { HostItem } from "../HostItem/HostItem";
+import { statusCheckEnabled } from "@/sidebar/tree/HostItem/host-row-format";
 import { isFolder, folderHasMatch, collectAllHosts } from "../visible-rows";
 import { FolderActions } from "./FolderActions";
 

@@ -29,7 +29,8 @@ import {
 import { resolveSection } from "./old-ids";
 import { searchItems, searchSettings, type SearchItem } from "./search";
 import { SettingsContext, type SettingsContextValue } from "./context";
-import { viewFor, PluginPlace } from "./place-views";
+import { viewFor } from "./place-views";
+import { PluginPlace } from "@/settings/PluginPlace";
 
 export interface SettingsPageProps {
   section?: string;

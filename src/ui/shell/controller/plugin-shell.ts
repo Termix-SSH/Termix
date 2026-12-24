@@ -12,7 +12,7 @@ import { useTabTypes } from "@/shell/tab-registry";
 import { useRegisteredDashboardCards as useDashboardCards } from "@/dashboard/dashboard-cards-registry";
 import type { TabSplitAction } from "@/shell/split/split-tabs";
 import { toPluginHostRecord } from "@/plugin-host/bridge";
-import { useOptionalShellController } from "./ShellControllerProvider";
+import { useOptionalShellController } from "@/shell/controller/shell-context";
 import { useShellSnapshot } from "./shell-store";
 
 const registries: PluginShellController["registries"] = {

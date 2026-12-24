@@ -22,7 +22,8 @@ vi.mock("@/app-api", async (importOriginal) => ({
       opts?.name ? `${key} ${opts.name}` : key,
   }),
 }));
-vi.mock("@/shell/controller/ShellControllerProvider", () => ({
+vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   useShellController: () => ({
     isAdmin: m.isAdmin,
     hosts: { list: m.hosts, edit: vi.fn() },

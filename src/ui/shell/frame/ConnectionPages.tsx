@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { useShellController } from "../controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { useReopenBackground } from "./use-connections";
 import { LoadingState } from "@/components/loading-state";
 import {

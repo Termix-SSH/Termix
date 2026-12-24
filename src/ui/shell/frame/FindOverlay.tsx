@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "@/app-api";
 import { SearchIcon } from "@/components/icons";
 import { OverlayBox, BareInput, FrameRule } from "@/components/frame-kit";
-import { useShellController } from "@/shell/controller/ShellControllerProvider";
+import { useShellController } from "@/shell/controller/shell-context";
 import { useFindSections } from "./find";
 import { FindList } from "./FindList";
 import { useFindKeys } from "@/shell/frame/use-find-keys";
