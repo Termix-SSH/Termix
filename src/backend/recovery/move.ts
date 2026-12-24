@@ -107,8 +107,11 @@ function printResult(
     `Everything is in ${NAMES[to]}: ${rows} rows in ${result.tables.length} tables, and each table is the same on both sides.`,
   );
   for (const { table, column, rows: count } of result.leftOut) {
+    const why = table.startsWith("p_")
+      ? "its plugin is not installed or no longer uses it"
+      : "this version does not use it any more";
     console.log(
-      `  Not moved, this version does not use it any more: ${column ? `${table}.${column}` : table} (${count} rows)`,
+      `  Not moved, ${why}: ${column ? `${table}.${column}` : table} (${count} rows)`,
     );
   }
   for (const { table, column, rows: count } of result.changed) {

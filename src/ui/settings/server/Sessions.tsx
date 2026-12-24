@@ -20,6 +20,7 @@ import {
   revokeSession,
 } from "@/api/user-management-api";
 import { Muted, SettingRow } from "../parts";
+import { sessionDevice } from "./session-device";
 
 const when = (value: string) => formatDateTime(value);
 
@@ -101,7 +102,7 @@ export function Sessions({ userId }: { userId?: string }) {
             title={session.username ?? session.userId}
             detail={
               <Facts>
-                {session.deviceInfo}
+                {sessionDevice(session.deviceInfo, t)}
                 {t("admin.sessionActive", { time: when(session.lastActiveAt) })}
                 {t("admin.sessionExpires", { time: when(session.expiresAt) })}
               </Facts>

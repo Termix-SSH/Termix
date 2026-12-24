@@ -1,5 +1,6 @@
 import { timeAgo } from "@/lib/format";
-import { useTabs, useTranslation } from "@/app-api";
+import { useTranslation } from "@/app-api";
+import { useAlertOpener } from "./open-alert";
 import { Button, IconButton } from "@/components/button";
 import { BellIcon, CheckIcon, ArrowRightIcon } from "@/components/icons";
 import { List, ListRow } from "@/components/list";
@@ -33,7 +34,7 @@ export function BellMenu({
   title?: boolean;
 }) {
   const { t, language } = useTranslation();
-  const tabs = useTabs();
+  const opener = useAlertOpener();
   const { items, loading, error, setRead } = useAlertItems(
     store,
     FILTERS,
@@ -43,8 +44,7 @@ export function BellMenu({
 
   const open = (item: AlertItem) => {
     if (!item.readAt) void setRead([item.id], true).catch(() => {});
-    if (item.link?.tab) tabs.openSingletonTab(item.link.tab);
-    else onOpenPage();
+    (opener(item) ?? onOpenPage)();
   };
 
   const list = (

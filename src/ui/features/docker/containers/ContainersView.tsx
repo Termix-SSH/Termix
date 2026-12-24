@@ -255,7 +255,7 @@ export function ContainersView({
     {
       id: "image",
       header: t("docker.image"),
-      width: 240,
+      width: 216,
       mono: true,
       dim: true,
       sortValue: (item) => item.image,
@@ -276,7 +276,7 @@ export function ContainersView({
     {
       id: "cpu",
       header: t("docker.cpu"),
-      width: 72,
+      width: 96,
       align: "end",
       mono: true,
       sortValue: (item) => percent(statsOf(item)?.cpu),

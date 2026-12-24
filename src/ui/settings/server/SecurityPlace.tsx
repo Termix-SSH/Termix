@@ -49,7 +49,7 @@ export function ForceHttps() {
   );
 }
 
-/** Settings > Security: keys and how the server talks, then the long lists. */
+/** Settings > Security: how the server talks, keys, then the long lists. */
 export default function SecurityPlace() {
   const { t } = useTranslation();
   const { isAdmin } = useSettings();
@@ -68,8 +68,6 @@ export default function SecurityPlace() {
       {isAdmin && userId && <WaitingChanges userId={userId} />}
       {isAdmin && (
         <>
-          {userId && <ServerApiKeys userId={userId} />}
-          <Tls />
           <Block title={t("settings.security.server")}>
             <ForceHttps />
             <ServerSwitch
@@ -98,6 +96,8 @@ export default function SecurityPlace() {
               <KeyRotation />
             </Advanced>
           </Block>
+          {userId && <ServerApiKeys userId={userId} />}
+          <Tls />
           <PlaceFields place="security" />
         </>
       )}
