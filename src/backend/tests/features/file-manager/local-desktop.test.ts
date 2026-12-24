@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import type { AddressInfo } from "node:net";
 import { PassThrough, Readable } from "node:stream";
+import { finished } from "node:stream/promises";
 import express from "express";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -308,10 +309,16 @@ describe("transfers", () => {
   it("gives a download the time it had on the host", async () => {
     harness = await setup();
     const file = path.join(harness.tmp, "kept.bin");
+    const stream = fs.createWriteStream(file);
     harness.local.fs.openDownload.mockResolvedValue({
       path: file,
-      stream: fs.createWriteStream(file),
-      publish: vi.fn(async () => file),
+      stream,
+      // Closed like the real one, so a late write can't change the time.
+      publish: vi.fn(async () => {
+        stream.end();
+        await finished(stream);
+        return file;
+      }),
       abort: vi.fn(),
     });
     harness.local.pluginFetch.mockImplementation(async () => ({
