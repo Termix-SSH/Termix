@@ -13,6 +13,7 @@ const state = vi.hoisted(() => ({
     values: Record<string, string | null>;
   }>,
   key: null as Buffer | null,
+  onEnd: null as (() => void) | null,
 }));
 
 vi.mock("../../database/repositories/factory.js", () => ({
@@ -27,8 +28,11 @@ vi.mock("../../database/repositories/factory.js", () => ({
       {
         name: "ssh_data",
         fields: { password: "password" },
-        list: async (afterId: number) =>
-          state.rows.filter((row) => row.id > afterId),
+        list: async (afterId: number) => {
+          const rows = state.rows.filter((row) => row.id > afterId);
+          if (rows.length === 0) state.onEnd?.();
+          return rows;
+        },
         update: async (id: number, values: Record<string, string>) => {
           const row = state.rows.find((r) => r.id === id)!;
           row.values = { ...row.values, ...values };
@@ -53,6 +57,7 @@ describe("runFieldResealMigration", () => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), "reseal-boot-"));
     process.env.DATA_DIR = dir;
     state.settings.clear();
+    state.onEnd = null;
     state.key = crypto.randomBytes(32);
     state.rows = [
       {
@@ -105,5 +110,19 @@ describe("runFieldResealMigration", () => {
     state.key = key;
     expect(await runFieldResealMigration()).toMatchObject({ resealed: 1 });
     expect(state.settings.get(FIELD_RESEAL_MARKER)).toBe("done");
+  });
+
+  it("moves the rows of a user who signs in while a run is ending", async () => {
+    const key = state.key;
+    state.key = null;
+    let second: ReturnType<typeof runFieldResealMigration> | undefined;
+    // The first run is past this user's rows when the key opens.
+    state.onEnd = () => {
+      state.onEnd = null;
+      state.key = key;
+      second = runFieldResealMigration();
+    };
+    expect(await runFieldResealMigration()).toMatchObject({ pending: 1 });
+    expect(await second).toMatchObject({ resealed: 1 });
   });
 });
