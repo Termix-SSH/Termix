@@ -101,6 +101,11 @@ export function frameChunks(data: Uint8Array, key: boolean): Buffer[] {
   return out;
 }
 
+interface AudioOut {
+  decoder: OpusDecoder;
+  ready: boolean;
+}
+
 /** Planar float audio to interleaved 16 bit little endian. */
 export function toPcm16(channels: Float32Array[], samples: number): Buffer {
   const out = Buffer.alloc(samples * channels.length * 2);
@@ -139,11 +144,9 @@ export class RustDeskClient implements RemoteClient {
   private readonly cursors = new Map<bigint, CursorImage>();
   private readonly modifiers = new Modifiers();
   private lastMouse = { x: -1, y: -1, mask: 0 };
-  private audio: {
-    decoder: OpusDecoder;
-    channels: number;
-    ready: boolean;
-  } | null = null;
+  private audio: AudioOut | null = null;
+  /** One each for mono and stereo, kept however often the device switches. */
+  private readonly decoders = new Map<number, AudioOut>();
 
   constructor(
     private readonly host: RemoteHost,
@@ -562,10 +565,15 @@ export class RustDeskClient implements RemoteClient {
 
   private startAudio(channels: number): void {
     if (this.host.settings.bool("disable-audio")) return;
-    if (this.audio?.channels === channels) return;
-    this.audio?.decoder.free();
-    const decoder = new OpusDecoder({ channels: Math.min(2, channels) });
-    const audio = { decoder, channels, ready: false };
+    const count = channels === 1 ? 1 : 2;
+    const known = this.decoders.get(count);
+    if (known) {
+      this.audio = known;
+      return;
+    }
+    const decoder = new OpusDecoder({ channels: count });
+    const audio = { decoder, ready: false };
+    this.decoders.set(count, audio);
     this.audio = audio;
     decoder.ready.then(
       () => {
@@ -573,6 +581,18 @@ export class RustDeskClient implements RemoteClient {
       },
       () => this.host.log("warn", "No sound: the decoder did not start"),
     );
+  }
+
+  /** A decoder can't be freed until it has started. */
+  private freeAudio(): void {
+    for (const { decoder } of this.decoders.values()) {
+      decoder.ready.then(
+        () => decoder.free(),
+        () => {},
+      );
+    }
+    this.decoders.clear();
+    this.audio = null;
   }
 
   private audioFrame(data: Uint8Array): void {
@@ -672,8 +692,7 @@ export class RustDeskClient implements RemoteClient {
         this.send(keyEvent({ controlKey: key }, false, []));
       }
     }
-    this.audio?.decoder.free();
-    this.audio = null;
+    this.freeAudio();
     this.conn?.close();
     this.conn = null;
   }

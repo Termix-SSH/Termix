@@ -175,6 +175,9 @@ export function fuzz(target: FuzzTarget): void {
     const base = held();
 
     const once = async (input: Buffer) => {
+      // Lets timers and immediates the last input left behind run, or they
+      // pile up as they never would in the app.
+      await new Promise((resolve) => setImmediate(resolve));
       watch.arm(input);
       const started = performance.now();
       try {
