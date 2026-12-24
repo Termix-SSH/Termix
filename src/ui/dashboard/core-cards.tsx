@@ -243,6 +243,27 @@ function HostLine({
 }
 
 const RECENT_LIMIT = 8;
+/** Rows drawn at a time. More follow when the end scrolls near. */
+const HOST_CHUNK = 60;
+
+function useChunkedRows<T>(rows: T[]) {
+  const [count, setCount] = useState(() =>
+    typeof IntersectionObserver === "undefined" ? Infinity : HOST_CHUNK,
+  );
+  const end = useRef<HTMLDivElement>(null);
+  const more = count < rows.length;
+  useEffect(() => {
+    if (!more || !end.current) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting))
+        setCount((old) => old + HOST_CHUNK);
+    });
+    observer.observe(end.current);
+    return () => observer.disconnect();
+    // count: a new observer looks again when the end is still in view.
+  }, [more, count]);
+  return { shown: more ? rows.slice(0, count) : rows, end, more };
+}
 
 /** Pinned hosts first, then the ones opened last, with no repeats. */
 export function pinnedAndRecent(
@@ -285,6 +306,7 @@ export function HostsCard({
 }) {
   const { t } = useTranslation();
   const list = show === "all" ? hosts : pinnedAndRecent(hosts, activity);
+  const { shown, end, more } = useChunkedRows(list);
   const connect = (host: Host) => {
     const type = getDefaultConnectionTab(host);
     if (type) onOpenTab(host, type);
@@ -308,7 +330,7 @@ export function HostsCard({
   }
   return (
     <div className="flex flex-col py-1">
-      {list.map((host) => (
+      {shown.map((host) => (
         <HostLine
           key={host.id}
           host={host}
@@ -317,6 +339,7 @@ export function HostsCard({
           onOpen={show === "all" ? overview : connect}
         />
       ))}
+      {more && <div ref={end} className="h-row shrink-0" />}
     </div>
   );
 }

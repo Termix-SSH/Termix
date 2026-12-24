@@ -1077,7 +1077,7 @@ export function HostItem({
                 </span>
               )}
               {showTags && !!host.tags?.length && (
-                <div className="flex flex-1 basis-0 min-w-0 flex-wrap h-3 overflow-hidden gap-x-1">
+                <div className="flex flex-1 basis-0 min-w-0 flex-wrap h-lh text-small overflow-hidden gap-x-1">
                   {host.tags.map((tag) => (
                     <span
                       key={tag}
