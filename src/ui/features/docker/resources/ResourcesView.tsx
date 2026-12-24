@@ -22,7 +22,6 @@ import { ToolbarSelect } from "@/components/panel-layout";
 import { SearchBox } from "@/components/search-box";
 import { StatusBadge } from "@/components/status";
 import { Table, type TableColumn } from "@/components/table";
-import { useAdaptivePolling } from "@/hooks/use-adaptive-polling";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getErrorMessage } from "@/lib/error-message";
 import { useDockerApi } from "../docker-api";
@@ -35,6 +34,7 @@ import type {
   DockerVolume,
   ResourceKind,
 } from "../types";
+import { useDockerPolling } from "../use-docker-polling";
 
 type ResourceSection = "images" | "volumes" | "networks";
 
@@ -106,14 +106,6 @@ export function ResourcesView({
   const [logins, setLogins] = React.useState(false);
   const [login, setLogin] = React.useState(() => emptyLogin());
 
-  React.useEffect(() => {
-    setLoaded(false);
-    setError(null);
-    setFilter("all");
-    setSearch("");
-    signatureRef.current = "";
-  }, [section]);
-
   const refresh = React.useCallback(async () => {
     try {
       let data: unknown;
@@ -140,11 +132,11 @@ export function ResourcesView({
     }
   }, [docker, section, sessionId, t]);
 
-  useAdaptivePolling(
-    refresh,
-    { minIntervalMs: 10000, maxIntervalMs: 60000, stablePollsPerStep: 3 },
-    true,
-  );
+  useDockerPolling(refresh, {
+    minIntervalMs: 10000,
+    maxIntervalMs: 60000,
+    stablePollsPerStep: 3,
+  });
 
   const rows: Row[] = React.useMemo(() => {
     if (section === "images") {
