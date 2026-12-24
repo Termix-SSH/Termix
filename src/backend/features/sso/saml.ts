@@ -7,6 +7,7 @@
 import type { CacheProvider, Profile, SAML } from "@node-saml/node-saml";
 import type { FeatureContext } from "../types.js";
 import type { OidcConfig } from "./types.js";
+import { createPendingStore } from "./pending-store.js";
 
 export const SAML_ACS_PATH = "/plugin-api/sso/saml/acs";
 export const SAML_METADATA_PATH = "/plugin-api/sso/saml/metadata";
@@ -66,11 +67,11 @@ export function samlEntityId(baseUrl: string, config: OidcConfig): string {
 
 /** Request ids and seen assertion ids live in kv, so a restart keeps them. */
 function kvCache(ctx: FeatureContext): CacheProvider {
-  async function sweep() {
+  const requests = createPendingStore(ctx, REQUEST_PREFIX, REQUEST_TTL_MS);
+  async function sweepAssertions() {
     const now = Date.now();
     for (const key of await ctx.kv.list()) {
-      if (!key.startsWith(REQUEST_PREFIX) && !key.startsWith(ASSERTION_PREFIX))
-        continue;
+      if (!key.startsWith(ASSERTION_PREFIX)) continue;
       const entry = (await ctx.kv.get(key)) as { expiresAt?: number } | null;
       if (!entry || (entry.expiresAt ?? 0) < now) await ctx.kv.delete(key);
     }
@@ -85,9 +86,8 @@ function kvCache(ctx: FeatureContext): CacheProvider {
   }
   return {
     async saveAsync(key, value) {
-      await sweep();
       const createdAt = Date.now();
-      await ctx.kv.set(`${REQUEST_PREFIX}${key}`, {
+      await requests.add(key, {
         value,
         expiresAt: createdAt + REQUEST_TTL_MS,
       });
@@ -108,6 +108,7 @@ function kvCache(ctx: FeatureContext): CacheProvider {
     async saveIfAbsentAsync(key, value, expiresAtMs) {
       const full = `${ASSERTION_PREFIX}${key}`;
       if ((await read(full)) !== null) return false;
+      await sweepAssertions();
       await ctx.kv.set(full, { value, expiresAt: expiresAtMs });
       return true;
     },

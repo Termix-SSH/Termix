@@ -151,6 +151,20 @@ export const CORE_RATE_LIMITS: RateLimitRule[] = [
     perIp: { max: 30, windowMs: MINUTE },
   },
   {
+    // Each start keeps a waiting login on the server.
+    name: "login-start",
+    methods: ["GET", "POST"],
+    path: /^\/(users\/auth\/[^/]+\/start|plugin-api\/sso\/(start|callback|saml\/acs|links\/start|links\/go\/[^/]+))$/,
+    perIp: { max: 120, windowMs: MINUTE },
+  },
+  {
+    // Identity providers send one for each signed out user.
+    name: "backchannel-logout",
+    methods: ["POST"],
+    path: /^\/plugin-api\/sso\/backchannel-logout$/,
+    perIp: { max: 600, windowMs: MINUTE },
+  },
+  {
     name: "second-factor",
     methods: ["POST"],
     path: /^\/users\/(totp\/verify-login|auth\/second-factor\/[^/]+\/(challenge|verify)|auth\/step-up\/[^/]+\/(challenge|verify))$/,
