@@ -44,32 +44,31 @@ function SystemOverviewWidget({
   const [dbStatus, setDbStatus] = useState<string | null>(null);
   const [uptimeFormatted, setUptimeFormatted] = useState<string | null>(null);
 
-  const fetchData = async () => {
-    try {
-      if (showVersion) {
-        // `checkRemote=false` makes /version return early with just
-        // {localVersion, status: "update_check_disabled"}, and the response has
-        // no `updateAvailable` field in either mode -- so the previous read was
-        // false twice over. `status` is what the endpoint actually answers with,
-        // and what the dashboard and profile badges already read.
-        const info = await getVersionInfo();
-        setVersion((info?.localVersion as string) ?? null);
-        setUpdateAvailable(info?.status === "requires_update");
-      }
-      if (showDbHealth) {
-        const health = await getDatabaseHealth();
-        setDbStatus((health?.status as string) ?? "unknown");
-      }
-      if (showUptime) {
-        const up = await getUptime();
-        setUptimeFormatted(up.formatted);
-      }
-    } catch {
-      /* ignore */
-    }
-  };
-
   useEffect(() => {
+    const fetchData = async () => {
+      try {
+        if (showVersion) {
+          // `checkRemote=false` makes /version return early with just
+          // {localVersion, status: "update_check_disabled"}, and the response has
+          // no `updateAvailable` field in either mode -- so the previous read was
+          // false twice over. `status` is what the endpoint actually answers with,
+          // and what the dashboard and profile badges already read.
+          const info = await getVersionInfo();
+          setVersion((info?.localVersion as string) ?? null);
+          setUpdateAvailable(info?.status === "requires_update");
+        }
+        if (showDbHealth) {
+          const health = await getDatabaseHealth();
+          setDbStatus((health?.status as string) ?? "unknown");
+        }
+        if (showUptime) {
+          const up = await getUptime();
+          setUptimeFormatted(up.formatted);
+        }
+      } catch {
+        /* ignore */
+      }
+    };
     fetchData();
     return runVisibleInterval(() => {
       void fetchData();

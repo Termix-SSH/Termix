@@ -95,9 +95,8 @@ function useLinkChecks(links: ServiceLinkRecord[], isVisible: boolean) {
       stop = true;
       stopPolling();
     };
-    // key stands in for the links, whose identity changes on each load.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, isVisible]);
+    // key stands in for the links, whose identity changes on each load
+  }, [api, key, isVisible]);
   return checks;
 }
 
@@ -129,9 +128,7 @@ export function ServiceLinksCard({ isVisible }: DashboardCardProps) {
     return () => {
       current = false;
     };
-    // The api client is stable for the card's life.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isVisible]);
+  }, [api, isVisible]);
 
   const handleAdd = async () => {
     const normalized = normalizeServiceLinkUrl(url);

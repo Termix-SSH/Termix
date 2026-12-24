@@ -26,7 +26,7 @@ export function ServiceLinksCard({ isVisible }: DashboardCardProps) {
       .get<ServiceLinkRecord[]>("/service-links")
       .then((res) => setLinks(res.data))
       .catch(() => {});
-  }, [isVisible]);
+  }, [api, isVisible]);
 
   const handleAdd = async () => {
     const normalizedUrl = normalizeServiceLinkUrl(url);
