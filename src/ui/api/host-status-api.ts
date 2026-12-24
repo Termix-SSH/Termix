@@ -14,9 +14,6 @@ import type { SSHHost } from "@/types/index";
 // Core's host status checks (/host/status). On a linked desktop, hosts that
 // connect through the server take their status from it, matched by sync id.
 
-// HOST STATUS
-// ============================================================================
-
 /**
  * Progressive retry schedule for the background /status poll.
  *
@@ -162,5 +159,3 @@ export async function getAllServerStatuses(): Promise<
     return localStatuses;
   });
 }
-
-// ============================================================================

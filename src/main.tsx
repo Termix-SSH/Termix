@@ -33,8 +33,7 @@ import {
   markDesktopManualLogout,
   storeAuth,
 } from "@/auth/session";
-import { appReadyPromise } from "@/api/client";
-import { getCurrentToken, getUserInfo, logoutUser } from "@/api/auth-api";
+import { getUserInfo, keepDesktopToken, logoutUser } from "@/api/auth-api";
 import {
   SECOND_FACTOR_SETUP,
   needsSecondFactorSetup,
@@ -102,17 +101,6 @@ type LogoutOptions = { manual?: boolean };
 function errorStatus(err: unknown): number | undefined {
   const value = err as { status?: number; response?: { status?: number } };
   return value?.status ?? value?.response?.status;
-}
-
-/** In the desktop app WebSockets sign in with the token, not the cookie. */
-async function keepDesktopToken(): Promise<void> {
-  if (!isElectron()) return;
-  try {
-    const token = await getCurrentToken();
-    if (token) localStorage.setItem("jwt", token);
-  } catch {
-    // WebSockets can still use the cookie.
-  }
 }
 
 function LoadingScreen({ booting }: { booting: boolean }) {
@@ -201,8 +189,7 @@ function App() {
   useEffect(() => {
     if (phase !== "verifying") return;
     void warmSignedInApp().catch(() => {});
-    appReadyPromise
-      .then(() => getUserInfo())
+    getUserInfo()
       .then(async (info) => {
         // The stored name can be an earlier account, after a switch or rename.
         if (info.username) {

@@ -1,9 +1,5 @@
 import { authApi, handleApiError } from "@/main-axios";
 
-// ============================================================================
-// UPDATES & RELEASES
-// ============================================================================
-
 export interface ReleaseItem {
   id: number;
   title: string;
@@ -104,10 +100,6 @@ export async function getChannelReleases(): Promise<{
   return response.data;
 }
 
-// ============================================================================
-// DATABASE HEALTH
-// ============================================================================
-
 export async function getDatabaseHealth(): Promise<Record<string, unknown>> {
   try {
     const response = await authApi.get("/health");
@@ -116,5 +108,3 @@ export async function getDatabaseHealth(): Promise<Record<string, unknown>> {
     handleApiError(error, "check database health");
   }
 }
-
-// ============================================================================

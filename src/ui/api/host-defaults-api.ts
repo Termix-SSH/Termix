@@ -5,9 +5,6 @@ import type {
   ResolvedHostDefault,
 } from "@/types/host-defaults";
 
-// HOST DEFAULTS
-// ============================================================================
-
 export interface HostDefaultsLevelData {
   /** Values set at this level, by "namespace.key". */
   values: Record<string, unknown>;

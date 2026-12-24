@@ -3,9 +3,6 @@ import { getConnectedRemoteApi } from "@/lib/remote-server-api";
 export { getPasswordResetAllowed } from "./auth-api";
 import type { PasswordRules } from "./auth-api";
 
-// USER MANAGEMENT
-// ============================================================================
-
 export type UserListOptions = {
   /** Case-insensitive username substring filter. */
   search?: string;
@@ -517,5 +514,3 @@ export async function updatePasswordResetAllowed(
     handleApiError(error, "update password reset allowed");
   }
 }
-
-// ============================================================================
