@@ -115,7 +115,7 @@ export function sftpOp(
 export async function sftpWrite(
   sftp: SFTPWrapper,
   path: string,
-  content: string,
+  content: string | Buffer,
 ): Promise<void> {
   const tmp = `${path}.termix-tmp`;
   await sftpOp((done) => sftp.writeFile(tmp, content, done));

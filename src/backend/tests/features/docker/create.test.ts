@@ -6,6 +6,9 @@ import {
   registryOf,
 } from "../../../features/docker/registry.js";
 import { dockerClient, startServer, type TestServer } from "./server.js";
+import { createTestDb, type TestDb } from "../../../plugins/sdk/testing.js";
+import { migrations } from "../../../features/docker/migrations.js";
+import { featureDir } from "../shared/feature-dir.js";
 
 const reveal = vi.hoisted(() => vi.fn(async (id: number) => id !== 4));
 vi.mock("../../../hosts/usable-credential.js", () => ({
@@ -13,10 +16,13 @@ vi.mock("../../../hosts/usable-credential.js", () => ({
 }));
 
 let server: TestServer | null = null;
+let db: TestDb | null = null;
 
 afterEach(async () => {
   await server?.close();
   server = null;
+  db?.close();
+  db = null;
 });
 
 const ID = "a".repeat(64);
@@ -28,9 +34,11 @@ async function ready(
 ) {
   const client = dockerClient();
   setup(client);
+  db = await createTestDb(featureDir("docker", migrations));
   server = await startServer({
     client,
     mock: {
+      db: db.database,
       credentialLogins: {
         3: { username: "bot", password: PASSWORD },
         4: { username: "shared", password: "never-sent" },

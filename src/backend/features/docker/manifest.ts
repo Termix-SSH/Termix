@@ -36,6 +36,7 @@ export const manifest: PluginManifest = {
     "credentials:read",
     "ssh:connect",
     "network:serve",
+    "network:outbound",
     "files:own",
     "ui:surface",
     "events:core",

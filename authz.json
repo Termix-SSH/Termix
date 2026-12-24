@@ -3595,6 +3595,42 @@
       "note": "Keyed by a live session looked up with the caller; none exists in the test data",
       "allowed": "any"
     },
+    "POST /plugin-api/docker/stacks/:sessionId/git": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; writes need host edit",
+      "allowed": "any"
+    },
+    "POST /plugin-api/docker/stacks/:sessionId/git-check": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data",
+      "allowed": "any"
+    },
+    "GET /plugin-api/docker/stacks/:sessionId/:stackName/git": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; none exists in the test data",
+      "allowed": "any"
+    },
+    "PATCH /plugin-api/docker/stacks/:sessionId/:stackName/git": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; writes need host edit",
+      "allowed": "any"
+    },
+    "POST /plugin-api/docker/stacks/:sessionId/:stackName/git/check": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; writes need host edit",
+      "allowed": "any"
+    },
+    "POST /plugin-api/docker/stacks/:sessionId/:stackName/git/pull": {
+      "access": "user",
+      "permission": "docker.use",
+      "note": "Keyed by a live session looked up with the caller; writes need host edit",
+      "allowed": "any"
+    },
     "GET /plugin-api/docker/stacks/:sessionId/:stackName/history": {
       "access": "user",
       "permission": "docker.use",

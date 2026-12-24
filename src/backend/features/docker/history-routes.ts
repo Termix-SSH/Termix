@@ -4,7 +4,8 @@ import type { Request, Response, Router } from "express";
 import type { FeatureContext } from "../types.js";
 import type { DockerSession, DockerSessions } from "./sessions.js";
 import type { FileHistory, VersionKind, VersionOrigin } from "./history.js";
-import { findComposeFile, getSftp, sftpRead } from "./stack-io.js";
+import { findStackCompose, type StackLayout } from "./layout.js";
+import { getSftp, sftpRead } from "./stack-io.js";
 
 interface Deps {
   ctx: FeatureContext;
@@ -29,6 +30,11 @@ interface Deps {
     content: string,
     origin: VersionOrigin,
   ) => Promise<void>;
+  layoutOf: (
+    session: DockerSession,
+    root: string,
+    name: string,
+  ) => Promise<StackLayout>;
   fail: (res: Response, message: string, error: unknown) => void;
 }
 
@@ -41,6 +47,7 @@ export function registerHistoryRoutes(
     stackSession,
     noteHostFiles,
     writeStackFile,
+    layoutOf,
     fail,
   }: Deps,
 ) {
@@ -53,11 +60,12 @@ export function registerHistoryRoutes(
     root: string,
     name: string,
   ) => {
+    const layout = await layoutOf(session, root, name);
     const sftp = await getSftp(session.client);
     try {
-      const found = await findComposeFile(sftp, `${root}/${name}`);
+      const found = await findStackCompose(sftp, layout);
       if (!found) return null;
-      const env = await sftpRead(sftp, `${root}/${name}/.env`);
+      const env = await sftpRead(sftp, `${layout.dir}/.env`);
       return { compose: found.content, env };
     } finally {
       sftp.end();

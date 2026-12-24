@@ -17,7 +17,6 @@ import {
 import { containerCommand } from "./docker-cli.js";
 import {
   MAX_FILE_BYTES,
-  findComposeFile,
   getSftp,
   runCommand,
   sftpDirs,
@@ -30,6 +29,19 @@ import {
   type VersionOrigin,
 } from "./history.js";
 import { registerHistoryRoutes } from "./history-routes.js";
+import {
+  findStackCompose,
+  stackLayout,
+  type StackLayout,
+} from "./layout.js";
+import { createGitService } from "./git/service.js";
+import {
+  checkDue,
+  gitSummary,
+  registerGitRoutes,
+  removeGitDir,
+  updateAvailable,
+} from "./git/routes.js";
 import { readStacksHostSettings } from "./host-settings.js";
 import { sendFailure } from "../shared/responses.js";
 import { allSavedLogins, runWithLogins } from "./logins.js";
@@ -45,6 +57,10 @@ export {
   parseStackStatus,
   shellQuote,
   stackStateFromServices,
+};
+
+type ListedStack = StackSummary & {
+  git?: { updateAvailable: boolean; checkDue: boolean };
 };
 
 const str = (value: unknown): string =>
@@ -63,6 +79,14 @@ export function registerStacks(
   { ctx, sessions, log, sessionOf, canChange }: Deps,
 ) {
   const history = createFileHistory(ctx);
+  const git = createGitService(ctx);
+
+  const layoutOf = async (
+    session: DockerSession,
+    root: string,
+    name: string,
+  ): Promise<StackLayout> =>
+    stackLayout(root, name, await git.store.get(session.hostId, name));
 
   const adminEnabled = async () =>
     (await ctx.settings.get<boolean>("stacksEnabled")) === true;
@@ -141,21 +165,23 @@ export function registerStacks(
   /** Runs compose inside a managed stack folder, or by project name. */
   const stackCommand = (
     session: DockerSession,
-    root: string,
+    layout: StackLayout,
     name: string,
     managed: boolean,
     args: string,
     env = "",
   ) => {
-    const run = `${compose(session, `-p ${name} ${args}`, env)} 2>&1`;
-    return managed ? `cd ${shellQuote(`${root}/${name}`)} && ${run}` : run;
+    const file =
+      managed && layout.file ? `-f ${shellQuote(layout.file)} ` : "";
+    const run = `${compose(session, `-p ${name} ${file}${args}`, env)} 2>&1`;
+    return managed ? `cd ${shellQuote(layout.dir)} && ${run}` : run;
   };
 
   /** Whether a stack folder with a compose file exists. */
-  const isManaged = async (session: DockerSession, dir: string) => {
+  const isManaged = async (session: DockerSession, layout: StackLayout) => {
     const sftp = await getSftp(session.client);
     try {
-      return (await findComposeFile(sftp, dir)) !== null;
+      return (await findStackCompose(sftp, layout)) !== null;
     } finally {
       sftp.end();
     }
@@ -190,10 +216,11 @@ export function registerStacks(
     content: string,
     origin: VersionOrigin,
   ) => {
+    const layout = await layoutOf(session, root, name);
     const sftp = await getSftp(session.client);
     try {
-      const dir = `${root}/${name}`;
-      const existing = await findComposeFile(sftp, dir);
+      const { dir } = layout;
+      const existing = await findStackCompose(sftp, layout);
       if (!existing) {
         throw Object.assign(new Error("Stack not found"), { status: 404 });
       }
@@ -232,6 +259,40 @@ export function registerStacks(
       }
       if (env !== null) {
         await history.noteHost({ ...entry, kind: "env", content: env });
+      }
+    });
+
+  /** Keeps a Git stack's files around a clone or pull. */
+  const keepFiles = (
+    session: DockerSession,
+    root: string,
+    name: string,
+    how: "created" | "before" | "after",
+  ) =>
+    bestEffort(session, name, async () => {
+      if (how === "created") await history.forget(session.hostId, name);
+      const layout = await layoutOf(session, root, name);
+      const sftp = await getSftp(session.client);
+      let compose: string | null;
+      let env: string | null;
+      try {
+        compose = (await findStackCompose(sftp, layout))?.content ?? null;
+        env = await sftpRead(sftp, `${layout.dir}/.env`);
+      } finally {
+        sftp.end();
+      }
+      const origin = how === "before" ? "host" : "git";
+      const savedBy = how === "before" ? null : session.userId;
+      for (const [kind, content] of [
+        ["compose", compose],
+        ["env", env],
+      ] as const) {
+        if (content === null) continue;
+        await history.record(
+          { hostId: session.hostId, stack: name, kind, content },
+          origin,
+          savedBy,
+        );
       }
     });
 
@@ -279,12 +340,19 @@ export function registerStacks(
     try {
       const stacks = await sessions.run(session, async () => {
         const projects = await loadProjects(session);
+        const records = new Map(
+          (await git.store.list(session.hostId)).map((r) => [r.stack, r]),
+        );
         const sftp = await getSftp(session.client);
-        const byName = new Map<string, StackSummary>();
+        const byName = new Map<string, ListedStack>();
         try {
           for (const dir of await sftpDirs(sftp, root)) {
             if (!NAME_RE.test(dir)) continue;
-            const composeFile = await findComposeFile(sftp, `${root}/${dir}`);
+            const record = records.get(dir) ?? null;
+            const composeFile = await findStackCompose(
+              sftp,
+              stackLayout(root, dir, record),
+            );
             if (!composeFile) continue;
             byName.set(dir, {
               name: dir,
@@ -292,7 +360,15 @@ export function registerStacks(
               state: "not-deployed",
               running: 0,
               total: 0,
-              composeFile: composeFile.file,
+              composeFile: record?.composePath ?? composeFile.file,
+              ...(record
+                ? {
+                    git: {
+                      updateAvailable: updateAvailable(record),
+                      checkDue: checkDue(record),
+                    },
+                  }
+                : {}),
             });
           }
         } finally {
@@ -404,6 +480,7 @@ export function registerStacks(
         await bestEffort(session, name, async () => {
           // A folder of the same name may have been removed outside Termix.
           await history.forget(session.hostId, name);
+          await git.store.remove(session.hostId, name);
           const entry = { hostId: session.hostId, stack: name };
           await history.record(
             { ...entry, kind: "compose", content: composeText },
@@ -466,26 +543,27 @@ export function registerStacks(
     const { session, root } = found;
     const name = String(req.params.stackName);
     try {
+      const layout = await layoutOf(session, root, name);
       const data = await sessions.run(session, async () => {
         const sftp = await getSftp(session.client);
         let files: { file: string; content: string } | null;
         let env: string | null = null;
         try {
-          files = await findComposeFile(sftp, `${root}/${name}`);
-          if (files) env = await sftpRead(sftp, `${root}/${name}/.env`);
+          files = await findStackCompose(sftp, layout);
+          if (files) env = await sftpRead(sftp, `${layout.dir}/.env`);
         } finally {
           sftp.end();
         }
         const managed = files !== null;
         const ps = await runCommand(
           session,
-          stackCommand(session, root, name, managed, "ps -a --format json"),
+          stackCommand(session, layout, name, managed, "ps -a --format json"),
         );
         const services = ps.code === 0 ? parseServices(ps.output) : [];
         const declared = managed
           ? await runCommand(
               session,
-              stackCommand(session, root, name, true, "config --services"),
+              stackCommand(session, layout, name, true, "config --services"),
             )
           : { code: 1, output: "" };
         return { files, env, services, declared, managed };
@@ -504,7 +582,8 @@ export function registerStacks(
       res.json({
         name,
         managed: data.managed,
-        composeFile: data.files?.file ?? null,
+        composeFile: layout.git?.composePath ?? data.files?.file ?? null,
+        git: layout.git ? gitSummary(layout.git) : null,
         compose: data.files?.content ?? null,
         env: data.env,
         declaredServices,
@@ -684,8 +763,10 @@ export function registerStacks(
     if (composeText.length > MAX_FILE_BYTES) {
       return res.status(400).json({ error: "File is too big" });
     }
-    const dir = NAME_RE.test(name) ? `${root}/${name}` : "/tmp";
     try {
+      const dir = NAME_RE.test(name)
+        ? (await layoutOf(session, root, name)).dir
+        : "/tmp";
       const result = await sessions.run(session, () =>
         runCommand(
           session,
@@ -771,7 +852,8 @@ export function registerStacks(
           "docker-stack",
           { key: `jobs.title.stack.${action}`, params: { name } },
           async () => {
-            const managed = await isManaged(session, `${root}/${name}`);
+            const layout = await layoutOf(session, root, name);
+            const managed = await isManaged(session, layout);
             log.info("Docker stack operation", {
               hostId: session.hostId,
               name,
@@ -787,7 +869,7 @@ export function registerStacks(
               removeVolumes: body.removeVolumes === true,
             })) {
               const result = await runWithLogins(session, logins, (env) =>
-                stackCommand(session, root, name, managed, args, env),
+                stackCommand(session, layout, name, managed, args, env),
               );
               out += result.output;
               if (result.code !== 0) {
@@ -801,9 +883,13 @@ export function registerStacks(
                 session,
                 `rm -rf -- ${shellQuote(`${root}/${name}`)}`,
               );
-              await bestEffort(session, name, () =>
-                history.forget(session.hostId, name),
-              );
+              await bestEffort(session, name, async () => {
+                await history.forget(session.hostId, name);
+                if (layout.git) {
+                  await removeGitDir(session, root, name);
+                  await git.store.remove(session.hostId, name);
+                }
+              });
             }
             return out;
           },
@@ -877,12 +963,13 @@ export function registerStacks(
     );
     try {
       const logs = await sessions.run(session, async () => {
-        const managed = await isManaged(session, `${root}/${name}`);
+        const layout = await layoutOf(session, root, name);
+        const managed = await isManaged(session, layout);
         const result = await runCommand(
           session,
           stackCommand(
             session,
-            root,
+            layout,
             name,
             managed,
             `logs --no-color --timestamps --tail ${tail}${service ? ` ${service}` : ""}`,
@@ -903,6 +990,16 @@ export function registerStacks(
     stackSession,
     noteHostFiles,
     writeStackFile,
+    layoutOf,
+    fail,
+  });
+
+  registerGitRoutes(router, {
+    git,
+    sessions,
+    log,
+    stackSession,
+    keepFiles,
     fail,
   });
 }
