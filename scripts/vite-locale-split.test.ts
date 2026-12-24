@@ -45,7 +45,7 @@ describe("the files of the first page load", () => {
 
   // These grew the first load by tens of kilobytes. import() them.
   it.each([
-    "src/ui/plugin-host/frames/frame-plugins.tsx",
+    "src/ui/plugin-host/frames/frame-plugins.ts",
     "src/ui/plugin-host/frames/FrameStateSync.tsx",
     "src/ui/plugin-host/frames/frame-connection.ts",
     "src/ui/features/homepage/widgets/ClockWidget.tsx",
