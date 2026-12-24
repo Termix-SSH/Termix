@@ -502,7 +502,11 @@ for (const event of ["uncaughtException", "unhandledRejection"] as const) {
     logRetiredEnv();
     const { tellAdminsGuacdIsGone } =
       await import("./upgrade/guacd-retirement.js");
-    void afterGoodStart().then(() => tellAdminsGuacdIsGone());
+    const { tellAdminsWhatStopped } =
+      await import("./upgrade/stopped-notice.js");
+    void afterGoodStart()
+      .then(() => tellAdminsGuacdIsGone())
+      .then(() => tellAdminsWhatStopped());
     void noteRestore(dataDir)
       .then(() => import("./server-backup/schedule.js"))
       .then(({ startServerBackupSchedule }) => startServerBackupSchedule());

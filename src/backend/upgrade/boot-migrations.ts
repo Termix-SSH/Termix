@@ -16,6 +16,7 @@ import { runTotpMigration } from "./totp-migration.js";
 import { runNotificationChannelMigration } from "./notification-channel-migration.js";
 import { runTermixIdentityCaMigration } from "./termix-identity-ca-migration.js";
 import { runSshCertMigration } from "./ssh-cert-migration.js";
+import { runClockFormatMigration } from "./clock-format-migration.js";
 import { dropMovedColumns } from "./retired-columns.js";
 
 const MIGRATIONS: Array<[string, () => Promise<unknown>]> = [
@@ -25,6 +26,7 @@ const MIGRATIONS: Array<[string, () => Promise<unknown>]> = [
   ["runNotificationChannelMigration", runNotificationChannelMigration],
   ["runTermixIdentityCaMigration", runTermixIdentityCaMigration],
   ["runSshCertMigration", runSshCertMigration],
+  ["runClockFormatMigration", runClockFormatMigration],
   // Last: only drops what the ones above have emptied.
   ["dropMovedColumns", dropMovedColumns],
 ];

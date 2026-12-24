@@ -73,7 +73,7 @@ async function sendNotice(entries: OldPluginEntry[]): Promise<void> {
     title: "Plugins after the update",
     body:
       back > 0
-        ? `Termix is bringing back the ${back} plugin(s) you used. The Plugins page shows what came back and what stays off.`
+        ? `Termix is bringing back the ${back === 1 ? "plugin" : `${back} plugins`} you used. The Plugins page shows what came back and what stays off.`
         : "Plugins you did not use stay off. The Plugins page shows what moved into Termix and what you can turn on.",
     severity: "info",
     category: "termix.plugins_after_update",
