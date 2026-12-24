@@ -974,7 +974,8 @@ export function HostItem({
         />
       )}
       <div
-        className={`flex flex-col flex-1 min-w-0 ${tokens.rowPadding} ${isCompact ? "" : "gap-1"}`}
+        // On touch both lines of a compact row end in a 24px button.
+        className={`flex flex-col flex-1 min-w-0 ${tokens.rowPadding} ${isCompact ? "pointer-coarse:gap-2" : "gap-1"}`}
       >
         {/* Name row */}
         <div

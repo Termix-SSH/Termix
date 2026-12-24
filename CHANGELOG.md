@@ -625,6 +625,7 @@
 - Hosts saved with the username $ask log in as the name you type, in terminals and in Files
 - Plugins that open SSH connections also log in as the typed name on hosts saved with the username $ask
 - Uploading a file from this computer works in Files when the desktop app is linked to a server
+- Plugin migrations and queries are checked more closely against the plugin's own tables
 
 ### Removed
 
