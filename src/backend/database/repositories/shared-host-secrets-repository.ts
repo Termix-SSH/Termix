@@ -66,6 +66,29 @@ export class SharedHostSecretsRepository {
     return rows[0]?.secret ?? null;
   }
 
+  /** A recipient's snapshots for one protocol, by host. */
+  async listForUserProtocol(
+    targetUserId: string,
+    protocol: ShareProtocol,
+  ): Promise<Map<number, SharedHostSecretRecord>> {
+    const rows = await this.context.drizzle
+      .select({ hostId: hostAccess.hostId, secret: sharedHostSecrets })
+      .from(sharedHostSecrets)
+      .innerJoin(hostAccess, eq(sharedHostSecrets.hostAccessId, hostAccess.id))
+      .where(
+        and(
+          eq(sharedHostSecrets.targetUserId, targetUserId),
+          eq(sharedHostSecrets.protocol, protocol),
+        ),
+      )
+      .orderBy(sharedHostSecrets.id);
+    const byHost = new Map<number, SharedHostSecretRecord>();
+    for (const { hostId, secret } of rows) {
+      if (!byHost.has(hostId)) byHost.set(hostId, secret);
+    }
+    return byHost;
+  }
+
   async existsForHostAccessAndTargetUser(
     hostAccessId: number,
     targetUserId: string,

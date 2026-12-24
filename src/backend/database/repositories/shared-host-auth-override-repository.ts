@@ -6,6 +6,10 @@ import { deleteReturning, upsert } from "./returning.js";
 
 type SharedHostAuthOverrideRecord = typeof sharedHostAuthOverrides.$inferSelect;
 
+export type CredentialIdsByProtocol = Partial<
+  Record<AuthOverrideProtocol, number>
+>;
+
 export class SharedHostAuthOverrideRepository {
   constructor(
     private readonly context: DatabaseContext,
@@ -36,25 +40,37 @@ export class SharedHostAuthOverrideRepository {
   async listCredentialIds(
     hostId: number,
     userId: string,
-  ): Promise<Partial<Record<AuthOverrideProtocol, number>>> {
+  ): Promise<CredentialIdsByProtocol> {
+    return (await this.listForUser(userId, hostId)).get(hostId) ?? {};
+  }
+
+  /** All of a recipient's overrides by host, or those of one host. */
+  async listForUser(
+    userId: string,
+    hostId?: number,
+  ): Promise<Map<number, CredentialIdsByProtocol>> {
     const rows = await this.context.drizzle
       .select({
+        hostId: sharedHostAuthOverrides.hostId,
         protocol: sharedHostAuthOverrides.protocol,
         credentialId: sharedHostAuthOverrides.credentialId,
       })
       .from(sharedHostAuthOverrides)
       .where(
         and(
-          eq(sharedHostAuthOverrides.hostId, hostId),
           eq(sharedHostAuthOverrides.userId, userId),
+          hostId === undefined
+            ? undefined
+            : eq(sharedHostAuthOverrides.hostId, hostId),
         ),
       );
 
-    const result: Partial<Record<AuthOverrideProtocol, number>> = {};
+    const result = new Map<number, CredentialIdsByProtocol>();
     for (const row of rows) {
-      if (row.credentialId) {
-        result[row.protocol as AuthOverrideProtocol] = row.credentialId;
-      }
+      if (!row.credentialId) continue;
+      const ids = result.get(row.hostId) ?? {};
+      ids[row.protocol as AuthOverrideProtocol] = row.credentialId;
+      result.set(row.hostId, ids);
     }
     return result;
   }

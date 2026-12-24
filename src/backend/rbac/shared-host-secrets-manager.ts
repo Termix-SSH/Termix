@@ -325,6 +325,37 @@ class SharedHostSecretsManager {
     }
   }
 
+  /**
+   * The recipient's logins for one protocol, by host. A copy that can't be
+   * read is left out.
+   */
+  async listSecretsForUser(
+    userId: string,
+    protocol: ShareProtocol,
+  ): Promise<Map<number, SharedSecretData>> {
+    const result = new Map<number, SharedSecretData>();
+    const userDEK = DataCrypto.getUserDataKey(userId);
+    if (!userDEK) return result;
+    const secrets =
+      await createCurrentSharedHostSecretsRepository().listForUserProtocol(
+        userId,
+        protocol,
+      );
+    for (const [hostId, secret] of secrets) {
+      try {
+        result.set(hostId, this.decryptSnapshot(secret, userDEK));
+      } catch (error) {
+        databaseLogger.error("Failed to get shared host secret", error, {
+          operation: "shared_host_secrets_list",
+          hostId,
+          userId,
+          protocol,
+        });
+      }
+    }
+    return result;
+  }
+
   async deleteForHostAccess(hostAccessId: number): Promise<void> {
     try {
       await createCurrentSharedHostSecretsRepository().deleteByHostAccessId(

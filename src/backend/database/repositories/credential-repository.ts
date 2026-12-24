@@ -3,7 +3,7 @@ import {
   changedFields,
   credentialStorageAllowed,
 } from "../../hosts/credential-storage.js";
-import { and, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { sshCredentials, sshCredentialUsage } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
@@ -15,7 +15,7 @@ import {
   updateReturning,
 } from "./returning.js";
 
-type CredentialRecord = typeof sshCredentials.$inferSelect;
+export type CredentialRecord = typeof sshCredentials.$inferSelect;
 export type NewCredentialRecord = typeof sshCredentials.$inferInsert;
 type CredentialUpdate = Partial<Omit<NewCredentialRecord, "id" | "userId">>;
 
@@ -119,6 +119,14 @@ export class CredentialRepository {
       userId,
       userDataKey,
     );
+  }
+
+  async listByIds(ids: number[]): Promise<CredentialRecord[]> {
+    if (ids.length === 0) return [];
+    return this.context.drizzle
+      .select()
+      .from(sshCredentials)
+      .where(inArray(sshCredentials.id, ids));
   }
 
   async findByIdForUser(

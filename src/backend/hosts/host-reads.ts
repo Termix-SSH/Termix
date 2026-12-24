@@ -8,8 +8,12 @@ import {
   createCurrentHostResolutionRepository,
   createCurrentUserRepository,
 } from "../database/repositories/factory.js";
-import type { HostResolutionCredentialRecord } from "../database/repositories/host-resolution-repository.js";
-import { resolveHostCredentials } from "./resolve-host-credentials.js";
+import { loadSharedSshLogins } from "../rbac/shared-host-auth-resolver.js";
+import { findUsableCredentials } from "./usable-credential.js";
+import {
+  resolveHostCredentials,
+  type StoredHostLogins,
+} from "./resolve-host-credentials.js";
 import {
   sanitizeHostForRecipient,
   stripSensitiveFields,
@@ -88,14 +92,20 @@ export async function listHostsForUser(userId: string) {
 
   const data = [...decryptedOwnHosts, ...sharedHosts];
 
-  // Own hosts all resolve against the caller's own credentials, so they can
-  // be fetched and decrypted in one batch instead of once per host.
-  const ownCredentialIds = decryptedOwnHosts
+  // Read once for the whole list. When that fails, each host asks by itself.
+  const credentialIds = data
     .map((host) => host.credentialId)
     .filter((id): id is number => typeof id === "number");
-  const credentialsById = await createCurrentHostResolutionRepository()
-    .listCredentialsByIdsForUser(ownCredentialIds, userId)
-    .catch(() => new Map<number, HostResolutionCredentialRecord>());
+  const stored: StoredHostLogins | undefined = await (
+    sharedHosts.length > 0
+      ? loadSharedSshLogins(userId, credentialIds).then((shared) => ({
+          credentials: shared.credentials,
+          shared,
+        }))
+      : findUsableCredentials(credentialIds, userId).then((credentials) => ({
+          credentials,
+        }))
+  ).catch(() => undefined);
 
   const result = await Promise.all(
     data.map(async (row: Record<string, unknown>) => {
@@ -112,8 +122,7 @@ export async function listHostsForUser(userId: string) {
       };
 
       const resolved =
-        (await resolveHostCredentials(baseHost, userId, credentialsById)) ||
-        baseHost;
+        (await resolveHostCredentials(baseHost, userId, stored)) || baseHost;
       return resolved;
     }),
   );

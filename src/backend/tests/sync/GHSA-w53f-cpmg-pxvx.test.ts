@@ -12,16 +12,18 @@ vi.mock("../../database/repositories/factory.js", () => ({
     listSharedWithUser: async () => state.credentialGrants,
   }),
   createCurrentCredentialRepository: () => ({
-    findById: async (id: number) => ({
-      id,
-      syncId: `cred-${id}`,
-      name: "ops",
-      description: null,
-      tags: null,
-    }),
+    listByIds: async (ids: number[]) =>
+      ids.map((id) => ({
+        id,
+        syncId: `cred-${id}`,
+        name: "ops",
+        description: null,
+        tags: null,
+      })),
   }),
   createCurrentUserRepository: () => ({
     findById: async () => ({ username: "owner" }),
+    listByIds: async () => [{ id: "owner", username: "owner" }],
   }),
   createCurrentRbacAccessRepository: () => ({
     listVisibleHostAccessEntries: async () => [
@@ -33,13 +35,19 @@ vi.mock("../../database/repositories/factory.js", () => ({
   }),
 }));
 vi.mock("../../hosts/usable-credential.js", () => ({
-  findUsableCredential: async () => ({
-    authType: "password",
-    username: "root",
-    password: SECRET,
-    privateKey: SECRET,
-    keyPassword: SECRET,
-  }),
+  findUsableCredentials: async (ids: number[]) =>
+    new Map(
+      ids.map((id) => [
+        id,
+        {
+          authType: "password",
+          username: "root",
+          password: SECRET,
+          privateKey: SECRET,
+          keyPassword: SECRET,
+        },
+      ]),
+    ),
 }));
 vi.mock("../../hosts/host-resolver.js", () => ({
   resolveHostById: async () => ({

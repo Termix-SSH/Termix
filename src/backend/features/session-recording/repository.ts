@@ -3,6 +3,7 @@ import {
   asc,
   desc,
   eq,
+  inArray,
   gte,
   isNotNull,
   isNull,
@@ -106,18 +107,27 @@ export function createRepository(ctx: Pick<FeatureContext, "db">) {
     return rows.length > 0 ? hostId : null;
   };
 
-  /** A host's name now, or its address when it has none. */
-  const hostNameOf = async (hostId: number): Promise<string | null> => {
-    for (const column of [hosts.name, hosts.ip]) {
-      const rows = await db
-        .client()
-        .select({ value: column })
-        .from(hosts)
-        .where(eq(hosts.id, hostId));
-      if (rows.length === 0) return null;
-      if (rows[0].value) return rows[0].value;
+  /**
+   * Names the hosts of rows made before 27.1, which don't say what they were
+   * connected to: the host's name now, or its address when it has none.
+   */
+  const withTargets = async (rows: RecordingRow[]): Promise<RecordingRow[]> => {
+    const ids = new Set<number>();
+    for (const row of rows) {
+      if (!row.target && row.hostId) ids.add(row.hostId);
     }
-    return null;
+    if (ids.size === 0) return rows;
+    const named = await db
+      .client()
+      .select({ id: hosts.id, name: hosts.name, ip: hosts.ip })
+      .from(hosts)
+      .where(inArray(hosts.id, [...ids]));
+    const names = new Map(named.map((host) => [host.id, host.name || host.ip]));
+    return rows.map((row) =>
+      row.target || !row.hostId
+        ? row
+        : { ...row, target: names.get(row.hostId) || row.target },
+    );
   };
 
   const update = async (id: number, values: Partial<RecordingRow>) => {
@@ -153,7 +163,7 @@ export function createRepository(ctx: Pick<FeatureContext, "db">) {
   };
 
   return {
-    hostNameOf,
+    withTargets,
     update,
 
     /** Inserts a row and returns its id, read back by its unique file path. */

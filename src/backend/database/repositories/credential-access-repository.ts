@@ -32,7 +32,7 @@ interface UpsertCredentialAccessInput {
 }
 
 /** A credential shared with the caller, with the grant that admits them. */
-interface SharedCredentialGrant {
+export interface SharedCredentialGrant {
   accessId: number;
   credentialId: number;
   ownerId: string;

@@ -8,6 +8,7 @@ import {
   createCurrentRoleRepository,
   createCurrentSharedCredentialSecretsRepository,
 } from "../database/repositories/factory.js";
+import type { SharedCredentialSecretRecord } from "../database/repositories/shared-credential-secrets-repository.js";
 import type { HostResolutionCredentialRecord } from "../database/repositories/host-resolution-repository.js";
 
 /**
@@ -174,23 +175,50 @@ class SharedCredentialSecretsManager {
         credentialId,
         userId,
       );
-    if (!secret) return null;
     const userDEK = DataCrypto.getUserDataKey(userId);
-    if (!userDEK) return null;
-    const id = recordId(secret.credentialAccessId, secret.targetUserId);
-    const decrypt = (value: string | null, field: string) =>
-      value ? FieldCrypto.decryptField(value, userDEK, id, field) : undefined;
-    return {
-      username: decrypt(secret.encryptedUsername, "username"),
-      authType: secret.authType,
-      password: decrypt(secret.encryptedPassword, "password"),
-      privateKey: decrypt(secret.encryptedKey, "key"),
-      keyPassword: decrypt(secret.encryptedKeyPassword, "key_password"),
-      keyType: secret.keyType ?? undefined,
-      publicKey: secret.publicKey ?? undefined,
-      certPublicKey: secret.certPublicKey ?? undefined,
-    };
+    return secret && userDEK ? decryptCopy(secret, userDEK) : null;
   }
+
+  /** All of a recipient's decrypted copies. One that can't be read is left out. */
+  async listSecretsForUser(
+    userId: string,
+  ): Promise<Map<number, SharedCredentialData>> {
+    const copies = new Map<number, SharedCredentialData>();
+    const userDEK = DataCrypto.getUserDataKey(userId);
+    if (!userDEK) return copies;
+    const secrets =
+      await createCurrentSharedCredentialSecretsRepository().listForUser(
+        userId,
+      );
+    for (const secret of secrets) {
+      if (copies.has(secret.credentialId)) continue;
+      try {
+        copies.set(secret.credentialId, decryptCopy(secret, userDEK));
+      } catch {
+        // The caller asks for it by itself then, and logs why it can't.
+      }
+    }
+    return copies;
+  }
+}
+
+function decryptCopy(
+  secret: SharedCredentialSecretRecord,
+  userDEK: Buffer,
+): SharedCredentialData {
+  const id = recordId(secret.credentialAccessId, secret.targetUserId);
+  const decrypt = (value: string | null, field: string) =>
+    value ? FieldCrypto.decryptField(value, userDEK, id, field) : undefined;
+  return {
+    username: decrypt(secret.encryptedUsername, "username"),
+    authType: secret.authType,
+    password: decrypt(secret.encryptedPassword, "password"),
+    privateKey: decrypt(secret.encryptedKey, "key"),
+    keyPassword: decrypt(secret.encryptedKeyPassword, "key_password"),
+    keyType: secret.keyType ?? undefined,
+    publicKey: secret.publicKey ?? undefined,
+    certPublicKey: secret.certPublicKey ?? undefined,
+  };
 }
 
 /** Shapes a recipient's snapshot like the owner's decrypted credential row. */

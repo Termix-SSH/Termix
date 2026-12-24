@@ -2,7 +2,8 @@ import { and, eq, inArray } from "drizzle-orm";
 import { credentialAccess, sharedCredentialSecrets } from "../db/schema.js";
 import type { DatabaseContext } from "./database-context.js";
 
-type SharedCredentialSecretRecord = typeof sharedCredentialSecrets.$inferSelect;
+export type SharedCredentialSecretRecord =
+  typeof sharedCredentialSecrets.$inferSelect;
 type NewSharedCredentialSecretRecord =
   typeof sharedCredentialSecrets.$inferInsert;
 
@@ -53,6 +54,16 @@ export class SharedCredentialSecretsRepository {
       )
       .limit(1);
     return rows[0] ?? null;
+  }
+
+  async listForUser(
+    targetUserId: string,
+  ): Promise<SharedCredentialSecretRecord[]> {
+    return this.context.drizzle
+      .select()
+      .from(sharedCredentialSecrets)
+      .where(eq(sharedCredentialSecrets.targetUserId, targetUserId))
+      .orderBy(sharedCredentialSecrets.id);
   }
 
   async deleteForRoleMember(

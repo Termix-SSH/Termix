@@ -383,7 +383,7 @@ export function registerCoreSyncEntities(): void {
     { type: "sharedCredentials", table: null, order: 15 },
     {
       readOnly: true,
-      load: loadSharedCredentials,
+      load: loadSharedCredentialRows,
       write: (userId, wire) => writeSharedCopy("sshCredentials", userId, wire),
       erase: (userId, syncId) =>
         eraseSharedCopy("sshCredentials", userId, syncId),
@@ -759,53 +759,31 @@ async function loadSharedHosts(userId: string): Promise<SyncRow[]> {
 }
 
 async function jumpHostsToSyncIds(value: unknown): Promise<string | null> {
-  const list = Array.isArray(value) ? value : [];
-  if (list.length === 0) return null;
-  const { createCurrentHostRepository } =
+  if (!Array.isArray(value) || value.length === 0) return null;
+  const jumps = value.filter(
+    (item): item is { hostId: number } => typeof item?.hostId === "number",
+  );
+  const { createCurrentHostResolutionRepository } =
     await import("../database/repositories/factory.js");
-  const repository = createCurrentHostRepository();
-  const mapped = [];
-  for (const item of list) {
-    const hostId = (item as { hostId?: unknown })?.hostId;
-    if (typeof hostId !== "number") continue;
-    const target = await repository.findById(hostId);
-    if (target?.syncId) mapped.push({ ...item, hostId: target.syncId });
-  }
+  const syncIds = await createCurrentHostResolutionRepository().listHostSyncIds(
+    jumps.map((jump) => jump.hostId),
+  );
+  const mapped = jumps.flatMap((jump) => {
+    const syncId = syncIds.get(jump.hostId);
+    return syncId ? { ...jump, hostId: syncId } : [];
+  });
   return JSON.stringify(mapped);
 }
 
-async function loadSharedCredentials(userId: string): Promise<SyncRow[]> {
-  const {
-    createCurrentCredentialAccessRepository,
-    createCurrentCredentialRepository,
-    createCurrentRoleRepository,
-    createCurrentUserRepository,
-  } = await import("../database/repositories/factory.js");
-  const roleIds = await createCurrentRoleRepository().listUserRoleIds(userId);
-  const grants =
-    await createCurrentCredentialAccessRepository().listSharedWithUser(
-      userId,
-      roleIds,
-    );
-  if (grants.length === 0) return [];
-  const { findUsableCredential } =
-    await import("../hosts/usable-credential.js");
-  const credentials = createCurrentCredentialRepository();
-  const users = createCurrentUserRepository();
-  const rows: SyncRow[] = [];
-  for (const grant of grants) {
-    try {
-      const row = (await credentials.findById(
-        grant.credentialId,
-      )) as SyncRow | null;
-      const usable = (await findUsableCredential(
-        grant.credentialId,
-        userId,
-      )) as unknown as SyncRow | null;
-      if (!row || !usable || typeof row.syncId !== "string") continue;
+async function loadSharedCredentialRows(userId: string): Promise<SyncRow[]> {
+  const { loadSharedCredentials } =
+    await import("../credentials/shared-credentials.js");
+  return (await loadSharedCredentials(userId)).flatMap(
+    ({ grant, row, usable, ownerUsername }) => {
+      if (!usable || typeof row.syncId !== "string") return [];
       // A use grant connects through the server and never ships the secret.
       const withheld = grant.permissionLevel !== "manage";
-      rows.push({
+      return {
         syncId: row.syncId,
         name: row.name,
         description: row.description ?? null,
@@ -820,20 +798,13 @@ async function loadSharedCredentials(userId: string): Promise<SyncRow[]> {
         certPublicKey: usable.certPublicKey ?? null,
         shared: {
           credentialId: grant.credentialId,
-          owner: (await users.findById(grant.ownerId))?.username ?? "",
+          owner: ownerUsername ?? "",
           permissionLevel: grant.permissionLevel,
           ...(withheld ? { secretWithheld: true } : {}),
         },
-      });
-    } catch (error) {
-      syncLogger.warn("Could not include a shared credential in sync", {
-        operation: "sync_shared_credential",
-        credentialId: grant.credentialId,
-        error: error instanceof Error ? error.message : String(error),
-      });
-    }
-  }
-  return rows;
+      };
+    },
+  );
 }
 
 async function hasChosenOrigin(
