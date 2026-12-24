@@ -650,11 +650,14 @@ export const GuacamoleDisplay = forwardRef<
     softKeys.releaseAll();
     clientRef.current = client;
     wasConnectedRef.current = false;
+    // onLost starts the next connection, so this one's errors come too late.
+    let lost = false;
     tunnelWatchRef.current?.stop();
     tunnelWatchRef.current = watchTunnel(tunnel, () => {
       if (!isMountedRef.current || clientRef.current !== client) return;
       if (!wasConnectedRef.current) return;
       setIsReady(false);
+      lost = true;
       onLostRef.current?.();
     });
 
@@ -811,7 +814,7 @@ export const GuacamoleDisplay = forwardRef<
           setHasError(true);
           hasKeyboardFocusRef.current = false;
           refreshKeyboardHandlers();
-          onError?.(t("remoteDesktop.connectionError"));
+          if (!lost) onError?.(t("remoteDesktop.connectionError"));
           onDisconnect?.();
           break;
       }
@@ -824,7 +827,7 @@ export const GuacamoleDisplay = forwardRef<
       setIsReady(false);
       setHasError(true);
       isConnectingRef.current = false;
-      onError?.(anyErrorMessage);
+      if (!lost) onError?.(anyErrorMessage);
     };
 
     if (protocol === "rdp") {

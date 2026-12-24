@@ -474,6 +474,7 @@
 
 ### Fixed
 
+- A remote desktop that reconnects on its own no longer keeps a "Could not connect" card over the picture
 - Plugins start on a desktop where a folder above the data folder, like the home folder, has its own node_modules
 - Live host metrics no longer keep opening a new session every few seconds on hosts that cannot stream them, like Windows
 - The app page sends Strict-Transport-Security behind an HTTPS proxy, as the rest of the server does
