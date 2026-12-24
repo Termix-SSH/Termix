@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { runVisibleInterval } from "@/lib/visible-interval";
 import type {
   LiveSample,
   ServerMetrics,
@@ -53,8 +54,8 @@ function start(
     stop: () => {},
   };
   let cancelled = false;
-  let timer: ReturnType<typeof setInterval> | undefined;
-  let beat: ReturnType<typeof setInterval> | undefined;
+  let stopRefresh: (() => void) | undefined;
+  let stopBeat: (() => void) | undefined;
   let liveTimer: ReturnType<typeof setTimeout> | undefined;
   let viewer: string | undefined;
   let changeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -144,8 +145,9 @@ function start(
         await new Promise((resolve) => setTimeout(resolve, 1500));
       }
       if (cancelled) return;
-      timer = setInterval(() => void refresh(), intervalMs);
-      beat = setInterval(() => {
+      stopRefresh = runVisibleInterval(() => void refresh(), intervalMs);
+      // Without it the server stops asking the host, so a hidden page is free.
+      stopBeat = runVisibleInterval(() => {
         sendBeat().catch(() => {});
       }, 30000);
       void tickLive();
@@ -155,8 +157,8 @@ function start(
   })();
   feed.stop = () => {
     cancelled = true;
-    if (timer) clearInterval(timer);
-    if (beat) clearInterval(beat);
+    stopRefresh?.();
+    stopBeat?.();
     if (liveTimer) clearTimeout(liveTimer);
     clearTimeout(changeTimer);
     api.stopMetrics(hostId, viewer).catch(() => {});

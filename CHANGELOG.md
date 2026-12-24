@@ -468,6 +468,7 @@
 - The file list of a remote desktop, the Docker logs and the alert list no longer show an older answer that came in late
 - Session length and password length stay empty when they could not be loaded, instead of showing a default as if it was saved
 - Cancel on the Windows login prompt of a remote desktop ends the session, instead of saying it is connecting forever
+- Host metrics on a page no longer keep reading the host while the browser tab is hidden
 - A Docker tab in the background no longer keeps asking the host for lists and stats, and an open stack whose host went away no longer shows an error every few seconds
 - Host stats go on by themselves after the computer slept with their tab open, instead of showing the last numbers
 - Closing a host stats tab while it still connects no longer leaves it asking the server for numbers

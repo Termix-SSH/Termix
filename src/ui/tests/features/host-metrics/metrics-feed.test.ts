@@ -89,4 +89,26 @@ describe("useMetricsFeed", () => {
     view.unmount();
     expect(api.stopMetrics).toHaveBeenCalledWith(3, "v2");
   });
+
+  it("asks nothing while the page is hidden, and at once when it is back", async () => {
+    const api = fakeApi();
+    renderHook(() => useCards(api as unknown as HostMetricsApi, 5, ["cpu"]));
+    await settle();
+    const page = vi.spyOn(document, "visibilityState", "get");
+    const show = (state: "hidden" | "visible") => {
+      page.mockReturnValue(state);
+      document.dispatchEvent(new Event("visibilitychange"));
+    };
+    show("hidden");
+    api.getMetrics.mockClear();
+    api.heartbeat.mockClear();
+    await settle(120_000);
+    expect(api.getMetrics).not.toHaveBeenCalled();
+    expect(api.heartbeat).not.toHaveBeenCalled();
+    show("visible");
+    await settle();
+    expect(api.getMetrics).toHaveBeenCalledTimes(1);
+    expect(api.heartbeat).toHaveBeenCalledTimes(1);
+    page.mockRestore();
+  });
 });
