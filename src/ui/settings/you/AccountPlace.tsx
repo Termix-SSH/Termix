@@ -289,9 +289,15 @@ function SignInMethods() {
             ENROLLMENT_SETTING[entry.pluginId ?? entry.id] ??
             `account:${entry.pluginId ?? entry.id}`;
           return (
-            <SettingRow key={id} id={id} label={t(entry.titleKey)} wide>
-              <Enrollment />
-            </SettingRow>
+            // A method with nothing to set up draws nothing, so no title either.
+            <div
+              key={id}
+              className="has-[[data-setting]>div>:only-child]:hidden"
+            >
+              <SettingRow id={id} label={t(entry.titleKey)} wide>
+                <Enrollment />
+              </SettingRow>
+            </div>
           );
         })}
     </>
