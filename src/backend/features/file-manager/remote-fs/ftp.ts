@@ -63,6 +63,22 @@ export function toItem(info: FileInfo, dir: string): RemoteItem {
 }
 
 /**
+ * basic-ftp fails a whole folder over one MLSD date that is not digits. The
+ * facts end at the first space, so names are left alone.
+ */
+export function withoutBadDates(listing: string): string {
+  return listing.replace(/^[^ \r\n]+/gm, (facts) =>
+    facts
+      .split(";")
+      .filter(
+        (fact) =>
+          !/^modify=/i.test(fact) || /^modify=\d{14}(\.\d+)?$/i.test(fact),
+      )
+      .join(";"),
+  );
+}
+
+/**
  * basic-ftp starts sending while the TLS handshake still runs, and an empty
  * file would then close the connection in the middle of it.
  */
@@ -148,10 +164,12 @@ async function connectFtp(
   settings: FtpSettings,
 ): Promise<FtpClient> {
   const { Client } = await import("basic-ftp");
+  const { parseList } = await import("basic-ftp/dist/parseList.js");
   const client = new Client(30_000, {
     allowSeparateTransferHost: false,
     maxListingBytes: LIMITS.listingBytes,
   });
+  client.parseList = (listing) => parseList(withoutBadDates(listing));
   try {
     await client.access({
       host: login.host,
