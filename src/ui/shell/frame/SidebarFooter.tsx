@@ -110,6 +110,7 @@ export function Footer({ compact = false }: { compact?: boolean }) {
           {named ? (
             <Button
               variant="ghost"
+              aria-label={t("frame.accountMenu", { name: username })}
               className={`min-w-0 flex-1 justify-start ${kit.openHover}`}
             >
               <PersonIcon />

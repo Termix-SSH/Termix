@@ -237,6 +237,9 @@
   },
   "common": {
     "actions": "Actions",
+    "noData": "No data",
+    "chartOf": "Chart of {{names}}",
+    "chartTrend": "now {{now}}, lowest {{low}}, highest {{high}}",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "scrollTabsLeft": "Scroll tabs left",

@@ -1,6 +1,8 @@
 import { useRef, useState, useEffect, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { parseServerTime } from "@/lib/server-time";
+import { trendText } from "./chart-text";
 import { formatTimestamp, pickXTicks } from "./x-ticks";
 import {
   buildLinePath,
@@ -60,6 +62,7 @@ export function LineChart({
   className,
   endLabels = false,
 }: LineChartProps) {
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [tooltip, setTooltip] = useState<{ x: number; index: number } | null>(
@@ -143,12 +146,64 @@ export function LineChart({
     [timestamps.length, chartW, yLabelW, positions],
   );
 
+  const valueAt = (s: LineChartSeries, index: number) => {
+    const v = s.data[index];
+    return v != null ? yFormatter(v) : "--";
+  };
+  // The chart in words: the point the keys are on, else each line's trend.
+  const words = (
+    tooltip && timestamps[tooltip.index]
+      ? [
+          formatTime(timestamps[tooltip.index], rangeMs),
+          ...series.map((s) => `${s.label} ${valueAt(s, tooltip.index)}`),
+        ]
+      : series.map((s) => `${s.label}: ${trendText(t, s.data, yFormatter)}`)
+  ).join(", ");
+  const lastIndex = Math.max(0, timestamps.length - 1);
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape" && tooltip) {
+      e.stopPropagation();
+      setTooltip(null);
+      return;
+    }
+    if (timestamps.length < 2 || chartW <= 0) return;
+    const at = tooltip?.index ?? timestamps.length;
+    const page = Math.max(1, Math.round(timestamps.length / 10));
+    const next = {
+      ArrowLeft: at - 1,
+      ArrowRight: at + 1,
+      PageDown: at - page,
+      PageUp: at + page,
+      Home: 0,
+      End: lastIndex,
+    }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const index = Math.min(lastIndex, Math.max(0, next));
+    setTooltip({ x: xAt(index), index });
+  };
+
   return (
     <div
       ref={containerRef}
+      // Arrow keys walk the points and each one is read out.
+      role="slider"
+      tabIndex={0}
+      aria-label={t("common.chartOf", {
+        names: series.map((s) => s.label).join(", "),
+      })}
+      aria-valuemin={0}
+      aria-valuemax={lastIndex}
+      aria-valuenow={Math.min(tooltip?.index ?? lastIndex, lastIndex)}
+      aria-valuetext={words}
+      aria-readonly
+      onKeyDown={handleKeyDown}
+      onBlur={() => setTooltip(null)}
       // Time runs left to right in every language.
       dir="ltr"
-      className={cn("relative select-none w-full", className)}
+      className={cn("relative w-full select-none rounded-control", className)}
     >
       {width > 0 && (
         <svg
@@ -306,7 +361,6 @@ export function LineChart({
             {formatTime(timestamps[tooltip.index], rangeMs)}
           </div>
           {series.map((s) => {
-            const v = s.data[tooltip.index];
             return (
               <div key={s.key} className="flex items-center gap-1">
                 <span
@@ -314,9 +368,7 @@ export function LineChart({
                   style={{ background: s.color }}
                 />
                 <span className="text-fg-dim">{s.label}</span>
-                <span className="font-strong">
-                  {v != null ? yFormatter(v) : "--"}
-                </span>
+                <span className="font-strong">{valueAt(s, tooltip.index)}</span>
               </div>
             );
           })}

@@ -115,7 +115,7 @@ export function PluginDetail({
           muted={plugin.installed && !running}
         />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h1 className="text-large font-strong">{plugin.name}</h1>
+          <h2 className="text-large font-strong">{plugin.name}</h2>
           <span className="text-small text-fg-dim">{plugin.description}</span>
           <Facts className="text-small text-fg-dim">
             {plugin.unverified && <UnverifiedBadge />}

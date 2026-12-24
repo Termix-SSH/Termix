@@ -545,7 +545,12 @@ export function HealthCheckCard({
                   </span>
                 </div>
                 {chart.length > 1 && (
-                  <Sparkline data={chart} height={28} showLastDot={false} />
+                  <Sparkline
+                    data={chart}
+                    height={28}
+                    showLastDot={false}
+                    format={(ms) => `${Math.round(ms)}ms`}
+                  />
                 )}
               </div>
             );

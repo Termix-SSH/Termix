@@ -67,10 +67,13 @@ import { Footer } from "@/shell/frame/SidebarFooter";
 import { whatsNewUrl } from "@/shell/frame/whats-new-url";
 
 function openAccount() {
-  fireEvent.pointerDown(screen.getByRole("button", { name: "ada" }), {
-    button: 0,
-    ctrlKey: false,
-  });
+  fireEvent.pointerDown(
+    screen.getByRole("button", { name: "frame.accountMenu" }),
+    {
+      button: 0,
+      ctrlKey: false,
+    },
+  );
 }
 
 beforeEach(() => {

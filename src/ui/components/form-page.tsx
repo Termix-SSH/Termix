@@ -36,9 +36,9 @@ export function FormActionRow({
       end={end}
     >
       {title && (
-        <h1 className="min-w-0 truncate px-1 text-normal font-strong text-fg max-sm:flex-1 max-sm:basis-0">
+        <h2 className="min-w-0 truncate px-1 text-normal font-strong text-fg max-sm:flex-1 max-sm:basis-0">
           {title}
-        </h1>
+        </h2>
       )}
       {actions}
       {status && (

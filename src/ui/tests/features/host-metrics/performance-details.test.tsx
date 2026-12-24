@@ -193,7 +193,7 @@ describe("performance presentation", () => {
     );
     expect(screen.queryByText("Fixture CPU")).toBeNull();
     expect(screen.queryByText("Processes")).toBeNull();
-    expect(screen.queryByRole("img")).toBeNull();
+    expect(screen.queryByRole("group")).toBeNull();
   });
   it("memory composition works on slow Windows metrics, does not stack overlapping cached bytes, and is configurable", () => {
     const { rerender } = render(view(<MemoryPerformance metrics={metrics} />));
@@ -211,7 +211,7 @@ describe("performance presentation", () => {
         showHardware: false,
       }),
     );
-    expect(screen.queryByRole("img")).toBeNull();
+    expect(screen.queryByRole("group")).toBeNull();
     expect(screen.queryByText("DDR4")).toBeNull();
     expect(screen.queryByText("Commit limit")).toBeNull();
   });
@@ -276,7 +276,7 @@ describe("performance presentation", () => {
     expect(screen.getByText("1,000 Mbps")).toBeInTheDocument();
     expect(screen.getByTestId("history")).toHaveAttribute("data-height", "108");
     expect(
-      screen.getByRole("img", { name: "eth0: Receive / eth0: Send" }),
+      screen.getByRole("group", { name: "eth0: Receive / eth0: Send" }),
     ).toBeInTheDocument();
     rerender(
       view(<NetworkPerformance metrics={metrics} hostId={1} />, {

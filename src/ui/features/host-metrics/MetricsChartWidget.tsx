@@ -1,4 +1,5 @@
 import { GraphIcon } from "@/components/icons";
+import { trendText } from "@/components/charts/chart-text";
 import { WidgetTitle } from "@/lib/widget-title";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import { LoadingState } from "@/components/loading-state";
@@ -78,9 +79,18 @@ interface SparklineProps {
   color: string;
   /** The lowest top of the scale, so noise does not fill the chart. */
   floor: number;
+  /** The chart in words. */
+  label: string;
 }
 
-function Sparkline({ values, width, height, color, floor }: SparklineProps) {
+function Sparkline({
+  values,
+  width,
+  height,
+  color,
+  floor,
+  label,
+}: SparklineProps) {
   if (values.length < 2) return null;
   const max = Math.max(...values, floor);
   const min = 0;
@@ -98,6 +108,8 @@ function Sparkline({ values, width, height, color, floor }: SparklineProps) {
       height={height}
       viewBox={`0 0 ${width} ${height}`}
       preserveAspectRatio="none"
+      role="img"
+      aria-label={label}
       className="overflow-visible"
     >
       <defs>
@@ -168,6 +180,8 @@ export function MetricsChartWidget({
   const current = values.length > 0 ? values[values.length - 1] : null;
   const unit = getMetricUnit(metric);
   const label = getMetricLabel(metric, t);
+  const written = (value: number) =>
+    `${metric.startsWith("net_") ? value.toFixed(2) : Math.round(value)}${unit}`;
 
   if (!hostId) {
     return (
@@ -196,10 +210,7 @@ export function MetricsChartWidget({
               className="text-normal font-strong tabular-nums shrink-0"
               style={{ color: accent }}
             >
-              {metric === "net_rx" || metric === "net_tx"
-                ? current.toFixed(2)
-                : Math.round(current)}
-              {unit}
+              {written(current)}
             </span>
           )}
         </div>
@@ -220,6 +231,7 @@ export function MetricsChartWidget({
                 height={dims.h}
                 color={accent}
                 floor={metric.startsWith("net_") ? 0.01 : 1}
+                label={trendText(t, values, written)}
               />
             )
           )}

@@ -116,7 +116,7 @@ function HistoryGraph({
   if (!hasData) return null;
   if (compact)
     return (
-      <div role="img" aria-label={labels.join(" / ")} className="min-w-0">
+      <div role="group" aria-label={labels.join(" / ")} className="min-w-0">
         <Sparkline
           data={smooth[0] as Array<number | null>}
           domain={[0, 100]}
@@ -134,7 +134,7 @@ function HistoryGraph({
     ? 100
     : Math.max(1024, ...series.flatMap((s) => s.data.map((v) => v ?? 0)));
   return (
-    <div role="img" aria-label={labels.join(" / ")} className="min-w-0">
+    <div role="group" aria-label={labels.join(" / ")} className="min-w-0">
       <LineChart
         series={series}
         timestamps={points.map((p) => p.ts)}

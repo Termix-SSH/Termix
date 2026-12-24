@@ -1,3 +1,4 @@
+import { setAppTitle } from "@/lib/page-title";
 import {
   useCallback,
   useEffect,
@@ -51,7 +52,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
       .then((settings) => {
         if (cancelled) return;
         setBranding(settings);
-        document.title = settings.appName;
+        setAppTitle(settings.appName);
       })
       .catch(() => {})
       .finally(() => {
@@ -64,7 +65,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
 
   const applyBranding = useCallback((settings: BrandingSettings) => {
     setBranding(settings);
-    document.title = settings.appName;
+    setAppTitle(settings.appName);
   }, []);
 
   const { accent } = useTheme();

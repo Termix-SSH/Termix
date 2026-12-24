@@ -1,7 +1,9 @@
 import { StatusTabContext } from "@/shell/frame/tool-status-outlet";
-import { useLayoutEffect, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { SurfaceScope } from "@/components/surface/surface-scope";
+import { setPageTitle } from "@/lib/page-title";
+import { tabLabel } from "@/shell/split/PaneHeader";
 import { getTabType } from "@/shell/tab-registry";
 import { renderTabContent } from "@/shell/tabUtils";
 import type { Tab } from "@/types/ui-types";
@@ -32,6 +34,13 @@ export function TabPortals() {
     store.place(tabs, activeId, paneIdByTabId, ownBackground);
   });
 
+  const active = tabs.find((tab) => tab.id === activeId);
+  const title = active ? tabLabel(active) : "";
+  useEffect(() => {
+    setPageTitle(title);
+    return () => setPageTitle("");
+  }, [title]);
+
   return (
     <>
       {store.portalOrder(tabs).map((tab) => {
@@ -50,6 +59,8 @@ export function TabPortals() {
             }
           >
             <StatusTabContext.Provider value={tab.id}>
+              {/* Every page has a heading to jump to, even a terminal. */}
+              <h1 className="sr-only">{tabLabel(tab)}</h1>
               {renderTabContent(tab, {
                 shell: shell.callbacks,
                 panelTargetTab: targetTerminal,
