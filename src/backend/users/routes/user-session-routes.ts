@@ -263,9 +263,7 @@ export function registerUserSessionRoutes(
    */
   router.delete("/sessions/:sessionId", authenticateJWT, async (req, res) => {
     const userId = (req as AuthenticatedRequest).userId;
-    const sessionId = Array.isArray(req.params.sessionId)
-      ? req.params.sessionId[0]
-      : req.params.sessionId;
+    const sessionId = String(req.params.sessionId);
 
     if (!sessionId) {
       return res.status(400).json({ error: "Session ID is required" });

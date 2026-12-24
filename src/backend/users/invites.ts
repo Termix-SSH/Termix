@@ -19,6 +19,7 @@ import { checkNewPassword } from "./password-rules.js";
 import { actorHas, USERS_MANAGE } from "../auth/user-admin-access.js";
 import { AuthManager } from "../auth/auth-manager.js";
 import { PermissionManager } from "../rbac/permission-manager.js";
+import { snapshotForNewRoleMember } from "../rbac/role-grants.js";
 import { createHold, getHoldSettings } from "../auth/admin-holds.js";
 import { promoteToAdmin } from "./admin-role.js";
 
@@ -74,27 +75,7 @@ async function applyInviteRoles(
       roleId,
       grantedBy: grantedBy ?? userId,
     });
-    try {
-      const { SharedHostSecretsManager } =
-        await import("../rbac/shared-host-secrets-manager.js");
-      await SharedHostSecretsManager.getInstance().snapshotForRoleMember(
-        roleId,
-        userId,
-      );
-      const { SharedCredentialSecretsManager } =
-        await import("../rbac/shared-credential-secrets-manager.js");
-      await SharedCredentialSecretsManager.getInstance().snapshotForRoleMember(
-        roleId,
-        userId,
-      );
-    } catch (error) {
-      authLogger.warn("Failed to share role secrets with an invited user", {
-        operation: "invite_role_snapshot",
-        userId,
-        roleId,
-        error,
-      });
-    }
+    await snapshotForNewRoleMember(roleId, userId);
   }
   PermissionManager.getInstance().invalidateUserPermissionCache(userId);
 }

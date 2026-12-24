@@ -152,9 +152,7 @@ export function registerHostReadRoutes(
     hostGuards.view,
     requireDataAccess,
     async (req: Request, res: Response) => {
-      const hostId = Array.isArray(req.params.id)
-        ? req.params.id[0]
-        : req.params.id;
+      const hostId = String(req.params.id);
       const userId = (req as AuthenticatedRequest).userId;
 
       if (!isNonEmptyString(userId) || !hostId) {

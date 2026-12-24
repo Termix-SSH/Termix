@@ -1,3 +1,4 @@
+import { getErrorMessage } from "../utils/error-message.js";
 import { DataCrypto } from "../crypto/data-crypto.js";
 import { FieldCrypto } from "../crypto/field-crypto.js";
 import { sharedCredentialSecretRecordId } from "../crypto/sealed-record-ids.js";
@@ -45,16 +46,34 @@ class SharedCredentialSecretsManager {
     ownerId: string,
   ): Promise<void> {
     if (targetUserId === ownerId) return;
-    const targetDEK = DataCrypto.validateUserAccess(targetUserId);
-    DataCrypto.validateUserAccess(ownerId);
+    DataCrypto.validateUserAccess(targetUserId);
+    await this.write(
+      accessId,
+      targetUserId,
+      await this.read(credentialId, ownerId),
+    );
+  }
 
+  private async read(
+    credentialId: number,
+    ownerId: string,
+  ): Promise<HostResolutionCredentialRecord> {
+    DataCrypto.validateUserAccess(ownerId);
     const credential =
       await createCurrentHostResolutionRepository().findCredentialByIdForUser(
         credentialId,
         ownerId,
       );
     if (!credential) throw new Error(`Credential ${credentialId} not found`);
+    return credential;
+  }
 
+  private async write(
+    accessId: number,
+    targetUserId: string,
+    credential: HostResolutionCredentialRecord,
+  ): Promise<void> {
+    const targetDEK = DataCrypto.validateUserAccess(targetUserId);
     const id = recordId(accessId, targetUserId);
     const encrypt = (value: string | null | undefined, field: string) =>
       value ? FieldCrypto.encryptField(value, targetDEK, id, field) : null;
@@ -62,7 +81,7 @@ class SharedCredentialSecretsManager {
     await createCurrentSharedCredentialSecretsRepository().upsert({
       credentialAccessId: accessId,
       targetUserId,
-      credentialId,
+      credentialId: credential.id,
       encryptedUsername: encrypt(credential.username, "username"),
       authType: credential.authType,
       encryptedPassword: encrypt(credential.password, "password"),
@@ -74,6 +93,38 @@ class SharedCredentialSecretsManager {
     });
   }
 
+  /** Reads the credential once and writes a copy for every recipient. */
+  private async snapshotForAll(
+    credentialId: number,
+    ownerId: string,
+    recipients: Array<{ accessId: number; userId: string }>,
+  ): Promise<void> {
+    const others = recipients.filter(({ userId }) => userId !== ownerId);
+    if (others.length === 0) return;
+
+    const skipped = (error: unknown, details: Record<string, unknown>) =>
+      databaseLogger.warn("Could not copy a shared credential", {
+        operation: "shared_credential_snapshot_all",
+        credentialId,
+        ...details,
+        error: getErrorMessage(error),
+      });
+    let credential: HostResolutionCredentialRecord;
+    try {
+      credential = await this.read(credentialId, ownerId);
+    } catch (error) {
+      skipped(error, { recipients: others.length });
+      return;
+    }
+    for (const { accessId, userId } of others) {
+      try {
+        await this.write(accessId, userId, credential);
+      } catch (error) {
+        skipped(error, { accessId, targetUserId: userId });
+      }
+    }
+  }
+
   async snapshotForRole(
     accessId: number,
     credentialId: number,
@@ -81,30 +132,24 @@ class SharedCredentialSecretsManager {
     ownerId: string,
   ): Promise<void> {
     const members = await createCurrentRoleRepository().listRoleUserIds(roleId);
-    for (const memberId of members) {
-      try {
-        await this.snapshotForUser(accessId, credentialId, memberId, ownerId);
-      } catch (error) {
-        databaseLogger.warn(
-          "Failed to snapshot shared credential for role member",
-          {
-            operation: "shared_credential_snapshot_role_member",
-            accessId,
-            memberId,
-            error,
-          },
-        );
-      }
-    }
+    await this.snapshotForAll(
+      credentialId,
+      ownerId,
+      members.map((userId) => ({ accessId, userId })),
+    );
   }
 
-  /** A user just joined a role: give them every credential the role holds. */
+  /**
+   * A user just joined a role: give them every credential the role holds.
+   * False when a copy could not be made, so the next sign in tries again.
+   */
   async snapshotForRoleMember(
     roleId: number,
     targetUserId: string,
-  ): Promise<void> {
+  ): Promise<boolean> {
     const grants =
       await createCurrentCredentialAccessRepository().listRoleGrants(roleId);
+    let complete = true;
     for (const grant of grants) {
       try {
         await this.snapshotForUser(
@@ -114,6 +159,7 @@ class SharedCredentialSecretsManager {
           grant.ownerId,
         );
       } catch (error) {
+        complete = false;
         databaseLogger.warn(
           "Failed to snapshot shared credential for new role member",
           {
@@ -125,44 +171,27 @@ class SharedCredentialSecretsManager {
         );
       }
     }
-  }
-
-  /** Login backstop: every role the user holds. */
-  async snapshotForUserRoles(userId: string): Promise<void> {
-    const roleIds = await createCurrentRoleRepository().listUserRoleIds(userId);
-    for (const roleId of roleIds) {
-      await this.snapshotForRoleMember(roleId, userId);
-    }
+    return complete;
   }
 
   /** The owner changed the credential: rebuild every recipient's copy. */
   async resyncCredential(credentialId: number, ownerId: string): Promise<void> {
-    const accessRepository = createCurrentCredentialAccessRepository();
-    const roleRepository = createCurrentRoleRepository();
-    for (const grant of await accessRepository.listActiveGrants(credentialId)) {
-      const targets = grant.userId
-        ? [grant.userId]
-        : grant.roleId
-          ? await roleRepository.listRoleUserIds(grant.roleId)
+    const recipients: Array<{ accessId: number; userId: string }> = [];
+    const grants =
+      await createCurrentCredentialAccessRepository().listActiveGrants(
+        credentialId,
+      );
+    for (const { id: accessId, userId, roleId } of grants) {
+      const userIds = userId
+        ? [userId]
+        : roleId
+          ? await createCurrentRoleRepository().listRoleUserIds(roleId)
           : [];
-      for (const targetUserId of targets) {
-        try {
-          await this.snapshotForUser(
-            grant.id,
-            credentialId,
-            targetUserId,
-            ownerId,
-          );
-        } catch (error) {
-          databaseLogger.warn("Failed to resync shared credential", {
-            operation: "shared_credential_resync",
-            credentialId,
-            targetUserId,
-            error,
-          });
-        }
+      for (const target of userIds) {
+        recipients.push({ accessId, userId: target });
       }
     }
+    await this.snapshotForAll(credentialId, ownerId, recipients);
   }
 
   /** The recipient's decrypted copy, if any. */

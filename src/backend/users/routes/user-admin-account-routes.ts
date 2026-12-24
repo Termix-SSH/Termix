@@ -447,9 +447,7 @@ export function registerUserAdminAccountRoutes(
    */
   router.get("/admin/export/:userId", authenticateJWT, async (req, res) => {
     const adminId = (req as AuthenticatedRequest).userId;
-    const targetUserId = Array.isArray(req.params.userId)
-      ? req.params.userId[0]
-      : req.params.userId;
+    const targetUserId = String(req.params.userId);
 
     try {
       const userRepository = createCurrentUserRepository();

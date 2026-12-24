@@ -299,9 +299,7 @@ export function registerCredentialCreateRoutes(router: Router) {
     requireDataAccess,
     async (req: Request, res: Response) => {
       const userId = (req as AuthenticatedRequest).userId;
-      const id = Array.isArray(req.params.id)
-        ? req.params.id[0]
-        : req.params.id;
+      const id = String(req.params.id);
       const { name, username, password, key, keyPassword, certPublicKey } =
         req.body ?? {};
 

@@ -102,6 +102,8 @@ class PermissionManager {
     { permissions: string[]; timestamp: number }
   >;
   private readonly CACHE_TTL = 5 * 60 * 1000;
+  /** Changes with every invalidation, so an older read is not kept. */
+  private cacheEpoch = 0;
 
   private constructor() {
     this.permissionCache = new Map();
@@ -139,6 +141,7 @@ class PermissionManager {
   }
 
   invalidateUserPermissionCache(userId: string): void {
+    this.cacheEpoch++;
     this.permissionCache.delete(userId);
   }
 
@@ -147,6 +150,7 @@ class PermissionManager {
     if (cached && Date.now() - cached.timestamp < this.CACHE_TTL) {
       return cached.permissions;
     }
+    const epoch = this.cacheEpoch;
 
     try {
       const [user, userRoleRecords] = await Promise.all([
@@ -156,10 +160,12 @@ class PermissionManager {
 
       const permissionsArray = rolePermissions(user, userRoleRecords);
 
-      this.permissionCache.set(userId, {
-        permissions: permissionsArray,
-        timestamp: Date.now(),
-      });
+      if (epoch === this.cacheEpoch) {
+        this.permissionCache.set(userId, {
+          permissions: permissionsArray,
+          timestamp: Date.now(),
+        });
+      }
 
       return permissionsArray;
     } catch (error) {

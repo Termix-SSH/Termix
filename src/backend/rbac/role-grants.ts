@@ -5,9 +5,15 @@ import {
   getRequestMeta,
   logAudit,
 } from "../audit/audit-logger.js";
+import {
+  createCurrentRoleRepository,
+  createCurrentSharedCredentialSecretsRepository,
+  createCurrentSharedHostSecretsRepository,
+} from "../database/repositories/factory.js";
 import { databaseLogger } from "../logging/logger.js";
 import { getErrorMessage } from "../utils/error-message.js";
 import { PermissionManager } from "./permission-manager.js";
+import { pruneGrantsBy } from "./share-access.js";
 
 const permissionManager = PermissionManager.getInstance();
 
@@ -92,16 +98,13 @@ export async function snapshotForNewRoleMember(
   }
 }
 
-/** Removes the copies a user only had through this role. */
-export async function dropRoleMemberSecrets(
+/** Takes a role away, with the copies and the passed on shares it gave. */
+export async function takeRoleFromUser(
   roleId: number,
   targetUserId: string,
 ): Promise<void> {
+  await createCurrentRoleRepository().removeRoleFromUser(targetUserId, roleId);
   try {
-    const {
-      createCurrentSharedHostSecretsRepository,
-      createCurrentSharedCredentialSecretsRepository,
-    } = await import("../database/repositories/factory.js");
     await createCurrentSharedHostSecretsRepository().deleteForRoleMember(
       roleId,
       targetUserId,
@@ -121,4 +124,5 @@ export async function dropRoleMemberSecrets(
       },
     );
   }
+  await pruneGrantsBy([targetUserId]);
 }

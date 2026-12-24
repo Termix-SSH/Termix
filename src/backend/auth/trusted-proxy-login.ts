@@ -2,6 +2,7 @@ import type { Request } from "express";
 import { authLogger } from "../logging/logger.js";
 import { logAudit, getRequestMeta } from "../audit/audit-logger.js";
 import { PermissionManager } from "../rbac/permission-manager.js";
+import { takeRoleFromUser } from "../rbac/role-grants.js";
 import {
   createCurrentRoleRepository,
   createCurrentUserAuthRepository,
@@ -86,7 +87,7 @@ export async function loginProxyUser(
       managedRoles.has(role.roleName) &&
       !mappedRoles.includes(role.roleName)
     ) {
-      await roleRepository.removeRoleFromUser(userRecord.id, role.roleId);
+      await takeRoleFromUser(role.roleId, userRecord.id);
     }
   }
   PermissionManager.getInstance().invalidateUserPermissionCache(userRecord.id);

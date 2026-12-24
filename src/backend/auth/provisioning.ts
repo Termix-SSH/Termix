@@ -19,6 +19,7 @@ import { authLogger } from "../logging/logger.js";
 import { logAudit } from "../audit/audit-logger.js";
 import { AuthManager } from "./auth-manager.js";
 import { PermissionManager } from "../rbac/permission-manager.js";
+import { takeRoleFromUser } from "../rbac/role-grants.js";
 import { afterAdminStatusChange } from "./admin-status.js";
 import {
   createCurrentRoleRepository,
@@ -159,7 +160,7 @@ export async function applyRoleSync(
     }
   }
   for (const role of toRemove) {
-    await roleRepository.removeRoleFromUser(userId, role.roleId);
+    await takeRoleFromUser(role.roleId, userId);
   }
 
   if (toAdd.length > 0 || toRemove.length > 0) {

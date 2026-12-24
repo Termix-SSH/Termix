@@ -14,6 +14,7 @@ import { parseUserAgent } from "./user-agent-parser.js";
 import { recordLogin } from "./login-history.js";
 import { emitInternalEvent } from "../hosts/internal-events.js";
 import {
+  createCurrentRoleRepository,
   createCurrentSettingsRepository,
   createCurrentUserAuthRepository,
   createCurrentUserRepository,
@@ -46,19 +47,39 @@ async function sessionCookieMaxAge(rememberMe: boolean): Promise<number> {
   return (await sessionTimeoutHours()) * 60 * 60 * 1000;
 }
 
+/** Per user, the roles whose shared logins were copied since the start. */
+const copiedRoles = new Map<string, string>();
+
+/**
+ * Fills in what was shared with a role while this user's or the owner's key
+ * could not be opened. Edits and new shares copy by themselves, so one full
+ * pass is enough until the user's roles change.
+ */
 export async function syncSharedCredentialsForUserRoles(
   userId: string,
   operation: string,
 ): Promise<void> {
   try {
+    const roleIds = await createCurrentRoleRepository().listUserRoleIds(userId);
+    const roles = [...roleIds].sort((a, b) => a - b).join(",");
+    if (copiedRoles.get(userId) === roles) return;
+    copiedRoles.delete(userId);
+
     const { SharedHostSecretsManager } =
       await import("../rbac/shared-host-secrets-manager.js");
-    await SharedHostSecretsManager.getInstance().snapshotForUserRoles(userId);
     const { SharedCredentialSecretsManager } =
       await import("../rbac/shared-credential-secrets-manager.js");
-    await SharedCredentialSecretsManager.getInstance().snapshotForUserRoles(
-      userId,
-    );
+    const hosts = SharedHostSecretsManager.getInstance();
+    const credentials = SharedCredentialSecretsManager.getInstance();
+    let complete = true;
+    for (const roleId of roleIds) {
+      const done = [
+        await hosts.snapshotForRoleMember(roleId, userId),
+        await credentials.snapshotForRoleMember(roleId, userId),
+      ];
+      if (done.includes(false)) complete = false;
+    }
+    if (complete) copiedRoles.set(userId, roles);
   } catch (error) {
     authLogger.warn("Failed to sync role shared host secrets", {
       operation,

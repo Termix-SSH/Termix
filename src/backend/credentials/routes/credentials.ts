@@ -187,7 +187,7 @@ router.get(
   requireDataAccess,
   async (req: Request, res: Response) => {
     const userId = (req as AuthenticatedRequest).userId;
-    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const id = String(req.params.id);
 
     if (!isNonEmptyString(userId) || !id) {
       authLogger.warn("Invalid request for credential fetch");
@@ -280,12 +280,8 @@ router.post(
   permissionManager.requirePermission("credentials.edit"),
   async (req: Request, res: Response) => {
     const userId = (req as AuthenticatedRequest).userId;
-    const credentialId = Array.isArray(req.params.id)
-      ? req.params.id[0]
-      : req.params.id;
-    const hostId = Array.isArray(req.params.hostId)
-      ? req.params.hostId[0]
-      : req.params.hostId;
+    const credentialId = String(req.params.id);
+    const hostId = String(req.params.hostId);
 
     if (!isNonEmptyString(userId) || !credentialId || !hostId) {
       authLogger.warn("Invalid request for credential application");
@@ -361,9 +357,7 @@ router.get(
   permissionManager.requirePermission("credentials.view"),
   async (req: Request, res: Response) => {
     const userId = (req as AuthenticatedRequest).userId;
-    const credentialId = Array.isArray(req.params.id)
-      ? req.params.id[0]
-      : req.params.id;
+    const credentialId = String(req.params.id);
 
     if (!isNonEmptyString(userId) || !credentialId) {
       authLogger.warn("Invalid request for credential hosts fetch");
