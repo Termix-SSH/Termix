@@ -124,6 +124,18 @@ function JobsMenu({
   );
 }
 
+/** Says when a job starts, asks something or ends, never its percent. */
+export function JobsStatus() {
+  const { t } = useTranslation();
+  const { job } = useBarJobs();
+  return (
+    <span role="status" className="sr-only">
+      {job &&
+        `${jobTitle(t, job)}, ${t(`jobs.state.${job.paused ? "paused" : job.state}`)}`}
+    </span>
+  );
+}
+
 /** Jobs in the bottom bar: the front job, its progress, and the jobs menu. */
 export function JobsButton({ phone = false }: { phone?: boolean }) {
   const { t } = useTranslation();

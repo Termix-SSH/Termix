@@ -182,12 +182,20 @@ const Root: React.FC<RootProps> = ({
 
   const [treeHasFocus, setTreeHasFocus] = useState(false);
 
-  const handleTreeFocus = useCallback(() => {
-    if (!treeHasFocus) {
+  // One Tab stop: the picked folder or the first one, arrow keys do the rest.
+  const handleTreeFocus = useCallback(
+    (e: React.FocusEvent) => {
+      if (treeHasFocus) return;
       setTreeHasFocus(true);
       setKeyboardMode(true);
-    }
-  }, [treeHasFocus]);
+      if (e.target !== treeRef.current) return;
+      const ids = getVisibleItemIds();
+      setFocusedId(
+        selectedId && ids.includes(selectedId) ? selectedId : (ids[0] ?? null),
+      );
+    },
+    [treeHasFocus, getVisibleItemIds, selectedId],
+  );
 
   const handleTreeBlur = useCallback((e: React.FocusEvent) => {
     if (!treeRef.current?.contains(e.relatedTarget as Node)) {
@@ -207,58 +215,6 @@ const Root: React.FC<RootProps> = ({
           return element.offsetHeight > 0 && element.offsetWidth > 0;
         });
       };
-
-      if (e.key === "Tab") {
-        if (treeHasFocus && !focusedId) {
-          const visibleItemIds = getVisibleItemIds();
-          if (visibleItemIds.length > 0) {
-            setFocusedId(visibleItemIds[0]);
-            e.preventDefault();
-            return;
-          }
-        }
-
-        if (focusedId) {
-          const visibleItems = getVisibleItems();
-          const currentIndex = visibleItems.findIndex(
-            (item) => item.getAttribute("data-id") === focusedId,
-          );
-
-          if (e.shiftKey) {
-            if (currentIndex === 0) {
-              setFocusedId(null);
-              setTreeHasFocus(false);
-              setKeyboardMode(false);
-              return;
-            }
-            const nextIndex = Math.max(0, currentIndex - 1);
-            const nextItem = visibleItems[nextIndex] as HTMLElement;
-            const nextId = nextItem?.getAttribute("data-id");
-            if (nextId) {
-              setFocusedId(nextId);
-              e.preventDefault();
-            }
-          } else {
-            if (currentIndex === visibleItems.length - 1) {
-              setFocusedId(null);
-              setTreeHasFocus(false);
-              setKeyboardMode(false);
-              return;
-            }
-            const nextIndex = Math.min(
-              visibleItems.length - 1,
-              currentIndex + 1,
-            );
-            const nextItem = visibleItems[nextIndex] as HTMLElement;
-            const nextId = nextItem?.getAttribute("data-id");
-            if (nextId) {
-              setFocusedId(nextId);
-              e.preventDefault();
-            }
-          }
-        }
-        return;
-      }
 
       if (!keyboardMode || !focusedId) return;
 
@@ -284,6 +240,14 @@ const Root: React.FC<RootProps> = ({
             if (prevId) setFocusedId(prevId);
           }
           break;
+        case "Home":
+        case "End": {
+          e.preventDefault();
+          const item = e.key === "Home" ? visibleItems[0] : visibleItems.at(-1);
+          const nextId = item?.getAttribute("data-id");
+          if (nextId) setFocusedId(nextId);
+          break;
+        }
         case "ArrowRight":
           e.preventDefault();
           if (!expandedIds.has(focusedId)) {
@@ -317,8 +281,6 @@ const Root: React.FC<RootProps> = ({
       toggleExpanded,
       setSelected,
       onSelect,
-      getVisibleItemIds,
-      treeHasFocus,
     ],
   );
 
@@ -362,7 +324,7 @@ const Root: React.FC<RootProps> = ({
               )}
               role="tree"
               aria-labelledby={`${id}-label`}
-              tabIndex={0}
+              tabIndex={focusedId ? -1 : 0}
               onKeyDown={handleKeyDown}
               onFocus={handleTreeFocus}
               onBlur={handleTreeBlur}

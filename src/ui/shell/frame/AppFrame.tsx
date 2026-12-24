@@ -9,6 +9,7 @@ import { useShellController } from "@/shell/controller/shell-context";
 import { TabStage } from "../stage/TabStage";
 import { useLayout } from "../layout/use-layout";
 import { defaultLayout } from "../layout/layout-settings";
+import { JobsStatus } from "@/jobs/JobsButton";
 import { BottomBar } from "./BottomBar";
 import { FindOverlay } from "./FindOverlay";
 import { FrameSidebar } from "./FrameSidebar";
@@ -115,6 +116,7 @@ export function AppFrame() {
         </Pane>
         <ComponentSlot slotId="shell.rightEdge" />
       </div>
+      <JobsStatus />
       {bottomBar && <BottomBar phone={isMobile} />}
       <FindOverlay />
     </Pane>
