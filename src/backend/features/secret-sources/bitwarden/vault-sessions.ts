@@ -26,7 +26,7 @@ import type { OpenVault } from "./vault-items.js";
 
 export const UNLOCK_TAB = "vault-unlock";
 
-/** Core turns this code into an unlock prompt on connect (Termix 26.11.3+). */
+/** Core turns this code into an unlock prompt on connect. */
 export class UnlockRequiredError extends Error {
   readonly code = "unlock-required";
   constructor() {

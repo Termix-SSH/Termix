@@ -123,25 +123,19 @@ export async function prepareConnectConfig(
       );
       return false;
     }
-    // Termix 26.11.1+ connect policy. Cast since older SDK types lack it.
-    const access = outcome as {
-      code?: string;
-      requestTab?: string;
-      requestKind?: string;
-    };
     if (
       outcome.status === "error" &&
-      (access.code === "access-required" || access.code === "access-denied")
+      (outcome.code === "access-required" || outcome.code === "access-denied")
     ) {
       a.sendLog("auth", "error", outcome.message);
       cleanupAuthState(c, a.connectionTimeout);
       c.ws.send(
         JSON.stringify({
           type: "access_required",
-          code: access.code,
+          code: outcome.code,
           message: outcome.message,
-          requestTab: access.requestTab ?? null,
-          requestKind: access.requestKind ?? null,
+          requestTab: outcome.requestTab ?? null,
+          requestKind: outcome.requestKind ?? null,
           hostId: a.id,
         }),
       );

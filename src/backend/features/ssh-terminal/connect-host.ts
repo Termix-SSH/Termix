@@ -233,7 +233,7 @@ export async function loadServerHost(
         return false;
       }
 
-      // Older clients send only the numeric id, which cannot be trusted to
+      // Phone apps before 2.0 send only the numeric id, which cannot be trusted to
       // mean the same host here. Everything below is taken from the row it
       // lands on -- the address, the credentials, the jump hosts, the stored
       // host key -- so compare the address before using any of it.
@@ -305,8 +305,8 @@ export async function loadServerHost(
         }
       }
     } catch (error) {
-      // A secret reference that needs the user to unlock a vault first
-      // (Termix 26.11.3) comes back like a connect policy answer.
+      // A secret reference that needs the user to unlock a vault first comes
+      // back like a connect policy answer.
       const access = error as {
         code?: unknown;
         requestTab?: unknown;

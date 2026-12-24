@@ -18,7 +18,7 @@ export interface RouteDeps {
 }
 
 /**
- * The 403 body for a connect policy refusal (Termix 26.11.1+), so the client
+ * The 403 body for a connect policy refusal, so the client
  * can offer the access request tab. Null for any other error.
  */
 function accessRefusal(error: unknown): Record<string, unknown> | null {
