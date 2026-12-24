@@ -20,5 +20,9 @@ describe("first run LinkServer", () => {
     expect(
       await screen.findByPlaceholderText("https://termix.example.com"),
     ).toBeTruthy();
+    // It has no page around it to give it a title.
+    expect(
+      screen.getByRole("heading", { name: "sync.wizard.title" }),
+    ).toBeTruthy();
   });
 });

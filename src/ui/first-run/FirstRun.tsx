@@ -26,7 +26,7 @@ const RestoreBackup = lazyPart(() =>
   import("./RestoreBackup").then((m) => m.RestoreBackup),
 );
 
-type Screen = "host" | "done";
+type Screen = "host" | "linked" | "done";
 type Start = "host" | "link" | "restore";
 
 function Heading({ title, text }: { title: string; text: string }) {
@@ -112,7 +112,7 @@ export function FirstRun() {
       data-slot="first-run"
       className="fixed inset-0 z-40 flex"
     >
-      {screen === "done" ? (
+      {screen === "done" || screen === "linked" ? (
         <ShortFormLayout
           header={
             <Heading
@@ -128,7 +128,9 @@ export function FirstRun() {
         >
           <p className="flex items-center gap-2 text-normal text-fg-dim">
             <CheckCircleIcon className="size-icon text-ok" />
-            {t("firstRun.doneHint")}
+            {t(
+              screen === "linked" ? "firstRun.linkedHint" : "firstRun.doneHint",
+            )}
           </p>
         </ShortFormLayout>
       ) : start === "restore" ? (
@@ -171,7 +173,7 @@ export function FirstRun() {
                 onClose={() => setStart("host")}
                 onLinked={() => {
                   setStart("host");
-                  setScreen("done");
+                  setScreen("linked");
                 }}
               />
             </Suspense>

@@ -52,7 +52,12 @@ vi.mock("@/hosts/editor/AddHostPage", () => ({
   ),
 }));
 vi.mock("@/first-run/LinkServer", () => ({
-  default: () => <div>link dialog</div>,
+  default: ({ onLinked }: { onLinked: () => void }) => (
+    <div>
+      link dialog
+      <button onClick={onLinked}>linked now</button>
+    </div>
+  ),
 }));
 
 vi.mock("@/first-run/RestoreBackup", () => ({
@@ -149,6 +154,11 @@ describe("FirstRun", () => {
     expect(await screen.findByText("link dialog")).toBeTruthy();
     fireEvent.click(screen.getByText("firstRun.addHost"));
     expect(screen.queryByText("link dialog")).toBeNull();
+
+    fireEvent.click(screen.getByText("firstRun.linkServer"));
+    fireEvent.click(await screen.findByText("linked now"));
+    expect(screen.getByText("firstRun.linkedHint")).toBeTruthy();
+    expect(screen.queryByText("firstRun.doneHint")).toBeNull();
   });
 
   it("stays away from a full screen view", () => {

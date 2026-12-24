@@ -4,7 +4,9 @@ import { useTranslation } from "@/app-api";
 import { toast } from "sonner";
 import { ChevronDownIcon, ChevronRightIcon, XIcon } from "@/components/icons";
 import { ErrorLine, FormRow } from "@/components/form-row";
+import { ShortFormLayout } from "@/components/layouts/layouts";
 import { ListRow } from "@/components/list";
+import { Pane } from "@/components/pane";
 import { ToolbarSelect } from "@/components/panel-layout";
 import { Spinner } from "@/components/spinner";
 import { Button } from "@/components/button";
@@ -43,6 +45,8 @@ interface LinkServerDialogProps {
   onLinked: (status: SyncStatus) => void;
   /** Sign back in to the server this desktop is already linked to. */
   relogin?: { serverUrl: string };
+  /** Fills the window by itself, with no page around it, like the first run. */
+  standalone?: boolean;
 }
 
 function problemText(
@@ -81,6 +85,7 @@ export function LinkServerDialog({
   onOpenChange,
   onLinked,
   relogin,
+  standalone,
 }: LinkServerDialogProps) {
   const { t } = useTranslation();
   const [step, setStep] = useState<Step>(relogin ? "signin" : "server");
@@ -431,7 +436,36 @@ export function LinkServerDialog({
     </>
   );
 
-  // The wizard takes over the panel, tab or onboarding step it opens from.
+  const text = (
+    <p className="text-small text-fg-dim">
+      {description}{" "}
+      {step === "server" && <DocsLink core="desktopSync" variant="text" />}
+    </p>
+  );
+
+  if (standalone) {
+    if (!open) return null;
+    return (
+      <Pane className="absolute inset-0 flex flex-col">
+        {wide ? (
+          content
+        ) : (
+          <ShortFormLayout
+            header={
+              <header className="flex flex-col gap-1">
+                <h1 className="text-title font-strong">{title}</h1>
+                {text}
+              </header>
+            }
+          >
+            {content}
+          </ShortFormLayout>
+        )}
+      </Pane>
+    );
+  }
+
+  // The wizard takes over the panel or tab it opens from.
   return (
     <InlineView
       open={open}
@@ -439,12 +473,7 @@ export function LinkServerDialog({
       title={title}
       scroll={!wide}
     >
-      {!wide && (
-        <p className="text-small text-fg-dim">
-          {description}{" "}
-          {step === "server" && <DocsLink core="desktopSync" variant="text" />}
-        </p>
-      )}
+      {!wide && text}
       {content}
     </InlineView>
   );
