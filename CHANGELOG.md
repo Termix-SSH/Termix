@@ -179,6 +179,10 @@
 - Big uploads in the browser go on where they stopped after a dropped connection or a restart of Termix. After a reload, pick the same file again. Unfinished uploads can be listed, continued and deleted in the file manager
 - Set a speed limit for file transfers in Settings under Files, shared by uploads, downloads and copies between hosts. A running transfer can get its own speed in the jobs list
 - Desktop app: sync a folder between your computer and an SSH host, either way, from the transfer view. A preview shows what is new, changed, extra or skipped before anything happens, files are compared by size and time or by checksum, and extra files are only deleted when you turn that on and confirm. Folder pairs can be saved and run again
+- Host metrics reads FreeBSD hosts, OPNsense and pfSense included
+- Windows hosts show processes, listening ports, firewall profiles, logins, the page file, graphics cards and waiting updates
+- macOS hosts show processes, listening ports, firewall, logins, swap, waiting updates and battery
+- A card a host cannot fill says why, and Windows hosts leave out the cards that need Unix commands
 
 ### Changed
 
@@ -417,6 +421,7 @@
 - The export of one person's data is now called Your own hosts and settings and is only in Settings under Account. Data has the full server backup
 - The Docker image serves the app with brotli, and with HTTPS on also HTTP/2, so it loads faster on slow links
 - Command history skips lines that start with a space, lines typed while the terminal hides what you type, and lines that look like they hold a password, token or key
+- Host stats read Windows, macOS and FreeBSD hosts with one script instead of one command for each value
 
 ### Fixed
 
@@ -511,6 +516,8 @@
 - Database export and import keep a credential's certificate
 - Changing permissions of a folder or link in Files starts from its real permissions instead of the wrong ones
 - The web server in the Docker image no longer runs out of connections with a few hundred tabs and terminals open
+- Health check port tests work on macOS and FreeBSD hosts
+- The top memory card lists processes on macOS and FreeBSD hosts
 
 ### Removed
 
