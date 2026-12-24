@@ -525,7 +525,7 @@ describe("invites", () => {
     expect(check.body).toEqual({ valid: false, state: "revoked" });
   });
 
-  it("GHSA-gxvx-fr6v-34f3 works only while its maker could still make it", async () => {
+  it("a link works only while its maker could still make it", async () => {
     const link = async (body: Record<string, unknown>) =>
       String((await invoke("post", "/invites", { body })).body?.token);
     const check = async (token: string) =>
