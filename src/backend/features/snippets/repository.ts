@@ -178,6 +178,14 @@ export function createSnippetRepository(
   snippets: FeatureTable<SnippetRecord>,
   folders: FeatureTable<SnippetFolderRecord>,
   access: FeatureTable<SnippetAccessRow>,
+  /** Told what a snippet read before and what is being written over it. */
+  onChange?: (
+    before: SnippetRecord,
+    after: { content?: string; description?: string | null },
+    changedBy: string,
+  ) => Promise<void>,
+  /** Told a snippet its owner deleted. */
+  onDelete?: (snippet: SnippetRecord) => Promise<void>,
 ) {
   async function findOwnedById(
     userId: string,
@@ -279,6 +287,17 @@ export function createSnippetRepository(
   }
 
   return {
+    /** Whoever owns it, for a schedule that has to know it still exists. */
+    async findById(snippetId: number): Promise<SnippetRecord | null> {
+      const rows = await db
+        .client()
+        .select()
+        .from(snippets)
+        .where(eq(snippets.id, snippetId))
+        .limit(1);
+      return rows[0] ?? null;
+    },
+
     findOwnedById,
 
     async listFolders(userId: string): Promise<SnippetFolderRecord[]> {
@@ -419,6 +438,7 @@ export function createSnippetRepository(
         .set(updateFields)
         .where(and(eq(snippets.id, snippetId), eq(snippets.userId, userId)));
       await db.persist();
+      await onChange?.(existing, updateFields, userId);
 
       const updated = await findOwnedById(userId, snippetId);
       return { existing, updated: updated as SnippetRecord };
@@ -436,6 +456,7 @@ export function createSnippetRepository(
         .delete(snippets)
         .where(and(eq(snippets.id, snippetId), eq(snippets.userId, userId)));
       await db.persist();
+      await onDelete?.(existing);
       return existing;
     },
 
@@ -529,6 +550,14 @@ export function createSnippetRepository(
               .where(
                 and(eq(snippets.id, existing.id), eq(snippets.userId, userId)),
               );
+            await onChange?.(
+              existing,
+              {
+                content: snippet.content,
+                description: snippet.description ?? null,
+              },
+              userId,
+            );
             changed = true;
             results.snippetsUpdated++;
             continue;

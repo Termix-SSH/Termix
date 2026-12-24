@@ -2,9 +2,18 @@ import type { FeatureContext } from "../types.js";
 import {
   snippetAccess,
   snippetFolders,
+  snippetSchedules,
   snippetSecrets,
   snippets,
+  snippetVersions,
 } from "./tables.js";
+import { createSnippetHistory, type SnippetVersionRow } from "./history.js";
+import {
+  createSnippetSchedules,
+  type SnippetScheduleRow,
+  type SnippetSchedules,
+} from "./schedules.js";
+import { createRunStore } from "./runs.js";
 import {
   createSnippetRepository,
   type SnippetAccessRow,
@@ -82,27 +91,64 @@ export async function activate(ctx: FeatureContext) {
   const secretsTable = ctx.db.define<SnippetSecretRow>(snippetSecrets);
   const secretStore = createSecretStore(ctx, secretsTable);
 
+  const history = createSnippetHistory(
+    ctx,
+    ctx.db.define<SnippetVersionRow>(snippetVersions),
+  );
+
+  let schedules: SnippetSchedules | undefined;
   const repo = createSnippetRepository(
     ctx.db,
     snippetsTable,
     foldersTable,
     accessTable,
+    history.record,
+    async (snippet) => {
+      await history.removeFor(snippet.id);
+      // Other people's schedules stay until their next run tells them.
+      for (const row of (await schedules?.rows(snippet.userId, snippet.id)) ??
+        []) {
+        await schedules?.remove(row.id);
+      }
+    },
   );
+  const runs = createRunStore();
+  schedules = createSnippetSchedules({
+    ctx,
+    table: ctx.db.define<SnippetScheduleRow>(snippetSchedules),
+    repo,
+    secrets: secretStore,
+    runs,
+  });
 
   const router = ctx.http.router();
   registerSecretRoutes(router, secretStore, ctx);
-  registerSnippetRoutes(router, repo, ctx, secretStore);
+  registerSnippetRoutes(router, repo, ctx, secretStore, {
+    runs,
+    history,
+    schedules,
+  });
+  await schedules.restore();
 
   ctx.sync.registerEntity({
     type: "snippetFolders",
     table: foldersTable,
     order: 40,
   });
-  ctx.sync.registerEntity({
-    type: "snippets",
-    table: snippetsTable,
-    order: 60,
-  });
+  ctx.sync.registerEntity(
+    {
+      type: "snippets",
+      table: snippetsTable,
+      order: 60,
+    },
+    {
+      // A change another device made is kept in the history too.
+      onReplace: (current, next) => {
+        void history.record(current, next, String(current.userId));
+        return {};
+      },
+    },
+  );
 
   // Host settings that name a snippet by its local id, and the 2.8 host
   // fields they came from. Keybindings name one through the runSnippet
@@ -134,6 +180,8 @@ export async function activate(ctx: FeatureContext) {
     if (userId) {
       void repo.deleteByUserId(userId);
       void secretStore.removeAll(userId);
+      void history.removeAll(userId);
+      void schedules.removeAll(userId);
     }
   });
 

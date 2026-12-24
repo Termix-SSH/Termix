@@ -18,7 +18,7 @@ import type {
 } from "@termix-ssh/plugin-sdk/backend";
 
 /** Extras core sets for its own entities. A plugin may set the first four. */
-interface CoreSyncEntityOptions {
+export interface CoreSyncEntityOptions {
   /** Server-to-desktop only. A desktop never pushes it. */
   readOnly?: boolean;
   /**
@@ -152,6 +152,8 @@ export function registerEntity(
   const registered: RegisteredSyncEntity = {
     ...(owner === CORE_OWNER ? entity : pluginEntity(entity)),
     ...(owner === CORE_OWNER ? core : {}),
+    // A feature runs in core, so it may watch its rows being replaced.
+    ...(core.onReplace ? { onReplace: core.onReplace } : {}),
     owner,
     order: entity.order ?? 100,
     userColumn: entity.userColumn ?? "userId",

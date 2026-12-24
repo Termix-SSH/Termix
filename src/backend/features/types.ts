@@ -38,6 +38,7 @@ import type { DatabaseDialect } from "../database/db/dialect.js";
 import type { PortableDatabase } from "../database/repositories/database-context.js";
 import type { SyncEntityRegistration } from "../plugins/sdk/backend.js";
 import type { OwnAuditEntry } from "../plugins/audit-calls.js";
+import type { CoreSyncEntityOptions } from "../plugins/sync-registry.js";
 import type { createOwnKv, createOwnSecrets } from "../plugins/own-api.js";
 import type { createOwnActions } from "../operations/own-actions.js";
 import type { createHostWrites } from "../hosts/host-writes.js";
@@ -213,7 +214,10 @@ export interface FeatureContext {
   };
   readonly operations: ReturnType<typeof createOwnActions>;
   readonly sync: {
-    registerEntity(entity: SyncEntityRegistration): void;
+    registerEntity(
+      entity: SyncEntityRegistration,
+      options?: Pick<CoreSyncEntityOptions, "onReplace">,
+    ): void;
     /** Answers /sync/v2 and /sync/link. */
     provide(provider: PluginSyncProvider): void;
     readonly host: PluginSyncHost;

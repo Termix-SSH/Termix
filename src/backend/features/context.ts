@@ -288,8 +288,11 @@ export function createFeatureContext(
     operations: createOwnActions(manifest, bag),
 
     sync: {
-      registerEntity: (entity) => {
-        bag.add(registerEntity(id, entity), `sync entity ${entity.type}`);
+      registerEntity: (entity, options) => {
+        bag.add(
+          registerEntity(id, entity, options),
+          `sync entity ${entity.type}`,
+        );
       },
       provide: (provider) => {
         bag.add(provideSync(id, provider), "sync provider");

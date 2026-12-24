@@ -47,6 +47,7 @@ export async function executeOnHost(
   targetId: number,
   inputValues: Record<string, string>,
   secretValues: Record<string, string>,
+  limits: { timeoutMs?: number; signal?: AbortSignal } = {},
 ): Promise<ExecOutcome> {
   let connection: Awaited<ReturnType<typeof ctx.ssh.connect>> | undefined;
   const mask = (text: string) => maskSecrets(text, secretValues);
@@ -91,7 +92,11 @@ export async function executeOnHost(
     const result = await new Promise<
       ReturnType<typeof createSnippetExecutionResult>
     >((resolve, reject) => {
-      const timeoutMs = getSnippetExecutionTimeoutMs();
+      // The server wide limit and the caller's own, whichever is shorter.
+      const caps = [getSnippetExecutionTimeoutMs(), limits.timeoutMs].filter(
+        (value): value is number => !!value,
+      );
+      const timeoutMs = caps.length ? Math.min(...caps) : undefined;
       let timeout: NodeJS.Timeout | undefined;
 
       client.on("error", (err) => {
@@ -101,6 +106,15 @@ export async function executeOnHost(
 
       const onExec = (err: Error | undefined, stream: ClientChannel) => {
         if (err) return reject(err);
+
+        limits.signal?.addEventListener(
+          "abort",
+          () => {
+            stream.close();
+            reject(new Error("The run was stopped"));
+          },
+          { once: true },
+        );
 
         if (timeoutMs) {
           timeout = setTimeout(() => {

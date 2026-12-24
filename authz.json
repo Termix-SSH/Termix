@@ -3640,6 +3640,110 @@
         "targetUserId": "{{user:other}}"
       }
     },
+    "GET /plugin-api/snippets/schedules": {
+      "access": "user",
+      "permission": "snippets.view",
+      "note": "Lists only the caller's own schedules"
+    },
+    "POST /plugin-api/snippets/schedules": {
+      "access": "user",
+      "permission": "snippets.view",
+      "destructive": true,
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.item",
+        "key": "snippetId"
+      },
+      "body": {
+        "snippetId": "{{snippets.item}}",
+        "target": {
+          "type": "hosts",
+          "hostIds": ["{{host}}"]
+        },
+        "repeat": {
+          "kind": "daily",
+          "hour": 3,
+          "minute": 0
+        },
+        "zone": "America/Chicago",
+        "enabled": false
+      },
+      "note": "Checks edit access on every host named"
+    },
+    "PUT /plugin-api/snippets/schedules/:id": {
+      "access": "user",
+      "permission": "snippets.view",
+      "destructive": true,
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.schedule"
+      },
+      "params": {
+        "id": "snippets.schedule"
+      },
+      "body": {
+        "snippetId": "{{snippets.item}}",
+        "target": {
+          "type": "hosts",
+          "hostIds": ["{{host}}"]
+        },
+        "repeat": {
+          "kind": "daily",
+          "hour": 3,
+          "minute": 0
+        },
+        "zone": "America/Chicago",
+        "enabled": false
+      }
+    },
+    "POST /plugin-api/snippets/schedules/:id/use-latest": {
+      "access": "user",
+      "permission": "snippets.view",
+      "destructive": true,
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.schedule"
+      },
+      "params": {
+        "id": "snippets.schedule"
+      }
+    },
+    "DELETE /plugin-api/snippets/schedules/:id": {
+      "access": "user",
+      "permission": "snippets.view",
+      "destructive": true,
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.schedule"
+      },
+      "params": {
+        "id": "snippets.schedule"
+      }
+    },
+    "GET /plugin-api/snippets/:id/versions": {
+      "access": "user",
+      "permission": "snippets.view",
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.item"
+      },
+      "params": {
+        "id": "snippets.item"
+      }
+    },
+    "POST /plugin-api/snippets/:id/versions/:versionId/restore": {
+      "access": "user",
+      "permission": "snippets.edit",
+      "destructive": true,
+      "resource": {
+        "kind": "own",
+        "fixture": "snippets.item"
+      },
+      "params": {
+        "id": "snippets.item",
+        "versionId": "snippets.version"
+      }
+    },
     "POST /plugin-api/snippets/bulk-import": {
       "access": "user",
       "permission": "snippets.create"
@@ -5460,6 +5564,44 @@
       },
       "capture": {
         "snippets.item": "id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "PUT",
+      "path": "/plugin-api/snippets/{{snippets.item}}",
+      "body": {
+        "content": "echo authz again"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "GET",
+      "path": "/plugin-api/snippets/{{snippets.item}}/versions",
+      "capture": {
+        "snippets.version": "versions.0.id"
+      }
+    },
+    {
+      "as": "owner",
+      "method": "POST",
+      "path": "/plugin-api/snippets/schedules",
+      "body": {
+        "snippetId": "{{snippets.item}}",
+        "target": {
+          "type": "hosts",
+          "hostIds": ["{{host}}"]
+        },
+        "repeat": {
+          "kind": "daily",
+          "hour": 3,
+          "minute": 0
+        },
+        "zone": "America/Chicago",
+        "enabled": false
+      },
+      "capture": {
+        "snippets.schedule": "id"
       }
     },
     {
