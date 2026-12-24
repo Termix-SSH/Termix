@@ -615,6 +615,7 @@
 - The desktop app no longer ends another program that got the process number of its old backend after a crash
 - Desktop settings can be saved again after their file got damaged
 - After the password, the login page asks only for the second factors you set up, not every kind the server has
+- Two hosts with the same address and username behind different jump hosts each use their own connection. Stats and tools could reach the wrong one
 
 ### Removed
 

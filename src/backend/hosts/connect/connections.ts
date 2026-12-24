@@ -133,14 +133,15 @@ async function withOrigin(
 }
 
 // Per owner and acting user: a pooled connection skips auth, so a shared
-// host's recipient must never reuse the owner's or another user's.
+// host's recipient must never reuse the owner's or another user's. The host id
+// is in it because two hosts can have one address behind different jump hosts.
 export function poolKeyFor(
   owner: string,
   pool: string,
   host: SshConnectHost,
   userId: string,
 ): string {
-  return `${pool}:${owner}:${userId}:${host.userId}:${host.ip}:${host.port}:${host.username}${
+  return `${pool}:${owner}:${userId}:${host.userId}:${host.id}:${host.ip}:${host.port}:${host.username}${
     host.useSocks5 ? `:socks5:${host.socks5Host}:${host.socks5Port}` : ""
   }`;
 }
