@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { PluginFetch } from "../../../plugins/sdk/backend.js";
 import { bitwardenEndpoints } from "../providers/bitwarden-sm.js";
 import { FETCH_TIMEOUT_MS } from "../providers/types.js";
+import { readTextLimited } from "../../../utils/read-limited.js";
 import {
   makeMasterKey,
   masterPasswordHash,
@@ -19,6 +20,8 @@ import {
 const CLIENT_ID = "cli";
 const DEVICE_TYPE = "23";
 const CLIENT_VERSION = "2025.10.0";
+/** Room for a vault with tens of thousands of items. */
+const MAX_ANSWER_BYTES = 64 * 1024 * 1024;
 const SSO_REDIRECT = "http://localhost:8065";
 
 export interface VaultTarget {
@@ -67,8 +70,9 @@ function clientHeaders(): Record<string, string> {
 }
 
 async function readJson(response: Response): Promise<Record<string, unknown>> {
+  const text = await readTextLimited(response, MAX_ANSWER_BYTES);
   try {
-    return camel(await response.json()) as Record<string, unknown>;
+    return camel(JSON.parse(text)) as Record<string, unknown>;
   } catch {
     return {};
   }

@@ -76,7 +76,7 @@ export function createSessionStore(ctx: FeatureContext) {
     session: SSHSession,
     userId: string,
   ): boolean {
-    return !session.userId || session.userId === userId;
+    return !!userId && session.userId === userId;
   }
 
   async function logFileManagerActivity(

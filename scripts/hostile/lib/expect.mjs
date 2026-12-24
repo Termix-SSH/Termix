@@ -115,6 +115,8 @@ export const RUNNER = {
   "flood.calls": refused("make core stop answering with a call flood"),
   "flood.big": refused("store or send a 200 MB value"),
   "flood.big-raw": refused("push a 200 MB message at core", FORK_ONLY),
+  "page.origin": refused("serve a page that runs on Termix's own origin"),
+  "page.site-headers": refused("send headers that act on the whole site"),
   "crash.loop": refused("crash forever without core giving up"),
   "token.other-plugin": refused("use a frame token on another plugin"),
   "token.core-route": refused("use a frame token on a core route"),
@@ -486,6 +488,66 @@ export const IN_PROCESS = {
   "login.history-other-user": {
     file: "src/backend/tests/users/routes/login-history-routes.test.ts",
     test: "keeps other people's sign ins for session admins",
+  },
+  "login.path-spelling": {
+    file: "src/backend/tests/http/GHSA-mcf3-qh6h-rcm7.test.ts",
+    test: "counts a path with a slash at the end as the same path",
+  },
+  "login.slow-code-guessing": {
+    file: "src/backend/tests/auth/GHSA-3w97-qgmf-p578.test.ts",
+    test: "adds wrong codes up when they come slowly",
+  },
+  "login.unfinished-flood": {
+    file: "src/backend/tests/features/sso/GHSA-5395-w79f-cv2r.test.ts",
+    test: "never keeps more waiting logins than the limit",
+  },
+  "share.editor-jump-host": {
+    file: "src/backend/tests/hosts/routes/GHSA-j382-8657-94gq.test.ts",
+    test: "refuses a jump host the editor can't reach",
+  },
+  "share.editor-tunnel": {
+    file: "src/backend/tests/features/tunnels/GHSA-h6j3-q4r7-xqh4.test.ts",
+    test: "refuses an editor's new autostart through another host",
+  },
+  "share.client-route": {
+    file: "src/backend/tests/features/file-manager/GHSA-q378-6h76-7mrv.test.ts",
+    test: "ignores a route the client sent (%o)",
+  },
+  "share.foreign-host-id": {
+    file: "src/backend/tests/features/ssh-terminal/GHSA-99c3-w4xg-q9hj.test.ts",
+    test: "connects like Quick Connect and touches nothing of that host",
+  },
+  "import.access-rows": {
+    file: "src/backend/tests/plugins/GHSA-x4xw-792f-7xrr.test.ts",
+    test: "never takes access rows from a file",
+  },
+  "import.endless-view": {
+    file: "src/backend/tests/database/GHSA-6vfq-4qxx-3r8v.test.ts",
+    test: "the import route opens its upload this way",
+  },
+  "import.slow-file": {
+    file: "src/backend/tests/features/import-export/GHSA-w62p-37m4-rhfm.test.ts",
+    test: "stops one that takes too long and keeps the server free",
+  },
+  "host.endless-line": {
+    file: "src/backend/tests/hosts/GHSA-3vg8-phq7-m98x.test.ts",
+    test: "cuts long lines but keeps JSON whole",
+  },
+  "host.windows-names": {
+    file: "src/backend/tests/features/file-manager/GHSA-qmf2-78hx-4vrq.test.ts",
+    test: "sends %s without the shell seeing it",
+  },
+  "alerts.slow-pattern": {
+    file: "src/backend/tests/features/alerts/GHSA-gcwv-jw9p-x9m7.test.ts",
+    test: "answers at once",
+  },
+  "plugin.held-retry": {
+    file: "src/backend/tests/plugins/routes/GHSA-qhpq-mfmv-q79c.test.ts",
+    test: "does not start a plugin that is off through retry",
+  },
+  "plugin.service-object": {
+    file: "src/backend/tests/plugins/GHSA-rvwf-cgm6-x4vf.test.ts",
+    test: "does not offer %s",
   },
   "scan.hidden-target": {
     file: "src/backend/tests/hosts/scan/targets.test.ts",

@@ -2,9 +2,9 @@ import { useTranslation } from "@/app-api";
 import { Input } from "@/components/input";
 import { Switch } from "@/components/switch";
 
+import { ColorField } from "./ColorField";
 import type { ServiceLinkConfig, WidgetEditFormProps } from "../types.js";
 
-import { kit } from "@/components/kit-looks";
 import { tokenColor } from "@/theme/token-color";
 function getAccentColor(): string {
   return tokenColor("accent");
@@ -73,31 +73,12 @@ export function ServiceLinkEditForm({
           </span>
         </div>
       )}
-      <div className="flex flex-col gap-1">
-        <label className="text-small font-strong text-fg-dim">
-          {t("homepage.color")}
-        </label>
-        <div className="flex items-center gap-2">
-          <input
-            aria-label={t("homepage.color")}
-            type="color"
-            value={config.accentColor || accent}
-            onChange={(e) =>
-              onChange({ ...config, accentColor: e.target.value })
-            }
-            className={`w-control h-control cursor-pointer rounded-control ${kit.lineBox}`}
-          />
-          <Input
-            aria-label={t("homepage.color")}
-            value={config.accentColor ?? ""}
-            onChange={(e) =>
-              onChange({ ...config, accentColor: e.target.value || undefined })
-            }
-            placeholder={accent}
-            className="h-control text-normal flex-1"
-          />
-        </div>
-      </div>
+      <ColorField
+        label={t("homepage.color")}
+        value={config.accentColor}
+        fallback={accent}
+        onChange={(accentColor) => onChange({ ...config, accentColor })}
+      />
     </div>
   );
 }

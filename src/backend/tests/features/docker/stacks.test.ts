@@ -264,4 +264,18 @@ describe("stack routes", () => {
     });
     expect(check.body).toMatchObject({ valid: true });
   });
+
+  it("checks compose text only for someone who may change the host", async () => {
+    await ready(new Map());
+    server!.mock.ctx.hosts.checkAccess = (async (
+      _id: number,
+      level: string,
+    ) => ({
+      hasAccess: level !== "edit",
+    })) as never;
+    const check = await server!.request("POST", "/stacks/s1/validate", {
+      body: { compose: "services: {}", name: "blog" },
+    });
+    expect(check.status).toBe(403);
+  });
 });

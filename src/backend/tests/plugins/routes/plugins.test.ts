@@ -221,7 +221,11 @@ const manageMock = vi.hoisted(() => ({
   getPluginDataSummary: vi.fn(),
   getPluginChangelog: vi.fn(),
   deletePluginData: vi.fn(),
-  planStateChange: vi.fn(),
+  planStateChange: vi.fn(async (_id: string, _enabled: boolean) => ({
+    enable: [] as string[],
+    disable: [] as string[],
+    missing: [] as string[],
+  })),
   setPluginState: vi.fn(),
   enablePluginWithConsent: vi.fn(),
   getDeveloperMode: vi.fn(),

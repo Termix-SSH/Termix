@@ -33,6 +33,8 @@ export function decodeCommandOutput(buf: Buffer): string {
   return buf.toString("utf8");
 }
 
+const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
+
 /**
  * Runs one non-interactive command over an existing ssh2 client. `stdin` is
  * written to the command and then closed. With `partial`, a command that runs
@@ -82,6 +84,16 @@ export function execCommand(
       }
     };
 
+    let bytes = 0;
+    const tooMuch = (data: Buffer): boolean => {
+      bytes += data.length;
+      if (settled || bytes <= MAX_OUTPUT_BYTES) return settled;
+      settled = true;
+      cleanup();
+      reject(new Error("The command printed too much"));
+      return true;
+    };
+
     client.exec(command, { pty: false }, (err, _stream) => {
       if (err) {
         if (!settled) {
@@ -102,6 +114,7 @@ export function execCommand(
           }
         })
         .on("data", (data: Buffer) => {
+          if (tooMuch(data)) return;
           stdout.push(data);
         })
         .on("error", (streamErr: Error) => {
@@ -115,6 +128,7 @@ export function execCommand(
       if (stream.stderr) {
         stream.stderr
           .on("data", (data: Buffer) => {
+            if (tooMuch(data)) return;
             stderr.push(data);
           })
           .on("error", (stderrErr: Error) => {

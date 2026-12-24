@@ -55,7 +55,7 @@ export function appHostLink(link: HostLink): string {
 
 /** The same link on the user's own server, for a browser. */
 export function webHostLink(serverUrl: string, link: HostLink): string {
-  const base = serverUrl.replace(/[#?].*$/, "").replace(/\/+$/, "");
+  const base = serverUrl.replace(/[#?].*$/, "").replace(/(?<!\/)\/+$/, "");
   return `${base}/#${WEB_MARK}${data(link)}`;
 }
 

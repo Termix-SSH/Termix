@@ -2,8 +2,8 @@
   "@context": "https://openvex.dev/ns/v0.2.0",
   "@id": "https://github.com/Termix-SSH/Termix/blob/main/openvex.json",
   "author": "Termix maintainers",
-  "timestamp": "2026-12-22T00:00:00Z",
-  "version": 1,
+  "timestamp": "2026-12-24T00:00:00Z",
+  "version": 2,
   "statements": [
     {
       "vulnerability": {
@@ -22,24 +22,6 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "Only ftp-srv uses it, a test server in development dependencies. It is not in any release."
-    },
-    {
-      "vulnerability": {
-        "name": "GHSA-rwwr-mcmf-whxp"
-      },
-      "products": [
-        {
-          "@id": "pkg:github/Termix-SSH/Termix",
-          "subcomponents": [
-            {
-              "@id": "pkg:npm/plist@3.1.0"
-            }
-          ]
-        }
-      ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
-      "impact_statement": "plist is only used by electron-builder at build time, on the Info.plist files we write. electron-builder needs plist 3."
     }
   ]
 }

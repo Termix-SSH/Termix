@@ -107,7 +107,7 @@ vi.mock("../../../database/repositories/factory.js", () => ({
             makeAdmin: false,
             maxUses: 1,
             uses: 0,
-            createdBy: null,
+            createdBy: h.user.id,
             expiresAt: new Date(Date.now() + 60_000).toISOString(),
             revokedAt: null,
           }

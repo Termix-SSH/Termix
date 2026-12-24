@@ -5,7 +5,6 @@ import { PassphraseDialog } from "@/ssh/dialogs/PassphraseDialog";
 import { ActionRow } from "@/components/pane";
 import { SyncIcon } from "@/components/icons";
 import { TOTPDialog } from "@/ssh/dialogs/TOTPDialog";
-import { useTabsSafe } from "@/shell/tabs-context.js";
 import { ConnectionLogProvider } from "@/ssh/connection-log/ConnectionLogContext";
 import { useConnectionLog } from "@/ssh/connection-log/use-connection-log.js";
 import { ConnectionScreen } from "@/components/connection/ConnectionScreen";
@@ -41,6 +40,7 @@ import {
   handleLayoutHistoryKeyDown,
   type GridCardCatalogEntry,
 } from "@/components/card-grid";
+import { LayoutEditButtons } from "@/components/card-grid/LayoutEditButtons";
 import {
   CARD_DEFINITIONS,
   IMPLEMENTED_CARD_IDS,
@@ -63,6 +63,7 @@ import {
 const HISTORY_LEN = 30;
 /** About how long the host takes to answer for a card that was just added. */
 const NEW_CARD_READ_MS = 3000;
+const HEARTBEAT_MS = 30_000;
 /** How long a live GPU reading keeps the slow poll out of the GPU sparklines. */
 const LIVE_GPU_FRESH_MS = 10_000;
 
@@ -91,17 +92,19 @@ interface HostMetricsProps {
   isVisible?: boolean;
   /** Opens the host editor from the connection screen. */
   onEditHost?: () => void;
+  /** Closes the tab, when the person will not answer the sign in question. */
+  onClose?: () => void;
 }
 
 function HostMetricsInner({
   hostConfig,
   isVisible = true,
   onEditHost,
+  onClose,
 }: HostMetricsProps): React.ReactElement {
   const { t } = useTranslation();
   const metricsApi = useHostMetricsApi();
   const { addLog, clearLogs } = useConnectionLog();
-  const { currentTab, removeTab } = useTabsSafe();
 
   const [serverStatus, setServerStatus] = React.useState<"online" | "offline">(
     "offline",
@@ -303,12 +306,18 @@ function HostMetricsInner({
   const isActuallyVisible = isVisible && isPageVisible;
 
   React.useEffect(() => {
-    if (!viewerSessionId || !isActuallyVisible) return;
+    if (!viewerSessionId || !isActuallyVisible || !hostId) return;
     const interval = setInterval(() => {
-      metricsApi.heartbeat(viewerSessionId, needsRef.current).catch(() => {});
-    }, 30000);
+      void (async () => {
+        if (await metricsApi.heartbeat(viewerSessionId, needsRef.current))
+          return;
+        // The server drops viewers of a computer that slept.
+        const again = await metricsApi.registerViewer(hostId, needsRef.current);
+        if (again.viewerSessionId) setViewerSessionId(again.viewerSessionId);
+      })().catch(() => {});
+    }, HEARTBEAT_MS);
     return () => clearInterval(interval);
-  }, [viewerSessionId, isActuallyVisible, metricsApi]);
+  }, [viewerSessionId, isActuallyVisible, hostId, metricsApi]);
 
   // A card was added: ask the host for it now, not at the next poll.
   const sentNeedsRef = React.useRef(needsKey);
@@ -413,7 +422,7 @@ function HostMetricsInner({
 
   const handlePassphraseCancel = () => {
     setPassphraseRequired(false);
-    if (currentTab !== null) removeTab(currentTab);
+    onClose?.();
   };
 
   const handleTOTPCancel = async () => {
@@ -421,7 +430,7 @@ function HostMetricsInner({
     if (currentHostConfig?.id) {
       await metricsApi.stopMetrics(currentHostConfig.id).catch(() => {});
     }
-    if (currentTab !== null) removeTab(currentTab);
+    onClose?.();
   };
 
   // The shell keeps the host list current, including plugin settings.
@@ -449,12 +458,19 @@ function HostMetricsInner({
   }, [polledStatus, statusCheckEnabled]);
 
   const stopMetricsPollingRef = React.useRef<(() => void) | null>(null);
+  // Counts up when the tab closes, the page hides or the host changes, so a
+  // connect that ends later does not start polling again.
+  const runRef = React.useRef(0);
+  const endRun = () => {
+    runRef.current++;
+  };
 
   /** Resolves false when it stopped to ask the person for something. */
   const fetchMetrics = React.useCallback(async (): Promise<boolean> => {
     // The server decides if metrics can run: a shared host's own auth type
     // says nothing about the login this person's folder credentials give it.
     if (!currentHostConfig?.id) return false;
+    const run = runRef.current;
 
     if (!totpVerified) {
       addLog({
@@ -467,6 +483,12 @@ function HostMetricsInner({
         keyPassword: keyPasswordRef.current,
         needs: needsRef.current,
       });
+      if (run !== runRef.current) {
+        void metricsApi
+          .stopMetrics(currentHostConfig.id, result.viewerSessionId)
+          .catch(() => {});
+        return false;
+      }
       result?.connectionLogs?.forEach((log) =>
         addLog(log as ConnectionLogPayload),
       );
@@ -495,8 +517,10 @@ function HostMetricsInner({
     let data = await metricsApi.getMetrics(currentHostConfig.id);
     for (let i = 0; !data && i < 5; i++) {
       await new Promise((resolve) => setTimeout(resolve, 1500));
+      if (run !== runRef.current) return false;
       data = await metricsApi.getMetrics(currentHostConfig.id);
     }
+    if (run !== runRef.current) return false;
     if (!data) {
       throw new Error(t("hostMetrics.connectionFailed"));
     }
@@ -546,8 +570,6 @@ function HostMetricsInner({
     statsConfig.metricsInterval,
     addLog,
     t,
-    currentTab,
-    removeTab,
     pushHistory,
     metricsApi,
   ]);
@@ -623,6 +645,7 @@ function HostMetricsInner({
 
     return () => {
       cancelled = true;
+      endRun();
       clearTimeout(debounce);
       stopMetricsPollingRef.current?.();
       stopMetricsPollingRef.current = null;
@@ -727,23 +750,12 @@ function HostMetricsInner({
                 >
                   {editMode ? (
                     <>
-                      <Button variant="primary" onClick={finishEditing}>
-                        {t("tileGrid.done")}
-                      </Button>
-                      <Button
-                        aria-keyshortcuts="Control+Z Meta+Z"
-                        disabled={!canUndo}
-                        onClick={undo}
-                      >
-                        {t("hostMetrics.undoLayout")}
-                      </Button>
-                      <Button
-                        aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z"
-                        disabled={!canRedo}
-                        onClick={redo}
-                      >
-                        {t("hostMetrics.redoLayout")}
-                      </Button>
+                      <LayoutEditButtons
+                        onDone={finishEditing}
+                        canUndo={canUndo}
+                        canRedo={canRedo}
+                        onStep={(way) => (way === "undo" ? undo() : redo())}
+                      />
                       <Button
                         variant="ghost"
                         onClick={() => setTemplatesOpen(true)}

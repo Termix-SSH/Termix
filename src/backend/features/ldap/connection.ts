@@ -69,7 +69,7 @@ export function directoryAddress(config: LdapConfig): {
   let host = String(config.host ?? "")
     .trim()
     .replace(/^ldaps?:\/\//i, "")
-    .replace(/\/+$/, "");
+    .replace(/(?<!\/)\/+$/, "");
   if (host.startsWith("[") && host.endsWith("]")) host = host.slice(1, -1);
   return { host, port: Number(config.port) || (config.useTLS ? 636 : 389) };
 }

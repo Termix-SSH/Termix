@@ -13,7 +13,7 @@ import { isEmbeddedBackend } from "../http/embedded-host.js";
 import { hit } from "../http/rate-limit.js";
 import { evaluateSecondFactors } from "./login-pipeline.js";
 import { verifyPassword } from "./passwords.js";
-import { stepUpAt } from "./step-up.js";
+import { sessionStepUpAt } from "./step-up.js";
 
 const MINUTE = 60 * 1000;
 const STEP_UP_LASTS = 5 * MINUTE;
@@ -59,7 +59,7 @@ export async function passesFreshCheck(
 
   const { required } = await evaluateSecondFactors(user.id);
   if (required.length > 0) {
-    const at = stepUpAt(user.id);
+    const at = sessionStepUpAt(user.id, sessionId);
     if (at !== null && Date.now() - at < STEP_UP_LASTS) return true;
     return refuse(
       res,

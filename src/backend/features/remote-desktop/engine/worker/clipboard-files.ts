@@ -27,7 +27,7 @@ const BAD_CHARACTERS =
   /[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069<>:"|?*]/g;
 
 function cleanName(name: string): string {
-  let clean = name.replace(BAD_CHARACTERS, "_").replace(/[. ]+$/, "");
+  let clean = name.replace(BAD_CHARACTERS, "_").replace(/(?<![. ])[. ]+$/, "");
   if (clean.length > CLIPBOARD_FILE_LIMITS.name) {
     const dot = clean.lastIndexOf(".");
     const ending = dot > 0 && clean.length - dot <= 12 ? clean.slice(dot) : "";

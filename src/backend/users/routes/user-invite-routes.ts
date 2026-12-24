@@ -17,6 +17,7 @@ import { isAcceptableUsername, USERNAME_RULE_ERROR } from "../username.js";
 import {
   acceptInvite,
   createInvite,
+  inviterStillMay,
   inviteState,
   parseRoleIds,
 } from "../invites.js";
@@ -201,7 +202,10 @@ export function registerUserInviteRoutes(
       const invite = await createCurrentUserInviteRepository().findByTokenHash(
         hashToken(param(req, "token")),
       );
-      const state = invite ? inviteState(invite) : "invalid";
+      let state = invite ? inviteState(invite) : "invalid";
+      if (invite && state === "active" && !(await inviterStillMay(invite))) {
+        state = "revoked";
+      }
       res.json({ valid: state === "active", state });
     } catch (err) {
       authLogger.error("Failed to check an invite", err);

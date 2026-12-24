@@ -9,7 +9,8 @@ import { resolveHomeDirectory } from "./home-directory.js";
 import { readDirectory } from "./read-directory.js";
 import { getErrorMessage } from "../../utils/error-message.js";
 import type { Express } from "express";
-import { execChannel, getLiveSessionSftp, type SSHSession } from "./session.js";
+import { getLiveSessionSftp, type SSHSession } from "./session.js";
+import { execCollected } from "./exec-collected.js";
 import { isPathCheckMarker } from "./path-check-marker.js";
 import {
   formatMtime,
@@ -353,7 +354,7 @@ export function registerFileListingRoutes(
       }
       try {
         const escapedPath = escapeSingleQuoted(sshPath);
-        execChannel(
+        execCollected(
           sshConn,
           // BusyBox ls (routers) may not know --color, so try without it.
           `ls -la --color=never '${escapedPath}' 2>/dev/null || ls -la '${escapedPath}'`,
@@ -512,7 +513,7 @@ export function registerFileListingRoutes(
           `/bin/ls -la --color=never '${escapedPath}'`,
         );
 
-        execChannel(sshConn, sudoCommand, (err, stream) => {
+        execCollected(sshConn, sudoCommand, (err, stream) => {
           if (err) {
             release();
             ctx.log.error("SSH sudo listFiles error:", err);

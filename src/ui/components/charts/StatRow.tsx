@@ -37,20 +37,16 @@ export function StatRow({
 export function MiniStat({
   caption,
   value,
-  valueClassName,
   className,
 }: {
   caption: ReactNode;
   value: ReactNode;
-  valueClassName?: string;
   className?: string;
 }) {
   return (
     <div className={cn("flex flex-col gap-1", className)}>
       <span className="text-small text-fg-dim">{caption}</span>
-      <span className={cn("text-normal font-strong", valueClassName)}>
-        {value}
-      </span>
+      <span className="text-normal font-strong">{value}</span>
     </div>
   );
 }

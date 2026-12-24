@@ -558,7 +558,11 @@ Headers and cookies (Termix 26.11.2+): every answer from `/plugin-api/<id>/` and
 `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` and a default
 `Content-Security-Policy: object-src 'none'; base-uri 'none'; frame-ancestors 'self'`, so only Termix itself can
 frame a plugin page. A route that serves its own HTML page sets its own `Content-Security-Policy`, which replaces
-the default. Over HTTPS the session cookie is `__Host-jwt`; core
+the default. From Termix 27.1.0 core also adds `sandbox` (scripts, forms, popups and downloads allowed) to every page
+a route answers, also in a tab of its own: the page has an origin of its own, with no Termix login, cookies or
+storage. Put what it needs in the page, or give it public routes with a token in the path. PDF files stay as they are.
+Headers that act on the whole site (`Clear-Site-Data`, `Strict-Transport-Security`, `Service-Worker-Allowed` and so on)
+are dropped. Over HTTPS the session cookie is `__Host-jwt`; core
 rewrites the request so plugins still read it as `req.cookies.jwt` and in the `Cookie` header as `jwt`.
 
 ### Errors

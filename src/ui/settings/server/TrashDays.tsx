@@ -11,7 +11,7 @@ import { SettingRow } from "../parts";
 export function TrashDays() {
   const { t } = useTranslation();
   const confirm = useConfirm();
-  const [days, setDays] = React.useState("30");
+  const [days, setDays] = React.useState("");
   const [saved, setSaved] = React.useState<{ days: number; max: number }>({
     days: 30,
     max: 365,

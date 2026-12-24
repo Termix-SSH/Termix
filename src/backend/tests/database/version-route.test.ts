@@ -67,3 +67,32 @@ it("checks the channel the instance is on", async () => {
     expect.objectContaining({ channel: "beta", remoteVersion: "2.8.0-beta.1" }),
   );
 });
+
+it("keeps the page of the release feed within bounds", async () => {
+  const { ast: file, call } = routeCall(
+    "updates/version-routes.ts",
+    "/releases/rss",
+  );
+  const asked: string[] = [];
+  const handler = runInNewContext(
+    ts.transpileModule(`(${call.arguments[2].getText(file)})`, {
+      compilerOptions: { target: ts.ScriptTarget.ES2022 },
+    }).outputText,
+    {
+      clamp: (value: number, low: number, high: number) =>
+        Math.min(high, Math.max(low, value)),
+      databaseLogger: { warn: vi.fn(), error: vi.fn() },
+      REPO_OWNER: "o",
+      REPO_NAME: "r",
+      publishedReleases: () => [],
+      fetchGitHubAPI: async (path: string) => {
+        asked.push(path);
+        return { data: [], cached: false };
+      },
+    },
+  );
+  const res = { json: vi.fn(), status: vi.fn() };
+  res.status.mockReturnValue(res);
+  await handler({ query: { page: "99999", per_page: "-5" } }, res);
+  expect(asked).toEqual(["/repos/o/r/releases?page=50&per_page=1"]);
+});

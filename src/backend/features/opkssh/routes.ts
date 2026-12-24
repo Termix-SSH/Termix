@@ -119,10 +119,13 @@ export function registerRoutes(
     return `${base}${PLUGIN_PATH}`;
   };
 
-  const pathAfter = (req: Request, marker: string): string => {
-    const full = req.originalUrl || req.url;
-    const index = full.indexOf(marker);
-    return index === -1 ? "" : full.slice(index + marker.length);
+  /** What follows the sign in's id: nothing, or something from "/" or "?" on. */
+  const pathAfter = (req: Request): string => {
+    const [bare] = (req.originalUrl || req.url).split("?");
+    // Express puts a slash in front when nothing or only a query follows.
+    return /^\/(\?|$)/.test(req.url) && !bare.endsWith("/")
+      ? req.url.slice(1)
+      : req.url;
   };
 
   const sessionNotFound = (res: Response, requestId: string) => {
@@ -403,7 +406,7 @@ export function registerRoutes(
     const base = prefix(req);
     const chooserBase = `${base}/chooser/${requestId}`;
     const callbackBase = `${base}/callback/${requestId}`;
-    const targetPath = pathAfter(req, `/chooser/${requestId}`) || "/chooser";
+    const targetPath = pathAfter(req) || "/chooser";
 
     if (targetPath.startsWith("/select")) {
       await proxySelect(req, res, session, targetPath);
@@ -619,7 +622,7 @@ export function registerRoutes(
     }
 
     const callbackBase = `${prefix(req)}/callback/${requestId}`;
-    const after = pathAfter(req, `/callback/${requestId}`);
+    const after = pathAfter(req);
     // The listener serves /login-callback whatever the public path was.
     const targetPath =
       after === "" || after.startsWith("?") ? `/login-callback${after}` : after;

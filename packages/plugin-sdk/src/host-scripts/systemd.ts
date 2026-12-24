@@ -348,8 +348,8 @@ function schedules(value: string | undefined): string[] {
   if (!value) return [];
   const out: string[] = [];
   for (const line of value.split("\n")) {
-    const match = /\{\s*(\w+)=(.+?)\s*;/.exec(line);
-    if (match) out.push(`${match[1]}=${match[2]}`);
+    const match = /\{\s*(\w+)=([^;]+);/.exec(line);
+    if (match) out.push(`${match[1]}=${match[2].trimEnd()}`);
   }
   return out;
 }

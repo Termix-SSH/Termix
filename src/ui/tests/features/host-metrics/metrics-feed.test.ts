@@ -60,6 +60,23 @@ describe("useMetricsFeed", () => {
     expect(api.heartbeat).toHaveBeenLastCalledWith("v1", ["cpu"]);
   });
 
+  it("lets go of a viewer the server made after the last tile left", async () => {
+    const api = fakeApi();
+    let started: (value: { viewerSessionId: string }) => void = () => {};
+    api.startMetrics.mockReturnValueOnce(
+      new Promise((resolve) => (started = resolve)),
+    );
+    const view = renderHook(() =>
+      useCards(api as unknown as HostMetricsApi, 4, ["cpu"]),
+    );
+    await settle();
+    view.unmount();
+    started({ viewerSessionId: "late" });
+    await settle();
+    expect(api.stopMetrics).toHaveBeenLastCalledWith(4, "late");
+    expect(api.getMetrics).not.toHaveBeenCalled();
+  });
+
   it("registers again when the server dropped the viewer", async () => {
     const api = fakeApi();
     const view = renderHook(() =>
@@ -71,5 +88,27 @@ describe("useMetricsFeed", () => {
     expect(api.registerViewer).toHaveBeenCalledWith(3, ["cpu"]);
     view.unmount();
     expect(api.stopMetrics).toHaveBeenCalledWith(3, "v2");
+  });
+
+  it("asks nothing while the page is hidden, and at once when it is back", async () => {
+    const api = fakeApi();
+    renderHook(() => useCards(api as unknown as HostMetricsApi, 5, ["cpu"]));
+    await settle();
+    const page = vi.spyOn(document, "visibilityState", "get");
+    const show = (state: "hidden" | "visible") => {
+      page.mockReturnValue(state);
+      document.dispatchEvent(new Event("visibilitychange"));
+    };
+    show("hidden");
+    api.getMetrics.mockClear();
+    api.heartbeat.mockClear();
+    await settle(120_000);
+    expect(api.getMetrics).not.toHaveBeenCalled();
+    expect(api.heartbeat).not.toHaveBeenCalled();
+    show("visible");
+    await settle();
+    expect(api.getMetrics).toHaveBeenCalledTimes(1);
+    expect(api.heartbeat).toHaveBeenCalledTimes(1);
+    page.mockRestore();
   });
 });

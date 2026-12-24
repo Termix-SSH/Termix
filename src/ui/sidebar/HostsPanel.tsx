@@ -246,10 +246,9 @@ export function HostsPanel({
   onEditHost: (host: Host) => void;
   hostTree?: HostFolder;
   loading?: boolean;
-  /** Unused since editing moved to the Manage tab. */
-  onEditingChange?: (editing: boolean) => void;
   active?: boolean;
   query?: string;
+  /** Runs after a host opened, when the user picked that in the settings. */
   onCloseSidebar?: () => void;
 }) {
   const { t } = useTranslation();
@@ -309,7 +308,10 @@ export function HostsPanel({
   const groupKey = sidebarPrefs.groupKey;
   const filterState = sidebarPrefs.filters;
   const filterActive = Object.values(filterState).some((arr) => arr.length > 0);
-  const allTags = [...new Set(rawHosts.flatMap((h) => h.tags ?? []))];
+  const allTags = useMemo(
+    () => [...new Set(rawHosts.flatMap((h) => h.tags ?? []))],
+    [rawHosts],
+  );
 
   const smartFolders = useSmartFolders();
   const smartUses = (field: SmartRule["field"]) =>
@@ -365,6 +367,18 @@ export function HostsPanel({
     return nodes.map((node) => sortHostTree(node, sortKey, pinnedFirst));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- shownTree already changes with switches and sign in kinds
   }, [shownTree, smartFolders, usage, hostProtocols, sortKey, pinnedFirst]);
+
+  const rows = useMemo(
+    () =>
+      shownTree
+        ? [
+            ...smartNodes,
+            ...groupHosts(shownTree, groupKey, groupLabel, authOf).children,
+          ]
+        : [],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- groupLabel and authOf are new each render, their sources are listed
+    [shownTree, smartNodes, groupKey, sshAuthProviders, hostProtocols, t],
+  );
 
   const confirm = useConfirm();
   const [smartEdit, setSmartEdit] = useState<{
@@ -939,15 +953,7 @@ export function HostsPanel({
       {active && (
         <div className="flex flex-col flex-1 min-h-0">
           <SidebarTree
-            children={
-              shownTree
-                ? [
-                    ...smartNodes,
-                    ...groupHosts(shownTree, groupKey, groupLabel, authOf)
-                      .children,
-                  ]
-                : []
-            }
+            children={rows}
             onSmartFolder={(id, action) => void handleSmartFolder(id, action)}
             onOpenTab={(host, type, options) => {
               onOpenTab(host, type, options);

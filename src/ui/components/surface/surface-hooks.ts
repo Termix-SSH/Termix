@@ -1,14 +1,13 @@
 import { createContext, useCallback, useContext, useMemo } from "react";
 import type {
   SurfaceKind,
-  EditingWidth,
   ConfirmOptions,
 } from "@/components/surface/surface-scope";
 
 export interface ScopeValue {
   kind: SurfaceKind;
   overlay: HTMLElement | null;
-  openView: (id: string, width: EditingWidth) => void;
+  openView: (id: string) => void;
   closeView: (id: string) => void;
   topView: string | null;
   confirm: (options: ConfirmOptions) => Promise<boolean>;
@@ -28,7 +27,7 @@ export function useSurfaceKind(): SurfaceKind | null {
  */
 export function useSurfaceCover(): {
   overlay: HTMLElement | null;
-  openView: (id: string, width: EditingWidth) => void;
+  openView: (id: string) => void;
   closeView: (id: string) => void;
 } | null {
   const scope = useContext(ScopeContext);

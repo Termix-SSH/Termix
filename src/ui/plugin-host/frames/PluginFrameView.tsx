@@ -331,7 +331,7 @@ ${src}`;
 
   useLayoutEffect(() => {
     if (!cover || !surfaceCover) return;
-    surfaceCover.openView(coverId, cover);
+    surfaceCover.openView(coverId);
     return () => surfaceCover.closeView(coverId);
   }, [cover, surfaceCover, coverId]);
 

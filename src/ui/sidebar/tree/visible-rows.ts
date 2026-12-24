@@ -31,7 +31,7 @@ function hostHasMatch(host: Host, query: string): boolean {
   return (host.childHosts ?? []).some((child) => hostHasMatch(child, query));
 }
 
-export function folderHasMatch(folder: HostFolder, query: string): boolean {
+function folderHasMatch(folder: HostFolder, query: string): boolean {
   for (const child of folder.children) {
     if (isFolder(child)) {
       if (folderHasMatch(child, query)) return true;

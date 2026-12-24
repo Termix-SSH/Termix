@@ -309,6 +309,9 @@ export function FrameSidebar({
                     tabs.connectHost(host, type, options);
                     onNavigate();
                   }}
+                  onCloseSidebar={() => {
+                    if (!isMobile) left.setOpen(false);
+                  }}
                   onEditHost={(host) => {
                     hosts.edit(host);
                     onNavigate();

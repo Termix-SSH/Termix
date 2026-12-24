@@ -2,9 +2,6 @@ import { authApi } from "@/main-axios";
 import { createTtlRequestCache } from "@/lib/ttl-request-cache";
 import type { CustomKeybinding } from "@/types/keybindings";
 
-// OPEN TABS API
-// ============================================================================
-
 export interface OpenTabRecord {
   id: string;
   userId: string;
@@ -102,10 +99,6 @@ export async function getSessionTimeoutMinutes(): Promise<number> {
   const response = await authApi.get("/open-tabs/session-timeout");
   return Number(response.data?.minutes) || 30;
 }
-
-// ============================================================================
-// USER PREFERENCES API
-// ============================================================================
 
 export interface UserPreferences {
   reopenTabsOnLogin: boolean;

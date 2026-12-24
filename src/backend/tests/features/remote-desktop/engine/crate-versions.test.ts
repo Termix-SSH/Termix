@@ -25,7 +25,11 @@ describe("engine crates with security fixes", () => {
   it.each([
     ["crypto-bigint", [0, 7, 6]],
     ["ctutils", [0, 4, 4]],
-    ["libz-sys", [1, 1, 31]],
+    ["curve25519-dalek", [5, 1, 0]],
+    ["libz-sys", [1, 1, 33]],
+    ["p521", [0, 14, 1]],
+    ["rustls-webpki", [0, 103, 16]],
+    ["url", [2, 5, 9]],
   ])("%s is at least the fixed release", (name, min) => {
     const found = versionsOf(name);
     expect(found.length).toBeGreaterThan(0);

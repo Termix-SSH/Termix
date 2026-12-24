@@ -31,11 +31,9 @@ const GROUPS: Array<{
 export function AfterUpdateSection({
   view,
   onChanged,
-  readOnly,
 }: {
   view: AfterUpdateView | null;
   onChanged: () => Promise<void> | void;
-  readOnly?: boolean;
 }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState<string | null>(null);
@@ -90,8 +88,7 @@ export function AfterUpdateSection({
   };
 
   const action = (entry: OldPluginEntry) => {
-    if (readOnly || entry.status === "back" || entry.status === "retired")
-      return undefined;
+    if (entry.status === "back" || entry.status === "retired") return undefined;
     const label =
       entry.status === "off"
         ? t("plugins.manager.afterUpdate.turnOn")
@@ -207,34 +204,30 @@ export function AfterUpdateSection({
                 })
               : t("plugins.manager.afterUpdate.fileHint")}
           </p>
-          {!readOnly && (
-            <>
-              <input
-                ref={fileInput}
-                type="file"
-                accept=".tar,application/x-tar"
-                className="hidden"
-                aria-label={t("plugins.manager.afterUpdate.pickFile")}
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  event.target.value = "";
-                  if (file) void upload(file);
-                }}
-              />
-              <Button
-                variant="outline"
-                size="sm"
-                className="gap-1"
-                disabled={busy !== null}
-                onClick={() => fileInput.current?.click()}
-              >
-                <UploadIcon className="size-icon" />
-                {busy === "file"
-                  ? t("plugins.manager.afterUpdate.working")
-                  : t("plugins.manager.afterUpdate.pickFile")}
-              </Button>
-            </>
-          )}
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".tar,application/x-tar"
+            className="hidden"
+            aria-label={t("plugins.manager.afterUpdate.pickFile")}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (file) void upload(file);
+            }}
+          />
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-1"
+            disabled={busy !== null}
+            onClick={() => fileInput.current?.click()}
+          >
+            <UploadIcon className="size-icon" />
+            {busy === "file"
+              ? t("plugins.manager.afterUpdate.working")
+              : t("plugins.manager.afterUpdate.pickFile")}
+          </Button>
         </div>
       </section>
     </div>

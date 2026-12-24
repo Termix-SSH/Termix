@@ -4,7 +4,10 @@ import { AuthManager } from "../../auth/auth-manager.js";
 import { answerIfBusy, hashPassword } from "../../auth/passwords.js";
 import { authLogger } from "../../logging/logger.js";
 import { logAudit, getRequestMeta } from "../../audit/audit-logger.js";
-import { loginRateLimiter } from "../../auth/login-rate-limiter.js";
+import {
+  attemptName,
+  loginRateLimiter,
+} from "../../auth/login-rate-limiter.js";
 import {
   createCurrentCredentialRepository,
   createCurrentHostRepository,
@@ -213,7 +216,9 @@ export function registerUserPasswordResetRoutes(
     }
 
     try {
-      const lockStatus = loginRateLimiter.isResetCodeLocked(username);
+      const user = await createCurrentUserRepository().findByUsername(username);
+      const triesName = attemptName(username, user?.username);
+      const lockStatus = loginRateLimiter.isResetCodeLocked(triesName);
       if (lockStatus.locked) {
         authLogger.warn(
           "Reset code verification blocked due to rate limiting",
@@ -230,13 +235,12 @@ export function registerUserPasswordResetRoutes(
         });
       }
 
-      loginRateLimiter.recordResetCodeAttempt(username);
+      loginRateLimiter.recordResetCodeAttempt(triesName);
 
-      const user = await createCurrentUserRepository().findByUsername(username);
       const tempToken = user && (await redeemResetCode(user.id, resetCode));
       if (!user || !tempToken) {
         const remainingAttempts =
-          loginRateLimiter.getRemainingResetCodeAttempts(username);
+          loginRateLimiter.getRemainingResetCodeAttempts(triesName);
         authLogger.warn("Reset code verification failed", {
           operation: "reset_code_verify_failed",
           username,
@@ -247,7 +251,7 @@ export function registerUserPasswordResetRoutes(
           .json({ error: BAD_RESET_CODE, remainingAttempts });
       }
 
-      loginRateLimiter.resetResetCodeAttempts(username);
+      loginRateLimiter.resetResetCodeAttempts(triesName);
       res.json({
         message: "Reset code verified",
         tempToken,

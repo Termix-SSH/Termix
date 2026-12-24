@@ -57,6 +57,8 @@ const router = express.Router();
  */
 router.use("/:pluginId", (req: Request, res: Response, next) => {
   const pluginId = String(req.params.pluginId);
+  // An escaped id never gets here from a client, and path rules can't read it.
+  if (!req.baseUrl.endsWith(`/${pluginId}`)) return notServing(res, "");
   const pluginRouter = getPluginRouter(pluginId);
 
   if (pluginRouter) {

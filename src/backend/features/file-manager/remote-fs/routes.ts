@@ -9,6 +9,7 @@ import {
   receiveUpload,
   type StreamedFile,
 } from "../../../http/streamed-upload.js";
+import { ExpiringMap } from "../../../utils/expiring-map.js";
 import { typedAddress } from "../../../hosts/typed-address.js";
 import { RemoteStopError } from "./limits.js";
 import { openRemote } from "./remote.js";
@@ -717,7 +718,7 @@ export function registerRemoteRoutes<S>(
     }
   });
 
-  const cancelled = new Set<string>();
+  const cancelled = new ExpiringMap<true>(10 * 60_000, 1000);
 
   app.post(at("/deleteItems"), async (req, res) => {
     const found = owned(req, res);
@@ -739,7 +740,7 @@ export function registerRemoteRoutes<S>(
         : "";
     const results: Array<{ path: string; error?: string }> = [];
     for (const path of new Set(paths as string[])) {
-      if (key && cancelled.has(key)) {
+      if (key && cancelled.get(key)) {
         results.push({ path, error: "Cancelled" });
         continue;
       }
@@ -757,8 +758,8 @@ export function registerRemoteRoutes<S>(
   app.post(at("/deleteItems/cancel"), (req, res) => {
     const found = owned(req, res);
     if (!found) return;
-    if (typeof req.body?.opId === "string")
-      cancelled.add(`${found.sessionId}:${req.body.opId}`);
+    if (typeof req.body?.opId === "string" && req.body.opId.length <= 100)
+      cancelled.set(`${found.sessionId}:${req.body.opId}`, true);
     res.json({ status: "success" });
   });
 

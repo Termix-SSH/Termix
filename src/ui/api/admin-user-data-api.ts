@@ -1,8 +1,6 @@
 import { authApi, handleApiError, sshHostApi } from "@/main-axios";
 import type { SSHHost, SSHHostData } from "@/types/index";
 
-// ADMIN USER DATA MANAGEMENT
-// ============================================================================
 // Wrappers over the regular data-plane endpoints that act on another user's
 // data via the X-Admin-Target-User header (admin only, audited server-side).
 // They intentionally bypass the host request caches: the data belongs to the

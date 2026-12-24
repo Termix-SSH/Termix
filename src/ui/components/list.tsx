@@ -25,11 +25,14 @@ export function List({
   fill = false,
   endLine = false,
   separated = false,
+  ref,
   className,
   children,
 }: {
   /** Names the list for screen readers. */
   label?: string;
+  /** The box itself, which scrolls when it has a height. */
+  ref?: React.Ref<HTMLDivElement>;
   /** Shown instead of the rows when there are none. */
   empty?: React.ReactNode;
   /** Fills its pane: scrolls, no box. */
@@ -48,6 +51,7 @@ export function List({
     "[&>[data-slot=list-row]:last-child]:border-b-0 [&>[data-slot=list-group]:last-child]:border-b-0";
   return (
     <div
+      ref={ref}
       role="group"
       aria-label={label}
       data-slot="list"
@@ -326,7 +330,6 @@ export function ListGroup({
   actions,
   dropActive,
   onDropItem,
-  emptyText,
   className,
   children,
 }: {
@@ -342,7 +345,6 @@ export function ListGroup({
   /** True while something is dragged that could drop in here. */
   dropActive?: boolean;
   onDropItem?: () => void;
-  emptyText?: React.ReactNode;
   className?: string;
   children?: React.ReactNode;
 }) {
@@ -376,7 +378,7 @@ export function ListGroup({
         }}
         className={cn(
           "flex h-row min-w-0 shrink-0 select-none items-center gap-2 px-2 text-normal font-strong text-fg outline-none pointer-coarse:h-touch",
-          open && children && !(empty && !emptyText) && "line-b",
+          open && children && !empty && "line-b",
           onToggle && "cursor-pointer hover:bg-hover",
           dragOver && dropActive && "bg-selected text-selected-fg",
         )}
@@ -423,14 +425,7 @@ export function ListGroup({
           </span>
         )}
       </div>
-      {open &&
-        (empty && emptyText ? (
-          <div className="flex h-row items-center px-6 text-small text-fg-dim">
-            {emptyText}
-          </div>
-        ) : (
-          children
-        ))}
+      {open && children}
     </div>
   );
 }

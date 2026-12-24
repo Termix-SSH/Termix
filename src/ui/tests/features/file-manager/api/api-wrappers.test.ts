@@ -32,12 +32,12 @@ vi.mock("@/features/file-manager/lib/local-events", () => ({
 }));
 vi.mock("@/lib/frontend-logger", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  createFrontendLogger: () => ({
+  fileLogger: {
     info: vi.fn(),
     success: vi.fn(),
     warn: vi.fn(),
     error: vi.fn(),
-  }),
+  },
 }));
 
 type Mock = ReturnType<typeof vi.fn>;

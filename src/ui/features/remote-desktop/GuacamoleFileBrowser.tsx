@@ -52,19 +52,23 @@ export function GuacamoleFileBrowser({
   // The last finished upload, shown in the panel instead of a toast.
   const [done, setDone] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const asked = useRef(0);
 
   const refresh = useCallback(
     async (target: string) => {
+      const ask = ++asked.current;
       setLoading(true);
       setError(null);
       try {
-        setEntries(await listDirectory(filesystem, target));
+        const list = await listDirectory(filesystem, target);
+        if (ask !== asked.current) return;
+        setEntries(list);
       } catch (err) {
+        if (ask !== asked.current) return;
         setEntries([]);
         setError(anyErrorMessage(err, t("remoteDesktop.files.listFailed")));
-      } finally {
-        setLoading(false);
       }
+      setLoading(false);
     },
     [filesystem, t],
   );

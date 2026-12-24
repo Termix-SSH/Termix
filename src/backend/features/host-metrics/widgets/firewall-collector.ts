@@ -306,7 +306,7 @@ export function detectFirewall(readFirewall: FirewallReader): FirewallMetrics {
 
   const iptablesResult = readFirewall("iptables-save");
   const iptables = (iptablesResult?.stdout ?? "").replace(/\r/g, "");
-  const tableBlock = /^\*(\w+)[ \t]*\n([\s\S]*?)^COMMIT[ \t]*$/gm;
+  const tableBlock = /^\*(\w+)[ \t]*\n((?:(?!\*|COMMIT).*\n)*)COMMIT[ \t]*$/gm;
   const tables = [...iptables.matchAll(tableBlock)];
   const dataLines = (text: string) =>
     text
@@ -352,7 +352,9 @@ export function detectFirewall(readFirewall: FirewallReader): FirewallMetrics {
     ...nft.matchAll(/^table\s+(\S+)\s+("(?:\\.|[^"\\])*"|[^\s{]+)\s*\{/gm),
   ];
   const nftSyntax = nft
-    .replace(/"(?:\\.|[^"\\])*"/g, '""')
+    .replace(/\\.|"(?:\\.|[^"\\])*"/g, (part) =>
+      part.startsWith('"') ? '""' : part,
+    )
     .replace(/#.*$/gm, "");
   let depth = 0;
   let balanced = true;

@@ -156,6 +156,12 @@ export function CredentialForm({
     onDirtyChange?.(true);
   };
 
+  /** A typed secret replaces the saved one. */
+  const setTyped = (key: "password" | "passphrase", value: string) => {
+    setForm((prev) => ({ ...prev, [key]: value, [`${key}Changed`]: true }));
+    onDirtyChange?.(true);
+  };
+
   const showPassword = async () => {
     if (!credential) return;
     try {
@@ -453,24 +459,14 @@ export function CredentialForm({
               }}
               password={referencePassword}
               onPassword={(value: string) => {
-                setForm((prev) => ({
-                  ...prev,
-                  password: value,
-                  passwordChanged: true,
-                }));
-                onDirtyChange?.(true);
+                setTyped("password", value);
               }}
               privateKey={form.key}
               privateKeySaved={stored.hasKey && !form.key}
               onPrivateKey={(value: string) => set("key", value)}
               passphrase={form.passphrase}
               onPassphrase={(value: string) => {
-                setForm((prev) => ({
-                  ...prev,
-                  passphrase: value,
-                  passphraseChanged: true,
-                }));
-                onDirtyChange?.(true);
+                setTyped("passphrase", value);
               }}
               onUsername={(value: string) => set("username", value)}
             />
@@ -493,20 +489,10 @@ export function CredentialForm({
                   className="flex-1"
                   value={form.password}
                   onGenerate={(value) => {
-                    setForm((prev) => ({
-                      ...prev,
-                      password: value,
-                      passwordChanged: true,
-                    }));
-                    onDirtyChange?.(true);
+                    setTyped("password", value);
                   }}
                   onChange={(event) => {
-                    setForm((prev) => ({
-                      ...prev,
-                      password: event.target.value,
-                      passwordChanged: true,
-                    }));
-                    onDirtyChange?.(true);
+                    setTyped("password", event.target.value);
                   }}
                 />
                 {!isNew && stored.hasPassword && !form.password && (
@@ -590,20 +576,10 @@ export function CredentialForm({
                     aria-label={t("hosts.keyPassphraseOptional")}
                     value={form.passphrase}
                     onGenerate={(value) => {
-                      setForm((prev) => ({
-                        ...prev,
-                        passphrase: value,
-                        passphraseChanged: true,
-                      }));
-                      onDirtyChange?.(true);
+                      setTyped("passphrase", value);
                     }}
                     onChange={(event) => {
-                      setForm((prev) => ({
-                        ...prev,
-                        passphrase: event.target.value,
-                        passphraseChanged: true,
-                      }));
-                      onDirtyChange?.(true);
+                      setTyped("passphrase", event.target.value);
                     }}
                   />
                 </FormRow>

@@ -65,6 +65,17 @@ export function useHostStatus(
   return statusCheckEnabled ? status : null;
 }
 
+/** Whether the host answered with another key than the saved one. */
+export function useHostKeyChanged(hostId: number): boolean {
+  const store = useStatusStore();
+  const changed = () => store.hasChangedKey(hostId);
+  return useSyncExternalStore(
+    (onChange) => store.subscribeHost(hostId, onChange),
+    changed,
+    changed,
+  );
+}
+
 /** Meta flags without depending on the full status map. */
 export function useServerStatusMeta(): {
   initialLoadComplete: boolean;

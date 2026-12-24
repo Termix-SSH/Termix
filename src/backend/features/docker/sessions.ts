@@ -1,6 +1,7 @@
 import type { Client } from "ssh2";
 import type { PluginSchedule } from "../../plugins/sdk/backend.js";
 import type { ContainerRuntime } from "./container-runtime.js";
+import { MAX_OUTPUT_BYTES } from "./stack-io.js";
 import { prepareExec, type DockerCli } from "./docker-cli.js";
 import { type FeatureLogger } from "../shared/logger.js";
 import { collectExec } from "../shared/exec.js";
@@ -67,7 +68,10 @@ export async function execOnClient(
     (cmd, callback) =>
       client.exec(cmd, (err, stream) => callback(err ?? undefined, stream)),
     run.command,
-    run.stdin ? { stdin: run.stdin } : {},
+    {
+      maxStdoutBytes: MAX_OUTPUT_BYTES,
+      ...(run.stdin ? { stdin: run.stdin } : {}),
+    },
   );
   if (result.code !== 0) {
     throw new Error(result.stderr || `Command exited with code ${result.code}`);

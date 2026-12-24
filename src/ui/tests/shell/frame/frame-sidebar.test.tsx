@@ -8,6 +8,7 @@ const m = vi.hoisted(() => ({
   tabs: [] as Tab[],
   openHostEditor: vi.fn(),
   setWidth: vi.fn(),
+  setOpen: vi.fn(),
 }));
 
 vi.mock("@/app-api", async (importOriginal) => ({
@@ -25,6 +26,7 @@ vi.mock("@/shell/controller/shell-context", async (importOriginal) => ({
         open: true,
         width: 240,
         setWidth: m.setWidth,
+        setOpen: m.setOpen,
         startResize: vi.fn(),
         resetWidth: vi.fn(),
       },
@@ -37,7 +39,9 @@ vi.mock("@/hosts/use-host-policy", () => ({
   useHostPolicy: () => ({ manualCreate: m.manualCreate }),
 }));
 vi.mock("@/sidebar/HostsPanel", () => ({
-  HostsPanel: () => <div data-testid="hosts" />,
+  HostsPanel: (props: { onCloseSidebar?: () => void }) => (
+    <div data-testid="hosts" onClick={props.onCloseSidebar} />
+  ),
 }));
 vi.mock("@/shell/frame/pages", () => ({
   usePages: () => [],
@@ -82,6 +86,12 @@ describe("FrameSidebar", () => {
     expect(m.openHostEditor).toHaveBeenCalledTimes(1);
     expect(onNavigate).toHaveBeenCalled();
     expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("hides itself when the tree asks for it after opening a host", () => {
+    render(<FrameSidebar layout={DEFAULT_LAYOUT} onNavigate={vi.fn()} />);
+    fireEvent.click(screen.getByTestId("hosts"));
+    expect(m.setOpen).toHaveBeenCalledWith(false);
   });
 
   it("sizes with the arrow keys", () => {

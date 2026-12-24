@@ -10,9 +10,6 @@ import type {
   SourceTypeInfo,
 } from "../../types/host-sources";
 
-// HOST SOURCES
-// ============================================================================
-
 /** What the form sends, for a new source and a saved one. */
 export interface HostSourceInput {
   type: string;

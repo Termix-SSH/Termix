@@ -135,7 +135,16 @@ export function registerStateRoutes(router: Router): void {
 
         const isDryRun =
           req.query.dryRun === "1" || req.query.dryRun === "true";
-        const declared = declaredCapabilities(record.manifestJson);
+        // What it brings along counts too: dependencies start with it, and
+        // the plugins that need it stop with it.
+        const change = await planStateChange(pluginId, enabled);
+        const { loader } = getPluginRuntime();
+        const declared = [
+          ...declaredCapabilities(record.manifestJson),
+          ...[...change.enable, ...change.disable].flatMap(
+            (id) => loader.get(id)?.manifest.capabilities ?? [],
+          ),
+        ];
         const heldReason = enabled
           ? needsHold(declared).length > 0
           : declared.some((capability) =>
@@ -155,11 +164,7 @@ export function registerStateRoutes(router: Router): void {
         }
 
         if (isDryRun) {
-          res.json({
-            id: pluginId,
-            enabled,
-            ...(await planStateChange(pluginId, enabled)),
-          });
+          res.json({ id: pluginId, enabled, ...change });
           return;
         }
 
@@ -234,7 +239,9 @@ export function registerStateRoutes(router: Router): void {
    *       404:
    *         description: No such plugin, or it is not on disk.
    *       409:
-   *         description: Safe mode is on and the plugin is not a layout or theme.
+   *         description: >
+   *           The plugin is off (`PLUGIN_DISABLED`), or safe mode is on and it is
+   *           not a layout or theme.
    *       500:
    *         description: The plugin failed to start again.
    */
@@ -250,6 +257,15 @@ export function registerStateRoutes(router: Router): void {
         const record = await repository.findById(pluginId);
         if (!record) {
           res.status(404).json({ error: "Plugin not found" });
+          return;
+        }
+
+        // Turning one on goes through the state route, with its checks.
+        if (record.state === "disabled") {
+          res.status(409).json({
+            error: "The plugin is off. Turn it on instead",
+            code: "PLUGIN_DISABLED",
+          });
           return;
         }
 

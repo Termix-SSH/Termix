@@ -4,10 +4,6 @@ import { type HostFolder } from "@/types/ui-types";
 import { FolderItem } from "@/sidebar/tree/FolderItem/FolderItem";
 import { folderHostCount } from "@/sidebar/tree/FolderItem/folder-host-count";
 
-vi.mock("@/lib/server-status", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  useServerStatus: () => ({ getStatus: () => "online" }),
-}));
 vi.mock("@/sidebar/tree/HostItem/HostItem", () => ({
   HostItem: () => null,
   statusCheckEnabled: () => true,
@@ -24,27 +20,20 @@ function renderFolder(onToggleFolder = vi.fn(), target = folder) {
   render(
     <FolderItem
       folder={target}
-      flat
-      onOpenTab={noop}
-      onDeleteHost={noop}
-      onDuplicateHost={noop}
-      openFolders={new Set()}
+      depth={0}
+      stripeIndex={0}
+      searching={false}
+      open={false}
+      reorderEdge={null}
       onToggleFolder={onToggleFolder}
       selectionMode={false}
       selectedHostIds={new Set()}
-      onToggleSelect={noop}
       onToggleSelectFolder={noop}
-      openMenuHostId={null}
-      onMenuOpenChange={noop}
-      openTrayHostId={null}
-      onTrayOpenChange={noop}
       onManageFolder={noop}
       onDeleteFolder={noop}
       onOpenAllSessions={noop}
       onMoveHostsToFolder={noop}
       draggedHostIds={null}
-      onDragHostStart={noop}
-      onDragEnd={noop}
     />,
   );
   return onToggleFolder;
@@ -121,8 +110,13 @@ it("counts sub-hosts in the folder total", () => {
   const nested = {
     ...folder,
     children: [
-      { id: "1", name: "a", childHosts: [{ id: "2", name: "b" }] },
-      { id: "3", name: "c" },
+      {
+        id: "1",
+        name: "a",
+        status: "online",
+        childHosts: [{ id: "2", name: "b", status: "online" }],
+      },
+      { id: "3", name: "c", status: "online" },
     ],
   } as unknown as HostFolder;
   expect(folderHostCount(nested)).toBe(3);

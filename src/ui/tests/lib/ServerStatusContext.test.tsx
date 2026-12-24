@@ -11,6 +11,7 @@ vi.mock("@/main-axios", () => api);
 const { ServerStatusProvider } = await import("@/lib/ServerStatusContext");
 const {
   getLiveHostStatus,
+  useHostKeyChanged,
   useHostStatus,
   useOptionalHostStatusEntry,
   useServerStatus,
@@ -30,7 +31,7 @@ beforeEach(() => {
   api.hostStatusChecksOff.mockReturnValue(false);
   api.getAllServerStatuses.mockResolvedValue({
     "1": { status: "online", lastChecked: "t" },
-    "2": { status: "down" },
+    "2": { status: "down", reason: "host_key_changed" },
     nope: { status: "online" },
   });
 });
@@ -44,6 +45,7 @@ describe("ServerStatusProvider", () => {
         one: useHostStatus(1),
         two: useHostStatus(2),
         off: useHostStatus(1, false),
+        keys: [useHostKeyChanged(1), useHostKeyChanged(2)],
         meta: useServerStatusMeta(),
         entry: useOptionalHostStatusEntry(1),
         missing: useOptionalHostStatusEntry(99),
@@ -53,6 +55,7 @@ describe("ServerStatusProvider", () => {
     await waitFor(() => expect(result.current.one).toBe("online"));
     expect(result.current.two).toBe("offline");
     expect(result.current.off).toBeNull();
+    expect(result.current.keys).toEqual([false, true]);
     expect(result.current.meta.initialLoadComplete).toBe(true);
     expect(result.current.entry).toEqual({ status: "online" });
     expect(result.current.missing).toBeNull();

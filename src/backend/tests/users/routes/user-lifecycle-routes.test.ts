@@ -524,4 +524,34 @@ describe("invites", () => {
     });
     expect(check.body).toEqual({ valid: false, state: "revoked" });
   });
+
+  it("a link works only while its maker could still make it", async () => {
+    const link = async (body: Record<string, unknown>) =>
+      String((await invoke("post", "/invites", { body })).body?.token);
+    const check = async (token: string) =>
+      (await invoke("get", "/invites/redeem/:token", { params: { token } }))
+        .body;
+    const accept = async (token: string) =>
+      (
+        await invoke("post", "/invites/redeem/:token/accept", {
+          params: { token },
+          body: { username: "back", password: "Long-pass-123!" },
+        })
+      ).statusCode;
+    const [byAdmin, admin] = [await link({}), await link({ makeAdmin: true })];
+    asHelpdesk();
+    const plain = await link({});
+
+    state.users.get("admin1")!.isAdmin = false;
+    expect(await check(byAdmin)).toEqual({ valid: false, state: "revoked" });
+    expect(await check(plain)).toEqual({ valid: true, state: "active" });
+    expect(await check(admin)).toEqual({ valid: false, state: "revoked" });
+    expect(await accept(admin)).toBe(404);
+
+    state.users.get("help1")!.disabledAt = "2026-01-01T00:00:00.000Z";
+    expect(await accept(plain)).toBe(404);
+    state.users.delete("help1");
+    expect(await accept(plain)).toBe(404);
+    expect(state.promoted).toEqual([]);
+  });
 });

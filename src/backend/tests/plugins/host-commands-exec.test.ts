@@ -82,6 +82,15 @@ describe("execCommand", () => {
     });
   });
 
+  it("stops a command that prints without end", async () => {
+    const { client } = fakeClient(() => ({
+      stdout: Buffer.alloc(64 * 1024 * 1024 + 1),
+    }));
+    await expect(execCommand(client, "yes")).rejects.toThrow(
+      "The command printed too much",
+    );
+  });
+
   it("rejects on exec errors, stream errors and timeouts", async () => {
     await expect(
       execCommand(

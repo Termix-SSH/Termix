@@ -26,7 +26,7 @@ export function normalizeRegistry(value: unknown): string | null {
   const host = value
     .trim()
     .replace(/^https?:\/\//i, "")
-    .replace(/\/.*$/, "")
+    .split("/")[0]
     .toLowerCase();
   if (!host) return null;
   if (/^(index\.|registry-1\.|registry\.)?docker\.(io|com)$/.test(host)) {

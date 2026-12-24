@@ -78,7 +78,6 @@ type FileManagerToolbarProps = {
   localPaneOpen?: boolean;
   onToggleLocalPane?: () => void;
   /** Desktop directories sidebar (mobile uses the overlay instead). */
-  sidebarOpen?: boolean;
   onToggleSidebar?: () => void;
   /** Side panel layout: path on its own line, icon only buttons, wrapping. */
   compact?: boolean;

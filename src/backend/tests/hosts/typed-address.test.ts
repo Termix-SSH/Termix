@@ -17,6 +17,11 @@ describe("typed quick connect addresses", () => {
       "fe80::1",
       "::ffff:127.0.0.1",
       "::ffff:169.254.169.254",
+      "::127.0.0.1",
+      "64:ff9b::7f00:1",
+      "64:ff9b::a9fe:a9fe",
+      "fd00:ec2::254",
+      "100.100.100.200",
       "not-an-ip",
     ]) {
       expect(isRefusedAddress(address), address).toBe(true);
