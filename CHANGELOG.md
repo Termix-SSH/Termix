@@ -215,6 +215,10 @@
 
 ### Changed
 
+- Import a Termix file is one entry on the Hosts page, with a switch to replace hosts you already have
+- Import from another app also takes SSH config, and its summary says how many hosts were already here
+- The Credentials table shows the Attention column without scrolling
+- Picking a host again when changing a login on many hosts checks that host again
 - Settings, Terminal shows the common choices, and the rest sit under Advanced
 - Settings, Security starts with the settings, with sessions and the audit log below them
 - The host form offers password, key and credential first. SSH agent and none are under Other methods
