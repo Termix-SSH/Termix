@@ -23,12 +23,13 @@ const FILES = "/plugin-api/file-manager";
 let app: Awaited<ReturnType<typeof startOwn>>;
 let me: Client;
 let hostId = 0;
+const userData = fs.mkdtempSync("/tmp/termix-e2e-user-");
 
 beforeAll(async () => {
   await sshHost();
   app = await startOwn({
     ELECTRON_EMBEDDED: "true",
-    ELECTRON_USER_DATA: fs.mkdtempSync("/tmp/termix-e2e-user-"),
+    ELECTRON_USER_DATA: userData,
   });
   const page = new Client(null, { "x-electron-app": "true" }, app.url);
   const { token } = await page.post("/users/internal/auto-session");
@@ -38,6 +39,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await me?.post("/sync/link/unlink", { keepData: false });
   await app?.stop();
+  fs.rmSync(userData, { recursive: true, force: true });
   await closeHost();
 });
 
@@ -96,9 +98,12 @@ it("runs a client tunnel through the server", async () => {
     expect(await me.post(`${TUNNELS}/start`, { tunnel, index: 0 })).toEqual(
       expect.objectContaining({ success: true }),
     );
-    await events.until("a connected tunnel", () =>
-      events.messages.some((m) => m.statuses?.[tunnel.name]?.connected),
+    const status = await events.until("the tunnel's result", () =>
+      events.messages
+        .map((m) => m.statuses?.[tunnel.name])
+        .find((s) => s?.connected || s?.status === "ERROR"),
     );
+    expect(status).toMatchObject({ connected: true });
     expect(await greeting(sourcePort)).toMatch(/^SSH-2\.0/);
     await me.post(`${TUNNELS}/stop`, { tunnelName: tunnel.name });
     await expect(greeting(sourcePort)).rejects.toThrow("ECONNREFUSED");
