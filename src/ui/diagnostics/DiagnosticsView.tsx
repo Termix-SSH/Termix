@@ -409,6 +409,7 @@ export function DiagnosticsView({
                   </p>
                 )}
                 <pre
+                  translate="no"
                   className={`max-h-[50vh] overflow-auto p-3 font-mono text-small whitespace-pre-wrap break-all thin-scrollbar ${kit.hoverFill} ${kit.lineBox}`}
                 >
                   {report.text.length > PREVIEW_CHARS

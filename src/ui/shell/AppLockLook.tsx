@@ -61,7 +61,7 @@ export default function AppLockLook() {
           toHexColor(tokenColor(token)),
         ]),
       ) as DesktopLockLook["colors"];
-      desktopBridge()?.appLock?.setLook({ texts, colors });
+      desktopBridge()?.appLock?.setLook({ texts, colors, lang: i18n.language });
     };
     send();
     const observer = new MutationObserver(send);

@@ -21,7 +21,10 @@ export function RedirectUriSetting() {
         {t("settings.redirectUri.label")}
       </span>
       <div className="flex min-w-0 items-center gap-1">
-        <code className="flex-1 min-w-0 truncate text-small font-mono text-fg-dim px-2 py-1">
+        <code
+          translate="no"
+          className="flex-1 min-w-0 truncate text-small font-mono text-fg-dim px-2 py-1"
+        >
           {uri}
         </code>
         <Button

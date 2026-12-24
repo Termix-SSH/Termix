@@ -400,7 +400,10 @@ export function AppImportView({
             ))}
           </List>
           {commands.length > 0 && (
-            <pre className="max-h-side-list min-w-0 overflow-auto whitespace-pre-wrap break-all p-3 font-mono text-small text-fg-dim">
+            <pre
+              translate="no"
+              className="max-h-side-list min-w-0 overflow-auto whitespace-pre-wrap break-all p-3 font-mono text-small text-fg-dim"
+            >
               {commands
                 .map((w) => `${w.name}\n    ${w.detail ?? ""}`)
                 .join("\n")}

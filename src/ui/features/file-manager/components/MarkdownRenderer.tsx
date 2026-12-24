@@ -75,6 +75,7 @@ export function MarkdownRenderer({
               </SyntaxHighlighter>
             ) : (
               <code
+                translate="no"
                 className={`px-1 py-0 rounded-control text-normal font-mono ${kit.hoverFill}`}
                 {...props}
               >

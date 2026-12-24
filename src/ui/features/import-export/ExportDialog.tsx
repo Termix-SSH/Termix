@@ -343,7 +343,10 @@ export function ExportDialog({
             icon={<CodeIcon />}
             bodyClassName="gap-0 p-0"
           >
-            <pre className="max-h-side-list min-w-0 overflow-auto whitespace-pre p-3 font-mono text-small text-fg-dim">
+            <pre
+              translate="no"
+              className="max-h-side-list min-w-0 overflow-auto whitespace-pre p-3 font-mono text-small text-fg-dim"
+            >
               {isSsh ? (ssh?.config ?? "") : preview}
             </pre>
           </SectionCard>

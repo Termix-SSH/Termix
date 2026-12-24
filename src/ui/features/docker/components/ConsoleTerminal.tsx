@@ -606,6 +606,7 @@ function ConsoleTerminalInner({
       >
         <div
           ref={xtermRef}
+          translate="no"
           className="h-full w-full"
           style={{
             // Hidden but still laid out, so fit() measures the real size.

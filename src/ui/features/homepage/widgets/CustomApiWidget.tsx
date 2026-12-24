@@ -164,7 +164,10 @@ function CustomApiWidget({
     <div className="flex flex-col w-full h-full overflow-hidden">
       {titleBar}
       <div className="flex-1 overflow-auto p-2">
-        <pre className="text-small text-fg whitespace-pre-wrap break-all font-mono">
+        <pre
+          translate="no"
+          className="text-small text-fg whitespace-pre-wrap break-all font-mono"
+        >
           {JSON.stringify(data, null, 2)}
         </pre>
       </div>

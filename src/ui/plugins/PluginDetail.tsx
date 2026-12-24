@@ -323,7 +323,10 @@ export function PluginDetail({
                 {plugin.env.map((v) => (
                   <div key={v.name} className="flex flex-col gap-1 py-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <code className="font-mono text-small font-strong">
+                      <code
+                        translate="no"
+                        className="font-mono text-small font-strong"
+                      >
                         {v.name}
                       </code>
                       {v.required && (

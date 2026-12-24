@@ -31,6 +31,7 @@ function InlineText({ text }: { text: string }) {
       {text.split(/(`[^`]+`)/).map((part, i) =>
         part.length > 2 && part.startsWith("`") && part.endsWith("`") ? (
           <code
+            translate="no"
             key={i}
             className={`px-1 py-0 font-mono text-small text-fg ${kit.hoverFill}`}
           >

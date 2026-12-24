@@ -162,6 +162,13 @@ const localeBackend: BackendModule = {
   },
 };
 
+// The html lang follows the picked language, for screen readers and browser
+// translation. Set before React paints anything.
+i18n.on("languageChanged", (language) => {
+  if (typeof document !== "undefined")
+    document.documentElement.lang = normalizeLanguageCode(language);
+});
+
 i18n
   .use(localeBackend)
   .use(LanguageDetector)

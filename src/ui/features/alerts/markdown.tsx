@@ -37,7 +37,7 @@ function inline(text: string, key = "i"): ReactNode[] {
     const [whole, code, bold, label, href, star, under, bare] = match;
     if (code !== undefined) {
       out.push(
-        <code key={id} className="font-mono">
+        <code translate="no" key={id} className="font-mono">
           {code}
         </code>,
       );

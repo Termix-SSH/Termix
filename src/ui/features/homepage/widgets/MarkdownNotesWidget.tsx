@@ -19,7 +19,9 @@ function inlineFormat(text: string): ReactNode {
       ) : italic !== undefined ? (
         <em>{inlineFormat(italic)}</em>
       ) : (
-        <code className="font-mono text-small">{code}</code>
+        <code translate="no" className="font-mono text-small">
+          {code}
+        </code>
       )}
       {inlineFormat(text.slice(match.index + whole.length))}
     </>
@@ -114,6 +116,7 @@ function MarkdownNotesWidget({
           </div>
         ) : (
           <pre
+            translate="no"
             className="text-small text-fg whitespace-pre-wrap break-words font-ui cursor-text"
             onDoubleClick={() => {
               if (!isReadOnly) setEditing(true);

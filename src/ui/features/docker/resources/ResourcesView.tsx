@@ -623,7 +623,10 @@ export function ResourcesView({
         }}
         title={inspecting?.name ?? ""}
       >
-        <pre className="overflow-auto p-3 font-mono text-small text-fg">
+        <pre
+          translate="no"
+          className="overflow-auto p-3 font-mono text-small text-fg"
+        >
           {inspecting ? JSON.stringify(inspecting.data, null, 2) : ""}
         </pre>
       </InlineView>

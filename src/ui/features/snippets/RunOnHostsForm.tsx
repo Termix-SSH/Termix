@@ -59,6 +59,7 @@ export function RunOnHostsForm({
             <div className="flex flex-col gap-2 text-normal">
               <span className="text-fg-dim">{t("summary.runs")}</span>
               <pre
+                translate="no"
                 className={`max-h-list overflow-auto whitespace-pre-wrap break-all rounded-card p-2 font-mono text-small text-fg ${kit.content} ${kit.lineBox}`}
               >
                 {snippet.content}

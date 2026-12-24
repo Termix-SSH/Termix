@@ -538,6 +538,7 @@ export function StackDetail({
               {validation && (
                 <Pane edge="top" className="h-1/4 shrink-0 overflow-auto">
                   <pre
+                    translate="no"
                     className={`whitespace-pre-wrap p-3 font-mono text-small ${
                       validation.valid ? "text-ok" : "text-error"
                     }`}

@@ -77,6 +77,7 @@ export function SharedTerminal({
     });
     terminalRef.current = terminal;
     keepQuiet(terminal);
+    element.setAttribute("translate", "no");
     terminal.open(element);
     const renderers = loadRendererAddons(terminal, {
       gpuRendering: true,

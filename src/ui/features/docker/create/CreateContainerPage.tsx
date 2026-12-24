@@ -605,7 +605,10 @@ export function CreateContainerPage({
             </span>
           </p>
         ))}
-        <pre className="overflow-x-auto font-mono text-small text-fg">
+        <pre
+          translate="no"
+          className="overflow-x-auto font-mono text-small text-fg"
+        >
           {command}
         </pre>
       </SectionCard>

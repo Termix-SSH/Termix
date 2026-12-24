@@ -170,7 +170,10 @@ export function RunsView({
                 {t("runs.outputOf", { host: shown.hostName })}
               </span>
             </ActionRow>
-            <pre className="min-h-0 flex-1 overflow-auto whitespace-pre-wrap break-all px-3 pb-3 font-mono text-small text-fg">
+            <pre
+              translate="no"
+              className="min-h-0 flex-1 overflow-auto whitespace-pre-wrap break-all px-3 pb-3 font-mono text-small text-fg"
+            >
               {[shown.output, shown.error].filter(Boolean).join("\n") ||
                 t("runs.noOutput")}
             </pre>

@@ -108,7 +108,10 @@ export function ChecksumSection({
       </div>
       {result && (
         <div className="flex items-start gap-2">
-          <code className="min-w-0 flex-1 break-all font-mono select-text">
+          <code
+            translate="no"
+            className="min-w-0 flex-1 break-all font-mono select-text"
+          >
             {result.checksum}
           </code>
           <Button

@@ -174,7 +174,10 @@ export function SnippetDetail({
         {snippet.description && (
           <p className="text-normal text-fg-dim">{snippet.description}</p>
         )}
-        <pre className="min-w-0 overflow-x-auto whitespace-pre-wrap break-all font-mono text-normal text-fg">
+        <pre
+          translate="no"
+          className="min-w-0 overflow-x-auto whitespace-pre-wrap break-all font-mono text-normal text-fg"
+        >
           {snippet.content}
         </pre>
         {terminals.length > 0 && (

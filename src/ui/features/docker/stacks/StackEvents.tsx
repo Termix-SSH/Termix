@@ -75,7 +75,10 @@ export function StackEvents({
       </Pane>
       {shown && (
         <Pane edge="top" className="h-1/3 shrink-0 overflow-auto">
-          <pre className="whitespace-pre-wrap break-all p-3 font-mono text-small text-fg">
+          <pre
+            translate="no"
+            className="whitespace-pre-wrap break-all p-3 font-mono text-small text-fg"
+          >
             {shown.output}
           </pre>
         </Pane>

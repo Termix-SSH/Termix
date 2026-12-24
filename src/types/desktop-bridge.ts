@@ -241,6 +241,8 @@ export interface DesktopShellAdded {
 
 /** The words and colors of the lock window, which has no page of ours in it. */
 export interface DesktopLockLook {
+  /** The picked language, for the window's html lang. */
+  lang?: string;
   texts: {
     title: string;
     intro: string;

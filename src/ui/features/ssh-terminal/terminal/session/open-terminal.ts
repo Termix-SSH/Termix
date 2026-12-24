@@ -79,6 +79,7 @@ export function openTerminal(
   term.loadAddon(new WebLinksAddon((event, uri) => onLinkClick(s, event, uri)));
   term.unicode.activeVersion = "11";
 
+  element.setAttribute("translate", "no");
   term.open(element);
   setLigatures(term, !!s.env.config.fontLigatures);
   s.shell = createSessionShell(s, term);

@@ -167,6 +167,7 @@ export function CodePreview({
 }: React.ComponentProps<"pre">) {
   return (
     <pre
+      translate="no"
       className={cn(
         "max-h-form-width overflow-auto rounded-card bg-field p-3 font-mono text-small",
         className,

@@ -78,7 +78,10 @@ export function SnippetVariablesDialog({
         </FormRow>
       ))}
       <FormRow label={t("variablesPreviewLabel")}>
-        <code className="min-w-0 whitespace-pre-wrap break-all font-mono text-small text-fg-dim">
+        <code
+          translate="no"
+          className="min-w-0 whitespace-pre-wrap break-all font-mono text-small text-fg-dim"
+        >
           {preview}
         </code>
       </FormRow>

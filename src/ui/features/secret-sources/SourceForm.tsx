@@ -205,7 +205,9 @@ export function SourceForm({
           hint={
             <>
               {t(`kindHints.${spec.kind}`)}{" "}
-              <code className="font-mono break-all">{spec.example}</code>
+              <code translate="no" className="font-mono break-all">
+                {spec.example}
+              </code>
             </>
           }
         >
