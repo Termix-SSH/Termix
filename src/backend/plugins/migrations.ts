@@ -17,7 +17,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { pluginLogger } from "../logging/logger.js";
 import type { DatabaseDialect } from "../database/db/dialect.js";
-import { LEGACY_TABLE_OWNERS } from "@termix-ssh/plugin-sdk/db";
+import { LEGACY_TABLE_OWNERS, tablePrefix } from "@termix-ssh/plugin-sdk/db";
+import { checkPluginMigration } from "./sandbox/sql-guard.js";
 import {
   collectOwnedIndexes,
   findUnownedTableWrites,
@@ -147,6 +148,32 @@ export function assertOwnedTables(
   }
 }
 
+/**
+ * Checks a plugin's migration statement by statement, as its database reads
+ * it. Everything it writes or fills a table from is the plugin's own, and no
+ * table of it shows rows of another one. The last also holds for migrations
+ * that ran before this was checked.
+ */
+function assertOwnStatements(
+  pluginId: string,
+  migration: PluginMigration,
+  dialect: DatabaseDialect,
+  applied: boolean,
+  ownedIndexes: ReadonlySet<string>,
+): void {
+  const prefix = tablePrefix(pluginId);
+  const own = { has: (name: string) => name.startsWith(prefix) };
+  for (const statement of splitStatements(migration.sql)) {
+    const verdict = checkPluginMigration(statement, own, dialect, applied);
+    if (!verdict.ok) {
+      throw new Error(
+        `Plugin "${pluginId}" migration ${migration.id} refused: ${verdict.reason}`,
+      );
+    }
+    if (!applied) assertOwnedTables(pluginId, verdict.plain, { ownedIndexes });
+  }
+}
+
 interface AppliedMigration {
   migrationId: string;
   checksum: string;
@@ -227,11 +254,22 @@ export async function applyMigrationList(
         throw new PluginMigrationChecksumError(pluginId, migration.id);
       return false;
     });
-    if (!pending.length) return [];
     const ownedIndexes = collectOwnedIndexes(
       pluginId,
       migrations.map((m) => m.sql),
     );
+    if (!options.bundled) {
+      for (const migration of migrations) {
+        assertOwnStatements(
+          pluginId,
+          migration,
+          runner.dialect,
+          applied.has(migration.id),
+          ownedIndexes,
+        );
+      }
+    }
+    if (!pending.length) return [];
     return pending.map((migration) => {
       assertOwnedTables(pluginId, migration.sql, { ...options, ownedIndexes });
       return { ...migration, statements: splitStatements(migration.sql) };

@@ -24,6 +24,13 @@ function flatten(node, prefix = "", out = new Map()) {
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+/** A translation as a pattern, with any text where it takes a value. */
+const pattern = (text) =>
+  text
+    .split(/\{\{[^}]*\}\}/)
+    .map(escape)
+    .join(".+");
+
 /** English text, by lower case, to every way the language says it. */
 export function translations(code) {
   const language = read("languages.json").find((l) => l.code === code);
@@ -46,7 +53,7 @@ export function translated(value, map, exact = false) {
   if (typeof value === "string") {
     const also = [...(map.get(value.toLowerCase())?.texts ?? [])];
     if (!also.length) return value;
-    const any = [value, ...also].map(escape).join("|");
+    const any = [escape(value), ...also.map(pattern)].join("|");
     return exact ? new RegExp(`^\\s*(${any})\\s*$`) : new RegExp(any, "i");
   }
   if (value instanceof RegExp) {
@@ -58,7 +65,7 @@ export function translated(value, map, exact = false) {
     const start = value.source.startsWith("^") ? "^" : "";
     const end = value.source.endsWith("$") ? "$" : "";
     return new RegExp(
-      `${value.source}|${start}(${also.map(escape).join("|")})${end}`,
+      `${value.source}|${start}(${also.map(pattern).join("|")})${end}`,
       value.flags,
     );
   }
