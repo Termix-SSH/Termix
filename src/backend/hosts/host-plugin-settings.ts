@@ -169,11 +169,11 @@ function visibleHostPluginSettings(
 
 /**
  * Fields a feature still puts on the host payload in their pre-2.9 shape, for
- * the phone apps from 1.6.0 on. Each function says which app reads its fields. Registered as ctx.registry.provide(
- * "<id>.hostPayloadLegacy", fn); the function gets the plugin's own host
- * values and the host, and never overwrites a field core already set. When
- * both are objects the plugin's keys are added to core's, under the same
- * rule.
+ * the phone apps from 1.6.0 on. Each function says which app reads its
+ * fields. Registered as ctx.registry.provide("<id>.hostPayloadLegacy", fn);
+ * the function gets the feature's own host values and the host, and never
+ * overwrites a field core already set. When both are objects the feature's
+ * keys are added to core's, under the same rule.
  */
 type PluginHostPayloadLegacy = (
   values: Record<string, unknown>,
