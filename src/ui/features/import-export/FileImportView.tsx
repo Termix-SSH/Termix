@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { useTranslation, type PluginApiClient } from "@/app-api";
 import { Button } from "@/components/button";
 import { InlineView } from "@/components/surface/surface-scope";
-import { SectionCard } from "@/components/section-card";
+import { FakeSwitch, SectionCard, SettingRow } from "@/components/section-card";
 import { FormRow } from "@/components/form-row";
 import { getErrorMessage } from "@/lib/error-message";
 import { SAMPLE_HOSTS, downloadJson } from "./sample";
@@ -27,18 +27,17 @@ interface ImportResult {
  */
 export function FileImportView({
   api,
-  overwrite,
   onClose,
   onImported,
 }: {
   api: PluginApiClient;
-  overwrite: boolean;
   onClose: () => void;
   onImported: () => void;
 }) {
   const { t } = useTranslation();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const [overwrite, setOverwrite] = useState(false);
 
   const done = (data: ImportResult) => {
     const summary = t("hosts.importSummary", {
@@ -109,28 +108,19 @@ export function FileImportView({
     }
   }
 
-  const title = overwrite
-    ? t("hosts.importOverwrite")
-    : t("hosts.importSkipExisting");
-
   return (
     <InlineView
       open
       onOpenChange={(open) => !open && onClose()}
       icon={<UploadIcon className="size-icon" />}
-      title={title}
+      title={t("hosts.importTermix")}
     >
       <SectionCard
         title={t("fileImport.file")}
         icon={<UploadIcon />}
         help={{ core: "importExport" }}
       >
-        <FormRow
-          label={t("fileImport.file")}
-          hint={t(
-            overwrite ? "fileImport.jsonOverwriteHint" : "fileImport.jsonHint",
-          )}
-        >
+        <FormRow label={t("fileImport.file")} hint={t("fileImport.jsonHint")}>
           <div>
             <Button
               variant="primary"
@@ -142,6 +132,12 @@ export function FileImportView({
             </Button>
           </div>
         </FormRow>
+        <SettingRow
+          label={t("fileImport.replace")}
+          description={t("fileImport.replaceHint")}
+        >
+          <FakeSwitch checked={overwrite} onChange={setOverwrite} />
+        </SettingRow>
         <FormRow
           label={t("fileImport.sample")}
           hint={t("fileImport.sampleHint")}

@@ -8254,9 +8254,8 @@
       },
       "hosts": {
         "downloadSample": "Download sample",
-        "importSkipExisting": "Import (skip existing)",
+        "importTermix": "Import a Termix file...",
         "importSSHConfig": "Import from SSH config",
-        "importOverwrite": "Import (overwrite)",
         "importExportBtn": "Import and export",
         "hostsExported": "Hosts exported successfully",
         "export": {
@@ -8452,8 +8451,9 @@
         "sampleHint": "A small file in the format Termix reads, to start from.",
         "moreErrors_one": "and {{count}} more problem",
         "moreErrors_other": "and {{count}} more problems",
-        "jsonHint": "Pick a Termix JSON file. Hosts you already have, with the same address, port and username, are skipped. Up to 100 hosts at once.",
-        "jsonOverwriteHint": "Pick a Termix JSON file. Hosts you already have, with the same address, port and username, are updated. Up to 100 hosts at once."
+        "jsonHint": "Pick a Termix JSON file. Up to 100 hosts at once.",
+        "replace": "Replace hosts you already have",
+        "replaceHint": "A host with the same address, port and username counts as the same. When off, it is skipped."
       }
     },
     "sso": {
