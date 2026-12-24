@@ -579,6 +579,7 @@
 - An action no longer waits behind status checks of hosts that don't answer
 - Recent activity is saved on MySQL
 - One alert channel that doesn't answer no longer holds up the others
+- Copying a file to your computer ends with an error when the disk is full or you cancel, instead of waiting forever
 
 ### Removed
 

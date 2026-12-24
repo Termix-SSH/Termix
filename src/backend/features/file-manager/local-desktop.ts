@@ -1,3 +1,4 @@
+import { once } from "node:events";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
@@ -687,7 +688,7 @@ export function registerLocalDesktop(app: Express, ctx: FeatureContext) {
           for await (const chunk of response.body) {
             received += chunk.length;
             if (!sink.write(chunk)) {
-              await new Promise((resolve) => sink.once("drain", resolve));
+              await once(sink, "drain", { signal: controller.signal });
             }
             report(received, total);
           }
