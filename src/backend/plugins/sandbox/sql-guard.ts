@@ -27,17 +27,21 @@ interface SqlGuardResult {
   tables: string[];
 }
 
+type TableNames = Pick<ReadonlySet<string>, "has">;
+
 interface SqlGuardTables {
   /** The plugin's own tables: read and write. Lower case. */
-  own: ReadonlySet<string>;
+  own: TableNames;
   /** Core tables from db.refs(): read only. Lower case. */
   readOnly?: ReadonlySet<string>;
+  /** Allows setval, for a migration whose sequence was checked already. */
+  sequences?: boolean;
 }
 
 type Token =
   | { kind: "word"; value: string }
   | { kind: "name"; value: string }
-  | { kind: "string"; escaped?: boolean }
+  | { kind: "string"; escaped?: boolean; text?: string }
   | { kind: "param" }
   | { kind: "number" }
   | { kind: "punct"; value: string };
@@ -153,6 +157,8 @@ function forbiddenFunction(name: string): boolean {
   );
 }
 
+const SEQUENCE_FUNCTIONS = new Set(["setval", "pg_get_serial_sequence"]);
+
 /** Statement kinds a plugin may run at all. */
 const ALLOWED_LEADS = new Set([
   "select",
@@ -259,6 +265,7 @@ function tokenize(sql: string, dialect: SqlDialect): Token[] {
         throw new SqlTokenError("split strings are not allowed");
       }
       i += escapeString ? 2 : 1;
+      const from = i;
       let closed = false;
       while (i < n) {
         if (sql[i] === "\\" && (dialect === "mysql" || escapeString)) {
@@ -277,7 +284,11 @@ function tokenize(sql: string, dialect: SqlDialect): Token[] {
         i++;
       }
       if (!closed) throw new SqlTokenError("unterminated string");
-      tokens.push({ kind: "string", escaped: escapeString });
+      tokens.push({
+        kind: "string",
+        escaped: escapeString,
+        text: sql.slice(from, i - 1),
+      });
       continue;
     }
     // Postgres dollar quoting: $$...$$ or $tag$...$tag$.
@@ -460,6 +471,9 @@ export function checkPluginSql(
     tokens = tokens.slice(0, semi);
   }
   if (tokens.length === 0) return refuse("empty statement");
+  const forbidden = (name: string) =>
+    !(tables.sequences && SEQUENCE_FUNCTIONS.has(name)) &&
+    forbiddenFunction(name);
 
   const lead = wordOf(tokens[0]);
   if (!lead || !ALLOWED_LEADS.has(lead)) {
@@ -472,7 +486,7 @@ export function checkPluginSql(
       const word = token.value.toLowerCase();
       const following = tokens[index + 1];
       const isCall = following?.kind === "punct" && following.value === "(";
-      if (forbiddenFunction(word) && isCall) {
+      if (forbidden(word) && isCall) {
         return refuse(`${word} is not allowed`);
       }
       if (FORBIDDEN_WORDS.has(word)) {
@@ -493,7 +507,7 @@ export function checkPluginSql(
       const value = token.value.toLowerCase();
       const following = tokens[index + 1];
       if (
-        forbiddenFunction(value) &&
+        forbidden(value) &&
         following?.kind === "punct" &&
         following.value === "("
       ) {
@@ -605,7 +619,7 @@ function tableName(token: Token | undefined): string | null {
  */
 function checkTables(
   tokens: Token[],
-  own: ReadonlySet<string>,
+  own: TableNames,
   readOnly: ReadonlySet<string>,
   dialect: SqlDialect,
 ): SqlGuardResult {
@@ -806,6 +820,10 @@ function checkTables(
         continue;
       }
       if (j >= stop || isPunct(tokens[j], ")")) return j;
+      // SQLite takes a condition after a comma too, with more tables after it.
+      if (wordOf(tokens[j]) === "on" && !isUpsert(tokens, j)) {
+        return refuse("on needs a join", seen);
+      }
       if (LIST_ENDS.has(wordOf(tokens[j]) ?? "")) return j;
       return refuse("unexpected text after a table", seen);
     }
@@ -833,11 +851,11 @@ function checkTables(
       continue;
     }
 
-    // SQLite takes "x in users" as a read of the whole table.
+    // SQLite takes "x in users" as a read of the whole table, in any quotes.
     if (
       keyword === "in" &&
       dialect === "sqlite" &&
-      tableName(tokens[index + 1])
+      !isPunct(tokens[index + 1], "(")
     ) {
       return refuse("in needs a list or a query", seen);
     }
@@ -932,6 +950,17 @@ function checkTables(
   return { ok: true, tables: seen };
 }
 
+/** "on" as in ON CONFLICT (id) DO or ON DUPLICATE KEY, after INSERT SELECT. */
+function isUpsert(tokens: Token[], index: number): boolean {
+  const next = tokens[index + 2];
+  const word = wordOf(tokens[index + 1]);
+  if (word === "duplicate") return wordOf(next) === "key";
+  return (
+    word === "conflict" &&
+    (isPunct(next, "(") || wordOf(next) === "do" || wordOf(next) === "on")
+  );
+}
+
 /** "set" as in UPDATE t SET or ON CONFLICT DO UPDATE SET, nothing else. */
 function isSetClause(tokens: Token[], index: number): boolean {
   for (let j = index - 1; j >= 0; j--) {
@@ -940,4 +969,85 @@ function isSetClause(tokens: Token[], index: number): boolean {
     if (word === "select" || word === "where" || word === "from") return false;
   }
   return false;
+}
+
+/** Words that tie a table to rows of another one, outside any parentheses. */
+const LINK_WORDS = new Set([
+  "inherit",
+  "inherits",
+  "attach",
+  "exchange",
+  "union",
+  "of",
+]);
+
+/** One statement without its comments, with every name quoted one way. */
+function plainSql(tokens: Token[]): string {
+  return tokens
+    .map((token) => {
+      if (token.kind === "name") return `"${token.value.replace(/"/g, '""')}"`;
+      if (token.kind === "string") return `'${token.text ?? ""}'`;
+      if (token.kind === "number") return "0";
+      return token.kind === "param" ? "?" : token.value;
+    })
+    .join(" ");
+}
+
+/**
+ * What a plugin migration reads. It may fill its tables from its own tables
+ * only, and may not create anything that keeps showing rows of another one.
+ * `lasting` checks just the second, for migrations that already ran. `plain`
+ * is the statement as the database reads it, for the check on what it writes.
+ */
+export function checkPluginMigration(
+  sql: string,
+  own: TableNames,
+  dialect: SqlDialect,
+  lasting = false,
+): SqlGuardResult & { plain: string } {
+  let tokens: Token[];
+  try {
+    tokens = tokenize(sql, dialect);
+  } catch (error) {
+    return { ...refuse((error as Error).message), plain: "" };
+  }
+  const verdict = checkMigration(sql, tokens, own, dialect, lasting);
+  return { ...verdict, plain: plainSql(tokens) };
+}
+
+function checkMigration(
+  sql: string,
+  tokens: Token[],
+  own: TableNames,
+  dialect: SqlDialect,
+  lasting: boolean,
+): SqlGuardResult {
+  const lead = wordOf(tokens[0]);
+  if (lead && ALLOWED_LEADS.has(lead)) {
+    return lasting
+      ? { ok: true, tables: [] }
+      : checkPluginSql(sql, { own, sequences: true }, dialect);
+  }
+
+  const links = lead === "create" || lead === "alter";
+  let depth = 0;
+  let objects = 0;
+  for (const token of tokens) {
+    if (isPunct(token, ";")) return refuse("only one statement is allowed");
+    if (!links) continue;
+    if (isPunct(token, "(")) depth++;
+    if (isPunct(token, ")")) depth--;
+    const word = wordOf(token);
+    if (!word) continue;
+    if (word === "table") objects++;
+    if (
+      word === "select" ||
+      objects > 1 ||
+      (lead === "create" && (word === "view" || word === "virtual")) ||
+      (depth === 0 && LINK_WORDS.has(word))
+    ) {
+      return refuse(`${lead} with ${word} is not allowed`);
+    }
+  }
+  return { ok: true, tables: [] };
 }

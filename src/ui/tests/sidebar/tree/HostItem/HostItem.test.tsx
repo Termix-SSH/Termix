@@ -361,6 +361,12 @@ describe("HostItem density parity", () => {
     expect(screen.getByTestId("host-details-row").contains(tag)).toBe(true);
   });
 
+  it("keeps the buttons of a compact row's two lines apart on touch", () => {
+    renderHostItem("compact");
+    const column = screen.getByTestId("host-details-row").parentElement!;
+    expect(column.className).toContain("pointer-coarse:gap-2");
+  });
+
   it("hides tags in both densities when showTags is false", () => {
     render(
       <HostItem
