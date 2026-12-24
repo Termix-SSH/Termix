@@ -1,3 +1,4 @@
+import "@/i18n/parts/credentials";
 import "@/i18n/parts/credential-checks";
 import { credentialsChanged } from "@/lib/change-events";
 import { lazy, Suspense, useId, useRef, useState } from "react";

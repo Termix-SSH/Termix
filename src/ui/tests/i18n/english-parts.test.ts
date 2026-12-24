@@ -10,6 +10,8 @@ describe("English strings that load with their screen", () => {
     ["theme-editor", "themeEditor.import"],
     ["diagnostics", "diagnostics.title"],
     ["plugin-manager", "plugins.manager.searchPlugins"],
+    ["credentials", "credentials.addCredential"],
+    ["own-settings", "settings.shortcuts.add"],
   ])("%s adds its strings", async (part, key) => {
     await i18n.changeLanguage("en");
     expect(i18n.exists(key)).toBe(false);
@@ -55,5 +57,7 @@ describe("English strings that load with their screen", () => {
     expect(i18n.exists("diagnostics.slowBoot")).toBe(true);
     expect(i18n.exists("plugins.manager.browsePlugins")).toBe(true);
     expect(i18n.exists("plugins.manager.developer.title")).toBe(true);
+    expect(i18n.exists("settings.account.exportImport")).toBe(true);
+    expect(i18n.exists("credentials.password")).toBe(true);
   });
 });

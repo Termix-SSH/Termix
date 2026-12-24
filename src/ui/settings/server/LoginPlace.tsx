@@ -1,3 +1,4 @@
+import "@/i18n/parts/own-settings";
 import "@/i18n/parts/admin";
 import * as React from "react";
 import { useTranslation } from "react-i18next";

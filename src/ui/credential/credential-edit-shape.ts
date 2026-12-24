@@ -1,3 +1,4 @@
+import "@/i18n/parts/credentials";
 import type { TFunction } from "i18next";
 import type { EditShape } from "@/edit-conflict/merge";
 import type { ValueText } from "@/edit-conflict/EditConflictView";

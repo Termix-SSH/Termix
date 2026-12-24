@@ -1,3 +1,4 @@
+import "@/i18n/parts/credentials";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";

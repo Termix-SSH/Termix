@@ -1,3 +1,4 @@
+import "@/i18n/parts/credentials";
 import "@/i18n/parts/credential-checks";
 import "@/i18n/parts/login-change";
 import { useEffect, useState } from "react";

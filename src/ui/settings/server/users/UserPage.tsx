@@ -1,3 +1,4 @@
+import "@/i18n/parts/own-settings";
 import "@/i18n/parts/admin";
 import { SubPage } from "@/components/sub-page";
 import * as React from "react";

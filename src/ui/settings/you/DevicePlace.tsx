@@ -1,3 +1,4 @@
+import "@/i18n/parts/own-settings";
 import { hostsChanged } from "@/lib/change-events";
 import type { TFunction } from "i18next";
 import * as React from "react";
