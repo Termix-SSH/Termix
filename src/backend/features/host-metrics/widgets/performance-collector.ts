@@ -1,5 +1,4 @@
-import type { Client } from "ssh2";
-import { execCommand, type HostPlatform } from "../../../hosts/commands.js";
+import type { HostPlatform } from "../../../hosts/commands.js";
 import type {
   CpuDetails,
   MemoryDetails,
@@ -659,28 +658,6 @@ export function parsePerformance(
     }
   }
   return { result, sample };
-}
-
-/** Enrichment never replaces baseline metrics and never escalates privileges. */
-export async function collectPerformance(
-  client: Client,
-  platform: Exclude<HostPlatform, "windows">,
-  hostId: number,
-  samples: PerformanceSamples,
-  groups: PerformanceGroup[],
-): Promise<PerformanceResult> {
-  if (!groups.length) return {};
-  try {
-    const previous = samples.get(hostId);
-    const script = buildPerformanceScript(platform, groups);
-    const output = await execCommand(client, script, 15000);
-    const parsed = parsePerformance(output.stdout, platform, previous);
-    samples.set(hostId, parsed.sample);
-    return parsed.result;
-  } catch {
-    samples.delete(hostId);
-    return {};
-  }
 }
 
 /**

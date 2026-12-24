@@ -1,10 +1,9 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { spawnSync } from "node:child_process";
 import type { Client } from "ssh2";
-import { execCommand, execPowerShell } from "../../../../hosts/commands.js";
+import { execPowerShell } from "../../../../hosts/commands.js";
 import {
   buildPerformanceScript,
-  collectPerformance,
   enrichPerformance,
   HARDWARE_REFRESH_MS,
   numeric,
@@ -15,7 +14,6 @@ import {
 } from "../../../../features/host-metrics/widgets/performance-collector.js";
 import { createMetricsState } from "../../../../features/host-metrics/state.js";
 vi.mock("../../../../hosts/commands.js", () => ({
-  execCommand: vi.fn(),
   execPowerShell: vi.fn(),
 }));
 afterEach(() => {
@@ -375,30 +373,17 @@ describe("remote performance fixtures", () => {
         /sudo|Install-|apt-get/,
       );
   });
-  it("collector consumes stdout, isolates hosts, fails soft, and clears host-owned samples", async () => {
-    const samples: PerformanceSamples = new Map(),
-      client = {} as Client;
-    vi.mocked(execCommand).mockResolvedValue({
-      stdout: linux(),
-      stderr: "",
-      code: 0,
+  it("fails soft and clears the samples of a host that did not answer", async () => {
+    const samples: PerformanceSamples = new Map();
+    vi.mocked(execPowerShell).mockResolvedValue({
+      stdout: windows(),
     } as any);
-    expect(
-      (await collectPerformance(client, "linux", 1, samples, ["cpu"])).cpu
-        ?.model,
-    ).toBe("Fixture CPU");
+    await viaWindows(samples, 1, ["disk"]);
     expect(samples.has(1)).toBe(true);
-    expect(
-      (await collectPerformance(client, "linux", 2, samples, ["cpu"])).perCore,
-    ).toEqual([null, null]);
     vi.mocked(execPowerShell).mockRejectedValue(new Error("Permission denied"));
     expect(await viaWindows(samples, 1, ["disk"])).toEqual({});
     expect(samples.has(1)).toBe(false);
-    vi.mocked(execCommand).mockClear();
-    expect(await collectPerformance(client, "linux", 1, samples, [])).toEqual(
-      {},
-    );
-    expect(execCommand).not.toHaveBeenCalled();
+    expect(windowsPerformance(samples, 1, []).script).toBeUndefined();
     const state = createMetricsState();
     state.rateSamples.performance.set(2, {
       at: 1,

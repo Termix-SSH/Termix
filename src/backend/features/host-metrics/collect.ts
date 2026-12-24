@@ -2,9 +2,10 @@ import type { ServerMetrics } from "../../../types/host-metrics/metrics.js";
 import type { Client } from "ssh2";
 import { detectHostPlatform } from "../../hosts/commands.js";
 import {
-  collectByCommands,
+  collectBsd,
   collectUnix,
   collectWindows,
+  readSample,
   type Collected,
   type CollectorTarget,
 } from "./widgets/index.js";
@@ -116,8 +117,12 @@ export async function collectMetrics(
           if (platform === "windows") {
             facts.platform = platform;
             result = await collectWindows(target);
+          } else if (platform === "darwin" || platform === "freebsd") {
+            facts.platform = platform;
+            result = await collectBsd(target, platform);
           } else {
-            result = await collectByCommands(target, platform);
+            // Nothing to run, so every card is empty.
+            result = readSample(target, {});
           }
         }
 

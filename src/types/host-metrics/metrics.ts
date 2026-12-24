@@ -98,7 +98,7 @@ export interface CpuDetails {
   threads: number | null;
   handles: number | null;
   uptimeSeconds: number | null;
-  semantics: "linux" | "darwin" | "windows";
+  semantics: "linux" | "darwin" | "freebsd" | "windows";
 }
 
 export interface MemoryDetails {
@@ -119,7 +119,7 @@ export interface MemoryDetails {
   slotsTotal: number | null;
   memoryType: string | null;
   formFactor: string | null;
-  semantics: "linux" | "darwin" | "windows";
+  semantics: "linux" | "darwin" | "freebsd" | "windows";
 }
 
 export interface PhysicalDisk {
@@ -225,6 +225,8 @@ export type ServerMetrics = {
   };
   gpu?: GpuMetrics;
   updates?: UpdateStatus;
+  /** Only hosts that have one say so. */
+  battery?: { percent: number; charging: boolean };
   unavailable?: Partial<
     Record<"temperature" | "login_stats" | "ports" | "firewall", CardNote>
   >;

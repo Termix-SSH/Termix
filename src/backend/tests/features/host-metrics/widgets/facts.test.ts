@@ -11,7 +11,7 @@ describe("FactStore", () => {
   it("reads facts for the cards shown, on their own interval", () => {
     const store = new FactStore();
     expect(store.due(1, cards(), 0)).toEqual(new Set(["cores"]));
-    expect(store.due(1, null, 0).size).toBe(8);
+    expect(store.due(1, null, 0).size).toBe(9);
 
     const at = store.get(1).at;
     at.cores = at.ports = at.updates = 0;

@@ -188,11 +188,11 @@ export function readSample(
 }
 
 export type Collected = ReturnType<typeof readSample> &
-  Pick<ServerMetrics, "unavailable">;
+  Pick<ServerMetrics, "unavailable" | "battery">;
 
 /**
  * One sample with one command. Null when the host does not run POSIX sh, or
- * is a Mac, which has its own collectors.
+ * runs macOS or FreeBSD, which have their own script.
  */
 export async function collectUnix(
   target: CollectorTarget,
@@ -230,8 +230,10 @@ export async function collectUnix(
   }
   const text = sampleSections(stdout);
   const os = text.OS ?? "";
-  if (os === "Darwin") facts.platform = "darwin";
-  if (!os || os === "Darwin" || /^(MINGW|MSYS|CYGWIN)/.test(os)) {
+  // These have their own script, which the caller runs next.
+  const own = os === "Darwin" ? "darwin" : os === "FreeBSD" ? "freebsd" : null;
+  if (own) facts.platform = own;
+  if (!os || own || /^(MINGW|MSYS|CYGWIN)/.test(os)) {
     if (facts.answered) throw new Error("The host sent no metrics");
     return null;
   }
@@ -241,6 +243,6 @@ export async function collectUnix(
   return readSample(target, text, now);
 }
 
-function isOneLine(value: string | undefined): value is string {
+export function isOneLine(value: string | undefined): value is string {
   return !!value && !/[\r\n\0]/.test(value);
 }

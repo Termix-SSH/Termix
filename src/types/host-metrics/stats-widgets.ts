@@ -23,7 +23,7 @@ export interface ListeningPort {
 }
 
 export interface PortsMetrics {
-  source: "ss" | "netstat" | "none";
+  source: "ss" | "netstat" | "sockstat" | "none";
   ports: ListeningPort[];
 }
 

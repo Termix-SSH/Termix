@@ -16,6 +16,7 @@ const CARD_FACTS: Partial<Record<WidgetType | "updates", SampleFact>> = {
   cpu: "cpu_hardware",
   disk: "disk_hardware",
   network: "network_hardware",
+  gpu: "gpu_hardware",
   login_stats: "login_stats",
   ports: "ports",
   firewall: "firewall",
@@ -33,13 +34,15 @@ export interface FactValues {
   ports?: unknown;
   firewall?: unknown;
   updates?: UpdateStatus;
+  /** Graphics adapters of a Mac or FreeBSD host, from its driver list. */
+  adapters?: unknown;
   /** Why a fact could not be read. */
-  notes?: { login_stats?: CardNote };
+  notes?: { login_stats?: CardNote; firewall?: CardNote };
 }
 
 export interface HostFacts {
   /** Set once the host is known not to take the Linux script. */
-  platform?: "darwin" | "windows";
+  platform?: "darwin" | "freebsd" | "windows";
   /** The host has answered the script before. */
   answered?: boolean;
   at: Partial<Record<SampleFact, number>>;

@@ -14,6 +14,7 @@ export type SampleFact =
   | "cpu_hardware"
   | "disk_hardware"
   | "network_hardware"
+  | "gpu_hardware"
   | "login_stats"
   | "ports"
   | "firewall"
@@ -109,7 +110,7 @@ s=; i=; { read -r s <"$d/operstate"; read -r i <"$d/ifindex"; } 2>/dev/null
 done`;
 
 const FACTS: Record<
-  Exclude<SampleFact, "firewall" | "updates" | "login_stats">,
+  Exclude<SampleFact, "firewall" | "updates" | "login_stats" | "gpu_hardware">,
   string
 > = {
   cores: `mark CORES; nproc 2>/dev/null || grep -c ^processor /proc/cpuinfo 2>/dev/null`,
@@ -197,8 +198,8 @@ export function buildSampleScript(options: SampleOptions): string {
     `mark(){ printf '\\n@@%s\\n' "$1"; }`,
     `U=; { read -r U </proc/sys/kernel/ostype; } 2>/dev/null; [ -n "$U" ] || U=$(uname -s 2>/dev/null)`,
     `mark OS; printf '%s\\n' "$U"`,
-    // macOS has its own collectors.
-    `[ "$U" = Darwin ] && exit 0`,
+    // macOS and FreeBSD have their own script.
+    `case "$U" in Darwin|FreeBSD) exit 0 ;; esac`,
     // An old BusyBox timeout has other arguments, so try it once.
     `T=; timeout 5 true >/dev/null 2>&1 && T="timeout 10"`,
     procScript(parts),

@@ -287,14 +287,12 @@ function createRateSamples() {
         cpu.clear();
         performance.clear();
         network.counters.clear();
-        network.windows.clear();
         return;
       }
       uptimes.delete(hostId);
       cpu.delete(hostId);
       performance.delete(hostId);
       network.counters.delete(hostId);
-      network.windows.delete(hostId);
     },
   };
 }
