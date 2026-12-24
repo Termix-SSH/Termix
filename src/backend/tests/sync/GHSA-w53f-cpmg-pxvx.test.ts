@@ -50,7 +50,7 @@ vi.mock("../../hosts/usable-credential.js", () => ({
     ),
 }));
 vi.mock("../../hosts/host-resolver.js", () => ({
-  resolveHostById: async () => ({
+  hostResolverFor: async () => async () => ({
     id: 9,
     userId: "owner",
     syncId: "host-9",
@@ -77,6 +77,7 @@ vi.mock("../../sync/host-plugin-settings.js", () => ({
 vi.mock("../../sync/host-protocol-auth.js", () => ({
   exportProtocolLogins: async () => ({}),
   importProtocolLogins: async () => {},
+  listStoredProtocols: async () => new Map(),
   exportSharedProtocolLogins: async () => ({
     rdp: { authType: "direct", username: "u", password: SECRET, fields: {} },
   }),

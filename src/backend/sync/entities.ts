@@ -44,6 +44,7 @@ import {
 import {
   exportProtocolLogins,
   exportSharedProtocolLogins,
+  listStoredProtocols,
   importProtocolLogins,
 } from "./host-protocol-auth.js";
 import {
@@ -697,19 +698,21 @@ async function loadSharedHosts(userId: string): Promise<SyncRow[]> {
     levels,
   });
 
-  const { resolveHostById } = await import("../hosts/host-resolver.js");
+  const { hostResolverFor } = await import("../hosts/host-resolver.js");
+  // A host shared without its login still syncs. The copy has no login and
+  // connects through the server, which asks for one.
+  const resolveHost = await hostResolverFor(userId, [...levels.keys()], {
+    allowMissingLogin: true,
+    withoutPluginSettings: true,
+  });
+  const protocols = await listStoredProtocols([...levels.keys()]);
   const users = createCurrentUserRepository();
   const ownerNames = new Map<string, string>();
   const rows: SyncRow[] = [];
 
   for (const [hostId, permissionLevel] of levels) {
     try {
-      // A host shared without its login still syncs. The copy has no login
-      // and connects through the server, which asks for one.
-      const host = (await resolveHostById(hostId, userId, {
-        allowMissingLogin: true,
-        withoutPluginSettings: true,
-      })) as unknown as SyncRow | null;
+      const host = (await resolveHost(hostId)) as unknown as SyncRow | null;
       if (!host || typeof host.syncId !== "string") continue;
       const loginRequired = host.loginRequired === true;
       const ownerId = String(host.userId);
@@ -735,9 +738,14 @@ async function loadSharedHosts(userId: string): Promise<SyncRow[]> {
       }
       wire.jumpHosts = await jumpHostsToSyncIds(host.jumpHosts);
       wire.pluginSettings = pluginSettings.get(hostId) ?? {};
+      const protocolAuth = await exportSharedProtocolLogins(
+        host,
+        userId,
+        protocols.get(hostId) ?? [],
+      );
       wire.protocolAuth = withheld
-        ? withoutLoginSecrets(await exportSharedProtocolLogins(host, userId))
-        : await exportSharedProtocolLogins(host, userId);
+        ? withoutLoginSecrets(protocolAuth)
+        : protocolAuth;
       wire.syncId = host.syncId;
       wire.shared = {
         hostId,

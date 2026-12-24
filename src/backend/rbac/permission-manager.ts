@@ -37,7 +37,7 @@ function normalizeSharePermissionLevel(
     : "connect";
 }
 
-interface HostAccessInfo {
+export interface HostAccessInfo {
   hasAccess: boolean;
   isOwner: boolean;
   isShared: boolean;

@@ -74,6 +74,20 @@ export class HostResolutionRepository {
     return this.decryptOne("ssh_data", rows[0], userId);
   }
 
+  /** Hosts by id, each opened with its owner's key. */
+  async listHostsByIds(
+    hostIds: number[],
+  ): Promise<Map<number, HostResolutionHostRecord>> {
+    if (hostIds.length === 0) return new Map();
+    const rows = await this.context.drizzle
+      .select()
+      .from(hosts)
+      .where(inArray(hosts.id, hostIds));
+    return new Map(
+      this.decryptManyByOwner("ssh_data", rows).map((row) => [row.id, row]),
+    );
+  }
+
   /**
    * Translates a sync identity into this database's own row id.
    *

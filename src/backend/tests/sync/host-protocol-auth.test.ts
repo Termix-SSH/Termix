@@ -43,7 +43,7 @@ vi.mock(
 );
 vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentHostProtocolAuthRepository: () => ({
-    listRowsForHost: async () => state.rows,
+    listRowsForHosts: async () => state.rows,
   }),
 }));
 vi.mock("../../database/db/index.js", () => ({
@@ -55,6 +55,7 @@ import {
   exportProtocolLogins,
   exportSharedProtocolLogins,
   importProtocolLogins,
+  listStoredProtocols,
 } from "../../sync/host-protocol-auth.js";
 import { setHostProtocolSource } from "../../hosts/protocol-auth/registry.js";
 
@@ -151,7 +152,13 @@ describe("host protocol logins over sync", () => {
 
 describe("shared host protocol logins over sync", () => {
   it("sends what the recipient may use as direct logins", async () => {
-    state.rows = [{ protocol: "spice" }, { protocol: "unknown" }];
+    state.rows = [
+      { hostId: 1, protocol: "spice" },
+      { hostId: 1, protocol: "unknown" },
+      { hostId: 2, protocol: "vnc" },
+    ];
+    const stored = await listStoredProtocols([1, 2]);
+    expect(stored.get(2)).toEqual(["vnc"]);
     state.recipient.set("spice", {
       authType: "credential",
       username: "alice",
@@ -159,7 +166,11 @@ describe("shared host protocol logins over sync", () => {
       fields: { display: "2", ticket: "" },
     });
     expect(
-      await exportSharedProtocolLogins({ id: 1, userId: "owner" }, "viewer"),
+      await exportSharedProtocolLogins(
+        { id: 1, userId: "owner" },
+        "viewer",
+        stored.get(1)!,
+      ),
     ).toEqual({
       spice: {
         authType: "direct",
@@ -176,7 +187,6 @@ describe("shared host protocol logins over sync", () => {
       { id: "spice", credentialFields: [], pluginId: "p", pluginName: "P" },
       { id: "vnc", credentialFields: [], pluginId: "p", pluginName: "P" },
     ]);
-    state.rows = [{ protocol: "spice" }, { protocol: "vnc" }];
     state.recipient.set("spice", {
       authType: "none",
       username: "",
@@ -185,7 +195,10 @@ describe("shared host protocol logins over sync", () => {
     });
     state.recipient.set("vnc", new Error("locked"));
     expect(
-      await exportSharedProtocolLogins({ id: 1, userId: "owner" }, "viewer"),
+      await exportSharedProtocolLogins({ id: 1, userId: "owner" }, "viewer", [
+        "spice",
+        "vnc",
+      ]),
     ).toEqual({
       spice: {
         authType: "none",

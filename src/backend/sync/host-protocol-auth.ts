@@ -40,6 +40,21 @@ export async function exportProtocolLogins(
   return out;
 }
 
+/** Which plugin protocols each of these hosts has a login for. */
+export async function listStoredProtocols(
+  hostIds: number[],
+): Promise<Map<number, string[]>> {
+  const rows =
+    await createCurrentHostProtocolAuthRepository().listRowsForHosts(hostIds);
+  const out = new Map<number, string[]>();
+  for (const { hostId, protocol } of rows) {
+    const known = out.get(hostId);
+    if (known) known.push(protocol);
+    else out.set(hostId, [protocol]);
+  }
+  return out;
+}
+
 /**
  * The logins a user a host is shared with may use, for their desktop's copy:
  * their own override or the owner's shared snapshot, never the owner's own
@@ -48,17 +63,15 @@ export async function exportProtocolLogins(
 export async function exportSharedProtocolLogins(
   host: Record<string, unknown>,
   userId: string,
+  protocols: string[],
 ): Promise<SyncRow> {
   const out: SyncRow = {};
-  const hostId = Number(host.id);
-  const rows =
-    await createCurrentHostProtocolAuthRepository().listRowsForHost(hostId);
-  for (const row of rows) {
-    const declared = findHostProtocol(row.protocol);
+  for (const protocol of protocols) {
+    const declared = findHostProtocol(protocol);
     if (!declared) continue;
     try {
       const login = await resolveRecipientProtocolLogin(host, userId, declared);
-      out[row.protocol] = {
+      out[protocol] = {
         authType: login.authType === "none" ? "none" : "direct",
         username: login.username || null,
         password: login.password || null,
@@ -70,8 +83,8 @@ export async function exportSharedProtocolLogins(
     } catch (error) {
       syncLogger.warn("Could not include a shared host's protocol login", {
         operation: "sync_shared_host_protocol_auth",
-        hostId,
-        protocol: row.protocol,
+        hostId: Number(host.id),
+        protocol,
         error: error instanceof Error ? error.message : String(error),
       });
     }

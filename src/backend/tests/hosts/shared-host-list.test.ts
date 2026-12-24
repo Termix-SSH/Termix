@@ -156,6 +156,46 @@ describe("a list of things shared with someone", () => {
     expect(new Set(kinds).size).toBeGreaterThanOrEqual(4);
   });
 
+  it("resolves each host for sync as it resolves alone", async () => {
+    const { hostResolverFor, resolveHostById } =
+      await import("../../hosts/host-resolver.js");
+    const options = { allowMissingLogin: true, withoutPluginSettings: true };
+    const stranger = Number(
+      world.sqlite
+        .prepare(
+          "INSERT INTO ssh_data (user_id, name, ip, port, username, auth_type) VALUES (?, 'not shared', '10.0.0.2', 22, 'root', 'none')",
+        )
+        .run(TEST_USER).lastInsertRowid,
+    );
+    const resolve = await hostResolverFor(
+      ALICE,
+      [...hostIds, stranger],
+      options,
+    );
+    expect(await resolve(stranger)).toBeNull();
+    const logins = new Set<unknown>();
+    for (const id of hostIds) {
+      const host = await resolve(id);
+      expect(host).toEqual(await resolveHostById(id, ALICE, options));
+      logins.add(host?.username);
+    }
+    expect(logins.size).toBeGreaterThan(3);
+
+    const used = () =>
+      world.sqlite
+        .prepare("SELECT max(last_accessed_at) AS at FROM host_access")
+        .get();
+    world.sqlite.exec("UPDATE host_access SET last_accessed_at = NULL");
+    expect(
+      await queriesOf(async () => {
+        const one = await hostResolverFor(ALICE, hostIds, options);
+        for (const id of hostIds) await one(id);
+      }),
+    ).toBeLessThan(HOSTS);
+    // Syncing a host is not using it.
+    expect(used()).toEqual({ at: null });
+  });
+
   it("shows each credential as it shows alone", async () => {
     const list = byId(await shared.listSharedCredentialsForUser(ALICE));
     expect(list).toHaveLength(HOSTS);

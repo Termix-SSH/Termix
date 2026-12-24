@@ -42,6 +42,8 @@ vi.mock("../../../hosts/protocol-auth/registry.js", () => ({
 }));
 vi.mock("../../../hosts/usable-credential.js", () => ({
   canRevealCredential: async () => state.reveal,
+  findUsableCredentials: async (ids: number[]) =>
+    new Map(ids.map((id) => [id, { id, userId: "someone-else" }])),
 }));
 vi.mock("../../../hosts/resolve-host-credentials.js", () => ({
   resolveHostCredentials: state.resolve,

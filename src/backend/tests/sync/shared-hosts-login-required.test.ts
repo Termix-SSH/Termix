@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-const resolveHostById = vi.fn(async () => ({
+const resolveHost = vi.fn(async (_hostId: number) => ({
   id: 9,
   userId: "owner",
   syncId: "host-9",
@@ -14,6 +14,7 @@ const resolveHostById = vi.fn(async () => ({
   jumpHosts: [],
   loginRequired: true,
 }));
+const hostResolverFor = vi.fn(async () => resolveHost);
 
 vi.mock("../../database/repositories/factory.js", () => ({
   createCurrentRoleRepository: () => ({ listUserRoleIds: async () => [3] }),
@@ -31,7 +32,7 @@ vi.mock("../../database/repositories/factory.js", () => ({
     listOwnedHostIds: async () => new Set<number>(),
   }),
 }));
-vi.mock("../../hosts/host-resolver.js", () => ({ resolveHostById }));
+vi.mock("../../hosts/host-resolver.js", () => ({ hostResolverFor }));
 vi.mock("../../sync/host-plugin-settings.js", () => ({
   exportHostPluginSettings: async () => new Map(),
   importHostPluginSettings: async () => {},
@@ -39,6 +40,7 @@ vi.mock("../../sync/host-plugin-settings.js", () => ({
 vi.mock("../../sync/host-protocol-auth.js", () => ({
   exportProtocolLogins: async () => ({}),
   importProtocolLogins: async () => {},
+  listStoredProtocols: async () => new Map(),
   exportSharedProtocolLogins: async () => ({}),
 }));
 
@@ -53,7 +55,8 @@ describe("shared host with no login for the recipient", () => {
     };
     const rows = await entity.load("user-1");
 
-    expect(resolveHostById).toHaveBeenCalledWith(9, "user-1", {
+    expect(resolveHost).toHaveBeenCalledWith(9);
+    expect(hostResolverFor).toHaveBeenCalledWith("user-1", [9], {
       allowMissingLogin: true,
       withoutPluginSettings: true,
     });
