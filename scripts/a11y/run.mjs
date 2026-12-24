@@ -34,7 +34,7 @@ const SIZES = list("--sizes", "1440x900,390x844");
 const JOBS = Number(arg("--jobs", "3"));
 const ONLY = arg("--only", "");
 const OUT = path.resolve(
-  arg("--out", fs.mkdtempSync(path.join(os.tmpdir(), "termix-a11y-"))),
+  arg("--out") ?? fs.mkdtempSync(path.join(os.tmpdir(), "termix-a11y-")),
 );
 const exceptions = JSON.parse(
   fs.readFileSync(path.join(here, "exceptions.json"), "utf8"),
