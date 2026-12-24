@@ -28,6 +28,7 @@ import { asLocalJob } from "@/jobs";
 import { hostsChanged } from "@/lib/change-events";
 import { desktopBridge } from "@/lib/desktop-bridge";
 import { getErrorMessage } from "@/lib/error-message";
+import { runVisibleInterval } from "@/lib/visible-interval";
 import { useShellController } from "@/shell/controller/shell-context";
 import type { ScanInfo, ScanRow, ScanRun } from "@/types/host-scan";
 import { canAdd, parsePorts } from "@/hosts/scan/scan-input";
@@ -76,6 +77,7 @@ export function ScanView({ onClose }: { onClose: () => void }) {
   const load = useCallback(async () => {
     try {
       const next = await getScanInfo();
+      setError("");
       setInfo(next);
       setRun(next.run);
       // The last scan, or the first own network, fills the form once.
@@ -96,9 +98,8 @@ export function ScanView({ onClose }: { onClose: () => void }) {
   const running = run?.state === "running";
   useEffect(() => {
     if (!running) return;
-    const timer = window.setTimeout(() => void load(), POLL_MS);
-    return () => window.clearTimeout(timer);
-  }, [running, run, load]);
+    return runVisibleInterval(() => void load(), POLL_MS);
+  }, [running, load]);
 
   const start = async () => {
     setStarting(true);
