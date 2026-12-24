@@ -59,7 +59,12 @@ test("a host is added, connected, edited, deleted and brought back", async ({
   await inDialog(page, /^(Delete|Move to trash)/).click();
   await expect(hostRow(page, "E2E renamed")).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Trash", exact: true }).click();
+  // The sidebar has a More button of its own.
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: "More", exact: true })
+    .click();
+  await menuItem(page, "Trash").click();
   const gone = page.getByRole("row", { name: /E2E renamed/ });
   await expect(gone).toBeVisible();
   await shot(page, "hosts", "trash");

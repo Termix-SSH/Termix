@@ -6,6 +6,13 @@ import { hostMenu, openSettings } from "./screens.mjs";
 
 const button = (h, name) =>
   h.page.getByRole("button", { name }).filter({ visible: true }).first();
+// The sidebar has a More button of its own.
+const pageMore = (h) =>
+  h.page
+    .locator("main")
+    .getByRole("button", { name: /^More$/ })
+    .filter({ visible: true })
+    .first();
 const item = (h, name) => h.page.getByRole("menuitem", { name }).first();
 const wait = (h, ms = 500) => h.page.waitForTimeout(ms);
 
@@ -89,14 +96,14 @@ export const STATES = [
     id: "hosts-import-menu",
     run: async (h) => {
       await h.morePage("Hosts");
-      await button(h, /^More$/).click();
+      await pageMore(h).click();
     },
   },
   {
     id: "hosts-export",
     run: async (h) => {
       await h.morePage("Hosts");
-      await button(h, /^More$/).click();
+      await pageMore(h).click();
       await item(h, /^Export/).click();
     },
   },
@@ -104,7 +111,7 @@ export const STATES = [
     id: "hosts-trash",
     run: async (h) => {
       await h.morePage("Hosts");
-      await button(h, /^More$/).click();
+      await pageMore(h).click();
       await item(h, "Trash").click();
     },
   },
@@ -217,7 +224,8 @@ export const STATES = [
     id: "known-hosts",
     run: async (h) => {
       await h.morePage("Credentials");
-      await button(h, "Known hosts").click();
+      await pageMore(h).click();
+      await item(h, "Known hosts").click();
     },
   },
   {
