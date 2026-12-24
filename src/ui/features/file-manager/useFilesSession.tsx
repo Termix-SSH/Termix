@@ -2,17 +2,32 @@ import { logActivity, useConnectionRetry } from "@/app-api";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   connectSSH,
-  getSSHStatus,
   keepSSHAlive,
   type listSSHFiles,
 } from "./api/ssh-file-operations-api";
 import type { SSHConnectionError } from "./file-manager-types.ts";
 import { listAfterConnect } from "./first-listing";
 import { canOpenFiles, filesSessionId } from "./host-settings";
+import { hostLogin } from "./connect-login";
 import { needsUsername } from "./lib/ask-username";
 import { getErrorMessage } from "@/lib/error-message";
 import { asHttpError } from "./lib/http-error";
+import { reconnectHost } from "./reconnect-host";
 import type { useFilesState } from "./useFilesState";
+
+type LoginWants = Partial<
+  Pick<
+    Awaited<ReturnType<typeof connectSSH>>,
+    | "status"
+    | "reason"
+    | "requires_totp"
+    | "requires_browser_sign_in"
+    | "prompt"
+    | "url"
+    | "code"
+    | "label"
+  >
+>;
 
 export function useFilesSession(
   stateActions: ReturnType<typeof useFilesState>,
@@ -202,6 +217,51 @@ export function useFilesSession(
     }
   }, [currentHost, activityLoggedRef, activityLoggingRef]);
 
+  /** Asks for what the host still wants. False when it wants nothing. */
+  function askForLogin(
+    wants: LoginWants | null | undefined,
+    sessionId: string,
+    reason: "no_keyboard" | "auth_failed",
+  ): boolean {
+    if (wants?.requires_browser_sign_in) {
+      setBrowserSignInRequired(true);
+      setBrowserSignInSessionId(sessionId);
+      setBrowserSignInUrl(wants.url || "");
+      setBrowserSignInCode(wants.code || "N/A");
+      setBrowserSignInLabel(wants.label || "");
+    } else if (wants?.requires_totp) {
+      setTotpRequired(true);
+      setTotpSessionId(sessionId);
+      setTotpPrompt(wants.prompt || t("fileManager.verificationCodePrompt"));
+    } else if (wants?.status === "auth_required") {
+      setAuthDialogReason(wants.reason || reason);
+      setShowAuthDialog(true);
+    } else if (wants?.status === "passphrase_required") {
+      setShowPassphraseDialog(true);
+    } else {
+      return false;
+    }
+    return true;
+  }
+
+  /** Signed in: shows the folder of the pane. True when it could be listed. */
+  async function openSession(sessionId: string): Promise<boolean> {
+    setSshSessionId(sessionId);
+    connectRetryRef.current.markConnected();
+    try {
+      const requestId = ++directoryRequestRef.current;
+      const response = await listAfterConnect(sessionId, currentPath);
+      publishConnectedListing(sessionId, currentPath, response, requestId);
+      clearSelection();
+      initialLoadDoneRef.current = true;
+      void logFileManagerActivity();
+      return true;
+    } catch (error: unknown) {
+      reportConnectedListingError(error, currentPath);
+      return false;
+    }
+  }
+
   const isConnectingRef = useRef(false);
 
   async function initializeSSHConnection() {
@@ -234,82 +294,9 @@ export function useFilesSession(
 
       const sessionId = filesSessionId(currentHost);
 
-      const result = await connectSSH(sessionId, {
-        hostId: currentHost.id,
-        connectionOrigin: currentHost.connectionOrigin,
-        syncId: currentHost.syncId ?? null,
-        ip: currentHost.ip,
-        port: currentHost.port,
-        username: currentHost.username,
-        password: currentHost.password,
-        sshKey: currentHost.key,
-        keyPassword: currentHost.keyPassword,
-        authType: currentHost.authType,
-        credentialId: currentHost.credentialId,
-        userId: currentHost.userId,
-        forceKeyboardInteractive: currentHost.forceKeyboardInteractive,
-        jumpHosts: currentHost.jumpHosts,
-        useSocks5: currentHost.useSocks5,
-        socks5Host: currentHost.socks5Host,
-        socks5Port: currentHost.socks5Port,
-        socks5Username: currentHost.socks5Username,
-        socks5Password: currentHost.socks5Password,
-        socks5ProxyChain: currentHost.socks5ProxyChain,
-        quickLogin: currentHost.quickConnectLogin,
-      });
-
-      if (result?.requires_browser_sign_in) {
-        setBrowserSignInRequired(true);
-        setBrowserSignInSessionId(sessionId);
-        setBrowserSignInUrl(result.url || "");
-        setBrowserSignInCode(result.code || "N/A");
-        setBrowserSignInLabel(result.label || "");
-        setIsLoading(false);
-        return;
-      }
-
-      if (result?.requires_totp) {
-        setTotpRequired(true);
-        setTotpSessionId(sessionId);
-        setTotpPrompt(result.prompt || t("fileManager.verificationCodePrompt"));
-        setIsLoading(false);
-        return;
-      }
-
-      if (result?.status === "auth_required") {
-        setAuthDialogReason(result.reason || "no_keyboard");
-        setShowAuthDialog(true);
-        setIsLoading(false);
-        return;
-      }
-
-      if (result?.status === "passphrase_required") {
-        setShowPassphraseDialog(true);
-        setIsLoading(false);
-        return;
-      }
-
-      setSshSessionId(sessionId);
-      connectRetryRef.current.markConnected();
-
-      try {
-        const authRequestId = ++directoryRequestRef.current;
-        const response = await listAfterConnect(sessionId, currentPath);
-        publishConnectedListing(
-          sessionId,
-          currentPath,
-          response,
-          authRequestId,
-        );
-        clearSelection();
-        initialLoadDoneRef.current = true;
-
-        if (!result?.requires_totp) {
-          logFileManagerActivity();
-        }
-      } catch (dirError: unknown) {
-        reportConnectedListingError(dirError, currentPath);
-      }
+      const result = await connectSSH(sessionId, hostLogin(currentHost));
+      if (askForLogin(result, sessionId, "no_keyboard")) return;
+      await openSession(sessionId);
     } catch (error: unknown) {
       const sshError = error as SSHConnectionError;
 
@@ -326,32 +313,8 @@ export function useFilesSession(
             details: log.details,
           });
         });
-        if (sshError.requires_totp) {
-          setTotpRequired(true);
-          setTotpSessionId(sshError.sessionId || filesSessionId(currentHost));
-          setTotpPrompt(
-            sshError.prompt || t("fileManager.verificationCodePrompt"),
-          );
-          setIsLoading(false);
-          return;
-        }
-        if (sshError.requires_browser_sign_in) {
-          setBrowserSignInRequired(true);
-          setBrowserSignInSessionId(
-            sshError.sessionId || filesSessionId(currentHost),
-          );
-          setBrowserSignInUrl(sshError.url || "");
-          setBrowserSignInCode(sshError.code || "N/A");
-          setBrowserSignInLabel(sshError.label || "");
-          setIsLoading(false);
-          return;
-        }
-        if (sshError.status === "auth_required") {
-          setAuthDialogReason(sshError.reason || "no_keyboard");
-          setShowAuthDialog(true);
-          setIsLoading(false);
-          return;
-        }
+        const sessionId = sshError.sessionId || filesSessionId(currentHost);
+        if (askForLogin(sshError, sessionId, "no_keyboard")) return;
         if (sshError.status === "host_key_changed") {
           setHasConnectionError(true);
           setLastConnectionError(
@@ -388,43 +351,19 @@ export function useFilesSession(
   async function ensureSSHConnection() {
     if (!sshSessionId || !currentHost) return;
 
-    const status = await getSSHStatus(sshSessionId);
-
-    if (!status.connected) {
-      await connectSSH(sshSessionId, {
-        hostId: currentHost.id,
-        connectionOrigin: currentHost.connectionOrigin,
-        syncId: currentHost.syncId ?? null,
-        ip: currentHost.ip,
-        port: currentHost.port,
-        username: currentHost.username,
-        password: currentHost.password,
-        sshKey: currentHost.key,
-        keyPassword: currentHost.keyPassword,
-        authType: currentHost.authType,
-        credentialId: currentHost.credentialId,
-        userId: currentHost.userId,
-        jumpHosts: currentHost.jumpHosts,
-        useSocks5: currentHost.useSocks5,
-        socks5Host: currentHost.socks5Host,
-        socks5Port: currentHost.socks5Port,
-        socks5Username: currentHost.socks5Username,
-        socks5Password: currentHost.socks5Password,
-        socks5ProxyChain: currentHost.socks5ProxyChain,
-        quickLogin: currentHost.quickConnectLogin,
-      }).catch((error: SSHConnectionError) => {
-        if (error.asksForFactor) setAskFactor(true);
-        throw error;
-      });
+    try {
+      await reconnectHost(sshSessionId, currentHost, t);
+    } catch (error) {
+      if ((error as SSHConnectionError).asksForFactor) setAskFactor(true);
+      throw error;
     }
   }
   return {
     ensureSSHConnection,
     handleCloseWithError,
     connectRetryRef,
-    publishConnectedListing,
-    logFileManagerActivity,
-    reportConnectedListingError,
+    askForLogin,
+    openSession,
     connectRetry,
     lastConnectionError,
     initializeSSHConnection,

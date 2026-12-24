@@ -696,6 +696,7 @@ export async function downloadSSHFolder(
   return "done";
 }
 
+import { hostLogin } from "../connect-login";
 import { deleteSSHItem } from "./ssh-file-mutations";
 export * from "./ssh-file-mutations";
 
@@ -727,28 +728,7 @@ export async function ensureSSHSessionForHost(
   }
 
   try {
-    const result = await connectSSH(sessionId, {
-      hostId: host.id,
-      syncId: host.syncId ?? null,
-      ip: host.ip,
-      port: host.port,
-      username: host.username,
-      password: host.password,
-      sshKey: host.key,
-      keyPassword: host.keyPassword,
-      authType: host.authType,
-      credentialId: host.credentialId,
-      userId: host.userId,
-      forceKeyboardInteractive: host.forceKeyboardInteractive,
-      jumpHosts: host.jumpHosts,
-      connectionOrigin: host.connectionOrigin,
-      useSocks5: host.useSocks5,
-      socks5Host: host.socks5Host,
-      socks5Port: host.socks5Port,
-      socks5Username: host.socks5Username,
-      socks5Password: host.socks5Password,
-      socks5ProxyChain: host.socks5ProxyChain,
-    });
+    const result = await connectSSH(sessionId, hostLogin(host));
 
     if (
       result?.requires_totp ||
