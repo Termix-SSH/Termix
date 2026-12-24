@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import "@/i18n/parts/own-settings";
 import * as React from "react";
 import type { TFunction } from "i18next";
@@ -76,7 +77,7 @@ export function LoginHistory({ userId }: { userId?: string }) {
             <ListRow
               boxed
               icon={entry.success ? <CheckIcon /> : <AlertIcon />}
-              title={new Date(entry.createdAt).toLocaleString()}
+              title={formatDateTime(entry.createdAt)}
               detail={<Facts className="max-md:hidden">{facts}</Facts>}
               end={
                 <Badge variant={entry.success ? "neutral" : "warn"}>

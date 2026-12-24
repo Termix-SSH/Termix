@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import "@/i18n/parts/admin";
 import { usePermissions } from "@/hooks/use-permissions";
 import * as React from "react";
@@ -92,7 +93,7 @@ function Status({ user, isAdmin, onChange }: Props) {
       hint={
         user.lastLoginAt
           ? t("admin.lastLogin", {
-              time: new Date(user.lastLoginAt).toLocaleString(),
+              time: formatDateTime(user.lastLoginAt),
             })
           : undefined
       }

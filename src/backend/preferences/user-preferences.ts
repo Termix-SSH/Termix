@@ -7,6 +7,7 @@ import type {
   UserPreferenceRecord,
   UserPreferenceUpdate,
 } from "../database/repositories/user-preference-repository.js";
+import { parseDateFormat } from "../../types/date-format.js";
 import { isValidKeybinding } from "./keybinding-validation.js";
 
 const router = express.Router();
@@ -20,6 +21,7 @@ const pickPreferences = (row?: UserPreferenceRecord | null) => ({
   accentColor: row?.accentColor ?? null,
   uiFont: row?.uiFont ?? null,
   language: row?.language ?? null,
+  dateFormat: row?.dateFormat ?? null,
   storageMode: row?.storageMode ?? "cloud",
   commandPaletteEnabled: row?.commandPaletteEnabled ?? null,
   showHostTags: row?.showHostTags ?? null,
@@ -73,6 +75,10 @@ const LOOK_ID = /^[a-z][a-z0-9-]{1,39}$/;
  *                 language:
  *                   type: string
  *                   nullable: true
+ *                 dateFormat:
+ *                   type: string
+ *                   nullable: true
+ *                   description: JSON with hour (auto, 12, 24), order (auto, dmy, mdy, ymd), zone (IANA name, empty for the device's own) and seenZone, the zone of the last device.
  *                 storageMode:
  *                   type: string
  *                   nullable: true
@@ -165,6 +171,9 @@ router.get("/", authenticateJWT, async (req: Request, res: Response) => {
  *                 type: string
  *               language:
  *                 type: string
+ *               dateFormat:
+ *                 type: string
+ *                 description: JSON with hour, order, zone and seenZone, as returned by GET.
  *               storageMode:
  *                 type: string
  *               commandPaletteEnabled:
@@ -205,6 +214,7 @@ router.put("/", authenticateJWT, async (req: Request, res: Response) => {
     accentColor,
     uiFont,
     language,
+    dateFormat,
     storageMode,
     commandPaletteEnabled,
     pinAppRail,
@@ -223,6 +233,7 @@ router.put("/", authenticateJWT, async (req: Request, res: Response) => {
     accentColor?: string | null;
     uiFont?: string | null;
     language?: string | null;
+    dateFormat?: string | null;
     storageMode?: string | null;
     commandPaletteEnabled?: boolean | null;
     pinAppRail?: boolean | null;
@@ -261,6 +272,7 @@ router.put("/", authenticateJWT, async (req: Request, res: Response) => {
     accentColor,
     uiFont,
     language,
+    dateFormat,
     storageMode,
     hiddenRailTabs,
     customKeybindings,
@@ -327,6 +339,11 @@ router.put("/", authenticateJWT, async (req: Request, res: Response) => {
     updates.uiFont = uiFont;
   }
   if (language !== undefined) updates.language = language;
+  if (dateFormat !== undefined) {
+    // Only known values are kept, so nothing else can be stored here.
+    updates.dateFormat =
+      dateFormat === null ? null : JSON.stringify(parseDateFormat(dateFormat));
+  }
   if (storageMode !== undefined) updates.storageMode = storageMode;
   if (hiddenRailTabs !== undefined) updates.hiddenRailTabs = hiddenRailTabs;
   if (commandPaletteEnabled !== undefined)

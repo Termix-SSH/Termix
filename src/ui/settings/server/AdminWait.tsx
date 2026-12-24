@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import "@/i18n/parts/admin";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -77,7 +78,7 @@ export function WaitingChanges({ userId }: { userId: string }) {
             title={hold.summary}
             detail={t("settings.security.waitingMeta", {
               name: hold.requestedByName,
-              time: new Date(hold.runsAt).toLocaleString(),
+              time: formatDateTime(hold.runsAt),
             })}
             actions={
               <>

@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { kit } from "@/components/kit-looks";
 import { DocsLink } from "@/components/docs-link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -201,7 +202,7 @@ export function SnippetShareView({
       return <span className="text-error">{t("expired")}</span>;
     }
     return entry.expiresAt
-      ? new Date(entry.expiresAt).toLocaleString()
+      ? formatDateTime(entry.expiresAt)
       : t("shareExpiryOptions.h0");
   };
 

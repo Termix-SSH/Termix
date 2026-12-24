@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import "@/i18n/parts/admin";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -37,7 +38,6 @@ import {
   type ExportFormat,
 } from "@/api/audit-tools-api";
 import { getUserList } from "@/api/user-management-api";
-import { parseServerTime } from "@/lib/server-time";
 import { saveFile } from "@/lib/save-file";
 import { usePermissions } from "@/hooks/use-permissions";
 import { Muted, SettingRow } from "../parts";
@@ -94,7 +94,7 @@ function toApi(filters: Filters): AuditLogFilters {
 
 function when(value: string): string {
   try {
-    return parseServerTime(value).toLocaleString();
+    return formatDateTime(value, { seconds: true });
   } catch {
     return value;
   }

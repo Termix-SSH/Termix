@@ -23,7 +23,7 @@ import { Select } from "@/components/select";
 import { Switch } from "@/components/switch";
 import { Textarea } from "@/components/textarea";
 import { hourOptions, zoneOptions } from "@/lib/backup-fields";
-import { formatBytes } from "@/lib/format";
+import { formatBytes, formatDateTime } from "@/lib/format";
 import {
   changed,
   faults,
@@ -107,7 +107,7 @@ export function BackupSettings({
   running: boolean;
   onChanged: () => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [saved, setSaved] = React.useState(state.schedule);
   const [form, setForm] = React.useState(() => formOf(state.schedule));
   const [password, setPassword] = React.useState<string | null>(null);
@@ -123,10 +123,7 @@ export function BackupSettings({
     setRefused(null);
   };
 
-  const hours = React.useMemo(
-    () => hourOptions(i18n?.language),
-    [i18n?.language],
-  );
+  const hours = hourOptions();
   const zones = React.useMemo(() => zoneOptions(form.zone), [form.zone]);
 
   const report = (error: unknown) => {
@@ -512,10 +509,7 @@ export function BackupSettings({
       <Facts className="text-small text-fg-dim">
         {state.nextRunAt &&
           t("serverBackup.nextRun", {
-            when: new Date(state.nextRunAt).toLocaleString(i18n?.language, {
-              dateStyle: "medium",
-              timeStyle: "short",
-            }),
+            when: formatDateTime(state.nextRunAt, { month: "short" }),
           })}
         {t("serverBackup.size", {
           size: formatBytes(

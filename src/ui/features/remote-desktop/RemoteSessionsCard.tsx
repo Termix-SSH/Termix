@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -65,7 +66,7 @@ export function RemoteSessionsCard({ isVisible }: DashboardCardProps) {
             icon={<DeviceDesktopIcon />}
             title={host?.name || row.hostName}
             badges={<ListBadge>{row.protocol.toUpperCase()}</ListBadge>}
-            meta={new Date(row.openedAt).toLocaleString()}
+            meta={formatDateTime(row.openedAt)}
             onClick={() =>
               host &&
               tabs.openTab(host, row.protocol === "ard" ? "vnc" : row.protocol)

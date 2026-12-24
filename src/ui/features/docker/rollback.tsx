@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/format";
 import React from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
@@ -107,7 +108,7 @@ export function RollbackBand({
   const { t } = useTranslation();
   const item = rollbacks.of(name);
   if (!item) return null;
-  const day = (time: number) => new Date(time).toLocaleDateString();
+  const day = (time: number) => formatDate(time);
   return (
     <Pane
       data-slot="rollback-band"

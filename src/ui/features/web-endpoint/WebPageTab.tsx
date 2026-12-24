@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/format";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTabs, useTranslation, type PluginHostRecord } from "@/app-api";
 import { ConnectVerifyPrompt, asksForFactor } from "@/auth/StepUpPrompt";
@@ -345,7 +346,7 @@ function OpenPage({
                   hint: t("certificate.details", {
                     subject: certificate.subject,
                     issuer: certificate.issuer,
-                    date: new Date(certificate.validTo).toLocaleDateString(),
+                    date: formatDate(certificate.validTo),
                     fingerprint: spaced(certificate.fingerprint),
                   }),
                   action: (

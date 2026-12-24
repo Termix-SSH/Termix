@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
@@ -105,7 +106,7 @@ export function ScheduleSection({
             <span className="text-small text-fg-dim">
               {schedule.nextRunAt
                 ? t("schedule.next", {
-                    date: new Date(schedule.nextRunAt).toLocaleString(),
+                    date: formatDateTime(schedule.nextRunAt),
                   })
                 : t("schedule.off")}
             </span>

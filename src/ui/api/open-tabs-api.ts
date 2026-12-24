@@ -127,6 +127,8 @@ export interface UserPreferences {
   compactHostView?: boolean | null;
   statusColorScheme?: string | null;
   customKeybindings?: string | null;
+  /** JSON, see types/date-format.ts. */
+  dateFormat?: string | null;
   /** Layout this user chose; null follows the admin default. */
   layoutId?: string | null;
   /** Theme this user chose; null follows the admin default. */

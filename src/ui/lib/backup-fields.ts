@@ -1,17 +1,11 @@
+import { formatClock } from "@/lib/format";
+
 /** Choices the two backup screens share: when, and how to reach a bucket. */
 
-export const browserZone = () =>
-  Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-
-export function hourOptions(language: string | undefined) {
-  const format = new Intl.DateTimeFormat(language, {
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: "UTC",
-  });
+export function hourOptions() {
   return Array.from({ length: 24 }, (_, hour) => ({
     value: String(hour),
-    label: format.format(Date.UTC(1970, 0, 1, hour)),
+    label: formatClock(hour, 0),
   }));
 }
 

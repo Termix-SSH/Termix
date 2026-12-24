@@ -9,7 +9,7 @@ import { List, ListRow } from "@/components/list";
 import { LoadingState } from "@/components/loading-state";
 import { SectionCard } from "@/components/section-card";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
-import { formatBytes } from "@/lib/format";
+import { formatBytes, formatDateTime } from "@/lib/format";
 import {
   deleteUnfinishedUpload,
   isSameFile,
@@ -132,7 +132,7 @@ export default function UnfinishedUploads({
                       })}
                     </span>
                     <time dateTime={upload.updatedAt}>
-                      {new Date(upload.updatedAt).toLocaleString()}
+                      {formatDateTime(upload.updatedAt)}
                     </time>
                   </span>
                 </>

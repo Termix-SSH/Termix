@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useTranslation } from "react-i18next";
 import { StatusBadge } from "@/components/status";
-import { shortDate } from "@/lib/format";
+import { shortDate, formatDate } from "@/lib/format";
 import { parseStamp } from "@/types/credential-health";
 import type { Credential } from "@/types/ui-types";
 import { certificateOf, type Attention } from "./credential-attention";
@@ -30,7 +30,7 @@ export function useSecretAge(): (credential: Credential) => string {
         certificate.endsAt <= new Date()
           ? "credentialChecks.certificateEnded"
           : "credentialChecks.certificateEnds",
-        { date: certificate.endsAt.toLocaleDateString() },
+        { date: formatDate(certificate.endsAt) },
       );
     }
     const changed = parseStamp(credential.secretChangedAt);

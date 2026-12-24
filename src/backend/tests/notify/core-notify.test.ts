@@ -9,6 +9,14 @@ vi.mock("../../plugins/notify-hub.js", () => ({
   activeNotifyHub: async () => hub.value,
 }));
 vi.mock("../../plugins/ctx-notify.js", () => ({ resolveAudience }));
+vi.mock("../../database/repositories/factory.js", () => ({
+  createCurrentUserPreferenceRepository: () => ({
+    findByUserId: async (userId: string) =>
+      userId === "u1"
+        ? { dateFormat: '{"hour":"24","order":"ymd","zone":"Asia/Tokyo"}' }
+        : null,
+  }),
+}));
 
 const { sendCoreAlert, CORE_ALERT_SOURCE } =
   await import("../../notify/core-notify.js");
@@ -40,5 +48,22 @@ describe("core alerts", () => {
     await expect(
       sendCoreAlert({ title: "t", audience: "admins" }),
     ).resolves.toBe(0);
+  });
+
+  it("writes a dated body in each person's own format and zone", async () => {
+    const at = new Date("2026-03-04T15:06:00Z");
+    await sendCoreAlert({
+      title: "t",
+      audience: "admins",
+      body: (time) => `At ${time(at)}.`,
+    });
+    const bodies = hub.value!.deliver.mock.calls.map(([sent]) => [
+      sent.recipients,
+      sent.notification.body,
+    ]);
+    expect(bodies).toEqual([
+      [["u1"], "At 2026 Mar 5, 00:06 GMT+9."],
+      [["u2"], "At Mar 4, 2026, 3:06 PM UTC."],
+    ]);
   });
 });

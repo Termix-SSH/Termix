@@ -567,6 +567,7 @@ export const CREATE_TABLES = `
         font_size TEXT,
         accent_color TEXT,
         ui_font TEXT,
+        date_format TEXT,
         language TEXT,
         updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
         storage_mode TEXT,

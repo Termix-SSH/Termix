@@ -61,7 +61,7 @@ export function MaintenanceView({
     row.repeat
       ? windowText(row.repeat, language, t)
       : t("maintenance.untilTime", {
-          until: formatWhen(row.endsAt!, language),
+          until: formatWhen(row.endsAt!),
         });
 
   const remove = async (row: MaintenanceEntry) => {
@@ -100,7 +100,7 @@ export function MaintenanceView({
         <span className="truncate">
           {row.active && row.until
             ? t("maintenance.activeUntil", {
-                until: formatWhen(row.until, language),
+                until: formatWhen(row.until),
               })
             : whenOf(row)}
         </span>

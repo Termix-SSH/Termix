@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/format";
 import React, { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { Input } from "@/components/input";
@@ -312,8 +313,8 @@ export function PermissionsDialog({
                   <span className="text-small text-fg-dim" role="status">
                     {counts
                       ? t("fileManager.tree.count", {
-                          files: counts.files.toLocaleString(),
-                          folders: counts.folders.toLocaleString(),
+                          files: formatNumber(counts.files),
+                          folders: formatNumber(counts.folders),
                         })
                       : t("fileManager.tree.counting")}
                   </span>

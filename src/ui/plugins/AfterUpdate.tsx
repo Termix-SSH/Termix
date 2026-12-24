@@ -1,3 +1,4 @@
+import { formatTime } from "@/lib/format";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -148,7 +149,7 @@ export function AfterUpdateSection({
     if (entry.status === "waiting") {
       const message = entry.nextTryAt
         ? t("plugins.manager.afterUpdate.nextTry", {
-            time: new Date(entry.nextTryAt).toLocaleTimeString(),
+            time: formatTime(entry.nextTryAt),
           })
         : t("plugins.manager.afterUpdate.downloading");
       return (

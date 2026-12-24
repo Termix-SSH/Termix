@@ -56,7 +56,7 @@ describe("schedule text", () => {
   it("says when and where", () => {
     expect(repeatText({ kind: "hourly", minute: 5 }, t)).toContain("05");
     expect(repeatText({ kind: "daily", hour: 9, minute: 0 }, t)).toContain(
-      "09:00",
+      "9:00 AM",
     );
     expect(
       repeatText({ kind: "weekly", days: [1, 4], hour: 9, minute: 30 }, t),

@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/format";
 import { useId } from "react";
 import { useTranslation } from "@/app-api";
 import { Checkbox } from "@/components/checkbox";
@@ -5,9 +6,6 @@ import { FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
 import { ToolbarSelect } from "@/components/panel-layout";
 import type { WeeklyWindow } from "../../../types/alerts/types.js";
-
-export const browserZone = () =>
-  Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 
 const WEEK = [0, 1, 2, 3, 4, 5, 6];
 
@@ -17,10 +15,13 @@ export function dayName(
   language: string,
   width: "short" | "long" = "short",
 ): string {
-  return new Intl.DateTimeFormat(language, {
+  return formatDate(Date.UTC(1970, 0, 4 + day), {
     weekday: width,
+    day: false,
+    month: null,
+    year: false,
     timeZone: "UTC",
-  }).format(new Date(Date.UTC(1970, 0, 4 + day)));
+  });
 }
 
 /** "Sun, Sat 02:00 to 04:00" */

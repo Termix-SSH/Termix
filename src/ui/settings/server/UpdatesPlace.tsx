@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/format";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -67,7 +68,7 @@ function Release({
       label={label}
       hint={
         release
-          ? new Date(release.publishedAt).toLocaleDateString()
+          ? formatDate(release.publishedAt)
           : t("settings.updates.noRelease")
       }
     >

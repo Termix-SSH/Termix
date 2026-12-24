@@ -18,8 +18,6 @@ interface LineChartProps {
   timestamps: string[];
   domain: [number, number];
   yFormatter?: (v: number) => string;
-  timeLocale?: string;
-  hourCycle?: "h12" | "h23";
   height?: number;
   className?: string;
   /** Writes each series' label where its line ends, if there is room. */
@@ -184,8 +182,6 @@ export function LineChart({
   timestamps,
   domain,
   yFormatter = (v) => String(v),
-  timeLocale,
-  hourCycle,
   height = 160,
   className,
   endLabels = false,
@@ -233,7 +229,7 @@ export function LineChart({
       : 0;
 
   const formatTime = (timestamp: string, range: number) =>
-    formatTimestamp(timestamp, range, timeLocale, hourCycle);
+    formatTimestamp(timestamp, range);
   const pointCount = Math.max(
     timestamps.length,
     ...series.map((s) => s.data.length),

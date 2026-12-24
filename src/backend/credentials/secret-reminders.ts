@@ -25,11 +25,12 @@ export async function sendDueSecretReminders(now = new Date()): Promise<void> {
     const changed = parseStamp(credential.secretChangedAt);
     await sendCoreAlert({
       title: `Time to change the secret for ${credential.name}`,
-      body: `${
-        changed
-          ? `It was last changed on ${changed.toISOString().slice(0, 10)}.`
-          : "It is not known when it was last changed."
-      } Open Credentials to change it or move the reminder.`,
+      body: (time) =>
+        `${
+          changed
+            ? `It was last changed on ${time(changed)}.`
+            : "It is not known when it was last changed."
+        } Open Credentials to change it or move the reminder.`,
       severity: "warning",
       category: "termix.credential_due",
       audience: { userId: credential.userId },

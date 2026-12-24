@@ -31,6 +31,7 @@ const NEW_COLUMNS: Array<[table: string, column: string, definition: string]> = 
   ["ssh_data", "custom_fields", "TEXT"],
   ["user_open_tabs", "tab_group", "TEXT"],
   ["user_preferences", "ui_font", "TEXT"],
+  ["user_preferences", "date_format", "TEXT"],
   ["user_preferences", "layout_id", "TEXT"],
   ["user_preferences", "theme_id", "TEXT"],
   ["users", "display_name", "TEXT"],

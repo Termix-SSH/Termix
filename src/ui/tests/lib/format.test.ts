@@ -1,3 +1,13 @@
+import i18n from "i18next";
+import { AUTO_DATE_FORMAT } from "@/types/date-format";
+import {
+  formatClock,
+  formatDate,
+  formatDateTime,
+  formatTime,
+  setDateFormatPrefs,
+  timeZone,
+} from "@/lib/format";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { formatBytes, formatRate, splitDuration, timeAgo } from "@/lib/format";
 
@@ -35,5 +45,32 @@ describe("timeAgo", () => {
 
   it("uses the user's language", () => {
     expect(timeAgo("2026-10-10 10:00:00", "de")).toBe("vor 2 Stunden");
+  });
+});
+
+describe("dates follow the settings", () => {
+  const at = "2026-03-04 15:06:07";
+
+  afterEach(() => setDateFormatPrefs(null));
+
+  it("writes server stamps, epochs and nothing", () => {
+    setDateFormatPrefs({ hour: "24", order: "ymd", zone: "UTC" });
+    expect(formatDateTime(at)).toBe("2026-03-04, 15:06");
+    expect(formatDate(Date.UTC(2026, 2, 4))).toBe("2026-03-04");
+    expect(formatTime(at, { seconds: true })).toBe("15:06:07");
+    expect(formatTime(at, { timeZone: "Asia/Tokyo" })).toBe("00:06");
+    expect(formatTime(at, { hour: "12" })).toBe("3:06 PM");
+    expect(formatClock(9, 0)).toBe("09:00");
+    expect(timeZone()).toBe("UTC");
+    expect(formatDateTime(null)).toBe("");
+  });
+
+  it("repaints when the pick changes, and only then", () => {
+    const repaint = vi.fn();
+    i18n.on("languageChanged", repaint);
+    setDateFormatPrefs(AUTO_DATE_FORMAT);
+    setDateFormatPrefs(AUTO_DATE_FORMAT);
+    i18n.off("languageChanged", repaint);
+    expect(repaint).toHaveBeenCalledTimes(1);
   });
 });

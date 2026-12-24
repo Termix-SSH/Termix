@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { useEffect, useId, useState } from "react";
 import { toast } from "sonner";
 import { usePluginApi, useTranslation } from "@/app-api";
@@ -133,9 +134,7 @@ export function VaultUnlock({
         <span className="min-w-0 flex-1 text-small text-fg-dim" role="status">
           {t("unlock.unlockedAs", {
             email: session.email ?? "",
-            until: session.expiresAt
-              ? new Date(session.expiresAt).toLocaleString()
-              : "",
+            until: session.expiresAt ? formatDateTime(session.expiresAt) : "",
           })}
         </span>
         <Button busy={busy} onClick={() => void lock()}>

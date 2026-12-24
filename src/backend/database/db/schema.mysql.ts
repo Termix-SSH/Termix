@@ -1030,6 +1030,7 @@ export const userPreferences = mysqlTable("user_preferences", {
   fontSize: text("font_size"),
   accentColor: text("accent_color"),
   uiFont: text("ui_font"),
+  dateFormat: text("date_format"),
   language: text("language"),
   storageMode: text("storage_mode"),
   commandPaletteEnabled: boolean("command_palette_enabled"),

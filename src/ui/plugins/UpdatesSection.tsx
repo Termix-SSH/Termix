@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { useTranslation } from "react-i18next";
 import { CheckIcon, DownloadIcon } from "@/components/icons";
 import { Button } from "@/components/button";
@@ -34,7 +35,7 @@ export function UpdatesSection({
           hint={
             manager.lastCheckedAt
               ? t("plugins.manager.lastChecked", {
-                  time: new Date(manager.lastCheckedAt).toLocaleString(),
+                  time: formatDateTime(manager.lastCheckedAt),
                 })
               : undefined
           }

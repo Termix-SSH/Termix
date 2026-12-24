@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/format";
 import { useState, useEffect } from "react";
 import {
   CalendarIcon,
@@ -63,10 +64,11 @@ function CalendarWidget({
         t("homepage.calSat"),
       ];
 
-  const monthLabel = new Intl.DateTimeFormat("en-US", {
+  const monthLabel = formatDate(Date.UTC(viewYear, viewMonth, 1), {
     month: "long",
-    year: "numeric",
-  }).format(new Date(viewYear, viewMonth, 1));
+    day: false,
+    timeZone: "UTC",
+  });
 
   const cells: (number | null)[] = [
     ...Array(offset).fill(null),

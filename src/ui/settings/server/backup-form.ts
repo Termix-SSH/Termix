@@ -1,6 +1,7 @@
 /** What the backup card holds, and what it sends to the server. */
 
-import { browserZone, pathStyleFor } from "@/lib/backup-fields";
+import { timeZone } from "@/lib/format";
+import { pathStyleFor } from "@/lib/backup-fields";
 import type {
   BackupSchedule,
   NewBackupSchedule,
@@ -33,7 +34,7 @@ export function formOf(saved: BackupSchedule): BackupForm {
   return {
     schedule: saved.schedule,
     hour: saved.hour,
-    zone: saved.zone ?? browserZone(),
+    zone: saved.zone ?? timeZone(),
     keep: String(saved.keep),
     recordings: saved.recordings,
     outsideKeys: saved.outsideKeys,

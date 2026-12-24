@@ -1,3 +1,4 @@
+import { formatTime } from "@/lib/format";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -29,7 +30,7 @@ function details(entry: LogEntry): string {
 function logText(logs: readonly LogEntry[]): string {
   return logs
     .map((entry) => {
-      const time = entry.timestamp.toLocaleTimeString([], { hour12: false });
+      const time = formatTime(entry.timestamp, { seconds: true });
       const extra = details(entry);
       return `[${time}] [${entry.type}] ${entry.message}${extra ? ` ${extra}` : ""}`;
     })
@@ -86,7 +87,7 @@ export function ConnectionLog({
         {logs.map((entry) => (
           <div key={entry.id} className="flex items-baseline gap-2">
             <span className="shrink-0 tabular-nums text-fg-dim">
-              {entry.timestamp.toLocaleTimeString([], { hour12: false })}
+              {formatTime(entry.timestamp, { seconds: true })}
             </span>
             {/* The empty text keeps the dot on the first line when it wraps. */}
             <span

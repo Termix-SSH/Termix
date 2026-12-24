@@ -1,3 +1,4 @@
+import { formatClock } from "@/lib/format";
 import type {
   ScheduleRepeat,
   ScheduleTarget,
@@ -17,7 +18,7 @@ export function repeatText(repeat: ScheduleRepeat, t: Translate): string {
   if (repeat.kind === "cron") {
     return t("schedule.cronText", { line: repeat.line });
   }
-  const time = `${two(repeat.hour)}:${two(repeat.minute)}`;
+  const time = formatClock(repeat.hour, repeat.minute);
   if (repeat.kind === "daily") return t("schedule.dailyText", { time });
   const days = repeat.days.map((day) => t(`schedule.day.${day}`)).join(", ");
   return t("schedule.weeklyText", { days, time });

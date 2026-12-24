@@ -12,6 +12,7 @@ import { Branding } from "./Branding";
 import { CommunityThemes } from "./CommunityThemes";
 import { Advanced, Block, PlaceBody, SettingRow } from "../parts";
 import { savePrefs, useSettings } from "../context";
+import { DateRows } from "./DateRows";
 
 const FONT_SIZE_KEYS: Record<FontSizeId, string> = {
   xs: "settings.look.fontXs",
@@ -90,6 +91,9 @@ export default function LookPlace() {
             }
           />
         </SettingRow>
+        <Advanced>
+          <DateRows cloud={cloud} />
+        </Advanced>
       </Block>
       {isAdmin && (
         <Block title={t("settings.look.forEveryone")}>

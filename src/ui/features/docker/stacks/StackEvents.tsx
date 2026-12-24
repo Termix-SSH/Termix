@@ -1,3 +1,4 @@
+import { formatTime } from "@/lib/format";
 import React from "react";
 import { useTranslation } from "@/app-api";
 import { Button } from "@/components/button";
@@ -66,7 +67,7 @@ export function StackEvents({
               header: t("docker.stacks.time"),
               mono: true,
               dim: true,
-              cell: (event) => new Date(event.time).toLocaleTimeString(),
+              cell: (event) => formatTime(event.time, { seconds: true }),
             },
           ]}
           state={<EmptyState title={t("docker.stacks.noEvents")} />}

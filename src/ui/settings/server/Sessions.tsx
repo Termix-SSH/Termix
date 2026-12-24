@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import "@/i18n/parts/admin";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -20,9 +21,8 @@ import {
   revokeSession,
 } from "@/api/user-management-api";
 import { Muted, SettingRow } from "../parts";
-import { parseServerTime } from "@/lib/server-time";
 
-const when = (value: string) => parseServerTime(value).toLocaleString();
+const when = (value: string) => formatDateTime(value);
 
 const PAGE_SIZE = 25;
 

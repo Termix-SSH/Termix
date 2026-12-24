@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation as useCoreTranslation } from "react-i18next";
@@ -143,7 +144,7 @@ export function RunsView({
         onBack={() => onOpenRun(null)}
         backLabel={t("runs.back")}
         title={open.snippetName}
-        status={new Date(open.startedAt).toLocaleString()}
+        status={formatDateTime(open.startedAt)}
         actions={
           <StatusBadge tone={runTone(open)}>{stateLabel(open)}</StatusBadge>
         }
@@ -183,7 +184,7 @@ export function RunsView({
     {
       id: "started",
       header: t("runs.started"),
-      cell: (run) => new Date(run.startedAt).toLocaleString(),
+      cell: (run) => formatDateTime(run.startedAt),
       sortValue: (run) => run.startedAt,
       width: 180,
     },

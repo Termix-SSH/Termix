@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/format";
 import { PanePrompt } from "@/components/surface/surface-scope";
 import {
   DeviceDesktopIcon as Monitor,
@@ -41,7 +42,7 @@ function formatTimestamp(
   if (diffMin < 60) return t("terminal.tmuxTimeMinutes", { count: diffMin });
   if (diffHr < 24) return t("terminal.tmuxTimeHours", { count: diffHr });
   if (diffDays < 7) return t("terminal.tmuxTimeDays", { count: diffDays });
-  return date.toLocaleDateString();
+  return formatDate(date);
 }
 
 /**

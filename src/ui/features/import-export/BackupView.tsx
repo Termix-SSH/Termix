@@ -1,3 +1,5 @@
+import { timeZone } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
 import { asLocalJob } from "@/jobs";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -25,12 +27,7 @@ import {
   TextField,
 } from "@/components/form-fields";
 import { AdvancedBlock, SectionCard } from "@/components/section-card";
-import {
-  browserZone,
-  hourOptions,
-  pathStyleFor,
-  zoneOptions,
-} from "@/lib/backup-fields";
+import { hourOptions, pathStyleFor, zoneOptions } from "@/lib/backup-fields";
 import { getErrorMessage } from "@/lib/error-message";
 
 type Schedule = "off" | "daily" | "weekly";
@@ -64,8 +61,7 @@ interface BackupFile {
   modifiedAt: string | null;
 }
 
-const when = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleString() : "";
+const when = (iso: string | null) => (iso ? formatDateTime(iso) : "");
 
 /** What the fields hold; secrets are only sent when typed. */
 const formOf = (config: Config | null) => ({
@@ -80,7 +76,7 @@ const formOf = (config: Config | null) => ({
   schedule: (config?.schedule ?? "daily") as Schedule,
   hour: config?.hour ?? 3,
   // A new setup runs on the clock of whoever makes it.
-  zone: config?.zone ?? browserZone(),
+  zone: config?.zone ?? timeZone(),
   keep: config?.keep ?? 14,
   passphrase: "",
 });
@@ -341,7 +337,7 @@ export function BackupView({
                   label={t("backup.hour")}
                   value={String(form.hour)}
                   onChange={(value) => set("hour", Number(value))}
-                  options={hourOptions(language)}
+                  options={hourOptions()}
                 />
                 <SelectField
                   label={t("backup.zone")}

@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/format";
 import "@/i18n/parts/own-settings";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -347,7 +348,7 @@ function ApiKeys({ info }: { info: UserInfo }) {
                 `${key.tokenPrefix}...`,
                 key.expiresAt
                   ? t("settings.account.keyExpires", {
-                      date: new Date(key.expiresAt).toLocaleDateString(),
+                      date: formatDate(key.expiresAt),
                     })
                   : t("settings.account.keyNoExpiry"),
                 ...apiKeyAddresses(key),

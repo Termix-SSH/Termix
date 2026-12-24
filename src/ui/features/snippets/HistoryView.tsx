@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Pane } from "@/components/pane";
 import { useTranslation } from "react-i18next";
@@ -114,7 +115,7 @@ export function HistoryView({
               options={versions.map((version) => ({
                 value: String(version.id),
                 label: t("history.option", {
-                  date: new Date(version.changedAt).toLocaleString(),
+                  date: formatDateTime(version.changedAt),
                   user: version.changedBy,
                 }),
               }))}

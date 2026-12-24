@@ -1,3 +1,4 @@
+import { timeZone } from "@/lib/format";
 import { useState } from "react";
 import { useHosts } from "@/app-api";
 import { useTranslation } from "react-i18next";
@@ -88,9 +89,7 @@ export function ScheduleForm({
   const [timeLimit, setTimeLimit] = useState(
     String(schedule?.timeLimitMinutes ?? DEFAULT_TIME_LIMIT_MINUTES),
   );
-  const [zone] = useState(
-    () => schedule?.zone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
-  );
+  const [zone] = useState(() => schedule?.zone ?? timeZone());
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 

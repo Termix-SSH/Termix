@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/button";
 import { SectionCard } from "@/components/section-card";
 import { getPluginChangelog } from "@/api/plugins-api";
+import { formatDate } from "@/lib/format";
 import type { ChangelogRelease } from "../../backend/plugins/sdk/changelog";
 import {
   groupChanges,
@@ -17,10 +18,10 @@ import { kit } from "@/components/kit-looks";
 /** A long release shows this many changes until it is opened up. */
 const MAX_CHANGES = 8;
 
-function formatDate(value: string | null): string {
+function releaseDate(value: string | null): string {
   if (!value) return "";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString();
+  return Number.isNaN(date.getTime()) ? value : formatDate(date);
 }
 
 /** Backticks become code, everything else stays plain text. */
@@ -82,7 +83,7 @@ function Release({
           </span>
         )}
         <span className="ml-auto text-small text-fg-dim">
-          {formatDate(row.date)}
+          {releaseDate(row.date)}
         </span>
       </div>
       {row.summary && (

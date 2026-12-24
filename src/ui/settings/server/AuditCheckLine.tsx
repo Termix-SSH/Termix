@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
@@ -38,7 +39,7 @@ export function AuditCheckLine({ result }: { result: AuditCheckResult }) {
           })}
         {t(key("checked"), { count: result.checked })}
         {result.unchained > 0 && t(key("older"), { count: result.unchained })}
-        {new Date(result.checkedAt).toLocaleString()}
+        {formatDateTime(result.checkedAt)}
       </Facts>
       {result.head && (
         <Button

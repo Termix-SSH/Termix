@@ -34,7 +34,7 @@ class FrontendLogger {
 
   private getTimeStamp(): string {
     const now = new Date();
-    return `[${now.toLocaleTimeString()}.${now.getMilliseconds().toString().padStart(3, "0")}]`;
+    return `[${now.toISOString().slice(11, 19)}.${now.getMilliseconds().toString().padStart(3, "0")}]`;
   }
 
   private formatMessage(

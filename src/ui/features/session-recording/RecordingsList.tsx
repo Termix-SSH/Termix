@@ -24,7 +24,7 @@ import { SearchBox } from "@/components/search-box";
 import { Table, type TableColumn, type TableSort } from "@/components/table";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { Recording, RecordingSort } from "@/types/session-recording/api";
-import { formatBytes } from "@/lib/format";
+import { formatBytes, formatDateTime } from "@/lib/format";
 import { clock, typeName } from "./format";
 import { useRecordingActions } from "./use-recording-actions";
 import { useRecordings } from "./use-recordings";
@@ -154,14 +154,6 @@ export function RecordingsList({
       : []),
   ];
 
-  const time = useMemo(
-    () =>
-      new Intl.DateTimeFormat(language, {
-        dateStyle: isMobile ? "short" : "medium",
-        timeStyle: "short",
-      }),
-    [language, isMobile],
-  );
   const columns: TableColumn<Recording>[] = [
     {
       id: "target",
@@ -205,7 +197,7 @@ export function RecordingsList({
       width: 180,
       dim: true,
       sortValue: (recording) => recording.startedAt,
-      cell: (recording) => time.format(new Date(recording.startedAt)),
+      cell: (recording) => formatDateTime(recording.startedAt),
     },
     {
       id: "duration",

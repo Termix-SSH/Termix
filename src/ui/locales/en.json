@@ -2672,6 +2672,16 @@
       "forEveryone": "For everyone",
       "imported": "Imported {{name}}",
       "language": "Language",
+      "hourFormat": "Time format",
+      "dateOrder": "Date order",
+      "timeZone": "Time zone",
+      "automatic": "Automatic",
+      "hour12": "12 hour",
+      "hour24": "24 hour",
+      "orderDmy": "Day, month, year",
+      "orderMdy": "Month, day, year",
+      "orderYmd": "Year, month, day",
+      "datePreview": "Now: {{value}}",
       "logo": "Logo",
       "logoHint": "Choose an image for the sign-in page.",
       "logoInvalid": "Choose a supported logo image.",
@@ -8308,11 +8318,6 @@
           }
         },
         "user": {
-          "clockFormat": {
-            "label": "Time format",
-            "h24": "24-hour",
-            "h12": "12-hour"
-          },
           "temperatureUnit": {
             "label": "Temperature unit",
             "description": "How temperatures are shown in Host Metrics.",

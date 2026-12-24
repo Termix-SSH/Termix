@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import { useCallback, useEffect, useState } from "react";
 import { TerminalIcon } from "@/components/icons";
@@ -79,7 +80,7 @@ export function SessionsCard({ isVisible }: DashboardCardProps) {
             meta={
               row.tmuxSessionName
                 ? t("card.tmux", { name: row.tmuxSessionName })
-                : new Date(row.createdAt).toLocaleString()
+                : formatDateTime(row.createdAt)
             }
             onClick={() =>
               host &&

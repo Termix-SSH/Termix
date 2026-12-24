@@ -116,3 +116,19 @@ describe("user preferences: interface font", () => {
     expect(state.upserts).toHaveLength(0);
   });
 });
+
+describe("user preferences: date format", () => {
+  it("stores only values it knows", async () => {
+    const dateFormat = JSON.stringify({ hour: "24", order: "no", extra: 1 });
+    expect((await put({ dateFormat })).status).toBe(200);
+    expect(state.upserts[0]).toMatchObject({
+      dateFormat: '{"hour":"24","order":"auto","zone":""}',
+    });
+  });
+
+  it("clears it with null and refuses other types", async () => {
+    expect((await put({ dateFormat: null })).status).toBe(200);
+    expect(state.upserts[0]).toMatchObject({ dateFormat: null });
+    expect((await put({ dateFormat: 3 })).status).toBe(400);
+  });
+});

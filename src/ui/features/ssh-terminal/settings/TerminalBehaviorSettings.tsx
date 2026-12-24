@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/format";
 import "@/i18n/parts/terminal-look";
 import { DocsLink } from "@/components/docs-link";
 import { ZapIcon } from "@/components/icons";
@@ -48,7 +49,7 @@ export function TerminalBehaviorSettings({
           description={t("hosts.scrollbackMaxLines")}
         >
           <Slider
-            valueText={form.scrollback.toLocaleString()}
+            valueText={formatNumber(form.scrollback)}
             aria-label={t("hosts.scrollbackBufferLabel")}
             min={1000}
             max={100000}

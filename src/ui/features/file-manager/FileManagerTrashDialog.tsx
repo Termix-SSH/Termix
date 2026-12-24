@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { SectionCard } from "@/components/section-card";
 import { FormRow } from "@/components/form-row";
 import { Input } from "@/components/input";
@@ -185,7 +186,7 @@ export function FileManagerTrashDialog({
                       dateTime={item.deletedAt}
                       title={t("fileManager.trashDeletedAt")}
                     >
-                      {new Date(item.deletedAt).toLocaleString()}
+                      {formatDateTime(item.deletedAt)}
                     </time>
                   </span>
                 </>

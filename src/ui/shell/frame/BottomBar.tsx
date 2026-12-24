@@ -1,3 +1,4 @@
+import { formatTime } from "@/lib/format";
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BarButton } from "@/components/frame-kit";
@@ -225,7 +226,7 @@ export function BottomBar({ phone }: { phone: boolean }) {
                   ? [
                       {
                         label: t("frame.since"),
-                        value: new Date(since).toLocaleTimeString(),
+                        value: formatTime(since, { seconds: true }),
                       },
                     ]
                   : []),
@@ -318,10 +319,7 @@ export function BottomBar({ phone }: { phone: boolean }) {
                   end={
                     startedAt ? (
                       <span className="shrink-0 px-2 text-small text-fg-dim">
-                        {new Date(startedAt).toLocaleTimeString([], {
-                          hour: "numeric",
-                          minute: "2-digit",
-                        })}
+                        {formatTime(startedAt)}
                       </span>
                     ) : undefined
                   }

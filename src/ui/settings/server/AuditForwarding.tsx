@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import * as React from "react";
 import type { TFunction } from "i18next";
@@ -42,7 +43,7 @@ const reason = (t: TFunction, { code, status }: DeliveryFailure) =>
 function StatusLine({ status }: { status: ForwardingStatus }) {
   const { t } = useTranslation();
   if (status.state === "off") return <span>{say(t, "off")}</span>;
-  const time = (value: string) => new Date(value).toLocaleString();
+  const time = (value: string) => formatDateTime(value, { seconds: true });
   return (
     <>
       <Badge variant={status.failure ? "error" : "ok"}>

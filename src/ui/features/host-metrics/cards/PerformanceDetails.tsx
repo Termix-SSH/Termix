@@ -1,10 +1,9 @@
-import { formatBytes, splitDuration } from "@/lib/format";
+import { formatBytes, splitDuration, formatNumber } from "@/lib/format";
 import { useEffect, useState } from "react";
 import { LineChart, type LineChartSeries } from "@/components/charts/LineChart";
 import { Sparkline } from "@/components/charts";
 import { useTranslation } from "@/app-api";
 import type { ServerMetrics } from "../../../../types/host-metrics/metrics.js";
-import { useMetricsClock } from "./SmoothCharts";
 import { ChartPlaceholder } from "./ChartPlaceholder";
 import { chartHeight, useCardSettings } from "../card-settings";
 
@@ -85,7 +84,7 @@ export function formatPerformanceValue(
     if (key.endsWith("Bps")) return `${(value / 1024).toFixed(1)} KiB/s`;
     if (key === "activePercent") return `${value.toFixed(1)}%`;
     if (key === "latencyMs") return `${value.toFixed(2)} ms`;
-    if (key === "linkMbps") return `${value.toLocaleString()} Mbps`;
+    if (key === "linkMbps") return `${formatNumber(value)} Mbps`;
     if (key === "speedMHz") return `${value} MHz`;
     if (key === "uptimeSeconds") {
       const { days, hours, minutes } = splitDuration(value);
@@ -187,7 +186,6 @@ function HistoryGraph({
   height?: number;
 }) {
   const settings = useCardSettings();
-  const clock = useMetricsClock();
   const smooth = keys.map((key) => points.map((p) => p.values[key] ?? null));
   const hasData = points.some((p) => keys.some((k) => p.values[k] != null));
   // Early on, hold the space; later a value the host never reports hides.
@@ -216,7 +214,6 @@ function HistoryGraph({
   return (
     <div role="img" aria-label={labels.join(" / ")} className="min-w-0">
       <LineChart
-        {...clock}
         series={series}
         timestamps={points.map((p) => p.ts)}
         domain={[0, max]}

@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/empty-state";
 import { LoadingState } from "@/components/loading-state";
 import { InlineView } from "@/components/surface/surface-scope";
 import { Table } from "@/components/table";
+import { formatDateTime } from "@/lib/format";
 import { listAccess, type RecordingAccess } from "./recordings-api";
 
 /** Who opened a recording, the newest first. */
@@ -24,10 +25,6 @@ export function AccessList({
       .catch(() => setFailed(true));
   }, [id]);
 
-  const time = new Intl.DateTimeFormat(language, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
   return (
     <InlineView
       open
@@ -54,7 +51,7 @@ export function AccessList({
             id: "at",
             header: t("access.time"),
             dim: true,
-            cell: (row) => time.format(new Date(row.at)),
+            cell: (row) => formatDateTime(row.at),
           },
         ]}
         rows={rows ?? []}

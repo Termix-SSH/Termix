@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { hostsChanged } from "@/lib/change-events";
 import { InlineView, useConfirm } from "@/components/surface/surface-scope";
 import { Button } from "@/components/button";
@@ -120,7 +121,7 @@ function useRelativeTime() {
       return t("sync.minutesAgo", { count: Math.round(seconds / 60) });
     if (seconds < 86400)
       return t("sync.hoursAgo", { count: Math.round(seconds / 3600) });
-    return new Date(value).toLocaleString();
+    return formatDateTime(value);
   };
 }
 

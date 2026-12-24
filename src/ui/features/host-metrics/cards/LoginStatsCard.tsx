@@ -1,15 +1,14 @@
+import { formatTime } from "@/lib/format";
 import { useCardSettings } from "../card-settings";
 import { CardNoteLine } from "./CardNoteLine";
 import { Card } from "@/components/card";
 import { type ServerMetrics } from "../../../../types/host-metrics/metrics.js";
 import { PersonIcon } from "@/components/icons";
 import { useTranslation } from "@/app-api";
-import { useMetricsClock } from "./SmoothCharts";
 
 import { kit } from "@/components/kit-looks";
 export function LoginStatsCard({ metrics }: { metrics: ServerMetrics | null }) {
   const { t } = useTranslation();
-  const { timeLocale, hourCycle } = useMetricsClock();
   const settings = useCardSettings();
   const loginStats = metrics?.login_stats;
   const recentLogins = loginStats?.recentLogins ?? [];
@@ -60,12 +59,7 @@ export function LoginStatsCard({ metrics }: { metrics: ServerMetrics | null }) {
                 </span>
               </div>
               <span className="shrink-0 text-small text-fg-dim">
-                {new Date(login.time).toLocaleTimeString(timeLocale, {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  second: "2-digit",
-                  hourCycle,
-                })}
+                {formatTime(login.time, { seconds: true })}
               </span>
             </div>
           ))}

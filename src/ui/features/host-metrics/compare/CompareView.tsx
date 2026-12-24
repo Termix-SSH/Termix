@@ -17,7 +17,6 @@ import {
   type CompareResult,
   type HistoryMetric,
 } from "../../../../types/host-metrics/series.js";
-import { useMetricsClock } from "../cards/SmoothCharts";
 import { metricsEnabledFor } from "../host-filter";
 import type { HostMetricsApi } from "../host-metrics-api";
 import { METRIC_LABELS } from "./metric-label";
@@ -61,7 +60,6 @@ export function CompareView({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const clock = useMetricsClock();
   const { hosts } = useHosts();
   const choices = useMemo(
     () =>
@@ -175,7 +173,6 @@ export function CompareView({
         ) : (
           <>
             <LineChart
-              {...clock}
               endLabels
               series={series}
               timestamps={current.data.ts}

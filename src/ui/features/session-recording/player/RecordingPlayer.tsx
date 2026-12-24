@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
@@ -53,7 +54,7 @@ export function RecordingPlayer({
   startAt: number;
   onBack: () => void;
 }) {
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
   const { mode } = useTheme();
   const [recording, setRecording] = useState<Recording | null>(known ?? null);
@@ -237,10 +238,7 @@ export function RecordingPlayer({
   const facts = recording
     ? [
         recording.username,
-        new Intl.DateTimeFormat(language, {
-          dateStyle: "medium",
-          timeStyle: "short",
-        }).format(new Date(recording.startedAt)),
+        formatDateTime(recording.startedAt, { month: "short" }),
         typeName(recording.protocol, t),
       ].filter(Boolean)
     : [];

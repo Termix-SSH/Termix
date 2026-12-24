@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { useState, useEffect, useCallback } from "react";
 import {
   getFolderAccess,
@@ -579,7 +580,7 @@ export function HostShareModal({
                         </span>
                       ) : record.expiresAt ? (
                         <span className="text-fg">
-                          {new Date(record.expiresAt).toLocaleString()}
+                          {formatDateTime(record.expiresAt)}
                         </span>
                       ) : (
                         <span className="text-fg">

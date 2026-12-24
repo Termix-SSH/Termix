@@ -154,7 +154,8 @@ export async function createHold(input: {
   });
   await alertOtherAdmins(input.requesterId, {
     title: "An admin change is waiting",
-    body: `${requesterName} asked to ${input.summary}. It applies at ${runsAt} unless another admin cancels it.`,
+    body: (time) =>
+      `${requesterName} asked to ${input.summary}. It applies at ${time(new Date(runsAt))} unless another admin cancels it.`,
     dedupeKey: `admin-hold:${id}`,
   });
   return { held: true, holdId: id, runsAt, minutes: input.minutes };
@@ -186,7 +187,11 @@ export async function holdIfNeeded(
 
 async function alertOtherAdmins(
   exceptUserId: string | null,
-  alert: { title: string; body: string; dedupeKey: string },
+  alert: {
+    title: string;
+    body: string | ((time: (at: Date) => string) => string);
+    dedupeKey: string;
+  },
 ): Promise<void> {
   try {
     const { sendCoreAlert } = await import("../notify/core-notify.js");

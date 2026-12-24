@@ -62,6 +62,33 @@ export default tseslint.config([
     rules: { "max-lines": ["error", 1500] },
   },
   {
+    // Dates and numbers follow the person's settings, not the browser's.
+    files: ["src/ui/**/*.{ts,tsx}", "src/types/**/*.ts"],
+    ignores: [
+      "src/ui/tests/**",
+      "src/ui/lib/format.ts",
+      "src/types/date-format.ts",
+    ],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "CallExpression[callee.property.name=/^toLocale(Date|Time)?String$/]",
+          message:
+            "Use formatDateTime, formatDate, formatTime or formatNumber from @/lib/format.",
+        },
+        {
+          // A formatter made only to check a zone name is fine to disable.
+          selector:
+            ":matches(NewExpression, CallExpression)[callee.object.name='Intl'][callee.property.name=/^(DateTimeFormat|NumberFormat|RelativeTimeFormat)$/]",
+          message:
+            "Use @/lib/format, which follows the language and date settings.",
+        },
+      ],
+    },
+  },
+  {
     // MySQL has no RETURNING clause, and drizzle's mysql-core does not expose
     // the method at all. A bare .returning() is a TypeError there, not a bad
     // query, and it only fails on the engine no test in this repo runs against.

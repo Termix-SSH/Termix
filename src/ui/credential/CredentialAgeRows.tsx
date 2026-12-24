@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/format";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { FormRow } from "@/components/form-row";
@@ -90,7 +91,7 @@ export function CredentialAgeRows({
         hint={
           due
             ? t("credentialChecks.nextReminder", {
-                date: due.toLocaleDateString(),
+                date: formatDate(due),
               })
             : t("credentialChecks.reminderHint")
         }

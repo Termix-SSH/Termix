@@ -1,3 +1,4 @@
+import { formatDateTime, formatDate } from "@/lib/format";
 import "@/i18n/parts/admin";
 import { runVisibleInterval } from "@/lib/visible-interval";
 import * as React from "react";
@@ -163,12 +164,7 @@ export function Tls() {
     !!info &&
     Date.parse(info.notAfter) - Date.parse(info.notBefore) < 10 * DAY_MS;
   const date = (value: string) =>
-    short
-      ? new Date(value).toLocaleString(undefined, {
-          dateStyle: "short",
-          timeStyle: "short",
-        })
-      : new Date(value).toLocaleDateString();
+    short ? formatDateTime(value) : formatDate(value);
   const due = !!auto?.renewsAt && Date.parse(auto.renewsAt) <= Date.now();
   // A plugin from the registry can renew it too.
   const renewer = renewing ? null : (tls?.renewal ?? null);

@@ -1,3 +1,4 @@
+import { formatDateTime, formatTime } from "@/lib/format";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -53,7 +54,7 @@ export function ShareDialog({
   tabId?: string;
   onClose: () => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const tr = (key: string, values?: Record<string, unknown>) =>
     t(`features.session-sharing.${key}`, values);
   const { publicUrl } = useSharing();
@@ -67,13 +68,9 @@ export function ShareDialog({
   const [error, setError] = useState<string | null>(null);
   const until = (iso: string) => {
     const date = new Date(iso);
-    return date.toLocaleString(i18n.language, {
-      hour: "numeric",
-      minute: "2-digit",
-      ...(date.toDateString() === new Date().toDateString()
-        ? {}
-        : { month: "short", day: "numeric" }),
-    });
+    return date.toDateString() === new Date().toDateString()
+      ? formatTime(date)
+      : formatDateTime(date, { month: "short", year: false });
   };
 
   useEffect(() => {

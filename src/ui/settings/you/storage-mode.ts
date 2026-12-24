@@ -2,6 +2,8 @@ import { readLocalJson } from "@/lib/local-storage";
 import { getUserPreferences, saveUserPreferences } from "@/api/open-tabs-api";
 import { applyFontSize } from "@/lib/theme";
 import { changeAppLanguage, normalizeLanguageCode } from "@/i18n/i18n";
+import { setDateFormatPrefs } from "@/lib/format";
+import { parseDateFormat } from "@/types/date-format";
 import { clearLocalAdaptivePreferences } from "@/lib/local-adaptive-preferences";
 import type { FontSizeId } from "@/types/ui-types";
 
@@ -13,6 +15,7 @@ const SNAPSHOT = "termix-local-snapshot";
 export const SNAPSHOT_KEYS = [
   "termix-font-size",
   "i18nextLng",
+  "termix-date-format",
   "commandPaletteShortcutEnabled",
   "disableUpdateCheck",
   "confirmTabClose",
@@ -43,6 +46,8 @@ export async function switchStorageMode(mode: StorageMode): Promise<void> {
         applyFontSize(prefs.fontSize as FontSizeId);
       }
       if (prefs.language) await changeAppLanguage(prefs.language);
+      if (prefs.dateFormat)
+        setDateFormatPrefs(parseDateFormat(prefs.dateFormat));
       setFlag("commandPaletteShortcutEnabled", prefs.commandPaletteEnabled);
       setFlag("disableUpdateCheck", prefs.disableUpdateCheck);
       setFlag("confirmTabClose", prefs.confirmTabClose);
@@ -80,6 +85,7 @@ export function resetLocalSettings(mode: StorageMode): void {
   clearLocalAdaptivePreferences();
   applyFontSize("md");
   localStorage.setItem("termix-font-size", "md");
+  setDateFormatPrefs(null);
   void changeAppLanguage("en").catch(() => {});
   localStorage.setItem("commandPaletteShortcutEnabled", "true");
   localStorage.setItem("disableUpdateCheck", "false");
@@ -89,6 +95,7 @@ export function resetLocalSettings(mode: StorageMode): void {
     void saveUserPreferences({
       fontSize: "md",
       language: "en",
+      dateFormat: null,
       commandPaletteEnabled: true,
       disableUpdateCheck: false,
       confirmTabClose: false,

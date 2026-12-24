@@ -5,6 +5,7 @@ export function normalizeTimezone(timezone: string): string {
 
 export function isValidTimezone(timezone: string): boolean {
   try {
+    // eslint-disable-next-line no-restricted-syntax -- only checks the name
     new Intl.DateTimeFormat("en-US", { timeZone: timezone });
     return true;
   } catch {

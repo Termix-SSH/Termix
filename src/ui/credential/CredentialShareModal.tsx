@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/format";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/button";
 import { ErrorLine, FormActions, FormRow } from "@/components/form-row";
@@ -405,7 +406,7 @@ export function CredentialShareModal({
                         {t("hosts.sharing.expires")}{" "}
                         {expired
                           ? t("hosts.sharing.expired")
-                          : (expires?.toLocaleString() ??
+                          : ((expires && formatDateTime(expires)) ??
                             t("hosts.sharing.never"))}
                       </span>
                     </div>

@@ -138,22 +138,6 @@ export const manifest: PluginManifest = {
       ],
       user: [
         {
-          key: "clockFormat",
-          type: "select",
-          labelKey: "settings.user.clockFormat.label",
-          default: "24",
-          options: [
-            {
-              value: "24",
-              labelKey: "settings.user.clockFormat.h24",
-            },
-            {
-              value: "12",
-              labelKey: "settings.user.clockFormat.h12",
-            },
-          ],
-        },
-        {
           key: "temperatureUnit",
           type: "select",
           labelKey: "settings.user.temperatureUnit.label",

@@ -1,3 +1,4 @@
+import { timeZone } from "@/lib/format";
 import { useId } from "react";
 import { useTranslation } from "@/app-api";
 import { FormRow } from "@/components/form-row";
@@ -8,7 +9,7 @@ import type {
   SummarySettings,
   WeeklyWindow,
 } from "../../../types/alerts/types.js";
-import { browserZone, dayName, WindowFields, ZoneRow } from "./schedule-fields";
+import { dayName, WindowFields, ZoneRow } from "./schedule-fields";
 
 export function SwitchRow({
   label,
@@ -40,14 +41,14 @@ const newQuiet = (): WeeklyWindow => ({
   days: [0, 1, 2, 3, 4, 5, 6],
   from: "22:00",
   to: "07:00",
-  zone: browserZone(),
+  zone: timeZone(),
 });
 
 const newSummary = (every: SummarySettings["every"]): SummarySettings => ({
   every,
   day: 1,
   time: "08:00",
-  zone: browserZone(),
+  zone: timeZone(),
   urgent: true,
   sendEmpty: false,
 });

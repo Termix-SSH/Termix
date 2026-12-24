@@ -1,3 +1,9 @@
+import {
+  formatDateTime,
+  formatDate,
+  formatNumber,
+  timeZone,
+} from "@/lib/format";
 import { useEffect, useState, type ComponentType } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "@/app-api";
@@ -24,11 +30,11 @@ const MIN_DOWN_SHARE = 0.25;
 /** "3 d 4 h", "2 h 5 min", "4 min". */
 export function formatDuration(ms: number, locale?: string): string {
   const unit = (value: number, name: "day" | "hour" | "minute") =>
-    new Intl.NumberFormat(locale, {
+    formatNumber(value, {
       style: "unit",
       unit: name,
       unitDisplay: "short",
-    }).format(value);
+    });
   const minutes = Math.max(1, Math.round(ms / 60_000));
   const days = Math.floor(minutes / 1440);
   const hours = Math.floor((minutes % 1440) / 60);
@@ -112,7 +118,7 @@ export function createOnlineHistoryCard(
     const download = async () => {
       if (hostId == null) return;
       try {
-        const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const zone = timeZone();
         saveFile(`termix-online-${hostId}.csv`, await api.csv(hostId, zone));
       } catch {
         toast.error(t("history.downloadFailed"));
@@ -120,17 +126,9 @@ export function createOnlineHistoryCard(
     };
 
     const date = (ms: number) =>
-      new Date(ms).toLocaleDateString(locale, {
-        month: "short",
-        day: "numeric",
-      });
+      formatDate(ms, { month: "short", year: false });
     const time = (ms: number) =>
-      new Date(ms).toLocaleString(locale, {
-        month: "short",
-        day: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-      });
+      formatDateTime(ms, { month: "short", year: false });
     const dayTitle = (day: DayBar) =>
       [
         date(day.start),
