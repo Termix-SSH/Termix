@@ -48,26 +48,41 @@ export async function createSocks5Connection(
   targetPort: number,
   socks5Config: SOCKS5Config,
 ): Promise<net.Socket | null> {
-  if (!socks5Config.useSocks5) {
-    return null;
-  }
+  if (!socks5Config.useSocks5) return null;
 
-  if (
-    socks5Config.socks5ProxyChain &&
-    socks5Config.socks5ProxyChain.length > 0
-  ) {
-    return createMixedProxyChainConnection(
-      targetHost,
-      targetPort,
-      socks5Config.socks5ProxyChain,
+  if (socks5Config.socks5ProxyChain?.length) {
+    return holdData(
+      await createMixedProxyChainConnection(
+        targetHost,
+        targetPort,
+        socks5Config.socks5ProxyChain,
+      ),
     );
   }
-
   if (socks5Config.socks5Host) {
-    return createSingleProxyConnection(targetHost, targetPort, socks5Config);
+    return holdData(
+      await createSingleProxyConnection(targetHost, targetPort, socks5Config),
+    );
   }
-
   return null;
+}
+
+/**
+ * An SSH server speaks first, often before the caller listens. The socks
+ * client hands early bytes to whoever listens one tick after it connects, so
+ * they are caught here and kept in the paused socket.
+ */
+async function holdData(socket: net.Socket): Promise<net.Socket> {
+  const early: Buffer[] = [];
+  const keep = (chunk: Buffer) => early.push(chunk);
+  socket.on("data", keep);
+  // The caller finds a socket that broke by now when it starts to use it.
+  socket.on("error", () => undefined);
+  await new Promise((resolve) => setImmediate(resolve));
+  socket.pause();
+  socket.off("data", keep);
+  if (early.length > 0) socket.unshift(Buffer.concat(early));
+  return socket;
 }
 
 async function createSingleProxyConnection(
@@ -107,9 +122,11 @@ async function createSingleProxyConnection(
   }
 }
 
-const MAX_PROXY_ANSWER = 64 * 1024;
+const HTTP_CONNECT_TIMEOUT_MS = 15_000;
+/** More than any proxy answers before the empty line. */
+const MAX_CONNECT_ANSWER = 64 * 1024;
 
-async function createHttpConnectConnection(
+function createHttpConnectConnection(
   targetHost: string,
   targetPort: number,
   proxyHost: string,
@@ -123,85 +140,79 @@ async function createHttpConnectConnection(
     throw new Error("The host address is not valid");
   }
   return new Promise<net.Socket>((resolve, reject) => {
-    const timeout = setTimeout(() => {
-      reject(
-        new Error(
+    const socket = existingSocket ?? net.connect(proxyPort, proxyHost);
+    let answer = Buffer.alloc(0);
+
+    const stopListening = () => {
+      clearTimeout(timeout);
+      socket.off("data", onData);
+      socket.off("error", onError);
+      socket.off("close", onClose);
+    };
+    const fail = (message: string) => {
+      stopListening();
+      socket.on("error", () => undefined);
+      socket.destroy();
+      reject(new Error(message));
+    };
+    const onError = (error: Error) =>
+      fail(`HTTP CONNECT proxy error: ${error.message}`);
+    const onClose = () => fail("HTTP CONNECT proxy closed the connection");
+    const timeout = setTimeout(
+      () =>
+        fail(
           `HTTP CONNECT proxy timeout connecting to ${proxyHost}:${proxyPort}`,
         ),
-      );
-    }, 15000);
+      HTTP_CONNECT_TIMEOUT_MS,
+    );
 
-    function sendConnect(socket: net.Socket) {
+    function sendConnect() {
       const authority =
         net.isIP(targetHost) === 6
           ? `[${targetHost}]:${targetPort}`
           : `${targetHost}:${targetPort}`;
-      let connectReq = `CONNECT ${authority} HTTP/1.1\r\nHost: ${authority}\r\n`;
+      let request = `CONNECT ${authority} HTTP/1.1\r\nHost: ${authority}\r\n`;
       if (username && password) {
         const credentials = Buffer.from(`${username}:${password}`).toString(
           "base64",
         );
-        connectReq += `Proxy-Authorization: Basic ${credentials}\r\n`;
+        request += `Proxy-Authorization: Basic ${credentials}\r\n`;
       }
-      connectReq += "\r\n";
-
-      let responseBuffer = "";
-
-      function onData(chunk: Buffer) {
-        responseBuffer += chunk.toString("utf8");
-        const headerEnd = responseBuffer.indexOf("\r\n\r\n");
-        if (headerEnd === -1) {
-          if (responseBuffer.length > MAX_PROXY_ANSWER) {
-            clearTimeout(timeout);
-            socket.destroy();
-            reject(new Error("HTTP CONNECT proxy answer is too long"));
-          }
-          return;
-        }
-
-        clearTimeout(timeout);
-        socket.removeListener("data", onData);
-        socket.removeListener("error", onError);
-
-        const statusLine = responseBuffer.slice(
-          0,
-          responseBuffer.indexOf("\r\n"),
-        );
-        const statusCode = parseInt(statusLine.split(" ")[1], 10);
-
-        if (statusCode === 200) {
-          resolve(socket);
-        } else {
-          socket.destroy();
-          reject(
-            new Error(
-              `HTTP CONNECT proxy returned ${statusCode}: ${statusLine}`,
-            ),
-          );
-        }
-      }
-
-      function onError(err: Error) {
-        clearTimeout(timeout);
-        reject(new Error(`HTTP CONNECT proxy error: ${err.message}`));
-      }
-
-      socket.on("data", onData);
-      socket.on("error", onError);
-      socket.write(connectReq);
+      socket.write(`${request}\r\n`);
     }
 
-    if (existingSocket) {
-      sendConnect(existingSocket);
-    } else {
-      const socket = net.connect(proxyPort, proxyHost, () => {
-        sendConnect(socket);
-      });
+    function onData(chunk: Buffer) {
+      answer = Buffer.concat([answer, chunk]);
+      const headerEnd = answer.indexOf("\r\n\r\n");
+      if (headerEnd === -1) {
+        if (answer.length > MAX_CONNECT_ANSWER) {
+          fail("HTTP CONNECT proxy sent an answer that never ends");
+        }
+        return;
+      }
 
-      socket.on("error", (err) => {
-        clearTimeout(timeout);
-        reject(new Error(`HTTP CONNECT proxy TCP error: ${err.message}`));
-      });
+      const statusLine = answer.toString("latin1", 0, answer.indexOf("\r\n"));
+      const statusCode = parseInt(statusLine.split(" ")[1], 10);
+      if (statusCode !== 200) {
+        fail(`HTTP CONNECT proxy returned ${statusCode}: ${statusLine}`);
+        return;
+      }
+      stopListening();
+      // What follows the answer already comes from the target.
+      socket.pause();
+      const rest = answer.subarray(headerEnd + 4);
+      if (rest.length > 0) socket.unshift(rest);
+      resolve(socket);
+    }
+
+    socket.on("data", onData);
+    socket.on("error", onError);
+    socket.on("close", onClose);
+    if (existingSocket) {
+      existingSocket.resume();
+      sendConnect();
+    } else {
+      socket.once("connect", sendConnect);
     }
   });
 }
@@ -211,13 +222,9 @@ async function createMixedProxyChainConnection(
   targetPort: number,
   proxyChain: ProxyNode[],
 ): Promise<net.Socket> {
-  if (proxyChain.length === 0) {
-    throw new Error("Proxy chain is empty");
-  }
-
-  const hasMixedTypes = proxyChain.some((p) => p.type === "http");
-
-  if (!hasMixedTypes) {
+  // The socks client only chains two or more.
+  const socksOnly = proxyChain.every((p) => p.type !== "http");
+  if (socksOnly && proxyChain.length > 1) {
     return createPureSocksChainConnection(targetHost, targetPort, proxyChain);
   }
 
@@ -294,12 +301,15 @@ async function createHopByHopConnection(
           },
           command: "connect",
           destination: nextTarget,
+          timeout: 10000,
         };
         if (currentSocket) {
           socksOptions.existing_socket = currentSocket;
         }
-        const info = await SocksClient.createConnection(socksOptions);
-        currentSocket = info.socket;
+        const connecting = SocksClient.createConnection(socksOptions);
+        // The hop before left it paused, and the socks client only listens.
+        currentSocket?.resume();
+        currentSocket = (await connecting).socket;
       }
     }
 

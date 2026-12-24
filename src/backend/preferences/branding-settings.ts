@@ -2,8 +2,8 @@ import { consumeByName } from "../plugins/registry.js";
 
 /**
  * White-label branding: admin-configurable app name, logo and tagline shown
- * on the login screen and the browser tab. Persisted in the generic
- * key/value `settings` table -- no schema migration needed.
+ * on the login screen and the browser tab. The classic layout feature owns
+ * them now; the old settings rows are read until it takes them over.
  */
 interface BrandingSettings {
   appName: string;
@@ -57,5 +57,3 @@ export async function resolveBrandingSettings(
     logo: logo || null,
   };
 }
-
-/** Trimmed, 1-60 chars. Falls back to the default when cleared. */
