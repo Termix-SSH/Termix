@@ -18,12 +18,21 @@ function need(name: string): string {
   return value;
 }
 
+/** Read on use, so knip can load the config without a test host. */
 export const target = {
-  host: need("E2E_SSH_HOST"),
+  get host() {
+    return need("E2E_SSH_HOST");
+  },
   port: Number(process.env.E2E_SSH_PORT ?? 22),
-  user: need("E2E_SSH_USER"),
-  password: need("E2E_SSH_PASSWORD"),
-  vncPassword: need("E2E_VNC_PASSWORD"),
+  get user() {
+    return need("E2E_SSH_USER");
+  },
+  get password() {
+    return need("E2E_SSH_PASSWORD");
+  },
+  get vncPassword() {
+    return need("E2E_VNC_PASSWORD");
+  },
 };
 
 /** The address people open. The suite starts its own server without one. */
