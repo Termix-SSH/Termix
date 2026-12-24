@@ -11,6 +11,7 @@
         "src/backend/features/remote-desktop/engine/worker/rdp/kdc-worker.mjs",
         "electron/*.{cjs,js}",
         "scripts/**/*.{cjs,mjs,ts}",
+        "e2e/api/tests/*.api.ts",
         "docker/*.js",
         "src/backend/plugins/sandbox/child/runtime.ts",
         "src/backend/plugins/sandbox/child/harden.ts",
@@ -22,8 +23,12 @@
       "project": [
         "src/**/*.{ts,tsx}",
         "electron/**/*.{cjs,js}",
-        "scripts/**/*.{cjs,mjs,ts}"
+        "scripts/**/*.{cjs,mjs,ts}",
+        "e2e/**/*.ts"
       ],
+      "vitest": {
+        "config": ["vitest.config.ts", "e2e/api/vitest.config.ts"]
+      },
       "ignore": ["**/*.d.ts"],
       "ignoreDependencies": [
         "@deadendjs/swagger-jsdoc",
@@ -51,7 +56,7 @@
       "ignore": ["**"]
     }
   },
-  "ignoreBinaries": ["file", "nft", "nginx", "openssl", "reg"],
+  "ignoreBinaries": ["file", "nft", "nginx", "openssl", "reg", "ss"],
   "rules": {
     "optionalPeerDependencies": "off"
   }
